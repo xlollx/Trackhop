@@ -10,6 +10,7 @@ import com.xlollx.songport.plugins.PluginPlatform
 import com.xlollx.songport.plugins.PluginPolicy
 import com.xlollx.songport.plugins.PluginStore
 import com.xlollx.songport.plugins.PluginsSwitch
+import com.xlollx.songport.plugins.RegistryProblem
 import com.xlollx.songport.plugins.WebPlugins
 import com.xlollx.songport.server.Html.h
 import kotlinx.coroutines.runBlocking
@@ -176,6 +177,7 @@ private fun changeText(c: PluginChange, notice: String?): String = when (c.what)
     PluginChange.What.UNOFFICIAL -> "It is no longer official: ${notice.orEmpty()}"
 }
 
+private const val STALE_LIST = "This plugin list was written more than 30 days ago: what was taken out of it since is not known here."
 private const val KEY_AGAIN = "Its key was for the address of before: on another server it is deleted, and you give it again."
 
 private fun refusalText(r: PluginInstaller.Found.Refused): String = when (r.reason) {
@@ -243,7 +245,11 @@ internal fun Web.pluginsPage(r: Web.Req) {
             "approve" -> runCatching { store.approve(id, r.form["update"]) }.fold({ done("Update applied.") }, { fail("Another update waits now: look at it again.") })
             "key" -> runCatching { store.setKey(id, r.form["key"].orEmpty()) }.fold({ done("Saved.") }, { fail("Not a usable key.") })
             "remove" -> { store.remove(id); done("Removed, with everything it kept here.") }
-            "refresh" -> { val s = refreshPlugins(); when (val why = s.problem) { null -> done("The plugin list is up to date."); else -> fail("The plugin list could not be updated (${why.name.lowercase()}).") } }
+            "refresh" -> when (val why = refreshPlugins().problem) {
+                null -> done("The plugin list is up to date.")
+                RegistryProblem.STALE -> fail(STALE_LIST)
+                else -> fail("The plugin list could not be updated (${why.name.lowercase()}).")
+            }
             else -> fail("Unknown action.")
         }
     }
@@ -313,6 +319,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
         }
         body.append("</ul>")
     }
+    if (snapshot.problem == RegistryProblem.STALE) body.append("""<p class="muted">${h(STALE_LIST)}</p>""")
     body.append(Html.postButton(back, "Check for new plugins", "secondary", mapOf("action" to "refresh"))).append("</div>")
     send(r.ex, 200, page("Plugins", body.toString()))
 }

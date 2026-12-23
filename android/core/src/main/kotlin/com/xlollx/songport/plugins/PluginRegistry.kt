@@ -33,6 +33,12 @@ object PluginRegistry {
 
     /** Checked once a day; earlier only when the user asks. */
     const val MAX_AGE_MS = 24 * 60 * 60 * 1000L
+
+    /** A list written more than this ahead of now is refused: kept, it would make every later one "older". */
+    const val MAX_AHEAD_MS = 24 * 60 * 60 * 1000L
+
+    /** The registry signs its list again every week: one older than this is said to be old ([RegistryProblem.STALE]). */
+    const val STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000L
 }
 
 /** Why the registry's latest file is not in use (the last good copy, if any, still is). */
@@ -49,6 +55,11 @@ enum class RegistryProblem {
     BAD_FILE,
     /** Older than the copy already here. */
     ROLLBACK,
+    /**
+     * In use, but written long ago ([PluginRegistry.STALE_AFTER_MS]): someone may be serving an old copy,
+     * so what was taken out since is not known. Said, and nothing is switched off for it.
+     */
+    STALE,
     /** Written in a newer format: this Trackhop needs an update to read it. */
     NEEDS_NEWER_APP,
 }
@@ -57,8 +68,8 @@ enum class RegistryProblem {
  * One signed file of the registry, cached in [dir]: the last good copy is kept and used when the
  * network is not there. A copy is good when its signature checks; a newer download replaces it only
  * when it is good too and not older ([generatedOf]: the time the registry wrote it), so an old
- * file served again cannot bring back a plugin the registry has taken out. That time is remembered
- * apart from the copy: a copy that got damaged is replaced, never by an older file.
+ * file served again cannot bring back a plugin the registry has taken out. That time is read from the
+ * copy and remembered beside it too: with either of the two damaged, an older file is still refused.
  */
 internal class SignedFile(
     private val dir: File,
@@ -94,11 +105,10 @@ internal class SignedFile(
     /** The cached copy, checked again (never used unsigned), or null. */
     fun cached(): Loaded? {
         if (keys.isEmpty()) return null
-        val m = meta() ?: return null
         val bytes = runCatching { body.readBytes() }.getOrNull() ?: return null
         val s = runCatching { sig.readText() }.getOrNull() ?: return null
         if (!verified(bytes, s)) return null
-        return Loaded(String(bytes, Charsets.UTF_8), m.checkedAt)
+        return Loaded(String(bytes, Charsets.UTF_8), meta()?.checkedAt ?: 0)
     }
 
     /** Downloads the file when the copy is older than [maxAgeMs] (or always when [force]); the copy otherwise. */
@@ -128,7 +138,9 @@ internal class SignedFile(
         if (!verified(bytes, signature.text)) return Outcome(old, RegistryProblem.BAD_SIGNATURE)
         unreadable(answer.text)?.let { return Outcome(old, it) }
         val generated = generatedOf(answer.text) ?: return Outcome(old, RegistryProblem.BAD_FILE, "no \"generated\" time")
-        if (meta != null && generated < meta.generated) return Outcome(old, RegistryProblem.ROLLBACK)
+        if (generated > clock() + PluginRegistry.MAX_AHEAD_MS) return Outcome(old, RegistryProblem.BAD_FILE, "written in the future")
+        val newest = maxOf(meta?.generated ?: 0, old?.let { generatedOf(it.text) } ?: 0)
+        if (generated < newest) return Outcome(old, RegistryProblem.ROLLBACK)
         dir.mkdirs()
         AtomicFiles.write(body, bytes)
         AtomicFiles.write(sig, signature.text.trim())

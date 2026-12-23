@@ -51,6 +51,7 @@ import com.xlollx.songport.plugins.PluginCatalog
 import com.xlollx.songport.plugins.PluginChange
 import com.xlollx.songport.plugins.PluginInstaller
 import com.xlollx.songport.plugins.PluginStore
+import com.xlollx.songport.plugins.RegistryProblem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -150,6 +151,7 @@ fun PluginsDialog(onClose: () -> Unit) {
                         stringResource(R.string.plugins24_catalog), accent = JobColor.PINK,
                         footer = when {
                             s.entries.isEmpty() && !busy -> stringResource(R.string.plugins24_catalog_empty)
+                            s.problem == RegistryProblem.STALE -> stringResource(R.string.plugins24_catalog_old)
                             s.problem != null && s.entries.isNotEmpty() -> stringResource(R.string.plugins24_catalog_offline)
                             else -> null
                         },

@@ -31,7 +31,7 @@ class PluginCatalog(
     net: PluginNet = PluginNet.shared,
     base: String = PluginRegistry.BASE,
     private val builtIn: Set<String> = BuiltInPlugins.all.keys,
-    clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
     /** The two lists: each file says inside its signed text which one it is ([key]), so neither passes for the other. */
     enum class Channel(val file: String, val key: String) { FULL("index.json", "full"), STORE("index-play.json", "play") }
@@ -93,7 +93,8 @@ class PluginCatalog(
                 }
             }
         }
-        return Snapshot(entries, checkedAt, problem, skipped, index.off)
+        val stale = RegistryProblem.STALE.takeIf { clock() - index.generated > PluginRegistry.STALE_AFTER_MS }
+        return Snapshot(entries, checkedAt, problem ?: stale, skipped, index.off)
     }
 
     /**

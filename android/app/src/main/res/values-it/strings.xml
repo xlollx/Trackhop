@@ -4887,4 +4887,5 @@
     <string name="plugins24_change_key_again">La chiave che hai dato è per l’indirizzo di prima: su un altro server viene cancellata e la ridai.</string>
     <string name="plugins24_key_missing">Serve la sua chiave</string>
     <string name="plugins24_key_save">Salva la chiave</string>
+    <string name="plugins24_catalog_old">Questo elenco è stato scritto più di 30 giorni fa: qui non si sa che cosa ne è stato tolto da allora.</string>
 </resources>

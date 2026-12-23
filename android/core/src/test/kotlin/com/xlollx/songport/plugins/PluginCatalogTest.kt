@@ -79,8 +79,8 @@ class PluginCatalogTest {
     private fun catalog(channel: PluginCatalog.Channel = PluginCatalog.Channel.FULL, platform: PluginPlatform = PluginPlatform.ANDROID, version: String? = "2.4.1", keys: List<ByteArray> = listOf(registry.publicKey)) =
         PluginCatalog(dir, channel, platform, version, keys, net, registry.base) { now }
 
-    private val day1 = "2026-12-01T10:00:00Z"
-    private val day2 = "2026-12-02T10:00:00Z"
+    private val day1 = "2027-01-10T10:00:00Z"
+    private val day2 = "2027-01-11T10:00:00Z"
 
     @Test fun withoutAKeyNothingIsAskedOrUsed() = runBlocking {
         registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a")))
@@ -183,6 +183,40 @@ class PluginCatalogTest {
         assertEquals(listOf("org.example.a"), catalog().refresh().entries.map { it.id })
     }
 
+    /** The same with the small file beside the copy damaged: the copy itself says when it was written. */
+    @Test fun anOlderIndexCannotComeBackThroughADamagedNoteEither() = runBlocking {
+        registry.publish("index.json", Manifests.index(day2, Manifests.web("org.example.a")))
+        catalog().refresh()
+        File(dir, "full/index.json.meta.json").writeText("{")
+        assertEquals("the signed copy is still good", listOf("org.example.a"), catalog().cached().entries.map { it.id })
+        registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a"), Manifests.web("org.example.removed")))
+        val s = catalog().refresh()
+        assertEquals(RegistryProblem.ROLLBACK, s.problem)
+        assertEquals(listOf("org.example.a"), s.entries.map { it.id })
+    }
+
+    /** One signed list dated far ahead would make every later one "older", for good. */
+    @Test fun aListFromTheFutureIsRefused() = runBlocking {
+        registry.publish("index.json", Manifests.index("2099-01-01T00:00:00Z", Manifests.web("org.example.a")))
+        assertEquals(RegistryProblem.BAD_FILE, catalog().refresh().problem)
+        registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.b")))
+        val s = catalog().refresh()
+        assertNull(s.problem)
+        assertEquals(listOf("org.example.b"), s.entries.map { it.id })
+    }
+
+    /** A host that keeps serving the last good file hides what was taken out since: the list says it is old, and stays. */
+    @Test fun aListThatIsNeverRenewedSaysSo() = runBlocking {
+        registry.etag = "\"v1\""
+        registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a")))
+        assertNull(catalog().refresh().problem)
+        now += PluginRegistry.STALE_AFTER_MS
+        listOf(catalog().refresh(), catalog().cached()).forEach {
+            assertEquals(RegistryProblem.STALE, it.problem)
+            assertEquals(listOf("org.example.a"), it.entries.map { e -> e.id })
+        }
+    }
+
     @Test fun onceADayUnlessAskedAndNotModifiedKeepsTheCopy() = runBlocking {
         registry.etag = "\"v1\""
         registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a")))
@@ -272,6 +306,7 @@ class PluginCatalogTest {
         assumeTrue(File(signed, "key.pub").isFile)
         val key = PluginRegistry.keys(listOf(File(signed, "key.pub").readText()))
         assertEquals("the key as the README prints it", 1, key.size)
+        now = java.time.Instant.parse("2026-12-16T00:00:00Z").toEpochMilli()
         listOf("index.json", "index-play.json").forEach { registry.publish(it, File(signed, it).readText(), File(signed, "$it.sig").readText()) }
         val full = catalog(keys = key).refresh()
         assertNull(full.problem)

@@ -4895,4 +4895,5 @@
     <string name="plugins24_change_key_again">The key you gave is for the address of before: on another server it is deleted, and you give it again.</string>
     <string name="plugins24_key_missing">Needs its key</string>
     <string name="plugins24_key_save">Save the key</string>
+    <string name="plugins24_catalog_old">This list was written more than 30 days ago: what was taken out of it since is not known here.</string>
 </resources>

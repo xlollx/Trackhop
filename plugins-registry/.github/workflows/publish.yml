@@ -6,6 +6,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Signed again every week, with nothing changed too: the apps say so when their list is over 30 days old.
+  # (GitHub stops the schedule after 60 days without a commit here, and writes to the owner.)
+  schedule:
+    - cron: '23 4 * * 1'
 permissions:
   contents: read
 concurrency:
@@ -24,9 +28,9 @@ jobs:
           python-version: '3.12'
       - run: pip install "jsonschema>=4.18,<5"
       - name: Build
-        # "generated" is the time of the commit: the same commit always gives the same files, and the
-        # apps refuse a file older than the one they have.
-        run: SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" python -I tools/build_index.py --out dist
+        # "generated" is the time of this run: the apps refuse a file older than the one they have, or
+        # dated more than a day ahead, and say when it is old.
+        run: python -I tools/build_index.py --out dist
       - name: Sign
         env:
           REGISTRY_SIGNING_KEY: ${{ secrets.REGISTRY_SIGNING_KEY }}
