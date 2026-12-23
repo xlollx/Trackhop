@@ -10,7 +10,7 @@ questions:
   - q: "Devo installare un plugin su Navidrome, Jellyfin o Plex?"
     a: "No. Trackhop entra nel server come qualsiasi app, con l'indirizzo e il tuo accesso. Può girare sul telefono, su un computer o accanto al server con Docker."
   - q: "Che cosa succede quando aggiungo alla libreria un album che mancava?"
-    a: "Dopo la scansione del server, la sync trova i brani e li aggiunge alla playlist. Una sync programmata può saltare una playlist di Spotify che non è cambiata, quindi può volerci circa un giorno: avviala a mano per averli subito."
+    a: "Dopo la scansione del server, la sync trova i brani e li aggiunge alla playlist. Una sync programmata può saltare una playlist di Spotify che non è cambiata, quindi può volerci circa un giorno: avviala a mano per averli subito. Sui server Subsonic diversi da Navidrome usa il pulsante che riprova i brani non trovati."
 ---
 
 # Le playlist di Spotify su Navidrome, Jellyfin o Plex
@@ -53,7 +53,8 @@ funzionare quando Spotify cambia il player.
    - *Plex*: **Accedi con Plex** e scegli il server, oppure scrivi indirizzo e token.
 3. *Sync → Nuova sync*: Spotify e la playlist come origine, il tuo server come destinazione e *Crea una nuova
    playlist*. Una sync aggiunge soltanto; accendi *Rispecchia le rimozioni* (*Copy the latest version* su
-   Desktop e Docker) se i brani tolti su Spotify devono sparire anche dalla playlist del server.
+   Desktop e Docker) se i brani tolti su Spotify devono sparire anche dalla playlist del server. Se sono molti in una volta, la sync aspetta la tua conferma
+   nell'anteprima.
 4. Guarda l'**anteprima** e avvia. I brani vengono aggiunti nell'ordine della playlist.
 5. Se vuoi che la segua, dai alla sync una frequenza: ogni ora, ogni 6 ore, ogni giorno o ogni settimana.
 
