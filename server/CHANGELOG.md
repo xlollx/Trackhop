@@ -7,6 +7,8 @@ the Docker image carried the app's version.
 
 ## 2.5.0
 
+- **Use from your phone** (Desktop, under Settings; off until you turn it on): your iPhone, iPad or Android phone opens the Trackhop of your computer and keeps it on the home screen. Scan a code to let a phone in, sign out one or all from the computer. It works on the networks you choose and closes by itself on any other; with Tailscale also away from home, over https. Service sign-ins, backups, folders, plugins and updates stay on the computer. Left off, nothing changes.
+- **Docker: a sign-in page** next to the browser's password box, for iPhone apps on the home screen, which may never show that box. The box, saved passwords and scripts work as before. Settings › Use from your phone shows the address with a QR code, and there is a Sign out.
 - **Multi syncs are quicker**: once the multi sync's list is ready, its targets run together, at most three at a time and never two on one service, so a slow service no longer keeps the others waiting. The same on the phone, on Desktop and in Docker.
 - **A sync stopped by YouTube's daily limit goes on by itself**, a few minutes after the limit renews, every day until the copy is done. It is on from the start: its page says when it goes on, with a button to turn that off for the sync. Several syncs that wait go on one after the other. New: `trackhop continue <sync> on|off`, `continues` in the API and the MCP tool `set_sync_continues`.
 - **Long playlists on Navidrome, Gonic and the other Subsonic servers**: a long playlist written again in another order is no longer left at its first 100 songs when the connection drops. The next run finishes it, and the songs that were missing are not taken for removed.
