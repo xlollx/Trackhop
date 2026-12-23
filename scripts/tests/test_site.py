@@ -28,7 +28,7 @@ class Page(HTMLParser):
         self.lang, self.titles, self.h1 = "en", [], 0
         self.meta, self.links, self.main_links = collections.defaultdict(list), set(), set()
         self.canonical, self.alternates, self.images, self.videos, self.ld = [], {}, [], [], []
-        self._text, self._main = None, False
+        self._text, self._main, self._svg = None, False, 0
         self.size = len(text.encode())
         self.feed(text)
 
@@ -38,6 +38,8 @@ class Page(HTMLParser):
             self.lang = a.get("lang") or "en"
         elif tag == "main":
             self._main = True
+        elif tag == "svg":
+            self._svg += 1
         elif tag == "h1":
             self.h1 += 1
         elif tag == "meta" and a.get("name"):
@@ -54,7 +56,7 @@ class Page(HTMLParser):
             self.images.append(a)
         elif tag == "video":
             self.videos.append(a)
-        elif tag == "title" and not self.titles or tag == "script" and a.get("type") == "application/ld+json":
+        elif tag == "title" and not self._svg or tag == "script" and a.get("type") == "application/ld+json":
             self._text = []
 
     def handle_data(self, data):
@@ -64,6 +66,8 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "main":
             self._main = False
+        elif tag == "svg":
+            self._svg -= 1
         if self._text is not None and tag in ("title", "script"):
             (self.titles if tag == "title" else self.ld).append("".join(self._text).strip())
             self._text = None
@@ -91,6 +95,9 @@ class Site(unittest.TestCase):
         self.assertEqual(len(self.sitemap), len(set(self.sitemap)))
         meant = {u for u, p in self.pages.items() if p.canonical == [HOST + u] and "noindex" not in "".join(p.meta["robots"])}
         self.assertEqual(sorted(meant), sorted(self.sitemap))
+
+    def test_a_page_kept_out_of_the_sitemap_asks_not_to_be_indexed(self):
+        self.assertIn("noindex", "".join(self.pages["/audius-redirect"].meta["robots"]))
 
     def test_each_page_has_one_title_description_and_h1_of_its_own(self):
         self.none(u for u, p in self.indexed.items() if len(p.titles) != 1 or len(p.meta["description"]) != 1 or p.h1 != 1)
