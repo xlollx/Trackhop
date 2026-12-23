@@ -307,7 +307,14 @@ internal fun ServiceChooserDialog(
         BackHandler { back() }
         // The keyboard shrinks the page, so the end of the list stays above it.
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect { window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
+        SideEffect {
+            window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            // As large as the screen from the start. A window that wraps its content is measured at a narrow width
+            // first, then at the full one, at every layout: the dots under "Recent" came at one width and went at the
+            // other, each time asking for one more layout, without end (seen on Android 11).
+            val full = android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            if (window != null && (window.attributes.width != full || window.attributes.height != full)) window.setLayout(full, full)
+        }
         Surface(Modifier.fillMaxSize()) {
             ThemedScaffold { padding ->
                 Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
