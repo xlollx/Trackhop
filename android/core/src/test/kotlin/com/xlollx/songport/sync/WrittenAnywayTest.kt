@@ -1,0 +1,79 @@
+package com.xlollx.songport.sync
+
+import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.data.FileStore
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.Providers
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/** What a run wrote and found stays known, and what it did not write stays on the target, when a later step does not go as planned. */
+class WrittenAnywayTest {
+    /** A server of one's own that lists a write late ([behind]: ids it does not show yet) and takes ids it no longer has. */
+    private class Server(id: String) : MemoryService(id) {
+        var removeFailure: Exception? = null
+        var behind = emptySet<String>()
+        var renumbers = false
+        override val losesIds: Boolean get() = renumbers
+        override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String>? = null
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+            val known = catalogue.mapTo(HashSet()) { it.id }
+            return super.tracks(ctx, playlistId).filter { it.id !in behind && (!renumbers || it.id in known) }
+        }
+        override suspend fun replaceTracks(ctx: Env, playlistId: String, tracks: List<Track>): Boolean {
+            lists[playlistId] = tracks.toMutableList()
+            return true
+        }
+        override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+            removeFailure?.let { throw it }
+            super.removeTracks(ctx, playlistId, tracks)
+        }
+    }
+
+    private lateinit var env: ContractEnv
+    private lateinit var src: MemoryService
+    private lateinit var dst: Server
+    private fun song(n: Int, id: String) = Track(id = "$id$n", title = "Song number $n", artists = listOf("Band $n"), durationMs = 200_000)
+
+    @Before fun setUp() {
+        env = ContractEnv()
+        src = MemoryService("wsrc"); dst = Server("wdst")
+        Providers.testDoubles = listOf(src, dst)
+    }
+
+    @After fun tearDown() { Providers.testDoubles = emptyList() }
+
+    private fun job(mirror: Boolean) = SyncJob(id = "j", name = "j", source = PlaylistRef("wsrc", "p", "p"), target = PlaylistRef("wdst", "t", "t"), mirrorRemovals = mirror)
+        .also { env.store.upsertJob(it) }
+
+    /**
+     * Two songs added: the listing read right after leaves the first out for a moment (a search finds it
+     * under that very id: it is there), and shows no second, whose id the server no longer has. Writing the
+     * target anew from that listing took the first one off, and no later run put it back: "added before".
+     */
+    @Test fun aSongTheListingDoesNotShowYetIsNotTakenOff() = runBlocking {
+        src.lists["p"] = (1..3).map { song(it, "s") }.toMutableList()
+        dst.renumbers = true
+        dst.catalogue += listOf(song(1, "d"), song(2, "d"), song(3, "new"))
+        dst.lists["t"] = mutableListOf(song(1, "d"))
+        env.store.putMatches(mapOf(FileStore.cacheKey("wsrc", "s3", "wdst") to "old3"))
+        env.store.putIdCheck("wdst")
+        dst.behind = setOf("d2")
+        val r = SyncEngine(env).run(job(mirror = false))
+        assertEquals(null, r.error)
+        dst.behind = emptySet()
+        val now = dst.lists["t"]!!.map { it.id }
+        assertTrue("$now", now.containsAll(listOf("d1", "d2", "new3")))
+        assertEquals(2, r.added)
+        assertNotNull(env.store.cachedMatch("wsrc", "s2", "wdst"))
+    }
+}
