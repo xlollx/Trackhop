@@ -53,8 +53,8 @@ findest du dort.
    Alternativen vor und fügt niemals etwas nach dem Zufallsprinzip hinzu.
 
 Schritt-für-Schritt-Anleitungen: [Von Spotify zu YouTube Music](spotify-to-youtube-music) ·
-[Von Apple Music zu Spotify](apple-music-to-spotify) · [Von Spotify zu TIDAL](spotify-to-tidal) ·
-[Von Spotify zu Navidrome, Jellyfin oder Plex](spotify-to-navidrome-jellyfin).
+[Von Apple Music zu Spotify](apple-music-to-spotify) · [Von Spotify zu TIDAL](spotify-zu-tidal) ·
+[Von Spotify zu Navidrome, Jellyfin oder Plex](spotify-playlists-navidrome-jellyfin-plex).
 
 ## Häufige Fragen
 

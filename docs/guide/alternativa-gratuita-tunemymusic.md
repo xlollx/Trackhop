@@ -54,8 +54,8 @@ para conferir os detalhes atuais.
    Trackhop sugere alternativas e nunca adiciona nada aleatoriamente.
 
 Guias passo a passo: [Do Spotify para o YouTube Music](spotify-to-youtube-music) ·
-[Do Apple Music para o Spotify](apple-music-to-spotify) · [Do Spotify para o TIDAL](spotify-to-tidal) ·
-[Do Spotify para Navidrome, Jellyfin ou Plex](spotify-to-navidrome-jellyfin).
+[Do Apple Music para o Spotify](apple-music-to-spotify) · [Do Spotify para o TIDAL](transferir-spotify-tidal) ·
+[Do Spotify para Navidrome, Jellyfin ou Plex](playlists-do-spotify-no-navidrome-jellyfin-plex).
 
 ## Perguntas frequentes
 

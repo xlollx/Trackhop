@@ -32,6 +32,15 @@ de músicas: tudo roda no seu celular ou no seu computador.
 - Fazer backup das playlists e exportar para CSV ou M3U.
 - Usar também o seu servidor Navidrome, Jellyfin ou Plex.
 
+## Passo a passo
+
+- [Do YouTube Music para o Spotify](transferir-youtube-music-spotify) e [do Spotify para o YouTube Music](transferir-spotify-youtube-music)
+- [Do Spotify para o TIDAL](transferir-spotify-tidal), com músicas curtidas, álbuns e artistas
+- [Do Spotify para o Amazon Music](transferir-spotify-amazon-music), músicas curtidas incluídas
+- [Do Spotify para o Apple Music](transferir-spotify-apple-music)
+- [Playlists do Spotify no Navidrome, Jellyfin ou Plex](playlists-do-spotify-no-navidrome-jellyfin-plex), com os arquivos que você já tem
+- [Músicas indisponíveis ou que sumiram](musicas-indisponiveis-spotify): o que fazer
+
 ## Grátis de verdade
 
 Sem plano pago, sem limite de músicas, sem cadastro. Os seus logins ficam criptografados no seu

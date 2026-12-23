@@ -52,7 +52,7 @@ Android : aucun compte, aucun abonnement, aucun site web qui voit vos playlists.
 
 ## Dans l’autre sens
 
-Les mêmes étapes permettent aussi de synchroniser YouTube Music vers Spotify, ou dans les deux sens à la fois :
+Les mêmes étapes permettent aussi de synchroniser [YouTube Music vers Spotify](transferer-youtube-music-spotify), ou dans les deux sens à la fois :
 le mode **Bidirectionnelle** garde les deux playlists identiques, quelle que soit celle que vous modifiez.
 
 [Bien démarrer](getting-started) · [Dépannage](troubleshooting) · [Toutes les pages du guide](./)

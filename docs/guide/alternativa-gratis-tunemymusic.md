@@ -53,8 +53,8 @@ para ver los datos actuales.
    alternativas y nunca añade nada al azar.
 
 Guías paso a paso: [De Spotify a YouTube Music](spotify-to-youtube-music) ·
-[De Apple Music a Spotify](apple-music-to-spotify) · [De Spotify a TIDAL](spotify-to-tidal) ·
-[De Spotify a Navidrome, Jellyfin o Plex](spotify-to-navidrome-jellyfin).
+[De Apple Music a Spotify](apple-music-to-spotify) · [De Spotify a TIDAL](pasar-spotify-a-tidal) ·
+[De Spotify a Navidrome, Jellyfin o Plex](playlists-de-spotify-en-navidrome-jellyfin-plex).
 
 ## Preguntas
 

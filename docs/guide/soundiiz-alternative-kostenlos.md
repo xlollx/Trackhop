@@ -55,8 +55,8 @@ findest du dort.
    schlägt Alternativen vor und fügt niemals etwas wahllos hinzu.
 
 Schritt-für-Schritt-Anleitungen: [Spotify zu YouTube Music](spotify-to-youtube-music) ·
-[Apple Music zu Spotify](apple-music-to-spotify) · [Spotify zu TIDAL](spotify-to-tidal) ·
-[Spotify zu Navidrome, Jellyfin oder Plex](spotify-to-navidrome-jellyfin).
+[Apple Music zu Spotify](apple-music-to-spotify) · [Spotify zu TIDAL](spotify-zu-tidal) ·
+[Spotify zu Navidrome, Jellyfin oder Plex](spotify-playlists-navidrome-jellyfin-plex).
 
 ## Häufige Fragen
 

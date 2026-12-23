@@ -55,8 +55,8 @@ os detalhes atuais.
    substituições e nunca adiciona nada aleatoriamente.
 
 Guias passo a passo: [Spotify para YouTube Music](spotify-to-youtube-music) ·
-[Apple Music para Spotify](apple-music-to-spotify) · [Spotify para TIDAL](spotify-to-tidal) ·
-[Spotify para Navidrome, Jellyfin ou Plex](spotify-to-navidrome-jellyfin).
+[Apple Music para Spotify](apple-music-to-spotify) · [Spotify para TIDAL](transferir-spotify-tidal) ·
+[Spotify para Navidrome, Jellyfin ou Plex](playlists-do-spotify-no-navidrome-jellyfin-plex).
 
 ## Perguntas frequentes
 
