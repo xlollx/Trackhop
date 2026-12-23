@@ -12,7 +12,7 @@ questions:
   - q: "Mes « J’aime » de YouTube Music deviennent-ils des titres likés sur Spotify ?"
     a: "Oui, les titres que tu aimes sur YouTube Music vont dans les Titres likés de Spotify. Les vidéos que tu as aimées sur YouTube et qui ne sont pas dans cette liste ne sont pas copiées."
   - q: "Pourquoi certains titres ne sont-ils pas arrivés sur Spotify ?"
-    a: "Le plus souvent parce que Spotify ne les a pas : un extrait de concert, une reprise, un remix ou une vidéo de fan n’existe souvent que sur YouTube. Trackhop les liste après le passage, avec des suggestions quand il en a. Si Spotify n’a qu’une autre version d’un titre, Trackhop peut ajouter celle-là, et la liste dans Vérifier pour que tu la contrôles."
+    a: "Le plus souvent parce que Spotify ne les a pas : un extrait de concert, une reprise, un remix ou une vidéo de fan n’existe souvent que sur YouTube. Trackhop les liste après le passage, avec des suggestions quand il en a. Si Spotify n’a qu’une autre version d’un titre, Trackhop peut ajouter celle-là. Les correspondances dont il n’est pas sûr sont dans Vérifier, pour que tu les contrôles."
 ---
 
 # Transférer ses playlists YouTube Music vers Spotify
@@ -81,6 +81,7 @@ dans les Réglages.
 
 Si Spotify n’a qu’une autre version d’un titre, par exemple la version studio à la place d’un live, Trackhop peut l’ajouter. Elle apparaît ensuite dans
 *Vérifier*, comme tous les titres dont il n’était pas sûr : regarde-y après le passage et change ce qui ne va pas.
+Toutes les autres versions n’y figurent pas, par exemple une version remasterisée : si la version compte pour toi, regarde aussi la playlist.
 
 ## Garder YouTube Music et Spotify synchronisés
 

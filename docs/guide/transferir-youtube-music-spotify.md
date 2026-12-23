@@ -12,7 +12,7 @@ questions:
   - q: "As curtidas do YouTube Music viram músicas curtidas no Spotify?"
     a: "Sim, as músicas que você curtiu no YouTube Music vão para as Músicas curtidas do Spotify. Os vídeos que você curtiu no YouTube e que não estão nessa lista não são copiados."
   - q: "Por que algumas músicas não chegaram ao Spotify?"
-    a: "Quase sempre porque o Spotify não tem: um trecho ao vivo, um cover, um remix ou um vídeo enviado por um fã muitas vezes só existe no YouTube. O Trackhop lista essas músicas depois da execução, com sugestões quando tem alguma. Se o Spotify só tem outra versão de uma música, o Trackhop pode adicionar essa, e ela aparece em Revisar para você conferir."
+    a: "Quase sempre porque o Spotify não tem: um trecho ao vivo, um cover, um remix ou um vídeo enviado por um fã muitas vezes só existe no YouTube. O Trackhop lista essas músicas depois da execução, com sugestões quando tem alguma. Se o Spotify só tem outra versão de uma música, o Trackhop pode adicionar essa. As correspondências de que ele não tem certeza ficam em Revisar para você conferir."
 ---
 
 # Passar playlists do YouTube Music para o Spotify
@@ -73,6 +73,7 @@ Spotify por ele: sem conta, e você pode desligar isso nas Configurações.
 
 Se o Spotify só tem outra versão de uma música, por exemplo a de estúdio no lugar de uma ao vivo, o Trackhop pode adicioná-la. Depois ela aparece em *Revisar*, como todas
 aquelas de que ele não tinha certeza: olhe lá depois da execução e troque o que não estiver certo.
+Nem toda outra versão aparece ali, por exemplo uma remasterizada: se a versão importa para você, confira também a playlist.
 
 ## Manter o YouTube Music e o Spotify sincronizados
 
