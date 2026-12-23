@@ -711,7 +711,7 @@ class SyncEngine(
             env.log("engine", "${job.name}: the source playlist is now called \"$now\"" +
                 when { takesName -> ", the sync takes its name"; selfNaming -> ", it renames itself often: the sync keeps its name"; else -> "" })
             var followed = false
-            if (dst.canRenamePlaylists) {
+            if (dst.canRenamePlaylists && !dst.isLikes(targetId)) {
                 val current = runCatching { dst.playlistInfo(env, targetId).name.trim() }.getOrNull()
                     ?.takeIf { it.isNotEmpty() && it != targetId } ?: latest.target.playlistName.trim()
                 if (current == old) {
@@ -2516,7 +2516,8 @@ class SyncEngine(
             // Verso una playlist un blocco di 50 e' una chiamata sola. Verso i "brani preferiti" ogni
             // brano e' una chiamata a parte: blocchi piccoli, cosi' l'avanzamento si muove ogni pochi
             // brani invece di restare fermo per minuti.
-            val chunkSize = if (MusicProvider.isLibrary(targetId) && job.keepOrder) 10 else 50
+            val oneByOne = if (MusicProvider.isLibrary(targetId)) job.keepOrder else dst.isLikes(targetId)
+            val chunkSize = if (oneByOne) 10 else 50
             var blockWaits = 0
             // I "brani preferiti" mostrano per primo l'ultimo aggiunto: si aggiunge dall'ultimo al primo,
             // cosi' l'ordine dell'origine (il piu' recente in cima) si ritrova uguale nella destinazione.
@@ -2851,7 +2852,7 @@ class SyncEngine(
             // Favourites are added last-first: listed back in the source's order.
             addedTracks = (if (MusicProvider.isLibrary(targetId)) addedList.asReversed() else addedList).take(MAX_LISTED),
             notes = notes,
-            error = if (offline) netText(NetError.Kind.OFFLINE) else addStopped?.let { "${dst.displayName}: $it" },
+            error = if (offline) netText(NetError.Kind.OFFLINE) else addStopped?.let { if (it.startsWith(dst.displayName)) it else "${dst.displayName}: $it" },
             netError = if (offline) NetError.Kind.OFFLINE.name else null,
             suggestions = suggestionsFor(unmatched),
             absent = unmatched.filter { it.id in absent }.map { it.id },

@@ -31,6 +31,8 @@ object BridgeCore {
     private const val AMAZON_NO_PURCHASED = "Amazon Music: purchased music is not available for this account's player (the older skill API)"
     private const val AMAZON_NO_LIBRARY = "Amazon Music: saved albums and followed artists are not available for this account's player (the older skill API)"
 
+    private const val AMAZON_OWN_LIST = "Amazon Music keeps this playlist for your liked songs: it cannot be renamed, deleted or shared"
+
     /**
      * Saves or removes Amazon Music albums ([ALBUMS]), follows or unfollows artists ([ARTISTS]), one at
      * a time as the player does; returns the ids Amazon did not confirm.
@@ -242,9 +244,24 @@ object BridgeCore {
                         if (refused.isNotEmpty()) return err("Amazon Music did not $what (${refused.take(5).joinToString()})")
                         return Bundle().apply { putStringArray("duplicates", emptyArray()) }
                     }
+                    // Amazon's own playlist of liked songs takes a song by its heart only. An app that asks for it
+                    // ("partial") gets the songs refused ("refused", "refusedWhy") and those left once Amazon limited
+                    // the requests ("notAdded", "notAddedWhy"); an older one gets the first of either as an error.
+                    if (AmazonClient.isMyLikes(pid)) {
+                        val likes = AmazonRoute.run(ctx, { it.likeTracks(pid, ids.toList(), on = true, titles = titles.toList()) },
+                            { c -> AmazonClient.Likes(present = ids.filterIndexed { i, id -> !c.addTrack(pid, id, titles.getOrNull(i) ?: "").also { Thread.sleep(150) } }) })
+                        if (extras?.getBoolean("partial") != true) (likes.why ?: likes.refused.values.firstOrNull())?.let { return err(it) }
+                        return Bundle().apply {
+                            putStringArray("duplicates", likes.present.toTypedArray())
+                            putStringArray("refused", likes.refused.keys.toTypedArray())
+                            putStringArray("refusedWhy", likes.refused.values.toTypedArray())
+                            putStringArray("notAdded", likes.left.toTypedArray())
+                            putString("notAddedWhy", likes.why)
+                        }
+                    }
                     // Tracks Amazon refused as already in the playlist: Trackhop counts them as present, not added.
                     val duplicates = AmazonRoute.run(ctx,
-                        { c -> ids.filterNot { id -> c.addTrack(pid, id).also { Thread.sleep(150) } } },
+                        { c -> ids.filterIndexed { i, id -> !c.addTrack(pid, id, titles.getOrNull(i) ?: "").also { Thread.sleep(150) } } },
                         { c -> ids.filterIndexed { i, id -> !c.addTrack(pid, id, titles.getOrNull(i) ?: "").also { Thread.sleep(150) } } },
                     )
                     Bundle().apply { putStringArray("duplicates", duplicates.toTypedArray()) }
@@ -257,15 +274,18 @@ object BridgeCore {
                 // fails and GraphQL was seen) the GraphQL player's updatePlaylistDetails.
                 "amazon.rename" -> {
                     val id = arg ?: return err("missing playlist id")
+                    if (AmazonClient.isMyLikes(id)) return err(AMAZON_OWN_LIST)
                     val name = extras?.getString("name") ?: ""
                     AmazonRoute.run(ctx, { it.renamePlaylist(id, name) }, { it.renamePlaylist(id, name) }); Bundle()
                 }
                 "amazon.delete" -> {
                     val id = arg ?: return err("missing playlist id")
+                    if (AmazonClient.isMyLikes(id)) return err(AMAZON_OWN_LIST)
                     AmazonRoute.run(ctx, { it.removePlaylist(id) }, { it.removePlaylist(id) }); Bundle()
                 }
                 "amazon.visibility" -> {
                     val id = arg ?: return err("missing playlist id")
+                    if (AmazonClient.isMyLikes(id)) return err(AMAZON_OWN_LIST)
                     if (AmazonSession.api(ctx) != AmazonRoute.SKILL) return err("Amazon Music: visibility cannot be changed from the current web player")
                     AmazonSkillClient(ctx).setVisibility(id, extras?.getBoolean("public") ?: false); Bundle()
                 }
@@ -276,6 +296,14 @@ object BridgeCore {
                     // ALBUMS, ARTISTS: each album un-liked, each artist unfollowed; the ones Amazon did not confirm go back as "kept".
                     if (pid == ALBUMS || pid == ARTISTS) {
                         return Bundle().apply { putStringArray("kept", amazonLibrary(ctx, pid, ids, on = false).toTypedArray()) }
+                    }
+                    // Liked songs: the heart taken off each; what Amazon refused or left (a limit) goes back as "kept".
+                    if (AmazonClient.isMyLikes(pid)) {
+                        val kept = AmazonRoute.run(ctx,
+                            { c -> c.likeTracks(pid, ids.toList(), on = false).let { it.refused.keys + it.left } },
+                            { it.removeEntries(pid, ids.toList(), entries.toList()) },
+                        )
+                        return Bundle().apply { putStringArray("kept", kept.toTypedArray()) }
                     }
                     // Checked against the playlist afterwards: the entries Amazon still lists go back
                     // as "kept", and Trackhop counts them as not removed. GraphQL removes by cursor,

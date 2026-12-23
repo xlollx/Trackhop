@@ -129,8 +129,10 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
         return if (outcome == ManyChange.Outcome.NOT_SAVED) 0 else n
     }
     fun turnedOff(n: Int) = if (n > 0) ctx.resources.getQuantityString(R.plurals.manage_syncs_turned_off, n, n) else null
+    /** A playlist of the user's own making: not a library list, nor the one the service keeps for the likes. */
+    fun ownMade(pl: Playlist) = !MusicProvider.isLibrary(pl.id) && !provider.isLikes(pl.id)
     /** A playlist this screen can delete: an own one, where the service lets apps delete. */
-    fun deletable(pl: Playlist) = provider.canDeletePlaylists && !MusicProvider.isLibrary(pl.id)
+    fun deletable(pl: Playlist) = provider.canDeletePlaylists && ownMade(pl)
 
     // Playlists ticked to delete together (a long press starts it); those gone meanwhile drop out.
     var picked by remember { mutableStateOf(setOf<String>()) }
@@ -372,15 +374,15 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                                         ExportMenuItem { menu = false; choosingFormat = pl }
                                         return@DropdownMenu
                                     }
-                                    if (provider.canRenamePlaylists) DropdownMenuItem(text = { Text(stringResource(R.string.manage_rename)) }, onClick = { menu = false; renaming = pl })
+                                    if (provider.canRenamePlaylists && ownMade(pl)) DropdownMenuItem(text = { Text(stringResource(R.string.manage_rename)) }, onClick = { menu = false; renaming = pl })
                                     // Both entries when the listing does not say which state the playlist is in.
-                                    if (provider.canSetVisibility && pl.isPublic != true) DropdownMenuItem(text = { Text(stringResource(R.string.manage_make_public)) }, onClick = { menu = false; setVisibility(pl, true) })
-                                    if (provider.canSetVisibility && pl.isPublic != false) DropdownMenuItem(text = { Text(stringResource(R.string.manage_make_private)) }, onClick = { menu = false; setVisibility(pl, false) })
+                                    if (provider.canSetVisibility && ownMade(pl) && pl.isPublic != true) DropdownMenuItem(text = { Text(stringResource(R.string.manage_make_public)) }, onClick = { menu = false; setVisibility(pl, true) })
+                                    if (provider.canSetVisibility && ownMade(pl) && pl.isPublic != false) DropdownMenuItem(text = { Text(stringResource(R.string.manage_make_private)) }, onClick = { menu = false; setVisibility(pl, false) })
                                     if (provider.canRemoveTracks && provider.canWrite) DropdownMenuItem(text = { Text(stringResource(R.string.manage_tracks)) }, onClick = { menu = false; viewing = pl })
                                     if (aiReady && provider.canWrite) DropdownMenuItem(text = { Text(stringResource(R.string.ai_expand)) }, onClick = { menu = false; expanding = pl })
                                     ExportMenuItem { menu = false; choosingFormat = pl }
                                     if (provider is PlexProvider) DropdownMenuItem(text = { Text(stringResource(R.string.plex_copy_menu)) }, onClick = { menu = false; copyingToUser = pl })
-                                    if (provider.canDeletePlaylists) DropdownMenuItem(
+                                    if (deletable(pl)) DropdownMenuItem(
                                         text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                                         onClick = { menu = false; deleting = pl },
                                     )
