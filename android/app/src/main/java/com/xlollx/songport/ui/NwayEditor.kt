@@ -42,6 +42,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -266,8 +267,8 @@ fun NwayEditorScreen(
                     (if (busy) stringResource(R.string.nway_edit_busy) else missing)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         // Less margin than usual: with large text "Предпросмотр" needs it.
-                        OutlinedButton(onClick = close, modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 10.dp)) { Text(stringResource(R.string.cancel)) }
-                        Button(onClick = { preview = true }, enabled = missing == null && !busy, modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 10.dp)) { Text(stringResource(R.string.preview)) }
+                        OutlinedButton(onClick = close, modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 10.dp)) { WholeWord(stringResource(R.string.cancel)) }
+                        Button(onClick = { preview = true }, enabled = missing == null && !busy, modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 10.dp)) { WholeWord(stringResource(R.string.preview)) }
                     }
                 }
             }
@@ -499,10 +500,22 @@ private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, o
 /** A multi sync's screen title, on one line however long the name is. */
 @Composable
 internal fun MultiTitle(title: String) {
-    // Long in some languages: on two smaller lines where one does not hold it.
-    var two by remember(title) { mutableStateOf(false) }
+    // Long in some languages: on two smaller lines where one does not hold it, smaller again where the bar is too low for them (large text).
+    var step by remember(title) { mutableIntStateOf(0) }
+    val style = when (step) { 0 -> LocalTextStyle.current; 1 -> MaterialTheme.typography.titleMedium; else -> MaterialTheme.typography.titleSmall }
     Text(
-        title, style = if (two) MaterialTheme.typography.titleMedium else LocalTextStyle.current, maxLines = if (two) 2 else 1, overflow = TextOverflow.Ellipsis,
-        onTextLayout = { if (!two && it.lineCount > 0 && it.isLineEllipsized(0)) two = true },
+        title, style = style, maxLines = if (step == 0) 1 else 2, overflow = TextOverflow.Ellipsis,
+        onTextLayout = { if (step < 2 && it.lineCount > 0 && it.isLineEllipsized(it.lineCount - 1)) step++ },
+    )
+}
+
+/** A button's word on one line, a little smaller where large text would cut it ("Предпросмотр"). */
+@Composable
+private fun WholeWord(text: String) {
+    var scale by remember(text) { mutableFloatStateOf(1f) }
+    val style = LocalTextStyle.current
+    Text(
+        text, style = style.copy(fontSize = style.fontSize * scale), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+        onTextLayout = { if (scale > 0.6f && it.lineCount > 0 && it.isLineEllipsized(0)) scale -= 0.08f },
     )
 }

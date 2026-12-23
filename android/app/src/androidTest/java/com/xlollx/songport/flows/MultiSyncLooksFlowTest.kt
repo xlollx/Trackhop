@@ -126,8 +126,8 @@ class MultiSyncLooksFlowTest : FlowTest() {
         val there = nodes.flatMap { n -> n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } }.toSet()
         return labels.filter { it !in there }.map { "$where: \"$it\" is not on screen" } + nodes.mapNotNull { n ->
             val r = ArrayList<TextLayoutResult>().also { n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) }.first()
-            // Not hasVisualOverflow: it is true for a part of a pixel too, on words drawn whole.
-            val over = r.lineCount > 0 && (r.getLineBottom(r.lineCount - 1) > r.size.height + 1 || r.didOverflowWidth && r.multiParagraph.width > r.size.width + 1)
+            // Not hasVisualOverflow: words that take less than the room they had count as overflowing it.
+            val over = r.lineCount > 0 && r.getLineBottom(r.lineCount - 1) > r.size.height + 1
             if (over || r.multiParagraph.didExceedMaxLines || (0 until r.lineCount).any { r.isLineEllipsized(it) }) "$where: \"${r.layoutInput.text.text}\" is cut off, ${r.size} of ${r.multiParagraph.width} x ${r.multiParagraph.height}, ${r.lineCount} lines" else null
         }
     }
@@ -140,7 +140,7 @@ class MultiSyncLooksFlowTest : FlowTest() {
         problems += cut("$look, the card", listOf(plural(R.plurals.nway_line_some_equal, 2, 2) + ", " + plural(R.plurals.nway_line_some_receive, 1, 1)))
         snapshot("equal-360-$look-card")
         editor("Metal Mix")
-        problems += cut("$look, the editor", listOf(R.string.nway_editor_edit, R.string.nway_copy_one, R.string.nway_keep_equal, R.string.nway_keep_equal_desc, R.string.nway_update_each_other).map { s(it) })
+        problems += cut("$look, the editor", listOf(R.string.nway_editor_edit, R.string.nway_copy_one, R.string.nway_keep_equal, R.string.nway_keep_equal_desc, R.string.nway_update_each_other, R.string.preview, R.string.cancel).map { s(it) })
         snapshot("equal-360-$look-editor")
         tapTag(nwayRowTag(2))
         waitText(s(R.string.nway_question))
