@@ -49,6 +49,9 @@ internal object ServerCommunity {
 
     fun of(env: ServerEnv): Community = all.getOrPut(env.owner) { Community(env, ServerPlugins.store(env), { alone(env) }) }
 
+    /** Has [alone] note now whether there are several people, for a report later on. Nothing is looked at while plugins are switched off. */
+    fun noteWhoIsHere(env: ServerEnv) { if (PluginsSwitch.shown) alone(env) }
+
     /**
      * Whether the log is about one person: nobody but the admin has a Trackhop on this server, nor had one in the
      * hours a report's log covers. When the last of the others went is kept in the data folder; asked when the

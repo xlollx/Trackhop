@@ -71,6 +71,24 @@ class PluginNeedsTest {
         assertEquals(3, used.size)
     }
 
+    /** What 2.4.6 finds is what it always found: one more name at the top of each file, at every level nothing else. */
+    @Test fun nothingButTheOneFieldIsNewInTheFilesThatOlderVersionsRead() {
+        PluginsSwitch.force = false
+        val d = Device()
+        d.env.store.update { com.xlollx.songport.net.json.decodeFromString<StoreData>(File("src/test/resources/invisible/store-2.4.6.json").readText()).let { it.copy(jobs = it.jobs + jobs) } }
+        fun file() = json.parseToJsonElement(d.here { ConfigBackup.export(env, "test", history = true) }).jsonObject - "writtenAt"
+        val with = file()
+        PluginApps.installed = null
+        val without = file()
+        assertEquals(setOf("pluginsUsed"), with.keys - without.keys)
+        assertEquals(without, with - "pluginsUsed")
+        // The state on the device: one name while something waits, none otherwise.
+        fun state(data: StoreData) = json.encodeToJsonElement(StoreData.serializer(), data).jsonObject
+        val now = d.env.store.data
+        assertEquals(setOf("pluginWaits"), state(now.copy(pluginWaits = setOf("a"))).keys - state(now).keys)
+        assertFalse("pluginWaits" in state(now))
+    }
+
     @Test fun theFileHasNoWordOfPluginsWithoutAny() {
         apps = emptyList()
         val text = Device().run { here { ConfigBackup.export(env, "test") } }
