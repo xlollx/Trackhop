@@ -30,7 +30,7 @@ na październik 2026 r.; aktualne informacje sprawdzisz właśnie tam.
 ## Kiedy TuneMyMusic będzie lepszym wyborem
 
 - **Szybkie przeniesienie w przeglądarce**, bez instalowania czegokolwiek.
-- Gdy korzystasz z serwisu, którego Trackhop nie obsługuje, np. Yandex Music, KKBOX lub Pandora.
+- Gdy korzystasz z serwisu, którego Trackhop nie obsługuje, np. KKBOX lub Pandora.
 
 ## Kiedy Trackhop będzie lepszy
 

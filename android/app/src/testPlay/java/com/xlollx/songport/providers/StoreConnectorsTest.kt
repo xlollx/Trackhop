@@ -26,4 +26,10 @@ class StoreConnectorsTest {
         assertTrue(names.size > 1000)
         assertEquals(emptyList<String>(), names.filter { name.containsMatchIn(it) })
     }
+
+    /** What's new: this build has nothing of its own to add. That no text of its strings says the name, in any language, is OwnModuleGatingTest's. */
+    @Test fun whatsNewDoesNotNameIt() {
+        for (r in com.xlollx.songport.ui.WhatsNew.releases) assertEquals(r.version, emptyList<Any>(), com.xlollx.songport.ui.ownWhatsNew(r.version))
+        assertEquals(emptyList<Any>(), com.xlollx.songport.ui.ownWhatsNew("2.5"))
+    }
 }

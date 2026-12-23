@@ -397,6 +397,7 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 | NetEase Cloud Music, QQ Music, Anghami | yes, as sources (unofficial) | Nothing: pick one as the source of a new sync and paste a public playlist link. [More](netease-qq-music) |
 | JioSaavn | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public playlist, album or song link |
 | Gaana | yes (unofficial, experimental) | Paste the session of a browser signed in to gaana.com, see [below](#gaana-unofficial); or nothing: pick **Gaana (public links, unofficial)** as the source and paste a public playlist link. [More](gaana) |
+| Yandex Music | yes, as a source (unofficial, experimental, not yet tried by us on a real account) | A token of your own; it works only where Yandex Music does, the server's country included. [More](yandex-music) |
 | Audiomack | yes (unofficial, experimental) | The `otoken` and `osecret` cookies of a browser signed in to audiomack.com, see [below](#audiomack-unofficial) |
 | CSV files | yes | Put them in `csv/` inside the data volume |
 | YouTube Music | yes (unofficial, experimental) | The cookies of a browser where you are signed in: [see below](#youtube-music-unofficial) |
@@ -720,7 +721,7 @@ Nobody sees the others'. Add `SONGPORT_MULTIUSER`:
 - **What each person may use**, ticked by the admin in **Users** and changed there at any time:
   - *Co-admin*: manages the others as the admin does (not themselves: another admin does that).
   - *Unofficial connectors*: YouTube Music, Spotify and Deezer with browser cookies; NetEase, QQ
-    Music, JioSaavn, Gaana and SoundCloud links. Off, they are not even offered. A service may limit an account that
+    Music, JioSaavn, Gaana and SoundCloud links; Yandex Music. Off, they are not even offered. A service may limit an account that
     uses them, so it is the admin's call.
   - *Radio syncs*: the server listens to a station for hours, with its bandwidth.
   - *Folders on the server*: backups copied to a folder of the server.

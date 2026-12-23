@@ -13,4 +13,7 @@
     <string name="yandex_incomplete">Yandex Music n\'a donné que %1$d titres sur %2$d, la liste n\'a donc pas été utilisée. Réessaie plus tard.</string>
     <string name="yandex_too_long">Cette liste a %1$d titres : plus que les %2$d que Trackhop lit depuis Yandex Music.</string>
     <string name="yandex_busy">Yandex Music demande de ralentir : réessaie dans quelques minutes</string>
+    <!-- What's new of the app's 2.5 (WhatsNew, ownWhatsNew). -->
+    <string name="whats_new_25_yandex_title">Yandex Music (expérimental)</string>
+    <string name="whats_new_25_yandex_body">Comme source seulement : tes playlists et tes titres aimés, lus et jamais modifiés. Non officiel, avec ton propre jeton. Nous n\'avons pas pu l\'essayer avec un vrai compte : dis-nous ce que ça donne.</string>
 </resources>

@@ -13,4 +13,7 @@
     <string name="yandex_incomplete">Yandex Music %2$d şarkıdan yalnızca %1$d tanesini verdi, bu yüzden liste kullanılmadı. Daha sonra yeniden dene.</string>
     <string name="yandex_too_long">Bu listede %1$d şarkı var: Trackhop\'un Yandex Music\'ten okuduğu %2$d sınırından fazla.</string>
     <string name="yandex_busy">Yandex Music yavaşlamamızı istiyor: birkaç dakika sonra yeniden dene</string>
+    <!-- What's new of the app's 2.5 (WhatsNew, ownWhatsNew). -->
+    <string name="whats_new_25_yandex_title">Yandex Music (deneysel)</string>
+    <string name="whats_new_25_yandex_body">Yalnızca kaynak olarak: çalma listelerin ve beğendiğin şarkılar okunur, asla değiştirilmez. Resmî değil, kendi jetonunla. Gerçek bir hesapla deneyemedik: nasıl gittiğini bize yaz.</string>
 </resources>

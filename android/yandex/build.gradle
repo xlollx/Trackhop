@@ -32,6 +32,8 @@ dependencies {
 }
 
 test {
+    // No lookups in Deezer's and MusicBrainz's catalogues from the tests, as in :core.
+    systemProperty 'trackhop.catalogLookups', 'off'
     testLogging {
         events "failed"
         exceptionFormat "full"

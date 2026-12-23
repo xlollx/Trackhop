@@ -31,6 +31,7 @@ import com.xlollx.songport.providers.SpotifyProvider
 import com.xlollx.songport.providers.SubsonicProvider
 import com.xlollx.songport.providers.TidalProvider
 import com.xlollx.songport.providers.YouTubeProvider
+import com.xlollx.songport.providers.connectors
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -70,7 +71,7 @@ fun installServerConnectors(officialOnly: Boolean = false) {
  * unofficial all of them. The Microsoft Store's package has no such module (packaging/msix/build.ps1).
  */
 private fun moduleConnectors(): List<Factory> =
-    com.xlollx.songport.providers.ConnectorModule::class.java.let { java.util.ServiceLoader.load(it, it.classLoader) }.flatMap { it.factories }
+    com.xlollx.songport.providers.ConnectorModule::class.java.let { java.util.ServiceLoader.load(it, it.classLoader) }.toList().connectors()
 
 private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.install(
     listOfNotNull(

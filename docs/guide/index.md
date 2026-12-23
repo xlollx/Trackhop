@@ -23,7 +23,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Tunefind](tunefind): the songs of a TV episode, season, film or game from its Tunefind link, plus your favourites and new songs of titles you follow.
 - [Gaana](gaana): your Gaana playlists and favourite songs with a quick sign-in (experimental), or a public Gaana playlist as the source of a sync, from its link.
 - [KKBOX](kkbox): a public KKBOX playlist or chart as the source of a sync, from its link, with your own free Open API key (catalogue only).
-- [Yandex Music](yandex-music): your playlists and liked songs as the source of a sync, read only, with a token of your own (experimental, on a test build only).
+- [Yandex Music](yandex-music): your playlists and liked songs as the source of a sync, read only, with a token of your own (experimental and unofficial, not yet tried by us on a real account).
 - [Favourites, labels and tags](organise-syncs): star, colour, tag and arrange your syncs; card sizes, tiles, tablets.
 - [Notifications on Telegram, ntfy, Discord and more](notification-channels): a message when a sync changes something or fails.
 - [YouTube Music on Echo devices](youtube-music-on-alexa): why Alexa can't play it, the same playlist on Spotify or Amazon Music with Trackhop, or Bluetooth ([Italiano](youtube-music-su-alexa)).
@@ -31,7 +31,7 @@ description (architecture, matching, services and their limits) stays in the
 - [YouTube Music with your own Google key](youtube-google-key): the free key for the official YouTube route, every click, and every Google error fixed.
 - [Is it safe?](security): every download checked on VirusTotal, the files' SHA-256 and how Trackhop is built.
 - [Reporting a problem](reporting-a-problem): the diagnostic report, and what makes a report useful.
-- [Help add a service from your country](help-add-a-service): Yandex Music, NetEase, Pandora and other services the developer cannot sign in to; how to record the website safely and what to send ([Русский](help-add-a-service-ru), [中文](help-add-a-service-zh)).
+- [Help add a service from your country](help-add-a-service): VK Music, NetEase, Pandora and other services the developer cannot sign in to; how to record the website safely and what to send ([Русский](help-add-a-service-ru), [中文](help-add-a-service-zh)).
 - [Cards](cards): "how compatible are we?" between two playlists, and the playlist poster with a QR code.
 - [Unplayable tracks](unplayable-tracks): the greyed-out tracks in your playlists, and how Trackhop replaces them.
 - [Trackhop Desktop (Windows, macOS, Linux)](desktop): the engine as a program on your computer, no Docker needed.

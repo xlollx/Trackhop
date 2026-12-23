@@ -28,6 +28,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import java.time.OffsetDateTime
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Yandex Music (https://music.yandex.ru) as a source: the account's playlists and liked songs, read
@@ -69,6 +70,10 @@ class YandexMusicProvider(override val slot: String = "") : CredentialsProvider(
 
     /** The liked songs as [tracks] last listed them. */
     @Volatile private var liked: LikedCount? = null
+    /** By list, the songs the last [tracks] knew of and could not give ([leftOut]). */
+    private val short = ConcurrentHashMap<String, Int>()
+    /** By playlist, the songs [playlists] last counted in it: for a playlist's own answer that comes without its count. */
+    private val counts = ConcurrentHashMap<String, Int>()
 
     // ------------------------------------------------------------------ Requests
 
@@ -90,10 +95,12 @@ class YandexMusicProvider(override val slot: String = "") : CredentialsProvider(
             if (body == null) "GET" else "POST", base + call.path,
             mapOf("Authorization" to "OAuth $token", "Accept" to "application/json"), body, retryServerErrors = true,
         )
-        fun fail(text: String): Nothing {
+        fun fail(text: String, code: Int = resp.code): Nothing {
             ctx.log(TAG, "${call.name}: HTTP ${resp.code}")
-            throw ProviderException(ctx.text(text), code = resp.code)
+            throw ProviderException(ctx.text(text), code = code)
         }
+        val page = resp.body.trimStart().startsWith("<")
+        val answer = if (page) null else runCatching { parseJson(resp.body) }.getOrNull()
         when {
             resp.code == 451 -> fail("yandex_country")
             resp.code == 429 -> {
@@ -102,12 +109,12 @@ class YandexMusicProvider(override val slot: String = "") : CredentialsProvider(
                 val wait = resp.header("Retry-After")?.trim()?.toLongOrNull()
                 throw ProviderException(ctx.text("yandex_busy") + (wait?.let { " (429, retry in $it s)" } ?: " (429)"), code = 429)
             }
-            // A page where data should be: the "are you a robot?" check.
-            resp.code < 500 && resp.body.trimStart().startsWith("<") -> fail("yandex_check")
+            // The "are you a robot?" check: a page where data should be, or an answer that names it. It says
+            // nothing of the token, whatever its status (403 too), so it carries no code.
+            resp.code < 500 && (page || answer["type"].str == "captcha" || !answer["captcha"].isNullish) -> fail("yandex_check", code = 0)
             resp.code == 401 || resp.code == 403 -> fail("yandex_token_refused")
             resp.code == 404 && call is Call.OnePlaylist -> fail("yandex_playlist_gone")
         }
-        val answer = runCatching { parseJson(resp.body) }.getOrNull()
         val result = answer["result"]
         if (!resp.ok || !answer["error"].isNullish || result.isNullish) unexpected(ctx, call, answer, resp.code)
         return result!!
@@ -138,13 +145,16 @@ class YandexMusicProvider(override val slot: String = "") : CredentialsProvider(
         // A token that is good for the Yandex account may still not open Music: one read tells.
         val call = Call.LikedTracks(uid)
         val likes = read(ctx, token, call)
-        if (likes["library"]["tracks"] !is JsonArray) unexpected(ctx, call, likes)
-        liked = null
+        // An account that never liked a song may get a word ("no updates") and no list.
+        if (likes["library"]["tracks"] !is JsonArray && likes.str == null) unexpected(ctx, call, likes)
+        forget()
         val name = listOf("displayName", "login").firstNotNullOfOrNull { k -> account[k].str?.takeIf { it.isNotBlank() } }
         save(ctx, Tokens(accessToken = token, userId = uid, userName = name ?: uid))
     }
 
-    override fun disconnect(ctx: Env) { liked = null; super.disconnect(ctx) }
+    override fun disconnect(ctx: Env) { forget(); super.disconnect(ctx) }
+
+    private fun forget() { liked = null; short.clear(); counts.clear() }
 
     /** The token has nothing to renew: one light call says whether it still works. */
     override suspend fun keepAlive(ctx: Env): KeepAlive {
@@ -171,7 +181,7 @@ class YandexMusicProvider(override val slot: String = "") : CredentialsProvider(
             ctx.log(TAG, "saved playlists not read, the account's own are listed: ${e.message}")
             emptyList()
         }
-        return (own + saved).distinctBy { it.id }
+        return (own + saved).distinctBy { it.id }.onEach { if (it.trackCount >= 0) counts[it.id] = it.trackCount else counts.remove(it.id) }
     }
 
     private suspend fun list(ctx: Env, call: Call, parse: (JsonElement) -> Playlist?): List<Playlist> {
@@ -201,7 +211,8 @@ class YandexMusicProvider(override val slot: String = "") : CredentialsProvider(
         val call = one(ctx, playlistId)
         val p = read(ctx, call)
         val rows = p["tracks"] as? JsonArray ?: unexpected(ctx, call, p)
-        return whole(ctx, call, rows, declared = p["trackCount"].int).first
+        val declared = p["trackCount"].int ?: counts[playlistId]
+        return whole(ctx, call, rows, declared).first.also { short[playlistId] = maxOf(declared ?: 0, rows.size) - it.size }
     }
 
     /** Newest first where every like has its date; otherwise the order the service gives. */
@@ -213,14 +224,18 @@ class YandexMusicProvider(override val slot: String = "") : CredentialsProvider(
         val ordered = if (dated.all { it.second > 0 }) dated.sortedByDescending { it.second }.map { it.first } else rows
         val (tracks, skipped) = whole(ctx, call, ordered, declared = null)
         liked = LikedCount(total = rows.size, skipped = skipped)
+        short[MusicProvider.LIKED_ID] = skipped.size
         return tracks
     }
 
     override suspend fun likedCount(ctx: Env): LikedCount? = liked
 
+    /** To the song: nobody has seen this service's lists yet, so even one it counts and does not give holds a Mirror's removals. */
+    override fun leftOut(playlistId: String): Int = short[playlistId] ?: 0
+
     /**
      * The songs of [rows], in their order, repeats kept, and the ones the service says nothing about.
-     * A few of those are normal (a song withdrawn): they are left out and logged, and the counts say so
+     * A few of those are normal (a song withdrawn): they are left out and logged, and [leftOut] says so
      * to the engine, which then removes nothing. More than a few ([answeredShort], the engine's own
      * measure), here or against the count the service [declared], is a list cut short: an error, so
      * that no part of a list is ever taken for all of it.
@@ -270,7 +285,8 @@ class YandexMusicProvider(override val slot: String = "") : CredentialsProvider(
 
     companion object {
         const val SERVICE = "yandex_music"
-        private const val TAG = "yandex"
+        /** The connector's own id: the lines of any other word stay out of a report to the community. */
+        private const val TAG = SERVICE
         /** Where the requests go; the tests put a local stand-in here. */
         @Volatile internal var base = "https://api.music.yandex.net"
         /** Between two batches of songs. */

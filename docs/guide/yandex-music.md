@@ -1,16 +1,16 @@
 ---
 bridge: false
-title: Yandex Music playlists and liked songs as a source (experimental, test build)
+title: Yandex Music playlists and liked songs as a source (experimental)
 description: Read your Yandex Music playlists and liked songs with Trackhop and copy them to another service or your own server. Experimental, read only, unofficial, with a token of your own. Free and open source.
 ---
 
 # Yandex Music (experimental, read only)
 
-**This connector is on a test build only.** No released version of Trackhop has it yet. Nobody on the
-project can reach Yandex Music, so it was written from what is publicly known of the service and tried
-on made-up answers, never on a real account. It may not work at all: that is what the test is for.
+**We have not yet tried this on a real account.** Nobody on the project can reach Yandex Music, so it was
+written from what is publicly known of the service and tested on made-up answers. It is in Trackhop since
+2.5.0, and it may not work at all. If you use it, [tell us how it went](#report-how-it-went).
 
-[Yandex Music](https://music.yandex.ru) works in Russia, Belarus and Kazakhstan. With this connector
+Yandex Music works in Russia, Belarus and Kazakhstan, and this connector only there. With this connector
 Trackhop reads your account as the **source** of a sync, towards any other service, your own server or a file:
 
 - your playlists, and the ones of other people you saved;
@@ -60,9 +60,13 @@ To stop, disconnect the service in Trackhop: the token is deleted from your devi
 - Yandex Music gives no ISRC (the code that identifies a recording), so songs are matched by title,
   artist and length.
 - A list of more than 10,000 songs is refused rather than read in part.
+- When Yandex Music counts more songs than it gives, a sync that removes songs still adds the new ones,
+  takes nothing off the target and says so.
+- In a multi sync Yandex Music can only be the playlist the others copy from.
 
 ## Report how it went
 
 Good or bad, it helps: [open an issue](https://github.com/xlollx/Trackhop/issues/new/choose) and attach
-the technical details report (Settings › *Sync log* › *Share technical details*). It holds no token and
-no list of songs. See [Reporting a problem](reporting-a-problem).
+the technical details report (Settings › *Sync log* › *Share technical details*). Your token is never in it.
+Names of playlists and songs from the log can be: read it before you post it. See
+[Reporting a problem](reporting-a-problem).

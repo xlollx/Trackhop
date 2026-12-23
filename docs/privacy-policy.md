@@ -4,7 +4,7 @@ description: "How Trackhop handles your data: service tokens and server password
 ---
 # Trackhop – Privacy Policy / Informativa sulla privacy
 
-_Last updated / Ultimo aggiornamento: 2026-12-22_
+_Last updated / Ultimo aggiornamento: 2026-12-23_
 
 ## English
 

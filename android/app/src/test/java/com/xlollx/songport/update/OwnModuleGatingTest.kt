@@ -34,8 +34,8 @@ class OwnModuleGatingTest {
             listOf(File("../core/src/main"), File("proguard-rules.pro"))
         val found = roots.flatMap { it.walkTopDown().filter { f -> f.isFile } }
             .filterNot { it.extension in setOf("png", "webp", "jpg", "ttf", "otf", "mp3", "ogg") }
-            .flatMap { f -> f.readLines().filter { name.containsMatchIn(it) }.map { "${f.name}: ${it.trim()}" } + listOf(f.name).filter { name.containsMatchIn(it) } }
-        // Older than the connector and in every build: one of the sites "Search it on…" can open in the browser.
-        assertEquals(listOf("""ServiceSearch.kt: Site("yandex", "Yandex Music", "https://music.yandex.com/search?text={q}"),"""), found)
+            .flatMap { f -> (Regex("[^\\s\"]*(?:yandex|яндекс)[^\\s\"]*", RegexOption.IGNORE_CASE).findAll(f.readText()).map { it.value } + f.name.takeIf { name.containsMatchIn(it) }.orEmpty()).filter { it.isNotEmpty() }.map { "${f.name}: $it" } }
+        // Older than the connector and in every build: one of the sites "Search it on…" can open in the browser, and its host.
+        assertEquals(setOf("ServiceSearch.kt: yandex", "ServiceSearch.kt: Yandex", "ServiceSearch.kt: https://music.yandex.com/search?text={q}", "ServiceHosts.kt: yandex.com"), found.toSet())
     }
 }

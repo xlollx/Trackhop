@@ -13,4 +13,7 @@
     <string name="yandex_incomplete">Yandex Music이 %2$d곡 중 %1$d곡만 보내서 이 목록을 사용하지 않았습니다. 나중에 다시 시도하세요.</string>
     <string name="yandex_too_long">이 목록에는 %1$d곡이 있습니다. Trackhop이 Yandex Music에서 읽는 %2$d곡보다 많습니다.</string>
     <string name="yandex_busy">Yandex Music이 속도를 늦춰 달라고 합니다. 몇 분 후 다시 시도하세요</string>
+    <!-- What's new of the app's 2.5 (WhatsNew, ownWhatsNew). -->
+    <string name="whats_new_25_yandex_title">Yandex Music(실험적)</string>
+    <string name="whats_new_25_yandex_body">소스로만 쓸 수 있어요. 내 플레이리스트와 좋아하는 곡을 읽기만 하고 바꾸지 않아요. 비공식이며 본인의 토큰이 필요해요. 실제 계정으로는 시험해 보지 못했으니 어떻게 되는지 알려 주세요.</string>
 </resources>

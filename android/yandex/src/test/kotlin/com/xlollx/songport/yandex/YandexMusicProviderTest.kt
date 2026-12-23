@@ -10,8 +10,16 @@ import com.xlollx.songport.platform.AuthMode
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.KeyValues
 import com.xlollx.songport.data.TokenVault
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.net.ServiceHosts
 import com.xlollx.songport.providers.KeepAlive
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.connectors
+import com.xlollx.songport.shared.NwayEdit
+import com.xlollx.songport.sync.SyncEngine
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -142,6 +150,17 @@ class YandexMusicProviderTest {
         assertEquals(KeepAlive.EXPIRED, run { p.keepAlive(env) })
         on("/account/status", "{}", 451)
         assertEquals(KeepAlive.State.FAILED, run { p.keepAlive(env) }.state)
+        // The robot check, as a 403: the token is still good.
+        on("/account/status", "<html>Are you a robot?</html>", 403)
+        assertEquals(KeepAlive.State.FAILED, run { p.keepAlive(env) }.state)
+    }
+
+    @Test fun anAccountWithNoLikesYetCanSignIn() {
+        on("/users/7001/likes/tracks", """{"result": "no-updates"}""")
+        run { p.login(env, "", "", token) }
+        assertEquals("7001", env.tokens.get(p.id)!!.userId)
+        // As a list to copy it stays an answer not understood, never "no songs".
+        assertEquals("yandex_unexpected", failure { p.tracks(env, MusicProvider.LIKED_ID) }.message)
     }
 
     // ------------------------------------------------------------------ Playlists
@@ -228,6 +247,7 @@ class YandexMusicProviderTest {
         assertEquals(150, c.total)
         assertEquals(listOf("7"), c.skipped.map { it.id })
         assertTrue(c.whole(149))
+        assertEquals(1, p.leftOut(MusicProvider.LIKED_ID))
         assertTrue(env.lines.any { "1 of 150 songs, left out: 7" in it })
     }
 
@@ -268,6 +288,159 @@ class YandexMusicProviderTest {
         assertEquals("yandex_too_long(10001,10000)", failure { p.tracks(env, "7001:11") }.message)
     }
 
+    /** The songs the engine must not take for removed: none in a whole list, and to the song in one a little short. */
+    @Test fun aListALittleShortSaysByHowMuch() {
+        signIn()
+        songs()
+        playlist(3, 1..3)
+        assertEquals(3, run { p.tracks(env, "7001:11") }.size)
+        assertEquals(0, p.leftOut("7001:11"))
+        // The service counts three and gives one.
+        playlist(3, listOf(1))
+        run { p.tracks(env, "7001:11") }
+        assertEquals(2, p.leftOut("7001:11"))
+        // Gives three and knows nothing of one.
+        playlist(3, 1..3)
+        songs(without = setOf("2"))
+        run { p.tracks(env, "7001:11") }
+        assertEquals(1, p.leftOut("7001:11"))
+        // The answer has no count: the one the list of playlists gave (own_playlists.json: 4).
+        on("/users/7001/playlists/list", file("own_playlists"))
+        run { p.playlists(env) }
+        songs()
+        on("/users/7001/playlists/11", """{"result": {"tracks": [${rows(1..2)}]}}""")
+        run { p.tracks(env, "7001:11") }
+        assertEquals(2, p.leftOut("7001:11"))
+        p.disconnect(env)
+        assertEquals(0, p.leftOut("7001:11"))
+    }
+
+    // ------------------------------------------------------------------ The source of a Mirror
+
+    /** One run of a Mirror from [list] onto a target of ten songs, the first five of them alike on both sides. */
+    private var targets = 0
+    private fun mirror(list: String): Pair<SyncReport, Target> {
+        signIn()
+        // Each run on a target of its own: the engine remembers what the one before did.
+        val target = Target("stand-in-${++targets}", (1..10).map { Track(id = "t$it", title = "Song $it", artists = listOf("Artist"), durationMs = 1000) })
+        Providers.testDoubles = listOf(p, target)
+        try {
+            val job = SyncJob(id = target.id, name = "mirror", source = PlaylistRef(p.id, list, "x"), target = PlaylistRef(target.id, "t", "t"), mirrorRemovals = true)
+            env.store.upsertJob(job)
+            return run { SyncEngine(env).run(job, unattended = true) } to target
+        } finally { Providers.testDoubles = emptyList() }
+    }
+
+    /** With a good answer the Mirror does its work: otherwise the test below would prove nothing. */
+    @Test fun aWholeListIsMirrored() {
+        on("/users/7001/playlists/list", """{"result": [{"kind": 11, "title": "x", "trackCount": 5}]}""")
+        on("/users/7001/likes/playlists", """{"result": []}""")
+        playlist(5, 1..5)
+        songs()
+        val (r, target) = mirror("7001:11")
+        assertTrue(r.error, r.ok)
+        assertEquals("${r.notes} ${env.lines}", (1..5).map { "t$it" }, target.songs.map { it.id })
+        likes(1..5) { null }
+        val (liked, other) = mirror(MusicProvider.LIKED_ID)
+        assertEquals("${liked.error} ${liked.notes} ${env.lines}", (1..5).map { "t$it" }, other.songs.map { it.id })
+    }
+
+    /** Whatever the service answers, no song leaves the target unless a whole list says so. */
+    @Test fun noStrangeAnswerTakesASongOffTheTarget() {
+        // Two reads where the engine asks again; its three seconds between them are not waited here.
+        val pause = Class.forName("com.xlollx.songport.sync.SyncEngineKt").let { c -> c.methods.first { it.name.startsWith("setShrinkRereadMs") } }
+        pause.invoke(null, 0L)
+        val page = "<!doctype html><html><body>Please confirm that you are not a robot</body></html>"
+        val five = """[{"kind": 11, "title": "x", "trackCount": 5}]"""
+        val whole = """{"result": {"kind": 11, "title": "x", "trackCount": 5, "tracks": [${rows(1..5)}]}}"""
+        fun songsAs(answer: Answer) { answers["/tracks"] = { answer } }
+        try {
+            val strange: List<Pair<String, () -> Unit>> = listOf(
+                "an empty list, counted empty" to { on("/users/7001/playlists/11", """{"result": {"trackCount": 0, "tracks": []}}""") },
+                "an empty list of five" to { on("/users/7001/playlists/11", """{"result": {"trackCount": 5, "tracks": []}}""") },
+                "an empty list with no count" to { on("/users/7001/playlists/11", """{"result": {"tracks": []}}""") },
+                "a result without the list" to { on("/users/7001/playlists/11", """{"result": {"trackCount": 5}}""") },
+                "an empty result" to { on("/users/7001/playlists/11", """{"result": {}}""") },
+                "no result" to { on("/users/7001/playlists/11", "{}") },
+                "nothing at all" to { on("/users/7001/playlists/11", "") },
+                "three of the five" to { on("/users/7001/playlists/11", """{"result": {"trackCount": 5, "tracks": [${rows(1..3)}]}}""") },
+                "one of the five" to { on("/users/7001/playlists/11", """{"result": {"trackCount": 5, "tracks": [${rows(1..1)}]}}""") },
+                "three songs with no count" to { on("/users/7001/playlists/11", """{"result": {"tracks": [${rows(1..3)}]}}""") },
+                "rows that are not songs" to { on("/users/7001/playlists/11", """{"result": {"trackCount": 5, "tracks": [1, 2, 3, 4, 5]}}""") },
+                "a page" to { on("/users/7001/playlists/11", page) },
+                "a page, refused" to { on("/users/7001/playlists/11", page, 403) },
+                "another country" to { on("/users/7001/playlists/11", page, 451) },
+                "gone" to { on("/users/7001/playlists/11", "{}", 404) },
+                "the songs' data missing for two" to { songs(without = setOf("2", "4")) },
+                "the songs' data missing for all" to { songsAs(Answer(200, """{"result": []}""")) },
+                "the songs' data without a list" to { songsAs(Answer(200, """{"result": {}}""")) },
+                "a page for the songs' data" to { songsAs(Answer(200, page)) },
+                "no country for the songs' data" to { songsAs(Answer(451, "")) },
+                "no playlists listed, the list empty" to {
+                    on("/users/7001/playlists/list", """{"result": []}""")
+                    on("/users/7001/playlists/11", """{"result": {"kind": 11, "title": "x", "tracks": []}}""")
+                },
+                "every call another country" to { answers.keys.toList().forEach { on(it, "", 451) } },
+                "every call a page" to { answers.keys.toList().forEach { on(it, page) } },
+            )
+            for ((what, set) in strange) {
+                on("/users/7001/playlists/list", """{"result": $five}""")
+                on("/users/7001/likes/playlists", """{"result": []}""")
+                on("/users/7001/playlists/11", whole)
+                songs()
+                set()
+                val (r, target) = mirror("7001:11")
+                assertEquals("$what: ${r.error} ${r.notes}", 0, r.removed)
+                assertTrue(what, target.songs.map { it.id }.containsAll((1..10).map { "t$it" }))
+            }
+            val likesAnswers = listOf(
+                """{"result": {"library": {"tracks": []}}}""" to 200, """{"result": {"library": {}}}""" to 200, """{"result": "no-updates"}""" to 200,
+                """{"result": {"library": {"tracks": [{}, {}]}}}""" to 200, "{}" to 200, page to 200, page to 403, "" to 451, "" to 500,
+            )
+            for ((body, code) in likesAnswers) {
+                songs()
+                on("/users/7001/likes/tracks", body, code)
+                val (r, target) = mirror(MusicProvider.LIKED_ID)
+                assertEquals("$code $body: ${r.error} ${r.notes}", 0, r.removed)
+                assertEquals(10, target.songs.size)
+            }
+            // Likes come with no count: one whose song has no data is known, and holds the removals.
+            likes(1..5) { null }
+            songs(without = setOf("3"))
+            val (r, target) = mirror(MusicProvider.LIKED_ID)
+            assertTrue(r.error, r.ok)
+            assertEquals(10, target.songs.size)
+        } finally { pause.invoke(null, 3_000L) }
+    }
+
+    /** A source and nothing else, for every list and picker that asks: its Liked songs too. */
+    @Test fun neverATarget() {
+        assertFalse(p.canWrite || p.supportsLikedTarget || p.canReorder || p.canRenamePlaylists)
+        assertTrue(p.supportsLibrary(MusicProvider.LIKED_ID, asTarget = false))
+        assertFalse(p.supportsLibrary(MusicProvider.LIKED_ID, asTarget = true))
+        Providers.testDoubles = listOf(p)
+        try {
+            assertFalse("Liked songs kept equal", NwayEdit.likedSends(p.id))
+            assertEquals(listOf(NwayEdit.Mode.KEEP), NwayEdit.modes(p.id, MusicProvider.LIKED_ID))
+        } finally { Providers.testDoubles = emptyList() }
+    }
+
+    /** What a technical report needs to be of use: the service's hosts readable, and lines under the connector's own id. */
+    @Test fun aReportKeepsTheServicesHostsAndLines() {
+        listOf(YandexModule()).connectors()
+        try {
+            assertTrue(ServiceHosts.known("api.music.yandex.net"))
+            val src = java.io.File("src/main/kotlin").walkTopDown().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
+            val hosts = Regex("https://([a-z0-9.-]+\\.[a-z]+)").findAll(src).map { it.groupValues[1] }.toSet()
+            assertTrue(hosts.toString(), hosts.isNotEmpty() && hosts.all(ServiceHosts::known))
+            assertFalse(ServiceHosts.known("yandex.net.example.org"))
+        } finally { ServiceHosts.added = emptySet() }
+        signIn()
+        on("/users/7001/playlists/11", "{}", 451)
+        failure { p.tracks(env, "7001:11") }
+        assertEquals(listOf("[${p.id}] playlist: HTTP 451"), env.lines)
+    }
+
     // ------------------------------------------------------------------ Errors
 
     @Test fun everyRefusalHasItsOwnPlainMessage() {
@@ -278,6 +451,7 @@ class YandexMusicProviderTest {
             Triple(451, "", "yandex_country"), Triple(451, page, "yandex_country"),
             Triple(404, "{}", "yandex_playlist_gone"),
             Triple(200, page, "yandex_check"), Triple(403, page, "yandex_check"),
+            Triple(200, """{"type": "captcha", "captcha": {"page": "secret words"}}""", "yandex_check"), Triple(403, """{"captcha": {}}""", "yandex_check"),
             Triple(500, "oops", "yandex_unexpected"), Triple(500, page, "yandex_unexpected"),
             Triple(200, "not json", "yandex_unexpected"), Triple(200, "[]", "yandex_unexpected"), Triple(200, """{"other": 1}""", "yandex_unexpected"),
             Triple(200, """{"result": {"tracks": []}, "error": {"message": "secret words"}}""", "yandex_unexpected"),
@@ -286,7 +460,8 @@ class YandexMusicProviderTest {
             on("/users/7001/playlists/11", body, code)
             val e = failure { p.tracks(env, "7001:11") }
             assertEquals("$code $body", message, e.message)
-            assertEquals(if (code == 200 && message == "yandex_unexpected") 0 else code, e.code)
+            // The robot check says nothing of the token, even where it comes as a 403.
+            assertEquals(if (message == "yandex_check" || code == 200) 0 else code, e.code)
         }
         assertFalse(env.lines.any { "secret words" in it || "robot" in it })
         // An id of another service, or a path, never becomes a request.
@@ -361,8 +536,31 @@ class YandexMusicProviderTest {
             for ((k, v) in t) assertEquals("$lang $k", holes.findAll(english.getValue(k)).map { it.value }.toSortedSet(), holes.findAll(v).map { it.value }.toSortedSet())
         }
         val src = java.io.File("src/main/kotlin").walkTopDown().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
-        assertEquals(english.keys, Regex("\"(\\w*yandex_\\w+|\\w+_yandex)\"").findAll(src).map { it.groupValues[1] }.filter { it != YandexMusicProvider.SERVICE }.toSet())
+        // What's new is the app's own (src/full).
+        assertEquals(english.keys.filter { !it.startsWith("whats_new_") }.toSet(), Regex("\"(\\w*yandex_\\w+|\\w+_yandex)\"").findAll(src).map { it.groupValues[1] }.filter { it != YandexMusicProvider.SERVICE }.toSet())
     }
+}
+
+/** The other side of a Mirror: one playlist, "t", that takes and gives up what it is told to. */
+private class Target(override val serviceId: String, start: List<Track>) : MusicProvider {
+    val songs = ArrayList(start)
+    override val displayName = "Stand-in"
+    override val brandColor = 0xFF888888
+    override val noteName = ""
+    override val searchParallelism = 1
+    override fun isConfigured(ctx: Env) = true
+    override fun isConnected(ctx: Env) = true
+    override fun accountName(ctx: Env): String? = null
+    override fun startAuth(ctx: Env) = Unit
+    override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) = Unit
+    override fun disconnect(ctx: Env) = Unit
+    override suspend fun playlists(ctx: Env) = listOf(Playlist("t", "t", songs.size))
+    override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist("t", "t", songs.size)
+    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = songs.toList()
+    override suspend fun search(ctx: Env, track: Track): List<Track> = emptyList()
+    override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist = throw ProviderException("not here")
+    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { songs += tracks }
+    override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) { songs.removeAll { s -> tracks.any { it.id == s.id } } }
 }
 
 /** Just enough of an [Env]: tokens in memory, texts by their name, the log kept to be looked at. */

@@ -26,6 +26,7 @@ is which services they can reach, and how.
 | SoundCloud public links | yes | through the plugin |
 | LiveOne, Anghami, Qobuz (web player), NetEase Cloud Music, QQ Music and JioSaavn links, TikTok | yes | through the plugin |
 | Gaana: quick sign-in (experimental) and public links | yes | through the plugin |
+| Yandex Music, read only, with a token of your own (experimental, unofficial, not yet tried by us on a real account; [guide](yandex-music)) | yes | no |
 | Audiomack: sign-in on its own page (experimental, unofficial: Audiomack has no public API) | yes | through the plugin |
 | Browse setlist.fm without a key (Discover › Setlists) | yes | through an optional connector plugin |
 | Concerts in Italy: Vivaticket's and TicketOne's dates (unofficial; Discover › Concerts) | yes | through an optional connector plugin |

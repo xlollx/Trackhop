@@ -28,7 +28,7 @@ TuneMyMusic 一栏依据其官网截至 2026 年 10 月的信息整理；最新�
 ## 什么时候 TuneMyMusic 更合适
 
 - 想**通过浏览器快速转移**，且不想安装任何软件。
-- 需要使用 Trackhop 不支持的服务，例如 Yandex Music、KKBOX 或 Pandora。
+- 需要使用 Trackhop 不支持的服务，例如 KKBOX 或 Pandora。
 
 ## 什么时候 Trackhop 更合适
 
