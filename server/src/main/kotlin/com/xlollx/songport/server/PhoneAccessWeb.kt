@@ -383,7 +383,7 @@ private fun Web.serverPhone(r: Web.Req): String {
     else sb.append("""<div class="card" style="text-align:center"><p>Point your phone's <b>camera</b> at this code and sign in${if (account != null) " with your own name" else ""}.</p><p>${ShareLink.qrSvg(address, 240)?.replace("QR code of the link", "QR code of this server's address").orEmpty()}</p><p><code>${h(address)}</code></p>
 <p class="muted">The code holds the address only, not the password.</p></div>""")
     sb.append("""<div class="card"><h3>On the home screen</h3>${PhoneView.steps()}<p class="muted">The home-screen app may ask for the password again, once.</p></div>""")
-    if (address?.startsWith("https://") != true) sb.append("""<div class="card"><h3>From outside, and encrypted</h3><p class="muted">On <code>http://</code> the password crosses your Wi-Fi without encryption. With <a href="https://tailscale.com">Tailscale</a> (free for personal use) on this server and on the phone, one command gives it a private https address, reachable by your own devices only:</p>
+    if (address?.startsWith("https://") != true) sb.append("""<div class="card"><h3>From outside, and encrypted</h3><p class="muted">On <code>http://</code> the password crosses your Wi-Fi without encryption. With <a href="https://tailscale.com">Tailscale</a> (free for personal use) on this server and on the phone, one command gives it a private https address, for the devices of your Tailscale network:</p>
 <pre>tailscale serve --bg 8080</pre><p class="muted">8080 is the port Trackhop has on the server. ${if (unprotected) "" else "The password stays. "}A reverse proxy with https works too: <a href="https://trackhop.org/guide/docker#behind-a-reverse-proxy">how</a>.</p></div>""")
     return sb.toString()
 }

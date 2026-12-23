@@ -376,6 +376,13 @@ class PhoneDoorTest {
         for (secret in listOf(code.long, code.short, typed.long, typed.short, k, PASSWORD, "wrong-guess", TS, "Annas iPhone") + listOf(paired, app, second, third).map { it.cookie!!.substringAfter('=') }) assertFalse(secret, secret in log)
     }
 
+    @Test fun aNameCannotEndTheReportsBlockOfLines() {
+        val d = Desk()
+        d.env.log("sync", "\"Mix ``` @everyone\" is up to date")
+        val body = java.net.URLDecoder.decode(d.web.issueUrl(), "UTF-8")
+        assertTrue(body, body.contains("Mix ''' @everyone")); assertEquals("the block's own two", 2, Regex("```").findAll(body).count())
+    }
+
     /** What takes something away holds after a restart, also when nothing can be written (M2). */
     @Test fun offStaysOffAndOutStaysOutWhenTheDiskIsFull() {
         for (what in listOf("off", "out", "out-all", "forget-network")) {

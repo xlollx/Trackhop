@@ -68,6 +68,7 @@ class PasswordWebTest {
         // The API keeps its own token: neither the page's password nor its session opens it.
         assertEquals(s.ask("GET", "/api/v1/status").status, s.ask("GET", "/api/v1/status", s.session()).status)
         assertTrue(s.ask("GET", "/api/v1/status", s.session()).status != 200)
+        s.ask("POST", "/mcp", s.session(), s.own, body = "{}").let { assertEquals("nor an assistant's address", s.ask("POST", "/mcp", s.own, body = "{}").status, it.status); assertTrue("${it.status}", it.status == 401 || it.status == 403) }
         assertEquals("ok", s.ask("GET", "/health").body)
     }
 
