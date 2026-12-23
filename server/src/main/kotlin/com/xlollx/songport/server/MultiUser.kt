@@ -15,6 +15,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.File
 import java.net.InetAddress
@@ -252,14 +253,11 @@ class MultiUser private constructor(
         val decoded = runCatching { String(Base64.getDecoder().decode(header.substring(6)), StandardCharsets.UTF_8) }.getOrNull() ?: return null
         val name = normalize(decoded.substringBefore(':'))
         // The same limit as the sign-in page's: a password sent with the request is no way around it.
-        val client = KnownBrowser.client(ex, config.password!!, name)
-        if (failures.waitMs(client, name) > 0) return null
+        val client = known.client(ex, name)
         val password = decoded.substringAfter(':', "")
-        if (!verify(name, password)) {
-            failures.failed(client, name, password, exists(name))
-            return null
-        }
-        failures.succeeded(client, name)
+        if (failures.attempt(client, name, password, exists(name)) > 0) return null
+        if (!verify(name, password)) return null
+        failures.succeeded(client, name, password)
         val now = System.currentTimeMillis()
         // Each different header is one entry: the expired ones go, the map never only grows.
         if (basicCache.size > MAX_CACHED) basicCache.entries.removeIf { now >= it.value.second }
@@ -282,6 +280,7 @@ class MultiUser private constructor(
 
     /** Wrong passwords, per client and user name, with a wait that grows (LoginLimit.kt). */
     private val failures = LoginLimit()
+    private val known = KnownBrowser(config.dataDir, config.password!!)
 
     private fun login(ex: HttpExchange, method: String) {
         val query = form(ex.requestURI.rawQuery.orEmpty())
@@ -291,22 +290,22 @@ class MultiUser private constructor(
         val f = form(String(ex.requestBody.readNBytes(MAX_FORM), StandardCharsets.UTF_8))
         val name = normalize(f["user"].orEmpty())
         // A browser that signed in to this name before has its own count (LoginLimit.kt, KnownBrowser).
-        val ip = KnownBrowser.client(ex, config.password!!, name)
-        failures.waitMs(ip, name).takeIf { it > 0 }?.let { wait ->
+        val ip = known.client(ex, name)
+        // Counted before it is compared: tries sent together do not all get in before the first counts.
+        failures.attempt(ip, name, f["password"].orEmpty(), exists(name)).takeIf { it > 0 }?.let { wait ->
             ex.responseHeaders.set("Retry-After", ((wait + 999) / 1000).toString())
             return send(ex, 429, loginPage(next, "Too many wrong passwords from here: wait ${waitText(wait)} and try again."))
         }
         if (!verify(name, f["password"].orEmpty())) {
-            failures.failed(ip, name, f["password"].orEmpty(), exists(name))
-            // What was typed may be a password in the wrong box: only a possible user name reaches the log.
-            val typed = name.take(32).takeIf { NAME.matches(it) }
-            log("wrong password for ${typed?.let { "\"$it\"" } ?: "(not a user name)"} from ${ClientAddress.of(ex)}", *listOfNotNull(typed).toTypedArray())
+            // What was typed may be a password in the wrong box: only the name of somebody here reaches the log.
+            val typed = name.takeIf { exists(it) }
+            log("wrong password for ${typed?.let { "\"$it\"" } ?: "a name nobody has here"} from ${ClientAddress.of(ex)}", *listOfNotNull(typed).toTypedArray())
             return send(ex, 401, loginPage(safeNext(f["next"]), "Wrong user name or password."))
         }
-        failures.succeeded(ip, name)
+        failures.succeeded(ip, name, f["password"].orEmpty())
         val token = sessions.create(name, config.password!!)
         ex.responseHeaders.add("Set-Cookie", cookieHeader(token, SESSION_DAYS * 86_400L))
-        KnownBrowser.issue(ex, config.password!!, name, config.baseUrl.startsWith("https://"))?.let { ex.responseHeaders.add("Set-Cookie", it) }
+        known.issue(ex, name, config.baseUrl.startsWith("https://"))?.let { ex.responseHeaders.add("Set-Cookie", it) }
         redirect(ex, safeNext(f["next"]))
     }
 
@@ -809,7 +808,11 @@ internal class Sessions(private val file: File, private val adminName: String = 
      * [check]: for the admin, a hash of the session with SONGPORT_PASSWORD, so a new password in the
      * container's settings signs every admin session out (without keeping the password itself here).
      */
-    private class Session(val user: String, val until: Long, val check: String = "")
+    private class Session(
+        val user: String, val until: Long, val check: String = "",
+        /** For the list of browsers signed in: when, last here, and the browser's own words made short. 0 and "" in older files. */
+        val created: Long = 0, @Volatile var seen: Long = 0, val name: String = "",
+    )
 
     private val lock = Any()
     private var all: Map<String, Session> = load()
@@ -818,24 +821,29 @@ internal class Sessions(private val file: File, private val adminName: String = 
         val now = System.currentTimeMillis()
         Json.parseToJsonElement(file.readText()).jsonObject.mapValues { (_, v) ->
             val o = v.jsonObject
-            Session(o["user"]!!.jsonPrimitive.content, o["until"]!!.jsonPrimitive.long, o["check"]?.jsonPrimitive?.contentOrNull.orEmpty())
+            Session(o["user"]!!.jsonPrimitive.content, o["until"]!!.jsonPrimitive.long, o["check"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                o["created"]?.jsonPrimitive?.longOrNull ?: 0, o["seen"]?.jsonPrimitive?.longOrNull ?: 0, o["name"]?.jsonPrimitive?.contentOrNull.orEmpty())
         }.filterValues { it.until > now }
     }.getOrDefault(emptyMap())
 
     private fun save() = writePrivate(file, buildJsonObject {
-        all.forEach { (k, s) -> put(k, buildJsonObject { put("user", s.user); put("until", s.until); if (s.check.isNotEmpty()) put("check", s.check) }) }
+        all.forEach { (k, s) -> put(k, buildJsonObject { put("user", s.user); put("until", s.until); if (s.check.isNotEmpty()) put("check", s.check)
+            if (s.created != 0L) put("created", s.created); if (s.seen != 0L) put("seen", s.seen); if (s.name.isNotEmpty()) put("name", s.name) }) }
     }.toString())
 
     private fun check(user: String, key: String, adminPassword: String) =
         if (user == adminName) MultiUser.sha256("$key:$adminPassword") else ""
 
-    fun create(user: String, adminPassword: String): String {
+    /** A new session, its id made here and never taken from the browser. [most]: how many [user] may have; the one not seen for longest goes. */
+    fun create(user: String, adminPassword: String, name: String = "", most: Int = Int.MAX_VALUE): String {
         val bytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
         val token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
         val key = MultiUser.sha256(token)
         val now = System.currentTimeMillis()
         synchronized(lock) {
-            all = all.filterValues { it.until > now } + (key to Session(user, now + DAYS * 86_400_000L, check(user, key, adminPassword)))
+            val live = all.filterValues { it.until > now }
+            val gone = live.filterValues { it.user == user }.entries.sortedByDescending { it.value.seen }.drop(most - 1).map { it.key }
+            all = live - gone.toSet() + (key to Session(user, now + DAYS * DAY, check(user, key, adminPassword), now, now, name))
             save()
         }
         return token
@@ -847,6 +855,38 @@ internal class Sessions(private val file: File, private val adminName: String = 
         if (s.until <= System.currentTimeMillis()) return null
         if (!MessageDigest.isEqual(s.check.toByteArray(), check(s.user, key, adminPassword).toByteArray())) return null
         return s.user
+    }
+
+    /**
+     * [token], good now, was used: seen, and once a day its end moves on to [DAYS] days from today, never
+     * past [LIFE_DAYS] from the sign-in. True when it moved: time to send the cookie again.
+     */
+    fun used(token: String, now: Long = System.currentTimeMillis()): Boolean = synchronized(lock) {
+        val key = MultiUser.sha256(token)
+        val s = all[key] ?: return false
+        val until = minOf(now + DAYS * DAY, s.created + LIFE_DAYS * DAY)
+        val moves = until - s.until > DAY
+        val stale = now - s.seen > 15 * 60_000L
+        s.seen = now
+        if (moves) all = all + (key to Session(s.user, until, s.check, s.created, now, s.name))
+        // The disk may be full: whoever is in stays in, and the list is a little old after a restart.
+        if (moves || stale) runCatching { save() }
+        moves
+    }
+
+    /** A browser signed in, for the list; [id] names it there and opens nothing. */
+    class Browser(val id: String, val name: String, val created: Long, val seen: Long, val here: Boolean)
+
+    fun browsers(user: String, adminPassword: String, here: String?): List<Browser> {
+        val now = System.currentTimeMillis()
+        val mine = here?.let { MultiUser.sha256(it) }
+        return synchronized(lock) { all }.filter { (k, s) -> s.user == user && s.until > now && s.check == check(user, k, adminPassword) }
+            .map { (k, s) -> Browser(k.take(ID), s.name, s.created, s.seen, k == mine) }.sortedByDescending { it.seen }
+    }
+
+    fun removeOne(user: String, id: String) = synchronized(lock) {
+        all = all.filterNot { (k, s) -> s.user == user && id.length == ID && k.startsWith(id) }
+        save()
     }
 
     fun remove(token: String) = synchronized(lock) {
@@ -862,7 +902,10 @@ internal class Sessions(private val file: File, private val adminName: String = 
     }
 
     companion object {
+        private const val DAY = 86_400_000L
         private const val DAYS = 30
+        private const val LIFE_DAYS = 180
+        private const val ID = 16
     }
 }
 

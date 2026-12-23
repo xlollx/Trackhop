@@ -20,7 +20,7 @@ class PasswordWebTest {
     private class Reply(val status: Int, val headers: List<Pair<String, String>>, val body: String) {
         fun all(name: String) = headers.filter { it.first.equals(name, true) }.map { it.second }
         fun header(name: String) = all(name).firstOrNull()
-        val session get() = all("Set-Cookie").firstOrNull { it.startsWith("trackhop_session") }
+        val session get() = all("Set-Cookie").firstOrNull { "trackhop_session" in it.substringBefore('=') }
     }
 
     private inner class Server(val dir: File = tmp.newFolder(), password: String? = "sekret", user: String? = null, baseUrl: String = "http://127.0.0.1", edition: Html.Edition = Html.Edition.SERVER, desktop: Boolean = false) {
@@ -114,7 +114,9 @@ class PasswordWebTest {
         val s = Server()
         val a = s.session(); val b = s.session(); val c = s.session()
         assertTrue(s.ask("GET", "/settings", a).body.contains("id=\"sign-out\""))
-        assertFalse(s.ask("GET", "/settings", "Authorization" to basic("x:sekret")).body.contains("id=\"sign-out\""))
+        // Whoever sends the password sees the list too: a lost phone is signed out from there.
+        assertEquals(3, Regex("Last here").findAll(s.ask("GET", "/settings", "Authorization" to basic("x:sekret")).body).count())
+        assertFalse("nobody used the page: nothing new in Settings", Server().let { it.ask("GET", "/settings", "Authorization" to basic("x:sekret")).body }.contains("id=\"sign-out\""))
         val out = s.ask("POST", "/logout", a, s.own)
         assertTrue(out.session!!.contains("Max-Age=0"))
         assertEquals(401, s.ask("GET", "/", a).status); assertEquals(200, s.ask("GET", "/", b).status)
@@ -149,16 +151,94 @@ class PasswordWebTest {
         assertEquals("whoever is in goes on", 200, s.ask("GET", "/", inside, bot).status)
     }
 
+    @Test fun eachBrowserIsInTheListAndGoesOutAlone() {
+        val s = Server()
+        val phone = "Cookie" to s.login("sekret", IPHONE).session!!.substringBefore(';')
+        val pc = "Cookie" to s.login("sekret", CHROME).session!!.substringBefore(';')
+        val list = s.ask("GET", "/settings", pc).body
+        assertTrue(list.contains("<b>iPhone</b>") && list.contains("""<b>Chrome on Linux</b> <span class="badge">this one</span>"""))
+        val id = Regex("""action="/logout"[^>]*><input type="hidden" name="id" value="([0-9a-f]{16})"""").find(list)!!.groupValues[1]
+        assertEquals("a stranger signs nobody out", 200, s.ask("POST", "/logout", s.own, body = "id=$id").let { s.ask("GET", "/", phone).status })
+        assertEquals("/settings#sign-out", s.ask("POST", "/logout", pc, s.own, body = "id=$id").header("Location"))
+        assertEquals(401, s.ask("GET", "/", phone).status); assertEquals(200, s.ask("GET", "/", pc).status)
+        // A new id at each sign-in, never the browser's; the one it had is over.
+        val again = s.login("sekret", pc).session!!.substringBefore(';')
+        assertTrue(again != pc.second); assertEquals(401, s.ask("GET", "/", pc).status)
+        val mine = "trackhop_session_${s.port}=${"A".repeat(43)}"
+        assertTrue(s.login("sekret", "Cookie" to mine).session!!.substringBefore(';') != mine); assertEquals(401, s.ask("GET", "/", "Cookie" to mine).status)
+        assertEquals("rw-------", java.nio.file.attribute.PosixFilePermissions.toString(java.nio.file.Files.getPosixFilePermissions(File(s.dir, "sessions.json").toPath())))
+    }
+
+    @Test fun aSessionLivesAsLongAsItIsUsedUpTo180DaysAndTheyAreNotEndless() {
+        val day = 86_400_000L
+        val f = File(tmp.newFolder(), "sessions.json")
+        val s = Sessions(f, "admin")
+        val t = s.create("admin", "pw", "iPhone", 3)
+        val start = System.currentTimeMillis()
+        fun until() = Regex(""""until":(\d+)""").find(f.readText())!!.groupValues[1].toLong()
+        assertFalse("the same day nothing moves", s.used(t, start + 1_000))
+        assertTrue(s.used(t, start + 20 * day)); assertTrue(until() - start in 49 * day..51 * day)
+        assertFalse(s.used(t, start + 20 * day + 1_000))
+        s.used(t, start + 45 * day); s.used(t, start + 170 * day)
+        assertTrue("180 days in all", until() - start in 179 * day..180 * day + 60_000)
+        assertFalse(s.used(t, start + 179 * day))
+        repeat(5) { Thread.sleep(2); s.create("admin", "pw", "b$it", 3) }
+        assertEquals(3, s.browsers("admin", "pw", null).size)
+        assertTrue("another password ends them all", s.browsers("admin", "new", null).isEmpty())
+        // A file of an older version: who is in stays in, for the days it had.
+        val token = "old-token"; val key = MultiUser.sha256(token)
+        f.writeText("""{"$key":{"user":"anna","until":${System.currentTimeMillis() + day}}}""")
+        assertEquals("anna", Sessions(f, "admin").user(token, "pw"))
+    }
+
+    @Test fun nothingOnTheWireLetsThePasswordBeTriedElsewhere() {
+        val a = Server(); val b = Server()
+        fun known(s: Server) = s.login("sekret").all("Set-Cookie").first { it.startsWith(KnownBrowser.COOKIE) }.substringBefore(';').substringAfter('=')
+        val value = known(a); val (nonce, sig) = value.split('.')
+        // As it was made up to 2.4.6: from the password alone, so a list of passwords could be tried against it.
+        val old = javax.crypto.Mac.getInstance("HmacSHA256").run { init(javax.crypto.spec.SecretKeySpec("sekret".toByteArray(), "HmacSHA256")); doFinal("known browser\n$nonce\n".toByteArray()).joinToString("") { "%02x".format(it) } }
+        assertFalse(sig == old)
+        // The same after a restart, unknown to another server with the same password.
+        val again = Server(a.dir)
+        fun asks(s: Server) = s.login("sekret", "Cookie" to "${KnownBrowser.COOKIE}=$value").all("Set-Cookie").any { it.startsWith(KnownBrowser.COOKIE) }
+        assertFalse(asks(again)); assertTrue(asks(b)); assertTrue(asks(Server(a.dir).also { File(a.dir, KnownBrowser.FILE).delete() }.let { Server(a.dir) }))
+    }
+
+    @Test fun thePageSaysWhatHttpMeansAndIsKeptNowhere() {
+        val s = Server(baseUrl = "https://music.example.org")
+        val plain = s.ask("GET", "/login"); val safe = s.ask("GET", "/login", "Host" to "music.example.org")
+        assertTrue(plain.body.contains("crosses the network without encryption")); assertFalse(safe.body.contains("without encryption"))
+        assertEquals("no-store", plain.header("Cache-Control"))
+        assertTrue(plain.body.contains("""autocomplete="username"""") && plain.body.contains("""autocomplete="current-password"""") && plain.body.contains("""method="post""""))
+        assertEquals("a password in the address is not read", 200, s.ask("GET", "/login?password=sekret").status)
+        val named = Server(user = "Anna")
+        val a = named.login("sekret", more = "&user=bob").body; val b = named.login("wrong", more = "&user=anna").body
+        assertTrue(a.contains("Wrong user name or password.") && b.contains("Wrong user name or password."))
+    }
+
+    @Test fun theServersPhonePageEscapesTheHostAndGivesNoCodeOfIt() {
+        val s = Server(); val auth = "Authorization" to basic("x:sekret")
+        for (host in listOf("\"><script>alert(1)</script>", "evil.example/x", "a b", "192.168.1.20:8080@evil.example", "x\" onload=\"y")) {
+            val r = s.ask("GET", "/settings/phone", auth, "Host" to host)
+            assertEquals(200, r.status)
+            assertFalse(host, r.body.contains("<svg role") || r.body.contains("QR code of this server"))
+            assertFalse(host, r.body.contains("<script>alert") || r.body.contains("\" onload=\"y"))
+        }
+    }
+
     // ------------------------------------------------------------------ other sites
 
     @Test fun anotherSitesFormChangesNothingWithTheCookie() {
         val s = Server(); val c = s.session()
-        for (h in listOf("Origin" to "https://evil.example", "Origin" to "null", "Origin" to "http://127.0.0.1:1", "Sec-Fetch-Site" to "cross-site", "Sec-Fetch-Site" to "same-site", "Referer" to "https://evil.example/x")) {
+        for (h in listOf("Origin" to "https://evil.example", "Origin" to "null", "Origin" to "http://127.0.0.1:1", "Sec-Fetch-Site" to "cross-site", "Sec-Fetch-Site" to "same-site", "Referer" to "https://evil.example/x",
+            // Said nothing, or said well by a header that is not the Origin: with a cookie that is not enough.
+            "X-Nothing" to "x", "Sec-Fetch-Site" to "same-origin", "Referer" to "http://127.0.0.1:${s.port}/settings")) {
             assertEquals("$h", 403, s.ask("POST", "/settings", c, h, body = "action=theme&theme=dark").status)
             assertEquals("$h", 403, s.ask("POST", "/logout", c, h).status)
             assertEquals("$h", 403, s.ask("POST", "/login", h, body = "password=sekret").status)
         }
         assertEquals("system", Theme.of(s.env))
+        assertEquals("the password in the request goes on as before, cookie or not", 303, s.ask("POST", "/settings", c, "Authorization" to basic("x:sekret"), body = "action=theme&theme=system").status)
         assertEquals(200, s.ask("GET", "/", c).status)
         // Nobody is sent elsewhere after signing in.
         for (next in listOf("https%3A%2F%2Fevil.example", "%2F%2Fevil.example", "%2F%5Cevil.example", "javascript%3Aalert(1)")) assertEquals(next, "/", s.login("sekret", more = "&next=$next").header("Location"))
@@ -167,9 +247,19 @@ class PasswordWebTest {
 
     @Test fun secureOnlyWhereTheAddressIsHttps() {
         val s = Server(baseUrl = "https://music.example.org")
-        assertTrue(s.login("sekret", "X-Forwarded-Proto" to "https").session!!.endsWith("; Secure"))
+        val https = arrayOf("X-Forwarded-Proto" to "https", "Origin" to "https://127.0.0.1:${s.port}")
+        assertTrue(s.login("sekret", *https).session!!.endsWith("; Secure"))
+        assertEquals("the proxy says https, the page says http", 403, s.login("sekret", "X-Forwarded-Proto" to "https").status)
         val proxied = s.ask("POST", "/login", "Host" to "music.example.org", "Origin" to "https://music.example.org", body = "password=sekret").session!!
-        assertTrue(proxied, proxied.endsWith("; Secure") && proxied.startsWith("trackhop_session="))
+        assertTrue(proxied, proxied.endsWith("; Secure") && proxied.startsWith("__Host-trackhop_session=") && proxied.contains("; Path=/;") && !proxied.contains("Domain"))
+        val c = "Cookie" to proxied.substringBefore(';')
+        assertEquals(200, s.ask("GET", "/", "Host" to "music.example.org", c).status)
+        assertEquals("a page of http in between cannot post to it", 403, s.ask("POST", "/settings", "Host" to "music.example.org", "Origin" to "http://music.example.org", c, body = "action=theme&theme=dark").status)
+        assertEquals("nor set a cookie that counts", 401, s.ask("GET", "/", "Host" to "music.example.org", "Cookie" to c.second.removePrefix("__Host-")).status)
+        val sub = Server(baseUrl = "https://nas.example.org/trackhop")
+        val under = sub.ask("POST", "/trackhop/login", "Host" to "nas.example.org", "Origin" to "https://nas.example.org", body = "password=sekret").session!!
+        assertTrue(under, under.startsWith("__Secure-trackhop_session=") && under.contains("; Path=/trackhop;") && under.endsWith("; Secure"))
+        assertEquals(200, sub.ask("GET", "/trackhop/", "Host" to "nas.example.org", "Cookie" to under.substringBefore(';')).status)
         // The same server by its plain home address: a Secure cookie would be thrown away, and the page would ask for ever.
         assertFalse(s.login("sekret").session!!.contains("Secure"))
     }

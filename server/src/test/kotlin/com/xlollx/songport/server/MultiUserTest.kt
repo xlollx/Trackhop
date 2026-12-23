@@ -101,8 +101,9 @@ class MultiUserTest {
         assertEquals(401, post("/login", mapOf("user" to "nobody", "password" to "x")).statusCode())
         val report = Diagnostics.report(ServerEnv(tmp.newFolder("diag"), Strings(emptyMap()), "https://songport.example.org"), "Trackhop server", "2.1.0", since, names = true)
         assertFalse(report, report.contains("hunter2", ignoreCase = true))
-        assertTrue(report, report.contains("wrong password for (not a user name)"))
-        assertTrue(report, report.contains("wrong password for \"nobody\""))
+        // Nor one that looks like a user name: only the name of somebody here is written.
+        assertFalse(report, report.contains("nobody\""))
+        assertEquals(2, Regex("wrong password for a name nobody has here").findAll(report).count())
     }
 
     /** Trackhop Community asks: with only the admin the log is one person's; from the first person added it is not, nor for a day after the last one goes. */

@@ -1,10 +1,12 @@
 package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpExchange
+import java.io.File
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -45,39 +47,52 @@ internal object ClientAddress {
 }
 
 /**
- * The "known browser": a browser that gave the right password gets a cookie only the server's secret
- * can make, tied to the account. From then on its tries count apart from its address's, so where
- * everyone arrives from one address with no proxy to name them (Docker Desktop, rootless Docker or
- * Podman) a client guessing passwords never keeps the owner's browser waiting. A cookie that does not
- * check out counts as none: that client is its address, limited as before.
+ * The "known browser": a browser that gave the right password gets a cookie only this server can make,
+ * tied to the account. From then on its tries count apart from its address's, so where everyone
+ * arrives from one address with no proxy to name them (Docker Desktop, rootless Docker or Podman) a
+ * client guessing passwords never keeps the owner's browser waiting. A cookie that does not check out
+ * counts as none: that client is its address, limited as before.
+ *
+ * The cookie is signed with a random key kept in `browser-key`, not with the password as it was: whoever
+ * read one on a plain http network could have tried passwords against it at home, at full speed. The
+ * password is still part of what is signed, so a new one forgets every browser.
  */
-internal object KnownBrowser {
-    const val COOKIE = "trackhop_known"
-    private const val MAX_AGE_S = 30 * 86_400L
+internal class KnownBrowser(dataDir: File, private val password: String) {
+    private val key: ByteArray = File(dataDir, FILE).let { f ->
+        fun kept() = runCatching { Base64.getDecoder().decode(f.readText().trim()) }.getOrNull()?.takeIf { it.size == 32 }
+        // A folder that cannot be written: a key for this run, and browsers are known until the restart.
+        kept() ?: ByteArray(32).also { SecureRandom().nextBytes(it); runCatching { writePrivate(f, Base64.getEncoder().encodeToString(it)) } }
+    }
 
     /** Who tries [account] for [LoginLimit]: this browser when its cookie is good for the account, else its address. */
-    fun client(ex: HttpExchange, secret: String, account: String): String =
-        cookie(ex)?.takeIf { valid(it, secret, account) }?.let { "browser " + it.substringBefore('.') } ?: ClientAddress.of(ex)
+    fun client(ex: HttpExchange, account: String): String =
+        cookie(ex)?.takeIf { valid(it, account) }?.let { "browser " + it.substringBefore('.') } ?: ClientAddress.of(ex)
 
     /** After the right password: the Set-Cookie value for a browser without a good cookie yet, or null. */
-    fun issue(ex: HttpExchange, secret: String, account: String, https: Boolean): String? {
-        if (cookie(ex)?.let { valid(it, secret, account) } == true) return null
+    fun issue(ex: HttpExchange, account: String, https: Boolean): String? {
+        if (cookie(ex)?.let { valid(it, account) } == true) return null
         val nonce = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
-        return "$COOKIE=$nonce.${mac(secret, nonce, account)}; Path=/; Max-Age=$MAX_AGE_S; HttpOnly; SameSite=Lax" + if (https) "; Secure" else ""
+        return "$COOKIE=$nonce.${mac(nonce, account)}; Path=/; Max-Age=$MAX_AGE_S; HttpOnly; SameSite=Lax" + if (https) "; Secure" else ""
     }
 
-    private fun valid(value: String, secret: String, account: String): Boolean {
+    private fun valid(value: String, account: String): Boolean {
         val sig = value.substringAfter('.', "")
-        return sig.isNotEmpty() && MessageDigest.isEqual(sig.toByteArray(), mac(secret, value.substringBefore('.'), account).toByteArray())
+        return sig.isNotEmpty() && MessageDigest.isEqual(sig.toByteArray(), mac(value.substringBefore('.'), account).toByteArray())
     }
 
-    private fun mac(secret: String, nonce: String, account: String): String = javax.crypto.Mac.getInstance("HmacSHA256").run {
-        init(javax.crypto.spec.SecretKeySpec(secret.toByteArray(), "HmacSHA256"))
-        doFinal("known browser\n$nonce\n${account.trim().lowercase()}".toByteArray()).joinToString("") { "%02x".format(it) }
+    private fun mac(nonce: String, account: String): String = javax.crypto.Mac.getInstance("HmacSHA256").run {
+        init(javax.crypto.spec.SecretKeySpec(key, "HmacSHA256"))
+        doFinal("known browser\n$nonce\n${account.trim().lowercase()}\n$password".toByteArray()).joinToString("") { "%02x".format(it) }
     }
 
     private fun cookie(ex: HttpExchange): String? = ex.requestHeaders["Cookie"].orEmpty().flatMap { it.split(';') }
         .map { it.trim() }.firstOrNull { it.startsWith("$COOKIE=") }?.substringAfter('=')
+
+    companion object {
+        const val COOKIE = "trackhop_known"
+        const val FILE = "browser-key"
+        private const val MAX_AGE_S = 30 * 86_400L
+    }
 }
 
 /**

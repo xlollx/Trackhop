@@ -242,7 +242,11 @@ class Web(
         // The sign-in page of a server with a password (PasswordWeb.kt), next to the browser's own box.
         passwordSignIn?.let { sign ->
             if (passwordPages(ex, sign, path)) return
-            if (!sign.signedIn(ex) && !authorized(ex)) return askPassword(ex, sign, subPath.strip(ex.requestURI.rawPath))
+            if (sign.signedIn(ex)) {
+                // A cookie goes along by itself, so a change with one says which page it comes from. With the password in the request, as always (below).
+                if (ex.requestMethod.uppercase() == "POST" && !sign.ownPage(ex) && !authorized(ex)) return send(ex, 403, "Cross-site request refused", "text/plain")
+                sign.used(ex)
+            } else if (!authorized(ex)) return askPassword(ex, sign, subPath.strip(ex.requestURI.rawPath))
         }
         val method = ex.requestMethod.uppercase()
         // A form posted from another site is refused: every change comes from these pages.
@@ -310,26 +314,23 @@ class Web(
 
     /** Wrong passwords, per client and account, with a wait that grows (LoginLimit.kt, #17). */
     private val failures = LoginLimit()
+    private val known = password?.let { KnownBrowser(env.dataDir, it) }
 
     /** The sign-in page, with SONGPORT_PASSWORD set; null without (a shared server has its own, MultiUser.kt). */
-    internal val passwordSignIn = password?.let { PasswordSignIn(env.dataDir, it, user, env.baseUrl, failures) }
+    internal val passwordSignIn = password?.let { PasswordSignIn(env.dataDir, it, user, env.baseUrl, failures, known!!) }
 
-    private fun authorized(ex: HttpExchange): Boolean {
+    internal fun authorized(ex: HttpExchange): Boolean {
         val pw = password ?: return true
         val header = ex.requestHeaders.getFirst("Authorization") ?: return false
         if (!header.startsWith("Basic ")) return false
         val account = user.orEmpty()
         // A browser that signed in before has its own count: a guesser on the same address does not keep it waiting.
-        val client = KnownBrowser.client(ex, pw, account)
-        if (failures.waitMs(client, account) > 0) return false
+        val client = known!!.client(ex, account)
         val decoded = runCatching { String(Base64.getDecoder().decode(header.substring(6)), StandardCharsets.UTF_8) }.getOrNull() ?: return false
         val given = decoded.substringAfter(':', "")
         val nameOk = user == null || decoded.substringBefore(':').trim().equals(user, ignoreCase = true)
-        val ok = MessageDigest.isEqual(given.toByteArray(), pw.toByteArray()) && nameOk
-        if (ok) {
-            failures.succeeded(client, account)
-            KnownBrowser.issue(ex, pw, account, env.baseUrl.startsWith("https://"))?.let { ex.responseHeaders.add("Set-Cookie", it) }
-        } else failures.failed(client, account, decoded)
+        val ok = failures.checked(client, account, decoded) { MessageDigest.isEqual(given.toByteArray(), pw.toByteArray()) && nameOk } == true
+        if (ok) known.issue(ex, account, env.baseUrl.startsWith("https://"))?.let { ex.responseHeaders.add("Set-Cookie", it) }
         return ok
     }
 
