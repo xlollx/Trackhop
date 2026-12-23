@@ -82,15 +82,18 @@ class LikedCountWithFirstPageTest {
         assertFalse(second.containsKey("likedTotal") || second.containsKey("likedSkipped") || second.containsKey("ownFiles"))
     }
 
+    private fun size(b: android.os.Bundle): Int = android.os.Parcel.obtain().run { try { writeBundle(b); dataSize() } finally { recycle() } }
+
     /** Thousands of the user's own files in one answer would pass what Android carries between two apps (1 MB): they come in pages too. */
     @Test fun thousandsOfOwnFilesComeInPages() {
         val tracks = (0 until 5).map { TrackDto(id = "t$it", title = "Song $it") }
         val files = (0 until 3000).map { OwnFileDto("spotify:local:Some+Band+%28live%29:A+long+album+name:A+song+of+mine+number+$it:240", "A song of mine number $it", listOf("Some Band (live)"), "A long album name", 240_000, 1_700_000_000_000, 5) }
+        // As they were: all in the first answer.
+        assertTrue(size(android.os.Bundle().apply { putString("ownFiles", kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.ListSerializer(OwnFileDto.serializer()), files)) }) > 1024 * 1024)
         val got = ArrayList<String>(); var offset: Int? = 0; var pages = 0; var songs = 0
         while (offset != null) {
             val b = BridgeCore.pageOf(tracks, files, offset)
-            val parcel = android.os.Parcel.obtain()
-            try { parcel.writeBundle(b); assertTrue("page $pages: ${parcel.dataSize()}", parcel.dataSize() < 500_000) } finally { parcel.recycle() }
+            assertTrue("page $pages: ${size(b)}", size(b) < 500_000)
             b.getString("ownFiles")?.let { j -> got += parseJson(j).arr.map { it["uri"].str!! } }
             songs += parseJson(b.getString("json")!!).arr.size
             offset = if (b.containsKey("next")) b.getInt("next") else null

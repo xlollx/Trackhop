@@ -923,7 +923,7 @@ only as explicit is skipped and named in the run (`--explicit-only` in `trackhop
 **Songs from a text** (since 2.6) lists the songs a discussion, a chat or an article names: copy the
 text and paste it, untick what is no song, and keep the rest as a File playlist, from which a sync
 or a transfer goes on. The text is read on your server and not kept, and no page is opened. Only
-with *Ask my AI too* ticked, for that one text, is it sent to the provider of your own AI, other
+with *Ask your AI too* ticked, for that one text, is it sent to the provider of your own AI, other
 people's words included. Also `trackhop songs` and `POST /api/v1/tools/songs`.
 
 **Playlists for NewPipe** (since 2.6) adds playlists to a copy of your own NewPipe backup. In

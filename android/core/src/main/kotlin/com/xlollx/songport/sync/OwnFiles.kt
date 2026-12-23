@@ -80,7 +80,8 @@ object OwnFiles {
     }
 
     /** Whether [job] takes the files: its own word, or for the "↔" half of a pair that of the sync it was made from. */
-    fun on(store: FileStore, job: SyncJob): Boolean = (if (job.twin) job.linkedJobId?.let { store.job(it) } else null).let { it ?: job }.ownFiles
+    fun on(store: FileStore, job: SyncJob): Boolean = offered(job.source.provider, job.target.provider, job.linkedJobId != null) &&
+        (if (job.twin) job.linkedJobId?.let { store.job(it) } else null).let { it ?: job }.ownFiles
 
     // ---- the target songs each sync's files put there (by sync id)
 
