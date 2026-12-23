@@ -12,7 +12,7 @@ questions:
   - q: "¿Los «me gusta» de YouTube Music pasan a las canciones que te gustan de Spotify?"
     a: "Sí, las canciones que te gustan en YouTube Music van a las canciones que te gustan de Spotify. Los vídeos a los que diste «me gusta» en YouTube y que no están en esa lista no se copian."
   - q: "¿Por qué algunas canciones no han llegado a Spotify?"
-    a: "Casi siempre porque Spotify no las tiene: una grabación de un concierto, una versión, un remix o un vídeo subido por un fan a menudo solo existen en YouTube. Trackhop las muestra al terminar, con sugerencias cuando las hay. Si Spotify solo tiene otra versión de una canción, Trackhop puede añadir esa, y la deja en Revisar para que la compruebes."
+    a: "Casi siempre porque Spotify no las tiene: una grabación de un concierto, una versión, un remix o un vídeo subido por un fan a menudo solo existen en YouTube. Trackhop las muestra al terminar, con sugerencias cuando las hay. Si Spotify solo tiene otra versión de una canción, Trackhop puede añadir esa. Las coincidencias de las que no está seguro quedan en Revisar para que las compruebes."
 ---
 
 # Pasar playlists de YouTube Music a Spotify
@@ -83,6 +83,7 @@ cuenta, y puedes desactivarlo en Ajustes.
 
 Si Spotify solo tiene otra versión de una canción, por ejemplo la de estudio en lugar de una en directo, Trackhop puede añadirla. Después
 aparece en *Revisar*, como todas aquellas de las que no estaba seguro: míralo al terminar y cambia lo que no encaje.
+No todas las demás versiones aparecen ahí, por ejemplo una remasterizada: si te importa la versión, mira también la playlist.
 
 ## Mantener YouTube Music y Spotify sincronizados
 
