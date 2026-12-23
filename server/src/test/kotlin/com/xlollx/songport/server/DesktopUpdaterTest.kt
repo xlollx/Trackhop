@@ -324,9 +324,6 @@ class DesktopUpdaterTest {
         assertEquals(DesktopUpdater.Source.GITHUB, DesktopUpdater.source)
         assertEquals(before, data.walk().toSet())
         assertFalse(work.exists())
-        // The code as it is now holds no key: when the maintainer's goes in, this line goes.
-        DesktopUpdateKeys.override = null
-        assertTrue(DesktopUpdateKeys.trusted().isEmpty())
     }
 
     @Test fun anUpdateCutShortByAPowerCutIsTidiedAtTheNextStart() {

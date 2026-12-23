@@ -84,6 +84,7 @@ class DesktopInstallTest {
     }
 
     @Test fun theMacAppIsUpdatedWhereItWasMovedToAndNotThroughHomebrew() {
+        org.junit.Assume.assumeTrue("the paths are Unix ones", java.io.File.separatorChar == '/')
         fun mac(app: String, arch: String = "aarch64", writable: Set<String> = setOf("/Applications", "/Applications/Trackhop.app"), files: Set<String> = emptySet(), env: Map<String, String> = emptyMap()) =
             DesktopInstalls.detect(Computer("Mac OS X", app, osArch = arch, env = env, home = "/Users/me", writableDirs = writable, files = files), store = false)
         val app = mac("/Applications/Trackhop.app/Contents/MacOS/Trackhop")
@@ -104,6 +105,7 @@ class DesktopInstallTest {
     }
 
     @Test fun onLinuxTheDebAndTheTarGzAreTrackhopsTheOthersAreNot() {
+        org.junit.Assume.assumeTrue("the paths are Unix ones", java.io.File.separatorChar == '/')
         val dpkg = mapOf("/var/lib/dpkg/info/trackhop.list" to "/.\n/opt\n/opt/trackhop\n/opt/trackhop/bin\n/opt/trackhop/bin/Trackhop\n")
         fun linux(app: String, arch: String = "amd64", texts: Map<String, String> = emptyMap(), dirs: Map<String, List<String>> = emptyMap(), writable: Set<String> = emptySet(), env: Map<String, String> = emptyMap(), javaHome: String = "") =
             DesktopInstalls.detect(Computer("Linux", app, osArch = arch, env = env, texts = texts, dirs = dirs, writableDirs = writable, javaHome = javaHome), store = false)

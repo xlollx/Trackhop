@@ -70,6 +70,11 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get install -y -q fakeroot
 
+      # The server's tests run on Linux (server.yml); these touch files, locks and processes, so here too.
+      - name: The updater's tests on Windows
+        if: matrix.kind == 'msi'
+        run: gradle -p server test --tests '*DesktopUpdate*' --tests '*DesktopInstall*' --no-daemon --stacktrace
+
       - name: Install, update to a broken version and back, update
         run: bash server/desktop/update-e2e.sh ${{ matrix.kind }}
 
