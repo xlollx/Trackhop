@@ -40,7 +40,7 @@ import platform.Security.kSecValueData
 
 /**
  * The iPhone's Keychain: encrypted, readable once the phone has been unlocked since it was switched on (a sync may run
- * with the screen off), never in a backup nor on another device. Compiled only so far: it has never run.
+ * with the screen off), never in a backup nor on another device. Proven on the simulator only.
  */
 class Keychain(private val service: String) : Secrets {
     override fun read(name: String): String? = memScoped {

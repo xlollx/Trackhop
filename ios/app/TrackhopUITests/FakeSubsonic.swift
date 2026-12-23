@@ -23,15 +23,18 @@ final class FakeSubsonic: @unchecked Sendable {
     private let songs: [Song]
     /// Each song's words, read once: the same in small letters and without accents.
     private let words: [[String]]
-    /// How long a search takes: the second server is slow, for a run long enough to be stopped on the way.
-    private let wait: TimeInterval
     private let lock = NSLock()
+    private var slow: TimeInterval = 0
+    /// How long each search takes: a test makes it long, for a run it can stop on the way.
+    var wait: TimeInterval {
+        get { lock.lock(); defer { lock.unlock() }; return slow }
+        set { lock.lock(); slow = newValue; lock.unlock() }
+    }
     private var lists: [List] = []
     private var made = 0
 
-    init(port: UInt16, songs: [(String, String, String, Int)], wait: TimeInterval) {
+    init(port: UInt16, songs: [(String, String, String, Int)]) {
         self.port = port
-        self.wait = wait
         self.songs = songs.enumerated().map { Song(id: "s\(port)-\($0)", title: $1.0, artist: $1.1, album: $1.2, seconds: $1.3) }
         words = self.songs.map { Self.split("\($0.title) \($0.artist) \($0.album)") }
     }

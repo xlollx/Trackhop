@@ -13,8 +13,8 @@ final class TrackhopUITests: XCTestCase {
     private static let fakes: [FakeSubsonic] = {
         if real { return [] }
         let made = [
-            FakeSubsonic(port: 14533, songs: FakeSubsonic.few, wait: 0),
-            FakeSubsonic(port: 14534, songs: Array(FakeSubsonic.few.prefix(6)) + FakeSubsonic.many, wait: 0.25),
+            FakeSubsonic(port: 14533, songs: FakeSubsonic.few),
+            FakeSubsonic(port: 14534, songs: Array(FakeSubsonic.few.prefix(6)) + FakeSubsonic.many),
         ]
         return made.filter { $0.start() }
     }()
@@ -67,9 +67,13 @@ final class TrackhopUITests: XCTestCase {
         }
         XCTAssert(file.exists, "the file is not in the chooser")
         shot("05-files")
-        file.tap()
-        let open = app.buttons["Open"].firstMatch
-        if open.waitForExistence(timeout: 2), open.isHittable { open.tap() }
+        // Now and then the chooser is still settling and the first tap does nothing.
+        for _ in 0..<3 where file.exists && file.isHittable {
+            file.tap()
+            let open = app.buttons["Open"].firstMatch
+            if open.waitForExistence(timeout: 2), open.isHittable { open.tap() }
+            if element("list.songs").waitForExistence(timeout: 10) { break }
+        }
         XCTAssert(element("list.songs").waitForExistence(timeout: 20))
         XCTAssert(element("list.songs").label.contains("Songs: 12"))
         shot("06-file-imported")
@@ -120,7 +124,9 @@ final class TrackhopUITests: XCTestCase {
         tap("saveServer")
         serverIsThere("subsonic@2")
 
-        // Real servers answer in a moment: there the list has to be long, and most of its songs are nowhere.
+        // To be stopped half way: our own server takes its time until then. A real one answers in a moment, so there the
+        // list has to be long, and most of its songs are nowhere.
+        Self.fakes.last?.wait = 3
         let songs = Self.real ? 2400 : 40
         let list = (1...songs).map { $0 % 8 == 0 ? "The Testers - Test Song Number \($0 / 8)" : "Nobody \($0) - Never Recorded \($0)" }.joined(separator: "\n")
         tap("paste")
@@ -152,6 +158,7 @@ final class TrackhopUITests: XCTestCase {
         tap("stop")
         result("Stopped by you", 60)
         shot("15-stopped")
+        Self.fakes.last?.wait = 0
         tap("syncNow")
         result("Done. Songs added: \(songs / 8), not found: \(songs - songs / 8)", 600)
         shot("16-went-on")
@@ -189,7 +196,9 @@ final class TrackhopUITests: XCTestCase {
         tap("newSync")
         XCTAssert(element("from").waitForExistence(timeout: 10))
         shot("\(kind)-4-new-sync")
-        app.buttons["Cancel"].tap()
+        // Opened again, to be back at the top of the first screen.
+        app.terminate()
+        app.launch()
         tap("sync.Road trip")
         XCTAssert(element("syncNow").waitForExistence(timeout: 10))
         shot("\(kind)-5-sync")

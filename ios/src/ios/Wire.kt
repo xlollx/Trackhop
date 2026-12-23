@@ -33,7 +33,7 @@ import platform.darwin.dispatch_time
 
 /**
  * The network of an iPhone. The session keeps nothing (no cookies, no cache, no saved passwords), as OkHttp's client;
- * it opens gzip answers by itself. Compiled only so far: it has never run.
+ * it opens gzip answers by itself. Proven on the simulator only.
  */
 internal val wire: Wire = object : Wire {
     /** The engine follows redirects itself, to keep credentials to their own address: here they are answers like others. */
