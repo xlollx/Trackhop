@@ -8,6 +8,10 @@
 # A file that did not come out of its build stops the script before anything is published.
 # Prints "version=<version>" on its last line when the jobs after it (stores, channels) are to run: the
 # release was made now, or was made from this very commit (a re-run). Needs gh, signed in.
+#
+# With SIGNED_BY_OWNER=yes (server/desktop/sign-release.sh who) the release stops as a draft with its
+# SHA256SUMS: the owner signs that list on their own computer and publishes (sign_desktop_release.sh);
+# desktop.yml goes on from there. A draft that has its signature is the owner's, and is left alone.
 set -euo pipefail
 version=${1:?version}; commit=${2:?commit}; dist=${3:?folder}; notes=${4:?notes}
 tag="server-v$version"
@@ -25,6 +29,27 @@ elif grep -qi 'release not found' <<<"$state"; then
   draft=none target=''
 else
   echo "::error::Could not tell whether $tag is out: $state" >&2; exit 1
+fi
+
+waits() {
+  echo "::notice::$tag waits as a draft for its signature. On your own computer: sign_desktop_release.sh $version <your key> (packaging/README.md, \"Desktop updates: the signing key\")."
+}
+if [ "${SIGNED_BY_OWNER:-}" = yes ] && [ "$draft" != false ]; then
+  if [ "$draft" = true ] && gh release view "$tag" --json assets -q '.assets[].name' | grep -qxF SHA256SUMS.sig; then
+    echo "$tag is a draft its owner has signed: left as it is."
+    exit 0
+  fi
+  bash "$(dirname "$0")/../server/desktop/sign-release.sh" list "$dist"
+  if [ "$draft" = none ]; then
+    gh release create "$tag" "$dist"/* --draft --target "$commit" --prerelease --latest=false \
+      --title "Trackhop Desktop & Server $version" --notes-file "$notes"
+  else
+    gh release upload "$tag" "$dist"/* --clobber
+    gh release edit "$tag" --draft --target "$commit" --prerelease --latest=false \
+      --title "Trackhop Desktop & Server $version" --notes-file "$notes"
+  fi
+  waits
+  exit 0
 fi
 
 case "$draft" in
@@ -45,6 +70,8 @@ case "$draft" in
     # A Flatpak that failed on the release's run and built on a later one joins it here, as any other file.
     has=$(gh release view "$tag" --json assets -q '.assets[].name')
     for f in "$dist"/*; do
+      # The list and its signature go out with the release or never: added later they would vouch for files nobody checked again.
+      case "$(basename "$f")" in SHA256SUMS*) continue ;; esac
       grep -qxF "$(basename "$f")" <<<"$has" && continue
       gh release upload "$tag" "$f"
       echo "$(basename "$f") added to $tag."

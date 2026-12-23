@@ -18,6 +18,7 @@ on:
       - 'android/app/build.gradle'
       - 'packaging/msix/**'
       - 'scripts/desktop_release.sh'
+      - 'scripts/sign_desktop_release.sh'
       - '.github/workflows/desktop.yml'
   pull_request:
     branches: [ main ]
@@ -30,8 +31,13 @@ on:
       - 'android/app/build.gradle'
       - 'packaging/msix/**'
       - 'scripts/desktop_release.sh'
+      - 'scripts/sign_desktop_release.sh'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
+  # A release the owner signed on their own computer and published (scripts/sign_desktop_release.sh): the
+  # stores and the channels go on from there. One made by this workflow's own token starts nothing.
+  release:
+    types: [ published ]
 
 permissions:
   contents: read
@@ -51,15 +57,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
-      # "yes" once DesktopUpdateSigning.kt carries the public key of Desktop's updates.
-      signed: ${{ steps.key.outputs.signed }}
+      # Who signs this version for Desktop's updates: none (no key in the code, or the version is out
+      # already), owner or ci (server/desktop/sign-release.sh who).
+      signing: ${{ steps.key.outputs.signing }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: A key for Desktop's updates?
+      - name: Who signs it for Desktop's updates?
         id: key
-        run: if [ -n "$(bash server/desktop/sign-release.sh key)" ]; then echo "signed=yes" >> "$GITHUB_OUTPUT"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESKTOP_SIGNING: ${{ vars.DESKTOP_SIGNING }}
+        run: |
+          who=$(bash server/desktop/sign-release.sh who "$(tr -d '[:space:]' < server/VERSION)")
+          echo "signing=$who" | tee -a "$GITHUB_OUTPUT"
 
       - name: Setup JDK 17
         uses: actions/setup-java@v6
@@ -79,6 +91,7 @@ jobs:
         run: gradle -p server test --no-daemon --stacktrace
 
   package:
+    if: ${{ github.event_name != 'release' }}
     strategy:
       fail-fast: false
       matrix:
@@ -125,6 +138,10 @@ jobs:
 
       - name: Package
         run: server/desktop/package.sh
+
+      - name: No package trusts the updates' test key
+        # On each system its own: only macOS opens a .dmg, only Windows an .msi.
+        run: bash server/desktop/no-test-key.sh dist/*
 
       - name: The .deb installs on older systems too
         # No time64 package names (libasound2t64…) in its dependencies: Bookworm and 22.04 lack them.
@@ -236,12 +253,14 @@ jobs:
   sign:
     # SHA256SUMS of the packages and its Ed25519 signature (server/desktop/sign-release.sh), which an
     # installed Trackhop Desktop checks before it installs this release by itself (DesktopUpdater.kt).
-    # Only once the code carries the public key; until then this job does not run and the release is as
-    # it always was. The private key is a secret of the environment "desktop-signing", which GitHub gives to
-    # the main branch only: no other branch's workflow can read it. Nothing but the checkout, the
-    # packages and openssl runs beside it.
+    # Only when the owner chose to sign here (repository variable DESKTOP_SIGNING=ci), and only for a
+    # version that is not out yet; otherwise the owner signs on their own computer (the job "release"
+    # leaves a draft). The private key is a secret of the environment "desktop-signing", which GitHub gives
+    # to the main branch only: no other branch's workflow can read it, but whoever can write to main can
+    # (packaging/README.md, "Desktop updates: the signing key"). Nothing but the checkout, the packages and
+    # openssl runs beside it.
     needs: [ test, package ]
-    if: ${{ needs.test.outputs.signed == 'yes' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ needs.test.outputs.signing == 'ci' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     environment: desktop-signing
     timeout-minutes: 15
@@ -312,6 +331,8 @@ jobs:
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
+          # Then the release is a draft until its owner has signed it (scripts/desktop_release.sh).
+          SIGNED_BY_OWNER: ${{ needs.test.outputs.signing == 'owner' && 'yes' || '' }}
         run: |
           set -o pipefail
           v=$(tr -d '[:space:]' < server/VERSION)
@@ -336,80 +357,105 @@ jobs:
           scripts/desktop_release.sh "$v" "$GITHUB_SHA" dist notes.md | tee release.txt
           grep '^version=' release.txt >> "$GITHUB_OUTPUT" || true
 
+  published:
+    # A release signed and published by its owner: checked as an installed Trackhop will, then the jobs
+    # below run for it.
+    if: ${{ github.event_name == 'release' && startsWith(github.event.release.tag_name, 'server-v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Its signature and its files
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          v=$(tr -d '[:space:]' < server/VERSION)
+          if [ "$TAG" != "server-v$v" ]; then echo "::error::$TAG was made from a commit of version $v"; exit 1; fi
+          if [ -z "$(bash server/desktop/sign-release.sh key)" ]; then echo "No key in the code: nothing to do."; exit 0; fi
+          gh release download "$TAG" --dir dist
+          bash server/desktop/sign-release.sh verify dist
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
   stores:
     # The new release to winget, Chocolatey and the AUR (stores.yml; each skipped until its secret exists).
     # Here rather than on the release event: a release made with the workflow's own token starts no
     # other workflow.
-    needs: release
-    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.version != '' }}
+    needs: [ release, published ]
+    if: ${{ !cancelled() && (needs.release.result == 'success' && needs.release.outputs.version != '' || needs.published.result == 'success' && needs.published.outputs.version != '') }}
     uses: ./.github/workflows/stores.yml
     with:
-      version: ${{ needs.release.outputs.version }}
+      version: ${{ needs.release.outputs.version || needs.published.outputs.version }}
     secrets: inherit
 
   channels:
     # The new version to the self-hosted channels (channels.yml): packaging/ and our Umbrel store
     # (once CHANNELS_TOKEN exists), and an issue with the pull requests to make for CapRover, Dokploy
     # and Pi-Apps. Its own job, not in stores.yml: the issue needs issues: write.
-    needs: release
+    needs: [ release, published ]
     permissions:
       contents: read
       issues: write
-    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.version != '' }}
+    if: ${{ !cancelled() && (needs.release.result == 'success' && needs.release.outputs.version != '' || needs.published.result == 'success' && needs.published.outputs.version != '') }}
     uses: ./.github/workflows/channels.yml
     with:
-      version: ${{ needs.release.outputs.version }}
+      version: ${{ needs.release.outputs.version || needs.published.outputs.version }}
     secrets: inherit
 
   sourceforge:
     # The new release's files as SourceForge's default downloads (sourceforge.yml), once SourceForge's
     # webhook has copied them. Skipped until SOURCEFORGE_API_KEY exists.
-    needs: release
-    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.version != '' }}
+    needs: [ release, published ]
+    if: ${{ !cancelled() && (needs.release.result == 'success' && needs.release.outputs.version != '' || needs.published.result == 'success' && needs.published.outputs.version != '') }}
     uses: ./.github/workflows/sourceforge.yml
     with:
-      tag: server-v${{ needs.release.outputs.version }}
+      tag: server-v${{ needs.release.outputs.version || needs.published.outputs.version }}
     secrets: inherit
 
   itch:
     # The new release's Windows, macOS and Linux files to Trackhop's itch.io page (itch.yml).
     # Skipped until BUTLER_API_KEY exists.
-    needs: release
-    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.version != '' }}
+    needs: [ release, published ]
+    if: ${{ !cancelled() && (needs.release.result == 'success' && needs.release.outputs.version != '' || needs.published.result == 'success' && needs.published.outputs.version != '') }}
     uses: ./.github/workflows/itch.yml
     with:
-      tag: server-v${{ needs.release.outputs.version }}
+      tag: server-v${{ needs.release.outputs.version || needs.published.outputs.version }}
     secrets: inherit
 
   telegram:
     # The new release on Trackhop's Telegram channel (telegram.yml). Skipped until TELEGRAM_BOT_TOKEN exists.
-    needs: release
-    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.version != '' }}
+    needs: [ release, published ]
+    if: ${{ !cancelled() && (needs.release.result == 'success' && needs.release.outputs.version != '' || needs.published.result == 'success' && needs.published.outputs.version != '') }}
     uses: ./.github/workflows/telegram.yml
     with:
-      tag: server-v${{ needs.release.outputs.version }}
+      tag: server-v${{ needs.release.outputs.version || needs.published.outputs.version }}
     secrets: inherit
 
   msstore:
     # The new release's .msix to the Microsoft Store (msstore.yml); without the MSSTORE_* secrets, an
     # issue reminding the owner to upload it by hand.
-    needs: release
+    needs: [ release, published ]
     permissions:
       contents: read
       issues: write
-    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.version != '' }}
+    if: ${{ !cancelled() && (needs.release.result == 'success' && needs.release.outputs.version != '' || needs.published.result == 'success' && needs.published.outputs.version != '') }}
     uses: ./.github/workflows/msstore.yml
     with:
-      version: ${{ needs.release.outputs.version }}
+      version: ${{ needs.release.outputs.version || needs.published.outputs.version }}
     secrets: inherit
 
   virustotal:
     # The new release's files checked by VirusTotal (virustotal.yml), as the app's are.
-    needs: release
+    needs: [ release, published ]
     permissions:
       contents: write   # virustotal.yml writes the badges branch
-    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.version != '' }}
+    if: ${{ !cancelled() && (needs.release.result == 'success' && needs.release.outputs.version != '' || needs.published.result == 'success' && needs.published.outputs.version != '') }}
     uses: ./.github/workflows/virustotal.yml
     with:
-      tag: server-v${{ needs.release.outputs.version }}
+      tag: server-v${{ needs.release.outputs.version || needs.published.outputs.version }}
     secrets: inherit
