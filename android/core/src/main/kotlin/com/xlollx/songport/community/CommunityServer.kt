@@ -28,3 +28,9 @@ object CommunityServer {
     private val REAL_ADDRESS = Regex("""https://[a-z0-9]{20}\.supabase\.co""")
     private val REAL_KEY = Regex("""sb_publishable_[A-Za-z0-9_-]{20,}""")
 }
+
+/** "Check for yourself" on the page "What is sent": the code that builds the text, and the database's. */
+object CommunityLinks {
+    const val TEXT = "https://github.com/xlollx/Trackhop/blob/main/android/core/src/main/kotlin/com/xlollx/songport/community/ReportText.kt"
+    const val DATABASE = "https://github.com/xlollx/Trackhop/blob/main/community/schema.sql"
+}

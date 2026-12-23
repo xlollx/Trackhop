@@ -343,7 +343,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         guarded("plugins") {
             if (PluginsSwitch.shown && now >= pluginsLookAt && env.may(Permissions.ADMIN)) {
                 pluginsLookAt = now + PLUGINS_LOOK_MS
-                if (ServerPlugins.store(env).all().isNotEmpty()) scope.launch { guarded("plugin list") { ServerPlugins.refresh(env, edition) } }
+                if (ServerPlugins.store(env).all().isNotEmpty()) scope.launch { guarded("plugin list") { ServerPlugins.refresh(env, edition); ServerCommunity.of(env).refreshStatus() } }
             }
         }
         guarded("long runs") { warnLongRuns(now) }

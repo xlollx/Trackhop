@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.community.Community
 import com.xlollx.songport.plugins.Capability
 import com.xlollx.songport.plugins.InstalledPlugin
 import com.xlollx.songport.plugins.PluginAuth
@@ -203,6 +204,7 @@ internal fun Web.pluginsJson(catalog: PluginCatalog.Snapshot) = buildJsonObject 
         put("checkedAt", catalog.checkedAt?.let(::JsonPrimitive) ?: JsonNull)
         put("problem", catalog.problem?.name?.lowercase()?.let(::JsonPrimitive) ?: JsonNull)
         put("plugins", buildJsonArray {
+            PluginInstaller(ServerPlugins.policy(this@pluginsJson)).community(catalog)?.let { c -> add(buildJsonObject { manifestJson(c.manifest).forEach { (k, v) -> put(k, v) }; put("needsVersion", JsonNull) }) }
             catalog.entries.forEach { e ->
                 add(buildJsonObject { manifestJson(e.manifest).forEach { (k, v) -> put(k, v) }; put("needsVersion", e.needs?.toString()?.let(::JsonPrimitive) ?: JsonNull) })
             }
@@ -252,6 +254,8 @@ private fun Web.allow(token: String, allowed: List<String>, key: String?): Insta
     val caps = allowed.map { Capability.of(it) ?: throw IllegalArgumentException("Unknown capability \"${it.take(20)}\": ${Capability.entries.joinToString { c -> c.key }}.") }.toSet()
     val p = ServerPlugins.store(env).install(c, caps, key?.takeIf { it.isNotBlank() })
     ServerPlugins.drop(token)
+    // Whether its database takes reports today: a question to trackhop.org, with nothing about the person in it.
+    if (p.id == Community.ID) runBlocking { ServerCommunity.of(env).refreshStatus() }
     return p
 }
 
@@ -283,7 +287,8 @@ internal fun Web.pluginsPage(r: Web.Req) {
             "grant" -> runCatching { store.setGranted(id, r.rawForm.filter { it.first == "cap" }.mapNotNull { Capability.of(it.second) }.toSet()) }.fold({ done("Saved.") }, { fail("Not installed.") })
             "approve" -> runCatching { store.approve(id, r.form["update"]) }.fold({ done("Update applied.") }, { fail("Another update waits now: look at it again.") })
             "key" -> runCatching { store.setKey(id, r.form["key"].orEmpty()) }.fold({ done("Saved.") }, { fail("Not a usable key.") })
-            "remove" -> { store.remove(id); done("Removed, with everything it kept here.") }
+            // What happens to the reports sent is asked first (CommunityWeb.kt).
+            "remove" -> if (id == Community.ID && ServerCommunity.of(env).sent().isNotEmpty()) redirect(r.ex, "/settings/plugins/community/remove") else { store.remove(id); done("Removed, with everything it kept here.") }
             "refresh" -> when (val why = refreshPlugins().problem) {
                 null -> done("The plugin list is up to date.")
                 RegistryProblem.STALE -> fail(STALE_LIST)
@@ -294,7 +299,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
     }
     val snapshot = ServerPlugins.refresh(env, edition)
     val body = StringBuilder(notice(r))
-    r.query["consent"]?.let { token -> ServerPlugins.held(env, token)?.let { body.append(consentCard(back, token, it)) } }
+    r.query["consent"]?.let { token -> ServerPlugins.held(env, token)?.let { body.append(if (it.manifest.id == Community.ID) communityConsent(back, token) else consentCard(back, token, it)) } }
     r.query["address"]?.let { token ->
         ServerPlugins.held(env, token)?.let { c ->
             body.append("""<div class="card"><h3>${h(c.manifest.name)}</h3><p class="muted">${h(c.manifest.description)}</p>
@@ -308,7 +313,9 @@ internal fun Web.pluginsPage(r: Web.Req) {
 <input id="addr" name="address" placeholder="https://plugin.example.org/v1" required> <button>Find</button></form>${
         if (!ServerPlugins.policy(this).anyWebByUrl) """<p class="muted">Plugins of the Trackhop plugin list.</p>""" else ""
     }</div>""")
-    val installed = store.all()
+    body.append(communityCard(snapshot))
+    // Trackhop Community has its own card.
+    val installed = store.all().filter { it.id != Community.ID }
     val policy = ServerPlugins.policy(this)
     if (installed.isNotEmpty()) {
         body.append("""<div class="card"><h3>Installed</h3><ul>""")
@@ -384,6 +391,7 @@ private fun capabilityText(c: Capability, m: com.xlollx.songport.plugins.PluginM
     Capability.LINKS -> "Open links of: ${m.linkSites.joinToString(", ")} (only those are sent to it)"
     Capability.SEARCH -> "Search songs (a song's title, artists, album, length and ISRC code are sent to it)"
     Capability.WRITE -> "Create playlists and add or remove songs there"
+    Capability.REPORT -> "Receive the problem reports you approve, one at a time, and show you the developer's answer"
 }
 
 /** The settings page's card that leads to the plugins. */
@@ -396,7 +404,7 @@ internal fun Web.pluginsCard(): String {
 // ---------------------------------------------------------------------------------------- API
 
 /** /plugins: GET the installed ones and the list; POST find, address, install, refresh; POST and DELETE /plugins/{id}. */
-internal fun Web.apiPlugins(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
+internal fun Web.apiPlugins(method: String, rest: List<String>, query: Map<String, String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
     if (!PluginsSwitch.shown || rest.firstOrNull() != "plugins" || rest.size > 2) return false
     if (!env.may(Permissions.ADMIN)) return true.also { error(403, "Only the server's admin manages plugins.") }
     val store = ServerPlugins.store(env)
@@ -433,6 +441,7 @@ internal fun Web.apiPlugins(method: String, rest: List<String>, body: () -> Json
         }
         rest.size == 2 && method == "DELETE" -> {
             if (store.get(rest[1]) == null) return true.also { error(404, "No plugin installed with this id.") }
+            if (rest[1] == Community.ID) communityRemoval(query["reports"])?.let { (code, why) -> return true.also { error(code, why) } }
             store.remove(rest[1])
             json(200, buildJsonObject { put("removed", rest[1]) })
         }
@@ -451,7 +460,7 @@ private val ALL_PLUGINS_CALLS = listOf(
     ApiDocs.Call("POST", "/plugins/install", "Settings", "Install the plugin found under token, with the capabilities you allow (playlists, links, search, write) and its key when it needs one.", body = "{\"token\", \"allow\": [\"<capability>\"], \"key\"?}"),
     ApiDocs.Call("POST", "/plugins/refresh", "Settings", "Check the Trackhop plugin list now (it is checked once a day by itself); a plugin taken out of it stops, an update that changes its address, its key, its links or that it is official waits for approval."),
     ApiDocs.Call("POST", "/plugins/{id}", "Settings", "Turn a plugin on or off, change what it may do (never more than it declares), apply the waiting update by its id (its key is deleted when the server changes), or change its key.", body = "{\"enabled\"?, \"allow\"?: [\"<capability>\"], \"approve\"?: \"<update id>\", \"key\"?}"),
-    ApiDocs.Call("DELETE", "/plugins/{id}", "Settings", "Remove a plugin, with its key and everything it kept."),
+    ApiDocs.Call("DELETE", "/plugins/{id}", "Settings", "Remove a plugin, with its key and everything it kept. Trackhop Community with reports sent asks for ?reports=delete or ?reports=leave."),
 )
 
 // ---------------------------------------------------------------------------------------- CLI
@@ -535,12 +544,21 @@ internal class CliPlugins(private val c: CliCommands) {
                 val key = System.console()?.readPassword("Its key: ")?.let { String(it) }?.takeIf { it.isNotBlank() } ?: throw Cli.Failure(2, "The key is asked on a terminal, never an argument.")
                 c.api.post("plugins/${enc(id)}", buildJsonObject { put("key", key) }).also { if (!c.asJson) out.println("${s(it.jsonObject, "name")}: key saved") }
             }
-            "rm", "remove" -> c.api.send("DELETE", "plugins/${enc(arg(1, "plugins rm <id>"))}").also { if (!c.asJson) out.println("Removed.") }
+            "rm", "remove" -> c.api.send("DELETE", "plugins/${enc(arg(1, "plugins rm <id>"))}${if (p[1] == Community.ID) communityChoice() else ""}").also { if (!c.asJson) out.println("Removed.") }
             "refresh" -> c.api.post("plugins/refresh").also { if (!c.asJson) list(it.jsonObject) }
             else -> throw Cli.Failure(2, "usage: trackhop plugins [add|allow|server|on|off|approve|key|rm|refresh]")
         }
         if (c.asJson) print(r)
         return 0
+    }
+
+    /** The reports sent are still in the database: the person says what happens to them. */
+    private fun communityChoice(): String {
+        val n = c.api.get("community").jsonObject["sent"]?.jsonArray?.size ?: 0
+        if (n == 0) return ""
+        val ask = CliCommunity.terminal() ?: throw Cli.Failure(2, "Reports sent from here are still in the database ($n): remove it on a terminal, which asks what to do with them.")
+        c.out.println(Texts.t("community_remove_sent", n) + "\n" + Texts.t("community_remove_keep"))
+        return if (ask("Delete them from the database too? [Y/n] ")?.trim()?.lowercase().let { it == "n" || it == "no" }) "?reports=leave" else "?reports=delete"
     }
 
     private fun enc(s: String) = java.net.URLEncoder.encode(s, Charsets.UTF_8).replace("+", "%20")

@@ -99,8 +99,17 @@ class InvisiblePluginsTest {
         val none = get("/api/v1/nothing-here", "Bearer $token")
         assertEquals(none.statusCode(), api.statusCode())
         assertEquals(none.body().replace("nothing-here", "plugins"), api.body())
-        assertTrue(ApiDocs.CALLS.none { it.path.startsWith("/plugins") })
-        assertTrue(Cli.COMMANDS.none { it.name == "plugins" })
+        assertTrue(ApiDocs.CALLS.none { it.path.startsWith("/plugins") || it.path.startsWith("/community") })
+        assertTrue(Cli.COMMANDS.none { it.name == "plugins" || it.name == "community" } && "--no-log" !in Cli.OPTIONS)
+        // Trackhop Community, built in: not a word of it either.
+        for (page in listOf("/settings", "/log", "/")) assertFalse(page, get(page).body().contains("community", ignoreCase = true))
+        // Its addresses answer word for word as any that does not exist.
+        for (page in listOf("community", "community/what", "community/sent", "community/remove")) {
+            val other = get("/settings/plugins/" + page.replace("community", "nothing-here"))
+            assertEquals(other.statusCode(), get("/settings/plugins/$page").statusCode())
+            assertEquals(other.body().replace("nothing-here", "community"), get("/settings/plugins/$page").body())
+        }
+        assertEquals(none.body().replace("nothing-here", "community"), get("/api/v1/community", "Bearer $token").body())
         val err = ByteArrayOutputStream()
         assertEquals(2, Cli.run(listOf("--url", base, "--token", token, "plugins"), emptyMap(), PrintStream(ByteArrayOutputStream()), PrintStream(err)) { tmp.root })
         assertTrue(err.toString(), err.toString().contains("unknown command \"plugins\""))
