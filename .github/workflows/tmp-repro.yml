@@ -1,0 +1,22 @@
+name: tmp-repro
+on:
+  push:
+    branches: [ fdroid-repro ]
+permissions:
+  contents: read
+jobs:
+  stores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
+          cd android && ./gradlew bundlePlayRelease assembleAppgalleryRelease --stacktrace 2>&1 | grep -v "^w:" | tail -25
+          for f in app/build/outputs/bundle/playRelease/*.aab app/build/outputs/apk/appgallery/release/*.apk; do ls -l $f; unzip -lv $f | grep -E "classes[0-9]*.dex"; done
+          curl -sSLO https://github.com/xlollx/Trackhop/releases/download/v2.4.6/Trackhop-v2.4.6-play.aab
+          curl -sSLO https://github.com/xlollx/Trackhop/releases/download/builds-v2.4.6/Trackhop-v2.4.6-appgallery.apk
+          for f in Trackhop-*; do ls -l $f; unzip -lv $f | grep -E "classes[0-9]*.dex"; done
