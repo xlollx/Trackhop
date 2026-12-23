@@ -1,7 +1,6 @@
 package com.xlollx.songport.flows
 
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
@@ -38,11 +37,11 @@ class SongsInTextFlowTest : FlowTest() {
     fun aSharedDiscussionBecomesAFilePlaylist() {
         launch(shareIntent(thread))
         waitText(s(R.string.songs_text_find), ms = 20_000)
-        snapshot("songs-from-a-text-1-paste")
+        picture("songs-from-a-text-1-paste")
         click(s(R.string.songs_text_find))
         waitText(s(R.string.songs_text_save, 3), ms = 20_000)
         waitText("×2")
-        snapshot("songs-from-a-text-2-review")
+        picture("songs-from-a-text-2-review")
         // The remark that reads like a song is there, unticked; one of the songs is left out.
         waitText("so good")
         click("Teardrop")
@@ -62,7 +61,7 @@ class SongsInTextFlowTest : FlowTest() {
     fun aDiscussionsAddressAloneSaysHowToGoOn() {
         launch(shareIntent("https://www.reddit.com/r/Music/comments/abc/what_do_you_play/"))
         waitText(s(R.string.songs_text_page_only), ms = 20_000)
-        snapshot("songs-from-a-text-3-page-only")
+        picture("songs-from-a-text-3-page-only")
         // Nothing was asked of the site.
         assertTrue(attemptedHosts.none { it.contains("reddit") })
         compose.onNode(hasSetTextAction()).performTextReplacement("nothing in here")
@@ -76,6 +75,10 @@ class SongsInTextFlowTest : FlowTest() {
         waitText(s(R.string.tools_transfer_title))
         click(s(R.string.songs_text_title))
         waitText(s(R.string.songs_text_intro))
-        waitNode("the text's field", hasSetTextAction() and hasText(s(R.string.songs_text_label)))
+        waitNode("the text's field", hasSetTextAction())
+        waitText(s(R.string.songs_text_label))
     }
+
+    /** The screen for people to look at: the new page is there for the test some frames before it is on the screen. */
+    private fun picture(name: String) { compose.waitForIdle(); Thread.sleep(700); snapshot(name) }
 }

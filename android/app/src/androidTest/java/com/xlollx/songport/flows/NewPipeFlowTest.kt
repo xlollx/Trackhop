@@ -101,11 +101,11 @@ class NewPipeFlowTest : FlowTest() {
         click(np("newpipe_choose"))
         waitText(np("newpipe_has", 1))
         click("Road trip")
-        snapshot("newpipe-1-choose")
+        picture("newpipe-1-choose")
         click(np("newpipe_make"))
         waitText(np("newpipe_added", "Road trip", 2), ms = 20_000)
         waitText(np("newpipe_left", 1))
-        snapshot("newpipe-2-made")
+        picture("newpipe-2-made")
 
         // Pointed at the backup itself, it says no and writes nothing.
         saveTo = backup
@@ -129,4 +129,7 @@ class NewPipeFlowTest : FlowTest() {
         }
         SQLiteDatabase.deleteDatabase(f)
     }
+
+    /** The screen for people to look at: the new page is there for the test some frames before it is on the screen. */
+    private fun picture(name: String) { compose.waitForIdle(); Thread.sleep(700); snapshot(name) }
 }
