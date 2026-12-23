@@ -294,8 +294,8 @@ private fun Web.unplayableResult(
             val name = "e_${e.key}"
             sb.append("""<div class="card" style="background:var(--surface-2)"><b>${h(e.track.title)}</b> <span class="muted">${h(e.track.artistLine)}${if (e.reason.isNotBlank()) " · " + h(e.reason) else ""}</span><br>""")
             if (proposal != null) sb.append("""<label class="check"><input type="radio" name="$name" value="replace" checked> Replace with ${h(proposal.artistLine)} — ${h(proposal.title)}</label>""")
-            if (service.canRemoveTracks) sb.append("""<label class="check"><input type="radio" name="$name" value="remove"${if (proposal == null) " checked" else ""}> Remove it</label>""")
-            sb.append("""<label class="check"><input type="radio" name="$name" value="keep"${if (proposal == null && !service.canRemoveTracks) " checked" else ""}> Leave it</label></div>""")
+            if (service.canRemoveTracks) sb.append("""<label class="check"><input type="radio" name="$name" value="remove"> Remove it</label>""")
+            sb.append("""<label class="check"><input type="radio" name="$name" value="keep"${if (proposal == null) " checked" else ""}> Leave it</label></div>""")
         }
         sb.append("""<p><button>Apply to ${h(pl.name)}</button></p></form>""")
     }

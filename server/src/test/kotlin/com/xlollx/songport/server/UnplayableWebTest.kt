@@ -1,0 +1,108 @@
+package com.xlollx.songport.server
+
+import com.sun.net.httpserver.HttpServer
+import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Providers
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.net.URI
+import java.net.URLEncoder
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.util.Base64
+
+/** Tools › Unplayable tracks on Desktop and Docker: nothing is removed that the person did not choose. */
+class UnplayableWebTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private lateinit var server: HttpServer
+    private lateinit var base: String
+    private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
+    private val auth = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
+
+    private class Mem : MusicProvider {
+        val songs = ArrayList<Track>()
+        val catalogue = ArrayList<Track>()
+        override val serviceId = "mem"
+        override val displayName = "Mem"
+        override val brandColor = 0xFF888888
+        override val noteName = ""
+        override val requiresAuth = false
+        override val detectsUnplayable = true
+        override fun isConfigured(ctx: Env) = true
+        override fun isConnected(ctx: Env) = true
+        override fun accountName(ctx: Env) = "tester"
+        override fun startAuth(ctx: Env) {}
+        override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
+        override fun disconnect(ctx: Env) {}
+        override suspend fun playlists(ctx: Env) = listOf(Playlist("road", "Road trip", songs.size))
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = songs.toList()
+        override suspend fun search(ctx: Env, track: Track): List<Track> = catalogue.filter { it.title == track.title }
+        override suspend fun createPlaylist(ctx: Env, name: String, description: String) = throw IllegalStateException()
+        override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { songs += tracks }
+        override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) { songs.removeAll { s -> tracks.any { it.id == s.id } } }
+    }
+
+    private val mem = Mem()
+    private fun song(id: String, title: String, plays: Boolean = true) = Track(id, title, listOf("Band"), "Album", 200_000, isrc = "QZABC26" + "${title.hashCode() and 0xffff}".padStart(5, '0'), available = plays)
+
+    @Before fun start() {
+        // A connector as any other: the tool lists only the ones of Services.
+        Providers.install(Providers.engineFactories() + Providers.Factory("mem") { mem })
+        val env = ServerEnv(tmp.newFolder("data"), Strings(emptyMap()), "https://songport.example.org")
+        env.store.updateSettings { it.copy(connectors = listOf("mem")) }
+        server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
+        base = "http://127.0.0.1:${server.address.port}"
+        mem.songs += listOf(song("a", "Fine"), song("old", "Swapped", false), song("gone", "Vanished", false))
+        mem.catalogue += song("new", "Swapped")
+    }
+
+    @After fun stop() { server.stop(0); installServerConnectors() }
+
+    private fun send(r: HttpRequest.Builder) = client.send(r.header("Authorization", auth).build(), HttpResponse.BodyHandlers.ofString())
+    private fun get(path: String) = send(HttpRequest.newBuilder(URI("$base$path"))).body()
+    private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
+    private fun post(fields: Map<String, String>) = send(
+        HttpRequest.newBuilder(URI("$base/tools/unplayable")).header("Content-Type", "application/x-www-form-urlencoded").header("Origin", base)
+            .POST(HttpRequest.BodyPublishers.ofString(fields.entries.joinToString("&") { (k, v) -> "${enc(k)}=${enc(v)}" })))
+
+    private fun scan(): String {
+        val task = post(mapOf("service" to "mem", "action" to "scan")).headers().firstValue("Location").orElse("")
+        val deadline = System.currentTimeMillis() + 20_000
+        while (System.currentTimeMillis() < deadline) { get(task).let { if (!it.contains("<progress")) return it }; Thread.sleep(50) }
+        throw AssertionError("the scan never finished")
+    }
+
+    /** What a browser sends for the form that applies: its hidden fields and what is chosen as the page comes. */
+    private fun form(page: String): Map<String, String> {
+        val form = Regex("""<form[^>]*>(?:(?!</form>).)*name="action" value="apply"(?:(?!</form>).)*</form>""", RegexOption.DOT_MATCHES_ALL).find(page)?.value ?: throw AssertionError("no form to apply in $page")
+        return Regex("<input[^>]*>").findAll(form).map { it.value }.filter { "type=\"hidden\"" in it || " checked" in it }.associate {
+            Regex("name=\"([^\"]*)\"").find(it)!!.groupValues[1] to Regex("value=\"([^\"]*)\"").find(it)!!.groupValues[1]
+        }
+    }
+
+    private fun ids() = mem.songs.map { it.id }
+
+    @Test fun aSongWithoutASureReplacementIsLeftAsItIsUnlessThePersonChooses() {
+        val fields = form(scan())
+        assertEquals("replace", fields["e_1:old"])
+        assertEquals("keep", fields["e_2:gone"])
+    }
+
+    @Test fun theHurriedWayRemovesNoSong() {
+        assertEquals(303, post(form(scan())).statusCode())
+        assertEquals(setOf("a", "new", "gone"), ids().toSet())
+    }
+
+    @Test fun aRemovalThatWasChosenIsStillMade() {
+        assertEquals(303, post(form(scan()) + ("e_2:gone" to "remove")).statusCode())
+        assertEquals(setOf("a", "new"), ids().toSet())
+    }
+}
