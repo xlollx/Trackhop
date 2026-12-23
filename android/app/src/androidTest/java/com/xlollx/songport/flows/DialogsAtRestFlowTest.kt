@@ -35,7 +35,7 @@ import org.junit.runner.RunWith
  * are counted while nothing happens.
  */
 @RunWith(AndroidJUnit4::class)
-class DialogsAtRestFlowTest : FlowTest() {
+open class DialogsAtRestFlowTest : FlowTest() {
     // The app's own frames, not the test's: a page that never rests would hold the test's clock.
     override val drawnAsInTheApp = true
 
@@ -75,14 +75,7 @@ class DialogsAtRestFlowTest : FlowTest() {
         val a = launch()
         a.runOnUiThread { a.setContent { AppTheme { shown.value?.invoke() } } }
         Thread.sleep(1_000)
-        // The chooser's dots under "Recent" are what came and went: at which width depends on how many accounts there are.
-        val accounts = listOf("spotify", "deezer", "csv", "jellyfin").mapNotNull { Providers.byId(it) }
-        val choosers = (1..accounts.size).map { n ->
-            "service-chooser-$n" to layoutsOf("service-chooser-$n") {
-                ServiceChooserDialog(ServiceCatalog.Role.ADD, store.data.settings.connectors, accounts.take(n), onDismiss = {}, onPick = {})
-            }
-        }
-        val counted = choosers.toMap() + linkedMapOf(
+        val pages = linkedMapOf(
             "schedules" to layoutsOf("schedules") { SchedulesDialog(onClose = {}) },
             "schedule-editor" to layoutsOf("schedule-editor") { ScheduleEditorDialog(store.data.settings.savedSchedules.first(), onClose = {}) },
             "group-schedule" to layoutsOf("group-schedule") { GroupScheduleDialog(timing, onDismiss = {}) { _, _ -> false } },
@@ -92,6 +85,14 @@ class DialogsAtRestFlowTest : FlowTest() {
                 LibraryImportHost(SnackbarHostState()) { _, _ -> }
             },
         )
+        // The chooser's dots under "Recent" are what came and went: at which width depends on how many accounts there are.
+        val accounts = listOf("spotify", "deezer", "csv", "jellyfin").mapNotNull { Providers.byId(it) }
+        val choosers = (1..accounts.size).map { n ->
+            "service-chooser-$n" to layoutsOf("service-chooser-$n") {
+                ServiceChooserDialog(ServiceCatalog.Role.ADD, store.data.settings.connectors, accounts.take(n), onDismiss = {}, onPick = {})
+            }
+        }
+        val counted = pages + choosers
         val restless = counted.filterValues { it > 5 }
         assertTrue("Laid out again and again while nothing happens: $restless (all: $counted)", restless.isEmpty())
     }
@@ -119,4 +120,10 @@ class DialogsAtRestFlowTest : FlowTest() {
             (1..30).joinToString("") { "<dict><key>Name</key><string>Mix $it</string><key>Playlist Items</key><array><dict><key>Track ID</key><integer>1</integer></dict></array></dict>" } +
             """</array></dict></plist>"""
     }
+}
+
+/** The same on the Compose rule's own clock, on which the chooser was seen going round. */
+@RunWith(AndroidJUnit4::class)
+class DialogsAtRestOnTheRulesClockFlowTest : DialogsAtRestFlowTest() {
+    override val drawnAsInTheApp = false
 }
