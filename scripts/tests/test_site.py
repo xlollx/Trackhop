@@ -200,6 +200,18 @@ class Site(unittest.TestCase):
         self.none(f"{u}: {p.size}" for u, p in self.indexed.items() if p.size > 500_000)
 
 
+    def test_whats_new_is_short_and_no_version_is_lost(self):
+        folder = Path(SITE)
+        every = [r["id"] for r in json.loads((Path(__file__).resolve().parents[2] / "docs/_data/releases.json").read_text(encoding="utf-8"))]
+        for lang in {p.lang[:2] for p in self.indexed.values()}:
+            at = folder if lang == "en" else folder / lang
+            new, older = ((at / f"{x}.html").read_text(encoding="utf-8") for x in ("whats-new", "older-versions"))
+            ids = [re.findall(r'<article class="wn-rel" id="([^"]*)"', x) for x in (new, older)]
+            self.assertEqual(every, ids[0] + ids[1], lang)
+            self.assertEqual(20, len(ids[0]), lang)
+            self.assertIn(f'href="{"" if lang == "en" else "/" + lang}/older-versions"', new)
+
+
 class PageDates(unittest.TestCase):
     """The sitemap's lastmod: a page made of data changes when the data does."""
 

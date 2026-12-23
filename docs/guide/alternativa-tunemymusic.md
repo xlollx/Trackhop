@@ -1,6 +1,6 @@
 ---
-title: Un'alternativa gratuita e open source a TuneMyMusic
-description: "Gratuita e open source, senza limiti di brani: Trackhop trasferisce le playlist tra Spotify, Apple Music e YouTube Music e le mantiene sincronizzate automaticamente."
+title: "Alternativa gratuita a TuneMyMusic, open source"
+description: "Oltre i 500 brani gratuiti di TuneMyMusic: Trackhop trasferisce le playlist senza limite di brani e le tiene sincronizzate. Gratis e open source."
 lang: it
 i18n: tunemymusic
 ---
