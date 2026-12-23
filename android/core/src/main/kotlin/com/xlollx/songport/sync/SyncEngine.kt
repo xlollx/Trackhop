@@ -716,6 +716,27 @@ class SyncEngine(
             job.source.playlistId?.let { com.xlollx.songport.providers.SpotifyCharts.isChart(it) } == true &&
             dst.serviceId in setOf("spotify", "spotify_bridge")
 
+    /**
+     * What a song of a playlist by rules is on [dst], known without a search: itself, when it comes from
+     * the same catalogue, or what another sync from its own service matched it to. Null: to be searched.
+     */
+    private fun knownMatch(src: MusicProvider, s: Track, dst: MusicProvider, dstKey: String, kind: String?): String? {
+        if (!src.worksOutItsList) return null
+        val (service, id) = com.xlollx.songport.providers.RulesProvider.origin(s.id) ?: return null
+        val own = Providers.byId(service)
+        val same = kind == null && dst.serviceId != LocalFilesProvider.serviceId && (service == dst.id || (own != null && sameCatalogue(own, dst)))
+        return if (same) id else store.cachedMatch(service, id, dstKey)
+    }
+
+    /** [knownMatch] of each of [tracks], saved as this source's own matches; the user's own choices stay theirs. */
+    private fun knownMatches(src: MusicProvider, tracks: List<Track>, dst: MusicProvider, dstKey: String, kind: String?) {
+        if (!src.worksOutItsList) return
+        val known = tracks.filter { store.cachedMatch(src.id, it.id, dstKey) == null }.mapNotNull { s -> knownMatch(src, s, dst, dstKey, kind)?.let { s to it } }
+        val (chosen, found) = known.partition { (s, _) -> com.xlollx.songport.providers.RulesProvider.origin(s.id)!!.let { (p, id) -> store.hasDecision(p, id, dstKey) } }
+        store.putMatches(chosen.associate { (s, id) -> FileStore.cacheKey(src.id, s.id, dstKey) to id })
+        store.putMatches(found.associate { (s, id) -> FileStore.cacheKey(src.id, s.id, dstKey) to id }, auto = true)
+    }
+
     private val GLOBAL_IDS = setOf("spotify", "spotify_bridge", "ytm", "youtube", "deezer", "deezer_bridge", "tidal", "qobuz_web")
 
     private fun providers(job: SyncJob): Pair<MusicProvider, MusicProvider> {
@@ -826,6 +847,9 @@ class SyncEngine(
         // Source and target on the same account are fine (Discover Weekly kept in a playlist of the same
         // Spotify), as long as they are two playlists: one playlist synced onto itself has nothing to do.
         if (src.id == dst.id && job.target.playlistId == srcPlaylistId) throw ProviderException(str("error_same_playlist"))
+        // A playlist by rules that reads the very playlist it would write: what it gives changes with every run.
+        if (job.target.playlistId != null && src.readsFrom(env, srcPlaylistId).any { it.provider == dst.id && it.playlistId == job.target.playlistId })
+            throw ProviderException(str("rules_error_target_inside", job.target.playlistName.ifBlank { dst.displayName }))
         val notes = ArrayList<String>()
 
         onProgress(Progress(Progress.Step.FETCH_SOURCE))
@@ -868,6 +892,11 @@ class SyncEngine(
                 env.log("engine", "${job.name}: ${src.displayName} listed ${allSource.size} tracks and left $leftOut out that it could not read: nothing they would remove is removed")
             }
         }
+        notes += src.readNotes(env, srcPlaylistId)
+        // How the playlist is now, for the time machine: a listing known to be short is not.
+        if (!interactive && sourceShortOf == 0 && src.leftOut(srcPlaylistId) == 0 && !answeredShort(srcDeclared, allSource.size)) {
+            PlaylistHistory.record(env, src, srcPlaylistId, job.source.playlistName, allSource)
+        }
         // Ignored in this sync, or declared absent from this destination service by any sync.
         val ignoredIds = job.ignoredSourceIds.toHashSet()
         // Verso "album salvati" o "artisti seguiti" (anche da un file) si cercano album o artisti, non brani.
@@ -877,6 +906,7 @@ class SyncEngine(
         val srcTracks = allSource.filter { it.id !in ignoredIds && !store.isIgnored(src.id, it.id, dstKey) }
             .map { if (kind != null && it.kind.isEmpty()) it.copy(kind = kind) else it }
         val ignored = allSource.size - srcTracks.size
+        knownMatches(src, srcTracks, dst, dstKey, kind)
         // Settings › Blocklist: never added here, whatever the source holds (one already on the target stays).
         val block = Blocklist.checker(store.data.settings, job)
         versionLooked -= dst.id; versionMarked -= dst.id
@@ -930,6 +960,9 @@ class SyncEngine(
         val check = TargetCheck()
         val dstTracks = if (targetCreated) emptyList() else listing(job, dst, interactive, onWait) { readTarget(job, dst, targetId, onProgress, unattended, interactive, notes, dstDeclared, check) }
         if (!targetCreated) keepEntries(dst, targetId, dstTracks)
+        if (!targetCreated && !interactive && dst.leftOut(targetId) == 0 && !answeredShort(dstDeclared, dstTracks.size)) {
+            PlaylistHistory.record(env, dst, targetId, job.target.playlistName, dstTracks)
+        }
         val targetReadAt = if (targetCreated) 0L else System.currentTimeMillis()
         // Not where the server counts the entries it no longer lists (#95): those are repaired, not a page left out.
         val shrunkFrom = if (interactive && !targetCreated && !(dst.losesIds && dstDeclared > dstTracks.size)) shrunkFrom(job, targetId, dstTracks.size) else 0
@@ -1465,7 +1498,16 @@ class SyncEngine(
                 unmatchedOnTarget.mapNotNull { d -> d.id.takeIf { it in copies } }.toSet()
             }
             if (unwritten.isNotEmpty()) env.log("engine", "${job.name}: ${unwritten.size} ${tracksWord(unwritten.size)} missing on ${src.displayName} since its playlist was left short, not removed from ${dst.displayName}")
-            val stays = keptBefore + back.map { it.id } + unwritten
+            // Songs the source could not judge (a playlist by rules: no year, no genre): nobody said they should go.
+            val unsaid = src.undecided(srcPlaylistId).let { open ->
+                if (open.isEmpty()) emptySet() else {
+                    val alike = SongSet(open, ids = false)
+                    val copies = open.mapNotNullTo(HashSet()) { knownMatch(src, it, dst, dstKey, kind) }
+                    unmatchedOnTarget.filter { it.id in copies || it in alike }.mapTo(HashSet()) { it.id }
+                }
+            }
+            if (unsaid.isNotEmpty()) notes += str("rules_note_kept", unsaid.size, dst.displayName)
+            val stays = keptBefore + back.map { it.id } + unwritten + unsaid
             // A target song like a source track this run did not find, or is unsure of (the same song
             // under another id, an edition the search no longer gives: the owner's log, 12/12), is not
             // taken off for it. One not found is asked about in the review as that track's match (OK
@@ -1532,6 +1574,11 @@ class SyncEngine(
             // be asked (or its listing cannot be counted) those look like unlikes.
             val large = if (pairOn) extra.size > 1 && (extra.size * 4 >= links.size || (srcPlaylistId == MusicProvider.LIKED_ID && unconfirmed > LIKES_GONE_CAP))
                 else extra.size > REMOVAL_CAP_MIN && extra.size * 4 > dstTracks.size
+            // A list made by rules that gives under half of what the target holds: a rule changed, or a list
+            // behind it emptied. Asked about whatever the size, and by "the source renews itself" too, which
+            // is for songs that change places with others, not for a list that shrinks.
+            val collapsed = src.worksOutItsList && extra.size > 1 && srcTracks.size * 2 < dstTracks.size
+            val asks = collapsed || (large && !job.followsChanges) || (large && pairOn)
             when {
                 pairOn && extra.isEmpty() -> {}
                 // A half of a pair that reads Liked songs where the service leaves some likes out (YouTube
@@ -1573,8 +1620,8 @@ class SyncEngine(
                         }
                     }
                 }
-                interactive -> { toRemove = extra; needsConfirmation = large && (pairOn || !job.followsChanges) }
-                !large || (job.followsChanges && !pairOn) -> toRemove = extra
+                interactive -> { toRemove = extra; needsConfirmation = asks }
+                !asks -> toRemove = extra
                 else -> {
                     // A confirmation serves one run started by hand, used or not; a scheduled run leaves it.
                     val confirmed = if (unattended) null else store.takeRemovalConfirmation(job.id)

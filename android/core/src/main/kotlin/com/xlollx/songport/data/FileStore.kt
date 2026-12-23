@@ -92,6 +92,10 @@ data class Settings(
      * service's playlists and library saved before a run that changes much of it. 0: no copies.
      */
     val destinationCopies: Int = com.xlollx.songport.sync.DestinationCopies.DEFAULT_KEEP,
+    /** How many days back the playlists' versions go (sync/PlaylistHistory, the time machine); 0: none are kept. */
+    val historyDays: Int = com.xlollx.songport.sync.PlaylistHistory.DEFAULT_DAYS,
+    /** The playlists by rules (sync/RuleList), the sources of syncs that keep themselves up to date. */
+    val ruleLists: List<com.xlollx.songport.sync.RuleList> = emptyList(),
     /** Ogni quanto copiare i backup nella cartella; MANUAL = solo a richiesta. */
     val backupSchedule: com.xlollx.songport.model.Schedule = com.xlollx.songport.model.Schedule.MANUAL,
     /** How imported M3U, PLS and text files read "A - B - C" names: a PlaylistFiles.NameLayout name (#49). */

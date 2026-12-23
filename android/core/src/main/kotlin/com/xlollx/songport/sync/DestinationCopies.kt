@@ -155,7 +155,9 @@ object DestinationCopies {
         lists.forEachIndexed { i, pl ->
             onProgress(Progress(Progress.Step.BACKUP, i, lists.size))
             try {
-                parts += Part(pl.id, pl.name, provider.tracks(env, pl.id))
+                val songs = provider.tracks(env, pl.id)
+                parts += Part(pl.id, pl.name, songs)
+                if (provider.leftOut(pl.id) == 0 && !answeredShort(pl.trackCount, songs.size)) PlaylistHistory.record(env, provider, pl.id, pl.name, songs, now)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {

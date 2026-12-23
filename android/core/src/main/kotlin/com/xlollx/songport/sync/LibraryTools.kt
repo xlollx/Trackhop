@@ -46,6 +46,7 @@ object LibraryTools {
             onProgress(Progress(Progress.Step.BACKUP, done, lists.size))
             try {
                 val items = provider.tracks(ctx, pl.id)
+                if (provider.leftOut(pl.id) == 0 && !answeredShort(pl.trackCount, items.size)) PlaylistHistory.record(ctx, provider, pl.id, pl.name, items, now)
                 // One dated version per run; a playlist that has not changed since the last backup
                 // is not written again, so the Files screen holds versions, not copies.
                 if (LocalFilesProvider.writeBackup(ctx, service, pl.name, items, inUse, now) != LocalFilesProvider.BackupOutcome.WRITTEN) unchanged++
@@ -318,14 +319,24 @@ object LibraryTools {
         return Created(Playlist(entry.playlistId, entry.name), added, failed)
     }
 
-    /** [tracks] added to [playlistId] in blocks of 50; a block refused is tried track by track. Returns how many went in, and the ones refused. */
-    private suspend fun addInOrder(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, onProgress: (Progress) -> Unit): Pair<Int, List<String>> {
+    /** [tracks] added to [playlistId] in blocks of 50; a block refused whole is tried track by track. Returns how many went in, and the ones refused. */
+    internal suspend fun addInOrder(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, onProgress: (Progress) -> Unit): Pair<Int, List<String>> {
         var added = 0
         val failed = ArrayList<String>()
-        for (chunk in tracks.chunked(50)) {
+        val chunks = tracks.chunked(50)
+        for ((i, chunk) in chunks.withIndex()) {
             onProgress(Progress(Progress.Step.ADDING, added, tracks.size))
             try {
                 provider.addTracks(ctx, playlistId, chunk); added += chunk.size
+            } catch (e: com.xlollx.songport.model.TracksRefused) {
+                // The others of the block are in: tried again one by one they would go in twice.
+                added += chunk.count { it.id !in e.refused && it.id !in e.present }
+                chunk.filter { it.id in e.refused }.mapTo(failed) { "$it (${e.refused[it.id]})" }
+            } catch (e: com.xlollx.songport.model.AddsLimited) {
+                // The service wants a pause: asking on for every song left only makes it longer.
+                added += chunk.count { it.id !in e.notAdded && it.id !in e.present }
+                (chunk.filter { it.id in e.notAdded } + chunks.drop(i + 1).flatten()).mapTo(failed) { "$it (${e.why})" }
+                break
             } catch (e: kotlinx.coroutines.CancellationException) {
                 // Stopped (the page left, the app closed), not refused: it ends here, instead of trying
                 // every track left by itself and listing each as failed.
