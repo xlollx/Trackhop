@@ -2689,8 +2689,10 @@ class SyncEngine(
         // the songs found in their place are.
         var newMatches = plan.newMatches.filterValues { it !in lostAtWrite } + foundAgain
         var lostSeen = lostAtWrite.size
+        var cut: com.xlollx.songport.model.PlaylistCut? = null
         if (dst.losesIds && addedList.isNotEmpty() && !offline && !MusicProvider.isLibrary(targetId)) {
             val checked = checkAdded(job, src, dst, targetId, addedList, sources, onProgress)
+            cut = checked?.cut
             if (checked != null) {
                 val (lost, refound, present) = checked
                 addedList.removeAll { it.id in lost }
@@ -2733,6 +2735,7 @@ class SyncEngine(
         // refuses fails the run, and the next one would not know what this one added.
         store.putLastWrites(job.id, LastWrites(targetId, addedList.map { it.id }.toSet(), emptySet(), System.currentTimeMillis()))
         store.putMatches(newMatches, auto = true)
+        cut?.let { throw it }
 
         var removed = 0
         var removedList: List<Track> = emptyList()
@@ -2884,8 +2887,12 @@ class SyncEngine(
         }
     }
 
-    /** What [checkAdded] found: the ids lost, and by source track the songs written in their place and those the target already lists. */
-    private data class Checked(val lost: Set<String>, val refound: Map<Track, Track>, val present: Map<Track, Track>)
+    /**
+     * What [checkAdded] found: the ids lost, and by source track the songs written in their place and those
+     * the target already lists. [cut]: the target was left short meanwhile, the run's error once what it
+     * added and matched is kept.
+     */
+    private data class Checked(val lost: Set<String>, val refound: Map<Track, Track>, val present: Map<Track, Track>, val cut: com.xlollx.songport.model.PlaylistCut? = null)
 
     /**
      * The target read again after adding (#95): an added id it does not list is a song its server no
@@ -2941,13 +2948,16 @@ class SyncEngine(
             // The songs the listing left out are written with it: anew from the listing alone, the target
             // would lose them; only added to, it would keep the entries that lead nowhere for good.
             val all = listed + added.filter { it.id in hidden }.distinctBy { it.id } + refound.values
-            val anew = refound.isNotEmpty() && dst.replaceTracks(env, targetId, all)
+            var cut: com.xlollx.songport.model.PlaylistCut? = null
+            val anew = refound.isNotEmpty() && try { dst.replaceTracks(env, targetId, all) } catch (e: com.xlollx.songport.model.PlaylistCut) { cut = e; true }
             if (refound.isNotEmpty() && !anew) dst.addTracks(env, targetId, refound.values.toList())
             if (refound.isNotEmpty()) keepEntries(dst, targetId, all)
             env.log("engine", "${job.name}: ${refound.size} of the ${lost.size} found again on ${dst.displayName}" + (if (anew) ", the target written anew" else "") +
                 if (present.isEmpty()) "" else ", ${present.size} already there under a new id${few(present.values.map { it.toString() })}")
-            return Checked(lost, refound, present)
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: com.xlollx.songport.model.PlaylistCut) { throw e } catch (e: Exception) {
+            return Checked(lost, refound, present, cut)
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: com.xlollx.songport.model.PlaylistCut) {
+            return Checked(emptySet(), emptyMap(), emptyMap(), e)
+        } catch (e: Exception) {
             env.log("engine", "${job.name}: additions not checked on ${dst.displayName}: ${e.message?.take(160)}")
             return null
         }
