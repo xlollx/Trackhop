@@ -163,6 +163,8 @@ object Api {
         put("archive", j.archive)
         // Copies the source's star ratings (an iTunes library's, kept in a playlist file) to the target.
         put("copyCover", j.copyCover)
+        // The user's own files in a Spotify playlist are looked for on the other service too (a pair's first half says it for both).
+        put("ownFiles", com.xlollx.songport.sync.OwnFiles.on(env.store, j))
         put("copyRatings", j.copyRatings)
         // With copyRatings: a song nobody rated takes the stars iTunes derived from its album (#80).
         put("copyComputedRatings", j.copyComputedRatings)

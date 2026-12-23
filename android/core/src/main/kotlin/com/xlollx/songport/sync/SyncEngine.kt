@@ -234,6 +234,7 @@ class SyncEngine(
         .let { if (job.starsOnly) it + "starsOnly" else it }
         // Added only when on, so the key of every other sync stays what it was.
         .let { if (job.policy.explicitOnly) it + "explicitOnly" else it }
+        .let { if (OwnFiles.on(store, job)) it + "ownFiles" else it }
         .let { k -> Blocklist.signature(Blocklist.entriesFor(store.data.settings, job)).let { b -> if (b != 0) k + "blocklist:$b" else k } }
         .let { k -> store.data.settings.let { if (Blocklist.aiFor(it, job)) k + "aiArtists:${AiArtists.current.updated}:${it.aiNotAi.hashCode()}" else k } }
         .hashCode().let { if (it == 0) 1 else it }
@@ -835,7 +836,9 @@ class SyncEngine(
         val dstDeclared = job.target.playlistId?.let { checkStillThere(dst, it, job.target.playlistName, isSource = false) } ?: -1
         // The user's own files in the playlist (Spotify's local files) are songs to look for on another
         // service. Never into the same one: it takes none, and its catalogue's song is not the user's file.
-        val takesFiles = FileStore.service(src.id) != FileStore.service(dst.id) && MusicProvider.libraryKind(job.target.playlistId) == null
+        // Only in a sync told to: left out, the listing and its counts are what they always were.
+        val couldTake = FileStore.service(src.id) != FileStore.service(dst.id) && MusicProvider.libraryKind(job.target.playlistId) == null
+        val takesFiles = couldTake && OwnFiles.on(store, job)
         fun withFiles(listed: List<Track>) = if (takesFiles) OwnFiles.among(listed, src.ownFiles(srcPlaylistId)) else listed
         var allSource = listing(job, src, interactive, onWait) { patient(onProgress, src) { withFiles(src.tracks(env, srcPlaylistId)) } }
         // Liked songs: a file is among the entries skipped, which are counted beside the listed ones.
@@ -929,6 +932,12 @@ class SyncEngine(
         if (!targetCreated && createTarget && !interactive) followSource(job, src, srcPlaylistId, dst, targetId)
 
         if (dst.serviceId == LocalFilesProvider.serviceId) notes += str("note_file_target")
+        // The files are there and this sync leaves them out: said once, with where to ask for them.
+        val filesLeft = if (takesFiles || !couldTake || job.oneOff || job.id in store.data.ownFilesTold || !OwnFiles.offered(src.id, dst.id, job.linkedJobId != null)) 0 else src.ownFiles(srcPlaylistId).size
+        if (filesLeft > 0) {
+            notes += str("note_own_files_off", filesLeft, src.displayName, dst.displayName)
+            if (!interactive) store.update { it.copy(ownFilesTold = it.ownFilesTold + job.id) }
+        }
 
         onProgress(Progress(Progress.Step.FETCH_TARGET))
         // A playlist created a moment ago is empty: skip the fetch (saves quota, and YouTube's Data API
@@ -943,7 +952,7 @@ class SyncEngine(
         val dstById = dstTracks.associateBy { it.id }
         val index = Matcher.TrackIndex(dstTracks)
         // The user's own files on the target (Spotify): there, never written, never taken off.
-        val dstFiles = if (targetCreated || !takesFiles) emptyList() else dst.ownFiles(targetId).map { it.track }
+        val dstFiles = if (targetCreated || !couldTake) emptyList() else dst.ownFiles(targetId).map { it.track }
         val dstFileIds = dstFiles.mapTo(HashSet()) { it.id }
         // "Only clean" / "Only explicit" decides what is added, not what counts as already there:
         // a song on the target in the other version is present, as before (nothing is removed for it).
@@ -960,7 +969,7 @@ class SyncEngine(
             // ids (a personal server's library scanned again). The state says nothing any more and
             // this run notes a new one, as a first run does.
             val known = st.links.keys + st.links.values
-            val renumbered = listOf(allSource, dstTracks + dstFiles).any { side -> side.isNotEmpty() && side.none { it.id in known } }
+            val renumbered = listOf(allSource, if (takesFiles) dstTracks + dstFiles else dstTracks).any { side -> side.isNotEmpty() && side.none { it.id in known } }
             if (renumbered && st.links.isNotEmpty()) env.log("engine", "${job.name}: one side lists none of the tracks of the last two-way state: starting from a new one")
             !renumbered || st.links.isEmpty()
         }
@@ -992,7 +1001,7 @@ class SyncEngine(
         if (pairOn) {
             val counts = listOf(
                 srcLikes?.let { Triple(src, it.total, listedNow() + it.skipped.size) } ?: Triple(src, counted(src, srcPlaylistId, srcDeclared, listedNow()), listedNow()),
-                dstLikes?.let { Triple(dst, it.total, dstTracks.size + it.skipped.size) } ?: (dstTracks.size + if (targetId == MusicProvider.LIKED_ID) 0 else dstFiles.size).let { Triple(dst, counted(dst, targetId, dstDeclared, it), it) },
+                dstLikes?.let { Triple(dst, it.total, dstTracks.size + it.skipped.size) } ?: (dstTracks.size + if (targetId == MusicProvider.LIKED_ID || !takesFiles) 0 else dstFiles.size).let { Triple(dst, counted(dst, targetId, dstDeclared, it), it) },
             )
             counts.firstOrNull { (_, declared, listed) -> declared > listed }?.let { (p, declared, listed) ->
                 listedShort = str("note_two_way_listed_short", p.displayName, listed, declared)
@@ -1177,7 +1186,9 @@ class SyncEngine(
             dstFiles.mapNotNull { f -> store.cachedMatch(dst.id, f.id, back)?.let { it to f } }.toMap()
         }
         val fileIndex by lazy { Matcher.TrackIndex(dstFiles) }
-        fun fileFor(s: Track): Track? = if (dstFiles.isEmpty()) null else fileByMatch[s.id] ?: if (job.linkedJobId != null) fileIndex.best(s, policy = matchPolicy) else null
+        // Turned off after it was on: the songs the other half took from the files are still theirs.
+        val fromFilesThere = job.linkedJobId?.let { OwnFiles.held(store, it) }.orEmpty()
+        fun fileFor(s: Track): Track? = if (dstFiles.isEmpty()) null else fileByMatch[s.id] ?: if (job.linkedJobId != null && (takesFiles || s.id in fromFilesThere)) fileIndex.best(s, policy = matchPolicy) else null
         // 1) brani gia' presenti nella destinazione
         for (s in srcTracks) {
             val key = FileStore.cacheKey(src.id, s.id, dstKey)
@@ -1443,10 +1454,10 @@ class SyncEngine(
 
         // The target's songs this sync holds for the user's own files alone, for the runs to come: those of
         // before still there, and those of this one, without any a track of the catalogue is matched to.
-        val heldForFiles = OwnFiles.held(env, job.id)
+        val heldForFiles = OwnFiles.held(store, job.id)
         if (!interactive && (heldForFiles.isNotEmpty() || allSource.any { OwnFiles.isOwn(it.id) })) {
             val (files, tracks) = (presentLinks.toList() + addingLinks.toList()).partition { OwnFiles.isOwn(it.first) }
-            OwnFiles.hold(env, job.id, heldForFiles.filterTo(HashSet()) { it in dstById } + files.map { it.second } - tracks.map { it.second }.toSet())
+            OwnFiles.hold(store, job.id, heldForFiles.filterTo(HashSet()) { it in dstById } + files.map { it.second } - tracks.map { it.second }.toSet())
         }
 
         // 3) rimozioni: solo cio' che nella destinazione non corrisponde a nulla dell'origine

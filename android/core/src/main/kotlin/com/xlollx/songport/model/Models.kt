@@ -272,6 +272,12 @@ data class SyncJob(
     /** The source's cover goes to the target, at creation and when the source changes it, where the target takes one. On by default. */
     val copyCover: Boolean = true,
     /**
+     * The user's own files in a Spotify playlist (local files) are looked for on the other service too
+     * (sync/OwnFiles). Off unless asked for: a sync made before it goes on as it did. In a two-way pair
+     * the first half's word counts for both ([com.xlollx.songport.sync.OwnFiles.on]).
+     */
+    val ownFiles: Boolean = false,
+    /**
      * When the source last took a new name: renamed again within days, it is one that names itself
      * (a Spotify daylist, several titles a day), and the sync keeps its own name from then on.
      */

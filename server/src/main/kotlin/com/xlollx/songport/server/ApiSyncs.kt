@@ -159,6 +159,15 @@ private fun ratings(job: SyncJob, b: JsonObject): SyncJob {
     return j
 }
 
+/** [job] with "ownFiles" (true/false) from [b], where a sync has it ([com.xlollx.songport.sync.OwnFiles.offered]). */
+private fun Web.withOwnFiles(job: SyncJob, b: JsonObject): SyncJob {
+    val on = b.flag("ownFiles") ?: return job
+    twinOriginal(job)?.let { throw IllegalArgumentException("This is the ↔ half of \"${it.name}\": \"ownFiles\" is set on that sync (${it.id}), for both.") }
+    if (on && !com.xlollx.songport.sync.OwnFiles.offered(job.source.provider, job.target.provider, b.flag("twoWay") ?: (job.linkedJobId != null)))
+        throw IllegalArgumentException("\"ownFiles\" is for a sync from a Spotify playlist to another service, or a two-way one between the two.")
+    return job.copy(ownFiles = on)
+}
+
 /** [job] with the colour in [b]: a name of the palette, "#RRGGBB", or null/"" for none. */
 internal fun coloured(job: SyncJob, b: JsonObject): SyncJob {
     if (!b.containsKey("color")) return job
@@ -257,7 +266,7 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                 b.text("name")?.let { j = j.copy(name = it) }
                 b.flag("enabled")?.let { j = j.copy(enabled = it) }
                 // A radio sync's source only grows and is timed by its window: its schedule and changes stay; its window may change.
-                if (j.radio == null) j = matched(matching(ratings(changed(linked(timed(j, b), b), b), b), b), b)
+                if (j.radio == null) j = matched(matching(withOwnFiles(ratings(changed(linked(timed(j, b), b), b), b), b), b), b)
                 else (b["radio"] as? JsonObject)?.let { w -> j = j.copy(radio = radioWindowOf(j.radio!!, w)) }
                 j = grouped(coloured(j, b), b, env.store.data.settings.labels)
                 // Two-way made or unmade, and whether removals travel too (Pairs.kt); the other half follows below.
@@ -401,7 +410,7 @@ private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Uni
     }.getOrElse { return if (it is IllegalArgumentException) error(400, it.message ?: "Wrong request.") else error(502, it.message ?: it.javaClass.simpleName) }
     val job = runCatching {
         val base = SyncJob(id = givenId ?: UUID.randomUUID().toString(), name = b.text("name") ?: chosen.third, source = chosen.first, target = chosen.second)
-        grouped(coloured(matched(matching(ratings(changed(linked(timed(base, b), b), b).let { j -> if ((b.flag("follows") ?: b.flag("followsChanges")) == null) autoFollows(j) else j }, b), b), b), b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
+        grouped(coloured(matched(matching(withOwnFiles(ratings(changed(linked(timed(base, b), b), b).let { j -> if ((b.flag("follows") ?: b.flag("followsChanges")) == null) autoFollows(j) else j }, b), b), b), b), b), b, env.store.data.settings.labels).let { j -> b.flag("enabled")?.let { j.copy(enabled = it) } ?: j }
             .let { j -> pairing(j, b.flag("twoWay"), b.flag("twoWayRemovals")) }
     }.getOrElse { return error(400, it.message ?: "Wrong request.") }
     val warning = conflictWarning(job)

@@ -1,11 +1,10 @@
 package com.xlollx.songport.sync
 
+import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
-import com.xlollx.songport.platform.Env
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.json.Json
+import com.xlollx.songport.shared.SharedProvider
 
 /** One of the account owner's own audio files in a playlist: the song it says it is, and how many of the listed tracks come [before] it. */
 data class OwnFile(val track: Track, val before: Int)
@@ -24,9 +23,7 @@ data class OwnFile(val track: Track, val before: Int)
  */
 object OwnFiles {
     private const val PREFIX = "spotify:local:"
-    private const val STORE = "own_files"
     private val EXTENSION = Regex("""\.(mp3|m4a|mp4|aac|flac|ogg|opus|wav|wma|aiff?)$""", RegexOption.IGNORE_CASE)
-    private val IDS = ListSerializer(String.serializer())
 
     /** The id a file goes by in Trackhop is its address, which names artist, album, title and length: the same file, the same id. */
     fun isOwn(trackId: String): Boolean = trackId.startsWith(PREFIX)
@@ -73,14 +70,24 @@ object OwnFiles {
         throw ProviderException("$service: \"$file\" is one of your own files, which Trackhop only reads")
     }
 
+    // ---- the sync's option
+
+    /** Whether a sync between [src] and [dst] can have the option: the files are on Spotify's side, their songs go to the other. A multi sync or a shared playlist has none. */
+    fun offered(src: String, dst: String, twoWay: Boolean): Boolean {
+        if (src == SharedProvider.ID || dst == SharedProvider.ID) return false
+        val from = FileStore.service(src) == "spotify"; val to = FileStore.service(dst) == "spotify"
+        return from != to && (from || twoWay)
+    }
+
+    /** Whether [job] takes the files: its own word, or for the "↔" half of a pair that of the sync it was made from. */
+    fun on(store: FileStore, job: SyncJob): Boolean = (if (job.twin) job.linkedJobId?.let { store.job(it) } else null).let { it ?: job }.ownFiles
+
     // ---- the target songs each sync's files put there (by sync id)
 
     /** The songs of the target that this sync holds for a file of the source, as its last run left them. */
-    fun held(env: Env, jobId: String): Set<String> =
-        runCatching { env.keyValues(STORE).get(jobId)?.let { Json.decodeFromString(IDS, it) } }.getOrNull().orEmpty().toSet()
+    fun held(store: FileStore, jobId: String): Set<String> = store.data.ownFiles[jobId].orEmpty()
 
-    fun hold(env: Env, jobId: String, ids: Set<String>) {
-        if (ids == held(env, jobId)) return
-        runCatching { env.keyValues(STORE).set(jobId, Json.encodeToString(IDS, ids.sorted())) }
+    fun hold(store: FileStore, jobId: String, ids: Set<String>) {
+        if (ids != held(store, jobId)) store.update { d -> d.copy(ownFiles = if (ids.isEmpty()) d.ownFiles - jobId else d.ownFiles + (jobId to ids)) }
     }
 }

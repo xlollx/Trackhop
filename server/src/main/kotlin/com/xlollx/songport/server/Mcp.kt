@@ -117,6 +117,7 @@ object Mcp {
         Param("artist_names_differ", "boolean", "true: the artists' names can be written differently.", required = false),
         Param("keep_order", "boolean", "true: the destination keeps the source's order.", required = false),
         Param("copy_cover", "boolean", "false: the source's cover does not go to the destination.", required = false),
+        Param("own_files", "boolean", "true: the user's own audio files in a Spotify playlist (local files) are looked for on the other service too, by title, artist and album (false, the default: left out).", required = false),
         Param("copy_ratings", "boolean", "true: copy the source's star ratings, to a destination that takes them.", required = false),
         Param("copy_computed_ratings", "boolean", "true: also the stars iTunes derived from the album.", required = false),
         Param("blocklist", "string", "This sync and the blocklist: follow (as the settings say), always or never.", required = false),
@@ -353,7 +354,7 @@ object Mcp {
     ) + SWITCHES.mapNotNull { k -> (this[k] as? JsonPrimitive)?.booleanOrNull?.let { on -> (if (on) "" else "no-") + k.replace('_', '-') } }
 
     /** The yes/no arguments of a sync that the command line has as --name and --no-name. */
-    private val SWITCHES = listOf("follows", "explicit_only", "same_album", "studio_only", "artist_names_differ", "keep_order", "copy_cover", "copy_ratings", "copy_computed_ratings")
+    private val SWITCHES = listOf("follows", "explicit_only", "same_album", "studio_only", "artist_names_differ", "keep_order", "copy_cover", "own_files", "copy_ratings", "copy_computed_ratings")
 
     private fun JsonObject.syncMulti() = listOfNotNull(
         opt("tags")?.parts()?.takeIf { it.isNotEmpty() }?.let { "tag" to it },

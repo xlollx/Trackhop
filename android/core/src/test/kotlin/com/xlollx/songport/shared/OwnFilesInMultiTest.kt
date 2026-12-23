@@ -18,7 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** The user's own files in a playlist of a multi sync: their songs reach the others, the file is never written, taken off or doubled. */
+/** The user's own files in a playlist of a multi sync: left out, and never written or taken off. */
 class OwnFilesInMultiTest {
     private class WithFiles(id: String) : MemoryService(id) {
         val files = ArrayList<OwnFile>()
@@ -57,29 +57,21 @@ class OwnFilesInMultiTest {
 
     @After fun tearDown() { Providers.testDoubles = emptyList(); Features.build = false }
 
-    @Test fun itReachesTheOthersAndDoesNotComeBack() {
+    /** A multi sync has no option for the files: they are left where they are, nothing of the rest changes. */
+    @Test fun theFilesAreLeftWhereTheyAre() {
         repeat(3) { sync() }
-        assertEquals(6, b.lists["mix"]!!.size)
-        assertTrue("Kitchen demo" in songs(b))
-        assertEquals(emptyList<String>(), a.written)
-    }
-
-    @Test fun aFileGoneRemovesNothingAnywhere() {
+        assertEquals(listOf("Song 1", "Song 2", "Song 3", "Song 4", "Song 5"), songs(b))
         a.files.clear()
-        repeat(3) { sync() }
-        assertTrue("Kitchen demo" in songs(b))
+        repeat(2) { sync() }
+        assertEquals(5, b.lists["mix"]!!.size)
         assertEquals(emptyList<String>(), a.written)
-        // The other songs still follow.
         a.lists["mix"]!!.removeAll { it.title == "Song 2" }
         sync()
-        assertEquals(listOf("Kitchen demo", "Song 1", "Song 3", "Song 4", "Song 5"), songs(b))
+        assertEquals(listOf("Song 1", "Song 3", "Song 4", "Song 5"), songs(b))
     }
 
-    @Test fun removedElsewhereTheFileStaysAndTheSongIsNotAddedAgain() {
-        b.lists["mix"]!!.removeAll { it.title == "Kitchen demo" }
-        repeat(3) { sync() }
-        assertEquals(1, a.files.size)
-        assertEquals(emptyList<String>(), a.written)
-        assertEquals(listOf("Song 1", "Song 2", "Song 3", "Song 4", "Song 5"), songs(b))
+    @Test fun nothingIsSaidOfAnOptionItDoesNotHave() {
+        val notes = sync().flatMap { it.notes } + env.store.data.reports.flatMap { it.notes }
+        assertTrue(notes.toString(), notes.none { it.startsWith("note_own_files") })
     }
 }

@@ -64,9 +64,9 @@ class OwnFilesTest {
 
     @After fun tearDown() { Providers.testDoubles = emptyList() }
 
-    private fun oneWay(mirror: Boolean) = env.store.upsertJob(SyncJob(id = "ab", name = "one way", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("mb", "pb", "pb"), mirrorRemovals = mirror))
-    private fun pair(removals: Boolean) {
-        env.store.upsertJob(SyncJob(id = "ab", name = "pair", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("mb", "pb", "pb"), linkedJobId = "ba", twoWayRemovals = removals))
+    private fun oneWay(mirror: Boolean, files: Boolean = true) = env.store.upsertJob(SyncJob(ownFiles = files, id = "ab", name = "one way", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("mb", "pb", "pb"), mirrorRemovals = mirror))
+    private fun pair(removals: Boolean, files: Boolean = true) {
+        env.store.upsertJob(SyncJob(ownFiles = files, id = "ab", name = "pair", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("mb", "pb", "pb"), linkedJobId = "ba", twoWayRemovals = removals))
         env.store.upsertJob(SyncJob(id = "ba", name = "pair ↔", source = PlaylistRef("mb", "pb", "pb"), target = PlaylistRef("spotify", "pa", "pa"), linkedJobId = "ab", twoWayRemovals = removals, twin = true))
     }
     private suspend fun run(id: String): SyncReport = engine.run(env.store.job(id)!!, false).also { assertNull(it.error, it.error) }
@@ -178,6 +178,82 @@ class OwnFilesTest {
         assertEquals(whole, listA.toList())
     }
 
+    // ---- only where asked for
+
+    /** A sync made before the option, or with it off, goes on as it did: the files are not looked for, and it says so once. */
+    @Test fun aSyncThatWasNotAskedToLeavesTheFilesAndSaysSoOnce() = runBlocking {
+        filesA += file("demo", 3); filesA += file("loop", 4)
+        env.store.upsertJob(SyncJob(id = "old", name = "from before", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("mb", "pb", "pb")))
+        val first = run("old")
+        assertEquals(12, first.added)
+        assertEquals(emptyList<String>(), first.unmatchedTracks.map { it.title })
+        assertEquals(1, first.notes.count { it.startsWith("note_own_files_off") })
+        assertEquals("said once", 0, run("old").notes.count { it.startsWith("note_own_files_off") })
+        assertEquals(12, listB.size)
+    }
+
+    /** Turned off again: what it brought stays, what it would bring now is left, and the rest of the mirror works. */
+    @Test fun turnedOffNothingItBroughtIsRemoved() = runBlocking {
+        filesA += file("demo")
+        oneWay(mirror = true)
+        run("ab")
+        oneWay(mirror = true, files = false)
+        filesA += file("loop")
+        listA.removeAll { it.id == "a-5" }
+        repeat(2) { run("ab") }
+        assertTrue(listB.any { it.id == "b-demo" })
+        assertFalse(listB.any { it.id == "b-loop" || it.id == "b-5" })
+        // And with the sync goes what was kept about it.
+        assertEquals(setOf("b-demo"), OwnFiles.held(env.store, "ab"))
+        env.store.deleteJob("ab")
+        assertTrue(env.store.data.ownFiles.isEmpty() && env.store.data.ownFilesTold.isEmpty())
+    }
+
+    @Test fun aPairTurnedOffBringsNothingBackAndRemovesNothing() = runBlocking {
+        for (forgotten in listOf(false, true)) {
+            setUp()
+            filesA += file("demo")
+            pair(removals = true)
+            run("ab"); run("ba")
+            pair(removals = true, files = false)
+            if (forgotten) env.store.update { it.copy(matchCache = emptyMap(), autoMatches = emptyMap()) }
+            repeat(3) { run("ba"); run("ab") }
+            assertEquals("forgotten=$forgotten", 12, listA.size)
+            assertEquals(13, listB.size)
+            assertEquals(emptyList<String>(), a.added)
+            assertEquals(emptyList<String>(), a.removed)
+        }
+    }
+
+    /** A pair from before the option: with files the service counts more than it lists, so its removals stay held as they were. */
+    @Test fun aPairNotAskedToHoldsItsRemovalsAsBefore() = runBlocking {
+        filesA += file("demo")
+        pair(removals = true, files = false)
+        run("ab"); run("ba")
+        listB.removeAll { it.id == "b-7" }
+        run("ba")
+        assertEquals(emptyList<String>(), a.removed)
+        assertEquals(12, listA.size)
+    }
+
+    @Test fun whereTheOptionIsOffered() {
+        assertTrue(OwnFiles.offered("spotify", "mb", false))
+        assertTrue(OwnFiles.offered("spotify_bridge@2", "tidal", false))
+        assertFalse(OwnFiles.offered("spotify", "spotify_bridge", true))
+        assertFalse(OwnFiles.offered("tidal", "spotify", false))
+        assertTrue(OwnFiles.offered("tidal", "spotify", true))
+        assertFalse(OwnFiles.offered("tidal", "deezer", true))
+        assertFalse(OwnFiles.offered("spotify", com.xlollx.songport.shared.SharedProvider.ID, true))
+    }
+
+    /** The "↔" half follows the first one: no way to have it on in one direction only. */
+    @Test fun aPairsFirstHalfDecides() {
+        pair(removals = false)
+        assertTrue(OwnFiles.on(env.store, env.store.job("ab")!!) && OwnFiles.on(env.store, env.store.job("ba")!!))
+        pair(removals = false, files = false)
+        assertFalse(OwnFiles.on(env.store, env.store.job("ba")!!))
+    }
+
     // ---- both ways
 
     @Test fun aPairNeverBringsAFilesSongBackNorWritesTheFile() = runBlocking {
@@ -262,7 +338,7 @@ class OwnFilesTest {
     @Test fun betweenTwoPlaylistsOfTheServiceFilesAreNotRead() = runBlocking {
         filesA += file("demo")
         a.lists["copy"] = ArrayList()
-        env.store.upsertJob(SyncJob(id = "aa", name = "copy", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("spotify", "copy", "copy")))
+        env.store.upsertJob(SyncJob(ownFiles = true, id = "aa", name = "copy", source = PlaylistRef("spotify", "pa", "pa"), target = PlaylistRef("spotify", "copy", "copy")))
         assertEquals(12, run("aa").added)
         assertEquals(12, a.lists["copy"]!!.size)
     }

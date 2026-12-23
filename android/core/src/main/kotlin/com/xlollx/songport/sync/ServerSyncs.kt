@@ -458,6 +458,7 @@ object HandOver {
         put("changes", if (job.archive) "archive" else if (job.mirrorRemovals) "mirror" else "add")
         if (job.mirrorRemovals && !job.archive) put("follows", job.followsChanges)
         if (!job.copyCover) put("copyCover", false)
+        if (job.ownFiles) put("ownFiles", true)
         if (job.copyRatings) put("copyRatings", true)
         if (job.copyRatings && job.copyComputedRatings) put("copyComputedRatings", true)
         put("enabled", job.enabled)

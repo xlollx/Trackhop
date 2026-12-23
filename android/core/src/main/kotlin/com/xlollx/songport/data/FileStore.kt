@@ -343,6 +343,10 @@ data class StoreData(
     val scheduleOffered: Set<String> = emptySet(),
     /** The syncs a quota of the day stopped, by job id, and when each goes on by itself (sync/DailyResume). Stays on the device too. */
     val dailyResume: Map<String, com.xlollx.songport.sync.DailyResume.Plan> = emptyMap(),
+    /** The target songs each sync holds for the user's own files, by job id (sync/OwnFiles): never removed for a file gone. */
+    val ownFiles: Map<String, Set<String>> = emptyMap(),
+    /** The syncs that said, once, that they leave the user's own files out, by job id. */
+    val ownFilesTold: Set<String> = emptySet(),
     /** The [com.xlollx.songport.sync.ServerKeys.REVISION] the caches' keys are written under: 0, a state from before each server of one's own had its keys. */
     val serverKeys: Int = 0,
 ) {
@@ -1112,6 +1116,7 @@ open class FileStore(val dir: File) {
                 scheduleOffer = d.scheduleOffer?.takeIf { r -> d.reports.firstOrNull { it.id == r }?.jobId != id },
                 scheduleOffered = d.scheduleOffered - id,
                 dailyResume = d.dailyResume - id,
+                ownFiles = d.ownFiles - id, ownFilesTold = d.ownFilesTold - id,
             )
 
         /** Key of [StoreData.pairStates]: the two halves' ids, the same whichever half asks. */

@@ -2679,6 +2679,8 @@ fun SyncEditorScreen(
     var copyRatings by rememberSaveable { mutableStateOf(job.copyRatings) }
     // The source's cover goes to the target, where the target takes one.
     var copyCover by rememberSaveable { mutableStateOf(job.copyCover) }
+    // The user's own files in a Spotify playlist: looked for on the other service, when asked.
+    var ownFiles by rememberSaveable { mutableStateOf(job.ownFiles) }
     // With it: a song never rated takes the stars iTunes derived from its album (#80).
     var copyComputed by rememberSaveable { mutableStateOf(job.copyComputedRatings) }
     var policy by rememberSaveable(stateSaver = PolicySaver) { mutableStateOf(job.policy) }
@@ -2695,7 +2697,7 @@ fun SyncEditorScreen(
     fun shape() = listOf(
         name, srcProvider, srcPlaylist?.id, linkMode, linkText, shazamMode, radioMode, radioStation, radioStream, radioHome, radioDays,
         radioStart, radioEnd, dstProvider, createNew, dstPlaylist?.id, newName, schedule, everyM, atStr, daysCsv, scheduleId.takeIf { scheduleSaved }, mirror, keepOrder, follows,
-        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, blocklistMode, aiFilterMode,
+        archive, wifiOnly, enabled, color, tagDraft.all, accentStyle, bidirectional, twoWayRemovals, policy, copyRatings, copyComputed, copyCover, ownFiles, blocklistMode, aiFilterMode,
     ).joinToString("\u0001")
     var opened by rememberSaveable { mutableStateOf(shape()) }
     /** Runs [fill] (the editor filling something in) without counting it as the user's change. */
@@ -2964,7 +2966,7 @@ fun SyncEditorScreen(
             keepOrder = keepOrder && !archive, color = pickedColor(color, storeNow.settings.labels), label = pickedLabel(color), tags = tagDraft.all, accentStyle = accentStyle, followsChanges = mirror && follows && !archive,
             blocklistMode = blocklistMode, aiFilterMode = aiFilterMode,
             archive = archive, shazam = shazamMode && !linkMode,
-            copyCover = copyCover,
+            copyCover = copyCover, ownFiles = ownFiles && com.xlollx.songport.sync.OwnFiles.offered(srcProvider, dstProvider, bidirectional && !createNew),
             copyRatings = copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
             copyComputedRatings = copyComputed && copyRatings && !linkMode && RatingWriter.offered(Providers.byId(srcProvider), Providers.byId(dstProvider)),
             // "Copy stars for the whole library" (#102) stays stars-only while it writes no playlist.
@@ -3340,6 +3342,11 @@ fun SyncEditorScreen(
                     if (dstProviderObj != null && com.xlollx.songport.Features.coversOn(dstProviderObj)) SwitchRow(
                         stringResource(R.string.editor_copy_cover), stringResource(R.string.editor_copy_cover_desc, dstProviderObj.label(ctx)), copyCover,
                     ) { copyCover = it }
+                    // Which side the files are on: their songs are looked for on the other.
+                    if (dstProviderObj != null && com.xlollx.songport.sync.OwnFiles.offered(srcProvider, dstProvider, bidirectional && !createNew)) SwitchRow(
+                        stringResource(R.string.editor_own_files),
+                        stringResource(R.string.editor_own_files_desc, (if (com.xlollx.songport.data.FileStore.service(srcProvider) == "spotify") dstProviderObj else Providers.byId(srcProvider) ?: dstProviderObj).label(ctx)), ownFiles,
+                    ) { ownFiles = it }
                     // Stars set in iTunes, kept in the playlist file: copied to a server that takes ratings.
                     if (!linkMode && RatingWriter.offered(Providers.byId(srcProvider), dstProviderObj)) SwitchRow(
                         stringResource(R.string.editor_copy_ratings), stringResource(R.string.editor_copy_ratings_desc, dstProviderObj!!.label(ctx)), copyRatings,
