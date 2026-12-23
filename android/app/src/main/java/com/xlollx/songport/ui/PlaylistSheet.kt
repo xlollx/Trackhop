@@ -467,7 +467,7 @@ private fun PlaylistRow(p: Playlist, provider: MusicProvider?, selected: Boolean
     // What a list of a service without playlists is (Last.fm's loved, recent, most played).
     val note = p.description.takeIf { provider?.serviceId in com.xlollx.songport.providers.AudioscrobblerProvider.SERVICES && it.isNotBlank() }
     val count = p.trackCount.takeIf { it >= 0 }?.let { stringResource(R.string.tracks_count, it) }
-    PickerRow(name, onClick, modifier, subtitle = listOfNotNull(note, count).joinToString("\n"), selected = selected) {
+    PickerRow(name, onClick, modifier, subtitle = listOfNotNull(note ?: likesNote(provider, p.id, p.name), count).joinToString("\n"), selected = selected) {
         PlaylistThumb(p.name.ifBlank { name }, p.id, 48.dp, imageUrl = p.imageUrl, icon = Icons.Filled.Favorite.takeIf { provider?.isLikes(p.id) == true })
     }
 }

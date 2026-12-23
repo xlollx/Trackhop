@@ -168,6 +168,7 @@ object SoundCloudRenewal {
     @Synchronized
     fun renew(ctx: Context, refused: String?, why: String, quiet: Boolean = false, ahead: Boolean = false): Boolean {
         val app = ctx.applicationContext
+        val turn = SoundCloudBridge.session.turn.now
         val current = SoundCloudBridge.token(app)
         lostConnection = null
         if (current != null && current != refused) return true
@@ -187,9 +188,13 @@ object SoundCloudRenewal {
             if (NetWords.readable(problem)) lostConnection = problem
             return false
         }
-        clearStrikes(app)
-        SoundCloudBridge.rememberRenewedToken(app, found)
-        page.cookies?.takeIf { it.isNotBlank() }?.let { SoundCloudBridge.session.save(app, it, SoundCloudBridge.session.account(app)) }
+        // Signed out (or in again) while the page was open: what it gave is that session's no more.
+        val kept = SoundCloudBridge.session.turn.during(turn) {
+            clearStrikes(app)
+            SoundCloudBridge.rememberRenewedToken(app, found)
+            page.cookies?.takeIf { it.isNotBlank() }?.let { SoundCloudBridge.session.save(app, it, SoundCloudBridge.session.account(app)) }
+        }
+        if (!kept) return false
         BridgeNet.log("soundcloud", "session renewed in a hidden page${if (quiet) " ($why)" else ""}: new token from ${found.source} in ${(System.currentTimeMillis() - started) / 1000} s")
         return true
     }

@@ -5305,6 +5305,7 @@
     <string name="resume_on">Продолжать автоматически</string>
     <string name="resume_preview">YouTube разрешает около 100 поисков в день. После этого запуска Trackhop будет сам продолжать каждый день, пока копия не будет готова.</string>
     <string name="schedule_offer_body_resume">Копирование «%1$s» продолжится само, пока не завершится. После этого Trackhop сможет снова запускать его в фоне, чтобы новые песни появлялись без открытия приложения. Это можно изменить или остановить в любой момент.</string>
+    <string name="account_plain">Не зашифровано: защищённое хранилище телефона не открылось</string>
     <string name="community_desc">Сообщите о проблеме без аккаунта: технический отчёт уходит разработчику, только когда вы его одобрите, а сначала вы его читаете.</string>
     <string name="community_official">Официальный</string>
     <string name="community_what">Что отправляется</string>
@@ -5424,4 +5425,11 @@
     <string name="community_never_arrived">Он не дошёл: в нашей базе данных ничего от него нет. Можно отправить его ещё раз.</string>
     <string name="community_not_looked">Сейчас не удалось его поискать. Попробуйте позже.</string>
     <string name="community_not_kept">Ничего не отправлено: ключ, которым можно удалить отчёт, не удалось сохранить на этом устройстве. Память заполнена?</string>
+    <string name="unplayable_at_end">Новые версии стоят в конце плейлиста.</string>
+    <string name="unplayable_at_end_quota">Новые версии стоят в конце плейлиста: в %1$s каждое перемещение расходует часть дневной квоты.</string>
+    <string name="unplayable_undone_at_end">Они стоят в конце плейлиста.</string>
+    <string name="likes_list_note">Песни, которые вам нравятся в %1$s</string>
+    <string name="likes_lookalike_note">Обычный плейлист, а не песни, которые вам нравятся в %1$s</string>
+    <string name="likes_remove_confirm">Убрать отметку «Нравится» с выбранных песен в %2$s (%1$d)? Они исчезнут из «%3$s».</string>
+    <string name="removal_still_listed">%1$s всё ещё показывает их</string>
 </resources>

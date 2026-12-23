@@ -58,6 +58,8 @@ object NwayRun {
             when {
                 active != null -> Service(m, Phase.NOW, job = active)
                 failed != null -> Service(m, Phase.FAILED, result = failed)
+                // The whole was stopped before its turn (or the second of its two): neither done nor waiting.
+                ended.any { it.skipped == SyncState.STOPPED } -> Service(m, Phase.IDLE)
                 asked.isNotEmpty() && ended.size == asked.size -> Service(m, Phase.DONE, result = ended.reduce { a, b ->
                     a.copy(ok = a.ok && b.ok, offline = a.offline || b.offline, added = a.added + b.added, removed = a.removed + b.removed, notFound = a.notFound + b.notFound, held = a.held + b.held)
                 }.let { r ->

@@ -44,6 +44,8 @@ class UnplayableFlowTest : FlowTest() {
 
         click(s(R.string.unplayable_apply, 2))
         waitText(s(R.string.unplayable_confirm_title))
+        // The same two counts as the result: two replaced, none removed.
+        waitText(s(R.string.unplayable_confirm_body, 2, 0))
         // The dialog's own button (the last of the two with that label).
         val buttons = compose.onAllNodes(hasClickAction() and hasText(s(R.string.unplayable_apply, 2)))
         buttons[buttons.fetchSemanticsNodes().size - 1].performClick()
@@ -58,6 +60,8 @@ class UnplayableFlowTest : FlowTest() {
         waitText(s(R.string.unplayable_undone, 2), ms = 20_000)
         val back = FakeWorld.playlist("spotify", "Old Favourites")!!.tracks
         assertEquals(2, back.count { it.available == false })
+        // Where they were, not at the end.
+        assertEquals((13 until 18).map { Demo.SONGS[it].title }, back.map { it.title })
     }
 
     @Test

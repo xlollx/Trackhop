@@ -59,6 +59,23 @@ class WebSession private constructor(private val name: String, private val domai
         prefs(ctx).edit().putString("cookies", cookies).putString("account", account).apply()
     }
 
+    /** Which sign-in this is: a sign-out and a sign-in change it ([SessionTurn]). */
+    internal val turn = SessionTurn()
+
+    /** A sign-in just made, its account not known yet. The turn for [name], once it is. */
+    internal fun signIn(ctx: Context, cookies: String): Int = turn.next { save(ctx, cookies, null) }
+
+    /** The account's name, found for the sign-in [of]; not kept when that one is over. */
+    internal fun name(ctx: Context, of: Int, account: String?): Boolean =
+        turn.during(of) { if (isConnected(ctx)) prefs(ctx).edit().putString("account", account).apply() }
+
+    /**
+     * A session tried in turn [tried] and refused goes, with its cookies when [cookiesToo], and what
+     * was kept before it comes back; nothing of this when the account was signed out meanwhile.
+     */
+    internal fun takeBack(ctx: Context, tried: Int, before: Map<String, Any?>, cookiesToo: Boolean = false): Boolean =
+        turn.during(tried) { if (cookiesToo) clear(ctx) else forgetStored(ctx); putBack(ctx, before) }
+
     /** The service this session is for, as its profile and file are named ("anghami", "spotify_web"…). */
     val serviceName: String get() = name
 
@@ -95,11 +112,11 @@ class WebSession private constructor(private val name: String, private val domai
     }
 
     /** Forgets what was kept (the session's values), leaving the cookie jar as it is. */
-    fun forgetStored(ctx: Context) { prefs(ctx).edit().clear().apply() }
+    fun forgetStored(ctx: Context) { turn.next { prefs(ctx).edit().clear().apply() } }
 
     /** Forgets the session here and the service's cookies in its WebView jar (other services keep theirs). */
     fun clear(ctx: Context) {
-        prefs(ctx).edit().clear().apply()
+        forgetStored(ctx)
         clearCookies()
     }
 

@@ -4994,6 +4994,7 @@
     <string name="resume_on">Continuer toute seule</string>
     <string name="resume_preview">YouTube autorise environ 100 recherches par jour. Après cette exécution, Trackhop continue tout seul chaque jour, jusqu\'à la fin de la copie.</string>
     <string name="schedule_offer_body_resume">La copie de « %1$s » continue toute seule jusqu\'à la fin. Ensuite, Trackhop peut la relancer en arrière-plan, pour que les nouveaux titres suivent sans ouvrir l\'app. Vous pouvez changer ou arrêter cela à tout moment.</string>
+    <string name="account_plain">Non chiffré : le stockage sécurisé de ce téléphone ne s\'est pas ouvert</string>
     <string name="community_desc">Signale un problème sans compte : le rapport technique ne va au développeur que si tu l’approuves, et tu le lis d’abord.</string>
     <string name="community_official">Officiel</string>
     <string name="community_what">Ce qui est envoyé</string>
@@ -5113,4 +5114,11 @@
     <string name="community_never_arrived">Il n’est pas arrivé : il n’y a rien de lui dans notre base de données. Tu peux l’envoyer à nouveau.</string>
     <string name="community_not_looked">Impossible de le chercher pour l’instant. Réessaie plus tard.</string>
     <string name="community_not_kept">Rien n’a été envoyé : la clé qui permet de supprimer le signalement n’a pas pu être enregistrée sur cet appareil. Le stockage est-il plein ?</string>
+    <string name="unplayable_at_end">Les nouvelles versions sont à la fin de la playlist.</string>
+    <string name="unplayable_at_end_quota">Les nouvelles versions sont à la fin de la playlist : sur %1$s, chaque déplacement consomme une partie du quota quotidien.</string>
+    <string name="unplayable_undone_at_end">Ils sont à la fin de la playlist.</string>
+    <string name="likes_list_note">Les titres que tu aimes sur %1$s</string>
+    <string name="likes_lookalike_note">Une playlist ordinaire, pas les titres que tu aimes sur %1$s</string>
+    <string name="likes_remove_confirm">Retirer ton « J’aime » des titres choisis sur %2$s (%1$d) ? Ils quitteront « %3$s ».</string>
+    <string name="removal_still_listed">%1$s les affiche encore</string>
 </resources>

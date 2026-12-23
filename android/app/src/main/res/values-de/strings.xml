@@ -4985,6 +4985,7 @@
     <string name="resume_on">Von selbst weitermachen</string>
     <string name="resume_preview">YouTube erlaubt etwa 100 Suchen am Tag. Nach diesem Lauf macht Trackhop jeden Tag von selbst weiter, bis die Kopie fertig ist.</string>
     <string name="schedule_offer_body_resume">Die Kopie „%1$s“ läuft von selbst weiter, bis sie fertig ist. Danach kann Trackhop sie im Hintergrund erneut ausführen, damit neue Songs nachkommen, ohne dass du die App öffnest. Du kannst das jederzeit ändern oder beenden.</string>
+    <string name="account_plain">Nicht verschlüsselt: Der sichere Speicher dieses Telefons ließ sich nicht öffnen</string>
     <string name="community_desc">Melde ein Problem ohne Konto: Der technische Bericht geht nur an den Entwickler, wenn du ihn freigibst, und du liest ihn vorher.</string>
     <string name="community_official">Offiziell</string>
     <string name="community_what">Was gesendet wird</string>
@@ -5104,4 +5105,11 @@
     <string name="community_never_arrived">Er ist nicht angekommen: In unserer Datenbank ist nichts davon. Du kannst ihn noch einmal senden.</string>
     <string name="community_not_looked">Die Suche ist gerade nicht möglich. Versuche es später noch einmal.</string>
     <string name="community_not_kept">Nichts wurde gesendet: Der Schlüssel, mit dem du den Bericht löschen kannst, ließ sich auf diesem Gerät nicht speichern. Ist der Speicher voll?</string>
+    <string name="unplayable_at_end">Die neuen Versionen stehen am Ende der Playlist.</string>
+    <string name="unplayable_at_end_quota">Die neuen Versionen stehen am Ende der Playlist: Bei %1$s verbraucht jede Verschiebung einen Teil des Tageskontingents.</string>
+    <string name="unplayable_undone_at_end">Sie stehen am Ende der Playlist.</string>
+    <string name="likes_list_note">Die Songs, die dir bei %1$s gefallen</string>
+    <string name="likes_lookalike_note">Eine normale Playlist, nicht die Songs, die dir bei %1$s gefallen</string>
+    <string name="likes_remove_confirm">Den gewählten Songs bei %2$s das „Gefällt mir“ nehmen (%1$d)? Sie verschwinden aus „%3$s“.</string>
+    <string name="removal_still_listed">%1$s führt sie noch auf</string>
 </resources>

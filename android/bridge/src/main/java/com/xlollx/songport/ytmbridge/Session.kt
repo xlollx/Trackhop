@@ -41,6 +41,16 @@ open class YtmSessionStore(val slot: String) {
         prefs(ctx).edit().putString("cookies", cookies).putString("account", account).apply()
     }
 
+    /** Which sign-in this is: a sign-out and a sign-in change it ([SessionTurn]). */
+    internal val turn = SessionTurn()
+
+    /** A sign-in just made, its account not known yet. The turn for [name], once it is. */
+    internal fun signIn(ctx: Context, cookies: String): Int = turn.next { save(ctx, cookies, null) }
+
+    /** The account's name, found for the sign-in [of]; not kept when that one is over. */
+    internal fun name(ctx: Context, of: Int, account: String): Boolean =
+        turn.during(of) { if (isConnected(ctx)) prefs(ctx).edit().putString("account", account).apply() }
+
     /**
      * The channel this account's calls are made as: a brand account's page id, chosen by the
      * person ([YtmClient.channels]); null (every session so far) is the account's own channel.
@@ -79,7 +89,7 @@ open class YtmSessionStore(val slot: String) {
     fun clear(ctx: Context) {
         YtmWeb.reset(slot)
         YtmRenewal.forget(slot)
-        prefs(ctx).edit().clear().apply()
+        turn.next { prefs(ctx).edit().clear().apply() }
         clearCookies()
     }
 

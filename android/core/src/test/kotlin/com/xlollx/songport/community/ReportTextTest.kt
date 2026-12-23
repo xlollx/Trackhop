@@ -2,6 +2,7 @@ package com.xlollx.songport.community
 
 import com.xlollx.songport.contract.ContractEnv
 import com.xlollx.songport.data.Tokens
+import com.xlollx.songport.data.whole
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
@@ -48,7 +49,7 @@ class ReportTextTest {
     // ------------------------------------------------------------------ 1: the 74 lines
 
     private class Row(val what: String, val marked: List<String>, val line: String)
-    private val corpus = javaClass.getResource("/community/corpus.tsv")!!.readText().lines().filter { it.isNotBlank() && !it.startsWith("#") }
+    private val corpus = javaClass.getResource("/community/corpus.tsv")!!.readText().whole().lines().filter { it.isNotBlank() && !it.startsWith("#") }
         .map { l -> l.split('\t').let { Row(it[0], it[1].split("||"), it[2]) } }
 
     /** What may stay, and the page says so: a song's title, the phone's model, and a file name of Trackhop's own. Nothing is added here without changing that text. */

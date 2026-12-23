@@ -4831,6 +4831,7 @@
     <string name="resume_on">自动继续</string>
     <string name="resume_preview">YouTube 每天约允许 100 次搜索。本次运行后，Trackhop 会每天自动继续，直到复制完成。</string>
     <string name="schedule_offer_body_resume">“%1$s”的复制会自动继续，直到完成。之后 Trackhop 可以在后台再次运行它，无需打开应用，新歌曲也会同步过来。你可以随时更改或停止。</string>
+    <string name="account_plain">未加密：此手机的安全存储未能打开</string>
     <string name="community_desc">无需账号即可报告问题：只有在你批准后，技术报告才会发给开发者，而且你可以先看一遍。</string>
     <string name="community_official">官方</string>
     <string name="community_what">会发送什么</string>
@@ -4950,4 +4951,11 @@
     <string name="community_never_arrived">它没有送达：我们的数据库中没有它的任何内容。你可以再次发送。</string>
     <string name="community_not_looked">现在无法查找。请稍后再试。</string>
     <string name="community_not_kept">未发送任何内容：用于删除报告的密钥无法保存到这台设备上。存储空间是否已满？</string>
+    <string name="unplayable_at_end">新版本位于歌单末尾。</string>
+    <string name="unplayable_at_end_quota">新版本位于歌单末尾：在 %1$s 上，每次移动都会占用一部分每日配额。</string>
+    <string name="unplayable_undone_at_end">它们位于歌单末尾。</string>
+    <string name="likes_list_note">你在 %1$s 上喜欢的歌曲</string>
+    <string name="likes_lookalike_note">普通歌单，不是你在 %1$s 上喜欢的歌曲</string>
+    <string name="likes_remove_confirm">要取消对 %2$s 上所选歌曲（%1$d）的喜欢吗？它们会从“%3$s”中移除。</string>
+    <string name="removal_still_listed">%1$s 仍然列出它们</string>
 </resources>

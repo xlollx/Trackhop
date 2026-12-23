@@ -6,6 +6,7 @@ import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.plugins.PluginsSwitch
 import com.xlollx.songport.shared.Nway
+import com.xlollx.songport.shared.NwayStop
 import com.xlollx.songport.shared.SharedGroup
 import com.xlollx.songport.sync.DailyResume
 import com.xlollx.songport.sync.ParallelRuns
@@ -60,7 +61,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         if (isRunning(job.id)) return
         // A Stop or Pause posted after the previous run had ended must not reach this one.
         SyncState.finish(job.id)
-        SyncState.start(job.id)
+        SyncState.start(job.id, scheduled)
         // A run by hand is written down while it lasts: cut short by a restart of the server, the next
         // start says so and offers Retry (RunMarks). A scheduled one comes back by its schedule; either
         // way a new run takes the place of an interruption said before.
@@ -125,7 +126,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             }
             // No internet, or a service out of reach: tried again sooner than the next interval (a sync
             // run by hand too, when it has a schedule), never counted as the sync's own failure.
-            if (!report.ok && (report.netError != null || (scheduled && isTransientNetwork(report.error)))) {
+            if (!report.ok && job.id !in SyncState.stopping.value && (report.netError != null || (scheduled && isTransientNetwork(report.error)))) {
                 retryAt[job.id] = System.currentTimeMillis() + RETRY_MS
                 env.log("sync", "no network for ${job.name}: will retry")
             } else retryAt.remove(job.id)
@@ -187,7 +188,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                                 isRunning(job.id) -> "already running"
                                 // It goes on by itself when the day's limit renews (DailyResume): the group's schedule does not hurry it.
                                 scheduled && DailyResume.active(env.store.data, job.id)?.let { System.currentTimeMillis() < it.at } == true -> "waits for the day's limit to renew"
-                                else -> { SyncState.finish(job.id); SyncState.start(job.id); null }
+                                else -> { SyncState.finish(job.id); if (SyncState.startInBatch(batchId, job.id, scheduled)) null else SyncState.STOPPED }
                             }
                         }
                         if (skipped != null || job == null) {
@@ -203,11 +204,26 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             } finally {
                 SyncState.batchEnd(batchId)?.let {
                     env.log("sync", SyncLog.batchEnd(it, group.name, stopped))
-                    if (!stopped) runCatching { Api.notifyMulti(env, group, SyncLog.totals(it)) }
+                    val totals = SyncLog.totals(it)
+                    if (!stopped && !(it.stopped && totals.ran == 0)) runCatching { Api.notifyMulti(env, group, totals) }
                 }
                 runCatching { Nway.log(env, group.id, "${order.size} syncs run (${if (scheduled) "scheduled" else "manual"})") }
             }
         }
+        return true
+    }
+
+    /** Stops the run of the multi sync [group] whole ([NwayStop]): what runs, and what waits for its turn. Answers false when it does not run. */
+    @Synchronized
+    fun stopGroup(group: SharedGroup): Boolean {
+        if (!isGroupRunning(group.id)) return false
+        NwayStop.stop(env, group.id, roundMs = TICK_MS)
+        val jobs = Nway.jobsOf(env.store.data, group.id)
+        // Without internet they were to be tried again soon: not after a stop.
+        jobs.forEach { retryAt.remove(it.id) }
+        // None at work (it waited behind other syncs): over now, not when its place comes.
+        if (jobs.none { isRunning(it.id) }) groupBatch(group.id)?.takeIf { b -> b.outcomes.values.all { it.skipped != null } }?.let { SyncState.batchEnd(it.id) }
+        env.store.flush()
         return true
     }
 
@@ -269,6 +285,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
 
     /** The keep-alive running now, if any: one at a time. */
     @Volatile private var pluginsLookAt = 0L
+    @Volatile private var groupNewsAt = 0L
+    @Volatile private var groupNews: kotlinx.coroutines.Job? = null
     @Volatile private var keepAlive: kotlinx.coroutines.Job? = null
     @Volatile private var updateCheck: kotlinx.coroutines.Job? = null
     private val startedAt = System.currentTimeMillis()
@@ -348,6 +366,13 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         }
         // Each multi sync due: as one batch (the app's group run).
         guarded("multi syncs") { dueGroups(now).forEach { g -> guarded(g.name) { beginGroup(g) } } }
+        // New songs of the shared playlists, once an hour, in the background (GroupNews): the app's GroupNewsWorker.
+        guarded("shared playlists") {
+            if (now >= groupNewsAt && groupNews?.isActive != true && com.xlollx.songport.shared.GroupNews.wanted(env.store.data).isNotEmpty()) {
+                groupNewsAt = now + com.xlollx.songport.shared.GroupNews.EVERY_MINUTES * 60_000
+                groupNews = scope.launch { guarded("shared playlists") { com.xlollx.songport.shared.GroupNews.due(env).forEach { job -> if (!isRunning(job.id)) begin(job) } } }
+            }
+        }
         // "Also save to a folder": once at startup (the folder may have been changed or emptied while stopped).
         if (wantedFolderAtStart.compareAndSet(false, true)) guarded("wanted folder") { WantedFolderServer.run(env) }
         // The backup schedule (Tools › Full backup), as the app's BackupWorker.
