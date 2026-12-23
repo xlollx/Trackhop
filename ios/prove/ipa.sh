@@ -6,9 +6,9 @@ cd "$(dirname "$0")/.."
 xcodebuild build -project app/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination generic/platform=iOS -derivedDataPath build/xcode-phone \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= > "$OUT/xcodebuild-phone.log" 2>&1 || { grep -E "error:|\*\* " "$OUT/xcodebuild-phone.log" | sort -u | head -40; exit 1; }
 APP=build/xcode-phone/Build/Products/Release-iphoneos/Trackhop.app
-rm -rf build/ipa && mkdir -p build/ipa/Payload && cp -R "$APP" build/ipa/Payload/
+rm -rf build/ipa; mkdir -p build/ipa/Payload; cp -R "$APP" build/ipa/Payload/
 xcrun strip -S -x build/ipa/Payload/Trackhop.app/Trackhop
-(cd build/ipa && rm -f "$OUT/Trackhop-alpha-unsigned.ipa" && zip -qry "$OUT/Trackhop-alpha-unsigned.ipa" Payload)
+(cd build/ipa && rm -f "$OUT/Trackhop-alpha-unsigned.ipa"; zip -qry "$OUT/Trackhop-alpha-unsigned.ipa" Payload)
 
 # What is in it, checked and written down.
 P=build/ipa/Payload/Trackhop.app
@@ -22,10 +22,14 @@ for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOS
 [ "$(plutil -extract CFBundleIdentifier raw "$P/Info.plist")" = com.xlollx.trackhop.alpha ]
 [ "$(plutil -extract MinimumOSVersion raw "$P/Info.plist")" = 15.0 ]
 [ "$(lipo -archs "$P/Trackhop")" = arm64 ]
-[ -s "$P/engine-texts.json" ] && [ -f "$P/Assets.car" ]
-[ ! -e "$P/_CodeSignature" ] && [ ! -e "$P/embedded.mobileprovision" ]
+[ -s "$P/engine-texts.json" ]
+[ -f "$P/Assets.car" ]
+[ ! -e "$P/_CodeSignature" ]
+[ ! -e "$P/embedded.mobileprovision" ]
 # SideStore has to be able to sign it: tried on a copy, with nobody's signature.
-rm -rf build/signed && mkdir build/signed && cp -R "$P" build/signed/ && codesign --force --sign - build/signed/Trackhop.app && codesign --verify --strict --verbose=2 build/signed/Trackhop.app
+rm -rf build/signed; mkdir build/signed; cp -R "$P" build/signed/
+codesign --force --sign - build/signed/Trackhop.app
+codesign --verify --strict --verbose=2 build/signed/Trackhop.app
 rm -rf build/signed
 # Nothing of the machine that built it.
 if strings "$P/Trackhop" | grep -m3 "/Users/"; then echo "(paths of the build machine are in the program)"; fi
