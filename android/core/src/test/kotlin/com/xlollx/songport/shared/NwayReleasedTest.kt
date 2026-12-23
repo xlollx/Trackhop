@@ -160,8 +160,8 @@ class NwayReleasedTest {
         assertFalse(3 in songs("rla", "equal"))
     }
 
-    /** What this version writes: the two fields it added say nothing for a group of before, and are all that 2.4.6 does not know. */
-    @Test fun whatIsSavedNowIsWhat246SavedAndTwoFieldsMore() {
+    /** What this version writes: the fields it added say nothing for a group of before, and are all that 2.4.6 does not know (it reads past them). */
+    @Test fun whatIsSavedNowIsWhat246SavedAndAFewFieldsMore() {
         files(0)
         val env = updated()
         runAll(env)
@@ -169,7 +169,7 @@ class NwayReleasedTest {
         val now = json.encodeToJsonElement(StoreData.serializer(), env.store.data).jsonObject
         val then = saved.getValue("store").jsonObject
         assertEquals(setOf("copyOnly"), keys(now.getValue("groups")) - keys(then.getValue("groups")))
-        assertEquals(setOf("held"), now.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet() - then.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet())
+        assertEquals(setOf("held", "unseen"), now.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet() - then.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet())
         assertEquals(emptySet<String>(), keys(now.getValue("jobs")) - keys(then.getValue("jobs")))
     }
 }

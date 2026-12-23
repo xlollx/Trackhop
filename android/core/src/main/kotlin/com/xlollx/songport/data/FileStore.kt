@@ -392,6 +392,13 @@ data class PairState(
      * song, so they may well be ones removed elsewhere. Read by 2.5.0 and up; 2.4.6 leaves it out.
      */
     val held: Map<String, com.xlollx.songport.sync.Named> = emptyMap(),
+    /**
+     * By side (as [a] and [b]), the tracks of [links] that Trackhop put there and no listing has shown
+     * yet: a service that answers "added" and lists the song hours later, or never. Not listed is not
+     * removed for these, until they have been listed once. A side that is not in the map is not known:
+     * the state is of a version before 2.5.0.
+     */
+    val unseen: Map<String, Set<String>> = emptyMap(),
 )
 
 /**
@@ -926,6 +933,13 @@ open class FileStore(val dir: File) {
             if (m.size > MAX_CACHE) m = m.entries.drop(m.size - MAX_CACHE).associate { it.key to it.value }
             d.copy(presentUnlisted = m)
         }
+    }
+
+    /** [playlistId] lists [trackIds] now: gone from there later, they were removed, and may be added again. */
+    fun shownListed(dstProvider: String, playlistId: String, trackIds: Collection<String>) {
+        if (data.presentUnlisted.isEmpty()) return
+        val shown = trackIds.mapNotNullTo(HashSet()) { id -> presentKey(dstProvider, playlistId, id).takeIf { it in data.presentUnlisted } }
+        if (shown.isNotEmpty()) update { d -> d.copy(presentUnlisted = d.presentUnlisted - shown) }
     }
 
     /**
