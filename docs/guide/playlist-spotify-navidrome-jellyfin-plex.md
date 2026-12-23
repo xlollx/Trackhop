@@ -38,6 +38,9 @@ Funziona con **Navidrome** e gli altri server Subsonic (Gonic, Airsonic, Ampache
 | [Desktop](desktop) (Windows, macOS, Linux) | Su un computer che usi ogni giorno | Una tua chiave Spotify, da un account Premium |
 | Android, da Google Play o AppGallery | Per installare dallo store del telefono | Con [Trackhop Bridge](google-play-version), gratuito: accedi sulla pagina di Spotify, niente chiave. Senza: una tua chiave Spotify, da un account Premium |
 
+Con una tua chiave, Spotify mostra a Trackhop solo le playlist che hai creato o a cui collabori. Per le altre, copia prima
+i brani in una tua playlist.
+
 L'accesso senza chiave passa dal player web di Spotify, non dalla sua interfaccia ufficiale: può smettere di
 funzionare quando Spotify cambia il player.
 
@@ -53,13 +56,14 @@ funzionare quando Spotify cambia il player.
    - *Plex*: **Accedi con Plex** e scegli il server, oppure scrivi indirizzo e token.
 3. *Sync → Nuova sync*: Spotify e la playlist come origine, il tuo server come destinazione e *Crea una nuova
    playlist*. Una sync aggiunge soltanto; accendi *Rispecchia le rimozioni* (*Copy the latest version* su
-   Desktop e Docker) se i brani tolti su Spotify devono sparire anche dalla playlist del server. Se sono molti in una volta, la sync aspetta la tua conferma
-   nell'anteprima.
+   Desktop e Docker) se i brani tolti su Spotify devono sparire anche dalla playlist del server. Se sono molti in una volta, la sync aspetta la tua
+   conferma nell'anteprima. Non così con le playlist che Spotify fa per te, come Discover Weekly: lì si accende anche *La
+   sorgente si rinnova da sola*, e i brani vecchi se ne vanno senza chiedere.
 4. Guarda l'**anteprima** e avvia. I brani vengono aggiunti nell'ordine della playlist.
 5. Se vuoi che la segua, dai alla sync una frequenza: ogni ora, ogni 6 ore, ogni giorno o ogni settimana.
 
 Nell'app Android, *Strumenti → Trasferisci molte playlist* fa lo stesso con tante playlist insieme. Su Desktop e
-Docker apri Spotify in *Playlists*, spuntale e premi *Copy*.
+Docker apri Spotify in *Playlists*, spuntale, scegli dove copiarle e premi *Copy*.
 
 ## I brani che non hai
 

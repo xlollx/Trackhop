@@ -58,9 +58,9 @@ kann.
 
 ## Andersherum
 
-Dieselben Schritte funktionieren auch von YouTube Music zu Spotify oder in beide Richtungen
+Dieselben Schritte funktionieren auch [von YouTube Music zu Spotify](youtube-music-zu-spotify) oder in beide Richtungen
 gleichzeitig: Mit **Beidseitig** bleiben beide Playlists synchron, egal welche Seite du bearbeitest.
 
-[Erste Schritte](getting-started) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
+[Erste Schritte](erste-schritte) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
 
 {% include related-transfers.html %}

@@ -24,6 +24,15 @@ Trackhop copie tes playlists et tes titres likés de Spotify vers YouTube Music,
 - Sauvegarder tes playlists et les exporter en CSV ou M3U.
 - Utiliser aussi ton serveur Navidrome, Jellyfin ou Plex.
 
+## Étape par étape
+
+- [YouTube Music vers Spotify](transferer-youtube-music-spotify) et [Spotify vers YouTube Music](transferer-spotify-youtube-music)
+- [Spotify vers TIDAL](transferer-spotify-tidal), titres likés, albums et artistes compris
+- [Spotify vers Amazon Music](transferer-spotify-amazon-music), avec les titres likés
+- [Spotify vers Apple Music](transferer-spotify-apple-music)
+- [Playlists Spotify sur Navidrome, Jellyfin ou Plex](playlists-spotify-sur-navidrome-jellyfin-plex), avec les fichiers que tu as déjà
+- [Titres grisés ou disparus](titres-grises-spotify) : que faire
+
 ## Vraiment gratuit
 
 Pas d’abonnement, pas de limite de titres, pas d’inscription. Tes connexions restent chiffrées sur ton appareil et ne passent jamais par un serveur Trackhop (il n’y en a pas).

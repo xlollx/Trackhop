@@ -30,7 +30,7 @@ service and the other follows. Free and open source, no Trackhop account.
 3. *Syncs → New sync*: source *Spotify* and a playlist or *Liked songs*, target *Qobuz* and *create
    a new playlist*. Liked songs can go to your Qobuz **favourite tracks** instead.
 4. For your whole library at once: *Tools → Transfer many playlists*.
-   That is in the Android app; on Desktop and Docker, open the service in *Playlists*, tick the playlists
+   That is in the Android app; on Desktop and Docker, open the service in *Playlists*, tick the playlists, choose where to copy them
    and press *Copy*.
 5. **Preview**, run, and check the **review**.
 

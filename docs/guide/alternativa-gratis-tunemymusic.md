@@ -47,14 +47,14 @@ para ver los datos actuales.
 2. Conecta los dos servicios en **Cuentas**.
 3. **Sincros → Nueva sincronización**: elige la playlist de origen y la de destino y, después, con qué
    frecuencia debe ejecutarse. Para muchas playlists a la vez: **Herramientas → Transferir muchas playlists**.
-   Está en la app de Android; en Desktop y Docker, abre el servicio en **Playlists**, marca las playlists
+   Está en la app de Android; en Desktop y Docker, abre el servicio en **Playlists**, marca las playlists, elige el destino
    y pulsa **Copy**.
 4. Consulta la **revisión** de las pocas canciones que el servicio de destino no tiene: Trackhop sugiere
    alternativas y nunca añade nada al azar.
 
-Guías paso a paso: [De Spotify a YouTube Music](spotify-to-youtube-music) ·
-[De Apple Music a Spotify](apple-music-to-spotify) · [De Spotify a TIDAL](spotify-to-tidal) ·
-[De Spotify a Navidrome, Jellyfin o Plex](spotify-to-navidrome-jellyfin).
+Guías paso a paso: [De Spotify a YouTube Music](pasar-playlist-spotify-youtube-music) ·
+[De Apple Music a Spotify](pasar-apple-music-a-spotify) · [De Spotify a TIDAL](pasar-spotify-a-tidal) ·
+[De Spotify a Navidrome, Jellyfin o Plex](playlists-de-spotify-en-navidrome-jellyfin-plex).
 
 ## Preguntas
 
@@ -69,4 +69,4 @@ En Desktop y Docker, Spotify exige tu propia clave, que solo da a cuentas Premiu
 **¿También transfiere las canciones que te gustan y los álbumes?** Las canciones que te gustan, los álbumes
 guardados y los artistas que sigues pueden ser el origen de una sincronización, además de las playlists.
 
-[Todas las guías](./) · [Una alternativa a Soundiiz](soundiiz-alternative)
+[Todas las guías](./) · [Una alternativa a Soundiiz](alternativa-gratis-soundiiz)

@@ -24,6 +24,15 @@ Trackhop kopiert deine Playlists und Lieblingssongs von Spotify zu YouTube Music
 - Playlists sichern und als CSV oder M3U exportieren.
 - Auch deinen Navidrome-, Jellyfin- oder Plex-Server nutzen.
 
+## Schritt für Schritt
+
+- [YouTube Music zu Spotify](youtube-music-zu-spotify) und [Spotify zu YouTube Music](spotify-zu-youtube-music)
+- [Spotify zu TIDAL](spotify-zu-tidal), auch Lieblingssongs, Alben und Künstler
+- [Spotify zu Amazon Music](spotify-zu-amazon-music), Lieblingssongs inklusive
+- [Spotify zu Apple Music](spotify-zu-apple-music)
+- [Spotify-Playlists in Navidrome, Jellyfin oder Plex](spotify-playlists-navidrome-jellyfin-plex), aus deinen eigenen Dateien
+- [Ausgegraute oder verschwundene Songs](spotify-songs-ausgegraut): was hilft
+
 ## Wirklich kostenlos
 
 Kein Abo, kein Titellimit, keine Registrierung. Deine Zugänge bleiben verschlüsselt auf deinem Gerät und laufen nie über einen Trackhop-Server (es gibt keinen).

@@ -42,6 +42,6 @@ abierto, no requiere una cuenta de Trackhop ni limita el número de canciones.
 - Solo se puede acceder a Apple Music desde el teléfono: [Trackhop Desktop](desktop) y [Docker](docker) no permiten
   iniciar sesión.
 
-[Primeros pasos](primeros-pasos) · [De Apple Music a Spotify](apple-music-to-spotify) · [Todas las guías](./)
+[Primeros pasos](primeros-pasos) · [De Apple Music a Spotify](pasar-apple-music-a-spotify) · [Todas las guías](./)
 
 {% include related-transfers.html %}
