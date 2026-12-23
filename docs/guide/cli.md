@@ -138,6 +138,8 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop search <service> <words>…` | Looks for a track on a service, with how well each result matches. |
 | `trackhop convert <service> <track>…` | The same tracks on another service: their ids there, and how sure each match is. |
 | `trackhop duplicates <service> <playlist>` | The tracks a playlist has more than once; `--remove` takes the extra copies out (`--wait` to wait for the end). |
+| `trackhop rules` | Your playlists by rules; `rules show <name>` says what one gives now and names the songs that could not be judged; `rules rm <name>` deletes it. |
+| `trackhop rules set <name> --from <service>:<playlist>… [--minus <service>:<playlist>]…` | Makes one, or changes it: `--in any\|all`, `--artist`, `--not-artist`, `--genre`, `--year 1980-1989`, `--added-days 30`, `--explicit only\|none\|any`, `--unjudged leave\|keep`, `--order added_new`, `--limit 100`. In a sync its service is `rules`. |
 | `trackhop nolyrics [<service>]` | The songs on your Navidrome, Jellyfin, Emby, Plex or Lyrion server without lyrics. Nothing is changed; to add lyrics from LRCLIB, use Tools › Synced lyrics on the page. |
 | `trackhop plex sounds-like "<song>"`, `plex adventure "<from>" "<to>"`, `plex users`, `plex copy "<playlist>" --to <user>` | Plex: songs that sound like one, a sonic adventure from one song to another (both need a Plex Pass server that analysed its music), the users the server is shared with, and a playlist copied into one's library. `--service plex@2` picks another Plex account. |
 | `trackhop mbtags [<service>]` | The songs on your Navidrome, Jellyfin, Emby or Plex server without MusicBrainz tags (with them a sync finds the exact recording). Nothing is changed; `<service>` can be left out when only one such server is connected. |
@@ -178,6 +180,9 @@ shows); a `<playlist>` its name or id.
 | `trackhop patterns layout <layout>` | `auto`, `artist_title`, `artist_album_title` or `custom`. |
 | `trackhop patterns try <line>` | Reads a line or a path from a file with your patterns (or with `--pattern P`, repeated): what is the artist, the album, the title. Saves nothing. |
 | `trackhop backup` | Backs up every playlist now (`--wait` to wait for the end). |
+| `trackhop timemachine` | The playlists whose earlier versions are known, noted as syncs and backups read them. `timemachine keep 0\|30\|90\|365`: for how many days (0: off, and deletes them). |
+| `trackhop timemachine show <service> <playlist> [<version>] [--compare now\|<version>]` | A playlist's versions; one version's songs; with `--compare`, what left and what came since. |
+| `trackhop timemachine restore <service> <playlist> <version> missing\|copy\|exact` | The way back: `missing` adds the songs that left, `copy` makes a new private playlist as it was, `exact` makes the playlist itself what it was (`--wait` to wait for the end). `timemachine forget <service> <playlist>` deletes its versions. |
 | `trackhop config [<file>]` | Your whole set-up as one file, as Backup & restore makes it; to the screen without `<file>`. |
 | `trackhop reset --yes` | Start from scratch: deletes everything Trackhop keeps on this computer (syncs, history, settings, sign-ins, files, log) and stops it. Without `--yes` it only explains; `--backup <file>` saves the set-up first. From this computer only. [Details](desktop#start-from-scratch) |
 | `trackhop config import <file>` | Brings a set-up back in: syncs with the same id are replaced, the others added. `--dry-run` only says what the file holds. |
