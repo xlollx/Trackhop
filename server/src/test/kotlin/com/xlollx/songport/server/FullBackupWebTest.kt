@@ -7,6 +7,7 @@ import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.notify.Notify
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -195,6 +196,46 @@ class FullBackupWebTest {
         assertTrue(done.restored.webSkipped)
         assertNull(limited.tokens.get("ytm"))
         assertEquals("token-a", limited.tokens.get("lastfm")?.accessToken)
+    }
+
+    /** What this server writes it takes back: the File playlists (five dated copies of each) can pass the 20 MB of the other forms. */
+    @Test fun aSetUpLargerThanTheOtherFormsComesBackIn() {
+        Features.v2 = true
+        val big = File(com.xlollx.songport.providers.LocalFilesProvider.dir(env), "big.csv")
+        big.writeText("Title,Artist\n" + "A song,Somebody\n".repeat(1_400_000))
+        val size = big.length()
+        assertTrue(size > 21_000_000)
+        val plain = get("/tools/config?download=1").body()
+        val locked = post("/tools/config", "action=encrypted&password=$password&password2=$password").body()
+        big.delete()
+
+        val dry = api("POST", "config?dryRun=true", plain)
+        assertEquals(dry.body().take(200), 200, dry.statusCode())
+        val sealedDry = api("POST", "config?dryRun=true", locked, "X-Backup-Password", password)
+        assertEquals(sealedDry.body().take(200), 200, sealedDry.statusCode())
+        assertTrue(upload(locked).body().contains("Enter its password"))
+        val read = upload(plain)
+        assertEquals(read.body().take(200), 200, read.statusCode())
+        val pending = Regex("""name="pending" value="([^"]+)"""").find(read.body())!!.groupValues[1]
+        assertEquals(303, post("/tools/config", "action=import&pending=$pending").statusCode())
+        assertEquals(size, big.length())
+        assertEquals("nothing of the upload stays on the disk", emptyList<String>(), LibraryUploads.dir(env).list().orEmpty().toList())
+        // The other forms keep their limit.
+        assertEquals(413, post("/files/text", "text=" + "x".repeat(20_000_001)).statusCode())
+    }
+
+    @Test fun theLargestSetUpFollowsTheMemory() {
+        assertEquals("never less than before", 20_000_000, SetUpFile.limit(64L shl 20))
+        assertEquals(64 shl 20, SetUpFile.limit(512L shl 20))
+        assertEquals(256_000_000, SetUpFile.limit(64L shl 30))
+    }
+
+    /** The secrets of the notification channels, which a server keeps with the channels, are in its encrypted file too. */
+    @Test fun theEncryptedFileCarriesTheChannelsSecrets() {
+        Notify.put(env, Notify.Channel("t1", Notify.Kind.TELEGRAM, "Chat", true, setOf(Notify.Event.FAILED), mapOf("token" to "1:BOTSECRET", "chat" to "7")))
+        val other = ServerEnv(tmp.newFolder("channels"), Strings(emptyMap()), "http://127.0.0.1")
+        FullBackupServer.import(other, FullBackupServer.open(other, sealed(), password.toCharArray()), replacesDevice = true, replaceSignIns = false, channels = true)
+        assertEquals("1:BOTSECRET", Notify.channel(other, "t1")!!.value("token"))
     }
 
     /** A server with no password that the network reaches hands out no file with the sign-ins; Desktop (this computer only) still does. */

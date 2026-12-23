@@ -92,8 +92,9 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
         }
         // ---------------------------------------------------------------- set-up
         rest == listOf("config") && method == "POST" -> {
-            val bytes = ex.requestBody.readNBytes(20_000_001)
-            if (bytes.size > 20_000_000) return true.also { error(413, "Files up to 20 MB.") }
+            val limit = SetUpFile.limit()
+            val bytes = ex.requestBody.readNBytes(limit + 1)
+            if (bytes.size > limit) return true.also { error(413, SetUpFile.tooLarge(limit)) }
             val text = String(bytes, Charsets.UTF_8)
             // An encrypted full backup (1.18): its password in a header; without the feature, a clear word.
             if (com.xlollx.songport.data.EncryptedBackup.isEncrypted(text)) return true.also { configEncrypted(ex, text, query, json, error) }
