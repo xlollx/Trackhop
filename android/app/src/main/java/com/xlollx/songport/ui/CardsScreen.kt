@@ -239,10 +239,11 @@ internal fun PlaylistArt(pick: CardPick, size: androidx.compose.ui.unit.Dp, modi
 @Composable
 internal fun CardActions(bitmaps: Map<Cards.Format, Bitmap>?, name: String, busy: Boolean, onRender: (() -> Unit)?, renderLabel: String, previewDescription: String? = null, formats: List<Cards.Format> = Cards.Format.entries, enabled: Boolean = true, matte: androidx.compose.ui.graphics.Color? = null) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
     var format by remember { mutableStateOf(formats.first()) }
     val bmp = bitmaps?.get(format)
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
-        if (uri != null && bmp != null) Cards.save(ctx, bmp, uri)
+        if (uri != null && bmp != null) scope.launch { Cards.save(ctx, bmp, uri) }
     }
     if (onRender != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (busy) CircularProgressIndicator(Modifier.size(18.dp))
@@ -265,7 +266,7 @@ internal fun CardActions(bitmaps: Map<Cards.Format, Bitmap>?, name: String, busy
         val hidden = if (bmp == null) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier
         androidx.compose.foundation.layout.FlowRow(hidden, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val tall = Modifier.heightIn(min = 48.dp)
-            Button(enabled = bmp != null, onClick = { bmp?.let { Cards.share(ctx, it, name) } }, modifier = tall) {
+            Button(enabled = bmp != null, onClick = { bmp?.let { scope.launch { Cards.share(ctx, it, name) } } }, modifier = tall) {
                 Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.card_share))
             }
@@ -683,7 +684,7 @@ fun PosterCard(snackbar: SnackbarHostState) {
     var error by remember { mutableStateOf<String?>(null) }
     val saveCover = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
         val b = drawn
-        if (uri != null && b != null) Cards.save(ctx, b, uri)
+        if (uri != null && b != null) scope.launch { Cards.save(ctx, b, uri) }
     }
 
     suspend fun draw(card: Cards.PosterCard): Map<Cards.Format, Bitmap> {

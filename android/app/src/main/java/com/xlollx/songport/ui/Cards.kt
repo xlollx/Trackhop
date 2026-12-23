@@ -1622,11 +1622,25 @@ object Cards {
         return dir
     }
 
-    /** Writes the PNG in the cache and opens the system share sheet on it. */
-    fun share(ctx: Context, bmp: Bitmap, name: String) {
-        val file = File(shareDir(ctx), name.replace(Regex("""[^A-Za-z0-9._-]+"""), "_").take(60) + ".png")
-        FileOutputStream(file).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        shareFile(ctx, file, "image/png")
+    /**
+     * Writes the PNG in the cache, off the main thread (a poster takes a second or more on a slow phone), and
+     * opens the system share sheet on it. A picture that could not be written whole is said, never shared.
+     */
+    suspend fun share(ctx: Context, bmp: Bitmap, name: String) {
+        val file = withContext(Dispatchers.IO) {
+            runCatching { File(shareDir(ctx), name.replace(Regex("""[^A-Za-z0-9._-]+"""), "_").take(60) + ".png") }.getOrNull()
+                ?.takeIf { f -> writeWhole(f) { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        }
+        if (file != null) shareFile(ctx, file, "image/png")
+        else notSaved(ctx)
+    }
+
+    /** [write] fills [file], which is there only once whole: when it fails or says no, nothing is left, not even half of it. */
+    internal fun writeWhole(file: File, write: (java.io.OutputStream) -> Boolean): Boolean {
+        val part = File(file.path + ".part")
+        val whole = runCatching { FileOutputStream(part).use(write) && part.renameTo(file) }.getOrDefault(false)
+        if (!whole) { part.delete(); file.delete() }
+        return whole
     }
 
     /** Opens the system share sheet on [file] (in [shareDir]) as [mime]. */
@@ -1636,11 +1650,19 @@ object Cards {
         runCatching { ctx.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
-    /** Writes the PNG where the system picker said. */
-    fun save(ctx: Context, bmp: Bitmap, uri: Uri): Boolean = runCatching {
-        com.xlollx.songport.data.DocumentWrite.to(ctx, uri) { if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, it)) throw java.io.IOException("not compressed") }
-        true
-    }.getOrDefault(false)
+    /** Writes the PNG where the system picker said, off the main thread; one that could not be written is said. */
+    suspend fun save(ctx: Context, bmp: Bitmap, uri: Uri): Boolean {
+        // Not cut short when the page is left: the file the user chose would stay empty.
+        val saved = withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
+            runCatching {
+                com.xlollx.songport.data.DocumentWrite.to(ctx, uri) { if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, it)) throw java.io.IOException("not compressed") }
+            }.isSuccess
+        }
+        if (!saved) notSaved(ctx)
+        return saved
+    }
+
+    private fun notSaved(ctx: Context) = android.widget.Toast.makeText(ctx, R.string.export_not_saved, android.widget.Toast.LENGTH_LONG).show()
 }
 
 /** The cards' own provider (see the manifest): one class per authority, so the merger keeps both. */

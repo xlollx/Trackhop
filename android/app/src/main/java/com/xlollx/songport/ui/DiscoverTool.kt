@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withPermit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
@@ -355,11 +356,12 @@ internal fun ToolSegmented(options: List<String>, selected: Int, modifier: Modif
 @Composable
 internal fun ToolShare(bitmaps: Map<Cards.Format, android.graphics.Bitmap>?, name: String, description: String?, busy: Boolean = bitmaps == null, formats: List<Cards.Format> = Cards.Format.entries, matte: Color? = null, extra: (@Composable ColumnScope.() -> Unit)? = null) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val id = LocalToolIdentity.current
     var format by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(formats.first()) }
     val bmp = if (busy) null else bitmaps?.get(format)
     val save = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("image/png")) { uri ->
-        if (uri != null && bmp != null) Cards.save(ctx, bmp, uri)
+        if (uri != null && bmp != null) scope.launch { Cards.save(ctx, bmp, uri) }
     }
     Surface(Modifier.fillMaxWidth(), shape = ToolCardShape, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -388,7 +390,7 @@ internal fun ToolShare(bitmaps: Map<Cards.Format, android.graphics.Bitmap>?, nam
             ) { format = if (it == 0) Cards.Format.STORY else Cards.Format.SQUARE }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
-                    enabled = bmp != null, onClick = { bmp?.let { Cards.share(ctx, it, name) } }, modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                    enabled = bmp != null, onClick = { bmp?.let { scope.launch { Cards.share(ctx, it, name) } } }, modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = id.accent, contentColor = id.onAccent),
                 ) {
                     Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
