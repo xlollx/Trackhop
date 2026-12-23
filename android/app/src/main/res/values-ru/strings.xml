@@ -5426,4 +5426,5 @@
     <string name="community_not_looked">Сейчас не удалось его поискать. Попробуйте позже.</string>
     <string name="community_not_kept">Ничего не отправлено: ключ, которым можно удалить отчёт, не удалось сохранить на этом устройстве. Память заполнена?</string>
     <string name="login_no_https">%1$s не отвечает по https. Если у вашего сервера только http, напишите http:// перед адресом: данные для входа тогда передаются без шифрования.</string>
+    <string name="web_spotify_needs_premium_here">Без Premium подключить Spotify на Desktop и Docker сейчас нельзя.</string>
 </resources>

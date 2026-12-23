@@ -5115,4 +5115,5 @@
     <string name="community_not_looked">No se ha podido buscar ahora. Inténtalo más tarde.</string>
     <string name="community_not_kept">No se ha enviado nada: la clave que permite borrar el informe no se ha podido guardar en este dispositivo. ¿Está lleno el almacenamiento?</string>
     <string name="login_no_https">%1$s no responde por https. Si tu servidor solo tiene http, escribe http:// delante de la dirección: tus datos de acceso viajarán entonces sin cifrar.</string>
+    <string name="web_spotify_needs_premium_here">Sin Premium, Spotify no se puede conectar en Desktop y Docker por ahora.</string>
 </resources>

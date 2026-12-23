@@ -5428,4 +5428,5 @@
     <string name="community_not_looked">Nie udało się teraz poszukać. Spróbuj później.</string>
     <string name="community_not_kept">Nic nie wysłano: klucza, którym można usunąć zgłoszenie, nie udało się zapisać na tym urządzeniu. Czy pamięć jest pełna?</string>
     <string name="login_no_https">%1$s nie odpowiada przez https. Jeśli twój serwer ma tylko http, wpisz http:// przed adresem: dane logowania są wtedy przesyłane bez szyfrowania.</string>
+    <string name="web_spotify_needs_premium_here">Bez Premium nie można teraz połączyć Spotify na Desktop i Docker.</string>
 </resources>

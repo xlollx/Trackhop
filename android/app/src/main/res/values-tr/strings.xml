@@ -5104,4 +5104,5 @@
     <string name="community_not_looked">Şu anda aranamadı. Daha sonra yeniden dene.</string>
     <string name="community_not_kept">Hiçbir şey gönderilmedi: bildirimi silmeni sağlayan anahtar bu cihaza kaydedilemedi. Depolama alanı dolu mu?</string>
     <string name="login_no_https">%1$s https üzerinden yanıt vermiyor. Sunucunda yalnızca http varsa adresin başına http:// yaz: giriş bilgilerin o zaman şifrelenmeden gider.</string>
+    <string name="web_spotify_needs_premium_here">Premium olmadan Spotify şu anda Desktop ve Docker’da bağlanamıyor.</string>
 </resources>

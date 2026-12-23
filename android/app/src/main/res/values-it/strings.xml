@@ -5109,4 +5109,5 @@
     <string name="community_not_looked">Adesso non è stato possibile cercarla. Riprova più tardi.</string>
     <string name="community_not_kept">Non è stato inviato niente: la chiave che permette di cancellare la segnalazione non si è potuta salvare su questo dispositivo. La memoria è piena?</string>
     <string name="login_no_https">%1$s non risponde in https. Se il tuo server ha solo http, scrivi http:// davanti all’indirizzo: i dati di accesso viaggiano allora senza cifratura.</string>
+    <string name="web_spotify_needs_premium_here">Senza Premium, per ora Spotify non si può collegare su Desktop e Docker.</string>
 </resources>

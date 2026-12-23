@@ -4952,4 +4952,5 @@
     <string name="community_not_looked">今は探せませんでした。後でもう一度お試しください。</string>
     <string name="community_not_kept">何も送信されていません。レポートを削除するためのキーをこの端末に保存できませんでした。ストレージがいっぱいではありませんか？</string>
     <string name="login_no_https">%1$s は https で応答しません。サーバーが http だけの場合は、アドレスの前に http:// を付けてください。その場合、サインイン情報は暗号化されずに送られます。</string>
+    <string name="web_spotify_needs_premium_here">Premium がない場合、現在 Desktop と Docker では Spotify に接続できません。</string>
 </resources>

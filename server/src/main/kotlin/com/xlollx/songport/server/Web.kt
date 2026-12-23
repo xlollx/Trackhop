@@ -1083,6 +1083,7 @@ $removals"""
 
     private fun connectorPage(r: Req, p: MusicProvider) {
         val body = StringBuilder(notice(r))
+        body.append(notWorkingHere(p))
         if (p is CookieConnector) body.append(if (p is YtmServerProvider) ytmNote() else webPlayerNote(p))
         // The app's note for File points to its own screens ("Save as file", Tools): here the list below says it.
         else if (p !is LocalFilesProvider) {
@@ -1299,10 +1300,14 @@ $help</div>"""
 <p><button class="secondary">Save</button></p></form>"""
     }
 
-    /** The way in that needs no key for [p] (Spotify without Premium: Spotify (web)), where this server offers it. */
+    /** The way in that needs no key for [p] (Spotify without Premium: Spotify (web)), where this server offers it and it works. */
     internal fun keylessRoute(p: MusicProvider): MusicProvider? =
-        if (p.serviceId != com.xlollx.songport.providers.SpotifyProvider.SERVICE) null
+        if (p.serviceId != com.xlollx.songport.providers.SpotifyProvider.SERVICE || !SpotifyWebServerProvider.worksHere) null
         else Providers.services().firstOrNull { it.serviceId == SpotifyWebServerProvider.SERVICE }
+
+    /** Spotify (web) does not work here for now: said first on its page, before anybody copies cookies. Empty for the others. */
+    private fun notWorkingHere(p: MusicProvider): String =
+        if (p is SpotifyWebServerProvider && !SpotifyWebServerProvider.worksHere) """<div class="card err">${h(env.text(SpotifyWebServerProvider.UNAVAILABLE))}</div>""" else ""
 
     /** Your own key for an OAuth service: the setup steps of the app, with this server's redirect address. */
     private fun oauthSetup(p: OAuthProvider, host: String? = null): String {
@@ -1314,7 +1319,13 @@ $help</div>"""
             sb.append("""<p>${h(env.text(guide.whyName))}</p><ol>""")
             env.textArray(guide.stepsArrayName).forEachIndexed { i, step ->
                 val link = guide.stepUrls.getOrNull(i)?.let { """ <a href="${h(com.xlollx.songport.providers.GoogleSignIn.chooseAccount(it))}" target="_blank" rel="noopener">open</a>""" } ?: ""
-                val text = if (i == 0 && route != null) step + " " + env.text("setup_spotify_no_key_route", route.displayName) else step
+                val text = when {
+                    i > 0 -> step
+                    route != null -> step + " " + env.text("setup_spotify_no_key_route", route.displayName)
+                    // No way round here for now: said at the first step, not after the last.
+                    p.serviceId == com.xlollx.songport.providers.SpotifyProvider.SERVICE && !SpotifyWebServerProvider.worksHere -> step + " " + env.text("web_spotify_needs_premium_here")
+                    else -> step
+                }
                 sb.append("<li>${h(text)}$link</li>")
             }
             sb.append("</ol>")
