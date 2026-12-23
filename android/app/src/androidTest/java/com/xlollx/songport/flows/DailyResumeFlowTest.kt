@@ -88,8 +88,8 @@ class DailyResumeFlowTest : FlowTest() {
             val lang = if (round % 2 == 1) "en" else "it"
             setLocale(lang)
             android.util.Log.i("PROBE", "round $round")
-            FakeWorld.playlists["youtube"] = mutableListOf(FakeWorld.FakePlaylist("PLroad", "Road Trip", mutableListOf()))
-            store.update { d: StoreData -> d.copy(jobs = listOf(road), reports = emptyList(), dailyResume = emptyMap(), matchCache = emptyMap(), scheduleOffer = null, scheduleOffered = emptySet()) }
+            FakeWorld.playlists["youtube"] = mutableListOf(FakeWorld.FakePlaylist("PLroad-$round", "Road Trip", mutableListOf()))
+            store.update { d: StoreData -> d.copy(jobs = listOf(road.copy(target = road.target.copy(playlistId = "PLroad-$round"))), reports = emptyList(), dailyResume = emptyMap(), matchCache = emptyMap(), scheduleOffer = null, scheduleOffered = emptySet()) }
             FakeWorld.youtubeSearches = 5
             launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
             waitText("Road Trip")
