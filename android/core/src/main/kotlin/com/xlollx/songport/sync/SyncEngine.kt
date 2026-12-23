@@ -2902,7 +2902,8 @@ class SyncEngine(
             val refound = LinkedHashMap<Track, Track>()
             val present = LinkedHashMap<Track, Track>()
             val unsearched = LinkedHashMap<Track, String>()
-            var behind = false
+            // On the target though its listing leaves them out: found again under the same id, or not known to be lost.
+            val hidden = LinkedHashSet<String>()
             for (id in unlisted) {
                 val s = sources[id]
                 val choice = s?.let { choices[it.id] }
@@ -2910,21 +2911,28 @@ class SyncEngine(
                     if (choice?.chosen != null) chosenAgain(dst, targetId, s, choice, listed, emptySet(), job.policy)
                     else searchScored(dst, targetId, s, job.policy)?.track
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { unsearched[s] = id; null }
-                if (found?.id == id) { behind = true; continue }
+                if (found?.id == id) { hidden += id; continue }
                 lost += id
                 if (s != null && found != null && found.id !in unlisted) { if (found.id in ids) present[s] = found else refound[s] = found }
+            }
+            // Not searched (the service failed): the server itself may say whether it still has the id.
+            if (unsearched.isNotEmpty()) {
+                val asked = unsearched.values.toSet()
+                val gone = try { dst.lostIds(env, asked) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
+                hidden += if (gone == null) asked else asked - gone
+                if (gone != null) { lost -= asked - gone; unsearched.values.retainAll(gone) }
             }
             if (lost.isEmpty()) return null
             env.log("engine", "${job.name}: ${dst.displayName} does not show ${lost.size} of the ${added.size} tracks just added: ids it no longer has (its library was rescanned); searched again")
             store.forgetMatchesTo(dst.id, lost)
             for ((s, t) in refound + present) choices[s.id]?.let { keepChoice(job, src, dst, s, it, t) }
             for ((s, id) in unsearched) choices[s.id]?.let { keepChoice(job, src, dst, s, it, null, id) }
-            // A listing that left out a song just found there, or one that could not be searched, is not all
-            // the target holds: written anew from it, the target would lose that song. Only added to, then.
-            val whole = !behind && unsearched.isEmpty()
-            val anew = refound.isNotEmpty() && whole && dst.replaceTracks(env, targetId, listed + refound.values)
+            // The songs the listing left out are written with it: anew from the listing alone, the target
+            // would lose them; only added to, it would keep the entries that lead nowhere for good.
+            val all = listed + added.filter { it.id in hidden }.distinctBy { it.id } + refound.values
+            val anew = refound.isNotEmpty() && dst.replaceTracks(env, targetId, all)
             if (refound.isNotEmpty() && !anew) dst.addTracks(env, targetId, refound.values.toList())
-            if (refound.isNotEmpty() && whole) keepEntries(dst, targetId, listed + refound.values)
+            if (refound.isNotEmpty()) keepEntries(dst, targetId, all)
             env.log("engine", "${job.name}: ${refound.size} of the ${lost.size} found again on ${dst.displayName}" + (if (anew) ", the target written anew" else "") +
                 if (present.isEmpty()) "" else ", ${present.size} already there under a new id${few(present.values.map { it.toString() })}")
             return Checked(lost, refound, present)
