@@ -616,6 +616,8 @@ data class TwoWayPlan(
     val complete: Boolean,
     /** No state yet (the first run with the option, or the pair's playlists changed): this run only notes it. */
     val first: Boolean,
+    /** Tracks of a multi sync's member that stay with it, for the state ([com.xlollx.songport.data.PairState.held]). */
+    val held: Map<String, com.xlollx.songport.sync.Named> = emptyMap(),
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */

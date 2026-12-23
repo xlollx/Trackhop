@@ -69,6 +69,8 @@ internal data class MultiSpec(
     val every: Int = 1440, val at: String? = null, val days: List<Int> = emptyList(), val enabled: Boolean = true,
     /** The id asked for (a phone's hand-over keeps its group's): one already here is answered as it is. */
     val id: String? = null,
+    /** The songs a phone's hand-over knows as removed and still held by one of the playlists ([NwayEdit.create]). */
+    val removed: List<com.xlollx.songport.model.Track> = emptyList(),
 )
 
 private const val BUSY = "This multi sync is running: you can save once the run has finished."
@@ -157,7 +159,7 @@ internal fun Web.createMulti(spec: MultiSpec): SharedGroup {
         draft = draft.copy(targets = draft.targets.toMutableList().also { it[i] = t.copy(playlistId = made.id, name = made.name, count = 0, owned = true) })
     }
     val timed: (SyncJob) -> SyncJob = { j -> Timing.apply(j, spec.every, spec.at, spec.days).copy(enabled = spec.enabled) }
-    val group = NwayEdit.create(env, draft, timed, id = spec.id)
+    val group = NwayEdit.create(env, draft, timed, id = spec.id, removed = spec.removed)
     env.log("web", "multi sync group=${group.id} created with ${draft.targets.size} targets")
     return group
 }
@@ -220,6 +222,13 @@ internal fun Web.setSource(group: SharedGroup, downId: String) {
     val at = draft.targets.indexOfFirst { it.downId == downId }
     if (at < 0) throw NoSuchElementException("No such target in this multi sync.")
     saveMulti(group, draft.withSource(at, env))
+}
+
+/** [group]'s target [downId] as the one all the others only copy from: the old source follows too, or leaves the multi sync where nothing can be written to it. */
+internal fun Web.setCopyFrom(group: SharedGroup, downId: String) {
+    if (Nway.members(env.store.data.jobs, group.id).none { it.down.id == downId }) throw NoSuchElementException("No such target in this multi sync.")
+    if (runner.isGroupRunning(group.id)) throw IllegalStateException(BUSY)
+    runBlocking { NwayEdit.copyFrom(env, group, downId) }
 }
 
 /** A service's own playlists a multi sync can write to (Liked songs among them where it can be read and written). */

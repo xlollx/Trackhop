@@ -196,7 +196,9 @@ object ServerLink {
         val store = Store.get(ctx)
         val group = groupOf(store.data, job) ?: return Outcome(false, ctx.getString(R.string.server_handover_pair_broken))
         val members = com.xlollx.songport.shared.Nway.members(store.data.jobs, group.id)
-        val made = api.createMulti(HandOver.groupBody(group, members, plan))
+        // A server of before 2.5.0 would take it, and give every song removed elsewhere back to all.
+        HandOver.refused(ctx.env, group, members)?.let { return Outcome(false, it.text(ctx.env)) }
+        val made = api.createMulti(HandOver.groupBody(group, members, plan, com.xlollx.songport.shared.Nway.leftBehind(ctx.env, group)))
         val ids = HandOver.groupIds(members, made, plan.connectors)
         val all = members.flatMap { listOfNotNull(it.down, it.up) }
         // Every sync of it must have its counterpart there: a multi sync is never half here, half there.
@@ -244,6 +246,7 @@ object ServerLink {
                     }
                 }
                 api.deleteMulti(g.id)
+                com.xlollx.songport.shared.Nway.backHere(ctx.env, g)
                 for ((half, _) in halves) takeBack(ctx, half.id)
                 _known.value = _known.value - halves.map { it.second.serverId }.toSet()
                 log(ctx, "multi sync group=${g.id}: back from ${api.base}")
@@ -284,6 +287,7 @@ object ServerLink {
      */
     suspend fun bringBackHere(ctx: Context, job: SyncJob): Outcome = withContext(NonCancellable) {
         val halves = handedHalves(ctx, job)
+        if (halves.isNotEmpty()) groupOf(Store.get(ctx).data, job)?.let { com.xlollx.songport.shared.Nway.backHere(ctx.env, it) }
         for (id in halves.map { it.first.id }.ifEmpty { listOf(job.id) }) takeBack(ctx, id)
         _known.value = _known.value - halves.map { it.second.serverId }.toSet()
         log(ctx, "${job.name}: brought back without the server")

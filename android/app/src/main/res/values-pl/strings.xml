@@ -5466,4 +5466,6 @@
     <string name="role_why_likes_would_go">Dokładna kopia cofnęłaby polubienie wszystkich innych polubionych utworów.</string>
     <string name="role_why_changes_not_read_back">To, co zmienisz w %1$s, nie wraca do Trackhop: ta playlista może przyjmować, ale nie może być utrzymywana jako równa.</string>
     <string name="role_why_could_not_check">%1$s nie odpowiedział, więc nie wiadomo, czy ta playlista jest twoja. Spróbuj ponownie.</string>
+    <string name="note_multi_held">Utwory, które są tylko w %2$s i nie zostały przekazane dalej: %1$d. Trackhop nie może tam usuwać utworów, więc mogą to być te, które usunięto gdzie indziej. Aby przekazać utwór, usuń go z %2$s, zsynchronizuj i dodaj ponownie.</string>
+    <string name="note_multi_list_not_whole">Lista synchronizacji wielokrotnej wypełnia się od nowa, a te usługi nie podały jeszcze wszystkich swoich utworów: %1$s. Nic tu nie usunięto.</string>
 </resources>

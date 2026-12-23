@@ -386,6 +386,12 @@ data class PairState(
     val links: Map<String, String> = emptyMap(),
     /** When it was written: a track a service says was added after it is new, whatever the links say. */
     val at: Long = 0,
+    /**
+     * Tracks that only the playlist of a multi sync's member holds and that it does not pass on to the
+     * others, by their id there ([com.xlollx.songport.shared.NwayRestart]): its service never removes a
+     * song, so they may well be ones removed elsewhere. Read by 2.5.0 and up; 2.4.6 leaves it out.
+     */
+    val held: Map<String, com.xlollx.songport.sync.Named> = emptyMap(),
 )
 
 /**

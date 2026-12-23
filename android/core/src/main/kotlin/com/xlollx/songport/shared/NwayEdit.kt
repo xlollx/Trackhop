@@ -5,6 +5,7 @@ import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.PlaylistRole
@@ -44,7 +45,12 @@ object NwayEdit {
         val ref: PlaylistRef get() = PlaylistRef(provider, playlistId, name)
     }
 
-    data class Draft(val name: String, val source: Item?, val targets: List<Item>) {
+    /**
+     * [copyOnly]: with no two-way target, the source is only read, never written ([SharedGroup.copyOnly]).
+     * So is every new group's, and one where who gives changes; set here for a group saved before 2.5.0,
+     * whose source is still written. Left out for a group that has it, it stays.
+     */
+    data class Draft(val name: String, val source: Item?, val targets: List<Item>, val copyOnly: Boolean = false) {
         val items: List<Item> get() = listOfNotNull(source) + targets
 
         /** True when every target is two-way already (the shortcut "All main" has nothing left to do). */
@@ -56,12 +62,25 @@ object NwayEdit {
         /**
          * "Make it the source": the target at [index] and the source trade places; the old source goes on
          * sending its changes (two-way) until the user says otherwise, where its playlist can be kept
-         * equal: else it follows, keeping the user's additions.
+         * equal: else it follows, keeping the user's additions. (To go on copying from one alone: [copyFrom].)
          */
         fun withSource(index: Int, env: Env? = null): Draft {
             val t = targets.getOrNull(index) ?: return this
             val old = source?.let { fitted(it, Mode.TWO_WAY, env) }
             return copy(source = t, targets = targets.toMutableList().also { if (old != null) it[index] = old else it.removeAt(index) })
+        }
+
+        /**
+         * "Copy from this one": the target at [index] gives, and is only read; every other playlist
+         * follows, the source it takes the place of too, keeping its own songs. One that can only be read
+         * (someone else's as far as [Item.owned] says, see [known]; a service nobody writes to) has no
+         * place among them: it leaves the draft, and stays as it is on its service.
+         */
+        fun copyFrom(index: Int, env: Env? = null): Draft {
+            val t = targets.getOrNull(index) ?: return this
+            fun follower(i: Item) = if (i.mode == Mode.TWO_WAY) i.copy(mode = Mode.KEEP) else i
+            val old = source?.copy(mode = Mode.KEEP)?.takeIf { o -> o.owned != false && role(o, env)?.let { whyNot(it, Place.KEEP) } == null }
+            return copy(source = t, copyOnly = true, targets = targets.toMutableList().also { if (old != null) it[index] = old else it.removeAt(index) }.map(::follower))
         }
     }
 
@@ -183,20 +202,27 @@ object NwayEdit {
                 null
             }
         }
-        val known = java.util.IdentityHashMap<Item, Item>()
+        val answers = java.util.IdentityHashMap<Item, Item>()
         for ((item, place) in asked(draft, was)) {
             if (item.owned != null || item.playlistId == null || MusicProvider.isLibrary(item.playlistId) || place == Place.GIVES) continue
             val p = Providers.byId(item.provider) ?: continue
             // Files on this device are nobody else's, and a service the rule refuses anyway is not asked.
             if (!p.requiresAuth || role(item, env)?.let { whyNot(it, place) } != null) continue
-            listed(p)?.let { l -> known[item] = item.copy(owned = l.firstOrNull { it.id == item.playlistId }?.ownedByMe ?: false) }
+            listed(p)?.let { l -> answers[item] = item.copy(owned = l.firstOrNull { it.id == item.playlistId }?.ownedByMe ?: false) }
         }
-        return if (known.isEmpty()) draft else draft.copy(source = draft.source?.let { known[it] ?: it }, targets = draft.targets.map { known[it] ?: it })
+        return if (answers.isEmpty()) draft else draft.copy(source = draft.source?.let { answers[it] ?: it }, targets = draft.targets.map { answers[it] ?: it })
     }
+
+    /** [item] with whose its playlist is ([Item.owned]), asked of its service now, whatever its place; unknown when that does not answer. */
+    suspend fun known(env: Env, item: Item): Item = looked(env, Draft("", item.copy(mode = Mode.TWO_WAY), listOf(Item("", null, "", mode = Mode.TWO_WAY)))).source!!.copy(mode = item.mode)
 
     /** [draft] ready to be saved over [was] (null: a new group): whose its playlists are asked where it matters, and [Refused] when one cannot do what the draft asks. */
     suspend fun checked(env: Env, draft: Draft, was: Draft? = null): Draft = looked(env, draft, was).also { d ->
         problem(env, d, was)?.let { throw Refused(it, it.text(env)) }
+        // The one that was only read would be written from now on: it may be someone else's, so that is known first, or it stays as it is.
+        val gave = was?.source?.takeIf { was.copyOnly } ?: return@also
+        places(d).firstOrNull { (i, place) -> i.same(gave) && place != Place.GIVES && i.owned == null && !MusicProvider.isLibrary(i.playlistId) && Providers.byId(i.provider)?.requiresAuth == true }
+            ?.let { (i, place) -> Problem(i, place, Why.COULD_NOT_CHECK) }?.let { throw Refused(it, it.text(env)) }
     }
 
     fun modeOf(m: Nway.Member): Mode = if (m.main) Mode.TWO_WAY else if (m.keepMine) Mode.KEEP else Mode.EXACT
@@ -206,7 +232,7 @@ object NwayEdit {
     /** [group] as the editor shows it: its source, then its other members as targets, in their order. */
     fun draftOf(group: SharedGroup, members: List<Nway.Member>): Draft {
         val source = Nway.source(group, members)
-        return Draft(group.name, source?.let { itemOf(it) }, members.filter { it !== source }.map { itemOf(it) })
+        return Draft(group.name, source?.let { itemOf(it) }, members.filter { it !== source }.map { itemOf(it) }, copyOnly = group.copyOnly && members.count { it.main } == 1)
     }
 
     /** One line of what saving a draft changes. */
@@ -291,6 +317,7 @@ object NwayEdit {
         val kept = ids.values.toSet()
         for (m in Nway.members(n.jobs, groupId)) if (m.down.id !in kept) n = Nway.withoutMember(n, groupId, m.down.id)
         n = n.copy(jobs = n.jobs.map { j -> if (SharedGroups.sharedSide(j) == groupId) timed(j).let { if (it.id == sourceId) styled(it) else it } else j })
+        n = Nway.marked(d, n, groupId, asked = draft.copyOnly)
         return if (n == d) d else n
     }
 
@@ -314,16 +341,18 @@ object NwayEdit {
     /**
      * A new group from [draft], as one change of the store: the group and every sync of it, or
      * nothing. Nothing is written to any service until its first run. [id]: the group's id when the
-     * caller has one (a multi sync handed over from a phone to the server keeps its own).
+     * caller has one (a multi sync handed over from a phone to the server keeps its own). [removed]:
+     * songs known as removed where the group was until now; one that is still on a playlist whose
+     * service never removes stays there, instead of going back to all the others ([NwayRestart]).
      */
-    fun create(env: Env, draft: Draft, timed: (SyncJob) -> SyncJob = { it }, styled: (SyncJob) -> SyncJob = { it }, id: String? = null): SharedGroup =
+    fun create(env: Env, draft: Draft, timed: (SyncJob) -> SyncJob = { it }, styled: (SyncJob) -> SyncJob = { it }, id: String? = null, removed: List<Track> = emptyList()): SharedGroup =
         // A caller's id: the check that no group has it, the key and state written, the commit and the
         // cleanup are one step, so two requests with one id (a handover asked again) never both pass it.
-        if (id == null) createNow(env, draft, timed, styled, null) else synchronized(CREATE_WITH_ID) { createNow(env, draft, timed, styled, id) }
+        if (id == null) createNow(env, draft, timed, styled, null, removed) else synchronized(CREATE_WITH_ID) { createNow(env, draft, timed, styled, id, removed) }
 
     private val CREATE_WITH_ID = Any()
 
-    private fun createNow(env: Env, draft: Draft, timed: (SyncJob) -> SyncJob, styled: (SyncJob) -> SyncJob, id: String?): SharedGroup {
+    private fun createNow(env: Env, draft: Draft, timed: (SyncJob) -> SyncJob, styled: (SyncJob) -> SyncJob, id: String?, removed: List<Track>): SharedGroup {
         // Offered from Trackhop 1.18; a group that exists keeps running without it.
         check(Features.v2) { "Not available in this version" }
         require(missing(draft) == null) { "Not ready to save: ${missing(draft)}" }
@@ -336,11 +365,13 @@ object NwayEdit {
         val group = if (id == null) SharedGroups.create(env, draft.name, "", "", "", "", null, Invite.LOCAL)
             else SharedGroups.create(env, draft.name, "", "", "", "", null, Invite.LOCAL, id = id)
         val saved = runCatching {
+            // Before any of its syncs can run.
+            SharedGroups.remove(env, group, removed)
             env.store.commit { d ->
                 var n = d.copy(groups = d.groups.filter { it.id != group.id } + group)
                 n = Nway.withMember(n, group, source.ref, main = true, downId = group.jobId, upId = group.twinId, onlyGives = draft.targets.none { it.mode == Mode.TWO_WAY })
                 for (t in draft.targets) n = Nway.withMember(n, group, t.ref, main = t.mode == Mode.TWO_WAY, keepMine = t.mode != Mode.EXACT)
-                n.copy(jobs = n.jobs.map { j -> if (SharedGroups.sharedSide(j) == group.id) timed(j).let { if (it.id == group.jobId) styled(it) else it } else j })
+                Nway.marked(d, n.copy(jobs = n.jobs.map { j -> if (SharedGroups.sharedSide(j) == group.id) timed(j).let { if (it.id == group.jobId) styled(it) else it } else j }), group.id)
             }
         }
         if (saved.getOrDefault(false) != true) {
@@ -350,14 +381,14 @@ object NwayEdit {
         }
         Nway.log(env, group.id, "created, ${draft.items.size} members: ${Nway.who(source.provider, source.playlistId)} source, " +
             draft.targets.joinToString(", ") { "${Nway.who(it.provider, it.playlistId)} ${it.mode.name.lowercase()}" })
-        return group
+        return SharedGroups.group(env, group.id) ?: group
     }
 
     /**
      * One change of [group] on its page (a way, the source), saved as the editor saves: held to the
      * rule ([Refused] when a playlist cannot do it), one change of the store, one line in the log.
      */
-    suspend fun change(env: Env, group: SharedGroup, to: (Draft) -> Draft) {
+    suspend fun change(env: Env, group: SharedGroup, to: suspend (Draft) -> Draft) {
         val members = Nway.members(env, group)
         val was = draftOf(group, members)
         val ready = checked(env, to(was), was)
@@ -365,6 +396,11 @@ object NwayEdit {
         val changes = changes(group, members, ready)
         if (!env.store.commit { applied(it, group.id, ready) }) throw IllegalStateException(env.text("bulk_not_saved"))
         Nway.log(env, group.id, logLine(changes))
+    }
+
+    /** [group]'s target [downId] is the one the others copy from, from now on ([Draft.copyFrom]), as one change ([change]). */
+    suspend fun copyFrom(env: Env, group: SharedGroup, downId: String) = change(env, group) { d ->
+        d.copy(source = d.source?.let { known(env, it) }).copyFrom(d.targets.indexOfFirst { it.downId == downId }, env)
     }
 
     /** One line of the log for a draft saved over [group]: what changed, by service and role. */

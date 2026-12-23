@@ -5145,4 +5145,6 @@
     <string name="role_why_likes_would_go">Une copie exacte retirerait le like de tous tes autres titres likés.</string>
     <string name="role_why_changes_not_read_back">Ce que tu changes dans %1$s ne revient pas dans Trackhop : cette playlist peut recevoir, pas rester identique aux autres.</string>
     <string name="role_why_could_not_check">%1$s n\'a pas répondu : impossible de savoir si cette playlist est à toi. Réessaie.</string>
+    <string name="note_multi_held">Titres présents seulement sur %2$s et non transmis : %1$d. Trackhop ne peut pas y retirer de titres : ce sont peut-être des titres retirés ailleurs. Pour en transmettre un, retire-le de %2$s, synchronise, puis ajoute-le de nouveau.</string>
+    <string name="note_multi_list_not_whole">La liste de la synchro multiple se remplit de nouveau et ces services n\'ont pas encore donné tous leurs titres : %1$s. Rien n\'a été retiré ici.</string>
 </resources>

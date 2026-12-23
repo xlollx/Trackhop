@@ -60,8 +60,7 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
         // The web player's own way (AppleBridgeProvider) removes songs one by one: none of this is about it.
         serviceId != SERVICE || !fullListWrites -> PlaylistLimits.NONE
         MusicProvider.isLibrary(playlistId) -> PlaylistLimits(remove = Why.CANNOT_REMOVE)
-        remembered(ctx).let { it != null && it != WRITE_OK } -> PlaylistLimits(remove = Why.REFUSED_FOR_ACCOUNT)
-        else -> PlaylistLimits.NONE
+        else -> when (remembered(ctx)) { null -> PlaylistLimits(untried = true); WRITE_OK -> PlaylistLimits.NONE; else -> PlaylistLimits(remove = Why.REFUSED_FOR_ACCOUNT) }
     }
     override val canRenamePlaylists: Boolean get() = false
     override val canDeletePlaylists: Boolean get() = false
