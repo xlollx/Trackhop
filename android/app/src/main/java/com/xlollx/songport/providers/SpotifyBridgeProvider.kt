@@ -98,14 +98,16 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = withContext(Dispatchers.IO) {
         val out = ArrayList<Track>()
+        val files = ArrayList<OwnFile>()
         var offset: Int? = 0
         while (offset != null) {
             val b = call(ctx, "spotify.tracks", playlistId, BridgePlugin.page(offset!!, MusicProvider.readsFresh()))
             if (playlistId == MusicProvider.LIKED_ID && offset == 0) likedRead = BridgePlugin.likedCount(b)
-            if (offset == 0) ownFiles[playlistId] = BridgePlugin.ownFiles(b.getString("ownFiles"))
+            files += BridgePlugin.ownFiles(b.getString("ownFiles"))
             out += parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
             offset = if (b.containsKey("next")) b.getInt("next") else null
         }
+        ownFiles[playlistId] = files
         out
     }
 

@@ -18,6 +18,8 @@ object BridgeCore {
     /** Reported as "version" by the status calls: the built-in connectors have every feature. */
     const val VERSION = 1000
     const val PAGE = 400
+    /** The user's own files a page of a Spotify listing carries at most, beside its tracks. */
+    private const val FILES = 200
     /** The extra of the `setCover` methods: the playlist's picture, a JPEG. */
     const val COVER = "jpeg"
     /** Trackhop's ids for the library objects, the same on every connector. */
@@ -871,15 +873,23 @@ object BridgeCore {
      * pair's Liked songs: its total (`likedTotal`) and the entries it gave that cannot be read
      * (`likedSkipped`). In keys of their own ("total" stays the entries listed): an older Trackhop
      * ignores them. Trackhop removes nothing on a listing short of the total. A Spotify playlist's
-     * own files (`ownFiles`, [OwnFileDto]) come the same way, beside the tracks.
+     * own files (`ownFiles`, [OwnFileDto]) come beside the tracks, [FILES] with each page; where they
+     * are more than the pages of tracks hold, empty pages follow, which an older Trackhop reads as such.
      */
     private fun Bundle.withCount(all: List<*>, offset: Int): Bundle = apply {
         val read = all as? Counted<*> ?: return@apply
+        // As many of the user's files a page as keep it well under the megabyte Android carries between two apps.
+        val from = offset / PAGE * FILES
+        if (from < read.files.size) putString("ownFiles", json.encodeToString(read.files.drop(from).take(FILES)))
+        if (from + FILES < read.files.size) putInt("next", offset + PAGE)
         if (offset != 0) return@apply
         read.total?.let { putInt("likedTotal", it) }
         if (read.skipped.isNotEmpty()) putString("likedSkipped", json.encodeToString(read.skipped))
-        if (read.files.isNotEmpty()) putString("ownFiles", json.encodeToString(read.files))
     }
+
+    /** One page of a Spotify playlist's [tracks] and own [files], for the test of its size. */
+    internal fun pageOf(tracks: List<TrackDto>, files: List<OwnFileDto>, offset: Int): Bundle =
+        paged(json.encodeToString(tracks.drop(offset).take(PAGE)), tracks.size, offset).withCount(Counted(tracks, null, emptyList(), files), offset)
 
     /** One page of a listing, as the `tracks` methods answer: the page, the total, and where the next one starts. */
     private fun paged(pageJson: String, total: Int, offset: Int) = Bundle().apply {
