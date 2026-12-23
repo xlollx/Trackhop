@@ -7,7 +7,7 @@ import java.io.OutputStream
 /**
  * A small SQLite database file in memory, with the one thing Trackhop does to another app's backup
  * ([NewPipeBackup]): add rows to its tables. Written after the published format
- * (https://www.sqlite.org/fileformat2.html), the same code on the phone and on the server, which has
+ * ("Database File Format" on the SQLite site), the same code on the phone and on the server, which has
  * no SQLite of its own.
  *
  * Only the tables that get rows are written: their b-trees and their indexes' are laid out again from
