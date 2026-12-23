@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SavedSchedule
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.providers.ServiceCatalog
 import com.xlollx.songport.sync.ItunesLibrary
 import com.xlollx.songport.ui.AppTheme
 import com.xlollx.songport.ui.GroupScheduleDialog
@@ -19,6 +20,7 @@ import com.xlollx.songport.ui.LibraryImportHost
 import com.xlollx.songport.ui.NotifyChannelsScreen
 import com.xlollx.songport.ui.ScheduleEditorDialog
 import com.xlollx.songport.ui.SchedulesDialog
+import com.xlollx.songport.ui.ServiceChooserDialog
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,24 +51,29 @@ class DialogsAtRestFlowTest : FlowTest() {
         Thread.sleep(2_500)
         var n = 0
         val count = ViewTreeObserver.OnGlobalLayoutListener { n++ }
-        instr.runOnMainSync { window!!.viewTreeObserver.addOnGlobalLayoutListener(count) }
+        var passes = 0
+        val pass = ViewTreeObserver.OnPreDrawListener { passes++; true }
+        instr.runOnMainSync { window!!.viewTreeObserver.run { addOnGlobalLayoutListener(count); addOnPreDrawListener(pass) } }
         Thread.sleep(ms)
-        instr.runOnMainSync { window!!.viewTreeObserver.removeOnGlobalLayoutListener(count) }
+        instr.runOnMainSync { window!!.viewTreeObserver.run { removeOnGlobalLayoutListener(count); removeOnPreDrawListener(pass) } }
         val size = "${window!!.width}x${window!!.height}"
         snapshot("at-rest-$name")
         instr.runOnMainSync { shown.value = null }
         waitFor("$name closed") { window !in windows() }
-        android.util.Log.i("tkh.rest", "$name: $n layouts in $ms ms, window $size")
+        android.util.Log.i("tkh.rest", "$name: $n layouts, $passes frames in $ms ms, window $size")
         return n
     }
 
     @Test fun everyFullPageDialogComesToRest() {
         val timing = SyncJob("s", "Chill", PlaylistRef("spotify", "a", "Chill"), PlaylistRef("deezer", "b", "Chill"))
-        store.updateSettings { it.copy(savedSchedules = listOf(SavedSchedule(id = "one", name = "Night", everyMinutes = 1440, at = "03:00"))) }
+        store.updateSettings { it.copy(savedSchedules = (1..30).map { n -> SavedSchedule(id = "n$n", name = "Night $n", everyMinutes = 1440, at = "03:00") }) }
         val a = launch()
         a.runOnUiThread { a.setContent { AppTheme { shown.value?.invoke() } } }
         Thread.sleep(1_000)
         val counted = linkedMapOf(
+            "service-chooser" to layoutsOf("service-chooser") {
+                ServiceChooserDialog(ServiceCatalog.Role.ADD, store.data.settings.connectors, emptyList(), onDismiss = {}, onPick = {})
+            },
             "schedules" to layoutsOf("schedules") { SchedulesDialog(onClose = {}) },
             "schedule-editor" to layoutsOf("schedule-editor") { ScheduleEditorDialog(store.data.settings.savedSchedules.first(), onClose = {}) },
             "group-schedule" to layoutsOf("group-schedule") { GroupScheduleDialog(timing, onDismiss = {}) { _, _ -> false } },
@@ -81,9 +88,8 @@ class DialogsAtRestFlowTest : FlowTest() {
     }
 
     private companion object {
-        val LIBRARY = """<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>
-            <key>Tracks</key><dict><key>1</key><dict><key>Track ID</key><integer>1</integer><key>Name</key><string>Song</string><key>Artist</key><string>Band</string></dict></dict>
-            <key>Playlists</key><array><dict><key>Name</key><string>Night Drive</string><key>Playlist ID</key><integer>9</integer>
-            <key>Playlist Items</key><array><dict><key>Track ID</key><integer>1</integer></dict></array></dict></array></dict></plist>""".trimIndent()
+        val LIBRARY = """<?xml version="1.0"?><plist version="1.0"><dict><key>Tracks</key><dict><key>1</key><dict><key>Track ID</key><integer>1</integer><key>Name</key><string>Song</string><key>Artist</key><string>Band</string></dict></dict><key>Playlists</key><array>""" +
+            (1..30).joinToString("") { "<dict><key>Name</key><string>Mix $it</string><key>Playlist Items</key><array><dict><key>Track ID</key><integer>1</integer></dict></array></dict>" } +
+            """</array></dict></plist>"""
     }
 }

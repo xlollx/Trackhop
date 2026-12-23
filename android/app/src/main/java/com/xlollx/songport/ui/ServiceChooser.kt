@@ -314,7 +314,7 @@ internal fun ServiceChooserDialog(
         // Before Android 14 a window as tall as its content is measured from the screen's size in dp first, a pixel
         // narrower than it is (1079 of 1080), then at its own: the page was laid out again at every frame while it was
         // open. The page fills the window anyway, so the window is said to be whole.
-        if (android.os.Build.VERSION.SDK_INT < 34) DisposableEffect(window) {
+        if (false) DisposableEffect(window) {
             window?.setLayout(android.view.WindowManager.LayoutParams.MATCH_PARENT, android.view.WindowManager.LayoutParams.MATCH_PARENT)
             onDispose { }
         }
