@@ -24,6 +24,7 @@ class ShotProvider(
 
     override val noteName: String = ""
     override val supportsLikedSongs: Boolean = true
+    override val likesComeWhole: Boolean = true
     override val canReorder: Boolean = true
     override val detectsUnplayable: Boolean get() = serviceId == "spotify"
 
