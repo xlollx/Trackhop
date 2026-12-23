@@ -65,7 +65,7 @@ class PhoneDoorTest {
         private val server: HttpServer = web.start(0, loopbackOnly = true).also { s -> opened += { s.stop(0) } }
         val ownPort = server.address.port
         val access = PhoneAccess(dir, { now }, { logged += it })
-        val door = PhoneDoor(web, access, freePort(), look, { now }, { logged += it }, { "desk.local" }, watching = false, neighbour = { it.isLoopbackAddress })
+        val door = PhoneDoor(web, access, freePort(), look, { now }, { logged += it }, { "desk.local" }, watching = false, neighbour = { it.isLoopbackAddress }, links = web.phoneLinks(dir))
         val port get() = access.port
         val at get() = "$HOME:$port"
 
@@ -482,9 +482,9 @@ class PhoneDoorTest {
 
     @Test fun aPhoneHasTheProgramButNotTheSignInsNorTheComputer() {
         val d = Desk(); d.on(); val c = d.pair()
-        for (p in listOf("/", "/playlists", "/connectors", "/connectors/add", "/tools", "/log", "/notifications", "/settings", "/syncs/new", "/settings/phone", "/settings/schedules", "/tools/dedupe", "/style.css", "/manifest.webmanifest")) assertEquals(p, 200, d.phone("GET", p, c)!!.status)
+        for (p in listOf("/", "/playlists", "/connectors", "/tools", "/log", "/notifications", "/settings", "/syncs/new", "/settings/phone", "/settings/schedules", "/tools/dedupe", "/style.css", "/manifest.webmanifest")) assertEquals(p, 200, d.phone("GET", p, c)!!.status)
         for (p in listOf("/tools/backup", "/tools/config?download=1", "/tools/config?download=1&history=on", "/tools/api", "/tools/api/recipes", "/settings/reset", "/settings/notifications", "/settings/plugins", "/settings/plugins/community",
-            "/callback?code=x", "/unlock?c=x", "/api/v1/status", "/api/v1/config", "/mcp", "/oauth/authorize", "/cal/x.ics", "/users", "/something-new", "/tools/something-new", "/connectors/jellyfin/quickconnect?t=x", "/tools//backup", "/./tools/backup", "/settings/../tools/backup", "/tools/%62ackup", "/tools/backup/")) {
+            "/callback?code=x", "/unlock?c=x", "/api/v1/status", "/api/v1/config", "/mcp", "/oauth/authorize", "/cal/x.ics", "/users", "/something-new", "/tools/something-new", "/connectors/jellyfin/quickconnect?t=x", "/connectors/add", "/connectors/station", "/tools//backup", "/./tools/backup", "/settings/../tools/backup", "/tools/%62ackup", "/tools/backup/")) {
             val r = d.phone("GET", p, c)!!
             assertEquals(p, 403, r.status); assertTrue(p, r.body.contains(PhoneRules.TITLE)); assertFalse(p, r.body.contains("\"schemaVersion\""))
         }
@@ -492,7 +492,7 @@ class PhoneDoorTest {
         val before = d.env.store.data.settings
         for ((p, form) in listOf(
             "/quit" to "", "/show" to "", "/settings/reset" to "confirm=RESET&understood=on", "/settings/phone" to "action=off", "/settings/phone" to "action=code",
-            "/settings" to "action=ticketmaster&key=x", "/settings" to "action=updates", "/settings" to "action=update-now", "/settings" to "", "/settings" to "action=something-new",
+            "/settings" to "action=ticketmaster&key=x", "/settings" to "action=updates", "/settings" to "action=update-now", "/settings" to "", "/settings" to "action=something-new", "/connectors/add" to "service=playlisturl", "/connectors/station" to "station=x&stream=https%3A%2F%2Fexample.com%2Fs", "/tools/shared" to "action=join&link=x", "/tools/dedupe" to "action=something-new",
             "/connectors/subsonic/connect" to "url=http%3A%2F%2Fevil.example&user=a&secret=b", "/connectors/spotify/settings" to "clientId=x&redirect=https%3A%2F%2Fevil.example", "/connectors/subsonic/address" to "url2=http%3A%2F%2Fevil.example",
             "/connectors/subsonic/headers" to "headers=X%3A1", "/connectors/kodi/kodi-folder" to "folder=%2Ftmp", "/connectors/spotify/disconnect" to "", "/connectors/spotify/remove" to "", "/connectors/spotify/reconnect" to "",
             "/tools/ai" to "action=settings&vendor=CUSTOM&base=http%3A%2F%2Fevil.example", "/tools/wanted" to "action=folder&folder=%2Ftmp", "/tools/wanted" to "action=lidarr-save&url=http%3A%2F%2Fevil.example", "/tools/backup" to "action=settings&folder=%2Ftmp",
@@ -504,6 +504,37 @@ class PhoneDoorTest {
         assertEquals(403, d.phone("POST", "/settings/phone", "$c; ${d.owner()}", "action=code")!!.status)
         // The computer still has it all.
         assertEquals(200, d.own("GET", "/tools/backup").status)
+    }
+
+    /** The review's sequence (M1): a sync a phone makes, or was let make before, reads nothing of this computer's. */
+    @Test fun aPhoneCannotMakeTheComputerReadItsOwnPages() {
+        val d = Desk(); d.on(); val c = d.pair()
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        val local = HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0).apply { createContext("/") { ex -> asked.incrementAndGet(); val b = "Secret - Line\n".toByteArray(); ex.sendResponseHeaders(200, b.size.toLong()); ex.responseBody.use { it.write(b) } }; start() }
+        opened += { local.stop(0); com.xlollx.songport.net.PublicOnly.applies = { false } }
+        com.xlollx.songport.net.PublicOnly.applies = d.door.links::held
+        val file = "http://127.0.0.1:${local.address.port}/x.m3u"; val name = "http://localhost:${local.address.port}/x.m3u"
+        fun e(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
+        for (link in listOf(file, name)) {
+            for ((p, form) in listOf(
+                "/syncs" to "src=playlisturl&dst=csv&srcLink=${e(link)}", "/syncs/radio" to "station=x&dst=csv&stream=${e(link)}", "/syncs/radio" to "station=x&dst=csv&stream=https%3A%2F%2Fexample.com&homepage=${e(link)}", "/tools/compat" to "link=${e(link)}",
+            )) assertEquals("$p $form", 403, d.phone("POST", p, c, form)!!.status)
+            for (p in listOf("/tools/addlink?link=${e(link)}", "/tools/roast?service=playlisturl&playlist=${e(link)}", "/playlists/playlisturl/${e(link)}")) assertEquals(p, 403, d.phone("GET", p, c)!!.status)
+        }
+        // A radio of its own is refused too, wherever it leads.
+        assertTrue(d.phone("POST", "/syncs/radio", c, "station=x&dst=csv&stream=https%3A%2F%2F93.184.216.34%2Fs")!!.location.contains("err="))
+        assertTrue(d.env.store.data.jobs.isEmpty())
+        // One whose name led to the internet when it was sent, and leads here at the run.
+        java.io.File(d.dir, PhoneLinks.FILE).writeText("""["127.0.0.1:${local.address.port}"]""")
+        com.xlollx.songport.net.PublicOnly.applies = d.web.phoneLinks(d.dir)::held
+        assertTrue(runCatching { kotlinx.coroutines.runBlocking { com.xlollx.songport.providers.PlaylistUrlProvider.tracks(d.env, file) } }.isFailure)
+        assertEquals("no request reached the computer's own server", 0, asked.get())
+        // The owner's own window still may.
+        com.xlollx.songport.net.PublicOnly.applies = d.door.links::held
+        val made = d.own("POST", "/syncs", "src=playlisturl&dst=csv&srcLink=${e(file)}", d.owner())
+        assertTrue(made.location, made.location.startsWith("/syncs/") && !made.location.contains("err="))
+        assertEquals(1, d.env.store.data.jobs.size)
+        assertEquals("and a phone runs it", 303, d.phone("POST", "/syncs/${d.env.store.data.jobs[0].id}/run", c)!!.status)
     }
 
     @Test fun thePagesAPhoneSeesAreMadeForIt() {

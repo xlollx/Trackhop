@@ -43,7 +43,7 @@ object PlaylistUrlProvider : LinkSource() {
         if (!isLink(url)) throw ProviderException(ctx.text("playlisturl_unreadable", url))
         return withContext(Dispatchers.IO) {
             val req = Request.Builder().url(url).header("User-Agent", "Trackhop").header("Accept", "*/*").build()
-            Http.client.newCall(req).execute().use { r ->
+            Http.openLink(req).use { r ->
                 if (!r.isSuccessful) throw ProviderException(ctx.text("playlisturl_unreadable", "HTTP ${r.code}"), code = r.code)
                 val body = r.body ?: throw ProviderException(ctx.text("playlisturl_unreadable", "empty"))
                 if (body.contentLength() > MAX_BYTES) throw ProviderException(ctx.text("playlisturl_unreadable", "too big"))

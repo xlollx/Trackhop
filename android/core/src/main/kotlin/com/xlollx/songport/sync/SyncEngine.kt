@@ -3728,7 +3728,7 @@ class SyncEngine(
             runCatching {
                 // The app says what it is ("Trackhop/<version>"), never a browser.
                 val req = okhttp3.Request.Builder().url(url).header("User-Agent", com.xlollx.songport.ai.ArtistMixSource.userAgent).build()
-                com.xlollx.songport.net.Http.client.newCall(req).execute().use { it.request.url.toString() }
+                com.xlollx.songport.net.Http.openLink(req).use { it.request.url.toString() }
             }.getOrNull()
         }
     }

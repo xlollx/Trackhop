@@ -110,6 +110,8 @@ internal fun Web.radioCreate(r: Web.Req) {
     if (station.isEmpty() || !(stream.startsWith("http://") || stream.startsWith("https://"))) return redirect(r.ex, "/syncs/radio?err=${q("Pick a station.")}")
     if (dst == null || !dst.canWrite) return redirect(r.ex, "$back&err=${q("Pick where to save the songs.")}")
     internalAddressProblem(stream)?.let { return redirect(r.ex, "$back&err=${q(it)}") }
+    // A phone, on Desktop: a station of the services only, never an address of its own (PhoneRules.kt).
+    if (r.ex is PhoneExchange && connector == null) return redirect(r.ex, "$back&err=${q(PhoneRules.STATION)}")
     val (radio, problem) = radioWindow(r.form, RadioSource(station, stream, r.form["homepage"]?.trim()?.takeIf { it.isNotEmpty() }))
     if (radio == null) return redirect(r.ex, "$back&err=${q(problem!!)}")
     if (writesToSynology(dst) && r.form["synologyAck"] != "on") return redirect(r.ex, "$back&err=${q(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")}")

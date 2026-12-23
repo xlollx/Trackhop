@@ -21,6 +21,8 @@ internal class PhoneDoor(
     private val watching: Boolean = true,
     /** Who may knock on the home address; the tests, which have no home network, knock from loopback. */
     private val neighbour: (InetAddress) -> Boolean = PhoneNetwork::privateV4,
+    /** The links phones send, held to the internet (PhoneLinks.kt). */
+    val links: PhoneLinks,
 ) {
     private class Open(val server: HttpServer, val pool: ExecutorService)
     private class Net(val net: HomeNet, val id: String?)

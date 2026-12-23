@@ -231,8 +231,11 @@ object Http {
             .header("User-Agent", userAgent)
             .header("Accept", "text/html,application/json,*/*")
             .header("Accept-Language", "en-US,en;q=0.8").build()
-        client.newCall(req).execute().use { r -> Landing(r.request.url.toString(), r.code, r.body?.string()?.take(400_000) ?: "") }
+        openLink(req).use { r -> Landing(r.request.url.toString(), r.code, r.body?.string()?.take(400_000) ?: "") }
     }
+
+    /** A link somebody pasted, its redirects followed: as [client] does, or to the internet only where [PublicOnly] says so. */
+    fun openLink(request: Request): Response = PublicOnly.clientFor(request.url)?.let { open(request, it) } ?: client.newCall(request).execute()
 
     suspend fun send(
         method: String,

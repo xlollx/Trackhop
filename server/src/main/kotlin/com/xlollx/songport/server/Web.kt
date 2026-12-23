@@ -269,7 +269,7 @@ class Web(
         val form = parts?.fields ?: raw.toMap()
         val r = Req(ex, method, path, parseForm(ex.requestURI.rawQuery ?: ""), form, parts?.files.orEmpty(), raw)
         currentPath.set(path.joinToString("/"))
-        if (ex is PhoneExchange && method == "POST") PhoneRules.form(path, form)?.let { return send(ex, 403, page(PhoneRules.TITLE, PhoneRules.page(it))) }
+        if (ex is PhoneExchange) phoneRefusal(r)?.let { return send(ex, 403, page(PhoneRules.TITLE, PhoneRules.page(it))) }
         Look.current.set(Look.style(env))
         when {
             path.isEmpty() -> home(r)
@@ -1630,6 +1630,8 @@ ${changesFields(null)}${coverField(null, dst)}${ratingsField(null, src, dst)}${p
         val linked = if (src.linkOnly || PluginSources.isPlugin(src.id) && !r.form["srcLink"].isNullOrBlank()) {
             val path = runCatching { runBlocking { linkedPlaylist(src, r.form["srcLink"].orEmpty()) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
                 ?: return redirect(r.ex, "$back&err=${q(wrongSourceHint(src, r.form["srcLink"].orEmpty()) ?: "Not a link to a public playlist on ${src.label(env)}.")}")
+            // Read out of a page the link led to: a phone's own rule for links again (PhoneLinks.kt).
+            if (r.ex is PhoneExchange) phoneDoor?.links?.refuse(sequenceOf(path))?.let { return redirect(r.ex, "$back&err=${q(it)}") }
             runCatching { runBlocking { src.playlistInfo(env, path) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
         } else null
         val srcId = linked?.id ?: r.form["srcPlaylist"].orEmpty().ifBlank { return redirect(r.ex, "$back&err=${q("Pick a playlist.")}") }

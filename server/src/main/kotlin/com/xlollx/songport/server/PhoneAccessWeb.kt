@@ -13,8 +13,22 @@ import java.time.format.DateTimeFormatter
 /** Desktop's start (Desktop.kt): the phones' door, opened again if it was on. Whatever goes wrong here never stops Trackhop. */
 internal fun Web.usePhones(dataDir: File, port: Int) {
     val log = { s: String -> env.log("phone", s) }
-    runCatching { phoneDoor = PhoneDoor(this, PhoneAccess(dataDir, log = log), port, log = log).also { it.begin() } }
+    runCatching {
+        val links = phoneLinks(dataDir)
+        // Also with the door closed: a sync a phone made goes on reading its link under the same rule.
+        com.xlollx.songport.net.PublicOnly.applies = links::held
+        phoneDoor = PhoneDoor(this, PhoneAccess(dataDir, log = log), port, log = log, links = links).also { it.begin() }
+    }
         .onFailure { log("use from your phone did not start: ${it.message}") }
+}
+
+internal fun Web.phoneLinks(dataDir: File) = PhoneLinks(dataDir, owners = { env.store.data.jobs.flatMap { listOfNotNull(it.source.playlistId, it.target.playlistId) }.toSet() })
+
+/** Why this request of a phone's is not taken: a form phones do not have, or a link into the home. Null when it is. */
+internal fun Web.phoneRefusal(r: Web.Req): String? {
+    if (r.method == "POST") PhoneRules.form(r.path, r.form)?.let { return it }
+    val links = phoneDoor?.links ?: return PhoneRules.PROGRAM
+    return links.refuse(r.path.asSequence() + r.query.values + r.form.values + r.rawForm.map { it.second })
 }
 
 /** A page of Trackhop's on its way to a phone that came in by the door: what only the computer has is taken off. */
