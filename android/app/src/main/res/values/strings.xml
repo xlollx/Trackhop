@@ -4897,4 +4897,7 @@
     <string name="plugins24_key_save">Save the key</string>
     <string name="plugins24_catalog_old">This list was written more than 30 days ago: what was taken out of it since is not known here.</string>
     <string name="plugins24_err_taken">A plugin of the list with the same id is installed here: remove it first.</string>
+    <string name="plugins24_call_off">%1$s is turned off or was removed: see Settings › Web plugins.</string>
+    <string name="plugins24_call_not_allowed">%1$s is not allowed to do this: see Settings › Web plugins.</string>
+    <string name="plugins24_call_key">%1$s needs its key again: see Settings › Web plugins.</string>
 </resources>

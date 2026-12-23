@@ -52,6 +52,7 @@ class PluginsWebTest {
         val data = tmp.newFolder("data")
         installServerConnectors()
         env = ServerEnv(data, Strings(emptyMap()), "https://songport.example.org")
+        ServerPlugins.installSources(env, Html.Edition.SERVER)
         server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
         token = Api.newToken(env)
@@ -60,6 +61,7 @@ class PluginsWebTest {
                 val (code, body) = when (ex.requestURI.path) {
                     "/home/manifest.json" -> 200 to manifest
                     "/home/playlists.json" -> if (ex.requestHeaders.getFirst("X-Api-Key") == "k3y") 200 to """{"playlists": [{"id": "a", "name": "At home"}]}""" else 401 to "{}"
+                    "/home/playlist/a.json", "/home/resolve" -> 200 to """{"playlist": {"id": "a", "name": "At home"}, "tracks": [{"id": "1", "title": "Song", "artists": ["Band"]}]}"""
                     else -> 404 to "{}"
                 }
                 val bytes = body.toByteArray()
@@ -77,6 +79,8 @@ class PluginsWebTest {
         ServerPlugins.storeRules = false
         ServerPlugins.testCatalog = null
         showPlugins(null)
+        com.xlollx.songport.providers.Providers.pluginSources = null
+        com.xlollx.songport.providers.Providers.configure(emptyMap(), emptyMap(), emptyList())
     }
 
     private fun api(method: String, path: String, body: String? = null): Pair<Int, JsonObject> {
@@ -125,6 +129,34 @@ class PluginsWebTest {
         assertTrue(api("GET", "plugins").second["installed"]!!.jsonArray.isEmpty())
         assertFalse(File(env.dataDir, "plugins/installed.json").readText().contains("org.example.home"))
         assertEquals(404, api("DELETE", "plugins/org.example.home").first)
+    }
+
+    /** A plugin as what a sync reads from: in the page's From and not in To, by id or by link through the API, and gone with the switch. */
+    @Test fun aSyncReadsFromAPlugin() {
+        val t = api("POST", "plugins/find", """{"address": "$pluginBase/manifest.json"}""").second.s("token")!!
+        assertEquals("plugin.org.example.home", api("POST", "plugins/install", """{"token": "$t", "allow": ["playlists", "links"], "key": "k3y"}""").second.s("source"))
+        env.store.updateSettings { it.copy(connectorsInit = true, connectors = listOf("csv")) }
+        com.xlollx.songport.providers.Providers.configure(emptyMap(), emptyMap(), listOf("csv"))
+        fun page(path: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", basic).GET().build(), HttpResponse.BodyHandlers.ofString()).body()
+        val option = """<option value="plugin.org.example.home">Home music</option>"""
+        val form = page("/syncs/new")
+        assertTrue(form, form.substringAfter("name=\"src\"").substringBefore("</select>").contains(option))
+        assertFalse(form.substringAfter("name=\"dst\"").substringBefore("</select>").contains("plugin."))
+        val next = page("/syncs/new?src=plugin.org.example.home&dst=csv")
+        assertTrue(next, next.contains("At home") && next.contains("name=\"srcLink\""))
+        assertFalse("no service was added", client.send(HttpRequest.newBuilder(URI("$base/api/v1/services")).header("Authorization", "Bearer $token").GET().build(), HttpResponse.BodyHandlers.ofString()).body().contains("plugin."))
+
+        val (made, sync) = api("POST", "syncs", """{"source": {"service": "plugin.org.example.home", "playlist": "a"}, "target": {"service": "csv"}}""")
+        assertEquals(sync.toString(), 201, made)
+        assertEquals("At home", sync.s("name"))
+        assertEquals(201, api("POST", "syncs", """{"source": {"service": "plugin.org.example.home", "link": "https://open.example.com/p/9"}, "target": {"service": "csv"}, "name": "two"}""").first)
+        assertEquals(listOf("a", "a"), env.store.data.jobs.map { it.source.playlistId })
+        assertEquals(400, api("POST", "syncs", """{"source": {"service": "plugin.org.example.home", "link": "https://elsewhere.example.com/p/9"}, "target": {"service": "csv"}}""").first)
+        assertEquals("never a destination", 400, api("POST", "syncs", """{"source": {"service": "csv", "playlist": "x"}, "target": {"service": "plugin.org.example.home"}}""").first)
+        showPlugins(false)
+        assertFalse(page("/syncs/new").contains("Home music"))
+        assertEquals(404, api("POST", "syncs", """{"source": {"service": "plugin.org.example.home", "playlist": "a"}, "target": {"service": "csv"}}""").first)
+        assertTrue("the syncs' page still opens", page("/").contains("At home"))
     }
 
     /** An update that moves a plugin: old and new address on the page, in the API and on the command line, and the key stays behind. */

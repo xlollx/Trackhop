@@ -72,6 +72,12 @@ internal object ServerPlugins {
 
     fun clients(env: ServerEnv): WebPlugins = clients.getOrPut(env.dataDir.absolutePath) { WebPlugins(store(env), policy(Html.Edition.SERVER), log = { env.log("Plugins", it) }) }
 
+    /** At the engine's start: a sync of [env] can read from the web plugins installed there. */
+    fun installSources(env: ServerEnv, edition: Html.Edition) {
+        val sources by lazy { policy(edition).let { com.xlollx.songport.plugins.PluginSources(store(env), clients(env), it) } }
+        com.xlollx.songport.providers.Providers.pluginSources = { sources }
+    }
+
     fun catalog(web: Web): PluginCatalog = catalog(web.env, web.edition)
 
     private val refreshing = Any()
@@ -165,6 +171,8 @@ private fun Web.installedJson(p: InstalledPlugin) = buildJsonObject {
     put("delisted", p.delisted)
     // False where this package does not use it (not in its list): it is never called.
     put("usable", !p.delisted && ServerPlugins.policy(this@installedJson).allows(p))
+    // The id a sync reads it by ("source": {"service": …}), null while it cannot be a source.
+    put("source", com.xlollx.songport.providers.Providers.pluginSourcesOffered().firstOrNull { it.id == com.xlollx.songport.plugins.PluginSources.PREFIX + p.id }?.id?.let(::JsonPrimitive) ?: JsonNull)
     put("updateWaiting", p.pending != null)
     // What the update changes of what was agreed to, and the id its approval has to name.
     p.pendingParsed?.let { next ->
@@ -430,7 +438,7 @@ internal fun Web.apiPlugins(method: String, rest: List<String>, body: () -> Json
 internal val PLUGINS_CALLS: List<ApiDocs.Call> get() = if (PluginsSwitch.shown) ALL_PLUGINS_CALLS else emptyList()
 
 private val ALL_PLUGINS_CALLS = listOf(
-    ApiDocs.Call("GET", "/plugins", "Settings", "The web plugins installed (id, name, address, enabled, allowed capabilities, delisted, keyMissing, updateWaiting, update: its id and changes, old and new) and the Trackhop plugin list (catalog.plugins). Admin only on a shared server."),
+    ApiDocs.Call("GET", "/plugins", "Settings", "The web plugins installed (id, name, address, enabled, allowed capabilities, delisted, keyMissing, source: the service id a new sync reads it by, updateWaiting, update: its id and changes, old and new) and the Trackhop plugin list (catalog.plugins). Admin only on a shared server."),
     ApiDocs.Call("POST", "/plugins/find", "Settings", "Find a plugin by its address, its id or its trackhop.org/plugins link: found is web (with a token, valid 15 minutes, and what it asks) or refused (reason, message). needsAddress: a self-hosted plugin, send its server's address to /plugins/address.", body = "{\"address\"}"),
     ApiDocs.Call("POST", "/plugins/address", "Settings", "A self-hosted plugin's server address: checked to answer as that plugin; answers like /plugins/find.", body = "{\"token\", \"address\"}"),
     ApiDocs.Call("POST", "/plugins/install", "Settings", "Install the plugin found under token, with the capabilities you allow (playlists, links, search, write) and its key when it needs one.", body = "{\"token\", \"allow\": [\"<capability>\"], \"key\"?}"),

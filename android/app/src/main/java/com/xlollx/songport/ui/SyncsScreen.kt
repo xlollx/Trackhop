@@ -2964,7 +2964,9 @@ fun SyncEditorScreen(
                     // I file locali sono un'origine come le altre: un CSV importato sul telefono e' una
                     // lista da cui leggere, e l'app lo promette ("importa un file, poi usalo come
                     // origine della sync"). Senza questo non si poteva scegliere "File" come origine.
-                    val srcProviders = (available + listOfNotNull(Providers.byId(srcProvider), Providers.byId(LocalFilesProvider.id))).distinctBy { it.id }
+                    // The web plugins last: a source only, never among the accounts or the targets.
+                    val fromPlugins = remember { Providers.pluginSourcesOffered() }
+                    val srcProviders = (available + listOfNotNull(Providers.byId(srcProvider), Providers.byId(LocalFilesProvider.id)) + fromPlugins).distinctBy { it.id }
                     val srcObj = Providers.byId(srcProvider)
                     // One field: what the sync reads. Its sheet has the services, the link, Shazam and the radio.
                     when {
@@ -3018,7 +3020,7 @@ fun SyncEditorScreen(
                             onPick = { srcPlaylist = it; srcSheet = false },
                             recentIds = remember(srcProvider) { recentPlaylistIds(ctx, srcProvider) },
                             onRetry = { srcReload++ },
-                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; onConnectService(EditorReturn.Side.SOURCE) }),
+                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; onConnectService(EditorReturn.Side.SOURCE) }).takeUnless { com.xlollx.songport.plugins.PluginSources.isPlugin(srcProvider) },
                             signInLabel = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) R.string.clonehero_folder_choose else R.string.sign_in_again,
                             networkError = (srcLists as? Loaded.Failed)?.network == true,
                             // A link of another service typed in the search: pick that service as the source (#163), the link in the link's field.

@@ -28,6 +28,7 @@ object AppPlugins {
 
     @Volatile private var store: PluginStore? = null
     @Volatile private var web: WebPlugins? = null
+    @Volatile private var sources: PluginSources? = null
 
     private fun registryDir(ctx: Context) = File(AndroidEnv.of(ctx.applicationContext).dataDir, "plugin-registry")
 
@@ -39,6 +40,14 @@ object AppPlugins {
     fun catalog(ctx: Context): PluginCatalog = PluginCatalog(registryDir(ctx), policy.channel, policy.platform, policy.appVersion)
 
     fun installer(): PluginInstaller = PluginInstaller(policy)
+
+    /** At the app's start: a sync can read from the installed web plugins. Nothing is read or made until one asks, and none asks while they are switched off. */
+    fun installSources(ctx: Context) {
+        val app = ctx.applicationContext
+        com.xlollx.songport.providers.Providers.pluginSources = {
+            sources ?: synchronized(this) { sources ?: PluginSources(store(app), web(app), policy).also { sources = it } }
+        }
+    }
 
     /** The clients of the installed web plugins; their log lines go to the app's log (id, call, outcome, time only). */
     fun web(ctx: Context): WebPlugins = web ?: synchronized(this) {

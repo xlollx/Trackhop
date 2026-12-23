@@ -179,7 +179,15 @@ class PluginStore(
         save(list.map { if (it.id == id) change(it) else it })
     }
 
-    private fun load(): List<InstalledPlugin> = read()?.plugins.orEmpty()
+    /** The file as last read, with its time and size: names and states are asked for at every list drawn. */
+    private var kept: Triple<Long, Long, List<InstalledPlugin>>? = null
+
+    private fun load(): List<InstalledPlugin> {
+        val at = file.lastModified()
+        val size = file.length()
+        kept?.takeIf { it.first == at && it.second == size }?.let { return it.third }
+        return read()?.plugins.orEmpty().also { kept = Triple(at, size, it) }
+    }
 
     /** Null when the file is there and is not the list at all. */
     private fun read(): Loaded? {
@@ -207,6 +215,7 @@ class PluginStore(
         val ids = list.map { it.id }.toSet()
         val entries = list.sortedBy { it.id }.map { json.encodeToJsonElement(InstalledPlugin.serializer(), it) } +
             now?.unread.orEmpty().filter { ((it as? JsonObject)?.get("id") as? JsonPrimitive)?.content !in ids }
+        kept = null
         AtomicFiles.write(file, json.encodeToString(JsonObject.serializer(), JsonObject(mapOf("format" to JsonPrimitive(1), "plugins" to JsonArray(entries)))))
     }
 

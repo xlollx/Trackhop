@@ -158,6 +158,7 @@ class InvisibleUpdateTest {
     /** The start of the app after the update, in SongportApp's order. */
     private fun start(): FileStore {
         installConnectors()
+        AppPlugins.installSources(ctx)
         WebAccounts.app = ctx
         return com.xlollx.songport.data.Store.get(ctx)
     }
@@ -265,6 +266,8 @@ class InvisibleUpdateTest {
         assertNothingChanged(start())
         assertFalse(File(ctx.filesDir, "plugin-registry").exists())
         assertFalse(File(ctx.filesDir, "plugins").exists())
+        assertTrue("no source from a plugin", Providers.pluginSourcesOffered().isEmpty())
+        assertNull(Providers.byId("plugin.org.example.music"))
     }
 
     @Test fun anotherAppDeclaringItselfAPluginNeverTakesTheBridgesPlace() {

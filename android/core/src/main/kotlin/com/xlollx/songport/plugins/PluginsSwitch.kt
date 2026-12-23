@@ -12,7 +12,9 @@ object PluginsSwitch {
     /** Tests only (the app's and the server's set it by reflection): shown or hidden whatever the build; null: as the build has it. */
     @Volatile internal var force: Boolean? = null
 
-    val shown: Boolean get() = shown(ON, PluginRegistry.keys().size)
+    private val keys by lazy { PluginRegistry.keys().size }
+
+    val shown: Boolean get() = shown(ON, keys)
 
     internal fun shown(on: Boolean, keys: Int): Boolean = force ?: (on && keys > 0)
 }
