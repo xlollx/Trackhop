@@ -19,7 +19,8 @@ de músicas: tudo roda no seu celular ou no seu computador.
    [GitHub](https://github.com/xlollx/Trackhop/releases/latest)), ou no computador com o
    [Trackhop Desktop](desktop) (Windows, macOS, Linux).
 2. Em *Contas → Adicionar conector*, conecte os dois serviços. No Spotify, a conexão rápida usa a sua conta
-   normal, sem chave e sem Premium (versão do site e do F-Droid).
+   normal, sem chave e sem Premium (app Android do GitHub ou do F-Droid; no computador é preciso
+   uma chave sua, que o Spotify só dá a contas Premium).
 3. Escolha a playlist de origem e o destino, veja a prévia e confirme. Para mantê-las iguais,
    escolha uma frequência: a cada hora, a cada 6 horas, todo dia ou toda semana.
 

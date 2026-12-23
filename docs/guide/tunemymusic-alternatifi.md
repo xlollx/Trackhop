@@ -49,6 +49,8 @@ ayrıntılar için sitesini kontrol edin.
 3. **Senkronizasyonlar → Yeni senkronizasyon**: kaynak çalma listesini ve hedefi seçin, ardından
    senkronizasyonun ne sıklıkta çalışacağını belirleyin. Aynı anda birden çok çalma listesi için:
    **Araçlar → Birden çok çalma listesi aktar**.
+   Bu seçenek Android uygulamasındadır; Desktop ve Docker'da servisi **Playlists** bölümünde açın,
+   listeleri işaretleyin ve **Copy** düğmesine basın.
 4. Hedefde bulunamayan birkaç parça için **İncele** ekranını kontrol edin: Trackhop alternatifler önerir ve
    asla rastgele bir parça eklemez.
 
@@ -64,6 +66,7 @@ parça sınırı yoktur. Hiçbir sürümünde reklam gösterilmez.
 **iPhone'da çalışıyor mu?** iPhone uygulaması yok. Bilgisayarda [Trackhop Desktop](desktop), Apple Music ve
 Amazon Music dışında telefon uygulamasının yaptığı her şeyi yapar. Evdeki bir sunucuda [Docker](docker),
 senkronizasyonlarınızı günün her saati çalıştırır; sayfasını iPhone'unuzun ana ekranına da ekleyebilirsiniz.
+Desktop ve Docker'da Spotify için kendi anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir.
 
 **Beğenilen şarkıları ve albümleri de taşır mı?** Beğenilen şarkılar, kaydedilen albümler ve takip edilen
 sanatçılar da çalma listeleri gibi bir senkronizasyonun kaynağı olabilir.

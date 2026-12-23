@@ -17,7 +17,10 @@ keinen Zugriff auf Apple Music.)
 ## Das brauchst du
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) auf Android 8.0 oder neuer.
-- Dein Apple-Music-Abo und ein Spotify-Konto (kostenlos oder Premium).
+- Dein Apple-Music-Abo und ein Spotify-Konto.
+  Ein kostenloses Spotify-Konto reicht in der Android-App: von GitHub oder F-Droid ohne Weiteres, von
+  Google Play oder AppGallery zusammen mit der kostenlosen [Trackhop Bridge](google-play-version). Sonst
+  brauchst du einen eigenen Spotify-Schlüssel, den Spotify nur Premium-Konten gibt.
 
 ## Schritt für Schritt
 

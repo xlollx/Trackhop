@@ -20,6 +20,9 @@ kann.
   oder neuer), installiert über F-Droid, Obtainium oder GitHub. Kein Smartphone?
   [Trackhop Desktop](desktop) erledigt das auch unter Windows, macOS und Linux.
 - Deine Konten bei Spotify und YouTube Music.
+  Ein kostenloses Spotify-Konto reicht in der Android-App: von GitHub oder F-Droid ohne Weiteres, von
+  Google Play oder AppGallery zusammen mit der kostenlosen [Trackhop Bridge](google-play-version). Sonst
+  brauchst du einen eigenen Spotify-Schlüssel, den Spotify nur Premium-Konten gibt.
 
 ## Schritt für Schritt
 

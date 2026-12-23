@@ -47,8 +47,9 @@ working when Spotify changes the player. TIDAL is reached through its official i
 5. Open the **review**: the songs TIDAL doesn't have, or that Trackhop wasn't sure about, are there with
    suggestions. Your choice is remembered.
 
-*Transfer many playlists* is in the Android app. For a single playlist, and on Desktop and Docker, make a
-sync instead: *New sync*, Spotify as the source, TIDAL as the target, and a new playlist. The **preview** shows
+*Transfer many playlists* is in the Android app. On Desktop and Docker, open Spotify in *Playlists*, tick the
+playlists and press *Copy*; liked songs, albums and artists need a sync each. For a single playlist, too, make a
+sync: *New sync*, Spotify as the source, TIDAL as the target, and a new playlist. The **preview** shows
 what will be added before anything is written.
 
 ## Keep Spotify and TIDAL in step

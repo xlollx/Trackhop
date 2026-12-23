@@ -1,95 +1,125 @@
 ---
-title: Brani in grigio su Spotify, Apple Music, TIDAL, Deezer e YouTube Music, come sistemarli
-description: Brani in grigio, non disponibili, nelle tue playlist? Trova ogni brano non riproducibile e sostituiscilo con una versione che si ascolta, su Spotify, Apple Music, TIDAL, Deezer e YouTube Music. Gratis, con Annulla.
+title: Brani in grigio o spariti su Spotify, YouTube Music e TIDAL
+description: Perché i brani diventano grigi o spariscono dalle playlist, cosa puoi fare a mano e come l'app gratuita Trackhop li trova e li sostituisce con una versione che suona.
 lang: it
 i18n: greyed-out
+faq: page
+questions:
+  - q: "Un brano in grigio può tornare?"
+    a: "Solo per scelta di chi ne ha i diritti, o del servizio. Tu puoi cercare la stessa registrazione sotto un'altra voce: un singolo, un'edizione deluxe, una raccolta, una ristampa. Se c'è, la metti al posto di quella vecchia."
+  - q: "Perché un brano è grigio nella playlist ma dall'album si ascolta?"
+    a: "La playlist punta a una copia vecchia. Quando un album viene ripubblicato, i brani ricevono spesso voci nuove e quelle vecchie smettono di suonare. Aggiungi il brano dall'album e togli quello grigio."
+  - q: "Trackhop sostituisce i brani senza chiedermelo?"
+    a: "No. Propone, decidi tu, e non cambia niente finché non premi Applica. Il controllo settimanale ti dice soltanto che cosa ha trovato."
+  - q: "Posso sapere quali brani sono spariti da una playlist?"
+    a: "Solo confrontandola con una copia più vecchia. Se Trackhop ha fatto il backup della playlist quando i brani c'erano ancora, la pagina Canzoni scomparse li elenca. Senza una copia, i servizi non lo dicono."
+  - q: "È gratis?"
+    a: "Sì. Trackhop è gratuito e open source, senza piani a pagamento e senza un account Trackhop."
 ---
 
-# Sistemare i brani in grigio nelle tue playlist
+# Brani in grigio o spariti dalle playlist
 
-Scorri una vecchia playlist e qualche brano è grigio: lo tocchi e non parte. Il brano è stato tolto
-dal catalogo, l'etichetta non lo concede più nel tuo paese, l'album è stato ripubblicato con un
-nuovo ID, o un video di YouTube è diventato privato. Il servizio lascia lì la voce grigia e non fa
-altro. Molto spesso però **la stessa registrazione c'è ancora**, con un altro ID, in un singolo, in
-un'edizione deluxe o in una raccolta. **Trackhop** trova ogni voce non riproducibile, propone la
-versione che si ascolta e la mette al suo posto. È gratis, open source e funziona dentro l'unico
-servizio che usi.
+Scorri una vecchia playlist e qualche brano è grigio: lo tocchi e non parte. Altri non ci sono proprio più, e te
+ne accorgi solo perché la playlist si è accorciata. Ecco perché succede, che cosa puoi fare a mano, e che cosa può
+e non può fare **Trackhop**, un'app gratuita e open source.
 
-## Perché su Spotify alcuni brani sono in grigio?
+## Perché un brano diventa grigio
 
-Spotify mette in grigio un brano quando non può fartelo ascoltare. I motivi più comuni:
+- **Tolto**: l'etichetta o l'artista ha ritirato il brano dal servizio.
+- **Non nel tuo paese**: i diritti per la tua zona sono scaduti, o non ci sono mai stati. Viaggiare, o cambiare il
+  paese dell'account, può avere lo stesso effetto.
+- **Ripubblicato**: l'album è uscito in una nuova edizione. La tua playlist punta ancora alla copia vecchia,
+  mentre lo stesso brano si ascolta da quella nuova.
+- **Nascosto da un'impostazione o dal piano**: il filtro dei contenuti espliciti di Spotify, per esempio, o un
+  brano che il tuo piano non comprende.
+- **Su YouTube Music, un video che non c'è più**: chi l'ha caricato lo ha eliminato, reso privato o bloccato nel
+  tuo paese.
 
-- **Non nel tuo paese**: i diritti per la tua zona sono scaduti o non ci sono mai stati.
-- **Non nel tuo piano**: alcuni brani richiedono Premium o un piano diverso.
-- **Filtro espliciti**: l'impostazione sui contenuti espliciti lo nasconde.
-- **Tolto o sostituito**: il brano è stato ritirato, oppure l'album è stato ripubblicato e la
-  vecchia voce punta alla copia che non si ascolta più.
+## Perché un brano sparisce del tutto
 
-Su Spotify Trackhop mostra il motivo accanto a ogni voce, quando Spotify lo comunica. Lo stesso vale
-per Apple Music, TIDAL e Deezer (brani non più disponibili) e per YouTube Music (video diventati
-privati o eliminati).
+- **L'app lo nasconde.** Spotify ha un'impostazione per mostrare i brani non riproducibili (in inglese *Show
+  unplayable songs*), tra quelle della riproduzione. Se è spenta, i brani grigi non si vedono e sembrano cancellati.
+  Accendila prima di preoccuparti.
+- **L'ha tolto qualcuno**: in una playlist condivisa, o in una fatta da un'altra persona che tu segui.
+- **La playlist cambia per natura**: una daylist, Discover Weekly, una classifica.
+- **L'ha tolto una sync o un'altra app**, perché era impostata per copiare anche le rimozioni.
 
-## Come sostituisco i brani in grigio?
+## Cosa puoi fare a mano
 
-1. **Installa Trackhop** su Android ([download](/it/)), oppure [Trackhop Desktop](desktop) su un
-   computer.
-2. **Collega il tuo servizio**: *Account → Aggiungi connettore*, accedendo sulla pagina del
-   servizio.
+1. **Guarda le impostazioni**: il filtro dei contenuti espliciti e, su Spotify, i brani non riproducibili.
+2. **Cerca il brano** nello stesso servizio. Guarda l'album, il singolo e le raccolte, e controlla che la durata
+   sia la stessa: se è più corta o più lunga, spesso è un'altra versione.
+3. **Aggiungi la versione che si ascolta**, spostala accanto a quella grigia, poi togli quella grigia.
+4. **Se nessuna copia si ascolta**, riaggiungere la stessa non serve. Togli il brano, oppure lascialo lì: a volte
+   torna, quando i diritti vengono rinnovati.
+
+Per tre brani basta questo. In una libreria di anni la parte lunga è trovarli, ed è lì che uno strumento aiuta.
+
+## Come Trackhop li trova e li sostituisce
+
+1. **Installa Trackhop** su Android ([download](/it/)), oppure [Trackhop Desktop](desktop) su un computer.
+2. **Collega il tuo servizio**: *Account → Aggiungi connettore*.
 3. Apri **Strumenti**, scegli il servizio in *Servizio per gli strumenti* e in **Pulizia** tocca
    **Brani non riproducibili**.
-4. Scegli una playlist o **Tutte le mie playlist** (i brani preferiti sono inclusi dove il servizio
-   li ha) e tocca **Controlla**.
-5. Per ogni voce non riproducibile Trackhop propone un **Sostituto** con una percentuale di
+4. Scegli una delle tue playlist o **Tutte le mie playlist** e tocca **Controlla**.
+5. Per ogni voce grigia Trackhop cerca nello stesso servizio e propone un **Sostituto** con una percentuale di
    somiglianza. Uno sicuro è già selezionato; uno dubbio aspetta te.
-6. Decidi voce per voce: accetta la proposta, aprila per **cercare un'altra versione** o incollare
-   un link, **Togli soltanto**, oppure **Salta**.
-7. Tocca **Applica** e conferma. Ogni sostituto viene aggiunto e ogni voce morta tolta; dove il
-   servizio può spostare i brani (Spotify, YouTube Music, Deezer) il sostituto prende il posto della
-   vecchia voce nella playlist.
+6. Decidi voce per voce: accetta la proposta, aprila per **cercare un'altra versione** o incollare un link,
+   **Togli soltanto**, oppure **Salta**.
+7. Tocca **Applica** e conferma. Prima vengono aggiunti i sostituti, poi vengono tolte le voci morte.
 
-Non cambia niente prima di Applica. Dopo, **Annulla ultima correzione** rimette la playlist
-esattamente com'era.
+Trackhop chiede al servizio quali voci non si ascoltano più: niente viene indovinato dai titoli. La copia che
+suona viene cercata come fa una sync: con il codice della registrazione (ISRC) dove il servizio lo dà, poi con
+titolo, artisti e durata. Le versioni live, karaoke e accelerate vengono messe in fondo quando l'originale non lo
+era.
 
-## Come fa Trackhop a sapere qual è la versione giusta?
+Su Desktop e Docker lo strumento ha il nome inglese, *Unplayable tracks*, e il pulsante è *Scan*.
 
-Chiede al servizio quali voci non può più riprodurre: niente viene indovinato dai titoli. Poi cerca
-una copia che si ascolta come fa una sync di Trackhop: prima per **ISRC** (il codice che identifica
-una registrazione), poi per titolo, artisti e durata, scartando versioni live, karaoke e
-accelerate quando l'originale non lo era. Su Spotify, quando Spotify stesso riproduce già un'altra
-edizione al posto della voce morta, viene proposta quella, ed è un abbinamento sicuro.
+## Cosa riesce a vedere su ogni servizio
 
-Quando non esiste una versione convincente, Trackhop lo dice e lascia a te la decisione.
+| Servizio | Cosa trova | Da sapere |
+|---|---|---|
+| Spotify | I brani che non puoi ascoltare, anche tra i preferiti | Con una tua chiave Spotify mostra anche il motivo (paese, piano, filtro espliciti) e l'edizione che Spotify suona già al suo posto. L'accesso senza chiave dice solo che il brano non si ascolta |
+| YouTube Music | Le voci in grigio | Nell'app Android: da GitHub o F-Droid, oppure dagli store con [Trackhop Bridge](google-play-version), gratuito |
+| YouTube Music con una tua chiave Google | I video privati ed eliminati, non tra i preferiti | YouTube non ne dice più il nome, quindi di solito non c'è niente da cercare: puoi toglierli |
+| TIDAL | I brani non più disponibili, anche tra i preferiti | Il sostituto va in fondo alla playlist |
+| Apple Music | I brani delle playlist della tua libreria | Solo Android. Con l'accesso con ID Apple quello grigio viene sostituito; con un developer token quello che suona viene aggiunto e quello grigio resta |
+| Deezer | I brani non più disponibili | Solo con un'app sviluppatore Deezer che hai già. L'accesso normale a Deezer non può controllare |
 
-## Con quali servizi funziona?
+In una playlist di Spotify, YouTube Music o Deezer il sostituto prende il posto della vecchia voce. Con una chiave
+Google, su TIDAL e su Apple Music va in fondo. Tra i preferiti il sostituto è semplicemente un preferito nuovo.
 
-| Servizio | Cosa trova |
-|---|---|
-| Spotify | Brani non riproducibili, con il motivo (paese, piano, filtro espliciti) |
-| Apple Music | Playlist della libreria. Con l'accesso con ID Apple quella grigia viene sostituita; con un developer token l'API di Apple non permette di togliere brani, quindi la versione che si ascolta viene aggiunta e quella grigia resta |
-| TIDAL, Deezer | Brani non più disponibili |
-| YouTube, YouTube Music | Video privati ed eliminati, voci in grigio |
+## Cosa Trackhop non fa
 
-Amazon Music e i server personali non dicono alle app quali brani non possono riprodurre, quindi lo
-strumento lo dice invece di tirare a indovinare. Tutti i dettagli in
-[Unplayable tracks](unplayable-tracks) (in inglese).
+- **Non può riportare** un brano che il servizio non ha più, e non aggira i limiti del paese. Quando non c'è una
+  versione convincente lo dice, e scegli tu.
+- **Non può controllare** Amazon Music, Qobuz o un server personale come Navidrome, Jellyfin e Plex: lì non ha
+  modo di chiedere quali brani non si ascoltano più.
+- Guarda **le tue playlist**, non quelle di altri che segui.
+- **Annulla ultima correzione** rimette le voci tolte e toglie i sostituti, ma le vecchie voci possono finire in
+  fondo alla playlist, non al loro posto di prima.
 
-## Può controllare da solo?
+## Farsi avvisare quando succede
 
-Sì. In *Opzioni* accendi **Controllo settimanale dei brani non riproducibili**. Una volta a
-settimana Trackhop guarda le tue playlist e ti manda una notifica quando qualcosa non si può più
-ascoltare. Non cambia mai niente da solo: la notifica apre lo strumento e decidi tu.
+In *Opzioni* accendi **Controllo settimanale dei brani non riproducibili**. Una volta a settimana Trackhop guarda
+le tue playlist e ti manda una notifica quando qualcosa non si ascolta più. Non cambia niente da solo: apri lo
+strumento e decidi tu. Su Desktop e Docker l'interruttore è nella pagina dello strumento.
 
-## Dov'è finita la canzone?
+## Trovare i brani spariti
 
-Se un brano è proprio sparito da una playlist, invece di diventare grigio, la pagina **Canzoni
-scomparse** nella scheda **Scopri** ti dice quali sono usciti e quando, purché tu faccia ogni tanto
-il [backup delle playlist](backup-playlist-spotify).
+La pagina **Canzoni scomparse**, nella scheda **Scopri** dell'app (*Vanished songs* tra gli strumenti di Desktop e
+Docker), elenca i brani che c'erano in un backup più vecchio di una playlist e mancano nel più recente, con la data
+in cui c'erano ancora. Elenca anche quelli tolti da una sync con *Rispecchia le rimozioni*.
 
-## Altro che puoi fare con un solo servizio
+- **Servono copie fatte prima della perdita.** Accendi adesso il [backup automatico](backup-playlist-spotify), così
+  la prossima volta c'è qualcosa da confrontare. Di ogni playlist restano le ultime cinque versioni.
+- **Un brano grigio ancora in elenco non è sparito**: di quello si occupa *Brani non riproducibili*.
+- **Non rimette i brani da sola.** Li cerchi uno per uno, oppure riporti tutta la playlist dal
+  [file del suo backup](backup-playlist-spotify).
+- **Le playlist che cambiano da sole restano fuori**, e così le copie più vecchie di una playlist che ha perso
+  più di metà dei brani in una volta.
 
-- [Rimuovere i brani doppi](rimuovere-duplicati-playlist), l'altra metà di *Pulizia*
-- [Backup automatico di tutte le playlist](backup-playlist-spotify)
-- [Salvare Discover Weekly prima che cambi](salvare-discover-weekly)
-- [Hopback, quando vuoi](hopback-quando-vuoi)
+Se tieni due servizi al passo, ricorda che *Rispecchia le rimozioni* copia anche le perdite. Aggiungendo solo i
+brani nuovi, come fa una sync normale, un brano che lascia un servizio resta sull'altro.
 
-[Scarica Trackhop](/it/) · [Primi passi](iniziare) · [Tutte le pagine della guida](./)
+[Rimuovere i brani doppi](rimuovere-duplicati-playlist) · [Backup delle playlist](backup-playlist-spotify) · [Da YouTube Music a Spotify](trasferire-playlist-youtube-music-spotify) · [Primi passi](iniziare) · [Tutte le pagine della guida](./)

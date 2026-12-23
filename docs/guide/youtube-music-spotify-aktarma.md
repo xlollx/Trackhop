@@ -16,7 +16,10 @@ gerekmez: her şey telefonunuzda veya bilgisayarınızda çalışır.
 
 - Android 8.0 veya daha yeni bir sürümde [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) (ayrıca
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), Windows, macOS ve Linux için [Trackhop Desktop](desktop) ya da [Docker sunucusu](docker).
-- YouTube Music için Google hesabınız ve bir Spotify hesabı (ücretsiz veya Premium).
+- YouTube Music için Google hesabınız ve bir Spotify hesabı.
+  Android uygulamasında ücretsiz Spotify hesabı yeterlidir: GitHub veya F-Droid sürümünde doğrudan, Google
+  Play veya AppGallery sürümünde ücretsiz [Trackhop Bridge](google-play-version) eklenince. Aksi hâlde
+  kendi Spotify anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir.
 
 ## Adım adım
 
@@ -25,6 +28,8 @@ gerekmez: her şey telefonunuzda veya bilgisayarınızda çalışır.
 3. **Tek çalma listesi:** *Senkronizasyonlar → Yeni senkronizasyon*; kaynak olarak *YouTube Music*'i ve
    çalma listesini (veya *Beğenilen şarkılar*'ı), hedef olarak *Spotify*'ı ve *Yeni çalma listesi oluştur*
    seçeneğini belirleyin. **Aynı anda birden fazlası:** *Araçlar → Birden çok çalma listesi aktar*.
+   Bu seçenek Android uygulamasındadır; Desktop ve Docker'da servisi *Playlists* bölümünde açın, listeleri
+   işaretleyin ve *Copy* düğmesine basın.
 4. **Önizleme**'yi açın, senkronizasyonu çalıştırın ve Spotify'da bulunmayan parçalar için **İncele** ekranını kontrol edin.
 
 ## Faydalı bilgiler

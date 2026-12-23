@@ -16,7 +16,10 @@ Aplikacja jest darmowa i otwartoźródłowa, nie wymaga konta Trackhop ani nie n
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) na Androida 8.0 lub nowszego (także z
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) albo [Trackhop Desktop](desktop) /
   [serwer Docker](docker).
-- Konto Deezer i konto Spotify (bezpłatne lub Premium).
+- Konto Deezer i konto Spotify.
+  Darmowe konto Spotify wystarczy w aplikacji na Androida: z GitHuba lub F-Droid od razu, z Google Play
+  lub AppGallery po dodaniu darmowej wtyczki [Trackhop Bridge](google-play-version). W innym razie
+  potrzebny jest własny klucz Spotify, który Spotify daje tylko kontom Premium.
 
 ## Krok po kroku
 
@@ -24,6 +27,8 @@ Aplikacja jest darmowa i otwartoźródłowa, nie wymaga konta Trackhop ani nie n
 2. **Połącz Spotify**.
 3. *Synchronizacje → Nowa synchronizacja*: jako źródło wybierz *Deezer* i playlistę (lub *Polubione utwory*, czyli Twoje ulubione utwory), a jako cel *Spotify* i opcję
    *Utwórz nową playlistę*. Aby przenieść wiele playlist naraz: *Narzędzia → Przenieś wiele playlist*.
+   Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w *Playlists*, zaznacz
+   playlisty i kliknij *Copy*.
 4. **Podgląd**, uruchom synchronizację i sprawdź ekran **Do sprawdzenia**, gdzie znajdziesz utwory wymagające wyboru.
 
 ## Warto wiedzieć

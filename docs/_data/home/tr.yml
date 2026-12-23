@@ -16,7 +16,7 @@ appgallery_alt: "Huawei AppGallery’de keşfet"
 appgallery_note: "Google hizmetleri gerekmez"
 store_bridge: '<b>Google Play veya AppGallery mi?</b> YouTube Music, Amazon Music ve fazlası için Trackhop Bridge''i ekle'
 fdroid_alt: F-Droid'den edin
-fdroid_note: Kaynak koddan derlenir · yeni sürümler birkaç gün sonra
+fdroid_note: "Kaynak koddan derlenir · GitHub'ın birkaç sürüm gerisinde kalabilir"
 obtainium_alt: Obtainium ile edin
 obtainium_note: Her sürüm anında, kendi kendine güncellenir
 github_alt: APK'yı GitHub'dan indir

@@ -41,6 +41,7 @@ Soundiiz 一栏依据其官网价格页面截至 2026 年 10 月的信息整理�
 1. 在 Android 上安装 [Trackhop](getting-started)，或在电脑上安装 [Trackhop Desktop](desktop)。
 2. 在 **账号** 中连接这两个服务。
 3. **同步 → 新建同步**：选择来源歌单和目标，然后选择运行频率。若要一次转移整个媒体库：**工具 → 批量转移歌单**。
+   此功能在 Android 应用中；在 Desktop 和 Docker 上，请在 **Playlists** 中打开服务，勾选歌单，然后点击 **Copy**。
 4. 对于目标服务中没有的少数歌曲，请查看 **检查**：Trackhop 会推荐替代歌曲，绝不会随意添加任何歌曲。
 
 分步指南：[从 Spotify 到 YouTube Music](spotify-to-youtube-music) ·
@@ -52,6 +53,7 @@ Soundiiz 一栏依据其官网价格页面截至 2026 年 10 月的信息整理�
 **Trackhop 真的免费吗？** 是的：它是采用 AGPL-3.0 许可证的自由软件，没有付费方案，也没有任何需要付费解锁的功能。所有版本都不显示广告。
 
 **可以在 iPhone 上使用吗？** 没有 iPhone 版应用。在电脑上，[Trackhop Desktop](desktop) 的功能与手机应用相同，但不支持 Apple Music 和 Amazon Music；在家庭服务器上，[Docker](docker) 可全天候运行同步，其页面还可以添加到 iPhone 的主屏幕。
+在 Desktop 和 Docker 上，连接 Spotify 需要你自己的密钥，而 Spotify 只向 Premium 账号提供密钥。
 
 **我还能继续使用 Soundiiz 吗？** 当然可以：Trackhop 直接处理歌单本身，无论这些歌单是用什么方式转移过来的。
 

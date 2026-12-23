@@ -17,7 +17,10 @@ tài khoản Trackhop: mọi thứ đều chạy trên điện thoại hoặc m�
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) trên Android 8.0 trở lên (cũng có trên
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), hoặc [Trackhop Desktop](desktop) cho
   Windows, macOS và Linux, hoặc [máy chủ Docker](docker).
-- Tài khoản Google của bạn để dùng YouTube Music và một tài khoản Spotify (miễn phí hoặc Premium).
+- Tài khoản Google của bạn để dùng YouTube Music và một tài khoản Spotify.
+  Với ứng dụng Android, tài khoản Spotify miễn phí là đủ: bản từ GitHub hoặc F-Droid dùng được ngay, bản
+  từ Google Play hoặc AppGallery cần thêm [Trackhop Bridge](google-play-version) miễn phí. Các trường hợp
+  khác cần khóa Spotify của riêng bạn, và Spotify chỉ cấp khóa cho tài khoản Premium.
 
 ## Các bước thực hiện
 
@@ -26,6 +29,8 @@ tài khoản Trackhop: mọi thứ đều chạy trên điện thoại hoặc m�
 3. **Một danh sách phát:** *Syncs → New sync*, chọn nguồn là *YouTube Music* và danh sách phát (hoặc *Liked songs*),
    đích là *Spotify* và *create a new playlist*. **Nhiều danh sách cùng lúc:** *Tools → Transfer many
    playlists*.
+   Mục này có trong ứng dụng Android; trên Desktop và Docker, hãy mở dịch vụ trong *Playlists*, đánh dấu
+   các danh sách phát rồi nhấn *Copy*.
 4. Chọn **Preview**, chạy đồng bộ, rồi kiểm tra phần **review** để xem có nội dung nào không có trên Spotify.
 
 ## Điều cần biết

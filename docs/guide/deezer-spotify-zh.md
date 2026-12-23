@@ -16,7 +16,8 @@ Trackhop 可以将你的 Deezer 歌单和收藏的歌曲复制到 Spotify，还�
 - 适用于 Android 8.0 或更高版本的 [Trackhop](https://github.com/xlollx/Trackhop/releases/latest)（也可从
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) 获取），或者 [Trackhop 桌面版](desktop) /
   [Docker 服务器](docker)。
-- 你的 Deezer 账号和一个 Spotify 账号（免费版或 Premium 均可）。
+- 你的 Deezer 账号和一个 Spotify 账号。
+  在 Android 应用中，免费的 Spotify 账号就够用：GitHub 和 F-Droid 版可直接使用，Google Play 和 AppGallery 版需加装免费的 [Trackhop Bridge](google-play-version)。其他情况需要你自己的 Spotify 密钥，而 Spotify 只向 Premium 账号提供密钥。
 
 ## 操作步骤
 
@@ -24,6 +25,7 @@ Trackhop 可以将你的 Deezer 歌单和收藏的歌曲复制到 Spotify，还�
 2. **连接 Spotify**。
 3. *同步 → 新建同步*：来源选择 *Deezer* 和一个歌单（或选择*喜欢的歌曲*，即你收藏的歌曲），目标选择 *Spotify* 和
    *新建歌单*。要一次转移多个歌单：*工具 → 批量转移歌单*。
+   此功能在 Android 应用中；在 Desktop 和 Docker 上，请在 *Playlists* 中打开服务，勾选歌单，然后点击 *Copy*。
 4. 打开**预览**，运行同步，再到**检查**中处理需要你作出选择的歌曲。
 
 ## 需要了解的事项

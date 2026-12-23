@@ -13,7 +13,7 @@ i18n: start
 
 | Nguồn cài đặt | Ghi chú |
 |---|---|
-| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Được F-Droid dựng từ mã nguồn, ký bằng cùng khóa với APK trên GitHub (bản dựng có thể tái tạo), nên có thể cập nhật qua lại giữa hai nguồn. Phiên bản mới xuất hiện trên F-Droid sau GitHub vài ngày. |
+| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Được F-Droid dựng từ mã nguồn, ký bằng cùng khóa với APK trên GitHub (bản dựng có thể tái tạo), nên có thể cập nhật qua lại giữa hai nguồn. Bản này có thể chậm hơn GitHub vài phiên bản. |
 | [Obtainium](https://github.com/ImranR98/Obtainium) | Thêm `https://github.com/xlollx/Trackhop`: mỗi bản phát hành trên GitHub đều tự động được đưa về điện thoại. |
 | [GitHub Releases](https://github.com/xlollx/Trackhop/releases/latest) | APK đã được ký của mọi phiên bản. |
 | [Huawei AppGallery](https://appgallery.huawei.com/app/C119677919) | Phiên bản trên cửa hàng: chỉ dùng API chính thức. Plugin [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) miễn phí bổ sung các kết nối nhanh ([Nên chọn Trackhop nào?](versions)). |

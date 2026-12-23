@@ -16,7 +16,10 @@ Gratis dan open source, tanpa akun Trackhop, tanpa batas jumlah lagu.
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) di Android 8.0 atau yang lebih baru (juga di
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), atau [Trackhop Desktop](desktop) /
   [server Docker](docker).
-- Akun Deezer Anda dan akun Spotify (gratis atau Premium).
+- Akun Deezer Anda dan akun Spotify.
+  Akun Spotify gratis sudah cukup di aplikasi Android: versi GitHub atau F-Droid langsung bisa, versi
+  Google Play atau AppGallery dengan tambahan [Trackhop Bridge](google-play-version) yang gratis. Selain
+  itu, Anda memerlukan kunci Spotify sendiri, yang hanya diberikan Spotify kepada akun Premium.
 
 ## Langkah demi langkah
 
@@ -24,6 +27,8 @@ Gratis dan open source, tanpa akun Trackhop, tanpa batas jumlah lagu.
 2. **Connect Spotify**.
 3. *Syncs → New sync*: pilih *Deezer* sebagai sumber beserta playlist (atau *Liked songs*, yaitu lagu favorit Anda), lalu *Spotify* sebagai tujuan dan
    *create a new playlist*. Untuk memindahkan banyak playlist sekaligus: *Tools → Transfer many playlists*.
+   Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di *Playlists*, centang
+   playlist-nya, lalu tekan *Copy*.
 4. **Preview**, jalankan sinkronisasi, lalu periksa **review** untuk lagu yang memerlukan pilihan Anda.
 
 ## Perlu diketahui

@@ -16,7 +16,10 @@ Trackhop копіює ваші плейлисти Deezer та вподобані
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) для Android 8.0 і новіших версій (також на
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), або [Trackhop Desktop](desktop) /
   [сервер Docker](docker).
-- Ваш обліковий запис Deezer і обліковий запис Spotify (безкоштовний або Premium).
+- Ваш обліковий запис Deezer і обліковий запис Spotify.
+  Безкоштовного облікового запису Spotify достатньо в застосунку для Android: з GitHub або F-Droid —
+  одразу, з Google Play або AppGallery — з безкоштовним [Trackhop Bridge](google-play-version). Інакше
+  потрібен власний ключ Spotify, який Spotify дає лише обліковим записам Premium.
 
 ## Покрокова інструкція
 
@@ -24,6 +27,8 @@ Trackhop копіює ваші плейлисти Deezer та вподобані
 2. **Connect Spotify**.
 3. *Syncs → New sync*: джерело — *Deezer* і плейлист (або *Liked songs* — ваші вподобані треки), призначення — *Spotify* і
    *create a new playlist*. Щоб перенести кілька плейлистів одночасно: *Tools → Transfer many playlists*.
+   Це є в застосунку для Android; у Desktop і Docker відкрийте сервіс у розділі *Playlists*, позначте
+   плейлисти й натисніть *Copy*.
 4. Натисніть **Preview**, запустіть процес і відкрийте **review**, щоб вибрати відповідники для треків, які цього потребують.
 
 ## Корисно знати
