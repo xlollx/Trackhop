@@ -470,7 +470,7 @@
   </script>
   <main class="{{ page.main_class | default: 'prose' }}">
 {%- assign body = content -%}
-{%- if page.faq == 'transfer' %}{% capture guide_faq %}{% include guide-faq.html %}{% endcapture %}
+{%- if page.faq == 'transfer' or page.faq == 'page' %}{% capture guide_faq %}{% include guide-faq.html %}{% endcapture %}
 {%- if body contains '<h2>Other transfers</h2>' %}{% assign before_other = guide_faq | append: '<h2>Other transfers</h2>' %}{% assign body = body | replace_first: '<h2>Other transfers</h2>', before_other %}
 {%- else %}{% assign body = body | append: guide_faq %}{% endif %}
 {%- endif %}
