@@ -268,12 +268,20 @@ object LibraryTools {
         // Whatever happens from here, the page closed too, ends with what was done written down.
         val result = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
             finishUnplayable(ctx, provider, playlist, applied, removing, onProgress).let { r ->
-                r.copy(left = left, refused = refused, why = why ?: r.why, stopped = stopped || r.stopped)
+                r.copy(left = left, refused = refused, why = (why ?: r.why)?.let(::inWords), stopped = stopped || r.stopped)
             }
         }
         why?.let { if (it is kotlinx.coroutines.CancellationException) throw it }
         return result
     }
+
+    /** [e] with the service's answer alone as its words: how many songs it was about, the result says by itself. */
+    private fun inWords(e: Exception): Exception = when (e) {
+        is com.xlollx.songport.model.AddsLimited -> e.why
+        is com.xlollx.songport.model.RemovalsLimited -> e.why
+        is com.xlollx.songport.model.TracksRefused -> e.refused.values.firstOrNull()
+        else -> null
+    }?.takeIf { it.isNotBlank() }?.let { ProviderException(it, e) } ?: e
 
     /** The second half of [applyUnplayable]: the dead entries out, the new versions ([applied], in already) in their places, all of it kept for the undo. */
     private suspend fun finishUnplayable(

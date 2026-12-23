@@ -54,7 +54,7 @@ class UnplayableStoppedTest {
         assertEquals("the third as it was, and nothing removed that was not replaced", listOf("a", "n1", "b", "n2", "d3", "c", "d4"), ids())
         assertEquals(2, r.replaced); assertEquals(0, r.removed); assertEquals(2, r.toDo)
         assertEquals(listOf("d3", "d4"), r.left.map { it.track.id })
-        assertTrue(r.why!!.message!!.contains("too many requests"))
+        assertEquals("the service's answer, not how many songs a second time", "mem: too many requests", r.why!!.message)
         s.limitAfter = null
         undo()
         assertEquals(start, ids())
