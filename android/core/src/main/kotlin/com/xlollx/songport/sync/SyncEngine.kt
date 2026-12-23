@@ -2042,7 +2042,7 @@ class SyncEngine(
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Reorder.Skipped) {
             // The service left the order as it was (not enough quota, a refusal): as without the option.
             env.log("engine", "${dst.displayName}: order not kept: ${e.message}")
-        } catch (e: Exception) {
+        } catch (e: com.xlollx.songport.model.PlaylistCut) { throw e } catch (e: Exception) {
             notes += str("note_order_failed", e.message ?: e.javaClass.simpleName)
         }
     }
@@ -2850,7 +2850,7 @@ class SyncEngine(
             keepEntries(dst, targetId, listed)
             notes += str("note_unlisted_repaired", unlisted, dst.displayName)
             env.log("engine", "${job.name}: $unlisted ${if (unlisted == 1) "entry" else "entries"} that led to no song taken out of the target on ${dst.displayName}, ${listed.size} kept")
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: com.xlollx.songport.model.PlaylistCut) { throw e } catch (e: Exception) {
             env.log("engine", "${job.name}: entries that lead to no song not taken out on ${dst.displayName}: ${e.message?.take(160)}")
         }
     }
@@ -2906,7 +2906,7 @@ class SyncEngine(
             env.log("engine", "${job.name}: ${refound.size} of the ${lost.size} found again on ${dst.displayName}" + (if (wrote) ", the target written anew" else "") +
                 if (present.isEmpty()) "" else ", ${present.size} already there under a new id${few(present.values.map { it.toString() })}")
             return Checked(lost, refound, present)
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: com.xlollx.songport.model.PlaylistCut) { throw e } catch (e: Exception) {
             env.log("engine", "${job.name}: additions not checked on ${dst.displayName}: ${e.message?.take(160)}")
             return null
         }

@@ -4846,4 +4846,5 @@
     <string name="whats_new_24_chooser_title">A new service chooser</string>
     <string name="whats_new_24_chooser_body">First the kind of service, then the service. In a sync, an account you already connected is used, not added again.</string>
     <string name="diag_read_first">Read it before you post it. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay.</string>
+    <string name="error_playlist_cut">%1$s stopped answering while Trackhop was writing the playlist again: %2$d of its %3$d songs are there now. The rest go back by themselves the next time Trackhop reads it: run the sync again.</string>
 </resources>

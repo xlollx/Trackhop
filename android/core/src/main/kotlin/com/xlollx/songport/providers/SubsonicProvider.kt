@@ -3,10 +3,12 @@ package com.xlollx.songport.providers
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.PlaylistCut
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.CoverAuth
 import com.xlollx.songport.net.Http
+import com.xlollx.songport.net.HttpResponse
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.bool
 import com.xlollx.songport.net.get
@@ -17,6 +19,10 @@ import com.xlollx.songport.net.str
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.MusicBrainz
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -149,6 +155,8 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         onVersion: (String) -> Unit = { v -> save(ctx, t.copy(extra = t.extra + ("v" to v))) },
         // A sign-in being made: a refusal is a wrong password, not a session gone.
         signingIn: Boolean = false,
+        // Everything in the body of a POST, the sign-in too: a server or a proxy that does not read it does nothing.
+        form: Boolean = false,
     ): JsonElement {
         var version = t.extra["v"] ?: API_VERSION
         while (true) {
@@ -159,7 +167,10 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             // Every call goes as GET, writes too: a write ([WRITES]) that got a 502/503/504 may have been
             // applied behind the proxy, and sent again it adds the songs twice, removes other songs (the
             // same positions) or makes a second playlist. Only reads are tried again on those.
-            val resp = Http.send("GET", "${t.extra["url"]}/rest/$method?$query", mapOf("Accept" to "application/json"), retryServerErrors = method !in WRITES)
+            val at = "${t.extra["url"]}/rest/$method"
+            val resp = if (form) Http.send("POST", at, mapOf("Accept" to "application/json"), Http.jsonBody(query, "application/x-www-form-urlencoded"))
+                else Http.send("GET", "$at?$query", mapOf("Accept" to "application/json"), retryServerErrors = method !in WRITES)
+            if (form) formRefusal(resp)?.let { throw it }
             checkProxy(ctx, resp)
             if (resp.code == 401 && !signingIn) throw sessionRefused(displayName)
             if (!resp.ok) throw ProviderException("$displayName: HTTP ${resp.code}")
@@ -235,9 +246,12 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         } else if (playlistId == MusicProvider.ARTISTS_ID) {
             call(ctx, "getStarred2", emptyList())["starred2"]["artist"].arr.mapNotNull { toArtist(it) }
         } else {
-            call(ctx, "getPlaylist", listOf("id" to playlistId))["playlist"]["entry"].arr
-                .mapIndexedNotNull { i, s -> toTrack(s, i) }
+            finishRewrite(ctx, playlistId)
+            entries(ctx, playlistId)
         }
+
+    private suspend fun entries(ctx: Env, playlistId: String): List<Track> =
+        call(ctx, "getPlaylist", listOf("id" to playlistId))["playlist"]["entry"].arr.mapIndexedNotNull { i, s -> toTrack(s, i) }
 
     /** Each song of the playlist (or of the starred ones) with its `playCount`, as the server counts it for the user. */
     override suspend fun playlistPlays(ctx: Env, playlistId: String): List<Listening.Play> {
@@ -434,15 +448,154 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
 
     /**
      * `createPlaylist` with the playlist's id replaces its whole list of songs (Navidrome, Gonic,
-     * Airsonic), entries whose song is gone included: the first songs go with it, the rest are added
-     * after it as [addTracks] adds them, in order.
+     * Airsonic), entries whose song is gone included. An address holds about [REPLACE_FIRST] songs: a
+     * longer list goes in one POST where the server takes forms (OpenSubsonic's formPost: Navidrome,
+     * Gonic), which it writes whole or not at all, and in parts elsewhere ([rewriteInParts]).
      */
     override suspend fun replaceTracks(ctx: Env, playlistId: String, tracks: List<Track>): Boolean {
         if (MusicProvider.isLibrary(playlistId)) return false
-        call(ctx, "createPlaylist", listOf("playlistId" to playlistId) + tracks.take(REPLACE_FIRST).map { "songId" to it.id })
-        if (tracks.size > REPLACE_FIRST) addTracks(ctx, playlistId, tracks.drop(REPLACE_FIRST))
+        val ids = tracks.map { it.id }
+        val pending = ctx.keyValues(REWRITES)
+        val key = "$id|$playlistId"
+        rewriting(key).withLock {
+            // Whatever an earlier rewrite left to finish, this list takes its place.
+            if (ids.size <= REPLACE_FIRST || replacedByForm(ctx, playlistId, ids)) {
+                if (ids.size <= REPLACE_FIRST) createWith(ctx, playlistId, ids)
+                if (!pending[key].isNullOrEmpty()) pending[key] = ""
+            } else rewriteInParts(ctx, playlistId, ids)
+        }
         return true
     }
+
+    private suspend fun createWith(ctx: Env, playlistId: String, ids: List<String>, form: Boolean = false) {
+        call(ctx, "createPlaylist", listOf("playlistId" to playlistId) + ids.map { "songId" to it }, form = form)
+    }
+
+    /** The whole list in one POST; false when this server or what stands before it takes none (nothing was written). */
+    private suspend fun replacedByForm(ctx: Env, playlistId: String, ids: List<String>): Boolean {
+        if (FORM_EXTENSION !in extensions(creds(ctx).extra["url"].orEmpty())) return false
+        try {
+            createWith(ctx, playlistId, ids, form = true)
+            return true
+        } catch (e: FormRefused) {
+            ctx.log(id, "a playlist of ${ids.size} songs not taken in one call (${e.message}): written in parts")
+            return false
+        }
+    }
+
+    /**
+     * What in [resp] says that nothing was read of a form ([FormRefused]), null for an answer to it: a proxy
+     * that lets no POST through; a redirect, which drops the body and with it the sign-in (error 10 or 40)
+     * and the answer's format; more songs than the server takes at once (0). A refusal of the playlist or
+     * of a song (50, 70) is an answer: in parts it would be the same, with the list cut.
+     */
+    private fun formRefusal(resp: HttpResponse): FormRefused? {
+        if (resp.code in 400..499 && resp.code != 429 || resp.code == 501) return FormRefused("HTTP ${resp.code}")
+        if (!resp.ok) return null
+        val r = runCatching { parseJson(resp.body)["subsonic-response"] }.getOrNull() ?: return FormRefused("no Subsonic answer")
+        val code = if (r["status"].str == "ok") return null else r["error"]["code"].int ?: 0
+        return if (code in FORM_UNREAD) FormRefused("error $code") else null
+    }
+
+    /**
+     * [ids] written over the playlist by a server that takes them [REPLACE_FIRST] at a time: the first
+     * replace the list, the others follow. In between the playlist is short, so what is being written is
+     * kept ([REWRITES]) until it is all there, a stop waits for the end, a step that fails is taken up
+     * again from what the server holds, and one that still fails is a [PlaylistCut]: the rest goes back
+     * before the playlist is read next ([finishRewrite]), the app closed in between or not.
+     */
+    private suspend fun rewriteInParts(ctx: Env, playlistId: String, ids: List<String>) = withContext(NonCancellable) {
+        val pending = ctx.keyValues(REWRITES)
+        val key = "$id|$playlistId"
+        pending[key] = kept(0, ids)
+        val first = ids.take(REPLACE_FIRST)
+        var failures = 0
+        while (true) {
+            try {
+                createWith(ctx, playlistId, first)
+                break
+            } catch (e: Exception) {
+                // Refused by the server itself (a song it no longer has, a playlist of someone else's): nothing written.
+                if (e is ProviderException && e.code != 0) { pending[key] = ""; throw e }
+                val now = listedIds(ctx, playlistId)
+                if (now == first) break
+                // The same list written over itself again does no harm.
+                if (++failures <= REWRITE_RETRIES) { Http.pause(REWRITE_PAUSE_MS * failures); continue }
+                // Not written: the playlist is as it was. Not even readable: the next read settles it.
+                if (now != null && writtenOf(ids, now) == null) pending[key] = ""
+                throw e
+            }
+        }
+        appendRest(ctx, playlistId, ids, first.size)
+        pending[key] = ""
+    }
+
+    /** The songs of [ids] from [from] on added to the playlist, which holds those before them. */
+    private suspend fun appendRest(ctx: Env, playlistId: String, ids: List<String>, from: Int) {
+        var there = from
+        // Up to here the songs go one at a time: the server refused them together for one it no longer has.
+        var singly = 0
+        var failures = 0
+        while (there < ids.size) {
+            val chunk = ids.subList(there, minOf(there + if (there < singly) 1 else REPLACE_FIRST, ids.size))
+            try {
+                call(ctx, "updatePlaylist", listOf("playlistId" to playlistId) + chunk.map { "songIdToAdd" to it })
+                there += chunk.size
+            } catch (e: Exception) {
+                // Written or not before it failed? What the playlist holds says it; not known, nothing more is sent.
+                var now = listedIds(ctx, playlistId)
+                while (now == null && failures < REWRITE_RETRIES) { Http.pause(REWRITE_PAUSE_MS * ++failures); now = listedIds(ctx, playlistId) }
+                if (now != null && e is ProviderException && e.code == ERROR_NOT_FOUND) {
+                    if (chunk.size == 1) there++ else singly = there + chunk.size
+                    continue
+                }
+                now?.let { writtenOf(ids, it) }?.let { there = it }
+                if (there == ids.size) break
+                if (now == null || ++failures > REWRITE_RETRIES) {
+                    ctx.log(id, "a playlist written again was left at $there of ${ids.size} songs: ${e.message?.take(160)}")
+                    throw PlaylistCut(there, ids.size, ctx.text("error_playlist_cut", displayName, there, ids.size))
+                }
+                Http.pause(REWRITE_PAUSE_MS * failures)
+            }
+        }
+    }
+
+    /** The song ids the playlist lists now, null when it cannot be read. */
+    private suspend fun listedIds(ctx: Env, playlistId: String): List<String>? =
+        runCatching { entries(ctx, playlistId).map { it.id } }.getOrNull()
+
+    /**
+     * A list [rewriteInParts] left short (the server gone half way, the app closed) gets the rest of its
+     * songs before it is read, so nothing is worked out from a part of it. Changed by someone in the
+     * meantime, it is theirs and is left as it is; so is one the server lists but takes nothing for,
+     * after [FINISH_TRIES] reads that failed for it.
+     */
+    private suspend fun finishRewrite(ctx: Env, playlistId: String) {
+        val pending = ctx.keyValues(REWRITES)
+        val key = "$id|$playlistId"
+        if (pending[key].isNullOrEmpty()) return
+        rewriting(key).withLock {
+            val saved = pending[key]?.takeIf { it.isNotEmpty() }?.split('\n') ?: return
+            val tries = saved[0].toIntOrNull() ?: 0
+            val ids = saved.drop(1)
+            val now = entries(ctx, playlistId).map { it.id }
+            val there = writtenOf(ids, now)?.takeIf { now.isNotEmpty() } ?: ids.size
+            if (there < ids.size) {
+                ctx.log(id, "a playlist left at $there of ${ids.size} songs: the rest put back")
+                pending[key] = kept(tries + 1, ids)
+                try {
+                    withContext(NonCancellable) { appendRest(ctx, playlistId, ids, there) }
+                } catch (e: PlaylistCut) {
+                    if (tries + 1 < FINISH_TRIES) throw e
+                    ctx.log(id, "given up after $FINISH_TRIES tries")
+                }
+            }
+            pending[key] = ""
+        }
+    }
+
+    /** What [REWRITES] keeps of a list being written: the reads that failed to finish it, then its song ids, a line each. */
+    private fun kept(tries: Int, ids: List<String>): String = (listOf("$tries") + ids).joinToString("\n")
 
     /**
      * The Subsonic API has no move: the playlist is written back whole in the wanted order, as
@@ -479,8 +632,39 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         call(ctx, "updatePlaylist", listOf("playlistId" to playlistId) + indexes.map { "songIndexToRemove" to removalIndex(it.toString()) })
     }
 
+    /** A POST the server, or a proxy before it, does not take: nothing was read of it. */
+    private class FormRefused(message: String) : Exception(message)
+
     companion object {
         const val SERVICE = "subsonic"
+        /** OpenSubsonic's extension of the servers that read a call's parameters from a form. */
+        internal const val FORM_EXTENSION = "formPost"
+        /** The answers of a server that read nothing of a form, or takes fewer songs at once. */
+        private val FORM_UNREAD = setOf(0, 10, ERROR_WRONG_CREDENTIALS, 41, 42, ERROR_INVALID_KEY)
+        /** The playlists being written in parts, by account and id: the whole list ([kept]), "" once it is there. */
+        internal const val REWRITES = "subsonic_rewrites"
+        /** A failed step of a list written in parts is tried again this many times, a little later each time. */
+        private const val REWRITE_RETRIES = 3
+        private const val REWRITE_PAUSE_MS = 2_000L
+        private const val FINISH_TRIES = 5
+        /** One at a time per playlist: a read never takes a list being written for one left half way. */
+        private val rewrites = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
+        private fun rewriting(key: String): Mutex = rewrites.getOrPut(key) { Mutex() }
+
+        /**
+         * How far [ids], written in order, got when the playlist lists [now]: the place after the last
+         * one there (songs the server hides are passed over), or null when [now] is no part of them.
+         */
+        internal fun writtenOf(ids: List<String>, now: List<String>): Int? {
+            var i = 0
+            for (n in now) {
+                while (i < ids.size && ids[i] != n) i++
+                if (i == ids.size) return null
+                i++
+            }
+            return i
+        }
+
         /** Calls that change something and must not go twice (star, unstar and setRating land the same way twice). */
         internal val WRITES = setOf("createPlaylist", "updatePlaylist", "deletePlaylist", "scrobble", "savePlayQueue", "createShare", "updateShare", "deleteShare")
         const val API_VERSION = "1.16.1"

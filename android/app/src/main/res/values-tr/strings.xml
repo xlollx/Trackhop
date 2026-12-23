@@ -4836,4 +4836,5 @@
     <string name="whats_new_24_chooser_title">Yeni servis seçimi</string>
     <string name="whats_new_24_chooser_body">Önce servis türü, sonra servis. Bir eşitlemede zaten bağlı bir hesap kullanılır, yeniden eklenmez.</string>
     <string name="diag_read_first">Yayımlamadan önce oku. Trackhop tanıdığı anahtarları, adresleri ve hesap adlarını çıkarır; çalma listesi, şarkı ve sanatçı adları kalır.</string>
+    <string name="error_playlist_cut">Trackhop çalma listesini yeniden yazarken %1$s yanıt vermeyi bıraktı: şu anda %3$d şarkısından %2$d tanesi var. Kalanlar, Trackhop listeyi bir daha okuduğunda kendiliğinden geri gelir: senkronizasyonu yeniden çalıştırın.</string>
 </resources>

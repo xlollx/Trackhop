@@ -673,3 +673,11 @@ class TracksRefused(val refused: Map<String, String>, val present: Set<String> =
  */
 class AddsLimited(val notAdded: Set<String>, val why: String, val present: Set<String> = emptySet()) :
     Exception("${notAdded.size} track(s) not added: $why")
+
+/**
+ * A playlist that is written again whole in more than one call, stopped part way: it holds [there] of
+ * its [of] songs, and the connector puts the rest back before it is read next. Never a note under a
+ * run that went well: the run fails with [message]. No cause on purpose (it goes to the log): a lost
+ * connection would be said in its place.
+ */
+class PlaylistCut(val there: Int, val of: Int, message: String) : Exception(message)

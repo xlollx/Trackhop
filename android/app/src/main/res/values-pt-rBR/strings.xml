@@ -4847,4 +4847,5 @@
     <string name="whats_new_24_chooser_title">Novo seletor de serviço</string>
     <string name="whats_new_24_chooser_body">Primeiro o tipo de serviço, depois o serviço. Numa sincronização, uma conta já conectada é usada, não adicionada de novo.</string>
     <string name="diag_read_first">Leia antes de publicar. O Trackhop tira as chaves, os endereços e os nomes de contas que reconhece; os nomes de playlists, músicas e artistas ficam.</string>
+    <string name="error_playlist_cut">%1$s parou de responder enquanto o Trackhop reescrevia a playlist: agora ela tem %2$d das suas %3$d músicas. As outras voltam sozinhas na próxima vez que o Trackhop a ler: execute a sincronização de novo.</string>
 </resources>
