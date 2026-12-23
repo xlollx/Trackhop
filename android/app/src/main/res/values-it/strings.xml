@@ -4888,4 +4888,5 @@
     <string name="plugins24_key_missing">Serve la sua chiave</string>
     <string name="plugins24_key_save">Salva la chiave</string>
     <string name="plugins24_catalog_old">Questo elenco è stato scritto più di 30 giorni fa: qui non si sa che cosa ne è stato tolto da allora.</string>
+    <string name="plugins24_err_taken">Qui c’è già un plugin dell’elenco con lo stesso id: prima toglilo.</string>
 </resources>

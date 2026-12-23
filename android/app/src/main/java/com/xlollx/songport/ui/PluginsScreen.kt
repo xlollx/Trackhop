@@ -143,7 +143,7 @@ fun PluginsDialog(onClose: () -> Unit) {
                             )
                             Button(onClick = {
                                 val s = snapshot
-                                scope.launch { busy = true; handle(installer.find(address, s, catalog)); busy = false }
+                                scope.launch { busy = true; handle(installer.find(address, s, catalog, store)); busy = false }
                             }, enabled = address.isNotBlank() && !busy) { Text(stringResource(R.string.plugins24_add)) }
                         }
                     }
@@ -344,6 +344,7 @@ private fun refusalText(ctx: android.content.Context, r: PluginInstaller.Found.R
     PluginInstaller.Reason.OTHER_PLATFORM -> ctx.getString(R.string.plugins24_err_platform)
     PluginInstaller.Reason.NEEDS_NEWER_APP -> if (r.detail == null) ctx.getString(R.string.plugins24_err_newer) else ctx.getString(R.string.plugins24_needs_newer, r.detail)
     PluginInstaller.Reason.WRONG_ADDRESS -> ctx.getString(R.string.plugins24_err_wrong_address)
+    PluginInstaller.Reason.TAKEN -> ctx.getString(R.string.plugins24_err_taken)
     PluginInstaller.Reason.RESERVED -> ctx.getString(R.string.plugins24_err_reserved)
     PluginInstaller.Reason.UNREACHABLE -> ctx.getString(R.string.plugins24_err_unreachable, r.detail.orEmpty())
 }

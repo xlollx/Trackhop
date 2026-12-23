@@ -89,6 +89,7 @@ class PluginStore(
         require(granted.isNotEmpty()) { "at least one capability" }
         if (m.auth is PluginAuth.Key) require(key != null && validKey(key)) { "the plugin needs its key" }
         synchronized(lock) {
+            require(candidate.listed || load().none { it.id == m.id && it.listed }) { "a plugin of the list with this id is installed" }
             wipe(m.id)
             val p = InstalledPlugin(m.id, m.toJson(), base, candidate.listed, granted.map { it.key }.toSet(), installedAt = clock())
             save(load().filter { it.id != m.id } + p)

@@ -72,9 +72,34 @@ internal object ServerPlugins {
 
     fun clients(env: ServerEnv): WebPlugins = clients.getOrPut(env.dataDir.absolutePath) { WebPlugins(store(env), policy(Html.Edition.SERVER), log = { env.log("Plugins", it) }) }
 
-    fun catalog(web: Web): PluginCatalog {
-        val p = policy(web)
-        return PluginCatalog(File(web.env.dataDir, "plugin-registry"), p.channel, p.platform, p.appVersion)
+    fun catalog(web: Web): PluginCatalog = catalog(web.env, web.edition)
+
+    private val refreshing = Any()
+    private val failed = ConcurrentHashMap<String, Pair<Long, PluginCatalog.Snapshot>>()
+    private const val RETRY_MS = 15 * 60 * 1000L
+
+    /** Another registry than the published one: for the tests only. */
+    @Volatile internal var testCatalog: ((File, PluginPolicy) -> PluginCatalog)? = null
+
+    private fun catalog(env: ServerEnv, edition: Html.Edition): PluginCatalog {
+        val p = policy(edition)
+        val dir = File(env.dataDir, "plugin-registry")
+        return testCatalog?.invoke(dir, p) ?: PluginCatalog(dir, p.channel, p.platform, p.appVersion)
+    }
+
+    /**
+     * The list as it is now: asked again once a day ([force]: now), and what is installed brought in line
+     * with it (a plugin taken out stops, an update applies or waits). Every way to a plugin goes through
+     * here first, and the scheduler does every day: nobody has to press a button for a plugin to be stopped.
+     */
+    fun refresh(env: ServerEnv, edition: Html.Edition, force: Boolean = false): PluginCatalog.Snapshot = synchronized(refreshing) {
+        val now = System.currentTimeMillis()
+        // Without a connection a page would wait for the network at every opening.
+        failed[env.dataDir.absolutePath]?.takeIf { !force && now - it.first in 0 until RETRY_MS }?.let { return it.second }
+        val s = runBlocking { catalog(env, edition).refresh(force) }
+        if (s.problem == RegistryProblem.OFFLINE || s.problem == RegistryProblem.UNAVAILABLE) failed[env.dataDir.absolutePath] = now to s else failed.remove(env.dataDir.absolutePath)
+        store(env).reconcile(s).forEach { env.log("Plugins", "$it: changed by the plugin list") }
+        s
     }
 
     fun hold(env: ServerEnv, c: PluginInstaller.Candidate): String {
@@ -191,6 +216,7 @@ private fun refusalText(r: PluginInstaller.Found.Refused): String = when (r.reas
     PluginInstaller.Reason.OTHER_PLATFORM -> "This plugin is not for Desktop and Docker."
     PluginInstaller.Reason.NEEDS_NEWER_APP -> r.detail?.let { "This plugin needs Trackhop $it or newer." } ?: "This plugin needs a newer Trackhop."
     PluginInstaller.Reason.WRONG_ADDRESS -> "This plugin answers at another address" + (r.detail?.let { ": $it" } ?: "") + "."
+    PluginInstaller.Reason.TAKEN -> "A plugin of the Trackhop plugin list with the same id is installed here: remove it first."
     PluginInstaller.Reason.RESERVED -> "Plugins named org.trackhop.* come from the Trackhop plugin list only."
     PluginInstaller.Reason.UNREACHABLE -> "Could not reach it: ${r.detail.orEmpty()}"
 }
@@ -198,7 +224,7 @@ private fun refusalText(r: PluginInstaller.Found.Refused): String = when (r.reas
 /** Finds what [input] names (an id, an address, a trackhop.org/plugins link). */
 private fun Web.find(input: String): PluginInstaller.Found = runBlocking {
     val catalog = ServerPlugins.catalog(this@find)
-    PluginInstaller(ServerPlugins.policy(this@find)).find(input, catalog.cached(), catalog)
+    PluginInstaller(ServerPlugins.policy(this@find)).find(input, ServerPlugins.refresh(env, edition), catalog, ServerPlugins.store(env))
 }
 
 private fun Web.serverAddress(token: String, address: String): PluginInstaller.Found? {
@@ -215,11 +241,7 @@ private fun Web.allow(token: String, allowed: List<String>, key: String?): Insta
     return p
 }
 
-private fun Web.refreshPlugins(): PluginCatalog.Snapshot {
-    val s = runBlocking { ServerPlugins.catalog(this@refreshPlugins).refresh(force = true) }
-    ServerPlugins.store(env).reconcile(s)
-    return s
-}
+private fun Web.refreshPlugins(): PluginCatalog.Snapshot = ServerPlugins.refresh(env, edition, force = true)
 
 // ---------------------------------------------------------------------------------------- page
 
@@ -256,6 +278,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
             else -> fail("Unknown action.")
         }
     }
+    val snapshot = ServerPlugins.refresh(env, edition)
     val body = StringBuilder(notice(r))
     r.query["consent"]?.let { token -> ServerPlugins.held(env, token)?.let { body.append(consentCard(back, token, it)) } }
     r.query["address"]?.let { token ->
@@ -308,7 +331,6 @@ internal fun Web.pluginsPage(r: Web.Req) {
         }
         body.append("</ul></div>")
     }
-    val snapshot = ServerPlugins.catalog(this).cached()
     body.append("""<div class="card"><h3>The Trackhop plugin list</h3>""")
     val web = snapshot.entries
     if (web.isEmpty()) body.append("""<p class="muted">The plugin list is not available yet.</p>""")
@@ -364,7 +386,7 @@ internal fun Web.apiPlugins(method: String, rest: List<String>, body: () -> Json
     if (!env.may(Permissions.ADMIN)) return true.also { error(403, "Only the server's admin manages plugins.") }
     val store = ServerPlugins.store(env)
     when {
-        rest.size == 1 && method == "GET" -> json(200, pluginsJson(ServerPlugins.catalog(this).cached()))
+        rest.size == 1 && method == "GET" -> json(200, pluginsJson(ServerPlugins.refresh(env, edition)))
         rest.size == 2 && method == "POST" && rest[1] == "find" -> {
             val address = body()?.text("address") ?: return true.also { error(400, "Send JSON: {\"address\": \"<address or id>\"}.") }
             json(200, found(find(address)))
@@ -412,7 +434,7 @@ private val ALL_PLUGINS_CALLS = listOf(
     ApiDocs.Call("POST", "/plugins/find", "Settings", "Find a plugin by its address, its id or its trackhop.org/plugins link: found is web (with a token, valid 15 minutes, and what it asks) or refused (reason, message). needsAddress: a self-hosted plugin, send its server's address to /plugins/address.", body = "{\"address\"}"),
     ApiDocs.Call("POST", "/plugins/address", "Settings", "A self-hosted plugin's server address: checked to answer as that plugin; answers like /plugins/find.", body = "{\"token\", \"address\"}"),
     ApiDocs.Call("POST", "/plugins/install", "Settings", "Install the plugin found under token, with the capabilities you allow (playlists, links, search, write) and its key when it needs one.", body = "{\"token\", \"allow\": [\"<capability>\"], \"key\"?}"),
-    ApiDocs.Call("POST", "/plugins/refresh", "Settings", "Check the Trackhop plugin list now (otherwise once a day); a plugin taken out of it stops, an update that changes its address, its key, its links or that it is official waits for approval."),
+    ApiDocs.Call("POST", "/plugins/refresh", "Settings", "Check the Trackhop plugin list now (it is checked once a day by itself); a plugin taken out of it stops, an update that changes its address, its key, its links or that it is official waits for approval."),
     ApiDocs.Call("POST", "/plugins/{id}", "Settings", "Turn a plugin on or off, change what it may do (never more than it declares), apply the waiting update by its id (its key is deleted when the server changes), or change its key.", body = "{\"enabled\"?, \"allow\"?: [\"<capability>\"], \"approve\"?: \"<update id>\", \"key\"?}"),
     ApiDocs.Call("DELETE", "/plugins/{id}", "Settings", "Remove a plugin, with its key and everything it kept."),
 )

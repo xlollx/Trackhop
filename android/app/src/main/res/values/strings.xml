@@ -4896,4 +4896,5 @@
     <string name="plugins24_key_missing">Needs its key</string>
     <string name="plugins24_key_save">Save the key</string>
     <string name="plugins24_catalog_old">This list was written more than 30 days ago: what was taken out of it since is not known here.</string>
+    <string name="plugins24_err_taken">A plugin of the list with the same id is installed here: remove it first.</string>
 </resources>

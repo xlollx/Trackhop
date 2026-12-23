@@ -72,6 +72,8 @@ class PluginInstaller(
         NEEDS_NEWER_APP,
         /** The plugin says it answers at another address. */
         WRONG_ADDRESS,
+        /** The id of a plugin installed from the list: one at an address of its own would take its place. */
+        TAKEN,
         /** Ids under org.trackhop. come only from the list, those of [BuiltInPlugins] only with the app. */
         RESERVED,
         /** The address could not be reached (detail: why). */
@@ -89,8 +91,8 @@ class PluginInstaller(
         }
     }
 
-    /** What the user pasted: an id, a trackhop.org/plugins link, or a plugin's address. */
-    suspend fun find(input: String, snapshot: PluginCatalog.Snapshot, catalog: PluginCatalog): Found {
+    /** What the user pasted: an id, a trackhop.org/plugins link, or a plugin's address; [store]: what is installed already. */
+    suspend fun find(input: String, snapshot: PluginCatalog.Snapshot, catalog: PluginCatalog, store: PluginStore? = null): Found {
         catalog.find(snapshot, input)?.let { return fromCatalog(it) }
         val base = PluginCatalog.webBaseOf(input) ?: return Found.Refused(if (PluginManifests.validId(input.trim())) Reason.NOT_LISTED else Reason.NOT_AN_ADDRESS)
         val m = when (val r = fetchManifest(base)) {
@@ -107,6 +109,7 @@ class PluginInstaller(
             }
         }
         if (!policy.anyWebByUrl) return Found.Refused(Reason.NOT_LISTED)
+        if (store?.get(m.id)?.listed == true) return Found.Refused(Reason.TAKEN)
         return unlisted(m, base)
     }
 

@@ -137,6 +137,21 @@ class PluginInstallerTest {
         assertEquals(PluginInstaller.Reason.RESERVED, refused(installer.find(serveUnlisted(), PluginCatalog.Snapshot(emptyList(), 1L, null), catalog)))
     }
 
+    /** Before the first list has come (or with a damaged one), another address may claim a listed plugin's id: it never takes its place. */
+    @Test fun anAddressNeverReplacesAPluginInstalledFromTheList() = runBlocking {
+        val (installer, catalog, snapshot) = setup(PluginCatalog.Channel.FULL, anyWebByUrl = true)
+        val store = PluginStore(File(dir, "store"), MemoryVault())
+        store.install((installer.find("org.example.full", snapshot, catalog) as PluginInstaller.Found.Web).candidate, setOf(Capability.PLAYLISTS))
+        val empty = PluginCatalog.Snapshot(emptyList(), null, RegistryProblem.OFFLINE)
+        val claimed = serveUnlisted("/claim", "org.example.full")
+        assertEquals(PluginInstaller.Reason.TAKEN, refused(installer.find(claimed, empty, catalog, store)))
+        // Found before it was installed from the list, allowed after: refused all the same.
+        val waiting = (installer.find(claimed, empty, catalog) as PluginInstaller.Found.Web).candidate
+        assertTrue(runCatching { store.install(waiting, setOf(Capability.PLAYLISTS)) }.isFailure)
+        assertEquals("https://full.example.org/v1", store.get("org.example.full")!!.base)
+        assertTrue(store.get("org.example.full")!!.listed)
+    }
+
     @Test fun aSelfHostedPluginOfTheListAtTheUsersServer() = runBlocking {
         val (installer, catalog, snapshot) = setup(PluginCatalog.Channel.STORE, anyWebByUrl = false)
         val picked = (installer.fromCatalog(snapshot.byId("org.example.home")!!) as PluginInstaller.Found.Web).candidate

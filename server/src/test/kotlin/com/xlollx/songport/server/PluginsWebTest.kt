@@ -75,6 +75,7 @@ class PluginsWebTest {
         server.stop(0)
         plugin.stop(0)
         ServerPlugins.storeRules = false
+        ServerPlugins.testCatalog = null
         showPlugins(null)
     }
 
@@ -153,6 +154,45 @@ class PluginsWebTest {
         assertEquals("https://new.example.net/v1", done.s("address"))
         assertEquals("the key was for the old server", "true", done.s("keyMissing"))
         assertEquals("false", api("POST", "plugins/${old.id}", """{"key": "an0ther"}""").second.s("keyMissing"))
+    }
+
+    /** The list as it is on the disk, signed with a key of the tests, checked just now. */
+    private fun list(vararg manifests: String) {
+        val seed = ByteArray(32) { (it + 1).toByte() }
+        val text = """{"index": 1, "channel": "full", "generated": "${java.time.Instant.now()}", "plugins": [${manifests.joinToString(",")}]}"""
+        val dir = File(env.dataDir, "plugin-registry/full").apply { mkdirs() }
+        File(dir, "index.json").writeText(text)
+        File(dir, "index.json.sig").writeText(Base64.getEncoder().encodeToString(com.xlollx.songport.shared.Ed25519.sign(seed, text.toByteArray())))
+        File(dir, "index.json.meta.json").writeText("""{"checkedAt": ${System.currentTimeMillis()}, "url": "${com.xlollx.songport.plugins.PluginRegistry.BASE}/index.json"}""")
+        ServerPlugins.testCatalog = { d, p -> com.xlollx.songport.plugins.PluginCatalog(d, p.channel, p.platform, p.appVersion, listOf(com.xlollx.songport.shared.Ed25519.publicKey(seed))) }
+    }
+
+    private fun listed(id: String) = """{"manifest": 1, "id": "$id", "kind": "web", "name": "Listed", "version": "1.0.0", "description": "A test.", "author": "Tests", "license": "MIT",
+        "source": "https://github.com/example/listed", "official": true, "minAppVersion": {"desktop": "0.0.1", "docker": "0.0.1"},
+        "capabilities": {"playlists": true}, "auth": {"type": "none"}, "web": {"base": "https://listed.example.org/v1"}}"""
+
+    /** No button pressed: whatever comes first, a page, a search or the scheduler, a plugin taken out of the list stops. */
+    @Test fun aPluginTakenOutOfTheListStopsByItself() {
+        val looks = listOf<Pair<String, () -> Unit>>(
+            "the page" to { client.send(HttpRequest.newBuilder(URI("$base/settings/plugins")).header("Authorization", basic).GET().build(), HttpResponse.BodyHandlers.ofString()) },
+            "the API" to { api("GET", "plugins") },
+            "find" to { api("POST", "plugins/find", """{"address": "org.example.other"}""") },
+            "the scheduler" to {
+                kotlinx.coroutines.runBlocking { Runner(env).tick(System.currentTimeMillis()) }
+                val until = System.currentTimeMillis() + 5_000
+                while (!ServerPlugins.store(env).get("org.example.listed")!!.delisted && System.currentTimeMillis() < until) Thread.sleep(20)
+            },
+        )
+        for ((what, look) in looks) {
+            list(listed("org.example.listed"), listed("org.example.other"))
+            val found = api("POST", "plugins/find", """{"address": "org.example.listed"}""").second
+            assertEquals(what, "true", found.s("listed"))
+            assertEquals(201, api("POST", "plugins/install", """{"token": "${found.s("token")}", "allow": ["playlists"]}""").first)
+            list(listed("org.example.other"))
+            assertFalse(ServerPlugins.store(env).get("org.example.listed")!!.delisted)
+            look()
+            assertTrue(what, ServerPlugins.store(env).get("org.example.listed")!!.delisted)
+        }
     }
 
     @Test fun theMicrosoftStorePackageAddsPluginsOfItsListOnly() {
