@@ -27,4 +27,8 @@
         <item>토큰은 최대 6개월 뒤 만료돼요. 로그인이 안 되기 시작하면 새로 만들어 다시 붙여넣으세요.</item>
     </string-array>
     <string name="provider_note_files">로컬 파일: 어느 서비스에서든 내보낸 플레이리스트(CSV, M3U, Apple Music/iTunes XML, JSON 또는 단순 목록)를 가져와 어디로든 동기화해요.</string>
+    <string name="plugins24_note_badge">참고하세요</string>
+    <string name="plugins24_unchecked">플러그인이 스스로 밝힌 내용을 Trackhop이 확인하지 않았어요.</string>
+    <string name="onboarding_plugins_title">웹 플러그인</string>
+    <string name="onboarding_plugins_text">웹에 있는 소스의 플레이리스트, 링크, 검색이에요. 무엇이든 하기 전에 먼저 물어봐요.</string>
 </resources>

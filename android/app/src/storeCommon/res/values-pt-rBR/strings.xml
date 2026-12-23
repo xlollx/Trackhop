@@ -27,4 +27,8 @@
         <item>O token expira em no máximo seis meses: quando o login parar de funcionar, gere um novo e cole-o de novo.</item>
     </string-array>
     <string name="provider_note_files">Arquivos locais: importe uma playlist exportada de qualquer serviço (CSV, M3U, XML do Apple Music/iTunes, JSON ou uma lista simples) e sincronize-a para onde quiser.</string>
+    <string name="plugins24_note_badge">Observação</string>
+    <string name="plugins24_unchecked">O Trackhop não verificou o que ele diz sobre si.</string>
+    <string name="onboarding_plugins_title">Plugins da web</string>
+    <string name="onboarding_plugins_text">Playlists, links e busca de fontes na web. Cada um pergunta antes de fazer qualquer coisa.</string>
 </resources>

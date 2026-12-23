@@ -7,4 +7,8 @@
     <string name="setlists_browse_unread">Ainda não há músicas nesta página. Espere carregar ou abra um show com o setlist.</string>
     <string name="security_fact_2">O Trackhop guarda só tokens de acesso revogáveis e, para os conectores web, a sessão do serviço, tudo criptografado com o Android Keystore.</string>
     <string name="onboarding_security">Você entra na página de cada serviço. O Trackhop guarda só um token ou uma sessão web, criptografados e revogáveis, neste celular e não tem servidor próprio.</string>
+    <string name="plugins24_note_badge">Não oficial</string>
+    <string name="plugins24_unchecked">Não está na lista de plugins do Trackhop: o que ele diz sobre si não foi verificado.</string>
+    <string name="onboarding_plugins_title">Plugins</string>
+    <string name="onboarding_plugins_text">Os plugins adicionam o que o Trackhop não inclui: playlists de rádios, listas da comunidade, o seu próprio servidor. Cada um pergunta antes de fazer qualquer coisa. Adicione quando quiser, em Configurações › Plugins da web.</string>
 </resources>

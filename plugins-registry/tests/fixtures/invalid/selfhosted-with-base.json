@@ -1,0 +1,35 @@
+{
+  "manifest": 1,
+  "id": "org.trackhop.demo",
+  "kind": "web",
+  "name": "Demo playlists",
+  "version": "1.0.0",
+  "description": "Two small playlists of public-domain recordings, to try plugins out.",
+  "author": "Trackhop",
+  "license": "AGPL-3.0-only",
+  "source": "https://github.com/xlollx/trackhop-plugins",
+  "homepage": "https://trackhop.org/plugins",
+  "official": true,
+  "play": true,
+  "minAppVersion": {
+    "android": "2.4.0",
+    "desktop": "2.4.0",
+    "docker": "2.4.0"
+  },
+  "capabilities": {
+    "playlists": true,
+    "links": true,
+    "search": true,
+    "write": false
+  },
+  "urlPatterns": [
+    "https://demo.trackhop.org/p/*"
+  ],
+  "auth": {
+    "type": "none"
+  },
+  "web": {
+    "base": "https://demo.trackhop.org/plugin/v1",
+    "selfHosted": true
+  }
+}

@@ -4,6 +4,7 @@ import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.model.Progress
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.plugins.PluginsSwitch
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.SharedGroup
 import com.xlollx.songport.sync.DailyResume
@@ -267,6 +268,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     }
 
     /** The keep-alive running now, if any: one at a time. */
+    @Volatile private var pluginsLookAt = 0L
     @Volatile private var keepAlive: kotlinx.coroutines.Job? = null
     @Volatile private var updateCheck: kotlinx.coroutines.Job? = null
     private val startedAt = System.currentTimeMillis()
@@ -367,6 +369,13 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             if (now - startedAt >= KEEP_ALIVE_AFTER_START_MS && SessionsKeepAlive.isDue(env, now) && keepAlive?.isActive != true)
                 keepAlive = scope.launch { guarded("keep-alive run") { SessionsKeepAlive.run(env) } }
         }
+        // The plugin list, asked once a day while a plugin is installed: one taken out of it stops by itself.
+        guarded("plugins") {
+            if (PluginsSwitch.shown && now >= pluginsLookAt && env.may(Permissions.ADMIN)) {
+                pluginsLookAt = now + PLUGINS_LOOK_MS
+                if (ServerPlugins.store(env).all().isNotEmpty()) scope.launch { guarded("plugin list") { ServerPlugins.refresh(env, edition); ServerCommunity.of(env).refreshStatus() } }
+            }
+        }
         guarded("long runs") { warnLongRuns(now) }
         // "A new version is out" (Settings › Updates): twice a day at most, where this engine may check. In the
         // background: GitHub out of reach never holds the scheduled syncs.
@@ -405,6 +414,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
 
     companion object {
         private const val MAX_PARALLEL = 2
+        /** How often the scheduler looks whether the plugin list is a day old. */
+        private const val PLUGINS_LOOK_MS = 3_600_000L
         internal const val LONG_RUN_MS = 6 * 3_600_000L
         internal const val STILL_MS = 30 * 60_000L
         private const val TICK_MS = 60_000L

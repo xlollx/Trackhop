@@ -27,4 +27,8 @@
         <item>Token wygasa najpóźniej po sześciu miesiącach: gdy logowanie przestanie działać, wygeneruj nowy i wklej go ponownie.</item>
     </string-array>
     <string name="provider_note_files">Pliki lokalne: zaimportuj playlistę wyeksportowaną z dowolnego serwisu (CSV, M3U, XML Apple Music/iTunes, JSON lub zwykła lista) i synchronizuj ją gdziekolwiek.</string>
+    <string name="plugins24_note_badge">Uwaga</string>
+    <string name="plugins24_unchecked">Trackhop nie sprawdził tego, co mówi o sobie.</string>
+    <string name="onboarding_plugins_title">Wtyczki internetowe</string>
+    <string name="onboarding_plugins_text">Playlisty, linki i wyszukiwanie ze źródeł w sieci. Każda pyta, zanim coś zrobi.</string>
 </resources>
