@@ -47,10 +47,10 @@ import java.time.ZoneOffset
 
 /**
  * The move to plugins must not be noticed by anybody who has Trackhop today, above all with Trackhop
- * Bridge installed. This starts from a `store.json` written by the released 2.4.5 itself (a sync on
+ * Bridge installed. This starts from a `store.json` written by the released 2.4.6 itself (a sync on
  * every service the Bridge serves, second and third accounts, a paused and a two-way sync, saved
  * matches) and a Bridge app next to it, then starts this version: the same connectors, accounts,
- * sign-ins and schedules must come out, and the Bridge must be asked only what 2.4.5 asks it.
+ * sign-ins and schedules must come out, and the Bridge must be asked only what 2.4.6 asks it. The same from 2.4.5.
  *
  * The Bridge is a fake with its real wire (the action, the meta-data, `ContentResolver.call`), in
  * three ages: [Age.OLD] from before slots, [Age.CURRENT], and [Age.NEWER], which also answers
@@ -106,7 +106,8 @@ class InvisibleUpdateTest {
 
     private val ctx: Application get() = RuntimeEnvironment.getApplication()
     private val env get() = AndroidEnv.of(ctx)
-    private val saved = File("../core/src/test/resources/invisible/store-2.4.5.json").readText()
+    private var saved = released("2.4.6")
+    private fun released(version: String) = File("../core/src/test/resources/invisible/store-$version.json").readText()
 
     @Before fun setUp() {
         forgetProcess()
@@ -182,11 +183,12 @@ class InvisibleUpdateTest {
         if ('@' in id || listOf("anghami", "qobuz", "gaana", "audiomack").any { id.startsWith(it) }) "-" else account
     }
 
-    /** The saved state, whole: every sync with its schedule, every setting and saved match as 2.4.5 left them. */
+    /** The saved state, whole: every sync with its schedule, every setting and saved match as the older version left them. */
     private fun assertNothingChanged(store: FileStore) {
         assertNull("the saved state was not readable", store.damagedCopy)
         assertNull(store.readLenientlyCopy)
-        val before = json.decodeFromString<StoreData>(saved)
+        // 2.4.5 had no mark for the keys of further servers (sync/ServerKeys): the only thing a start adds.
+        val before = json.decodeFromString<StoreData>(saved).copy(serverKeys = com.xlollx.songport.sync.ServerKeys.REVISION)
         assertEquals(before.settings.connectors, Providers.connectors().map { it.id })
         assertEquals(before.jobs, store.data.jobs)
         assertEquals(before.settings, store.data.settings)
@@ -197,7 +199,7 @@ class InvisibleUpdateTest {
         assertEquals(listOf(true, true, true, true, true, true, false, true, false, true, true, true), store.data.jobs.map { Timing.scheduled(it) })
         // Every playlist a sync names has its connector.
         store.data.jobs.flatMap { listOf(it.source.provider, it.target.provider) }.forEach { assertEquals(it, Providers.byId(it)?.id) }
-        // What a save writes is still what 2.4.5 reads: the same names, none of a plugin's.
+        // What a save writes is still what 2.4.6 reads: the same names, none of a plugin's.
         store.flush()
         assertEquals(before, json.decodeFromString<StoreData>(File(ctx.filesDir, "store.json").readText()))
     }
@@ -220,6 +222,15 @@ class InvisibleUpdateTest {
     @Test fun withTheCurrentBridgeEveryAccountIsStillSignedIn() = afterTheUpdateWith(Age.CURRENT, everyAccount)
     @Test fun withANewerBridgeEveryAccountIsStillSignedIn() = afterTheUpdateWith(Age.NEWER, everyAccount)
     @Test fun withAnOldBridgeItsAccountsAreStillSignedIn() = afterTheUpdateWith(Age.OLD, firstAccountsOnly)
+
+    @Test fun whoComesFrom245FindsTheSame() {
+        saved = released("2.4.5")
+        File(ctx.filesDir, "store.json").writeText(saved)
+        install(Age.CURRENT)
+        val store = start()
+        if (!BridgePlugin.builtIn) assertEquals(everyAccount, signIns())
+        assertNothingChanged(store)
+    }
 
     @Test fun aSyncStillReadsItsPlaylistThroughTheBridgeFromItsOwnAccount() = runBlocking {
         assumeFalse(BridgePlugin.builtIn)
@@ -264,7 +275,14 @@ class InvisibleUpdateTest {
 
     @Test fun startingWritesAndAsksNothingForPlugins() {
         install(Age.CURRENT)
-        assertNothingChanged(start())
+        val asked = java.util.Collections.synchronizedList(ArrayList<String>())
+        val before = com.xlollx.songport.net.Http.onRequest
+        com.xlollx.songport.net.Http.onRequest = { asked += it; throw java.io.IOException("no network in this test") }
+        try {
+            assertNothingChanged(start())
+            com.xlollx.songport.sync.Scheduler.applyPluginList(ctx) // Without a WorkManager here: asking it for anything would throw.
+        } finally { com.xlollx.songport.net.Http.onRequest = before }
+        assertEquals("asked over the network", emptyList<String>(), asked.toList())
         assertFalse(File(ctx.filesDir, "plugin-registry").exists())
         assertFalse(File(ctx.filesDir, "plugins").exists())
         assertTrue("no source from a plugin", Providers.pluginSourcesOffered().isEmpty())
@@ -314,7 +332,7 @@ class InvisibleUpdateTest {
         assertNothingChanged(store)
     }
 
-    /** Every connector 2.4.5 offers, in its order: no build loses one, and none is added by the plugins. */
+    /** Every connector 2.4.6 offers, in its order: no build loses one, and none is added by the plugins. */
     @Test fun theBuildOffersTheSameServices() {
         start()
         val tunefind = if (BridgePlugin.builtIn) listOf("tunefind_web") else emptyList()

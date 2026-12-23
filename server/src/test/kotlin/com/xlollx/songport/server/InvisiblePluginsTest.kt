@@ -24,7 +24,7 @@ import java.util.Base64
 
 /**
  * Desktop, Docker and the Microsoft Store's package after the update, as whoever has Trackhop today
- * finds them: the same services in the same order, the state written by 2.4.5 untouched, and not a
+ * finds them: the same services in the same order, the state written by 2.4.6 untouched, and not a
  * word about plugins while they are switched off (PluginsSwitch). The app's side: InvisibleUpdateTest.
  */
 class InvisiblePluginsTest {
@@ -32,7 +32,7 @@ class InvisiblePluginsTest {
     private lateinit var server: HttpServer
     private lateinit var base: String
     private lateinit var env: ServerEnv
-    private val saved = File("../android/core/src/test/resources/invisible/store-2.4.5.json").readText()
+    private val saved = File("../android/core/src/test/resources/invisible/store-2.4.6.json").readText()
     private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
     private val basic = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
 

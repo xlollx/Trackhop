@@ -1,6 +1,8 @@
 package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpServer
+import com.xlollx.songport.net.Http
+import com.xlollx.songport.plugins.PluginCatalog
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -129,6 +131,47 @@ class PluginsWebTest {
         assertTrue(api("GET", "plugins").second["installed"]!!.jsonArray.isEmpty())
         assertFalse(File(env.dataDir, "plugins/installed.json").readText().contains("org.example.home"))
         assertEquals(404, api("DELETE", "plugins/org.example.home").first)
+    }
+
+    /**
+     * Switched off, with a plugin still installed from when they were on: the scheduler and the pages ask
+     * neither the plugin list, nor the plugin, nor Trackhop Community. Switched on, the same turn turns to the list.
+     */
+    @Test fun switchedOffNothingIsAskedOverTheNetwork() {
+        val t = api("POST", "plugins/find", """{"address": "$pluginBase/manifest.json"}""").second.s("token")!!
+        assertEquals(201, api("POST", "plugins/install", """{"token": "$t", "allow": ["playlists", "links"], "key": "k3y"}""").first)
+        // Another start on the same data: this one has just asked for the list, and waits before it asks again.
+        val data = tmp.newFolder("later").also { env.dataDir.copyRecursively(it, overwrite = true) }
+        val later = ServerEnv(data, Strings(emptyMap()), "https://songport.example.org")
+        val installed = File(data, "plugins/installed.json").readText()
+        assertTrue(installed.contains("org.example.home"))
+        File(data, "plugin-registry").deleteRecursively()
+        val web = Web(later, Runner(later), Auth(later), "sekret", "test").start(0)
+        val asked = java.util.Collections.synchronizedList(ArrayList<String>())
+        val before = Http.onRequest
+        // Nothing leaves this computer: each request stops here, once its host is written down.
+        Http.onRequest = { asked += it; throw java.io.IOException("no network in this test") }
+        fun turn() = kotlinx.coroutines.runBlocking { Runner(later).tick(System.currentTimeMillis(), {}, {}) }
+        val looked = java.util.concurrent.atomic.AtomicInteger()
+        ServerPlugins.testCatalog = { dir, p -> looked.incrementAndGet(); PluginCatalog(dir, p.channel, p.platform, p.appVersion) }
+        try {
+            showPlugins(false)
+            turn()
+            for (path in listOf("/", "/settings", "/log", "/syncs/new", "/tools/backup", "/api/v1/syncs")) {
+                val page = HttpRequest.newBuilder(URI("http://127.0.0.1:${web.address.port}$path")).header("Authorization", if (path.startsWith("/api")) "Bearer $token" else basic).GET().build()
+                assertEquals(path, 200, client.send(page, HttpResponse.BodyHandlers.ofString()).statusCode())
+            }
+            Thread.sleep(1_500)
+            assertEquals(emptyList<String>(), asked.filter { it == "127.0.0.1" || it.endsWith("github.io") || it.contains("trackhop") || it.contains("supabase") })
+            assertEquals("the list was turned to", 0, looked.get())
+            assertEquals(installed, File(data, "plugins/installed.json").readText())
+            assertFalse(File(data, "plugin-registry").exists() || File(data, "several-people").exists())
+            showPlugins(true)
+            turn()
+            val until = System.currentTimeMillis() + 20_000
+            while (looked.get() == 0 && System.currentTimeMillis() < until) Thread.sleep(50)
+            assertTrue("this test would not notice it", looked.get() > 0)
+        } finally { Http.onRequest = before; web.stop(0) }
     }
 
     /** A plugin as what a sync reads from: in the page's From and not in To, by id or by link through the API, and gone with the switch. */
