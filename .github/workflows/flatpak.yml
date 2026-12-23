@@ -7,7 +7,9 @@ name: Flatpak
 # desktop.yml calls it too, on main, and adds the bundle to a new server-v release.
 on:
   workflow_call:
+  # Pushes on main only: a pull request is checked by its own run, a branch by hand.
   push:
+    branches: [ main ]
     paths:
       - 'packaging/flatpak/**'
       - 'server/build.gradle'
