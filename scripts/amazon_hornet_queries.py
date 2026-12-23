@@ -53,7 +53,7 @@ def modules(files):
     for s in files:
         starts = [m.start() for m in re.finditer(r"__d\(function\(", s)] + [len(s)]
         for a, b in zip(starts, starts[1:]):
-            m = re.search(r",(\d+),\[([\d,]*)\](?:,\w+)?\);?\s*(?://.*\s*)*$", s[a:b])
+            m = re.search(r",(\d+),\[([\d,]*)\](?:,\w+)?\);?\s*(?://.*(?:\n\s*|$))*$", s[a:b])
             if m:
                 # The two parameters read here are r and d, or _r and _d where the module uses the short name.
                 code = re.sub(r"(?<![\w$.])_?r\(_?d\[(\d+)\]\)", r"r(d[\1])", s[a:b])
