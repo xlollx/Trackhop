@@ -5157,7 +5157,7 @@
     <string name="whats_new_24_split_body">Инструменты › Новый плейлист из… › Разделить: по плейлисту на исполнителя или альбом, выбранные треки или равные части, с предпросмотром до создания.</string>
     <string name="whats_new_24_chooser_title">Новый выбор сервиса</string>
     <string name="whats_new_24_chooser_body">Сначала тип сервиса, потом сам сервис. В синхронизации уже подключённый аккаунт используется, а не добавляется заново.</string>
-    <string name="resume_pill">Продолжится сама</string>
+    <string name="resume_pill">Продолжится</string>
     <string name="resume_line">Дневной лимит YouTube на сегодня исчерпан. Trackhop продолжит сам (после: %1$s), пока копия не будет готова.</string>
     <string name="resume_stop">Не продолжать автоматически</string>
     <string name="resume_off_line">Дневной лимит YouTube остановил копирование до его завершения.</string>

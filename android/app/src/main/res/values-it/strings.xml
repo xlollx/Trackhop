@@ -4838,7 +4838,7 @@
     <string name="whats_new_24_split_body">Strumenti › Nuova playlist da… › Dividi: una playlist per artista o album, brani scelti da te o parti uguali, con l\'anteprima prima di creare qualcosa.</string>
     <string name="whats_new_24_chooser_title">Nuova scelta del servizio</string>
     <string name="whats_new_24_chooser_body">Prima il tipo di servizio, poi il servizio. In una sincronizzazione un account già collegato viene usato, non aggiunto di nuovo.</string>
-    <string name="resume_pill">Continua da sola</string>
+    <string name="resume_pill">Continua</string>
     <string name="resume_line">Il limite di YouTube per oggi è esaurito. Trackhop continua da solo dopo %1$s, finché la copia non è finita.</string>
     <string name="resume_stop">Non continuare da sola</string>
     <string name="resume_off_line">Il limite giornaliero di YouTube ha fermato questa copia prima della fine.</string>

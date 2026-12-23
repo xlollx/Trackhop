@@ -4682,7 +4682,7 @@
     <string name="whats_new_24_split_body">도구 › 새 플레이리스트 만들기… › 분할: 아티스트나 앨범별, 직접 고른 곡, 같은 크기로 나누고, 만들기 전에 미리 볼 수 있어요.</string>
     <string name="whats_new_24_chooser_title">새로운 서비스 선택</string>
     <string name="whats_new_24_chooser_body">먼저 서비스 종류, 그다음 서비스. 동기화에서는 이미 연결된 계정을 다시 추가하지 않고 그대로 사용해요.</string>
-    <string name="resume_pill">자동으로 계속</string>
+    <string name="resume_pill">계속 예정</string>
     <string name="resume_line">오늘의 YouTube 한도를 모두 사용했습니다. Trackhop이 %1$s 이후 자동으로 이어서 복사가 끝날 때까지 계속합니다.</string>
     <string name="resume_stop">자동으로 계속하지 않기</string>
     <string name="resume_off_line">YouTube 일일 한도 때문에 이 복사가 끝나기 전에 멈췄습니다.</string>

@@ -4835,7 +4835,7 @@
     <string name="whats_new_24_split_body">Araçlar › Yeni çalma listesi oluştur… › Böl: sanatçı ya da albüm başına bir liste, seçtiğin parçalar ya da eşit bölümler; bir şey oluşturulmadan önce önizlemeyle.</string>
     <string name="whats_new_24_chooser_title">Yeni servis seçimi</string>
     <string name="whats_new_24_chooser_body">Önce servis türü, sonra servis. Bir eşitlemede zaten bağlı bir hesap kullanılır, yeniden eklenmez.</string>
-    <string name="resume_pill">Kendiliğinden sürer</string>
+    <string name="resume_pill">Sürüyor</string>
     <string name="resume_line">YouTube\'un bugünkü sınırı doldu. Trackhop kopya bitene kadar kendiliğinden devam eder (sonraki: %1$s).</string>
     <string name="resume_stop">Kendiliğinden devam etme</string>
     <string name="resume_off_line">YouTube\'un günlük sınırı bu kopyayı bitmeden durdurdu.</string>

@@ -4845,7 +4845,7 @@
     <string name="whats_new_24_split_body">Tools › New playlist from… › Split: one playlist per artist or album, songs you pick, or equal parts, with a preview before anything is made.</string>
     <string name="whats_new_24_chooser_title">A new service chooser</string>
     <string name="whats_new_24_chooser_body">First the kind of service, then the service. In a sync, an account you already connected is used, not added again.</string>
-    <string name="resume_pill">Continues by itself</string>
+    <string name="resume_pill">Continues</string>
     <string name="resume_line">Today\'s YouTube limit is used up. Trackhop goes on by itself after %1$s, until the copy is done.</string>
     <string name="resume_stop">Don\'t continue by itself</string>
     <string name="resume_off_line">YouTube\'s daily limit stopped this copy before the end.</string>
