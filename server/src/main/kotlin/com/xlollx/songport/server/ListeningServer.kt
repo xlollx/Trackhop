@@ -43,11 +43,17 @@ internal object ServerListening {
         }
     }
 
-    /** The choices offered for a Wrapped: one Spotify, the official sign-in standing for both when both are connected. */
-    fun choices(env: Env): List<Pair<Listening.Source, MusicProvider>> {
-        val all = sources(env)
-        return if (all.any { it.first == Listening.Source.SPOTIFY }) all.filterNot { it.first == Listening.Source.SPOTIFY_WEB } else all
-    }
+    /**
+     * The music services connected whose library (playlists and liked songs) a Hopback can be made from, several
+     * together: every one, a service whose plays are read too ([Listening.libraryServices]).
+     */
+    fun libraries(env: Env): List<MusicProvider> = Listening.libraryServices(
+        Providers.connectors().filter { it.requiresAuth && it.category != com.xlollx.songport.providers.ServiceCatalog.Category.LISTENING && it.isConnected(env) },
+    )
+
+    /** The choices offered for a Hopback among [all]: one Spotify, the official sign-in standing for both when both are connected. As the app's wrappedChoices. */
+    fun choices(all: List<Pair<Listening.Source, MusicProvider>>): List<Pair<Listening.Source, MusicProvider>> =
+        if (all.any { it.first == Listening.Source.SPOTIFY }) all.filterNot { it.first == Listening.Source.SPOTIFY_WEB } else all
 
     /** A service's name as people know it: "Spotify (web)" is Spotify. */
     fun brand(p: MusicProvider): String = com.xlollx.songport.sync.Wrapped.brandName(p.familyName)
@@ -63,8 +69,10 @@ internal object ServerListening {
     /**
      * What [p] ([s]'s connector) says the user listened to in [period]. Blocking calls behind
      * suspensions; throws [Listening.MissingScope], [Listening.Unavailable] or the service's error.
+     * A personal server's songs are read up to [songs], all those played where they are fewer; [onSongs] gets how many
+     * were found so far.
      */
-    suspend fun read(env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period): Listening.Report = Listening.logged(env, s, period) { when (s) {
+    suspend fun read(env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period, songs: Int = Listening.MAX_PLAYED, onSongs: (Int) -> Unit = {}): Listening.Report = Listening.logged(env, s, period) { when (s) {
         Listening.Source.LASTFM -> (p as LastFmProvider).listening(env, period)
         Listening.Source.LISTENBRAINZ -> (p as ListenBrainzProvider).listening(env, period)
         // One Spotify for the user: the official sign-in first; when it gives nothing, the web player's, where connected.
@@ -79,7 +87,7 @@ internal object ServerListening {
         Listening.Source.APPLE -> (p as com.xlollx.songport.providers.AppleMusicProvider).listening(env, period)
         Listening.Source.TIDAL -> (p as TidalProvider).listening(env, period)
         Listening.Source.SUBSONIC, Listening.Source.JELLYFIN, Listening.Source.EMBY,
-        Listening.Source.PLEX, Listening.Source.LYRION -> Listening.fromCounts((p as PlayCounts).topPlays(env))
+        Listening.Source.PLEX, Listening.Source.LYRION -> Listening.fromCounts((p as PlayCounts).topPlays(env, songs, onSongs))
         Listening.Source.YTM -> Listening.fromHistory(p.tracks(env, MusicProvider.RECENT_ID)).let { r ->
             r.copy(tracks = r.tracks.map { it.copy(cover = DeezerCatalog.ownCover(it.track.id, p.serviceId).lastOrNull()) })
         }
@@ -94,12 +102,12 @@ internal object ServerListening {
     private val kept = ConcurrentHashMap<String, Kept>()
     private const val TTL_MS = 10 * 60_000L
 
-    /** [read], kept ten minutes per user, source and period: a poster made again does not ask the service again. */
+    /** [read] (the top songs only, enough for a poster), kept ten minutes per user, source and period: a poster made again does not ask the service again. */
     suspend fun cached(env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period, fresh: Boolean = false): Listening.Report {
         val k = "${(env as? ServerEnv)?.owner.orEmpty()}|${s.name}|${p.id}|${period.key}"
         val now = System.currentTimeMillis()
         if (kept.size > 500) kept.entries.removeIf { now - it.value.at >= TTL_MS }
         kept[k]?.takeIf { !fresh && now - it.at < TTL_MS }?.let { return it.report }
-        return read(env, s, p, period).also { kept[k] = Kept(now, it) }
+        return read(env, s, p, period, Listening.TOP).also { kept[k] = Kept(now, it) }
     }
 }

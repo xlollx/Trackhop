@@ -15,6 +15,9 @@ export const dayNumber = (year, month, day) => Math.round(Date.UTC(year, month, 
 /** The parts of the day, by their first and last hour: morning, afternoon, evening, night. */
 export const PARTS = [[5, 11], [12, 17], [18, 22], [23, 4]];
 
+/** The choices of the years' tabs: each year, and 'all' where there is more than one. */
+export const yearChoices = (years) => [...years.map(String), ...(years.length > 1 ? ['all'] : [])];
+
 class Bucket {
   /** [year] is the calendar year whose days are kept, or null for the bucket of all the years. */
   constructor(year = null) {
@@ -208,9 +211,18 @@ export class Listening {
       const at = fb.first[0];
       firstSong = { title: fb.first[1], artist: fb.first[2], day: fb.jan1 + Math.floor(at / 1440), hour: Math.floor(at / 60) % 24, minute: at % 60 };
     }
+    // New this year: the artists most listened to who appear in no earlier year of the history (none for its first year).
+    let discoveries = [];
+    const earlier = year == null ? [] : list.filter((y) => y < year);
+    if (earlier.length) {
+      const known = new Set();
+      for (const y of earlier) for (const name of this.years.get(y).artists.keys()) known.add(name.toLowerCase());
+      discoveries = artists.filter(([name]) => !known.has(name.toLowerCase())).slice(0, 3).map(([name]) => name);
+    }
     return {
       year,
       durations: byTime,
+      discoveries,
       minutes: Math.round(b.ms / 60000),
       plays: b.plays,
       songs: songs.length,

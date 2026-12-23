@@ -52,6 +52,8 @@ class ServerSyncs(address: String, private val token: String) {
             OLD,
             /** Refused, in the server's words ([detail]). */
             REFUSED,
+            /** Not allowed for this token (403): the admin's to change. */
+            FORBIDDEN,
             /** Not found there (a sync deleted on the server). */
             GONE,
             /** An answer that is not what the API gives. */
@@ -85,6 +87,7 @@ class ServerSyncs(address: String, private val token: String) {
         val said = ((r.body as? JsonObject)?.get("error") as? JsonPrimitive)?.contentOrNull?.take(300).orEmpty()
         throw when (r.code) {
             401 -> Failure(Failure.Kind.TOKEN, said)
+            403 -> Failure(Failure.Kind.FORBIDDEN, said)
             404 -> if (said.startsWith("Unknown call")) Failure(Failure.Kind.OLD, said) else Failure(Failure.Kind.GONE, said)
             else -> Failure(Failure.Kind.REFUSED, said.ifEmpty { "HTTP ${r.code}" })
         }
@@ -92,6 +95,12 @@ class ServerSyncs(address: String, private val token: String) {
 
     /** The server's services: which are connected there. */
     suspend fun services(): List<Service> = parseServices(call("GET", "services"))
+
+    /** The server's settings, as it answers (see [WantedServerSettings.parse]). */
+    suspend fun settings(): JsonElement = call("GET", "settings")
+
+    /** Changes the server's settings with [body] (PATCH /settings); the admin's, 403 otherwise. */
+    suspend fun changeSettings(body: JsonObject) { call("PATCH", "settings", body) }
 
     /** Every sync of the server, with its last result. */
     suspend fun syncs(): List<Sync> = parseSyncs(call("GET", "syncs"))
@@ -184,6 +193,8 @@ class ServerSyncs(address: String, private val token: String) {
     data class Run(
         val id: String, val started: Long, val ok: Boolean, val error: String?,
         val added: Int, val removed: Int, val notFound: Int, val toCheck: Int,
+        /** Songs the target found and refused when they were added: not among [notFound], to fix all the same. */
+        val rejected: Int = 0,
     )
 
     /** A sync of the server, as its list says. */
@@ -198,7 +209,14 @@ class ServerSyncs(address: String, private val token: String) {
 
     data class ReviewTrack(val id: String, val artist: String, val title: String)
     data class ReviewMatch(val source: ReviewTrack, val match: ReviewTrack)
-    data class Review(val notFound: List<ReviewTrack>, val toCheck: List<ReviewMatch>)
+    /**
+     * A run's review. Among [notFound], [rejected] are the songs [rejectedBy] (the target's service) found
+     * and refused when they were added, by id with its answer; a server older than that says none.
+     */
+    data class Review(
+        val notFound: List<ReviewTrack>, val toCheck: List<ReviewMatch>,
+        val rejected: Map<String, String> = emptyMap(), val rejectedBy: String? = null,
+    )
 
     companion object {
         private val JSON = "application/json".toMediaType()
@@ -238,7 +256,7 @@ class ServerSyncs(address: String, private val token: String) {
         private fun run(e: JsonElement?): Run? {
             val o = e as? JsonObject ?: return null
             val id = o.idOrNull("id") ?: return null
-            return Run(id, o.time("started") ?: 0, o.flag("ok"), o.textOrNull("error"), o.count("added"), o.count("removed"), o.count("notFound"), o.count("toCheck"))
+            return Run(id, o.time("started") ?: 0, o.flag("ok"), o.textOrNull("error"), o.count("added"), o.count("removed"), o.count("notFound"), o.count("toCheck"), o.count("rejected"))
         }
 
         /** The server's GET /syncs, the entries that are not a sync left out. */
@@ -272,9 +290,15 @@ class ServerSyncs(address: String, private val token: String) {
 
         fun parseReview(e: JsonElement?): Review {
             val o = e as? JsonObject ?: throw Failure(Failure.Kind.ODD, "not a review")
+            // The songs refused when added, with the service's answer: only with the service that refused them.
+            val by = o.textOrNull("rejectedBy")?.takeIf { it.isNotBlank() }
+            val rejected = if (by == null) emptyMap() else (o["rejectedTracks"] as? JsonArray).orEmpty().mapNotNull { r ->
+                track((r as? JsonObject)?.get("track"))?.let { t -> t.id to r.textOrNull("reason").orEmpty() }
+            }.toMap()
             return Review(
                 (o["notFound"] as? JsonArray).orEmpty().mapNotNull { track(it) },
                 (o["toCheck"] as? JsonArray).orEmpty().mapNotNull { m -> (m as? JsonObject)?.let { mo -> track(mo["source"])?.let { s -> track(mo["match"])?.let { ReviewMatch(s, it) } } } },
+                rejected, by.takeIf { rejected.isNotEmpty() },
             )
         }
     }
@@ -372,7 +396,7 @@ object HandOver {
      */
     fun groupIds(members: List<Nway.Member>, made: List<ServerSyncs.MadeMember>, connectors: Map<String, String> = emptyMap()): Map<String, String> = buildMap {
         for (m in members) {
-            val same = made.filter { FileStore.family(it.service) == FileStore.family(m.playlist.provider) && it.playlistId == m.playlist.playlistId }
+            val same = made.filter { FileStore.service(it.service) == FileStore.service(m.playlist.provider) && it.playlistId == m.playlist.playlistId }
             // Two accounts of one service can each have a playlist of that id: then only the one the body
             // named for it there, or the one of this very account, else none (the handover is refused as
             // not made whole, never crossed).
@@ -402,8 +426,9 @@ object HandOver {
     fun pick(provider: String, services: List<ServerSyncs.Service>): String? {
         val connected = services.filter { it.connected }
         connected.firstOrNull { it.id == provider }?.let { return it.id }
-        val family = FileStore.family(provider)
-        return connected.filter { FileStore.family(it.id) == family }.sortedBy { if ('@' in it.id) 1 else 0 }.firstOrNull()?.id
+        // By the service, not the family: the accounts of a server are numbered by each device its own way.
+        val service = FileStore.service(provider)
+        return connected.filter { FileStore.service(it.id) == service }.sortedBy { if ('@' in it.id) 1 else 0 }.firstOrNull()?.id
     }
 
     /**
@@ -463,6 +488,6 @@ object HandOver {
      */
     fun sameAs(job: SyncJob, s: ServerSyncs.Sync): Boolean =
         job.source.playlistId != null && job.target.playlistId != null &&
-            FileStore.family(job.source.provider) == FileStore.family(s.source.service) && job.source.playlistId == s.source.playlistId &&
-            FileStore.family(job.target.provider) == FileStore.family(s.target.service) && job.target.playlistId == s.target.playlistId
+            FileStore.service(job.source.provider) == FileStore.service(s.source.service) && job.source.playlistId == s.source.playlistId &&
+            FileStore.service(job.target.provider) == FileStore.service(s.target.service) && job.target.playlistId == s.target.playlistId
 }

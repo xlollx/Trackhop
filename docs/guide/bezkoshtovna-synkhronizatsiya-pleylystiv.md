@@ -3,6 +3,7 @@ title: Безплатна синхронізація плейлистів між
 description: Синхронізуйте плейлисти безплатно між Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Navidrome, Jellyfin і Plex. Без підписки, обмежень на кількість треків і облікового запису. Відкритий код, підтримка Android, Windows, macOS, Linux і Docker.
 lang: uk
 i18n: transfer
+faq: transfer
 ---
 
 # Безплатна синхронізація плейлистів без прихованих умов

@@ -24,7 +24,9 @@ import java.util.concurrent.TimeUnit
  * - GET playlist/get (extra=tracks): a playlist's tracks, each with its `playlist_track_id`;
  * - GET favorite/getUserFavorites (type=tracks): the favourite tracks, Trackhop's liked songs;
  * - GET catalog/search: tracks (and albums) for a text, an ISRC included;
+ * - GET track/get: one track by id ([offer]; seen in the open-source clients, not in that session);
  * - GET album/get (extra=track_ids): an album's tracks;
+ * - GET artist/get (extra=albums): an artist's albums ([editions]; from the open-source clients, not seen);
  * - POST playlist/create, addTracks, deleteTracks, update, delete; favorite/create, delete.
  * The POST bodies were not recorded: their fields are in [Form], in one place.
  * Only a few calls are signed (request_ts, request_sig: user/tracking, search/report): none used here.
@@ -35,7 +37,7 @@ class QobuzWebClient(private val host: WebHost) {
 
     private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).withHook().build()
 
-    private fun token(): String = host.get(TOKEN) ?: throw BridgeException("not connected")
+    private fun token(): String = host.get(TOKEN) ?: throw Failed("not connected", 401)
 
     /** The app id the player was seen with; the one it had on 04/11/2026 until then. */
     private fun appId(): String = host.get(APP_ID)?.takeIf { it.isNotBlank() } ?: DEFAULT_APP_ID
@@ -57,6 +59,14 @@ class QobuzWebClient(private val host: WebHost) {
     private class SessionRefused : Exception(EXPIRED)
 
     /**
+     * A call Qobuz did not answer, in its words where it gave some (the message, as always), with
+     * [status]: the HTTP status, or the API's own `code` when a 200 says it failed; 401 for a session
+     * ended. A lookup tells a track not found by it ([offer]); a sync ends its lookups on a session
+     * ended, a limit (429) or Qobuz down (5xx).
+     */
+    class Failed(message: String, val status: Int) : BridgeException(message)
+
+    /**
      * [make]'s request, read. A refused session (401) is renewed once without the person
      * ([WebHost.renewSession]: the player's own session, read again in a hidden page) and the call
      * made again with the new one; refused again, or not renewed, it is [EXPIRED]: sign in again.
@@ -67,13 +77,13 @@ class QobuzWebClient(private val host: WebHost) {
         try {
             return read(make())
         } catch (e: SessionRefused) {
-            if (sent == null || !host.renewSession(sent)) throw BridgeException(EXPIRED)
+            if (sent == null || !host.renewSession(sent)) throw Failed(EXPIRED, 401)
         }
         return try {
             read(make()).also { BridgeNet.log("qobuz", "session refused (401); access renewed and the call made again: ok") }
         } catch (e: SessionRefused) {
             BridgeNet.log("qobuz", "session refused (401); access renewed and the call made again: refused again")
-            throw BridgeException(EXPIRED)
+            throw Failed(EXPIRED, 401)
         }
     }
 
@@ -81,7 +91,7 @@ class QobuzWebClient(private val host: WebHost) {
         pace()
         val (code, body, server) = http.newCall(req).execute().use { Triple(it.code, it.body?.string().orEmpty(), it.header("Server")) }
         if (code == 401) throw SessionRefused()
-        if (code == 429) throw BridgeException("Qobuz asks to slow down (429): try again in a few minutes")
+        if (code == 429) throw Failed("Qobuz asks to slow down (429): try again in a few minutes", 429)
         val j = runCatching { parseJson(body) }.getOrNull()
         // The API's own word for a refused session, whatever the HTTP status it came with.
         if (problemIn(j) == EXPIRED) throw SessionRefused()
@@ -90,9 +100,9 @@ class QobuzWebClient(private val host: WebHost) {
             val page = body.replace(Regex("<[^>]*>"), " ").replace(Regex("\\s+"), " ").trim().take(80)
             throw Refused("Qobuz HTTP 403 (" + listOfNotNull(server?.let { "server $it" }, page.takeIf { it.isNotEmpty() }).joinToString(": ").ifEmpty { "empty answer" } + ")")
         }
-        if (code !in 200..299) throw BridgeException(problemIn(j) ?: "Qobuz HTTP $code")
+        if (code !in 200..299) throw Failed(problemIn(j) ?: "Qobuz HTTP $code", code)
         if (j == null) throw BridgeException("Qobuz answered something that is not JSON")
-        problemIn(j)?.let { throw BridgeException(it) }
+        problemIn(j)?.let { throw Failed(it, j["code"].num?.toInt() ?: 0) }
         return j
     }
 
@@ -117,19 +127,29 @@ class QobuzWebClient(private val host: WebHost) {
     }
 
     /** Every item of a paged listing ({limit, offset, total, items}), the listing found by [section] in each answer. */
-    private fun all(path: String, params: Map<String, String>, section: (JsonElement) -> JsonElement?, first: JsonElement? = null): List<JsonElement> {
+    private fun all(path: String, params: Map<String, String>, section: (JsonElement) -> JsonElement?, first: JsonElement? = null): List<JsonElement> =
+        counted(path, params, section, first).first
+
+    /**
+     * [all], with the total the last page gave (null when none did). Each page starts where the items
+     * read so far end, whatever it held: a short page does not end the listing while the total says
+     * more; an empty one does, as does a page with no total (then only the first is read).
+     */
+    private fun counted(path: String, params: Map<String, String>, section: (JsonElement) -> JsonElement?, first: JsonElement? = null): Pair<List<JsonElement>, Int?> {
         val out = ArrayList<JsonElement>()
         var page = first ?: get(path, params + mapOf("offset" to "0", "limit" to "$PAGE"))
         var n = 0
+        var said: Int? = null
         while (true) {
             val s = section(page)
             val items = s["items"].arr
             out += items
+            said = s["total"].num?.toInt() ?: said
             val total = s["total"].num?.toInt() ?: out.size
             if (items.isEmpty() || out.size >= total || ++n >= MAX_PAGES) break
             page = get(path, params + mapOf("offset" to "${out.size}", "limit" to "$PAGE"))
         }
-        return out
+        return out to said
     }
 
     // ---- reading
@@ -176,8 +196,23 @@ class QobuzWebClient(private val host: WebHost) {
         return out
     }
 
-    fun liked(): List<TrackDto> =
-        all("favorite/getUserFavorites", mapOf("type" to "tracks"), { it["tracks"] }).mapNotNull { parseTrack(it) }
+    fun liked(): List<TrackDto> = favourites().tracks
+
+    /**
+     * The favourite tracks, Trackhop's liked songs, with what Qobuz counts ([Favourites.total],
+     * `tracks.total`) and the entries it gave that cannot be read ([Favourites.skipped]): no id or no
+     * title. A whole listing is the tracks and the skipped entries together.
+     */
+    fun favourites(): Favourites {
+        val (items, total) = counted("favorite/getUserFavorites", mapOf("type" to "tracks"), { it["tracks"] })
+        val tracks = ArrayList<TrackDto>()
+        val skipped = ArrayList<TrackDto>()
+        for (item in items) parseTrack(item)?.let { tracks += it } ?: run { skipped += unreadable(item) }
+        return Favourites(tracks, total, skipped)
+    }
+
+    /** See [favourites]. */
+    class Favourites(val tracks: List<TrackDto>, val total: Int?, val skipped: List<TrackDto>)
 
     /**
      * The catalogue's tracks: by ISRC first when there is one (the search takes the code as its text;
@@ -195,8 +230,78 @@ class QobuzWebClient(private val host: WebHost) {
     private fun searchTracks(query: String, max: Int): List<TrackDto> =
         parseSearch(get("catalog/search", mapOf("query" to query, "offset" to "0", "limit" to "$max"), signed = false)).take(max)
 
+    /**
+     * Qobuz's word now on the track [trackId], by its own lookup of one track (GET track/get, not
+     * signed: the session and the app id go along, as with every read here), for a sync that finds a
+     * favourite gone from the list: see [offerIn]. Not found ([GONE]: 404, or 410 and 451 should
+     * Qobuz ever say them) is [Offered.UNAVAILABLE]. Asked once: the site turning the call away (a 403
+     * that is not the API's, which a listing asks again after a wait, see [get]) fails at once, as
+     * Qobuz unavailable for now (503), and the sync looks the track up on its next run.
+     */
+    fun offer(trackId: String): Offered {
+        val j = try {
+            exchange { request("track/get", mapOf("track_id" to trackId)).get().build() }
+        } catch (e: Refused) {
+            throw Failed("${e.message}: Qobuz's site refused the lookup, the next sync looks again", 503)
+        } catch (e: Failed) {
+            if (e.status in GONE) return Offered.UNAVAILABLE
+            throw e
+        }
+        return offerIn(j) ?: throw BridgeException("Qobuz: no track in the answer for $trackId")
+    }
+
+    /** A track as Qobuz's lookup finds it ([offer]). */
+    enum class Offered { PLAYABLE, UNAVAILABLE, UNKNOWN }
+
     /** An album's tracks, with the album's title and artist where the tracks leave them out. */
     fun album(albumId: String): List<TrackDto> = parseAlbum(get("album/get", mapOf("album_id" to albumId, "extra" to "track_ids")))
+
+    /**
+     * Albums that may hold the songs of an album under other ids (18/12/2026: Architects' "the
+     * classic symptoms of a broken spirit", whose tracks the catalogue's search gives only under the
+     * ids of an edition Qobuz does not offer in the account's country, refused when added; the
+     * edition it plays never comes up in a track search). Each as an album row ([TrackDto.kind]
+     * "album": its id, title, artist, year, [TrackDto.available] its `streamable`), from:
+     * - the albums a catalog/search for [query] lists next to its tracks (`albums.items`);
+     * - where [trackId] (a refused track) is given, the albums of its artist (artist/get,
+     *   extra=albums); that track's own album (track/get says which) comes last.
+     * NOT VERIFIED against a recorded session: the player was seen calling catalog/search, but its
+     * `albums` part was not read then; artist/get with extra=albums is what the open-source clients
+     * call. Either part failing or answering nothing leaves the other's; both failing, the search's
+     * error is thrown. All the rows go back: the caller keeps what matches (few albums are read) and
+     * reads it with [album].
+     */
+    fun editions(query: String, trackId: String? = null): Editions {
+        val lost = trackId?.let { id -> runCatching { get("track/get", mapOf("track_id" to id)) } }
+        val j = lost?.getOrNull()
+        val own = j["album"]["id"].str
+        val artistId = (j["album"]["artist"]["id"].num ?: j["performer"]["id"].num)?.toString()
+        val out = LinkedHashMap<String, TrackDto>()
+        fun take(items: JsonElement?): Int = items.arr.mapNotNull { parseAlbumRow(it) }.onEach { out.putIfAbsent(it.id, it) }.size
+        val searched = if (query.isBlank()) null else runCatching {
+            take(get("catalog/search", mapOf("query" to query, "offset" to "0", "limit" to "10"), signed = false)["albums"]["items"])
+        }
+        val byArtist = if (artistId == null) null else runCatching {
+            take(get("artist/get", mapOf("artist_id" to artistId, "extra" to "albums", "offset" to "0", "limit" to "100"))["albums"]["items"])
+        }
+        if (out.isEmpty()) searched?.exceptionOrNull()?.let { throw it }
+        // The refused track's own album last, not left out: Qobuz may list the song there under a
+        // playable id too (the refused id itself the caller never takes).
+        val rows = out.values.partition { it.id != own }.let { (others, mine) -> others + mine }
+        fun said(r: Result<Int>?) = when { r == null -> "not asked"; r.isSuccess -> "${r.getOrNull()} albums"; else -> "failed (${r.exceptionOrNull()?.message?.take(60)})" }
+        val said = "refused track " + when {
+            lost == null -> "not given"
+            j == null -> "not read (${lost.exceptionOrNull()?.message?.take(60)})"
+            else -> "on album ${own ?: "?"}, artist ${artistId ?: "?"}"
+        } + "; search: ${said(searched)}; artist's albums: ${said(byArtist)}"
+        return Editions(rows, said, own)
+    }
+
+    /**
+     * [editions]' answer: the album rows, the refused track's own album last, what each step gave
+     * (for the log), and that own album's id ([own], null when not read), read last by the app too.
+     */
+    class Editions(val albums: List<TrackDto>, val said: String, val own: String? = null)
 
     /** Checks the session: reads the playlists; the account name, when the answer gives one. */
     fun probe(): String = accountIn(get("playlist/getUserPlaylists", mapOf("offset" to "0", "limit" to "50"))) ?: host.account() ?: "Qobuz"
@@ -280,6 +385,8 @@ class QobuzWebClient(private val host: WebHost) {
         private const val FIND_PAGE = 50
         private const val CHUNK = 50
         private const val MAX_PAGES = 100
+        /** The statuses of a track that is not there ([offer]). */
+        private val GONE = setOf(404, 410, 451)
         const val TOKEN = "userAuthToken"; const val APP_ID = "appId"
         const val EXPIRED = "the Qobuz session has ended: sign in again"
 
@@ -374,7 +481,51 @@ class QobuzWebClient(private val host: WebHost) {
             )
         }
 
+        /** An entry [parseTrack] cannot read (no id or no title), with what it has: to be named, never synced. */
+        fun unreadable(j: JsonElement?): TrackDto = TrackDto(
+            id = j["id"].str?.trim().orEmpty(), title = j["title"].str?.trim().orEmpty(),
+            artists = listOfNotNull((j["performer"]["name"].str ?: j["album"]["artist"]["name"].str)?.trim()?.takeIf { it.isNotEmpty() }),
+            album = j["album"]["title"].str?.trim().orEmpty(),
+        )
+
         fun parseSearch(j: JsonElement?): List<TrackDto> = j["tracks"]["items"].arr.mapNotNull { parseTrack(it) }
+
+        /**
+         * What a track/get answer [j] says of its track: [Offered.UNAVAILABLE] where Qobuz no longer
+         * shows it (`displayable` false) or does not stream it (`streamable` false); [Offered.PLAYABLE]
+         * where it streams it; [Offered.UNKNOWN] where the answer does not say (`streamable` missing or
+         * not a yes or no). Buying it (`purchasable`) or its sample (`previewable`, `sampleable`) is not
+         * playing it. Null when [j] is no track (no id). The flags are those of the catalogue's tracks
+         * in its listings ([parseTrack] reads `streamable` too); this answer was not recorded.
+         */
+        fun offerIn(j: JsonElement?): Offered? {
+            if (j["id"].str.isNullOrBlank()) return null
+            if (j["displayable"].bool == false) return Offered.UNAVAILABLE
+            return when (j["streamable"].bool) {
+                true -> Offered.PLAYABLE
+                false -> Offered.UNAVAILABLE
+                null -> Offered.UNKNOWN
+            }
+        }
+
+        /**
+         * An album of a search or an artist's discography as a row ([TrackDto.kind] "album"): its id,
+         * its title (with its version, "Deluxe", in brackets), its artist, year and length, and
+         * whether Qobuz streams it ([TrackDto.available], its `streamable`). Null without id or title.
+         */
+        fun parseAlbumRow(j: JsonElement?): TrackDto? {
+            val id = j["id"].str?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+            val base = j["title"].str?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+            val version = j["version"].str?.trim()?.takeIf { it.isNotEmpty() && !base.contains(it.trim('(', ')'), ignoreCase = true) }
+            return TrackDto(
+                id = id, title = if (version == null) base else "$base ($version)",
+                artists = listOfNotNull(j["artist"]["name"].str?.trim()?.takeIf { it.isNotEmpty() }),
+                durationMs = (j["duration"].num ?: 0) * 1000,
+                kind = "album",
+                year = j["release_date_original"].str?.take(4)?.toIntOrNull()?.takeIf { it in 1000..2999 },
+                available = j["streamable"].bool,
+            )
+        }
 
         fun parseAlbum(j: JsonElement?): List<TrackDto> {
             val year = j["release_date_original"].str?.take(4)?.toIntOrNull()

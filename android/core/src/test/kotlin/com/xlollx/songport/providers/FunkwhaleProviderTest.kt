@@ -183,7 +183,7 @@ class FunkwhaleProviderTest {
         assertFalse(p.supportsAlbums); assertFalse(p.supportsArtists)
         assertNull(RatingWriter.of(p))
         assertEquals(LyricsSupport.NONE, p.lyricsSupport)
-        assertTrue(p.topPlays(ctx).isEmpty())
+        assertTrue(p.topPlays(ctx).plays.isEmpty())
         assertNull(p.lastScan(ctx))
         assertTrue(requests.isEmpty())
         assertEquals("login_hint_funkwhale", p.loginForm.hintName)

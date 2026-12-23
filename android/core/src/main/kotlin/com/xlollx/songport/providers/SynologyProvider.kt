@@ -43,6 +43,7 @@ class SynologyProvider(override val slot: String = "") : CredentialsProvider() {
     override val loginForm = LoginForm(needsUrl = true, needsUser = true, needsSecret = true, hintName = "login_hint_synology")
     override val removesSingleEntry: Boolean get() = true
     override val canReorder: Boolean get() = true
+    override val reorderWritesWhole: Boolean get() = true
 
     // ---- the API -----------------------------------------------------------------------------
 

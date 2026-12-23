@@ -22,8 +22,6 @@ import com.xlollx.songport.R
 
 /** How a sync card wears its theme (drawn by [themeCard] and the card's leading picture). */
 enum class CardDeco {
-    /** The card tinted with the sync's colour, its logos as they are (Default). */
-    TINT,
     /** A plain grouped card; the colour fills the icon square (Classic). */
     TILE,
     /** Brushed aluminium with an anodised strip in the sync's colour (Satin). */
@@ -35,7 +33,7 @@ enum class CardDeco {
 }
 
 /** How a sync's progress is drawn. */
-enum class ProgressStyle { WAVE, BAR, GROOVE, RING, TUNER }
+enum class ProgressStyle { BAR, GROOVE, RING, TUNER }
 
 /** The texture a theme paints on its surfaces ([themeSurface]); [NONE] for the flat themes. */
 enum class Material { NONE, BRUSHED, VINYL, WALNUT }
@@ -87,7 +85,7 @@ class Wood(val a: Color, val b: Color, val c: Color, val grainD: Color, val grai
  * A theme's own colours beyond Material's, in one mode: its card's stops, its switch, its main
  * action and selections (knobs), and the material's fine lines. Transparent where unused.
  */
-class Tokens(
+data class Tokens(
     /** The card: its top stop and [card], the stop the colour rule checks against. */
     val cardTop: Color,
     val card: Color,
@@ -143,12 +141,10 @@ class ThemeSpec(
     val shapes: Shapes,
     val typography: Typography,
     val material: Material = Material.NONE,
-    val cardDeco: CardDeco = CardDeco.TINT,
-    val progress: ProgressStyle = ProgressStyle.WAVE,
+    val cardDeco: CardDeco,
+    val progress: ProgressStyle,
     /** The tab bar: floating pill (true) or full width along the bottom (Classic). */
     val floatingBar: Boolean = true,
-    /** A sync's colour washes its card unless the user says otherwise ("Fill cards with sync colour"). */
-    val fillCardsByDefault: Boolean = false,
     /** Walnut: the header and the bars in wood. */
     val woodBars: Boolean = false,
 ) {
@@ -156,38 +152,36 @@ class ThemeSpec(
     fun tokens(dark: Boolean) = if (dark) darkTokens else lightTokens
 }
 
-/** What the app is drawn in right now: the style, the mode and the two Appearance switches. */
-class ThemeLook(val spec: ThemeSpec, val dark: Boolean, val texture: Boolean, val fillCards: Boolean) {
-    val tokens: Tokens get() = spec.tokens(dark)
+/**
+ * What the app is drawn in right now: the style, the mode and the two Appearance switches. [scheme]
+ * and [tokens]: the style's, with the wallpaper's accents where they are on ([WallpaperAccents]);
+ * [wallpaper] is then the accent Vinyl prints the record's label behind the page in.
+ */
+class ThemeLook(
+    val spec: ThemeSpec, val dark: Boolean, val texture: Boolean, val fillCards: Boolean,
+    val scheme: ColorScheme = spec.scheme(dark), val tokens: Tokens = spec.tokens(dark), val wallpaper: Color? = null,
+) {
     /** The material, or none where "Material texture" is off. */
     val material: Material get() = if (texture) spec.material else Material.NONE
-    val isDefault: Boolean get() = spec === ThemeStyle.Default
 }
 
-val LocalThemeLook = staticCompositionLocalOf { ThemeLook(ThemeStyle.Default, dark = false, texture = true, fillCards = true) }
+val LocalThemeLook = staticCompositionLocalOf { ThemeLook(ThemeStyle.Vinyl, dark = false, texture = true, fillCards = false) }
 
-/** The style being drawn (Default included). */
+/** The style being drawn. */
 val LocalThemeStyle: ThemeSpec @Composable @ReadOnlyComposable get() = LocalThemeLook.current.spec
 
 object ThemeStyle {
-    const val DEFAULT = "default"
+    /** Every style, in the order the picker shows them: Vinyl, the default, first. */
+    val all: List<ThemeSpec> by lazy { listOf(Vinyl, Classic, Satin, Walnut) }
 
-    /** Every style, in the order the picker shows them. */
-    val all: List<ThemeSpec> by lazy { listOf(Default, Classic, Satin, Vinyl, Walnut) }
+    /** The default style. */
+    val default: ThemeSpec get() = Vinyl
 
-    /** The style for a stored key; Default for any key this version does not know. */
-    fun of(key: String?): ThemeSpec = all.firstOrNull { it.key == key } ?: Default
-
-    val Default: ThemeSpec by lazy {
-        ThemeSpec(
-            DEFAULT, R.string.settings_theme_style_default, R.string.theme_style_default_desc,
-            LightScheme, DarkScheme,
-            Tokens(cardTop = Color(0xFFF6F2FC), card = Color(0xFFF6F2FC), rule = AccentRule(1f, 0.85f, 0.45f, false), fillTint = 0.12f),
-            Tokens(cardTop = Color(0xFF1D1B20), card = Color(0xFF1D1B20), rule = AccentRule(1f, 0.85f, 0.68f, true), fillTint = 0.18f),
-            AppShapes, AppTypography,
-            fillCardsByDefault = true,
-        )
-    }
+    /**
+     * The style for a stored key ([com.xlollx.songport.data.Looks.key]): Vinyl for the old default
+     * theme's key ("default"), an empty one or any this version does not know.
+     */
+    fun of(key: String?): ThemeSpec = com.xlollx.songport.data.Looks.key(key).let { k -> all.first { it.key == k } }
 
     val Classic: ThemeSpec by lazy {
         ThemeSpec(

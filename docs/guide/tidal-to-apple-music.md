@@ -1,6 +1,7 @@
 ---
 title: Transfer TIDAL playlists to Apple Music
 description: Copy TIDAL playlists and favourite tracks to Apple Music with exact ISRC matching, and keep them in sync. On Android, free and open source.
+faq: transfer
 ---
 
 # Transfer TIDAL playlists to Apple Music

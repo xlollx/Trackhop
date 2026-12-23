@@ -47,6 +47,7 @@ object ServerLink {
         ServerSyncs.Failure.Kind.UNREACHABLE -> (e as ServerSyncs.Failure).bothDown?.let { com.xlollx.songport.ui.bothDownText(ctx, it) } ?: ctx.getString(R.string.server_err_unreachable)
         ServerSyncs.Failure.Kind.TOKEN -> ctx.getString(R.string.server_err_token, ctx.getString(R.string.server_locks_title))
         ServerSyncs.Failure.Kind.OLD -> ctx.getString(R.string.server_locks_old)
+        ServerSyncs.Failure.Kind.FORBIDDEN -> ctx.getString(R.string.wanted_server_admin_only)
         ServerSyncs.Failure.Kind.GONE -> ctx.getString(R.string.server_err_gone)
         ServerSyncs.Failure.Kind.REFUSED -> ctx.getString(R.string.server_locks_refused, (e as ServerSyncs.Failure).detail)
         ServerSyncs.Failure.Kind.ODD, null -> ctx.getString(R.string.server_err_odd)

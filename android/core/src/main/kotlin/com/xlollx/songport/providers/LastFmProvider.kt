@@ -300,15 +300,24 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
     override suspend fun playlists(ctx: Env): List<Playlist> =
         listOf(Playlist(TOP_MONTH_ID, ctx.text("lastfm_top_month"), ownedByMe = false, description = ctx.text("lastfm_top_month_desc")))
 
-    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = read(ctx, web = {
-        val user = creds(ctx).userName
-        when (playlistId) {
-            TOP_MONTH_ID -> LastFmWeb.topTracks(ctx, this, user, "1month", 100)
-            MusicProvider.LIKED_ID -> LastFmWeb.loved(ctx, this, user)
-            MusicProvider.RECENT_ID -> LastFmWeb.recent(ctx, this, user, 200)
-            else -> emptyList()
-        }
-    }) { apiTracks(ctx, playlistId) }
+    /** By playlist id, the rows the last listing from the public pages found and could not give ([leftOut]). */
+    private val short = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    override fun leftOut(playlistId: String): Int = short[playlistId] ?: 0
+
+    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+        // A list read through the API, or one that fails, says nothing of rows left out.
+        short.remove(playlistId)
+        return read(ctx, web = {
+            val user = creds(ctx).userName
+            when (playlistId) {
+                TOP_MONTH_ID -> LastFmWeb.topTracks(ctx, this, user, "1month", 100) { short[playlistId] = it }
+                MusicProvider.LIKED_ID -> LastFmWeb.loved(ctx, this, user) { short[playlistId] = it }
+                MusicProvider.RECENT_ID -> LastFmWeb.recent(ctx, this, user, 200)
+                else -> emptyList()
+            }
+        }) { apiTracks(ctx, playlistId) }
+    }
 
     private suspend fun apiTracks(ctx: Env, playlistId: String): List<Track> {
         if (playlistId != TOP_MONTH_ID) return super.tracks(ctx, playlistId)
@@ -342,7 +351,8 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         val span = period.days * 86_400L
         val plays = extra { Listening.lastFmTotal(call(ctx, mapOf("method" to "user.getrecenttracks", "user" to user, "from" to "${now - span}", "limit" to "1"))) } ?: 0
         val before = extra { Listening.lastFmBefore(call(ctx, mapOf("method" to "user.getweeklyartistchart", "user" to user, "from" to "${now - 2 * span}", "to" to "${now - span}"))) }
-        return Listening.Report(tracks, artists, totalTracks, totalArtists, plays, before)
+        // The plays are user.getrecenttracks' own count over the period: every scrobble, not the top songs' added up.
+        return Listening.Report(tracks, artists, totalTracks, totalArtists, plays, before, playsExact = plays > 0, countsExact = totalTracks > 0 && totalArtists > 0)
     }
 
     /**

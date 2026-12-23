@@ -72,11 +72,17 @@ class AnghamiBridgeProvider(override val slot: String = "") : MusicProvider, Web
         var offset: Int? = 0
         while (offset != null) {
             val b = call(ctx, "anghami.tracks", id, BridgePlugin.page(offset!!, MusicProvider.readsFresh()))
+            if (id == LIKED && offset == 0) likedRead = BridgePlugin.likedCount(b)
             out += parseJson(b.getString("json") ?: "[]").arr.mapNotNull { toTrack(it) }
             offset = if (b.containsKey("next")) b.getInt("next") else null
         }
         out
     }
+
+    /** What the last listing of Liked songs counted ([tracks]); null before one, from a Bridge before the count, or where the service gave none. */
+    @Volatile private var likedRead: LikedCount? = null
+
+    override suspend fun likedCount(ctx: Env): LikedCount? = likedRead
 
     override fun webSearchUrl(ctx: Env, query: String): String = "https://play.anghami.com/search/" + Uri.encode(query)
 

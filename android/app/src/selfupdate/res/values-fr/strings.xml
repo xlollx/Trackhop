@@ -14,6 +14,8 @@
     <string name="self_update_downloading_pct">Téléchargement… %1$d %%</string>
     <string name="self_update_checking">Vérification…</string>
     <string name="self_update_installing">Ouverture de l’installateur…</string>
+    <string name="self_update_handed">Android l\'installe en ce moment. Dans quelques secondes, Trackhop se ferme : rouvre-le pour utiliser la nouvelle version.</string>
+    <string name="self_update_installing_now">Installation…</string>
     <string name="self_update_checked">Vérifié : SHA-256 et signature</string>
     <string name="self_update_try_again">Réessayer</string>
 </resources>

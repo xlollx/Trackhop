@@ -1,6 +1,6 @@
 ---
 title: YouTube Music with your own Google key, step by step (and every error fixed)
-description: Create the free Google key Trackhop's official YouTube route needs, in about three minutes with Google's Personal mode, with every click spelled out, and fix "Access blocked: has not completed the Google verification process", "Google hasn't verified this app", redirect_uri_mismatch, invalid_client and being signed out every week.
+description: 'Create the free Google key Trackhop''s official YouTube route needs, in about three minutes with Google''s Personal mode, with every click spelled out, and fix "Access blocked: has not completed the Google verification process", "Google hasn''t verified this app", redirect_uri_mismatch, invalid_client and being signed out every week.'
 ---
 
 # YouTube Music with your own Google key

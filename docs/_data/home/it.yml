@@ -80,16 +80,17 @@ one3_href: "/guide/rimuovere-duplicati-playlist"
 one4_title: "Sistema i brani in grigio"
 one4: "I brani che non si ascoltano più sostituiti da una versione che funziona, nello stesso punto. Con Annulla."
 one4_href: "/guide/brani-non-riproducibili"
-one5_title: "Il tuo Wrapped, quando vuoi"
+one5_title: "Il tuo Hopback, quando vuoi"
 one5: "Artisti preferiti, decenni e la tua età musicale in una scheda per le storie, quando vuoi, con la cronologia."
-one5_href: "/guide/wrapped-quando-vuoi"
+one5_href: "/guide/hopback-quando-vuoi"
 one6_title: "Shazam, radio, classifiche"
 one6: "I tuoi Shazam, quello che passa una radio, la canzone di un TikTok o la Top 100 di un paese, dritti in una playlist."
 one6_href: "/guide/shazam"
 one_more: "Come funziona"
+demo_label: "Trackhop in azione: le sync sul telefono, la revisione di un brano non abbinato, tutti i servizi in un'unica lista e la pagina web su Desktop e Docker"
 shots_alt: Le sync con i loro numeri, una nuova sync, un brano condiviso aggiunto a una playlist, quanto sono compatibili due playlist, un poster di una playlist, i brani non riproducibili e i loro sostituti
 works_title: Funziona con
-works_intro: "I servizi segnati come preview funzionano e seguono l'API documentata di ciascun servizio, ma sono stati usati meno nella pratica: le segnalazioni sono benvenute."
+works_intro: "I servizi segnati come preview sono stati usati meno nella pratica: le segnalazioni sono benvenute."
 group_streaming: Servizi di streaming
 group_server: Il tuo server
 group_sources: Sorgenti e file

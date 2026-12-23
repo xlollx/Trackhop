@@ -17,4 +17,14 @@
     <string name="setup_why_deezer">Deezer ya no permite crear nuevas apps de desarrollador. Si ya tienes una, usa aquí su Application ID: sigue funcionando. Si no, la opción Deezer (plugin) funciona sin ella, mediante un plugin de conexión que ya tengas. La página de redirección https la proporciona el proyecto.</string>
     <string name="backup_full_web_missing">No se incluyeron los inicios de sesión web: el plugin de conector instalado no los entregó (es demasiado antiguo o no es el oficial). Actualízalo y vuelve a guardar.</string>
     <string name="backup_full_web_failed">No se pudieron restaurar los inicios de sesión web (falta el plugin de conector o es demasiado antiguo): vuelve a iniciar sesión en esos servicios.</string>
+    <string name="spotify_premium_required">Spotify rechazó la solicitud: la cuenta que creó la clave no tiene Premium activo, y desde febrero de 2026 Spotify apaga la app de desarrollador sin Premium (tras un cambio de suscripción puede tardar unas horas). También sirve una clave creada por una cuenta Premium que te incluya entre sus usuarios.</string>
+    <string name="empty_syncs_body">Conecta un servicio de música y luego crea tu primera sincronización.</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music requiere una membresía de pago del Apple Developer Program (99 $ al año) y una suscripción a Apple Music. Sin ellas, exporta la playlist como archivo en un ordenador e impórtala en Herramientas › Playlists de archivo.</item>
+        <item>En \"Certificates, Identifiers &amp; Profiles\", \"Identifiers\", crea un Media ID con MusicKit activado.</item>
+        <item>En \"Keys\" crea una clave con \"Media Services (MusicKit)\" activado y descarga el archivo .p8 (solo se puede descargar una vez). Anota el Key ID que aparece al lado y tu Team ID (arriba a la derecha en la página de la cuenta).</item>
+        <item>Genera el token de desarrollador ES256 (JWT) a partir de la clave .p8: el README del proyecto incluye un script listo para usar. Pega aquí el token.</item>
+        <item>El token caduca como máximo a los seis meses: cuando el inicio de sesión deje de funcionar, genera uno nuevo y vuelve a pegarlo.</item>
+    </string-array>
+    <string name="provider_note_files">Archivos locales: importa una playlist exportada desde cualquier servicio (CSV, M3U, XML de Apple Music/iTunes, JSON o una simple lista) y sincronízala donde quieras.</string>
 </resources>

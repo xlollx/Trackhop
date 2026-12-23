@@ -92,7 +92,8 @@ Spotify, YouTube Music, TIDAL and the others arrive there on their own.
 
 ![The same page on a phone](../store/server/phone-server-syncs.jpg)
 
-To update: pull the new image and recreate the container; the data stays in its folder. Everything
+To update: pull the new image and recreate the container; the data stays in its folder. An updater
+can do it for you, at night or with one click ([how](docker#update)). Everything
 else (each service, the API, backups, radio syncs): the [Docker guide](docker).
 
 [All guide pages](./) · [Self-hosted playlist sync](self-hosted-playlist-sync)

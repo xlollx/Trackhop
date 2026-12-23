@@ -1,6 +1,7 @@
 package com.xlollx.songport.widget
 
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -30,6 +31,8 @@ import kotlinx.coroutines.launch
 
 /** Opens when a "One sync" widget is placed: the user picks which sync it shows. */
 class OneSyncWidgetConfigure : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) { super.attachBaseContext(com.xlollx.songport.ui.AppLocale.wrap(newBase)) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val widgetId = intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
@@ -40,7 +43,7 @@ class OneSyncWidgetConfigure : ComponentActivity() {
         val rows = Widgets.rows(this)
         val mode = ThemeMode.of(Store.get(this).data.settings.themeMode)
         setContent {
-            AppTheme(mode, dynamicColor = true, style = widgetStyleKey(Store.get(this).data.settings), texture = Store.get(this).data.settings.themeTexture, fillCards = Store.get(this).data.settings.themeFillCards) {
+            AppTheme(mode, style = widgetStyleKey(Store.get(this).data.settings), wallpaperAccents = Store.get(this).data.settings.wallpaperAccents, texture = Store.get(this).data.settings.themeTexture, fillCards = Store.get(this).data.settings.themeFillCards) {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(R.string.widget_pick_sync), style = MaterialTheme.typography.headlineSmall)

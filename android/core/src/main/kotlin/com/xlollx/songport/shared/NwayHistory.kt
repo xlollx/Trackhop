@@ -52,6 +52,7 @@ object NwayHistory {
             addedTracks = playlists.flatMap { it.addedTracks }, removedTracks = playlists.flatMap { it.removedTracks },
             heldBack = batch.sumOf { it.heldBack },
             notAdded = batch.flatMap { it.notAdded },
+            rejected = batch.fold(emptyMap<String, String>()) { all, r -> all + r.rejected },
             error = failed?.error, netError = failed?.netError,
         )
     }

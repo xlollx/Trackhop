@@ -128,6 +128,59 @@ class LastFmProContractTest : ContractTest() {
         assertTrue(env.logs.toString(), env.logs.any { it.contains("web loved tracks (2 page(s)): 4 listed, 1 unreadable") })
     }
 
+    /** The row of loved-1.html no name can be read from: the list comes back without it, and says so. */
+    @Test fun aRowThatCouldNotBeReadIsSaidAsLeftOut() = runBlocking {
+        LastFmWeb.enabled = true; user()
+        html("loved-1.html"); html("loved-2.html")
+        assertEquals(4, lf.tracks(env, MusicProvider.LIKED_ID).size)
+        assertEquals(1, lf.leftOut(MusicProvider.LIKED_ID))
+        // A list read whole says none.
+        html("top-tracks.html")
+        lf.tracks(env, LastFmProvider.TOP_MONTH_ID)
+        assertEquals(0, lf.leftOut(LastFmProvider.TOP_MONTH_ID))
+    }
+
+    /** Three pages named, the second comes back with no row: the list stops there, short of two pages. */
+    @Test fun aPageInTheMiddleWithNoRowsLeavesTheListShort() = runBlocking {
+        LastFmWeb.enabled = true; user()
+        val three = """<li class="pagination-page"><a href="?page=3">3</a></li></ul>"""
+        text(page("loved-1.html").replace("</ul>", three), 200, "text/html; charset=utf-8")
+        text(page("loved-2.html").replace(Regex("<tbody>.*</tbody>", RegexOption.DOT_MATCHES_ALL), "<tbody></tbody>").replace("</ul>", three), 200, "text/html; charset=utf-8")
+        val ts = lf.tracks(env, MusicProvider.LIKED_ID)
+        assertEquals(3, ts.size)
+        // The row not read on the first page, and two pages of four rows as the first one showed.
+        assertEquals(1 + 2 * 4, lf.leftOut(MusicProvider.LIKED_ID))
+        assertTrue(env.logs.toString(), env.logs.any { it.contains("page 2 of 3 gave no row") })
+    }
+
+    /**
+     * The review of 22/12: a Mirror from the loved tracks read on the public pages, one row not read.
+     * The song of that row is on the target: it stays, and the run says the list came short.
+     */
+    @Test fun aMirrorFromALovedListWithARowNotReadRemovesNothing() = runBlocking {
+        LastFmWeb.enabled = true; user()
+        val target = com.xlollx.songport.sync.MemoryService("mdst")
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(lf, target)
+        try {
+            fun song(id: String, title: String, artist: String) = Track(id = id, title = title, artists = listOf(artist))
+            target.lists["t"] = mutableListOf(
+                song("d1", "Get Lucky", "Daft Punk"), song("d2", "Zitti e buoni", "Måneskin"), song("d3", "Rock & Roll \"Live\"", "Led Zeppelin"),
+                song("d4", "Teardrop", "Massive Attack"), song("d5", "The one whose row was not read", "Someone"),
+            )
+            val job = com.xlollx.songport.model.SyncJob(
+                id = "loved", name = "Loved", source = com.xlollx.songport.model.PlaylistRef("lastfm", MusicProvider.LIKED_ID, "Loved"),
+                target = com.xlollx.songport.model.PlaylistRef("mdst", "t", "t"), mirrorRemovals = true,
+            ).also { env.store.upsertJob(it) }
+            html("loved-1.html"); html("loved-2.html")
+            val r = com.xlollx.songport.sync.SyncEngine(env).run(job)
+            assertEquals(r.error, true, r.ok)
+            assertEquals(r.notes.toString(), true, "error_listed_short(Last.fm,4,5)" in r.notes)
+            assertEquals(5, target.lists["t"]!!.size)
+        } finally {
+            com.xlollx.songport.providers.Providers.testDoubles = emptyList()
+        }
+    }
+
     @Test fun recentSkipsNowPlayingAndRepeats() = runBlocking {
         LastFmWeb.enabled = true; user()
         html("recent.html")
@@ -147,6 +200,39 @@ class LastFmProContractTest : ContractTest() {
         assertEquals(listOf(Listening.ArtistPlays("Massive Attack", 2001), Listening.ArtistPlays("Daft Punk", 99)), w.artists)
         assertEquals("LAST_365_DAYS", next().query("date_preset"))
         assertEquals("/user/fixtureuser/library/artists", next().pathOnly())
+    }
+
+    /**
+     * 16/12: the library page's rows were counted and none was read ("0 listed, 49 unreadable"): the
+     * name cell's first link carried no name. A row is read by the track's own data attributes and
+     * its link to the track, wherever they are; the name cell's text is the last resort.
+     */
+    @Test fun topTracksAreReadWhateverTheNameCellHolds() = runBlocking {
+        LastFmWeb.enabled = true; user()
+        html("top-tracks-rows.html")
+        val ts = lf.tracks(env, LastFmProvider.TOP_MONTH_ID)
+        assertEquals(listOf("Teardrop", "Get Lucky (feat. Pharrell Williams & Nile Rodgers)", "Numb"), ts.map { it.title })
+        assertEquals(listOf("Massive Attack", "Daft Punk", "Linkin Park"), ts.map { it.artists.single() })
+        // The track's page is its id, as on the loved list: never the user's library address.
+        assertEquals(
+            listOf("https://www.last.fm/music/Massive+Attack/_/Teardrop", "https://www.last.fm/music/Daft+Punk/_/Get+Lucky+(feat.+Pharrell+Williams+%26+Nile+Rodgers)", "https://www.last.fm/music/Linkin+Park/_/Numb"),
+            ts.map { it.id },
+        )
+        assertTrue(env.logs.toString(), env.logs.any { it.contains("web top tracks page 1: 3 rows found, 3 read") })
+        html("top-tracks-rows.html"); html("top-artists.html")
+        assertEquals(listOf(1234, 56, 7), lf.listening(env, Listening.Period.YEAR).tracks.map { it.plays })
+    }
+
+    /** Rows found and none read: said with the row's shape (its cells' classes, its attributes' names), never what they hold. */
+    @Test fun rowsThatCannotBeReadAreSaidWithTheirShape() {
+        val html = """<table class="chartlist"><tbody><tr class="chartlist-row" data-secret-thing="private"><td class="chartlist-name"><span class="name-x">?</span></td>""" +
+            """<td class="chartlist-artist"><b>someone</b></td></tr></tbody></table>"""
+        val p = LastFmWeb.parse(html, "fixtureuser")
+        assertEquals(0, p.rows.size)
+        assertEquals(1, p.unreadable)
+        val shape = p.shape!!
+        assertTrue(shape, shape.contains("chartlist-name") && shape.contains("data-secret-thing"))
+        assertFalse(shape, shape.contains("private") || shape.contains("someone"))
     }
 
     @Test fun nothingLovedYetIsAnEmptyList() = runBlocking {

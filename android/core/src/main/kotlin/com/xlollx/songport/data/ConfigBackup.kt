@@ -37,6 +37,8 @@ object ConfigBackup {
         val reports: List<SyncReport> = emptyList(),
         val matchCache: Map<String, String> = emptyMap(),
         val ignoredTracks: Set<String> = emptySet(),
+        /** The review's choices with when each was made ([StoreData.reviewDecisions]); none in files of 2.4.5 and older. */
+        val reviewDecisions: Map<String, com.xlollx.songport.sync.ReviewDecision> = emptyMap(),
         val settings: Settings = Settings(),
         /** File playlists: name (without .csv) -> the CSV's text. */
         val files: Map<String, String> = emptyMap(),
@@ -47,6 +49,8 @@ object ConfigBackup {
         val deviceName: String = "",
         /** The groups of the user's own playlists (shared/Nway), without their lists: the members fill them again. */
         val groups: List<com.xlollx.songport.shared.SharedGroup> = emptyList(),
+        /** As [StoreData.serverKeys]: 0 in a file from before each server of one's own had its keys (2.4.5 and older). */
+        val serverKeys: Int = 0,
     )
 
     /**
@@ -81,10 +85,10 @@ object ConfigBackup {
             // A shared playlist's syncs stay: the group's key is this device's, and does not travel.
             jobs = d.syncs.filter { com.xlollx.songport.shared.SharedGroups.sharedSide(it).let { g -> g == null || g in ownIds } }.let { jobs -> if (history) jobs else jobs.map { it.copy(lastReportId = null) } },
             reports = if (history) d.reports else emptyList(),
-            matchCache = d.matchCache, ignoredTracks = d.ignoredTracks,
+            matchCache = d.matchCache, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions,
             settings = portable(d.settings), files = files,
             wrapped = if (history) d.wrapped else emptyList(),
-            device = device, deviceName = deviceName,
+            device = device, deviceName = deviceName, serverKeys = d.serverKeys,
         )
         return json.encodeToString(Snapshot.serializer(), snapshot)
     }
@@ -107,13 +111,20 @@ object ConfigBackup {
      * tracks and services added are merged; its settings replace these except what belongs to this
      * device; its File playlists are added, a name already here kept as it is.
      *
+     * The review's choices of both are kept, the newest for each track (as with the user's own
+     * server, sync/ReviewDecisions). A track whose choice here is the newest, or the only one (an
+     * older file carries none), keeps its match and its "ignored" as they are here: the file's match
+     * for it is the one that choice replaced, and would put the wrong song back.
+     *
      * A file written by another device brings its scheduled syncs turned off ([SyncJob.scheduledOn]):
      * left on, they would run here and there, and both would add what is missing. One already on
      * here stays on: that choice was made. A file this device wrote itself comes back as it is, and
      * so does one whose device this one replaces ([replacesOther], asked by the encrypted full backup:
      * the other device is to be turned off).
      */
-    fun import(env: Env, s: Snapshot, replacesOther: Boolean = false): Summary {
+    fun import(env: Env, snapshot: Snapshot, replacesOther: Boolean = false): Summary {
+        // An older file's keys, shared by the servers of one kind, as this version keeps them (sync/ServerKeys).
+        val s = com.xlollx.songport.sync.ServerKeys.normalized(snapshot)
         val foreign = s.device != deviceId(env) && !replacesOther
         val from = s.deviceName.ifBlank { s.writtenBy }
         var paused = 0
@@ -141,12 +152,17 @@ object ConfigBackup {
                 }
             }
             val merged = (d.reports + s.reports.filter { it.id !in reportIds }).sortedByDescending { it.startedEpoch }
+            val choices = com.xlollx.songport.sync.ReviewDecisions.merge(d.reviewDecisions, s.reviewDecisions)
+            val mine = d.reviewDecisions.filter { (k, v) -> choices[k] == v }.keys
+            // The file's newer choice of a song for a track ignored here takes it out of the ignored ones.
+            val matchedThere = s.reviewDecisions.filter { (k, v) -> k !in mine && v.kind != com.xlollx.songport.sync.DecisionKind.IGNORE }.keys
             d.copy(
                 jobs = d.jobs.filter { it.id !in ids } + incoming,
                 reports = merged.take(FileStore.MAX_REPORTS),
                 droppedAdded = d.droppedAdded + merged.drop(FileStore.MAX_REPORTS).filter { !it.partial }.sumOf { it.added },
-                matchCache = d.matchCache + s.matchCache,
-                ignoredTracks = d.ignoredTracks + s.ignoredTracks,
+                matchCache = d.matchCache + s.matchCache.filterKeys { it !in mine },
+                ignoredTracks = d.ignoredTracks - matchedThere + s.ignoredTracks.filter { it !in mine },
+                reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(choices),
                 settings = merged(d.settings, s.settings),
                 wrapped = s.wrapped.fold(d.wrapped) { h, w -> Wrapped.remember(h, w) },
             )
@@ -160,7 +176,7 @@ object ConfigBackup {
 
     /** The settings without what is secret or only means something on this device. */
     private fun portable(st: Settings) = st.copy(
-        clientSecrets = emptyMap(), appLock = false, backupFolder = "", wantedFolder = "", gamesFolder = "", cloneHeroFolder = "",
+        clientSecrets = emptyMap(), appLock = false, backupFolder = "", wantedFolder = "", gamesFolder = "", cloneHeroFolder = "", kodiFolder = "",
         supportPromptReport = null, appOpens = 0, supportNudgeSeen = 0, deviceId = "",
         // Which "What's new" this phone has shown: the phone that imports the file keeps its own.
         whatsNewSeen = "",
@@ -173,7 +189,7 @@ object ConfigBackup {
         clientSecrets = current.clientSecrets,
         appLock = current.appLock,
         backupFolder = current.backupFolder,
-        wantedFolder = current.wantedFolder, gamesFolder = current.gamesFolder, cloneHeroFolder = current.cloneHeroFolder, wantedFolderFormats = current.wantedFolderFormats, wantedFolderPerSync = current.wantedFolderPerSync, wantedSendToServer = current.wantedSendToServer, logsToServer = current.logsToServer,
+        wantedFolder = current.wantedFolder, gamesFolder = current.gamesFolder, cloneHeroFolder = current.cloneHeroFolder, kodiFolder = current.kodiFolder, wantedFolderFormats = current.wantedFolderFormats, wantedFolderPerSync = current.wantedFolderPerSync, wantedSendToServer = current.wantedSendToServer, logsToServer = current.logsToServer,
         backupSchedule = current.backupSchedule,
         connectors = (current.connectors + incoming.connectors).distinct(),
         connectorNames = current.connectorNames + incoming.connectorNames,

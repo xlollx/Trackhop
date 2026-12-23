@@ -26,6 +26,8 @@ class Strings(
 
     fun has(name: String) = name in strings
 
+    fun hasPlural(name: String) = name in plurals
+
     fun array(name: String): List<String> = arrays[name].orEmpty()
 
     /** The plural form of [name] for [count] (English rules: "one" for 1, "other" otherwise). */
@@ -39,6 +41,9 @@ class Strings(
         if (args.isEmpty()) raw else try { String.format(locale, raw, *args) } catch (e: IllegalFormatException) { raw }
 
     companion object {
+        /** The English texts (what a translation lacks, and what a server started without a language falls back to). */
+        val english: Strings by lazy { load(null) }
+
         /** Where the copied resources are on the classpath. */
         private const val ROOT = "/res"
 

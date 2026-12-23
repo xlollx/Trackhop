@@ -8,7 +8,9 @@ name: Server
 # DOCKERHUB_USERNAME and DOCKERHUB_TOKEN secrets exist (packaging/README.md); on any other branch it
 # is only built, to prove the Dockerfile still works.
 on:
+  # Pushes on main only: a pull request is checked by its own run, not a second one per push.
   push:
+    branches: [ main ]
     paths:
       - 'server/**'
       - 'android/core/**'
@@ -18,6 +20,8 @@ on:
       - 'android/app/build.gradle'
       - '.dockerignore'
       - 'packaging/dockerhub/**'
+      - 'scripts/image_release.sh'
+      - 'scripts/tests/**'
       - '.github/workflows/server.yml'
   pull_request:
     branches: [ main ]
@@ -30,20 +34,25 @@ on:
       - 'android/app/build.gradle'
       - '.dockerignore'
       - 'packaging/dockerhub/**'
+      - 'scripts/image_release.sh'
+      - 'scripts/tests/**'
       - '.github/workflows/server.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# One run at a time per branch, none cancelled: two close pushes cannot publish out of order.
+# One run at a time per branch. On main none is cancelled: two close pushes cannot publish out of
+# order. On a pull request a new push cancels the run it makes out of date. A run by hand has a group
+# of its own: in the branch's it would take the place of a release waiting its turn, and never publish.
 concurrency:
-  group: server-${{ github.ref }}
-  cancel-in-progress: false
+  group: server-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   server:
     runs-on: ubuntu-latest
+    timeout-minutes: 35   # a healthy run takes ~16 min; a hung one must not hold the runner for 6 h
     permissions:
       contents: read
       packages: write   # the image on ghcr.io (only used when it is published)
@@ -67,6 +76,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.14.3'
+
+      - name: Release scripts
+        run: python3 -m unittest discover -s scripts/tests
 
       - name: Tests
         run: gradle -p server test installDist --no-daemon --stacktrace
@@ -97,24 +109,6 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Is this version out already?
-        # "latest" and "<version>" are written once, when server/VERSION is new: a push to main that does
-        # not bump it (an app-only release, a fix on the way) must not overwrite the image people already
-        # run as that version. Without an answer from ghcr.io the run fails rather than guessing.
-        id: out
-        if: env.PUBLISH == 'true'
-        env:
-          VERSION: ${{ steps.version.outputs.name }}
-        run: |
-          if res=$(docker buildx imagetools inspect "ghcr.io/xlollx/trackhop:$VERSION" 2>&1); then
-            echo "::notice::ghcr.io/xlollx/trackhop:$VERSION exists already: the image is built and tested, not published."
-            echo "new=false" >> "$GITHUB_OUTPUT"
-          elif grep -qiE 'not found|manifest unknown|name unknown' <<<"$res"; then
-            echo "new=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error::Could not tell whether $VERSION is published: $res"; exit 1
-          fi
-
       - name: Tags
         id: tags
         env:
@@ -123,10 +117,25 @@ jobs:
           images="ghcr.io/xlollx/trackhop ghcr.io/xlollx/songport"
           if [ "$DOCKERHUB" = true ]; then images="$images docker.io/$DOCKERHUB_REPOSITORY"; fi
           {
+            echo "images=$images"
             echo 'list<<EOF'
-            for image in $images; do echo "$image:latest"; echo "$image:$VERSION"; done
+            for image in $images; do echo "$image:$VERSION"; done
             echo EOF
           } >> "$GITHUB_OUTPUT"
+
+      - name: Is this version out already?
+        # "<version>" is written once, when server/VERSION is new: a push to main that does not bump it
+        # (an app-only release, a fix on the way) must not overwrite the image people already run as that
+        # version. Without an answer from a registry the run fails rather than guessing.
+        id: out
+        if: env.PUBLISH == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+          IMAGES: ${{ steps.tags.outputs.images }}
+        run: |
+          read -ra images <<<"$IMAGES"
+          new=$(scripts/image_release.sh new "$VERSION" "${images[@]}")
+          echo "new=$new" >> "$GITHUB_OUTPUT"
 
       - name: Image to try
         # amd64 only, into this runner's Docker: started below, before any image is pushed.
@@ -177,6 +186,32 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Out everywhere, then latest
+        # Every image has the version and "latest" points to it. What a run that stopped half way left
+        # behind (Docker Hub refusing the push after ghcr.io took it) is copied here by the next one.
+        # An old run started again does not take "latest" back from a newer version of main.
+        if: env.PUBLISH == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+          IMAGES: ${{ steps.tags.outputs.images }}
+        run: |
+          read -ra images <<<"$IMAGES"
+          git fetch -q --depth=1 origin main
+          main=$(git show FETCH_HEAD:server/VERSION | tr -d '[:space:]')
+          if [ "$main" = "$VERSION" ]; then latest=true; else latest=false; fi
+          scripts/image_release.sh complete "$VERSION" "$latest" "${images[@]}"
+
+      - name: Docker Hub page text
+        # The example version tag ("2.3.12 and so on") becomes the one being published.
+        if: env.PUBLISH == 'true' && env.DOCKERHUB == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          sed -E "s/^- \`[0-9]+\.[0-9]+\.[0-9]+\` and so on/- \`$VERSION\` and so on/" \
+            packaging/dockerhub/README.md > "$RUNNER_TEMP/dockerhub-README.md"
+          grep -q "^- \`$VERSION\` and so on" "$RUNNER_TEMP/dockerhub-README.md" \
+            || { echo "::error::packaging/dockerhub/README.md: the tags line was not found"; exit 1; }
+
       - name: Docker Hub page
         # The repository's description on hub.docker.com, from packaging/dockerhub/README.md.
         if: env.PUBLISH == 'true' && env.DOCKERHUB == 'true'
@@ -186,4 +221,4 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ env.DOCKERHUB_REPOSITORY }}
           short-description: Keeps playlists in sync between music services, on your own server
-          readme-filepath: packaging/dockerhub/README.md
+          readme-filepath: ${{ runner.temp }}/dockerhub-README.md

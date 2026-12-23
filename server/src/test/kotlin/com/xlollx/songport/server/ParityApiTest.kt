@@ -86,6 +86,24 @@ class ParityApiTest {
         assertTrue(env.store.job(id)!!.policy.explicit == -1)
     }
 
+    @Test fun theFilterChoicesAreSetShownAndFollowSettingsByDefault() {
+        val plain = newSync()
+        assertEquals("follow", plain.s("blocklist"))
+        assertEquals("follow", plain.s("aiFilter"))
+        val made = newSync(""","blocklist":"never","aiFilter":"always"""")
+        assertEquals("never", made.s("blocklist"))
+        assertEquals("always", made.s("aiFilter"))
+        val id = made.s("id")!!
+        assertEquals(com.xlollx.songport.model.FilterMode.OFF, env.store.job(id)!!.blocklistMode)
+        assertEquals(com.xlollx.songport.model.FilterMode.ON, env.store.job(id)!!.aiFilterMode)
+        // Only what is named changes.
+        val edited = call("PATCH", "syncs/$id", """{"blocklist":"follow"}""").obj
+        assertEquals("follow", edited.s("blocklist"))
+        assertEquals("always", edited.s("aiFilter"))
+        assertEquals(400, call("PATCH", "syncs/$id", """{"aiFilter":"sometimes"}""").code)
+        assertEquals(com.xlollx.songport.model.FilterMode.ON, env.store.job(id)!!.aiFilterMode)
+    }
+
     @Test fun theServicesListFindsAndFilters() {
         env.store.updateSettings { it.copy(connectors = listOf("csv", "jellyfin", "deezer_bridge")) }
         val all = call("GET", "services").arr.map { it.jsonObject.s("id") }
@@ -222,6 +240,20 @@ class ParityApiTest {
         assertEquals(404, call("GET", "transfers/t1").code)
     }
 
+    @Test fun aTransferCountsTheSongsTheServiceRefusedApartFromThoseAlreadyThere() {
+        env.store.upsertJob(com.xlollx.songport.sync.Setlists.job("t2", "Muse at Wembley", "In", com.xlollx.songport.model.PlaylistRef("csv", null, "")))
+        val lost = com.xlollx.songport.model.Track("x", "Lost", listOf("Nobody"))
+        val kept = com.xlollx.songport.model.Track("y", "Kept", listOf("Somebody"))
+        // Five songs: two added, one not found, one found and refused when added, one already there.
+        env.store.addReport(com.xlollx.songport.model.SyncReport("rt2", "t2", "Muse at Wembley", System.currentTimeMillis(), 10, sourceCount = 5, added = 2,
+            unmatched = listOf(lost.toString()), unmatchedTracks = listOf(lost, kept), rejected = mapOf("y" to "Item not found in library")))
+        val r = call("GET", "transfers/t2").also { assertEquals(it.text, 200, it.code) }.obj.o("result")
+        assertEquals("1", r.s("alreadyThere"))
+        assertEquals("1", r.s("notFound"))
+        assertEquals("1", r.s("rejected"))
+        assertEquals("2", r.s("toReview"))
+    }
+
     @Test fun extendingWithAiNeedsTheAiAndAPlaylist() {
         assertTrue(call("POST", "tools/ai/extend", """{"service":"csv","playlist":"In"}""").let { it.code == 400 && it.text.contains("Set up your AI") })
         com.xlollx.songport.ai.AiClient.save(env, com.xlollx.songport.ai.AiClient.Config(com.xlollx.songport.ai.AiClient.Vendor.OPENROUTER, "k", "m", ""))
@@ -250,6 +282,32 @@ class ParityApiTest {
         assertEquals(400, call("POST", "services/csv/playlists/In/new", """{"op":"merge"}""").code)
         assertEquals(400, call("POST", "services/csv/playlists/In/new", """{"op":"fold"}""").code)
         assertEquals(404, call("POST", "services/csv/playlists/Nope/new", """{"op":"copy"}""").code)
+    }
+
+    @Test fun splitByArtistAlbumOrSongGroupTwoLevelSortAndPreview() {
+        File(data, "csv/Mix.csv").writeText("title,artist,album\nA1,Queen,Jazz\nB1,Abba,Gold\nA2,Queen,Opera\nC1,Toto,IV\nB2,Abba,Arrival\nA3,Queen,Jazz\n")
+        // Preview: nothing made, before and after answered at once.
+        val pv = call("POST", "services/csv/playlists/Mix/new", """{"op":"split","parts":[{"name":"Q","artists":["queen"]},{"name":"Gold","albums":["Gold"],"songs":["C1"]}],"rest":"part","name":"Mix","preview":true}""")
+        assertEquals(pv.text, 200, pv.code)
+        val after = pv.obj["after"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(listOf("Q", "Gold", "Mix (rest)"), after.map { it.s("name") })
+        assertEquals(listOf(3, 2, 1), after.map { it["tracks"]!!.jsonArray.size })
+        assertEquals(6, pv.obj["before"]!!.jsonArray[0].jsonObject["tracks"]!!.jsonArray.size)
+        assertTrue(!File(data, "csv/Q.csv").exists())
+        waitTask(call("POST", "services/csv/playlists/Mix/new", """{"op":"split","parts":[{"name":"Q","artists":["Queen"]},{"name":"Picked","positions":[2]}]}""").also { assertEquals(it.text, 202, it.code) }.obj.s("task")!!)
+        assertEquals(3, File(data, "csv/Q.csv").readLines().drop(1).size)
+        assertTrue(File(data, "csv/Picked.csv").readText().contains("B1"))
+        assertTrue(!File(data, "csv/Mix (rest).csv").exists())
+        waitTask(call("POST", "services/csv/playlists/Mix/new", """{"op":"group","by":"artist","name":"Grouped"}""").obj.s("task")!!)
+        assertEquals(listOf("A1", "A2", "A3", "B1", "B2", "C1"), File(data, "csv/Grouped.csv").readLines().drop(1).map { l -> Regex("\\b[ABC][123]\\b").find(l)!!.value })
+        waitTask(call("POST", "services/csv/playlists/Mix/new", """{"op":"sort","by":"artist","then":"album","name":"Two"}""").obj.s("task")!!)
+        assertEquals(listOf("B2", "B1", "A1", "A3", "A2", "C1"), File(data, "csv/Two.csv").readLines().drop(1).map { l -> Regex("\\b[ABC][123]\\b").find(l)!!.value })
+        // One part alone, six parts, a reverse second level, a group by title: refused.
+        assertEquals(400, call("POST", "services/csv/playlists/Mix/new", """{"op":"split","parts":[{"artists":["Queen"]}]}""").code)
+        assertEquals(400, call("POST", "services/csv/playlists/Mix/new", """{"op":"split","rest":"part","parts":[{"artists":["a"]},{"artists":["b"]},{"artists":["c"]},{"artists":["d"]},{"artists":["e"]}]}""").code)
+        assertEquals(400, call("POST", "services/csv/playlists/Mix/new", """{"op":"sort","by":"artist","then":"reverse"}""").code)
+        assertEquals(400, call("POST", "services/csv/playlists/Mix/new", """{"op":"group","by":"title"}""").code)
+        assertEquals(400, call("POST", "services/csv/playlists/Mix/new", """{"op":"split"}""").code)
     }
 
     @Test fun aLibraryScanFindsSongsInSeveralPlaylists() {

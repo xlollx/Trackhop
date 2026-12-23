@@ -22,6 +22,8 @@ android {
     }
 
     testOptions {
+        // The screens' own texts, for the tests that open one (AmazonSignInAgainTest).
+        unitTests.includeAndroidResources = true
         unitTests.all { test ->
             // Robolectric downloads its Android jar on first use. Maven Central answers 429 to CI runners
             // at times (26/11: two Build runs failed before any test ran); Google's mirror of Central serves

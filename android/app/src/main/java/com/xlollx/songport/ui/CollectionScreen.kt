@@ -207,13 +207,14 @@ object CollectionUi {
     }
 }
 
-private class CollectionStatus(val last: Long, val failed: Boolean, val notFound: Int)
+/** [notFound]: songs to fix by hand, [refused] of them found and refused by a target when added (SyncReport.rejected). */
+private class CollectionStatus(val last: Long, val failed: Boolean, val notFound: Int, val refused: Int = 0)
 
 private fun statusOf(d: StoreData, c: SharedCollection): CollectionStatus {
     val groups = d.groups.filter { it.collectionId == c.id }.mapTo(HashSet()) { it.id }
     val jobs = d.jobs.filter { SharedGroups.sharedSide(it) in groups }
     val reports = jobs.mapNotNull { j -> d.reports.firstOrNull { it.id == j.lastReportId } }
-    return CollectionStatus(jobs.maxOfOrNull { it.lastRunEpoch } ?: 0L, reports.any { !it.ok }, reports.sumOf { it.unmatchedTracks.size })
+    return CollectionStatus(jobs.maxOfOrNull { it.lastRunEpoch } ?: 0L, reports.any { !it.ok }, reports.sumOf { it.unmatchedTracks.size }, reports.sumOf { it.refusedTracks.size })
 }
 
 /** The collection's list as this device holds it, read off the main thread and again after each change. */
@@ -270,7 +271,7 @@ internal fun CollectionCard(c: SharedCollection, data: StoreData, running: Set<S
             if (proposals > 0 || waiting > 0 || status.failed || status.notFound > 0) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (proposals > 0) StatusPill(pluralStringResource(R.plurals.collection_new_n, proposals, proposals), Tone.Accent)
                 if (waiting > 0) StatusPill(pluralStringResource(R.plurals.collection_pending_n, waiting, waiting), Tone.Warning, Icons.Filled.Warning)
-                if (status.notFound > 0) StatusPill(stringResource(R.string.pill_not_found, status.notFound), Tone.Warning)
+                if (status.notFound > 0) StatusPill(toFixText(status.notFound, status.refused, null), Tone.Warning)
                 if (status.failed) StatusPill(stringResource(R.string.pill_error), Tone.Error, Icons.Filled.Warning)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -574,12 +575,13 @@ private fun CollectionPage(
         for (r in rows.filter { row -> proposals.none { it.groupId == row.entry.groupId } }) {
             val jobs = data.jobs.filter { SharedGroups.sharedSide(it) == r.entry.groupId }
             val notFound = jobs.sumOf { j -> data.reports.firstOrNull { it.id == j.lastReportId }?.unmatchedTracks?.size ?: 0 }
+            val refused = jobs.sumOf { j -> data.reports.firstOrNull { it.id == j.lastReportId }?.refusedTracks?.size ?: 0 }
             val failed = jobs.any { j -> data.reports.firstOrNull { it.id == j.lastReportId }?.ok == false }
             val summary = listOfNotNull(
                 stringResource(R.string.tracks_count, r.entry.tracks),
                 if (r.pending) stringResource(R.string.collection_row_pending) else null,
                 if (failed) stringResource(R.string.pill_error) else null,
-                if (notFound > 0) stringResource(R.string.pill_not_found, notFound) else null,
+                if (notFound > 0) toFixText(notFound, refused, null) else null,
             ).joinToString(" · ")
             PlaylistLine(
                 r.entry.name, summary,

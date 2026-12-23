@@ -98,8 +98,23 @@ data class Track(
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val composer: String = "",
+    /**
+     * The artist field as a playlist file wrote it, where [artists] joined with ", " would read otherwise
+     * ("Drake & Future", "Daft Punk; Pharrell Williams"): [artistLine] shows it, and the exporters write it,
+     * as long as [artists] are still the names it holds. Only the file readers set it
+     * ([com.xlollx.songport.sync.CsvCodec.credited]); [artists] stay what matching compares. Saved only when set.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val artistCredit: String? = null,
+    /**
+     * Why a generator suggests the song, as a code ([com.xlollx.songport.ai.Diversity.likeReason]:
+     * "like:<artist>"); the screens turn it into a short line under the song. Only lives during a run: never saved.
+     */
+    @kotlinx.serialization.Transient val reason: String = "",
 ) {
-    val artistLine: String get() = artists.joinToString(", ")
+    /** The artists as one line: the file's own [artistCredit] while it names [artists], otherwise their names joined with ", ". */
+    val artistLine: String get() = artistCredit?.takeIf { lettersOf(it) == artists.joinToString("") { a -> lettersOf(a) } } ?: artists.joinToString(", ")
     val isrcNorm: String? get() = isrc?.trim()?.uppercase()?.takeIf { it.length >= 10 }
     override fun toString(): String = if (artists.isEmpty() || kind == KIND_ARTIST) title else "$artistLine – $title"
 
@@ -108,6 +123,9 @@ data class Track(
         const val KIND_ARTIST = "artist"
         /** Un podcast seguito (title = nome dello show, artists = editore). */
         const val KIND_PODCAST = "podcast"
+
+        /** The letters and digits of [s], in order: a credit and the names it holds have the same, whatever joins them. */
+        private fun lettersOf(s: String): String = s.filter { it.isLetterOrDigit() }
     }
 }
 
@@ -138,6 +156,10 @@ data class PlaylistRef(
     /** The pasted link this source came from: the editor then shows "From link" rather than the service. */
     val link: String? = null,
 )
+
+/** A sync's own choice for a filter that Settings also holds (the blocklist, "Skip known AI artists"): follow Settings, or always, or never. */
+@Serializable
+enum class FilterMode { FOLLOW, ON, OFF }
 
 @Serializable
 data class SyncJob(
@@ -219,6 +241,10 @@ data class SyncJob(
     val policy: MatchPolicy = MatchPolicy(),
     /** After adding, put the target in the source's order (where the target service can move tracks). */
     val keepOrder: Boolean = false,
+    /** This sync's blocklist (Settings › Blocklist): FOLLOW = as Settings has it, ON = always applied, OFF = never. */
+    val blocklistMode: FilterMode = FilterMode.FOLLOW,
+    /** This sync's "Skip known AI artists" (Settings): FOLLOW = as Settings has it, ON = always, OFF = never. */
+    val aiFilterMode: FilterMode = FilterMode.FOLLOW,
     /** The card's colour, chosen by the user to tell syncs apart at a glance (a key like "teal"); null = the default look. */
     val color: String? = null,
     /** How the card wears [color] (a CardAccent key in the app); null = the style chosen in Settings. */
@@ -440,6 +466,8 @@ data class SyncReport(
     val partial: Boolean = false,
     /** Among the not found, the source ids for which the target returned no candidate at all. */
     val absent: List<String> = emptyList(),
+    /** Among the not found, the source ids the service lists but would not take: not offered in the account's country. */
+    val unavailable: List<String> = emptyList(),
     /**
      * Per i non trovati, il candidato migliore rimasto sotto soglia (id del brano d'origine -> brano
      * della destinazione): una proposta da accettare con un tocco, senza rifare la ricerca.
@@ -469,8 +497,21 @@ data class SyncReport(
      * only in the other version, so not added. Not among the not found: searched again next run.
      */
     val noVersion: List<Track> = emptyList(),
+    /**
+     * Songs found on the target that its service refused when this run added them, with its answer
+     * ("rejected by <service>: <answer>"), by the source track's id. Each is in [unmatchedTracks], to
+     * fix in the review like a track not found, and never counted among the not found ([unmatched]).
+     */
+    val rejected: Map<String, String> = emptyMap(),
 ) {
     val ok: Boolean get() = error == null
+    /**
+     * Among [unmatchedTracks], the songs the target's service found and refused when this run added
+     * them ([rejected], with its answer): to fix like the not found, and never said to be "not found".
+     */
+    val refusedTracks: List<Track> get() = if (rejected.isEmpty()) emptyList() else unmatchedTracks.filter { it.id in rejected }
+    /** [unmatchedTracks] without the [refusedTracks]: the songs the target's service did not have. */
+    val notFoundTracks: List<Track> get() = if (rejected.isEmpty()) unmatchedTracks else unmatchedTracks.filter { it.id !in rejected }
     /**
      * A run that read nothing and wrote nothing: skipped as unchanged, or because another device was
      * writing there. Its lists are empty because nothing was looked at, not because all is settled:
@@ -570,7 +611,13 @@ data class TwoWayPlan(
  * gia' ordinati dal piu' simile, e l'album del brano d'origine (trovato o no; null se il servizio non
  * riporta gli album e quindi non si puo' dire nulla).
  */
-data class TargetSearch(val hits: List<Hit>, val album: String? = null, val albumFound: Boolean? = null) {
+data class TargetSearch(
+    val hits: List<Hit>, val album: String? = null, val albumFound: Boolean? = null,
+    /** The hits are an album's songs, from its link pasted ([com.xlollx.songport.providers.MusicProvider.albumLink]). */
+    val fromAlbumLink: Boolean = false,
+    /** The songs to fix that album held, added with it ("Artist – Title"). */
+    val added: List<String> = emptyList(),
+) {
     /** Where a result came from: the song catalogue, the source track's album, or a wider catalogue (YouTube videos). */
     enum class Kind { SONG, ALBUM, VIDEO }
     data class Hit(val track: Track, val score: Double, val kind: Kind)
@@ -602,7 +649,13 @@ class ProviderException(message: String, cause: Throwable? = null, val code: Int
  * (Last.fm's website refusing a search, #239): the sync stops searching at once with its message,
  * keeps what was matched, and waits for no retry.
  */
-class NoRetry : Exception("not to be asked again in this run")
+open class NoRetry(message: String = "not to be asked again in this run") : Exception(message)
+
+/**
+ * A [NoRetry] for a quota counted by the day (YouTube's): used up until [renewsAt], a time of day where
+ * the user is. No wait helps before then; the sync says when its search can go on.
+ */
+class DailyLimit(val renewsAt: String) : NoRetry("the daily quota is used up until $renewsAt")
 
 /**
  * An add of several tracks where the service refused some ([refused]: track id to the reason it
@@ -620,3 +673,11 @@ class TracksRefused(val refused: Map<String, String>, val present: Set<String> =
  */
 class AddsLimited(val notAdded: Set<String>, val why: String, val present: Set<String> = emptySet()) :
     Exception("${notAdded.size} track(s) not added: $why")
+
+/**
+ * A removal the service stopped part way because it limited the requests: [left] are the ids it was
+ * not asked for or did not take, [kept] those it refused to remove, [why] its answer in words. The
+ * rest were removed. A sync leaves [left] for its next run.
+ */
+class RemovalsLimited(val left: Set<String>, val why: String, val kept: Set<String> = emptySet()) :
+    Exception("${left.size} track(s) not removed: $why")

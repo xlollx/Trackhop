@@ -415,6 +415,41 @@ class MultiUserTest {
         assertTrue(post("/tools/api", mapOf("action" to "webhook", "url" to "http://127.0.0.1:9/hook"), admin).headers().firstValue("Location").orElse("").contains("ok="))
     }
 
+    /**
+     * Send to Lidarr on a shared server: each person has their own Lidarr and key; the server's own addresses are
+     * the admin's (the rule of the webhook), and the card and its actions need the API permission.
+     */
+    @Test fun eachPersonConnectsTheirOwnLidarrAndTheServersOwnAddressesAreTheAdminsOnly() {
+        val admin = signIn("admin", "admin-secret")
+        addUser(admin, "anna")
+        assertEquals(200, postPairs("/users", listOf("action" to "add", "name" to "carl", "password" to "carl-password") + (Permissions.DEFAULT - Permissions.API).map { "perm" to it }, admin).statusCode())
+        val anna = signIn("anna", "anna-password")
+        val carl = signIn("carl", "carl-password")
+        val annaKey = LocalKeyFile(File(data, "users/anna"))!!
+        for (url in listOf("http://127.0.0.1:9", "http://localhost:9", "http://169.254.169.254/", "http://[::1]:9")) {
+            assertEquals(url, 403, call("PATCH", "settings", annaKey, """{"lidarrUrl":"$url","lidarrApiKey":"anna-lidarr-key"}""").statusCode())
+            assertEquals(url, 403, call("POST", "wanted/lidarr/test", annaKey, """{"url":"$url","apiKey":"anna-lidarr-key"}""").statusCode())
+            val saved = post("/tools/wanted", mapOf("action" to "lidarr-save", "url" to url, "key" to "anna-lidarr-key"), anna)
+            assertTrue("$url: " + saved.headers().firstValue("Location").orElse(""), saved.headers().firstValue("Location").orElse("").contains("err="))
+        }
+        assertFalse(call("GET", "settings", annaKey).body().contains("127.0.0.1"))
+        // The rest of the network is fine, and the key stays hers.
+        val set = call("PATCH", "settings", annaKey, """{"lidarrUrl":"http://192.168.1.50:8686","lidarrApiKey":"anna-lidarr-key"}""")
+        assertEquals(set.body(), 200, set.statusCode())
+        assertTrue(set.body(), set.body().contains("\"lidarrApiKeySet\":true") && !set.body().contains("anna-lidarr-key"))
+        assertTrue(get("/tools/wanted", anna).body().contains("http://192.168.1.50:8686"))
+        assertFalse("another person's Lidarr is not shown", get("/tools/wanted", admin).body().contains("192.168.1.50"))
+        assertFalse(call("GET", "settings", annaKey).body().contains("anna-lidarr-key") || get("/tools/wanted", anna).body().contains("anna-lidarr-key"))
+        // The admin may connect the server's own address (Lidarr next to Trackhop).
+        val own = post("/tools/wanted", mapOf("action" to "lidarr-save", "url" to "http://127.0.0.1:9", "key" to "admin-lidarr-key"), admin)
+        assertTrue(own.headers().firstValue("Location").orElse(""), own.headers().firstValue("Location").orElse("").contains("ok="))
+        // Without the API permission there is no card and no action.
+        assertFalse(get("/tools/wanted", carl).body().contains("id=\"lidarr\""))
+        assertEquals(403, post("/tools/wanted", mapOf("action" to "lidarr-save", "url" to "http://192.168.1.50:8686", "key" to "k"), carl).statusCode())
+        assertEquals(403, post("/tools/wanted", mapOf("action" to "lidarr-preview"), carl).statusCode())
+        assertTrue(get("/tools/wanted", anna).body().contains("id=\"lidarr\""))
+    }
+
     /** Security review 04/12, point 2: everyone on one address with no proxy (Docker Desktop, rootless): a guesser does not lock out a browser that signed in before. */
     @Test fun aKnownBrowserIsNotKeptWaitingByAGuesserOnTheSameAddress() {
         val first = post("/login", mapOf("user" to "admin", "password" to "admin-secret", "next" to "/"))
@@ -431,5 +466,249 @@ class MultiUserTest {
         // A cookie made up is no cookie: that browser waits with the address.
         assertEquals(429, post("/login", mapOf("user" to "admin", "password" to "admin-secret"), "${KnownBrowser.COOKIE}=00.11").statusCode())
         assertEquals(429, post("/login", mapOf("user" to "admin", "password" to "admin-secret"), known.dropLast(1) + (if (known.last() == '0') "1" else "0")).statusCode())
+    }
+
+    // ------------------------------------------------------------------ a person's Trackhop stopped while the server goes on
+
+    private fun signInWithLuca(): Pair<String, String> {
+        val admin = signIn("admin", "admin-secret")
+        addUser(admin, "luca")
+        return admin to LocalKeyFile(File(data, "users/luca"))!!
+    }
+
+    private fun savePermissions(admin: String, name: String, vararg perms: String) {
+        val saved = postPairs("/users", listOf("action" to "permissions", "name" to name) + perms.map { "perm" to it }, admin)
+        assertTrue(saved.body(), saved.body().contains("Saved $name"))
+    }
+
+    /** A sync of luca's, from his File playlist "In" unless [source] says otherwise; its id. */
+    private fun makeSync(key: String, name: String, source: String = """{"service":"csv","playlist":"In"}"""): String {
+        File(data, "users/luca/csv/In.csv").apply { parentFile.mkdirs(); if (!exists()) writeText("title,artist\nSong,Band\n") }
+        val made = call("POST", "syncs", key, """{"source":$source,"target":{"service":"csv"},"name":"$name"}""")
+        assertEquals(made.body(), 201, made.statusCode())
+        return Regex("\"id\":\"([^\"]+)\"").find(made.body())!!.groupValues[1]
+    }
+
+    private fun waitFor(what: String, ms: Long = 20_000, check: () -> Boolean) {
+        val until = System.currentTimeMillis() + ms
+        while (!check()) { if (System.currentTimeMillis() > until) throw AssertionError("timed out: $what"); Thread.sleep(50) }
+    }
+
+    /** What the copy of the engine in [loader] (a person's Trackhop) holds: its store, its files, its log. Only JDK types cross. */
+    private class EngineOf(private val loader: ClassLoader) {
+        private fun single(cls: String) = loader.loadClass(cls).let { it to it.getField("INSTANCE").get(null) }
+        /** Its store saved now: what the end of the process asks of every store there is. */
+        fun saveStore() {
+            val cls = loader.loadClass("com.xlollx.songport.data.FileStore")
+            val companion = cls.getField("Companion").get(null)
+            cls.getMethod("flush").invoke(companion.javaClass.getMethod("current").invoke(companion))
+        }
+        /** A file of its own written the way its state, its run history and its notices are; false when refused. */
+        fun writes(file: File): Boolean = single("com.xlollx.songport.data.AtomicFiles").let { (cls, it) ->
+            runCatching { cls.getMethod("write", File::class.java, String::class.java).invoke(it, file, "late") }.isSuccess
+        }
+        fun logs(line: String) { single("com.xlollx.songport.server.Log").let { (cls, it) -> cls.getMethod("add", String::class.java, String::class.java).invoke(it, "late", line) } }
+        /** How long its stop waits for a run to wind down: a test does not wait ten seconds. */
+        fun stopWaits(ms: Long) = loader.loadClass("com.xlollx.songport.server.Launched").getDeclaredField("STOP_WAIT_MS").apply { isAccessible = true }.setLong(null, ms)
+    }
+
+    /**
+     * Review 22/12, point 1: "Save permissions" starts a person's Trackhop again on the same folder. The one that was
+     * stopped saved its state once more when the process ended, over everything done since: weeks of syncs gone.
+     */
+    @Test fun aTrackhopStartedAgainLeavesTheStoppedOneNothingToWriteOver() {
+        val (admin, key) = signInWithLuca()
+        val old = EngineOf(hub.loaderOf("luca")!!)
+        // Made a moment before the restart, still waiting to be written: the new one has it.
+        makeSync(key, "Before")
+        savePermissions(admin, "luca", "api", "radio")
+        val now = LocalKeyFile(File(data, "users/luca"))!!
+        assertTrue("a new Trackhop, with a key of its own", now != key)
+        assertTrue(call("GET", "syncs", now).body().contains("\"Before\""))
+        makeSync(now, "Since")
+        val store = File(data, "users/luca/store.json")
+        waitFor("the new sync saved") { store.readText().contains("\"Since\"") }
+        val held = store.readText()
+
+        // The end of the process, or a sync of the old one winding down: its store is asked to save.
+        old.saveStore()
+        assertEquals(held, store.readText())
+        // Nor does anything else of it land in the folder: a file of its own, a line of its log.
+        val log = File(data, "users/luca/songport.log")
+        assertFalse(old.writes(File(data, "users/luca/late.json")))
+        old.logs("a line from the stopped one")
+        assertFalse(File(data, "users/luca/late.json").exists())
+        assertFalse(log.readText().contains("a line from the stopped one"))
+        // The new one is untouched by all this: it still saves.
+        makeSync(now, "Later")
+        waitFor("the new one still saves") { store.readText().contains("\"Later\"") }
+        assertTrue(store.readText().contains("\"Since\"") && store.readText().contains("\"Before\""))
+    }
+
+    /** The same for someone removed: their folder is moved away and stays away, so a new person of that name starts empty. */
+    @Test fun aRemovedPersonsFolderStaysRemoved() {
+        val (admin, key) = signInWithLuca()
+        makeSync(key, "Lucas")
+        val old = EngineOf(hub.loaderOf("luca")!!)
+        assertTrue(post("/users", mapOf("action" to "remove", "name" to "luca"), admin).body().contains("Removed luca"))
+        val dir = File(data, "users/luca")
+        assertFalse(dir.exists())
+        // His data went with the folder, the sync made a moment before included; the command line's key did not.
+        val kept = File(data, "users-removed").listFiles()!!.single { it.name.startsWith("luca-") }
+        assertTrue(File(kept, "store.json").readText().contains("\"Lucas\""))
+        assertFalse(File(kept, LocalKey.FILE).exists())
+
+        old.saveStore()
+        assertFalse(old.writes(File(dir, "notifications.json")))
+        old.logs("a line from the removed one")
+        assertFalse("the folder came back: ${dir.list()?.toList()}", dir.exists())
+        // Someone new of that name: an empty Trackhop.
+        addUser(admin, "luca")
+        val again = LocalKeyFile(dir)!!
+        assertFalse(call("GET", "syncs", again).body().contains("Lucas"))
+    }
+
+    /**
+     * A sync under way at the restart, inside a call to a service that is slow to answer (it cannot be cut short):
+     * the stop does not wait for it for ever, and what the run does when the answer comes lands nowhere.
+     */
+    @Test fun aSyncUnderWayAtTheRestartWritesNothingOnceItsTrackhopStopped() {
+        val asked = java.util.concurrent.CountDownLatch(1)
+        val answer = java.util.concurrent.CountDownLatch(1)
+        val answered = java.util.concurrent.CountDownLatch(1)
+        val hold = java.util.concurrent.atomic.AtomicBoolean(false)
+        val online = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+        online.executor = java.util.concurrent.Executors.newCachedThreadPool()
+        online.createContext("/list.m3u") { ex ->
+            if (hold.get()) { asked.countDown(); answer.await(60, java.util.concurrent.TimeUnit.SECONDS) }
+            val list = "#EXTM3U\n#EXTINF:200,Band A - Song One\nhttp://example.org/one.mp3\n".toByteArray()
+            ex.responseHeaders.add("Content-Type", "audio/x-mpegurl")
+            ex.sendResponseHeaders(200, list.size.toLong())
+            ex.responseBody.use { it.write(list) }
+            if (hold.get()) answered.countDown()
+        }
+        online.start()
+        try {
+            val (admin, key) = signInWithLuca()
+            val old = EngineOf(hub.loaderOf("luca")!!)
+            old.stopWaits(1_500)
+            val id = makeSync(key, "Slow", """{"service":"playlisturl","playlist":"http://127.0.0.1:${online.address.port}/list.m3u"}""")
+            hold.set(true)
+            assertTrue(call("POST", "syncs/$id/run", key).statusCode() in 200..299)
+            assertTrue("the run reached the service", asked.await(20, java.util.concurrent.TimeUnit.SECONDS))
+
+            val began = System.currentTimeMillis()
+            savePermissions(admin, "luca", "api", "radio")
+            assertTrue("the stop waited for the call that does not answer", System.currentTimeMillis() - began < 15_000)
+            val now = LocalKeyFile(File(data, "users/luca"))!!
+            makeSync(now, "Since")
+            val dir = File(data, "users/luca")
+            val store = File(dir, "store.json")
+            waitFor("the new sync saved") { store.readText().contains("\"Since\"") }
+            fun files() = dir.walkTopDown().filter { it.isFile && it.name != "songport.log" }.associate { it.path to it.readText() }
+            val held = files()
+
+            // The service answers at last: the old run goes on from where it was, in a Trackhop that stopped.
+            answer.countDown()
+            assertTrue(answered.await(20, java.util.concurrent.TimeUnit.SECONDS))
+            Thread.sleep(2_500) // what it would write: the playlist it makes, its state half a second later, its marks, its log
+            assertEquals(held, files())
+            assertFalse(File(dir, "songport.log").readText().contains("CancellationException"))
+            assertTrue(store.readText().contains("\"Since\""))
+        } finally {
+            answer.countDown()
+            online.stop(0)
+        }
+    }
+
+    /** Review 22/12, point 13: a Trackhop that was stopped leaves nothing behind that lasts as long as the process. */
+    @Test fun aStoppedTrackhopLeavesNoThreadOfItsOwn() {
+        val (admin, key) = signInWithLuca()
+        makeSync(key, "Any")
+        val old = hub.loaderOf("luca")!!
+        // The thread that writes its state (never a daemon) and the ones its coroutines run on (its own classes).
+        fun left() = Thread.getAllStackTraces().keys.filter { it.isAlive && (it.javaClass.classLoader === old || (!it.isDaemon && it.contextClassLoader === old)) }
+        assertTrue("while it runs: ${left().map { it.name }}", left().size >= 2)
+        hub.unloadAfterMs = 300
+        savePermissions(admin, "luca", "api")
+        assertTrue(hub.loaderOf("luca") !== old)
+        val until = System.currentTimeMillis() + 20_000
+        while (left().isNotEmpty() && System.currentTimeMillis() < until) Thread.sleep(100)
+        assertTrue("still there: ${left().map { it.name }}", left().isEmpty())
+        // The new one runs.
+        assertEquals(200, call("GET", "status", LocalKeyFile(File(data, "users/luca"))!!).statusCode())
+    }
+
+    /** Nothing of a stopped Trackhop waits for the end of the process: neither the save of its state nor the command line's key. */
+    @Test fun aStoppedTrackhopHasNothingLeftForTheEndOfTheProcess() {
+        val dir = tmp.newFolder("alone")
+        val app = launch(Config(mapOf("SONGPORT_DATA" to dir.path, "SONGPORT_PORT" to "0")), Html.Edition.SERVER)
+        app.started(false, 0)
+        val atExit = app.onExit!!
+        assertTrue(File(dir, LocalKey.FILE).exists())
+        app.env.store.updateSettings { it.copy(gamesFolder = "/games") }
+        app.stop()
+        assertFalse("the save at the end of the process was still asked for", Runtime.getRuntime().removeShutdownHook(atExit))
+        assertFalse(File(dir, LocalKey.FILE).exists())
+        // Its last state is in the file, and stays what the file holds whatever is asked of the store afterwards.
+        val saved = File(dir, "store.json").readText()
+        assertTrue(saved.contains("/games"))
+        app.env.store.updateSettings { it.copy(gamesFolder = "/elsewhere") }
+        app.env.store.flush()
+        assertEquals(saved, File(dir, "store.json").readText())
+    }
+
+    // ------------------------------------------------------------------ users.json that cannot be read (review 22/12, point 7)
+
+    @Test fun aUsersFileCutShortIsKeptAsideBeforeAnythingIsWrittenOverIt() {
+        val f = File(tmp.newFolder("cut"), "users.json")
+        UserStore(f).apply { add("anna", "anna-password"); add("luca", "luca-password") }
+        val cut = f.readText().dropLast(40)
+        f.writeText(cut)
+        val users = UserStore(f)
+        assertTrue(users.names().isEmpty())
+        val kept = f.parentFile.listFiles()!!.single { it.name.startsWith("users.json.damaged-") }
+        assertEquals(cut, kept.readText())
+        assertTrue(users.trouble, users.trouble!!.contains(kept.name) && users.trouble!!.contains("could not be read"))
+        // The next change writes the file again: what it held is still beside it.
+        users.add("new", "new-password")
+        assertEquals(listOf("new"), UserStore(f).names())
+        assertEquals(cut, kept.readText())
+        assertEquals(null, UserStore(f).trouble)
+    }
+
+    @Test fun onePersonWhoCannotBeReadDoesNotTakeTheOthersAlong() {
+        val f = File(tmp.newFolder("one"), "users.json")
+        UserStore(f).apply { add("anna", "anna-password"); add("luca", "luca-password", setOf(Permissions.API)) }
+        // Luca's part edited by hand: no "iterations" any more.
+        val edited = f.readText().replace(Regex("(\"luca\":\\{[^}]*?),\"iterations\":\\d+"), "$1")
+        assertTrue(edited != f.readText())
+        f.writeText(edited)
+        val users = UserStore(f)
+        assertEquals(listOf("anna"), users.names())
+        assertTrue(users.check("anna", "anna-password"))
+        assertTrue(users.trouble, users.trouble!!.contains("luca") && !users.trouble!!.contains("anna"))
+        assertEquals(edited, f.parentFile.listFiles()!!.single { it.name.startsWith("users.json.damaged-") }.readText())
+        // A file that reads well says nothing and keeps nothing aside.
+        val good = File(tmp.newFolder("good"), "users.json")
+        UserStore(good).add("anna", "anna-password")
+        assertEquals(null, UserStore(good).trouble)
+        assertEquals(listOf("users.json"), good.parentFile.list()!!.toList())
+    }
+
+    @Test fun theAdminIsToldWhenTheUsersFileCouldNotBeRead() {
+        val admin = signIn("admin", "admin-secret")
+        addUser(admin, "anna")
+        hub.stop()
+        LocalKey.reset()
+        File(data, "users.json").writeText("{\"anna\":{\"salt\":")
+        val env = mapOf("SONGPORT_DATA" to data.path, "SONGPORT_PORT" to "0", "SONGPORT_PASSWORD" to "admin-secret", "SONGPORT_MULTIUSER" to "true")
+        hub = MultiUser.serve(Config(env), env)
+        base = "http://127.0.0.1:${hub.server!!.address.port}"
+        val page = get("/users", admin).body()
+        assertTrue(page, page.contains("users.json") && page.contains("could not be read") && page.contains("users.json.damaged-"))
+        assertTrue(get("/log", admin).body().contains("could not be read"))
+        // Her data is where it was; added again with her name, she has it back.
+        assertTrue(File(data, "users/anna").isDirectory)
     }
 }

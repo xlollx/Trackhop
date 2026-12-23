@@ -52,6 +52,9 @@ object PlaylistLinks {
         Regex("""(https?://[^\s<>"']+?\.(?:xspf|m3u8?|jspf|pls)(?:\?[^\s<>"'#]*)?)(?![\w.])""", RegexOption.IGNORE_CASE) to "playlisturl",
     )
 
+    /** The services whose playlist links [parse] reads, by the id it gives them (as [Ref.providerId]). */
+    val serviceIds: Set<String> get() = RULES.mapTo(LinkedHashSet()) { it.second }
+
     /** Every playlist link in [text], in order and without repeats: two links shared together are a comparison. */
     fun parseAll(text: String): List<Ref> {
         val out = LinkedHashSet<Ref>()

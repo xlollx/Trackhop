@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -128,7 +130,7 @@ fun NotificationBell(onOpen: (String) -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun NotificationSheet(
     history: NotifyHistory, entries: List<NotifyHistory.Entry>, available: UpdateState.Available?,
@@ -141,10 +143,13 @@ private fun NotificationSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag(BELL_SHEET_TAG)) {
         LazyColumn(Modifier.fillMaxWidth().padding(horizontal = 20.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.bell_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
-                    if (entries.any { !it.read }) TextButton(onClick = { history.markAllRead() }) { Text(stringResource(R.string.bell_mark_all_read)) }
-                    if (entries.isNotEmpty()) TextButton(onClick = { confirmClear = true }) { Text(stringResource(R.string.bell_clear)) }
+                // The buttons go under the title where a language's words don't fit beside it (it broke in pieces in Polish and Russian).
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.bell_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                    Row {
+                        if (entries.any { !it.read }) TextButton(onClick = { history.markAllRead() }) { Text(stringResource(R.string.bell_mark_all_read)) }
+                        if (entries.isNotEmpty()) TextButton(onClick = { confirmClear = true }) { Text(stringResource(R.string.bell_clear)) }
+                    }
                 }
             }
             if (available != null) item { UpdateRow(available) }

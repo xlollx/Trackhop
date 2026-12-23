@@ -18,6 +18,7 @@ import com.xlollx.songport.providers.OAuthProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.YouTubeProvider
 import com.xlollx.songport.providers.RatingWriter
+import com.xlollx.songport.providers.brand
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.JobConflicts
 import com.xlollx.songport.sync.PlaylistLinks
@@ -25,6 +26,7 @@ import com.xlollx.songport.sync.SoundCloudPublic
 import com.xlollx.songport.sync.Labels
 import com.xlollx.songport.sync.SyncFilter
 import com.xlollx.songport.sync.SyncState
+import com.xlollx.songport.sync.WrongSource
 import kotlinx.coroutines.runBlocking
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -56,6 +58,9 @@ internal const val NOT_ALLOWED = """<div class="card"><p>This is not turned on f
 
 /** The largest request body accepted: a playlist file is far smaller. */
 private const val MAX_BODY = 20_000_000
+
+/** Headers a reverse proxy or a tunnel adds: Desktop's own window and browser never send them. */
+private val PROXY_HEADERS = listOf("X-Forwarded-For", "X-Forwarded-Host", "X-Real-IP", "Forwarded", "CF-Connecting-IP", "Tailscale-User-Login")
 
 /**
  * True when a POST comes from this server's own pages: its Origin is the address the browser used
@@ -116,6 +121,12 @@ class Web(
     /** Jellyfin Quick Connect codes waiting for their approval (AccountsWeb.kt). */
     internal val quickConnects = QuickConnects()
 
+    /** The AI assistants' sign-in (OAuth.kt); its client key lives at the data volume's root. */
+    internal val oauth = OAuth(env, edition == Html.Edition.DESKTOP, sharedRoot ?: env.dataDir)
+
+    /** Who allows an assistant on the consent page: the signed-in person of a shared server, SONGPORT_USER, or "you". */
+    internal val signedInName: String get() = account?.name ?: user ?: "you"
+
     /** Plex "Sign in with Plex" PINs waiting for their approval (PlexSignInWeb.kt). */
     internal val plexSignIns = PlexSignIns()
 
@@ -165,7 +176,9 @@ class Web(
 
     /** True when this server's API would take [header] from [from]: its token, the command line's key, or the key of one of its group mailboxes. */
     fun acceptsApi(header: String?, from: InetAddress?): Boolean = calendarIs(header) || env.may(Permissions.API) && (LocalKey.matches(header, from) || Api.authorized(env, header) ||
-        Api.listKeyMatches(env, header) || GroupMailboxes.capabilityOf(header)?.let { GroupMailboxes.knows(env, it) } == true)
+        Api.listKeyMatches(env, header) || GroupMailboxes.capabilityOf(header)?.let { GroupMailboxes.knows(env, it) } == true ||
+        // An assistant's OAuth token (or code, refresh token, internal key) this person's Trackhop gave: a shared server routes by it.
+        oauth.knows(header))
 
     /** A shared server asking whose calendar address it is ("Calendar <token>", never a request's own header). */
     private fun calendarIs(header: String?): Boolean =
@@ -191,7 +204,12 @@ class Web(
         }
         // Health checks (Docker, a reverse proxy) need no password.
         localHosts?.let { hosts ->
-            if (ex.requestHeaders.getFirst("Host")?.lowercase() !in hosts) return send(ex, 403, "Unknown host", "text/plain")
+            val host = ex.requestHeaders.getFirst("Host")?.lowercase()
+            // Desktop's public address (a tunnel to this computer): the assistants' sign-in and /mcp only.
+            val publicOk = host != null && host == oauth.publicHost() && oauthPublicPath(path)
+            if (host !in hosts && !publicOk) return send(ex, 403, "Unknown host", "text/plain")
+            // A tunnel or proxy that names this computer's own address still says it forwarded the request: the same paths only.
+            if (!oauthPublicPath(path) && PROXY_HEADERS.any { ex.requestHeaders.getFirst(it) != null }) return send(ex, 403, "Trackhop Desktop's pages answer this computer only.", "text/plain")
         }
         // "ok" as always; 503 only when the minute loop has stopped turning (Runner.lastTick): the
         // pages still answer, but nothing scheduled would run until a restart.
@@ -216,8 +234,10 @@ class Web(
         }
         // The API has its own token (Tools › API) instead of the page's password, and no cookies to forge.
         if (path.size >= 2 && path[0] == "api" && path[1] == "v1") return api(ex, ex.requestMethod.uppercase(), path, parseForm(ex.requestURI.rawQuery ?: ""))
-        // The MCP tools for AI assistants (McpWeb.kt): the API's token too.
+        // The MCP tools for AI assistants (McpWeb.kt): the API's token too, or an assistant's OAuth sign-in.
         if (path == listOf("mcp")) return mcp(ex)
+        // That sign-in's metadata, registration and token endpoints (OAuthWeb.kt): they carry their own proof.
+        if (oauthOpenPath(path)) return oauthOpen(ex, path)
         // The pages of a server without a password answer only to the names a home network uses: a web
         // page pointing its own domain at this server (DNS rebinding) is refused. The API above has its token.
         if (password == null && localHosts == null && account == null && !localName(ex.requestHeaders.getFirst("Host"), extraHosts)) {
@@ -246,6 +266,8 @@ class Web(
         when {
             path.isEmpty() -> home(r)
             path == listOf("style.css") -> send(ex, 200, Html.CSS, "text/css")
+            // Hopback's story: its script, style and font (HopbackStory).
+            path.size == 2 && path[0] == "hopback" && method == "GET" -> HopbackStory.sendAsset(this, ex, path[1])
             path == listOf("log") -> log(r)
             path == listOf("callback") -> callback(r)
             path == listOf("quit") && onQuit != null && method == "POST" -> quit(r, onQuit)
@@ -256,6 +278,8 @@ class Web(
                 redirect(ex, "/")
             }
             path[0] == "connectors" -> connectors(r, path.drop(1))
+            // An assistant asking to be allowed (OAuthWeb.kt), after the page's own sign-in.
+            path.size == 2 && path[0] == "oauth" && path[1] in setOf("authorize", "wait") -> oauthAuthorize(r)
             // Before files/<name>: the playlist files all end in .csv, so "try" is never one.
             path == listOf("files", "try") && method == "POST" -> tryPatterns(r)
             path == listOf("files", "bulk") && method == "POST" -> bulkFiles(r)
@@ -336,28 +360,24 @@ class Web(
         ex.responseBody.use { it.write(bytes) }
     }
 
-    internal fun redirect(ex: HttpExchange, to: String) {
-        ex.responseHeaders.set("Location", if (to.startsWith("/") && !to.startsWith("//")) urlPrefix + to else to)
-        ex.sendResponseHeaders(303, -1)
+    internal fun redirect(ex: HttpExchange, to: String, code: Int = 303) {
+        ex.responseHeaders.set("Location", subPath.location(to))
+        ex.sendResponseHeaders(code, -1)
     }
 
     /** The path of SONGPORT_URL ("/trackhop"), or "" when Trackhop is at the root of its address. */
-    private val urlPrefix: String get() = runCatching { java.net.URI(env.baseUrl).path.orEmpty().trimEnd('/') }.getOrDefault("")
+    private val subPath: SubPath get() = SubPath(env.baseUrl)
+    private val urlPrefix: String get() = subPath.prefix
     private val prefixSegments: List<String> get() = urlPrefix.split('/').filter { it.isNotEmpty() }
 
     /** Root-relative links, forms and images of a page get the sub-path in front. */
-    internal fun withPrefix(html: String): String {
-        val p = urlPrefix
-        return if (p.isEmpty()) html else html.replace(Regex("""\b(href|src|action|data-poll)=(["'])/(?!/)"""), "$1=$2$p/")
-            .replace(Regex("""\b(fetch|register)\((["'])/(?!/)"""), "$1($2$p/")
-            .replace("location.href=j.next", "location.href=(j.next.charAt(0)==='/'?'$p':'')+j.next")
-    }
+    internal fun withPrefix(html: String): String = subPath.html(html)
 
     /** "Trackhop server" or "Trackhop Desktop". */
     internal val productName: String get() = edition.product
 
-    internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false) =
-        Html.page(title, body, version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide)
+    internal fun page(title: String, body: String, refresh: Int? = null, wide: Boolean = false, heading: String? = null) =
+        Html.page(title, body, version, refresh, edition, currentPath.get().orEmpty(), account, theme = Theme.of(env), look = Look.attrs(env), banner = updateBanner() + storageBanner() + offlineBanner(), wide = wide, heading = heading)
 
     /**
      * A friendly error page, in the server's language: what happened in plain words and where to go
@@ -438,7 +458,8 @@ class Web(
         val shown = Labels.favoritesFirst(filter.select(listed, env.store.data.reports, running.keys, env.store.data.settings.labels) { label(it) })
         // "Up to date", checked in the background: the next load (or the refresh while syncing) shows it.
         FreshnessServer.refresh(env, shown)
-        if (jobs.isNotEmpty() && shown.isEmpty()) body.append("""<p class="muted">No sync matches. <a href="/">Show them all</a></p>""")
+        multiWithoutSource().forEach { body.append(multiCardWithoutSource(it)) }
+        if (listed.isNotEmpty() && shown.isEmpty()) body.append("""<p class="muted">No sync matches. <a href="/">Show them all</a></p>""")
         // Several syncs at once: "Select" ticks them (plain links and a form, no JavaScript needed).
         val selecting = r.query["select"] == "1"
         if (shown.isNotEmpty()) body.append(bulkSyncsBar(homeLink(filter), shown.size, selecting))
@@ -807,6 +828,15 @@ $removals"""
                 store.updateSettings { it.copy(gamesFolder = folder) }
                 redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) "Saved: no folder." else "Saved: the playlists are written to $folder.")}")
             }
+            // Kodi: the folder of the server its playlists (.m3u) are written to: Kodi's playlists/music folder.
+            "kodi-folder" -> {
+                if (provider !is com.xlollx.songport.providers.KodiProvider) return redirect(r.ex, back)
+                val folder = r.form["folder"].orEmpty().trim()
+                if (folder.isNotEmpty()) wantedFolderProblem(folder)?.let { return redirect(r.ex, "$back?err=${q(it)}") }
+                if (!env.may(Permissions.FOLDERS)) return send(r.ex, 403, page("Not allowed", NOT_ALLOWED))
+                store.updateSettings { it.copy(kodiFolder = folder) }
+                redirect(r.ex, "$back?ok=${q(if (folder.isEmpty()) "Saved: no folder." else "Saved: the playlists are written to $folder.")}")
+            }
             // Clone Hero / YARG: the folder of the server the songs are read from.
             "clonehero-folder" -> {
                 if (provider !is com.xlollx.songport.providers.CloneHeroProvider) return redirect(r.ex, back)
@@ -1001,6 +1031,12 @@ $removals"""
             """<p class="muted">${h(env.text("games_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) "" else "With Docker, mount a volume for it and write its path here. "}Leave it empty to stop.</p>""" +
             """<label>Folder</label><input type="text" name="folder" value="${h(env.store.data.settings.gamesFolder)}" placeholder="/lists"><p><button>Save</button></p></form>"""
 
+    /** Where Kodi's playlists are written as .m3u: its playlists/music folder, as a folder of the server (with Docker, a mounted volume). */
+    private fun kodiFolderCard(p: MusicProvider): String =
+        """<form method="post" action="/connectors/${q(p.id)}/kodi-folder" class="card"><h3>${h(env.text("kodi_folder_title"))}</h3>""" +
+            """<p class="muted">${h(env.text("kodi_folder_desc"))} ${if (edition == Html.Edition.DESKTOP) "" else "With Docker, mount a volume for it and write its path here. "}Leave it empty to stop.</p>""" +
+            """<label>Folder</label><input type="text" name="folder" value="${h(env.store.data.settings.kodiFolder)}" placeholder="/kodi/playlists/music"><p><button>Save</button></p></form>"""
+
     /** Where the Clone Hero / YARG songs are read from: a folder of the server (with Docker, a mounted volume). */
     private fun cloneHeroFolderCard(p: MusicProvider): String =
         """<form method="post" action="/connectors/${q(p.id)}/clonehero-folder" class="card"><h3>${h(env.text("clonehero_folder_title"))}</h3>""" +
@@ -1017,6 +1053,7 @@ $removals"""
             else if (p.beta) body.append("""<p><span class="badge">preview</span></p>""")
             body.append("</div>")
             if (p is com.xlollx.songport.providers.CloneHeroProvider) { if (env.may(Permissions.FOLDERS)) body.append(cloneHeroFolderCard(p)) }
+            else if (p is com.xlollx.songport.providers.KodiProvider) { if (env.may(Permissions.FOLDERS)) body.append(kodiFolderCard(p)) }
             else if ((p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES || p is com.xlollx.songport.providers.RadioProvider) && env.may(Permissions.FOLDERS)) body.append(gamesFolderCard(p))
             if (p is com.xlollx.songport.providers.RadioProvider && env.may(Permissions.FOLDERS)) body.append(
                 """<form method="post" action="/connectors/${q(p.id)}/truck-radio" class="card"><h3>${h(env.text("truck_radio_title"))}</h3><p class="muted">${h(env.text("truck_radio_desc"))}</p><p><button>${h(env.text("truck_radio_button"))}</button></p></form>""")
@@ -1033,7 +1070,7 @@ $removals"""
                         Html.postButton("/connectors/${q(p.id)}/test", "Test the connection", "secondary") + " " +
                         // Renewed on its own; when it cannot be, signed out and on to its sign-in.
                         Html.postButton("/connectors/${q(p.id)}/reconnect", h(env.text("account_reconnect")), "secondary") + " " +
-                        Html.postButton("/connectors/${q(p.id)}/disconnect", "Disconnect", "secondary") + "</div></div>" + quotaCard(p),
+                        Html.postButton("/connectors/${q(p.id)}/disconnect", "Disconnect", "secondary", confirm = "Disconnect ${p.label(env)}? Its syncs stop until you sign in again.") + "</div></div>" + quotaCard(p),
                 )
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
@@ -1338,7 +1375,11 @@ if (location.hash.length > 1) {
                 if (rest.getOrNull(1) == "removals") return heldRemovals(r, job)
                 if (rest.getOrNull(1) == "matches" && rest.size == 2 && r.method != "POST") return matchViewPage(r, job)
                 // A sync of a multi sync is shown, run and changed with its group.
-                if (r.method != "POST") com.xlollx.songport.shared.SharedGroups.sharedSide(job)?.let { multiGroup(it) }?.let { return redirect(r.ex, "/multi/${q(it.id)}") }
+                // Deleted by itself, it would leave the group's other syncs running without it.
+                multiOf(job)?.let { g ->
+                    if (r.method != "POST") return redirect(r.ex, "/multi/${q(g.id)}")
+                    if (rest.getOrNull(1) == "delete") return redirect(r.ex, "/multi/${q(g.id)}?err=${q("${job.name} is part of the multi sync ${g.name}: change it or delete it here.")}")
+                }
                 if (r.method != "POST") return syncPage(r, job)
                 when (rest.getOrNull(1)) {
                     "run" -> { runner.start(job); redirect(r.ex, back) }
@@ -1374,10 +1415,14 @@ if (location.hash.length > 1) {
                         // Two-way and its removals, where the form offers them (see pairFields).
                         val paired = job.linkedJobId?.let { env.store.job(it) } != null
                         val offered = r.form["pair"] == "1"
+                        // What the form says of two-way may be refused (someone else's playlist, a service that does not
+                        // answer now): the rest of the form is saved all the same, and the page says why that is not.
+                        var refused: String? = null
                         val saved = runCatching {
                             val twoWay = if (offered) r.form["twoWay"] == "on" else null
-                            pairing(changed, twoWay, if (offered) twoWay == true && r.form["twoWayRemovals"] == "on" else if (paired) r.form["twoWayRemovals"] == "on" else null)
-                        }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+                            pairing(job, changed, twoWay, if (offered) twoWay == true && r.form["twoWayRemovals"] == "on" else if (paired) r.form["twoWayRemovals"] == "on" else null)
+                        }.recoverCatching { e -> refused = if (e is MultiSyncPart) "it is part of the multi sync ${multiOf(job)?.name}, changed or deleted here" else e.message ?: e.javaClass.simpleName; pairing(job, changed, null, null) }
+                            .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
                         val warning = conflictWarning(saved)
                         // The colour and its name as the app's "Style" saves them: a name makes or renames a
                         // label for every sync wearing it. A form without the name leaves the labels alone.
@@ -1386,7 +1431,9 @@ if (location.hash.length > 1) {
                             Labels.styled(d.copy(jobs = d.jobs.map { if (it.id == saved.id) saved else it }), setOf(saved.id), pick, labelName)
                         }
                         env.store.job(saved.id)?.let { settlePair(job, it) }
-                        redirect(r.ex, "$back?ok=${q("Saved." + (warning?.let { " $it" } ?: ""))}")
+                        val rest = warning?.let { " $it" }.orEmpty()
+                        val shown = multiOf(job)?.let { "/multi/${q(it.id)}" } ?: back
+                        redirect(r.ex, refused?.let { "$shown?err=${q("Saved, except two-way: $it$rest")}" } ?: "$shown?ok=${q("Saved.$rest")}")
                     }
                     "radio" -> {
                         if (!env.may(Permissions.RADIO)) return send(r.ex, 403, page("Radio sync", NOT_ALLOWED))
@@ -1443,23 +1490,19 @@ if (location.hash.length > 1) {
             ?.takeIf { it.providerId == src.serviceId }?.playlistId
     }
 
-    /** When a link pasted for [src] belongs to another service: a sentence pointing to that service, or null. */
+    /**
+     * When a link pasted for [src] belongs to another service: a sentence pointing to that service, or null.
+     * Which service and what to call it is [WrongSource]'s, which the app words in its own strings (the same
+     * sentences: wrong_source_pick, wrong_source_unreadable). A connector answers to its links' id
+     * ([WrongSource.linkId]: YouTube Music's "ytm" to "youtube", a web route's "spotify_bridge" to "spotify"),
+     * so its own links are never another service's; and a service is called by its plain name ([brand]:
+     * "SoundCloud", not the connector's "SoundCloud (public links, unofficial)").
+     */
     internal fun wrongSourceHint(src: MusicProvider, text: String): String? {
-        val other = com.xlollx.songport.sync.PlaylistLinks.parse(text)?.providerId ?: (if (Regex("""https?://(?:on\.soundcloud\.com|snd\.sc)/""").containsMatchIn(text)) "soundcloud" else null) ?: return null
-        if (other == src.serviceId) return null
-        val there = Providers.services().firstOrNull { it.serviceId == other }
-        val name = there?.label(env) ?: when (other) {
-            "soundcloud" -> "SoundCloud"
-            "netease" -> "NetEase Cloud Music"
-            "qqmusic" -> "QQ Music"
-            "anghami" -> "Anghami"
-            "jiosaavn" -> "JioSaavn"
-            "gaana" -> "Gaana"
-            "tunefind" -> "Tunefind"
-            "kkbox" -> "KKBOX"
-            else -> other.replaceFirstChar { it.uppercase() }
-        }
-        return if (there != null) "This is a $name link: pick $name as the source." else "This is a $name link, and this version of Trackhop can't read $name links."
+        val h = WrongSource.hint(text, WrongSource.linkId(src.serviceId)) { id ->
+            Providers.services().firstOrNull { WrongSource.linkId(it.serviceId) == id }?.brand
+        } ?: return null
+        return Texts.t(if (h.available) "wrong_source_pick" else "wrong_source_unreadable", h.name)
     }
 
     /** Synology Audio Station as a sync's destination: writing to it is experimental, so the form asks for an "I understand". */
@@ -1615,9 +1658,12 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
             body.append("""<div class="card"><div class="row"><b>${Html.date(rep.startedEpoch)}</b><span class="muted">${rep.durationMs / 1000} s · source ${rep.sourceCount} · destination ${rep.targetCount}</span></div>""")
             body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else """<p class="ok">+${rep.added} added · −${rep.removed} removed${if (rep.ratingsSet > 0) " · ★ ${rep.ratingsSet} ${if (rep.ratingsSet == 1) "rating" else "ratings"} set" else ""}</p>""")
             rep.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
+            // Found and refused by the target's service when added (#95): said apart from the not found.
+            val refused = rep.unmatchedTracks.filter { it.id in rep.rejected }
             if (rep.hasReview()) {
                 val what = listOfNotNull(
-                    rep.unmatchedTracks.size.takeIf { it > 0 }?.let { "$it not found" },
+                    (rep.unmatchedTracks.size - refused.size).takeIf { it > 0 }?.let { "$it not found" },
+                    refused.size.takeIf { it > 0 }?.let { "$it rejected" },
                     rep.reviewTracks.size.takeIf { it > 0 }?.let { "$it to check" },
                     rep.removedTracks.size.takeIf { it > 0 }?.let { "$it removed" },
                 ).joinToString(", ")
@@ -1627,9 +1673,14 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
                 body.append("""<details><summary>${rep.unmatched.size} not found</summary>""")
                 if (com.xlollx.songport.sync.Wanted.isServer(job.target.provider)) body.append("""<p><a href="/tools/wanted?sync=${q(job.id)}">Open them in Missing on my server</a></p>""")
                 body.append("<ul>")
-                rep.unmatchedTracks.forEach { t -> body.append("<li>${h(t.artistLine)} — ${h(t.title)}</li>") }
-                // After the tracks not found, the ones the destination refused (with its error).
+                rep.unmatchedTracks.forEach { t -> if (t.id !in rep.rejected) body.append("<li>${h(t.artistLine)} — ${h(t.title)}</li>") }
+                // A run of before listed the ones the destination refused here too, after the tracks (with its error).
                 rep.unmatched.drop(rep.unmatchedTracks.size).forEach { body.append("<li>${h(it)}</li>") }
+                body.append("</ul></details>")
+            }
+            if (refused.isNotEmpty()) {
+                body.append("""<details><summary>${refused.size} rejected by ${h(label(job.target.provider))}</summary><p class="muted">Found, and refused when added: pick another version in the review, or ignore them.</p><ul>""")
+                refused.forEach { t -> body.append("""<li>${h(t.artistLine)} — ${h(t.title)}: <span class="muted">${h(rep.rejected[t.id].orEmpty())}</span></li>""") }
                 body.append("</ul></details>")
             }
             body.append("</div>")

@@ -30,13 +30,20 @@ object Wrapped {
     /** Wrapped kept in the history. */
     const val MAX_HISTORY = 20
 
+    /** Discoveries kept in a Hopback of listening (side B of its cards). */
+    const val TOP_DISCOVERIES = 3
+
     /** Covers kept with a Wrapped (a 3×3 mosaic), and the songs looked up at most to find them. */
     const val MAX_COVERS = 9
     const val COVER_LOOKUPS = 24
 
-    /** An artist and the different songs of theirs in the playlists; in a Wrapped of listening, [plays] (0: not counted). */
+    /**
+     * An artist and the different songs of theirs in the playlists; in a Wrapped of listening, [plays] (0: not counted).
+     * [cover]: the address of a cover of one of their songs, for the cards' records ([artistCovers]); null when none was found
+     * (and in every Hopback made before it was kept).
+     */
     @Serializable
-    data class Artist(val name: String, val tracks: Int, val plays: Int = 0)
+    data class Artist(val name: String, val tracks: Int, val plays: Int = 0, val cover: String? = null)
 
     /** A decade (its first year, 1990), its songs and their share of the dated songs, in whole percent. */
     @Serializable
@@ -110,9 +117,89 @@ object Wrapped {
         val topTracks: List<Song> = emptyList(),
         /** The artist played most that was not heard in the period before, when the service can tell. */
         val discovery: String? = null,
+        /**
+         * The artists played most that were not heard in the period before, up to [TOP_DISCOVERIES], the first
+         * being [discovery]; empty in a Hopback made before the list was kept ([allDiscoveries] then falls back to [discovery]).
+         */
+        val discoveries: List<String> = emptyList(),
+        /**
+         * [plays] is every play of the period, as the service counted it (Last.fm's API), not a sum of the songs read (a
+         * personal server's top songs): only then is an artist's share of the plays ("1 in every 20") told. False in a
+         * Hopback made before it was kept.
+         */
+        val playsExact: Boolean = false,
+        /**
+         * [trackCount] and [artistCount] are every different song and artist of the period ([Listening.Report.countsExact]),
+         * not the length of a capped ranking. Null in a Hopback made before it was kept ([HopbackDeck.countsReal] then guesses).
+         */
+        val countsExact: Boolean? = null,
+        /**
+         * What was read of each library, in a Hopback of libraries: per service (by its name in [services]), the playlists
+         * read ([ALL_PLAYLISTS]: every one) and whether its liked songs were. Empty in a Hopback of listening and in one made
+         * before the choice was kept: every service in [services] then counts as read whole ([parts]).
+         */
+        val libraries: List<Library> = emptyList(),
+        /** The playlists (the liked songs among them) that could not be read when it was made: their songs are missing. */
+        val unread: Int = 0,
     ) {
         val topArtist: String? get() = topArtists.firstOrNull()?.name
         val listening: Boolean get() = period.isNotEmpty()
+
+        /**
+         * The top artists are those with most songs in the playlists and liked songs read (a Hopback
+         * of the playlists, or of a service that tells no plays), each with how many: "Most present
+         * artists", not "Top artists". False where any artist comes with plays (listening, or TIDAL's
+         * artists put in) or without a count.
+         */
+        val artistsBySongs: Boolean
+            get() = !listening && topArtists.isNotEmpty() && topArtists.all { it.plays == 0 && it.tracks > 0 }
+
+        /** The discoveries, [discovery] alone for a Hopback made before the list was kept. */
+        val allDiscoveries: List<String> get() = discoveries.ifEmpty { listOfNotNull(discovery) }
+    }
+
+    /** [Library.playlists] for "every playlist": the new ones join by themselves. */
+    const val ALL_PLAYLISTS = -1
+
+    /**
+     * What a Hopback of libraries reads on one connected service ([connector], its id): every playlist the user made
+     * there ([all]: kept as a flag, so a playlist made later joins by itself), else those of [playlists] (their ids);
+     * the liked songs when [liked]. Kept in the settings, the choice of the sheet "Make a new Hopback from".
+     */
+    @Serializable
+    data class LibraryPick(val connector: String, val all: Boolean = true, val playlists: List<String> = emptyList(), val liked: Boolean = true) {
+        /** Every playlist and the liked songs: the service's whole library, said as it always was. */
+        val whole: Boolean get() = all && liked
+        /** Something to read: a playlist or the liked songs. */
+        val reads: Boolean get() = liked || all || playlists.isNotEmpty()
+    }
+
+    /** One library as a Hopback keeps it: the service's [name], the playlists read ([ALL_PLAYLISTS]: every one), its liked songs or not. */
+    @Serializable
+    data class Library(val name: String, val playlists: Int = ALL_PLAYLISTS, val liked: Boolean = true) {
+        val whole: Boolean get() = playlists == ALL_PLAYLISTS && liked
+    }
+
+    /**
+     * What a Hopback of libraries was made from, service by service in the order of [Saved.services]: each with the
+     * playlists and liked songs read, two entries of one service (two accounts) as one. A service with nothing kept (a
+     * Hopback made before the choice was) was read whole. Empty for a Hopback of listening.
+     */
+    fun parts(w: Saved): List<Library> {
+        if (w.listening) return emptyList()
+        val byName = w.libraries.groupBy { it.name.lowercase() }
+        return w.services.map { s ->
+            val mine = byName[s.name.lowercase()].orEmpty()
+            when {
+                mine.isEmpty() -> Library(s.name)
+                mine.size == 1 -> mine.first().copy(name = s.name)
+                else -> Library(
+                    s.name,
+                    if (mine.any { it.playlists == ALL_PLAYLISTS }) ALL_PLAYLISTS else mine.sumOf { it.playlists },
+                    mine.any { it.liked },
+                )
+            }
+        }
     }
 
     /** The year one "is born in" and the age it gives in [currentYear]. */
@@ -134,8 +221,63 @@ object Wrapped {
 
     private fun song(t: Track) = Song(t.title.trim(), t.artists.firstOrNull { it.isNotBlank() }?.trim().orEmpty(), t.year, t.addedAt)
 
+    /** A song's name key: its normalized title and first artist; null for a title that normalizes to nothing. */
+    private fun nameKey(t: Track): String? {
+        val title = Matcher.normalizeTitle(t.title).takeIf { it.isNotBlank() } ?: return null
+        return title + "|" + (t.artists.firstOrNull { it.isNotBlank() }?.let { Matcher.normalizeArtist(it) } ?: "")
+    }
+
+    /**
+     * The songs among [tracks] (albums, artists and blank titles left out), each as the copies of it that were read:
+     * two copies are the same song when their ISRCs match OR their normalized title and first artist do (YouTube
+     * Music tells no ISRC: its copy of a Spotify song is matched by name). The same song in two playlists, or on two
+     * services, is one. Groups in the order first met, each copy in the order read.
+     */
+    fun groups(tracks: List<Track>): List<List<Track>> {
+        val list = tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }
+        // A small union-find; the root is always the copy met first.
+        val parent = IntArray(list.size) { it }
+        fun find(i: Int): Int {
+            var x = i
+            while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x] }
+            return x
+        }
+        fun union(a: Int, b: Int) {
+            val ra = find(a); val rb = find(b)
+            if (ra != rb) { if (ra < rb) parent[rb] = ra else parent[ra] = rb }
+        }
+        val byIsrc = HashMap<String, Int>()
+        val byName = HashMap<String, Int>()
+        list.forEachIndexed { i, t ->
+            t.isrcNorm?.let { k -> byIsrc[k]?.let { union(it, i) } ?: byIsrc.put(k, i) }
+            nameKey(t)?.let { k -> byName[k]?.let { union(it, i) } ?: byName.put(k, i) }
+        }
+        val out = LinkedHashMap<Int, MutableList<Track>>()
+        list.forEachIndexed { i, t -> out.getOrPut(find(i)) { ArrayList() } += t }
+        return out.values.toList()
+    }
+
+    /**
+     * Each song of [tracks] once ([groups]), as its first copy with what the copies tell together: the earliest year
+     * that is a real one (1900 to next year), the latest date added, a length and an ISRC where any copy has one.
+     */
+    fun songs(tracks: List<Track>, currentYear: Int): List<Track> {
+        val validYear = 1900..(currentYear + 1)
+        return groups(tracks).map { copies ->
+            val first = copies.first()
+            if (copies.size == 1) first
+            else first.copy(
+                year = copies.map { it.year }.filter { it in validYear }.minOrNull() ?: first.year,
+                addedAt = copies.maxOf { it.addedAt },
+                durationMs = copies.firstOrNull { it.durationMs > 0 }?.durationMs ?: first.durationMs,
+                isrc = first.isrc ?: copies.firstNotNullOfOrNull { it.isrc },
+                artists = first.artists.takeIf { a -> a.any { it.isNotBlank() } } ?: copies.firstOrNull { c -> c.artists.any { it.isNotBlank() } }?.artists ?: first.artists,
+            )
+        }
+    }
+
     fun compute(tracks: List<Track>, currentYear: Int): Summary {
-        val songs = tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }.distinctBy { key(it) }
+        val songs = songs(tracks, currentYear)
         // The artists signing most different tracks, spelled as first met.
         val counts = HashMap<String, Int>()
         val spelling = LinkedHashMap<String, String>()
@@ -167,11 +309,21 @@ object Wrapped {
         )
     }
 
-    /** [s] as it is kept, made at [madeAt] from [services], with the [covers] found for it ([covers] keeps the first [MAX_COVERS] different ones). */
-    fun save(s: Summary, services: List<Service>, year: Int, madeAt: Long, id: String = madeAt.toString(36), covers: List<String?> = emptyList()): Saved = Saved(
+    /**
+     * [s] as it is kept, made at [madeAt] from [services], with the [covers] found for it ([covers] keeps the first
+     * [MAX_COVERS] different ones); [songCovers]: the same covers with the artists of the song each was found for,
+     * which give the top artists theirs ([artistCovers]); [libraries]: what was read of each service, kept when
+     * some service was not read whole; [unread]: how many lists could not be read.
+     */
+    fun save(
+        s: Summary, services: List<Service>, year: Int, madeAt: Long, id: String = madeAt.toString(36), covers: List<String?> = emptyList(),
+        songCovers: List<Pair<List<String>, String?>> = emptyList(), libraries: List<Library> = emptyList(), unread: Int = 0,
+    ): Saved = Saved(
         id = id, madeAt = madeAt, year = year, trackCount = s.trackCount, age = s.age, bornIn = s.bornIn,
-        topArtists = s.topArtists, decades = s.decades, artistCount = s.artistCount, durationMs = s.durationMs,
+        topArtists = artistCovers(s.topArtists, songCovers), decades = s.decades, artistCount = s.artistCount, durationMs = s.durationMs,
         oldest = s.oldest, newest = s.newest, services = services, covers = covers(covers),
+        // Only what says more than "every service read whole".
+        libraries = libraries.takeIf { l -> l.any { !it.whole } }.orEmpty(), unread = unread,
     )
 
     // ------------------------------------------------------------------ listening
@@ -205,29 +357,41 @@ object Wrapped {
             id = id, madeAt = madeAt, year = currentYear,
             trackCount = r.totalTracks.takeIf { it > 0 } ?: plays.size,
             age = age?.second, bornIn = age?.first,
-            topArtists = r.artists.take(TOP_ARTISTS).map { Artist(it.name, 0, it.plays) },
+            topArtists = artistCovers(r.artists.take(TOP_ARTISTS).map { Artist(it.name, 0, it.plays) }, plays.map { it.track.artists to it.cover }),
             decades = decades,
             artistCount = r.totalArtists.takeIf { it > 0 } ?: r.artists.size,
             oldest = dated.minByOrNull { it.track.year }?.let(::song),
             services = listOf(source),
             covers = covers(plays.map { it.cover }),
-            period = period.key, plays = r.totalPlays,
+            period = period.key, plays = r.totalPlays, playsExact = r.playsExact && r.totalPlays > 0, countsExact = r.countsExact,
             topTracks = plays.take(TOP_TRACKS).map(::song),
             discovery = Listening.discovery(r),
+            discoveries = Listening.discoveries(r),
         )
     }
 
     /**
+     * The Hopback of a service that tells artists and no songs (TIDAL, [from]) with no songs of its own
+     * to count: the top artists alone, as the server makes it. Null with no artists: nothing to tell.
+     */
+    fun fromArtistsOnly(artists: List<Listening.ArtistPlays>, from: Service, period: Listening.Period, currentYear: Int, madeAt: Long): Saved? =
+        if (artists.isEmpty()) null
+        else fromListening(Listening.Report(emptyList(), artists), from, period, currentYear, madeAt)
+
+    /**
      * [w] with its top artists from [artists] (a service that counts artists and tells no songs:
      * TIDAL, [from]), the most played first with their plays; [from] goes first among the services.
-     * The discovery, made from the other service's artists, is dropped.
+     * The discoveries, made from the other service's artists, are dropped, and so is the plays' total
+     * being exact: [from]'s streams are not shares of the other service's plays. A cover of the
+     * other service's songs stays with an artist found among [w]'s.
      */
     fun withArtists(w: Saved, artists: List<Listening.ArtistPlays>, from: Service): Saved {
         if (artists.isEmpty()) return w
+        val covers = w.topArtists.filter { it.cover != null }.associate { Matcher.normalizeArtist(it.name) to it.cover }
         return w.copy(
-            topArtists = artists.sortedByDescending { it.plays }.take(TOP_ARTISTS).map { Artist(it.name, 0, it.plays) },
+            topArtists = artists.sortedByDescending { it.plays }.take(TOP_ARTISTS).map { Artist(it.name, 0, it.plays, covers[Matcher.normalizeArtist(it.name)]) },
             services = (listOf(from) + w.services).distinctBy { it.serviceId },
-            discovery = null,
+            discovery = null, discoveries = emptyList(), playsExact = false,
         )
     }
 
@@ -246,14 +410,29 @@ object Wrapped {
 
     /**
      * The songs whose covers can stand for the Wrapped, best first, at most [max]: each song once
-     * (as [compute] counts them), the artists with most songs first and one album each, then a
+     * (as [compute] counts them, its first copy read), the artists with most songs first and one album each, then a
      * second album of each, and so on ([CoverPicks.order]), so the first covers are those of the
      * top artists and nine of them are nine different artists where there are that many. The app
      * looks them up in this order and keeps the first that load ([covers]).
      */
     fun coverCandidates(tracks: List<Track>, max: Int = COVER_LOOKUPS): List<Track> {
-        val songs = tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }.distinctBy { key(it) }
+        val songs = groups(tracks).map { it.first() }
         return CoverPicks.order(songs).take(max)
+    }
+
+    /**
+     * [artists], each with a cover ([Artist.cover]) where one of [found] is theirs: [found] holds the
+     * covers found (a song's artists, its cover's address), best first; an artist takes the first one
+     * whose song is theirs (by normalized name, any of the song's artists). An artist with a cover
+     * keeps it; one with none found stays without.
+     */
+    fun artistCovers(artists: List<Artist>, found: List<Pair<List<String>, String?>>): List<Artist> {
+        val byArtist = HashMap<String, String>()
+        for ((names, url) in found) {
+            val u = url?.trim()?.takeIf { it.isNotEmpty() } ?: continue
+            for (n in names) Matcher.normalizeArtist(n).takeIf { it.isNotEmpty() }?.let { byArtist.putIfAbsent(it, u) }
+        }
+        return artists.map { a -> if (a.cover != null) a else a.copy(cover = byArtist[Matcher.normalizeArtist(a.name)]) }
     }
 
     /** The cover addresses found, in order: blank ones and repeats left out, at most [max]. */

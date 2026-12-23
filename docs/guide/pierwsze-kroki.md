@@ -32,7 +32,7 @@ Android 8.0 lub nowszy.
   W planie **Family** Deezera aplikacja zaraz po zalogowaniu zapyta, którego profilu użyć; później zmienisz go
   w opcji *Profil Deezer* w tym samym menu.
 - **Oficjalna ścieżka** (Spotify, YouTube Music, TIDAL, Apple Music): tworzysz bezpłatny
-  klucz deweloperski na swoje nazwisko; aplikacja przeprowadzi cię przez cały proces w kilka minut, krok po kroku (w przypadku YouTube
+  klucz deweloperski na swoje nazwisko (Spotify daje go tylko kontom Premium; do Apple Music potrzebny jest płatny program deweloperski Apple); aplikacja przeprowadzi cię przez cały proces w kilka minut, krok po kroku (w przypadku YouTube
   każde kliknięcie i każdy błąd Google opisano też w [tym poradniku](youtube-google-key)). Jeśli utworzysz klucz Google dłuższą metodą, dodaj swój adres Gmail w *Platforma uwierzytelniania Google › Odbiorcy › Użytkownicy testowi*, bo inaczej Google odpowie „Dostęp zablokowany: nie ukończono procesu weryfikacji Google”; tryb osobisty Google nie wymaga użytkownika testowego).
   Trackhop nie ma własnej aplikacji Deezer, a Deezer nie przyjmuje już nowych: oficjalna ścieżka jest dostępna tylko dla osób,
   które mają już własny identyfikator aplikacji (wyjaśnia to *Dlaczego nie ma Deezera?* w aplikacji).
@@ -51,10 +51,7 @@ i od razu do niego wrócić. *⋮ → Zacznij od nowa* w konektorze wylogowuje i
 nawet gdy konektor jest pokazany jako niepołączony; następnie połącz go ponownie. Twoje
 konto w serwisie pozostaje nietknięte.
 
-**Last.fm**: sama nazwa użytkownika wystarczy, aby odczytywać ulubione utwory. Dodaj też hasło, a *Ulubione
-utwory* staną się celem: synchronizacja polubionych utworów z innego serwisu oznaczy te same utwory jako ulubione na Last.fm (hasło
-zostanie użyte raz do uzyskania sesji i nie będzie zachowane). Jeśli aplikacja nie ma własnego klucza Last.fm,
-logowanie poprosi o twój klucz API i przypisany do niego shared secret oraz pokaże przycisk do ich utworzenia na Last.fm.
+**Last.fm**: od grudnia 2026 klucz API Last.fm działa tylko, gdy konto, na którym powstał, ma **Last.fm Pro**. Wersje z GitHuba i F-Droida, Desktop i Docker czytają publiczny profil bez klucza, wystarczy nazwa użytkownika. Wersje z Google Play, AppGallery i Microsoft Store potrzebują klucza API (i shared secret) z konta Pro. Z takim kluczem dodaj też hasło, a *Ulubione utwory* staną się również celem (hasło jest użyte raz do uzyskania sesji i nie jest zachowywane). Bez klucza to samo można zrobić w wersjach z GitHuba i F-Droida, w Desktop i Dockerze, logując się na stronie last.fm (sposób nieoficjalny; w Desktop i Dockerze wklejasz pliki cookie z przeglądarki).
 
 **Więcej niż jedno konto w tym samym serwisie**: dodaj ten sam serwis ponownie (*Konta → Dodaj konektor*),
 na przykład dwa konta Spotify lub dwa serwery Jellyfin, i nadaj każdemu nazwę. Synchronizacja między dwiema
@@ -107,7 +104,7 @@ i zapisania:
 - **Polubione utwory jako playlista do udostępnienia**, w tym samym serwisie, zawsze aktualna.
 - **Lista przebojów Twojego kraju lub regionu w Twojej bibliotece**: Top 100 Apple Music dla Twojego kraju (lub
   światowa lista Deezera) jako playlista w Twoim serwisie, codziennie w najnowszej wersji.
-- **Usuń duplikaty** (Narzędzia) i **Twój Wrapped, kiedy chcesz** (Odkrywaj).
+- **Usuń duplikaty** (Narzędzia) i **Hopback, kiedy chcesz** (Odkrywaj).
 
 Synchronizacja między dwiema playlistami na tym samym koncie kopiuje własne utwory źródła bez wyszukiwania.
 Mała karta *Pomysły* pozostaje w zakładce Synchronizacje, dopóki masz tylko jeden serwis i kilka synchronizacji;
@@ -121,9 +118,9 @@ szybka ścieżka je odczyta. Zobacz [Rozwiązywanie problemów](troubleshooting#
 
 ## Wygląd
 
-W sekcji Ustawienia › Wygląd znajdziesz motyw (Systemowy, Jasny lub Ciemny) i **Dynamiczne kolory**: na Androidzie 12 i
-nowszych aplikacja może używać kolorów Twojej tapety (Material You) zamiast własnych kolorów indygo i magenta. Opcja jest domyślnie
-wyłączona; baner tytułowy zachowuje kolory marki w obu przypadkach. Aplikacja stosuje systemowy rozmiar czcionki, a przy skali powyżej
+W sekcji Ustawienia › Wygląd znajdziesz motyw (Systemowy, Jasny lub Ciemny) i **Styl**: domyślnie Winyl, a także Classic,
+Satynowe aluminium i Orzech. **Akcenty z tapety** (Android 12 i nowszy, domyślnie wyłączone) nadają przyciskom, zaznaczeniom i linkom
+kolory Twojej tapety (Material You); reszta zostaje w stylu. Aplikacja stosuje systemowy rozmiar czcionki, a przy skali powyżej
 130% dolny pasek pokazuje nazwę tylko wybranej zakładki. **Styl kart** grupuje ustawienia wyglądu kart synchronizacji:
 kolory, stan, poprzednie uruchomienia, **Rozmiar kart** (Duże, Średnie, Małe) i **Widok minimalny** (małe kafelki w siatce),
 dzięki którym na ekranie mieści się więcej synchronizacji. Na tablecie lub telefonie ustawionym poziomo zakładki przechodzą na pasek boczny, a karty układają się w kolumny.

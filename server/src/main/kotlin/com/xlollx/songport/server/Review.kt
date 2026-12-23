@@ -111,7 +111,11 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
         body.append("""<div class="card">Nothing left to review in this run.</div>""")
     }
     if (report.unmatchedTracks.isNotEmpty()) {
-        body.append("""<h2>Not found (${report.unmatchedTracks.size})</h2><p class="muted">Pick the right one once: Trackhop remembers it for the next syncs. Or ignore the track.</p>""")
+        // Found, and refused by the target's service when added (#95): listed here to fix the same way, said apart.
+        val rejected = report.unmatchedTracks.count { it.id in report.rejected }
+        val heading = if (rejected == 0) "Not found (${report.unmatchedTracks.size})"
+            else "Not found (${report.unmatchedTracks.size - rejected}) · rejected by ${h(label(job.target.provider))} ($rejected)"
+        body.append("""<h2>$heading</h2><p class="muted">Pick the right one once: Trackhop remembers it for the next syncs. Or ignore the track.</p>""")
         retryNotFoundButton(job, report, runner.isRunning(job.id)).takeIf { it.isNotEmpty() }?.let { body.append("""<div class="actions">$it<span class="muted">After your server scanned its library: a song not found is otherwise not searched again for a month.</span></div>""") }
         if (report.unmatchedTracks.size > 1) {
             body.append(bulkBar("bulk-u", "$base/ignore-many", listOf("""<button class="secondary">Ignore the ticked</button>""")))
@@ -120,6 +124,9 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
             val sug = report.suggestions[t.id]
             body.append("""<div class="card"><div class="row">${tick("bulk-u", t.id, report.unmatchedTracks.size)}<div style="flex:1"><b>${h(t.title)}</b><br><span class="muted">${h(t.artistLine)}${if (t.album.isNotBlank()) " · " + h(t.album) else ""}</span>""")
             if (t.id in report.absent) body.append("""<br><span class="muted">${h(label(job.target.provider))} had no result at all.</span>""")
+            // Listed by the service, not offered in the account's country on any edition of its album.
+            if (t.id in report.unavailable) body.append("""<br><span class="muted">Not available in your country on ${h(label(job.target.provider))}: it lists the song, but not for your country, on any edition of the album. Ignore it, or leave it: the next sync tries again.</span>""")
+            report.rejected[t.id]?.let { body.append("""<br><span class="muted">Rejected by ${h(label(job.target.provider))} when added: ${h(it)}</span>""") }
             if (sug != null) body.append("""<br>Closest: ${h(sug.artistLine)} — ${h(sug.title)}""")
             body.append("</div><div class=\"actions\">")
             if (canWrite && sug != null) body.append(Html.postButton("$base/resolve", "Use it", fields = mapOf("track" to t.id, "chosen" to encode(sug))))
@@ -203,8 +210,10 @@ private fun Web.whyPage(r: Web.Req, job: SyncJob, report: SyncReport, base: Stri
 /** The closest candidates for [source] on [job]'s target, explained (the pages, the API and the CLI). */
 internal suspend fun Web.whyRows(job: SyncJob, source: Track): List<MatchExplain.Explained> {
     val query = listOf(source.artistLine, source.title).filter { it.isNotBlank() }.joinToString(" - ")
-    val found = SyncEngine(env).searchOnTarget(job, query, source)
-    return MatchExplain.explainAll(source, found.hits.map { it.track }, job.policy)
+    val engine = SyncEngine(env)
+    val found = engine.searchOnTarget(job, query, source)
+    // Scored as the sync's runs score on this target (a personal server's file names), never otherwise.
+    return MatchExplain.explainAll(source, found.hits.map { it.track }, engine.matchPolicy(job))
 }
 
 private fun pct(v: Double) = Math.round(v.coerceIn(0.0, 1.0) * 100)
@@ -221,9 +230,16 @@ private fun Web.searchPage(r: Web.Req, job: SyncJob, report: SyncReport, base: S
         """<form method="get" action="$base/search" class="card"><input type="hidden" name="track" value="${h(srcId)}"><input type="hidden" name="mode" value="${if (replace) "replace" else "resolve"}">
 <label>Search (artist - title, the title alone, or a link to the track)</label><input type="text" name="q" value="${h(query)}"><p><button>Search</button></p></form>""",
     )
-    val result = runCatching { runBlocking { SyncEngine(env).searchOnTarget(job, query, source) } }
+    // From the review's list: an album's link pasted adds every song to fix that the album holds.
+    val result = runCatching { runBlocking { SyncEngine(env).searchOnTarget(job, query, source, report.id.takeIf { !replace }) } }
     result.exceptionOrNull()?.let { body.append("""<div class="card err">${h(it.message ?: it.javaClass.simpleName)}</div>""") }
     result.getOrNull()?.let { found ->
+        if (found.added.isNotEmpty()) body.append("""<div class="card">${h(env.text("search_album_added", label(job.target.provider), found.added.joinToString(", ")))}</div>""")
+        // The album took this very song too: it is no longer in the list, nothing to pick for it.
+        if (!replace && found.added.isNotEmpty() && env.store.report(report.id)?.unmatchedTracks?.none { it.id == srcId } != false) {
+            body.append("""<p><a class="button" href="$base">Back to the review</a></p>""")
+            return@let
+        }
         if (found.hits.isEmpty()) body.append("""<div class="card muted">No results. Try the title alone, or paste a link to the track.</div>""")
         if (found.albumFound == false) body.append("""<p class="muted">The album “${h(found.album)}” is not on ${h(label(job.target.provider))}.</p>""")
         for (hit in found.hits.take(25)) {

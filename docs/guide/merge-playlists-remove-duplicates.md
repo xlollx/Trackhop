@@ -1,6 +1,6 @@
 ---
 title: Merge playlists and remove duplicate songs
-description: Merge several playlists into one, split, sort or shuffle them, and remove duplicate songs, on Spotify, YouTube Music, Apple Music and more. Free and open source.
+description: Merge several playlists into one, split them by artist or album, sort or shuffle them, and remove duplicate songs, on Spotify, YouTube Music, Apple Music and more. Free and open source.
 ---
 
 # Merge playlists and remove duplicates
@@ -11,9 +11,12 @@ live on.
 ## Merge, split, sort, shuffle
 
 *Tools → New playlist from…*: pick one or more playlists and make a new one from them: **merged**
-(optionally keeping one copy of each song), **split** into parts of the size you choose, **sorted**
-(by artist, title, album, year, date added or length, or reversed) or **shuffled**. The originals
-are not touched.
+(optionally keeping one copy of each song), **sorted** (by artist, title, album, year, date added or
+length, or reversed, with a second key for ties), **grouped** (each artist's or album's songs
+together) or **shuffled**. **Split** asks one thing at a time: by **artist**, by **album** or by
+**songs you pick**, into named parts (the rest in one more part, or left where it is), or **equal
+parts** of N songs each; a line under it says what it will create. **Preview** shows the playlists
+before and after without making anything. The originals are not touched.
 
 ## Remove duplicates
 

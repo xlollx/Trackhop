@@ -228,7 +228,7 @@ fun NwayEditorScreen(
      * syncs are written as one change. Not cut short by the screen going away.
      */
     suspend fun save() {
-        val description = MusicProvider.description(ctx.getString(R.string.app_name))
+        val description = com.xlollx.songport.sync.Signature.forNew(env)
         val app = ctx.applicationContext
         withContext(NonCancellable + Dispatchers.IO) {
             // Checked again at the moment of saving: a run may have started since the button was tapped.
@@ -238,7 +238,7 @@ fun NwayEditorScreen(
             var ready = draft
             for ((i, t) in ready.targets.withIndex()) if (t.playlistId == null) {
                 val p = Providers.byId(t.provider) ?: throw IllegalStateException(t.provider)
-                val made = p.createPlaylist(env, ready.name, description)
+                val made = p.createPlaylist(env, ready.name, description).also { com.xlollx.songport.sync.Signature.noteCreated(env, p, it.id, description) }
                 val item = t.copy(playlistId = made.id, name = made.name, count = 0)
                 ready = ready.copy(targets = ready.targets.toMutableList().also { it[i] = item })
                 onMain { targets = targets.toMutableList().also { l -> if (l.getOrNull(i) == t) l[i] = item } }
@@ -264,7 +264,7 @@ fun NwayEditorScreen(
     ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
-                title = { MultiBetaTitle(stringResource(if (isNew) R.string.nway_editor_new else R.string.nway_editor_edit)) },
+                title = { MultiTitle(stringResource(if (isNew) R.string.nway_editor_new else R.string.nway_editor_edit)) },
                 navigationIcon = { IconButton(onClick = close) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cancel)) } },
             )
         },
@@ -415,7 +415,7 @@ fun NewSyncChooser(onDismiss: () -> Unit, onClassic: () -> Unit, onMulti: (() ->
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
             )
             PrefRow(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.new_sync_classic), stringResource(R.string.new_sync_classic_desc), Modifier.testTag(NEW_SYNC_CLASSIC_TAG), onClick = onClassic)
-            if (onMulti != null) PrefRow(Icons.Filled.Hub, stringResource(R.string.new_sync_multi), stringResource(R.string.new_sync_multi_desc), Modifier.testTag(NEW_SYNC_MULTI_TAG), badge = { StatusPill(stringResource(R.string.beta), Tone.Neutral) }, onClick = onMulti)
+            if (onMulti != null) PrefRow(Icons.Filled.Hub, stringResource(R.string.new_sync_multi), stringResource(R.string.new_sync_multi_desc), Modifier.testTag(NEW_SYNC_MULTI_TAG), onClick = onMulti)
             if (onAlexa != null) PrefRow(Icons.Filled.Speaker, stringResource(R.string.new_sync_alexa), stringResource(R.string.new_sync_alexa_desc), Modifier.testTag(NEW_SYNC_ALEXA_TAG), onClick = onAlexa)
         }
     }
@@ -489,12 +489,6 @@ private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, o
     }
 }
 
-/** A multi sync's screen title with its "beta" mark: the feature is new, said wherever it is made or opened. */
+/** A multi sync's screen title, on one line however long the name is. */
 @Composable
-internal fun MultiBetaTitle(title: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        Spacer(Modifier.width(8.dp))
-        StatusPill(stringResource(R.string.beta), Tone.Neutral)
-    }
-}
+internal fun MultiTitle(title: String) = Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)

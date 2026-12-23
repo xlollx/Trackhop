@@ -1,0 +1,1 @@
+Trackhop 2.4.2. Fixes. Qobuz: the songs of an album released again under new ids are searched again and added, instead of stopping the sync with an error. Open in Qobuz now works on a phone (Qobuz's store search), and a Qobuz song's link can be pasted when you match a song by hand. Also in Desktop and Docker.

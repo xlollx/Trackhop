@@ -15,6 +15,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -52,6 +54,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -348,6 +351,27 @@ fun OverflowMenu(
     }
 }
 
+/**
+ * One choice among a few, a row each. For three or more whose words can be long: in a segmented row they
+ * were cut off (a third of a phone's width holds one short word).
+ */
+@Composable
+internal fun <T> RadioRows(items: List<Pair<T, Int>>, selected: T, modifier: Modifier = Modifier, tagOf: ((T) -> String)? = null, onPick: (T) -> Unit) {
+    Column(modifier.fillMaxWidth().selectableGroup()) {
+        items.forEach { (value, label) ->
+            Row(
+                Modifier.fillMaxWidth().then(tagOf?.let { Modifier.testTag(it(value)) } ?: Modifier).heightIn(min = 48.dp)
+                    .selectable(selected = value == selected, role = Role.RadioButton) { onPick(value) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = value == selected, onClick = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
+
 /** [OverflowMenu]'s list of actions, opened by something else (a tile held down); anchored to the parent. */
 @Composable
 fun OverflowDropdown(
@@ -431,7 +455,7 @@ fun AppTopBar(
     title: String, showBrand: Boolean = true,
     /** Set: the bar slides away as the page scrolls on and comes back as it scrolls back. */
     scrollBehavior: androidx.compose.material3.TopAppBarScrollBehavior? = null,
-    /** The bar's own colour; clear on the main tabs, whose page's glow ([pageBackdrop]) goes on behind it. */
+    /** The bar's own colour; clear on the main tabs, whose page (the style's material, [themePage]) goes on behind it. */
     containerColor: Color = MaterialTheme.colorScheme.surface,
     /** A main tab's page: its name as a large title (the style's headline), without the mark beside it. */
     large: Boolean = false,
@@ -612,6 +636,10 @@ fun TimingPicker(
 fun formatDate(epoch: Long): String =
     DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(epoch))
 
+/** [playlistId] is where [provider] keeps the songs its user likes: its Liked songs, or Amazon's own playlist of them. */
+fun likesPlaylist(provider: String?, playlistId: String?): Boolean =
+    playlistId == MusicProvider.LIKED_ID || provider != null && Providers.byId(provider)?.isLikes(playlistId) == true
+
 @Composable
 fun playlistDisplayName(playlistId: String?, name: String, provider: String? = null): String = when (playlistId) {
     // The heart marks the service's own default list, the one every app has; Last.fm calls it "Loved tracks".
@@ -620,7 +648,8 @@ fun playlistDisplayName(playlistId: String?, name: String, provider: String? = n
     MusicProvider.ARTISTS_ID -> stringResource(R.string.followed_artists)
     MusicProvider.PODCASTS_ID -> stringResource(R.string.followed_podcasts)
     MusicProvider.RECENT_ID -> stringResource(R.string.recently_played)
-    else -> name
+    // Amazon's own likes are a playlist, with the name its account gives it: the same heart.
+    else -> if (likesPlaylist(provider, playlistId)) "\u2665 $name" else name
 }
 
 

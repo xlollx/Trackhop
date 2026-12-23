@@ -3,7 +3,10 @@ package com.xlollx.songport.server
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpHandler
 import com.sun.net.httpserver.HttpServer
+import com.xlollx.songport.data.AtomicFiles
 import com.xlollx.songport.server.Html.h
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -28,6 +31,7 @@ import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.function.BiPredicate
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
@@ -54,11 +58,19 @@ class MultiUser private constructor(
     /** Who the admin signs in as: SONGPORT_USER, or [ADMIN]. */
     private val adminName: String,
 ) {
-    /** One person's Trackhop as the shared server reaches it. [loader] is null for the admin's, which lives in this one. */
-    private class Engine(val handler: HttpHandler, val acceptsApi: BiPredicate<String?, InetAddress?>, val stop: Runnable, val loader: URLClassLoader?)
+    /**
+     * One person's Trackhop as the shared server reaches it. [loader] is null for the admin's, which lives in this one.
+     * [unload] lets go of what would keep a stopped one's loader in memory for ever ([UserEngine]).
+     */
+    private class Engine(val handler: HttpHandler, val acceptsApi: BiPredicate<String?, InetAddress?>, val stop: Runnable, val unload: Runnable, val loader: URLClassLoader?) {
+        /** The requests it is answering now ([delegate]). */
+        val answering = AtomicInteger()
+        /** Set when it stops: no request is handed to it any more. */
+        @Volatile var stopping = false
+    }
 
     private val root = config.dataDir
-    private val adminEngine = Engine(admin.web.handler(), { h, a -> admin.web.acceptsApi(h, a) }, { admin.stop() }, null)
+    private val adminEngine = Engine(admin.web.handler(), { h, a -> admin.web.acceptsApi(h, a) }, { admin.stop() }, {}, null)
     private val engines = ConcurrentHashMap<String, Engine>()
     /** Why a person's Trackhop could not start, shown to them instead of their pages. */
     private val broken = ConcurrentHashMap<String, String>()
@@ -72,7 +84,9 @@ class MultiUser private constructor(
         admin.env.log("users", message)
     }
 
-    private fun startEngine(name: String) {
+    /** One at a time ([lifecycle]), and never a second one for the same person: two would write the same folder. */
+    private fun startEngine(name: String): Unit = synchronized(lifecycle) {
+        if (engines.containsKey(name)) return
         val dir = userDir(name).apply { mkdirs() }
         val settings = baseEnv - "SONGPORT_PASSWORD" - "SONGPORT_MULTIUSER" + mapOf(
             "SONGPORT_DATA" to dir.path, ACCOUNT to name, ROOT to root.path, PORT to config.port.toString(),
@@ -84,7 +98,7 @@ class MultiUser private constructor(
                 loader.loadClass(UserEngine::class.java.name).getMethod("start", Map::class.java).invoke(null, settings) as Map<*, *>
             }
             @Suppress("UNCHECKED_CAST")
-            engines[name] = Engine(made["handler"] as HttpHandler, made["accepts"] as BiPredicate<String?, InetAddress?>, made["stop"] as Runnable, loader)
+            engines[name] = Engine(made["handler"] as HttpHandler, made["accepts"] as BiPredicate<String?, InetAddress?>, made["stop"] as Runnable, made["unload"] as Runnable, loader)
             broken.remove(name)
         } catch (e: Throwable) {
             val cause = (e as? java.lang.reflect.InvocationTargetException)?.targetException ?: e
@@ -94,18 +108,38 @@ class MultiUser private constructor(
         }
     }
 
-    private fun stopEngine(name: String) {
+    /**
+     * Stops [name]'s Trackhop for good. When this returns its last state is in its folder and nothing
+     * of it writes there any more ([Launched.stop], [UserEngine]): only then may the folder be moved
+     * away, or another Trackhop started on it.
+     */
+    private fun stopEngine(name: String): Unit = synchronized(lifecycle) {
         val e = engines.remove(name) ?: return
-        runCatching { withLoader(e.loader) { e.stop.run() } }
-        // Closed a little later: a thread of that engine still winding down may need a class of it.
-        e.loader?.let { loader -> closer.schedule({ runCatching { loader.close() } }, 2, TimeUnit.MINUTES) }
+        // No request reaches it from here on; the ones it is answering (a form being saved) end first, for a while at most.
+        e.stopping = true
+        val until = System.currentTimeMillis() + REQUESTS_WAIT_MS
+        while (e.answering.get() > 0 && System.currentTimeMillis() < until) Thread.sleep(20)
+        runCatching { withLoader(e.loader) { e.stop.run() } }.onFailure { log("$name's Trackhop did not stop cleanly: ${it.javaClass.simpleName}: ${it.message}", name) }
+        // Let go of a little later: a thread of that engine still winding down may need a class of it.
+        e.loader?.let { loader ->
+            closer.schedule({ runCatching { withLoader(loader) { e.unload.run() } }; runCatching { loader.close() } }, unloadAfterMs, TimeUnit.MILLISECONDS)
+        }
     }
 
-    /** New permissions take effect in a new copy of the person's Trackhop (a run under way stops). */
-    private fun restartEngine(name: String) {
+    /** New permissions take effect in a new copy of the person's Trackhop (a run under way stops), started once the old one has stopped and saved. */
+    private fun restartEngine(name: String) = synchronized(lifecycle) {
         stopEngine(name)
         startEngine(name)
     }
+
+    /** Starting and stopping a person's Trackhop, one at a time: two admins saving at once never start two on one folder. */
+    private val lifecycle = Any()
+
+    /** How long after its stop a person's Trackhop is let go of for good. */
+    internal var unloadAfterMs = 2 * 60_000L
+
+    /** [name]'s Trackhop's own class loader, while it runs (tests). */
+    internal fun loaderOf(name: String): ClassLoader? = engines[name]?.loader
 
     private val closer = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "trackhop-users").apply { isDaemon = true } }
 
@@ -130,12 +164,25 @@ class MultiUser private constructor(
     }
 
     private fun route(ex: HttpExchange) {
-        val path = ex.requestURI.path
+        val path = subPath.strip(ex.requestURI.path)
         val method = ex.requestMethod.uppercase()
         val parts = path.trim('/').split('/').filter { it.isNotEmpty() }
         // What any Trackhop answers without a password: the health check, the installable app's files.
         if (path == "/health" || (method == "GET" && parts.size == 1 && parts[0] in Pwa.files)) return adminEngine.handler.handle(ex)
         if (path == "/style.css") return send(ex, 200, Html.CSS, "text/css")
+        // The AI assistants' sign-in (OAuthWeb.kt): its metadata and registration are everyone's (the admin's Trackhop
+        // answers them); a code or a refresh token says whose Trackhop gave it. The consent page comes after signing in.
+        if (oauthOpenPath(parts)) {
+            if (method == "POST" && parts.size == 2 && parts[1] in setOf("token", "revoke")) {
+                val body = ex.requestBody.readNBytes(64_001)
+                ex.setStreams(java.io.ByteArrayInputStream(body), null)
+                val form = oauthForm(ex.requestHeaders.getFirst("Content-Type"), body)
+                val given = form["code"] ?: form["refresh_token"] ?: form["token"]
+                val engine = given?.let { t -> listOf(adminEngine).plus(engines.values).firstOrNull { it.acceptsApi.test("OAuth $t", null) } } ?: adminEngine
+                return delegate(engine, ex)
+            }
+            return delegate(adminEngine, ex)
+        }
         // The API and the command line: the token (or the command line's key) says whose Trackhop it is.
         if ((parts.size >= 2 && parts[0] == "api" && parts[1] == "v1") || parts == listOf("mcp")) {
             val header = Api.authOf(ex)
@@ -169,7 +216,16 @@ class MultiUser private constructor(
     }
 
     /** Hands the request to [engine], with its own loader as the thread's while it answers. */
-    private fun delegate(engine: Engine, ex: HttpExchange) = withLoader(engine.loader) { engine.handler.handle(ex) }
+    private fun delegate(engine: Engine, ex: HttpExchange) {
+        engine.answering.incrementAndGet()
+        try {
+            // Counted first, looked at after: [stopEngine] waits for whoever got in, and nobody gets in once it waits.
+            if (engine.stopping) return send(ex, 503, "This Trackhop is restarting: try again in a moment.", "text/plain")
+            withLoader(engine.loader) { engine.handler.handle(ex) }
+        } finally {
+            engine.answering.decrementAndGet()
+        }
+    }
 
     private fun <T> withLoader(loader: ClassLoader?, block: () -> T): T {
         if (loader == null) return block()
@@ -218,7 +274,7 @@ class MultiUser private constructor(
 
     private fun askToSignIn(ex: HttpExchange, method: String) {
         if (method != "GET") return send(ex, 401, "Sign in first", "text/plain")
-        val wanted = ex.requestURI.rawPath + (ex.requestURI.rawQuery?.let { "?$it" } ?: "")
+        val wanted = subPath.strip(ex.requestURI.rawPath) + (ex.requestURI.rawQuery?.let { "?$it" } ?: "")
         redirect(ex, if (wanted == "/") "/login" else "/login?next=${enc(wanted)}")
     }
 
@@ -458,7 +514,7 @@ ${if (n == me) "" else Html.postButton("/users", "Remove $n", "secondary", mapOf
         val linkCard = newLink?.let { (n, link) -> """<div class="card ok"><p><b>Invitation for ${h(n)}</b>: send them this link (a message, an email…). It works once, for ${Invites.DAYS} days: they open it, choose their password and are in.</p>
 <p class="row"><input type="text" id="invite-link" value="${h(link)}" readonly onfocus="this.select()"> <button type="button" class="secondary" onclick="var i=document.getElementById('invite-link');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='Copied'">Copy</button></p>
 <p class="muted">It is shown only now. Lost it? Make a new one below: the old one stops working.</p></div>""" } ?: ""
-        val body = """${message?.let { """<div class="card ok">${h(it)}</div>""" } ?: ""}${error?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}$linkCard
+        val body = """${users.trouble?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}${message?.let { """<div class="card ok">${h(it)}</div>""" } ?: ""}${error?.let { """<div class="card err">${h(it)}</div>""" } ?: ""}$linkCard
 <p class="muted">Each person has a Trackhop of their own on this server: their own services, syncs, files, backups and log, in <code>${h(File(root, USERS_DIR).path)}/&lt;name&gt;</code>. Their scheduled syncs run whether or not they are signed in. <b>${h(adminName)}</b> keeps this server's own Trackhop and may do everything.</p>
 <form method="post" action="/users" class="card"><h2>Add someone</h2><input type="hidden" name="action" value="add">
 <label for="name">User name</label><input type="text" id="name" name="name" autocapitalize="none" pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{0,31}" required>
@@ -489,8 +545,11 @@ $pending$rows
 
     // ------------------------------------------------------------------ plumbing
 
+    /** SONGPORT_URL's path, when Trackhop is under one: the sign-in's pages follow it as an engine's do. */
+    private val subPath = SubPath(config.baseUrl)
+
     private fun send(ex: HttpExchange, code: Int, body: String, type: String = "text/html") {
-        val bytes = body.toByteArray(StandardCharsets.UTF_8)
+        val bytes = (if (type == "text/html") subPath.html(body) else body).toByteArray(StandardCharsets.UTF_8)
         ex.responseHeaders.set("Content-Type", "$type; charset=utf-8")
         ex.responseHeaders.set("Cache-Control", "no-store")
         ex.responseHeaders.set("X-Frame-Options", "DENY")
@@ -500,7 +559,7 @@ $pending$rows
     }
 
     private fun redirect(ex: HttpExchange, to: String) {
-        ex.responseHeaders.set("Location", to)
+        ex.responseHeaders.set("Location", subPath.location(to))
         ex.responseHeaders.set("Cache-Control", "no-store")
         ex.sendResponseHeaders(303, -1)
     }
@@ -523,6 +582,8 @@ $pending$rows
         private const val MAX_FORM = 64 * 1024
         private const val BASIC_CACHE_MS = 10 * 60_000L
         private const val MAX_CACHED = 1_000
+        /** How long a person's Trackhop that stops waits for the requests it is answering. */
+        private const val REQUESTS_WAIT_MS = 5_000L
 
         /** "40 seconds", "3 minutes": how long a sign-in still waits. */
         internal fun waitText(ms: Long): String = when {
@@ -577,6 +638,7 @@ $pending$rows
             server.start()
             admin.started(false, config.port)
             hub.log("several people on this server: $adminName and ${hub.users.names().size} more; listening on port ${server.address.port}, reachable as ${config.baseUrl}")
+            users.trouble?.let { hub.log(it, *users.unread.toTypedArray()) }
             hub.server = server
             return hub
         }
@@ -617,7 +679,12 @@ object UserEngine {
         return mapOf(
             "handler" to app.web.handler(),
             "accepts" to BiPredicate<String?, InetAddress?> { header, from -> app.web.acceptsApi(header, from) },
-            "stop" to Runnable { app.stop() },
+            // Stopped and saved; then nothing of this copy of the engine writes any more, whatever was not waited for
+            // (a sync still inside a call to a service, a tool, a page being answered): the folder is another copy's now, or gone.
+            "stop" to Runnable { try { app.stop() } finally { AtomicFiles.stopped = true } },
+            // A while later, when nothing of it runs any more: the threads coroutines keep for the life of the process
+            // end, so this copy's classes and what they hold can leave the memory.
+            "unload" to Runnable { @OptIn(DelicateCoroutinesApi::class) Dispatchers.shutdown() },
         )
     }
 }
@@ -627,16 +694,46 @@ internal class UserStore(private val file: File) {
     private class Entry(val salt: String, val hash: String, val iterations: Int, val created: Long, val permissions: Set<String>)
 
     private val lock = Any()
+
+    /**
+     * Set when the file was there and could not be read, whole or one person's part: what happened, in
+     * plain words for the admin (the log, the Users page). The file as it was is kept beside it first
+     * ([copyAside]): the next change here writes the file again with the people who could be read only.
+     */
+    var trouble: String? = null
+        private set
+
+    /** The people [trouble] names: in the file, but not readable. */
+    var unread: Set<String> = emptySet()
+        private set
+
     private var entries: Map<String, Entry> = load()
 
-    private fun load(): Map<String, Entry> = runCatching {
-        Json.parseToJsonElement(file.readText()).jsonObject.mapValues { (_, v) ->
-            val o = v.jsonObject
-            // Added before permissions existed (0.6.0): what a new person gets.
-            val perms = o["permissions"]?.jsonPrimitive?.contentOrNull?.let { Permissions.parse(it) } ?: Permissions.DEFAULT
-            Entry(o.str("salt"), o.str("hash"), o["iterations"]!!.jsonPrimitive.int, o["created"]?.jsonPrimitive?.long ?: 0, perms)
+    private fun load(): Map<String, Entry> {
+        if (!file.exists()) return emptyMap()
+        val people = runCatching { Json.parseToJsonElement(file.readText()).jsonObject }.getOrElse {
+            trouble = "${file.name} (the people of this server and their passwords) could not be read, so nobody but the admin can sign in and their Trackhops did not start. " +
+                "Nothing was deleted: ${keptAs()}, and each person's data is still in ${MultiUser.USERS_DIR}/<name>. Put a good copy of the file back and restart, or add each person again with the same name."
+            return emptyMap()
         }
-    }.getOrDefault(emptyMap())
+        // Each person by themselves: one that cannot be read does not take the others along.
+        val read = people.mapNotNull { (name, v) ->
+            runCatching {
+                val o = v.jsonObject
+                // Added before permissions existed (0.6.0): what a new person gets.
+                val perms = o["permissions"]?.jsonPrimitive?.contentOrNull?.let { Permissions.parse(it) } ?: Permissions.DEFAULT
+                name to Entry(o.str("salt"), o.str("hash"), o["iterations"]!!.jsonPrimitive.int, o["created"]?.jsonPrimitive?.long ?: 0, perms)
+            }.getOrNull()
+        }.toMap()
+        unread = people.keys - read.keys
+        if (unread.isNotEmpty()) {
+            trouble = "${file.name}: ${unread.sorted().joinToString(", ")} could not be read, so they cannot sign in and their Trackhop did not start. " +
+                "Nothing was deleted: ${keptAs()}, and their data is still in ${MultiUser.USERS_DIR}/<name>. Add them again with the same name to give it back to them."
+        }
+        return read
+    }
+
+    private fun keptAs() = copyAside(file)?.let { "the file as it was is kept as ${it.name}" } ?: "the file could not be copied aside, though (copy it yourself before you change anyone here)"
 
     private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.contentOrNull.orEmpty()
 

@@ -86,6 +86,53 @@ class LastFmWebLoveContractTest : ContractTest() {
         assertFalse(lf.canLove(env))
     }
 
+    private fun challenge() = javaClass.getResource("/lastfm/challenge.html")!!.readText()
+
+    /**
+     * A 403 that is the site's browser check refuses this client, not the session: the tracks wait for
+     * the next run and the session stays. It used to be read again (the page comes, with the same
+     * cookies) and dropped, at every sync.
+     */
+    @Test fun aBrowserCheckIsNotTheSessionsEnd() = runBlocking {
+        withWebSession()
+        text(challenge(), 403)
+        text("""<form><input type="hidden" name="csrfmiddlewaretoken" value="CSRF-PLACEHOLDER"></form>""", 200)
+        val e = try { lf.addTracks(env, MusicProvider.LIKED_ID, tracks); fail(); throw AssertionError() } catch (e: com.xlollx.songport.model.AddsLimited) { e }
+        assertEquals(setOf("x", "y"), e.notAdded)
+        assertEquals("POST", next().method)
+        noMoreRequests()
+        assertEquals(cookies, env.tokens.get("lastfm")!!.extra[LastFmWebLove.COOKIES])
+        assertTrue(lf.canLove(env))
+    }
+
+    /** The same check met on the page read again after a refused call: the session stays there too. */
+    @Test fun aBrowserCheckOnThePageReadAgainIsNotTheSessionsEnd() = runBlocking {
+        withWebSession()
+        json("""{"detail":"CSRF"}""", 403)
+        text(challenge(), 403)
+        val e = try { lf.addTracks(env, MusicProvider.LIKED_ID, tracks); fail(); throw AssertionError() } catch (e: com.xlollx.songport.model.AddsLimited) { e }
+        assertEquals(setOf("x", "y"), e.notAdded)
+        next(); assertEquals("GET", next().method)
+        noMoreRequests()
+        assertEquals(cookies, env.tokens.get("lastfm")!!.extra[LastFmWebLove.COOKIES])
+    }
+
+    /**
+     * A session ended on the site: the write is sent on to the sign-in form, whose page confirms
+     * nothing. The session is over, said once; each track used to be sent twice and listed as not added.
+     */
+    @Test fun aWriteSentOnToTheSignInFormEndsTheSession() = runBlocking {
+        withWebSession()
+        server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(302).setHeader("Location", "/login?next=/user/fixtureuser/loved"))
+        text("<html><body><form action=\"/login\" method=\"post\"></form></body></html>", 200)
+        assertEquals("lastfm_web_session_expired", refused { lf.addTracks(env, MusicProvider.LIKED_ID, tracks) }.message)
+        assertEquals("POST", next().method)
+        assertEquals("/login", next().pathOnly())
+        noMoreRequests()
+        assertNull(env.tokens.get("lastfm")!!.extra[LastFmWebLove.COOKIES])
+        assertFalse(lf.canLove(env))
+    }
+
     @Test fun thePageTokenCanSaveTheCall() = runBlocking {
         withWebSession()
         json("{}", 403)

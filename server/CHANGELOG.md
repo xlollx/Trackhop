@@ -5,6 +5,89 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.4.6
+
+Released with the app's 2.4.6. On Desktop and Docker, fixes only: scripts, API calls and files of earlier versions go on working, but for the one refusal under Multi syncs.
+
+- **Removals only from a list read whole**: when a service sends a playlist only in part (a page lost on the way, rows of a public Last.fm page that cannot be read), a sync no longer takes the missing songs for removed ones. From Liked songs and from such pages the new songs still arrive and the removals wait, and the run says so. A playlist that comes shorter than the service counts it stops a mirror before anything is written, as before, and the preview asks. Liked songs are no longer cut without a word on long lists.
+- **Changing a match**: replacing a wrong match in the review adds the right song first, and never removes the old one while another song of the sync still uses it.
+- **Songs just added stay** on your own server (Navidrome, Jellyfin, Plex…) when its list does not show them yet: the target was written again without them, and no later run put them back. The same with "Keep the source's order". Entries that lead to no song still go.
+- **Two-way sync**: a song one side holds twice (the album's and the single's) no longer comes back after you remove it on the other side.
+- **A refused removal** ends the run with its error, as before, but what the run added and matched is now remembered.
+- **Plex, Jellyfin, Emby behind a proxy**: an error page sent while the server restarts no longer wipes the saved matches and your choices in the review.
+- **Deezer, SoundCloud, Spotify, Gaana and Audiomack by web sign-in**: when the connection drops, a new playlist or an added song is no longer sent twice.
+- **Several servers of the same kind** (two Plex, two Navidrome…) each keep their own matches, ignored songs and review choices. The songs of the second server are searched once more after the update; what you chose by hand is found again.
+- **Backups and the configuration file** carry the review's choices, and a match you corrected by hand is not put back by an older file. Files of earlier versions are read as before.
+- **Hopback from your own server**: Jellyfin, Emby, Navidrome, Plex and Lyrion are read whole and no longer stop at the first 50 songs, so the totals are right (a large library takes longer, and the page says how far it is). "All time" stands where the server does not count by year. Playlists that could not be read are named, here and in Two subscriptions.
+- **Several people on one server**: a person's Trackhop that was restarted or removed writes nothing more, so old data never comes back over the new. A `users.json` that cannot be read is kept aside, and the Users page says so.
+- **Multi syncs**: a sync that is part of a multi sync is no longer deleted, or its two-way turned off, by itself, which left the others running without it (the API answers 409 and says what to call). A multi sync left without its source has a card to mend or delete it. New: `trackhop multi delete` and the MCP tool `delete_multi_sync`.
+- **Review and To fix by number**: the lists print a code; with `--list CODE` a row's number is refused once the list has changed. Without it numbers work as before, with a line on stderr. The answers name the songs they were about.
+- **AI assistants**: a refresh token sent twice within a minute renews instead of ending the connection, a wrong argument is an answer the assistant can read, and a bad sign-in request stays on a Trackhop page instead of leading elsewhere.
+- **Under a sub-path** (`SONGPORT_URL=https://host/trackhop`): the sign-in with several people, and every button and script, keep the path.
+- **YouTube's daily limit** stops the run at once and says when it ends, in the server's time zone (`TZ` in Docker).
+- **Lidarr**: songs it could not take yet are sent again after a later sync, at most once an hour.
+- **Saved matches and a sync's matches**: the search takes title, artist and album together, in any order.
+- **Smaller fixes**: the update check no longer holds the scheduled syncs and waits an hour after no answer; Disconnect asks first; the rest of a sync's form is saved when two-way is refused; a sync edited while its run ends keeps the edit.
+- **Technical reports** hide more: servers, keys, people's names and folders are recognised by their shape too. Read a report before you share it all the same.
+
+## 2.4.5
+
+Released with the app's 2.4.5.
+
+- **Apostrophes written the other way**: a song whose title the library writes with a typographic apostrophe (`’`) while the playlist has a straight one (`'`), or the other way round, is now found on servers searched by name (Plex, issue #220). The title is also asked with every apostrophe straight and every one typographic, only while nothing close was found. Songs a personal server missed before are searched once more (search revision 5).
+- **No other artist on "not available in your country"**: a song the service lists but doesn't offer in the account's country is no longer offered another artist's song of a close title as its fix, on the review and To fix pages.
+
+## 2.4.4
+
+Released with the app's 2.4.4.
+
+- **"Not available in your country" in the review**: a song the target's service lists but refuses when added (Qobuz's "IN() condition" answer), with no other id or edition of its album found, now says "Not available in your country on <service>" with why, on the review and To fix pages, instead of "had no result at all". The To fix JSON carries `unavailable`. Ids a personal server lost to a library scan are told as before.
+
+## 2.4.3
+
+Released with the app's 2.4.3.
+
+- **Qobuz, editions not offered in your country**: Qobuz's search can list a song only under an edition the account's country is not offered, while the album that plays there has other ids that never come up in a search; adding it failed with "You must pass at least one parameter when using an IN() condition". When such an id is refused and searching again finds nothing, the song is now looked for on the album's other editions (same-name albums from the search and the artist's albums, at most 3 read) and the one that plays is added, in a sync and when picking a song by hand. A song the other editions don't have says why in the log.
+- **Qobuz album links in the review**: pasting a Qobuz album's link (`open.qobuz.com/album/<id>`, `play.qobuz.com/album/<id>` or a `www.qobuz.com` album page) lists its tracks; from the review, every song still to fix that the album matches is added at once and remembered.
+- **A readable Qobuz refusal**: the "IN() condition" error now reads "Qobuz doesn't offer this track in your country, or no longer offers it", with what to do.
+- **Desktop on Windows, the title bar**: it takes the colour of the page's bar, light or dark with the theme and style chosen.
+
+## 2.4.2
+
+Released with the app's 2.4.2.
+
+- **Qobuz, albums released again**: Qobuz gives an album released again new track ids and refused the old ones when added ("You must pass at least one parameter when using an IN() condition"); five in a row stopped the adding and failed the sync on every run. The ids of a refused addition are now looked up on Qobuz, and those it no longer offers are forgotten and searched again in the same run (log: "ids it no longer offers"). Nothing is checked before adding.
+- **Qobuz links**: a Qobuz track's link (`open.qobuz.com/track/<id>`, as its app shares it) can be pasted when matching a song by hand, and Qobuz tracks open on `open.qobuz.com` (exports with links included).
+
+## 2.4.1
+
+Released with the app's 2.4.1.
+
+- **Hopback from several libraries**: Tools › Hopback is made from the plays of one listening service (with its period) or from the libraries of several music services together, never both. Under each library ticked, "Playlists" opens a filter: your liked songs and the playlists you made, with search, All and None. The same song on two services or in two playlists counts once (a YouTube Music copy of a Spotify song counted twice). The first card and the label's foot name what it was made from ("From Spotify (4 playlists) and YouTube Music"). In the API `{"libraries": [{"service": "spotify", "playlists": ["id"], "liked": true}, …]}` and `GET /api/v1/hopback/libraries/{service}`; `--playlists` in `trackhop hopback new` and the MCP tool `make_hopback`.
+- **Hopback cassette**: the last card shows your top artists on the record label, or, with Songs, your top songs on a cassette in three styles (Cassette, Case, Player), shared as a 9:16 or 1:1 picture or a 6-second video where the reels turn.
+- **Hopback cards**: every card, picture and video says trackhop.org/hopback; the top five come in one by one, from No. 5 to No. 1; under your No. 1 only a song of theirs, shown once the record stops; YouTube titles such as `"Sing" [Official Audio].` are made plain. The cards' animations, missing since 2.4.0 because of a CSS error, are back.
+- **AI assistants in the cloud sign in with OAuth** (preview): Claude (and Claude Duet), ChatGPT (and its Dots), Grok and Muse connect to `https://your-server/mcp` and you allow them on Trackhop's own page, with no token to copy. Choose what each may do (Read only, Run syncs, Everything, or one by one), change it or take access back under Tools › API, *Connected assistants* (also `/api/v1/oauth/grants` and `trackhop assistants`). Needs the API on and an https address (`SONGPORT_URL`; on Desktop a public address on Tools › API); `SONGPORT_OAUTH=false` turns it off. Guide: trackhop.org/guide/ai-agents. This is new: please check what an assistant does and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+- **Permissions for the API token** (preview): a token can be limited to reading, running syncs, managing syncs, writing playlists or settings (`GET /api/v1/scopes`, `trackhop scopes`). Existing tokens keep every permission.
+
+## 2.4.0
+
+Released with the app's 2.4.0.
+
+- **Hopback** (once Wrapped; Year Rewind): Tools › Hopback plays it as a story of cards, as the app does: guess your No. 1, your No. 1 and their most played song, top songs, how much music (true counts only), your decades, record speed and musical age, side A and side B, and a record label with your top five. The label is shared as a 9:16 or 1:1 picture, or as a short video of the record turning (MP4 where the browser records it, else WebM), in the look you choose and keep (light or dark, six colours). Each service makes its own Hopback; one without plays shows "Most present artists". `/tools/wrapped` redirects, and `/api/v1/wrapped`, `trackhop wrapped` and the MCP tools `get_wrapped` and `make_wrapped` still answer for this release as deprecated aliases.
+- **Vinyl is the default style**: the old default look is gone, and a page or a script that asks for it gets Vinyl; Classic, Satin aluminium and Walnut stay in Settings.
+- **Split** in New playlist from…: by artist, album or songs you pick into two to five named parts (the rest in one more part, or left in the original), or a new playlist every N songs, with a live summary and a before/after preview. Sort takes a second key, and Group brings an artist's or an album's songs together. The same in the API (`op: "split"`, `parts`, `rest`, `then`, `group`, `preview`) and the CLI.
+- **Statistics** (Tools › Statistics): your syncs over 7, 30, 90 or 365 days (runs, ended well, songs added and removed, not found), from a run history kept in the data folder (`run-history.json`); also in the API, the CLI and MCP. `/api/v1/metrics` uses the same numbers.
+- **Grafana**: `packaging/grafana` has a ready dashboard for `/api/v1/metrics` and a Compose file with Prometheus and Grafana.
+- **Docker updates with one click**: an optional updater beside Trackhop (`packaging/autoupdate`; the Docker socket never goes into Trackhop's container) installs a new version at night, or when you press Settings › Updates › Update now; also `POST /api/v1/updates/now` and the CLI.
+- **Send to Lidarr** (preview): Missing on my server can add the albums of the missing songs to your own Lidarr, by hand or after each sync, with "Show what would be sent" first; songs found only in Spotify playlists are left out. Off until you save your Lidarr's address and API key; also in the API, the CLI and MCP.
+- **Tools page** in six groups, one line per tile, the group headings as buttons.
+- **Playlist descriptions**: Settings can add "Synced with Trackhop" to the descriptions of the playlists a sync writes, and remove the sentence from your playlists again (`descriptionSignature` in the API, `trackhop signature`). "Check now" in Settings › Updates is also `POST /api/v1/updates/check`.
+- **Blocklist and AI-music filter per sync**: each sync follows the settings, always filters or never does.
+- **Kodi** and **1001 Albums Generator** (preview): two new connectors.
+- **AI playlists** keep at most two songs per artist and never put the same artist twice in a row.
+- **Refused songs**: songs a service refused when added are counted as rejected, apart from not found and "already there".
+- **Fixes**: two-way Liked songs (a lookup failing for one song holds back only that song; a song the service stops listing is not unliked); Last.fm without Pro reads the library's top tracks again; a Discogs record bought while Discogs asks to slow down still comes off the wantlist; Qobuz liked songs; your own server's songs whose ids change after a rescan, and a song matched before stays matched when its source id changes; artist credits are written back as the file had them ("AC/DC", "Simon & Garfunkel"); a redirect to another address never carries your credentials, while http to https on the same host keeps them (Jellyfin and Emby with Require HTTPS).
+
 ## 2.3.12
 
 - **Beat Saber**: a BeatLeader profile link that ends in the player's alias (`beatleader.com/u/name`) connects; it was refused unless it ended in the numeric id (#180).

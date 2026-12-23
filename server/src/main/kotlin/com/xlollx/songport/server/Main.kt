@@ -15,6 +15,8 @@ import com.xlollx.songport.providers.LibreFmProvider
 import com.xlollx.songport.providers.MalojaProvider
 import com.xlollx.songport.providers.LyrionProvider
 import com.xlollx.songport.providers.MopidyProvider
+import com.xlollx.songport.providers.KodiProvider
+import com.xlollx.songport.providers.AlbumsGeneratorProvider
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.AnghamiProvider
 import com.xlollx.songport.providers.GaanaProvider
@@ -29,6 +31,9 @@ import com.xlollx.songport.providers.SpotifyProvider
 import com.xlollx.songport.providers.SubsonicProvider
 import com.xlollx.songport.providers.TidalProvider
 import com.xlollx.songport.providers.YouTubeProvider
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
 /**
@@ -85,10 +90,12 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(PlexProvider.SERVICE) { PlexProvider(it) },
         Factory(LyrionProvider.SERVICE) { LyrionProvider(it) },
         Factory(MopidyProvider.SERVICE) { MopidyProvider(it) },
+        Factory(KodiProvider.SERVICE) { KodiProvider(it) },
         Factory(MalojaProvider.SERVICE) { MalojaProvider(it) },
         Factory(LastFmProvider.SERVICE) { LastFmProvider(it) },
         Factory(LibreFmProvider.SERVICE) { LibreFmProvider(it) },
         Factory(ListenBrainzProvider.SERVICE) { ListenBrainzProvider(it) },
+        Factory(AlbumsGeneratorProvider.SERVICE) { AlbumsGeneratorProvider(it) },
         Factory(com.xlollx.songport.providers.OsuProvider.SERVICE) { com.xlollx.songport.providers.OsuProvider(it) },
         Factory(com.xlollx.songport.providers.BeatSaberProvider.SERVICE) { com.xlollx.songport.providers.BeatSaberProvider(it) },
         Factory(com.xlollx.songport.providers.CloneHeroProvider.SERVICE) { com.xlollx.songport.providers.CloneHeroProvider(it) },
@@ -137,6 +144,8 @@ class Config(
     val locale = env["SONGPORT_LOCALE"]
     /** Several people, each with their own services and syncs (MultiUser.kt): needs SONGPORT_PASSWORD, the admin's. */
     val multiUser = env["SONGPORT_MULTIUSER"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on")
+    /** SONGPORT_OAUTH=false: AI assistants cannot sign in with OAuth here, whatever each person's switch says (OAuth.kt). */
+    val oauthAllowed = env["SONGPORT_OAUTH"]?.trim()?.lowercase() !in setOf("0", "false", "no", "off")
 
     /** Keys given to the container instead of being typed in the page (same names as the app's build). */
     val buildDefaults: Map<String, String> = buildMap {
@@ -166,19 +175,42 @@ fun serverVersion(): String = Config::class.java.getResourceAsStream("/songport-
 
 /** The engine set up on [config]'s data folder, not yet serving: [web] is started by the caller. */
 class Launched(val env: ServerEnv, val runner: Runner, val web: Web, val version: String, private val config: Config, private val edition: Html.Edition) {
-    /** Once the pages are served on [port]: the scheduler, the command line's key, the first log line, the data saved on exit. */
-    /** Stops its scheduler and saves its data: a user removed from a shared server. */
+    /** What saves the data when the process ends ([started]); taken back by [stop]. */
+    internal var onExit: Thread? = null
+        private set
+
+    /**
+     * Stops it for good while the process goes on (a shared server: a person removed, or their
+     * Trackhop started again with new permissions on the same folder). Its scheduler, its runs and its
+     * tools stop and are waited for, [STOP_WAIT_MS] at most (a call to a service that does not answer
+     * is not); then its last state is saved and its store closed ([com.xlollx.songport.data.FileStore.close]).
+     * Nothing of it is left for the end of the process: saving again then would write the state of
+     * today's stop over whatever the folder holds by then.
+     */
     fun stop() {
-        runner.stop()
-        env.store.flush()
+        onExit?.let { hook -> runCatching { Runtime.getRuntime().removeShutdownHook(hook) }; LocalKey.stop() }
+        onExit = null
+        try {
+            runner.stop()
+            val tools = Tasks.stop(env.owner)
+            runBlocking { withTimeoutOrNull(STOP_WAIT_MS) { runner.ended(); tools.joinAll() } }
+        } finally {
+            env.store.close()
+        }
     }
 
+    /** Once the pages are served on [port]: the scheduler, the command line's key, the first log line, the data saved on exit. */
     fun started(warnNoPassword: Boolean, port: Int = config.port) {
         runner.startScheduler()
         resumePutBacks(env)
         runCatching { LocalKey.write(config.dataDir, port) }.onFailure { env.log("server", "no key for the command line: ${it.message}") }
         env.log("server", "${edition.product} $version${if (edition.stage.isNotEmpty()) " (${edition.stage.uppercase()}: keep a copy of the data folder)" else ""}, data in ${config.dataDir.absolutePath}" + if (warnNoPassword) " (no password: set SONGPORT_PASSWORD if others can reach this port)" else "")
-        Runtime.getRuntime().addShutdownHook(Thread { env.store.flush() })
+        onExit = Thread { env.store.flush() }.also { Runtime.getRuntime().addShutdownHook(it) }
+    }
+
+    companion object {
+        /** How long [stop] waits for the runs under way to wind down before it closes the store without them. */
+        internal var STOP_WAIT_MS = 10_000L
     }
 }
 
@@ -214,6 +246,7 @@ fun launch(
     val runner = Runner(env, edition)
     val web = Web(env, runner, Auth(env), config.password, version, edition, onQuit, onShow, account, sharedRoot, config.user)
     web.extraHosts = config.extraHosts
+    web.oauth.allowed = config.oauthAllowed
     return Launched(env, runner, web, version, config, edition)
 }
 

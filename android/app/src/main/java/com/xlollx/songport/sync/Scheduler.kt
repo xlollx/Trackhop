@@ -45,7 +45,13 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             batch != null -> batch.mapNotNull { id -> store.job(id).also { if (it == null) skip("job=${id.take(8)}", "no longer in the list") } }
             // Sync all: the classic syncs; each multi sync runs as one batch of its own (Scheduler.runNow).
             jobId == ALL -> SyncAll.classic(store.data)
-            else -> listOfNotNull(store.job(jobId).also { if (it == null) skip("job=${jobId.take(8)}", "no longer in the list") })
+            else -> listOfNotNull(store.job(jobId).also {
+                if (it == null) {
+                    skip("job=${jobId.take(8)}", "no longer in the list")
+                    // Its schedule outlived it, and would wake the phone for nothing at every turn (report of 22/12).
+                    if (scheduled) Scheduler.cancelQueued(ctx, jobId)
+                }
+            })
         }
         val jobs = asked.filter {
             // Handed over to the user's server: it runs there, never here too (ServerLink).
@@ -123,6 +129,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     val requeued = !scheduled && report.offline && OfflineQueue.requeueAfterLoss(ctx, job.id)
                     if (!report.offline && report.netError == null) OfflineQueue.settled(ctx, job.id)
                     SupportPrompt.offer(store, report)
+                    // "Keep it up to date on its own?" on the Syncs list: after the first run that went well, of one sync started by the user.
+                    ScheduleOffer.offer(store, report, byHand = !scheduled && batch == null && jobId != ALL)
                     // "Missing on my server" also saved to its folder, when one is chosen: never part of the sync's outcome.
                     if (Wanted.isServer(job.target.provider)) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { WantedFolderExport.run(ctx) }
                     // The same list to the Trackhop server, when "Send to my Trackhop server" is on: a failure is one log line.

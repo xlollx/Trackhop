@@ -10,7 +10,7 @@ services:
     legend: "<b>Read</b> = use it as a source · <b>Write</b> = create playlists and add songs · <b>Remove</b> = mirror removals"
     jump: "Jump to:"
     cols: [Service, Read, Write, Remove, How you connect, Where]
-    quick: '"Quick sign-in" goes through the service''s own web player: it is not an official interface, so it lives in the GitHub and F-Droid apps, Desktop and Docker, and for the Google Play and AppGallery apps in the <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a> plugin. "All versions" means the Google Play, GitHub and F-Droid apps, Trackhop Desktop and Docker.'
+    quick: '"Quick sign-in" goes through the service''s own web player: it is not an official interface, so it lives in the GitHub and F-Droid apps, Desktop and Docker, and for the Google Play and AppGallery apps in the <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a> plugin. The Desktop version from the Microsoft Store has the official connections only. On Desktop and Docker you copy the session from a browser where you are signed in: the page says how. "All versions" means the Google Play, GitHub and F-Droid apps, Trackhop Desktop and Docker.'
     more: '<a href="/guide/versions">Which version do I need?</a> · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">Keys and limits of each service</a>'
   it:
     title: "I servizi musicali con cui funziona Trackhop: cosa fa su ognuno"
@@ -21,7 +21,7 @@ services:
     legend: "<b>Legge</b> = lo usa come sorgente · <b>Scrive</b> = crea playlist e aggiunge brani · <b>Toglie</b> = riporta le rimozioni"
     jump: "Vai a:"
     cols: [Servizio, Legge, Scrive, Toglie, Come lo colleghi, Dove]
-    quick: 'L''"accesso rapido" passa dal web player del servizio: non è un''interfaccia ufficiale, quindi c''è nelle app GitHub e F-Droid, in Desktop e Docker, e per le app di Google Play e AppGallery nel plugin <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. "Tutte le versioni" sono le app di Google Play, GitHub e F-Droid, Trackhop Desktop e Docker.'
+    quick: 'L''"accesso rapido" passa dal web player del servizio: non è un''interfaccia ufficiale, quindi c''è nelle app GitHub e F-Droid, in Desktop e Docker, e per le app di Google Play e AppGallery nel plugin <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. La versione Desktop del Microsoft Store ha solo i collegamenti ufficiali. Su Desktop e Docker copi la sessione da un browser in cui hai già fatto l''accesso: la pagina spiega come. "Tutte le versioni" sono le app di Google Play, GitHub e F-Droid, Trackhop Desktop e Docker.'
     more: '<a href="/guide/versions">Quale versione mi serve?</a> · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">Chiavi e limiti di ogni servizio</a> (in inglese)'
   es:
     title: "Los servicios de música con los que funciona Trackhop: qué hace en cada uno"
@@ -32,7 +32,7 @@ services:
     legend: "<b>Lee</b> = lo usa como origen · <b>Escribe</b> = crea playlists y añade canciones · <b>Quita</b> = refleja lo que quitas"
     jump: "Ir a:"
     cols: [Servicio, Lee, Escribe, Quita, Cómo lo conectas, Dónde]
-    quick: 'El "acceso rápido" pasa por el reproductor web del propio servicio: no es una interfaz oficial, así que está en las apps de GitHub y F-Droid, en Desktop y Docker, y para las apps de Google Play y AppGallery en el plugin <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. "Todas las versiones" son las apps de Google Play, GitHub y F-Droid, Trackhop Desktop y Docker.'
+    quick: 'El "acceso rápido" pasa por el reproductor web del propio servicio: no es una interfaz oficial, así que está en las apps de GitHub y F-Droid, en Desktop y Docker, y para las apps de Google Play y AppGallery en el plugin <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. La versión de Desktop de Microsoft Store solo tiene las conexiones oficiales. En Desktop y Docker copias la sesión de un navegador donde ya la tienes iniciada: la página explica cómo. "Todas las versiones" son las apps de Google Play, GitHub y F-Droid, Trackhop Desktop y Docker.'
     more: '<a href="/guide/versions">¿Qué versión necesito?</a> (en inglés) · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">Claves y límites de cada servicio</a> (en inglés)'
   pt:
     title: "Os serviços de música com que o Trackhop funciona: o que ele faz em cada um"
@@ -43,7 +43,7 @@ services:
     legend: "<b>Lê</b> = usa como origem · <b>Escreve</b> = cria playlists e adiciona músicas · <b>Remove</b> = repete as remoções"
     jump: "Ir para:"
     cols: [Serviço, Lê, Escreve, Remove, Como conectar, Onde]
-    quick: 'O "login rápido" passa pelo player web do próprio serviço: não é uma interface oficial, então está nos apps do GitHub e F-Droid, no Desktop e no Docker, e para os apps do Google Play e AppGallery no plugin <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. "Todas as versões" são os apps do Google Play, GitHub e F-Droid, o Trackhop Desktop e o Docker.'
+    quick: 'O "login rápido" passa pelo player web do próprio serviço: não é uma interface oficial, então está nos apps do GitHub e F-Droid, no Desktop e no Docker, e para os apps do Google Play e AppGallery no plugin <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. A versão do Desktop da Microsoft Store tem só as conexões oficiais. No Desktop e no Docker você copia a sessão de um navegador em que já fez login: a página explica como. "Todas as versões" são os apps do Google Play, GitHub e F-Droid, o Trackhop Desktop e o Docker.'
     more: '<a href="/guide/versions">Qual versão eu preciso?</a> (em inglês) · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">Chaves e limites de cada serviço</a> (em inglês)'
   fr:
     title: "Les services de musique avec lesquels Trackhop fonctionne : ce qu’il fait sur chacun"
@@ -54,7 +54,7 @@ services:
     legend: "<b>Lit</b> = s’en sert comme source · <b>Écrit</b> = crée des playlists et ajoute des titres · <b>Retire</b> = répercute les suppressions"
     jump: "Aller à :"
     cols: [Service, Lit, Écrit, Retire, Comment le connecter, Où]
-    quick: 'La « connexion rapide » passe par le lecteur web du service : ce n’est pas une interface officielle, elle se trouve donc dans les applis GitHub et F-Droid, Desktop et Docker, et pour les applis Google Play et AppGallery dans le plugin <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. « Toutes les versions » : les applis Google Play, GitHub et F-Droid, Trackhop Desktop et Docker.'
+    quick: 'La « connexion rapide » passe par le lecteur web du service : ce n’est pas une interface officielle, elle se trouve donc dans les applis GitHub et F-Droid, Desktop et Docker, et pour les applis Google Play et AppGallery dans le plugin <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. La version Desktop du Microsoft Store n’a que les connexions officielles. Sur Desktop et Docker, vous copiez la session d’un navigateur où vous êtes déjà connecté : la page explique comment. « Toutes les versions » : les applis Google Play, GitHub et F-Droid, Trackhop Desktop et Docker.'
     more: '<a href="/guide/versions">Quelle version me faut-il ?</a> (en anglais) · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">Clés et limites de chaque service</a> (en anglais)'
   de:
     title: "Die Musikdienste, mit denen Trackhop arbeitet: was es bei jedem kann"
@@ -65,7 +65,7 @@ services:
     legend: "<b>Lesen</b> = als Quelle nutzen · <b>Schreiben</b> = Playlists anlegen und Songs hinzufügen · <b>Entfernen</b> = Entfernungen übernehmen"
     jump: "Springe zu:"
     cols: [Dienst, Lesen, Schreiben, Entfernen, So verbindest du ihn, Wo]
-    quick: 'Die „Schnellanmeldung“ läuft über den Webplayer des Dienstes: Sie ist keine offizielle Schnittstelle und steckt deshalb in den Apps von GitHub und F-Droid, in Desktop und Docker und für die Apps aus Google Play und AppGallery im Plugin <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. „Alle Versionen“ heißt: die Apps aus Google Play, GitHub und F-Droid, Trackhop Desktop und Docker.'
+    quick: 'Die „Schnellanmeldung“ läuft über den Webplayer des Dienstes: Sie ist keine offizielle Schnittstelle und steckt deshalb in den Apps von GitHub und F-Droid, in Desktop und Docker und für die Apps aus Google Play und AppGallery im Plugin <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. Die Desktop-Version aus dem Microsoft Store hat nur die offiziellen Verbindungen. Auf Desktop und Docker kopierst du die Sitzung aus einem Browser, in dem du angemeldet bist: Die Seite erklärt, wie. „Alle Versionen“ heißt: die Apps aus Google Play, GitHub und F-Droid, Trackhop Desktop und Docker.'
     more: '<a href="/guide/versions">Welche Version brauche ich?</a> (auf Englisch) · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">Schlüssel und Grenzen jedes Dienstes</a> (auf Englisch)'
   pl:
     title: "Serwisy muzyczne, z którymi działa Trackhop: co potrafi w każdym"
@@ -76,7 +76,7 @@ services:
     legend: "<b>Czyta</b> = używa jako źródła · <b>Zapisuje</b> = tworzy playlisty i dodaje utwory · <b>Usuwa</b> = powtarza usunięcia"
     jump: "Przejdź do:"
     cols: [Serwis, Czyta, Zapisuje, Usuwa, Jak połączyć, Gdzie]
-    quick: '„Szybkie logowanie” przechodzi przez webowy odtwarzacz serwisu: to nie jest oficjalny interfejs, więc jest w aplikacjach z GitHuba i F-Droid, w Desktop i Docker, a dla aplikacji z Google Play i AppGallery we wtyczce <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. „Wszystkie wersje” to aplikacje z Google Play, GitHuba i F-Droid, Trackhop Desktop i Docker.'
+    quick: '„Szybkie logowanie” przechodzi przez webowy odtwarzacz serwisu: to nie jest oficjalny interfejs, więc jest w aplikacjach z GitHuba i F-Droid, w Desktop i Docker, a dla aplikacji z Google Play i AppGallery we wtyczce <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. Wersja Desktop z Microsoft Store ma tylko oficjalne połączenia. W Desktop i Docker kopiujesz sesję z przeglądarki, w której masz już otwarte konto: strona wyjaśnia, jak. „Wszystkie wersje” to aplikacje z Google Play, GitHuba i F-Droid, Trackhop Desktop i Docker.'
     more: '<a href="/guide/versions">Której wersji potrzebuję?</a> (po angielsku) · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">Klucze i limity każdego serwisu</a> (po angielsku)'
   ru:
     title: "Музыкальные сервисы, с которыми работает Trackhop: что он умеет в каждом"
@@ -87,7 +87,7 @@ services:
     legend: "<b>Чтение</b> = как источник · <b>Запись</b> = создаёт плейлисты и добавляет песни · <b>Удаление</b> = повторяет удаления"
     jump: "Перейти к:"
     cols: [Сервис, Чтение, Запись, Удаление, Как подключить, Где]
-    quick: '«Быстрый вход» работает через веб-плеер самого сервиса: это не официальный интерфейс, поэтому он есть в приложениях из GitHub и F-Droid, в Desktop и Docker, а для приложений из Google Play и AppGallery — в плагине <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. «Все версии» — это приложения из Google Play, GitHub и F-Droid, Trackhop Desktop и Docker.'
+    quick: '«Быстрый вход» работает через веб-плеер самого сервиса: это не официальный интерфейс, поэтому он есть в приложениях из GitHub и F-Droid, в Desktop и Docker, а для приложений из Google Play и AppGallery — в плагине <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a>. В версии Desktop из Microsoft Store есть только официальные подключения. В Desktop и Docker вы копируете сеанс из браузера, где уже вошли в аккаунт: страница подскажет, как. «Все версии» — это приложения из Google Play, GitHub и F-Droid, Trackhop Desktop и Docker.'
     more: '<a href="/guide/versions">Какая версия мне нужна?</a> (на английском) · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">Ключи и ограничения каждого сервиса</a> (на английском)'
   tr:
     title: "Trackhop'un çalıştığı müzik servisleri: her birinde neler yapar"
@@ -98,7 +98,7 @@ services:
     legend: "<b>Okuma</b> = kaynak olarak kullanır · <b>Yazma</b> = çalma listesi oluşturur ve şarkı ekler · <b>Silme</b> = silinenleri yansıtır"
     jump: "Şuraya git:"
     cols: [Servis, Okuma, Yazma, Silme, Nasıl bağlanır, Nerede]
-    quick: '"Hızlı giriş" servisin kendi web oynatıcısından geçer: resmi bir arayüz değildir; bu yüzden GitHub ve F-Droid uygulamalarında, Desktop ve Docker''da, Google Play ve AppGallery uygulamaları için de <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a> eklentisinde bulunur. "Tüm sürümler": Google Play, GitHub ve F-Droid uygulamaları, Trackhop Desktop ve Docker.'
+    quick: '"Hızlı giriş" servisin kendi web oynatıcısından geçer: resmi bir arayüz değildir; bu yüzden GitHub ve F-Droid uygulamalarında, Desktop ve Docker''da, Google Play ve AppGallery uygulamaları için de <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a> eklentisinde bulunur. Microsoft Store''daki Desktop sürümünde yalnızca resmi bağlantılar vardır. Desktop ve Docker''da oturumu, giriş yapmış olduğunuz bir tarayıcıdan kopyalarsınız: sayfa nasıl yapılacağını anlatır. "Tüm sürümler": Google Play, GitHub ve F-Droid uygulamaları, Trackhop Desktop ve Docker.'
     more: '<a href="/guide/versions">Hangi sürüm bana uygun?</a> (İngilizce) · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">Her servisin anahtarları ve sınırları</a> (İngilizce)'
   ja:
     title: "Trackhop が対応する音楽サービス: それぞれで何ができるか"
@@ -109,7 +109,7 @@ services:
     legend: "<b>読み取り</b> = 元として使う · <b>書き込み</b> = プレイリストを作って曲を追加 · <b>削除</b> = 削除も反映"
     jump: "移動:"
     cols: [サービス, 読み取り, 書き込み, 削除, 接続方法, 対応版]
-    quick: '「クイックサインイン」はサービス自身のウェブプレーヤーを通ります。公式のインターフェースではないため、GitHub 版と F-Droid 版のアプリ、Desktop と Docker にあり、Google Play 版と AppGallery 版のアプリでは <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a> プラグインで使えます。「すべての版」は Google Play・GitHub・F-Droid のアプリ、Trackhop Desktop、Docker です。'
+    quick: '「クイックサインイン」はサービス自身のウェブプレーヤーを通ります。公式のインターフェースではないため、GitHub 版と F-Droid 版のアプリ、Desktop と Docker にあり、Google Play 版と AppGallery 版のアプリでは <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a> プラグインで使えます。Microsoft Store の Desktop 版で使えるのは公式の接続だけです。Desktop と Docker では、サインイン済みのブラウザーからセッションをコピーします。手順はページに表示されます。「すべての版」は Google Play・GitHub・F-Droid のアプリ、Trackhop Desktop、Docker です。'
     more: '<a href="/guide/versions">どの版を選べばいい?</a>（英語） · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">各サービスのキーと制限</a>（英語）'
   ko:
     title: "Trackhop이 지원하는 음악 서비스: 서비스마다 할 수 있는 일"
@@ -120,7 +120,7 @@ services:
     legend: "<b>읽기</b> = 원본으로 사용 · <b>쓰기</b> = 플레이리스트를 만들고 곡 추가 · <b>삭제</b> = 삭제도 반영"
     jump: "바로 가기:"
     cols: [서비스, 읽기, 쓰기, 삭제, 연결 방법, 버전]
-    quick: '"빠른 로그인"은 서비스 자체의 웹 플레이어를 거쳐요. 공식 인터페이스가 아니라서 GitHub, F-Droid 앱과 Desktop, Docker에 있고, Google Play와 AppGallery 앱에서는 <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a> 플러그인으로 쓸 수 있어요. "모든 버전"은 Google Play, GitHub, F-Droid 앱과 Trackhop Desktop, Docker예요.'
+    quick: '"빠른 로그인"은 서비스 자체의 웹 플레이어를 거쳐요. 공식 인터페이스가 아니라서 GitHub, F-Droid 앱과 Desktop, Docker에 있고, Google Play와 AppGallery 앱에서는 <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a> 플러그인으로 쓸 수 있어요. Microsoft Store의 Desktop 버전에는 공식 연결만 있어요. Desktop과 Docker에서는 이미 로그인한 브라우저에서 세션을 복사해요. 방법은 페이지에 나와 있어요. "모든 버전"은 Google Play, GitHub, F-Droid 앱과 Trackhop Desktop, Docker예요.'
     more: '<a href="/guide/versions">어떤 버전이 필요한가요?</a> (영어) · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">서비스별 키와 제한</a> (영어)'
   zh:
     title: "Trackhop 支持的音乐服务：在每个服务上能做什么"
@@ -131,7 +131,7 @@ services:
     legend: "<b>读取</b> = 作为来源 · <b>写入</b> = 创建歌单并添加歌曲 · <b>删除</b> = 同步删除"
     jump: "跳转到："
     cols: [服务, 读取, 写入, 删除, 如何连接, 版本]
-    quick: '“快速登录”通过服务自己的网页播放器完成：它不是官方接口，所以在 GitHub 和 F-Droid 版应用、Desktop 和 Docker 中提供；Google Play 和 AppGallery 版应用则通过 <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a> 插件使用。“所有版本”指 Google Play、GitHub 和 F-Droid 版应用、Trackhop Desktop 和 Docker。'
+    quick: '“快速登录”通过服务自己的网页播放器完成：它不是官方接口，所以在 GitHub 和 F-Droid 版应用、Desktop 和 Docker 中提供；Google Play 和 AppGallery 版应用则通过 <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest">Trackhop Bridge</a> 插件使用。Microsoft Store 的 Desktop 版只有官方连接。在 Desktop 和 Docker 上，你需要从已登录的浏览器中复制会话：页面会说明方法。“所有版本”指 Google Play、GitHub 和 F-Droid 版应用、Trackhop Desktop 和 Docker。'
     more: '<a href="/guide/versions">我需要哪个版本？</a>（英文） · <a href="https://github.com/xlollx/Trackhop#supported-services-and-their-limits">各服务的密钥和限制</a>（英文）'
   id:
     title: "Layanan musik yang didukung Trackhop: apa yang dapat dilakukan di setiap layanan"
@@ -142,7 +142,7 @@ services:
     legend: "<b>Baca</b> = gunakan sebagai sumber · <b>Tulis</b> = buat playlist dan tambahkan lagu · <b>Hapus</b> = ikuti penghapusan"
     jump: "Langsung ke:"
     cols: ["Layanan", "Baca", "Tulis", "Hapus", "Cara menghubungkan", "Di mana"]
-    quick: "\"Login cepat\" menggunakan pemutar web milik layanan itu sendiri: ini bukan antarmuka resmi, jadi fitur ini tersedia di aplikasi GitHub dan F-Droid, Desktop dan Docker, sedangkan untuk aplikasi Google Play dan AppGallery tersedia dalam plugin <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a>. \"Semua versi\" berarti aplikasi Google Play, GitHub dan F-Droid, Trackhop Desktop dan Docker."
+    quick: "\"Login cepat\" menggunakan pemutar web milik layanan itu sendiri: ini bukan antarmuka resmi, jadi fitur ini tersedia di aplikasi GitHub dan F-Droid, Desktop dan Docker, sedangkan untuk aplikasi Google Play dan AppGallery tersedia dalam plugin <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a>. Versi Desktop dari Microsoft Store hanya memiliki koneksi resmi. Di Desktop dan Docker, Anda menyalin sesi dari browser tempat Anda sudah masuk: halamannya menjelaskan caranya. \"Semua versi\" berarti aplikasi Google Play, GitHub dan F-Droid, Trackhop Desktop dan Docker."
     more: "<a href=\"/guide/versions\">Versi mana yang saya perlukan?</a> · <a href=\"https://github.com/xlollx/Trackhop#supported-services-and-their-limits\">Kunci dan batasan setiap layanan</a>"
   hi:
     title: "Trackhop के साथ काम करने वाली म्यूज़िक सेवाएँ: हर सेवा पर यह क्या कर सकता है"
@@ -153,7 +153,7 @@ services:
     legend: "<b>पढ़ना</b> = इसे स्रोत के रूप में इस्तेमाल करना · <b>लिखना</b> = प्लेलिस्ट बनाना और गाने जोड़ना · <b>हटाना</b> = हटाने की जानकारी सिंक करना"
     jump: "सीधे जाएँ:"
     cols: ["सेवा", "पढ़ना", "लिखना", "हटाना", "कैसे कनेक्ट करें", "कहाँ"]
-    quick: "\"क्विक साइन-इन\" सेवा के अपने वेब प्लेयर के ज़रिए होता है: यह कोई आधिकारिक इंटरफ़ेस नहीं है, इसलिए यह सुविधा GitHub और F-Droid ऐप, Desktop और Docker में मिलती है। Google Play और AppGallery ऐप के लिए यह <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a> प्लगइन में उपलब्ध है। \"सभी वर्शन\" का मतलब Google Play, GitHub और F-Droid ऐप, Trackhop Desktop और Docker है।"
+    quick: "\"क्विक साइन-इन\" सेवा के अपने वेब प्लेयर के ज़रिए होता है: यह कोई आधिकारिक इंटरफ़ेस नहीं है, इसलिए यह सुविधा GitHub और F-Droid ऐप, Desktop और Docker में मिलती है। Google Play और AppGallery ऐप के लिए यह <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a> प्लगइन में उपलब्ध है। Microsoft Store के Desktop वर्शन में केवल आधिकारिक कनेक्शन हैं। Desktop और Docker पर आप उस ब्राउज़र से सेशन कॉपी करते हैं जिसमें आप पहले से साइन-इन हैं: पेज पर तरीका बताया गया है। \"सभी वर्शन\" का मतलब Google Play, GitHub और F-Droid ऐप, Trackhop Desktop और Docker है।"
     more: "<a href=\"/guide/versions\">मुझे कौन-सा वर्शन चाहिए?</a> · <a href=\"https://github.com/xlollx/Trackhop#supported-services-and-their-limits\">हर सेवा की कुंजियाँ और सीमाएँ</a>"
   vi:
     title: "Các dịch vụ nhạc mà Trackhop hỗ trợ: khả năng trên từng dịch vụ"
@@ -164,7 +164,7 @@ services:
     legend: "<b>Đọc</b> = dùng làm nguồn · <b>Ghi</b> = tạo danh sách phát và thêm bài hát · <b>Xóa</b> = đồng bộ các thao tác xóa"
     jump: "Chuyển đến:"
     cols: ["Dịch vụ", "Đọc", "Ghi", "Xóa", "Cách kết nối", "Nơi sử dụng"]
-    quick: "\"Đăng nhập nhanh\" hoạt động thông qua trình phát web của chính dịch vụ: đây không phải giao diện chính thức, nên tính năng này có trong các ứng dụng GitHub và F-Droid, Desktop và Docker; còn với các ứng dụng Google Play và AppGallery, tính năng nằm trong plugin <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a>. \"Tất cả phiên bản\" nghĩa là các ứng dụng Google Play, GitHub và F-Droid, Trackhop Desktop và Docker."
+    quick: "\"Đăng nhập nhanh\" hoạt động thông qua trình phát web của chính dịch vụ: đây không phải giao diện chính thức, nên tính năng này có trong các ứng dụng GitHub và F-Droid, Desktop và Docker; còn với các ứng dụng Google Play và AppGallery, tính năng nằm trong plugin <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a>. Phiên bản Desktop từ Microsoft Store chỉ có các kết nối chính thức. Trên Desktop và Docker, bạn sao chép phiên từ một trình duyệt đã đăng nhập: trang sẽ hướng dẫn cách làm. \"Tất cả phiên bản\" nghĩa là các ứng dụng Google Play, GitHub và F-Droid, Trackhop Desktop và Docker."
     more: "<a href=\"/guide/versions\">Tôi cần phiên bản nào?</a> · <a href=\"https://github.com/xlollx/Trackhop#supported-services-and-their-limits\">Khóa và giới hạn của từng dịch vụ</a>"
   uk:
     title: "Музичні сервіси, з якими працює Trackhop: що він вміє робити в кожному"
@@ -175,7 +175,7 @@ services:
     legend: "<b>Читання</b> = використання як джерела · <b>Запис</b> = створення плейлістів і додавання пісень · <b>Видалення</b> = синхронізація видалень"
     jump: "Перейти до:"
     cols: ["Сервіс", "Читання", "Запис", "Видалення", "Як підключити", "Де доступно"]
-    quick: "\"Швидкий вхід\" працює через власний вебплеєр сервісу: це не офіційний інтерфейс, тому він доступний у застосунках GitHub і F-Droid, Desktop і Docker, а для застосунків Google Play і AppGallery — у плагіні <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a>. \"Усі версії\" означає застосунки Google Play, GitHub і F-Droid, Trackhop Desktop і Docker."
+    quick: "\"Швидкий вхід\" працює через власний вебплеєр сервісу: це не офіційний інтерфейс, тому він доступний у застосунках GitHub і F-Droid, Desktop і Docker, а для застосунків Google Play і AppGallery — у плагіні <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a>. У версії Desktop із Microsoft Store є лише офіційні підключення. У Desktop і Docker ви копіюєте сеанс із браузера, де вже ввійшли в обліковий запис: сторінка пояснює, як. \"Усі версії\" означає застосунки Google Play, GitHub і F-Droid, Trackhop Desktop і Docker."
     more: "<a href=\"/guide/versions\">Яка версія мені потрібна?</a> · <a href=\"https://github.com/xlollx/Trackhop#supported-services-and-their-limits\">Ключі та обмеження кожного сервісу</a>"
   th:
     title: "บริการเพลงที่ Trackhop รองรับ: ทำอะไรได้บ้างในแต่ละบริการ"
@@ -186,7 +186,7 @@ services:
     legend: "<b>อ่าน</b> = ใช้เป็นแหล่งข้อมูล · <b>เขียน</b> = สร้างเพลย์ลิสต์และเพิ่มเพลง · <b>ลบ</b> = ลบเพลงตามต้นฉบับ"
     jump: "ไปที่:"
     cols: ["บริการ", "อ่าน", "เขียน", "ลบ", "วิธีเชื่อมต่อ", "ใช้ได้ที่ไหน"]
-    quick: "“เข้าสู่ระบบด่วน” จะทำงานผ่านเว็บเพลเยอร์ของบริการนั้นโดยตรง ซึ่งไม่ใช่อินเทอร์เฟซอย่างเป็นทางการ จึงมีให้ใช้ในแอป GitHub และ F-Droid, Desktop และ Docker ส่วนแอป Google Play และ AppGallery จะอยู่ในปลั๊กอิน <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a> “ทุกเวอร์ชัน” หมายถึงแอป Google Play, GitHub และ F-Droid, Trackhop Desktop และ Docker"
+    quick: "“เข้าสู่ระบบด่วน” จะทำงานผ่านเว็บเพลเยอร์ของบริการนั้นโดยตรง ซึ่งไม่ใช่อินเทอร์เฟซอย่างเป็นทางการ จึงมีให้ใช้ในแอป GitHub และ F-Droid, Desktop และ Docker ส่วนแอป Google Play และ AppGallery จะอยู่ในปลั๊กอิน <a href=\"https://github.com/xlollx/Trackhop-Bridge/releases/latest\">Trackhop Bridge</a> เวอร์ชัน Desktop จาก Microsoft Store มีเฉพาะการเชื่อมต่ออย่างเป็นทางการ บน Desktop และ Docker ให้คัดลอกเซสชันจากเบราว์เซอร์ที่คุณเข้าสู่ระบบไว้แล้ว โดยหน้าเว็บจะบอกวิธีทำ “ทุกเวอร์ชัน” หมายถึงแอป Google Play, GitHub และ F-Droid, Trackhop Desktop และ Docker"
     more: "<a href=\"/guide/versions\">ฉันต้องใช้เวอร์ชันไหน</a> · <a href=\"https://github.com/xlollx/Trackhop#supported-services-and-their-limits\">คีย์และข้อจำกัดของแต่ละบริการ</a>"
 whatsnew:
   en: {title: "What's new in Trackhop", description: "Every version of the Trackhop app and of Trackhop Desktop and Docker, with what changed. Follow it by RSS.", kicker: "Trackhop · What's new", h1: "What's new in Trackhop", lead: "Every version of the app and of Trackhop Desktop and Docker.", rss: Follow by RSS, app: Android app, server: Desktop and Docker, english: "", github: All releases on GitHub, download: Download}

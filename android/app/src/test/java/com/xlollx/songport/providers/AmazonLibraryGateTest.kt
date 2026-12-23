@@ -1,5 +1,6 @@
 package com.xlollx.songport.providers
 
+import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.model.Track
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -30,14 +31,17 @@ class AmazonLibraryGateTest {
     }
 
     @Test fun theGitHubBuildOffersSavedAlbumsAndFollowedArtists() {
-        // This test runs on the full flavour, where the connectors are built in.
-        assertTrue(BridgePlugin.builtIn)
+        // The GitHub and F-Droid builds ("full", "fdroid") carry the connectors inside: offered with no Bridge at
+        // all. The store builds ("play", "appgallery") carry none, so only a Bridge from 58 offers them; none is
+        // installed where unit tests run.
+        assertEquals(!BuildConfig.STORE_BUILD, BridgePlugin.builtIn)
+        val offered = !BuildConfig.STORE_BUILD || BridgePlugin.reportedVersion >= BridgePlugin.AMAZON_LIBRARY_VERSION
         val amazon = AmazonBridgeProvider()
-        assertTrue(amazon.supportsAlbums)
-        assertTrue(amazon.supportsArtists)
+        assertEquals(offered, amazon.supportsAlbums)
+        assertEquals(offered, amazon.supportsArtists)
         for (id in listOf(MusicProvider.ALBUMS_ID, MusicProvider.ARTISTS_ID)) {
-            assertTrue(amazon.supportsLibrary(id, asTarget = true))
-            assertTrue(amazon.supportsLibrary(id, asTarget = false))
+            assertEquals(offered, amazon.supportsLibrary(id, asTarget = true))
+            assertEquals(offered, amazon.supportsLibrary(id, asTarget = false))
         }
     }
 

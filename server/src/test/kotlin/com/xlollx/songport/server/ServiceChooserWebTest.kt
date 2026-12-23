@@ -60,7 +60,7 @@ class ServiceChooserWebTest {
         assertTrue(page.contains("""<form method="get" action="/connectors/add""""))
         listOf("All", "Streaming", "Your server", "Listening", "Files", "Games").forEach { assertTrue(it, page.contains(">$it</a>")) }
         assertTrue(page.contains("""href="/connectors/add?cat=server""""))
-        assertTrue(page.contains("""href="/connectors/add?cat=server">Show all 9 ›"""))
+        assertTrue(page.contains("""href="/connectors/add?cat=server">Show all 10 ›"""))
         // Regional services stay out of All in Italy.
         assertFalse(page.contains(">Gaana</a>") || page.contains("<b>Gaana</b>"))
         assertTrue(page.contains("""href="/connectors/add?cat=regional""""))
@@ -100,6 +100,6 @@ class ServiceChooserWebTest {
         val hits = catalogJson(env, "navidrome", null)
         assertEquals(listOf("Subsonic / Navidrome"), hits.map { it.jsonObject["name"]!!.jsonPrimitive.content })
         val listening = catalogJson(env, null, "listening")
-        assertEquals(setOf("Last.fm", "Libre.fm", "Maloja", "ListenBrainz"), listening.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet())
+        assertEquals(setOf("Last.fm", "Libre.fm", "Maloja", "ListenBrainz", "1001 Albums Generator"), listening.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet())
     }
 }

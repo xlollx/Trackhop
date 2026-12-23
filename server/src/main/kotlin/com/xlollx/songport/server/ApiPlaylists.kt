@@ -5,6 +5,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.Signature
 import com.xlollx.songport.sync.TrackLinks
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -49,7 +50,10 @@ internal object ApiPlaylists {
                         if (!p.canCreatePlaylists) return@runBlocking error(405, "${p.label(env)} cannot create playlists.")
                         val body = body(ex) ?: return@runBlocking error(400, "Send JSON: {\"name\": \"…\"}")
                         val name = body["name"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty().ifEmpty { return@runBlocking error(400, "The playlist needs a name.") }
-                        val made = p.createPlaylist(env, name, body["description"]?.jsonPrimitive?.contentOrNull ?: MusicProvider.description("Trackhop"))
+                        // A description the caller gives is theirs, as it is; without one, the sentence (when it is on).
+                        val description = body["description"]?.jsonPrimitive?.contentOrNull ?: Signature.forNew(env)
+                        val made = p.createPlaylist(env, name, description)
+                        Signature.noteCreated(env, p, made.id, description)
                         env.log("api", "${p.label(env)}: created playlist $name")
                         json(201, buildJsonObject { put("id", made.id); put("name", made.name) })
                     }

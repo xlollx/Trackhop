@@ -18,8 +18,8 @@ class CardLookTest {
 
     @Test fun aReadyColourShowsAsOnTheCardInLightAndDark() {
         val look = CardLook.of("teal", null, "classic")!!
-        // The default style's rule (temi-token.md): teal a little deeper in light mode, lifted in dark.
-        assertEquals("#119888", com.xlollx.songport.ui.CustomColor.key(look.light))
+        // The default style's rule (Vinyl's, temi-token.md): teal a little deeper in light mode, lifted in dark.
+        assertEquals("#1AA293", com.xlollx.songport.ui.CustomColor.key(look.light))
         assertTrue(look.dark.green > look.light.green)
         // The card's own tint: 12% of the colour in light mode, 18% in dark.
         assertEquals(0.12f, look.tintLight.alpha, 0.01f)

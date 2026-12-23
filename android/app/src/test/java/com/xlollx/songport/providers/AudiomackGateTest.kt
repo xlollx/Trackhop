@@ -1,5 +1,6 @@
 package com.xlollx.songport.providers
 
+import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.sync.SessionKeepAlive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,8 +47,11 @@ class AudiomackGateTest {
     }
 
     @Test fun theFullBuildCarriesTheConnectorsInside() {
-        // Flavour "full" (this test's): built in. The store builds' BuiltIn says false and gives no sign-in screen.
-        assertTrue(BridgePlugin.builtIn)
+        // Flavours "full" and "fdroid": built in. The store builds' ("play", "appgallery") BuiltIn says false and
+        // gives no sign-in screen: Audiomack is offered there only by a plugin that has it.
+        assertEquals(!BuildConfig.STORE_BUILD, BuiltIn.available)
+        assertEquals(!BuildConfig.STORE_BUILD, BridgePlugin.builtIn)
+        assertEquals(!BuildConfig.STORE_BUILD, AudiomackBridgeProvider.offered(BuiltIn.available, pluginInstalled = false) { true })
     }
 
     @Test fun itsSessionIsKeptAliveLikeEveryWebConnectorsWithItsAccounts() {

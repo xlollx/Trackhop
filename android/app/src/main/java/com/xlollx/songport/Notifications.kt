@@ -262,6 +262,8 @@ object Notifications {
         if (r.added > 0 || r.removed > 0) parts += R.string.result_added_removed to listOf(r.added, r.removed)
         if (r.notAdded.isNotEmpty()) parts += R.string.result_not_added to listOf(r.notAdded.size)
         if (r.unmatched.isNotEmpty()) parts += R.string.result_unmatched to listOf(r.unmatched.size)
+        // Found, and refused by the target when added: never among the not found (the server's history says them so too).
+        if (r.refusedTracks.isNotEmpty()) parts += R.string.result_refused to listOf(r.refusedTracks.size)
         if (r.ignored > 0) parts += R.string.result_ignored to listOf(r.ignored)
         if (parts.isEmpty()) parts += R.string.result_ok to emptyList()
         return parts

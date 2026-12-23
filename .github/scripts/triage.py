@@ -13,7 +13,7 @@ import json, os, re, sys, pathlib
 
 MISSING = {
     "version": "the Trackhop version (and the Bridge version, if you use it), and whether it is the Play or the GitHub build",
-    "report": "the technical details report: Settings > Sync log > Share technical details (it never contains tokens, passwords or track lists)",
+    "report": "the technical details report: Settings > Sync log > Share technical details (read it before you post it: names of playlists and songs stay in it)",
     "steps": "the steps to reproduce it, and what you expected instead",
     "service": "which music service(s) are involved",
 }

@@ -2,7 +2,8 @@
      Liquid when the site is built, filtered in the browser as you type (no external script, no
      request). Without JavaScript the form stays hidden and the full list below is the way in.
      ?q=… opens the page with a search already typed. -->
-{%- assign guide_pages = site.pages | where_exp: "p", "p.url contains '/guide/'" -%}
+{%- comment -%} The redirect pages (old addresses, sitemap: false) are not results. {%- endcomment -%}
+{%- assign guide_pages = site.pages | where_exp: "p", "p.url contains '/guide/'" | where_exp: "p", "p.sitemap != false" -%}
 <form class="guide-search" id="guide-search" role="search" hidden>
   <label for="guide-q">Search the guide</label>
   <div class="guide-search-row">

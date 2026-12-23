@@ -3,6 +3,7 @@ title: 将 Deezer 歌单转移到 Spotify
 description: 免费将 Deezer 歌单和收藏的歌曲转移到 Spotify，并保持同步。开源，支持 Android、Windows、macOS、Linux 和 Docker。
 lang: zh
 i18n: deezer-spotify
+faq: transfer
 ---
 
 # 将 Deezer 歌单转移到 Spotify

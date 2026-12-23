@@ -1,0 +1,53 @@
+# Lines a report must keep as they are: without them a developer cannot read what went wrong.
+Trackhop 2.4.5 (207)
+Android 15 (API 35) · samsung SM-S918B
+Build: full · Locale: en · Europe/Rome
+Fingerprint: qv-ostrel-2814
+WebView (provider in use): com.google.android.webview 161.0.8219.7 (821900713)
+Chrome: com.android.chrome 159.0.8154.112 (815411204)
+Trackhop server 2.4.5 · Linux 6.8.0-51-generic (amd64) · Java 17.0.8.1 · en_US · Europe/Rome
+  plugin: calls 0 (0 via browser engine), ok 0, avg ok 0 ms, slowest 0 ms, refused anonymous 0, pace signed-in 1500 ms
+  Metal & More · Spotify (web) ↔: spotify_bridge -> shared, WEEKLY, mirror=false, on=true
+  2026-12-22 21:41:13 Metal & More · Deezer (web): +1155 -3 nf=0
+2026-12-22 02:15:14 [sync] skip job=3d419603: no longer in the list
+2026-12-22 05:03:23 [amazon] domain music.amazon.it; territory IT (musicTerritory); marketplace APJ6JRA9NG5V4; device type present; configuration fields: ageBand,benefits,customerId,deviceId,deviceType,displayLanguage,ipAddress,isAccentOutlineUpsellBadgeEnabled
+2026-12-22 05:03:23 [amazon] page configuration has no CSRF token (csrf field: absent); using the player's
+2026-12-22 05:03:32 [soundcloud] session renewed in a hidden page (keep-alive): new token from header:api-mobi.soundcloud.com in 0 s
+2026-12-22 05:03:32 [soundcloud] session renewed in a hidden page (keep-alive): new token from cookie:oauth_token in 0 s
+2026-12-22 05:03:56 [keepalive] ytm: kept; amazon: kept; spotify_bridge: kept; tidal: renewed
+2026-12-22 09:01:01 [shared] LoFi for the chill: channel local, 0 files read, 0 events offered, 0 new, 23 kept, last event + at 2026-11-18T12:56:01.239Z
+2026-12-22 09:01:04 [spotify] client token refused: HTTP 400, no response_type, client version 1.3.16.1366.gee4204620c69, body empty; going on without it until the app restarts
+2026-12-22 09:01:07 [ytm] listing: 23 songs, album on 0; row layout: keys=[trackingParams,thumbnail,flexColumns] flex=[[-], [-, -, -], [-]] fixed=0
+2026-12-22 14:14:03 [exit] previous run ended: low memory () · process com.xlollx.songport · memory 0 MB
+2026-12-22 14:33:34 [merch] Sleep Token www.sleep-token.com/products.json: not a Shopify shop; sleeptoken.lnk.to/UKstore → storeuk.sleep-token.com; storeuk.sleep-token.com/products.json: 429 (retry after 60 s); sleeptoken.bandcamp.com/merch: 0 items → shop busy
+2026-12-22 14:33:39 [releases] MusicBrainz browse by id not used for c07f0676-9143-4217-8a9f-4c26bd636f13: searching the name
+2026-12-22 21:39:34 [shared] multi sync group=dd64026134cb1248: role changed: ytm main -> follows-exact
+2026-12-22 21:39:37 [sync] batch start group=dd64026134cb1248 "Metal & More" n=7 (manual) order=up:spotify_bridge, down:ytm, down:amazon
+2026-12-22 21:40:23 [engine] Metal & More · Amazon Music: Amazon Music updated its web player (removeTrackFromPlaylist is no longer known): the connector needs an update.
+2026-12-22 21:41:07 [engine] Metal & More · TIDAL: 3 tracks removed from TIDAL: Arctic Monkeys – Do I Wanna Know?; Arctic Monkeys – Why'd You Only Call Me When You're High?
+2026-12-22 09:00:00 [crash] on DefaultDispatcher-worker-12: java.lang.NullPointerException: null @ MainActivity$ExternalSyntheticLambda0.onClick:12 < a.b:41 < StandaloneCoroutine2ContinuationImpl3.invokeSuspend:9
+2026-12-22 09:00:00 [crash] on main: java.lang.IllegalStateException: Expected BEGIN_OBJECT but was STRING at path $.owner.id @ Json.parse:41 < SpotifyProvider.playlists:212 | caused by java.io.IOException: closed
+at com.xlollx.songport.data.Diagnostics.report(Diagnostics.kt:191)
+at java.base/java.net.URI.create(URI.java:932)
+kotlin.io.CloseableKt okhttp3.internal.connection.RealCall com.google.android.youtube com.spotify.music com.amazon.mp3
+2026-12-22 09:00:00 [net] SSLHandshakeException: Chain validation failed after 20000ms: isConnected failed: ECONNREFUSED (Connection refused)
+2026-12-22 09:00:00 [net] Unable to resolve host "api.spotify.com": No address associated with hostname; retrying in 5s (attempt 1 of 3)
+2026-12-22 09:00:00 [spotify] GET https://api.spotify.com/v1/playlists/5AbCdEfGhIjKlMnOpQrStU/tracks?fields=next,items(track(id))&limit=100&offset=200 -> 429
+2026-12-22 09:00:00 [spotify] GET https://api.spotify.com/v1/tracks?ids=4uLU6hMCjMI75M1A2tKUQC,7ouMYWpwJ422jRcDASZB7P,0VjIjW4GlUZAMYd2vXMi3b -> 200
+2026-12-22 09:00:00 [spotify] spotify:track:4uLU6hMCjMI75M1A2tKUQC not found, isrc GBARL9300135
+2026-12-22 09:00:00 [ytm] browse VLPLx9aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456 -> 200; OLAK5uy_kb7EBi6y3GrnXA3QvLsDfWzxyABCDEFGH
+2026-12-22 09:00:00 [tidal] playlist 36ea71a8-445e-41a4-82ab-6628c581535d: 40 tracks, 429 after 3 tries
+2026-12-22 09:00:00 [apple] pl.u-8aAVXyzs1bG4kL2 and pl.f4d106fed2bd41149aaacabb233eb5eb read
+2026-12-22 09:00:00 [plex] plex.tv 422: {"errors":[{"code":1020,"message":"The request is not valid","status":422}]}
+2026-12-22 09:00:00 [qobuz] HTTP 400 {"status":"error","code":400,"message":"Invalid or missing app_id parameter"}
+2026-12-22 09:00:00 [engine] search failed for "will.i.am – Scream & Shout"; "t.A.T.u. – Not Gonna Get Us"; "Mr. Oizo – Flat Beat"; "a-ha – Take On Me (2015 Remaster)"; "M.I.A. – Paper Planes"; "deadmau5"; "S.O.S."
+2026-12-22 09:00:00 [engine] The user said no. User not found. The user is not allowed; user agent refused; user token expired
+2026-12-22 09:00:00 [net] took 0:03:25 at 12:30:45.123, done 1:02:03:04; OkHttp/4.12.0 Kotlin 2.1.21 Chrome/128.0.0.0 Safari/537.36 Emby 4.8.10.0
+2026-12-22 09:00:00 [files] README.md run.sh libart.so store.json list.m3u8 data.zip index.html backup-2026-12-22.zip
+2026-12-22 09:00:00 [files] /data/csv/Road trip.csv: 40 tracks
+2026-12-22 09:00:00 [backup] folder copy failed: /data/user/0/com.xlollx.songport/files/store.json
+2026-12-22 09:00:00 [store] store.json could not be read: started empty, the unreadable file is kept as store.json.unreadable-1766396400
+2026-12-22 09:00:00 [update] image ghcr digest sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+2026-12-22 09:00:00 [amazon] player sent no headers; its calls went to: music.amazon.com/config.json, api2.branch.io/v1/open, session.app-performance.music.amazon.dev/, na.web.skill.music.a2z.com/api/showHome, eu.web.skill.music.a2z.com/api/restorePlayback
+2026-12-22 09:00:00 Metal & More: +0 -0 nf=0 ERROR: Amazon Music: Unable to resolve host "eu.web.skill.music.a2z.com": No address associated with hostname
+2026-12-22 09:00:00 Metal & More: +0 -0 nf=0 ERROR: Amazon Music: the Amazon Music player did not hand out an access token: sign in to Amazon again in Bridge. Fields: accessToken, accessTokenExpiresIn, ageBand, benefits, csrf, customerId, deviceId

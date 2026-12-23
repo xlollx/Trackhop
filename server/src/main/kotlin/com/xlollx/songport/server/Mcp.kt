@@ -13,7 +13,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -75,8 +74,11 @@ object Mcp {
     private val RUN = Param("run", "string", "A run's id (list_runs); left out, the newest run with something to review.", required = false)
     private val WAIT = Param("wait", "boolean", "Wait until it ends and answer with the result (it can take minutes). Default false: answer at once.", required = false)
 
-    private fun JsonObject.text(key: String): String =
-        this[key]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } ?: throw Cli.Failure(2, "missing \"$key\"")
+    private fun JsonObject.text(key: String): String {
+        val v = this[key]
+        if (v is JsonArray || v is JsonObject) throw Cli.Failure(2, "\"$key\" is one text, not a list or an object")
+        return (v as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } ?: throw Cli.Failure(2, "missing \"$key\"")
+    }
 
     private fun JsonObject.flag(key: String): Boolean = (this[key] as? JsonPrimitive)?.booleanOrNull == true
 
@@ -186,8 +188,10 @@ object Mcp {
         },
         Tool("edit_sync", "Change a sync", "Changes a sync's name, timing, what it does with removals, colour, label, tags or star, and whether it is two-way. Only what is given changes.",
             listOf(SYNC) + SYNC_OPTIONS, readOnly = false) { a -> Call("edit", listOf(a.text("sync")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti()) },
-        Tool("delete_sync", "Delete a sync", "Deletes a sync (its playlists stay as they are). Ask the user first.",
+        Tool("delete_sync", "Delete a sync", "Deletes a sync (its playlists stay as they are). Ask the user first. A sync that is part of a multi sync (\"multi\" in list_syncs) is refused: delete_multi_sync deletes the whole of it.",
             listOf(SYNC), readOnly = false, destructive = true) { a -> Call("delete", listOf(a.text("sync"))) },
+        Tool("delete_multi_sync", "Delete a multi sync", "Deletes a multi sync (one source playlist kept on several targets) and all its syncs; every playlist stays as it is. Ask the user first.",
+            listOf(Param("multi", "string", "The multi sync's id or whole name, as \"multi\" gives them in list_syncs.")), readOnly = false, destructive = true) { a -> Call("multi", listOf("delete", a.text("multi"))) },
         Tool("move_sync", "Move a sync in the list", "Moves a sync in the list (the order of Run all and of the widgets).",
             listOf(SYNC, Param("to", "string", "A position from 1, or up, down, top, bottom.")), readOnly = false) { a -> Call("move", listOf(a.text("sync"), a.text("to"))) },
         Tool("stop_sync", "Stop a running sync", "Stops a sync that is running now.", listOf(SYNC), readOnly = false) { a -> Call("stop", listOf(a.text("sync"))) },
@@ -207,7 +211,7 @@ object Mcp {
             listOf(
                 SYNC,
                 Param("action", "string", "ignore, keep, discard, pick, replace or restore."),
-                Param("tracks", "array", "The rows: their ids from get_review, or [\"all\"]. One for pick and replace; none for restore.", required = false),
+                Param("tracks", "array", "The songs: their ids from get_review, or [\"all\"]. One for pick and replace; none for restore.", required = false),
                 Param("choice", "string", "For pick and replace: the right track, as \"Artist - Title\", a link, or its id on the destination.", required = false),
                 RUN,
             ), readOnly = false, destructive = true) { a ->
@@ -247,6 +251,14 @@ object Mcp {
                 Param("everywhere", "boolean", "The tracks not found by every sync, on any service, not only the user's own server.", required = false),
                 Param("on", "string", "Only the tracks missing on this target service (its id, e.g. spotify or tidal).", required = false),
             ), readOnly = true) { a -> Call("wanted", values = a.values("sync", "service", "since", "format") + listOfNotNull(a.opt("on")?.let { "missing-on" to it }), flags = setOfNotNull("albums".takeIf { a.flag("albums") }, "everywhere".takeIf { a.flag("everywhere") })) },
+        Tool("send_missing_to_lidarr", "Send missing songs to Lidarr (preview)", "Preview, new: tell the user to check the result in Lidarr and to report any problem. Tells the user's OWN Lidarr to look for the single or album that holds each song missing on their server (list_missing_on_server), and nothing else: never an artist's whole discography. Each song is looked up on MusicBrainz; an artist Lidarr does not have is added with none of its albums, an artist it has is left as it is, and only that album is monitored and searched, once. Trackhop only passes the request on to the user's own Lidarr; what it does next is set up in Lidarr. It works only after the user saved Lidarr's address and API key on the Trackhop page (Tools > Missing on my server > Send to Lidarr). It changes the user's Lidarr: call it first with dryRun true, show the user what would be sent (artist, song and the album or single chosen), and send for real only if they agree. A call asks MusicBrainz for about 45 seconds at most and waits for Lidarr to set up new artists: songs left undone say so (deferred), and the same call again goes on. A song already sent is not sent again unless research is true. Answers the counts, one entry per song with its status (planned, monitored, already, unavailable, unmatched, deferred, failed) and the problems.",
+            listOf(
+                Param("dryRun", "boolean", "true: only list what would be sent; nothing changes and Lidarr is not asked. Default false: sends.", required = false),
+                Param("research", "boolean", "true: search again the albums Lidarr already has monitored and the songs sent before.", required = false),
+                SYNC.copy(required = false, description = "Only the songs this sync misses (its name or id)."),
+            ), readOnly = false) { a ->
+            Call("wanted", listOf("lidarr-send"), values = a.values("sync"), flags = setOfNotNull("dry-run".takeIf { a.flag("dryRun") || a.flag("dry_run") }, "research".takeIf { a.flag("research") }))
+        },
         Tool("find_concerts", "Concerts of a playlist's artists", "The upcoming concerts of the artists of a playlist in one country: date, city, venue and a link, from Ticketmaster and MusicBrainz, plus search links for the artists with no date found. Looked up only now (cached a day); can take a minute. Show the attribution line with the dates.",
             listOf(SERVICE, PLAYLIST, Param("country", "string", "Two-letter country code, e.g. IT or US (default: the server's).", required = false)), readOnly = true) { a ->
             Call("concerts", listOf(a.text("service"), a.text("playlist")), values = a.values("country"))
@@ -281,9 +293,16 @@ object Mcp {
             Call("patterns", listOf("try", a.text("sample")), multi = mapOf("pattern" to a.strings("patterns")).filterValues { it.isNotEmpty() })
         },
         Tool("get_stats", "Read the numbers", "What the syncs did: tracks moved, time saved, busiest route, biggest playlist, top artists.", emptyList(), readOnly = true) { Call("stats") },
+        Tool("get_sync_statistics", "Read the sync statistics", "The syncs over time, from the run history this server keeps (up to a year): each day's runs (each week's beyond 92 days) that ended well, failed or had nothing to do, the tracks added and removed, the share of tracks not found as of each day; each sync's runs, failures, last error and what it does not find now; the syncs that fail most (failing) and the last backup. For \"which of my syncs failed most this month?\" or \"is the not-found rate going down?\".",
+            listOf(
+                Param("days", "integer", "How many days back: 7, 30 (the default), 90, 365, or any up to 366.", required = false),
+                SYNC.copy(required = false, description = "Only this sync (its name or id)."),
+            ), readOnly = true) { a -> Call("statistics", values = a.values("days", "sync")) },
         Tool("get_settings", "Read the settings", "The settings Trackhop's page offers.", emptyList(), readOnly = true) { Call("settings") },
-        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), backupSchedule (manual, daily, weekly), backupFolder, wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), updatesCheck (true, false).",
+        Tool("change_setting", "Change a setting", "Changes one setting: theme (system, light, dark), backupSchedule (manual, daily, weekly), backupFolder, wantedFolder (a folder of the server where the missing-on-my-server list is kept up to date; empty stops it), wantedFolderFormats (csv, m3u, text, json, lidarr, split by commas), wantedFolderPerSync (true, false), gamesFolder (a folder of the server for the osu! and Beat Saber playlists; empty stops it), updatesCheck (true, false), lidarrUrl (the address of the user's own Lidarr; changing it removes the saved API key), lidarrQualityProfile, lidarrMetadataProfile and lidarrRootFolder (names or a path of Lidarr; empty: Lidarr's first), lidarrAutoSend (true, false: send new missing songs to Lidarr after each sync; needs the address and the API key saved on the page).",
             listOf(Param("key", "string", "The setting's name."), Param("value", "string", "Its new value.")), readOnly = false) { a ->
+            // Lidarr's API key is a secret the user types on the page (or the command line): it never goes through an assistant.
+            if (a.text("key").equals("lidarrApiKey", ignoreCase = true)) throw Cli.Failure(2, "The Lidarr API key is not set through an assistant: the user saves it on the Trackhop page (Tools > Missing on my server > Send to Lidarr) or with \"trackhop settings set lidarrApiKey ...\".")
             Call("settings", listOf("set", a.text("key"), a.text("value")))
         },
         Tool("list_notification_channels", "List notification channels", "The channels Trackhop tells about syncs (their tokens masked).", emptyList(), readOnly = true) { Call("notify") },
@@ -295,7 +314,7 @@ object Mcp {
             listOf(Param("apply", "boolean", "true: save the new times. Default false: only show them.", required = false)), readOnly = false) { a ->
             Call("spread", flags = setOfNotNull("apply".takeIf { a.flag("apply") }))
         },
-        Tool("get_diagnostics", "Read the diagnostics", "Trackhop's technical report: version, system, services, syncs, the last runs and the log since a time, without secrets. Read it to explain an error to the user. Names of syncs, playlists and tracks are left out unless names is true.",
+        Tool("get_diagnostics", "Read the diagnostics", "Trackhop's technical report: version, system, services, syncs, the last runs and the log since a time, without the keys, addresses and account names it recognizes. Read it to explain an error to the user. Names of syncs, playlists and tracks are left out unless names is true.",
             DIAG, readOnly = true) { a -> Call("diagnostics", values = a.values("since"), flags = setOfNotNull("names".takeIf { a.flag("names") })) },
         Tool("prepare_issue", "Prepare a GitHub issue", "A GitHub issue made ready for the user, never sent: its title, its text with the diagnostics, and a link that opens it prefilled. When the same error is already reported, suggestion says what to do instead: comment (open issue), update (fixed in a newer version) or comment_closed. Show the user the text and the link; they send it. With a GitHub tool of the user's own, create it only after they confirm.",
             DIAG + listOf(
@@ -334,9 +353,9 @@ object Mcp {
         put("additionalProperties", false)
     }
 
-    private fun toolList() = buildJsonObject {
+    private fun toolList(scopes: Set<String>?) = buildJsonObject {
         putJsonArray("tools") {
-            TOOLS.forEach { t ->
+            TOOLS.filter { Scopes.allowsTool(scopes, it.name) }.forEach { t ->
                 add(buildJsonObject {
                     put("name", t.name)
                     put("title", t.title)
@@ -386,17 +405,19 @@ object Mcp {
 
     /**
      * Answers one JSON-RPC message; null for a notification (no id), which gets no answer.
-     * [api] is asked for the client to the running Trackhop only when a tool is called.
+     * [api] is asked for the client to the running Trackhop only when a tool is called. [scopes]: what
+     * the caller may do (Scopes.kt), null for everything; the tools beyond it are neither listed nor
+     * run (the API refuses their calls too).
      */
-    fun handle(message: JsonElement, version: String, api: () -> Cli.Client): JsonObject? {
+    fun handle(message: JsonElement, version: String, scopes: Set<String>? = null, api: () -> Cli.Client): JsonObject? {
         val m = message as? JsonObject ?: return error(null, -32600, "Invalid request")
         val id = m["id"]
-        val method = m["method"]?.jsonPrimitive?.contentOrNull ?: return if (id == null) null else error(id, -32600, "Invalid request")
+        val method = (m["method"] as? JsonPrimitive)?.contentOrNull ?: return if (id == null) null else error(id, -32600, "Invalid request")
         if (id == null || id is JsonNull) return null
         val params = m["params"] as? JsonObject ?: JsonObject(emptyMap())
         return when (method) {
             "initialize" -> {
-                val asked = params["protocolVersion"]?.jsonPrimitive?.contentOrNull
+                val asked = (params["protocolVersion"] as? JsonPrimitive)?.contentOrNull
                 reply(id, buildJsonObject {
                     put("protocolVersion", asked?.takeIf { it in VERSIONS } ?: VERSIONS.first())
                     putJsonObject("capabilities") { putJsonObject("tools") { put("listChanged", false) } }
@@ -406,13 +427,17 @@ object Mcp {
                 })
             }
             "ping" -> reply(id, JsonObject(emptyMap()))
-            "tools/list" -> reply(id, toolList())
+            "tools/list" -> reply(id, toolList(scopes))
             "tools/call" -> {
-                val name = params["name"]?.jsonPrimitive?.contentOrNull ?: return error(id, -32602, "Missing tool name")
-                val tool = TOOLS.firstOrNull { it.name == name } ?: return error(id, -32602, "Unknown tool: $name")
+                val name = (params["name"] as? JsonPrimitive)?.contentOrNull ?: return error(id, -32602, "Missing tool name")
+                val tool = TOOLS.firstOrNull { it.name == (McpV2.aliases[name] ?: name) } ?: return error(id, -32602, "Unknown tool: $name")
+                if (!Scopes.allowsTool(scopes, tool.name)) return reply(id, result(false, Scopes.toolRefusal(tool.name)))
                 val args = params["arguments"] as? JsonObject ?: JsonObject(emptyMap())
+                // Whatever an argument holds, the answer is a result the assistant can read and correct: never the end of the server.
                 val call = try { tool.command(args) } catch (f: Cli.Failure) { return reply(id, result(false, f.message ?: "wrong arguments")) }
+                    catch (e: Exception) { return reply(id, result(false, "wrong arguments: ${e.message ?: e.javaClass.simpleName}")) }
                 val (ok, text) = try { run(api(), call) } catch (f: Cli.Failure) { false to (f.message ?: "failed") }
+                    catch (e: Exception) { false to "failed: ${e.message ?: e.javaClass.simpleName}" }
                 reply(id, result(ok, text))
             }
             else -> error(id, -32601, "Method not found: $method")
@@ -420,11 +445,11 @@ object Mcp {
     }
 
     /** A message, or a batch of them: the answers (one array for a batch), or null when none is due. */
-    fun handleAny(text: String, version: String, api: () -> Cli.Client): JsonElement? {
+    fun handleAny(text: String, version: String, scopes: Set<String>? = null, api: () -> Cli.Client): JsonElement? {
         val parsed = runCatching { Json.parseToJsonElement(text) }.getOrElse { return error(null, -32700, "Parse error") }
         return if (parsed is JsonArray) {
-            parsed.mapNotNull { handle(it, version, api) }.takeIf { it.isNotEmpty() }?.let { JsonArray(it) }
-        } else handle(parsed, version, api)
+            parsed.mapNotNull { handle(it, version, scopes, api) }.takeIf { it.isNotEmpty() }?.let { JsonArray(it) }
+        } else handle(parsed, version, scopes, api)
     }
 
     /** `trackhop mcp`: one JSON-RPC message per line on [input], each answer as one line on [output]. */
@@ -435,7 +460,7 @@ object Mcp {
         while (true) {
             val line = input.readLine() ?: return
             if (line.isBlank()) continue
-            val answer = handleAny(line, version, lazyApi) ?: continue
+            val answer = (try { handleAny(line, version, null, lazyApi) } catch (e: Exception) { error(null, -32603, "Internal error: ${e.message ?: e.javaClass.simpleName}") }) ?: continue
             output.println(answer.toString())
             output.flush()
         }

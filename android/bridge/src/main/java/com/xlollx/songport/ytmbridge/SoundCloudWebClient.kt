@@ -118,7 +118,7 @@ class SoundCloudWebClient(private val ctx: Context) {
                 "DELETE" -> b.delete()
                 else -> b.method(method, payload)
             }
-            val (code, text) = send(b.build())
+            val (code, text) = send(b.build(), again = method == "GET")
             if (switched && code in 200..299) {
                 session.put(ctx, "apiHost", target)
                 BridgeNet.log("soundcloud", "api-v2 refused the session's token (HTTP 401) and ${SoundCloudBridge.API_MOBI} accepted it: the account's calls go there")
@@ -127,7 +127,14 @@ class SoundCloudWebClient(private val ctx: Context) {
             }
             when {
                 // A call that works shows the session alive: pages that renewed nothing before no longer count.
-                code in 200..299 -> { if (tok != null) SoundCloudRenewal.clearStrikes(ctx); return runCatching { parseJson(text) }.getOrNull() ?: JsonNull }
+                code in 200..299 -> {
+                    if (tok != null) SoundCloudRenewal.clearStrikes(ctx)
+                    val j = runCatching { parseJson(text) }.getOrNull() ?: JsonNull
+                    // A read answered with something that is not JSON says nothing. Read as empty, a set
+                    // would pass for one with no tracks (and be written back so), a page of likes for the last.
+                    if (method == "GET" && j is JsonNull) throw BridgeException("SoundCloud GET ${url.encodedPath}: the answer is not JSON: try again in a while")
+                    return j
+                }
                 code == 404 -> throw NotFound()
                 code == 403 && DataDome.kindOfBody(text) != null -> throw BridgeException(SoundCloudBridge.BLOCKED)
                 (code == 401 || code == 403) && !refreshed -> { refreshed = true; runCatching { clientId(refresh = true) } }
@@ -155,14 +162,14 @@ class SoundCloudWebClient(private val ctx: Context) {
     private fun seenOnMobi(): Boolean =
         SoundCloudBridge.tokenSource(ctx)?.endsWith(SoundCloudBridge.API_MOBI) == true || session.get(ctx, "clientIdMobi") != null
 
-    /** One exchange, retried once on a transport error. */
-    private fun send(req: Request): Pair<Int, String> {
+    /** One exchange, made [again] once on a transport error. Not a write: its answer may be what was lost, and sent twice it would make a second set. */
+    private fun send(req: Request, again: Boolean = true): Pair<Int, String> {
         var attempt = 0
         while (true) {
             try {
-                http.newCall(req).execute().use { r -> return r.code to (r.body?.string() ?: "") }
+                http.newCall(if (again) req else req.once()).execute().use { r -> return r.code to (r.body?.string() ?: "") }
             } catch (e: java.io.IOException) {
-                if (attempt >= 1) throw BridgeException("SoundCloud unreachable: ${NetWords.of(e)}", e)
+                if (!again || attempt >= 1) throw BridgeException("SoundCloud unreachable: ${NetWords.of(e)}", e)
                 Thread.sleep(1_500)
                 attempt++
             }
@@ -270,23 +277,56 @@ class SoundCloudWebClient(private val ctx: Context) {
         else -> setTracks(playlist(id))
     }
 
-    private fun likes(uid: String): List<JsonObject> {
+    /**
+     * The liked tracks of [uid], [maxLikes] at most. More than that: with the account's [total] of
+     * them (null: none known) the ones read go on, for Trackhop to add from them and remove nothing
+     * for the ones past the stop, which it does on a listing short of the count; with no count that
+     * says so, a list cut there would pass for the whole one and is not synced.
+     */
+    private fun likes(uid: String, skipped: MutableList<TrackDto>? = null, total: Int? = null): List<JsonObject> {
         val out = ArrayList<JsonObject>()
+        var unread = 0
         var next: String? = "$API/users/$uid/track_likes?limit=200&linked_partitioning=1"
-        while (next != null && out.size < MAX_LIKES) {
+        while (next != null && (out.size < maxLikes || ListingEnd.nearlyAll(total, out.size + unread))) {
             val j = api("GET", next)
             for (like in j["collection"].arr) {
-                val t = trim(like["track"]) ?: continue
+                val t = trim(like["track"])
+                if (t == null) {
+                    // A liked track that cannot be read is liked all the same; a like of something else is no track.
+                    like["track"]?.takeIf { it is JsonObject }?.let { unread++; skipped?.add(TrackDto(id = it["id"].long?.toString().orEmpty(), title = it["title"].str.orEmpty())) }
+                    continue
+                }
                 out += JsonObject(t + ("liked_at" to (like["created_at"] ?: JsonNull)))
             }
             next = j["next_href"].str?.takeIf { it.isNotBlank() }
         }
+        if (next != null) {
+            if (total == null || !ListingEnd.short(total, out.size + unread)) throw BridgeException("SoundCloud: more than $maxLikes liked tracks, and only that many can be read: a list cut there is not synced")
+            BridgeNet.log("soundcloud", "liked tracks: ${out.size} of $total read, the most that are")
+        }
         return out.distinctBy { it["id"].long }
     }
 
+    /**
+     * The account's liked tracks with SoundCloud's own count of them (the account's `likes_count`,
+     * asked first; null when it gave none) and the likes it listed that are not a track to read. The
+     * count may hold likes SoundCloud no longer lists, so a listing under it is not refused here:
+     * Trackhop has the count and removes nothing on a listing short of it.
+     */
+    fun likedCounted(): Likes {
+        val me = api("GET", "/me")
+        val skipped = ArrayList<TrackDto>()
+        val total = me["likes_count"].long?.toInt()
+        return Likes(likes(me["id"].long?.toString() ?: meId(), skipped, total), total, skipped)
+    }
+
+    /** See [likedCounted]. */
+    class Likes(val tracks: List<JsonObject>, val total: Int?, val skipped: List<TrackDto>)
+
     /** A set lists its first tracks in full and the rest as stubs (an id only): the stubs are filled in by batch. */
     private fun setTracks(set: JsonElement): List<JsonObject> {
-        val listed = set["tracks"].arr
+        // A set always says its tracks, were it none: an answer without them is not an empty set.
+        val listed = set["tracks"] as? JsonArray ?: throw BridgeException("SoundCloud: the playlist came without its tracks: try again in a while")
         val missing = listed.filter { it["title"] == null }.mapNotNull { it["id"].long }.distinct()
         val fetched = HashMap<Long, JsonObject>()
         missing.chunked(BATCH).forEach { chunk ->
@@ -331,8 +371,35 @@ class SoundCloudWebClient(private val ctx: Context) {
         return PlaylistDto(id, j["title"].str ?: name, 0, owned = true, description = description)
     }
 
-    /** The ids a set lists now, in order, stubs included (a track SoundCloud no longer shows still counts). */
-    fun trackIds(id: String): List<Long> = playlist(id)["tracks"].arr.mapNotNull { it["id"].long }
+    /**
+     * The ids a set lists now, in order, stubs included (a track SoundCloud no longer shows still
+     * counts). Every change is this list written back whole ([put]), so a list that is not the set's
+     * is refused: one that came without its tracks, with an entry that has no id, or short of what
+     * SoundCloud counts for it (`track_count`). Written back, it would empty the set or drop the
+     * tracks left out. A couple of tracks under the count, read twice the same, is the set as it is.
+     */
+    fun trackIds(id: String): List<Long> {
+        val first = idsOf(playlist(id))
+        if (first.counted == null || first.counted == first.ids.size) return first.ids
+        // Short of (or past) the set's own count: a set with a track SoundCloud counts and does not list
+        // (hidden, withdrawn) is always so, and would never be written again. Read once more: the same
+        // small gap twice is that set as it is; anything else is a reading not to write back.
+        val again = idsOf(playlist(id))
+        val gap = (again.counted ?: again.ids.size) - again.ids.size
+        if (again.ids != first.ids || again.counted != first.counted || gap < 0 || gap > ListingEnd.tolerated(again.counted ?: 0))
+            throw BridgeException("SoundCloud listed ${again.ids.size} of the ${again.counted} tracks of this playlist; nothing was changed: try again in a while")
+        return again.ids
+    }
+
+    private class SetIds(val ids: List<Long>, val counted: Int?)
+
+    /** The track ids of a set as it came, and the count it states; refused without its tracks or with an entry that has no id. */
+    private fun idsOf(set: JsonElement): SetIds {
+        val listed = set["tracks"] as? JsonArray ?: throw BridgeException("SoundCloud: the playlist came without its tracks; nothing was changed: try again in a while")
+        val ids = listed.mapNotNull { it["id"].long }
+        if (ids.size != listed.size) throw BridgeException("SoundCloud listed ${ids.size} of the ${listed.size} tracks of this playlist; nothing was changed: try again in a while")
+        return SetIds(ids, set["track_count"].long?.toInt())
+    }
 
     private fun put(id: String, fields: JsonObject) {
         api("PUT", "/playlists/${numeric(id)}", jsonObj("playlist" to fields))
@@ -416,7 +483,8 @@ class SoundCloudWebClient(private val ctx: Context) {
         const val NOT_PUBLIC = "this SoundCloud playlist is private or doesn't exist"
         /** SoundCloud's own limit on a set. */
         const val MAX_SET = 500
-        private const val MAX_LIKES = 10_000
+        /** The liked tracks read at most: far above a real list, so that a reading always ends (and the Bridge's memory holds it). */
+        @Volatile var maxLikes = 30_000
         private const val BATCH = 50
         private val JSON = "application/json".toMediaType()
         @Volatile var pauseMs = 150L

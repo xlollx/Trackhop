@@ -24,7 +24,10 @@ class PartialAddRetryTest {
     private lateinit var src: MemoryService
     private lateinit var dst: Partial
 
-    /** A target that, on the first block, takes [takes] tracks and then fails with [error]; one by one it adds as ever. */
+    /**
+     * A target that, on the first block, takes [takes] tracks and then fails with [error]; one by one it adds as ever.
+     * The failed block does not drop the listing kept ([keepsListings]): every Bridge up to 1.15.5.
+     */
     class Partial : MemoryService("mdst") {
         var takes = 0
         var error: Exception? = null
@@ -69,7 +72,10 @@ class PartialAddRetryTest {
         assertEquals(44, r.added)
         // The block, then only the 16 it did not take, one by one.
         assertEquals(1 + 16, dst.addCalls)
-        assertTrue(r.unmatched.toString(), r.unmatched.any { it.contains("Song 30") })
+        // Refused one by one: rejected with the service's answer, by its source track, not "not found" (#95).
+        assertEquals(setOf("s30"), r.rejected.keys)
+        assertTrue(r.unmatched.toString(), r.unmatched.none { it.contains("Song 30") })
+        assertTrue(r.unmatchedTracks.any { it.id == "s30" })
     }
 
     @Test fun aTimeoutAfterTheWholeBlockWentInAddsNothingTwice() = runBlocking {
@@ -81,6 +87,21 @@ class PartialAddRetryTest {
         assertEquals(45, r.added)
         assertEquals(1, dst.addCalls)
         assertEquals(null, r.error)
+    }
+
+    /**
+     * Spotify (web) through a Bridge that still serves the listing it read before the write: Spotify
+     * took the whole block and answered 502. The read that follows asks for the playlist as it is now.
+     */
+    @Test fun theTargetIsReadAgainAsItIsNowNotAsTheConnectorKeptIt() = runBlocking {
+        dst.keepsListings = true
+        dst.takes = 45
+        dst.error = ProviderException("Spotify addToPlaylist: HTTP 502, outcome unknown")
+        val r = SyncEngine(env).run(job())
+        assertEquals(45, dst.lists["t"]!!.size)
+        assertEquals(45, dst.lists["t"]!!.map { it.id }.distinct().size)
+        assertEquals(45, r.added)
+        assertEquals(1, dst.addCalls)
     }
 
     @Test fun aTargetThatCannotBeReadAgainLeavesTheBlockForTheNextRun() = runBlocking {

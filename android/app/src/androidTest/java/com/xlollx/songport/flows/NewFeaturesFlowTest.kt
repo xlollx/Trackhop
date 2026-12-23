@@ -6,6 +6,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.Demo
@@ -252,5 +254,44 @@ class NewFeaturesFlowTest : FlowTest() {
         click(s(R.string.remove))
         waitText(s(R.string.tracks_removed, 1))
         assertTrue(liked.tracks.none { it.id == first.id })
+    }
+
+    /** Tools › Manage playlists, on [service]. */
+    private fun openPlaylistsOf(service: FakeProvider) {
+        // The only service connected: its playlists come straight away, with no service to pick.
+        FakeWorld.connected.clear(); FakeWorld.connected += service.id
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.tools_manage_title))
+        click(s(R.string.tools_manage_title))
+    }
+
+    @Test
+    fun aPlaylistOpensOnATapAndTheLikesAreOnTop() {
+        FakeWorld.likesList = "hearts"
+        FakeWorld.playlists.getValue("deezer") += FakeWorld.FakePlaylist("hearts", "My hearts", FakeWorld.songs("deezer", 0 until 3))
+        openPlaylistsOf(FakeWorld.deezer)
+        waitText("Workout")
+        val top = compose.onNodeWithText("My hearts").fetchSemanticsNode().boundsInRoot.top
+        assertTrue("the likes are above the other playlists", top < compose.onNodeWithText("Workout").fetchSemanticsNode().boundsInRoot.top)
+        click("Workout")
+        waitText(Demo.SONGS[15].title)
+        waitText(s(R.string.tracks_shown, 3, 3))
+        // A tap on a song ticks it, and leaving takes nothing out.
+        click(Demo.SONGS[15].title)
+        waitText(app.resources.getQuantityString(R.plurals.tracks_remove_n, 1, 1))
+        back()
+        waitText("My hearts")
+        assertEquals(3, FakeWorld.playlist("deezer", "Workout")!!.tracks.size)
+    }
+
+    @Test
+    fun aPlaylistOpensToLookAtWhereNothingCanBeTakenOut() {
+        FakeWorld.keepsTracks = true
+        openPlaylistsOf(FakeWorld.deezer)
+        waitText("Workout")
+        click("Workout")
+        waitText(Demo.SONGS[15].title)
+        assertFalse(exists(s(R.string.tracks_select_shown)))
+        assertTrue(compose.onAllNodes(isToggleable()).fetchSemanticsNodes().isEmpty())
     }
 }

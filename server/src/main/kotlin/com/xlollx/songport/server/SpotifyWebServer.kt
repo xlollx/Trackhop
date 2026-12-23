@@ -8,6 +8,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.AuthMode
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.KeyValues
+import com.xlollx.songport.providers.LikedCount
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.Matcher
@@ -106,12 +107,17 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = io(ctx) { c ->
         when (playlistId) {
-            MusicProvider.LIKED_ID -> c.likedTracks()
+            MusicProvider.LIKED_ID -> c.liked().also { l -> likedRead = l.total?.let { LikedCount(it, l.skipped.map { s -> toTrack(s) }) } }.tracks
             MusicProvider.ALBUMS_ID -> c.libraryItems("album")
             MusicProvider.ARTISTS_ID -> c.libraryItems("artist")
             else -> c.playlistTracks(playlistId)
         }.map { toTrack(it) }
     }
+
+    /** What the last listing of Liked songs counted ([tracks]): the service's total and the entries it listed that could not be read; null before one, or when it gave no total. */
+    @Volatile private var likedRead: LikedCount? = null
+
+    override suspend fun likedCount(ctx: Env): LikedCount? = likedRead
 
     /** Reads only until the tracks turn up, from the end of the playlist where a sync adds them. */
     override suspend fun findEntries(ctx: Env, playlistId: String, tracks: List<Track>, seen: (List<Track>) -> Unit): List<Track> {

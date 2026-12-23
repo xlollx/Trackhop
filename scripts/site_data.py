@@ -10,8 +10,12 @@ The site's data made from what the repository already holds, so the pages never 
             (the F-Droid notes, in every language), version and date from the v<version> tags;
             Trackhop Desktop and Docker's from server/CHANGELOG.md (English), dated by their
             server-v<version> tags. A version without a tag yet is left out until it has one.
+  lastmod   the date each page of the site was first and last changed, from git ->
+            docs/_data/lastmod.json ({"guide/x.md": ["created", "modified"]}), read by the sitemap
+            (docs/sitemap.xml) and the guides' structured data (_includes/guide-ld.html). Needs the
+            whole history (a shallow clone dates every page to its one commit).
 
-  python3 scripts/site_data.py [services|releases|all] [--check]
+  python3 scripts/site_data.py [services|releases|lastmod|all] [--check]
 
 --check changes nothing and exits 1 when a file is not what the sources give (CI).
 Needs PyYAML (pip install pyyaml) and, for releases, the tags (git fetch --tags).
@@ -26,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
 SERVICES = ROOT / "docs/_data/services.yml"
 RELEASES = ROOT / "docs/_data/releases.json"
+LASTMOD = ROOT / "docs/_data/lastmod.json"
 START, END = "<!-- services:start -->", "<!-- services:end -->"
 # The site's languages (docs/_data/home/<code>.yml) and the fastlane folder of each.
 LANGS = {"en": "en-US", "it": "it-IT", "es": "es-ES", "pt": "pt-BR", "fr": "fr-FR", "de": "de-DE",
@@ -65,10 +70,27 @@ def services_table(data):
     return "\n".join(lines)
 
 
+def unique_keys(yaml):
+    """A YAML loader that refuses a key written twice in one map: the plain one keeps the last, silently."""
+    class Loader(yaml.SafeLoader):
+        def construct_mapping(self, node, deep=False):
+            seen = set()
+            for k, _ in node.value:
+                if k.value in seen:
+                    sys.exit(f"services.yml: line {k.start_mark.line + 1}: {k.value!r} is there twice")
+                seen.add(k.value)
+            return super().construct_mapping(node, deep)
+    return Loader
+
+
 def services(check):
     import yaml
-    data = yaml.safe_load(SERVICES.read_text(encoding="utf-8"))
-    for r in data["rows"]:
+    data = yaml.load(SERVICES.read_text(encoding="utf-8"), Loader=unique_keys(yaml))
+    for i, r in enumerate(data["rows"], 1):
+        # A row cut short (a merge can do it) is named here, instead of a KeyError later.
+        missing = [k for k in ("name", "group", "read", "write", "remove", "how", "where") if k not in r]
+        if missing:
+            sys.exit(f"services.yml: {text(r.get('name')) or f'row {i}'}: {', '.join(missing)} missing")
         for key in ("read", "write", "remove"):
             if r[key] not in ("yes", "no") and r[key] not in data["marks"]:
                 sys.exit(f"services.yml: {text(r['name']) or '(continued row)'}: unknown {key} {r[key]!r}")
@@ -158,6 +180,51 @@ def releases(check):
     return write(RELEASES, old, new, check)
 
 
+# ------------------------------------------------------------------------------------- lastmod
+
+def pages():
+    """The site's pages (docs/, front matter first), as Jekyll's page.path: relative to docs/."""
+    docs = ROOT / "docs"
+    out = []
+    for p in docs.rglob("*"):
+        rel = p.relative_to(docs).as_posix()
+        if p.suffix not in (".md", ".html") or not p.is_file() or rel.startswith(("_", "assets/", ".")):
+            continue
+        if p.read_text(encoding="utf-8", errors="replace").startswith("---"):
+            out.append(rel)
+    return sorted(out)
+
+
+def lastmod_data():
+    """Each page's first and last commit dates (YYYY-MM-DD), following renames for neither: one pass of the log."""
+    first, last = {}, {}
+    date = None
+    for line in git("log", "--format=@%cs", "--name-only", "--no-renames", "--", "docs").splitlines():
+        if line.startswith("@"):
+            date = line[1:]
+        elif line.startswith("docs/") and date:
+            rel = line[len("docs/"):]
+            last.setdefault(rel, date)   # newest first
+            first[rel] = date            # ends on the oldest
+    out = {}
+    for p in pages():
+        if p not in last:
+            continue
+        # A page made of an include (the home pages, the tools) changes when the include does.
+        text = (ROOT / "docs" / p).read_text(encoding="utf-8", errors="replace")
+        mod = max([last[p]] + [last[f"_includes/{i}"] for i in re.findall(r"{%-?\s*include\s+([\w./-]+)", text) if f"_includes/{i}" in last])
+        out[p] = [first[p], mod]
+    return out
+
+
+def lastmod(check):
+    data = lastmod_data()
+    # One page a line: a change shows as the lines of the pages it dated anew.
+    new = "{\n" + ",\n".join(f"{json.dumps(k, ensure_ascii=False)}: {json.dumps(v)}" for k, v in sorted(data.items())) + "\n}\n"
+    old = LASTMOD.read_text(encoding="utf-8") if LASTMOD.exists() else ""
+    return write(LASTMOD, old, new, check)
+
+
 # ------------------------------------------------------------------------------------- common
 
 def write(path, old, new, check):
@@ -180,4 +247,6 @@ if __name__ == "__main__":
         ok = services(check) and ok
     if what in ("releases", "all"):
         ok = releases(check) and ok
+    if what in ("lastmod", "all"):
+        ok = lastmod(check) and ok
     sys.exit(0 if ok else 1)

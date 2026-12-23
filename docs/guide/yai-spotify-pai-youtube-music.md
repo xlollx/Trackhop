@@ -3,6 +3,7 @@ title: ซิงก์เพลย์ลิสต์ Spotify ไปยัง You
 description: คัดลอกเพลย์ลิสต์ Spotify ไปยัง YouTube Music และซิงก์ให้ตรงกันโดยอัตโนมัติ ฟรีและเป็นโอเพนซอร์ส บนโทรศัพท์ Android ของคุณ ไม่ต้องสมัครบัญชี ไม่ต้องใช้เซิร์ฟเวอร์
 lang: th
 i18n: spotify-ytm
+faq: transfer
 ---
 
 # ซิงก์เพลย์ลิสต์ Spotify ไปยัง YouTube Music

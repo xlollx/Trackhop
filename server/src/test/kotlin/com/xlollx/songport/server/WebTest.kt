@@ -980,7 +980,9 @@ class WebTest {
         // Prometheus metrics: one series per sync, labelled with its name.
         val metrics = api("/api/v1/metrics", token)
         assertTrue(metrics.headers().firstValue("Content-Type").orElse("").startsWith("text/plain"))
-        assertTrue(metrics.body(), metrics.body().contains("trackhop_syncs 1") && metrics.body().contains("trackhop_sync_last_added{id=\"j9\",name=\"Api\"} 1") && metrics.body().contains("trackhop_sync_runs_failed_total{id=\"j9\""))
+        assertTrue(metrics.body(), metrics.body().contains("trackhop_syncs 1") && metrics.body().contains("trackhop_sync_last_added{id=\"j9\",name=\"Api\"} 1") && metrics.body().contains("trackhop_sync_runs_failed_total{id=\"j9\"") &&
+            // The run above ended in this process: its track is in the counter.
+            metrics.body().contains("trackhop_sync_added_total{id=\"j9\",name=\"Api\"} 1"))
         // The set-up as a .trackhop file.
         assertTrue(api("/api/v1/config", token).body().contains("\"format\": \"trackhop-config\""))
         // A playlist file pushed in the body, then listed.
@@ -1040,6 +1042,19 @@ class WebTest {
         assertEquals(303, post("/syncs/${job.id}/radio", "day6=on&day7=on&start=12%3A00&end=12%3A00", *origin).statusCode())
         assertEquals("Weekends, all day", com.xlollx.songport.sync.RadioTitles.describe(env.store.job(job.id)!!.radio!!))
         assertTrue(post("/syncs/${job.id}/radio", "start=12%3A00&end=13%3A00", *origin).headers().firstValue("Location").orElse("").contains("err="))
+    }
+
+    /** Two-way refused on a sync's page: the rest of the form is saved, and the page says why two-way is not. */
+    @Test fun whatElseAFormSaysIsSavedWhenTwoWayIsRefused() {
+        val job = com.xlollx.songport.model.SyncJob("solo", "Old name", com.xlollx.songport.model.PlaylistRef("csv", "One", "One"), com.xlollx.songport.model.PlaylistRef("csv", null, "Copy"))
+        env.store.upsertJob(job)
+        val to = post("/syncs/solo/schedule", "name=New+name&every=360&changes=add&pair=1&twoWay=on&groups=1&tags=mood%3Dgym&favorite=on", *origin).headers().firstValue("Location").orElse("")
+        assertTrue(to, to.startsWith("/syncs/solo?err=") && java.net.URLDecoder.decode(to, "UTF-8").contains("Saved, except two-way: Two-way needs"))
+        val saved = env.store.job("solo")!!
+        assertEquals("New name", saved.name)
+        assertEquals(mapOf("mood" to "gym"), saved.tags)
+        assertTrue(saved.favorite && saved.linkedJobId == null)
+        assertEquals(1, env.store.data.jobs.size)
     }
 
     /** A two-way pair (from the app): its page offers "removals too", saved on both halves; a sync on its own does not show it. */

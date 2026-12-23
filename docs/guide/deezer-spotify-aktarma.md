@@ -3,6 +3,7 @@ title: Deezer çalma listelerini Spotify'a aktarma
 description: Deezer çalma listelerinizi ve favori parçalarınızı ücretsiz olarak Spotify'a taşıyın ve senkronize tutun. Açık kaynaklı; Android, Windows, macOS, Linux ve Docker'da.
 lang: tr
 i18n: deezer-spotify
+faq: transfer
 ---
 
 # Deezer çalma listelerini Spotify'a aktarma

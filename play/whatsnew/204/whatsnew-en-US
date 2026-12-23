@@ -1,0 +1,1 @@
+Trackhop 2.4.2. Fixes: when a service has released an album again under new ids, its songs are searched again and added, instead of stopping the sync with an error.

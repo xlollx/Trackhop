@@ -5,6 +5,7 @@ import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.model.TracksRefused
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.net.Http
 import com.xlollx.songport.net.arr
@@ -74,7 +75,7 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         val user = Http.enc(creds(ctx).userName)
         val (tracks, totalTracks) = Listening.listenBrainzTracks(api(ctx, "/1/stats/user/$user/recordings?range=$range&count=${Listening.TOP}"))
         val (artists, totalArtists) = Listening.listenBrainzArtists(api(ctx, "/1/stats/user/$user/artists?range=$range&count=${Listening.TOP}"))
-        return Listening.Report(tracks, artists, totalTracks, totalArtists)
+        return Listening.Report(tracks, artists, totalTracks, totalArtists, countsExact = totalTracks > 0 && totalArtists > 0)
     }
 
     private fun token(ctx: Env): String? = creds(ctx).extra["token"]?.takeIf { it.isNotBlank() }
@@ -168,6 +169,12 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         return Playlist(playlistId, createdForName(p), ownedByMe = false, description = MusicProvider.plainDescription(p["annotation"].str))
     }
 
+    /** The count of the loved tracks when the last reading of them stopped before their end (see [tracks]); null for a whole list. */
+    @Volatile private var lovedCut: LikedCount? = null
+
+    /** Only for a list cut at the most that are read: a whole one is not held to ListenBrainz's count, which no sync was until now. */
+    override suspend fun likedCount(ctx: Env): LikedCount? = lovedCut
+
     /** A track's id here is its MusicBrainz recording id, when ListenBrainz knows it: a personal server then matches the tagged file. */
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> =
         read(ctx, playlistId).map { t -> com.xlollx.songport.sync.MusicBrainz.mbid(t.id)?.let { t.copy(mbids = listOf(it)) } ?: t }
@@ -191,9 +198,16 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
             val user = Http.enc(creds(ctx).userName)
             val out = ArrayList<Track>()
             var offset = 0
+            var full: Boolean
+            var total: Long? = null
+            lovedCut = null
             do {
                 val j = api(ctx, "/1/feedback/user/$user/get-feedback?score=1&metadata=true&count=100&offset=$offset")
+                // An empty answer ([api] reads it as nothing) is not the end of the loved tracks.
+                if (j !is kotlinx.serialization.json.JsonObject) throw ProviderException("$displayName: the loved tracks came back empty at $offset: try again in a while")
                 val items = j["feedback"].arr
+                full = items.size == 100
+                total = j["total_count"].long ?: total
                 for (f in items) {
                     val md = f["track_metadata"]
                     val title = md["track_name"].str ?: continue
@@ -206,7 +220,17 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
                     )
                 }
                 offset += items.size
-            } while (items.size == 100 && offset < 5000)
+            } while (full && (offset < maxLoved || nearlyAll(total?.toInt(), out.size)))
+            // More loved tracks than are read (a full last page, and no count that says it was the end): the
+            // ones read go on with the count of them all ([likedCount]), so a sync adds from them and removes
+            // nothing for the ones past the stop. With no count that says so, a list cut here would pass for
+            // the whole one: not synced.
+            if (full && total?.let { offset < it } != false) {
+                val all = total?.toInt()
+                if (all == null || !com.xlollx.songport.sync.answeredShort(all, out.size)) throw ProviderException("$displayName: more than $maxLoved loved tracks, and only that many can be read: a list cut there is not synced")
+                ctx.log(id, "Loved tracks: ${out.size} of $all read, the most that are: nothing is removed for the rest")
+                lovedCut = LikedCount(all)
+            }
             return out
         }
         val mbid = if (!playlistId.startsWith(CREATED_FOR)) playlistId else {
@@ -284,7 +308,10 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         api(ctx, "/1/playlist/$playlistId/delete", "POST", null, needToken(ctx))
     }
 
-    /** Recordings by MBID, [ADD_BATCH] a request (ListenBrainz's most); anything without an MBID cannot go in. */
+    /**
+     * Recordings by MBID, [ADD_BATCH] a request (ListenBrainz's most); anything without an MBID cannot
+     * go in, and is said so ([notRecordings]) once the others are in.
+     */
     private suspend fun addToPlaylist(ctx: Env, playlistId: String, tracks: List<Track>) {
         if (playlistId.startsWith(CREATED_FOR)) unsupported(ctx)
         val token = needToken(ctx)
@@ -292,6 +319,17 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
             val items = chunk.map { mapOf("identifier" to "$RECORDING${it.id}") }
             api(ctx, "/1/playlist/$playlistId/item/add", "POST", jsonObj("playlist" to mapOf("track" to items)), token)
         }
+        notRecordings(tracks)
+    }
+
+    /**
+     * The tracks of an add that have no MusicBrainz recording id (a listen or a loved track
+     * ListenBrainz never matched to one, taken as it is in a sync within the account) were left out:
+     * refused, by id, so the sync lists them as not added instead of counting them in at every run.
+     */
+    private fun notRecordings(tracks: List<Track>) {
+        val left = tracks.filterNot { MBID.matches(it.id) }
+        if (left.isNotEmpty()) throw TracksRefused(left.associate { it.id to "$displayName has no MusicBrainz recording for it" })
     }
 
     /**
@@ -314,6 +352,7 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
             if (!MBID.matches(t.id)) continue
             api(ctx, "/1/feedback/recording-feedback", "POST", jsonObj("recording_mbid" to t.id, "score" to score), token)
         }
+        if (score > 0) notRecordings(tracks)
     }
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
@@ -363,6 +402,8 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         private const val RECORDING = "https://musicbrainz.org/recording/"
         /** Recordings one add takes (ListenBrainz's MAX_RECORDINGS_PER_ADD). */
         private const val ADD_BATCH = 100
+        /** The loved tracks read at most, a hundred a page: far above a real list, so that a reading always ends. */
+        @Volatile internal var maxLoved = 50_000
 
         /**
          * The positions in [now] (the playlist's recording ids, in order) of the entries [wanted] name:

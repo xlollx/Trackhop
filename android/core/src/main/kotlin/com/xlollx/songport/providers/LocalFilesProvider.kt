@@ -25,7 +25,7 @@ object LocalFilesProvider : MusicProvider {
     override val noteName = "provider_note_files"
     override val requiresAuth = false
 
-    fun dir(ctx: Env): File = File(ctx.dataDir, "csv").apply { mkdirs() }
+    fun dir(ctx: Env): File = File(ctx.dataDir, "csv").apply { if (!com.xlollx.songport.data.AtomicFiles.stopped) mkdirs() }
     /**
      * [id]'s file. An id is a file name in [dir]: one that leads anywhere else ("../x", "a/b", another
      * user's part of a shared server) is refused, so no call reads, writes or deletes outside it.
@@ -44,6 +44,7 @@ object LocalFilesProvider : MusicProvider {
      */
     private fun write(f: File, text: String) {
         synchronized(lockOf(f)) {
+            com.xlollx.songport.data.AtomicFiles.refuseIfStopped()
             val tmp = File(f.parentFile, ".${f.name}.tmp")
             tmp.writeText(text)
             busyRetry(f) {

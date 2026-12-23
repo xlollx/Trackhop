@@ -17,7 +17,8 @@ object Covers {
     const val MAX_BYTES = 190_000
 
     suspend fun fetchJpeg(env: Env, url: String): ByteArray? = withContext(Dispatchers.IO) {
-        val raw = Http.client.newCall(com.xlollx.songport.net.CoverAuth.request(url)).execute().use { r ->
+        // Redirects followed by Http.open: a signed picture's headers (CoverAuth) stay on its own server.
+        val raw = Http.open(com.xlollx.songport.net.CoverAuth.request(url)).use { r ->
             if (!r.isSuccessful) return@withContext null
             r.body?.bytes() ?: return@withContext null
         }

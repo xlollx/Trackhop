@@ -3,7 +3,6 @@ package com.xlollx.songport.ui
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.ui.semantics.heading
@@ -12,7 +11,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.draw.alpha
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.xlollx.songport.providers.*
@@ -76,6 +74,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -108,7 +107,7 @@ import kotlinx.coroutines.withContext
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Boolean) -> Unit, onSetup: (MusicProvider) -> Unit, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onFilesInTools: (FilesStart) -> Unit = {}, pendingAdd: String? = null, onPendingAddTaken: () -> Unit = {}) {
+fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Boolean) -> Unit, onSetup: (MusicProvider) -> Unit, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onFilesInTools: (FilesStart) -> Unit = {}, pendingAdd: String? = null, onPendingAddTaken: () -> Unit = {}, addKind: com.xlollx.songport.providers.ServiceCatalog.Category? = null) {
     val ctx = LocalContext.current
     val store = remember { Store.get(ctx) }
     val data by store.state.collectAsState()
@@ -146,9 +145,13 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
     }
     if (showAdd) ServiceChooserDialog(
         role = com.xlollx.songport.providers.ServiceCatalog.Role.ADD,
+        startKind = addKind,
         connectors = data.settings.connectors,
         // The accounts at hand, with their colour: signed in, or needing no sign-in (File).
-        accounts = remember(data.settings.connectors, refresh) { Providers.connectors().filter { !it.requiresAuth || it.isConnected(ctx) } },
+        // Asked off the main thread: a web connector on a store build is another app.
+        accounts = produceState<List<MusicProvider>?>(null, data.settings.connectors, refresh) {
+            value = withContext(Dispatchers.IO) { Providers.connectors().filter { !it.requiresAuth || Connections.isConnected(ctx.env, it) } }
+        }.value,
         onDismiss = { onShowAdd(false) },
         onPick = { service ->
             onShowAdd(false)
@@ -158,11 +161,14 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
             if (data.settings.connectors.none { Providers.byId(it)?.serviceId == service.serviceId }) {
                 val p = Providers.byId(addConnector(store, service, service.displayName)) ?: service
                 com.xlollx.songport.sync.Scheduler.applyKeepAlive(ctx)
-                when {
-                    p.isConnected(ctx) || !p.requiresAuth -> {}
-                    !p.isConfigured(ctx) && p.installUrl != null -> runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.installUrl))) }
-                    !p.isConfigured(ctx) && p.setupGuide != null -> onSetup(p)
-                    else -> connectFor = p
+                if (p.requiresAuth) scope.launch {
+                    val (connected, configured) = withContext(Dispatchers.IO) { p.isConnected(ctx) to p.isConfigured(ctx) }
+                    when {
+                        connected -> {}
+                        !configured && p.installUrl != null -> runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.installUrl))) }
+                        !configured && p.setupGuide != null -> onSetup(p)
+                        else -> connectFor = p
+                    }
                 }
             } else naming = service
         },
@@ -218,6 +224,8 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
                 else s.extraAccounts + (p.serviceId to s.extraAccounts[p.serviceId].orEmpty().filter { it != p.slot }),
             )
         }
+        // Steps begun for its key and never finished: nothing left to continue.
+        if (store.data.settings.connectors.none { Providers.byId(it)?.serviceId == p.serviceId }) KeyProgressStore.of(ctx).clear(p.serviceId)
         com.xlollx.songport.sync.Scheduler.applyKeepAlive(ctx)
     }
 
@@ -659,6 +667,7 @@ private fun ProviderCard(
             }
             if (p is com.xlollx.songport.providers.CloneHeroProvider) CloneHeroFolderSection()
             else if (p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES) GamesFolderSection()
+            else if (p is com.xlollx.songport.providers.KodiProvider) KodiFolderSection()
             if (p is com.xlollx.songport.providers.RadioProvider) TruckRadioSection()
             if (p.usesOwnCredentials(ctx)) {
                 Spacer(Modifier.height(8.dp))
@@ -780,8 +789,8 @@ private fun ProviderCard(
     }
 }
 
-/** What the File card in Accounts asks of Tools › File playlists, where importing and pasting live (#85). */
-enum class FilesStart { IMPORT, PASTE }
+/** What the File card in Accounts asks of Tools › File playlists, where importing and pasting live (#85); OPEN: the page alone, both on it (the first sheet's file row). */
+enum class FilesStart { IMPORT, PASTE, OPEN }
 
 /**
  * File playlists: import, paste, export, delete. Shown in Tools always and in Accounts when the File
@@ -910,6 +919,7 @@ internal fun FilesCard(
         when (start ?: return@LaunchedEffect) {
             FilesStart.IMPORT -> launchImport()
             FilesStart.PASTE -> pasteOpen = true
+            FilesStart.OPEN -> {}
         }
         onStarted()
     }
@@ -1106,29 +1116,6 @@ private fun PasteListDialog(onDismiss: () -> Unit, onImport: (String, String) ->
     )
 }
 
-/** How wide a tile of the grid is: wider with a larger font, so a name of one word is not broken in two. */
-@Composable
-private fun serviceTileWidth(): Dp = 84.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
-
-/** A service in the "add a service" grid: its mark, large, and its name. */
-@Composable
-internal fun ServiceGridTile(p: MusicProvider, name: String, enabled: Boolean, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick, enabled = enabled,
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.width(serviceTileWidth()).heightIn(min = 96.dp).alpha(if (enabled) 1f else 0.45f),
-    ) {
-        // Logo at the top and every label two lines tall: with names on one line and on two
-        // ("YouTube Music", "Subsonic / Navidrome"), centring moved the logos up and down.
-        Column(Modifier.padding(horizontal = 6.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Top) {
-            ServiceLogo(p, 40.dp)
-            Spacer(Modifier.height(6.dp))
-            Text(name, style = MaterialTheme.typography.labelMedium, minLines = 2, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
 /**
  * Whether the newest run of a sync through [p] (as source or target), in the last three days,
  * failed with [p] named in its error: the connector, not the other side, was the problem.
@@ -1168,6 +1155,34 @@ private fun GamesFolderSection() {
     Text(stringResource(R.string.games_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(gamesFolder = "") } }) { Text(stringResource(R.string.games_folder_stop)) }
+}
+
+/** Kodi's playlists/music folder, where the playlists made here are written as .m3u, picked once with the system's picker and kept across restarts. */
+@Composable
+private fun KodiFolderSection() {
+    val ctx = LocalContext.current
+    val store = remember { com.xlollx.songport.data.Store.get(ctx) }
+    val folder = store.state.collectAsState().value.settings.kodiFolder
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching { ctx.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
+            store.updateSettings { it.copy(kodiFolder = uri.toString()) }
+        }
+    }
+    val lost = remember(folder) { com.xlollx.songport.sync.WantedFolderExport.problem(ctx, folder) }
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.kodi_folder_title), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.kodi_folder_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            if (folder.isBlank()) stringResource(R.string.wanted_folder_none) else com.xlollx.songport.sync.BackupExport.folderLabel(folder),
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.wanted_folder_pick)) }
+    }
+    Text(stringResource(R.string.kodi_folder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    lost?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    if (folder.isNotBlank()) TextButton(onClick = { store.updateSettings { it.copy(kodiFolder = "") } }) { Text(stringResource(R.string.kodi_folder_stop)) }
 }
 
 /** On the Clone Hero card: the chosen folder's name with Change folder, or Choose folder while none is set. */

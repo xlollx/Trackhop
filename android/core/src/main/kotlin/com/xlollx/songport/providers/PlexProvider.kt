@@ -132,16 +132,31 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     private suspend fun musicSections(ctx: Env, t: Tokens = creds(ctx)): List<String> =
         api(ctx, "GET", "/library/sections", t)["MediaContainer"]["Directory"].arr.filter { it["type"].str == "artist" }.mapNotNull { it["key"].str }
 
-    /** Every song rated five stars (userRating 10) in the music libraries, a page at a time. */
+    /**
+     * Every song rated five stars (userRating 10) in the music libraries, a page at a time. Where the
+     * server says how many there are (`totalSize`), a page shorter than asked is not the last while
+     * it counts more, and a listing that ends before them is an error, not a list with the rest
+     * unrated; one a couple of entries under the count goes through ([listingCut]).
+     */
     private suspend fun fiveStars(ctx: Env): List<Track> {
         val out = ArrayList<Track>()
         for (section in musicSections(ctx)) {
             var offset = 0
+            val seen = HashSet<String>()
             while (true) {
-                val page = api(ctx, "GET", "/library/sections/$section/all?type=10&userRating=$FIVE_STARS&includeGuids=1&X-Plex-Container-Start=$offset&X-Plex-Container-Size=$LIBRARY_PAGE")["MediaContainer"]["Metadata"].arr
-                out += page.mapNotNull { m -> toTrack(m)?.takeIf { (m["userRating"].str?.toDoubleOrNull() ?: FIVE_STARS.toDouble()) >= FIVE_STARS } }
-                offset += page.size
-                if (page.size < LIBRARY_PAGE) break
+                val c = api(ctx, "GET", "/library/sections/$section/all?type=10&userRating=$FIVE_STARS&includeGuids=1&X-Plex-Container-Start=$offset&X-Plex-Container-Size=$LIBRARY_PAGE")["MediaContainer"]
+                val page = c["Metadata"].arr
+                val total = c["totalSize"].int
+                // A server that ignored the start sends the first page again: stop there.
+                val again = page.isNotEmpty() && !seen.add(page.first()["ratingKey"].str ?: "")
+                if (!again) {
+                    out += page.mapNotNull { m -> toTrack(m)?.takeIf { (m["userRating"].str?.toDoubleOrNull() ?: FIVE_STARS.toDouble()) >= FIVE_STARS } }
+                    offset += page.size
+                    if (page.isNotEmpty() && (page.size >= LIBRARY_PAGE || (total != null && offset < total))) continue
+                }
+                // Ended on an empty page (or the first one again) before the server's count.
+                if (total != null && offset < total && listingCut(total, offset, emptyAt = offset)) throw ProviderException("$displayName listed $offset of the $total five-star songs it counts: try again in a while")
+                break
             }
         }
         return out
@@ -174,13 +189,20 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         return api(ctx, "GET", "/playlists/$playlistId/items")["MediaContainer"]["Metadata"].arr.mapNotNull { m -> toTrack(m)?.let { Listening.plexPlay(m, it) } }
     }
 
-    /** The songs played most of each music library, sorted by the server itself (viewCount), then together. */
-    override suspend fun topPlays(ctx: Env, n: Int): List<Listening.Play> {
-        val sections = api(ctx, "GET", "/library/sections")["MediaContainer"]["Directory"].arr.filter { it["type"].str == "artist" }.mapNotNull { it["key"].str }
-        return sections.flatMap { s ->
-            api(ctx, "GET", "/library/sections/$s/all?type=10&sort=viewCount:desc&X-Plex-Container-Start=0&X-Plex-Container-Size=$n")["MediaContainer"]["Metadata"].arr
-                .mapNotNull { m -> toTrack(m)?.let { Listening.plexPlay(m, it) } }
-        }.filter { it.plays > 0 }.sortedByDescending { it.plays }.take(n)
+    /** The songs played of each music library, sorted by the server itself (viewCount), a page at a time, then together. */
+    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit): Listening.Counted {
+        val out = ArrayList<Listening.Play>()
+        var all = true
+        for (s in musicSections(ctx)) {
+            val before = out.size
+            val read = playedPages(n, LIBRARY_PAGE, { onProgress(before + it) }) { start, size ->
+                api(ctx, "GET", "/library/sections/$s/all?type=10&sort=viewCount:desc&X-Plex-Container-Start=$start&X-Plex-Container-Size=$size")["MediaContainer"]["Metadata"].arr
+                    .map { m -> toTrack(m)?.let { Listening.plexPlay(m, it) } }
+            }
+            out += read.plays
+            all = all && read.all
+        }
+        return Listening.Counted(out.sortedByDescending { it.plays }.take(n), all && out.size <= n)
     }
 
     override suspend fun search(ctx: Env, track: Track): List<Track> {
@@ -276,6 +298,20 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         api(ctx, "PUT", "/playlists/$playlistId?title=${Http.enc(name)}")
     }
 
+    override val canSetDescription: Boolean get() = canWrite
+
+    /** Plex calls the description "summary". A reply with no title is not the playlist's: no description to go by (null). */
+    override suspend fun playlistDescription(ctx: Env, playlistId: String): String? {
+        if (MusicProvider.isLibrary(playlistId)) return null
+        val m = api(ctx, "GET", "/playlists/${Http.enc(playlistId)}")["MediaContainer"]["Metadata"][0]
+        if (m["title"].str == null) return null
+        return m["summary"].str.orEmpty()
+    }
+
+    override suspend fun setDescription(ctx: Env, playlistId: String, description: String) {
+        api(ctx, "PUT", "/playlists/${Http.enc(playlistId)}?summary=${Http.enc(description)}")
+    }
+
     override suspend fun deletePlaylist(ctx: Env, playlistId: String) {
         api(ctx, "DELETE", "/playlists/$playlistId")
     }
@@ -325,16 +361,29 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         api(ctx, "GET", "/library/sections")["MediaContainer"]["Directory"].arr.filter { it["type"].str == "artist" }
             .mapNotNull { it["scannedAt"].long }.maxOrNull()?.takeIf { it > 0 }?.let { it * 1000 }
 
-    /** The items Plex still has among [ids], asked in one call (404 when it has none of them): the others are gone. */
+    /**
+     * The items Plex still has among [ids], asked in one call (404 when it has none of them): the others
+     * are gone. A 404 may also be the word of a proxy whose Plex is restarting, and every saved match and
+     * choice would go with it: it counts only when Plex itself answers, and says the same once more.
+     */
     override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String> {
         if (ids.isEmpty()) return emptySet()
         val t = creds(ctx)
-        val resp = Http.send("GET", "${t.extra["url"]}/library/metadata/${ids.joinToString(",") { Http.enc(it) }}", mapOf("X-Plex-Token" to t.accessToken, "Accept" to "application/json"))
-        if (resp.code == 404) return ids.toCollection(LinkedHashSet())
+        suspend fun ask() = Http.send("GET", "${t.extra["url"]}/library/metadata/${ids.joinToString(",") { Http.enc(it) }}", mapOf("X-Plex-Token" to t.accessToken, "Accept" to "application/json"))
+        var resp = ask()
+        if (resp.code == 404) {
+            container(api(ctx, "GET", "/library/sections"))
+            resp = ask()
+            if (resp.code == 404) return ids.toCollection(LinkedHashSet())
+        }
         if (!resp.ok) throw ProviderException("$displayName API ${resp.code}: ${resp.body.take(200)}")
-        val known = parseJson(resp.body)["MediaContainer"]["Metadata"].arr.mapNotNullTo(HashSet()) { it["ratingKey"].str }
+        val known = container(parseJson(resp.body))["Metadata"].arr.mapNotNullTo(HashSet()) { it["ratingKey"].str }
         return ids.filterTo(LinkedHashSet()) { it !in known }
     }
+
+    /** What every answer of Plex is in; anything else did not come from it. */
+    private fun container(answer: JsonElement): JsonElement =
+        answer["MediaContainer"] as? kotlinx.serialization.json.JsonObject ?: throw ProviderException("$displayName: unexpected answer (not a Plex one)")
 
     override val removesSingleEntry: Boolean get() = true
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
@@ -404,7 +453,7 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         val asUser = creds(ctx).let { it.copy(accessToken = user.token) }
         val made = createWith(ctx, asUser, info.name, info.description)
         if (tracks.isNotEmpty()) addItems(ctx, asUser, made.id, tracks.distinctBy { it.id })
-        ctx.log(id, "playlist ${info.name} copied to ${user.name} (${tracks.size} songs)")
+        ctx.log(id, "playlist ${info.name} copied to a home user (${tracks.size} songs)")
         return made.copy(trackCount = tracks.size)
     }
 

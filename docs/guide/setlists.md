@@ -35,7 +35,7 @@ of a new sync, as for any sync.
 
 ## setlist.fm links
 
-A setlist.fm link shared to Trackhop (or pasted in Services › File › Paste a list) also becomes a
+A setlist.fm link shared to Trackhop (or pasted in Accounts › File › Paste a list; on Desktop and Docker, Services › File) also becomes a
 playlist. With a setlist.fm key (below) it is read through setlist.fm's API. Without one, Trackhop
 never reads the page in the background: the GitHub and F-Droid builds open it on setlist.fm's own
 site in the app (below); the Google Play and AppGallery builds do the same through a connector

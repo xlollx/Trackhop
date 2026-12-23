@@ -1,0 +1,23 @@
+{%- comment -%}
+  Structured data for Hopback (front matter `hopback_ld`): "tool" on /hopback and /it/hopback adds the web
+  application itself; every page with it gets the FAQPage, from the same _data/hopback.yml text the page shows
+  (hopback-faq.html). The WebSite it belongs to is the one the home page declares (#website).
+{%- endcomment -%}
+{%- assign hbl = page.lang | default: 'en' | slice: 0, 2 -%}
+{%- assign hb = site.data.hopback[hbl] | default: site.data.hopback.en -%}
+{%- if page.hopback_ld == 'tool' %}
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","@id":"{{ page.url | absolute_url }}#app","name":"Hopback",
+   "alternateName":["Trackhop Hopback","Hopback by Trackhop"],"url":"{{ page.url | absolute_url }}",
+   "description":{{ page.description | jsonify }},"inLanguage":"{{ page.lang | default: 'en' }}",
+   "applicationCategory":"MusicApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript",
+   "isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},
+   "image":"{{ '/assets/og/hopback.png' | absolute_url }}",
+   "isPartOf":{"@type":"WebSite","@id":"https://trackhop.org/#website","name":"Trackhop","url":"https://trackhop.org/"},
+   "publisher":{"@type":"Person","name":"xlollx","url":"https://github.com/xlollx"}}
+  </script>
+{%- endif %}
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"{{ page.lang | default: 'en' }}","mainEntity":[{% for f in hb.faq %}
+   {"@type":"Question","name":{{ f.q | jsonify }},"acceptedAnswer":{"@type":"Answer","text":{{ f.a | strip_html | jsonify }}}}{% unless forloop.last %},{% endunless %}{% endfor %}]}
+  </script>

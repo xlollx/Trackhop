@@ -3,6 +3,7 @@ title: Spotify・YouTube Music・Apple Music・Deezer 間でプレイリスト�
 description: Spotify から YouTube Music、Apple Music、Amazon Music、TIDAL、Deezer へプレイリストを無料で移行し、同期し続けます。オープンソース、アカウント不要、制限なし。
 lang: ja
 i18n: transfer
+faq: transfer
 ---
 
 # プレイリストをサービス間で無料で移行

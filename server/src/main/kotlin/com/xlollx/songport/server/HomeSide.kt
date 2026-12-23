@@ -28,7 +28,7 @@ internal fun Web.homeSide(now: Long = System.currentTimeMillis(), zone: ZoneId =
         sb.append("""<div><dt>This month</dt><dd>${s.addedThisMonth}</dd></div>""")
         s.matchPercent?.let { sb.append("""<div><dt>Found</dt><dd>$it%</dd></div>""") }
         sb.append("""<div><dt>Runs</dt><dd>${s.runs}</dd></div>""")
-        sb.append("""</dl><a href="/tools/stats">All the numbers ›</a></div>""")
+        sb.append("""</dl><a href="/tools/stats">All the numbers ›</a> · <a href="/tools/statistics">${h(env.text("web_stats_title"))} ›</a></div>""")
     }
     val latest = reports.sortedByDescending { it.startedEpoch }.take(5)
     if ("runs" in show && latest.isNotEmpty()) {

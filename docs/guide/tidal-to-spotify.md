@@ -1,6 +1,7 @@
 ---
 title: Transfer TIDAL playlists to Spotify
 description: Move TIDAL playlists and favourites to Spotify for free with exact ISRC matching, and keep them in sync. Open source, on Android, Windows, macOS, Linux and Docker.
+faq: transfer
 ---
 
 # Transfer TIDAL playlists to Spotify

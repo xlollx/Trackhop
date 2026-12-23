@@ -31,6 +31,9 @@ class TwoWayRemovalsTest {
     /** A service that can hide entries from its listing while still counting them (tracks it no longer plays). */
     private class Side(id: String) : MemoryService(id) {
         val hidden = HashSet<String>()
+        /** Rows its page showed and the connector could not read ([com.xlollx.songport.providers.MusicProvider.leftOut]). */
+        var unread = 0
+        override fun leftOut(playlistId: String): Int = unread
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = super.tracks(ctx, playlistId).filter { it.id !in hidden }
     }
 
@@ -112,6 +115,68 @@ class TwoWayRemovalsTest {
         // Nothing left to do.
         val (again, back) = both()
         assertEquals(0, again.added + again.removed + back.added + back.removed)
+    }
+
+    /**
+     * "Change" in the review, and the service refuses the chosen song: nothing has left B, so the
+     * pair's next run has no removal to carry to A (the wrong match used to be taken off first, and
+     * the run after took the user's song off A).
+     */
+    @Test fun aChangeInTheReviewThatCannotAddTakesNothingOffEitherSide() = runBlocking {
+        synced()
+        val review = com.xlollx.songport.model.MatchReview(ta("3"), tb("3"), 0.7)
+        b.addFailure = com.xlollx.songport.model.ProviderException("mb: refused (HTTP 500)")
+        assertTrue(runCatching { engine.replaceMatch(env.store.job("ab")!!, null, review, tb("x")) }.isFailure)
+        b.addFailure = null
+        assertEquals(8, listB.size)
+        val (ab, ba) = both()
+        assertEquals(0, ab.removed + ba.removed)
+        assertEquals(listOf("1", "2", "3", "4", "5", "6", "7", "8"), names(listA))
+        assertEquals(names(listA), names(listB))
+    }
+
+    /** And when it works, the song chosen takes the place of the wrong one, and both sides keep their songs. */
+    @Test fun aChangeInTheReviewKeepsTheSongOnBothSides() = runBlocking {
+        synced()
+        val review = com.xlollx.songport.model.MatchReview(ta("3"), tb("3"), 0.7)
+        engine.replaceMatch(env.store.job("ab")!!, null, review, tb("x"))
+        assertEquals(listOf("b-1", "b-2", "b-4", "b-5", "b-6", "b-7", "b-8", "b-x"), listB.map { it.id })
+        val (ab, ba) = both()
+        assertEquals(0, ab.removed + ba.removed)
+        assertTrue(listA.any { it.id == "a-3" })
+    }
+
+    /** The same from the To fix list: another song chosen for a match, and the service refuses it. */
+    @Test fun aFixThatCannotAddTakesNothingOffEitherSide() = runBlocking {
+        synced()
+        val last = env.store.job("ab")!!.lastReportId!!
+        env.store.updateReport(last) { it.copy(reviewTracks = listOf(com.xlollx.songport.model.MatchReview(ta("3"), tb("3"), 0.7))) }
+        val item = ToFix.items(env.store.data).single { it.track.id == "a-3" }
+        b.addFailure = com.xlollx.songport.model.ProviderException("mb: refused (HTTP 500)")
+        assertEquals(listOf("pair"), engine.fixEverywhere(item, tb("x")).failed)
+        b.addFailure = null
+        assertEquals(8, listB.size)
+        val (ab, ba) = both()
+        assertEquals(0, ab.removed + ba.removed)
+        assertTrue(listA.any { it.id == "a-3" })
+    }
+
+    /** A side read from a site's pages, one row not readable: the song is there, not removed by the user. */
+    @Test fun aRowOneSideCouldNotReadIsNotARemoval() = runBlocking {
+        synced()
+        val gone = listA.first { it.id == "a-2" }
+        listA.remove(gone)
+        a.unread = 1
+        val (ab, ba) = both()
+        assertEquals(0, ab.removed + ba.removed)
+        assertEquals(8, listB.size)
+        assertTrue(ab.notes.toString(), ab.notes.any { it.startsWith("note_two_way_listed_short") })
+        // Read whole again, the song is where it was: nothing to do.
+        listA += gone
+        a.unread = 0
+        val (again, back) = both()
+        assertEquals(0, again.added + again.removed + back.added + back.removed)
+        assertEquals(8, listA.size)
     }
 
     @Test fun additionsOnEitherSideAreStillCopied() = runBlocking {
@@ -392,6 +457,9 @@ class TwoWayRemovalsTest {
     /** Liked songs read and written; [listsAll] off, as YouTube Music's Liked music, which leaves a liked video ([hidden]) out. */
     private class Likes(id: String, private val listsAll: Boolean) : MemoryService(id) {
         val hidden = HashSet<String>()
+        /** Rows its page showed and the connector could not read ([com.xlollx.songport.providers.MusicProvider.leftOut]). */
+        var unread = 0
+        override fun leftOut(playlistId: String): Int = unread
         override val supportsLikedSongs = true
         override val supportsLikedTarget = true
         override val listsEveryLike: Boolean get() = listsAll
@@ -401,16 +469,16 @@ class TwoWayRemovalsTest {
     private val liked = MusicProvider.LIKED_ID
     private fun ty(n: String) = Track(id = "y-$n", title = title(n), artists = listOf("Band"), album = "Album", durationMs = 200_000)
 
-    /** A classic pair, playlist A ↔ Liked songs on [y], run once: both hold songs 1 to 8. */
-    private suspend fun likedPair(y: Likes) {
+    /** A classic pair, playlist A ↔ Liked songs on [y], run once: both hold songs 1 to [n]. */
+    private suspend fun likedPair(y: Likes, n: Int = 8) {
         y.catalogue += ((1..40).map { it.toString() } + listOf("x", "y", "z")).map { ty(it) }
         Providers.testDoubles = listOf(a, y)
-        a.lists["pa"] = (1..8).map { ta("$it") }.toMutableList()
-        y.lists[liked] = (1..8).map { ty("$it") }.toMutableList()
+        a.lists["pa"] = (1..n).map { ta("$it") }.toMutableList()
+        y.lists[liked] = (1..n).map { ty("$it") }.toMutableList()
         env.store.upsertJob(SyncJob(id = "ab", name = "likes", source = PlaylistRef("ma", "pa", "pa"), target = PlaylistRef(y.id, liked, "Liked songs"), linkedJobId = "ba", twoWayRemovals = true))
         env.store.upsertJob(SyncJob(id = "ba", name = "likes ↔", source = PlaylistRef(y.id, liked, "Liked songs"), target = PlaylistRef("ma", "pa", "pa"), linkedJobId = "ab", twoWayRemovals = true, twin = true))
         both()
-        assertEquals(8, state()!!.links.size)
+        assertEquals(n, state()!!.links.size)
     }
 
     @Test fun aLikeTheLikedListLeavesOutDoesNotTakeTheSongFromTheOtherSide() = runBlocking {
@@ -449,5 +517,49 @@ class TwoWayRemovalsTest {
         assertEquals(1, ba.removed)
         assertFalse(listA.any { it.id == "a-2" })
         assertTrue(ba.notes.none { it.startsWith("note_two_way_likes_hidden") })
+    }
+
+    /**
+     * Songs gone from a Liked songs list since the last run may be songs the service no longer offers
+     * and stopped listing (the owner's log, 12/12: "19 removed on Qobuz since the last run"), which
+     * cannot be told from unlikes: a few still reach the other side, more wait for a confirmation.
+     */
+    @Test fun manySongsGoneFromLikedSongsWaitForAConfirmation() = runBlocking {
+        val y = Likes("my", listsAll = true)
+        likedPair(y, n = 40)
+        y.lists[liked]!!.removeAll { it.id in (1..5).map { n -> "y-$n" } }
+        assertEquals("five go through", 5, both().second.removed)
+        assertEquals(35, listA.size)
+        y.lists[liked]!!.removeAll { it.id in (6..11).map { n -> "y-$n" } }
+        val held = both().second
+        assertEquals(0, held.removed)
+        assertEquals(6, held.heldBack)
+        assertTrue(held.notes.toString(), held.notes.any { it.startsWith("note_two_way_removals_held(6,") })
+        assertEquals(35, listA.size)
+        // Confirmed in the preview, the next run started by hand removes them.
+        val plan = engine.plan(env.store.job("ba")!!, createTarget = false, interactive = true)
+        assertTrue(plan.removalsNeedConfirmation)
+        env.store.confirmRemovals("ba", plan.toRemove.map { it.id })
+        assertEquals(6, run("ba").removed)
+        assertEquals(29, listA.size)
+    }
+
+    /**
+     * A holds a song twice (the album's and the single's), B once, and B's half wrote the state first:
+     * the song taken off B leaves A too, whichever half ran first. One of the two copies used to be
+     * missing from the state, and brought the song back to B.
+     */
+    @Test fun aSongHeldTwiceOnOneSideLeavesBothWhicheverHalfRanFirst() = runBlocking {
+        for (first in listOf("ab", "ba")) {
+            setUp()
+            a.lists["pa"] = (listOf(ta("1").copy(id = "a-1bis")) + (1..8).map { ta("$it") }).toMutableList()
+            b.lists["pb"] = (1..8).map { tb("$it") }.toMutableList()
+            pair()
+            run(first); both()
+            listB.removeAll { it.id == "b-1" }
+            both(); both()
+            assertFalse("$first first: back on B", listB.any { it.id == "b-1" })
+            assertEquals("$first first", (2..8).map { "a-$it" }, listA.map { it.id })
+        }
     }
 }

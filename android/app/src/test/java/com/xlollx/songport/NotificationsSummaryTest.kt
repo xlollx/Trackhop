@@ -22,6 +22,16 @@ class NotificationsSummaryTest {
         )
     }
 
+    /** Songs the target found and refused when added (SyncReport.rejected): said apart, never "not found", never "Up to date". */
+    @Test fun songsRefusedWhenAddedAreSaidApart() {
+        val a = com.xlollx.songport.model.Track("a", "Alpha", listOf("One"))
+        val b = com.xlollx.songport.model.Track("b", "Beta", listOf("Two"))
+        val both = SyncReport("r", "j", "Mix", 0, 0, unmatched = listOf(a.toString()), unmatchedTracks = listOf(a, b), rejected = mapOf("b" to "Item not found in library"))
+        assertEquals(listOf(R.string.result_unmatched to listOf(1), R.string.result_refused to listOf(1)), Notifications.summaryParts(both))
+        val only = SyncReport("r", "j", "Mix", 0, 0, unmatchedTracks = listOf(b), rejected = mapOf("b" to "Item not found in library"))
+        assertEquals(listOf(R.string.result_refused to listOf(1)), Notifications.summaryParts(only))
+    }
+
     private fun job(playlist: String, name: String, mirror: Boolean = true, follows: Boolean = false) = com.xlollx.songport.model.SyncJob(
         id = "j", name = name, source = com.xlollx.songport.model.PlaylistRef("spotify", playlist, name), target = com.xlollx.songport.model.PlaylistRef("tidal", "t", "t"),
         mirrorRemovals = mirror, followsChanges = follows,

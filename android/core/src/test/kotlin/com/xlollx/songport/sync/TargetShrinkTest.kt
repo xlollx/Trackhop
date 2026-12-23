@@ -73,6 +73,18 @@ class TargetShrinkTest {
         assertEquals(0, r.targetShrunkFrom)
     }
 
+    /** A connector that keeps listings (the Bridge, two minutes): the second read is a read, not the short listing served again. */
+    @Test fun theSecondReadIsNotTheListingTheConnectorKept() = runBlocking {
+        val j = job()
+        engine.run(j)
+        dst.keepsListings = true
+        dst.shortReads += 3
+        val r = engine.run(j)
+        assertNull(r.error)
+        assertEquals(0, r.added)
+        assertEquals(40, dst.lists["t"]!!.size)
+    }
+
     @Test fun thePreviewSaysItAndItsConfirmationLetsOneRunThrough() = runBlocking {
         val j = job()
         engine.run(j)

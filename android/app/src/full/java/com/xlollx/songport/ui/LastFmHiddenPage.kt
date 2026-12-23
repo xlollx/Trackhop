@@ -57,6 +57,9 @@ object LastFmHiddenPage {
         lock.withLock { write(app.applicationContext, url, cookies, ua, block) }
     }
 
+    /** Whether [host] is last.fm's own: the site or a name under it, not one that merely ends like it (evillast.fm). */
+    internal fun onLastFm(host: String?): Boolean = host == "last.fm" || host?.endsWith(".last.fm") == true
+
     /** Only www.last.fm's user, music and search pages are opened here. */
     fun allowed(url: String): Boolean = listOf("/user/", "/music/", "/search/").any { url.startsWith(LastFmWeb.SITE + it) }
 
@@ -216,7 +219,7 @@ object LastFmHiddenPage {
         w.layout(0, 0, dm.widthPixels, dm.heightPixels)
         w.webViewClient = object : SafeWebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-                request.isForMainFrame && request.url.host?.endsWith("last.fm") != true
+                request.isForMainFrame && !onLastFm(request.url.host)
             override fun onPageFinished(view: WebView, url: String) { loaded?.complete(null) }
             override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
                 if (req.isForMainFrame) loaded?.complete("the page did not load (${err.errorCode})")

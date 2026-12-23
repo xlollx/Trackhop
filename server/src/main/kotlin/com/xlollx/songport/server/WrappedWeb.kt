@@ -7,16 +7,22 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.CoverArt
 import com.xlollx.songport.sync.DeezerCatalog
+import com.xlollx.songport.sync.HopbackDeck
+import com.xlollx.songport.sync.HopbackLibrary
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.PosterPalette
 import com.xlollx.songport.sync.Wrapped
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import java.awt.BasicStroke
@@ -43,23 +49,104 @@ import javax.imageio.ImageIO
  * figures; the page also shows it as HTML, with the covers.
  */
 internal object ServerWrapped {
-    const val TITLE = "Wrapped"
-    const val NO_SOURCE = "Connect a listening service first (Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server, Spotify, Deezer, TIDAL or YouTube Music) in Services: the Wrapped is made from what you played there."
+    /** Hopback: the feature's name, a brand (never translated). Its page, its task, its card. */
+    const val NAME = "Hopback"
+    const val TITLE = NAME
+    const val NO_SOURCE = "Connect a listening service first (Last.fm, ListenBrainz, your Navidrome, Jellyfin, Emby, Plex or Lyrion server, Spotify, Deezer, TIDAL or YouTube Music), or any music service, in Services: your Hopback is made from what you played on one service, or from the playlists and liked songs of one or more services."
+
+    /** The start of a library's key where the service also has a listening source ("library:spotify"): its playlists, not its plays. */
+    const val LIBRARY = "library:"
 
     /** Said to the person: the source, the period or the service refused. */
     class Refused(message: String, val code: Int = 400) : Exception(message)
 
-    /** Tests: stands in for the connected listening services and what they say. */
-    internal class Fake(val sources: List<Pair<Listening.Source, MusicProvider>>, val report: (Listening.Source, Listening.Period) -> Listening.Report)
+    /**
+     * Tests: stands in for the connected listening services and what they say, and for the music
+     * services whose own library makes their Hopback ([libraries], the songs [library] gives for each;
+     * or, where [shelf] tells one, its lists, each list's songs from [list]).
+     */
+    internal class Fake(
+        val sources: List<Pair<Listening.Source, MusicProvider>>,
+        val libraries: List<MusicProvider> = emptyList(),
+        val library: (MusicProvider) -> List<Track> = { emptyList() },
+        val shelf: (MusicProvider) -> HopbackLibrary.Shelf? = { null },
+        val list: (MusicProvider, String) -> List<Track> = { _, _ -> emptyList() },
+        val report: (Listening.Source, Listening.Period) -> Listening.Report,
+    )
     @Volatile internal var fake: Fake? = null
 
     /** The year and cover of a song the service did not date (DeezerCatalog, as the app); tests replace it. */
     @Volatile internal var details: suspend (Track) -> Listening.Details? = { DeezerCatalog.details(it) }
 
-    fun sources(env: Env): List<Pair<Listening.Source, MusicProvider>> = fake?.sources ?: ServerListening.choices(env)
+    /** The listening sources a Hopback can be made from: every one connected, one Spotify ([ServerListening.choices]). */
+    fun sources(env: Env): List<Pair<Listening.Source, MusicProvider>> = fake?.sources ?: ServerListening.choices(ServerListening.sources(env))
 
-    private suspend fun read(env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period): Listening.Report =
-        fake?.report?.invoke(s, period) ?: ServerListening.read(env, s, p, period)
+    /** The music services connected whose libraries (playlists and liked songs) a Hopback can be made from, several together. */
+    fun libraries(env: Env): List<MusicProvider> = fake?.let { it.libraries } ?: ServerListening.libraries(env)
+
+    /** What [p] offers a Hopback: its liked songs and the playlists the user made there. */
+    suspend fun shelf(env: Env, p: MusicProvider): HopbackLibrary.Shelf? {
+        fake?.let { return it.shelf(p) }
+        return HopbackLibrary.shelf(env, p)
+    }
+
+    /** Some lists could not be read, so their songs are missing: the app's words; null when all were. */
+    fun unreadLine(unread: Int): String? = if (unread > 0) Texts.plural("discover_lists_unread", unread, unread) else null
+
+    /** [unreadLine] on a page, with the way to try again at [again]; empty when every list was read. */
+    fun unreadNote(unread: Int, again: String): String =
+        unreadLine(unread)?.let { """<p class="warn">${h(it)} <a href="${h(again)}">${h(Texts.t("artists_retry"))}</a></p>""" }.orEmpty()
+
+    /** [p]'s songs that [pick] reads (all of its library when null), and what is kept of the choice; nothing of another service. */
+    private suspend fun readLibrary(env: Env, p: MusicProvider, pick: Wrapped.LibraryPick?, progress: (String) -> Unit): Pair<HopbackLibrary.Read, Wrapped.Library> {
+        val name = connector(p).name
+        val shelf = shelf(env, p)
+        // A test's whole library, without lists to pick from.
+        if (shelf == null) return HopbackLibrary.Read(fake?.library?.invoke(p) ?: emptyList()) to Wrapped.Library(name)
+        val got = HopbackLibrary.read(
+            HopbackLibrary.toRead(shelf, pick),
+            { done, total -> if (done < total) progress("Reading ${ServerListening.brand(p)}: playlist ${done + 1} of $total") },
+        ) { pl -> fake?.list?.invoke(p, pl.id) ?: p.tracks(env, pl.id) }
+        return got to HopbackLibrary.kept(name, shelf, pick)
+    }
+
+    /**
+     * A Hopback of the libraries of [picks] (each service with what it reads; all of it where null), the same song on
+     * two of them counted once; its top artists by how many songs they have. [artists] (TIDAL's, with their streams)
+     * in their place. The lists that could not be read are counted ([Wrapped.Saved.unread]). Null with no songs; when
+     * that is because they could not be read, and there are no [artists] to tell instead, the service's refusal.
+     */
+    private suspend fun fromLibraries(
+        env: Env, picks: List<Pair<MusicProvider, Wrapped.LibraryPick?>>, progress: (String) -> Unit,
+        artists: List<Listening.ArtistPlays> = emptyList(),
+    ): Wrapped.Saved? {
+        val tracks = ArrayList<Track>()
+        val used = ArrayList<MusicProvider>()
+        val kept = ArrayList<Wrapped.Library>()
+        var unread = 0
+        var refusal: Refused? = null
+        fun refused(p: MusicProvider, e: Exception) = Refused("${p.label(env)}: ${e.message ?: e.javaClass.simpleName}", 502)
+        for ((p, pick) in picks) {
+            progress("Reading ${ServerListening.brand(p)}")
+            val (read, library) = try { readLibrary(env, p, pick, progress) } catch (e: CancellationException) { throw e } catch (e: Exception) { throw refused(p, e) }
+            unread += read.unread
+            if (refusal == null) refusal = read.error?.let { refused(p, it) }
+            if (read.tracks.isNotEmpty()) { tracks += read.tracks; used += p; kept += library }
+        }
+        val year = Calendar.getInstance().get(Calendar.YEAR)
+        val s = Wrapped.compute(tracks, year)
+        if (s.trackCount == 0) return if (artists.isEmpty() && refusal != null) throw refusal else null
+        val services = Wrapped.services(used.map { Wrapped.Connector(it.id, it.serviceId, it.displayName, it.familyName, it.brandColor) })
+        val w = Wrapped.save(s, services, year, System.currentTimeMillis(), libraries = kept, unread = unread)
+        return if (artists.isNotEmpty() && used.size == 1) Wrapped.withArtists(w, artists, connector(used.first())) else w
+    }
+
+    /** A Hopback of [p]'s whole library alone; [artists] (TIDAL's, with their streams) as its top artists. */
+    private suspend fun fromLibrary(env: Env, p: MusicProvider, progress: (String) -> Unit, artists: List<Listening.ArtistPlays> = emptyList()): Wrapped.Saved? =
+        fromLibraries(env, listOf(p to null), progress, artists)
+
+    private suspend fun read(env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period, onSongs: (Int) -> Unit = {}): Listening.Report =
+        fake?.report?.invoke(s, period) ?: ServerListening.read(env, s, p, period, onSongs = onSongs)
 
     fun history(env: ServerEnv): List<Wrapped.Saved> = env.store.data.wrapped
 
@@ -71,27 +158,77 @@ internal object ServerWrapped {
         Listening.Period.of(a.replace('-', '_')) ?: throw Refused("\"period\" is one of ${Listening.Period.entries.joinToString(", ") { it.key }}.")
     }
 
+    /** The libraries among [libs] that [key] names: its connector id or service id, "library:" before it or not. */
+    private fun library(libs: List<MusicProvider>, key: String): MusicProvider? {
+        val k = key.trim().lowercase().removePrefix(LIBRARY)
+        return libs.firstOrNull { it.id.lowercase() == k } ?: libs.firstOrNull { it.serviceId.lowercase() == k }
+    }
+
+    private fun unknown(asked: String, all: List<Pair<Listening.Source, MusicProvider>>, libs: List<MusicProvider>) =
+        Refused("\"$asked\" is not a service connected here: " + (all.map { ServerListening.key(it.first) } + libs.map { libraryKey(it, all) }).distinct().joinToString(", ") + ".")
+
+    /** A library's key in the lists of sources: its service id, "library:" before it where that service's plays are a source too. */
+    fun libraryKey(p: MusicProvider, listening: List<Pair<Listening.Source, MusicProvider>>): String =
+        if (listening.any { (s, l) -> ServerListening.key(s) == p.serviceId.lowercase() || s.serviceId == p.serviceId || l.id == p.id }) LIBRARY + p.serviceId else p.serviceId
+
     /**
      * A Wrapped of what was played on [asked] (a source's key, its service or connector id; the
      * best one connected when null) over [period] (the nearest the service can tell), kept in the
-     * history. Throws [Refused] with words for the person.
+     * history; or of the libraries of several services: [libraries] (each with the playlists it reads), or
+     * [asked] naming them split by commas ("spotify,ytmusic", every playlist of each). A service with both is its
+     * plays under its own key, its library under "library:" and its key. Throws [Refused] with words for the person.
      */
-    suspend fun make(env: ServerEnv, asked: String?, period: Listening.Period?, progress: (String) -> Unit = {}): Wrapped.Saved {
+    suspend fun make(
+        env: ServerEnv, asked: String?, period: Listening.Period?, progress: (String) -> Unit = {},
+        libraries: List<Wrapped.LibraryPick> = emptyList(),
+    ): Wrapped.Saved {
         val all = sources(env)
-        if (all.isEmpty()) throw Refused(NO_SOURCE, 409)
-        val (s, p) = if (asked.isNullOrBlank()) all.first() else all.firstOrNull { (s, p) -> sourceMatches(s, p, asked) }
-            ?: throw Refused("\"$asked\" is not a listening service connected here: ${all.joinToString(", ") { ServerListening.key(it.first) }}.")
+        val libs = libraries(env)
+        if (all.isEmpty() && libs.isEmpty()) throw Refused(NO_SOURCE, 409)
+        val k = asked?.trim()?.lowercase().orEmpty()
+        val keys = k.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        // Several libraries: from [libraries], or named in [asked].
+        val picks: List<Pair<MusicProvider, Wrapped.LibraryPick?>>? = when {
+            libraries.isNotEmpty() -> libraries.map { pick ->
+                val p = library(libs, pick.connector) ?: throw unknown(pick.connector, all, libs)
+                p to pick.copy(connector = p.id)
+            }
+            keys.size > 1 -> keys.map { key -> (library(libs, key) ?: throw unknown(key, all, libs)) to null }
+            else -> null
+        }
+        if (picks != null) {
+            if (picks.none { (_, pick) -> pick?.reads != false }) throw Refused("Pick at least a playlist or the liked songs.")
+            return keep(env, fromLibraries(env, picks.distinctBy { it.first.id }, progress)
+                ?: throw Refused("No songs in the playlists or liked songs picked.", 404))
+        }
+        val listening = if (k.startsWith(LIBRARY)) null else if (k.isEmpty()) all.firstOrNull() else all.firstOrNull { (s, p) -> sourceMatches(s, p, k) }
+        // Every music service: a Hopback of its own playlists and liked songs.
+        val library = if (listening != null) null else if (k.isEmpty()) libs.firstOrNull() else library(libs, k)
+        if (listening == null && library == null) throw unknown(asked.orEmpty(), all, libs)
+        if (library != null) {
+            val saved = fromLibrary(env, library, progress)
+                ?: throw Refused("${ServerListening.brand(library)} has no songs in your playlists or liked songs.", 404)
+            return keep(env, saved)
+        }
+        val (s, p) = listening!!
         val per = Listening.period(s, period)
         progress("Reading ${ServerListening.brand(p)}")
         val saved = try {
-            if (s.artistsOnly) fromArtists(env, s, p, per, all, progress) else listened(env, s, p, per, read(env, s, p, per), progress)
+            if (s.artistsOnly) fromArtists(env, s, p, per, progress) else listened(env, s, p, per, read(env, s, p, per) { n -> progress("Reading ${ServerListening.brand(p)}: $n songs played") }, progress)
         } catch (e: CancellationException) { throw e } catch (e: Refused) { throw e } catch (_: Listening.MissingScope) {
             throw Refused("${ServerListening.brand(p)}: the sign-in predates reading your top songs. Sign in again in Services, then try again.", 409)
         } catch (e: Exception) {
             throw Refused("${p.label(env)}: ${e.message ?: e.javaClass.simpleName}", 502)
         }
         env.store.update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, saved)) }
-        env.log("wrapped", "made from ${p.displayName} (${per.key}): ${saved.topTracks.size} songs, ${saved.topArtists.size} artists")
+        env.log("hopback", "made from ${p.displayName} (${per.key}): ${saved.topTracks.size} songs, ${saved.topArtists.size} artists")
+        return saved
+    }
+
+    /** A Hopback of libraries, kept in the history. */
+    private fun keep(env: ServerEnv, saved: Wrapped.Saved): Wrapped.Saved {
+        env.store.update { d -> d.copy(wrapped = Wrapped.remember(d.wrapped, saved)) }
+        env.log("hopback", "made from the playlists and liked songs of ${saved.services.joinToString(", ") { it.name }}: ${saved.topArtists.size} artists")
         return saved
     }
 
@@ -106,27 +243,24 @@ internal object ServerWrapped {
         env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period, report: Listening.Report, progress: (String) -> Unit,
         artists: List<Listening.ArtistPlays> = emptyList(), artistsFrom: MusicProvider? = null,
     ): Wrapped.Saved {
-        if (report.tracks.isEmpty() && artists.isEmpty()) throw Refused("${ServerListening.brand(p)} has no plays to tell for this period.", 404)
+        // An artists-only report (TIDAL with no other service to tell the songs) is a Hopback of its artists.
+        if (report.tracks.isEmpty() && report.artists.isEmpty() && artists.isEmpty()) throw Refused("${ServerListening.brand(p)} has no plays to tell for this period.", 404)
         val filled = Listening.fill(report, onProgress = { done, total -> if (total > 0) progress("Looking up years and covers: ${minOf(done + 1, total)} of $total") }) { details(it) }
         val w = Wrapped.fromListening(filled, connector(p), period, Calendar.getInstance().get(Calendar.YEAR), System.currentTimeMillis())
         return if (artistsFrom != null && artists.isNotEmpty()) Wrapped.withArtists(w, artists, connector(artistsFrom)) else w
     }
 
-    /** TIDAL tells artists only: the songs come from the next listening service that has some, else the Wrapped has the artists alone. */
+    /**
+     * A TIDAL Hopback, TIDAL alone: the top artists (and their streams) from its activity, the songs
+     * from its own playlists and liked songs, never from another service. With no songs there, the
+     * Hopback has the artists alone; with no artists either, there is nothing to tell.
+     */
     private suspend fun fromArtists(
-        env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period, all: List<Pair<Listening.Source, MusicProvider>>, progress: (String) -> Unit,
+        env: Env, s: Listening.Source, p: MusicProvider, period: Listening.Period, progress: (String) -> Unit,
     ): Wrapped.Saved {
         val artists = try { read(env, s, p, period).artists } catch (e: CancellationException) { throw e } catch (_: Listening.Unavailable) { emptyList() }
-        val by = p.takeIf { artists.isNotEmpty() }
-        for ((o, op) in all) {
-            if (o.artistsOnly) continue
-            val wanted = Listening.period(o, period)
-            val r = try { read(env, o, op, wanted) } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                env.log("wrapped", "${op.displayName}: songs not read: ${e.message ?: e.javaClass.simpleName}"); null
-            }
-            if (r != null && r.tracks.isNotEmpty()) return listened(env, o, op, if (by != null) period else wanted, r, progress, artists, by)
-        }
-        if (artists.isEmpty()) throw Refused("${ServerListening.brand(p)} has no plays to tell for this period.", 404)
+        fromLibrary(env, p, progress, artists)?.let { return it }
+        if (artists.isEmpty()) throw Refused("${ServerListening.brand(p)} has no plays to tell for this period, nor songs in your playlists or liked songs.", 404)
         return listened(env, s, p, period, Listening.Report(emptyList(), artists), progress)
     }
 
@@ -141,8 +275,34 @@ internal object ServerWrapped {
         null -> "My ${w.year} so far"
     }
 
-    fun sourceLine(w: Wrapped.Saved): String =
-        w.services.firstOrNull()?.takeIf { w.listening }?.let { "From your listening on ${it.name}" } ?: "From your playlists"
+    /**
+     * Where a Hopback comes from, as the app says it: "From your listening on Last.fm"; one library whole, "From your
+     * playlists and liked songs on Spotify"; else each library named, with the playlists read where not all were
+     * ("Spotify · 4 playlists + YouTube Music", "Spotify + 2 other services").
+     */
+    fun sourceLine(w: Wrapped.Saved): String {
+        w.services.firstOrNull()?.takeIf { w.listening }?.let { return "From your listening on ${it.name}" }
+        val parts = Wrapped.parts(w)
+        if (parts.isEmpty()) return "From your playlists"
+        if (parts.size == 1 && parts[0].whole) return "From your playlists and liked songs on ${parts[0].name}"
+        val f = parts.map { p -> detail(p)?.let { "${p.name} · $it" } ?: p.name }
+        return when (f.size) { 1 -> f[0]; 2 -> "${f[0]} + ${f[1]}"; else -> "${f[0]} + ${f.size - 1} other services" }
+    }
+
+    /** The card's foot for a Hopback of libraries, as the app's label says it: "From Spotify (4 playlists) and YouTube Music"; null for one of listening. */
+    fun labelLine(w: Wrapped.Saved): String? {
+        val parts = Wrapped.parts(w).ifEmpty { return null }
+        val f = parts.map { p -> detail(p)?.let { "${p.name} ($it)" } ?: p.name }
+        return when (f.size) { 1 -> "From ${f[0]}"; 2 -> "From ${f[0]} and ${f[1]}"; else -> "From ${f[0]} and ${f.size - 1} other services" }
+    }
+
+    /** What was read of [p], said after its name; null when all of it was. */
+    private fun detail(p: Wrapped.Library): String? = when {
+        p.whole -> null
+        p.playlists == Wrapped.ALL_PLAYLISTS -> "without liked songs"
+        p.playlists == 0 && p.liked -> "liked songs only"
+        else -> (if (p.playlists == 1) "1 playlist" else "${p.playlists} playlists") + if (p.liked) "" else ", without liked songs"
+    }
 
     fun periodLabel(p: Listening.Period): String = when (p) {
         Listening.Period.MONTH -> "Last month"; Listening.Period.HALF_YEAR -> "Six months"; Listening.Period.YEAR -> "Twelve months"
@@ -155,33 +315,220 @@ internal object ServerWrapped {
         coreJson.encodeToJsonElement(Wrapped.Saved.serializer(), w).jsonObject.forEach { (k, v) -> put(k, v) }
         put("eyebrow", eyebrow(w))
         put("from", sourceLine(w))
-        put("card", "/api/v1/wrapped/${w.id}/card")
+        put("card", "/api/v1/hopback/${w.id}/card")
     }
 
-    fun sourcesJson(list: List<Pair<Listening.Source, MusicProvider>>): JsonArray = JsonArray(list.map { (s, p) ->
+    /**
+     * The libraries asked in an API call or a form: `[{"service": "spotify", "playlists": ["id", …], "liked": true}, …]`,
+     * "playlists" left out for every one of them (new ones join by themselves). Empty when not asked.
+     */
+    /**
+     * The libraries named by the command line's and the MCP's --playlists entries, each "service" (all of its library),
+     * "service:all" (every playlist), "service:liked" (its liked songs) or "service:<playlist id>"; split by commas too.
+     * A service with only some named reads only those.
+     */
+    fun picksOf(entries: List<String>): List<Wrapped.LibraryPick> {
+        val by = LinkedHashMap<String, MutableList<String?>>()
+        for (e in entries.flatMap { it.split(',') }.map { it.trim().removePrefix(LIBRARY) }.filter { it.isNotEmpty() }) {
+            val service = e.substringBefore(':').trim()
+            if (service.isEmpty()) throw Refused("\"$e\": name the service before the playlist (spotify:<playlist id>).")
+            by.getOrPut(service) { ArrayList() } += e.substringAfter(':', "").trim().takeIf { it.isNotEmpty() }
+        }
+        return by.map { (service, parts) ->
+            if (parts.all { it == null }) Wrapped.LibraryPick(service)
+            else {
+                val named = parts.filterNotNull()
+                Wrapped.LibraryPick(service, all = "all" in named, playlists = named.filter { it != "all" && it != "liked" }.distinct(), liked = "liked" in named)
+            }
+        }
+    }
+
+    /** [picks] as the API's "libraries". */
+    fun picksJson(picks: List<Wrapped.LibraryPick>): JsonArray = JsonArray(picks.map { k ->
+        buildJsonObject {
+            put("service", k.connector)
+            if (!k.all) put("playlists", JsonArray(k.playlists.map { JsonPrimitive(it) }))
+            put("liked", k.liked)
+        }
+    })
+
+    fun picks(e: JsonElement?): List<Wrapped.LibraryPick> {
+        val list = e as? JsonArray ?: return emptyList()
+        return list.map { item ->
+            val o = item as? JsonObject ?: throw Refused("\"libraries\" is a list of {\"service\", \"playlists\", \"liked\"}.")
+            val service = o.text("service") ?: o.text("connector") ?: throw Refused("Each of \"libraries\" names its \"service\".")
+            val ids = (o["playlists"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { s -> s.isNotEmpty() } }
+            val liked = (o["liked"] as? JsonPrimitive)?.booleanOrNull ?: true
+            Wrapped.LibraryPick(service, all = ids == null, playlists = ids.orEmpty(), liked = liked)
+        }
+    }
+
+    /** What the library [asked] offers ([shelf]), as JSON: its liked songs (or null) and its playlists with their songs (-1: not told). */
+    fun shelfJson(env: ServerEnv, asked: String): Pair<Int, JsonObject> {
+        val p = library(libraries(env), asked) ?: return 404 to buildJsonObject { put("error", "\"$asked\" is not a music service connected here.") }
+        val shelf = try { runBlocking { shelf(env, p) } } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            return 502 to buildJsonObject { put("error", "${p.label(env)}: ${e.message ?: e.javaClass.simpleName}") }
+        } ?: HopbackLibrary.Shelf(null, emptyList())
+        fun list(pl: com.xlollx.songport.model.Playlist) = buildJsonObject { put("id", pl.id); put("name", pl.name); put("tracks", pl.trackCount); pl.imageUrl?.let { put("image", it) } }
+        return 200 to buildJsonObject {
+            put("service", ServerListening.brand(p)); put("connector", p.id); put("max", HopbackLibrary.MAX_PLAYLISTS)
+            put("liked", shelf.liked?.let { list(it) } ?: JsonNull)
+            put("playlists", JsonArray(shelf.playlists.map { list(it) }))
+        }
+    }
+
+    fun sourcesJson(list: List<Pair<Listening.Source, MusicProvider>>, libraries: List<MusicProvider> = emptyList()): JsonArray = JsonArray(list.map { (s, p) ->
         buildJsonObject {
             put("source", ServerListening.key(s)); put("service", ServerListening.brand(p)); put("connector", p.id)
             put("periods", JsonArray(s.periods.map { JsonPrimitive(it.key) })); put("countsPlays", s.counts)
         }
+    } + libraries.map { p ->
+        // A music service's library (playlists and liked songs): several can make one Hopback together.
+        buildJsonObject {
+            put("source", libraryKey(p, list)); put("service", ServerListening.brand(p)); put("connector", p.id)
+            put("periods", JsonArray(emptyList())); put("countsPlays", false); put("library", true)
+        }
     })
+
+    // ------------------------------------------------------------------ the page's choice
+
+    /** [com.xlollx.songport.data.Settings.wrappedSource] for a Hopback of the libraries in its hopbackLibraries (as the app). */
+    const val FROM_LIBRARIES = "libraries"
+
+    /**
+     * The libraries ticked on the page's form ([raw]: every field, repeated ones too): "library" once per connector,
+     * with "playlists:<connector>" ("all", or a JSON list of playlist ids) and "liked:<connector>" ("0" leaves the
+     * liked songs out). Without scripts the hidden fields keep "all" and "1": the whole library.
+     */
+    /** A list of playlist ids, as the form's hidden fields carry it. */
+    private val IDS = kotlinx.serialization.builtins.ListSerializer(String.serializer())
+
+    fun formPicks(raw: List<Pair<String, String>>): List<Wrapped.LibraryPick> {
+        val fields = raw.toMap()
+        return raw.filter { it.first == "library" }.map { it.second.trim() }.filter { it.isNotEmpty() }.distinct().map { c ->
+            val lists = fields["playlists:$c"]?.trim().orEmpty()
+            val ids = if (lists.isEmpty() || lists == "all") null
+                else runCatching { coreJson.decodeFromString(IDS, lists) }.getOrNull()
+            Wrapped.LibraryPick(c, all = ids == null, playlists = ids.orEmpty(), liked = fields["liked:$c"] != "0")
+        }
+    }
+
+    /**
+     * The page's form, as the app's sheet "Make a new Hopback from": ONE listening source (a radio, with the period),
+     * or SEVERAL libraries (checkboxes), each with "Playlists: all + liked songs" that opens the playlists' filter
+     * (hopback-make.js). The two never mix. The last choice comes back ticked.
+     */
+    fun form(env: ServerEnv, sources: List<Pair<Listening.Source, MusicProvider>>, libraries: List<MusicProvider>): String {
+        val st = env.store.data.settings
+        val kept = if (st.wrappedSource == FROM_LIBRARIES) st.hopbackLibraries.filter { k -> libraries.any { it.id == k.connector } } else emptyList()
+        val oldLibrary = libraries.firstOrNull { st.wrappedSource.isNotEmpty() && (it.id == st.wrappedSource || LIBRARY + it.serviceId == st.wrappedSource) }
+        val picks = kept.ifEmpty { listOfNotNull(oldLibrary?.let { Wrapped.LibraryPick(it.id) }) }
+        val chosen = if (picks.isNotEmpty()) null
+            else sources.firstOrNull { (s, _) -> ServerListening.key(s) == st.wrappedSource || s.serviceId == st.wrappedSource } ?: sources.firstOrNull()
+        val period = Listening.Period.of(st.wrappedPeriod)?.takeIf { it.days > 0 } ?: Listening.Period.HALF_YEAR
+        fun row(mark: String, name: String, sub: String, input: String) =
+            """<label class="hb-row">$mark<span class="hb-txt"><b>${h(name)}</b><small>${h(sub)}</small></span>$input</label>"""
+        return buildString {
+            append(STYLE)
+            append("""<form method="post" action="/tools/hopback" class="card hb-make" id="make">""")
+            append("""<h2 class="hb-title">Make a new Hopback from</h2><p class="muted hb-lead">The plays of one service, or the library of several.</p>""")
+            if (sources.isNotEmpty()) {
+                append("""<div class="hb-sec"><h3>From your listening</h3><span>one at a time</span></div>""")
+                val periods = listOf(Listening.Period.MONTH, Listening.Period.HALF_YEAR, Listening.Period.YEAR)
+                append("""<div class="hb-periods" role="radiogroup" aria-label="Period">""")
+                periods.forEach { p ->
+                    append("""<label><input type="radio" name="period" value="${p.key}"${if (p == period) " checked" else ""}><span>${h(periodLabel(p))}</span></label>""")
+                }
+                append("</div>")
+                sources.forEach { (s, p) ->
+                    val sub = when {
+                        s.server -> "Play counts, all time"
+                        Listening.Period.RECENT in s.periods -> "Your latest plays"
+                        s.periods.size == 1 -> "Your top songs"
+                        s.counts -> "Plays counted, over the period chosen"
+                        else -> "Its chart of your most played"
+                    }
+                    append(row(Html.logo(p.serviceId, p.brandColor, ServerListening.brand(p), 36), ServerListening.brand(p), sub,
+                        """<input type="radio" name="source" value="${ServerListening.key(s)}"${if (chosen?.first == s) " checked" else ""}>"""))
+                }
+                if (libraries.isNotEmpty()) append("""<p class="hb-note">They don't add up with a library: plays and saved songs are counted differently.</p><hr class="hb-hr">""")
+            }
+            if (libraries.isNotEmpty()) {
+                append("""<div class="hb-sec"><h3>From your library</h3><span>more than one too</span></div>""")
+                libraries.forEach { p ->
+                    val pick = picks.firstOrNull { it.connector == p.id }
+                    val c = h(p.id)
+                    val lists = if (pick == null || pick.all) "all" else coreJson.encodeToString(IDS, pick.playlists)
+                    append("""<div class="hb-lib" data-connector="$c" data-name="${h(ServerListening.brand(p))}">""")
+                    append(row(Html.logo(p.serviceId, p.brandColor, ServerListening.brand(p), 36), ServerListening.brand(p), "Playlists and liked songs",
+                        """<input type="checkbox" name="library" value="$c"${if (pick != null) " checked" else ""}>"""))
+                    append("""<button type="button" class="hb-pl" hidden><span>Playlists:</span> <b></b><i aria-hidden="true">›</i></button>""")
+                    append("""<input type="hidden" name="playlists:$c" value="${h(lists)}"><input type="hidden" name="liked:$c" value="${if (pick?.liked == false) "0" else "1"}">""")
+                    append("</div>")
+                }
+            }
+            append("""<div class="hb-foot"><p class="muted" id="hb-summary" aria-live="polite"></p><button id="hb-go">Make Hopback</button></div></form>""")
+            append("""<dialog id="hb-filter" aria-labelledby="hb-filter-title"></dialog>""")
+            append("""<script type="module" src="/hopback/hopback-make.js"></script>""")
+        }
+    }
+
+    /** The form's look: rows as the app's sheet, on the page's own colours (Html.CSS's variables). */
+    private const val STYLE = """<style>
+.hb-make{max-width:560px}.hb-title{margin:0}.hb-lead{margin:.2em 0 1em}
+.hb-sec{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 6px}.hb-sec h3{margin:0;font-size:1em;color:var(--accent)}.hb-sec span{font-size:.85em;opacity:.7}
+.hb-periods{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:4px 0 6px}
+.hb-periods label{flex:1;text-align:center;cursor:pointer}.hb-periods input{position:absolute;opacity:0;pointer-events:none}
+.hb-periods span{display:block;padding:9px 6px}.hb-periods input:checked+span{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.hb-periods input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-3px}
+.hb-make.hb-libs .hb-periods{opacity:.5}
+.hb-row{display:flex;align-items:center;gap:14px;padding:8px 2px;cursor:pointer;font-weight:400}.hb-txt{flex:1;display:flex;flex-direction:column;min-width:0}
+.hb-txt small{opacity:.7}.hb-row input{width:22px;height:22px;margin:0;accent-color:var(--accent)}
+.hb-make .hb-pl,html[data-style][data-style] .hb-make .hb-pl{display:flex;align-items:center;gap:6px;width:calc(100% - 50px);margin:0 0 8px 50px;padding:10px 14px;border-radius:12px;border:0;background:var(--surface-2);color:var(--ink);box-shadow:none;font:inherit;text-align:left;cursor:pointer}
+.hb-make .hb-pl[hidden],html[data-style][data-style] .hb-make .hb-pl[hidden]{display:none}
+.hb-pl span{opacity:.7}.hb-pl b{flex:1;font-weight:600}.hb-pl b.hb-some{color:var(--link)}.hb-pl i{font-style:normal;opacity:.7}
+.hb-note{font-size:.88em;opacity:.75;margin:6px 0 12px}.hb-note::before{content:"ⓘ  "}.hb-hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.hb-foot{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.hb-foot p{margin:0 0 10px}.hb-foot button{width:100%}
+#hb-filter{width:min(560px,100vw);max-width:100vw;height:min(760px,100vh);max-height:100vh;padding:0;border:0;border-radius:18px;background:var(--surface);color:inherit}
+#hb-filter::backdrop{background:rgba(0,0,0,.45)}
+@media (max-width:600px){#hb-filter{width:100vw;height:100vh;height:100dvh;border-radius:0;margin:0}}
+#hb-filter .hf{display:flex;flex-direction:column;height:100%}#hb-filter header{display:flex;align-items:center;gap:8px;padding:12px 16px}
+#hb-filter header h2{margin:0;font-size:1.25em;flex:1}#hb-filter .hf-x{background:none;border:0;font-size:1.4em;color:inherit;cursor:pointer;padding:4px 10px}
+#hb-filter input[type=search]{margin:0 16px;width:calc(100% - 32px);border-radius:999px;padding:10px 16px}
+#hb-filter .hf-bar{display:flex;align-items:center;gap:6px;padding:8px 16px}#hb-filter .hf-bar span{flex:1;font-weight:600}
+#hb-filter .hf-bar button{background:none;border:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:6px 8px}
+#hb-filter .hf-list{flex:1;overflow:auto;padding:0 16px}#hb-filter h3{font-size:.95em;color:var(--accent);margin:14px 0 4px;display:flex;justify-content:space-between}
+#hb-filter h3 small{opacity:.7;color:inherit;font-weight:400}
+#hb-filter .hf-tile{width:44px;height:44px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;flex:none;object-fit:cover}
+#hb-filter .hf-heart{background:var(--accent);color:var(--accent-ink)}
+#hb-filter footer{border-top:1px solid var(--line);padding:12px 16px;margin:0;max-width:none;color:inherit;font-size:inherit;line-height:normal}#hb-filter footer p{margin:0 0 10px;font-size:.9em;opacity:.8}#hb-filter footer button{width:100%}
+</style>"""
 
     // ------------------------------------------------------------------ the card
 
-    /** The card as a PNG, drawn with Java's 2D drawing; null where it cannot be drawn (a system without fonts). */
-    fun png(w: Wrapped.Saved): ByteArray? = try {
-        draw(w)
+    /** Hopback's subtitle ("Year Rewind"), the app's one string (hopback_subtitle): the card's top line, after the wordmark. */
+    fun subtitle(env: ServerEnv): String = env.text("hopback_subtitle")
+
+    /**
+     * The card as a PNG, drawn with Java's 2D drawing, Hopback's wordmark and [subtitle] on top ("[hopback] · Year
+     * Rewind"); null where it cannot be drawn (a system without fonts).
+     */
+    fun png(w: Wrapped.Saved, subtitle: String? = null): ByteArray? = try {
+        draw(HopbackDeck.tidy(w), subtitle)
     } catch (e: Throwable) {
         if (e is VirtualMachineError) throw e
         null
     }
 
     private const val W = 1080
+    /** The card's foot: where Hopback lives (the cards' trackhop.org/hopback). */
+    const val SITE = "trackhop.org/hopback"
     private const val H = 1350
     private const val M = 84f
 
     private fun color(c: Int, alpha: Int = 255) = Color((c shr 16) and 0xFF, (c shr 8) and 0xFF, c and 0xFF, alpha)
 
-    private fun draw(w: Wrapped.Saved): ByteArray {
+    private fun draw(w: Wrapped.Saved, subtitle: String?): ByteArray {
         val tones = PosterPalette.tones(IntArray(0), w.topArtist ?: w.id, PosterPalette.Layout.CLASSIC)
         val img = BufferedImage(W, H, BufferedImage.TYPE_INT_RGB)
         val g = img.createGraphics()
@@ -195,6 +542,19 @@ internal object ServerWrapped {
             val accent = color(tones.accent)
             val width = W - 2 * M
             var y = M + 40f
+            if (subtitle != null) {
+                // Hopback's wordmark, 40 px tall (its baseline at 0.8 of it), then " · Year Rewind" on that baseline.
+                val markH = 40f
+                val top = y - 30f
+                val at = java.awt.geom.AffineTransform(markH / HopbackMark.HEIGHT, 0f, 0f, markH / HopbackMark.HEIGHT, M, top)
+                g.color = ink
+                g.fill(at.createTransformedShape(HopbackMark.path()))
+                val font = Font(Font.SANS_SERIF, Font.PLAIN, 28)
+                g.font = font; g.color = soft
+                val baseline = top + markH * (171.56f / HopbackMark.HEIGHT)
+                g.drawString(" · $subtitle", M + markH * HopbackMark.WIDTH / HopbackMark.HEIGHT + 4f, baseline)
+                y = top + markH + 14f
+            }
             y = text(g, eyebrow(w).uppercase(), M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 36), accent) + 30f
             val headFont = Font(Font.SANS_SERIF, Font.BOLD, 92)
             g.font = headFont
@@ -206,9 +566,9 @@ internal object ServerWrapped {
             g.color = color(tones.ink, 60); g.stroke = BasicStroke(2f); g.drawLine(M.toInt(), y.toInt(), (W - M).toInt(), y.toInt())
             y += 56f
             if (w.topArtists.isNotEmpty()) {
-                y = text(g, "TOP ARTISTS", M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 30), accent) + 16f
+                y = text(g, artistsTitle(w).uppercase(), M, y, width, Font(Font.SANS_SERIF, Font.BOLD, 30), accent) + 16f
                 w.topArtists.take(5).forEachIndexed { i, a ->
-                    y = row(g, "${i + 1}", a.name, a.plays.takeIf { it > 0 }?.let { plays(it) }, M, y, width, 44, ink, soft) + 10f
+                    y = row(g, "${i + 1}", a.name, artistCount(w, a), M, y, width, 44, ink, soft) + 10f
                 }
                 y += 30f
             }
@@ -223,15 +583,17 @@ internal object ServerWrapped {
             }
             val facts = listOfNotNull(
                 w.plays.takeIf { it > 0 }?.let { plays(it) },
-                w.artistCount.takeIf { it > 0 }?.let { "$it artists" },
+                w.artistCount.takeIf { it > 0 && HopbackDeck.countsReal(w) }?.let { "$it different artists" },
                 w.discovery?.let { "Discovery: $it" },
             ).joinToString("  ·  ")
             if (facts.isNotEmpty()) text(g, facts, M, H - M - 70f, width, Font(Font.SANS_SERIF, Font.PLAIN, 30), soft)
-            text(g, sourceLine(w), M, H - M, width - 220f, Font(Font.SANS_SERIF, Font.PLAIN, 30), soft)
-            g.font = Font(Font.SANS_SERIF, Font.BOLD, 32)
-            val brand = "Trackhop"
+            // Where Hopback lives, as on the app's and the site's cards; what it was made from has the rest of the line.
+            g.font = Font(Font.SANS_SERIF, Font.BOLD, 30)
+            val brandW = g.fontMetrics.stringWidth(SITE)
+            text(g, labelLine(w) ?: sourceLine(w), M, H - M, width - brandW - 32f, Font(Font.SANS_SERIF, Font.PLAIN, 30), soft)
+            g.font = Font(Font.SANS_SERIF, Font.BOLD, 30)
             g.color = accent
-            g.drawString(brand, W - M - g.fontMetrics.stringWidth(brand), H - M)
+            g.drawString(SITE, W - M - brandW, H - M)
         } finally {
             g.dispose()
         }
@@ -241,6 +603,22 @@ internal object ServerWrapped {
     }
 
     private fun plays(n: Int) = if (n == 1) "1 play" else "$n plays"
+
+    /**
+     * The top artists' title, as the app's card says it: by plays ("Top artists"), or, where no plays
+     * were told (a service's playlists and liked songs), by how many of their songs are there.
+     */
+    internal fun artistsTitle(w: Wrapped.Saved): String = if (w.artistsBySongs) "Most present artists" else "Top artists"
+
+    /**
+     * An artist's number, as the app's card says it: its plays where the service counted them; in a
+     * Hopback of playlists, how many of its songs there are; none for a ranking without counts.
+     */
+    private fun artistCount(w: Wrapped.Saved, a: Wrapped.Artist): String? = when {
+        a.plays > 0 -> plays(a.plays)
+        !w.listening && a.tracks > 0 -> if (a.tracks == 1) "1 song" else "${a.tracks} songs"
+        else -> null
+    }
 
     /** One line of [s] at [y] (its baseline), cut at [width]; the next line's top. */
     private fun text(g: Graphics2D, s: String, x: Float, y: Float, width: Float, font: Font, c: Color): Float {
@@ -264,8 +642,13 @@ internal object ServerWrapped {
         return text(g, name, x + 64f, y, width - 64f - rightWidth, Font(Font.SANS_SERIF, Font.BOLD, size), ink)
     }
 
-    /** The same card as HTML, with the covers kept with the Wrapped (loaded by the browser from the services' own addresses). */
-    fun html(w: Wrapped.Saved, png: String?): String {
+    /**
+     * The same figures as plain HTML: the page without scripts (with them, the story of HopbackStory), with the
+     * covers through this server ([coverBase], the Hopback's page address + "cover/<n>") or none.
+     */
+    fun html(saved: Wrapped.Saved, png: String?, coverBase: String? = null): String {
+        // Video titles made plain, as the cards say them.
+        val w = HopbackDeck.tidy(saved)
         val t = PosterPalette.tones(IntArray(0), w.topArtist ?: w.id, PosterPalette.Layout.CLASSIC)
         fun hex(c: Int) = "#%06X".format(c and 0xFFFFFF)
         val ink = hex(t.ink); val accent = hex(t.accent)
@@ -274,14 +657,18 @@ internal object ServerWrapped {
             append("""<div style="color:$accent;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.85em">${h(eyebrow(w))}</div>""")
             append("""<h2 style="color:$ink;margin:.3em 0 .2em;font-size:2em">${h(headline(w))}</h2>""")
             w.bornIn?.let { append("""<p style="opacity:.75;margin:0 0 1em">You listen like someone born in $it</p>""") }
-            if (w.covers.isNotEmpty()) {
+            val urls = HopbackStory.coverUrls(w)
+            if (coverBase != null && w.covers.isNotEmpty()) {
                 append("""<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0">""")
-                w.covers.take(Wrapped.MAX_COVERS).forEach { append("""<img src="${h(it)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px">""") }
+                w.covers.take(Wrapped.MAX_COVERS).forEach { c ->
+                    val n = urls.indexOf(c)
+                    if (n >= 0) append("""<img src="${h(coverBase)}cover/$n" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px">""")
+                }
                 append("</div>")
             }
             if (w.topArtists.isNotEmpty()) {
-                append("""<div style="color:$accent;font-weight:700;margin-top:1em">TOP ARTISTS</div><ol style="margin:.4em 0 0;padding-left:1.4em">""")
-                w.topArtists.forEach { a -> append("<li><b>${h(a.name)}</b>${if (a.plays > 0) """ <span style="opacity:.7">${plays(a.plays)}</span>""" else ""}</li>") }
+                append("""<div style="color:$accent;font-weight:700;margin-top:1em">${h(artistsTitle(w).uppercase())}</div><ol style="margin:.4em 0 0;padding-left:1.4em">""")
+                w.topArtists.forEach { a -> append("<li><b>${h(a.name)}</b>${artistCount(w, a)?.let { """ <span style="opacity:.7">$it</span>""" } ?: ""}</li>") }
                 append("</ol>")
             }
             if (w.topTracks.isNotEmpty()) {
@@ -290,10 +677,10 @@ internal object ServerWrapped {
                 append("</ol>")
             }
             if (w.decades.isNotEmpty()) append("""<p style="opacity:.8;margin-top:1em">${w.decades.joinToString(" · ") { "${it.decade}s ${it.percent}%" }}</p>""")
-            val facts = listOfNotNull(w.plays.takeIf { it > 0 }?.let { plays(it) }, w.artistCount.takeIf { it > 0 }?.let { "$it artists" }, w.discovery?.let { "Discovery: ${h(it)}" })
+            val facts = listOfNotNull(w.plays.takeIf { it > 0 }?.let { plays(it) }, w.artistCount.takeIf { it > 0 && HopbackDeck.countsReal(w) }?.let { "$it different artists" }, w.allDiscoveries.takeIf { it.isNotEmpty() }?.let { (if (it.size == 1) "Discovery: " else "Discoveries: ") + h(it.joinToString(", ")) })
             if (facts.isNotEmpty()) append("""<p style="opacity:.8">${facts.joinToString(" · ")}</p>""")
             append("""<p style="opacity:.7;margin-bottom:0">${h(sourceLine(w))} · Trackhop</p></div>""")
-            if (png != null) append("""<p><a class="button" href="${h(png)}" download="wrapped-${h(w.id)}.png">Download the card (PNG)</a></p>""")
+            if (png != null) append("""<p><a class="button" href="${h(png)}" download="hopback-${h(w.id)}.png">Download the card (PNG)</a></p>""")
         }
     }
 }
@@ -302,83 +689,126 @@ internal object ServerWrapped {
 
 /** Tools › Wrapped: the source and the period, the Wrapped made as a task, the history, one Wrapped and its card. */
 internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
-    val title = "Wrapped"
+    val title = ServerWrapped.NAME
+    // The subtitle under the page's title (the app's string, so it changes in one place).
+    val sub = """<p class="muted"><b>${h(env.text("hopback_subtitle"))}</b></p>"""
+    // What a library offers, for the page's playlist filter (hopback-make.js).
+    if (rest.size == 2 && rest[0] == "playlists" && r.method == "GET") {
+        val (code, body) = ServerWrapped.shelfJson(env, rest[1])
+        return send(r.ex, code, body.toString(), "application/json; charset=utf-8")
+    }
     rest.firstOrNull()?.let { id ->
-        val w = ServerWrapped.find(env, id) ?: return send(r.ex, 404, page(title, """<div class="card">No such Wrapped. <a href="/tools/wrapped">Wrapped</a></div>"""))
-        if (rest.getOrNull(1) == "card.png") {
-            val png = ServerWrapped.png(w) ?: return send(r.ex, 503, page(title, """<div class="card err">The card cannot be drawn on this system (no fonts): the page shows it instead.</div>"""))
-            return sendBytes(r.ex, 200, png, "image/png")
+        val w = ServerWrapped.find(env, id) ?: return send(r.ex, 404, page(title, """<div class="card">No such Hopback. <a href="/tools/hopback">Hopback</a></div>"""))
+        val at = "/tools/hopback/${q(w.id)}/"
+        when {
+            rest.getOrNull(1) == "card.png" -> {
+                val png = ServerWrapped.png(w, ServerWrapped.subtitle(env)) ?: return send(r.ex, 503, page(title, """<div class="card err">The card cannot be drawn on this system (no fonts): the page shows it instead.</div>"""))
+                return sendBytes(r.ex, 200, png, "image/png")
+            }
+            // A cover of this Hopback, by its number (HopbackStory.coverUrls): fetched here, so the page can read it.
+            rest.size == 3 && rest[1] == "cover" -> {
+                val p = rest[2].toIntOrNull()?.let { HopbackStory.cover(w, it) } ?: return send(r.ex, 404, "No such picture", "text/plain")
+                return HopbackStory.sendPicture(r.ex, p)
+            }
+            rest.size == 2 && rest[1] == "delete" && r.method == "POST" -> {
+                env.store.update { d -> d.copy(wrapped = d.wrapped.filterNot { it.id == w.id }) }
+                env.log("hopback", "deleted ${w.id}")
+                return redirect(r.ex, "/tools/hopback?ok=${q("Hopback deleted.")}")
+            }
+            rest.size > 1 -> return send(r.ex, 404, errorPage(404))
         }
-        return send(r.ex, 200, page(title, notice(r) + ServerWrapped.html(w, "/tools/wrapped/${q(w.id)}/card.png") + """<p><a href="/tools/wrapped">Back</a></p>"""))
+        val subtitle = env.text("hopback_subtitle")
+        val delete = Html.postButton("${at}delete", "Delete this Hopback", "secondary", confirm = "Delete this Hopback? This cannot be undone.")
+        val list = ServerWrapped.html(w, "${at}card.png", at)
+        return send(r.ex, 200, page(title, sub + notice(r) + ServerWrapped.unreadNote(w.unread, "/tools/hopback") + HopbackStory.page(w, subtitle, env.text("discover_wrapped_period_all"), list, """<p class="muted" style="text-align:center">$delete</p>"""), wide = true, heading = HopbackMark.svg()))
     }
     if (r.method == "POST") {
         val period = runCatching { ServerWrapped.period(r.form["period"]) }.getOrNull()
-        val source = r.form["source"]?.takeIf { it.isNotBlank() }
-        if (Tasks.all(env.owner).any { it.title == ServerWrapped.TITLE && !it.done }) return redirect(r.ex, "/tools/wrapped?err=${q("A Wrapped is already being made.")}")
-        val task = Tasks.start(ServerWrapped.TITLE, "/tools/wrapped", { env.log("wrapped", it) }, env.owner, env.marks) { t ->
-            val w = try { ServerWrapped.make(env, source, period) { t.progress = it } } catch (e: ServerWrapped.Refused) { throw IllegalStateException(e.message) }
-            ServerWrapped.html(w, "/tools/wrapped/${q(w.id)}/card.png")
+        // The libraries ticked (several), each with its playlists: those win over a listening source.
+        val picks = ServerWrapped.formPicks(r.rawForm)
+        val source = r.form["source"]?.takeIf { it.isNotBlank() && picks.isEmpty() }
+        if (source == null && picks.isEmpty()) return redirect(r.ex, "/tools/hopback?err=${q("Pick a listening service or at least one library.")}")
+        // The choice comes back next time, as in the app.
+        env.store.updateSettings { st ->
+            if (source != null) st.copy(wrappedSource = source, wrappedPeriod = period?.key ?: st.wrappedPeriod)
+            else st.copy(wrappedSource = ServerWrapped.FROM_LIBRARIES, hopbackLibraries = picks)
+        }
+        if (Tasks.all(env.owner).any { it.title == ServerWrapped.TITLE && !it.done }) return redirect(r.ex, "/tools/hopback?err=${q("A Hopback is already being made.")}")
+        val task = Tasks.start(ServerWrapped.TITLE, "/tools/hopback", { env.log("hopback", it) }, env.owner, env.marks) { t ->
+            val w = try { ServerWrapped.make(env, source, period, { t.progress = it }, picks) } catch (e: ServerWrapped.Refused) { throw IllegalStateException(e.message) }
+            // Done: straight to its story (the link for a browser without scripts).
+            """<div class="card ok"><p>Your Hopback is ready.</p><p><a class="button" id="hb-open" href="/tools/hopback/${q(w.id)}">Open your Hopback</a></p></div>""" +
+                """<script>location.replace(document.getElementById('hb-open').href)</script>"""
         }
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
-    val body = StringBuilder(notice(r))
+    val body = StringBuilder(sub).append(notice(r))
     val sources = ServerWrapped.sources(env)
-    body.append("""<p class="muted">Your top artists and songs, your musical age and your decades, from what you really played on a listening service: any time, not only in December.</p>""")
-    if (sources.isEmpty()) body.append("""<div class="card">${h(ServerWrapped.NO_SOURCE)} <a href="/connectors">Services</a></div>""")
-    else {
-        val chosen = env.store.data.settings.wrappedSource
-        val opts = sources.joinToString("") { (s, p) ->
-            val k = ServerListening.key(s)
-            """<option value="$k"${if (k == chosen || s.serviceId == chosen) " selected" else ""}>${h(ServerListening.brand(p))}${if (s.server) " (play counts, all time)" else ""}</option>"""
-        }
-        val periods = listOf(Listening.Period.MONTH, Listening.Period.HALF_YEAR, Listening.Period.YEAR)
-            .joinToString("") { p -> """<option value="${p.key}"${if (p == Listening.Period.HALF_YEAR) " selected" else ""}>${h(ServerWrapped.periodLabel(p))}</option>""" }
-        body.append("""<form method="post" action="/tools/wrapped" class="card"><label>From</label><select name="source">$opts</select>
-<label>Period</label><select name="period">$periods</select>
-<p class="muted">Each service tells only some periods: a personal server counts all time, Deezer does not say, YouTube Music knows the latest plays; the nearest one is used.</p>
-<p><button>Make my Wrapped</button></p></form>""")
-    }
+    val libraries = ServerWrapped.libraries(env)
+    body.append("""<p class="muted">Your top artists and songs, your musical age and your decades: from what you really played on a listening service, or from the playlists and liked songs of one or more services. Any time, not only in December.</p>""")
+    if (sources.isEmpty() && libraries.isEmpty()) body.append("""<div class="card">${h(ServerWrapped.NO_SOURCE)} <a href="/connectors">Services</a></div>""")
+    else body.append(ServerWrapped.form(env, sources, libraries))
     val history = ServerWrapped.history(env)
     if (history.isNotEmpty()) {
         body.append("""<h2>Made before</h2><div class="card"><ul>""")
         history.forEach { w ->
-            body.append("""<li><a href="/tools/wrapped/${q(w.id)}">${h(ServerWrapped.eyebrow(w))}</a> <span class="muted">${h(Html.date(w.madeAt))} · ${h(w.services.firstOrNull()?.name ?: "playlists")}${w.topArtist?.let { " · " + h(it) } ?: ""}</span></li>""")
+            body.append("""<li><a href="/tools/hopback/${q(w.id)}">${h(ServerWrapped.eyebrow(w))}</a> <span class="muted">${h(Html.date(w.madeAt))} · ${h(w.services.joinToString(" + ") { it.name }.ifEmpty { "playlists" })}${w.topArtist?.let { " · " + h(it) } ?: ""}</span> """ +
+                Html.postButton("/tools/hopback/${q(w.id)}/delete", "Delete", "secondary", confirm = "Delete this Hopback? This cannot be undone.") + "</li>")
         }
         body.append("</ul></div>")
     }
-    send(r.ex, 200, page(title, body.toString()))
+    send(r.ex, 200, page(title, body.toString(), heading = HopbackMark.svg()))
 }
 
 // ------------------------------------------------------------------ the API
 
-/** GET /api/v1/wrapped, POST /api/v1/wrapped, GET /api/v1/wrapped/{wrapped}, GET /api/v1/wrapped/{wrapped}/card. */
+/**
+ * GET /api/v1/hopback, POST /api/v1/hopback, GET and DELETE /api/v1/hopback/{hopback}, GET /api/v1/hopback/{hopback}/card.
+ * /api/v1/wrapped (and its "wrapped" list) is the same call under its old name: deprecated, kept one release.
+ */
 internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit, bytes: (ByteArray, String) -> Unit): Boolean {
-    if (rest.firstOrNull() != "wrapped") return false
+    if (rest.firstOrNull() != "hopback" && rest.firstOrNull() != DEPRECATED_API) return false
     when {
         rest.size == 1 && method == "GET" -> json(200, buildJsonObject {
-            put("sources", ServerWrapped.sourcesJson(ServerWrapped.sources(env)))
-            put("wrapped", JsonArray(ServerWrapped.history(env).map { ServerWrapped.json(it) }))
+            val made = JsonArray(ServerWrapped.history(env).map { ServerWrapped.json(it) })
+            put("sources", ServerWrapped.sourcesJson(ServerWrapped.sources(env), ServerWrapped.libraries(env)))
+            put("hopback", made)
+            // Deprecated: the old call (/api/v1/wrapped) also says the list under its old name, for the clients written then (one release).
+            if (rest.first() == DEPRECATED_API) put(DEPRECATED_API, made)
         })
         rest.size == 1 && method == "POST" -> {
             val b = body() ?: JsonObject(emptyMap())
             val w = try {
                 val period = ServerWrapped.period(b.text("period"))
-                runBlocking { ServerWrapped.make(env, b.text("source"), period) }
+                runBlocking { ServerWrapped.make(env, b.text("source"), period, libraries = ServerWrapped.picks(b["libraries"])) }
             } catch (e: ServerWrapped.Refused) {
                 return true.also { error(e.code, e.message ?: "Refused.") }
             }
             json(200, ServerWrapped.json(w))
         }
+        // What a library offers: its liked songs and the playlists the user made there, for picking some.
+        rest.size == 3 && rest[1] == "libraries" && method == "GET" -> {
+            val (code, body) = ServerWrapped.shelfJson(env, rest[2])
+            if (code != 200) error(code, body.text("error") ?: "Refused.") else json(200, body)
+        }
+        rest.size == 2 && method == "DELETE" -> {
+            val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Hopback with that id: see GET /api/v1/hopback.") }
+            env.store.update { d -> d.copy(wrapped = d.wrapped.filterNot { it.id == w.id }) }
+            json(200, buildJsonObject { put("deleted", w.id) })
+        }
         rest.size == 2 && method == "GET" -> {
-            val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Wrapped with that id: see GET /api/v1/wrapped.") }
+            val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Hopback with that id: see GET /api/v1/hopback.") }
             json(200, ServerWrapped.json(w))
         }
         rest.size == 3 && rest[2] == "card" && method == "GET" -> {
-            val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Wrapped with that id: see GET /api/v1/wrapped.") }
-            val png = ServerWrapped.png(w) ?: return true.also { error(503, "The card cannot be drawn on this system (no fonts): GET /api/v1/wrapped/${w.id} has its figures.") }
+            val w = ServerWrapped.find(env, rest[1]) ?: return true.also { error(404, "No Hopback with that id: see GET /api/v1/hopback.") }
+            val png = ServerWrapped.png(w, ServerWrapped.subtitle(env)) ?: return true.also { error(503, "The card cannot be drawn on this system (no fonts): GET /api/v1/hopback/${w.id} has its figures.") }
             bytes(png, "image/png")
         }
         else -> return false
     }
     return true
 }
+
+/** Hopback's old first word in the API (/api/v1/wrapped): an alias of /api/v1/hopback, deprecated, kept one release. */
+internal const val DEPRECATED_API = "wrapped"

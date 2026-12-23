@@ -32,7 +32,7 @@ Android 8.0 atau yang lebih baru.
   Pada paket **Family** Deezer, aplikasi akan menanyakan profil yang ingin digunakan tepat setelah masuk; ubah profil itu
   nanti melalui *Deezer profile* di menu yang sama.
 - **Official route** (Spotify, YouTube Music, TIDAL, Apple Music): Anda membuat kunci developer gratis
-  atas nama sendiri; aplikasi memandu Anda langkah demi langkah dalam beberapa menit (untuk YouTube,
+  atas nama sendiri (Spotify hanya memberikannya kepada akun Premium; untuk Apple Music diperlukan program developer Apple yang berbayar); aplikasi memandu Anda langkah demi langkah dalam beberapa menit (untuk YouTube,
   setiap klik dan setiap error Google juga dijelaskan dalam [panduan ini](youtube-google-key)). Jika Anda membuat kunci Google melalui cara yang lebih panjang, tambahkan Gmail Anda sendiri di *Google Auth Platform › Audience › Test users*, atau Google akan merespons dengan "Access blocked: has not completed the Google verification process"; mode Personal Google tidak memerlukan test user).
   Trackhop tidak memiliki aplikasi Deezer sendiri dan Deezer sudah tidak menerima aplikasi baru: jalur resminya hanya ditawarkan kepada pengguna
   yang sudah memiliki ID aplikasi sendiri (*Why is there no Deezer?* di aplikasi menjelaskan alasannya).
@@ -51,10 +51,7 @@ dan langsung membawa Anda kembali ke akun tersebut. *⋮ → Start over* pada ko
 disimpan Trackhop tentang situs tersebut, bahkan saat konektor tampak tidak terhubung; setelah itu, hubungkan kembali. Akun
 Anda di layanan tersebut tidak akan terpengaruh.
 
-**Last.fm**: nama pengguna Anda sudah cukup untuk membaca lagu yang disukai. Tambahkan juga kata sandi Anda agar *Loved
-tracks* dapat menjadi tujuan: sinkronisasi dari lagu yang Anda sukai di layanan lain akan menyukai lagu yang sama di Last.fm
-(kata sandi hanya digunakan sekali untuk mendapatkan sesi dan tidak disimpan). Jika aplikasi tidak memiliki kunci API Last.fm sendiri,
-proses masuk akan meminta kunci API dan shared secret Anda, dengan tombol untuk membuatnya di Last.fm.
+**Last.fm**: sejak Desember 2026, kunci API Last.fm hanya berfungsi selama akun pembuatnya memiliki **Last.fm Pro**. Versi GitHub dan F-Droid, Desktop, dan Docker dapat membaca profil publik tanpa kunci, cukup dengan nama pengguna. Versi Google Play, AppGallery, dan Microsoft Store memerlukan kunci API (dan shared secret) dari akun Pro. Dengan kunci itu, tambahkan juga kata sandi agar *Loved tracks* dapat menjadi tujuan (kata sandi hanya digunakan sekali untuk mendapatkan sesi dan tidak disimpan). Tanpa kunci, versi GitHub dan F-Droid, Desktop, dan Docker bisa melakukan hal yang sama jika Anda masuk di situs web last.fm (cara tidak resmi; di Desktop dan Docker, Anda menempelkan cookie dari browser).
 
 **Lebih dari satu akun untuk layanan yang sama**: tambahkan layanan yang sama lagi (*Accounts → Add connector*), misalnya
 dua akun Spotify atau dua server Jellyfin, lalu beri nama masing-masing. Sinkronisasi antara dua
@@ -107,7 +104,7 @@ simpan:
 - **Liked songs as a playlist you can share**, di layanan yang sama, dan selalu diperbarui.
 - **Your country's chart in your library**: Top 100 Apple Music untuk negara Anda (atau tangga lagu dunia Deezer)
   sebagai playlist di layanan Anda, diperbarui ke versi terbaru setiap hari.
-- **Clean up duplicates** (Tools) dan **your Wrapped** (Discover).
+- **Clean up duplicates** (Tools) dan **Hopback** (Discover).
 
 Sinkronisasi antara dua playlist pada akun yang sama akan menambahkan lagu-lagu asli dari sumber, tanpa pencarian. Kartu
 *Ideas* kecil tetap tampil di tab Syncs saat Anda hanya memiliki satu layanan dan beberapa sinkronisasi; tutup dengan ×.
@@ -120,9 +117,9 @@ bukan kesalahan; jalur cepat dapat membacanya. Lihat [Pemecahan masalah](trouble
 
 ## Tampilan
 
-Settings › Appearance menyediakan tema (mengikuti sistem, terang, atau gelap) dan **Dynamic colours**: di Android 12 dan
-yang lebih baru, aplikasi dapat menggunakan warna wallpaper Anda (Material You), bukan warna indigo dan magenta khas aplikasi. Fitur ini nonaktif
-secara default; banner judul tetap menggunakan warna merek dalam kedua keadaan. Aplikasi mengikuti ukuran font sistem, dan di atas
+Settings › Appearance menyediakan tema (mengikuti sistem, terang, atau gelap) dan **Style**: Vinyl secara default, atau Classic,
+Satin aluminium, dan Walnut. **Accents from your wallpaper** (Android 12 dan yang lebih baru, nonaktif secara default) memberi tombol, pilihan, dan tautan
+warna wallpaper Anda (Material You); sisanya tetap mengikuti gaya. Aplikasi mengikuti ukuran font sistem, dan di atas
 130% bilah bawah hanya menampilkan nama tab yang dipilih. **Card style** mengelompokkan pengaturan tampilan kartu sinkronisasi:
 warna, status, riwayat sinkronisasi, **Card size** (Large, Medium, Small), dan **Minimal view** (ubin kecil dalam grid), yang
 memuat lebih banyak sinkronisasi di layar. Di tablet atau ponsel dalam posisi horizontal, tab berpindah ke bilah samping dan kartu tersusun dalam kolom.

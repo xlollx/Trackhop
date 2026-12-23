@@ -12,6 +12,7 @@ import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.isTransientNetwork
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -97,15 +98,21 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 if (p.isWait) SyncState.stopCheck(env, job.id) else SyncState.checkpoint(env, job.id)
             }
             ended = report
+            // Its numbers in the run history (Tools › Statistics): never failing the run.
+            runCatching { RunHistory.of(env).record(report) }.onFailure { env.log("history", "${job.name}: run not kept in ${RunHistory.FILE}: ${it.message}") }
             env.log(
                 "sync",
                 "end ${job.name}: +${report.added} -${report.removed} nf=${report.unmatched.size} src=${report.sourceCount} dst=${report.targetCount}" +
+                    (if (report.rejected.isNotEmpty()) " rejected=${report.rejected.size}" else "") +
                     (report.error?.let { " ERR $it" } ?: ""),
             )
+            Api.countRun(env, job.id, report)
             Api.notify(env, job, report)
             Api.notifyWanted(env, job, engine.wantedAdded)
             // The list saved to its folder, when one is set: after the sync's own end, never part of its outcome.
             WantedFolderServer.run(env)
+            // Send to Lidarr, when the person turned it on: the songs that just became missing, in the background (LidarrWeb.kt).
+            LidarrAuto.afterSync(env, engine.wantedAdded)
             // The channels the person set up (core's Notify): in the background, never failing the run.
             val told = env.may(Permissions.API) && Notify.afterRun(env, job, report)
             // A scheduled run that went ahead without the copy of its destination (it could not be made):
@@ -229,14 +236,25 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         return com.xlollx.songport.sync.Timing.isDue(job, now)
     }
 
-    /** Stops the scheduler, the radio listeners and the runs under way (a user removed from a shared server). */
+    /** Stops the scheduler, the radio listeners and the runs under way (a user removed from a shared server); [ended] waits for them. */
     fun stop() {
         radio.stop()
         scope.cancel()
     }
 
+    /**
+     * Waits for what [stop] cancelled to wind down: a run ends at its next step (a call to a service
+     * under way is answered first), lets go of its sync and writes what it had. Whoever opens the same
+     * data folder next (a shared server restarting a person's Trackhop) waits for this first.
+     */
+    suspend fun ended() {
+        scope.coroutineContext[Job]?.join()
+        radio.ended()
+    }
+
     /** The keep-alive running now, if any: one at a time. */
     @Volatile private var keepAlive: kotlinx.coroutines.Job? = null
+    @Volatile private var updateCheck: kotlinx.coroutines.Job? = null
     private val startedAt = System.currentTimeMillis()
 
     /** The scheduler: once a minute, the syncs that are due. */
@@ -332,8 +350,9 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 keepAlive = scope.launch { guarded("keep-alive run") { SessionsKeepAlive.run(env) } }
         }
         guarded("long runs") { warnLongRuns(now) }
-        // "A new version is out" (Settings › Updates): twice a day at most, where this engine may check.
-        guarded("updates") { Updates.checkIfDue(now) }
+        // "A new version is out" (Settings › Updates): twice a day at most, where this engine may check. In the
+        // background: GitHub out of reach never holds the scheduled syncs.
+        if (updateCheck?.isActive != true) updateCheck = scope.launch { guarded("updates") { Updates.checkIfDue(now) { env.log("updates", it) } } }
     }
 
     /**

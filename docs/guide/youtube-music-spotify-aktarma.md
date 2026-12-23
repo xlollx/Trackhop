@@ -3,6 +3,7 @@ title: YouTube Music çalma listelerini Spotify'a aktarma
 description: YouTube Music çalma listelerinizi ve beğenilen şarkılarınızı ücretsiz olarak Spotify'a kopyalayın ve senkronize tutun. Açık kaynaklıdır; Android, Windows, macOS, Linux ve Docker'da çalışır, hesap gerekmez.
 lang: tr
 i18n: ytm-spotify
+faq: transfer
 ---
 
 # YouTube Music çalma listelerini Spotify'a aktarma

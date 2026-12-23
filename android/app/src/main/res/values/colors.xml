@@ -5,5 +5,5 @@
          beam's palette, between its black base and its blue edge, so it reads as the brand and not
          as a black screen. It is the only opening screen. -->
     <color name="splash_background">#1E1452</color>
-    <color name="window_background">#FBF8FF</color>
+    <color name="window_background">#F1EFEA</color>
 </resources>

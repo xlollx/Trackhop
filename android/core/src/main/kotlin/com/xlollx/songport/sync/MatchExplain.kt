@@ -36,7 +36,7 @@ object MatchExplain {
 
     fun explain(src: Track, cand: Track, policy: MatchPolicy = MatchPolicy()): Explained {
         val score = Matcher.score(src, cand, policy)
-        val title = Matcher.similarity(Matcher.normalizeTitle(src.title), Matcher.normalizeTitle(cand.title))
+        val title = Matcher.titleSimilarity(src.title, cand.title)
         val artist = if (src.artists.isEmpty() || cand.artists.isEmpty()) null else Matcher.artistScore(src.artists, cand.artists)
         val length = Matcher.durationFactor(src.durationMs, cand.durationMs)
         val diff = if (src.durationMs > 0 && cand.durationMs > 0) cand.durationMs - src.durationMs else 0L

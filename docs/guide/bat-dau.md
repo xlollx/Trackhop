@@ -27,7 +27,7 @@ Android 8.0 trở lên.
 - **Quick route** (Spotify, Apple Music, YouTube Music, Amazon Music, Deezer, SoundCloud và nhiều dịch vụ khác): bạn đăng nhập trên trang của chính dịch vụ trong ứng dụng, giống như trên trình duyệt. Không cần tạo gì cả. Đây không phải giao diện chính thức nên có thể ngừng hoạt động khi trang web thay đổi (ứng dụng sẽ cảnh báo trước lần đăng nhập đầu tiên).
   Với YouTube Music, nếu danh sách phát của bạn nằm trên một tài khoản thương hiệu (một kênh riêng), hãy chọn tài khoản đó trong *YouTube Music channel* tại menu của trình kết nối trên trang Accounts sau khi đăng nhập.
   Với gói Deezer **Family**, ứng dụng sẽ hỏi bạn muốn dùng hồ sơ nào ngay sau khi đăng nhập; sau đó bạn có thể đổi trong *Deezer profile* ở cùng menu.
-- **Official route** (Spotify, YouTube Music, TIDAL, Apple Music): bạn tạo một khóa nhà phát triển miễn phí dưới tên mình; ứng dụng sẽ hướng dẫn từng bước trong vài phút (với YouTube, mọi thao tác nhấp và mọi lỗi của Google cũng có trong [hướng dẫn này](youtube-google-key)). Nếu tạo khóa Google theo cách dài hơn, hãy thêm Gmail của bạn trong *Google Auth Platform › Audience › Test users*, nếu không Google sẽ báo "Access blocked: has not completed the Google verification process"; chế độ Personal của Google không cần người dùng thử nghiệm).
+- **Official route** (Spotify, YouTube Music, TIDAL, Apple Music): bạn tạo một khóa nhà phát triển miễn phí dưới tên mình (Spotify chỉ cấp khóa cho tài khoản Premium; Apple Music cần chương trình nhà phát triển có trả phí của Apple); ứng dụng sẽ hướng dẫn từng bước trong vài phút (với YouTube, mọi thao tác nhấp và mọi lỗi của Google cũng có trong [hướng dẫn này](youtube-google-key)). Nếu tạo khóa Google theo cách dài hơn, hãy thêm Gmail của bạn trong *Google Auth Platform › Audience › Test users*, nếu không Google sẽ báo "Access blocked: has not completed the Google verification process"; chế độ Personal của Google không cần người dùng thử nghiệm).
   Trackhop không có ứng dụng Deezer riêng và Deezer không còn chấp nhận ứng dụng mới: kết nối chính thức chỉ dành cho những ai đã có ID ứng dụng riêng (*Why is there no Deezer?* trong ứng dụng có giải thích).
 
 Máy chủ cá nhân (Navidrome/Subsonic, Jellyfin, Emby, Plex) chỉ cần địa chỉ máy chủ và thông tin đăng nhập của bạn.
@@ -43,10 +43,7 @@ và đưa bạn thẳng trở lại tài khoản đó. *⋮ → Start over* trê
 Trackhop đã lưu về trang đó, kể cả khi trình kết nối hiển thị là chưa kết nối; sau đó hãy kết nối lại. Tài khoản
 của bạn trên dịch vụ không bị ảnh hưởng.
 
-**Last.fm**: chỉ cần tên người dùng là đủ để đọc các bài bạn đã yêu thích. Nếu thêm cả mật khẩu, *Loved
-tracks* sẽ trở thành đích đến: đồng bộ từ các bài hát bạn thích ở nơi khác sẽ đánh dấu yêu thích cùng những bài đó trên Last.fm
-(mật khẩu chỉ được dùng một lần để lấy phiên và không được lưu). Ở những nơi ứng dụng không có khóa Last.fm riêng,
-phần đăng nhập sẽ yêu cầu khóa API và khóa bí mật dùng chung, kèm nút để tạo chúng trên Last.fm.
+**Last.fm**: từ tháng 12/2026, khóa API Last.fm chỉ hoạt động khi tài khoản tạo ra nó có **Last.fm Pro**. Bản GitHub và F-Droid, Desktop và Docker đọc được hồ sơ công khai không cần khóa, chỉ cần tên người dùng. Bản Google Play, AppGallery và Microsoft Store cần khóa API (và khóa bí mật dùng chung) của một tài khoản Pro. Có khóa đó, thêm cả mật khẩu thì *Loved tracks* cũng dùng làm đích được (mật khẩu chỉ dùng một lần để lấy phiên và không được lưu). Nếu không có khóa, bản GitHub và F-Droid, Desktop và Docker vẫn làm được như vậy khi bạn đăng nhập trên trang web last.fm (cách không chính thức; trên Desktop và Docker, bạn dán cookie của trình duyệt).
 
 **Nhiều tài khoản của cùng một dịch vụ**: thêm lại cùng dịch vụ đó (*Accounts → Add connector*), ví dụ
 hai tài khoản Spotify hoặc hai máy chủ Jellyfin, rồi đặt tên cho từng tài khoản. Đồng bộ giữa hai tài khoản
@@ -99,7 +96,7 @@ thông báo sau lần đăng nhập đầu tiên) sẽ đưa ra những ý tư�
 - **Liked songs as a playlist you can share**, trên cùng dịch vụ và luôn được cập nhật.
 - **Your country's chart in your library**: Top 100 của Apple Music tại quốc gia bạn (hoặc bảng xếp hạng
   toàn cầu của Deezer) dưới dạng danh sách phát trên dịch vụ của bạn, với phiên bản mới nhất mỗi ngày.
-- **Clean up duplicates** (Tools) và **your Wrapped** (Discover).
+- **Clean up duplicates** (Tools) và **Hopback** (Discover).
 
 Đồng bộ giữa hai danh sách phát trên cùng tài khoản sẽ thêm chính các bài từ nguồn, không cần tìm kiếm. Một thẻ
 *Ideas* nhỏ vẫn nằm trên tab Syncs khi bạn chỉ có một dịch vụ và ít lần đồng bộ; đóng thẻ bằng ×.
@@ -112,9 +109,9 @@ Spotify, không phải lỗi; kết nối nhanh đọc được chúng. Xem [Kh�
 
 ## Giao diện
 
-Settings › Appearance có phần giao diện (theo hệ thống, sáng hoặc tối) và **Dynamic colours**: trên Android 12
-trở lên, ứng dụng có thể lấy màu từ hình nền (Material You) thay vì màu chàm và đỏ tía riêng. Tính năng này tắt
-theo mặc định; dải tiêu đề vẫn giữ màu thương hiệu trong cả hai trường hợp. Ứng dụng dùng cỡ chữ của hệ thống, và khi cỡ chữ trên
+Settings › Appearance có phần giao diện (theo hệ thống, sáng hoặc tối) và **Style**: mặc định là Vinyl, hoặc Classic,
+Satin aluminium và Walnut. **Accents from your wallpaper** (Android 12 trở lên, tắt theo mặc định) cho nút, lựa chọn và liên kết
+lấy màu từ hình nền (Material You); phần còn lại vẫn theo phong cách. Ứng dụng dùng cỡ chữ của hệ thống, và khi cỡ chữ trên
 130%, thanh dưới chỉ hiển thị tên tab đang chọn. **Card style** gom các tùy chọn về giao diện thẻ đồng bộ:
 màu sắc, trạng thái, các lần chạy trước, **Card size** (Large, Medium, Small) và **Minimal view** (các ô nhỏ
 xếp dạng lưới), giúp hiển thị nhiều lần đồng bộ hơn trên màn hình. Trên máy tính bảng hoặc điện thoại xoay ngang,

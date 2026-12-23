@@ -78,16 +78,17 @@ one3_href: "/guide/remove-duplicates-spotify"
 one4_title: "グレーアウトした曲を修復"
 one4: "再生できなくなった曲を、再生できるバージョンに同じ位置で差し替え。元に戻すこともできます。"
 one4_href: "/guide/fix-greyed-out-songs"
-one5_title: "いつでも Wrapped"
+one5_title: "いつでも Hopback"
 one5: "トップアーティスト、年代、あなたの「音楽年齢」をストーリー用カードに。好きなときに作れて、履歴も残ります。"
-one5_href: "/guide/wrapped-anytime"
+one5_href: "/guide/hopback-ja"
 one6_title: "Shazam・ラジオ・チャート"
 one6: "Shazam した曲、ラジオ局で流れた曲、TikTok の曲、各国の Top 100 を、そのままプレイリストへ。"
 one6_href: "/guide/shazam"
 one_more: "使い方を見る"
+demo_label: "Trackhop の動作:スマホの同期、見つからなかった曲の確認、1 つのリストにまとまったすべてのサービス、Desktop と Docker の Web ページ"
 shots_alt: 数字付きの同期一覧、新しい同期、共有された曲をプレイリストへ追加、2 つのプレイリストの相性、プレイリストのポスター、再生できない曲とその代わりの曲
 works_title: 対応サービス
-works_intro: "プレビュー版と表示されたサービスも動作し、各サービスの公開 API に沿っていますが、実際の利用実績はまだ少なめです。報告をお待ちしています。"
+works_intro: "プレビュー版と表示されたサービスは、実際の利用実績がまだ少なめです。報告をお待ちしています。"
 group_streaming: ストリーミングサービス
 group_server: 自分のサーバー
 group_sources: ソースとファイル

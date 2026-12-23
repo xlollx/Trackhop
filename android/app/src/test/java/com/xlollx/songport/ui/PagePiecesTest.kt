@@ -44,6 +44,7 @@ class PagePiecesTest {
         low.forEach { (what, c) -> assertTrue("$name $what: $c", c >= 4.5f) }
     }
 
-    @Test fun everyTextReadsInDark() = measure("dark ", true, DarkScheme)
-    @Test fun everyTextReadsInLight() = measure("light", false, LightScheme)
+    // Vinyl, the default style.
+    @Test fun everyTextReadsInDark() = measure("dark ", true, ThemeStyle.Vinyl.dark)
+    @Test fun everyTextReadsInLight() = measure("light", false, ThemeStyle.Vinyl.light)
 }

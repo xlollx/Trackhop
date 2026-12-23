@@ -28,6 +28,11 @@ data class Settings(
     val captureUnlocked: Boolean = false,
     /** Chiedere al catalogo Deezer l'ISRC dei brani che non lo portano (vedi IsrcOracle). */
     val isrcLookup: Boolean = true,
+    /**
+     * "Synced with Trackhop" on the last line of the description of the playlists a sync writes to,
+     * never over what is written there (see sync/Signature). On unless turned off.
+     */
+    val descriptionSignature: Boolean = true,
     /** Pictures in Discover (Ticketmaster's concert images, Discogs' record covers); [discoverImagesWifiOnly]: only off mobile data. */
     val discoverImages: Boolean = true,
     val discoverImagesWifiOnly: Boolean = false,
@@ -70,6 +75,8 @@ data class Settings(
     val gamesFolder: String = "",
     /** The Clone Hero / YARG songs folder, read only (the phone's picker tree URI, a path on the server); blank = none. */
     val cloneHeroFolder: String = "",
+    /** Kodi's playlists/music folder, where its playlists are written as .m3u (the phone's picker tree URI, a path on the server); blank = none. */
+    val kodiFolder: String = "",
     /** The formats written there: [com.xlollx.songport.sync.Wanted.Format] names, lower case, comma separated. */
     val wantedFolderFormats: String = "csv",
     /** Also one file per sync (each sync's own list), besides the whole list. */
@@ -105,15 +112,23 @@ data class Settings(
     val shareTarget: String = "",
     /** Light or dark: "SYSTEM" (follow the phone), "LIGHT" or "DARK". */
     val themeMode: String = "SYSTEM",
-    /** Material You: the phone's own colours instead of the brand palette (Android 12+). */
+    /**
+     * The old brand theme's Material You switch, read only to carry it over ([Looks.migrated]): on there,
+     * it becomes [wallpaperAccents]. Always false once the settings are loaded.
+     */
     val dynamicColor: Boolean = false,
-    /** The look beside light/dark: "default" (the brand theme) or a named style ("classic"). A style wins over [dynamicColor]. */
-    val themeStyle: String = "default",
+    /** The wallpaper's colours (Material You, Android 12+) on the style's accents: buttons, selections, links, Vinyl's record. */
+    val wallpaperAccents: Boolean = false,
+    /**
+     * The look beside light/dark: a [Looks] key, Vinyl unless another style is chosen. Absent (a state
+     * from before the styles), the old default's key, which [Looks.migrated] turns into Vinyl.
+     */
+    val themeStyle: String = Looks.OLD_DEFAULT,
     /** The style's material (brushed metal, grooves, wood grain) drawn; off: its flat colours only. */
     val themeTexture: Boolean = true,
     /** The style the home-screen widgets' colours follow, when not the app's ([themeStyle]): chosen in the style's "Apply to" dialog. */
     val widgetStyle: String? = null,
-    /** A sync's colour washes its whole card; null: the style's own way (Default fills, the others wear it as an accent). */
+    /** A sync's colour washes its whole card; null: the style's own way (an accent). */
     val themeFillCards: Boolean? = null,
     /** How coloured sync cards wear their colour (CardAccent key) unless a sync chooses its own. */
     val cardAccent: String = "classic",
@@ -156,10 +171,26 @@ data class Settings(
     val preview2: Boolean = false,
     /** Connectors (provider ids) the user left out of the Wrapped: the chips start from this choice next time. */
     val wrappedSkipped: Set<String> = emptySet(),
-    /** What the Wrapped reads: a listening service's id, "playlists", or "" for the best one connected. */
+    /**
+     * What the Wrapped reads: a listening service's id, "libraries" ([hopbackLibraries]), "" for the best one connected;
+     * once also "playlists" (the services not in [wrappedSkipped]) and "library:<connector>" (one service's library).
+     */
     val wrappedSource: String = "",
+    /**
+     * The libraries last chosen for a Hopback of libraries ([wrappedSource] = "libraries"): per connector, every playlist
+     * (a flag: new ones join by themselves) or those picked, and the liked songs or not.
+     */
+    val hopbackLibraries: List<com.xlollx.songport.sync.Wrapped.LibraryPick> = emptyList(),
     /** The period last chosen for a Wrapped of listening ([com.xlollx.songport.sync.Listening.Period.key]); "" = a month. */
     val wrappedPeriod: String = "",
+    /** Hopback's label (the picture shared) on a dark ground, not the paper. */
+    val hopbackLabelDark: Boolean = false,
+    /** The colour of Hopback's label, by its key (the app's HopbackLabel.INKS); "" = the press's crimson. */
+    val hopbackLabelInk: String = "",
+    /** Hopback's last picture shows the top songs as a cassette, not the record of the top artists (when it has 3 songs or more). */
+    val hopbackLabelSongs: Boolean = false,
+    /** The cassette's style, by its key (the app's HopbackCassette.Style); "" = the clear cassette. */
+    val hopbackLabelTape: String = "",
     /** The "Did you know?" pill on Syncs (widgets, shortcuts, automation) was closed or opened: not shown again. */
     val tipsPillDismissed: Boolean = false,
     /**
@@ -221,6 +252,14 @@ data class StoreData(
      * the user has none, nor has one saved before 2.2: both stay as they are.
      */
     val autoMatches: Map<String, String> = emptyMap(),
+    /**
+     * When each match of [matchCache] was last used by a plan, same key -> the day ([FileStore.day]):
+     * past [FileStore.MAX_MATCHES] the least recently used go first ([FileStore.leastUsedOut]), so the
+     * matches every run needs stay however many others come after them. A match with no mark (saved
+     * before the marks were kept, or brought by a configuration file) counts as the least recently
+     * used, the oldest saved first among those. Stays on the device: a configuration file leaves it out.
+     */
+    val matchUsed: Map<String, Int> = emptyMap(),
     /** Ricerche senza esito, stessa chiave -> quando (epoch ms): non si ripetono per un mese ([FileStore.MISS_TTL_MS]). */
     val missCache: Map<String, Long> = emptyMap(),
     /** The [Matcher.REVISION] the misses were found under: another one searches them again. */
@@ -277,6 +316,13 @@ data class StoreData(
     /** The collections of shared playlists this device takes part in (see shared/Collections): each one's playlists are [groups]. */
     val collections: List<com.xlollx.songport.shared.SharedCollection> = emptyList(),
     /**
+     * The playlists whose description the sentence (see sync/Signature) was dealt with in, by
+     * [FileStore.signedKey]: a positive figure is when it was settled, for good (added, already there,
+     * or taken away by hand: never added again); a negative one is a failed try, minus the time (epoch
+     * ms) it may be made again. The device's own memory: a configuration file leaves it out.
+     */
+    val signed: Map<String, Long> = emptyMap(),
+    /**
      * "Later" in the To fix list (sync/ToFix): report id -> the source tracks set aside in it. A run
      * writes a new report, so a track comes back at the next run of its sync; reports no sync ends
      * with any more are dropped at the next write. Stays on the device: a configuration file leaves it out.
@@ -287,6 +333,16 @@ data class StoreData(
      * (see sync/LostMatches), by connector id: checked again a day later, not on every run.
      */
     val idChecks: Map<String, Long> = emptyMap(),
+    /**
+     * The open offer to keep a sync up to date on its own (the app's ScheduleOffer): the id of the
+     * report of the first clean run by hand it was made after, shown as a card on the Syncs list until
+     * it is answered. Stays on the device: a configuration file leaves it out.
+     */
+    val scheduleOffer: String? = null,
+    /** The syncs that were offered that, by job id: each is asked once, never twice. Stays on the device too. */
+    val scheduleOffered: Set<String> = emptySet(),
+    /** The [com.xlollx.songport.sync.ServerKeys.REVISION] the caches' keys are written under: 0, a state from before each server of one's own had its keys. */
+    val serverKeys: Int = 0,
 ) {
     /** The user's syncs: [jobs] without the one-off transfers ([SyncJob.oneOff]), which never show or run as syncs. */
     val syncs: List<SyncJob> get() = jobs.filterNot { it.oneOff }
@@ -407,7 +463,7 @@ open class FileStore(val dir: File) {
      * beside it (`store.json.before-restore`). False, and nothing changed, when the copy cannot be read or saved.
      */
     fun restoreGoodCopy(): Boolean {
-        val restored = runCatching { com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(json.decodeFromString<StoreData>(goodCopy.readText())))) }.getOrNull() ?: return false
+        val restored = runCatching { read(json.decodeFromString<StoreData>(goodCopy.readText())) }.getOrNull() ?: return false
         flush()
         runCatching { if (file.exists()) AtomicFiles.copy(file, File(file.parentFile, BEFORE_RESTORE)) }
         val before = synchronized(lock) { _state.value.also { _state.value = restored } }
@@ -439,18 +495,25 @@ open class FileStore(val dir: File) {
         runCatching { AtomicFiles.write(goodCopy, text) }
     }
 
+    /**
+     * A state just read, as this version keeps it: radio and Shazam syncs on their connectors, labels,
+     * schedules and styles tidy, and the caches' keys per server of one's own (sync/ServerKeys).
+     */
+    private fun read(d: StoreData): StoreData =
+        Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(com.xlollx.songport.sync.ServerKeys.normalized(d)))))
+
     private fun load(): StoreData {
-        if (!file.exists()) return StoreData()
+        if (!file.exists()) return read(StoreData())
         var text: String? = null
         return try {
             text = file.readText()
             // Radio and Shazam syncs from before their connectors are brought to them (sync/RadioConnectors).
-            com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(json.decodeFromString<StoreData>(text)))).also { keepGoodCopy(text) }
+            read(json.decodeFromString<StoreData>(text)).also { keepGoodCopy(text) }
         } catch (e: Exception) {
             // Fallback, after the usual read: a newer version's state (the person went back a version)
             // read with what this one does not know left at its defaults, rather than an empty start.
             // The file as it was is kept aside first, never written over.
-            val lenientRead = text?.let { t -> runCatching { com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(lenient.decodeFromString<StoreData>(t)))) }.getOrNull() }
+            val lenientRead = text?.let { t -> runCatching { read(lenient.decodeFromString<StoreData>(t)) }.getOrNull() }
             val aside = lenientRead?.let { runCatching { File(file.parentFile, "$NEWER_PREFIX${System.currentTimeMillis()}").also { file.copyTo(it, overwrite = true) } }.getOrNull() }
             if (lenientRead != null && aside != null) {
                 readLenientlyCopy = aside
@@ -467,7 +530,7 @@ open class FileStore(val dir: File) {
                 file.parentFile?.listFiles { f -> f.name.startsWith(DAMAGED_PREFIX) }?.sortedByDescending { it.name }?.drop(MAX_DAMAGED)?.forEach { it.delete() }
                 keep
             }.getOrNull()
-            StoreData()
+            read(StoreData())
         }
     }
 
@@ -483,8 +546,13 @@ open class FileStore(val dir: File) {
             val scheduled = if (labelled.jobs !== before.jobs || labelled.settings.savedSchedules !== before.settings.savedSchedules) com.xlollx.songport.sync.Schedules.normalized(before, labelled) else labelled
             // And a radio or Shazam sync is on its connector, however it was written (a configuration
             // file, a backup, an older form of the API): sync/RadioConnectors.
-            next = if (scheduled.jobs !== before.jobs || scheduled.settings.radioStations !== before.settings.radioStations) com.xlollx.songport.sync.RadioConnectors.normalized(scheduled) else scheduled
+            val radio = if (scheduled.jobs !== before.jobs || scheduled.settings.radioStations !== before.settings.radioStations) com.xlollx.songport.sync.RadioConnectors.normalized(scheduled) else scheduled
+            // And the style keys are this version's, whatever wrote them (a backup from before Vinyl was the default): Looks.
+            next = if (radio.settings !== before.settings) Looks.normalized(radio) else radio
             _state.value = next
+            // Nothing changed (given an equal state, the flow keeps the one it had): nothing to write, as
+            // when a run puts again the matches it used the same day. A write that failed is tried again.
+            if (_state.value === before && writeError == null) return
         }
         Providers.configure(next.settings.extraAccounts, next.settings.connectorNames, next.settings.connectors)
         scheduleWrite()
@@ -516,6 +584,8 @@ open class FileStore(val dir: File) {
      */
     private fun scheduleWrite() {
         synchronized(lock) {
+            // Closed: the state changes in memory only, for whoever still reads it.
+            if (writer.isShutdown) return
             pendingWrite?.cancel(false)
             pendingWrite = writer.schedule({ writeNow() }, WRITE_DELAY_MS, TimeUnit.MILLISECONDS)
         }
@@ -532,6 +602,8 @@ open class FileStore(val dir: File) {
      * each taking the state once it holds the lock, so an older state never lands over a newer one.
      */
     private fun write(): Boolean = synchronized(writeLock) {
+        // Closed: the file is another store's now, and nothing here is written over it.
+        if (closed) return false
         val snapshot = _state.value
         // Whole or not at all (AtomicFiles): a write cut short leaves the last state saved in place.
         try {
@@ -553,6 +625,22 @@ open class FileStore(val dir: File) {
         writeNow()
     }
 
+    @Volatile private var closed = false
+
+    /**
+     * The last state to the file, then nothing more, for good: no write waiting, no thread left, and
+     * whatever still changes this store afterwards (a sync winding down) changes it in memory only,
+     * with [commit] answering false. For a store that stops while the process goes on and another
+     * opens the same folder: a server for several people restarting one person's Trackhop, where the
+     * old store written again later (at the end of the process, weeks on) took the folder back to the
+     * day it stopped. The app never closes its store, nor does a server for one person.
+     */
+    fun close() {
+        synchronized(lock) { pendingWrite?.cancel(false); pendingWrite = null; writer.shutdown() }
+        // Under the lock every write holds: one under way ends first, and none starts after this one.
+        synchronized(writeLock) { write(); closed = true }
+    }
+
     // --- helper di comodo ---
 
     fun job(id: String): SyncJob? = data.jobs.firstOrNull { it.id == id }
@@ -562,6 +650,22 @@ open class FileStore(val dir: File) {
         val saved = if (job.enabled && job.scheduledOn != null) job.copy(scheduledOn = null) else job
         if (d.jobs.any { it.id == saved.id }) d.copy(jobs = d.jobs.map { if (it.id == saved.id) saved else it })
         else d.copy(jobs = d.jobs + saved)
+    }
+
+    /**
+     * [change] made to the sync [id] as it is stored at this very moment, in one step: what a copy
+     * read earlier (before a call to a service, say) would put back over an edit made meanwhile is
+     * left as the edit made it. False when no such sync is stored.
+     */
+    fun changeJob(id: String, change: (SyncJob) -> SyncJob): Boolean {
+        var found = false
+        update { d ->
+            val old = d.jobs.firstOrNull { it.id == id } ?: return@update d
+            found = true
+            val now = change(old).let { if (it.enabled && it.scheduledOn != null) it.copy(scheduledOn = null) else it }
+            if (now == old) d else d.copy(jobs = d.jobs.map { if (it.id == id) now else it })
+        }
+        return found
     }
 
     /**
@@ -709,17 +813,20 @@ open class FileStore(val dir: File) {
      * Remembers matches. [auto]: found by the engine itself, noted with the matching's revision (a
      * match it only found again, unchanged, keeps what it was: a choice of the user stays theirs).
      * Otherwise chosen by the user: never checked again by a later matching.
+     * Each one is marked as used on the day of [now] ([StoreData.matchUsed]): a plan puts again every
+     * match it used, so past [MAX_MATCHES] the ones no run needs any more go first ([leastUsedOut]).
+     * Put again unchanged on the same day, they change nothing, and nothing is written.
      */
-    fun putMatches(entries: Map<String, String>, auto: Boolean = false) {
+    fun putMatches(entries: Map<String, String>, auto: Boolean = false, now: Long = System.currentTimeMillis()) {
         if (entries.isEmpty()) return
         update { d ->
-            var cache = d.matchCache + entries
-            if (cache.size > MAX_CACHE) cache = cache.entries.drop(cache.size - MAX_CACHE).associate { it.key to it.value }
+            val merged = d.matchCache + entries
+            val (cache, used) = leastUsedOut(merged, markedUsed(d.matchUsed, entries.keys, day(now)))
             var autos = if (auto) d.autoMatches + entries.filter { (k, v) -> d.matchCache[k] != v }.mapValues { (_, v) -> "${Matcher.REVISION}|$v" }
                 else d.autoMatches - entries.keys
-            if (autos.size > cache.size) autos = autos.filterKeys { it in cache }
+            if (autos.size > cache.size || cache !== merged) autos = autos.filterKeys { it in cache }
             // Un abbinamento trovato (o scelto a mano) cancella il ricordo della ricerca fallita.
-            d.copy(matchCache = cache, autoMatches = autos, missCache = d.missCache - entries.keys)
+            d.copy(matchCache = cache, autoMatches = autos, matchUsed = used, missCache = d.missCache - entries.keys)
         }
     }
 
@@ -850,7 +957,7 @@ open class FileStore(val dir: File) {
             gone = keys.size
             if (keys.isEmpty() && decisions.isEmpty() && (lostIds != null || d.missCache.keys.none(::to))) return@update d
             d.copy(
-                matchCache = d.matchCache - keys, autoMatches = d.autoMatches - keys, reviewDecisions = d.reviewDecisions - decisions,
+                matchCache = d.matchCache - keys, autoMatches = d.autoMatches - keys, matchUsed = d.matchUsed - keys, reviewDecisions = d.reviewDecisions - decisions,
                 missCache = if (lostIds == null) d.missCache.filterKeys { !to(it) } else d.missCache,
                 idChecks = if (lostIds == null) d.idChecks.filterKeys { family(it) != service } else d.idChecks,
             )
@@ -860,6 +967,18 @@ open class FileStore(val dir: File) {
 
     /** The saved matches to [providerId] were found good now: the next check waits a day (see sync/LostMatches). */
     fun putIdCheck(providerId: String, at: Long = System.currentTimeMillis()) = update { d -> d.copy(idChecks = d.idChecks + (providerId to at)) }
+
+    /** What [StoreData.signed] says of [playlistId] on [providerId]: 0 = nothing yet, > 0 settled, < 0 a failed try (at the figure's absolute value). */
+    fun signedState(providerId: String, playlistId: String): Long = data.signed[signedKey(providerId, playlistId)] ?: 0L
+
+    /** Notes the outcome for [playlistId] on [providerId] in [StoreData.signed]; [at] negative for a failed try. */
+    fun putSigned(providerId: String, playlistId: String, at: Long) = update { d -> d.copy(signed = d.signed + (signedKey(providerId, playlistId) to at)) }
+
+    /** Takes the notes of [keys] away (the sentence was removed on purpose: they are fair game again if it is turned back on). */
+    fun forgetSigned(keys: Collection<String>) {
+        if (keys.none { it in data.signed }) return
+        update { d -> d.copy(signed = d.signed - keys.toSet()) }
+    }
 
     fun lastWrites(jobId: String): LastWrites? = data.lastWrites[jobId]
 
@@ -899,7 +1018,60 @@ open class FileStore(val dir: File) {
         /** How long a track a service said it holds, though unlisted, counts as present without asking again. */
         private const val PRESENT_TTL_MS = 30L * 24 * 3_600_000
         private const val WRITE_DELAY_MS = 500L
+        /** The bound of the misses and of the other memories of tracks (not of the matches: [MAX_MATCHES]). */
         private const val MAX_CACHE = 20_000
+        /**
+         * Saved matches kept at most ([StoreData.matchCache]): past it the least recently used go
+         * ([leastUsedOut]). Every sync needs one per song of its source, a two-way pair one per song
+         * of each side and a multi sync two per song of each member (to the shared playlist and back),
+         * all used again on each run; a weekly or monthly sync's look unused in between. With all those
+         * past the bound, each run would push out matches another run needs and search them again. At
+         * 50,000 the state is about 8 MB (matches, the engine's notes and the marks), written only
+         * when something changed.
+         */
+        const val MAX_MATCHES = 50_000
+
+        /** The day of [now] (epoch ms) as [StoreData.matchUsed] keeps it: days since 1 January 1970, UTC. */
+        fun day(now: Long): Int = Math.floorDiv(now, DAY_MS).toInt()
+        private const val DAY_MS = 24L * 3_600_000
+
+        /** [used] with [keys] marked as used on [day]; the same map when none moves, so a run the same day changes nothing. */
+        fun markedUsed(used: Map<String, Int>, keys: Collection<String>, day: Int): Map<String, Int> {
+            var out: HashMap<String, Int>? = null
+            for (k in keys) if (used[k] != day) {
+                if (out == null) out = HashMap(used)
+                out[k] = day
+            }
+            return out ?: used
+        }
+
+        /**
+         * [cache] within [max] matches, with its marks [used] ([StoreData.matchUsed]): past it the least
+         * recently used go, a match without a mark before any marked one, the oldest saved first among
+         * those of the same day. The order of the others stays (the saved matches list the newest
+         * first), and so do the maps themselves when nothing goes; the marks of matches no longer
+         * saved go with them.
+         */
+        fun leastUsedOut(cache: Map<String, String>, used: Map<String, Int>, max: Int = MAX_MATCHES): Pair<Map<String, String>, Map<String, Int>> {
+            if (cache.size <= max) return cache to (if (used.size > cache.size) used.filterKeys { it in cache } else used)
+            // How many go of each day, the oldest day first: all of the days before [cut], the first [left] saved of the day [cut].
+            val perDay = java.util.TreeMap<Int, Int>()
+            for (k in cache.keys) perDay.merge(used[k] ?: Int.MIN_VALUE, 1) { a, b -> a + b }
+            var left = cache.size - max
+            var cut = Int.MIN_VALUE
+            for ((d, n) in perDay) {
+                cut = d
+                if (left <= n) break
+                left -= n
+            }
+            val kept = LinkedHashMap<String, String>(max * 4 / 3 + 1)
+            for ((k, v) in cache) {
+                val d = used[k] ?: Int.MIN_VALUE
+                if (d < cut || (d == cut && left-- > 0)) continue
+                kept[k] = v
+            }
+            return kept to used.filterKeys { it in kept }
+        }
         /** Una ricerca fallita si ripete dopo una settimana: i cataloghi cambiano, ma non ogni giorno. */
         /** A track not found is searched again after a month, or at once when the matching changes ([Matcher.REVISION]). */
         const val MISS_TTL_MS = 30L * 24 * 3_600_000
@@ -934,6 +1106,9 @@ open class FileStore(val dir: File) {
                 // Handed over: the card goes, the sync stays on the server (deleted there on its page).
                 handedOver = d.handedOver - id,
                 serverPairs = d.serverPairs - id,
+                // The offer to schedule it goes with it, open or answered.
+                scheduleOffer = d.scheduleOffer?.takeIf { r -> d.reports.firstOrNull { it.id == r }?.jobId != id },
+                scheduleOffered = d.scheduleOffered - id,
             )
 
         /** Key of [StoreData.pairStates]: the two halves' ids, the same whichever half asks. */
@@ -942,14 +1117,32 @@ open class FileStore(val dir: File) {
         /** A side of a pair in [PairState]: the connector and its playlist. */
         fun sideKey(provider: String, playlistId: String?) = "$provider|${playlistId.orEmpty()}"
 
+        /** Key of [StoreData.signed]: the connector and its playlist. */
+        fun signedKey(providerId: String, playlistId: String) = "$providerId|$playlistId"
+
         /** Key of [StoreData.presentUnlisted]: the service, the playlist and the track there. */
         fun presentKey(dstProvider: String, playlistId: String, trackId: String) = "${family(dstProvider)}:$playlistId>$trackId"
 
         /**
          * Track ids are the service's, not the route's or the account's: a match found through the
          * official Spotify route serves the web route and a second account alike. Files keep their id.
+         * A server of one's own numbers its songs its own way (two Plex servers each have a song 4711,
+         * and not the same one): each account of it is a family of its own, "plex" and "plex@2", with its
+         * own matches, ignored tracks and choices (up to 2.4.5 they shared them, see sync/ServerKeys).
          */
         fun family(providerId: String): String {
+            val service = service(providerId)
+            val slot = providerId.substringBefore('#').substringAfter('@', "")
+            val base = service.substringBefore('#')
+            return if (slot.isEmpty() || !com.xlollx.songport.sync.Wanted.isServer(base)) service else "$base@$slot${service.substring(base.length)}"
+        }
+
+        /**
+         * The service behind a connector, whichever its account or route: what tells one service from
+         * another where the accounts' numbers mean nothing (a phone's second Jellyfin may be the
+         * server's first), and the families as they were until 2.4.5.
+         */
+        fun service(providerId: String): String {
             val kind = providerId.substringAfter('#', "")
             val service = when (val base = providerId.substringBefore('#').substringBefore('@')) {
                 "spotify_bridge" -> "spotify"
@@ -961,6 +1154,9 @@ open class FileStore(val dir: File) {
             // The kind of a library target ([matchTarget]) stays with the family.
             return if (kind.isEmpty()) service else "$service#$kind"
         }
+
+        /** [cacheKey] as it was until 2.4.5, the same for every account of a server: where an older state keeps a second server's choices. */
+        fun sharedKey(srcProvider: String, srcTrackId: String, dstProvider: String) = "${service(srcProvider)}:$srcTrackId>${service(dstProvider)}"
 
         @Volatile private var instance: FileStore? = null
 

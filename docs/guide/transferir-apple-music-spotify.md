@@ -3,6 +3,7 @@ title: Transferir playlists do Apple Music para o Spotify
 description: Transfira suas playlists e sua biblioteca do Apple Music para o Spotify ou mantenha tudo sincronizado com um app Android gratuito e de código aberto. Sem precisar de Mac ou iPhone.
 lang: pt-BR
 i18n: apple-spotify
+faq: transfer
 ---
 
 # Transferir playlists do Apple Music para o Spotify

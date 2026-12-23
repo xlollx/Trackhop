@@ -81,6 +81,9 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material3.AlertDialog
@@ -113,6 +116,7 @@ import com.xlollx.songport.auth.LockActivity
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.model.Schedule
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.BackupExport
@@ -191,7 +195,7 @@ fun SettingsScreen(
             val style = ThemeStyle.of(settings.themeStyle)
             var styleOpen by rememberSaveable { mutableStateOf(false) }
             var styleAsked by rememberSaveable { mutableStateOf<String?>(null) }
-            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_theme_style), stringResource(style.label)) { styleOpen = true }
+            PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_theme_style), styleName(style)) { styleOpen = true }
             if (styleOpen) FitDialog(
                 onDismissRequest = { styleOpen = false },
                 title = { Text(stringResource(R.string.settings_theme_style)) },
@@ -215,49 +219,25 @@ fun SettingsScreen(
                     com.xlollx.songport.widget.Widgets.refresh(ctx)
                 }
             }
-            // The style's material, and how the sync colours are worn: Default fills its cards, the others wear an accent.
+            // The style's material, and how the sync colours are worn: an accent, or the whole card filled.
             if (style.material != Material.NONE) PrefSwitch(Icons.Filled.Texture, stringResource(R.string.settings_theme_texture), stringResource(R.string.settings_theme_texture_summary), settings.themeTexture) { v ->
                 store.updateSettings { it.copy(themeTexture = v) }
             }
-            PrefSwitch(Icons.Filled.FormatColorFill, stringResource(R.string.settings_theme_fill), stringResource(R.string.settings_theme_fill_summary), settings.themeFillCards ?: style.fillCardsByDefault) { v ->
+            PrefSwitch(Icons.Filled.FormatColorFill, stringResource(R.string.settings_theme_fill), stringResource(R.string.settings_theme_fill_summary), settings.themeFillCards ?: false) { v ->
                 store.updateSettings { it.copy(themeFillCards = v) }
             }
+            // Material You on the style's accents only (WallpaperAccents): the style keeps its surfaces and material.
             PrefSwitch(
                 Icons.Filled.Wallpaper,
-                stringResource(R.string.settings_dynamic_color),
-                // The wallpaper's colours are the default style's: a named style keeps its own palette, and says so here.
-                if (style !== ThemeStyle.Default) stringResource(R.string.card_option_by_style, stringResource(style.label))
-                else stringResource(if (dynamicColorAvailable) R.string.settings_dynamic_color_summary else R.string.settings_dynamic_color_unavailable),
-                settings.dynamicColor && dynamicColorAvailable && style === ThemeStyle.Default, enabled = dynamicColorAvailable && style === ThemeStyle.Default,
-            ) { v -> store.updateSettings { it.copy(dynamicColor = v) } }
+                stringResource(R.string.settings_wallpaper_accents),
+                stringResource(if (dynamicColorAvailable) R.string.settings_wallpaper_accents_summary else R.string.settings_dynamic_color_unavailable),
+                settings.wallpaperAccents && dynamicColorAvailable, enabled = dynamicColorAvailable,
+            ) { v -> store.updateSettings { it.copy(wallpaperAccents = v) } }
             // Everything about how the sync cards look, in one row that opens: the list stays short.
             var cardStyleOpen by rememberSaveable { mutableStateOf(false) }
             PrefRow(Icons.Filled.Style, stringResource(R.string.settings_card_style), stringResource(R.string.settings_card_style_summary), trailing = { ExpandMark(cardStyleOpen) }) { cardStyleOpen = !cardStyleOpen }
             if (cardStyleOpen) {
-            // How coloured sync cards wear their colour, and how their last runs show.
-            val accentChoices = CardAccent.entries.map { it.key to stringResource(it.label) }
-            var accentOpen by rememberSaveable { mutableStateOf(false) }
-            // Only the default style wears the colour as the chosen accent: the others have their own (Satin's strip,
-            // Vinyl's record, Classic's square, Walnut's lamp), so the choice waits, saying why.
-            val ownStyle = ThemeStyle.of(settings.themeStyle).takeIf { it !== ThemeStyle.Default }
-            val byStyle = ownStyle?.let { stringResource(R.string.card_option_by_style, stringResource(it.label)) }
-            if (ownStyle == null) PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_card_accent), accentChoices.firstOrNull { it.first == settings.cardAccent }?.second ?: accentChoices.first().second) { accentOpen = true }
-            if (accentOpen) ChoiceDialog(stringResource(R.string.settings_card_accent), accentChoices, settings.cardAccent, onDismiss = { accentOpen = false },
-                note = stringResource(R.string.card_accent_note), trailing = { AccentPreview(CardAccent.entries.firstOrNull { a -> a.key == it } ?: CardAccent.CLASSIC) }) { k ->
-                accentOpen = false
-                store.updateSettings { it.copy(cardAccent = k) }
-            }
-            // The glow of the two services' colours: which cards wear it (each card can choose otherwise in its Style).
-            val glowChoices = listOf(
-                "plain" to stringResource(R.string.route_glow_plain), "all" to stringResource(R.string.route_glow_all), "off" to stringResource(R.string.route_glow_off),
-            )
-            var glowOpen by rememberSaveable { mutableStateOf(false) }
-            if (ownStyle == null) PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_route_glow), glowChoices.firstOrNull { it.first == settings.routeGlowMode }?.second ?: glowChoices.first().second) { glowOpen = true }
-            if (glowOpen) ChoiceDialog(stringResource(R.string.settings_route_glow), glowChoices, settings.routeGlowMode, onDismiss = { glowOpen = false },
-                note = stringResource(R.string.route_glow_note), trailing = { RouteGlowPreview(it) }) { k ->
-                glowOpen = false
-                store.updateSettings { it.copy(routeGlowMode = k) }
-            }
+            // How the sync cards show their status and their last runs.
             val placeChoices = listOf("footer" to stringResource(R.string.status_place_footer), "badge" to stringResource(R.string.status_place_badge))
             var placeOpen by rememberSaveable { mutableStateOf(false) }
             PrefRow(Icons.Filled.Palette, stringResource(R.string.settings_status_place), placeChoices.firstOrNull { it.first == settings.cardStatusPlace }?.second ?: placeChoices.first().second) { placeOpen = true }
@@ -324,6 +304,40 @@ fun SettingsScreen(
             PrefSwitch(Icons.Filled.Verified, stringResource(R.string.settings_isrc), stringResource(R.string.settings_isrc_summary), settings.isrcLookup, help = { HelpButton(Helps.isrc) }) { v ->
                 store.updateSettings { it.copy(isrcLookup = v) }
             }
+            // "Synced with Trackhop" as the last line of the description of the playlists a sync writes to (sync/Signature),
+            // and the one-time way to take it off again: that also turns the setting off, so the next sync does not put it back.
+            PrefSwitch(Icons.Filled.Description, stringResource(R.string.settings_signature), stringResource(R.string.settings_signature_summary), settings.descriptionSignature) { v ->
+                store.updateSettings { it.copy(descriptionSignature = v) }
+            }
+            var signatureRemoveOpen by rememberSaveable { mutableStateOf(false) }
+            var signatureRemoving by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+            PrefRow(
+                Icons.AutoMirrored.Filled.Undo, stringResource(R.string.settings_signature_remove),
+                signatureRemoving?.let { (done, total) -> stringResource(R.string.settings_signature_removing, done, total) } ?: stringResource(R.string.settings_signature_remove_summary),
+                enabled = signatureRemoving == null,
+            ) { signatureRemoveOpen = true }
+            if (signatureRemoveOpen) AlertDialog(
+                onDismissRequest = { signatureRemoveOpen = false },
+                title = { Text(stringResource(R.string.settings_signature_remove)) },
+                text = { Text(stringResource(R.string.settings_signature_remove_confirm)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        signatureRemoveOpen = false
+                        signatureRemoving = 0 to 0
+                        scope.launch {
+                            // Not cut short by leaving Settings: the switch is already off, and half of the playlists would keep the line.
+                            val done = runCatching {
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) {
+                                    com.xlollx.songport.sync.Signature.removeAll(ctx.env) { d, n -> signatureRemoving = d to n }
+                                }
+                            }
+                            signatureRemoving = null
+                            snackbar.showSnackbar(done.getOrNull()?.let { signatureRemovalText(ctx, it) } ?: ctx.getString(R.string.error_generic))
+                        }
+                    }) { Text(stringResource(R.string.remove)) }
+                },
+                dismissButton = { TextButton(onClick = { signatureRemoveOpen = false }) { Text(stringResource(R.string.cancel)) } },
+            )
             // The link alias lives in the package manager, not in the store: read it from there.
             var musicLinks by remember { mutableStateOf(MusicLinks.enabled(ctx)) }
             PrefSwitch(Icons.Filled.Link, stringResource(R.string.settings_music_links), stringResource(R.string.settings_music_links_summary), musicLinks, help = { HelpButton(Helps.musicLinks) }) { v ->
@@ -664,13 +678,39 @@ fun SettingsScreen(
                 // Installed by F-Droid, Obtainium…: that app tells about updates, so no arrow; said here.
                 val updater = remember { com.xlollx.songport.update.AppUpdates.updatedBy(ctx) }
                 PrefSwitch(
-                    Icons.Filled.Upgrade, stringResource(R.string.settings_update_check),
+                    Icons.Filled.Schedule, stringResource(R.string.settings_update_check),
                     if (updater != null) stringResource(R.string.settings_update_check_elsewhere, updater) else stringResource(R.string.settings_update_check_summary),
                     updates && updater == null, enabled = updater == null,
                 ) { v ->
                     updates = v
                     com.xlollx.songport.update.AppUpdates.setEnabled(ctx, v); com.xlollx.songport.sync.Scheduler.applyUpdateCheck(ctx)
                     if (v) updatesScope.launch { com.xlollx.songport.update.AppUpdates.check(ctx, force = true) }
+                }
+                // "Check now": asks at once and says what came of it, or opens the update screen when there is one.
+                // Where F-Droid or another app keeps Trackhop up to date, a row that opens that app instead.
+                val elsewhere = remember { com.xlollx.songport.update.AppUpdates.updateElsewhere(ctx) }
+                if (elsewhere != null) {
+                    PrefRow(
+                        Icons.Filled.Upgrade, stringResource(R.string.settings_update_from, elsewhere), stringResource(R.string.settings_update_from_summary, elsewhere),
+                        trailing = { ExternalMark() },
+                    ) { com.xlollx.songport.update.AppUpdates.openUpdater(ctx) }
+                } else {
+                    var checking by remember { mutableStateOf(false) }
+                    PrefRow(
+                        Icons.Filled.Refresh, stringResource(R.string.settings_update_now), stringResource(R.string.settings_update_now_summary), enabled = !checking,
+                        trailing = if (checking) ({ CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) }) else null,
+                    ) {
+                        checking = true
+                        updatesScope.launch {
+                            val found = com.xlollx.songport.update.AppUpdates.checkNow(ctx)
+                            checking = false
+                            when (found) {
+                                com.xlollx.songport.update.UpdateState.CheckResult.UPDATE -> com.xlollx.songport.update.AppUpdates.open(ctx)
+                                com.xlollx.songport.update.UpdateState.CheckResult.LATEST -> snackbar.showSnackbar(ctx.getString(R.string.settings_update_latest))
+                                com.xlollx.songport.update.UpdateState.CheckResult.FAILED -> snackbar.showSnackbar(ctx.getString(R.string.settings_update_failed))
+                            }
+                        }
+                    }
                 }
                 // The GitHub build installs the checked update itself (Wi-Fi, charging, never during a sync).
                 com.xlollx.songport.update.AppUpdates.autoInstallTexts(ctx)?.let { (title, summary) ->
@@ -737,4 +777,13 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(8.dp))
     }
+}
+
+/** What "Remove the sentence from my playlists" came to, in lines: how many it was taken from, or that none had it, and the ones it could not change. */
+private fun signatureRemovalText(ctx: android.content.Context, r: com.xlollx.songport.sync.Signature.Removal): String {
+    val lines = ArrayList<String>()
+    if (r.removed > 0) lines += ctx.resources.getQuantityString(R.plurals.settings_signature_removed, r.removed, r.removed)
+    else if (r.failed == 0) lines += ctx.getString(R.string.settings_signature_removed_none)
+    if (r.failed > 0) lines += ctx.resources.getQuantityString(R.plurals.settings_signature_failed, r.failed, r.failed)
+    return lines.joinToString("\n")
 }

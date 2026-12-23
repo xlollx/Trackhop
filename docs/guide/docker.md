@@ -75,8 +75,24 @@ GitHub's public API which version is the latest, nothing else. Turn it off there
 
 The image is `ghcr.io/xlollx/trackhop:latest`, or a version (`:1.3.0`): Docker and Trackhop Desktop
 have their own version, separate from the app's, listed in the
-[Desktop & Server releases](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true). To
-update, pull the image and start the container again; everything is in the volume, so nothing is lost:
+[Desktop & Server releases](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true).
+`latest` moves with every release; a version tag never changes. Everything is in the volume, so no way
+of updating loses anything. There are three:
+
+| | You do | It needs |
+|---|---|---|
+| [By hand](#update-by-hand) | Two commands, when the page says a new version is out. | Nothing more. |
+| [Automatically](#update-automatically) | Nothing: an updater beside Trackhop installs it at night. | The updater, which gets the Docker socket. |
+| [With one click](#update-with-one-click) | Press **Update now** in Settings › Updates. | The same updater, and its address and token in Trackhop. |
+
+Trackhop never updates itself, and it never gets the Docker socket (that is root on your machine):
+the last two use an updater that you run beside it, off until you start it. If your NAS or home-server
+system has its own way to update apps, [use that](#if-your-system-updates-apps-itself). If you do not
+want a new version to arrive until you say so, [stay on a version](#stay-on-a-version).
+
+### Update by hand
+
+Pull the image and start the container again:
 
 ```sh
 docker pull ghcr.io/xlollx/trackhop:latest
@@ -84,8 +100,239 @@ docker rm -f trackhop
 docker run -d --name trackhop … ghcr.io/xlollx/trackhop:latest   # the same command as the first time
 ```
 
-With Docker Compose: `docker compose pull && docker compose up -d`. The page's footer shows the
-version running, and the app version whose engine it uses.
+With Docker Compose, in the folder of your compose file: `docker compose pull && docker compose up -d`.
+The page's footer shows the version running, and the app version whose engine it uses.
+
+### Update automatically
+
+An **updater** is a second container, beside Trackhop. Every night it looks for a new Trackhop image:
+if there is one, it pulls it, starts Trackhop again with the same settings and the same data volume, and
+deletes the old image. It is off until you start it, and it looks at Trackhop only: the other
+containers on your machine are not touched.
+
+**Why a second container.** Replacing a container needs the Docker socket (`/var/run/docker.sock`),
+and whatever holds the socket is root on your machine, in effect: it can start any container with
+access to everything. So Trackhop does not get it, and nothing in Trackhop can use it. The updater
+does: a small public program, pinned to a version, that publishes no port and answers only to its
+token. If that is not a risk you want, skip this section: update by hand, or stay on a version.
+
+**Which updater.** [Watchtower](https://github.com/containrrr/watchtower) was the usual one. Its owner
+archived it in December 2025, and its last release (1.7.1, from 2023) fails with Docker Engine 29
+(*client version 1.25 is too old*). Several forks carry it on, none of them endorsed by the original
+authors; this guide uses [nicholas-fedor/watchtower](https://watchtower.nickfedor.com/), pinned to a
+version and its digest, so that it changes only when you change it. If you would rather only be told,
+[Diun](https://crazymax.dev/diun/) sends a notice and updates nothing: Trackhop's own notice in
+Settings › Updates does the same, with no second container.
+
+With Docker Compose, in the folder of your compose file:
+
+1. Make the token, a long random text that only Trackhop and the updater will know, and keep the file
+   out of git:
+
+   ```sh
+   mkdir -p secrets && openssl rand -hex 32 > secrets/updater-token && chmod 600 secrets/updater-token
+   ```
+
+   (Without `openssl`: `tr -dc A-Za-z0-9 </dev/urandom | head -c 48 > secrets/updater-token`.)
+
+2. Add the two labels to your Trackhop service, and the updater service and the secret. Only a
+   container that has both labels is ever updated. This is the file of [Start it](#start-it) with
+   those additions:
+
+   ```yaml
+   services:
+     trackhop:
+       image: ghcr.io/xlollx/trackhop:latest
+       container_name: trackhop
+       restart: unless-stopped
+       ports:
+         - "8080:8080"
+       volumes:
+         - ./trackhop-data:/data
+       environment:
+         SONGPORT_URL: http://127.0.0.1:8080
+         SONGPORT_PASSWORD: choose-one
+         TZ: Europe/Rome
+       labels:
+         # The updater touches a container only if it has both of these labels.
+         com.centurylinklabs.watchtower.enable: "true"
+         com.centurylinklabs.watchtower.scope: trackhop
+       logging:
+         options:
+           max-size: "10m"
+           max-file: "3"
+
+     trackhop-updater:
+       image: ghcr.io/nicholas-fedor/watchtower:1.25.0@sha256:319ead263bd498962c50c15fa7ba829cbbda002ca59a059847e72b3668c7f907
+       container_name: trackhop-updater
+       profiles: ["autoupdate"]
+       restart: unless-stopped
+       volumes:
+         # The Docker socket: how it replaces a container. Given to this container only, never to Trackhop's.
+         # The long form, so that a missing socket is an error and not an empty folder made in its place.
+         - type: bind
+           source: /var/run/docker.sock
+           target: /var/run/docker.sock
+           bind:
+             create_host_path: false
+       environment:
+         TZ: Europe/Rome                               # the time zone of the schedule below
+         WATCHTOWER_LABEL_ENABLE: "true"               # only the containers with the labels above
+         WATCHTOWER_SCOPE: trackhop
+         WATCHTOWER_CLEANUP: "true"                    # delete the old image
+         WATCHTOWER_SCHEDULE: "0 30 4 * * *"           # second minute hour day month weekday: every night at 04:30
+         WATCHTOWER_HTTP_API_ENDPOINTS: update         # lets Trackhop ask for an update (Update with one click)
+         WATCHTOWER_HTTP_API_PERIODIC_POLLS: "true"    # keep the schedule too; "false": only when asked
+         WATCHTOWER_HTTP_API_TOKEN: /run/secrets/updater-token
+       secrets:
+         - updater-token
+       logging:
+         options:
+           max-size: "10m"
+           max-file: "3"
+
+   secrets:
+     updater-token:
+       file: ./secrets/updater-token
+   ```
+
+3. Start both:
+
+   ```sh
+   docker compose --profile autoupdate up -d
+   ```
+
+   Without `--profile autoupdate` the updater does not start: that is the switch. (`COMPOSE_PROFILES=autoupdate`
+   in the `.env` file next to the compose file does the same for every `docker compose` command.)
+
+4. Look at what the updater says: `docker logs trackhop-updater`. It tells that it looks at the scope
+   `trackhop`, when it runs next, and that its HTTP API is enabled. After each run it says how many
+   containers it looked at and how many it updated.
+
+All of this as a folder that is ready to start, with a `.env` file for the password, the time zone and
+the schedule, and a `secrets/` folder for the token:
+[packaging/autoupdate](https://github.com/xlollx/Trackhop/tree/main/packaging/autoupdate).
+
+**Started with `docker run`?** The updater and Trackhop find each other by name, which the default network
+does not do, so both go in a network of their own, and Trackhop gets the two labels. Replace your Trackhop
+container with the one below (keep your own `-v` and `-e` lines): its data stays in the volume.
+
+```sh
+openssl rand -hex 32 > updater-token && chmod 600 updater-token
+docker network create trackhop-net
+
+docker rm -f trackhop
+docker run -d --name trackhop --restart unless-stopped \
+  --network trackhop-net \
+  --label com.centurylinklabs.watchtower.enable=true \
+  --label com.centurylinklabs.watchtower.scope=trackhop \
+  -p 8080:8080 \
+  -v trackhop-data:/data \
+  -e SONGPORT_URL=http://127.0.0.1:8080 \
+  -e SONGPORT_PASSWORD=choose-one \
+  -e TZ=Europe/Rome \
+  ghcr.io/xlollx/trackhop:latest
+
+docker run -d --name trackhop-updater --restart unless-stopped \
+  --network trackhop-net \
+  --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock \
+  -v "$PWD/updater-token:/run/secrets/updater-token:ro" \
+  -e TZ=Europe/Rome \
+  -e WATCHTOWER_LABEL_ENABLE=true \
+  -e WATCHTOWER_SCOPE=trackhop \
+  -e WATCHTOWER_CLEANUP=true \
+  -e "WATCHTOWER_SCHEDULE=0 30 4 * * *" \
+  -e WATCHTOWER_HTTP_API_ENDPOINTS=update \
+  -e WATCHTOWER_HTTP_API_PERIODIC_POLLS=true \
+  -e WATCHTOWER_HTTP_API_TOKEN=/run/secrets/updater-token \
+  ghcr.io/nicholas-fedor/watchtower:1.25.0@sha256:319ead263bd498962c50c15fa7ba829cbbda002ca59a059847e72b3668c7f907
+```
+
+From then on:
+
+- **At night**: every day at 04:30 (in the time zone `TZ`) the updater compares Trackhop's image with the
+  registry's. If there is a new one, Trackhop is stopped (it has up to 30 seconds), and started again
+  from the new image: it is away for a short while, the download comes first. A sync that is running
+  then stops with it: one you started by hand is marked as interrupted when Trackhop is back, a
+  scheduled one runs again at its next time. Nothing already added is removed.
+- **Another time**: change `WATCHTOWER_SCHEDULE`: six fields, the second first (`0 30 4 * * 0` is
+  Sundays at 04:30). A minute other than 0 is kinder to the registry. The ready-made folder has it in its
+  `.env` file.
+- **Only when you ask**: `WATCHTOWER_HTTP_API_PERIODIC_POLLS: "false"` turns the night schedule off; the
+  updater then installs a new version only when asked (below).
+- **Which version**: the updater follows the tag you wrote in the image. With `:latest` it installs
+  each release; with a version tag (`:2.4.5`) it finds nothing new, ever.
+- **Turn it off**: `docker compose rm -sf trackhop-updater`, and delete its block. Trackhop and its data are
+  not touched.
+- **The updater itself** stays on the version you pinned. To take a newer one, read its
+  [releases](https://github.com/nicholas-fedor/watchtower/releases), get the digest of the version
+  (`docker buildx imagetools inspect ghcr.io/nicholas-fedor/watchtower:<version>`, the `Digest:` line), put
+  `<version>@sha256:<digest>` in its `image:` line and run `docker compose --profile autoupdate up -d`.
+
+A new release reaches Trackhop without you looking at it: keep a recent copy (**Tools › Full backup**, daily
+if you like, optionally copied to a folder of the server), and read *What's new* in Settings › Updates when it
+matters to you.
+
+### Update with one click
+
+With the updater running, Trackhop can ask it to update right now, from **Settings › Updates**. Trackhop
+only sends the request: it still never touches Docker.
+
+1. Open **Settings › Updates › Set up one-click update**. Write the updater's address,
+   `http://trackhop-updater:8080` (its name and its port inside Docker's network: the updater publishes
+   nothing on your machine), and its token (the text of `secrets/updater-token`), and **Save**. The token
+   is kept in the data volume, in a file only Trackhop can read: it is never shown again, and it is not in
+   the API, a backup, the log or the diagnostics.
+2. When a new version is out, the card says that the updater can install it, with **Update now**. Press
+   it and confirm: Trackhop asks the updater, which pulls the new image and starts Trackhop again.
+   The card says *Update asked at …*, and the page comes back by itself when Trackhop does. A sync that
+   is running stops, as above.
+3. Without a new version known, or without the updater set up, the card shows the commands for updating
+   by hand instead.
+
+This is the admin's (on a server for [several people](#several-people-on-one-server), the admin only), and only on
+Trackhop in Docker; the button also needs *Tell me when a new version is out* to be on.
+The same without the page: `docker exec trackhop trackhop update --now` (and `trackhop update` says what is
+out and whether one click can install it), or `POST /api/v1/updates/now` for a script ([API](#api)). The
+updater itself decides what is new: pressing the button when nothing is new changes nothing.
+
+If it does not work, Trackhop says why:
+
+| Trackhop says | It means |
+|---|---|
+| *cannot reach the updater at …* | The updater is not running (`docker ps`), or it is in another Docker network than Trackhop (the same Compose project, or the same `--network`), or the address is not its name and port. |
+| *The updater refused the token (HTTP 401)* | The token in Settings is not the one the updater was started with. It reads its token file when it starts: after changing the file, `docker compose --profile autoupdate up -d --force-recreate trackhop-updater`. |
+| *has no update call at this address (HTTP 404)* | The updater runs without `WATCHTOWER_HTTP_API_ENDPOINTS: update`, or the address is another program's. |
+| *did not answer in time* | The update may still have started: look at `docker logs trackhop-updater`, and at this page once Trackhop is back. |
+| *is busy with another update* | It is pulling or restarting already (or the button was pressed twice): try again in about 30 seconds. |
+| *Update asked at …*, then *Trackhop has not restarted* | The updater took the request but found no new image, or could not pull it: `docker logs trackhop-updater` says which. |
+
+### If your system updates apps itself
+
+Use its own update, and do not add the updater beside it: two programs that replace the same container
+get in each other's way. The notice in Settings › Updates still says when to do it, and the commands
+of [Update by hand](#update-by-hand) work everywhere. Names of menus change between versions.
+
+- **Unraid**: the *Docker* tab shows *apply update* on a container whose image has a newer version. The
+  *Auto Update Applications* plugin of Community Applications can do it on a schedule.
+- **TrueNAS**: *Apps › Installed*, the *Update* button of the app. A Custom App on `latest` may not show
+  one: set its tag to the new version and save, or update it by hand.
+- **Umbrel**: *App Store › Updates*. Umbrel never updates apps by itself, and its store pins a version of
+  Trackhop, so the notice here can come a little before the store has the new one.
+- **CasaOS**: the app's *Update* follows its app store entry, which may not notice a new `latest`: a
+  terminal, in the app's folder, does it ([the CasaOS wiki](https://wiki.casaos.io/en/guides/manually-update-compose-app-with-latest-tag)).
+- **Synology** (Container Manager): the *Image* list marks a `latest` image that has a newer one, which
+  can take some hours to notice; for a Project, stop it and *Build* it again.
+- **Portainer**, **Dockge**: the stack's *Update* (pull and redeploy), or Portainer's *Recreate* with
+  *Re-pull image* on the container.
+
+### Stay on a version
+
+`latest` moves with every release. To choose when, pin the version you run (it is in Settings › Updates
+and in the page's footer): `image: ghcr.io/xlollx/trackhop:2.4.5` in the Compose file, or the same tag in
+`docker run`. A version tag never changes, so nothing, an updater included, replaces it: the notice in
+Settings › Updates still says when a newer one is out, and you change the number when you choose, then
+`docker compose pull && docker compose up -d`.
 
 ## Remove it
 
@@ -105,6 +352,7 @@ for an empty one.
 | `SONGPORT_HOSTS` | none | Without `SONGPORT_PASSWORD`, the pages answer only to an IP address, `localhost`, a name without dots (`nas`) or a local one (`.local`, `.lan`, `.home.arpa`, `.internal`), and to the host of `SONGPORT_URL`: so a web page cannot reach them by pointing its own domain at your server. Other names you open Trackhop by, separated by commas (`music.example.org`). With a password every name works. |
 | `SONGPORT_USER` | none | The user name that goes with `SONGPORT_PASSWORD`: set, only this name signs in (otherwise any will do). With `SONGPORT_MULTIUSER`, the admin's name instead of `admin`. |
 | `SONGPORT_MULTIUSER` | off | `true`: [several people](#several-people-on-one-server), each with their own services and syncs, signing in with a user name and a password. Needs `SONGPORT_PASSWORD`. |
+| `SONGPORT_OAUTH` | on | `false`: AI assistants in the cloud cannot [sign in with OAuth](#api) here, whatever each person's own switch on **Tools › API** says. The API token keeps working. |
 | `SONGPORT_LOCALE` | English | Language of the texts that come from the engine: `it`, `de`, `fr`, `es`, `pt-BR`, `pl`, `ru`, `tr`, `zh`, `ja`, `ko`. |
 | `TZ` | `UTC` | Your time zone, such as `Europe/Rome`: the times of the scheduled syncs and of the log are in it. The schedules page shows the server's time. |
 | `SONGPORT_PORT` | `8080` | Port inside the container. |
@@ -133,17 +381,18 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 
 | Service | On the server | What you need |
 |---|---|---|
-| Spotify | yes | Your own key from developer.spotify.com |
+| Spotify | yes | Your own key from developer.spotify.com (Spotify gives it only to Premium accounts) |
 | YouTube | yes | Your own Google OAuth client (with its secret): [step by step](youtube-google-key), or [guided in Google Cloud Shell](https://console.cloud.google.com/?cloudshell=true&cloudshell_git_repo=https://github.com/xlollx/trackhop&cloudshell_tutorial=cloudshell/youtube-google-key.md&cloudshell_workspace=cloudshell) |
 | TIDAL | yes | Your own key from developer.tidal.com |
 | iBroadcast (preview) | yes | Your own app (*Apps › developer* on media.ibroadcast.com): its client ID, with the redirect shown in the page. Nothing is shared, no secret is kept |
-| Deezer | yes (preview) | Your own app, and an `https` address |
-| Navidrome / Subsonic, Jellyfin, Emby (preview), Plex | yes | The server's address and your login |
+| Deezer | yes (preview) | An app id you already have (Deezer makes no new ones) and an `https` address; without one, *Deezer (web)* below |
+| Navidrome / Subsonic, Jellyfin, Emby (preview) | yes | The server's address and your login; Jellyfin also with [Quick Connect](#jellyfin-quick-connect) |
+| Plex | yes | **Sign in with Plex** and pick your server, or its address and token |
 | Koel (preview) | yes | The server's address, your Koel email and the Subsonic API key from your Koel profile (*Profile › Subsonic*), not your Koel password |
 | Funkwhale (preview) | yes | The pod's address, your username and the Subsonic password from *Settings › Subsonic*, not your account password |
 | Synology Audio Station (experimental) | yes | Your NAS address with the DSM port and your DSM login; no 2-step verification on that account. [More](synology-audio-station) |
-| Last.fm | yes, as a source; Loved tracks also as a target | Your user name; to love tracks, your password once (only the session Last.fm gives back is kept) and `LASTFM_SHARED_SECRET` |
-| ListenBrainz | yes, as a source | Your user name |
+| Last.fm | yes, as a source; Loved tracks also as a target | Your user name (a public profile is read without a key). To love tracks: an API key and secret of a **Last.fm Pro** account and your password once (only the session Last.fm gives back is kept), or the cookies of a browser signed in to last.fm (unofficial) |
+| ListenBrainz | yes (preview); a target too with your token | Your user name; add your user token to write playlists and loved tracks |
 | SoundCloud | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public set or likes link. [More](soundcloud) |
 | NetEase Cloud Music, QQ Music, Anghami | yes, as sources (unofficial) | Nothing: pick one as the source of a new sync and paste a public playlist link. [More](netease-qq-music) |
 | JioSaavn | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public playlist, album or song link |
@@ -151,7 +400,7 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 | Audiomack | yes (unofficial, experimental) | The `otoken` and `osecret` cookies of a browser signed in to audiomack.com, see [below](#audiomack-unofficial) |
 | CSV files | yes | Put them in `csv/` inside the data volume |
 | YouTube Music | yes (unofficial, experimental) | The cookies of a browser where you are signed in: [see below](#youtube-music-unofficial) |
-| Spotify (web) | yes (unofficial, experimental) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
+| Spotify (web) | not right now: Spotify changed its page, use your own key above (unofficial, experimental) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
 | Deezer (web) | yes (unofficial) | The `arl` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
 | LiveOne, Qobuz (web) | yes (unofficial) | A session copied from a browser where you are signed in: [LiveOne](#liveone-unofficial), [Qobuz](#qobuz-unofficial) |
 | Anghami (web) | yes (unofficial, preview) | A session copied from a browser where you are signed in: [Anghami](#anghami-unofficial) |
@@ -248,7 +497,8 @@ the steps and shows the exact redirect address to paste. The rules each service 
   `https://trackhop.org/oauth-return` as the redirect address. Register that one. It is a static page
   that only hands the sign-in's answer on to the address you opened Trackhop at, inside your own
   browser (the server puts that address in the sign-in's `state`); nothing is stored or sent anywhere
-  else. The address comes from the page you opened, so a wrong `SONGPORT_URL` no longer matters.
+  else. If that address is not on a home network, the page shows it and asks before going on: say yes
+  only if it is your Trackhop and you have just started the sign-in. The address comes from the page you opened, so a wrong `SONGPORT_URL` no longer matters.
   Alternatives: open Trackhop at `http://127.0.0.1:8080` from the server itself (then
   `<SONGPORT_URL>/callback` is accepted as it is), or put Trackhop behind a reverse proxy with https and
   set `SONGPORT_URL` to it.
@@ -271,7 +521,8 @@ address that computer's browser uses.
 *Spotify (web)* and *Deezer (web)* talk to the web players' own backends, as the app's connectors of
 the same name do, signed in with the cookies of a browser where you are signed in. **Not an
 official API**: against the services' terms, they can stop working when the players change, and
-they are **experimental** on the server.
+they are **experimental** on the server. *Spotify (web)* doesn't work on Desktop and Docker right
+now because of a change on Spotify's side: use *Spotify* with your own key meanwhile.
 
 **Copy the cookie** (a desktop browser): sign in on [open.spotify.com](https://open.spotify.com)
 or [deezer.com](https://www.deezer.com), open the developer tools (<kbd>F12</kbd>), then
@@ -405,6 +656,10 @@ other, in one go: every two-way playlist's changes into the multi sync's own lis
 list into every target, so one run carries a change everywhere. Its schedule runs it the same way,
 as one run, never its services each at its own time. A target's songs not found are in its review,
 as for any sync.
+
+A card *multi sync without its source* is one whose source sync was deleted by itself from the command
+line, the API or an assistant, which earlier versions allowed: it still runs on its targets. **Delete
+multi sync** ends it (every playlist stays as it is); **Open** can make one of its targets the source.
 
 These are the app's multi syncs, made and run by the same engine: one handed over from the phone
 ([how](#hand-a-sync-over-to-the-server)), or brought with a configuration file, works the same here.
@@ -822,6 +1077,26 @@ only the computer itself can reach it. From a terminal or a script, the [`trackh
 does the same with less typing: `docker exec trackhop trackhop run --all`, no token needed inside
 the container. [Recipes](api-recipes) has ready-to-copy scripts for common jobs. The same token lets an AI assistant use Trackhop at `/mcp` (Model Context Protocol): [how](cli#with-an-ai-assistant-mcp).
 
+**Permissions** (preview). When you make the token you choose what it may do: *Read only*, *Run syncs* or
+*Everything* (the default), or one by one. Reading is always in; the others are `syncs.run` (run,
+stop, pause and resume syncs, and act on what a run left for review), `syncs.manage` (make, change,
+move and delete syncs, File playlists), `playlists.write` (make playlists, add and remove tracks,
+remove duplicates, back up) and `settings` (settings, notifications, followed artists, Lidarr,
+Hopback, reports). A call outside them answers `403` with the permission it needs. Signing in to
+services, the configuration, updates and reset need every permission. Tokens made before permissions
+existed may do everything, as before. `GET /api/v1/scopes` lists them.
+
+**AI assistants that sign in (OAuth)** (preview). Assistants that run in the cloud (Claude, ChatGPT, Grok,
+Muse) connect to `https://your-server/mcp` and sign in on Trackhop's own page, with no token to
+copy: Trackhop is its own small OAuth 2.1 server (PKCE, a token for an hour, renewed while the
+assistant uses it at least once every 30 days). On the page you choose what the assistant may do, with the same permissions. It needs the
+API on, `SONGPORT_PASSWORD` set, and `SONGPORT_URL` set to the `https://` address the assistant
+reaches (a [reverse proxy](#behind-a-reverse-proxy), a tunnel, or Tailscale). Every connected
+assistant is listed under **Tools › API**, *Connected assistants*, where you change what it may do
+or take its access back; turning the API off ends them all. `SONGPORT_OAUTH=false` turns this
+sign-in off for the whole server. Step by step: [AI agents in the cloud](ai-agents). This is new:
+please check what an assistant does, and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+
 Every call is also described in `GET /api/v1/openapi.json` (OpenAPI 3, no token needed: it holds
 nothing of yours), for the tools that read one, such as Postman or a generated client. Ids in paths
 are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spotify`, `ytm`,
@@ -834,11 +1109,19 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/status` | Version, how many syncs, which are running, the last run. |
 | `GET /api/v1/metrics` | The syncs as Prometheus metrics (text). |
 | `GET /api/v1/stats` | Your numbers: tracks moved, time saved, busiest route, top artists. |
+| `GET /api/v1/statistics` | Tools › Statistics' numbers, from the run history this server keeps (up to a year): each day's runs (each week's beyond 92 days) that ended well, failed or were skipped, the tracks added and removed, and how many tracks were not found as of that day; each sync's numbers, the syncs that fail most, the last backup. `?days=30` (1 to 366), `?sync=<id>`. |
+| `GET /api/v1/statistics/runs` | The run history itself, newest first: one line per run (skipped runs of a sync in a row on one day share one), with the numbers of `/metrics`. `?sync=<id>`, `?since=7d` (or a date), `?limit=100` (up to 1000), `?offset=`. |
 | `GET /api/v1/tasks` | The background tasks (backups, duplicates, lyrics), running or ended in the last hour. |
 | `GET /api/v1/tasks/{task}` | One background task: its progress, whether it is done, its error. |
 | `GET /api/v1/log` | The server's last log lines (admin only). |
-| `GET /api/v1/diagnostics` | A report for asking for help (admin only): version, system, services, syncs, the last runs and the log since a time (`?since=24h`; `90m`, `7d`, `2w`), without secrets; names of syncs, playlists and tracks only with `?names=true`. With the last error and its signature. |
+| `GET /api/v1/diagnostics` | A report for asking for help (admin only): version, system, services, syncs, the last runs and the log since a time (`?since=24h`; `90m`, `7d`, `2w`), without the keys, addresses and account names it recognizes; names of syncs, playlists and tracks only with `?names=true`. Read it before you post it. With the last error and its signature. |
 | `POST /api/v1/report` | A GitHub issue made ready, never sent (admin only): `title`, `body`, `newIssueUrl` (prefilled). GitHub is searched for the error's signature first: `suggestion` is `new`, `comment` (an open issue has it: `comment` and `commentUrl`), `update` (fixed in a newer version, `latest`) or `comment_closed`. Body: `{"since"?, "names"?, "title"?, "description"?}`. |
+| `GET /api/v1/scopes` | The permissions (scopes) a token or an assistant can have, each with what it allows; `granted`: what this call's own token or assistant may do; `token`: what the API token may do; `oauth`: whether assistants can sign in. |
+| `PATCH /api/v1/token` | Change what the API token may do: `{"scopes": ["read", "syncs.run"]}` (`read` is always in; `"all"` for everything). Needs a token with every permission, or the command's own key. |
+| `GET /api/v1/oauth/grants` | The AI assistants signed in with OAuth: `id`, `client` (the name it gave itself), `redirectHost`, `user`, `scopes`, `created`, `lastUsed`; `enabled`, and the `mcp` address they connect to. |
+| `PATCH /api/v1/oauth/grants/{grant}` | Change what a connected assistant may do (narrower or wider), without signing in again: `{"scopes": [...]}`. The grant's `id`, or its name when only one has it. |
+| `DELETE /api/v1/oauth/grants/{grant}` | Take access back from one connected assistant: its tokens stop working at once. |
+| `DELETE /api/v1/oauth/grants` | Take access back from every connected assistant. |
 
 **Syncs**
 
@@ -854,8 +1137,8 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/labels/{label}` | Rename a label or give it another colour: its syncs follow. |
 | `DELETE /api/v1/labels/{label}` | Delete a label: its syncs keep their colour, without the name. |
 | `GET /api/v1/syncs/{sync}` | One sync and its last runs. `fresh` says whether its source is as it was at the last run (`current`, `changed`, `unknown`; `null` until checked, in the background); `?fresh=check` looks it up now. |
-| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals; `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
-| `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. |
+| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals (on a sync of a [multi sync](#multi-syncs), turning twoWay off is refused, 409: use the multi sync's calls, also to change how it follows); `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
+| `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. A sync of a [multi sync](#multi-syncs) is refused (409): delete the multi sync, or its target. |
 | `POST /api/v1/syncs/{sync}/run` | Start a sync now; anyway=true after a run held back by the target's size check; `{"confirmRemovals": true}` lets this run make the removals a run holds back. |
 | `POST /api/v1/syncs/{sync}/stop` | Stop a running sync. |
 | `POST /api/v1/syncs/{sync}/pause` | Pause a running sync. |
@@ -892,8 +1175,10 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/multi/{multi}/targets/{target}` | Change how a target follows, `{"way": "exact"}`, or make it the source, `{"source": true}` (the old source stays as a two-way target). `{target}` is its `syncId`. |
 | `DELETE /api/v1/multi/{multi}/targets/{target}` | Remove a target; its playlist stays as it is. |
 
-A multi sync's syncs are in `GET /api/v1/syncs` too; change them with these calls, which keep the
-multi sync whole.
+A multi sync's syncs are in `GET /api/v1/syncs` too, each with `multi` (the multi sync's `id` and
+`name`; `null` for any other sync). Delete them, or change how they follow, with these calls, which
+keep the multi sync whole: one of them deleted, or its two-way turned off, by itself is refused (409). A multi sync without `source` is one
+whose source was deleted by itself in an earlier version: delete it, or make a target the source.
 
 **Runs**
 
@@ -901,9 +1186,9 @@ multi sync whole.
 |---|---|
 | `GET /api/v1/syncs/{sync}/runs` | A sync's runs, newest first. |
 | `GET /api/v1/runs` | Every run, newest first; sync= for one sync's. |
-| `GET /api/v1/runs/{run}` | One run with its tracks (added, removed, not found, to check) and its notes. |
-| `GET /api/v1/runs/{run}/review` | A run's review: not found, to check, removed. |
-| `POST /api/v1/runs/{run}/review` | Review a run: ignore, keep, discard, pick, replace or restore. |
+| `GET /api/v1/runs/{run}` | One run with its tracks (added, removed, not found, to check) and its notes. `rejected` counts the songs found that the destination refused when added, never among `notFound`; `rejectedTracks` gives each with the service's answer (they are in `notFoundTracks` too, to fix in the review). |
+| `GET /api/v1/runs/{run}/review` | A run's review: not found, to check, removed. Among the not found, `rejectedTracks` are the songs the destination found and refused when they were added, each with the service's answer (`reason`); `rejectedBy` names that service. |
+| `POST /api/v1/runs/{run}/review` | Review a run: ignore, keep, discard, pick, replace or restore. Answers `done`, `tracks` (the songs it was about) and `review` (what is left). |
 | `GET /api/v1/tofix` | To fix: every song the last run of every sync left not found or matched loosely, once per pair of services (`key`, `kind` `not_found` or `to_check`, `track`, `suggestion` with its `score` in %, `on`, `syncs`); `?by=service` groups them by the service they are missing on; `later` lists those set aside. |
 | `POST /api/v1/tofix` | Fix songs of To fix for every sync between the same two services, in their playlists at once: `{"action": "use" \| "ignore" \| "later" \| "back" \| "pick", "keys": ["<key>"] \| "all", "choice"?}` (`pick`: one song, `choice` a link, "Artist - Title" or its id there). |
 
@@ -923,7 +1208,7 @@ multi sync whole.
 | `GET /api/v1/services/{service}/profile` | Deezer (web) on a Family plan: its profiles, the one the account acts as marked (`selected`), the holder's (`holder`). |
 | `PUT /api/v1/services/{service}/profile` | Deezer (web) on a Family plan: act as another profile, `{"profile": "id or name"}`; Deezer refusing the switch is a 409 and the profile before stays. |
 | `POST /api/v1/services/{service}/reconnect` | Reconnect: the account's session renewed now (`renewed`); when it cannot be, the account is signed out (`signedOut`) and `signIn` is the page to sign in again; neither means the service could not be reached and nothing changed. Also `trackhop reconnect <service>`. |
-| `POST /api/v1/services/{service}/playlists/{playlist}/new` | A new playlist on the same service from this one: `{"op": "copy" \| "merge" \| "split" \| "sort" \| "shuffle", "with"?: ["<playlist>"], "size"?: 50, "by"?: "artist", "dropDuplicates"?: true, "name"?}` (`by`: `artist`, `title`, `album`, `year`, `added`, `duration`, `reverse`). The original never changes. A background task. |
+| `POST /api/v1/services/{service}/playlists/{playlist}/new` | A new playlist on the same service from this one: `{"op": "copy" \| "merge" \| "split" \| "sort" \| "group" \| "shuffle", "with"?: ["<playlist>"], "size"?: 50, "parts"?: [{"name", "artists"?, "albums"?, "songs"?, "positions"?}], "rest"?: "part", "by"?: "artist", "then"?: "album", "dropDuplicates"?: true, "name"?, "preview"?: true}`. Sort `by`: `artist`, `title`, `album`, `year`, `added`, `duration`, `reverse`, with `then` a second key (songs equal on both keep their order). Group `by`: `artist` or `album`: the songs of one are brought together where the first is, in their order. Split by `size` songs, or into 2 to 5 named `parts` by artists, albums, songs (ids or titles) or positions (from 1): a song goes in one part only (its own pick first, then its album, then its artist); `"rest": "part"` makes the songs in no part one more part, else they stay only in the original. `"preview": true` answers `{before, after}` at once and makes nothing. The original never changes. Otherwise a background task. |
 | `GET /api/v1/services/{service}/scan` | Library scan, read only: the songs in more than one of your playlists (`repeats`: `track` and its `playlists`) and the liked songs in no playlist (`likedInNoPlaylist`). Reads every playlist once: a large library takes a while. |
 | `GET /api/v1/services/{service}/twins` | Playlist twins: the copies of one playlist on the service (same name, or nine songs in ten the same): each `group` with its `copies` (`id`, `name`, `tracks`, the `syncs` that use it, `notInKept`) and the one proposed to `keep`. |
 | `GET /api/v1/services/{service}/playlists/{playlist}/link` | The playlist as universal links (`trackhop.org/open`), which open it on any service; a long playlist takes several (`url`, `part`, `parts`, `first`, `last`, `songs`, `total`); `qr` is the link as an SVG QR code where it is short enough for one. |
@@ -948,13 +1233,15 @@ multi sync whole.
 | `POST /api/v1/wanted/file-playlist` | Saves the same list (`{"name": "Not found on Spotify", "scope": "all", "on": "spotify"}`, plus `sync`, `service`, `since`) as a new File playlist, to sync on to any service. |
 | `POST /api/v1/wanted/got` | Tick entries as got (`{"ids": ["…"]}`; `"got": false` puts them back). |
 | `POST /api/v1/wanted/import` | The app's own missing list (`{"tracks": [{"title", "artists", "album"?, "durationMs"?, "isrc"?}], "device"?}`, up to 5000 tracks, 2 MB): joins the list, tagged `app`; each send replaces that device's previous one. |
-| `POST /api/v1/device-logs` | The app's own log (`{"device": "a1b2c3d4", "name"?, "trigger"?: "manual" or "failed-sync", "log": "…"}`, up to 1 MB), already cleaned of tokens, e-mails and addresses: kept per device (the last 20, for the days chosen on Tools › Device logs, 14 by default), never sent anywhere. |
+| `POST /api/v1/wanted/lidarr/send` | Preview: send to Lidarr, your own (off until `lidarrUrl` and `lidarrApiKey` are saved: `PATCH /api/v1/settings`, or the page): each song of the list is looked up on MusicBrainz and Lidarr is told to look for the single or album that holds it, nothing else (`{"dryRun"?: true, "research"?: true, "sync"?: "name or id"}`). An artist Lidarr does not have is added with none of its albums; an artist it has is left as it is; only that album is monitored and searched, once. `dryRun` lists what would be sent and changes nothing (Lidarr is not called). Answers `counts`, one entry per `songs` (`status`: `planned`, `monitored`, `already`, `unavailable`, `unmatched`, `deferred`, `failed`, with the `album` chosen), `addedArtists`, `errors` and `notes`. A call asks MusicBrainz for about 45 seconds at most: what is left says `deferred`, and the same call again goes on. `409` when Lidarr is not set up. |
+| `POST /api/v1/wanted/lidarr/test` | Preview: tests the connection to Lidarr: the saved address and key, or `{"url", "apiKey"}` given (a saved key is only ever sent to the address it was saved with, so another address needs its own key). Answers `ok` with Lidarr's `version`, the `qualityProfile`, `metadataProfile` (and `metadataAllowsSingles`) and `rootFolder` a new artist would get, or `ok: false` with `error` (an address that redirects says where it leads: redirects are never followed). `400` for an address that is not `http://` or `https://`. |
+| `POST /api/v1/device-logs` | The app's own log (`{"device": "a1b2c3d4", "name"?, "trigger"?: "manual" or "failed-sync", "log": "…"}`, up to 1 MB), without the tokens, e-mails and addresses the app recognizes: kept per device (the last 20, for the days chosen on Tools › Device logs, 14 by default), never sent anywhere. |
 | `GET /api/v1/device-logs` | The devices that sent logs: `device`, `name`, `last` (epoch ms), `count`, `bytes`; and `days` kept. |
 | `GET /api/v1/device-logs/{device}` | One device's logs (`at`, `trigger`, `size`); `?at=<time>` gives that log as text. |
 | `DELETE /api/v1/device-logs/{device}` | Deletes a device's logs, or one with `?at=<time>`. |
 | `GET /api/v1/concerts` | Concerts of a playlist's artists: `?service=spotify&playlist=<id or name>&country=IT`. The upcoming dates (date, time, city, venue, country, link, source) of the artists the playlist holds most, from Ticketmaster (your key in Settings, or `TICKETMASTER_API_KEY`) and MusicBrainz, a date both know once; artists without dates get search links; `notes` (the day's Ticketmaster limit reached, coverage) and `attribution` to show with them. Asked only on this call; answers kept a day per artist and country. `artists=` (names separated by commas) looks up only those, all of them. |
 | `GET /api/v1/setlists` | Setlists of a playlist's artists: `?service=spotify&playlist=<id or name>`. The latest setlist.fm setlists (up to 5 each) of the artists the playlist holds most: date, venue, city, country, tour, `url` (its setlist.fm page), `songs` (title, `coverOf`, `tape`, `encore`) and `tracks` ("Artist - Title", tapes left out, ready for a playlist). Needs a setlist.fm key (Settings, or `SETLISTFM_API_KEY`); `notes` (the day's limit reached…) and `attribution` to show with them. Asked only on this call; answers kept a week per artist. `?link=` a setlist.fm link gives that concert alone (`setlist`, `tracks`). `artists=` (names separated by commas) looks up only those, all of them. |
-| `GET /api/v1/transfers` | Recent transfers: the File playlists sent once to a service (a setlist, a pasted list), newest first, for a week: `name`, `created`, `target`, `running`, `result` (`added`, `alreadyThere`, `notFound`, `toReview`, `runId` for `GET /api/v1/runs/{run}/review`). |
+| `GET /api/v1/transfers` | Recent transfers: the File playlists sent once to a service (a setlist, a pasted list), newest first, for a week: `name`, `created`, `target`, `running`, `result` (`added`, `alreadyThere`, `notFound`, `rejected`: found but refused by the service when added, `toReview`, `runId` for `GET /api/v1/runs/{run}/review`). |
 | `GET /api/v1/vanished` | Vanished songs: what left your playlists, from the dated backup copies and what mirror syncs removed, newest first (`track`, `where`, `lastSeen`, `sync`). Not the playlists that renew themselves (a daylist, Discover Weekly). |
 | `POST /api/v1/transfers` | Send a File playlist once to a service, as a new playlist there: `{"file": "<File playlist>", "to": "<service>", "name"?}`. Not a sync. |
 | `GET /api/v1/transfers/{transfer}` | One recent transfer. |
@@ -991,10 +1278,15 @@ multi sync whole.
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/wrapped` | Wrapped from real listening: the listening services connected (`source`, `service`, the `periods` each can tell, `countsPlays`) and every Wrapped made, newest first: top artists and songs (with their plays where the service counts them), musical age, decades, covers, period, `from` and `card`. |
-| `POST /api/v1/wrapped` | Make a Wrapped from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music: `{"source": "lastfm", "period": "month"}` (`half_year`, `year`; the nearest one the service can tell). Without `source`, the best service connected. Kept in your history, as in the app; it can take a minute (the songs' years and covers are looked up). |
-| `GET /api/v1/wrapped/{wrapped}` | One Wrapped, by its id or `latest`. |
-| `GET /api/v1/wrapped/{wrapped}/card` | Its card as a PNG image: a plainer card than the app's, with the same figures. |
+| `GET /api/v1/hopback` | Hopback from real listening or from your libraries: the sources (`source`, `service`, `connector`, the `periods` each can tell, `countsPlays`; a music service's library has `library: true`, its `source` being `library:<service>` where that service's plays are a source too) and every Hopback made (`hopback`), newest first: top artists and songs (with their plays where the service counts them), musical age, decades, covers, period, `from`, `libraries` (what was read of each library, when not all of it) and `card`. |
+| `POST /api/v1/hopback` | Make a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music: `{"source": "lastfm", "period": "month"}` (`half_year`, `year`; the nearest one the service can tell). Or from the playlists and liked songs of one or more music services: `{"source": "qobuz"}`, `{"source": "library:spotify,ytmusic"}`, or with the playlists picked, `{"libraries": [{"service": "spotify", "playlists": ["id1", "id2"], "liked": false}, {"service": "ytmusic"}]}` (`playlists` left out: every one you made; the same song on two services counts once). Without `source`, the best service connected. Kept in your history, as in the app; it can take a minute (the songs' years and covers are looked up). |
+| `GET /api/v1/hopback/libraries/{service}` | What a music service's library offers a Hopback: its liked songs (`liked`, or null) and the playlists you made there (`playlists`: `id`, `name`, `tracks`, -1 when not told), and `max`, the lists read at most. |
+| `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. |
+| `GET /api/v1/hopback/{hopback}/card` | Its card as a PNG image: a plainer card than the app's, with the same figures. |
+| `GET /api/v1/wrapped` | **Deprecated**: `GET /api/v1/hopback` under its old name (there its list also comes as `wrapped`). Kept for one release: use `/hopback`. |
+| `POST /api/v1/wrapped` | **Deprecated**: `POST /api/v1/hopback` under its old name. Kept for one release. |
+| `GET /api/v1/wrapped/{wrapped}` | **Deprecated**: `GET /api/v1/hopback/{hopback}` under its old name. Kept for one release. |
+| `GET /api/v1/wrapped/{wrapped}/card` | **Deprecated**: `GET /api/v1/hopback/{hopback}/card` under its old name. Kept for one release. |
 | `GET /api/v1/poster` | A playlist poster's contents: `?service=spotify&playlist=<id or name>&layout=classic` (`minimal`, `bold`). The songs it lists, those you play most first (from the playlist's own server, else the first listening service connected; `fromPlays` marks them), the `lineup` of its most present artists, the `palette` from its cover (`ground`, `groundEnd`, `ink`, `accent`), its header, a `note` on where the plays came from and `coverPrompt`, the words for an image AI. The page draws the poster: **Tools › Playlist poster**. |
 | `GET /api/v1/followed` | The artists you follow, what each is checked for (`releases`, `concerts`, `merch`, `records`) and whether `muted`; whether the look runs on a schedule (`enabled`, `every` day or week), the concerts' `country`, how many notification `channels` take the news, and the `latest` news. |
 | `PATCH /api/v1/followed` | Turn the scheduled look on or off, every day or week: `{"enabled": true, "every": "week"}`. |
@@ -1045,6 +1337,18 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | `PUT /api/v1/files/settings` | Set the layout (AUTO, ARTIST_TITLE, ARTIST_ALBUM_TITLE, CUSTOM) and the patterns. |
 | `POST /api/v1/files/try` | Try patterns on a line from a file, without saving them. |
 
+**Playlist descriptions**
+
+| Call | What it does |
+|---|---|
+| `POST /api/v1/settings/descriptionSignature/remove` | Take "Synced with Trackhop" off the end of the descriptions of the playlists Trackhop wrote to (a background task, 202; the rest of each description stays) and turn the switch off. The switch itself is `descriptionSignature` in `PATCH /api/v1/settings` (`true` or `false`, shown by `GET /api/v1/settings`): on by default, the line goes after the text a description already has, once, and never where it would not fit. 409 while one still runs. |
+
+**Check for updates now**
+
+| Call | What it does |
+|---|---|
+| `POST /api/v1/updates/check` | Ask GitHub for the latest version now (the admin's), as Settings › Updates › Check now does: `answered`, `version`, `checkedAt`, and `latest` and `url` (null when there is no newer one). 409 while the check is off. |
+
 **Backups**
 
 | Call | What it does |
@@ -1060,8 +1364,17 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/settings` | The settings the page offers. |
-| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck. |
+| `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
+| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+
+**Updates**
+
+| Call | What it does |
+|---|---|
+| `GET /api/v1/updates` | Whether a new version is out and whether [one click](#update-with-one-click) can install it (the admin's): `version`, `docker` (this server runs in Docker), `check` (the twice-a-day check is on), `checkedAt`, `latest` and `url` (null when there is none), `updatedBy`, and `updater`: `url`, `tokenSet` (the token is never given back), `ready` (one click can update) and `askedAt`. |
+| `PUT /api/v1/updates/updater` | Set the updater you run beside Trackhop (Docker only): body `{"url": "http://trackhop-updater:8080", "token": "…"}`; a token left out keeps the one saved. Answers as `GET /api/v1/updates`. |
+| `DELETE /api/v1/updates/updater` | Forget the updater's address and token. |
+| `POST /api/v1/updates/now` | Ask the updater to update Trackhop now (Docker only): 202 as soon as it has taken the request, and Trackhop restarts in a moment. 409: this is not Docker, no updater is set up, or it is busy; 502: it cannot be reached, refuses the token or has no update call; 504: it did not answer in time. |
 
 **Notifications**
 
@@ -1199,17 +1512,72 @@ single tracks). Lidarr cannot send a token, so Tools › Missing on my server sh
 its own `key=`: it opens that call and nothing else, and changes when you make a new token. In
 Lidarr: *Settings › Import Lists › + › Custom List*, List URL that address.
 
-**Prometheus and Grafana.** `/api/v1/metrics` speaks Prometheus' text format; a scrape job with the
-token is enough:
+**Send to Lidarr (preview).** This is new: please check the result in Lidarr and [report any problem](https://github.com/xlollx/Trackhop/issues/new/choose).
+Instead of whole artists, Trackhop can tell your own Lidarr to look for just the
+album or single that holds each missing song: Tools › Missing on my server › *Send to Lidarr*, the same
+from `POST /api/v1/wanted/lidarr/send`, `trackhop wanted lidarr-send` and the MCP tool
+`send_missing_to_lidarr`. It is off until you save Lidarr's address and API key (the key is kept on
+this server like your other sign-ins, travels only in an encrypted backup, is never shown again and is
+only sent to the address it was saved with: a redirect is not followed, so an address that redirects, say
+from http to https, is refused with where it leads, and you save that one). Each song is looked up on MusicBrainz (about one a
+second, the answers kept); an artist Lidarr does not have is added with none of its albums, an artist
+it has is left exactly as it is, and only the album of the song is monitored and searched, once.
+Trackhop only passes the request on to your own Lidarr: what it does next is set up in Lidarr.
+*Show what would be sent* (`dryRun`) lists, per song, the album or single it would send, and changes nothing. With Lidarr's default
+*Standard* metadata profile, which leaves out Singles and EPs, a song whose single Lidarr does not
+have is sent as its album; choose a profile that allows singles to get the single itself. *Send
+automatically after each sync* sends only the songs a sync has just added to the list, in the
+background; the ones already missing are sent with the button. A song Lidarr could not take yet (it was
+still setting the artist up, or did not answer) is sent again after a later sync, at most once an hour.
+
+**Prometheus and Grafana.** `/api/v1/metrics` speaks Prometheus' text format: the syncs, whether each one's
+last run ended well, the runs that failed, the songs added and removed, the tracks not found, and when each sync and the last backup ran.
+The folder [`packaging/grafana`](https://github.com/xlollx/Trackhop/tree/main/packaging/grafana) has a
+Grafana dashboard for it, and a Compose file that starts Trackhop, Prometheus and Grafana together with
+the dashboard already in place:
+
+```sh
+git clone --depth 1 https://github.com/xlollx/Trackhop && cd Trackhop/packaging/grafana
+cp .env.example .env     # write two passwords in it (Trackhop's page, Grafana's admin user) and set TZ
+docker compose up -d     # Trackhop alone, for now
+```
+
+Make a token in **Tools › API** and save it as the file `secrets/trackhop-token` (in an editor, so that it
+stays out of your shell history). Then start the rest:
+
+```sh
+docker compose --profile monitoring up -d
+```
+
+Open `http://127.0.0.1:3000`, sign in as `admin` with the Grafana password from `.env`: the dashboard
+*Trackhop sync server* is the first page, and fills as the syncs run. A new token is only a new file:
+Prometheus reads it on every scrape. The folder's README also covers adding Prometheus and Grafana to a
+Trackhop you already run, and what to do when the *Server* tile says *Down*.
+
+With a Prometheus and a Grafana of your own, scrape the server with the token in a file, so that it is not
+in the configuration:
 
 ```yaml
 scrape_configs:
   - job_name: trackhop
     metrics_path: /api/v1/metrics
-    bearer_token: th_your_token
+    authorization:
+      credentials_file: /etc/prometheus/trackhop-token
     static_configs:
       - targets: ["trackhop:8080"]
 ```
+
+and in Grafana choose *Dashboards › New › Import*, upload `dashboards/trackhop-dashboard.json` from that
+folder and pick your Prometheus.
+
+**Statistics without Grafana.** Tools › Statistics charts your runs over time (ended well or
+failed), the tracks added and removed, the share not found, the syncs that fail most and the last
+backup. It reads the run history Trackhop keeps for this: `run-history.json` in the data folder
+(each person's own on a shared server), a year at most, never sent anywhere. A run's numbers there
+are the metrics' own: `added`, `removed`, `notFound` and `sourceTracks` are what
+`trackhop_sync_last_added`, `_last_removed`, `_last_not_found` and `_source_tracks` give after it.
+After a run with nothing to do, or one that failed before reading its source, those last two read 0,
+while the page's "not found now" keeps each sync's latest run that did read it. The same numbers: `GET /api/v1/statistics`, `trackhop statistics`, or the MCP tool `get_sync_statistics`.
 
 **Playlists and tracks.** A Home Assistant button that adds the song playing in the kitchen to a
 playlist, or a script that collects the songs a radio played:

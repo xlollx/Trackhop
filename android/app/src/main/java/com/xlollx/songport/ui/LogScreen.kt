@@ -137,20 +137,22 @@ private fun LogList(data: StoreData, snackbar: SnackbarHostState, onResolve: (St
                 // Apre una nuova issue su GitHub gia' compilata con il rapporto: l'utente la legge,
                 // toglie quel che vuole e la invia con il proprio account. Nulla parte da solo.
                 LogAction(Icons.Filled.BugReport, stringResource(R.string.report_issue)) {
-                    val full = Diagnostics.report(ctx)
-                    // A link carries only so much: the summary and the newest log lines go in it,
-                    // the whole report to the clipboard, to paste when it doesn't fit.
-                    val fits = Diagnostics.forLink(full, 5500)
-                    val note = if (fits.length < full.length) {
-                        runCatching {
-                            (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
-                                .setPrimaryClip(android.content.ClipData.newPlainText("Trackhop report", full))
-                        }
-                        "\n\n<!-- The full report is in your clipboard: paste it below if you like. -->\n"
-                    } else ""
-                    val url = "https://github.com/xlollx/Trackhop/issues/new?title=" + Uri.encode("[Sync error] ") +
-                        "&body=" + Uri.encode("<!-- Describe what you were doing. Remove anything you prefer not to share. -->\n\n```\n$fits\n```$note")
-                    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                    exportScope.launch {
+                        val full = withContext(Dispatchers.IO) { Diagnostics.report(ctx) }
+                        // A link carries only so much: the summary and the newest log lines go in it,
+                        // the whole report to the clipboard, to paste when it doesn't fit.
+                        val fits = Diagnostics.forLink(full, 5500)
+                        val note = if (fits.length < full.length) {
+                            runCatching {
+                                (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                                    .setPrimaryClip(android.content.ClipData.newPlainText("Trackhop report", full))
+                            }
+                            "\n\n<!-- The full report is in your clipboard: paste it below if you like. -->\n"
+                        } else ""
+                        val url = "https://github.com/xlollx/Trackhop/issues/new?title=" + Uri.encode("[Sync error] ") +
+                            "&body=" + Uri.encode("<!-- Describe what you were doing. Issues are public: read the text below first. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay. -->\n\n```\n$fits\n```$note")
+                        runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                    }
                 }
                 // The whole log, or the part of it a time span holds, as a text file: nothing cut.
                 LogAction(Icons.Filled.SaveAlt, stringResource(R.string.diag_export)) { exportOpen = true }
@@ -195,7 +197,10 @@ private fun ReportRow(r: SyncReport, job: SyncJob?, snackbar: SnackbarHostState,
     val scope = rememberCoroutineScope()
     var restoring by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
-    val hasDetails = r.unmatched.isNotEmpty()
+    // The songs not found, and those the target found and refused when added: listed apart, with its answer.
+    val refused = r.refusedTracks
+    val refusedBy = job?.let { Providers.byId(it.target.provider)?.label(ctx) ?: it.target.provider }
+    val hasDetails = r.unmatched.isNotEmpty() || (refused.isNotEmpty() && refusedBy != null)
     // A sync into "File" lands in the app's private folder: offer to save it as a real document.
     val fileTarget = job?.takeIf { it.target.provider == LocalFilesProvider.serviceId }?.target?.playlistId
     val canSave = r.ok && fileTarget != null
@@ -240,9 +245,16 @@ private fun ReportRow(r: SyncReport, job: SyncJob?, snackbar: SnackbarHostState,
                 if (expanded && hasDetails) {
                     Spacer(Modifier.height(8.dp))
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(stringResource(R.string.log_unmatched_title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 2.dp))
-                        r.unmatched.take(5).forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                        if (r.unmatched.size > 5) Text(stringResource(R.string.preview_more, r.unmatched.size - 5), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (r.unmatched.isNotEmpty()) {
+                            Text(stringResource(R.string.log_unmatched_title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 2.dp))
+                            r.unmatched.take(5).forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            if (r.unmatched.size > 5) Text(stringResource(R.string.preview_more, r.unmatched.size - 5), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (refused.isNotEmpty() && refusedBy != null) {
+                            Text(stringResource(R.string.review_section_refused, refusedBy, refused.size), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = if (r.unmatched.isNotEmpty()) 6.dp else 0.dp, bottom = 2.dp))
+                            refused.take(5).forEach { t -> Text("• $t: ${r.rejected[t.id].orEmpty()}", style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                            if (refused.size > 5) Text(stringResource(R.string.preview_more, refused.size - 5), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
                 val canRestore = job != null && r.removedTracks.isNotEmpty()
@@ -330,6 +342,9 @@ private fun ExportLogDialog(title: Int = R.string.diag_export_title, body: Int? 
                     Text(stringResource(it), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(8.dp))
                 }
+                // What is taken out and what can stay: reports end up on public pages.
+                Text(stringResource(R.string.diag_read_first), style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(8.dp))
                 ranges.forEach { (label, span) ->
                     TextButton(onClick = { onPick(span) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(label), modifier = Modifier.fillMaxWidth()) }
                 }

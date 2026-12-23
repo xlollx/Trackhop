@@ -43,16 +43,17 @@ import com.xlollx.songport.R
 import com.xlollx.songport.model.SyncReport
 
 /**
- * How a coloured sync wears its colour on its card: chosen in Settings, and per sync in the editor.
- * [reach] is how far in from the card's leading edge it draws (see [cardAccent]).
+ * A band of a sync's colour along a card's leading edge: Satin's anodised strip ([CLASSIC]) and the
+ * home-screen widgets' cards, which keep the band stored in Settings and on each sync (chosen there by
+ * earlier versions). [reach] is how far in from the card's leading edge it draws (see [cardAccent]).
  */
-enum class CardAccent(val key: String, val label: Int, val reach: Dp) {
-    CLASSIC("classic", R.string.accent_classic, ACCENT_BAND),
-    FADE("fade", R.string.accent_fade, ACCENT_BAND),
-    OUTLINE("outline", R.string.accent_outline, 2.dp),
-    CRESCENT("crescent", R.string.accent_crescent, 8.dp), // TileAccent.of(CRESCENT): it peaks at its width
-    PILL("pill", R.string.accent_pill, PILL_INSET + PILL_WIDTH),
-    WASH("wash", R.string.accent_wash, 0.dp);
+enum class CardAccent(val key: String, val reach: Dp) {
+    CLASSIC("classic", ACCENT_BAND),
+    FADE("fade", ACCENT_BAND),
+    OUTLINE("outline", 2.dp),
+    CRESCENT("crescent", 8.dp), // TileAccent.of(CRESCENT): it peaks at its width
+    PILL("pill", PILL_INSET + PILL_WIDTH),
+    WASH("wash", 0.dp);
 
     /**
      * The card's padding on the leading side: its usual [base], or more when the accent reaches
@@ -240,22 +241,18 @@ fun RunHistory(history: List<SyncReport>, style: RunHistoryStyle, ink: Color, la
 }
 
 /**
- * The card menu's "Style": the sync's colour and how its card wears it, with a small preview of the
- * card as it will look, and the colour's name (its label). Saved together; the style choice and the
- * name show only for a coloured sync. [onSave] gets what the picker holds (see [JobColorPicker]),
- * the style, the name for that colour and, for a saved label given another colour, the new colour.
+ * The card menu's "Style": the sync's colour, with a small preview of the card as it will look in the
+ * current style, and the colour's name (its label), shown only for a coloured sync. [onSave] gets what
+ * the picker holds (see [JobColorPicker]), the name for that colour and, for a saved label given
+ * another colour, the new colour.
  */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun JobStyleDialog(
-    name: String, pick: String?, accentStyle: String?, settingsAccent: String, labels: List<com.xlollx.songport.model.Label>,
+    name: String, pick: String?, labels: List<com.xlollx.songport.model.Label>,
     onDismiss: () -> Unit,
-    routeGlow: Boolean? = null, settingsGlow: String = "plain", sourceBrand: Long? = null, targetBrand: Long? = null,
-    onSave: (String?, String?, String, String?, Boolean?) -> Unit,
+    onSave: (String?, String, String?) -> Unit,
 ) {
-    var rg by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(routeGlow) }
     var p by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(pick) }
-    var st by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(accentStyle) }
     fun nameOf(x: String?) = labels.firstOrNull { it.id == x }?.name.orEmpty()
     var labelName by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(nameOf(pick)) }
     // A saved label given another colour here: every sync wearing it follows on Save.
@@ -270,10 +267,7 @@ fun JobStyleDialog(
             colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = jobContainer(c)),
         ) {
             androidx.compose.foundation.layout.Column(
-                CardAccent.resolve(st, settingsAccent).let { a ->
-                    Modifier.then(if (routeGlowOn(rg, c == null, settingsGlow)) Modifier.routeGlow(sourceBrand, targetBrand, LocalAppDark.current) else Modifier)
-                        .cardAccent(a, jobAccent(c)).padding(start = a.startPadding(20.dp, jobAccent(c)), end = 20.dp, top = 16.dp, bottom = 16.dp)
-                },
+                Modifier.syncSurface(c).padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -303,26 +297,10 @@ fun JobStyleDialog(
             if (saved != null) androidx.compose.material3.TextButton(onClick = { recolorOpen = true }) {
                 Text(androidx.compose.ui.res.stringResource(R.string.label_change_color))
             }
-            Text(androidx.compose.ui.res.stringResource(R.string.job_accent_style), style = MaterialTheme.typography.labelLarge)
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.FilterChip(st == null, onClick = { st = null }, label = { Text(androidx.compose.ui.res.stringResource(R.string.accent_default)) })
-                CardAccent.entries.forEach { a ->
-                    androidx.compose.material3.FilterChip(st == a.key, onClick = { st = a.key }, label = { Text(androidx.compose.ui.res.stringResource(a.label)) })
-                }
-            }
-        }
-        // The route's glow, for this card: as in Settings, or on or off whatever Settings say.
-        Text(androidx.compose.ui.res.stringResource(R.string.job_route_glow), style = MaterialTheme.typography.labelLarge)
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // What Settings would give this card, said on the chip, so the choice is never a guess.
-            val inherited = androidx.compose.ui.res.stringResource(if (routeGlowOn(null, c == null, settingsGlow)) R.string.route_glow_on else R.string.route_glow_off)
-            androidx.compose.material3.FilterChip(rg == null, onClick = { rg = null }, label = { Text(androidx.compose.ui.res.stringResource(R.string.accent_default) + " · " + inherited, maxLines = 1) })
-            androidx.compose.material3.FilterChip(rg == true, onClick = { rg = true }, label = { Text(androidx.compose.ui.res.stringResource(R.string.route_glow_on)) })
-            androidx.compose.material3.FilterChip(rg == false, onClick = { rg = false }, label = { Text(androidx.compose.ui.res.stringResource(R.string.route_glow_off)) })
         }
     }
     val title: @Composable () -> Unit = { Text(androidx.compose.ui.res.stringResource(R.string.job_style)) }
-    val save = { onSave(p, st, labelName, recolor.takeIf { saved != null }, rg); onDismiss() }
+    val save = { onSave(p, labelName, recolor.takeIf { saved != null }); onDismiss() }
     val buttons: @Composable () -> Unit = {
         androidx.compose.material3.TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(R.string.cancel)) }
         androidx.compose.material3.TextButton(onClick = save) { Text(androidx.compose.ui.res.stringResource(R.string.save)) }
@@ -409,39 +387,10 @@ fun CardSizePreview(cardSize: CardSize) {
     }
 }
 
-/**
- * The default look of a tile with no colour of its own: a soft glow of the source's brand colour in
- * the corner of the logos and one of the target's in the opposite corner, the middle left plain, so
- * the route reads at a glance without the two colours mixing into a muddy one. Nothing when a
- * service has no brand colour,.
- */
-/** Whether a card glows: its own choice ([own]) first, else Settings' [mode] ("plain": only a card with no colour, "all", "off"). */
-fun routeGlowOn(own: Boolean?, plain: Boolean, mode: String): Boolean = own ?: when (mode) {
-    "all" -> true
-    "off" -> false
-    else -> plain
-}
-
-fun Modifier.routeGlow(source: Long?, target: Long?, dark: Boolean): Modifier =
-    if ((source == null && target == null)) this else drawBehind {
-        val alpha = if (dark) 0.26f else 0.16f
-        val rtl = layoutDirection == LayoutDirection.Rtl
-        val radius = size.maxDimension * 0.75f
-        fun glow(argb: Long?, x: Float, y: Float) {
-            val c = Color(argb ?: return)
-            drawRect(Brush.radialGradient(listOf(c.copy(alpha = alpha), Color.Transparent), center = Offset(x, y), radius = radius))
-        }
-        val start = if (rtl) size.width else 0f
-        val end = if (rtl) 0f else size.width
-        glow(source, start, 0f)
-        glow(target, end, size.height)
-    }
-
 // ---- Small pictures of the card options, beside each choice in Settings › Card style. Decorative.
 
 private val SAMPLE_COLOUR = Color(0xFF9C6ADE)
 private val SAMPLE_SOURCE = Color(0xFF1DB954)
-private val SAMPLE_TARGET = Color(0xFFFF3B30)
 
 /** A sample card: its background, a logo and two lines of text, then [extra] drawn over it. */
 @Composable
@@ -456,34 +405,6 @@ private fun MiniCard(width: Dp = 46.dp, extra: androidx.compose.ui.graphics.draw
         drawCircle(SAMPLE_SOURCE, radius = 3 * px, center = Offset(11 * px, 9 * px))
         drawRoundRect(ink, Offset(17 * px, 7.5f * px), Size(size.width - 22 * px, 3 * px), CornerRadius(px))
         drawRoundRect(ink, Offset(8 * px, 18 * px), Size(size.width * 0.5f, 2.5f * px), CornerRadius(px))
-    }
-}
-
-/** How a coloured card wears its colour ([CardAccent]). */
-@Composable
-fun AccentPreview(accent: CardAccent) = MiniCard { px ->
-    val c = SAMPLE_COLOUR
-    when (accent) {
-        CardAccent.CLASSIC -> drawRect(c, Offset.Zero, Size(4 * px, size.height))
-        CardAccent.FADE -> drawRect(Brush.horizontalGradient(listOf(c, Color.Transparent), endX = 16 * px), Offset.Zero, Size(16 * px, size.height))
-        CardAccent.OUTLINE -> drawRoundRect(c, cornerRadius = CornerRadius(6 * px), style = Stroke(1.5f * px))
-        CardAccent.CRESCENT -> drawOval(c, Offset(-6 * px, 2 * px), Size(9 * px, size.height - 4 * px))
-        CardAccent.PILL -> drawRoundRect(c, Offset(2.5f * px, 5 * px), Size(2.5f * px, size.height - 10 * px), CornerRadius(2 * px))
-        CardAccent.WASH -> drawRect(c.copy(alpha = 0.28f))
-    }
-}
-
-/** Which cards glow with the two services' colours: a coloured card and a plain one, as [mode] treats them. */
-@Composable
-fun RouteGlowPreview(mode: String) = androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-    listOf(true, false).forEach { coloured ->
-        MiniCard(width = 30.dp) { px ->
-            if (coloured) drawRect(SAMPLE_COLOUR, Offset.Zero, Size(3 * px, size.height))
-            if (routeGlowOn(null, plain = !coloured, mode = mode)) {
-                drawRect(Brush.radialGradient(listOf(SAMPLE_SOURCE.copy(alpha = 0.5f), Color.Transparent), Offset.Zero, size.minDimension))
-                drawRect(Brush.radialGradient(listOf(SAMPLE_TARGET.copy(alpha = 0.5f), Color.Transparent), Offset(size.width, size.height), size.minDimension))
-            }
-        }
     }
 }
 

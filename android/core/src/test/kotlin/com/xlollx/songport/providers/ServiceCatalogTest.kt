@@ -106,4 +106,61 @@ class ServiceCatalogTest {
         assertNull(ServiceCatalog.reason(ChartsProvider, ServiceCatalog.Role.SOURCE))
         assertNull(ServiceCatalog.reason(SpotifyProvider(), ServiceCatalog.Role.TARGET))
     }
+    // The two-step chooser: the cards' counts, the whole list of one kind, connected first, recent accounts.
+
+    @Test fun eachCardCountsItsRowsAndAnEmptyCategoryHasNoCard() {
+        val counts = ServiceCatalog.counts(families)
+        assertEquals(ServiceCatalog.categories(families), counts.keys.toList())
+        assertEquals(5, counts[Category.STREAMING])
+        assertEquals(9, counts[Category.SERVER])
+        assertEquals(2, counts[Category.LISTENING])
+        assertEquals(4, counts[Category.REGIONAL])
+        assertFalse(Category.GAMES in counts)
+        // Every row is on one card.
+        assertEquals(families.size, counts.values.sum())
+        // Fewer services (the Play build): fewer on the cards, never a fixed number.
+        val play = ServiceCatalog.families(listOf(SpotifyProvider(), JellyfinProvider(), PlexProvider()))
+        assertEquals(mapOf(Category.STREAMING to 1, Category.SERVER to 2), ServiceCatalog.counts(play))
+    }
+
+    @Test fun aCategoryShowsAllItsRowsAndAllIsAToZ() {
+        // No "Show all" any more: the whole category, in display order.
+        assertEquals(9, ServiceCatalog.rows(families, Category.SERVER).size)
+        assertEquals(names(families.filter { it.category == Category.STREAMING }), names(ServiceCatalog.rows(families, Category.STREAMING)))
+        // All: every row, by name, case aside.
+        val all = names(ServiceCatalog.rows(families, null, ServiceCatalog.nameOrder(java.util.Locale.ENGLISH)))
+        assertEquals(families.size, all.size)
+        assertEquals("Anghami", all.first())
+        assertTrue(all.indexOf("Apple Music") < all.indexOf("Deezer"))
+        assertTrue("TIDAL among the T's, not after the lower case", all.indexOf("TIDAL") < all.indexOf("YouTube Music"))
+    }
+
+    @Test fun theConnectedComeFirstEachKeepingItsOrder() {
+        val streaming = ServiceCatalog.rows(families, Category.STREAMING)
+        val (connected, rest) = ServiceCatalog.splitConnected(streaming, setOf("tidal", "spotify", "plex"))
+        assertEquals(listOf("Spotify", "TIDAL"), names(connected))
+        assertEquals(listOf("Apple Music", "YouTube Music", "Deezer"), names(rest))
+        // Nothing connected: everything in the second list.
+        assertEquals(streaming.size, ServiceCatalog.splitConnected(streaming, emptySet()).second.size)
+    }
+
+    @Test fun theSearchOfAStepStaysInItsCategory() {
+        assertEquals(listOf("Plex"), names(ServiceCatalog.searchIn(families, Category.SERVER, "plexamp")))
+        assertTrue(ServiceCatalog.searchIn(families, Category.STREAMING, "plex").isEmpty())
+        // All finds it too; nothing typed is the whole list.
+        assertEquals(listOf("Plex"), names(ServiceCatalog.searchIn(families, null, "plexamp")))
+        assertEquals(9, ServiceCatalog.searchIn(families, Category.SERVER, "  ").size)
+    }
+
+    @Test fun recentAccountsAreTheOnesLastUsedInASync() {
+        fun job(id: String, src: String, dst: String, at: Long) = com.xlollx.songport.model.SyncJob(
+            id, id, com.xlollx.songport.model.PlaylistRef(src), com.xlollx.songport.model.PlaylistRef(dst), lastRunEpoch = at,
+        )
+        val used = ServiceCatalog.lastUsed(listOf(job("a", "spotify", "ytm", 100), job("b", "deezer", "spotify", 300), job("c", "tidal", "plex", 0)))
+        assertEquals(mapOf("spotify" to 300L, "ytm" to 100L, "deezer" to 300L), used)
+        // Most recent first; never used (or never run) after, in the order given.
+        val ids = listOf("plex", "ytm", "csv", "spotify", "tidal")
+        assertEquals(listOf("spotify", "ytm", "plex", "csv", "tidal"), ServiceCatalog.recent(ids, used) { it })
+        assertEquals(ids, ServiceCatalog.recent(ids, emptyMap()) { it })
+    }
 }

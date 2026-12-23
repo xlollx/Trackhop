@@ -8,8 +8,12 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.AuthMode
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.KeyValues
+import com.xlollx.songport.providers.LikedCount
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Offer
 import com.xlollx.songport.sync.Matcher
+import com.xlollx.songport.sync.OtherEditions
+import com.xlollx.songport.sync.TrackLinks
 import com.xlollx.songport.ytmbridge.BridgeException
 import com.xlollx.songport.ytmbridge.QobuzWebClient
 import com.xlollx.songport.ytmbridge.TrackDto
@@ -83,8 +87,54 @@ class QobuzWebServerProvider(override val slot: String = "") : CookieConnector {
     override suspend fun playlists(ctx: Env): List<Playlist> =
         io(ctx) { c -> c.playlists().map { Playlist(it.id, it.name, it.count, ownedByMe = it.owned, description = it.description, imageUrl = it.image) } }.logged(ctx, this, "playlists")
 
-    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> =
-        io(ctx) { c -> (if (playlistId == MusicProvider.LIKED_ID) c.liked() else c.tracks(playlistId)).map { toTrack(it) } }
+    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = io(ctx) { c ->
+        if (playlistId != MusicProvider.LIKED_ID) return@io c.tracks(playlistId).map { toTrack(it) }
+        val f = c.favourites()
+        val skipped = f.skipped.map { toTrack(it) }
+        likedRead = f.total?.let { LikedCount(it, skipped) }
+        if (skipped.isNotEmpty()) ctx.log(id, "Liked songs: ${skipped.size} ${if (skipped.size == 1) "favourite" else "favourites"} not readable on Qobuz " +
+            "(no id or no title), left out: " + skipped.take(10).joinToString("; ") { LikedCount.named(it) } + if (skipped.size > 10) "; …" else "")
+        f.tracks.map { toTrack(it) }
+    }
+
+    /** What the last listing of the favourites counted ([tracks]); null before one, or when Qobuz gave no total. */
+    @Volatile private var likedRead: LikedCount? = null
+
+    override suspend fun likedCount(ctx: Env): LikedCount? = likedRead
+
+    /**
+     * Qobuz's word now on a favourite gone from the list, by its own lookup ([QobuzWebClient.offer]):
+     * still streamed, it was unliked; no longer streamed or found, it is no unlike. A failure carries
+     * Qobuz's HTTP status as its code: a session ended, a limit or Qobuz down ends a sync's lookups.
+     */
+    override suspend fun offer(ctx: Env, trackId: String): Offer? = io(ctx) { c ->
+        val o = try {
+            c.offer(trackId)
+        } catch (e: QobuzWebClient.Failed) {
+            throw ProviderException("$displayName: ${e.message}", e, e.status)
+        }
+        when (o) {
+            QobuzWebClient.Offered.PLAYABLE -> Offer.PLAYABLE
+            QobuzWebClient.Offered.UNAVAILABLE -> Offer.UNAVAILABLE
+            QobuzWebClient.Offered.UNKNOWN -> Offer.UNKNOWN
+        }
+    }
+
+    /** As in the app: the ids of a refused addition looked up, those Qobuz no longer offers searched again. */
+    override val checksIdsAtWrite: Boolean get() = true
+
+    override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String>? = lostByOffer(ctx, ids)
+
+    /** As in the app: [OtherEditions] from [QobuzWebClient.editions], each picked album read with [QobuzWebClient.album]. */
+    override suspend fun otherEditions(ctx: Env, source: Track, lostId: String): OtherEditions.Found {
+        val q = OtherEditions.query(source) ?: return OtherEditions.Found(emptyList(), "no album on the song")
+        val e = io(ctx) { c -> c.editions(q, lostId) }
+        return OtherEditions.songs(source, e.albums.map { toTrack(it).copy(kind = Track.KIND_ALBUM) }, e.said, e.own) { id -> albumTracks(ctx, id) }
+    }
+
+    override fun albumLink(text: String): String? = TrackLinks.qobuzAlbum(text)
+
+    override suspend fun albumTracks(ctx: Env, albumId: String): List<Track> = io(ctx) { c -> c.album(albumId).map { toTrack(it) } }
 
     /** Reads only until the tracks turn up, from the end of the playlist where a sync adds them. */
     override suspend fun findEntries(ctx: Env, playlistId: String, tracks: List<Track>, seen: (List<Track>) -> Unit): List<Track> {
@@ -114,7 +164,12 @@ class QobuzWebServerProvider(override val slot: String = "") : CookieConnector {
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         if (tracks.isEmpty()) return
-        io(ctx) { c -> if (playlistId == MusicProvider.LIKED_ID) c.like(tracks.map { it.id }, on = true) else c.add(playlistId, tracks.map { it.id }) }
+        try {
+            io(ctx) { c -> if (playlistId == MusicProvider.LIKED_ID) c.like(tracks.map { it.id }, on = true) else c.add(playlistId, tracks.map { it.id }) }
+        } catch (e: ProviderException) {
+            // Qobuz's refusal of a track it does not offer, said in words the user reads.
+            if (OtherEditions.notOffered(e.message)) throw ProviderException(ctx.text("qobuz_not_offered"), e, e.code) else throw e
+        }
     }
 
     /** Entries go by a lasting id (or the track's own): one read a few minutes ago names the same entry, or none. */

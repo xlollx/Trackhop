@@ -1,0 +1,1 @@
+Trackhop 2.4.2. Poprawki: gdy serwis wyda album ponownie pod nowymi identyfikatorami, jego utwory są wyszukiwane ponownie i dodawane, zamiast zatrzymywać synchronizację błędem.

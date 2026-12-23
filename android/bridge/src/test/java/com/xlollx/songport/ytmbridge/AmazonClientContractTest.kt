@@ -404,21 +404,37 @@ class AmazonClientContractTest {
     private val removed = """{"data":{"removeTracks":{"id":"PL1"}}}"""
 
     @Test fun aRemovalIsCheckedAgainstThePlaylistAndAnEntryStillListedIsReported() {
-        AmazonClient.removePauseMs = 0
+        AmazonClient.removePauseMs = 0; AmazonClient.settleMs = listOf(0L, 0L)
         val logs = ArrayList<String>()
         BridgeNet.logSink = { tag, m -> logs += "[$tag] $m" }
         try {
             answer(removed)
-            // Listed again with the same cursor: removing did nothing.
-            answer(listing("0:u0" to node(0), "1:u1" to node(1, "Stuck")))
+            // Listed again with the same cursor, every time it is read: removing did nothing.
+            repeat(3) { answer(listing("0:u0" to node(0), "1:u1" to node(1, "Stuck"))) }
             val kept = amazon.removeEntries("PL1", listOf("B0ASIN0001"), listOf("1:u1"))
             assertEquals(setOf("B0ASIN0001"), kept)
             assertEquals("1:u1", call(0).json()["variables"]["cursor"].str)
             assertEquals("playlistDetail", call(1).json()["operationName"].str)
-            assertEquals(2, BridgeMock.calls.size)
+            assertEquals(4, BridgeMock.calls.size)
             val line = logs.single { it.contains("still listed:") }
             assertTrue(line, line.contains("1 of 1 entries still listed: Main 1 – Stuck (removed with cursor index 1, now cursor index 1 at position 1)"))
             assertTrue(line, !line.contains("B0ASIN0001"))
+        } finally { BridgeNet.logSink = null }
+    }
+
+    /** Log of 23/12/2026: five songs "still listed" right after they were removed, and gone ten seconds later. */
+    @Test fun aListingThatIsLateIsReadAgainBeforeAnythingIsSaidToHaveStayed() {
+        AmazonClient.removePauseMs = 0; AmazonClient.settleMs = listOf(0L, 0L)
+        val logs = ArrayList<String>()
+        BridgeNet.logSink = { tag, m -> logs += "[$tag] $m" }
+        try {
+            answer(removed)
+            answer(listing("0:u0" to node(0), "1:u1" to node(1, "Late")))
+            answer(listing("0:u0" to node(0)))
+            assertTrue(amazon.removeEntries("PL1", listOf("B0ASIN0001"), listOf("1:u1")).isEmpty())
+            // Removed once, read twice, and nothing said about it.
+            assertEquals(3, BridgeMock.calls.size)
+            assertTrue(logs.toString(), logs.none { it.contains("still listed") })
         } finally { BridgeNet.logSink = null }
     }
 
@@ -445,6 +461,43 @@ class AmazonClientContractTest {
         assertEquals("5:u5", call(0).json()["variables"]["cursor"].str)
         assertEquals("2:u2", call(1).json()["variables"]["cursor"].str)
         assertEquals(3, BridgeMock.calls.size)
+    }
+
+    // ---- Report of 22/12/2026: "removeTrackFromPlaylist is no longer known", every removal refused.
+
+    private val unknown = """{"errors":[{"message":"PersistedQueryNotFound","extensions":{"code":"PERSISTED_QUERY_NOT_FOUND"}}]}"""
+
+    @Test fun aRemovalAmazonNoLongerKnowsGoesWithThePlayersNewOne() {
+        AmazonClient.removePauseMs = 0
+        answer(unknown)                                  // the October hash
+        answer(removed); answer(removed)                 // removeTracks, by hash
+        answer(listing("0:u0" to node(0)))
+        val kept = amazon.removeEntries("PL1", listOf("B0ASIN0002", "B0ASIN0005"), listOf("2:u2", "5:u5"))
+        assertTrue(kept.toString(), kept.isEmpty())
+        assertEquals("removeTrackFromPlaylist", call(0).json()["operationName"].str)
+        val first = call(1).json()
+        assertEquals("removeTracks", first["operationName"].str)
+        assertEquals(AmazonQueries.REMOVE_TRACKS_HASH, first["extensions"]["persistedQuery"]["sha256Hash"].str)
+        assertEquals("PL1", first["variables"]["playlistId"].str)
+        // The entry's id alone, without the index; highest index first, as before.
+        assertEquals(listOf("u5"), first["variables"]["entryIds"].arr.map { it.str })
+        // The next entry does not ask the old one again.
+        assertEquals("removeTracks", call(2).json()["operationName"].str)
+        assertEquals(listOf("u2"), call(2).json()["variables"]["entryIds"].arr.map { it.str })
+        assertEquals(4, BridgeMock.calls.size)
+    }
+
+    @Test fun theNewRemovalIsSentWithItsTextWhenAmazonDoesNotKnowItEither() {
+        answer(unknown); answer(unknown); answer(removed)
+        amazon.removeTrack("PL1", "3:u3")
+        val last = call(2).json()
+        assertEquals(AmazonQueries.REMOVE_TRACKS, last["query"].str)
+        assertEquals(listOf("u3"), last["variables"]["entryIds"].arr.map { it.str })
+    }
+
+    @Test fun theNewRemovalsHashIsItsTexts() {
+        val sha = java.security.MessageDigest.getInstance("SHA-256").digest(AmazonQueries.REMOVE_TRACKS.toByteArray()).joinToString("") { "%02x".format(it) }
+        assertEquals(AmazonQueries.REMOVE_TRACKS_HASH, sha)
     }
 
     @Test fun aWellFormedListingThatMatchesTheLibraryLogsNothing() {
@@ -693,6 +746,196 @@ class AmazonClientContractTest {
         val refused = BridgeCore.call(app, "amazon.add", artists, android.os.Bundle().apply { putStringArray("ids", arrayOf("B0ART00024")) })
         assertTrue(refused.getString("error")!!.contains("did not follow 1 of 1 artists"))
         assertEquals(5, BridgeMock.calls.size)
+    }
+
+    // ---- the heart (23/12/2026): addTrackToPlaylist answers SERVICE_ERROR for the playlist of liked songs, and
+    // LikedAlbumsPage and LibraryArtistsPage are no longer known by November's hashes.
+
+    private val myLikes = "0a1b2c3d4e5f60718293a4b5c6d7e8f9"
+    private fun heart(id: String, state: String?) = """{"data":{"setTrackLikeState":{"track":{"__typename":"Track","id":"$id","uri":"amzn:track:$id",
+        "likesContext":${state?.let { """{"state":"$it","__typename":"LikesContext"}""" } ?: "null"}},"__typename":"SetTrackLikeStateResponse"}}}"""
+    private fun heartRefused(code: String) = """{"data":{"setTrackLikeState":null},"errors":[{"message":"No","extensions":{"code":"$code"}}]}"""
+    private fun like(vararg ids: String, partial: Boolean = true) = BridgeCore.call(app, "amazon.add", myLikes, android.os.Bundle().apply {
+        putStringArray("ids", arrayOf(*ids)); putStringArray("titles", ids.map { "Song $it" }.toTypedArray()); putBoolean("partial", partial)
+    })
+    private fun hashOf(i: Int) = call(i).json()["extensions"]["persistedQuery"]["sha256Hash"].str
+
+    @Before fun quickHearts() { AmazonClient.likePauseMs = 0; AmazonClient.settleMs = listOf(0L, 0L) }
+
+    @Test fun theLikesPlaylistIsToldByItsIdAsThePlayerDoes() {
+        assertTrue(AmazonClient.isMyLikes(myLikes))
+        for (other in listOf("0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9", "B0ASIN0001", BridgeCore.ALBUMS, "PL1", null)) assertEquals(false, AmazonClient.isMyLikes(other))
+    }
+
+    @Test fun aSongGoesIntoTheLikesPlaylistWithItsHeartOnly() {
+        // Liked already or not, Amazon answers the same: both are done.
+        answer(heart("B0ASIN0001", "LIKE")); answer(heart("B0ASIN0002", "LIKE"))
+        val b = like("B0ASIN0001", "B0ASIN0002")
+        assertEquals(null, b.getString("error"))
+        for (k in listOf("duplicates", "refused", "notAdded")) assertEquals(k, 0, b.getStringArray(k)!!.size)
+        assertEquals(listOf("likeTrack", "likeTrack"), (0..1).map { call(it).json()["operationName"].str })
+        assertEquals(AmazonQueries.LIKE_TRACK_HASH, hashOf(0))
+        val v = call(1).json()["variables"]
+        assertEquals("B0ASIN0002", v["trackId"].str)
+        assertEquals("LIKE", v["likeState"].str)
+        assertEquals("true", v["isAuthenticated"].toString())
+        assertEquals(2, BridgeMock.calls.size)
+        // A playlist of the user's own is added to as ever.
+        answer("""{"data":{"appendTracks":{"id":"PL1"}}}""")
+        BridgeCore.call(app, "amazon.add", "PL1", android.os.Bundle().apply { putStringArray("ids", arrayOf("B0ASIN0001")) })
+        assertEquals("addTrackToPlaylist", call(2).json()["operationName"].str)
+    }
+
+    @Test fun theHeartsTextGoesOnceAmazonForgetsItsHash() {
+        answer(unknown); answer(heart("B0ASIN0001", "LIKE"))
+        assertEquals(null, like("B0ASIN0001").getString("error"))
+        assertEquals(null, call(0).json()["query"].str)
+        assertEquals(AmazonQueries.LIKE_TRACK, call(1).json()["query"].str)
+        assertEquals(2, BridgeMock.calls.size)
+    }
+
+    @Test fun aSongAmazonRefusesIsNamedAndTheOthersAreLiked() {
+        answer(heart("B0ASIN0001", "LIKE")); answer(heartRefused("NOT_FOUND"), 294); answer(heart("B0ASIN0003", "LIKE"))
+        val b = like("B0ASIN0001", "B0ASIN0002", "B0ASIN0003")
+        assertEquals(null, b.getString("error"))
+        assertEquals(listOf("B0ASIN0002"), b.getStringArray("refused")!!.toList())
+        assertEquals(listOf("Amazon Music did not like \"Song B0ASIN0002\" (NOT_FOUND)"), b.getStringArray("refusedWhy")!!.toList())
+        // An app older than this answer is told with an error: never counted as added.
+        answer(heartRefused("NOT_FOUND"), 294)
+        assertTrue(like("B0ASIN0002", partial = false).getString("error")!!.contains("NOT_FOUND"))
+    }
+
+    @Test fun refusedFromTheFirstSongOnLikingStops() {
+        repeat(8) { answer(heartRefused("SERVICE_ERROR"), 294) }
+        assertEquals("Amazon Music did not like \"Song B0ASIN0005\" (SERVICE_ERROR)", like(*(1..8).map { "B0ASIN000$it" }.toTypedArray()).getString("error"))
+        assertEquals(5, BridgeMock.calls.size)
+    }
+
+    @Test fun aLimitStopsLikingAtOnceAndKeepsWhatWasDone() {
+        for (limit in listOf("too many requests" to 429, heartRefused("TOO_MANY_REQUESTS") to 294, heartRefused("THROTTLED") to 200)) {
+            BridgeMock.calls.clear()
+            answer(heart("B0ASIN0001", "LIKE")); answer(limit.first, limit.second)
+            val b = like("B0ASIN0001", "B0ASIN0002", "B0ASIN0003")
+            assertEquals(null, b.getString("error"))
+            assertEquals(listOf("B0ASIN0002", "B0ASIN0003"), b.getStringArray("notAdded")!!.toList())
+            assertTrue(b.getString("notAddedWhy")!!.startsWith("Amazon Music"))
+            assertEquals(2, BridgeMock.calls.size)
+        }
+    }
+
+    @Test fun aHeartAnsweredWithoutAStateIsLookedForInThePlaylistWhichCanBeLate() {
+        answer(heart("B0ASIN0001", null)); answer(heart("B0ASIN0002", null))
+        answer(listing()); answer(listing("0:u0" to node(1))); answer(listing("0:u0" to node(1)))
+        val b = like("B0ASIN0001", "B0ASIN0002")
+        assertEquals(listOf("B0ASIN0002"), b.getStringArray("refused")!!.toList())
+        assertTrue(b.getStringArray("refusedWhy")!!.single().contains("not confirmed"))
+        assertEquals(myLikes, call(2).json()["variables"]["id"].str)
+        assertEquals(5, BridgeMock.calls.size)
+    }
+
+    private fun reads() = BridgeMock.calls.indices.count { call(it).json()["operationName"].str == "playlistDetail" }
+
+    @Test fun answersWithoutAStateReadThePlaylistForTwoBlocksOnly() {
+        val logs = ArrayList<String>()
+        BridgeNet.logSink = { tag, m -> logs += "[$tag] $m" }
+        try {
+            for (i in 1..2) { answer(heart("B0ASIN000$i", null)); answer(listing(*(1..i).map { "$it:u$it" to node(it) }.toTypedArray())) }
+            for (i in 1..2) assertEquals(0, like("B0ASIN000$i").getStringArray("refused")!!.size)
+            assertEquals(2, reads())
+            assertTrue(logs.toString(), logs.any { it.contains("the playlist is not read again for the next ones") })
+            // A long sync goes on without reading it again.
+            for (i in 3..9) { answer(heart("B0ASIN000$i", null)); assertEquals(0, like("B0ASIN000$i").getStringArray("refused")!!.size) }
+            assertEquals(2, reads())
+        } finally { BridgeNet.logSink = null }
+    }
+
+    @Test fun likesThePlaylistNeverConfirmsStopAfterTwoBlocks() {
+        repeat(2) { i ->
+            answer(heart("B0ASIN000$i", null)); repeat(3) { answer(listing()) }
+            assertEquals(1, like("B0ASIN000$i").getStringArray("refused")!!.size)
+        }
+        assertEquals(6, reads())
+        answer(heart("B0ASIN0003", null))
+        assertTrue(like("B0ASIN0003").getString("error")!!.contains("does not confirm"))
+        assertEquals(6, reads())
+    }
+
+    @Test fun aLimitReadsNothingMore() {
+        answer(heart("B0ASIN0001", null)); answer("too many requests", 429)
+        assertEquals(listOf("B0ASIN0001", "B0ASIN0002"), like("B0ASIN0001", "B0ASIN0002").getStringArray("notAdded")!!.toList())
+        assertEquals(2, BridgeMock.calls.size)
+    }
+
+    @Test fun aRefusalsTextCarriesNoToken() {
+        answer("""{"data":{"setTrackLikeState":null},"errors":[{"message":"Refused for Atna|abcDEF123456"}]}""", 294)
+        val why = like("B0ASIN0001").getStringArray("refusedWhy")!!.single()
+        assertTrue(why, why.contains("Refused for [token]") && !why.contains("abcDEF"))
+    }
+
+    @Test fun removingFromTheLikesPlaylistTakesTheHeartOff() {
+        fun unlike(partial: Boolean) = BridgeCore.call(app, "amazon.remove", myLikes, android.os.Bundle().apply {
+            putStringArray("ids", arrayOf("B0ASIN0001", "B0ASIN0002", "B0ASIN0003", "B0ASIN0004")); putStringArray("entryIds", arrayOf("0:u0", "1:u1", "2:u2", "3:u3"))
+            if (partial) putBoolean("partial", true)
+        })
+        answer(heart("B0ASIN0001", "NEUTRAL")); answer(heart("B0ASIN0002", "LIKE")); answer("slow down", 429)
+        val b = unlike(partial = true)
+        // Kept: the one Amazon refused. The one it limited, and the one never asked, were not refused.
+        assertEquals(null, b.getString("error"))
+        assertEquals(listOf("B0ASIN0002"), b.getStringArray("kept")!!.toList())
+        assertEquals(listOf("B0ASIN0003", "B0ASIN0004"), b.getStringArray("left")!!.toList())
+        assertTrue(b.getString("leftWhy")!!.contains("429"))
+        assertEquals("likeTrack", call(0).json()["operationName"].str)
+        assertEquals("NEUTRAL", call(0).json()["variables"]["likeState"].str)
+        assertEquals(3, BridgeMock.calls.size)
+        // An app that does not know "left" gets an error, as from any limit: never counted as removed.
+        answer(heart("B0ASIN0001", "NEUTRAL")); answer("slow down", 429)
+        assertTrue(unlike(partial = false).getString("error")!!.contains("429"))
+    }
+
+    @Test fun theLikesPlaylistIsNeverRenamedNorDeleted() {
+        for (m in listOf("amazon.delete", "amazon.rename", "amazon.visibility")) assertTrue(BridgeCore.call(app, m, myLikes, android.os.Bundle().apply { putString("name", "X") }).getString("error")!!.contains("cannot be renamed, deleted"))
+        assertEquals(0, BridgeMock.calls.size)
+    }
+
+    @Test fun savedAlbumsAndArtistsGoOnWithThePlayersNewListsWhereNovembersAreForgotten() {
+        answer(unknown)
+        answer(likedPage((1..100).map { liked("B0ALB1%04d".format(it), "Album $it", "Band") }, next = true, token = "tok-1"))
+        answer(likedPage(listOf(liked("B0ALB10101", "Album 101", "Band")), next = false))
+        assertEquals(101, amazon.savedAlbums().size)
+        // The new hash goes at once from the second page on, with the same variables and no text.
+        assertEquals(listOf(AmazonQueries.LIKED_ALBUMS_HASH, AmazonQueries.LIKED_ALBUMS_HASH), (1..2).map { hashOf(it) })
+        assertEquals("tok-1", call(2).json()["variables"]["afterCursor"].str)
+        assertEquals(null, call(1).json()["query"].str)
+        // Neither hash known: the player's text, under its own hash.
+        answer(unknown); answer(unknown); answer(artistsPage(listOf(followed("B0ART00021", "STARSET")), next = false))
+        assertEquals(listOf("STARSET"), amazon.followedArtists().map { it.title })
+        assertEquals(AmazonQueries.FOLLOWED_ARTISTS_HASH, hashOf(5))
+        assertEquals(AmazonQueries.FOLLOWED_ARTISTS, call(5).json()["query"].str)
+        assertEquals(6, BridgeMock.calls.size)
+    }
+
+    @Test fun savingAnAlbumAndFollowingAnArtistSendTheirTextWhenForgotten() {
+        answer(unknown); answer(likeAnswer("B0ALB00021", "LIKE"))
+        assertEquals(true, amazon.setAlbumSaved("B0ALB00021", saved = true))
+        assertEquals(AmazonQueries.LIKE_ALBUM, call(1).json()["query"].str)
+        answer(unknown); answer(followAnswer("B0ART00001", true))
+        assertEquals(true, amazon.setArtistFollowed("B0ART00001", follow = true))
+        assertEquals(AmazonQueries.TOGGLE_FOLLOW, call(3).json()["query"].str)
+    }
+
+    @Test fun theHeartsAndListsHashesAreTheirTexts() {
+        for ((hash, text) in mapOf(
+            AmazonQueries.LIKE_TRACK_HASH to AmazonQueries.LIKE_TRACK, AmazonQueries.LIKE_ALBUM_HASH to AmazonQueries.LIKE_ALBUM,
+            AmazonQueries.TOGGLE_FOLLOW_HASH to AmazonQueries.TOGGLE_FOLLOW, AmazonQueries.LIKED_ALBUMS_HASH to AmazonQueries.LIKED_ALBUMS,
+            AmazonQueries.FOLLOWED_ARTISTS_HASH to AmazonQueries.FOLLOWED_ARTISTS,
+            AmazonQueries.PURCHASED_HASH to AmazonQueries.PURCHASED, AmazonQueries.UPDATE_DETAILS_HASH to AmazonQueries.UPDATE_DETAILS,
+        )) assertEquals(hash, java.security.MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) })
+    }
+
+    @Test fun aSongNotAddedIsNamedByItsTitle() {
+        answer("""{"data":{"appendTracks":null},"errors":[{"message":"Service error","extensions":{"code":"SERVICE_ERROR"}}]}""", 294)
+        val b = BridgeCore.call(app, "amazon.add", "PL1", android.os.Bundle().apply { putStringArray("ids", arrayOf("B0ASIN0001")); putStringArray("titles", arrayOf("Black Magic")) })
+        assertEquals("Amazon Music did not add \"Black Magic\" (SERVICE_ERROR)", b.getString("error"))
     }
 
     private fun q(s: String) = kotlinx.serialization.json.JsonPrimitive(s).toString()

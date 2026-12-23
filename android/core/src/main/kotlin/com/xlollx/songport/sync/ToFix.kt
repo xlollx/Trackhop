@@ -23,7 +23,10 @@ object ToFix {
      * A track to fix: [source] and [target] are the caches' families ([FileStore.cacheKey]),
      * [suggestion] the song to accept (the uncertain match, or the best candidate under the
      * threshold of a track not found) with its [score]; [absent] when the service returned nothing
-     * at all. [places] are the syncs it shows in, in the order of the syncs' list.
+     * at all. [places] are the syncs it shows in, in the order of the syncs' list. [rejected]: the
+     * target's service found it and refused it when it was added, with its answer (the report's
+     * rejected): not "not found", and fixed the same way, with another version or none. [unavailable]:
+     * the service lists it but would not take it, not in the account's country (the report's unavailable).
      */
     data class Item(
         val source: String,
@@ -34,6 +37,8 @@ object ToFix {
         val score: Double,
         val absent: Boolean,
         val places: List<Place>,
+        val rejected: String? = null,
+        val unavailable: Boolean = false,
     ) {
         val key: String get() = "$source:${track.id}>$target"
         /** The target's service, without a library's kind. */
@@ -67,6 +72,8 @@ object ToFix {
             var score = 0.0
             var uncertain = false
             var absent = true
+            var rejected: String? = null
+            var unavailable = false
         }
         val all = LinkedHashMap<String, Acc>()
         for ((job, report) in lastReports(d)) {
@@ -91,10 +98,17 @@ object ToFix {
                 val hint = report.suggestions[t.id]
                 if (a.suggestion == null && hint != null) { a.suggestion = hint; a.score = Matcher.score(t, hint, job.policy) }
                 if (t.id !in report.absent) a.absent = false
+                if (a.rejected == null) a.rejected = report.rejected[t.id]
+                if (t.id in report.unavailable) a.unavailable = true
             }
         }
         return all.values.map { a ->
-            Item(a.source, a.target, a.track, if (a.uncertain) Kind.UNCERTAIN else Kind.NOT_FOUND, a.suggestion, a.score, a.absent && a.suggestion == null, a.places)
+            // Not another artist's song for one the service will not give this account: a hint from
+            // another report, or from a report saved before 2.4.5, is no fix there either.
+            val unavailable = a.unavailable && !a.uncertain
+            val suggestion = a.suggestion?.takeUnless { unavailable && Matcher.otherArtist(a.track.artists, it.artists) }
+            val score = if (suggestion == null && a.suggestion != null) 0.0 else a.score
+            Item(a.source, a.target, a.track, if (a.uncertain) Kind.UNCERTAIN else Kind.NOT_FOUND, suggestion, score, a.absent && suggestion == null, a.places, a.rejected.takeUnless { a.uncertain }, unavailable)
         }
     }
 
@@ -156,8 +170,12 @@ object ToFix {
                 kept -> ReviewDecision(DecisionKind.KEEP, chosenId, now, Named.of(item.track), Named.of(chosen))
                 else -> ReviewDecision(DecisionKind.MATCH, chosenId, now, Named.of(item.track), Named.of(chosen))
             }
+            // A match chosen counts as used today: never the first saved one to go past the bound.
+            val (cache, used) = if (chosenId == null) (d.matchCache - keys) to (d.matchUsed - keys)
+                else FileStore.leastUsedOut(d.matchCache - keys + (item.key to chosenId), FileStore.markedUsed(d.matchUsed - keys, listOf(item.key), FileStore.day(now)))
             d.copy(
-                matchCache = if (chosenId == null) d.matchCache - keys else d.matchCache - keys + (item.key to chosenId),
+                matchCache = cache,
+                matchUsed = used,
                 missCache = d.missCache - keys,
                 ignoredTracks = if (chosenId == null) d.ignoredTracks - keys + item.key else d.ignoredTracks - keys,
                 reviewDecisions = ReviewDecisions.bounded(d.reviewDecisions - keys + (item.key to decision)),

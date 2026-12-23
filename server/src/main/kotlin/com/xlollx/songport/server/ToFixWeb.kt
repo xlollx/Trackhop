@@ -30,7 +30,8 @@ internal object ToFixActions {
     /** Ids for the actions the page, the API and the command line take. */
     val ACTIONS = setOf("use", "ignore", "later", "back", "pick")
 
-    data class Done(val done: Int, val syncs: Int, val failed: List<String>, val left: Int)
+    /** [tracks]: the songs the action was about. */
+    data class Done(val done: Int, val syncs: Int, val failed: List<String>, val left: Int, val tracks: List<Track>)
 }
 
 /** The service a row is missing on: the destination of the first sync that lists it. */
@@ -70,7 +71,7 @@ internal fun Web.toFixApply(action: String, keys: Set<String>?, choice: JsonElem
         }
     }
     env.store.flush()
-    return ToFixActions.Done(done, syncs, failed.distinct(), ToFix.count(env.store.data))
+    return ToFixActions.Done(done, syncs, failed.distinct(), ToFix.count(env.store.data), rows.filter { action != "use" || it.suggestion != null }.map { it.track })
 }
 
 internal fun Web.toFixJson(by: String?): JsonObject {
@@ -84,6 +85,10 @@ internal fun Web.toFixJson(by: String?): JsonObject {
         put("suggestion", i.suggestion?.let { trackRef(it) } ?: JsonNull)
         put("score", if (i.suggestion != null) JsonPrimitive(Math.round(i.score * 100)) else JsonNull)
         put("absent", i.absent)
+        // Listed by the target's service, but not offered in the account's country.
+        put("unavailable", i.unavailable)
+        // Found, and refused by the target's service when it was added: its answer (null: not refused).
+        put("rejected", i.rejected?.let { JsonPrimitive(it) } ?: JsonNull)
         put("on", familyName(i.targetService))
         put("syncs", buildJsonArray { i.places.forEach { p -> add(buildJsonObject { put("id", p.jobId); put("name", p.jobName); put("run", p.reportId) }) } })
     }
@@ -116,6 +121,7 @@ internal fun Web.apiToFix(method: String, rest: List<String>, query: Map<String,
             json(200, buildJsonObject {
                 put("done", done.done); put("syncs", done.syncs); put("left", done.left)
                 put("failed", buildJsonArray { done.failed.forEach { add(it) } })
+                put("tracks", buildJsonArray { done.tracks.forEach { add(trackRef(it)) } })
             })
         }
         else -> error(405, "GET or POST.")
@@ -177,6 +183,8 @@ internal fun Web.toFixPage(r: Web.Req) {
 private fun Web.toFixRow(i: ToFix.Item, by: String): String {
     val what = when {
         i.suggestion != null -> """Suggested: ${h(i.suggestion!!.artistLine)} – ${h(i.suggestion!!.title)}${i.suggestion!!.album.takeIf { it.isNotBlank() }?.let { " <span class=\"muted\">(${h(it)})</span>" } ?: ""} · ${Math.round(i.score * 100)}%"""
+        i.rejected != null -> Texts.t("web_tofix_rejected", h(familyName(i.targetService)), h(i.rejected.orEmpty()))
+        i.unavailable -> "Not available in your country on ${h(familyName(i.targetService))}"
         i.absent -> "${h(familyName(i.targetService))} returned nothing"
         else -> "Not found on ${h(familyName(i.targetService))}"
     }

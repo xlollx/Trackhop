@@ -29,7 +29,7 @@ i18n: start
   *YouTube Music 频道* 选择它。
   使用 Deezer **Family** 套餐时，登录后应用会立即询问要使用哪个个人资料；之后可在同一菜单的
   *Deezer 个人资料* 中更改。
-- **官方方式**（Spotify、YouTube Music、TIDAL、Apple Music）：以你自己的名义免费创建开发者密钥；应用会一步步引导你在几分钟内完成（YouTube 的每次点击和每种 Google 错误也都收录在
+- **官方方式**（Spotify、YouTube Music、TIDAL、Apple Music）：以你自己的名义免费创建开发者密钥（Spotify 只允许 Premium 账号创建；Apple Music 需要付费的 Apple Developer Program）；应用会一步步引导你在几分钟内完成（YouTube 的每次点击和每种 Google 错误也都收录在
   [本指南](youtube-google-key)中）。如果你通过完整流程创建 Google 密钥，请在 *Google Auth Platform › Audience › Test users* 下添加自己的 Gmail，否则 Google 会提示 "Access blocked: has not completed the Google verification process"；使用 Google 的 Personal 模式则无需添加测试用户。
   Trackhop 没有自己的 Deezer 应用，Deezer 也不再接受新应用：因此，官方方式仅向已经拥有自己应用 ID 的用户开放
   （应用中的*为什么没有 Deezer？*对此有说明）。
@@ -47,9 +47,7 @@ i18n: start
 *⋮ → 清除并重新开始*，即可退出登录并清除 Trackhop 为该网站保存的内容，即使连接器显示为未连接也可以这样做；
 然后重新连接。你在该服务上的账号不会受到影响。
 
-**Last.fm**：只需用户名即可读取你喜爱的曲目。再添加密码，*喜爱的曲目* 就会成为目标：从其他服务同步你喜欢的歌曲时，
-也会在 Last.fm 上将相同曲目标记为喜爱（密码仅用于获取一次会话，不会保存）。如果当前版本没有内置的 Last.fm 密钥，
-登录时会要求你提供 API key 及其 Shared secret，并提供一个在 Last.fm 上创建它们的按钮。
+**Last.fm**：自 2026 年 12 月起，只有当创建 API 密钥的账号开通了 **Last.fm Pro** 时，该密钥才能使用。GitHub 和 F-Droid 版本、Desktop 和 Docker 无需密钥，只填用户名就能读取公开的个人主页。Google Play、AppGallery 和 Microsoft Store 版本需要 Pro 账号的 API key（及 Shared secret）。有了这个密钥，再填上密码，*喜爱的曲目* 也能作为目标（密码仅用于获取一次会话，不会保存）。没有密钥时，GitHub 和 F-Droid 版本、Desktop 和 Docker 也可以通过登录 last.fm 网站做到这一点（非官方方式；在 Desktop 和 Docker 上需粘贴浏览器的 Cookie）。
 
 **同一服务的多个账号**：再次添加同一服务（*账号 → 添加连接器*），例如两个 Spotify 账号或两个 Jellyfin 服务器，
 并分别命名。同一流媒体服务的两个账号之间同步时，歌曲会原样复制，无需搜索；两个你自己的服务器之间同步时，
@@ -93,7 +91,7 @@ Trackhop 只连接一个服务时也很实用。连接一个服务后，空的 *
 - **把喜欢的歌曲变成可分享的歌单**，位于同一服务上，并保持更新。
 - **你所在国家/地区的排行榜，放进你的音乐库**：将 Apple Music 你所在国家/地区的 Top 100（或 Deezer 的
   全球排行榜）作为歌单放到你的服务上，每天更新为最新版本。
-- **清理重复歌曲**（工具）和**你的 Wrapped**（发现）。
+- **清理重复歌曲**（工具）和**Hopback**（发现）。
 
 同一账号的两个歌单之间同步时，会直接复制来源本身的歌曲，无需搜索。只要你只连接一个服务且同步数量不多，
 *同步* 标签页就会保留一张小巧的 *点子* 卡片；点 × 即可关闭。
@@ -106,8 +104,8 @@ Spotify 不允许官方连接（你自己的开发者密钥）读取 Spotify 自
 
 ## 外观
 
-设置 › 外观中有主题（跟随系统、浅色或深色）和**动态颜色**：在 Android 12 及更高版本上，应用可以使用壁纸的颜色
-（Material You），而不使用自身的靛蓝色和品红色。该选项默认关闭；无论是否开启，标题横幅都会保留品牌颜色。
+设置 › 外观中有主题（跟随系统、浅色或深色）和**风格**：默认为黑胶，也可选 Classic、缎面铝和胡桃木。
+**壁纸强调色**（Android 12 及更高版本，默认关闭）让按钮、选中项和链接采用壁纸的颜色（Material You），其余保持风格不变。
 应用会跟随系统字体大小；字体超过 130% 时，底部栏仅显示当前选中标签页的名称。**卡片样式**集中设置同步卡片的外观：
 颜色、状态、历史运行记录、**卡片大小**（大、中、小）和**简洁视图**（网格中的小方块），可在屏幕上显示更多同步。
 在平板电脑或横放的手机上，标签页会移到侧边栏，卡片按列排列。

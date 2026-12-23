@@ -5,6 +5,7 @@ name: Build
 #
 # Jobs (05/11/2026, from ~17 min a run to ~3 for a plain push and ~10 for a release):
 # - check: whether this push is a release (versionName with no tag yet) and whether the release key exists;
+#   on a pull request that changes the versionCode, the Google Play notes of the new one;
 # - test: unit tests and the debug APK, on every run;
 # - release-store / release-direct: the signed builds, only for a release (or by hand, "signed"),
 #   side by side and alongside the tests;
@@ -27,10 +28,12 @@ on:
 permissions:
   contents: read
 
-# One run at a time per branch, none cancelled: a release's run is never cut off by the next push.
+# One run at a time per branch. On main none is cancelled: a release's run is never cut off by the
+# next push. On a pull request a new push cancels the run it makes out of date. A run by hand has a group
+# of its own: in the branch's it would take the place of a release waiting its turn, and never publish.
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: false
+  group: build-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -42,6 +45,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # On a pull request also the base's commit (the merge's first parent), for the next step.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+
+      - name: Google Play notes of a new versionCode
+        # play.yml uploads without notes, with a warning only, when they are missing (2.4.3, 2.4.4 and 2.4.5).
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          git show HEAD^1:android/app/build.gradle > "$RUNNER_TEMP/base.gradle"
+          python3 scripts/check_play_notes.py "$RUNNER_TEMP/base.gradle"
 
       - name: Release key present?
         id: key
@@ -62,6 +75,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # a healthy run takes ~8 min
     defaults:
       run:
         working-directory: android
@@ -143,6 +157,7 @@ jobs:
     needs: check
     if: ${{ needs.check.outputs.tag != '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 40   # a healthy build takes ~15 min; a hung Kotlin compile must not hold the runner for 6 h
     defaults:
       run:
         working-directory: android
@@ -199,6 +214,7 @@ jobs:
     needs: check
     if: ${{ needs.check.outputs.tag != '' || (github.event_name == 'workflow_dispatch' && inputs.signed && needs.check.outputs.key == 'true') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 40   # a healthy build takes ~15 min; a hung Kotlin compile must not hold the runner for 6 h
     defaults:
       run:
         working-directory: android
@@ -282,7 +298,7 @@ jobs:
       # the main release below creates: if a step fails between the two, no tag exists and a re-run
       # publishes again (the release is updated in place) instead of saying "nothing to publish".
       - name: Release of the other builds (F-Droid, Huawei)
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: builds-${{ needs.check.outputs.tag }}
           target_commitish: ${{ github.sha }}
@@ -295,7 +311,7 @@ jobs:
             - `-appgallery.apk`: Huawei AppGallery (no Google services).
           files: builds/Trackhop-*.apk
       - name: GitHub Release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ needs.check.outputs.tag }}
           target_commitish: ${{ github.sha }}

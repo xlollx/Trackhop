@@ -95,6 +95,6 @@ programmati: comodi su un computer o un NAS sempre acceso.
 - [Salvare Discover Weekly prima che cambi](salvare-discover-weekly)
 - [Rimuovere i brani doppi da una playlist](rimuovere-duplicati-playlist)
 - [Sistemare i brani in grigio](brani-non-riproducibili)
-- [Il tuo Wrapped, quando vuoi](wrapped-quando-vuoi)
+- [Hopback, quando vuoi](hopback-quando-vuoi)
 
 [Scarica Trackhop](/it/) · [Primi passi](iniziare) · [Tutte le pagine della guida](./)

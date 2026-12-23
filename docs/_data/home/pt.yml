@@ -80,16 +80,17 @@ one3_href: "/guide/remove-duplicates-spotify"
 one4_title: "Conserte as músicas em cinza"
 one4: "Faixas que não tocam mais trocadas por uma versão que toca, no mesmo lugar. Com Desfazer."
 one4_href: "/guide/fix-greyed-out-songs"
-one5_title: "Seu Wrapped, quando quiser"
+one5_title: "Seu Hopback, quando quiser"
 one5: "Artistas principais, décadas e sua idade musical num card para os stories, quando quiser, com histórico."
-one5_href: "/guide/wrapped-anytime"
+one5_href: "/guide/hopback-retrospectiva-musical"
 one6_title: "Shazam, rádio, paradas"
 one6: "Seus Shazams, o que toca numa rádio, a música de um TikTok ou o Top 100 de um país, direto numa playlist."
 one6_href: "/guide/shazam"
 one_more: "Como funciona"
+demo_label: "Trackhop em ação: as sincronizações no celular, a revisão de uma música não encontrada, todos os serviços em uma lista e a página web no Desktop e no Docker"
 shots_alt: Sincronizações com seus números, uma nova sincronização, uma faixa compartilhada entrando em uma playlist, o quanto duas playlists são compatíveis, um pôster de playlist, faixas que não tocam e suas substitutas
 works_title: Funciona com
-works_intro: "Os serviços marcados como prévia funcionam e seguem a API documentada de cada serviço, mas foram menos usados na prática: relatos são bem-vindos."
+works_intro: "Os serviços marcados como prévia foram menos usados na prática: relatos são bem-vindos."
 group_streaming: Serviços de streaming
 group_server: Seu próprio servidor
 group_sources: Fontes e arquivos

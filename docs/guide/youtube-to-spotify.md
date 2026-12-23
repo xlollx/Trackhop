@@ -1,6 +1,7 @@
 ---
 title: Move a YouTube playlist to Spotify
 description: Turn a YouTube playlist of music videos into a Spotify playlist, from a public link or your Google account, and keep it in sync. Video titles are read as artist and song. Free and open source.
+faq: transfer
 ---
 
 # Move a YouTube playlist to Spotify

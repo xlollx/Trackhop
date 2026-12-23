@@ -47,8 +47,10 @@ internal fun Web.multiJson(group: SharedGroup): JsonObject {
     return buildJsonObject {
         put("id", group.id)
         put("name", group.name)
-        members.firstOrNull()?.let { put("source", member(it, true)) }
-        put("targets", JsonArray(members.drop(1).map { member(it, false) }))
+        // No source: its syncs were deleted one by one (multiWithoutSource); what is left are targets.
+        val source = members.firstOrNull()?.takeIf { it.main }
+        source?.let { put("source", member(it, true)) }
+        put("targets", JsonArray(members.filter { it !== source }.map { member(it, false) }))
         put("timing", anchor?.let { com.xlollx.songport.sync.Timing.describe(it) }.orEmpty())
         put("every", anchor?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: 0)
         put("at", anchor?.at?.let { JsonPrimitive(it) } ?: JsonNull)

@@ -1,0 +1,52 @@
+---
+layout: null
+sitemap: false
+permalink: /llms.txt
+---
+# Trackhop
+
+> Trackhop is a free and open source app (AGPL-3.0) that copies playlists and liked songs between music services and then keeps them in sync, by hand or on a schedule. It runs on Android (8.0 or newer), on Windows, macOS and Linux (Trackhop Desktop) and on a home server, NAS or VPS (Docker). There is no Trackhop account and no Trackhop server in between: the app talks to the music services directly from the user's own device. No subscription, no ads, no track limit.
+
+Services: {% assign names = "" %}{% for s in site.data.services.rows %}{% assign n = s.name.en | default: s.name %}{% if n != "" %}{% unless names contains n %}{% assign names = names | append: n | append: "|" %}{% endunless %}{% endif %}{% endfor %}{{ names | split: "|" | join: ", " }}.
+
+How it works, in short:
+- A sync pairs a source (a playlist or liked songs) with a target playlist on another service. Each run adds the songs that are new on the source; removals can be mirrored too.
+- Songs are matched by ISRC where both services have it, then by title, artist and duration.
+- Songs it cannot match are listed after the run with the reason and suggestions; the user picks one with a tap and the choice is remembered.
+- A preview before the first run, scheduled backups of all playlists, duplicate cleanup and two-way syncs are built in.
+- Hopback (trackhop.org/hopback) is a separate free page that shows a year in music (top artists, top songs, listening hours) from a streaming service's data export or listening history, in the browser.
+
+## Start here
+
+- [Get started](https://trackhop.org/guide/getting-started): install and a first sync
+- [Which version](https://trackhop.org/guide/versions): Android, Desktop and Docker compared
+- [Services](https://trackhop.org/services): what Trackhop reads and writes on each music service
+- [Comparison](https://trackhop.org/guide/compare): Trackhop, Soundiiz, TuneMyMusic, FreeYourMusic and SongShift side by side
+- [Free playlist sync](https://trackhop.org/guide/free-playlist-sync): what is free and why
+
+## Transfer guides
+
+- [Spotify to YouTube Music](https://trackhop.org/guide/spotify-to-youtube-music)
+- [YouTube Music to Spotify](https://trackhop.org/guide/youtube-music-to-spotify)
+- [Spotify to Apple Music](https://trackhop.org/guide/spotify-to-apple-music)
+- [Apple Music to Spotify](https://trackhop.org/guide/apple-music-to-spotify)
+- [Spotify to TIDAL](https://trackhop.org/guide/spotify-to-tidal)
+- [Spotify to Deezer](https://trackhop.org/guide/spotify-to-deezer)
+- [Deezer to Spotify](https://trackhop.org/guide/deezer-to-spotify)
+- [Spotify to Amazon Music](https://trackhop.org/guide/spotify-to-amazon-music)
+- [Spotify and Qobuz](https://trackhop.org/guide/spotify-qobuz)
+- [Spotify to Navidrome, Jellyfin or Plex](https://trackhop.org/guide/spotify-to-navidrome-jellyfin)
+
+## Run it
+
+- [Trackhop Desktop](https://trackhop.org/guide/desktop): Windows, macOS and Linux
+- [Docker](https://trackhop.org/guide/docker): a home server, NAS or VPS
+- [Full guide](https://trackhop.org/guide/): every page, with search
+- [Source code](https://github.com/xlollx/Trackhop) and [releases](https://github.com/xlollx/Trackhop/releases)
+
+## Optional
+
+- [Hopback](https://trackhop.org/hopback): a year in music, any time
+- [What's new](https://trackhop.org/whats-new): release notes
+- [Privacy policy](https://trackhop.org/privacy-policy)
+- The site is also in Italian, Spanish, Portuguese, French, German, Polish, Russian, Ukrainian, Turkish, Japanese, Korean, Chinese, Indonesian, Hindi, Vietnamese and Thai.

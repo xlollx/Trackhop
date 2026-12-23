@@ -28,6 +28,8 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.Duration
 import java.util.Base64
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.LongAdder
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
@@ -45,13 +47,22 @@ object Api {
 
     fun enabled(env: ServerEnv) = !env.keyValues(KV)["token"].isNullOrEmpty()
 
-    /** A new token, shown once; the old one stops working. */
-    fun newToken(env: ServerEnv): String {
+    /**
+     * A new token, shown once; the old one stops working. [scopes] (Scopes.kt) limits what it may do;
+     * null, every one, as every token made before scopes existed.
+     */
+    fun newToken(env: ServerEnv, scopes: Set<String>? = null): String {
         val bytes = ByteArray(24).also { SecureRandom().nextBytes(it) }
         val token = "th_" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
         env.keyValues(KV)["token"] = hash(token)
+        setScopes(env, scopes ?: Scopes.EVERYTHING)
         return token
     }
+
+    /** What the token may do: every scope unless it was made with fewer (Scopes.kt). */
+    fun scopes(env: ServerEnv): Set<String> = env.keyValues(KV)["scopes"]?.takeIf { it.isNotBlank() }?.let { Scopes.parse(it) } ?: Scopes.EVERYTHING
+
+    fun setScopes(env: ServerEnv, scopes: Set<String>) { env.keyValues(KV)["scopes"] = Scopes.format(scopes + Scopes.READ) }
 
     fun revoke(env: ServerEnv) { env.keyValues(KV)["token"] = "" }
 
@@ -122,6 +133,7 @@ object Api {
 
     /** The matching rules' values as the API names them. */
     val STRICTNESS = mapOf(-1 to "loose", 0 to "normal", 1 to "strict")
+    val FILTER_WORDS = mapOf(com.xlollx.songport.model.FilterMode.FOLLOW to "follow", com.xlollx.songport.model.FilterMode.ON to "always", com.xlollx.songport.model.FilterMode.OFF to "never")
     val EXPLICIT = mapOf(0 to "either", 1 to "explicit", -1 to "clean")
 
     fun job(env: ServerEnv, j: SyncJob, running: Boolean): JsonObject = buildJsonObject {
@@ -157,12 +169,18 @@ object Api {
         // How close a match must be, and the rest of the editor's matching choices (MatchPolicy); the source's order kept.
         put("policy", policyJson(j.policy))
         put("keepOrder", j.keepOrder)
+        // This sync's own choice for the blocklist and "Skip known AI artists": follow (Settings'), always or never.
+        put("blocklist", FILTER_WORDS.getValue(j.blocklistMode))
+        put("aiFilter", FILTER_WORDS.getValue(j.aiFilterMode))
         // Half of a two-way pair: the other half's id, whether this is the "↔" half, and whether removals travel too.
         val other = j.linkedJobId?.let { env.store.job(it) }
         put("twoWay", other != null)
         put("linkedSyncId", other?.let { JsonPrimitive(it.id) } ?: JsonNull)
         put("twin", other != null && !other.twin && (j.twin || j.name == other.name + " ↔"))
         put("twoWayRemovals", j.twoWayRemovals)
+        // The multi sync it is a part of (GET /multi): deleted, and its ways changed, only with that one.
+        put("multi", com.xlollx.songport.shared.SharedGroups.sharedSide(j)?.let { gid -> env.store.data.groups.firstOrNull { it.id == gid && com.xlollx.songport.shared.Nway.isGroup(it) } }
+            ?.let { g -> buildJsonObject { put("id", g.id); put("name", g.name) } } ?: JsonNull)
         // How a track is chosen among the candidates (the editor's Matching rules).
         put("matching", buildJsonObject {
             put("strictness", STRICTNESS[j.policy.strictness.coerceIn(-1, 1)])
@@ -253,6 +271,8 @@ object Api {
         put("added", r.added)
         put("removed", r.removed)
         put("notFound", r.unmatched.size)
+        // Found, and refused by the destination's service when added, with its answer: never among the not found.
+        put("rejected", r.rejected.size)
         put("toCheck", r.reviewTracks.size)
         put("targetTracks", r.targetCount)
         put("partial", r.partial)
@@ -268,6 +288,7 @@ object Api {
         if (tracks) {
             put("noVersionTracks", buildJsonArray { r.noVersion.forEach { add(trackRef(it)) } })
             put("notFoundTracks", buildJsonArray { r.unmatchedTracks.forEach { add(trackRef(it)) } })
+            put("rejectedTracks", buildJsonArray { r.unmatchedTracks.filter { it.id in r.rejected }.forEach { t -> add(buildJsonObject { put("track", trackRef(t)); put("reason", r.rejected[t.id].orEmpty()) }) } })
             put("addedTracks", buildJsonArray { r.addedTracks.forEach { add(trackRef(it)) } })
             put("removedTracks", buildJsonArray { r.removedTracks.forEach { add(trackRef(it)) } })
             put("toCheckTracks", buildJsonArray { r.reviewTracks.forEach { m -> add(buildJsonObject { put("source", trackRef(m.source)); put("match", trackRef(m.chosen)); put("score", m.score) }) } })
@@ -279,10 +300,54 @@ object Api {
     // ------------------------------------------------------------------ metrics
 
     /**
-     * The syncs as Prometheus metrics (text format 0.0.4), for Grafana and the like: one series per
-     * sync, labelled with its id and name, from its last run.
+     * What the runs that ended in this process added, removed and failed, per sync: the totals of
+     * [metrics]. Counted as each run ends ([countRun]), not summed from the stored runs: the store keeps
+     * only the last [com.xlollx.songport.data.FileStore.MAX_REPORTS] runs of all the syncs together, so
+     * such a sum goes down as old runs fall out of it and then stays flat, and Prometheus' increase() and
+     * rate() would read false jumps and no activity at all. A restart starts them again at 0, which
+     * Prometheus reads as the counter reset it is.
      */
-    fun metrics(env: ServerEnv, running: Set<String>): String = buildString {
+    private class RunCounts { val added = LongAdder(); val removed = LongAdder(); val failed = LongAdder() }
+    private val runCounts = ConcurrentHashMap<String, RunCounts>()
+    private fun counts(env: ServerEnv, syncId: String) = runCounts.computeIfAbsent(env.owner + "\u0000" + syncId) { RunCounts() }
+
+    /** A run ended (the report is its final one): its tracks, and its failure if it failed, join the totals of [metrics]. */
+    fun countRun(env: ServerEnv, syncId: String, report: SyncReport) {
+        val c = counts(env, syncId)
+        c.added.add(report.added.toLong())
+        c.removed.add(report.removed.toLong())
+        if (!report.ok) c.failed.increment()
+    }
+
+    /**
+     * Each sync's last run in the numbers of [RunNumbers], by the sync's id: its report in the store or,
+     * when the store has let that go (it keeps the last [com.xlollx.songport.data.FileStore.MAX_REPORTS]
+     * runs of all the syncs together), its line in the run history ([history], the lines of [RunHistory]),
+     * the one with the report's id. A sync that never ran, or whose last run is in neither, is not in the
+     * map: nothing is made up for it, least of all a 0.
+     */
+    internal fun lastRuns(env: ServerEnv, jobs: List<SyncJob>, history: () -> List<RunHistory.Entry> = { RunHistory.of(env).entries() }): Map<String, RunNumbers> {
+        val out = HashMap<String, RunNumbers>()
+        // The history is read once, and only when a report is missing from the store.
+        var lines: Map<String, RunHistory.Entry>? = null
+        for (j in jobs) {
+            val id = j.lastReportId ?: continue
+            val report = env.store.report(id)
+            if (report != null) { out[j.id] = RunNumbers.of(report); continue }
+            val byId = lines ?: runCatching { history() }.getOrElse { emptyList() }.associateBy { it.id }.also { lines = it }
+            byId[id]?.takeIf { it.sync == j.id }?.let { out[j.id] = RunNumbers.of(it) }
+        }
+        return out
+    }
+
+    /**
+     * The syncs as Prometheus metrics (text format 0.0.4), for Grafana and the like: one series per
+     * sync, labelled with its id and name. The `_last_` and `_source_` series are from its last run
+     * ([lastRuns]: the store's report, or the run history's line once the store has forgotten it); a
+     * sync whose last run neither has leaves them out, it never shows a 0 it does not know. The three
+     * `_total` series are counters of the runs since the server started ([RunCounts]).
+     */
+    fun metrics(env: ServerEnv, running: Set<String>, history: () -> List<RunHistory.Entry> = { RunHistory.of(env).entries() }): String = buildString {
         fun esc(v: String) = v.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ")
         val jobs = env.store.data.jobs
         fun gauge(name: String, help: String, value: Number) { append("# HELP $name $help\n# TYPE $name gauge\n$name $value\n") }
@@ -290,21 +355,22 @@ object Api {
         gauge("trackhop_syncs_enabled", "Syncs enabled", jobs.count { it.enabled })
         gauge("trackhop_syncs_running", "Syncs running now", running.size)
         gauge("trackhop_backup_last_run_timestamp_seconds", "Last full backup", Backups.lastRun(env) / 1000)
-        val series = listOf(
-            Triple("trackhop_sync_last_run_timestamp_seconds", "When the sync last ran") { j: SyncJob, _: SyncReport? -> j.lastRunEpoch / 1000 },
-            Triple("trackhop_sync_last_ok", "1 if the last run succeeded") { _: SyncJob, r: SyncReport? -> if (r?.ok == true) 1 else 0 },
-            Triple("trackhop_sync_last_added", "Tracks added by the last run") { _: SyncJob, r: SyncReport? -> r?.added ?: 0 },
-            Triple("trackhop_sync_last_removed", "Tracks removed by the last run") { _: SyncJob, r: SyncReport? -> r?.removed ?: 0 },
-            Triple("trackhop_sync_last_not_found", "Tracks not found by the last run") { _: SyncJob, r: SyncReport? -> r?.unmatched?.size ?: 0 },
-            Triple("trackhop_sync_source_tracks", "Tracks in the source at the last run") { _: SyncJob, r: SyncReport? -> r?.sourceCount ?: 0 },
-            Triple("trackhop_sync_running", "1 while the sync runs") { j: SyncJob, _: SyncReport? -> if (j.id in running) 1 else 0 },
+        // A run's numbers as the run history keeps them (RunNumbers): Tools › Statistics says the same.
+        // A null leaves the sync out of that series (its last run is not known).
+        val last = lastRuns(env, jobs, history)
+        val series: List<Triple<String, String, (SyncJob, RunNumbers?) -> Number?>> = listOf(
+            Triple("trackhop_sync_last_run_timestamp_seconds", "When the sync last ran") { j: SyncJob, _: RunNumbers? -> j.lastRunEpoch / 1000 },
+            Triple("trackhop_sync_last_ok", "1 if the last run succeeded") { _: SyncJob, n: RunNumbers? -> n?.let { if (it.ok) 1 else 0 } },
+            Triple("trackhop_sync_last_added", "Tracks added by the last run") { _: SyncJob, n: RunNumbers? -> n?.added },
+            Triple("trackhop_sync_last_removed", "Tracks removed by the last run") { _: SyncJob, n: RunNumbers? -> n?.removed },
+            Triple("trackhop_sync_last_not_found", "Tracks not found by the last run") { _: SyncJob, n: RunNumbers? -> n?.notFound },
+            Triple("trackhop_sync_source_tracks", "Tracks in the source at the last run") { _: SyncJob, n: RunNumbers? -> n?.sourceTracks },
+            Triple("trackhop_sync_running", "1 while the sync runs") { j: SyncJob, _: RunNumbers? -> if (j.id in running) 1 else 0 },
         )
-        // Totals from the stored runs (the history the store keeps), so they survive a restart.
-        val reports = env.store.data.reports
         val totals = listOf(
-            Triple("trackhop_sync_runs_failed_total", "Stored runs that failed") { id: String -> reports.count { it.jobId == id && !it.ok } },
-            Triple("trackhop_sync_added_total", "Tracks added by the stored runs") { id: String -> reports.filter { it.jobId == id }.sumOf { it.added } },
-            Triple("trackhop_sync_removed_total", "Tracks removed by the stored runs") { id: String -> reports.filter { it.jobId == id }.sumOf { it.removed } },
+            Triple("trackhop_sync_runs_failed_total", "Runs that failed since the server started") { id: String -> counts(env, id).failed.sum() },
+            Triple("trackhop_sync_added_total", "Tracks added by the runs since the server started") { id: String -> counts(env, id).added.sum() },
+            Triple("trackhop_sync_removed_total", "Tracks removed by the runs since the server started") { id: String -> counts(env, id).removed.sum() },
         )
         for ((name, help, value) in totals) {
             append("# HELP $name $help\n# TYPE $name counter\n")
@@ -313,8 +379,8 @@ object Api {
         for ((name, help, value) in series) {
             append("# HELP $name $help\n# TYPE $name gauge\n")
             for (j in jobs) {
-                val r = j.lastReportId?.let { env.store.report(it) }
-                append("$name{id=\"${esc(j.id)}\",name=\"${esc(j.name)}\"} ${value(j, r)}\n")
+                val v = value(j, last[j.id]) ?: continue
+                append("$name{id=\"${esc(j.id)}\",name=\"${esc(j.name)}\"} $v\n")
             }
         }
     }
@@ -398,22 +464,36 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     // A shared playlist's group key opens that group's mailbox and nothing else (GroupMailboxes).
     GroupMailboxes.capabilityOf(auth)?.let { return groupKeyCall(ex, method, path.drop(2), query, it) }
     if (!env.may(Permissions.API)) return error(403, "The API is not turned on for you on this server: ask its admin.")
+    // What this caller may do (Scopes.kt): null, everything (the command line's own key).
+    var granted: Set<String>? = null
     if (!LocalKey.matches(auth, ex.remoteAddress?.address)) {
         if (!Api.enabled(env)) return error(403, "The API is off: make a token on the page, Tools › API.")
         // The list's own key (Lidarr's Custom List cannot send a token) opens GET /wanted only: authOf gives it for that call alone.
         // The servers' list only: the songs not found everywhere (scope=all) need the token.
         val listOnly = method == "GET" && path.drop(2) == listOf("wanted") && com.xlollx.songport.sync.Wanted.Scope.of(query["scope"]) == com.xlollx.songport.sync.Wanted.Scope.SERVERS &&
             Api.listKeyMatches(env, auth)
-        if (!Api.authorized(env, auth) && !listOnly) return error(401, "Send the API token as: Authorization: Bearer <token>")
+        // An assistant signed in with OAuth reaches the API through /mcp only, with its grant's own key (OAuth.kt).
+        val grant = oauth.internalGrant(auth)
+        when {
+            grant != null -> granted = grant.scopes
+            Api.authorized(env, auth) -> granted = Api.scopes(env)
+            listOnly -> {}
+            else -> return error(401, "Send the API token as: Authorization: Bearer <token>")
+        }
     }
+    val rest = path.drop(2)
+    Scopes.refusal(granted, method, rest, query)?.let { return error(403, it) }
+    if (rest == listOf("scopes") && method == "GET") return json(200, scopesJson(granted))
+    if (apiOAuth(method, rest, { apiJson(ex) }, ::json, ::error)) return
     val running = SyncState.running.value
     val jobs = env.store.data.jobs
-    val rest = path.drop(2)
     // The release switch: 1.18's calls are unknown until it is on (Features).
     if (Features.hidesCall(method, rest)) return error(404, "Unknown call. See https://trackhop.org/guide/docker#api")
     // Before the channels' calls: "history" is not a channel's id.
     if (apiNotifyHistory(method, rest, { apiJson(ex) }, ::json, ::error)) return
     if (apiDiag(ex, method, rest, query, ::json, ::error)) return
+    // The one-click update of a Docker server (UpdaterWeb.kt).
+    if (apiUpdater(ex, method, rest, ::json, ::error)) return
     // Multi syncs: one source kept on several targets (ApiMulti.kt).
     if (apiMulti(ex, method, rest, ::json, ::error)) return
     // Radio stations and Shazam as connectors (ApiRadio.kt), before the services' and the syncs' own calls.
@@ -424,6 +504,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
     if (apiMore(ex, method, rest, query, ::json, ::error)) return
     if (apiPlex(ex, method, rest, query, ::json, ::error)) return
     if (apiWanted(ex, method, rest, query, ::json, ::error)) return
+    // The run history behind Tools › Statistics (StatisticsWeb.kt).
+    if (apiStatistics(method, rest, query, ::json, ::error)) return
     // The app's logs sent to this server (DeviceLogsWeb.kt).
     if (apiDeviceLogs(ex, method, rest, query, ::json, ::error)) return
     if (apiConcerts(method, rest, query, ::json, ::error)) return
@@ -694,12 +776,24 @@ internal fun Web.apiPage(r: Web.Req) {
     if (!env.may(Permissions.API)) return send(r.ex, 403, page("API", NOT_ALLOWED))
     var shown: String? = null
     if (r.method == "POST") {
+        oauthAction(r)?.let { return redirect(r.ex, it) }
         when (r.form["action"]) {
             "token" -> {
                 if (!ownerHere(r)) return redirect(r.ex, "/tools/api?err=${q(LocalOwner.NEEDED)}")
-                shown = Api.newToken(env)
+                // What it may do (Scopes.kt): everything unless narrowed here; an older form without the choice, everything.
+                shown = Api.newToken(env, if (r.form.containsKey("preset")) chosenScopes(r.form, r.rawForm) else null)
             }
-            "revoke" -> { Api.revoke(env); return redirect(r.ex, "/tools/api?ok=${q("The API is off.")}") }
+            "token-scopes" -> {
+                if (!ownerHere(r)) return redirect(r.ex, "/tools/api?err=${q(LocalOwner.NEEDED)}")
+                Api.setScopes(env, chosenScopes(r.form, r.rawForm))
+                return redirect(r.ex, "/tools/api?ok=${q("Saved: the token may now do ${Scopes.format(Api.scopes(env)).replace(" ", ", ")}.")}")
+            }
+            "revoke" -> {
+                Api.revoke(env)
+                // The assistants signed in reach Trackhop through the API: they go with it.
+                oauth.revokeAll()
+                return redirect(r.ex, "/tools/api?ok=${q("The API is off.")}")
+            }
             "webhook" -> {
                 val url = r.form["url"].orEmpty().trim()
                 if (url.isNotEmpty() && !url.startsWith("http://") && !url.startsWith("https://")) return redirect(r.ex, "/tools/api?err=${q("The address starts with http:// or https://.")}")
@@ -716,11 +810,17 @@ internal fun Web.apiPage(r: Web.Req) {
     if (shown != null) {
         body.append("""<div class="card ok"><b>Your token</b>: copy it now, it is not shown again.<pre>${h(shown)}</pre><span class="muted">Send it as <code>Authorization: Bearer …</code></span></div>""")
     }
-    body.append(if (Api.enabled(env)) """<p class="ok">The API is on.</p>""" else """<p class="muted">The API is off until you make a token.</p>""")
-    body.append("<div class=\"actions\">" + Html.postButton("/tools/api", if (Api.enabled(env)) "Make a new token" else "Make a token", fields = mapOf("action" to "token"),
-        confirm = if (Api.enabled(env)) "The current token stops working. Make a new one?" else null))
-    if (Api.enabled(env)) body.append(Html.postButton("/tools/api", "Turn the API off", "danger", fields = mapOf("action" to "revoke")))
-    body.append("</div></div>")
+    body.append(if (Api.enabled(env)) """<p class="ok">The API is on. The token may: ${h(if (Scopes.full(Api.scopes(env))) "everything" else Scopes.format(Api.scopes(env)).replace(" ", ", "))}.</p>""" else """<p class="muted">The API is off until you make a token.</p>""")
+    val enabled = Api.enabled(env)
+    body.append("""<form method="post" action="/tools/api"${if (enabled) " onsubmit=\"return confirm('The current token stops working. Make a new one?')\"" else ""}><input type="hidden" name="action" value="token">""" +
+        scopeChooser(Scopes.EVERYTHING, Scopes.EVERYTHING, "t") + """<div class="actions"><button>${if (enabled) "Make a new token" else "Make a token"}</button></div></form>""")
+    if (enabled) {
+        body.append("""<details><summary>Change what the current token may do</summary><form method="post" action="/tools/api"><input type="hidden" name="action" value="token-scopes">""" +
+            scopeChooser(Scopes.EVERYTHING, Api.scopes(env), "c") + """<p><button class="secondary">Save</button></p></form></details>""")
+        body.append("<div class=\"actions\">" + Html.postButton("/tools/api", "Turn the API off", "danger", fields = mapOf("action" to "revoke"), confirm = "Turn the API off? The token and every connected assistant stop working.") + "</div>")
+    }
+    body.append("</div>")
+    body.append(oauthCard(r))
     body.append(
         """<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="webhook"><h3>Webhook</h3>
 <p class="muted">When something below happens, Trackhop POSTs it as JSON (<code>"event":"sync.finished"</code>) to this address. With a secret, the header <code>X-Trackhop-Signature: sha256=…</code> is the HMAC-SHA256 of the body.</p>
