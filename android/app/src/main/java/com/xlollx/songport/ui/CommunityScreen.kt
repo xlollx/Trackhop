@@ -229,15 +229,15 @@ private fun ReportPage(job: String?, about: String?, onBack: () -> Unit, onWhat:
         LazyColumn(Modifier.widthIn(max = WindowLayout.READABLE_CONTENT).fillMaxSize().testTag(COMMUNITY_LIST_TAG), list, padding) {
             item(key = "intro") { Text(stringResource(R.string.community_intro), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 12.dp)) }
             item(key = "choices") {
-                PageCard {
+                PageCard { Column {
                     PrefSwitch(null, stringResource(R.string.community_hide_names), stringResource(R.string.community_hide_names_desc), hideNames, enabled = !sending) { hideNames = it }
                     PrefSwitch(null, stringResource(R.string.community_include_log), stringResource(R.string.community_include_log_desc), includeLog, enabled = !sending) { includeLog = it }
-                }
+                } }
             }
             item(key = "warning") { PageNote(stringResource(R.string.community_warning), Modifier.padding(vertical = 12.dp), Tone.Warning) }
             stickyHeader(key = "title") {
                 // The points stay in reach while the text goes by.
-                Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(vertical = 4.dp)) {
+                Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(vertical = 4.dp)) {
                     Text(stringResource(R.string.community_text_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     if (b == null) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
                         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.community_building), style = MaterialTheme.typography.bodySmall)
@@ -258,10 +258,10 @@ private fun ReportPage(job: String?, about: String?, onBack: () -> Unit, onWhat:
                 val seen = if (whole || lines.size <= FIRST_LINES + 2) lines.size else FIRST_LINES
                 itemsIndexed(lines.subList(0, seen), key = { i, _ -> i }) { i, line ->
                     val here = marks.withIndex().filter { it.value.line == i }
-                    val strong = MaterialTheme.colorScheme.tertiaryContainer
-                    val current = MaterialTheme.colorScheme.primaryContainer
+                    val paper = toneBackground(Tone.Warning)
+                    val ink = toneContent(Tone.Warning)
                     Text(
-                        AnnotatedString(line, here.map { (n, m) -> AnnotatedString.Range(SpanStyle(background = if (n == point) current else strong, fontWeight = FontWeight.Bold), m.from, m.to) }),
+                        AnnotatedString(line, here.map { (n, m) -> AnnotatedString.Range(if (n == point) SpanStyle(paper, background = ink, fontWeight = FontWeight.Bold) else SpanStyle(ink, background = paper, fontWeight = FontWeight.Bold), m.from, m.to) }),
                         fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth().clip(when (i) { 0 -> TOP; seen - 1 -> BOTTOM; else -> RectangleShape })
                             .background(MaterialTheme.colorScheme.surfaceContainerHighest)

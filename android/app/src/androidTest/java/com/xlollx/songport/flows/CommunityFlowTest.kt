@@ -156,6 +156,10 @@ class CommunityFlowTest : FlowTest() {
         click(s(R.string.community_report))
         waitBuilt()
         waitText(s(R.string.community_warning))
+        // One under the other: they once lay on top of each other.
+        val rows = listOf(R.string.community_hide_names, R.string.community_hide_names_desc, R.string.community_include_log, R.string.community_include_log_desc, R.string.community_warning)
+            .map { compose.onAllNodes(hasText(s(it)), useUnmergedTree = true).onLast().fetchSemanticsNode().boundsInRoot }
+        rows.zipWithNext { a, b -> assertTrue("$a over $b", a.bottom <= b.top) }
         snapshot("community-$language-4-report")
         val shown = AppPlugins.reportSource(app).log().size
         assertTrue(shown >= 13)
