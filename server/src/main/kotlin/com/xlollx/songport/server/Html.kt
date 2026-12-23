@@ -378,7 +378,7 @@ table.viz-table thead th{font-size:12px;color:var(--ink-3);font-weight:600}
 button,.button{padding:13px 18px}.back{padding:9px 16px 9px 12px}
 .nway-choice>*{min-height:44px}.nway-more>summary{padding:12px 0}
 :where(input[type=search]){width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-:where(main form:not(.finder):not(.row)>select,main form:not(.finder):not(.row)>input[type=search])+:where(select,button){margin-top:8px}
+:where(main :not(.finder):not(.row):not(.check)>select,main :not(.finder):not(.row):not(.check)>input[type=search])+:where(select,button){margin-top:8px}
 th{overflow-wrap:normal}
 :where(.back,.chip,.support>summary){position:relative}
 .back::after,.chip::after,.support>summary::after{content:"";position:absolute;inset:-7px 0}.back::after,.chip::after{inset:-3px 0}}
