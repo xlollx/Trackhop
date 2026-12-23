@@ -31,15 +31,16 @@ tài khoản Trackhop: mọi thứ đều chạy trên điện thoại hoặc m�
    playlists*.
    Mục này có trong ứng dụng Android; trên Desktop và Docker, hãy mở dịch vụ trong *Playlists*, đánh dấu
    các danh sách phát, chọn Spotify ở *Copy the ticked playlists to* rồi nhấn *Copy*.
-   Bài hát đã thích, album và nghệ sĩ: tạo một *New sync* riêng cho từng loại.
-   Trong ứng dụng Android, danh sách phát đã có trong *Syncs* giữa hai dịch vụ này sẽ dùng lại mục đó.
+   Bài hát đã thích, album và nghệ sĩ: tạo một *New sync* riêng cho từng loại. Với khóa Google của riêng bạn, Trackhop chỉ đọc được danh sách phát và bài hát đã thích.
+   *Transfer many playlists* dùng lại mục đã có trong *Syncs* của danh sách phát giữa hai dịch vụ này; *New sync* tạo thêm một mục mới.
 4. Chọn **Preview**, chạy đồng bộ, rồi kiểm tra phần **review** để xem có nội dung nào không có trên Spotify.
 
 ## Điều cần biết
 
 - YouTube Music có cả bài hát và video: tiêu đề của video được đọc dưới dạng "nghệ sĩ - tiêu đề" để tìm
-  bài hát trên Spotify. Nếu Spotify chỉ có phiên bản khác của một bài hát, Trackhop có thể thêm phiên bản đó. Sau đó
-  nó xuất hiện trong phần **review**, giống như mọi kết quả chưa chắc chắn: hãy kiểm tra ở đó sau khi đồng bộ.
+  bài hát trên Spotify. Nếu Spotify chỉ có phiên bản khác của một bài hát, Trackhop có thể thêm phiên bản đó.
+  Kết quả chưa chắc chắn nằm trong phần **review** sau khi đồng bộ. Không phải phiên bản khác nào cũng có ở đó, ví dụ bản remaster:
+  nếu phiên bản quan trọng với bạn, hãy xem cả danh sách phát.
 - Đồng bộ theo lịch giúp Spotify luôn được cập nhật khi danh sách phát trên YouTube Music có thêm bài hát;
   **mirror removals** cũng đồng bộ cả việc xóa bài hát.
 - Chiều ngược lại: [Chuyển Spotify sang YouTube Music](spotify-to-youtube-music).

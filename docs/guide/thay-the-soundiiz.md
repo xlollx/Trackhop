@@ -52,7 +52,7 @@ trang đó để biết thông tin mới nhất.
    bộ thư viện cùng lúc: **Tools → Transfer many playlists**.
    Mục này có trong ứng dụng Android; trên Desktop và Docker, hãy mở dịch vụ trong **Playlists**, đánh dấu
    các danh sách phát, chọn dịch vụ đích rồi nhấn **Copy**.
-   Bài hát đã thích, album và nghệ sĩ: tạo một *New sync* riêng cho từng loại.
+   Bài hát đã thích, album và nghệ sĩ: tạo một *New sync* riêng cho từng loại, nếu cả hai dịch vụ đều hỗ trợ (Apple Music không nhận nghệ sĩ).
 4. Kiểm tra **review** để xem một số ít bài hát mà dịch vụ đích không có: Trackhop sẽ đề xuất bài
    thay thế. Những kết quả chưa chắc chắn đã được thêm cũng nằm ở đó để bạn kiểm tra.
 

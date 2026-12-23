@@ -51,7 +51,7 @@ informacje znajdziesz na jej stronie.
    jak często ma działać synchronizacja. Jeśli chcesz przenieść całą bibliotekę naraz: **Narzędzia → Przenieś wiele playlist**.
    Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w **Playlists**, zaznacz
    playlisty, wybierz serwis docelowy i kliknij **Copy**.
-   Dla polubionych utworów, albumów i wykonawców utwórz osobne synchronizacje.
+   Dla polubionych utworów, albumów i wykonawców utwórz osobne synchronizacje, jeśli oba serwisy na to pozwalają (Apple Music nie przyjmuje wykonawców).
 4. Sprawdź **listę do weryfikacji** z kilkoma utworami, których nie ma w serwisie docelowym: Trackhop
    zaproponuje zamienniki. Są tam też niepewne dopasowania, które dodał: sprawdź je.
 
