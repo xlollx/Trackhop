@@ -4142,7 +4142,7 @@
     <string name="log_send_server_done">Log sent to your server.</string>
     <string name="log_send_server_failed">Could not send the log: %1$s</string>
     <string name="log_send_server_auto">Send the log after a failed sync</string>
-    <string name="log_send_server_auto_desc">After a sync fails, also send the app log (cleaned of tokens and addresses) to your Trackhop server, which keeps it for a few days.</string>
+    <string name="log_send_server_auto_desc">After a sync fails, also send the app log (without the tokens and addresses it recognizes) to your Trackhop server, which keeps it for a few days.</string>
     <string name="wanted_folder_lost">The folder can no longer be reached: it was deleted or Trackhop lost access to it. Choose it again. Your syncs are not affected.</string>
     <string name="wanted_folder_foreign">Left alone, Trackhop did not make it: %1$s. Rename or remove it and it will be written.</string>
     <string name="wanted_folder_failed">The list could not be saved to the folder: %1$s</string>
@@ -4845,6 +4845,7 @@
     <string name="whats_new_24_split_body">Tools › New playlist from… › Split: one playlist per artist or album, songs you pick, or equal parts, with a preview before anything is made.</string>
     <string name="whats_new_24_chooser_title">A new service chooser</string>
     <string name="whats_new_24_chooser_body">First the kind of service, then the service. In a sync, an account you already connected is used, not added again.</string>
+    <string name="diag_read_first">Read it before you post it. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay.</string>
     <string name="resume_pill">Continues</string>
     <string name="resume_line">Today\'s YouTube limit is used up. Trackhop goes on by itself after %1$s, until the copy is done.</string>
     <string name="resume_stop">Don\'t continue by itself</string>

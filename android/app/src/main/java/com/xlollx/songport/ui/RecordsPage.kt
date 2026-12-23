@@ -30,9 +30,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -203,19 +200,11 @@ internal fun RecordsPage(snackbar: SnackbarHostState) {
     }
 
     // Only what is shown is looked up: a part not found yet is looked up when it is picked (the rest comes from the cache).
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        val looks = Records.Look.entries
-        looks.forEachIndexed { i, l ->
-            SegmentedButton(
-                selected = look == l, shape = SegmentedButtonDefaults.itemShape(i, looks.size),
-                onClick = {
-                    look = l
-                    lookPrefs(ctx).edit().putString("look", l.name).apply()
-                    val shown = RecordsKept.fresh()?.takeIf { pick != null && k.key == pick?.playlist?.id }
-                    if (shown != null && !k.running && !shown.look.covers(l)) run(Records.Look.ALL)
-                },
-            ) { Text(stringResource(when (l) { Records.Look.ALL -> R.string.records_kind_all; Records.Look.RECORDS -> R.string.records_kind_records; Records.Look.MERCH -> R.string.records_kind_merch }), maxLines = 1) }
-        }
+    RadioRows(listOf(Records.Look.ALL to R.string.records_kind_all, Records.Look.RECORDS to R.string.records_kind_records, Records.Look.MERCH to R.string.records_kind_merch), look) { l ->
+        look = l
+        lookPrefs(ctx).edit().putString("look", l.name).apply()
+        val shown = RecordsKept.fresh()?.takeIf { pick != null && k.key == pick?.playlist?.id }
+        if (shown != null && !k.running && !shown.look.covers(l)) run(Records.Look.ALL)
     }
 
     Text(stringResource(R.string.records_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

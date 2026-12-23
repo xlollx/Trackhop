@@ -149,7 +149,7 @@ private fun LogList(data: StoreData, snackbar: SnackbarHostState, onResolve: (St
                         "\n\n<!-- The full report is in your clipboard: paste it below if you like. -->\n"
                     } else ""
                     val url = "https://github.com/xlollx/Trackhop/issues/new?title=" + Uri.encode("[Sync error] ") +
-                        "&body=" + Uri.encode("<!-- Describe what you were doing. Remove anything you prefer not to share. -->\n\n```\n$fits\n```$note")
+                        "&body=" + Uri.encode("<!-- Describe what you were doing. Issues are public: read the text below first. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay. -->\n\n```\n$fits\n```$note")
                     runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
                 }
                 // The whole log, or the part of it a time span holds, as a text file: nothing cut.
@@ -340,6 +340,9 @@ private fun ExportLogDialog(title: Int = R.string.diag_export_title, body: Int? 
                     Text(stringResource(it), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(8.dp))
                 }
+                // What is taken out and what can stay: reports end up on public pages.
+                Text(stringResource(R.string.diag_read_first), style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(8.dp))
                 ranges.forEach { (label, span) ->
                     TextButton(onClick = { onPick(span) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(label), modifier = Modifier.fillMaxWidth()) }
                 }

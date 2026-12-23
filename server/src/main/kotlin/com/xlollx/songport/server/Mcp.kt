@@ -319,7 +319,7 @@ object Mcp {
             listOf(Param("apply", "boolean", "true: save the new times. Default false: only show them.", required = false)), readOnly = false) { a ->
             Call("spread", flags = setOfNotNull("apply".takeIf { a.flag("apply") }))
         },
-        Tool("get_diagnostics", "Read the diagnostics", "Trackhop's technical report: version, system, services, syncs, the last runs and the log since a time, without secrets. Read it to explain an error to the user. Names of syncs, playlists and tracks are left out unless names is true.",
+        Tool("get_diagnostics", "Read the diagnostics", "Trackhop's technical report: version, system, services, syncs, the last runs and the log since a time, without the keys, addresses and account names it recognizes. Read it to explain an error to the user. Names of syncs, playlists and tracks are left out unless names is true.",
             DIAG, readOnly = true) { a -> Call("diagnostics", values = a.values("since"), flags = setOfNotNull("names".takeIf { a.flag("names") })) },
         Tool("prepare_issue", "Prepare a GitHub issue", "A GitHub issue made ready for the user, never sent: its title, its text with the diagnostics, and a link that opens it prefilled. When the same error is already reported, suggestion says what to do instead: comment (open issue), update (fixed in a newer version) or comment_closed. Show the user the text and the link; they send it. With a GitHub tool of the user's own, create it only after they confirm.",
             DIAG + listOf(

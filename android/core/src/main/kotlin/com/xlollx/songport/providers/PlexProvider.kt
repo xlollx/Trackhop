@@ -440,7 +440,7 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         val asUser = creds(ctx).let { it.copy(accessToken = user.token) }
         val made = createWith(ctx, asUser, info.name, info.description)
         if (tracks.isNotEmpty()) addItems(ctx, asUser, made.id, tracks.distinctBy { it.id })
-        ctx.log(id, "playlist ${info.name} copied to ${user.name} (${tracks.size} songs)")
+        ctx.log(id, "playlist ${info.name} copied to a home user (${tracks.size} songs)")
         return made.copy(trackCount = tracks.size)
     }
 

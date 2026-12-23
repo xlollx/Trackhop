@@ -13,8 +13,8 @@ import java.util.Locale
 
 /**
  * Registro tecnico locale, senza server: le ultime righe di errori e passaggi importanti,
- * piu' un rapporto copiabile per chiedere aiuto. Niente token, niente password, niente
- * indirizzi dei server personali.
+ * piu' un rapporto copiabile per chiedere aiuto, da cui Redact toglie quel che riconosce come
+ * privato (token, password, server personali, account); titoli e nomi di playlist restano.
  */
 object Diagnostics {
     private const val MAX_LINES = 2000
@@ -178,17 +178,9 @@ object Diagnostics {
         if (inSpan.size > shown.size) sb.appendLine("  (${inSpan.size - shown.size} older lines: Log › Export log has them all)")
         shown.forEach { sb.appendLine("  $it") }
         synchronized(lock) { if (repeats > 0) sb.appendLine("  (the line above came $repeats more times)") }
-        // The net under the rule above: whatever a service's answer carried, no token, cookie, password,
-        // e-mail or address of the user's own servers leaves the phone in a report.
-        val env = com.xlollx.songport.platform.AndroidEnv.of(ctx)
-        val servers = Providers.all().flatMap { p -> runCatching { com.xlollx.songport.providers.CredentialsProvider.addressesOf(env.tokens.get(p.id)?.extra) }.getOrDefault(emptyList()) }
-            // The notification channels' servers and webhooks (a webhook's address is its key).
-            .plus(runCatching { com.xlollx.songport.notify.Notify.channels(env).flatMap { it.addresses() } }.getOrDefault(emptyList()))
-            // Coordinate with my server: its address, and its API token should an answer ever echo it.
-            .plus(runCatching { com.xlollx.songport.sync.ServerLocks.config(env)?.let { listOfNotNull(it.address, it.token, it.away) } }.getOrNull().orEmpty())
-        // The extra headers of the servers behind a proxy (#135): their values, wherever an answer echoed them.
-        val secrets = Providers.all().flatMap { p -> runCatching { com.xlollx.songport.providers.CredentialsProvider.headerValuesOf(env.tokens.get(p.id)?.extra) }.getOrDefault(emptyList()) }
-        return com.xlollx.songport.data.Redact.text(sb.toString(), servers, secrets)
+        // The net under the rule above, whatever a service's answer carried: what this phone knows to be
+        // private (its servers, keys, accounts) and what looks it. Names of playlists and songs stay.
+        return PrivateData.of(com.xlollx.songport.platform.AndroidEnv.of(ctx)).clean(sb.toString())
     }
 
     /**
