@@ -77,8 +77,10 @@ class MultiSyncWebTest {
         override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(playlistId, playlistId)
         /** A playlist listed only once its latch is open: a slow service. */
         val gate = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
+        /** The playlists somebody is reading, held by their latch. */
+        val held: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
-            gate[playlistId]?.await(20, java.util.concurrent.TimeUnit.SECONDS)
+            gate[playlistId]?.let { held += playlistId; it.await(20, java.util.concurrent.TimeUnit.SECONDS) }
             return synchronized(lists) { lists[playlistId]?.toList() } ?: throw IllegalStateException("no playlist $playlistId")
         }
         override suspend fun search(ctx: Env, track: Track): List<Track> = catalogue.filter { Matcher.normalizeTitle(it.title) == Matcher.normalizeTitle(track.title) }
@@ -400,7 +402,8 @@ class MultiSyncWebTest {
         try {
             fb.gate["Mix"] = gate; fd.gate["dmix"] = gate
             assertEquals(202, api("POST", "multi/${g.id}/run").statusCode())
-            waitUntil("two at work") { SyncState.running.value.keys.containsAll(listOf(down["fb"]!!, down["fd"]!!)) }
+            // Held by their services, not only started: one stopped before that ends at once, and is no longer "stopping".
+            waitUntil("two at work") { "Mix" in fb.held && "dmix" in fd.held }
             assertEquals(200, api("POST", "syncs/${down["fb"]}/stop").statusCode())
             assertEquals("that one only", setOf(down["fb"]), SyncState.stopping.value)
             assertFalse(runner.groupBatch(g.id)!!.stopped)
