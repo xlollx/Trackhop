@@ -12,7 +12,7 @@ import java.io.File
 /**
  * The helper that installs an update once Trackhop has quit: each way it can go (installed, not
  * installed, rolled back, broken, not started), with a made-up clock, processes and installer; then
- * the folder swap on real files and the package installs with a made-up msiexec/apt.
+ * the folder swap on real files and the .msi with a made-up msiexec.
  */
 class DesktopUpdateHelperTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -298,23 +298,41 @@ class DesktopUpdateHelperTest {
     }
 
     @Test fun theHelperFollowsOnlyAPlanOfItsOwnVersionForANewerOne() {
-        val work = File(tmp.root, "work")
+        val work = File(tmp.root, "work").apply { mkdirs() }
         val file = File(work, "plan.properties")
-        fun code(p: UpdatePlan, at: File = file, version: String = "0.9.0"): Int { p.save(at); return DesktopUpdateHelper.main(at.path, version) }
-        // The unpacked version is not there: it says why, and Trackhop never closes.
-        assertEquals(3, code(plan()))
-        assertEquals("desktop_update_why_changed", File(work, "helper.why").readText())
-        assertFalse(File(work, "helper.pid").exists())
-        // An older version, the same one, a strange one, a plan of another version or from elsewhere: not even looked at.
-        listOf("0.8.0", "0.9.0", "0.9.1/../../x", "1.0").forEach { assertEquals(it, 2, code(plan().copy(to = it))) }
-        assertEquals(2, code(plan(), version = "0.9.1"))
-        assertEquals(2, code(plan(), at = File(tmp.root, "plan.properties")))
-        // Another helper at work.
-        val lock = UpdateFiles.lock(File(work, "helper.lock"))!!
-        assertTrue(DesktopUpdater.helperRuns(work))
-        assertEquals(2, code(plan()))
-        lock.release()
-        assertFalse(DesktopUpdater.helperRuns(work))
+        fun code(p: UpdatePlan, at: File = file, version: String = "0.9.0", root: Boolean = false): Int { p.save(at); return DesktopUpdateHelper.main(at.path, version, work, root) }
+        try {
+            // A build that trusts no key (the placeholder) installs nothing, even when asked by hand.
+            DesktopUpdateKeys.override = emptyList()
+            assertEquals(2, code(plan()))
+            assertFalse(File(work, "helper.why").exists())
+            DesktopUpdateKeys.override = listOf(keys.public)
+            // The unpacked version is not there: it says why, and Trackhop never closes.
+            assertEquals(3, code(plan()))
+            assertEquals("desktop_update_why_changed", File(work, "helper.why").readText())
+            assertFalse(File(work, "helper.pid").exists())
+            File(work, "helper.why").delete()
+            // Not as root.
+            assertEquals(2, code(plan(), root = true))
+            // An older version, the same one, a strange one, a plan of another version or from elsewhere: not even looked at.
+            listOf("0.8.0", "0.9.0", "0.9.1/../../x", "1.0").forEach { assertEquals(it, 2, code(plan().copy(to = it))) }
+            assertEquals(2, code(plan(), version = "0.9.1"))
+            assertEquals(2, code(plan(), at = File(tmp.root, "plan.properties")))
+            assertEquals(2, code(plan(), at = File(work, "other.properties")))
+            // A whole update folder that somebody else prepared: only this user's own counts.
+            val elsewhere = File(tmp.root, "elsewhere").apply { mkdirs() }
+            assertEquals(2, code(plan().copy(work = elsewhere), at = File(elsewhere, "plan.properties")))
+            assertEquals(2, code(plan().copy(work = elsewhere)))
+            assertFalse(File(work, "helper.why").exists())
+            // Another helper at work.
+            val lock = UpdateFiles.lock(File(work, "helper.lock"))!!
+            assertTrue(DesktopUpdater.helperRuns(work))
+            assertEquals(2, code(plan()))
+            lock.release()
+            assertFalse(DesktopUpdater.helperRuns(work))
+        } finally {
+            DesktopUpdateKeys.override = null
+        }
     }
 
     @Test fun aTrackhopThatWillNotQuitIsLeftAsItIs() {
@@ -332,7 +350,7 @@ class DesktopUpdateHelperTest {
     }
 
     @Test fun thePlanAndTheStateAreKeptOnDisk() {
-        val p = plan().copy(pid = 1234, pkg = File(tmp.root, "x.msi"), elevate = "pkexec", args = emptyList())
+        val p = plan().copy(pid = 1234, pkg = File(tmp.root, "x.msi"), args = emptyList())
         val f = File(tmp.root, "work/plan.properties")
         p.save(f)
         assertEquals(p, UpdatePlan.load(f))
@@ -372,6 +390,12 @@ class DesktopUpdateHelperTest {
 
     // ---------------------------------------------------------------- the folder swap, on real files
 
+    /** The folders beside the app, as DesktopUpdater.prepare writes them down. */
+    private fun beside(vararg made: File): Beside = Beside(File(tmp.root, "work").apply { mkdirs() }) {}.also { b -> made.forEach { b.claim(it) } }
+
+    /** The temporary folder by its real path (macOS and Windows give it another one). */
+    private fun apps() = File(tmp.root, "apps").apply { mkdirs() }.toPath().toRealPath().toFile()
+
     private fun app(dir: File, version: String): File {
         File(dir, "lib/app").mkdirs()
         File(dir, "lib/app/songport-server-$version.jar").writeText(version)
@@ -381,10 +405,11 @@ class DesktopUpdateHelperTest {
     }
 
     @Test fun theFolderIsSwappedAndTheOldOneKeptUntilTheNewOneStarted() {
-        val root = app(File(tmp.root, "apps/Trackhop"), "0.9.0")
-        val staged = app(File(tmp.root, "apps/.trackhop-update-0.9.1/Trackhop"), "0.9.1")
-        val backup = File(tmp.root, "apps/.trackhop-previous-0.9.0")
-        val swap = FolderSwap(root, staged, UpdateFiles.fingerprint(staged), backup, {}, retryMs = 0)
+        val root = app(File(apps(), "Trackhop"), "0.9.0")
+        beside(File(apps(), ".trackhop-update-0.9.1"))
+        val staged = app(File(apps(), ".trackhop-update-0.9.1/Trackhop"), "0.9.1")
+        val backup = File(apps(), ".trackhop-previous-0.9.0")
+        val swap = FolderSwap(root, staged, UpdateFiles.fingerprint(staged), backup, beside(), {}, retryMs = 0)
         assertNull(swap.prepare())
         assertTrue(swap.install())
         assertTrue(File(root, "lib/app/songport-server-0.9.1.jar").isFile)
@@ -407,17 +432,17 @@ class DesktopUpdateHelperTest {
 
     @Test fun aSwapWithoutItsNewFolderChangesNothing() {
         val root = app(File(tmp.root, "apps/Trackhop"), "0.9.0")
-        val swap = FolderSwap(root, File(tmp.root, "apps/.trackhop-update-0.9.1/Trackhop"), "x", File(tmp.root, "apps/.trackhop-previous-0.9.0"), {}, retryMs = 0)
+        val swap = FolderSwap(root, File(tmp.root, "apps/.trackhop-update-0.9.1/Trackhop"), "x", File(tmp.root, "apps/.trackhop-previous-0.9.0"), beside(), {}, retryMs = 0)
         assertFalse(swap.install())
         assertTrue(swap.restore())
         assertTrue(File(root, "lib/app/songport-server-0.9.0.jar").isFile)
     }
 
     @Test fun aFolderChangedSinceItsCheckIsNotSwappedIn() {
-        val root = app(File(tmp.root, "apps/Trackhop"), "0.9.0")
-        val staged = app(File(tmp.root, "apps/.trackhop-update-0.9.1/Trackhop"), "0.9.1")
+        val root = app(File(apps(), "Trackhop"), "0.9.0")
+        val staged = app(File(apps(), ".trackhop-update-0.9.1/Trackhop"), "0.9.1")
         val print = UpdateFiles.fingerprint(staged)
-        val swap = FolderSwap(root, staged, print, File(tmp.root, "apps/.trackhop-previous-0.9.0"), {}, retryMs = 0)
+        val swap = FolderSwap(root, staged, print, File(apps(), ".trackhop-previous-0.9.0"), beside(), {}, retryMs = 0)
         val jar = File(staged, "lib/app/songport-server-0.9.1.jar")
         // One byte, a file more, a file less.
         val changes = listOf<Pair<() -> Unit, () -> Unit>>(
@@ -437,13 +462,13 @@ class DesktopUpdateHelperTest {
     }
 
     @Test fun aSwapThatFailsHalfWayPutsTheCurrentVersionBackAtOnce() {
-        val root = app(File(tmp.root, "apps/Trackhop"), "0.9.0")
-        val staged = app(File(tmp.root, "apps/.trackhop-update-0.9.1/Trackhop"), "0.9.1")
-        val backup = File(tmp.root, "apps/.trackhop-previous-0.9.0")
+        val root = app(File(apps(), "Trackhop"), "0.9.0")
+        val staged = app(File(apps(), ".trackhop-update-0.9.1/Trackhop"), "0.9.1")
+        val backup = File(apps(), ".trackhop-previous-0.9.0")
         // Windows holds the new folder (an antivirus): the second rename fails.
         var held = true
         val move = { a: File, b: File -> if (held && a == staged) throw java.io.IOException("in use"); java.nio.file.Files.move(a.toPath(), b.toPath()); Unit }
-        val swap = FolderSwap(root, staged, UpdateFiles.fingerprint(staged), backup, {}, retryMs = 0, move = move)
+        val swap = FolderSwap(root, staged, UpdateFiles.fingerprint(staged), backup, beside(), {}, retryMs = 0, move = move)
         assertFalse(swap.install())
         assertTrue(File(root, "lib/app/songport-server-0.9.0.jar").isFile)
         assertFalse(backup.exists())
@@ -453,10 +478,58 @@ class DesktopUpdateHelperTest {
         assertTrue(File(root, "lib/app/songport-server-0.9.1.jar").isFile)
         // Going back when the old folder cannot be renamed either: it is copied.
         held = true
-        val stuck = FolderSwap(root, staged, "x", backup, {}, retryMs = 0, move = { a, b -> if (a == backup) throw java.io.IOException("in use"); java.nio.file.Files.move(a.toPath(), b.toPath()) })
+        val stuck = FolderSwap(root, staged, "x", backup, beside(), {}, retryMs = 0, move = { a, b -> if (a == backup) throw java.io.IOException("in use"); java.nio.file.Files.move(a.toPath(), b.toPath()) })
         assertTrue(stuck.restore())
         assertTrue(File(root, "lib/app/songport-server-0.9.0.jar").isFile)
         assertFalse(File(root, "lib/app/songport-server-0.9.1.jar").exists())
+    }
+
+    @Test fun onlyTheFoldersAnUpdateMadeAreRemoved() {
+        val work = File(tmp.root, "work").apply { mkdirs() }
+        val said = mutableListOf<String>()
+        val beside = Beside(work) { said += it }
+        fun folder(name: String) = File(apps(), name).apply { mkdirs(); File(this, "x").writeText("x") }
+        // One of that name that no update made: not removed, nor taken over.
+        val theirs = folder(".trackhop-previous-0.8.0")
+        beside.clean(emptySet())
+        assertFalse(beside.remove(theirs))
+        org.junit.Assert.assertThrows(java.io.IOException::class.java) { beside.claim(theirs) }
+        assertTrue(File(theirs, "x").isFile)
+        assertTrue(said.joinToString(), said.all { "no update made it" in it })
+        // Ours goes, but for what is to be kept; what is gone is forgotten.
+        val kept = beside.claim(File(apps(), ".trackhop-update-0.9.1")).also { folder(it.name) }
+        val old = beside.claim(File(apps(), ".trackhop-update-0.9.0")).also { folder(it.name) }
+        beside.clean(setOf(kept))
+        assertTrue(kept.isDirectory)
+        assertFalse(old.exists())
+        assertEquals(setOf(kept), beside.recorded())
+        // A name that is not an update's, written in the list by hand.
+        val home = folder("Documents")
+        File(work, "beside.list").appendText(home.path + "\n")
+        beside.clean(emptySet())
+        assertTrue(File(home, "x").isFile)
+        assertFalse(kept.exists())
+    }
+
+    @Test fun aLinkOrAJunctionIsNeverFollowed() {
+        val precious = File(apps(), "Documents").apply { mkdirs(); File(this, "x").writeText("x") }
+        fun link(at: File) = if (File.separatorChar == '/') java.nio.file.Files.createSymbolicLink(at.toPath(), precious.toPath()).let { }
+            else assertEquals(0, ProcessBuilder("cmd", "/c", "mklink", "/J", at.path, precious.path).start().waitFor())
+        val beside = beside()
+        // In the place of a folder we made.
+        val ours = beside.claim(File(apps(), ".trackhop-update-0.9.1"))
+        link(ours)
+        assertFalse(beside.remove(ours))
+        beside.clean(emptySet())
+        assertTrue(java.nio.file.Files.exists(ours.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS))
+        // Inside one: the link goes, what it leads to stays; and it is no part of what was checked.
+        val other = beside.claim(File(apps(), ".trackhop-update-0.9.2")).apply { mkdirs() }
+        val print = UpdateFiles.fingerprint(other)
+        link(File(other, "in"))
+        assertFalse(print == UpdateFiles.fingerprint(other))
+        assertTrue(beside.remove(other))
+        assertFalse(other.exists())
+        assertEquals("x", File(precious, "x").readText())
     }
 
     @Test fun theUpdateFolderIsThisUsersAlone() {
@@ -477,7 +550,7 @@ class DesktopUpdateHelperTest {
         refused(link)
     }
 
-    // ---------------------------------------------------------------- the .msi and the .deb
+    // ---------------------------------------------------------------- the .msi
 
     private val keys = DesktopUpdateSigningTest.keyPair()
 
@@ -562,75 +635,5 @@ class DesktopUpdateHelperTest {
         val noWayBack = msi(packagePlan(previous = false)) { installedApp(null); 1603 }
         assertFalse(noWayBack.install())
         assertFalse(noWayBack.restore())
-    }
-
-    /** root's script, made up: it answers each word as told, and says how it ended. */
-    private class Root(val first: String?, val answers: Map<String, String?> = emptyMap(), val exit: Int? = null) : Conversation {
-        val sent = mutableListOf<String>()
-        var closed = false
-        private val lines = ArrayDeque(listOfNotNull(first))
-        override fun send(line: String) { sent += line; lines += "apt: Setting up trackhop"; answers[line]?.let { lines += it } }
-        override fun read(ms: Long): String? = lines.removeFirstOrNull()
-        override fun exit() = exit
-        override fun close() { closed = true }
-    }
-
-    private fun debPlan(): UpdatePlan {
-        val (pkg, sums) = release(File(tmp.root, "work/0.9.1"), "Trackhop-Desktop-v0.9.1-linux.deb", "new")
-        val (back, backSums) = release(File(tmp.root, "work/0.9.0"), "Trackhop-Desktop-v0.9.0-linux.deb", "old")
-        return UpdatePlan(InstallKind.LINUX_DEB, DesktopOs.LINUX, "0.9.0", "0.9.1", 42, File(tmp.root, "opt"), pkg = pkg, previousPkg = back, sums = sums, previousSums = backSums, elevate = "sudo", dataDir = File(tmp.root, "data"), work = File(tmp.root, "work"))
-    }
-
-    @Test fun theDebAsksForThePasswordOnceBeforeTrackhopCloses() {
-        org.junit.Assume.assumeTrue("sudo and the .deb are Linux's", File.separatorChar == '/')
-        val plan = debPlan()
-        val asked = mutableListOf<List<String>>()
-        fun deb(root: Root) = DebInstall(plan, {}, { listOf(keys.public) }) { asked += it; root }
-        // Installed, did not start, went back: one password for both.
-        val root = Root("ready", mapOf("go" to "installed", "back" to "restored"))
-        val good = deb(root)
-        assertNull(good.prepare())
-        assertTrue(good.install())
-        assertTrue(good.restore())
-        good.close()
-        assertEquals(listOf("go", "back"), root.sent)
-        assertTrue(root.closed)
-        assertEquals(1, asked.size)
-        // Both packages with the SHA-256 their signed lists give, as arguments: the script itself never changes.
-        assertEquals(listOf(plan.pkg!!.path, sha256Hex("new".toByteArray()), plan.previousPkg!!.path, sha256Hex("old".toByteArray())), asked.single().takeLast(4))
-        assertEquals(DebInstall.SCRIPT, asked.single().let { it[it.size - 6] })
-
-        // The dialog dismissed: nothing changed, Trackhop still runs.
-        assertEquals("desktop_update_why_password", deb(Root(null, exit = 126)).prepare())
-        // Changed under root's eyes: refused before anything.
-        assertEquals("desktop_update_why_helper", deb(Root("differs", exit = 90)).prepare())
-        // apt failed.
-        val failed = deb(Root("ready", mapOf("go" to "failed", "back" to "lost")))
-        assertNull(failed.prepare())
-        assertFalse(failed.install())
-        assertFalse(failed.restore())
-    }
-
-    @Test fun rootsScriptTakesOnlyThePackagesThatWereChecked() {
-        org.junit.Assume.assumeTrue(File("/usr/bin/sha256sum").canExecute() && File("/bin/sh").canExecute())
-        val plan = debPlan()
-        fun leftovers() = File("/var/tmp").list { _, n -> n.startsWith("trackhop-update.") }!!.toSet()
-        val before = leftovers()
-        // Run as this user, up to "ready": nothing is installed.
-        fun talk(vararg args: String): Pair<String?, Int?> {
-            val c = RealConversation(listOf("/bin/sh", "-c", DebInstall.SCRIPT, "trackhop-update") + args)
-            val said = c.read(20_000)
-            c.close()
-            return said to c.exit()
-        }
-        val new = sha256Hex("new".toByteArray())
-        val old = sha256Hex("old".toByteArray())
-        assertEquals("ready" to 0, talk(plan.pkg!!.path, new, plan.previousPkg!!.path, old))
-        assertEquals("ready" to 0, talk(plan.pkg!!.path, new, "", ""))
-        assertEquals("differs" to 90, talk(plan.pkg!!.path, old, "", ""))
-        assertEquals("differs" to 90, talk(plan.pkg!!.path, new, plan.previousPkg!!.path, new))
-        assertEquals("differs" to 90, talk(File(tmp.root, "no such file; touch x").path, new, "", ""))
-        assertEquals(before, leftovers())
-        assertEquals(listOf("/bin/sh", "-c", DebInstall.SCRIPT, "trackhop-update", plan.pkg!!.absolutePath, new, "", ""), DebInstall.command("", plan.pkg!!, new, null, null))
     }
 }

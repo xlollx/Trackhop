@@ -19,6 +19,7 @@ class DesktopInstallTest {
         val dirs: Map<String, List<String>> = emptyMap(),
         val writableDirs: Set<String> = emptySet(),
         val registry: Map<String, String> = emptyMap(),
+        override val root: Boolean = false,
     ) : InstallProbe {
         override fun exists(path: String) = path in files || path in texts || path in dirs || path in writableDirs
         override fun read(path: String) = texts[path]
@@ -44,13 +45,17 @@ class DesktopInstallTest {
     }
 
     @Test fun theMsiIsUpdatedByTrackhopUnlessWingetOrChocolateyPutItThere() {
-        val msi = windows("$local\\Trackhop\\Trackhop.exe")
+        // Installed by hand from the Downloads folder.
+        val msi = windows("$local\\Trackhop\\Trackhop.exe", registry = msiRegistry("C:\\Users\\me\\Downloads\\"))
         assertEquals(InstallKind.WINDOWS_MSI, msi.kind)
         assertEquals("$local\\Trackhop", msi.root!!.path)
         assertEquals("$local\\Trackhop\\Trackhop.exe", msi.launcher!!.path.replace('/', '\\'))
         assertNull(msi.managedBy)
-        // Installed by hand from the Downloads folder: still Trackhop's.
-        assertEquals(InstallKind.WINDOWS_MSI, windows("$local\\Trackhop\\Trackhop.exe", registry = msiRegistry("C:\\Users\\me\\Downloads\\")).kind)
+        // The registry does not say (it cannot be read, or the source is not in it): it may be winget's, so not Trackhop's.
+        val unread = windows("$local\\Trackhop\\Trackhop.exe")
+        assertNull(unread.kind)
+        assertNotNull(unread.why)
+        assertNull(windows("$local\\Trackhop\\Trackhop.exe", registry = msiRegistry("").filterKeys { "LastUsedSource" !in it }).kind)
 
         val winget = windows("$local\\Trackhop\\Trackhop.exe", registry = msiRegistry("$local\\Temp\\WinGet\\xlollx.Trackhop.0.9.0\\"))
         assertNull(winget.kind)
@@ -104,15 +109,17 @@ class DesktopInstallTest {
         assertNotNull(other.why)
     }
 
-    @Test fun onLinuxTheDebAndTheTarGzAreTrackhopsTheOthersAreNot() {
+    @Test fun onLinuxTheTarGzIsTrackhopsTheOthersAreNot() {
         org.junit.Assume.assumeTrue("the paths are Unix ones", java.io.File.separatorChar == '/')
         val dpkg = mapOf("/var/lib/dpkg/info/trackhop.list" to "/.\n/opt\n/opt/trackhop\n/opt/trackhop/bin\n/opt/trackhop/bin/Trackhop\n")
         fun linux(app: String, arch: String = "amd64", texts: Map<String, String> = emptyMap(), dirs: Map<String, List<String>> = emptyMap(), writable: Set<String> = emptySet(), env: Map<String, String> = emptyMap(), javaHome: String = "") =
             DesktopInstalls.detect(Computer("Linux", app, osArch = arch, env = env, texts = texts, dirs = dirs, writableDirs = writable, javaHome = javaHome), store = false)
 
         val deb = linux("/opt/trackhop/bin/Trackhop", texts = dpkg)
-        assertEquals(InstallKind.LINUX_DEB, deb.kind)
-        assertEquals("/opt/trackhop", deb.root!!.path)
+        // The .deb is root's: the notice links to the release, and Trackhop never asks for a password.
+        assertNull(deb.kind)
+        assertNull(deb.managedBy)
+        assertNotNull(deb.why)
         assertEquals(DesktopInstalls.PI_APPS, linux("/opt/trackhop/bin/Trackhop", "aarch64", dpkg + ("/home/me/pi-apps/data/status/Trackhop" to "installed\n")).managedBy)
         assertEquals(DesktopInstalls.AUR, linux("/opt/trackhop/bin/Trackhop", dirs = mapOf("/var/lib/pacman/local" to listOf("glibc-2.40-1", "trackhop-bin-0.9.0-1"), "/opt/trackhop/lib/app" to emptyList())).managedBy)
 
@@ -133,6 +140,14 @@ class DesktopInstallTest {
         assertNotNull(appImage.why)
     }
 
+    @Test fun runAsRootItIsNotUpdated() {
+        org.junit.Assume.assumeTrue("the paths are Unix ones", java.io.File.separatorChar == '/')
+        fun tar(root: Boolean) = DesktopInstalls.detect(Computer("Linux", "/srv/Trackhop/bin/Trackhop", dirs = mapOf("/srv/Trackhop/lib/app" to emptyList()), writableDirs = setOf("/srv", "/srv/Trackhop"), root = root), store = false)
+        assertEquals(InstallKind.LINUX_TARGZ, tar(false).kind)
+        assertNull(tar(true).kind)
+        assertNotNull(tar(true).why)
+    }
+
     @Test fun aBuildFromTheSourcesOrAnotherSystemIsNotUpdated() {
         val sources = DesktopInstalls.detect(Computer("Linux", ""), store = false)
         assertNull(sources.kind)
@@ -148,8 +163,6 @@ class DesktopInstallTest {
         assertNull(InstallKind.WINDOWS_MSI.asset(v, DesktopArch.ARM64))
         assertEquals("Trackhop-Desktop-v0.9.1-macos-arm64.dmg", InstallKind.MAC_APP.asset(v, DesktopArch.ARM64))
         assertEquals("Trackhop-Desktop-v0.9.1-macos-x64.dmg", InstallKind.MAC_APP.asset(v, DesktopArch.X64))
-        assertEquals("Trackhop-Desktop-v0.9.1-linux.deb", InstallKind.LINUX_DEB.asset(v, DesktopArch.X64))
-        assertEquals("Trackhop-Desktop-v0.9.1-linux-arm64.deb", InstallKind.LINUX_DEB.asset(v, DesktopArch.ARM64))
         assertEquals("Trackhop-Desktop-v0.9.1-linux.tar.gz", InstallKind.LINUX_TARGZ.asset(v, DesktopArch.X64))
         assertEquals("Trackhop-Desktop-v0.9.1-linux-arm64.tar.gz", InstallKind.LINUX_TARGZ.asset(v, DesktopArch.ARM64))
         assertNull(InstallKind.LINUX_TARGZ.asset(v, DesktopArch.OTHER))

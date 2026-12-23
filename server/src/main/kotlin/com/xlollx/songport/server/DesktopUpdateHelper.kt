@@ -9,14 +9,13 @@ import java.nio.file.StandardCopyOption
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Properties
-import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 /**
  * The second half of a Desktop update: a copy of the version being replaced, started as
  * `Trackhop --update-helper <plan>` from Trackhop's update folder, so its own files are never the ones
- * replaced. While Trackhop still runs it checks everything once more ([Installer.prepare]; for the
- * .deb the person gives the password here), and only then lets Trackhop quit. It then copies the data
+ * replaced. While Trackhop still runs it checks everything once more ([Installer.prepare]), and only
+ * then lets Trackhop quit. It then copies the data
  * ([DataCopy]), puts the new version in place, starts it and waits for its sign of life ([StartedMark],
  * written once its pages answer). No sign within [DesktopUpdateHelper.HEALTH_MS], or a new version that
  * ends at once: the previous version and its data are put back and started again, and the version is
@@ -30,7 +29,7 @@ internal data class UpdatePlan(
     val to: String,
     /** The Trackhop that quits for the update. */
     val pid: Long,
-    /** What is replaced: the app's folder or bundle (the .msi's and the .deb's folder only to start it). */
+    /** What is replaced: the app's folder or bundle (the .msi's only to start it). */
     val root: File,
     /** Folder installs: the new version, unpacked beside [root]. */
     val staged: File? = null,
@@ -38,14 +37,12 @@ internal data class UpdatePlan(
     val stagedPrint: String? = null,
     /** Folder installs: where the current version waits while the new one proves it starts. */
     val backup: File? = null,
-    /** .msi, .deb: the new package, and the current version's, to go back to. */
+    /** .msi: the new package, and the current version's, to go back to. */
     val pkg: File? = null,
     val previousPkg: File? = null,
     /** The release's signed SHA256SUMS for [pkg], and the current release's for [previousPkg]: checked again just before installing. */
     val sums: File? = null,
     val previousSums: File? = null,
-    /** .deb: how to become root ("pkexec", "sudo", or "" when Trackhop runs as root). */
-    val elevate: String = "",
     val dataDir: File,
     /** The update folder: the helper's log, its pid, the packages. */
     val work: File,
@@ -60,7 +57,7 @@ internal data class UpdatePlan(
         put("kind", kind.name); put("os", os.name); put("from", from); put("to", to); put("pid", pid)
         put("root", root.path); put("staged", staged?.path); put("stagedPrint", stagedPrint); put("backup", backup?.path)
         put("pkg", pkg?.path); put("previousPkg", previousPkg?.path); put("sums", sums?.path); put("previousSums", previousSums?.path)
-        put("elevate", elevate); put("dataDir", dataDir.path); put("work", work.path); put("args", args.joinToString("\n"))
+        put("dataDir", dataDir.path); put("work", work.path); put("args", args.joinToString("\n"))
         AtomicFiles.write(file, StringWriter().also { p.store(it, "Trackhop Desktop: the update the helper carries out") }.toString())
     }
 
@@ -71,7 +68,7 @@ internal data class UpdatePlan(
             UpdatePlan(
                 InstallKind.valueOf(p.getProperty("kind")), DesktopOs.valueOf(p.getProperty("os")), p.getProperty("from"), p.getProperty("to"),
                 p.getProperty("pid").toLong(), File(p.getProperty("root")), f("staged"), p.getProperty("stagedPrint"), f("backup"), f("pkg"), f("previousPkg"),
-                f("sums"), f("previousSums"), p.getProperty("elevate").orEmpty(), File(p.getProperty("dataDir")), File(p.getProperty("work")),
+                f("sums"), f("previousSums"), File(p.getProperty("dataDir")), File(p.getProperty("work")),
                 p.getProperty("args").orEmpty().split('\n').filter { it.isNotEmpty() },
             )
         }.getOrNull()
@@ -178,7 +175,7 @@ internal class HelperLog(private val file: File) {
 /** Puts a version in place and takes it back: one for each kind of install. */
 internal interface Installer {
     /**
-     * Before Trackhop quits: everything checked and at hand (the password given). Null when it is; else
+     * Before Trackhop quits: everything checked and at hand. Null when it is; else
      * why not, by the text's key, with nothing changed and Trackhop still running.
      */
     fun prepare(): String? = null
@@ -419,11 +416,16 @@ internal class DesktopUpdateHelper(
         const val PLAN = "plan.properties"
 
         /** `Trackhop --update-helper <plan>`: the exit code says the outcome (0: installed). */
-        fun main(planPath: String, version: String): Int {
-            val planFile = File(planPath).absoluteFile
+        fun main(planPath: String, version: String, work: File = DesktopUpdater.workDir(), root: Boolean = DesktopInstalls.SystemProbe.root): Int {
+            // A build that trusts no key installs nothing, whoever starts it; nor does root.
+            if (DesktopUpdateKeys.trusted().isEmpty() || root) return 2
+            // Only this user's own update folder, and in it a plan of this very version, for a newer one.
+            val planFile = File(planPath)
+            fun real(f: File) = runCatching { f.toPath().toRealPath() }.getOrNull()
+            if (real(work) == null || real(planFile) != real(work)!!.resolve(PLAN)) return 2
+            if (runCatching { UpdateFiles.privateDir(work) }.isFailure) return 2
             val plan = UpdatePlan.load(planFile) ?: return 2
-            // Only a plan of this very version, for a newer one, in its own folder.
-            if (planFile.parentFile != plan.work.absoluteFile || plan.from != version || !DesktopUpdater.mayFollow(plan.to, plan.from)) return 2
+            if (real(plan.work) != real(work) || plan.from != version || !DesktopUpdater.mayFollow(plan.to, plan.from)) return 2
             // Trackhop may hold it for an instant while it looks (UpdateFiles.locked): tried a few times.
             val lock = (0 until 10).firstNotNullOfOrNull { UpdateFiles.lock(File(plan.work, LOCK)) ?: null.also { Thread.sleep(200) } } ?: return 2
             return try { carryOut(plan, planFile) } finally { runCatching { lock.release() }; runCatching { lock.acquiredBy().close() } }
@@ -454,9 +456,8 @@ internal class DesktopUpdateHelper(
 
         fun installerFor(plan: UpdatePlan, log: (String) -> Unit): Installer = when (plan.kind) {
             InstallKind.WINDOWS_ZIP, InstallKind.LINUX_TARGZ, InstallKind.MAC_APP ->
-                if (plan.staged != null && plan.backup != null && plan.stagedPrint != null) FolderSwap(plan.root, plan.staged, plan.stagedPrint, plan.backup, log) else NoInstall(log)
+                if (plan.staged != null && plan.backup != null && plan.stagedPrint != null) FolderSwap(plan.root, plan.staged, plan.stagedPrint, plan.backup, Beside(plan.work, log), log) else NoInstall(log)
             InstallKind.WINDOWS_MSI -> MsiInstall(plan, log)
-            InstallKind.LINUX_DEB -> DebInstall(plan, log)
         }
     }
 
@@ -514,6 +515,7 @@ internal class FolderSwap(
     private val staged: File,
     private val print: String,
     private val backup: File,
+    private val beside: Beside,
     private val log: (String) -> Unit,
     private val retryMs: Long = 30_000,
     private val move: (File, File) -> Unit = { a, b -> Files.move(a.toPath(), b.toPath(), StandardCopyOption.ATOMIC_MOVE) },
@@ -528,7 +530,7 @@ internal class FolderSwap(
     override fun prepare(): String? = if (same()) null else "desktop_update_why_changed"
 
     override fun install(): Boolean {
-        if (!UpdateFiles.deleteTree(backup)) return false.also { log("helper: ${backup.path} is in the way and could not be removed") }
+        if (runCatching { beside.claim(backup) }.isFailure) return false.also { log("helper: ${backup.path} is in the way and could not be removed") }
         // Checked now, with Trackhop closed: what is renamed in the next line is what was checked.
         if (!same()) return false
         return retrying("${staged.path} could not take the place of ${root.path}") {
@@ -546,9 +548,9 @@ internal class FolderSwap(
         // Nothing moved yet (or put back already): the current version is where it was.
         if (!backup.exists()) return root.exists() && !force
         if (root.exists()) {
-            val failed = File(root.parentFile, ".trackhop-failed-${System.currentTimeMillis()}")
+            val failed = runCatching { beside.claim(File(root.parentFile, "${Beside.FAILED}${System.currentTimeMillis()}")) }.getOrElse { log("helper: ${it.message}"); return false }
             if (!retrying("${root.path} could not be taken out") { move(root, failed) }) return false
-            UpdateFiles.deleteTree(failed)
+            beside.remove(failed)
         }
         if (retrying("${backup.path} could not be put back") { move(backup, root) }) return true
         // Held by some program: a copy of it will do.
@@ -556,9 +558,9 @@ internal class FolderSwap(
     }
 
     override fun finish() {
-        UpdateFiles.deleteTree(backup)
+        beside.remove(backup)
         // The emptied folder the new version was unpacked in.
-        staged.parentFile?.takeIf { it.name.startsWith(".trackhop-update") }?.let { UpdateFiles.deleteTree(it) }
+        staged.parentFile?.let { beside.remove(it) }
     }
 
     private inline fun retrying(what: String, step: () -> Unit): Boolean {
@@ -578,22 +580,33 @@ internal class FolderSwap(
     }
 }
 
-/** What the .msi and the .deb share: the packages checked against their signed lists, and the one installed kept for the next time. */
-internal abstract class PackageInstall(protected val plan: UpdatePlan, protected val log: (String) -> Unit, private val keys: () -> List<java.security.PublicKey>) : Installer {
+/**
+ * The .msi, by Windows Installer: per user, no administrator, from a folder only this user can write
+ * to, checked just before. Going back installs the current version's package over it (jpackage's .msi
+ * allows an older version).
+ */
+internal class MsiInstall(
+    private val plan: UpdatePlan,
+    private val log: (String) -> Unit,
+    private val keys: () -> List<java.security.PublicKey> = DesktopUpdateKeys::trusted,
+    private val run: (List<String>) -> Int = { runCommand(it) },
+    private val pause: (Long) -> Unit = { Thread.sleep(it) },
+    private val msiexec: () -> String = { UpdateFiles.tool("msiexec") },
+) : Installer {
     /** The SHA-256 [pkg] must have and has, by [sums] and its signature; null when it fails the check. */
-    protected fun checked(pkg: File?, sums: File?, version: String): String? {
+    private fun checked(pkg: File?, sums: File?, version: String): String? {
         if (pkg == null || !pkg.isFile) return null.also { log("helper: the package of $version is missing") }
         // The package of that version and no other: its name, in the signed list, says it.
         if (pkg.name != plan.kind.asset(version, DesktopArch.X64) && pkg.name != plan.kind.asset(version, DesktopArch.ARM64)) return null.also { log("helper: ${pkg.name} is not the package of $version") }
-        val sig = sums?.let { File(it.parentFile, DesktopUpdateSigning.SIGNATURE) }
-        val verdict = DesktopUpdateSigning.expected(sums?.takeIf { it.isFile }?.readBytes(), sig?.takeIf { it.isFile }?.readBytes(), pkg.name, keys())
+        val list = sums?.takeIf { it.isFile }
+        val verdict = DesktopUpdateSigning.expected(list?.readBytes(), list?.let { DesktopUpdateSigning.signatures(it) }.orEmpty(), pkg.name, keys())
         if (verdict is DesktopUpdateSigning.Verdict.Listed && DesktopUpdateSigning.matches(pkg, verdict.sha256)) return verdict.sha256
         log("helper: ${pkg.name} failed its check just before installing: ${(verdict as? DesktopUpdateSigning.Verdict.Refused)?.reason ?: "SHA-256 differs"}")
         return null
     }
 
     /** The program of the current version is still there, as before the package tool ran (it undoes what it could not finish). */
-    protected fun untouched(): Boolean =
+    private fun untouched(): Boolean =
         plan.launcher.isFile && File(DesktopInstalls.appDirIn(plan.root, plan.os), "songport-server-${plan.from}.jar").isFile
 
     override fun finish() {
@@ -605,27 +618,13 @@ internal abstract class PackageInstall(protected val plan: UpdatePlan, protected
             kept.mkdirs()
             Files.copy(pkg.toPath(), File(kept, pkg.name).toPath(), StandardCopyOption.REPLACE_EXISTING)
             plan.sums?.parentFile?.let { d ->
-                listOf(DesktopUpdateSigning.SUMS, DesktopUpdateSigning.SIGNATURE).forEach { n ->
+                listOf(DesktopUpdateSigning.SUMS, DesktopUpdateSigning.SIGNATURE, DesktopUpdateSigning.SIGNATURE2).forEach { n ->
                     File(d, n).takeIf { it.isFile }?.let { Files.copy(it.toPath(), File(kept, n).toPath(), StandardCopyOption.REPLACE_EXISTING) }
                 }
             }
         }.onFailure { log("helper: the installed package could not be kept: ${it.message}") }
     }
-}
 
-/**
- * The .msi, by Windows Installer: per user, no administrator, from a folder only this user can write
- * to, checked just before. Going back installs the current version's package over it (jpackage's .msi
- * allows an older version).
- */
-internal class MsiInstall(
-    plan: UpdatePlan,
-    log: (String) -> Unit,
-    keys: () -> List<java.security.PublicKey> = DesktopUpdateKeys::trusted,
-    private val run: (List<String>) -> Int = { runCommand(it) },
-    private val pause: (Long) -> Unit = { Thread.sleep(it) },
-    private val msiexec: () -> String = { UpdateFiles.tool("msiexec") },
-) : PackageInstall(plan, log, keys) {
     override fun prepare(): String? = if (checked(plan.pkg, plan.sums, plan.to) != null) null else "desktop_update_why_helper"
 
     override fun install(): Boolean = put(plan.pkg, plan.sums, plan.to)
@@ -657,133 +656,5 @@ internal class MsiInstall(
         fun runCommand(cmd: List<String>): Int = runCatching {
             ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()
         }.getOrDefault(-1)
-    }
-}
-
-/** A program the helper talks to a line at a time. */
-internal interface Conversation {
-    fun send(line: String)
-    /** Its next line, or null when it ended or said nothing for [ms]. */
-    fun read(ms: Long): String?
-    /** How it ended, once it did; null while it runs. */
-    fun exit(): Int?
-    fun close()
-}
-
-internal class RealConversation(cmd: List<String>) : Conversation {
-    private val process = ProcessBuilder(cmd).redirectError(ProcessBuilder.Redirect.DISCARD).start()
-    private val lines = LinkedBlockingQueue<String>()
-
-    init {
-        Thread({
-            runCatching { process.inputStream.bufferedReader().forEachLine { lines.put(it) } }
-            lines.put(END)
-        }, "update-root").apply { isDaemon = true }.start()
-    }
-
-    override fun send(line: String) { runCatching { process.outputStream.apply { write("$line\n".toByteArray()); flush() } } }
-    override fun read(ms: Long): String? = lines.poll(ms, TimeUnit.MILLISECONDS)?.let { if (it == END) null.also { lines.put(END) } else it }
-    override fun exit(): Int? = if (process.waitFor(5, TimeUnit.SECONDS)) process.exitValue() else null
-    override fun close() { runCatching { process.outputStream.close() } }
-
-    private companion object { const val END = "\u0000" }
-}
-
-/**
- * The .deb, by apt as root. The password is asked once, while Trackhop still runs, and one small fixed
- * script ([SCRIPT]) then stays there as root until the new version has started: it copies both
- * packages to a folder of root's, checks the copies' SHA-256 (told by the signed lists) and installs
- * those copies, so nothing this user's programs do to the files afterwards reaches apt, and going back
- * needs no second password.
- */
-internal class DebInstall(
-    plan: UpdatePlan,
-    log: (String) -> Unit,
-    keys: () -> List<java.security.PublicKey> = DesktopUpdateKeys::trusted,
-    private val open: (List<String>) -> Conversation = { RealConversation(it) },
-) : PackageInstall(plan, log, keys) {
-    private var root: Conversation? = null
-
-    override fun prepare(): String? {
-        val sha = checked(plan.pkg, plan.sums, plan.to) ?: return "desktop_update_why_helper"
-        val back = plan.previousPkg?.let { p -> checked(p, plan.previousSums, plan.from)?.let { p to it } }
-        val r = open(command(plan.elevate, plan.pkg!!, sha, back?.first, back?.second)).also { root = it }
-        val said = answer(r, PASSWORD_MS)
-        if (said == "ready") return null
-        val exit = r.exit()
-        log("helper: root said ${said ?: "nothing"}${exit?.let { " (exit $it)" } ?: ""}")
-        // pkexec: 126 the password dialog dismissed, 127 not authorised; sudo -n: 1 a password needed.
-        return if (said == null) "desktop_update_why_password" else "desktop_update_why_helper"
-    }
-
-    override fun install(): Boolean = ask("go") == "installed"
-
-    override fun restore(force: Boolean): Boolean {
-        if (!force && untouched()) return true.also { log("helper: ${plan.from} is still in place") }
-        return ask("back") == "restored"
-    }
-
-    override fun close() { root?.close() }
-
-    private fun ask(word: String): String? {
-        val r = root ?: return null
-        r.send(word)
-        return answer(r, APT_MS).also { log("helper: apt: $word → ${it ?: "no answer"}") }
-    }
-
-    /** The script's next answer; the lines of apt it passes on go to the log. */
-    private fun answer(r: Conversation, ms: Long): String? {
-        while (true) {
-            val line = r.read(ms) ?: return null
-            if (line.startsWith("apt: ")) log("helper: $line") else return line
-        }
-    }
-
-    companion object {
-        /** How long the password dialog may stay open. */
-        const val PASSWORD_MS = 5 * 60_000L
-        private const val APT_MS = 20 * 60_000L
-
-        /**
-         * Run as root with four arguments, never made part of the script: the new package, its SHA-256, the
-         * current one's package and SHA-256 (empty: no way back). It says ready, then waits: "go" installs
-         * the new one (installed, failed), "back" the previous one (restored, lost); the end of its input ends it.
-         */
-        val SCRIPT = """
-set -u
-PATH=/usr/sbin:/usr/bin:/sbin:/bin; export PATH
-LC_ALL=C; export LC_ALL
-DEBIAN_FRONTEND=noninteractive; export DEBIAN_FRONTEND
-umask 022
-cd /
-d=${'$'}(mktemp -d /var/tmp/trackhop-update.XXXXXXXXXX) || { echo nospace; exit 91; }
-trap 'rm -rf "${'$'}d"' EXIT
-take() { cp -- "${'$'}1" "${'$'}3" && printf '%s  %s\n' "${'$'}2" "${'$'}3" | sha256sum -c --status -; }
-put() {
-  apt-get install -y --allow-downgrades --no-remove -o DPkg::Lock::Timeout=120 "${'$'}1" < /dev/null > "${'$'}d/apt.log" 2>&1; r=${'$'}?
-  tail -n 8 "${'$'}d/apt.log" | sed 's/^/apt: /'
-  return ${'$'}r
-}
-take "${'$'}1" "${'$'}2" "${'$'}d/new.deb" || { echo differs; exit 90; }
-if [ -n "${'$'}3" ]; then take "${'$'}3" "${'$'}4" "${'$'}d/back.deb" || { echo differs; exit 90; }; fi
-echo ready
-while read -r word; do
-  case "${'$'}word" in
-    go) if put "${'$'}d/new.deb"; then echo installed; else echo failed; fi ;;
-    back) if [ -f "${'$'}d/back.deb" ] && put "${'$'}d/back.deb"; then echo restored; else echo lost; fi ;;
-    *) break ;;
-  esac
-done
-""".trim()
-
-        /** [SCRIPT] as root: through pkexec's password dialog, sudo without one, or directly ("": already root). */
-        fun command(elevate: String, pkg: File, sha256: String, back: File?, backSha256: String?): List<String> {
-            val how = when (elevate) {
-                "pkexec" -> listOf(UpdateFiles.tool("pkexec"))
-                "sudo" -> listOf(UpdateFiles.tool("sudo"), "-n")
-                else -> emptyList()
-            }
-            return how + listOf("/bin/sh", "-c", SCRIPT, "trackhop-update", pkg.absolutePath, sha256, back?.absolutePath.orEmpty(), backSha256.orEmpty())
-        }
     }
 }

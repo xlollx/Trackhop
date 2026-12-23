@@ -11,7 +11,7 @@ internal object DesktopUpdateTexts {
     fun t(key: String, vararg args: Any): String = Texts.t("web_$key", *args)
 
     /** What the helper may answer when it does not go ahead. */
-    val WHYS = setOf("desktop_update_why_helper", "desktop_update_why_changed", "desktop_update_why_password")
+    val WHYS = setOf("desktop_update_why_helper", "desktop_update_why_changed")
 }
 
 private fun t(key: String, vararg args: Any) = DesktopUpdateTexts.t(key, *args)
@@ -34,10 +34,9 @@ internal fun Web.desktopUpdateBanner(a: Updates.Available): String? {
 internal fun Web.desktopUpdateOffer(version: String): String? {
     if (edition != Html.Edition.DESKTOP || DesktopUpdater.refusal(version) != null) return null
     val running = runningUpdate()
-    val password = if (DesktopUpdater.asksPassword()) " " + h(t("desktop_update_offer_password")) else ""
     val action = if (running != null) """<p>${h(t("desktop_update_under_way"))} <a href="/tools/task/${q(running.id)}">${h(t("desktop_update_see_progress"))}</a></p>"""
         else """<p class="actions">${Html.postButton("/settings", t("desktop_update_now"), "", mapOf("action" to "desktop-update", "version" to version))} <a href="https://trackhop.org/guide/desktop#install">${h(t("desktop_update_other_ways"))}</a></p>"""
-    return """<p>${h(t("desktop_update_offer", version))}$password</p>$action"""
+    return """<p>${h(t("desktop_update_offer", version))}</p>$action"""
 }
 
 /** Settings › Updates on Desktop: "Update automatically", what is ready, the last update. "" where Trackhop does not update itself. */
@@ -48,15 +47,15 @@ internal fun Web.desktopUpdateOptions(): String {
     st.result?.let { r ->
         out.append("""<p class="muted">${h(t("desktop_update_last", Html.date(r.at), r.text))}</p>""")
     }
-    if (!Updates.enabled) return out.toString()
+    if (!Updates.enabled || !DesktopUpdater.automatic) return out.toString()
     val auto = st.auto
     if (auto) DesktopUpdater.readyPlan()?.takeIf { Updates.available()?.version == it.to }?.let { p ->
-        out.append("""<p class="muted">${h(t(if (DesktopUpdater.asksPassword()) "desktop_update_ready_password" else "desktop_update_ready", p.to))}</p>""")
+        out.append("""<p class="muted">${h(t("desktop_update_ready", p.to))}</p>""")
     }
     out.append(
         """<form method="post" action="/settings"><input type="hidden" name="action" value="desktop-update-auto">
 <label class="check"><input type="checkbox" name="auto"${if (auto) " checked" else ""}> ${h(t("desktop_update_auto"))}</label>
-<p class="muted">${h(t("desktop_update_auto_help"))}${if (DesktopUpdater.asksPassword()) " " + h(t("desktop_update_auto_password")) else ""}</p>
+<p class="muted">${h(t("desktop_update_auto_help"))}</p>
 <p class="actions"><button class="secondary">${h(Texts.t("save"))}</button></p></form>""",
     )
     return out.toString()
@@ -67,7 +66,7 @@ internal fun Web.desktopUpdatePost(r: Web.Req) {
     if (edition != Html.Edition.DESKTOP || !seesUpdates()) return send(r.ex, 403, page("Settings", NOT_ALLOWED))
     if (!ownerHere(r)) return redirect(r.ex, "/settings?err=${q(LocalOwner.NEEDED)}#updates")
     if (r.form["action"] == "desktop-update-auto") {
-        val on = r.form["auto"] == "on"
+        val on = r.form["auto"] == "on" && DesktopUpdater.automatic
         DesktopUpdater.state?.setAuto(on)
         Log.add("update", "Update automatically: ${if (on) "on" else "off"}")
         return redirect(r.ex, "/settings?ok=${q(t("desktop_update_saved"))}#updates")

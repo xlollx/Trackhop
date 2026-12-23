@@ -11,9 +11,8 @@ import java.util.Base64
 /**
  * The keys Trackhop Desktop trusts for its own updates. Each `server-v…` release carries
  * `SHA256SUMS` (the SHA-256 of every file, as `sha256sum` writes them) and `SHA256SUMS.sig`, an
- * Ed25519 signature of that file made in desktop.yml with the private key kept in the secret
- * DESKTOP_UPDATE_SIGNING_KEY of the environment "desktop-signing" (packaging/README.md, "Desktop updates: the signing key").
- * Only the public half is here.
+ * Ed25519 signature of that file, made with a private key the maintainer keeps (packaging/README.md,
+ * "Desktop updates: the signing key"). Only the public half is here.
  *
  * While [EMBEDDED] holds only the placeholder, no key is trusted and Trackhop never installs an
  * update itself: the notice links to the release, as before.
@@ -53,6 +52,15 @@ internal object DesktopUpdateKeys {
 internal object DesktopUpdateSigning {
     const val SUMS = "SHA256SUMS"
     const val SIGNATURE = "SHA256SUMS.sig"
+
+    /**
+     * A release's other signature while the key is being changed: SHA256SUMS.sig by the old key, for the
+     * versions that know only that one, and this one by the new key. Either will do.
+     */
+    const val SIGNATURE2 = "SHA256SUMS.sig2"
+
+    /** The signatures beside [sums], as they were downloaded. */
+    fun signatures(sums: File): List<ByteArray> = listOf(SIGNATURE, SIGNATURE2).map { File(sums.parentFile, it) }.filter { it.isFile && it.length() < 10_000 }.map { it.readBytes() }
 
     /** An Ed25519 public key from the base64 of its SubjectPublicKeyInfo, with or without the PEM lines; null when it is not one. */
     fun publicKey(text: String): PublicKey? = runCatching {
@@ -99,15 +107,15 @@ internal object DesktopUpdateSigning {
     }
 
     /**
-     * The SHA-256 [asset] must have, from [sums] when [signature] proves they come from Trackhop's
-     * release workflow; refused otherwise. No trusted key, no signature, a signature by another key, a
+     * The SHA-256 [asset] must have, from [sums] when one of [signatures] proves they are Trackhop's;
+     * refused otherwise. No trusted key, no signature, a signature by another key, a
      * file not listed: all refused, and nothing is installed.
      */
-    fun expected(sums: ByteArray?, signature: ByteArray?, asset: String, keys: List<PublicKey>): Verdict = when {
+    fun expected(sums: ByteArray?, signatures: List<ByteArray>, asset: String, keys: List<PublicKey>): Verdict = when {
         keys.isEmpty() -> Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_no_key"))
         sums == null -> Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_unsigned"))
-        signature == null -> Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_unsigned"))
-        !signedBy(sums, signature, keys) -> Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_bad_signature"))
+        signatures.isEmpty() -> Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_unsigned"))
+        signatures.none { signedBy(sums, it, keys) } -> Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_bad_signature"))
         else -> parseSums(String(sums, Charsets.UTF_8))[asset]?.let { Verdict.Listed(it) } ?: Verdict.Refused(DesktopUpdateTexts.t("desktop_update_why_not_listed", asset))
     }
 

@@ -102,6 +102,27 @@ class SettingsTest {
         assertEquals(2, said.size)
     }
 
+    @Test fun aReleaseTakenBackIsNoLongerTheNewest() = runBlocking {
+        releases = "[" + release("server-v0.7.2") + "," + release("server-v0.7.1") + "]"
+        assertEquals(true, Updates.stillNewest("0.7.2"))
+        assertEquals("0.7.2", Updates.available()!!.version)
+        assertEquals(false, Updates.stillNewest("0.7.1"))
+        // Made a draft again, or deleted: the notice goes back too.
+        releases = "[" + release("server-v0.7.2", draft = true) + "," + release("server-v0.7.1") + "]"
+        assertEquals(false, Updates.stillNewest("0.7.2"))
+        assertEquals("0.7.1", Updates.available()!!.version)
+        // No release at all in the list, or something that is not one: not confirmed.
+        releases = "[]"
+        assertEquals(false, Updates.stillNewest("0.7.1"))
+        releases = "<html>"
+        assertEquals(false, Updates.stillNewest("0.7.1"))
+        // No answer: nobody knows.
+        answer = 503
+        assertNull(Updates.stillNewest("0.7.1"))
+        github.stop(0)
+        assertNull(Updates.stillNewest("0.7.1"))
+    }
+
     @Test fun theEnvironmentAndTheStoresTurnItOff() = runBlocking {
         Updates.configure(env.dataDir, "0.7.0", Html.Edition.SERVER, mapOf("SONGPORT_UPDATE_CHECK" to "false"))
         Updates.api = "http://127.0.0.1:${github.address.port}/releases"

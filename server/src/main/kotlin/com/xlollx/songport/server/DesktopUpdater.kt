@@ -21,12 +21,13 @@ import java.util.zip.ZipInputStream
 
 /**
  * Trackhop Desktop installing its own updates, where nothing else does ([DesktopInstall]: the .msi,
- * the .zip, the macOS app, the .deb, the .tar.gz). [Updates] finds the new version, as before; then:
+ * the .zip, the macOS app, the .tar.gz; the .deb, which only root replaces, keeps the notice).
+ * [Updates] finds the new version, as before; then:
  *
  * 1. the release's `SHA256SUMS` and `SHA256SUMS.sig` are fetched and the signature checked against
  *    [DesktopUpdateKeys] (no trusted key, no signature, a wrong one: nothing more is downloaded);
  * 2. the file for this install and this processor is downloaded, its SHA-256 checked against the list;
- * 3. it is made ready beside the app (unpacked, and its fingerprint kept; for the .msi and the .deb, the
+ * 3. it is made ready beside the app (unpacked, and its fingerprint kept; for the .msi, the
  *    current version's package is fetched too, checked the same way, to go back to);
  * 4. a copy of this version starts as the helper ([DesktopUpdateHelper]), checks all of it again and
  *    answers; Trackhop waits for its syncs and quits; the helper installs, starts the new version and
@@ -35,14 +36,24 @@ import java.util.zip.ZipInputStream
  * Only a version newer than this one, whose number is a plain x.y.z, is ever taken: the signed list names
  * its files with their version, so an older release's list signs no file of a newer number.
  *
- * By hand from Settings › Updates ("Update now"), or with "Update automatically" (off until the person
- * turns it on): steps 1-3 in the background, step 4 when no sync or other task runs and the pages have
+ * By hand from Settings › Updates ("Update now"). "Update automatically" is written and tested but not
+ * offered yet ([AUTOMATIC]); it is off until the person turns it on: steps 1-3 in the background, step 4 when no sync or other task runs and the pages have
  * not been used for a while, or at the next start. A version that failed here is not tried again by
  * itself. Off altogether while [DesktopUpdateKeys] holds only its placeholder: then the notice links to
  * the release, as before. Everything goes to the log under "update".
  */
 internal object DesktopUpdater {
     val TITLE: String get() = DesktopUpdateTexts.t("desktop_update_task")
+
+    /**
+     * "Update automatically" is offered. Not in the first versions that update themselves: Trackhop
+     * closes for an update only when the person asks, until enough of those went well.
+     */
+    private const val AUTOMATIC = false
+
+    /** Set by tests instead of [AUTOMATIC]. */
+    @Volatile internal var automaticOverride: Boolean? = null
+    val automatic: Boolean get() = automaticOverride ?: (AUTOMATIC || DesktopUpdateKeys.testBuild)
 
     /** How long the pages must have been left alone before an automatic update closes Trackhop. */
     const val QUIET_MS = 10 * 60_000L
@@ -94,11 +105,9 @@ internal object DesktopUpdater {
         fun download(url: String, to: File, max: Long, progress: (Long, Long) -> Unit)
         /** Unpacks [pkg] (.zip, .tar.gz, .dmg) into [into]: the app's folder or bundle in it. */
         fun unpack(kind: InstallKind, pkg: File, into: File, work: File): File
-        /** A copy of the app at [root], version [version], under [into] (kept for the next time); its launcher. */
-        fun helperCopy(root: File, os: DesktopOs, into: File, version: String): File
+        /** A new copy of the app at [root] under [into], whatever was there before; its launcher. */
+        fun helperCopy(root: File, os: DesktopOs, into: File): File
         fun launch(launcher: File, args: List<String>): Process?
-        /** .deb: how Trackhop becomes root here ("" already root, "pkexec", "sudo"), or null when it cannot. */
-        fun elevation(): String?
         /** The free bytes on the disk of [dir]. */
         fun free(dir: File): Long
     }
@@ -116,8 +125,6 @@ internal object DesktopUpdater {
     @Volatile internal var shown: () -> Boolean = { false }
     @Volatile internal var clock: () -> Long = System::currentTimeMillis
     private val busy = AtomicBoolean(false)
-    /** [Io.elevation], asked once: `sudo -n` leaves a line in the system's log each time. */
-    @Volatile private var elevationAsked: Pair<String?, Boolean>? = null
     /** When each release was published (GitHub's API asked once per version, at most hourly when it does not answer). */
     private val published = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private val publishedAskedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -158,13 +165,14 @@ internal object DesktopUpdater {
     internal fun reset() {
         install = null; dataDir = null; workDir = null; current = ""; io = RealIo; source = Source.GITHUB
         quit = { kotlin.system.exitProcess(0) }; shown = { false }; clock = System::currentTimeMillis
-        busy.set(false); elevationAsked = null; published.clear(); publishedAskedAt.clear(); failedAt = null
+        busy.set(false); automaticOverride = null; published.clear(); publishedAskedAt.clear(); failedAt = null
         DesktopUpdateKeys.override = null
         publishedAt = ::releasedAt
+        stillOffered = ::askedNow
     }
 
-    /** How the .deb gets installed here ([Io.elevation]), asked once. */
-    private fun elevation(): String? = (elevationAsked ?: (io.elevation() to true).also { elevationAsked = it }).first
+    /** [workDir] of this computer's user, as this process sees it. */
+    fun workDir(): File = workDir(System.getenv(), DesktopInstalls.os(System.getProperty("os.name")), System.getProperty("user.home"))
 
     /** Where the downloads, the helper's copy and its log go: a cache folder, never the (roaming) data folder. */
     fun workDir(env: Map<String, String>, os: DesktopOs, home: String): File = when (os) {
@@ -188,12 +196,8 @@ internal object DesktopUpdater {
         if (!ready) return T("desktop_update_why_no_key")
         if (!mayFollow(version, current)) return T("desktop_update_why_not_newer", version, current)
         if (kind.asset(version, i.arch) == null) return T("desktop_update_why_no_asset", kind.label)
-        if (kind == InstallKind.LINUX_DEB && elevation() == null) return T("desktop_update_why_no_admin")
         return null
     }
-
-    /** The .deb with a password to type: never installed while nobody is there. */
-    fun asksPassword(): Boolean = install?.kind == InstallKind.LINUX_DEB && elevation() == "pkexec"
 
     // ---------------------------------------------------------------- download and check
 
@@ -202,12 +206,14 @@ internal object DesktopUpdater {
 
     /**
      * Downloads and checks [version] for this install and makes it ready: the plan the helper will
-     * carry out (also saved, for an install at the next start). [needWayBack]: refuse an .msi or .deb
+     * carry out (also saved, for an install at the next start). [needWayBack]: refuse an .msi
      * update when the current version's package cannot be had to go back to (automatic updates).
      */
     fun prepare(version: String, progress: (String) -> Unit = {}, needWayBack: Boolean = false): UpdatePlan {
         val i = install ?: throw Refused(T("desktop_update_why_not_desktop"))
         refusal(version)?.let { throw Refused(it) }
+        // The helper of the last update still watches it start.
+        if (helperRuns()) throw Refused(T("desktop_update_busy"))
         val kind = i.kind!!
         val root = i.root!!
         val asset = kind.asset(version, i.arch)!!
@@ -226,19 +232,20 @@ internal object DesktopUpdater {
         room(work, runCatching { UpdateFiles.size(root) }.getOrDefault(0))
         room(dataDir!!, runCatching { DataCopy(dataDir!!) {}.size() }.getOrDefault(0))
         val plan = when (kind) {
-            InstallKind.WINDOWS_MSI, InstallKind.LINUX_DEB -> {
+            InstallKind.WINDOWS_MSI -> {
                 progress(T("desktop_update_way_back", current))
                 val back = wayBack(kind, i.arch)
                 if (back == null && needWayBack) throw Refused(T("desktop_update_why_no_way_back", current, version))
                 if (back == null) log("no way back to $current for this update: if $version does not start, install $current again from its release")
                 UpdatePlan(
                     kind, i.os, current, version, 0, root, pkg = pkg, previousPkg = back?.first, sums = sums, previousSums = back?.second,
-                    elevate = if (kind == InstallKind.LINUX_DEB) elevation().orEmpty() else "", dataDir = dataDir!!, work = work,
+                    dataDir = dataDir!!, work = work,
                 )
             }
             else -> {
                 progress(T("desktop_update_unpacking", version))
-                val staging = File(root.parentFile, ".trackhop-update-$version")
+                val beside = Beside(work, ::log)
+                val (staging, backup) = privately { listOf(beside.claim(File(root.parentFile, Beside.STAGED + version)), beside.claim(File(root.parentFile, Beside.PREVIOUS + current))) }
                 // Unpacked, a version takes about two and a half times its package.
                 room(root.parentFile, pkg.length() * 3)
                 try {
@@ -249,10 +256,10 @@ internal object DesktopUpdater {
                     UpdateFiles.sync(staged)
                     UpdatePlan(
                         kind, i.os, current, version, 0, root, staged = staged, stagedPrint = UpdateFiles.fingerprint(staged),
-                        backup = File(root.parentFile, ".trackhop-previous-$current"), sums = sums, dataDir = dataDir!!, work = work,
+                        backup = backup, sums = sums, dataDir = dataDir!!, work = work,
                     )
                 } catch (e: Exception) {
-                    UpdateFiles.deleteTree(staging)
+                    beside.remove(staging)
                     log("$asset: not unpacked: ${e.javaClass.simpleName}: ${e.message}")
                     throw e as? Refused ?: Refused(T("desktop_update_why_unpack", asset))
                 }
@@ -264,7 +271,7 @@ internal object DesktopUpdater {
     }
 
     /** [make]'s folder; refused where it would not be this user's alone. */
-    private fun privately(make: () -> File): File = try { make() } catch (e: java.io.IOException) {
+    private fun <T> privately(make: () -> T): T = try { make() } catch (e: java.io.IOException) {
         log("no safe folder for the update: ${e.message}")
         throw Refused(T("desktop_update_why_folder"))
     }
@@ -277,16 +284,19 @@ internal object DesktopUpdater {
         throw Refused(T("desktop_update_why_space", mb(bytes + SPARE_BYTES)))
     }
 
-    /** [asset]'s SHA-256 from [tag]'s SHA256SUMS, once its signature is checked; refused otherwise. */
+    /** [asset]'s SHA-256 from [tag]'s SHA256SUMS, once its signature (or its second one) is checked; refused otherwise. */
     private fun verifiedHash(tag: String, asset: String, dir: File): String {
         val sums = File(dir, DesktopUpdateSigning.SUMS)
-        val sig = File(dir, DesktopUpdateSigning.SIGNATURE)
-        for ((name, f) in listOf(DesktopUpdateSigning.SUMS to sums, DesktopUpdateSigning.SIGNATURE to sig)) {
-            f.delete()
-            runCatching { io.download(source.file(tag, name), f, 1_000_000) { _, _ -> } }
-                .onFailure { log("$tag: no $name (${it.message})") }
-        }
-        return when (val v = DesktopUpdateSigning.expected(sums.takeIf { it.isFile }?.readBytes(), sig.takeIf { it.isFile }?.readBytes(), asset, DesktopUpdateKeys.trusted())) {
+        val names = listOf(DesktopUpdateSigning.SUMS, DesktopUpdateSigning.SIGNATURE, DesktopUpdateSigning.SIGNATURE2)
+        names.forEach { File(dir, it).delete() }
+        fun get(name: String) = runCatching { io.download(source.file(tag, name), File(dir, name), 1_000_000) { _, _ -> } }
+            .onFailure { log("$tag: no $name (${it.message})") }
+        fun signed() = sums.isFile && DesktopUpdateSigning.signatures(sums).any { DesktopUpdateSigning.signedBy(sums.readBytes(), it, DesktopUpdateKeys.trusted()) }
+        get(DesktopUpdateSigning.SUMS)
+        get(DesktopUpdateSigning.SIGNATURE)
+        // Signed by a key this version does not know (yet, or any more): the other signature, if there is one.
+        if (sums.isFile && !signed()) get(DesktopUpdateSigning.SIGNATURE2)
+        return when (val v = DesktopUpdateSigning.expected(sums.takeIf { it.isFile }?.readBytes(), DesktopUpdateSigning.signatures(sums), asset, DesktopUpdateKeys.trusted())) {
             is DesktopUpdateSigning.Verdict.Listed -> v.sha256
             is DesktopUpdateSigning.Verdict.Refused -> {
                 log("$tag: $asset refused: ${v.reason}")
@@ -344,20 +354,25 @@ internal object DesktopUpdater {
 
     private fun readyFile() = File(workDir, "ready.properties")
 
-    /** The update made ready earlier and still whole, if any. */
+    /**
+     * The update made ready earlier and still whole, if any: by this Trackhop, that is. Another one of
+     * this user (another folder, another data folder) has the same update folder.
+     */
     fun readyPlan(): UpdatePlan? {
         val plan = workDir?.let { UpdatePlan.load(readyFile()) } ?: return null
-        val whole = plan.from == current && mayFollow(plan.to, current) && when (plan.kind) {
-            InstallKind.WINDOWS_MSI, InstallKind.LINUX_DEB -> plan.pkg?.isFile == true
+        val whole = mine(plan) && plan.from == current && mayFollow(plan.to, current) && when (plan.kind) {
+            InstallKind.WINDOWS_MSI -> plan.pkg?.isFile == true
             else -> plan.staged?.isDirectory == true
         }
         return plan.takeIf { whole }
     }
 
+    private fun mine(plan: UpdatePlan) = plan.kind == install?.kind && plan.root == install?.root && plan.dataDir == dataDir && plan.work == workDir
+
     // ---------------------------------------------------------------- hand-over
 
     /**
-     * Starts the helper on [plan]; once it answers (all of it checked again, the password given) and
+     * Starts the helper on [plan]; once it answers (all of it checked again) and
      * nothing runs any more, quits Trackhop. Throws [Refused], with Trackhop still running and nothing
      * changed, when it does not get there. [background]: the new version starts hidden in the tray.
      * [waitMs]: how long a sync or a task ([self] aside) that started meanwhile is waited for.
@@ -374,7 +389,7 @@ internal object DesktopUpdater {
         if (helperRuns()) fail("desktop_update_busy")
         val planFile = File(work, DesktopUpdateHelper.PLAN)
         listOf(ack, closing, why, File(work, "helper.log")).forEach { it.delete() }
-        val launcher = runCatching { io.helperCopy(i.root!!, i.os, File(work, "helper"), current) }
+        val launcher = runCatching { io.helperCopy(i.root!!, i.os, File(work, "helper")) }
             .getOrElse { log("the helper could not be made ready: ${it.message}"); fail("desktop_update_why_helper") }
         plan.copy(pid = ProcessHandle.current().pid(), args = if (background) listOf("--background") else emptyList()).save(planFile)
         log("starting the helper (${launcher.path}) to install ${plan.to}")
@@ -384,7 +399,7 @@ internal object DesktopUpdater {
             UpdateFiles.deleteTree(File(work, "helper"))
             fail("desktop_update_why_helper")
         }
-        val until = clock() + HANDSHAKE_MS + if (plan.elevate == "pkexec") DebInstall.PASSWORD_MS else 0
+        val until = clock() + HANDSHAKE_MS
         while (!ack.isFile) {
             val ended = !process.isAlive
             if (why.isFile || clock() >= until || (ended && !ack.isFile)) {
@@ -392,9 +407,8 @@ internal object DesktopUpdater {
                 planFile.delete()
                 val key = why.takeIf { it.isFile }?.readText()?.trim()?.takeIf { it in DesktopUpdateTexts.WHYS }
                 log("the helper did not go ahead (${key ?: if (ended) "it ended with ${process.exitValue()}" else "no answer"}): Trackhop goes on with ${plan.from}")
-                // A copy that could not even answer is made again the next time; an update it found changed, too.
-                if (key == null) UpdateFiles.deleteTree(File(work, "helper"))
-                if (key != "desktop_update_why_password") readyFile().delete()
+                // Made ready anew the next time.
+                readyFile().delete()
                 fail(key ?: "desktop_update_why_helper")
             }
             Thread.sleep(200)
@@ -449,9 +463,14 @@ internal object DesktopUpdater {
             try {
                 state?.forgive(version)
                 log("Update now: $version")
+                // Without an answer from GitHub the person's choice stands: the signature is checked all the same.
+                if (stillOffered(version) == false) {
+                    readyFile().delete()
+                    throw Refused(T("desktop_update_gone"))
+                }
                 val plan = readyPlan()?.takeIf { it.to == version } ?: prepare(version, { t.progress = it })
                 if (!waitForQuiet(t.id, SYNCS_MS) { t.progress = it }) throw Refused(T("desktop_update_why_syncs"))
-                t.progress = T(if (plan.kind == InstallKind.LINUX_DEB && plan.elevate == "pkexec") "desktop_update_asks_password" else "desktop_update_closing", version)
+                t.progress = T("desktop_update_closing", version)
                 handOff(plan, background, t.id, SYNCS_MS) { t.progress = it }
                 "<p>${Html.h(T("desktop_update_installing", version))}</p>"
             } finally {
@@ -484,16 +503,38 @@ internal object DesktopUpdater {
         return publishedAt(version)?.also { published[version] = it }
     }
 
+    /** Asked of GitHub at this moment: whether a version is the newest release still; null without an answer. */
+    @Volatile internal var stillOffered: (String) -> Boolean? = ::askedNow
+
+    private fun askedNow(version: String): Boolean? = runBlocking { kotlinx.coroutines.withTimeoutOrNull(20_000) { Updates.stillNewest(version) } }
+
+    /**
+     * Right before an automatic update closes Trackhop: a release taken back since it was made ready
+     * (made a draft again, deleted, or passed by a newer one) is not installed; nor is any while GitHub
+     * does not say.
+     */
+    private fun confirmed(version: String): Boolean = when (stillOffered(version)) {
+        true -> true
+        false -> false.also {
+            log("Update automatically: $version is no longer the release to install: left")
+            readyFile().delete()
+        }
+        null -> false.also {
+            log("Update automatically: $version not installed: GitHub does not say whether it is still offered")
+            failedAt = version to clock()
+        }
+    }
+
     /**
      * Each minute, from Desktop's own timer: copies what the helper did into the log and, with
      * "Update automatically" on, gets a new version ready in the background and installs it at a quiet
-     * moment. A version that failed here, one released less than a day ago, or an .msi/.deb without a
+     * moment. A version that failed here, one released less than a day ago, or an .msi without a
      * way back, waits.
      */
     fun tick(now: Long = clock()) {
         importHelperLog()
         val st = state ?: return
-        if (!st.auto || !ready) return
+        if (!automatic || !st.auto || !ready) return
         val a = Updates.available() ?: return
         if (a.version in st.failed || refusal(a.version) != null) return
         if (heldBack(st, a.version, now)) return
@@ -501,9 +542,9 @@ internal object DesktopUpdater {
         failedAt?.let { (v, at) -> if (v == a.version && now - at < RETRY_MS) return }
         val plan = readyPlan()
         if (plan?.to == a.version) {
-            // The .deb with a password prompt waits for the person (Settings says it is ready).
-            if (asksPassword() || !quiet(now) || !busy.compareAndSet(false, true)) return
+            if (!quiet(now) || !busy.compareAndSet(false, true)) return
             try {
+                if (!confirmed(a.version)) return
                 log("Update automatically: installing ${a.version} now that Trackhop is idle")
                 handOff(plan, background = !shown())
             } catch (e: Refused) {
@@ -539,10 +580,10 @@ internal object DesktopUpdater {
     fun atStart(background: Boolean): Boolean {
         importHelperLog()
         val st = state ?: return false
-        if (!st.auto || !ready) return false
+        if (!automatic || !st.auto || !ready) return false
         val plan = readyPlan() ?: return false
         val a = Updates.available()
-        if (a?.version != plan.to || plan.to in st.failed || heldBack(st, plan.to, clock()) || asksPassword() || refusal(plan.to) != null) return false
+        if (a?.version != plan.to || plan.to in st.failed || heldBack(st, plan.to, clock()) || refusal(plan.to) != null || !confirmed(plan.to)) return false
         log("Update automatically: installing ${plan.to} at the start")
         return runCatching { handOff(plan, background) }.onFailure { log("not installed: ${it.message}") }.isSuccess
     }
@@ -569,6 +610,8 @@ internal object DesktopUpdater {
     private fun interrupted() {
         val file = File(workDir ?: return, DesktopUpdateHelper.PLAN)
         val plan = UpdatePlan.load(file) ?: return
+        // Of another Trackhop of this user: its own start tells it.
+        if (!mine(plan)) return
         log("the update from ${plan.from} to ${plan.to} was cut short; ${current} runs")
         val installed = current == plan.to
         state?.setResult(DesktopUpdateState.Result(
@@ -594,18 +637,17 @@ internal object DesktopUpdater {
 
     /** What earlier updates left: the unpacked folders of updates not installed, old downloads. Not while one is being made ready. */
     private fun cleanUpLeftovers() {
-        val i = install ?: return
         val work = workDir ?: return
         if (!busy.compareAndSet(false, true)) return
-        try { cleanUp(i, work) } finally { busy.set(false) }
+        try { cleanUp(work) } finally { busy.set(false) }
     }
 
-    private fun cleanUp(i: DesktopInstall, work: File) {
+    private fun cleanUp(work: File) {
+        if (!work.isDirectory) return
         val ready = UpdatePlan.load(readyFile())
-        val leftovers = listOf(".trackhop-update-", ".trackhop-previous-", ".trackhop-failed-")
-        i.root?.parentFile?.listFiles { f -> leftovers.any { f.name.startsWith(it) } }?.forEach { d ->
-            if (ready?.staged?.parentFile != d) UpdateFiles.deleteTree(d)
-        }
+        // An update of another Trackhop of this user, cut short: its previous version may be all it has.
+        val other = UpdatePlan.load(File(work, DesktopUpdateHelper.PLAN))
+        Beside(work, ::log).clean(listOfNotNull(ready?.staged?.parentFile, ready?.backup, other?.staged?.parentFile, other?.backup).toSet())
         work.listFiles { f -> f.isDirectory && f.name.firstOrNull()?.isDigit() == true }?.forEach { d ->
             if (d.name != ready?.to && d.name != current) UpdateFiles.deleteTree(d)
         }
@@ -730,11 +772,8 @@ internal object DesktopUpdater {
             return app
         }
 
-        override fun helperCopy(root: File, os: DesktopOs, into: File, version: String): File {
-            val copy = File(into, root.name)
-            val launcher = DesktopInstalls.launcherIn(copy, os)
-            // The copy of this same version, from the last time: as good as new.
-            if (launcher.isFile && File(DesktopInstalls.appDirIn(copy, os), "songport-server-$version.jar").isFile) return launcher
+        override fun helperCopy(root: File, os: DesktopOs, into: File): File {
+            val launcher = DesktopInstalls.launcherIn(File(into, root.name), os)
             // Made beside it and renamed once whole: a copy cut short (a full disk, a power cut) is never taken for one.
             val part = File(into.path + ".part")
             if (!UpdateFiles.deleteTree(into)) throw java.io.IOException("${into.path} is in the way")
@@ -774,14 +813,6 @@ internal object DesktopUpdater {
 
         override fun launch(launcher: File, args: List<String>): Process? = runCatching { UpdateFiles.trackhop(launcher, args).start() }.getOrNull()
 
-        override fun elevation(): String? = when {
-            System.getProperty("user.name") == "root" -> ""
-            // sudo without a password (-k: not one typed a moment ago): automatic updates need no one there.
-            runCatching { command(listOf(UpdateFiles.tool("sudo"), "-n", "-k", "true")).first == 0 }.getOrDefault(false) -> "sudo"
-            File("/usr/bin/pkexec").canExecute() && (System.getenv("DISPLAY") != null || System.getenv("WAYLAND_DISPLAY") != null) -> "pkexec"
-            else -> null
-        }
-
         /** The room on [dir]'s disk, or on that of the folder above it that exists. */
         override fun free(dir: File): Long = generateSequence(dir.absoluteFile) { it.parentFile }.firstOrNull { it.isDirectory }?.usableSpace ?: 0
 
@@ -794,7 +825,7 @@ internal object DesktopUpdater {
     }
 }
 
-/** When a page was last asked for (not /health): an automatic update waits until the pages are left alone. */
+/** When the computer's owner last asked for a page (LocalOwner; not another program, nor /health): an automatic update waits until the pages are left alone. */
 internal object PageActivity {
     @Volatile var last: Long = 0
         private set

@@ -5,7 +5,7 @@ import java.io.File
 /**
  * How this copy of Trackhop Desktop got onto the computer, and so who replaces it with a newer one:
  * Trackhop itself ([DesktopUpdater]) for the files people download from the release (the .msi, the
- * .zip, the macOS app, the .deb, the .tar.gz), or the store or package manager that put it there.
+ * .zip, the macOS app, the .tar.gz), or the store or package manager that put it there.
  * Read from where it runs (jpackage's launcher path), the marks each manager leaves (its folders, its
  * database) and, for the .msi, Windows Installer's record of where the package was installed from.
  * In doubt it is never Trackhop's: the notice then links to the release, as before.
@@ -19,7 +19,6 @@ internal enum class InstallKind(val label: String) {
     WINDOWS_MSI("the Windows installer (.msi)"),
     WINDOWS_ZIP("the portable Windows .zip"),
     MAC_APP("the macOS app (.dmg)"),
-    LINUX_DEB("the .deb package"),
     LINUX_TARGZ("the Linux .tar.gz");
 
     /** The file of release [version] for this install on [arch], as desktop.yml names it; null where none is made. */
@@ -30,7 +29,6 @@ internal enum class InstallKind(val label: String) {
             WINDOWS_MSI -> "$base-windows.msi".takeIf { arch == DesktopArch.X64 }
             WINDOWS_ZIP -> "$base-windows.zip".takeIf { arch == DesktopArch.X64 }
             MAC_APP -> when (arch) { DesktopArch.ARM64 -> "$base-macos-arm64.dmg"; DesktopArch.X64 -> "$base-macos-x64.dmg"; else -> null }
-            LINUX_DEB -> when (arch) { DesktopArch.ARM64 -> "$base-linux-arm64.deb"; DesktopArch.X64 -> "$base-linux.deb"; else -> null }
             LINUX_TARGZ -> when (arch) { DesktopArch.ARM64 -> "$base-linux-arm64.tar.gz"; DesktopArch.X64 -> "$base-linux.tar.gz"; else -> null }
         }
     }
@@ -45,7 +43,7 @@ internal data class DesktopInstall(
     val arch: DesktopArch,
     val kind: InstallKind? = null,
     val managedBy: String? = null,
-    /** The app's folder (.msi, .zip, .tar.gz, .deb) or its bundle (macOS): what an update replaces. */
+    /** The app's folder (.msi, .zip, .tar.gz) or its bundle (macOS): what an update replaces. */
     val root: File? = null,
     val why: String? = null,
 ) {
@@ -69,6 +67,8 @@ internal interface InstallProbe {
     fun list(dir: String): List<String>
     /** True when this user may create and rename entries in [dir]. */
     fun writable(dir: String): Boolean
+    /** True when Trackhop runs as root. */
+    val root: Boolean get() = false
     /** Windows: what `reg query` prints for [key] (and [value]), or null when it fails. */
     fun reg(key: String, value: String? = null): String?
 }
@@ -122,6 +122,8 @@ internal object DesktopInstalls {
         fun managed(by: String) = DesktopInstall(os, arch, managedBy = by)
         // The managers Trackhop knew before (Updates.desktopUpdater): the Store, Flathub, Snap, Homebrew, Scoop, Chocolatey.
         Updates.desktopUpdater(p.appPath, p.javaHome, p.env, store)?.let { return managed(it) }
+        // Its files are then root's, and what it downloads would run as root.
+        if (p.root) return DesktopInstall(os, arch, why = "Trackhop runs as root")
         if (p.appPath.isBlank()) return DesktopInstall(os, arch, why = "it does not run from an installed package (a build from the sources)")
         return when (os) {
             DesktopOs.WINDOWS -> windows(p, arch)
@@ -147,8 +149,10 @@ internal object DesktopInstalls {
             // The .msi's folder. Chocolatey and winget install that same .msi: Chocolatey keeps its
             // package folder, and Windows Installer remembers where each installed the file from.
             if (p.exists("$chocolatey\\lib\\trackhop")) return DesktopInstall(os, arch, managedBy = CHOCOLATEY)
-            val source = msiSource(p).orEmpty().lowercase()
+            // Not read: it may be a manager's, so it is not Trackhop's to replace.
+            val source = msiSource(p)?.lowercase()
             return when {
+                source.isNullOrBlank() -> DesktopInstall(os, arch, why = "Windows Installer's record of where it was installed from could not be read")
                 "\\winget\\" in source -> DesktopInstall(os, arch, managedBy = WINGET)
                 "\\chocolatey\\" in source -> DesktopInstall(os, arch, managedBy = CHOCOLATEY)
                 else -> DesktopInstall(os, arch, InstallKind.WINDOWS_MSI, root = File(root))
@@ -221,7 +225,8 @@ internal object DesktopInstalls {
         val dpkg = p.read("/var/lib/dpkg/info/trackhop.list")
         if (dpkg != null && dpkg.lines().any { it.trim() == launcher.path }) {
             if (p.read("${p.home}/pi-apps/data/status/Trackhop")?.trim() == "installed") return DesktopInstall(os, arch, managedBy = PI_APPS)
-            return DesktopInstall(os, arch, InstallKind.LINUX_DEB, root = root)
+            // Only root replaces it, and this version asks for no password: the notice links to the release.
+            return DesktopInstall(os, arch, why = "it was installed from the .deb: the new one is installed over it by hand")
         }
         // The AUR's trackhop-bin, in /opt/trackhop too.
         if (root.path == "/opt/trackhop" && p.list("/var/lib/pacman/local").any { it.startsWith("trackhop-") }) return DesktopInstall(os, arch, managedBy = AUR)
@@ -242,6 +247,8 @@ internal object DesktopInstalls {
         override val javaHome: String get() = System.getProperty("java.home").orEmpty()
         override val env: Map<String, String> get() = System.getenv()
         override val home: String get() = System.getProperty("user.home").orEmpty()
+        override val root: Boolean get() = File.separatorChar == '/' && (System.getProperty("user.name") == "root" ||
+            runCatching { java.nio.file.Files.getAttribute(java.nio.file.Path.of("/proc/self"), "unix:uid") as Int == 0 }.getOrDefault(false))
         override fun exists(path: String) = runCatching { File(path).exists() }.getOrDefault(false)
         override fun read(path: String): String? = runCatching { File(path).takeIf { it.isFile && it.length() < 4_000_000 }?.readText() }.getOrNull()
         override fun list(dir: String): List<String> = runCatching { File(dir).list()?.toList() }.getOrNull().orEmpty()

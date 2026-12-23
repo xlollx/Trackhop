@@ -34,6 +34,9 @@ class DesktopUpdaterTest {
     private lateinit var root: File
     private lateinit var io: Computer
     @Volatile private var quits = 0
+    /** Whether GitHub still offers a version when asked right before the hand-over; null: no answer. */
+    @Volatile private var offered: Boolean? = true
+    private val asks = java.util.concurrent.CopyOnWriteArrayList<String>()
 
     private class Gone : Process() {
         override fun getOutputStream() = java.io.OutputStream.nullOutputStream()
@@ -51,7 +54,6 @@ class DesktopUpdaterTest {
         val asked = mutableListOf<String>()
         val cut = mutableSetOf<String>()
         val launched = mutableListOf<List<String>>()
-        var elevate: String? = ""
         var helperAnswers = true
         var why: String? = null
 
@@ -72,8 +74,8 @@ class DesktopUpdaterTest {
             return dir
         }
 
-        override fun helperCopy(root: File, os: DesktopOs, into: File, version: String): File =
-            File(into, "Trackhop/bin/Trackhop").apply { parentFile.mkdirs(); writeText("copy of $version") }
+        override fun helperCopy(root: File, os: DesktopOs, into: File): File =
+            File(into, "Trackhop/bin/Trackhop").apply { parentFile.mkdirs(); writeText("copy") }
 
         override fun launch(launcher: File, args: List<String>): Process {
             launched += args
@@ -82,8 +84,6 @@ class DesktopUpdaterTest {
             else if (helperAnswers) File(work, "helper.pid").writeText("999999999")
             return Gone()
         }
-
-        override fun elevation() = elevate
 
         var free = Long.MAX_VALUE / 2
         override fun free(dir: File) = free
@@ -104,9 +104,11 @@ class DesktopUpdaterTest {
     private fun msi(v: String) = "Trackhop-Desktop-v$v-windows.msi"
     private fun deb(v: String) = "Trackhop-Desktop-v$v-linux.deb"
 
-    private fun installed(kind: InstallKind = InstallKind.LINUX_TARGZ, os: DesktopOs = DesktopOs.LINUX, elevate: String? = "") {
+    private fun installed(kind: InstallKind = InstallKind.LINUX_TARGZ, os: DesktopOs = DesktopOs.LINUX) {
         DesktopUpdater.reset()
-        io = Computer().also { it.elevate = elevate }
+        io = Computer()
+        DesktopUpdater.automaticOverride = true
+        DesktopUpdater.stillOffered = { asks += it; offered }
         DesktopUpdater.io = io
         DesktopUpdateKeys.override = listOf(keys.public)
         DesktopUpdater.configure(DesktopInstall(os, DesktopArch.X64, kind, root = root), data, work, "0.9.0")
@@ -116,7 +118,7 @@ class DesktopUpdaterTest {
     @Before fun setUp() {
         data = tmp.newFolder("data")
         work = File(tmp.root, "cache/updates")
-        apps = tmp.newFolder("apps")
+        apps = tmp.newFolder("apps").toPath().toRealPath().toFile()
         root = File(apps, "Trackhop")
         File(root, "lib/app").mkdirs()
         File(root, "lib/app/songport-server-0.9.0.jar").writeText("0.9.0")
@@ -125,6 +127,8 @@ class DesktopUpdaterTest {
         File(data, "updates.properties").writeText("latest=0.9.1\nurl=https\\://github.com/xlollx/Trackhop/releases/tag/server-v0.9.1\nchecked=1\n")
         PageActivity.reset()
         quits = 0
+        offered = true
+        asks.clear()
         installed()
     }
 
@@ -210,17 +214,93 @@ class DesktopUpdaterTest {
         assertEquals(File(kept, msi("0.9.0")), DesktopUpdater.prepare("0.9.1", needWayBack = true).previousPkg)
     }
 
-    @Test fun theDebNeedsAWayToBecomeRoot() {
-        installed(InstallKind.LINUX_DEB, elevate = null)
-        assertEquals(DesktopUpdateTexts.t("desktop_update_why_no_admin"), DesktopUpdater.refusal("0.9.1"))
-        installed(InstallKind.LINUX_DEB, elevate = "pkexec")
+    @Test fun whileTheKeyChangesTheSecondSignatureIsLookedAt() {
+        // This version knows only the new key; the release is still signed by the old one first.
+        publish("0.9.1", tar("0.9.1"), signer = DesktopUpdateSigningTest.keyPair())
+        val sums = io.files.getValue(download("0.9.1", "SHA256SUMS"))
+        io.files[download("0.9.1", "SHA256SUMS.sig2")] = DesktopUpdateSigningTest.sign(sums, keys)
+        assertEquals("0.9.1", DesktopUpdater.prepare("0.9.1").to)
+        // The second one is no way round the check.
+        io.files[download("0.9.1", "SHA256SUMS.sig2")] = DesktopUpdateSigningTest.sign(sums, DesktopUpdateSigningTest.keyPair())
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_bad_signature"), refused { DesktopUpdater.prepare("0.9.1") })
+    }
+
+    @Test fun aReleaseTakenBackIsNotInstalledByItself() {
+        publish("0.9.1", tar("0.9.1"))
+        DesktopUpdater.state!!.setAuto(true)
+        val later = System.currentTimeMillis() + DesktopUpdater.QUIET_MS + 1_000
+        // Withdrawn after it was made ready: asked right before the hand-over, and left.
+        DesktopUpdater.prepare("0.9.1")
+        offered = false
+        DesktopUpdater.tick(later)
+        assertEquals(listOf("0.9.1"), asks.toList())
+        assertEquals(0, quits)
+        assertNull(DesktopUpdater.readyPlan())
+        DesktopUpdater.prepare("0.9.1")
+        assertFalse(DesktopUpdater.atStart(background = true))
+        assertNull(DesktopUpdater.readyPlan())
+        // GitHub does not answer: not now, and not asked every minute.
+        DesktopUpdater.prepare("0.9.1")
+        offered = null
+        asks.clear()
+        DesktopUpdater.tick(later)
+        DesktopUpdater.tick(later + 60_000)
+        assertEquals(1, asks.size)
+        assertFalse(DesktopUpdater.atStart(background = true))
+        assertEquals(0, quits)
+        assertTrue(io.launched.isEmpty())
+        // Update now: refused when it was taken back; without an answer the signature decides.
+        offered = false
+        val gone = DesktopUpdater.updateNow("0.9.1", background = false)!!
+        waitFor("the update's task") { gone.done }
+        assertTrue(gone.error.orEmpty(), gone.error.orEmpty().contains(DesktopUpdateTexts.t("desktop_update_gone")))
+        assertEquals(0, quits)
+        offered = null
+        val now = DesktopUpdater.updateNow("0.9.1", background = false)!!
+        waitFor("the update's task") { now.done }
+        assertEquals(1, quits)
+    }
+
+    @Test fun anUpdateMadeReadyByAnotherTrackhopOfThisUserIsNotThisOnes() {
+        publish("0.9.1", tar("0.9.1"))
+        DesktopUpdater.prepare("0.9.1")
+        assertNotNull(DesktopUpdater.readyPlan())
+        val here = DesktopUpdater.install!!
+        // Another data folder, then another app folder: the same update folder.
+        DesktopUpdater.configure(here, tmp.newFolder("data2"), work, "0.9.0")
+        assertNull(DesktopUpdater.readyPlan())
+        DesktopUpdater.configure(here.copy(root = File(apps, "Other/Trackhop")), data, work, "0.9.0")
+        assertNull(DesktopUpdater.readyPlan())
+        DesktopUpdater.configure(here, data, work, "0.9.0")
+        assertNotNull(DesktopUpdater.readyPlan())
+    }
+
+    @Test fun theHelperIsAlwaysAFreshCopy() {
+        org.junit.Assume.assumeTrue("the launcher is a Unix one", File.separatorChar == '/')
+        val launcher = File(root, "bin/Trackhop").apply { parentFile.mkdirs(); writeText("launcher") }
+        val into = File(UpdateFiles.privateDir(work), "helper")
+        val copy = DesktopUpdater.RealIo.helperCopy(root, DesktopOs.LINUX, into)
+        assertEquals("launcher", copy.readText())
+        // Changed since, under the same names: made again from the app.
+        copy.writeText("changed")
+        File(into, "Trackhop/lib/app/more.jar").writeText("x")
+        assertEquals("launcher", DesktopUpdater.RealIo.helperCopy(root, DesktopOs.LINUX, into).readText())
+        assertFalse(File(into, "Trackhop/lib/app/more.jar").exists())
+        assertTrue(launcher.isFile)
+    }
+
+    @Test fun updateAutomaticallyIsNotOfferedYet() {
+        DesktopUpdater.automaticOverride = null
+        org.junit.Assume.assumeFalse(DesktopUpdateKeys.testBuild)
+        publish("0.9.1", tar("0.9.1"))
+        // Even with the choice in the file (from a test build, or put there by hand).
+        DesktopUpdater.state!!.setAuto(true)
+        DesktopUpdater.prepare("0.9.1")
+        assertFalse(DesktopUpdater.atStart(background = true))
+        DesktopUpdater.tick(System.currentTimeMillis() + DesktopUpdater.QUIET_MS + 1_000)
+        assertEquals(0, quits)
+        assertTrue(asks.isEmpty())
         assertNull(DesktopUpdater.refusal("0.9.1"))
-        assertTrue(DesktopUpdater.asksPassword())
-        publish("0.9.1", deb("0.9.1"))
-        publish("0.9.0", deb("0.9.0"))
-        assertEquals("pkexec", DesktopUpdater.prepare("0.9.1").elevate)
-        installed(InstallKind.LINUX_DEB, elevate = "sudo")
-        assertFalse(DesktopUpdater.asksPassword())
     }
 
     @Test fun theHelperTakesOverAndOnlyThenTrackhopQuits() {
@@ -243,12 +323,9 @@ class DesktopUpdaterTest {
         assertFalse(File(work, "closing").exists())
         assertFalse(File(work, "plan.properties").exists())
 
-        // One that says why it does not go ahead (the password dialog dismissed): the update stays ready.
+        // One that says why it does not go ahead: made ready anew the next time.
         val third = DesktopUpdater.prepare("0.9.1")
-        io.why = "desktop_update_why_password"
-        assertEquals(DesktopUpdateTexts.t("desktop_update_why_password"), refused { DesktopUpdater.handOff(third, background = false) })
         assertNotNull(DesktopUpdater.readyPlan())
-        // The files changed since: made ready anew the next time.
         io.why = "desktop_update_why_changed"
         assertEquals(DesktopUpdateTexts.t("desktop_update_why_changed"), refused { DesktopUpdater.handOff(third, background = false) })
         assertNull(DesktopUpdater.readyPlan())
@@ -435,13 +512,16 @@ class DesktopUpdaterTest {
         health.createContext("/health") { ex -> ex.sendResponseHeaders(200, 2); ex.responseBody.use { it.write("ok".toByteArray()) } }
         health.start()
         try {
-            val stale = File(apps, ".trackhop-previous-0.8.0").apply { mkdirs() }
+            val stale = Beside(UpdateFiles.privateDir(work)) {}.claim(File(apps, ".trackhop-previous-0.8.0")).apply { mkdirs() }
+            val theirs = File(apps, ".trackhop-previous-mine").apply { mkdirs() }
             DesktopUpdater.started("http://127.0.0.1:${health.address.port}")
             val mark = DesktopUpdater.state!!.started()!!
             assertEquals("0.9.0", mark.version)
             assertEquals(ProcessHandle.current().pid(), mark.pid)
             // What an earlier update left beside the app goes.
             assertFalse(stale.exists())
+            // Only what an update made: never by the name alone.
+            assertTrue(theirs.isDirectory)
         } finally {
             health.stop(0)
         }
@@ -541,17 +621,27 @@ class DesktopUpdaterTest {
             Texts.source = Strings(emptyMap())
             assertTrue(settings.contains("""name="auto""""))
 
-            // Another program of the computer, without the owner's cookie: refused.
+            // Another program of the computer, without the owner's cookie: refused, and it does not put an automatic update off.
+            assertEquals(0L, PageActivity.last)
             val stranger = http("POST", "/settings", "action=desktop-update&version=0.9.1")
             assertTrue(location(stranger.first), location(stranger.first).startsWith("/settings?err="))
             assertEquals(0, quits)
 
             val unlock = http("GET", LocalOwner.openUrl("http://$host").substringAfter(host))
             val cookie = Regex("(?im)^Set-Cookie: ([^;]+)").find(unlock.first)!!.groupValues[1]
+            assertEquals(0L, PageActivity.last)
+            http("GET", "/settings", cookie = cookie)
+            assertTrue(PageActivity.last > 0)
             // Only the version the check found.
             assertTrue(location(http("POST", "/settings", "action=desktop-update&version=0.8.0", cookie).first).startsWith("/settings?err="))
             assertEquals("/settings?ok=Saved.#updates", location(http("POST", "/settings", "action=desktop-update-auto&auto=on", cookie).first))
             assertTrue(DesktopUpdater.state!!.auto)
+
+            // Not offered yet (the first releases): no choice on the page, and none taken from a form.
+            DesktopUpdater.automaticOverride = false
+            assertFalse(http("GET", "/settings").second.contains("""name="auto""""))
+            http("POST", "/settings", "action=desktop-update-auto&auto=on", cookie)
+            assertFalse(DesktopUpdater.state!!.auto)
 
             val started = location(http("POST", "/settings", "action=desktop-update&version=0.9.1", cookie).first)
             assertTrue(started, started.startsWith("/tools/task/"))

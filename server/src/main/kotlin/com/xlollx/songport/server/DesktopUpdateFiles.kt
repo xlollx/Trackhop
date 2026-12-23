@@ -40,9 +40,7 @@ internal object UpdateFiles {
         if (Files.isSymbolicLink(path)) throw IOException("$path is a link")
         val only = PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------"))
         if (!Files.isDirectory(path)) Files.createDirectories(path, only)
-        // Whose it is, told by a file made in it: "user.name" may not be the name the disk knows.
-        val probe = Files.createTempFile(path, ".owner", "")
-        val me = try { Files.getOwner(probe, LinkOption.NOFOLLOW_LINKS) } finally { Files.deleteIfExists(probe) }
+        val me = me(path)
         if (Files.getOwner(path, LinkOption.NOFOLLOW_LINKS) != me) throw IOException("$path belongs to someone else")
         Files.setPosixFilePermissions(path, PosixFilePermissions.fromString("rwx------"))
         // Above it: a folder of someone else's (but the system's), or one everyone may rename things in, could be swapped under us.
@@ -58,6 +56,12 @@ internal object UpdateFiles {
         return dir
     }
 
+    /** This user, told by a file made in [dir]: "user.name" may not be the name the disk knows. */
+    fun me(dir: Path): java.nio.file.attribute.UserPrincipal {
+        val probe = Files.createTempFile(dir, ".owner", "")
+        return try { Files.getOwner(probe, LinkOption.NOFOLLOW_LINKS) } finally { Files.deleteIfExists(probe) }
+    }
+
     /** The sticky bit: in such a folder (/tmp) only its owner renames or deletes a file. */
     private const val STICKY = 0x200
 
@@ -69,11 +73,22 @@ internal object UpdateFiles {
         return dir
     }
 
-    /** [dir] and all it holds, links not followed; true when it is gone. */
+    /**
+     * True for a Windows junction (or another reparse point): Java calls it a directory, not a link, and
+     * would walk into the folder it leads to.
+     */
+    fun junction(attrs: BasicFileAttributes) = attrs.isDirectory && attrs.isOther
+
+    /** [dir] and all it holds, links and junctions taken off but never followed; true when it is gone. */
     fun deleteTree(dir: File): Boolean {
         if (!Files.exists(dir.toPath(), LinkOption.NOFOLLOW_LINKS)) return true
         runCatching {
             Files.walkFileTree(dir.toPath(), object : SimpleFileVisitor<Path>() {
+                override fun preVisitDirectory(d: Path, attrs: BasicFileAttributes): FileVisitResult {
+                    if (!junction(attrs)) return FileVisitResult.CONTINUE
+                    delete(d)
+                    return FileVisitResult.SKIP_SUBTREE
+                }
                 override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult { delete(file); return FileVisitResult.CONTINUE }
                 override fun visitFileFailed(file: Path, exc: IOException) = FileVisitResult.CONTINUE
                 override fun postVisitDirectory(d: Path, exc: IOException?): FileVisitResult { delete(d); return FileVisitResult.CONTINUE }
@@ -98,6 +113,7 @@ internal object UpdateFiles {
             s.forEach { p ->
                 val name = base.relativize(p).toString().replace(File.separatorChar, '/')
                 lines += when {
+                    junction(Files.readAttributes(p, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)) -> "J $name"
                     Files.isSymbolicLink(p) -> "L $name\u0000${Files.readSymbolicLink(p)}"
                     Files.isDirectory(p, LinkOption.NOFOLLOW_LINKS) -> "D $name"
                     else -> "F $name\u0000${Files.size(p)} ${DesktopUpdateSigning.sha256(p.toFile())}${if (posix && Files.isExecutable(p)) " x" else ""}"
@@ -170,6 +186,61 @@ internal object UpdateFiles {
 }
 
 /**
+ * The folders an update makes beside the app: the new version unpacked, the current one while the new
+ * one proves itself, one that did not start. Their paths are written in [work], which is this user's
+ * alone, before they are made, and only what is written there is ever removed: a folder of that name
+ * that someone else made, a link, or one that has become somebody else's stays where it is.
+ */
+internal class Beside(private val work: File, private val log: (String) -> Unit) {
+    private val file = File(work, "beside.list")
+
+    fun recorded(): Set<File> = synchronized(LOCK) { runCatching { file.takeIf { it.isFile }?.readLines() }.getOrNull().orEmpty().filter { it.isNotBlank() }.map { File(it) }.toSet() }
+
+    private fun write(all: Set<File>) = com.xlollx.songport.data.AtomicFiles.write(file, all.joinToString("") { it.path + "\n" })
+
+    /** Room at [dir] for a folder of ours (what an earlier update left there goes), by its real path; throws when something else is there. */
+    fun claim(dir: File): File = synchronized(LOCK) {
+        val real = File(dir.absoluteFile.parentFile.toPath().toRealPath().toFile(), dir.name)
+        require(ours(real.name) && '\n' !in real.path) { "not a folder of an update: $real" }
+        if (!remove(real)) throw IOException("${real.path} is in the way, and is not an update's")
+        write(recorded() + real)
+        real
+    }
+
+    /** Removes [dir], if it is one of ours still; true when nothing is there any more. */
+    fun remove(dir: File): Boolean = synchronized(LOCK) {
+        val path = dir.toPath()
+        if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) return true
+        val why = when {
+            dir !in recorded() || !ours(dir.name) -> "no update made it"
+            !Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS) || UpdateFiles.junction(Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)) -> "it is a link"
+            path.toRealPath() != path.toAbsolutePath() -> "it is reached through a link"
+            Files.getOwner(path, LinkOption.NOFOLLOW_LINKS) != UpdateFiles.me(work.toPath()) -> "it belongs to someone else"
+            else -> null
+        }
+        if (why != null) return false.also { log("${dir.path} is left where it is: $why") }
+        return UpdateFiles.deleteTree(dir)
+    }
+
+    /** Removes what earlier updates left, but for [keep]; forgets what is gone. */
+    fun clean(keep: Set<File>) = synchronized(LOCK) {
+        val all = recorded()
+        val left = all.filter { it in keep || !runCatching { remove(it) }.getOrDefault(false) }.toSet()
+        if (left != all) write(left)
+    }
+
+    private fun ours(name: String) = NAMES.any { name.startsWith(it) }
+
+    companion object {
+        const val STAGED = ".trackhop-update-"
+        const val PREVIOUS = ".trackhop-previous-"
+        const val FAILED = ".trackhop-failed-"
+        private val NAMES = listOf(STAGED, PREVIOUS, FAILED)
+        private val LOCK = Any()
+    }
+}
+
+/**
  * The data folder as it was before an update, in `desktop-update/before` inside it: a new version that
  * never answered may have rewritten the data its own way first, and the version put back must find what
  * it left. Kept only while an update is under way (it holds the sign-ins, like the folder itself).
@@ -191,7 +262,7 @@ internal class DataCopy(private val dataDir: File, private val log: (String) -> 
         val out = LinkedHashMap<String, Path>()
         Files.walkFileTree(root, object : SimpleFileVisitor<Path>() {
             override fun preVisitDirectory(d: Path, attrs: BasicFileAttributes) =
-                if (d != root && d.parent == root && skipped(d.fileName.toString())) FileVisitResult.SKIP_SUBTREE else FileVisitResult.CONTINUE
+                if (d != root && (UpdateFiles.junction(attrs) || d.parent == root && skipped(d.fileName.toString()))) FileVisitResult.SKIP_SUBTREE else FileVisitResult.CONTINUE
             override fun visitFile(f: Path, attrs: BasicFileAttributes): FileVisitResult {
                 if (attrs.isRegularFile && !(f.parent == root && skipped(f.fileName.toString()))) out[root.relativize(f).toString().replace(File.separatorChar, '/')] = f
                 return FileVisitResult.CONTINUE

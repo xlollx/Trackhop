@@ -43,12 +43,12 @@ class DesktopUpdateSigningTest {
         val keys = keyPair()
         val file = "the package".toByteArray()
         val list = sums(asset to file, "Trackhop-Desktop-v0.9.1-windows.msi" to "another".toByteArray())
-        val verdict = DesktopUpdateSigning.expected(list, sign(list, keys), asset, listOf(keys.public))
+        val verdict = DesktopUpdateSigning.expected(list, listOf(sign(list, keys)), asset, listOf(keys.public))
         assertEquals(DesktopUpdateSigning.Verdict.Listed(sha256Hex(file)), verdict)
         val f = tmp.newFile(asset).apply { writeBytes(file) }
         assertTrue(DesktopUpdateSigning.matches(f, (verdict as DesktopUpdateSigning.Verdict.Listed).sha256))
         // Any of the trusted keys will do (while one replaces another).
-        assertTrue(DesktopUpdateSigning.expected(list, sign(list, keys), asset, listOf(keyPair().public, keys.public)) is DesktopUpdateSigning.Verdict.Listed)
+        assertTrue(DesktopUpdateSigning.expected(list, listOf(sign(list, keys)), asset, listOf(keyPair().public, keys.public)) is DesktopUpdateSigning.Verdict.Listed)
     }
 
     @Test fun aChangedFileAChangedListOrAnotherKeyIsRefused() {
@@ -58,17 +58,37 @@ class DesktopUpdateSigningTest {
         val signature = sign(list, keys)
         // The file changed after the list was signed: its SHA-256 differs.
         val f = tmp.newFile(asset).apply { writeBytes("the package, changed".toByteArray()) }
-        val listed = DesktopUpdateSigning.expected(list, signature, asset, listOf(keys.public)) as DesktopUpdateSigning.Verdict.Listed
+        val listed = DesktopUpdateSigning.expected(list, listOf(signature), asset, listOf(keys.public)) as DesktopUpdateSigning.Verdict.Listed
         assertFalse(DesktopUpdateSigning.matches(f, listed.sha256))
         // The list changed (another file's hash put in): its signature no longer holds.
         val forged = sums(asset to "something else".toByteArray())
-        assertTrue(DesktopUpdateSigning.expected(forged, signature, asset, listOf(keys.public)) is DesktopUpdateSigning.Verdict.Refused)
+        assertTrue(DesktopUpdateSigning.expected(forged, listOf(signature), asset, listOf(keys.public)) is DesktopUpdateSigning.Verdict.Refused)
         // Signed, but by a key Trackhop does not trust.
         val stranger = keyPair()
-        assertTrue(DesktopUpdateSigning.expected(list, sign(list, stranger), asset, listOf(keys.public)) is DesktopUpdateSigning.Verdict.Refused)
+        assertTrue(DesktopUpdateSigning.expected(list, listOf(sign(list, stranger)), asset, listOf(keys.public)) is DesktopUpdateSigning.Verdict.Refused)
         // A signature cut short, or not one at all.
-        assertTrue(DesktopUpdateSigning.expected(list, signature.copyOf(32), asset, listOf(keys.public)) is DesktopUpdateSigning.Verdict.Refused)
-        assertTrue(DesktopUpdateSigning.expected(list, "not a signature".toByteArray(), asset, listOf(keys.public)) is DesktopUpdateSigning.Verdict.Refused)
+        assertTrue(DesktopUpdateSigning.expected(list, listOf(signature.copyOf(32)), asset, listOf(keys.public)) is DesktopUpdateSigning.Verdict.Refused)
+        assertTrue(DesktopUpdateSigning.expected(list, listOf("not a signature".toByteArray()), asset, listOf(keys.public)) is DesktopUpdateSigning.Verdict.Refused)
+    }
+
+    @Test fun whileTheKeyChangesEitherSignatureWillDo() {
+        val old = keyPair()
+        val new = keyPair()
+        val list = sums(asset to "x".toByteArray())
+        val both = listOf(sign(list, old), sign(list, new))
+        fun ok(signatures: List<ByteArray>, vararg keys: KeyPair) = DesktopUpdateSigning.expected(list, signatures, asset, keys.map { it.public }) is DesktopUpdateSigning.Verdict.Listed
+        // A version that knows only the old key, one with both, one with only the new.
+        assertTrue(ok(both, old))
+        assertTrue(ok(both, old, new))
+        assertTrue(ok(both, new))
+        assertFalse(ok(both, keyPair()))
+        assertFalse(ok(listOf(sign(list, old)), new))
+        // Read from beside the list.
+        val f = tmp.newFile("SHA256SUMS").apply { writeBytes(list) }
+        assertTrue(DesktopUpdateSigning.signatures(f).isEmpty())
+        tmp.newFile("SHA256SUMS.sig").writeBytes(both[0])
+        tmp.newFile("SHA256SUMS.sig2").writeBytes(both[1])
+        assertEquals(both.map { it.toList() }, DesktopUpdateSigning.signatures(f).map { it.toList() })
     }
 
     @Test fun nothingMissingIsTakenOnTrust() {
@@ -76,10 +96,10 @@ class DesktopUpdateSigningTest {
         val list = sums(asset to "x".toByteArray())
         val signature = sign(list, keys)
         fun refused(v: DesktopUpdateSigning.Verdict) = (v as DesktopUpdateSigning.Verdict.Refused).reason
-        assertEquals(DesktopUpdateTexts.t("desktop_update_why_unsigned"), refused(DesktopUpdateSigning.expected(null, signature, asset, listOf(keys.public))))
-        assertEquals(DesktopUpdateTexts.t("desktop_update_why_unsigned"), refused(DesktopUpdateSigning.expected(list, null, asset, listOf(keys.public))))
-        assertEquals(DesktopUpdateTexts.t("desktop_update_why_no_key"), refused(DesktopUpdateSigning.expected(list, signature, asset, emptyList())))
-        assertEquals(DesktopUpdateTexts.t("desktop_update_why_not_listed", "Trackhop-Desktop-v0.9.1-linux.deb"), refused(DesktopUpdateSigning.expected(list, signature, "Trackhop-Desktop-v0.9.1-linux.deb", listOf(keys.public))))
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_unsigned"), refused(DesktopUpdateSigning.expected(null, listOf(signature), asset, listOf(keys.public))))
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_unsigned"), refused(DesktopUpdateSigning.expected(list, emptyList(), asset, listOf(keys.public))))
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_no_key"), refused(DesktopUpdateSigning.expected(list, listOf(signature), asset, emptyList())))
+        assertEquals(DesktopUpdateTexts.t("desktop_update_why_not_listed", "Trackhop-Desktop-v0.9.1-linux.deb"), refused(DesktopUpdateSigning.expected(list, listOf(signature), "Trackhop-Desktop-v0.9.1-linux.deb", listOf(keys.public))))
         assertFalse(DesktopUpdateSigning.matches(tmp.root.resolve("missing"), sha256Hex("x".toByteArray())))
     }
 

@@ -254,7 +254,7 @@ fun main(args: Array<String>) {
     // answers in a moment; this one only shows it.
     if (!DesktopApp.lockDataDir(config.dataDir)) {
         // An update is being installed: its helper has the folder, and starts Trackhop itself when it is done.
-        if (DesktopUpdater.helperRuns(DesktopUpdater.workDir(System.getenv(), DesktopInstalls.os(System.getProperty("os.name")), System.getProperty("user.home")))) return
+        if (DesktopUpdater.helperRuns(DesktopUpdater.workDir())) return
         if (DesktopApp.waitUntilRunning(config.baseUrl, 60_000)) {
             if (!background && !DesktopApp.askToShow(config.baseUrl)) DesktopApp.openBrowser(config.baseUrl)
             return

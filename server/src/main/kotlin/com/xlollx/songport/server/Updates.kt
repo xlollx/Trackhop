@@ -109,16 +109,25 @@ object Updates {
     }
 
     /** Asks GitHub now; false when it did not answer (no network, its rate limit): tried again later. */
-    suspend fun check(): Boolean {
-        if (!enabled || current.isEmpty() || current == "dev") return false
+    suspend fun check(): Boolean = ask() != null
+
+    /** Asks GitHub now whether [version] is the newest release still, and not taken back; null when it did not answer. */
+    suspend fun stillNewest(version: String): Boolean? = ask()?.let { it.newest?.version == version }
+
+    /** GitHub's answer: its newest release, or none in its list. */
+    private class Answer(val newest: Available?)
+
+    /** What GitHub answers now, kept for [available]; null when it did not. */
+    private suspend fun ask(): Answer? {
+        if (!enabled || current.isEmpty() || current == "dev") return null
         val r = runCatching { Http.send("GET", api, mapOf("Accept" to "application/vnd.github+json", "User-Agent" to "Trackhop")) }.getOrNull()
-        if (r == null || r.code != 200) return false
+        if (r == null || r.code != 200) return null
         val newest = runCatching { newest(parseJson(r.body)) }.getOrNull()
         val p = props()
         if (newest != null) { p.setProperty("latest", newest.version); p.setProperty("url", newest.url) }
         p.setProperty("checked", System.currentTimeMillis().toString())
         save(p)
-        return true
+        return Answer(newest)
     }
 
     /**
