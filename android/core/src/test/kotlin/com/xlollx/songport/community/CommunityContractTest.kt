@@ -136,16 +136,26 @@ class CommunityContractTest {
     }
 
     @Test fun eachRefusalHasItsOwnOutcome() {
-        for ((why, sent) in listOf("busy" to Community.Sent.Busy, "invalid" to Community.Sent.Refused, "closed" to Community.Sent.Unavailable, "else" to Community.Sent.Unknown)) {
+        for ((why, sent) in listOf("busy" to Community.Sent.Busy, "invalid" to Community.Sent.Refused, "closed" to Community.Sent.Unavailable)) {
             server.enqueue(answer("""{"ok":false,"why":"$why"}"""))
             assertEquals(why, sent, send())
         }
         for (code in listOf(400, 401, 403, 404, 413, 429, 503, 521, 540)) { server.enqueue(answer("{}", code)); assertEquals("$code", Community.Sent.Unavailable, send()) }
-        for (code in listOf(500, 502, 504, 520)) { server.enqueue(answer("{}", code)); assertEquals("$code", Community.Sent.Unknown, send()) }
-        for (body in listOf("", "[]", "null", "{", """{"ok":"true"}""", """{"ok":true}""", """{"ok":true,"code":"<b>","sha256":"$sha","expires":"2099-01-21"}""", """{"ok":true,"code":"K7QM2XFD","sha256":"$sha","expires":"soon"}""", "{\"ok\":true,\"x\":\"" + "y".repeat(5000) + "\"}")) {
-            server.enqueue(answer(body)); assertEquals(body.take(40), Community.Sent.Unknown, send())
-        }
+        // One the database said no to, or never saw, leaves nothing here: no line in the list, no key.
         assertEquals(emptyList<SentReport>(), community.sent())
+        assertEquals(0, keys().size)
+        var unsure = 0
+        fun unknown(why: String) {
+            val r = (send() as? Community.Sent.Unknown)?.report
+            assertTrue(why, r != null && r.pending && community.report(r.code) == r)
+            unsure++
+        }
+        for (code in listOf(500, 502, 504, 520)) { server.enqueue(answer("{}", code)); unknown("$code") }
+        for (body in listOf("""{"ok":false,"why":"else"}""", "", "[]", "null", "{", """{"ok":"true"}""", """{"ok":true}""", """{"ok":true,"code":"<b>","sha256":"$sha","expires":"2099-01-21"}""", """{"ok":true,"code":"K7QM2XFD","sha256":"$sha","expires":"soon"}""", "{\"ok\":true,\"x\":\"" + "y".repeat(5000) + "\"}")) {
+            server.enqueue(answer(body)); unknown(body.take(40))
+        }
+        assertEquals("every one that may be there can be looked for", unsure, community.sent().size)
+        assertEquals(unsure, keys().size)
     }
 
     /** One try: not even OkHttp's own, after a 503 that says "right away". */
@@ -160,11 +170,12 @@ class CommunityContractTest {
         server.shutdown()
         CommunityServer.force = CommunityServer.Target("http://127.0.0.1:$port", "k", "http://127.0.0.1:$port/s", testing = true)
         assertEquals(Community.Sent.Offline, send())
+        assertTrue(community.sent().isEmpty() && keys().isEmpty())
         // An answer lost after the text went is not "offline": it may have arrived.
         MockWebServer().use { s ->
             s.start(); s.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
             CommunityServer.force = CommunityServer.Target("http://127.0.0.1:${s.port}", "k", "", testing = true)
-            assertEquals(Community.Sent.Unknown, send())
+            assertTrue(send() is Community.Sent.Unknown)
             s.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
             assertEquals(CommunityNet.Reply.Unknown, runBlocking { CommunityNet(CommunityServer.target, totalMs = 500).call(CommunityNet.SUBMIT, JsonObject(emptyMap())) })
         }
@@ -400,6 +411,135 @@ class CommunityContractTest {
         val backup = Json.encodeToString(com.xlollx.songport.data.EncryptedBackup.Secrets.serializer(), com.xlollx.songport.data.EncryptedBackup.collect(world.env))
         assertTrue(backup, "in-the-backup" in backup)
         assertFalse(backup, key in backup || "K7QM2XFD" in backup)
+    }
+
+    // ------------------------------------------------------------------ F-16: an answer that never came
+
+    private fun keys() = world.env.tokens.ids().filter { it.startsWith("plugin:${Community.ID}:") }
+    private fun body() = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject.mapValues { it.value.jsonPrimitive.content }
+
+    /** A report whose answer was cut, and the hash of the key it left with. */
+    private fun lost(b: ReportText.Built = world.built(), note: String? = null): Pair<SentReport, String> {
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        val r = (send(b, note) as Community.Sent.Unknown).report
+        return r to body().getValue("delete_hash")
+    }
+
+    /** Before it leaves, not after the answer: a Trackhop that is killed in between still has it. */
+    @Test fun theKeyIsOnDiskBeforeTheReportLeaves() {
+        var there: Pair<List<SentReport>, String?>? = null
+        server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse {
+                // Another Trackhop started from the same folder, while this one waits.
+                val list = Community(world.env, com.xlollx.songport.plugins.PluginStore(world.store.dir, world.env.tokens)) { world.now[0] }.sent()
+                there = list to world.env.tokens.get("plugin:org.trackhop.community:${list.single().code}")?.accessToken?.let(ReportText::sha256)
+                assertEquals(Json.parseToJsonElement(request.body.readUtf8()).jsonObject.getValue("delete_hash").jsonPrimitive.content, there!!.second)
+                return accepted(world.built())
+            }
+        }
+        val r = (send() as Community.Sent.Ok).report
+        val (list, hash) = there!!
+        assertTrue(list.single().pending && list.single().text == r.text && hash != null)
+        // The answer came: one report, one key, under its code.
+        assertEquals(listOf(r), community.sent())
+        assertEquals(listOf("plugin:org.trackhop.community:K7QM2XFD"), keys())
+        assertFalse(r.pending)
+    }
+
+    /** A key that cannot be written: nothing leaves. */
+    @Test fun withNowhereToKeepTheKeyNothingLeaves() {
+        val file = File(world.store.dir, "${Community.ID}/reports.json")
+        file.delete(); file.mkdirs(); File(file, "in-the-way").writeText("x")
+        assertEquals(Community.Sent.NotKept, send())
+        assertEquals(0, server.requestCount)
+        assertEquals(0, keys().size)
+        file.deleteRecursively()
+        server.enqueue(accepted(world.built()))
+        assertTrue(send() is Community.Sent.Ok)
+    }
+
+    @Test fun oneThatArrivedIsFoundWithItsKeyAlone() {
+        val b = world.built()
+        val (r, hash) = lost(b, "a note")
+        // Its name here is nobody's code: it is not sent, and no report can say it is about it.
+        assertFalse(ReportText.CODE.matches(r.code))
+        assertEquals(8, r.code.length)
+        assertFalse(world.built(choice = ReportText.Choice(about = r.code)).text.contains("About report"))
+        server.enqueue(answer("""{"found":true,"code":"K7QM2XFD","sha256":"${b.sha256}","expires":"2099-01-21","state":"need_info","question":2,"answered_on":"2026-12-24"}"""))
+        val found = runBlocking { community.answer(r.code) }!!
+        val asked = body()
+        assertEquals(setOf("code", "delete_key"), asked.keys)
+        assertEquals("", asked["code"])
+        assertEquals(hash, ReportText.sha256(asked.getValue("delete_key")))
+        assertTrue(found.fresh && !found.report.pending && found.report.identical)
+        assertEquals("K7QM2XFD" to "2099-01-21", found.report.code to found.report.expires)
+        assertEquals("Note: a note" to b.text, found.report.note to found.report.text)
+        assertEquals(CommunityAnswer.State.NEED_INFO, found.report.answer!!.state)
+        assertEquals(listOf(found.report), community.sent())
+        assertEquals(listOf("plugin:org.trackhop.community:K7QM2XFD"), keys())
+        // From now on as any other.
+        server.enqueue(answer("""{"deleted":true}"""))
+        assertEquals(Community.Deleted.DONE, runBlocking { community.delete("K7QM2XFD") })
+        assertEquals(mapOf("code" to "K7QM2XFD", "delete_key" to asked["delete_key"]), body())
+        assertEquals(0, keys().size)
+    }
+
+    /** What the database says is checked as in the answer to the sending: nothing odd becomes a code. */
+    @Test fun anOddAnswerFindsNothing() {
+        val (r, _) = lost()
+        for (odd in listOf("""{"found":true}""", """{"found":true,"code":"<b>","sha256":"$sha","expires":"2099-01-21"}""", """{"found":true,"code":"K7QM2XFD","sha256":"$sha","expires":"soon"}""", """{"found":"true"}""", "{}")) {
+            server.enqueue(answer(odd))
+            assertFalse(odd, runBlocking { community.answer(r.code) }!!.fresh)
+            assertEquals(listOf(r), community.sent())
+        }
+        // Another text than the one that was shown: found, and said.
+        server.enqueue(answer("""{"found":true,"code":"K7QM2XFD","sha256":"$sha","expires":"2099-01-21","state":"received"}"""))
+        assertFalse(runBlocking { community.answer(r.code) }!!.report.identical)
+    }
+
+    @Test fun oneThatArrivedIsWithdrawnWithItsKeyAlone() {
+        val (r, hash) = lost()
+        server.enqueue(answer("""{"deleted":true}"""))
+        assertEquals(Community.Deleted.DONE, runBlocking { community.delete(r.code) })
+        val asked = body()
+        assertEquals("", asked["code"])
+        assertEquals(hash, ReportText.sha256(asked.getValue("delete_key")))
+        assertTrue(community.sent().isEmpty() && keys().isEmpty())
+    }
+
+    /** Not there at once is not "it never arrived": a request can be slow. The key stays until that is sure. */
+    @Test fun oneThatIsNotThereIsKeptForTenMinutes() {
+        val (r, _) = lost()
+        fun notThere() { server.enqueue(answer("""{"deleted":false}""")); server.enqueue(answer("""{"found":false}""")) }
+        server.enqueue(answer("""{"found":false}"""))
+        runBlocking { community.answer(r.code) }!!.let { assertTrue(it.fresh && it.report.pending && !it.report.gone) }
+        notThere()
+        assertEquals(Community.Deleted.NOT_YET, runBlocking { community.delete(r.code) })
+        notThere()
+        assertEquals("not deleted, so the plugin stays", 1, runBlocking { community.deleteAll() })
+        assertEquals(1, keys().size)
+        // No wait of six hours between two looks.
+        world.now[0] += Community.LATE_MS
+        server.enqueue(answer("""{"found":false}"""))
+        assertTrue(runBlocking { community.answer(r.code) }!!.report.gone)
+        val asked = server.requestCount
+        assertTrue("known: not asked again", runBlocking { community.answer(r.code) }!!.report.gone && server.requestCount == asked)
+        notThere()
+        assertEquals(Community.Deleted.NEVER_ARRIVED, runBlocking { community.delete(r.code) })
+        assertTrue(community.sent().isEmpty() && keys().isEmpty())
+    }
+
+    @Test fun aLookThatFailsLosesNothing() {
+        val (r, _) = lost()
+        server.enqueue(answer("{}", 503))
+        assertFalse(runBlocking { community.answer(r.code) }!!.fresh)
+        server.enqueue(answer("""{"deleted":false}""")); server.enqueue(answer("{}", 503))
+        assertEquals(Community.Deleted.FAILED, runBlocking { community.delete(r.code) })
+        assertEquals(listOf(r), community.sent())
+        assertEquals(1, keys().size)
+        // Its key goes with the day the database would have deleted it, if it had it.
+        world.now[0] += 32 * 86_400_000L
+        assertTrue(community.sent().isEmpty() && keys().isEmpty())
     }
 
     @Test fun nothingLeavesWithoutATap() {

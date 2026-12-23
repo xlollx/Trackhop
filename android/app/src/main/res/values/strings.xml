@@ -5051,7 +5051,7 @@
     <string name="community_offline">This device is offline: nothing was sent. Try again when it is connected.</string>
     <string name="community_busy">Too many reports arrived in a short time: nothing was sent. Try again later.</string>
     <string name="community_refused">The database refused this text: nothing was sent. You can report as always:</string>
-    <string name="community_unknown_outcome">The connection dropped while sending: the report may have arrived. If it did, it deletes itself within 30 days. If you send it again, it may arrive twice.</string>
+    <string name="community_unknown_outcome">The connection dropped while sending: the report may have arrived. Look for it: if it is there, you can read its answer or delete it. If you send it again, it may arrive twice.</string>
     <string name="community_text_expired">This text was prepared more than 15 minutes ago, or it was sent already: read it again before you send it.</string>
     <string name="community_answer_title">The developer’s answer</string>
     <string name="community_answer_safety">Trackhop never asks you for passwords or to install something from a link. There is nothing to tap here except the buttons of Trackhop.</string>
@@ -5083,7 +5083,7 @@
     <string name="community_leaves_3">The version and the channel of the app, and the day</string>
     <string name="community_leaves_4">The fingerprint of a random key made for that report alone: it serves only to delete it and to read its answer</string>
     <string name="community_leaves_5">The technical headers that every connection has, with nothing about you in them</string>
-    <string name="community_leaves_6">When you look for the answer to a report already sent: its code and its key</string>
+    <string name="community_leaves_6">When you look for a report already sent, or delete it: its code (if it is known) and its key</string>
     <string name="community_leaves_7">A question to trackhop.org: does the database work today? Like every connection it shows your IP address, and nothing else about you</string>
     <string name="community_never">What never leaves</string>
     <string name="community_never_1">Accounts, passwords, sign-ins to services that Trackhop holds or recognises</string>
@@ -5109,4 +5109,11 @@
     <string name="community_answer_check">Look for the answer</string>
     <string name="community_shared">Several people use this Trackhop, and its log is about all of them: reports cannot be sent directly from here. You can report as always:</string>
     <string name="plugins24_err_old_list">This plugin list is more than 10 days old, so nothing is added from it. Update the list and try again.</string>
+    <string name="community_pending">Not known whether it arrived</string>
+    <string name="community_not_arrived">Did not arrive</string>
+    <string name="community_look">Look for it</string>
+    <string name="community_not_there_yet">It is not in our database now. It could still arrive in the next few minutes: look again in ten minutes.</string>
+    <string name="community_never_arrived">It did not arrive: nothing of it is in our database. You can send it again.</string>
+    <string name="community_not_looked">Could not look for it now. Try again later.</string>
+    <string name="community_not_kept">Nothing was sent: the key that lets you delete the report could not be saved on this device. Is its storage full?</string>
 </resources>

@@ -4884,7 +4884,7 @@
     <string name="community_offline">이 기기가 오프라인이에요. 아무것도 전송되지 않았어요. 연결되면 다시 시도하세요.</string>
     <string name="community_busy">짧은 시간에 보고서가 너무 많이 도착했어요. 아무것도 전송되지 않았어요. 나중에 다시 시도하세요.</string>
     <string name="community_refused">데이터베이스가 이 글을 거부했어요. 아무것도 전송되지 않았어요. 평소처럼 신고할 수 있어요:</string>
-    <string name="community_unknown_outcome">보내는 중에 연결이 끊겼어요. 보고서가 도착했을 수도 있어요. 도착했다면 30일 안에 자동으로 삭제돼요. 다시 보내면 두 번 도착할 수 있어요.</string>
+    <string name="community_unknown_outcome">보내는 중에 연결이 끊겼어요. 보고서가 도착했을 수도 있어요. 찾아보세요. 도착했다면 답변을 읽거나 삭제할 수 있어요. 다시 보내면 두 번 도착할 수 있어요.</string>
     <string name="community_text_expired">이 글은 준비한 지 15분이 넘었거나 이미 전송되었어요. 보내기 전에 다시 읽어 보세요.</string>
     <string name="community_answer_title">개발자의 답변</string>
     <string name="community_answer_safety">Trackhop은 비밀번호를 묻거나 링크에서 무언가를 설치하라고 하지 않아요. 여기서 누를 것은 Trackhop의 버튼뿐이에요.</string>
@@ -4916,7 +4916,7 @@
     <string name="community_leaves_3">앱의 버전과 배포 경로, 날짜</string>
     <string name="community_leaves_4">그 보고서만을 위해 만든 무작위 키의 지문: 보고서를 삭제하고 답변을 읽는 데만 써요</string>
     <string name="community_leaves_5">모든 연결에 있는 기술 헤더(나에 관한 정보는 없음)</string>
-    <string name="community_leaves_6">보낸 보고서의 답변을 확인할 때: 그 코드와 키</string>
+    <string name="community_leaves_6">보낸 보고서를 찾거나 삭제할 때: 그 코드(알고 있는 경우)와 키</string>
     <string name="community_leaves_7">trackhop.org에 묻는 질문: 오늘 데이터베이스가 작동하나요? 모든 연결처럼 IP 주소는 보이지만, 그 밖에 나에 관한 정보는 없어요</string>
     <string name="community_never">절대 전송되지 않는 것</string>
     <string name="community_never_1">Trackhop이 보관하거나 알아보는 계정, 비밀번호, 서비스 로그인 정보</string>
@@ -4942,4 +4942,11 @@
     <string name="community_answer_check">답변 확인하기</string>
     <string name="community_shared">이 Trackhop은 여러 사람이 사용하고 로그에는 모두의 내용이 있어서, 여기서는 바로 보낼 수 없어요. 평소처럼 신고할 수 있어요:</string>
     <string name="plugins24_err_old_list">이 플러그인 목록은 10일이 넘어서 여기서 추가할 수 없어요. 목록을 업데이트한 뒤 다시 시도하세요.</string>
+    <string name="community_pending">도착했는지 알 수 없음</string>
+    <string name="community_not_arrived">도착하지 않음</string>
+    <string name="community_look">찾아보기</string>
+    <string name="community_not_there_yet">지금은 데이터베이스에 없어요. 몇 분 안에 도착할 수도 있어요. 10분 뒤에 다시 찾아보세요.</string>
+    <string name="community_never_arrived">도착하지 않았어요. 데이터베이스에 아무것도 없어요. 다시 보낼 수 있어요.</string>
+    <string name="community_not_looked">지금은 찾을 수 없었어요. 나중에 다시 시도하세요.</string>
+    <string name="community_not_kept">아무것도 보내지 않았어요. 보고서를 삭제하는 데 쓰는 키를 이 기기에 저장하지 못했어요. 저장 공간이 가득 찼나요?</string>
 </resources>

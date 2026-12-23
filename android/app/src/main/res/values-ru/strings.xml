@@ -5359,7 +5359,7 @@
     <string name="community_offline">Это устройство не в сети: ничего не отправлено. Попробуйте, когда оно подключится.</string>
     <string name="community_busy">За короткое время пришло слишком много отчётов: ничего не отправлено. Попробуйте позже.</string>
     <string name="community_refused">База данных отклонила этот текст: ничего не отправлено. Вы можете сообщить как обычно:</string>
-    <string name="community_unknown_outcome">Связь прервалась во время отправки: отчёт мог дойти. Если дошёл, он удалится сам в течение 30 дней. Если отправить ещё раз, он может прийти дважды.</string>
+    <string name="community_unknown_outcome">Связь прервалась во время отправки: отчёт мог дойти. Найдите его: если он там, можно прочитать ответ или удалить его. Если отправить ещё раз, он может прийти дважды.</string>
     <string name="community_text_expired">Этот текст подготовлен больше 15 минут назад или уже отправлен: прочитайте его снова перед отправкой.</string>
     <string name="community_answer_title">Ответ разработчика</string>
     <string name="community_answer_safety">Trackhop никогда не просит пароли и не просит установить что-то по ссылке. Здесь нечего нажимать, кроме кнопок Trackhop.</string>
@@ -5391,7 +5391,7 @@
     <string name="community_leaves_3">Версия и канал приложения и день</string>
     <string name="community_leaves_4">Отпечаток случайного ключа, созданного только для этого отчёта: он нужен лишь для удаления и чтения ответа</string>
     <string name="community_leaves_5">Технические заголовки любого соединения, без сведений о вас</string>
-    <string name="community_leaves_6">Когда вы проверяете ответ на отправленный отчёт: его код и ключ</string>
+    <string name="community_leaves_6">Когда вы ищете отправленный отчёт или удаляете его: его код (если он известен) и ключ</string>
     <string name="community_leaves_7">Вопрос к trackhop.org: работает ли сегодня база данных? Как любое соединение, он показывает ваш IP-адрес и больше ничего о вас</string>
     <string name="community_never">Что никогда не уходит</string>
     <string name="community_never_1">Аккаунты, пароли и входы в сервисы, которые Trackhop хранит или распознаёт</string>
@@ -5417,4 +5417,11 @@
     <string name="community_answer_check">Проверить ответ</string>
     <string name="community_shared">Этим Trackhop пользуются несколько человек, и его журнал касается всех: отправить отчёт напрямую отсюда нельзя. Вы можете сообщить как обычно:</string>
     <string name="plugins24_err_old_list">Этому списку плагинов больше 10 дней, поэтому из него ничего не добавляется. Обновите список и попробуйте снова.</string>
+    <string name="community_pending">Неизвестно, дошёл ли</string>
+    <string name="community_not_arrived">Не дошёл</string>
+    <string name="community_look">Найти</string>
+    <string name="community_not_there_yet">Сейчас его нет в нашей базе данных. Он ещё может прийти в ближайшие минуты: поищите снова через десять минут.</string>
+    <string name="community_never_arrived">Он не дошёл: в нашей базе данных ничего от него нет. Можно отправить его ещё раз.</string>
+    <string name="community_not_looked">Сейчас не удалось его поискать. Попробуйте позже.</string>
+    <string name="community_not_kept">Ничего не отправлено: ключ, которым можно удалить отчёт, не удалось сохранить на этом устройстве. Память заполнена?</string>
 </resources>

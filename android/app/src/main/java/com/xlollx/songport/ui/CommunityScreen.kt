@@ -152,9 +152,9 @@ internal fun CommunityDialog(start: String, onClose: () -> Unit) {
         Surface(Modifier.fillMaxSize()) {
             val parts = pages.first().split('|')
             when (parts[0]) {
-                "report" -> ReportPage(parts[1].ifEmpty { null }, parts[2].ifEmpty { null }, onBack = ::back, onWhat = { open(CommunityPage.WHAT) }) { stack = CommunityPage.sent(it) }
+                "report" -> ReportPage(parts[1].ifEmpty { null }, parts[2].ifEmpty { null }, onBack = ::back, onWhat = { open(CommunityPage.WHAT) }, onUnsure = { stack = CommunityPage.answer(it) }) { stack = CommunityPage.sent(it) }
                 "sent" -> SentPage(parts[1], ::close)
-                "answer" -> AnswerPage(parts[1], ::back) { ShownText.clear(); stack = CommunityPage.report(about = parts[1]) }
+                "answer" -> AnswerPage(parts[1], ::back) { ShownText.clear(); stack = CommunityPage.report(about = it) }
                 else -> WhatPage(::back) { open(CommunityPage.answer(it)) }
             }
         }
@@ -187,7 +187,7 @@ private const val LINES_START = 4
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
-private fun ReportPage(job: String?, about: String?, onBack: () -> Unit, onWhat: () -> Unit, onSent: (String) -> Unit) {
+private fun ReportPage(job: String?, about: String?, onBack: () -> Unit, onWhat: () -> Unit, onUnsure: (String) -> Unit, onSent: (String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val community = remember { AppPlugins.community(ctx) }
@@ -305,7 +305,9 @@ private fun ReportPage(job: String?, about: String?, onBack: () -> Unit, onWhat:
                                     is Community.Sent.Ok -> { ShownText.clear(); onSent(said.report.code) }
                                     Community.Sent.Offline -> problem = R.string.community_offline
                                     Community.Sent.Busy -> problem = R.string.community_busy
-                                    Community.Sent.Unknown -> problem = R.string.community_unknown_outcome
+                                    Community.Sent.NotKept -> problem = R.string.community_not_kept
+                                    // Its own page says what is known, and looks for it or withdraws it.
+                                    is Community.Sent.Unknown -> { ShownText.clear(); onUnsure(said.report.code) }
                                     Community.Sent.Unavailable -> closed = R.string.community_unavailable_desc
                                     Community.Sent.Refused -> closed = R.string.community_refused
                                 }
@@ -396,15 +398,18 @@ private fun SentPage(code: String, onDone: () -> Unit) {
 }
 
 @Composable
-private fun AnswerPage(code: String, onBack: () -> Unit, onReply: () -> Unit) {
+private fun AnswerPage(opened: String, onBack: () -> Unit, onReply: (String) -> Unit) {
+    // Another one once a report nobody knew the code of is found.
+    var code by rememberSaveable { mutableStateOf(opened) }
     val ctx = LocalContext.current
     val community = remember { AppPlugins.community(ctx) }
     var read by remember { mutableStateOf(community.report(code)?.let { Community.Read(it, true) }) }
     var looking by remember { mutableStateOf(true) }
     var over by rememberSaveable { mutableStateOf<Int?>(null) }
     // The person opened this report: only then its answer is asked for.
-    LaunchedEffect(code) { read = withContext(Dispatchers.IO) { community.answer(code) } ?: read; looking = false }
+    LaunchedEffect(Unit) { if (read?.report?.pending != true) read = withContext(Dispatchers.IO) { community.answer(code) } ?: read; looking = false }
     val r = read?.report
+    if (r != null && r.pending && over == null) { PendingPage(r, onBack, onFound = { read = it; code = it.report.code }) { over = it }; return }
     ScrolledPage(SentReport.shown(code), onBack) {
         if (r == null || over != null) { PageNote(stringResource(over ?: R.string.community_gone)); return@ScrolledPage }
         Text(stringResource(R.string.community_sent_on, day(ctx, r.sentAt), kb(r.text), day(ctx, r.expires)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -423,17 +428,51 @@ private fun AnswerPage(code: String, onBack: () -> Unit, onReply: () -> Unit) {
                     read?.fresh == true -> Text(stringResource(R.string.community_answer_none))
                 }
                 if (!looking && read?.fresh == false) Text(stringResource(R.string.community_answer_stale), style = MaterialTheme.typography.bodySmall)
-                if (a?.state == CommunityAnswer.State.NEED_INFO && !r.gone && community.active) Button(onClick = onReply, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.community_answer_reply)) }
+                if (a?.state == CommunityAnswer.State.NEED_INFO && !r.gone && community.active) Button(onClick = { onReply(code) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.community_answer_reply)) }
             }
         }
         PageNote(stringResource(R.string.community_answer_safety))
-        var textOpen by rememberSaveable { mutableStateOf(false) }
-        TextButton(onClick = { textOpen = !textOpen }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(if (textOpen) R.string.community_read_less else R.string.community_see_text)) }
-        if (textOpen) {
-            r.note?.let { Text(stringResource(R.string.community_note_label), style = MaterialTheme.typography.labelLarge); Text(it, style = MaterialTheme.typography.bodyMedium) }
-            Text(r.text, fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(12.dp))
-        }
+        SentText(r)
         if (!r.gone) DeleteButton(code) { over = it }
+    }
+}
+
+/** A report whose answer never came: nobody here knows whether it arrived. It is looked for when the person says so, and can be withdrawn as any other. */
+@Composable
+private fun PendingPage(opened: SentReport, onBack: () -> Unit, onFound: (Community.Read) -> Unit, onDeleted: (Int) -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var r by remember { mutableStateOf(opened) }
+    var said by rememberSaveable { mutableStateOf<Int?>(null) }
+    var looking by remember { mutableStateOf(false) }
+    ScrolledPage(stringResource(if (r.gone) R.string.community_not_arrived else R.string.community_pending), onBack) {
+        Text(day(ctx, r.sentAt) + " · ${kb(r.text)} KB", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        PageNote(stringResource(if (r.gone) R.string.community_never_arrived else said ?: R.string.community_unknown_outcome), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, if (r.gone) Tone.Neutral else Tone.Warning)
+        if (!r.gone) Button(enabled = !looking, modifier = Modifier.heightIn(min = 48.dp), onClick = {
+            looking = true
+            scope.launch {
+                val read = withContext(Dispatchers.IO) { AppPlugins.community(ctx).answer(r.code) }
+                looking = false
+                when {
+                    read == null -> onDeleted(R.string.community_gone)
+                    !read.report.pending -> onFound(read)
+                    else -> { r = read.report; said = if (read.fresh) R.string.community_not_there_yet else R.string.community_not_looked }
+                }
+            }
+        }) { Text(stringResource(R.string.community_look)) }
+        SentText(r)
+        if (!r.gone) DeleteButton(r.code) { onDeleted(it) }
+    }
+}
+
+/** The text that left, and the note, folded. */
+@Composable
+private fun SentText(r: SentReport) {
+    var textOpen by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { textOpen = !textOpen }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(if (textOpen) R.string.community_read_less else R.string.community_see_text)) }
+    if (textOpen) {
+        r.note?.let { Text(stringResource(R.string.community_note_label), style = MaterialTheme.typography.labelLarge); Text(it, style = MaterialTheme.typography.bodyMedium) }
+        Text(r.text, fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(12.dp))
     }
 }
 
@@ -461,6 +500,8 @@ private fun DeleteButton(code: String, onDeleted: (Int) -> Unit) {
                         Community.Deleted.GONE -> onDeleted(R.string.community_gone)
                         Community.Deleted.OFFLINE -> failed = R.string.community_delete_offline
                         Community.Deleted.FAILED -> failed = R.string.community_delete_failed
+                        Community.Deleted.NOT_YET -> failed = R.string.community_not_there_yet
+                        Community.Deleted.NEVER_ARRIVED -> onDeleted(R.string.community_never_arrived)
                     }
                 }
             }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
@@ -505,7 +546,8 @@ private fun WhatPage(onBack: () -> Unit, onReport: (String) -> Unit) {
         PrefSection(stringResource(R.string.community_already_sent), accent = JobColor.PINK) {
             if (sent.isEmpty()) PrefBlock(indent = false) { Text(stringResource(R.string.community_sent_none), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp)) }
             sent.forEach { r ->
-                PrefRow(Icons.Filled.Forum, r.shown, listOfNotNull(day(ctx, r.sentAt), "${kb(r.text)} KB", r.answer?.let { stateText(ctx, it) }).joinToString(" · ")) { onReport(r.code) }
+                val title = if (r.pending) stringResource(if (r.gone) R.string.community_not_arrived else R.string.community_pending) else r.shown
+                PrefRow(Icons.Filled.Forum, title, listOfNotNull(day(ctx, r.sentAt), "${kb(r.text)} KB", r.answer?.let { stateText(ctx, it) }).joinToString(" · ")) { onReport(r.code) }
             }
         }
         Points(R.string.community_leaves, R.string.community_leaves_1, R.string.community_leaves_2, R.string.community_leaves_3, R.string.community_leaves_4, R.string.community_leaves_5, R.string.community_leaves_6, R.string.community_leaves_7)

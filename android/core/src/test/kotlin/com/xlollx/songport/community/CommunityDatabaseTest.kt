@@ -35,6 +35,43 @@ class CommunityDatabaseTest {
         assertEquals("0", db.owner("select count(*) from community.reports"))
     }
 
+    /** The real functions, behind a line that is cut as soon as they have answered the sending (F-16). */
+    private fun losingTheAnswer(what: () -> Unit) = okhttp3.mockwebserver.MockWebServer().use { line ->
+        val client = okhttp3.OkHttpClient()
+        line.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): okhttp3.mockwebserver.MockResponse {
+                val headers = okhttp3.Headers.Builder().add("apikey", request.getHeader("apikey")!!).add("Content-Type", "application/json").build()
+                client.newCall(okhttp3.Request.Builder().url(db.target.address + request.path).headers(headers).post(okhttp3.RequestBody.create(null, request.body.readByteArray())).build()).execute().use { assertEquals(200, it.code) }
+                return okhttp3.mockwebserver.MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST)
+            }
+        }
+        line.start()
+        CommunityServer.force = CommunityServer.Target("http://127.0.0.1:${line.port}", db.target.key, db.target.status, testing = true)
+        try { what() } finally { CommunityServer.force = db.target }
+    }
+
+    @Test fun aReportWhoseAnswerWasLostIsFoundOrWithdrawn() {
+        val lost = ArrayList<SentReport>()
+        losingTheAnswer { repeat(2) { lost += (send(note = "n. $it") as Community.Sent.Unknown).report } }
+        assertEquals("both are there", "2", db.owner("select count(*) from community.reports"))
+        val r = runBlocking { community.answer(lost[0].code) }!!.report
+        assertEquals("n. 0", db.owner("select substr(note, 7) from community.reports where code = '${r.code}'"))
+        assertTrue(r.identical && !r.pending && r.answer!!.state == CommunityAnswer.State.RECEIVED)
+        assertEquals(db.owner("select expires from (select (created_on + 30)::text as expires from community.reports where code = '${r.code}') x"), r.expires)
+        assertEquals(Community.Deleted.DONE, runBlocking { community.delete(lost[1].code) })
+        assertEquals(r.code, db.owner("select string_agg(code, ',') from community.reports"))
+        assertEquals(Community.Deleted.DONE, runBlocking { community.delete(r.code) })
+        // One that never arrived.
+        lost.clear()
+        losingTheAnswer { lost += (send() as Community.Sent.Unknown).report }
+        db.owner("delete from community.reports")
+        assertTrue(runBlocking { community.answer(lost[0].code) }!!.report.let { it.pending && !it.gone })
+        assertEquals(Community.Deleted.NOT_YET, runBlocking { community.delete(lost[0].code) })
+        world.now[0] += Community.LATE_MS
+        assertEquals(Community.Deleted.NEVER_ARRIVED, runBlocking { community.delete(lost[0].code) })
+        assertTrue(community.sent().isEmpty())
+    }
+
     /** What a report may hold at most is taken: limits here and there agree. */
     @Test fun theLongestReportIsTaken() {
         for (unit in listOf("x", "日本語の歌", "🎧", "Z\u0351\u0346\u034c\u0351\u0346")) {

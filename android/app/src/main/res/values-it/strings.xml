@@ -5042,7 +5042,7 @@
     <string name="community_offline">Questo dispositivo è offline: non è partito niente. Riprova quando è connesso.</string>
     <string name="community_busy">Sono arrivate troppe segnalazioni in poco tempo: non è partito niente. Riprova più tardi.</string>
     <string name="community_refused">Il database ha rifiutato questo testo: non è partito niente. Puoi segnalare come sempre:</string>
-    <string name="community_unknown_outcome">La connessione è caduta durante l’invio: la segnalazione può essere arrivata. Se è arrivata, si cancella da sola entro 30 giorni. Se la invii di nuovo, può arrivare due volte.</string>
+    <string name="community_unknown_outcome">La connessione è caduta durante l’invio: la segnalazione può essere arrivata. Cercala: se c’è, puoi leggere la risposta o cancellarla. Se la invii di nuovo, può arrivare due volte.</string>
     <string name="community_text_expired">Questo testo è stato preparato più di 15 minuti fa, o è già stato inviato: rileggilo prima di inviarlo.</string>
     <string name="community_answer_title">Risposta dello sviluppatore</string>
     <string name="community_answer_safety">Trackhop non ti chiede mai password né di installare qualcosa da un link. Qui non c’è niente da toccare oltre ai tasti di Trackhop.</string>
@@ -5074,7 +5074,7 @@
     <string name="community_leaves_3">La versione e il canale dell’app, e il giorno</string>
     <string name="community_leaves_4">L’impronta di una chiave casuale creata solo per quella segnalazione: serve solo a cancellarla e a leggerne la risposta</string>
     <string name="community_leaves_5">Le intestazioni tecniche che ha ogni connessione, senza niente su di te</string>
-    <string name="community_leaves_6">Quando cerchi la risposta a una segnalazione già inviata: il suo codice e la sua chiave</string>
+    <string name="community_leaves_6">Quando cerchi una segnalazione già inviata, o la cancelli: il suo codice (se si conosce) e la sua chiave</string>
     <string name="community_leaves_7">Una domanda a trackhop.org: oggi il database funziona? Come ogni connessione mostra il tuo indirizzo IP, e nient’altro su di te</string>
     <string name="community_never">Cosa non parte mai</string>
     <string name="community_never_1">Account, password e accessi ai servizi che Trackhop custodisce o riconosce</string>
@@ -5100,4 +5100,11 @@
     <string name="community_answer_check">Cerca la risposta</string>
     <string name="community_shared">Questo Trackhop è usato da più persone e il suo log riguarda tutte: da qui non si può inviare direttamente. Puoi segnalare come sempre:</string>
     <string name="plugins24_err_old_list">Questo elenco dei plugin ha più di 10 giorni, quindi non si aggiunge niente da qui. Aggiorna l’elenco e riprova.</string>
+    <string name="community_pending">Non si sa se è arrivata</string>
+    <string name="community_not_arrived">Non è arrivata</string>
+    <string name="community_look">Cercala</string>
+    <string name="community_not_there_yet">Adesso non è nel nostro database. Potrebbe ancora arrivare nei prossimi minuti: cercala di nuovo fra dieci minuti.</string>
+    <string name="community_never_arrived">Non è arrivata: nel nostro database non c’è niente di lei. Puoi inviarla di nuovo.</string>
+    <string name="community_not_looked">Adesso non è stato possibile cercarla. Riprova più tardi.</string>
+    <string name="community_not_kept">Non è stato inviato niente: la chiave che permette di cancellare la segnalazione non si è potuta salvare su questo dispositivo. La memoria è piena?</string>
 </resources>

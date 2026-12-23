@@ -5048,7 +5048,7 @@
     <string name="community_offline">Este dispositivo está sin conexión: no se ha enviado nada. Inténtalo cuando esté conectado.</string>
     <string name="community_busy">Han llegado demasiados informes en poco tiempo: no se ha enviado nada. Inténtalo más tarde.</string>
     <string name="community_refused">La base de datos ha rechazado este texto: no se ha enviado nada. Puedes informar como siempre:</string>
-    <string name="community_unknown_outcome">La conexión se cortó durante el envío: puede que el informe haya llegado. Si llegó, se borra solo en menos de 30 días. Si lo envías otra vez, puede llegar dos veces.</string>
+    <string name="community_unknown_outcome">La conexión se cortó durante el envío: puede que el informe haya llegado. Búscalo: si está, puedes leer su respuesta o borrarlo. Si lo envías otra vez, puede llegar dos veces.</string>
     <string name="community_text_expired">Este texto se preparó hace más de 15 minutos o ya se envió: vuelve a leerlo antes de enviarlo.</string>
     <string name="community_answer_title">Respuesta del desarrollador</string>
     <string name="community_answer_safety">Trackhop nunca te pide contraseñas ni que instales algo desde un enlace. Aquí no hay nada que tocar aparte de los botones de Trackhop.</string>
@@ -5080,7 +5080,7 @@
     <string name="community_leaves_3">La versión y el canal de la app, y el día</string>
     <string name="community_leaves_4">La huella de una clave aleatoria creada solo para ese informe: sirve solo para borrarlo y leer su respuesta</string>
     <string name="community_leaves_5">Las cabeceras técnicas que tiene toda conexión, sin nada sobre ti</string>
-    <string name="community_leaves_6">Cuando buscas la respuesta a un informe ya enviado: su código y su clave</string>
+    <string name="community_leaves_6">Cuando buscas un informe ya enviado, o lo borras: su código (si se conoce) y su clave</string>
     <string name="community_leaves_7">Una pregunta a trackhop.org: ¿funciona hoy la base de datos? Como toda conexión, muestra tu dirección IP y nada más sobre ti</string>
     <string name="community_never">Qué no sale nunca</string>
     <string name="community_never_1">Cuentas, contraseñas y accesos a servicios que Trackhop guarda o reconoce</string>
@@ -5106,4 +5106,11 @@
     <string name="community_answer_check">Buscar la respuesta</string>
     <string name="community_shared">Varias personas usan este Trackhop y su registro trata de todas: desde aquí no se puede enviar directamente. Puedes informar como siempre:</string>
     <string name="plugins24_err_old_list">Esta lista de plugins tiene más de 10 días, así que no se añade nada desde ella. Actualiza la lista y vuelve a intentarlo.</string>
+    <string name="community_pending">No se sabe si llegó</string>
+    <string name="community_not_arrived">No llegó</string>
+    <string name="community_look">Buscarlo</string>
+    <string name="community_not_there_yet">Ahora no está en nuestra base de datos. Todavía podría llegar en los próximos minutos: búscalo otra vez dentro de diez minutos.</string>
+    <string name="community_never_arrived">No llegó: en nuestra base de datos no hay nada de él. Puedes enviarlo otra vez.</string>
+    <string name="community_not_looked">No se ha podido buscar ahora. Inténtalo más tarde.</string>
+    <string name="community_not_kept">No se ha enviado nada: la clave que permite borrar el informe no se ha podido guardar en este dispositivo. ¿Está lleno el almacenamiento?</string>
 </resources>

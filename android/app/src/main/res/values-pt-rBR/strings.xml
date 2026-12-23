@@ -5048,7 +5048,7 @@
     <string name="community_offline">Este aparelho está sem conexão: nada foi enviado. Tente de novo quando estiver conectado.</string>
     <string name="community_busy">Chegaram relatos demais em pouco tempo: nada foi enviado. Tente mais tarde.</string>
     <string name="community_refused">O banco de dados recusou este texto: nada foi enviado. Você pode relatar como sempre:</string>
-    <string name="community_unknown_outcome">A conexão caiu durante o envio: o relato pode ter chegado. Se chegou, ele se apaga sozinho em menos de 30 dias. Se você enviar de novo, ele pode chegar duas vezes.</string>
+    <string name="community_unknown_outcome">A conexão caiu durante o envio: o relato pode ter chegado. Procure-o: se estiver lá, você pode ler a resposta ou apagá-lo. Se você enviar de novo, ele pode chegar duas vezes.</string>
     <string name="community_text_expired">Este texto foi preparado há mais de 15 minutos ou já foi enviado: leia de novo antes de enviar.</string>
     <string name="community_answer_title">Resposta do desenvolvedor</string>
     <string name="community_answer_safety">O Trackhop nunca pede senhas nem que você instale algo por um link. Aqui não há nada para tocar além dos botões do Trackhop.</string>
@@ -5080,7 +5080,7 @@
     <string name="community_leaves_3">A versão e o canal do app, e o dia</string>
     <string name="community_leaves_4">A impressão digital de uma chave aleatória criada só para esse relato: serve só para apagá-lo e ler a resposta</string>
     <string name="community_leaves_5">Os cabeçalhos técnicos que toda conexão tem, sem nada sobre você</string>
-    <string name="community_leaves_6">Quando você procura a resposta de um relato já enviado: o código e a chave dele</string>
+    <string name="community_leaves_6">Quando você procura um relato já enviado, ou o apaga: o código (se for conhecido) e a chave dele</string>
     <string name="community_leaves_7">Uma pergunta ao trackhop.org: o banco de dados funciona hoje? Como toda conexão, ela mostra seu endereço IP e nada mais sobre você</string>
     <string name="community_never">O que nunca sai</string>
     <string name="community_never_1">Contas, senhas e acessos a serviços que o Trackhop guarda ou reconhece</string>
@@ -5106,4 +5106,11 @@
     <string name="community_answer_check">Procurar a resposta</string>
     <string name="community_shared">Várias pessoas usam este Trackhop, e o registro dele é sobre todas: não dá para enviar direto daqui. Você pode relatar como sempre:</string>
     <string name="plugins24_err_old_list">Esta lista de plugins tem mais de 10 dias, então nada é adicionado a partir dela. Atualize a lista e tente de novo.</string>
+    <string name="community_pending">Não se sabe se chegou</string>
+    <string name="community_not_arrived">Não chegou</string>
+    <string name="community_look">Procurar</string>
+    <string name="community_not_there_yet">Ele não está no nosso banco de dados agora. Ainda pode chegar nos próximos minutos: procure de novo daqui a dez minutos.</string>
+    <string name="community_never_arrived">Ele não chegou: não há nada dele no nosso banco de dados. Você pode enviar de novo.</string>
+    <string name="community_not_looked">Não foi possível procurar agora. Tente mais tarde.</string>
+    <string name="community_not_kept">Nada foi enviado: a chave que permite apagar o relato não pôde ser salva neste aparelho. O armazenamento está cheio?</string>
 </resources>

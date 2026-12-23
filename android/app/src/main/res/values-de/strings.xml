@@ -5039,7 +5039,7 @@
     <string name="community_offline">Dieses Gerät ist offline: Es wurde nichts gesendet. Versuche es noch einmal, wenn es verbunden ist.</string>
     <string name="community_busy">In kurzer Zeit kamen zu viele Berichte an: Es wurde nichts gesendet. Versuche es später noch einmal.</string>
     <string name="community_refused">Die Datenbank hat diesen Text abgelehnt: Es wurde nichts gesendet. Du kannst wie immer melden:</string>
-    <string name="community_unknown_outcome">Die Verbindung brach beim Senden ab: Der Bericht kann angekommen sein. Dann löscht er sich innerhalb von 30 Tagen von selbst. Wenn du ihn noch einmal sendest, kommt er vielleicht doppelt an.</string>
+    <string name="community_unknown_outcome">Die Verbindung brach beim Senden ab: Der Bericht kann angekommen sein. Such ihn: Ist er da, kannst du seine Antwort lesen oder ihn löschen. Wenn du ihn noch einmal sendest, kommt er vielleicht doppelt an.</string>
     <string name="community_text_expired">Dieser Text wurde vor mehr als 15 Minuten vorbereitet oder schon gesendet: Lies ihn noch einmal, bevor du ihn sendest.</string>
     <string name="community_answer_title">Antwort des Entwicklers</string>
     <string name="community_answer_safety">Trackhop fragt dich nie nach Passwörtern und bittet dich nie, etwas über einen Link zu installieren. Hier gibt es außer den Tasten von Trackhop nichts anzutippen.</string>
@@ -5071,7 +5071,7 @@
     <string name="community_leaves_3">Version und Kanal der App und der Tag</string>
     <string name="community_leaves_4">Der Fingerabdruck eines zufälligen Schlüssels, der nur für diesen Bericht gemacht wird: Er dient nur dazu, ihn zu löschen und die Antwort zu lesen</string>
     <string name="community_leaves_5">Die technischen Kopfzeilen, die jede Verbindung hat, ohne etwas über dich</string>
-    <string name="community_leaves_6">Wenn du nach der Antwort auf einen schon gesendeten Bericht suchst: sein Code und sein Schlüssel</string>
+    <string name="community_leaves_6">Wenn du nach einem schon gesendeten Bericht suchst oder ihn löschst: sein Code (falls bekannt) und sein Schlüssel</string>
     <string name="community_leaves_7">Eine Frage an trackhop.org: Funktioniert die Datenbank heute? Wie jede Verbindung zeigt sie deine IP-Adresse, sonst nichts über dich</string>
     <string name="community_never">Was nie hinausgeht</string>
     <string name="community_never_1">Konten, Passwörter und Anmeldungen bei Diensten, die Trackhop verwahrt oder erkennt</string>
@@ -5097,4 +5097,11 @@
     <string name="community_answer_check">Nach der Antwort suchen</string>
     <string name="community_shared">Mehrere Personen nutzen dieses Trackhop, und sein Protokoll betrifft alle: Von hier kann nicht direkt gesendet werden. Du kannst wie immer melden:</string>
     <string name="plugins24_err_old_list">Diese Plugin-Liste ist mehr als 10 Tage alt, daher wird nichts daraus hinzugefügt. Aktualisiere die Liste und versuche es erneut.</string>
+    <string name="community_pending">Unklar, ob er angekommen ist</string>
+    <string name="community_not_arrived">Nicht angekommen</string>
+    <string name="community_look">Suchen</string>
+    <string name="community_not_there_yet">Er ist jetzt nicht in unserer Datenbank. In den nächsten Minuten könnte er noch ankommen: Such in zehn Minuten noch einmal.</string>
+    <string name="community_never_arrived">Er ist nicht angekommen: In unserer Datenbank ist nichts davon. Du kannst ihn noch einmal senden.</string>
+    <string name="community_not_looked">Die Suche ist gerade nicht möglich. Versuche es später noch einmal.</string>
+    <string name="community_not_kept">Nichts wurde gesendet: Der Schlüssel, mit dem du den Bericht löschen kannst, ließ sich auf diesem Gerät nicht speichern. Ist der Speicher voll?</string>
 </resources>

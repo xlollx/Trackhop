@@ -5361,7 +5361,7 @@
     <string name="community_offline">To urządzenie jest offline: nic nie zostało wysłane. Spróbuj, gdy będzie połączone.</string>
     <string name="community_busy">W krótkim czasie przyszło za dużo zgłoszeń: nic nie zostało wysłane. Spróbuj później.</string>
     <string name="community_refused">Baza danych odrzuciła ten tekst: nic nie zostało wysłane. Możesz zgłosić problem jak zawsze:</string>
-    <string name="community_unknown_outcome">Połączenie zostało przerwane podczas wysyłania: zgłoszenie mogło dotrzeć. Jeśli dotarło, usunie się samo w ciągu 30 dni. Jeśli wyślesz je ponownie, może dotrzeć dwa razy.</string>
+    <string name="community_unknown_outcome">Połączenie zostało przerwane podczas wysyłania: zgłoszenie mogło dotrzeć. Poszukaj go: jeśli tam jest, możesz przeczytać odpowiedź albo je usunąć. Jeśli wyślesz je ponownie, może dotrzeć dwa razy.</string>
     <string name="community_text_expired">Ten tekst przygotowano ponad 15 minut temu albo został już wysłany: przeczytaj go ponownie przed wysłaniem.</string>
     <string name="community_answer_title">Odpowiedź autora</string>
     <string name="community_answer_safety">Trackhop nigdy nie prosi o hasła ani o instalowanie czegoś z linku. Tutaj nie ma nic do dotknięcia poza przyciskami Trackhop.</string>
@@ -5393,7 +5393,7 @@
     <string name="community_leaves_3">Wersja i kanał aplikacji oraz dzień</string>
     <string name="community_leaves_4">Odcisk losowego klucza utworzonego tylko dla tego zgłoszenia: służy wyłącznie do usunięcia go i odczytania odpowiedzi</string>
     <string name="community_leaves_5">Techniczne nagłówki, które ma każde połączenie, bez niczego o tobie</string>
-    <string name="community_leaves_6">Gdy szukasz odpowiedzi na wysłane zgłoszenie: jego kod i klucz</string>
+    <string name="community_leaves_6">Gdy szukasz wysłanego zgłoszenia albo je usuwasz: jego kod (jeśli jest znany) i klucz</string>
     <string name="community_leaves_7">Pytanie do trackhop.org: czy baza danych dziś działa? Jak każde połączenie pokazuje twój adres IP i nic więcej o tobie</string>
     <string name="community_never">Co nigdy nie wychodzi</string>
     <string name="community_never_1">Konta, hasła i logowania do usług, które Trackhop przechowuje lub rozpoznaje</string>
@@ -5419,4 +5419,11 @@
     <string name="community_answer_check">Sprawdź odpowiedź</string>
     <string name="community_shared">Z tego Trackhopa korzysta kilka osób, a jego dziennik dotyczy wszystkich: stąd nie można wysyłać bezpośrednio. Możesz zgłosić problem jak zawsze:</string>
     <string name="plugins24_err_old_list">Ta lista wtyczek ma ponad 10 dni, więc nic nie jest z niej dodawane. Zaktualizuj listę i spróbuj ponownie.</string>
+    <string name="community_pending">Nie wiadomo, czy dotarło</string>
+    <string name="community_not_arrived">Nie dotarło</string>
+    <string name="community_look">Poszukaj</string>
+    <string name="community_not_there_yet">Teraz nie ma go w naszej bazie danych. Może jeszcze dotrzeć w ciągu kilku minut: poszukaj ponownie za dziesięć minut.</string>
+    <string name="community_never_arrived">Nie dotarło: w naszej bazie danych nic z niego nie ma. Możesz wysłać je ponownie.</string>
+    <string name="community_not_looked">Nie udało się teraz poszukać. Spróbuj później.</string>
+    <string name="community_not_kept">Nic nie wysłano: klucza, którym można usunąć zgłoszenie, nie udało się zapisać na tym urządzeniu. Czy pamięć jest pełna?</string>
 </resources>
