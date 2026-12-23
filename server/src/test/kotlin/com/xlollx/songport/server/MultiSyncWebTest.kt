@@ -361,6 +361,33 @@ class MultiSyncWebTest {
         assertTrue(get("/").body().contains("3 playlists always equal"))
     }
 
+    /** An exact copy of a playlist that has songs is asked first on every way to it, as in the app; a new or empty one loses nothing. */
+    @Test fun anExactCopyOfAPlaylistWithSongsIsAskedFirst() {
+        fb.lists["bmix"] = (1..5).map { fb.song(it) }.toMutableList(); fd.lists["dmix"] = mutableListOf(fd.song(3)); fd.lists["other"] = mutableListOf(fd.song(4))
+        val lost = "the songs that are only in this playlist are removed from it"
+        fun asked(res: HttpResponse<String>) { assertEquals(res.body(), 200, res.statusCode()); assertTrue(res.body(), res.body().contains(lost) && res.body().contains("name=\"exactOk\" value=\"yes\"")) }
+        // Made with one: nothing exists before the answer, and the form comes back whole.
+        val form = "src=fa&srcPlaylist=mix&name=Mix&target=fb&pl.fb=bmix&way.fb=exact&target=fc&pl.fc=cmix&way.fc=keep&every=1440&at=09%3A00"
+        val ask = post("/multi", form); asked(ask)
+        assertTrue(env.store.data.groups.isEmpty() && env.store.data.jobs.isEmpty())
+        for (field in listOf("name=\"target\" value=\"fb\"", "name=\"target\" value=\"fc\"", "name=\"pl.fc\" value=\"cmix\"", "name=\"way.fb\" value=\"exact\"", "name=\"at\" value=\"09:00\"")) assertTrue(field, ask.body().contains(field))
+        assertEquals(303, post("/multi", "$form&exactOk=yes").statusCode())
+        val g = group(); waitRun(g.id)
+        assertEquals(mapOf("fa" to "gives", "fb" to "exact", "fc" to "keep"), ways())
+        // One more, and another playlist in the place of one that is exact.
+        asked(post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact")); assertEquals(3, members().size)
+        assertTrue(post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact&exactOk=yes").location().contains("ok="))
+        val fdDown = members().first { it.playlist.provider == "fd" }.down.id
+        asked(post("/multi/${g.id}/change", "member=${enc(fdDown)}&service=fd&playlist=other"))
+        assertTrue(members().any { it.playlist.playlistId == "dmix" })
+        assertTrue(post("/multi/${g.id}/change", "member=${enc(fdDown)}&service=fd&playlist=other&exactOk=yes").location().contains("ok="))
+        assertTrue(members().any { it.playlist.playlistId == "other" })
+        // One that keeps the user's additions is not asked, nor one with nothing in it.
+        assertEquals(303, post("/multi/${g.id}/remove", "member=${enc(members().first { it.playlist.provider == "fd" }.down.id)}").statusCode())
+        fd.lists["empty"] = ArrayList()
+        assertEquals(303, post("/multi/${g.id}/add", "service=fd&playlist=empty&way=exact").statusCode())
+    }
+
     @Test fun anAnswerSaysWhatItBringsAndEqualsLeftWithOneAreCopiedFromIt() {
         val g = createFromForm()
         val fc = members().first { it.playlist.provider == "fc" }.down.id

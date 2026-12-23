@@ -346,6 +346,7 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
         "add" -> if (r.method == "POST") {
             val way = wayOf(r.form["way"]) ?: NwayEdit.Mode.KEEP
             val service = r.form["service"].orEmpty()
+            if (way == NwayEdit.Mode.EXACT && asksExact(r, "$back/add", "$back/add?service=${q(service)}", group.name, env.text("nway_add"), listOf(service to r.form["playlist"]))) return
             runCatching { requireSynologyAck(r, listOf(service)); addTarget(group, service, r.form["playlist"]?.ifBlank { null }, way) }
                 .fold({ redirect(r.ex, "$back?ok=${q("Added: it gets the songs at the next run.")}") }, { fail(it, "$back/add?service=${q(service)}") })
         } else multiAddPage(r, group)
@@ -353,6 +354,7 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
             val at = formOf(group).let { f -> f.items.firstOrNull { it.downId == member } } ?: return redirect(r.ex, "$back?err=${q(NOT_THERE)}")
             if (r.method != "POST") return multiAddPage(r, group, at)
             val service = r.form["service"].orEmpty()
+            if (at.mode == NwayEdit.Mode.EXACT && asksExact(r, "$back/change", "$back/change?member=${q(member.orEmpty())}&service=${q(service)}", group.name, env.text("save"), listOf(service to r.form["playlist"]))) return
             runCatching { requireSynologyAck(r, listOf(service)); replaceMember(group, at, service, r.form["playlist"]?.ifBlank { null }) }
                 .fold({ redirect(r.ex, "$back?ok=${q("Saved: it gets the songs at the next run.")}") }, { fail(it, "$back/change?member=${q(member.orEmpty())}&service=${q(service)}") })
         }
@@ -530,6 +532,30 @@ private fun Web.multiChangesPage(r: Web.Req, group: SharedGroup, form: NwayForm,
     if (NwayForm.Consequence.STOPS in said) body.append("""<p class="warn">${h(env.text("nway_warn_stops"))}</p>""")
     body.append("""<p>${Html.postButton(action, env.text("save"), "", fields)} <a class="button secondary" href="$back">${h(env.text("cancel"))}</a></p></div>""")
     send(r.ex, 200, page(group.name, body.toString()))
+}
+
+/** The field that says the user has seen what an exact copy takes away. */
+private const val EXACT_OK = "exactOk"
+
+/**
+ * An exact copy of a playlist that exists loses the songs only it has: said on a page of its own
+ * before [action] does it, as the app asks (NwayExactConfirm). True when it was asked now. [lists]:
+ * the exact copies wanted, service and playlist; a new or empty one has nothing to lose. The form
+ * comes back as it was, with [EXACT_OK].
+ */
+private fun Web.asksExact(r: Web.Req, action: String, cancel: String, title: String, button: String, lists: List<Pair<String, String?>>): Boolean {
+    if (r.form[EXACT_OK] == "yes") return false
+    // A playlist or a service that does not answer is for the save to refuse, with its own reason.
+    val full = lists.mapNotNull { (sid, id) ->
+        val p = Providers.byId(sid)?.takeIf { it in writableServices() }
+        if (p == null || id.isNullOrBlank()) null else runCatching { targetItem(p, id) }.getOrNull()?.takeIf { it.count != 0 }
+    }
+    if (full.isEmpty()) return false
+    val fields = r.rawForm.filter { it.first != EXACT_OK }.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }
+    send(r.ex, 200, page(title, """<form method="post" action="$action" class="card">$fields<input type="hidden" name="$EXACT_OK" value="yes"><h3>${h(env.text("nway_way_exact").replaceFirstChar { it.titlecase() })}</h3><ul class="nway-changes">""" +
+        full.joinToString("") { i -> """<li><b>${h(memberName(i.provider, i.playlistId))}</b>: ${h(i.name)}${if (i.count > 0) """ <span class="muted">(${i.count})</span>""" else ""}<br><span class="err">${h(env.text("nway_warn_removes"))}</span></li>""" } +
+        """</ul><p><button>${h(button)}</button> <a class="button secondary" href="$cancel">${h(env.text("cancel"))}</a></p></form>"""))
+    return true
 }
 
 /** Where "Copy from one" starts: another of the sync's own playlists takes the place of the one it starts from now. */
@@ -815,6 +841,8 @@ private fun Web.requireSynologyAck(r: Web.Req, services: List<String>) {
 
 private fun Web.multiCreate(r: Web.Req) {
     val back = if (r.form["kind"] == "equal") "/multi/new?kind=equal" else "/multi/new?src=${q(r.form["src"].orEmpty())}"
+    val exact = r.rawForm.filter { it.first == "target" && wayOf(r.form["way.${it.second}"]) == NwayEdit.Mode.EXACT }.map { it.second to r.form["pl.${it.second}"] }.distinct()
+    if (exact.isNotEmpty() && asksExact(r, "/multi", back, env.text("nway_editor_new"), env.text("nway_create_sync"), exact)) return
     val group = runCatching { createMulti(multiSpecOf(r).also { requireSynologyAck(r, it.targets.map { t -> t.provider }) }) }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: it.javaClass.simpleName)}") }
     // The first sync, as the app's "Create and sync".
     runner.startGroup(group)
