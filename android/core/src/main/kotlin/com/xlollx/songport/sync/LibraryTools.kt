@@ -318,25 +318,45 @@ object LibraryTools {
         return Created(Playlist(entry.playlistId, entry.name), added, failed)
     }
 
-    /** [tracks] added to [playlistId] in blocks of 50; a block refused is tried track by track. Returns how many went in, and the ones refused. */
+    /** [tracks] added to [playlistId] in blocks of 50; a block refused whole is tried track by track. Returns how many went in, and the ones refused. */
     private suspend fun addInOrder(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, onProgress: (Progress) -> Unit): Pair<Int, List<String>> {
         var added = 0
         val failed = ArrayList<String>()
-        for (chunk in tracks.chunked(50)) {
-            onProgress(Progress(Progress.Step.ADDING, added, tracks.size))
+        var limited = false
+        /** One request, and what the service took of it when it says so; any other failure is the caller's. */
+        suspend fun add(some: List<Track>, after: () -> List<Track>) {
             try {
-                provider.addTracks(ctx, playlistId, chunk); added += chunk.size
+                provider.addTracks(ctx, playlistId, some); added += some.size
+            } catch (e: com.xlollx.songport.model.TracksRefused) {
+                // The others of the block are in: tried again one by one they would go in twice.
+                added += some.count { it.id !in e.refused && it.id !in e.present }
+                some.filter { it.id in e.refused }.mapTo(failed) { "$it (${e.refused[it.id]})" }
+            } catch (e: com.xlollx.songport.model.AddsLimited) {
+                // The service wants a pause: asking on for every song left only makes it longer.
+                added += some.count { it.id !in e.notAdded && it.id !in e.present }
+                (some.filter { it.id in e.notAdded } + after()).mapTo(failed) { "$it (${e.why})" }
+                limited = true
+            }
+        }
+        val chunks = tracks.chunked(50)
+        for ((i, chunk) in chunks.withIndex()) {
+            onProgress(Progress(Progress.Step.ADDING, added, tracks.size))
+            val later = { chunks.drop(i + 1).flatten() }
+            try {
+                add(chunk, later)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 // Stopped (the page left, the app closed), not refused: it ends here, instead of trying
                 // every track left by itself and listing each as failed.
                 throw e
             } catch (e: Exception) {
-                for (t in chunk) {
-                    try { provider.addTracks(ctx, playlistId, listOf(t)); added++ }
+                for ((n, t) in chunk.withIndex()) {
+                    try { add(listOf(t)) { chunk.drop(n + 1) + later() } }
                     catch (e2: kotlinx.coroutines.CancellationException) { throw e2 }
                     catch (e2: Exception) { failed += "$t (${e2.message})" }
+                    if (limited) break
                 }
             }
+            if (limited) break
         }
         onProgress(Progress(Progress.Step.ADDING, added, tracks.size))
         return added to failed
