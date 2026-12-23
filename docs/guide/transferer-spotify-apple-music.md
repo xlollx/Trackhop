@@ -1,6 +1,6 @@
 ---
 title: Transférer des playlists Spotify vers Apple Music
-description: Transférez gratuitement vos playlists Spotify et vos titres likés vers Apple Music et gardez-les synchronisés avec une application Android open source. Sans compte, sans limite et sans Mac.
+description: Transfère gratuitement tes playlists Spotify et tes titres likés vers Apple Music et garde-les synchronisés avec une application Android open source. Sans compte, sans limite et sans Mac.
 lang: fr
 i18n: spotify-apple
 faq: transfer
@@ -8,29 +8,29 @@ faq: transfer
 
 # Transférer des playlists Spotify vers Apple Music
 
-Vous passez à Apple Music ou vous utilisez les deux ? Trackhop copie vos playlists Spotify et vos
-titres likés vers Apple Music et, si vous le souhaitez, **les garde synchronisés** par la suite.
+Tu passes à Apple Music ou tu utilises les deux ? Trackhop copie tes playlists Spotify et tes
+titres likés vers Apple Music et, si tu le souhaites, **les garde synchronisés** par la suite.
 L’application fonctionne sur un téléphone Android : elle est gratuite, open source, sans compte
 Trackhop et sans limite du nombre de titres.
 
-## Ce qu’il vous faut
+## Ce qu’il te faut
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) sous Android 8.0 ou version
   ultérieure (également sur [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
 - Un abonnement Apple Music et un compte Spotify.
   Un compte Spotify gratuit suffit dans l’application Android : celle de GitHub ou de F-Droid telle
   quelle, celle de Google Play ou d’AppGallery en ajoutant [Trackhop Bridge](google-play-version),
-  gratuit. Sinon, il vous faut votre propre clé Spotify, que Spotify ne donne qu’aux comptes Premium.
+  gratuit. Sinon, il te faut ta propre clé Spotify, que Spotify ne donne qu’aux comptes Premium.
 
 ## Étape par étape
 
-1. **Connectez Spotify** (*Comptes → Ajouter un connecteur → Spotify*).
-2. **Connectez Apple Music** : connectez-vous avec votre identifiant Apple sur la page officielle
+1. **Connecte Spotify** (*Comptes → Ajouter un connecteur → Spotify*).
+2. **Connecte Apple Music** : connecte-toi avec ton identifiant Apple sur la page officielle
    d’Apple, dans l’application.
 3. **Une playlist :** *Syncs → Nouvelle sync*, source *Spotify* et la playlist (ou *Titres likés*),
    cible *Apple Music* et *Créer une nouvelle playlist*. **Plusieurs à la fois :** *Outils →
    Transférer plusieurs playlists*.
-4. **Vérifiez l’aperçu**, lancez la synchronisation, puis consultez la **vérification** pour les
+4. **Vérifie l’aperçu**, lance la synchronisation, puis consulte la **vérification** pour les
    quelques titres qui demandent un choix.
 
 ## Bon à savoir
