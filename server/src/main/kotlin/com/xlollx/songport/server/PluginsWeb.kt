@@ -120,6 +120,9 @@ private fun manifestJson(m: com.xlollx.songport.plugins.PluginManifest) = buildJ
     put("official", m.official)
     put("notice", m.notice?.let(::JsonPrimitive) ?: JsonNull)
     put("capabilities", buildJsonArray { m.capabilities.forEach { add(JsonPrimitive(it.key)) } })
+    // What each capability sends, in words, and the sites whose links it reads.
+    put("asks", buildJsonObject { m.capabilities.forEach { put(it.key, capabilityText(it, m)) } })
+    put("linkSites", buildJsonArray { m.linkSites.forEach { add(JsonPrimitive(it)) } })
     put("needsKey", m.auth is PluginAuth.Key)
     (m.auth as? PluginAuth.Key)?.let { put("keyLabel", it.label) }
     m.homepage?.let { put("homepage", it) }
@@ -288,7 +291,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
             ).joinToString(" · ")
             body.append("<li><b>${h(m.name)}</b> ${h(m.version.toString())} <span class=\"muted\">· ${h(state)}</span><br>")
             body.append("""<form method="post" action="$back" class="inline"><input type="hidden" name="action" value="grant"><input type="hidden" name="id" value="${h(p.id)}">""")
-            m.capabilities.forEach { c -> body.append("""<label class="inline"><input type="checkbox" name="cap" value="${c.key}"${if (c.key in p.granted) " checked" else ""}> ${h(capabilityText(c))}</label> """) }
+            m.capabilities.forEach { c -> body.append("""<label class="inline"><input type="checkbox" name="cap" value="${c.key}"${if (c.key in p.granted) " checked" else ""}> ${h(capabilityText(c, m))}</label> """) }
             body.append("""<button class="secondary">Save</button></form> """)
             body.append(Html.postButton(back, if (p.enabled) "Turn off" else "Turn on", "secondary", mapOf("action" to "toggle", "id" to p.id, "on" to if (p.enabled) "0" else "1")))
             body.append(Html.postButton(back, env.text("remove"), "secondary", mapOf("action" to "remove", "id" to p.id), confirm = "Remove ${m.name} and everything it kept here?"))
@@ -332,17 +335,17 @@ private fun Web.consentCard(back: String, token: String, c: PluginInstaller.Cand
         if (!c.listed) append("""<p class="err">Not in the Trackhop plugin list: what it says about itself is not checked.</p>""")
         if (!m.official) append("""<p class="err">Unofficial: ${h(m.notice.orEmpty())}</p>""")
         append("""<form method="post" action="$back"><input type="hidden" name="action" value="allow"><input type="hidden" name="token" value="${h(token)}"><p>""")
-        m.capabilities.forEach { cap -> append("""<label><input type="checkbox" name="cap" value="${cap.key}"${if (cap != Capability.WRITE) " checked" else ""}> ${h(capabilityText(cap))}</label><br>""") }
+        m.capabilities.forEach { cap -> append("""<label><input type="checkbox" name="cap" value="${cap.key}"${if (cap != Capability.WRITE) " checked" else ""}> ${h(capabilityText(cap, m))}</label><br>""") }
         append("</p>")
         if (auth != null) append("""<label for="key">${h(auth.label)} (kept with your sign-ins, sent only to this plugin)</label><input id="key" name="key" type="password" autocomplete="off" required>""")
         append("""<p><button>Allow</button> <a href="$back">Cancel</a></p></form></div>""")
     }
 }
 
-private fun capabilityText(c: Capability) = when (c) {
+private fun capabilityText(c: Capability, m: com.xlollx.songport.plugins.PluginManifest) = when (c) {
     Capability.PLAYLISTS -> "Read its playlists"
-    Capability.LINKS -> "Open the links it knows (only those are sent to it)"
-    Capability.SEARCH -> "Search songs (a song's title, artists and album are sent to it)"
+    Capability.LINKS -> "Open links of: ${m.linkSites.joinToString(", ")} (only those are sent to it)"
+    Capability.SEARCH -> "Search songs (a song's title, artists, album, length and ISRC code are sent to it)"
     Capability.WRITE -> "Create playlists and add or remove songs there"
 }
 
@@ -449,7 +452,7 @@ internal class CliPlugins(private val c: CliCommands) {
                     if (s(m, "official") != "true") out.println("Unofficial: ${s(m, "notice")}")
                     val caps = m?.get("capabilities")?.jsonArray?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
                     if (s(r, "needsAddress") == "true") out.println("A self-hosted plugin: trackhop plugins server $token <your server's address>")
-                    else out.println("It asks: ${caps.joinToString(", ")}. To allow: trackhop plugins allow $token ${caps.filter { it != "write" }.joinToString(" ")}")
+                    else out.println("It asks:\n${caps.joinToString("\n") { "  $it: ${s(m?.get("asks")?.jsonObject, it)}" }}\nTo allow: trackhop plugins allow $token ${caps.filter { it != "write" }.joinToString(" ")}")
                 }
                 else -> throw Cli.Failure(1, s(r, "message") ?: "Not found.")
             }

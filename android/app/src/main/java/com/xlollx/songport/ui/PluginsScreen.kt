@@ -50,6 +50,7 @@ import com.xlollx.songport.plugins.PluginAuth
 import com.xlollx.songport.plugins.PluginCatalog
 import com.xlollx.songport.plugins.PluginChange
 import com.xlollx.songport.plugins.PluginInstaller
+import com.xlollx.songport.plugins.PluginManifest
 import com.xlollx.songport.plugins.PluginStore
 import com.xlollx.songport.plugins.RegistryProblem
 import kotlinx.coroutines.Dispatchers
@@ -233,7 +234,7 @@ fun PluginsDialog(onClose: () -> Unit) {
                                 val now = p.grantedCapabilities().toMutableSet().apply { if (on) add(c) else remove(c) }
                                 change { store.setGranted(id, now) }
                             })
-                            Text(capabilityText(ctx, c), style = MaterialTheme.typography.bodyMedium)
+                            Text(capabilityText(ctx, c, m), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                     if (removeAsked) Text(stringResource(R.string.plugins24_remove_confirm, m.name), color = MaterialTheme.colorScheme.error)
@@ -284,7 +285,7 @@ private fun ConsentDialog(c: PluginInstaller.Candidate, onDismiss: () -> Unit, o
                 m.capabilities.forEach { cap ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(cap in granted, { on -> granted = if (on) granted + cap else granted - cap })
-                        Text(capabilityText(ctx, cap), style = MaterialTheme.typography.bodyMedium)
+                        Text(capabilityText(ctx, cap, m), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 if (auth != null) {
@@ -307,14 +308,12 @@ private fun ConsentDialog(c: PluginInstaller.Candidate, onDismiss: () -> Unit, o
 
 private fun hostOf(base: String): String = base.substringAfter("://").substringBefore('/')
 
-private fun capabilityText(ctx: android.content.Context, c: Capability): String = ctx.getString(
-    when (c) {
-        Capability.PLAYLISTS -> R.string.plugins24_cap_playlists
-        Capability.LINKS -> R.string.plugins24_cap_links
-        Capability.SEARCH -> R.string.plugins24_cap_search
-        Capability.WRITE -> R.string.plugins24_cap_write
-    },
-)
+private fun capabilityText(ctx: android.content.Context, c: Capability, m: PluginManifest): String = when (c) {
+    Capability.PLAYLISTS -> ctx.getString(R.string.plugins24_cap_playlists)
+    Capability.LINKS -> ctx.getString(R.string.plugins24_cap_links, m.linkSites.joinToString(", "))
+    Capability.SEARCH -> ctx.getString(R.string.plugins24_cap_search)
+    Capability.WRITE -> ctx.getString(R.string.plugins24_cap_write)
+}
 
 /** One thing an update changes, the old and the new. */
 private fun changeText(ctx: android.content.Context, c: PluginChange, notice: String?): String = when (c.what) {

@@ -42,7 +42,8 @@ class PluginsWebTest {
          "description": "Playlists from a server at home.", "author": "Tests", "license": "MIT",
          "source": "https://github.com/example/home", "official": false, "notice": "Made for the tests.",
          "minAppVersion": {"desktop": "2.4.0", "docker": "2.4.0"},
-         "capabilities": {"playlists": true, "search": true, "write": true},
+         "capabilities": {"playlists": true, "links": true, "search": true, "write": true},
+         "urlPatterns": ["https://open.example.com/p/*", "https://open.example.com/a/*", "https://*.example.org/*"],
          "auth": {"type": "key", "label": "API key", "header": "X-Api-Key"}, "web": {"selfHosted": true}}
     """.trimIndent()
 
@@ -100,7 +101,7 @@ class PluginsWebTest {
         assertEquals("true", found["plugin"]!!.jsonObject.s("needsKey"))
         val t = found.s("token")!!
         // A capability it does not declare, or no key: nothing installed.
-        assertEquals(400, api("POST", "plugins/install", """{"token": "$t", "allow": ["links"], "key": "k3y"}""").first)
+        assertEquals(400, api("POST", "plugins/install", """{"token": "$t", "allow": ["signIn"], "key": "k3y"}""").first)
         assertEquals(400, api("POST", "plugins/install", """{"token": "$t", "allow": ["playlists"]}""").first)
         val (made, p) = api("POST", "plugins/install", """{"token": "$t", "allow": ["playlists", "search"], "key": "k3y"}""")
         assertEquals(201, made)
@@ -116,7 +117,7 @@ class PluginsWebTest {
         val lists = kotlinx.coroutines.runBlocking { ServerPlugins.clients(env).client("org.example.home").playlists() }
         assertEquals("At home", lists.single().name)
 
-        val off = api("POST", "plugins/org.example.home", """{"enabled": false, "allow": ["playlists", "write", "links"]}""").second
+        val off = api("POST", "plugins/org.example.home", """{"enabled": false, "allow": ["playlists", "write", "signIn"]}""").second
         assertEquals("false", off.s("enabled"))
         assertEquals("never more than it declares", listOf("playlists", "write"), off["allowed"]!!.jsonArray.map { it.jsonPrimitive.content })
         assertEquals(200, api("DELETE", "plugins/org.example.home").first)
@@ -178,6 +179,8 @@ class PluginsWebTest {
         assertTrue(sheet.contains("Allow Home music?"))
         assertTrue("unlisted is said", sheet.contains("Not in the Trackhop plugin list"))
         assertTrue("unofficial is said", sheet.contains("Made for the tests."))
+        assertTrue("whose links it is sent", sheet.contains("Open links of: open.example.com, *.example.org (only those are sent to it)"))
+        assertTrue("all that a search sends", sheet.contains("length and ISRC code"))
         val t = consent.substringAfter("consent=")
         val done = post("action" to "allow", "token" to t, "cap" to "playlists", "key" to "k3y")
         assertTrue(done.headers().firstValue("Location").get(), done.headers().firstValue("Location").get().contains("ok="))
@@ -193,6 +196,7 @@ class PluginsWebTest {
         assertEquals(err.toString(), 0, code)
         assertTrue(out.toString(), out.toString().contains("Home music 1.0.0"))
         assertTrue(out.toString(), out.toString().contains("trackhop plugins allow "))
+        assertTrue(out.toString(), out.toString().contains("links: Open links of: open.example.com, *.example.org"))
         val list = ByteArrayOutputStream()
         assertEquals(0, Cli.run(listOf("--url", base, "--token", token, "plugins"), emptyMap(), PrintStream(list), PrintStream(err)) { tmp.root })
         assertTrue(list.toString(), list.toString().contains("No plugin installed"))

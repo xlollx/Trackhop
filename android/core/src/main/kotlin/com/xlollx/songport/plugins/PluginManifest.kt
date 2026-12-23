@@ -76,6 +76,9 @@ data class PluginManifest(
     val web: WebSpec,
     val raw: JsonObject,
 ) {
+    /** The sites whose links it would be sent, as the consent names them (`*.example.org`: that site's subdomains). */
+    val linkSites: List<String> get() = urlPatterns.map { it.substringAfter("://").substringBefore('/') }.distinct()
+
     fun has(c: Capability): Boolean = c in capabilities
 
     /** Whether it can run on [platform] at all (a `minAppVersion` for it). */
