@@ -25,8 +25,8 @@ import java.util.List;
  *   java server/desktop/UpdateKeys.java sign <private.pk8> <file>     <file>.sig, as `openssl pkeyutl -sign -rawin` writes it
  *   java server/desktop/UpdateKeys.java verify <public.txt> <file>    checks <file>.sig
  *
- * Never for the real key: that one is made on the maintainer's own computer with openssl and lives
- * only in the secret DESKTOP_UPDATE_SIGNING_KEY of the environment "desktop-signing" (packaging/README.md).
+ * Never for the real key: that one is made on the maintainer's own computer with openssl and stays there
+ * (packaging/README.md, "Desktop updates: the signing key").
  */
 public class UpdateKeys {
     public static void main(String[] args) throws Exception {

@@ -339,7 +339,8 @@ internal object DesktopUpdater {
         val asset = kind.asset(current, arch) ?: return null
         val kept = File(workDir, "installed")
         fun good(dir: File): Boolean {
-            val v = DesktopUpdateSigning.expected(File(dir, DesktopUpdateSigning.SUMS).takeIf { it.isFile }?.readBytes(), File(dir, DesktopUpdateSigning.SIGNATURE).takeIf { it.isFile }?.readBytes(), asset, DesktopUpdateKeys.trusted())
+            val sums = File(dir, DesktopUpdateSigning.SUMS)
+            val v = DesktopUpdateSigning.expected(sums.takeIf { it.isFile }?.readBytes(), DesktopUpdateSigning.signatures(sums), asset, DesktopUpdateKeys.trusted())
             return v is DesktopUpdateSigning.Verdict.Listed && DesktopUpdateSigning.matches(File(dir, asset), v.sha256)
         }
         if (good(kept)) return File(kept, asset) to File(kept, DesktopUpdateSigning.SUMS)

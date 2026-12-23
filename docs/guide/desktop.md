@@ -58,15 +58,13 @@ then replaces them only at the next restart. Trackhop says when a new version is
 (**Settings › Updates**, where it can be turned off); installed from a store or a package manager,
 that updates it instead (Chocolatey and Scoop ask a running Trackhop to quit first).
 
-When the notice has **Update now** (installed from the release's `.msi`, `.zip`, `.dmg`, `.deb` or
-`.tar.gz`), Trackhop does it itself: it downloads the file for your system, checks that it is the
+When the notice has **Update now** (installed from the release's `.msi`, `.zip`, `.dmg` or `.tar.gz`),
+Trackhop does it itself when you press it: it downloads the file for your system, checks that it is the
 release's own (its SHA-256 in the release's list, signed with Trackhop's key), waits for the syncs under
 way, closes, installs it and opens again. If the new version does not start, it puts the one you had
-back, with your data as it was, and does not try that version again by itself. The `.deb` asks for your
-password, before Trackhop closes. Should the computer lose power in the very moment of the swap, your
-data is safe: if Trackhop does not open, install it again from the release. **Update automatically**
-(Settings › Updates, off until you turn it on) does the same a day after a release, when Trackhop is
-idle (no sync running) or at its next start. Each step is in the log (**Log**, "update").
+back, with your data as it was. Should the computer lose power in the very moment of the swap, your data
+is safe: if Trackhop does not open, install it again from the release. The `.deb` is installed by hand
+over the old one, as before: the notice links to it. Each step is in the log (**Log**, "update").
 
 ### macOS
 
@@ -99,7 +97,7 @@ targets*), are here too, as in the app: one card each, run as one on their sched
 
 **Settings** (the last tab): a light or dark look, the home page's side column (the last two weeks,
 the numbers, the latest runs; on the left, on the right or hidden), and the notice when a new
-version is out, with *Update automatically* where Trackhop installs its own updates. Installed from a store (Microsoft Store, Flathub, Snap Store, Homebrew, Scoop,
+version is out. Installed from a store (Microsoft Store, Flathub, Snap Store, Homebrew, Scoop,
 Chocolatey), that store updates Trackhop and the notice stays off; from winget, the AUR, Pi-Apps or Nix,
 the notice stays, without *Update now*.
 

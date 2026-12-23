@@ -10,9 +10,11 @@
 #    stand-in for GitHub serves them on 127.0.0.1 (update-e2e-server.py, SONGPORT_UPDATE_SOURCE).
 # 2. This version installed as people install it (the .tar.gz unpacked, the .deb through apt, the .msi
 #    per user, the .zip unpacked, the app copied from the .dmg into ~/Applications), with some data in it,
-#    "Update automatically" on, and started.
+#    "Update automatically" on (offered by these test builds only: DesktopUpdater.AUTOMATIC), and started.
+#    The .deb stops there: Trackhop must only tell about the new version and link to it, whoever asks.
 # 3. Releases that must be refused, one after the other: signed with another key, a file altered after the
-#    signature, a download cut half way, an old release's signed list under a new number, an older version.
+#    signature, a download cut half way, an old release's signed list under a new number, an older version,
+#    and a good one that was taken back after it was made ready.
 # 4. The broken version, first with its files changed on the disk between the check and the installation
 #    (refused), then as released: Trackhop must install it, see it not start and go back to this version
 #    and to the data it had, started again ("ROLLED_BACK"). On Linux by "Update now", as its owner.
@@ -138,6 +140,9 @@ mkdir -p "$logs"
 for v in "$v0" "$v1" "$v2"; do
   java server/desktop/UpdateKeys.java verify "$e2e/keys/public.txt" "$e2e/releases/server-v$v/SHA256SUMS"
 done
+# desktop.yml's guard against these very builds sees their key, in every kind of package.
+if bash server/desktop/no-test-key.sh "$e2e/releases/server-v$v0/$(asset "$v0")" 2> "$logs/no-test-key.log"; then echo "the test key was not seen" >&2; exit 1; fi
+grep -q "trusts the test key" "$logs/no-test-key.log" || { cat "$logs/no-test-key.log" >&2; exit 1; }
 [ "${ONLY_BUILD:-}" != 1 ] || exit 0
 
 # ---------------------------------------------------------------- the releases to refuse
@@ -258,14 +263,14 @@ restart() {
 
 update_log() { grep -h '\[update\]' "$data/songport.log" 2>/dev/null || true; }
 
-# Until the log says [text] about updates, at most five minutes.
-wait_log() { # text
+# Until the log says [text] about updates ([times] times in all, once unless given), at most five minutes.
+wait_log() { # text [times]
   local until=$((SECONDS + 300))
   while [ "$SECONDS" -lt "$until" ]; do
-    if update_log | grep -qF -- "$1"; then return 0; fi
+    if [ "$(update_log | grep -cF -- "$1")" -ge "${2:-1}" ]; then return 0; fi
     sleep 3
   done
-  echo "Waited in vain for the log to say: $1" >&2
+  echo "Waited in vain for the log to say: $1 (${2:-1})" >&2
   return 1
 }
 
@@ -293,6 +298,35 @@ data_is_there() {
 }
 
 still_v0() { health && test "$(installed_version)" = "$v0" && test -z "$(prop "$state" result)" && data_is_there; }
+
+# ---------------------------------------------------------------- the .deb: told about, never installed
+
+if [ "$kind" = deb ]; then
+  offer "$v2"
+  start_app "$v0"
+  settings -d action=check > /dev/null
+  test "$(prop "$data/updates.properties" latest)" = "$v2"
+  for _ in $(seq 1 30); do [ -s "$opened" ] && break; sleep 1; done
+  curl -s -o /dev/null -c "$e2e/cookies" "$(cat "$opened")"
+  curl -s -b "$e2e/cookies" "$app_url/settings" > "$logs/settings.html"
+  grep -q "releases/tag/server-v$v2" "$logs/settings.html"
+  if grep -q 'value="desktop-update' "$logs/settings.html"; then echo "the .deb is offered an update it does not install" >&2; exit 1; fi
+  # Asked all the same, by its owner; and the helper started by hand on a plan.
+  settings -b "$e2e/cookies" -d "action=desktop-update&version=$v2" > "$logs/asked.txt"
+  if grep -q '/tools/task/' "$logs/asked.txt"; then echo "an update of the .deb was started" >&2; exit 1; fi
+  mkdir -p "$work" && printf 'from=%s\nto=%s\n' "$v0" "$v2" > "$work/plan.properties"
+  code=0; "$launcher" --update-helper "$work/plan.properties" || code=$?
+  test "$code" -ne 0
+  test ! -e "$work/helper.pid"
+  rm -f "$work/plan.properties"
+  sleep 70   # a turn of Desktop's timer, with "Update automatically" in the file
+  if update_log | grep -q "preparing"; then echo "$v2 was prepared" >&2; exit 1; fi
+  test ! -e "$work/$v2"
+  health
+  test "$(installed_version)" = "$v0"
+  echo "OK: the .deb of $v0 tells about $v2, links to it and installs nothing"
+  exit 0
+fi
 
 # ---------------------------------------------------------------- 3. releases that must be refused
 
@@ -329,11 +363,21 @@ refused "$replayed" "$(asset "$replayed") refused: $(asset "$replayed") is not i
 
 # ---------------------------------------------------------------- 4. a version that does not start
 
+# Made ready, then taken back by its maker (a draft again): not installed by itself, and forgotten.
 offer "$v1"
 restart "$v0, offered $v1"
 wait_log "$v1 is ready to install"
+offer "$older"
+wait_log "$v1 is no longer the release to install"
+still_v0
+test ! -e "$work/ready.properties"
+echo "OK: $v1, taken back before it was installed, is not installed"
+
+offer "$v1"
+settings -d action=check > /dev/null
+wait_log "$v1 is ready to install" 2
 case "$kind" in
-  msi|deb) changed="$work/$v1/$(asset "$v1")" ;;
+  msi) changed="$work/$v1/$(asset "$v1")" ;;
   dmg) changed="$(dirname "$app_root")/.trackhop-update-$v1/Trackhop.app/Contents/app/songport-server-$v1.jar" ;;
   zip) changed="$(dirname "$app_root")/.trackhop-update-$v1/Trackhop/app/songport-server-$v1.jar" ;;
   *) changed="$(dirname "$app_root")/.trackhop-update-$v1/Trackhop/lib/app/songport-server-$v1.jar" ;;
@@ -382,7 +426,6 @@ case "$kind" in
   targz|zip|dmg)
     left=$(ls -A "$(dirname "$app_root")" | grep '^\.trackhop-' || true)
     [ -z "$left" ] || { echo "left beside the app: $left" >&2; exit 1; } ;;
-  msi|deb) test -f "$work/installed/$(asset "$v2")" ;;
+  msi) test -f "$work/installed/$(asset "$v2")" ;;
 esac
-if [ "$kind" = deb ]; then test -z "$(sudo ls /var/tmp | grep trackhop-update || true)"; fi
 echo "OK: Trackhop updated itself from $v0 to $v2 ($kind)"

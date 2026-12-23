@@ -20,7 +20,7 @@ for f in "$@"; do
   x="$d/x"; rm -rf "$x"; mkdir "$x"
   case "$f" in
     *.tar.gz) tar -xzf "$f" -C "$x" ;;
-    *.zip|*.msix) unzip -q "$f" '*songport-server-*.jar' -d "$x" ;;
+    *.zip|*.msix) unzip -q "$f" '*songport-server-*.jar' -d "$x" || [ $? = 11 ] ;;   # 11: no such file in it
     *.deb) dpkg-deb -x "$f" "$x" ;;
     *.dmg)
       mounted=$x

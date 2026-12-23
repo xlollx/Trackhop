@@ -71,7 +71,7 @@ case "${1:-}" in
     signed_by_embedded || stop "the signature of SHA256SUMS does not check out"
     sha256sum -c --strict --quiet SHA256SUMS
     # Every package is in the list, not only the listed ones whole.
-    for f in *.msi *.zip *.dmg *.deb *.tar.gz; do
+    for f in *.msi *.msix *.zip *.dmg *.deb *.tar.gz; do
       [ ! -f "$f" ] || grep -qF "  $f" SHA256SUMS || stop "$f is not in SHA256SUMS"
     done
     echo "SHA256SUMS: signature and files checked"
