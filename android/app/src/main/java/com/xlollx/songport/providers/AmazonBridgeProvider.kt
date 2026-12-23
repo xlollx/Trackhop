@@ -84,6 +84,7 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
 
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx, "amazon.playlists") { j ->
         j.arr.mapNotNull { p -> Playlist(p["id"].str ?: return@mapNotNull null, p["name"].str ?: "", p["count"]?.long?.toInt() ?: -1, imageUrl = BridgeImages.of(p)) }.logged(ctx, this, "playlists", j.arr.size)
+            .sortedByDescending { isLikes(it.id) } // Amazon lists the last changed first; the likes stay on top, as on the other services
     } + listOfNotNull(purchased(ctx))
 
     /**

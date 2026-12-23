@@ -116,7 +116,8 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
     LaunchedEffect(version) {
         lists = null; error = null
         // Liked songs, saved albums, followed artists and podcasts first, where the service can write them; then the own playlists.
-        lists = try { provider.libraryEntries(ctx, asTarget = true).filter { it.id in MANAGED_LIBRARY } + provider.playlists(ctx).filter { it.ownedByMe } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx); emptyList() }
+        // The likes a service keeps as a playlist of its own (Amazon Music) go to the top too, as liked songs do elsewhere.
+        lists = try { (provider.libraryEntries(ctx, asTarget = true).filter { it.id in MANAGED_LIBRARY } + provider.playlists(ctx).filter { it.ownedByMe }).sortedByDescending { provider.isLikes(it.id) } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx); emptyList() }
     }
     fun fail(e: Exception) { scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
     /** The syncs that wrote to [ids], deleted just now, turned off (a pair's other half too): how many were on. */
@@ -338,14 +339,13 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                         colors = CardDefaults.cardColors(containerColor = if (ticked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Row(
-                            // A library list opens on a tap: removing from it is all there is to do there. A long
-                            // press on a playlist that can be deleted starts the selection; while selecting, a tap ticks.
+                            // A tap opens the list with its tracks. A long press on a playlist that can be deleted
+                            // starts the selection; while selecting, a tap ticks.
                             when {
                                 selecting && canTick -> Modifier.combinedClickable(enabled = !busy, onClickLabel = stringResource(R.string.files_select), onClick = { tick(pl) }, onLongClick = { tick(pl) })
                                 selecting -> Modifier
-                                canTick -> Modifier.combinedClickable(enabled = !busy, onLongClickLabel = stringResource(R.string.files_select), onClick = {}, onLongClick = { tick(pl) })
-                                library && removable -> Modifier.combinedClickable(enabled = !busy, onClick = { viewing = pl })
-                                else -> Modifier
+                                canTick -> Modifier.combinedClickable(enabled = !busy, onLongClickLabel = stringResource(R.string.files_select), onClick = { viewing = pl }, onLongClick = { tick(pl) })
+                                else -> Modifier.combinedClickable(enabled = !busy, onClick = { viewing = pl })
                             }.padding(start = if (selecting && canTick) 0.dp else 14.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -378,7 +378,7 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                                     // Both entries when the listing does not say which state the playlist is in.
                                     if (provider.canSetVisibility && ownMade(pl) && pl.isPublic != true) DropdownMenuItem(text = { Text(stringResource(R.string.manage_make_public)) }, onClick = { menu = false; setVisibility(pl, true) })
                                     if (provider.canSetVisibility && ownMade(pl) && pl.isPublic != false) DropdownMenuItem(text = { Text(stringResource(R.string.manage_make_private)) }, onClick = { menu = false; setVisibility(pl, false) })
-                                    if (provider.canRemoveTracks && provider.canWrite) DropdownMenuItem(text = { Text(stringResource(R.string.manage_tracks)) }, onClick = { menu = false; viewing = pl })
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.manage_tracks)) }, onClick = { menu = false; viewing = pl })
                                     if (aiReady && provider.canWrite) DropdownMenuItem(text = { Text(stringResource(R.string.ai_expand)) }, onClick = { menu = false; expanding = pl })
                                     ExportMenuItem { menu = false; choosingFormat = pl }
                                     if (provider is PlexProvider) DropdownMenuItem(text = { Text(stringResource(R.string.plex_copy_menu)) }, onClick = { menu = false; copyingToUser = pl })
