@@ -2,11 +2,11 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.contract.ContractEnv
 import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.RemovalsLimited
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.model.UnplayableEntry
 import com.xlollx.songport.platform.Env
-import com.xlollx.songport.providers.ProviderException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
