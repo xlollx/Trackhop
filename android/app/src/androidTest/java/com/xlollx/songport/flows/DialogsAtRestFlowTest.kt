@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SavedSchedule
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.ServiceCatalog
 import com.xlollx.songport.sync.ItunesLibrary
 import com.xlollx.songport.ui.AppTheme
@@ -70,10 +71,14 @@ class DialogsAtRestFlowTest : FlowTest() {
         val a = launch()
         a.runOnUiThread { a.setContent { AppTheme { shown.value?.invoke() } } }
         Thread.sleep(1_000)
-        val counted = linkedMapOf(
-            "service-chooser" to layoutsOf("service-chooser") {
-                ServiceChooserDialog(ServiceCatalog.Role.ADD, store.data.settings.connectors, emptyList(), onDismiss = {}, onPick = {})
-            },
+        // The chooser's dots under "Recent" are what came and went: at which width depends on how many accounts there are.
+        val accounts = listOf("spotify", "deezer", "csv", "jellyfin").mapNotNull { Providers.byId(it) }
+        val choosers = (1..accounts.size).map { n ->
+            "service-chooser-$n" to layoutsOf("service-chooser-$n") {
+                ServiceChooserDialog(ServiceCatalog.Role.ADD, store.data.settings.connectors, accounts.take(n), onDismiss = {}, onPick = {})
+            }
+        }
+        val counted = choosers.toMap() + linkedMapOf(
             "schedules" to layoutsOf("schedules") { SchedulesDialog(onClose = {}) },
             "schedule-editor" to layoutsOf("schedule-editor") { ScheduleEditorDialog(store.data.settings.savedSchedules.first(), onClose = {}) },
             "group-schedule" to layoutsOf("group-schedule") { GroupScheduleDialog(timing, onDismiss = {}) { _, _ -> false } },
