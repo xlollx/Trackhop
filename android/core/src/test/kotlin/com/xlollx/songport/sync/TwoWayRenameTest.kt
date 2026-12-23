@@ -65,6 +65,17 @@ class TwoWayRenameTest {
         assertNull(job("job-b").sourceRenamedAt)
     }
 
+    @Test fun thePlaylistAServiceKeepsForTheLikesIsNotRenamedAfterTheSource() {
+        b = object : MemoryService("mdst") { override fun isLikes(playlistId: String?) = playlistId == "t" }
+            .also { it.lists += b.lists; it.catalogue += b.catalogue; it.names += b.names }
+        Providers.testDoubles = listOf(a, b)
+        a.names["p"] = "Night drive"
+        run("job-f")
+        assertTrue(b.renames.isEmpty())
+        assertEquals("Night drive", job("job-f").source.playlistName)
+        assertEquals("Road trip", job("job-f").target.playlistName)
+    }
+
     @Test fun aRenameOnTheOtherSideReachesTheFirstThroughTheWayBack() {
         b.names["t"] = "Night drive"
         // The first half reads its own source only: unchanged, nothing to do.

@@ -289,15 +289,16 @@ class AmazonClient(private val ctx: Context) {
      *
      * A persisted query Amazon no longer knows (PERSISTED_QUERY_NOT_FOUND) is sent once more with
      * its text when [AmazonQueries] has it, as the player's Apollo client does; else, or when Amazon
-     * refuses the text too, the connector needs an update.
+     * refuses the text too, the connector needs an update. Where the player's operation changed and
+     * kept its name (the saved albums), its present hash is the fallback and the text is that one's.
      */
     private fun gql(operation: String, variables: JsonObject): Answer = try {
         gqlOnce(operation, variables)
     } catch (e: UnknownQuery) {
-        // The new path first, the old one as a fallback: an operation with an older hash (the player's
-        // previous one) is sent again with it, and keeps it while Amazon knows it.
+        // The first path, then the other: an operation with a second hash (the player's previous one,
+        // or its newer one) is sent again with it, and keeps it while Amazon knows it.
         val older = if (operation in FALLBACK_HASHES && ON_FALLBACK.add(operation)) {
-            BridgeNet.log("amazon", "$operation: Amazon does not know its current persisted query; sent again with the older one")
+            BridgeNet.log("amazon", "$operation: Amazon does not know its first persisted query; sent again with the other one")
             try { gqlOnce(operation, variables) } catch (again: UnknownQuery) { ON_FALLBACK.remove(operation); null }
         } else null
         older ?: gqlWithText(operation, variables, e)
@@ -414,8 +415,7 @@ class AmazonClient(private val ctx: Context) {
     private fun refused(e: Throwable) = e.message?.let { it.contains(" 401 ") || it.contains(" 403 ") } == true
 
     private fun body(operation: String, variables: JsonObject): String {
-        val hash = FALLBACK_HASHES[operation]?.takeIf { operation in ON_FALLBACK } ?: HASHES[operation]
-            ?: throw BridgeException("Amazon Music: unknown operation $operation")
+        val hash = hashOf(operation) ?: throw BridgeException("Amazon Music: unknown operation $operation")
         return jsonObj(
             "operationName" to operation,
             "variables" to variables,
@@ -624,9 +624,9 @@ class AmazonClient(private val ctx: Context) {
      * entry without an album (one Amazon no longer offers) is left out.
      *
      * Paging: the capture never had a second page (seven albums, hasNextPage false). The token the
-     * answer carries goes back as afterCursor, the name playlistDetail gives its own continuation (the
-     * same generation of the player: firstLimit, isAuthenticated). Should Amazon ignore it, the next
-     * page repeats the first one: the listing then stops there and the diagnostics log says so.
+     * answer carries goes back as afterCursor, as the operation's text says (cursor: $afterCursor).
+     * Should Amazon ignore it, the next page repeats the first one: the listing then stops there and
+     * the diagnostics log says so.
      */
     fun savedAlbums(): List<TrackDto> {
         val out = LinkedHashMap<String, TrackDto>()
@@ -765,15 +765,87 @@ class AmazonClient(private val ctx: Context) {
      * (DUPLICATE_TRACK). That is not a failure, but it is not an addition either: the caller tells
      * the sync, which counts the track as present instead of added (its listing may leave it out).
      */
-    fun addTrack(playlistId: String, trackId: String): Boolean {
+    fun addTrack(playlistId: String, trackId: String, title: String = ""): Boolean {
         libraryCounts = null
         val a = gql("addTrackToPlaylist", jsonObj("id" to playlistId, "trackId" to trackId, "rejectDuplicateTracks" to true))
         if (a.codes.any { it == "DUPLICATE_TRACK" }) return false
         if (a.data["appendTracks"]["id"].str == null) {
-            throw BridgeException("Amazon Music did not add $trackId: ${(a.codes + a.messages).joinToString("; ").take(160)}")
+            throw BridgeException("Amazon Music did not add ${named(title, trackId)} (${why(a)})")
         }
         return true
     }
+
+    /** A song in an error the user reads: its title, or its id where the caller gave none. */
+    private fun named(title: String, trackId: String) = if (title.isBlank()) trackId else "\"${title.take(80)}\""
+
+    private fun why(a: Answer): String = a.codes.ifEmpty { a.messages }.joinToString("; ").take(160).ifBlank { "no answer" }
+
+    // ------------------------------------------------------------------ likes
+
+    /**
+     * What [likeTracks] did not do: each song Amazon [refused] with its answer, and the songs [left] once
+     * it limited the requests ([why]). [present]: already there, where the answer says so (the skill API).
+     */
+    class Likes(val refused: Map<String, String> = emptyMap(), val left: List<String> = emptyList(), val why: String? = null, val present: List<String> = emptyList())
+
+    /**
+     * Likes ([on]) or un-likes songs with the heart, the only way into and out of the playlist Amazon
+     * keeps for them ([isMyLikes]; [playlistId]): addTrackToPlaylist answers SERVICE_ERROR there. The
+     * player's likeTrack, one song at a time and slower than playlist additions. Liking a liked song
+     * changes nothing and answers the same, so it counts as done.
+     *
+     * Amazon answers with the song and its state. A song answered without a state is looked for in the
+     * playlist afterwards, more than once: it can list a change some seconds late (see [removeEntries]).
+     * At the first sign of a limit nothing more is asked: what was done stays, the rest is [Likes.left].
+     * [REFUSED_IN_A_ROW] refusals from the start are the service's, not the songs': the last one is thrown,
+     * as anything else that is not about one song (no network, a session that is over).
+     */
+    fun likeTracks(playlistId: String, ids: List<String>, on: Boolean, titles: List<String> = emptyList()): Likes {
+        libraryCounts = null
+        val refused = LinkedHashMap<String, String>()
+        val unsure = LinkedHashSet<String>()
+        var left = emptyList<String>()
+        var limit: String? = null
+        for ((i, id) in ids.withIndex()) {
+            Thread.sleep(likePauseMs)
+            val did = "Amazon Music did not ${if (on) "like" else "un-like"} ${named(titles.getOrNull(i).orEmpty(), id)}"
+            val a = try {
+                gql(LIKE_TRACK, jsonObj("trackId" to id, "likeState" to if (on) "LIKE" else "NEUTRAL", "isAuthenticated" to true))
+            } catch (e: BridgeException) {
+                if (!limited(e.message.orEmpty())) throw e
+                limit = e.message
+                null
+            }
+            if (a != null && limited((a.codes + a.messages).joinToString())) limit = "Amazon Music limits the requests (${why(a)})"
+            if (a == null || limit != null) { left = ids.drop(i); break }
+            val track = a.data["setTrackLikeState"]["track"]
+            val state = track["likesContext"]["state"].str
+            when {
+                state != null -> if ((state == "LIKE") != on) refused[id] = "$did (it answers $state)"
+                idOf(track) != null || a.codes.isEmpty() && a.messages.isEmpty() -> unsure += id
+                else -> refused[id] = "$did (${why(a)})"
+            }
+            if (refused.size == i + 1 && refused.size >= REFUSED_IN_A_ROW) throw BridgeException(refused.values.last())
+        }
+        if (unsure.isNotEmpty()) {
+            var missing: Set<String> = unsure
+            for (wait in listOf(0L) + settleMs) {
+                if (wait > 0) Thread.sleep(wait)
+                val listed = playlistTracks(playlistId).mapTo(HashSet()) { it.id }
+                missing = unsure.filterTo(LinkedHashSet()) { (it in listed) != on }
+                if (missing.isEmpty()) break
+            }
+            BridgeNet.log("amazon", "likes: ${unsure.size} answered without a state, ${unsure.size - missing.size} of them confirmed by the playlist")
+            for (id in missing) refused[id] = "Amazon Music did not ${if (on) "like" else "un-like"} ${named(titles.getOrNull(ids.indexOf(id)).orEmpty(), id)} (not confirmed)"
+        }
+        BridgeNet.log("amazon", "likes: ${ids.size - refused.size - left.size} of ${ids.size} songs ${if (on) "liked" else "un-liked"} ($LIKE_TRACK)" +
+            (if (refused.isNotEmpty()) "; ${refused.size} refused: ${refused.values.first().take(160)}" else "") +
+            (limit?.let { "; stopped by a limit, ${left.size} left: ${redact(it).take(160)}" } ?: ""))
+        return Likes(refused, left, limit)
+    }
+
+    /** Whether an answer is about the pace of the requests: the words a sync stops adding at, and Amazon's codes for the same. */
+    private fun limited(text: String): Boolean = LIMIT.containsMatchIn(text)
 
     /**
      * Removes the entries of [ids] from a playlist and says which of them it still lists afterwards.
@@ -789,6 +861,9 @@ class AmazonClient(private val ctx: Context) {
      * still stays is logged by title with its cursor's index and its position in the listing (an
      * index that does not match the position is a cursor Amazon does not take) and returned by id,
      * so the sync counts it as not removed.
+     *
+     * A long playlist can go on listing for some seconds what was just removed (log of 23/12: 5 of 5
+     * "still listed", gone ten seconds later): it is read again after [SETTLE_MS] before saying so.
      */
     fun removeEntries(playlistId: String, ids: List<String>, entryIds: List<String>): Set<String> {
         if (ids.isEmpty()) return emptySet()
@@ -803,6 +878,12 @@ class AmazonClient(private val ctx: Context) {
         if (retry.isNotEmpty()) {
             BridgeNet.log("amazon", "playlist ${playlistId.takeLast(8)}: ${stayed.size} entries still listed after removing them; trying again with the cursors the playlist gives them now")
             removeByCursors(playlistId, retry)
+            after = playlistTracks(playlistId)
+            stayed = after.filter { it.id in wanted }
+        }
+        for (wait in settleMs) {
+            if (stayed.isEmpty()) break
+            Thread.sleep(wait)
             after = playlistTracks(playlistId)
             stayed = after.filter { it.id in wanted }
         }
@@ -978,8 +1059,23 @@ class AmazonClient(private val ctx: Context) {
         /** Track counts of the library's playlists, by id, from the last listing: checked against a playlist's entries. */
         @Volatile private var libraryCounts: Pair<Long, Map<String, Int>>? = null
         private const val LIBRARY_COUNTS_MS = 5 * 60_000L
+        /** Between two likes: twice what playlist additions wait, as a whole library may be waiting. */
+        @Volatile var likePauseMs = 300L
+        /** Songs refused from the first one on before liking stops (a sync's own rule for additions). */
+        private const val REFUSED_IN_A_ROW = 5
+        private val LIMIT = Regex("""\b(429|503)\b|too.?many|throttl|rate.?(limit|exceeded)|quota|slow.?down""", RegexOption.IGNORE_CASE)
+
+        /**
+         * The playlist Amazon keeps for the songs liked with the heart: the player tells it by its id
+         * (`PlaylistIds.isMyLikes`), 32 letters and digits, where the user's own playlists have a UUID.
+         */
+        fun isMyLikes(playlistId: String?): Boolean = playlistId != null && MY_LIKES.matches(playlistId)
+        private val MY_LIKES = Regex("[a-z0-9]{32}")
         /** Between two removals, as the player spaces them. */
         @Volatile var removePauseMs = 150L
+        private val SETTLE_MS = listOf(5_000L, 10_000L)
+        /** The waits before a playlist that still lists removed entries is read again; tests make them short. */
+        @Volatile var settleMs = SETTLE_MS
         private val JSON = "application/json".toMediaType()
         /** GraphQL error codes that mean "these credentials are not accepted". */
         private val AUTH_CODES = setOf("UNAUTHENTICATED", "UNAUTHORIZED", "FORBIDDEN", "INVALID_CSRF", "CSRF_VALIDATION_FAILED")
@@ -994,10 +1090,12 @@ class AmazonClient(private val ctx: Context) {
         private const val SPEC_SEARCH_MS = 30 * 60_000L
         /** Until when searches go straight to SpecSearchPage, after searchTracksResult failed. */
         @Volatile private var specSearchUntil = 0L
-        /** The saved albums ("liked"), and saving or removing one: from the player's traffic, by hash only (see [savedAlbums]). */
+        /** The heart on a song (see [likeTracks]). */
+        private const val LIKE_TRACK = "likeTrack"
+        /** The saved albums ("liked"), and saving or removing one (see [savedAlbums]). */
         private const val LIKED_ALBUMS = "LikedAlbumsPage"
         private const val LIKE_ALBUM = "setAlbumLikeState"
-        /** The followed artists, and following or unfollowing one: by hash only, like the saved albums. */
+        /** The followed artists, and following or unfollowing one. */
         private const val FOLLOWED_ARTISTS = "LibraryArtistsPage"
         private const val TOGGLE_FOLLOW = "toggleFollowArtist"
         private const val SEARCH_ARTISTS = "searchArtistsResult"
@@ -1013,6 +1111,16 @@ class AmazonClient(private val ctx: Context) {
             SEARCH_ALBUMS to AmazonQueries.SEARCH_ALBUMS_RESULT,
             SEARCH_ARTISTS to AmazonQueries.SEARCH_ARTISTS_RESULT,
             REMOVE to AmazonQueries.REMOVE_TRACKS,
+            LIKE_TRACK to AmazonQueries.LIKE_TRACK,
+            LIKED_ALBUMS to AmazonQueries.LIKED_ALBUMS,
+            LIKE_ALBUM to AmazonQueries.LIKE_ALBUM,
+            FOLLOWED_ARTISTS to AmazonQueries.FOLLOWED_ARTISTS,
+            TOGGLE_FOLLOW to AmazonQueries.TOGGLE_FOLLOW,
+        )
+        /** The hash of the text in [QUERIES] where it is not the one in [HASHES]: the player changed the operation and kept its name. */
+        private val TEXT_HASHES = mapOf(
+            LIKED_ALBUMS to AmazonQueries.LIKED_ALBUMS_HASH,
+            FOLLOWED_ARTISTS to AmazonQueries.FOLLOWED_ARTISTS_HASH,
         )
         /** Operations Amazon did not know by hash: sent with their text from then on. */
         private val WITH_TEXT: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
@@ -1030,14 +1138,14 @@ class AmazonClient(private val ctx: Context) {
             REMOVE to AmazonQueries.REMOVE_TRACKS_HASH,
             REMOVE_BY_CURSOR to "3c7d125e1c584c70c80d97367054aebff7f2866944297d54cc3dc9d4822e0d26",
             "deletePlaylist" to "abb52606395c74450ce2db367b2c2bf5106ff6077a50f529ba46b8aee6ff6ce3",
-            // Saved albums (November 2026). Their text is not in the player's public code (not even under
-            // these names), so a changed hash still needs a capture.
             // The player's SpecSearchPage of 12/2026 (capture of 07/12); November's is the fallback ([FALLBACK_HASHES]).
             SPEC_SEARCH to "26734b892daac9ddc961157a1fe0c710f8663a8bd9dec3aaec5103c6c1a41950",
+            LIKE_TRACK to AmazonQueries.LIKE_TRACK_HASH,
+            // Saved albums and followed artists: November's lists first, the player's of 12/2026 ([FALLBACK_HASHES]) where Amazon forgot them.
             LIKED_ALBUMS to "ac0f3868a56af3b23191e0f173701c3bf0ffa71df79001cfbc9d00dcd144cc97",
-            LIKE_ALBUM to "fa2452606c04ef941d892c890d4dc9b0025071dd0801b55026a3981b13140de6",
+            LIKE_ALBUM to AmazonQueries.LIKE_ALBUM_HASH,
             FOLLOWED_ARTISTS to "23525956998ec205f891c5949bd118f9833dd33500c9f82f2566b7b38a89b012",
-            TOGGLE_FOLLOW to "9df6e7bd24fccf6f7a626ab512f43d696b8ee8b6221050f5c4374b374c20d237",
+            TOGGLE_FOLLOW to AmazonQueries.TOGGLE_FOLLOW_HASH,
             SEARCH_ARTISTS to AmazonQueries.SEARCH_ARTISTS_RESULT_HASH,
             PURCHASED to "5d7705c2ee5fc52f598f745f00b2698b77fd50d7e65b7ccc3584ff04cfd96b56",
             UPDATE_DETAILS to "8629205629c61ef70ed4a28876506bf90369a5d9a2cf1684319a1d33fb5304ac",
@@ -1050,22 +1158,23 @@ class AmazonClient(private val ctx: Context) {
         @Volatile private var removeByEntryId = false
 
         /**
-         * Older hashes of an operation, tried when Amazon does not know the one in [HASHES] (the new
-         * path first, the old one as a fallback): playlistDetail's of October 2026, which accounts
-         * not yet on the November player may still be served.
+         * The other hash of an operation, tried when Amazon does not know the one in [HASHES]: an older
+         * one (playlistDetail's of October 2026, which accounts not yet on the November player may still
+         * be served), or the player's present one for the lists of [TEXT_HASHES].
          */
         internal val FALLBACK_HASHES = mapOf(
             PLAYLIST_DETAIL to "ed7a9eb147b6e58f9e1f97ceff215ed64fc19524b8133cf0e29f621d7901d7a5",
             "AddToPlaylistModalUserPlaylists" to "8a2d8eb88470373f0191fdac28083d74233a31c769cefb4c2da22ae8e9706cd9",
             SPEC_SEARCH to "19e7571fa4ccb97a7e70bacbf8877ad9f63ba23359131807300ac6eb8616b083",
             "addTrackToPlaylist" to "b812f642b8a343680492dca706aefa5bf9e4c82bb800bf7031e09c55495aef8e",
-        )
+        ) + TEXT_HASHES
 
         /** Operations whose hash in [HASHES] Amazon did not know: sent with their [FALLBACK_HASHES] one from then on. */
         private val ON_FALLBACK: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
-        /** The hash [operation] is sent with now (for the tests). */
-        internal fun hashOf(operation: String): String? = FALLBACK_HASHES[operation]?.takeIf { operation in ON_FALLBACK } ?: HASHES[operation]
+        /** The hash [operation] is sent with now: its text's own, once the text goes with it. */
+        internal fun hashOf(operation: String): String? = TEXT_HASHES[operation]?.takeIf { operation in WITH_TEXT }
+            ?: FALLBACK_HASHES[operation]?.takeIf { operation in ON_FALLBACK } ?: HASHES[operation]
 
         @Volatile private var cachedConfig: Pair<Long, Config>? = null
         /** Until when calls go straight through the player page, after it was the only way in. */

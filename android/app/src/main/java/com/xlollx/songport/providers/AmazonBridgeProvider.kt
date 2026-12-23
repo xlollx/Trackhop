@@ -57,6 +57,8 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
     override fun isConfigured(ctx: Env): Boolean =
         BridgePlugin.installed(ctx) && runCatching { call(ctx, "amazon.status").containsKey("connected") }.getOrDefault(false)
 
+    override fun isLikes(playlistId: String?): Boolean = super.isLikes(playlistId) || isMyLikes(playlistId)
+
     override fun isConnected(ctx: Env): Boolean =
         BridgePlugin.installed(ctx) && runCatching { call(ctx, "amazon.status").getBoolean("connected", false) }.getOrDefault(false)
 
@@ -148,7 +150,16 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
         return io(ctx, "amazon.search", q) { j -> j.arr.mapNotNull { toTrack(it) } }
     }
 
+    /** A Bridge error as the user reads it: most name the service already, said once. */
+    internal fun named(error: String) = if (error.startsWith("Amazon Music")) error else "Amazon Music: $error"
+
+    /** The playlist of liked songs is Amazon's own: never renamed or deleted, whatever the Bridge app's version. */
+    private fun ownList(ctx: Env, playlistId: String) {
+        if (isMyLikes(playlistId)) throw ProviderException(ctx.text("error_manage_unsupported", displayName))
+    }
+
     override suspend fun renamePlaylist(ctx: Env, playlistId: String, name: String) {
+        ownList(ctx, playlistId)
         withContext(Dispatchers.IO) { call(ctx, "amazon.rename", playlistId, Bundle().apply { putString("name", name) }) }
     }
 
@@ -158,6 +169,7 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
     }
 
     override suspend fun deletePlaylist(ctx: Env, playlistId: String) {
+        ownList(ctx, playlistId)
         withContext(Dispatchers.IO) { call(ctx, "amazon.delete", playlistId) }
     }
 
@@ -173,21 +185,48 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
     /**
      * The tracks Amazon refused as already in the playlist (DUPLICATE_TRACK), from the Bridge's
      * "duplicates": present, not added. A Bridge app older than this answer reports none.
+     *
+     * Into the playlist of liked songs the Bridge likes each song. What Amazon refused ends as
+     * [com.xlollx.songport.model.TracksRefused], what was left once it limited the requests as
+     * [com.xlollx.songport.model.AddsLimited]: the rest was liked and is not asked again. An older
+     * Bridge app adds them as to any playlist, which Amazon refuses, as before.
      */
     override suspend fun addTracksReportingPresent(ctx: Env, playlistId: String, tracks: List<Track>): Set<String> {
         if (tracks.isEmpty()) return emptySet()
         return withContext(Dispatchers.IO) {
-            val present = HashSet<String>()
-            // One web call per track: keep the batches small so a failure is reported precisely.
-            tracks.chunked(25).forEach { chunk ->
+            inBlocks(tracks) { block ->
                 val b = call(ctx, "amazon.add", playlistId, Bundle().apply {
-                    putStringArray("ids", chunk.map { it.id }.toTypedArray())
-                    putStringArray("titles", chunk.map { it.title }.toTypedArray())
+                    putStringArray("ids", block.map { it.id }.toTypedArray())
+                    putStringArray("titles", block.map { it.title }.toTypedArray())
+                    putBoolean("partial", true)
                 })
-                b.getStringArray("duplicates")?.let { present += it }
+                Added(
+                    b.getStringArray("duplicates").orEmpty().toList(),
+                    b.getStringArray("refused").orEmpty().toList().zip(b.getStringArray("refusedWhy").orEmpty().toList()).toMap(),
+                    b.getStringArray("notAdded").orEmpty().toList(), b.getString("notAddedWhy"),
+                )
             }
-            present
         }
+    }
+
+    /** What the Bridge says of one "amazon.add": [present] already, [refused] with Amazon's answer, [left] by a limit ([why]). */
+    internal class Added(val present: List<String> = emptyList(), val refused: Map<String, String> = emptyMap(), val left: List<String> = emptyList(), val why: String? = null)
+
+    /** Adds [tracks] with [add], 25 at a time (one web call per track: a failure is reported precisely); nothing more is asked after a limit. */
+    internal fun inBlocks(tracks: List<Track>, add: (List<Track>) -> Added): Set<String> {
+        val present = HashSet<String>()
+        val refused = LinkedHashMap<String, String>()
+        val blocks = tracks.chunked(25)
+        blocks.forEachIndexed { n, block ->
+            val done = add(block)
+            present += done.present
+            refused += done.refused
+            // The songs refused before the limit wait with the rest: the next run tries them again.
+            if (done.left.isNotEmpty()) throw com.xlollx.songport.model.AddsLimited(
+                done.left.toSet() + refused.keys + blocks.drop(n + 1).flatten().map { it.id }, done.why ?: "not added", present)
+        }
+        if (refused.isNotEmpty()) throw com.xlollx.songport.model.TracksRefused(refused, present)
+        return present
     }
 
     /** Entries Amazon describes only in part come by id, without a title (see AmazonClient.playlistTracks). */
@@ -238,11 +277,19 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
         } ?: throw ProviderException("Connector plugin: no answer")
         // A session gone for good is told once ("sign in again"); a signed-in listing that answers ends that.
         com.xlollx.songport.sync.SessionKeepAlive.noticeAnswer(ctx, id, familyName, method, b)
-        b.getString("error")?.let { throw ProviderException("Amazon Music: $it") }
+        b.getString("error")?.let { throw ProviderException(named(it)) }
         return b
     }
 
     companion object {
+        /**
+         * The playlist Amazon keeps for the songs liked with its heart ("My Likes", "I miei brani
+         * preferiti": the name is in the account's language). The player tells it by its id, 32 letters
+         * and digits; a playlist of the user's own has a UUID with its dashes.
+         */
+        fun isMyLikes(playlistId: String?): Boolean = playlistId != null && MY_LIKES.matches(playlistId)
+        private val MY_LIKES = Regex("[a-z0-9]{32}")
+
         /** The sign-in's extras: the store [chosen] in the connect dialog, none when nothing was chosen. */
         fun loginExtras(chosen: String?): Map<String, String> = chosen?.let { mapOf(SITE_EXTRA to it) } ?: emptyMap()
 

@@ -44,17 +44,18 @@ blanked anywhere in the file.
   `SpecSearchPage`, the player's other route, by hash only), `searchAlbumsResult` (search for a saved album, albums only), `CreatePlaylist`, `addTrackToPlaylist` (`DUPLICATE_TRACK` is not a failure),
   `removeTrackFromPlaylist` (by entry cursor `index:uuid`, highest index first) and, where Amazon no longer knows it (December 2026),
   `removeTracks` (`playlistId`, `entryIds`: the cursor's uuid alone; its text in `AmazonQueries.kt`), `deletePlaylist`;
-  saved albums: `LikedAlbumsPage` (`firstLimit`, `isAuthenticated`; the next page by `afterCursor`,
-  an assumption until a library of more than a page is captured) and `setAlbumLikeState` (`albumId`,
-  `likeState` `POSITIVE` or `NEUTRAL`, `isAuthenticated`). Their text is not in the player's public
-  code, so a changed hash of theirs needs a capture: open *Library → Albums*, like and un-like an album.
+  the playlist Amazon keeps for the liked songs (its id is 32 letters and digits, without dashes) takes no
+  `addTrackToPlaylist`: a song goes in and out with its heart, `likeTrack` (`trackId`, `likeState` `LIKE`
+  or `NEUTRAL`, `isAuthenticated`);
+  saved albums: `LikedAlbumsPage` (`firstLimit`, `isAuthenticated`; the next page by `afterCursor`)
+  and `setAlbumLikeState` (`albumId`, `likeState` `POSITIVE` or `NEUTRAL`, `isAuthenticated`).
   Followed artists: `LibraryArtistsPage` (the same variables and paging) and `toggleFollowArtist`
-  (`artistId`, `isFollowing`: the state before the tap, `isAuthenticated`), by hash only too (capture:
-  *Library → Artists*, follow and unfollow an artist); `searchArtistsResult` finds artists, its text in
-  `AmazonQueries.kt`.
+  (`artistId`, `isFollowing`: the state before the tap, `isAuthenticated`); `searchArtistsResult` finds
+  artists. The two lists have November's hash first and the player's of December 2026 where Amazon no
+  longer knows it.
 - The player uses Apollo's automatic persisted queries: when Amazon answers
   `PERSISTED_QUERY_NOT_FOUND`, the same request goes again with the query's text, which registers it.
-  The client does the same for the operations whose text is in `AmazonQueries.kt` (so far the three searches, songs, albums and artists, and `removeTracks`).
+  The client does the same for the operations whose text is in `AmazonQueries.kt` (the three searches, songs, albums and artists, `removeTracks`, the hearts, the saved albums and the followed artists).
 - Headers are rebuilt from the page configuration (`amznMusic.appConfig`: CSRF triple, device id and
   type, session id from the cookie) plus the player's application key; when Amazon refuses them, the
   headers mirrored from the real player (`AmazonBridge.HOOK`) are used.
@@ -66,6 +67,13 @@ public, so an operation that is still in the player can be read from it, no acco
 
     python3 scripts/amazon_queries.py --list              # the operations in the current player
     python3 scripts/amazon_queries.py searchTracksResult  # its text and hash
+
+That is one of the two players Amazon serves (dragonfly). The other one (web-hornet), which signed-in
+accounts get, has the hearts and the library's albums and artists, and is read by a second script
+(`pip install "graphql-core<3.3"` first):
+
+    python3 scripts/amazon_hornet_queries.py --list
+    python3 scripts/amazon_hornet_queries.py likeTrack
 
 The text goes in `AmazonQueries.kt`, the hash in `HASHES`. A capture is still needed to learn which
 operation the player uses for a step and with which variables, and for anything the script refuses
