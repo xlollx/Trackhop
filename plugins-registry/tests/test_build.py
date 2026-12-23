@@ -50,6 +50,7 @@ class Build(unittest.TestCase):
                          [p['id'] for p in files['index.json']['plugins']])
         self.assertEqual(1, files['index.json']['index'])
         self.assertEqual(GENERATED, files['index.json']['generated'])
+        self.assertEqual({'index.json': 'full', 'index-play.json': 'play'}, {k: f['channel'] for k, f in files.items()})
 
     def test_the_play_index_holds_official_plugins_with_play_only(self):
         files = self.built()

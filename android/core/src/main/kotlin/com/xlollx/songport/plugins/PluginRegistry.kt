@@ -45,7 +45,7 @@ enum class RegistryProblem {
     UNAVAILABLE,
     /** The file is not signed with the registry's key. */
     BAD_SIGNATURE,
-    /** Signed, but not a file this Trackhop can read. */
+    /** Signed, but not a file this Trackhop can read, or the other list under this one's name. */
     BAD_FILE,
     /** Older than the copy already here. */
     ROLLBACK,

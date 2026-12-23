@@ -33,7 +33,8 @@ class PluginCatalog(
     private val builtIn: Set<String> = BuiltInPlugins.all.keys,
     clock: () -> Long = System::currentTimeMillis,
 ) {
-    enum class Channel(val file: String) { FULL("index.json"), STORE("index-play.json") }
+    /** The two lists: each file says inside its signed text which one it is ([key]), so neither passes for the other. */
+    enum class Channel(val file: String, val key: String) { FULL("index.json", "full"), STORE("index-play.json", "play") }
 
     /** A plugin this build may offer; [needs]: the Trackhop version it asks for, when this one is older. */
     class Entry(val manifest: PluginManifest, val needs: Version?) {
@@ -55,10 +56,12 @@ class PluginCatalog(
     private val configured = keys.isNotEmpty()
 
     private val file = SignedFile(File(dir, channel.name.lowercase()), channel.file, base, keys, net, clock, PluginRegistry.MAX_INDEX_BYTES, ::generatedOf) { text ->
-        val format = runCatching { (StrictJson.parse(text) as? JsonObject)?.get("index") as? JsonPrimitive }.getOrNull()?.longOrNull
+        val o = runCatching { StrictJson.parse(text) as? JsonObject }.getOrNull()
+        val format = (o?.get("index") as? JsonPrimitive)?.longOrNull
         when {
             format == null -> RegistryProblem.BAD_FILE
             format > FORMAT -> RegistryProblem.NEEDS_NEWER_APP
+            (o["channel"] as? JsonPrimitive)?.takeIf { it.isString }?.content != channel.key -> RegistryProblem.BAD_FILE
             else -> null
         }
     }

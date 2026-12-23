@@ -4,12 +4,14 @@
     python3 tools/build_index.py --out dist [--generated 2026-12-15T10:00:00Z]
 
 Writes, in --out:
-  index.json       every plugin                                   {"index": 1, "generated", "plugins": [...], "off"?: [...]}
+  index.json       every plugin                                   {"index": 1, "channel": "full", "generated", "plugins": [...], "off"?: [...]}
   index-play.json  official plugins with "play": true only        (same format)
 The publishing workflow signs each file afterwards (<file>.sig, Ed25519, base64).
 
 "generated" is the time of the last commit in the workflow (--generated, or SOURCE_DATE_EPOCH, or now):
 Trackhop refuses a file older than the copy it already has, so it must never go back.
+"channel" is "full" in index.json and "play" in index-play.json: signed, so that neither file passes
+for the other in an app that asks for one of them.
 "off" is off.json, when there is one: ids of plugins built into Trackhop that every Trackhop is to
 switch off. It is all the registry can do to those: a manifest here with one of their ids is not used.
 Nothing is written when a manifest has a problem (exit code 1).
@@ -82,12 +84,12 @@ def build(manifests, generated, off=()):
     def encode(obj):
         return (json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
 
-    def index(plugins):
-        return encode(dict({'index': INDEX_FORMAT, 'generated': generated, 'plugins': plugins}, **({'off': list(off)} if off else {})))
+    def index(channel, plugins):
+        return encode(dict({'index': INDEX_FORMAT, 'channel': channel, 'generated': generated, 'plugins': plugins}, **({'off': list(off)} if off else {})))
 
     files = {
-        'index.json': index(manifests),
-        'index-play.json': index([m for m in manifests if on_play(m)]),
+        'index.json': index('full', manifests),
+        'index-play.json': index('play', [m for m in manifests if on_play(m)]),
     }
     for name in files:
         if len(files[name]) > MAX_INDEX_BYTES:

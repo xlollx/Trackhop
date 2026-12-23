@@ -65,7 +65,7 @@ internal object Manifests {
          "auth": {"type": "app"}, "app": {"android": {"package": "$pkg", "certificates": ["${"AB".repeat(32)}"]}}}
     """.trimIndent()
 
-    fun index(generated: String, vararg plugins: String, off: String = "") = """{"index": 1, "generated": "$generated"${if (off.isEmpty()) "" else """, "off": ["$off"]"""}, "plugins": [${plugins.joinToString(",")}]}"""
+    fun index(generated: String, vararg plugins: String, off: String = "", channel: String = "full") = """{"index": 1, "channel": "$channel", "generated": "$generated"${if (off.isEmpty()) "" else """, "off": ["$off"]"""}, "plugins": [${plugins.joinToString(",")}]}"""
 }
 
 class PluginCatalogTest {
@@ -117,10 +117,25 @@ class PluginCatalogTest {
         // Even if the play index ever held more than it should, a store build keeps only official web plugins with play: true.
         registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.full")))
         registry.publish("index-play.json", Manifests.index(day1, Manifests.web("org.example.ok"), Manifests.web("org.example.noplay", play = false),
-            Manifests.web("org.example.unofficial", play = false, official = false), Manifests.app("org.example.apk")))
+            Manifests.web("org.example.unofficial", play = false, official = false), Manifests.app("org.example.apk"), channel = "play"))
         val s = catalog(PluginCatalog.Channel.STORE).refresh()
         assertEquals(listOf("org.example.ok"), s.entries.map { it.id })
         assertEquals(listOf("index-play.json", "index-play.json.sig"), registry.requests)
+    }
+
+    /** Whoever holds the hosting but not the key: the store builds' short list under the other name would switch the rest off, and the reverse. */
+    @Test fun oneListNeverPassesForTheOther() = runBlocking {
+        registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a"), Manifests.web("org.example.full", play = false)))
+        catalog().refresh()
+        val play = Manifests.index(day2, Manifests.web("org.example.a"), channel = "play")
+        listOf(play, play.replace("\"channel\": \"play\", ", ""), play.replace("\"play\", \"gen", "[\"full\"], \"gen")).forEach {
+            registry.publish("index.json", it)
+            val s = catalog().refresh(force = true)
+            assertEquals(RegistryProblem.BAD_FILE, s.problem)
+            assertEquals(listOf("org.example.a", "org.example.full"), s.entries.map { e -> e.id })
+        }
+        registry.publish("index-play.json", Manifests.index(day2, Manifests.web("org.example.a")))
+        assertEquals(RegistryProblem.BAD_FILE, catalog(PluginCatalog.Channel.STORE).refresh().problem)
     }
 
     @Test fun aBadSignatureIsNeverUsed() = runBlocking {
