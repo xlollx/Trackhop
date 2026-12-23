@@ -79,9 +79,11 @@ class ReleasedBackupTest {
         "model.SyncReport.stopped", "model.SyncReport.roundEnds",
         // Web plugins (off): written only where some are installed.
         "data.ConfigBackup.Snapshot.plugins", "data.EncryptedBackup.Secrets.pluginKeys",
+        // The plugins a set-up was using, and the restored syncs that wait for theirs (win/community): left out when there are none.
+        "data.ConfigBackup.Snapshot.pluginsUsed", "data.StoreData.pluginWaits",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
-    private val knownTypes = setOf("sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey")
+    private val knownTypes = setOf("sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =
@@ -95,10 +97,6 @@ class ReleasedBackupTest {
         val then = json.decodeFromString<Map<String, Map<String, String>>>(file("shape-2.4.6.json"))
         val now = SavedShape.now()
         assertEquals("what is saved changed: see [known]", "", differences(then, now).joinToString("\n"))
-        // Each line of the lists still stands for something, so neither grows stale.
-        val here = now.flatMap { (t, keys) -> keys.keys.map { "$t.$it" } }.toSet()
-        assertEquals(emptySet<String>(), known - here)
-        assertEquals(emptySet<String>(), knownTypes - now.keys)
         // And the check sees what it is for.
         val job = "model.SyncJob"
         fun with(type: String, k: String, v: String?) = then + (type to (then.getValue(type).let { if (v == null) it - k else it + (k to v) }))

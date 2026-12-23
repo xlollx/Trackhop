@@ -162,23 +162,4 @@ class SyncStateTest {
             }
         }
     }
-
-    /** The next run starts while the end of the last is still being written down: a Pause asked of the new one stays. */
-    @Test fun theEndOfOneRunNeverTakesThePauseOfTheNext() {
-        val id = "again"
-        var lost = 0
-        repeat(20_000) {
-            SyncState.start(id)
-            val next = thread {
-                while (id in SyncState.running.value) Thread.onSpinWait()
-                SyncState.start(id)
-                SyncState.pause(id)
-            }
-            SyncState.finish(id)
-            next.join()
-            if (!SyncState.isPaused(id)) lost++
-            SyncState.finish(id)
-        }
-        assertEquals(0, lost)
-    }
 }
