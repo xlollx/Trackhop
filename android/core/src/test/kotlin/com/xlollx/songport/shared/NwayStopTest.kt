@@ -2,6 +2,7 @@ package com.xlollx.songport.shared
 
 import com.xlollx.songport.Features
 import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.Track
@@ -187,15 +188,36 @@ class NwayStopTest {
         assertTrue(env.store.data.reports.isEmpty())
     }
 
+    /** The continuation after the day's limit goes with the run stopped, for every one of its syncs: run as one batch or, by the schedule, one work each. */
     @Test fun nothingComesBackByItselfAfterTheLimitOfTheDay() {
-        val job = into(1)
         val now = System.currentTimeMillis()
-        env.store.update { d -> d.copy(dailyResume = mapOf(job.id to DailyResume.Plan("youtube", now + hour, now, "", off = false))) }
-        SyncState.batchStart("b", group.id, jobs().map { it.id })
-        SyncState.batchDone("b", job.id, SyncState.JobResult(added = 1))
+        val ids = jobs().map { it.id }.toSet()
+        fun side(p: PlaylistRef) = FileStore.sideKey(p.provider, p.playlistId)
+        fun waitForTheLimit() = env.store.update { d ->
+            d.copy(dailyResume = jobs().associate { it.id to DailyResume.Plan("youtube", now + hour, now, side(it.source) + ">" + side(it.target)) })
+        }
+        fun due() = DailyResume.due(env.store.data, now + 2 * hour).map { it.id }.toSet()
+
+        waitForTheLimit()
+        assertEquals("without a stop all of them go on", ids, due())
+        SyncState.batchStart("b", group.id, ids.toList())
+        SyncState.batchDone("b", into(1).id, SyncState.JobResult(added = 1))
         NwayStop.stop(env, group.id)
-        assertTrue(env.store.data.dailyResume.getValue(job.id).off)
-        assertTrue(DailyResume.due(env.store.data, now + 2 * hour).isEmpty())
+        assertEquals(emptySet<String>(), due())
+        assertTrue(env.store.data.dailyResume.values.all { it.off })
+        SyncState.batchEnd("b")
+
+        waitForTheLimit()
+        SyncState.start(into(2).id, scheduled = true)
+        NwayStop.stop(env, group.id)
+        assertEquals("one work each", emptySet<String>(), due())
+        SyncState.finish(into(2).id)
+
+        // One of them run alone by hand: the others still go on.
+        waitForTheLimit()
+        SyncState.start(into(3).id)
+        NwayStop.stop(env, group.id)
+        assertEquals(ids - into(3).id, due())
     }
 
     /** Many starts against one stop: whatever started was stopped, whatever did not start is in the history. */
