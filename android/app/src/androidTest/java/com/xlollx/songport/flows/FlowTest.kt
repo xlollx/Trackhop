@@ -616,11 +616,33 @@ abstract class FlowTest {
     }
 
     /** On failure: the screen to a PNG and the semantics tree to the log. Always: rotation and locale put back. */
+    /**
+     * A test that never ends (a screen that never comes to rest keeps every wait waiting) would take the whole
+     * job's time and say nothing: after [HANG_MS] where the test and the app's main thread are is logged, a few
+     * times, with a picture of the screen, and the test is interrupted, so that it fails.
+     */
+    private fun watchForAHang(name: String): Thread {
+        val test = Thread.currentThread()
+        return kotlin.concurrent.thread(isDaemon = true, name = "hang-watch") {
+            try {
+                Thread.sleep(HANG_MS)
+                runCatching { shell("mkdir -p /sdcard/ui-test-failures"); shell("screencap -p /sdcard/ui-test-failures/$name-hung.png") }
+                repeat(12) {
+                    for (t in listOf(test, android.os.Looper.getMainLooper().thread))
+                        t.stackTrace.toList().chunked(35).forEach { part -> Log.e("UiFlowHang", "$name ${t.name} (${t.state})\n" + part.joinToString("\n") { f -> "  at $f" }) }
+                    Thread.sleep(700)
+                }
+                while (true) { test.interrupt(); Thread.sleep(5_000) }
+            } catch (_: InterruptedException) { }
+        }
+    }
+
     private inner class FailureAndCleanup : TestRule {
         override fun apply(base: Statement, description: Description): Statement = object : Statement() {
             override fun evaluate() {
+                val watch = watchForAHang("${description.testClass.simpleName}.${description.methodName}")
                 try {
-                    base.evaluate()
+                    try { base.evaluate() } finally { watch.interrupt() }
                 } catch (skipped: AssumptionViolatedException) {
                     // A skipped test is not a failure: no screenshot, no dump of the screen.
                     throw skipped
@@ -671,3 +693,6 @@ abstract class FlowTest {
         }
     }
 }
+
+/** Longer than any flow test takes on the slowest emulator. */
+private const val HANG_MS = 240_000L
