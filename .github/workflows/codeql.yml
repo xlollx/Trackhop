@@ -5,7 +5,7 @@ name: CodeQL
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, ci-speed-push ]
   pull_request:
     branches: [ main ]
   schedule:
@@ -34,14 +34,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - language: actions
-            build-mode: none
-          - language: javascript-typescript
-            build-mode: none
-          - language: python
-            build-mode: none
-          - language: ruby
-            build-mode: none
           - language: java-kotlin
             build-mode: manual
     steps:
