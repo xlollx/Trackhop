@@ -1,6 +1,6 @@
 # One playlist on 3+ services (N-way groups) — design
 
-Dev note. Status: core engine and the Android UI in place behind `Features.v2`; no server page or API yet.
+Dev note. Status: core engine, the Android UI, the server's page and API (`MultiWeb`, `ApiMulti`) in place.
 
 ## The problem
 
@@ -85,6 +85,53 @@ main member to all. Each sync is an ordinary `engine.run(job)`:
 
 Pair syncs, twins and shared playlists with people: untouched code paths. A user's chained pairs
 keep running as they are; a group is a new thing made on purpose.
+
+## What each playlist can do: one rule (2.5.0)
+
+`roleOf(provider, playlistId, env?, owned?)` (`providers/PlaylistRole.kt`) says whether a playlist gives,
+receives, removes, can be an exact copy, can be kept equal, and for each "no" a `Why` (a value; the words
+are the strings `role_why_*`). It asks no service: facts of the connector (`canWrite`, `canRemoveTracks`,
+`listsEveryLike`…), of the account (`MusicProvider.limits`) and whose playlist it is, when known.
+`serviceRole(env, provider)` is the best of a service's lists, for a picker of services.
+
+- **Only what can be kept equal is a main member** of a group with two or more: it gives, receives,
+  removes, is the user's own, and its changes are read back whole. `NwayEdit.problem / checked` refuse a
+  new one that is not, for every surface (app, page, API: 400). Only what a draft *changes* is checked:
+  a group saved before is saved again as it is, and `NwayEdit.misfits` names what would not pass today.
+- The classic two-way pair does not use this rule: two-way without removals stays a choice there.
+- Likes that come with no count (Gaana) give and receive and are not equal (`Why.LIKES_NOT_COUNTED`):
+  a short list could not be told from likes taken back. YouTube's only receive.
+
+## Copy from one: the source is only read (2.5.0)
+
+`SharedGroup.copyOnly`: with one main member, its `hub → playlist` half does nothing (`Nway.onlyRead`):
+no songs, repairs, description, name, cover or order written, no error when the playlist is not listed
+among the user's. The half stays, being the card the group stands on (`group.jobId`), and 2.4.6 reads it.
+`Nway.marked` sets the flag for a new group with one main member and whenever *who is main* changes to
+one; a group saved before with the same main member keeps writing to it as it did. `NwayEdit.copyFrom`
+makes another one give; an old source that can only be read leaves the group.
+
+## Starting anew without bringing removals back (2.5.0)
+
+A main member with no `PairState` merges: what it has and the hub does not looks added. That is right for
+a member that removes (its removals were carried out, so what it has is wanted) and wrong for one that
+never does: it still holds what was removed elsewhere. `shared/NwayRestart.kt`:
+
+- Its songs that match a removal in the hub (a tombstone, not older than the song) are **held**: kept
+  there, not passed on, noted (`note_multi_held`) and written in `PairState.held` so that they stay so.
+- The hub is new here (hand-over, file, lost list: `GroupState.rebuilt`): there are no tombstones, so what
+  only such a member has is held, unless it was added after. The hand-over also sends the removals this
+  device knows (`removed` in POST /multi, `Nway.leftBehind`).
+- While the hub is being filled again an exact copy removes nothing until every main member has given its
+  songs once (`note_multi_list_not_whole`). A list file that is missing or damaged drops the pair states:
+  before, an empty hub next to old states read as "all removed".
+- Paths that start a member anew: main turned off and on, removed and added again, hand-over and back,
+  configuration file, full backup, reinstall, renumbered ids, `dropPairState` on another target.
+- Members that remove merge as ever, said by `note_two_way_started`: a removal made on one of them after
+  the last run and before it starts anew comes back.
+
+Way back to 2.4.6: it ignores `copyOnly`, `held` and `rebuilt`. The source is written again (someone
+else's gives an error at each run, nothing else), and held songs are passed on to every member.
 
 ## Release switch
 

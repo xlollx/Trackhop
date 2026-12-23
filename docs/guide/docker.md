@@ -642,6 +642,18 @@ made when you create it) and its way:
 - **Keep my additions** (the default): songs you add there stay there, and go nowhere else.
 - **Two-way**: what you add or remove there reaches the source and all the other targets.
 
+With no two-way target, a multi sync made from 2.5.0 on only reads its source and never writes to it:
+the source can be someone else's playlist, or on a service that takes no songs. One made before goes
+on as it did. **Two-way** is for playlists that can really be kept equal: yours, on a service that lets
+Trackhop add and remove songs and that lists them whole. For any other the page says why not (Apple
+Music where it refuses removals, a playlist you follow, YouTube's Liked music, Gaana's favourites…).
+A multi sync you already have with such a playlist is not changed: its page says which one and why.
+
+When a multi sync starts anew (handed over, brought with a file, a target added again), the songs of
+its two-way playlists are put together, and nothing is removed. What only a service that never removes
+still has is not passed on, since you may have removed it elsewhere: the run says how many songs, and
+how to pass one on.
+
 **Create and sync** makes it and runs it a first time. A multi sync is one card on the home page,
 with its services' logos, *Source → targets*, what its last run added and removed on the targets
 (each opens the list, one row per song: *removed from 2: Deezer, TIDAL* or *removed from all 3*,
@@ -1177,13 +1189,13 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/multi` | The multi syncs: each with its `source`, its `targets` (`syncId`, `service`, `playlist`, `way`: `exact`, `keep` or `two_way`, `count` after the last run; while it runs, `phase`: `waiting`, `now`, `done`, `failed`), its timing, `running`, and `lastResult` added up (the targets' playlists only). |
-| `POST /api/v1/multi` | Make a multi sync: `{"source": {"service", "playlist"}, "targets": [{"service", "playlist"?, "way"?}], "name"?, "every"?, "at"?, "days"?, "enabled"?, "run"?}`. A target without `playlist` gets a new one named after the multi sync; `way` is `keep` unless said. An `id` of your own (16 characters, `0-9a-f`) makes it safe to repeat: the app's hand-over sends its own. |
+| `GET /api/v1/multi` | The multi syncs: each with its `source`, its `targets` (`syncId`, `service`, `playlist`, `way`: `exact`, `keep` or `two_way`, `count` after the last run; while it runs, `phase`: `waiting`, `now`, `done`, `failed`), its timing, `running`, and `lastResult` added up (the targets' playlists only). `copyOnly`: its source is only read, never written. |
+| `POST /api/v1/multi` | Make a multi sync: `{"source": {"service", "playlist"}, "targets": [{"service", "playlist"?, "way"?}], "name"?, "every"?, "at"?, "days"?, "enabled"?, "run"?}`. A target without `playlist` gets a new one named after the multi sync; `way` is `keep` unless said. With no `two_way` target the source is only read, so it may be someone else's playlist. `two_way` on a playlist that cannot be kept equal (not yours, a service that never removes…), or with such a source, is a 400 with the reason. An `id` of your own (16 characters, `0-9a-f`) makes it safe to repeat: the app's hand-over sends its own. |
 | `GET /api/v1/multi/{multi}` | One multi sync, as in the list. |
 | `DELETE /api/v1/multi/{multi}` | Delete a multi sync and its syncs; every playlist stays as it is. |
 | `POST /api/v1/multi/{multi}/run` | Sync now, as one run: every two-way playlist's changes first, then the targets, up to three at once, never two on one service. |
 | `POST /api/v1/multi/{multi}/targets` | Add a target: `{"service", "playlist"?, "way"?}`. |
-| `PATCH /api/v1/multi/{multi}/targets/{target}` | Change how a target follows, `{"way": "exact"}`, or make it the source, `{"source": true}` (the old source stays as a two-way target). `{target}` is its `syncId`. |
+| `PATCH /api/v1/multi/{multi}/targets/{target}` | Change how a target follows, `{"way": "exact"}`, or make it the source, `{"source": true}` (the old source stays as a two-way target; with `"copyOnly": true` too, it only receives from then on, or leaves the multi sync where nothing can be written to it). What the playlist cannot do is a 400 with the reason. `{target}` is its `syncId`. |
 | `DELETE /api/v1/multi/{multi}/targets/{target}` | Remove a target; its playlist stays as it is. |
 
 A multi sync's syncs are in `GET /api/v1/syncs` too, each with `multi` (the multi sync's `id` and
