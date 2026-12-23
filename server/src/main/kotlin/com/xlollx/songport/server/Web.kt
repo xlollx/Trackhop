@@ -793,14 +793,27 @@ $removals"""
                 // The app's check: a secret or an address in the Client ID's place is said, and nothing is saved.
                 val typed = r.form["clientId"]?.let { com.xlollx.songport.providers.KeyId.read(id, provider.setupGuide, it) }
                 typed?.refusal?.let { return redirect(r.ex, "$back?err=${q(env.text(it))}") }
+                val before = store.data.settings
+                // Never shown back, so an empty field is not a wish: only the box takes the saved secret away.
+                val secret = r.form["clientSecret"]?.trim().orEmpty().ifEmpty { if (r.form["clearsecret"] != null) "" else null }
                 store.updateSettings { s ->
                     var n = s
                     typed?.let { n = n.copy(clientIds = it.id?.let { key -> n.clientIds + (id to key) } ?: (n.clientIds - id)) }
-                    r.form["clientSecret"]?.let { v -> n = n.copy(clientSecrets = if (v.isBlank()) n.clientSecrets - id else n.clientSecrets + (id to v.trim())) }
+                    secret?.let { v -> n = n.copy(clientSecrets = if (v.isEmpty()) n.clientSecrets - id else n.clientSecrets + (id to v)) }
                     r.form["redirect"]?.let { v -> n = n.copy(deezerRedirectUrl = v.trim()) }
                     n
                 }
-                redirect(r.ex, "$back?ok=${q("Saved.")}")
+                val had = !before.clientSecrets[id].isNullOrBlank()
+                val note = when {
+                    had && secret == "" -> " The Client secret was removed."
+                    had && secret == null && before.clientIds[id] != null && store.data.settings.clientIds[id] == null ->
+                        " The Client secret is still saved: tick its box to remove it too."
+                    // It may belong to the old Client ID.
+                    had && secret == null && r.form["clientSecret"] != null && store.data.settings.clientIds[id] != before.clientIds[id] ->
+                        " The saved Client secret was kept: if this Client ID has another one, enter it too."
+                    else -> ""
+                }
+                redirect(r.ex, "$back?ok=${q("Saved.$note")}")
             }
             "connect" -> {
                 if (provider is CookieConnector) {
@@ -1327,7 +1340,7 @@ $help</div>"""
         val label = guide?.let { env.text(it.fieldLabelName) } ?: "Client ID"
         sb.append("""<label>${h(label)}</label><input type="text" name="clientId" value="${h(p.ownClientId(env).orEmpty())}" autocomplete="off">""")
         if (guide?.needsSecret == true) {
-            sb.append("""<label>Client secret</label><input type="password" name="clientSecret" placeholder="${if (p.ownClientSecret(env) != null) "saved" else ""}" autocomplete="new-password">""")
+            sb.append(savedSecretField("Client secret", "Client secret", "clientSecret", p.ownClientSecret(env) != null, "new-password"))
         }
         if (guide?.needsRedirectUrl == true) {
             sb.append("""<label>Redirect URL (https)</label><input type="url" name="redirect" value="${h(env.store.data.settings.deezerRedirectUrl)}" placeholder="${h(env.redirectUri)}">""")
@@ -1340,6 +1353,14 @@ $help</div>"""
         )
         return sb.toString()
     }
+
+    /**
+     * The field of a secret that is never shown back: [name], and with one [saved] the box "clearsecret" that
+     * removes it, since the empty field keeps it. [empty]: the label with none saved.
+     */
+    internal fun savedSecretField(label: String, empty: String, name: String, saved: Boolean, autocomplete: String): String =
+        """<label>${h(if (saved) "$label (saved, leave empty to keep it)" else empty)}</label><input type="password" name="$name" autocomplete="$autocomplete">""" +
+            if (saved) """<label class="check inline"><input type="checkbox" name="clearsecret"> Remove the saved secret</label>""" else ""
 
     /** "&project=<number>" from a Google client ID (its project's number), for the Audience page link. */
     private fun projectOf(clientId: String?): String =

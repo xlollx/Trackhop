@@ -806,7 +806,7 @@ internal fun Web.apiPage(r: Web.Req) {
                 internalAddressProblem(url)?.let { return redirect(r.ex, "/tools/api?err=${q(it)}") }
                 // The events' boxes are on the form only from this version: an older form leaves them as they were.
                 val events = if (r.form["ev"] == "1") r.rawForm.filter { it.first == "event" }.map { it.second }.toSet() else null
-                Api.setWebhook(env, url, r.form["secret"]?.trim()?.takeIf { it.isNotEmpty() }, events)
+                Api.setWebhook(env, url, r.form["secret"]?.trim().orEmpty().ifEmpty { if (r.form["clearsecret"] != null) "" else null }, events)
                 return redirect(r.ex, "/tools/api?ok=${q("Saved.")}")
             }
         }
@@ -831,7 +831,7 @@ internal fun Web.apiPage(r: Web.Req) {
         """<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="webhook"><h3>Webhook</h3>
 <p class="muted">When something below happens, Trackhop POSTs it as JSON (<code>"event":"sync.finished"</code>) to this address. With a secret, the header <code>X-Trackhop-Signature: sha256=…</code> is the HMAC-SHA256 of the body.</p>
 <label>Address</label><input type="text" name="url" value="${h(Api.webhook(env))}" placeholder="https://homeassistant.local:8123/api/webhook/trackhop">
-<label>Secret (optional; leave empty to keep the current one)</label><input type="password" name="secret" autocomplete="off">
+${savedSecretField("Secret", "Secret (optional)", "secret", Api.hasSecret(env), "off")}
 <input type="hidden" name="ev" value="1"><fieldset><legend>Tell it when</legend>${Api.EVENTS.joinToString("") { e -> """<label class="check"><input type="checkbox" name="event" value="$e"${if (e in Api.events(env)) " checked" else ""}> ${WEBHOOK_EVENT_NAMES[e]} <code>$e</code></label>""" }}</fieldset>
 <p><button class="secondary">Save</button></p></form>""",
     )
