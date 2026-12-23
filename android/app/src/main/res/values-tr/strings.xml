@@ -4983,6 +4983,7 @@
     <string name="resume_on">Kendiliğinden devam et</string>
     <string name="resume_preview">YouTube günde yaklaşık 100 aramaya izin verir. Bu çalıştırmadan sonra Trackhop, kopya bitene kadar her gün kendiliğinden devam eder.</string>
     <string name="schedule_offer_body_resume">“%1$s” kopyası bitene kadar kendiliğinden sürer. Ardından Trackhop onu arka planda yeniden çalıştırabilir; böylece yeni şarkılar uygulamayı açmadan gelir. Bunu istediğin zaman değiştirebilir veya durdurabilirsin.</string>
+    <string name="account_plain">Şifrelenmedi: bu telefonun güvenli depolama alanı açılmadı</string>
     <string name="community_desc">Hesap olmadan sorun bildir: teknik rapor geliştiriciye yalnızca sen onaylayınca gider ve önce sen okursun.</string>
     <string name="community_official">Resmi</string>
     <string name="community_what">Ne gönderilir</string>
@@ -5198,4 +5199,11 @@
     <string name="rules_note_watched">“%1$s” şarkıların ne zaman eklendiğini söylemiyor. Trackhop onu %2$s tarihinden beri izliyor: o gün zaten orada olanlar ancak %3$s tarihinden sonra tarihe göre değerlendirilebilir.</string>
     <string name="rules_error_chain">“%2$s” eşitlemesi hedefi bu kuralların okuduğu “%1$s” listesine geri kopyalıyor: her çalışma kendini beslerdi. Başka bir hedef seç ya da o eşitlemeyi değiştir.</string>
     <string name="rules_send_note">Her gün çalışan bir eşitleme oluşturur: kurallara uyan yeni şarkılar oraya eklenir, artık uymayanlar kaldırılır.</string>
+    <string name="unplayable_at_end">Yeni sürümler çalma listesinin sonunda.</string>
+    <string name="unplayable_at_end_quota">Yeni sürümler çalma listesinin sonunda: %1$s üzerinde her taşıma günlük kotanın bir kısmını kullanır.</string>
+    <string name="unplayable_undone_at_end">Çalma listesinin sonundalar.</string>
+    <string name="likes_list_note">%1$s üzerinde beğendiğin şarkılar</string>
+    <string name="likes_lookalike_note">Sıradan bir çalma listesi, %1$s üzerinde beğendiğin şarkılar değil</string>
+    <string name="likes_remove_confirm">Seçilen şarkıların %2$s üzerindeki beğenisi kaldırılsın mı (%1$d)? “%3$s” listesinden çıkarlar.</string>
+    <string name="removal_still_listed">%1$s bunları hâlâ listeliyor</string>
 </resources>

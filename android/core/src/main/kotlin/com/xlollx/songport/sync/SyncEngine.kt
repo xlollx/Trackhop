@@ -298,6 +298,8 @@ class SyncEngine(
             TargetLocks.unlockRun(keys, read)
         }
         store.addReport(report)
+        // Asked to stop while the day's limit was ending it: it does not go on by itself either.
+        if (job.id in SyncState.stopping.value) store.update { DailyResume.stopped(it, job.id) }
         // A run towards the user's own server: its not found join the shopping list, dated today when new.
         if (report.ok && Wanted.isServer(job.target.provider)) wantedAdded = runCatching { Wanted.refresh(store) { MusicBrainz.known(env, it) } }.getOrDefault(emptyList())
         if (report.error == null && dst0 != null) {

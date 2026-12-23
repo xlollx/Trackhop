@@ -70,6 +70,7 @@ Without it, the admin's.
 | `trackhop spread` | New times for those syncs, each a little after the one before; shown only, saved with `--apply`. |
 | `trackhop multi` | The multi syncs (one source playlist kept on several targets): route, timing, last run. `trackhop multi show <multi>` adds each target's way, songs and id. |
 | `trackhop multi run <multi>` | Runs a multi sync, as one run: every two-way playlist's changes first, then the targets, up to three at once (`--wait` until it ends). |
+| `trackhop multi stop <multi>` | Stops its run whole: the targets at work stop, the ones that wait do not start. What is written stays, and the next run goes on as usual. |
 | `trackhop multi add-target <multi> <service> [<playlist>]` | Adds a target: a playlist of yours, or a new one named after the multi sync; `--way exact`, `keep` (the default) or `two_way`. |
 | `trackhop multi remove-target <multi> <target>` | Removes a target (its service, or its id from `show`); its playlist stays as it is. |
 | `trackhop multi way <multi> <target> exact\|keep\|two_way` | Changes how a target follows. |
@@ -278,6 +279,7 @@ tools allow:
 | `create_sync`, `edit_sync`, `move_sync` | Make a sync, change it (name, timing, removals, matching rules, order, ratings, colour, label, tags, star, two-way), move it in the list |
 | `set_sync_continues` | Whether a sync stopped by a service's daily limit goes on by itself |
 | `set_sync_enabled`, `stop_sync`, `pause_sync`, `resume_sync` | Turn a sync's schedule on or off; stop, pause or resume a run |
+| `stop_multi_sync` | Stop the whole run of a multi sync |
 | `preview_sync` | What a run would do now, changing nothing |
 | `list_runs`, `get_run`, `get_review` | The runs, one run's tracks and notes, what it left to review |
 | `list_services`, `list_playlists`, `get_playlist_tracks` | Services, playlists, tracks |

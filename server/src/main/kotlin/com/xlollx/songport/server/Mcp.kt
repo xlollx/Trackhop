@@ -213,6 +213,8 @@ object Mcp {
         Tool("move_sync", "Move a sync in the list", "Moves a sync in the list (the order of Run all and of the widgets).",
             listOf(SYNC, Param("to", "string", "A position from 1, or up, down, top, bottom.")), readOnly = false) { a -> Call("move", listOf(a.text("sync"), a.text("to"))) },
         Tool("stop_sync", "Stop a running sync", "Stops a sync that is running now.", listOf(SYNC), readOnly = false) { a -> Call("stop", listOf(a.text("sync"))) },
+        Tool("stop_multi_sync", "Stop a running multi sync", "Stops the whole run of a multi sync: the targets at work stop, the ones that wait do not start. What is written stays, and the next run goes on as usual.",
+            listOf(Param("multi", "string", "The multi sync's id or whole name, as \"multi\" gives them in list_syncs.")), readOnly = false) { a -> Call("multi", listOf("stop", a.text("multi"))) },
         Tool("pause_sync", "Pause a running sync", "Pauses a sync that is running now.", listOf(SYNC), readOnly = false) { a -> Call("pause", listOf(a.text("sync"))) },
         Tool("resume_sync", "Resume a paused sync", "Resumes a paused sync.", listOf(SYNC), readOnly = false) { a -> Call("resume", listOf(a.text("sync"))) },
         Tool("preview_sync", "Preview a sync", "What a run of the sync would add, remove, not find and want checked now, without changing anything.",

@@ -4988,6 +4988,7 @@
     <string name="resume_on">Continua da sola</string>
     <string name="resume_preview">YouTube permette circa 100 ricerche al giorno. Dopo questo giro Trackhop continua da solo ogni giorno, finché la copia non è finita.</string>
     <string name="schedule_offer_body_resume">La copia di «%1$s» continua da sola finché non è finita. Dopo, Trackhop può rieseguirla in background, così i brani nuovi arrivano senza aprire l\'app. Puoi cambiarla o fermarla quando vuoi.</string>
+    <string name="account_plain">Non cifrato: l\'archivio sicuro di questo telefono non si è aperto</string>
     <string name="community_desc">Segnala un problema senza account: il rapporto tecnico va allo sviluppatore solo quando lo approvi, e prima lo leggi.</string>
     <string name="community_official">Ufficiale</string>
     <string name="community_what">Cosa viene inviato</string>
@@ -5203,4 +5204,11 @@
     <string name="rules_note_watched">“%1$s” non dice quando sono stati aggiunti i brani. Trackhop la osserva dal %2$s: quelli che c’erano già si possono giudicare per data solo dal %3$s.</string>
     <string name="rules_error_chain">La sync “%2$s” ricopia la destinazione in “%1$s”, che queste regole leggono: ogni giro si alimenterebbe da solo. Scegli un’altra destinazione, o cambia quella sync.</string>
     <string name="rules_send_note">Crea una sync che gira ogni giorno: lì vengono aggiunti i brani nuovi che passano le regole e tolti quelli che non le passano più.</string>
+    <string name="unplayable_at_end">Le nuove versioni sono in fondo alla playlist.</string>
+    <string name="unplayable_at_end_quota">Le nuove versioni sono in fondo alla playlist: su %1$s ogni spostamento usa parte della quota giornaliera.</string>
+    <string name="unplayable_undone_at_end">Sono in fondo alla playlist.</string>
+    <string name="likes_list_note">I brani che ti piacciono su %1$s</string>
+    <string name="likes_lookalike_note">Una playlist normale, non i brani che ti piacciono su %1$s</string>
+    <string name="likes_remove_confirm">Togliere il “Mi piace” ai brani scelti su %2$s (%1$d)? Escono da “%3$s”.</string>
+    <string name="removal_still_listed">%1$s li elenca ancora</string>
 </resources>

@@ -86,9 +86,11 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.xlollx.songport.R
 import com.xlollx.songport.auth.AuthFlow
 import com.xlollx.songport.data.Store
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.BridgePlugin
 import com.xlollx.songport.providers.GoogleClientFile
 import com.xlollx.songport.providers.GoogleSignIn
+import com.xlollx.songport.providers.KeyId
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.SetupGuide
 import com.xlollx.songport.providers.SpotifyProvider
@@ -159,8 +161,9 @@ internal fun KeyStepsScreen(provider: MusicProvider, guide: SetupGuide, onUseRou
     fun saveAndConnect() {
         error = null; idError = null
         val sec = secret.trim()
-        val id = KeyId.of(service, clientId)
-        if (id == null && clientId.isNotBlank()) { idError = ctx.getString(if (KeyId.isSecret(service, clientId)) R.string.key_id_secret else R.string.key_id_wrong); return }
+        val read = KeyId.read(service, guide, clientId)
+        read.refusal?.let { idError = ctx.env.text(it); return }
+        val id = read.id
         if (id == null || (guide.needsSecret && sec.isEmpty())) { error = ctx.getString(R.string.setup_field_required); return }
         Store.get(ctx).updateSettings { s ->
             s.copy(clientIds = s.clientIds + (service to id), clientSecrets = if (guide.needsSecret) s.clientSecrets + (service to sec) else s.clientSecrets)

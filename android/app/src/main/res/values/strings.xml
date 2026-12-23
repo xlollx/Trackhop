@@ -4997,6 +4997,7 @@
     <string name="resume_on">Continue by itself</string>
     <string name="resume_preview">YouTube allows about 100 searches a day. After this run, Trackhop goes on by itself every day until the copy is done.</string>
     <string name="schedule_offer_body_resume">The copy of “%1$s” goes on by itself until it is done. After that, Trackhop can run it again in the background, so new songs follow without you opening the app. You can change or stop it any time.</string>
+    <string name="account_plain">Not encrypted: this phone\'s secure storage did not open</string>
     <string name="community_desc">Report a problem without an account: the technical report goes to the developer only when you approve it, and you read it first.</string>
     <string name="community_official">Official</string>
     <string name="community_what">What is sent</string>
@@ -5212,4 +5213,11 @@
     <string name="rules_note_watched">“%1$s” does not say when its songs were added. Trackhop has watched it since %2$s: songs already there then can be judged by date only from %3$s.</string>
     <string name="rules_error_chain">The sync “%2$s” copies the destination back into “%1$s”, which these rules read: every run would feed itself. Pick another destination, or change that sync.</string>
     <string name="rules_send_note">Makes a sync that runs every day: new songs that pass the rules are added there, and those that no longer pass are removed.</string>
+    <string name="unplayable_at_end">The new versions are at the end of the playlist.</string>
+    <string name="unplayable_at_end_quota">The new versions are at the end of the playlist: on %1$s each move uses part of the daily quota.</string>
+    <string name="unplayable_undone_at_end">They are at the end of the playlist.</string>
+    <string name="likes_list_note">The songs you like on %1$s</string>
+    <string name="likes_lookalike_note">An ordinary playlist, not the songs you like on %1$s</string>
+    <string name="likes_remove_confirm">Take your like off the chosen songs on %2$s (%1$d)? They leave “%3$s”.</string>
+    <string name="removal_still_listed">%1$s still lists them</string>
 </resources>

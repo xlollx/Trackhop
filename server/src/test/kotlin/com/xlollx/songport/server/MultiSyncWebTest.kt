@@ -349,6 +349,73 @@ class MultiSyncWebTest {
         waitRun(g.id)
     }
 
+    /** Stop on a multi sync: the targets at work stop, the ones that wait never start, nobody is told of a failure of theirs, and the next run is whole. */
+    @Test fun stopEndsTheWholeRunAndTheNextOneGoesOnAsUsual() {
+        val g = createFromForm()
+        val down = members().associate { it.playlist.provider to it.down.id }
+        env.store.update { d -> NwayEdit.scheduled(d, g.id, null, com.xlollx.songport.sync.Schedules.spec(60, null, emptyList())) }
+        synchronized(fa.lists) { fa.lists["mix"]!! += fa.song(12) }
+        val before = env.store.data.reports.map { it.id }.toSet()
+        fun fresh() = env.store.data.reports.filter { it.id !in before }
+        val gate = java.util.concurrent.CountDownLatch(1)
+        try {
+            // The first thing the run does is to read the two-way target's changes: the others wait for it.
+            fc.gate["cmix"] = gate
+            assertEquals(303, post("/multi/${g.id}/run", "").statusCode())
+            waitUntil("the first at work") { SyncState.running.value.isNotEmpty() }
+            assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
+            assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
+            // Its schedule fires while the stop is under way.
+            kotlinx.coroutines.runBlocking { runner.tick(System.currentTimeMillis()) }
+        } finally { gate.countDown() }
+        waitRun(g.id)
+        kotlinx.coroutines.runBlocking { runner.tick(System.currentTimeMillis()) }
+        Thread.sleep(300)
+        assertFalse("not started again by its schedule", runner.isGroupRunning(g.id))
+        assertEquals("fb was never written", (1..11).toList(), fb.titles("Mix"))
+        val never = fresh().filter { it.jobId == down["fb"] }
+        assertEquals("one line in its history", 1, never.size)
+        assertTrue(never.single().stopped && never.single().ok)
+        val run = api("GET", "syncs/${down["fb"]}/runs").obj()["runs"]!!.jsonArray.first().jsonObject
+        assertEquals("true true", run["stopped"]!!.jsonPrimitive.content + " " + run["ok"]!!.jsonPrimitive.content)
+        assertTrue("its page says the run was stopped", get("/multi/${g.id}").body().substringAfter("Last runs").contains("sync_stopped"))
+        assertTrue(env.store.data.jobs.all { it.enabled })
+        fc.gate.clear()
+        // Later, by its schedule: as usual.
+        kotlinx.coroutines.runBlocking { runner.tick(System.currentTimeMillis() + 61 * 60_000L) }
+        waitRun(g.id)
+        assertEquals((1..12).toList(), fb.titles("Mix"))
+    }
+
+    /** The API and the command line: the whole multi sync, or, asked for one sync by its id, that one only. */
+    @Test fun theApiStopsTheWholeOrOneSync() {
+        val g = createFromForm()
+        fd.lists["dmix"] = ArrayList()
+        post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact")
+        waitRun(g.id)
+        val down = members().associate { it.playlist.provider to it.down.id }
+        assertEquals("nothing runs", 409, api("POST", "multi/${g.id}/stop").statusCode())
+        assertEquals(404, api("POST", "multi/nope/stop").statusCode())
+        val gate = java.util.concurrent.CountDownLatch(1)
+        try {
+            fb.gate["Mix"] = gate; fd.gate["dmix"] = gate
+            assertEquals(202, api("POST", "multi/${g.id}/run").statusCode())
+            waitUntil("two at work") { SyncState.running.value.keys.containsAll(listOf(down["fb"]!!, down["fd"]!!)) }
+            assertEquals(200, api("POST", "syncs/${down["fb"]}/stop").statusCode())
+            assertEquals("that one only", setOf(down["fb"]), SyncState.stopping.value)
+            assertFalse(runner.groupBatch(g.id)!!.stopped)
+            val res = api("POST", "multi/${g.id}/stop")
+            assertEquals(res.body(), 200, res.statusCode())
+            // The command line, by its name: asked again while it stops, nothing more happens.
+            val before = env.store.data.reports
+            assertEquals(0, cli("multi", "stop", "Mix").first)
+            assertEquals(before, env.store.data.reports)
+            assertTrue(SyncState.stopping.value.containsAll(listOf(down["fb"], down["fd"])))
+        } finally { gate.countDown() }
+        waitRun(g.id)
+        cli("multi", "stop", "Mix").let { (code, out, err) -> assertTrue(out + err, code != 0 && "Mix is not running." in err) }
+    }
+
     /** Two multi syncs asked at once, on the same services: both end, whole. */
     @Test fun twoGroupsAtOnceBothEnd() {
         val g = createFromForm()

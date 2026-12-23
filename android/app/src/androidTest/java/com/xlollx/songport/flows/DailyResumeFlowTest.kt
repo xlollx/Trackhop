@@ -85,8 +85,11 @@ class DailyResumeFlowTest : FlowTest() {
     fun theOfferComesWhileTheListIsOpen() {
         for (lang in listOf("en", "it")) {
             setLocale(lang)
-            FakeWorld.playlists["youtube"] = mutableListOf(FakeWorld.FakePlaylist("PLroad", "Road Trip", mutableListOf()))
-            store.update { d: StoreData -> d.copy(jobs = listOf(road), reports = emptyList(), dailyResume = emptyMap(), matchCache = emptyMap(), scheduleOffer = null, scheduleOffered = emptySet()) }
+            // A playlist of its own for each language: a song the last run added to this one, and gone from it since, is
+            // taken as there and not shown, so it is not added again. Which song gets the last search changes.
+            val list = "PLroad-$lang"
+            FakeWorld.playlists["youtube"] = mutableListOf(FakeWorld.FakePlaylist(list, "Road Trip", mutableListOf()))
+            store.update { d: StoreData -> d.copy(jobs = listOf(road.copy(target = road.target.copy(playlistId = list))), reports = emptyList(), dailyResume = emptyMap(), matchCache = emptyMap(), scheduleOffer = null, scheduleOffered = emptySet()) }
             FakeWorld.youtubeSearches = 5
             launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
             waitText("Road Trip")

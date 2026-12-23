@@ -39,16 +39,18 @@ object QobuzBridge {
     }
 
     /** Names the account once the session has been tried. */
-    fun name(ctx: Context, account: String, slot: String = Slots.PRIMARY) { val sess = session(slot); if (sess.isConnected(ctx)) sess.save(ctx, MARK, account) }
+    fun name(ctx: Context, account: String, slot: String = Slots.PRIMARY) { val sess = session(slot); sess.name(ctx, sess.turn.now, account) }
 
     /** The app's side of [QobuzWebClient]: the session kept at sign-in. */
     /** [renews]: a refused session is renewed in a hidden page; not while the sign-in tries the one it just read. */
     fun host(ctx: Context, slot: String = Slots.PRIMARY, renews: Boolean = true): WebHost = object : WebHost {
         private val sess = session(slot)
+        private val turn = sess.turn.now
         override fun cookies(): String? = sess.cookies(ctx)
         override fun account(): String? = sess.account(ctx)
         override fun get(key: String): String? = sess.get(ctx, key)
-        override fun put(key: String, value: String?) = sess.put(ctx, key, value)
+        /** Nothing for a session signed out meanwhile. */
+        override fun put(key: String, value: String?) { sess.turn.during(turn) { sess.put(ctx, key, value) } }
         override val userAgent: String get() = BridgeUa.desktop(ctx)
         override val slot: String get() = sess.slot
         override fun renewSession(refused: String?): Boolean = renews && QobuzRenewal.renew(ctx, sess.slot, refused)

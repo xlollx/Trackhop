@@ -20,6 +20,7 @@ import com.xlollx.songport.providers.YouTubeProvider
 import androidx.compose.material3.OutlinedTextField
 import com.xlollx.songport.data.Store
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
@@ -565,6 +566,8 @@ private fun ProviderCard(
     val configured = remember(p.id) { p.isConfigured(ctx) }
     val connected = remember(p.id) { p.isConnected(ctx) }
     val account = remember(p.id) { p.accountName(ctx) }
+    // The phone's secure storage did not open: what was signed in to meanwhile is kept without encryption, and the card says so.
+    val plain = remember(p.id) { connected && if (p.pluginBased) com.xlollx.songport.providers.BridgePlugin.keptPlain(ctx, p) else com.xlollx.songport.data.TokenStore.unavailable(ctx) != null }
     // A web session gone for good (SoundCloud): connected on paper, but only a new sign-in brings it back.
     val expired = remember(p.id) { connected && p is SoundCloudBridgeProvider && p.sessionExpired(ctx.env) }
     // A card of the page, as a section of Tools or Settings: the pill says the state, a session gone wears the error's line.
@@ -589,9 +592,9 @@ private fun ProviderCard(
         }
         val encrypted: @Composable (Modifier) -> Unit = { m ->
             Row(m, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+                Icon(if (plain) Icons.Filled.LockOpen else Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.account_encrypted), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(if (plain) R.string.account_plain else R.string.account_encrypted), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Column(Modifier.padding(16.dp)) {
@@ -1154,7 +1157,7 @@ private fun PasteListDialog(onDismiss: () -> Unit, onImport: (String, String) ->
 internal fun lastRunTrouble(data: com.xlollx.songport.data.StoreData, p: MusicProvider): Boolean {
     val jobs = data.syncs.filter { it.source.provider == p.id || it.target.provider == p.id }.map { it.id }.toSet()
     if (jobs.isEmpty()) return false
-    val last = data.reports.filter { it.jobId in jobs }.maxByOrNull { it.startedEpoch } ?: return false
+    val last = data.reports.filter { it.jobId in jobs && !it.stopped }.maxByOrNull { it.startedEpoch } ?: return false
     if (System.currentTimeMillis() - last.startedEpoch > 3 * 24 * 3600_000L) return false
     val err = last.error ?: return false
     return err.contains(p.displayName, ignoreCase = true)

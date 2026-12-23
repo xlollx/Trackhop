@@ -18,9 +18,20 @@ class SyncControlReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_PAUSE -> jobs.forEach { SyncState.pause(it) }
             ACTION_RESUME -> (if (jobId == Notifications.ALL_JOBS) SyncState.paused.value else jobs).forEach { SyncState.resume(it) }
-            ACTION_STOP -> jobs.forEach { SyncState.stop(it) }
+            ACTION_STOP -> stop(context, jobs, all = jobId == Notifications.ALL_JOBS)
         }
         SyncNotice.refresh(context)
+    }
+
+    /** A sync of a multi sync stops with the whole of it, as on its card; "Stop all" reaches the multi syncs between two of their syncs too. */
+    private fun stop(context: Context, jobIds: Collection<String>, all: Boolean) {
+        val d = com.xlollx.songport.data.Store.get(context).data
+        val multi = d.groups.filter { com.xlollx.songport.shared.Nway.isGroup(it) }.mapTo(HashSet()) { it.id }
+        val groupOf = d.jobs.associate { it.id to com.xlollx.songport.shared.SharedGroups.sharedSide(it)?.takeIf { g -> g in multi } }
+        val groups = jobIds.mapNotNullTo(LinkedHashSet()) { groupOf[it] }
+        if (all) SyncState.batches.value.values.mapNotNullTo(groups) { b -> b.group?.takeIf { it in multi } }
+        groups.forEach { Scheduler.stopGroup(context, it) }
+        jobIds.filter { groupOf[it] == null }.forEach { SyncState.stop(it) }
     }
 
     /** The "Removals waiting" notification's button: this sync follows its source's new versions from now on. */

@@ -4994,6 +4994,7 @@
     <string name="resume_on">Continuar sozinha</string>
     <string name="resume_preview">O YouTube permite cerca de 100 buscas por dia. Depois desta execução, o Trackhop continua sozinho todos os dias até terminar a cópia.</string>
     <string name="schedule_offer_body_resume">A cópia de “%1$s” continua sozinha até terminar. Depois, o Trackhop pode executá-la de novo em segundo plano, para que as músicas novas cheguem sem você abrir o app. Você pode mudar ou parar quando quiser.</string>
+    <string name="account_plain">Sem criptografia: o armazenamento seguro deste telefone não abriu</string>
     <string name="community_desc">Relate um problema sem conta: o relatório técnico só vai para o desenvolvedor quando você aprova, e antes você lê.</string>
     <string name="community_official">Oficial</string>
     <string name="community_what">O que é enviado</string>
@@ -5209,4 +5210,11 @@
     <string name="rules_note_watched">“%1$s” não diz quando as músicas foram adicionadas. O Trackhop a observa desde %2$s: as que já estavam lá só podem ser avaliadas por data a partir de %3$s.</string>
     <string name="rules_error_chain">A sincronização “%2$s” copia o destino de volta para “%1$s”, que estas regras leem: cada execução alimentaria a si mesma. Escolha outro destino ou mude essa sincronização.</string>
     <string name="rules_send_note">Cria uma sincronização diária: as músicas novas que passam nas regras são adicionadas lá, e as que não passam mais são removidas.</string>
+    <string name="unplayable_at_end">As novas versões estão no fim da playlist.</string>
+    <string name="unplayable_at_end_quota">As novas versões estão no fim da playlist: no %1$s cada movimento usa parte da cota diária.</string>
+    <string name="unplayable_undone_at_end">Estão no fim da playlist.</string>
+    <string name="likes_list_note">As músicas que você curtiu no %1$s</string>
+    <string name="likes_lookalike_note">Uma playlist comum, não as músicas que você curtiu no %1$s</string>
+    <string name="likes_remove_confirm">Descurtir as músicas escolhidas no %2$s (%1$d)? Elas saem de “%3$s”.</string>
+    <string name="removal_still_listed">o %1$s ainda os mostra</string>
 </resources>

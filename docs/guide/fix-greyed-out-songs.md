@@ -41,7 +41,7 @@ that became private or were deleted).
 6. Decide entry by entry: accept the proposal, open it to **search another version** or paste a
    link, **Remove only**, or **Skip**.
 7. Tap **Apply** and confirm. Each replacement is added and each dead entry removed; where the
-   service can move tracks (Spotify, YouTube Music, Deezer) the replacement takes the old entry's
+   service can move tracks (Spotify, YouTube Music, TIDAL, Deezer) the replacement takes the old entry's
    place in the playlist.
 
 Nothing changes before you tap Apply. Afterwards, **Undo last fix** puts the playlist back exactly

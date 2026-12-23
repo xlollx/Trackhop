@@ -308,6 +308,11 @@ class KeyStepsFlowTest : FlowTest() {
         waitText(s(R.string.setup_clear))
         assertFalse(exists(s(R.string.key_premium_title)))
         assertFalse(exists(stepOf(1)))
+        // The steps' own check here too: an address with no id in it is said under the field, and the key saved stays.
+        type(R.string.setup_field_client_id, "https://developer.spotify.com/dashboard")
+        click(s(R.string.setup_save))
+        waitText(s(R.string.key_id_wrong))
+        assertEquals("saved-before", store.data.settings.clientIds[spotify])
     }
 
     @Test

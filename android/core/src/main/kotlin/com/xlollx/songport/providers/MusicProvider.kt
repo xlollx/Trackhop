@@ -38,6 +38,8 @@ interface MusicProvider {
      * no change of visibility there, as the service keeps it; everything else treats it as listed.
      */
     fun isLikes(playlistId: String?): Boolean = playlistId == LIKED_ID
+    /** True where the liked songs are one of the service's playlists ([isLikes]), not [LIKED_ID]: another one may bear their name (see [LikesList]). */
+    val likesArePlaylist: Boolean get() = false
     /** Album salvati (id speciale ALBUMS_ID) e artisti seguiti (ARTISTS_ID), in lettura e scrittura. */
     val supportsAlbums: Boolean get() = false
     val supportsArtists: Boolean get() = false
@@ -163,6 +165,8 @@ interface MusicProvider {
      * listing that lacks a song just added.
      */
     val reorderWritesWhole: Boolean get() = false
+    /** True where every move takes a good part of a daily limit (YouTube, 50 units each): a tool then leaves its tracks at the end, and says so. */
+    val movesCostQuota: Boolean get() = false
     /** [current] as the playlist lists it now, [ordered] the same tracks in the wanted order (ids and item ids as listed). */
     suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {}
 
@@ -584,7 +588,8 @@ interface MusicProvider {
      * that lists by the second of saving (Spotify's liked songs) then saves one track a second, in
      * order. Without it, the same tracks go in batches at full speed, in no guaranteed order. The
      * engine also moves a target into the source's order inside it ([reorderTracks]): the services
-     * whose moves cost (TIDAL, YouTube) move only then, never for another tool.
+     * whose moves cost (TIDAL one request each, YouTube quota) move only then. "Unplayable tracks" asks
+     * for its few moves inside it too, but not where they cost quota ([movesCostQuota]).
      */
     object OrderedAdds : kotlin.coroutines.CoroutineContext.Element {
         object Key : kotlin.coroutines.CoroutineContext.Key<OrderedAdds>

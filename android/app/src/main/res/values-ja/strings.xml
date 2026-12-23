@@ -4831,6 +4831,7 @@
     <string name="resume_on">自動で続行する</string>
     <string name="resume_preview">YouTubeで検索できるのは1日約100回です。この実行の後、Trackhopはコピーが終わるまで毎日自動で続行します。</string>
     <string name="schedule_offer_body_resume">「%1$s」のコピーは終わるまで自動で続きます。その後はTrackhopがバックグラウンドで再実行し、アプリを開かなくても新しい曲を反映できます。いつでも変更や停止ができます。</string>
+    <string name="account_plain">暗号化されていません: この端末の安全な保存領域を開けませんでした</string>
     <string name="community_desc">アカウントなしで問題を報告できます。技術レポートは、あなたが承認したときだけ開発者に送られ、その前に内容を読めます。</string>
     <string name="community_official">公式</string>
     <string name="community_what">送信される内容</string>
@@ -5046,4 +5047,11 @@
     <string name="rules_note_watched">「%1$s」は曲の追加日を示しません。Trackhop は %2$s から記録しているため、その時点ですでにあった曲は %3$s 以降でないと日付で判断できません。</string>
     <string name="rules_error_chain">同期「%2$s」が、このルールが読み取る「%1$s」に同期先の曲を戻しています。実行のたびに自分の結果を読み込むことになるため、別の同期先を選ぶか、その同期を変更してください。</string>
     <string name="rules_send_note">毎日実行される同期を作成します。ルールに合う新しい曲が追加され、合わなくなった曲は削除されます。</string>
+    <string name="unplayable_at_end">新しいバージョンはプレイリストの最後にあります。</string>
+    <string name="unplayable_at_end_quota">新しいバージョンはプレイリストの最後にあります。%1$s では並べ替えのたびに毎日の割り当て量を消費するためです。</string>
+    <string name="unplayable_undone_at_end">プレイリストの最後にあります。</string>
+    <string name="likes_list_note">%1$s で「いいね」した曲</string>
+    <string name="likes_lookalike_note">普通のプレイリストです。%1$s で「いいね」した曲の一覧ではありません</string>
+    <string name="likes_remove_confirm">%2$s で選んだ曲（%1$d）の「いいね」を外しますか？「%3$s」からも消えます。</string>
+    <string name="removal_still_listed">%1$s にはまだ表示されています</string>
 </resources>

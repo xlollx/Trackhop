@@ -56,6 +56,8 @@ object NwayHistory {
             notAdded = batch.flatMap { it.notAdded },
             rejected = batch.fold(emptyMap<String, String>()) { all, r -> all + r.rejected },
             error = failed?.error, netError = failed?.netError,
+            // Stopped whole: also when what ran before the stop went well.
+            stopped = batch.any { it.stopped },
         )
     }
 

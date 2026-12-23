@@ -63,6 +63,7 @@ internal object ApiDocs {
         Call("GET", "/multi/{multi}", "Multi syncs", "One multi sync, as in the list."),
         Call("DELETE", "/multi/{multi}", "Multi syncs", "Delete a multi sync and its syncs (every playlist stays as it is)."),
         Call("POST", "/multi/{multi}/run", "Multi syncs", "Sync now, as one run: every two-way playlist's changes first, then the targets, up to three at once, never two on one service."),
+        Call("POST", "/multi/{multi}/stop", "Multi syncs", "Stop its run whole: the targets at work stop as a single sync does (what is written stays) and the ones that wait do not start; in the history these are stopped, not failed. The next run, by hand or by the schedule, goes on as usual. 409 when it is not running. POST /syncs/{sync}/stop stops one of its syncs only."),
         Call("POST", "/multi/{multi}/targets", "Multi syncs", "Add a target: a playlist of yours, or a new one named after the multi sync without playlist.", body = "{\"service\", \"playlist\"?, \"way\"?}"),
         Call("PATCH", "/multi/{multi}/targets/{target}", "Multi syncs", "Change how a target follows (its syncId as {target}), or make it the source (the old source stays as a two-way target).", body = "{\"way\": \"exact\" | \"keep\" | \"two_way\"} | {\"source\": true}"),
         Call("DELETE", "/multi/{multi}/targets/{target}", "Multi syncs", "Remove a target (its syncId as {target}); its playlist stays as it is."),

@@ -4994,6 +4994,7 @@
     <string name="resume_on">Continuar sola</string>
     <string name="resume_preview">YouTube permite unas 100 búsquedas al día. Después de esta ejecución, Trackhop continúa solo cada día hasta terminar la copia.</string>
     <string name="schedule_offer_body_resume">La copia de «%1$s» continúa sola hasta terminar. Después, Trackhop puede volver a ejecutarla en segundo plano, para que las canciones nuevas lleguen sin abrir la app. Puedes cambiarlo o detenerlo cuando quieras.</string>
+    <string name="account_plain">Sin cifrar: el almacenamiento seguro de este teléfono no se abrió</string>
     <string name="community_desc">Informa de un problema sin cuenta: el informe técnico va al desarrollador solo cuando lo apruebas, y antes lo lees.</string>
     <string name="community_official">Oficial</string>
     <string name="community_what">Qué se envía</string>
@@ -5209,4 +5210,11 @@
     <string name="rules_note_watched">“%1$s” no dice cuándo se añadieron sus canciones. Trackhop la observa desde %2$s: las que ya estaban entonces solo se pueden juzgar por fecha a partir de %3$s.</string>
     <string name="rules_error_chain">La sincronización “%2$s” copia el destino de vuelta en “%1$s”, que estas reglas leen: cada ejecución se alimentaría a sí misma. Elige otro destino o cambia esa sincronización.</string>
     <string name="rules_send_note">Crea una sincronización diaria: allí se añaden las canciones nuevas que cumplen las reglas y se quitan las que ya no las cumplen.</string>
+    <string name="unplayable_at_end">Las versiones nuevas están al final de la playlist.</string>
+    <string name="unplayable_at_end_quota">Las versiones nuevas están al final de la playlist: en %1$s cada movimiento usa parte de la cuota diaria.</string>
+    <string name="unplayable_undone_at_end">Están al final de la playlist.</string>
+    <string name="likes_list_note">Las canciones que te gustan en %1$s</string>
+    <string name="likes_lookalike_note">Una playlist normal, no las canciones que te gustan en %1$s</string>
+    <string name="likes_remove_confirm">¿Quitar el «Me gusta» a las canciones elegidas en %2$s (%1$d)? Saldrán de «%3$s».</string>
+    <string name="removal_still_listed">%1$s todavía los muestra</string>
 </resources>

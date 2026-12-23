@@ -5307,6 +5307,7 @@
     <string name="resume_on">Kontynuuj samodzielnie</string>
     <string name="resume_preview">YouTube pozwala na około 100 wyszukiwań dziennie. Po tym uruchomieniu Trackhop sam kontynuuje każdego dnia, aż kopia będzie gotowa.</string>
     <string name="schedule_offer_body_resume">Kopia „%1$s” jest kontynuowana samodzielnie, aż będzie gotowa. Potem Trackhop może uruchamiać ją ponownie w tle, aby nowe utwory pojawiały się bez otwierania aplikacji. Możesz to zmienić lub zatrzymać w każdej chwili.</string>
+    <string name="account_plain">Bez szyfrowania: bezpieczna pamięć tego telefonu się nie otworzyła</string>
     <string name="community_desc">Zgłoś problem bez konta: raport techniczny trafia do autora aplikacji tylko wtedy, gdy go zatwierdzisz, a przedtem możesz go przeczytać.</string>
     <string name="community_official">Oficjalna</string>
     <string name="community_what">Co jest wysyłane</string>
@@ -5522,4 +5523,11 @@
     <string name="rules_note_watched">„%1$s” nie mówi, kiedy dodano utwory. Trackhop obserwuje ją od %2$s: utwory, które już tam były, można ocenić według daty dopiero od %3$s.</string>
     <string name="rules_error_chain">Synchronizacja „%2$s” kopiuje cel z powrotem do „%1$s”, którą te reguły czytają: każde uruchomienie karmiłoby samo siebie. Wybierz inny cel albo zmień tę synchronizację.</string>
     <string name="rules_send_note">Tworzy codzienną synchronizację: nowe utwory zgodne z regułami są tam dodawane, a te, które już nie pasują, usuwane.</string>
+    <string name="unplayable_at_end">Nowe wersje są na końcu playlisty.</string>
+    <string name="unplayable_at_end_quota">Nowe wersje są na końcu playlisty: w %1$s każde przesunięcie zużywa część dziennego limitu.</string>
+    <string name="unplayable_undone_at_end">Są na końcu playlisty.</string>
+    <string name="likes_list_note">Utwory, które lubisz w %1$s</string>
+    <string name="likes_lookalike_note">Zwykła playlista, a nie utwory, które lubisz w %1$s</string>
+    <string name="likes_remove_confirm">Cofnąć polubienie wybranych utworów w %2$s (%1$d)? Znikną z „%3$s”.</string>
+    <string name="removal_still_listed">%1$s nadal je pokazuje</string>
 </resources>
