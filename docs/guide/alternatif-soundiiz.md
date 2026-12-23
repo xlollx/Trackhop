@@ -53,7 +53,7 @@ detail terbaru.
    sinkronisasi dijalankan. Untuk seluruh koleksi sekaligus: **Tools → Transfer many playlists**.
    Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di **Playlists**, centang
    playlist-nya, pilih tujuannya, lalu tekan **Copy**.
-   Lagu yang disukai, album, dan artis masing-masing memerlukan sinkronisasi sendiri.
+   Lagu yang disukai, album, dan artis masing-masing memerlukan sinkronisasi sendiri, jika kedua layanan mendukungnya (Apple Music tidak menerima artis).
 4. Periksa **review** untuk melihat beberapa lagu yang tidak tersedia di layanan tujuan: Trackhop
    menyarankan pengganti. Hasil meragukan yang sudah ditambahkan juga tercantum di sana untuk Anda periksa.
 
