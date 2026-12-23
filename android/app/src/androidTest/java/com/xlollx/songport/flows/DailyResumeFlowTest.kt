@@ -14,6 +14,7 @@ import com.xlollx.songport.sync.DailyResume
 import com.xlollx.songport.sync.QuotaMeter
 import com.xlollx.songport.sync.ScheduleOffer
 import com.xlollx.songport.sync.Scheduler
+import com.xlollx.songport.sync.SyncState
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -112,7 +113,8 @@ class DailyResumeFlowTest : FlowTest() {
     fun aSyncStoppedBeforeThisVersion() {
         for (lang in listOf("en", "it")) {
             setLocale(lang)
-            seed(report())
+            // The note 2.4.6 wrote when it was the limit of the day.
+            seed(report().copy(notes = listOf("100 of 250 tracks searched, then YouTube's daily limit was used up (set by Google, not by Trackhop).")))
             Scheduler.applyAll(app)
             launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
             waitText(s(R.string.resume_on))
@@ -122,5 +124,36 @@ class DailyResumeFlowTest : FlowTest() {
         click(s(R.string.resume_on))
         waitText(s(R.string.resume_pill))
         assertTrue(DailyResume.active(store.data, "road") != null)
+    }
+
+    /** The sync is edited while it goes on after the limit: that run comes to its end. It was cancelled there, half done and without a word. */
+    @Test
+    fun anEditWhileItGoesOnDoesNotCutItOff() {
+        FakeWorld.playlists["youtube"] = mutableListOf(FakeWorld.FakePlaylist("PLroad", "Road Trip", mutableListOf()))
+        val hold = kotlinx.coroutines.CompletableDeferred<Unit>()
+        FakeWorld.hold = hold
+        try {
+            // Renewed two hours ago: it goes on now.
+            seed(report().copy(dailyStop = DailyStop("youtube", System.currentTimeMillis() - 2 * 3_600_000L)))
+            Scheduler.applyResumes(app)
+            waitFor("it goes on, reading its source", 30_000) { "road" in SyncState.running.value && FakeWorld.heldReads.get() >= 1 }
+            store.update { d -> d.copy(jobs = d.jobs.map { it.copy(name = "Road Trip, edited") }) }
+            Scheduler.apply(app, store.job("road")!!)
+            Scheduler.setResume(app, listOf("road"), false)
+            val end = System.currentTimeMillis() + 3_000
+            while (System.currentTimeMillis() < end) {
+                assertTrue("still at work: ${waiting().map { it.state }}", waiting().any { it.state == WorkInfo.State.RUNNING } && "road" in SyncState.running.value)
+                Thread.sleep(200)
+            }
+            hold.complete(Unit)
+            waitFor("its report", 60_000) { "road" !in SyncState.running.value && store.data.reports.any { it.id != "r-road" && it.jobId == "road" } }
+            val r = store.data.reports.first { it.id != "r-road" }
+            assertTrue("${r.error}", r.ok)
+            assertEquals(8, FakeWorld.playlist("youtube", "Road Trip")!!.tracks.size)
+        } finally {
+            hold.complete(Unit)
+            FakeWorld.hold = null
+            runCatching { waitFor("sync finished", 60_000) { SyncState.running.value.isEmpty() } }
+        }
     }
 }
