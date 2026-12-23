@@ -144,4 +144,41 @@ class SyncStateTest {
         }
         assertFalse(id in SyncState.paused.value || id in SyncState.stopping.value || id in SyncState.parked.value)
     }
+
+    /** A Pause or a Stop tapped on the notification as the run ends arrives after it: it was for that run, never for the next one (tonight's, by its schedule). */
+    @Test fun whatIsAskedAfterTheEndDoesNotReachTheNextRun() {
+        val id = "late"
+        for (next in listOf({ SyncState.start(id, scheduled = true) }, { SyncState.batchStart("late-b", "g", listOf(id)); assertTrue(SyncState.startInBatch("late-b", id)) })) {
+            try {
+                SyncState.start(id)
+                SyncState.finish(id)
+                SyncState.pause(id)
+                SyncState.stop(id)
+                next()
+                assertEquals(SyncState.Run.RUNNING, SyncState.run(id))
+                SyncState.checkpoint(env, id)
+            } finally {
+                SyncState.finish(id); SyncState.batchEnd("late-b")
+            }
+        }
+    }
+
+    /** The next run starts while the end of the last is still being written down: a Pause asked of the new one stays. */
+    @Test fun theEndOfOneRunNeverTakesThePauseOfTheNext() {
+        val id = "again"
+        var lost = 0
+        repeat(20_000) {
+            SyncState.start(id)
+            val next = thread {
+                while (id in SyncState.running.value) Thread.onSpinWait()
+                SyncState.start(id)
+                SyncState.pause(id)
+            }
+            SyncState.finish(id)
+            next.join()
+            if (!SyncState.isPaused(id)) lost++
+            SyncState.finish(id)
+        }
+        assertEquals(0, lost)
+    }
 }

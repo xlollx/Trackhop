@@ -181,6 +181,8 @@ object SyncState {
     fun resume(jobId: String) { _paused.update { it - jobId } }
     // A paused sync stays shown as paused until it actually stops: checkpoint() lets a stop through a pause.
     fun stop(jobId: String) { _stopping.update { it + jobId } }
+    fun pauseGroup(group: String, jobIds: Collection<String>) = jobIds.filter { it in _running.value }.forEach { pause(it) }
+    fun resumeGroup(group: String, jobIds: Collection<String>) = jobIds.forEach { resume(it) }
     fun isPaused(jobId: String) = jobId in _paused.value
 
     /**

@@ -90,6 +90,8 @@ object DailyResume {
     private fun stoppedBy(r: SyncReport, job: SyncJob): String? =
         r.dailyStop?.service ?: YOUTUBE.takeIf { r.searchInterrupted && connector(job.target.provider) == YOUTUBE }
 
+    internal fun saysDailyLimit(note: String): Boolean = "YouTube" in note && "Google" in note
+
     /** The plans once [report] is in [d]: made, moved to the next day, or gone with the copy done. */
     fun after(d: StoreData, report: SyncReport): Map<String, Plan> {
         val plans = d.dailyResume

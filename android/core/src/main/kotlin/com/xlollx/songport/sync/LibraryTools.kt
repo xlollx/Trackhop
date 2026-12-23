@@ -207,8 +207,21 @@ object LibraryTools {
         return Unplayable.proposal(entry, candidates, policy)
     }
 
-    /** [atEnd]: the replacements are at the end of the playlist, not where the dead entries were. */
-    data class UnplayableResult(val replaced: Int, val removed: Int, val fix: UnplayableFix?, val atEnd: Boolean = false)
+    /**
+     * [atEnd]: the replacements are at the end of the playlist, not where the dead entries were.
+     * When the service did not take it all, [why] is its answer, and what was asked is in one of three:
+     * [left], not touched because it had stopped (a limit, no network): the same choice can be applied again;
+     * [refused], whose new version it does not take: to be chosen again; [stays], whose new version is in
+     * while the old entry could not be taken out: only that is left to do, never the add again.
+     */
+    data class UnplayableResult(
+        val replaced: Int, val removed: Int, val fix: UnplayableFix?, val atEnd: Boolean = false,
+        val left: List<UnplayableEntry> = emptyList(), val refused: List<UnplayableEntry> = emptyList(), val stays: List<UnplayableEntry> = emptyList(),
+        val why: Exception? = null,
+    ) {
+        /** How many of the entries asked are still to do. */
+        val toDo: Int get() = left.size + refused.size + stays.size
+    }
 
     /**
      * Applies the decisions: each replacement is added, each dead entry removed (where the service
