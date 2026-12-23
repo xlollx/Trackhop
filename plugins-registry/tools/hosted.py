@@ -7,11 +7,15 @@ A plugin in plugins/ whose address is https://xlollx.github.io/trackhop-plugins/
 <data>/<name>, made by a generator (docs/hosted-plugins.md). This writes <out>/data/<name>: the plugin's manifest and
 the playlists. Exit code 1, and nothing to publish, when a playlist is missing, empty or not as the contract says:
 the site as it is stays up.
+
+What is in <data> is not trusted: it comes from a branch that a workflow writes and nothing protects. A path is made
+of plain names only, no link in the folder is followed, and nothing is written outside <out>/data/<name>.
 """
 import argparse
 import datetime
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,6 +27,12 @@ import conformance  # noqa: E402
 
 PREFIX = conformance.HOSTED + 'data/'
 OLD_DAYS = 35
+NAME = re.compile(r'[A-Za-z0-9._~-]{1,205}')  # an id of at most 200 characters, and .json
+
+
+def plain(name):
+    """Whether [name] is a file's name and nothing else, in a folder and in an address."""
+    return isinstance(name, str) and NAME.fullmatch(name) is not None and name.strip('.') != ''
 
 
 class Files(conformance.Plugin):
@@ -31,13 +41,22 @@ class Files(conformance.Plugin):
     def __init__(self, folder, manifest):
         super().__init__('')
         self.folder = folder
+        # Where the folder is when no part of it is a link.
+        self.real = os.path.join(os.path.realpath(os.path.dirname(folder)), os.path.basename(folder))
         self.taken = {'manifest.json': (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode('utf-8')}
 
     def read(self, path, body):
         if path not in self.taken:
+            parts = path.split('/')
+            if not all(map(plain, parts)):
+                self.problem('%s: not a plain path' % path)
+                return None
+            file = os.path.join(self.folder, *parts)
+            if os.path.realpath(file) != os.path.join(self.real, *parts):
+                self.problem('%s: a link, not a file of the folder' % path)
+                return None
             try:
-                # Of a playlist's id only the characters of a file name: '%2F' and the like stay as they are.
-                with open(os.path.join(self.folder, *path.split('/')), 'rb') as f:
+                with open(file, 'rb') as f:
                     self.taken[path] = f.read(conformance.MAX_ANSWER + 1)
             except OSError:
                 self.problem('%s: missing (has the Data workflow run?)' % path)
@@ -52,6 +71,9 @@ class Files(conformance.Plugin):
         if not playlists:
             self.problem('playlists.json: no playlist')
         for p in playlists:
+            if not plain(p['id']) or len(p['id']) > 200:
+                self.problem('playlists.json: the id %.80r is not a file name' % p['id'])
+                continue
             path = 'playlist/%s.json' % p['id']
             answer = self.call(path)
             if answer is None:

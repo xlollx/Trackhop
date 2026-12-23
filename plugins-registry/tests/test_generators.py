@@ -84,8 +84,34 @@ class Folders(unittest.TestCase):
         self.assertFalse(f.put('a', 'A', None, [song(1)]))
         self.assertEqual({}, f.playlists)
 
+    def test_what_is_in_the_folder_is_not_trusted(self):
+        self.first()
+        path = os.path.join(self.dir, 'playlists.json')
+        with open(path, encoding='utf-8') as f:
+            good = json.load(f)
+        strange = [dict(good['playlists'][0], id=i) for i in ('../../x', 'a\n', 5, None, ['a'])] + ['a', None, 7]
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(dict(good, playlists=strange + good['playlists']), f)
+        self.assertEqual(['a'], list(self.folder().playlists))
+        for other in ([], 'x', {'playlists': 5}, {'playlists': {'a': 1}}):
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump(other, f)
+            self.assertEqual([], list(self.folder().playlists))
+
+    def test_a_link_in_the_folder_stops_it(self):
+        self.first()
+        for name in ('playlist', 'playlists.json', os.path.join('playlist', 'a.json')):
+            with self.subTest(name), tempfile.TemporaryDirectory() as other:
+                path = os.path.join(self.dir, name)
+                shutil.move(path, os.path.join(other, 'x'))
+                os.symlink(os.path.join(other, 'x'), path)
+                with self.assertRaisesRegex(ValueError, 'a link'):
+                    self.folder()
+                os.remove(path)
+                shutil.move(os.path.join(other, 'x'), path)
+
     def test_an_id_is_never_a_path(self):
-        for bad in ('../x', 'a/b', '', 'A', '.hidden'):
+        for bad in ('../x', 'a/b', '', 'A', '.hidden', 'a\n'):
             with self.subTest(bad), self.assertRaises(ValueError):
                 self.folder().put(bad, 'A', None, [song(i) for i in range(20)])
 

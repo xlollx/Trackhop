@@ -6,6 +6,7 @@ as docs/contract.md says. The rules this file keeps, so that each generator does
 - a playlist is written whole or not at all, and never replaced by an empty one, by one much shorter or by one
   with most of its songs changed: the last good file stays (`Folder.put`);
 - a playlist once offered stays offered, whatever happens to its source;
+- what is in the folder from last time is not trusted: no link is followed, no id is a path;
 - files are the same, byte by byte, when the songs are the same.
 """
 import datetime
@@ -18,7 +19,7 @@ import urllib.error
 import urllib.request
 
 MAX_ANSWER = 30_000_000
-PLAYLIST_ID = re.compile(r'^[a-z0-9][a-z0-9-]{0,99}$')
+PLAYLIST_ID = re.compile(r'[a-z0-9][a-z0-9-]{0,99}')
 MAX_FILE = 1_900_000   # Trackhop reads 2 MB
 MAX_TRACKS = 5000      # in one answer
 
@@ -107,23 +108,34 @@ class Folder:
 
     def __init__(self, path, log=print):
         self.path, self.log = path, log
-        old = _read(os.path.join(path, 'playlists.json')) or {}
+        for where, folders, files in os.walk(path):
+            for f in [where] + [os.path.join(where, n) for n in folders + files]:
+                if os.path.islink(f):
+                    raise ValueError('%s is a link: nothing here makes one' % f)
+        old = _read(os.path.join(path, 'playlists.json'))
+        old = old if isinstance(old, dict) else {}
         self.updated = old.get('updated')
         # The last good playlists, by id: those whose file is still there and has songs.
         self.playlists = {}
-        for p in old.get('playlists', []):
-            if self.tracks(p.get('id', '')):
+        offered = old.get('playlists')
+        for p in offered if isinstance(offered, list) else []:
+            if isinstance(p, dict) and self.tracks(p.get('id')):
                 self.playlists[p['id']] = p
         self.written = 0
 
+    @staticmethod
+    def _id(pid):
+        return isinstance(pid, str) and PLAYLIST_ID.fullmatch(pid) is not None
+
     def _file(self, pid):
-        if not PLAYLIST_ID.match(pid):
+        if not self._id(pid):
             raise ValueError('not an id for a file: %r' % pid)
         return os.path.join(self.path, 'playlist', pid + '.json')
 
     def tracks(self, pid):
         """The songs of a playlist as the last good file has them ([] when there is none)."""
-        return (_read(self._file(pid)) or {}).get('tracks') or [] if PLAYLIST_ID.match(pid) else []
+        page = _read(self._file(pid)) if self._id(pid) else None
+        return page.get('tracks') or [] if isinstance(page, dict) else []
 
     def put(self, pid, name, description, tracks, at_least=10, may_lose=0.25):
         """

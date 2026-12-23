@@ -40,9 +40,11 @@ fields of the same item, and a list goes by the number of Wikipedia pages, which
 ## Who can sign
 
 - The key is the secret `REGISTRY_SIGNING_KEY`. Only the `sign` job of [publish.yml](../.github/workflows/publish.yml) reads
-  it. That job checks out nothing and installs nothing: it runs `openssl` on the two files the job before it made.
-- **The build is trusted.** The key signs whatever `build` made from `main`: somebody who can change `main`, or the pinned
-  packages in `tools/requirements.txt`, gets a signed list without ever seeing the key.
+  it, in one step that runs `openssl` and nothing else.
+- **What is signed is made in that job, from `main`**: it takes the commit, puts the manifests of `plugins/` together with
+  Python's standard library, and signs the result. It installs nothing, and signs nothing that another job made: not the
+  playlists of the plugins hosted here, not a list. The job before it checks the same manifests, and stops it when one is wrong.
+- **`main` is trusted.** Somebody who can change it gets a signed list without ever seeing the key.
 - **A repository secret can be read by any workflow in any branch of this repository**, so by everybody with write access.
   Today that is the owner alone. The job asks for the environment `signing`: with the secret moved there, and the
   environment limited to `main`, a branch can no longer reach it. Until both are done in the settings, the environment
@@ -51,10 +53,11 @@ fields of the same item, and a list goes by the number of Wikipedia pages, which
 - The deploy to Pages needs no key. Somebody who could publish other files there without the key would get them refused by every
   Trackhop: the lists by their signature. They could serve an old signed list again (refused by those who have a newer one,
   and good for adding plugins for 10 days only) or nothing at all.
-
 - The `keep` job of [data.yml](../.github/workflows/data.yml) has a token that can write to this repository, for the branch `data`. It runs no
-  code of the repository, and the protection of `main` holds for it too. What is on `data` is checked for form before it is published, not for truth, and it is
-  never run.
+  code of the repository, and the protection of `main` holds for it too.
+- **The branch `data` is protected by nothing**, so nothing in it is trusted: not the ids, which must be plain file names, and no
+  link is followed ([hosted.py](../tools/hosted.py), [static_plugin.py](../generators/static_plugin.py)). Somebody who can write that branch
+  and not `main` can change the songs of the playlists hosted here, and nothing else: not the list, not another plugin.
 
 ## What the checks do not do
 

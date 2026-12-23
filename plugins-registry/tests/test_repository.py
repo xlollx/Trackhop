@@ -68,7 +68,7 @@ class Workflows(unittest.TestCase):
                 for script in re.findall(r'(?m)^( +)(?:- )?run: \|\n((?:\1  .*\n|\n)+)', text) + [('', s) for s in re.findall(r'run: ([^|\n].*)', text)]:
                     self.assertNotIn('${{', script[1])
 
-    def test_only_the_job_without_code_sees_the_key(self):
+    def test_the_key_signs_only_what_its_job_made_from_main(self):
         for path in self.FILES:
             text = read(path)
             secrets = set(re.findall(r'secrets\.(\w+)', text))
@@ -78,8 +78,25 @@ class Workflows(unittest.TestCase):
             self.assertEqual({'REGISTRY_SIGNING_KEY'}, secrets)
             sign = re.search(r'(?ms)^  sign:$.*?(?=^  \w+:$)', text).group(0)
             self.assertEqual(text.count('secrets.'), sign.count('secrets.'))
-            for no in ('checkout', 'pip install', 'python'):
-                self.assertNotIn(no, sign)
+            steps = re.split(r'(?m)^      - ', sign)[1:]
+            # The key is in the environment of one step, which runs no code of the repository and nothing installed.
+            keyed = [s for s in steps if 'secrets.' in s]
+            self.assertEqual(1, len(keyed))
+            for no in ('python', 'tools/', 'uses:'):
+                self.assertNotIn(no, keyed[0])
+            self.assertNotRegex(sign, r'\bpip3?\b', 'nothing is installed where the key is')
+            # The lists are made here, from the commit of main this run is for, and nothing taken from another job is signed.
+            self.assertEqual(1, sign.count('uses: actions/checkout@'))
+            self.assertNotIn('ref:', sign)
+            made = next(i for i, s in enumerate(steps) if 'build_index.py --checked --out dist' in s)
+            taken = next(i for i, s in enumerate(steps) if 'actions/download-artifact@' in s)
+            self.assertIn('path: hosted\n', steps[taken])
+            copied = [i for i, s in enumerate(steps) if 'hosted/' in s]
+            self.assertEqual([re.findall(r'hosted/\S*', steps[i]) for i in copied], [['hosted/data']], 'only the plugins\' own folder')
+            self.assertLess(max(taken, *copied), made, 'the lists last, over whatever is there')
+            self.assertLess(made, steps.index(keyed[0]))
+            build = re.search(r'(?ms)^  build:$.*?(?=^  \w+:$)', text).group(0)
+            self.assertLess(build.index('tools/hosted.py'), build.index('tools/build_index.py'))
 
 
 class Table(unittest.TestCase):
