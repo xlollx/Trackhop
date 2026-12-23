@@ -16,7 +16,10 @@ abierto, no requiere una cuenta de Trackhop ni limita el número de canciones.
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) en Android 8.0 o posterior (también en
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
-- Una suscripción a Apple Music y una cuenta de Spotify (gratuita o Premium).
+- Una suscripción a Apple Music y una cuenta de Spotify.
+  Una cuenta gratuita de Spotify basta en la app de Android: la de GitHub o F-Droid tal cual, la de Google
+  Play o AppGallery añadiendo [Trackhop Bridge](google-play-version), que es gratis. Si no, necesitas tu
+  propia clave de Spotify, que Spotify solo da a cuentas Premium.
 
 ## Paso a paso
 

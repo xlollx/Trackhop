@@ -48,8 +48,9 @@ funzionare quando Spotify cambia il player. TIDAL si raggiunge dalla sua interfa
 5. Apri la **revisione**: lì trovi, con dei suggerimenti, i brani che TIDAL non ha e quelli su cui Trackhop
    non era sicuro. La tua scelta viene ricordata.
 
-*Trasferisci molte playlist* è nell'app Android. Per una sola playlist, e su Desktop e Docker, crea invece una
-sync: *Nuova sync*, Spotify come origine, TIDAL come destinazione e una nuova playlist. L'**anteprima** mostra
+*Trasferisci molte playlist* è nell'app Android. Su Desktop e Docker apri Spotify in *Playlists*, spunta le
+playlist e premi *Copy*; per brani preferiti, album e artisti serve una sync ciascuno. Anche per una sola playlist
+crea una sync: *Nuova sync*, Spotify come origine, TIDAL come destinazione e una nuova playlist. L'**anteprima** mostra
 che cosa verrà aggiunto prima di scrivere qualsiasi cosa.
 
 ## Tenere Spotify e TIDAL al passo

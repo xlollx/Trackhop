@@ -50,6 +50,8 @@ trang đó để biết thông tin mới nhất.
 2. Kết nối hai dịch vụ trong **Accounts**.
 3. **Syncs → New sync**: chọn danh sách phát nguồn và đích, rồi chọn tần suất chạy. Để chuyển toàn
    bộ thư viện cùng lúc: **Tools → Transfer many playlists**.
+   Mục này có trong ứng dụng Android; trên Desktop và Docker, hãy mở dịch vụ trong **Playlists**, đánh dấu
+   các danh sách phát rồi nhấn **Copy**.
 4. Kiểm tra **review** để xem một số ít bài hát mà dịch vụ đích không có: Trackhop sẽ đề xuất bài
    thay thế và không bao giờ tự ý thêm bài ngẫu nhiên.
 
@@ -66,6 +68,7 @@ gói trả phí và không có tính năng nào bị khóa sau tường phí. Kh
 [Trackhop Desktop](desktop) có các chức năng của ứng dụng điện thoại, ngoại trừ Apple Music và Amazon Music;
 trên máy chủ tại nhà, [Docker](docker) giúp các lượt đồng bộ của bạn chạy suốt ngày đêm và trang của
 ứng dụng có thể được thêm vào màn hình chính của iPhone.
+Trên Desktop và Docker, Spotify cần khóa của riêng bạn, và Spotify chỉ cấp khóa cho tài khoản Premium.
 
 **Tôi có thể tiếp tục dùng Soundiiz không?** Tất nhiên: Trackhop làm việc trực tiếp với chính các danh
 sách phát, bất kể chúng được chuyển đến đó bằng cách nào.

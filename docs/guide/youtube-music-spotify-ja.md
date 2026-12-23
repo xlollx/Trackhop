@@ -16,7 +16,8 @@ Trackhop は、YouTube Music のプレイリストや「お気に入りの曲」
 
 - Android 8.0 以降で使える [Trackhop](https://github.com/xlollx/Trackhop/releases/latest)（[F-Droid](https://f-droid.org/packages/com.xlollx.songport/) でも入手可能）、
   Windows、macOS、Linux 向けの [Trackhop Desktop](desktop)、または [Docker サーバー](docker)。
-- YouTube Music 用の Google アカウントと、Spotify アカウント（無料または Premium）。
+- YouTube Music 用の Google アカウントと、Spotify アカウント。
+  Android アプリなら Spotify は無料アカウントで使えます（GitHub 版と F-Droid 版はそのまま、Google Play 版と AppGallery 版は無料の [Trackhop Bridge](google-play-version) を追加）。それ以外では自分の Spotify キーが必要で、キーは Premium アカウントにのみ発行されます。
 
 ## 手順
 
@@ -24,6 +25,7 @@ Trackhop は、YouTube Music のプレイリストや「お気に入りの曲」
 2. **Spotify を接続**します。
 3. **1 つのプレイリスト：** *同期 → 新しい同期* で、同期元に *YouTube Music* とプレイリスト（または *お気に入りの曲*）、
    同期先に *Spotify* と *新しいプレイリストを作成* を選びます。**まとめて転送：** *ツール → 複数のプレイリストを転送* を使います。
+   これは Android アプリの機能です。Desktop と Docker では、*Playlists* でサービスを開き、プレイリストにチェックを入れて *Copy* を押します。
 4. **プレビュー**を確認して実行し、Spotify で見つからなかった曲は**確認**画面でチェックします。
 
 ## 知っておくと便利なこと

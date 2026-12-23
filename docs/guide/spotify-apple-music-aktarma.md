@@ -14,7 +14,10 @@ Apple Music'e mi geçiyorsunuz, yoksa ikisini birden mi kullanıyorsunuz? Trackh
 
 - Android 8.0 veya daha yeni bir sürümde [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) (ayrıca
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
-- Apple Music aboneliği ve Spotify hesabı (ücretsiz veya Premium).
+- Apple Music aboneliği ve Spotify hesabı.
+  Android uygulamasında ücretsiz Spotify hesabı yeterlidir: GitHub veya F-Droid sürümünde doğrudan, Google
+  Play veya AppGallery sürümünde ücretsiz [Trackhop Bridge](google-play-version) eklenince. Aksi hâlde
+  kendi Spotify anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir.
 
 ## Adım adım
 

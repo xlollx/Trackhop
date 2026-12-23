@@ -26,6 +26,8 @@ Trackhop copia le playlist e i brani preferiti del tuo account Deezer su Spotify
 2. **Collega Spotify**.
 3. *Sync → Nuova sync*: come origine scegli *Deezer* e una playlist (oppure *Brani preferiti*, cioè i tuoi brani preferiti), come destinazione *Spotify* e
    *Crea una nuova playlist*. Per trasferire più playlist alla volta: *Strumenti → Trasferisci molte playlist*.
+   È nell'app Android; su Desktop e Docker apri il servizio in *Playlists*, spunta le playlist e premi
+   *Copy*.
 4. Apri **Anteprima**, avvia la sincronizzazione e controlla **Rivedi** per i brani che richiedono una scelta.
 
 ## Da sapere

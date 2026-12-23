@@ -13,13 +13,18 @@ Trackhop आपकी YouTube Music प्लेलिस्ट और पसं
 ## ज़रूरी चीज़ें
 
 - Android 8.0 या उससे नए वर्शन के लिए [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) ([F-Droid](https://f-droid.org/packages/com.xlollx.songport/) पर भी उपलब्ध), Windows, macOS और Linux के लिए [Trackhop Desktop](desktop), या [Docker सर्वर](docker)।
-- YouTube Music के लिए आपका Google अकाउंट और Spotify अकाउंट (फ़्री या Premium)।
+- YouTube Music के लिए आपका Google अकाउंट और Spotify अकाउंट।
+  Android ऐप में मुफ़्त Spotify खाता काफ़ी है: GitHub या F-Droid वाला ऐप सीधे, Google Play या AppGallery
+  वाला मुफ़्त [Trackhop Bridge](google-play-version) जोड़ने पर। बाकी मामलों में आपकी अपनी Spotify कुंजी
+  चाहिए, जो Spotify सिर्फ़ Premium खातों को देता है।
 
 ## चरण-दर-चरण
 
 1. **Connect YouTube Music** (*Accounts → Add connector → YouTube Music*): Google के पेज पर साइन इन करें।
 2. **Connect Spotify**.
 3. **एक प्लेलिस्ट:** *Syncs → New sync* चुनें, source में *YouTube Music* और प्लेलिस्ट (या *Liked songs*) चुनें, target में *Spotify* और *create a new playlist* चुनें। **एक साथ कई प्लेलिस्ट:** *Tools → Transfer many playlists* चुनें।
+   यह विकल्प Android ऐप में है; Desktop और Docker पर *Playlists* में सेवा खोलें, प्लेलिस्ट पर टिक करें और
+   *Copy* दबाएँ।
 4. **Preview** करें, सिंक चलाएँ और Spotify में उपलब्ध न होने वाले गानों के लिए **review** देखें।
 
 ## कुछ ज़रूरी बातें

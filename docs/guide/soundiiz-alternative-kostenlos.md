@@ -49,6 +49,8 @@ findest du dort.
 2. Verbinde die beiden Dienste unter **Konten**.
 3. **Syncs → Neuer Sync**: Wähle die Quell-Playlist und das Ziel und lege dann fest, wie oft der
    Sync ausgeführt werden soll. Für eine ganze Bibliothek auf einmal: **Werkzeuge → Viele Playlists übertragen**.
+   Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst
+   die Playlists an und klickst auf **Copy**.
 4. Prüfe in der **Trefferprüfung** die wenigen Titel, die der Zieldienst nicht hat: Trackhop
    schlägt Alternativen vor und fügt niemals etwas wahllos hinzu.
 
@@ -65,6 +67,7 @@ kostenpflichtige Tarife und ohne Funktionen hinter einer Bezahlschranke. Keine V
 [Trackhop Desktop](desktop) dasselbe wie die Handy-App, mit Ausnahme von Apple Music und Amazon
 Music. Auf einem Heimserver führt [Docker](docker) deine Syncs rund um die Uhr aus, und du kannst
 die Weboberfläche auf den Home-Bildschirm eines iPhones legen.
+In Desktop und Docker brauchst du für Spotify einen eigenen Schlüssel, den Spotify nur Premium-Konten gibt.
 
 **Kann ich Soundiiz trotzdem weiter nutzen?** Natürlich: Trackhop arbeitet direkt mit den Playlists,
 unabhängig davon, wie sie dorthin gekommen sind.

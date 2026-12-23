@@ -16,7 +16,10 @@ Music, а при желании будет **поддерживать их си�
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) для Android 8.0 или новее (также доступен в
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
-- Подписка Apple Music и аккаунт Spotify (бесплатный или Premium).
+- Подписка Apple Music и аккаунт Spotify.
+  Бесплатного аккаунта Spotify достаточно в приложении для Android: из GitHub или F-Droid — сразу, из
+  Google Play или AppGallery — с бесплатным [Trackhop Bridge](google-play-version). Иначе нужен
+  собственный ключ Spotify, который Spotify даёт только аккаунтам Premium.
 
 ## Пошаговая инструкция
 

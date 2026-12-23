@@ -55,7 +55,8 @@ working when Spotify changes the player.
 4. Look at the **preview**, then run it. The songs are added in the playlist's order.
 5. Give the sync a schedule if you want it to follow: every hour, every 6 hours, daily or weekly.
 
-In the Android app, *Tools → Transfer many playlists* does this for many playlists at once.
+In the Android app, *Tools → Transfer many playlists* does this for many playlists at once. On Desktop and
+Docker, open Spotify in *Playlists*, tick them and press *Copy*.
 
 ## The songs you don't have
 

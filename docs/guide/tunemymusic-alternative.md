@@ -46,6 +46,8 @@ details.
 2. Connect the two services in **Accounts**.
 3. **Syncs → New sync**: pick the source playlist and the target, then choose how often it
    should run. For many playlists at once: **Tools → Transfer many playlists**.
+   That is in the Android app; on Desktop and Docker, open the service in **Playlists**, tick the
+   playlists and press **Copy**.
 4. Check the **review** for the few tracks the target does not have: Trackhop suggests
    replacements and never adds anything at random.
 
@@ -61,6 +63,7 @@ limit. No build shows ads.
 **Does it work on iPhone?** There is no iPhone app. On a computer, [Trackhop Desktop](desktop) does
 what the phone app does, except Apple Music and Amazon Music; on a home server, [Docker](docker) runs your syncs around the clock
 and its page can sit on an iPhone's home screen.
+On Desktop and Docker, Spotify needs a key of your own, which it gives only to Premium accounts.
 
 **Does it move liked songs and albums too?** Liked songs, saved albums and followed artists can be
 the source of a sync, as well as playlists.

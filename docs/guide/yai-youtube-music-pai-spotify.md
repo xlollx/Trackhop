@@ -17,7 +17,8 @@ Trackhop ย้ายเพลย์ลิสต์และเพลงที�
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) สำหรับ Android 8.0 หรือใหม่กว่า (มีให้ดาวน์โหลดทาง
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) ด้วย) หรือ [Trackhop Desktop](desktop) สำหรับ
   Windows, macOS และ Linux หรือ [เซิร์ฟเวอร์ Docker](docker)
-- บัญชี Google ของคุณสำหรับ YouTube Music และบัญชี Spotify (ฟรีหรือ Premium)
+- บัญชี Google ของคุณสำหรับ YouTube Music และบัญชี Spotify
+  ในแอป Android ใช้บัญชี Spotify แบบฟรีได้: เวอร์ชันจาก GitHub หรือ F-Droid ใช้ได้ทันที ส่วนเวอร์ชันจาก Google Play หรือ AppGallery ต้องเพิ่ม [Trackhop Bridge](google-play-version) ซึ่งฟรี กรณีอื่นต้องใช้คีย์ Spotify ของคุณเอง ซึ่ง Spotify ให้เฉพาะบัญชี Premium
 
 ## ขั้นตอนทีละขั้น
 
@@ -26,6 +27,7 @@ Trackhop ย้ายเพลย์ลิสต์และเพลงที�
 3. **หนึ่งเพลย์ลิสต์:** *Syncs → New sync* เลือกต้นทางเป็น *YouTube Music* และเพลย์ลิสต์ (หรือ *Liked songs*)
    เลือกปลายทางเป็น *Spotify* และ *create a new playlist* **หลายเพลย์ลิสต์พร้อมกัน:** *Tools → Transfer many
    playlists*
+   ตัวเลือกนี้อยู่ในแอป Android ส่วนใน Desktop และ Docker ให้เปิดบริการใน *Playlists* ทำเครื่องหมายเพลย์ลิสต์ที่ต้องการ แล้วกด *Copy*
 4. ดู **Preview** แล้วเริ่มซิงก์ จากนั้นตรวจสอบ **review** เพื่อหารายการที่ Spotify ไม่มี
 
 ## ข้อควรรู้

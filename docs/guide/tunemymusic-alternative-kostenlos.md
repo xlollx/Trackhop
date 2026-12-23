@@ -47,6 +47,8 @@ findest du dort.
 2. Verbinde die beiden Dienste unter **Konten**.
 3. **Syncs → Neuer Sync**: Wähle die Quell-Playlist und das Ziel aus und lege dann fest, wie oft der Sync
    laufen soll. Für viele Playlists auf einmal: **Werkzeuge → Viele Playlists übertragen**.
+   Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst
+   die Playlists an und klickst auf **Copy**.
 4. In der **Überprüfung** siehst du die wenigen Titel, die es im Zieldienst nicht gibt: Trackhop schlägt
    Alternativen vor und fügt niemals etwas nach dem Zufallsprinzip hinzu.
 
@@ -63,6 +65,7 @@ ohne Titel-Limit. Keine Version zeigt Werbung.
 dieselben Funktionen wie die Smartphone-App, jedoch ohne Apple Music und Amazon Music; auf einem Heimserver führt
 [Docker](docker) deine Syncs rund um die Uhr aus, und die Weboberfläche kannst du auf deinem iPhone zum
 Home-Bildschirm hinzufügen.
+In Desktop und Docker brauchst du für Spotify einen eigenen Schlüssel, den Spotify nur Premium-Konten gibt.
 
 **Werden auch Lieblingssongs und Alben übertragen?** Neben Playlists können auch Lieblingssongs, gespeicherte
 Alben und Künstler, denen du folgst, als Quelle für einen Sync dienen.

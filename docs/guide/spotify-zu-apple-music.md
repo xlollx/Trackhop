@@ -16,7 +16,10 @@ einem Android-Smartphone: kostenlos, Open Source, ohne Trackhop-Konto und ohne B
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) auf Android 8.0 oder neuer (auch auf
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
-- Ein Apple-Music-Abo und ein Spotify-Konto (kostenlos oder Premium).
+- Ein Apple-Music-Abo und ein Spotify-Konto.
+  Ein kostenloses Spotify-Konto reicht in der Android-App: von GitHub oder F-Droid ohne Weiteres, von
+  Google Play oder AppGallery zusammen mit der kostenlosen [Trackhop Bridge](google-play-version). Sonst
+  brauchst du einen eigenen Spotify-Schlüssel, den Spotify nur Premium-Konten gibt.
 
 ## Schritt für Schritt
 

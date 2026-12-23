@@ -58,7 +58,8 @@ funzionare quando Spotify cambia il player.
 4. Guarda l'**anteprima** e avvia. I brani vengono aggiunti nell'ordine della playlist.
 5. Se vuoi che la segua, dai alla sync una frequenza: ogni ora, ogni 6 ore, ogni giorno o ogni settimana.
 
-Nell'app Android, *Strumenti → Trasferisci molte playlist* fa lo stesso con tante playlist insieme.
+Nell'app Android, *Strumenti → Trasferisci molte playlist* fa lo stesso con tante playlist insieme. Su Desktop e
+Docker apri Spotify in *Playlists*, spuntale e premi *Copy*.
 
 ## I brani che non hai
 

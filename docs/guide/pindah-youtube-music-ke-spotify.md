@@ -17,7 +17,10 @@ berjalan di ponsel atau komputer Anda.
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) di Android 8.0 atau yang lebih baru (juga di
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), atau [Trackhop Desktop](desktop) untuk
   Windows, macOS, dan Linux, atau [server Docker](docker).
-- Akun Google Anda untuk YouTube Music dan akun Spotify (gratis atau Premium).
+- Akun Google Anda untuk YouTube Music dan akun Spotify.
+  Akun Spotify gratis sudah cukup di aplikasi Android: versi GitHub atau F-Droid langsung bisa, versi
+  Google Play atau AppGallery dengan tambahan [Trackhop Bridge](google-play-version) yang gratis. Selain
+  itu, Anda memerlukan kunci Spotify sendiri, yang hanya diberikan Spotify kepada akun Premium.
 
 ## Langkah demi langkah
 
@@ -26,6 +29,8 @@ berjalan di ponsel atau komputer Anda.
 3. **Satu playlist:** *Syncs → New sync*, pilih sumber *YouTube Music* dan playlist (atau *Liked songs*),
    lalu target *Spotify* dan *create a new playlist*. **Banyak sekaligus:** *Tools → Transfer many
    playlists*.
+   Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di *Playlists*, centang
+   playlist-nya, lalu tekan *Copy*.
 4. **Preview**, jalankan, lalu periksa **review** untuk menemukan lagu yang tidak tersedia di Spotify.
 
 ## Perlu diketahui

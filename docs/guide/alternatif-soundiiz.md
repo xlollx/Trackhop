@@ -51,6 +51,8 @@ detail terbaru.
 2. Hubungkan kedua layanan di **Accounts**.
 3. **Syncs → New sync**: pilih playlist sumber dan tujuan, lalu tentukan seberapa sering
    sinkronisasi dijalankan. Untuk seluruh koleksi sekaligus: **Tools → Transfer many playlists**.
+   Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di **Playlists**, centang
+   playlist-nya, lalu tekan **Copy**.
 4. Periksa **review** untuk melihat beberapa lagu yang tidak tersedia di layanan tujuan: Trackhop
    menyarankan pengganti dan tidak pernah menambahkan lagu secara sembarangan.
 
@@ -67,6 +69,7 @@ berbayar dan tanpa fitur yang dikunci di balik pembayaran. Semua versi Trackhop 
 [Trackhop Desktop](desktop) memiliki fungsi yang sama seperti aplikasi ponsel, kecuali untuk Apple
 Music dan Amazon Music; di server rumah, [Docker](docker) menjalankan sinkronisasi Anda sepanjang
 waktu dan halamannya dapat ditambahkan ke layar utama iPhone.
+Di Desktop dan Docker, Spotify memerlukan kunci Anda sendiri, yang hanya diberikan kepada akun Premium.
 
 **Bisakah saya tetap menggunakan Soundiiz juga?** Tentu saja: Trackhop bekerja pada playlist itu
 sendiri, apa pun yang memindahkannya ke sana.
