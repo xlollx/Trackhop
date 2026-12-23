@@ -4859,6 +4859,9 @@
     <string name="key_next">Done, next</string>
     <string name="key_have_id">I already have the Client ID</string>
     <string name="key_come_back">Then come back here: the app stays on this step.</string>
+    <string name="key_id_wrong">This is not the Client ID. Copy the Client ID alone and whole, without spaces or a web address.</string>
+    <string name="key_id_secret">This is the Client secret. The Client ID goes here: it is on the same page.</string>
+    <string name="key_no_browser">No browser can open this page. Copy its address:</string>
     <string name="key_here_again">This is where you were. When you have finished, tap \"Done, next\".</string>
     <string name="key_open_site">Open %1$s</string>
     <string name="key_open_app">Open your app on %1$s</string>

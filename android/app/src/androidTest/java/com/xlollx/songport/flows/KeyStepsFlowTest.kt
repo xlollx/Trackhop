@@ -45,6 +45,7 @@ class KeyStepsFlowTest : FlowTest() {
     private val spotify = SpotifyProvider.SERVICE
     private val youtube = YouTubeProvider.SERVICE
     private val tidal = TidalProvider.SERVICE
+    private val spotifyId = "0123456789abcdef0123456789abcdef"
 
     /** Pages of other sites asked for: counted, not opened. */
     private lateinit var browser: Instrumentation.ActivityMonitor
@@ -121,19 +122,19 @@ class KeyStepsFlowTest : FlowTest() {
             assertFalse("the box only on the first screen", exists(s(R.string.official_only_key, "Spotify")))
             assertEquals("the address on the step that asks for it", n == 3, exists("songport://callback"))
             if (n == 1) assertTrue(exists(s(R.string.key_come_back)))
-            if (n == KeySteps.COUNT) type(R.string.setup_field_client_id, "abc123")
+            if (n == KeySteps.COUNT) type(R.string.setup_field_client_id, spotifyId)
             leaveAndComeBack(s(R.string.key_left_at, "Spotify", n, KeySteps.COUNT)) {
                 waitStep(n, R.array.key_titles_spotify)
-                if (n < KeySteps.COUNT) waitText(s(R.string.key_here_again)) else waitTyped("abc123")
+                if (n < KeySteps.COUNT) waitText(s(R.string.key_here_again)) else waitTyped(spotifyId)
             }
             if (n < KeySteps.COUNT) click(s(R.string.key_next))
         }
         click(s(R.string.setup_save_connect))
-        waitFor("the key saved") { store.data.settings.clientIds[spotify] == "abc123" }
+        waitFor("the key saved") { store.data.settings.clientIds[spotify] == spotifyId }
         // Spotify's sign-in is a page of the app: opened with the key just typed, then closed.
         waitFor("Spotify's sign-in open") { resumed() is WebAuthActivity }
         val signIn = resumed() as WebAuthActivity
-        assertTrue("with the key typed", "client_id=abc123" in signIn.intent.getStringExtra(WebAuthActivity.EXTRA_URL).orEmpty())
+        assertTrue("with the key typed", "client_id=$spotifyId" in signIn.intent.getStringExtra(WebAuthActivity.EXTRA_URL).orEmpty())
         instr.runOnMainSync { signIn.finish() }
         waitFor("back in the app") { resumed() is MainActivity }
         assertNull("nothing left to continue", KeyProgressStore.of(app)[spotify])
@@ -228,6 +229,51 @@ class KeyStepsFlowTest : FlowTest() {
         }
         click(s(R.string.setup_save_connect))
         waitFor("the key saved") { store.data.settings.clientSecrets[youtube] == "half-typed" }
+    }
+
+    /** The secret pasted where the id goes: said under the field, nothing saved, no sign-in opened. */
+    @Test
+    fun aSecretPastedAsTheClientIdIsSaidAndNotSaved() {
+        openKeyPage(youtube)
+        waitStep(1, R.array.key_titles_youtube)
+        click(s(R.string.key_have_id))
+        waitStep(5, R.array.key_titles_youtube)
+        instr.runOnMainSync {
+            app.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("", "GOCSPX-not-a-real-one"))
+        }
+        click(s(R.string.lastfm_key_paste))
+        waitTyped("GOCSPX-not-a-real-one")
+        click(s(R.string.setup_save_connect))
+        waitText(s(R.string.key_id_secret))
+        waitStep(5, R.array.key_titles_youtube)
+        assertNull("nothing saved", store.data.settings.clientIds[youtube])
+        assertEquals("no browser opened", 0, browser.hits)
+        type(R.string.setup_field_client_id, "two words")
+        waitGone(s(R.string.key_id_secret))
+        click(s(R.string.setup_save_connect))
+        waitText(s(R.string.key_id_wrong))
+        assertNull("nothing saved", store.data.settings.clientIds[youtube])
+    }
+
+    /** Spotify's page address, with the id in it; and after a sign-in that came to nothing, the key is one tap from the connect dialog. */
+    @Test
+    fun theIdIsTakenFromTheAddressAndTheDialogLeadsBackToTheKey() {
+        openKeyPage(spotify)
+        click(s(R.string.key_premium_yes))
+        waitStep(1, R.array.key_titles_spotify)
+        click(s(R.string.key_have_id))
+        waitStep(5, R.array.key_titles_spotify)
+        type(R.string.setup_field_client_id, "https://developer.spotify.com/dashboard/$spotifyId")
+        click(s(R.string.setup_save_connect))
+        waitFor("the id alone saved") { store.data.settings.clientIds[spotify] == spotifyId }
+        waitFor("Spotify's sign-in open") { resumed() is WebAuthActivity }
+        val signIn = resumed()!!
+        instr.runOnMainSync { signIn.finish() }
+        waitFor("back in the app") { resumed() is MainActivity }
+        click(s(R.string.connect))
+        waitText(s(R.string.connect_title, "Spotify"))
+        clickInDialog(s(R.string.setup_cta))
+        waitTyped(spotifyId)
     }
 
     @Test

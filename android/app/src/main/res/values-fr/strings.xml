@@ -4860,6 +4860,9 @@
     <string name="key_next">C\'est fait, suivant</string>
     <string name="key_have_id">J\'ai déjà le Client ID</string>
     <string name="key_come_back">Reviens ensuite ici : l\'application reste sur cette étape.</string>
+    <string name="key_id_wrong">Ce n\'est pas le Client ID. Copie seulement le Client ID, en entier, sans espaces ni adresse web.</string>
+    <string name="key_id_secret">C\'est le Client secret. Ici, il faut le Client ID : il est sur la même page.</string>
+    <string name="key_no_browser">Aucun navigateur ne peut ouvrir cette page. Copie son adresse :</string>
     <string name="key_here_again">Tu en étais là. Quand tu as fini, appuie sur « C\'est fait, suivant ».</string>
     <string name="key_open_site">Ouvrir %1$s</string>
     <string name="key_open_app">Ouvrir ton application sur %1$s</string>

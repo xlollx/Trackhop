@@ -5173,6 +5173,9 @@
     <string name="key_next">Gotowe, dalej</string>
     <string name="key_have_id">Mam już Client ID</string>
     <string name="key_come_back">Potem wróć tutaj: aplikacja zostanie na tym kroku.</string>
+    <string name="key_id_wrong">To nie jest Client ID. Skopiuj sam Client ID, w całości, bez spacji i bez adresu strony.</string>
+    <string name="key_id_secret">To jest Client secret. Tutaj wpisz Client ID: jest na tej samej stronie.</string>
+    <string name="key_no_browser">Żadna przeglądarka nie może otworzyć tej strony. Skopiuj jej adres:</string>
     <string name="key_here_again">Tu była przerwa. Gdy skończysz, dotknij „Gotowe, dalej”.</string>
     <string name="key_open_site">Otwórz %1$s</string>
     <string name="key_open_app">Otwórz swoją aplikację w %1$s</string>

@@ -68,9 +68,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -84,6 +86,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.xlollx.songport.R
 import com.xlollx.songport.auth.AuthFlow
 import com.xlollx.songport.data.Store
+import com.xlollx.songport.providers.BridgePlugin
 import com.xlollx.songport.providers.GoogleClientFile
 import com.xlollx.songport.providers.GoogleSignIn
 import com.xlollx.songport.providers.MusicProvider
@@ -132,6 +135,9 @@ internal fun KeyStepsScreen(provider: MusicProvider, guide: SetupGuide, onUseRou
     // The screen the person left the app from, or had left the page on: it says that this is where they were.
     var hereAt by rememberSaveable { mutableStateOf(before?.takeIf { KeySteps.begun(it) }?.place) }
     var error by remember { mutableStateOf<String?>(null) }
+    // Said right under the Client ID: what is there cannot be one.
+    var idError by remember { mutableStateOf<String?>(null) }
+    val openPage = rememberPageOpener()
 
     fun keep() {
         val asked = place.stage == KeyStage.QUESTION || place.stage == KeyStage.NO_PREMIUM
@@ -141,18 +147,21 @@ internal fun KeyStepsScreen(provider: MusicProvider, guide: SetupGuide, onUseRou
         ) else kept.clear(service)
     }
     fun go(to: KeyPlace, start: Boolean = true) {
-        place = to; error = null; hereAt = null
+        place = to; error = null; idError = null; hereAt = null
         if (start) begun = true
         keep()
     }
     fun back() { KeySteps.back(service, place)?.let { go(it, start = false) } ?: onLeave(true) }
     fun open(url: String) {
         if (place.stage == KeyStage.STEP) { begun = true; keep() }
-        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GoogleSignIn.chooseAccount(url))))
+        openPage(GoogleSignIn.chooseAccount(url))
     }
     fun saveAndConnect() {
-        val id = clientId.trim(); val sec = secret.trim()
-        if (id.isEmpty() || (guide.needsSecret && sec.isEmpty())) { error = ctx.getString(R.string.setup_field_required); return }
+        error = null; idError = null
+        val sec = secret.trim()
+        val id = KeyId.of(service, clientId)
+        if (id == null && clientId.isNotBlank()) { idError = ctx.getString(if (KeyId.isSecret(service, clientId)) R.string.key_id_secret else R.string.key_id_wrong); return }
+        if (id == null || (guide.needsSecret && sec.isEmpty())) { error = ctx.getString(R.string.setup_field_required); return }
         Store.get(ctx).updateSettings { s ->
             s.copy(clientIds = s.clientIds + (service to id), clientSecrets = if (guide.needsSecret) s.clientSecrets + (service to sec) else s.clientSecrets)
         }
@@ -184,6 +193,10 @@ internal fun KeyStepsScreen(provider: MusicProvider, guide: SetupGuide, onUseRou
                 onNext = { if (last) saveAndConnect() else go(KeySteps.next(place)) },
             )
         }
+    }
+    val idField: @Composable () -> Unit = {
+        KeyField(clientId, stringResource(guide.fieldLabelRes), large, wrong = idError != null) { clientId = it; error = null; idError = null; begun = true; keep() }
+        idError?.let { PageNote(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, tone = Tone.Error) }
     }
     val stepOf = stringResource(R.string.key_step_of, place.step, KeySteps.COUNT)
     val pageTitle = stringResource(R.string.setup_title, provider.familyName)
@@ -237,7 +250,7 @@ internal fun KeyStepsScreen(provider: MusicProvider, guide: SetupGuide, onUseRou
                         StepTitle(stringResource(R.string.key_no_shared))
                         stringArrayResource(R.array.key_shared_steps).forEachIndexed { i, step -> Numbered(i + 1, step) }
                         guide.redirectUri?.let { RedirectAddress(it) }
-                        KeyField(clientId, stringResource(guide.fieldLabelRes), large) { clientId = it; error = null; begun = true; keep() }
+                        idField()
                     }
                     KeyStage.STEP -> {
                         StepCount(stepOf, place.step)
@@ -259,9 +272,9 @@ internal fun KeyStepsScreen(provider: MusicProvider, guide: SetupGuide, onUseRou
                             if (service == YouTubeProvider.SERVICE) ImportClientFile { id, sec ->
                                 clientId = id
                                 if (sec.isNotEmpty()) secret = sec
-                                error = null; begun = true; keep()
+                                error = null; idError = null; begun = true; keep()
                             }
-                            KeyField(clientId, stringResource(guide.fieldLabelRes), large) { clientId = it; error = null; begun = true; keep() }
+                            idField()
                             if (guide.needsSecret) KeyField(secret, stringResource(guide.secretLabelRes), large) { secret = it; error = null; begun = true; keep() }
                         } else if (hereAt == place.key) PageNote(stringResource(R.string.key_here_again))
                         else if (place.step == 1) PageNote(stringResource(R.string.key_come_back))
@@ -380,7 +393,7 @@ private fun Numbered(n: Int, text: String, link: (() -> Unit)? = null) {
     }
 }
 
-/** The address the service sends the sign-in back to, to copy into its page. */
+/** An address to copy: the one the service sends the sign-in back to, or a page no browser opened. */
 @Composable
 private fun RedirectAddress(uri: String) {
     val clipboard = LocalClipboardManager.current
@@ -397,11 +410,31 @@ private fun RedirectAddress(uri: String) {
     }
 }
 
+/** Opens a page in the browser; on a phone with none, a dialog with its address to copy. */
+@Composable
+internal fun rememberPageOpener(): (String) -> Unit {
+    val ctx = LocalContext.current
+    var unopened by rememberSaveable { mutableStateOf<String?>(null) }
+    unopened?.let { url ->
+        FitDialog(
+            onDismissRequest = { unopened = null },
+            confirmButton = { TextButton(onClick = { unopened = null }) { Text(stringResource(R.string.ai_done_close)) } },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.key_no_browser))
+                    RedirectAddress(url)
+                }
+            },
+        )
+    }
+    return { url -> if (!BridgePlugin.launch { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }) unopened = url }
+}
+
 /** A part of the key, typed or pasted with a tap: beside the field, or under it with large text. */
 @Composable
-private fun KeyField(value: String, label: String, stacked: Boolean, onChange: (String) -> Unit) {
+private fun KeyField(value: String, label: String, stacked: Boolean, wrong: Boolean = false, onChange: (String) -> Unit) {
     val clipboard = LocalClipboardManager.current
-    val field: @Composable (Modifier) -> Unit = { m -> OutlinedTextField(value, onChange, m, label = { Text(label) }, singleLine = true) }
+    val field: @Composable (Modifier) -> Unit = { m -> OutlinedTextField(value, onChange, m, label = { Text(label) }, isError = wrong, singleLine = true) }
     val paste: @Composable () -> Unit = {
         TextButton(onClick = { clipboard.getText()?.text?.trim()?.takeIf { it.isNotEmpty() }?.let(onChange) }, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Filled.ContentPaste, null, Modifier.size(18.dp))

@@ -1,8 +1,6 @@
 package com.xlollx.songport.ui
 
 import com.xlollx.songport.providers.*
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
@@ -78,6 +76,7 @@ fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Un
     if (steps) return KeyStepsScreen(provider, guide, onUseRoute, onOther, onLeave ?: { onClose() }, onClose)
     val store = remember { Store.get(ctx) }
     val clipboard = LocalClipboardManager.current
+    val openPage = rememberPageOpener()
     // The route that needs no key (Spotify without Premium), where this install offers it.
     val route = remember(provider.serviceId) { KeylessRoute.of(ctx, provider) }
 
@@ -157,7 +156,7 @@ fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Un
             }
 
             OutlinedButton(
-                onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GoogleSignIn.chooseAccount(guide.dashboardUrl)))) },
+                onClick = { openPage(GoogleSignIn.chooseAccount(guide.dashboardUrl)) },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(Icons.Filled.OpenInNew, null)
@@ -175,7 +174,7 @@ fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Un
                     val link = guide.stepUrls.getOrNull(i)
                     if (link != null) {
                         TextButton(
-                            onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GoogleSignIn.chooseAccount(link)))) },
+                            onClick = { openPage(GoogleSignIn.chooseAccount(link)) },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                         ) { Text(stringResource(R.string.setup_open_step)) }
                     }
@@ -201,7 +200,7 @@ fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Un
                             val link = guide.longStepUrls.getOrNull(i)
                             if (link != null) {
                                 TextButton(
-                                    onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GoogleSignIn.chooseAccount(link)))) },
+                                    onClick = { openPage(GoogleSignIn.chooseAccount(link)) },
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                                 ) { Text(stringResource(R.string.setup_open_step)) }
                             }
