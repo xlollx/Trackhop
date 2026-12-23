@@ -41,7 +41,7 @@ jobs:
             {"label": "play · API 34", "flavor": "play", "api": 34, "shards": 1, "shard": 0,
              "classes": "FlavorFlowTest,ShareIntentFlowTest,SyncsBarFlowTest,FirstSheetFlowTest,KeyStepsFlowTest,EditorKeyFlowTest,PlayOfficialNoticeFlowTest,FirstRunPlayFlowTest"},
             {"label": "full · API 30", "flavor": "full", "api": 30, "shards": 1, "shard": 0,
-             "classes": "ChromeFlowTest,SettingsFlowTest,SyncNotificationFlowTest,ShareIntentFlowTest,OnboardingFlowTest,SyncJobFlowTest,AccessibilityFlowTest,BackupFlowTest"}
+             "classes": "ChromeFlowTest,SettingsFlowTest,SyncNotificationFlowTest,ShareIntentFlowTest,OnboardingFlowTest,SyncJobFlowTest,AccessibilityFlowTest,BackupFlowTest,DialogsAtRestFlowTest"}
           ]' || '[
             {"label": "full · API 34", "flavor": "full", "api": 34, "shards": 1, "shard": 0, "classes": ""},
             {"label": "play · API 34", "flavor": "play", "api": 34, "shards": 1, "shard": 0, "classes": ""},
