@@ -1,5 +1,6 @@
 package com.xlollx.songport.flows
 
+import android.content.res.Configuration
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,7 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -16,6 +21,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
@@ -32,6 +38,7 @@ import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Locale
 
 /** On a 360 dp phone, in each of the app's languages, the labels that were cut off read whole, on one line. */
 @RunWith(AndroidJUnit4::class)
@@ -123,39 +130,49 @@ class LabelsFitFlowTest : FlowTest() {
         assertTrue("Cut-off names at 360 dp:\n" + problems.joinToString("\n"), problems.isEmpty())
     }
 
-    /** The app's choices of one in two, in the narrowest place they have: no label cut, no word broken, both halves as tall. */
+    /**
+     * The app's choices of one in two, in the narrowest place they have: no label cut, no word broken, both halves as
+     * tall. The language and the width are given to the content alone: changed for the app, the system makes the
+     * activity anew when it likes, and once did after the content was set, which left the app's own on screen.
+     */
     @Test
     fun theChoicesOfTwoReadWholeInEveryLanguage() {
-        narrow()
         val pairs = listOf(
             R.string.sched_saved_tab to R.string.sched_by_hand_tab, R.string.alerts_daily to R.string.alerts_weekly,
             R.string.listened_mode_finished to R.string.listened_mode_started, R.string.collection_all to R.string.collection_pick,
             R.string.tools_make_before to R.string.tools_make_after, R.string.artists_mode_top to R.string.artists_choose,
             R.string.nway_one_target to R.string.nway_several_targets, R.string.to_fix_by_sync to R.string.to_fix_by_service,
         )
+        val a = launch(tabIntent(MainActivity.TAB_SYNCS))
+        val texts = languages.associateWith { tag ->
+            val c = a.createConfigurationContext(Configuration(a.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) })
+            pairs.map { (one, two) -> c.getString(one) to c.getString(two) }
+        }
+        val shown = mutableStateOf(languages.first())
+        a.runOnUiThread {
+            a.setContent {
+                val narrow = Density(LocalWindowInfo.current.containerSize.width / 360f, 1f)
+                CompositionLocalProvider(LocalDensity provides narrow) { AppTheme {
+                    Box(Modifier.fillMaxSize().padding(top = 60.dp, start = 30.dp)) { Column(Modifier.width(300.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        texts.getValue(shown.value).forEachIndexed { i, (one, two) ->
+                            TwoChoices(
+                                one, two, secondChosen = i % 2 == 1, onChoose = {},
+                                firstModifier = Modifier.testTag("one$i"), secondModifier = Modifier.testTag("two$i"),
+                            )
+                        }
+                    } }
+                } }
+            }
+        }
         val problems = ArrayList<String>()
         for (tag in languages) {
-            setLocale(tag)
-            val a = launch(tabIntent(MainActivity.TAB_SYNCS))
-            a.runOnUiThread {
-                a.setContent {
-                    AppTheme {
-                        Box(Modifier.fillMaxSize().padding(top = 60.dp, start = 30.dp)) { Column(Modifier.width(300.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            pairs.forEachIndexed { i, (one, two) ->
-                                TwoChoices(
-                                    a.getString(one), a.getString(two), secondChosen = i % 2 == 1, onChoose = {},
-                                    firstModifier = Modifier.testTag("one$i"), secondModifier = Modifier.testTag("two$i"),
-                                )
-                            }
-                        } }
-                    }
-                }
-            }
+            a.runOnUiThread { shown.value = tag }
+            waitText(texts.getValue(tag).first().first)
             compose.waitForIdle()
-            pairs.forEachIndexed { i, (one, two) ->
-                for (label in listOf(one, two)) problems += broken(tag, a.getString(label))
+            texts.getValue(tag).forEachIndexed { i, (one, two) ->
+                for (label in listOf(one, two)) problems += broken(tag, label)
                 val (h1, h2) = listOf("one$i", "two$i").map { compose.onNodeWithTag(it, useUnmergedTree = true).fetchSemanticsNode().size.height }
-                if (h1 != h2) problems += "$tag: the halves of \"${a.getString(one)}\" are $h1 and $h2 px tall"
+                if (h1 != h2) problems += "$tag: the halves of \"$one\" are $h1 and $h2 px tall"
             }
             snapshot("choices-360-$tag")
         }
