@@ -482,7 +482,7 @@ object Redact {
     private val pathRoot = Regex("""content://[\w.]+/|/storage/(?:emulated/\d+|[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}|self/primary)|/sdcard\b|/run/media/|/media/|/mnt/|/Volumes/|/volume\d+/|/(?:home|Users|users)/|(?<![A-Za-z0-9])[A-Za-z]:(?=\\|/[^/])|(?<![\\:\w])(?:\\){2,4}(?=[\w.-]+\\)""")
 
     /** The user's name in a home folder, all [own] takes out of a path. */
-    private val homeUser = Regex("""(?i)(/home/|/Users/|\b[A-Z]:\\{1,2}Users\\{1,2}|\b[A-Z]:/Users/)([^/\\\s"'<>:]+)""")
+    private val homeUser = Regex("""(?i)(/home/|/Users/|\b[A-Z]:(?:\\){1,2}Users(?:\\){1,2}|\b[A-Z]:/Users/)([^/\\\s"'<>:]+)""")
 
     /** Folder names every device has, or a program makes: they help, and say nothing of anybody. */
     private val FOLDERS = ("music musik musica música musique muzyka download downloads documents documenti dokumente documentos desktop pictures movies videos podcasts audiobooks " +
