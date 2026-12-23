@@ -4763,4 +4763,11 @@
     </string-array>
     <string name="notif_ask_why">スケジュールした同期でプレイリストが変わったときや、同期が失敗したときに、Trackhopがお知らせします。</string>
     <string name="note_not_removed_limited">今回は %1$d 曲を削除できませんでした（%2$s がリクエストを制限しました）。残りは次回の同期で削除します。</string>
+    <string name="resume_pill">自動で続行</string>
+    <string name="resume_line">今日のYouTubeの上限に達しました。Trackhopは%1$s以降に自動で続行し、コピーが終わるまで続けます。</string>
+    <string name="resume_stop">自動で続行しない</string>
+    <string name="resume_off_line">YouTubeの1日の上限により、このコピーは途中で止まりました。</string>
+    <string name="resume_on">自動で続行する</string>
+    <string name="resume_preview">YouTubeで検索できるのは1日約100回です。この実行の後、Trackhopはコピーが終わるまで毎日自動で続行します。</string>
+    <string name="schedule_offer_body_resume">「%1$s」のコピーは終わるまで自動で続きます。その後はTrackhopがバックグラウンドで再実行し、アプリを開かなくても新しい曲を反映できます。いつでも変更や停止ができます。</string>
 </resources>

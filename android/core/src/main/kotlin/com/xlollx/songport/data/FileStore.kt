@@ -341,6 +341,8 @@ data class StoreData(
     val scheduleOffer: String? = null,
     /** The syncs that were offered that, by job id: each is asked once, never twice. Stays on the device too. */
     val scheduleOffered: Set<String> = emptySet(),
+    /** The syncs a quota of the day stopped, by job id, and when each goes on by itself (sync/DailyResume). Stays on the device too. */
+    val dailyResume: Map<String, com.xlollx.songport.sync.DailyResume.Plan> = emptyMap(),
     /** The [com.xlollx.songport.sync.ServerKeys.REVISION] the caches' keys are written under: 0, a state from before each server of one's own had its keys. */
     val serverKeys: Int = 0,
 ) {
@@ -756,7 +758,7 @@ open class FileStore(val dir: File) {
             reports = reports,
             droppedAdded = d.droppedAdded + all.drop(reports.size).filter { !it.partial }.sumOf { it.added },
             jobs = d.jobs.map { if (it.id == report.jobId) it.copy(lastRunEpoch = report.startedEpoch, lastReportId = report.id) else it },
-        )
+        ).let { n -> n.copy(dailyResume = com.xlollx.songport.sync.DailyResume.after(n, report)) }
     }
 
     fun report(id: String): SyncReport? = data.reports.firstOrNull { it.id == id }
@@ -766,7 +768,7 @@ open class FileStore(val dir: File) {
         val next = d.copy(reports = d.reports.map { if (it.id == id) fn(it) else it })
         val after = next.reports.firstOrNull { it.id == id }
         // A one-off transfer whose review is done (nothing left to review) goes: its report stays in the log.
-        if (before != null && after != null && com.xlollx.songport.sync.OneOffs.reviewed(before, after) && next.jobs.any { it.id == after.jobId && it.oneOff }) withoutJob(next, after.jobId)
+        if (before != null && after != null && com.xlollx.songport.sync.OneOffs.reviewed(before, after) && !after.unfinished && next.jobs.any { it.id == after.jobId && it.oneOff }) withoutJob(next, after.jobId)
         else next
     }
 
@@ -1109,6 +1111,7 @@ open class FileStore(val dir: File) {
                 // The offer to schedule it goes with it, open or answered.
                 scheduleOffer = d.scheduleOffer?.takeIf { r -> d.reports.firstOrNull { it.id == r }?.jobId != id },
                 scheduleOffered = d.scheduleOffered - id,
+                dailyResume = d.dailyResume - id,
             )
 
         /** Key of [StoreData.pairStates]: the two halves' ids, the same whichever half asks. */

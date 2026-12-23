@@ -80,6 +80,8 @@ object Cli {
         Cmd("edit", "Syncs", listOf("edit <sync> [options]"), "change a sync: the same options as new", "Only what you name changes. --color none takes the colour off, --label none the label; --tag KEY=VALUE adds or changes a tag,\n--untag KEY takes one off; --favorite stars the sync, --unfavorite takes the star off.\n--two-way makes the reverse sync, --one-way deletes it (the playlists stay); --two-way-removals and --no-two-way-removals say whether a pair's removals travel too."),
         Cmd("enable", "Syncs", listOf("enable <sync> | disable <sync>"), "turn a sync's schedule on or off"),
         Cmd("disable", "Syncs", listOf("disable <sync>"), "turn a sync's schedule off"),
+        Cmd("continue", "Syncs", listOf("continue <sync> <on|off>"), "whether a sync stopped by a service's daily limit goes on by itself once it renews",
+            "On from the start: a long copy to YouTube goes on every day, a few minutes after the limit renews, until it is done."),
         Cmd("delete", "Syncs", listOf("delete <sync>"), "delete a sync (its playlists stay as they are)", "Give its whole name, or its id: a piece of a name deletes nothing and says what to type (--yes: delete the one it finds)."),
         Cmd("move", "Syncs", listOf("move <sync> <position|up|down|top|bottom>"), "move a sync in the list (the order of Run all and of the widgets)"),
         Cmd("stop", "Syncs", listOf("stop <sync> | pause <sync> | resume <sync>"), "stop, pause or resume a running sync"),

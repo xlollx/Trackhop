@@ -4926,4 +4926,11 @@
     <!-- After the first run that went well: why notifications are asked for. -->
     <string name="notif_ask_why">Trackhop can tell you when a scheduled sync changes a playlist, or when a sync fails.</string>
     <string name="note_not_removed_limited">%1$d songs not removed this time (%2$s limited the requests): the next run removes the rest.</string>
+    <string name="resume_pill">Continues</string>
+    <string name="resume_line">Today\'s YouTube limit is used up. Trackhop goes on by itself after %1$s, until the copy is done.</string>
+    <string name="resume_stop">Don\'t continue by itself</string>
+    <string name="resume_off_line">YouTube\'s daily limit stopped this copy before the end.</string>
+    <string name="resume_on">Continue by itself</string>
+    <string name="resume_preview">YouTube allows about 100 searches a day. After this run, Trackhop goes on by itself every day until the copy is done.</string>
+    <string name="schedule_offer_body_resume">The copy of “%1$s” goes on by itself until it is done. After that, Trackhop can run it again in the background, so new songs follow without you opening the app. You can change or stop it any time.</string>
 </resources>

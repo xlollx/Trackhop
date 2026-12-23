@@ -4926,4 +4926,11 @@
     </string-array>
     <string name="notif_ask_why">Trackhop puede avisarte cuando una sincronización programada cambia una playlist, o cuando una falla.</string>
     <string name="note_not_removed_limited">%1$d canciones no quitadas esta vez (%2$s limitó las peticiones): la próxima sincronización quita el resto.</string>
+    <string name="resume_pill">Continúa</string>
+    <string name="resume_line">El límite de YouTube de hoy se ha agotado. Trackhop continúa solo a partir de %1$s, hasta terminar la copia.</string>
+    <string name="resume_stop">No continuar sola</string>
+    <string name="resume_off_line">El límite diario de YouTube detuvo esta copia antes del final.</string>
+    <string name="resume_on">Continuar sola</string>
+    <string name="resume_preview">YouTube permite unas 100 búsquedas al día. Después de esta ejecución, Trackhop continúa solo cada día hasta terminar la copia.</string>
+    <string name="schedule_offer_body_resume">La copia de «%1$s» continúa sola hasta terminar. Después, Trackhop puede volver a ejecutarla en segundo plano, para que las canciones nuevas lleguen sin abrir la app. Puedes cambiarlo o detenerlo cuando quieras.</string>
 </resources>

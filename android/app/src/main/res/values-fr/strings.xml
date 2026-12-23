@@ -4926,4 +4926,11 @@
     </string-array>
     <string name="notif_ask_why">Trackhop peut te prévenir quand une sync planifiée modifie une playlist, ou quand une sync échoue.</string>
     <string name="note_not_removed_limited">%1$d titres non retirés cette fois (%2$s a limité les requêtes) : le prochain passage retire le reste.</string>
+    <string name="resume_pill">À suivre</string>
+    <string name="resume_line">La limite YouTube du jour est épuisée. Trackhop continue tout seul à partir de %1$s, jusqu\'à la fin de la copie.</string>
+    <string name="resume_stop">Ne pas continuer toute seule</string>
+    <string name="resume_off_line">La limite quotidienne de YouTube a arrêté cette copie avant la fin.</string>
+    <string name="resume_on">Continuer toute seule</string>
+    <string name="resume_preview">YouTube autorise environ 100 recherches par jour. Après cette exécution, Trackhop continue tout seul chaque jour, jusqu\'à la fin de la copie.</string>
+    <string name="schedule_offer_body_resume">La copie de « %1$s » continue toute seule jusqu\'à la fin. Ensuite, Trackhop peut la relancer en arrière-plan, pour que les nouveaux titres suivent sans ouvrir l\'app. Vous pouvez changer ou arrêter cela à tout moment.</string>
 </resources>

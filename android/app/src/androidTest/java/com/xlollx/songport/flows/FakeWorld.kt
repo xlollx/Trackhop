@@ -32,6 +32,8 @@ object FakeWorld {
     val missing = ConcurrentHashMap<String, Set<String>>()
     /** While set, reading a playlist's tracks waits for it (suspended, no thread held): syncs stay running until the test lets them go. */
     @Volatile var hold: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+    /** Searches YouTube's official API still answers today; after them it refuses until its day renews, as the real one does. */
+    @Volatile var youtubeSearches = Int.MAX_VALUE
     /** Spotify's saved albums (a list with id ALBUMS_ID in [playlists]): only the tests that turn it on see them. */
     @Volatile var savedAlbums = false
     /** Liked songs on Spotify and YouTube Music (a list with id LIKED_ID in [playlists]): only the tests that call [useLikes] see them. */
@@ -67,7 +69,7 @@ object FakeWorld {
 
     fun reset() {
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); coversSet.clear()
-        hold?.complete(Unit); hold = null; savedAlbums = false; likes = false
+        hold?.complete(Unit); hold = null; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false
         playlists["spotify"] = mutableListOf(
             FakePlaylist(SPOTIFY_ROAD, "Road Trip", songs("spotify", 0 until 8)),
             FakePlaylist(SPOTIFY_CHILL, "Chill Evening", songs("spotify", 8 until 13)),
@@ -221,6 +223,10 @@ class FakeProvider(
     override suspend fun track(ctx: Env, trackId: String): Track? = catalogue().firstOrNull { it.id == trackId }
 
     override suspend fun search(ctx: Env, track: Track): List<Track> {
+        if (serviceId == "youtube" && synchronized(FakeWorld) { FakeWorld.youtubeSearches-- } <= 0) {
+            val renews = com.xlollx.songport.sync.QuotaMeter.renewsAt()
+            throw ProviderException(ctx.text("yt_quota_used", displayName, renews), com.xlollx.songport.model.DailyLimit(renews), 403)
+        }
         val wanted = Matcher.normalizeTitle(track.title)
         return catalogue().filter { Matcher.normalizeTitle(it.title) == wanted }
     }

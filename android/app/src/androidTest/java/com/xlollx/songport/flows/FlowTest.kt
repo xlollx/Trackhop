@@ -148,6 +148,16 @@ abstract class FlowTest {
         return a
     }
 
+    /**
+     * [launch], with the screen drawn as in the app: what collects the state runs on the main thread, whoever
+     * changed it. The Compose rule's own way resumes it on the thread that made the change (a sync's worker, the
+     * test), and now and then the screen missed one until the next (4 of 432 made off the main thread, none of
+     * 216 on it; drawn as in the app, none of 648): for the tests of what appears while a screen is open.
+     */
+    @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
+    protected fun launchAsInTheApp(intent: Intent): MainActivity =
+        androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { launch(intent) }
+
     protected fun waitForNewMain(before: Activity?, ms: Long = 30_000): MainActivity {
         val end = System.currentTimeMillis() + ms
         while (System.currentTimeMillis() < end) {

@@ -36,6 +36,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             return Result.retry()
         }
         val scheduled = inputData.getBoolean(KEY_SCHEDULED, false)
+        // The continuation of a sync the day's limit stopped (DailyResume): only that, never a run besides it.
+        val resume = inputData.getBoolean(KEY_RESUME, false)
         val quiet = inputData.getBoolean(KEY_QUIET, false)
         val ctx = applicationContext
         val store = Store.get(ctx)
@@ -59,8 +61,11 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             (it.id !in store.data.handedOver).also { here -> if (!here) skip(it.name, "handed over to the server") }
         }.filter {
             // A scheduled wake of a sync at a time of day: nothing to do until its time (every 15 minutes: not worth a line each).
-            !scheduled || batch != null || jobId == ALL || !com.xlollx.songport.sync.Timing.timed(it) ||
-                com.xlollx.songport.sync.Timing.isDue(it, System.currentTimeMillis())
+            !scheduled || resume || batch != null || jobId == ALL || !com.xlollx.songport.sync.Timing.timed(it) ||
+                System.currentTimeMillis().let { now ->
+                    // One that waits for the day's limit goes on at the renewal: its own time waits too (DailyResume).
+                    com.xlollx.songport.sync.Timing.isDue(it, now) && (DailyResume.active(store.data, it.id)?.let { p -> now >= p.at } ?: true)
+                }
         }
         // Several syncs in this one worker (a multi sync's "Sync now", a batch transfer): which, in which
         // order, and how each ended, for the cards and the log (SyncState.Batch).
@@ -82,12 +87,22 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         try {
             // Several at once, never two on the same account (see ParallelRuns).
             com.xlollx.songport.sync.ParallelRuns.run(jobs) { job ->
-                if (job.id in SyncState.running.value) {
-                    skip(job.name, "already running")
-                    batchId?.let { SyncState.batchDone(it, job.id, SyncState.JobResult(skipped = "already running")) }
+                // Looked at and taken in one step: two continuations woken together never use the same limit at once.
+                val held = synchronized(Scheduler) {
+                    val turn = if (scheduled) DailyResume.turn(store.data, job.id, System.currentTimeMillis(), SyncState.running.value.keys) else DailyResume.Turn.None
+                    when {
+                        job.id in SyncState.running.value -> "already running"
+                        // Waiting for the limit to renew, its schedule waits with it: one run then, not two.
+                        turn is DailyResume.Turn.Wait -> { Scheduler.applyResume(ctx, job, turn.at); "waits for the day's limit to renew" }
+                        resume && turn == DailyResume.Turn.None -> "nothing left to go on with"
+                        else -> { SyncState.start(job.id); null }
+                    }
+                }
+                if (held != null) {
+                    skip(job.name, held)
+                    batchId?.let { SyncState.batchDone(it, job.id, SyncState.JobResult(skipped = held)) }
                     return@run
                 }
-                SyncState.start(job.id)
                 com.xlollx.songport.widget.Widgets.refresh(ctx)
                 val engine = SyncEngine(ctx)
                 Diagnostics.log(ctx, "sync", "start ${job.name} (${if (scheduled) "scheduled" else "manual"})")
@@ -119,7 +134,10 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     // Una sync programmata morta per mancanza di rete non ha "fallito": WorkManager la
                     // riprova col suo backoff, quindi niente notifica d'errore per una giornata persa.
                     val networkGone = scheduled && !report.ok && (report.netError != null || isTransientNetwork(report.error))
-                    if (networkGone) {
+                    // A sync that goes on by itself after the day's limit has its own next try (DailyResume).
+                    val goesOn = DailyResume.active(store.data, job.id) != null
+                    Scheduler.applyResumes(ctx)
+                    if (networkGone && !goesOn) {
                         // Once: a one-time work that starts when the network is back (see OfflineQueue.resumeOnce).
                         // If that already happened for this sync, the next scheduled run is the retry.
                         val queued = OfflineQueue.resumeOnce(ctx, job.id)
@@ -184,6 +202,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
     companion object {
         const val KEY_JOB = "job"
         const val KEY_SCHEDULED = "scheduled"
+        const val KEY_RESUME = "resume"
         const val ALL = "*"
         /** Several syncs in a single worker (a batch transfer): together where they use different accounts (ParallelRuns). */
         const val KEY_JOBS = "jobs"
@@ -412,6 +431,47 @@ object Scheduler {
         // Called from the app on screen (editor, card menu, restore), so listening may start now.
         if (job.radio != null || RadioService.running.value) RadioPlan.refresh(ctx, start = true)
         applyWork(ctx, job)
+        renewResume(ctx, job)
+    }
+
+    /** What a sync's own runs wait for: the network, Wi-Fi when it asks for it. */
+    private fun constraints(job: SyncJob): Constraints = Constraints.Builder()
+        .setRequiredNetworkType(if (job.wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
+        .build()
+
+    internal fun resumeTag(jobId: String) = "resume-$jobId"
+
+    /**
+     * The one run by which [job] goes on at [at] after the day's limit ([DailyResume]), under the conditions of its
+     * other runs. One work per moment: asked again it is the same one, and one whose moment has changed finds nothing to do.
+     */
+    internal fun applyResume(ctx: Context, job: SyncJob, at: Long) {
+        val req = OneTimeWorkRequestBuilder<SyncWorker>()
+            .setConstraints(constraints(job))
+            .setInitialDelay((at - System.currentTimeMillis()).coerceAtLeast(0), TimeUnit.MILLISECONDS)
+            .setInputData(workDataOf(SyncWorker.KEY_JOB to job.id, SyncWorker.KEY_SCHEDULED to true, SyncWorker.KEY_RESUME to true))
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
+            .addTag("sync").addTag(resumeTag(job.id))
+            .build()
+        WorkManager.getInstance(ctx).enqueueUniqueWork("${resumeTag(job.id)}-$at", ExistingWorkPolicy.KEEP, req)
+    }
+
+    /** Every sync that waits for the day's limit, as the store has it: after a run (which may move the others), at the start, after a change. */
+    internal fun applyResumes(ctx: Context) {
+        val d = Store.get(ctx).data
+        for (job in d.jobs) DailyResume.active(d, job.id)?.let { applyResume(ctx, job, it.at) }
+    }
+
+    /** The person's choice for a sync the day's limit stopped: to go on by itself or not. */
+    fun setResume(ctx: Context, jobIds: List<String>, on: Boolean) {
+        Store.get(ctx).update { d -> jobIds.fold(d) { acc, id -> DailyResume.set(acc, id, on) } }
+        if (on) applyResumes(ctx) else jobIds.forEach { WorkManager.getInstance(ctx).cancelAllWorkByTag(resumeTag(it)) }
+    }
+
+    /** After an edit of [job]: its continuation, if it has one, under the conditions it has now. */
+    private fun renewResume(ctx: Context, job: SyncJob) {
+        WorkManager.getInstance(ctx).cancelAllWorkByTag(resumeTag(job.id))
+        DailyResume.active(Store.get(ctx).data, job.id)?.let { applyResume(ctx, job, it.at) }
     }
 
     private fun applyWork(ctx: Context, job: SyncJob, ask: Boolean = true): Unit = synchronized(lock) {
@@ -421,14 +481,11 @@ object Scheduler {
             return@synchronized
         }
         if (ask) com.xlollx.songport.NotificationAsk.onUse()
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(if (job.wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
-            .build()
         // A sync at a time of day wakes every 15 minutes and runs only when its time has come (SyncWorker);
         // one by interval wakes at the interval itself.
         val period = if (com.xlollx.songport.sync.Timing.timed(job)) 15L else com.xlollx.songport.sync.Timing.interval(job).toLong()
         val req = PeriodicWorkRequestBuilder<SyncWorker>(period, TimeUnit.MINUTES)
-            .setConstraints(constraints)
+            .setConstraints(constraints(job))
             .setInputData(workDataOf(SyncWorker.KEY_JOB to job.id, SyncWorker.KEY_SCHEDULED to true))
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
             .addTag("sync")
@@ -449,7 +506,7 @@ object Scheduler {
         val gone = before.jobs.filter { it.id !in now }
         for (j in gone) runCatching { cancelQueued(ctx, j.id) }.onFailure { failed++ }
         val changed = com.xlollx.songport.sync.BulkEdit.rescheduled(before, after).mapNotNull { now[it] }
-        for (j in changed) runCatching { applyWork(ctx, j) }.onFailure {
+        for (j in changed) runCatching { applyWork(ctx, j); renewResume(ctx, j) }.onFailure {
             failed++
             Diagnostics.log(ctx, "schedule", "could not set the work of ${j.name}: ${it.message ?: it.javaClass.simpleName}")
         }
@@ -464,6 +521,7 @@ object Scheduler {
         wm.cancelUniqueWork(name(jobId))
         wm.cancelUniqueWork("run-$jobId")
         wm.cancelUniqueWork("radio-$jobId")
+        wm.cancelAllWorkByTag(resumeTag(jobId))
         OfflineQueue.cancel(ctx, jobId)
     }
 
@@ -487,6 +545,7 @@ object Scheduler {
         }
         // Each sync as it is stored when its turn comes: it may have been changed or deleted since the first.
         store.data.jobs.map { it.id }.forEach { id -> synchronized(lock) { store.job(id)?.let { applyWork(ctx, it, ask = !atStart) } } }
+        applyResumes(ctx)
         applyBackup(ctx)
         applyUnplayable(ctx, ask = !atStart)
         applyUpdateCheck(ctx)

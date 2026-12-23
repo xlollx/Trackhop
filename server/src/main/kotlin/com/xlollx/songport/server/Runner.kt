@@ -6,6 +6,7 @@ import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.SharedGroup
+import com.xlollx.songport.sync.DailyResume
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.sync.SyncLog
 import com.xlollx.songport.sync.SyncState
@@ -131,6 +132,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         } catch (e: Throwable) {
             // An Error too (out of memory, a stack overflow): the run ends, the server goes on.
             env.log("sync", "${job.name}: ${e.javaClass.simpleName}: ${e.message}")
+            // No report, so the plan to go on after the day's limit has not moved: not again at the next minute.
+            runCatching { env.store.update { DailyResume.postponed(it, job.id, System.currentTimeMillis() + RETRY_MS) } }
         } finally {
             runBegan.remove(job.id); runMoved.remove(job.id); warnedRuns.remove(job.id)
             // Ended, failed or stopped by the person: no longer something a restart could cut short.
@@ -179,6 +182,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                             when {
                                 job == null -> "no longer in the list"
                                 isRunning(job.id) -> "already running"
+                                // It goes on by itself when the day's limit renews (DailyResume): the group's schedule does not hurry it.
+                                scheduled && DailyResume.active(env.store.data, job.id)?.let { System.currentTimeMillis() < it.at } == true -> "waits for the day's limit to renew"
                                 else -> { SyncState.finish(job.id); SyncState.start(job.id); null }
                             }
                         }
@@ -232,9 +237,16 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     /** True when [job] is due by its schedule at [now]. */
     fun isDue(job: SyncJob, now: Long): Boolean {
         if (!com.xlollx.songport.sync.Timing.scheduled(job)) return false
+        // Stopped by the limit of the day: its schedule waits with it, for one run at the renewal ([goesOn]).
+        if (DailyResume.active(env.store.data, job.id) != null) return false
         retryAt[job.id]?.let { if (now >= it) return true }
         return com.xlollx.songport.sync.Timing.isDue(job, now)
     }
+
+    /** True when [job], stopped by a service's limit of the day, goes on at [now]: nobody else is using that limit, nor its multi sync running. */
+    private fun goesOn(job: SyncJob, now: Long): Boolean =
+        !isRunning(job.id) && DailyResume.turn(env.store.data, job.id, now, SyncState.running.value.keys) == DailyResume.Turn.Run &&
+            com.xlollx.songport.shared.SharedGroups.sharedSide(job)?.let { isGroupRunning(it) } != true
 
     /** Stops the scheduler, the radio listeners and the runs under way (a user removed from a shared server); [ended] waits for them. */
     fun stop() {
@@ -321,6 +333,10 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
 
     /** One turn of the minute at [now]. Each sync and each other entry by itself: one that throws does not keep the others from starting. */
     internal suspend fun tick(now: Long, beginGroup: (SharedGroup) -> Unit = { startGroup(it, scheduled = true) }, begin: (SyncJob) -> Unit = { start(it, scheduled = true) }) {
+        // The syncs the day's limit stopped, once it has renewed: one after the other, scheduled or not (DailyResume).
+        guarded("after the day's limit") {
+            DailyResume.due(env.store.data, now).forEach { job -> guarded(job.name) { if (goesOn(job, now)) begin(job) } }
+        }
         guarded("syncs") {
             // The syncs of a multi sync run with their group, below.
             val grouped = Nway.memberJobIds(env.store.data)
@@ -399,8 +415,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         /** The first keep-alive waits for the start to settle (the syncs due at start go first). */
         private const val KEEP_ALIVE_AFTER_START_MS = 10 * 60_000L
 
-        /** When [job] runs next by its schedule, or null for a manual one. */
-        fun nextRun(job: SyncJob): Long? =
-            com.xlollx.songport.sync.Timing.nextRun(job, System.currentTimeMillis())?.let { maxOf(System.currentTimeMillis(), it) }
+        /** When [job] runs next: after the day's limit that stopped it, else by its schedule; null for a manual one. */
+        fun nextRun(d: com.xlollx.songport.data.StoreData, job: SyncJob): Long? =
+            DailyResume.nextRun(d, job, System.currentTimeMillis())?.let { maxOf(System.currentTimeMillis(), it) }
     }
 }

@@ -234,6 +234,8 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                         if (p.uncertain.isNotEmpty()) add(stringResource(R.string.preview_uncertain, p.uncertain.size) to false)
                         if (p.ignored > 0) add(stringResource(R.string.preview_ignored, p.ignored) to false)
                         p.notes.forEach { add(it to false) }
+                        // The day's limit already ran out while looking: the run goes on by itself after it (DailyResume).
+                        if (p.dailyStop != null && job.enabled) add(stringResource(R.string.resume_preview) to false)
                     }
                     if (infos.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         infos.forEach { (text, warn) -> PageNote(text, tone = if (warn) Tone.Error else Tone.Neutral, icon = if (warn) Icons.Filled.Warning else null) }

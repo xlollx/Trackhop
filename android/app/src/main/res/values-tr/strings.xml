@@ -4915,4 +4915,11 @@
     </string-array>
     <string name="notif_ask_why">Trackhop, zamanlanmış bir senkronizasyon bir çalma listesini değiştirdiğinde veya bir senkronizasyon başarısız olduğunda haber verebilir.</string>
     <string name="note_not_removed_limited">Bu sefer %1$d şarkı kaldırılmadı (%2$s istekleri sınırladı): sonraki çalıştırma kalanları kaldırır.</string>
+    <string name="resume_pill">Sürüyor</string>
+    <string name="resume_line">YouTube\'un bugünkü sınırı doldu. Trackhop kopya bitene kadar kendiliğinden devam eder (sonraki: %1$s).</string>
+    <string name="resume_stop">Kendiliğinden devam etme</string>
+    <string name="resume_off_line">YouTube\'un günlük sınırı bu kopyayı bitmeden durdurdu.</string>
+    <string name="resume_on">Kendiliğinden devam et</string>
+    <string name="resume_preview">YouTube günde yaklaşık 100 aramaya izin verir. Bu çalıştırmadan sonra Trackhop, kopya bitene kadar her gün kendiliğinden devam eder.</string>
+    <string name="schedule_offer_body_resume">“%1$s” kopyası bitene kadar kendiliğinden sürer. Ardından Trackhop onu arka planda yeniden çalıştırabilir; böylece yeni şarkılar uygulamayı açmadan gelir. Bunu istediğin zaman değiştirebilir veya durdurabilirsin.</string>
 </resources>

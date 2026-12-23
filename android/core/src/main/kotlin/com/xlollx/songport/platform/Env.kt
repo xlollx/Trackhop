@@ -91,6 +91,8 @@ enum class AuthMode {
 object BuildDefaults {
     @Volatile var values: Map<String, String> = emptyMap()
     operator fun get(key: String): String = values[key].orEmpty()
+    /** True in the app, whose keys are the build's: the same for everybody who typed none of their own. On a server a key given to it is its owner's. */
+    @Volatile var shared: Boolean = false
 }
 
 /** A persistent string map; writes may be applied in the background. */

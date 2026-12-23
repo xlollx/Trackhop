@@ -40,7 +40,8 @@ object ReviewPolicy {
      * [onboarded]: the welcome has been through (never during the first run).
      *
      * A run is a complete report: a partial one is a run still going, and one skipped because nothing had
-     * changed (or because another device was writing) did nothing, so it neither counts nor hides a failure.
+     * changed (or because another device was writing) did nothing, so it neither counts nor hides a failure. Nor
+     * does one that a service's limit cut short (a long copy to YouTube takes days): only the run that finishes it.
      * The newest run is the one that just ended and must have done something; it and the runs before it,
      * [GOOD_RUNS] in all, must be without an error: never after an error or a run that stopped before writing.
      */
@@ -49,8 +50,8 @@ object ReviewPolicy {
         if (state.lastAskedMs != 0L && nowMs - state.lastAskedMs < GAP_MS) return false
         val runs = reports.filter { !it.partial }
         val newest = runs.firstOrNull() ?: return false
-        if (newest.skipped) return false
-        val latest = runs.filter { !it.skipped }.take(GOOD_RUNS)
+        if (newest.skipped || newest.unfinished) return false
+        val latest = runs.filter { !it.skipped && !(it.ok && it.unfinished) }.take(GOOD_RUNS)
         return latest.size == GOOD_RUNS && latest.all { it.ok && it.targetShrunkFrom == 0 }
     }
 

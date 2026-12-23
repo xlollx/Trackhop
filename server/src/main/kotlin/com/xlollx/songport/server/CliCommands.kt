@@ -44,6 +44,7 @@ internal class CliCommands(
         "show" -> show(one(p, "show <sync>"))
         "run" -> runSyncs(p, o.has("all"), o.has("wait"), o.has("anyway"), group(o), o.has("confirm-removals"), o.has("retry-not-found"))
         "enable", "disable" -> toggle(one(p, "$command <sync>"), command == "enable")
+        "continue" -> { need(p, 2, "continue <sync> <on|off>"); continues(p.dropLast(1).joinToString(" "), p.last()) }
         "new" -> newSync(p, o).also { unused(o) }
         "edit" -> editSync(p, o).also { unused(o) }
         "delete", "rm" -> deleteSync(one(p, "delete <sync>"), o.has("yes"))
@@ -201,6 +202,7 @@ internal class CliCommands(
         matchingLine(o).takeIf { it.isNotEmpty() }?.let { out.println("  matching: $it") }
         groups(o).takeIf { it.isNotEmpty() }?.let { out.println("  $it") }
         o.l("nextRun")?.let { out.println("  next run ${whenAt(it)}") }
+        continuesText(o)?.let { out.println("  $it") }
         val runs = o["runs"]?.jsonArray.orEmpty()
         if (runs.isNotEmpty()) out.println("Runs:")
         for (r in runs.map { it.jsonObject }) out.println("  ${whenAt(r.l("started"))}  ${result(r)}")
@@ -696,6 +698,18 @@ internal class CliCommands(
         val r = api.post("syncs/${enc(target.s("id"))}/move", buildJsonObject { to.toIntOrNull()?.let { put("to", it) } ?: put("to", to) }).jsonObject
         if (asJson) print(r) else out.println("${target.s("name")}: now ${r.n("position")} of ${r.n("of")}")
         return 0
+    }
+
+    /** A sync a service's daily limit stopped: whether it goes on by itself once that renews. */
+    private fun continues(ask: String, answer: String): Int {
+        val on = when (answer.lowercase()) { "on" -> true; "off" -> false; else -> throw Cli.Failure(2, "usage: trackhop continue <sync> <on|off>") }
+        val o = api.send("PATCH", "syncs/${enc(sync(ask).s("id"))}", buildJsonObject { put("continues", on) }).jsonObject
+        if (asJson) print(o) else out.println("${o.s("name")}: ${continuesText(o) ?: "nothing to continue"}")
+        return 0
+    }
+
+    private fun continuesText(o: JsonObject): String? = (o["continues"] as? JsonObject)?.let { c ->
+        if (c.b("on")) "stopped by today's limit, continues by itself ${whenAt(c.l("at"))}" else "stopped by the daily limit, does not continue by itself"
     }
 
     private fun runState(ask: String, what: String): Int {

@@ -255,6 +255,23 @@ class CliCommandsTest {
         assertTrue(on.second, on.first && on.second.contains("\"twoWayRemovals\": true"))
     }
 
+    @Test fun aSyncStoppedByTheDaysLimitIsToldToGoOnOrNot() {
+        val job = env.store.data.jobs.first()
+        val none = cli("continue", job.id, "off")
+        assertEquals(1, none.code); assertTrue(none.err, none.err.contains("nothing to continue"))
+        val now = System.currentTimeMillis()
+        env.store.addReport(com.xlollx.songport.model.SyncReport("r-limit", job.id, job.name, now - 1000, 10, sourceCount = 250, added = 100, searchInterrupted = true,
+            dailyStop = com.xlollx.songport.model.DailyStop("youtube", now + 3_600_000)))
+        assertTrue(cli("show", job.id).out.contains("continues by itself"))
+        val off = cli("continue", job.id, "off")
+        assertEquals(off.err, 0, off.code); assertTrue(off.out, off.out.contains("does not continue by itself"))
+        assertTrue(env.store.data.dailyResume[job.id]!!.off)
+        assertEquals(2, cli("continue", job.id, "maybe").code)
+        val api = Cli.connect(null, null) { data }
+        val on = Mcp.run(api, Mcp.callFor("set_sync_continues", Json.parseToJsonElement("""{"sync":"${job.id}","on":true}""").jsonObject))
+        assertTrue(on.second, on.first && !env.store.data.dailyResume[job.id]!!.off)
+    }
+
     @Test fun aPairIsToggledAndDeletedAsOneFromTheCommandLine() {
         File(data, "csv/Other.csv").writeText("title,artist\nSong Nine,Band Z\n")
         assertEquals(0, cli("new", "csv", "Road trip", "csv", "Other", "--name", "Both", "--two-way").code)

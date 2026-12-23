@@ -478,6 +478,8 @@ object HandOver {
         val h = d.handedOver[jobId] ?: return d
         return d.copy(
             handedOver = d.handedOver - jobId,
+            // What the server did meanwhile is not known here: nothing of before starts by itself.
+            dailyResume = d.dailyResume - jobId,
             jobs = d.jobs.map { if (it.id == jobId) it.copy(enabled = h.wasEnabled) else it },
         )
     }

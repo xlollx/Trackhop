@@ -4926,4 +4926,11 @@
     </string-array>
     <string name="notif_ask_why">O Trackhop pode avisar quando uma sincronização agendada muda uma playlist, ou quando alguma falha.</string>
     <string name="note_not_removed_limited">%1$d faixas não removidas desta vez (%2$s limitou as solicitações): a próxima sincronização remove o resto.</string>
+    <string name="resume_pill">Continua</string>
+    <string name="resume_line">O limite do YouTube de hoje acabou. O Trackhop continua sozinho a partir de %1$s, até terminar a cópia.</string>
+    <string name="resume_stop">Não continuar sozinha</string>
+    <string name="resume_off_line">O limite diário do YouTube parou esta cópia antes do fim.</string>
+    <string name="resume_on">Continuar sozinha</string>
+    <string name="resume_preview">O YouTube permite cerca de 100 buscas por dia. Depois desta execução, o Trackhop continua sozinho todos os dias até terminar a cópia.</string>
+    <string name="schedule_offer_body_resume">A cópia de “%1$s” continua sozinha até terminar. Depois, o Trackhop pode executá-la de novo em segundo plano, para que as músicas novas cheguem sem você abrir o app. Você pode mudar ou parar quando quiser.</string>
 </resources>

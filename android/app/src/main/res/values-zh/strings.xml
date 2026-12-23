@@ -4763,4 +4763,11 @@
     </string-array>
     <string name="notif_ask_why">计划同步更改了播放列表，或有同步失败时，Trackhop 可以通知你。</string>
     <string name="note_not_removed_limited">本次有 %1$d 首歌曲未移除（%2$s 限制了请求）：下次运行会移除剩下的。</string>
+    <string name="resume_pill">自动继续</string>
+    <string name="resume_line">今天的 YouTube 限额已用完。Trackhop 会在 %1$s 之后自动继续，直到复制完成。</string>
+    <string name="resume_stop">不自动继续</string>
+    <string name="resume_off_line">YouTube 的每日限额让这次复制提前停止了。</string>
+    <string name="resume_on">自动继续</string>
+    <string name="resume_preview">YouTube 每天约允许 100 次搜索。本次运行后，Trackhop 会每天自动继续，直到复制完成。</string>
+    <string name="schedule_offer_body_resume">“%1$s”的复制会自动继续，直到完成。之后 Trackhop 可以在后台再次运行它，无需打开应用，新歌曲也会同步过来。你可以随时更改或停止。</string>
 </resources>
