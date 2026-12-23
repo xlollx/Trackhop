@@ -105,6 +105,7 @@ After the tests on the real project (23/12/2026, with the publishable key only: 
 |---|---|---|
 | The status answered by GET too: PostgREST calls a volatile function by GET, in a read-only transaction | `schema.sql`: the three functions that take a text, a code or a key refuse a read-only transaction | A section 5; by hand against a real PostgREST 12 |
 | A list as the body: PostgREST takes its first element. One report, counted once | nothing to enforce | A section 6 |
+| The packages the database takes: the iPhone, Flatpak and Snap too, before anybody needs them | `schema.sql` (`reports_build_check`, put on a table that was there too), `ReportText.BUILDS` | A sections 0 and 2; D `everyVersionAndChannelOfOursIsTaken` |
 | F-16 a report whose answer was lost | `schema.sql`: with an empty code the key alone reads or deletes it. The app does not ask yet (Known limits) | A section 5 |
 
 ## To test on the real project, after the owner's steps
