@@ -4965,4 +4965,5 @@
     <string name="note_multi_held">只在 %2$s 上、没有传给其他服务的歌曲：%1$d 首。Trackhop 无法移除那里的歌曲，所以它们可能是你在别处移除过的。要传送某首歌，请先从 %2$s 移除它，同步一次，然后重新添加。</string>
     <string name="note_multi_list_not_whole">未从这里移除、且不在多目标同步列表中的歌曲：%1$d。以下服务还没有给出全部歌曲：%2$s。如仍要移除，请打开预览并确认。</string>
     <string name="role_why_likes_not_counted">%1$s 不会告知你喜欢了多少首歌，因此回应中漏掉的歌会看起来像被移除了：这些喜欢的歌曲可以提供或接收，但不能保持一致。</string>
+    <string name="error_undo_only_copied_from">这些歌曲无法放回：这个多目标同步只从 %1$s 复制，不会在那里写入任何内容。请自行在那里添加。</string>
 </resources>

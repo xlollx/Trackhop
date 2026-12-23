@@ -3695,14 +3695,25 @@ class SyncEngine(
         store.putMatches(mapOf(FileStore.cacheKey(src.id, review.source.id, side(dst.id, job)) to chosen.id))
     }
 
+    /** Why the songs a run of [job] removed cannot be put back: its target is now the playlist a multi sync only copies from. Null when they can. */
+    fun cannotRestore(job: SyncJob): String? =
+        if (com.xlollx.songport.shared.Nway.onlyRead(env, job)) str("error_undo_only_copied_from", job.target.playlistName.ifBlank { job.target.playlistId.orEmpty() }) else null
+
     /** Rimette nella destinazione i brani tolti da una sync a specchio. */
     suspend fun restoreRemoved(job: SyncJob, report: SyncReport) {
+        cannotRestore(job)?.let { throw ProviderException(it) }
         val (_, dst) = providers(job)
         val targetId = job.target.playlistId ?: throw ProviderException("No target playlist")
         if (report.removedTracks.isEmpty()) return
         dst.addTracks(env, targetId, report.removedTracks)
         // Put back by the user: not a track the service kept after a removal (see plan()).
         val back = report.removedTracks.map { it.id }.toSet()
+        // Nor one a two-way pair still has to take away: it is an addition again, for the other side too.
+        store.pairState(job)?.let { st ->
+            val sourceFirst = st.a == FileStore.sideKey(job.source.provider, job.source.playlistId)
+            val left = st.links.filterNot { (a, b) -> (if (sourceFirst) b else a) in back }
+            if (left.size < st.links.size) store.putPairState(job, st.copy(links = left))
+        }
         store.lastWrites(job.id)?.let { w -> if (w.removed.any { it in back }) store.putLastWrites(job.id, w.copy(removed = w.removed - back)) }
         store.updateReport(report.id) { r ->
             r.copy(removedTracks = emptyList(), notes = r.notes + str("restored_note", report.removedTracks.size))

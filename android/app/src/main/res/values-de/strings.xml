@@ -5119,4 +5119,5 @@
     <string name="note_multi_held">Songs, die es nur auf %2$s gibt und die nicht weitergegeben wurden: %1$d. Dort kann Trackhop keine Songs entfernen, es können also welche sein, die du anderswo entfernt hast. Um einen weiterzugeben, entferne ihn auf %2$s, synchronisiere und füge ihn dann wieder hinzu.</string>
     <string name="note_multi_list_not_whole">Hier nicht entfernt, Songs, die nicht in der Liste der Multi-Sync sind: %1$d. Diese Dienste haben noch nicht alle ihre Songs geliefert: %2$s. Um sie trotzdem zu entfernen, öffne die Vorschau und bestätige.</string>
     <string name="role_why_likes_not_counted">%1$s sagt nicht, wie viele Songs dir gefallen, und ein in der Antwort fehlender sähe wie entfernt aus: Diese Lieblingssongs können geben oder aufnehmen, aber nicht gleich gehalten werden.</string>
+    <string name="error_undo_only_copied_from">Diese Songs lassen sich nicht zurücklegen: Diese Multi-Sync kopiert nur aus %1$s und schreibt dort nichts. Füge sie dort selbst hinzu.</string>
 </resources>

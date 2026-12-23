@@ -306,6 +306,25 @@ class NwayCopyTest {
         assertEquals(emptyList<String>(), a.writes)
     }
 
+    /** A run of when it was written removed songs there: put back, they would be written into the playlist that is now only read. */
+    @Test fun norTheUndoOfAnOldRun() = runBlocking<Unit> {
+        ofBefore(item(b, NwayEdit.Mode.TWO_WAY), item(c))
+        sync()
+        b.lists["mix"]!!.removeAll { it.id == "b3" }
+        sync()
+        val old = env.store.data.reports.single { it.removedTracks.any { t -> t.id == "a3" } }
+        val job = env.store.job(old.jobId)!!
+        assertEquals(null, engine.cannotRestore(job))
+        save(draft().let { d -> d.copy(targets = d.targets.map { it.copy(mode = NwayEdit.Mode.KEEP) }) })
+        a.writes.clear()
+        val e = runCatching { engine.restoreRemoved(job, old) }.exceptionOrNull()
+        assertEquals("error_undo_only_copied_from(mix)", e?.message)
+        assertEquals(emptyList<String>(), a.writes)
+        assertEquals("the report keeps them", listOf("a3"), env.store.report(old.id)!!.removedTracks.map { it.id })
+        // On the others an undo does what it did.
+        assertEquals(null, engine.cannotRestore(member(b).down))
+    }
+
     @Test fun itsReportSaysTheSizeOfThePlaylist() {
         copies()
         sync()

@@ -517,6 +517,14 @@ class MultiSyncWebTest {
         val fbDown = members().first { it.playlist.provider == "fb" }.down.id
         val no = api("PATCH", "multi/${g.id}/targets/$fbDown", """{"way": "two_way"}""")
         assertEquals(400, no.statusCode()); assertTrue(no.body(), no.body().contains("role_why_not_yours"))
+        // A run of when it was written took a song out of it: the undo writes nothing there, and says why.
+        val down = members().first { it.playlist.provider == "fa" }.down
+        env.store.addReport(com.xlollx.songport.model.SyncReport("old", down.id, down.name, 1, 1, removed = 1, removedTracks = listOf(fa.song(12)), targetId = "mix"))
+        val undo = api("POST", "runs/old/review", """{"action": "restore"}""")
+        assertEquals(400, undo.statusCode()); assertTrue(undo.body(), undo.body().contains("error_undo_only_copied_from"))
+        assertTrue(post("/syncs/${down.id}/review/old/restore", "").location().contains("err=error_undo_only_copied_from"))
+        assertTrue(get("/syncs/${down.id}/review/old").body().let { it.contains("error_undo_only_copied_from") && !it.contains("Put them back") })
+        assertTrue(writes.toString(), writes.none { it.startsWith("fa") })
         // Another one gives: it has no place among those that receive.
         val to = api("PATCH", "multi/${g.id}/targets/$fbDown", """{"source": true, "copyOnly": true}""")
         assertEquals(to.body(), 200, to.statusCode())

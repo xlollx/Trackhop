@@ -4964,4 +4964,5 @@
     <string name="note_multi_held">%2$s에만 있어서 다른 곳으로 보내지 않은 곡: %1$d곡. Trackhop은 그곳의 곡을 삭제할 수 없으므로 다른 곳에서 삭제한 곡일 수 있어요. 보내려면 %2$s에서 삭제하고 동기화한 다음 다시 추가하세요.</string>
     <string name="note_multi_list_not_whole">멀티 동기화 목록에 없지만 여기서 삭제하지 않은 곡: %1$d. 아직 모든 곡을 주지 않은 서비스: %2$s. 그래도 삭제하려면 미리보기를 열고 확인하세요.</string>
     <string name="role_why_likes_not_counted">%1$s은(는) 좋아요 표시한 곡이 몇 곡인지 알려주지 않아서 응답에서 빠진 곡이 삭제된 것처럼 보일 수 있어요. 이 좋아요 표시한 곡은 주거나 받을 수 있지만 똑같이 유지할 수는 없어요.</string>
+    <string name="error_undo_only_copied_from">이 곡들은 되돌릴 수 없어요. 이 멀티 동기화는 %1$s에서 복사만 하고 그곳에는 아무것도 쓰지 않아요. 직접 추가하세요.</string>
 </resources>

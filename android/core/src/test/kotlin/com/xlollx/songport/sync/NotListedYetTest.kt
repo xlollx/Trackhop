@@ -234,6 +234,18 @@ class NotListedYetTest {
         assertEquals(what, (1..8).toList(), songs(a))
     }
 
+    /** Undone from the report: the song is the user's again, although the service still listed it after the removal. */
+    @Test fun aRemovalUndoneWhileItIsStillListed() = each { what ->
+        m.stuck = true
+        remove(a, 3)
+        val report = run().last { r -> r.removedTracks.any { it.id == "m3" } }
+        m.stuck = false
+        remove(m, 3)
+        runBlocking { engine.restoreRemoved(env.store.job(report.jobId)!!, report) }
+        repeat(2) { sync() }
+        assertEquals(what, (1..8).toList(), songs(a)); assertEquals(what, (1..8).toList(), songs(m))
+    }
+
     /** A removal that went through is over: put back there before the next run, the song goes to the others again. */
     @Test fun aSongPutBackBeforeTheNextRunIsAdded() = each { what ->
         remove(a, 3)

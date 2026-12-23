@@ -507,6 +507,7 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
                 }
                 "restore" -> {
                     if (report.removedTracks.isEmpty()) throw IllegalArgumentException("That run removed nothing.")
+                    engine.cannotRestore(job)?.let { throw IllegalArgumentException(it) }
                     engine.restoreRemoved(job, report)
                     "Put back ${report.removedTracks.size}."
                 }
