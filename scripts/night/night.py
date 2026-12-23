@@ -1,0 +1,200 @@
+"""The night test's driver: sets Trackhop up between two made-up servers, disturbs it, and says at the end what did not hold."""
+import base64, http.cookiejar, json, os, re, statistics as st, subprocess, sys, time, urllib.error, urllib.parse as U, urllib.request as R
+from datetime import datetime, timedelta, timezone
+
+E = os.environ
+T = float(E.get("MINUTES", "120")) * 60
+BASE, PW, DATA = E["BASE"], E.get("PASSWORD", ""), E.get("DATA", "")
+SEEN = {"a": E["SEEN_A"], "b": E["SEEN_B"]}; CTL = {"a": E["CTL_A"], "b": E["CTL_B"]}
+N = int(E.get("SYNCS", "10")); LONG = T >= 110 * 60
+bad, notes, samples, runs, beats, quiet = [], [], [], {}, [], []
+T0 = time.time()
+at = lambda f: T0 + f * T
+def say(x): print(f"[{(time.time() - T0) / 60:6.1f} min] {x}", flush=True)
+def fail(x): bad.append(x); say("FAIL " + x)
+def sh(name, check=True):
+    r = subprocess.run(E[name], shell=True, capture_output=True, text=True, timeout=180)
+    if check and r.returncode: fail(f"{name}: exit {r.returncode} {r.stderr.strip()[:200]}")
+    return r.stdout.strip()
+
+class Stay(R.HTTPRedirectHandler):
+    def redirect_request(self, *a): return None
+OP = R.build_opener(Stay, R.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+def http(method, path, body=None, form=None, auth=None, timeout=30):
+    h = {"Accept": "*/*"}
+    if auth: h["Authorization"] = auth
+    elif PW: h["Authorization"] = "Basic " + base64.b64encode(f"night:{PW}".encode()).decode()
+    data = None
+    if form is not None: data = U.urlencode(form).encode(); h["Content-Type"] = "application/x-www-form-urlencoded"
+    elif body is not None: data = json.dumps(body).encode(); h["Content-Type"] = "application/json"
+    try:
+        with OP.open(R.Request(BASE + path, data=data, headers=h, method=method), timeout=timeout) as r: return r.status, r.read().decode(), r.headers
+    except urllib.error.HTTPError as e: return e.code, e.read().decode(), e.headers
+
+TOKEN = None
+def token():
+    """Docker: a token made on the page. Desktop: the key each start leaves for the command line (cli.json)."""
+    global TOKEN
+    if PW:
+        if TOKEN: return
+        TOKEN = re.search(r"th_[\w-]+", http("POST", "/tools/api", form={"action": "token"})[1]).group()
+        print(f"::add-mask::{TOKEN}", flush=True)
+    else: TOKEN = json.load(open(os.path.join(DATA, "cli.json")))["key"]
+def api(method, path, body=None):
+    c, t, _ = http(method, "/api/v1" + path, body=body, auth="Bearer " + TOKEN)
+    if c >= 300: raise RuntimeError(f"{method} {path}: {c} {t[:300]}")
+    return json.loads(t)
+def fake(s, what, **q):
+    with R.urlopen(f"{CTL[s]}/_ctl/{what}?{U.urlencode(q, doseq=True)}", timeout=10) as r: return json.load(r)
+
+def health():
+    t = time.time()
+    try: c, b, _ = http("GET", "/health", timeout=5)
+    except Exception as e: return False, str(e)[:80], time.time() - t
+    return c == 200 and b.strip() == "ok", f"{c} {b.strip()[:60]}", time.time() - t
+def wait_up(what, limit=60):
+    t = time.time()
+    while time.time() - t < limit:
+        if health()[0]: token(); return time.time() - t
+        time.sleep(1)
+    fail(f"{what}: no answer after {limit} s"); return limit
+
+def connect(service, letter):
+    http("POST", "/connectors/add", form={"service": service + ("@new" if letter == "b" else "")})
+    cid = service + ("@2" if letter == "b" else "")
+    _, _, h = http("POST", f"/connectors/{U.quote(cid)}/connect", form={"url": SEEN[letter], "user": "night", "secret": "night"})
+    if "ok=" not in (h.get("Location") or ""): sys.exit(f"sign-in to the made-up server {letter} failed: {U.unquote_plus(h.get('Location') or '?')}")
+    return cid
+def collect():
+    for r in api("GET", "/runs?limit=60")["runs"]: runs[r["id"]] = r
+def of(sync): return sorted((r for r in runs.values() if r["syncId"] == sync), key=lambda r: r["started"])
+def disturbed(t, before=0): return any(a - before <= t <= b + tail for a, b, tail in quiet)    # a cut is felt until the retry, 15 minutes later
+def intact(when):
+    if not DATA: return
+    out = sh("CMD_FILES")    # every *.json of the data folder parsed; damaged copies listed
+    if out: fail(f"{when}: {out[:400]}")
+
+# ---- set up
+wait_up("start"); api("PATCH", "/settings", {"isrcLookup": False})    # no question to MusicBrainz about made-up songs
+A, B = connect("subsonic", "a"), connect("subsonic", "b")
+nxt = {}
+def make(i):
+    base = i * 30
+    fake("a", "new", pl=f"src-{i}", n=[base + k for k in range(24)]); fake("b", "new", pl=f"dst-{i}")
+    nxt[i] = base + 24
+    two = i == 0
+    api("POST", "/syncs", {"id": f"night-{i}", "name": f"night {i}", "source": {"service": A, "playlist": f"src-{i}"}, "target": {"service": B, "playlist": f"dst-{i}"},
+        "every": 60, **({"twoWay": True, "twoWayRemovals": True} if two else {"changes": "mirror"})})
+def change(i):
+    fake("a", "add", pl=f"src-{i}", n=nxt[i]); nxt[i] += 1
+    if i == 0: fake("b", "add", pl="dst-0", n=nxt[i]); nxt[i] += 1    # two-way: something new on each side
+    else: fake("a", "drop", pl=f"src-{i}")
+def clock(ahead):
+    due = (datetime.now(timezone.utc) + timedelta(minutes=ahead)).replace(second=0, microsecond=0)
+    return due.timestamp(), {"days": [due.isoweekday()], "at": due.strftime("%H:%M")}
+def beat(ahead=3):
+    """The one sync with a time of day: a song more, and its time three minutes from now."""
+    global beatN
+    fake("a", "add", pl="beat-src", n=300 + beatN % 100) if beatN < 100 else fake("a", "drop", pl="beat-src")
+    beatN += 1
+    due, when = clock(ahead)
+    api("PATCH", "/syncs/night-beat", when); beats.append(due)
+beatN = 0
+fake("a", "new", pl="beat-src", n=list(range(330, 340))); fake("b", "new", pl="beat-dst")
+api("POST", "/syncs", {"id": "night-beat", "name": "night beat", "source": {"service": A, "playlist": "beat-src"}, "target": {"service": B, "playlist": "beat-dst"}, "changes": "add", "schedule": "manual"})
+api("POST", "/syncs/night-beat/run"); time.sleep(5); collect()    # once by hand: the next ones are its clock's
+beat()
+# A sync with a time of day that has never run: it must start at its time too, without a first run by hand.
+fake("a", "new", pl="new-src", n=[390, 391, 392]); fake("b", "new", pl="new-dst"); newDue, when = clock(4)
+api("POST", "/syncs", {"id": "night-new", "name": "night new", "source": {"service": A, "playlist": "new-src"}, "target": {"service": B, "playlist": "new-dst"}, "changes": "add", **when})
+
+# ---- the two hours: (when, what), then every 20 s a look
+def restart():
+    a = time.time(); say("clean restart"); stop = time.time(); sh("CMD_STOP"); stop = time.time() - stop
+    if stop > 10: fail(f"the clean stop took {stop:.0f} s (10 at most)")
+    intact("after the clean stop"); sh("CMD_START"); up = wait_up("clean restart"); quiet.append((a, time.time(), 100)); notes.append(f"stop {stop:.1f} s, up again in {up:.0f} s")
+def kill():
+    a = time.time(); say("killed, as in a power cut"); sh("CMD_KILL"); sh("CMD_START"); wait_up("start after the kill"); quiet.append((a, time.time(), 100)); intact("after the kill")
+cuts = []
+def cut():
+    beat(2); say("network cut"); sh("CMD_CUT")    # one start at least falls in the cut
+    quiet.append((time.time(), at(9), 0)); cuts.append(time.time())
+def mend(): sh("CMD_MEND"); cuts.append(time.time()); quiet[-1] = (quiet[-1][0], time.time(), 17 * 60); say("network back")
+plan = [(at(0.01 + 0.24 * i / N), lambda i=i: make(i)) for i in range(N)] + [(at(0.27 + 0.18 * i / N), lambda i=i: change(i)) for i in range(N)]
+plan += [(at(0.50), restart), (at(0.58), cut), (at(0.67), mend), (at(0.84), kill)]
+plan.sort(key=lambda p: p[0]); PAGES = ["/", "/connectors", "/syncs/night-beat", "/tools", "/syncs/new", "/connectors/add"]
+turn = life = misses = 0
+while time.time() < at(1):
+    while plan and plan[0][0] <= time.time():
+        f = plan.pop(0)[1]
+        try: f()
+        except Exception as e: fail(f"step: {type(e).__name__} {e}")
+        if f in (restart, kill): life += 1
+    ok, said, took = health()
+    misses = 0 if ok else misses + 1
+    if misses == 2: fail(f"/health twice in a row: {said}")
+    p = sh("CMD_PROBE", check=False).split()
+    if len(p) >= 3: samples.append((time.time(), life, int(p[0]) // 1024, int(p[1]), int(p[2]), took))
+    try:
+        for x in (PAGES[turn % len(PAGES)], "/api/v1/status"):
+            c = http("GET", x, auth=("Bearer " + TOKEN) if x.startswith("/api") else None)[0]
+            if c != 200: fail(f"{x}: HTTP {c}")
+        collect()
+        # The next beat once the last one ran, or had its three minutes; the last ones leave time for the retry after the cut.
+        if time.time() > beats[-1] + 100 and time.time() < at(1) - 300 and not (plan and plan[0][1] in (mend,)): beat()
+    except Exception as e: fail(f"look: {type(e).__name__} {e}")
+    turn += 1; time.sleep(max(0, 20 - (time.time() - T0) % 20))
+
+# ---- what must hold
+collect(); intact("at the end"); a, b = fake("a", "dump"), fake("b", "dump")
+for i in range(N):
+    s, d = a["playlists"][f"src-{i}"], b["playlists"][f"dst-{i}"]; rs = of(f"night-{i}")
+    if len(d) != len(set(d)): fail(f"night {i}: songs twice in the target: {sorted(x for x in set(d) if d.count(x) > 1)[:5]}")
+    if not rs: fail(f"night {i}: its first scheduled run never came")
+    if LONG:
+        if sorted(s) != sorted(d): fail(f"night {i}: the target is not the source ({len(s)} and {len(d)} songs; missing {sorted(set(s) - set(d))[:5]}, too many {sorted(set(d) - set(s))[:5]})")
+        good = [r["started"] / 1000 for r in rs if r["ok"]]
+        if len(good) < 2: fail(f"night {i}: {len(good)} good runs in {T / 60:.0f} minutes, 2 expected")
+        for x, y in zip(good, good[1:]):
+            if y - x < 55 * 60: fail(f"night {i}: ran twice, {(y - x) / 60:.0f} minutes apart")
+            if y - x > 62.5 * 60 and not any(p < y and q + tail > x + 55 * 60 for p, q, tail in quiet): fail(f"night {i}: {(y - x) / 60:.0f} minutes between runs, 60 expected")
+if not any(-1 <= r["started"] / 1000 - newDue <= 80 for r in of("night-new")): fail(f"a new sync with a time of day did not start at its time ({time.strftime('%H:%M', time.gmtime(newDue))} UTC): {len(of('night-new'))} runs")
+late, br = [], [r["started"] / 1000 for r in of("night-beat")]
+for n, due in enumerate(beats):
+    end = beats[n + 1] if n + 1 < len(beats) else time.time() + 1
+    mine = [x for x in br if due - 1 <= x < end]
+    if due > time.time() - 90 or disturbed(due, 90): continue    # cut or restarted near its time: the lists at the end tell
+    if len(mine) != 1: fail(f"the sync due at {time.strftime('%H:%M', time.gmtime(due))} UTC ran {len(mine)} times")
+    else: late.append(mine[0] - due)
+if late and max(late) > 80: fail(f"a sync started {max(late):.0f} s after its time (80 at most)")
+if len(late) < max(1, T // 900): fail(f"only {len(late)} timed runs could be judged")
+s, d = a["playlists"]["beat-src"], b["playlists"]["beat-dst"]
+if d != s: fail(f"night beat: target and source differ ({len(d)} and {len(s)} songs)")
+for r in runs.values():
+    if not r["ok"] and not disturbed(r["started"] / 1000, 60): fail(f"{r['syncName']}: a run failed with nothing disturbed: {str(r['error'])[:160]}")
+cutruns = [r for r in runs.values() if not r["ok"]]
+inside = [r for r in runs.values() if cuts[0] - 2 <= r["started"] / 1000 <= cuts[1] - 1]
+if not inside: fail("no run started during the cut: the scheduler waited, or the run was not written down")
+for r in inside:    # one that waited for the network and then ended well is right; one that ended well without it is not
+    if r["ok"] and (r["started"] + r["durationMs"]) / 1000 < cuts[1] - 2: fail(f"{r['syncName']}: a run with no network was said to be fine")
+notes.append(f"runs begun in the cut: {len(inside)}, of which failed {sum(not r['ok'] for r in inside)}: " + "; ".join(sorted({str(r["error"])[:120] for r in inside if not r["ok"]})))
+if any(re.search(r"Exception|java\.|null", str(r["error"])) for r in cutruns): fail("a run's error during the cut is not in plain words: " + str(next(r["error"] for r in cutruns if re.search(r"Exception|java\.|null", str(r["error"]))))[:160])
+for l in range(life + 1):
+    x = [q for q in samples if q[1] == l]
+    if len(x) < 12: continue
+    k = len(x) // 4; first, last = x[k:2 * k], x[-k:]    # the first quarter is the start's own
+    m = lambda part, c: st.median(q[c] for q in part)
+    line = f"life {l + 1}: memory {m(first, 2):.0f} -> {m(last, 2):.0f} MB, open files {m(first, 3):.0f} -> {m(last, 3):.0f}, threads {m(first, 4):.0f} -> {m(last, 4):.0f}"; notes.append(line)
+    if m(last, 3) - m(first, 3) > 40: fail("open files grow: " + line)
+    if m(last, 4) - m(first, 4) > 30: fail("threads grow: " + line)
+    if max(q[2] for q in x) > int(E.get("MAX_MB", "700")): fail("memory over the limit: " + line)
+if samples and sorted(q[5] for q in samples)[int(len(samples) * .95)] > 2: fail("/health slower than 2 s in more than 1 look of 20")
+log = sh("CMD_LOG", check=False)
+for x in re.findall(r"^.*(?:\[scheduler\]|OutOfMemory|StackOverflow|could not be read|\.damaged-).*$", log, re.M)[:5]: fail("log: " + x[:200])
+extra = sh("CMD_EXTRA", check=False)
+if extra: fail(extra)
+out = [f"### Night test, {E.get('WHAT', '')}: {'**' + str(len(bad)) + ' things did not hold**' if bad else 'all held'}", f"{T / 60:.0f} minutes, {len(runs)} runs ({len(cutruns)} failed), {len(beats)} timed starts, latest {max(late, default=0):.0f} s after its time; fakes answered {a['stats']['calls']} and {b['stats']['calls']} calls", *notes, *("- " + x for x in bad)]
+print("\n".join(out))
+if E.get("GITHUB_STEP_SUMMARY"): open(E["GITHUB_STEP_SUMMARY"], "a").write("\n\n".join(out) + "\n")
+with open("samples.csv", "w") as f: f.write("time,life,memory_mb,open_files,threads,health_s\n" + "\n".join(",".join(str(round(v, 3)) for v in q) for q in samples))
+sys.exit(1 if bad else 0)
