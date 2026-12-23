@@ -28,9 +28,11 @@ A command sent while automation is off is ignored, and the log says so (Settings
 
 When a sync ends, Trackhop sends the broadcast `com.xlollx.songport.event.SYNC_FINISHED` with
 these extras: `sync` (name), `id`, `added`, `removed`, `notFound`, `toReview` (numbers), `ok`
-(true/false) and `error` (the first part of the error, when it failed). In Tasker: Event › System ›
+(true/false) and `error` (the first part of the error, when it failed, without the addresses of
+your own servers and your accounts' names). In Tasker: Event › System ›
 Intent Received, action `com.xlollx.songport.event.SYNC_FINISHED`; the extras are local variables
-(`%added`, `%ok`…). Nothing about your tracks or accounts is sent.
+(`%added`, `%ok`…). Nothing about your tracks or accounts is sent; any
+app on the phone can read the event, the sync's name included, while automation is on.
 
 ### When a multi sync ends
 

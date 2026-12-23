@@ -52,6 +52,9 @@ object BridgeCore {
     /** Whether [method]'s service takes a slot on this device (reported as `slots` by its status call). */
     fun slotsFor(method: String): Boolean = serviceOf(method) in SLOT_SERVICES && Slots.supported()
 
+    /** Closes the hidden pages of the web players that no call is using; the next call opens its own again. */
+    fun releaseIdle() { YtmWeb.releaseIdle(); WebEngine.releaseIdle(); AmazonBridge.releaseIdle() }
+
     fun call(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle {
         BridgeNet.attach(ctx.filesDir)
         // The account the call is about: absent (every Trackhop before 1.15) means the primary one.

@@ -225,6 +225,14 @@ object AmazonBridge {
         }, 60_000L)
     }
 
+    /** Closes the kept player now, when no call is waiting in it: the next one that needs it opens it again. */
+    fun releaseIdle() {
+        if (page != null) Handler(Looper.getMainLooper()).post {
+            val w = page
+            if (w != null && results.isEmpty() && System.currentTimeMillis() - pageUsed >= EngineUse.QUIET_MS) { page = null; runCatching { w.stopLoading(); w.destroy() } }
+        }
+    }
+
     private fun fresh(at: Long) = System.currentTimeMillis() - at < TTL_MS
 
     /** The headers kept with the session, while they are young enough to still carry a live token. */
