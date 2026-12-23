@@ -7,6 +7,7 @@ the Docker image carried the app's version.
 
 ## 2.5.0
 
+- **A new sync at a time of day starts by itself.** One set for "daily at 07:30" or for chosen days waited for a first run by hand and never started without it, on the phone, on Desktop and in Docker. Syncs that are still waiting begin at their next chosen time after the update, not all at once.
 - **Multi syncs are quicker**: once the multi sync's list is ready, its targets run together, at most three at a time and never two on one service, so a slow service no longer keeps the others waiting. The same on the phone, on Desktop and in Docker.
 - **A sync stopped by YouTube's daily limit goes on by itself**, a few minutes after the limit renews, every day until the copy is done. It is on from the start: its page says when it goes on, with a button to turn that off for the sync. Several syncs that wait go on one after the other. New: `trackhop continue <sync> on|off`, `continues` in the API and the MCP tool `set_sync_continues`.
 - **Long playlists on Navidrome, Gonic and the other Subsonic servers**: a long playlist written again in another order is no longer left at its first 100 songs when the connection drops. The next run finishes it, and the songs that were missing are not taken for removed.
