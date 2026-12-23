@@ -4961,8 +4961,16 @@
     <string name="songs_text_unread">읽지 못한 링크: %1$d</string>
     <string name="songs_text_links">링크 읽는 중: %1$d / %2$d</string>
     <string name="songs_text_ai">내 AI에게도 묻기</string>
-    <string name="songs_text_ai_note">일반 문장에 나온 노래도 찾습니다. 텍스트 전체가 %1$s(으)로 전송됩니다.</string>
+    <string name="songs_text_ai_note">일반 문장에 나온 노래도 찾습니다. 텍스트 자체가, 그 안에 있는 다른 사람의 이름과 말까지 함께 %1$s(으)로 전송됩니다.</string>
     <string name="songs_text_ai_failed">AI가 응답하지 않았습니다: %1$s</string>
     <string name="songs_text_save">목록 저장 (%1$d)</string>
     <string name="songs_text_after">파일 플레이리스트에 저장됩니다. 거기서 어떤 서비스로든 보낼 수 있고, 찾지 못한 노래는 검토할 수 있습니다.</string>
+    <string name="songs_text_ai_size">%1$d자씩, 최대 %2$d번으로 나누어 전송됩니다. 한 번이 AI 요청 1건입니다.</string>
+    <string name="songs_text_ai_part">텍스트가 길어서 AI가 처음 %1$d자만 읽었습니다.</string>
+    <string name="songs_text_cut">텍스트가 매우 길어서 처음 %1$d자만 읽습니다.</string>
+    <string name="songs_text_waiting">다른 텍스트가 Trackhop에 공유되었습니다. 그 텍스트를 읽으면 이 목록은 사라집니다.</string>
+    <string name="songs_text_waiting_read">새 텍스트 읽기</string>
+    <string name="editor_own_files">내 파일도</string>
+    <string name="editor_own_files_desc">Spotify 플레이리스트에는 내 오디오 파일(로컬 파일)이 들어 있을 수 있습니다. Trackhop은 그 곡들을 %1$s에서 제목, 아티스트, 앨범으로 검색해 찾은 곡을 추가합니다. 파일 자체는 전송되거나 변경되지 않습니다.</string>
+    <string name="note_own_files_off">%2$s 플레이리스트에 있는 내 파일: %1$d개, 이전처럼 제외했습니다. %3$s에서도 이 곡들을 찾으려면 이 동기화의 옵션에서 ‘내 파일도’를 켜세요.</string>
 </resources>

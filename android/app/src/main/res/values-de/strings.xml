@@ -5116,8 +5116,16 @@
     <string name="songs_text_unread">Links, die nicht gelesen werden konnten: %1$d</string>
     <string name="songs_text_links">Links werden gelesen: %1$d von %2$d</string>
     <string name="songs_text_ai">Auch deine KI fragen</string>
-    <string name="songs_text_ai_note">Sie findet auch Songs, die in normalen Sätzen genannt werden. Der ganze Text wird an %1$s gesendet.</string>
+    <string name="songs_text_ai_note">Sie findet auch Songs, die in normalen Sätzen genannt werden. Der Text selbst wird an %1$s gesendet, mit den Namen und Worten anderer Personen darin.</string>
     <string name="songs_text_ai_failed">Deine KI hat nicht geantwortet: %1$s</string>
     <string name="songs_text_save">Liste speichern (%1$d)</string>
     <string name="songs_text_after">Sie wird bei deinen Datei-Playlists gespeichert; von dort geht sie zu jedem Dienst, mit einer Prüfung der nicht gefundenen Songs.</string>
+    <string name="songs_text_ai_size">Er wird in Teilen von %1$d Zeichen gesendet, höchstens %2$d. Jeder Teil ist eine Anfrage an deine KI.</string>
+    <string name="songs_text_ai_part">Der Text ist lang: Deine KI hat nur die ersten %1$d Zeichen gelesen.</string>
+    <string name="songs_text_cut">Dieser Text ist sehr lang: Nur die ersten %1$d Zeichen werden gelesen.</string>
+    <string name="songs_text_waiting">Ein weiterer Text wurde mit Trackhop geteilt. Wenn du ihn liest, geht diese Liste verloren.</string>
+    <string name="songs_text_waiting_read">Neuen Text lesen</string>
+    <string name="editor_own_files">Auch deine eigenen Dateien</string>
+    <string name="editor_own_files_desc">Eine Spotify-Playlist kann eigene Audiodateien von dir enthalten (lokale Dateien). Trackhop sucht diese Songs auf %1$s nach Titel, Künstler und Album und fügt die gefundenen hinzu. Die Dateien selbst werden nie gesendet oder geändert.</string>
+    <string name="note_own_files_off">Eigene Dateien in der Playlist auf %2$s: %1$d, wie bisher ausgelassen. Um diese Songs auf %3$s zu suchen, schalte in den Optionen dieser Sync „Auch deine eigenen Dateien“ ein.</string>
 </resources>

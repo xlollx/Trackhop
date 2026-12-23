@@ -5128,8 +5128,16 @@
     <string name="songs_text_unread">Links that could not be read: %1$d</string>
     <string name="songs_text_links">Reading the links: %1$d of %2$d</string>
     <string name="songs_text_ai">Ask your AI too</string>
-    <string name="songs_text_ai_note">It finds songs named in plain sentences too. The whole text is sent to %1$s.</string>
+    <string name="songs_text_ai_note">It finds songs named in plain sentences too. The text itself is sent to %1$s, with the names and words of other people in it.</string>
     <string name="songs_text_ai_failed">Your AI did not answer: %1$s</string>
     <string name="songs_text_save">Save the list (%1$d)</string>
     <string name="songs_text_after">It is saved with your File playlists; from there it goes to any service, with a review of the songs not found.</string>
+    <string name="songs_text_ai_size">It goes in parts of %1$d characters, %2$d at most. Each part is one request to your AI.</string>
+    <string name="songs_text_ai_part">The text is long: your AI read only the first %1$d characters.</string>
+    <string name="songs_text_cut">This text is very long: only its first %1$d characters are read.</string>
+    <string name="songs_text_waiting">Another text was shared with Trackhop. Reading it drops this list.</string>
+    <string name="songs_text_waiting_read">Read the new text</string>
+    <string name="editor_own_files">Your own files too</string>
+    <string name="editor_own_files_desc">A Spotify playlist can hold audio files of your own (local files). Trackhop looks for those songs on %1$s, by searching there for their title, artist and album, and adds the ones it finds. The files themselves are never sent or changed.</string>
+    <string name="note_own_files_off">Your own files in the playlist on %2$s: %1$d, left out as before. To look for those songs on %3$s, turn on “Your own files too” in this sync\'s options.</string>
 </resources>

@@ -6,11 +6,13 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 
 /**
  * The songs named in a text that is not a list: a discussion copied from a page, a chat, a
@@ -21,6 +23,11 @@ import kotlinx.coroutines.sync.withPermit
  *
  * No page is ever opened for its text: a link to a discussion alone says so ([onlyPage]), and the
  * person copies the words themselves. [read] and [merge] are pure; [fill] asks about the links.
+ *
+ * The text comes from anybody: another app can share one made to hold this one. So it is cut to a
+ * length and its runs of spaces to one ([tidy]), a line is read in pieces ([PIECE]), no expression here
+ * can start over at every character of more than a piece, and past [READ_MS] the reading stops with
+ * what it has (SongsInTextSpeedTest).
  */
 object SongsInText {
 
@@ -36,15 +43,23 @@ object SongsInText {
     /** What [fill] made of a text: the songs, and how many links to a song could not be read. */
     data class Result(val songs: List<Found>, val unread: Int)
 
-    /** The longest text read, and the most links asked about: a page copied whole fits well inside. */
-    const val MAX_CHARS = 1_000_000
+    /** The longest text read (a page copied whole, some two thousand comments, fits), the longest taken from another app, and the most links asked about. */
+    const val MAX_CHARS = 200_000
+    const val MAX_SHARED = 100_000
     const val MAX_LINKS = 300
+    private const val MAX_SONGS = 5_000
+
+    /** A line longer than this is read in pieces, cut where a sentence or a word ends; a name longer than [NAME] is none. */
+    private const val PIECE = 1_000
+    private const val NAME = 150
+
+    /** The last guard: reading stops after this long, whatever is left. */
+    private const val READ_MS = 8_000L
 
     private val URL = Regex("""https?://[^\s<>"'\\\])]+|spotify:track:[A-Za-z0-9]+""")
-    private val ANY_LINK = Regex("""(?:https?://|www\.)\S+|\b(?:[a-z0-9-]+\.)*(?:reddit\.com|redd\.it)/\S+""", RegexOption.IGNORE_CASE)
+    private val ANY_LINK = Regex("""(?:https?://|www\.)\S+|\b(?:[a-z0-9-]{1,30}\.){0,3}(?:reddit\.com|redd\.it)/\S+""", RegexOption.IGNORE_CASE)
     private val MD_LINK = Regex("""\[([^\]\[]{1,200})]\((https?://[^)\s]+)(?:\s+"[^"]*")?\)""")
     private val DASH = Regex("""\s+[-–—―]\s+""")
-    private val INVISIBLE = Regex("[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2064\\uFEFF\\u00AD]")
 
     /** Bullets, quote marks and heading signs in front of a line; a number of a list; a time in a mix. */
     private val BULLET = Regex("""^[\s>•·▪◦●‣*+#|\-–—]+(?=\S)""")
@@ -53,10 +68,12 @@ object SongsInText {
     private val TIME_LAST = Regex("""\s*[\[(]?\b(?:\d{1,2}:)?\d{1,2}:\d{2}[\])]?$""")
 
     /** "Title" by Artist, in the quotes of any keyboard: the name goes on while its words are capitalised. */
-    private val QUOTED_BY = Regex("""["“”„«]([^"“”„«»\n]{1,90})["”“»],?\s+(?:by|di|von|de|par|por|od|от)\s+((?:\p{Lu}|\d)[^\s,;:!?()"]*(?:\s+(?:(?:\p{Lu}|\d|&)[^\s,;:!?()"]*|(?:the|of|and|de|la|le|los|el|von|van|der|y|e|du)(?=\s+(?:\p{Lu}|\d))))*)""")
+    private val QUOTED_BY = Regex("""["“”„«]([^"“”„«»\n]{1,90})["”“»],?\s+(?:by|di|von|de|par|por|od|от)\s+((?:\p{Lu}|\d)[^\s,;:!?()"]{0,40}(?:\s+(?:(?:\p{Lu}|\d|&)[^\s,;:!?()"]{0,40}|(?:the|of|and|de|la|le|los|el|von|van|der|y|e|du)(?=\s+(?:\p{Lu}|\d)))){0,7})""")
 
     /** A whole short line "Title by Artist": as good as a guess. */
     private val PLAIN_BY = Regex("""^(\S.{0,70}?)\s+by\s+(\S.{0,50})$""")
+
+    private val SEPARATORS = listOf(Regex("""\s*[;|]\s*"""), Regex("""\s+/\s+"""), Regex("""\s*,\s+"""))
 
     /** A point that ends a sentence: after a word of some length, with more words behind it. */
     private val SENTENCE_END = Regex("""(?<=[\p{L}\p{N})]{4})\.\s+(?=\S+)""")
@@ -74,9 +91,55 @@ object SongsInText {
 
     // ------------------------------------------------------------------ reading
 
+    /** A text as it is read: [whole] is false when it was longer than what is read of it. */
+    data class Tidy(val text: String, val whole: Boolean)
+
+    /**
+     * [text] without invisible characters, each run of spaces one, at most one empty line in a row, and
+     * no more than [max] characters. One pass, whatever the text.
+     */
+    fun tidy(text: String, max: Int = MAX_CHARS): Tidy {
+        val out = StringBuilder(minOf(text.length, max)); var space = false; var lines = 2; var before = ' '
+        for (c in text) {
+            val windows = c == '\n' && before == '\r'; before = c
+            if (windows) continue
+            if (c == '\n' || c == '\r' || c == '\u0085' || c == '\u2028' || c == '\u2029') {
+                space = false
+                if (lines < 2 && out.length < max) { out.append('\n'); lines++ }
+                continue
+            }
+            if (c.isWhitespace()) { space = true; continue }
+            if (c in '\u200B'..'\u200F' || c in '\u202A'..'\u202E' || c in '\u2060'..'\u2064' || c == '\uFEFF' || c == '\u00AD') continue
+            if (out.length + (if (space && lines == 0) 2 else 1) > max) return Tidy(out.toString(), false)
+            if (space && lines == 0) out.append(' ')
+            space = false; lines = 0
+            out.append(c)
+        }
+        return Tidy(out.toString().trimEnd(), true)
+    }
+
+    /** [line] in pieces of at most [PIECE] characters: after a sentence or a comma where one ends in the second half, else after a word. */
+    private fun pieces(line: String): List<String> {
+        if (line.length <= PIECE) return listOf(line)
+        val out = ArrayList<String>(); var from = 0
+        while (line.length - from > PIECE) {
+            val half = from + PIECE / 2
+            var to = -1; var word = -1
+            for (i in from + PIECE - 1 downTo half) {
+                if (line[i] != ' ') continue
+                if (word < 0) word = i
+                if (line[i - 1] in ".!?;,|") { to = i; break }
+            }
+            if (to < 0) to = if (word < 0) from + PIECE else word
+            out += line.substring(from, to); from = to
+        }
+        return out + line.substring(from)
+    }
+
     /** True when [text] is no more than the address of a page (with its title, as a share sends it) and names no song. */
     fun onlyPage(text: String): Boolean {
-        val t = INVISIBLE.replace(text, "").trim()
+        // The address of a page and its title are short; so is what this looks at.
+        val t = tidy(text, 4_000).also { if (!it.whole) return false }.text
         val link = ANY_LINK.find(t) ?: return false
         if (URL.findAll(t).any { TrackLinks.parse(it.value) != null }) return false
         val words = ANY_LINK.replace(t, " ").trim()
@@ -86,19 +149,28 @@ object SongsInText {
 
     /** True for a plain list, a song a line: "Paste a list" reads that as it is, with nothing to go through. */
     fun isList(text: String): Boolean {
-        val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
-        if (lines.size < 2 || lines.any { ANY_LINK.containsMatchIn(it) }) return false
+        // The start of a very long one tells: it is taken whole all the same.
+        val lines = tidy(text, MAX_SHARED).text.lines().filter { it.isNotEmpty() && !it.startsWith("#") }
+        if (lines.size < 2 || lines.any { it.length > PIECE || ANY_LINK.containsMatchIn(it) }) return false
         return lines.count { l -> songsOf(l).let { it.size == 1 && it[0].sure } } >= (lines.size * 4 + 4) / 5
     }
 
     /** The links to a song in [text], each once. */
-    fun links(text: String): List<String> = URL.findAll(text).map { it.value.trimEnd('.', ',', ';') }.filter { TrackLinks.parse(it) != null }
+    fun links(text: String): List<String> = URL.findAll(text).map { it.value.trimEnd('.', ',', ';') }.filter { it.length <= PIECE && TrackLinks.parse(it) != null }
         .distinctBy { TrackLinks.parse(it) }.toList()
 
     /** Every song [text] names, in its order, each once. Those known by a link alone still need [fill]. */
-    fun read(text: String): List<Found> {
+    fun read(text: String): List<Found> = readUntil(text).songs
+
+    /** What [read] found; [chars]: how much of the text it read when that is not all of it (too long, too many songs, or out of time). */
+    class Reading(val songs: List<Found>, val chars: Int?)
+
+    internal fun readUntil(text: String, until: Long = System.nanoTime() + READ_MS * 1_000_000): Reading {
         val out = ArrayList<Found>()
-        for (raw in INVISIBLE.replace(text.take(MAX_CHARS), "").lineSequence()) {
+        val tidy = tidy(text); var read = 0; var stopped = false
+        for (raw in tidy.text.lineSequence().flatMap { pieces(it).asSequence() }) {
+            if (out.size >= MAX_SONGS || System.nanoTime() - until > 0) { stopped = true; break }
+            read += raw.length + 1
             var line = entities(raw).replace("\\-", "-").trim()
             if (line.isEmpty()) continue
             val linked = ArrayList<Found>()
@@ -118,7 +190,7 @@ object SongsInText {
             if (linked.size == 1 && names.size == 1 && !linked[0].named) out += linked[0].copy(track = names[0].track)
             else { out += names; out += linked }
         }
-        return merge(out)
+        return Reading(merge(out), if (stopped) read else if (tidy.whole) null else tidy.text.length)
     }
 
     /** The songs one line names, links already taken out. */
@@ -137,7 +209,7 @@ object SongsInText {
             return if (words(title) <= 8 && words(artist) <= 5 && capital(title) && capital(artist) && remark(title) == null) listOf(song(artist, title, false)) else emptyList()
         }
         // Several on a line, only when every piece is one: "Earth, Wind & Fire - September" is not two.
-        if (dashes > 1) for (split in listOf(Regex("""\s*[;|]\s*"""), Regex("""\s+/\s+"""), Regex("""\s*,\s+"""))) {
+        if (dashes > 1) for (split in SEPARATORS) {
             val parts = split.split(line).filter { it.isNotBlank() }
             if (parts.size > 1 && parts.all { DASH.findAll(it).count() == 1 }) return parts.mapNotNull { pair(it) }
         }
@@ -161,9 +233,11 @@ object SongsInText {
         SENTENCE_END.find(title)?.let { title = title.take(it.range.first) }
         title = title.trimEnd('.').let { if (it.length > 2 && it.first() in "\"“„«" && it.last() in "\"”“»") it.drop(1).dropLast(1) else it }.trim('“', '”', ' ')
         if (artist.none { it.isLetterOrDigit() } || title.none { it.isLetterOrDigit() } || (artist + title).none { it.isLetter() }) return null
-        if (words(artist) > 8 || words(title) > 14) return null
+        if (artist.length > NAME || title.length > NAME || words(artist) > 8 || words(title) > 14) return null
+        // "Mamma - compra il pane", "Tel - 333 1234567": who writes a name with a capital writes the title with one too; a number is a title up to a year's length.
         val sure = words(artist) <= 6 && words(title) <= 10 && remark(artist) == null && !artist.contains(Regex("""[!?:]\s""")) &&
-            ((capital(artist) && capital(title)) || (words(artist) <= 3 && words(title) <= 5))
+            (title.any { it.isLetter() } || title.length <= 4) &&
+            ((capital(artist) && capital(title)) || (!capital(artist) && words(artist) <= 3 && words(title) <= 5))
         return song(artist, title, sure)
     }
 
@@ -174,7 +248,7 @@ object SongsInText {
 
     private fun words(s: String): Int = s.split(Regex("""\s+""")).count { w -> w.any { it.isLetterOrDigit() } }
     /** Not a lower-case first letter; scripts without capitals pass. */
-    private fun capital(s: String): Boolean = s.firstOrNull { it.isLetterOrDigit() }?.isLowerCase() == false
+    private fun capital(s: String): Boolean = (s.firstOrNull { it.isLetter() } ?: s.firstOrNull { it.isDigit() })?.isLowerCase() == false
     private fun remark(s: String): String? = s.lowercase().replace('’', '\'').split(Regex("""[\s,]+""")).firstOrNull()?.takeIf { it in REMARK }
 
     private fun entities(s: String): String = if ('&' !in s) s else s
@@ -257,7 +331,7 @@ object SongsInText {
     fun withAi(found: List<Found>, ai: List<Track>, text: String): List<Found> {
         fun plain(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFKD).lowercase()
             .replace(Regex("""\p{M}+|['’`]"""), "").replace(Regex("""[^\p{L}\p{N}]+"""), " ").trim()
-        val flat = " " + plain(text.take(MAX_CHARS)) + " "
+        val flat = " " + plain(tidy(text).text) + " "
         val more = ai.filter { it.title.isNotBlank() }.map { t ->
             val title = plain(t.title)
             Found(CsvCodec.withStableId(Track(id = "", title = t.title, artists = t.artists)), sure = title.isNotBlank() && " $title " in flat, times = 0)
@@ -265,16 +339,22 @@ object SongsInText {
         return merge(found + more).map { if (it.times == 0) it.copy(times = 1) else it }
     }
 
-    /** What a search of a text came to: [aiError] is why the user's AI added nothing (the rest is there all the same). */
-    data class Outcome(val songs: List<Found>, val unread: Int, val aiError: String? = null)
+    /**
+     * What a search of a text came to: [aiError] is why the user's AI added nothing (the rest is there
+     * all the same). [read] and [aiRead]: how many characters were read, by Trackhop and by the AI,
+     * where the text was longer; null when it was read whole.
+     */
+    data class Outcome(val songs: List<Found>, val unread: Int, val aiError: String? = null, val read: Int? = null, val aiRead: Int? = null)
 
     /** Everything at once, for the app, the web page, the API and the command line: [read], the links ([fill]), and [ai] when the user asked for theirs. */
     suspend fun find(env: Env, text: String, ai: AiClient.Config? = null, progress: (Int, Int) -> Unit = { _, _ -> }): Outcome {
-        val r = fill(read(text), progress) { ref, link -> describe(env, ref, link) }
-        if (ai == null) return Outcome(r.songs, r.unread)
-        val more = try { AiClient.songsIn(ai, text.take(MAX_CHARS)) } catch (e: CancellationException) { throw e } catch (e: Exception) {
-            return Outcome(r.songs, r.unread, e.message ?: e.javaClass.simpleName)
+        val found = withContext(Dispatchers.Default) { readUntil(text) }
+        val r = fill(found.songs, progress) { ref, link -> describe(env, ref, link) }
+        if (ai == null) return Outcome(r.songs, r.unread, read = found.chars)
+        val tidy = tidy(text).text
+        val more = try { AiClient.songsIn(ai, tidy) } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            return Outcome(r.songs, r.unread, e.message ?: e.javaClass.simpleName, found.chars)
         }
-        return Outcome(withAi(r.songs, more, text), r.unread)
+        return Outcome(withAi(r.songs, more, tidy), r.unread, read = found.chars, aiRead = AiClient.textRead(ai, tidy))
     }
 }

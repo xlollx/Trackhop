@@ -5125,8 +5125,16 @@
     <string name="songs_text_unread">Liens qui n\'ont pas pu être lus : %1$d</string>
     <string name="songs_text_links">Lecture des liens : %1$d sur %2$d</string>
     <string name="songs_text_ai">Demander aussi à votre IA</string>
-    <string name="songs_text_ai_note">Elle trouve aussi les chansons citées dans de simples phrases. Tout le texte est envoyé à %1$s.</string>
+    <string name="songs_text_ai_note">Elle trouve aussi les chansons citées dans de simples phrases. Le texte lui-même est envoyé à %1$s, avec les noms et les mots d\'autres personnes qu\'il contient.</string>
     <string name="songs_text_ai_failed">Votre IA n\'a pas répondu : %1$s</string>
     <string name="songs_text_save">Enregistrer la liste (%1$d)</string>
     <string name="songs_text_after">Elle est enregistrée avec vos playlists Fichier ; de là, elle va vers n\'importe quel service, avec une vérification des chansons introuvables.</string>
+    <string name="songs_text_ai_size">Il part en morceaux de %1$d caractères, %2$d au maximum. Chaque morceau est une requête à ton IA.</string>
+    <string name="songs_text_ai_part">Le texte est long : ton IA n\'a lu que les %1$d premiers caractères.</string>
+    <string name="songs_text_cut">Ce texte est très long : seuls ses %1$d premiers caractères sont lus.</string>
+    <string name="songs_text_waiting">Un autre texte a été partagé avec Trackhop. Le lire fait perdre cette liste.</string>
+    <string name="songs_text_waiting_read">Lire le nouveau texte</string>
+    <string name="editor_own_files">Tes propres fichiers aussi</string>
+    <string name="editor_own_files_desc">Une playlist Spotify peut contenir tes propres fichiers audio (fichiers locaux). Trackhop cherche ces chansons sur %1$s par titre, artiste et album, et ajoute celles qu\'il trouve. Les fichiers eux-mêmes ne sont jamais envoyés ni modifiés.</string>
+    <string name="note_own_files_off">Tes propres fichiers dans la playlist sur %2$s : %1$d, laissés de côté comme avant. Pour chercher ces chansons sur %3$s, active « Tes propres fichiers aussi » dans les options de cette sync.</string>
 </resources>

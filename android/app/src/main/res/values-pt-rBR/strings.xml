@@ -5125,8 +5125,16 @@
     <string name="songs_text_unread">Links que não puderam ser lidos: %1$d</string>
     <string name="songs_text_links">Lendo os links: %1$d de %2$d</string>
     <string name="songs_text_ai">Perguntar também à sua IA</string>
-    <string name="songs_text_ai_note">Ela também encontra músicas citadas em frases comuns. O texto inteiro é enviado para %1$s.</string>
+    <string name="songs_text_ai_note">Ela também encontra músicas citadas em frases comuns. O próprio texto é enviado para %1$s, com os nomes e as palavras de outras pessoas que ele tiver.</string>
     <string name="songs_text_ai_failed">Sua IA não respondeu: %1$s</string>
     <string name="songs_text_save">Salvar a lista (%1$d)</string>
     <string name="songs_text_after">Ela fica salva com suas playlists de Arquivo; de lá vai para qualquer serviço, com uma revisão das músicas não encontradas.</string>
+    <string name="songs_text_ai_size">Ele vai em partes de %1$d caracteres, no máximo %2$d. Cada parte é uma solicitação à sua IA.</string>
+    <string name="songs_text_ai_part">O texto é longo: sua IA leu só os primeiros %1$d caracteres.</string>
+    <string name="songs_text_cut">Este texto é muito longo: só os primeiros %1$d caracteres são lidos.</string>
+    <string name="songs_text_waiting">Outro texto foi compartilhado com o Trackhop. Ao lê-lo, esta lista se perde.</string>
+    <string name="songs_text_waiting_read">Ler o novo texto</string>
+    <string name="editor_own_files">Também os seus arquivos</string>
+    <string name="editor_own_files_desc">Uma playlist do Spotify pode ter arquivos de áudio seus (arquivos locais). O Trackhop procura essas músicas em %1$s por título, artista e álbum e adiciona as que encontrar. Os arquivos em si nunca são enviados nem alterados.</string>
+    <string name="note_own_files_off">Arquivos seus na playlist em %2$s: %1$d, deixados de fora como antes. Para procurar essas músicas em %3$s, ative “Também os seus arquivos” nas opções desta sincronização.</string>
 </resources>

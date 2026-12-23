@@ -5438,8 +5438,16 @@
     <string name="songs_text_unread">Linki, których nie udało się odczytać: %1$d</string>
     <string name="songs_text_links">Odczytywanie linków: %1$d z %2$d</string>
     <string name="songs_text_ai">Zapytaj też swoją AI</string>
-    <string name="songs_text_ai_note">Znajduje też utwory wymienione w zwykłych zdaniach. Cały tekst jest wysyłany do %1$s.</string>
+    <string name="songs_text_ai_note">Znajduje też utwory wymienione w zwykłych zdaniach. Sam tekst jest wysyłany do %1$s, razem z zawartymi w nim imionami i słowami innych osób.</string>
     <string name="songs_text_ai_failed">Twoja AI nie odpowiedziała: %1$s</string>
     <string name="songs_text_save">Zapisz listę (%1$d)</string>
     <string name="songs_text_after">Zostanie zapisana wśród playlist z plików; stamtąd trafi do dowolnej usługi, z przeglądem nieznalezionych utworów.</string>
+    <string name="songs_text_ai_size">Trafia tam w częściach po %1$d znaków, najwyżej %2$d. Każda część to jedno zapytanie do Twojej AI.</string>
+    <string name="songs_text_ai_part">Tekst jest długi: Twoja AI przeczytała tylko pierwsze %1$d znaków.</string>
+    <string name="songs_text_cut">Ten tekst jest bardzo długi: czytane są tylko jego pierwsze %1$d znaków.</string>
+    <string name="songs_text_waiting">Trackhopowi udostępniono kolejny tekst. Jego odczytanie usunie tę listę.</string>
+    <string name="songs_text_waiting_read">Odczytaj nowy tekst</string>
+    <string name="editor_own_files">Także Twoje własne pliki</string>
+    <string name="editor_own_files_desc">Playlista Spotify może zawierać Twoje własne pliki audio (pliki lokalne). Trackhop szuka tych utworów w %1$s po tytule, wykonawcy i albumie i dodaje znalezione. Same pliki nigdy nie są wysyłane ani zmieniane.</string>
+    <string name="note_own_files_off">Twoje własne pliki w playliście w %2$s: %1$d, pominięte jak dotąd. Aby szukać tych utworów w %3$s, włącz „Także Twoje własne pliki” w opcjach tej synchronizacji.</string>
 </resources>

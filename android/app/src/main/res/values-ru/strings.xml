@@ -5436,8 +5436,16 @@
     <string name="songs_text_unread">Ссылок не удалось прочитать: %1$d</string>
     <string name="songs_text_links">Чтение ссылок: %1$d из %2$d</string>
     <string name="songs_text_ai">Спросить и ваш ИИ</string>
-    <string name="songs_text_ai_note">Он находит и песни, названные в обычных предложениях. Весь текст отправляется в %1$s.</string>
+    <string name="songs_text_ai_note">Он находит и песни, названные в обычных предложениях. Сам текст отправляется в %1$s вместе с именами и словами других людей в нём.</string>
     <string name="songs_text_ai_failed">Ваш ИИ не ответил: %1$s</string>
     <string name="songs_text_save">Сохранить список (%1$d)</string>
     <string name="songs_text_after">Он сохраняется среди плейлистов из файлов; оттуда его можно отправить в любой сервис с проверкой ненайденных песен.</string>
+    <string name="songs_text_ai_size">Он уходит частями по %1$d символов, не больше %2$d. Каждая часть — один запрос к вашему ИИ.</string>
+    <string name="songs_text_ai_part">Текст длинный: ваш ИИ прочитал только первые %1$d символов.</string>
+    <string name="songs_text_cut">Этот текст очень длинный: читаются только первые %1$d символов.</string>
+    <string name="songs_text_waiting">В Trackhop отправили ещё один текст. Если прочитать его, этот список пропадёт.</string>
+    <string name="songs_text_waiting_read">Прочитать новый текст</string>
+    <string name="editor_own_files">И ваши собственные файлы</string>
+    <string name="editor_own_files_desc">В плейлисте Spotify могут быть ваши собственные аудиофайлы (локальные файлы). Trackhop ищет эти песни в %1$s по названию, исполнителю и альбому и добавляет найденные. Сами файлы никогда не отправляются и не меняются.</string>
+    <string name="note_own_files_off">Ваши собственные файлы в плейлисте в %2$s: %1$d, пропущены, как и раньше. Чтобы искать эти песни в %3$s, включите «И ваши собственные файлы» в настройках этой синхронизации.</string>
 </resources>

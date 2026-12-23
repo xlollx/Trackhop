@@ -5114,8 +5114,16 @@
     <string name="songs_text_unread">Okunamayan bağlantılar: %1$d</string>
     <string name="songs_text_links">Bağlantılar okunuyor: %1$d / %2$d</string>
     <string name="songs_text_ai">Yapay zekânıza da sorun</string>
-    <string name="songs_text_ai_note">Düz cümlelerde geçen şarkıları da bulur. Metnin tamamı %1$s hizmetine gönderilir.</string>
+    <string name="songs_text_ai_note">Düz cümlelerde geçen şarkıları da bulur. Metnin kendisi, içindeki başka kişilerin adları ve sözleriyle birlikte %1$s hizmetine gönderilir.</string>
     <string name="songs_text_ai_failed">Yapay zekânız yanıt vermedi: %1$s</string>
     <string name="songs_text_save">Listeyi kaydet (%1$d)</string>
     <string name="songs_text_after">Dosya çalma listelerinize kaydedilir; oradan, bulunamayan şarkıların gözden geçirilmesiyle herhangi bir hizmete gider.</string>
+    <string name="songs_text_ai_size">%1$d karakterlik parçalar halinde gider, en fazla %2$d parça. Her parça yapay zekana bir istektir.</string>
+    <string name="songs_text_ai_part">Metin uzun: yapay zekan yalnızca ilk %1$d karakteri okudu.</string>
+    <string name="songs_text_cut">Bu metin çok uzun: yalnızca ilk %1$d karakteri okunuyor.</string>
+    <string name="songs_text_waiting">Trackhop ile başka bir metin paylaşıldı. Onu okursan bu liste silinir.</string>
+    <string name="songs_text_waiting_read">Yeni metni oku</string>
+    <string name="editor_own_files">Kendi dosyaların da</string>
+    <string name="editor_own_files_desc">Bir Spotify çalma listesinde kendi ses dosyaların (yerel dosyalar) olabilir. Trackhop bu şarkıları %1$s üzerinde ada, sanatçıya ve albüme göre arar ve bulduklarını ekler. Dosyaların kendisi asla gönderilmez veya değiştirilmez.</string>
+    <string name="note_own_files_off">%2$s üzerindeki çalma listesinde kendi dosyaların: %1$d, eskisi gibi dışarıda bırakıldı. Bu şarkıları %3$s üzerinde aramak için bu senkronizasyonun seçeneklerinde “Kendi dosyaların da” ayarını aç.</string>
 </resources>

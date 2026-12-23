@@ -98,7 +98,7 @@ internal class CliParity(private val c: CliCommands) {
                 "Your AI is the one set up on the page (Tools, Playlist generator). Only the playlist's name and a summary of its songs go to it."),
             Cli.Cmd("songs", "Tools", listOf("songs <file>|- [--ask-ai] [--save-as NAME [--all]] [--json]"), "the songs named in a text: a discussion, a chat or an article you copied",
                 "Reads links to a song, \"Artist - Title\" and \"Title\" by Artist, each once; - reads the text from standard input. A line that may be no song\n" +
-                    "is marked with ?. --save-as keeps the others as a File playlist (--all: every one). --ask-ai: your own AI looks too (the whole text goes to it).\n" +
+                    "is marked with ?. --save-as keeps the others as a File playlist (--all: every one). --ask-ai: your own AI looks too: the text goes to its provider, other people's words included, up to 96,000 characters.\n" +
                     "No page is opened for its text: copy the words yourself."),
             Cli.Cmd("newpipe", "Tools", listOf("newpipe <backup.zip> <service> <playlist>... [--save-as FILE]"), "playlists added to a copy of your NewPipe backup",
                 "The backup is the .zip of NewPipe's Export database: it is only read. The copy (<backup>-Trackhop.zip, or --save-as) goes back with Import database;\n" +
@@ -579,6 +579,8 @@ internal class CliParity(private val c: CliCommands) {
         }
         if (r.list("songs").isEmpty()) out.println("No songs found: names are read as Artist - Title, one or more on a line.")
         if (r.n("unreadLinks") > 0) out.println("Links that could not be read: ${r.n("unreadLinks")}")
+        if (r.n("readChars") > 0) out.println("The text is very long: only its first ${r.n("readChars")} characters were read.")
+        if (r.n("aiReadChars") > 0) out.println("Your AI read only the first ${r.n("aiReadChars")} characters.")
         r["aiError"].str()?.let { out.println("Your AI did not answer: $it") }
         if (name != null) out.println("Saved ${r.s("name")}: ${r.n("tracks")} songs")
         return 0

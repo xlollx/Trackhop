@@ -4962,8 +4962,16 @@
     <string name="songs_text_unread">无法读取的链接：%1$d</string>
     <string name="songs_text_links">正在读取链接：%1$d / %2$d</string>
     <string name="songs_text_ai">同时询问你的 AI</string>
-    <string name="songs_text_ai_note">它也能找出普通句子里提到的歌曲。整段文本会发送给 %1$s。</string>
+    <string name="songs_text_ai_note">它也能找出普通句子里提到的歌曲。文本本身会发送给 %1$s，包括其中其他人的名字和话语。</string>
     <string name="songs_text_ai_failed">你的 AI 没有回应：%1$s</string>
     <string name="songs_text_save">保存列表（%1$d）</string>
     <string name="songs_text_after">它会保存在你的文件歌单中；之后可发送到任意服务，并可检查未找到的歌曲。</string>
+    <string name="songs_text_ai_size">文本按每段 %1$d 个字符发送，最多 %2$d 段。每段是对你的 AI 的一次请求。</string>
+    <string name="songs_text_ai_part">文本较长：你的 AI 只读取了前 %1$d 个字符。</string>
+    <string name="songs_text_cut">这段文本非常长：只读取前 %1$d 个字符。</string>
+    <string name="songs_text_waiting">又有一段文本分享到了 Trackhop。读取它会丢弃这份列表。</string>
+    <string name="songs_text_waiting_read">读取新文本</string>
+    <string name="editor_own_files">也包括你自己的文件</string>
+    <string name="editor_own_files_desc">Spotify 播放列表里可以有你自己的音频文件（本地文件）。Trackhop 会按标题、艺人和专辑在 %1$s 上搜索这些歌曲，并添加找到的。文件本身绝不会被发送或更改。</string>
+    <string name="note_own_files_off">%2$s 播放列表中你自己的文件：%1$d 个，和以前一样未包含。要在 %3$s 上查找这些歌曲，请在此同步的选项中开启“也包括你自己的文件”。</string>
 </resources>

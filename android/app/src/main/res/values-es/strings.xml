@@ -5125,8 +5125,16 @@
     <string name="songs_text_unread">Enlaces que no se pudieron leer: %1$d</string>
     <string name="songs_text_links">Leyendo los enlaces: %1$d de %2$d</string>
     <string name="songs_text_ai">Preguntar también a tu IA</string>
-    <string name="songs_text_ai_note">También encuentra canciones nombradas en frases normales. Todo el texto se envía a %1$s.</string>
+    <string name="songs_text_ai_note">También encuentra canciones nombradas en frases normales. El propio texto se envía a %1$s, con los nombres y las palabras de otras personas que contenga.</string>
     <string name="songs_text_ai_failed">Tu IA no respondió: %1$s</string>
     <string name="songs_text_save">Guardar la lista (%1$d)</string>
     <string name="songs_text_after">Se guarda con tus playlists de Archivo; desde ahí va a cualquier servicio, con una revisión de las canciones no encontradas.</string>
+    <string name="songs_text_ai_size">Va en partes de %1$d caracteres, %2$d como máximo. Cada parte es una solicitud a tu IA.</string>
+    <string name="songs_text_ai_part">El texto es largo: tu IA leyó solo los primeros %1$d caracteres.</string>
+    <string name="songs_text_cut">Este texto es muy largo: solo se leen sus primeros %1$d caracteres.</string>
+    <string name="songs_text_waiting">Se compartió otro texto con Trackhop. Si lo lees, se pierde esta lista.</string>
+    <string name="songs_text_waiting_read">Leer el texto nuevo</string>
+    <string name="editor_own_files">También tus propios archivos</string>
+    <string name="editor_own_files_desc">Una playlist de Spotify puede tener archivos de audio tuyos (archivos locales). Trackhop busca esas canciones en %1$s por título, artista y álbum, y añade las que encuentra. Los archivos nunca se envían ni se modifican.</string>
+    <string name="note_own_files_off">Archivos tuyos en la playlist de %2$s: %1$d, omitidos como antes. Para buscar esas canciones en %3$s, activa «También tus propios archivos» en las opciones de esta sincronización.</string>
 </resources>

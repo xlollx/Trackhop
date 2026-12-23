@@ -64,15 +64,21 @@ internal object SongsInTextKept {
     var nothing by mutableStateOf(false)
     val progress = MutableStateFlow<Pair<Int, Int>?>(null)
     var unread by mutableStateOf(0)
+    /** How many characters of a longer text are read; null when all are. */
+    var shortened by mutableStateOf<Int?>(null)
+    /** A text shared while the songs of another were gone through: read only when the person says so. */
+    var waiting by mutableStateOf<SongsInText.Tidy?>(null)
     /** The search, with the text it was for: a share that came meanwhile has another. */
     val run = AppRun<Pair<String, SongsInText.Outcome>>()
 
     /**
      * Whether a shared [text] is for this page: a discussion's own address (which says how to go on),
      * the links of several songs, or names among other words. A plain list, one song's link and a
-     * [playlist]'s keep the way they always had.
+     * [playlist]'s (a service's own, or one a web plugin opens) keep the way they always had. Reads the
+     * text: never on the main thread.
      */
-    fun takes(text: String, playlist: Boolean): Boolean {
+    fun takes(shared: String, playlist: Boolean): Boolean {
+        val text = SongsInText.tidy(shared, SongsInText.MAX_SHARED).text
         if (playlist || SongsInText.isList(text) || SetlistImport.linkIn(text) != null || SOUNDCLOUD.containsMatchIn(text)) return false
         val several = text.lines().count { it.isNotBlank() } >= 2
         if (SongsInText.onlyPage(text)) return several || REDDIT.containsMatchIn(text)
@@ -82,15 +88,32 @@ internal object SongsInTextKept {
     }
 
     fun open(shared: String) {
-        clear(); text = shared.take(SongsInText.MAX_CHARS); request.value = true
+        val t = SongsInText.tidy(shared, SongsInText.MAX_SHARED)
+        if (found != null) waiting = t else begin(t)
+        request.value = true
     }
 
-    fun clear() { text = ""; name = ""; found = null; ticked = emptySet(); nothing = false }
+    /** The page with [t] in its box, nothing asked yet. */
+    fun begin(t: SongsInText.Tidy) { clear(); text = t.text; shortened = if (t.whole) null else t.text.length }
+
+    /** Nothing of the text before stays, nor its yes to the AI, which was for that text alone. */
+    fun clear() { text = ""; name = ""; found = null; ticked = emptySet(); nothing = false; askAi = false; shortened = null; waiting = null }
+
+    /**
+     * Whether a shared [text] may be the link of one playlist with its title, for a web plugin to say
+     * ([com.xlollx.songport.sync.LinkResolver.byPlugin]) before anything else reads it: one address, in no more than two lines.
+     */
+    fun oneLink(text: String): Boolean = text.length <= 4_000 && text.lines().count { it.isNotBlank() } <= 2 && LINK.findAll(text).take(2).count() == 1
+
+    private val LINK = Regex("""https?://\S+""")
 
     /** A SoundCloud set, or a short link that may be one: followed as before. */
     private val SOUNDCLOUD = Regex("""\b(?:soundcloud\.com|snd\.sc)/""", RegexOption.IGNORE_CASE)
     private val REDDIT = Regex("""\b(?:reddit\.com|redd\.it)/""", RegexOption.IGNORE_CASE)
 }
+
+/** How many songs the list shows before "Show all". */
+private const val FIRST_ROWS = 200
 
 /**
  * Tools › Songs from a text ([SongsInText]): a discussion, a chat or an article is pasted (or shared
@@ -111,7 +134,8 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
         k.run.finished.value = null
         r.onSuccess { (text, o) ->
             if (text != k.text) return@onSuccess
-            k.unread = o.unread
+            k.unread = o.unread; k.askAi = false
+            o.read?.let { n -> k.shortened = n }
             o.aiError?.let { e -> scope.launch { snackbar.showSnackbar(ctx.getString(R.string.songs_text_ai_failed, e)) } }
             if (o.songs.isEmpty()) k.nothing = true
             else { k.found = o; k.ticked = o.songs.indices.filter { o.songs[it].sure }.toSet() }
@@ -122,9 +146,13 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
     if (found == null) {
         Text(stringResource(R.string.songs_text_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(
-            k.text, { k.text = it; k.nothing = false }, minLines = 6, maxLines = 14, enabled = !busy,
+            k.text, { t ->
+                if (t.length <= SongsInText.MAX_CHARS) { k.text = t; k.shortened = null } else SongsInText.tidy(t).let { k.text = it.text; k.shortened = it.text.length.takeIf { _ -> !it.whole } }
+                k.nothing = false
+            }, minLines = 6, maxLines = 14, enabled = !busy,
             label = { Text(stringResource(R.string.songs_text_label)) }, modifier = Modifier.fillMaxWidth(),
         )
+        k.shortened?.let { Text(stringResource(R.string.songs_text_cut, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
         val onlyPage = remember(k.text) { SongsInText.onlyPage(k.text) }
         if (onlyPage) Text(stringResource(R.string.songs_text_page_only), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         else if (k.nothing) {
@@ -138,6 +166,10 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
                     Text(stringResource(R.string.songs_text_ai), style = MaterialTheme.typography.bodyMedium)
                     Text(
                         if (ai.local) ai.label else stringResource(R.string.songs_text_ai_note, ai.label),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (!ai.local) Text(
+                        stringResource(R.string.songs_text_ai_size, AiClient.textPart(ai), AiClient.TEXT_PARTS),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -159,14 +191,25 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
 
     BackHandler { k.found = null }
     Text(stringResource(R.string.songs_text_review), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    k.waiting?.let { t ->
+        PageCard {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.songs_text_waiting), style = MaterialTheme.typography.bodyMedium)
+                OutlinedButton(onClick = { k.begin(t) }) { Text(stringResource(R.string.songs_text_waiting_read)) }
+            }
+        }
+    }
+    for ((id, n) in listOf(R.string.songs_text_cut to found.read, R.string.songs_text_ai_part to found.aiRead)) if (n != null) Text(stringResource(id, n), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     if (found.unread > 0) Text(stringResource(R.string.songs_text_unread, found.unread), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         TextButton(onClick = { k.ticked = found.songs.indices.toSet() }) { Text(stringResource(R.string.library_select_all)) }
         TextButton(onClick = { k.ticked = emptySet() }) { Text(stringResource(R.string.library_select_none)) }
     }
+    // A long text names more songs than the page draws at once: the first ones, and the rest when asked.
+    var all by remember(found) { mutableStateOf(found.songs.size <= FIRST_ROWS) }
     PageCard {
         Column(Modifier.padding(vertical = 4.dp)) {
-            found.songs.forEachIndexed { i, s ->
+            (if (all) found.songs else found.songs.take(FIRST_ROWS)).forEachIndexed { i, s ->
                 if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 val on = i in k.ticked
                 Row(
@@ -186,6 +229,7 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
             }
         }
     }
+    if (!all) TextButton(onClick = { all = true }) { Text(stringResource(R.string.tools_make_show_all, found.songs.size)) }
     OutlinedTextField(k.name, { k.name = it }, singleLine = true, label = { Text(stringResource(R.string.paste_list_name)) }, modifier = Modifier.fillMaxWidth())
     Text(stringResource(R.string.songs_text_after), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {

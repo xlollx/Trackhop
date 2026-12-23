@@ -4962,8 +4962,16 @@
     <string name="songs_text_unread">読み取れなかったリンク: %1$d</string>
     <string name="songs_text_links">リンクを読み取り中: %1$d / %2$d</string>
     <string name="songs_text_ai">自分のAIにも聞く</string>
-    <string name="songs_text_ai_note">普通の文章に出てくる曲も見つけます。テキスト全体が %1$s に送信されます。</string>
+    <string name="songs_text_ai_note">普通の文章に出てくる曲も見つけます。テキストそのものが、含まれているほかの人の名前や発言ごと %1$s に送信されます。</string>
     <string name="songs_text_ai_failed">AIから応答がありませんでした: %1$s</string>
     <string name="songs_text_save">リストを保存（%1$d）</string>
     <string name="songs_text_after">ファイルのプレイリストに保存されます。そこから任意のサービスに送れ、見つからなかった曲は確認できます。</string>
+    <string name="songs_text_ai_size">%1$d 文字ずつ、最大 %2$d 回に分けて送られます。1 回ごとに AI へのリクエストが 1 件かかります。</string>
+    <string name="songs_text_ai_part">テキストが長いため、AI が読んだのは最初の %1$d 文字だけです。</string>
+    <string name="songs_text_cut">このテキストはとても長いため、最初の %1$d 文字だけを読みます。</string>
+    <string name="songs_text_waiting">別のテキストが Trackhop に共有されました。それを読むと、このリストは消えます。</string>
+    <string name="songs_text_waiting_read">新しいテキストを読む</string>
+    <string name="editor_own_files">自分のファイルも</string>
+    <string name="editor_own_files_desc">Spotify のプレイリストには自分の音声ファイル（ローカルファイル）を入れられます。Trackhop はそれらの曲を %1$s でタイトル、アーティスト、アルバムから検索し、見つかったものを追加します。ファイル自体が送信されたり変更されたりすることはありません。</string>
+    <string name="note_own_files_off">%2$s のプレイリストにある自分のファイル: %1$d 件。これまでどおり対象外です。%3$s でもこれらの曲を探すには、この同期のオプションで「自分のファイルも」をオンにしてください。</string>
 </resources>

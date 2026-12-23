@@ -5,6 +5,7 @@ import com.xlollx.songport.model.Track
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -148,5 +149,30 @@ class SongsInTextTest {
         assertTrue(parts.size > 10 && parts.all { it.length <= 1000 })
         assertEquals(lines, parts.flatMap { it.trim().lines() })
         assertEquals(listOf(999, 999, 2), AiClient.parts("a".repeat(2000), 1000).map { it.trim().length })
+    }
+
+    /** Only the first parts go to the AI, and the outcome says how much that was. */
+    @Test fun aTextTooLongForTheAiSaysHowMuchOfItWasRead() = runBlocking {
+        val ai = AiClient.Config(AiClient.Vendor.OPENAI, "key", "model", "")
+        val part = AiClient.textPart(ai); var asked = 0
+        val text = "some words of a chat that go on and on\n".repeat(20 * part / 39)
+        AiClient.songsInWith(text, part) { _, _ -> asked++; "[]" }
+        assertEquals(AiClient.TEXT_PARTS, asked)
+        val read = AiClient.textRead(ai, text)!!
+        assertTrue("$read", read in (AiClient.TEXT_PARTS * (part - 40))..(AiClient.TEXT_PARTS * part))
+        assertNull(AiClient.textRead(ai, "a chat\n".repeat(100)))
+    }
+
+    @Test fun aVeryLongTextIsReadToItsLimitAndSaysSo() {
+        assertNull(SongsInText.readUntil("Bonobo - Kerala").chars)
+        val long = SongsInText.readUntil("Bonobo - Kerala\n" + "x ".repeat(SongsInText.MAX_CHARS) + "\nBicep - Glue")
+        assertEquals(listOf("Bonobo | Kerala"), names(long.songs)); assertTrue(long.chars!! <= SongsInText.MAX_CHARS && long.chars!! > SongsInText.MAX_CHARS - 10)
+        assertEquals("out of time: what was found by then", 0, SongsInText.readUntil("Bonobo - Kerala", System.nanoTime() - 1).chars)
+    }
+
+    @Test fun tidyKeepsTheWordsAndTheLines() {
+        assertEquals("Aa - Bb\n\nCc", SongsInText.tidy("  Aa \t-\u00A0\u00A0 Bb  \r\n\r\n\r\n\u200B Cc \n\n").text)
+        assertEquals(SongsInText.Tidy("Aa B", false), SongsInText.tidy("Aa Bb", 4))
+        assertEquals(SongsInText.Tidy("Aa Bb", true), SongsInText.tidy("Aa Bb   \n\n", 5))
     }
 }

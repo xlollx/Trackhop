@@ -283,13 +283,19 @@ object AiClient {
     /** How much of a text goes to the model at once, and how many times at most: a long discussion is read in parts. */
     private const val TEXT_PART = 12_000
     private const val LOCAL_TEXT_PART = 4_000
-    private const val TEXT_PARTS = 8
+    const val TEXT_PARTS = 8
+
+    /** How long a part of a text sent to [c] is: each part is one request, [TEXT_PARTS] at most. */
+    fun textPart(c: Config): Int = if (c.local) LOCAL_TEXT_PART else TEXT_PART
+
+    /** How many characters of [text] [songsIn] sends to [c]; null when that is all of them. */
+    fun textRead(c: Config, text: String): Int? = parts(text, textPart(c)).let { p -> if (p.size <= TEXT_PARTS) null else p.take(TEXT_PARTS).sumOf { it.length } }
 
     /**
      * The songs a text names, also in plain sentences ([SongsInText.read] finds the links and the
      * "Artist - Title" ones by itself). The text goes to the AI the user set up, only when they ask.
      */
-    suspend fun songsIn(c: Config, text: String): List<Track> = songsInWith(text, if (c.local) LOCAL_TEXT_PART else TEXT_PART) { sys, usr -> complete(c, sys, usr) }
+    suspend fun songsIn(c: Config, text: String): List<Track> = songsInWith(text, textPart(c)) { sys, usr -> complete(c, sys, usr) }
 
     internal suspend fun songsInWith(text: String, part: Int, ask: suspend (String, String) -> String): List<Track> {
         val system = """
