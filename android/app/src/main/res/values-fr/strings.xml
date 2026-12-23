@@ -4137,7 +4137,7 @@
     <string name="log_send_server_done">Journal envoyé à votre serveur.</string>
     <string name="log_send_server_failed">Impossible d\'envoyer le journal : %1$s</string>
     <string name="log_send_server_auto">Envoyer le journal après une synchro échouée</string>
-    <string name="log_send_server_auto_desc">Quand une synchro échoue, envoie aussi le journal de l\'app (sans jetons ni adresses) à votre serveur Trackhop, qui le garde quelques jours.</string>
+    <string name="log_send_server_auto_desc">Quand une synchro échoue, envoie aussi le journal de l\'app (sans les jetons et adresses qu\'elle reconnaît) à votre serveur Trackhop, qui le garde quelques jours.</string>
     <string name="wanted_folder_lost">Le dossier est inaccessible : il a été supprimé ou Trackhop a perdu l\'accès. Choisissez-le à nouveau. Vos synchros ne sont pas affectées.</string>
     <string name="wanted_folder_foreign">Laissé tel quel, Trackhop ne l\'a pas créé : %1$s. Renommez-le ou supprimez-le et il sera écrit.</string>
     <string name="wanted_folder_failed">La liste n\'a pas pu être enregistrée dans le dossier : %1$s</string>
@@ -4900,4 +4900,5 @@
     <string name="plugins24_call_key">%1$s a de nouveau besoin de sa clé : voir Réglages › Plugins web.</string>
     <string name="plugins24_unconfirmed">Restauré depuis une sauvegarde : en attente de la liste des plugins</string>
     <string name="plugins24_restored">Plugins web restaurés : %1$d. Ceux ajoutés par leur adresse, ou sur un serveur à toi, sont désactivés : active-les dans Réglages › Plugins web.</string>
+    <string name="diag_read_first">Lis-le avant de le publier. Trackhop retire les clés, adresses et noms de comptes qu\'il reconnaît ; les noms de playlists, de titres et d\'artistes restent.</string>
 </resources>

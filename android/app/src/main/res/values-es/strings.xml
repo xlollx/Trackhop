@@ -4137,7 +4137,7 @@
     <string name="log_send_server_done">Registro enviado a tu servidor.</string>
     <string name="log_send_server_failed">No se pudo enviar el registro: %1$s</string>
     <string name="log_send_server_auto">Enviar el registro tras una sincronización fallida</string>
-    <string name="log_send_server_auto_desc">Cuando falla una sincronización, envía también el registro de la app (sin tokens ni direcciones) a tu servidor Trackhop, que lo guarda unos días.</string>
+    <string name="log_send_server_auto_desc">Cuando falla una sincronización, envía también el registro de la app (sin los tokens ni las direcciones que reconoce) a tu servidor Trackhop, que lo guarda unos días.</string>
     <string name="wanted_folder_lost">La carpeta ya no es accesible: se eliminó o Trackhop perdió el acceso. Elígela de nuevo. Tus syncs no se ven afectadas.</string>
     <string name="wanted_folder_foreign">Se ha dejado intacto, Trackhop no lo creó: %1$s. Cámbiale el nombre o elimínalo y se escribirá.</string>
     <string name="wanted_folder_failed">No se pudo guardar la lista en la carpeta: %1$s</string>
@@ -4900,4 +4900,5 @@
     <string name="plugins24_call_key">%1$s necesita su clave otra vez: mira Ajustes › Plugins web.</string>
     <string name="plugins24_unconfirmed">Restaurado de una copia: a la espera de la lista de plugins</string>
     <string name="plugins24_restored">Plugins web restaurados: %1$d. Los añadidos por su dirección, o en un servidor tuyo, están apagados: enciéndelos en Ajustes › Plugins web.</string>
+    <string name="diag_read_first">Léelo antes de publicarlo. Trackhop quita las claves, direcciones y nombres de cuentas que reconoce; los nombres de playlists, canciones y artistas se quedan.</string>
 </resources>

@@ -3993,7 +3993,7 @@
     <string name="log_send_server_done">ログをサーバーに送信しました。</string>
     <string name="log_send_server_failed">ログを送信できませんでした: %1$s</string>
     <string name="log_send_server_auto">同期失敗後にログを送信</string>
-    <string name="log_send_server_auto_desc">同期が失敗したとき、アプリのログ（トークンやアドレスは除去済み）をあなたの Trackhop サーバーにも送信します。サーバーは数日間保管します。</string>
+    <string name="log_send_server_auto_desc">同期が失敗したとき、アプリのログ（認識できたトークンやアドレスは除去済み）をあなたの Trackhop サーバーにも送信します。サーバーは数日間保管します。</string>
     <string name="wanted_folder_lost">フォルダにアクセスできません。削除されたか、Trackhop がアクセス権を失いました。もう一度選んでください。同期には影響しません。</string>
     <string name="wanted_folder_foreign">手を付けませんでした(Trackhop が作ったものではありません):%1$s。名前を変えるか削除すると書き込まれます。</string>
     <string name="wanted_folder_failed">リストをフォルダに保存できませんでした:%1$s</string>
@@ -4738,4 +4738,5 @@
     <string name="plugins24_call_key">%1$s のキーがもう一度必要です。「設定 › ウェブプラグイン」を確認してください。</string>
     <string name="plugins24_unconfirmed">バックアップから復元：プラグインリストを待っています</string>
     <string name="plugins24_restored">復元したウェブプラグイン：%1$d 件。アドレスで追加したものと自分のサーバーのものはオフになっています。「設定 › ウェブプラグイン」でオンにしてください。</string>
+    <string name="diag_read_first">公開する前に中身を確認してください。Trackhop は認識できたキー、アドレス、アカウント名を取り除きますが、プレイリスト、曲、アーティストの名前は残ります。</string>
 </resources>

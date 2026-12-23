@@ -4129,7 +4129,7 @@
     <string name="log_send_server_done">Log an deinen Server gesendet.</string>
     <string name="log_send_server_failed">Das Log konnte nicht gesendet werden: %1$s</string>
     <string name="log_send_server_auto">Log nach fehlgeschlagenem Sync senden</string>
-    <string name="log_send_server_auto_desc">Schlägt ein Sync fehl, sendet die App ihr Log (ohne Tokens und Adressen) auch an deinen Trackhop-Server, der es einige Tage aufbewahrt.</string>
+    <string name="log_send_server_auto_desc">Schlägt ein Sync fehl, sendet die App ihr Log (ohne die Tokens und Adressen, die sie erkennt) auch an deinen Trackhop-Server, der es einige Tage aufbewahrt.</string>
     <string name="wanted_folder_lost">Der Ordner ist nicht mehr erreichbar: Er wurde gelöscht oder Trackhop hat den Zugriff verloren. Wähle ihn erneut. Deine Syncs sind nicht betroffen.</string>
     <string name="wanted_folder_foreign">Nicht angerührt, Trackhop hat sie nicht erstellt: %1$s. Benenne sie um oder entferne sie, dann wird sie geschrieben.</string>
     <string name="wanted_folder_failed">Die Liste konnte nicht im Ordner gespeichert werden: %1$s</string>
@@ -4891,4 +4891,5 @@
     <string name="plugins24_call_key">%1$s braucht seinen Schlüssel noch einmal: siehe Einstellungen › Web-Plugins.</string>
     <string name="plugins24_unconfirmed">Aus einer Sicherung wiederhergestellt: wartet auf die Plugin-Liste</string>
     <string name="plugins24_restored">Wiederhergestellte Web-Plugins: %1$d. Die per Adresse hinzugefügten oder auf einem eigenen Server sind aus: Schalte sie unter Einstellungen › Web-Plugins ein.</string>
+    <string name="diag_read_first">Lies es, bevor du es veröffentlichst. Trackhop entfernt Schlüssel, Adressen und Kontonamen, die es erkennt; Namen von Playlists, Songs und Künstlern bleiben.</string>
 </resources>

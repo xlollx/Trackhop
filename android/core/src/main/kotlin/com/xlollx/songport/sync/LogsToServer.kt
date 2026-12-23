@@ -24,8 +24,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * "Send the log to my server": with "Coordinate with my server" set up, the app's technical report
- * (the one "Export log" makes, already cleaned by [Redact]: no token, cookie, e-mail or server
- * address) goes to the Trackhop server (POST /api/v1/device-logs, the token and addresses through
+ * (the one "Export log" makes, already cleaned by [Redact] of what it recognizes as
+ * private) goes to the Trackhop server (POST /api/v1/device-logs, the token and addresses through
  * [ServerAddresses]), which keeps it per device for a number of days and shows it on Tools › Device logs.
  * On demand (Log › Send to my server) and, when the person turns it on, after a failed sync.
  * Never part of a sync: any failure is one log line.

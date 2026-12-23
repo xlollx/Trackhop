@@ -4127,7 +4127,7 @@
     <string name="log_send_server_done">Günlük sunucunuza gönderildi.</string>
     <string name="log_send_server_failed">Günlük gönderilemedi: %1$s</string>
     <string name="log_send_server_auto">Başarısız eşitlemeden sonra günlüğü gönder</string>
-    <string name="log_send_server_auto_desc">Bir eşitleme başarısız olunca, uygulama günlüğünü (belirteçler ve adresler çıkarılmış) Trackhop sunucunuza da gönderir; sunucu onu birkaç gün saklar.</string>
+    <string name="log_send_server_auto_desc">Bir eşitleme başarısız olunca, uygulama günlüğünü (tanıdığı belirteçler ve adresler çıkarılmış) Trackhop sunucunuza da gönderir; sunucu onu birkaç gün saklar.</string>
     <string name="wanted_folder_lost">Klasöre artık ulaşılamıyor: silinmiş ya da Trackhop erişimini kaybetmiş. Yeniden seç. Senkronizasyonların etkilenmez.</string>
     <string name="wanted_folder_foreign">Dokunulmadı, Trackhop oluşturmadı: %1$s. Adını değiştir ya da sil, yazılsın.</string>
     <string name="wanted_folder_failed">Liste klasöre kaydedilemedi: %1$s</string>
@@ -4889,4 +4889,5 @@
     <string name="plugins24_call_key">%1$s için anahtar yeniden gerekiyor: Ayarlar › Web eklentileri bölümüne bakın.</string>
     <string name="plugins24_unconfirmed">Yedekten geri yüklendi: eklenti listesi bekleniyor</string>
     <string name="plugins24_restored">Geri yüklenen web eklentileri: %1$d. Adresiyle eklenenler veya kendi sunucunuzda çalışanlar kapalı: Ayarlar › Web eklentileri bölümünden açın.</string>
+    <string name="diag_read_first">Yayımlamadan önce oku. Trackhop tanıdığı anahtarları, adresleri ve hesap adlarını çıkarır; çalma listesi, şarkı ve sanatçı adları kalır.</string>
 </resources>

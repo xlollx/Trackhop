@@ -4403,7 +4403,7 @@
     <string name="log_send_server_done">Dziennik wysłany na Twój serwer.</string>
     <string name="log_send_server_failed">Nie udało się wysłać dziennika: %1$s</string>
     <string name="log_send_server_auto">Wyślij dziennik po nieudanej synchronizacji</string>
-    <string name="log_send_server_auto_desc">Gdy synchronizacja się nie powiedzie, wyśle też dziennik aplikacji (bez tokenów i adresów) na Twój serwer Trackhop, który trzyma go kilka dni.</string>
+    <string name="log_send_server_auto_desc">Gdy synchronizacja się nie powiedzie, wyśle też dziennik aplikacji (bez tokenów i adresów, które rozpozna) na Twój serwer Trackhop, który trzyma go kilka dni.</string>
     <string name="wanted_folder_lost">Folder jest już niedostępny: został usunięty albo Trackhop utracił do niego dostęp. Wybierz go ponownie. Twoje synchronizacje nie są dotknięte.</string>
     <string name="wanted_folder_foreign">Pominięto, Trackhop go nie utworzył: %1$s. Zmień nazwę lub usuń go, a zostanie zapisany.</string>
     <string name="wanted_folder_failed">Nie udało się zapisać listy w folderze: %1$s</string>
@@ -5199,4 +5199,5 @@
     <string name="plugins24_call_key">%1$s: wtyczka znów potrzebuje klucza. Zobacz Ustawienia › Wtyczki internetowe.</string>
     <string name="plugins24_unconfirmed">Przywrócona z kopii zapasowej: czeka na listę wtyczek</string>
     <string name="plugins24_restored">Przywrócone wtyczki internetowe: %1$d. Dodane przez adres lub działające na twoim serwerze są wyłączone: włącz je w Ustawienia › Wtyczki internetowe.</string>
+    <string name="diag_read_first">Przeczytaj, zanim opublikujesz. Trackhop usuwa klucze, adresy i nazwy kont, które rozpozna; nazwy playlist, utworów i wykonawców zostają.</string>
 </resources>
