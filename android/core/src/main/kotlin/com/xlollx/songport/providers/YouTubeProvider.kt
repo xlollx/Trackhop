@@ -509,6 +509,7 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
      */
     override val canReorder: Boolean get() = true
     override val reorderIsV2: Boolean get() = true
+    override val movesCostQuota: Boolean get() = true
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
         if (MusicProvider.isLibrary(playlistId)) return
         if (!MusicProvider.addsInOrder()) throw Reorder.Skipped("YouTube: moves cost quota, made only for a sync that keeps the order")

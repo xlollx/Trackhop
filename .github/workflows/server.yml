@@ -26,6 +26,7 @@ on:
       - 'scripts/flatpak_release.py'
       - 'scripts/tests/**'
       - '.github/workflows/server.yml'
+      - '.github/gradle/**'
   pull_request:
     branches: [ main ]
     paths:
@@ -43,17 +44,19 @@ on:
       - 'scripts/flatpak_release.py'
       - 'scripts/tests/**'
       - '.github/workflows/server.yml'
+      - '.github/gradle/**'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 # One run at a time per branch. On main none is cancelled: two close pushes cannot publish out of
-# order. On a pull request a new push cancels the run it makes out of date. A run by hand has a group
-# of its own: in the branch's it would take the place of a release waiting its turn, and never publish.
+# order. On a pull request a new push cancels the run it makes out of date. A run by hand on main has a
+# group of its own: in the branch's it would take the place of a release waiting its turn, and never publish.
+# By hand on another branch, a new run cancels the older one of the same branch.
 concurrency:
-  group: server-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: server-${{ github.event_name != 'workflow_dispatch' && github.ref || github.ref == 'refs/heads/main' && github.run_id || format('by-hand-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') }}
 
 jobs:
   server:
