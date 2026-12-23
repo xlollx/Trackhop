@@ -32,6 +32,11 @@ a revert, the publishing run, and up to a day until every Trackhop has looked.
 **The address itself is trusted.** The list signs a plugin's manifest, not its answers. If a plugin's server or domain changes hands,
 nothing here notices, unless the weekly [health](../.github/workflows/health.yml) call finds it broken.
 
+**The plugins hosted here are part of `main`.** Their playlists come from `generators/`, which nobody's yes stands between: a bad
+generator, or false data at its source, reaches everybody who syncs one of those playlists within a week. Wikidata can be
+edited by anybody. What limits it: a playlist that lost most of its songs is not taken, a song's name and performer are compared with other
+fields of the same item, and a list goes by the number of Wikipedia pages, which takes work to fake. A few wrong songs can still get in.
+
 ## Who can sign
 
 - The key is the secret `REGISTRY_SIGNING_KEY`. Only the `sign` job of [publish.yml](../.github/workflows/publish.yml) reads
@@ -46,6 +51,10 @@ nothing here notices, unless the weekly [health](../.github/workflows/health.yml
 - The deploy to Pages needs no key. Somebody who could publish other files there without the key would get them refused by every
   Trackhop: the lists by their signature. They could serve an old signed list again (refused by those who have a newer one,
   and good for adding plugins for 10 days only) or nothing at all.
+
+- The `keep` job of [data.yml](../.github/workflows/data.yml) has a token that can write to this repository, for the branch `data`. It runs no
+  code of the repository, and the protection of `main` holds for it too. What is on `data` is checked for form before it is published, not for truth, and it is
+  never run.
 
 ## What the checks do not do
 

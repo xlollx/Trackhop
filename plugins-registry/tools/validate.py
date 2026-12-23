@@ -228,7 +228,9 @@ def main(argv):
     for path in files:
         with open(path, encoding='utf-8') as f:
             text = f.read()
-        found = problems(text, os.path.basename(path))
+        # A manifest somewhere else, a plugin.json being written, may have any name.
+        listed = os.path.dirname(os.path.abspath(path)) == os.path.join(ROOT, 'plugins')
+        found = problems(text, os.path.basename(path) if listed else None)
         try:
             pid = load_strict(text).get('id')
         except Exception:

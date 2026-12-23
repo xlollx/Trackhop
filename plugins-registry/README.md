@@ -20,7 +20,10 @@ A plugin is an address on the web that gives Trackhop playlists. Trackhop reads 
 ## The plugins
 
 <!-- plugins:start (made by tools/plugin_table.py) -->
-The first plugins are on their way.
+| Plugin | What it does | By | Source |
+|---|---|---|---|
+| **Songs by genre and language**<br>`org.trackhop.songs-by-genre` | The best known songs of 38 genres, from blues to trap, and in 14 languages&#58; the ones with a Wikipedia page in the most languages. New every week, from the open data of Wikidata.<br>playlists · official sources | Trackhop | [code](https://github.com/xlollx/trackhop-plugins) |
+| **Songs by year**<br>`org.trackhop.songs-by-year` | The best known songs of every year since 1956 and of every decade&#58; the ones with a Wikipedia page in the most languages. New every week, from the open data of Wikidata.<br>playlists · official sources | Trackhop | [code](https://github.com/xlollx/trackhop-plugins) |
 <!-- plugins:end -->
 
 ## Using one
@@ -46,15 +49,19 @@ no app to build and no SDK.
 
 | | |
 |---|---|
+| **[Write a plugin](docs/write-a-plugin.md)** | From nothing to a working one in half an hour, with a [template](template) |
 | [Contributing](CONTRIBUTING.md) | How to get your plugin listed |
 | [The contract](docs/contract.md) | What Trackhop asks and what a plugin answers |
 | [The manifest](docs/manifest.md) | The file that describes a plugin |
 | [The demo plugin](examples/demo-source/server.py) | A complete one in a single Python file |
+
+The plugins by Trackhop are made here, from open data: [how](docs/hosted-plugins.md), and [from which sources](docs/sources.md).
 
 How the list is made and signed: [docs/publishing.md](docs/publishing.md). What protects the people who use it, and what
 does not: [docs/security-model.md](docs/security-model.md).
 
 ## License
 
-[AGPL-3.0-only](LICENSE), as Trackhop; the names and the logo: [NOTICE](NOTICE). Each listed plugin has its own
+[AGPL-3.0-only](LICENSE), as Trackhop; the [template](template) is free of any condition
+([0BSD](template/LICENSE)); the names and the logo: [NOTICE](NOTICE). Each listed plugin has its own
 license and belongs to its author. Names of music services and radio stations belong to their owners.

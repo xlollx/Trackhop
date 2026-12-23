@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "id": "org.trackhop.songs-by-year",
+  "kind": "web",
+  "name": "Songs by year",
+  "version": "1.0.0",
+  "description": "The best known songs of every year since 1956 and of every decade: the ones with a Wikipedia page in the most languages. New every week, from the open data of Wikidata.",
+  "author": "Trackhop",
+  "license": "AGPL-3.0-only",
+  "source": "https://github.com/xlollx/trackhop-plugins",
+  "homepage": "https://github.com/xlollx/trackhop-plugins/blob/main/docs/hosted-plugins.md",
+  "official": true,
+  "minAppVersion": {
+    "android": "2.5.0",
+    "desktop": "2.5.0",
+    "docker": "2.5.0"
+  },
+  "capabilities": {
+    "playlists": true
+  },
+  "auth": {
+    "type": "none"
+  },
+  "web": {
+    "base": "https://xlollx.github.io/trackhop-plugins/data/songs-by-year"
+  }
+}

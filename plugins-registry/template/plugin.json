@@ -1,0 +1,16 @@
+{
+  "manifest": 1,
+  "id": "io.github.yourname.myplugin",
+  "kind": "web",
+  "name": "My plugin",
+  "version": "1.0.0",
+  "description": "What the playlists are, in a sentence or two.",
+  "author": "Your name",
+  "license": "0BSD",
+  "source": "https://github.com/yourname/myplugin",
+  "official": true,
+  "minAppVersion": { "android": "2.5.0", "desktop": "2.5.0", "docker": "2.5.0" },
+  "capabilities": { "playlists": true },
+  "auth": { "type": "none" },
+  "web": { "base": "https://yourname.github.io/myplugin" }
+}

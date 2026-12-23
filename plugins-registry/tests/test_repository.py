@@ -6,7 +6,10 @@ import glob
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -14,6 +17,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 import health  # noqa: E402
+import hosted  # noqa: E402
 import plugin_table  # noqa: E402
 
 
@@ -107,6 +111,41 @@ class Health(unittest.TestCase):
 
     def test_nothing_to_say(self):
         self.assertEqual('', health.report(health.look([demo()], call=lambda m: [], wait=self.fail)))
+
+
+class Template(unittest.TestCase):
+    """The guide's steps (docs/write-a-plugin.md) on a copy of the template."""
+
+    def setUp(self):
+        self.dir = os.path.join(tempfile.mkdtemp(), 'myplugin')
+        self.addCleanup(shutil.rmtree, os.path.dirname(self.dir))
+        shutil.copytree(os.path.join(ROOT, 'template'), self.dir)
+
+    def build(self):
+        return subprocess.run([sys.executable, 'build.py'], cwd=self.dir, capture_output=True, text=True)
+
+    def test_it_is_a_plugin(self):
+        self.assertEqual(0, self.build().returncode)
+        site = os.path.join(self.dir, 'site')
+        self.assertEqual([], hosted.Files(site, json.loads(read(os.path.join(site, 'manifest.json')))).check(demo(id='io.github.yourname.myplugin')))
+
+    def test_a_playlist_taken_out_leaves_the_site(self):
+        self.build()
+        here = os.path.join(self.dir, 'playlists')
+        for end in ('.txt', '.csv'):
+            os.rename(os.path.join(here, 'early-jazz' + end), os.path.join(here, 'summer' + end))
+        self.assertEqual(0, self.build().returncode)
+        self.assertEqual(['summer.json'], os.listdir(os.path.join(self.dir, 'site', 'playlist')))
+
+    def test_a_song_without_an_artist_stops_it(self):
+        with open(os.path.join(self.dir, 'playlists', 'early-jazz.csv'), 'a', encoding='utf-8') as f:
+            f.write('A title alone,,,,\n')
+        self.assertNotEqual(0, self.build().returncode)
+        self.assertFalse(os.path.exists(os.path.join(self.dir, 'site')))
+
+    def test_its_workflow_pins_what_ours_pin(self):
+        ours = set(re.findall(r'uses: (.+)', '\n'.join(read(p) for p in Workflows.FILES)))
+        self.assertLessEqual(set(re.findall(r'uses: (.+)', read(os.path.join(ROOT, 'template', '.github', 'workflows', 'site.yml')))), ours)
 
 
 if __name__ == '__main__':

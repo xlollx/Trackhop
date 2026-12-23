@@ -1,6 +1,7 @@
 # Contributing
 
-New plugins and fixes are welcome, from anyone.
+New plugins and fixes are welcome, from anyone. Never made one? [Write a plugin](docs/write-a-plugin.md) goes from nothing to
+a working one in half an hour.
 
 ## Listing your plugin
 
@@ -47,7 +48,8 @@ Trackhop most of them wait for each user to agree again.
 
 ## Changing the tools
 
-`python3 -m unittest discover -s tests` runs the tests. Tools use Python's standard library, and `jsonschema` for the
+`python3 -m unittest discover -s tests` runs the tests. Tools and
+generators use Python's standard library, and `jsonschema` for the
 manifests. The rules of `tools/validate.py` are also in the app (`PluginManifest.kt`), and the files in `tests/fixtures`
 are read by both: a rule changes in both places or in neither.
 

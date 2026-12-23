@@ -7,6 +7,7 @@ The [Publish](../.github/workflows/publish.yml) workflow runs on every push to `
 | `index.json` | every plugin | Trackhop from GitHub and F-Droid, Desktop, Docker |
 | `index-play.json` | official plugins with `"play": true` | Trackhop from Google Play, AppGallery and the Microsoft Store |
 | `<file>.sig` | Ed25519 signature of each, in base64 | |
+| `data/<name>/` | the [plugins hosted here](hosted-plugins.md): not signed, as no plugin's answers are | Trackhop, for those who added them |
 
 Trackhop checks each signature with the public key built into it, looks for a new list once a day, keeps the last good one and works
 from it offline. It refuses a list older than the one it has. Each file says which list it is (`channel`) and
