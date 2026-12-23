@@ -166,6 +166,9 @@ object ConfigBackup {
             val matchedThere = s.reviewDecisions.filter { (k, v) -> k !in mine && v.kind != com.xlollx.songport.sync.DecisionKind.IGNORE }.keys
             d.copy(
                 jobs = d.jobs.filter { it.id !in ids } + incoming,
+                // Not run here yet: what its source counts and does not list is not known on this device.
+                listingGaps = d.listingGaps + incoming.filter { it.id !in here && it.lastRunEpoch > 0 }
+                    .associate { it.id to com.xlollx.songport.sync.ListingGap(FileStore.sideKey(it.source.provider, it.source.playlistId)) },
                 reports = merged.take(FileStore.MAX_REPORTS),
                 droppedAdded = d.droppedAdded + merged.drop(FileStore.MAX_REPORTS).filter { !it.partial }.sumOf { it.added },
                 matchCache = d.matchCache + s.matchCache.filterKeys { it !in mine },

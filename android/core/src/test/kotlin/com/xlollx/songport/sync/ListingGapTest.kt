@@ -97,6 +97,46 @@ class ListingGapTest {
         assertEquals(1000, b.lists["mix"]!!.size)
     }
 
+    /** Its first run failed, or it copies from another playlist now: it has "already run", and yet nobody knows whether this gap was there before. */
+    @Test fun aRunThatReadNothingOfItSaysNothingOfItsGap() {
+        mirror()
+        a.failure = com.xlollx.songport.model.ProviderException("lga: not now")
+        runBlocking { assertFalse(engine.run(env.store.job("j")!!).ok) }
+        a.failure = null
+        later()
+        a.shortReads += 980
+        assertEquals("after a first run that failed", 20, run().heldBack)
+        assertEquals(1000, b.lists["mix"]!!.size)
+        // One of before 2.5.0, given another source before it ran again.
+        for (edit in listOf<(SyncJob) -> Unit>({ env.store.upsertJob(it) }, { j -> env.store.changeJob("j") { j } })) {
+            env.store.deleteJob("j")
+            val job = mirror(ran = true)
+            a.lists["other"] = a.catalogue.take(1000).toMutableList()
+            edit(job.copy(source = PlaylistRef(a.id, "other", "other")))
+            later()
+            a.shortReads += 980
+            assertEquals("after another source was chosen", 20, run().heldBack)
+            // And back: the first one was not looked at either.
+            edit(env.store.job("j")!!.copy(source = ref(a)))
+            later()
+            a.shortReads += 980
+            assertEquals("after the first source was chosen again", 20, run().heldBack)
+            assertEquals(1000, b.lists["mix"]!!.size)
+        }
+    }
+
+    /** A configuration file brought to another device: it has run there, not here. */
+    @Test fun aSyncBroughtFromAnotherDeviceHasNotLookedHereYet() {
+        mirror(ran = true)
+        val file = com.xlollx.songport.data.ConfigBackup.export(env, "test")
+        env = ContractEnv(); engine = SyncEngine(env, clock = { now })
+        com.xlollx.songport.data.ConfigBackup.import(env, com.xlollx.songport.data.ConfigBackup.read(file), replacesOther = true)
+        assertTrue(env.store.job("j")!!.lastRunEpoch > 0)
+        a.shortReads += 980
+        assertEquals(20, run().heldBack)
+        assertEquals(1000, b.lists["mix"]!!.size)
+    }
+
     /** Three deleted videos that the service counts for good: what the user takes out leaves the copy at once, on every run. */
     @Test fun aPlaylistThatAlwaysCountsAFewMoreGoesOnBeingCleaned() {
         a.hidden += listOf("a10", "a20", "a30"); remove(b, 10, 20, 30)

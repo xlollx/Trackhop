@@ -665,9 +665,16 @@ open class FileStore(val dir: File) {
     fun upsertJob(job: SyncJob) = update { d ->
         // Turned on here: from now on this is the device that schedules it.
         val saved = if (job.enabled && job.scheduledOn != null) job.copy(scheduledOn = null) else job
-        if (d.jobs.any { it.id == saved.id }) d.copy(jobs = d.jobs.map { if (it.id == saved.id) saved else it })
+        val old = d.jobs.firstOrNull { it.id == saved.id }
+        if (old != null) d.copy(jobs = d.jobs.map { if (it.id == saved.id) saved else it }, listingGaps = gapsAfter(d, old, saved))
         else d.copy(jobs = d.jobs + saved)
     }
+
+    /** The gaps of [d] with [old] changed to [now]: of another source nothing is known yet, although the sync has already run. */
+    private fun gapsAfter(d: StoreData, old: SyncJob, now: SyncJob) =
+        if (sideOf(old) == sideOf(now) || (now.id !in d.listingGaps && old.lastRunEpoch == 0L)) d.listingGaps
+        else d.listingGaps + (now.id to com.xlollx.songport.sync.ListingGap(sideOf(now)))
+    private fun sideOf(job: SyncJob) = sideKey(job.source.provider, job.source.playlistId)
 
     /**
      * [change] made to the sync [id] as it is stored at this very moment, in one step: what a copy
@@ -680,7 +687,7 @@ open class FileStore(val dir: File) {
             val old = d.jobs.firstOrNull { it.id == id } ?: return@update d
             found = true
             val now = change(old).let { if (it.enabled && it.scheduledOn != null) it.copy(scheduledOn = null) else it }
-            if (now == old) d else d.copy(jobs = d.jobs.map { if (it.id == id) now else it })
+            if (now == old) d else d.copy(jobs = d.jobs.map { if (it.id == id) now else it }, listingGaps = gapsAfter(d, old, now))
         }
         return found
     }
@@ -781,6 +788,9 @@ open class FileStore(val dir: File) {
             reports = reports,
             droppedAdded = d.droppedAdded + all.drop(reports.size).filter { !it.partial }.sumOf { it.added },
             jobs = d.jobs.map { if (it.id == report.jobId) it.copy(lastRunEpoch = report.startedEpoch, lastReportId = report.id) else it },
+            // Its first run, also one that failed: from here on it is no sync of before 2.5.0, which has no such line ([com.xlollx.songport.sync.ListingGap]).
+            listingGaps = d.jobs.firstOrNull { it.id == report.jobId && it.lastRunEpoch == 0L && it.id !in d.listingGaps }
+                ?.let { d.listingGaps + (it.id to com.xlollx.songport.sync.ListingGap(sideOf(it))) } ?: d.listingGaps,
         ).let { n -> n.copy(dailyResume = com.xlollx.songport.sync.DailyResume.after(n, report)) }
     }
 

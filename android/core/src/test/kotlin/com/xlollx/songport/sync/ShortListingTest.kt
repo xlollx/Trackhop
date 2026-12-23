@@ -129,7 +129,7 @@ class ShortListingTest {
 
     /** A count a song or two above the liked songs that come (one the service counts and never sends) holds nothing: the mirror removes as it did. */
     @Test fun likedSongsASongUnderTheServicesCountMirrorAsBefore() = runBlocking {
-        val r = SyncEngine(env).run(likesCutAt(listed = 90, counted = 91, mirror = true))
+        val r = SyncEngine(env).run(likesCutAt(listed = 90, counted = 91, mirror = true).copy(lastRunEpoch = 1))
         assertTrue(r.error, r.ok)
         assertEquals(10, r.removed)
         assertEquals(10, r.added)

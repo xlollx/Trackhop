@@ -173,6 +173,6 @@ class NwayReleasedTest {
         assertEquals(setOf("held", "unseen"), now.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet() - then.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet())
         assertEquals(setOf("unconfirmedExact"), keys(now.getValue("jobs")) - keys(then.getValue("jobs")))
         assertTrue("asked long ago", env.store.data.jobs.none { it.unconfirmedExact })
-        assertEquals(setOf("listingGaps"), now.keys - then.keys)
+        assertEquals(setOf("listingGaps", "dailyResume"), now.keys - then.keys)
     }
 }

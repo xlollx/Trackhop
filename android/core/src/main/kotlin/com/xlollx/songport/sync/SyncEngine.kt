@@ -874,8 +874,9 @@ class SyncEngine(
         // A sync that already ran without it (2.4.6) goes on as it did, once; one opened by its link was never held to a count.
         val srcSide = FileStore.sideKey(src.id, srcPlaylistId)
         val linked = srcSide in byLink
-        val gapBefore = store.listingGap(job.id)?.takeIf { it.side == srcSide }
-        fun gapLasts(gap: Int) = gap <= 0 || (gapBefore?.lasts(gap, clock()) ?: (!linked && job.lastRunEpoch > 0))
+        val gapKnown = store.listingGap(job.id)
+        val gapBefore = gapKnown?.takeIf { it.side == srcSide }
+        fun gapLasts(gap: Int) = gap <= 0 || (gapBefore?.lasts(gap, clock()) ?: (gapKnown == null && !linked && job.lastRunEpoch > 0))
         var srcCounted = srcDeclared
         if (job.mirrorRemovals && !job.archive) {
             // Liked songs are not among the playlists: the service's own count of them, where it gives one
