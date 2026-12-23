@@ -87,6 +87,8 @@ class SyncNotificationFlowTest : FlowTest() {
         try {
             jobs.forEach { Scheduler.runNow(app, it.id) }
             waitFor("three syncs running", 30_000) { SyncState.running.value.keys == jobs.map { it.id }.toSet() }
+            // At their reads for real: paused before, each would wait at its first step, with nothing left to finish.
+            waitFor("each reading its source", 30_000) { FakeWorld.heldReads.get() >= 3 }
 
             val title = plural(R.plurals.syncs_running, 3, 3)
             waitFor("one notification for the three syncs", 20_000) { ongoing().singleOrNull()?.title() == title }
@@ -166,7 +168,6 @@ class SyncNotificationFlowTest : FlowTest() {
             hold.complete(Unit)
             FakeWorld.hold?.complete(Unit)
             FakeWorld.hold = null
-            // Only what still runs: a stop asked for a sync that is not running would wait for its next run.
             SyncState.running.value.keys.forEach { SyncState.stop(it) }
             runCatching { waitFor("syncs finished", 60_000) { SyncState.running.value.isEmpty() } }
         }
@@ -189,6 +190,8 @@ class SyncNotificationFlowTest : FlowTest() {
         try {
             Scheduler.runNow(app, job.id)
             waitFor("the sync running", 30_000) { job.id in SyncState.running.value }
+            // Paused before its read it would never be "Pausing": see aPauseBeforeTheFirstStepWaitsThere.
+            waitFor("reading its source", 30_000) { FakeWorld.heldReads.get() >= 1 }
             waitText(s(R.string.pill_running))
             clickDesc(s(R.string.sync_pause))
             waitFor("pausing") { SyncState.run(job.id) == SyncState.Run.PAUSING }
@@ -222,6 +225,39 @@ class SyncNotificationFlowTest : FlowTest() {
         } finally {
             hold.complete(Unit)
             FakeWorld.hold = null
+            if (job.id in SyncState.running.value) SyncState.stop(job.id)
+            runCatching { waitFor("sync finished", 60_000) { SyncState.running.value.isEmpty() } }
+        }
+    }
+
+    /** Pause tapped before the sync has come to its first step: it waits there, with nothing read, and Resume lets it go to its end. */
+    @Test
+    fun aPauseBeforeTheFirstStepWaitsThere() {
+        val job = SyncJob("job-early", "Paused at once", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", null, "Road Trip early"))
+        instr.runOnMainSync { store.update { it.copy(jobs = listOf(job)) }; store.flush() }
+        cardsWithABar()
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText(job.name)
+        val start = CompletableDeferred<Unit>()
+        val read = CompletableDeferred<Unit>()
+        FakeWorld.holdStart = start
+        FakeWorld.hold = read
+        try {
+            Scheduler.runNow(app, job.id)
+            waitFor("the sync running", 30_000) { job.id in SyncState.running.value }
+            clickDesc(s(R.string.sync_pause))
+            waitFor("asked to pause") { SyncState.run(job.id) == SyncState.Run.PAUSING }
+            start.complete(Unit)
+            waitFor("paused at its first step", 20_000) { SyncState.run(job.id) == SyncState.Run.PAUSED }
+            waitText(s(R.string.sync_paused))
+            assertEquals("nothing is being read", 0, FakeWorld.heldReads.get())
+            clickDesc(s(R.string.sync_resume))
+            waitFor("reading its source", 20_000) { FakeWorld.heldReads.get() >= 1 }
+            read.complete(Unit)
+            waitFor("done", 60_000) { SyncState.running.value.isEmpty() && store.data.reports.any { it.jobId == job.id && it.ok && !it.partial } }
+        } finally {
+            start.complete(Unit); read.complete(Unit)
+            FakeWorld.holdStart = null; FakeWorld.hold = null
             if (job.id in SyncState.running.value) SyncState.stop(job.id)
             runCatching { waitFor("sync finished", 60_000) { SyncState.running.value.isEmpty() } }
         }
