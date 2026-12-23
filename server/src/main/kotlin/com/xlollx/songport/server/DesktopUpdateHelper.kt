@@ -15,9 +15,8 @@ import java.util.concurrent.TimeUnit
  * The second half of a Desktop update: a copy of the version being replaced, started as
  * `Trackhop --update-helper <plan>` from Trackhop's update folder, so its own files are never the ones
  * replaced. While Trackhop still runs it checks everything once more ([Installer.prepare]), and only
- * then lets Trackhop quit. It then copies the data
- * ([DataCopy]), puts the new version in place, starts it and waits for its sign of life ([StartedMark],
- * written once its pages answer). No sign within [DesktopUpdateHelper.HEALTH_MS], or a new version that
+ * then lets Trackhop quit. It then copies the data ([DataCopy]), puts the new version in place, starts
+ * it and waits for its sign of life ([StartedMark], written once its pages answer). No sign within [DesktopUpdateHelper.HEALTH_MS], or a new version that
  * ends at once: the previous version and its data are put back and started again, and the version is
  * not tried again by itself. Every step goes to the helper's log, which the running Trackhop copies
  * into its own ([HelperLog]).

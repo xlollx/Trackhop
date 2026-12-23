@@ -37,9 +37,9 @@ import java.util.zip.ZipInputStream
  * its files with their version, so an older release's list signs no file of a newer number.
  *
  * By hand from Settings › Updates ("Update now"). "Update automatically" is written and tested but not
- * offered yet ([AUTOMATIC]); it is off until the person turns it on: steps 1-3 in the background, step 4 when no sync or other task runs and the pages have
- * not been used for a while, or at the next start. A version that failed here is not tried again by
- * itself. Off altogether while [DesktopUpdateKeys] holds only its placeholder: then the notice links to
+ * offered yet ([AUTOMATIC]), and off until the person turns it on: steps 1-3 in the background, step 4
+ * when no sync or other task runs and the pages have not been used for a while, or at the next start,
+ * once GitHub says the version is still offered. A version that failed here is not tried again by itself. Off altogether while [DesktopUpdateKeys] holds only its placeholder: then the notice links to
  * the release, as before. Everything goes to the log under "update".
  */
 internal object DesktopUpdater {
