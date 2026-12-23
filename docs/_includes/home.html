@@ -370,7 +370,7 @@ The Desktop version is set here, once, for every language.
 winget install 9PFX74Q2XN9P
 
 # {{ h.pm_scoop | default: en.pm_scoop }}
-scoop bucket add xlollx https://github.com/xlollx/<wbr>scoop-bucket
+scoop bucket add xlollx https://github.com/xlollx/<wbr><span class="whole">scoop-bucket</span>
 scoop install xlollx/trackhop
 
 # {{ h.pm_brew | default: en.pm_brew }}
@@ -380,7 +380,7 @@ brew install --cask xlollx/tap/trackhop</code></pre>
     <div class="data server" style="margin-top: 14px">
       <p>{{ h.docker_intro | default: en.docker_intro }}</p>
       <pre><code>docker run -d -p 8080:8080 \
-  -v trackhop-data:/data \
+  -v <span class="whole">trackhop-data:/data</span> \
   -e SONGPORT_PASSWORD=<wbr><span class="whole">{{ h.docker_password | default: en.docker_password }}</span> \
   ghcr.io/xlollx/trackhop</code></pre>
       <p>{{ h.docker_after | default: en.docker_after }}</p>
