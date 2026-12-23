@@ -300,16 +300,18 @@ private fun ReportPage(job: String?, about: String?, onBack: () -> Unit, onWhat:
                             scope.launch {
                                 // The very object on screen: nothing is built between the tap and the sending.
                                 val said = withContext(Dispatchers.IO) { community.send(text, note) }
-                                sending = false
-                                when (said) {
-                                    is Community.Sent.Ok -> { ShownText.clear(); onSent(said.report.code) }
-                                    Community.Sent.Offline -> problem = R.string.community_offline
-                                    Community.Sent.Busy -> problem = R.string.community_busy
-                                    Community.Sent.NotKept -> problem = R.string.community_not_kept
-                                    // Its own page says what is known, and looks for it or withdraws it.
-                                    is Community.Sent.Unknown -> { ShownText.clear(); onUnsure(said.report.code) }
-                                    Community.Sent.Unavailable -> closed = R.string.community_unavailable_desc
-                                    Community.Sent.Refused -> closed = R.string.community_refused
+                                onMain {
+                                    sending = false
+                                    when (said) {
+                                        is Community.Sent.Ok -> { ShownText.clear(); onSent(said.report.code) }
+                                        Community.Sent.Offline -> problem = R.string.community_offline
+                                        Community.Sent.Busy -> problem = R.string.community_busy
+                                        Community.Sent.NotKept -> problem = R.string.community_not_kept
+                                        // Its own page says what is known, and looks for it or withdraws it.
+                                        is Community.Sent.Unknown -> { ShownText.clear(); onUnsure(said.report.code) }
+                                        Community.Sent.Unavailable -> closed = R.string.community_unavailable_desc
+                                        Community.Sent.Refused -> closed = R.string.community_refused
+                                    }
                                 }
                             }
                         }) { Text(stringResource(if (sending) R.string.community_sending else R.string.community_send)) }
@@ -407,7 +409,10 @@ private fun AnswerPage(opened: String, onBack: () -> Unit, onReply: (String) -> 
     var looking by remember { mutableStateOf(true) }
     var over by rememberSaveable { mutableStateOf<Int?>(null) }
     // The person opened this report: only then its answer is asked for.
-    LaunchedEffect(Unit) { if (read?.report?.pending != true) read = withContext(Dispatchers.IO) { community.answer(code) } ?: read; looking = false }
+    LaunchedEffect(Unit) {
+        val now = if (read?.report?.pending == true) null else withContext(Dispatchers.IO) { community.answer(code) }
+        onMain { read = now ?: read; looking = false }
+    }
     val r = read?.report
     if (r != null && r.pending && over == null) { PendingPage(r, onBack, onFound = { read = it; code = it.report.code }) { over = it }; return }
     // The name of one that was withdrawn before it was found is nobody's code: it is not shown.
@@ -453,11 +458,13 @@ private fun PendingPage(opened: SentReport, onBack: () -> Unit, onFound: (Commun
             looking = true
             scope.launch {
                 val read = withContext(Dispatchers.IO) { AppPlugins.community(ctx).answer(r.code) }
-                looking = false
-                when {
-                    read == null -> onDeleted(R.string.community_gone)
-                    !read.report.pending -> onFound(read)
-                    else -> { r = read.report; said = if (read.fresh) R.string.community_not_there_yet else R.string.community_not_looked }
+                onMain {
+                    looking = false
+                    when {
+                        read == null -> onDeleted(R.string.community_gone)
+                        !read.report.pending -> onFound(read)
+                        else -> { r = read.report; said = if (read.fresh) R.string.community_not_there_yet else R.string.community_not_looked }
+                    }
                 }
             }
         }) { Text(stringResource(R.string.community_look)) }
@@ -495,14 +502,16 @@ private fun DeleteButton(code: String, onDeleted: (Int) -> Unit) {
                 ask = false; busy = true; failed = null
                 scope.launch {
                     val d = withContext(Dispatchers.IO) { AppPlugins.community(ctx).delete(code) }
-                    busy = false
-                    when (d) {
-                        Community.Deleted.DONE -> onDeleted(R.string.community_deleted)
-                        Community.Deleted.GONE -> onDeleted(R.string.community_gone)
-                        Community.Deleted.OFFLINE -> failed = R.string.community_delete_offline
-                        Community.Deleted.FAILED -> failed = R.string.community_delete_failed
-                        Community.Deleted.NOT_YET -> failed = R.string.community_not_there_yet
-                        Community.Deleted.NEVER_ARRIVED -> onDeleted(R.string.community_never_arrived)
+                    onMain {
+                        busy = false
+                        when (d) {
+                            Community.Deleted.DONE -> onDeleted(R.string.community_deleted)
+                            Community.Deleted.GONE -> onDeleted(R.string.community_gone)
+                            Community.Deleted.OFFLINE -> failed = R.string.community_delete_offline
+                            Community.Deleted.FAILED -> failed = R.string.community_delete_failed
+                            Community.Deleted.NOT_YET -> failed = R.string.community_not_there_yet
+                            Community.Deleted.NEVER_ARRIVED -> onDeleted(R.string.community_never_arrived)
+                        }
                     }
                 }
             }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
@@ -652,13 +661,15 @@ private fun RemoveDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
             TextButton(enabled = !busy, onClick = {
                 busy = true
                 scope.launch {
-                    left = withContext(Dispatchers.IO) {
+                    val kept = withContext(Dispatchers.IO) {
                         val failed = if (reports) community.deleteAll() else 0
                         if (failed == 0) { AppPlugins.store(ctx).remove(Community.ID); com.xlollx.songport.sync.Scheduler.applyPluginList(ctx) }
                         failed
                     }
-                    busy = false
-                    if (left == 0) { onDismiss(); onChanged() } else n = community.sent().size
+                    onMain {
+                        left = kept; busy = false
+                        if (left == 0) { onDismiss(); onChanged() } else n = community.sent().size
+                    }
                 }
             }) { Text(stringResource(R.string.plugins24_remove), color = MaterialTheme.colorScheme.error) }
         },
