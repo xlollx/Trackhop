@@ -1,43 +1,17 @@
-# Community matches
+# Trackhop Community
 
-Trackhop users can choose to share the track pairs their syncs found ("this Spotify track is that
-YouTube Music track"), so other users' syncs find them at once instead of searching. Planned for 2.2.
+The database behind the optional plugin "Trackhop Community" and its one function, "Report a problem":
+a user reads a technical report, approves it, and it goes to a database run by Trackhop's developer
+(Supabase, EU). Off and invisible until the user adds the plugin; nothing is ever sent by itself.
+What the app does, and where each release condition is enforced and tested: `docs-dev/community-plugin.md`.
 
-## How it works
+| File | What it is |
+|---|---|
+| `schema.sql` | The whole database: tables nobody can read, four functions for the app, five for the maintainer, limits, 30-day expiry. Applied whole, by hand, in one transaction |
+| `remove_old_kit.sql` | Takes away the functions and tables of the first kit (shared matches, November), which is no longer used. Run it first |
+| `attack_test.py` | A hostile client against `schema.sql` on a local PostgreSQL. CI runs it at every build (`.github/workflows/build.yml`) |
 
-- **Off by default.** The first start asks once, Yes or No, nothing preselected; users who update see
-  it once. It can be changed in Settings.
-- **What is sent, and only when the user said yes:** for each pair, the two services, the two track
-  ids, the ISRC when there is one, the duration, and a proof (below). The user can see the exact rows
-  before they leave. No account, no user id, no device id, no playlist names, no titles.
-- **The proof** is `sha256(install secret + ":" + the pair)`, made on the device: the same device
-  cannot confirm a pair twice, and two pairs sent by one device cannot be linked to each other.
-- **Reading never asks the server anything.** A GitHub Action exports the pairs once a day to the
-  release `community-matches`, one gzipped CSV per pair of services. The app downloads the files for
-  the services it uses and looks pairs up on the phone, so nobody learns what anyone listens to.
-- **Anyone can copy the whole database**: the same files, from the release page.
-- **Wrong pairs:** a pair is exported only once two different devices confirmed it and it has more
-  confirmations than reports. The app still checks every pair (duration, title) before using it, and
-  a pair can be reported.
-
-## Setting it up (maintainer)
-
-1. Create a free Supabase project, region in the EU.
-2. Supabase › SQL Editor: paste `community/supabase.sql` and run it.
-3. GitHub › Settings › Secrets › Actions: add `SUPABASE_URL` (Project URL) and
-   `SUPABASE_SERVICE_KEY` (the service_role key, never in the app or in a commit).
-4. The app gets the Project URL and the public anon key at build time (the anon key is public by
-   design: with this schema it can only call `submit_matches` and `report_match`).
-5. Run the workflow "Community matches export" once by hand to create the release.
-
-## Limits of the free plan
-
-500 MB of database (a few million pairs) and about 5 GB of egress a month. Only the uploads and the
-daily export touch Supabase; downloads come from GitHub. The daily export also keeps the project
-from being paused. If the database fills up, uploads stop and the app keeps working.
-
-## File format
-
-`<serviceA>__<serviceB>.csv.gz`, services in alphabetical order, columns
-`a_id,b_id,isrc,duration_ms,confirmations`; `manifest.json` lists the files, rows and export time.
-Licence of the data: to be decided (proposal: CC0).
+Setting it up (maintainer): SQL Editor › paste all of `remove_old_kit.sql`, Run; paste all of `schema.sql`,
+Run; `select community._acl_ok();` must answer `true`. Then the project's address and its publishable key
+go into `CommunityServer.BUILT` (`android/core/src/main/kotlin/com/xlollx/songport/community/`), and nowhere
+else. The secret key never goes into this repository, the app or a chat.

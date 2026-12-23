@@ -119,7 +119,20 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
+      - name: The Community database under attack
+        # community/schema.sql on a throw-away PostgreSQL of this runner (no secret, no real project): a hostile
+        # client first, then the unit tests below send, read and delete reports in it (TRACKHOP_NEED_PG).
+        working-directory: .
+        run: |
+          D="$RUNNER_TEMP/community-pg"; mkdir -p "$D"; B=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          "$B/initdb" -D "$D/data" -A trust -U postgres > /dev/null
+          "$B/pg_ctl" -D "$D/data" -o "-p 54329 -c listen_addresses=127.0.0.1 -c unix_socket_directories=$D" -l "$D/log" -w start
+          "$B/postgres" --version
+          python3 community/attack_test.py
+
       - name: Test unitari
+        env:
+          TRACKHOP_NEED_PG: "1"
         # :bridge:testDebugUnitTest: the web connectors' contract tests (Robolectric, local mock server only).
         # The daemon stays up between the steps of this job: the next build starts warm.
         # InvisibleUpdateTest on the Play build too: the one that talks to a separate Bridge app. And StoreTextsTest: what that build carries.
