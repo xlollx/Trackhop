@@ -4950,4 +4950,13 @@
     <string name="community_not_looked">지금은 찾을 수 없었어요. 나중에 다시 시도하세요.</string>
     <string name="community_not_kept">아무것도 보내지 않았어요. 보고서를 삭제하는 데 쓰는 키를 이 기기에 저장하지 못했어요. 저장 공간이 가득 찼나요?</string>
     <string name="community_day_full">오늘 여기서 이미 보고서 5건을 보냈어요. 하루에 보낼 수 있는 최대 수예요. 새로운 하루는 UTC 자정에 시작돼요. 평소처럼 신고할 수 있어요:</string>
+    <string name="restore_missing_title">여기에 없는 것</string>
+    <string name="restore_missing_app">%1$s용 커넥터 플러그인이 이 휴대폰에 설치되어 있지 않아요. 필요한 동기화: %2$d개. 동기화는 그대로 남고 예약은 플러그인을 기다려요. 플러그인이 생기고 해당 서비스에 로그인하면 이전처럼 계속돼요.</string>
+    <string name="restore_missing_sign_ins">파일에 있는 웹 로그인에도 이 플러그인이 필요해요. 플러그인이 생기면 같은 파일을 다시 복원하세요.</string>
+    <string name="restore_missing_web">웹 플러그인 %1$s이(가) 이 휴대폰에 없어요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 설정 › 웹 플러그인에서 추가할 때까지 예약이 기다려요.</string>
+    <string name="restore_missing_off">웹 플러그인 %1$s이(가) 꺼져 있어요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 설정 › 웹 플러그인에서 켤 때까지 예약이 기다려요.</string>
+    <string name="restore_missing_key">웹 플러그인 %1$s의 키가 다시 필요해요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 설정 › 웹 플러그인에서 입력할 때까지 예약이 기다려요.</string>
+    <string name="restore_missing_service">이 버전에 없는 것: %1$s. 필요한 동기화: %2$d개. 동기화는 그대로 남지만 여기서는 실행할 수 없어요.</string>
+    <string name="restore_missing_community">%1$s은(는) 파일을 저장한 곳에서 사용 중이었어요. 백업은 이것을 추가하지 않아요. 여기서도 쓰려면 설정 › 웹 플러그인에서 추가하세요.</string>
+    <string name="job_waits_plugin">플러그인을 기다리는 중</string>
 </resources>

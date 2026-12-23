@@ -4951,4 +4951,13 @@
     <string name="community_not_looked">今は探せませんでした。後でもう一度お試しください。</string>
     <string name="community_not_kept">何も送信されていません。レポートを削除するためのキーをこの端末に保存できませんでした。ストレージがいっぱいではありませんか？</string>
     <string name="community_day_full">今日はすでにここから5件のレポートが送信されました。1日に送れるのは5件までです。新しい日はUTCの午前0時に始まります。いつもの方法で報告できます：</string>
+    <string name="restore_missing_title">ここに足りないもの</string>
+    <string name="restore_missing_app">%1$s 用のコネクタプラグインがこのスマートフォンにインストールされていません。必要とする同期：%2$d 件。同期は残り、スケジュールはプラグインを待ちます。プラグインが入り、それらのサービスにサインインすると、以前と同じように続きます。</string>
+    <string name="restore_missing_sign_ins">ファイル内の Web サインインにもこのプラグインが必要です。プラグインが入ったら、同じファイルをもう一度復元してください。</string>
+    <string name="restore_missing_web">ウェブプラグイン %1$s はこのスマートフォンにありません。必要とする同期：%2$d 件。同期は残り、「設定 › ウェブプラグイン」で追加するまでスケジュールは待ちます。</string>
+    <string name="restore_missing_off">ウェブプラグイン %1$s はオフです。必要とする同期：%2$d 件。同期は残り、「設定 › ウェブプラグイン」でオンにするまでスケジュールは待ちます。</string>
+    <string name="restore_missing_key">ウェブプラグイン %1$s のキーがもう一度必要です。必要とする同期：%2$d 件。同期は残り、「設定 › ウェブプラグイン」で入力するまでスケジュールは待ちます。</string>
+    <string name="restore_missing_service">このバージョンにないもの：%1$s。必要とする同期：%2$d 件。同期は残りますが、ここでは実行できません。</string>
+    <string name="restore_missing_community">%1$s は、ファイルを保存した場所で使われていました。バックアップが追加することはありません。ここでも使う場合は「設定 › ウェブプラグイン」で追加してください。</string>
+    <string name="job_waits_plugin">プラグイン待ち</string>
 </resources>

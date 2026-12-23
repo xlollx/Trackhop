@@ -1219,8 +1219,12 @@ internal class CliCommands(
         if (asJson) return print(r).let { 0 }
         val what = "${r.n("syncs")} syncs, ${r.n("matches")} matches chosen by hand, ${r.n("files")} File playlists, ${r.n("channels")} notification channels"
         out.println(if (r.b("imported")) "Imported $what. Connect the services again: the syncs carry on from there." else "${f.name} holds $what${r.s("writtenBy").takeIf { it.isNotEmpty() }?.let { ", from $it" } ?: ""}. Nothing changed (--dry-run).")
+        missing(r)
         return 0
     }
+
+    /** What the file's syncs need and is not here, as the server says it. */
+    private fun missing(r: JsonObject) = r["missing"]?.jsonArray?.mapNotNull { it.str() }.orEmpty().forEach { out.println(it) }
 
     /**
      * An encrypted file: its password (asked, or TRACKHOP_BACKUP_PASSWORD) goes in a header;
@@ -1245,11 +1249,13 @@ internal class CliCommands(
         if (!r.b("imported")) {
             out.println("${f.name} holds $what${r.s("writtenBy").takeIf { it.isNotEmpty() }?.let { ", from $it" } ?: ""}. Nothing changed (--dry-run).")
             if (conflicts.isNotEmpty()) out.println("Sign-ins already here, kept unless --replace-sign-ins: ${conflicts.joinToString(", ")}")
+            missing(r)
             return 0
         }
         out.println("Imported $what. Sign-ins restored: ${r.n("restored")}${if (r.n("kept") > 0) ", ${r.n("kept")} of this Trackhop's own kept (--replace-sign-ins replaces them)" else ""}.")
         if (r.b("webSkipped")) out.println("The web sign-ins come from a phone's Trackhop Bridge (or are not allowed here) and were not used: paste those services' cookies again.")
         if (r.n("paused") > 0) out.println("${r.n("paused")} scheduled syncs from the other device were turned off here (--replaces-device keeps them on).")
+        missing(r)
         if (o.has("replaces-device")) out.println("Now turn off or uninstall Trackhop on the other device, or both will run the same syncs.")
         return 0
     }

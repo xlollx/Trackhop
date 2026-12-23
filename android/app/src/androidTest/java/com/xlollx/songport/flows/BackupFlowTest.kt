@@ -22,10 +22,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.Demo
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
+import com.xlollx.songport.data.ConfigBackup
 import com.xlollx.songport.data.Store
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.playlists
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -98,6 +101,24 @@ class BackupFlowTest : FlowTest() {
         waitText(s(R.string.backup_config_confirm_title))
         click(s(R.string.backup_config_restore_action))
         waitText(s(R.string.backup_config_restored, Store.get(app).data.jobs.size), substring = true)
+    }
+
+    /** What the file's syncs need and this phone does not have is listed; the sync is kept, and waits. */
+    @Test
+    fun aRestoreSaysWhatThisPhoneDoesNotHave() {
+        openTool(R.string.backup_title)
+        val now = ConfigBackup.read(ConfigBackup.export(app.env, "test"))
+        val job = now.jobs.first().copy(id = "gone", linkedJobId = null)
+        toImport.writeText(Json.encodeToString(ConfigBackup.Snapshot.serializer(), now.copy(jobs = listOf(job.copy(source = job.source.copy(provider = "gone_service"))), groups = emptyList())))
+        click(s(R.string.backup_config_restore))
+        waitText(s(R.string.backup_config_confirm_title))
+        click(s(R.string.backup_config_restore_action))
+        waitText(s(R.string.restore_missing_title))
+        waitText(s(R.string.restore_missing_service, "gone_service", 1))
+        click(s(R.string.ok))
+        waitGone(s(R.string.restore_missing_title))
+        assertEquals(setOf("gone"), Store.get(app).data.pluginWaits)
+        assertEquals("gone_service", Store.get(app).job("gone")!!.source.provider)
     }
 
     @Test

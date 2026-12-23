@@ -187,6 +187,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                                 isRunning(job.id) -> "already running"
                                 // It goes on by itself when the day's limit renews (DailyResume): the group's schedule does not hurry it.
                                 scheduled && DailyResume.active(env.store.data, job.id)?.let { System.currentTimeMillis() < it.at } == true -> "waits for the day's limit to renew"
+                                scheduled && com.xlollx.songport.plugins.PluginNeeds.waits(env, job) -> "waits for its plugin"
                                 else -> { SyncState.finish(job.id); SyncState.start(job.id); null }
                             }
                         }
@@ -242,6 +243,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         if (!com.xlollx.songport.sync.Timing.scheduled(job)) return false
         // Stopped by the limit of the day: its schedule waits with it, for one run at the renewal ([goesOn]).
         if (DailyResume.active(env.store.data, job.id) != null) return false
+        // A restore brought it without its plugin: it waits, and runs by itself once that is here.
+        if (com.xlollx.songport.plugins.PluginNeeds.waits(env, job)) return false
         retryAt[job.id]?.let { if (now >= it) return true }
         return com.xlollx.songport.sync.Timing.isDue(job, now)
     }

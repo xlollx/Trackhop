@@ -5117,4 +5117,13 @@
     <string name="community_not_looked">Could not look for it now. Try again later.</string>
     <string name="community_not_kept">Nothing was sent: the key that lets you delete the report could not be saved on this device. Is its storage full?</string>
     <string name="community_day_full">5 reports have already left from here today, as many as one day takes. A new day begins at midnight, UTC. You can report as always:</string>
+    <string name="restore_missing_title">Missing here</string>
+    <string name="restore_missing_app">The connector plugin for %1$s is not installed on this phone. Syncs that need it: %2$d. They are kept, and their schedules wait for it. Once it is there and you are signed in to those services, they go on as they were.</string>
+    <string name="restore_missing_sign_ins">The web sign-ins in the file need that plugin too: restore the same file again once it is there.</string>
+    <string name="restore_missing_web">The web plugin %1$s is not on this phone. Syncs that need it: %2$d. They are kept, and their schedules wait until you add it in Settings › Web plugins.</string>
+    <string name="restore_missing_off">The web plugin %1$s is off. Syncs that need it: %2$d. They are kept, and their schedules wait until you turn it on in Settings › Web plugins.</string>
+    <string name="restore_missing_key">The web plugin %1$s needs its key again. Syncs that need it: %2$d. They are kept, and their schedules wait until you type it in Settings › Web plugins.</string>
+    <string name="restore_missing_service">This version does not have: %1$s. Syncs that need it: %2$d. They are kept, but cannot run here.</string>
+    <string name="restore_missing_community">%1$s was in use where the file was saved. A backup never adds it: if you want it here too, add it in Settings › Web plugins.</string>
+    <string name="job_waits_plugin">Waits for a plugin</string>
 </resources>

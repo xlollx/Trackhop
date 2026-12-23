@@ -5427,4 +5427,13 @@
     <string name="community_not_looked">Nie udało się teraz poszukać. Spróbuj później.</string>
     <string name="community_not_kept">Nic nie wysłano: klucza, którym można usunąć zgłoszenie, nie udało się zapisać na tym urządzeniu. Czy pamięć jest pełna?</string>
     <string name="community_day_full">Dzisiaj wysłano stąd już 5 zgłoszeń, więcej w jednym dniu nie można. Nowy dzień zaczyna się o północy czasu UTC. Możesz zgłosić problem jak zawsze:</string>
+    <string name="restore_missing_title">Czego tu brakuje</string>
+    <string name="restore_missing_app">Wtyczka łącznika dla: %1$s nie jest zainstalowana na tym telefonie. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy na nią czekają. Gdy się pojawi i zalogujesz się do tych usług, będą działać dalej jak wcześniej.</string>
+    <string name="restore_missing_sign_ins">Logowania webowe z pliku też potrzebują tej wtyczki: gdy się pojawi, przywróć ten sam plik jeszcze raz.</string>
+    <string name="restore_missing_web">Wtyczki internetowej %1$s nie ma na tym telefonie. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż dodasz ją w Ustawienia › Wtyczki internetowe.</string>
+    <string name="restore_missing_off">Wtyczka internetowa %1$s jest wyłączona. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż włączysz ją w Ustawienia › Wtyczki internetowe.</string>
+    <string name="restore_missing_key">Wtyczka internetowa %1$s znów potrzebuje klucza. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż wpiszesz go w Ustawienia › Wtyczki internetowe.</string>
+    <string name="restore_missing_service">Ta wersja nie ma: %1$s. Synchronizacje, które tego potrzebują: %2$d. Zostają na miejscu, ale nie mogą tu działać.</string>
+    <string name="restore_missing_community">%1$s: wtyczka używana tam, gdzie zapisano plik. Kopia zapasowa nigdy jej nie dodaje: jeśli chcesz jej także tutaj, dodaj ją w Ustawienia › Wtyczki internetowe.</string>
+    <string name="job_waits_plugin">Czeka na wtyczkę</string>
 </resources>

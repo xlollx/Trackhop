@@ -5114,4 +5114,13 @@
     <string name="community_not_looked">Impossible de le chercher pour l’instant. Réessaie plus tard.</string>
     <string name="community_not_kept">Rien n’a été envoyé : la clé qui permet de supprimer le signalement n’a pas pu être enregistrée sur cet appareil. Le stockage est-il plein ?</string>
     <string name="community_day_full">5 signalements sont déjà partis d’ici aujourd’hui, le maximum pour une journée. Le nouveau jour commence à minuit, heure UTC. Tu peux signaler comme d’habitude :</string>
+    <string name="restore_missing_title">Ce qui manque ici</string>
+    <string name="restore_missing_app">Le plugin connecteur pour %1$s n\'est pas installé sur ce téléphone. Synchronisations qui en ont besoin : %2$d. Elles sont conservées et leurs horaires l\'attendent. Une fois le plugin présent et la connexion à ces services faite, elles reprendront comme avant.</string>
+    <string name="restore_missing_sign_ins">Les connexions web du fichier ont aussi besoin de ce plugin : une fois le plugin présent, restaure à nouveau le même fichier.</string>
+    <string name="restore_missing_web">Le plugin web %1$s n\'est pas sur ce téléphone. Synchronisations qui en ont besoin : %2$d. Elles sont conservées et leurs horaires attendent que tu l\'ajoutes dans Réglages › Plugins web.</string>
+    <string name="restore_missing_off">Le plugin web %1$s est désactivé. Synchronisations qui en ont besoin : %2$d. Elles sont conservées et leurs horaires attendent que tu l\'actives dans Réglages › Plugins web.</string>
+    <string name="restore_missing_key">Le plugin web %1$s a de nouveau besoin de sa clé. Synchronisations qui en ont besoin : %2$d. Elles sont conservées et leurs horaires attendent que tu la saisisses dans Réglages › Plugins web.</string>
+    <string name="restore_missing_service">Cette version n\'a pas : %1$s. Synchronisations qui en ont besoin : %2$d. Elles sont conservées, mais ne peuvent pas tourner ici.</string>
+    <string name="restore_missing_community">%1$s était utilisé là où le fichier a été enregistré. Une sauvegarde ne l\'ajoute jamais : si tu le veux ici aussi, ajoute-le dans Réglages › Plugins web.</string>
+    <string name="job_waits_plugin">Attend un plugin</string>
 </resources>

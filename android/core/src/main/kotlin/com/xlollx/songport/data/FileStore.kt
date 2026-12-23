@@ -329,6 +329,13 @@ data class StoreData(
      */
     val toFixLater: Map<String, Set<String>> = emptyMap(),
     /**
+     * Syncs a restore brought here without the plugin they need: their scheduled runs wait until it is
+     * here ([com.xlollx.songport.plugins.PluginNeeds.waits]). Stays on the device; not written while there is none.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val pluginWaits: Set<String> = emptySet(),
+    /**
      * When the saved matches to each account of a server whose ids can change were last found good
      * (see sync/LostMatches), by connector id: checked again a day later, not on every run.
      */
