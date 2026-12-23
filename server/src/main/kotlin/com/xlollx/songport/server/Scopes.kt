@@ -72,7 +72,7 @@ internal object Scopes {
         "run_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
         "resume_sync" to SYNCS_RUN, "review_tracks" to SYNCS_RUN, "fix_songs" to SYNCS_RUN,
         // The syncs themselves, and the File playlists they read.
-        "create_sync" to SYNCS_MANAGE, "edit_sync" to SYNCS_MANAGE, "delete_sync" to SYNCS_MANAGE, "move_sync" to SYNCS_MANAGE,
+        "create_sync" to SYNCS_MANAGE, "edit_sync" to SYNCS_MANAGE, "delete_sync" to SYNCS_MANAGE, "delete_multi_sync" to SYNCS_MANAGE, "move_sync" to SYNCS_MANAGE,
         "set_sync_enabled" to SYNCS_MANAGE, "set_sync_continues" to SYNCS_MANAGE, "spread_syncs" to SYNCS_MANAGE, "delete_files" to SYNCS_MANAGE, "set_file_patterns" to SYNCS_MANAGE,
         // Playlists on the services.
         "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS,

@@ -371,20 +371,43 @@ internal fun Web.lidarrAction(r: Web.Req) {
 
 // ------------------------------------------------------------------ after a sync
 
-/** The automatic send: after a sync that put new songs on the list, those songs only, in the background. */
+/**
+ * The automatic send: after a sync that put new songs on the list, those songs only, in the background.
+ * What Lidarr could not take yet (it was still setting the artist up, it did not answer, the look-ups
+ * ran out of time) is kept here and tried again after a later sync, at most once an hour when that sync
+ * brought nothing new, until it is sent or leaves the list.
+ */
 internal object LidarrAuto {
+    private const val LATER = "lidarr_send_later"
+    private const val IDS = "ids"
+    private const val TRIED = "tried"
+    internal const val RETRY_MS = 3_600_000L
+
+    private fun later(env: ServerEnv): Set<String> = env.keyValues(LATER)[IDS].orEmpty().split('\n').filterTo(LinkedHashSet()) { it.isNotEmpty() }
+
+    /** Two syncs may end together: read and written in one step. */
+    @Synchronized private fun later(env: ServerEnv, change: (Set<String>) -> Set<String>) { env.keyValues(LATER)[IDS] = change(later(env)).joinToString("\n") }
+
     /** The thread that sends, or null when there is nothing to do (nothing new, or the person did not turn it on). */
-    fun afterSync(env: ServerEnv, added: List<Wanted.Want>): Thread? {
+    fun afterSync(env: ServerEnv, added: List<Wanted.Want>, now: Long = System.currentTimeMillis()): Thread? {
         // The songs only Spotify playlists have are never sent (LidarrSend.onlyFromSpotify): none left, nothing to do.
         val sendable = added.filterNot(LidarrSend::onlyFromSpotify)
-        if (sendable.isEmpty()) return null
+        val again = runCatching { later(env).isNotEmpty() && now - (env.keyValues(LATER)[TRIED]?.toLongOrNull() ?: 0) >= RETRY_MS }.getOrDefault(false)
+        if (sendable.isEmpty() && !again) return null
         // Never part of the sync's outcome: whatever goes wrong here is logged, not raised.
         val c = runCatching { LidarrSettings.read(env) }.getOrNull() ?: return null
         if (!c.auto || !c.configured || !env.may(Permissions.API)) return null
         return Thread({
             try {
+                env.keyValues(LATER)[TRIED] = now.toString()
+                // Kept before the send: a restart half way leaves them for the next one.
+                later(env) { it + sendable.map { w -> w.id } }
+                val waiting = later(env)
+                val fresh = sendable.mapTo(HashSet()) { it.id }
+                val wants = sendable + (if (waiting.all { it in fresh }) emptyList() else Wanted.list(env).filter { it.id in waiting && it.id !in fresh && !LidarrSend.onlyFromSpotify(it) })
                 // It waits its turn behind a send the person started: one at a time.
-                runBlocking { LidarrSend.send(env, sendable, LidarrSettings.client(c, patient = true), budgetMs = LidarrSettings.PAGE_BUDGET_MS) }
+                val sent = runBlocking { LidarrSend.send(env, wants, LidarrSettings.client(c, patient = true), budgetMs = LidarrSettings.PAGE_BUDGET_MS) }
+                later(env) { it - waiting + (sent.deferred + sent.failed).map { w -> w.id } }
             } catch (e: Exception) {
                 env.log("lidarr", "automatic send stopped: " + (e.message ?: e.javaClass.simpleName).replace(c.apiKey, "[redacted]"))
             }

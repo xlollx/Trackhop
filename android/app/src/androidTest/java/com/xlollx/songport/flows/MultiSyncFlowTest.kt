@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
+import com.xlollx.songport.data.Looks
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Progress
 import com.xlollx.songport.model.SyncJob
@@ -44,7 +45,7 @@ class MultiSyncFlowTest : FlowTest() {
     private fun deezer() = Providers.byId("deezer")!!.label(app.env)
 
     /** "Trip mix": Spotify's Road Trip is its source, Deezer's Workout a target; and a sync of its own beside it. */
-    private fun seed(minimal: Boolean) {
+    private fun seed(minimal: Boolean, style: String = Looks.VINYL) {
         group = Nway.create(app.env, "Trip mix", listOf(
             PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip") to true,
             PlaylistRef("deezer", FakeWorld.DEEZER_WORKOUT, "Workout") to false,
@@ -52,7 +53,7 @@ class MultiSyncFlowTest : FlowTest() {
         store.update { d ->
             d.copy(
                 jobs = d.jobs + SyncJob("plain", "Chill", PlaylistRef("spotify", FakeWorld.SPOTIFY_CHILL, "Chill Evening"), PlaylistRef("deezer", "d1", "Chill")),
-                settings = d.settings.copy(minimalSyncs = minimal),
+                settings = d.settings.copy(minimalSyncs = minimal, themeStyle = style),
             )
         }
         store.flush()
@@ -154,7 +155,8 @@ class MultiSyncFlowTest : FlowTest() {
 
     @Test
     fun theTileSaysWhichServiceIsSyncingAndSoDoesThePage() {
-        seed(minimal = true)
+        // A style that draws every service of a group, the one being synced ringed: Vinyl, the default, has its record there.
+        seed(minimal = true, style = "satin")
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Trip mix")
         whileDeezerSyncs {
@@ -186,7 +188,7 @@ class MultiSyncFlowTest : FlowTest() {
 
     @Test
     fun theLargeCardSaysWhichServiceIsSyncingToo() {
-        seed(minimal = false)
+        seed(minimal = false, style = "satin")
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Trip mix")
         waitFor("two cards") { cards().size == 2 }
@@ -195,6 +197,10 @@ class MultiSyncFlowTest : FlowTest() {
             waitFor("the logo being synced") { tagged(groupLogoTag(NwayRun.Phase.NOW, "deezer")) }
             waitFor("the small logo beside the bar") { tagged("$GROUP_BAR_TAG:deezer") }
             snapshot("multi-4-card-running")
+            // On Vinyl the record has no logos of the services to ring: the words say which one it is.
+            instr.runOnMainSync { store.updateSettings { it.copy(themeStyle = Looks.VINYL) } }
+            waitFor("no logo ringed") { !tagged(groupLogoTag(NwayRun.Phase.NOW, "deezer")) }
+            waitText(s(R.string.nway_run_place, deezer(), 2, 2), substring = true)
         }
         waitFor("the bar gone") { !tagged(GROUP_BAR_TAG) }
     }

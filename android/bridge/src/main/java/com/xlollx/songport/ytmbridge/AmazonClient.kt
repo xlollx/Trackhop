@@ -368,7 +368,7 @@ class AmazonClient(private val ctx: Context) {
             pageSaid = "the page's call: " + (viaPage.exceptionOrNull()?.message ?: viaPage.getOrNull()?.codes?.joinToString()).orEmpty().take(120)
         }
         // Refused for the whole account, or only for this playlist? The library says which.
-        val playlistId = variables["id"].str
+        val playlistId = variables["id"].str ?: variables["playlistId"].str
         val library = if (player?.signedIn == true && playlistId != null) libraryInPage(domain) else null
         if (library != null) {
             val (count, ids) = library
@@ -782,7 +782,7 @@ class AmazonClient(private val ctx: Context) {
      * cursor (an old cache, a cursor from before the GraphQL player) is looked up in the playlist.
      * Highest index first, so no entry's position shifts before its turn.
      *
-     * Amazon answers removeTrackFromPlaylist with the playlist's id whether or not an entry went, so
+     * Amazon answers a removal with the playlist's id whether or not an entry went, so
      * that answer alone cannot tell a removal from nothing at all (the "Metal & More" report: "-1" on
      * every run, the entry still there). The playlist is read again: an entry still listed is tried
      * once more with the cursor the fresh listing gives it, in case the first one was stale; what
@@ -828,10 +828,28 @@ class AmazonClient(private val ctx: Context) {
     /** Removes one entry by its cursor ("index:uuid"), as read from [playlistTracks]. */
     fun removeTrack(playlistId: String, cursor: String) {
         libraryCounts = null
-        val a = gql("removeTrackFromPlaylist", jsonObj("id" to playlistId, "cursor" to cursor))
+        val a = removal(playlistId, cursor)
         if (a.data["removeTracks"]["id"].str == null) {
             throw BridgeException("Amazon Music did not remove the track: ${(a.codes + a.messages).joinToString("; ").take(160)}")
         }
+    }
+
+    /**
+     * The player's two ways of removing an entry. The October 2026 one takes the whole cursor and
+     * exists by hash only: in December Amazon stopped knowing that hash (report of 22/12). The one of
+     * the player's public code, [REMOVE], takes the entry's id alone (the cursor without its index)
+     * and its text is known, so it can always be registered again. The first is still asked first,
+     * once per run of the app: where Amazon knows it, nothing changes.
+     */
+    private fun removal(playlistId: String, cursor: String): Answer {
+        if (!removeByEntryId) {
+            try { return gqlOnce(REMOVE_BY_CURSOR, jsonObj("id" to playlistId, "cursor" to cursor)) }
+            catch (e: UnknownQuery) {
+                removeByEntryId = true
+                BridgeNet.log("amazon", "$REMOVE_BY_CURSOR: Amazon does not know it any more; removing with the player's $REMOVE")
+            }
+        }
+        return gql(REMOVE, jsonObj("playlistId" to playlistId, "entryIds" to listOf(cursor.substringAfter(':'))))
     }
 
     /**
@@ -994,6 +1012,7 @@ class AmazonClient(private val ctx: Context) {
             SEARCH to AmazonQueries.SEARCH_TRACKS_RESULT,
             SEARCH_ALBUMS to AmazonQueries.SEARCH_ALBUMS_RESULT,
             SEARCH_ARTISTS to AmazonQueries.SEARCH_ARTISTS_RESULT,
+            REMOVE to AmazonQueries.REMOVE_TRACKS,
         )
         /** Operations Amazon did not know by hash: sent with their text from then on. */
         private val WITH_TEXT: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
@@ -1008,7 +1027,8 @@ class AmazonClient(private val ctx: Context) {
             "CreatePlaylist" to "5d91097d90465b2ca7b9ba52a96449ff1993750b76373a470663ce210ee1f829",
             // The player's addTrackToPlaylist of 12/2026; November's is the fallback ([FALLBACK_HASHES]).
             "addTrackToPlaylist" to "1f2b0def904f912511300532b46fca690940b31361144de8e85a2cccbc22c2c6",
-            "removeTrackFromPlaylist" to "3c7d125e1c584c70c80d97367054aebff7f2866944297d54cc3dc9d4822e0d26",
+            REMOVE to AmazonQueries.REMOVE_TRACKS_HASH,
+            REMOVE_BY_CURSOR to "3c7d125e1c584c70c80d97367054aebff7f2866944297d54cc3dc9d4822e0d26",
             "deletePlaylist" to "abb52606395c74450ce2db367b2c2bf5106ff6077a50f529ba46b8aee6ff6ce3",
             // Saved albums (November 2026). Their text is not in the player's public code (not even under
             // these names), so a changed hash still needs a capture.
@@ -1024,6 +1044,10 @@ class AmazonClient(private val ctx: Context) {
         )
 
         private const val PLAYLIST_DETAIL = "playlistDetail"
+        private const val REMOVE = "removeTracks"
+        private const val REMOVE_BY_CURSOR = "removeTrackFromPlaylist"
+        /** Amazon did not know [REMOVE_BY_CURSOR]: entries go with [REMOVE] from then on (see [removal]). */
+        @Volatile private var removeByEntryId = false
 
         /**
          * Older hashes of an operation, tried when Amazon does not know the one in [HASHES] (the new
@@ -1063,7 +1087,7 @@ class AmazonClient(private val ctx: Context) {
             return "${c.fields.size} configuration fields, " + if (missing.isEmpty()) "the needed ones present" else "missing: ${missing.joinToString(",")}"
         }
         private const val PAGE_MODE_MS = 30 * 60_000L
-        fun forgetConfig() { cachedConfig = null; libraryCounts = null; specSearchUntil = 0; WITH_TEXT.clear(); ON_FALLBACK.clear() }
+        fun forgetConfig() { cachedConfig = null; libraryCounts = null; specSearchUntil = 0; WITH_TEXT.clear(); ON_FALLBACK.clear(); removeByEntryId = false }
 
         /** When Amazon last refused a call as AUTH_INVALID_CUSTOMER_ID: [AmazonRoute] may then try the skill API. */
         @Volatile private var invalidCustomerAt = 0L

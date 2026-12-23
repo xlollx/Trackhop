@@ -40,7 +40,7 @@ if (form) {
 
   async function shelf(connector) {
     if (!shelves.has(connector)) {
-      shelves.set(connector, fetch('/tools/hopback/playlists/' + encodeURIComponent(connector), { headers: { Accept: 'application/json' } })
+      shelves.set(connector, fetch(`${form.getAttribute('action')}/playlists/${encodeURIComponent(connector)}`, { headers: { Accept: 'application/json' } })
         .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j; }));
       shelves.get(connector).catch(() => shelves.delete(connector));
     }

@@ -266,6 +266,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
 
     /** The keep-alive running now, if any: one at a time. */
     @Volatile private var keepAlive: kotlinx.coroutines.Job? = null
+    @Volatile private var updateCheck: kotlinx.coroutines.Job? = null
     private val startedAt = System.currentTimeMillis()
 
     /** The scheduler: once a minute, the syncs that are due. */
@@ -365,8 +366,9 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 keepAlive = scope.launch { guarded("keep-alive run") { SessionsKeepAlive.run(env) } }
         }
         guarded("long runs") { warnLongRuns(now) }
-        // "A new version is out" (Settings › Updates): twice a day at most, where this engine may check.
-        guarded("updates") { Updates.checkIfDue(now) }
+        // "A new version is out" (Settings › Updates): twice a day at most, where this engine may check. In the
+        // background: GitHub out of reach never holds the scheduled syncs.
+        if (updateCheck?.isActive != true) updateCheck = scope.launch { guarded("updates") { Updates.checkIfDue(now) { env.log("updates", it) } } }
     }
 
     /**

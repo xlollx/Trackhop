@@ -25,13 +25,14 @@ class SettingsTest {
     private lateinit var env: ServerEnv
     private val asked = AtomicInteger()
     @Volatile private var releases = ""
+    @Volatile private var answer = 200
 
     @Before fun start() {
         github = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         github.createContext("/") { ex ->
             asked.incrementAndGet()
             val bytes = releases.toByteArray()
-            ex.sendResponseHeaders(200, bytes.size.toLong())
+            ex.sendResponseHeaders(answer, bytes.size.toLong())
             ex.responseBody.use { it.write(bytes) }
         }
         github.start()
@@ -77,6 +78,28 @@ class SettingsTest {
         Updates.setEnabled(false)
         Updates.checkIfDue(System.currentTimeMillis() + 48 * 3600_000L)
         assertEquals(2, asked.get())
+    }
+
+    @Test fun aCheckNobodyAnswersIsNotAskedAgainEveryMinute() = runBlocking {
+        answer = 403
+        val said = ArrayList<String>()
+        val now = System.currentTimeMillis()
+        for (minute in 0L..59L) Updates.checkIfDue(now + minute * 60_000) { said += it }
+        assertEquals(1, asked.get())
+        Updates.checkIfDue(now + 3600_000) { said += it }
+        assertEquals(2, asked.get())
+        assertEquals(said.toString(), 1, said.size)
+        assertEquals(0L, Updates.checkedAt)
+        // Answered: every half day again, and the next silence is said again.
+        answer = 200
+        Updates.checkIfDue(now + 2 * 3600_000L) { said += it }
+        assertTrue(Updates.checkedAt > 0)
+        Updates.checkIfDue(now + 4 * 3600_000L) { said += it }
+        assertEquals(3, asked.get())
+        answer = 500
+        Updates.checkIfDue(now + 15 * 3600_000L) { said += it }
+        assertEquals(4, asked.get())
+        assertEquals(2, said.size)
     }
 
     @Test fun theEnvironmentAndTheStoresTurnItOff() = runBlocking {

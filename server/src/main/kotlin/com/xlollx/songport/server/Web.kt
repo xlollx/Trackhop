@@ -360,21 +360,17 @@ class Web(
     }
 
     internal fun redirect(ex: HttpExchange, to: String, code: Int = 303) {
-        ex.responseHeaders.set("Location", if (to.startsWith("/") && !to.startsWith("//")) urlPrefix + to else to)
+        ex.responseHeaders.set("Location", subPath.location(to))
         ex.sendResponseHeaders(code, -1)
     }
 
     /** The path of SONGPORT_URL ("/trackhop"), or "" when Trackhop is at the root of its address. */
-    private val urlPrefix: String get() = runCatching { java.net.URI(env.baseUrl).path.orEmpty().trimEnd('/') }.getOrDefault("")
+    private val subPath: SubPath get() = SubPath(env.baseUrl)
+    private val urlPrefix: String get() = subPath.prefix
     private val prefixSegments: List<String> get() = urlPrefix.split('/').filter { it.isNotEmpty() }
 
     /** Root-relative links, forms and images of a page get the sub-path in front. */
-    internal fun withPrefix(html: String): String {
-        val p = urlPrefix
-        return if (p.isEmpty()) html else html.replace(Regex("""\b(href|src|action|data-poll)=(["'])/(?!/)"""), "$1=$2$p/")
-            .replace(Regex("""\b(fetch|register)\((["'])/(?!/)"""), "$1($2$p/")
-            .replace("location.href=j.next", "location.href=(j.next.charAt(0)==='/'?'$p':'')+j.next")
-    }
+    internal fun withPrefix(html: String): String = subPath.html(html)
 
     /** "Trackhop server" or "Trackhop Desktop". */
     internal val productName: String get() = edition.product
@@ -461,7 +457,8 @@ class Web(
         val shown = Labels.favoritesFirst(filter.select(listed, env.store.data.reports, running.keys, env.store.data.settings.labels) { label(it) })
         // "Up to date", checked in the background: the next load (or the refresh while syncing) shows it.
         FreshnessServer.refresh(env, shown)
-        if (jobs.isNotEmpty() && shown.isEmpty()) body.append("""<p class="muted">No sync matches. <a href="/">Show them all</a></p>""")
+        multiWithoutSource().forEach { body.append(multiCardWithoutSource(it)) }
+        if (listed.isNotEmpty() && shown.isEmpty()) body.append("""<p class="muted">No sync matches. <a href="/">Show them all</a></p>""")
         // Several syncs at once: "Select" ticks them (plain links and a form, no JavaScript needed).
         val selecting = r.query["select"] == "1"
         if (shown.isNotEmpty()) body.append(bulkSyncsBar(homeLink(filter), shown.size, selecting))
@@ -1091,7 +1088,7 @@ $removals"""
                         Html.postButton("/connectors/${q(p.id)}/test", "Test the connection", "secondary") + " " +
                         // Renewed on its own; when it cannot be, signed out and on to its sign-in.
                         Html.postButton("/connectors/${q(p.id)}/reconnect", h(env.text("account_reconnect")), "secondary") + " " +
-                        Html.postButton("/connectors/${q(p.id)}/disconnect", "Disconnect", "secondary") + "</div></div>" + quotaCard(p),
+                        Html.postButton("/connectors/${q(p.id)}/disconnect", "Disconnect", "secondary", confirm = "Disconnect ${p.label(env)}? Its syncs stop until you sign in again.") + "</div></div>" + quotaCard(p),
                 )
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
@@ -1396,7 +1393,11 @@ if (location.hash.length > 1) {
                 if (rest.getOrNull(1) == "removals") return heldRemovals(r, job)
                 if (rest.getOrNull(1) == "matches" && rest.size == 2 && r.method != "POST") return matchViewPage(r, job)
                 // A sync of a multi sync is shown, run and changed with its group.
-                if (r.method != "POST") com.xlollx.songport.shared.SharedGroups.sharedSide(job)?.let { multiGroup(it) }?.let { return redirect(r.ex, "/multi/${q(it.id)}") }
+                // Deleted by itself, it would leave the group's other syncs running without it.
+                multiOf(job)?.let { g ->
+                    if (r.method != "POST") return redirect(r.ex, "/multi/${q(g.id)}")
+                    if (rest.getOrNull(1) == "delete") return redirect(r.ex, "/multi/${q(g.id)}?err=${q("${job.name} is part of the multi sync ${g.name}: change it or delete it here.")}")
+                }
                 if (r.method != "POST") return syncPage(r, job)
                 when (rest.getOrNull(1)) {
                     "run" -> { runner.start(job); redirect(r.ex, back) }
@@ -1434,10 +1435,14 @@ if (location.hash.length > 1) {
                         // Two-way and its removals, where the form offers them (see pairFields).
                         val paired = job.linkedJobId?.let { env.store.job(it) } != null
                         val offered = r.form["pair"] == "1"
+                        // What the form says of two-way may be refused (someone else's playlist, a service that does not
+                        // answer now): the rest of the form is saved all the same, and the page says why that is not.
+                        var refused: String? = null
                         val saved = runCatching {
                             val twoWay = if (offered) r.form["twoWay"] == "on" else null
-                            pairing(changed, twoWay, if (offered) twoWay == true && r.form["twoWayRemovals"] == "on" else if (paired) r.form["twoWayRemovals"] == "on" else null)
-                        }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+                            pairing(job, changed, twoWay, if (offered) twoWay == true && r.form["twoWayRemovals"] == "on" else if (paired) r.form["twoWayRemovals"] == "on" else null)
+                        }.recoverCatching { e -> refused = if (e is MultiSyncPart) "it is part of the multi sync ${multiOf(job)?.name}, changed or deleted here" else e.message ?: e.javaClass.simpleName; pairing(job, changed, null, null) }
+                            .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
                         val warning = conflictWarning(saved)
                         // The colour and its name as the app's "Style" saves them: a name makes or renames a
                         // label for every sync wearing it. A form without the name leaves the labels alone.
@@ -1446,7 +1451,9 @@ if (location.hash.length > 1) {
                             Labels.styled(d.copy(jobs = d.jobs.map { if (it.id == saved.id) saved else it }), setOf(saved.id), pick, labelName)
                         }
                         env.store.job(saved.id)?.let { settlePair(job, it) }
-                        redirect(r.ex, "$back?ok=${q("Saved." + (warning?.let { " $it" } ?: ""))}")
+                        val rest = warning?.let { " $it" }.orEmpty()
+                        val shown = multiOf(job)?.let { "/multi/${q(it.id)}" } ?: back
+                        redirect(r.ex, refused?.let { "$shown?err=${q("Saved, except two-way: $it$rest")}" } ?: "$shown?ok=${q("Saved.$rest")}")
                     }
                     "radio" -> {
                         if (!env.may(Permissions.RADIO)) return send(r.ex, 403, page("Radio sync", NOT_ALLOWED))

@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -16,11 +17,15 @@ internal object McpParity {
     private val PLAYLIST = Mcp.Param("playlist", "string", "The playlist's name or id, as list_playlists shows them.")
 
     val tools: List<Mcp.Tool> = listOf(
-        Mcp.Tool("list_to_fix", "List the songs to fix", "Every song the last run of every sync could not find or matched loosely, once per pair of services, numbered, with the suggestion when there is one. Nothing is changed.",
+        Mcp.Tool("list_to_fix", "List the songs to fix", "Every song the last run of every sync could not find or matched loosely, once per pair of services, each with its key and the suggestion when there is one. Nothing is changed.",
             emptyList(), readOnly = true) { Mcp.Call("tofix") },
         Mcp.Tool("fix_songs", "Fix songs of To fix", "Applies a choice to songs of list_to_fix, for every sync between the same two services and in their playlists at once: use (the suggestion), ignore (not on that service, not searched for again) or later (until its sync runs again).",
-            listOf(Mcp.Param("action", "string", "use, ignore or later."), Mcp.Param("rows", "string", "The rows' numbers from list_to_fix, split by spaces, or all.")), readOnly = false) { a ->
-            Mcp.Call("tofix", listOf(a.need("action")) + a.need("rows").split(' ', ',').filter { it.isNotBlank() })
+            listOf(Mcp.Param("action", "string", "use, ignore or later."), Mcp.Param("keys", "array", "The songs' \"key\" from list_to_fix, as they are there, or [\"all\"].")), readOnly = false) { a ->
+            // "rows", a text, is the name it had, and a row's number is still taken in both; keys are what is recommended.
+            val keys = (a["keys"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { k -> k.isNotEmpty() } }
+                ?: (a.opt("keys") ?: a.opt("rows"))?.split(' ', ',')?.filter { it.isNotBlank() }.orEmpty()
+            if (keys.isEmpty()) throw Cli.Failure(2, "missing \"keys\": the songs' \"key\" from list_to_fix, or [\"all\"]")
+            Mcp.Call("tofix", listOf(a.need("action")) + keys)
         },
         Mcp.Tool("export_saved_matches", "Export the saved matches as CSV", "Every song Trackhop remembers across the syncs, one row per song and target service, as CSV: kind (chosen, automatic, not_found, ignored), the source and target service, ids, titles and artists, when it was decided. Read only; a very long list is better fetched with the command line (trackhop export-matches FILE) or GET /api/v1/matches/export.",
             listOf(
