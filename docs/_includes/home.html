@@ -381,7 +381,7 @@ brew install --cask xlollx/tap/trackhop</code></pre>
       <p>{{ h.docker_intro | default: en.docker_intro }}</p>
       <pre><code>docker run -d -p 8080:8080 \
   -v trackhop-data:/data \
-  -e SONGPORT_PASSWORD={{ h.docker_password | default: en.docker_password }} \
+  -e SONGPORT_PASSWORD=<wbr><span class="whole">{{ h.docker_password | default: en.docker_password }}</span> \
   ghcr.io/xlollx/trackhop</code></pre>
       <p>{{ h.docker_after | default: en.docker_after }}</p>
       <p>{{ h.azure_before | default: en.azure_before }} <a href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fxlollx%2FTrackhop%2Fmain%2Fpackaging%2Fazure%2Fazuredeploy.json"><img src="https://aka.ms/deploytoazurebutton" loading="lazy" alt="{{ h.azure_alt | default: en.azure_alt }}" style="vertical-align:middle;height:28px"></a> {{ h.azure_after | default: en.azure_after }}</p>
