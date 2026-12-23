@@ -1001,6 +1001,8 @@ class SyncEngine(
         // changed: the owner's log, 12/12) finds no saved match. Its song, still on the target, was then
         // asked about again, or not found and taken off by Mirror. The target entries matched before
         // to source tracks no longer listed tell where it is; all of it read only when a track needs it.
+        // The saved matches are those of every sync between the two services: a song another playlist
+        // matched counts as well. That only widens what may be kept or asked about, never what is removed.
         val formerSources: Map<String, Set<String>> by lazy {
             val out = HashMap<String, MutableSet<String>>()
             // The keys as [FileStore.cacheKey] writes them, and as they were before they were per family.
@@ -1210,11 +1212,19 @@ class SyncEngine(
          */
         fun take(s: Track, found: Track?, score: Double?, contest: Boolean = true, alike: Boolean = true) {
             // Unsure, or not found: the song the target already holds for it, when it is there (see
-            // relinkFor). Not asked about, not added a second time, and not taken off by Mirror.
+            // relinkFor). Not added a second time, not taken off by Mirror, and asked about only when it
+            // is another version.
             if (contest && (found == null || (score != null && score < job.policy.reviewThreshold))) {
                 relinkFor(s, if (found == null) null else score)?.let { d ->
                     relinked += s to d
                     take(s, d, null, alike = false)
+                    // Kept for what it held before, but another version than the source's now (the original
+                    // for a remix the target lacks): it stays, and the review asks about it.
+                    val sc = Matcher.scoreN(normOf(s), normOf(d), matchPolicy)
+                    if (sc < job.policy.reviewThreshold && presentLinks[s.id] == d.id && !chosen(s) && !sameSongAs(s, d) && Wanted.titleKey(s) != Wanted.titleKey(d)) {
+                        uncertain += MatchReview(s, d, sc)
+                        if (interactive) unsure += FileStore.cacheKey(src.id, s.id, dstKey)
+                    }
                     return
                 }
             }
@@ -1272,7 +1282,7 @@ class SyncEngine(
             searched++
             val before = relinked.size
             take(s, found, score)
-            // Matched to the song the target holds for it: shown as that song, sure.
+            // Matched to the song the target holds for it: shown as that song, sure unless it is another version.
             val held = relinked.takeIf { it.size > before }?.last()?.second
             SyncState.item(
                 job.id,
@@ -1286,7 +1296,7 @@ class SyncEngine(
                         else -> SyncState.Outcome.FOUND
                     },
                     track = s,
-                    uncertain = held == null && found != null && score != null && score < job.policy.reviewThreshold,
+                    uncertain = if (held != null) uncertain.lastOrNull()?.source?.id == s.id else found != null && score != null && score < job.policy.reviewThreshold,
                 ),
             )
         }
@@ -1318,8 +1328,9 @@ class SyncEngine(
             }
         }
         if (relinked.isNotEmpty()) {
+            val asked = relinked.count { (s, _) -> uncertain.any { it.source.id == s.id } }
             env.log("engine", "${job.name}: ${relinked.size} ${tracksWord(relinked.size)} of the source back under another id (or found unsure), " +
-                "matched to the song ${dst.displayName} already holds for them, nothing asked or added: " +
+                "matched to the song ${dst.displayName} already holds for them, nothing added, ${if (asked == 0) "nothing asked" else "$asked to review (another version)"}: " +
                 relinked.take(10).joinToString("; ") { (s, d) -> "$s → $d" } + (if (relinked.size > 10) "; …" else "") +
                 if (carried.isEmpty()) "" else "; the choice made in the review kept for ${carried.size}")
         }
