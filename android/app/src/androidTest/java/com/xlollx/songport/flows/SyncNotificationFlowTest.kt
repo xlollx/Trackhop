@@ -35,6 +35,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class SyncNotificationFlowTest : FlowTest() {
+    // The sync pauses on its worker's thread with the screen open: "Paused" was once never drawn (see launchAsInTheApp).
+    override val drawnAsInTheApp = true
 
     private val nm: NotificationManager get() = app.getSystemService(NotificationManager::class.java)
 

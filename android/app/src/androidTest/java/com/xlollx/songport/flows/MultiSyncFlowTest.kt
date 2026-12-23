@@ -331,7 +331,7 @@ class MultiSyncFlowTest : FlowTest() {
     @Test
     fun aPauseHoldsTheOnesThatComeAfter() {
         seed(minimal = false, style = "satin")
-        launch(tabIntent(MainActivity.TAB_SYNCS))
+        launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Trip mix")
         val (first, second) = members().map { it.down.id }
         fun tap(action: String) = app.sendBroadcast(Intent(app, SyncControlReceiver::class.java).setAction(action).putExtra(SyncControlReceiver.EXTRA_JOB, first))
