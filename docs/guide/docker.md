@@ -632,35 +632,49 @@ ISRC). No reordering and no renaming.
 
 ## Multi syncs
 
-One playlist kept on several services at once: a **multi sync** has one source and several targets,
-as the app's *Several targets*: Desktop and Docker have them too. On the
-home page, **New sync › Several targets**: pick the source's service and playlist, then tick the
-services to keep it on, each with its playlist (one of yours, or *New playlist of the same name*,
-made when you create it) and its way:
+The same playlist on several services at once: a **multi sync**, as in the app. On the home page,
+**New sync › Multi sync**, then choose at the top:
 
-- **Exact copy**: always the same as the source; extra songs there are removed.
-- **Keep my additions** (the default): songs you add there stay there, and go nowhere else.
-- **Two-way**: what you add or remove there reaches the source and all the other targets.
+- **Copy from one**: what you change in the first one reaches the others. Pick the playlist it
+  starts from, then those that receive.
+- **Keep them equal**: what you add or remove in any of them reaches all the others. Tick the
+  services, each with its playlist (one of yours, or a new one of the same name). The first time,
+  songs are merged: every playlist gets the ones it lacks and none is removed. The order may differ
+  from one service to another.
+
+For each playlist there is one question, *If you change something in this playlist?*:
+
+- **It reaches all the others**: they update each other.
+- **It stays only here**: it gets the others' songs and keeps your additions.
+- **It goes back like the others**: an exact copy; extra songs are removed.
+
+Equal and receiving playlists can be in the same multi sync: those that only receive are listed
+under the equal ones. A service that does not let Trackhop remove songs can only receive, and one
+that can only be read (charts, radio) can't be used here: the page says why beside each.
 
 **Create and sync** makes it and runs it a first time. A multi sync is one card on the home page,
-with its services' logos, *Source → targets*, what its last run added and removed on the targets
+with a plain line (*From Spotify to 2 playlists*, *3 playlists always equal*, *2 equal playlists, 1
+that receives*), its services' logos with → or ⇄ between them, what its last run added and removed
 (each opens the list, one row per song: *removed from 2: Deezer, TIDAL* or *removed from all 3*,
-and the name each service used), the songs not found and the source's size, its schedule, last run
-and state, **Sync now** and **Open**.
+and the name each service used), the songs not found, its schedule, last run and state, **Sync now**
+and **Open**.
 
-Its page (**Open**) lists the source and each target with its way and its songs after the last run:
-change a target's way, **Remove target** (its playlist stays as it is), **Make it the source**,
-**+ Add a target**, the schedule, the name, *Pause*, and **Delete multi sync**. While it runs, each
-target says *Waiting*, *Syncing*, *Done +2 −1* or *Failed*. A run takes its syncs in one go: every
-two-way playlist's changes into the multi sync's own list first, one after the other, then that
-list into every target, up to three at once and never two on one service, so a slow service does
-not hold the others back and one run carries a change everywhere. Its schedule runs it the same way,
-as one run, never its services each at its own time. A target's songs not found are in its review,
-as for any sync.
+Its page (**Open**) has the same choice at the top and lists its playlists by what happens to them.
+Under **More** a playlist has its question, **Change playlist** and **Remove from this sync** (the
+playlist stays as it is). **+ Add a playlist** shows first the services that can be kept equal, then
+those that only receive. Changing the choice or an answer first says what the next sync does because
+of it, and nothing changes before **Save**. The page has the schedule, the name, *Pause* and
+**Delete multi sync** too. While it runs, each playlist says *Waiting*, *Syncing*, *Done +2 −1* or
+*Failed*. A run takes its syncs in one go: the changes of the playlists that update the others go
+into the multi sync's own list first, one after the other, then that list into every playlist, up to
+three at once and never two on one service, so a slow service does not hold the others back and one
+run carries a change everywhere. Its schedule runs it the same way, as one run, never its services
+each at its own time. A playlist's songs not found are in its review, as for any sync.
 
-A card *multi sync without its source* is one whose source sync was deleted by itself from the command
-line, the API or an assistant, which earlier versions allowed: it still runs on its targets. **Delete
-multi sync** ends it (every playlist stays as it is); **Open** can make one of its targets the source.
+A card *multi sync with no playlist to start from* is one whose first sync was deleted by itself from
+the command line, the API or an assistant, which earlier versions allowed: it still runs on the
+others. **Delete multi sync** ends it (every playlist stays as it is); **Open** can choose the one it
+starts from.
 
 These are the app's multi syncs, made and run by the same engine: one handed over from the phone
 ([how](#hand-a-sync-over-to-the-server)), or brought with a configuration file, works the same here.
@@ -1177,19 +1191,19 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/multi` | The multi syncs: each with its `source`, its `targets` (`syncId`, `service`, `playlist`, `way`: `exact`, `keep` or `two_way`, `count` after the last run; while it runs, `phase`: `waiting`, `now`, `done`, `failed`), its timing, `running`, and `lastResult` added up (the targets' playlists only). |
-| `POST /api/v1/multi` | Make a multi sync: `{"source": {"service", "playlist"}, "targets": [{"service", "playlist"?, "way"?}], "name"?, "every"?, "at"?, "days"?, "enabled"?, "run"?}`. A target without `playlist` gets a new one named after the multi sync; `way` is `keep` unless said. An `id` of your own (16 characters, `0-9a-f`) makes it safe to repeat: the app's hand-over sends its own. |
+| `GET /api/v1/multi` | The multi syncs: each with its `source` (the playlist it starts from, or the first of those kept equal), its `targets` (the others: `syncId`, `service`, `playlist`, `count` after the last run, and `way`, what happens when you change something in it: `two_way`, it reaches all the others; `keep`, it stays only there; `exact`, it goes back like the others; while it runs, `phase`: `waiting`, `now`, `done`, `failed`), its timing, `running`, and `lastResult` added up (the targets' playlists only). |
+| `POST /api/v1/multi` | Make a multi sync: `{"source": {"service", "playlist"}, "targets": [{"service", "playlist"?, "way"?}], "name"?, "every"?, "at"?, "days"?, "enabled"?, "run"?}`. With every `way` `two_way` the playlists are kept equal; with none the others copy from the source. A target without `playlist` gets a new one named after the multi sync; `way` is `keep` unless said. An `id` of your own (16 characters, `0-9a-f`) makes it safe to repeat: the app's hand-over sends its own. |
 | `GET /api/v1/multi/{multi}` | One multi sync, as in the list. |
 | `DELETE /api/v1/multi/{multi}` | Delete a multi sync and its syncs; every playlist stays as it is. |
-| `POST /api/v1/multi/{multi}/run` | Sync now, as one run: every two-way playlist's changes first, then the targets, up to three at once, never two on one service. |
-| `POST /api/v1/multi/{multi}/targets` | Add a target: `{"service", "playlist"?, "way"?}`. |
-| `PATCH /api/v1/multi/{multi}/targets/{target}` | Change how a target follows, `{"way": "exact"}`, or make it the source, `{"source": true}` (the old source stays as a two-way target). `{target}` is its `syncId`. |
-| `DELETE /api/v1/multi/{multi}/targets/{target}` | Remove a target; its playlist stays as it is. |
+| `POST /api/v1/multi/{multi}/run` | Sync now, as one run: the changes of the playlists that update the others first, then every playlist gets them, up to three at once, never two on one service. |
+| `POST /api/v1/multi/{multi}/targets` | Add a playlist: `{"service", "playlist"?, "way"?}`. |
+| `PATCH /api/v1/multi/{multi}/targets/{target}` | Change what a playlist does, `{"way": "exact"}`, or make it the source, the one the sync starts from, `{"source": true}` (the old one stays, `two_way`). `{target}` is its `syncId`. |
+| `DELETE /api/v1/multi/{multi}/targets/{target}` | Remove a playlist from the multi sync; the playlist stays as it is. |
 
 A multi sync's syncs are in `GET /api/v1/syncs` too, each with `multi` (the multi sync's `id` and
 `name`; `null` for any other sync). Delete them, or change how they follow, with these calls, which
 keep the multi sync whole: one of them deleted, or its two-way turned off, by itself is refused (409). A multi sync without `source` is one
-whose source was deleted by itself in an earlier version: delete it, or make a target the source.
+whose source was deleted by itself in an earlier version: delete it, or make one of the others the source.
 
 **Runs**
 
@@ -1650,8 +1664,8 @@ playlists stay as they are) and turns it on again on the phone.
 
 A two-way pair goes as one request (`POST /api/v1/syncs` with `twoWay`, and `twoWayRemovals` when the
 pair follows removals): the server makes both halves, and both of the phone's cards are marked. A
-[multi sync](#multi-syncs) goes whole, as one request (`POST /api/v1/multi`): the same source, targets
-and ways, with this server's accounts for each of its services; every sync of it on the phone is
+[multi sync](#multi-syncs) goes whole, as one request (`POST /api/v1/multi`): the same playlists, each
+doing what it did, with this server's accounts for each of its services; every sync of it on the phone is
 marked and no longer runs there. Its own list of songs does not travel: this server fills its own
 from the source and the two-way targets at the first run, as after a configuration file. **Bring back
 to this phone** deletes it here (`DELETE /api/v1/multi/{multi}`; the playlists stay as they are) and

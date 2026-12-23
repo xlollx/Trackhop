@@ -16,7 +16,7 @@ import kotlinx.serialization.json.put
 import java.net.URLEncoder
 
 /**
- * `trackhop multi`: the multi syncs (one source playlist kept on several targets, ApiMulti.kt), as
+ * `trackhop multi`: the multi syncs (one playlist on several services, ApiMulti.kt), as
  * the other commands ([CliCommands]): calls to the API, plain text for people, the API's JSON with --json.
  */
 internal class CliMulti(private val c: CliCommands) {
@@ -29,11 +29,11 @@ internal class CliMulti(private val c: CliCommands) {
             "multi remove-target <multi> <target>",
             "multi way <multi> <target> exact|keep|two_way",
             "multi delete <multi>",
-        ), "multi syncs: one source playlist kept on several targets",
-            "A <multi> is its name or id; a <target> its service (or the id of its sync, from show).\n" +
-                "add-target without <playlist> makes a new playlist named after the multi sync; --way: exact (an exact copy of the source),\n" +
-                "keep (keeps what you add there, the default) or two_way (its changes reach the source and the others).\n" +
-                "run runs it whole, its targets up to three at once, as one run (--wait: until it ends, with the result).\n" +
+        ), "multi syncs: one playlist on several services, copied from one or all kept equal",
+            "A <multi> is its name or id; a <target> any of its playlists but the first, by its service (or the id of its sync, from show).\n" +
+                "add-target without <playlist> makes a new playlist named after the multi sync; --way says what happens when you change something in it: exact (it goes back like the others),\n" +
+                "keep (it stays only there, the default) or two_way (it reaches all the others: they are kept equal).\n" +
+                "run runs it whole, its playlists up to three at once, as one run (--wait: until it ends, with the result).\n" +
                 "delete wants the whole name, or the id: the multi sync and its syncs go, every playlist stays as it is.",
             listOf("list", "show", "run", "add-target", "remove-target", "way", "delete"))
 
@@ -108,7 +108,7 @@ internal class CliMulti(private val c: CliCommands) {
             "list", "ls" -> {
                 val list = all()
                 if (c.asJson) return print(JsonArray(list)).let { 0 }
-                if (list.isEmpty()) out.println("No multi syncs yet: make one on Trackhop's page (New sync, Several targets).")
+                if (list.isEmpty()) out.println("No multi syncs yet: make one on Trackhop's page (New sync, Multi sync).")
                 list.forEach { describe(it, false) }
             }
             "show" -> {
@@ -163,7 +163,7 @@ internal class CliMulti(private val c: CliCommands) {
                 val m = multi(p[1])
                 val t = target(m, p[2])
                 val r = api.send("PATCH", "multi/${enc(m.s("id"))}/targets/${enc(t.s("syncId"))}", buildJsonObject { put("way", way(p[3])) }).jsonObject
-                if (c.asJson) print(r) else out.println("${m.s("name")}: ${t.s("serviceName")} now follows as ${way(p[3])}.")
+                if (c.asJson) print(r) else out.println("${m.s("name")}: ${t.s("serviceName")} is now ${way(p[3])}.")
             }
             "delete", "rm" -> {
                 need(2, "delete <multi>")

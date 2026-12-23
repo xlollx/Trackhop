@@ -347,7 +347,7 @@ abstract class FlowTest {
 
     /**
      * A new multi sync where there is no sync yet: "New sync" opens the classic editor at once (which
-     * kind is asked from the second sync on), and "Several targets" there leads to the other editor.
+     * kind is asked from the second sync on), and "Multi sync" there leads to the other editor.
      */
     protected fun newMultiSync() {
         click(s(com.xlollx.songport.R.string.new_sync))

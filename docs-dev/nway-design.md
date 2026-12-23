@@ -120,6 +120,22 @@ Same core, so the engine is there. Not exposed: the server has no group UI or AP
 (only mailboxes for other people's groups). Follow-up: `GET/POST/DELETE /api/v1/groups` and a web
 page; `SharedGroups.create` only needs the Env's token vault and data folder, which the server has.
 
+## The words and the editor (2.5.0)
+
+No "source" and "targets" in a multi sync's screens any more; they stay in the classic sync, in the
+API's fields and in the code (`NwayEdit.Draft`). The engine and what is stored are the same.
+
+- `shared/NwayForm.kt` is the editor over `NwayEdit.Draft`: the choice at the top (`equal`) and one
+  flat list. `NwayKind` names a group from its members' ways alone: `FROM_ONE` (one main), `EQUAL`
+  (all main), `MIXED`. `changes` and `consequences` are what a change of a saved one is said with.
+- "All main" is "Keep them equal"; "Make it the source" is "Starts here" › "Already in this sync"
+  (the old start then only receives). The screen before 2.1.1 ("Use the previous screen") is gone:
+  the editor and the group's page do all it did.
+- App: `ui/NwayEditor.kt`, `NwayPicker.kt` ("Add a playlist"), `NwayParts.kt` (words, arrows, the
+  question). Desktop and Docker: `MultiWeb.kt`, the same texts through `env.text`.
+
+What follows is the history of the screens before it.
+
 ## The Android UI (as in the approved preview)
 
 `ui/NwayScreen.kt`, wired in `MainActivity` (`nwayOpen`: "" = a new group, else a group's id) and `SyncsScreen`.

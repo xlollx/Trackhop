@@ -208,7 +208,7 @@ object Mcp {
             listOf(SYNC) + SYNC_OPTIONS, readOnly = false) { a -> Call("edit", listOf(a.text("sync")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti()) },
         Tool("delete_sync", "Delete a sync", "Deletes a sync (its playlists stay as they are), by its whole name or its id: a part of a name is refused. Ask the user first. A sync that is part of a multi sync (\"multi\" in list_syncs) is refused: delete_multi_sync deletes the whole of it.",
             listOf(Param("sync", "string", "The sync's whole name or its id, as list_syncs shows them.")), readOnly = false, destructive = true) { a -> Call("delete", listOf(a.text("sync"))) },
-        Tool("delete_multi_sync", "Delete a multi sync", "Deletes a multi sync (one source playlist kept on several targets) and all its syncs; every playlist stays as it is. Ask the user first.",
+        Tool("delete_multi_sync", "Delete a multi sync", "Deletes a multi sync (one playlist on several services) and all its syncs; every playlist stays as it is. Ask the user first.",
             listOf(Param("multi", "string", "The multi sync's id or whole name, as \"multi\" gives them in list_syncs.")), readOnly = false, destructive = true) { a -> Call("multi", listOf("delete", a.text("multi"))) },
         Tool("move_sync", "Move a sync in the list", "Moves a sync in the list (the order of Run all and of the widgets).",
             listOf(SYNC, Param("to", "string", "A position from 1, or up, down, top, bottom.")), readOnly = false) { a -> Call("move", listOf(a.text("sync"), a.text("to"))) },

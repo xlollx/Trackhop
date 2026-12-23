@@ -104,7 +104,7 @@ class MultiSyncWebTest {
         fc.lists["cmix"] = mutableListOf(fc.song(11))
         fd.lists["dmix"] = ArrayList()
         Providers.testDoubles = listOf(fa, fb, fc, fd, fs)
-        env = ServerEnv(tmp.newFolder("data"), Strings(emptyMap()), "http://127.0.0.1")
+        env = ServerEnv(tmp.newFolder("data"), Strings.english, "http://127.0.0.1")
         runner = Runner(env)
         server = Web(env, runner, Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
@@ -166,7 +166,7 @@ class MultiSyncWebTest {
         // A new playlist on fb, named after the multi sync, made when it was created.
         assertTrue(fb.lists.containsKey("Mix"))
         // The same group the engine's own editor makes from the same draft (NwayEdit.create, as the app saves one).
-        val other = ServerEnv(tmp.newFolder("other"), Strings(emptyMap()), "http://127.0.0.1")
+        val other = ServerEnv(tmp.newFolder("other"), Strings.english, "http://127.0.0.1")
         val draft = NwayEdit.Draft("Mix", NwayEdit.Item("fa", "mix", "mix"), listOf(
             NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY)))
         val twin = NwayEdit.create(other, draft, { Timing.apply(it, 1440, "09:00", emptyList()) })
@@ -189,7 +189,7 @@ class MultiSyncWebTest {
         val g = group()
         assertEquals(g.id, o["id"]!!.jsonPrimitive.content)
         assertEquals(listOf("exact", "two_way"), o["targets"]!!.jsonArray.map { it.jsonObject["way"]!!.jsonPrimitive.content })
-        val other = ServerEnv(tmp.newFolder("other"), Strings(emptyMap()), "http://127.0.0.1")
+        val other = ServerEnv(tmp.newFolder("other"), Strings.english, "http://127.0.0.1")
         val twin = NwayEdit.create(other, NwayEdit.Draft("Mix", NwayEdit.Item("fa", "mix", "mix"), listOf(
             NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))), { Timing.apply(it, 1440, "09:00", emptyList()) })
         assertEquals(shape(other.store.data.jobs, twin.id), shape(env.store.data.jobs, g.id))
@@ -214,26 +214,27 @@ class MultiSyncWebTest {
         assertTrue(home.contains("id=\"sync-classic\""))
         assertTrue(home, home.contains("2 syncs"))
         assertTrue(home.contains("Mix</b> <span class=\"muted\">· multi sync</span>"))
-        assertTrue(home, home.contains("FA: mix → FB, FC"))
+        assertTrue(home, home.contains("2 equal playlists, 1 that receives") && home.contains("⇄") && home.contains("→"))
         // Added on the playlists only: fb got 11, fc 10, fa fc's one song back = 22; the 11 into the group's own list are not counted.
-        assertTrue(home, home.contains(">+22 added<") && home.contains(">−0 removed<") && home.contains(">0 not found<") && home.contains(">11 in source<"))
+        assertTrue(home, home.contains(">+22 added<") && home.contains(">−0 removed<") && home.contains(">0 not found<") && home.contains(">11 songs<"))
         assertTrue(home.contains("href=\"/multi/${g.id}/added\"") && home.contains("action=\"/multi/${g.id}/run\"") && home.contains(">Sync now<") && home.contains(">Open<"))
         // A member's own page leads to the group's.
         assertEquals("/multi/${g.id}", get("/syncs/${members()[1].down.id}").location())
     }
 
-    @Test fun theGroupPageListsTheTargetsAndTheirWaysAndChangesThem() {
+    @Test fun theGroupPageSaysWhatHappensToEachPlaylistAndChangesIt() {
         val g = createFromForm()
         val page = get("/multi/${g.id}").body()
-        assertTrue(page, page.contains("Source · 11 songs"))
-        assertTrue(page.contains("Exact copy") && page.contains("Two-way") && page.contains("Always the same as the source: extra songs here are removed."))
-        assertTrue(page.contains("FB</b>: Mix") && page.contains("FC</b>: cmix") && page.contains("· 11 songs"))
-        assertTrue(page.contains(">+ Add a target<") && page.contains(">Make it the source<") && page.contains(">Remove target<"))
+        assertTrue(page, page.contains("<h3>Update each other <span class=\"badge\">2</span> <span class=\"muted\">· 11 songs</span></h3>") && page.contains("<h3>Only receive"))
+        assertTrue(page, page.contains("<b>Mix</b><br>\n<span class=\"muted\">FB · exact copy · 11 songs") && page.contains("<b>cmix</b>"))
+        assertTrue(page.contains("If you change something in this playlist?") && page.contains("It reaches all the others") && page.contains("It stays only here") && page.contains("It goes back like the others"))
+        assertTrue(page.contains(">+ Add a playlist<") && page.contains(">Change playlist<") && page.contains(">Remove from this sync<"))
+        assertFalse("no word of the classic sync", Regex("(?i)\\b(source|targets?)\\b").containsMatchIn(page.substringAfter("<main").substringBefore("</main>").replace(Regex("<[^>]*>"), "")))
         assertTrue(page.contains("action=\"/multi/${g.id}/schedule\""))
         val fbDown = members().first { it.playlist.provider == "fb" }.down.id
         // fb from an exact copy to keeping its additions.
         val way = post("/multi/${g.id}/way", "member=${enc(fbDown)}&way=keep")
-        assertEquals("/multi/${g.id}?ok=Saved: Keep my additions.", way.location())
+        assertEquals("/multi/${g.id}?ok=Saved: keeps your additions.", way.location())
         assertEquals(NwayEdit.Mode.KEEP, NwayEdit.modeOf(members().first { it.down.id == fbDown }))
         // The same through the API, back to an exact copy.
         assertEquals(200, api("PATCH", "multi/${g.id}/targets/$fbDown", """{"way": "exact"}""").statusCode())
@@ -244,10 +245,77 @@ class MultiSyncWebTest {
         assertTrue(Nway.jobsOf(env.store.data, g.id).all { Timing.interval(it) == 360 && !it.enabled })
     }
 
-    @Test fun allMainMakesEveryTargetTwoWay() {
+    private fun ways() = members().associate { it.playlist.provider to if (it.main) "gives" else if (it.keepMine) "keep" else "exact" }
+
+    @Test fun theChoiceAtTheTopSaysWhatItBringsBeforeItIsSaved() {
         val g = createFromForm()
         val page = get("/multi/${g.id}").body()
-        assertTrue(page, page.contains("action=\"/multi/${g.id}/allmain\"") && page.contains("nway_all_main_desc"))
+        assertTrue(page, page.contains("Keep them equal</b>") && page.contains("href=\"/multi/${g.id}/choice?to=one\""))
+        // To "Copy from one": said first, and nothing is changed by looking.
+        val before = env.store.data.jobs
+        val ask = get("/multi/${g.id}/choice?to=one").body()
+        assertTrue(ask, ask.contains("updates all the others → keeps your additions") && ask.contains("no longer reaches the others") && ask.contains(">Save<"))
+        assertEquals(before, env.store.data.jobs)
+        assertEquals("/multi/${g.id}?ok=Saved.", post("/multi/${g.id}/choice", "to=one").location())
+        // The exact copy goes on as it was.
+        assertEquals(mapOf("fa" to "gives", "fb" to "exact", "fc" to "keep"), ways())
+        assertTrue(get("/multi/${g.id}").body().let { it.contains("<h3>Starts here") && it.contains("<h3>Receive") && it.contains("From FA to 2 playlists") })
+        // Where it starts: one of its own, trading places with the old one (the app's "Already in this sync").
+        val start = get("/multi/${g.id}/start").body()
+        assertTrue(start, start.contains("Already in this sync") && start.contains("<b>cmix</b>") && start.contains("FA then receives, and keeps your additions."))
+        val fc = members().first { it.playlist.provider == "fc" }.down.id
+        assertTrue(get("/multi/${g.id}/start?member=${enc(fc)}").body().contains("The sync starts here"))
+        post("/multi/${g.id}/start", "member=${enc(fc)}")
+        assertEquals(mapOf("fc" to "gives", "fb" to "exact", "fa" to "keep"), ways())
+        // Back to "Keep them equal", all of them: their songs are merged, and that is said.
+        assertTrue(get("/multi/${g.id}/choice?to=equal").body().contains("a song you removed in the past can come back"))
+        post("/multi/${g.id}/choice", "to=equal")
+        assertEquals(setOf("gives"), ways().values.toSet())
+        assertTrue(get("/").body().contains("3 playlists always equal"))
+    }
+
+    @Test fun anAnswerSaysWhatItBringsAndEqualsLeftWithOneAreCopiedFromIt() {
+        val g = createFromForm()
+        val fc = members().first { it.playlist.provider == "fc" }.down.id
+        val fa = members().first { it.playlist.provider == "fa" }.down.id
+        val ask = get("/multi/${g.id}/way?member=${enc(fc)}&way=exact").body()
+        assertTrue(ask, ask.contains("updates all the others → exact copy") && ask.contains("the songs that are only in this playlist are removed from it"))
+        assertEquals("gives", ways()["fc"])
+        // Any of the equals can stop giving, the first one too.
+        post("/multi/${g.id}/way", "member=${enc(fa)}&way=keep")
+        assertEquals(mapOf("fc" to "gives", "fb" to "exact", "fa" to "keep"), ways())
+        // The last one that gives stays: without it nothing would change any more.
+        assertTrue(post("/multi/${g.id}/remove", "member=${enc(fc)}").location().contains("err="))
+        assertEquals(3, members().size)
+    }
+
+    @Test fun aPlaylistIsChangedForAnotherThatDoesTheSame() {
+        val g = createFromForm()
+        val fb = members().first { it.playlist.provider == "fb" }.down.id
+        assertTrue(get("/multi/${g.id}/change?member=${enc(fb)}").body().contains("service=fd"))
+        assertTrue(get("/multi/${g.id}/change?member=${enc(fb)}&service=fd").body().contains("<option value=\"dmix\">"))
+        assertTrue(post("/multi/${g.id}/change", "member=${enc(fb)}&service=fd&playlist=dmix").location().contains("?ok="))
+        assertEquals(mapOf("fa" to "gives", "fc" to "gives", "fd" to "exact"), ways())
+        assertEquals("dmix", members().first { it.playlist.provider == "fd" }.playlist.playlistId)
+    }
+
+    @Test fun keptEqualFromTheForm() {
+        val page = get("/multi/new?kind=equal").body()
+        assertTrue(page, page.contains("Update each other") && page.contains("songs are merged") && !page.contains("name=\"src\""))
+        // One alone is nothing to keep equal, and two new ones have nothing to give.
+        assertTrue(post("/multi", "kind=equal&target=fa&pl.fa=mix&way.fa=two_way").location().contains("At least two playlists must update each other"))
+        assertTrue(post("/multi", "kind=equal&target=fa&pl.fa=&way.fa=two_way&target=fb&pl.fb=&way.fb=two_way").location().contains("A new playlist is empty"))
+        assertTrue(env.store.data.groups.isEmpty())
+        val made = post("/multi", "kind=equal&target=fb&pl.fb=&way.fb=two_way&target=fc&pl.fc=cmix&way.fc=two_way&target=fd&pl.fd=dmix&way.fd=keep&every=1440&at=09%3A00")
+        assertTrue(made.location(), made.location().startsWith("/multi/${group().id}?ok="))
+        waitRun(group().id)
+        assertEquals("cmix", group().name)
+        assertEquals(mapOf("fc" to "gives", "fb" to "gives", "fd" to "keep"), ways())
+        assertEquals(listOf(11), fb.titles("cmix"))
+    }
+
+    @Test fun theOldFormsAllMainStillWorks() {
+        val g = createFromForm()
         val res = post("/multi/${g.id}/allmain", "")
         assertTrue(res.location(), res.location().contains("ok="))
         assertTrue(members().drop(1).all { NwayEdit.modeOf(it) == NwayEdit.Mode.TWO_WAY })
@@ -273,7 +341,8 @@ class MultiSyncWebTest {
 
     @Test fun aTargetIsAddedAndRemovedWithAConfirmation() {
         val g = createFromForm()
-        assertTrue(get("/multi/${g.id}/add").body().contains("<option value=\"fd\">"))
+        val services = get("/multi/${g.id}/add").body()
+        assertTrue(services, services.contains("Can be kept equal") && services.contains("/add?service=fd\"") && services.contains("Can’t be used here") && services.contains("A friend’s playlist"))
         val form = get("/multi/${g.id}/add?service=fd").body()
         assertTrue(form, form.contains("New playlist: Mix") && form.contains("<option value=\"dmix\">"))
         val add = post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=keep")
@@ -405,7 +474,7 @@ class MultiSyncWebTest {
 
     @Test fun aMultiSyncHandedOverFromAPhoneIsMadeHereWholeAndGoesBack() {
         // The phone's multi sync, made by the engine as the app makes it.
-        val phone = ServerEnv(tmp.newFolder("phone"), Strings(emptyMap()), "http://127.0.0.1")
+        val phone = ServerEnv(tmp.newFolder("phone"), Strings.english, "http://127.0.0.1")
         val pg = NwayEdit.create(phone, NwayEdit.Draft("Mix", NwayEdit.Item("fa", "mix", "mix"), listOf(
             NwayEdit.Item("fb", "bmix", "bmix", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))),
             { Timing.apply(it, 360, "08:00", emptyList()) })
@@ -525,32 +594,32 @@ class MultiSyncWebTest {
 
     @Test fun aMultiSyncLeftWithoutItsSourceHasACardAndCanBeMendedOrDeleted() {
         val g = createFromForm()
-        assertFalse(get("/").body().contains("without its source"))
+        assertFalse(get("/").body().contains("with no playlist to start from"))
         // As an earlier version left it: the source's two syncs and the two-way target's way back gone.
         val (source, exact, twoWay) = members()
         listOf(source.down.id, source.up!!.id).forEach { env.store.deleteJob(it) }
         // Still a main member (fc): it takes the source's place by itself.
-        assertFalse(get("/").body().contains("without its source"))
+        assertFalse(get("/").body().contains("with no playlist to start from"))
         env.store.deleteJob(twoWay.up!!.id)
         env.store.upsertJob(env.store.job(twoWay.down.id)!!.copy(linkedJobId = null))
         val home = get("/").body()
-        assertTrue(home, home.contains("id=\"multi-${g.id}\"") && home.contains("without its source") && home.contains("href=\"/multi/${g.id}/delete\"") && home.contains("FB, FC"))
+        assertTrue(home, home.contains("id=\"multi-${g.id}\"") && home.contains("with no playlist to start from") && home.contains("href=\"/multi/${g.id}/delete\"") && home.contains("FB, FC"))
         assertFalse(home, home.contains("No sync matches"))
         val shown = api("GET", "multi/${g.id}").obj()
         assertNull(shown["source"])
         assertEquals(2, shown["targets"]!!.jsonArray.size)
         assertTrue(cli("multi").second.contains("no source left"))
         val page = get("/multi/${g.id}").body()
-        assertTrue(page, page.contains("without its source") && page.contains(">Make it the source<") && page.contains("FB</b>: Mix") && page.contains("FC</b>: cmix"))
-        assertFalse(page, page.contains(">+ Add a target<") || page.contains(">Remove target<"))
+        assertTrue(page, page.contains("with no playlist to start from") && page.contains(">Starts here<") && page.contains("<b>Mix</b>") && page.contains("<b>cmix</b>"))
+        assertFalse(page, page.contains(">+ Add a playlist<") || page.contains(">Remove from this sync<"))
         // Mended from its page.
         assertTrue(post("/multi/${g.id}/source", "member=${enc(twoWay.down.id)}").location().contains("?ok="))
-        assertFalse(get("/").body().contains("without its source"))
+        assertFalse(get("/").body().contains("with no playlist to start from"))
         assertEquals(twoWay.down.id, api("GET", "multi/${g.id}").obj()["source"]!!.jsonObject["syncId"]!!.jsonPrimitive.content)
         // Without its source again, deleted from its card.
         members().first { it.main }.let { m -> listOfNotNull(m.down.id, m.up?.id).forEach { env.store.deleteJob(it) } }
         assertEquals(listOf(exact.down.id), members().map { it.down.id })
-        assertTrue(get("/").body().contains("without its source"))
+        assertTrue(get("/").body().contains("with no playlist to start from"))
         assertTrue(post("/multi/${g.id}/delete", "").location().startsWith("/?ok="))
         assertTrue(env.store.data.groups.isEmpty() && env.store.data.jobs.isEmpty())
     }
@@ -575,7 +644,7 @@ class MultiSyncWebTest {
     @Test fun aConfigurationFileCarriesTheMultiSync() {
         val g = createFromForm()
         val text = ConfigBackup.export(env, "test")
-        val other = ServerEnv(tmp.newFolder("other"), Strings(emptyMap()), "http://127.0.0.1")
+        val other = ServerEnv(tmp.newFolder("other"), Strings.english, "http://127.0.0.1")
         ConfigBackup.import(other, ConfigBackup.read(text))
         val og = other.store.data.groups.single()
         assertEquals(g.id, og.id)
