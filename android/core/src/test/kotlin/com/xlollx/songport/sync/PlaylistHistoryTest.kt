@@ -91,6 +91,19 @@ class PlaylistHistoryTest {
         assertEquals(1, PlaylistHistory.thin(listOf(now - 400 * day to listOf(t(1)), now - 100 * day to listOf(t(2))), now, 30).size)
     }
 
+    @Test fun pastTheRoomItHasTheBiggestPlaylistsOldestVersionsGoFirst() {
+        (1..8).forEach { i -> PlaylistHistory.record(env, svc, "big", "Big", (1..400).map { t(it + i * 400) }, now + i) }
+        note(now, 1, 2); note(now + 1, 1, 2, 3)
+        val full = PlaylistHistory.bytes(env)
+        PlaylistHistory.maxBytes = full / 2
+        try { note(now + 2, 1, 2, 3, 4) } finally { PlaylistHistory.maxBytes = PlaylistHistory.MAX_BYTES }
+        val big = PlaylistHistory.versions(env, "svc", "big")
+        assertTrue("${big.size}", big.size in 1..4)
+        assertEquals("the newest stays", now + 8, big.last().first)
+        assertEquals(big.map { it.first }, PlaylistHistory.head(env, "svc", "big")!!.versions.map { it.at })
+        assertEquals(3, PlaylistHistory.versions(env, "svc", "p").size)
+    }
+
     @Test fun anEmptyListingIsBelievedOnlyADayLater() {
         note(now, 1, 2, 3)
         note(now + 1000)
@@ -104,9 +117,11 @@ class PlaylistHistoryTest {
     }
 
     @Test fun offKeepsNothingAndFilesAreNotFollowed() {
-        env.store.updateSettings { it.copy(historyDays = 0) }
+        note(now, 7)
+        PlaylistHistory.setDays(env, 0)
         note(now, 1)
-        env.store.updateSettings { it.copy(historyDays = 30) }
+        assertTrue(PlaylistHistory.all(env).isEmpty())
+        PlaylistHistory.setDays(env, 30)
         PlaylistHistory.record(env, LocalFilesProvider, "p", "File", listOf(t(1)), now)
         assertTrue(PlaylistHistory.all(env).isEmpty())
         note(now, 1)

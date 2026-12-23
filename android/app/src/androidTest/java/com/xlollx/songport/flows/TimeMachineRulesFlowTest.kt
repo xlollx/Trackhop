@@ -1,0 +1,131 @@
+package com.xlollx.songport.flows
+
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.xlollx.songport.MainActivity
+import com.xlollx.songport.R
+import com.xlollx.songport.platform.AndroidEnv
+import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.RulesProvider
+import com.xlollx.songport.sync.PlaylistHistory
+import com.xlollx.songport.sync.RuleInput
+import com.xlollx.songport.sync.RuleList
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Tools › Playlist time machine and Tools › Playlists by rules: opened, used, kept when Android makes
+ * the activity anew. Each screen is kept as a picture, light and dark (ui-out/failures/preview-*.png).
+ */
+@RunWith(AndroidJUnit4::class)
+class TimeMachineRulesFlowTest : FlowTest() {
+    private val env get() = AndroidEnv.of(app)
+    private val day = 86_400_000L
+
+    @After fun dropHistory() { PlaylistHistory.clear(env) }
+
+    private fun openTool(title: Int, theme: String = "LIGHT") {
+        store.update { it.copy(settings = it.settings.copy(themeMode = theme)) }
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.tools_transfer_title))
+        click(s(title))
+    }
+
+    /** Road Trip as it was nine and three days ago: two songs that have left since, two that came. */
+    private fun aPast() {
+        PlaylistHistory.clear(env)
+        val now = System.currentTimeMillis()
+        val spotify = Providers.byId("spotify")!!
+        fun seen(daysAgo: Int, id: String, name: String, songs: IntRange) = PlaylistHistory.record(env, spotify, id, name, FakeWorld.songs("spotify", songs), now - daysAgo * day)
+        seen(9, FakeWorld.SPOTIFY_ROAD, "Road Trip", 0 until 6)
+        seen(3, FakeWorld.SPOTIFY_ROAD, "Road Trip", 0 until 10)
+        seen(1, FakeWorld.SPOTIFY_ROAD, "Road Trip", 0 until 8)
+        seen(5, FakeWorld.SPOTIFY_CHILL, "Chill Evening", 8 until 13)
+    }
+
+    private fun timeMachine(theme: String) {
+        aPast()
+        openTool(R.string.time_machine_title, theme)
+        waitText("Road Trip")
+        snapshot("time-machine-1-list-${theme.lowercase()}")
+        click("Road Trip")
+        val ten = s(R.string.time_machine_songs, 10)
+        waitText(ten, substring = true)
+        snapshot("time-machine-2-versions-${theme.lowercase()}")
+        click(ten, substring = true)
+        waitText(s(R.string.time_machine_missing) + " (2)", ms = 30_000)
+        snapshot("time-machine-3-version-${theme.lowercase()}")
+    }
+
+    @Test
+    fun theSongsThatLeftArePutBack() {
+        timeMachine("LIGHT")
+        remade()
+        waitText(s(R.string.time_machine_missing) + " (2)", ms = 30_000)
+        click(s(R.string.time_machine_missing) + " (2)")
+        waitFor("the two songs back", 30_000) { FakeWorld.playlist("spotify", "Road Trip")!!.tracks.size == 10 }
+        assertEquals(FakeWorld.songs("spotify", 0 until 10).map { it.id }, FakeWorld.playlist("spotify", "Road Trip")!!.tracks.map { it.id })
+        waitText(s(R.string.time_machine_same), ms = 30_000)
+        // Back leaves the version, then the playlist, then the tool.
+        back(); waitText(s(R.string.time_machine_forget))
+        back(); waitText(s(R.string.time_machine_keep))
+        back(); waitText(s(R.string.tools_transfer_title))
+    }
+
+    @Test fun theTimeMachineInTheDark() = timeMachine("DARK")
+
+    /** Two rule lists made before; the songs carry years, but for one. */
+    private fun rules(theme: String) {
+        val road = FakeWorld.playlist("spotify", "Road Trip")!!.tracks
+        for (i in road.indices) road[i] = road[i].copy(year = if (i == 3) 0 else 1984 + i)
+        openTool(R.string.rules_label, theme)
+        waitText(s(R.string.rules_none))
+        RulesProvider.save(env, RuleList("eighties", "All the eighties", listOf(RuleInput("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), RuleInput("deezer", FakeWorld.DEEZER_WORKOUT, "Workout")), minus = listOf(RuleInput("spotify", FakeWorld.SPOTIFY_CHILL, "Chill Evening")), yearFrom = 1980, yearTo = 1989))
+        waitText("All the eighties")
+        snapshot("rules-1-list-${theme.lowercase()}")
+        click("All the eighties")
+        waitText(s(R.string.rules_from))
+        snapshot("rules-2-form-${theme.lowercase()}")
+        click(s(R.string.preview))
+        // 1984 to 1989 but the one without a year; it and Workout's three are named, not hidden.
+        waitText(s(R.string.time_machine_songs, 5), ms = 30_000)
+        scrollTo(compose.onNodeWithText(s(R.string.time_machine_songs, 5)))
+        snapshot("rules-3-preview-${theme.lowercase()}")
+        waitText(s(R.string.rules_open, 4))
+    }
+
+    @Test
+    fun aPlaylistByRulesBecomesTheSourceOfASync() {
+        rules("LIGHT")
+        remade()
+        waitText(s(R.string.rules_from))
+        click(s(R.string.rules_sync))
+        waitText(s(R.string.rules_label), substring = true)
+        waitText("All the eighties", substring = true)
+        snapshot("rules-4-sync-light")
+    }
+
+    @Test fun theRulesInTheDark() = rules("DARK")
+
+    @Test
+    fun aNewOneIsWrittenAndSaved() {
+        openTool(R.string.rules_label)
+        waitText(s(R.string.rules_new))
+        click(s(R.string.rules_new))
+        waitText(s(R.string.editor_name))
+        compose.onNode(hasSetTextAction() and hasText(s(R.string.editor_name))).performTextReplacement("Mine")
+        click(s(R.string.rules_add_list), substring = false)
+        waitText("Chill Evening", ms = 30_000)
+        click("Chill Evening")
+        waitGone(s(R.string.cancel))
+        remade()
+        waitText("Chill Evening")
+        click(s(R.string.save))
+        waitFor("the rules saved") { RulesProvider.lists(env).any { it.name == "Mine" && it.from == listOf(RuleInput("spotify", FakeWorld.SPOTIFY_CHILL, "Chill Evening")) } }
+    }
+}

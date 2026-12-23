@@ -37,6 +37,8 @@ object PlaylistHistory {
     const val MAX_VERSIONS = 150
     /** All the files together; past it the oldest versions go first, the biggest file's first. */
     const val MAX_BYTES = 20L * 1024 * 1024
+    /** [MAX_BYTES], less in a test. */
+    internal var maxBytes = MAX_BYTES
     const val EMPTY_BELIEVED_MS = 24 * 60 * 60_000L
     private const val DAY = 24 * 60 * 60_000L
     private const val DIR = "playlist-history"
@@ -82,6 +84,12 @@ object PlaylistHistory {
     private fun lock(env: Env, key: String): Any = locks.computeIfAbsent(env.dataDir.path + "|" + key) { Any() }
 
     fun days(env: Env): Int = env.store.data.settings.historyDays.coerceAtLeast(0)
+
+    /** How far back it goes from now on, one of [DAY_CHOICES]; 0 also deletes what is there. */
+    fun setDays(env: Env, days: Int) {
+        env.store.updateSettings { it.copy(historyDays = days) }
+        if (days == 0) clear(env)
+    }
 
     /** A service's playlists are followed; File playlists, a shared list and "recently played" (new at every listen) are not. */
     fun followed(p: MusicProvider, playlistId: String): Boolean =
@@ -142,7 +150,8 @@ object PlaylistHistory {
 
     /**
      * The versions worth keeping, the oldest first: all of the last two days, and before that the last of
-     * each day, once a month old the last of each week; none that was already over [days] ago. The state at the start of that span stays: it answers "how was it then".
+     * each day, once a month old the last of each week; none that was already over [days] ago. The state
+     * at the start of that span stays: it answers "how was it then".
      */
     internal fun thin(versions: List<Pair<Long, List<Track>>>, now: Long, days: Int): List<Pair<Long, List<Track>>> {
         val zone = ZoneId.systemDefault()
@@ -172,7 +181,7 @@ object PlaylistHistory {
     private fun shrink(env: Env, last: String) {
         while (true) {
             val files = dir(env).listFiles { f -> f.name.endsWith(".json.gz") && !f.name.startsWith(".") }.orEmpty()
-            if (files.sumOf { it.length() } <= MAX_BYTES) return
+            if (files.sumOf { it.length() } <= maxBytes) return
             val key = files.sortedWith(compareBy({ it.name == "$last.json.gz" }, { -it.length() })).firstOrNull()?.name?.removeSuffix(".json.gz") ?: return
             synchronized(lock(env, key)) {
                 val versions = readBody(bodyFile(env, key))?.let(::decode).orEmpty()

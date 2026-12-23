@@ -1,0 +1,248 @@
+package com.xlollx.songport.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.xlollx.songport.R
+import com.xlollx.songport.data.Store
+import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.Schedule
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.platform.env
+import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.RulesProvider
+import com.xlollx.songport.sync.RadioConnectors
+import com.xlollx.songport.sync.RuleInput
+import com.xlollx.songport.sync.RuleList
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+
+/**
+ * Tools › Playlists by rules (sync/RuleList): the ones made, each sent to a service as the source of
+ * a sync, and the form of one: the lists it takes from and leaves out, the rules, and what they give now.
+ */
+@Composable
+internal fun RulesPage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> SyncJob) -> Unit) {
+    val ctx = LocalContext.current
+    val lists = remember { Store.get(ctx) }.state.collectAsState().value.settings.ruleLists
+    // The form open, as it is typed: kept through a rotation, saved nowhere until Save.
+    var draft by rememberSaveable { mutableStateOf<String?>(null) }
+    fun open(l: RuleList) { draft = Json.encodeToString(RuleList.serializer(), l) }
+    val editing = remember(draft) { draft?.let { runCatching { Json.decodeFromString(RuleList.serializer(), it) }.getOrNull() } }
+    if (editing != null) return RuleForm(editing, lists.any { it.id == editing.id }, snackbar, onChange = ::open, onClose = { draft = null }, onNewSync)
+
+    Text(stringResource(R.string.rules_about), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (lists.isEmpty()) ToolEmpty(stringResource(R.string.rules_none), icon = Icons.Filled.FilterList)
+    else PrefSection(stringResource(R.string.rules_label), accent = JobColor.BLUE) {
+        lists.forEach { l ->
+            PrefRow(Icons.Filled.FilterList, l.name, l.from.joinToString(", ") { it.name } + if (l.minus.isEmpty()) "" else " − " + l.minus.joinToString(", ") { it.name }) { open(l) }
+        }
+    }
+    Button(onClick = { open(RuleList(java.util.UUID.randomUUID().toString(), "")) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.rules_new)) }
+}
+
+@Composable
+private fun RuleForm(l: RuleList, saved: Boolean, snackbar: SnackbarHostState, onChange: (RuleList) -> Unit, onClose: () -> Unit, onNewSync: (SyncJob.() -> SyncJob) -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // Which side a list is being added to: "from" or "minus".
+    var adding by rememberSaveable { mutableStateOf<String?>(null) }
+    var choosing by rememberSaveable { mutableStateOf<String?>(null) }
+    var deleting by rememberSaveable { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    // What the rules gave when last asked, for the rules as they were then.
+    var shown by remember { mutableStateOf<Pair<RuleList, RulesProvider.Outcome>?>(null) }
+    ToolInside(if (saved) l.name else stringResource(R.string.rules_new), onClose)
+
+    fun say(e: Throwable) { scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
+    fun save(): RuleList? = runCatching { RulesProvider.save(ctx.env, l) }.onFailure(::say).getOrNull()
+    adding?.let { side ->
+        ListPicker(l.id, onDismiss = { adding = null }) { input ->
+            adding = null
+            onChange(if (side == "from") l.copy(from = (l.from + input).distinct()) else l.copy(minus = (l.minus + input).distinct()))
+        }
+    }
+    if (deleting) FitDialog(
+        onDismissRequest = { deleting = false },
+        text = { Text(stringResource(R.string.rules_delete_ask, l.name)) },
+        confirmButton = { TextButton(onClick = { deleting = false; runCatching { RulesProvider.delete(ctx.env, l.id) }.onSuccess { onClose() }.onFailure(::say) }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.cancel)) } },
+    )
+    val explicit = listOf<Pair<Boolean?, String>>(null to stringResource(R.string.policy_explicit_any), true to stringResource(R.string.rules_explicit_only), false to stringResource(R.string.rules_explicit_none))
+    val unjudged = listOf(false to stringResource(R.string.rules_unjudged_leave), true to stringResource(R.string.rules_unjudged_keep))
+    val orders = RuleList.Order.entries.map { it to stringResource(orderLabel(it)) }
+    val match = listOf(false to stringResource(R.string.rules_in_any), true to stringResource(R.string.rules_in_all))
+    val shut = { choosing = null }
+    when (choosing) {
+        "in" -> ChoiceDialog(stringResource(R.string.rules_from), match, l.inAll, shut) { onChange(l.copy(inAll = it)); shut() }
+        "explicit" -> ChoiceDialog(stringResource(R.string.policy_explicit), explicit, l.explicit, shut) { onChange(l.copy(explicit = it)); shut() }
+        "unjudged" -> ChoiceDialog(stringResource(R.string.rules_unjudged), unjudged, l.keepUnjudged, shut) { onChange(l.copy(keepUnjudged = it)); shut() }
+        "order" -> ChoiceDialog(stringResource(R.string.rules_order), orders, l.order, shut) { onChange(l.copy(order = it)); shut() }
+    }
+
+    OutlinedTextField(l.name, { onChange(l.copy(name = it.take(RuleList.MAX_NAME))) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.editor_name)) }, singleLine = true)
+    PrefSection(stringResource(R.string.rules_from), accent = JobColor.BLUE) {
+        l.from.forEach { i -> InputRow(i) { onChange(l.copy(from = l.from - i)) } }
+        PrefRow(Icons.Filled.Add, stringResource(R.string.rules_add_list), chevron = false) { adding = "from" }
+        if (l.from.size > 1) PrefRow(Icons.Filled.FilterList, match.first { it.first == l.inAll }.second) { choosing = "in" }
+    }
+    PrefSection(stringResource(R.string.rules_minus), accent = JobColor.ORANGE) {
+        l.minus.forEach { i -> InputRow(i) { onChange(l.copy(minus = l.minus - i)) } }
+        PrefRow(Icons.Filled.Remove, stringResource(R.string.rules_add_list), chevron = false) { adding = "minus" }
+    }
+    PrefSection(stringResource(R.string.rules_only), accent = JobColor.TEAL) {
+        PrefBlock(indent = false) {
+            Words(R.string.rules_artists, l.artists) { onChange(l.copy(artists = it)) }
+            Words(R.string.rules_not_artists, l.notArtists) { onChange(l.copy(notArtists = it)) }
+            Words(R.string.library_filter_genre, l.genres) { onChange(l.copy(genres = it)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val year = stringResource(R.string.library_filter_year)
+                Whole("$year: " + stringResource(R.string.library_filter_from), l.yearFrom, 4, Modifier.weight(1f)) { onChange(l.copy(yearFrom = it)) }
+                Whole("$year: " + stringResource(R.string.library_filter_to), l.yearTo, 4, Modifier.weight(1f)) { onChange(l.copy(yearTo = it)) }
+            }
+            Whole(stringResource(R.string.rules_days), l.addedDays, 4, Modifier.fillMaxWidth()) { onChange(l.copy(addedDays = it)) }
+        }
+        PrefRow(null, stringResource(R.string.policy_explicit), explicit.first { it.first == l.explicit }.second) { choosing = "explicit" }
+        PrefRow(null, stringResource(R.string.rules_unjudged), unjudged.first { it.first == l.keepUnjudged }.second) { choosing = "unjudged" }
+    }
+    PrefSection(stringResource(R.string.rules_order), accent = JobColor.PURPLE) {
+        PrefRow(null, stringResource(R.string.rules_order), orders.first { it.first == l.order }.second) { choosing = "order" }
+        PrefBlock(indent = false) { Whole(stringResource(R.string.rules_limit), l.limit, 5, Modifier.fillMaxWidth()) { onChange(l.copy(limit = it)) } }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), onClick = {
+            val now = l.clean()
+            now.problem()?.let { say(IllegalArgumentException(ctx.env.text(it))); return@OutlinedButton }
+            busy = true
+            scope.launch {
+                try { shown = l to withContext(Dispatchers.IO) { RulesProvider.evaluate(ctx.env, now) } }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { say(e) } finally { busy = false }
+            }
+        }) { Text(stringResource(R.string.preview)) }
+        Button(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), onClick = { if (save() != null) onClose() }) { Text(stringResource(R.string.save)) }
+    }
+    if (busy) ToolLoading(stringResource(R.string.loading))
+    shown?.takeIf { it.first == l }?.second?.result?.let { r ->
+        RulesProvider.unjudgedNote(ctx.env, l, r)?.let { ToolNote(it) }
+        if (r.tracks.isEmpty()) ToolNote(stringResource(R.string.time_machine_songs, 0))
+        SongList(stringResource(R.string.time_machine_songs, r.tracks.size), r.tracks, JobColor.BLUE)
+        SongList(stringResource(R.string.rules_open, r.unjudged.size), r.unjudged.map { it.track }, JobColor.ORANGE)
+    }
+    PrefSection(stringResource(R.string.tools_section_move), accent = JobColor.TEAL) {
+        // Saved first: the sync reads what is kept, not what is on the screen.
+        PrefRow(Icons.Filled.Sync, stringResource(R.string.rules_sync)) {
+            save()?.let { s -> onNewSync { copy(name = s.name, source = PlaylistRef(RulesProvider.SERVICE, s.id, s.name), schedule = Schedule.DAILY, mirrorRemovals = true) } }
+        }
+    }
+    if (saved) TextButton(onClick = { deleting = true }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+}
+
+private fun orderLabel(o: RuleList.Order): Int = when (o) {
+    RuleList.Order.LISTED -> R.string.rules_order_listed
+    RuleList.Order.ADDED_NEW -> R.string.rules_order_added_new
+    RuleList.Order.ADDED_OLD -> R.string.rules_order_added_old
+    RuleList.Order.YEAR_NEW -> R.string.rules_order_year_new
+    RuleList.Order.YEAR_OLD -> R.string.rules_order_year_old
+    RuleList.Order.ARTIST -> R.string.rules_order_artist
+    RuleList.Order.TITLE -> R.string.rules_order_title
+}
+
+@Composable
+private fun InputRow(i: RuleInput, onRemove: () -> Unit) {
+    val ctx = LocalContext.current
+    val p = Providers.byId(i.provider)
+    PrefRow(null, i.name, p?.label(ctx) ?: i.provider, leading = { ProviderBadge(p, 32.dp) }, trailing = {
+        IconButton(onClick = onRemove) { Icon(Icons.Filled.Close, stringResource(R.string.delete) + ": " + i.name) }
+    })
+}
+
+/** Names separated by commas; what is typed stays as typed, a comma just written included. */
+@Composable
+private fun Words(label: Int, words: List<String>, onChange: (List<String>) -> Unit) {
+    var text by rememberSaveable { mutableStateOf(words.joinToString(", ")) }
+    OutlinedTextField(
+        text, { text = it; onChange(it.split(',').map { w -> w.trim() }.filter { w -> w.isNotEmpty() }) }, Modifier.fillMaxWidth(),
+        label = { Text(stringResource(label)) }, placeholder = { Text(stringResource(R.string.rules_commas)) }, singleLine = true,
+    )
+}
+
+/** A whole number, empty for "any". */
+@Composable
+private fun Whole(label: String, n: Int, digits: Int, modifier: Modifier, onChange: (Int) -> Unit) {
+    OutlinedTextField(
+        if (n > 0) n.toString() else "", { t -> onChange(t.filter { it.isDigit() }.take(digits).toIntOrNull() ?: 0) }, modifier,
+        label = { Text(label, maxLines = 1) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    )
+}
+
+/** A service, then one of its lists a rule can read. [self]: the rules being written, which cannot read themselves. */
+@Composable
+private fun ListPicker(self: String, onDismiss: () -> Unit, onPick: (RuleInput) -> Unit) {
+    val ctx = LocalContext.current
+    val services = remember {
+        (Providers.connectors().filter { (!it.requiresAuth || it.isConnected(ctx.env)) && !it.linkOnly && !RadioConnectors.isRadio(it.id) && it.id != RadioConnectors.SHAZAM } +
+            listOf(LocalFilesProvider) + listOfNotNull(RulesProvider.takeIf { r -> r.lists(ctx.env).any { it.id != self } })).distinctBy { it.id }
+    }
+    var service by rememberSaveable { mutableStateOf(services.firstOrNull()?.id) }
+    var lists by remember(service) { mutableStateOf<List<Playlist>?>(null) }
+    var error by remember(service) { mutableStateOf<String?>(null) }
+    LaunchedEffect(service) {
+        val p = service?.let { Providers.byId(it) } ?: return@LaunchedEffect
+        try {
+            lists = withContext(Dispatchers.IO) { p.libraryEntries(ctx.env, asTarget = false) + p.playlists(ctx.env) }
+                .filter { it.id != self && RuleList("x", "x", listOf(RuleInput(p.id, it.id))).problem() == null }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx) }
+    }
+    FitDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.rules_add_list)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ServicePicker(services, service, { service = it })
+                val l = lists
+                when {
+                    error != null -> Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
+                    l == null -> ToolLoading(stringResource(R.string.loading))
+                    else -> l.forEach { pl -> PrefRow(null, pl.name, chevron = false) { onPick(RuleInput(service.orEmpty(), pl.id, pl.name)) } }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
