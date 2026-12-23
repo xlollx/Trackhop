@@ -33,7 +33,7 @@ internal class CliMulti(private val c: CliCommands) {
             "A <multi> is its name or id; a <target> its service (or the id of its sync, from show).\n" +
                 "add-target without <playlist> makes a new playlist named after the multi sync; --way: exact (an exact copy of the source),\n" +
                 "keep (keeps what you add there, the default) or two_way (its changes reach the source and the others).\n" +
-                "run runs its syncs one after the other, as one run (--wait: until it ends, with the result).\n" +
+                "run runs it whole, its targets up to three at once, as one run (--wait: until it ends, with the result).\n" +
                 "delete wants the whole name, or the id: the multi sync and its syncs go, every playlist stays as it is.",
             listOf("list", "show", "run", "add-target", "remove-target", "way", "delete"))
 

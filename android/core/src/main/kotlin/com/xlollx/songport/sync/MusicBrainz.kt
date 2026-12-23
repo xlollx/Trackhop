@@ -78,6 +78,14 @@ object MusicBrainz {
         val k = isrc.trim().uppercase().replace("-", "")
         if (!ISRC.matches(k)) return emptyList()
         synchronized(memory) { memory[k] }?.let { return it }
+        return turn.on(k) { ask(env, k) }
+    }
+
+    /** The same recording asked by two syncs at once is one question. */
+    private val turn = com.xlollx.songport.net.OnePerKey()
+
+    private suspend fun ask(env: Env, k: String): List<String> {
+        synchronized(memory) { memory[k] }?.let { return it }
         val prefs = env.keyValues(PREFS)
         prefs[k]?.let { saved ->
             val ids = saved.substringBefore('|').split(',').filter { it.isNotEmpty() }

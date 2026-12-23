@@ -205,6 +205,40 @@ class MultiSyncFlowTest : FlowTest() {
         waitFor("the bar gone") { !tagged(GROUP_BAR_TAG) }
     }
 
+    /** Two services at work at once: both ringed and by the bar, the words count them, and the card's pause and stop reach both. */
+    @Test
+    fun severalServicesAtWorkShowTogetherAndPauseAndStopReachThemAll() {
+        seed(minimal = false, style = "satin")
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Trip mix")
+        val downs = members().map { it.down.id }
+        try {
+            SyncState.batchStart("batch-test", group.id, Nway.order(app.env, group).map { it.id })
+            SyncState.batchDone("batch-test", members().first().up!!.id, SyncState.JobResult())
+            downs.forEach { SyncState.start(it); SyncState.progress(it, Progress(Progress.Step.MATCHING, 3, 8)) }
+            waitText(s(R.string.nway_run_place, Providers.byId("spotify")!!.label(app.env) + " +1", 1, 2), substring = true)
+            for (p in listOf("spotify", "deezer")) {
+                waitFor("$p ringed") { tagged(groupLogoTag(NwayRun.Phase.NOW, p)) }
+                waitFor("$p by the bar") { tagged("$GROUP_BAR_TAG:$p") }
+            }
+            snapshot("multi-5-card-two-at-work")
+            clickDesc(s(R.string.sync_pause))
+            waitFor("both asked to pause") { SyncState.paused.value.containsAll(downs) }
+            clickDesc(s(R.string.sync_resume))
+            waitFor("both go on") { downs.none { SyncState.isPaused(it) } }
+            // The page: a row each.
+            click("Trip mix")
+            for (p in listOf("spotify", "deezer")) waitFor("$p now") { tagged(groupRowTag(NwayRun.Phase.NOW, p)) }
+            back()
+            waitText("Trip mix")
+            clickDesc(s(R.string.sync_stop))
+            waitFor("both asked to stop") { SyncState.stopping.value.containsAll(downs) }
+        } finally {
+            downs.forEach { SyncState.finish(it) }
+            SyncState.batchEnd("batch-test")
+        }
+    }
+
     /** One service failed: the tile names it, and on the page it is on top and leads to its fix; no internet is not a failure. */
     @Test
     fun aServiceThatFailedIsNamedAndOnTop() {

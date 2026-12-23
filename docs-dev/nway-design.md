@@ -143,8 +143,9 @@ page; `SharedGroups.create` only needs the Env's token vault and data folder, wh
   playlist; schedule, pause, delete group.
 - Editing a member sync (a notification, the log) opens the group page. Local groups are not listed
   in Shared playlists, nor counted for the Tools row. The home-screen widget leaves the group's syncs out.
-- "Sync now" is `Scheduler.runInSequence(Nway.order)`: one worker, the syncs one after the other
-  (they all hold the "shared" account in `ParallelRuns`). Scheduled runs are still per sync.
+- "Sync now" is `Scheduler.runInSequence(Nway.order)`: one worker. Its hub is a lock with one writer
+  or many readers in `ParallelRuns` (2.5.0): the syncs into it run alone and first, the ones from it
+  side by side, each to another service. Scheduled runs are still per sync.
 - Every dialog and sheet keeps its state with `rememberSaveable`; `NwayFlowTest` (androidTest)
   recreates the activity under each. Not run here: this machine has no emulator.
 

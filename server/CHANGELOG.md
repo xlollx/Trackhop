@@ -5,6 +5,10 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.5.0
+
+- **Multi syncs are quicker**: once the multi sync's list is ready, its targets run together, at most three at a time and never two on one service, so a slow service no longer keeps the others waiting. The same on the phone, on Desktop and in Docker.
+
 ## 2.4.6
 
 Released with the app's 2.4.6. On Desktop and Docker, fixes only: scripts, API calls and files of earlier versions go on working, but for the one refusal under Multi syncs.

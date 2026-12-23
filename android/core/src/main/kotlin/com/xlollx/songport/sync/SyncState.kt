@@ -44,6 +44,17 @@ object SyncState {
     fun runOf(jobId: String, paused: Set<String>, parked: Set<String>, stopping: Set<String>): Run =
         runOf(jobId in paused, jobId in parked, jobId in stopping)
 
+    /** Several syncs shown as one (a multi sync's services at work together): at work while one of them is, paused once all are. */
+    fun runOf(jobIds: Collection<String>, paused: Set<String>, parked: Set<String>, stopping: Set<String>): Run {
+        val runs = jobIds.map { runOf(it, paused, parked, stopping) }
+        return when {
+            runs.isEmpty() || Run.RUNNING in runs -> Run.RUNNING
+            Run.STOPPING in runs -> Run.STOPPING
+            Run.PAUSING in runs -> Run.PAUSING
+            else -> Run.PAUSED
+        }
+    }
+
     fun run(jobId: String): Run = runOf(jobId, _paused.value, _parked.value, _stopping.value)
 
     fun tally(running: Collection<String>, paused: Set<String>, parked: Set<String>, stopping: Set<String>): Tally =
@@ -93,8 +104,8 @@ object SyncState {
     }
 
     /**
-     * Several syncs run by one worker, one after the other (a multi sync's "Sync now"): [order] is the
-     * syncs' ids as they run, [finished] those over, in the order they ended, each with its [outcomes].
+     * Several syncs run by one worker (a multi sync's "Sync now"), as many at once as [ParallelRuns] lets: [order] is the
+     * syncs' ids as they are asked, [finished] those over, in the order they ended, each with its [outcomes].
      * [group]: the multi sync they all belong to, when they do. In memory only, as the rest of this
      * object: a worker stopped by the system ends its record, and its next start makes a new one.
      */

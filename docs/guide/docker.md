@@ -651,9 +651,10 @@ and state, **Sync now** and **Open**.
 Its page (**Open**) lists the source and each target with its way and its songs after the last run:
 change a target's way, **Remove target** (its playlist stays as it is), **Make it the source**,
 **+ Add a target**, the schedule, the name, *Pause*, and **Delete multi sync**. While it runs, each
-target says *Waiting*, *Syncing*, *Done +2 −1* or *Failed*. A run takes its syncs one after the
-other, in one go: every two-way playlist's changes into the multi sync's own list first, then that
-list into every target, so one run carries a change everywhere. Its schedule runs it the same way,
+target says *Waiting*, *Syncing*, *Done +2 −1* or *Failed*. A run takes its syncs in one go: every
+two-way playlist's changes into the multi sync's own list first, one after the other, then that
+list into every target, up to three at once and never two on one service, so a slow service does
+not hold the others back and one run carries a change everywhere. Its schedule runs it the same way,
 as one run, never its services each at its own time. A target's songs not found are in its review,
 as for any sync.
 
@@ -1180,7 +1181,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `POST /api/v1/multi` | Make a multi sync: `{"source": {"service", "playlist"}, "targets": [{"service", "playlist"?, "way"?}], "name"?, "every"?, "at"?, "days"?, "enabled"?, "run"?}`. A target without `playlist` gets a new one named after the multi sync; `way` is `keep` unless said. An `id` of your own (16 characters, `0-9a-f`) makes it safe to repeat: the app's hand-over sends its own. |
 | `GET /api/v1/multi/{multi}` | One multi sync, as in the list. |
 | `DELETE /api/v1/multi/{multi}` | Delete a multi sync and its syncs; every playlist stays as it is. |
-| `POST /api/v1/multi/{multi}/run` | Sync now: its syncs one after the other, as one run. |
+| `POST /api/v1/multi/{multi}/run` | Sync now, as one run: every two-way playlist's changes first, then the targets, up to three at once, never two on one service. |
 | `POST /api/v1/multi/{multi}/targets` | Add a target: `{"service", "playlist"?, "way"?}`. |
 | `PATCH /api/v1/multi/{multi}/targets/{target}` | Change how a target follows, `{"way": "exact"}`, or make it the source, `{"source": true}` (the old source stays as a two-way target). `{target}` is its `syncId`. |
 | `DELETE /api/v1/multi/{multi}/targets/{target}` | Remove a target; its playlist stays as it is. |

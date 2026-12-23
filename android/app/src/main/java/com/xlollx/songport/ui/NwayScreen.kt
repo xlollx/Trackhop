@@ -163,7 +163,7 @@ object NwayUi {
         return Nway.source(g, Nway.members(d.jobs, g.id))?.playlist?.provider
     }
 
-    /** "Sync now" on a group: its syncs in the group's order, one after the other; paused or not, as Sync now on a paused classic sync. */
+    /** "Sync now" on a group: its syncs in the group's order, its targets side by side (ParallelRuns); paused or not, as Sync now on a paused classic sync. */
     fun run(ctx: android.content.Context, group: SharedGroup) {
         val order = Nway.order(ctx.env, group, manual = true).map { it.id }
         // Nothing skipped in silence.

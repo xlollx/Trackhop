@@ -30,7 +30,7 @@ object Automation {
     /** With [ACTION_RUN] instead of [EXTRA_SYNC]: a group, the syncs with a tag ("genre=metal", or a key alone) or wearing a label (its name). */
     const val EXTRA_TAG = "tag"
     const val EXTRA_LABEL = "label"
-    /** With [ACTION_RUN] instead of [EXTRA_SYNC]: a multi sync by its name (any case) or its id: its syncs that are on, one after the other, as Sync all runs it. */
+    /** With [ACTION_RUN] instead of [EXTRA_SYNC]: a multi sync by its name (any case) or its id: its syncs that are on, as one run, as Sync all runs it. */
     const val EXTRA_GROUP = "group"
 
     /** Sent when a sync ends, for automation apps listening to it (Tasker's "Intent Received"). */
