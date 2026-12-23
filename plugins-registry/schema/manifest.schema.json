@@ -8,9 +8,10 @@
   "properties": {
     "manifest": { "description": "Manifest format. A newer format is skipped by older apps, not treated as broken.", "const": 1 },
     "id": {
-      "description": "Lower-case reverse-DNS name, unique in the registry; also the file name (plugins/<id>.json).",
+      "description": "Lower-case reverse-DNS name, unique in the registry; also the file name (plugins/<id>.json). org.trackhop.community is built into Trackhop: the apps refuse it from anywhere else.",
       "type": "string", "minLength": 3, "maxLength": 80,
-      "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$",
+      "not": { "const": "org.trackhop.community" }
     },
     "kind": { "description": "Data behind an address: the only kind there is.", "const": "web" },
     "name": { "$ref": "#/$defs/text", "maxLength": 50 },
@@ -43,7 +44,8 @@
         "playlists": { "description": "Lists playlists and reads their songs.", "type": "boolean" },
         "links": { "description": "Reads the links of urlPatterns.", "type": "boolean" },
         "search": { "description": "Finds a song in its catalogue.", "type": "boolean" },
-        "write": { "description": "Creates playlists, adds and removes songs.", "type": "boolean" }
+        "write": { "description": "Creates playlists, adds and removes songs.", "type": "boolean" },
+        "report": { "description": "Only the plugin built into Trackhop has it: the apps refuse a manifest that turns it on.", "const": false }
       },
       "anyOf": [
         { "required": ["playlists"], "properties": { "playlists": { "const": true } } },
