@@ -908,6 +908,15 @@ class SyncEngine(
         val linkedFromSrc = links.groupBy({ it.first }, { it.second })
         val linkedFromDst = links.groupBy({ it.second }, { it.first })
         val allSourceIds = allSource.mapTo(HashSet()) { it.id }
+        // Added by one half of the pair and not shown by any listing since: not a removal, on either
+        // side, until the service has listed it once (long lists are updated late).
+        // A state of before 2.4.7 does not say: then what the last run added there.
+        fun unseen(side: com.xlollx.songport.model.PlaylistRef, id: String, writes: LastWrites?): Set<String> = when {
+            pair == null || side.provider == com.xlollx.songport.shared.SharedProvider.ID -> emptySet()
+            else -> pair.unseen[FileStore.sideKey(side.provider, id)] ?: writes?.takeIf { it.targetId == id }?.added.orEmpty()
+        }
+        val unseenSource = unseen(job.source, srcPlaylistId, job.linkedJobId?.let { store.lastWrites(it) }) - allSourceIds
+        val unseenTarget = unseen(job.target, targetId, store.lastWrites(job.id)) - dstById.keys
         // Added after the state was written, the service says: new there, whatever the state holds.
         fun addedSince(t: Track) = pair != null && pair.at > 0 && t.addedAt > pair.at
         // A listing shorter than the service's own count hides entries (a page not sent, tracks it no
@@ -1134,6 +1143,10 @@ class SyncEngine(
             } else if (linked != null) {
                 matchedDstIds += linked
                 presentLinks[s.id] = linked
+            } else if (linkedFromSrc[s.id]?.all { it in unseenTarget } == true) {
+                val there = linkedFromSrc.getValue(s.id).first()
+                matchedDstIds += there
+                presentLinks[s.id] = there
             } else if (s.id in linkedFromSrc && !addedSince(s)) {
                 awaitingRemoval += s
             } else if (block.blocks(s)) {
@@ -1148,6 +1161,7 @@ class SyncEngine(
             if (removed.isNotEmpty()) env.log("engine", "${job.name}: ${removed.size} ${tracksWord(removed.size)} removed on ${dst.displayName} since the last run, not added again: ${named(removed)}")
             if (unavailable.isNotEmpty()) env.log("engine", "${job.name}: ${unavailable.size} ${tracksWord(unavailable.size)} no longer available on ${dst.displayName}, kept here and not added again: ${named(unavailable)}")
         }
+        if (unseenTarget.isNotEmpty()) env.log("engine", "${job.name}: ${unseenTarget.size} ${tracksWord(unseenTarget.size)} added before, not shown yet by ${dst.displayName}: not taken as removed")
         store.markChecked(checked)
 
         // #95: a personal server whose library was scanned anew gives its songs new ids. Entries it
@@ -1371,9 +1385,10 @@ class SyncEngine(
                 // Two-way: only a track both sides held after the last complete run, whose own track
                 // on the source is no longer listed there (ignored ones count as listed), and that the
                 // target did not get again since. Anything else on the target is an addition.
-                // Nor one the review matched since to a source track still listed (a match replaced by hand).
+                // Nor one the review matched since to a source track still listed (a match replaced by hand),
+                // nor one the source has not shown yet (one that never shows every like is said as such below).
                 .filter { d ->
-                    !pairOn || (linkedFromDst[d.id]?.none { it in allSourceIds } == true && !addedSince(d) &&
+                    !pairOn || (linkedFromDst[d.id]?.let { l -> l.none { it in allSourceIds } && (MusicProvider.hidesLikes(src, srcPlaylistId) || !l.all { it in unseenSource }) } == true && !addedSince(d) &&
                         store.cachedMatch(dst.id, d.id, FileStore.matchTarget(src.id, job.source.playlistId))?.let { it in allSourceIds } != true)
                 }
             // Removed by the last run and listed again now: the service answered the removal without
@@ -1561,6 +1576,10 @@ class SyncEngine(
             // A target far smaller than the last run left it, run anyway: not a listing to trust either.
             complete = interrupted == null && listedShort == null && shrunkFrom(job, targetId, dstTracks.size) == 0,
             first = pair == null,
+            unseenSource = unseenSource,
+            // And what is linked now for the first time to an id the listing leaves out.
+            unseenTarget = if (job.target.provider == com.xlollx.songport.shared.SharedProvider.ID) emptySet()
+                else unseenTarget + presentLinks.filter { (s, d) -> d !in dstById && d !in dstSkipped && linkedFromSrc[s]?.contains(d) != true }.values,
         )
         if (twoWay != null && twoWay.first && twoWay.complete) notes += str("note_two_way_started")
         // Copying ratings: each rated source song with the target track it matches, listed or about to be added.
@@ -2822,8 +2841,12 @@ class SyncEngine(
             val fromDst = now.associate { (s, d) -> d to s }
             val flipped = if (fromSrc.size == fromDst.size) store.pairState(job)?.a == dstSide else fromDst.size > fromSrc.size
             val links = if (flipped) fromDst else fromSrc
+            val unseen = mapOf(
+                srcSide to tw.unseenSource.filterTo(HashSet()) { it in fromSrc },
+                dstSide to (tw.unseenTarget + notShown(job, dst, targetId, addedList + alreadyThere, onProgress)).filterTo(HashSet()) { it in fromDst },
+            )
             store.putPairState(job, com.xlollx.songport.data.PairState(
-                a = if (flipped) dstSide else srcSide, b = if (flipped) srcSide else dstSide, links = links, at = System.currentTimeMillis(),
+                a = if (flipped) dstSide else srcSide, b = if (flipped) srcSide else dstSide, links = links, at = System.currentTimeMillis(), unseen = unseen,
             ))
             env.log("engine", "${job.name}: two-way state ${if (tw.first) "noted" else "updated"}, ${links.size} ${tracksWord(links.size)} on both sides")
         }
@@ -2905,6 +2928,26 @@ class SyncEngine(
 
     /** What [checkAdded] found: the ids lost, and by source track the songs written in their place and those the target already lists. */
     private data class Checked(val lost: Set<String>, val refound: Map<Track, Track>, val present: Map<Track, Track>)
+
+    /**
+     * The ids of [added] the playlist does not show when it is read back: a service may list an
+     * addition late (long lists), and the other half of the pair would take it for a removal. One it
+     * shows is gone from then on only when someone removes it. Nothing read: none is known as shown.
+     * A shared playlist's own list is at hand, and what it does not take is meant to go.
+     */
+    private suspend fun notShown(job: SyncJob, dst: MusicProvider, targetId: String, added: List<Track>, onProgress: (Progress) -> Unit): Set<String> {
+        if (added.isEmpty() || job.target.provider == com.xlollx.songport.shared.SharedProvider.ID) return emptySet()
+        val ids = added.mapTo(HashSet()) { it.id }
+        try {
+            patient(onProgress, dst) { withContext(MusicProvider.FreshRead) { dst.findEntries(env, targetId, added) } }.forEach { ids -= it.id }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            env.log("engine", "${job.name}: ${dst.displayName} not read back after adding: ${describe(e)}")
+        }
+        if (ids.isNotEmpty()) env.log("engine", "${job.name}: ${ids.size} ${tracksWord(ids.size)} added and not shown yet by ${dst.displayName}: ${named(added.filter { it.id in ids })}")
+        return ids
+    }
 
     /**
      * The target read again after adding (#95): an added id it does not list is a song its server no

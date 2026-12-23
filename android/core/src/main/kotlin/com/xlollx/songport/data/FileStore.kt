@@ -384,6 +384,12 @@ data class PairState(
     val links: Map<String, String> = emptyMap(),
     /** When it was written: a track a service says was added after it is new, whatever the links say. */
     val at: Long = 0,
+    /**
+     * Side -> its track ids in [links] that Trackhop added there and no listing has shown yet: a
+     * service may show an addition late. Missing from the listing they are not removed ones.
+     * Both sides are written, empty or not; a state of before 2.4.7 has none.
+     */
+    val unseen: Map<String, Set<String>> = emptyMap(),
 )
 
 /**

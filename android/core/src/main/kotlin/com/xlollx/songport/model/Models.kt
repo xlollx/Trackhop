@@ -603,6 +603,9 @@ data class TwoWayPlan(
     val complete: Boolean,
     /** No state yet (the first run with the option, or the pair's playlists changed): this run only notes it. */
     val first: Boolean,
+    /** Linked ids of the source and of the target that were added there and that no listing has shown yet ([com.xlollx.songport.data.PairState.unseen]). */
+    val unseenSource: Set<String> = emptySet(),
+    val unseenTarget: Set<String> = emptySet(),
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */
