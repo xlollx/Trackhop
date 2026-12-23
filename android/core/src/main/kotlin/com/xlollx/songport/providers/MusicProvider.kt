@@ -33,6 +33,13 @@ interface MusicProvider {
      */
     val listsEveryLike: Boolean get() = true
     /**
+     * A list of the liked songs that the service cut short shows as such: the service counts them
+     * ([likedCount]), the connector itself holds the listing to the server's count, or they all come in
+     * one answer. Where neither is so a page left out looks like a few likes taken back, and those pass the
+     * engine's own bounds: Liked songs there give and receive in a multi sync, and are not kept equal ([roleOf]).
+     */
+    val likesComeWhole: Boolean get() = false
+    /**
      * [playlistId] is where this service keeps the songs its user likes: [LIKED_ID], or a playlist of its
      * own among the others (Amazon Music). The app marks it with a heart and offers no rename, no delete and
      * no change of visibility there, as the service keeps it; everything else treats it as listed.

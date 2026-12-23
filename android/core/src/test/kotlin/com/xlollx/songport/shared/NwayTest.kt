@@ -549,6 +549,7 @@ class NwayTest {
         val hidden = HashSet<String>()
         override val supportsLikedSongs = true
         override val supportsLikedTarget = true
+        override val likesComeWhole = true
         override val listsEveryLike: Boolean get() = listsAll
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = super.tracks(ctx, playlistId).filter { it.id !in hidden }
     }

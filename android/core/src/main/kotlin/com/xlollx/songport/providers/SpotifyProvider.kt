@@ -46,6 +46,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
     override val supportsLikedSongs = true
     override val searchesByIsrc: Boolean get() = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsAlbums = true
     override val supportsArtists = true
     override val supportsPodcasts = true

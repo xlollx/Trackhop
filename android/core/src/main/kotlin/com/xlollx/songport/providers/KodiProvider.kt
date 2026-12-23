@@ -45,6 +45,7 @@ class KodiProvider(override val slot: String = "") : CredentialsProvider() {
     override val beta = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val loginForm = LoginForm(
         needsUrl = true, needsUser = true, needsSecret = true, hintName = "login_hint_kodi",
         secretOptional = true, userOptional = true,

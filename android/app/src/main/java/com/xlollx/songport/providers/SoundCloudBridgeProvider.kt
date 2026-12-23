@@ -50,6 +50,7 @@ class SoundCloudBridgeProvider(override val slot: String = "") : MusicProvider, 
     override val beta = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsMultipleAccounts = false
     override val authDomain = "soundcloud.com"
     override val pluginBased = true

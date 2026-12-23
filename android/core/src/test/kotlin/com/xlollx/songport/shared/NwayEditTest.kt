@@ -316,6 +316,7 @@ class NwayEditTest {
     private class LikedService(id: String, private val listsAll: Boolean) : MemoryService(id) {
         override val supportsLikedSongs = true
         override val supportsLikedTarget = true
+        override val likesComeWhole = true
         override val listsEveryLike: Boolean get() = listsAll
     }
     private val l = LikedService("nel", listsAll = true)

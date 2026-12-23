@@ -22,4 +22,16 @@ class GaanaLikesTest {
             assertTrue(serviceRole(env, GaanaBridgeProvider()).equal)
         } finally { Features.build = was }
     }
+
+    /** The rule of the likes over the Bridge: kept equal where they come counted or in one answer, and only there. */
+    @Test fun whereTheLikesAreCountedTheyAreKeptEqual() {
+        val was = Features.build
+        Features.build = true
+        try {
+            assertEquals(Why.LIKES_NOT_COUNTED, roleOf(AudiomackBridgeProvider(), MusicProvider.LIKED_ID, env).noEqual)
+            for (p in listOf<MusicProvider>(SpotifyBridgeProvider(), DeezerBridgeProvider(), QobuzBridgeProvider(), AnghamiBridgeProvider(), SoundCloudBridgeProvider(), LiveOneBridgeProvider())) {
+                assertEquals(p.id, null, roleOf(p, MusicProvider.LIKED_ID, env).noEqual)
+            }
+        } finally { Features.build = was }
+    }
 }

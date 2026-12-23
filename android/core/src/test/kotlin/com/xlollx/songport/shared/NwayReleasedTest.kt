@@ -41,6 +41,7 @@ class NwayReleasedTest {
         override val canRemoveTracks get() = removes
         override val requiresAuth = true
         override val supportsLikedTarget = true
+        override val likesComeWhole = true
         override val supportsLikedSongs = true
         override suspend fun playlists(ctx: Env) = super.playlists(ctx).filter { !MusicProvider.isLibrary(it.id) }.map { it.copy(ownedByMe = it.id !in followed) }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { writes++; super.addTracks(ctx, playlistId, tracks) }

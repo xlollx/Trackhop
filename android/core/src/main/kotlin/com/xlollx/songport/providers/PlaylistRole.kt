@@ -27,7 +27,7 @@ enum class Why {
     NEEDS_SIGN_IN,
     /** Liked songs whose list leaves some likes out: a missing one would look taken back. */
     LIKES_NOT_ALL_LISTED,
-    /** Liked songs the service never counts: a list it cut short cannot be told from songs taken back (Gaana). */
+    /** Liked songs the service never counts: a list it cut short cannot be told from songs taken back ([MusicProvider.likesComeWhole]). */
     LIKES_NOT_COUNTED,
     /** An exact copy onto Liked songs would unlike everything else the user likes. */
     LIKES_WOULD_GO,
@@ -100,7 +100,7 @@ fun roleOf(provider: MusicProvider, playlistId: String?, env: Env? = null, owned
         noReceive = noReceive,
         noRemove = noRemove,
         noExact = noReceive ?: if (liked) Why.LIKES_WOULD_GO else noRemove,
-        noEqual = noGive ?: noRemove ?: limits.readBack,
+        noEqual = noGive ?: noRemove ?: limits.readBack ?: if (liked && !provider.likesComeWhole) Why.LIKES_NOT_COUNTED else null,
     )
 }
 
