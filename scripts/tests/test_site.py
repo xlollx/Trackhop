@@ -8,6 +8,7 @@ import collections
 import json
 import os
 import re
+import sys
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
@@ -157,6 +158,27 @@ class Site(unittest.TestCase):
     def test_no_page_carries_half_a_megabyte_of_text(self):
         # The guide's search index was inside /guide/: now guide/search.json, fetched when it is used.
         self.none(f"{u}: {p.size}" for u, p in self.indexed.items() if p.size > 500_000)
+
+
+class PageDates(unittest.TestCase):
+    """The sitemap's lastmod: a page made of data changes when the data does."""
+
+    def setUp(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        self.addCleanup(sys.path.pop, 0)
+        import site_data
+        self.includes = {"notes.html": "{% for r in site.data.releases %}{{ site.data.lastmod }}", "home.html": "{% assign h = site.data.home[hl] %}{{ site.data.home.en }}"}
+        self.shown = lambda text: site_data.shown_files(text, lambda name: self.includes.get(name, ""))
+
+    def test_the_data_an_include_shows_counts(self):
+        shown = self.shown("---\ntitle: x\n---\n{% include notes.html %}")
+        self.assertLessEqual({"_includes/notes.html", "_data/releases.json"}, shown)
+        self.assertNotIn("_data/lastmod.json", shown)
+
+    def test_a_translation_is_dated_by_its_own_texts(self):
+        shown = self.shown("---\nlang: de\n---\n{%- include home.html -%}")
+        self.assertIn("_data/home/de.yml", shown)
+        self.assertNotIn("_data/home/fr.yml", shown)
 
 
 if __name__ == "__main__":
