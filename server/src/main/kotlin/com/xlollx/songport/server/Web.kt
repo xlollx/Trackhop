@@ -20,6 +20,7 @@ import com.xlollx.songport.providers.YouTubeProvider
 import com.xlollx.songport.providers.RatingWriter
 import com.xlollx.songport.providers.brand
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.DailyResume
 import com.xlollx.songport.sync.JobConflicts
 import com.xlollx.songport.sync.PlaylistLinks
 import com.xlollx.songport.sync.SoundCloudPublic
@@ -549,7 +550,7 @@ class Web(
                 // Removals the last run held back: seen and confirmed on their own page, for one run.
                 (if (last.heldBack > 0) """ · <a href="/syncs/${q(job.id)}/removals">${last.heldBack} ${if (last.heldBack == 1) "removal" else "removals"} held back</a>""" else "")
         }
-        val next = Runner.nextRun(job)?.let { " · next ${Html.date(it)}" } ?: ""
+        val next = Runner.nextRun(env.store.data, job)?.let { " · next ${Html.date(it)}" } ?: ""
         val radio = job.radio
         val onAir = radio?.let { runner.radio.status[job.id] }?.let { st ->
             if (st.error != null) """<br><span class="err">${h(st.error)}</span>""" else """<br><span class="ok">On air: ${h(st.lastTitle ?: "listening…")}</span>"""
@@ -568,8 +569,27 @@ class Web(
 <span class="muted">${if (radio != null) "${h(job.via?.let { label(it) }?.takeIf { it != radio.station } ?: "Radio")}: ${h(radio.station)}" else "${h(label(job.source.provider))}: ${h(job.source.playlistName)}"} → ${h(label(job.target.provider))}: ${h(job.target.playlistName.ifBlank { "new playlist" })}</span></div></div></div>
 <div>
 <span class="badge">${h(if (radio != null) com.xlollx.songport.sync.RadioTitles.describe(radio) else com.xlollx.songport.sync.Timing.describe(job))}</span>${if (job.archive) " <span class=\"badge\">keeps every track</span>" else if (job.mirrorRemovals) " <span class=\"badge\">mirror</span>" else ""}${if (job.linkedJobId?.let { env.store.job(it) } != null) " <span class=\"badge\">two-way${if (job.twoWayRemovals) ", removals too" else ""}</span>" else ""}${if (!job.enabled) " <span class=\"badge\">${job.scheduledOn?.let { "off, scheduled on ${h(it)}" } ?: "off"}</span>" else ""}$groups
-<span class="muted">Last run ${Html.date(job.lastRunEpoch)}$next</span>$onAir
+<span class="muted">Last run ${Html.date(job.lastRunEpoch)}$next</span>$onAir${if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")}
 <div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", "Stop", "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) "Retry" else "Run now")}${if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) "Rebuild" else "Sync anyway", "secondary") else ""}${if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else ""}$download$moves</div></div></div></div>"""
+    }
+
+    /**
+     * For syncs the day's limit stopped (core's DailyResume): that they go on by themselves and when, with the
+     * button to say no; or the button to let them. "" for any other. The app's words and choices, on its card.
+     */
+    internal fun continuesLine(jobs: List<SyncJob>, action: String): String {
+        val d = env.store.data
+        val states = jobs.mapNotNull { DailyResume.state(d, it) }.ifEmpty { return "" }
+        val at = states.filter { it.on }.minOfOrNull { it.at }
+        val text = if (at != null) env.text("resume_line", Html.date(at)) else env.text("resume_off_line")
+        return """<div class="row"><span class="muted">${h(text)}</span>${Html.postButton(action, env.text(if (at != null) "resume_stop" else "resume_on"), "secondary", mapOf("on" to (at == null).toString()))}</div>"""
+    }
+
+    /** The answer to [continuesLine]; false when none of [jobs] was stopped by the day's limit. */
+    internal fun setContinues(jobs: List<SyncJob>, on: Boolean): Boolean {
+        val stopped = jobs.filter { DailyResume.state(env.store.data, it) != null }
+        env.store.update { d -> stopped.fold(d) { acc, j -> DailyResume.set(acc, j.id, on) } }
+        return stopped.isNotEmpty()
     }
 
     private fun progressText(jobId: String): String {
@@ -1389,6 +1409,8 @@ if (location.hash.length > 1) {
                     "stop" -> { SyncState.stop(job.id); redirect(r.ex, back) }
                     "pause" -> { SyncState.pause(job.id); redirect(r.ex, back) }
                     "resume" -> { SyncState.resume(job.id); redirect(r.ex, back) }
+                    // Stopped by the day's limit: whether it goes on by itself once that renews (DailyResume).
+                    "continue" -> { setContinues(listOf(job), r.form["on"] == "true"); redirect(r.ex, back) }
                     "toggle" -> { enablePair(job, !job.enabled); redirect(r.ex, back) }
                     "schedule" -> {
                         if (job.radio == null && writesToSynology(Providers.byId(job.target.provider)) && r.form["synologyAck"] != "on")

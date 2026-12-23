@@ -62,6 +62,7 @@ Without it, the admin's.
 | `trackhop new <service> <playlist> <service> [<playlist>]` | Makes a sync from a playlist (or a link to a public one) to a playlist; without the second playlist, a new one is made at the first run. Options below. |
 | `trackhop edit <sync> [options]` | Changes a sync: only what you name. |
 | `trackhop enable <sync>`, `trackhop disable <sync>` | Turns a sync's schedule on or off. |
+| `trackhop continue <sync> on` (or `off`) | A sync stopped by a service's daily limit goes on by itself a few minutes after the limit renews, every day until the copy is done. `off` keeps it waiting for you. |
 | `trackhop delete <sync>` | Deletes a sync; its playlists stay as they are. |
 | `trackhop move <sync> <position>` | Moves it in the list (the order of *Sync all* and of the widgets): a number from 1, or `up`, `down`, `top`, `bottom`. |
 | `trackhop stop <sync>`, `pause`, `resume` | Stops, pauses or resumes a sync that is running. |
@@ -267,6 +268,7 @@ tools allow:
 | `list_syncs`, `get_sync` | The syncs, their schedule, labels and tags, and their last results; `list_syncs` can list only those with a tag, a label or a star |
 | `run_sync`, `run_all_syncs`, `run_syncs_by_tag` | Run one, all those turned on, or a group: "sync the playlists tagged gym" (by tag, label or star; optionally waiting for the result). `run_sync` can confirm the removals a run held back (`confirm_removals`) |
 | `create_sync`, `edit_sync`, `move_sync` | Make a sync, change it (name, timing, removals, colour, label, tags, star, two-way), move it in the list |
+| `set_sync_continues` | Whether a sync stopped by a service's daily limit goes on by itself |
 | `set_sync_enabled`, `stop_sync`, `pause_sync`, `resume_sync` | Turn a sync's schedule on or off; stop, pause or resume a run |
 | `preview_sync` | What a run would do now, changing nothing |
 | `list_runs`, `get_run`, `get_review` | The runs, one run's tracks and notes, what it left to review |

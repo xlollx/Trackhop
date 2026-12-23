@@ -155,6 +155,11 @@ object Mcp {
             val on = (a["enabled"] as? JsonPrimitive)?.booleanOrNull ?: throw Cli.Failure(2, "missing \"enabled\"")
             Call(if (on) "enable" else "disable", listOf(a.text("sync")))
         },
+        Tool("set_sync_continues", "Continue after a daily limit", "Whether a sync stopped by a service's daily limit (its \"continues\") goes on by itself once the limit renews.",
+            listOf(SYNC, Param("on", "boolean", "true to go on by itself, false to wait for the person.")), readOnly = false) { a ->
+            val on = (a["on"] as? JsonPrimitive)?.booleanOrNull ?: throw Cli.Failure(2, "missing \"on\"")
+            Call("continue", listOf(a.text("sync"), if (on) "on" else "off"))
+        },
         Tool("list_services", "List services", "The music services added to Trackhop and whether each is connected.",
             emptyList(), readOnly = true) { Call("services") },
         Tool("list_playlists", "List playlists", "A service's playlists (and its liked songs), with their ids and sizes.",

@@ -260,8 +260,12 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                 // Two-way made or unmade, and whether removals travel too (Pairs.kt); the other half follows below.
                 pairing(grouped(coloured(j, b), b, env.store.data.settings.labels), b.flag("twoWay"), b.flag("twoWayRemovals"))
             }.getOrElse { e -> return true.also { bad(e) } }
+            val goOn = b.flag("continues")
+            if (goOn != null && com.xlollx.songport.sync.DailyResume.state(env.store.data, job) == null)
+                return true.also { error(409, "${job.name} was not stopped by a service's daily limit: there is nothing to continue.") }
             val warning = conflictWarning(edited)
             env.store.upsertJob(edited)
+            goOn?.let { setContinues(listOf(edited), it) }
             // As kept: the label's colour on the card, the tags tidied.
             val saved = env.store.job(edited.id) ?: edited
             settlePair(job, saved)
