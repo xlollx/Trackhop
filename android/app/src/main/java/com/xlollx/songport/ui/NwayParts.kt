@@ -123,10 +123,16 @@ internal fun nwayInOrder(members: List<Nway.Member>): List<Nway.Member> = member
 internal fun NwayChoice(equal: Boolean, onChoose: (Boolean) -> Unit) {
     val labels = listOf(stringResource(R.string.nway_copy_one), stringResource(R.string.nway_keep_equal))
     val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelLarge
+    val normal = MaterialTheme.typography.labelLarge
     val density = LocalDensity.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // With large text a long word can be wider than its half ("одинаковыми"): both labels a little smaller, never cut.
+            val style = remember(labels, maxWidth, normal, density) {
+                val half = with(density) { (maxWidth / 2 - 26.dp).toPx() }
+                val word = labels.maxOf { l -> l.split(' ').maxOf { measurer.measure(it, normal, softWrap = false).size.width } }
+                if (word <= half) normal else normal.copy(fontSize = normal.fontSize * (half / word))
+            }
             val fit = remember(labels, maxWidth, style, density) { measurer.fitChoices(labels, maxWidth, style, density) }
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 labels.forEachIndexed { i, label ->
@@ -137,7 +143,7 @@ internal fun NwayChoice(equal: Boolean, onChoose: (Boolean) -> Unit) {
                         // The arrow is a picture of the words beside it; where a long word needs the room, it goes.
                         icon = { if (fit.tick) Icon(nwayArrow(if (i == 1) NwayKind.EQUAL else NwayKind.FROM_ONE), null, Modifier.size(SegmentedButtonDefaults.IconSize)) },
                         modifier = Modifier.heightIn(min = maxOf(48.dp, fit.height)).testTag(if (i == 1) NWAY_KEEP_EQUAL_TAG else NWAY_COPY_ONE_TAG),
-                    ) { Text(label, Modifier.widthIn(max = fit.room).heightIn(min = fit.labels[i]), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                    ) { Text(label, style = style, modifier = Modifier.widthIn(max = fit.room).heightIn(min = fit.labels[i]), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }

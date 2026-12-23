@@ -3,6 +3,7 @@ package com.xlollx.songport.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -27,6 +28,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -263,8 +265,9 @@ fun NwayEditorScreen(
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     (if (busy) stringResource(R.string.nway_edit_busy) else missing)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        OutlinedButton(onClick = close, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.cancel)) }
-                        Button(onClick = { preview = true }, enabled = missing == null && !busy, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.preview)) }
+                        // Less margin than usual: with large text "Предпросмотр" needs it.
+                        OutlinedButton(onClick = close, modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 10.dp)) { Text(stringResource(R.string.cancel)) }
+                        Button(onClick = { preview = true }, enabled = missing == null && !busy, modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 10.dp)) { Text(stringResource(R.string.preview)) }
                     }
                 }
             }
@@ -495,4 +498,11 @@ private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, o
 
 /** A multi sync's screen title, on one line however long the name is. */
 @Composable
-internal fun MultiTitle(title: String) = Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+internal fun MultiTitle(title: String) {
+    // Long in some languages: on two smaller lines where one does not hold it.
+    var two by remember(title) { mutableStateOf(false) }
+    Text(
+        title, style = if (two) MaterialTheme.typography.titleMedium else LocalTextStyle.current, maxLines = if (two) 2 else 1, overflow = TextOverflow.Ellipsis,
+        onTextLayout = { if (!two && it.lineCount > 0 && it.isLineEllipsized(0)) two = true },
+    )
+}

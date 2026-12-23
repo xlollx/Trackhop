@@ -140,7 +140,7 @@ class MultiSyncLooksFlowTest : FlowTest() {
         problems += cut("$look, the card", listOf(plural(R.plurals.nway_line_some_equal, 2, 2) + ", " + plural(R.plurals.nway_line_some_receive, 1, 1)))
         snapshot("equal-360-$look-card")
         editor("Metal Mix")
-        problems += cut("$look, the editor", listOf(R.string.nway_copy_one, R.string.nway_keep_equal, R.string.nway_keep_equal_desc, R.string.nway_update_each_other).map { s(it) })
+        problems += cut("$look, the editor", listOf(R.string.nway_editor_edit, R.string.nway_copy_one, R.string.nway_keep_equal, R.string.nway_keep_equal_desc, R.string.nway_update_each_other).map { s(it) })
         snapshot("equal-360-$look-editor")
         tapTag(nwayRowTag(2))
         waitText(s(R.string.nway_question))
