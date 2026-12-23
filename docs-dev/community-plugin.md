@@ -7,6 +7,9 @@ Docker, from the same code in `:core`. The user adds it on the plugins page; unt
 **Off today, twice**: `PluginsSwitch.ON` is false, and `CommunityServer.BUILT` holds placeholders, with which nothing
 can be sent (`Community.offered`). Both must change before anybody sees it.
 
+The owner's steps on Supabase, in order, with what to press and what to see: [`community/README.md`](../community/README.md).
+There is no other list.
+
 ## The rules
 
 - The text on screen is the text sent: `ReportText.build` makes it once, the page keeps that object, `Community.send`
@@ -19,8 +22,8 @@ can be sent (`Community.offered`). Both must change before anybody sees it.
 - Trackhop asks trackhop.org, not the database, whether reports are open: with the plugin list, when the plugin is added,
   and when the page is opened while they look closed.
 - Paused, slow, full or closed: one line, and the two buttons there have always been (GitHub issue, export the log).
-- No MCP tool and no unattended command: an assistant or a script cannot send. The API needs the draft's token and the
-  `sha256` of the text it read, and a full-access key.
+- No MCP tool and no unattended command: an assistant with Trackhop's tools cannot send. The API needs a full-access key, the
+  draft's token and the `sha256` of its text: a script that holds such a key can do it, as it can do anything else.
 
 ## Where
 
