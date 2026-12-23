@@ -371,7 +371,8 @@ sed 's/^auto=.*/auto=true/' "$state" > "$state.new" && mv "$state.new" "$state"
 offer "$v2"
 # Closed by the person in its first seconds, under the helper's eyes: not taken for a crash.
 restart "$v0, offered $v2"
-sleep 15
+for _ in $(seq 1 60); do [ -e "$work/plan.properties" ] || break; sleep 1; done
+test ! -e "$work/plan.properties"
 test "$(prop "$state" result)" = ROLLED_BACK
 wait_for INSTALLED "$v2"
 test "$(installed_version)" = "$v2"

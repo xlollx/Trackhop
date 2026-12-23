@@ -302,6 +302,7 @@ class DesktopUpdaterTest {
         val space = refused { DesktopUpdater.prepare("0.9.1") }
         assertEquals(DesktopUpdateTexts.t("desktop_update_why_space", "X").substringBefore("X"), space.take(DesktopUpdateTexts.t("desktop_update_why_space", "X").substringBefore("X").length))
         assertFalse(File(apps, ".trackhop-update-0.9.1").exists())
+        File(work, "0.9.1").deleteRecursively()
         installed()
         publish("0.9.1", tar("0.9.1"))
         io.cut += download("0.9.1", tar("0.9.1"))

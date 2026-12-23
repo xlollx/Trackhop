@@ -386,11 +386,12 @@ internal object DesktopUpdater {
         }
         val until = clock() + HANDSHAKE_MS + if (plan.elevate == "pkexec") DebInstall.PASSWORD_MS else 0
         while (!ack.isFile) {
-            if (why.isFile || clock() >= until || !process.isAlive) {
+            val ended = !process.isAlive
+            if (why.isFile || clock() >= until || (ended && !ack.isFile)) {
                 sendAway(process)
                 planFile.delete()
                 val key = why.takeIf { it.isFile }?.readText()?.trim()?.takeIf { it in DesktopUpdateTexts.WHYS }
-                log("the helper did not go ahead (${key ?: "no answer"}): Trackhop goes on with ${plan.from}")
+                log("the helper did not go ahead (${key ?: if (ended) "it ended with ${process.exitValue()}" else "no answer"}): Trackhop goes on with ${plan.from}")
                 // A copy that could not even answer is made again the next time; an update it found changed, too.
                 if (key == null) UpdateFiles.deleteTree(File(work, "helper"))
                 if (key != "desktop_update_why_password") readyFile().delete()
@@ -771,10 +772,7 @@ internal object DesktopUpdater {
             }
         }
 
-        override fun launch(launcher: File, args: List<String>): Process? = runCatching {
-            ProcessBuilder(listOf(launcher.path) + args).directory(launcher.parentFile)
-                .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start()
-        }.getOrNull()
+        override fun launch(launcher: File, args: List<String>): Process? = runCatching { UpdateFiles.trackhop(launcher, args).start() }.getOrNull()
 
         override fun elevation(): String? = when {
             System.getProperty("user.name") == "root" -> ""

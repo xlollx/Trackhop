@@ -122,6 +122,24 @@ internal object UpdateFiles {
     /** The bytes of all the files in [dir]. */
     fun size(dir: File): Long = Files.walk(dir.toPath()).use { s -> s.filter { Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }.mapToLong { Files.size(it) }.sum() }
 
+    /** [launcher] (another copy or version of Trackhop) with [args], its output nowhere, its environment [ownEnvironment]. */
+    fun trackhop(launcher: File, args: List<String>): ProcessBuilder =
+        ProcessBuilder(listOf(launcher.path) + args).directory(launcher.parentFile)
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD)
+            .apply { ownEnvironment(environment()) }
+
+    /**
+     * Without what this Trackhop's own launcher put in [env]. On Linux jpackage's launcher starts itself
+     * a second time, marked by _JPACKAGE_LAUNCHER: another launcher that inherits the mark skips its own
+     * preparation, takes its first argument for a class name and ends. And the folder it adds to
+     * LD_LIBRARY_PATH (after an empty entry, which means the current folder) is this version's.
+     */
+    fun ownEnvironment(env: MutableMap<String, String>) {
+        if (env.remove("_JPACKAGE_LAUNCHER") == null) return
+        val paths = env["LD_LIBRARY_PATH"].orEmpty().split(':').filter { it.isNotEmpty() && !File(it, "Trackhop.cfg").isFile }
+        if (paths.isEmpty()) env.remove("LD_LIBRARY_PATH") else env["LD_LIBRARY_PATH"] = paths.joinToString(":")
+    }
+
     /**
      * A program of the system, by its full path: never looked for on the PATH or, as Windows does, in
      * the program's own folder first. Throws when the system has none.

@@ -245,6 +245,33 @@ class DesktopUpdateHelperTest {
         assertEquals(listOf("install", "finish"), swap.calls)
     }
 
+    @Test fun oneClosedAndOpenedAgainInItsFirstSecondsDidStartToo() {
+        val c = Computer()
+        val state = DesktopUpdateState(File(tmp.root, "data"))
+        val again = object : HelperSystem by c {
+            override fun started() = c.started()?.let { if (c.alive(it.pid)) it else it.copy(pid = 999, at = it.at + 5_000) }
+            override fun alive(pid: Long) = pid == 999L || c.alive(pid)
+        }
+        c.behaviour["0.9.1"] = "up-then-crash"
+        val swap = Swap(c)
+        assertEquals(DesktopUpdateHelper.Outcome.INSTALLED, DesktopUpdateHelper(plan(), again, swap, state, copy(), {}).run())
+        assertEquals(listOf("install", "finish"), swap.calls)
+    }
+
+    @Test fun anotherTrackhopIsStartedWithoutThisOnesLauncherMarks() {
+        val mine = File(tmp.root, "Trackhop/lib/app").apply { mkdirs(); File(this, "Trackhop.cfg").writeText("x") }
+        val env = mutableMapOf("_JPACKAGE_LAUNCHER" to "0", "LD_LIBRARY_PATH" to ":/usr/local/lib:${mine.path}", "HOME" to "/home/me")
+        UpdateFiles.ownEnvironment(env)
+        assertEquals(mapOf("LD_LIBRARY_PATH" to "/usr/local/lib", "HOME" to "/home/me"), env)
+        val only = mutableMapOf("_JPACKAGE_LAUNCHER" to "0", "LD_LIBRARY_PATH" to ":${mine.path}")
+        UpdateFiles.ownEnvironment(only)
+        assertTrue(only.isEmpty())
+        // The person's own setting, when no launcher touched it.
+        val own = mutableMapOf("LD_LIBRARY_PATH" to ":/x")
+        UpdateFiles.ownEnvironment(own)
+        assertEquals(mapOf("LD_LIBRARY_PATH" to ":/x"), own)
+    }
+
     @Test fun theVersionPutBackIsNeverStoppedForBeingSlow() {
         // A disk so full that no sign of life can be written: the person's Trackhop runs all the same.
         val c = Computer().apply { behaviour["0.9.1"] = "crash"; behaviour["0.9.0"] = "silent" }

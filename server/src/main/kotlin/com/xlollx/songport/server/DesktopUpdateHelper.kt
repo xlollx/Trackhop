@@ -269,8 +269,12 @@ internal class DesktopUpdateHelper(
             log("helper: ${plan.to} started: update done")
             return finish(Outcome.INSTALLED, "desktop_update_result_installed")
         }
+        if (!lockData() && start == Start.FELL) {
+            // Opened again meanwhile, and it holds the data: it runs, and nothing is taken from under it.
+            log("helper: ${plan.to} runs again: left as it is")
+            return finish(Outcome.INSTALLED, "desktop_update_result_installed")
+        }
         log("helper: ${plan.to} did not start: going back to ${plan.from}")
-        lockData()
         // One that never answered did nothing for the person: whatever it wrote was its own changes to
         // the data. One that answered may have synced and renewed sign-ins: its data stays, unless the
         // previous version does not start on it.
@@ -300,7 +304,7 @@ internal class DesktopUpdateHelper(
     /** The version before, started again: with its program put back once more when it does not start as it was left. */
     private fun startPrevious(): Boolean {
         if (startAndWait(plan.from, last = true) == Start.UP) return true
-        lockData()
+        if (!lockData()) return true.also { log("helper: Trackhop was opened again meanwhile: left running") }
         return restoreProgram(force = true) && startAndWait(plan.from, last = true) == Start.UP
     }
 
@@ -385,10 +389,10 @@ internal class DesktopUpdateHelper(
         return Start.SILENT
     }
 
-    /** The process that gave the sign of life (the launcher's own, or the one it started) is still there a few seconds later, or the person closed it. */
+    /** The process that gave the sign of life is still there a few seconds later; or the person closed it, and maybe opened it again. */
     private fun stays(m: StartedMark, version: String): Start {
         sys.sleep(STABLE_MS)
-        if (sys.alive(m.pid) || sys.started()?.let { it.pid == m.pid && it.quit } == true) return Start.UP
+        if (sys.alive(m.pid) || sys.started()?.let { it.version == version && it.at >= m.at && (it.quit || sys.alive(it.pid)) } == true) return Start.UP
         log("helper: Trackhop $version answered, then ended")
         return Start.FELL
     }
@@ -495,10 +499,7 @@ internal class RealHelperSystem(private val plan: UpdatePlan) : HelperSystem {
         lock = null
     }
 
-    override fun start(launcher: File, args: List<String>): Long? = runCatching {
-        ProcessBuilder(listOf(launcher.path) + args).directory(launcher.parentFile)
-            .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start().pid()
-    }.getOrNull()
+    override fun start(launcher: File, args: List<String>): Long? = runCatching { UpdateFiles.trackhop(launcher, args).start().pid() }.getOrNull()
 }
 
 /**
