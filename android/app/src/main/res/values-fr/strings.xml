@@ -5114,4 +5114,11 @@
     <string name="community_never_arrived">Il n’est pas arrivé : il n’y a rien de lui dans notre base de données. Tu peux l’envoyer à nouveau.</string>
     <string name="community_not_looked">Impossible de le chercher pour l’instant. Réessaie plus tard.</string>
     <string name="community_not_kept">Rien n’a été envoyé : la clé qui permet de supprimer le signalement n’a pas pu être enregistrée sur cet appareil. Le stockage est-il plein ?</string>
+    <string name="unplayable_at_end">Les nouvelles versions sont à la fin de la playlist.</string>
+    <string name="unplayable_at_end_quota">Les nouvelles versions sont à la fin de la playlist : sur %1$s, chaque déplacement consomme une partie du quota quotidien.</string>
+    <string name="unplayable_undone_at_end">Ils sont à la fin de la playlist.</string>
+    <string name="likes_list_note">Les titres que tu aimes sur %1$s</string>
+    <string name="likes_lookalike_note">Une playlist ordinaire, pas les titres que tu aimes sur %1$s</string>
+    <string name="likes_remove_confirm">Retirer ton « J’aime » des titres choisis sur %2$s (%1$d) ? Ils quitteront « %3$s ».</string>
+    <string name="removal_still_listed">%1$s les affiche encore</string>
 </resources>

@@ -5114,4 +5114,11 @@
     <string name="community_never_arrived">No llegó: en nuestra base de datos no hay nada de él. Puedes enviarlo otra vez.</string>
     <string name="community_not_looked">No se ha podido buscar ahora. Inténtalo más tarde.</string>
     <string name="community_not_kept">No se ha enviado nada: la clave que permite borrar el informe no se ha podido guardar en este dispositivo. ¿Está lleno el almacenamiento?</string>
+    <string name="unplayable_at_end">Las versiones nuevas están al final de la playlist.</string>
+    <string name="unplayable_at_end_quota">Las versiones nuevas están al final de la playlist: en %1$s cada movimiento usa parte de la cuota diaria.</string>
+    <string name="unplayable_undone_at_end">Están al final de la playlist.</string>
+    <string name="likes_list_note">Las canciones que te gustan en %1$s</string>
+    <string name="likes_lookalike_note">Una playlist normal, no las canciones que te gustan en %1$s</string>
+    <string name="likes_remove_confirm">¿Quitar el «Me gusta» a las canciones elegidas en %2$s (%1$d)? Saldrán de «%3$s».</string>
+    <string name="removal_still_listed">%1$s todavía los muestra</string>
 </resources>
