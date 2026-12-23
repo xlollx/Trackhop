@@ -1006,6 +1006,8 @@ class SyncEngine(
         // changed: the owner's log, 12/12) finds no saved match. Its song, still on the target, was then
         // asked about again, or not found and taken off by Mirror. The target entries matched before
         // to source tracks no longer listed tell where it is; all of it read only when a track needs it.
+        // The saved matches are those of every sync between the two services: a song another playlist
+        // matched counts as well. That only widens what may be kept or asked about, never what is removed.
         val formerSources: Map<String, Set<String>> by lazy {
             val out = HashMap<String, MutableSet<String>>()
             // The keys as [FileStore.cacheKey] writes them, and as they were before they were per family.
@@ -1215,11 +1217,19 @@ class SyncEngine(
          */
         fun take(s: Track, found: Track?, score: Double?, contest: Boolean = true, alike: Boolean = true) {
             // Unsure, or not found: the song the target already holds for it, when it is there (see
-            // relinkFor). Not asked about, not added a second time, and not taken off by Mirror.
+            // relinkFor). Not added a second time, not taken off by Mirror, and asked about only when it
+            // is another version.
             if (contest && (found == null || (score != null && score < job.policy.reviewThreshold))) {
                 relinkFor(s, if (found == null) null else score)?.let { d ->
                     relinked += s to d
                     take(s, d, null, alike = false)
+                    // Kept for what it held before, but another version than the source's now (the original
+                    // for a remix the target lacks): it stays, and the review asks about it.
+                    val sc = Matcher.scoreN(normOf(s), normOf(d), matchPolicy)
+                    if (sc < job.policy.reviewThreshold && presentLinks[s.id] == d.id && !chosen(s) && !sameSongAs(s, d) && Wanted.titleKey(s) != Wanted.titleKey(d)) {
+                        uncertain += MatchReview(s, d, sc)
+                        if (interactive) unsure += FileStore.cacheKey(src.id, s.id, dstKey)
+                    }
                     return
                 }
             }
@@ -1277,7 +1287,7 @@ class SyncEngine(
             searched++
             val before = relinked.size
             take(s, found, score)
-            // Matched to the song the target holds for it: shown as that song, sure.
+            // Matched to the song the target holds for it: shown as that song, sure unless it is another version.
             val held = relinked.takeIf { it.size > before }?.last()?.second
             SyncState.item(
                 job.id,
@@ -1291,7 +1301,7 @@ class SyncEngine(
                         else -> SyncState.Outcome.FOUND
                     },
                     track = s,
-                    uncertain = held == null && found != null && score != null && score < job.policy.reviewThreshold,
+                    uncertain = if (held != null) uncertain.lastOrNull()?.source?.id == s.id else found != null && score != null && score < job.policy.reviewThreshold,
                 ),
             )
         }
@@ -1323,8 +1333,9 @@ class SyncEngine(
             }
         }
         if (relinked.isNotEmpty()) {
+            val asked = relinked.count { (s, _) -> uncertain.any { it.source.id == s.id } }
             env.log("engine", "${job.name}: ${relinked.size} ${tracksWord(relinked.size)} of the source back under another id (or found unsure), " +
-                "matched to the song ${dst.displayName} already holds for them, nothing asked or added: " +
+                "matched to the song ${dst.displayName} already holds for them, nothing added, ${if (asked == 0) "nothing asked" else "$asked to review (another version)"}: " +
                 relinked.take(10).joinToString("; ") { (s, d) -> "$s → $d" } + (if (relinked.size > 10) "; …" else "") +
                 if (carried.isEmpty()) "" else "; the choice made in the review kept for ${carried.size}")
         }
@@ -2062,7 +2073,7 @@ class SyncEngine(
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Reorder.Skipped) {
             // The service left the order as it was (not enough quota, a refusal): as without the option.
             env.log("engine", "${dst.displayName}: order not kept: ${e.message}")
-        } catch (e: Exception) {
+        } catch (e: com.xlollx.songport.model.PlaylistCut) { throw e } catch (e: Exception) {
             notes += str("note_order_failed", e.message ?: e.javaClass.simpleName)
         }
     }
@@ -2688,8 +2699,10 @@ class SyncEngine(
         // the songs found in their place are.
         var newMatches = plan.newMatches.filterValues { it !in lostAtWrite } + foundAgain
         var lostSeen = lostAtWrite.size
+        var cut: com.xlollx.songport.model.PlaylistCut? = null
         if (dst.losesIds && addedList.isNotEmpty() && !offline && !MusicProvider.isLibrary(targetId)) {
             val checked = checkAdded(job, src, dst, targetId, addedList, sources, onProgress)
+            cut = checked?.cut
             if (checked != null) {
                 val (lost, refound, present) = checked
                 addedList.removeAll { it.id in lost }
@@ -2732,6 +2745,7 @@ class SyncEngine(
         // refuses fails the run, and the next one would not know what this one added.
         store.putLastWrites(job.id, LastWrites(targetId, addedList.map { it.id }.toSet(), emptySet(), System.currentTimeMillis()))
         store.putMatches(newMatches, auto = true)
+        cut?.let { throw it }
 
         var removed = 0
         var removedList: List<Track> = emptyList()
@@ -2878,13 +2892,17 @@ class SyncEngine(
             keepEntries(dst, targetId, listed)
             notes += str("note_unlisted_repaired", unlisted, dst.displayName)
             env.log("engine", "${job.name}: $unlisted ${if (unlisted == 1) "entry" else "entries"} that led to no song taken out of the target on ${dst.displayName}, ${listed.size} kept")
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: com.xlollx.songport.model.PlaylistCut) { throw e } catch (e: Exception) {
             env.log("engine", "${job.name}: entries that lead to no song not taken out on ${dst.displayName}: ${e.message?.take(160)}")
         }
     }
 
-    /** What [checkAdded] found: the ids lost, and by source track the songs written in their place and those the target already lists. */
-    private data class Checked(val lost: Set<String>, val refound: Map<Track, Track>, val present: Map<Track, Track>)
+    /**
+     * What [checkAdded] found: the ids lost, and by source track the songs written in their place and those
+     * the target already lists. [cut]: the target was left short meanwhile, the run's error once what it
+     * added and matched is kept.
+     */
+    private data class Checked(val lost: Set<String>, val refound: Map<Track, Track>, val present: Map<Track, Track>, val cut: com.xlollx.songport.model.PlaylistCut? = null)
 
     /**
      * The target read again after adding (#95): an added id it does not list is a song its server no
@@ -2940,13 +2958,16 @@ class SyncEngine(
             // The songs the listing left out are written with it: anew from the listing alone, the target
             // would lose them; only added to, it would keep the entries that lead nowhere for good.
             val all = listed + added.filter { it.id in hidden }.distinctBy { it.id } + refound.values
-            val anew = refound.isNotEmpty() && dst.replaceTracks(env, targetId, all)
+            var cut: com.xlollx.songport.model.PlaylistCut? = null
+            val anew = refound.isNotEmpty() && try { dst.replaceTracks(env, targetId, all) } catch (e: com.xlollx.songport.model.PlaylistCut) { cut = e; true }
             if (refound.isNotEmpty() && !anew) dst.addTracks(env, targetId, refound.values.toList())
             if (refound.isNotEmpty()) keepEntries(dst, targetId, all)
             env.log("engine", "${job.name}: ${refound.size} of the ${lost.size} found again on ${dst.displayName}" + (if (anew) ", the target written anew" else "") +
                 if (present.isEmpty()) "" else ", ${present.size} already there under a new id${few(present.values.map { it.toString() })}")
-            return Checked(lost, refound, present)
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+            return Checked(lost, refound, present, cut)
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: com.xlollx.songport.model.PlaylistCut) {
+            return Checked(emptySet(), emptyMap(), emptyMap(), e)
+        } catch (e: Exception) {
             env.log("engine", "${job.name}: additions not checked on ${dst.displayName}: ${e.message?.take(160)}")
             return null
         }

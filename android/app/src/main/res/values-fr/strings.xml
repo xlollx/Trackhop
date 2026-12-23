@@ -4847,4 +4847,5 @@
     <string name="whats_new_24_chooser_title">Nouveau choix du service</string>
     <string name="whats_new_24_chooser_body">D\'abord le type de service, puis le service. Dans une synchro, un compte déjà connecté est utilisé, pas ajouté une deuxième fois.</string>
     <string name="diag_read_first">Lis-le avant de le publier. Trackhop retire les clés, adresses et noms de comptes qu\'il reconnaît ; les noms de playlists, de titres et d\'artistes restent.</string>
+    <string name="error_playlist_cut">%1$s a cessé de répondre pendant que Trackhop réécrivait la playlist : elle contient maintenant %2$d de ses %3$d titres. Les autres reviennent d’eux-mêmes la prochaine fois que Trackhop la lit : relancez la synchro.</string>
 </resources>

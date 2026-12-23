@@ -4684,4 +4684,5 @@
     <string name="whats_new_24_chooser_title">全新的服务选择</string>
     <string name="whats_new_24_chooser_body">先选服务类型，再选服务。在同步中，已连接的账号会直接使用，不会再次添加。</string>
     <string name="diag_read_first">发布前请先看一遍。Trackhop 会去掉它能识别的密钥、地址和账号名；播放列表、歌曲和艺人的名称会保留。</string>
+    <string name="error_playlist_cut">Trackhop 重写歌单时 %1$s 停止了响应：目前歌单中有 %3$d 首歌曲中的 %2$d 首。其余歌曲会在 Trackhop 下次读取歌单时自动补回：请再次运行同步。</string>
 </resources>

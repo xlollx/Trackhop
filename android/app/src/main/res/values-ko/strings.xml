@@ -4683,4 +4683,5 @@
     <string name="whats_new_24_chooser_title">새로운 서비스 선택</string>
     <string name="whats_new_24_chooser_body">먼저 서비스 종류, 그다음 서비스. 동기화에서는 이미 연결된 계정을 다시 추가하지 않고 그대로 사용해요.</string>
     <string name="diag_read_first">게시하기 전에 내용을 읽어 보세요. Trackhop은 알아볼 수 있는 키, 주소, 계정 이름을 지우지만 플레이리스트, 곡, 아티스트 이름은 남습니다.</string>
+    <string name="error_playlist_cut">Trackhop이 플레이리스트를 다시 쓰는 동안 %1$s이(가) 응답을 멈췄어요. 지금은 %3$d곡 중 %2$d곡이 있어요. 나머지는 다음에 Trackhop이 플레이리스트를 읽을 때 자동으로 돌아와요. 동기화를 다시 실행하세요.</string>
 </resources>

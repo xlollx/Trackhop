@@ -4838,4 +4838,5 @@
     <string name="whats_new_24_chooser_title">Neue Dienstauswahl</string>
     <string name="whats_new_24_chooser_body">Erst die Art des Dienstes, dann der Dienst. In einem Sync wird ein schon verbundenes Konto verwendet, nicht noch einmal hinzugefügt.</string>
     <string name="diag_read_first">Lies es, bevor du es veröffentlichst. Trackhop entfernt Schlüssel, Adressen und Kontonamen, die es erkennt; Namen von Playlists, Songs und Künstlern bleiben.</string>
+    <string name="error_playlist_cut">%1$s hat nicht mehr geantwortet, während Trackhop die Playlist neu geschrieben hat: Jetzt sind %2$d ihrer %3$d Titel da. Die übrigen kommen von selbst zurück, sobald Trackhop sie wieder liest: Starte die Synchronisierung noch einmal.</string>
 </resources>

@@ -4684,4 +4684,5 @@
     <string name="whats_new_24_chooser_title">新しいサービス選択</string>
     <string name="whats_new_24_chooser_body">まずサービスの種類、次にサービスを選びます。同期では、接続済みのアカウントが再追加されずにそのまま使われます。</string>
     <string name="diag_read_first">公開する前に中身を確認してください。Trackhop は認識できたキー、アドレス、アカウント名を取り除きますが、プレイリスト、曲、アーティストの名前は残ります。</string>
+    <string name="error_playlist_cut">Trackhop がプレイリストを書き直している間に %1$s が応答しなくなりました。現在、%3$d 曲中 %2$d 曲が入っています。残りは、次に Trackhop がプレイリストを読み込むときに自動で戻ります。同期をもう一度実行してください。</string>
 </resources>

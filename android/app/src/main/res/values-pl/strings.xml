@@ -5160,4 +5160,5 @@
     <string name="whats_new_24_chooser_title">Nowy wybór serwisu</string>
     <string name="whats_new_24_chooser_body">Najpierw rodzaj serwisu, potem serwis. W synchronizacji już połączone konto jest używane, a nie dodawane ponownie.</string>
     <string name="diag_read_first">Przeczytaj, zanim opublikujesz. Trackhop usuwa klucze, adresy i nazwy kont, które rozpozna; nazwy playlist, utworów i wykonawców zostają.</string>
+    <string name="error_playlist_cut">%1$s przestał odpowiadać, gdy Trackhop zapisywał playlistę od nowa: jest w niej teraz %2$d z %3$d utworów. Pozostałe wrócą same, gdy Trackhop znów ją odczyta: uruchom synchronizację ponownie.</string>
 </resources>
