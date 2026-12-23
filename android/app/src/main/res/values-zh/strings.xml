@@ -4961,4 +4961,11 @@
     <string name="restore_missing_service">此版本没有：%1$s。需要它的同步：%2$d 个。它们会保留，但无法在此运行。</string>
     <string name="restore_missing_community">保存该文件的设备上使用过 %1$s。备份绝不会自动添加它：如果这里也想用，请在“设置 › 网页插件”中添加。</string>
     <string name="job_waits_plugin">等待插件</string>
+    <string name="unplayable_at_end">新版本位于歌单末尾。</string>
+    <string name="unplayable_at_end_quota">新版本位于歌单末尾：在 %1$s 上，每次移动都会占用一部分每日配额。</string>
+    <string name="unplayable_undone_at_end">它们位于歌单末尾。</string>
+    <string name="likes_list_note">你在 %1$s 上喜欢的歌曲</string>
+    <string name="likes_lookalike_note">普通歌单，不是你在 %1$s 上喜欢的歌曲</string>
+    <string name="likes_remove_confirm">要取消对 %2$s 上所选歌曲（%1$d）的喜欢吗？它们会从“%3$s”中移除。</string>
+    <string name="removal_still_listed">%1$s 仍然列出它们</string>
 </resources>

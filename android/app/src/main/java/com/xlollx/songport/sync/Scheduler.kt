@@ -478,6 +478,7 @@ object Scheduler {
         if (job.radio != null || RadioService.running.value) RadioPlan.refresh(ctx, start = true)
         applyWork(ctx, job)
         renewResume(ctx, job)
+        if (com.xlollx.songport.shared.SharedGroups.sharedSide(job) != null) GroupNewsWorker.apply(ctx)
     }
 
     /** What a sync's own runs wait for: the network, Wi-Fi when it asks for it. */
@@ -609,6 +610,7 @@ object Scheduler {
         applyPluginList(ctx)
         applyArtistAlerts(ctx, ask = !atStart)
         applyKeepAlive(ctx)
+        GroupNewsWorker.apply(ctx)
         // At every start of the process, in the background too: the radio's alarm armed, no listening started from here.
         RadioPlan.refresh(ctx, start = false)
     }

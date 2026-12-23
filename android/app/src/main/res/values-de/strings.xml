@@ -5115,4 +5115,11 @@
     <string name="restore_missing_service">Diese Version hat nicht: %1$s. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, können hier aber nicht laufen.</string>
     <string name="restore_missing_community">%1$s wurde dort benutzt, wo die Datei gespeichert wurde. Ein Backup fügt es nie hinzu: Wenn du es auch hier willst, füge es unter Einstellungen › Web-Plugins hinzu.</string>
     <string name="job_waits_plugin">Wartet auf ein Plugin</string>
+    <string name="unplayable_at_end">Die neuen Versionen stehen am Ende der Playlist.</string>
+    <string name="unplayable_at_end_quota">Die neuen Versionen stehen am Ende der Playlist: Bei %1$s verbraucht jede Verschiebung einen Teil des Tageskontingents.</string>
+    <string name="unplayable_undone_at_end">Sie stehen am Ende der Playlist.</string>
+    <string name="likes_list_note">Die Songs, die dir bei %1$s gefallen</string>
+    <string name="likes_lookalike_note">Eine normale Playlist, nicht die Songs, die dir bei %1$s gefallen</string>
+    <string name="likes_remove_confirm">Den gewählten Songs bei %2$s das „Gefällt mir“ nehmen (%1$d)? Sie verschwinden aus „%3$s“.</string>
+    <string name="removal_still_listed">%1$s führt sie noch auf</string>
 </resources>

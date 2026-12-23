@@ -4961,4 +4961,11 @@
     <string name="restore_missing_service">このバージョンにないもの：%1$s。必要とする同期：%2$d 件。同期は残りますが、ここでは実行できません。</string>
     <string name="restore_missing_community">%1$s は、ファイルを保存した場所で使われていました。バックアップが追加することはありません。ここでも使う場合は「設定 › ウェブプラグイン」で追加してください。</string>
     <string name="job_waits_plugin">プラグイン待ち</string>
+    <string name="unplayable_at_end">新しいバージョンはプレイリストの最後にあります。</string>
+    <string name="unplayable_at_end_quota">新しいバージョンはプレイリストの最後にあります。%1$s では並べ替えのたびに毎日の割り当て量を消費するためです。</string>
+    <string name="unplayable_undone_at_end">プレイリストの最後にあります。</string>
+    <string name="likes_list_note">%1$s で「いいね」した曲</string>
+    <string name="likes_lookalike_note">普通のプレイリストです。%1$s で「いいね」した曲の一覧ではありません</string>
+    <string name="likes_remove_confirm">%2$s で選んだ曲（%1$d）の「いいね」を外しますか？「%3$s」からも消えます。</string>
+    <string name="removal_still_listed">%1$s にはまだ表示されています</string>
 </resources>

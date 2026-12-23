@@ -4960,4 +4960,11 @@
     <string name="restore_missing_service">이 버전에 없는 것: %1$s. 필요한 동기화: %2$d개. 동기화는 그대로 남지만 여기서는 실행할 수 없어요.</string>
     <string name="restore_missing_community">%1$s은(는) 파일을 저장한 곳에서 사용 중이었어요. 백업은 이것을 추가하지 않아요. 여기서도 쓰려면 설정 › 웹 플러그인에서 추가하세요.</string>
     <string name="job_waits_plugin">플러그인을 기다리는 중</string>
+    <string name="unplayable_at_end">새 버전은 플레이리스트 맨 끝에 있어요.</string>
+    <string name="unplayable_at_end_quota">새 버전은 플레이리스트 맨 끝에 있어요. %1$s에서는 이동할 때마다 일일 할당량을 사용하기 때문이에요.</string>
+    <string name="unplayable_undone_at_end">플레이리스트 맨 끝에 있어요.</string>
+    <string name="likes_list_note">%1$s에서 좋아요한 곡</string>
+    <string name="likes_lookalike_note">일반 플레이리스트이며 %1$s에서 좋아요한 곡 목록이 아니에요</string>
+    <string name="likes_remove_confirm">%2$s에서 선택한 곡(%1$d)의 좋아요를 취소할까요? “%3$s”에서 빠져요.</string>
+    <string name="removal_still_listed">%1$s에 아직 표시돼요</string>
 </resources>

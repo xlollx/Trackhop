@@ -5127,4 +5127,11 @@
     <string name="restore_missing_service">This version does not have: %1$s. Syncs that need it: %2$d. They are kept, but cannot run here.</string>
     <string name="restore_missing_community">%1$s was in use where the file was saved. A backup never adds it: if you want it here too, add it in Settings › Web plugins.</string>
     <string name="job_waits_plugin">Waits for a plugin</string>
+    <string name="unplayable_at_end">The new versions are at the end of the playlist.</string>
+    <string name="unplayable_at_end_quota">The new versions are at the end of the playlist: on %1$s each move uses part of the daily quota.</string>
+    <string name="unplayable_undone_at_end">They are at the end of the playlist.</string>
+    <string name="likes_list_note">The songs you like on %1$s</string>
+    <string name="likes_lookalike_note">An ordinary playlist, not the songs you like on %1$s</string>
+    <string name="likes_remove_confirm">Take your like off the chosen songs on %2$s (%1$d)? They leave “%3$s”.</string>
+    <string name="removal_still_listed">%1$s still lists them</string>
 </resources>

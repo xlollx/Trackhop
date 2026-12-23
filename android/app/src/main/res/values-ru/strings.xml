@@ -5435,4 +5435,11 @@
     <string name="restore_missing_service">В этой версии нет: %1$s. Синхронизаций, которым это нужно: %2$d. Они сохранены, но работать здесь не могут.</string>
     <string name="restore_missing_community">%1$s: этот плагин использовался там, где сохранён файл. Резервная копия никогда его не добавляет: если он нужен и здесь, добавьте его в разделе Настройки › Веб-плагины.</string>
     <string name="job_waits_plugin">Ждёт плагин</string>
+    <string name="unplayable_at_end">Новые версии стоят в конце плейлиста.</string>
+    <string name="unplayable_at_end_quota">Новые версии стоят в конце плейлиста: в %1$s каждое перемещение расходует часть дневной квоты.</string>
+    <string name="unplayable_undone_at_end">Они стоят в конце плейлиста.</string>
+    <string name="likes_list_note">Песни, которые вам нравятся в %1$s</string>
+    <string name="likes_lookalike_note">Обычный плейлист, а не песни, которые вам нравятся в %1$s</string>
+    <string name="likes_remove_confirm">Убрать отметку «Нравится» с выбранных песен в %2$s (%1$d)? Они исчезнут из «%3$s».</string>
+    <string name="removal_still_listed">%1$s всё ещё показывает их</string>
 </resources>

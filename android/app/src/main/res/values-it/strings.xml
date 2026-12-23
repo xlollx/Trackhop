@@ -5118,4 +5118,11 @@
     <string name="restore_missing_service">Questa versione non ha: %1$s. Sincronizzazioni che ne hanno bisogno: %2$d. Restano al loro posto, ma qui non possono partire.</string>
     <string name="restore_missing_community">%1$s era in uso dove il file è stato salvato. Un backup non lo aggiunge mai: se lo vuoi anche qui, aggiungilo in Opzioni › Plugin web.</string>
     <string name="job_waits_plugin">Aspetta un plugin</string>
+    <string name="unplayable_at_end">Le nuove versioni sono in fondo alla playlist.</string>
+    <string name="unplayable_at_end_quota">Le nuove versioni sono in fondo alla playlist: su %1$s ogni spostamento usa parte della quota giornaliera.</string>
+    <string name="unplayable_undone_at_end">Sono in fondo alla playlist.</string>
+    <string name="likes_list_note">I brani che ti piacciono su %1$s</string>
+    <string name="likes_lookalike_note">Una playlist normale, non i brani che ti piacciono su %1$s</string>
+    <string name="likes_remove_confirm">Togliere il “Mi piace” ai brani scelti su %2$s (%1$d)? Escono da “%3$s”.</string>
+    <string name="removal_still_listed">%1$s li elenca ancora</string>
 </resources>
