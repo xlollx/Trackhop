@@ -292,7 +292,7 @@ private fun Web.removePage(r: Web.Req) {
         val left = if (r.form["reports"] == "1") runBlocking { community.deleteAll() } else 0
         if (left > 0) return redirect(r.ex, "$COMMUNITY/what?done=partial")
         store.remove(Community.ID)
-        return redirect(r.ex, "/settings/plugins?ok=${q("Removed, with everything it kept here.")}")
+        return redirect(r.ex, ServerPlugins.say(env, true, "Removed, with everything it kept here."))
     }
     val n = community.sent().size
     send(r.ex, 200, page("Trackhop Community", """<form method="post" action="$COMMUNITY/remove" class="card">${

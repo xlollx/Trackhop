@@ -253,6 +253,15 @@ class CommunityWebTest {
         has(get("$page/what?done=partial&left=99").body(), text("remove_partial", 1))
         assertFalse(unescape(get("$page/what?done=partial&left=99").body()).contains(text("remove_partial", 99)))
         assertEquals(calls, db.calls.size)
+        // The page of all the plugins, where its card is: what happened is said once it did, by a number no link knows (N-3).
+        for (k in listOf("ok", "err", "done", "said", "consent", "address")) {
+            val html = get("/settings/plugins?$k=evil-words&fix=google-test-users&project=123").body()
+            assertFalse("plugins $k", html.contains("evil-words") || html.contains("console.cloud.google"))
+        }
+        val refused = post("/settings/plugins", "action" to "find", "address" to "nothing-like-that").to()
+        assertFalse(refused, refused.contains("err=") || refused.contains("Not"))
+        has(get(refused).body(), "Not a plugin address")
+        assertFalse(get("/settings/plugins").body().contains("Not a plugin address"))
     }
 
     @Test fun everyOutcomeHasItsWords() {

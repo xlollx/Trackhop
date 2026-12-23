@@ -126,6 +126,24 @@ internal object ServerPlugins {
         waiting[token]?.takeIf { it.owner == env.owner && it.until >= System.currentTimeMillis() }?.candidate
 
     fun drop(token: String) { waiting.remove(token) }
+
+    private class Said(val owner: String, val ok: Boolean, val text: String, val until: Long)
+    private val notices = LinkedHashMap<String, Said>()
+
+    /** The address of the plugins' page that says [text], once done: the words wait here under a number, because words in an address could be put there by a link. */
+    fun say(env: ServerEnv, ok: Boolean, text: String): String = synchronized(notices) {
+        val now = System.currentTimeMillis()
+        notices.values.removeIf { it.until < now }
+        while (notices.size >= 200) notices.remove(notices.keys.first())
+        val token = ByteArray(16).also(random::nextBytes).joinToString("") { "%02x".format(it) }
+        notices[token] = Said(env.owner, ok, text, now + WAIT_MS)
+        "/settings/plugins?said=$token"
+    }
+
+    /** What [say] left under [token], and whether it is good news. */
+    fun said(env: ServerEnv, token: String): Pair<Boolean, String>? = synchronized(notices) {
+        notices[token]?.takeIf { it.owner == env.owner && it.until >= System.currentTimeMillis() }?.let { it.ok to it.text }
+    }
 }
 
 /** What a plugin found by [find] needs next: the user's consent, or (self-hosted) their server's address. */
@@ -272,8 +290,8 @@ internal fun Web.pluginsPage(r: Web.Req) {
     val store = ServerPlugins.store(env)
     if (r.method == "POST") {
         val id = r.form["id"].orEmpty()
-        fun done(ok: String) = redirect(r.ex, "$back?ok=${q(ok)}")
-        fun fail(err: String) = redirect(r.ex, "$back?err=${q(err)}")
+        fun done(ok: String) = redirect(r.ex, ServerPlugins.say(env, true, ok))
+        fun fail(err: String) = redirect(r.ex, ServerPlugins.say(env, false, err))
         fun next(f: PluginInstaller.Found?) {
             val o = f?.let { found(it) } ?: return fail("Nothing waits under this token: find the plugin again.")
             when ((o["found"] as JsonPrimitive).content) {
@@ -301,7 +319,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
         }
     }
     val snapshot = ServerPlugins.refresh(env, edition)
-    val body = StringBuilder(notice(r))
+    val body = StringBuilder(r.query["said"]?.let { ServerPlugins.said(env, it) }?.let { (ok, text) -> """<div class="card ${if (ok) "ok" else "err"}">${h(text)}</div>""" } ?: "")
     r.query["consent"]?.let { token -> ServerPlugins.held(env, token)?.let { body.append(if (it.manifest.id == Community.ID) communityConsent(back, token) else consentCard(back, token, it)) } }
     r.query["address"]?.let { token ->
         ServerPlugins.held(env, token)?.let { c ->

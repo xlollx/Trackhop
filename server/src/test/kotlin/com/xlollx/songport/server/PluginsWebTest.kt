@@ -272,7 +272,7 @@ class PluginsWebTest {
         assertTrue("all that a search sends", sheet.contains("length and ISRC code"))
         val t = consent.substringAfter("consent=")
         val done = post("action" to "allow", "token" to t, "cap" to "playlists", "key" to "k3y")
-        assertTrue(done.headers().firstValue("Location").get(), done.headers().firstValue("Location").get().contains("ok="))
+        assertTrue(get(done.headers().firstValue("Location").get()).body().contains("Added: Home music."))
         assertTrue(get("/settings/plugins").body().contains("Home music"))
         post("action" to "remove", "id" to "org.example.home")
         assertFalse(get("/settings/plugins").body().contains("Home music"))
