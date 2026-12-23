@@ -452,6 +452,13 @@ interface MusicProvider {
     fun leftOut(playlistId: String): Int = 0
 
     /**
+     * Songs [playlistId] held and lacks because this app wrote it again and never got to them, as the
+     * last [tracks] left it: nobody took them off. A sync adds them again and removes nothing for them.
+     * Each goes from here once it is listed again or added.
+     */
+    fun neverWritten(ctx: Env, playlistId: String): Set<String> = emptySet()
+
+    /**
      * What the service says now of the song [trackId], asked by its own single-track lookup ([Offer]);
      * null where it has none. Throws when it could not be asked (the network, a limit): nothing follows
      * from that. A song gone from Liked songs is taken for an unlike only when the service still offers

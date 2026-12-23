@@ -250,7 +250,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             call(ctx, "getStarred2", emptyList())["starred2"]["artist"].arr.mapNotNull { toArtist(it) }
         } else {
             finishRewrite(ctx, playlistId)
-            entries(ctx, playlistId)
+            entries(ctx, playlistId).also { now -> wroteAgain(ctx, playlistId, now.map { it.id }) }
         }
 
     private suspend fun entries(ctx: Env, playlistId: String): List<Track> =
@@ -403,6 +403,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         finishRewrite(ctx, playlistId)
         tracks.chunked(100).forEach { chunk ->
             call(ctx, "updatePlaylist", listOf("playlistId" to playlistId) + chunk.map { "songIdToAdd" to it.id })
+            wroteAgain(ctx, playlistId, chunk.map { it.id })
         }
     }
 
@@ -639,7 +640,8 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
      * A list [rewriteInParts] left short (the server gone half way, the app closed) gets the rest of its
      * songs before it is read or added to, so nothing is worked out from a part of it: while the rest
      * cannot go back, the read fails. Only a list still as the rewrite left it ([Rewrite.leftAt]), for
-     * [FINISH_DAYS]: changed by someone in the meantime, it is theirs and stays as it is.
+     * [FINISH_DAYS]: changed by someone in the meantime, it is theirs and stays as it is. The songs it
+     * never got back are then kept apart ([neverWritten]): a sync must not take them for removed.
      */
     private suspend fun finishRewrite(ctx: Env, playlistId: String) {
         val pending = ctx.keyValues(REWRITES)
@@ -651,13 +653,30 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             val now = entries(ctx, playlistId).map { it.id }
             val there = rewrite?.leftAt(now, System.currentTimeMillis())
             if (rewrite == null || there == null) {
-                ctx.log(id, "a playlist whose rewrite was cut lists ${now.size} songs now, not what was left there: kept as it is")
+                val missing = rewrite?.missingFrom(now).orEmpty()
+                // Before the journal goes: closed in between, the next read does the same again.
+                if (missing.isNotEmpty()) pending[key + MISSING] = (neverWritten(ctx, playlistId) + missing).joinToString("\n")
+                ctx.log(id, "a playlist whose rewrite was cut lists ${now.size} songs now, not what was left there: kept as it is" +
+                    if (missing.isEmpty()) "" else "; ${missing.size} songs never written back are not taken for removed")
             } else if (there < rewrite.ids.size) {
                 ctx.log(id, "a playlist left at $there of ${rewrite.ids.size} songs: the rest put back")
                 val stop = Stopping(currentCoroutineContext()[Job])
                 withContext(NonCancellable) { appendRest(ctx, playlistId, rewrite.copy(held = now.size), there, stop) }
             }
             pending[key] = ""
+        }
+    }
+
+    override fun neverWritten(ctx: Env, playlistId: String): Set<String> =
+        ctx.keyValues(REWRITES)["$id|$playlistId$MISSING"].orEmpty().split('\n').filterTo(LinkedHashSet()) { it.isNotEmpty() }
+
+    /** [ids] are on the playlist: from now on one that is missing was taken off. */
+    private suspend fun wroteAgain(ctx: Env, playlistId: String, ids: List<String>) {
+        if (neverWritten(ctx, playlistId).isEmpty()) return
+        rewriting("$id|$playlistId").withLock {
+            val missing = neverWritten(ctx, playlistId)
+            val left = missing - ids.toSet()
+            if (left.size < missing.size) ctx.keyValues(REWRITES)["$id|$playlistId$MISSING"] = left.joinToString("\n")
         }
     }
 
@@ -674,6 +693,22 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             if (at - since !in 0..FINISH_DAYS * 24 * 3_600_000L) return null
             if (held == 0) return step.takeIf { now == ids.take(step) }
             return if (now.size == held || now.size == held + step) writtenOf(ids, now) else null
+        }
+
+        /**
+         * The songs never written, of a list left short and then changed: [now] is what it lists. The step
+         * on its way was made when half of its songs or more are there (some may be taken off since, or put
+         * back by hand). The first one replaces the list: not made, the songs after it are there as before.
+         */
+        fun missingFrom(now: List<String>): Set<String> {
+            val listed = now.toHashSet()
+            fun mostly(songs: List<String>) = songs.isNotEmpty() && songs.count { it in listed } * 2 >= songs.size
+            val written = when {
+                held == 0 -> if (mostly(ids.drop(step))) return emptySet() else step
+                mostly(ids.drop(held).take(step)) -> held + step
+                else -> held
+            }
+            return ids.drop(written).toSet() - ids.take(written).toSet() - listed
         }
 
         companion object {
@@ -735,6 +770,8 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         private val FORM_UNREAD = setOf(0, 10, ERROR_WRONG_CREDENTIALS, 41, 42, ERROR_INVALID_KEY)
         /** The playlists being written in parts, by account and id: a [Rewrite], "" once it is all there. */
         internal const val REWRITES = "subsonic_rewrites"
+        /** After a playlist's key in [REWRITES]: its [neverWritten] songs, a line each. */
+        internal const val MISSING = "|missing"
         /** A failed step of a list written in parts is tried again this many times, a little later each time. */
         private const val REWRITE_RETRIES = 3
         private const val REWRITE_PAUSE_MS = 2_000L
