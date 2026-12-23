@@ -57,15 +57,6 @@ jobs:
   server:
     runs-on: ubuntu-latest
     timeout-minutes: 35   # a healthy run takes ~16 min; a hung one must not hold the runner for 6 h
-    permissions:
-      contents: read
-      packages: write   # the image on ghcr.io (only used when it is published)
-    env:
-      PUBLISH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-      # Docker Hub only when both secrets are there (an access token with Read, Write, Delete: the
-      # description step needs Delete's scope); without them it is skipped.
-      DOCKERHUB: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
-      DOCKERHUB_REPOSITORY: ${{ vars.DOCKERHUB_REPOSITORY || 'xlollx/trackhop' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -87,59 +78,11 @@ jobs:
       - name: Tests
         run: gradle -p server test installDist --no-daemon --stacktrace
 
-      - name: Version
-        id: version
-        # The server's own version (server/VERSION), not the app's.
-        run: echo "name=$(tr -d '[:space:]' < server/VERSION)" >> "$GITHUB_OUTPUT"
-
       - name: Setup QEMU
         uses: docker/setup-qemu-action@v4
 
       - name: Setup Buildx
         uses: docker/setup-buildx-action@v4
-
-      - name: Login to GHCR
-        if: env.PUBLISH == 'true'
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Login to Docker Hub
-        if: env.PUBLISH == 'true' && env.DOCKERHUB == 'true'
-        uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Tags
-        id: tags
-        env:
-          VERSION: ${{ steps.version.outputs.name }}
-        run: |
-          images="ghcr.io/xlollx/trackhop ghcr.io/xlollx/songport"
-          if [ "$DOCKERHUB" = true ]; then images="$images docker.io/$DOCKERHUB_REPOSITORY"; fi
-          {
-            echo "images=$images"
-            echo 'list<<EOF'
-            for image in $images; do echo "$image:$VERSION"; done
-            echo EOF
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Is this version out already?
-        # "<version>" is written once, when server/VERSION is new: a push to main that does not bump it
-        # (an app-only release, a fix on the way) must not overwrite the image people already run as that
-        # version. Without an answer from a registry the run fails rather than guessing.
-        id: out
-        if: env.PUBLISH == 'true'
-        env:
-          VERSION: ${{ steps.version.outputs.name }}
-          IMAGES: ${{ steps.tags.outputs.images }}
-        run: |
-          read -ra images <<<"$IMAGES"
-          new=$(scripts/image_release.sh new "$VERSION" "${images[@]}")
-          echo "new=$new" >> "$GITHUB_OUTPUT"
 
       - name: Image to try
         # amd64 only, into this runner's Docker: started below, before any image is pushed.
@@ -179,6 +122,89 @@ jobs:
           docker logs trackhop-ci | tail -n 20
           docker rm -f trackhop-ci
 
+      - name: Image for every platform
+        # Built and not pushed: proves the Dockerfile on arm64 too. On main the publish job builds it.
+        if: github.event_name != 'push'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: server/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publish:
+    # Only on main, and only once the tests passed and the image started: the one job with the registries'
+    # sign-ins and the right to write packages. It builds no test and runs none. The layers come from the
+    # cache the job above has just written.
+    needs: server
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      packages: write   # the image on ghcr.io
+    env:
+      # Docker Hub only when both secrets are there (an access token with Read, Write, Delete: the
+      # description step needs Delete's scope); without them it is skipped.
+      DOCKERHUB: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+      DOCKERHUB_REPOSITORY: ${{ vars.DOCKERHUB_REPOSITORY || 'xlollx/trackhop' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Version
+        id: version
+        # The server's own version (server/VERSION), not the app's.
+        run: echo "name=$(tr -d '[:space:]' < server/VERSION)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Login to Docker Hub
+        if: env.DOCKERHUB == 'true'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Tags
+        id: tags
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          images="ghcr.io/xlollx/trackhop ghcr.io/xlollx/songport"
+          if [ "$DOCKERHUB" = true ]; then images="$images docker.io/$DOCKERHUB_REPOSITORY"; fi
+          {
+            echo "images=$images"
+            echo 'list<<EOF'
+            for image in $images; do echo "$image:$VERSION"; done
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Is this version out already?
+        # "<version>" is written once, when server/VERSION is new: a push to main that does not bump it
+        # (an app-only release, a fix on the way) must not overwrite the image people already run as that
+        # version. Without an answer from a registry the run fails rather than guessing.
+        id: out
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+          IMAGES: ${{ steps.tags.outputs.images }}
+        run: |
+          read -ra images <<<"$IMAGES"
+          new=$(scripts/image_release.sh new "$VERSION" "${images[@]}")
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+
       - name: Image
         uses: docker/build-push-action@v7
         with:
@@ -194,7 +220,6 @@ jobs:
         # Every image has the version and "latest" points to it. What a run that stopped half way left
         # behind (Docker Hub refusing the push after ghcr.io took it) is copied here by the next one.
         # An old run started again does not take "latest" back from a newer version of main.
-        if: env.PUBLISH == 'true'
         env:
           VERSION: ${{ steps.version.outputs.name }}
           IMAGES: ${{ steps.tags.outputs.images }}
@@ -207,7 +232,7 @@ jobs:
 
       - name: Docker Hub page text
         # The example version tag ("2.3.12 and so on") becomes the one being published.
-        if: env.PUBLISH == 'true' && env.DOCKERHUB == 'true'
+        if: env.DOCKERHUB == 'true'
         env:
           VERSION: ${{ steps.version.outputs.name }}
         run: |
@@ -218,7 +243,7 @@ jobs:
 
       - name: Docker Hub page
         # The repository's description on hub.docker.com, from packaging/dockerhub/README.md.
-        if: env.PUBLISH == 'true' && env.DOCKERHUB == 'true'
+        if: env.DOCKERHUB == 'true'
         uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}

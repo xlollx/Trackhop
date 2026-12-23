@@ -1550,10 +1550,12 @@ cp .env.example .env     # write two passwords in it (Trackhop's page, Grafana's
 docker compose up -d     # Trackhop alone, for now
 ```
 
-Make a token in **Tools › API** and save it as the file `secrets/trackhop-token` (in an editor, so that it
-stays out of your shell history). Then start the rest:
+Make a token in **Tools › API**, with *Read only* chosen (the dashboard changes nothing, so its token does
+not need to), and save it as the file `secrets/trackhop-token` (in an editor, so that it stays out of your
+shell history). Then let only Prometheus' user read it (on Linux), and start the rest:
 
 ```sh
+sudo chown 65534 secrets/trackhop-token && sudo chmod 400 secrets/trackhop-token
 docker compose --profile monitoring up -d
 ```
 
@@ -1562,8 +1564,8 @@ Open `http://127.0.0.1:3000`, sign in as `admin` with the Grafana password from 
 Prometheus reads it on every scrape. The folder's README also covers adding Prometheus and Grafana to a
 Trackhop you already run, and what to do when the *Server* tile says *Down*.
 
-With a Prometheus and a Grafana of your own, scrape the server with the token in a file, so that it is not
-in the configuration:
+With a Prometheus and a Grafana of your own, scrape the server with the token (*Read only* is enough) in a
+file that only Prometheus' user can read, so that it is not in the configuration:
 
 ```yaml
 scrape_configs:
