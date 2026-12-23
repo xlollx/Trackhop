@@ -4683,4 +4683,11 @@
     <string name="whats_new_24_split_body">ツール › 新しいプレイリストを作成… › 分割：アーティストやアルバムごと、選んだ曲、同じ曲数で分けられ、作成前にプレビューできます。</string>
     <string name="whats_new_24_chooser_title">新しいサービス選択</string>
     <string name="whats_new_24_chooser_body">まずサービスの種類、次にサービスを選びます。同期では、接続済みのアカウントが再追加されずにそのまま使われます。</string>
+    <string name="resume_pill">自動で続行</string>
+    <string name="resume_line">今日のYouTubeの上限に達しました。Trackhopは%1$s以降に自動で続行し、コピーが終わるまで続けます。</string>
+    <string name="resume_stop">自動で続行しない</string>
+    <string name="resume_off_line">YouTubeの1日の上限により、このコピーは途中で止まりました。</string>
+    <string name="resume_on">自動で続行する</string>
+    <string name="resume_preview">YouTubeで検索できるのは1日約100回です。この実行の後、Trackhopはコピーが終わるまで毎日自動で続行します。</string>
+    <string name="schedule_offer_body_resume">「%1$s」のコピーは終わるまで自動で続きます。その後はTrackhopがバックグラウンドで再実行し、アプリを開かなくても新しい曲を反映できます。いつでも変更や停止ができます。</string>
 </resources>

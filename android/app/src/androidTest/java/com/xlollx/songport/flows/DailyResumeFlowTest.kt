@@ -1,11 +1,23 @@
 package com.xlollx.songport.flows
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.xlollx.songport.MainActivity
+import com.xlollx.songport.R
 import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.model.DailyStop
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.sync.DailyResume
+import com.xlollx.songport.sync.QuotaMeter
+import com.xlollx.songport.sync.ScheduleOffer
+import com.xlollx.songport.sync.Scheduler
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -14,22 +26,73 @@ import org.junit.runner.RunWith
 class DailyResumeFlowTest : FlowTest() {
     override val connectedAtStart = listOf("spotify", "youtube")
 
-    private val road = SyncJob("road", "Road Trip", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("youtube", "PLroad", "Road Trip"), lastReportId = "r-road")
+    private val road = SyncJob("road", "Road Trip", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("youtube", "PLroad", "Road Trip"))
 
-    private fun stopped() = SyncReport(
+    private fun report() = SyncReport(
         id = "r-road", jobId = "road", jobName = "Road Trip", startedEpoch = System.currentTimeMillis() - 60_000, durationMs = 1000,
-        sourceCount = 250, targetCount = 100, added = 100, searchInterrupted = true,
+        sourceCount = 250, targetCount = 0, added = 100, searchInterrupted = true,
     )
 
-    /** As 2.4.5 and 2.4.6 leave it: the pill says the run is incomplete, and nothing goes on by itself. */
+    private fun seed(r: SyncReport) {
+        store.update { d: StoreData -> d.copy(jobs = listOf(road), reports = emptyList(), dailyResume = emptyMap(), scheduleOffer = null, scheduleOffered = emptySet()) }
+        store.addReport(r)
+    }
+
+    @After fun nothingWaits() { WorkManager.getInstance(app).cancelAllWorkByTag(Scheduler.resumeTag("road")).result.get() }
+
+    /** The continuations of the sync that WorkManager holds. */
+    private fun waiting() = WorkManager.getInstance(app).getWorkInfosByTag(Scheduler.resumeTag("road")).get()
+        .filter { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.BLOCKED }
+
+    /** Its card says that it goes on by itself, WorkManager has one run for it, and the person can say no and yes again. */
+    @Test
+    fun itGoesOnByItselfAndCanBeToldNotTo() {
+        seed(report().copy(dailyStop = DailyStop("youtube", QuotaMeter.renewal())))
+        Scheduler.applyAll(app)
+        Scheduler.applyResumes(app)
+        waitFor("one continuation, asked twice") { waiting().size == 1 }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText(s(R.string.resume_pill))
+        click(s(R.string.resume_stop))
+        waitText(s(R.string.resume_off_line))
+        waitText(s(R.string.pill_incomplete))
+        assertTrue(store.data.dailyResume.getValue("road").off)
+        waitFor("no continuation") { waiting().isEmpty() }
+        click(s(R.string.resume_on))
+        waitText(s(R.string.resume_pill))
+        waitFor("the continuation again") { waiting().size == 1 }
+        assertFalse(store.data.dailyResume.getValue("road").off)
+    }
+
+    /** The card alone, and with the offer to keep the playlist up to date above it. */
+    @Test
+    fun theCardInTwoLanguages() {
+        for (lang in listOf("en", "it")) {
+            setLocale(lang)
+            seed(report().copy(dailyStop = DailyStop("youtube", QuotaMeter.renewal())))
+            launch(tabIntent(MainActivity.TAB_SYNCS))
+            waitText(s(R.string.resume_stop))
+            snapshot("resume-card-$lang")
+            store.update { ScheduleOffer.after(it, it.reports.first(), byHand = true) }
+            waitText(s(R.string.schedule_offer_body_resume, "Road Trip"))
+            snapshot("resume-offer-$lang")
+        }
+    }
+
+    /** As 2.4.5 and 2.4.6 leave it: nothing starts by itself, the card offers it. */
     @Test
     fun aSyncStoppedBeforeThisVersion() {
         for (lang in listOf("en", "it")) {
             setLocale(lang)
-            store.update { d: StoreData -> d.copy(jobs = listOf(road), reports = listOf(stopped())) }
+            seed(report())
+            Scheduler.applyAll(app)
             launch(tabIntent(MainActivity.TAB_SYNCS))
-            waitText("Road Trip", substring = true)
+            waitText(s(R.string.resume_on))
+            assertEquals(emptyList<WorkInfo>(), waiting())
             snapshot("resume-old-report-$lang")
         }
+        click(s(R.string.resume_on))
+        waitText(s(R.string.resume_pill))
+        assertTrue(DailyResume.active(store.data, "road") != null)
     }
 }

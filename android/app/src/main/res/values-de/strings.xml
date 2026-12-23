@@ -4837,4 +4837,11 @@
     <string name="whats_new_24_split_body">Werkzeuge › Neue Playlist aus… › Teilen: eine Playlist pro Künstler oder Album, Titel nach Wahl oder gleiche Teile, mit Vorschau, bevor etwas erstellt wird.</string>
     <string name="whats_new_24_chooser_title">Neue Dienstauswahl</string>
     <string name="whats_new_24_chooser_body">Erst die Art des Dienstes, dann der Dienst. In einem Sync wird ein schon verbundenes Konto verwendet, nicht noch einmal hinzugefügt.</string>
+    <string name="resume_pill">Läuft von selbst weiter</string>
+    <string name="resume_line">Das YouTube-Limit für heute ist aufgebraucht. Trackhop macht von selbst weiter (ab %1$s), bis die Kopie fertig ist.</string>
+    <string name="resume_stop">Nicht von selbst weitermachen</string>
+    <string name="resume_off_line">Das Tageslimit von YouTube hat diese Kopie vor dem Ende gestoppt.</string>
+    <string name="resume_on">Von selbst weitermachen</string>
+    <string name="resume_preview">YouTube erlaubt etwa 100 Suchen am Tag. Nach diesem Lauf macht Trackhop jeden Tag von selbst weiter, bis die Kopie fertig ist.</string>
+    <string name="schedule_offer_body_resume">Die Kopie „%1$s“ läuft von selbst weiter, bis sie fertig ist. Danach kann Trackhop sie im Hintergrund erneut ausführen, damit neue Songs nachkommen, ohne dass du die App öffnest. Du kannst das jederzeit ändern oder beenden.</string>
 </resources>

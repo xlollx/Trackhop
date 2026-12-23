@@ -4683,4 +4683,11 @@
     <string name="whats_new_24_split_body">工具 › 从…新建歌单 › 拆分：按艺人或专辑、自选歌曲或等分拆成多个歌单，创建前可以预览。</string>
     <string name="whats_new_24_chooser_title">全新的服务选择</string>
     <string name="whats_new_24_chooser_body">先选服务类型，再选服务。在同步中，已连接的账号会直接使用，不会再次添加。</string>
+    <string name="resume_pill">自动继续</string>
+    <string name="resume_line">今天的 YouTube 限额已用完。Trackhop 会在 %1$s 之后自动继续，直到复制完成。</string>
+    <string name="resume_stop">不自动继续</string>
+    <string name="resume_off_line">YouTube 的每日限额让这次复制提前停止了。</string>
+    <string name="resume_on">自动继续</string>
+    <string name="resume_preview">YouTube 每天约允许 100 次搜索。本次运行后，Trackhop 会每天自动继续，直到复制完成。</string>
+    <string name="schedule_offer_body_resume">“%1$s”的复制会自动继续，直到完成。之后 Trackhop 可以在后台再次运行它，无需打开应用，新歌曲也会同步过来。你可以随时更改或停止。</string>
 </resources>

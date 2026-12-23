@@ -501,8 +501,11 @@ object Notifications {
             val releases = job.source.provider == com.xlollx.songport.providers.NewReleasesProvider.SERVICE
             com.xlollx.songport.notify.Notify.richMessage(com.xlollx.songport.platform.AndroidEnv.of(context), job, report, com.xlollx.songport.notify.Notify.Event.entries.toSet(), releases)?.rich
         }.getOrNull() else null
-        val text = rich?.let { listOfNotNull(it.countsLine.ifEmpty { null }, it.detail).joinToString(" · ").ifEmpty { it.route } }
-            ?: listOfNotNull(report.copyWarning, summary(context, report)).joinToString(" · ")
+        // Stopped by the day's limit and going on by itself: said with the result, so nobody wonders whether to do something.
+        val goesOn = com.xlollx.songport.sync.DailyResume.active(store.data, report.jobId)?.takeIf { report.dailyStop != null }
+            ?.let { context.getString(R.string.resume_line, com.xlollx.songport.ui.nextRunShort(context, it.at)) }
+        val text = (rich?.let { listOfNotNull(it.countsLine.ifEmpty { null }, it.detail).joinToString(" · ").ifEmpty { it.route } }
+            ?: listOfNotNull(report.copyWarning, summary(context, report)).joinToString(" · ")) + goesOn?.let { "\n$it" }.orEmpty()
         val title = rich?.let { "${it.icon} ${it.title}" } ?: context.getString(R.string.notif_sync_title, report.jobName)
         val entry = remember(context, com.xlollx.songport.notify.Notify.runKind(report), title, text, target)
         if (!canPost(context)) return
@@ -511,7 +514,7 @@ object Notifications {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(rich?.lines?.joinToString("\n") ?: text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(rich?.lines?.plus(listOfNotNull(goesOn))?.joinToString("\n") ?: text))
             .setContentIntent(pi)
             .setAutoCancel(true)
             .setGroup(RESULTS_GROUP)

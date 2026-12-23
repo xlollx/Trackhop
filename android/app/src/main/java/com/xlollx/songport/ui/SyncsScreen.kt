@@ -202,6 +202,7 @@ import androidx.compose.material.icons.outlined.Delete
 import com.xlollx.songport.R
 import com.xlollx.songport.data.StoreData
 import androidx.compose.material.icons.filled.Favorite
+import com.xlollx.songport.sync.DailyResume
 import com.xlollx.songport.sync.ScheduleOffer
 import com.xlollx.songport.sync.SupportPrompt
 import com.xlollx.songport.data.Store
@@ -590,9 +591,9 @@ fun SyncsScreen(
                 // On already (alone): a second tap takes it off again.
                 val summaryShown = summary.filter.isNotEmpty() && filter == SyncFilter(statuses = summary.filter)
                 // When the next sync runs by itself, for the subtitle ("4 syncs · next run 19:00").
-                val nextAt = remember(data.syncs, runningIds) {
+                val nextAt = remember(data.syncs, data.dailyResume, runningIds) {
                     val now = System.currentTimeMillis()
-                    data.syncs.filter { it.enabled && it.id !in runningIds }.mapNotNull { com.xlollx.songport.sync.Timing.nextRun(it, now) }.filter { it > now }.minOrNull()
+                    data.syncs.filter { it.enabled && it.id !in runningIds }.mapNotNull { DailyResume.nextRun(data, it, now) }.filter { it > now }.minOrNull()
                 }
                 val counts = remember(data.syncs, data.reports, runningIds, standsFor) { SyncFilter.counts(data.syncs, data.reports, runningIds, standsFor) }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -926,7 +927,7 @@ fun SyncsScreen(
 }
 
 /** What a sync card's pill says. */
-internal enum class CardStatus { RUNNING, PAUSING, PAUSED, DISABLED, NEVER, ERROR, HELD_BACK, INCOMPLETE, NOT_ADDED, NOT_FOUND, TO_CHECK, EMPTY_SOURCE, OK, OFFLINE }
+internal enum class CardStatus { RUNNING, PAUSING, PAUSED, DISABLED, NEVER, ERROR, HELD_BACK, INCOMPLETE, NOT_ADDED, NOT_FOUND, TO_CHECK, EMPTY_SOURCE, OK, OFFLINE, GOES_ON }
 
 /**
  * The pill for a card, the most important first. Removals on hold come before "Not found: N": a few
@@ -934,7 +935,7 @@ internal enum class CardStatus { RUNNING, PAUSING, PAUSED, DISABLED, NEVER, ERRO
  * A running sync says where it stands ([run]): "Pausing" while its step finishes, "Paused" once the
  * engine waits; a stop in progress still reads as running, the card's text says it is stopping.
  */
-internal fun cardStatus(isRunning: Boolean, enabled: Boolean, report: SyncReport?, run: SyncState.Run? = null, radio: Boolean = false): CardStatus = when {
+internal fun cardStatus(isRunning: Boolean, enabled: Boolean, report: SyncReport?, run: SyncState.Run? = null, radio: Boolean = false, goesOn: Boolean = false): CardStatus = when {
     isRunning && run == SyncState.Run.PAUSED -> CardStatus.PAUSED
     isRunning && run == SyncState.Run.PAUSING -> CardStatus.PAUSING
     isRunning -> CardStatus.RUNNING
@@ -942,6 +943,8 @@ internal fun cardStatus(isRunning: Boolean, enabled: Boolean, report: SyncReport
     report == null -> CardStatus.NEVER
     // Stopped because the internet went away: not a failure of the sync, and it runs again by itself.
     !report.ok && report.offline -> CardStatus.OFFLINE
+    // Stopped by the day's limit, and it goes on by itself when that renews (DailyResume, [goesOn]).
+    goesOn && report.heldBack == 0 && (report.dailyStop != null || report.ok && report.unfinished) -> CardStatus.GOES_ON
     !report.ok -> CardStatus.ERROR
     report.heldBack > 0 -> CardStatus.HELD_BACK
     report.searchInterrupted -> CardStatus.INCOMPLETE
@@ -1274,6 +1277,7 @@ private fun groupStatusInfo(g: GroupCard, run: SyncState.Run?, onPreview: (SyncJ
         CardStatus.NEVER -> CardStatusInfo(text, Tone.Neutral, null)
         CardStatus.ERROR -> CardStatusInfo(text, Tone.Error, Icons.Filled.Warning, onClick = onOpen)
         CardStatus.OFFLINE -> CardStatusInfo(text, Tone.Neutral, Icons.Filled.CloudOff)
+        CardStatus.GOES_ON -> CardStatusInfo(text, Tone.Neutral, Icons.Filled.Schedule)
         CardStatus.HELD_BACK -> CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning) { if (one != null) onPreview(one.job) else onOpen() }
         CardStatus.INCOMPLETE, CardStatus.NOT_ADDED -> CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning, onClick = onOpen)
         CardStatus.NOT_FOUND -> {
@@ -1353,7 +1357,9 @@ private fun statusInfo(
             stringResource(R.string.pill_preview_n, p.done, p.total) else stringResource(R.string.pill_preview)
         CardStatusInfo(text, Tone.Accent, Icons.Filled.Visibility, live = true, onClick = { onPreview(job) })
     } else CardStatusInfo(stringResource(R.string.pill_preview_ready), Tone.Accent, Icons.Filled.Visibility, onClick = { onPreview(job) })
-    return when (cardStatus(run != null, job.enabled, report, run, radio = job.radio != null)) {
+    val goesOn = DailyResume.active(Store.get(LocalContext.current).state.collectAsState().value, job.id) != null
+    return when (cardStatus(run != null, job.enabled, report, run, radio = job.radio != null, goesOn = goesOn)) {
+        CardStatus.GOES_ON -> CardStatusInfo(stringResource(R.string.resume_pill), Tone.Accent, Icons.Filled.Schedule)
         CardStatus.RUNNING -> CardStatusInfo(stringResource(R.string.pill_running), Tone.Accent, Icons.Filled.Sync, live = true)
         CardStatus.PAUSING -> CardStatusInfo(stringResource(R.string.pill_pausing), Tone.Accent, Icons.Filled.Pause)
         CardStatus.PAUSED -> CardStatusInfo(stringResource(R.string.sync_paused), Tone.Warning, Icons.Filled.Pause)
@@ -1665,6 +1671,7 @@ private fun JobCard(
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
+            if (run == null) DailyResumeNote(data, if (group != null) com.xlollx.songport.shared.Nway.jobsOf(data, group.group.id) else listOf(job))
             // Brani da sistemare a mano: raggiungibili appena la ricerca e' finita, anche mentre la
             // sync sta ancora aggiungendo, e dopo, finche' ne restano. A small card leads there from
             // its "not found" state instead.
@@ -1735,6 +1742,27 @@ private fun JobCard(
             }
         }
     }
+}
+
+/**
+ * On the card of a sync the day's limit stopped (sync/DailyResume): that it goes on by itself and when, with the way
+ * to say no; or, for one that does not, the way to let it. [jobs]: the one sync, or those of a multi sync.
+ */
+@Composable
+private fun DailyResumeNote(data: StoreData, jobs: List<SyncJob>) {
+    val states = jobs.mapNotNull { j -> DailyResume.state(data, j)?.let { j.id to it } }
+    if (states.isEmpty()) return
+    val ctx = LocalContext.current
+    val going = states.filter { it.second.on }
+    Spacer(Modifier.height(8.dp))
+    Text(
+        if (going.isNotEmpty()) stringResource(R.string.resume_line, nextRunShort(ctx, going.minOf { it.second.at })) else stringResource(R.string.resume_off_line),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    TextButton(
+        onClick = { com.xlollx.songport.sync.Scheduler.setResume(ctx, (going.ifEmpty { states }).map { it.first }, on = going.isEmpty()) },
+        modifier = Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 0.dp),
+    ) { Text(stringResource(if (going.isNotEmpty()) R.string.resume_stop else R.string.resume_on)) }
 }
 
 /** The run button of a small or medium card: the sync's colour as a gradient on a tonal disc. */
@@ -2027,7 +2055,7 @@ private fun JobTile(
                 }
                 // When it runs next, in short: only for a sync that runs by itself.
                 // Already due (late, about to start): nothing to say.
-                val next = remember(job, isRunning) { if (isRunning) null else System.currentTimeMillis().let { now -> com.xlollx.songport.sync.Timing.nextRun(job, now)?.takeIf { it > now } } }
+                val next = remember(job, data.dailyResume, isRunning) { if (isRunning) null else System.currentTimeMillis().let { now -> DailyResume.nextRun(data, job, now)?.takeIf { it > now } } }
                 // One line kept for every tile, so the tiles of a row are as tall as each other:
                 // the progress while it runs, else when it runs next, else nothing.
                 Spacer(Modifier.height(4.dp))
@@ -2063,7 +2091,7 @@ private fun JobTile(
 }
 
 /** When a sync runs next, short: the time today, else the day and the time ("Sat 09:00"). */
-private fun nextRunShort(ctx: android.content.Context, at: Long): String {
+internal fun nextRunShort(ctx: android.content.Context, at: Long): String {
     val today = DateUtils.isToday(at)
     return DateUtils.formatDateTime(
         ctx, at,
@@ -3766,6 +3794,7 @@ private fun ScheduleOfferCard(job: SyncJob, onMessage: (String) -> Unit) {
         val outcome = ManyChange.apply(ctx) { ScheduleOffer.accepted(it, job.id, every, weekday) }
         onMessage(ManyChange.problem(ctx, outcome) ?: ctx.getString(R.string.schedule_offer_done, timing))
     }
+    val goesOn = DailyResume.active(store.state.collectAsState().value, job.id) != null
     // A neutral card, the choices as filled buttons: a tonal button would be the card's own colour on a tinted one.
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -3779,7 +3808,7 @@ private fun ScheduleOfferCard(job: SyncJob, onMessage: (String) -> Unit) {
                 )
             }
             Text(
-                stringResource(R.string.schedule_offer_body, job.name.ifBlank { job.source.playlistName }),
+                stringResource(if (goesOn) R.string.schedule_offer_body_resume else R.string.schedule_offer_body, job.name.ifBlank { job.source.playlistName }),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(4.dp)) {
