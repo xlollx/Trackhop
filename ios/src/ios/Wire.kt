@@ -70,7 +70,7 @@ internal val wire: Wire = object : Wire {
         if (dispatch_semaphore_wait(done, until) != 0L) { task.cancel(); throw java.io.InterruptedIOException("timeout") }
         error?.let { e ->
             Sockets.forget(url.host, url.port)
-            throw if (e.domain == NSURLErrorDomain) failure(e.code, e.localizedDescription) else java.io.IOException(e.localizedDescription)
+            throw if (e.domain == NSURLErrorDomain) failure(e.code, url.host) else java.io.IOException(e.localizedDescription)
         }
         val http = answer as? NSHTTPURLResponse ?: throw java.net.ProtocolException("not an http answer")
         val headers = Headers.Builder()

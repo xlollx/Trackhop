@@ -157,15 +157,20 @@ object Sockets {
     fun forget(host: String, port: Int) { answered.remove("$host:$port") }
 }
 
-/** An error of NSURLSession (NSURLErrorDomain) as the exception OkHttp has for it. Here, not in src/ios, so that Linux can test it. */
-fun failure(code: Long, text: String): IOException = when (code) {
+/**
+ * An error of NSURLSession (NSURLErrorDomain) on [host] as the exception OkHttp has for it, with OkHttp's own words: the
+ * engine reads them too ([com.xlollx.songport.net.NetError]), and the system's are in the phone's language. Here, not in
+ * src/ios, so that Linux can test it.
+ */
+fun failure(code: Long, host: String): IOException = when (code) {
     -1001L -> java.net.SocketTimeoutException("timeout") // Not known whether anything was sent: never "connect …".
-    -1003L, -1006L -> java.net.UnknownHostException(text)
-    -1009L, -1018L, -1019L, -1020L -> java.net.UnknownHostException(text) // No network at all: on Android the name does not resolve.
-    -1004L -> java.net.ConnectException(text)
-    -1005L -> java.net.SocketException(text)
-    -1007L, -1010L -> java.net.ProtocolException(text)
-    -1200L, -1201L, -1202L, -1203L, -1204L, -1205L, -1206L -> javax.net.ssl.SSLHandshakeException(text)
+    -1003L, -1006L -> java.net.UnknownHostException("Unable to resolve host \"$host\"")
+    // No network at all: on Android the name does not resolve.
+    -1009L, -1018L, -1019L, -1020L -> java.net.UnknownHostException("Unable to resolve host \"$host\": no internet connection")
+    -1004L -> java.net.ConnectException("Failed to connect to $host")
+    -1005L -> IOException("unexpected end of stream on $host")
+    -1007L, -1010L -> java.net.ProtocolException("Too many redirects")
+    -1200L, -1201L, -1202L, -1203L, -1204L, -1205L, -1206L -> javax.net.ssl.SSLHandshakeException("the secure connection to $host failed ($code)")
     -1022L -> java.net.ProtocolException("the app may not use http here (App Transport Security)")
-    else -> IOException("$text ($code)")
+    else -> IOException("the request to $host failed ($code)")
 }

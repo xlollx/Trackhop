@@ -2,6 +2,7 @@ package com.xlollx.songport.ios.prova
 
 import com.xlollx.songport.ios.Sockets
 import com.xlollx.songport.ios.failure
+import com.xlollx.songport.net.NetError
 import com.xlollx.songport.net.ServerAddresses
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
@@ -72,6 +73,9 @@ class WireTest {
     @Test fun theSystemsErrorsAreTheOnesTheEngineKnows() {
         val nothingSent = mapOf(-1003L to true, -1004L to true, -1006L to true, -1009L to true, -1200L to true, -1202L to true, -1001L to false, -1005L to false, -999L to false, -1022L to false)
         for ((code, yes) in nothingSent) assertEquals(yes, ServerAddresses.unreachable(failure(code, "x")), "$code")
+        assertEquals(NetError.Kind.TIMEOUT, NetError.kind(failure(-1001, "x")))
+        assertEquals(NetError.Kind.OFFLINE, NetError.kind(failure(-1009, "x")))
+        assertEquals(NetError.Kind.UNREACHABLE, NetError.kind(failure(-1004, "x")))
         assertEquals(ServerAddresses.Why.TIMEOUT, ServerAddresses.whyOf(failure(-1001, "x")))
         assertEquals(ServerAddresses.Why.REFUSED, ServerAddresses.whyOf(failure(-1004, "x")))
     }

@@ -49,9 +49,10 @@ class DiskTest {
             while (true) { store.upsertJob(job(n++ % 60)); store.flush() }
         }
         var n = 0
+        val texts = List(10) { i -> ByteArray(3_000_000) { ('0' + i).code.toByte() } } // Ready: nearly all its time goes in writing.
         while (true) {
-            val text = "${n % 10}".repeat(3_000_000); n++
-            if (how == "whole") AtomicFiles.write(File(dir, "f"), text) else File(dir, "f").writeText(text)
+            val text = texts[n++ % texts.size]
+            if (how == "whole") AtomicFiles.write(File(dir, "f"), text) else java.io.FileOutputStream(File(dir, "f")).use { it.write(text) }
         }
     }
 
