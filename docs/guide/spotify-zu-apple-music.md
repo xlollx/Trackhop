@@ -19,7 +19,8 @@ einem Android-Smartphone: kostenlos, Open Source, ohne Trackhop-Konto und ohne B
 - Ein Apple-Music-Abo und ein Spotify-Konto.
   Ein kostenloses Spotify-Konto reicht in der Android-App: von GitHub oder F-Droid ohne Weiteres, von
   Google Play oder AppGallery zusammen mit der kostenlosen [Trackhop Bridge](google-play-version). Sonst
-  brauchst du einen eigenen Spotify-Schlüssel, den Spotify nur Premium-Konten gibt.
+  brauchst du einen eigenen Spotify-Schlüssel, den Spotify nur Premium-Konten gibt. Mit einem eigenen
+  Schlüssel zeigt Spotify Trackhop nur die Playlists, die du erstellt hast oder an denen du mitarbeitest.
 
 ## Schritt für Schritt
 
@@ -33,8 +34,8 @@ einem Android-Smartphone: kostenlos, Open Source, ohne Trackhop-Konto und ohne B
 ## Gut zu wissen
 
 - Titel werden anhand des ISRC-Codes der Aufnahme abgeglichen, sofern Apple Music diesen hat, danach anhand
-  von Titel, Interpret und Dauer: Es wird nichts auf Verdacht hinzugefügt, und nicht gefundene Titel bleiben
-  mit Vorschlägen in der Prüfung.
+  von Titel, Interpret und Dauer. Auch ein unsicherer Treffer kann hinzugefügt werden: Er steht danach in
+  der Prüfung, ebenso wie nicht gefundene Titel, mit Vorschlägen.
 - Wenn du dich mit der Apple-ID anmeldest, entfernt ein Sync zu Apple Music auch die Songs, die nicht mehr in
   der Spotify-Playlist sind. Mit einem Developer-Token ist das nicht möglich: Über Apples API können Apps Songs
   zu einer Playlist hinzufügen, aber nicht daraus entfernen. Deshalb fügt der Sync neue Songs hinzu und weist
@@ -42,6 +43,6 @@ einem Android-Smartphone: kostenlos, Open Source, ohne Trackhop-Konto und ohne B
 - Apple Music ist nur über das Smartphone erreichbar: Bei [Trackhop Desktop](desktop) und [Docker](docker) ist
   keine Anmeldung möglich.
 
-[Erste Schritte](getting-started) · [Apple Music zu Spotify](apple-music-to-spotify) · [Alle Anleitungen](./)
+[Erste Schritte](erste-schritte) · [Apple Music zu Spotify](apple-music-zu-spotify) · [Alle Anleitungen](./)
 
 {% include related-transfers.html %}

@@ -50,9 +50,10 @@ informacje znajdziesz na jej stronie.
 3. **Synchronizacje → Nowa synchronizacja**: wybierz playlistę źródłową i docelową, a następnie określ,
    jak często ma działać synchronizacja. Jeśli chcesz przenieść całą bibliotekę naraz: **Narzędzia → Przenieś wiele playlist**.
    Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w **Playlists**, zaznacz
-   playlisty i kliknij **Copy**.
+   playlisty, wybierz serwis docelowy i kliknij **Copy**.
+   Dla polubionych utworów, albumów i wykonawców utwórz osobne synchronizacje, jeśli oba serwisy na to pozwalają (Apple Music nie przyjmuje wykonawców).
 4. Sprawdź **listę do weryfikacji** z kilkoma utworami, których nie ma w serwisie docelowym: Trackhop
-   zaproponuje zamienniki i nigdy nie doda niczego losowo.
+   zaproponuje zamienniki. Są tam też niepewne dopasowania, które dodał: sprawdź je.
 
 Przewodniki krok po kroku: [Z Spotify do YouTube Music](spotify-to-youtube-music) ·
 [Z Apple Music do Spotify](apple-music-to-spotify) · [Z Spotify do TIDAL](spotify-to-tidal) ·

@@ -50,9 +50,8 @@ ayrıntılar için sitesini kontrol edin.
    senkronizasyonun ne sıklıkta çalışacağını belirleyin. Aynı anda birden çok çalma listesi için:
    **Araçlar → Birden çok çalma listesi aktar**.
    Bu seçenek Android uygulamasındadır; Desktop ve Docker'da servisi **Playlists** bölümünde açın,
-   listeleri işaretleyin ve **Copy** düğmesine basın.
-4. Hedefde bulunamayan birkaç parça için **İncele** ekranını kontrol edin: Trackhop alternatifler önerir ve
-   asla rastgele bir parça eklemez.
+   listeleri işaretleyin, hedefi seçin ve **Copy** düğmesine basın.
+4. Hedefde bulunamayan birkaç parça için **İncele** ekranını kontrol edin: Trackhop alternatifler önerir. Eklediği belirsiz eşleşmeler de orada görünür: onlara da göz atın.
 
 Adım adım rehberler: [Spotify'dan YouTube Music'e](spotify-to-youtube-music) ·
 [Apple Music'ten Spotify'a](apple-music-to-spotify) · [Spotify'dan TIDAL'e](spotify-to-tidal) ·

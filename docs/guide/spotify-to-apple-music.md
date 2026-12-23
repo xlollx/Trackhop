@@ -17,7 +17,8 @@ source, no Trackhop account and no limit on the number of tracks.
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
 - An Apple Music subscription and a Spotify account. A free one is enough in the Android app: from GitHub or
   F-Droid as it is, from Google Play or AppGallery with the free [Trackhop Bridge](google-play-version) added.
-  Otherwise you need a Spotify key of your own, which Spotify gives only to Premium accounts.
+  Otherwise you need a Spotify key of your own, which Spotify gives only to Premium accounts. With a key of
+  your own, Trackhop can only read the playlists you made or collaborate on.
 
 ## Step by step
 
@@ -31,8 +32,8 @@ source, no Trackhop account and no limit on the number of tracks.
 ## Good to know
 
 - Tracks are matched by the recording's ISRC code where Apple Music has it, then by title, artist
-  and duration: nothing is added by guesswork, and what was not found stays in the review with
-  suggestions.
+  and duration. A doubtful match may be added too: it is then listed in the review, and so are
+  the songs that were not found, with suggestions.
 - With the Apple ID sign-in, a sync towards Apple Music also removes the songs that left the Spotify
   playlist. With a developer token it cannot: Apple's API lets apps add to a playlist but not remove
   from it, so the sync adds new songs and says so in its report when a song left.

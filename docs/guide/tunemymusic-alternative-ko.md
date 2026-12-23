@@ -40,8 +40,8 @@ TuneMyMusic 항목은 2026년 10월 기준 TuneMyMusic 웹사이트를 바탕으
 1. Android에 [Trackhop](getting-started)을 설치하거나 컴퓨터에 [Trackhop Desktop](desktop)을 설치하세요.
 2. **계정**에서 두 서비스를 연결하세요.
 3. **동기화 → 새 동기화**에서 원본 플레이리스트와 대상을 선택하고 실행 주기를 정하세요. 여러 플레이리스트를 한 번에 옮기려면 **도구 → 여러 플레이리스트 전송**을 사용하세요.
-   이 기능은 Android 앱에 있습니다. Desktop과 Docker에서는 **Playlists**에서 서비스를 열고 플레이리스트를 선택한 뒤 **Copy**를 누르세요.
-4. 대상 서비스에 없는 몇 곡은 **검토** 화면에서 확인하세요. Trackhop이 대체 곡을 제안하며, 임의로 아무 곡이나 추가하지는 않습니다.
+   이 기능은 Android 앱에 있습니다. Desktop과 Docker에서는 **Playlists**에서 서비스를 열고 플레이리스트와 복사할 대상을 선택한 뒤 **Copy**를 누르세요.
+4. 대상 서비스에 없는 몇 곡은 **검토** 화면에서 확인하세요. Trackhop이 대체 곡을 제안합니다. 추가된 곡 중 매칭이 불확실한 곡도 여기에 표시되니 함께 확인하세요.
 
 단계별 가이드: [Spotify에서 YouTube Music으로](spotify-to-youtube-music) ·
 [Apple Music에서 Spotify로](apple-music-to-spotify) · [Spotify에서 TIDAL로](spotify-to-tidal) ·

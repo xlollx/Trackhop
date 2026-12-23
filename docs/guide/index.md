@@ -130,13 +130,31 @@ description (architecture, matching, services and their limits) stays in the
 - [Spotify's "Import your music" vs Trackhop](spotify-import-alternative): what the built-in tools do not do.
 
 **In other languages**
-- [Français](transferer-playlists) · [Deutsch](playlists-uebertragen) · [Polski](przenoszenie-playlist) · [Русский](perenos-pleylistov) · [Türkçe](calma-listesi-aktarma) · [日本語](playlist-transfer-ja) · [한국어](playlist-transfer-ko) · [中文](playlist-transfer-zh)
+- [Polski](przenoszenie-playlist) · [Русский](perenos-pleylistov) · [Türkçe](calma-listesi-aktarma) · [日本語](playlist-transfer-ja) · [한국어](playlist-transfer-ko) · [中文](playlist-transfer-zh)
+
+**Auf Deutsch**
+- [Playlists zwischen Spotify, YouTube Music, Apple Music und Deezer übertragen](playlists-uebertragen), kostenlos und synchron.
+- [Spotify zu TIDAL](spotify-zu-tidal), [Spotify zu Amazon Music](spotify-zu-amazon-music) und [YouTube Music zu Spotify](youtube-music-zu-spotify), auch Lieblingssongs, Alben und Künstler.
+- [Spotify-Playlists in Navidrome, Jellyfin oder Plex](spotify-playlists-navidrome-jellyfin-plex), aus deinen eigenen Dateien.
+- [Spotify-Songs ausgegraut oder verschwunden](spotify-songs-ausgegraut): was hilft.
+
+**En français**
+- [Transférer des playlists entre Spotify, YouTube Music, Apple Music et Deezer](transferer-playlists), gratuitement et synchronisées.
+- [Spotify vers TIDAL](transferer-spotify-tidal), [Spotify vers Amazon Music](transferer-spotify-amazon-music) et [YouTube Music vers Spotify](transferer-youtube-music-spotify), titres likés, albums et artistes compris.
+- [Playlists Spotify sur Navidrome, Jellyfin ou Plex](playlists-spotify-sur-navidrome-jellyfin-plex), avec les fichiers que tu as déjà.
+- [Titres grisés ou disparus sur Spotify](titres-grises-spotify) : que faire.
 
 **En español**
 - [Transferir playlists entre Spotify, YouTube Music, Apple Music y Deezer](transferir-playlists), gratis y sincronizadas.
+- [De Spotify a TIDAL](pasar-spotify-a-tidal), [de Spotify a Amazon Music](pasar-spotify-a-amazon-music) y [de YouTube Music a Spotify](pasar-youtube-music-a-spotify), también las canciones que te gustan, los álbumes y los artistas.
+- [Playlists de Spotify en Navidrome, Jellyfin o Plex](playlists-de-spotify-en-navidrome-jellyfin-plex), con los archivos que ya tienes.
+- [Canciones en gris o desaparecidas en Spotify](canciones-en-gris-spotify): qué hacer.
 
 **Em português**
 - [Transferir playlists entre Spotify, YouTube Music, Apple Music e Deezer](transferir-playlist), grátis e sincronizadas.
+- [Do Spotify para o TIDAL](transferir-spotify-tidal), [do Spotify para o Amazon Music](transferir-spotify-amazon-music) e [do YouTube Music para o Spotify](transferir-youtube-music-spotify), com músicas curtidas, álbuns e artistas.
+- [Playlists do Spotify no Navidrome, Jellyfin ou Plex](playlists-do-spotify-no-navidrome-jellyfin-plex), com os arquivos que você já tem.
+- [Músicas indisponíveis ou que sumiram do Spotify](musicas-indisponiveis-spotify): o que fazer.
 
 **In italiano**
 - [Trasferire playlist tra Spotify, YouTube Music, Apple Music e Amazon Music](trasferire-playlist), gratis e sincronizzate.

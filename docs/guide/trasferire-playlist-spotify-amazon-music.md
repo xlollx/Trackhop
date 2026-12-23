@@ -10,7 +10,7 @@ questions:
   - q: "Passano su Amazon Music anche album salvati e artisti seguiti?"
     a: "Sì, ognuno con la sua sync: Album salvati verso Album salvati, Artisti seguiti verso Artisti seguiti. Quello che Amazon Music non ha viene elencato alla fine."
   - q: "Funziona con Trackhop preso da Google Play, o sul computer?"
-    a: "Trackhop di Google Play o AppGallery da solo non ha Amazon Music: serve l'app separata Trackhop Bridge, 1.15.6 o successiva per i brani preferiti. Desktop e Docker non possono accedere ad Amazon Music."
+    a: "Trackhop di Google Play o AppGallery da solo non ha Amazon Music: serve l'app separata Trackhop Bridge, dalla 1.11.0 per album e artisti e dalla 1.15.6 per i brani preferiti. Desktop e Docker non possono accedere ad Amazon Music."
 ---
 
 # Da Spotify ad Amazon Music: playlist, preferiti, album e artisti
@@ -28,7 +28,7 @@ player. L'app lo dice prima del primo accesso.
 | Versione | Amazon Music |
 |---|---|
 | Android, da [GitHub](https://github.com/xlollx/Trackhop/releases/latest) o [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Già dentro. Brani preferiti dalla 2.4.6; F-Droid pubblica le versioni nuove più tardi, quindi controlla quale c'è |
-| Android, da Google Play o AppGallery | Non nell'app: solo con [Trackhop Bridge](google-play-version), un'app a parte, 1.15.6 o successiva per i brani preferiti |
+| Android, da Google Play o AppGallery | Non nell'app: solo con [Trackhop Bridge](google-play-version), un'app a parte, dalla 1.11.0 per album e artisti e dalla 1.15.6 per i brani preferiti |
 | Desktop e Docker | Non disponibile |
 
 Servono anche il tuo account Spotify e un account Amazon Music (Prime o Unlimited). Amazon ha lasciato pochi

@@ -47,6 +47,6 @@ keinen Zugriff auf Apple Music.)
 Von Spotify zu Apple Music funktioniert genauso, ebenso wie mit YouTube Music, TIDAL, Deezer, Amazon Music und
 deinem eigenen Navidrome-, Jellyfin- oder Plex-Server: von jeder Quelle zu jedem Ziel.
 
-[Erste Schritte](getting-started) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
+[Erste Schritte](erste-schritte) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
 
 {% include related-transfers.html %}

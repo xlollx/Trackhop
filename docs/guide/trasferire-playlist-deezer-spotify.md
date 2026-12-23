@@ -26,7 +26,7 @@ Trackhop copia le playlist e i brani preferiti del tuo account Deezer su Spotify
 2. **Collega Spotify**.
 3. *Sync → Nuova sync*: come origine scegli *Deezer* e una playlist (oppure *Brani preferiti*, cioè i tuoi brani preferiti), come destinazione *Spotify* e
    *Crea una nuova playlist*. Per trasferire più playlist alla volta: *Strumenti → Trasferisci molte playlist*.
-   È nell'app Android; su Desktop e Docker apri il servizio in *Playlists*, spunta le playlist e premi
+   È nell'app Android; su Desktop e Docker apri il servizio in *Playlists*, spunta le playlist, scegli dove copiarle e premi
    *Copy*.
 4. Apri **Anteprima**, avvia la sincronizzazione e controlla **Rivedi** per i brani che richiedono una scelta.
 
@@ -36,8 +36,8 @@ Trackhop copia le playlist e i brani preferiti del tuo account Deezer su Spotify
   l'accesso; in seguito puoi cambiarlo da *Account → ⋮ → Profilo Deezer*).
 - Tramite l'API ufficiale di Deezer (solo per chi dispone già di un ID app: Trackhop non ne ha uno proprio e Deezer non
   ne rilascia più di nuovi), le playlist non includono i codici ISRC, quindi i brani vengono abbinati in base a titolo,
-  artista, album e durata; l'accesso rapido legge anche i codici ISRC. Gli abbinamenti dubbi vengono messi tra quelli da
-  rivedere e non vengono mai aggiunti a casaccio.
+  artista, album e durata; l'accesso rapido legge anche i codici ISRC. Un abbinamento incerto può essere aggiunto: lo
+  trovi poi nella revisione, da controllare.
 - Per sincronizzare una playlist pubblica di Deezer basta il suo link: non devi accedere a Deezer.
 - La stessa procedura funziona anche con YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin e
   Plex come destinazione.

@@ -28,15 +28,15 @@ gira sul tuo telefono o sul tuo computer.
 2. **Una playlist:** *Sync → Nuova sync*, sorgente (per esempio *Spotify* e la playlist, o *Brani
    preferiti*), destinazione (per esempio *YouTube Music*) e *crea una nuova playlist*.
 3. **Tante playlist insieme:** *Strumenti → Trasferisci molte playlist*.
-   È nell'app Android; su Desktop e Docker apri il servizio in *Playlists*, spunta le playlist e premi
+   È nell'app Android; su Desktop e Docker apri il servizio in *Playlists*, spunta le playlist, scegli dove copiarle e premi
    *Copy*.
 4. **Controlla l'anteprima**, avvia, e guarda la **revisione** per i pochi brani da scegliere a mano.
 
 ## Buono a sapersi
 
 - I brani si abbinano con il codice ISRC dove entrambi i servizi lo hanno, poi con titolo, artista e
-  durata: niente viene aggiunto a caso, e quello che non si trova resta nella revisione con dei
-  suggerimenti.
+  durata. Anche un abbinamento incerto può essere aggiunto: lo trovi poi nella revisione,
+  insieme a quello che non è stato trovato, con dei suggerimenti.
 - Una sync programmata tiene aggiornata la copia quando la playlist originale cambia; *Rispecchia
   le rimozioni* segue anche le cancellazioni.
 - Funziona anche verso i tuoi server: [Navidrome, Jellyfin e Plex](playlist-spotify-navidrome-jellyfin-plex).

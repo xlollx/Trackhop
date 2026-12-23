@@ -33,6 +33,9 @@ account Trackhop da creare.
 | Android, da Google Play o AppGallery | Con [Trackhop Bridge](google-play-version), gratuito: accedi sulla pagina di Spotify, niente chiave. Senza: una tua chiave Spotify, da un account Premium | Una tua chiave gratuita |
 | [Desktop](desktop) (Windows, macOS, Linux) e [Docker](docker) | Una tua chiave Spotify, da un account Premium | Una tua chiave gratuita |
 
+Con una tua chiave, Spotify mostra a Trackhop solo le playlist che hai creato o a cui collabori. Per le altre, copia prima
+i brani in una tua playlist.
+
 L'accesso senza chiave passa dal player web di Spotify, non dalla sua interfaccia ufficiale: può smettere di
 funzionare quando Spotify cambia il player. TIDAL si raggiunge dalla sua interfaccia ufficiale in ogni versione.
 
@@ -43,13 +46,12 @@ funzionare quando Spotify cambia il player. TIDAL si raggiunge dalla sua interfa
    una chiave nuova TIDAL li lascia spenti, e senza di loro rifiuta le playlist o la raccolta.
 3. Apri *Strumenti → Trasferisci molte playlist*, con Spotify da una parte e TIDAL dall'altra. Spunta le
    playlist che vuoi e, in cima all'elenco, *Brani preferiti*, *Album salvati* e *Artisti seguiti*.
-4. Avvia. Le playlist vengono copiate una dopo l'altra, ciascuna in una nuova playlist TIDAL con lo stesso
-   nome. Brani preferiti, album e artisti vanno al loro posto nella tua raccolta TIDAL.
+4. Avvia. Le playlist vengono copiate una dopo l'altra, ciascuna in una nuova playlist TIDAL con lo stesso nome. Se una playlist ha già una sync tra i due servizi, si riusa quella, con le sue impostazioni. Brani preferiti, album e artisti vanno al loro posto nella tua raccolta TIDAL.
 5. Apri la **revisione**: lì trovi, con dei suggerimenti, i brani che TIDAL non ha e quelli su cui Trackhop
    non era sicuro. La tua scelta viene ricordata.
 
 *Trasferisci molte playlist* è nell'app Android. Su Desktop e Docker apri Spotify in *Playlists*, spunta le
-playlist e premi *Copy*; per brani preferiti, album e artisti serve una sync ciascuno. Anche per una sola playlist
+playlist, scegli TIDAL in *Copy the ticked playlists to* e premi *Copy*; per brani preferiti, album e artisti serve una sync ciascuno. Anche per una sola playlist
 crea una sync: *Nuova sync*, Spotify come origine, TIDAL come destinazione e una nuova playlist. L'**anteprima** mostra
 che cosa verrà aggiunto prima di scrivere qualsiasi cosa.
 
