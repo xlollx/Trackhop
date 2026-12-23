@@ -30,4 +30,18 @@
     <string name="plugins24_unchecked">Trackhop hat nicht geprüft, was es über sich sagt.</string>
     <string name="onboarding_plugins_title">Web-Plugins</string>
     <string name="onboarding_plugins_text">Playlists, Links und Suche aus Quellen im Web. Jedes fragt, bevor es etwas tut.</string>
+    <string name="soundcloud_label">SoundCloud (öffentliche Links)</string>
+    <string name="netease_label">NetEase Cloud Music (öffentliche Links)</string>
+    <string name="qqmusic_label">QQ Music (öffentliche Links)</string>
+    <string name="anghami_label">Anghami (öffentliche Links)</string>
+    <string name="jiosaavn_label">JioSaavn (öffentliche Links)</string>
+    <string name="gaana_label">Gaana (öffentliche Links)</string>
+    <string name="tunefind_label">Tunefind (Songs aus Serien, Filmen und Spielen)</string>
+    <string name="concerts_on_vivaticket">Tickets bei Vivaticket</string>
+    <string name="concerts_on_ticketone">Tickets bei TicketOne</string>
+    <string name="concerts_on_spotify">Tickets über Spotify</string>
+    <string name="concerts_sources_unofficial">Die Vivaticket-Termine werden von der Website gelesen: Das kann jederzeit aufhören zu funktionieren.</string>
+    <string name="concerts_sources_ticketone">Die TicketOne-Termine werden von der Website gelesen, unsichtbar auf diesem Handy geöffnet: Das kann jederzeit aufhören zu funktionieren.</string>
+    <string name="concerts_sources_spotify">Die Spotify-Termine werden mit deiner Spotify-Anmeldung in Trackhop von den Künstlerseiten gelesen: Das kann jederzeit aufhören zu funktionieren.</string>
+    <string name="howto_alexa_body">Alexa hat keinen YouTube-Music-Skill, und YouTube Music bietet Alexa keinen Zugang: Das liegt bei den beiden Firmen, Trackhop kann es nicht ändern. Das funktioniert stattdessen.\n# Am besten: dieselbe Playlist bei einem Dienst, den Alexa abspielt\n• Alexa spielt Spotify, Amazon Music und in manchen Ländern Apple Music und Deezer. Das Land deines Echos entscheidet: Die Alexa-App listet sie unter Einstellungen › Musik &amp; Podcasts.\n• In Trackhop: Syncs › Neue Sync › Auf Alexa hören. Wähle die Playlist (oder deine Lieblingssongs), den Dienst und einen leicht sprechbaren Namen. Zuerst gibt es eine Vorschau.\n• Verbinde den Dienst in der Alexa-App einmal und mache ihn bei Bedarf zum Standard-Musikdienst.\n• Dann sag: „Alexa, spiele die Playlist &lt;Name&gt; auf Spotify.“\n# Ohne anderen Dienst: Bluetooth\n• Sag „Alexa, Bluetooth koppeln“ und wähle das Echo in der Bluetooth-Liste des Handys. Danach: „Alexa, verbinde mein Handy“.\n• Spiele in der YouTube-Music-App ab: Das Handy ist der Player, das Echo der Lautsprecher. Alexa kann meist nur die Lautstärke ändern; was spielt, bestimmst du am Handy.\n• Wenn du magst, kann eine Alexa-Routine das Koppeln starten oder die Lautstärke setzen.\n# Besser nicht\nTools, die Audio von YouTube herunterladen oder extrahieren, und Alexa-Skills, die für YouTube nach deinem Google-Login fragen, verstoßen gegen die Regeln von YouTube und können dein Konto gefährden. Trackhop nutzt sie nicht.</string>
 </resources>

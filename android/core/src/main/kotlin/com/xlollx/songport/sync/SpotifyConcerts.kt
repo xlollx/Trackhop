@@ -54,7 +54,7 @@ object SpotifyConcerts {
         val listed = try {
             read.dates(artist) ?: return emptyList()
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
-            env.log("concerts", "Spotify (unofficial): ${e.message ?: e.javaClass.simpleName}"); return null
+            env.log("concerts", "${Concerts.Source.SPOTIFY.inLog}: ${e.message ?: e.javaClass.simpleName}"); return null
         }
         val zs = zones(country)
         val events = ArrayList<Concerts.Event>()
@@ -74,7 +74,7 @@ object SpotifyConcerts {
                     read.details(d.uri)?.also { remember(env, it) }
                 } catch (e: CancellationException) { throw e } catch (e: Exception) {
                     // Spotify busy or the page changed: the dates placed so far are shown, the rest next time.
-                    env.log("concerts", "Spotify (unofficial), a concert's page: ${e.message ?: e.javaClass.simpleName}")
+                    env.log("concerts", "${Concerts.Source.SPOTIFY.inLog}, a concert's page: ${e.message ?: e.javaClass.simpleName}")
                     unplaced = true; null
                 }
             } ?: continue
