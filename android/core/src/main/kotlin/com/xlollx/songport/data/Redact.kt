@@ -459,7 +459,7 @@ object Redact {
 
     // ------------------------------------------------------------------ folders
 
-    private val pathRoot = Regex("""content://[\w.]+/|/storage/(?:emulated/\d+|[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}|self/primary)|/sdcard\b|/run/media/|/media/|/mnt/|/Volumes/|/volume\d+/|/(?:home|Users|users)/|(?<![A-Za-z0-9])[A-Za-z]:(?=\\|/[^/])|(?<![\\:\w])\\{2,4}(?=[\w.-]+\\)""")
+    private val pathRoot = Regex("""content://[\w.]+/|/storage/(?:emulated/\d+|[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}|self/primary)|/sdcard\b|/run/media/|/media/|/mnt/|/Volumes/|/volume\d+/|/(?:home|Users|users)/|(?<![A-Za-z0-9])[A-Za-z]:(?=\\|/[^/])|(?<![\\:\w])(?:\\){2,4}(?=[\w.-]+\\)""")
 
     /** Folder names every device has, or a program makes: they help, and say nothing of anybody. */
     private val FOLDERS = ("music musik musica música musique muzyka download downloads documents documenti dokumente documentos desktop pictures movies videos podcasts audiobooks " +
