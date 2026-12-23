@@ -43,7 +43,7 @@ findest du dort.
 
 ## Umstieg auf Trackhop
 
-1. Installiere [Trackhop](getting-started) auf Android oder [Trackhop Desktop](desktop) auf einem Computer.
+1. Installiere [Trackhop](erste-schritte) auf Android oder [Trackhop Desktop](desktop) auf einem Computer.
 2. Verbinde die beiden Dienste unter **Konten**.
 3. **Syncs → Neuer Sync**: Wähle die Quell-Playlist und das Ziel aus und lege dann fest, wie oft der Sync
    laufen soll. Für viele Playlists auf einmal: **Werkzeuge → Viele Playlists übertragen**.
@@ -52,8 +52,8 @@ findest du dort.
 4. In der **Überprüfung** siehst du die wenigen Titel, die es im Zieldienst nicht gibt: Trackhop schlägt
    Alternativen vor und fügt niemals etwas nach dem Zufallsprinzip hinzu.
 
-Schritt-für-Schritt-Anleitungen: [Von Spotify zu YouTube Music](spotify-to-youtube-music) ·
-[Von Apple Music zu Spotify](apple-music-to-spotify) · [Von Spotify zu TIDAL](spotify-zu-tidal) ·
+Schritt-für-Schritt-Anleitungen: [Von Spotify zu YouTube Music](spotify-zu-youtube-music) ·
+[Von Apple Music zu Spotify](apple-music-zu-spotify) · [Von Spotify zu TIDAL](spotify-zu-tidal) ·
 [Von Spotify zu Navidrome, Jellyfin oder Plex](spotify-playlists-navidrome-jellyfin-plex).
 
 ## Häufige Fragen
@@ -70,4 +70,4 @@ In Desktop und Docker brauchst du für Spotify einen eigenen Schlüssel, den Spo
 **Werden auch Lieblingssongs und Alben übertragen?** Neben Playlists können auch Lieblingssongs, gespeicherte
 Alben und Künstler, denen du folgst, als Quelle für einen Sync dienen.
 
-[Alle Anleitungen](./) · [Eine Alternative zu Soundiiz](soundiiz-alternative)
+[Alle Anleitungen](./) · [Eine Alternative zu Soundiiz](soundiiz-alternative-kostenlos)

@@ -42,6 +42,6 @@ einem Android-Smartphone: kostenlos, Open Source, ohne Trackhop-Konto und ohne B
 - Apple Music ist nur über das Smartphone erreichbar: Bei [Trackhop Desktop](desktop) und [Docker](docker) ist
   keine Anmeldung möglich.
 
-[Erste Schritte](getting-started) · [Apple Music zu Spotify](apple-music-to-spotify) · [Alle Anleitungen](./)
+[Erste Schritte](erste-schritte) · [Apple Music zu Spotify](apple-music-zu-spotify) · [Alle Anleitungen](./)
 
 {% include related-transfers.html %}

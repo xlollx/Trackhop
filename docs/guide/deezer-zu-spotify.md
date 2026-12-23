@@ -43,6 +43,6 @@ Kostenlos und Open Source, ohne Trackhop-Konto und ohne Begrenzung der Anzahl an
 - Auch eine Übertragung zu YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin und
   Plex funktioniert auf dieselbe Weise.
 
-[Erste Schritte](getting-started) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
+[Erste Schritte](erste-schritte) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
 
 {% include related-transfers.html %}

@@ -43,6 +43,6 @@ Gratuit et open source, sans compte Trackhop ni limite du nombre de titres.
 - La même méthode fonctionne vers YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin et
   Plex.
 
-[Premiers pas](getting-started) · [Dépannage](troubleshooting) · [Toutes les pages du guide](./)
+[Premiers pas](premiers-pas) · [Dépannage](troubleshooting) · [Toutes les pages du guide](./)
 
 {% include related-transfers.html %}

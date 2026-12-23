@@ -46,6 +46,6 @@ Trackhop et sans limite du nombre de titres.
 - Apple Music est accessible uniquement depuis le téléphone : [Trackhop Desktop](desktop) et
   [Docker](docker) ne permettent pas de s’y connecter.
 
-[Premiers pas](getting-started) · [D’Apple Music vers Spotify](apple-music-to-spotify) · [Toutes les pages du guide](./)
+[Premiers pas](premiers-pas) · [D’Apple Music vers Spotify](transferer-apple-music-spotify) · [Toutes les pages du guide](./)
 
 {% include related-transfers.html %}

@@ -46,6 +46,6 @@ cette fonction est donc réservée au téléphone : Trackhop Desktop et Docker n
 Spotify vers Apple Music fonctionne de la même façon, et vous pouvez également utiliser YouTube Music, TIDAL, Deezer,
 Amazon Music ou votre propre serveur Navidrome, Jellyfin ou Plex : n’importe quelle source vers n’importe quelle cible.
 
-[Premiers pas](getting-started) · [Dépannage](troubleshooting) · [Toutes les pages du guide](./)
+[Premiers pas](premiers-pas) · [Dépannage](troubleshooting) · [Toutes les pages du guide](./)
 
 {% include related-transfers.html %}

@@ -53,8 +53,8 @@ para conferir os detalhes atuais.
 4. Confira a **revisão** das poucas músicas sem correspondência certa no serviço de destino: o
    Trackhop sugere alternativas e nunca adiciona nada aleatoriamente.
 
-Guias passo a passo: [Do Spotify para o YouTube Music](spotify-to-youtube-music) ·
-[Do Apple Music para o Spotify](apple-music-to-spotify) · [Do Spotify para o TIDAL](transferir-spotify-tidal) ·
+Guias passo a passo: [Do Spotify para o YouTube Music](transferir-spotify-youtube-music) ·
+[Do Apple Music para o Spotify](transferir-apple-music-spotify) · [Do Spotify para o TIDAL](transferir-spotify-tidal) ·
 [Do Spotify para Navidrome, Jellyfin ou Plex](playlists-do-spotify-no-navidrome-jellyfin-plex).
 
 ## Perguntas frequentes
@@ -71,4 +71,4 @@ No Desktop e no Docker, o Spotify exige uma chave sua, que ele só dá a contas 
 **Ele também transfere músicas curtidas e álbuns?** Músicas curtidas, álbuns salvos e artistas
 seguidos podem ser a origem de uma sincronização, assim como as playlists.
 
-[Todas as páginas do guia](./) · [Uma alternativa ao Soundiiz](soundiiz-alternative)
+[Todas as páginas do guia](./) · [Uma alternativa ao Soundiiz](alternativa-gratuita-soundiiz)

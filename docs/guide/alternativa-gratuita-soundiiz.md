@@ -54,8 +54,8 @@ os detalhes atuais.
 4. Confira na **revisão** as poucas faixas que o serviço de destino não tem: o Trackhop sugere
    substituições e nunca adiciona nada aleatoriamente.
 
-Guias passo a passo: [Spotify para YouTube Music](spotify-to-youtube-music) ·
-[Apple Music para Spotify](apple-music-to-spotify) · [Spotify para TIDAL](transferir-spotify-tidal) ·
+Guias passo a passo: [Spotify para YouTube Music](transferir-spotify-youtube-music) ·
+[Apple Music para Spotify](transferir-apple-music-spotify) · [Spotify para TIDAL](transferir-spotify-tidal) ·
 [Spotify para Navidrome, Jellyfin ou Plex](playlists-do-spotify-no-navidrome-jellyfin-plex).
 
 ## Perguntas frequentes
@@ -72,4 +72,4 @@ No Desktop e no Docker, o Spotify exige uma chave sua, que ele só dá a contas 
 **Posso continuar usando o Soundiiz também?** Claro: o Trackhop trabalha diretamente nas playlists,
 independentemente de como elas chegaram lá.
 
-[Todas as páginas do guia](./) · [Uma alternativa ao TuneMyMusic](tunemymusic-alternative)
+[Todas as páginas do guia](./) · [Uma alternativa ao TuneMyMusic](alternativa-gratuita-tunemymusic)
