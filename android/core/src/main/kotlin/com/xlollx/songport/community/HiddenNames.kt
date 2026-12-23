@@ -12,9 +12,10 @@ import java.util.Locale
  * A name is a run of words, compared without case, accents, or what stands between the words (`Compleanno_di_Marta`).
  * It is hidden wherever it is. One that is also an ordinary word ("Rock", "error"), a number, or one or two ASCII
  * letters is hidden only where the log writes names ([place]); anywhere else it is left, and [left] says where,
- * for the page to show it as a point to look at. A service's own name is not a name.
+ * for the page to show it as a point to look at. A service's own name is not a name. [people]: the accounts' names, of
+ * which only those of one or two characters are looked for here, as "[user]" ([com.xlollx.songport.data.Redact] has the rest).
  */
-internal class HiddenNames(env: Env) {
+internal class HiddenNames(env: Env, people: Collection<String> = emptyList()) {
     private class Name(val words: List<String>, val lead: String, val trail: String, val with: String, val common: Boolean)
 
     private val byWord = HashMap<String, MutableList<Name>>()
@@ -50,6 +51,7 @@ internal class HiddenNames(env: Env) {
         d.reports.forEach { add(it.jobName, "[sync]") }
         d.groups.forEach { add(it.name, "[a playlist]") }
         d.collections.forEach { c -> add(c.list.name, "[a collection]") }
+        people.filter { it.trim().length in 1..2 }.forEach { add(it, "[user]") }
         byWord.values.forEach { l -> l.sortByDescending { it.words.size } }
         literal.values.forEach { l -> l.sortByDescending { it.text.length } }
     }

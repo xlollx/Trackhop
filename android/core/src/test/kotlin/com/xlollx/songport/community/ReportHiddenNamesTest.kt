@@ -1,6 +1,7 @@
 package com.xlollx.songport.community
 
 import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
@@ -79,6 +80,16 @@ class ReportHiddenNamesTest {
         assertEquals(listOf("[sync 1]: done", "[sync 3]: done", "[sync 4]: [sync 1] x"), lines(listOf("Marta mia", "sync", "1", "engine"), "Marta mia: done", "1: done", "engine: Marta mia x"))
         val t = build(listOf("Sync 1", "Log", "Runs", "failed", "connected"), listOf("Runs: x"), errors = mapOf("Log" to "boom")).text
         for (l in listOf("\nServices:\n", "\nSyncs:\n", "\nRuns:\n", "\nLog:\n", "last run failed", "  Sync 2: ")) assertTrue("$l in\n$t", l in t)
+    }
+
+    /** An account called "Li": two letters are in many words' company, so it is pointed at; 李四 is hidden. */
+    @Test fun anAccountOfTwoLettersIsPointedAt() {
+        val env = ContractEnv()
+        env.tokens.set("spotify", Tokens("BQDspotifyAccessTokenValue1234567890abcdefXYZ", userName = "Li"))
+        env.tokens.set("deezer", Tokens("0123456789abcdef0123456789abcdef", userName = "李四"))
+        val b = ReportText.build(env, ReportText.Source("2.4.7", "Trackhop 2.4.7 (247)", "play", "Android 15", { listOf("2026-12-22 09:00:00 [spotify] Li signed in, 李四 too") }), now = now)
+        assertTrue(b.text, b.text.endsWith("[spotify] Li signed in, [user] too"))
+        assertEquals(listOf("Li"), b.points.map { b.text.substring(it) })
     }
 
     @Test fun aServicesNameIsNotAName() {

@@ -67,7 +67,7 @@ object ReportText {
         val since = now - SINCE_MS
         val private = PrivateData.of(env)
         val names = if (choice.hideNames) ReportNames(env, source.people(), songs = false, own = false) else null
-        val own = if (choice.hideNames) HiddenNames(env) else null
+        val own = if (choice.hideNames) HiddenNames(env, private.people) else null
         val d = env.store.data
         val ids = if (choice.hideNames) d.jobs.flatMap { listOfNotNull(it.source.playlistId, it.target.playlistId) }.filter { it.length >= 6 }.distinct() else emptyList()
         // Whole blocks: some of the rules read more than one line, and a needle is looked for once.

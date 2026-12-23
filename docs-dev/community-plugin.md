@@ -15,8 +15,18 @@ There is no other list.
 - The text on screen is the text sent: `ReportText.build` makes it once, the page keeps that object, `Community.send`
   takes it. Another choice is another text, read again from its top.
 - The text is built from a list of what may be in it (fixed fields, connector ids, the log's known areas), then cleaned
-  (`PrivateData`, `Redact`, `ReportNames`). It is never "the log minus what we recognize". A new log area does not enter
+  (`HiddenNames`, `PrivateData`, `Redact`, `ReportNames`). It is never "the log minus what we recognize". A new log area does not enter
   until it is added to the list in `ReportText`.
+- With "Hide playlist names" on, no name of a sync, playlist or collection leaves, however it is written
+  (`HiddenNames`: words compared without case, accents and what stands between them). A name that is an ordinary word,
+  a number or one or two letters is hidden where the log writes names, and pointed at anywhere else: hidden everywhere,
+  "error" would take the report's own words with it.
+- The note leaves as `Note: ` and what was typed (`ReportText.noteSent`), with the label in view: nothing stored starts
+  like a formula, and the database refuses what does.
+- A Desktop or Docker page about reports takes no word and no number from its address, and opening one asks the database
+  nothing: the answer is read with a button.
+- A server several people use sends no report (`ServerCommunity.alone`): its log is about all of them, for a day after the last
+  of the others is gone too. What was sent before can still be read and deleted.
 - One tap sends one report. No retry, no queue, no background work, no notice.
 - The answer is a state and a question number; the words are ours. Text or links from the database are never shown.
 - Trackhop asks trackhop.org, not the database, whether reports are open: with the plugin list, when the plugin is added,
@@ -32,6 +42,7 @@ There is no other list.
 | Text, network, status, answer, history | `android/core/src/main/kotlin/com/xlollx/songport/community/`, `data/ReportNames.kt` |
 | Android | `android/app/src/main/java/com/xlollx/songport/ui/CommunityScreen.kt`, `plugins/AppPlugins.kt`; entries in `PluginsScreen.kt`, `LogScreen.kt`, `SyncsScreen.kt` |
 | Desktop, Docker, API, command line | `server/src/main/kotlin/com/xlollx/songport/server/CommunityWeb.kt` (+ hooks in `PluginsWeb`, `ApiParity`, `ApiDocs`, `Cli`, `CliCommands`, `Runner`, `Web`) |
+| Names, characters | `community/HiddenNames.kt`, `community/ReportMarks.kt` (the database has the same two lists of characters: **D** compares them) |
 | Database and its attacks | `community/schema.sql`, `community/attack_test.py` (run by `build.yml`) |
 | Texts | `community_*` in the 12 `strings.xml` |
 
@@ -63,7 +74,25 @@ The numbers are those of the security review of 22/12/2026. Tests: **R** `Report
 | 27-29, 31 | Copies for reading; the contact | there are none | nothing to test |
 | 30, 32-37 | Papers, privacy text, Data safety, last proof from a phone | step 7 | **to do** |
 
+## After the second review (23/12/2026)
+
+| Finding | Enforced in | Tested by |
+|---|---|---|
+| F-1 words from a link | `communityNotice` | W `noLinkPutsWordsOnThesePages` |
+| F-2 several people on a server | `ServerCommunity.alone`, `Community(allowed)` | W `onAServerOfSeveralPeople…`, `aPersonOfASharedServerIsNeverAlone`; `MultiUserTest` `oneMorePersonIsNoticedAndRemembered` |
+| F-3, F-12, F-13 old kit, doors | `remove_old_kit.sql`, `community._doors()` | A sections 0 and 8 |
+| F-4, F-5 the owner's steps | `community/README.md` | **to do on the real project** |
+| F-6, F-7 names | `HiddenNames` | `ReportHiddenNamesTest` |
+| F-8 formulas, characters without a shape | `ReportText.noteSent`, `hidden`; `community._first`, `_clean` | R; D `aNoteWithDashesIsTaken`, `theTwoListsOfCharactersAreTheSame`; A section 3 |
+| F-10 arrival times | `community._forget_hours`, `pulled_on` | A |
+| F-11 an answer asked by a link | POST in `communityPages`, `Scopes` | W `thePathOfAReportOnThePage`, `theApiSendsOnlyTheTextThatWasRead` |
+| F-15 plugins | `PluginRegistry.ADD_WITHIN_MS`, `PluginManifests.plainLetters`, `unsafe` | `PluginCatalogTest`, `PluginManifestTest` |
+
 ## Known limits
+
+- Anybody can count the reports of an hour by using up its budget: the last ones are answered "busy" (F-9). It tells how many arrived,
+  never what they say or who sent them, and it costs the one who counts the same budget.
+- An account's name of one or two letters is pointed at, not hidden, in free text.
 
 - A send whose answer never arrived ("we cannot tell") has no code: that report, if it got there, cannot be deleted
   from the phone and goes after 30 days.
