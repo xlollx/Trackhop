@@ -172,6 +172,30 @@ builds have the same connectors inside); a "web plugin" is on the app and the se
 | Server diagnostics (page, API, CLI, MCP) | none there | only its calls' lines, with a home-made one's id and name | nothing |
 | Report a problem | nothing: "its log is not in the report" | only its calls' lines, ids and names hidden | nothing |
 
+### Now
+
+| Where | Plugin app (Bridge) | Web plugin | Built in (Community) |
+|---|---|---|---|
+| Plain and automatic backup | `pluginsUsed`: id, name, version, the syncs and the accounts that need it | as before, and `pluginsUsed` | `pluginsUsed`: that it was on; no consent, no key |
+| Encrypted backup | the same, and its sessions as before | the same, and its key as before | the same; its delete keys stay out |
+| Another device, restoring | "Missing here" lists the services that need it, how many syncs, and what to do; those syncs wait | the same for one not here, off, or without its key | said, never added |
+| Hand-over to the server | as before | as before | not a sync |
+| Export the log, Report on GitHub, log sent to the server | version, code, id, API level (an old one pointed out), whether it answers; its counts and log as before | a line each: one of the list by id and version, one's own only as "a plugin of the user"; its id, name and address out of every line | version, on or off, whether reports are open |
+| Server diagnostics | none there | the same line | the same line |
+| Report a problem | "add-on", version, API level, whether it answers; its own log, cleaned | the same line | the same line |
+
+- `pluginsUsed` (`PluginNeeds.used`) is left out when no plugin is there, and 2.4.6 skips it. It only tells the name of what is missing:
+  what is missing comes from the syncs themselves, so a file of 2.4.6 is told the same way. Nothing is installed, switched on or
+  trusted because of it.
+- A restored sync whose plugin is not here is marked on the device (`StoreData.pluginWaits`). Its scheduled runs wait until the plugin
+  is here, on and with its key, and the mark goes by itself. Run by hand it still says what is wrong. A sync no restore marked runs,
+  and fails, as it always did: with `PluginsSwitch.ON = false` nobody who restores nothing sees a change.
+- The plugin app is never named in the notice: only the store builds can lack it, and none of their texts names it.
+- The web sign-ins of an encrypted file need the plugin app when the file is restored: without it the notice says to restore the
+  same file again once it is there.
+- The plugin app's log comes through its `log` call, which every released Bridge has: only from an app signed as a plugin must be and at that
+  app's own provider, 80 lines of the last 24 hours, 4 seconds to answer. Trackhop cleans it (`ReportText`), the plugin app does not.
+
 ## Where it is built (phase 1)
 
 | Step | What | Where |

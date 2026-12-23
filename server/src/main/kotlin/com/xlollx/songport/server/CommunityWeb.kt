@@ -85,6 +85,7 @@ internal object ServerCommunity {
         system = "${System.getProperty("os.name")} ${System.getProperty("os.version")} ${System.getProperty("os.arch")} · Java ${System.getProperty("java.version")}",
         log = { Log.since(System.currentTimeMillis() - ReportText.SINCE_MS) },
         people = { Diagnostics.people(web.env) },
+        plugins = { ServerPlugins.reportLines(web.env) },
     )
 
     /** Which package of Trackhop Desktop this is, as [Updates.desktopUpdater] tells them. */

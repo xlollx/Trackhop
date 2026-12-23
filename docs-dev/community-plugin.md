@@ -155,4 +155,5 @@ A new `schema.sql` or `remove_old_kit.sql` needs a new permalink in the steps, i
 - A send whose answer never arrived has a name of its device alone (it starts with U, which is in no code). Until it is found that
   name means nothing to the developer. If the same text is sent again meanwhile, two reports arrive.
 - Removing the plugin keeps it while a report that should be deleted could not be: its key would be lost.
-- On the store builds the log of an installed plugin app is not in the report.
+- On the store builds the installed plugin app's own log is in the report, at most 80 lines of the last 24 hours, cleaned as the others. One without the
+  call, or that does not answer in 4 seconds, is said in its place.
