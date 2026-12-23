@@ -189,6 +189,13 @@ object SyncState {
         GroupStop(running, never, mine.flatMap { it.order })
     }
 
+    /** Stops every sync at work. */
+    fun stopAll(): GroupStop = turn {
+        val running = _running.value.keys.toList()
+        running.forEach { stop(it) }
+        GroupStop(running, emptyList(), emptyList())
+    }
+
     /** [JobResult.skipped] of a sync whose multi sync was stopped before its turn. */
     const val STOPPED = "stopped before its turn"
 

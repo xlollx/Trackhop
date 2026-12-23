@@ -15,8 +15,10 @@ import com.xlollx.songport.Notifications
 import com.xlollx.songport.R
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.sync.OfflineQueue
 import com.xlollx.songport.sync.Scheduler
 import com.xlollx.songport.sync.SyncState
+import com.xlollx.songport.sync.SyncWorker
 import com.xlollx.songport.ui.PAUSED_BAR_TAG
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -263,5 +265,57 @@ class SyncNotificationFlowTest : FlowTest() {
             if (job.id in SyncState.running.value) SyncState.stop(job.id)
             runCatching { waitFor("sync finished", 60_000) { SyncState.running.value.isEmpty() } }
         }
+    }
+
+    /**
+     * Sync all with three syncs between the same two accounts: one at work, two that wait their turn, and one that
+     * waits for the connection. The notification of the one at work offers Stop all as well; pressed, none of the
+     * others starts, their history says stopped, and nothing is said to have failed.
+     */
+    @Test
+    fun stopAllReachesTheSyncsThatWaitTheirTurn() {
+        synchronized(FakeWorld) {
+            (1..3).forEach { i -> FakeWorld.playlists.getValue("deezer").add(FakeWorld.FakePlaylist("turn-$i", "In turn $i", mutableListOf())) }
+        }
+        val jobs = (1..3).map { i ->
+            SyncJob("turn-$i", "In turn $i", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "turn-$i", "In turn $i"))
+        }
+        // Turned off, so not of Sync all: asked for by itself without a connection.
+        val offline = SyncJob("turn-net", "Without internet", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "turn-net", "Net"), enabled = false)
+        instr.runOnMainSync { store.update { it.copy(jobs = jobs + offline) }; store.flush() }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("In turn 1")
+        val hold = CompletableDeferred<Unit>()
+        FakeWorld.hold = hold
+        try {
+            OfflineQueue.add(app, offline.id)
+            Scheduler.runNow(app, SyncWorker.ALL)
+            waitFor("the first reading its source", 30_000) { FakeWorld.heldReads.get() >= 1 }
+            val first = SyncState.running.value.keys.single()
+            val others = jobs.map { it.id } - first
+            waitFor("Stop all offered beside its own Stop: ${ongoing().map { it.actionTitles() }}", 20_000) {
+                ongoing().singleOrNull()?.actionTitles() == listOf(s(R.string.sync_pause), s(R.string.sync_stop), s(R.string.sync_stop_all))
+            }
+            ongoing().single().action(s(R.string.sync_stop_all)).actionIntent.send()
+            waitFor("the one at work asked to stop") { first in SyncState.stopping.value }
+            waitFor("the others in the history as stopped") { others.all { id -> store.data.reports.any { it.jobId == id && it.stopped && it.ok } } }
+            hold.complete(Unit)
+            waitFor("the first ended", 30_000) { SyncState.running.value.isEmpty() && store.data.reports.any { it.jobId == first && !it.ok } }
+            val end = System.currentTimeMillis() + 3_000
+            while (System.currentTimeMillis() < end) { assertTrue("none starts after it", SyncState.running.value.isEmpty()); Thread.sleep(100) }
+            assertTrue("nothing written", jobs.all { FakeWorld.playlist("deezer", it.name)!!.tracks.isEmpty() })
+            assertFalse("nor does it start once the connection is back", offline.id in OfflineQueue.waiting.value)
+            assertTrue(store.data.jobs.filter { it.id != offline.id }.all { it.enabled })
+            waitFor("no ongoing notification left", 20_000) { ongoing().isEmpty() }
+        } finally {
+            hold.complete(Unit)
+            FakeWorld.hold = null
+            OfflineQueue.cancel(app, offline.id)
+            SyncState.running.value.keys.forEach { SyncState.stop(it) }
+            runCatching { waitFor("syncs finished", 60_000) { SyncState.running.value.isEmpty() } }
+        }
+        // The next Sync all is whole.
+        Scheduler.runNow(app, SyncWorker.ALL)
+        waitFor("all three copied", 90_000) { jobs.all { FakeWorld.playlist("deezer", it.name)!!.tracks.isNotEmpty() } && SyncState.running.value.isEmpty() }
     }
 }
