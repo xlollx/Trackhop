@@ -239,13 +239,7 @@ fun MarkListenedPage(connected: List<MusicProvider>, snackbar: SnackbarHostState
     }
 
     ToolSectionTitle(stringResource(R.string.listened_what))
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        ListenedFrom.entries.forEachIndexed { i, f ->
-            SegmentedButton(selected = from == f, onClick = { from = f; skipped = ArrayList() }, shape = SegmentedButtonDefaults.itemShape(i, ListenedFrom.entries.size)) {
-                Text(stringResource(f.label), maxLines = 1)
-            }
-        }
-    }
+    RadioRows(ListenedFrom.entries.map { it to it.label }, from) { from = it; skipped = ArrayList() }
     when (from) {
         ListenedFrom.ALBUM -> {
             val a = album

@@ -15,6 +15,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -52,6 +54,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -345,6 +348,27 @@ fun OverflowMenu(
             Icon(Icons.Filled.MoreVert, stringResource(R.string.more_actions))
         }
         OverflowDropdown(open, { open = false }, actions, container, iconTint, title)
+    }
+}
+
+/**
+ * One choice among a few, a row each. For three or more whose words can be long: in a segmented row they
+ * were cut off (a third of a phone's width holds one short word).
+ */
+@Composable
+internal fun <T> RadioRows(items: List<Pair<T, Int>>, selected: T, modifier: Modifier = Modifier, tagOf: ((T) -> String)? = null, onPick: (T) -> Unit) {
+    Column(modifier.fillMaxWidth().selectableGroup()) {
+        items.forEach { (value, label) ->
+            Row(
+                Modifier.fillMaxWidth().then(tagOf?.let { Modifier.testTag(it(value)) } ?: Modifier).heightIn(min = 48.dp)
+                    .selectable(selected = value == selected, role = Role.RadioButton) { onPick(value) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = value == selected, onClick = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
     }
 }
 
