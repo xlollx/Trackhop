@@ -8,7 +8,7 @@ faq: transfer
 
 SoundCloud is full of music that is **nowhere else**: remixes, edits, DJ sets, demos. Copying your
 likes to Spotify is therefore half a transfer: Trackhop finds the official releases, and tells you
-plainly which tracks Spotify does not have, instead of filling the gaps with the wrong songs.
+plainly which tracks Spotify does not have.
 
 ## What you need
 

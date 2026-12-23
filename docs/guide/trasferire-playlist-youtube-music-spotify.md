@@ -12,7 +12,7 @@ questions:
   - q: "I Mi piace di YouTube Music diventano brani preferiti su Spotify?"
     a: "Sì, i brani che ti piacciono su YouTube Music vanno tra i Brani che ti piacciono di Spotify. I video a cui hai messo Mi piace su YouTube e che non sono in quell'elenco non vengono copiati."
   - q: "Perché alcuni brani non sono arrivati su Spotify?"
-    a: "Di solito perché Spotify non li ha: un video dal vivo, una cover, un remix o un caricamento di un fan spesso esistono solo su YouTube. Trackhop li elenca dopo la sync, con dei suggerimenti quando ne ha. Se Spotify ha solo un'altra versione di un brano, Trackhop può aggiungere quella, e la segna nella revisione perché tu la controlli."
+    a: "Di solito perché Spotify non li ha: un video dal vivo, una cover, un remix o un caricamento di un fan spesso esistono solo su YouTube. Trackhop li elenca dopo la sync, con dei suggerimenti quando ne ha. Se Spotify ha solo un'altra versione di un brano, Trackhop può aggiungere quella. Gli abbinamenti di cui non è sicuro sono nella revisione, perché tu li controlli."
 ---
 
 # Trasferire le playlist da YouTube Music a Spotify
@@ -83,8 +83,9 @@ catalogo pubblico di Deezer e lo usa per cercare su Spotify: senza account, e pu
 nelle Opzioni.
 
 Se Spotify ha solo un'altra versione di un brano, per esempio quella in studio al posto di un live, Trackhop può
-aggiungerla. La trovi poi nella revisione, come ogni brano su cui non era sicuro: guardala dopo la sync e cambia ciò che
-non va.
+aggiungerla. Gli abbinamenti di cui non era sicuro sono nella revisione: guardala dopo la sync e cambia ciò che non va.
+Non tutte le altre versioni compaiono lì, per esempio una rimasterizzata: se la versione per te conta, guarda anche la
+playlist.
 
 ## Tenere YouTube Music e Spotify al passo
 
