@@ -633,6 +633,43 @@ class LidarrSendTest {
         assertEquals("the release plan is cached too", 1, lookups)
     }
 
+    /** The memory of MusicBrainz's answers is one file written whole: not at every song looked up, and all of it when a send is stopped. */
+    @Test fun theAnswersAreWrittenInGroups() = runBlocking {
+        val dir = tmp.newFolder()
+        val e = ServerEnv(dir, Strings(emptyMap()), "http://localhost")
+        val file = java.io.File(dir, "kv/lidarr_musicbrainz_release_plans.json")
+        val sizes = LinkedHashSet<Long>()
+        val find: suspend (Wanted.Want) -> List<LidarrSend.Recording> = { sizes += file.length(); emptyList() }
+        LidarrSend.plan(e, List(100) { want("w$it", title = "Song $it") }, lookup = find)
+        assertTrue("written ${sizes.size - 1} times for 100 songs", sizes.size - 1 in 1..10)
+        assertEquals(100, ServerEnv(dir, Strings(emptyMap()), "").keyValues("lidarr_musicbrainz_release_plans").size)
+        // Stopped at the 8th song: the seven answers before it stay.
+        runCatching { LidarrSend.plan(e, List(20) { want("s$it", title = "Other $it") }, lookup = { if (it.id == "s7") throw kotlinx.coroutines.CancellationException("stop") else emptyList() }) }
+        assertEquals(107, ServerEnv(dir, Strings(emptyMap()), "").keyValues("lidarr_musicbrainz_release_plans").size)
+        // The same song twice in a list is looked up once.
+        var n = 0
+        LidarrSend.plan(e, listOf(want("a", title = "Twice"), want("b", title = "Twice")), lookup = { n++; emptyList() })
+        assertEquals(1, n)
+    }
+
+    /** A full memory lets the oldest answers go, never all of them. */
+    @Test fun aFullMemoryKeepsTheNewestAnswers() = runBlocking {
+        val dir = tmp.newFolder()
+        java.io.File(dir, "kv").mkdirs()
+        // The newest first, so that their place in the file says nothing.
+        java.io.File(dir, "kv/lidarr_musicbrainz_release_plans.json").writeText((19_999 downTo 0).joinToString(",", "{", "}") { "\"k$it\":\"{\\\"at\\\":${1_000 + it}}\"" })
+        val e = ServerEnv(dir, Strings(emptyMap()), "http://localhost")
+        val kv = e.keyValues("lidarr_musicbrainz_release_plans")
+        assertEquals(20_000, kv.size)
+        LidarrSend.plan(e, List(2) { want("w$it", title = "Song $it") }, lookup = { emptyList() })
+        assertTrue("${kv.size} left", kv.size in 10_000..20_000)
+        assertTrue(kv["k19999"] != null && kv["k12000"] != null)
+        assertEquals(null, kv["k0"])
+        var n = 0
+        LidarrSend.plan(e, List(2) { want("w$it", title = "Song $it") }, lookup = { n++; emptyList() })
+        assertEquals("the new answers are kept", 0, n)
+    }
+
     @Test fun alreadyMonitoredAlbumsAreOnlySearchedAgainForResearch() = runBlocking {
         val e = env()
         val w = want()

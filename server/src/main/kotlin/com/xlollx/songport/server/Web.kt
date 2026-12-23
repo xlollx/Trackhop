@@ -166,7 +166,8 @@ class Web(
     fun handler(): HttpHandler = HttpHandler { ex ->
         try {
             handle(ex)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // An Error too (memory finished, a stack overflowed): Desktop goes on after it, so the page and the log say it.
             env.log("web", "${ex.requestMethod} ${ex.requestURI.path}: ${e.javaClass.simpleName}: ${e.message}")
             runCatching { send(ex, 500, errorPage(500, "${e.javaClass.simpleName}: ${e.message.orEmpty()}")) }
         } finally {

@@ -44,9 +44,9 @@ internal class CliCommands(
         "show" -> show(one(p, "show <sync>"))
         "run" -> runSyncs(p, o.has("all"), o.has("wait"), o.has("anyway"), group(o), o.has("confirm-removals"), o.has("retry-not-found"))
         "enable", "disable" -> toggle(one(p, "$command <sync>"), command == "enable")
-        "new" -> newSync(p, o)
-        "edit" -> editSync(p, o)
-        "delete", "rm" -> deleteSync(one(p, "delete <sync>"))
+        "new" -> newSync(p, o).also { unused(o) }
+        "edit" -> editSync(p, o).also { unused(o) }
+        "delete", "rm" -> deleteSync(one(p, "delete <sync>"), o.has("yes"))
         "move" -> { need(p, 2, "move <sync> <position|up|down|top|bottom>"); move(p.dropLast(1).joinToString(" "), p.last()) }
         "stop", "pause", "resume" -> runState(one(p, "$command <sync>"), command)
         "preview" -> preview(one(p, "preview <sync>"))
@@ -565,6 +565,8 @@ internal class CliCommands(
         o.value("at")?.let { put("at", it) }
         o.value("days")?.let { d -> put("days", buildJsonArray { d.split(',').filter { it.isNotBlank() }.forEach { add(day(it)) } }) }
         o.value("changes")?.let { put("changes", it) }
+        // Both given were always taken as --follows.
+        if (o.has("no-follows")) put("follows", false)
         if (o.has("follows")) put("follows", true)
         o.value("color")?.let { put("color", if (it == "none") "" else it) }
         o.value("label")?.let { put("label", if (it == "none") "" else it) }
@@ -628,6 +630,12 @@ internal class CliCommands(
         return buildJsonObject { tags.forEach { (k, v) -> put(k, v) } }
     }
 
+    /** The options given that the command never looked at (another command's): one line, apart from the answer, instead of nothing. */
+    private fun unused(o: Cli.Opts) {
+        val left = o.unread()
+        if (left.isNotEmpty() && !asJson) err?.println("trackhop: not an option of this command, so nothing was done with it: ${left.joinToString(", ") { "--$it" }}")
+    }
+
     private fun isLink(s: String) = s.startsWith("http://") || s.startsWith("https://")
 
     private fun newSync(p: List<String>, o: Cli.Opts): Int {
@@ -671,8 +679,13 @@ internal class CliCommands(
     /** ", two-way" for half of a pair (with its removals when they travel too), "" for a sync on its own. */
     private fun pair(o: JsonObject) = if (o.b("twoWay")) ", two-way" + (if (o.b("twoWayRemovals")) " with removals" else "") else ""
 
-    private fun deleteSync(ask: String): Int {
+    /** Only a whole name or an id deletes: a piece of a name may be another sync's than the one meant ([yes]: it is meant). */
+    private fun deleteSync(ask: String, yes: Boolean): Int {
         val target = sync(ask)
+        val name = target.s("name")
+        if (!yes && ask != target.s("id") && !name.trim().equals(ask.trim(), ignoreCase = true)) {
+            throw Cli.Failure(2, "\"$ask\" is only a part of a name: nothing was deleted. To delete that sync, give its whole name or its id: trackhop delete \"$name\" (${target.s("id")})")
+        }
         val r = api.send("DELETE", "syncs/${enc(target.s("id"))}")
         if (asJson) print(r) else out.println("Deleted ${target.s("name")}. Its playlists stay as they are.")
         return 0

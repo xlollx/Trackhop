@@ -155,7 +155,8 @@ class MultiUser private constructor(
     private val handler = HttpHandler { ex ->
         try {
             route(ex)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // An Error too (memory finished, a stack overflowed): Desktop goes on after it, so the page and the log say it.
             log("${ex.requestMethod} ${ex.requestURI.path}: ${e.javaClass.simpleName}: ${e.message}")
             runCatching { send(ex, 500, page("Something went wrong", """<div class="card err">${h(e.message ?: e.javaClass.simpleName)}</div><p><a href="/">Back</a></p>""")) }
         } finally {

@@ -1,6 +1,7 @@
 # Trackhop Desktop for nixpkgs (pkgs/by-name/tr/trackhop/package.nix), from the Linux .tar.gz of its GitHub
 # release: the program and its own Java runtime, patched to find Nix's libraries. PREPARED, NOT SUBMITTED:
-# packaging/README.md ("nixpkgs") has what to do. `hash` is the release's SHA-256 in SRI form
+# packaging/README.md ("nixpkgs") has what to do. A template: put the current server/VERSION and its hash when
+# submitting it. `hash` is the release's SHA-256 in SRI form
 # (nix hash convert --hash-algo sha256 --to sri <hex>); try it with
 #   nix-build -E 'with import <nixpkgs> {}; callPackage ./packaging/nix/package.nix {}'
 {

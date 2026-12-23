@@ -105,6 +105,16 @@ internal class OAuth(
         return "This server's address, $b, is plain http: assistants in the cloud refuse it, unless one joins your own network (Tailscale). Set SONGPORT_URL to an https address (a reverse proxy, a tunnel, or tailscale serve) and restart Trackhop."
     }
 
+    /**
+     * Under a sub-path (https://host/trackhop), the two addresses at the root of the host where an assistant that
+     * follows RFC 8414 and RFC 9728 to the letter looks for this sign-in: the proxy has to hand them to Trackhop
+     * too, which answers them ([oauthOpenPath]). Empty without a sub-path.
+     */
+    fun rootPaths(): List<String> {
+        val path = runCatching { URI(base()).rawPath }.getOrNull().orEmpty().trimEnd('/')
+        return if (path.isEmpty()) emptyList() else listOf("/.well-known/oauth-authorization-server$path", "/.well-known/oauth-protected-resource$path/mcp")
+    }
+
     // ------------------------------------------------------------------ metadata
 
     /** RFC 9728: what the MCP endpoint is and who gives its tokens. */

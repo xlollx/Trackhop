@@ -80,7 +80,7 @@ object Cli {
         Cmd("edit", "Syncs", listOf("edit <sync> [options]"), "change a sync: the same options as new", "Only what you name changes. --color none takes the colour off, --label none the label; --tag KEY=VALUE adds or changes a tag,\n--untag KEY takes one off; --favorite stars the sync, --unfavorite takes the star off.\n--two-way makes the reverse sync, --one-way deletes it (the playlists stay); --two-way-removals and --no-two-way-removals say whether a pair's removals travel too."),
         Cmd("enable", "Syncs", listOf("enable <sync> | disable <sync>"), "turn a sync's schedule on or off"),
         Cmd("disable", "Syncs", listOf("disable <sync>"), "turn a sync's schedule off"),
-        Cmd("delete", "Syncs", listOf("delete <sync>"), "delete a sync (its playlists stay as they are)"),
+        Cmd("delete", "Syncs", listOf("delete <sync>"), "delete a sync (its playlists stay as they are)", "Give its whole name, or its id: a piece of a name deletes nothing and says what to type (--yes: delete the one it finds)."),
         Cmd("move", "Syncs", listOf("move <sync> <position|up|down|top|bottom>"), "move a sync in the list (the order of Run all and of the widgets)"),
         Cmd("stop", "Syncs", listOf("stop <sync> | pause <sync> | resume <sync>"), "stop, pause or resume a running sync"),
         Cmd("pause", "Syncs", listOf("pause <sync>"), "pause a running sync"),
@@ -211,14 +211,17 @@ object Cli {
 
     /** The switches with no value, and the options that take one (--name NAME or --name=NAME). */
     private val FLAGS = setOf("artist-names-differ", "no-artist-names-differ", "no-same-album", "no-studio-only", "no-follows", "json", "wait", "all", "albums", "anyway", "dry-run", "research", "remove", "follows", "favorite", "unfavorite", "confirm-removals", "two-way", "one-way", "two-way-removals", "no-two-way-removals", "apply", "names", "upcoming", "encrypted", "replaces-device", "replace-sign-ins", "same-album", "any-album", "studio-only", "any-version", "keep-order", "no-keep-order", "everywhere", "copy-ratings", "no-copy-ratings", "copy-cover", "no-copy-cover", "copy-computed-ratings", "no-copy-computed-ratings", "retry-not-found", "preview", "yes", "explicit-only", "no-explicit-only") + CliParity.flags + CliUpdater.flags
-    private val VALUED = setOf("url", "token", "user", "name", "schedule", "every", "at", "days", "changes", "color", "format", "limit", "offset", "run", "secret", "events", "set", "lines", "pattern", "tag", "untag", "label", "sync", "service", "since", "out", "title", "description", "country", "currency", "playlists", "genre", "year", "rating", "most-played", "played-at-least", "added-months", "artist", "bpm", "way", "strictness", "explicit", "kind", "category", "missing-on", "save-as", "backup") + CliV2.valued + CliConn.valued + CliRadio.valued + CliParity.valued
+    private val VALUED = setOf("url", "token", "user", "name", "schedule", "every", "at", "days", "changes", "color", "format", "limit", "offset", "run", "secret", "events", "set", "lines", "pattern", "tag", "untag", "label", "sync", "service", "since", "out", "title", "description", "country", "currency", "playlists", "genre", "year", "rating", "most-played", "played-at-least", "added-months", "artist", "bpm", "way", "strictness", "explicit", "kind", "category", "missing-on", "save-as", "backup", "blocklist", "ai-filter") + CliV2.valued + CliConn.valued + CliRadio.valued + CliParity.valued
     val OPTIONS: List<String> get() = (FLAGS + VALUED).sorted().map { "--$it" }
 
     /** The options a command was given: switches and values (a value given twice is a list: --set). */
     class Opts(val flags: Set<String> = emptySet(), val values: Map<String, List<String>> = emptyMap()) {
-        fun has(flag: String) = flag in flags
-        fun value(key: String) = values[key]?.lastOrNull()
-        fun all(key: String) = values[key].orEmpty()
+        private val read = HashSet<String>()
+        fun has(flag: String) = flag in flags.also { read += flag }
+        fun value(key: String) = values[key].also { read += key }?.lastOrNull()
+        fun all(key: String) = values[key].also { read += key }.orEmpty()
+        /** The options given that nothing has asked for. */
+        fun unread(): List<String> = (flags + values.keys - read).sorted()
     }
 
     private val USAGE: String get() = buildString {

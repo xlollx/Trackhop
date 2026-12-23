@@ -102,12 +102,25 @@ object Mcp {
         Param("at", "string", "For daily and weekly: the time, HH:MM.", required = false),
         Param("days", "string", "Days of the week, e.g. \"mon,fri\".", required = false),
         Param("changes", "string", "add (only add), mirror (also remove what leaves the source) or archive (keep every track ever seen).", required = false),
-        Param("follows", "boolean", "With mirror: the source changes by itself (a daylist), its big removals need no confirmation.", required = false),
+        Param("follows", "boolean", "With mirror: the source changes by itself (a daylist), its big removals need no confirmation; false turns it off. Leave out when making a sync: the playlists known to change by themselves are recognized.", required = false),
         Param("color", "string", "A colour: red, orange, yellow, green, teal, blue, purple, pink, #RRGGBB, or none.", required = false),
         Param("label", "string", "The sync's label: a label's name or id (the card takes its colour), or none.", required = false),
         Param("tags", "string", "Tags to add or change, as \"genre=metal, mood=gym\"; a key alone (\"kids\") is a tag too.", required = false),
         Param("untag", "string", "Tag keys to take off, e.g. \"genre, mood\" (edit_sync).", required = false),
         Param("favorite", "boolean", "true to star the sync (shown first), false to take the star off.", required = false),
+        Param("use_schedule", "string", "A saved schedule's name or id (list_schedules) for the sync to follow, instead of schedule or every; none: its own timing again.", required = false),
+        Param("strictness", "string", "How close a match must be: lenient, normal or strict.", required = false),
+        Param("explicit", "string", "Which version is preferred: clean, either or explicit.", required = false),
+        Param("explicit_only", "boolean", "true: only the version explicit names, never the other.", required = false),
+        Param("same_album", "boolean", "true: only a match from the same album.", required = false),
+        Param("studio_only", "boolean", "true: only studio versions.", required = false),
+        Param("artist_names_differ", "boolean", "true: the artists' names can be written differently.", required = false),
+        Param("keep_order", "boolean", "true: the destination keeps the source's order.", required = false),
+        Param("copy_cover", "boolean", "false: the source's cover does not go to the destination.", required = false),
+        Param("copy_ratings", "boolean", "true: copy the source's star ratings, to a destination that takes them.", required = false),
+        Param("copy_computed_ratings", "boolean", "true: also the stars iTunes derived from the album.", required = false),
+        Param("blocklist", "string", "This sync and the blocklist: follow (as the settings say), always or never.", required = false),
+        Param("ai_filter", "string", "This sync and known AI artists: follow (as the settings say), always or never.", required = false),
         Param("two_way", "boolean", "true: also make the reverse sync (marked ↔) between two existing playlists of the user's, so what is added on either side reaches the other; false (edit_sync): delete the reverse sync.", required = false),
         Param("two_way_removals", "boolean", "With two_way: a track removed on one side is removed on the other too (false: a pair only adds).", required = false),
     )
@@ -186,10 +199,10 @@ object Mcp {
             ) + SYNC_OPTIONS, readOnly = false) { a ->
             Call("new", listOfNotNull(a.text("source_service"), a.text("source_playlist"), a.text("target_service"), a.opt("target_playlist")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti())
         },
-        Tool("edit_sync", "Change a sync", "Changes a sync's name, timing, what it does with removals, colour, label, tags or star, and whether it is two-way. Only what is given changes.",
+        Tool("edit_sync", "Change a sync", "Changes a sync's name, timing, what it does with removals, matching rules, order, ratings, colour, label, tags or star, and whether it is two-way. Only what is given changes.",
             listOf(SYNC) + SYNC_OPTIONS, readOnly = false) { a -> Call("edit", listOf(a.text("sync")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti()) },
-        Tool("delete_sync", "Delete a sync", "Deletes a sync (its playlists stay as they are). Ask the user first. A sync that is part of a multi sync (\"multi\" in list_syncs) is refused: delete_multi_sync deletes the whole of it.",
-            listOf(SYNC), readOnly = false, destructive = true) { a -> Call("delete", listOf(a.text("sync"))) },
+        Tool("delete_sync", "Delete a sync", "Deletes a sync (its playlists stay as they are), by its whole name or its id: a part of a name is refused. Ask the user first. A sync that is part of a multi sync (\"multi\" in list_syncs) is refused: delete_multi_sync deletes the whole of it.",
+            listOf(Param("sync", "string", "The sync's whole name or its id, as list_syncs shows them.")), readOnly = false, destructive = true) { a -> Call("delete", listOf(a.text("sync"))) },
         Tool("delete_multi_sync", "Delete a multi sync", "Deletes a multi sync (one source playlist kept on several targets) and all its syncs; every playlist stays as it is. Ask the user first.",
             listOf(Param("multi", "string", "The multi sync's id or whole name, as \"multi\" gives them in list_syncs.")), readOnly = false, destructive = true) { a -> Call("multi", listOf("delete", a.text("multi"))) },
         Tool("move_sync", "Move a sync in the list", "Moves a sync in the list (the order of Run all and of the widgets).",
@@ -326,13 +339,17 @@ object Mcp {
             listOf(Param("task", "string", "The task's id.")), readOnly = true) { a -> Call("task", listOf(a.text("task"))) },
     )
 
-    private fun JsonObject.syncValues() = values("name", "schedule", "every", "at", "days", "changes", "color", "label")
+    private fun JsonObject.syncValues() = values("name", "schedule", "every", "at", "days", "changes", "color", "label", "strictness", "explicit", "blocklist") +
+        listOfNotNull(opt("use_schedule")?.let { "use-schedule" to it }, opt("ai_filter")?.let { "ai-filter" to it })
     private fun JsonObject.syncFlags() = setOfNotNull(
-        "follows".takeIf { flag("follows") },
         (this["favorite"] as? JsonPrimitive)?.booleanOrNull?.let { if (it) "favorite" else "unfavorite" },
         (this["two_way"] as? JsonPrimitive)?.booleanOrNull?.let { if (it) "two-way" else "one-way" },
         (this["two_way_removals"] as? JsonPrimitive)?.booleanOrNull?.let { if (it) "two-way-removals" else "no-two-way-removals" },
-    )
+    ) + SWITCHES.mapNotNull { k -> (this[k] as? JsonPrimitive)?.booleanOrNull?.let { on -> (if (on) "" else "no-") + k.replace('_', '-') } }
+
+    /** The yes/no arguments of a sync that the command line has as --name and --no-name. */
+    private val SWITCHES = listOf("follows", "explicit_only", "same_album", "studio_only", "artist_names_differ", "keep_order", "copy_cover", "copy_ratings", "copy_computed_ratings")
+
     private fun JsonObject.syncMulti() = listOfNotNull(
         opt("tags")?.parts()?.takeIf { it.isNotEmpty() }?.let { "tag" to it },
         opt("untag")?.parts()?.takeIf { it.isNotEmpty() }?.let { "untag" to it },
