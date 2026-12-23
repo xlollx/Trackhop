@@ -23,6 +23,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Tunefind](tunefind): the songs of a TV episode, season, film or game from its Tunefind link, plus your favourites and new songs of titles you follow.
 - [Gaana](gaana): your Gaana playlists and favourite songs with a quick sign-in (experimental), or a public Gaana playlist as the source of a sync, from its link.
 - [KKBOX](kkbox): a public KKBOX playlist or chart as the source of a sync, from its link, with your own free Open API key (catalogue only).
+- [Yandex Music](yandex-music): your playlists and liked songs as the source of a sync, read only, with a token of your own (experimental, on a test build only).
 - [Favourites, labels and tags](organise-syncs): star, colour, tag and arrange your syncs; card sizes, tiles, tablets.
 - [Notifications on Telegram, ntfy, Discord and more](notification-channels): a message when a sync changes something or fails.
 - [YouTube Music on Echo devices](youtube-music-on-alexa): why Alexa can't play it, the same playlist on Spotify or Amazon Music with Trackhop, or Bluetooth ([Italiano](youtube-music-su-alexa)).

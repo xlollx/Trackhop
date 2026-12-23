@@ -558,6 +558,7 @@ The technical side of each connector (for a quick overview, see [Music services 
 | Libre.fm | read; loves with a session, preview | username (+ password once, for a session) | nothing: GNU FM takes any 32 character API key, a placeholder is sent | The Audioscrobbler 2.0 API of GNU FM at `libre.fm/2.0/`, through the Last.fm code (`AudioscrobblerProvider`): `user.getlovedtracks`, `user.getrecenttracks`, `track.love/unlove`; the session by `auth.getMobileSession` with the `authToken` (md5 of the user and the md5 of the password), never the password. |
 | Maloja | read-only, preview | server URL (and an away URL), API key optional | nothing | The native API at `/apis/mlj_1`: `test` (checks the key), `scrobbles` (latest 200), `charts/tracks` (all time, `in=thismonth`). Source only. |
 | KKBOX | catalogue only, preview | none: the user's own Open API Client ID and secret | **never shipped**: the user's own | The Open API v1.1 with the client credentials flow (`account.kkbox.com/oauth2/token`): `shared-playlists`, `charts`, `featured-playlists`, `new-hits-playlists` and their `/tracks`, territory TW. Public pages are behind a bot check, so they are not read. |
+| Yandex Music | experimental, read-only, never tried on the real service; GitHub/F-Droid builds, Docker and Desktop (not the Microsoft Store's) | a token the user pastes; Trackhop has no way to get one, no client ID and none of the official apps' headers | nothing | Unofficial, `api.music.yandex.net`, in a module of its own (`android/yandex`) the store builds do not depend on. Six requests, all reads (`YandexMusicProvider.Call`): account status, own and saved playlists, one playlist, liked songs, songs by id (100 at a time). Playlists keep their order and repeats, likes are newest first. A list cut short is an error. No ISRC. Answers only in Russia, Belarus and Kazakhstan |
 | Files | complete | | | Import/export through the system file picker, or "Paste a list". |
 | SoundCloud | your account (sets, likes: read, create, add, remove; preview) built into the GitHub/F-Droid build and in the Trackhop Bridge; public links read-only on every non-Play build and the server; unofficial | none: paste a public set or likes link | nothing | No public API for new apps, so the link is read the way soundcloud.com's web player reads it, with the client id the site ships in its scripts. Sets (playlists, albums, EPs, unlisted ones with their secret link) and a user's public likes page; nothing to sign in to, never a destination. ISRC and album only where the uploader filled in the label metadata; otherwise "Artist - Title" is split from the title. Not an official route, may break without notice: the app then says it needs an update. |
 | NetEase Cloud Music, QQ Music | public links, read-only, unofficial; GitHub/F-Droid build, Docker and Desktop from the site only | none: paste a public playlist link | nothing | No interface for third-party apps, so a public playlist is read the way the sites' own pages read it, with no account: title, artists, album and duration, no ISRC. Never a destination, never a sign-in. Not an official route, may break without notice: the app then says it needs an update. [More](https://trackhop.org/guide/netease-qq-music). |
@@ -752,6 +753,7 @@ Trackhop/
     ├── build.gradle, settings.gradle, gradle.properties
     ├── core/                      # the engine without Android (model, matching, connectors, sync), shared with server/
     ├── ytm/                       # the YouTube Music web client without Android, shared by bridge/ and server/
+    ├── yandex/                    # the Yandex Music connector, read only: GitHub/F-Droid build and server/, never the store builds
     ├── bridge/                    # the built-in web connectors (GitHub/F-Droid build): WebView sign-ins and players
     └── app/
         ├── build.gradle           # build parameters: client IDs, release signing from env/secrets
@@ -934,7 +936,9 @@ public issue.
   [Doggo785](https://github.com/Doggo785) (#87, Deezer liked songs in the right order; #137, Telegram notifications in a group topic),
   [dazzlejacket](https://github.com/dazzlejacket) (#46 and four fixes from their fork: Apple Music playlists
   that are filled right after being created, slower searches when a service refuses a burst, ISRC lookups,
-  imported files as the source of a sync).
+  imported files as the source of a sync),
+  [ivan-s-2001](https://github.com/ivan-s-2001) (from their fork: the idea of reading Yandex Music playlists
+  and likes, and the order of the likes).
 - Reports and ideas: [raykai](https://github.com/raykai) (#67, #95, #96, #102, #103), [ingoau](https://github.com/ingoau) (#68, #69),
   [Echo-Phyber](https://github.com/Echo-Phyber) (#94), [5BosGaming](https://github.com/5BosGaming) (#120),
   [carvalho-jefferson](https://github.com/carvalho-jefferson) (#138).
