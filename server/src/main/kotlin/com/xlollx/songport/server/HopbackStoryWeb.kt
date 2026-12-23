@@ -185,7 +185,7 @@ internal object HopbackStory {
     fun page(w: Wrapped.Saved, subtitle: String, allTime: String, list: String, more: String): String = buildString {
         val id = java.net.URLEncoder.encode(w.id, Charsets.UTF_8).replace("+", "%20")
         append("""<link rel="stylesheet" href="/hopback/hopback-story.css">""")
-        append("""<style>.hb-pin{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 0;margin:-6px 0 10px;background:var(--page-tex,var(--bg,transparent));backdrop-filter:blur(8px)}.hb-pin .button,.hb-pin button{margin:0}.hb-js #hb-list{display:none}#hb-story:empty{display:none}#hb-story{margin:4px 0 24px}</style>""")
+        append("""<style>.hb-pin{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 0;margin:-6px 0 10px;background:var(--page-tex,var(--bg,transparent));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.hb-pin .button,.hb-pin button{margin:0}.hb-js #hb-list{display:none}#hb-story:empty{display:none}#hb-story{margin:4px 0 24px}</style>""")
         append("""<div class="hb-pin"><a class="button" href="/tools/hopback#make">Make a new one</a> <a class="button secondary" href="/tools/hopback">All your Hopbacks</a></div>""")
         append("""<a id="hb-base" href="/tools/hopback/$id/" hidden></a>""")
         append("""<div id="hb-story" aria-label="${h(subtitle)}"></div>""")

@@ -251,7 +251,7 @@ class Web(
         }
         if (!authorized(ex)) {
             ex.responseHeaders.add("WWW-Authenticate", "Basic realm=\"Trackhop\", charset=\"UTF-8\"")
-            return send(ex, 401, "Password required", "text/plain")
+            return sendSignInEnded(ex, "Password required", "Trackhop did not get your password. Try again: your browser asks for it. If no password box appears (an app on the home screen may not show one), open Trackhop's address in your browser instead.", "/", "Try again")
         }
         val method = ex.requestMethod.uppercase()
         // A form posted from another site is refused: every change comes from these pages.
@@ -369,6 +369,18 @@ class Web(
         ex.responseHeaders.set("Referrer-Policy", "same-origin")
         ex.sendResponseHeaders(code, bytes.size.toLong())
         ex.responseBody.use { it.write(bytes) }
+    }
+
+    /**
+     * A 401: [plain] for scripts, as always; for a browser a small page with a way on, since an app on an
+     * iPhone's home screen has no address bar and no Back to leave a bare line of text. Its style is its own:
+     * asking for /style.css would ask for the password again.
+     */
+    internal fun sendSignInEnded(ex: HttpExchange, plain: String, text: String, href: String, label: String) {
+        if (ex.requestHeaders.getFirst("Accept")?.contains("text/html") != true) return send(ex, 401, plain, "text/plain")
+        send(ex, 401, """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${h(plain)} · Trackhop</title></head>
+<body style="font:16px/1.5 system-ui,sans-serif;background:#09090A;color:#EEEBE5;margin:0;padding:24px"><h1 style="font-size:24px">${h(plain)}</h1><p>${h(text)}</p>
+<p><a href="${h(href)}" style="display:inline-block;padding:12px 20px;border-radius:22px;background:#E9C27A;color:#241904;text-decoration:none;font-weight:600">${h(label)}</a></p></body></html>""")
     }
 
     internal fun redirect(ex: HttpExchange, to: String, code: Int = 303) {
