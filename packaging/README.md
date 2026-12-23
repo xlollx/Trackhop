@@ -46,7 +46,8 @@ Desktop installs nothing by itself, and releases go out as before.
 ### The key, once
 
 On your own computer (never in CI, never pasted in a chat or an issue, never in a folder of the
-repository):
+repository). On Windows start Git's bash from PowerShell, `& "C:\Program Files\Git\bin\bash.exe"`: in the
+window *Git Bash* openssl may not manage to ask for the passphrase.
 
 1. `openssl genpkey -algorithm ed25519 -aes-256-cbc -out trackhop-desktop-update.key` (OpenSSL 3: on
    Windows, Git Bash has it; on macOS Homebrew's `openssl@3`). It asks for a passphrase to make up.
