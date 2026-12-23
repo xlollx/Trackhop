@@ -569,9 +569,11 @@ private fun ProviderCard(
     val account = remember(p.id) { p.accountName(ctx) }
     // The phone's secure storage did not open: what was signed in to meanwhile is kept without encryption, and the card says so.
     // A web service answers from its own app, which may have to start first: asked off the main thread, null meanwhile.
-    val plain by androidx.compose.runtime.produceState(if (!connected) false else if (p.pluginBased) null else com.xlollx.songport.data.TokenStore.unavailable(ctx) != null, p.id) {
-        if (value == null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.xlollx.songport.providers.BridgePlugin.keptPlain(ctx, p) }
+    val known = remember(p.id) { if (!connected) false else if (p.pluginBased) null else com.xlollx.songport.data.TokenStore.unavailable(ctx) != null }
+    val told by androidx.compose.runtime.produceState<Boolean?>(null, p.id) {
+        if (known == null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.xlollx.songport.providers.BridgePlugin.keptPlain(ctx, p) }
     }
+    val plain = known ?: told
     // A web session gone for good (SoundCloud): connected on paper, but only a new sign-in brings it back.
     val expired = remember(p.id) { connected && p is SoundCloudBridgeProvider && p.sessionExpired(ctx.env) }
     // A card of the page, as a section of Tools or Settings: the pill says the state, a session gone wears the error's line.
