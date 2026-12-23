@@ -1,5 +1,6 @@
 package com.xlollx.songport.data
 
+import kotlinx.serialization.encodeToString
 import org.junit.Assert.fail
 import org.junit.Test
 
