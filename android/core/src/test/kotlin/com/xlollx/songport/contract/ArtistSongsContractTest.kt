@@ -45,20 +45,39 @@ class ArtistSongsContractTest : ContractTest() {
         noMoreRequests()
     }
 
-    /** Gonic and Ampache search titles alone, the apostrophe as written: the artist by a plain word, then the albums. */
+    /** A server that searches titles alone and takes the apostrophe as written: the artist by a plain word, then the albums. Gonic (which reads both apostrophes) lists the compilations too: the others' songs there are left out. */
     @Test fun aServerThatSearchesTitlesOnlyIsReadByItsAlbums() = runBlocking {
         connect("subsonic")
         subsonic(""""searchResult3":{}""")
         subsonic(""""searchResult3":{"artist":[{"id":"a1","name":"Destiny’s Child"},{"id":"a2","name":"Destiny"}]}""")
         subsonic(""""artist":{"id":"a1","album":[{"id":"al1"},{"id":"al2"}]}""")
         subsonic(""""album":{"id":"al1","song":[{"id":"1","title":"Survivor","artist":"Destiny’s Child"}]}""")
-        subsonic(""""album":{"id":"al2","song":[{"id":"2","title":"Bills, Bills, Bills","artist":"Destiny’s Child"}]}""")
+        subsonic(""""album":{"id":"al2","song":[{"id":"2","title":"Bills, Bills, Bills","artist":"Destiny’s Child"},{"id":"3","title":"Show Me Love","artist":"Robyn"}]}""")
         assertEquals(listOf("1", "2"), SubsonicProvider().artistSongs(env, names).map { it.id })
         next()
         assertEquals("Destiny", next().query("query"))
         assertEquals("a1", next().also { assertEquals("/rest/getArtist", it.pathOnly()) }.query("id"))
         assertEquals(listOf("al1", "al2"), listOf(next(), next()).map { it.query("id") })
         noMoreRequests()
+    }
+
+    /** As Gonic 0.23 answers: 60 songs with the word come first, and it lists no artist who is only on a compilation. */
+    @Test fun aSongOnACompilationBehindManyOfItsNameIsFound() = runBlocking {
+        val many = (1..60).map { """{"id":"o$it","title":"Everybody Dance $it","artist":"Band $it","duration":200}""" }
+        val wanted = Track(id = "s", title = "Everybody", artists = listOf("Ann's Choir"), durationMs = 200_000)
+        env.tokens.set("subsonic", Tokens(accessToken = "p", userName = "me", extra = mapOf("url" to "https://music.example", "type" to "gonic")))
+        subsonic(""""searchResult3":{}""")
+        subsonic(""""searchResult3":{"song":[${many.take(20).joinToString(",")}]}""")
+        subsonic(""""searchResult3":{"song":[${many.joinToString(",")},{"id":"va","title":"Everybody","artist":"Ann’s Choir","duration":200}]}""")
+        assertEquals("va", SubsonicProvider().search(env, wanted).first().id)
+        assertEquals(listOf("anns choir everybody 5", "everybody 20", "everybody 500"), List(3) { next().let { it.query("query") + " " + it.query("songCount") } })
+        noMoreRequests()
+        // Navidrome searches the artist too: what its first answer does not have, a longer list of titles does not either.
+        env.tokens.set("subsonic", Tokens(accessToken = "p", userName = "me", extra = mapOf("url" to "https://music.example", "type" to "navidrome")))
+        subsonic(""""searchResult3":{}""")
+        subsonic(""""searchResult3":{"song":[${many.take(20).joinToString(",")}]}""")
+        SubsonicProvider().search(env, wanted)
+        next(); next(); noMoreRequests()
     }
 
     @Test fun kodiIsAskedOnceByAPlainWord() = runBlocking {
