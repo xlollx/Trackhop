@@ -37,9 +37,20 @@ def user_agent():
 class Source:
     """One request at a time, with a pause between two, a time limit, a size limit and a few tries."""
 
-    def __init__(self, pause=1.0, timeout=70, tries=4, opener=urllib.request.urlopen, sleep=time.sleep):
-        self.pause, self.timeout, self.tries, self.opener, self.sleep = pause, timeout, tries, opener, sleep
+    def __init__(self, pause=1.0, timeout=70, tries=4, opener=urllib.request.urlopen, sleep=time.sleep, clock=time.monotonic):
+        self.pause, self.timeout, self.tries, self.opener, self.sleep, self.clock = pause, timeout, tries, opener, sleep, clock
         self.asked = 0
+
+    def _whole(self, r):
+        """The answer's bytes. The time limit of a connection starts again at every byte; this one does not."""
+        end, raw = self.clock() + 2 * self.timeout, bytearray()
+        while part := r.read1(1 << 16):
+            raw += part
+            if len(raw) > MAX_ANSWER:
+                raise SourceError('an answer larger than %d MB' % (MAX_ANSWER // 1_000_000))
+            if self.clock() > end:
+                raise OSError('too slow')
+        return bytes(raw)
 
     def json(self, url, data=None, headers=None):
         """The JSON answer of a GET, or of a POST of [data] (bytes). SourceError when there is none."""
@@ -50,9 +61,7 @@ class Source:
             req = urllib.request.Request(url, data=data, headers=dict({'User-Agent': user_agent(), 'Accept': 'application/json'}, **(headers or {})))
             try:
                 with self.opener(req, timeout=self.timeout) as r:
-                    raw = r.read(MAX_ANSWER + 1)
-                if len(raw) > MAX_ANSWER:
-                    raise SourceError('an answer larger than %d MB' % (MAX_ANSWER // 1_000_000))
+                    raw = self._whole(r)
                 return json.loads(raw.decode('utf-8'))
             except urllib.error.HTTPError as e:
                 why = 'HTTP %d' % e.code
@@ -116,7 +125,7 @@ class Folder:
         """The songs of a playlist as the last good file has them ([] when there is none)."""
         return (_read(self._file(pid)) or {}).get('tracks') or [] if PLAYLIST_ID.match(pid) else []
 
-    def put(self, pid, name, description, tracks, at_least=10, may_lose=0.5):
+    def put(self, pid, name, description, tracks, at_least=10, may_lose=0.25):
         """
         Writes a playlist, or keeps the last good one and says why: fewer than [at_least] songs, or more than the
         share [may_lose] of the songs it had now gone. Returns whether the new one was taken.
@@ -134,7 +143,7 @@ class Folder:
             self.log('%s: %d songs, %s' % (pid, len(whole), 'the last good list stays' if before else 'not offered'))
             return False
         if before and gone > may_lose * len(before):
-            self.log('%s: %d of its %d songs would go, the last good list stays' % (pid, gone, len(before)))
+            self.log('::warning::%s: %d of its %d songs would go, the last good list stays' % (pid, gone, len(before)))
             return False
         playlist = {'id': pid, 'name': text(name, 200), 'description': text(description, 1000), 'count': len(whole)}
         _write(self._file(pid), {'playlist': playlist, 'tracks': whole})

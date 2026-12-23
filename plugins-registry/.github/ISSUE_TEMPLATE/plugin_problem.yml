@@ -20,7 +20,7 @@ body:
     id: version
     attributes:
       label: Trackhop version, and where you run it
-      placeholder: "2.5.0, Android (F-Droid)"
+      placeholder: "2.6.0, Android (F-Droid)"
     validations:
       required: true
   - type: checkboxes

@@ -63,7 +63,7 @@ class Wikidata:
         body = urllib.parse.urlencode({'query': query}).encode('ascii')
         answer = self.source.json(SPARQL, body, {'Accept': 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded'})
         try:
-            return [{k: v['value'] for k, v in row.items()} for row in answer['results']['bindings']]
+            return [{k: str(v['value']) for k, v in row.items()} for row in answer['results']['bindings']]
         except (KeyError, TypeError, AttributeError) as e:
             raise SourceError('an answer that is not a table (%s)' % e) from None
 
@@ -71,8 +71,13 @@ class Wikidata:
         """{song id: (Wikipedia pages, {values of [prop]})} of every song with a performer and [least] pages or more."""
         out = {}
         for kind in KINDS:
-            for r in self.rows('SELECT DISTINCT ?s ?links ?v WHERE { ?s wdt:P31 wd:%s ; wikibase:sitelinks ?links . FILTER(?links >= %d) ?s wdt:P175 [] ; wdt:%s ?v }'
-                               % (kind, least, prop)):
+            rows = self.rows('SELECT DISTINCT ?s ?links ?v WHERE { ?s wdt:P31 wd:%s ; wikibase:sitelinks ?links . FILTER(?links >= %d) ?s wdt:P175 [] ; wdt:%s ?v }'
+                             % (kind, least, prop))
+            if not rows and kind in KINDS[:3]:
+                raise SourceError('no song at all of kind %s' % kind)
+            for r in rows:
+                if not r.get('links', '').isdigit() or 'v' not in r:
+                    raise SourceError('a row that is not a song: %s' % str(r)[:80])
                 out.setdefault(item(r['s']), (int(r['links']), set()))[1].add(r['v'].replace(ENTITY, ''))
         return out
 
@@ -237,11 +242,11 @@ def by_genre(wikidata, today):
     return lists
 
 
-def make(folder, wikidata, lists):
+def make(folder, wikidata, lists, may_lose):
     """Fills [folder], keeping the order of [lists]. Nothing is written before Wikidata has answered everything."""
     known = wikidata.details(sorted({s for *_, ids in lists for s in ids}, key=lambda s: int(s[1:])))
     for pid, name, about, ids in lists:
-        folder.put(pid, name, about, chosen(ids, known, {t['id'] for t in folder.tracks(pid)}), at_least=25)
+        folder.put(pid, name, about, chosen(ids, known, {t['id'] for t in folder.tracks(pid)}), at_least=25, may_lose=may_lose)
 
 
 PLUGINS = {'songs-by-year': by_year, 'songs-by-genre': by_genre}
@@ -251,6 +256,7 @@ def main(argv, wikidata=None, now=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True, help='folder with a folder per plugin; the last good files are read from it')
     ap.add_argument('--only', choices=sorted(PLUGINS))
+    ap.add_argument('--accept-losses', action='store_true', help='take playlists that lost many songs too: after a change of the rules here, for example')
     args = ap.parse_args(argv[1:])
     now = now or datetime.datetime.now(datetime.timezone.utc)
     wikidata = wikidata or Wikidata()
@@ -263,7 +269,7 @@ def main(argv, wikidata=None, now=None):
         try:
             lists = lists_of(wikidata, now)
             order = {pid: i for i, (pid, *_) in enumerate(lists)}
-            make(folder, wikidata, lists)
+            make(folder, wikidata, lists, 1 if args.accept_losses else 0.25)
             folder.finish(lambda p: order.get(p['id'], len(order)), now)
         except SourceError as e:
             print('%s: %s. What was there stays.' % (plugin, e))

@@ -9,7 +9,7 @@
   "license": "0BSD",
   "source": "https://github.com/yourname/myplugin",
   "official": true,
-  "minAppVersion": { "android": "2.5.0", "desktop": "2.5.0", "docker": "2.5.0" },
+  "minAppVersion": { "android": "2.6.0", "desktop": "2.6.0", "docker": "2.6.0" },
   "capabilities": { "playlists": true },
   "auth": { "type": "none" },
   "web": { "base": "https://yourname.github.io/myplugin" }

@@ -17,7 +17,7 @@ in [manifest.schema.json](../schema/manifest.schema.json); complete examples in
   "source": "https://github.com/example/radio-plugin",
   "homepage": "https://example.org/radio-plugin",
   "official": true,
-  "minAppVersion": { "android": "2.5.0", "desktop": "2.5.0", "docker": "2.5.0" },
+  "minAppVersion": { "android": "2.6.0", "desktop": "2.6.0", "docker": "2.6.0" },
   "capabilities": { "playlists": true },
   "auth": { "type": "none" },
   "web": { "base": "https://example.org/radio-plugin/v1" }

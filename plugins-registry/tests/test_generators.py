@@ -114,6 +114,12 @@ class Sources(unittest.TestCase):
     def test_tries_again_as_long_as_the_source_asks(self):
         self.assertEqual(({'a': 1}, [1, 40, 120]), self.ask(self.http(429, {'Retry-After': '40'}), self.http(503), b'{"a": 1}'))
 
+    def test_an_answer_that_drips_is_given_up(self):
+        clock = iter(range(0, 10_000, 30))
+        s = static_plugin.Source(timeout=70, tries=1, opener=lambda req, timeout: io.BytesIO(b' ' * 10_000_000), sleep=lambda n: None, clock=lambda: next(clock))
+        with self.assertRaisesRegex(static_plugin.SourceError, 'too slow'):
+            s.json('https://source.example.org/x')
+
     def test_a_cut_answer_is_no_answer(self):
         got, _ = self.ask(b'{"results": [1, 2', b'{"results": []}')
         self.assertEqual({'results': []}, got)
@@ -147,7 +153,7 @@ class Recorded(static_plugin.Source):
         if table:
             kind, least, prop = table.group(1), int(table.group(2)), table.group(3)
             for s, x in self.songs.items():
-                if kind == 'Q134556' and x['links'] >= least:
+                if (kind == 'Q134556' or int(s[1:]) > 900000) and x['links'] >= least:
                     rows += [{'s': ws.ENTITY + s, 'links': str(x['links']), 'v': v if prop == 'P577' else ws.ENTITY + v} for v in x[prop]]
         else:
             for s in re.findall(r'wd:(Q\d+)', query):
@@ -221,6 +227,31 @@ class Songs(unittest.TestCase):
                 self.assertEqual(1, code)
                 self.assertIn('What was there stays', out)
                 self.assertEqual(before, {p: self.read_all(p) for p in ws.PLUGINS})
+
+    def test_answers_that_make_no_sense_are_a_source_that_is_down(self):
+        self.run_it()
+        before = {p: self.read_all(p) for p in ws.PLUGINS}
+        uri = ws.ENTITY + 'Q1'
+        for rows in ([], [{'s': uri, 'v': 'x'}], [{'s': uri, 'links': 'many', 'v': 'x'}], [{'s': 'https://evil.example.org/Q1', 'links': '9', 'v': 'x'}], 'text', None):
+            with self.subTest(rows):
+                source = Recorded()
+                source.json = lambda *a, **kw: {'results': {'bindings': [{k: {'value': v} for k, v in r.items()} for r in rows] if isinstance(rows, list) else rows}}
+                code, out = quiet(ws.main, ['x', '--out', self.dir], ws.Wikidata(source), NOW)
+                self.assertEqual(1, code)
+                self.assertEqual(2, out.count('What was there stays'), 'each plugin says it')
+                self.assertEqual(before, {p: self.read_all(p) for p in ws.PLUGINS})
+
+    def test_a_third_of_the_songs_missing_is_not_believed_unless_somebody_says_so(self):
+        self.run_it()
+        source = Recorded()
+        for n in range(900001, 900016):
+            del source.songs['Q%d' % n]
+        before = self.playlist('songs-by-year', 'year-1984')
+        _, out = quiet(ws.main, ['x', '--out', self.dir], ws.Wikidata(source), NOW)
+        self.assertIn('year-1984: 15 of its', out)
+        self.assertEqual(before, self.playlist('songs-by-year', 'year-1984'))
+        quiet(ws.main, ['x', '--out', self.dir, '--accept-losses'], ws.Wikidata(source), NOW)
+        self.assertEqual(len(before['tracks']) - 15, len(self.playlist('songs-by-year', 'year-1984')['tracks']))
 
     def test_one_plugin_down_the_other_new(self):
         self.run_it()

@@ -21,9 +21,9 @@ the files, and the lists follow within a week.
 
 1. Every Tuesday the [Data](../.github/workflows/data.yml) workflow runs the [generators](../generators), each of which asks its
    [source](sources.md) and writes a folder per plugin.
-2. A playlist that came out empty, much shorter or mostly different is not taken: **the last good one stays**
+2. A playlist that came out empty, or without more than a quarter of the songs it had, is not taken: **the last good one stays**
    (`Folder.put` in [static_plugin.py](../generators/static_plugin.py)). The same when the source does not answer; the
-   run is then red.
+   run is then red. When the change is wanted, *Run workflow* has a box to take it.
 3. The files go to the branch `data`, as one commit that replaces the one before: the repository does not grow.
 4. [Publish](../.github/workflows/publish.yml) checks every file with [hosted.py](../tools/hosted.py) and puts them on the site,
    beside the list. One missing or broken playlist stops it: the site stays as it was.
