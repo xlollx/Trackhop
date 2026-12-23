@@ -37,8 +37,8 @@ Gratuit et open source, sans compte Trackhop ni limite du nombre de titres.
   connexion ; ensuite, *Comptes → ⋮ → Profil Deezer*).
 - Avec l’API officielle de Deezer (uniquement si tu as déjà un identifiant d’application : Trackhop n’en possède pas et Deezer n’en
   crée plus), les playlists ne contiennent pas de code ISRC ; les titres sont donc associés d’après leur titre,
-  l’artiste, l’album et la durée. La connexion rapide lit aussi l’ISRC. Les correspondances incertaines passent par la
-  vérification : elles ne sont jamais ajoutées au hasard.
+  l’artiste, l’album et la durée. La connexion rapide lit aussi l’ISRC. Une correspondance incertaine peut être
+  ajoutée : elle figure ensuite dans la vérification, pour que tu la contrôles.
 - Une playlist Deezer publique peut être synchronisée à partir de son seul lien, sans se connecter à Deezer.
 - La même méthode fonctionne vers YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin et
   Plex.

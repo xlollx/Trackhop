@@ -51,9 +51,10 @@ ketiga.
 3. **Syncs → New sync**: pilih playlist sumber dan tujuan, lalu tentukan seberapa sering
    sinkronisasi dijalankan. Untuk seluruh koleksi sekaligus: **Tools → Transfer many playlists**.
    Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di **Playlists**, centang
-   playlist-nya, lalu tekan **Copy**.
+   playlist-nya, pilih tujuannya, lalu tekan **Copy**.
+   Lagu yang disukai, album, dan artis masing-masing memerlukan sinkronisasi sendiri, jika kedua layanan mendukungnya (Apple Music tidak menerima artis).
 4. Periksa **review** untuk melihat beberapa lagu yang tidak tersedia di layanan tujuan: Trackhop
-   menyarankan pengganti dan tidak pernah menambahkan lagu secara sembarangan.
+   menyarankan pengganti. Hasil meragukan yang sudah ditambahkan juga tercantum di sana untuk Anda periksa.
 
 Panduan langkah demi langkah: [Spotify ke YouTube Music](spotify-to-youtube-music) ·
 [Apple Music ke Spotify](apple-music-to-spotify) · [Spotify ke TIDAL](spotify-to-tidal) ·

@@ -50,9 +50,10 @@ giao tài khoản nhạc của mình cho bên thứ ba.
 3. **Syncs → New sync**: chọn danh sách phát nguồn và đích, rồi chọn tần suất chạy. Để chuyển toàn
    bộ thư viện cùng lúc: **Tools → Transfer many playlists**.
    Mục này có trong ứng dụng Android; trên Desktop và Docker, hãy mở dịch vụ trong **Playlists**, đánh dấu
-   các danh sách phát rồi nhấn **Copy**.
+   các danh sách phát, chọn dịch vụ đích rồi nhấn **Copy**.
+   Bài hát đã thích, album và nghệ sĩ: tạo một *New sync* riêng cho từng loại, nếu cả hai dịch vụ đều hỗ trợ (Apple Music không nhận nghệ sĩ).
 4. Kiểm tra **review** để xem một số ít bài hát mà dịch vụ đích không có: Trackhop sẽ đề xuất bài
-   thay thế và không bao giờ tự ý thêm bài ngẫu nhiên.
+   thay thế. Những kết quả chưa chắc chắn đã được thêm cũng nằm ở đó để bạn kiểm tra.
 
 Hướng dẫn từng bước: [Chuyển Spotify sang YouTube Music](spotify-to-youtube-music) ·
 [Chuyển Apple Music sang Spotify](apple-music-to-spotify) · [Chuyển Spotify sang TIDAL](spotify-to-tidal) ·

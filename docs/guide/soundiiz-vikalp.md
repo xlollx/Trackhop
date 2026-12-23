@@ -41,9 +41,10 @@ i18n: soundiiz
 1. Android पर [Trackhop](getting-started) इंस्टॉल करें, या कंप्यूटर पर [Trackhop Desktop](desktop)।
 2. **Accounts** में दोनों सेवाएँ कनेक्ट करें।
 3. **Syncs → New sync**: स्रोत प्लेलिस्ट और लक्ष्य चुनें, फिर तय करें कि सिंक कितनी बार चले। पूरी लाइब्रेरी एक साथ ट्रांसफ़र करने के लिए: **Tools → Transfer many playlists**।
-   यह विकल्प Android ऐप में है; Desktop और Docker पर **Playlists** में सेवा खोलें, प्लेलिस्ट पर टिक करें
+   यह विकल्प Android ऐप में है; Desktop और Docker पर **Playlists** में सेवा खोलें, प्लेलिस्ट पर टिक करें, चुनें कि उन्हें कहाँ कॉपी करना है
    और **Copy** दबाएँ।
-4. **review** में उन कुछ ट्रैकों की जाँच करें जो लक्ष्य सेवा में नहीं हैं: Trackhop उनके विकल्प सुझाता है और कभी भी मनमाने तरीके से कुछ नहीं जोड़ता।
+   पसंदीदा गाने, एल्बम और कलाकार: हर एक के लिए अलग *New sync* बनाएँ, अगर दोनों सेवाओं में यह सुविधा हो (Apple Music में कलाकार नहीं जोड़े जा सकते)।
+4. **review** में उन कुछ ट्रैकों की जाँच करें जो लक्ष्य सेवा में नहीं हैं: Trackhop उनके विकल्प सुझाता है। जो संदिग्ध मिलान उसने जोड़े हैं, वे भी वहीं दिखते हैं: उन्हें जाँच लें।
 
 चरण-दर-चरण गाइड: [Spotify से YouTube Music](spotify-to-youtube-music) ·
 [Apple Music से Spotify](apple-music-to-spotify) · [Spotify से TIDAL](spotify-to-tidal) ·

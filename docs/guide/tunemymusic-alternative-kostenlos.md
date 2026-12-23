@@ -49,7 +49,7 @@ eigenen Smartphone oder Computer, sodass deine Musik-Konten bei dir bleiben.
    Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst
    die Playlists an, wählst das Ziel und klickst auf **Copy**.
 4. In der **Überprüfung** siehst du die wenigen Titel, die es im Zieldienst nicht gibt: Trackhop schlägt
-   Alternativen vor und fügt niemals etwas nach dem Zufallsprinzip hinzu.
+   Alternativen vor. Dort stehen auch die unsicheren Treffer, die Trackhop hinzugefügt hat: Sieh sie dir an.
 
 Schritt-für-Schritt-Anleitungen: [Von Spotify zu YouTube Music](spotify-zu-youtube-music) ·
 [Von Apple Music zu Spotify](apple-music-zu-spotify) · [Von Spotify zu TIDAL](spotify-zu-tidal) ·

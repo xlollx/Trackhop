@@ -18,7 +18,8 @@ limiti di brani. Non servono Mac né iPhone.
   su [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
 - Un abbonamento Apple Music e un account Spotify. Quello gratuito basta nell'app Android: da GitHub o
   F-Droid così com'è, da Google Play o AppGallery aggiungendo [Trackhop Bridge](google-play-version), gratuito.
-  Altrimenti serve una tua chiave Spotify, che Spotify dà solo agli account Premium.
+  Altrimenti serve una tua chiave Spotify, che Spotify dà solo agli account Premium. Con una tua
+  chiave, Spotify mostra a Trackhop solo le playlist che hai creato o a cui collabori.
 
 ## Passo per passo
 
@@ -31,8 +32,8 @@ limiti di brani. Non servono Mac né iPhone.
 
 ## Buono a sapersi
 
-- I brani si abbinano con il codice ISRC dove c'è, poi con titolo, artista e durata: niente viene
-  aggiunto a caso.
+- I brani si abbinano con il codice ISRC dove c'è, poi con titolo, artista e durata. Anche un
+  abbinamento incerto può essere aggiunto: lo trovi poi nella revisione, da controllare.
 - Con l'accesso con ID Apple, verso Apple Music la sync toglie anche i brani usciti dalla playlist
   Spotify. Con un developer token no: l'API di Apple permette di aggiungere ma non di togliere
   brani da una playlist, quindi la sync aggiunge le novità e segnala quelle uscite.

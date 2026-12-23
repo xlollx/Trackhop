@@ -50,7 +50,7 @@ contas de música fiquem só com você.
    Isso fica no app Android; no Desktop e no Docker, abra o serviço em **Playlists**, marque as playlists, escolha o destino
    e clique em **Copy**.
 4. Confira a **revisão** das poucas músicas sem correspondência certa no serviço de destino: o
-   Trackhop sugere alternativas e nunca adiciona nada aleatoriamente.
+   Trackhop sugere alternativas. As correspondências incertas que ele adicionou também aparecem ali, para você conferir.
 
 Guias passo a passo: [Do Spotify para o YouTube Music](transferir-spotify-youtube-music) ·
 [Do Apple Music para o Spotify](transferir-apple-music-spotify) · [Do Spotify para o TIDAL](transferir-spotify-tidal) ·

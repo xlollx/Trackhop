@@ -42,8 +42,8 @@ Trackhop 同样能完成这种转移，还能在此之后按计划**让歌单保
 1. 在 Android 上安装 [Trackhop](getting-started)，或在电脑上安装 [Trackhop Desktop](desktop)。
 2. 在 **账号** 中连接这两个服务。
 3. **同步 → 新建同步**：选择来源歌单和目标，然后设置运行频率。如需一次处理多个歌单：**工具 → 批量转移歌单**。
-   此功能在 Android 应用中；在 Desktop 和 Docker 上，请在 **Playlists** 中打开服务，勾选歌单，然后点击 **Copy**。
-4. 对于目标服务中找不到的少数歌曲，请查看**复查**结果：Trackhop 会推荐替代曲目，绝不会随意添加歌曲。
+   此功能在 Android 应用中；在 Desktop 和 Docker 上，请在 **Playlists** 中打开服务，勾选歌单，选择要复制到的服务，然后点击 **Copy**。
+4. 对于目标服务中找不到的少数歌曲，请查看**复查**结果：Trackhop 会推荐替代曲目。已添加但不确定的匹配也会列在那里，请一并查看。
 
 分步指南：[Spotify 到 YouTube Music](spotify-to-youtube-music) ·
 [Apple Music 到 Spotify](apple-music-to-spotify) · [Spotify 到 TIDAL](spotify-to-tidal) ·

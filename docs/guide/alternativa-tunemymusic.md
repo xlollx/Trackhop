@@ -49,7 +49,7 @@ brani. Funziona sul tuo telefono o computer, così i tuoi account musicali resta
    È nell'app Android; su Desktop e Docker apri il servizio in **Playlists**, spunta le playlist, scegli dove copiarle e premi
    **Copy**.
 4. Controlla il **riesame** dei pochi brani che mancano nella destinazione: Trackhop propone
-   sostituzioni e non aggiunge mai nulla a caso.
+   sostituzioni. Lì trovi anche gli abbinamenti incerti che ha aggiunto, da controllare.
 
 Guide passo passo: [da Spotify a YouTube Music](spotify-to-youtube-music) ·
 [da Apple Music a Spotify](trasferire-playlist-apple-music-spotify) · [da Spotify a TIDAL](trasferire-playlist-spotify-tidal) ·

@@ -48,7 +48,7 @@ own phone or computer, so your music accounts stay with you.
    That is in the Android app; on Desktop and Docker, open the service in **Playlists**, tick the
    playlists, choose where to copy them and press **Copy**.
 4. Check the **review** for the few tracks the target does not have: Trackhop suggests
-   replacements and never adds anything at random.
+   replacements. It also lists the doubtful matches it added, for you to check.
 
 Step-by-step guides: [Spotify to YouTube Music](spotify-to-youtube-music) ·
 [Apple Music to Spotify](apple-music-to-spotify) · [Spotify to TIDAL](spotify-to-tidal) ·

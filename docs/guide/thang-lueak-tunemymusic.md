@@ -40,8 +40,8 @@ i18n: tunemymusic
 1. ติดตั้ง [Trackhop](getting-started) บน Android หรือ [Trackhop Desktop](desktop) บนคอมพิวเตอร์
 2. เชื่อมต่อบริการทั้งสองใน **Accounts**
 3. **Syncs → New sync**: เลือกเพลย์ลิสต์ต้นทางและปลายทาง จากนั้นเลือกความถี่ในการซิงก์ หากมีหลายเพลย์ลิสต์ที่ต้องการย้ายพร้อมกัน: **Tools → Transfer many playlists**
-   ตัวเลือกนี้อยู่ในแอป Android ส่วนใน Desktop และ Docker ให้เปิดบริการใน **Playlists** ทำเครื่องหมายเพลย์ลิสต์ที่ต้องการ แล้วกด **Copy**
-4. ตรวจสอบ **review** สำหรับเพลงไม่กี่เพลงที่บริการปลายทางไม่มี: Trackhop จะแนะนำเพลงทดแทน และจะไม่เพิ่มอะไรแบบสุ่ม
+   ตัวเลือกนี้อยู่ในแอป Android ส่วนใน Desktop และ Docker ให้เปิดบริการใน **Playlists** ทำเครื่องหมายเพลย์ลิสต์ที่ต้องการ เลือกปลายทาง แล้วกด **Copy**
+4. ตรวจสอบ **review** สำหรับเพลงไม่กี่เพลงที่บริการปลายทางไม่มี: Trackhop จะแนะนำเพลงทดแทน รายการที่จับคู่ได้ไม่แน่ชัดซึ่งเพิ่มไปแล้วก็แสดงที่นั่นด้วย ให้ตรวจดู
 
 คู่มือทีละขั้นตอน: [Spotify ไปยัง YouTube Music](spotify-to-youtube-music) ·
 [Apple Music ไปยัง Spotify](apple-music-to-spotify) · [Spotify ไปยัง TIDAL](spotify-to-tidal) ·
