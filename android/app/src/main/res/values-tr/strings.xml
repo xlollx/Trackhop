@@ -4914,4 +4914,5 @@
         <item>Client ID değerini buraya kopyalayın</item>
     </string-array>
     <string name="notif_ask_why">Trackhop, zamanlanmış bir senkronizasyon bir çalma listesini değiştirdiğinde veya bir senkronizasyon başarısız olduğunda haber verebilir.</string>
+    <string name="note_not_removed_limited">Bu sefer %1$d şarkı kaldırılmadı (%2$s istekleri sınırladı): sonraki çalıştırma kalanları kaldırır.</string>
 </resources>

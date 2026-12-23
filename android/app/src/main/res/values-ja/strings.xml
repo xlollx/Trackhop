@@ -4762,4 +4762,5 @@
         <item>Client ID をここにコピー</item>
     </string-array>
     <string name="notif_ask_why">スケジュールした同期でプレイリストが変わったときや、同期が失敗したときに、Trackhopがお知らせします。</string>
+    <string name="note_not_removed_limited">今回は %1$d 曲を削除できませんでした（%2$s がリクエストを制限しました）。残りは次回の同期で削除します。</string>
 </resources>

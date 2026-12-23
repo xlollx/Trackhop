@@ -5236,4 +5236,5 @@
         <item>Скопируйте сюда Client ID</item>
     </string-array>
     <string name="notif_ask_why">Trackhop может сообщить, когда синхронизация по расписанию изменит плейлист или завершится ошибкой.</string>
+    <string name="note_not_removed_limited">На этот раз не удалено треков: %1$d (%2$s ограничил запросы): следующий запуск удалит остальное.</string>
 </resources>

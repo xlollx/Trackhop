@@ -681,3 +681,11 @@ class AddsLimited(val notAdded: Set<String>, val why: String, val present: Set<S
  * connection would be said in its place.
  */
 class PlaylistCut(val there: Int, val of: Int, message: String) : Exception(message)
+
+/**
+ * A removal the service stopped part way because it limited the requests: [left] are the ids it was
+ * not asked for or did not take, [kept] those it refused to remove, [why] its answer in words. The
+ * rest were removed. A sync leaves [left] for its next run.
+ */
+class RemovalsLimited(val left: Set<String>, val why: String, val kept: Set<String> = emptySet()) :
+    Exception("${left.size} track(s) not removed: $why")

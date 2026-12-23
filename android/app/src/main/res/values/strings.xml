@@ -4925,4 +4925,5 @@
     </string-array>
     <!-- After the first run that went well: why notifications are asked for. -->
     <string name="notif_ask_why">Trackhop can tell you when a scheduled sync changes a playlist, or when a sync fails.</string>
+    <string name="note_not_removed_limited">%1$d songs not removed this time (%2$s limited the requests): the next run removes the rest.</string>
 </resources>

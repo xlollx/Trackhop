@@ -239,6 +239,7 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
     /**
      * The tracks the playlist still lists after Amazon answered their removal, from the Bridge's
      * "kept" (it reads the playlist again): not removed. A Bridge app older than this answer reports none.
+     * Of the liked songs, those left once Amazon limited the requests end as [com.xlollx.songport.model.RemovalsLimited].
      */
     override suspend fun removeTracksReportingKept(ctx: Env, playlistId: String, tracks: List<Track>): Set<String> {
         if (tracks.isEmpty()) return emptySet()
@@ -246,8 +247,12 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
             val b = call(ctx, "amazon.remove", playlistId, Bundle().apply {
                 putStringArray("ids", tracks.map { it.id }.toTypedArray())
                 putStringArray("entryIds", tracks.map { it.itemId ?: "" }.toTypedArray())
+                putBoolean("partial", true)
             })
-            b.getStringArray("kept")?.toSet() ?: emptySet()
+            val kept = b.getStringArray("kept")?.toSet() ?: emptySet()
+            val left = b.getStringArray("left")?.toSet() ?: emptySet()
+            if (left.isNotEmpty()) throw com.xlollx.songport.model.RemovalsLimited(left, b.getString("leftWhy") ?: "not removed", kept)
+            kept
         }
     }
 

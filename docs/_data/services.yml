@@ -213,23 +213,23 @@ rows:
   write: 'yes'
   remove: 'yes'
   how:
-    en: Quick sign-in with your usual account, no key, no Premium
-    it: Accesso rapido con il tuo account di sempre, senza chiave, senza Premium
-    es: Acceso rápido con tu cuenta de siempre, sin clave, sin Premium
-    pt: Login rápido com sua conta de sempre, sem chave, sem Premium
-    fr: Connexion rapide avec votre compte habituel, sans clé, sans Premium
-    de: Schnellanmeldung mit deinem üblichen Konto, ohne Schlüssel, ohne Premium
-    pl: Szybkie logowanie zwykłym kontem, bez klucza, bez Premium
-    ru: Быстрый вход с вашим обычным аккаунтом, без ключа, без Premium
-    tr: Normal hesabınızla hızlı giriş, anahtar yok, Premium yok
-    ja: いつものアカウントでクイックサインイン、キー不要、Premium 不要
-    ko: 평소 계정으로 빠른 로그인, 키 없이, Premium 없이
-    zh: 用你平常的账号快速登录，无需密钥，无需 Premium
-    id: "Login cepat dengan akun yang biasa Anda gunakan, tanpa kunci, tanpa Premium"
-    hi: "अपने सामान्य खाते से त्वरित साइन-इन करें; न कोई कुंजी चाहिए, न Premium"
-    vi: "Đăng nhập nhanh bằng tài khoản thường dùng của bạn, không cần khóa API hay Premium"
-    uk: "Швидкий вхід через ваш звичайний обліковий запис, без ключа та Premium"
-    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชีที่คุณใช้อยู่ ไม่ต้องใช้คีย์ และไม่ต้องใช้ Premium"
+    en: 'Quick sign-in with your usual account, no key, no Premium. On Desktop and Docker your own key, from a Premium account: the quick sign-in doesn''t work there right now'
+    it: 'Accesso rapido con il tuo account di sempre, senza chiave, senza Premium. Su Desktop e Docker la tua chiave, da un account Premium: lì per ora l''accesso rapido non funziona'
+    es: 'Acceso rápido con tu cuenta de siempre, sin clave, sin Premium. En Desktop y Docker, tu propia clave, de una cuenta Premium: allí el acceso rápido no funciona por ahora'
+    pt: 'Login rápido com sua conta de sempre, sem chave, sem Premium. No Desktop e no Docker, sua própria chave, de uma conta Premium: lá o login rápido não funciona no momento'
+    fr: 'Connexion rapide avec votre compte habituel, sans clé, sans Premium. Sur Desktop et Docker, votre propre clé, d''un compte Premium : la connexion rapide n''y fonctionne pas pour l''instant'
+    de: 'Schnellanmeldung mit deinem üblichen Konto, ohne Schlüssel, ohne Premium. Auf Desktop und Docker dein eigener Schlüssel von einem Premium-Konto: Die Schnellanmeldung funktioniert dort derzeit nicht'
+    pl: 'Szybkie logowanie zwykłym kontem, bez klucza, bez Premium. W Desktop i Docker własny klucz z konta Premium: szybkie logowanie na razie tam nie działa'
+    ru: 'Быстрый вход с вашим обычным аккаунтом, без ключа, без Premium. В Desktop и Docker нужен ваш собственный ключ от аккаунта Premium: быстрый вход там сейчас не работает'
+    tr: 'Normal hesabınızla hızlı giriş, anahtar yok, Premium yok. Desktop ve Docker''da Premium bir hesaptan kendi anahtarınız: hızlı giriş şu anda orada çalışmıyor'
+    ja: 'いつものアカウントでクイックサインイン、キー不要、Premium 不要。Desktop と Docker では Premium アカウントの自分のキーを使います（クイックサインインは現在そこでは使えません）'
+    ko: '평소 쓰는 계정으로 빠른 로그인, 키도 Premium도 필요 없음. Desktop과 Docker에서는 Premium 계정의 본인 키 사용: 지금은 그곳에서 빠른 로그인이 작동하지 않음'
+    zh: '用你平常的账号快速登录，无需密钥，无需 Premium。在 Desktop 和 Docker 上需使用你自己的密钥（来自 Premium 账号）：快速登录目前在那里无法使用'
+    id: "Login cepat dengan akun yang biasa Anda gunakan, tanpa kunci, tanpa Premium. Di Desktop dan Docker, kunci Anda sendiri dari akun Premium: login cepat saat ini tidak berfungsi di sana"
+    hi: "अपने सामान्य खाते से त्वरित साइन-इन करें; न कोई कुंजी चाहिए, न Premium। Desktop और Docker पर Premium खाते की आपकी अपनी कुंजी: त्वरित साइन-इन अभी वहाँ काम नहीं करता"
+    vi: "Đăng nhập nhanh bằng tài khoản thường dùng của bạn, không cần khóa API hay Premium. Trên Desktop và Docker cần khóa của riêng bạn từ tài khoản Premium: đăng nhập nhanh hiện không hoạt động ở đó"
+    uk: "Швидкий вхід через ваш звичайний обліковий запис, без ключа та Premium. У Desktop і Docker потрібен власний ключ від облікового запису Premium: швидкий вхід там зараз не працює"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชีที่คุณใช้อยู่ ไม่ต้องใช้คีย์ และไม่ต้องใช้ Premium บน Desktop และ Docker ต้องใช้คีย์ของคุณเองจากบัญชี Premium: ขณะนี้การเข้าสู่ระบบอย่างรวดเร็วยังใช้ที่นั่นไม่ได้"
   where: unofficial
 - name: ''
   group: streaming
@@ -261,23 +261,23 @@ rows:
   write: 'yes'
   remove: 'yes'
   how:
-    en: Quick sign-in with your Google account
-    it: Accesso rapido con il tuo account Google
-    es: Acceso rápido con tu cuenta de Google
-    pt: Login rápido com sua conta Google
-    fr: Connexion rapide avec votre compte Google
-    de: Schnellanmeldung mit deinem Google-Konto
-    pl: Szybkie logowanie kontem Google
-    ru: Быстрый вход через аккаунт Google
-    tr: Google hesabınızla hızlı giriş
-    ja: Google アカウントでクイックサインイン
-    ko: Google 계정으로 빠른 로그인
-    zh: 用 Google 账号快速登录
-    id: "Login cepat dengan akun Google Anda"
-    hi: "अपने Google खाते से त्वरित साइन-इन करें"
-    vi: "Đăng nhập nhanh bằng tài khoản Google của bạn"
-    uk: "Швидкий вхід через ваш обліковий запис Google"
-    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Google ของคุณ"
+    en: "Quick sign-in with your Google account (experimental on Desktop and Docker)"
+    it: "Accesso rapido con il tuo account Google (sperimentale su Desktop e Docker)"
+    es: "Acceso rápido con tu cuenta de Google (experimental en Desktop y Docker)"
+    pt: "Login rápido com sua conta Google (experimental no Desktop e no Docker)"
+    fr: "Connexion rapide avec votre compte Google (expérimentale sur Desktop et Docker)"
+    de: "Schnellanmeldung mit deinem Google-Konto (auf Desktop und Docker experimentell)"
+    pl: "Szybkie logowanie kontem Google (w Desktop i Docker eksperymentalne)"
+    ru: "Быстрый вход через аккаунт Google (в Desktop и Docker экспериментально)"
+    tr: "Google hesabınızla hızlı giriş (Desktop ve Docker'da deneysel)"
+    ja: "Google アカウントでクイックサインイン（Desktop と Docker では試験的）"
+    ko: "Google 계정으로 빠른 로그인 (Desktop과 Docker에서는 실험적)"
+    zh: "用 Google 账号快速登录（在 Desktop 和 Docker 上为实验性）"
+    id: "Login cepat dengan akun Google Anda (eksperimental di Desktop dan Docker)"
+    hi: "अपने Google खाते से त्वरित साइन-इन करें (Desktop और Docker पर प्रायोगिक)"
+    vi: "Đăng nhập nhanh bằng tài khoản Google của bạn (thử nghiệm trên Desktop và Docker)"
+    uk: "Швидкий вхід через ваш обліковий запис Google (у Desktop і Docker експериментальна версія)"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชี Google ของคุณ (บน Desktop และ Docker ยังเป็นรุ่นทดลอง)"
   where: unofficial
 - name: ''
   group: streaming
@@ -333,23 +333,23 @@ rows:
   write: 'yes'
   remove: 'no'
   how:
-    en: 'Official: Apple developer token (Apple''s API cannot remove tracks)'
-    it: 'Ufficiale: token sviluppatore Apple (l''API di Apple non può togliere brani)'
-    es: 'Oficial: token de desarrollador de Apple (la API de Apple no puede quitar temas)'
-    pt: 'Oficial: token de desenvolvedor da Apple (a API da Apple não remove faixas)'
-    fr: 'Officiel : jeton développeur Apple (l’API d’Apple ne peut pas retirer de titres)'
-    de: 'Offiziell: Apple-Entwicklertoken (Apples API kann keine Titel entfernen)'
-    pl: 'Oficjalnie: token deweloperski Apple (API Apple nie usuwa utworów)'
-    ru: 'Официально: токен разработчика Apple (API Apple не умеет удалять треки)'
-    tr: 'Resmi: Apple geliştirici belirteci (Apple''ın API''si parça silemez)'
-    ja: '公式: Apple デベロッパートークン（Apple の API は曲を削除できません）'
-    ko: '공식: Apple 개발자 토큰 (Apple API는 곡을 삭제할 수 없음)'
-    zh: 官方：Apple 开发者令牌（Apple 的 API 不能删除歌曲）
-    id: "Resmi: token pengembang Apple (API Apple tidak dapat menghapus lagu)"
-    hi: "आधिकारिक: Apple डेवलपर टोकन (Apple की API से ट्रैक हटाए नहीं जा सकते)"
-    vi: "Chính thức: token nhà phát triển Apple (API của Apple không thể xóa bản nhạc)"
-    uk: "Офіційно: токен розробника Apple (через API Apple не можна видаляти треки)"
-    th: "ทางการ: โทเคนนักพัฒนาของ Apple (API ของ Apple ไม่สามารถนำเพลงออกได้)"
+    en: 'Official (preview): Apple developer token (Apple''s API cannot remove tracks)'
+    it: 'Ufficiale (preview): token sviluppatore Apple (l''API di Apple non può togliere brani)'
+    es: 'Oficial (vista previa): token de desarrollador de Apple (la API de Apple no puede quitar temas)'
+    pt: 'Oficial (prévia): token de desenvolvedor da Apple (a API da Apple não remove faixas)'
+    fr: 'Officiel (aperçu) : jeton développeur Apple (l’API d’Apple ne peut pas retirer de titres)'
+    de: 'Offiziell (Vorschau): Apple-Entwicklertoken (Apples API kann keine Titel entfernen)'
+    pl: 'Oficjalnie (podgląd): token deweloperski Apple (API Apple nie usuwa utworów)'
+    ru: 'Официально (предварительная версия): токен разработчика Apple (API Apple не умеет удалять треки)'
+    tr: 'Resmi (önizleme): Apple geliştirici belirteci (Apple''ın API''si parça silemez)'
+    ja: '公式（プレビュー版）: Apple デベロッパートークン（Apple の API は曲を削除できません）'
+    ko: '공식(미리보기): Apple 개발자 토큰 (Apple API는 곡을 삭제할 수 없음)'
+    zh: 官方（预览版）：Apple 开发者令牌（Apple 的 API 不能删除歌曲）
+    id: "Resmi (pratinjau): token pengembang Apple (API Apple tidak dapat menghapus lagu)"
+    hi: "आधिकारिक (प्रीव्यू): Apple डेवलपर टोकन (Apple की API से ट्रैक हटाए नहीं जा सकते)"
+    vi: "Chính thức (bản xem trước): token nhà phát triển Apple (API của Apple không thể xóa bản nhạc)"
+    uk: "Офіційно (попередня версія): токен розробника Apple (через API Apple не можна видаляти треки)"
+    th: "ทางการ (ตัวอย่าง): โทเคนนักพัฒนาของ Apple (API ของ Apple ไม่สามารถนำเพลงออกได้)"
   where: apps
 - name: Amazon Music
   group: streaming
@@ -837,23 +837,23 @@ rows:
   write: 'yes'
   remove: 'yes'
   how:
-    en: Your server's address and token
-    it: L'indirizzo del tuo server e il token
-    es: La dirección de tu servidor y el token
-    pt: O endereço do seu servidor e o token
-    fr: L’adresse de votre serveur et le jeton
-    de: Adresse deines Servers und Token
-    pl: Adres serwera i token
-    ru: Адрес вашего сервера и токен
-    tr: Sunucunuzun adresi ve belirteci
-    ja: サーバーのアドレスとトークン
-    ko: 서버 주소와 토큰
-    zh: 你的服务器地址和令牌
-    id: "Alamat server dan token Anda"
-    hi: "आपके सर्वर का पता और टोकन"
-    vi: "Địa chỉ máy chủ và token của bạn"
-    uk: "Адреса вашого сервера та токен"
-    th: "ที่อยู่เซิร์ฟเวอร์และโทเคนของคุณ"
+    en: "Sign in with Plex and pick your server, or type its address and token"
+    it: "Accedi con Plex e scegli il tuo server, oppure scrivi indirizzo e token"
+    es: "Inicia sesión con Plex y elige tu servidor, o escribe su dirección y el token"
+    pt: "Entre com o Plex e escolha seu servidor, ou digite o endereço e o token"
+    fr: "Connectez-vous avec Plex et choisissez votre serveur, ou saisissez son adresse et le jeton"
+    de: "Mit Plex anmelden und deinen Server wählen, oder Adresse und Token eingeben"
+    pl: "Zaloguj się przez Plex i wybierz serwer albo wpisz jego adres i token"
+    ru: "Войдите через Plex и выберите свой сервер либо укажите его адрес и токен"
+    tr: "Plex ile oturum açıp sunucunuzu seçin ya da adresini ve belirtecini yazın"
+    ja: "Plex でサインインしてサーバーを選ぶか、アドレスとトークンを入力"
+    ko: "Plex로 로그인해 서버를 선택하거나, 주소와 토큰을 입력"
+    zh: "用 Plex 登录并选择你的服务器，或输入地址和令牌"
+    id: "Masuk dengan Plex lalu pilih server Anda, atau ketik alamat dan tokennya"
+    hi: "Plex से साइन-इन करके अपना सर्वर चुनें, या उसका पता और टोकन लिखें"
+    vi: "Đăng nhập bằng Plex rồi chọn máy chủ của bạn, hoặc nhập địa chỉ và token"
+    uk: "Увійдіть через Plex і виберіть свій сервер або введіть його адресу й токен"
+    th: "เข้าสู่ระบบด้วย Plex แล้วเลือกเซิร์ฟเวอร์ของคุณ หรือพิมพ์ที่อยู่และโทเคน"
   where: all
 - name: Lyrion Music Server
   group: servers
@@ -954,23 +954,23 @@ rows:
   write: loved
   remove: loved
   how:
-    en: Your username (loved tracks, scrobbles, top tracks); your password too to love tracks
-    it: Il tuo nome utente (brani amati, scrobble, brani più ascoltati); anche la password per amare i brani
-    es: Tu nombre de usuario (temas favoritos, scrobbles, temas más escuchados); también tu contraseña para marcar favoritos
-    pt: Seu nome de usuário (faixas favoritas, scrobbles, mais ouvidas); também a senha para favoritar faixas
-    fr: Votre nom d’utilisateur (titres aimés, scrobbles, titres les plus écoutés) ; votre mot de passe aussi pour aimer des titres
-    de: Dein Benutzername (Lieblingstitel, Scrobbles, Top-Titel); für Lieblingstitel auch dein Passwort
-    pl: Nazwa użytkownika (ulubione, scrobble, najczęściej słuchane); hasło także, by dodawać ulubione
-    ru: Ваше имя пользователя (любимые треки, скробблы, топ треков); для отметки любимых ещё и пароль
-    tr: Kullanıcı adınız (sevilen parçalar, scrobble’lar, en çok dinlenenler); parça sevmek için parolanız da
-    ja: ユーザー名（Loved トラック、Scrobble、トップトラック）。Loved を付けるにはパスワードも
-    ko: 사용자 이름 (좋아요한 곡, 스크로블, 많이 들은 곡). 좋아요를 누르려면 비밀번호도
-    zh: 你的用户名（喜欢的歌曲、Scrobble、最常听的歌曲）；要标记喜欢还需要密码
-    id: "Nama pengguna Anda (lagu yang disukai, scrobble, lagu teratas); kata sandi Anda juga diperlukan untuk menyukai lagu"
-    hi: "आपका उपयोगकर्ता नाम (पसंद किए गए ट्रैक, स्क्रॉबल, टॉप ट्रैक); ट्रैक पसंद करने के लिए आपका पासवर्ड भी"
-    vi: "Tên người dùng của bạn (bản nhạc yêu thích, scrobble, bản nhạc hàng đầu); cần cả mật khẩu để yêu thích bản nhạc"
-    uk: "Ваше ім’я користувача (улюблені треки, скроблінг, топ-треки); також ваш пароль, щоб відмічати треки як улюблені"
-    th: "ชื่อผู้ใช้ของคุณ (เพลงที่ชอบ ประวัติการฟัง และเพลงที่ฟังมากที่สุด); ต้องใช้รหัสผ่านด้วยสำหรับการกดถูกใจเพลง"
+    en: "Your username (loved tracks, scrobbles, top tracks); to love tracks, sign in to Last.fm too. Google Play, AppGallery and Microsoft Store versions: only with your own API key from a Last.fm Pro account"
+    it: "Il tuo nome utente (brani amati, scrobble, brani più ascoltati); per amare i brani accedi anche a Last.fm. Versioni Google Play, AppGallery e Microsoft Store: solo con una tua chiave API di un account Last.fm Pro"
+    es: "Tu nombre de usuario (temas favoritos, scrobbles, temas más escuchados); para marcar favoritos, inicia también sesión en Last.fm. Versiones de Google Play, AppGallery y Microsoft Store: solo con tu propia clave API de una cuenta Last.fm Pro"
+    pt: "Seu nome de usuário (faixas favoritas, scrobbles, mais ouvidas); para favoritar faixas, faça também login no Last.fm. Versões do Google Play, AppGallery e Microsoft Store: só com sua própria chave de API de uma conta Last.fm Pro"
+    fr: "Votre nom d’utilisateur (titres aimés, scrobbles, titres les plus écoutés) ; pour aimer des titres, connectez-vous aussi à Last.fm. Versions Google Play, AppGallery et Microsoft Store : seulement avec votre clé API d’un compte Last.fm Pro"
+    de: "Dein Benutzername (Lieblingstitel, Scrobbles, Top-Titel); um Titel als Lieblingstitel zu markieren, melde dich auch bei Last.fm an. Versionen aus Google Play, AppGallery und Microsoft Store: nur mit deinem API-Schlüssel eines Last.fm-Pro-Kontos"
+    pl: "Nazwa użytkownika (ulubione, scrobble, najczęściej słuchane); by dodawać ulubione, zaloguj się też do Last.fm. Wersje z Google Play, AppGallery i Microsoft Store: tylko z własnym kluczem API z konta Last.fm Pro"
+    ru: "Ваше имя пользователя (любимые треки, скробблы, топ треков); чтобы отмечать любимые, войдите и в Last.fm. Версии из Google Play, AppGallery и Microsoft Store: только с вашим API-ключом от аккаунта Last.fm Pro"
+    tr: "Kullanıcı adınız (sevilen parçalar, scrobble’lar, en çok dinlenenler); parça sevmek için Last.fm’de oturum da açın. Google Play, AppGallery ve Microsoft Store sürümleri: yalnızca Last.fm Pro hesabından kendi API anahtarınızla"
+    ja: "ユーザー名（Loved トラック、Scrobble、トップトラック）。Loved を付けるには Last.fm へのサインインも必要。Google Play・AppGallery・Microsoft Store 版は、Last.fm Pro アカウントで作成した自分の API キーが必要です"
+    ko: "사용자 이름 (좋아요한 곡, 스크로블, 많이 들은 곡). 좋아요를 누르려면 Last.fm 로그인도 필요. Google Play, AppGallery, Microsoft Store 버전: Last.fm Pro 계정의 내 API 키가 있어야 함"
+    zh: "你的用户名（喜欢的歌曲、Scrobble、最常听的歌曲）；要标记喜欢还需登录 Last.fm。Google Play、AppGallery 和 Microsoft Store 版本：需要用 Last.fm Pro 账号创建的你自己的 API 密钥"
+    id: "Nama pengguna Anda (lagu yang disukai, scrobble, lagu teratas); untuk menyukai lagu, masuk juga ke Last.fm. Versi Google Play, AppGallery, dan Microsoft Store: hanya dengan kunci API Anda sendiri dari akun Last.fm Pro"
+    hi: "आपका उपयोगकर्ता नाम (पसंद किए गए ट्रैक, स्क्रॉबल, टॉप ट्रैक); ट्रैक पसंद करने के लिए Last.fm में साइन-इन भी करें। Google Play, AppGallery और Microsoft Store संस्करण: केवल Last.fm Pro खाते से बनी आपकी अपनी API कुंजी के साथ"
+    vi: "Tên người dùng của bạn (bản nhạc yêu thích, scrobble, bản nhạc hàng đầu); để yêu thích bản nhạc, hãy đăng nhập cả vào Last.fm. Bản Google Play, AppGallery và Microsoft Store: chỉ dùng được với khóa API của riêng bạn từ tài khoản Last.fm Pro"
+    uk: "Ваше ім’я користувача (улюблені треки, скроблінг, топ-треки); щоб відмічати треки як улюблені, увійдіть також у Last.fm. Версії з Google Play, AppGallery та Microsoft Store: лише з вашим API-ключем від облікового запису Last.fm Pro"
+    th: "ชื่อผู้ใช้ของคุณ (เพลงที่ชอบ ประวัติการฟัง และเพลงที่ฟังมากที่สุด); หากต้องการกดถูกใจเพลง ให้เข้าสู่ระบบ Last.fm ด้วย เวอร์ชัน Google Play, AppGallery และ Microsoft Store: ใช้ได้เมื่อมี API key ของคุณเองจากบัญชี Last.fm Pro เท่านั้น"
   where: all
 - name: Libre.fm
   group: listening
@@ -1444,7 +1444,7 @@ rows:
     th: "ตัวอย่าง"
   read: 'yes'
   write: 'yes'
-  remove: 'no'
+  remove: 'yes'
   how:
     en: 'Your own free osu! app (client ID and secret) and your username; as a destination it writes a collection file for osu!stable'
     it: 'La tua app osu! gratuita (client ID e segreto) e il tuo nome utente; come destinazione scrive un file di collezione per osu!stable'
@@ -1487,7 +1487,7 @@ rows:
     th: "ตัวอย่าง"
   read: 'yes'
   write: 'yes'
-  remove: 'no'
+  remove: 'yes'
   how:
     en: 'Your ScoreSaber or BeatLeader profile link, no account or key; as a destination it writes a .bplist playlist'
     it: 'Il link del tuo profilo ScoreSaber o BeatLeader, senza account né chiave; come destinazione scrive una playlist .bplist'

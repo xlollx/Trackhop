@@ -4916,4 +4916,5 @@
         <item>Kopiere die Client ID hierher</item>
     </string-array>
     <string name="notif_ask_why">Trackhop kann dir Bescheid geben, wenn ein geplanter Sync eine Playlist ändert oder ein Sync fehlschlägt.</string>
+    <string name="note_not_removed_limited">%1$d Titel diesmal nicht entfernt (%2$s hat die Anfragen begrenzt): Der nächste Lauf entfernt den Rest.</string>
 </resources>

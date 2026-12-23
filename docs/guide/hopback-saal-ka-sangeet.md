@@ -17,7 +17,7 @@ hopback_ld: faq
 ## अपना Hopback बनाने के दो तरीके
 
 - **ब्राउज़र में**, [trackhop.org/hopback](/hopback) पर: Spotify, Apple Music या YouTube Music का डेटा एक्सपोर्ट चुनें, या अपना ListenBrainz यूज़रनेम लिखें। पेज अंग्रेज़ी में है, और फ़ाइल आपका अपना ब्राउज़र पढ़ता है।
-- Android के लिए **[Trackhop ऐप](/hi/)** में: **Discover** टैब खोलें और **Hopback** पर टैप करें। अगर सेवा को पता है कि आप क्या सुनते हैं तो उससे, वरना आपकी प्लेलिस्ट और पसंद किए गए गानों से बनता है: Spotify, Apple Music, YouTube Music, TIDAL, Deezer, आपका अपना सर्वर और भी बहुत कुछ। हर Hopback सेव रहता है, ताकि आप उनकी तुलना कर सकें। यह Trackhop Desktop और Docker में भी है।
+- Android के लिए **[Trackhop ऐप](/hi/)** में: **Discover** टैब खोलें और **Hopback** पर टैप करें। अगर सेवा को पता है कि आप क्या सुनते हैं तो उससे, वरना आपकी प्लेलिस्ट और पसंद किए गए गानों से बनता है: Spotify, Apple Music, YouTube Music, TIDAL, Deezer, आपका अपना सर्वर और भी बहुत कुछ। हर Hopback सेव रहता है, ताकि आप उनकी तुलना कर सकें। यह Trackhop Desktop और Docker में भी है। Google Play और AppGallery संस्करणों में सेवाएँ सिर्फ़ आधिकारिक तरीके से जुड़ती हैं: कुछ के लिए आपकी अपनी कुंजी चाहिए और कुछ वहाँ उपलब्ध नहीं हैं ([कौन-सा संस्करण?](versions), अंग्रेज़ी में)।
 
 ## आप क्या देखेंगे
 

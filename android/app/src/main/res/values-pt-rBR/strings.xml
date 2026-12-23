@@ -4925,4 +4925,5 @@
         <item>Copie o Client ID aqui</item>
     </string-array>
     <string name="notif_ask_why">O Trackhop pode avisar quando uma sincronização agendada muda uma playlist, ou quando alguma falha.</string>
+    <string name="note_not_removed_limited">%1$d faixas não removidas desta vez (%2$s limitou as solicitações): a próxima sincronização remove o resto.</string>
 </resources>

@@ -300,13 +300,19 @@ object BridgeCore {
                     if (pid == ALBUMS || pid == ARTISTS) {
                         return Bundle().apply { putStringArray("kept", amazonLibrary(ctx, pid, ids, on = false).toTypedArray()) }
                     }
-                    // Liked songs: the heart taken off each; what Amazon refused or left (a limit) goes back as "kept".
+                    // Liked songs: the heart taken off each; what Amazon refused goes back as "kept". What a limit
+                    // left was never refused: "left" and "leftWhy" for an app that asks ("partial"), else an error.
                     if (AmazonClient.isMyLikes(pid)) {
-                        val kept = AmazonRoute.run(ctx,
-                            { c -> c.likeTracks(pid, ids.toList(), on = false).let { it.refused.keys + it.left } },
-                            { it.removeEntries(pid, ids.toList(), entries.toList()) },
+                        val likes = AmazonRoute.run(ctx,
+                            { it.likeTracks(pid, ids.toList(), on = false) },
+                            { c -> AmazonClient.Likes(refused = c.removeEntries(pid, ids.toList(), entries.toList()).associateWith { "" }) },
                         )
-                        return Bundle().apply { putStringArray("kept", kept.toTypedArray()) }
+                        if (extras?.getBoolean("partial") != true) likes.why?.let { return err(it) }
+                        return Bundle().apply {
+                            putStringArray("kept", likes.refused.keys.toTypedArray())
+                            putStringArray("left", likes.left.toTypedArray())
+                            putString("leftWhy", likes.why)
+                        }
                     }
                     // Checked against the playlist afterwards: the entries Amazon still lists go back
                     // as "kept", and Trackhop counts them as not removed. GraphQL removes by cursor,

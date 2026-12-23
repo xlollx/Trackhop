@@ -5238,4 +5238,5 @@
         <item>Skopiuj tutaj Client ID</item>
     </string-array>
     <string name="notif_ask_why">Trackhop może dać znać, gdy zaplanowana synchronizacja zmieni playlistę albo gdy któraś się nie uda.</string>
+    <string name="note_not_removed_limited">Tym razem nie usunięto %1$d utworów (%2$s ograniczył zapytania): następne uruchomienie usunie resztę.</string>
 </resources>

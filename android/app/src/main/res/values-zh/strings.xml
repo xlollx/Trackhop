@@ -4762,4 +4762,5 @@
         <item>把 Client ID 复制到这里</item>
     </string-array>
     <string name="notif_ask_why">计划同步更改了播放列表，或有同步失败时，Trackhop 可以通知你。</string>
+    <string name="note_not_removed_limited">本次有 %1$d 首歌曲未移除（%2$s 限制了请求）：下次运行会移除剩下的。</string>
 </resources>

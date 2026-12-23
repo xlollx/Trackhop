@@ -1216,4 +1216,535 @@ fragment UsePaginationQueryPageInfo on PageInfo {
   startCursor
   __typename
 }"""
+
+    /** Library › Purchased. Variables: firstLimit, afterCursor, isAuthenticated. The player's text of December 2026, not the one of the hash asked first. */
+    const val PURCHASED_HASH = "fd9a62b436aa3683a3a42f1acd726dacf09c98b7917409165516c7c30e3d58de"
+    val PURCHASED: String = """query LibraryPurchasedPageQuery(${'$'}firstLimit: Float, ${'$'}afterCursor: String, ${'$'}isAuthenticated: Boolean!) {
+  user {
+    purchased(limit: ${'$'}firstLimit, cursor: ${'$'}afterCursor) {
+      edges {
+        id
+        node {
+          ...TrackListItem
+          __typename
+        }
+        __typename
+      }
+      pageInfo {
+        ...UsePaginationQueryPageInfo
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+fragment TrackListItem on Track {
+  id
+  __typename
+  title
+  contributingArtists {
+    ...getConcatenatedArtistsName
+    ...ArtistsConnectionContributingArtistsLabel
+    __typename
+  }
+  ...TrackThumbnail
+  playParams {
+    id
+    selections
+    __typename
+  }
+  parentalSettings {
+    hasExplicitLanguage
+    __typename
+  }
+  album {
+    id
+    ...AlbumTitleLabel
+    __typename
+  }
+  ...TrackDurationLabel
+  ...playTrack
+  ...TrackIndexLabel
+  ...TrackAudioQualityBadges
+  ...TrackTitleLabel
+  ...TrackLikeIconButton
+  ...TrackNodeEntityContextProvider
+  ...TrackListItemOverflowMenu
+  ...classifyTrackEligibility
+}
+
+fragment ArtistsConnectionContributingArtistsLabel on ArtistConnection {
+  ...getConcatenatedArtistsName
+  edges {
+    role
+    node {
+      ...ArtistNameLabel
+      __typename
+    }
+    __typename
+  }
+  __typename
+}
+
+fragment ArtistNameLabel on Artist {
+  __typename
+  id
+  name
+  ...ArtistLink
+}
+
+fragment ArtistLink on Artist {
+  __typename
+  id
+  uri
+  ...getPathForArtist
+}
+
+fragment getPathForArtist on Artist {
+  id
+  __typename
+  name
+  url
+}
+
+fragment getConcatenatedArtistsName on ArtistConnection {
+  edges {
+    role
+    node {
+      name
+      __typename
+    }
+    __typename
+  }
+  __typename
+}
+
+fragment TrackThumbnail on Track {
+  __typename
+  id
+  mediaType
+  images {
+    ...Thumbnail
+    __typename
+  }
+}
+
+fragment Thumbnail on Image {
+  id
+  url
+  width
+  imageType
+  __typename
+}
+
+fragment TrackIndexLabel on Track {
+  __typename
+  id
+  trackNumber
+  ...useTrackPlayPauseIcon
+}
+
+fragment useTrackPlayPauseIcon on Track {
+  __typename
+  id
+  playParams {
+    selections
+    ...shouldDisplayAugmentedShufflePlayButton
+    __typename
+  }
+}
+
+fragment shouldDisplayAugmentedShufflePlayButton on PlayParams {
+  id
+  __typename
+  selections
+}
+
+fragment TrackDurationLabel on Track {
+  id
+  __typename
+  duration
+}
+
+fragment playTrack on Track {
+  __typename
+  id
+  uri
+  mediaType
+  previewUrl
+  playbackInformation {
+    videoId
+    __typename
+  }
+  playParams {
+    id
+    containerIds
+    selections
+    ...willPlayAugmentedShuffle
+    __typename
+  }
+  ...classifyTrackEligibility
+  ...activateTrackPlaybackFallback
+  ...shouldShowSignedOutVideoModal
+}
+
+fragment classifyTrackEligibility on Track {
+  id
+  __typename
+  mediaType
+  playParams {
+    id
+    selections
+    __typename
+  }
+  eligibility {
+    playbackSubscriptionTiers
+    __typename
+  }
+}
+
+fragment activateTrackPlaybackFallback on Track {
+  id
+  __typename
+  uri
+  mediaType
+  title
+  contributingArtists {
+    ...getConcatenatedArtistsName
+    __typename
+  }
+  images {
+    ...TileRectangleImage
+    __typename
+  }
+  ...classifyTrackEligibility
+}
+
+fragment TileRectangleImage on Image {
+  id
+  url
+  width
+  height
+  imageType
+  __typename
+}
+
+fragment willPlayAugmentedShuffle on PlayParams {
+  id
+  __typename
+  selections
+}
+
+fragment shouldShowSignedOutVideoModal on Track {
+  id
+  __typename
+  mediaType
+}
+
+fragment TrackAudioQualityBadges on Track {
+  id
+  __typename
+  audioQualities
+  hasLyrics
+}
+
+fragment TrackTitleLabel on Track {
+  __typename
+  id
+  title
+  ...TrackExplicitBadge
+  ...TrackLink
+}
+
+fragment TrackExplicitBadge on Track {
+  id
+  __typename
+  parentalSettings {
+    hasExplicitLanguage
+    __typename
+  }
+}
+
+fragment TrackLink on Track {
+  __typename
+  id
+  uri
+  mediaType
+  parentalSettings {
+    hasExplicitLanguage
+    __typename
+  }
+  ...getPathForTrack
+  ...playTrack
+}
+
+fragment getPathForTrack on Track {
+  id
+  __typename
+}
+
+fragment AlbumTitleLabel on Album {
+  __typename
+  id
+  title
+  ...AlbumExplicitBadge
+  ...AlbumLink
+}
+
+fragment AlbumExplicitBadge on Album {
+  id
+  __typename
+  parentalSettings {
+    hasExplicitLanguage
+    __typename
+  }
+}
+
+fragment AlbumLink on Album {
+  __typename
+  id
+  uri
+  ...getPathForAlbum
+}
+
+fragment getPathForAlbum on Album {
+  id
+  __typename
+  url
+}
+
+fragment TrackLikeIconButton on Track {
+  __typename
+  ...useToggleTrackLikeWithToasts
+  id
+  title
+  likesContext @include(if: ${'$'}isAuthenticated) {
+    state
+    __typename
+  }
+}
+
+fragment useToggleTrackLikeWithToasts on Track {
+  __typename
+  id
+  likesContext @include(if: ${'$'}isAuthenticated) {
+    state
+    __typename
+  }
+  ...toggleTrackLike
+}
+
+fragment toggleTrackLike on Track {
+  __typename
+  id
+  uri
+  likesContext @include(if: ${'$'}isAuthenticated) {
+    state
+    __typename
+  }
+}
+
+fragment TrackNodeEntityContextProvider on Track {
+  ...getTrackNodeEntityContext
+  __typename
+}
+
+fragment getTrackNodeEntityContext on Track {
+  id
+  __typename
+  uri
+}
+
+fragment TrackListItemOverflowMenu on Track {
+  id
+  __typename
+  mediaType
+  title
+  album {
+    id
+    ...ViewAlbumMenuItem
+    __typename
+  }
+  contributingArtists {
+    ...ViewPrimaryArtistMenuItem
+    __typename
+  }
+  playParams {
+    id
+    selections
+    __typename
+  }
+  parentalSettings {
+    hasExplicitLanguage
+    __typename
+  }
+  ...AddTrackToPlaylistMenuItem
+  ...AddTrackToEndOfQueueMenuItem
+  ...ShareTrackMenuItem
+  ...ReportTrackMenuItem
+  ...PlayTrackAsStationMenuItem
+  ...DownloadTrackMenuItem
+}
+
+fragment AddTrackToPlaylistMenuItem on Track {
+  __typename
+  id
+  uri
+  title
+}
+
+fragment ViewAlbumMenuItem on Album {
+  __typename
+  id
+  uri
+  title
+  ...AlbumLink
+}
+
+fragment ViewPrimaryArtistMenuItem on ArtistConnection {
+  ...PrimaryArtistConnectionLink
+  edges {
+    node {
+      __typename
+      id
+      uri
+      name
+    }
+    role
+    __typename
+  }
+  __typename
+}
+
+fragment PrimaryArtistConnectionLink on ArtistConnection {
+  edges {
+    node {
+      ...ArtistLink
+      __typename
+    }
+    role
+    __typename
+  }
+  __typename
+}
+
+fragment ReportTrackMenuItem on Track {
+  __typename
+  id
+  title
+  ...reportTrack
+}
+
+fragment reportTrack on Track {
+  __typename
+  id
+  uri
+}
+
+fragment PlayTrackAsStationMenuItem on Track {
+  __typename
+  id
+  mediaType
+  ...playTrack
+}
+
+fragment AddTrackToEndOfQueueMenuItem on Track {
+  __typename
+  id
+  title
+  ...addTrackToEndOfQueue
+}
+
+fragment addTrackToEndOfQueue on Track {
+  __typename
+  id
+  uri
+  playParams {
+    id
+    selections
+    __typename
+  }
+  ...playTrack
+  ...classifyTrackEligibility
+  ...activateTrackPlaybackFallback
+}
+
+fragment ShareTrackMenuItem on Track {
+  __typename
+  id
+  title
+  url
+  ...shareTrack
+}
+
+fragment shareTrack on Track {
+  __typename
+  id
+  uri
+  url
+  images {
+    ...SquareImage
+    __typename
+  }
+  title
+  contributingArtists {
+    ...getConcatenatedArtistsName
+    __typename
+  }
+}
+
+fragment SquareImage on Image {
+  url
+  width
+  height
+  imageType
+  __typename
+}
+
+fragment DownloadTrackMenuItem on Track {
+  __typename
+  id
+  title
+  purchaseContext {
+    isPurchased
+    __typename
+  }
+  ...downloadTrack
+}
+
+fragment downloadTrack on Track {
+  __typename
+  id
+  uri
+  purchaseContext {
+    id
+    __typename
+  }
+}
+
+fragment UsePaginationQueryPageInfo on PageInfo {
+  hasNextPage
+  endCursor
+  token
+  hasPreviousPage
+  startCursor
+  __typename
+}"""
+
+    /** Changes a playlist's title (and description, visibility). Variables: input (id, updates). The player's text of December 2026. */
+    const val UPDATE_DETAILS_HASH = "0564dd76cdcb12ec9193a94e141832374f323953b4aadcb4926c624becbdb911"
+    val UPDATE_DETAILS: String = """mutation updatePlaylistDetails(${'$'}input: BatchUpdatePlaylistInput!) {
+  batchUpdatePlaylist(input: ${'$'}input) {
+    playlist {
+      id
+      __typename
+      title
+      visibility
+      description
+    }
+    __typename
+  }
+}"""
 }

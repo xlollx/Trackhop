@@ -2761,19 +2761,33 @@ class SyncEngine(
 
         var removed = 0
         var removedList: List<Track> = emptyList()
-        var kept: Set<String> = emptySet()
-        if (plan.toRemove.isNotEmpty() && !offline) {
-            onProgress(Progress(Progress.Step.REMOVING, 0, plan.toRemove.size, plan.toRemove.first().live()))
+        val kept = HashSet<String>()
+        // The removals the service answered: all of them in one call, but for a playlist of likes, which
+        // takes one request per song: ten at a time there, so that Stop and Pause act in between.
+        val asked = ArrayList<Track>()
+        var removalsLimited: String? = null
+        val removals = if (dst.isLikes(targetId) && !MusicProvider.isLibrary(targetId)) plan.toRemove.chunked(10) else listOf(plan.toRemove)
+        if (plan.toRemove.isNotEmpty() && !offline) for (block in removals) {
+            if (offline || removalsLimited != null) break
+            onProgress(Progress(Progress.Step.REMOVING, asked.size, plan.toRemove.size, block.first().live()))
             var blockWaits = 0
             while (true) {
                 try {
-                    kept = dst.removeTracksReportingKept(env, targetId, plan.toRemove)
+                    kept += dst.removeTracksReportingKept(env, targetId, block)
+                    asked += block
+                    break
+                }
+                catch (e: com.xlollx.songport.model.RemovalsLimited) {
+                    // What it took is removed; the rest was not refused: the next run asks for it again.
+                    kept += e.kept
+                    asked += block.filter { it.id !in e.left }
+                    removalsLimited = e.why
                     break
                 }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (e: Exception) {
-                    val asked = declaredWait(e.message)
-                    if (asked != null && blockWaits < MAX_BLOCK_WAITS) { blockWaits++; waitVisible(asked, onProgress); continue }
+                    val wait = declaredWait(e.message)
+                    if (wait != null && blockWaits < MAX_BLOCK_WAITS) { blockWaits++; waitVisible(wait, onProgress); continue }
                     // The internet went away: the run stops with what it added, said as such, instead of
                     // failing as a whole. The removals are planned again by the next run, on fresh listings.
                     if (NetError.isOffline(e)) {
@@ -2785,8 +2799,8 @@ class SyncEngine(
                 }
             }
         }
-        if (plan.toRemove.isNotEmpty() && !offline) {
-            val (stayed, gone) = plan.toRemove.partition { it.id in kept }
+        if (asked.isNotEmpty()) {
+            val (stayed, gone) = asked.partition { it.id in kept }
             gone.forEach { SyncState.item(job.id, SyncState.LiveItem(it.live(), null, SyncState.Outcome.REMOVED)) }
             removedList = gone
             removed = gone.size
@@ -2798,8 +2812,13 @@ class SyncEngine(
                 env.log("engine", "${job.name}: ${dst.displayName} keeps ${stayed.size} ${tracksWord(stayed.size)} that removing does not take away: ${named(stayed)}")
             }
         }
+        removalsLimited?.let { why ->
+            val left = plan.toRemove.size - asked.size
+            env.log("engine", "${job.name}: removing stopped, ${dst.displayName} limited the requests: ${why.take(300)}; $removed removed, $left ${tracksWord(left)} left for the next run")
+            notes += str("note_not_removed_limited", left, dst.displayName)
+        }
         // The extra copies of tracks the source holds once (see plan): never a reason to fail the run.
-        if (plan.duplicates.isNotEmpty() && !offline) {
+        if (plan.duplicates.isNotEmpty() && !offline && removalsLimited == null) {
             try {
                 dst.removeTracks(env, targetId, plan.duplicates)
                 TargetEntries.drop(entriesKey(dst, targetId), plan.duplicates, dst.removesSingleEntry)
