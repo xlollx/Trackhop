@@ -170,6 +170,7 @@ class AmazonSkillClient(private val ctx: Context) {
         var pages = 0
         while (true) {
             val before = out.size
+            listed(j, "playlists")
             parsePlaylists(j).forEach { out.putIfAbsent(it.id, it) }
             val next = nextPages(j).firstOrNull() ?: break
             if (out.size == before && pages > 0 || ++pages > 50) break
@@ -187,6 +188,7 @@ class AmazonSkillClient(private val ctx: Context) {
         var pages = 0
         while (true) {
             val before = out.size
+            listed(j, "playlist")
             for (t in parsePlaylistTracks(j)) out.putIfAbsent(t.setVideoId ?: t.id, t)
             val next = nextPages(j).firstOrNull() ?: break
             if (out.size == before && pages > 0 || ++pages > 200) break
@@ -491,6 +493,15 @@ class AmazonSkillClient(private val ctx: Context) {
             if (m["interface"].str?.endsWith("CreateAndBindTemplateMethod") == true && t["interface"].str?.endsWith("MessageTemplate") == true) {
                 listOfNotNull(t["header"].str, t["message"].str).joinToString(": ").ifBlank { "error" }
             } else null
+        }
+
+        /**
+         * Fails when [j] is an error page or no page at all: read as an empty list, a sync would take
+         * everything on it for removed. A page whose list is empty, or that draws none, is an empty one.
+         */
+        fun listed(j: JsonElement?, what: String) {
+            topLevelError(j)?.let { throw BridgeException("Amazon Music: $it") }
+            if (listOf("widgets", "items").all { k -> content(j, k).none { it is JsonArray } }) throw BridgeException("Amazon Music: no $what in the answer")
         }
 
         /** The new playlist's id in createPlaylist's answer: a playlistId argument or a /my/playlists/ link. */

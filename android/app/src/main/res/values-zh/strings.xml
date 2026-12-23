@@ -4831,6 +4831,7 @@
     <string name="resume_on">自动继续</string>
     <string name="resume_preview">YouTube 每天约允许 100 次搜索。本次运行后，Trackhop 会每天自动继续，直到复制完成。</string>
     <string name="schedule_offer_body_resume">“%1$s”的复制会自动继续，直到完成。之后 Trackhop 可以在后台再次运行它，无需打开应用，新歌曲也会同步过来。你可以随时更改或停止。</string>
+    <string name="account_plain">未加密：此手机的安全存储未能打开</string>
     <string name="community_desc">无需账号即可报告问题：只有在你批准后，技术报告才会发给开发者，而且你可以先看一遍。</string>
     <string name="community_official">官方</string>
     <string name="community_what">会发送什么</string>

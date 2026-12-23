@@ -33,9 +33,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -282,10 +279,9 @@ fun NwayEditorScreen(
     ) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // A shortcut to the other kind of sync, the source chosen kept: only while it is new.
-            if (isNew && onClassic != null) SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(selected = false, onClick = { onClassic(source?.ref) }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.nway_one_target), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                SegmentedButton(selected = true, onClick = {}, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text(stringResource(R.string.nway_several_targets), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            }
+            if (isNew && onClassic != null) TwoChoices(
+                stringResource(R.string.nway_one_target), stringResource(R.string.nway_several_targets), secondChosen = true, onChoose = { if (!it) onClassic(source?.ref) },
+            )
             EditorStep(1, stringResource(R.string.editor_source)) {
                 val s = source
                 if (s == null) PrefRow(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.nway_choose_source), null, Modifier.testTag(NWAY_SOURCE_ROW_TAG)) { picking = "source" }

@@ -43,9 +43,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -304,13 +301,10 @@ private fun PlaylistLine(name: String, summary: String, modifier: Modifier = Mod
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ModeChoice(mode: String, enabled: Boolean = true, onMode: (String) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        listOf(SharedCollection.ALL to R.string.collection_all, SharedCollection.PICK to R.string.collection_pick).forEachIndexed { i, (m, label) ->
-            SegmentedButton(selected = mode == m, onClick = { if (mode != m) onMode(m) }, shape = SegmentedButtonDefaults.itemShape(i, 2), enabled = enabled) {
-                Text(stringResource(label), maxLines = 1)
-            }
-        }
-    }
+    TwoChoices(
+        stringResource(R.string.collection_all), stringResource(R.string.collection_pick), secondChosen = mode == SharedCollection.PICK, enabled = enabled,
+        onChoose = { pick -> (if (pick) SharedCollection.PICK else SharedCollection.ALL).let { if (mode != it) onMode(it) } }, modifier = Modifier.padding(horizontal = 16.dp),
+    )
 }
 
 @Composable
