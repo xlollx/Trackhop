@@ -140,7 +140,6 @@ object BridgePlugin {
             }
     }
     fun packageName(ctx: Context): String? = if (builtIn) ctx.packageName else find(ctx)?.packageName
-    fun authority(ctx: Context): Uri = find(ctx)?.authority ?: Uri.parse("content://$LEGACY_AUTHORITY")
 
     /** One call to the connectors: in-process when built in, otherwise through the plugin's provider. */
     fun call(ctx: Context, method: String, arg: String? = null, extras: Bundle? = null): Bundle? =
@@ -161,7 +160,11 @@ object BridgePlugin {
      * left half done. Here it is an error like a lost connection ([whileItRuns]).
      */
     private fun remote(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle? {
-        val client = ctx.contentResolver.acquireUnstableContentProviderClient(authority(ctx)) ?: return null
+        // Any app can hold an address: the call goes to the plugin found, never to another app that answers there (as FullBackup does).
+        val info = find(ctx) ?: return null
+        val owner = runCatching { ctx.packageManager.resolveContentProvider(info.authority.authority.orEmpty(), 0)?.packageName }.getOrNull()
+        if (owner != info.packageName) return null
+        val client = ctx.contentResolver.acquireUnstableContentProviderClient(info.authority) ?: return null
         return try { whileItRuns { client.call(method, arg, extras) } } finally { client.close() }
     }
 

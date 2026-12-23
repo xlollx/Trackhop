@@ -140,9 +140,8 @@ class InvisibleUpdateTest {
     private fun signedBy(cert: ByteArray): SigningInfo = org.robolectric.shadow.api.Shadow.newInstanceOf(SigningInfo::class.java)
         .also { shadowOf(it).setSignatures(arrayOf(Signature(cert))) }
 
-    private fun install(age: Age, pkg: String = BRIDGE, cert: ByteArray = OURS) {
+    private fun install(age: Age, pkg: String = BRIDGE, cert: ByteArray = OURS, authority: String = "$pkg.provider") {
         FakeBridge.age = age
-        val authority = "$pkg.provider"
         val screen = ActivityInfo().apply {
             packageName = pkg; name = "$pkg.MainActivity"; exported = true
             metaData = Bundle().apply { putString("com.xlollx.songport.connector.authority", authority) }
@@ -154,6 +153,8 @@ class InvisibleUpdateTest {
         })
         pm.addOrUpdateActivity(screen)
         pm.addIntentFilterForActivity(ComponentName(pkg, screen.name), IntentFilter(BridgePlugin.ACTION).apply { addCategory(Intent.CATEGORY_DEFAULT) })
+        // The system knows whose the address is, as it does of a real app's.
+        pm.addOrUpdateProvider(android.content.pm.ProviderInfo().apply { packageName = pkg; name = "$pkg.Provider"; this.authority = authority; exported = true })
         Robolectric.buildContentProvider(FakeBridge::class.java).create(authority)
     }
 
@@ -322,6 +323,25 @@ class InvisibleUpdateTest {
         start()
         assertEquals(BRIDGE, BridgePlugin.packageName(ctx))
         assertEquals(everyAccount, signIns())
+    }
+
+    /** The Bridge's own address held by an app of somebody else: no call goes there, with no Bridge installed and with one. */
+    @Test fun theBridgesAddressInAnotherAppsHandsIsNeverAsked() {
+        assumeFalse(BridgePlugin.builtIn)
+        install(Age.CURRENT, pkg = "org.example.aaa", cert = STRANGER, authority = "$BRIDGE.provider")
+        start()
+        assertNull(BridgePlugin.call(ctx, "net.status"))
+        assertEquals(everyAccount.mapValues { "-" }, signIns())
+        assertEquals("asked of the wrong app", emptyList<String>(), FakeBridge.calls.toList())
+        // A Bridge that says that address is its own while the system gives it to the other app.
+        forgetProcess()
+        val pm = shadowOf(ctx.packageManager)
+        install(Age.CURRENT)
+        pm.addOrUpdateProvider(android.content.pm.ProviderInfo().apply { packageName = "org.example.aaa"; name = "org.example.aaa.Provider"; authority = "$BRIDGE.provider"; exported = true })
+        pm.removeProvider(ComponentName(BRIDGE, "$BRIDGE.Provider"))
+        assertEquals(BRIDGE, BridgePlugin.packageName(ctx))
+        assertNull(BridgePlugin.call(ctx, "net.status"))
+        assertEquals("asked of the wrong app", emptyList<String>(), FakeBridge.calls.toList())
     }
 
     /** GitHub and F-Droid: everything is inside the app, and a Bridge left installed is not asked. */
