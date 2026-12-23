@@ -11,13 +11,14 @@ tab_phone: Android
 tab_computer: Desktop
 tab_server: Hosting sendiri
 tab_cloud: 'Cloud'
+iphone_note: "<strong>Pakai iPhone atau iPad?</strong> Tidak ada aplikasinya: Trackhop dipakai lewat Safari, dengan server Anda sendiri. <a href='/guide/iphone'>Cara kerjanya</a>"
 play_alt: "Dapatkan di Google Play"
 play_note: 'Tersedia sekarang'
 appgallery_alt: "Jelajahi di Huawei AppGallery"
 appgallery_note: "Tidak memerlukan layanan Google"
 store_bridge: '<b>Google Play atau AppGallery?</b> Tambahkan Trackhop Bridge untuk YouTube Music, Amazon Music, dan lainnya'
 fdroid_alt: Dapatkan di F-Droid
-fdroid_note: Dibuat dari kode sumber · versi baru tersedia beberapa hari kemudian
+fdroid_note: "Dibuat dari kode sumber · bisa tertinggal beberapa versi dari GitHub"
 obtainium_alt: Dapatkan di Obtainium
 obtainium_note: Setiap rilis langsung tersedia, pembaruan otomatis
 github_alt: Unduh APK dari GitHub

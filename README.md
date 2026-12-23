@@ -47,9 +47,9 @@ On your phone, on a schedule. No account, no server, no subscription.</p>
 <p align="center">
   <b>Desktop</b> <sub>Windows, macOS, Linux</sub><br>
   <a href="https://apps.microsoft.com/detail/9PFX74Q2XN9P"><img src="docs/assets/badges/msstore.svg" height="56" alt="Get it from the Microsoft Store"></a>
-  <a href="https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-windows.msi"><img src="docs/assets/badges/windows.svg" height="56" alt="Get it for Windows"></a>
-  <a href="https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-macos-arm64.dmg"><img src="docs/assets/badges/macos.svg" height="56" alt="Get it for macOS"></a>
-  <a href="https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux.deb"><img src="docs/assets/badges/linux.svg" height="56" alt="Get it for Linux"></a>
+  <a href="https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-windows.msi"><img src="docs/assets/badges/windows.svg" height="56" alt="Get it for Windows"></a>
+  <a href="https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-macos-arm64.dmg"><img src="docs/assets/badges/macos.svg" height="56" alt="Get it for macOS"></a>
+  <a href="https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux.deb"><img src="docs/assets/badges/linux.svg" height="56" alt="Get it for Linux"></a>
 </p>
 
 <p align="center">
@@ -220,15 +220,15 @@ move. Trackhop is for keeping playlists in step over time, without handing your 
   built in. [Which Trackhop?](https://trackhop.org/guide/versions) compares them.
 - **Desktop (Windows, macOS, Linux)**: the same engine as a program on your
   computer, with its own Java runtime (no Java or Docker to install, no administrator rights), an icon
-  next to the clock and the same web page as the server. Version 2.4.5 ([what's in it](https://github.com/xlollx/Trackhop/releases/tag/server-v2.4.5)):
-  [Windows installer](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-windows.msi) ·
-  [Windows, no install (.zip)](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-windows.zip) ·
-  [macOS, Apple silicon](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-macos-arm64.dmg) ·
-  [macOS, Intel](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-macos-x64.dmg) ·
-  [Linux .deb](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux.deb) ·
-  [Linux .tar.gz](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux.tar.gz) ·
-  [Linux ARM / Raspberry Pi .deb](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux-arm64.deb) ·
-  [Linux Flatpak](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux.flatpak). See the
+  next to the clock and the same web page as the server. Version 2.4.6 ([what's in it](https://github.com/xlollx/Trackhop/releases/tag/server-v2.4.6)):
+  [Windows installer](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-windows.msi) ·
+  [Windows, no install (.zip)](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-windows.zip) ·
+  [macOS, Apple silicon](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-macos-arm64.dmg) ·
+  [macOS, Intel](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-macos-x64.dmg) ·
+  [Linux .deb](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux.deb) ·
+  [Linux .tar.gz](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux.tar.gz) ·
+  [Linux ARM / Raspberry Pi .deb](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux-arm64.deb) ·
+  [Linux Flatpak](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux.flatpak). See the
   [Desktop guide](https://trackhop.org/guide/desktop); every version is in the
   [Desktop & Server releases](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true) (`server-v…`).
   With [Scoop](https://github.com/xlollx/scoop-bucket): `scoop bucket add xlollx https://github.com/xlollx/scoop-bucket`
@@ -940,6 +940,8 @@ public issue.
 - Reports and ideas: [raykai](https://github.com/raykai) (#67, #95, #96, #102, #103), [ingoau](https://github.com/ingoau) (#68, #69),
   [Echo-Phyber](https://github.com/Echo-Phyber) (#94), [5BosGaming](https://github.com/5BosGaming) (#120),
   [carvalho-jefferson](https://github.com/carvalho-jefferson) (#138).
+
+**Testing on real devices.** This project is tested with BrowserStack.
 
 ## Formerly Songport
 

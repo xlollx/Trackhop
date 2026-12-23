@@ -9,13 +9,14 @@ tab_phone: Android
 tab_computer: 桌面版
 tab_server: 自托管
 tab_cloud: '云端'
+iphone_note: "<strong>使用 iPhone 或 iPad？</strong> 没有对应的应用：请自建服务器，在 Safari 中使用 Trackhop。 <a href='/guide/iphone'>了解方法</a>"
 play_alt: "在 Google Play 上获取"
 play_note: '现已上架'
 appgallery_alt: "在华为应用市场探索"
 appgallery_note: "无需 Google 服务"
 store_bridge: '<b>Google Play 或 AppGallery 版？</b>添加 Trackhop Bridge，即可使用 YouTube Music、Amazon Music 等'
 fdroid_alt: 在 F-Droid 上获取
-fdroid_note: 从源码构建 · 新版本会晚几天
+fdroid_note: "从源码构建 · 可能比 GitHub 落后几个版本"
 obtainium_alt: 在 Obtainium 上获取
 obtainium_note: 每个版本第一时间获取，自动更新
 github_alt: 从 GitHub 下载 APK

@@ -17,7 +17,10 @@ Trackhop переносить ваші плейлисти та вподобан�
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) для Android 8.0 і новіших версій
   (також на [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), або
   [Trackhop Desktop](desktop) для Windows, macOS і Linux, або [сервер Docker](docker).
-- Ваш обліковий запис Google для YouTube Music і обліковий запис Spotify (безкоштовний або Premium).
+- Ваш обліковий запис Google для YouTube Music і обліковий запис Spotify.
+  Безкоштовного облікового запису Spotify достатньо в застосунку для Android: з GitHub або F-Droid —
+  одразу, з Google Play або AppGallery — з безкоштовним [Trackhop Bridge](google-play-version). Інакше
+  потрібен власний ключ Spotify, який Spotify дає лише обліковим записам Premium.
 
 ## Покрокова інструкція
 
@@ -26,6 +29,8 @@ Trackhop переносить ваші плейлисти та вподобан�
 3. **Один плейлист:** *Syncs → New sync*, джерело — *YouTube Music* і потрібний плейлист (або
    *Liked songs*), призначення — *Spotify* і *create a new playlist*. **Кілька одночасно:**
    *Tools → Transfer many playlists*.
+   Це є в застосунку для Android; у Desktop і Docker відкрийте сервіс у розділі *Playlists*, позначте
+   плейлисти й натисніть *Copy*.
 4. Натисніть **Preview**, запустіть синхронізацію та перегляньте **review**: там будуть треки,
    яких немає в Spotify.
 

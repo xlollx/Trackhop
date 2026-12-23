@@ -16,7 +16,10 @@ Trackhop आपकी Deezer प्लेलिस्ट और पसंदी�
 - Android 8.0 या नए वर्शन पर [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) (यह
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) पर भी उपलब्ध है), या [Trackhop Desktop](desktop) /
   [Docker सर्वर](docker)।
-- आपका Deezer अकाउंट और Spotify अकाउंट (मुफ़्त या Premium)।
+- आपका Deezer अकाउंट और Spotify अकाउंट।
+  Android ऐप में मुफ़्त Spotify खाता काफ़ी है: GitHub या F-Droid वाला ऐप सीधे, Google Play या AppGallery
+  वाला मुफ़्त [Trackhop Bridge](google-play-version) जोड़ने पर। बाकी मामलों में आपकी अपनी Spotify कुंजी
+  चाहिए, जो Spotify सिर्फ़ Premium खातों को देता है।
 
 ## चरण-दर-चरण
 
@@ -24,6 +27,8 @@ Trackhop आपकी Deezer प्लेलिस्ट और पसंदी�
 2. **Spotify कनेक्ट करें**।
 3. *Syncs → New sync*: स्रोत में *Deezer* और कोई प्लेलिस्ट चुनें (या अपने पसंदीदा गानों के लिए *Liked songs*), लक्ष्य में *Spotify* और
    *create a new playlist* चुनें। एक साथ कई प्लेलिस्ट के लिए: *Tools → Transfer many playlists*।
+   यह विकल्प Android ऐप में है; Desktop और Docker पर *Playlists* में सेवा खोलें, प्लेलिस्ट पर टिक करें और
+   *Copy* दबाएँ।
 4. **Preview** खोलें, सिंक चलाएँ और जिन गानों के लिए कोई विकल्प चुनना ज़रूरी है उन्हें **review** में जाँचें।
 
 ## ध्यान देने योग्य बातें

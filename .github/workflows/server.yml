@@ -25,6 +25,8 @@ on:
       - 'scripts/flatpak_release.py'
       - 'scripts/tests/**'
       - '.github/workflows/server.yml'
+      - '.github/gradle/**'
+      - '.github/scripts/java-changed.sh'
   pull_request:
     branches: [ main ]
     paths:
@@ -41,17 +43,20 @@ on:
       - 'scripts/flatpak_release.py'
       - 'scripts/tests/**'
       - '.github/workflows/server.yml'
+      - '.github/gradle/**'
+      - '.github/scripts/java-changed.sh'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 # One run at a time per branch. On main none is cancelled: two close pushes cannot publish out of
-# order. On a pull request a new push cancels the run it makes out of date. A run by hand has a group
-# of its own: in the branch's it would take the place of a release waiting its turn, and never publish.
+# order. On a pull request a new push cancels the run it makes out of date. A run by hand on main has a
+# group of its own: in the branch's it would take the place of a release waiting its turn, and never publish.
+# By hand on another branch, a new run cancels the older one of the same branch.
 concurrency:
-  group: server-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: server-${{ github.event_name != 'workflow_dispatch' && github.ref || github.ref == 'refs/heads/main' && github.run_id || format('by-hand-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') }}
 
 jobs:
   server:
@@ -76,7 +81,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests
 
       - name: Tests
-        run: gradle -p server test installDist --no-daemon --stacktrace
+        run: gradle -I .github/gradle/tests.init.gradle -p server test installDist --no-daemon --stacktrace
 
       - name: Setup QEMU
         uses: docker/setup-qemu-action@v4
@@ -85,7 +90,8 @@ jobs:
         uses: docker/setup-buildx-action@v4
 
       - name: Image to try
-        # amd64 only, into this runner's Docker: started below, before any image is pushed.
+        # amd64 only, into this runner's Docker: started below, before any image is pushed. Only main writes the
+        # layers' cache, which every branch reads: each branch's own copy took the place of main's (10 GB in all).
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -94,7 +100,7 @@ jobs:
           load: true
           tags: trackhop:ci
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max' || '' }}
 
       - name: Image starts and answers
         # On a data folder that belongs to root (a fresh bind mount): /health within a minute, the
@@ -214,7 +220,7 @@ jobs:
           push: ${{ steps.out.outputs.new == 'true' }}
           tags: ${{ steps.tags.outputs.list }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max' || '' }}
 
       - name: Out everywhere, then latest
         # Every image has the version and "latest" points to it. What a run that stopped half way left

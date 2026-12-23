@@ -47,6 +47,8 @@ para ver los datos actuales.
 2. Conecta los dos servicios en **Cuentas**.
 3. **Sincros → Nueva sincronización**: elige la playlist de origen y la de destino y, después, con qué
    frecuencia debe ejecutarse. Para muchas playlists a la vez: **Herramientas → Transferir muchas playlists**.
+   Está en la app de Android; en Desktop y Docker, abre el servicio en **Playlists**, marca las playlists
+   y pulsa **Copy**.
 4. Consulta la **revisión** de las pocas canciones que el servicio de destino no tiene: Trackhop sugiere
    alternativas y nunca añade nada al azar.
 
@@ -62,6 +64,7 @@ límite de canciones. Ninguna versión muestra anuncios.
 **¿Funciona en iPhone?** No hay una app para iPhone. En un ordenador, [Trackhop Desktop](desktop) hace
 lo mismo que la app del teléfono, excepto con Apple Music y Amazon Music; en un servidor doméstico, [Docker](docker) ejecuta tus sincronizaciones las 24 horas
 y su página puede añadirse a la pantalla de inicio de un iPhone.
+En Desktop y Docker, Spotify exige tu propia clave, que solo da a cuentas Premium.
 
 **¿También transfiere las canciones que te gustan y los álbumes?** Las canciones que te gustan, los álbumes
 guardados y los artistas que sigues pueden ser el origen de una sincronización, además de las playlists.

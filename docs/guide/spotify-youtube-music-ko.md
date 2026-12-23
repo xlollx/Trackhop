@@ -14,6 +14,7 @@ Trackhop은 Spotify 플레이리스트(또는 좋아요 표시한 곡)를 YouTub
 
 - Android 8.0 이상 휴대폰에 설치한 [Trackhop](https://github.com/xlollx/Trackhop/releases/latest). F-Droid, Obtainium 또는 GitHub에서 받을 수 있습니다. 휴대폰이 없나요? [Trackhop Desktop](desktop)을 사용하면 Windows, macOS, Linux에서도 할 수 있습니다.
 - Spotify와 YouTube Music 계정.
+  Android 앱에서는 무료 Spotify 계정으로 충분합니다. GitHub와 F-Droid 버전은 그대로, Google Play와 AppGallery 버전은 무료 [Trackhop Bridge](google-play-version)를 추가하면 됩니다. 그 외에는 본인의 Spotify 키가 필요하며, Spotify는 Premium 계정에만 키를 내줍니다.
 
 ## 단계별 안내
 

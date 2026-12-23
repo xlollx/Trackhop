@@ -48,6 +48,8 @@ pour connaître les informations à jour.
 2. Connectez les deux services dans **Comptes**.
 3. **Syncs → Nouvelle sync** : choisissez la playlist source et la cible, puis la fréquence
    d’exécution. Pour plusieurs playlists à la fois : **Outils → Transférer plusieurs playlists**.
+   C’est dans l’application Android ; sur Desktop et Docker, ouvrez le service dans **Playlists**, cochez
+   les playlists et cliquez sur **Copy**.
 4. Consultez l’écran de **vérification** pour les quelques titres que le service cible ne propose
    pas : Trackhop suggère des remplacements et n’ajoute jamais rien au hasard.
 
@@ -64,6 +66,7 @@ formule payante ni limite de titres. Aucune version n’affiche de publicités.
 [Trackhop Desktop](desktop) reprend les fonctions de l’application pour téléphone, sauf pour Apple
 Music et Amazon Music ; sur un serveur domestique, [Docker](docker) exécute vos syncs en continu
 et sa page peut être ajoutée à l’écran d’accueil d’un iPhone.
+Sur Desktop et Docker, Spotify demande votre propre clé, qu’il ne donne qu’aux comptes Premium.
 
 **Transfère-t-il aussi les titres likés et les albums ?** Les titres likés, les albums enregistrés
 et les artistes suivis peuvent être la source d’une sync, tout comme les playlists.

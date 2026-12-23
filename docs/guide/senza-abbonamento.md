@@ -19,7 +19,7 @@ limiti del piano gratuito. Trackhop ci mette le canzoni giuste e le tiene aggior
   store con la strada ufficiale di Google e una tua chiave ([come crearla](youtube-google-key), in inglese).
 - **Spotify Free**: playlist e brani che ti piacciono, con pubblicità. Per scrivere su Spotify con la
   strada ufficiale serve una chiave sviluppatore, che Spotify dà solo agli account Premium; l'accesso
-  rapido della versione GitHub/F-Droid, di Desktop e di Docker funziona con un account gratuito.
+  rapido della versione GitHub/F-Droid funziona con un account gratuito; Desktop e Docker vogliono una tua chiave.
 - **Deezer Free** e **SoundCloud**: playlist e preferiti, con l'accesso rapido.
 - **Il tuo server** (Navidrome, Jellyfin, Emby, Plex) con la musica che possiedi: niente pubblicità,
   niente account altrove.

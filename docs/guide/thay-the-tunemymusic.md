@@ -47,6 +47,8 @@ thông tin mới nhất.
 2. Kết nối hai dịch vụ trong **Accounts**.
 3. **Syncs → New sync**: chọn danh sách phát nguồn và danh sách phát đích, rồi chọn tần suất
    chạy. Để xử lý nhiều danh sách phát cùng lúc: **Tools → Transfer many playlists**.
+   Mục này có trong ứng dụng Android; trên Desktop và Docker, hãy mở dịch vụ trong **Playlists**, đánh dấu
+   các danh sách phát rồi nhấn **Copy**.
 4. Kiểm tra mục **review** đối với số ít bài hát mà dịch vụ đích không có: Trackhop gợi ý
    các bài thay thế và không bao giờ tự ý thêm bài hát ngẫu nhiên.
 
@@ -62,6 +64,7 @@ hát. Không bản dựng nào có quảng cáo.
 **Ứng dụng có hoạt động trên iPhone không?** Không có ứng dụng dành cho iPhone. Trên máy tính, [Trackhop Desktop](desktop) thực hiện
 những việc như ứng dụng điện thoại, ngoại trừ Apple Music và Amazon Music; trên máy chủ tại nhà, [Docker](docker) chạy các lần đồng bộ của bạn liên tục
 và trang của ứng dụng có thể được thêm vào màn hình chính của iPhone.
+Trên Desktop và Docker, Spotify cần khóa của riêng bạn, và Spotify chỉ cấp khóa cho tài khoản Premium.
 
 **Ứng dụng có chuyển cả bài hát đã thích và album không?** Bài hát đã thích, album đã lưu và nghệ sĩ đang theo dõi đều có thể
 là nguồn của một lần đồng bộ, ngoài các danh sách phát.

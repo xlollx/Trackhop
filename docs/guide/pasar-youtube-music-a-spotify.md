@@ -17,7 +17,10 @@ se ejecuta en tu teléfono u ordenador.
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) en Android 8.0 o posterior (también en
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), o [Trackhop Desktop](desktop) para
   Windows, macOS y Linux, o el [servidor Docker](docker).
-- Tu cuenta de Google para YouTube Music y una cuenta de Spotify (gratuita o Premium).
+- Tu cuenta de Google para YouTube Music y una cuenta de Spotify.
+  Una cuenta gratuita de Spotify basta en la app de Android: la de GitHub o F-Droid tal cual, la de Google
+  Play o AppGallery añadiendo [Trackhop Bridge](google-play-version), que es gratis. Si no, necesitas tu
+  propia clave de Spotify, que Spotify solo da a cuentas Premium.
 
 ## Paso a paso
 
@@ -26,6 +29,8 @@ se ejecuta en tu teléfono u ordenador.
 3. **Una playlist:** *Sincros → Nueva sincronización*, origen *YouTube Music* y la playlist (o *Canciones que te gustan*),
    destino *Spotify* y *Crear una playlist nueva*. **Muchas a la vez:** *Herramientas → Transferir muchas
    playlists*.
+   Está en la app de Android; en Desktop y Docker, abre el servicio en *Playlists*, marca las playlists y
+   pulsa *Copy*.
 4. **Vista previa**, ejecuta la sincronización y comprueba la **revisión** para ver lo que no está disponible en Spotify.
 
 ## Ten en cuenta

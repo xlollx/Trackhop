@@ -1,6 +1,6 @@
 # Getting the word out
 
-Where Trackhop is listed, checked on 22 December 2026:
+Where Trackhop is listed, checked on 22 and 23 December 2026:
 
 - [Navidrome's apps page](https://www.navidrome.org/apps/)
 - [open-source-android-apps](https://github.com/pcqpcq/open-source-android-apps/blob/master/categories/multi_media.md), under Multi-Media
@@ -8,6 +8,7 @@ Where Trackhop is listed, checked on 22 December 2026:
   first name
 - the app templates of [CapRover](https://github.com/caprover/one-click-apps/blob/master/public/v5/apps/trackhop.yml)
   and [Dokploy](https://github.com/Dokploy/templates/tree/canary/blueprints/trackhop)
+- [JellyWatch's hub](https://jellywatch.app/hub/trackhop), under Music
 
 Asked for, not listed yet: [awesome-jellyfin](https://github.com/awesome-jellyfin/awesome-jellyfin/pull/735)
 and [awesome-mac](https://github.com/jaywcjlove/awesome-mac/pull/5122).

@@ -7,13 +7,21 @@ name: UI tests
 # accessibility basics and the differences between the two build flavors.
 # Runs by hand (workflow_dispatch) on the branch it is started from. Reports, failure screenshots
 # and the log are kept as artifacts.
+#
+# A run of everything is four jobs side by side, about 25 minutes each. A run with "only" is one job: the app
+# is built once and the classes run on each of the three combinations, one after the other (~13 minutes; as
+# three jobs it took 30 of the shared runners). "quick" leaves one combination, for a check while working.
 on:
   workflow_dispatch:
     inputs:
       only:
-        description: Run one test class of the flows package (e.g. BulkReviewFlowTest); empty runs them all
+        description: Run some test classes of the flows package (e.g. BulkReviewFlowTest, or several with commas); empty runs them all
         type: string
         default: ""
+      quick:
+        description: With "only" - just the full build on API 34 (a check in between; the last one without this)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,22 +38,24 @@ jobs:
     strategy:
       fail-fast: false
       # "full · API 34" runs every class of the flows package in 3 shards side by side (AndroidJUnitRunner's
-      # numShards/shardIndex); "full · API 30" a smoke subset; "play · API 34" the classes where the flavors
-      # differ. With "only" set: that class on each of the three, unsharded.
+      # numShards/shardIndex). The fourth job runs on the play build the classes where the flavors differ, then
+      # a smoke subset of the full build on API 30. With "only" set: those classes on each of the three, unsharded.
+      # on34, on30: the build flavors that run on that emulator (none: no such emulator in the job).
       matrix:
         include: >-
           ${{ fromJSON(inputs.only == '' && '[
-            {"label": "full · API 34 · 1/3", "flavor": "full", "api": 34, "shards": 3, "shard": 0, "classes": ""},
-            {"label": "full · API 34 · 2/3", "flavor": "full", "api": 34, "shards": 3, "shard": 1, "classes": ""},
-            {"label": "full · API 34 · 3/3", "flavor": "full", "api": 34, "shards": 3, "shard": 2, "classes": ""},
-            {"label": "play · API 34", "flavor": "play", "api": 34, "shards": 1, "shard": 0,
-             "classes": "FlavorFlowTest,ShareIntentFlowTest,SyncsBarFlowTest,FirstSheetFlowTest,KeyStepsFlowTest,EditorKeyFlowTest,PlayOfficialNoticeFlowTest,FirstRunPlayFlowTest"},
-            {"label": "full · API 30", "flavor": "full", "api": 30, "shards": 1, "shard": 0,
-             "classes": "ChromeFlowTest,SettingsFlowTest,SyncNotificationFlowTest,ShareIntentFlowTest,OnboardingFlowTest,SyncJobFlowTest,AccessibilityFlowTest,BackupFlowTest"}
+            {"label": "full · API 34 · 1/3", "name": "full-api34-shard0of3", "on34": "full", "on30": "", "shards": 3, "shard": 0},
+            {"label": "full · API 34 · 2/3", "name": "full-api34-shard1of3", "on34": "full", "on30": "", "shards": 3, "shard": 1},
+            {"label": "full · API 34 · 3/3", "name": "full-api34-shard2of3", "on34": "full", "on30": "", "shards": 3, "shard": 2},
+            {"label": "play · API 34, full · API 30", "name": "play-api34-full-api30", "on34": "play", "on30": "full", "shards": 1, "shard": 0,
+             "classes34":
+             "FlavorFlowTest,ShareIntentFlowTest,SyncsBarFlowTest,FirstSheetFlowTest,KeyStepsFlowTest,EditorKeyFlowTest,PlayOfficialNoticeFlowTest,FirstRunPlayFlowTest",
+             "classes30":
+             "ChromeFlowTest,SettingsFlowTest,SyncNotificationFlowTest,ShareIntentFlowTest,OnboardingFlowTest,SyncJobFlowTest,AccessibilityFlowTest,BackupFlowTest"}
+          ]' || inputs.quick && '[
+            {"label": "some classes · full · API 34", "name": "only", "on34": "full", "on30": "", "shards": 1, "shard": 0}
           ]' || '[
-            {"label": "full · API 34", "flavor": "full", "api": 34, "shards": 1, "shard": 0, "classes": ""},
-            {"label": "play · API 34", "flavor": "play", "api": 34, "shards": 1, "shard": 0, "classes": ""},
-            {"label": "full · API 30", "flavor": "full", "api": 30, "shards": 1, "shard": 0, "classes": ""}
+            {"label": "some classes · full and play · API 34, full · API 30", "name": "only", "on34": "full play", "on30": "full", "shards": 1, "shard": 0}
           ]') }}
     steps:
       - name: Checkout
@@ -75,8 +85,8 @@ jobs:
       - name: Build the app and the tests
         working-directory: android
         run: |
-          F=${{ matrix.flavor }}; F=${F^}
-          gradle assemble${F}Debug assemble${F}DebugAndroidTest --no-daemon --stacktrace
+          tasks=$(printf '%s\n' ${{ matrix.on34 }} ${{ matrix.on30 }} | sort -u | sed -E 's/(.*)/assemble\u\1Debug assemble\u\1DebugAndroidTest/')
+          gradle $tasks --no-daemon --parallel --stacktrace
 
       - name: Enable KVM
         run: |
@@ -84,16 +94,35 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run the UI tests
+      - name: Run the UI tests on API 34
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          FLAVOR: ${{ matrix.flavor }}
-          ONLY: ${{ inputs.only }}
-          CLASSES: ${{ matrix.classes }}
+          API: 34
+          FLAVORS: ${{ matrix.on34 }}
+          CLASSES: ${{ inputs.only || matrix.classes34 }}
           NUM_SHARDS: ${{ matrix.shards }}
           SHARD_INDEX: ${{ matrix.shard }}
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          working-directory: android
+          script: bash ../.github/scripts/run-ui-tests.sh
+
+      - name: Run the UI tests on API 30
+        # Also when the other emulator did not start: its tests are lost, not these.
+        if: ${{ !cancelled() && matrix.on30 != '' }}
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          API: 30
+          FLAVORS: ${{ matrix.on30 }}
+          CLASSES: ${{ inputs.only || matrix.classes30 }}
+        with:
+          api-level: 30
+          avd-name: api30
           arch: x86_64
           target: google_apis
           profile: pixel_7
@@ -108,13 +137,14 @@ jobs:
         run: |
           python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import glob, xml.etree.ElementTree as ET
-          files = glob.glob("app/build/outputs/androidTest-results/connected/**/*.xml", recursive=True)
+          files = glob.glob("ui-out/*/androidTest-results/connected/**/*.xml", recursive=True)
           total = failed = skipped = 0
           rows = []
           for f in files:
+              where = f.split("/")[1]
               for tc in ET.parse(f).getroot().iter("testcase"):
                   total += 1
-                  name = tc.get("classname", "").split(".")[-1] + "." + tc.get("name", "")
+                  name = tc.get("classname", "").split(".")[-1] + "." + tc.get("name", "") + " (" + where + ")"
                   fail = tc.find("failure")
                   if fail is not None:
                       failed += 1
@@ -129,22 +159,24 @@ jobs:
           print("| test | note |\n|---|---|")
           print("\n".join(sorted(rows)))
           PY
-          tail -n 80 ui-out/logcat-short.txt 2>/dev/null || true
+          tail -n 80 ui-out/*/logcat-short.txt 2>/dev/null || true
 
       - name: Keep the reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ui-tests-${{ matrix.flavor }}-api${{ matrix.api }}-shard${{ matrix.shard }}of${{ matrix.shards }}
-          path: |
-            android/app/build/reports/androidTests/
-            android/app/build/outputs/androidTest-results/
-            android/ui-out/
+          # One folder for each flavor and emulator: reports, results, failure screenshots, logs.
+          name: ui-tests-${{ matrix.name }}
+          path: android/ui-out/
           if-no-files-found: ignore
           retention-days: 14
 
       - name: Result
         working-directory: android
         run: |
-          s=$(cat ui-out/status 2>/dev/null || echo 1)
-          [ "$s" = "0" ] || { echo "UI tests failed (gradle exit $s)"; exit 1; }
+          bad=0
+          for run in $(printf '%s-api34 ' ${{ matrix.on34 }}) ${{ matrix.on30 && format('{0}-api30', matrix.on30) || '' }}; do
+            s=$(cat "ui-out/$run/status" 2>/dev/null || echo "none: it did not run")
+            [ "$s" = "0" ] || { echo "::error::UI tests failed on $run (gradle exit $s)"; bad=1; }
+          done
+          exit $bad

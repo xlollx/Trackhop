@@ -9,13 +9,14 @@ tab_phone: Android
 tab_computer: 데스크톱
 tab_server: 셀프 호스팅
 tab_cloud: '클라우드'
+iphone_note: "<strong>iPhone이나 iPad를 사용하시나요?</strong> 앱은 없습니다. 직접 운영하는 서버를 두고 Safari에서 Trackhop을 사용합니다. <a href='/guide/iphone'>사용 방법</a>"
 play_alt: "Google Play에서 받기"
 play_note: '지금 이용 가능'
 appgallery_alt: "Huawei AppGallery에서 만나 보세요"
 appgallery_note: "Google 서비스 없이"
 store_bridge: '<b>Google Play 또는 AppGallery 버전이라면</b> Trackhop Bridge로 YouTube Music, Amazon Music 등을 추가하세요'
 fdroid_alt: F-Droid에서 받기
-fdroid_note: 소스에서 빌드 · 새 버전은 며칠 늦게 올라와요
+fdroid_note: "소스에서 빌드 · GitHub보다 여러 버전 늦을 수 있어요"
 obtainium_alt: Obtainium에서 받기
 obtainium_note: 모든 릴리스를 바로, 자동 업데이트
 github_alt: GitHub에서 APK 다운로드

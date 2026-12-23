@@ -11,13 +11,14 @@ tab_phone: Android
 tab_computer: Escritorio
 tab_server: Autoalojado
 tab_cloud: 'Nube'
+iphone_note: "<strong>¿Tienes un iPhone o un iPad?</strong> No hay app: Trackhop se usa desde Safari, con un servidor propio. <a href='/guide/iphone'>Cómo funciona</a>"
 play_alt: "Disponible en Google Play"
 play_note: 'Ya disponible'
 appgallery_alt: "Descúbrela en Huawei AppGallery"
 appgallery_note: "Sin servicios de Google"
 store_bridge: '<b>¿Google Play o AppGallery?</b> Añade Trackhop Bridge para YouTube Music, Amazon Music y más'
 fdroid_alt: Disponible en F-Droid
-fdroid_note: Compilado desde el código fuente · las nuevas versiones llegan unos días después
+fdroid_note: "Compilado desde el código fuente · puede ir varias versiones por detrás de GitHub"
 obtainium_alt: Disponible en Obtainium
 obtainium_note: Cada versión al instante, se actualiza solo
 github_alt: Descarga el APK desde GitHub

@@ -47,12 +47,14 @@ dettagli aggiornati.
 2. Collega i due servizi in **Account**.
 3. **Sync → Nuova sync**: scegli la playlist di origine e quella di destinazione, poi decidi con che
    frequenza eseguirla. Per molte playlist contemporaneamente: **Strumenti → Trasferisci molte playlist**.
+   È nell'app Android; su Desktop e Docker apri il servizio in **Playlists**, spunta le playlist e premi
+   **Copy**.
 4. Controlla il **riesame** dei pochi brani che mancano nella destinazione: Trackhop propone
    sostituzioni e non aggiunge mai nulla a caso.
 
 Guide passo passo: [da Spotify a YouTube Music](spotify-to-youtube-music) ·
-[da Apple Music a Spotify](apple-music-to-spotify) · [da Spotify a TIDAL](spotify-to-tidal) ·
-[da Spotify a Navidrome, Jellyfin o Plex](spotify-to-navidrome-jellyfin).
+[da Apple Music a Spotify](trasferire-playlist-apple-music-spotify) · [da Spotify a TIDAL](trasferire-playlist-spotify-tidal) ·
+[da Spotify a Navidrome, Jellyfin o Plex](playlist-spotify-navidrome-jellyfin-plex).
 
 ## Domande
 
@@ -62,6 +64,7 @@ pagamento né limiti di brani. Nessuna versione mostra pubblicità.
 **Funziona su iPhone?** Non esiste un'app per iPhone. Su un computer, [Trackhop Desktop](desktop) fa
 le stesse cose dell'app per telefono, tranne che per Apple Music e Amazon Music; su un server domestico,
 [Docker](docker) esegue le sync 24 ore su 24 e puoi aggiungere la sua pagina alla schermata Home di un iPhone.
+Su Desktop e Docker Spotify richiede una tua chiave, che dà solo agli account Premium.
 
 **Trasferisce anche i brani preferiti e gli album?** Brani preferiti, album salvati e artisti seguiti
 possono essere l'origine di una sync, oltre alle playlist.

@@ -15,7 +15,8 @@ Trackhop으로 Deezer 플레이리스트와 즐겨찾기 곡을 Spotify로 복�
 
 - Android 8.0 이상에서 사용할 수 있는 [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) ([F-Droid](https://f-droid.org/packages/com.xlollx.songport/)에서도
   제공), 또는 [Trackhop Desktop](desktop) / [Docker 서버](docker).
-- Deezer 계정과 Spotify 계정(요금제 무관).
+- Deezer 계정과 Spotify 계정.
+  Android 앱에서는 무료 Spotify 계정으로 충분합니다. GitHub와 F-Droid 버전은 그대로, Google Play와 AppGallery 버전은 무료 [Trackhop Bridge](google-play-version)를 추가하면 됩니다. 그 외에는 본인의 Spotify 키가 필요하며, Spotify는 Premium 계정에만 키를 내줍니다.
 
 ## 단계별 사용 방법
 
@@ -23,6 +24,7 @@ Trackhop으로 Deezer 플레이리스트와 즐겨찾기 곡을 Spotify로 복�
 2. **Spotify 연결**을 선택하세요.
 3. *동기화 → 새 동기화*에서 원본으로 *Deezer*와 플레이리스트(또는 즐겨찾기 곡인 *좋아요 표시한 곡*)를 고르고, 대상으로 *Spotify*를 고른 뒤 *새 플레이리스트 만들기*를 선택하세요.
    여러 플레이리스트를 한 번에 옮기려면 *도구 → 여러 플레이리스트 전송*을 사용하세요.
+   이 기능은 Android 앱에 있습니다. Desktop과 Docker에서는 *Playlists*에서 서비스를 열고 플레이리스트를 선택한 뒤 *Copy*를 누르세요.
 4. **미리보기**에서 내용을 확인하고 실행한 뒤, 곡을 직접 골라야 하는 항목은 **검토**에서 처리하세요.
 
 ## 알아 두면 좋은 점

@@ -17,7 +17,10 @@ Trackhop przenosi playlisty i polubione utwory z YouTube Music do Spotify, a pó
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) na Androida 8.0 lub nowszego
   (dostępny też w [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)),
   [Trackhop Desktop](desktop) na Windows, macOS i Linux albo [serwer Docker](docker).
-- Konto Google do korzystania z YouTube Music i konto Spotify (darmowe lub Premium).
+- Konto Google do korzystania z YouTube Music i konto Spotify.
+  Darmowe konto Spotify wystarczy w aplikacji na Androida: z GitHuba lub F-Droid od razu, z Google Play
+  lub AppGallery po dodaniu darmowej wtyczki [Trackhop Bridge](google-play-version). W innym razie
+  potrzebny jest własny klucz Spotify, który Spotify daje tylko kontom Premium.
 
 ## Krok po kroku
 
@@ -26,6 +29,8 @@ Trackhop przenosi playlisty i polubione utwory z YouTube Music do Spotify, a pó
 3. **Jedna playlista:** *Synchronizacje → Nowa synchronizacja*, jako źródło wybierz *YouTube Music*
    i playlistę (lub *Polubione utwory*), a jako cel *Spotify* i *Utwórz nową playlistę*.
    **Wiele naraz:** *Narzędzia → Przenieś wiele playlist*.
+   Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w *Playlists*, zaznacz
+   playlisty i kliknij *Copy*.
 4. Wyświetl **podgląd**, uruchom synchronizację i sprawdź na ekranie **Do sprawdzenia** utwory,
    których nie ma w Spotify.
 

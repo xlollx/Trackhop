@@ -11,13 +11,14 @@ tab_phone: Android
 tab_computer: Комп’ютер
 tab_server: Власний сервер
 tab_cloud: 'Хмара'
+iphone_note: "<strong>Маєте iPhone або iPad?</strong> Застосунку немає: Trackhop відкривається в Safari, на вашому власному сервері. <a href='/guide/iphone'>Як це працює</a>"
 play_alt: "Отримати в Google Play"
 play_note: 'Уже доступно'
 appgallery_alt: "Завантажити з Huawei AppGallery"
 appgallery_note: "Сервіси Google не потрібні"
 store_bridge: '<b>Google Play чи AppGallery?</b> Додайте Trackhop Bridge для YouTube Music, Amazon Music та інших сервісів'
 fdroid_alt: Завантажити з F-Droid
-fdroid_note: Збірка з вихідного коду · нові версії з затримкою в кілька днів
+fdroid_note: "Збірка з вихідного коду · може відставати від GitHub на кілька версій"
 obtainium_alt: Завантажити через Obtainium
 obtainium_note: Кожен реліз одразу, автоматичні оновлення
 github_alt: Завантажити APK з GitHub

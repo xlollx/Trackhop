@@ -9,14 +9,15 @@ faq: transfer
 # Apple Music 플레이리스트를 Spotify로 옮기기
 
 Apple Music을 그만두거나 두 서비스를 함께 사용하시나요? Trackhop은 Apple Music 플레이리스트를 Spotify로 옮기고, 원하면
-이후에도 **계속 동기화**해 줍니다. Android 휴폰에서 실행되므로 Mac, iPhone, 유료 전송 서비스가 필요 없습니다.
-(Apple Music은 앱 안의 웹 페이지에서 로그인하므로 이 기능은 휴폰에서만 사용할 수 있습니다. Trackhop Desktop과
+이후에도 **계속 동기화**해 줍니다. Android 휴대폰에서 실행되므로 Mac, iPhone, 유료 전송 서비스가 필요 없습니다.
+(Apple Music은 앱 안의 웹 페이지에서 로그인하므로 이 기능은 휴대폰에서만 사용할 수 있습니다. Trackhop Desktop과
 Docker에서는 Apple Music에 연결할 수 없습니다.)
 
 ## 준비할 것
 
 - Android 8.0 이상에서 실행되는 [Trackhop](https://github.com/xlollx/Trackhop/releases/latest).
-- Apple Music 구독과 Spotify 계정(요금제 무관).
+- Apple Music 구독과 Spotify 계정.
+  Android 앱에서는 무료 Spotify 계정으로 충분합니다. GitHub와 F-Droid 버전은 그대로, Google Play와 AppGallery 버전은 무료 [Trackhop Bridge](google-play-version)를 추가하면 됩니다. 그 외에는 본인의 Spotify 키가 필요하며, Spotify는 Premium 계정에만 키를 내줍니다.
 
 ## 단계별 안내
 
@@ -25,7 +26,7 @@ Docker에서는 Apple Music에 연결할 수 없습니다.)
 2. **Spotify 연결.** 간편 경로를 이용하거나 비용 없이 직접 만드는 개발자 키를 사용하세요.
 3. **플레이리스트 하나:** *동기화 → 새 동기화*에서 원본은 *Apple Music*과 해당 플레이리스트로, 대상은 *Spotify*와
    *새 플레이리스트 만들기*를 선택하세요. **여러 개를 한 번에:** *도구 → 여러 플레이리스트 전송*을 사용하면 선택한
-   플레이리스트를 한꺼번에 볼 수 있습니다.
+   플레이리스트를 한꺼번에 옮길 수 있습니다.
 4. **미리보기를 확인하고** 실행한 다음, 선택이 필요한 몇몇 곡은 **검토**에서 확인하세요.
 
 ## 알아 두면 좋은 점

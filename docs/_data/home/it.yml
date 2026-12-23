@@ -11,13 +11,14 @@ tab_phone: Android
 tab_computer: Desktop
 tab_server: Self-hosted
 tab_cloud: 'Cloud'
+iphone_note: "<strong>Hai un iPhone o un iPad?</strong> Non c'è un'app: Trackhop si usa da Safari, con un tuo server. <a href='/guide/trackhop-su-iphone'>Come funziona</a>"
 play_alt: "Disponibile su Google Play"
 play_note: 'Disponibile ora'
 appgallery_alt: "Scoprila su Huawei AppGallery"
 appgallery_note: "Senza servizi Google"
 store_bridge: '<b>Google Play o AppGallery?</b> Aggiungi Trackhop Bridge per YouTube Music, Amazon Music e altro'
 fdroid_alt: Disponibile su F-Droid
-fdroid_note: Compilato dal sorgente · le nuove versioni arrivano qualche giorno dopo
+fdroid_note: "Compilato dal sorgente · può restare indietro di più versioni rispetto a GitHub"
 obtainium_alt: Disponibile su Obtainium
 obtainium_note: Ogni versione subito, si aggiorna da solo
 github_alt: Scarica l'APK da GitHub
@@ -133,7 +134,7 @@ data2: 'I token di accesso sono salvati cifrati sul telefono e non vengono mai i
 start_title: Inizia
 start_intro: 'Android 8.0 o successivo, in inglese, italiano, francese, tedesco, spagnolo, portoghese, polacco, russo, turco, cinese, giapponese e coreano. Non sai quale versione prendere? <a href="/guide/versions">Quale Trackhop?</a> le mette a confronto. La <a href="/guide/">guida</a> accompagna nella prima sync e negli errori più comuni; se qualcosa non funziona come descritto, <em>Registro → Segnala su GitHub</em> apre una segnalazione con i dettagli già compilati.'
 start_apk: o l'APK da GitHub
-step_by_step: 'Passo per passo: <a href="/guide/spotify-to-youtube-music">da Spotify a YouTube Music</a> · <a href="/guide/apple-music-to-spotify">da Apple Music a Spotify</a> · <a href="/guide/spotify-to-tidal">da Spotify a TIDAL</a> · <a href="/guide/spotify-to-apple-music">da Spotify ad Apple Music</a> · <a href="/guide/youtube-music-to-spotify">da YouTube Music a Spotify</a> · <a href="/guide/deezer-to-spotify">da Deezer a Spotify</a> · <a href="/guide/amazon-music-to-spotify">da Amazon Music a Spotify</a> · <a href="/guide/spotify-to-navidrome-jellyfin">da Spotify a Navidrome, Jellyfin o Plex</a> · <a href="/guide/export-playlist-csv">una playlist in CSV o M3U</a> · <a href="/guide/shazam">i tuoi Shazam in una playlist</a>. Guide in italiano: <a href="/guide/iniziare">Primi passi con Trackhop</a> · <a href="/guide/trasferire-playlist">Trasferire playlist tra Spotify, YouTube Music, Apple Music e Amazon Music</a> · <a href="/guide/trasferire-playlist-spotify-youtube-music">Da Spotify a YouTube Music gratis</a> · <a href="/guide/trasferire-playlist-spotify-apple-music">Da Spotify ad Apple Music gratis</a> · <a href="/guide/alternativa-soundiiz">Alternativa gratuita a Soundiiz e TuneMyMusic</a>.'
+step_by_step: 'Passo per passo: <a href="/guide/trasferire-playlist-spotify-youtube-music">da Spotify a YouTube Music</a> · <a href="/guide/trasferire-playlist-apple-music-spotify">da Apple Music a Spotify</a> · <a href="/guide/trasferire-playlist-spotify-tidal">da Spotify a TIDAL</a> · <a href="/guide/trasferire-playlist-spotify-apple-music">da Spotify ad Apple Music</a> · <a href="/guide/trasferire-playlist-youtube-music-spotify">da YouTube Music a Spotify</a> · <a href="/guide/trasferire-playlist-deezer-spotify">da Deezer a Spotify</a> · <a href="/guide/amazon-music-to-spotify">da Amazon Music a Spotify</a> · <a href="/guide/trasferire-playlist-spotify-amazon-music">da Spotify ad Amazon Music</a> · <a href="/guide/playlist-spotify-navidrome-jellyfin-plex">da Spotify a Navidrome, Jellyfin o Plex</a> · <a href="/guide/export-playlist-csv">una playlist in CSV o M3U</a> · <a href="/guide/shazam">i tuoi Shazam in una playlist</a>. Guide in italiano: <a href="/guide/iniziare">Primi passi con Trackhop</a> · <a href="/guide/trasferire-playlist">Trasferire playlist tra Spotify, YouTube Music, Apple Music e Amazon Music</a> · <a href="/guide/trasferire-playlist-spotify-youtube-music">Da Spotify a YouTube Music gratis</a> · <a href="/guide/trasferire-playlist-spotify-apple-music">Da Spotify ad Apple Music gratis</a> · <a href="/guide/alternativa-soundiiz">Alternativa gratuita a Soundiiz e TuneMyMusic</a>.'
 no_phone: 'Non hai un telefono Android a portata di mano? <a href="#docker">Prova Trackhop Desktop</a> su Windows o Linux, oppure la versione Docker.'
 play_bridge: 'Usi la versione di Google Play o AppGallery? <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest"><strong>Scarica Trackhop Bridge</strong></a>, il plugin che aggiunge YouTube Music, Amazon Music, e Spotify e Apple Music senza chiavi sviluppatore (interfacce web non ufficiali: leggi prima le sue note).'
 thanks_title: Grazie

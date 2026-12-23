@@ -217,6 +217,9 @@
       <a href="{{ '/guide/trasferire-playlist-apple-music-spotify' | relative_url }}">Apple Music → Spotify</a>
       <a href="{{ '/guide/trasferire-playlist-youtube-music-spotify' | relative_url }}">YouTube Music → Spotify</a>
       <a href="{{ '/guide/trasferire-playlist-deezer-spotify' | relative_url }}">Deezer → Spotify</a>
+      <a href="{{ '/guide/trasferire-playlist-spotify-tidal' | relative_url }}">Spotify → TIDAL</a>
+      <a href="{{ '/guide/trasferire-playlist-spotify-amazon-music' | relative_url }}">Spotify → Amazon Music</a>
+      <a href="{{ '/guide/playlist-spotify-navidrome-jellyfin-plex' | relative_url }}">Spotify → Navidrome, Jellyfin, Plex</a>
       <a href="{{ '/guide/alternativa-tunemymusic' | relative_url }}">Alternativa a TuneMyMusic</a>
       <a href="{{ '/guide/salvare-discover-weekly' | relative_url }}">Salvare Discover Weekly e daylist</a>
       <a href="{{ '/guide/senza-abbonamento' | relative_url }}">Senza abbonamento</a>
@@ -467,7 +470,7 @@
   </script>
   <main class="{{ page.main_class | default: 'prose' }}">
 {%- assign body = content -%}
-{%- if page.faq == 'transfer' %}{% capture guide_faq %}{% include guide-faq.html %}{% endcapture %}
+{%- if page.faq == 'transfer' or page.faq == 'page' %}{% capture guide_faq %}{% include guide-faq.html %}{% endcapture %}
 {%- if body contains '<h2>Other transfers</h2>' %}{% assign before_other = guide_faq | append: '<h2>Other transfers</h2>' %}{% assign body = body | replace_first: '<h2>Other transfers</h2>', before_other %}
 {%- else %}{% assign body = body | append: guide_faq %}{% endif %}
 {%- endif %}

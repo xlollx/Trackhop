@@ -19,6 +19,9 @@ ninguna web que vea tus playlists.
   desde F-Droid, Obtainium o GitHub. ¿No tienes teléfono? [Trackhop Desktop](desktop) también lo hace en Windows, macOS
   y Linux.
 - Tus cuentas de Spotify y YouTube Music.
+  Una cuenta gratuita de Spotify basta en la app de Android: la de GitHub o F-Droid tal cual, la de Google
+  Play o AppGallery añadiendo [Trackhop Bridge](google-play-version), que es gratis. Si no, necesitas tu
+  propia clave de Spotify, que Spotify solo da a cuentas Premium.
 
 ## Paso a paso
 
