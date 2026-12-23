@@ -17,10 +17,9 @@ final class TrackhopUITests: XCTestCase {
             shot("failed-" + name.filter { $0.isLetter || $0.isNumber })
             print(app.debugDescription)
         }
-        XCUIDevice.shared.appearance = .light
     }
 
-    func test1ListToServer() {
+    func test1ServerAdded() {
         app.launch()
         XCTAssert(app.staticTexts["This is an alpha"].waitForExistence(timeout: 30))
         XCTAssertFalse(app.buttons["newSync"].exists)
@@ -31,14 +30,18 @@ final class TrackhopUITests: XCTestCase {
         type("tester", in: "user")
         type("wrong", in: "password")
         shot("02-add-server")
-        tap("saveServer")
+        // The keyboard's own key: it covers the button.
+        app.typeText("\n")
         XCTAssert(app.staticTexts["error"].waitForExistence(timeout: 20))
         shot("03-wrong-password")
         type("tester", in: "password", over: true)
         tap("saveServer")
         XCTAssert(app.buttons["newSync"].waitForExistence(timeout: 20))
         shot("04-server-added")
+    }
 
+    func test2ListToServer() {
+        app.launch()
         importFile("songs")
         XCTAssert(element("list.songs").waitForExistence(timeout: 20))
         shot("06-file-imported")
@@ -51,7 +54,7 @@ final class TrackhopUITests: XCTestCase {
         tap("sync.Road trip")
         result("Done. Songs added: 10, not found: 2")
         shot("08-result")
-        app.swipeUp()
+        up(); up()
         XCTAssert(app.staticTexts.containing(text("A Song Nobody Has")).firstMatch.waitForExistence(timeout: 5))
         shot("09-not-found")
 
@@ -69,7 +72,7 @@ final class TrackhopUITests: XCTestCase {
         shot("11-second-run")
     }
 
-    func test2StopAndGoOn() {
+    func test3StopAndGoOn() {
         app.launch()
         tap("addServer")
         // Nobody answers at the first address, as when away from home.
@@ -81,7 +84,7 @@ final class TrackhopUITests: XCTestCase {
         XCTAssert(element("server.subsonic@2").waitForExistence(timeout: 30))
 
         // Many songs the server does not have among those it has: long enough to be stopped on the way.
-        UIPasteboard.general.string = (1...1200).map { $0 % 4 == 0 ? "The Testers - Test Song Number \($0 / 4)" : "Nobody \($0) - Never Recorded \($0)" }.joined(separator: "\n")
+        UIPasteboard.general.string = (1...2400).map { $0 % 8 == 0 ? "The Testers - Test Song Number \($0 / 8)" : "Nobody \($0) - Never Recorded \($0)" }.joined(separator: "\n")
         tap("paste")
         type("Long list", in: "pasteName")
         let field = app.textViews["pasteText"]
@@ -107,11 +110,11 @@ final class TrackhopUITests: XCTestCase {
         result("Stopped by you", 60)
         shot("14-stopped")
         tap("syncNow")
-        result("Done. Songs added: 300, not found: 900", 300)
+        result("Done. Songs added: 300, not found: 2100", 600)
         shot("15-went-on")
     }
 
-    func test3ServerToServer() {
+    func test4ServerToServer() {
         app.launch()
         tap("newSync")
         choose("source", "127.0.0.1:4533")
@@ -125,45 +128,39 @@ final class TrackhopUITests: XCTestCase {
         shot("17-server-to-server-result")
     }
 
-    func test4DarkAndLargeText() {
-        XCUIDevice.shared.appearance = .dark
+    /// Every screen again, with the look the workflow has given the simulator: dark, or the largest text.
+    func test5Looks() {
+        guard let kind = ProcessInfo.processInfo.environment["LOOK"] else { return }
         app.launch()
-        round("dark")
-        app.terminate()
-        XCUIDevice.shared.appearance = .light
-        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-        app.launch()
-        round("large")
-        app.terminate()
-        app.launchArguments = []
-        app.launch()
+        XCTAssert(element("alpha").waitForExistence(timeout: 30))
+        shot("\(kind)-1-home")
+        tap("alpha")
+        sleep(1)
+        shot("\(kind)-2-about")
+        back()
+        tap("addServer")
+        XCTAssert(app.textFields["url"].waitForExistence(timeout: 10))
+        shot("\(kind)-3-server")
+        app.buttons["Cancel"].tap()
+        tap("newSync")
+        XCTAssert(element("from").waitForExistence(timeout: 10))
+        shot("\(kind)-4-new-sync")
+        app.buttons["Cancel"].tap()
+        tap("sync.Road trip")
+        XCTAssert(element("syncNow").waitForExistence(timeout: 10))
+        shot("\(kind)-5-sync")
+        up(); up()
+        shot("\(kind)-6-sync-below")
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssert(element("sync.Road trip").waitForExistence(timeout: 30))
-        shot("30-landscape")
+        sleep(2)
+        shot("\(kind)-7-landscape")
     }
 
     // ------------------------------------------------------------------
 
-    private func round(_ kind: String) {
-        XCTAssert(element("alpha").waitForExistence(timeout: 30))
-        shot("20-\(kind)-home")
-        app.swipeUp()
-        shot("21-\(kind)-home-below")
-        app.swipeDown(); app.swipeDown()
-        tap("sync.Road trip")
-        XCTAssert(app.staticTexts["result"].waitForExistence(timeout: 10) || kind == "large")
-        shot("22-\(kind)-sync")
-        app.swipeUp()
-        shot("23-\(kind)-sync-below")
-        back()
-        tap("addServer")
-        XCTAssert(app.textFields["url"].waitForExistence(timeout: 10))
-        shot("24-\(kind)-server")
-        app.buttons["Cancel"].tap()
-        for _ in 0..<4 where !element("alpha").isHittable { app.swipeDown() }
-        tap("alpha")
-        sleep(1)
-        shot("25-\(kind)-about")
+    /// Scrolls, from a point no keyboard covers.
+    private func up() {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
     }
 
     private func text(_ part: String) -> NSPredicate { NSPredicate(format: "label CONTAINS %@", part) }
@@ -174,7 +171,7 @@ final class TrackhopUITests: XCTestCase {
     private func tap(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
         let it = element(id)
         _ = it.waitForExistence(timeout: 10)
-        for _ in 0..<8 where !(it.exists && it.isHittable) { app.swipeUp(velocity: .slow) }
+        for _ in 0..<8 where !(it.exists && it.isHittable) { up() }
         XCTAssert(it.exists && it.isHittable, "\(id) is not there to tap", file: file, line: line)
         it.tap()
     }

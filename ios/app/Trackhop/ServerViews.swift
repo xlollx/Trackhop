@@ -12,6 +12,8 @@ struct ServerForm: View {
     @State private var password = ""
     @State private var working = false
     @State private var error: String?
+    /// The return key goes to the field after, and signs in from the last: the keyboard covers the button.
+    @FocusState private var focus: Int?
 
     init(server: ServerRow?) {
         self.server = server
@@ -23,24 +25,24 @@ struct ServerForm: View {
     var body: some View {
         Form {
             Section {
-                address(L("server.address"), example: "http://192.168.1.10:4533", $url, id: "url")
-                address(L("server.away"), example: "https://music.example.com", $away, id: "away")
+                address(L("server.address"), example: "http://192.168.1.10:4533", $url, id: "url", place: 1)
+                address(L("server.away"), example: "https://music.example.com", $away, id: "away", place: 2)
             } footer: { Text(L("server.address.note")) }
             Section {
                 field(L("server.user")) {
                     TextField("", text: $user).textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .accessibilityLabel(L("server.user")).accessibilityIdentifier("user")
+                        .accessibilityLabel(L("server.user")).accessibilityIdentifier("user").focused($focus, equals: 3).submitLabel(.next)
                 }
                 field(L("server.password")) {
                     SecureField("", text: $password).textContentType(.password)
-                        .accessibilityLabel(L("server.password")).accessibilityIdentifier("password")
+                        .accessibilityLabel(L("server.password")).accessibilityIdentifier("password").focused($focus, equals: 4).submitLabel(.go)
                 }
             } footer: { Text(L("server.password.note")) }
             Section {
                 Button(action: save) {
                     if working { HStack { ProgressView(); Text(L("server.checking")) } } else { Text(L("server.save")) }
                 }
-                .disabled(working || url.isEmpty || user.isEmpty || password.isEmpty)
+                .disabled(!ready)
                 .accessibilityIdentifier("saveServer")
                 if let error {
                     ErrorText(error)
@@ -48,6 +50,7 @@ struct ServerForm: View {
                 }
             }
         }
+        .onSubmit { if let at = focus, at < 4 { focus = at + 1 } else { save() } }
         .navigationTitle(L(server == nil ? "server.add" : "server.again"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("cancel")) { dismiss() } } }
@@ -61,14 +64,17 @@ struct ServerForm: View {
         }
     }
 
-    private func address(_ name: String, example: String, _ text: Binding<String>, id: String) -> some View {
+    private func address(_ name: String, example: String, _ text: Binding<String>, id: String, place: Int) -> some View {
         field(name) {
             TextField(example, text: text).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                .accessibilityLabel(name).accessibilityIdentifier(id)
+                .accessibilityLabel(name).accessibilityIdentifier(id).focused($focus, equals: place).submitLabel(.next)
         }
     }
 
+    private var ready: Bool { !(working || url.isEmpty || user.isEmpty || password.isEmpty) }
+
     private func save() {
+        guard ready else { return }
         working = true
         error = nil
         model.engine.saveServer(id: server?.id, url: url, away: away, user: user, password: password) {

@@ -27,16 +27,24 @@ cp prove/songs.csv "$FILES/songs.csv"
 sleep 3; xcrun simctl terminate "$PHONE" com.apple.DocumentsApp || true
 
 rm -rf "$OUT/ui.xcresult"
-set +e
-TEST_RUNNER_SHOTS="$OUT/shots" xcodebuild test -project app/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination "id=$PHONE" \
-  -derivedDataPath build/xcode -resultBundlePath "$OUT/ui.xcresult" CODE_SIGN_IDENTITY=- > "$OUT/xcodebuild.log" 2>&1
-END=$?
-set -e
-grep -E "error:|warning: .*swift|Test [Cc]ase|\*\* |expected '" "$OUT/xcodebuild.log" | sort -u | head -60 || true
+tests() { # <name> <what xcodebuild does> <more of its options…>
+  local name=$1 what=$2; shift 2
+  TEST_RUNNER_SHOTS="$OUT/shots" xcodebuild "$what" -project app/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination "id=$PHONE" \
+    -derivedDataPath build/xcode -resultBundlePath "$OUT/$name.xcresult" CODE_SIGN_IDENTITY=- "$@" > "$OUT/$name.log" 2>&1 || END=1
+  grep -E "error:|warning: .*swift|Test [Cc]ase|\*\* " "$OUT/$name.log" | sort -u | head -40 || true
+}
+END=0
+rm -rf "$OUT"/*.xcresult
+tests ui test -skip-testing:TrackhopUITests/TrackhopUITests/test5Looks
+# The looks, set as a person sets them: in the simulator's own settings.
+xcrun simctl ui "$PHONE" appearance dark
+TEST_RUNNER_LOOK=dark tests dark test-without-building -only-testing:TrackhopUITests/TrackhopUITests/test5Looks
+xcrun simctl ui "$PHONE" appearance light
+xcrun simctl ui "$PHONE" content_size accessibility-extra-extra-extra-large
+TEST_RUNNER_LOOK=large tests large test-without-building -only-testing:TrackhopUITests/TrackhopUITests/test5Looks
 # The app's own log, from its folder: what the engine did.
 APP=$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.alpha data 2>/dev/null || true)
 [ -n "$APP" ] && cp "$APP/Library/Application Support/Trackhop/log.txt" "$OUT/app-log.txt" 2>/dev/null || true
 cp "$HOME"/Library/Logs/DiagnosticReports/Trackhop*.ips "$OUT/" 2>/dev/null || true
 xcrun simctl delete "$PHONE" || true
-[ -n "$(ls "$OUT/shots")" ] || xcrun xcresulttool export attachments --path "$OUT/ui.xcresult" --output-path "$OUT/shots" || true
 exit $END

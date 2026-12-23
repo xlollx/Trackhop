@@ -73,7 +73,7 @@ jobs:
           name: ios-screens
           path: |
             ${{ runner.temp }}/out
-            !${{ runner.temp }}/out/ui.xcresult
+            !${{ runner.temp }}/out/*.xcresult
           if-no-files-found: warn
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.app.outcome == 'success' }}
