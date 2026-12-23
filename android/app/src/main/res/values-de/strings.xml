@@ -4924,4 +4924,16 @@
     <string name="resume_on">Von selbst weitermachen</string>
     <string name="resume_preview">YouTube erlaubt etwa 100 Suchen am Tag. Nach diesem Lauf macht Trackhop jeden Tag von selbst weiter, bis die Kopie fertig ist.</string>
     <string name="schedule_offer_body_resume">Die Kopie „%1$s“ läuft von selbst weiter, bis sie fertig ist. Danach kann Trackhop sie im Hintergrund erneut ausführen, damit neue Songs nachkommen, ohne dass du die App öffnest. Du kannst das jederzeit ändern oder beenden.</string>
+    <string name="role_why_read_only_service">%1$s lässt sich nur lesen: Diese Playlist kann ihre Songs geben, aber keine aufnehmen.</string>
+    <string name="role_why_not_yours">Diese Playlist gehört dir nicht: Sie kann ihre Songs geben, aber keine aufnehmen.</string>
+    <string name="role_why_list_not_writable">%1$s lässt Apps diese Liste nicht ändern: Sie kann ihre Songs geben, aber keine aufnehmen.</string>
+    <string name="role_why_list_not_readable">%1$s lässt Apps diese Liste nicht auslesen: Sie kann Songs aufnehmen, aber keine geben.</string>
+    <string name="role_why_not_a_playlist">Das ist keine Liste mit Songs.</string>
+    <string name="role_why_cannot_remove">%1$s lässt Apps keine Songs entfernen: Diese Playlist kann Songs aufnehmen, und anderswo entfernte Songs bleiben darin.</string>
+    <string name="role_why_refused_for_account">%1$s hat diese Änderung für dein Konto abgelehnt.</string>
+    <string name="role_why_needs_sign_in">Solange du dich bei %1$s nicht mit Passwort oder Token anmeldest, lässt sich diese Liste nur lesen.</string>
+    <string name="role_why_likes_not_all_listed">%1$s listet nicht jeden Song auf, der dir gefällt, und ein fehlender sähe wie entfernt aus: Lieblingssongs können hier nur aufnehmen.</string>
+    <string name="role_why_likes_would_go">Eine genaue Kopie würde alle deine anderen Lieblingssongs entliken.</string>
+    <string name="role_why_changes_not_read_back">Was du in %1$s änderst, kommt nicht zu Trackhop zurück: Diese Playlist kann aufnehmen, aber nicht gleich gehalten werden.</string>
+    <string name="role_why_could_not_check">%1$s hat nicht geantwortet. Deshalb ist nicht bekannt, ob diese Playlist dir gehört. Versuche es noch einmal.</string>
 </resources>

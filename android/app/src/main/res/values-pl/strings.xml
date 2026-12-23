@@ -5246,4 +5246,16 @@
     <string name="resume_on">Kontynuuj samodzielnie</string>
     <string name="resume_preview">YouTube pozwala na około 100 wyszukiwań dziennie. Po tym uruchomieniu Trackhop sam kontynuuje każdego dnia, aż kopia będzie gotowa.</string>
     <string name="schedule_offer_body_resume">Kopia „%1$s” jest kontynuowana samodzielnie, aż będzie gotowa. Potem Trackhop może uruchamiać ją ponownie w tle, aby nowe utwory pojawiały się bez otwierania aplikacji. Możesz to zmienić lub zatrzymać w każdej chwili.</string>
+    <string name="role_why_read_only_service">%1$s można tylko odczytać: ta playlista może dawać swoje utwory, ale nie przyjmować innych.</string>
+    <string name="role_why_not_yours">Ta playlista nie jest twoja: może dawać swoje utwory, ale nie przyjmować innych.</string>
+    <string name="role_why_list_not_writable">%1$s nie pozwala aplikacjom zmieniać tej listy: może dawać swoje utwory, ale nie przyjmować innych.</string>
+    <string name="role_why_list_not_readable">%1$s nie pozwala aplikacjom odczytać tej listy: może przyjmować utwory, ale ich nie dawać.</string>
+    <string name="role_why_not_a_playlist">To nie jest lista utworów.</string>
+    <string name="role_why_cannot_remove">%1$s nie pozwala aplikacjom usuwać utworów: ta playlista może przyjmować, a utwory usunięte gdzie indziej w niej zostają.</string>
+    <string name="role_why_refused_for_account">%1$s odrzucił tę zmianę dla twojego konta.</string>
+    <string name="role_why_needs_sign_in">Dopóki nie zalogujesz się do %1$s hasłem lub tokenem, tę listę można tylko odczytać.</string>
+    <string name="role_why_likes_not_all_listed">%1$s nie pokazuje wszystkich polubionych utworów, a brakujący wyglądałby na usunięty: polubione utwory mogą tu tylko przyjmować.</string>
+    <string name="role_why_likes_would_go">Dokładna kopia cofnęłaby polubienie wszystkich innych polubionych utworów.</string>
+    <string name="role_why_changes_not_read_back">To, co zmienisz w %1$s, nie wraca do Trackhop: ta playlista może przyjmować, ale nie może być utrzymywana jako równa.</string>
+    <string name="role_why_could_not_check">%1$s nie odpowiedział, więc nie wiadomo, czy ta playlista jest twoja. Spróbuj ponownie.</string>
 </resources>

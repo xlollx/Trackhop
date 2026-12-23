@@ -4769,4 +4769,16 @@
     <string name="resume_on">자동으로 계속하기</string>
     <string name="resume_preview">YouTube는 하루에 약 100회의 검색을 허용합니다. 이번 실행 후 Trackhop이 복사가 끝날 때까지 매일 자동으로 계속합니다.</string>
     <string name="schedule_offer_body_resume">“%1$s” 복사는 끝날 때까지 자동으로 계속됩니다. 그 후 Trackhop이 백그라운드에서 다시 실행해 앱을 열지 않아도 새 노래가 반영되게 할 수 있습니다. 언제든지 변경하거나 중지할 수 있습니다.</string>
+    <string name="role_why_read_only_service">%1$s은(는) 읽기만 할 수 있어요. 이 플레이리스트는 곡을 줄 수 있지만 받을 수는 없어요.</string>
+    <string name="role_why_not_yours">내 플레이리스트가 아니에요. 곡을 줄 수 있지만 받을 수는 없어요.</string>
+    <string name="role_why_list_not_writable">%1$s에서는 앱이 이 목록을 바꿀 수 없어요. 곡을 줄 수 있지만 받을 수는 없어요.</string>
+    <string name="role_why_list_not_readable">%1$s에서는 앱이 이 목록을 다시 읽을 수 없어요. 곡을 받을 수 있지만 줄 수는 없어요.</string>
+    <string name="role_why_not_a_playlist">이것은 곡 목록이 아니에요.</string>
+    <string name="role_why_cannot_remove">%1$s에서는 앱이 곡을 삭제할 수 없어요. 이 플레이리스트는 곡을 받을 수 있고, 다른 곳에서 삭제한 곡은 여기에 남아요.</string>
+    <string name="role_why_refused_for_account">%1$s이(가) 내 계정에서 이 변경을 거부했어요.</string>
+    <string name="role_why_needs_sign_in">비밀번호나 토큰으로 %1$s에 로그인할 때까지 이 목록은 읽기만 할 수 있어요.</string>
+    <string name="role_why_likes_not_all_listed">%1$s은(는) 좋아요 표시한 곡을 모두 보여주지 않아서 빠진 곡이 삭제된 것처럼 보일 수 있어요. 여기서 좋아요 표시한 곡은 받기만 할 수 있어요.</string>
+    <string name="role_why_likes_would_go">그대로 복사하면 좋아요 표시한 다른 모든 곡의 좋아요가 취소돼요.</string>
+    <string name="role_why_changes_not_read_back">%1$s에서 바꾼 내용은 Trackhop으로 돌아오지 않아요. 이 플레이리스트는 곡을 받을 수 있지만 똑같이 유지할 수는 없어요.</string>
+    <string name="role_why_could_not_check">%1$s이(가) 응답하지 않아 이 플레이리스트가 내 것인지 알 수 없어요. 다시 시도하세요.</string>
 </resources>

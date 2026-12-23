@@ -36,6 +36,8 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
     override val canCreatePlaylists = false
     override val canRemoveTracks = true
     override val supportsLikedSongs = true
+    // Loved and unloved by the documented track.love and track.unlove, and listed whole ([tracks]): both ways.
+    override val supportsLikedTarget = true
     override val supportsRecent = true
 
     /** The API key sent with every call. */
@@ -62,6 +64,13 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
 
     /** True when Trackhop can love and unlove tracks for this account. */
     open fun canLove(ctx: Env) = session(ctx) != null
+
+    /** Only the loved tracks can be written, and only once signed in with the password ([canLove]). */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits = when {
+        playlistId != MusicProvider.LIKED_ID -> PlaylistLimits(write = Why.LIST_NOT_WRITABLE)
+        !canLove(ctx) -> PlaylistLimits(write = Why.NEEDS_SIGN_IN)
+        else -> PlaylistLimits.NONE
+    }
 
     override fun isConfigured(ctx: Env) = apiKey(ctx).isNotBlank()
 

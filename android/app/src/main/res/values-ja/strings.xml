@@ -4770,4 +4770,16 @@
     <string name="resume_on">自動で続行する</string>
     <string name="resume_preview">YouTubeで検索できるのは1日約100回です。この実行の後、Trackhopはコピーが終わるまで毎日自動で続行します。</string>
     <string name="schedule_offer_body_resume">「%1$s」のコピーは終わるまで自動で続きます。その後はTrackhopがバックグラウンドで再実行し、アプリを開かなくても新しい曲を反映できます。いつでも変更や停止ができます。</string>
+    <string name="role_why_read_only_service">%1$s は読み取り専用です。このプレイリストは曲を渡せますが、受け取れません。</string>
+    <string name="role_why_not_yours">これはあなたのプレイリストではありません。曲を渡せますが、受け取れません。</string>
+    <string name="role_why_list_not_writable">%1$s ではアプリからこのリストを変更できません。曲を渡せますが、受け取れません。</string>
+    <string name="role_why_list_not_readable">%1$s ではアプリからこのリストを読み取れません。曲を受け取れますが、渡せません。</string>
+    <string name="role_why_not_a_playlist">これは曲のリストではありません。</string>
+    <string name="role_why_cannot_remove">%1$s ではアプリから曲を削除できません。このプレイリストは受け取れますが、ほかで削除した曲はここに残ります。</string>
+    <string name="role_why_refused_for_account">%1$s があなたのアカウントでのこの変更を拒否しました。</string>
+    <string name="role_why_needs_sign_in">パスワードまたはトークンで %1$s にサインインするまで、このリストは読み取り専用です。</string>
+    <string name="role_why_likes_not_all_listed">%1$s はお気に入りの曲をすべて表示しないため、表示されない曲が削除されたように見えてしまいます。ここではお気に入りの曲は受け取り専用です。</string>
+    <string name="role_why_likes_would_go">完全なコピーにすると、ほかのお気に入りの曲がすべて解除されてしまいます。</string>
+    <string name="role_why_changes_not_read_back">%1$s での変更は Trackhop に戻りません。このプレイリストは受け取れますが、同じ内容に保つことはできません。</string>
+    <string name="role_why_could_not_check">%1$s から応答がなく、このプレイリストがあなたのものか確認できませんでした。もう一度お試しください。</string>
 </resources>

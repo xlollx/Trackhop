@@ -4933,4 +4933,16 @@
     <string name="resume_on">Continuar sozinha</string>
     <string name="resume_preview">O YouTube permite cerca de 100 buscas por dia. Depois desta execução, o Trackhop continua sozinho todos os dias até terminar a cópia.</string>
     <string name="schedule_offer_body_resume">A cópia de “%1$s” continua sozinha até terminar. Depois, o Trackhop pode executá-la de novo em segundo plano, para que as músicas novas cheguem sem você abrir o app. Você pode mudar ou parar quando quiser.</string>
+    <string name="role_why_read_only_service">%1$s só pode ser lido: esta playlist pode dar suas músicas, não receber outras.</string>
+    <string name="role_why_not_yours">Esta playlist não é sua: ela pode dar suas músicas, não receber outras.</string>
+    <string name="role_why_list_not_writable">%1$s não deixa os apps mudarem esta lista: ela pode dar suas músicas, não receber outras.</string>
+    <string name="role_why_list_not_readable">%1$s não deixa os apps lerem esta lista de volta: ela pode receber músicas, não dar.</string>
+    <string name="role_why_not_a_playlist">Isto não é uma lista de músicas.</string>
+    <string name="role_why_cannot_remove">%1$s não deixa os apps removerem músicas: esta playlist pode receber, e as músicas removidas em outro lugar ficam nela.</string>
+    <string name="role_why_refused_for_account">%1$s recusou esta mudança para a sua conta.</string>
+    <string name="role_why_needs_sign_in">Enquanto você não entrar no %1$s com sua senha ou token, esta lista só pode ser lida.</string>
+    <string name="role_why_likes_not_all_listed">%1$s não lista todas as músicas que você curte, e uma que falta pareceria removida: aqui, Músicas curtidas só pode receber.</string>
+    <string name="role_why_likes_would_go">Uma cópia exata descurtiria todas as suas outras músicas curtidas.</string>
+    <string name="role_why_changes_not_read_back">O que você muda no %1$s não volta para o Trackhop: esta playlist pode receber, não ficar igual às outras.</string>
+    <string name="role_why_could_not_check">%1$s não respondeu, então não dá para saber se esta playlist é sua. Tente de novo.</string>
 </resources>

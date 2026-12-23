@@ -4925,4 +4925,16 @@
     <string name="resume_on">Continua da sola</string>
     <string name="resume_preview">YouTube permette circa 100 ricerche al giorno. Dopo questo giro Trackhop continua da solo ogni giorno, finché la copia non è finita.</string>
     <string name="schedule_offer_body_resume">La copia di «%1$s» continua da sola finché non è finita. Dopo, Trackhop può rieseguirla in background, così i brani nuovi arrivano senza aprire l\'app. Puoi cambiarla o fermarla quando vuoi.</string>
+    <string name="role_why_read_only_service">%1$s si può solo leggere: questa playlist può dare i suoi brani, non riceverne.</string>
+    <string name="role_why_not_yours">Questa playlist non è tua: può dare i suoi brani, non riceverne.</string>
+    <string name="role_why_list_not_writable">%1$s non permette alle app di cambiare questo elenco: può dare i suoi brani, non riceverne.</string>
+    <string name="role_why_list_not_readable">%1$s non permette alle app di rileggere questo elenco: può ricevere brani, non darne.</string>
+    <string name="role_why_not_a_playlist">Questo non è un elenco di brani.</string>
+    <string name="role_why_cannot_remove">%1$s non permette alle app di togliere brani: questa playlist può ricevere, e i brani tolti altrove restano qui.</string>
+    <string name="role_why_refused_for_account">%1$s ha rifiutato questa modifica per il tuo account.</string>
+    <string name="role_why_needs_sign_in">Finché non accedi a %1$s con la password o il token, questo elenco si può solo leggere.</string>
+    <string name="role_why_likes_not_all_listed">%1$s non elenca tutti i brani che ti piacciono, e uno mancante sembrerebbe tolto: qui i Brani preferiti possono solo ricevere.</string>
+    <string name="role_why_likes_would_go">Una copia esatta toglierebbe il mi piace a tutti gli altri tuoi brani preferiti.</string>
+    <string name="role_why_changes_not_read_back">Quello che cambi in %1$s non torna a Trackhop: questa playlist può ricevere, non essere tenuta uguale.</string>
+    <string name="role_why_could_not_check">%1$s non ha risposto, quindi non si sa se questa playlist è tua. Riprova.</string>
 </resources>

@@ -4933,4 +4933,16 @@
     <string name="resume_on">Continuer toute seule</string>
     <string name="resume_preview">YouTube autorise environ 100 recherches par jour. Après cette exécution, Trackhop continue tout seul chaque jour, jusqu\'à la fin de la copie.</string>
     <string name="schedule_offer_body_resume">La copie de « %1$s » continue toute seule jusqu\'à la fin. Ensuite, Trackhop peut la relancer en arrière-plan, pour que les nouveaux titres suivent sans ouvrir l\'app. Vous pouvez changer ou arrêter cela à tout moment.</string>
+    <string name="role_why_read_only_service">%1$s peut seulement être lu : cette playlist peut donner ses titres, pas en recevoir.</string>
+    <string name="role_why_not_yours">Cette playlist n\'est pas à toi : elle peut donner ses titres, pas en recevoir.</string>
+    <string name="role_why_list_not_writable">%1$s ne laisse pas les applis modifier cette liste : elle peut donner ses titres, pas en recevoir.</string>
+    <string name="role_why_list_not_readable">%1$s ne laisse pas les applis relire cette liste : elle peut recevoir des titres, pas en donner.</string>
+    <string name="role_why_not_a_playlist">Ce n\'est pas une liste de titres.</string>
+    <string name="role_why_cannot_remove">%1$s ne laisse pas les applis retirer des titres : cette playlist peut recevoir, et les titres retirés ailleurs y restent.</string>
+    <string name="role_why_refused_for_account">%1$s a refusé ce changement pour ton compte.</string>
+    <string name="role_why_needs_sign_in">Tant que tu ne te connectes pas à %1$s avec ton mot de passe ou ton jeton, cette liste peut seulement être lue.</string>
+    <string name="role_why_likes_not_all_listed">%1$s n\'affiche pas tous les titres que tu aimes, et un titre absent semblerait retiré : ici, les Titres likés peuvent seulement recevoir.</string>
+    <string name="role_why_likes_would_go">Une copie exacte retirerait le like de tous tes autres titres likés.</string>
+    <string name="role_why_changes_not_read_back">Ce que tu changes dans %1$s ne revient pas dans Trackhop : cette playlist peut recevoir, pas rester identique aux autres.</string>
+    <string name="role_why_could_not_check">%1$s n\'a pas répondu : impossible de savoir si cette playlist est à toi. Réessaie.</string>
 </resources>

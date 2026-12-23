@@ -44,6 +44,8 @@ class OsuProvider(override val slot: String = "") : CredentialsProvider() {
     override val beta = true
     override val canRenamePlaylists = false
     override val canDeletePlaylists = false
+    /** A playlist here is a file Trackhop writes and remembers ([GameOutput]): a change made in the game is not seen. */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits = GameOutput.limits(playlistId)
     override val searchParallelism = 1
     override val loginForm = LoginForm(
         needsUrl = false, needsUser = true, needsSecret = true, secretLabelName = "login_osu_secret", hintName = "login_hint_osu",

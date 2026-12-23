@@ -88,6 +88,8 @@ import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.roleOf
+import com.xlollx.songport.providers.serviceRole
 import com.xlollx.songport.shared.GroupLog
 import com.xlollx.songport.shared.Invite
 import com.xlollx.songport.shared.Nway
@@ -234,7 +236,11 @@ internal fun NwayAddDialog(
     onAdd: (NwayDraft) -> Unit,
 ) {
     val ctx = LocalContext.current
-    val services = remember { writableServices(ctx, needsCreate = false) }
+    // A target is written to; the source, or a main member, is kept equal to the others (roleOf). Files on this device are none of these.
+    val services = remember {
+        Connections.connected(ctx.env, Providers.connectors().filter { it.serviceId != com.xlollx.songport.providers.LocalFilesProvider.serviceId })
+            .filter { p -> serviceRole(ctx.env, p).let { if (pick == NwayPick.TARGET) it.receives else it.equal } }
+    }
     var serviceId by rememberSaveable { mutableStateOf(services.firstOrNull()?.id) }
     var playlistId by rememberSaveable { mutableStateOf<String?>(null) }
     var playlistName by rememberSaveable { mutableStateOf("") }
@@ -255,9 +261,9 @@ internal fun NwayAddDialog(
                 // Liked songs first, as the sync editor lists it (MusicProvider.libraryEntries), then the user's own playlists.
                 // As the source only where it can send its changes; where its list leaves likes out, shown with why (notHere).
                 val liked = if (pick == null) emptyList() else p.libraryEntries(ctx.env, asTarget = pick == NwayPick.TARGET).filter {
-                    it.id == MusicProvider.LIKED_ID && (pick == NwayPick.TARGET || !p.listsEveryLike || com.xlollx.songport.shared.NwayEdit.canBeSource(p.id, it.id))
+                    it.id == MusicProvider.LIKED_ID && (pick == NwayPick.TARGET || !p.listsEveryLike || com.xlollx.songport.shared.NwayEdit.canBeSource(p.id, it.id, ctx.env))
                 }
-                liked + p.playlists(ctx.env).filter { it.ownedByMe && !MusicProvider.isLibrary(it.id) }
+                liked + p.playlists(ctx.env).filter { !MusicProvider.isLibrary(it.id) && it.ownedByMe && roleOf(ctx.env, p, it).let { r -> if (pick == NwayPick.TARGET) r.receives else r.equal } }
             }.getOrDefault(emptyList())
         }
     }
@@ -267,13 +273,13 @@ internal fun NwayAddDialog(
     // a change to a state no composition has read yet. Read here, the change recomposes this dialog.
     val loaded = lists
     // Liked songs where the service does not list every like: shown, not offered as the source, and said why.
-    val notHere = if (pick == NwayPick.SOURCE && service != null && !com.xlollx.songport.shared.NwayEdit.canBeSource(service.id, MusicProvider.LIKED_ID))
+    val notHere = if (pick == NwayPick.SOURCE && service != null && !com.xlollx.songport.shared.NwayEdit.canBeSource(service.id, MusicProvider.LIKED_ID, ctx.env))
         mapOf(MusicProvider.LIKED_ID to stringResource(R.string.nway_liked_target_only, service.label(ctx.env))) else emptyMap()
     val chosen = makeNew || playlistId != null
     val already = !makeNew && playlistId != null && taken.any { it.first == serviceId && it.second == playlistId }
     /** Another playlist: a way it cannot follow (Liked songs) is "keep my additions"; an exact copy of an existing one is asked again. */
     fun fit(id: String?) {
-        val ok = service?.let { com.xlollx.songport.shared.NwayEdit.modes(it.id, id) } ?: com.xlollx.songport.shared.NwayEdit.Mode.entries
+        val ok = service?.let { com.xlollx.songport.shared.NwayEdit.modes(it.id, id, ctx.env) } ?: com.xlollx.songport.shared.NwayEdit.Mode.entries
         if (mode !in ok || (mode == com.xlollx.songport.shared.NwayEdit.Mode.EXACT && id != null)) mode = com.xlollx.songport.shared.NwayEdit.Mode.KEEP
     }
     FitDialog(
@@ -750,12 +756,12 @@ fun NwayGroupScreen(
     fun jobsOf() = Nway.members(env, group).flatMap { listOfNotNull(it.down, it.up) }
     /** A target's way to follow, as the editor sets it: two-way is a main member; an exact copy and "keep my additions" follow. */
     fun setMode(m: Nway.Member, to: com.xlollx.songport.shared.NwayEdit.Mode) = change {
-        val keep = to == com.xlollx.songport.shared.NwayEdit.Mode.KEEP
-        when {
-            to == com.xlollx.songport.shared.NwayEdit.Mode.TWO_WAY -> Nway.setMain(env, group, m, true)
-            m.main -> Nway.setMain(env, group, m, false, keepMine = keep)
-            else -> Nway.setKeepMine(env, m, keep)
-        }
+        com.xlollx.songport.shared.NwayEdit.change(env, group) { d -> d.copy(targets = d.targets.map { if (it.downId == m.down.id) it.copy(mode = to) else it }) }
+        emptyList()
+    }
+    /** The target [m] as the source, held to what its playlist can do as the editor is. */
+    fun makeSource(m: Nway.Member) = change {
+        com.xlollx.songport.shared.NwayEdit.change(env, group) { d -> d.withSource(d.targets.indexOfFirst { it.downId == m.down.id }, env) }
         emptyList()
     }
     ThemedScaffold(
@@ -849,12 +855,12 @@ fun NwayGroupScreen(
                             // The source has none of these: it changes only by making a target the source (here or in the editor).
                             val mode = com.xlollx.songport.shared.NwayEdit.modeOf(m)
                             // Liked songs only the ways it can follow, and the source only where it can be (NwayEdit).
-                            OverflowMenu(if (m.down.id == source?.down?.id) emptyList() else com.xlollx.songport.shared.NwayEdit.modes(m.playlist.provider, m.playlist.playlistId).filter { it != mode }.map { to ->
+                            OverflowMenu(if (m.down.id == source?.down?.id) emptyList() else com.xlollx.songport.shared.NwayEdit.modes(m.playlist.provider, m.playlist.playlistId, env).filter { it != mode }.map { to ->
                                 // An exact copy removes what the user added there at its next run: asked first.
                                 MenuAction(modeLabel(to), { if (to == com.xlollx.songport.shared.NwayEdit.Mode.EXACT) exactFor = i else setMode(m, to) })
                             } + listOf(
-                                MenuAction(stringResource(R.string.nway_make_source), { change { Nway.setSource(env, group, m); emptyList() } },
-                                    enabled = com.xlollx.songport.shared.NwayEdit.canBeSource(m.playlist.provider, m.playlist.playlistId)),
+                                MenuAction(stringResource(R.string.nway_make_source), { makeSource(m) },
+                                    enabled = com.xlollx.songport.shared.NwayEdit.canBeSource(m.playlist.provider, m.playlist.playlistId, env)),
                                 // The only main one stays in: a group with none would never change.
                                 MenuAction(stringResource(R.string.nway_remove_member), { removing = i }, destructive = true, enabled = !lastMain),
                             ), enabled = !busy, title = p?.label(env))

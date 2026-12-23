@@ -2,11 +2,15 @@ package com.xlollx.songport.shared
 
 import com.xlollx.songport.Features
 import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.PlaylistRole
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.Why
+import com.xlollx.songport.providers.roleOf
 import com.xlollx.songport.sync.Schedules
 import com.xlollx.songport.sync.Timing
 import java.util.UUID
@@ -30,8 +34,12 @@ object NwayEdit {
     /**
      * A playlist of the sync. [playlistId] null: a new playlist, made on its service when the draft
      * is saved. [downId]: the group's sync that brings the list to it, when it is a member already.
+     * [owned]: the user's own playlist, as its service lists it; null when it was not asked ([looked]).
      */
-    data class Item(val provider: String, val playlistId: String?, val name: String, val count: Int = -1, val mode: Mode = Mode.KEEP, val downId: String? = null) {
+    data class Item(
+        val provider: String, val playlistId: String?, val name: String, val count: Int = -1, val mode: Mode = Mode.KEEP, val downId: String? = null,
+        val owned: Boolean? = null,
+    ) {
         fun same(o: Item) = provider == o.provider && playlistId != null && playlistId == o.playlistId
         val ref: PlaylistRef get() = PlaylistRef(provider, playlistId, name)
     }
@@ -39,22 +47,26 @@ object NwayEdit {
     data class Draft(val name: String, val source: Item?, val targets: List<Item>) {
         val items: List<Item> get() = listOfNotNull(source) + targets
 
-        /** "Make it the source": the target at [index] and the source trade places; the old source goes on sending its changes (two-way) until the user says otherwise. */
         /** True when every target is two-way already (the shortcut "All main" has nothing left to do). */
         val allMain: Boolean get() = targets.isNotEmpty() && targets.all { it.mode == Mode.TWO_WAY }
 
-        /** "All main" (full mesh): every target is two-way with the hub, where its playlist can be (Liked songs that cannot send keep their additions). */
-        fun withAllMain(): Draft = copy(targets = targets.map { fitted(it, Mode.TWO_WAY) })
+        /** "All main" (full mesh): every target is two-way with the hub, where its playlist can be kept equal; the others follow as they did. */
+        fun withAllMain(env: Env? = null): Draft = copy(targets = targets.map { if (Mode.TWO_WAY in modes(it, env)) it.copy(mode = Mode.TWO_WAY) else it })
 
-        fun withSource(index: Int): Draft {
+        /**
+         * "Make it the source": the target at [index] and the source trade places; the old source goes on
+         * sending its changes (two-way) until the user says otherwise, where its playlist can be kept
+         * equal: else it follows, keeping the user's additions.
+         */
+        fun withSource(index: Int, env: Env? = null): Draft {
             val t = targets.getOrNull(index) ?: return this
-            val old = source?.copy(mode = Mode.TWO_WAY)
+            val old = source?.let { fitted(it, Mode.TWO_WAY, env) }
             return copy(source = t, targets = targets.toMutableList().also { if (old != null) it[index] = old else it.removeAt(index) })
         }
     }
 
-    /** What keeps a draft from being saved, the first thing first; null when it can be. [LIKED]: Liked songs where it cannot be ([allowed]). */
-    enum class Missing { SOURCE, NEW_SOURCE, TARGET, TWICE, LIKED }
+    /** What a draft still lacks before it can be saved, the first thing first; null when it is whole. Whether each playlist can have its place: [problem]. */
+    enum class Missing { SOURCE, NEW_SOURCE, TARGET, TWICE }
 
     fun missing(d: Draft): Missing? = when {
         d.source == null -> Missing.SOURCE
@@ -62,49 +74,130 @@ object NwayEdit {
         d.source.playlistId == null -> Missing.NEW_SOURCE
         d.targets.isEmpty() -> Missing.TARGET
         d.items.any { a -> d.items.count { it.same(a) } > 1 } -> Missing.TWICE
-        d.items.any { !allowed(it, asSource = it === d.source) } -> Missing.LIKED
         else -> null
     }
 
-    // ------------------------------------------------------------ Liked songs (2.1.3)
+    // ------------------------------------------------------------ what each playlist can do (2.5)
     //
-    // A service's Liked songs ([MusicProvider.LIKED_ID]) is a playlist of the sync as in the classic
-    // editor, where it is safe. Every playlist of a multi sync is written to; one that sends its
-    // changes (the source, a two-way target) is read back too, and a song it no longer lists leaves
-    // the group, and so every other playlist. So Liked songs is:
-    //  - never an exact copy: that would unlike every song the user liked that the sync does not hold;
-    //  - the source or two-way only where the service reads and writes its liked songs and lists every
-    //    like ([MusicProvider.listsEveryLike]): YouTube Music leaves a liked video out of Liked music,
-    //    which the pair would read as an unlike, taking the song from every other playlist;
-    //  - a target that keeps its additions wherever it can be written: the sync's songs are liked
-    //    there, and unliked when they leave the sync; the other liked songs stay as they are.
+    // One rule, [roleOf]: a playlist gives, receives, loses songs, is an exact copy or is kept equal
+    // only where its service really does it for this account, and the reason it cannot is a value
+    // ([Why]). It is asked of what is new in a draft, or changed: a group saved before stays as it
+    // is, runs as it did, and is saved again under another name or timing whatever the rule says now.
 
     fun isLiked(playlistId: String?): Boolean = playlistId == MusicProvider.LIKED_ID
 
-    /** The Liked songs of [provider] can send their changes to the others: as the source, or a two-way target. */
-    fun likedSends(provider: String): Boolean {
-        val p = Providers.byId(provider) ?: return false
-        return p.listsEveryLike && listOf(false, true).all { asTarget ->
-            p.supportsLibrary(MusicProvider.LIKED_ID, asTarget) && Features.libraryOffered(p, MusicProvider.LIKED_ID, asTarget)
+    /** What an item of a draft does there: [GIVES]: the source nobody writes back to; [EQUAL]: the source of a group with two-way targets, or one of these. */
+    enum class Place { GIVES, EQUAL, KEEP, EXACT }
+
+    /** An item that cannot have its [place], and why. */
+    data class Problem(val item: Item, val place: Place, val why: Why) {
+        /** "Spotify: this playlist isn't yours…", in the user's language. */
+        fun text(env: Env): String {
+            val service = Providers.byId(item.provider)?.label(env) ?: item.provider
+            return "$service: " + why.text(env, service)
         }
     }
 
-    /** The ways a target, [playlistId] on [provider], can follow: all three for a playlist. */
-    fun modes(provider: String, playlistId: String?): List<Mode> = when {
-        !isLiked(playlistId) -> Mode.entries
-        likedSends(provider) -> listOf(Mode.KEEP, Mode.TWO_WAY)
-        else -> listOf(Mode.KEEP)
+    /** A draft refused for what one of its playlists cannot do: the message is [Problem.text]. */
+    class Refused(val problem: Problem, message: String) : IllegalArgumentException(message)
+
+    /** What [item]'s playlist can do ([roleOf]); null when its service is not here (a connector taken out), which decides nothing. */
+    fun role(item: Item, env: Env? = null): PlaylistRole? = role(item.provider, item.playlistId, env, item.owned)
+
+    private fun role(provider: String, playlistId: String?, env: Env?, owned: Boolean?): PlaylistRole? =
+        Providers.byId(provider)?.let { roleOf(it, playlistId, env, owned) }
+
+    /** Why a playlist with this [role] cannot be at [place]; null when it can. */
+    fun whyNot(role: PlaylistRole, place: Place): Why? = when (place) {
+        Place.GIVES -> role.noGive
+        Place.EQUAL -> role.noEqual
+        Place.KEEP -> role.noReceive
+        Place.EXACT -> role.noExact
     }
 
-    /** [playlistId] on [provider] can be the source: any playlist, and Liked songs where it can send its changes ([likedSends]). */
-    fun canBeSource(provider: String, playlistId: String?): Boolean = !isLiked(playlistId) || likedSends(provider)
+    /** Why a playlist with this [role] cannot follow [mode]; null when it can. */
+    fun whyNot(role: PlaylistRole, mode: Mode): Why? = whyNot(role, placeOf(mode))
 
-    /** [item] can be in the sync as the draft has it: as the source ([asSource]), or as a target its way. */
-    fun allowed(item: Item, asSource: Boolean): Boolean =
-        if (asSource) canBeSource(item.provider, item.playlistId) else item.mode in modes(item.provider, item.playlistId)
+    private fun placeOf(mode: Mode) = when (mode) { Mode.TWO_WAY -> Place.EQUAL; Mode.KEEP -> Place.KEEP; Mode.EXACT -> Place.EXACT }
 
-    /** [item] following [mode] where its playlist can, else keeping its additions, which every playlist can. */
-    fun fitted(item: Item, mode: Mode = item.mode): Item = item.copy(mode = if (mode in modes(item.provider, item.playlistId)) mode else Mode.KEEP)
+    /** The ways a target can follow, for the screens to offer: [env] and [owned] as [roleOf] takes them. */
+    fun modes(provider: String, playlistId: String?, env: Env? = null, owned: Boolean? = null): List<Mode> {
+        val role = role(provider, playlistId, env, owned) ?: return if (isLiked(playlistId)) listOf(Mode.KEEP) else Mode.entries
+        return Mode.entries.filter { whyNot(role, placeOf(it)) == null }
+    }
+
+    fun modes(item: Item, env: Env? = null): List<Mode> = modes(item.provider, item.playlistId, env, item.owned)
+
+    /** [playlistId] on [provider] can be the source: of a group kept equal ([equal]), or of one that only copies from it. */
+    fun canBeSource(provider: String, playlistId: String?, env: Env? = null, owned: Boolean? = null, equal: Boolean = true): Boolean =
+        role(provider, playlistId, env, owned)?.let { whyNot(it, if (equal) Place.EQUAL else Place.GIVES) == null } ?: !isLiked(playlistId)
+
+    /** [item] following [mode] where its playlist can, else keeping its additions, which every playlist that is written can. */
+    fun fitted(item: Item, mode: Mode = item.mode, env: Env? = null): Item = item.copy(mode = if (mode in modes(item, env)) mode else Mode.KEEP)
+
+    /** Where each item of [d] is, by its place in [Draft.items]. */
+    private fun places(d: Draft): List<Pair<Item, Place>> = d.items.map { i ->
+        i to if (i !== d.source) placeOf(i.mode) else if (d.targets.any { it.mode == Mode.TWO_WAY }) Place.EQUAL else Place.GIVES
+    }
+
+    /** The items of [draft] the rule is asked about: all of a new group's, else those that are new in it or whose place is not the one they had in [was]. */
+    private fun asked(draft: Draft, was: Draft?): List<Pair<Item, Place>> {
+        if (was == null) return places(draft)
+        val before = places(was)
+        return places(draft).filter { (item, place) ->
+            val old = before.firstOrNull { (o, _) -> o.downId != null && o.downId == item.downId } ?: before.firstOrNull { (o, _) -> item.downId == null && o.same(item) }
+            // The source is written to as an equal one is (its group's own way back): from there to giving only is less, never more.
+            old == null || (old.second != place && !(old.second == Place.EQUAL && place == Place.GIVES))
+        }
+    }
+
+    /**
+     * An exact copy onto a service that never removes stays an incomplete one, says so at each run and
+     * harms nobody: not offered any more ([modes]), and still taken from a script that asks for it.
+     */
+    private fun harmless(place: Place, why: Why) = place == Place.EXACT && (why == Why.CANNOT_REMOVE || why == Why.REFUSED_FOR_ACCOUNT)
+
+    /**
+     * The first playlist of [draft] that cannot do what the draft asks of it, null when there is none.
+     * [was]: the group as it is ([draftOf]), whose own arrangement is never refused; null for a new one.
+     */
+    fun problem(env: Env?, draft: Draft, was: Draft? = null): Problem? = asked(draft, was).firstNotNullOfOrNull { (item, place) ->
+        role(item, env)?.let { whyNot(it, place) }?.takeIf { !harmless(place, it) }?.let { Problem(item, place, it) }
+    }
+
+    /** The playlists of a group saved before that the rule would not put where they are, for its page to say so: nothing about them changes by itself. */
+    fun misfits(env: Env?, draft: Draft): List<Problem> = places(draft).mapNotNull { (item, place) ->
+        role(item, env)?.let { whyNot(it, place) }?.let { Problem(item, place, it) }
+    }
+
+    /**
+     * [draft] with whose each playlist is ([Item.owned]) where the rule needs it and nobody asked yet:
+     * one listing for each service concerned. One that does not answer leaves it unknown, which
+     * refuses nothing.
+     */
+    suspend fun looked(env: Env, draft: Draft, was: Draft? = null): Draft {
+        val lists = HashMap<String, List<Playlist>?>()
+        suspend fun listed(p: MusicProvider): List<Playlist>? = lists.getOrPut(p.id) {
+            try { p.playlists(env).takeIf { it.isNotEmpty() } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                env.log(p.id, "whose playlist it is could not be asked: ${e.message?.take(120)}")
+                null
+            }
+        }
+        val known = java.util.IdentityHashMap<Item, Item>()
+        for ((item, place) in asked(draft, was)) {
+            if (item.owned != null || item.playlistId == null || MusicProvider.isLibrary(item.playlistId) || place == Place.GIVES) continue
+            val p = Providers.byId(item.provider) ?: continue
+            // Files on this device are nobody else's, and a service the rule refuses anyway is not asked.
+            if (!p.requiresAuth || role(item, env)?.let { whyNot(it, place) } != null) continue
+            listed(p)?.let { l -> known[item] = item.copy(owned = l.firstOrNull { it.id == item.playlistId }?.ownedByMe ?: false) }
+        }
+        return if (known.isEmpty()) draft else draft.copy(source = draft.source?.let { known[it] ?: it }, targets = draft.targets.map { known[it] ?: it })
+    }
+
+    /** [draft] ready to be saved over [was] (null: a new group): whose its playlists are asked where it matters, and [Refused] when one cannot do what the draft asks. */
+    suspend fun checked(env: Env, draft: Draft, was: Draft? = null): Draft = looked(env, draft, was).also { d ->
+        problem(env, d, was)?.let { throw Refused(it, it.text(env)) }
+    }
 
     fun modeOf(m: Nway.Member): Mode = if (m.main) Mode.TWO_WAY else if (m.keepMine) Mode.KEEP else Mode.EXACT
 
@@ -174,6 +267,7 @@ object NwayEdit {
         require(draft.items.all { !it.playlistId.isNullOrBlank() }) { "A playlist of the draft was not made" }
         var n = renamed(d, groupId, draft.name)
         val group = n.groups.firstOrNull { it.id == groupId && Nway.isGroup(it) } ?: return d
+        problem(null, draft, draftOf(group, Nway.members(d.jobs, groupId)))?.let { throw Refused(it, "${Nway.who(it.item.provider, it.item.playlistId)} cannot be ${it.place.name.lowercase()}: ${it.why}") }
         val existing = Nway.members(n.jobs, groupId).mapTo(HashSet()) { it.down.id }
         val like = Nway.anchor(n, group) ?: Nway.jobsOf(n, groupId).firstOrNull()
         // The syncs of the draft's playlists: a member's own, or a new one's.
@@ -186,12 +280,13 @@ object NwayEdit {
                 ?: UUID.randomUUID().toString()
         }
         val source = draft.source!!
+        val onlyGives = draft.targets.none { it.mode == Mode.TWO_WAY }
         for (item in draft.items) if (ids.getValue(item) !in existing) {
-            n = Nway.withMember(n, group, item.ref, main = item === source || item.mode == Mode.TWO_WAY, keepMine = item.mode != Mode.EXACT, like = like, downId = ids.getValue(item))
+            n = Nway.withMember(n, group, item.ref, main = item === source || item.mode == Mode.TWO_WAY, keepMine = item.mode != Mode.EXACT, like = like, downId = ids.getValue(item), onlyGives = onlyGives && item === source)
         }
         // The source first: a main member from then on, so that the one it takes the place of can change its way or go.
         val sourceId = ids.getValue(source)
-        if (Nway.anchor(n, group)?.id != sourceId) n = Nway.withSource(n, groupId, sourceId)
+        if (Nway.anchor(n, group)?.id != sourceId) n = Nway.withSource(n, groupId, sourceId, onlyGives)
         for (t in draft.targets) n = Nway.withRole(n, groupId, ids.getValue(t), main = t.mode == Mode.TWO_WAY, keepMine = t.mode != Mode.EXACT)
         val kept = ids.values.toSet()
         for (m in Nway.members(n.jobs, groupId)) if (m.down.id !in kept) n = Nway.withoutMember(n, groupId, m.down.id)
@@ -233,6 +328,7 @@ object NwayEdit {
         check(Features.v2) { "Not available in this version" }
         require(missing(draft) == null) { "Not ready to save: ${missing(draft)}" }
         require(draft.items.all { !it.playlistId.isNullOrBlank() }) { "A playlist of the draft was not made" }
+        problem(env, draft)?.let { throw Refused(it, it.text(env)) }
         val source = draft.source!!
         // An id the caller gives is a new group's: one already here keeps its key and its state.
         require(id == null || env.store.data.groups.none { it.id == id }) { "A multi sync with that id already exists" }
@@ -242,7 +338,7 @@ object NwayEdit {
         val saved = runCatching {
             env.store.commit { d ->
                 var n = d.copy(groups = d.groups.filter { it.id != group.id } + group)
-                n = Nway.withMember(n, group, source.ref, main = true, downId = group.jobId, upId = group.twinId)
+                n = Nway.withMember(n, group, source.ref, main = true, downId = group.jobId, upId = group.twinId, onlyGives = draft.targets.none { it.mode == Mode.TWO_WAY })
                 for (t in draft.targets) n = Nway.withMember(n, group, t.ref, main = t.mode == Mode.TWO_WAY, keepMine = t.mode != Mode.EXACT)
                 n.copy(jobs = n.jobs.map { j -> if (SharedGroups.sharedSide(j) == group.id) timed(j).let { if (it.id == group.jobId) styled(it) else it } else j })
             }
@@ -255,6 +351,20 @@ object NwayEdit {
         Nway.log(env, group.id, "created, ${draft.items.size} members: ${Nway.who(source.provider, source.playlistId)} source, " +
             draft.targets.joinToString(", ") { "${Nway.who(it.provider, it.playlistId)} ${it.mode.name.lowercase()}" })
         return group
+    }
+
+    /**
+     * One change of [group] on its page (a way, the source), saved as the editor saves: held to the
+     * rule ([Refused] when a playlist cannot do it), one change of the store, one line in the log.
+     */
+    suspend fun change(env: Env, group: SharedGroup, to: (Draft) -> Draft) {
+        val members = Nway.members(env, group)
+        val was = draftOf(group, members)
+        val ready = checked(env, to(was), was)
+        if (ready == was) return
+        val changes = changes(group, members, ready)
+        if (!env.store.commit { applied(it, group.id, ready) }) throw IllegalStateException(env.text("bulk_not_saved"))
+        Nway.log(env, group.id, logLine(changes))
     }
 
     /** One line of the log for a draft saved over [group]: what changed, by service and role. */

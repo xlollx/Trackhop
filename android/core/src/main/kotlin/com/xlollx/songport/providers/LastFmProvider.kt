@@ -145,6 +145,14 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         else -> null
     }
 
+    /** With a key Last.fm refused and no website session, nothing is loved here whatever the sign-in. */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits {
+        val known = super.limits(ctx, playlistId)
+        return if (known.write == null && webCookies(ctx) == null && keyKnownRefused(ctx)) PlaylistLimits(write = Why.REFUSED_FOR_ACCOUNT)
+            else if (known.write == null && webCookies(ctx) == null && writeRefusal(ctx) != null) PlaylistLimits(write = Why.NEEDS_SIGN_IN)
+            else known
+    }
+
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) =
         loveOrWeb(ctx, playlistId, tracks, love = true) { super.addTracks(ctx, playlistId, tracks) }
 

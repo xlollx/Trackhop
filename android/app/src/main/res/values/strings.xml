@@ -4933,4 +4933,16 @@
     <string name="resume_on">Continue by itself</string>
     <string name="resume_preview">YouTube allows about 100 searches a day. After this run, Trackhop goes on by itself every day until the copy is done.</string>
     <string name="schedule_offer_body_resume">The copy of “%1$s” goes on by itself until it is done. After that, Trackhop can run it again in the background, so new songs follow without you opening the app. You can change or stop it any time.</string>
+    <string name="role_why_read_only_service">%1$s can only be read: this playlist can give its songs, not receive any.</string>
+    <string name="role_why_not_yours">This playlist isn\'t yours: it can give its songs, not receive any.</string>
+    <string name="role_why_list_not_writable">%1$s doesn\'t let apps change this list: it can give its songs, not receive any.</string>
+    <string name="role_why_list_not_readable">%1$s doesn\'t let apps read this list back: it can receive songs, not give any.</string>
+    <string name="role_why_not_a_playlist">This isn\'t a list of songs.</string>
+    <string name="role_why_cannot_remove">%1$s doesn\'t let apps remove songs: this playlist can receive, and songs removed elsewhere stay in it.</string>
+    <string name="role_why_refused_for_account">%1$s refused this change for your account.</string>
+    <string name="role_why_needs_sign_in">Until you sign in to %1$s with your password or token, this list can only be read.</string>
+    <string name="role_why_likes_not_all_listed">%1$s doesn\'t list every song you like, and a missing one would look removed: Liked songs can only receive here.</string>
+    <string name="role_why_likes_would_go">An exact copy would unlike every other song you liked.</string>
+    <string name="role_why_changes_not_read_back">What you change in %1$s doesn\'t come back to Trackhop: this playlist can receive, not be kept equal.</string>
+    <string name="role_why_could_not_check">%1$s didn\'t answer, so it isn\'t known whether this playlist is yours. Try again.</string>
 </resources>

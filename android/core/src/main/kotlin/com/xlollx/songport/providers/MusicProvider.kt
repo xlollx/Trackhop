@@ -138,6 +138,13 @@ interface MusicProvider {
     val canRemoveTracks: Boolean get() = true
 
     /**
+     * What keeps [playlistId] (null: a playlist still to be made) from being written, emptied of a song
+     * or read back, for this account, beyond the flags above: see [roleOf], the only one to read it.
+     * From what is kept on the device; the service is never asked.
+     */
+    fun limits(ctx: Env, playlistId: String?): PlaylistLimits = PlaylistLimits.NONE
+
+    /**
      * True when the service says which entries of a playlist it can no longer play (Spotify, Deezer,
      * TIDAL, Apple Music library, YouTube, YouTube Music): the "Unplayable tracks" tool works here.
      * Personal servers and Amazon Music do not say, and the tool says so instead of guessing.

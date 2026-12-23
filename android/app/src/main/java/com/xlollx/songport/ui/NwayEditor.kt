@@ -67,6 +67,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.Why
 import com.xlollx.songport.shared.Invite
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayEdit
@@ -88,9 +89,9 @@ fun nwayModeTag(mode: NwayEdit.Mode) = "nway-mode-" + mode.name.lowercase()
 
 private const val FS = "\u001f"
 
-private fun encode(i: NwayEdit.Item) = listOf(i.provider, i.playlistId.orEmpty(), i.name, i.count.toString(), i.mode.name, i.downId.orEmpty()).joinToString(FS)
-private fun decode(s: String): NwayEdit.Item? = s.split(FS).takeIf { it.size == 6 }?.let { f ->
-    NwayEdit.Item(f[0], f[1].ifEmpty { null }, f[2], f[3].toIntOrNull() ?: -1, runCatching { NwayEdit.Mode.valueOf(f[4]) }.getOrDefault(NwayEdit.Mode.KEEP), f[5].ifEmpty { null })
+private fun encode(i: NwayEdit.Item) = listOf(i.provider, i.playlistId.orEmpty(), i.name, i.count.toString(), i.mode.name, i.downId.orEmpty(), i.owned?.toString().orEmpty()).joinToString(FS)
+private fun decode(s: String): NwayEdit.Item? = s.split(FS).takeIf { it.size >= 6 }?.let { f ->
+    NwayEdit.Item(f[0], f[1].ifEmpty { null }, f[2], f[3].toIntOrNull() ?: -1, runCatching { NwayEdit.Mode.valueOf(f[4]) }.getOrDefault(NwayEdit.Mode.KEEP), f[5].ifEmpty { null }, f.getOrNull(6)?.toBooleanStrictOrNull())
 }
 
 /** The editor's source across a rotation ("" for none yet). */
@@ -108,18 +109,22 @@ private fun itemTitle(i: NwayEdit.Item): String =
     if (i.playlistId == null) stringResource(R.string.nway_new_playlist) else playlistDisplayName(i.playlistId, i.name, Providers.byId(i.provider)?.serviceId)
 
 /**
- * A target's three ways to follow, as its sheet and "Add a target" offer them ([nwayModeTag]). Liked
- * songs follows only the ways the sync can take it ([NwayEdit.modes]): the others are shown off, with why.
+ * A target's three ways to follow, as its sheet and "Add a target" offer them ([nwayModeTag]). A
+ * playlist follows only the ways it can ([NwayEdit.role]): the others are shown off, with why.
  */
 @Composable
-internal fun NwayModeRows(provider: String, playlistId: String?, selected: NwayEdit.Mode, onPick: (NwayEdit.Mode) -> Unit) {
-    val ok = NwayEdit.modes(provider, playlistId)
+internal fun NwayModeRows(provider: String, playlistId: String?, selected: NwayEdit.Mode, owned: Boolean? = null, onPick: (NwayEdit.Mode) -> Unit) {
+    val env = LocalContext.current.env
+    val ok = NwayEdit.modes(provider, playlistId, env, owned)
+    val role = NwayEdit.role(NwayEdit.Item(provider, playlistId, "", owned = owned), env)
     val liked = NwayEdit.isLiked(playlistId)
     for ((mode, desc) in listOf(
         NwayEdit.Mode.EXACT to R.string.nway_mode_exact_desc, NwayEdit.Mode.KEEP to R.string.nway_mode_keep_desc, NwayEdit.Mode.TWO_WAY to R.string.nway_mode_two_way_desc,
     )) {
         val can = mode in ok
+        val why = role?.let { NwayEdit.whyNot(it, mode) }
         val text = when {
+            !can && why != null && !(liked && why in listOf(Why.LIKES_WOULD_GO, Why.LIKES_NOT_ALL_LISTED)) -> why.text(env, nwayService(provider))
             !liked -> stringResource(desc)
             mode == NwayEdit.Mode.EXACT -> stringResource(R.string.nway_liked_no_exact)
             mode == NwayEdit.Mode.KEEP -> stringResource(R.string.nway_liked_keep_desc)
@@ -170,7 +175,7 @@ fun NwayEditorScreen(
         // The classic editor's source: a playlist, or Liked songs where the multi sync can take it as its source; no other library list.
         mutableStateOf(opened?.second?.source ?: startSource?.takeIf {
             !it.playlistId.isNullOrBlank() && writableServices(ctx, false).any { p -> p.id == it.provider } &&
-                (!MusicProvider.isLibrary(it.playlistId) || NwayEdit.canBeSource(it.provider, it.playlistId))
+                NwayEdit.canBeSource(it.provider, it.playlistId, env)
         }?.let { NwayEdit.Item(it.provider, it.playlistId, it.playlistName.ifBlank { if (NwayEdit.isLiked(it.playlistId)) ctx.getString(R.string.liked_songs) else "" }) })
     }
     var targets by rememberSaveable(stateSaver = ItemsSaver) { mutableStateOf(opened?.second?.targets.orEmpty()) }
@@ -218,8 +223,8 @@ fun NwayEditorScreen(
         NwayEdit.Missing.SOURCE, NwayEdit.Missing.NEW_SOURCE -> stringResource(R.string.nway_need_source)
         NwayEdit.Missing.TARGET -> stringResource(R.string.nway_need_target)
         NwayEdit.Missing.TWICE -> stringResource(R.string.nway_need_distinct)
-        NwayEdit.Missing.LIKED -> stringResource(R.string.nway_need_liked)
-        null -> null
+        // Whole: a playlist that cannot do what is asked of it here, and why.
+        null -> remember(draft, opened, data) { NwayEdit.problem(env, draft, opened?.second)?.text(env) }
     }
 
     /**
@@ -235,11 +240,12 @@ fun NwayEditorScreen(
             if (group != null && (com.xlollx.songport.sync.SyncState.batchOf(group.id) != null ||
                     Nway.jobsOf(store.data, group.id).any { it.id in com.xlollx.songport.sync.SyncState.running.value }))
                 throw IllegalStateException(app.getString(R.string.nway_edit_busy))
-            var ready = draft
+            // Whose the playlists are is asked before anything is made: what cannot be saved makes no playlist.
+            var ready = NwayEdit.checked(env, draft, opened?.second)
             for ((i, t) in ready.targets.withIndex()) if (t.playlistId == null) {
                 val p = Providers.byId(t.provider) ?: throw IllegalStateException(t.provider)
                 val made = p.createPlaylist(env, ready.name, description).also { com.xlollx.songport.sync.Signature.noteCreated(env, p, it.id, description) }
-                val item = t.copy(playlistId = made.id, name = made.name, count = 0)
+                val item = t.copy(playlistId = made.id, name = made.name, count = 0, owned = true)
                 ready = ready.copy(targets = ready.targets.toMutableList().also { it[i] = item })
                 onMain { targets = targets.toMutableList().also { l -> if (l.getOrNull(i) == t) l[i] = item } }
             }
@@ -299,7 +305,7 @@ fun NwayEditorScreen(
                 Text(stringResource(R.string.nway_source_reaches), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // Full mesh in one tap: every playlist main (two-way with the hub), so a change anywhere reaches all the others.
                 if (targets.isNotEmpty()) {
-                    OutlinedButton(onClick = { targets = draft.withAllMain().targets }, enabled = !draft.allMain, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(NWAY_ALL_MAIN_TAG)) {
+                    OutlinedButton(onClick = { targets = draft.withAllMain(env).targets }, enabled = draft.withAllMain(env) != draft, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(NWAY_ALL_MAIN_TAG)) {
                         Icon(Icons.Filled.Hub, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.nway_all_main))
                     }
@@ -343,12 +349,13 @@ fun NwayEditorScreen(
             // A new target: its way to follow is chosen here too (2.1.3), and changed later in its sheet.
             modes = !forSource && changing == null, newName = draft.name,
         ) { d ->
-            val item = NwayEdit.Item(d.provider, d.playlistId, d.name, d.count)
+            // The picker lists the user's own playlists only.
+            val item = NwayEdit.Item(d.provider, d.playlistId, d.name, d.count, owned = true)
             when {
                 forSource -> source = item
                 // Another playlist for this target: it follows the same way where it can (Liked songs: keeping its additions); the one it replaces leaves the sync.
-                changing != null -> targets = targets.toMutableList().also { l -> if (changing in l.indices) l[changing] = NwayEdit.fitted(item, l[changing].mode) }
-                else -> targets = targets + NwayEdit.fitted(item, if (d.main) NwayEdit.Mode.TWO_WAY else if (d.keepMine) NwayEdit.Mode.KEEP else NwayEdit.Mode.EXACT)
+                changing != null -> targets = targets.toMutableList().also { l -> if (changing in l.indices) l[changing] = NwayEdit.fitted(item, l[changing].mode, env) }
+                else -> targets = targets + NwayEdit.fitted(item, if (d.main) NwayEdit.Mode.TWO_WAY else if (d.keepMine) NwayEdit.Mode.KEEP else NwayEdit.Mode.EXACT, env)
             }
             picking = null
         }
@@ -364,12 +371,12 @@ fun NwayEditorScreen(
                     nwayService(t.provider) + " · " + itemTitle(t), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
                 )
-                NwayModeRows(t.provider, t.playlistId, t.mode) { set(it) }
+                NwayModeRows(t.provider, t.playlistId, t.mode, t.owned) { set(it) }
                 androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 PrefRow(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.nway_change_playlist), null) { sheetFor = -1; picking = "change:$index" }
                 // A new, empty playlist has nothing to give the others: only one that exists can be the source (Liked songs, where it can send its changes).
-                PrefRow(Icons.Filled.SwapVert, stringResource(R.string.nway_make_source), null, chevron = false, enabled = t.playlistId != null && NwayEdit.canBeSource(t.provider, t.playlistId)) {
-                    val next = draft.withSource(index)
+                PrefRow(Icons.Filled.SwapVert, stringResource(R.string.nway_make_source), null, chevron = false, enabled = t.playlistId != null && NwayEdit.canBeSource(t.provider, t.playlistId, env, t.owned)) {
+                    val next = draft.withSource(index, env)
                     source = next.source; targets = next.targets; sheetFor = -1
                 }
                 PrefRow(Icons.Filled.Delete, stringResource(R.string.nway_remove_target), null, danger = true, chevron = false) {

@@ -75,12 +75,12 @@ private fun Web.itemOf(o: JsonObject, asSource: Boolean): NwayEdit.Item {
     if (!usable(p)) throw IllegalStateException("${p.label(env)} is not connected.")
     val id = o.text("playlist")
     if (asSource && id == null) throw IllegalArgumentException("\"source.playlist\" is needed: an id from GET /api/v1/services/${p.id}/playlists.")
-    val name = id?.let { pid ->
-        runBlocking { (if (asSource) p.libraryEntries(env, false) + p.playlists(env) else targetLists(p)).firstOrNull { it.id == pid }?.name }
+    val list = id?.let { pid ->
+        runBlocking { (if (asSource) p.libraryEntries(env, false) + p.playlists(env) else targetLists(p)).firstOrNull { it.id == pid } }
             ?: throw IllegalArgumentException("${p.label(env)} has no playlist${if (asSource) "" else " of yours"} with the id $pid.")
-    }.orEmpty()
+    }
     val way = if (asSource) NwayEdit.Mode.TWO_WAY else o.text("way")?.let { wayOf(it) ?: throw IllegalArgumentException("\"way\" is exact, keep or two_way.") } ?: NwayEdit.Mode.KEEP
-    return NwayEdit.Item(p.id, id, name, mode = way)
+    return NwayEdit.Item(p.id, id, list?.name.orEmpty(), mode = way, owned = list?.ownedByMe)
 }
 
 internal fun Web.apiMulti(ex: HttpExchange, method: String, rest: List<String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {

@@ -53,6 +53,16 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
     override val searchesByIsrc: Boolean get() = true
     /** Only where the whole-list write is allowed ([fullListWrites]); a refusal is then reported per account. */
     override val canRemoveTracks: Boolean get() = fullListWrites
+
+    /** A catalogue playlist is Apple's; the favorites and an account whose check was refused ([checkFullListWrite]) only gain songs. Untried yet: it may. */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits = when {
+        playlistId?.startsWith(CATALOG_PREFIX) == true -> PlaylistLimits(write = Why.NOT_YOURS)
+        // The web player's own way (AppleBridgeProvider) removes songs one by one: none of this is about it.
+        serviceId != SERVICE || !fullListWrites -> PlaylistLimits.NONE
+        MusicProvider.isLibrary(playlistId) -> PlaylistLimits(remove = Why.CANNOT_REMOVE)
+        remembered(ctx).let { it != null && it != WRITE_OK } -> PlaylistLimits(remove = Why.REFUSED_FOR_ACCOUNT)
+        else -> PlaylistLimits.NONE
+    }
     override val canRenamePlaylists: Boolean get() = false
     override val canDeletePlaylists: Boolean get() = false
     /** Library albums can be listed and added; the API has no "followed artists". */

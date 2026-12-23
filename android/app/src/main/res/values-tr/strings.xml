@@ -4922,4 +4922,16 @@
     <string name="resume_on">Kendiliğinden devam et</string>
     <string name="resume_preview">YouTube günde yaklaşık 100 aramaya izin verir. Bu çalıştırmadan sonra Trackhop, kopya bitene kadar her gün kendiliğinden devam eder.</string>
     <string name="schedule_offer_body_resume">“%1$s” kopyası bitene kadar kendiliğinden sürer. Ardından Trackhop onu arka planda yeniden çalıştırabilir; böylece yeni şarkılar uygulamayı açmadan gelir. Bunu istediğin zaman değiştirebilir veya durdurabilirsin.</string>
+    <string name="role_why_read_only_service">%1$s yalnızca okunabilir: bu çalma listesi şarkılarını verebilir, şarkı alamaz.</string>
+    <string name="role_why_not_yours">Bu çalma listesi senin değil: şarkılarını verebilir, şarkı alamaz.</string>
+    <string name="role_why_list_not_writable">%1$s, uygulamaların bu listeyi değiştirmesine izin vermiyor: şarkılarını verebilir, şarkı alamaz.</string>
+    <string name="role_why_list_not_readable">%1$s, uygulamaların bu listeyi geri okumasına izin vermiyor: şarkı alabilir, veremez.</string>
+    <string name="role_why_not_a_playlist">Bu bir şarkı listesi değil.</string>
+    <string name="role_why_cannot_remove">%1$s, uygulamaların şarkı kaldırmasına izin vermiyor: bu çalma listesi şarkı alabilir, başka yerde kaldırılan şarkılar burada kalır.</string>
+    <string name="role_why_refused_for_account">%1$s, hesabın için bu değişikliği reddetti.</string>
+    <string name="role_why_needs_sign_in">%1$s hesabına parolanla veya belirtecinle giriş yapana kadar bu liste yalnızca okunabilir.</string>
+    <string name="role_why_likes_not_all_listed">%1$s beğendiğin her şarkıyı listelemiyor ve eksik bir şarkı kaldırılmış gibi görünürdü: Beğenilen şarkılar burada yalnızca alabilir.</string>
+    <string name="role_why_likes_would_go">Birebir kopya, beğendiğin diğer tüm şarkıların beğenisini kaldırırdı.</string>
+    <string name="role_why_changes_not_read_back">%1$s içinde değiştirdiklerin Trackhop\'a geri gelmiyor: bu çalma listesi şarkı alabilir, diğerleriyle aynı tutulamaz.</string>
+    <string name="role_why_could_not_check">%1$s yanıt vermedi, bu yüzden bu çalma listesinin senin olup olmadığı bilinmiyor. Yeniden dene.</string>
 </resources>

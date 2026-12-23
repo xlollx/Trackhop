@@ -4933,4 +4933,16 @@
     <string name="resume_on">Continuar sola</string>
     <string name="resume_preview">YouTube permite unas 100 búsquedas al día. Después de esta ejecución, Trackhop continúa solo cada día hasta terminar la copia.</string>
     <string name="schedule_offer_body_resume">La copia de «%1$s» continúa sola hasta terminar. Después, Trackhop puede volver a ejecutarla en segundo plano, para que las canciones nuevas lleguen sin abrir la app. Puedes cambiarlo o detenerlo cuando quieras.</string>
+    <string name="role_why_read_only_service">%1$s solo se puede leer: esta playlist puede dar sus canciones, no recibir otras.</string>
+    <string name="role_why_not_yours">Esta playlist no es tuya: puede dar sus canciones, no recibir otras.</string>
+    <string name="role_why_list_not_writable">%1$s no deja que las apps cambien esta lista: puede dar sus canciones, no recibir otras.</string>
+    <string name="role_why_list_not_readable">%1$s no deja que las apps vuelvan a leer esta lista: puede recibir canciones, no darlas.</string>
+    <string name="role_why_not_a_playlist">Esto no es una lista de canciones.</string>
+    <string name="role_why_cannot_remove">%1$s no deja que las apps quiten canciones: esta playlist puede recibir, y las canciones quitadas en otro sitio se quedan en ella.</string>
+    <string name="role_why_refused_for_account">%1$s rechazó este cambio para tu cuenta.</string>
+    <string name="role_why_needs_sign_in">Hasta que inicies sesión en %1$s con tu contraseña o token, esta lista solo se puede leer.</string>
+    <string name="role_why_likes_not_all_listed">%1$s no muestra todas las canciones que te gustan, y una que falte parecería quitada: aquí Canciones que te gustan solo puede recibir.</string>
+    <string name="role_why_likes_would_go">Una copia exacta quitaría el me gusta a todas las demás canciones que te gustan.</string>
+    <string name="role_why_changes_not_read_back">Lo que cambias en %1$s no vuelve a Trackhop: esta playlist puede recibir, no mantenerse igual.</string>
+    <string name="role_why_could_not_check">%1$s no respondió, así que no se sabe si esta playlist es tuya. Inténtalo de nuevo.</string>
 </resources>
