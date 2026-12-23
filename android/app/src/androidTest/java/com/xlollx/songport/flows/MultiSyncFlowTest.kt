@@ -271,8 +271,12 @@ class MultiSyncFlowTest : FlowTest() {
         seed(minimal = true)
         val down = members().first { it.playlist.provider == "deezer" }.down
         val now = System.currentTimeMillis()
-        fun last(r: SyncReport) = store.update { d ->
-            d.copy(reports = d.reports.filter { it.jobId != down.id } + r, jobs = d.jobs.map { if (it.id == down.id) it.copy(lastReportId = r.id, lastRunEpoch = now) else it })
+        // On the main thread: a change made on the test's own is now and then missed by a part of the screen under the
+        // Compose rule (FlowTest.launchAsInTheApp): the header said "1 failed" and the tile still the run before.
+        fun last(r: SyncReport) = instr.runOnMainSync {
+            store.update { d ->
+                d.copy(reports = d.reports.filter { it.jobId != down.id } + r, jobs = d.jobs.map { if (it.id == down.id) it.copy(lastReportId = r.id, lastRunEpoch = now) else it })
+            }
         }
         last(SyncReport("r-off", down.id, down.name, now, 1_000, error = "No internet", netError = "OFFLINE"))
         launch(tabIntent(MainActivity.TAB_SYNCS))
