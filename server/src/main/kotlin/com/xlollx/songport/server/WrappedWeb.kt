@@ -489,7 +489,7 @@ internal object ServerWrapped {
 .hb-pl span{opacity:.7}.hb-pl b{flex:1;font-weight:600}.hb-pl b.hb-some{color:var(--link)}.hb-pl i{font-style:normal;opacity:.7}
 .hb-note{font-size:.88em;opacity:.75;margin:6px 0 12px}.hb-note::before{content:"ⓘ  "}.hb-hr{border:0;border-top:1px solid var(--line);margin:8px 0}
 .hb-foot{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.hb-foot p{margin:0 0 10px}.hb-foot button{width:100%}
-#hb-filter{width:min(560px,100vw);max-width:100vw;height:min(760px,100vh);max-height:100vh;padding:0;border:0;border-radius:18px;background:var(--surface);color:inherit}
+#hb-filter{width:min(560px,100vw);max-width:100vw;height:min(760px,100vh);height:min(760px,100dvh);max-height:100vh;max-height:100dvh;padding:0;border:0;border-radius:18px;background:var(--surface);color:inherit}
 #hb-filter::backdrop{background:rgba(0,0,0,.45)}
 @media (max-width:600px){#hb-filter{width:100vw;height:100vh;height:100dvh;border-radius:0;margin:0}}
 #hb-filter .hf{display:flex;flex-direction:column;height:100%}#hb-filter header{display:flex;align-items:center;gap:8px;padding:12px 16px}
