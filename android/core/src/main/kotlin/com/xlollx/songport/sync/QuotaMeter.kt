@@ -39,8 +39,12 @@ object QuotaMeter {
 
     /** When the day's quota renews, as a time of day in [zone] (the phone's): "09:00" in Rome, "00:00" in California. */
     fun renewsAt(now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): String =
-        now.atZone(PACIFIC).toLocalDate().plusDays(1).atStartOfDay(PACIFIC).withZoneSameInstant(zone)
+        Instant.ofEpochMilli(renewal(now.toEpochMilli())).atZone(zone)
             .format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT))
+
+    /** The moment (epoch ms) the quota in use at [now] renews: the next midnight Pacific, whatever either side's clocks do that night. */
+    fun renewal(now: Long = System.currentTimeMillis()): Long =
+        Instant.ofEpochMilli(now).atZone(PACIFIC).toLocalDate().plusDays(1).atStartOfDay(PACIFIC).toInstant().toEpochMilli()
 
     fun add(ctx: Env, serviceId: String, units: Long) {
         if (units <= 0) return
