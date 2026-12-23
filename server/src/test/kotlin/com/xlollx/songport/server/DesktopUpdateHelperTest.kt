@@ -203,6 +203,17 @@ class DesktopUpdateHelperTest {
         assertEquals("mine", File(data, "store.json").readText())
     }
 
+    @Test fun aCopyThatCannotBePutBackIsKept() {
+        val data = data()
+        // The new version left a folder, with something in it, where the store was.
+        val c = Computer().apply {
+            behaviour["0.9.1"] = "crash"
+            writes["0.9.1"] = { File(data, "store.json").delete(); File(data, "store.json").mkdirs(); File(data, "store.json/x").writeText("x"); File(data, "store.json/y").mkdirs() }
+        }
+        assertEquals(DesktopUpdateHelper.Outcome.ROLLED_BACK, run(c, Swap(c)))
+        assertEquals("mine", File(data, "desktop-update/before/store.json").readText())
+    }
+
     @Test fun withoutACopyOfTheDataNothingIsInstalled() {
         val data = data()
         // "desktop-update" is a file: no copy can be made (as on a full disk).
@@ -384,7 +395,7 @@ class DesktopUpdateHelperTest {
         val changes = listOf<Pair<() -> Unit, () -> Unit>>(
             { jar.writeText("0.9.2") } to { jar.writeText("0.9.1") },
             { File(staged, "lib/app/evil.jar").writeText("x") } to { File(staged, "lib/app/evil.jar").delete() },
-            { File(staged, "bin/Trackhop").delete() } to { File(staged, "bin/Trackhop").writeText("launcher 0.9.1") },
+            { File(staged, "bin/Trackhop").delete(); Unit } to { File(staged, "bin/Trackhop").writeText("launcher 0.9.1") },
         )
         changes.forEach { (change, undo) ->
             change()

@@ -274,16 +274,24 @@ internal class DesktopUpdateHelper(
         // One that never answered did nothing for the person: whatever it wrote was its own changes to
         // the data. One that answered may have synced and renewed sign-ins: its data stays, unless the
         // previous version does not start on it.
-        if (start == Start.SILENT) data.restore()
+        var whole = start != Start.SILENT || restoreData()
         if (!restoreProgram()) return finish(Outcome.BROKEN, "desktop_update_result_broken_restore")
         finish(Outcome.ROLLED_BACK, "desktop_update_result_rolled_back")
-        if (startPrevious()) return Outcome.ROLLED_BACK.also { data.drop() }
+        // A copy that could not all be put back is not thrown away.
+        if (startPrevious()) return Outcome.ROLLED_BACK.also { if (whole) data.drop() }
         if (start == Start.FELL) {
             log("helper: ${plan.from} does not start on the data ${plan.to} left: the data goes back too")
             lockData()
-            if (data.restore() && startPrevious()) return Outcome.ROLLED_BACK.also { data.drop() }
+            whole = restoreData()
+            if (startPrevious()) return Outcome.ROLLED_BACK.also { if (whole) data.drop() }
         }
         return finish(Outcome.BROKEN, "desktop_update_result_broken_after")
+    }
+
+    /** The data as it was, tried again for a while: on Windows a file may be held a moment longer. */
+    private fun restoreData(): Boolean {
+        repeat(4) { if (data.restore()) return true; sys.sleep(2_000) }
+        return data.restore()
     }
 
     private fun restoreProgram(force: Boolean = false): Boolean =
