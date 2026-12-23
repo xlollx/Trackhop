@@ -70,9 +70,9 @@ Without it, the admin's.
 | `trackhop spread` | New times for those syncs, each a little after the one before; shown only, saved with `--apply`. |
 | `trackhop multi` | The multi syncs (one source playlist kept on several targets): route, timing, last run. `trackhop multi show <multi>` adds each target's way, songs and id. |
 | `trackhop multi run <multi>` | Runs a multi sync, as one run: every two-way playlist's changes first, then the targets, up to three at once (`--wait` until it ends). |
-| `trackhop multi add-target <multi> <service> [<playlist>]` | Adds a target: a playlist of yours, or a new one named after the multi sync; `--way exact`, `keep` (the default) or `two_way`. |
+| `trackhop multi add-target <multi> <service> [<playlist>]` | Adds a target: a playlist of yours, or a new one named after the multi sync; `--way exact`, `keep` (the default) or `two_way`. An exact copy of a playlist that exists keeps the songs only it has until you confirm: `--yes` says they may go. |
 | `trackhop multi remove-target <multi> <target>` | Removes a target (its service, or its id from `show`); its playlist stays as it is. |
-| `trackhop multi way <multi> <target> exact\|keep\|two_way` | Changes how a target follows. |
+| `trackhop multi way <multi> <target> exact\|keep\|two_way` | Changes how a target follows; `--yes` with `exact` as above, also later. |
 | `trackhop multi delete <multi>` | Deletes a multi sync and its syncs (its whole name, or its id); every playlist stays as it is. `trackhop delete` refuses a sync that is part of one. |
 | `trackhop preview <sync>` | What a run would add, remove, not find and want checked now, changing nothing. |
 | `trackhop why <sync> "Artist - Title"` | Why a track was not matched: the closest candidates on the target, each with its score against the sync's threshold and the parts of it (title, artist, length, version, album). |
