@@ -32,9 +32,16 @@ You need Docker with Compose, and about 2 GB of disk for the images (Grafana is 
    docker compose up -d
    ```
 
-   Open `http://127.0.0.1:8080` (any user name, the Trackhop password), go to **Tools › API**, choose **Make a token** and copy it. Save it as the file `secrets/trackhop-token`, with an editor (`nano secrets/trackhop-token`) and not with `echo`, so that the token does not end up in your shell history.
+   Open `http://127.0.0.1:8080` (any user name, the Trackhop password), go to **Tools › API**, choose *Read only*, then **Make a token**, and copy it: the dashboard only reads, and with this choice so can whoever finds the token. Save it as the file `secrets/trackhop-token`, with an editor (`nano secrets/trackhop-token`) and not with `echo`, so that the token does not end up in your shell history.
 
-   Trackhop keeps one token per person: a new token replaces the old one. If a script or Home Assistant already uses a token, put that same token in the file instead of making a new one.
+   On Linux, let only Prometheus (which runs as user `nobody`, number 65534) read the file:
+
+   ```sh
+   sudo chown 65534 secrets/trackhop-token
+   sudo chmod 400 secrets/trackhop-token
+   ```
+
+   Trackhop keeps one token per person: a new token replaces the old one. If a script or Home Assistant already uses a token, put that same token in the file instead of making a new one. It can do here what that script can, so the two commands above matter more; if the script only reads too, choose *Read only* for it under *Change what the current token may do*.
 
 4. Start Prometheus and Grafana:
 
@@ -65,7 +72,7 @@ Prometheus keeps 90 days of history (`--storage.tsdb.retention.time` in the comp
 
 ## With the Prometheus and Grafana you already have
 
-**Prometheus.** Add this job. The token is in a file, not in the configuration; Prometheus reads the file again on every scrape.
+**Prometheus.** Add this job. The token (a *Read only* one is enough) is in a file that only Prometheus' user can read, not in the configuration; Prometheus reads the file again on every scrape.
 
 ```yaml
 scrape_configs:
@@ -110,8 +117,8 @@ The **Server** tile says *Down* (or *No data*) when Prometheus cannot read the m
 | Error | What it means |
 |---|---|
 | `open /run/secrets/trackhop-token: no such file or directory` | There is no `secrets/trackhop-token` (check the name). |
-| `… permission denied` | The file is not readable by Prometheus, which runs as user `nobody`: `chmod 644 secrets/trackhop-token`. |
-| `server returned HTTP status 401 Unauthorized` | The token is wrong, or Trackhop has made a newer one. Make one in **Tools › API** and save it over the file. |
+| `… permission denied` | The file is not readable by Prometheus, which runs as user `nobody`: run the two commands of step 3 (`chown`, `chmod`) again. |
+| `server returned HTTP status 401 Unauthorized` | The token is wrong, or Trackhop has made a newer one. Make one in **Tools › API** (*Read only*) and save it over the file (`sudo nano secrets/trackhop-token`). |
 | `lookup trackhop … no such host` | Trackhop is not running (`docker compose ps`), or its service has another name than the one in `prometheus/prometheus.yml`. |
 | `connection refused` | Trackhop is still starting; wait a minute. |
 
