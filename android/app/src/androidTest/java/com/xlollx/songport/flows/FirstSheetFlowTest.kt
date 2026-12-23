@@ -12,7 +12,6 @@ import com.xlollx.songport.providers.ChartsProvider
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.SpotifyProvider
 import com.xlollx.songport.providers.installConnectors
-import com.xlollx.songport.providers.label
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
