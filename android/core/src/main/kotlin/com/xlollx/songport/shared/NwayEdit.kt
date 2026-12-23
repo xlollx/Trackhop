@@ -216,6 +216,14 @@ object NwayEdit {
     /** [item] with whose its playlist is ([Item.owned]), asked of its service now, whatever its place; unknown when that does not answer. */
     suspend fun known(env: Env, item: Item): Item = looked(env, Draft("", item.copy(mode = Mode.TWO_WAY), listOf(Item("", null, "", mode = Mode.TWO_WAY)))).source!!.copy(mode = item.mode)
 
+    /** Nothing can be written to the playlist [group] copies from, or nobody can say whose it is: only a server that just reads it may take the group over. */
+    suspend fun mustOnlyBeRead(env: Env, group: SharedGroup): Boolean {
+        val gives = draftOf(group, Nway.members(env, group)).source?.takeIf { group.copyOnly } ?: return false
+        val item = known(env, gives)
+        val unsure = item.owned == null && !MusicProvider.isLibrary(item.playlistId) && Providers.byId(item.provider)?.requiresAuth != false
+        return unsure || role(item, env)?.receives != true
+    }
+
     /** [draft] ready to be saved over [was] (null: a new group): whose its playlists are asked where it matters, and [Refused] when one cannot do what the draft asks. */
     suspend fun checked(env: Env, draft: Draft, was: Draft? = null): Draft = looked(env, draft, was).also { d ->
         problem(env, d, was)?.let { throw Refused(it, it.text(env)) }

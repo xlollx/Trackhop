@@ -198,7 +198,8 @@ object ServerLink {
         val members = com.xlollx.songport.shared.Nway.members(store.data.jobs, group.id)
         // A server of before 2.5.0 would take it, and give every song removed elsewhere back to all.
         HandOver.refused(ctx.env, group, members)?.let { return Outcome(false, it.text(ctx.env)) }
-        val made = api.createMulti(HandOver.groupBody(group, members, plan, com.xlollx.songport.shared.Nway.leftBehind(ctx.env, group)))
+        val made = api.createMulti(HandOver.groupBody(group, members, plan, com.xlollx.songport.shared.Nway.leftBehind(ctx.env, group)),
+            onlyRead = com.xlollx.songport.shared.NwayEdit.mustOnlyBeRead(ctx.env, group))
         val ids = HandOver.groupIds(members, made, plan.connectors)
         val all = members.flatMap { listOfNotNull(it.down, it.up) }
         // Every sync of it must have its counterpart there: a multi sync is never half here, half there.

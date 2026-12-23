@@ -154,8 +154,17 @@ class ServerSyncs(address: String, private val token: String) {
     /**
      * Makes the multi sync of [body] ([HandOver.groupBody]) on the server; answers its playlists with
      * their syncs there. Sent again with the same id, the server gives back the multi sync it made.
+     * [onlyRead]: nothing may be written to its source ([com.xlollx.songport.shared.NwayEdit.mustOnlyBeRead]).
+     * A server that does not say it only reads it (before 2.5.0) would write: taken off there again, and [Failure.Kind.OLD].
      */
-    suspend fun createMulti(body: JsonObject): List<MadeMember> = parseMulti(call("POST", "multi", body))
+    suspend fun createMulti(body: JsonObject, onlyRead: Boolean = false): List<MadeMember> {
+        val made = call("POST", "multi", body)
+        if (onlyRead && ((made as? JsonObject)?.get("copyOnly") as? JsonPrimitive)?.contentOrNull != "true") {
+            made.idOrNull("id")?.let { deleteMulti(it) }
+            throw Failure(Failure.Kind.OLD, "the server would write to the playlist it copies from")
+        }
+        return parseMulti(made)
+    }
 
     /** Deletes the multi sync [id] on the server (its playlists stay as they are). One gone already is no failure. */
     suspend fun deleteMulti(id: String) {
