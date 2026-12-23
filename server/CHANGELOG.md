@@ -5,11 +5,14 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
-## 2.5.0
+## 2.6.0
 
 - **Playlist time machine** (Tools): how a playlist was at earlier dates, what came and what left between two of them, and the way back: the songs that left added again, a copy as it was, or the playlist itself as it was. It is noted while syncs, copies and backups read the playlists, so nothing more is asked of the services, and only the differences are saved (90 days, or 30, 365 or off). `trackhop timemachine`, `/api/v1/timemachine` and three MCP tools.
 - **Playlists by rules** (Tools): lists you have put together or taken away from each other, on any service, then only the songs by these artists, of these years or genre, added in the last days, explicit or not, in an order and up to a number. A sync keeps the result up to date. Songs whose service does not say enough are named, never dropped in silence, and a result that is suddenly empty or much shorter never empties the target. `trackhop rules`, `/api/v1/rules` and three MCP tools.
 - **Playlists put together again** (Copies, Undo): a song is no longer added twice when a service takes only some of a group.
+
+## 2.5.0
+
 - **Multi syncs are quicker**: once the multi sync's list is ready, its targets run together, at most three at a time and never two on one service, so a slow service no longer keeps the others waiting. The same on the phone, on Desktop and in Docker.
 - **A sync stopped by YouTube's daily limit goes on by itself**, a few minutes after the limit renews, every day until the copy is done. It is on from the start: its page says when it goes on, with a button to turn that off for the sync. Several syncs that wait go on one after the other. New: `trackhop continue <sync> on|off`, `continues` in the API and the MCP tool `set_sync_continues`.
 - **Long playlists on Navidrome, Gonic and the other Subsonic servers**: a long playlist written again in another order is no longer left at its first 100 songs when the connection drops. The next run finishes it, and the songs that were missing are not taken for removed.
