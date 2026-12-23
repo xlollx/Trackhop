@@ -90,6 +90,17 @@ internal class PagesPool(max: Int, waiting: Int = Int.MAX_VALUE, private val lim
             return done
         }
 
+        /**
+         * The end of the exchange, always reached. After a cut the interrupt is on again: Java's close reads
+         * what the client still had to send, and that wait too must end at once, with the connection closed.
+         */
+        fun closing(block: () -> Unit) {
+            if (synchronized(this) { cut }) {
+                Thread.currentThread().interrupt()
+                try { runCatching(block) } finally { Thread.interrupted() }
+            } else runCatching { fresh(); waiting(Doing.FORM, 1, { 1 }, block) }
+        }
+
         /** Between a request's end and an answer, a new count. */
         @Synchronized fun fresh() { before = 0; got = 0 }
 
@@ -147,7 +158,7 @@ internal class PagesPool(max: Int, waiting: Int = Int.MAX_VALUE, private val lim
         override fun setStreams(i: InputStream?, o: OutputStream?) { if (i != null) body = i; if (o != null) answer = o }
         // Both may read what the client still had to send, before the connection is given back.
         override fun sendResponseHeaders(code: Int, length: Long) { turn.fresh(); turn.waiting(Doing.FORM, 1, { 1 }) { ex.sendResponseHeaders(code, length) } }
-        override fun close() { turn.fresh(); runCatching { turn.waiting(Doing.FORM, 1, { 1 }) { ex.close() } } }
+        override fun close() = turn.closing { ex.close() }
 
         private inner class In(val from: InputStream, val what: Doing, val step: Int) : InputStream() {
             override fun read(): Int = turn.waiting(what, step, { 1 }) { from.read() }

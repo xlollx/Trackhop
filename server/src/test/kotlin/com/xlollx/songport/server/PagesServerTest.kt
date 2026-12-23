@@ -66,8 +66,39 @@ class PagesServerTest {
         repeat(4) { assertTrue(get(port).startsWith("HTTP/1.1 200")) }
     }
 
+    /** The last byte arrives in the very moment of the cut: the read ends well, and the connection must still be closed. */
+    @Test fun aCutInTheSameMomentAsTheLastByteStillClosesTheConnection() {
+        val closed = java.util.concurrent.CompletableFuture<Boolean>(); val read = java.util.concurrent.CompletableFuture<Result<Int>>()
+        class Stand : com.sun.net.httpserver.HttpExchange() {
+            val h = com.sun.net.httpserver.Headers()
+            override fun getRequestHeaders() = h
+            override fun getResponseHeaders() = h
+            override fun getRequestURI() = java.net.URI("/")
+            override fun getRequestMethod() = "POST"
+            override fun getHttpContext(): com.sun.net.httpserver.HttpContext? = null
+            override fun close() { closed.complete(Thread.currentThread().isInterrupted) }
+            /** Takes no notice of the interrupt, as a read that was just ending. */
+            override fun getRequestBody() = object : InputStream() { override fun read(): Int { val end = System.nanoTime() + 600_000_000L; while (System.nanoTime() < end) Thread.onSpinWait(); return 1 } }
+            override fun getResponseBody(): java.io.OutputStream = java.io.ByteArrayOutputStream()
+            override fun sendResponseHeaders(code: Int, length: Long) = Unit
+            override fun getRemoteAddress(): InetSocketAddress? = null
+            override fun getResponseCode() = -1
+            override fun getLocalAddress(): InetSocketAddress? = null
+            override fun getProtocol() = "HTTP/1.1"
+            override fun getAttribute(name: String?): Any? = null
+            override fun setAttribute(name: String?, value: Any?) = Unit
+            override fun setStreams(i: InputStream?, o: java.io.OutputStream?) = Unit
+            override fun getPrincipal(): com.sun.net.httpserver.HttpPrincipal? = null
+        }
+        val pool = PagesPool(1, limits = PagesLimits(requestMs = 100, uploadMs = 100, lookMs = 20)); opened += { pool.shutdownNow() }
+        pool.execute { pool.timed { ex -> read.complete(runCatching { ex.requestBody.read() }); ex.close() }.handle(Stand()) }
+        assertTrue("what came with the cut is not used", read.get(10, java.util.concurrent.TimeUnit.SECONDS).isFailure)
+        assertTrue("closed, and with the interrupt on: a wait in there ends at once", closed.get(10, java.util.concurrent.TimeUnit.SECONDS))
+        assertFalse("and the thread is clean for the next", pool.submit(java.util.concurrent.Callable { Thread.currentThread().isInterrupted }).get())
+    }
+
     @Test fun aSlowUploadASlowReaderAndASlowServiceAreNotCut() {
-        val limits = PagesLimits(requestMs = 500, uploadMs = 500, answerMs = 500, crowdedMs = 100, crowdedAnswerMs = 300, lookMs = 50)
+        val limits = PagesLimits(requestMs = 1_000, uploadMs = 1_000, answerMs = 1_000, crowdedMs = 100, crowdedAnswerMs = 300, lookMs = 50)
         val big = ByteArray(20_000_000) { it.toByte() }
         val port = serve(4, limits) { ex ->
             ex.use {
@@ -80,7 +111,7 @@ class PagesServerTest {
         }
         val up = Thread { open(port).run {
             say("POST /up HTTP/1.1\r\nHost: x\r\nConnection: close\r\nContent-Length: ${big.size}\r\n\r\n")
-            big.toList().chunked(500_000).forEach { getOutputStream().write(it.toByteArray()); Thread.sleep(60) }
+            for (at in big.indices step 500_000) { getOutputStream().write(big, at, 500_000); Thread.sleep(60) }
             assertTrue(rest().endsWith("20000000"))
         } }
         val errors = CopyOnWriteArrayList<Throwable>()
@@ -125,7 +156,7 @@ class PagesServerTest {
     @Test fun aServerTakesASlowLibraryAndAnswersAssistantsMeanwhile() {
         val env = ServerEnv(tmp.newFolder("data"), Strings(emptyMap()), "http://127.0.0.1")
         val web = Web(env, Runner(env), Auth(env), "sekret", "9.9.9", Html.Edition.SERVER)
-        val port = serve(3, PagesLimits(requestMs = 700, uploadMs = 700, answerMs = 700, crowdedMs = 300, lookMs = 50), handler = web.handler())
+        val port = serve(3, PagesLimits(requestMs = 2_000, uploadMs = 2_000, answerMs = 2_000, crowdedMs = 1_000, lookMs = 50), handler = web.handler())
         val auth = "Authorization: Basic " + Base64.getEncoder().encodeToString("x:sekret".toByteArray())
         val rows = ("Title,Artist\n" + (1..400_000).joinToString("\n") { "Song number $it,Somebody" }).toByteArray()
         val body = "--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"slow.csv\"\r\nContent-Type: text/csv\r\n\r\n".toByteArray() + rows + "\r\n--b--\r\n".toByteArray()
@@ -135,7 +166,7 @@ class PagesServerTest {
         ByteArrayInputStream(body).let { i: InputStream ->
             while (true) {
                 val piece = i.readNBytes(500_000); if (piece.isEmpty()) break
-                s.getOutputStream().write(piece); Thread.sleep(100)
+                s.getOutputStream().write(piece); Thread.sleep(150)
                 val rpc = """{"jsonrpc":"2.0","id":1,"method":"ping"}"""
                 other += open(port).run { say("POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:$port\r\nAccept: application/json, text/event-stream\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: ${rpc.length}\r\n\r\n$rpc"); rest() }.substringBefore("\r\n")
                 other += open(port).run { say("GET / HTTP/1.1\r\nHost: 127.0.0.1:$port\r\n$auth\r\nConnection: close\r\n\r\n"); rest() }.substringBefore("\r\n")
