@@ -11,7 +11,16 @@ The Desktop version is set here, once, for every language.
 <section class="hero">
   <div class="wrap">
     <div>
-      <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/turntable.png"><img class="deck" src="/assets/turntable.webp" alt="" width="260" height="194"></picture>
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/turntable.png"><img class="deck" src="/assets/turntable-still.webp" alt="" width="260" height="194" fetchpriority="high"></picture>
+      <script>
+        /* The first frame comes with the page; the turning record (240 KB) takes its place once the rest is there. */
+        addEventListener("load", function () {
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var deck = document.querySelector(".hero .deck"), turning = new Image();
+          turning.onload = function () { deck.src = turning.src; };
+          turning.src = "/assets/turntable-540.webp";
+        });
+      </script>
       <h1>{{ h.h1 | default: en.h1 }}</h1>
       <p class="lead">{{ h.lead | default: en.lead }}</p>
       <p class="sub">{{ h.sub | default: en.sub }}</p>
@@ -24,24 +33,24 @@ The Desktop version is set here, once, for every language.
       <div class="panel" data-panel="phone" role="tabpanel">
         <div class="get cols">
           <div class="col">
-            <a href="https://play.google.com/store/apps/details?id=com.xlollx.songport"><img src="/assets/badges/play.svg" alt="{{ h.play_alt | default: en.play_alt }}"></a>
+            <a href="https://play.google.com/store/apps/details?id=com.xlollx.songport"><img src="/assets/badges/play.svg" width="168" height="58" alt="{{ h.play_alt | default: en.play_alt }}"></a>
             <small>{{ h.play_note | default: en.play_note }}</small>
           </div>
           <div class="col">
-            <a href="https://appgallery.huawei.com/app/C119677919"><img src="/assets/badges/appgallery.svg" alt="{{ h.appgallery_alt | default: en.appgallery_alt }}"></a>
+            <a href="https://appgallery.huawei.com/app/C119677919"><img src="/assets/badges/appgallery.svg" width="168" height="58" alt="{{ h.appgallery_alt | default: en.appgallery_alt }}"></a>
             <small>{{ h.appgallery_note | default: en.appgallery_note }}</small>
           </div>
           <a class="store-bridge" href="https://github.com/xlollx/Trackhop-Bridge/releases/latest"><img src="/assets/bridge-icon.png" alt="" width="26" height="26"><span>{{ h.store_bridge | default: en.store_bridge }}</span><span class="arrow" aria-hidden="true">›</span></a>
           <div class="col">
-            <a href="https://f-droid.org/packages/com.xlollx.songport/"><img src="/assets/badges/fdroid.svg" alt="{{ h.fdroid_alt | default: en.fdroid_alt }}"></a>
+            <a href="https://f-droid.org/packages/com.xlollx.songport/"><img src="/assets/badges/fdroid.svg" width="168" height="58" alt="{{ h.fdroid_alt | default: en.fdroid_alt }}"></a>
             <small>{{ h.fdroid_note | default: en.fdroid_note }}</small>
           </div>
           <div class="col">
-            <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/xlollx/Trackhop"><img src="/assets/badges/obtainium.svg" alt="{{ h.obtainium_alt | default: en.obtainium_alt }}"></a>
+            <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/xlollx/Trackhop"><img src="/assets/badges/obtainium.svg" width="168" height="58" alt="{{ h.obtainium_alt | default: en.obtainium_alt }}"></a>
             <small>{{ h.obtainium_note | default: en.obtainium_note }}</small>
           </div>
           <div class="col">
-            <a href="https://github.com/xlollx/Trackhop/releases/latest"><img src="/assets/badges/github.svg" alt="{{ h.github_alt | default: en.github_alt }}"></a>
+            <a href="https://github.com/xlollx/Trackhop/releases/latest"><img src="/assets/badges/github.svg" width="168" height="58" alt="{{ h.github_alt | default: en.github_alt }}"></a>
             <small>{{ h.github_note | default: en.github_note }}</small>
           </div>
         </div>
@@ -50,19 +59,19 @@ The Desktop version is set here, once, for every language.
       <div class="panel" data-panel="computer" role="tabpanel">
         <div class="get cols">
           <div class="col">
-            <a href="https://apps.microsoft.com/detail/9PFX74Q2XN9P"><img src="/assets/badges/msstore.svg" alt="{{ h.msstore_alt | default: en.msstore_alt }}"></a>
+            <a href="https://apps.microsoft.com/detail/9PFX74Q2XN9P"><img src="/assets/badges/msstore.svg" width="168" height="58" alt="{{ h.msstore_alt | default: en.msstore_alt }}"></a>
             <small>{{ h.msstore_note | default: en.msstore_note }}</small>
           </div>
           <div class="col">
-            <a href="{{ dl }}/Trackhop-Desktop-v{{ dv }}-windows.msi"><img src="/assets/badges/windows.svg" alt="{{ h.windows_alt | default: en.windows_alt }}"></a>
+            <a href="{{ dl }}/Trackhop-Desktop-v{{ dv }}-windows.msi"><img src="/assets/badges/windows.svg" width="168" height="58" alt="{{ h.windows_alt | default: en.windows_alt }}"></a>
             <small>{{ h.windows_note | default: en.windows_note }}</small>
           </div>
           <div class="col">
-            <a href="{{ dl }}/Trackhop-Desktop-v{{ dv }}-macos-arm64.dmg"><img src="/assets/badges/macos.svg" alt="{{ h.mac_alt | default: en.mac_alt }}"></a>
+            <a href="{{ dl }}/Trackhop-Desktop-v{{ dv }}-macos-arm64.dmg"><img src="/assets/badges/macos.svg" width="168" height="58" alt="{{ h.mac_alt | default: en.mac_alt }}"></a>
             <small>{{ h.mac_note | default: en.mac_note | replace: '%DL%', dl | replace: '%V%', dv }}</small>
           </div>
           <div class="col">
-            <a href="{{ dl }}/Trackhop-Desktop-v{{ dv }}-linux.deb"><img src="/assets/badges/linux.svg" alt="{{ h.linux_alt | default: en.linux_alt }}"></a>
+            <a href="{{ dl }}/Trackhop-Desktop-v{{ dv }}-linux.deb"><img src="/assets/badges/linux.svg" width="168" height="58" alt="{{ h.linux_alt | default: en.linux_alt }}"></a>
             <small>{{ h.linux_note | default: en.linux_note | replace: '%DL%', dl | replace: '%V%', dv }}</small>
           </div>
         </div>
@@ -71,19 +80,19 @@ The Desktop version is set here, once, for every language.
       <div class="panel" data-panel="server" role="tabpanel">
         <div class="get cols">
           <div class="col">
-            <a href="/guide/docker"><img src="/assets/badges/docker.svg" alt="{{ h.docker_alt | default: en.docker_alt }}"></a>
+            <a href="/guide/docker"><img src="/assets/badges/docker.svg" width="168" height="58" alt="{{ h.docker_alt | default: en.docker_alt }}"></a>
             <small>{{ h.docker_note | default: en.docker_note }}</small>
           </div>
           <div class="col">
-            <a href="https://github.com/xlollx/umbrel-apps"><img src="/assets/badges/umbrel.svg" alt="{{ h.umbrel_alt | default: en.umbrel_alt }}"></a>
+            <a href="https://github.com/xlollx/umbrel-apps"><img src="/assets/badges/umbrel.svg" width="168" height="58" alt="{{ h.umbrel_alt | default: en.umbrel_alt }}"></a>
             <small>{{ h.umbrel_note | default: en.umbrel_note }}</small>
           </div>
           <div class="col">
-            <a href="/guide/docker#one-click-installs"><img src="/assets/badges/caprover.svg" alt="{{ h.caprover_alt | default: en.caprover_alt }}"></a>
+            <a href="/guide/docker#one-click-installs"><img src="/assets/badges/caprover.svg" width="168" height="58" alt="{{ h.caprover_alt | default: en.caprover_alt }}"></a>
             <small>{{ h.caprover_note | default: en.caprover_note }}</small>
           </div>
           <div class="col">
-            <a href="/guide/docker#one-click-installs"><img src="/assets/badges/dokploy.svg" alt="{{ h.dokploy_alt | default: en.dokploy_alt }}"></a>
+            <a href="/guide/docker#one-click-installs"><img src="/assets/badges/dokploy.svg" width="168" height="58" alt="{{ h.dokploy_alt | default: en.dokploy_alt }}"></a>
             <small>{{ h.dokploy_note | default: en.dokploy_note }}</small>
           </div>
         </div>
@@ -92,15 +101,15 @@ The Desktop version is set here, once, for every language.
       <div class="panel" data-panel="cloud" role="tabpanel">
         <div class="get cols">
           <div class="col">
-            <a href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fxlollx%2FTrackhop%2Fmain%2Fpackaging%2Fazure%2Fazuredeploy.json" title="{{ h.azure_title | default: en.azure_title }}"><img src="/assets/badges/azure.svg" alt="{{ h.azure_alt | default: en.azure_alt }}"></a>
+            <a href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fxlollx%2FTrackhop%2Fmain%2Fpackaging%2Fazure%2Fazuredeploy.json" title="{{ h.azure_title | default: en.azure_title }}"><img src="/assets/badges/azure.svg" width="168" height="58" alt="{{ h.azure_alt | default: en.azure_alt }}"></a>
             <small>{{ h.azure_note | default: en.azure_note }}</small>
           </div>
           <div class="col">
-            <a href="https://render.com/deploy?repo=https://github.com/xlollx/Trackhop"><img src="/assets/badges/render.svg" alt="{{ h.render_alt | default: en.render_alt }}"></a>
+            <a href="https://render.com/deploy?repo=https://github.com/xlollx/Trackhop"><img src="/assets/badges/render.svg" width="168" height="58" alt="{{ h.render_alt | default: en.render_alt }}"></a>
             <small>{{ h.render_note | default: en.render_note }}</small>
           </div>
           <div class="col">
-            <a href="https://railway.com/deploy/NC9rYj?referralCode=a8qH2n"><img src="/assets/badges/railway.svg" alt="{{ h.railway_alt | default: en.railway_alt }}"></a>
+            <a href="https://railway.com/deploy/NC9rYj?referralCode=a8qH2n"><img src="/assets/badges/railway.svg" width="168" height="58" alt="{{ h.railway_alt | default: en.railway_alt }}"></a>
             <small>{{ h.railway_note | default: en.railway_note }}</small>
           </div>
         </div>
@@ -141,7 +150,7 @@ The Desktop version is set here, once, for every language.
           .catch(function () {});
       </script>
     </div>
-    <div class="phone"><img src="/store/demo.gif" width="230" alt="{{ h.demo_alt | default: en.demo_alt }}"></div>
+    <div class="phone"><img src="/store/demo.webp" width="230" height="511" loading="lazy" alt="{{ h.demo_alt | default: en.demo_alt }}"></div>
   </div>
 </section>
 
@@ -231,10 +240,21 @@ The Desktop version is set here, once, for every language.
 
 <section class="section shots">
   <div class="wrap">
-    <video class="demo" autoplay muted loop playsinline controls preload="metadata" poster="/assets/demo/poster.webp" width="1280" height="720" aria-label="{{ h.demo_label | default: en.demo_label }}">
+    <video class="demo" muted loop playsinline controls preload="none" poster="/assets/demo/poster.webp" width="1280" height="720" aria-label="{{ h.demo_label | default: en.demo_label }}">
       <source src="/assets/demo/trackhop-demo.mp4" type="video/mp4">
     </video>
-    <script>(function(){var v=document.querySelector('.shots video.demo');if(v&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();}})();</script>
+    <script>
+      /* The film (3 MB) is fetched when it is about to be seen, not with the page; it stands still for who asked for no motion. */
+      (function () {
+        var v = document.querySelector('.shots video.demo');
+        if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches || !window.IntersectionObserver) return;
+        new IntersectionObserver(function (seen, o) {
+          if (!seen[0].isIntersecting) return;
+          o.disconnect();
+          var p = v.play(); if (p) p.catch(function () {});
+        }, { rootMargin: '200px' }).observe(v);
+      })();
+    </script>
   </div>
 </section>
 
@@ -332,8 +352,8 @@ The Desktop version is set here, once, for every language.
     <h2>{{ h.social_title | default: en.social_title }}</h2>
     <p class="intro">{{ h.social_note | default: en.social_note }}</p>
     <div class="get" style="filter: none">
-      <a href="https://www.instagram.com/trackhop.app/" target="_blank" rel="noopener"><img src="/assets/badges/instagram.svg" alt="{{ h.instagram_alt | default: en.instagram_alt }}"></a>
-      <a href="https://t.me/trackhop_app" target="_blank" rel="noopener"><img src="/assets/badges/telegram.svg" alt="Follow Trackhop on Telegram"></a>
+      <a href="https://www.instagram.com/trackhop.app/" target="_blank" rel="noopener"><img src="/assets/badges/instagram.svg" width="168" height="58" alt="{{ h.instagram_alt | default: en.instagram_alt }}"></a>
+      <a href="https://t.me/trackhop_app" target="_blank" rel="noopener"><img src="/assets/badges/telegram.svg" width="168" height="58" alt="Follow Trackhop on Telegram"></a>
     </div>
   </div>
 </section>
@@ -364,7 +384,7 @@ brew install --cask xlollx/tap/trackhop</code></pre>
   -e SONGPORT_PASSWORD={{ h.docker_password | default: en.docker_password }} \
   ghcr.io/xlollx/trackhop</code></pre>
       <p>{{ h.docker_after | default: en.docker_after }}</p>
-      <p>{{ h.azure_before | default: en.azure_before }} <a href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fxlollx%2FTrackhop%2Fmain%2Fpackaging%2Fazure%2Fazuredeploy.json"><img src="https://aka.ms/deploytoazurebutton" alt="{{ h.azure_alt | default: en.azure_alt }}" style="vertical-align:middle;height:28px"></a> {{ h.azure_after | default: en.azure_after }}</p>
+      <p>{{ h.azure_before | default: en.azure_before }} <a href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fxlollx%2FTrackhop%2Fmain%2Fpackaging%2Fazure%2Fazuredeploy.json"><img src="https://aka.ms/deploytoazurebutton" loading="lazy" alt="{{ h.azure_alt | default: en.azure_alt }}" style="vertical-align:middle;height:28px"></a> {{ h.azure_after | default: en.azure_after }}</p>
       <p class="muted">{{ h.both_have | default: en.both_have }}</p>
     </div>
   </div>
@@ -385,8 +405,8 @@ brew install --cask xlollx/tap/trackhop</code></pre>
     <h2>{{ h.start_title | default: en.start_title }}</h2>
     <p class="intro">{{ h.start_intro | default: en.start_intro }}</p>
     <div class="get" style="filter: none">
-      <a href="https://f-droid.org/packages/com.xlollx.songport/"><img src="/assets/badges/fdroid.svg" alt="{{ h.fdroid_alt | default: en.fdroid_alt }}"></a>
-      <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/xlollx/Trackhop"><img src="/assets/badges/obtainium.svg" alt="{{ h.obtainium_alt | default: en.obtainium_alt }}"></a>
+      <a href="https://f-droid.org/packages/com.xlollx.songport/"><img src="/assets/badges/fdroid.svg" width="168" height="58" alt="{{ h.fdroid_alt | default: en.fdroid_alt }}"></a>
+      <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/xlollx/Trackhop"><img src="/assets/badges/obtainium.svg" width="168" height="58" alt="{{ h.obtainium_alt | default: en.obtainium_alt }}"></a>
       <a href="https://github.com/xlollx/Trackhop/releases/latest">{{ h.start_apk | default: en.start_apk }}</a>
     </div>
     <p class="intro">{{ h.step_by_step | default: en.step_by_step }}</p>
