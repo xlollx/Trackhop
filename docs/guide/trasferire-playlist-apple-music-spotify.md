@@ -16,8 +16,9 @@ quindi questo trasferimento funziona solo dal telefono: Trackhop Desktop e Docke
 ## Cosa ti serve
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) su Android 8.0 o versioni successive.
-- Un abbonamento ad Apple Music e un account Spotify. Quello gratuito basta nell'app Android presa da GitHub o
-  F-Droid; le altre versioni usano una tua chiave Spotify, che Spotify dà solo agli account Premium.
+- Un abbonamento ad Apple Music e un account Spotify. Quello gratuito basta nell'app Android: da GitHub o
+  F-Droid così com'è, da Google Play o AppGallery aggiungendo [Trackhop Bridge](google-play-version), gratuito.
+  Altrimenti serve una tua chiave Spotify, che Spotify dà solo agli account Premium.
 
 ## Passo dopo passo
 

@@ -10,7 +10,7 @@ questions:
   - q: "I Brani preferiti di Spotify diventano preferiti anche su TIDAL?"
     a: "Sì. Vanno tra i brani della tua raccolta TIDAL, non in una playlist qualsiasi. Anche album salvati e artisti seguiti vanno al loro posto nella raccolta."
   - q: "Funziona con un account Spotify gratuito?"
-    a: "Nell'app Android presa da GitHub o F-Droid, sì. Le app di Google Play e AppGallery, Desktop e Docker usano una tua chiave sviluppatore Spotify, che Spotify dà solo agli account Premium."
+    a: "Nell'app Android sì: da GitHub o F-Droid così com'è, da Google Play o AppGallery aggiungendo l'app gratuita Trackhop Bridge. Desktop e Docker usano una tua chiave sviluppatore Spotify, che Spotify dà solo agli account Premium."
 ---
 
 # Trasferire playlist e brani preferiti da Spotify a TIDAL
@@ -30,7 +30,7 @@ account Trackhop da creare.
 | Versione | Spotify | TIDAL |
 |---|---|---|
 | Android, da [GitHub](https://github.com/xlollx/Trackhop/releases/latest) o [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Accedi sulla pagina di Spotify: niente chiave, va bene anche l'account gratuito | Una tua chiave gratuita |
-| Android, da Google Play o AppGallery | Una tua chiave Spotify, da un account Premium | Una tua chiave gratuita |
+| Android, da Google Play o AppGallery | Con [Trackhop Bridge](google-play-version), gratuito: accedi sulla pagina di Spotify, niente chiave. Senza: una tua chiave Spotify, da un account Premium | Una tua chiave gratuita |
 | [Desktop](desktop) (Windows, macOS, Linux) e [Docker](docker) | Una tua chiave Spotify, da un account Premium | Una tua chiave gratuita |
 
 L'accesso senza chiave passa dal player web di Spotify, non dalla sua interfaccia ufficiale: può smettere di
@@ -59,7 +59,8 @@ ore, ogni giorno o ogni settimana.
 
 - **Solo i brani nuovi** è il comportamento normale: quello che aggiungi su Spotify viene aggiunto su TIDAL.
 - **Rispecchia le rimozioni** toglie da TIDAL anche quello che togli da Spotify. Se una sync ne
-  toglierebbe molti in una volta, aspetta la tua conferma.
+  toglierebbe molti in una volta, aspetta la tua conferma, a meno che sia acceso *La sorgente si rinnova da
+  sola*, l'opzione per una daylist o un Blend.
 - **Bidirezionale** tiene uguali due playlist, da qualunque parte le cambi
   ([come funziona](two-way-sync), in inglese).
 

@@ -17,8 +17,9 @@ senza limiti di brani.
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) su Android 8.0 o successivo (anche
   su [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), oppure [Trackhop Desktop](desktop)
   per Windows, macOS e Linux, o il [server Docker](docker).
-- Il tuo account Google per YouTube Music e un account Spotify. Quello gratuito basta nell'app Android presa da GitHub o
-  F-Droid; le altre versioni usano una tua chiave Spotify, che Spotify dà solo agli account Premium.
+- Il tuo account Google per YouTube Music e un account Spotify. Quello gratuito basta nell'app Android: da GitHub o
+  F-Droid così com'è, da Google Play o AppGallery aggiungendo [Trackhop Bridge](google-play-version), gratuito.
+  Altrimenti serve una tua chiave Spotify, che Spotify dà solo agli account Premium.
 
 ## Passo per passo
 

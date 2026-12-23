@@ -31,7 +31,8 @@ player. L'app lo dice prima del primo accesso.
 | Android, da Google Play o AppGallery | Non nell'app: solo con [Trackhop Bridge](google-play-version), un'app a parte, 1.15.6 o successiva per i brani preferiti |
 | Desktop e Docker | Non disponibile |
 
-Servono anche il tuo account Spotify e un account Amazon Music (Prime o Unlimited).
+Servono anche il tuo account Spotify e un account Amazon Music (Prime o Unlimited). Amazon ha lasciato pochi
+account, in Europa, sul suo player precedente: con quelli album salvati e artisti seguiti non funzionano.
 
 ## Copiare le playlist
 

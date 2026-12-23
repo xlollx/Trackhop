@@ -9,7 +9,7 @@ questions:
   - q: "Do my Spotify liked songs become liked songs on TIDAL?"
     a: "Yes. They go to My Collection › Tracks, not into an ordinary playlist. Saved albums and followed artists go to their own places in the collection too."
   - q: "Does it work with a free Spotify account?"
-    a: "In the Android app from GitHub or F-Droid, yes. The Google Play and AppGallery apps, Desktop and Docker use a Spotify developer key of your own, which Spotify gives only to Premium accounts."
+    a: "In the Android app, yes: from GitHub or F-Droid as it is, from Google Play or AppGallery with the free Trackhop Bridge app added. Desktop and Docker need a Spotify developer key of your own, which Spotify gives only to Premium accounts."
 ---
 
 # Transfer Spotify playlists and liked songs to TIDAL
@@ -29,7 +29,7 @@ Trackhop account to make.
 | Version | Spotify | TIDAL |
 |---|---|---|
 | Android, from [GitHub](https://github.com/xlollx/Trackhop/releases/latest) or [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Sign in on Spotify's page: no key, free accounts too | Your own free key |
-| Android, from Google Play or AppGallery | Your own Spotify key, from a Premium account | Your own free key |
+| Android, from Google Play or AppGallery | With the free [Trackhop Bridge](google-play-version): sign in on Spotify's page, no key. Without it: your own Spotify key, from a Premium account | Your own free key |
 | [Desktop](desktop) (Windows, macOS, Linux) and [Docker](docker) | Your own Spotify key, from a Premium account | Your own free key |
 
 The sign-in without a key goes through Spotify's web player, not its official interface: it can stop
@@ -58,7 +58,8 @@ every 6 hours, daily or weekly.
 
 - **New songs only** is the default: what you add on Spotify is added on TIDAL.
 - **Mirror removals** also takes away from TIDAL what you remove on Spotify. A run that would remove a
-  lot at once waits for you to confirm it.
+  lot at once waits for you to confirm it, unless *The source renews itself* is on, the option for a
+  daylist or a Blend.
 - **Two-way** keeps two playlists the same whichever side you change
   ([how it works](two-way-sync)).
 

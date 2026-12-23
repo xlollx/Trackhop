@@ -26,6 +26,7 @@ another service, with no track limit, and can **keep them in sync**.
 - On TIDAL they go to your collection, albums and artists included ([Spotify to TIDAL](spotify-to-tidal)).
 - On your own server they become stars on Navidrome, favourites on Jellyfin and five stars on Plex
   ([Spotify on your server](spotify-to-navidrome-jellyfin)).
-- Saved albums and followed artists are syncs of their own, on the services that have them.
+- Saved albums and followed artists are syncs of their own, on the services that have them (not on the few
+  Amazon Music accounts still on Amazon's older player).
 
 [Keep playlists in sync](sync-playlists) · [All guide pages](./)

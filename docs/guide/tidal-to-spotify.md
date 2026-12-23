@@ -14,8 +14,9 @@ then **keep them in sync**. It is free and open source, with no Trackhop account
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) on Android 8.0 or newer (also on
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), or [Trackhop Desktop](desktop) /
   the [Docker server](docker).
-- Your TIDAL account and a Spotify account. A free one is enough in the Android app from GitHub
-  or F-Droid; the other versions use a Spotify key of your own, which Spotify gives only to Premium accounts.
+- Your TIDAL account and a Spotify account. A free one is enough in the Android app: from GitHub or
+  F-Droid as it is, from Google Play or AppGallery with the free [Trackhop Bridge](google-play-version) added.
+  Otherwise you need a Spotify key of your own, which Spotify gives only to Premium accounts.
 
 ## Step by step
 

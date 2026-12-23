@@ -10,14 +10,14 @@ questions:
   - q: "Devo installare un plugin su Navidrome, Jellyfin o Plex?"
     a: "No. Trackhop entra nel server come qualsiasi app, con l'indirizzo e il tuo accesso. Può girare sul telefono, su un computer o accanto al server con Docker."
   - q: "Che cosa succede quando aggiungo alla libreria un album che mancava?"
-    a: "Dopo la scansione del server, la sync successiva trova i brani e li aggiunge alla playlist."
+    a: "Dopo la scansione del server, la sync trova i brani e li aggiunge alla playlist. Una sync programmata può saltare una playlist di Spotify che non è cambiata, quindi può volerci circa un giorno: avviala a mano per averli subito."
 ---
 
 # Le playlist di Spotify su Navidrome, Jellyfin o Plex
 
 Scopri la musica su Spotify e ascolti i tuoi file. Trackhop legge una playlist di Spotify, cerca ogni brano
-**nella tua libreria** e crea la stessa playlist sul tuo server. Quando la playlist di Spotify cambia, quella
-sul server la segue.
+**nella tua libreria** e crea la stessa playlist sul tuo server. I brani che aggiungi dopo
+alla playlist di Spotify arrivano anche sul server; quelli che togli, solo se lo chiedi.
 
 Funziona con **Navidrome** e gli altri server Subsonic (Gonic, Airsonic, Ampache), con **Jellyfin**, con
 **Plex** e con Emby (anteprima). È gratuito e open source, ed è nella
@@ -36,7 +36,7 @@ Funziona con **Navidrome** e gli altri server Subsonic (Gonic, Airsonic, Ampache
 | Android, da [GitHub](https://github.com/xlollx/Trackhop/releases/latest) o [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Per cominciare in pochi minuti | Accedi sulla pagina di Spotify: niente chiave, va bene anche l'account gratuito |
 | [Docker](docker), sul server o su un NAS | Per le sync che girano giorno e notte | Una tua chiave Spotify, da un account Premium |
 | [Desktop](desktop) (Windows, macOS, Linux) | Su un computer che usi ogni giorno | Una tua chiave Spotify, da un account Premium |
-| Android, da Google Play o AppGallery | Per installare dallo store del telefono | Una tua chiave Spotify, da un account Premium |
+| Android, da Google Play o AppGallery | Per installare dallo store del telefono | Con [Trackhop Bridge](google-play-version), gratuito: accedi sulla pagina di Spotify, niente chiave. Senza: una tua chiave Spotify, da un account Premium |
 
 L'accesso senza chiave passa dal player web di Spotify, non dalla sua interfaccia ufficiale: può smettere di
 funzionare quando Spotify cambia il player.
@@ -52,7 +52,8 @@ funzionare quando Spotify cambia il player.
      dispositivo dove hai già fatto l'accesso.
    - *Plex*: **Accedi con Plex** e scegli il server, oppure scrivi indirizzo e token.
 3. *Sync → Nuova sync*: Spotify e la playlist come origine, il tuo server come destinazione e *Crea una nuova
-   playlist*.
+   playlist*. Una sync aggiunge soltanto; accendi *Rispecchia le rimozioni* (*Copy the latest version* su
+   Desktop e Docker) se i brani tolti su Spotify devono sparire anche dalla playlist del server.
 4. Guarda l'**anteprima** e avvia. I brani vengono aggiunti nell'ordine della playlist.
 5. Se vuoi che la segua, dai alla sync una frequenza: ogni ora, ogni 6 ore, ogni giorno o ogni settimana.
 
@@ -61,7 +62,10 @@ Nell'app Android, *Strumenti → Trasferisci molte playlist* fa lo stesso con ta
 ## I brani che non hai
 
 Dopo una sync, i brani che non sono nella tua libreria restano tra i **non trovati**. Quando ne aggiungi uno
-e il server lo ha letto, la sync successiva lo mette nella playlist da sola.
+e il server lo ha letto, la sync lo mette nella playlist da sola. Una sync programmata può saltare una playlist
+di Spotify che non è cambiata, quindi può volerci circa un giorno: avviala a mano per averlo subito. I server
+Subsonic diversi da Navidrome non dicono a Trackhop quando hanno letto i file: lì usa il pulsante che riprova i
+brani non trovati.
 
 *Strumenti → Mancano sul mio server* li raccoglie da tutte le sync in un solo elenco, per album
 ([come funziona](missing-on-my-server), in inglese). Puoi salvarlo in un file, o come elenco che **Lidarr** legge.
@@ -79,7 +83,9 @@ stelle su Plex. Su Navidrome e Jellyfin si possono sincronizzare anche album sal
 - **I file con i tag di MusicBrainz** si abbinano proprio per registrazione, anche se il titolo è scritto
   diversamente ("Oxygene, Pt. 4" e "Oxygène (Part IV)"). Vale per Navidrome, Jellyfin 10.9 o successivo, Emby e
   Plex. Vanno bene i tag fatti con [MusicBrainz Picard](https://picard.musicbrainz.org/quick-start/) o beets. Per
-  sapere quale registrazione è un brano di Spotify, Trackhop lo chiede a MusicBrainz, senza account.
+  sapere quale registrazione è un brano di Spotify, Trackhop lo chiede a MusicBrainz, senza account. Gli serve il
+  codice del brano (ISRC): lo dà una tua chiave Spotify e, con l'accesso senza chiave, Trackhop lo cerca nel
+  catalogo pubblico di Deezer. Un brano senza codice si abbina dal titolo, come sopra.
 - *Strumenti → Tag MusicBrainz* elenca i brani del server che non hanno questi tag. Trackhop non modifica mai i
   tuoi file.
 

@@ -30,7 +30,8 @@ changes its player. The app says so before the first sign-in.
 | Android, from Google Play or AppGallery | Not in the app itself: only with the separate [Trackhop Bridge](google-play-version), 1.15.6 or newer for liked songs |
 | Desktop and Docker | Not available |
 
-You also need your Spotify account and an Amazon Music account (Prime or Unlimited).
+You also need your Spotify account and an Amazon Music account (Prime or Unlimited). Amazon left a
+few accounts, in Europe, on its older player: with those, saved albums and followed artists don't work.
 
 ## Copy your playlists
 

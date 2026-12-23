@@ -55,7 +55,7 @@ release is on [What's new](../whats-new).*
 - **Qobuz fixes** (2.4.2 and 2.4.3): songs of an album released again under new ids, or offered in your country only on another edition, are found and added instead of failing.
 - **Clearer review** (2.4.4 and 2.4.5): a song the service doesn't offer in your country says so, and a song whose apostrophe your library writes the other way is found.
 - **Amazon Music** (2.4.6): saved albums and followed artists work again, and a sync can add to your liked songs ([guide](spotify-to-amazon-music)).
-- **Safer removals** (2.4.6): a list a service sends only in part no longer removes songs from the target.
+- **Safer removals** (2.4.6): when Trackhop sees that a service sent only part of a list, a sync with *Mirror removals* removes nothing until you confirm it in the preview. A small gap can still go unnoticed.
 
 ## What's new in 2.3
 

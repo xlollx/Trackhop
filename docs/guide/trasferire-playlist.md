@@ -18,8 +18,9 @@ gira sul tuo telefono o sul tuo computer.
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) su Android 8.0 o successivo (anche su
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), oppure [Trackhop Desktop](desktop)
   per Windows, macOS e Linux, o il [server Docker](docker).
-- Gli account dei due servizi. Per Spotify basta quello gratuito nell'app Android presa da GitHub o
-  F-Droid; le altre versioni usano una tua chiave Spotify, che Spotify dà solo agli account Premium.
+- Gli account dei due servizi. Per Spotify basta quello gratuito nell'app Android: da GitHub o
+  F-Droid così com'è, da Google Play o AppGallery aggiungendo [Trackhop Bridge](google-play-version), gratuito.
+  Altrimenti serve una tua chiave Spotify, che Spotify dà solo agli account Premium.
 
 ## Passo per passo
 
