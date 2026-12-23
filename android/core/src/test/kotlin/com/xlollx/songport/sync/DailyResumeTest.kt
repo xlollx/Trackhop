@@ -5,12 +5,14 @@ import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.model.DailyLimit
 import com.xlollx.songport.model.DailyStop
+import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.BuildDefaults
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.runBlocking
@@ -28,7 +30,10 @@ import java.time.ZoneId
 /** A sync stopped by the quota of the day goes on by itself after it renews, one run a day, until the copy is done. */
 class DailyResumeTest {
     private lateinit var env: ContractEnv
-    private val src = MemoryService("msrc")
+    private val src = object : MemoryService("msrc") {
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> { srcReads++; return super.tracks(ctx, playlistId) }
+    }
+    private var srcReads = 0
     private val dst = YouTubeLike()
 
     /** The time of the tests: 15:00 in Rome, 06:00 in California. */
@@ -53,11 +58,18 @@ class DailyResumeTest {
             addsLeft -= tracks.size
             super.addTracks(ctx, playlistId, tracks)
         }
-        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> { reads++; return super.tracks(ctx, playlistId) }
+        /** Others used the units of the day too: nothing is read. */
+        var unitsOut = false
+        var infos = 0
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> { reads++; if (unitsOut) out(); return super.tracks(ctx, playlistId) }
+        override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist { infos++; if (unitsOut) out(); return super.playlistInfo(ctx, playlistId) }
+        /** Everybody else on the same key used the searches of the day that is on. */
+        fun othersTookTheSearches() { searches[QuotaMeter.renewal(now)] = 100 }
+        fun searchesToday() = searches[QuotaMeter.renewal(now)] ?: 0
     }
 
     @Before fun setUp() { env = ContractEnv(); Providers.testDoubles = listOf(src, dst) }
-    @After fun tearDown() { Providers.testDoubles = emptyList() }
+    @After fun tearDown() { Providers.testDoubles = emptyList(); BuildDefaults.shared = false }
 
     /** Real words, so that no song is taken for another. */
     private val words = listOf("amber", "birch", "cobalt", "dune", "ember", "fjord", "glacier", "harbor", "indigo", "juniper", "kestrel", "lagoon", "meadow", "nectar", "opal", "prairie", "quartz")
@@ -93,7 +105,8 @@ class DailyResumeTest {
         val first = run("a")
         assertTrue(first.ok)
         assertEquals(100, dst.lists["ta"]!!.size)
-        assertEquals(DailyStop("youtube", at("2026-12-23T08:00:00Z")), first.dailyStop)
+        assertEquals("youtube" to at("2026-12-23T08:00:00Z"), first.dailyStop!!.let { it.service to it.renews })
+        assertEquals("the song to ask for first", "a-101", first.dailyStop!!.next!!.id)
         passUntil(at("2026-12-23T08:05:00Z"))
         assertEquals("nothing before the renewal", 1, runs.size)
         passUntil(at("2026-12-27T00:00:00Z"))
@@ -309,5 +322,123 @@ class DailyResumeTest {
         assertEquals(listOf("a"), OneOffs.over(env.store.data, now))
         run("a")
         assertTrue(OneOffs.over(env.store.data, now).isEmpty())
+    }
+
+    // ------------------------------------------------------------------ the key built into the app, shared by everybody who has none of their own
+
+    private val HOUR = 60 * MIN
+
+    @Test fun onTheSharedKeyEverySyncHasItsOwnMomentAfterTheRenewal() {
+        BuildDefaults.shared = true
+        val renews = at("2026-12-23T08:00:00Z")
+        val waits = (1..2_000).map { i ->
+            val id = java.util.UUID.nameUUIDFromBytes("install $i".toByteArray()).toString()
+            val d = StoreData(jobs = listOf(SyncJob(id, id, PlaylistRef("msrc", "p", "p"), PlaylistRef("youtube", "t", "t"))))
+            val report = SyncReport("r", id, id, now, 0, sourceCount = 250, added = 100, searchInterrupted = true, dailyStop = DailyStop("youtube", renews))
+            val at = DailyResume.after(d, report)[id]!!.at
+            assertEquals("the same every time", at, DailyResume.after(d, report)[id]!!.at)
+            at - renews
+        }
+        assertTrue("never before the ten minutes", waits.min() >= 10 * MIN)
+        assertTrue("nor later than an hour and a half after them", waits.max() <= 100 * MIN)
+        val perTen = waits.groupingBy { (it - 10 * MIN) / (10 * MIN) }.eachCount()
+        assertTrue("spread evenly: $perTen", (0L..8L).all { (perTen[it] ?: 0) in 150..300 })
+    }
+
+    @Test fun withAKeyOfTheirOwnItStaysTenMinutes() {
+        sync("a", 150)
+        run("a")
+        assertEquals("a server's key is its owner's", at("2026-12-23T08:10:00Z"), plan("a")!!.at)
+        BuildDefaults.shared = true
+        env.store.updateSettings { it.copy(clientIds = mapOf("youtube" to "mine.apps.googleusercontent.com")) }
+        now += MIN
+        run("a")
+        assertEquals(at("2026-12-23T08:10:00Z"), plan("a")!!.at)
+        env.store.updateSettings { it.copy(clientIds = mapOf("youtube" to " ")) }
+        now += MIN
+        run("a")
+        assertTrue("an empty field is no key", plan("a")!!.at > at("2026-12-23T08:10:00Z"))
+    }
+
+    @Test fun onTheSharedKeyTheTimeSaidIsTheTimeItRuns() {
+        BuildDefaults.shared = true
+        sync("a", 180); sync("b", 60)
+        run("a"); now += 10 * MIN; run("b")
+        val a = plan("a")!!.at
+        assertEquals("one after the other as ever", a + DailyResume.GAP_MS, plan("b")!!.at)
+        assertEquals(a, DailyResume.state(env.store.data, env.store.job("a")!!)!!.at)
+        assertEquals(a, DailyResume.nextRun(env.store.data, env.store.job("a")!!, now))
+        env.store.update { DailyResume.set(DailyResume.set(it, "a", false), "a", true) }
+        assertEquals("turned off and on again", a, plan("a")!!.at)
+        passUntil(at("2026-12-23T12:00:00Z"))
+        assertTrue(runs[2].second in a until a + 5 * MIN)
+    }
+
+    @Test fun refusedAtOnceItWaitsForTheNextDayWithoutReadingTheLists() {
+        BuildDefaults.shared = true
+        sync("a", 250)
+        run("a")
+        val before = env.store.job("a")!!.lastReportId
+        env.store.update { d -> d.copy(dailyResume = d.dailyResume.mapValues { it.value.copy(failures = 2) }) }
+        val first = plan("a")!!.at
+        for (day in 1..5) {
+            now = plan("a")!!.at
+            dst.othersTookTheSearches(); dst.reads = 0; srcReads = 0
+            val r = run("a", unattended = true)
+            assertTrue("no failure", r.ok)
+            assertEquals("nothing read on YouTube", 0, dst.reads)
+            assertEquals("nor on the source", 0, srcReads)
+            assertEquals("the same moment of the next day", first + day * 24 * HOUR, plan("a")!!.at)
+            assertEquals("not a failure", 2, plan("a")!!.failures)
+            assertEquals("the card keeps the lists of the run that read them", before, FileStore.listedReport(env.store.data, env.store.job("a")!!)!!.id)
+        }
+        assertEquals("one line in the history, not one a day", 2, env.store.data.reports.size)
+        // Its turn at last: the hundred searches all go to new songs, the one asked first among them.
+        now = plan("a")!!.at
+        val r = run("a", unattended = true)
+        assertEquals(100, r.added)
+        assertEquals(100, dst.searchesToday())
+        assertEquals(200, dst.lists["ta"]!!.map { it.id }.toSet().size)
+        assertEquals(0, plan("a")!!.failures)
+    }
+
+    @Test fun withNoSearchLeftToDoTheListIsAskedForInOneCall() {
+        sync("a", 80)
+        dst.addsLeft = 50
+        run("a")
+        now = plan("a")!!.at
+        dst.unitsOut = true; dst.reads = 0; srcReads = 0; dst.infos = 0
+        val r = run("a", unattended = true)
+        assertTrue(r.ok)
+        assertEquals(1, dst.infos)
+        assertEquals(0, dst.reads + srcReads)
+        assertEquals(at("2026-12-24T08:10:00Z"), plan("a")!!.at)
+        assertEquals(0, plan("a")!!.failures)
+        dst.unitsOut = false; dst.addsLeft = Int.MAX_VALUE
+        now = plan("a")!!.at
+        run("a", unattended = true)
+        assertEquals(80, dst.lists["ta"]!!.map { it.id }.toSet().size)
+        assertNull(plan("a"))
+    }
+
+    @Test fun aListRefusedForTheLimitIsNoFailureEither() {
+        sync("a", 150)
+        // By hand, with the units of the day gone: the run cannot go on, and says until when.
+        dst.unitsOut = true
+        val r = run("a")
+        assertFalse(r.ok)
+        assertEquals(DailyStop("youtube", at("2026-12-23T08:00:00Z")), r.dailyStop)
+        assertEquals(0, plan("a")!!.failures)
+        assertEquals(at("2026-12-23T08:10:00Z"), plan("a")!!.at)
+    }
+
+    @Test fun aSongAskedFirstThatIsNotThereIsNotFoundAsEver() {
+        sync("a", 101)
+        run("a")
+        dst.catalogue.removeAll { it.id == "ya-101" }
+        now = plan("a")!!.at
+        val r = run("a", unattended = true)
+        assertEquals(listOf("a-101"), r.unmatchedTracks.map { it.id })
+        assertNull("every song was looked for", plan("a"))
     }
 }

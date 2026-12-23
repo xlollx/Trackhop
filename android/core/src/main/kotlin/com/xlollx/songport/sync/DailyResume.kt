@@ -4,6 +4,8 @@ import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.BuildDefaults
 import kotlinx.serialization.Serializable
 
 /**
@@ -18,8 +20,10 @@ import kotlinx.serialization.Serializable
  * lists again to be refused), so there is one run at the renewal, never two.
  */
 object DailyResume {
-    /** How long after the renewal the first sync goes on. */
+    /** How long after the renewal the first sync goes on, with a key of the person's own. */
     const val DELAY_MS = 10 * 60_000L
+    /** With the key built into the app, up to this much later ([delay]): everybody without a key of their own uses it. */
+    const val SPREAD_MS = 90 * 60_000L
     /** Syncs waiting for the same quota start this far apart, the one stopped first before the others. */
     const val GAP_MS = 15 * 60_000L
     /** Another sync is using the quota, or there was no network: asked again after this long. */
@@ -40,7 +44,17 @@ object DailyResume {
         /** The person said not to go on by itself: kept until the copy is done or they turn it on again. */
         val off: Boolean = false,
         val failures: Int = 0,
+        /** The song to ask for before any list is read ([com.xlollx.songport.model.DailyStop.next]). */
+        val next: Track? = null,
     )
+
+    /**
+     * How long after the renewal [jobId] goes on. On the key built into the app, the moment is each sync's
+     * own, always the same: from its id, random and different on every phone, so nothing is stored or sent
+     * for it. Together, everybody's syncs would only refuse each other.
+     */
+    private fun delay(d: StoreData, jobId: String, service: String): Long =
+        if (BuildDefaults.shared && d.settings.clientIds[service].isNullOrBlank()) DELAY_MS + Math.floorMod(jobId.hashCode().toLong(), SPREAD_MS) else DELAY_MS
 
     /** The connector whichever its account ("youtube@2" is "youtube"): they share the quota. Not the service: another way to the same one has none. */
     internal fun connector(providerId: String) = providerId.substringBefore('@')
@@ -85,8 +99,10 @@ object DailyResume {
         val old = plans[job.id]?.takeIf { it.route == route(job) }
         val stop = report.dailyStop
         if (stop != null) {
-            val plan = Plan(stop.service, stop.renews + DELAY_MS, old?.since ?: end, route(job), off = old?.off ?: false)
-            return inTurn(d, plans + (job.id to plan), stop.service, stop.renews + DELAY_MS)
+            // Refused before it did anything: neither a failure nor the end of a row of them.
+            val failures = old?.failures?.takeIf { report.skipped || !report.ok } ?: 0
+            val plan = Plan(stop.service, stop.renews + delay(d, job.id, stop.service), old?.since ?: end, route(job), off = old?.off ?: false, failures = failures, next = stop.next ?: old?.next)
+            return inTurn(d, plans + (job.id to plan), stop.service, stop.renews)
         }
         if (old == null) return plans - job.id
         fun later(at: Long, failures: Int = old.failures) = plans + (job.id to old.copy(at = maxOf(old.at, at), failures = failures))
@@ -100,14 +116,15 @@ object DailyResume {
             // Before its time, a run by hand that failed changes nothing.
             old.off || old.at > end -> plans
             old.failures + 1 >= MAX_FAILURES -> plans - job.id
-            else -> later(QuotaMeter.renewal(end) + DELAY_MS, old.failures + 1)
+            else -> later(QuotaMeter.renewal(end) + delay(d, job.id, old.service), old.failures + 1)
         }
     }
 
-    /** [service]'s quota is out until just before [at]: every sync waiting for it moves there, one after the other, the first stopped first. */
-    private fun inTurn(d: StoreData, plans: Map<String, Plan>, service: String, at: Long): Map<String, Plan> {
+    /** [service]'s quota is out until [renews]: every sync waiting for it moves after that, one after the other, the first stopped first, at its own moment ([delay]). */
+    private fun inTurn(d: StoreData, plans: Map<String, Plan>, service: String, renews: Long): Map<String, Plan> {
         val with = d.copy(dailyResume = plans)
         val waiting = plans.entries.filter { it.value.service == service && active(with, it.key) != null }.sortedBy { it.value.since }
+        val at = renews + delay(d, (waiting.firstOrNull() ?: return plans).key, service)
         return plans + waiting.mapIndexed { i, (id, p) -> id to p.copy(at = at + i * GAP_MS) }
     }
 
@@ -147,8 +164,8 @@ object DailyResume {
         val service = old?.service ?: stoppedBy(report, job) ?: return d
         val end = report.startedEpoch + report.durationMs
         // Its time may be past already: it then goes on at once.
-        val at = old?.at ?: ((report.dailyStop?.renews ?: QuotaMeter.renewal(end)) + DELAY_MS)
-        return d.copy(dailyResume = d.dailyResume + (jobId to Plan(service, at, old?.since ?: end, route(job), off = !on)))
+        val at = old?.at ?: ((report.dailyStop?.renews ?: QuotaMeter.renewal(end)) + delay(d, jobId, service))
+        return d.copy(dailyResume = d.dailyResume + (jobId to Plan(service, at, old?.since ?: end, route(job), off = !on, next = old?.next ?: report.dailyStop?.next)))
     }
 
     /** The person stopped a run of [jobId]: it does not start again by itself. */

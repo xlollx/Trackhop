@@ -527,9 +527,12 @@ data class SyncReport(
     val offline: Boolean get() = netError == "OFFLINE"
 }
 
-/** The quota of the day of [service] ("youtube") that ran out, and when it renews (epoch ms). */
+/**
+ * The quota of the day of [service] ("youtube") that ran out, and when it renews (epoch ms). [next]: the
+ * first song left to search, the one the run after the renewal asks for before it reads any list.
+ */
 @Serializable
-data class DailyStop(val service: String, val renews: Long)
+data class DailyStop(val service: String, val renews: Long, val next: Track? = null)
 
 /**
  * Cosa farebbe una sync, calcolato senza toccare nulla. Serve all'anteprima e come prima meta'
