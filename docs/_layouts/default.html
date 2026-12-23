@@ -64,62 +64,53 @@
   <link rel="alternate" hreflang="x-default" href="https://trackhop.org{{ alts.en }}">{% endif %}
 </head>
 <body>
+{%- comment %} The words of the bar, the menu and the foot: _data/menu.yml. `tl` is the page's language, `home` its home page,
+     `start` its first steps page (the English guide's own list for English), `tp` and `t2` the folders of the tools that
+     exist in every language and of the three that exist in English and Italian. {% endcomment -%}
+{%- assign tl = page.lang | default: 'en' | slice: 0, 2 -%}
+{%- assign m = site.data.menu[tl] | default: site.data.menu.en -%}
+{%- assign tp = '/' | append: tl -%}{%- if tl == 'en' %}{% assign tp = '' %}{% endif -%}
+{%- assign t2 = '' -%}{%- if tl == 'it' %}{% assign t2 = '/it' %}{% endif -%}
+{%- assign home = tp | append: '/' -%}
+{%- assign start = '/guide/' -%}{%- if tl != 'en' %}{% assign start = site.data.i18n_pages.start[page.lang] | default: start %}{% endif -%}
   <header class="top">
-    <a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/assets/logo-icon.svg' | relative_url }}" alt="" width="32" height="32"><span class="wordmark" role="img" aria-label="Trackhop"></span></a>
+    <a class="brand" href="{{ home | relative_url }}"><img src="{{ '/assets/logo-icon.svg' | relative_url }}" alt="" width="32" height="32"><span class="wordmark" role="img" aria-label="Trackhop"></span></a>
     <nav>
-      <a href="{{ '/guide/' | relative_url }}">Guide</a>
-      <a href="{{ '/privacy-policy' | relative_url }}">Privacy</a>
+      <a href="{{ start | relative_url }}">{{ m.guide }}</a>
+      <a href="{{ '/privacy-policy' | relative_url }}">{{ m.privacy }}</a>
       <a href="https://github.com/xlollx/Trackhop">GitHub</a>
       <a class="xlate notranslate" id="xlate" hidden rel="nofollow" translate="no"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.95a15.6 15.6 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.9 8ZM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96ZM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26Zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16Zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.6 15.6 0 0 0 8.03 8ZM12 19.96A14.1 14.1 0 0 1 10.09 16h3.82A14.1 14.1 0 0 1 12 19.96ZM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4Zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56ZM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4h-3.38Z"/></svg><span></span></a>
       <details class="support-menu">
-        <summary class="coffee" aria-label="Support Trackhop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/></svg><span class="long">Support</span></summary>
+        <summary class="coffee" aria-label="{{ m.support }}: Trackhop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/></svg><span class="long">{{ m.support }}</span></summary>
         <div class="pop">
-          <p>Optional: nothing is unlocked, everything stays free. Thank you!</p>
-          <a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/></svg></span><span><b>Ko-fi</b><small>One-off · card or PayPal · no account needed</small></span></a>
-          <a href="https://ko-fi.com/xlollx/shop" target="_blank" rel="noopener"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><span><b>Shop</b><small>Wallpapers, cassette covers to print, a Hopback poster</small></span></a>
-          <a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener"><span class="i">♥</span><span><b>GitHub Sponsors</b><small>Monthly or one-off · with a GitHub account</small></span></a>
+          <p>{{ m.pop }}</p>
+          <a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/></svg></span><span><b>Ko-fi</b><small>{{ m.kofi }}</small></span></a>
+          <a href="https://ko-fi.com/xlollx/shop" target="_blank" rel="noopener"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><span><b>{{ m.shop }}</b><small>{{ m.shop_s }}</small></span></a>
+          <a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener"><span class="i">♥</span><span><b>GitHub Sponsors</b><small>{{ m.sponsors }}</small></span></a>
         </div>
       </details>
-      <button class="menu" type="button" aria-label="All pages" aria-expanded="false" aria-controls="allpages"><span></span><span></span><span></span></button>
+      <button class="menu" type="button" aria-label="{{ m.pages }}" aria-expanded="false" aria-controls="allpages"><span></span><span></span><span></span></button>
     </nav>
   </header>
   <!-- Every page of the site, grouped, behind the menu button: the search engines find them through
        the sitemap, people through this. Add a new page here when it is made. -->
   <div class="drawer" id="allpages" hidden>
    <div class="drawer-panel">
-    <div class="drawer-head"><strong>All pages</strong><select class="lang" aria-label="Language of the pages"><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="tr">Türkçe</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh">中文</option><option value="id">Bahasa Indonesia</option><option value="hi">हिन्दी</option><option value="vi">Tiếng Việt</option><option value="uk">Українська</option><option value="th">ไทย</option></select><button class="close" type="button" aria-label="Close">×</button></div>
+    <div class="drawer-head"><strong>{{ m.pages }}</strong><select class="lang" aria-label="{{ m.lang }}"><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="tr">Türkçe</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh">中文</option><option value="id">Bahasa Indonesia</option><option value="hi">हिन्दी</option><option value="vi">Tiếng Việt</option><option value="uk">Українська</option><option value="th">ไทย</option></select><button class="close" type="button" aria-label="{{ m.close }}">×</button></div>
     <nav class="drawer-nav">
-      {%- comment %} The addresses are in the page's language already here: the script below sets the same ones, but
-           Bing and the assistants' crawlers read the page without running it. {% endcomment -%}
-      {%- assign tl = page.lang | default: 'en' | slice: 0, 2 -%}
-      {%- assign tp = '/' | append: tl -%}{%- if tl == 'en' or tl == 'it' %}{% assign tp = '' %}{% endif %}
-      <div class="tools-strip" data-tools="en">
-        <a class="hb-feat" href="{{ '/hopback' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/></svg></span><span><em>New</em><b>Hopback: your year in music, any time</b><small>Free, in your browser, from your data export</small></span><svg class="hb-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-        <h4>Tools on this site, nothing to install</h4>
-        <a href="{{ '/link' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg></span><span><b>A link for every service</b><small>Open a song or album on any service</small></span></a>
-        <a href="{{ '/convert' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg></span><span><b>Convert a playlist file</b><small>CSV, M3U, XSPF, iTunes library and more</small></span></a>
-        <a href="{{ tp }}/compare" data-l10n="compare"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h7M4 12h7M4 18h7M15 6h5M15 12h5M15 18h5"/></svg></span><span><b>Compare two playlists</b><small>What is missing where, from two files</small></span></a>
-        <a href="{{ tp }}/duplicates" data-l10n="duplicates"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg></span><span><b>Find and remove duplicates</b><small>In a playlist file</small></span></a>
-        <a href="{{ tp }}/button" data-l10n="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M9 12h6"/></svg></span><span><b>A "Listen on any service" button</b><small>For your blog or site</small></span></a>
-        <a href="{{ tp }}/reorder" data-l10n="reorder"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M4 15l4 4 4-4M16 19V5M12 9l4-4 4 4"/></svg></span><span><b>Reorder a playlist</b><small>Sort it, or shuffle it, in a file</small></span></a>
-        <a href="{{ tp }}/text-to-playlist" data-l10n="text-to-playlist"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></span><span><b>Text to playlist</b><small>Paste a list of songs, get a file</small></span></a>
-        <a href="{{ tp }}/lidarr-list" data-l10n="lidarr-list"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span><span><b>Lidarr list from a file</b><small>The artists, by MusicBrainz id</small></span></a>
-        <a href="{{ tp }}/merge" data-l10n="merge"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v4a6 6 0 0 0 6 6M18 4v4a6 6 0 0 1-6 6M12 14v6M9 17l3 3 3-3"/></svg></span><span><b>Merge playlists</b><small>Several files into one, no duplicates</small></span></a>
-        <a href="{{ tp }}/stats" data-l10n="stats"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span><b>Playlist stats</b><small>Playing time, top artists, a card</small></span></a>
-      </div>
-      <div class="tools-strip" data-tools="it">
-        <a class="hb-feat" href="{{ '/it/hopback' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/></svg></span><span><em>Novità</em><b>Hopback: il tuo anno in musica, quando vuoi</b><small>Gratis, nel browser, dal tuo export dei dati</small></span><svg class="hb-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-        <h4>Strumenti sul sito, senza installare</h4>
-        <a href="{{ '/it/link' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg></span><span><b>Un link per ogni servizio</b><small>Apri un brano o un album su ogni servizio</small></span></a>
-        <a href="{{ '/it/convert' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg></span><span><b>Convertire un file di playlist</b><small>CSV, M3U, XSPF, libreria iTunes e altri</small></span></a>
-        <a href="{{ '/it/compare' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h7M4 12h7M4 18h7M15 6h5M15 12h5M15 18h5"/></svg></span><span><b>Confronta due playlist</b><small>Cosa manca e dove, da due file</small></span></a>
-        <a href="{{ '/it/duplicates' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg></span><span><b>Trova e togli i doppioni</b><small>In un file di playlist</small></span></a>
-        <a href="{{ '/it/button' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M9 12h6"/></svg></span><span><b>Un pulsante "Ascolta su qualsiasi servizio"</b><small>Per il tuo blog o sito</small></span></a>
-        <a href="{{ '/it/reorder' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M4 15l4 4 4-4M16 19V5M12 9l4-4 4 4"/></svg></span><span><b>Riordina una playlist</b><small>Ordinala o mescolala, in un file</small></span></a>
-        <a href="{{ '/it/text-to-playlist' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></span><span><b>Da testo a playlist</b><small>Incolla un elenco di brani, ricevi un file</small></span></a>
-        <a href="{{ '/it/lidarr-list' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span><span><b>Elenco per Lidarr da un file</b><small>Gli artisti, con l'id di MusicBrainz</small></span></a>
-        <a href="{{ '/it/merge' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v4a6 6 0 0 0 6 6M18 4v4a6 6 0 0 1-6 6M12 14v6M9 17l3 3 3-3"/></svg></span><span><b>Unisci le playlist</b><small>Più file in uno, senza doppioni</small></span></a>
-        <a href="{{ '/it/stats' | relative_url }}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span><b>Statistiche della playlist</b><small>Durata, artisti più presenti, una scheda</small></span></a>
+      <div class="tools-strip" data-lang="{{ tl }}">
+        <a class="hb-feat" href="{{ t2 }}/hopback" data-l10n="hopback"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/></svg></span><span><em>{{ m.new }}</em><b>{{ m.hb }}</b><small>{{ m.hb_s }}</small></span><svg class="hb-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        <h4>{{ m.tools }}</h4>
+        <a href="{{ t2 }}/link" data-l10n="link"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg></span><span><b>{{ m.items["link"][0] }}</b><small>{{ m.items["link"][1] }}</small></span></a>
+        <a href="{{ t2 }}/convert" data-l10n="convert"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg></span><span><b>{{ m.items["convert"][0] }}</b><small>{{ m.items["convert"][1] }}</small></span></a>
+        <a href="{{ tp }}/compare" data-l10n="compare"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h7M4 12h7M4 18h7M15 6h5M15 12h5M15 18h5"/></svg></span><span><b>{{ m.items["compare"][0] }}</b><small>{{ m.items["compare"][1] }}</small></span></a>
+        <a href="{{ tp }}/duplicates" data-l10n="duplicates"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg></span><span><b>{{ m.items["duplicates"][0] }}</b><small>{{ m.items["duplicates"][1] }}</small></span></a>
+        <a href="{{ tp }}/button" data-l10n="button"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M9 12h6"/></svg></span><span><b>{{ m.items["button"][0] }}</b><small>{{ m.items["button"][1] }}</small></span></a>
+        <a href="{{ tp }}/reorder" data-l10n="reorder"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M4 15l4 4 4-4M16 19V5M12 9l4-4 4 4"/></svg></span><span><b>{{ m.items["reorder"][0] }}</b><small>{{ m.items["reorder"][1] }}</small></span></a>
+        <a href="{{ tp }}/text-to-playlist" data-l10n="text-to-playlist"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></span><span><b>{{ m.items["text-to-playlist"][0] }}</b><small>{{ m.items["text-to-playlist"][1] }}</small></span></a>
+        <a href="{{ tp }}/lidarr-list" data-l10n="lidarr-list"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span><span><b>{{ m.items["lidarr-list"][0] }}</b><small>{{ m.items["lidarr-list"][1] }}</small></span></a>
+        <a href="{{ tp }}/merge" data-l10n="merge"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v4a6 6 0 0 0 6 6M18 4v4a6 6 0 0 1-6 6M12 14v6M9 17l3 3 3-3"/></svg></span><span><b>{{ m.items["merge"][0] }}</b><small>{{ m.items["merge"][1] }}</small></span></a>
+        <a href="{{ tp }}/stats" data-l10n="stats"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span><b>{{ m.items["stats"][0] }}</b><small>{{ m.items["stats"][1] }}</small></span></a>
       </div>
       <div class="grp" data-lang="en">
       <h4>Get Trackhop</h4>
@@ -417,7 +408,7 @@
       <a href="{{ '/guide/yai-deezer-pai-spotify' | relative_url }}">ย้ายเพลย์ลิสต์ Deezer ไป Spotify</a>
       {% include drawer-more.html l="th" %}
       </div>
-      <button type="button" class="more-en" hidden>More pages in English</button>
+      <button type="button" class="more-en" hidden>{{ m.more }}</button>
     </nav>
    </div>
   </div>
@@ -425,13 +416,13 @@
     (function () {
       var b = document.querySelector('.top .menu'), d = document.getElementById('allpages');
       if (!b || !d) return;
-      function set(open) { d.hidden = !open; b.setAttribute('aria-expanded', open); document.body.classList.toggle('drawer-open', open); }
+      function set(open) { if (open) words(); d.hidden = !open; b.setAttribute('aria-expanded', open); document.body.classList.toggle('drawer-open', open); }
       b.addEventListener('click', function () { set(d.hidden); });
       d.querySelector('.close').addEventListener('click', function () { set(false); });
       d.addEventListener('click', function (e) { if (e.target === d) set(false); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
       // Language of the menu: the one chosen here, else this page's, else the browser's; English otherwise.
-      var sel = d.querySelector('select.lang'), more = d.querySelector('.more-en');
+      var sel = d.querySelector('select.lang'), more = d.querySelector('.more-en'), strip = d.querySelector('.tools-strip'), texts = null;
       var known = ['en', 'it', 'es', 'pt', 'fr', 'de', 'pl', 'ru', 'tr', 'ja', 'ko', 'zh', 'id', 'hi', 'vi', 'uk', 'th'], saved = null;
       try { saved = localStorage.getItem('menuLang'); } catch (e) {}
       var page = (document.documentElement.lang || '').slice(0, 2), nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
@@ -448,18 +439,31 @@
         var own = d.querySelector('.grp[data-lang="' + l + '"]');
         if (own && l !== 'en') own.parentNode.insertBefore(own, own.parentNode.firstChild);
         more.hidden = l === 'en';
-        var navEl = d.querySelector('.drawer-nav');
-        Array.prototype.slice.call(d.querySelectorAll('.tools-strip')).reverse().forEach(function (t) {
-          t.hidden = t.getAttribute('data-tools') !== (l === 'it' ? 'it' : 'en');
-          navEl.insertBefore(t, navEl.firstChild);
-        });
-        // The tools that exist in every language open in the menu's language.
-        d.querySelectorAll('.tools-strip[data-tools="en"] a[data-l10n]').forEach(function (a) {
-          var tool = (a.getAttribute('data-l10n') || '').replace(/[^a-z-]/g, '');
-          a.setAttribute('href', (l === 'en' || l === 'it' ? '' : '/' + l) + '/' + tool);
+        strip.parentNode.insertBefore(strip, strip.parentNode.firstChild);
+        // The tools open in the menu's language: three of them exist in English and Italian only.
+        strip.querySelectorAll('a[data-l10n]').forEach(function (a) {
+          var tool = (a.getAttribute('data-l10n') || '').replace(/[^a-z-]/g, ''), two = /^(hopback|link|convert)$/.test(tool);
+          a.setAttribute('href', (l === 'en' || two && l !== 'it' ? '' : '/' + l) + '/' + tool);
         });
       }
-      sel.addEventListener('change', function () { try { localStorage.setItem('menuLang', sel.value); } catch (e) {} lang_(sel.value); });
+      // The menu's own words come in the page's language; another one's are fetched when the menu opens in it.
+      function words() {
+        var l = sel.value;
+        if (strip.getAttribute('data-lang') === l) return;
+        texts = texts || fetch('{{ "/assets/menu.json" | relative_url }}?v={{ site.time | date: "%s" }}').then(function (r) { return r.json(); });
+        texts.then(function (all) {
+          var t = all[l]; if (!t || sel.value !== l) return;
+          function put(el, v) { if (el) el.textContent = v; }
+          strip.setAttribute('data-lang', l);
+          put(d.querySelector('.drawer-head strong'), t.pages); put(more, t.more); put(strip.querySelector('h4'), t.tools);
+          sel.setAttribute('aria-label', t.lang); d.querySelector('.close').setAttribute('aria-label', t.close);
+          strip.querySelectorAll('a[data-l10n]').forEach(function (a) {
+            var w = t.items[a.getAttribute('data-l10n')] || [t.hb, t.hb_s];
+            put(a.querySelector('b'), w[0]); put(a.querySelector('small'), w[1]); put(a.querySelector('em'), t['new']);
+          });
+        }).catch(function () { texts = null; });
+      }
+      sel.addEventListener('change', function () { try { localStorage.setItem('menuLang', sel.value); } catch (e) {} lang_(sel.value); words(); });
       more.addEventListener('click', function () { d.querySelectorAll('.grp[data-lang="en"]').forEach(function (g) { g.hidden = false; }); more.hidden = true; });
       lang_(lang);
     })();
@@ -487,7 +491,7 @@
         ru: 'Перевести', tr: 'Çevir', ja: '翻訳', ko: '번역', zh: '翻译', nl: 'Vertalen', sv: 'Översätt', da: 'Oversæt',
         nb: 'Oversett', no: 'Oversett', fi: 'Käännä', cs: 'Přeložit', uk: 'Перекласти', el: 'Μετάφραση', ro: 'Tradu',
         hu: 'Fordítás', ar: 'ترجمة', hi: 'अनुवाद', id: 'Terjemahkan', vi: 'Dịch', th: 'แปล', he: 'תרגום' }[short];
-      if (verb) code.textContent = verb;
+      if (verb) { code.textContent = verb; code.className = 'verb'; }
       var tl = short === 'zh' ? 'zh-CN' : short;
       var host = location.hostname.replace(/-/g, '--').replace(/\./g, '-');
       a.href = 'https://' + host + '.translate.goog' + location.pathname + '?_x_tr_sl=en&_x_tr_tl=' + tl + '&_x_tr_hl=' + tl;
@@ -518,18 +522,18 @@
   </main>
   <footer class="foot">
     <div>
-      <a href="{{ '/guide/' | relative_url }}">Guide</a>
-      <a href="{{ '/privacy-policy' | relative_url }}">Privacy policy</a>
-      <a href="https://github.com/xlollx/Trackhop">Source code</a>
-      <a href="https://github.com/xlollx/Trackhop/issues">Report a problem</a>
-      <a href="https://github.com/xlollx/Trackhop/security">Security</a>
-      <a href="{{ '/press' | relative_url }}">Press kit</a>
+      <a href="{{ '/guide/' | relative_url }}">{{ m.guide }}</a>
+      <a href="{{ '/privacy-policy' | relative_url }}">{{ m.f_privacy }}</a>
+      <a href="https://github.com/xlollx/Trackhop">{{ m.f_source }}</a>
+      <a href="https://github.com/xlollx/Trackhop/issues">{{ m.f_issue }}</a>
+      <a href="https://github.com/xlollx/Trackhop/security">{{ m.f_security }}</a>
+      <a href="{{ '/press' | relative_url }}">{{ m.f_press }}</a>
       <a class="ig" href="https://www.instagram.com/trackhop.app/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a>
       <a class="ig" href="https://t.me/trackhop_app" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M2.6 11.4l17.1-6.6c.8-.3 1.5.2 1.2 1.4l-2.9 13.7c-.2 1-.8 1.2-1.6.8l-4.4-3.3-2.1 2.1c-.2.2-.4.4-.9.4l.3-4.5 8.2-7.4c.4-.3-.1-.5-.6-.2L6.8 14.2l-4.3-1.4c-.9-.3-.9-.9.1-1.4z"/></svg>Telegram</a>
     </div>
-    <p class="support">Trackhop is free, with nothing locked. If it saves you time, you can <a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener">buy me a coffee</a> (card or PayPal) or <a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener">sponsor it on GitHub</a>.</p>
+    <p class="support">{{ m.f_support | markdownify | remove: '<p>' | remove: '</p>' | strip | replace: 'href="kofi"', 'href="https://ko-fi.com/xlollx" target="_blank" rel="noopener"' | replace: 'href="github"', 'href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener"' }}</p>
     <p class="badges"><a href="https://smollaunch.com" target="_blank" rel="noopener"><img src="{{ '/assets/badges/smollaunch.svg' | relative_url }}" alt="Trackhop — Featured on Smol Launch" width="125" height="30" loading="lazy"></a> <a href="https://abacklaunch.com" target="_blank" rel="noopener"><img src="{{ '/assets/badges/abacklaunch.svg' | relative_url }}" alt="Listed on Aback Launch" width="150" height="32" loading="lazy"></a></p>
-    <p>Trackhop is free software under AGPL-3.0-only. It is not affiliated with any music service; their names are used only to indicate compatibility.</p>
+    <p>{{ m.f_legal }}</p>
   </footer>
   <script>
   (function () {
@@ -544,7 +548,7 @@
       if (typed === 'vanni') { typed = ''; go(); }
     });
     var brand = document.querySelector('.top .brand'), taps = 0, last = 0;
-    var home = '{{ "/" | relative_url }}';
+    var home = '{{ home | relative_url }}';
     if (brand) brand.addEventListener('click', function (e) {
       if (location.pathname !== home) return;
       e.preventDefault();

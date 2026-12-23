@@ -135,6 +135,30 @@ class Site(unittest.TestCase):
                     bad.append(f"{u}: {x}, there is {own}")
         self.none(bad)
 
+    def text_of(self, url):
+        name = url.lstrip("/") + ("index.html" if url.endswith("/") else ".html")
+        return (Path(SITE) / name).read_text(encoding="utf-8")
+
+    def test_the_words_around_a_page_are_in_its_language(self):
+        words = json.loads((Path(SITE) / "assets/menu.json").read_text(encoding="utf-8"))
+        flat = {lang: {**w, **{k: " | ".join(v) for k, v in w["items"].items()}} for lang, w in words.items()}
+        self.assertEqual({p.lang[:2] for p in self.indexed.values()}, set(words))
+        for lang, w in flat.items():
+            self.assertEqual(set(flat["en"]), set(w), lang)
+            # A translation left in English: a word that is the same in both (Hopback, Shop) is short.
+            self.none(f"{lang}: {k}" for k, v in w.items() if lang != "en" and k != "items" and (not v or v == flat["en"][k] and len(v) > 9))
+        bad = []
+        for u, p in self.indexed.items():
+            w, text = words[p.lang[:2]], self.text_of(u).replace("&quot;", '"').replace("&#39;", "'")
+            bad += [f"{u}: {v}" for v in (w["guide"], w["support"], w["pages"], w["hb"], w["items"]["merge"][0], w["f_issue"], w["f_legal"]) if v not in text]
+        self.none(bad)
+
+    def test_a_command_to_copy_has_no_hidden_character(self):
+        for u in (u for u, p in self.indexed.items() if u == "/" or re.fullmatch(r"/[a-z]{2}/", u)):
+            text = self.text_of(u)
+            command = re.sub(r"<[^>]*>", "", re.search(r"docker run -d.*?</code>", text, re.S).group())
+            self.assertRegex(command, r"^docker run -d -p 8080:8080 \\\n  -v trackhop-data:/data \\\n  -e SONGPORT_PASSWORD=[a-z-]+ \\\n  ghcr\.io/xlollx/trackhop$", u)
+
     def test_the_structured_data_is_json_and_claims_nothing_we_do_not_have(self):
         for u, p in self.pages.items():
             for text in p.ld:
