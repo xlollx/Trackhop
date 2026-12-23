@@ -149,6 +149,8 @@ class SyncEngine(
     private val texts: (String, Array<out Any>) -> String = { name, args -> env.text(name, *args) },
 ) {
     private val store = env.store
+    /** Another engine like this one: what a run remembers is its own, so runs side by side take one each. */
+    internal fun another() = SyncEngine(env, texts)
     private fun str(name: String, vararg args: Any): String = texts(name, args)
 
     /** Best candidate under the threshold per source track searched in this run: the review's proposals. */
@@ -273,16 +275,19 @@ class SyncEngine(
         // other half's target too, which it reads. Another device writing there (a reservation on this
         // server, or on the server this app coordinates with): this run is skipped, without an error.
         val keys = TargetLocks.keys(job, partner)
-        if (TargetLocks.busyHere(keys)) env.log("engine", "${job.name}: waiting for another sync writing to the same playlist")
-        TargetLocks.lockRun(keys)?.let { return skippedFor(job, it.holder, started, reportId) }
+        // A multi sync's own list is only read by a sync from it: its targets run together (ParallelRuns),
+        // and each waits only for a sync that writes the list. It is on this device alone: nothing to reserve elsewhere.
+        val read = if (com.xlollx.songport.shared.Nway.isHub(env, job.source)) setOfNotNull(TargetLocks.key(job.source)) else emptySet()
+        if (TargetLocks.busyHere(keys, read)) env.log("engine", "${job.name}: waiting for another sync writing to the same playlist")
+        TargetLocks.lockRun(keys, read)?.let { return skippedFor(job, it.holder, started, reportId) }
         val report = try {
             val coordinator = env.targetCoordinator
             if (coordinator == null) runChecked(job, unattended, onProgress, started, reportId)
-            else coordinator.holding(keys) { runChecked(job, unattended, onProgress, started, reportId) }
+            else coordinator.holding(keys - read) { runChecked(job, unattended, onProgress, started, reportId) }
         } catch (e: TargetBusyException) {
             return skippedFor(job, e.holder, started, reportId)
         } finally {
-            TargetLocks.unlockRun(keys)
+            TargetLocks.unlockRun(keys, read)
         }
         store.addReport(report)
         // A run towards the user's own server: its not found join the shopping list, dated today when new.
