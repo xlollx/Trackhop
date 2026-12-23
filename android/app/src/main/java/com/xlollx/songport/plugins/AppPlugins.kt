@@ -1,7 +1,11 @@
 package com.xlollx.songport.plugins
 
 import android.content.Context
+import android.os.Build
 import com.xlollx.songport.BuildConfig
+import com.xlollx.songport.community.Community
+import com.xlollx.songport.community.ReportText
+import com.xlollx.songport.data.Diagnostics
 import com.xlollx.songport.platform.AndroidEnv
 import java.io.File
 
@@ -47,10 +51,28 @@ object AppPlugins {
     suspend fun refreshList(ctx: Context, force: Boolean = false, catalog: PluginCatalog = catalog(ctx)): PluginCatalog.Snapshot {
         val s = catalog.refresh(force)
         store(ctx).reconcile(s).forEach { AndroidEnv.of(ctx.applicationContext).log("Plugins", "$it: changed by the plugin list") }
+        // With the list, once a day: whether the reports' database is open. A question to trackhop.org, with nothing about the person.
+        community(ctx).refreshStatus()
         return s
     }
 
     fun installer(): PluginInstaller = PluginInstaller(policy)
+
+    @Volatile private var community: Community? = null
+
+    /** "Report a problem" (docs-dev/community-plugin.md): there only once its plugin, built in, is added. */
+    fun community(ctx: Context): Community = community ?: synchronized(this) {
+        community ?: Community(AndroidEnv.of(ctx.applicationContext), store(ctx)).also { community = it }
+    }
+
+    /** What this phone gives to the text of a report: fixed fields, and its log's lines. The Bridge's own log is not among them. */
+    fun reportSource(ctx: Context) = ReportText.Source(
+        version = BuildConfig.VERSION_NAME,
+        product = "Trackhop ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+        build = BuildConfig.FLAVOR,
+        system = "Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}",
+        log = { Diagnostics.lines(ctx.applicationContext, System.currentTimeMillis() - ReportText.SINCE_MS) },
+    )
 
     /** At the app's start: a sync can read from the installed web plugins. Nothing is read or made until one asks, and none asks while they are switched off. */
     fun installSources(ctx: Context) {

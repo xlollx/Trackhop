@@ -44,6 +44,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.xlollx.songport.R
 import com.xlollx.songport.plugins.AppPlugins
+import com.xlollx.songport.community.Community
 import com.xlollx.songport.plugins.Capability
 import com.xlollx.songport.plugins.InstalledPlugin
 import com.xlollx.songport.plugins.PluginAuth
@@ -73,7 +74,8 @@ fun PluginsDialog(onClose: () -> Unit) {
     val catalog = remember { AppPlugins.catalog(ctx) }
     val installer = remember { AppPlugins.installer() }
     var version by remember { mutableIntStateOf(0) }
-    val installed = remember(version) { store.all() }
+    // Trackhop Community, built in, has a section of its own.
+    val installed = remember(version) { store.all().filter { it.id != Community.ID } }
     var snapshot by remember { mutableStateOf(PluginCatalog.Snapshot(emptyList(), null, null)) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -120,6 +122,7 @@ fun PluginsDialog(onClose: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
                     message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+                    CommunitySection(version, offered = remember(snapshot) { installer.community(snapshot) != null }, onAdd = { consent = installer.community(snapshot) }) { version++ }
                     if (installed.isNotEmpty()) PrefSection(stringResource(R.string.plugins24_installed), accent = JobColor.PINK) {
                         installed.forEach { p ->
                             val m = p.parsed ?: return@forEach
@@ -187,7 +190,21 @@ fun PluginsDialog(onClose: () -> Unit) {
         )
     }
 
-    consent?.let { c ->
+    consent?.takeIf { it.manifest.id == Community.ID }?.let { c ->
+        CommunityConsent(onDismiss = { consent = null }) {
+            consent = null
+            scope.launch {
+                withContext(Dispatchers.IO) {
+                    runCatching { store.install(c, setOf(Capability.REPORT)) }.onSuccess { AppPlugins.community(ctx).refreshStatus() }
+                    com.xlollx.songport.sync.Scheduler.applyPluginList(ctx)
+                }
+                address = ""; message = null; version++
+                communityChanged()
+            }
+        }
+    }
+
+    consent?.takeIf { it.manifest.id != Community.ID }?.let { c ->
         ConsentDialog(c, onDismiss = { consent = null }) { granted, key ->
             scope.launch {
                 val done = withContext(Dispatchers.IO) { runCatching { store.install(c, granted, key) }.isSuccess.also { com.xlollx.songport.sync.Scheduler.applyPluginList(ctx) } }
@@ -311,6 +328,7 @@ private fun capabilityText(ctx: android.content.Context, c: Capability, m: Plugi
     Capability.LINKS -> ctx.getString(R.string.plugins24_cap_links, m.linkSites.joinToString(", "))
     Capability.SEARCH -> ctx.getString(R.string.plugins24_cap_search)
     Capability.WRITE -> ctx.getString(R.string.plugins24_cap_write)
+    Capability.REPORT -> ctx.getString(R.string.community_can_1)
 }
 
 /** One thing an update changes, the old and the new. */

@@ -138,7 +138,7 @@ internal const val ATTRIBUTION = "Trackhop by xlollx · AGPL-3.0 · github.com/x
 
 /** The little arrow of a row that leaves the app (browser, system settings). */
 @Composable
-private fun ExternalMark() = Icon(Icons.AutoMirrored.Filled.OpenInNew, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+internal fun ExternalMark() = Icon(Icons.AutoMirrored.Filled.OpenInNew, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
 
 /** The arrow of a row that opens in place. */
 @Composable

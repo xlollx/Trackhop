@@ -88,6 +88,12 @@ object Diagnostics {
         }
     }
 
+    /** The log's own lines since [sinceMs], as they were written: for a text that cleans them itself (ReportText). */
+    fun lines(ctx: Context, sinceMs: Long): List<String> = synchronized(lock) {
+        val all = runCatching { file(ctx).readLines() }.getOrDefault(emptyList())
+        since(if (repeats > 0) all + "${fmt.format(Date())} (the line above came $repeats more times)" else all, sinceMs)
+    }
+
     /**
      * The report with the whole log since [sinceMs] (null: all of it), as a text file in the cache's
      * logs folder, for the share sheet: nothing cut, whatever its length.

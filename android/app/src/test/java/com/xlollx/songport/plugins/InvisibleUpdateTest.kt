@@ -14,6 +14,7 @@ import android.content.pm.SigningInfo
 import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
+import com.xlollx.songport.community.Community
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.net.json
@@ -268,6 +269,26 @@ class InvisibleUpdateTest {
         assertFalse(File(ctx.filesDir, "plugins").exists())
         assertTrue("no source from a plugin", Providers.pluginSourcesOffered().isEmpty())
         assertNull(Providers.byId("plugin.org.example.music"))
+    }
+
+    /** "Report a problem" is not there today, whatever a file says is installed: no button, no question to anybody, nothing written. */
+    @Test fun reportAProblemIsNowhere() {
+        val installed = File(ctx.filesDir, "plugins/installed.json").also { it.parentFile!!.mkdirs() }
+        installed.writeText("""{"plugins":[{"id":"org.trackhop.community","enabled":true}]}""")
+        start()
+        val community = Community(env, AppPlugins.store(ctx))
+        assertFalse(Community.offered)
+        assertFalse(community.active)
+        assertFalse(community.open)
+        runBlocking { community.refreshStatus() }
+        assertFalse(community.open)
+        assertTrue(community.sent().isEmpty())
+        val force = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }
+        try {
+            force.set(null, true)
+            assertFalse("even with plugins on: there is no database to send to", Community.offered)
+        } finally { force.set(null, null) }
+        assertTrue(ctx.filesDir.walk().none { it.name.contains("community") })
     }
 
     @Test fun anotherAppDeclaringItselfAPluginNeverTakesTheBridgesPlace() {

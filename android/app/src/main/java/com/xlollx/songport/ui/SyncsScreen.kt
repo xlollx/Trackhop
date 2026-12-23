@@ -196,6 +196,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Numbers
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material.icons.outlined.Delete
@@ -1201,6 +1202,9 @@ private fun JobMenuHost(
     val v2 = com.xlollx.songport.Features.v2(data.settings)
     var handOverOpen by rememberSaveable { mutableStateOf(false) }
     if (handOverOpen) HandOverDialog(job, back = onServer) { handOverOpen = false }
+    // Trackhop Community, only once its plugin is added.
+    var reportOpen by rememberSaveable { mutableStateOf(false) }
+    if (reportOpen) CommunityDialog(CommunityPage.report(job.id)) { reportOpen = false }
     content(
         listOfNotNull(
             // Several syncs at once (#68): this one ticked, the others by a tap. First and set apart (2.1.1), so
@@ -1241,6 +1245,7 @@ private fun JobMenuHost(
             // at a position typed as a number.
             // Many syncs: a position typed as a number, quicker than many taps on the arrows.
             if (data.syncs.size >= 2) MenuAction(stringResource(R.string.sync_menu_move_to), { moveToOpen = true }, icon = Icons.Outlined.Numbers) else null,
+            if (communityActive()) MenuAction(stringResource(R.string.community_report), { reportOpen = true }, icon = Icons.Outlined.BugReport) else null,
             if (sharedGroup == null) MenuAction(stringResource(R.string.delete), { confirmDelete = true }, destructive = true, icon = Icons.Outlined.Delete) else null,
         ),
     )
@@ -1663,6 +1668,11 @@ private fun JobCard(
                     Text(Notifications.summary(ctx, report), style = MaterialTheme.typography.bodySmall,
                         color = if (report.ok || report.netError != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (!report.ok && report.netError == null && !small && communityActive()) {
+                        var reportOpen by rememberSaveable { mutableStateOf(false) }
+                        TextButton(onClick = { reportOpen = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.community_report)) }
+                        if (reportOpen) CommunityDialog(CommunityPage.report(job.id)) { reportOpen = false }
+                    }
                 }
             }
             // Brani da sistemare a mano: raggiungibili appena la ricerca e' finita, anche mentre la

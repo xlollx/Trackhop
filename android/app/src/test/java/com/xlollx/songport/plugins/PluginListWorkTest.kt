@@ -18,7 +18,7 @@ class PluginListWorkTest {
     private val ctx: Application get() = RuntimeEnvironment.getApplication()
 
     private fun force(on: Boolean?) = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }.set(null, on)
-    private fun forget() = listOf("store", "web", "sources").forEach { AppPlugins::class.java.getDeclaredField(it).apply { isAccessible = true }.set(null, null) }
+    private fun forget() = listOf("store", "web", "sources", "community").forEach { AppPlugins::class.java.getDeclaredField(it).apply { isAccessible = true }.set(null, null) }
 
     @After fun tearDown() { force(null); forget() }
 

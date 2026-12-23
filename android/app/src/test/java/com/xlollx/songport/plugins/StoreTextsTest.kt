@@ -26,7 +26,7 @@ class StoreTextsTest {
 
     private fun store(language: String) = strings(File("src/main/res/$language/strings.xml")) + strings(File("src/storeCommon/res/$language/strings.xml"))
 
-    private fun ofPlugins(name: String) = name.startsWith("plugins24_") || name.startsWith("onboarding_plugins_")
+    private fun ofPlugins(name: String) = name.startsWith("plugins24_") || name.startsWith("onboarding_plugins_") || name.startsWith("community_")
 
     @Test fun everyLanguageIsLookedAt() {
         assertEquals(languages.sorted(), File("src/main/res").listFiles { f -> f.name.startsWith("values") && File(f, "strings.xml").isFile }!!.map { it.name }.sorted())
@@ -35,7 +35,7 @@ class StoreTextsTest {
 
     @Test fun thePluginTextsNameNoOtherAppAndNoService() {
         val words = listOf("Bridge", "APK", "app plugin", "plugin app", "YouTube", "Amazon", "SoundCloud", "Deezer", "Spotify", "Apple", "Qobuz", "Anghami", "Gaana", "Audiomack", "LiveOne", "GitHub", "F-Droid", "install it", "store build")
-        assertTrue(store("values").keys.count(::ofPlugins) > 40)
+        assertTrue(store("values").keys.count(::ofPlugins) > 140)
         for (language in languages) for ((name, text) in store(language)) if (ofPlugins(name)) {
             for (word in words) assertFalse("$language $name: $word", text.contains(word, ignoreCase = true))
         }
