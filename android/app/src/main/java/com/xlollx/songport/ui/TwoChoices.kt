@@ -1,0 +1,77 @@
+package com.xlollx.songport.ui
+
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** Material's segment: its margins on both sides, and the tick of the chosen one with the space after it. */
+private val SEGMENT_MARGINS = 24.dp
+private val SEGMENT_TICK = 26.dp
+
+/** How two choices sit side by side: the tick kept or not, the label's [room], the segments' [height]; [whole]: one line each, no word cut. */
+internal class ChoiceFit(val tick: Boolean, val room: Dp, val height: Dp, val whole: Boolean)
+
+/**
+ * [labels] in the halves of a control [width] wide. Material draws the tick over the margins when the label
+ * fills its half, so the label is held to what the tick leaves; where a single word is longer than that, the
+ * tick goes (the chosen half is filled all the same).
+ */
+internal fun TextMeasurer.fitChoices(labels: List<String>, width: Dp, style: TextStyle, density: Density): ChoiceFit = with(density) {
+    val half = width / 2 - SEGMENT_MARGINS
+    val longestWord = labels.maxOf { l -> l.split(' ').maxOf { measure(it, style, softWrap = false).size.width } }
+    val tick = longestWord <= (half - SEGMENT_TICK).roundToPx()
+    val room = (if (tick) half - SEGMENT_TICK else half).coerceAtLeast(1.dp)
+    val laid = labels.map { measure(it, style, maxLines = 2, constraints = Constraints(maxWidth = room.roundToPx())) }
+    // Both halves as tall as the taller.
+    ChoiceFit(tick, room, laid.maxOf { it.size.height }.toDp() + 16.dp, tick && laid.all { it.lineCount == 1 })
+}
+
+/**
+ * One of two, as the two halves of a control: a label too long for its half goes on two lines, never cut
+ * nor over the tick, and both halves keep the same height.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun TwoChoices(
+    first: String, second: String, secondChosen: Boolean, onChoose: (second: Boolean) -> Unit,
+    modifier: Modifier = Modifier, enabled: Boolean = true, firstModifier: Modifier = Modifier, secondModifier: Modifier = Modifier,
+) {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val fit = remember(first, second, maxWidth, style, density) { measurer.fitChoices(listOf(first, second), maxWidth, style, density) }
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            listOf(first to firstModifier, second to secondModifier).forEachIndexed { i, (label, own) ->
+                val on = secondChosen == (i == 1)
+                SegmentedButton(
+                    selected = on, onClick = { onChoose(i == 1) }, enabled = enabled, shape = SegmentedButtonDefaults.itemShape(i, 2),
+                    icon = { if (fit.tick) SegmentedButtonDefaults.Icon(on) },
+                    modifier = own.heightIn(min = fit.height),
+                ) {
+                    Text(label, Modifier.widthIn(max = fit.room), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}

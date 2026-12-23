@@ -1,10 +1,20 @@
 package com.xlollx.songport.flows
 
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -12,6 +22,9 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.shared.Nway
+import com.xlollx.songport.ui.AppTheme
+import com.xlollx.songport.ui.ThemeStyle
+import com.xlollx.songport.ui.TwoChoices
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -83,5 +96,79 @@ class LabelsFitFlowTest : FlowTest() {
             snapshot("filters-360-$tag")
         }
         assertTrue("Cut-off labels at 360 dp:\n" + problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    /** The Syncs tab with its three buttons beside its name: the name whole, there and in the bottom bar, in every style. */
+    @Test
+    fun theSyncsTabsNameReadsWholeInEveryLanguage() {
+        store.update { d ->
+            d.copy(jobs = d.jobs + listOf("Chill", "Gym").map { SyncJob(it, it, PlaylistRef("spotify", FakeWorld.SPOTIFY_CHILL, "Chill Evening"), PlaylistRef("deezer", "d-$it", it)) })
+        }
+        store.flush()
+        narrow()
+        val problems = ArrayList<String>()
+        for (tag in languages) for (style in if (tag in listOf("tr", "ru")) ThemeStyle.all.map { it.key } else listOf(ThemeStyle.default.key)) {
+            store.updateSettings { it.copy(themeStyle = style) }
+            setLocale(tag)
+            launch(tabIntent(MainActivity.TAB_SYNCS))
+            waitListed("Chill")
+            waitText(s(R.string.sync_all))
+            problems += cut("$tag, $style", s(R.string.tab_syncs))
+            snapshot("title-360-$tag-$style")
+        }
+        assertTrue("Cut-off names at 360 dp:\n" + problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    /** The app's choices of one in two, in the narrowest place they have: no label cut, no word broken, both halves as tall. */
+    @Test
+    fun theChoicesOfTwoReadWholeInEveryLanguage() {
+        narrow()
+        val pairs = listOf(
+            R.string.sched_saved_tab to R.string.sched_by_hand_tab, R.string.alerts_daily to R.string.alerts_weekly,
+            R.string.listened_mode_finished to R.string.listened_mode_started, R.string.collection_all to R.string.collection_pick,
+            R.string.tools_make_before to R.string.tools_make_after, R.string.artists_mode_top to R.string.artists_choose,
+            R.string.nway_one_target to R.string.nway_several_targets, R.string.to_fix_by_sync to R.string.to_fix_by_service,
+        )
+        val problems = ArrayList<String>()
+        for (tag in languages) {
+            setLocale(tag)
+            val a = launch(tabIntent(MainActivity.TAB_SYNCS))
+            a.runOnUiThread {
+                a.setContent {
+                    AppTheme {
+                        Column(Modifier.fillMaxSize().padding(top = 60.dp).width(300.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            pairs.forEachIndexed { i, (one, two) ->
+                                TwoChoices(
+                                    a.getString(one), a.getString(two), secondChosen = i % 2 == 1, onChoose = {},
+                                    firstModifier = Modifier.testTag("one$i"), secondModifier = Modifier.testTag("two$i"),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            compose.waitForIdle()
+            pairs.forEachIndexed { i, (one, two) ->
+                for (label in listOf(one, two)) problems += broken(tag, a.getString(label))
+                val (h1, h2) = listOf("one$i", "two$i").map { compose.onNodeWithTag(it, useUnmergedTree = true).fetchSemanticsNode().size.height }
+                if (h1 != h2) problems += "$tag: the halves of \"${a.getString(one)}\" are $h1 and $h2 px tall"
+            }
+            snapshot("choices-360-$tag")
+        }
+        assertTrue("Choices that do not fit at 360 dp:\n" + problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    /** What is wrong with [label] where two lines are allowed: cut, or a word broken over them. */
+    private fun broken(tag: String, label: String): List<String> {
+        val nodes = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true).fetchSemanticsNodes()
+            .filter { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text == label } == true }
+        if (nodes.isEmpty()) return listOf("$tag: \"$label\" not on screen")
+        return nodes.mapNotNull { n ->
+            val results = ArrayList<TextLayoutResult>()
+            n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+            val r = results.first()
+            val split = r.lineCount > 1 && ' ' in label && label[r.getLineEnd(0) - 1] != ' ' && label.getOrNull(r.getLineEnd(0)) != ' '
+            if (r.isLineEllipsized(r.lineCount - 1) || r.hasVisualOverflow || split) "$tag: \"$label\" on ${r.lineCount} lines, cut ${r.hasVisualOverflow}, a word broken $split" else null
+        }
     }
 }
