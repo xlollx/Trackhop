@@ -6,6 +6,7 @@ import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.SharedGroup
+import com.xlollx.songport.sync.ParallelRuns
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.sync.SyncLog
 import com.xlollx.songport.sync.SyncState
@@ -65,7 +66,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         scope.launch {
             var began = false
             try {
-                slots.withPermit { began = true; run(job, scheduled, confirmRemovals && !scheduled) }
+                slots.withPermit { began = true; ParallelRuns.noted(job) { run(job, scheduled, confirmRemovals && !scheduled) } }
             } finally {
                 // Cancelled while it waited for its turn (the person's engine stopped): not a restart's doing.
                 if (!began) env.marks.end(RunMarks.SYNC, job.id)
@@ -153,8 +154,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
 
     /**
      * Runs the multi sync [group] as one batch, as the app's "Sync now" does (its worker's batch): its
-     * syncs one after the other in the group's order ([Nway.order]: every main member's changes into
-     * the group's list first, then the list into every playlist), each read again before it runs. By
+     * syncs in the group's order ([Nway.order]: every main member's changes into the group's list
+     * first, then the list into every playlist, these side by side: [ParallelRuns]), each read again before it runs. By
      * hand ([scheduled] false) a paused group runs whole; by its schedule only its syncs that are on.
      * Answers false when it already runs or has nothing to run.
      */
@@ -169,9 +170,10 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         scope.launch {
             var stopped = true
             try {
-                // One slot for the whole run: the group's syncs never run side by side, nor two groups' too many at once.
+                // One slot for the whole run, however many of its syncs are at work: the others join only while
+                // few run in all (ParallelRuns), and never keep another sync or group waiting for its slot.
                 slots.withPermit {
-                    for (j in order) {
+                    ParallelRuns.run(order) { j ->
                         // Read again: an earlier sync of this run may have written to it (its pair's other half); one deleted meanwhile is skipped.
                         val job = env.store.job(j.id)
                         // Checked and marked under the lock [start] holds: a sync started on its own meanwhile is not run twice at once.
@@ -184,7 +186,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                         }
                         if (skipped != null || job == null) {
                             SyncState.batchDone(batchId, j.id, SyncState.JobResult(skipped = skipped))
-                            continue
+                            return@run
                         }
                         if (!scheduled) env.marks.begin(RunMarks.SYNC, job.id, job.name, "/multi/${group.id}")
                         val report = run(job, scheduled)
@@ -326,7 +328,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             val grouped = Nway.memberJobIds(env.store.data)
             env.store.data.jobs.forEach { job -> guarded(job.name) { if (job.id !in grouped && isDue(job, now) && !isRunning(job.id)) begin(job) } }
         }
-        // Each multi sync due: as one batch, its syncs one after the other (the app's group run).
+        // Each multi sync due: as one batch (the app's group run).
         guarded("multi syncs") { dueGroups(now).forEach { g -> guarded(g.name) { beginGroup(g) } } }
         // "Also save to a folder": once at startup (the folder may have been changed or emptied while stopped).
         if (wantedFolderAtStart.compareAndSet(false, true)) guarded("wanted folder") { WantedFolderServer.run(env) }

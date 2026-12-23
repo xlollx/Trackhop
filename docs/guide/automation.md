@@ -19,7 +19,7 @@ Send a *broadcast intent* (in Tasker: Task › System › Send Intent, target *B
 |---|---|---|
 | `com.xlollx.songport.action.RUN_ALL` | none | Runs every sync |
 | `com.xlollx.songport.action.RUN` | `sync` = the sync's name (any case) or its id | Runs that sync |
-| `com.xlollx.songport.action.RUN` | `group` = the name (any case) or id of a multi sync | Runs that multi sync: its syncs that are turned on, one after the other, as one run. A name that is no sync's but a multi sync's works in `sync` too |
+| `com.xlollx.songport.action.RUN` | `group` = the name (any case) or id of a multi sync | Runs that multi sync: its syncs that are turned on, as one run. A name that is no sync's but a multi sync's works in `sync` too |
 | `com.xlollx.songport.action.RUN` | `tag` = `genre=metal` (or a key alone, `gym`) and/or `label` = a label's name | Runs the syncs with that tag or label that are turned on |
 
 A command sent while automation is off is ignored, and the log says so (Settings › Advanced › Sync log › Export log).

@@ -17,6 +17,7 @@ import com.xlollx.songport.shared.SharedProvider
 import com.xlollx.songport.sync.HandOver
 import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.ServerSyncs
+import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.Timing
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -74,7 +75,12 @@ class MultiSyncWebTest {
         override fun disconnect(ctx: Env) {}
         override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, id, t.size) } }
         override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(playlistId, playlistId)
-        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = synchronized(lists) { lists[playlistId]?.toList() } ?: throw IllegalStateException("no playlist $playlistId")
+        /** A playlist listed only once its latch is open: a slow service. */
+        val gate = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+            gate[playlistId]?.await(20, java.util.concurrent.TimeUnit.SECONDS)
+            return synchronized(lists) { lists[playlistId]?.toList() } ?: throw IllegalStateException("no playlist $playlistId")
+        }
         override suspend fun search(ctx: Env, track: Track): List<Track> = catalogue.filter { Matcher.normalizeTitle(it.title) == Matcher.normalizeTitle(track.title) }
         override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist { synchronized(lists) { lists[name] = ArrayList() }; return Playlist(name, name, 0) }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists.getOrPut(playlistId) { ArrayList() } += tracks }; synchronized(log) { log += "$serviceId+${tracks.size}" } }
@@ -300,15 +306,61 @@ class MultiSyncWebTest {
         val before = env.store.data.reports.map { it.id }.toSet()
         assertEquals(303, post("/multi/${g.id}/run", "").statusCode())
         waitRun(g.id)
-        // The reports, newest first: read backwards, the order they ran in.
+        // The reports, newest first: read backwards, the order they ended in.
         val ran = env.store.data.reports.filter { it.id !in before }.reversed().map { it.jobId }
-        assertEquals(order, ran)
-        // Every two-way playlist's sync into the group's list first, then the list into every playlist.
-        val ups = members().mapNotNull { it.up?.id }.toSet()
-        assertTrue(ran.take(ups.size).toSet() == ups)
+        assertEquals(order.sorted(), ran.sorted())
+        // Every two-way playlist's sync into the group's list first, in their order, then the list into every playlist (side by side).
+        val ups = members().mapNotNull { it.up?.id }
+        assertEquals(ups, ran.take(ups.size))
         // Through the API too.
         assertEquals(202, api("POST", "multi/${g.id}/run").statusCode())
         waitRun(g.id)
+    }
+
+    private fun waitUntil(what: String, cond: () -> Boolean) {
+        val until = System.currentTimeMillis() + 15_000
+        while (!cond()) { assertTrue("waited for: $what", System.currentTimeMillis() < until); Thread.sleep(20) }
+    }
+
+    /** Several targets at work at once: the pages and the API say all of them, another sync finds its place, and Stop reaches each. */
+    @Test fun targetsRunSideBySideAndEverythingSaysSo() {
+        val g = createFromForm()
+        fd.lists["dmix"] = ArrayList(); fd.lists["alone"] = ArrayList()
+        post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact")
+        val down = members().associate { it.playlist.provider to it.down.id }
+        val gate = java.util.concurrent.CountDownLatch(1)
+        try {
+            // fb and fd answer when told to; the source and fc at once.
+            fb.gate["Mix"] = gate; fd.gate["dmix"] = gate
+            assertEquals(303, post("/multi/${g.id}/run", "").statusCode())
+            waitUntil("only the two slow ones left, at work together") { runner.groupBatch(g.id)?.left?.toSet() == setOf(down["fb"], down["fd"]) && down["fd"]!! in SyncState.running.value }
+            val page = get("/multi/${g.id}").body()
+            assertEquals(page, 2, Regex("data-phase=\"now\"").findAll(page).count())
+            assertTrue(page, page.contains("Syncing FB, FD · 3 of 4"))
+            assertEquals(listOf("now", "done", "now"), api("GET", "multi/${g.id}").obj()["targets"]!!.jsonArray.map { it.jsonObject["phase"]!!.jsonPrimitive.content })
+            // A sync by itself has its place at once: the group holds one, whatever it runs.
+            env.store.upsertJob(SyncJob("classic", "Classic", PlaylistRef("fa", "mix", "mix"), PlaylistRef("fd", "alone", "alone")))
+            runner.start(env.store.job("classic")!!)
+            waitUntil("the classic sync through") { fd.titles("alone") == (1..11).toList() }
+            assertTrue(runner.isGroupRunning(g.id))
+            assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
+        } finally { gate.countDown() }
+        waitRun(g.id)
+        for (id in listOf(down["fb"], down["fd"])) assertEquals("both stopped", "sync_stopped", env.store.data.reports.first { it.jobId == id }.error)
+    }
+
+    /** Two multi syncs asked at once, on the same services: both end, whole. */
+    @Test fun twoGroupsAtOnceBothEnd() {
+        val g = createFromForm()
+        fd.lists["dmix"] = ArrayList(); fb.lists["b2"] = ArrayList(); fc.lists["c2"] = ArrayList(); fa.lists["a2"] = mutableListOf(fa.song(12))
+        val other = NwayEdit.create(env, NwayEdit.Draft("Other", NwayEdit.Item("fa", "a2", "a2"), listOf(
+            NwayEdit.Item("fb", "b2", "b2", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "c2", "c2", mode = NwayEdit.Mode.TWO_WAY), NwayEdit.Item("fd", "dmix", "dmix", mode = NwayEdit.Mode.KEEP))))
+        synchronized(fa.lists) { fa.lists["mix"]!! += fa.song(12) }
+        assertTrue(runner.startGroup(g))
+        assertTrue(runner.startGroup(other))
+        waitRun(g.id); waitRun(other.id)
+        assertEquals((1..12).toList(), fb.titles("Mix"))
+        for ((s, l) in listOf(fb to "b2", fc to "c2", fd to "dmix")) assertEquals(l, listOf(12), s.titles(l))
     }
 
     @Test fun theAddedAndRemovedListsAreOneRowPerSong() {
@@ -342,7 +394,7 @@ class MultiSyncWebTest {
         groups.clear()
         runner.tick(later, begin = {}, beginGroup = { groups += it.id })
         assertTrue(groups.isEmpty())
-        // The real start: its syncs one after the other, the ones that are on.
+        // The real start: its syncs that are on.
         env.store.update { d -> d.copy(jobs = d.jobs.map { if (SharedGroups.sharedSide(it) == g.id) it.copy(enabled = true) else it }) }
         val before = env.store.data.reports.size
         assertTrue(runner.startGroup(g, scheduled = true))

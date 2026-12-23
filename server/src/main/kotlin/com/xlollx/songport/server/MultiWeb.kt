@@ -229,10 +229,10 @@ private fun Web.route(members: List<Nway.Member>): String {
     return "${h(memberName(src))}: ${h(src.playlist.playlistName)} → " + members.drop(1).joinToString(", ") { h(memberName(it)) }
 }
 
-/** The run state in words: "Syncing Deezer · 2 of 4", or the last run's failure, or nothing. */
+/** The run state in words: "Syncing Deezer, TIDAL · 2 of 4", or the last run's failure, or nothing. */
 private fun Web.runLine(run: NwayRun.State?): String? {
     run ?: return null
-    val now = run.now?.let { memberName(it.member) }
+    val now = run.atWork.joinToString(", ") { memberName(it.member) }.ifEmpty { null }
     return when {
         now != null && run.place > 0 -> "Syncing ${h(now)} · ${run.place} of ${run.total}"
         now != null -> "Syncing ${h(now)}"
