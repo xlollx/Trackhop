@@ -1,0 +1,49 @@
+name: iPhone (trial)
+
+# The engine's own tests on an iPhone simulator, from the separate build in ios/ (branch ios-alpha for now).
+# No app, no .ipa and nothing published: it answers whether the engine WORKS with Apple's libraries,
+# which a Linux machine can only compile against. No secrets, read-only.
+#
+# Started by hand only, on the branch that has ios/: a push starts nothing. The file is on main because GitHub
+# lets a workflow be started by hand only once it is there.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    # Not macos-latest: the image and its Xcode change under us, and each Kotlin goes with one Xcode.
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      # The Xcode Kotlin 2.4.20-2.4.21 is made for (kotlinlang.org, multiplatform compatibility guide).
+      - name: Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.4.1.app
+          xcodebuild -version
+          xcrun simctl list devices available
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - name: The engine's tests on the simulator
+        working-directory: ios
+        run: ./gradlew iosSimulatorArm64Test --continue
+      - name: The iPhone's library
+        if: ${{ !cancelled() }}
+        working-directory: ios
+        run: ./gradlew compileKotlinIosArm64
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ios-tests
+          path: ios/build/reports/tests/
+          if-no-files-found: warn

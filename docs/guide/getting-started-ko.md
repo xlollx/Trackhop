@@ -27,7 +27,7 @@ Android 8.0 이상이 필요합니다.
 - **간편 경로**(Spotify, Apple Music, YouTube Music, Amazon Music, Deezer, SoundCloud 등): 브라우저에서처럼 앱 안에 열린 서비스 자체 페이지에 로그인합니다. 따로 만들어 둘 것은 없습니다. 공식 인터페이스가 아니므로 사이트가 바뀌면 작동하지 않을 수 있습니다(첫 로그인 전에 앱이 이를 안내합니다).
   YouTube Music에서 플레이리스트가 브랜드 계정(별도 채널)에 있다면, 로그인한 뒤 계정 페이지의 커넥터 메뉴에서 *YouTube Music 채널*을 열어 해당 채널을 선택하세요.
   Deezer **Family** 요금제에서는 로그인 직후 앱이 사용할 프로필을 묻습니다. 나중에 바꾸려면 같은 메뉴의 *Deezer 프로필*을 사용하세요.
-- **공식 경로**(Spotify, YouTube Music, TIDAL, Apple Music): 본인 명의의 물론 개발자 키를 직접 만드는 방식입니다. 앱이 몇 분 안에 끝낼 수 있도록 단계별로 안내합니다(YouTube는 클릭할 순서와 Google 오류별 해결법까지 [이 가이드](youtube-google-key)에 자세히 담았습니다). Google 키를 긴 절차로 만들었다면 *Google Auth Platform › Audience › Test users*에 본인 Gmail을 추가하세요. 그렇지 않으면 Google이 "Access blocked: has not completed the Google verification process"라고 응답합니다. Google의 Personal 모드에서는 테스트 사용자가 필요 없습니다.
+- **공식 경로**(Spotify, YouTube Music, TIDAL, Apple Music): 본인 명의의 무료 개발자 키를 직접 만드는 방식입니다. 단, Spotify는 Premium 계정에만 키를 내주고, Apple Music에는 Apple의 유료 개발자 프로그램이 필요합니다. 앱이 몇 분 안에 끝낼 수 있도록 단계별로 안내합니다(YouTube는 클릭할 순서와 Google 오류별 해결법까지 [이 가이드](youtube-google-key)에 자세히 담았습니다). Google 키를 긴 절차로 만들었다면 *Google Auth Platform › Audience › Test users*에 본인 Gmail을 추가하세요. 그렇지 않으면 Google이 "Access blocked: has not completed the Google verification process"라고 응답합니다. Google의 Personal 모드에서는 테스트 사용자가 필요 없습니다.
   Trackhop에는 자체 Deezer 앱이 없고 Deezer도 더 이상 새 앱을 받지 않으므로, 공식 경로는 이미 본인의 앱 ID를 가진 사람에게만 제공됩니다(자세한 내용은 앱의 *Deezer가 없는 이유는?*에서 설명합니다).
 
 개인 서버(Navidrome/Subsonic, Jellyfin, Emby, Plex)는 서버 주소와 로그인 정보만 있으면 됩니다.
@@ -39,7 +39,7 @@ Android 8.0 이상이 필요합니다.
 
 **처음부터 다시**: 웹 로그인에서는 이전 계정(예: Google로 로그인한 계정)이 기억되어 곧바로 그 계정으로 로그인될 수 있습니다. 커넥터가 연결되지 않은 상태로 보여도 커넥터의 *⋮ → 처음부터 다시*를 선택하면 로그아웃하고 Trackhop이 그 사이트에 대해 보관한 정보를 지웁니다. 그런 다음 다시 연결하세요. 서비스의 계정 자체는 건드리지 않습니다.
 
-**Last.fm**: 사용자 이름만으로 좋아한 트랙을 읽을 수 있습니다. 비밀번호도 입력하면 *좋아한 트랙*을 대상으로 사용할 수 있어, 다른 서비스에서 좋아요 표시한 곡을 동기화하면 Last.fm에서도 같은 트랙에 좋아요가 표시됩니다(비밀번호는 세션을 받을 때 한 번만 사용하고 저장하지 않습니다). 앱에 자체 Last.fm 키가 없는 경우에는 로그인할 때 API 키와 shared secret을 입력해야 하며, Last.fm에서 이를 만드는 버튼이 제공됩니다.
+**Last.fm**: 2026년 12월부터 Last.fm API 키는 키를 만든 계정에 **Last.fm Pro**가 있는 동안에만 작동합니다. GitHub·F-Droid 빌드와 Desktop, Docker는 키 없이 사용자 이름만으로 공개 프로필을 읽을 수 있습니다. Google Play, AppGallery, Microsoft Store 버전에는 Pro 계정의 API 키(와 shared secret)가 필요합니다. 그 키에 비밀번호까지 입력하면 *좋아한 트랙*을 대상으로도 사용할 수 있습니다(비밀번호는 세션을 받을 때 한 번만 사용하고 저장하지 않습니다). 키가 없어도 GitHub·F-Droid 빌드와 Desktop, Docker에서는 last.fm 웹사이트에 로그인해 똑같이 할 수 있습니다(비공식 방식이며, Desktop과 Docker에서는 브라우저의 쿠키를 붙여넣습니다).
 
 **한 서비스에 계정 여러 개 사용하기**: 같은 서비스를 다시 추가하고(*계정 → 커넥터 추가*) 각각 이름을 붙이면 됩니다. 예를 들어 Spotify 계정 두 개나 Jellyfin 서버 두 개를 추가할 수 있습니다. 같은 스트리밍 서비스의 두 계정 사이에서는 곡을 검색하지 않고 그대로 복사하며, 개인 서버 두 대 사이에서는 평소처럼 곡을 대조합니다. 데스크톱과 Docker에서는 *서비스* 페이지의 *다른 계정 추가*에서 같은 작업을 할 수 있습니다.
 

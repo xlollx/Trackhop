@@ -17,7 +17,7 @@ hopback_ld: faq
 ## 生成 Hopback 的两种方式
 
 - **在浏览器中**：打开 [trackhop.org/hopback](/hopback)，选择 Spotify、Apple Music 或 YouTube Music 的数据导出文件，或输入你的 ListenBrainz 用户名。页面为英文，文件由你自己的浏览器读取。
-- **在 Android 版 [Trackhop 应用](/zh/)中**：打开 **发现** 标签页，点按 **Hopback**。如果服务知道你的收听记录，就用收听记录生成，否则用你的歌单和喜欢的歌曲，支持 Spotify、Apple Music、YouTube Music、TIDAL、Deezer、你自己的服务器等。每次生成的 Hopback 都会保存，方便对比。Trackhop Desktop 和 Docker 中也有。
+- **在 Android 版 [Trackhop 应用](/zh/)中**：打开 **发现** 标签页，点按 **Hopback**。如果服务知道你的收听记录，就用收听记录生成，否则用你的歌单和喜欢的歌曲，支持 Spotify、Apple Music、YouTube Music、TIDAL、Deezer、你自己的服务器等。每次生成的 Hopback 都会保存，方便对比。Trackhop Desktop 和 Docker 中也有。Google Play 和 AppGallery 版本只能通过官方方式连接各服务：有些需要你自己的密钥，有些则无法使用（[该选哪个版本？](versions)，英文）。
 
 ## 你会看到
 
