@@ -1,7 +1,10 @@
 package com.xlollx.songport.flows
 
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -29,6 +32,14 @@ class TimeMachineRulesFlowTest : FlowTest() {
     private val day = 86_400_000L
 
     @After fun dropHistory() { PlaylistHistory.clear(env) }
+
+    /** The question is on screen (its words may be on the page behind it too): its [button]. */
+    private fun answer(button: String, picture: String? = null) {
+        waitFor("the question's \"$button\"") { compose.onAllNodes(hasClickAction() and hasText(button) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForIdle()
+        picture?.let { snapshot(it) }
+        clickInDialog(button)
+    }
 
     private fun openTool(title: Int, theme: String = "LIGHT") {
         store.update { it.copy(settings = it.settings.copy(themeMode = theme)) }
@@ -70,14 +81,16 @@ class TimeMachineRulesFlowTest : FlowTest() {
         waitText(s(R.string.time_machine_missing) + " (2)", ms = 30_000)
         click(s(R.string.time_machine_missing) + " (2)")
         // Asked first, with what it does.
-        waitText(s(R.string.time_machine_missing_note))
-        clickInDialog(s(R.string.dest_restore_action))
+        answer(s(R.string.dest_restore_action), "time-machine-4-question-light")
         waitFor("the two songs back", 30_000) { FakeWorld.playlist("spotify", "Road Trip")!!.tracks.size == 10 }
         assertEquals(FakeWorld.songs("spotify", 0 until 10).map { it.id }, FakeWorld.playlist("spotify", "Road Trip")!!.tracks.map { it.id })
         waitText(s(R.string.time_machine_same), ms = 30_000)
         // Back leaves the version, then the playlist, then the tool.
         back(); waitText(s(R.string.time_machine_forget))
-        back(); waitText(s(R.string.time_machine_keep))
+        click(s(R.string.time_machine_forget))
+        answer(s(R.string.delete))
+        waitText(s(R.string.time_machine_keep))
+        waitFor("Road Trip's versions gone") { PlaylistHistory.all(env).none { it.name == "Road Trip" } }
         back(); waitText(s(R.string.tools_transfer_title))
     }
 
@@ -129,11 +142,11 @@ class TimeMachineRulesFlowTest : FlowTest() {
         compose.onNode(hasSetTextAction() and hasText(s(R.string.editor_name))).performTextReplacement("Mine")
         back()
         waitText(s(R.string.discard_changes_title))
-        clickInDialog(s(R.string.discard_changes_keep))
+        answer(s(R.string.discard_changes_keep))
         waitText("Mine")
         back()
         waitText(s(R.string.discard_changes_title))
-        clickInDialog(s(R.string.discard_changes_discard))
+        answer(s(R.string.discard_changes_discard))
         waitText(s(R.string.rules_none))
         assertTrue(RulesProvider.lists(env).isEmpty())
     }
