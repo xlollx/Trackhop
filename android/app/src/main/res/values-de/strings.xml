@@ -5110,4 +5110,6 @@
     <string name="web_headers_again">Zusätzliche Header, die du hattest: %1$s. Ihre Werte werden hier nicht aufbewahrt: Gib sie noch einmal ein.</string>
     <string name="web_spotify_localhost">Spotify lehnt die Adresse localhost ab, daher kommt die Anmeldung zu %1$s zurück: Öffne Trackhop dort und verbinde dann.</string>
     <string name="web_session_ended">%1$s: Der Dienst hat die Sitzung beendet. Die Syncs damit schlagen fehl, bis du dich wieder anmeldest.</string>
+    <string name="web_server_no_answer">Unter %1$s antwortet kein Server. Prüfe die Adresse und den Port und ob der Server läuft.</string>
+    <string name="web_server_localhost_docker">Unter %1$s antwortet kein Server. In Docker ist localhost der Container von Trackhop selbst: Gib die Adresse deines Computers im Netzwerk ein, zum Beispiel http://192.168.1.10:4533, oder den Namen des Containers mit dem Server.</string>
 </resources>

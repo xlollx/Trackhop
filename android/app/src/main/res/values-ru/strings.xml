@@ -5430,4 +5430,6 @@
     <string name="web_headers_again">Дополнительные заголовки, которые были: %1$s. Их значения здесь не хранятся: введите их снова.</string>
     <string name="web_spotify_localhost">Spotify не принимает адрес localhost, поэтому вход возвращается на %1$s: откройте Trackhop по этому адресу и подключите.</string>
     <string name="web_session_ended">%1$s: сервис завершил сеанс. Его синхронизации не будут работать, пока вы не войдёте снова.</string>
+    <string name="web_server_no_answer">По адресу %1$s сервер не отвечает. Проверьте адрес и порт и включён ли сервер.</string>
+    <string name="web_server_localhost_docker">По адресу %1$s сервер не отвечает. В Docker localhost — это контейнер самого Trackhop: укажите адрес компьютера в сети, например http://192.168.1.10:4533, или имя контейнера сервера.</string>
 </resources>

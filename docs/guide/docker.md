@@ -436,6 +436,17 @@ The extra accounts and their names are part of the set-up: *Tools › Backup & r
 is the one to use in the other calls. A data folder from an older version reads as it did.
 With [several people](#several-people-on-one-server), each person's accounts are their own.
 
+### A music server on the same computer
+
+Inside the container `localhost` is the container itself, not your computer. For a Navidrome, Jellyfin, Emby or Plex
+that runs beside Trackhop write:
+
+- the address your computer has on the network, such as `http://192.168.1.10:4533`; or
+- the name of its container, such as `http://navidrome:4533`, when the two are in the same compose file or on the same
+  Docker network.
+
+Trackhop Desktop is not in a container: there `http://localhost:4533` works.
+
 ### Jellyfin Quick Connect
 
 Jellyfin behind single sign-on, or a user without a Jellyfin password: on the Jellyfin service's

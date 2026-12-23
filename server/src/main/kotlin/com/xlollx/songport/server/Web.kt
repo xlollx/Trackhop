@@ -845,7 +845,7 @@ $removals"""
                             else provider.login(env, r.form["url"].orEmpty(), r.form["user"].orEmpty(), r.form["secret"].orEmpty())
                         }
                     }
-                    result.exceptionOrNull()?.let { return signInAgain(r.ex, provider, it.message ?: it.javaClass.simpleName, SignInDraft.of(r.form)) }
+                    result.exceptionOrNull()?.let { return signInAgain(r.ex, provider, signInError(r.form, it), SignInDraft.of(r.form)) }
                     env.log("auth", "${provider.id} connected")
                     return redirect(r.ex, "$back?ok=${q("Connected.")}")
                 }

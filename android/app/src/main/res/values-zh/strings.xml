@@ -4956,4 +4956,6 @@
     <string name="web_headers_again">之前设置的额外标头：%1$s。它们的值不会保存在这里：请重新输入。</string>
     <string name="web_spotify_localhost">Spotify 不接受 localhost 地址，因此登录会返回到 %1$s：请在该地址打开 Trackhop，然后再连接。</string>
     <string name="web_session_ended">%1$s：该服务已结束会话。重新登录之前，它的同步都会失败。</string>
+    <string name="web_server_no_answer">%1$s 没有服务器响应。请检查地址和端口，并确认服务器已启动。</string>
+    <string name="web_server_localhost_docker">%1$s 没有服务器响应。在 Docker 中，localhost 指的是 Trackhop 自己的容器：请填写电脑在网络中的地址，例如 http://192.168.1.10:4533，或服务器容器的名称。</string>
 </resources>

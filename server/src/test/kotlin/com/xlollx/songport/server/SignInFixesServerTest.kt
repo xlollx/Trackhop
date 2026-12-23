@@ -85,7 +85,7 @@ class SignInFixesServerTest {
     // ------------------------------------------------------------ the form after a sign-in that failed
 
     /** Trackhop's pages, and a made-up Navidrome that knows one password. */
-    private fun withServers(block: (get: (String) -> String, post: (String, String) -> String, navidrome: String) -> Unit) {
+    private fun withServers(edition: Html.Edition = Html.Edition.SERVER, block: (get: (String) -> String, post: (String, String) -> String, navidrome: String) -> Unit) {
         Providers.testDoubles = emptyList()
         installServerConnectors()
         env = ServerEnv(tmp.newFolder(), Strings.load(null), "http://127.0.0.1")
@@ -98,7 +98,7 @@ class SignInFixesServerTest {
             }
             start()
         }
-        val server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
+        val server = Web(env, Runner(env), Auth(env), "sekret", "test", edition).start(0)
         val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
         val base = "http://127.0.0.1:${server.address.port}"
         fun ask(path: String) = HttpRequest.newBuilder(URI("$base$path")).header("Authorization", "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray()))
@@ -168,5 +168,35 @@ class SignInFixesServerTest {
         signInWorks = true
         post("/connectors/subsonic/connect", form)
         assertTrue("""<span class="ok">connected</span> · anna""" in get("/connectors"))
+    }
+
+    // ------------------------------------------------------------ a server that does not answer
+
+    private fun closedPort() = java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { it.localPort }
+
+    @Test fun inDockerLocalhostIsTheContainerAndThePageSaysSo() {
+        val port = closedPort()
+        for (edition in Html.Edition.entries) withServers(edition) { get, post, _ ->
+            for (typed in listOf("http://localhost:$port", "127.0.0.1:$port", "http://127.0.0.1:$port/music")) {
+                val page = get(post("/connectors/subsonic/connect", "url=${enc(typed)}&user=anna&secret=pw"))
+                val host = SignInDraft.address(typed).substringAfter("://").substringBefore('/')
+                assertTrue("$edition $typed: $page", "No server answers at $host." in page)
+                assertEquals("$edition $typed", edition == Html.Edition.SERVER, "In Docker, localhost is" in page)
+                assertFalse("the platform's words", "Failed to connect" in page)
+            }
+            // Jellyfin's code asks the server first: the same words.
+            val code = get(post("/connectors/jellyfin/quickconnect", "url=${enc("http://localhost:$port")}"))
+            assertTrue(code, "No server answers at localhost:$port." in code)
+        }
+    }
+
+    @Test fun aNameNobodyHasIsSaidWithTheAddress() = withServers { get, post, navidrome ->
+        val page = get(post("/connectors/subsonic/connect", "url=${enc("http://no-such-host.invalid:4533/rest")}&url2=${enc("http://localhost:${closedPort()}")}&user=anna&secret=pw"))
+        assertTrue(page, "No server answers at no-such-host.invalid:4533, localhost:" in page)
+        assertFalse("only when every address is this machine", "In Docker, localhost is" in page)
+        // What the server itself answers stays as it is.
+        val refused = get(post("/connectors/subsonic/connect", "url=${enc(navidrome)}&user=anna&secret=wrong"))
+        assertTrue(refused, "Wrong username or password" in refused)
+        assertFalse("No server answers" in refused)
     }
 }

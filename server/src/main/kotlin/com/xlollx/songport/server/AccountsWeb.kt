@@ -98,6 +98,22 @@ internal fun Web.addressCard(p: CredentialsProvider): String {
         if (away != null) """<form method="post" action="/connectors/${q(p.id)}/tryaddresses"><button class="secondary">${h(env.text("account_try_both"))}</button></form>""" else ""
 }
 
+/**
+ * Why the sign-in to a personal server failed, for the page. A server that never answered: which address,
+ * and in a container that localhost is not the computer. All the rest in the words it came with.
+ */
+internal fun Web.signInError(form: Map<String, String>, e: Throwable): String {
+    val said = e.message ?: e.javaClass.simpleName
+    if (e is com.xlollx.songport.model.ProviderException || !com.xlollx.songport.net.NetError.isNetwork(e)) return said
+    val hosts = listOf(form["url"], form["url2"]).map { SignInDraft.address(it).substringAfter("://").substringBefore('/') }.filter { it.isNotEmpty() }
+    if (hosts.isEmpty()) return said
+    val own = edition == Html.Edition.SERVER && hosts.all { OWN_ADDRESS.matches(it) }
+    return env.text(if (own) "web_server_localhost_docker" else "web_server_no_answer", hosts.distinct().joinToString(", "))
+}
+
+/** localhost by any of its names, with or without a port. */
+private val OWN_ADDRESS = Regex("""(?:localhost|127(?:\.\d{1,3}){3}|\[::1])\.?(?::\d+)?""", RegexOption.IGNORE_CASE)
+
 /** "Sign in again" for [p], whose session the service ended: renewed if it still can be, else on to its sign-in. */
 internal fun Web.sessionEndedCard(p: MusicProvider): String =
     """<div class="card err"><p>${h(env.text("web_session_ended", p.label(env)))}</p><div class="actions">""" +
@@ -125,7 +141,7 @@ internal fun Web.quickConnectStart(r: Web.Req, p: MusicProvider) {
     val jf = quickConnectOf(p) ?: return send(r.ex, 404, errorPage(404))
     internalAddressProblem(r.form["url"])?.let { return signInAgain(r.ex, p, it, SignInDraft.of(r.form)) }
     val qc = runCatching { runBlocking { jf.quickConnectStart(env, r.form["url"].orEmpty(), r.form["headers"]) } }
-        .getOrElse { return signInAgain(r.ex, p, it.message ?: it.javaClass.simpleName, SignInDraft.of(r.form)) }
+        .getOrElse { return signInAgain(r.ex, p, signInError(r.form, it), SignInDraft.of(r.form)) }
     val token = quickConnects.put(p.id, qc)
     redirect(r.ex, "$back/quickconnect?t=${q(token)}")
 }
