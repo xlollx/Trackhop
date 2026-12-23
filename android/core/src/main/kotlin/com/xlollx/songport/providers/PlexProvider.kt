@@ -361,16 +361,29 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         api(ctx, "GET", "/library/sections")["MediaContainer"]["Directory"].arr.filter { it["type"].str == "artist" }
             .mapNotNull { it["scannedAt"].long }.maxOrNull()?.takeIf { it > 0 }?.let { it * 1000 }
 
-    /** The items Plex still has among [ids], asked in one call (404 when it has none of them): the others are gone. */
+    /**
+     * The items Plex still has among [ids], asked in one call (404 when it has none of them): the others
+     * are gone. A 404 may also be the word of a proxy whose Plex is restarting, and every saved match and
+     * choice would go with it: it counts only when Plex itself answers, and says the same once more.
+     */
     override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String> {
         if (ids.isEmpty()) return emptySet()
         val t = creds(ctx)
-        val resp = Http.send("GET", "${t.extra["url"]}/library/metadata/${ids.joinToString(",") { Http.enc(it) }}", mapOf("X-Plex-Token" to t.accessToken, "Accept" to "application/json"))
-        if (resp.code == 404) return ids.toCollection(LinkedHashSet())
+        suspend fun ask() = Http.send("GET", "${t.extra["url"]}/library/metadata/${ids.joinToString(",") { Http.enc(it) }}", mapOf("X-Plex-Token" to t.accessToken, "Accept" to "application/json"))
+        var resp = ask()
+        if (resp.code == 404) {
+            container(api(ctx, "GET", "/library/sections"))
+            resp = ask()
+            if (resp.code == 404) return ids.toCollection(LinkedHashSet())
+        }
         if (!resp.ok) throw ProviderException("$displayName API ${resp.code}: ${resp.body.take(200)}")
-        val known = parseJson(resp.body)["MediaContainer"]["Metadata"].arr.mapNotNullTo(HashSet()) { it["ratingKey"].str }
+        val known = container(parseJson(resp.body))["Metadata"].arr.mapNotNullTo(HashSet()) { it["ratingKey"].str }
         return ids.filterTo(LinkedHashSet()) { it !in known }
     }
+
+    /** What every answer of Plex is in; anything else did not come from it. */
+    private fun container(answer: JsonElement): JsonElement =
+        answer["MediaContainer"] as? kotlinx.serialization.json.JsonObject ?: throw ProviderException("$displayName: unexpected answer (not a Plex one)")
 
     override val removesSingleEntry: Boolean get() = true
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {

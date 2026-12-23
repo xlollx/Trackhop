@@ -1441,4 +1441,45 @@ class FakeServerProvidersTest {
         assertFalse(few.all)
         assertEquals(FEW_ALBUMS, requests.count { it.path.endsWith("/getAlbum") })
     }
+
+    // ------------------------------------------------------------------ ids a server says it no longer has
+
+    private fun plex() = PlexProvider().also { ctx.tokens.set(it.id, com.xlollx.songport.data.Tokens(accessToken = "x", userName = "me", extra = mapOf("url" to url, "machine" to "m"))) }
+
+    @Test fun plexSaysWhichIdsAreGone() = runBlocking {
+        val here = setOf("1", "3")
+        answer = { r ->
+            val ids = r.path.substringAfterLast('/').split(',')
+            when {
+                r.path.endsWith("/library/sections") -> 200 to """{"MediaContainer":{"Directory":[]}}"""
+                ids.none { it in here } -> 404 to "<html><h1>404 Not Found</h1></html>"
+                else -> 200 to """{"MediaContainer":{"Metadata":[${ids.filter { it in here }.joinToString(",") { """{"ratingKey":"$it"}""" }}]}}"""
+            }
+        }
+        assertEquals(setOf("2"), plex().lostIds(ctx, listOf("1", "2", "3")))
+        assertEquals("all gone", setOf("2", "4"), plex().lostIds(ctx, listOf("2", "4")))
+    }
+
+    /** A 404 of the proxy while Plex restarts says nothing about the songs: every saved match, and the choices made by hand, went with it. */
+    @Test fun aProxysNotFoundIsNoWordOnPlexsIds() = runBlocking {
+        answer = { 404 to "404 page not found" }
+        assertTrue(runCatching { plex().lostIds(ctx, listOf("1", "2", "3")) }.isFailure)
+        answer = { 200 to "{}" }
+        assertTrue(runCatching { plex().lostIds(ctx, listOf("1", "2", "3")) }.isFailure)
+    }
+
+    @Test fun jellyfinsIdsAreGoneOnlyWhenItsAnswerIsWhole() = runBlocking {
+        val p = JellyfinProvider()
+        ctx.tokens.set(p.id, com.xlollx.songport.data.Tokens(accessToken = "x", userName = "me", userId = "u1", extra = mapOf("url" to url)))
+        answer = { 200 to """{"Items":[{"Id":"a"},{"Id":"b"}],"TotalRecordCount":2}""" }
+        assertEquals(setOf("c"), p.lostIds(ctx, listOf("a", "b", "c")))
+        // Two of the three it counts, or no list at all.
+        answer = { 200 to """{"Items":[{"Id":"a"},{"Id":"b"}],"TotalRecordCount":3}""" }
+        assertTrue(runCatching { p.lostIds(ctx, listOf("a", "b", "c")) }.isFailure)
+        answer = { 200 to "{}" }
+        assertTrue(runCatching { p.lostIds(ctx, listOf("a", "b", "c")) }.isFailure)
+        // Emby leaves the count out of some answers, or says 0: the list is what it is.
+        answer = { 200 to """{"Items":[{"Id":"a"}],"TotalRecordCount":0}""" }
+        assertEquals(setOf("b"), p.lostIds(ctx, listOf("a", "b")))
+    }
 }
