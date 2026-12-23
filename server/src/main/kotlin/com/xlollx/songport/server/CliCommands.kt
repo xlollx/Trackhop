@@ -46,7 +46,7 @@ internal class CliCommands(
         "enable", "disable" -> toggle(one(p, "$command <sync>"), command == "enable")
         "new" -> newSync(p, o)
         "edit" -> editSync(p, o)
-        "delete", "rm" -> deleteSync(one(p, "delete <sync>"))
+        "delete", "rm" -> deleteSync(one(p, "delete <sync>"), o.has("yes"))
         "move" -> { need(p, 2, "move <sync> <position|up|down|top|bottom>"); move(p.dropLast(1).joinToString(" "), p.last()) }
         "stop", "pause", "resume" -> runState(one(p, "$command <sync>"), command)
         "preview" -> preview(one(p, "preview <sync>"))
@@ -671,8 +671,13 @@ internal class CliCommands(
     /** ", two-way" for half of a pair (with its removals when they travel too), "" for a sync on its own. */
     private fun pair(o: JsonObject) = if (o.b("twoWay")) ", two-way" + (if (o.b("twoWayRemovals")) " with removals" else "") else ""
 
-    private fun deleteSync(ask: String): Int {
+    /** Only a whole name or an id deletes: a piece of a name may be another sync's than the one meant ([yes]: it is meant). */
+    private fun deleteSync(ask: String, yes: Boolean): Int {
         val target = sync(ask)
+        val name = target.s("name")
+        if (!yes && ask != target.s("id") && !name.trim().equals(ask.trim(), ignoreCase = true)) {
+            throw Cli.Failure(2, "\"$ask\" is only a part of a name: nothing was deleted. To delete that sync, give its whole name or its id: trackhop delete \"$name\" (${target.s("id")})")
+        }
         val r = api.send("DELETE", "syncs/${enc(target.s("id"))}")
         if (asJson) print(r) else out.println("Deleted ${target.s("name")}. Its playlists stay as they are.")
         return 0

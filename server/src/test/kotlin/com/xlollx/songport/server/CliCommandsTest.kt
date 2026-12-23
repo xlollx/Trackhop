@@ -129,6 +129,31 @@ class CliCommandsTest {
         assertFalse(cli("show", "Road trip").out.contains("matching:"))
     }
 
+    /** Deleting takes the whole name or the id: a piece of a name says what to type and deletes nothing. */
+    @Test fun aPieceOfANameNeverDeletesASync() {
+        for (piece in listOf("road", "trip", "Road tri")) {
+            val no = cli("delete", piece)
+            assertEquals(no.toString(), 2, no.code)
+            assertTrue(no.err, no.err.contains("trackhop delete \"Road trip\"") && no.err.contains("j1"))
+            assertTrue(env.store.job("j1") != null)
+        }
+        val (url, key) = LocalKey.read(data)!!
+        val byAi = Mcp.run(Cli.Client(url, key), Mcp.callFor("delete_sync", Json.parseToJsonElement("""{"sync":"Road"}""").jsonObject))
+        assertTrue(byAi.toString(), !byAi.first && byAi.second.contains("Road trip") && env.store.job("j1") != null)
+        // Two that could be meant: refused as before, with both.
+        env.store.upsertJob(env.store.job("j1")!!.copy(id = "j2", name = "Road works"))
+        val both = cli("delete", "road")
+        assertTrue(both.toString(), both.code == 1 && both.err.contains("j1") && both.err.contains("j2"))
+        // What scripts write: the whole name (its case does not matter, nor quotes), the id; --yes says it is meant.
+        assertEquals(0, cli("delete", "road", "TRIP").code)
+        assertEquals(null, env.store.job("j1"))
+        assertEquals(0, cli("rm", "j2").code)
+        assertEquals(null, env.store.job("j2"))
+        env.store.upsertJob(SyncJob("j3", "Rock of the 90s", PlaylistRef(LocalFilesProvider.id, "Road trip", "Road trip"), PlaylistRef(LocalFilesProvider.id, null, "x")))
+        assertEquals(0, cli("delete", "rock", "--yes").code)
+        assertEquals(null, env.store.job("j3"))
+    }
+
     @Test fun aSyncIsMadeChangedMovedPreviewedAndDeleted() {
         val made = cli("new", "csv", "Road trip", "csv", "--name", "Copy", "--schedule", "daily", "--at", "08:00", "--changes", "mirror", "--color", "blue")
         assertEquals(made.toString(), 0, made.code)
