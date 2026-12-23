@@ -39,6 +39,9 @@ object PluginRegistry {
 
     /** The registry signs its list again every week: one older than this is said to be old ([RegistryProblem.STALE]). */
     const val STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000L
+
+    /** Nothing is added from a list older than this: whoever keeps serving an old one could offer again a plugin taken out since. */
+    const val ADD_WITHIN_MS = 10 * 24 * 60 * 60 * 1000L
 }
 
 /** Why the registry's latest file is not in use (the last good copy, if any, still is). */

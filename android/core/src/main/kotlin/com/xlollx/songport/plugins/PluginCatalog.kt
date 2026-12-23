@@ -36,8 +36,8 @@ class PluginCatalog(
     /** The two lists: each file says inside its signed text which one it is ([key]), so neither passes for the other. */
     enum class Channel(val file: String, val key: String) { FULL("index.json", "full"), STORE("index-play.json", "play") }
 
-    /** A plugin this build may offer; [needs]: the Trackhop version it asks for, when this one is older. */
-    class Entry(val manifest: PluginManifest, val needs: Version?) {
+    /** A plugin this build may offer; [needs]: the Trackhop version it asks for, when this one is older; [old]: its list is too old to add from ([PluginRegistry.ADD_WITHIN_MS]). */
+    class Entry(val manifest: PluginManifest, val needs: Version?, val old: Boolean = false) {
         val id: String get() = manifest.id
         val installable: Boolean get() = needs == null
     }
@@ -82,6 +82,7 @@ class PluginCatalog(
     private fun snapshot(text: String, checkedAt: Long, problem: RegistryProblem?): Snapshot {
         val index = parseIndex(text) ?: return Snapshot(emptyList(), checkedAt, RegistryProblem.BAD_FILE)
         val skipped = index.skipped.toMutableList()
+        val old = clock() - index.generated > PluginRegistry.ADD_WITHIN_MS
         val entries = index.manifests.mapNotNull { m ->
             when {
                 m.id in builtIn -> null.also { skipped += "${m.id}: built into Trackhop, the list cannot change it" }
@@ -89,7 +90,7 @@ class PluginCatalog(
                 !m.runsOn(platform) -> null
                 else -> {
                     val min = m.minAppVersion.getValue(platform)
-                    Entry(m, min.takeUnless { PluginVersions.satisfies(appVersion, it) })
+                    Entry(m, min.takeUnless { PluginVersions.satisfies(appVersion, it) }, old)
                 }
             }
         }

@@ -196,7 +196,7 @@ object PluginManifests {
         // What goes with what.
         // Trackhop's name is not another author's to use, on a sheet that asks for the user's trust.
         for ((field, value) in listOf("name" to name, "author" to author)) {
-            if (value?.contains("trackhop", ignoreCase = true) == true && pluginId?.startsWith(PluginInstaller.OWN) != true) c.problem("$field: \"Trackhop\" is for Trackhop's own plugins")
+            if (value != null && "trackhop" in plainLetters(value) && pluginId?.startsWith(PluginInstaller.OWN) != true) c.problem("$field: \"Trackhop\" is for Trackhop's own plugins")
         }
         if (play && !official) c.problem("play: needs official: true")
         if (Capability.LINKS in caps && patterns.isEmpty()) c.problem("urlPatterns: required with capabilities.links")
@@ -320,8 +320,17 @@ object PluginManifests {
      */
     internal fun unsafe(codePoint: Int): Boolean = when (Character.getType(codePoint).toByte()) {
         Character.CONTROL, Character.FORMAT, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE -> true
-        else -> false
+        // Letters, marks and symbols that show as nothing: the Hangul fillers, the blank Braille cell and their like.
+        else -> codePoint in 0x115F..0x1160 || codePoint == 0x3164 || codePoint == 0xFFA0 || codePoint == 0x2800 || codePoint == 0x34F || codePoint in 0x17B4..0x17B5 || codePoint in 0x180B..0x180F
     }
+
+    /** [s] in small Latin letters as the eye reads them: without accents, and with the letters of other alphabets that look the same (for the name "Trackhop" only). */
+    internal fun plainLetters(s: String): String = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFKD).lowercase(java.util.Locale.ROOT)
+        .filter { Character.getType(it).toByte() != Character.NON_SPACING_MARK }.map { c -> LOOK_ALIKE.indexOf(c).let { if (it < 0) c else LOOKS_LIKE[it] } }.joinToString("")
+
+    /** Cyrillic, Greek, Cherokee (as [String.lowercase] leaves it, both cases), Armenian and the small capitals, each over the letter it is taken for. */
+    private const val LOOK_ALIKE = "\u0442\u0433\u0430\u0441\u043A\u04BB\u043D\u043E\u0440\u03C4\u03C1\u03B1\u03F2\u03BA\u03B7\u03BF\u0570\u0585\u13A2\uAB72\u13A1\u13D2\uABA2\u13AA\uAB7A\u13DF\uABAF\u13E6\uABB6\u13BB\uAB8B\u13E2\uABB2\u1D1B\u0280\u1D00\u1D04\u1D0B\u029C\u1D0F\u1D18\u0251\u01310"
+    private const val LOOKS_LIKE = "trackhhoptpackhohottrrraacckkhhpptrackhopaio"
 
     /** Whether any character of [s] is [unsafe]. */
     internal fun hasUnsafe(s: String): Boolean = clean(s) { false } != s

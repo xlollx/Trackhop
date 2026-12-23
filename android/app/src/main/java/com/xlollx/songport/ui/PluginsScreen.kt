@@ -363,5 +363,6 @@ private fun refusalText(ctx: android.content.Context, r: PluginInstaller.Found.R
     PluginInstaller.Reason.WRONG_ADDRESS -> ctx.getString(R.string.plugins24_err_wrong_address)
     PluginInstaller.Reason.TAKEN -> ctx.getString(R.string.plugins24_err_taken)
     PluginInstaller.Reason.RESERVED -> ctx.getString(R.string.plugins24_err_reserved)
+    PluginInstaller.Reason.OLD_LIST -> ctx.getString(R.string.plugins24_err_old_list)
     PluginInstaller.Reason.UNREACHABLE -> ctx.getString(R.string.plugins24_err_unreachable, r.detail.orEmpty())
 }

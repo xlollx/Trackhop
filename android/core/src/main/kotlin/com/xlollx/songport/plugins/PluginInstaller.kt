@@ -80,6 +80,8 @@ class PluginInstaller(
         TAKEN,
         /** Ids under org.trackhop. come only from the list, those of [BuiltInPlugins] only with the app. */
         RESERVED,
+        /** The signed list here is too old to add a plugin from. */
+        OLD_LIST,
         /** The address could not be reached (detail: why). */
         UNREACHABLE,
     }
@@ -91,6 +93,7 @@ class PluginInstaller(
             !PluginCatalog.offeredBy(policy.channel, m) -> Found.Refused(Reason.NOT_LISTED)
             !m.runsOn(policy.platform) -> Found.Refused(Reason.OTHER_PLATFORM)
             entry.needs != null -> Found.Refused(Reason.NEEDS_NEWER_APP, entry.needs.toString())
+            entry.old -> Found.Refused(Reason.OLD_LIST)
             else -> Found.Web(Candidate(m, m.web.base, listed = true))
         }
     }

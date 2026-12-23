@@ -105,7 +105,7 @@ class PluginManifestTest {
     }
 
     @Test fun textsThatReorderOrHideCharactersAreRefused() {
-        for (c in listOf(0x202E, 0x2067, 0x85, 0x0A, 0x2028, 0x2029, 0x200B, 0x200C, 0x2060, 0xFEFF, 0xAD, 0xE0041, 0xD800)) assertTrue(c.toString(16), PluginManifests.unsafe(c))
+        for (c in listOf(0x202E, 0x2067, 0x85, 0x0A, 0x2028, 0x2029, 0x200B, 0x200C, 0x2060, 0xFEFF, 0xAD, 0xE0041, 0xD800, 0x115F, 0x1160, 0x3164, 0xFFA0, 0x2800, 0x34F, 0x180B)) assertTrue(c.toString(16), PluginManifests.unsafe(c))
         for (c in listOf(0xE9, 0x97F3, 0x1F3B5, 0x20, 0xA0)) assertFalse(c.toString(16), PluginManifests.unsafe(c))
         assertFalse("emoji are two chars, one character", PluginManifests.hasUnsafe("Música 音 🎵"))
         // One line in the manifest is one line on the consent sheet.
@@ -117,6 +117,10 @@ class PluginManifestTest {
         assertTrue(named("org.trackhop.x", "Trackhop community") is Parsed.Ok)
         assertTrue(named("org.example.x", "TrackHop community") is Parsed.Invalid)
         assertTrue(parse(Manifests.web("org.example.x").replace("\"Tests\"", "\"Trackhop\"")) is Parsed.Invalid)
+        // The same letters to the eye: Cyrillic, Greek, Cherokee, small capitals, full width, with an accent, a zero.
+        for (n in listOf("\u0422rackhop", "Tr\u0430ckhop", "Trackho\u0440 community", "\u03A4rackh\u039Fp", "Trac\u043A\u04BB\u043Ep", "\u13A2rackhop", "\u1D1B\u0280\u1D00\u1D04\u1D0B\u029C\u1D0F\u1D18", "\uFF34rackhop", "Tr\u00E0ckhop", "Trackh0p"))
+            assertTrue(n, named("org.example.x", n) is Parsed.Invalid)
+        for (n in listOf("Трек хоп", "Track shop", "Μουσική", "トラック")) assertTrue(n, named("org.example.x", n) is Parsed.Ok)
     }
 
     @Test fun publicNamesOnlyForFixedAddresses() {

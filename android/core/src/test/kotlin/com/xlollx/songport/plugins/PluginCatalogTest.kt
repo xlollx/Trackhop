@@ -217,6 +217,18 @@ class PluginCatalogTest {
         }
     }
 
+    /** The registry signs every week. An older list still says what is installed, but nothing is added from it: a plugin taken out since could be offered as new. */
+    @Test fun nothingIsAddedFromAListMoreThanTenDaysOld() = runBlocking {
+        val installer = PluginInstaller(PluginPolicy(PluginCatalog.Channel.FULL, true, PluginPlatform.ANDROID, "2.4.0"))
+        registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a")))
+        catalog().refresh().let { assertTrue(installer.find("org.example.a", it, catalog()) is PluginInstaller.Found.Web) }
+        now += PluginRegistry.ADD_WITHIN_MS
+        for (s in listOf(catalog().refresh(force = true), catalog().cached())) {
+            assertEquals(PluginInstaller.Reason.OLD_LIST, (installer.find("org.example.a", s, catalog()) as PluginInstaller.Found.Refused).reason)
+            assertEquals("still in the list", listOf("org.example.a"), s.entries.map { it.id })
+        }
+    }
+
     @Test fun onceADayUnlessAskedAndNotModifiedKeepsTheCopy() = runBlocking {
         registry.etag = "\"v1\""
         registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a")))
