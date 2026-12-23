@@ -406,9 +406,14 @@ class MultiSyncWebTest {
             assertFalse(runner.groupBatch(g.id)!!.stopped)
             val res = api("POST", "multi/${g.id}/stop")
             assertEquals(res.body(), 200, res.statusCode())
+            // The command line, by its name: asked again while it stops, nothing more happens.
+            val before = env.store.data.reports
+            assertEquals(0, cli("multi", "stop", "Mix").first)
+            assertEquals(before, env.store.data.reports)
             assertTrue(SyncState.stopping.value.containsAll(listOf(down["fb"], down["fd"])))
         } finally { gate.countDown() }
         waitRun(g.id)
+        cli("multi", "stop", "Mix").let { (code, out, err) -> assertTrue(out + err, code != 0 && "Mix is not running." in err) }
     }
 
     /** Two multi syncs asked at once, on the same services: both end, whole. */
