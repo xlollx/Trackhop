@@ -370,6 +370,15 @@ object Scheduler {
         wm.enqueueUniquePeriodicWork(UPDATE_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
+    /** The plugin list asked as soon as there is a connection: a backup brought plugins in that wait for it. */
+    fun pluginListNow(ctx: Context) {
+        val req = OneTimeWorkRequestBuilder<PluginListWorker>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        WorkManager.getInstance(ctx).enqueueUniqueWork("$PLUGIN_LIST_WORK-now", ExistingWorkPolicy.REPLACE, req)
+        applyPluginList(ctx)
+    }
+
     /** Null while plugins are switched off: then there is no work to start nor to stop. */
     internal fun pluginListWanted(ctx: Context): Boolean? =
         if (!com.xlollx.songport.plugins.PluginsSwitch.shown) null else com.xlollx.songport.plugins.AppPlugins.store(ctx).all().isNotEmpty()

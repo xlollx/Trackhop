@@ -4892,4 +4892,6 @@
     <string name="plugins24_call_off">%1$s è spento o è stato rimosso: vedi Opzioni › Plugin web.</string>
     <string name="plugins24_call_not_allowed">%1$s non ha il permesso di farlo: vedi Opzioni › Plugin web.</string>
     <string name="plugins24_call_key">%1$s ha di nuovo bisogno della sua chiave: vedi Opzioni › Plugin web.</string>
+    <string name="plugins24_unconfirmed">Ripristinato da un backup: in attesa dell’elenco dei plugin</string>
+    <string name="plugins24_restored">Plugin web ripristinati: %1$d. Quelli aggiunti con il loro indirizzo, o su un tuo server, sono spenti: accendili in Opzioni › Plugin web.</string>
 </resources>

@@ -4900,4 +4900,6 @@
     <string name="plugins24_call_off">%1$s is turned off or was removed: see Settings › Web plugins.</string>
     <string name="plugins24_call_not_allowed">%1$s is not allowed to do this: see Settings › Web plugins.</string>
     <string name="plugins24_call_key">%1$s needs its key again: see Settings › Web plugins.</string>
+    <string name="plugins24_unconfirmed">Restored from a backup: waiting for the plugin list</string>
+    <string name="plugins24_restored">Web plugins restored: %1$d. Those added by their address, or on a server of yours, are off: turn them on in Settings › Web plugins.</string>
 </resources>

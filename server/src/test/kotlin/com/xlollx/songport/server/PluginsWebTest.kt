@@ -159,6 +159,23 @@ class PluginsWebTest {
         assertTrue("the syncs' page still opens", page("/").contains("At home"))
     }
 
+    /** The set-up's file through the API: the plugin without its key; brought in where it is not, turned off as one added by its address is. */
+    @Test fun aSetUpFileCarriesThePlugins() {
+        val t = api("POST", "plugins/find", """{"address": "$pluginBase/manifest.json"}""").second.s("token")!!
+        api("POST", "plugins/install", """{"token": "$t", "allow": ["playlists"], "key": "k3y"}""")
+        val file = client.send(HttpRequest.newBuilder(URI("$base/api/v1/config")).header("Authorization", "Bearer $token").GET().build(), HttpResponse.BodyHandlers.ofString()).body()
+        assertTrue(file.contains("org.example.home"))
+        assertFalse(file.contains("k3y"))
+        assertEquals(200, api("POST", "config", file).first)
+        assertEquals("true", api("GET", "plugins").second["installed"]!!.jsonArray.single().jsonObject.s("enabled"))
+        api("DELETE", "plugins/org.example.home")
+        assertEquals("1", api("POST", "config", file).second.s("plugins"))
+        val p = api("GET", "plugins").second["installed"]!!.jsonArray.single().jsonObject
+        assertEquals("false", p.s("enabled"))
+        assertEquals("true", p.s("keyMissing"))
+        assertEquals(pluginBase, p.s("address"))
+    }
+
     /** An update that moves a plugin: old and new address on the page, in the API and on the command line, and the key stays behind. */
     @Test fun anUpdateSaysWhatItChangesBeforeItIsApplied() {
         val v1 = """{"manifest": 1, "id": "org.example.listed", "kind": "web", "name": "Listed", "version": "1.0.0", "description": "A test.", "author": "Tests", "license": "MIT",

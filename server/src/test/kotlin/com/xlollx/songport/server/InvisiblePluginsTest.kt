@@ -90,6 +90,8 @@ class InvisiblePluginsTest {
     @Test fun nothingSaysThereArePlugins() {
         val token = Api.newToken(env)
         assertFalse(get("/settings").body().contains("plugin", ignoreCase = true))
+        assertFalse("nor the set-up's file", get("/tools/config?download=1").body().contains("plugin", ignoreCase = true))
+        assertFalse(get("/syncs/new").body().contains("plugin", ignoreCase = true))
         val unknown = get("/settings/nothing-here")
         assertEquals(unknown.statusCode(), get("/settings/plugins").statusCode())
         assertEquals(unknown.body(), get("/settings/plugins").body())

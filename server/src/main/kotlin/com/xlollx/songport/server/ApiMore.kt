@@ -106,6 +106,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                 put("paused", paused)
                 put("writtenBy", s.writtenBy); put("writtenAt", s.writtenAt)
                 put("syncs", s.syncs); put("matches", s.matches); put("files", s.files); put("runs", s.runs); put("channels", channels.size)
+                if (s.plugins > 0) put("plugins", s.plugins)
             }
             // A dry run says what the file holds, as the page does before its Import button.
             if (query["dryRun"] == "true") return true.also { json(200, summary(false)) }
@@ -657,7 +658,8 @@ private fun Web.configEncrypted(ex: HttpExchange, text: String, query: Map<Strin
         put("paused", done?.summary?.paused ?: 0)
         put("writtenBy", s.writtenBy); put("writtenAt", s.writtenAt)
         put("syncs", s.syncs); put("matches", s.matches); put("files", s.files); put("runs", s.runs); put("channels", opened.channels.size)
-        put("signIns", opened.secrets.vault.size + opened.secrets.clientSecrets.size)
+        if (s.plugins > 0) put("plugins", s.plugins)
+        put("signIns", opened.secrets.count)
         put("webSignIns", web?.accounts?.size ?: 0)
         // A phone's Bridge sessions (or cookies this person may not use) are left out here.
         put("webUsable", web == null || web.platform == FullBackupServer.webHere(env))

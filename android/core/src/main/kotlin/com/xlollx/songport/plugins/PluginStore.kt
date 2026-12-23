@@ -33,6 +33,8 @@ data class InstalledPlugin(
     /** A newer manifest from the list that waits for the user: it changes something they agreed to ([PluginChange]). */
     val pending: String? = null,
     val installedAt: Long = 0,
+    /** Brought by a backup as one of the list ([delisted] meanwhile): it works once the signed list says it is, with that copy. */
+    val unconfirmed: Boolean = false,
 ) {
     /** The manifest, read again (null only if this file was edited by hand into something invalid). */
     val parsed: PluginManifest? by lazy { (PluginManifests.parse(manifest) as? PluginManifests.Parsed.Ok)?.manifest }
@@ -155,13 +157,19 @@ class PluginStore(
                 if (!p.listed) return@map p
                 val entry = snapshot.byId(p.id)
                 val updated = when {
-                    p.id in builtIn -> p.copy(delisted = p.id in snapshot.off)
+                    p.id in builtIn -> p.copy(delisted = p.id in snapshot.off, unconfirmed = false)
                     entry == null && p.id in unreadable -> p
+                    p.unconfirmed && (entry == null || entry.needs != null) -> p
                     entry == null -> p.copy(delisted = true)
                     entry.needs != null -> p.copy(delisted = false)
-                    entry.manifest.toJson() == p.manifest -> p.copy(delisted = false, pending = null)
+                    !p.unconfirmed && entry.manifest.toJson() == p.manifest -> p.copy(delisted = false, pending = null)
                     // From an address of its own to the user's server: another plugin in fact, to be added anew.
                     entry.manifest.web.selfHosted && p.parsed?.web?.selfHosted == false -> p.copy(delisted = true, pending = null)
+                    // From a backup: the list's copy, never what the file says; off when that is not what was agreed to there.
+                    p.unconfirmed -> applied(p, entry.manifest).let { n ->
+                        if (origin(n.base) != origin(p.base)) vault.clear(vaultId(p.id))
+                        n.copy(delisted = false, unconfirmed = false, pending = null, enabled = p.enabled && PluginChange.of(p, entry.manifest).isEmpty())
+                    }
                     PluginChange.of(p, entry.manifest).isNotEmpty() -> p.copy(delisted = false, pending = entry.manifest.toJson())
                     else -> applied(p, entry.manifest).copy(delisted = false, pending = null)
                 }
@@ -172,6 +180,38 @@ class PluginStore(
         }
         return changed
     }
+
+    /** What a backup keeps of the plugins installed here. */
+    fun saved(): List<SavedPlugin> = all().map { SavedPlugin(it.id, it.manifest, it.base, it.listed, it.granted, it.enabled) }
+
+    /**
+     * Brings in the plugins of a backup ([list]) this build would add ([policy]) and that are not here:
+     * one already installed stays as it is. The file is not trusted for more than the user can see: one of
+     * the list works only once the signed list has it, as the list has it ([InstalledPlugin.unconfirmed]);
+     * one added by its address, or on a server of the user's, comes in turned off, its address in sight.
+     * Returns the ids brought in.
+     */
+    fun restore(list: List<SavedPlugin>, policy: PluginPolicy): Set<String> = synchronized(lock) {
+        val here = load()
+        val new = list.distinctBy { it.id }.filter { s -> here.none { it.id == s.id } }.mapNotNull { s ->
+            val m = (PluginManifests.parse(s.manifest) as? PluginManifests.Parsed.Ok)?.manifest?.takeIf { it.id == s.id && it.runsOn(policy.platform) } ?: return@mapNotNull null
+            val base = m.web.base ?: PluginInstaller.selfHostedBase(s.base.removeSuffix(m.web.path), m.web.path)?.takeIf { it == s.base } ?: return@mapNotNull null
+            if (!s.listed && (m.id.startsWith(PluginInstaller.OWN) || m.id in builtIn)) return@mapNotNull null
+            InstalledPlugin(
+                m.id, m.toJson(), base, s.listed, s.granted.filter { k -> Capability.of(k)?.let(m::has) == true }.toSet(),
+                enabled = s.enabled && s.listed && !m.web.selfHosted, delisted = s.listed, unconfirmed = s.listed, installedAt = clock(),
+            ).takeIf { it.granted.isNotEmpty() && policy.allows(it) }
+        }
+        if (new.isNotEmpty()) { new.forEach { wipe(it.id) }; save(here + new) }
+        new.map { it.id }.toSet()
+    }
+
+    /** The keys, for the encrypted backup only. */
+    fun savedKeys(): Map<String, SavedKey> = all().mapNotNull { p -> key(p.id)?.let { p.id to SavedKey(p.base, it) } }.toMap()
+
+    /** Whether [saved] is a key [id] can take: it needs one, and calls the very server the key was given for. */
+    fun takesKey(id: String, saved: SavedKey): Boolean =
+        get(id)?.let { it.parsed?.auth is PluginAuth.Key && origin(it.base) != null && origin(it.base) == origin(saved.base) } == true && validKey(saved.key)
 
     private fun update(id: String, change: (InstalledPlugin) -> InstalledPlugin) = synchronized(lock) {
         val list = load()

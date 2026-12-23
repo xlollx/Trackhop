@@ -324,6 +324,7 @@ private fun changeText(ctx: android.content.Context, c: PluginChange, notice: St
 private fun statusOf(ctx: android.content.Context, p: InstalledPlugin): String = listOfNotNull(
     hostOf(p.base),
     when {
+        p.unconfirmed -> ctx.getString(R.string.plugins24_unconfirmed)
         p.delisted -> ctx.getString(R.string.plugins24_delisted)
         !AppPlugins.policy.allows(p) -> ctx.getString(R.string.plugins24_not_used)
         else -> null

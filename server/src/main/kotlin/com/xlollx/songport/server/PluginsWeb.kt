@@ -74,7 +74,12 @@ internal object ServerPlugins {
 
     /** At the engine's start: a sync of [env] can read from the web plugins installed there. */
     fun installSources(env: ServerEnv, edition: Html.Edition) {
-        val sources by lazy { policy(edition).let { com.xlollx.songport.plugins.PluginSources(store(env), clients(env), it) } }
+        val sources by lazy {
+            com.xlollx.songport.plugins.PluginSources(
+                store(env), clients(env), policy(edition), mayInstall = { env.may(Permissions.ADMIN) },
+                onRestored = { kotlin.concurrent.thread(isDaemon = true, name = "plugin-list") { runCatching { refresh(env, edition) }.onFailure { env.log("Plugins", "the plugin list could not be read: ${it.message}") } } },
+            )
+        }
         com.xlollx.songport.providers.Providers.pluginSources = { sources }
     }
 
@@ -173,6 +178,7 @@ private fun Web.installedJson(p: InstalledPlugin) = buildJsonObject {
     put("usable", !p.delisted && ServerPlugins.policy(this@installedJson).allows(p))
     // The id a sync reads it by ("source": {"service": …}), null while it cannot be a source.
     put("source", com.xlollx.songport.providers.Providers.pluginSourcesOffered().firstOrNull { it.id == com.xlollx.songport.plugins.PluginSources.PREFIX + p.id }?.id?.let(::JsonPrimitive) ?: JsonNull)
+    put("unconfirmed", p.unconfirmed)
     put("updateWaiting", p.pending != null)
     // What the update changes of what was agreed to, and the id its approval has to name.
     p.pendingParsed?.let { next ->
@@ -312,6 +318,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
                 p.base.substringAfter("://").substringBefore('/'),
                 "not in the list".takeIf { !p.listed && policy.allows(p) },
                 when {
+                    p.unconfirmed -> "restored from a backup, waiting for the plugin list: off"
                     p.delisted -> "taken out of the list: off"
                     !policy.allows(p) -> "not in the plugin list: off"
                     !p.enabled -> "off"
@@ -438,7 +445,7 @@ internal fun Web.apiPlugins(method: String, rest: List<String>, body: () -> Json
 internal val PLUGINS_CALLS: List<ApiDocs.Call> get() = if (PluginsSwitch.shown) ALL_PLUGINS_CALLS else emptyList()
 
 private val ALL_PLUGINS_CALLS = listOf(
-    ApiDocs.Call("GET", "/plugins", "Settings", "The web plugins installed (id, name, address, enabled, allowed capabilities, delisted, keyMissing, source: the service id a new sync reads it by, updateWaiting, update: its id and changes, old and new) and the Trackhop plugin list (catalog.plugins). Admin only on a shared server."),
+    ApiDocs.Call("GET", "/plugins", "Settings", "The web plugins installed (id, name, address, enabled, allowed capabilities, delisted, unconfirmed: restored from a backup and not yet found in the list, keyMissing, source: the service id a new sync reads it by, updateWaiting, update: its id and changes, old and new) and the Trackhop plugin list (catalog.plugins). Admin only on a shared server."),
     ApiDocs.Call("POST", "/plugins/find", "Settings", "Find a plugin by its address, its id or its trackhop.org/plugins link: found is web (with a token, valid 15 minutes, and what it asks) or refused (reason, message). needsAddress: a self-hosted plugin, send its server's address to /plugins/address.", body = "{\"address\"}"),
     ApiDocs.Call("POST", "/plugins/address", "Settings", "A self-hosted plugin's server address: checked to answer as that plugin; answers like /plugins/find.", body = "{\"token\", \"address\"}"),
     ApiDocs.Call("POST", "/plugins/install", "Settings", "Install the plugin found under token, with the capabilities you allow (playlists, links, search, write) and its key when it needs one.", body = "{\"token\", \"allow\": [\"<capability>\"], \"key\"?}"),
@@ -543,7 +550,7 @@ internal class CliPlugins(private val c: CliCommands) {
         val installed = r["installed"]?.jsonArray.orEmpty().map { it.jsonObject }
         if (installed.isEmpty()) out.println("No plugin installed: trackhop plugins add <address | id>")
         installed.forEach { p ->
-            val flags = listOfNotNull("off".takeIf { s(p, "enabled") != "true" }, "taken out of the list".takeIf { s(p, "delisted") == "true" }, "update waiting".takeIf { s(p, "updateWaiting") == "true" }, "needs its key".takeIf { s(p, "keyMissing") == "true" })
+            val flags = listOfNotNull("off".takeIf { s(p, "enabled") != "true" }, "waiting for the plugin list".takeIf { s(p, "unconfirmed") == "true" }, "taken out of the list".takeIf { s(p, "delisted") == "true" && s(p, "unconfirmed") != "true" }, "update waiting".takeIf { s(p, "updateWaiting") == "true" }, "needs its key".takeIf { s(p, "keyMissing") == "true" })
             out.println("${s(p, "id")}  ${s(p, "name")} ${s(p, "version")}  allowed: ${p["allowed"]?.jsonArray?.joinToString(",") { (it as JsonPrimitive).content }}${if (flags.isEmpty()) "" else "  (" + flags.joinToString(", ") + ")"}")
         }
         val list = r["catalog"]?.jsonObject?.get("plugins")?.jsonArray.orEmpty().map { it.jsonObject }

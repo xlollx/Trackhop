@@ -13,7 +13,15 @@ import java.util.concurrent.ConcurrentHashMap
  * them: no account, not in the services added, never a target, and Trackhop's own services always win a
  * link. Reached through [com.xlollx.songport.providers.Providers], only while plugins are shown.
  */
-class PluginSources(private val store: PluginStore, private val web: WebPlugins, private val policy: PluginPolicy) {
+class PluginSources(
+    private val store: PluginStore,
+    private val web: WebPlugins,
+    private val policy: PluginPolicy,
+    /** Whether whoever restores a backup here may add plugins (a shared server's admin only). */
+    private val mayInstall: () -> Boolean = { true },
+    /** After a backup brought plugins in: the list is asked, which confirms those that are its own. */
+    private val onRestored: () -> Unit = {},
+) {
     private val providers = ConcurrentHashMap<String, PluginProvider>()
 
     /**
@@ -46,6 +54,31 @@ class PluginSources(private val store: PluginStore, private val web: WebPlugins,
 
     /** Whether the source [id] opens links pasted for it. */
     fun readsLinks(id: String): Boolean = store.all().any { PREFIX + it.id == id && usable(it) && it.allows(Capability.LINKS) }
+
+    /** For a backup: null when nothing is installed. */
+    fun saved(): List<SavedPlugin>? = store.saved().ifEmpty { null }
+
+    /** For the encrypted backup only. */
+    fun savedKeys(): Map<String, SavedKey>? = store.savedKeys().ifEmpty { null }
+
+    /** The plugins of a backup brought in ([PluginStore.restore]); how many. */
+    fun restore(list: List<SavedPlugin>): Int {
+        if (list.isEmpty() || !mayInstall()) return 0
+        return store.restore(list, policy).size.also { if (it > 0) onRestored() }
+    }
+
+    /** The keys of [saved] for plugins that hold another one here, as provider ids. */
+    fun keyConflicts(saved: Map<String, SavedKey>): List<String> =
+        if (!mayInstall()) emptyList() else saved.filter { (id, k) -> store.takesKey(id, k) && store.key(id).let { it != null && it != k.key.trim() } }.map { PREFIX + it.key }
+
+    /** Puts the keys back where they belong; one that replaces another only when [replace]. Returns how many were written, and the ids kept as they were. */
+    fun restoreKeys(saved: Map<String, SavedKey>, replace: Boolean): Pair<Int, List<String>> {
+        if (!mayInstall()) return 0 to emptyList()
+        val kept = if (replace) emptyList() else keyConflicts(saved)
+        val put = saved.filter { (id, k) -> store.takesKey(id, k) && PREFIX + id !in kept && store.key(id) != k.key.trim() }
+        put.forEach { (id, k) -> store.setKey(id, k.key) }
+        return put.size to kept
+    }
 
     internal fun usable(p: InstalledPlugin): Boolean = policy.allows(p) && p.allows(Capability.PLAYLISTS)
 
