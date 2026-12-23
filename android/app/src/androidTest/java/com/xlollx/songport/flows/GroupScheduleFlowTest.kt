@@ -21,11 +21,15 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
+import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.shared.SharedGroup
 import com.xlollx.songport.sync.Timing
 import com.xlollx.songport.ui.GROUP_SCHEDULE_ROW_TAG
 import com.xlollx.songport.ui.GROUP_SCHEDULE_SAVE_TAG
+import com.xlollx.songport.ui.NWAY_EQUAL_OK_TAG
 import com.xlollx.songport.ui.NWAY_EXACT_OK_TAG
+import com.xlollx.songport.ui.groupMoreTag
+import com.xlollx.songport.ui.nwayModeTag
 import com.xlollx.songport.ui.SCHEDULE_ROW_TAG
 import com.xlollx.songport.ui.SCHEDULE_TAB_HAND
 import com.xlollx.songport.ui.SCHEDULE_TAB_SAVED
@@ -161,9 +165,9 @@ class GroupScheduleFlowTest : FlowTest() {
 }
 
 /**
- * The multi sync page as the editor says it (2.1.2): a target's menu offers its three ways to follow,
- * "Make it the source" and Remove, and the source none; an exact copy is asked first (the question
- * kept when Android makes the activity anew); "Add a target" opens the editor's picker; a match to
+ * The multi sync page as the editor says it (2.5.0): its playlists by what happens to them, each with
+ * the one question; an exact copy and an equal one are asked first (the question kept when Android
+ * makes the activity anew); "Add a playlist" opens the editor's page for it; a match to
  * check is said on the card and on the row, as on a classic sync's card.
  */
 @RunWith(AndroidJUnit4::class)
@@ -172,19 +176,21 @@ class GroupPageFlowTest : FlowTest() {
     private fun deezer() = Providers.byId("deezer")!!.label(app.env)
 
     @Test
-    fun anExactCopyIsAskedFirstAndTheSourceHasNoMenu() {
+    fun eachPlaylistHasItsQuestionAndWhatMovesSongsIsAskedFirst() {
         val group = tripMix(app.env)
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Trip mix")
         click("Trip mix")
         waitText(s(R.string.nway_delete))
-        // One menu: Workout's. The source changes only by making a target the source.
-        assertEquals(1, compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(s(R.string.more_actions))).fetchSemanticsNodes().size)
-        clickDesc(s(R.string.more_actions))
-        waitText(s(R.string.nway_make_source))
-        assertTrue(exists(s(R.string.editor_bidirectional)))
-        assertTrue("no old wording", !exists(s(R.string.nway_make_main)) && !exists(s(R.string.nway_make_follow)))
-        click(s(R.string.shared_mode_exact))
+        // Each playlist under what happens to it, and the one question for the one that receives.
+        waitText(s(R.string.nway_starts_here), substring = true)
+        waitText(s(R.string.nway_receive))
+        snapshot("group-page-from-one")
+        fun ask() { tap(compose.onNode(hasTestTag(groupMoreTag("deezer"))), "Deezer's menu"); waitText(s(R.string.nway_question)) }
+        ask()
+        remade()
+        waitText(s(R.string.nway_question))
+        tap(compose.onNode(hasTestTag(nwayModeTag(NwayEdit.Mode.EXACT))), "It goes back like the others")
 
         // Asked first, and still asked when the activity is made anew; nothing changed meanwhile.
         waitText(s(R.string.nway_exact_desc))
@@ -194,12 +200,24 @@ class GroupPageFlowTest : FlowTest() {
         assertTrue(Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.keepMine)
         tap(compose.onNode(hasTestTag(NWAY_EXACT_OK_TAG)), "Exact copy")
         waitFor("Workout an exact copy") { Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.let { !it.main && !it.keepMine } }
-        waitText(s(R.string.shared_mode_exact) + " · " + s(R.string.last_run_never))
+        waitText(s(R.string.nway_way_exact) + " · " + s(R.string.last_run_never))
 
-        // "Add a target": the editor, its picker open.
-        click(s(R.string.nway_add_target))
+        // Equal to the other: what that brings is asked too, and the page then has one group.
+        ask()
+        tap(compose.onNode(hasTestTag(nwayModeTag(NwayEdit.Mode.TWO_WAY))), "It reaches all the others")
+        waitText(s(R.string.nway_warn_merges))
+        remade()
+        waitText(s(R.string.nway_warn_merges))
+        tap(compose.onNode(hasTestTag(NWAY_EQUAL_OK_TAG)), "OK")
+        waitFor("Workout equal") { Nway.members(app.env, group).all { it.main } }
+        waitText(s(R.string.nway_update_each_other), substring = true)
+        snapshot("group-page-equal")
+
+        // "Add a playlist": the editor, on that choice.
+        click(s(R.string.nway_add))
+        waitText(s(R.string.nway_can_equal))
+        click(s(R.string.cancel))
         waitText(s(R.string.nway_editor_edit))
-        waitText(s(R.string.shared_service))
     }
 
     @Test

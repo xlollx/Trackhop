@@ -108,7 +108,7 @@ class MultiSyncFlowTest : FlowTest() {
         // A tap: the group's page, with its services.
         click("Trip mix")
         waitText(s(R.string.nway_delete))
-        waitText(s(R.string.nway_targets))
+        waitText(s(R.string.nway_receive))
         back()
 
         // Delete, from the menu: asked first (the question survives the activity made anew), then the whole group goes; the playlists stay.

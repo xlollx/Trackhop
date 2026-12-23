@@ -352,8 +352,20 @@ abstract class FlowTest {
     protected fun newMultiSync() {
         click(s(com.xlollx.songport.R.string.new_sync))
         waitText(s(com.xlollx.songport.R.string.editor_title_new))
-        click(s(com.xlollx.songport.R.string.nway_several_targets))
+        click(s(com.xlollx.songport.R.string.new_sync_multi))
         waitText(s(com.xlollx.songport.R.string.nway_editor_new))
+    }
+
+    /** "Add a playlist" of a multi sync, and its other choices of one: [service] (its id) by its row, then [playlist] by name; null: the first one. */
+    protected fun nwayPick(service: String, playlist: String?) {
+        val row = androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.nwayServiceTag(service))
+        waitNode("$service among the services", row)
+        tap(compose.onAllNodes(row).onFirst(), service)
+        val list = if (playlist == null) androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.NWAY_NEW_PLAYLIST_TAG) else androidx.compose.ui.test.hasText(playlist) and androidx.compose.ui.test.hasClickAction()
+        waitFor("${playlist ?: "a new playlist"} on $service") { compose.onAllNodes(list).fetchSemanticsNodes().isNotEmpty() }
+        tap(compose.onAllNodes(list).onFirst(), playlist ?: "a new playlist")
+        // Chosen, the page is gone.
+        waitFor("back in the editor") { compose.onAllNodes(list).fetchSemanticsNodes().isEmpty() || exists(s(com.xlollx.songport.R.string.nway_copy_one)) }
     }
 
     protected fun clickTile(label: String) {
