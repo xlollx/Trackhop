@@ -42,8 +42,8 @@ internal fun TextMeasurer.fitChoices(labels: List<String>, width: Dp, style: Tex
     val tick = longestWord <= (half - SEGMENT_TICK).roundToPx()
     val room = (if (tick) half - SEGMENT_TICK else half).coerceAtLeast(1.dp)
     val laid = labels.map { measure(it, style, maxLines = 2, constraints = Constraints(maxWidth = room.roundToPx())) }
-    // Both halves as tall as the taller.
-    ChoiceFit(tick, room, laid.maxOf { it.size.height }.toDp() + 16.dp, tick && laid.all { it.lineCount == 1 })
+    // Both halves as tall as the taller: Material's 8 dp above and below, and 2 dp over, for a height a pixel short leaves the second line out.
+    ChoiceFit(tick, room, laid.maxOf { it.size.height }.toDp() + 18.dp, tick && laid.all { it.lineCount == 1 })
 }
 
 /**

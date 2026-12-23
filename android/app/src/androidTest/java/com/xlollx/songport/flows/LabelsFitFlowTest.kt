@@ -2,6 +2,7 @@ package com.xlollx.songport.flows
 
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
@@ -23,6 +25,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.ui.AppTheme
+import com.xlollx.songport.ui.HEADER_SYNC_ALL_TAG
 import com.xlollx.songport.ui.ThemeStyle
 import com.xlollx.songport.ui.TwoChoices
 import org.junit.After
@@ -52,7 +55,8 @@ class LabelsFitFlowTest : FlowTest() {
             n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
             val r = results.first()
             val text = r.layoutInput.text.text
-            if (r.lineCount > 1 || r.isLineEllipsized(0)) "$where: \"$text\" on ${r.lineCount} lines, ellipsized ${r.isLineEllipsized(r.lineCount - 1)}" else null
+            val wide = r.getLineRight(0) - r.getLineLeft(0) > r.size.width + 1
+            if (r.lineCount > 1 || r.isLineEllipsized(0) || wide) "$where: \"$text\" on ${r.lineCount} lines, ellipsized ${r.isLineEllipsized(r.lineCount - 1)}, wider than its place $wide" else null
         }
     }
 
@@ -112,7 +116,7 @@ class LabelsFitFlowTest : FlowTest() {
             setLocale(tag)
             launch(tabIntent(MainActivity.TAB_SYNCS))
             waitListed("Chill")
-            waitText(s(R.string.sync_all))
+            waitNode("the header's Sync all", hasTestTag(HEADER_SYNC_ALL_TAG))
             problems += cut("$tag, $style", s(R.string.tab_syncs))
             snapshot("title-360-$tag-$style")
         }
@@ -136,14 +140,14 @@ class LabelsFitFlowTest : FlowTest() {
             a.runOnUiThread {
                 a.setContent {
                     AppTheme {
-                        Column(Modifier.fillMaxSize().padding(top = 60.dp).width(300.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.fillMaxSize().padding(top = 60.dp, start = 30.dp)) { Column(Modifier.width(300.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             pairs.forEachIndexed { i, (one, two) ->
                                 TwoChoices(
                                     a.getString(one), a.getString(two), secondChosen = i % 2 == 1, onChoose = {},
                                     firstModifier = Modifier.testTag("one$i"), secondModifier = Modifier.testTag("two$i"),
                                 )
                             }
-                        }
+                        } }
                     }
                 }
             }
@@ -168,7 +172,8 @@ class LabelsFitFlowTest : FlowTest() {
             n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
             val r = results.first()
             val split = r.lineCount > 1 && ' ' in label && label[r.getLineEnd(0) - 1] != ' ' && label.getOrNull(r.getLineEnd(0)) != ' '
-            if (r.isLineEllipsized(r.lineCount - 1) || r.hasVisualOverflow || split) "$tag: \"$label\" on ${r.lineCount} lines, cut ${r.hasVisualOverflow}, a word broken $split" else null
+            val cut = r.isLineEllipsized(r.lineCount - 1) || (0 until r.lineCount).any { r.getLineRight(it) - r.getLineLeft(it) > r.size.width + 1 }
+            if (cut || split) "$tag: \"$label\" on ${r.lineCount} lines, cut $cut, a word broken $split" else null
         }
     }
 }
