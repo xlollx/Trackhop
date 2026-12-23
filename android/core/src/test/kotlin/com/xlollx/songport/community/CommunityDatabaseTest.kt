@@ -24,7 +24,7 @@ class CommunityDatabaseTest {
         val r = (send(b, "si ferma 'sempre'\nalle 10") as Community.Sent.Ok).report
         assertTrue("the database kept the bytes that were shown", r.identical)
         assertEquals(b.text, db.owner("select report from community.reports where code = '${r.code}'"))
-        assertEquals("si ferma 'sempre'\nalle 10", db.owner("select note from community.reports where code = '${r.code}'"))
+        assertEquals("Note: si ferma 'sempre'\nalle 10", db.owner("select note from community.reports where code = '${r.code}'"))
         assertEquals("2.4.7|play", db.owner("select app, build from community.reports"))
         assertEquals(CommunityAnswer.State.RECEIVED, community.answer(r.code)!!.report.answer!!.state)
         db.owner("select public.community_report_answer('${r.shown}', 'fixed', '2.4.8', 2)")
@@ -40,6 +40,28 @@ class CommunityDatabaseTest {
         for (unit in listOf("x", "日本語の歌", "🎧", "Z\u0351\u0346\u034c\u0351\u0346")) {
             val b = world.built(List(300) { "2026-12-22 09:00:00 [engine] " + unit.repeat(400 / unit.length) })
             assertTrue(unit, (send(b, "è".repeat(1000)) as? Community.Sent.Ok)?.report?.identical == true)
+        }
+    }
+
+    /** A note written as a list, or that looks like a formula, is taken: what is stored starts with the label. */
+    @Test fun aNoteWithDashesIsTaken() {
+        for (n in listOf("- one\n- two", "=HYPERLINK(\"https://x.example\")", "+1", "@me")) {
+            val r = (send(note = n) as Community.Sent.Ok).report
+            assertEquals("Note: $n", r.note)
+            assertEquals(r.note, db.owner("select note from community.reports where code = '${r.code}'"))
+        }
+    }
+
+    /** Character by character: what the app writes out is what the database refuses, alone and five in a row. */
+    @Test fun theTwoListsOfCharactersAreTheSame() {
+        val all = (1..0x323AF).filter { it !in 0xD800..0xDFFF } + (0xDFFF0..0xE0FFF)
+        val chars = "(select generate_series(1, ${0x323AF}) as c union all select generate_series(${0xDFFF0}, ${0xE0FFF})) x where c not between 55296 and 57343"
+        fun refused(repeat: Int) = db.owner("select string_agg(c::text, ',' order by c) from $chars and not community._clean(repeat(chr(c), $repeat))").split(',').map { it.toInt() }
+        fun ours(repeat: Int) = all.filter { c -> String(Character.toChars(c)).repeat(repeat).let { ReportText.visible(it) != it } }
+        for (n in listOf(1, 5)) {
+            val there = refused(n).toSet(); val here = ours(n).toSet()
+            assertEquals("$n: refused there and not written out here", emptyList<String>(), (there - here).map { "%04X".format(it) })
+            assertEquals("$n: written out here and taken there", emptyList<String>(), (here - there).map { "%04X".format(it) })
         }
     }
 

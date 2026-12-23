@@ -92,6 +92,14 @@ class ReportTextTest {
         for (p in listOf("Marta", "Giulia", "Silenziosa", "Mario", "Aldo", "5AbCdEfGhIjKlMnOp")) assertFalse("$p in\n$t", p in t)
     }
 
+    /** A sync's time comes from a file: a configuration somebody gave, too. */
+    @Test fun theTimeOfASyncIsATimeOrNothing() {
+        fun t(at: String) = env.store.update { d -> d.copy(jobs = d.jobs.map { it.copy(at = at, days = listOf(1)) }) }.let { build() }
+        assertTrue(t("07:30"), " at 07:30," in t("07:30"))
+        val bad = t("09:00 Mario Verdi\u202E evil@example.org")
+        assertFalse(bad, "Verdi" in bad || "evil" in bad || '\u202E' in bad)
+    }
+
     @Test fun theSyncItWasOpenedFromIsThereWhateverItsLastRun() {
         val t = build(choice = ReportText.Choice(job = "j3"))
         assertTrue(t, "\n  Sync 3: tidal -> deezer, " in t && ", 5 songs, last run ok" in t)
@@ -154,7 +162,7 @@ class ReportTextTest {
 
     // ------------------------------------------------------------------ 3: characters nobody sees
 
-    private val refused: List<Int> = listOf(0x01..0x08, 0x0B..0x1F, 0x7F..0x9F, 0xAD..0xAD, 0x61C..0x61C, 0x180E..0x180E, 0x200B..0x200F, 0x2028..0x202E, 0x2060..0x206F, 0xFE00..0xFE0E, 0xFEFF..0xFEFF, 0xFFF9..0xFFFB, 0xE0000..0xE01EF, 0xD800..0xDFFF).flatMap { it.toList() } + 0
+    private val refused: List<Int> = listOf(0x01..0x08, 0x0B..0x1F, 0x7F..0x9F, 0xAD..0xAD, 0x61C..0x61C, 0x180B..0x180F, 0x34F..0x34F, 0x600..0x605, 0x6DD..0x6DD, 0x70F..0x70F, 0x115F..0x1160, 0x17B4..0x17B5, 0x2800..0x2800, 0x3164..0x3164, 0xFFA0..0xFFA0, 0x1BCA0..0x1BCA3, 0x1D173..0x1D17A, 0x13430..0x1343F, 0x200B..0x200F, 0x2028..0x202E, 0x2060..0x206F, 0xFE00..0xFE0E, 0xFEFF..0xFEFF, 0xFFF9..0xFFFC, 0xE0000..0xE01EF, 0xD800..0xDFFF).flatMap { it.toList() } + 0
 
     @Test fun everyHiddenCharacterIsWrittenOut() {
         for (c in refused) assertTrue("%04X".format(c), ReportText.hidden(c))
@@ -162,6 +170,9 @@ class ReportTextTest {
         val out = ReportText.visible(text)
         assertTrue(out, "\\u{202E}" in out && "\\u{E0041}" in out && "\\u{D83C}" in out && out.endsWith("b\u0300\u0301\u0302\u0303\\u{0304}\\u{0305}"))
         assertTrue(out.codePoints().noneMatch { ReportText.hidden(it) })
+        assertEquals("marks of any script, together", "Z\u0488\u20dd\u0591\u0901\\u{FE20}", ReportText.visible("Z\u0488\u20dd\u0591\u0901\ufe20"))
+        assertEquals("a\u3000\u00a0\u2003\u3000\\u{3000}b", ReportText.visible("a\u3000\u00a0\u2003\u3000\u3000b"))
+        for (plain in listOf("กุ้ง น้ำ", "हिन्दी", "Việt e\u0301e\u0301", "שָׁלוֹם", "a\u3000b")) assertEquals(plain, ReportText.visible(plain))
         for (c in listOf('\n', '\t', 'è', '日')) assertFalse(ReportText.hidden(c.code))
         assertFalse("the heart's colour", ReportText.hidden(0xFE0F))
         // Whatever the log holds.
@@ -176,8 +187,12 @@ class ReportTextTest {
 
     @Test fun theNoteHoldsWhatTheFieldShows() {
         assertEquals("ab\nc", ReportText.note("a\u202Eb\r\nc\u0000"))
-        assertEquals(1000, ReportText.note("x".repeat(1500)).length)
-        assertFalse(ReportText.note("x".repeat(999) + "🎧").last().isSurrogate())
+        assertEquals("with its label, what the database takes", 1000, ReportText.noteSent("x".repeat(1500))!!.length)
+        assertFalse(ReportText.note("x".repeat(ReportText.MAX_NOTE - 1) + "🎧").last().isSurrogate())
+        assertEquals("a\u3000\u3000\u3000\u3000b", ReportText.note("a" + "\u3000".repeat(9) + "b\u3164\u2800"))
+        // A list, or a formula: the label comes first, so nothing a spreadsheet would run is stored.
+        for (typed in listOf("- one\n- two", "=1+1", "+39", "@home", " \t=1")) assertEquals("Note: " + typed.trim(), ReportText.noteSent(typed))
+        for (none in listOf(null, "", " \n ", "\u200B")) assertEquals(null, ReportText.noteSent(none))
         assertEquals("Z\u0351\u0346\u034c\u0351", ReportText.note("Z" + "\u0351\u0346\u034c".repeat(17)))
     }
 

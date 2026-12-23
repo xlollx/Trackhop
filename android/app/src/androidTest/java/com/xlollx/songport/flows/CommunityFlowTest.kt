@@ -188,6 +188,7 @@ class CommunityFlowTest : FlowTest() {
         assertEquals(setOf("report", "delete_hash", "app", "build", "note"), sent.body.keys)
         assertEquals(com.xlollx.songport.BuildConfig.FLAVOR, sent.text("build"))
         assertFalse("what the field cannot show is not sent", sent.text("note")!!.contains('\u202E'))
+        assertTrue("with the label the field shows", sent.text("note")!!.startsWith("Note: "))
         val text = sent.text("report")!!
         assertTrue(text, "[engine] [sync 1]: start" in text && "Lucio Battisti" in text)
         for (p in listOf("Metal", "Road Trip", "nobody listed")) assertFalse("$p in\n$text", p in text)

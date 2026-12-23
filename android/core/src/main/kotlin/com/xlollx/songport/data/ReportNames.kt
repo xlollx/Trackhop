@@ -6,10 +6,11 @@ import com.xlollx.songport.providers.Providers
 /**
  * The names a technical report leaves out unless asked: each sync's (as "[sync N]", N its place in the list,
  * so lines about the same sync still read as one), its playlists', the shared playlists' and collections',
- * and with [songs] the tracks, artists and albums of the last runs. [people]: more names, of any
+ * and with [songs] the tracks, artists and albums of the last runs. Without [own], none of these: Trackhop Community
+ * looks for them its own way (community/HiddenNames.kt). [people]: more names, of any
  * length, as "[user]" (those of a shared server). Whole words only, and never a service's own name.
  */
-class ReportNames(env: Env, people: Collection<String> = emptyList(), private val songs: Boolean = true) {
+class ReportNames(env: Env, people: Collection<String> = emptyList(), private val songs: Boolean = true, own: Boolean = true) {
     private val needles: Redact.Needles
 
     init {
@@ -20,17 +21,17 @@ class ReportNames(env: Env, people: Collection<String> = emptyList(), private va
             val n = name?.trim().orEmpty()
             if (n.length >= 3 && n.lowercase() !in services && n.lowercase() !in map) map[n.lowercase()] = placeholder
         }
-        d.jobs.forEachIndexed { i, j -> add(j.name, "[sync ${i + 1}]") }
-        d.jobs.forEach { j -> add(j.source.playlistName, "[a playlist]"); add(j.target.playlistName, "[a playlist]") }
-        d.reports.take(50).forEach { r ->
+        if (own) d.jobs.forEachIndexed { i, j -> add(j.name, "[sync ${i + 1}]") }
+        if (own) d.jobs.forEach { j -> add(j.source.playlistName, "[a playlist]"); add(j.target.playlistName, "[a playlist]") }
+        if (own) d.reports.take(50).forEach { r ->
             add(r.jobName, "[sync]")
             if (songs) (r.unmatchedTracks + r.addedTracks + r.removedTracks + r.reviewTracks.flatMap { listOf(it.source, it.chosen) }).forEach { t ->
                 add(t.title, "[track]"); t.artists.forEach { add(it, "[artist]") }; add(t.artistLine, "[artist]"); add(t.album, "[album]")
             }
         }
         // Shared playlists and collections, with what a collection holds.
-        d.groups.forEach { add(it.name, "[a playlist]") }
-        d.collections.forEach { c -> add(c.list.name, "[a collection]") }
+        if (own) d.groups.forEach { add(it.name, "[a playlist]") }
+        if (own) d.collections.forEach { c -> add(c.list.name, "[a collection]") }
         people.forEach { p ->
             val n = p.trim().lowercase()
             if (n.length >= 2 && n !in services && n !in map) map[n] = "[user]"

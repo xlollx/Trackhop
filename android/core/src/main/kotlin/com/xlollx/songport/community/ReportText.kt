@@ -44,11 +44,11 @@ object ReportText {
     data class Choice(val hideNames: Boolean = true, val includeLog: Boolean = true, /** The sync the report was opened from. */ val job: String? = null, /** The report whose question this one answers. */ val about: String? = null)
 
     /** The text as it is shown, sent and kept. */
-    class Built internal constructor(val text: String, val app: String, val build: String, val choice: Choice) {
+    class Built internal constructor(val text: String, val app: String, val build: String, val choice: Choice, private val names: HiddenNames? = null) {
         val sha256: String by lazy { sha256(text) }
         val lines: Int by lazy { text.count { it == '\n' } + 1 }
         /** What is left and looks like a name, an address or a long number: places in [text] to look at first. */
-        val points: List<IntRange> by lazy { points(text) }
+        val points: List<IntRange> by lazy { points(text, names) }
     }
 
     const val SINCE_MS = 24 * 3_600_000L
@@ -56,21 +56,27 @@ object ReportText {
     const val MAX_LINE = 300
     const val MAX_CHARS = 58_000
     const val MAX_BYTES = 115_000
-    const val MAX_NOTE = 1000
+    /** Before every note: what is stored never starts with a character a spreadsheet would run, whatever is typed. It is on the page, before the field. */
+    const val NOTE_LABEL = "Note: "
+    /** What fits in the field: the database takes 1000 with the label. */
+    const val MAX_NOTE = 1000 - NOTE_LABEL.length
     val BUILDS = setOf("play", "appgallery", "full", "fdroid", "desktop", "msstore", "docker")
 
     /** Reads the store, the vault and the log: not for the main thread. */
     fun build(env: Env, source: Source, choice: Choice = Choice(), now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): Built {
         val since = now - SINCE_MS
         val private = PrivateData.of(env)
-        val names = if (choice.hideNames) ReportNames(env, source.people(), songs = false) else null
+        val names = if (choice.hideNames) ReportNames(env, source.people(), songs = false, own = false) else null
+        val own = if (choice.hideNames) HiddenNames(env) else null
         val d = env.store.data
         val ids = if (choice.hideNames) d.jobs.flatMap { listOfNotNull(it.source.playlistId, it.target.playlistId) }.filter { it.length >= 6 }.distinct() else emptyList()
         // Whole blocks: some of the rules read more than one line, and a needle is looked for once.
-        fun clean(raw: List<String>): List<String> {
-            if (raw.isEmpty()) return raw
+        fun clean(said: List<String>): List<String> {
+            if (said.isEmpty()) return said
+            val raw = said.map(HiddenNames::nfc)
             fun once(l: List<String>): List<String> {
-                var t = l.joinToString("\n")
+                // Names first, in what each line says: its time and its area are the log's own.
+                var t = l.joinToString("\n") { one -> own?.let { val at = START.find(one)?.value?.length ?: 0; one.substring(0, at) + it.hide(one.substring(at)) } ?: one }
                 ids.forEach { t = t.replace(it, "[a playlist id]") }
                 val out = private.clean(names?.hide(t) ?: t).split('\n')
                 // A rule that joined two lines would shift every one after it: then each is cleaned by itself.
@@ -106,7 +112,7 @@ object ReportText {
             head += "Syncs:"
             for ((i, j) in syncs) {
                 val last = runs.filter { it.jobId == j.id }.maxByOrNull { it.startedEpoch } ?: d.reports.filter { it.jobId == j.id }.maxByOrNull { it.startedEpoch }
-                head += "  Sync ${i + 1}: ${service(j.source.provider)} -> ${service(j.target.provider)}, ${Timing.describe(j)}" +
+                head += "  Sync ${i + 1}: ${service(j.source.provider)} -> ${service(j.target.provider)}, ${Timing.describe(j.copy(at = j.at?.takeIf(CLOCK::matches)))}" +
                     (if (j.mirrorRemovals) ", mirror" else "") + (if (j.enabled) "" else ", off") +
                     (last?.let { ", ${it.sourceCount} songs, last run ${if (it.error == null) "ok" else "failed"}" } ?: ", never run")
             }
@@ -116,11 +122,13 @@ object ReportText {
         if (failed.isNotEmpty()) {
             head += ""
             head += "Runs:"
-            head += clean(failed.map { r ->
+            // Only the error is somebody else's words: the rest is this report's own.
+            val errors = clean(failed.map { it.error?.replace('\n', ' ')?.replace('\r', ' ')?.take(1200).orEmpty() })
+            head += failed.mapIndexed { i, r ->
                 val n = d.jobs.indexOfFirst { it.id == r.jobId }
-                "  ${time.format(Instant.ofEpochMilli(r.startedEpoch))} ${if (n >= 0) "Sync ${n + 1}" else "A sync"}: +${r.added} -${r.removed}, not found ${r.unmatched.size}" +
-                    (r.error?.let { " ERROR: ${it.replace('\n', ' ').replace('\r', ' ').take(1200)}" } ?: "")
-            })
+                cut("  ${time.format(Instant.ofEpochMilli(r.startedEpoch))} ${if (n >= 0) "Sync ${n + 1}" else "A sync"}: +${r.added} -${r.removed}, not found ${r.unmatched.size}" +
+                    (if (r.error != null) " ERROR: ${errors[i]}" else ""), MAX_LINE)
+            }
         }
 
         val log = if (choice.includeLog) clean(allowed(source.log()).takeLast(MAX_LINES)) else emptyList()
@@ -130,7 +138,7 @@ object ReportText {
         fun text() = if (log.isEmpty()) top else top + "\n\nLog:\n" + (if (from > 0) "  ($from older lines left out)\n" else "") + log.subList(from, log.size).joinToString("\n")
         var t = text()
         while (from < log.size && (t.length > MAX_CHARS || t.toByteArray(Charsets.UTF_8).size > MAX_BYTES)) { from = minOf(log.size, from + 10); t = text() }
-        return Built(t, app(source.version), source.build.takeIf { it in BUILDS } ?: "full", choice)
+        return Built(t, app(source.version), source.build.takeIf { it in BUILDS } ?: "full", choice, own)
     }
 
     // ------------------------------------------------------------------ the log
@@ -145,6 +153,10 @@ object ReportText {
         "amazon", "anghami", "apple", "audiomack", "charts", "deezer", "discogs", "gaana", "listenbrainz", "liveone", "navidrome", "qobuz", "shazam", "soundcloud", "spotify", "tunefind", "ytm",
     )
     private val LINE = Regex("""^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[([^\]]{1,40})] .*""", RegexOption.DOT_MATCHES_ALL)
+    /** The start of a log line: its time and its area. */
+    private val START = Regex("""^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[[^\]]{1,40}] """)
+    /** The start of a run's line, up to its error. */
+    private val RUN = Regex("""^  \d\d:\d\d (?:Sync \d+|A sync): \+\d+ -\d+, not found \d+ ERROR: """)
     private val AGAIN = Regex("""^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \(the line above came \d+ more times\)$""")
 
     /** The lines of [raw] that carry a known tag, and the counts that follow one. */
@@ -236,21 +248,40 @@ object ReportText {
     // ------------------------------------------------------------------ characters
 
     /** Characters nobody would see, or that change what is seen: what the database refuses (community/schema.sql, _clean), and halves of a pair. */
-    internal fun hidden(c: Int): Boolean = c < 0x20 && c != 0x0A && c != 0x09 || c in 0x7F..0x9F || c == 0xAD || c == 0x61C || c == 0x180E || c in 0x200B..0x200F ||
-        c in 0x2028..0x202E || c in 0x2060..0x206F || c in 0xFE00..0xFE0E || c == 0xFEFF || c in 0xFFF9..0xFFFB || c in 0xE0000..0xE01EF || c in 0xD800..0xDFFF
+    internal fun hidden(c: Int): Boolean = c < 0x20 && c != 0x0A && c != 0x09 || c in 0x7F..0x9F || c > 0x9F && (c in 0xD800..0xDFFF || HIDDEN.any { c in it })
+
+    /** Bidi and zero-width characters, line separators, tags, variation selectors but U+FE0F, format characters of scripts, and letters and symbols without a shape. */
+    private val HIDDEN = listOf(
+        0xAD..0xAD, 0x34F..0x34F, 0x600..0x605, 0x61C..0x61C, 0x6DD..0x6DD, 0x70F..0x70F, 0x890..0x891, 0x8E2..0x8E2, 0x115F..0x1160, 0x17B4..0x17B5, 0x180B..0x180F,
+        0x200B..0x200F, 0x2028..0x202E, 0x2060..0x206F, 0x2800..0x2800, 0x3164..0x3164, 0xFE00..0xFE0E, 0xFEFF..0xFEFF, 0xFFA0..0xFFA0, 0xFFF9..0xFFFC, 0x110BD..0x110BD, 0x110CD..0x110CD,
+        0x13430..0x1343F, 0x1BCA0..0x1BCA3, 0x1D173..0x1D17A, 0xE0000..0xE01EF,
+    )
+
+    /** Blanks wider or narrower than a space: five in a row push what follows out of sight. */
+    private fun wide(c: Int) = c == 0xA0 || c == 0x1680 || c in 0x2000..0x200A || c == 0x202F || c == 0x205F || c == 0x3000
+
+    /** Whether the characters read so far end with too many marks, or too many wide spaces, together. */
+    private class Runs {
+        private var marks = 0
+        private var blanks = 0
+        fun tooMany(c: Int): Boolean {
+            marks = if (ReportMarks.has(c)) marks + 1 else 0
+            blanks = if (wide(c)) blanks + 1 else 0
+            return marks > 4 || blanks > 4
+        }
+    }
 
     private inline fun each(s: String, use: (Int) -> Unit) {
         var i = 0
         while (i < s.length) { val c = s.codePointAt(i); use(c); i += Character.charCount(c) }
     }
 
-    /** [s] with every hidden character written out (`\u{202E}`), and of a long run of accents on one letter the fifth and later. */
+    /** [s] with every hidden character written out (`\u{202E}`), and of a long run of accents on one letter, or of wide spaces, the fifth and later. */
     internal fun visible(s: String): String {
         val out = StringBuilder(s.length)
-        var marks = 0
+        val runs = Runs()
         each(s) { c ->
-            marks = if (c in 0x300..0x36F) marks + 1 else 0
-            if (hidden(c) || marks > 4) out.append("\\u{").append("%04X".format(Locale.ROOT, c)).append('}') else out.appendCodePoint(c)
+            if (runs.tooMany(c) || hidden(c)) out.append("\\u{").append("%04X".format(Locale.ROOT, c)).append('}') else out.appendCodePoint(c)
         }
         return out.toString()
     }
@@ -272,13 +303,18 @@ object ReportText {
     /** What the note's field holds after an edit: without what the database refuses, so that the field is what is sent. */
     fun note(typed: String): String {
         val out = StringBuilder()
-        var marks = 0
+        val runs = Runs()
         each(typed.replace("\r\n", "\n").replace('\r', '\n')) { c ->
-            marks = if (c in 0x300..0x36F) marks + 1 else 0
-            if (!hidden(c) && marks <= 4 && out.length + Character.charCount(c) <= MAX_NOTE) out.appendCodePoint(c)
+            if (!runs.tooMany(c) && !hidden(c) && out.length + Character.charCount(c) <= MAX_NOTE) out.appendCodePoint(c)
         }
         return out.toString()
     }
+
+    /** What leaves for the [typed] note, label and all; null when nothing is typed. */
+    fun noteSent(typed: String?): String? = typed?.let(::note)?.trim()?.ifEmpty { null }?.let { NOTE_LABEL + it }
+
+    /** A sync's time as it is set in Trackhop. A file could hold anything there. */
+    private val CLOCK = Regex("""\d{1,2}:\d\d""")
 
     private val APP = Regex("""^\d{1,3}\.\d{1,3}(\.\d{1,3})?(-[a-z0-9.]{1,16})?""")
     /** The version in the form the database takes. */
@@ -299,7 +335,7 @@ object ReportText {
     )
     private const val MAX_POINTS = 20
 
-    internal fun points(text: String): List<IntRange> {
+    internal fun points(text: String, names: HiddenNames? = null): List<IntRange> {
         val start = listOf("\nRuns:\n", "\nLog:\n").map { text.indexOf(it) }.filter { it >= 0 }.minOrNull() ?: return emptyList()
         val services = Providers.all().map { it.displayName.lowercase() }.toSet()
         val found = ArrayList<IntRange>()
@@ -308,6 +344,19 @@ object ReportText {
             if (g.value.startsWith("[") && g.value.endsWith("]") || g.value.lowercase().removeSuffix(" api").removeSuffix(" http") in services) continue
             if (found.none { it.first <= g.range.last && g.range.first <= it.last }) found += g.range
         }
-        return found.sortedBy { it.first }.take(MAX_POINTS)
+        val first = found.sortedBy { it.first }.take(MAX_POINTS)
+        if (names == null || first.size == MAX_POINTS) return first
+        // Then the names that read like ordinary words, where they were left.
+        val more = ArrayList<IntRange>()
+        var at = start
+        for (l in text.substring(start).split('\n')) {
+            val said = (START.find(l) ?: RUN.find(l))?.value?.length
+            if (said != null) for (p in names.left(l.substring(said))) {
+                val r = at + said + p.first..at + said + p.last
+                if (first.none { it.first <= r.last && r.first <= it.last }) more += r
+            }
+            at += l.length + 1
+        }
+        return (first + more.take(MAX_POINTS - first.size)).sortedBy { it.first }
     }
 }

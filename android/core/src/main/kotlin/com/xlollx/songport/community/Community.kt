@@ -25,13 +25,19 @@ import java.time.LocalDate
  * report, [delete] on "Delete". Nothing is queued and nothing is tried again. The only thing read without a
  * tap is the status file, with the plugin list once a day ([refreshStatus]).
  */
-class Community(private val env: Env, private val store: PluginStore, private val clock: () -> Long = System::currentTimeMillis) {
+class Community(
+    private val env: Env,
+    private val store: PluginStore,
+    /** False where the log is about more people than the one who sends it (a server several people use): then nothing can be sent, and what was sent can still be read and deleted. */
+    private val allowed: () -> Boolean = { true },
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
     private val dir = File(store.dir, ID)
     private val history = CommunityHistory(dir, env.tokens, clock)
     private val status = CommunityStatus(File(dir, "status.json"), { CommunityNet() }, clock)
 
     /** Added by the person and not switched off (by them or by the signed list): only then its buttons exist. */
-    val active: Boolean get() = offered && store.get(ID)?.allows(Capability.REPORT) == true
+    val active: Boolean get() = offered && store.get(ID)?.allows(Capability.REPORT) == true && allowed()
 
     /** Whether reports are taken now, as the last status file says. No request: it is asked while a screen is drawn. */
     val open: Boolean get() = active && status.on()
@@ -43,6 +49,9 @@ class Community(private val env: Env, private val store: PluginStore, private va
     fun sent(): List<SentReport> = if (active || store.get(ID) != null) history.all() else emptyList()
 
     fun report(code: String): SentReport? = history.get(code)
+
+    /** The report [code] with the answer as it was last read, without asking anybody. */
+    fun known(code: String): Read? = history.get(code)?.let { Read(it, true) }
 
     // ------------------------------------------------------------------ sending
 
@@ -60,13 +69,13 @@ class Community(private val env: Env, private val store: PluginStore, private va
         object Unknown : Sent()
     }
 
-    /** Sends [built], the very text that was shown, and [note] as its field shows it. Called by the "Approve and send" button and nothing else. */
+    /** Sends [built], the very text that was shown, and [note] as its field shows it, after its label. Called by the "Approve and send" button and nothing else. */
     suspend fun send(built: ReportText.Built, note: String?): Sent {
         if (!open) return Sent.Unavailable
         // Once started it goes to its end, with its code and key kept, even if the page is closed meanwhile.
         return withContext(NonCancellable) {
             val key = newKey()
-            val said = note?.trim()?.ifEmpty { null }
+            val said = ReportText.noteSent(note)
             val body = buildJsonObject {
                 put("report", built.text)
                 put("delete_hash", ReportText.sha256(key))

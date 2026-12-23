@@ -287,6 +287,7 @@ private fun ReportPage(job: String?, about: String?, onBack: () -> Unit, onWhat:
                     // The field holds what is sent: a character the report cannot carry never shows in it.
                     OutlinedTextField(
                         note, { note = ReportText.note(it) }, label = { Text(stringResource(R.string.community_note_label)) }, minLines = 2, maxLines = 8, enabled = !sending,
+                        prefix = { Text(ReportText.NOTE_LABEL) },
                         supportingText = { Text("${note.length}/${ReportText.MAX_NOTE}") }, modifier = Modifier.fillMaxWidth().testTag(COMMUNITY_NOTE_TAG),
                     )
                     Text(stringResource(R.string.community_note_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

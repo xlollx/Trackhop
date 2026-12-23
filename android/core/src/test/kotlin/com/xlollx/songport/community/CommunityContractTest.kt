@@ -95,7 +95,7 @@ class CommunityContractTest {
         assertEquals(setOf("report", "delete_hash", "app", "build", "note"), body.keys)
         // Condition 2: the bytes are those of the string on the screen.
         assertEquals(b.text, body.getValue("report").jsonPrimitive.content)
-        assertEquals("it stops\nat 10", body.getValue("note").jsonPrimitive.content)
+        assertEquals("Note: it stops\nat 10", body.getValue("note").jsonPrimitive.content)
         assertEquals("2.4.7", body.getValue("app").jsonPrimitive.content)
         assertEquals("play", body.getValue("build").jsonPrimitive.content)
         // The key stays: only its hash left, and it is the hash of the key kept in the vault.
