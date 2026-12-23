@@ -2708,6 +2708,11 @@ class SyncEngine(
                 alreadyThere.take(20).joinToString("; ") + if (alreadyThere.size > 20) "; …" else "")
         }
 
+        // What went in and what was found is kept before anything is removed: a removal the service
+        // refuses fails the run, and the next one would not know what this one added.
+        store.putLastWrites(job.id, LastWrites(targetId, addedList.map { it.id }.toSet(), emptySet(), System.currentTimeMillis()))
+        store.putMatches(newMatches, auto = true)
+
         var removed = 0
         var removedList: List<Track> = emptyList()
         var kept: Set<String> = emptySet()
@@ -2779,7 +2784,6 @@ class SyncEngine(
             env.log("engine", "${job.name}: two-way state ${if (tw.first) "noted" else "updated"}, ${links.size} ${tracksWord(links.size)} on both sides")
         }
 
-        store.putMatches(newMatches, auto = true)
         // Quanto l'utente ha gia' sistemato dal report provvisorio non deve ricomparire.
         val provisional = store.report(reportId)?.takeIf { it.partial }
         if (provisional != null) {

@@ -55,6 +55,20 @@ class WrittenAnywayTest {
     private fun job(mirror: Boolean) = SyncJob(id = "j", name = "j", source = PlaylistRef("wsrc", "p", "p"), target = PlaylistRef("wdst", "t", "t"), mirrorRemovals = mirror)
         .also { env.store.upsertJob(it) }
 
+    /** The songs went in, then the service refused the removals: the next run still knows what this one added and matched. */
+    @Test fun aFailedRemovalForgetsNeitherTheAdditionsNorTheMatches() = runBlocking {
+        src.lists["p"] = (1..8).map { song(it, "s") }.toMutableList()
+        dst.catalogue += (1..9).map { song(it, "d") }
+        dst.lists["t"] = ((1..6) + 9).map { song(it, "d") }.toMutableList()
+        dst.removeFailure = ProviderException("wdst: HTTP 500")
+        val r = SyncEngine(env).run(job(mirror = true))
+        assertEquals("wdst: HTTP 500", r.error)
+        assertTrue(dst.lists["t"]!!.map { it.id }.containsAll(listOf("d7", "d8")))
+        assertEquals(setOf("d7", "d8"), env.store.lastWrites("j")?.added)
+        assertEquals(emptySet<String>(), env.store.lastWrites("j")?.removed)
+        assertEquals("d8", env.store.cachedMatch("wsrc", "s8", "wdst"))
+    }
+
     /**
      * Two songs added: the listing read right after leaves the first out for a moment (a search finds it
      * under that very id: it is there), and shows no second, whose id the server no longer has. Writing the
