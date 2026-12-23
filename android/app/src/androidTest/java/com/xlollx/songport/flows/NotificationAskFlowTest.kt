@@ -1,6 +1,7 @@
 package com.xlollx.songport.flows
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.WorkManager
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.NotificationAsk
 import com.xlollx.songport.Notifications
@@ -53,6 +54,8 @@ class NotificationAskFlowTest : FlowTest() {
         val before = store.data.reports.count { !it.partial }
         instr.runOnMainSync { Scheduler.runNow(app, "job-1") }
         waitFor("the run's report", 60_000) { store.data.reports.count { !it.partial } > before && SyncState.running.value.isEmpty() }
+        // Its work over too: one asked for while it closes is taken for the same run, and starts nothing.
+        waitFor("the run's work over") { WorkManager.getInstance(app).getWorkInfosForUniqueWork("run-job-1").get().all { it.state.isFinished } }
         assertEquals(store.data.reports.first().error, good, store.data.reports.first().ok)
     }
 
