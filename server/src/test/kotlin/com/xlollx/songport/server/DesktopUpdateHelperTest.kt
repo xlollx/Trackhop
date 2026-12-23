@@ -259,6 +259,7 @@ class DesktopUpdateHelperTest {
     }
 
     @Test fun anotherTrackhopIsStartedWithoutThisOnesLauncherMarks() {
+        org.junit.Assume.assumeTrue("the marks are the Linux launcher's", File.separatorChar == '/')
         val mine = File(tmp.root, "Trackhop/lib/app").apply { mkdirs(); File(this, "Trackhop.cfg").writeText("x") }
         val env = mutableMapOf("_JPACKAGE_LAUNCHER" to "0", "LD_LIBRARY_PATH" to ":/usr/local/lib:${mine.path}", "HOME" to "/home/me")
         UpdateFiles.ownEnvironment(env)
@@ -581,6 +582,7 @@ class DesktopUpdateHelperTest {
     }
 
     @Test fun theDebAsksForThePasswordOnceBeforeTrackhopCloses() {
+        org.junit.Assume.assumeTrue("sudo and the .deb are Linux's", File.separatorChar == '/')
         val plan = debPlan()
         val asked = mutableListOf<List<String>>()
         fun deb(root: Root) = DebInstall(plan, {}, { listOf(keys.public) }) { asked += it; root }
