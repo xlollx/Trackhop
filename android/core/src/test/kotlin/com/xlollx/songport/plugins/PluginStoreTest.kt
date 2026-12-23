@@ -13,7 +13,7 @@ import java.nio.file.Files
 class PluginStoreTest {
     private val dir: File = Files.createTempDirectory("pluginstore").toFile()
     private val vault = MemoryVault()
-    private val store = PluginStore(dir, vault) { 42L }
+    private val store = PluginStore(dir, vault, clock = { 42L })
 
     @After fun tearDown() { dir.deleteRecursively() }
 
@@ -95,7 +95,7 @@ class PluginStoreTest {
         store.reconcile(snapshot(moved))
         assertEquals("https://music.example.org/v1", store.get(v1.id)!!.base)
         assertNotNull(store.get(v1.id)!!.pending)
-        store.approve(v1.id)
+        store.approve(v1.id, store.get(v1.id)!!.pendingId)
         assertEquals("https://new.example.org/v1", store.get(v1.id)!!.base)
         assertNull(store.get(v1.id)!!.pending)
         assertEquals(setOf("search"), store.get(v1.id)!!.granted)
@@ -104,6 +104,76 @@ class PluginStoreTest {
         store.reconcile(snapshot(unofficial))
         assertNotNull(store.get(v1.id)!!.pending)
         assertTrue(store.get(v1.id)!!.parsed!!.official)
+    }
+
+    /** The key was given for one host: an accepted move to another one does not take it along. */
+    @Test fun aNewAddressIsNamedAndTheKeyStaysBehind() {
+        val v1 = WebManifests.of(id = "org.example.a", auth = keyAuth)
+        store.install(candidate(v1), setOf(Capability.PLAYLISTS, Capability.LINKS), key = "secret-key")
+        // Another path on the same host: named, and the key stays.
+        store.reconcile(snapshot(WebManifests.of(id = v1.id, auth = keyAuth, version = "1.0.1", web = """{"base": "https://music.example.org/v2"}""")))
+        assertEquals(listOf(PluginChange(PluginChange.What.ADDRESS, "https://music.example.org/v1", "https://music.example.org/v2")), store.get(v1.id)!!.changes)
+        store.approve(v1.id, store.get(v1.id)!!.pendingId)
+        assertTrue(store.hasKey(v1.id))
+        // Another host, header, links, no longer official: each one named, old and new.
+        val moved = WebManifests.of(id = v1.id, auth = """{"type": "key", "label": "API key", "header": "Authorization", "scheme": "Bearer"}""", version = "1.0.2", official = false,
+            web = """{"base": "https://elsewhere.example.net/v1"}""", patterns = """["https://music.example.org/p/*", "https://open.example.com/*"]""")
+        store.reconcile(snapshot(moved))
+        val p = store.get(v1.id)!!
+        assertEquals(listOf(
+            PluginChange(PluginChange.What.ADDRESS, "https://music.example.org/v2", "https://elsewhere.example.net/v1"),
+            PluginChange(PluginChange.What.KEY, "X-Api-Key", "Authorization Bearer"),
+            PluginChange(PluginChange.What.LINKS, "", "https://open.example.com/*"),
+            PluginChange(PluginChange.What.UNOFFICIAL, "", ""),
+        ), p.changes)
+        assertTrue("until then nothing moves", p.base == "https://music.example.org/v2" && store.hasKey(v1.id))
+        store.approve(v1.id, p.pendingId)
+        assertEquals("https://elsewhere.example.net/v1", store.get(v1.id)!!.base)
+        assertFalse("the key was for the old host", store.hasKey(v1.id))
+        assertTrue(store.keyMissing(store.get(v1.id)!!))
+        store.setKey(v1.id, "new-key")
+        assertFalse(store.keyMissing(store.get(v1.id)!!))
+    }
+
+    @Test fun onlyTheUpdateShownIsAccepted() {
+        val v1 = WebManifests.of()
+        store.install(candidate(v1), setOf(Capability.PLAYLISTS))
+        fun at(host: String, version: String) = WebManifests.of(version = version, web = """{"base": "https://$host/v1"}""")
+        store.reconcile(snapshot(at("one.example.org", "1.1.0")))
+        val shown = store.get(v1.id)!!.pendingId
+        store.reconcile(snapshot(at("two.example.org", "1.2.0")))
+        assertRefused { store.approve(v1.id, shown) }
+        assertRefused { store.approve(v1.id, null) }
+        assertEquals("https://music.example.org/v1", store.get(v1.id)!!.base)
+    }
+
+    @Test fun aPluginThatMovesToTheUsersOwnServerIsAnotherPlugin() {
+        val v1 = WebManifests.of()
+        store.install(candidate(v1), setOf(Capability.PLAYLISTS))
+        store.reconcile(snapshot(WebManifests.of(version = "2.0.0", web = """{"selfHosted": true}""")))
+        assertTrue(store.get(v1.id)!!.delisted)
+        assertNull(store.get(v1.id)!!.pending)
+    }
+
+    /** What is compiled into the app is never the list's, or the file's, to change: the list only switches it off. */
+    @Test fun aBuiltInPluginIsOnlyEverSwitchedOff() {
+        val own = WebManifests.of(id = "org.trackhop.own", play = true)
+        val store = PluginStore(dir, vault, mapOf(own.id to own)) { 42L }
+        val changed = WebManifests.of(id = own.id, version = "9.0.0", web = """{"base": "https://elsewhere.example.net/v1"}""")
+        assertRefused { store.install(candidate(changed), setOf(Capability.PLAYLISTS)) }
+        store.install(candidate(own), setOf(Capability.PLAYLISTS))
+        assertTrue(store.reconcile(snapshot(changed)).isEmpty())
+        assertTrue("not in the list is no news", store.reconcile(snapshot()).isEmpty())
+        val off = PluginCatalog.Snapshot(emptyList(), 1L, null, off = setOf(own.id))
+        assertEquals(setOf(own.id), store.reconcile(off))
+        assertFalse(store.get(own.id)!!.allows(Capability.PLAYLISTS))
+        store.reconcile(snapshot())
+        assertTrue(store.get(own.id)!!.allows(Capability.PLAYLISTS))
+        // The file edited, or written by an older version: the app's own manifest and address are used.
+        val f = File(dir, "installed.json")
+        f.writeText(f.readText().replace("music.example.org", "elsewhere.example.net"))
+        assertEquals(own.web.base, store.get(own.id)!!.base)
+        assertEquals(own.toJson(), store.get(own.id)!!.manifest)
     }
 
     @Test fun anUpdateThatReadsMoreLinksWaitsForTheUser() {
@@ -163,7 +233,7 @@ class PluginStoreTest {
         assertEquals("http://192.168.1.5:8080/api/plugin", store.get(v1.id)!!.base)
         val v3 = WebManifests.of(version = "2.0.0", web = """{"selfHosted": true, "path": "/api/v2/plugin"}""")
         store.reconcile(snapshot(v3))
-        store.approve(v1.id)
+        store.approve(v1.id, store.get(v1.id)!!.pendingId)
         assertEquals("http://192.168.1.5:8080/api/v2/plugin", store.get(v1.id)!!.base)
     }
 

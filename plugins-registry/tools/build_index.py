@@ -4,12 +4,14 @@
     python3 tools/build_index.py --out dist [--generated 2026-12-15T10:00:00Z]
 
 Writes, in --out:
-  index.json       every plugin                                   {"index": 1, "generated", "plugins": [...]}
+  index.json       every plugin                                   {"index": 1, "generated", "plugins": [...], "off"?: [...]}
   index-play.json  official plugins with "play": true only        (same format)
 The publishing workflow signs each file afterwards (<file>.sig, Ed25519, base64).
 
 "generated" is the time of the last commit in the workflow (--generated, or SOURCE_DATE_EPOCH, or now):
 Trackhop refuses a file older than the copy it already has, so it must never go back.
+"off" is off.json, when there is one: ids of plugins built into Trackhop that every Trackhop is to
+switch off. It is all the registry can do to those: a manifest here with one of their ids is not used.
 Nothing is written when a manifest has a problem (exit code 1).
 """
 import argparse
@@ -64,14 +66,28 @@ def load(plugins_dir):
     return sorted(manifests, key=lambda m: m['id']), problems
 
 
-def build(manifests, generated):
+def load_off(path):
+    """The ids of off.json ([] without the file)."""
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding='utf-8') as f:
+        ids = validate.load_strict(f.read())
+    if not isinstance(ids, list) or not all(isinstance(i, str) and i.startswith('org.trackhop.') for i in ids):
+        raise ValueError('off.json: a list of org.trackhop.* ids')
+    return sorted(set(ids))
+
+
+def build(manifests, generated, off=()):
     """{file name: bytes}."""
     def encode(obj):
         return (json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
 
+    def index(plugins):
+        return encode(dict({'index': INDEX_FORMAT, 'generated': generated, 'plugins': plugins}, **({'off': list(off)} if off else {})))
+
     files = {
-        'index.json': encode({'index': INDEX_FORMAT, 'generated': generated, 'plugins': manifests}),
-        'index-play.json': encode({'index': INDEX_FORMAT, 'generated': generated, 'plugins': [m for m in manifests if on_play(m)]}),
+        'index.json': index(manifests),
+        'index-play.json': index([m for m in manifests if on_play(m)]),
     }
     for name in files:
         if len(files[name]) > MAX_INDEX_BYTES:
@@ -91,7 +107,7 @@ def main(argv):
             print(p)
         return 1
     try:
-        files = build(manifests, generated_now(args.generated))
+        files = build(manifests, generated_now(args.generated), load_off(os.path.join(args.plugins, os.pardir, 'off.json')))
     except ValueError as e:
         print(e)
         return 1

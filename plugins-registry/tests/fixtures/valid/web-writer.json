@@ -5,7 +5,7 @@
   "name": "Demo playlists",
   "version": "1.0.0",
   "description": "Two small playlists of public-domain recordings, to try plugins out.",
-  "author": "Trackhop",
+  "author": "Example",
   "license": "AGPL-3.0-only",
   "source": "https://github.com/xlollx/trackhop-plugins",
   "homepage": "https://trackhop.org/plugins",

@@ -67,7 +67,9 @@ def manifest(base):
     if base:
         m['web'] = {'base': base}
     else:
+        # Not the listed plugin, so neither its id nor Trackhop's name.
         m['id'] = 'org.example.demo'
+        m['author'] = 'Demo'
         m['web'] = {'selfHosted': True}
         m.pop('play', None)
     return m

@@ -39,7 +39,11 @@ data class PluginPolicy(
  * - Where that is off, whatever an address answers that is not a plugin of the list is [Reason.NOT_LISTED]
  *   and nothing more: what the address says, and what is wrong with it, is not that build's to tell.
  */
-class PluginInstaller(private val policy: PluginPolicy, private val net: PluginNet = PluginNet.shared) {
+class PluginInstaller(
+    private val policy: PluginPolicy,
+    private val net: PluginNet = PluginNet.shared,
+    private val builtIn: Set<String> = BuiltInPlugins.all.keys,
+) {
 
     /** A web plugin the user may allow: [base] is null while a self-hosted one waits for its address. */
     class Candidate(val manifest: PluginManifest, val base: String?, val listed: Boolean) {
@@ -68,7 +72,7 @@ class PluginInstaller(private val policy: PluginPolicy, private val net: PluginN
         NEEDS_NEWER_APP,
         /** The plugin says it answers at another address. */
         WRONG_ADDRESS,
-        /** Ids under org.trackhop. come only from the list. */
+        /** Ids under org.trackhop. come only from the list, those of [BuiltInPlugins] only with the app. */
         RESERVED,
         /** The address could not be reached (detail: why). */
         UNREACHABLE,
@@ -121,7 +125,7 @@ class PluginInstaller(private val policy: PluginPolicy, private val net: PluginN
     private fun unlisted(m: PluginManifest, base: String): Found {
         val web = m.web
         return when {
-            m.id.startsWith("org.trackhop.") -> Found.Refused(Reason.RESERVED)
+            m.id.startsWith(OWN) || m.id in builtIn -> Found.Refused(Reason.RESERVED)
             !m.runsOn(policy.platform) -> Found.Refused(Reason.OTHER_PLATFORM)
             !PluginVersions.satisfies(policy.appVersion, m.minAppVersion.getValue(policy.platform)) ->
                 Found.Refused(Reason.NEEDS_NEWER_APP, m.minAppVersion.getValue(policy.platform).toString())
@@ -152,6 +156,9 @@ class PluginInstaller(private val policy: PluginPolicy, private val net: PluginN
     }
 
     companion object {
+        /** The ids Trackhop's own plugins have. */
+        internal const val OWN = "org.trackhop."
+
         /** A home-network address is asked as such (plain http allowed); anything else only on the internet, over https. */
         fun reachOf(base: String): PluginNet.Reach =
             if (ServerAddresses.isLocal(base.toHttpUrlOrNull()?.host)) PluginNet.Reach.HOME else PluginNet.Reach.PUBLIC

@@ -3,6 +3,7 @@ package com.xlollx.songport.server
 import com.xlollx.songport.plugins.Capability
 import com.xlollx.songport.plugins.InstalledPlugin
 import com.xlollx.songport.plugins.PluginAuth
+import com.xlollx.songport.plugins.PluginChange
 import com.xlollx.songport.plugins.PluginCatalog
 import com.xlollx.songport.plugins.PluginInstaller
 import com.xlollx.songport.plugins.PluginPlatform
@@ -136,9 +137,20 @@ private fun Web.installedJson(p: InstalledPlugin) = buildJsonObject {
     // False where this package does not use it (not in its list): it is never called.
     put("usable", !p.delisted && ServerPlugins.policy(this@installedJson).allows(p))
     put("updateWaiting", p.pending != null)
+    // What the update changes of what was agreed to, and the id its approval has to name.
+    p.pendingParsed?.let { next ->
+        put("update", buildJsonObject {
+            put("id", p.pendingId)
+            put("version", next.version.toString())
+            put("official", next.official)
+            put("notice", next.notice?.let(::JsonPrimitive) ?: JsonNull)
+            put("changes", buildJsonArray { p.changes.forEach { c -> add(buildJsonObject { put("what", c.what.key); put("from", c.from); put("to", c.to); put("text", changeText(c, next.notice)) }) } })
+        })
+    }
     put("capabilities", buildJsonArray { m?.capabilities?.forEach { add(JsonPrimitive(it.key)) } })
     put("allowed", buildJsonArray { p.granted.sorted().forEach { add(JsonPrimitive(it)) } })
     put("hasKey", ServerPlugins.store(env).hasKey(p.id))
+    put("keyMissing", ServerPlugins.store(env).keyMissing(p))
     put("pausedUntil", ServerPlugins.clients(env).pausedUntil(p.id))
 }
 
@@ -155,6 +167,16 @@ internal fun Web.pluginsJson(catalog: PluginCatalog.Snapshot) = buildJsonObject 
     })
     put("addAnyAddress", ServerPlugins.policy(this@pluginsJson).anyWebByUrl)
 }
+
+/** One change of an update, in words: the old and the new. */
+private fun changeText(c: PluginChange, notice: String?): String = when (c.what) {
+    PluginChange.What.ADDRESS -> "Its address changes: ${c.from} → ${c.to}"
+    PluginChange.What.KEY -> "How its key is sent changes: ${c.from.ifEmpty { "no key" }} → ${c.to.ifEmpty { "no key" }}"
+    PluginChange.What.LINKS -> "It would also be sent these links: ${c.to}"
+    PluginChange.What.UNOFFICIAL -> "It is no longer official: ${notice.orEmpty()}"
+}
+
+private const val KEY_AGAIN = "Its key was for the address of before: on another server it is deleted, and you give it again."
 
 private fun refusalText(r: PluginInstaller.Found.Refused): String = when (r.reason) {
     PluginInstaller.Reason.NOT_AN_ADDRESS -> "Not a plugin address (https://…) or the id of a plugin of the list."
@@ -218,7 +240,8 @@ internal fun Web.pluginsPage(r: Web.Req) {
                 .fold({ done("Added: ${it.parsed?.name ?: it.id}.") }, { fail(it.message ?: "Not added.") })
             "toggle" -> runCatching { store.setEnabled(id, r.form["on"] == "1") }.fold({ done("Saved.") }, { fail("Not installed.") })
             "grant" -> runCatching { store.setGranted(id, r.rawForm.filter { it.first == "cap" }.mapNotNull { Capability.of(it.second) }.toSet()) }.fold({ done("Saved.") }, { fail("Not installed.") })
-            "approve" -> runCatching { store.approve(id) }.fold({ done("Update applied.") }, { fail("Not installed.") })
+            "approve" -> runCatching { store.approve(id, r.form["update"]) }.fold({ done("Update applied.") }, { fail("Another update waits now: look at it again.") })
+            "key" -> runCatching { store.setKey(id, r.form["key"].orEmpty()) }.fold({ done("Saved.") }, { fail("Not a usable key.") })
             "remove" -> { store.remove(id); done("Removed, with everything it kept here.") }
             "refresh" -> { val s = refreshPlugins(); when (val why = s.problem) { null -> done("The plugin list is up to date."); else -> fail("The plugin list could not be updated (${why.name.lowercase()}).") } }
             else -> fail("Unknown action.")
@@ -255,14 +278,23 @@ internal fun Web.pluginsPage(r: Web.Req) {
                     else -> null
                 },
                 "an update waits for you".takeIf { p.pending != null },
+                "needs its key".takeIf { store.keyMissing(p) },
             ).joinToString(" · ")
             body.append("<li><b>${h(m.name)}</b> ${h(m.version.toString())} <span class=\"muted\">· ${h(state)}</span><br>")
             body.append("""<form method="post" action="$back" class="inline"><input type="hidden" name="action" value="grant"><input type="hidden" name="id" value="${h(p.id)}">""")
             m.capabilities.forEach { c -> body.append("""<label class="inline"><input type="checkbox" name="cap" value="${c.key}"${if (c.key in p.granted) " checked" else ""}> ${h(capabilityText(c))}</label> """) }
             body.append("""<button class="secondary">Save</button></form> """)
             body.append(Html.postButton(back, if (p.enabled) "Turn off" else "Turn on", "secondary", mapOf("action" to "toggle", "id" to p.id, "on" to if (p.enabled) "0" else "1")))
-            if (p.pending != null) body.append(Html.postButton(back, "Apply the update", "secondary", mapOf("action" to "approve", "id" to p.id)))
             body.append(Html.postButton(back, env.text("remove"), "secondary", mapOf("action" to "remove", "id" to p.id), confirm = "Remove ${m.name} and everything it kept here?"))
+            p.pendingParsed?.let { next ->
+                body.append("""<div class="card"><p>Version ${h(next.version.toString())} changes what you agreed to:</p><ul>${p.changes.joinToString("") { "<li>${h(changeText(it, next.notice))}</li>" }}</ul>""")
+                if (store.hasKey(p.id) && p.changes.any { it.what == PluginChange.What.ADDRESS }) body.append("""<p class="muted">$KEY_AGAIN</p>""")
+                body.append(Html.postButton(back, "Apply the update", "secondary", mapOf("action" to "approve", "id" to p.id, "update" to p.pendingId.orEmpty()))).append("</div>")
+            }
+            (m.auth as? PluginAuth.Key)?.takeIf { store.keyMissing(p) }?.let { auth ->
+                body.append("""<form method="post" action="$back"><input type="hidden" name="action" value="key"><input type="hidden" name="id" value="${h(p.id)}">
+<label>${h(auth.label)} (kept with your sign-ins, sent only to this plugin)<input name="key" type="password" autocomplete="off" required></label> <button>Save</button></form>""")
+            }
             body.append("</li>")
         }
         body.append("</ul></div>")
@@ -342,10 +374,13 @@ internal fun Web.apiPlugins(method: String, rest: List<String>, body: () -> Json
         rest.size == 2 && method == "POST" -> {
             val id = rest[1]
             if (store.get(id) == null) return true.also { error(404, "No plugin installed with this id.") }
-            val b = body() ?: return true.also { error(400, "Send JSON: {\"enabled\"?, \"allow\"?: [...], \"approve\"?: true, \"key\"?}.") }
+            val b = body() ?: return true.also { error(400, "Send JSON: {\"enabled\"?, \"allow\"?: [...], \"approve\"?: \"<update id>\", \"key\"?}.") }
+            // First, so that a refused approval changes nothing else either.
+            (b["approve"] as? JsonPrimitive)?.contentOrNull?.takeIf { it != "false" }?.let { shown ->
+                runCatching { store.approve(id, shown) }.onFailure { return true.also { _ -> error(409, "\"approve\" is the id of the update that waits now (update.id of GET /plugins), after reading its changes.") } }
+            }
             (b["enabled"] as? JsonPrimitive)?.contentOrNull?.toBooleanStrictOrNull()?.let { store.setEnabled(id, it) }
             (b["allow"] as? JsonArray)?.let { a -> store.setGranted(id, a.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.let { k -> Capability.of(k) } }.toSet()) }
-            if ((b["approve"] as? JsonPrimitive)?.contentOrNull == "true") store.approve(id)
             b.text("key")?.let { k -> runCatching { store.setKey(id, k) }.onFailure { return true.also { _ -> error(400, "Not a usable key.") } } }
             json(200, installedJson(store.get(id)!!))
         }
@@ -363,28 +398,29 @@ internal fun Web.apiPlugins(method: String, rest: List<String>, body: () -> Json
 internal val PLUGINS_CALLS: List<ApiDocs.Call> get() = if (PluginsSwitch.shown) ALL_PLUGINS_CALLS else emptyList()
 
 private val ALL_PLUGINS_CALLS = listOf(
-    ApiDocs.Call("GET", "/plugins", "Settings", "The web plugins installed (id, name, address, enabled, allowed capabilities, delisted, updateWaiting) and the Trackhop plugin list (catalog.plugins). Admin only on a shared server."),
+    ApiDocs.Call("GET", "/plugins", "Settings", "The web plugins installed (id, name, address, enabled, allowed capabilities, delisted, keyMissing, updateWaiting, update: its id and changes, old and new) and the Trackhop plugin list (catalog.plugins). Admin only on a shared server."),
     ApiDocs.Call("POST", "/plugins/find", "Settings", "Find a plugin by its address, its id or its trackhop.org/plugins link: found is web (with a token, valid 15 minutes, and what it asks) or refused (reason, message). needsAddress: a self-hosted plugin, send its server's address to /plugins/address.", body = "{\"address\"}"),
     ApiDocs.Call("POST", "/plugins/address", "Settings", "A self-hosted plugin's server address: checked to answer as that plugin; answers like /plugins/find.", body = "{\"token\", \"address\"}"),
     ApiDocs.Call("POST", "/plugins/install", "Settings", "Install the plugin found under token, with the capabilities you allow (playlists, links, search, write) and its key when it needs one.", body = "{\"token\", \"allow\": [\"<capability>\"], \"key\"?}"),
-    ApiDocs.Call("POST", "/plugins/refresh", "Settings", "Check the Trackhop plugin list now (otherwise once a day); a plugin taken out of it stops, an update that changes its address waits for approval."),
-    ApiDocs.Call("POST", "/plugins/{id}", "Settings", "Turn a plugin on or off, change what it may do (never more than it declares), apply a waiting update, or change its key.", body = "{\"enabled\"?, \"allow\"?: [\"<capability>\"], \"approve\"?: true, \"key\"?}"),
+    ApiDocs.Call("POST", "/plugins/refresh", "Settings", "Check the Trackhop plugin list now (otherwise once a day); a plugin taken out of it stops, an update that changes its address, its key, its links or that it is official waits for approval."),
+    ApiDocs.Call("POST", "/plugins/{id}", "Settings", "Turn a plugin on or off, change what it may do (never more than it declares), apply the waiting update by its id (its key is deleted when the server changes), or change its key.", body = "{\"enabled\"?, \"allow\"?: [\"<capability>\"], \"approve\"?: \"<update id>\", \"key\"?}"),
     ApiDocs.Call("DELETE", "/plugins/{id}", "Settings", "Remove a plugin, with its key and everything it kept."),
 )
 
 // ---------------------------------------------------------------------------------------- CLI
 
-/** `trackhop plugins [add <address|id> | allow <token> <capability>... | server <token> <address> | on|off|approve|rm <id> | refresh]`. */
+/** `trackhop plugins [add <address|id> | allow <token> <capability>... | server <token> <address> | on|off|rm <id> | approve <id> [<update id>] | key <id> | refresh]`. */
 internal class CliPlugins(private val c: CliCommands) {
     companion object {
         val commands: List<Cli.Cmd> get() = if (PluginsSwitch.shown) ALL else emptyList()
 
         private val ALL = listOf(
-            Cli.Cmd("plugins", "Settings", listOf("plugins", "plugins add <address | id>", "plugins allow <token> <capability>...", "plugins server <token> <address>", "plugins on|off|approve|rm <id>", "plugins refresh"),
+            Cli.Cmd("plugins", "Settings", listOf("plugins", "plugins add <address | id>", "plugins allow <token> <capability>...", "plugins server <token> <address>", "plugins on|off|rm <id>", "plugins approve <id> [<update id>]", "plugins key <id>", "plugins refresh"),
                 "web plugins: playlists, links and search from other sources",
                 "add finds a plugin and shows what it asks; allow installs it with the capabilities you name\n" +
                     "(playlists, links, search, write) and asks for its key when it needs one. server gives a\n" +
-                    "self-hosted plugin the address of your server.", listOf("add", "allow", "server", "on", "off", "approve", "rm", "refresh")),
+                    "self-hosted plugin the address of your server. approve shows what a waiting update changes, and\n" +
+                    "applies it once you give its id. key asks for a plugin's key.", listOf("add", "allow", "server", "on", "off", "approve", "key", "rm", "refresh")),
         )
     }
 
@@ -430,11 +466,31 @@ internal class CliPlugins(private val c: CliCommands) {
             }
             "on", "off" -> c.api.post("plugins/${enc(arg(1, "plugins ${p[0]} <id>"))}", buildJsonObject { put("enabled", p[0] == "on") })
                 .also { if (!c.asJson) out.println("${s(it.jsonObject, "name")}: ${if (p[0] == "on") "on" else "off"}") }
-            "approve" -> c.api.post("plugins/${enc(arg(1, "plugins approve <id>"))}", buildJsonObject { put("approve", true) })
-                .also { if (!c.asJson) out.println("Update applied: ${s(it.jsonObject, "name")} ${s(it.jsonObject, "version")}") }
+            "approve" -> {
+                val id = arg(1, "plugins approve <id> [<update id>]")
+                val update = p.getOrNull(2)
+                if (update != null) c.api.post("plugins/${enc(id)}", buildJsonObject { put("approve", update) })
+                    .also { if (!c.asJson) out.println("Update applied: ${s(it.jsonObject, "name")} ${s(it.jsonObject, "version")}${if (s(it.jsonObject, "keyMissing") == "true") ". It needs its key again: trackhop plugins key $id" else ""}") }
+                else {
+                    val found = c.api.get("plugins").jsonObject["installed"]?.jsonArray?.map { it.jsonObject }?.firstOrNull { s(it, "id") == id } ?: throw Cli.Failure(1, "No plugin installed with this id.")
+                    val u = found["update"] as? JsonObject ?: throw Cli.Failure(1, "No update waits for ${s(found, "name")}.")
+                    if (!c.asJson) {
+                        out.println("Version ${s(u, "version")} of ${s(found, "name")} changes what you agreed to:")
+                        u["changes"]?.jsonArray?.forEach { out.println("  ${s(it.jsonObject, "text")}") }
+                        if (s(found, "hasKey") == "true") out.println(KEY_AGAIN)
+                        out.println("To apply it: trackhop plugins approve $id ${s(u, "id")}")
+                    }
+                    u
+                }
+            }
+            "key" -> {
+                val id = arg(1, "plugins key <id>")
+                val key = System.console()?.readPassword("Its key: ")?.let { String(it) }?.takeIf { it.isNotBlank() } ?: throw Cli.Failure(2, "The key is asked on a terminal, never an argument.")
+                c.api.post("plugins/${enc(id)}", buildJsonObject { put("key", key) }).also { if (!c.asJson) out.println("${s(it.jsonObject, "name")}: key saved") }
+            }
             "rm", "remove" -> c.api.send("DELETE", "plugins/${enc(arg(1, "plugins rm <id>"))}").also { if (!c.asJson) out.println("Removed.") }
             "refresh" -> c.api.post("plugins/refresh").also { if (!c.asJson) list(it.jsonObject) }
-            else -> throw Cli.Failure(2, "usage: trackhop plugins [add|allow|server|on|off|approve|rm|refresh]")
+            else -> throw Cli.Failure(2, "usage: trackhop plugins [add|allow|server|on|off|approve|key|rm|refresh]")
         }
         if (c.asJson) print(r)
         return 0
@@ -447,7 +503,7 @@ internal class CliPlugins(private val c: CliCommands) {
         val installed = r["installed"]?.jsonArray.orEmpty().map { it.jsonObject }
         if (installed.isEmpty()) out.println("No plugin installed: trackhop plugins add <address | id>")
         installed.forEach { p ->
-            val flags = listOfNotNull("off".takeIf { s(p, "enabled") != "true" }, "taken out of the list".takeIf { s(p, "delisted") == "true" }, "update waiting".takeIf { s(p, "updateWaiting") == "true" })
+            val flags = listOfNotNull("off".takeIf { s(p, "enabled") != "true" }, "taken out of the list".takeIf { s(p, "delisted") == "true" }, "update waiting".takeIf { s(p, "updateWaiting") == "true" }, "needs its key".takeIf { s(p, "keyMissing") == "true" })
             out.println("${s(p, "id")}  ${s(p, "name")} ${s(p, "version")}  allowed: ${p["allowed"]?.jsonArray?.joinToString(",") { (it as JsonPrimitive).content }}${if (flags.isEmpty()) "" else "  (" + flags.joinToString(", ") + ")"}")
         }
         val list = r["catalog"]?.jsonObject?.get("plugins")?.jsonArray.orEmpty().map { it.jsonObject }

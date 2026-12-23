@@ -57,6 +57,17 @@ class Build(unittest.TestCase):
         for p in files['index-play.json']['plugins']:
             self.assertEqual((True, True), (p['play'], p['official']))
 
+    def test_built_in_plugins_switched_off_are_in_both_files(self):
+        self.assertNotIn('off', self.built()['index.json'])
+        path = os.path.join(self.dir, 'off.json')
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write('["org.trackhop.community"]')
+        off = build_index.load_off(path)
+        os.remove(path)
+        for data in build_index.build(build_index.load(self.dir)[0], GENERATED, off).values():
+            self.assertEqual(['org.trackhop.community'], json.loads(data)['off'])
+        self.assertEqual([], build_index.load_off(path))
+
     def test_one_bad_manifest_stops_the_build(self):
         with open(os.path.join(self.dir, 'org.example.bad.json'), 'w', encoding='utf-8') as f:
             f.write('{"manifest": 1, "id": "org.example.bad",}')
@@ -127,6 +138,22 @@ class Changes(unittest.TestCase):
         self.assertTrue(problems)
         self.assertEqual([], self.run_check('M', dict(same, version='1.12.1'), old)[0])
         self.assertTrue(self.run_check('M', dict(same, version='1.9.9'), old)[0])
+
+    def test_what_users_agreed_to_is_named_and_for_the_owner(self):
+        old = fixture('web-writer.json')
+        moved = dict(old, version='9.0.0', web={'base': 'https://elsewhere.example.net/v1'}, official=not old['official'],
+                     auth={'type': 'key', 'label': 'Key', 'header': 'X-Other'}, capabilities=dict(old['capabilities'], links=True), urlPatterns=['https://open.example.com/*'])
+        problems, _ = self.run_check('M', moved, old)
+        for text in ('address changes: %s -> https://elsewhere.example.net/v1' % old['web']['base'], 'key changes: ', 'official changes: ', 'urlPatterns changes: '):
+            self.assertTrue(any(text in p for p in problems), (text, problems))
+        problems, notes = self.run_check('M', moved, old, owner=True)
+        self.assertEqual([], problems)
+        self.assertEqual(4, sum('changes: ' in n for n in notes))
+
+    def test_switching_off_a_built_in_plugin_is_for_the_owner(self):
+        for owner in (False, True):
+            problems, notes = check_changes.check('base', owner, listed=[('M', 'off.json')])
+            self.assertEqual((not owner, owner), (bool(problems), bool(notes)))
 
     def test_trackhops_own_ids_are_for_the_owner(self):
         demo = fixture('web-demo.json')

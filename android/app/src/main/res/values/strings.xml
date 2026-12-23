@@ -4889,4 +4889,10 @@
     <string name="plugins24_err_unreachable">Could not reach it: %1$s</string>
     <string name="plugins24_err_newer">This plugin needs a newer Trackhop.</string>
     <string name="plugins24_not_used">Not in the plugin list: off</string>
+    <string name="plugins24_change_address">Address: %1$s → %2$s</string>
+    <string name="plugins24_change_key">How its key is sent: %1$s → %2$s</string>
+    <string name="plugins24_change_links">It would also be sent these links: %1$s</string>
+    <string name="plugins24_change_key_again">The key you gave is for the address of before: on another server it is deleted, and you give it again.</string>
+    <string name="plugins24_key_missing">Needs its key</string>
+    <string name="plugins24_key_save">Save the key</string>
 </resources>

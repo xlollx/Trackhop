@@ -61,7 +61,7 @@ class WebPluginTest {
     private val server = MockWebServer()
     private val dir: File = Files.createTempDirectory("webplugins").toFile()
     private val vault = MemoryVault()
-    private val store = PluginStore(dir, vault) { 1_000L }
+    private val store = PluginStore(dir, vault, clock = { 1_000L })
     private var now = 1_800_000_000_000L
     private val lines = mutableListOf<String>()
     private val plugins = WebPlugins(store, full, PluginNet.forTests(), { synchronized(lines) { lines += it } }) { now }

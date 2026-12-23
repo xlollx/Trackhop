@@ -178,6 +178,10 @@ object PluginManifests {
         val web = c.obj("web", required = true)?.let { parseWeb(c, it) }
 
         // What goes with what.
+        // Trackhop's name is not another author's to use, on a sheet that asks for the user's trust.
+        for ((field, value) in listOf("name" to name, "author" to author)) {
+            if (value?.contains("trackhop", ignoreCase = true) == true && pluginId?.startsWith(PluginInstaller.OWN) != true) c.problem("$field: \"Trackhop\" is for Trackhop's own plugins")
+        }
         if (play && !official) c.problem("play: needs official: true")
         if (Capability.LINKS in caps && patterns.isEmpty()) c.problem("urlPatterns: required with capabilities.links")
         if (Capability.LINKS !in caps && patterns.isNotEmpty()) c.problem("urlPatterns: only with capabilities.links")

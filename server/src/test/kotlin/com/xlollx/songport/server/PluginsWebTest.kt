@@ -125,6 +125,35 @@ class PluginsWebTest {
         assertEquals(404, api("DELETE", "plugins/org.example.home").first)
     }
 
+    /** An update that moves a plugin: old and new address on the page, in the API and on the command line, and the key stays behind. */
+    @Test fun anUpdateSaysWhatItChangesBeforeItIsApplied() {
+        val v1 = """{"manifest": 1, "id": "org.example.listed", "kind": "web", "name": "Listed", "version": "1.0.0", "description": "A test.", "author": "Tests", "license": "MIT",
+            "source": "https://github.com/example/listed", "official": true, "minAppVersion": {"desktop": "0.0.1", "docker": "0.0.1"},
+            "capabilities": {"playlists": true}, "auth": {"type": "key", "label": "API key", "header": "X-Api-Key"}, "web": {"base": "https://old.example.org/v1"}}"""
+        val old = (com.xlollx.songport.plugins.PluginManifests.parse(v1) as com.xlollx.songport.plugins.PluginManifests.Parsed.Ok).manifest
+        val new = (com.xlollx.songport.plugins.PluginManifests.parse(v1.replace("1.0.0", "2.0.0").replace("old.example.org", "new.example.net")) as com.xlollx.songport.plugins.PluginManifests.Parsed.Ok).manifest
+        val store = ServerPlugins.store(env)
+        store.install(com.xlollx.songport.plugins.PluginInstaller.Candidate(old, "https://old.example.org/v1", true), setOf(com.xlollx.songport.plugins.Capability.PLAYLISTS), "k3y")
+        store.reconcile(com.xlollx.songport.plugins.PluginCatalog.Snapshot(listOf(com.xlollx.songport.plugins.PluginCatalog.Entry(new, null)), 1L, null))
+        val move = "https://old.example.org/v1 → https://new.example.net/v1"
+
+        val html = client.send(HttpRequest.newBuilder(URI("$base/settings/plugins")).header("Authorization", basic).GET().build(), HttpResponse.BodyHandlers.ofString()).body()
+        assertTrue(html, html.contains(move))
+        val out = ByteArrayOutputStream()
+        assertEquals(0, Cli.run(listOf("--url", base, "--token", token, "plugins", "approve", old.id), emptyMap(), PrintStream(out), PrintStream(out)) { tmp.root })
+        assertTrue(out.toString(), out.toString().contains(move))
+        assertEquals("showing it applies nothing", "https://old.example.org/v1", store.get(old.id)!!.base)
+
+        val update = api("GET", "plugins").second["installed"]!!.jsonArray.single().jsonObject["update"]!!.jsonObject
+        assertEquals("address", update["changes"]!!.jsonArray.single().jsonObject.s("what"))
+        assertEquals("a plain yes is not enough", 409, api("POST", "plugins/${old.id}", """{"approve": true, "enabled": false}""").first)
+        assertTrue(store.get(old.id)!!.enabled)
+        val done = api("POST", "plugins/${old.id}", """{"approve": "${update.s("id")}"}""").second
+        assertEquals("https://new.example.net/v1", done.s("address"))
+        assertEquals("the key was for the old server", "true", done.s("keyMissing"))
+        assertEquals("false", api("POST", "plugins/${old.id}", """{"key": "an0ther"}""").second.s("keyMissing"))
+    }
+
     @Test fun theMicrosoftStorePackageAddsPluginsOfItsListOnly() {
         ServerPlugins.storeRules = true
         assertEquals("false", api("GET", "plugins").second.s("addAnyAddress"))

@@ -195,6 +195,10 @@ def problems(text, file_name=None):
             p = pattern_problem(pat)
             if p:
                 out.append('urlPatterns[%d]: %s' % (i, p))
+    if not str(m.get('id')).startswith('org.trackhop.'):
+        for field in ('name', 'author'):
+            if 'trackhop' in str(m.get(field)).lower():
+                out.append('%s: "Trackhop" is for Trackhop\'s own plugins' % field)
     if file_name is not None and isinstance(m.get('id'), str) and file_name != m['id'] + '.json':
         out.append('the file must be named %s.json' % m['id'])
     return out

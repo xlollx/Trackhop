@@ -130,6 +130,13 @@ class PluginInstallerTest {
         assertEquals(PluginInstaller.Reason.UNREACHABLE, refused(installer.find("http://music.example.org/v1", snapshot, catalog)))
     }
 
+    @Test fun anAddressNeverStandsInForAPluginBuiltIntoTheApp() = runBlocking {
+        val policy = PluginPolicy(PluginCatalog.Channel.FULL, true, PluginPlatform.ANDROID, "2.4.0")
+        val installer = PluginInstaller(policy, PluginNet.forTests(), builtIn = setOf("org.example.mine"))
+        val catalog = PluginCatalog(dir, PluginCatalog.Channel.FULL, PluginPlatform.ANDROID, "2.4.0", emptyList())
+        assertEquals(PluginInstaller.Reason.RESERVED, refused(installer.find(serveUnlisted(), PluginCatalog.Snapshot(emptyList(), 1L, null), catalog)))
+    }
+
     @Test fun aSelfHostedPluginOfTheListAtTheUsersServer() = runBlocking {
         val (installer, catalog, snapshot) = setup(PluginCatalog.Channel.STORE, anyWebByUrl = false)
         val picked = (installer.fromCatalog(snapshot.byId("org.example.home")!!) as PluginInstaller.Found.Web).candidate

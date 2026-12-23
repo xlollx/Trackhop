@@ -4881,4 +4881,10 @@
     <string name="plugins24_err_unreachable">Impossibile raggiungerlo: %1$s</string>
     <string name="plugins24_err_newer">Questo plugin richiede una versione più recente di Trackhop.</string>
     <string name="plugins24_not_used">Non è nell’elenco dei plugin: spento</string>
+    <string name="plugins24_change_address">Indirizzo: %1$s → %2$s</string>
+    <string name="plugins24_change_key">Come viene inviata la chiave: %1$s → %2$s</string>
+    <string name="plugins24_change_links">Riceverebbe anche questi link: %1$s</string>
+    <string name="plugins24_change_key_again">La chiave che hai dato è per l’indirizzo di prima: su un altro server viene cancellata e la ridai.</string>
+    <string name="plugins24_key_missing">Serve la sua chiave</string>
+    <string name="plugins24_key_save">Salva la chiave</string>
 </resources>

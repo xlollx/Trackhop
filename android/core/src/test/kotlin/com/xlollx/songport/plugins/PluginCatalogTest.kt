@@ -65,7 +65,7 @@ internal object Manifests {
          "auth": {"type": "app"}, "app": {"android": {"package": "$pkg", "certificates": ["${"AB".repeat(32)}"]}}}
     """.trimIndent()
 
-    fun index(generated: String, vararg plugins: String) = """{"index": 1, "generated": "$generated", "plugins": [${plugins.joinToString(",")}]}"""
+    fun index(generated: String, vararg plugins: String, off: String = "") = """{"index": 1, "generated": "$generated"${if (off.isEmpty()) "" else """, "off": ["$off"]"""}, "plugins": [${plugins.joinToString(",")}]}"""
 }
 
 class PluginCatalogTest {
@@ -192,6 +192,15 @@ class PluginCatalogTest {
         assertEquals(3, s.skipped.size)
         assertTrue(s.skipped.toString(), s.skipped.any { it.startsWith("org.example.future: needs a newer Trackhop") })
         assertTrue(s.skipped.any { it == "org.example.a: listed twice" })
+    }
+
+    @Test fun theListSwitchesABuiltInPluginOffAndChangesNothingElseOfIt() = runBlocking {
+        registry.publish("index.json", Manifests.index(day1, Manifests.web("org.example.a"), Manifests.web("org.trackhop.own"), off = "org.trackhop.own"))
+        val c = PluginCatalog(dir, PluginCatalog.Channel.FULL, PluginPlatform.ANDROID, "2.4.1", listOf(registry.publicKey), net, registry.base, builtIn = setOf("org.trackhop.own")) { now }
+        val s = c.refresh()
+        assertEquals("a manifest of the list with its id is not used", listOf("org.example.a"), s.entries.map { it.id })
+        assertEquals(setOf("org.trackhop.own"), s.off)
+        assertEquals(setOf("org.trackhop.own"), c.cached().off)
     }
 
     @Test fun aNewerIndexFormatKeepsTheCopy() = runBlocking {

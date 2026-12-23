@@ -6,6 +6,9 @@
 - A changed plugin needs a higher "version" (Trackhop shows the update by it).
 - Ids under org.trackhop. are Trackhop's own: only the repository owner may add or change them
   (--owner, set by the workflow).
+- What a plugin's users agreed to (its address, its key's header, that it is official, the links it is
+  sent) is printed old and new when it changes, and only the owner may change it: the apps ask each user again.
+- off.json (plugins built into Trackhop that are switched off) is the owner's.
 - A plugin that gains "play": true is printed for the maintainer, who decides on each.
 
 Exit code 0: fine; 1: a problem (printed).
@@ -33,14 +36,26 @@ def reserved(m):
     return str(m.get('id') or '').startswith('org.trackhop.')
 
 
+def agreed(m):
+    """What the user agreed to, by name, as PluginChange.of reads it in the app."""
+    web = m.get('web') if isinstance(m.get('web'), dict) else {}
+    auth = m.get('auth') if isinstance(m.get('auth'), dict) else {}
+    return {
+        'address': ('the user\'s server' if web.get('selfHosted') else str(web.get('base'))) + str(web.get('path') or ''),
+        'key': ' '.join(str(auth[k]) for k in ('type', 'header', 'scheme') if auth.get(k)),
+        'official': str(m.get('official')),
+        'urlPatterns': ', '.join(sorted(map(str, m.get('urlPatterns') or []))) or 'none',
+    }
+
+
 def git(*args):
     return subprocess.run(['git', *args], cwd=ROOT, check=True, capture_output=True, text=True).stdout
 
 
 def changes(base):
-    """[(status, path)] for plugins/*.json, renames split into a removal and an addition."""
+    """[(status, path)] for plugins/*.json and off.json, renames split into a removal and an addition."""
     out = []
-    for line in git('diff', '--name-status', '--no-renames', base, '--', 'plugins').splitlines():
+    for line in git('diff', '--name-status', '--no-renames', base, '--', 'plugins', 'off.json').splitlines():
         status, path = line.split('\t', 1)
         if path.endswith('.json'):
             out.append((status[0], path))
@@ -52,6 +67,9 @@ def check(base, owner, read_old=None, read_new=None, listed=None):
     read_new = read_new or (lambda p: open(os.path.join(ROOT, p), encoding='utf-8').read())
     problems, notes = [], []
     for status, path in (listed if listed is not None else changes(base)):
+        if path == 'off.json':
+            (notes if owner else problems).append('off.json: switches off plugins built into Trackhop, for the repository owner only')
+            continue
         if status == 'D':
             notes.append('%s: removed' % path)
             continue
@@ -68,6 +86,11 @@ def check(base, owner, read_old=None, read_new=None, listed=None):
             old = validate.load_strict(old_text) if version(old_text) else None
             if version(text) is None or version(old_text) is not None and version(text) <= version(old_text):
                 problems.append('%s: a changed plugin needs a higher version than %s' % (path, (old or {}).get('version')))
+        if old:
+            before, after = agreed(old), agreed(m)
+            for field in before:
+                if before[field] != after[field]:
+                    (notes if owner else problems).append('%s: %s changes: %s -> %s%s' % (path, field, before[field], after[field], '' if owner else ' (for the repository owner only)'))
         if reserved(m) or (old and reserved(old)):
             if not owner:
                 problems.append("%s: org.trackhop.* ids are for the repository owner only" % path)

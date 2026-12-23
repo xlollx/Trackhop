@@ -30,6 +30,7 @@ class PluginCatalog(
     keys: List<ByteArray> = PluginRegistry.keys(),
     net: PluginNet = PluginNet.shared,
     base: String = PluginRegistry.BASE,
+    private val builtIn: Set<String> = BuiltInPlugins.all.keys,
     clock: () -> Long = System::currentTimeMillis,
 ) {
     enum class Channel(val file: String) { FULL("index.json"), STORE("index-play.json") }
@@ -43,9 +44,10 @@ class PluginCatalog(
     /**
      * The catalog as it is now: [entries] for this build, when it was last checked with the registry
      * ([checkedAt], null: never), and why the latest check did not bring a new list ([problem]).
-     * [skipped]: entries left out because they are broken or need a newer Trackhop (id: reason).
+     * [skipped]: entries left out because they are broken or need a newer Trackhop (id: reason). [off]: the
+     * plugins built into Trackhop ([BuiltInPlugins]) that the registry switched off, all it can do to those.
      */
-    class Snapshot(val entries: List<Entry>, val checkedAt: Long?, val problem: RegistryProblem?, val skipped: List<String> = emptyList()) {
+    class Snapshot(val entries: List<Entry>, val checkedAt: Long?, val problem: RegistryProblem?, val skipped: List<String> = emptyList(), val off: Set<String> = emptySet()) {
         fun byId(id: String): Entry? = entries.firstOrNull { it.id == id }
     }
 
@@ -79,6 +81,7 @@ class PluginCatalog(
         val skipped = index.skipped.toMutableList()
         val entries = index.manifests.mapNotNull { m ->
             when {
+                m.id in builtIn -> null.also { skipped += "${m.id}: built into Trackhop, the list cannot change it" }
                 !offeredBy(channel, m) -> null
                 !m.runsOn(platform) -> null
                 else -> {
@@ -87,7 +90,7 @@ class PluginCatalog(
                 }
             }
         }
-        return Snapshot(entries, checkedAt, problem, skipped)
+        return Snapshot(entries, checkedAt, problem, skipped, index.off)
     }
 
     /**
@@ -131,7 +134,7 @@ class PluginCatalog(
             return origin + path
         }
 
-        internal class Index(val generated: Long, val manifests: List<PluginManifest>, val skipped: List<String>)
+        internal class Index(val generated: Long, val manifests: List<PluginManifest>, val skipped: List<String>, val off: Set<String>)
 
         /** [text] as an index: its time and its valid entries; null when it is not an index at all. */
         internal fun parseIndex(text: String): Index? {
@@ -149,7 +152,8 @@ class PluginCatalog(
                     is PluginManifests.Parsed.Invalid -> null.also { skipped += "$label: " + if (p.newer) "needs a newer Trackhop" else p.problems.first() }
                 }
             }
-            return Index(generated, manifests, skipped)
+            val off = (o["off"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }.toSet()
+            return Index(generated, manifests, skipped, off)
         }
 
         private fun generatedOf(o: JsonObject): Long? =

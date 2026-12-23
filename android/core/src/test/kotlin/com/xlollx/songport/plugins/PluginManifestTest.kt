@@ -113,6 +113,13 @@ class PluginManifestTest {
         assertFalse(PluginManifests.unsafe('音'))
     }
 
+    @Test fun onlyTrackhopsOwnPluginsAreCalledTrackhop() {
+        fun named(id: String, name: String) = parse(Manifests.web(id).replace("\"Plugin $id\"", "\"$name\""))
+        assertTrue(named("org.trackhop.x", "Trackhop community") is Parsed.Ok)
+        assertTrue(named("org.example.x", "TrackHop community") is Parsed.Invalid)
+        assertTrue(parse(Manifests.web("org.example.x").replace("\"Tests\"", "\"Trackhop\"")) is Parsed.Invalid)
+    }
+
     @Test fun publicNamesOnlyForFixedAddresses() {
         assertTrue(PluginManifests.isPublicName("demo.trackhop.org"))
         assertFalse(PluginManifests.isPublicName("localhost"))

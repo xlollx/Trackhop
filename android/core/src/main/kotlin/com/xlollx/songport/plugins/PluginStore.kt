@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.File
 
 /**
@@ -29,7 +30,7 @@ data class InstalledPlugin(
     val enabled: Boolean = true,
     /** Taken out of the list since: no call until it is listed again or removed. */
     val delisted: Boolean = false,
-    /** A newer manifest from the list that waits for the user (new address, no longer official, needs a key). */
+    /** A newer manifest from the list that waits for the user: it changes something they agreed to ([PluginChange]). */
     val pending: String? = null,
     val installedAt: Long = 0,
 ) {
@@ -37,6 +38,12 @@ data class InstalledPlugin(
     val parsed: PluginManifest? by lazy { (PluginManifests.parse(manifest) as? PluginManifests.Parsed.Ok)?.manifest }
 
     val pendingParsed: PluginManifest? by lazy { pending?.let { (PluginManifests.parse(it) as? PluginManifests.Parsed.Ok)?.manifest } }
+
+    /** Names the update that waits: what was shown is what gets accepted, not another one that came meanwhile. */
+    val pendingId: String? get() = pending?.let { java.security.MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).take(8).joinToString("") { b -> "%02x".format(b) } }
+
+    /** What the update that waits changes, old and new; empty when none waits. */
+    val changes: List<PluginChange> get() = pendingParsed?.let { PluginChange.of(this, it) }.orEmpty()
 
     /** Whether a call that needs [c] may go out now. */
     fun allows(c: Capability): Boolean = enabled && !delisted && c.key in granted && parsed?.has(c) == true
@@ -53,7 +60,12 @@ data class InstalledPlugin(
  * granted capabilities, the address and the key are set only by the user (and the list, for updates
  * that change nothing the user agreed to).
  */
-class PluginStore(val dir: File, private val vault: TokenVault, private val clock: () -> Long = System::currentTimeMillis) {
+class PluginStore(
+    val dir: File,
+    private val vault: TokenVault,
+    private val builtIn: Map<String, PluginManifest> = BuiltInPlugins.all,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
     /** The file's [plugins], and the entries this version cannot read (a newer one's), kept as they are at every save. */
     private class Loaded(val plugins: List<InstalledPlugin>, val unread: List<JsonElement>)
 
@@ -72,6 +84,7 @@ class PluginStore(val dir: File, private val vault: TokenVault, private val cloc
     fun install(candidate: PluginInstaller.Candidate, granted: Set<Capability>, key: String? = null): InstalledPlugin {
         val m = candidate.manifest
         val base = requireNotNull(candidate.base) { "the plugin's address is still missing" }
+        builtIn[m.id]?.let { require(m == it) { "this plugin is built into Trackhop" } }
         require(granted.all { m.has(it) }) { "a capability the plugin does not declare" }
         require(granted.isNotEmpty()) { "at least one capability" }
         if (m.auth is PluginAuth.Key) require(key != null && validKey(key)) { "the plugin needs its key" }
@@ -109,18 +122,28 @@ class PluginStore(val dir: File, private val vault: TokenVault, private val cloc
         wipe(id)
     }
 
-    /** The user accepted the update that waited ([InstalledPlugin.pending]). */
-    fun approve(id: String) = update(id) { p ->
+    /**
+     * The user accepted the update [shown] to them ([InstalledPlugin.pendingId]). Its key was given for the
+     * address of before: when the host changes it is deleted, and has to be typed again for the new one.
+     */
+    fun approve(id: String, shown: String?) = update(id) { p ->
+        require(shown != null && shown == p.pendingId) { "not the update that waits now" }
         val next = p.pendingParsed ?: return@update p.copy(pending = null)
-        applied(p, next).copy(pending = null)
+        val after = applied(p, next).copy(pending = null)
+        if (next.auth !is PluginAuth.Key || origin(after.base) != origin(p.base)) vault.clear(vaultId(id))
+        after
     }
+
+    /** Whether the plugin needs a key and has none (an update that moved it, or a backup without keys). */
+    fun keyMissing(p: InstalledPlugin): Boolean = p.parsed?.auth is PluginAuth.Key && !hasKey(p.id)
 
     /**
      * Brings the listed plugins in line with the list's latest copy [snapshot]: a plugin taken out
      * of the list stops (until it is back), an update that changes nothing the user agreed to is
      * applied (a capability it adds is not allowed until the user allows it), any other update
-     * waits for the user. Plugins added by their address are left as they are. Nothing happens
-     * without a good copy of the list. Returns the ids whose state changed.
+     * waits for the user. Plugins added by their address are left as they are, and one built into
+     * Trackhop is only switched off, when the list says so. Nothing happens without a good copy of the
+     * list. Returns the ids whose state changed.
      */
     fun reconcile(snapshot: PluginCatalog.Snapshot): Set<String> {
         if (snapshot.checkedAt == null || snapshot.problem == RegistryProblem.NOT_CONFIGURED || snapshot.problem == RegistryProblem.BAD_FILE) return emptySet()
@@ -131,11 +154,14 @@ class PluginStore(val dir: File, private val vault: TokenVault, private val cloc
                 if (!p.listed) return@map p
                 val entry = snapshot.byId(p.id)
                 val updated = when {
+                    p.id in builtIn -> p.copy(delisted = p.id in snapshot.off)
                     entry == null && p.id in unreadable -> p
                     entry == null -> p.copy(delisted = true)
                     entry.needs != null -> p.copy(delisted = false)
                     entry.manifest.toJson() == p.manifest -> p.copy(delisted = false, pending = null)
-                    needsApproval(p, entry.manifest) -> p.copy(delisted = false, pending = entry.manifest.toJson())
+                    // From an address of its own to the user's server: another plugin in fact, to be added anew.
+                    entry.manifest.web.selfHosted && p.parsed?.web?.selfHosted == false -> p.copy(delisted = true, pending = null)
+                    PluginChange.of(p, entry.manifest).isNotEmpty() -> p.copy(delisted = false, pending = entry.manifest.toJson())
                     else -> applied(p, entry.manifest).copy(delisted = false, pending = null)
                 }
                 if (updated != p) changed += p.id
@@ -162,9 +188,15 @@ class PluginStore(val dir: File, private val vault: TokenVault, private val cloc
         val unread = ArrayList<JsonElement>()
         for (e in list) {
             val p = runCatching { json.decodeFromJsonElement(InstalledPlugin.serializer(), e) }.getOrNull()
-            if (p != null && PluginManifests.validId(p.id) && p.parsed?.id == p.id) plugins += p else unread += e
+            if (p != null && PluginManifests.validId(p.id) && p.parsed?.id == p.id) plugins += p.asBuiltIn() else unread += e
         }
         return Loaded(plugins, unread)
+    }
+
+    /** A plugin built into Trackhop is what this Trackhop says it is, whatever the file does. */
+    private fun InstalledPlugin.asBuiltIn(): InstalledPlugin {
+        val m = builtIn[id] ?: return this
+        return copy(manifest = m.toJson(), base = m.web.base ?: base, listed = true, pending = null, granted = granted.filter { k -> Capability.of(k)?.let(m::has) == true }.toSet())
     }
 
     private fun save(list: List<InstalledPlugin>) {
@@ -191,27 +223,17 @@ class PluginStore(val dir: File, private val vault: TokenVault, private val cloc
         /** A key the user pasted: printable ASCII, no line breaks (it goes into one header). */
         fun validKey(key: String): Boolean = key.trim().let { k -> k.length in 1..4096 && k.all { it in ' '..'~' } }
 
-        /** Whether moving [p] to [next] changes something the user agreed to. */
-        internal fun needsApproval(p: InstalledPlugin, next: PluginManifest): Boolean {
-            val now = p.parsed ?: return true
-            val w0 = now.web
-            val w1 = next.web
-            return w0 != w1 ||
-                (now.official && !next.official) ||
-                // Links it did not read before would be sent to it: the user said yes to the ones shown.
-                (Capability.LINKS.key in p.granted && !now.urlPatterns.containsAll(next.urlPatterns)) ||
-                next.auth::class != now.auth::class ||
-                (next.auth as? PluginAuth.Key)?.header != (now.auth as? PluginAuth.Key)?.header
+        /** Where [p]'s calls go once it is [next]: its address, or the user's server with the new path. */
+        internal fun baseAfter(p: InstalledPlugin, next: PluginManifest): String = when {
+            next.web.selfHosted -> p.base.removeSuffix(p.parsed?.web?.path.orEmpty()) + next.web.path
+            else -> next.web.base ?: p.base
         }
 
         /** [p] moved to [next]: the user's choices kept, never widened. */
-        internal fun applied(p: InstalledPlugin, next: PluginManifest): InstalledPlugin {
-            val now = p.parsed
-            val base = when {
-                next.web.selfHosted -> p.base.removeSuffix(now?.web?.path.orEmpty()) + next.web.path
-                else -> next.web.base ?: p.base
-            }
-            return p.copy(manifest = next.toJson(), base = base, granted = p.granted.filter { k -> Capability.of(k)?.let(next::has) == true }.toSet())
-        }
+        internal fun applied(p: InstalledPlugin, next: PluginManifest): InstalledPlugin =
+            p.copy(manifest = next.toJson(), base = baseAfter(p, next), granted = p.granted.filter { k -> Capability.of(k)?.let(next::has) == true }.toSet())
+
+        /** Scheme, host and port: who gets what is sent to [base]. */
+        private fun origin(base: String): String? = base.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host}:${it.port}" }
     }
 }

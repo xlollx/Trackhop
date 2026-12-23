@@ -48,6 +48,7 @@ import com.xlollx.songport.plugins.Capability
 import com.xlollx.songport.plugins.InstalledPlugin
 import com.xlollx.songport.plugins.PluginAuth
 import com.xlollx.songport.plugins.PluginCatalog
+import com.xlollx.songport.plugins.PluginChange
 import com.xlollx.songport.plugins.PluginInstaller
 import com.xlollx.songport.plugins.PluginStore
 import kotlinx.coroutines.Dispatchers
@@ -210,8 +211,19 @@ fun PluginsDialog(onClose: () -> Unit) {
                     if (!p.listed) Text(stringResource(R.string.plugins24_unchecked), style = MaterialTheme.typography.bodySmall)
                     p.pendingParsed?.let { next ->
                         Text(stringResource(R.string.plugins24_update_pending, next.version.toString()), color = MaterialTheme.colorScheme.primary)
-                        next.notice?.takeIf { !next.official }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                        TextButton(onClick = { details = null; change { store.approve(id) } }) { Text(stringResource(R.string.plugins24_approve)) }
+                        p.changes.forEach { Text(changeText(ctx, it, next.notice), style = MaterialTheme.typography.bodyMedium) }
+                        if (store.hasKey(id) && p.changes.any { it.what == PluginChange.What.ADDRESS }) Text(stringResource(R.string.plugins24_change_key_again), style = MaterialTheme.typography.bodySmall)
+                        // The one shown: a newer one that came meanwhile is refused, and shown when this opens again.
+                        TextButton(onClick = { details = null; change { store.approve(id, p.pendingId) } }) { Text(stringResource(R.string.plugins24_approve)) }
+                    }
+                    // Its key again, after an update that moved it or a backup without keys.
+                    (m.auth as? PluginAuth.Key)?.takeIf { store.keyMissing(p) }?.let { auth ->
+                        var key by remember { mutableStateOf("") }
+                        OutlinedTextField(
+                            key, { key = it }, singleLine = true, label = { Text(stringResource(R.string.plugins24_key_label, auth.label)) },
+                            visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        )
+                        TextButton(onClick = { change { store.setKey(id, key) } }, enabled = PluginStore.validKey(key)) { Text(stringResource(R.string.plugins24_key_save)) }
                     }
                     m.capabilities.forEach { c ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -302,6 +314,14 @@ private fun capabilityText(ctx: android.content.Context, c: Capability): String 
     },
 )
 
+/** One thing an update changes, the old and the new. */
+private fun changeText(ctx: android.content.Context, c: PluginChange, notice: String?): String = when (c.what) {
+    PluginChange.What.ADDRESS -> ctx.getString(R.string.plugins24_change_address, c.from, c.to)
+    PluginChange.What.KEY -> ctx.getString(R.string.plugins24_change_key, c.from.ifEmpty { "–" }, c.to.ifEmpty { "–" })
+    PluginChange.What.LINKS -> ctx.getString(R.string.plugins24_change_links, c.to)
+    PluginChange.What.UNOFFICIAL -> ctx.getString(R.string.plugins24_note_badge) + ": " + notice.orEmpty()
+}
+
 private fun statusOf(ctx: android.content.Context, p: InstalledPlugin): String = listOfNotNull(
     hostOf(p.base),
     when {
@@ -310,6 +330,7 @@ private fun statusOf(ctx: android.content.Context, p: InstalledPlugin): String =
         else -> null
     },
     ctx.getString(R.string.plugins24_update_waiting).takeIf { p.pending != null },
+    ctx.getString(R.string.plugins24_key_missing).takeIf { AppPlugins.store(ctx).keyMissing(p) },
     ctx.getString(R.string.plugins24_paused).takeIf { AppPlugins.web(ctx).pausedUntil(p.id) > 0 },
 ).joinToString(" · ")
 
