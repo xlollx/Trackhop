@@ -321,7 +321,10 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
             val user = creds(ctx).userName
             when (playlistId) {
                 TOP_MONTH_ID -> LastFmWeb.topTracks(ctx, this, user, "1month", 100) { short[playlistId] = it }
-                MusicProvider.LIKED_ID -> LastFmWeb.loved(ctx, this, user) { short[playlistId] = it }
+                MusicProvider.LIKED_ID -> {
+                    var past = 0
+                    LastFmWeb.loved(ctx, this, user, past = { past = it }) { short[playlistId] = it }.also { if (past > 0) countCut(it.size + past) }
+                }
                 MusicProvider.RECENT_ID -> LastFmWeb.recent(ctx, this, user, 200)
                 else -> emptyList()
             }

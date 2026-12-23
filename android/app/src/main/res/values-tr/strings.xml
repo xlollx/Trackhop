@@ -5136,4 +5136,5 @@
     <string name="role_why_could_not_check">%1$s yanıt vermedi, bu yüzden bu çalma listesinin senin olup olmadığı bilinmiyor. Yeniden dene.</string>
     <string name="note_multi_held">Yalnızca %2$s üzerinde olan ve diğerlerine aktarılmayan şarkılar: %1$d. Trackhop orada şarkı kaldıramıyor, bu yüzden bunlar başka yerde kaldırdığın şarkılar olabilir. Birini aktarmak için onu %2$s üzerinden kaldır, senkronize et ve yeniden ekle.</string>
     <string name="note_multi_list_not_whole">Çoklu senkronizasyonun listesi yeniden dolduruluyor ve şunlar henüz tüm şarkılarını vermedi: %1$s. Burada hiçbir şey kaldırılmadı.</string>
+    <string name="role_why_likes_not_counted">%1$s kaç şarkı beğendiğini söylemiyor, bu yüzden yanıtında eksik kalan bir şarkı kaldırılmış gibi görünürdü: bu Beğenilen şarkılar verebilir veya alabilir, diğerleriyle aynı tutulamaz.</string>
 </resources>

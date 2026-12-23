@@ -5147,4 +5147,5 @@
     <string name="role_why_could_not_check">%1$s no respondió, así que no se sabe si esta playlist es tuya. Inténtalo de nuevo.</string>
     <string name="note_multi_held">Canciones que solo están en %2$s y no se han pasado a los demás: %1$d. Allí Trackhop no puede quitar canciones, así que pueden ser canciones que quitaste en otro sitio. Para pasar una, quítala de %2$s, sincroniza y vuelve a añadirla.</string>
     <string name="note_multi_list_not_whole">La lista de la sincronización múltiple se está llenando de nuevo y estos aún no han dado todas sus canciones: %1$s. Aquí no se ha quitado nada.</string>
+    <string name="role_why_likes_not_counted">%1$s no dice cuántas canciones te gustan, así que una que falte en su respuesta parecería quitada: estas Canciones que te gustan pueden dar o recibir, no mantenerse iguales.</string>
 </resources>

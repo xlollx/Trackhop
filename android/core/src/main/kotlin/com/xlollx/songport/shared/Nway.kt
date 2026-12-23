@@ -268,7 +268,7 @@ object Nway {
         // The first main member's pair and all the others, as one change.
         env.store.update { d ->
             val start = withMember(d, group, first.first, true, schedule = schedule, downId = group.jobId, upId = group.twinId, onlyGives = members.count { it.second } == 1)
-            marked(d, members.filter { it !== first }.fold(start) { acc, (ref, main) -> withMember(acc, group, ref, main, schedule = schedule) }, group.id)
+            marked(d, members.filter { it !== first }.fold(start) { acc, (ref, main) -> withMember(acc, group, ref, main, schedule = schedule) }, group.id, asked = members.count { it.second } == 1)
         }
         log(env, group.id, "created, ${members.size} members: " + members.joinToString(", ") { (ref, main) -> "${who(ref)} ${role(main, true)}" })
         return SharedGroups.group(env, group.id) ?: group

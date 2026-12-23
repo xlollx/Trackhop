@@ -107,6 +107,13 @@ class NwayCopyTest {
         assertEquals(6, a.lists["mix"]!!.size)
     }
 
+    @Test fun soIsTheOneOfAGroupMadeInOneStep() {
+        Nway.create(env, "Mix", listOf(PlaylistRef(a.id, "mix", "mix") to true, PlaylistRef(b.id, "mix", "mix") to false))
+        assertEquals(true, group().copyOnly)
+        repeat(2) { sync() }
+        assertEquals((1..5).toList(), songs(b)); assertEquals(emptyList<String>(), a.writes)
+    }
+
     @Test fun someoneElsesPlaylistGives() {
         a.followed += "mix"
         copies()
