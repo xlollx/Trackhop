@@ -2039,7 +2039,7 @@ private fun JobTile(
                         if (report != null && !report.ok && report.netError == null) MaterialTheme.colorScheme.error else accent ?: MaterialTheme.colorScheme.primary,
                         if (isRunning) progress?.percent?.let { it / 100f }
                         else report?.takeIf { it.sourceCount > 0 }?.let { r -> ((r.targetCount + r.added - r.removed).coerceAtLeast(0).toFloat() / r.sourceCount).coerceIn(0f, 1f) },
-                        size = 34.dp, source = src, target = dst, running = isRunning, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty(),
+                        size = 34.dp, source = src, target = dst, dim = run == SyncState.Run.PAUSED, running = isRunning, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty(),
                     )
                     else if (deco == CardDeco.TILE) IconTile(job.color, dst, 30.dp, multi = group != null, source = src, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty())
                     else if (group != null) GroupLogos(group.members, group.run, if (group.members.size > 2) 24.dp else 28.dp, modifier = Modifier.height(30.dp))
