@@ -327,6 +327,22 @@ class ParityApiTest {
         assertEquals(400, call("POST", "files/text", """{"text":"   "}""").code)
     }
 
+    @Test fun theSongsATextNames() {
+        val text = "What do you play?\\nModerat - A New Error. Always.\\nBonobo - Kerala\\nbonobo - kerala\\nThis one - so good"
+        val seen = call("POST", "tools/songs", """{"text":"$text"}""").also { assertEquals(it.text, 200, it.code) }.obj
+        assertEquals(listOf("A New Error", "Kerala", "so good"), seen["songs"]!!.jsonArray.map { it.jsonObject.s("title") })
+        assertEquals(listOf("true", "true", "false"), seen["songs"]!!.jsonArray.map { it.jsonObject.s("sure") })
+        assertEquals("2", seen["songs"]!!.jsonArray[1].jsonObject.s("times"))
+        assertFalse("looking saves nothing", File(data, "csv/Never skipped.csv").exists())
+        val r = call("POST", "files/songs", """{"text":"$text","name":"Never skipped"}""").also { assertEquals(it.text, 201, it.code) }.obj
+        assertEquals("Never skipped.csv", r.s("name")); assertEquals("only the sure ones", "2", r.s("tracks"))
+        assertFalse(File(data, "csv/Never skipped.csv").readText().contains("so good"))
+        assertEquals("3", call("POST", "files/songs", """{"text":"$text","all":true}""").obj.s("tracks"))
+        assertTrue(call("POST", "tools/songs", """{"text":"https://www.reddit.com/r/Music/comments/abc/x/"}""").let { it.code == 400 && it.text.contains("send its text") })
+        assertEquals(400, call("POST", "tools/songs", """{"text":"$text","ai":true}""").code)
+        assertEquals(400, call("POST", "files/songs", """{"text":"no song here"}""").code)
+    }
+
     @Test fun aSongLinkNeedsALinkAndAService() {
         env.store.updateSettings { it.copy(connectors = listOf("csv")) }
         assertEquals(400, call("POST", "tracks/link", """{"service":"csv"}""").code)

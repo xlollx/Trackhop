@@ -5117,4 +5117,19 @@
     <string name="community_not_looked">Could not look for it now. Try again later.</string>
     <string name="community_not_kept">Nothing was sent: the key that lets you delete the report could not be saved on this device. Is its storage full?</string>
     <string name="note_own_files_kept">%1$d songs on %2$s came from your own files on %3$s, which that playlist no longer lists. They stay on %2$s: take them off there yourself if you don\'t want them any more.</string>
+    <string name="songs_text_title">Songs from a text</string>
+    <string name="songs_text_row">The songs named in a discussion, a chat or an article, as a playlist</string>
+    <string name="songs_text_intro">Paste the text of a discussion, a chat or an article. Trackhop finds the songs it names: music links, and names written as Artist - Title.</string>
+    <string name="songs_text_label">Text</string>
+    <string name="songs_text_find">Find the songs</string>
+    <string name="songs_text_page_only">Trackhop does not open that page: sites such as Reddit do not let apps read them without an agreement. Open the discussion yourself, select and copy its text, and paste it here.</string>
+    <string name="songs_text_none">No song found in this text. Names are read as Artist - Title, one or more on a line.</string>
+    <string name="songs_text_review">Untick what you do not want. A line that may not be a song is left unticked.</string>
+    <string name="songs_text_unread">Links that could not be read: %1$d</string>
+    <string name="songs_text_links">Reading the links: %1$d of %2$d</string>
+    <string name="songs_text_ai">Ask your AI too</string>
+    <string name="songs_text_ai_note">It finds songs named in plain sentences too. The whole text is sent to %1$s.</string>
+    <string name="songs_text_ai_failed">Your AI did not answer: %1$s</string>
+    <string name="songs_text_save">Save the list (%1$d)</string>
+    <string name="songs_text_after">It is saved with your File playlists; from there it goes to any service, with a review of the songs not found.</string>
 </resources>

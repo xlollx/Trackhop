@@ -5105,4 +5105,19 @@
     <string name="community_not_looked">Die Suche ist gerade nicht möglich. Versuche es später noch einmal.</string>
     <string name="community_not_kept">Nichts wurde gesendet: Der Schlüssel, mit dem du den Bericht löschen kannst, ließ sich auf diesem Gerät nicht speichern. Ist der Speicher voll?</string>
     <string name="note_own_files_kept">%1$d Titel auf %2$s kamen von deinen eigenen Dateien auf %3$s, die diese Playlist nicht mehr aufführt. Sie bleiben auf %2$s: Entferne sie dort selbst, wenn du sie nicht mehr willst.</string>
+    <string name="songs_text_title">Songs aus einem Text</string>
+    <string name="songs_text_row">Die in einer Diskussion, einem Chat oder einem Artikel genannten Songs als Playlist</string>
+    <string name="songs_text_intro">Füge den Text einer Diskussion, eines Chats oder eines Artikels ein. Trackhop findet die genannten Songs: Musiklinks und Namen in der Form Künstler - Titel.</string>
+    <string name="songs_text_label">Text</string>
+    <string name="songs_text_find">Songs finden</string>
+    <string name="songs_text_page_only">Trackhop öffnet diese Seite nicht: Seiten wie Reddit lassen sich von Apps nicht ohne Vereinbarung auslesen. Öffne die Diskussion selbst, markiere und kopiere ihren Text und füge ihn hier ein.</string>
+    <string name="songs_text_none">In diesem Text wurde kein Song gefunden. Namen werden als Künstler - Titel gelesen, einer oder mehrere pro Zeile.</string>
+    <string name="songs_text_review">Entferne die Häkchen bei dem, was du nicht willst. Zeilen, die vielleicht kein Song sind, haben kein Häkchen.</string>
+    <string name="songs_text_unread">Links, die nicht gelesen werden konnten: %1$d</string>
+    <string name="songs_text_links">Links werden gelesen: %1$d von %2$d</string>
+    <string name="songs_text_ai">Auch deine KI fragen</string>
+    <string name="songs_text_ai_note">Sie findet auch Songs, die in normalen Sätzen genannt werden. Der ganze Text wird an %1$s gesendet.</string>
+    <string name="songs_text_ai_failed">Deine KI hat nicht geantwortet: %1$s</string>
+    <string name="songs_text_save">Liste speichern (%1$d)</string>
+    <string name="songs_text_after">Sie wird bei deinen Datei-Playlists gespeichert; von dort geht sie zu jedem Dienst, mit einer Prüfung der nicht gefundenen Songs.</string>
 </resources>

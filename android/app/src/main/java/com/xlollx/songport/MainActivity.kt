@@ -804,6 +804,11 @@ private fun MainScreen(
         shareScope.launch {
             val links = Regex("""https?://\S+|spotify:playlist:\S+""").findAll(text).map { it.value }.filter { PlaylistLinks.parse(it) != null }.distinct().toList()
             if (links.size >= 2) { compareLinks = links[0] to links[1]; tab = MainActivity.TAB_DISCOVER; return@launch }
+            // A discussion, several songs' links or a text that names songs here and there: the page that lists them to go through.
+            if (com.xlollx.songport.ui.SongsInTextKept.takes(text, playlist = links.isNotEmpty())) {
+                com.xlollx.songport.ui.SongsInTextKept.open(text); tab = MainActivity.TAB_TOOLS
+                return@launch
+            }
             // A service this build cannot read (SoundCloud on Google Play, unless a plugin serves it) is
             // no link it can use; a SoundCloud short link is followed to its set first.
             val soundCloud = com.xlollx.songport.sync.SoundCloudPublic

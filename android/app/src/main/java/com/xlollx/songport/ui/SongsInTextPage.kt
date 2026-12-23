@@ -1,0 +1,215 @@
+package com.xlollx.songport.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.xlollx.songport.R
+import com.xlollx.songport.ai.AiClient
+import com.xlollx.songport.ai.NanoAi
+import com.xlollx.songport.platform.env
+import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.sync.AppRun
+import com.xlollx.songport.sync.SetlistImport
+import com.xlollx.songport.sync.SongsInText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * What the page works on, kept for the process: a discussion can be too long for the state Android
+ * saves with a screen, and the search goes on when the page is left.
+ */
+internal object SongsInTextKept {
+    /** Asked from a share: the Tools tab opens the page. */
+    val request = MutableStateFlow(false)
+    var text by mutableStateOf("")
+    var askAi by mutableStateOf(false)
+    var name by mutableStateOf("")
+    var found by mutableStateOf<SongsInText.Outcome?>(null)
+    /** The rows ticked, by their place in the list. */
+    var ticked by mutableStateOf<Set<Int>>(emptySet())
+    /** The search ended and found nothing in this text; or the text is only a page's address. */
+    var nothing by mutableStateOf(false)
+    val progress = MutableStateFlow<Pair<Int, Int>?>(null)
+    var unread by mutableStateOf(0)
+    /** The search, with the text it was for: a share that came meanwhile has another. */
+    val run = AppRun<Pair<String, SongsInText.Outcome>>()
+
+    /**
+     * Whether a shared [text] is for this page: a discussion's own address (which says how to go on),
+     * the links of several songs, or names among other words. A plain list, one song's link and a
+     * [playlist]'s keep the way they always had.
+     */
+    fun takes(text: String, playlist: Boolean): Boolean {
+        if (playlist || SongsInText.isList(text) || SetlistImport.linkIn(text) != null || SOUNDCLOUD.containsMatchIn(text)) return false
+        val several = text.lines().count { it.isNotBlank() } >= 2
+        if (SongsInText.onlyPage(text)) return several || REDDIT.containsMatchIn(text)
+        val links = SongsInText.links(text).size
+        if (links == 1) return false
+        return links >= 2 || SongsInText.read(text).any { it.sure }
+    }
+
+    fun open(shared: String) {
+        clear(); text = shared.take(SongsInText.MAX_CHARS); request.value = true
+    }
+
+    fun clear() { text = ""; name = ""; found = null; ticked = emptySet(); nothing = false }
+
+    /** A SoundCloud set, or a short link that may be one: followed as before. */
+    private val SOUNDCLOUD = Regex("""\b(?:soundcloud\.com|snd\.sc)/""", RegexOption.IGNORE_CASE)
+    private val REDDIT = Regex("""\b(?:reddit\.com|redd\.it)/""", RegexOption.IGNORE_CASE)
+}
+
+/**
+ * Tools › Songs from a text ([SongsInText]): a discussion, a chat or an article is pasted (or shared
+ * to Trackhop), the songs it names are listed to go through, and the ones kept become a File
+ * playlist, which goes to any service like any other. No page is opened for its text.
+ */
+@Composable
+internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String, name: String) -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val k = SongsInTextKept
+    val busy by k.run.running.collectAsState()
+    val done by k.run.finished.collectAsState()
+    val progress by k.progress.collectAsState()
+    val ai = remember { AiClient.config(ctx.env)?.takeIf { it.complete } ?: AiClient.onDevice(NanoAi.NAME).takeIf { NanoAi.state == AiClient.LocalState.READY } }
+    LaunchedEffect(done) {
+        val r = done ?: return@LaunchedEffect
+        k.run.finished.value = null
+        r.onSuccess { (text, o) ->
+            if (text != k.text) return@onSuccess
+            k.unread = o.unread
+            o.aiError?.let { e -> scope.launch { snackbar.showSnackbar(ctx.getString(R.string.songs_text_ai_failed, e)) } }
+            if (o.songs.isEmpty()) k.nothing = true
+            else { k.found = o; k.ticked = o.songs.indices.filter { o.songs[it].sure }.toSet() }
+        }.onFailure { e -> scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
+    }
+
+    val found = k.found
+    if (found == null) {
+        Text(stringResource(R.string.songs_text_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedTextField(
+            k.text, { k.text = it; k.nothing = false }, minLines = 6, maxLines = 14, enabled = !busy,
+            label = { Text(stringResource(R.string.songs_text_label)) }, modifier = Modifier.fillMaxWidth(),
+        )
+        val onlyPage = remember(k.text) { SongsInText.onlyPage(k.text) }
+        if (onlyPage) Text(stringResource(R.string.songs_text_page_only), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        else if (k.nothing) {
+            Text(stringResource(R.string.songs_text_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            if (k.unread > 0) Text(stringResource(R.string.songs_text_unread, k.unread), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
+        if (ai != null) {
+            Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { k.askAi = !k.askAi }, verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = k.askAi, onCheckedChange = null, modifier = Modifier.padding(12.dp))
+                Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                    Text(stringResource(R.string.songs_text_ai), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        if (ai.local) ai.label else stringResource(R.string.songs_text_ai_note, ai.label),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            if (busy) {
+                CircularProgressIndicator(Modifier.size(18.dp))
+                progress?.let { (n, all) -> Text(stringResource(R.string.songs_text_links, n, all), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)) }
+            }
+            Button(enabled = !busy && k.text.isNotBlank() && !onlyPage, onClick = {
+                val env = ctx.applicationContext.env; val text = k.text; val with = ai.takeIf { k.askAi }
+                k.nothing = false; k.progress.value = null
+                k.run.start { text to SongsInText.find(env, text, with) { n, all -> k.progress.value = n to all } }
+            }) { Text(stringResource(R.string.songs_text_find)) }
+        }
+        return
+    }
+
+    BackHandler { k.found = null }
+    Text(stringResource(R.string.songs_text_review), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (found.unread > 0) Text(stringResource(R.string.songs_text_unread, found.unread), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        TextButton(onClick = { k.ticked = found.songs.indices.toSet() }) { Text(stringResource(R.string.library_select_all)) }
+        TextButton(onClick = { k.ticked = emptySet() }) { Text(stringResource(R.string.library_select_none)) }
+    }
+    PageCard {
+        Column(Modifier.padding(vertical = 4.dp)) {
+            found.songs.forEachIndexed { i, s ->
+                if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                val on = i in k.ticked
+                Row(
+                    Modifier.fillMaxWidth().clickable { k.ticked = if (on) k.ticked - i else k.ticked + i }.padding(end = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = on, onCheckedChange = null, modifier = Modifier.padding(12.dp))
+                    Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                        Text(s.track.title, style = MaterialTheme.typography.bodyMedium, color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            listOfNotNull(s.track.artistLine.ifBlank { null }, s.track.album.ifBlank { null }).joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (s.times > 1) Text("×${s.times}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+    }
+    OutlinedTextField(k.name, { k.name = it }, singleLine = true, label = { Text(stringResource(R.string.paste_list_name)) }, modifier = Modifier.fillMaxWidth())
+    Text(stringResource(R.string.songs_text_after), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { k.found = null }) { Text(stringResource(R.string.nav_back)) }
+        var saving by remember { mutableStateOf(false) }
+        Button(enabled = !saving && k.ticked.isNotEmpty(), onClick = {
+            saving = true
+            val tracks = found.songs.filterIndexed { i, _ -> i in k.ticked }.map { it.track }
+            val name = k.name.trim().ifEmpty { ctx.getString(R.string.share_file_name) + " " + java.text.SimpleDateFormat("yyyy-MM-dd HH.mm", java.util.Locale.ROOT).format(java.util.Date()) }
+            scope.launch {
+                try {
+                    val id = withContext(Dispatchers.IO) { LocalFilesProvider.importTracks(ctx.env, name, tracks) }
+                    onMain {
+                        k.clear()
+                        // Like any imported file, it can go straight to a service.
+                        scope.launch {
+                            val said = snackbar.showSnackbar(ctx.getString(R.string.csv_imported, tracks.size), actionLabel = ctx.getString(R.string.files_send_to), duration = SnackbarDuration.Long)
+                            if (said == SnackbarResult.ActionPerformed) onSendTo(id, id)
+                        }
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                    onMain { saving = false; snackbar.showSnackbar(e.userMessage(ctx)) }
+                }
+            }
+        }) { Text(stringResource(R.string.songs_text_save, k.ticked.size)) }
+    }
+}

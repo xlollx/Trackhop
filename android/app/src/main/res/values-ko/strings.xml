@@ -4950,4 +4950,19 @@
     <string name="community_not_looked">지금은 찾을 수 없었어요. 나중에 다시 시도하세요.</string>
     <string name="community_not_kept">아무것도 보내지 않았어요. 보고서를 삭제하는 데 쓰는 키를 이 기기에 저장하지 못했어요. 저장 공간이 가득 찼나요?</string>
     <string name="note_own_files_kept">%2$s의 %1$d곡은 %3$s에 있던 내 파일에서 온 곡인데, 그 플레이리스트에 이제 그 파일이 보이지 않아요. 곡은 %2$s에 그대로 남아요. 더 이상 원하지 않으면 %2$s에서 직접 삭제하세요.</string>
+    <string name="songs_text_title">텍스트에서 노래 찾기</string>
+    <string name="songs_text_row">토론, 채팅, 기사에 나온 노래를 플레이리스트로</string>
+    <string name="songs_text_intro">토론, 채팅, 기사의 텍스트를 붙여넣으세요. Trackhop이 음악 링크와 \"아티스트 - 제목\" 형식으로 적힌 노래를 찾습니다.</string>
+    <string name="songs_text_label">텍스트</string>
+    <string name="songs_text_find">노래 찾기</string>
+    <string name="songs_text_page_only">Trackhop은 이 페이지를 열지 않습니다. Reddit 같은 사이트는 합의 없이 앱이 내용을 읽는 것을 허용하지 않습니다. 직접 토론을 열고 텍스트를 선택해 복사한 뒤 여기에 붙여넣으세요.</string>
+    <string name="songs_text_none">이 텍스트에서 노래를 찾지 못했습니다. 이름은 \"아티스트 - 제목\" 형식으로 한 줄에 하나 이상 읽습니다.</string>
+    <string name="songs_text_review">원하지 않는 항목은 선택을 해제하세요. 노래가 아닐 수 있는 줄은 선택되어 있지 않습니다.</string>
+    <string name="songs_text_unread">읽지 못한 링크: %1$d</string>
+    <string name="songs_text_links">링크 읽는 중: %1$d / %2$d</string>
+    <string name="songs_text_ai">내 AI에게도 묻기</string>
+    <string name="songs_text_ai_note">일반 문장에 나온 노래도 찾습니다. 텍스트 전체가 %1$s(으)로 전송됩니다.</string>
+    <string name="songs_text_ai_failed">AI가 응답하지 않았습니다: %1$s</string>
+    <string name="songs_text_save">목록 저장 (%1$d)</string>
+    <string name="songs_text_after">파일 플레이리스트에 저장됩니다. 거기서 어떤 서비스로든 보낼 수 있고, 찾지 못한 노래는 검토할 수 있습니다.</string>
 </resources>

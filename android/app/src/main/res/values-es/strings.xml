@@ -5114,4 +5114,19 @@
     <string name="community_not_looked">No se ha podido buscar ahora. Inténtalo más tarde.</string>
     <string name="community_not_kept">No se ha enviado nada: la clave que permite borrar el informe no se ha podido guardar en este dispositivo. ¿Está lleno el almacenamiento?</string>
     <string name="note_own_files_kept">%1$d canciones de %2$s venían de tus propios archivos en %3$s, que esa playlist ya no muestra. Se quedan en %2$s: quítalas tú allí si ya no las quieres.</string>
+    <string name="songs_text_title">Canciones de un texto</string>
+    <string name="songs_text_row">Las canciones nombradas en un debate, un chat o un artículo, como playlist</string>
+    <string name="songs_text_intro">Pega el texto de un debate, un chat o un artículo. Trackhop encuentra las canciones que nombra: enlaces de música y nombres escritos como Artista - Título.</string>
+    <string name="songs_text_label">Texto</string>
+    <string name="songs_text_find">Buscar las canciones</string>
+    <string name="songs_text_page_only">Trackhop no abre esa página: sitios como Reddit no permiten que las apps los lean sin un acuerdo. Abre tú el debate, selecciona y copia su texto y pégalo aquí.</string>
+    <string name="songs_text_none">No se encontró ninguna canción en este texto. Los nombres se leen como Artista - Título, uno o más por línea.</string>
+    <string name="songs_text_review">Desmarca lo que no quieras. Una línea que quizá no sea una canción queda sin marcar.</string>
+    <string name="songs_text_unread">Enlaces que no se pudieron leer: %1$d</string>
+    <string name="songs_text_links">Leyendo los enlaces: %1$d de %2$d</string>
+    <string name="songs_text_ai">Preguntar también a tu IA</string>
+    <string name="songs_text_ai_note">También encuentra canciones nombradas en frases normales. Todo el texto se envía a %1$s.</string>
+    <string name="songs_text_ai_failed">Tu IA no respondió: %1$s</string>
+    <string name="songs_text_save">Guardar la lista (%1$d)</string>
+    <string name="songs_text_after">Se guarda con tus playlists de Archivo; desde ahí va a cualquier servicio, con una revisión de las canciones no encontradas.</string>
 </resources>

@@ -5425,4 +5425,19 @@
     <string name="community_not_looked">Сейчас не удалось его поискать. Попробуйте позже.</string>
     <string name="community_not_kept">Ничего не отправлено: ключ, которым можно удалить отчёт, не удалось сохранить на этом устройстве. Память заполнена?</string>
     <string name="note_own_files_kept">Треки в %2$s, взятые из ваших собственных файлов в %3$s, которых больше нет в том плейлисте: %1$d. Они остаются в %2$s: удалите их там сами, если они больше не нужны.</string>
+    <string name="songs_text_title">Песни из текста</string>
+    <string name="songs_text_row">Песни, названные в обсуждении, чате или статье, как плейлист</string>
+    <string name="songs_text_intro">Вставьте текст обсуждения, чата или статьи. Trackhop найдёт названные в нём песни: ссылки на музыку и имена вида «Исполнитель - Название».</string>
+    <string name="songs_text_label">Текст</string>
+    <string name="songs_text_find">Найти песни</string>
+    <string name="songs_text_page_only">Trackhop не открывает эту страницу: такие сайты, как Reddit, не разрешают приложениям читать их без договора. Откройте обсуждение сами, выделите и скопируйте текст и вставьте его сюда.</string>
+    <string name="songs_text_none">В этом тексте песен не найдено. Имена читаются как «Исполнитель - Название», одно или несколько в строке.</string>
+    <string name="songs_text_review">Снимите отметки с ненужного. Строка, которая может не быть песней, не отмечена.</string>
+    <string name="songs_text_unread">Ссылок не удалось прочитать: %1$d</string>
+    <string name="songs_text_links">Чтение ссылок: %1$d из %2$d</string>
+    <string name="songs_text_ai">Спросить и ваш ИИ</string>
+    <string name="songs_text_ai_note">Он находит и песни, названные в обычных предложениях. Весь текст отправляется в %1$s.</string>
+    <string name="songs_text_ai_failed">Ваш ИИ не ответил: %1$s</string>
+    <string name="songs_text_save">Сохранить список (%1$d)</string>
+    <string name="songs_text_after">Он сохраняется среди плейлистов из файлов; оттуда его можно отправить в любой сервис с проверкой ненайденных песен.</string>
 </resources>

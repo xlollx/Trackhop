@@ -5108,4 +5108,19 @@
     <string name="community_not_looked">Adesso non è stato possibile cercarla. Riprova più tardi.</string>
     <string name="community_not_kept">Non è stato inviato niente: la chiave che permette di cancellare la segnalazione non si è potuta salvare su questo dispositivo. La memoria è piena?</string>
     <string name="note_own_files_kept">%1$d brani su %2$s venivano da tuoi file su %3$s, che quella playlist non elenca più. Restano su %2$s: toglili tu da lì se non li vuoi più.</string>
+    <string name="songs_text_title">Brani da un testo</string>
+    <string name="songs_text_row">I brani citati in una discussione, una chat o un articolo, come playlist</string>
+    <string name="songs_text_intro">Incolla il testo di una discussione, una chat o un articolo. Trackhop trova i brani citati: link musicali e nomi scritti come Artista - Titolo.</string>
+    <string name="songs_text_label">Testo</string>
+    <string name="songs_text_find">Trova i brani</string>
+    <string name="songs_text_page_only">Trackhop non apre quella pagina: siti come Reddit non permettono alle app di leggerli senza un accordo. Apri tu la discussione, seleziona e copia il testo, e incollalo qui.</string>
+    <string name="songs_text_none">Nessun brano trovato in questo testo. I nomi sono letti come Artista - Titolo, uno o più per riga.</string>
+    <string name="songs_text_review">Togli la spunta a ciò che non vuoi. Una riga che forse non è un brano resta senza spunta.</string>
+    <string name="songs_text_unread">Link che non è stato possibile leggere: %1$d</string>
+    <string name="songs_text_links">Lettura dei link: %1$d di %2$d</string>
+    <string name="songs_text_ai">Chiedi anche alla tua AI</string>
+    <string name="songs_text_ai_note">Trova anche i brani citati nelle frasi normali. Tutto il testo viene inviato a %1$s.</string>
+    <string name="songs_text_ai_failed">La tua AI non ha risposto: %1$s</string>
+    <string name="songs_text_save">Salva la lista (%1$d)</string>
+    <string name="songs_text_after">Viene salvata tra le playlist File; da lì va su qualsiasi servizio, con la revisione dei brani non trovati.</string>
 </resources>

@@ -4951,4 +4951,19 @@
     <string name="community_not_looked">今は探せませんでした。後でもう一度お試しください。</string>
     <string name="community_not_kept">何も送信されていません。レポートを削除するためのキーをこの端末に保存できませんでした。ストレージがいっぱいではありませんか？</string>
     <string name="note_own_files_kept">%2$s の %1$d 曲は %3$s にあるあなた自身のファイルから追加されたものですが、そのプレイリストにはもう表示されていません。%2$s にはそのまま残ります。不要な場合は %2$s でご自身で削除してください。</string>
+    <string name="songs_text_title">テキストから曲を探す</string>
+    <string name="songs_text_row">スレッド、チャット、記事に出てくる曲をプレイリストに</string>
+    <string name="songs_text_intro">スレッド、チャット、記事のテキストを貼り付けてください。音楽のリンクと「アーティスト - タイトル」の形で書かれた曲名を見つけます。</string>
+    <string name="songs_text_label">テキスト</string>
+    <string name="songs_text_find">曲を探す</string>
+    <string name="songs_text_page_only">このページは開けません。Reddit などのサイトは、合意のないアプリによる読み取りを認めていません。ご自分でスレッドを開き、テキストを選択してコピーし、ここに貼り付けてください。</string>
+    <string name="songs_text_none">このテキストに曲は見つかりませんでした。曲名は「アーティスト - タイトル」の形で、1行に1つ以上読み取ります。</string>
+    <string name="songs_text_review">不要なものはチェックを外してください。曲ではないかもしれない行にはチェックが付いていません。</string>
+    <string name="songs_text_unread">読み取れなかったリンク: %1$d</string>
+    <string name="songs_text_links">リンクを読み取り中: %1$d / %2$d</string>
+    <string name="songs_text_ai">自分のAIにも聞く</string>
+    <string name="songs_text_ai_note">普通の文章に出てくる曲も見つけます。テキスト全体が %1$s に送信されます。</string>
+    <string name="songs_text_ai_failed">AIから応答がありませんでした: %1$s</string>
+    <string name="songs_text_save">リストを保存（%1$d）</string>
+    <string name="songs_text_after">ファイルのプレイリストに保存されます。そこから任意のサービスに送れ、見つからなかった曲は確認できます。</string>
 </resources>

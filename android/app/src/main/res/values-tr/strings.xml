@@ -5103,4 +5103,19 @@
     <string name="community_not_looked">Şu anda aranamadı. Daha sonra yeniden dene.</string>
     <string name="community_not_kept">Hiçbir şey gönderilmedi: bildirimi silmeni sağlayan anahtar bu cihaza kaydedilemedi. Depolama alanı dolu mu?</string>
     <string name="note_own_files_kept">%2$s üzerindeki %1$d şarkı, %3$s üzerindeki kendi dosyalarından gelmişti; o çalma listesi artık bu dosyaları göstermiyor. Şarkılar %2$s üzerinde kalıyor: artık istemiyorsan oradan kendin kaldır.</string>
+    <string name="songs_text_title">Bir metindeki şarkılar</string>
+    <string name="songs_text_row">Bir tartışmada, sohbette veya yazıda adı geçen şarkılar, çalma listesi olarak</string>
+    <string name="songs_text_intro">Bir tartışmanın, sohbetin veya yazının metnini yapıştırın. Trackhop adı geçen şarkıları bulur: müzik bağlantıları ve Sanatçı - Başlık biçiminde yazılmış adlar.</string>
+    <string name="songs_text_label">Metin</string>
+    <string name="songs_text_find">Şarkıları bul</string>
+    <string name="songs_text_page_only">Trackhop bu sayfayı açmaz: Reddit gibi siteler, anlaşma olmadan uygulamaların onları okumasına izin vermez. Tartışmayı kendiniz açın, metnini seçip kopyalayın ve buraya yapıştırın.</string>
+    <string name="songs_text_none">Bu metinde şarkı bulunamadı. Adlar Sanatçı - Başlık olarak, satırda bir veya daha çok okunur.</string>
+    <string name="songs_text_review">İstemediklerinizin işaretini kaldırın. Şarkı olmayabilecek satırlar işaretsiz bırakılır.</string>
+    <string name="songs_text_unread">Okunamayan bağlantılar: %1$d</string>
+    <string name="songs_text_links">Bağlantılar okunuyor: %1$d / %2$d</string>
+    <string name="songs_text_ai">Yapay zekânıza da sorun</string>
+    <string name="songs_text_ai_note">Düz cümlelerde geçen şarkıları da bulur. Metnin tamamı %1$s hizmetine gönderilir.</string>
+    <string name="songs_text_ai_failed">Yapay zekânız yanıt vermedi: %1$s</string>
+    <string name="songs_text_save">Listeyi kaydet (%1$d)</string>
+    <string name="songs_text_after">Dosya çalma listelerinize kaydedilir; oradan, bulunamayan şarkıların gözden geçirilmesiyle herhangi bir hizmete gider.</string>
 </resources>

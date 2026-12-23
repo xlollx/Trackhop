@@ -291,6 +291,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "scan" -> scanPage(r)
         "twins" -> twinsPage(r)
         "addlink" -> addLinkPage(r)
+        "songs" -> songsInTextPage(r)
         "roast" -> roastPage(r)
         "vanished" -> vanishedPage(r)
         "overlap" -> overlapPage(r)

@@ -4951,4 +4951,19 @@
     <string name="community_not_looked">现在无法查找。请稍后再试。</string>
     <string name="community_not_kept">未发送任何内容：用于删除报告的密钥无法保存到这台设备上。存储空间是否已满？</string>
     <string name="note_own_files_kept">%2$s 上有 %1$d 首歌曲来自你在 %3$s 上的自有文件，而该播放列表已不再列出这些文件。它们会保留在 %2$s 上：如果不想要了，请自行在那里移除。</string>
+    <string name="songs_text_title">从文本中找歌曲</string>
+    <string name="songs_text_row">把讨论、聊天或文章里提到的歌曲做成歌单</string>
+    <string name="songs_text_intro">粘贴讨论、聊天或文章的文本。Trackhop 会找出其中的歌曲：音乐链接，以及写成“艺人 - 歌名”的名称。</string>
+    <string name="songs_text_label">文本</string>
+    <string name="songs_text_find">查找歌曲</string>
+    <string name="songs_text_page_only">Trackhop 不会打开该页面：Reddit 等网站不允许应用在没有协议的情况下读取内容。请自行打开讨论，选中并复制其文本，然后粘贴到这里。</string>
+    <string name="songs_text_none">此文本中未找到歌曲。名称按“艺人 - 歌名”读取，每行一个或多个。</string>
+    <string name="songs_text_review">取消勾选不需要的内容。可能不是歌曲的行默认不勾选。</string>
+    <string name="songs_text_unread">无法读取的链接：%1$d</string>
+    <string name="songs_text_links">正在读取链接：%1$d / %2$d</string>
+    <string name="songs_text_ai">同时询问你的 AI</string>
+    <string name="songs_text_ai_note">它也能找出普通句子里提到的歌曲。整段文本会发送给 %1$s。</string>
+    <string name="songs_text_ai_failed">你的 AI 没有回应：%1$s</string>
+    <string name="songs_text_save">保存列表（%1$d）</string>
+    <string name="songs_text_after">它会保存在你的文件歌单中；之后可发送到任意服务，并可检查未找到的歌曲。</string>
 </resources>

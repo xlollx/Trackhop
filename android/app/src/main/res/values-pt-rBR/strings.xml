@@ -5114,4 +5114,19 @@
     <string name="community_not_looked">Não foi possível procurar agora. Tente mais tarde.</string>
     <string name="community_not_kept">Nada foi enviado: a chave que permite apagar o relato não pôde ser salva neste aparelho. O armazenamento está cheio?</string>
     <string name="note_own_files_kept">%1$d músicas em %2$s vieram dos seus próprios arquivos em %3$s, que essa playlist não lista mais. Elas ficam em %2$s: remova-as lá você mesmo se não quiser mais.</string>
+    <string name="songs_text_title">Músicas de um texto</string>
+    <string name="songs_text_row">As músicas citadas em uma discussão, um chat ou um artigo, como playlist</string>
+    <string name="songs_text_intro">Cole o texto de uma discussão, um chat ou um artigo. O Trackhop encontra as músicas citadas: links de música e nomes escritos como Artista - Título.</string>
+    <string name="songs_text_label">Texto</string>
+    <string name="songs_text_find">Encontrar as músicas</string>
+    <string name="songs_text_page_only">O Trackhop não abre essa página: sites como o Reddit não deixam apps lê-los sem um acordo. Abra você a discussão, selecione e copie o texto e cole aqui.</string>
+    <string name="songs_text_none">Nenhuma música encontrada neste texto. Os nomes são lidos como Artista - Título, um ou mais por linha.</string>
+    <string name="songs_text_review">Desmarque o que não quiser. Uma linha que talvez não seja uma música fica desmarcada.</string>
+    <string name="songs_text_unread">Links que não puderam ser lidos: %1$d</string>
+    <string name="songs_text_links">Lendo os links: %1$d de %2$d</string>
+    <string name="songs_text_ai">Perguntar também à sua IA</string>
+    <string name="songs_text_ai_note">Ela também encontra músicas citadas em frases comuns. O texto inteiro é enviado para %1$s.</string>
+    <string name="songs_text_ai_failed">Sua IA não respondeu: %1$s</string>
+    <string name="songs_text_save">Salvar a lista (%1$d)</string>
+    <string name="songs_text_after">Ela fica salva com suas playlists de Arquivo; de lá vai para qualquer serviço, com uma revisão das músicas não encontradas.</string>
 </resources>

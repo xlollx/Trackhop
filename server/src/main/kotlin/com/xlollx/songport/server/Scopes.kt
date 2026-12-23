@@ -100,7 +100,7 @@ internal object Scopes {
     val ROUTES: Map<String, String> = mapOf(
         // Look-ups sent as POST: they change nothing.
         "POST /convert" to READ, "POST /files/try" to READ, "POST /services/{}/test" to READ, "POST /tools/compatibility" to READ,
-        "POST /tools/overlap" to READ, "POST /tools/roast" to READ, "POST /tools/nolyrics/lookup" to READ, "POST /syncs/spread" to READ,
+        "POST /tools/overlap" to READ, "POST /tools/roast" to READ, "POST /tools/songs" to READ, "POST /tools/nolyrics/lookup" to READ, "POST /syncs/spread" to READ,
         // syncs.run
         "POST /syncs/run" to SYNCS_RUN, "POST /syncs/run-all" to SYNCS_RUN, "POST /syncs/{}/run" to SYNCS_RUN, "POST /syncs/{}/stop" to SYNCS_RUN,
         "POST /syncs/{}/pause" to SYNCS_RUN, "POST /syncs/{}/resume" to SYNCS_RUN, "POST /syncs/{}/decisions" to SYNCS_RUN, "POST /runs/{}/review" to SYNCS_RUN,
@@ -114,7 +114,7 @@ internal object Scopes {
         "PATCH /multi/{}/targets/{}" to SYNCS_MANAGE, "DELETE /multi/{}/targets/{}" to SYNCS_MANAGE,
         "POST /services/radio" to SYNCS_MANAGE, "POST /services/shazam" to SYNCS_MANAGE,
         "POST /files/{}" to SYNCS_MANAGE, "PUT /files/{}" to SYNCS_MANAGE, "DELETE /files/{}" to SYNCS_MANAGE, "PUT /files/settings" to SYNCS_MANAGE,
-        "POST /files/text" to SYNCS_MANAGE, "POST /files/zip" to SYNCS_MANAGE, "POST /wanted/file-playlist" to SYNCS_MANAGE,
+        "POST /files/text" to SYNCS_MANAGE, "POST /files/songs" to SYNCS_MANAGE, "POST /files/zip" to SYNCS_MANAGE, "POST /wanted/file-playlist" to SYNCS_MANAGE,
         // playlists.write
         "POST /services/{}/playlists" to PLAYLISTS, "PATCH /services/{}/playlists/{}" to PLAYLISTS, "DELETE /services/{}/playlists/{}" to PLAYLISTS,
         "POST /services/{}/playlists/{}/tracks" to PLAYLISTS, "DELETE /services/{}/playlists/{}/tracks" to PLAYLISTS,

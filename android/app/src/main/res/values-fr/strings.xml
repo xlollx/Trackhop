@@ -5114,4 +5114,19 @@
     <string name="community_not_looked">Impossible de le chercher pour l’instant. Réessaie plus tard.</string>
     <string name="community_not_kept">Rien n’a été envoyé : la clé qui permet de supprimer le signalement n’a pas pu être enregistrée sur cet appareil. Le stockage est-il plein ?</string>
     <string name="note_own_files_kept">%1$d titres sur %2$s venaient de tes propres fichiers sur %3$s, que cette playlist n\'affiche plus. Ils restent sur %2$s : retire-les toi-même là-bas si tu n\'en veux plus.</string>
+    <string name="songs_text_title">Chansons d\'un texte</string>
+    <string name="songs_text_row">Les chansons citées dans une discussion, un chat ou un article, en playlist</string>
+    <string name="songs_text_intro">Collez le texte d\'une discussion, d\'un chat ou d\'un article. Trackhop trouve les chansons citées : liens musicaux et noms écrits sous la forme Artiste - Titre.</string>
+    <string name="songs_text_label">Texte</string>
+    <string name="songs_text_find">Trouver les chansons</string>
+    <string name="songs_text_page_only">Trackhop n\'ouvre pas cette page : des sites comme Reddit ne laissent pas les applis les lire sans accord. Ouvrez vous-même la discussion, sélectionnez et copiez son texte, puis collez-le ici.</string>
+    <string name="songs_text_none">Aucune chanson trouvée dans ce texte. Les noms sont lus sous la forme Artiste - Titre, un ou plusieurs par ligne.</string>
+    <string name="songs_text_review">Décochez ce que vous ne voulez pas. Une ligne qui n\'est peut-être pas une chanson reste décochée.</string>
+    <string name="songs_text_unread">Liens qui n\'ont pas pu être lus : %1$d</string>
+    <string name="songs_text_links">Lecture des liens : %1$d sur %2$d</string>
+    <string name="songs_text_ai">Demander aussi à votre IA</string>
+    <string name="songs_text_ai_note">Elle trouve aussi les chansons citées dans de simples phrases. Tout le texte est envoyé à %1$s.</string>
+    <string name="songs_text_ai_failed">Votre IA n\'a pas répondu : %1$s</string>
+    <string name="songs_text_save">Enregistrer la liste (%1$d)</string>
+    <string name="songs_text_after">Elle est enregistrée avec vos playlists Fichier ; de là, elle va vers n\'importe quel service, avec une vérification des chansons introuvables.</string>
 </resources>

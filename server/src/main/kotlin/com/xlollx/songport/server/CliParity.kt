@@ -96,6 +96,10 @@ internal class CliParity(private val c: CliCommands) {
                 "Three calls, one after the other, each with what the service answered: the first thing to look at when a sync stops.\nExit code 1 when one failed."),
             Cli.Cmd("roast", "Tools", listOf("roast <service> <playlist> [--level gentle|spicy|savage] [--explicit-words]"), "your own AI teases a playlist",
                 "Your AI is the one set up on the page (Tools, Playlist generator). Only the playlist's name and a summary of its songs go to it."),
+            Cli.Cmd("songs", "Tools", listOf("songs <file>|- [--ask-ai] [--save-as NAME [--all]] [--json]"), "the songs named in a text: a discussion, a chat or an article you copied",
+                "Reads links to a song, \"Artist - Title\" and \"Title\" by Artist, each once; - reads the text from standard input. A line that may be no song\n" +
+                    "is marked with ?. --save-as keeps the others as a File playlist (--all: every one). --ask-ai: your own AI looks too (the whole text goes to it).\n" +
+                    "No page is opened for its text: copy the words yourself."),
             Cli.Cmd("vanished", "Services and playlists", listOf("vanished"), "the songs that left your playlists (from your backups and mirror syncs)"),
             Cli.Cmd("link", "Services and playlists", listOf("link <service> <playlist>"), "a playlist as a link that opens it on any service",
                 "The songs travel in the link itself (trackhop.org/open), nothing is uploaded; a long playlist takes several links."),
@@ -126,7 +130,7 @@ internal class CliParity(private val c: CliCommands) {
         )
 
         val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list")
-        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights")
+        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai")
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -168,6 +172,7 @@ internal class CliParity(private val c: CliCommands) {
         "add-link" -> addLink(p)
         "test" -> testService(p)
         "roast" -> roastCmd(p, o)
+        "songs" -> songsInText(p, o)
         "vanished" -> vanished()
         "link" -> shareLink(p)
         "overlap" -> overlap(p)
@@ -548,6 +553,30 @@ internal class CliParity(private val c: CliCommands) {
         if (!c.asJson) out.println("Asking your AI...")
         val r = api.post("tools/roast", buildJsonObject { put("service", s); put("playlist", pl); o.value("level")?.let { put("level", it) }; if (o.has("explicit-words")) put("explicit", true) }).jsonObject
         if (c.asJson) print(r) else out.println(r.s("roast"))
+        return 0
+    }
+
+    // ------------------------------------------------------------------ songs in a text
+
+    private fun songsInText(p: List<String>, o: Cli.Opts): Int {
+        val path = p.singleOrNull() ?: throw Cli.Failure(2, "usage: trackhop songs <file>|- [--ask-ai] [--save-as NAME [--all]]")
+        val text = if (path == "-") System.`in`.readBytes().toString(Charsets.UTF_8)
+            else java.io.File(path).takeIf { it.isFile }?.let { com.xlollx.songport.sync.PlaylistFiles.decode(it.readBytes()) } ?: throw Cli.Failure(2, "no file at $path")
+        val name = o.value("save-as"); val all = o.has("all")
+        val r = api.post(if (name != null) "files/songs" else "tools/songs", buildJsonObject {
+            put("text", text)
+            if (o.has("ask-ai")) put("ai", true)
+            if (name != null) { put("name", name); if (all) put("all", true) }
+        }).jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        r.list("songs").forEach { t ->
+            val who = t.s("artist").let { if (it.isEmpty()) "" else "$it - " }
+            out.println("${if (t.b("sure")) " " else "?"} $who${t.s("title")}${if (t.n("times") > 1) "  x${t.n("times")}" else ""}")
+        }
+        if (r.list("songs").isEmpty()) out.println("No songs found: names are read as Artist - Title, one or more on a line.")
+        if (r.n("unreadLinks") > 0) out.println("Links that could not be read: ${r.n("unreadLinks")}")
+        r["aiError"].str()?.let { out.println("Your AI did not answer: $it") }
+        if (name != null) out.println("Saved ${r.s("name")}: ${r.n("tracks")} songs")
         return 0
     }
 
