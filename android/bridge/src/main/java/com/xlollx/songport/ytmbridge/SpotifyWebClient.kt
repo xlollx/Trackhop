@@ -328,7 +328,7 @@ class SpotifyWebClient(private val host: Host) {
             "extensions" to jsonObj("persistedQuery" to jsonObj("version" to 1, "sha256Hash" to hashFor(operation))),
         )
         val req = headers(Request.Builder().url(url).post(body.toString().toRequestBody(JSON))).header("Content-Type", "application/json").build()
-        val (code, text, wait) = send(req)
+        val (code, text, wait) = send(if (operation in NOT_REPEATED) req.once() else req)
         val j = runCatching { parseJson(text) }.getOrNull() ?: JsonNull
         val errors = j["errors"].arr.mapNotNull { it["message"].str }
         if (code == 401 && retry) { host.bearerRefused(); return gql(operation, variables, retry = false, url = url, harvest = harvest) }
@@ -369,7 +369,7 @@ class SpotifyWebClient(private val host: Host) {
     // ---- spclient: the playlist store the player writes to
 
     private fun spclient(path: String, body: JsonObject, retry: Boolean = true): JsonElement {
-        val req = headers(Request.Builder().url("$SPCLIENT$path").post(body.toString().toRequestBody(JSON))).header("Content-Type", "application/json").build()
+        val req = headers(Request.Builder().url("$SPCLIENT$path").post(body.toString().toRequestBody(JSON))).header("Content-Type", "application/json").build().once()
         val (code, text, wait) = send(req)
         if (code == 401 && retry) { host.bearerRefused(); return spclient(path, body, retry = false) }
         if (code == 429) throw BridgeException("Spotify asks to slow down (429, retry in $wait s)")

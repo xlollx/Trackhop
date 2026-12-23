@@ -730,6 +730,16 @@ class SoundCloudWebClientContractTest {
         assertEquals(listOf("POST"), BridgeMock.calls.map { it.method })
     }
 
+    /** The same with the line cut under a connection already used, where OkHttp sends a request again by itself. */
+    @Test fun aNewSetOnAConnectionThatDropsIsAskedOnce() {
+        answer("""{"id":1000,"title":"First"}""")
+        sc.createPlaylist("First", "")
+        BridgeMock.queue.add(okhttp3.mockwebserver.MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        answer("""{"id":1002,"title":"New"}""")
+        try { sc.createPlaylist("New", ""); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.startsWith("SoundCloud unreachable")) }
+        assertEquals(listOf("POST", "POST"), BridgeMock.calls.map { it.method })
+    }
+
     @Test fun createIsAPrivateEmptySet() {
         answer("""{"id":5005,"kind":"playlist","title":"Synced – ✓","track_count":0,"tracks":[]}""")
         val p = sc.createPlaylist("Synced – ✓", "Synced with Trackhop")

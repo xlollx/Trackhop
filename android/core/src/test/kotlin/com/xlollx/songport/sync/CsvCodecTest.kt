@@ -123,4 +123,33 @@ class CsvCodecTest {
         assertEquals(0, p.albumRating)
         assertEquals("Volare", p.title)
     }
+
+    /**
+     * The id a song from a file has, written out: a sync finds by it the songs ignored, the matches
+     * chosen by hand and the choices of the review. A change here (how artists are split, how titles and
+     * names are folded) gives every sync from a file new ids, and those songs come back to be fixed: it
+     * needs a step that carries the old ids over, or a good reason.
+     */
+    @Test fun theIdsOfSongsFromFilesDoNotChange() {
+        fun id(artist: String, title: String) = CsvCodec.parse("title,artist\n\"$title\",\"$artist\"\n").single().id
+        val got = listOf(
+            "AC/DC" to "Thunderstruck", "Simon & Garfunkel" to "The Boxer", "A, B" to "Song", "B, A" to "Song", "Daft Punk feat. Pharrell Williams" to "Get Lucky",
+            "Tyler, The Creator" to "EARFQUAKE", "K/DA" to "POP/STARS", "The Beatles" to "Yesterday (Remastered 2011)", "Beyoncé" to "Café Noir", "米津玄師" to "Lemon",
+        ).map { (a, t) -> "$a|$t|${id(a, t)}" }
+        val m3u = PlaylistFiles.parseM3u("#EXTM3U\n#EXTINF:200,The Beatles - Yesterday (Remastered 2011)\nmusic/1.mp3\n").single().id
+        val written = """
+            AC/DC|Thunderstruck|9d0ce323f6613aa9
+            Simon & Garfunkel|The Boxer|1e84bf36c4508475
+            A, B|Song|4dcb9895e1844727
+            B, A|Song|4dcb9895e1844727
+            Daft Punk feat. Pharrell Williams|Get Lucky|c61199551e1daa09
+            Tyler, The Creator|EARFQUAKE|cdce235e4000eacf
+            K/DA|POP/STARS|adfff17730387678
+            The Beatles|Yesterday (Remastered 2011)|812db4cd6cf66c4a
+            Beyoncé|Café Noir|cf2682d861bea85b
+            米津玄師|Lemon|056c2959caef096a
+            m3u|812db4cd6cf66c4a
+        """.trimIndent()
+        assertEquals(written, (got + "m3u|$m3u").joinToString("\n"))
+    }
 }

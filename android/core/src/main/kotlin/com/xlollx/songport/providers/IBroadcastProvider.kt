@@ -48,6 +48,7 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
     // Written from iBroadcast's developer documentation; not yet used against a real account.
     override val beta = true
     override val canReorder: Boolean get() = true
+    override val reorderWritesWhole: Boolean get() = true
     override val canSetVisibility: Boolean get() = true
 
     override val setupGuide = SetupGuide(
