@@ -54,13 +54,14 @@ class ReleasedBackupTest {
         assertEquals("anna", env.tokens.get("subsonic")!!.extra["user"])
     }
 
-    @Test fun aSetUpWrittenNowHasTheFieldsOf246AndNoOthers() {
+    @Test fun aSetUpWrittenNowHasTheFieldsOf246AndOneMore() {
         assertFalse(PluginsSwitch.shown)
         val env = ContractEnv().apply { store.update { state } }
         // Even where a plugin was once installed, by a version that had them on.
         Providers.pluginSources = { error("asked for the plugins while they are off") }
         val now = ConfigBackup.export(env, "test", history = true)
-        assertEquals(json.parseToJsonElement(file("setup-2.4.6.trackhop")).jsonObject.keys, json.parseToJsonElement(now).jsonObject.keys)
+        // One more since 2.6.0: which matches the engine found by itself. 2.4.6 reads past a field it does not know.
+        assertEquals(json.parseToJsonElement(file("setup-2.4.6.trackhop")).jsonObject.keys + "autoMatches", json.parseToJsonElement(now).jsonObject.keys)
         val opened = EncryptedBackup.unwrap(EncryptedBackup.wrap(now, EncryptedBackup.collect(env), password.toCharArray()), password.toCharArray())
         assertNull(opened.secrets.pluginKeys)
         assertFalse(json.encodeToString(EncryptedBackup.Secrets.serializer(), opened.secrets).contains("plugin", ignoreCase = true))

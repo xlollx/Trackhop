@@ -5,6 +5,8 @@ import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.sync.ArtistAlerts
+import com.xlollx.songport.sync.Blocklist
 import com.xlollx.songport.sync.CsvCodec
 import com.xlollx.songport.sync.Timing
 import com.xlollx.songport.sync.Wrapped
@@ -12,6 +14,8 @@ import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 
 /**
@@ -55,6 +59,12 @@ object ConfigBackup {
         val groups: List<com.xlollx.songport.shared.SharedGroup> = emptyList(),
         /** As [StoreData.serverKeys]: 0 in a file from before each server of one's own had its keys (2.4.5 and older). */
         val serverKeys: Int = 0,
+        /**
+         * The matches of [matchCache] the engine found by itself, as [StoreData.autoMatches]: a later matching
+         * checks them again on the next device too. Left out when there are none; in a file without it (2.5 and
+         * older) every match counts as chosen by the user, as it did.
+         */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val autoMatches: Map<String, String> = emptyMap(),
         /** The web plugins installed, without their keys; left out when there are none (and unknown to older versions). */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val plugins: List<com.xlollx.songport.plugins.SavedPlugin>? = null,
     )
@@ -93,7 +103,7 @@ object ConfigBackup {
             // A shared playlist's syncs stay: the group's key is this device's, and does not travel.
             jobs = d.syncs.filter { com.xlollx.songport.shared.SharedGroups.sharedSide(it).let { g -> g == null || g in ownIds } }.let { jobs -> if (history) jobs else jobs.map { it.copy(lastReportId = null) } },
             reports = if (history) d.reports else emptyList(),
-            matchCache = d.matchCache, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions,
+            matchCache = d.matchCache, autoMatches = d.autoMatches.filterKeys { env.store.autoRevision(it) != null }, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions,
             settings = portable(d.settings), files = files,
             wrapped = if (history) d.wrapped else emptyList(),
             device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
@@ -117,12 +127,13 @@ object ConfigBackup {
     /**
      * Brings [s] in: its syncs replace those with the same id and join the others; matches, ignored
      * tracks and services added are merged; its settings replace these except what belongs to this
-     * device; its File playlists are added, a name already here kept as it is.
+     * device, what its writer never sets ([chosen]) and the lists made here, which join the file's; its File playlists are added, a name already here kept as it is.
      *
      * The review's choices of both are kept, the newest for each track (as with the user's own
      * server, sync/ReviewDecisions). A track whose choice here is the newest, or the only one (an
      * older file carries none), keeps its match and its "ignored" as they are here: the file's match
-     * for it is the one that choice replaced, and would put the wrong song back.
+     * for it is the one that choice replaced, and would put the wrong song back. Nor does a match the
+     * file's engine found by itself ([Snapshot.autoMatches]) replace one that was chosen here.
      *
      * A file written by another device brings its scheduled syncs turned off ([SyncJob.scheduledOn]):
      * left on, they would run here and there, and both would add what is missing. One already on
@@ -163,15 +174,17 @@ object ConfigBackup {
             val choices = com.xlollx.songport.sync.ReviewDecisions.merge(d.reviewDecisions, s.reviewDecisions)
             val mine = d.reviewDecisions.filter { (k, v) -> choices[k] == v }.keys
             // The file's newer choice of a song for a track ignored here takes it out of the ignored ones.
+            val matches = s.matchCache.filterKeys { k -> k !in mine && (k !in s.autoMatches || k !in d.matchCache || k in d.autoMatches) }
             val matchedThere = s.reviewDecisions.filter { (k, v) -> k !in mine && v.kind != com.xlollx.songport.sync.DecisionKind.IGNORE }.keys
             d.copy(
                 jobs = d.jobs.filter { it.id !in ids } + incoming,
                 reports = merged.take(FileStore.MAX_REPORTS),
                 droppedAdded = d.droppedAdded + merged.drop(FileStore.MAX_REPORTS).filter { !it.partial }.sumOf { it.added },
-                matchCache = d.matchCache + s.matchCache.filterKeys { it !in mine },
+                matchCache = d.matchCache + matches,
+                autoMatches = d.autoMatches - matches.keys + s.autoMatches.filterKeys { it in matches },
                 ignoredTracks = d.ignoredTracks - matchedThere + s.ignoredTracks.filter { it !in mine },
                 reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(choices),
-                settings = merged(d.settings, s.settings),
+                settings = merged(d.settings, chosen(d.settings, Looks.migrated(s.settings), s.writtenBy)),
                 wrapped = s.wrapped.fold(d.wrapped) { h, w -> Wrapped.remember(h, w) },
             )
         }
@@ -191,7 +204,33 @@ object ConfigBackup {
         whatsNewSeen = "",
         // The 1.18 preview is a developer's choice on one device.
         preview2 = false,
+        // When this device downloaded the list of AI artists: the list itself stays here.
+        aiListAt = 0,
     )
+
+    /** What only the app has a screen for: a server's file has it at its default, unless it came from an app before. */
+    internal val APP_SETTINGS = setOf(
+        "notifyOnSync", "notifyWanted", "developerOptions", "automation", "captureUnlocked", "discoverImages", "discoverImagesWifiOnly", "shareTarget",
+        "themeMode", "wallpaperAccents", "themeStyle", "themeTexture", "widgetStyle", "themeFillCards", "cardAccent", "runHistoryStyle", "cardStatusPlace",
+        "routeGlowMode", "newLook", "cardSize", "minimalSyncs", "favoritesOnTop", "helpButtons", "discoverOrder",
+        "hopbackLabelDark", "hopbackLabelInk", "hopbackLabelSongs", "hopbackLabelTape", "artistAlertsWifiOnly", "concertAlerts", "synologyWriteAck",
+    )
+
+    /** What only the server has a screen for. */
+    internal val SERVER_SETTINGS = setOf("deviceLogDays")
+
+    /**
+     * [incoming] as whoever wrote the file chose it: a setting [writtenBy] (the app or a server) has no
+     * screen for is nobody's choice while it is at its default, and [current]'s stays. A server's file
+     * does not reset the app's look; one that carries the look an app gave it does bring it.
+     */
+    private fun chosen(current: Settings, incoming: Settings, writtenBy: String): Settings {
+        val unset = when { writtenBy.isBlank() -> return incoming; writtenBy.endsWith("(Android)") -> SERVER_SETTINGS; else -> APP_SETTINGS }
+        fun fields(s: Settings) = json.encodeToJsonElement(Settings.serializer(), s).jsonObject
+        val default = fields(Looks.migrated(Settings()))
+        val here = fields(current)
+        return json.decodeFromJsonElement(Settings.serializer(), JsonObject(fields(incoming).mapValues { (k, v) -> if (k in unset && v == default[k]) here.getValue(k) else v }))
+    }
 
     /** [incoming]'s settings over [current], keeping this device's own. */
     private fun merged(current: Settings, incoming: Settings) = incoming.copy(
@@ -220,6 +259,19 @@ object ConfigBackup {
         supportNudgeSeen = current.supportNudgeSeen,
         whatsNewSeen = current.whatsNewSeen,
         preview2 = current.preview2,
+        aiListAt = current.aiListAt,
+        // What was typed, followed or ticked entry by entry is kept from both, the file's where both have it.
+        // Above all the blocklist: with an entry lost in silence, the next sync adds the song it kept out.
+        blocklist = (incoming.blocklist + current.blocklist).distinctBy(Blocklist::key),
+        followedArtists = (incoming.followedArtists + current.followedArtists).distinctBy { ArtistAlerts.key(it.name) },
+        followedVenues = (incoming.followedVenues + current.followedVenues).distinctBy { it.id },
+        discogsWantAlerts = current.discogsWantAlerts + incoming.discogsWantAlerts,
+        vanishedHiddenSyncs = current.vanishedHiddenSyncs + incoming.vanishedHiddenSyncs,
+        aiNotAi = (incoming.aiNotAi + current.aiNotAi).distinct(),
+        fileNamePatterns = (incoming.fileNamePatterns + current.fileNamePatterns).distinct(),
+        hopbackLibraries = (incoming.hopbackLibraries + current.hopbackLibraries).distinctBy { it.connector },
+        concertCity = incoming.concertCity.ifBlank { current.concertCity },
+        deezerRedirectUrl = incoming.deezerRedirectUrl.ifBlank { current.deezerRedirectUrl },
         // The labels of both: the file's win by id, this device's others stay for the syncs that wear them.
         labels = incoming.labels + current.labels.filter { c -> incoming.labels.none { it.id == c.id } },
         // The saved schedules of both, as the labels: the file's win by id (the syncs linked to them follow).
