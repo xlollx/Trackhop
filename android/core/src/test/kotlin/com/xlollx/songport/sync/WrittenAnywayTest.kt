@@ -24,15 +24,14 @@ class WrittenAnywayTest {
         var behind = emptySet<String>()
         var renumbers = false
         override val losesIds: Boolean get() = renumbers
-        override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String>? = null
-        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
-            val known = catalogue.mapTo(HashSet()) { it.id }
-            return super.tracks(ctx, playlistId).filter { it.id !in behind && (!renumbers || it.id in known) }
-        }
-        override suspend fun replaceTracks(ctx: Env, playlistId: String, tracks: List<Track>): Boolean {
-            lists[playlistId] = tracks.toMutableList()
-            return true
-        }
+        /** Null: it cannot say which ids it no longer has. */
+        var saysLost = false
+        override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String>? =
+            if (saysLost) ids.toSet() - catalogue.mapTo(HashSet()) { it.id } else null
+        /** Titles found once, then refused: the search right after the addition fails. */
+        val refusedLater = HashSet<String>()
+        override suspend fun search(ctx: Env, track: Track): List<Track> =
+            super.search(ctx, track).also { if (track.title in refusedLater) failingSearches += track.title }
         override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
             removeFailure?.let { throw it }
             super.removeTracks(ctx, playlistId, tracks)
@@ -86,8 +85,34 @@ class WrittenAnywayTest {
         assertEquals(null, r.error)
         dst.behind = emptySet()
         val now = dst.lists["t"]!!.map { it.id }
-        assertTrue("$now", now.containsAll(listOf("d1", "d2", "new3")))
+        // Both are there, and the entry that led to no song (old3) went in the same write: no later run
+        // would have taken it out, and in a two-way pair it held the removals back on every run.
+        assertEquals(listOf("d1", "d2", "new3"), now)
         assertEquals(2, r.added)
         assertNotNull(env.store.cachedMatch("wsrc", "s2", "wdst"))
+    }
+
+    /**
+     * The same, and the search for the first song fails right after it went in: nothing says it is lost,
+     * so it is written again with the others, unless the server says it no longer has that id.
+     */
+    @Test fun aSongThatCouldNotBeSearchedIsWrittenAgainWithTheOthers() = runBlocking {
+        for (says in listOf(false, true)) {
+            setUp()
+            src.lists["p"] = (1..4).map { song(it, "s") }.toMutableList()
+            dst.renumbers = true; dst.saysLost = says
+            dst.catalogue += listOf(song(1, "d"), song(2, "d"), song(3, "new"), song(4, "new"))
+            dst.lists["t"] = mutableListOf(song(1, "d"))
+            env.store.putMatches(mapOf(FileStore.cacheKey("wsrc", "s3", "wdst") to "old3", FileStore.cacheKey("wsrc", "s4", "wdst") to "old4"))
+            env.store.putIdCheck("wdst")
+            dst.behind = setOf("d2")
+            dst.refusedLater += song(2, "s").title
+            dst.failingSearches += song(4, "s").title
+            val r = SyncEngine(env).run(job(mirror = false))
+            assertEquals(null, r.error)
+            dst.behind = emptySet()
+            // old4 leads to no song: only a server that says so has it taken out.
+            assertEquals("$says", if (says) listOf("d1", "d2", "new3") else listOf("d1", "d2", "old4", "new3"), dst.lists["t"]!!.map { it.id })
+        }
     }
 }
