@@ -59,6 +59,7 @@ class SoundCloudBridgeProvider(override val slot: String = "") : MusicProvider, 
     /** The connectors list one SoundCloud playlist at a time. */
     override val readGate: String get() = serviceId
     override val canReorder: Boolean get() = true
+    override val reorderWritesWhole: Boolean get() = true
     override val canSetVisibility: Boolean get() = true
 
     /** Reads SoundCloud's public pages itself: the builds that carry the web connectors. */

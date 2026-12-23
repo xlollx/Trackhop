@@ -602,6 +602,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
      * [replaceTracks] writes it, copies included (#96).
      */
     override val canReorder: Boolean get() = true
+    override val reorderWritesWhole: Boolean get() = true
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
         replaceTracks(ctx, playlistId, ordered)
     }
