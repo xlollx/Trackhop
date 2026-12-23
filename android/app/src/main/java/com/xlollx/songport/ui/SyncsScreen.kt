@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Remove
@@ -1709,30 +1710,85 @@ private fun JobCard(
                 if (large) {
                     // A large card: Preview (a multi sync: Open group) and Run now, as in the previews, then the menu.
                     Spacer(Modifier.height(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                        if (group != null) FilledTonalButton(onClick = { onOpenGroup(group.group.id) }, enabled = true, modifier = Modifier.weight(1f, fill = false)) { Text(stringResource(R.string.nway_open_group), maxLines = 1) }
-                        else FilledTonalButton(onClick = { onPreview(job) }, enabled = !isRunning, modifier = Modifier.weight(1f, fill = false)) {
-                            Icon(Icons.Filled.Visibility, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.preview))
-                        }
-                        val runLabel = stringResource(R.string.run_now)
-                        Button(
-                            onClick = { haptic(); onRun(job) }, enabled = !isRunning,
-                            modifier = Modifier.weight(1f, fill = false).semantics { contentDescription = runLabel }.then(if (!isRunning) Modifier.themeAction(ButtonDefaults.shape) else Modifier),
-                            colors = if (!isRunning) themedButtonColors() else ButtonDefaults.buttonColors(),
-                        ) {
-                            Icon(if (group != null) Icons.Filled.Sync else Icons.Filled.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                            // One line always: "Sync now" gives way to "Sync" where the button is narrow (it wrapped mid-word).
-                            var narrow by remember { mutableStateOf(false) }
-                            Text(
-                                if (group == null) runLabel else stringResource(if (narrow) R.string.shortcut_sync_all_short else R.string.shared_sync_now),
-                                maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                onTextLayout = { if (group != null && !narrow && it.hasVisualOverflow) narrow = true },
-                            )
-                        }
-                        OverflowMenu(menu, enabled = !isRunning, container = jobMenuContainer(job.color), iconTint = ink ?: MaterialTheme.colorScheme.onSurfaceVariant, title = title)
-                    }
+                    LargeCardButtons(
+                        group = group != null, isRunning = isRunning,
+                        onFirst = { if (group != null) onOpenGroup(group.group.id) else onPreview(job) }, onRun = { haptic(); onRun(job) },
+                    ) { OverflowMenu(menu, enabled = !isRunning, container = jobMenuContainer(job.color), iconTint = ink ?: MaterialTheme.colorScheme.onSurfaceVariant, title = title) }
                 }
             }
+        }
+    }
+}
+
+/**
+ * How a large card's two buttons share their row: the first arrangement whose words are whole, from the
+ * previews' equal halves down to the first button as its icon alone. [padding] at each end of a button, in dp.
+ */
+internal enum class CardButtons(val padding: Int, val icons: Boolean, val firstAsIcon: Boolean) {
+    HALVES(24, true, false), OWN_WIDTHS(24, true, false), SNUG(12, true, false), WORDS(12, false, false),
+    FIRST_AS_ICON(24, true, true), FIRST_AS_ICON_WORDS(12, false, true);
+
+    /** Whether words [first] and [run] dp wide fit in [width] dp ([firstIcon]: the first button has an icon beside its words). */
+    fun fits(width: Float, first: Float, firstIcon: Boolean, run: Float): Boolean {
+        val icon = if (icons) ICON else 0
+        val b = run + 2 * padding + icon
+        val a = if (firstAsIcon) ICON_BUTTON.toFloat() else first + 2 * padding + if (firstIcon) icon else 0
+        return if (this == HALVES) maxOf(a, b) <= width / 2 else a + b <= width
+    }
+
+    companion object {
+        /** A button's icon and the space after it. */
+        const val ICON = 24
+        const val ICON_BUTTON = 48
+
+        /**
+         * The arrangement and which of [runs] (the run button's words, the preferred first) it shows. A shorter
+         * wording is taken before a tighter row only in the halves. Nothing fits (a very large text): the last
+         * arrangement, whose words go on a second line.
+         */
+        fun of(width: Float, first: Float, firstIcon: Boolean, runs: List<Float>): Pair<CardButtons, Int> {
+            runs.indices.firstOrNull { HALVES.fits(width, first, firstIcon, runs[it]) }?.let { return HALVES to it }
+            for (i in runs.indices) entries.firstOrNull { it.fits(width, first, firstIcon, runs[i]) }?.let { return it to i }
+            return FIRST_AS_ICON_WORDS to 0
+        }
+    }
+}
+
+/** A large card's row: Preview (a multi sync: Open group) and Run now, as in the previews, then its [menu]. */
+@Composable
+private fun LargeCardButtons(group: Boolean, isRunning: Boolean, onFirst: () -> Unit, onRun: () -> Unit, menu: @Composable () -> Unit) {
+    val runLabel = stringResource(R.string.run_now)
+    val first = stringResource(if (group) R.string.nway_open_group else R.string.preview)
+    // "Sync now" gives way to a shorter wording where the button is narrow.
+    val runs = if (group) listOf(stringResource(R.string.shared_sync_now), stringResource(R.string.shortcut_sync_all_short)) else listOf(runLabel)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val density = LocalDensity.current
+    // One dp over: what rounding to whole pixels may take.
+    fun wide(text: String) = with(density) { measurer.measure(text, style, softWrap = false, maxLines = 1).size.width.toDp().value + 1f }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // The menu's button and the two gaps aside.
+        val room = maxWidth.value - CardButtons.ICON_BUTTON - 2 * 8
+        val (shape, said) = CardButtons.of(room, wide(first), firstIcon = !group, runs.map { wide(it) })
+        val padding = PaddingValues(horizontal = shape.padding.dp, vertical = 8.dp)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+            val half = if (shape == CardButtons.HALVES) Modifier.weight(1f, fill = false) else Modifier
+            if (shape.firstAsIcon) FilledTonalIconButton(onClick = onFirst, enabled = group || !isRunning) {
+                Icon(if (group) Icons.Filled.FolderOpen else Icons.Filled.Visibility, first, Modifier.size(20.dp))
+            } else FilledTonalButton(onClick = onFirst, enabled = group || !isRunning, modifier = half, contentPadding = padding) {
+                if (!group && shape.icons) { Icon(Icons.Filled.Visibility, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
+                Text(first, maxLines = 1)
+            }
+            Button(
+                onClick = onRun, enabled = !isRunning, contentPadding = padding,
+                modifier = (if (shape.firstAsIcon) Modifier.weight(1f, fill = false) else half).semantics { contentDescription = runLabel }.then(if (!isRunning) Modifier.themeAction(ButtonDefaults.shape) else Modifier),
+                colors = if (!isRunning) themedButtonColors() else ButtonDefaults.buttonColors(),
+            ) {
+                if (shape.icons) { Icon(if (group) Icons.Filled.Sync else Icons.Filled.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
+                val last = shape == CardButtons.FIRST_AS_ICON_WORDS
+                Text(runs[said], maxLines = if (last) 2 else 1, softWrap = last, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+            menu()
         }
     }
 }
