@@ -118,9 +118,12 @@ class ShortListingTest {
     /** The same list in a sync that removes: the songs past the stop are not gone from the likes, so nothing is taken off the target for them. */
     @Test fun likedSongsCutAtTheMostThatAreReadRemoveNothingInAMirror() = runBlocking {
         val r = SyncEngine(env).run(likesCutAt(listed = 90, counted = 200, mirror = true))
-        assertEquals("error_listed_short(ssrc,90,200)", r.error)
+        // The count of the likes is new in 2.4.6, and some services count for good a few they never list:
+        // the run goes on and only the removals wait.
+        assertTrue(r.error, r.ok)
+        assertTrue(r.notes.toString(), r.notes.any { it == "error_listed_short(ssrc,90,200)" })
         assertEquals(0, r.removed)
-        assertEquals("the ten from past the stop are still there", 90, dst.lists["t"]!!.size)
+        assertEquals("what is listed and new was added", (1..90).toSet(), dst.lists["t"]!!.map { it.id.removePrefix("d").removePrefix("s").toInt() }.filter { it <= 90 }.toSet())
     }
 
     /** A count a song or two above the liked songs that come (one the service counts and never sends) holds nothing: the mirror removes as it did. */
@@ -198,12 +201,14 @@ class ShortListingTest {
     @Test fun aSingleRowTheSourceCouldNotReadRemovesNothing() = runBlocking {
         pages(1)
         val r = SyncEngine(env).run(job())
-        assertFalse(r.ok)
-        assertEquals("error_listed_short(ssrc,99,100)", r.error)
+        assertTrue(r.error, r.ok)
+        assertTrue(r.notes.toString(), r.notes.any { it == "error_listed_short(ssrc,99,100)" })
+        assertEquals(0, r.removed)
         assertEquals(100, dst.lists["t"]!!.size)
         // Nor in a sync that follows a source changing by itself, where the cap on large removals does not hold.
         val follows = job().copy(followsChanges = true).also { env.store.upsertJob(it) }
-        assertEquals("error_listed_short(ssrc,99,100)", SyncEngine(env).run(follows, unattended = true).error)
+        val alone = SyncEngine(env).run(follows, unattended = true)
+        assertTrue(alone.notes.toString(), alone.ok && alone.notes.any { it == "error_listed_short(ssrc,99,100)" })
         assertEquals(100, dst.lists["t"]!!.size)
         // The preview says it and asks, as for any source that answered short.
         val seen = SyncEngine(env).plan(job(), createTarget = false, interactive = true)

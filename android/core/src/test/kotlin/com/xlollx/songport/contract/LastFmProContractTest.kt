@@ -173,7 +173,8 @@ class LastFmProContractTest : ContractTest() {
             ).also { env.store.upsertJob(it) }
             html("loved-1.html"); html("loved-2.html")
             val r = com.xlollx.songport.sync.SyncEngine(env).run(job)
-            assertEquals("error_listed_short(Last.fm,4,5)", r.error)
+            assertEquals(r.error, true, r.ok)
+            assertEquals(r.notes.toString(), true, "error_listed_short(Last.fm,4,5)" in r.notes)
             assertEquals(5, target.lists["t"]!!.size)
         } finally {
             com.xlollx.songport.providers.Providers.testDoubles = emptyList()

@@ -137,20 +137,22 @@ private fun LogList(data: StoreData, snackbar: SnackbarHostState, onResolve: (St
                 // Apre una nuova issue su GitHub gia' compilata con il rapporto: l'utente la legge,
                 // toglie quel che vuole e la invia con il proprio account. Nulla parte da solo.
                 LogAction(Icons.Filled.BugReport, stringResource(R.string.report_issue)) {
-                    val full = Diagnostics.report(ctx)
-                    // A link carries only so much: the summary and the newest log lines go in it,
-                    // the whole report to the clipboard, to paste when it doesn't fit.
-                    val fits = Diagnostics.forLink(full, 5500)
-                    val note = if (fits.length < full.length) {
-                        runCatching {
-                            (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
-                                .setPrimaryClip(android.content.ClipData.newPlainText("Trackhop report", full))
-                        }
-                        "\n\n<!-- The full report is in your clipboard: paste it below if you like. -->\n"
-                    } else ""
-                    val url = "https://github.com/xlollx/Trackhop/issues/new?title=" + Uri.encode("[Sync error] ") +
-                        "&body=" + Uri.encode("<!-- Describe what you were doing. Issues are public: read the text below first. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay. -->\n\n```\n$fits\n```$note")
-                    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                    exportScope.launch {
+                        val full = withContext(Dispatchers.IO) { Diagnostics.report(ctx) }
+                        // A link carries only so much: the summary and the newest log lines go in it,
+                        // the whole report to the clipboard, to paste when it doesn't fit.
+                        val fits = Diagnostics.forLink(full, 5500)
+                        val note = if (fits.length < full.length) {
+                            runCatching {
+                                (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                                    .setPrimaryClip(android.content.ClipData.newPlainText("Trackhop report", full))
+                            }
+                            "\n\n<!-- The full report is in your clipboard: paste it below if you like. -->\n"
+                        } else ""
+                        val url = "https://github.com/xlollx/Trackhop/issues/new?title=" + Uri.encode("[Sync error] ") +
+                            "&body=" + Uri.encode("<!-- Describe what you were doing. Issues are public: read the text below first. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay. -->\n\n```\n$fits\n```$note")
+                        runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                    }
                 }
                 // The whole log, or the part of it a time span holds, as a text file: nothing cut.
                 LogAction(Icons.Filled.SaveAlt, stringResource(R.string.diag_export)) { exportOpen = true }

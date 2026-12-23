@@ -93,4 +93,24 @@ class RedactTest {
         // A path outside a home folder stays as it is.
         assertEquals("[files] /data/csv/Road trip.csv", Redact.text("[files] /data/csv/Road trip.csv"))
     }
+
+    /** What the person reads on a sync's card or in their own channel: which server failed stays readable, no secret does. */
+    @Test fun anErrorForThePersonsOwnEyesKeepsWhichServerFailed() {
+        for (line in listOf("Unable to resolve host \"music.example-casa.it\"", "user annarossi not found", "Road Trip.m3u could not be read", "playlist love.me is gone"))
+            assertEquals(line, Redact.own(line))
+        assertEquals("refused by [server]", Redact.own("refused by http://192.168.1.20:4533"))
+        assertFalse("hunter2" in Redact.own("login failed: password=hunter2 for x"))
+        assertFalse("anna@example.com" in Redact.own("no account anna@example.com"))
+        assertEquals("cannot write /home/[user]/Music", Redact.own("cannot write /home/anna/Music"))
+    }
+
+    /** No line keeps a report waiting, however strange: cut between two words, with what was left out said. */
+    @Test(timeout = 20_000) fun aVeryLongLineDoesNotHoldTheReport() {
+        for (line in listOf("token" + " ".repeat(60_000) + "x", (1..6_000).joinToString(" ") { "/home/u$it/a" }, ("+" + "1".repeat(50) + " ").repeat(2_000), "basic " + " ".repeat(60_000))) {
+            val out = Redact.text(line)
+            assertTrue(out.length.toString(), out.length < 60_000 && "characters left out here" in out)
+        }
+        val secret = "a".repeat(3) + "9Zq".repeat(20)
+        assertFalse("9Zq9Zq" in Redact.text("x ".repeat(3_990) + "token=" + secret + " y".repeat(3_000)))
+    }
 }
