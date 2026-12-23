@@ -122,7 +122,9 @@ object ConfigBackup {
         if (EncryptedBackup.isEncrypted(text)) throw EncryptedBackup.EncryptedFile()
         val s = runCatching { json.decodeFromString(Snapshot.serializer(), text.removePrefix("﻿")) }
             .getOrElse { throw IllegalArgumentException("Not a Trackhop configuration file.") }
-        require(s.format == FORMAT) { "Not a Trackhop configuration file." }
+        // Any JSON object is a set-up of defaults to the decoder: brought in, it would reset the settings.
+        // One written by hand without its format, but with something of ours in it, is taken as it was.
+        require(s.format == FORMAT && (FORMAT in text || s != Snapshot())) { "Not a Trackhop configuration file." }
         require(s.version <= VERSION) { "This file comes from a newer Trackhop: update this one first." }
         return s
     }

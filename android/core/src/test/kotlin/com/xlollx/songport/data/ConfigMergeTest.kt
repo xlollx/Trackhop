@@ -120,4 +120,12 @@ class ConfigMergeTest {
         assertNull(phone.store.autoRevision("a:1>b"))
         assertEquals(Matcher.REVISION, phone.store.autoRevision("a:2>b"))
     }
+
+    /** Another program's JSON was read as a set-up with nothing in it, and brought in it put every setting back to its start. */
+    @Test fun anotherProgramsJsonIsNotASetUp() {
+        for (text in listOf("{}", """{"playlists": [{"name": "A", "version": 1}]}""", "[]", "Title,Artist"))
+            assertEquals(text, "Not a Trackhop configuration file.", runCatching { ConfigBackup.read(text) }.exceptionOrNull()?.message)
+        // One made by hand, or by a script, without saying its format: read as before.
+        assertEquals(setOf("a:1>b"), ConfigBackup.read("""{"matchCache": {"a:1>b": "x"}}""").matchCache.keys)
+    }
 }
