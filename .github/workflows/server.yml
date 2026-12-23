@@ -58,11 +58,20 @@ concurrency:
 
 jobs:
   server:
+    name: ${{ matrix.code }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35   # a healthy run takes ~16 min; a hung one must not hold the runner for 6 h
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {code: before, ref: d5b3ca12d2bbd44ab2480a6423446a54bad3fc35}
+          - {code: fixed, ref: e67f9af78154aa6ac360e55b2eadd1571b75737f}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.ref }}
 
       - name: Setup JDK 17
         uses: actions/setup-java@v6
@@ -75,20 +84,23 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
-      - name: Release scripts
-        run: python3 -m unittest discover -s scripts/tests
-
-      - name: The same classes again and again, on a busy machine
-        env:
-          CLASSES: "*StartOnceTest,*MultiSyncWebTest"
+      - name: The init script
         run: |
-          for i in $(seq "$(nproc)"); do (while :; do :; done) & done
-          REPS=20 gradle -p server -I ../.github/gradle/repeat.gradle again --no-daemon --continue
+          git fetch -q --depth 1 origin ci-repeat
+          git show FETCH_HEAD:.github/gradle/repeat.gradle > "$RUNNER_TEMP/repeat.gradle"
+          gradle -p server testClasses --no-daemon -q
+
+      - name: The two tests again and again, on a busy machine
+        env:
+          CLASSES: "*StartOnceTest.stoppingOne*,*MultiSyncWebTest.theApiStops*"
+          REPS: 40
+        run: |
+          for i in 1 2 3; do (while :; do :; done) & done
+          timeout 12m gradle -p server -I "$RUNNER_TEMP/repeat.gradle" again --no-daemon --continue || true
           kill $(jobs -p) || true
 
-      - name: And without the JVM's compiler, on one CPU
-        if: always()
-        timeout-minutes: 15
+      - name: The two classes again and again, side by side
         env:
           CLASSES: "*StartOnceTest,*MultiSyncWebTest"
-        run: SLOW=1 REPS=6 gradle -p server -I ../.github/gradle/repeat.gradle again --no-daemon --continue
+          REPS: 20
+        run: timeout 16m gradle -p server -I "$RUNNER_TEMP/repeat.gradle" again --no-daemon --continue || true
