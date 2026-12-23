@@ -31,8 +31,7 @@ Android 8.0 ขึ้นไป
   *YouTube Music channel* ในเมนูของตัวเชื่อมต่อบนหน้า Accounts หลังจากลงชื่อเข้าใช้แล้ว
   สำหรับแพ็กเกจ **Family** ของ Deezer แอปจะถามว่าต้องการใช้โปรไฟล์ใดทันทีหลังลงชื่อเข้าใช้ โดยเปลี่ยนภายหลังได้
   ที่ *Deezer profile* ในเมนูเดียวกัน
-- **Official route** (Spotify, YouTube Music, TIDAL, Apple Music): คุณสร้างคีย์นักพัฒนาฟรีในชื่อของคุณเอง
-  ในแอป Android ใช้บัญชี Spotify แบบฟรีได้: เวอร์ชันจาก GitHub หรือ F-Droid ใช้ได้ทันที ส่วนเวอร์ชันจาก Google Play หรือ AppGallery ต้องเพิ่ม [Trackhop Bridge](google-play-version) ซึ่งฟรี กรณีอื่นต้องใช้คีย์ Spotify ของคุณเอง ซึ่ง Spotify ให้เฉพาะบัญชี Premium
+- **Official route** (Spotify, YouTube Music, TIDAL, Apple Music): คุณสร้างคีย์นักพัฒนาฟรีในชื่อของคุณเอง (Spotify ให้คีย์เฉพาะบัญชี Premium ส่วน Apple Music ต้องใช้โปรแกรมนักพัฒนาแบบเสียเงินของ Apple)
   แอปจะแนะนำให้ทำทีละขั้นภายในไม่กี่นาที (สำหรับ YouTube ทุกการคลิกและข้อผิดพลาดของ Google
   มีอยู่ใน [คู่มือนี้](youtube-google-key)) หากสร้างคีย์ Google ด้วยวิธีแบบเต็ม ให้เพิ่ม Gmail ของคุณเองใต้ *Google Auth Platform › Audience › Test users* ไม่เช่นนั้น Google จะแจ้งว่า "Access blocked: has not completed the Google verification process" ส่วน Personal mode ของ Google ไม่ต้องเพิ่ม test user)
   Trackhop ไม่มีแอป Deezer เป็นของตัวเอง และ Deezer ไม่รับสมัครแอปใหม่แล้ว Official route จึงมีให้เฉพาะผู้ที่
