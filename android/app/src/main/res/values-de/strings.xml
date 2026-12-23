@@ -5138,7 +5138,7 @@
     <string name="role_why_changes_not_read_back">Was du in %1$s änderst, kommt nicht zu Trackhop zurück: Diese Playlist kann aufnehmen, aber nicht gleich gehalten werden.</string>
     <string name="role_why_could_not_check">%1$s hat nicht geantwortet. Deshalb ist nicht bekannt, ob diese Playlist dir gehört. Versuche es noch einmal.</string>
     <string name="note_multi_held">Songs, die es nur auf %2$s gibt und die nicht weitergegeben wurden: %1$d. Dort kann Trackhop keine Songs entfernen, es können also welche sein, die du anderswo entfernt hast. Um einen weiterzugeben, entferne ihn auf %2$s, synchronisiere und füge ihn dann wieder hinzu.</string>
-    <string name="note_multi_list_not_whole">Die Liste der Multi-Sync wird neu gefüllt, und diese Dienste haben noch nicht alle ihre Songs geliefert: %1$s. Hier wurde nichts entfernt.</string>
+    <string name="note_multi_list_not_whole">Hier nicht entfernt, Songs, die nicht in der Liste der Multi-Sync sind: %1$d. Diese Dienste haben noch nicht alle ihre Songs geliefert: %2$s. Um sie trotzdem zu entfernen, öffne die Vorschau und bestätige.</string>
     <string name="role_why_likes_not_counted">%1$s sagt nicht, wie viele Songs dir gefallen, und ein in der Antwort fehlender sähe wie entfernt aus: Diese Lieblingssongs können geben oder aufnehmen, aber nicht gleich gehalten werden.</string>
     <string name="unplayable_at_end">Die neuen Versionen stehen am Ende der Playlist.</string>
     <string name="unplayable_at_end_quota">Die neuen Versionen stehen am Ende der Playlist: Bei %1$s verbraucht jede Verschiebung einen Teil des Tageskontingents.</string>
@@ -5147,4 +5147,7 @@
     <string name="likes_lookalike_note">Eine normale Playlist, nicht die Songs, die dir bei %1$s gefallen</string>
     <string name="likes_remove_confirm">Den gewählten Songs bei %2$s das „Gefällt mir“ nehmen (%1$d)? Sie verschwinden aus „%3$s“.</string>
     <string name="removal_still_listed">%1$s führt sie noch auf</string>
+    <string name="error_undo_only_copied_from">Diese Songs lassen sich nicht zurücklegen: Diese Multi-Sync kopiert nur aus %1$s und schreibt dort nichts. Füge sie dort selbst hinzu.</string>
+    <string name="note_removals_wait_listing">Vorerst nicht entfernt: %1$d. %2$s hat %3$d der %4$d Songs aufgelistet, die es zählt; diese fehlen also vielleicht nur in der Antwort. Fehlen sie bei einer späteren Synchronisierung immer noch, werden sie entfernt; um sie jetzt zu entfernen, öffne die Vorschau und bestätige.</string>
+    <string name="note_multi_exact_unconfirmed">Noch nicht entfernt, Songs auf %2$s, die die Multi-Sync nicht hat: %1$d. Diese Playlist ist jetzt eine genaue Kopie, sie würden also entfernt: Öffne die Vorschau, um sie zu sehen, und bestätige.</string>
 </resources>

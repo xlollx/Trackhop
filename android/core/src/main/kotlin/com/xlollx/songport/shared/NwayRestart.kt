@@ -3,6 +3,7 @@ package com.xlollx.songport.shared
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.data.PairState
 import com.xlollx.songport.model.MatchPolicy
+import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
@@ -84,14 +85,27 @@ internal object NwayRestart {
     }
 
     /**
-     * The main members of the group [groupId] that have not given their songs since its list was lost
-     * and started empty here ([GroupState.rebuilt]): until they have, a song missing from the list is no
-     * song removed, and an exact copy of it loses nothing.
+     * The main members of the group [groupId] whose songs its list may lack: none of their runs has read
+     * them whole yet. A new group, one just handed over or brought in, a main member just added or that
+     * started anew. Until they have, a song missing from the list is no song removed, and an exact copy
+     * keeps it ([knownRemoved] tells the ones the list knows were). One that counts a few songs it never
+     * lists has no state in common with the list, ever: it has answered when all it lists is there.
      */
     fun unanswered(env: Env, groupId: String): List<Nway.Member> {
         val group = SharedGroups.group(env, groupId)?.takeIf { Nway.isGroup(it) } ?: return emptyList()
-        if (SharedGroups.load(env, groupId).rebuilt == 0L) return emptyList()
-        return Nway.members(env, group).filter { it.main && env.store.pairState(it.down) == null }
+        return Nway.members(env, group).filter { it.main && env.store.pairState(it.down) == null && it.up?.let { up -> env.store.listingGap(up.id) }?.given != true }
+    }
+
+    /**
+     * Those of [tracks], on the playlist [on] of a member of [groupId], that the list knows were removed
+     * from it: by the song's own key, or by the match that put it there. Never by a likeness.
+     */
+    fun knownRemoved(env: Env, groupId: String, on: PlaylistRef, tracks: List<Track>): List<Track> {
+        val group = SharedGroups.group(env, groupId) ?: return emptyList()
+        val gone = GroupLog(group.id, group.creator).tombstones(SharedGroups.load(env, groupId).events).mapTo(HashSet()) { it.key }
+        val kind = FileStore.matchTarget(on.provider, on.playlistId)
+        val put = gone.mapNotNullTo(HashSet()) { env.store.cachedMatch(SharedProvider.ID, it, kind) }
+        return tracks.filter { it.id in put || SharedEvent.keyOf(it) in gone }
     }
 
     /**
@@ -112,7 +126,9 @@ internal object NwayRestart {
     fun forgetStates(env: Env, groupId: String) {
         val ids = Nway.jobsOf(env.store.data, groupId).mapTo(HashSet()) { it.id }
         fun ofIt(key: String) = key.split('|').any { it in ids }
-        if (env.store.data.pairStates.keys.any(::ofIt)) env.store.update { d -> d.copy(pairStates = d.pairStates.filterKeys { !ofIt(it) }) }
+        if (env.store.data.let { d -> d.pairStates.keys.any(::ofIt) || d.listingGaps.any { it.key in ids && it.value.given } }) env.store.update { d ->
+            d.copy(pairStates = d.pairStates.filterKeys { !ofIt(it) }, listingGaps = d.listingGaps.mapValues { (id, g) -> if (id in ids) g.copy(given = false) else g })
+        }
     }
 
     /**
@@ -139,6 +155,7 @@ internal object NwayRestart {
         if (kept.isEmpty()) return
         val keys = kept.mapTo(HashSet()) { FileStore.pairKey(it.down.id, it.down.linkedJobId ?: it.down.id) }
         SharedGroups.lost(env, group.id)
-        env.store.update { d -> d.copy(pairStates = d.pairStates - keys) }
+        val ups = kept.mapNotNullTo(HashSet()) { it.up?.id }
+        env.store.update { d -> d.copy(pairStates = d.pairStates - keys, listingGaps = d.listingGaps.mapValues { (id, g) -> if (id in ups) g.copy(given = false) else g }) }
     }
 }

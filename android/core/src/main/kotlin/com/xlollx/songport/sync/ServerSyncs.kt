@@ -392,7 +392,7 @@ object HandOver {
             put("id", group.id)
             put("name", group.name)
             put("source", side(source))
-            put("targets", buildJsonArray { members.filter { it !== source }.forEach { m -> add(buildJsonObject { side(m).forEach { (k, v) -> put(k, v) }; put("way", wayName(m)) }) } })
+            put("targets", buildJsonArray { members.filter { it !== source }.forEach { m -> add(buildJsonObject { side(m).forEach { (k, v) -> put(k, v) }; put("way", wayName(m)); if (m.down.unconfirmedExact) put("confirm", false) }) } })
             put("every", Timing.interval(timed))
             timed.at?.let { put("at", it) }
             put("days", buildJsonArray { timed.days.forEach { add(JsonPrimitive(it)) } })

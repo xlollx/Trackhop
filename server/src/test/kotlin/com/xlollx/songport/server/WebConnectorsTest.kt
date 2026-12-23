@@ -376,6 +376,11 @@ class WebConnectorsTest {
             assertTrue(r.gives && r.receives && r.removes)
             assertEquals(Why.LIKES_NOT_COUNTED, r.noEqual)
             assertTrue(roleOf(GaanaWebServerProvider(), "5550001", env, owned = true).equal)
+            // The same rule for every other: kept equal where the likes come counted or in one answer.
+            assertEquals(Why.LIKES_NOT_COUNTED, roleOf(AudiomackWebServerProvider(), MusicProvider.LIKED_ID, env).noEqual)
+            for (p in listOf(SpotifyWebServerProvider(), DeezerWebServerProvider(), QobuzWebServerProvider(), AnghamiWebServerProvider(), LiveOneWebServerProvider())) {
+                assertEquals(p.id, null, roleOf(p, MusicProvider.LIKED_ID, env).noEqual)
+            }
         } finally { com.xlollx.songport.Features.build = was }
         assertTrue(seen.isEmpty())
     }

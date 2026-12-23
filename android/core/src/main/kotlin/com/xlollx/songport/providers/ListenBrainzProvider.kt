@@ -38,6 +38,7 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
     override val removesSingleEntry: Boolean get() = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsRecent = true
     override val loginForm = LoginForm(
         needsUrl = false, needsUser = true, needsSecret = true, secretLabelName = "login_token_optional",

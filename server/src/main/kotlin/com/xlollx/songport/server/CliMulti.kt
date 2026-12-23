@@ -26,14 +26,15 @@ internal class CliMulti(private val c: CliCommands) {
             "multi show <multi>",
             "multi run <multi> [--wait]",
             "multi stop <multi>",
-            "multi add-target <multi> <service> [<playlist>] [--way exact|keep|two_way]",
+            "multi add-target <multi> <service> [<playlist>] [--way exact|keep|two_way] [--yes]",
             "multi remove-target <multi> <target>",
-            "multi way <multi> <target> exact|keep|two_way",
+            "multi way <multi> <target> exact|keep|two_way [--yes]",
             "multi delete <multi>",
         ), "multi syncs: one playlist on several services, copied from one or all kept equal",
             "A <multi> is its name or id; a <target> any of its playlists but the first, by its service (or the id of its sync, from show).\n" +
                 "add-target without <playlist> makes a new playlist named after the multi sync; --way says what happens when you change something in it: exact (it goes back like the others),\n" +
                 "keep (it stays only there, the default) or two_way (it reaches all the others: they are kept equal).\n" +
+                "exact on a playlist that exists: the songs only it has stay until you confirm, in the page's preview or with --yes, which says they may go.\n" +
                 "run runs it whole, its playlists up to three at once, as one run (--wait: until it ends, with the result).\n" +
                 "stop ends the whole run: the playlists at work, and the ones that wait do not start; the next run goes on as usual.\n" +
                 "delete wants the whole name, or the id: the multi sync and its syncs go, every playlist stays as it is.",
@@ -84,6 +85,10 @@ internal class CliMulti(private val c: CliCommands) {
         return k!!
     }
 
+    /** What an exact copy asked for without --yes still wants, for [t] of [m]; nothing for any other. */
+    private fun toConfirm(t: JsonObject?, m: JsonObject): String = if (t == null || !t.b("unconfirmed")) "" else
+        "\nSongs that only this playlist has are kept until you confirm: trackhop multi way \"${m.s("name")}\" ${t.s("syncId")} exact --yes"
+
     private fun result(r: JsonObject?): String = when {
         r == null -> "no runs yet"
         !r.b("ok") -> "failed: ${r.s("error")}"
@@ -100,7 +105,7 @@ internal class CliMulti(private val c: CliCommands) {
         for (t in m.list("targets")) {
             val count = (t["count"] as? JsonPrimitive)?.intOrNull?.let { ", $it songs" }.orEmpty()
             val phase = t.s("phase").takeIf { it.isNotEmpty() }?.let { ", $it" }.orEmpty()
-            out.println("  ${t.s("serviceName")}: ${t.s("playlist")}  [${t.s("way")}$count$phase]  ${t.s("syncId")}")
+            out.println("  ${t.s("serviceName")}: ${t.s("playlist")}  [${t.s("way")}${if (t.b("unconfirmed")) ", to confirm" else ""}$count$phase]  ${t.s("syncId")}")
         }
     }
 
@@ -148,7 +153,7 @@ internal class CliMulti(private val c: CliCommands) {
                 if (c.asJson) print(r) else out.println("Stopping: ${m.s("name")}, all its playlists. What is written stays, and the next run goes on as usual.")
             }
             "add-target" -> {
-                need(3, "add-target <multi> <service> [<playlist>] [--way exact|keep|two_way]")
+                need(3, "add-target <multi> <service> [<playlist>] [--way exact|keep|two_way] [--yes]")
                 val m = multi(p[1])
                 val service = c.service(p[2]).s("id")
                 val playlist = p.getOrNull(3)?.let { c.playlist(service, p.drop(3).joinToString(" ")).s("id") }
@@ -156,9 +161,10 @@ internal class CliMulti(private val c: CliCommands) {
                     put("service", service)
                     playlist?.let { put("playlist", it) }
                     put("way", way(o.value("way") ?: "keep"))
+                    if (o.has("yes")) put("confirm", true)
                 }
                 val r = api.post("multi/${enc(m.s("id"))}/targets", body).jsonObject
-                if (c.asJson) print(r) else out.println("${r.s("name")}: target added. It gets the songs at the next run.")
+                if (c.asJson) print(r) else out.println("${r.s("name")}: target added. It gets the songs at the next run.${toConfirm(r.list("targets").lastOrNull(), r)}")
             }
             "remove-target" -> {
                 need(3, "remove-target <multi> <target>")
@@ -168,11 +174,11 @@ internal class CliMulti(private val c: CliCommands) {
                 if (c.asJson) print(r) else out.println("${m.s("name")}: ${t.s("serviceName")} removed. Its playlist stays as it is.")
             }
             "way" -> {
-                need(4, "way <multi> <target> exact|keep|two_way")
+                need(4, "way <multi> <target> exact|keep|two_way [--yes]")
                 val m = multi(p[1])
                 val t = target(m, p[2])
-                val r = api.send("PATCH", "multi/${enc(m.s("id"))}/targets/${enc(t.s("syncId"))}", buildJsonObject { put("way", way(p[3])) }).jsonObject
-                if (c.asJson) print(r) else out.println("${m.s("name")}: ${t.s("serviceName")} is now ${way(p[3])}.")
+                val r = api.send("PATCH", "multi/${enc(m.s("id"))}/targets/${enc(t.s("syncId"))}", buildJsonObject { put("way", way(p[3])); if (o.has("yes")) put("confirm", true) }).jsonObject
+                if (c.asJson) print(r) else out.println("${m.s("name")}: ${t.s("serviceName")} is now ${way(p[3])}.${toConfirm(r.list("targets").firstOrNull { it.s("syncId") == t.s("syncId") }, r)}")
             }
             "delete", "rm" -> {
                 need(2, "delete <multi>")

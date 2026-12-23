@@ -41,6 +41,7 @@ class NwayReleasedTest {
         override val canRemoveTracks get() = removes
         override val requiresAuth = true
         override val supportsLikedTarget = true
+        override val likesComeWhole = true
         override val supportsLikedSongs = true
         override suspend fun playlists(ctx: Env) = super.playlists(ctx).filter { !MusicProvider.isLibrary(it.id) }.map { it.copy(ownedByMe = it.id !in followed) }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { writes++; super.addTracks(ctx, playlistId, tracks) }
@@ -160,8 +161,8 @@ class NwayReleasedTest {
         assertFalse(3 in songs("rla", "equal"))
     }
 
-    /** What this version writes: the two fields it added say nothing for a group of before, and are all that 2.4.6 does not know. */
-    @Test fun whatIsSavedNowIsWhat246SavedAndTwoFieldsMore() {
+    /** What this version writes: the fields it added say nothing for a group of before, and are all that 2.4.6 does not know (it reads past them). */
+    @Test fun whatIsSavedNowIsWhat246SavedAndAFewFieldsMore() {
         files(0)
         val env = updated()
         runAll(env)
@@ -169,7 +170,9 @@ class NwayReleasedTest {
         val now = json.encodeToJsonElement(StoreData.serializer(), env.store.data).jsonObject
         val then = saved.getValue("store").jsonObject
         assertEquals(setOf("copyOnly"), keys(now.getValue("groups")) - keys(then.getValue("groups")))
-        assertEquals(setOf("held"), now.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet() - then.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet())
-        assertEquals(emptySet<String>(), keys(now.getValue("jobs")) - keys(then.getValue("jobs")))
+        assertEquals(setOf("held", "unseen"), now.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet() - then.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet())
+        assertEquals(setOf("unconfirmedExact"), keys(now.getValue("jobs")) - keys(then.getValue("jobs")))
+        assertTrue("asked long ago", env.store.data.jobs.none { it.unconfirmedExact })
+        assertEquals(setOf("listingGaps", "dailyResume"), now.keys - then.keys)
     }
 }

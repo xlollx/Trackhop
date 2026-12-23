@@ -242,10 +242,18 @@ object SharedGroups {
     private val toRebuild: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private const val MAX_DAMAGED = 3
 
+    /** How a saved state is read; the tests make one read fail. */
+    @Volatile internal var readState: (File) -> String = { it.readText() }
+    private const val READ_AGAIN_MS = 200L
+
     fun load(env: Env, id: String): GroupState = synchronized(lockOf(id)) {
         val file = stateFile(env, id)
         if (!file.exists()) return@synchronized startedAnew(env, id) ?: GroupState()
-        runCatching { codec.decodeFromString(GroupState.serializer(), file.readText()) }.getOrElse {
+        fun read() = runCatching { codec.decodeFromString(GroupState.serializer(), readState(file)) }
+        // Read twice before it is given up: a passing error (the disk, the memory) must not cost the list.
+        // A run being stopped may interrupt the wait: that is no reason to give the file up either.
+        fun wait() = try { Thread.sleep(READ_AGAIN_MS) } catch (e: InterruptedException) { Thread.currentThread().interrupt() }
+        read().recoverCatching { wait(); read().getOrThrow() }.getOrElse {
             // Not readable: taken aside under another name before a save writes over it, and said. The
             // state starts empty and the next refresh builds it again from the members' files; until
             // then this member signs nothing, since the number of their last action went with the state.

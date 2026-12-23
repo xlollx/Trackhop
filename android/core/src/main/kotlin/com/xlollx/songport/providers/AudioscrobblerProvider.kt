@@ -38,6 +38,7 @@ abstract class AudioscrobblerProvider(override val slot: String = "") : Credenti
     override val supportsLikedSongs = true
     // Loved and unloved by the documented track.love and track.unlove, and listed whole ([tracks]): both ways.
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsRecent = true
 
     /** The API key sent with every call. */

@@ -646,7 +646,9 @@ For each playlist there is one question, *If you change something in this playli
 
 - **It reaches all the others**: they update each other.
 - **It stays only here**: it gets the others' songs and keeps your additions.
-- **It goes back like the others**: an exact copy; extra songs are removed.
+- **It goes back like the others**: an exact copy; extra songs are removed. The page asks before it makes
+  one of a playlist that has songs. Asked for by a script, those songs stay until you confirm (`confirm`
+  in the API, `--yes` on the command line, or the preview), and each run says how many.
 
 Equal and receiving playlists can be in the same multi sync: those that only receive are listed
 under the equal ones. Only a playlist that really can is kept equal: it must be yours, on a service
@@ -657,7 +659,7 @@ nothing else. The page says why beside each, and the API refuses the rest with t
 *Copy from one* only reads the playlist it starts from and never writes to it, in every multi sync made
 from 2.5.0 on. One made before goes on as it did. A multi sync you already have with a playlist that
 can't really be kept equal (on Apple Music where it refuses removals, one you follow, YouTube's Liked
-music, Gaana's favourites…) is not changed: its page says which one and why.
+music, the favourites of Gaana, Audius, Audiomack and Jamendo, which come with no count to check them against…) is not changed: its page says which one and why.
 
 When a multi sync starts anew (handed over, brought with a file, a playlist added again), the songs of
 the playlists that update each other are put together, and nothing is removed. What only a service
@@ -1204,13 +1206,13 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | Call | What it does |
 |---|---|
 | `GET /api/v1/multi` | The multi syncs: each with its `source` (the playlist it starts from, or the first of those kept equal), its `targets` (the others: `syncId`, `service`, `playlist`, `count` after the last run, and `way`, what happens when you change something in it: `two_way`, it reaches all the others; `keep`, it stays only there; `exact`, it goes back like the others; while it runs, `phase`: `waiting`, `now`, `done`, `failed`), its timing, `running`, and `lastResult` added up (the targets' playlists only). `copyOnly`: the playlist it starts from is only read, never written. |
-| `POST /api/v1/multi` | Make a multi sync: `{"source": {"service", "playlist"}, "targets": [{"service", "playlist"?, "way"?}], "name"?, "every"?, "at"?, "days"?, "enabled"?, "run"?}`. With every `way` `two_way` the playlists are kept equal; with none the others copy from the source, which is only read, so it may be someone else's playlist. `two_way` on a playlist that cannot be kept equal (not yours, a service that never removes…), or with such a source, is a 400 with the reason. A target without `playlist` gets a new one named after the multi sync; `way` is `keep` unless said. An `id` of your own (16 characters, `0-9a-f`) makes it safe to repeat: the app's hand-over sends its own. |
+| `POST /api/v1/multi` | Make a multi sync: `{"source": {"service", "playlist"}, "targets": [{"service", "playlist"?, "way"?}], "name"?, "every"?, "at"?, "days"?, "enabled"?, "run"?, "confirm"?}`. With every `way` `two_way` the playlists are kept equal; with none the others copy from the source, which is only read, so it may be someone else's playlist. `two_way` on a playlist that cannot be kept equal (not yours, a service that never removes…), or with such a source, is a 400 with the reason. With `"confirm": true` the songs that only a playlist made an exact copy has may be removed; without it they are kept, and that target says `"unconfirmed": true`. A target without `playlist` gets a new one named after the multi sync; `way` is `keep` unless said. An `id` of your own (16 characters, `0-9a-f`) makes it safe to repeat: the app's hand-over sends its own. |
 | `GET /api/v1/multi/{multi}` | One multi sync, as in the list. |
 | `DELETE /api/v1/multi/{multi}` | Delete a multi sync and its syncs; every playlist stays as it is. |
 | `POST /api/v1/multi/{multi}/run` | Sync now, as one run: the changes of the playlists that update the others first, then every playlist gets them, up to three at once, never two on one service. |
 | `POST /api/v1/multi/{multi}/stop` | Stop its run whole: the playlists at work stop (what is written stays), the ones that wait do not start and are "stopped" in the history, not failed. The next run goes on as usual. `POST /api/v1/syncs/{sync}/stop` stops one of its syncs only. |
-| `POST /api/v1/multi/{multi}/targets` | Add a playlist: `{"service", "playlist"?, "way"?}`. |
-| `PATCH /api/v1/multi/{multi}/targets/{target}` | Change what a playlist does, `{"way": "exact"}`, or make it the source, the one the sync starts from, `{"source": true}` (the old one stays, `two_way`; with `"copyOnly": true` too, it only receives from then on, or leaves the multi sync where nothing can be written to it). What the playlist cannot do is a 400 with the reason. `{target}` is its `syncId`. |
+| `POST /api/v1/multi/{multi}/targets` | Add a playlist: `{"service", "playlist"?, "way"?, "confirm"?}`; `confirm` as above. |
+| `PATCH /api/v1/multi/{multi}/targets/{target}` | Change what a playlist does, `{"way": "exact"}` (with `"confirm": true`, also for one that is an exact copy already, the songs only it has may go), or make it the source, the one the sync starts from, `{"source": true}` (the old one stays, `two_way`; with `"copyOnly": true` too, it only receives from then on, or leaves the multi sync where nothing can be written to it). What the playlist cannot do is a 400 with the reason. `{target}` is its `syncId`. |
 | `DELETE /api/v1/multi/{multi}/targets/{target}` | Remove a playlist from the multi sync; the playlist stays as it is. |
 
 A multi sync's syncs are in `GET /api/v1/syncs` too, each with `multi` (the multi sync's `id` and

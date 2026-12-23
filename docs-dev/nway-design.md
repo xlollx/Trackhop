@@ -99,8 +99,9 @@ are the strings `role_why_*`). It asks no service: facts of the connector (`canW
   new one that is not, for every surface (app, page, API: 400). Only what a draft *changes* is checked:
   a group saved before is saved again as it is, and `NwayEdit.misfits` names what would not pass today.
 - The classic two-way pair does not use this rule: two-way without removals stays a choice there.
-- Likes that come with no count (Gaana) give and receive and are not equal (`Why.LIKES_NOT_COUNTED`):
-  a short list could not be told from likes taken back. YouTube's only receive.
+- Likes that come with no count and not in one answer (Gaana, Audius, Audiomack, Jamendo) give and receive
+  and are not equal (`Why.LIKES_NOT_COUNTED`): a short list could not be told from likes taken back. A
+  connector says `likesComeWhole` where they can. YouTube's only receive.
 
 ## Copy from one: the source is only read (2.5.0)
 
@@ -122,13 +123,35 @@ never does: it still holds what was removed elsewhere. `shared/NwayRestart.kt`:
 - The hub is new here (hand-over, file, lost list: `GroupState.rebuilt`): there are no tombstones, so what
   only such a member has is held, unless it was added after. The hand-over also sends the removals this
   device knows (`removed` in POST /multi, `Nway.leftBehind`).
-- While the hub is being filled again an exact copy removes nothing until every main member has given its
-  songs once (`note_multi_list_not_whole`). A list file that is missing or damaged drops the pair states:
-  before, an empty hub next to old states read as "all removed".
+- Until every main member has given its songs once, new hub or old, an exact copy keeps what the hub lacks
+  (`NwayRestart.unanswered`, `note_multi_list_not_whole`), but for what a tombstone says was removed; the
+  preview can confirm the rest. A main member that counts a few songs more than it ever lists has given
+  them when all it lists is there (`ListingGap.given`). A list file is read twice before it is given up;
+  one that is missing or damaged drops the pair states: before, an empty hub next to old states read as
+  "all removed".
 - Paths that start a member anew: main turned off and on, removed and added again, hand-over and back,
   configuration file, full backup, reinstall, renumbered ids, `dropPairState` on another target.
 - Members that remove merge as ever, said by `note_two_way_started`: a removal made on one of them after
   the last run and before it starts anew comes back.
+
+## What is missing and was removed by nobody (2.5.0)
+
+A song not listed is not a song removed. For pairs, multi syncs and mirrors alike:
+
+- **Not listed yet** (`PairState.unseen`, by side): a track Trackhop added and no listing has shown. After
+  writing, the playlist is read once more (`listedAfter`), so a real removal made before the next run is
+  still seen. Not listed: its link stays and nothing is removed; once listed it is a track like any other.
+  The link of a track that was removed goes only when it is no longer listed. A state of before (no key for
+  the side) takes `LastWrites.added` instead.
+- **A gap** (`ListingGap`, by job): the service counts more than it lists. Above 2 songs and 2% a run stops
+  or holds, as before. Below, the gap is trusted when it is no larger than one seen to last, that is the
+  same one seen again 30 minutes later or more; until then the removals wait (`note_removals_wait_listing`).
+  What an earlier run already found missing goes even if the gap has grown again, or a playlist that loses
+  a video at every run would never be cleaned. A sync of before with no record is trusted once. A two-way
+  pair still needs every song it counts, so a lasting gap there never passes a removal on.
+- **An exact copy nobody confirmed** (`SyncJob.unconfirmedExact`): made by the API or the command line on a
+  playlist that exists. What only it has waits until `confirm`, `--yes`, the preview, or until it has nothing
+  of its own. The page and the app ask, so theirs is confirmed (`NwayEdit.Item.asked`).
 
 Way back to 2.4.6: it ignores `copyOnly`, `held` and `rebuilt`. The source is written again (someone
 else's gives an error at each run, nothing else), and held songs are passed on to every member.
@@ -236,6 +259,12 @@ group's rows in the widget and in "Trackhop in numbers", scheduled runs as one o
 9. Server web page: the same list of needs.
 
 ## Open questions / known limits
+
+- A removal answered but not carried out by the time a normal member (one that removes) starts anew is
+  not remembered for it: the song comes back (`held` is only for members that never remove).
+- Nothing ties a pair state to the hub it was read with: a run under way while the hub's file is given up
+  can still write a state against the old one.
+- Services with no sign-in read by a link (`LinkSources`) give no count, so a gap there is not seen.
 
 - One-tap hand-over of a group to the server: needs a server endpoint (see Backups).
 - A follower keeping its additions reuses the two-way notes ("two-way state noted", removals held

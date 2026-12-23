@@ -71,9 +71,9 @@ Without it, the admin's.
 | `trackhop multi` | The multi syncs (one playlist on several services, copied from one or all kept equal): route, timing, last run. `trackhop multi show <multi>` adds each playlist's way, songs and id. |
 | `trackhop multi run <multi>` | Runs a multi sync, as one run: the changes of the playlists that update the others first, then every playlist gets them, up to three at once (`--wait` until it ends). |
 | `trackhop multi stop <multi>` | Stops its run whole: the playlists at work stop, the ones that wait do not start. What is written stays, and the next run goes on as usual. |
-| `trackhop multi add-target <multi> <service> [<playlist>]` | Adds a playlist: one of yours, or a new one named after the multi sync. `--way` says what happens when you change something in it: `two_way` (it reaches all the others), `keep` (it stays only there, the default) or `exact` (it goes back like the others). |
+| `trackhop multi add-target <multi> <service> [<playlist>]` | Adds a playlist: one of yours, or a new one named after the multi sync. `--way` says what happens when you change something in it: `two_way` (it reaches all the others), `keep` (it stays only there, the default) or `exact` (it goes back like the others). An exact copy of a playlist that exists keeps the songs only it has until you confirm: `--yes` says they may go. |
 | `trackhop multi remove-target <multi> <target>` | Removes a playlist from the multi sync (its service, or its id from `show`); the playlist stays as it is. |
-| `trackhop multi way <multi> <target> exact\|keep\|two_way` | Changes what a playlist does. |
+| `trackhop multi way <multi> <target> exact\|keep\|two_way` | Changes what a playlist does; `--yes` with `exact` as above, also later. |
 | `trackhop multi delete <multi>` | Deletes a multi sync and its syncs (its whole name, or its id); every playlist stays as it is. `trackhop delete` refuses a sync that is part of one. |
 | `trackhop preview <sync>` | What a run would add, remove, not find and want checked now, changing nothing. |
 | `trackhop why <sync> "Artist - Title"` | Why a track was not matched: the closest candidates on the target, each with its score against the sync's threshold and the parts of it (title, artist, length, version, album). |

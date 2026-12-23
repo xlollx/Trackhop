@@ -5147,7 +5147,7 @@
     <string name="role_why_changes_not_read_back">O que você muda no %1$s não volta para o Trackhop: esta playlist pode receber, não ficar igual às outras.</string>
     <string name="role_why_could_not_check">%1$s não respondeu, então não dá para saber se esta playlist é sua. Tente de novo.</string>
     <string name="note_multi_held">Músicas que só estão no %2$s e não foram passadas adiante: %1$d. Lá o Trackhop não consegue remover músicas, então podem ser músicas que você removeu em outro lugar. Para passar uma, remova-a do %2$s, sincronize e adicione-a de novo.</string>
-    <string name="note_multi_list_not_whole">A lista da sincronização múltipla está sendo preenchida de novo e estes ainda não deram todas as suas músicas: %1$s. Nada foi removido aqui.</string>
+    <string name="note_multi_list_not_whole">Músicas que não foram removidas aqui e não estão na lista da sincronização múltipla: %1$d. Estes ainda não deram todas as suas músicas: %2$s. Para removê-las mesmo assim, abra a prévia e confirme.</string>
     <string name="role_why_likes_not_counted">%1$s não diz quantas músicas você curte, então uma que falte na resposta pareceria removida: estas Músicas curtidas podem dar ou receber, não ficar iguais às outras.</string>
     <string name="unplayable_at_end">As novas versões estão no fim da playlist.</string>
     <string name="unplayable_at_end_quota">As novas versões estão no fim da playlist: no %1$s cada movimento usa parte da cota diária.</string>
@@ -5156,4 +5156,7 @@
     <string name="likes_lookalike_note">Uma playlist comum, não as músicas que você curtiu no %1$s</string>
     <string name="likes_remove_confirm">Descurtir as músicas escolhidas no %2$s (%1$d)? Elas saem de “%3$s”.</string>
     <string name="removal_still_listed">o %1$s ainda os mostra</string>
+    <string name="error_undo_only_copied_from">Não dá para colocar estas músicas de volta: esta sincronização múltipla só copia de %1$s e não grava nada lá. Adicione-as lá você mesmo.</string>
+    <string name="note_removals_wait_listing">Não removidas por enquanto: %1$d. %2$s listou %3$d das %4$d músicas que conta, então estas podem estar faltando só na resposta. Se ainda faltarem em uma sincronização seguinte, serão removidas; para removê-las agora, abra a prévia e confirme.</string>
+    <string name="note_multi_exact_unconfirmed">Ainda não removidas, músicas no %2$s que a sincronização múltipla não tem: %1$d. Esta playlist agora é uma cópia exata, então elas sairiam: abra a prévia para vê-las e confirme.</string>
 </resources>

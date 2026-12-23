@@ -5141,7 +5141,7 @@
     <string name="role_why_changes_not_read_back">Quello che cambi in %1$s non torna a Trackhop: questa playlist può ricevere, non essere tenuta uguale.</string>
     <string name="role_why_could_not_check">%1$s non ha risposto, quindi non si sa se questa playlist è tua. Riprova.</string>
     <string name="note_multi_held">Brani presenti solo su %2$s e non passati agli altri: %1$d. Lì Trackhop non può togliere brani, quindi potrebbero essere brani tolti altrove. Per passarne uno, toglilo da %2$s, sincronizza e poi aggiungilo di nuovo.</string>
-    <string name="note_multi_list_not_whole">L\'elenco della sync multipla si sta riempiendo di nuovo e questi non hanno ancora dato tutti i loro brani: %1$s. Qui non è stato tolto nulla.</string>
+    <string name="note_multi_list_not_whole">Non tolti da qui, brani che non sono nell\'elenco della sync multipla: %1$d. Questi non hanno ancora dato tutti i loro brani: %2$s. Per toglierli lo stesso, apri l\'anteprima e conferma.</string>
     <string name="role_why_likes_not_counted">%1$s non dice quanti brani ti piacciono, quindi uno assente dalla sua risposta sembrerebbe tolto: questi Brani preferiti possono dare o ricevere, non essere tenuti uguali.</string>
     <string name="unplayable_at_end">Le nuove versioni sono in fondo alla playlist.</string>
     <string name="unplayable_at_end_quota">Le nuove versioni sono in fondo alla playlist: su %1$s ogni spostamento usa parte della quota giornaliera.</string>
@@ -5150,4 +5150,7 @@
     <string name="likes_lookalike_note">Una playlist normale, non i brani che ti piacciono su %1$s</string>
     <string name="likes_remove_confirm">Togliere il “Mi piace” ai brani scelti su %2$s (%1$d)? Escono da “%3$s”.</string>
     <string name="removal_still_listed">%1$s li elenca ancora</string>
+    <string name="error_undo_only_copied_from">Questi brani non si possono rimettere: questa sync multipla copia solo da %1$s e lì non scrive nulla. Aggiungili lì tu.</string>
+    <string name="note_removals_wait_listing">Non tolti per ora: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero mancare solo dalla sua risposta. Se mancano ancora in una sync successiva, vengono tolti; per toglierli ora, apri l\'anteprima e conferma.</string>
+    <string name="note_multi_exact_unconfirmed">Non ancora tolti, brani su %2$s che la sync multipla non ha: %1$d. Questa playlist è ora una copia esatta, quindi verrebbero tolti: apri l\'anteprima per vederli e conferma.</string>
 </resources>

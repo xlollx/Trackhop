@@ -47,6 +47,19 @@ class PlaylistRoleTest {
         assertEqual(role(YouTubeProvider(), "x"))
     }
 
+    /** A list of likes that nobody counts: a page left out looks like likes taken back, so what is missing there is never passed on. */
+    @Test fun likesThatNobodyCountsAreNotKeptEqual() {
+        val uncounted = object : com.xlollx.songport.sync.MemoryService("uncounted") { override val supportsLikedSongs = true; override val supportsLikedTarget = true }
+        for (p in listOf<MusicProvider>(AudiusProvider(), uncounted)) {
+            val r = role(p, liked)
+            assertTrue(p.id, r.gives && r.receives && r.removes)
+            assertEquals(p.id, Why.LIKES_NOT_COUNTED, r.noEqual)
+            assertEqual(role(p, "x", owned = true))
+        }
+        // Counted, held to the server's count by the connector, or all in one answer.
+        for (p in listOf(SpotifyProvider(), DeezerProvider(), TidalProvider(), JellyfinProvider(), EmbyProvider(), PlexProvider(), SubsonicProvider(), KodiProvider())) assertEqual(role(p, liked))
+    }
+
     @Test fun aServiceThatIsOnlyReadOnlyGives() {
         for (p in listOf(KkboxProvider(), MalojaProvider(), CloneHeroProvider(), SoundCloudProvider)) assertOnlyGives(Why.READ_ONLY_SERVICE, role(p, "x"))
     }

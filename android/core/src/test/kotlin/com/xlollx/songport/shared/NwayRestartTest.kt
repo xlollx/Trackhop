@@ -53,6 +53,7 @@ class NwayRestartTest {
 
     private fun isrc(n: Int) = "QZABC27" + n.toString().padStart(5, '0')
     private fun ref(s: MemoryService) = PlaylistRef(s.id, "mix", "mix")
+    private fun item(s: MemoryService, mode: NwayEdit.Mode) = NwayEdit.Item(s.id, "mix", "mix", mode = mode)
     private fun songs(s: MemoryService) = s.lists["mix"]!!.map { it.title.removePrefix("Song ").toInt() }.sorted()
     private fun add(s: MemoryService, n: Int, at: Long = 0) { s.lists["mix"]!! += s.catalogue.first { it.title == "Song $n" }.copy(addedAt = at) }
     private fun remove(s: MemoryService, n: Int) { s.lists["mix"]!!.removeAll { it.title == "Song $n" } }
@@ -407,6 +408,67 @@ class NwayRestartTest {
         assertEquals((1..8).toList(), songs(x))
     }
 
+    /**
+     * A new multi sync, made on the page or by the server for one handed over ([NwayEdit.create] with an
+     * id): the list is empty and one main playlist fails. What only that one has is missing from the
+     * list, and an exact copy that already holds it keeps it.
+     */
+    @Test fun aNewExactCopyLosesNothingWhileAMainMemberHasNotAnswered() {
+        for (handedOver in listOf(false, true)) {
+            env = ContractEnv(); engine = SyncEngine(env)
+            b.lists["mix"] = mutableListOf(b.catalogue.first { it.title == "Song 20" })
+            x.lists["mix"] = (listOf(1, 2, 3, 4, 5, 6, 7, 8, 20)).map { n -> x.catalogue.first { it.title == "Song $n" } }.toMutableList()
+            group = if (!handedOver) Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false)).also { Nway.setKeepMine(env, member(x), false) }
+                else NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), listOf(item(b, NwayEdit.Mode.TWO_WAY), item(x, NwayEdit.Mode.EXACT))), id = "0123456789abcdef")
+            b.failure = ProviderException("nrb: not now")
+            repeat(2) {
+                val copy = run().single { it.jobId == member(x).down.id }
+                assertTrue("20 stays" + copy.notes, 20 in songs(x))
+                assertTrue(copy.notes.toString(), copy.notes.any { it.startsWith("note_multi_list_not_whole(1,nrb") })
+                assertEquals(1, copy.heldBack)
+            }
+            b.failure = null
+            sync()
+            assertEquals(listOf(1, 2, 3, 4, 5, 6, 7, 8, 20), songs(x))
+            remove(b, 20); add(x, 21)
+            repeat(2) { sync() }
+            assertEquals("whole again, it is an exact copy", (1..8).toList(), songs(x))
+        }
+    }
+
+    /** The preview says what waits and why, and the user can let it go: a playlist signed out for good does not keep the copy from being exact. */
+    @Test fun whatAnExactCopyKeepsCanBeConfirmedInThePreview() {
+        x.lists["mix"] = (1..8).map { n -> x.catalogue.first { it.title == "Song $n" } }.toMutableList()
+        add(x, 21)
+        group = Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false))
+        Nway.setKeepMine(env, member(x), false)
+        b.failure = ProviderException("nrb: signed out")
+        run()
+        val down = member(x).down
+        val plan = runBlocking { engine.plan(down, createTarget = false, interactive = true) }
+        assertEquals(listOf("x21"), plan.toRemove.map { it.id })
+        assertTrue(plan.removalsNeedConfirmation)
+        assertTrue(plan.notes.toString(), plan.notes.any { it.startsWith("note_multi_list_not_whole(1,nrb") })
+        run()
+        assertTrue("not yet confirmed", 21 in songs(x))
+        env.store.confirmRemovals(down.id, plan.toRemove.map { it.id })
+        run()
+        assertEquals((1..8).toList(), songs(x))
+    }
+
+    /** A song the list knows was removed leaves the exact copy whoever has not answered: that is no song missing because somebody is silent. */
+    @Test fun whatWasRemovedFromTheListLeavesTheExactCopyAllTheSame() {
+        group = Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false))
+        Nway.setKeepMine(env, member(x), false)
+        sync()
+        Nway.add(env, group, ref(keeps), main = true)
+        keeps.failure = ProviderException("nrk: not now")
+        remove(a, 3); add(x, 21)
+        repeat(2) { run() }
+        assertEquals(listOf(1, 2, 4, 5, 6, 7, 8, 21), songs(x))
+        assertEquals(1, run().single { it.jobId == member(x).down.id }.heldBack)
+    }
+
     /** The list's own file gone or unreadable (a data folder copied in part, a write cut short) while the states are there: a song only one playlist holds is no song removed. */
     @Test fun aListThatIsLostRemovesNothing() {
         val whole = listOf(1, 2, 3, 4, 5, 6, 7, 8, 20)
@@ -434,6 +496,38 @@ class NwayRestartTest {
             repeat(2) { sync() }
             for (s in listOf(a, b, x, keeps)) assertFalse(1 in songs(s))
         }
+    }
+
+    /** The list's file that cannot be read once (the disk or the memory short for a moment): it is read again, and nothing of it is given up. */
+    @Test fun aListThatCannotBeReadOnceIsKept() {
+        group = Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false))
+        repeat(2) { sync() }
+        remove(a, 3)
+        repeat(2) { sync() }
+        val before = SharedGroups.load(env, group.id)
+        val states = env.store.data.pairStates
+        assertTrue(states.isNotEmpty())
+        val whole = SharedGroups.readState
+        try {
+            for (bad in listOf<(java.io.File) -> String>({ throw java.io.IOException("not now") }, { throw OutOfMemoryError("not now") }, { whole(it).take(40) })) {
+                var reads = 0
+                SharedGroups.readState = { if (reads++ == 0) bad(it) else whole(it) }
+                assertEquals(before, SharedGroups.load(env, group.id))
+                // Stopped while it waited: still read again.
+                reads = 0
+                Thread.currentThread().interrupt()
+                assertEquals(before, SharedGroups.load(env, group.id))
+                assertTrue("the stop is not swallowed", Thread.interrupted())
+            }
+            // Nobody can read it: given up as before, whole and aside.
+            SharedGroups.readState = { throw java.io.IOException("never") }
+            SharedGroups.load(env, group.id)
+        } finally { SharedGroups.readState = whole }
+        assertTrue(java.io.File(env.dataDir, "shared").list()!!.any { ".damaged-" in it })
+        assertTrue(env.store.data.pairStates.isEmpty())
+        assertTrue(SharedGroups.load(env, group.id).rebuilt > 0)
+        repeat(3) { sync() }
+        assertFalse(3 in songs(b))
     }
 
     /** A song the service keeps although it answered the removal: known as removed on this device, so it does not come back when the member starts anew. */

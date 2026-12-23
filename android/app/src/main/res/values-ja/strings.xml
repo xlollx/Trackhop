@@ -4980,7 +4980,7 @@
     <string name="role_why_changes_not_read_back">%1$s での変更は Trackhop に戻りません。このプレイリストは受け取れますが、同じ内容に保つことはできません。</string>
     <string name="role_why_could_not_check">%1$s から応答がなく、このプレイリストがあなたのものか確認できませんでした。もう一度お試しください。</string>
     <string name="note_multi_held">%2$s だけにあり、ほかへ送らなかった曲：%1$d 曲。Trackhop は %2$s の曲を削除できないため、ほかで削除した曲かもしれません。送りたい曲は、%2$s から削除して同期し、もう一度追加してください。</string>
-    <string name="note_multi_list_not_whole">マルチ同期のリストを作り直しています。まだすべての曲を渡していないサービス：%1$s。ここでは何も削除していません。</string>
+    <string name="note_multi_list_not_whole">マルチ同期のリストにない曲で、ここから削除しなかったもの：%1$d。まだすべての曲を渡していないサービス：%2$s。それでも削除するには、プレビューを開いて確認してください。</string>
     <string name="role_why_likes_not_counted">%1$s はお気に入りの曲数を知らせないため、応答に含まれない曲が削除されたように見えてしまいます。このお気に入りの曲は渡すことも受け取ることもできますが、同じ内容に保つことはできません。</string>
     <string name="unplayable_at_end">新しいバージョンはプレイリストの最後にあります。</string>
     <string name="unplayable_at_end_quota">新しいバージョンはプレイリストの最後にあります。%1$s では並べ替えのたびに毎日の割り当て量を消費するためです。</string>
@@ -4989,4 +4989,7 @@
     <string name="likes_lookalike_note">普通のプレイリストです。%1$s で「いいね」した曲の一覧ではありません</string>
     <string name="likes_remove_confirm">%2$s で選んだ曲（%1$d）の「いいね」を外しますか？「%3$s」からも消えます。</string>
     <string name="removal_still_listed">%1$s にはまだ表示されています</string>
+    <string name="error_undo_only_copied_from">これらの曲は元に戻せません。このマルチ同期は %1$s からコピーするだけで、そこには何も書き込みません。自分で追加してください。</string>
+    <string name="note_removals_wait_listing">今回は削除しなかった曲：%1$d 曲。%2$s は数えている %4$d 曲のうち %3$d 曲しか返していないため、応答に含まれていないだけかもしれません。次以降の同期でもなければ削除します。今すぐ削除するには、プレビューを開いて確認してください。</string>
+    <string name="note_multi_exact_unconfirmed">%2$s にあってマルチ同期にない曲（まだ削除していません）：%1$d 曲。このプレイリストは完全なコピーになったため、これらの曲は削除されます。プレビューを開いて確認してください。</string>
 </resources>

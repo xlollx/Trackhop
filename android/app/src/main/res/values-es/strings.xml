@@ -5147,7 +5147,7 @@
     <string name="role_why_changes_not_read_back">Lo que cambias en %1$s no vuelve a Trackhop: esta playlist puede recibir, no mantenerse igual.</string>
     <string name="role_why_could_not_check">%1$s no respondió, así que no se sabe si esta playlist es tuya. Inténtalo de nuevo.</string>
     <string name="note_multi_held">Canciones que solo están en %2$s y no se han pasado a los demás: %1$d. Allí Trackhop no puede quitar canciones, así que pueden ser canciones que quitaste en otro sitio. Para pasar una, quítala de %2$s, sincroniza y vuelve a añadirla.</string>
-    <string name="note_multi_list_not_whole">La lista de la sincronización múltiple se está llenando de nuevo y estos aún no han dado todas sus canciones: %1$s. Aquí no se ha quitado nada.</string>
+    <string name="note_multi_list_not_whole">Canciones que no se han quitado aquí y no están en la lista de la sincronización múltiple: %1$d. Estos aún no han dado todas sus canciones: %2$s. Para quitarlas de todos modos, abre la vista previa y confirma.</string>
     <string name="role_why_likes_not_counted">%1$s no dice cuántas canciones te gustan, así que una que falte en su respuesta parecería quitada: estas Canciones que te gustan pueden dar o recibir, no mantenerse iguales.</string>
     <string name="unplayable_at_end">Las versiones nuevas están al final de la playlist.</string>
     <string name="unplayable_at_end_quota">Las versiones nuevas están al final de la playlist: en %1$s cada movimiento usa parte de la cuota diaria.</string>
@@ -5156,4 +5156,7 @@
     <string name="likes_lookalike_note">Una playlist normal, no las canciones que te gustan en %1$s</string>
     <string name="likes_remove_confirm">¿Quitar el «Me gusta» a las canciones elegidas en %2$s (%1$d)? Saldrán de «%3$s».</string>
     <string name="removal_still_listed">%1$s todavía los muestra</string>
+    <string name="error_undo_only_copied_from">Estas canciones no se pueden volver a poner: esta sincronización múltiple solo copia desde %1$s y no escribe nada allí. Añádelas tú allí.</string>
+    <string name="note_removals_wait_listing">No quitadas por ahora: %1$d. %2$s ha mostrado %3$d de las %4$d canciones que cuenta, así que puede que estas solo falten en su respuesta. Si siguen faltando en una sincronización posterior, se quitan; para quitarlas ahora, abre la vista previa y confirma.</string>
+    <string name="note_multi_exact_unconfirmed">Aún no quitadas, canciones de %2$s que la sincronización múltiple no tiene: %1$d. Esta playlist es ahora una copia exacta, así que se quitarían: abre la vista previa para verlas y confirma.</string>
 </resources>

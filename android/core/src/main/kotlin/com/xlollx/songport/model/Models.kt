@@ -257,6 +257,11 @@ data class SyncJob(
      */
     val twin: Boolean = false,
     /**
+     * An exact copy of a multi sync's list, asked for by a script on a playlist that may hold songs of its
+     * own: nobody has said yet that those may go. They wait for a confirmation, as a large removal does.
+     */
+    val unconfirmedExact: Boolean = false,
+    /**
      * A radio sync: Trackhop listens to this station in its time window, notes the songs it plays in
      * the source (a File playlist) and syncs them to the target. Null for every other sync.
      */
@@ -622,6 +627,12 @@ data class TwoWayPlan(
     val first: Boolean,
     /** Tracks of a multi sync's member that stay with it, for the state ([com.xlollx.songport.data.PairState.held]). */
     val held: Map<String, com.xlollx.songport.sync.Named> = emptyMap(),
+    /** The source's tracks Trackhop put there that no listing has shown yet, this run's included ([com.xlollx.songport.data.PairState.unseen]). */
+    val unseenSource: Set<String> = emptySet(),
+    /** The target's tracks a listing has shown, this run's or an earlier one. */
+    val seenTarget: Set<String> = emptySet(),
+    /** Not [complete] only for the few songs the source always counts and never lists ([com.xlollx.songport.sync.ListingGap.given]). */
+    val givesAll: Boolean = false,
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */
