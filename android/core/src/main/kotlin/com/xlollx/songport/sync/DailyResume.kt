@@ -93,7 +93,7 @@ object DailyResume {
     /** The plans once [report] is in [d]: made, moved to the next day, or gone with the copy done. */
     fun after(d: StoreData, report: SyncReport): Map<String, Plan> {
         val plans = d.dailyResume
-        if (report.partial) return plans
+        if (report.partial || report.stopped) return plans
         val job = d.jobs.firstOrNull { it.id == report.jobId } ?: return plans
         val end = report.startedEpoch + report.durationMs
         val old = plans[job.id]?.takeIf { it.route == route(job) }

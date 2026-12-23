@@ -76,8 +76,8 @@ object UsageStats {
     }
 
     fun compute(data: StoreData, now: Long, zone: ZoneId, historyLimit: Int = FileStore.MAX_REPORTS): Summary {
-        // A run still going (or cut off before its end) has not added anything yet: left out.
-        val finished = data.reports.filter { !it.partial }
+        // A run still going (or cut off before its end) has not added anything yet: left out. One stopped before its turn never ran.
+        val finished = data.reports.filter { !it.partial && !it.stopped }
         val completed = finished.filter { it.ok }
         val (monthStart, monthEnd) = monthBounds(now, zone)
         val jobs = data.jobs.associateBy { it.id }

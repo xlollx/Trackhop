@@ -692,7 +692,7 @@ $removals"""
     internal fun retryNotFoundButton(job: SyncJob, rep: com.xlollx.songport.model.SyncReport, running: Boolean): String {
         val n = rep.unmatchedTracks.size
         if (n == 0 || running || job.radio != null) return ""
-        val latest = env.store.data.reports.filter { it.jobId == job.id && !it.partial }.maxByOrNull { it.startedEpoch }
+        val latest = env.store.data.reports.filter { it.jobId == job.id && !it.partial && !it.stopped }.maxByOrNull { it.startedEpoch }
         if (latest?.id != rep.id) return ""
         return " " + Html.postButton("/syncs/${q(job.id)}/retry-not-found", if (n == 1) "Search again the 1 not found" else "Search again the $n not found", "secondary")
     }
@@ -1684,7 +1684,7 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
         if (reports.isNotEmpty()) body.append("<h2>Last runs</h2>")
         for (rep in reports) {
             body.append("""<div class="card"><div class="row"><b>${Html.date(rep.startedEpoch)}</b><span class="muted">${rep.durationMs / 1000} s · source ${rep.sourceCount} · destination ${rep.targetCount}</span></div>""")
-            body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else """<p class="ok">+${rep.added} added · −${rep.removed} removed${if (rep.ratingsSet > 0) " · ★ ${rep.ratingsSet} ${if (rep.ratingsSet == 1) "rating" else "ratings"} set" else ""}</p>""")
+            body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else if (rep.stopped) """<p class="muted">Stopped with its multi sync before it started</p>""" else """<p class="ok">+${rep.added} added · −${rep.removed} removed${if (rep.ratingsSet > 0) " · ★ ${rep.ratingsSet} ${if (rep.ratingsSet == 1) "rating" else "ratings"} set" else ""}</p>""")
             rep.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
             // Found and refused by the target's service when added (#95): said apart from the not found.
             val refused = rep.unmatchedTracks.filter { it.id in rep.rejected }

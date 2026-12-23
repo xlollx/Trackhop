@@ -1626,7 +1626,7 @@ private fun JobCard(
                     IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = { runIds.forEach { if (paused) SyncState.resume(it) else SyncState.pause(it) } }) {
                         Icon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, stringResource(if (paused) R.string.sync_resume else R.string.sync_pause))
                     }
-                    IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = { runIds.forEach { SyncState.stop(it) } }) { Icon(Icons.Filled.Stop, stringResource(R.string.sync_stop)) }
+                    IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = { if (group != null) com.xlollx.songport.sync.Scheduler.stopGroup(ctx, group.group.id) else runIds.forEach { SyncState.stop(it) } }) { Icon(Icons.Filled.Stop, stringResource(R.string.sync_stop)) }
                 }
             } else if (!small) {
                 if (group != null) {
@@ -2357,7 +2357,7 @@ private fun LiveSheet2(job: SyncJob, onReview: (String) -> Unit, onRun: (SyncJob
                 }
             } else {
                 // The run is over: what it did, and the two ways on.
-                val report = data.reports.firstOrNull { it.jobId == job.id && !it.partial }
+                val report = data.reports.firstOrNull { it.jobId == job.id && !it.partial && !it.stopped }
                 if (report == null) Text(stringResource(R.string.live_empty), style = MaterialTheme.typography.bodyMedium)
                 else LiveSummary(job, report, onReview = { onDismiss(); onReview(report.id) }, onRetry = {
                     store.forgetMisses(job, report.notFoundTracks.map { it.id })

@@ -239,6 +239,32 @@ class MultiSyncFlowTest : FlowTest() {
         }
     }
 
+    /** Stop on the card while one is at work and another waits: the one that waits never starts, and is in the log as stopped, not failed. */
+    @Test
+    fun stopOnTheCardEndsTheTurnsOfTheOnesThatWait() {
+        seed(minimal = false, style = "satin")
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Trip mix")
+        val (first, second) = members().map { it.down.id }
+        try {
+            SyncState.batchStart("batch-test", group.id, Nway.order(app.env, group).map { it.id })
+            SyncState.batchDone("batch-test", members().first().up!!.id, SyncState.JobResult())
+            SyncState.start(first); SyncState.progress(first, Progress(Progress.Step.MATCHING, 3, 8))
+            waitFor("one ringed") { tagged(groupLogoTag(NwayRun.Phase.NOW, "spotify")) }
+            clickDesc(s(R.string.sync_stop))
+            waitFor("the one at work asked to stop") { first in SyncState.stopping.value }
+            assertFalse("the other never starts", SyncState.startInBatch("batch-test", second))
+            val line = store.data.reports.first { it.jobId == second }
+            assertTrue(line.stopped && line.ok)
+            assertTrue("nothing is switched off", Nway.jobsOf(store.data, group.id).all { it.enabled })
+        } finally {
+            SyncState.finish(first)
+            SyncState.batchEnd("batch-test")
+        }
+        waitText("Trip mix")
+        assertFalse(exists(s(R.string.pill_error), substring = true))
+    }
+
     /** One service failed: the tile names it, and on the page it is on top and leads to its fix; no internet is not a failure. */
     @Test
     fun aServiceThatFailedIsNamedAndOnTop() {

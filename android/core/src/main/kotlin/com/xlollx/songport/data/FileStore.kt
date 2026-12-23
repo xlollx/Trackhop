@@ -770,14 +770,18 @@ open class FileStore(val dir: File) {
         val replaced = d.reports.any { it.id == report.id }
         // A skipped run right after another skipped run of the same sync takes its place: a day of
         // hourly "unchanged" runs never pushes the runs that listed something out of the history.
-        val before = if (!replaced && report.skipped) d.reports.firstOrNull { it.jobId == report.jobId }?.takeIf { it.skipped }
+        val before = if (!replaced && report.skipped) d.reports.firstOrNull { it.jobId == report.jobId }?.takeIf { it.skipped && it.stopped == report.stopped }
             ?.let { prev -> d.reports.filter { it.id != prev.id } } ?: d.reports else d.reports
         val all = if (replaced) d.reports.map { if (it.id == report.id) report else it } else listOf(report) + before
         val reports = if (replaced) all else all.take(MAX_REPORTS)
         d.copy(
             reports = reports,
             droppedAdded = d.droppedAdded + all.drop(reports.size).filter { !it.partial }.sumOf { it.added },
-            jobs = d.jobs.map { if (it.id == report.jobId) it.copy(lastRunEpoch = report.startedEpoch, lastReportId = report.id) else it },
+            jobs = d.jobs.map { if (it.id == report.jobId) it.copy(
+                lastRunEpoch = report.startedEpoch,
+                // Stopped before its turn: that turn has passed, and what its last real run left still stands.
+                lastReportId = if (report.stopped) it.lastReportId else report.id,
+            ) else it },
         ).let { n -> n.copy(dailyResume = com.xlollx.songport.sync.DailyResume.after(n, report)) }
     }
 
