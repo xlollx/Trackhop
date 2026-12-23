@@ -8,9 +8,16 @@ import com.xlollx.songport.data.KeptDataTest.In.FILE
 import com.xlollx.songport.data.KeptDataTest.In.HISTORY
 import com.xlollx.songport.data.KeptDataTest.In.JOINED
 import com.xlollx.songport.data.KeptDataTest.In.MISSED
+import com.xlollx.songport.model.DailyStop
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.notify.Notify
+import com.xlollx.songport.plugins.SavedKey
+import com.xlollx.songport.plugins.SavedPlugin
+import com.xlollx.songport.plugins.UsedPlugin
+import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Invite
 import com.xlollx.songport.shared.SharedCollection
 import com.xlollx.songport.shared.SharedGroup
@@ -30,6 +37,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,6 +53,10 @@ import java.io.File
  */
 @OptIn(ExperimentalSerializationApi::class)
 class KeptDataTest {
+    // The sync of the tests is between two File playlists: with those here, it waits for no plugin.
+    init { Providers.install(emptyList(), singletons = listOf(LocalFilesProvider)) }
+    @After fun tearDown() = Providers.install(emptyList())
+
     enum class In {
         /** In the `.trackhop` file; it takes the place of what is here. */
         FILE,
@@ -214,6 +226,42 @@ class KeptDataTest {
         fun setIn(dir: String, names: Set<String>) = sources(dir).flatMap { (_, text) -> names.filter { Regex("""\bcopy\([^\n]*\b$it = """).containsMatchIn(text) } }.distinct()
         assertEquals(emptyList<String>(), setIn("server/src/main", ConfigBackup.APP_SETTINGS))
         assertEquals(emptyList<String>(), setIn("android/app/src/main", ConfigBackup.SERVER_SETTINGS))
+    }
+
+    // ---------------------------------------------------------------- the fullest files
+
+    /**
+     * The fullest set-up there is, plain and encrypted, in build/backup-now: with every setting, the history,
+     * plugins and all, it is read here whole. An older version is fed the same files by hand before a
+     * release: who goes back to it has to be able to read them (how: docs-dev/backups.md).
+     */
+    @Test fun theFullestFilesAreReadWhole() {
+        val from = device(fullSettings(here = false).copy(deviceId = "the-other"))
+        val stopped = SyncReport("r2", "j", "A sync", 2, 1, dailyStop = DailyStop("youtube", 3), stopped = true, roundEnds = 4)
+        from.store.update { d -> fullState().let { it.copy(reports = it.reports + stopped, settings = d.settings) } }
+        from.store.flush()
+        from.tokens.set("lastfm", Tokens(accessToken = "token-of-the-test", userName = "anna"))
+        File(from.dataDir, "csv").apply { mkdirs() }.let { File(it, "Città.csv").writeText("Title,Artist\nSong,Björk 中\n") }
+        Notify.put(from, Notify.Channel("t1", Notify.Kind.TELEGRAM, "Chat", true, setOf(Notify.Event.FAILED), mapOf("token" to "1:OF-THE-TEST", "chat" to "7")))
+        val written = ConfigBackup.read(ConfigBackup.export(from, "Trackhop test", history = true, deviceName = "Test")).copy(
+            plugins = listOf(SavedPlugin("org.example.p", "{}", "https://p.example.org", listed = false, granted = setOf("read"), enabled = true)),
+            pluginsUsed = listOf(UsedPlugin("web", "org.example.p", "P", "1.0", listOf("j"))),
+        )
+        val plain = Notify.intoBackup(from, json.encodeToString(ConfigBackup.Snapshot.serializer(), written))
+        val secrets = EncryptedBackup.collect(from).copy(pluginKeys = mapOf("org.example.p" to SavedKey("https://p.example.org", "key-of-the-test")))
+        val password = "correct horse battery"
+        val sealed = EncryptedBackup.wrap(plain, secrets, password.toCharArray())
+        val dir = File(root, "android/core/build/backup-now").apply { mkdirs() }
+        File(dir, "setup.trackhop").writeText(plain)
+        File(dir, "setup-encrypted.trackhop").writeText(sealed)
+        File(from.dataDir, "store.json").copyTo(File(dir, "store.json"), overwrite = true)
+
+        val opened = EncryptedBackup.unwrap(sealed, password.toCharArray())
+        assertEquals(secrets, opened.secrets)
+        for (text in listOf(plain, opened.plain)) {
+            assertEquals(written, ConfigBackup.read(text))
+            assertEquals(listOf("t1"), Notify.inBackup(text).map { it.id })
+        }
     }
 
     // ---------------------------------------------------------------- the small stores: Env.keyValues and the app's preferences
