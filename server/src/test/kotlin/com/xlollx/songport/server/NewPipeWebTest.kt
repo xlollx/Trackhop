@@ -159,4 +159,19 @@ class NewPipeWebTest {
         assertEquals(404, api("service=csv&playlist=In", backup.readBytes()).first)
         assertTrue(ApiDocs.CALLS.none { it.path == "/tools/newpipe" })
     }
+
+    /** The command line is a program of its own: it knows the store's package by where it is installed. */
+    @Test fun theCommandLineOfTheStorePackageDoesNotNameIt() {
+        assertTrue(cli("help").second.contains("newpipe"))
+        val before = System.getProperty("jpackage.app-path")
+        System.setProperty("jpackage.app-path", """C:\Program Files\WindowsApps\Trackhop_2.6.0.0_x64__abc\trackhop.exe""")
+        try {
+            for (words in listOf(listOf("help"), listOf("completion", "bash"), listOf("completion", "zsh"), listOf("completion", "fish"))) cli(*words.toTypedArray()).let { (code, said) ->
+                assertEquals(0, code); assertFalse("$words", said.contains("newpipe", ignoreCase = true)); assertTrue(said.contains("roast"))
+            }
+            assertEquals(2, cli("help", "newpipe").first)
+            val (code, said) = cli("newpipe", backup.path, "csv", "In")
+            assertEquals(2, code); assertTrue(said, said.contains("unknown command"))
+        } finally { if (before == null) System.clearProperty("jpackage.app-path") else System.setProperty("jpackage.app-path", before) }
+    }
 }

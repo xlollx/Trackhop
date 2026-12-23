@@ -23,7 +23,8 @@ import java.util.concurrent.ConcurrentHashMap
  */
 internal object NewPipeWeb {
     const val PAGE = "/tools/newpipe"
-    val here: Boolean get() = !ServerPlugins.storeRules
+    /** The command line runs in a process of its own, which only has where it is installed to go by. */
+    val here: Boolean get() = !ServerPlugins.storeRules && !Autostart.storePackage(System.getProperty("jpackage.app-path").orEmpty())
 
     /** A new file waiting for its download: a backup says what a person watched, so only in memory, for its [owner], and an hour at most. */
     class Made(val owner: String, val bytes: ByteArray, val at: Long = System.currentTimeMillis())

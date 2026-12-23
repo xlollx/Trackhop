@@ -176,7 +176,7 @@ internal class CliParity(private val c: CliCommands) {
         "test" -> testService(p)
         "roast" -> roastCmd(p, o)
         "songs" -> songsInText(p, o)
-        "newpipe" -> newPipe(p, o)
+        "newpipe" -> if (NewPipeWeb.here) newPipe(p, o) else null
         "vanished" -> vanished()
         "link" -> shareLink(p)
         "overlap" -> overlap(p)
