@@ -16,7 +16,7 @@ appgallery_alt: "Найдите в Huawei AppGallery"
 appgallery_note: "Без сервисов Google"
 store_bridge: '<b>Google Play или AppGallery?</b> Добавьте Trackhop Bridge для YouTube Music, Amazon Music и не только'
 fdroid_alt: Скачать в F-Droid
-fdroid_note: Собирается из исходников · новые версии через несколько дней
+fdroid_note: "Собирается из исходников · может отставать от GitHub на несколько версий"
 obtainium_alt: Скачать через Obtainium
 obtainium_note: Каждый релиз сразу, обновляется сам
 github_alt: Скачать APK с GitHub

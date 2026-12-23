@@ -16,7 +16,7 @@ appgallery_alt: "Huawei AppGallery で入手"
 appgallery_note: "Google サービス不要"
 store_bridge: '<b>Google Play 版・AppGallery 版なら</b> Trackhop Bridge で YouTube Music や Amazon Music などを追加'
 fdroid_alt: F-Droid で入手
-fdroid_note: ソースからビルド · 新バージョンは数日遅れで公開
+fdroid_note: "ソースからビルド · GitHubより数バージョン遅れることがあります"
 obtainium_alt: Obtainium で入手
 obtainium_note: すべてのリリースをすぐに、自動でアップデート
 github_alt: GitHub から APK をダウンロード
