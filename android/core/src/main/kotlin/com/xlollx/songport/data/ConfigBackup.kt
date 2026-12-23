@@ -4,9 +4,12 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.CsvCodec
 import com.xlollx.songport.sync.Timing
 import com.xlollx.songport.sync.Wrapped
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -26,6 +29,7 @@ object ConfigBackup {
     const val VERSION = 1
     const val EXTENSION = "trackhop"
 
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     data class Snapshot(
         val format: String = FORMAT,
@@ -51,6 +55,8 @@ object ConfigBackup {
         val groups: List<com.xlollx.songport.shared.SharedGroup> = emptyList(),
         /** As [StoreData.serverKeys]: 0 in a file from before each server of one's own had its keys (2.4.5 and older). */
         val serverKeys: Int = 0,
+        /** The web plugins installed, without their keys; left out when there are none (and unknown to older versions). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val plugins: List<com.xlollx.songport.plugins.SavedPlugin>? = null,
     )
 
     /**
@@ -60,6 +66,8 @@ object ConfigBackup {
     data class Summary(
         val syncs: Int, val matches: Int, val files: Int, val runs: Int, val writtenBy: String, val writtenAt: Long,
         val paused: Int = 0, val from: String = "",
+        /** Web plugins the file holds, or brought in. */
+        val plugins: Int = 0,
     )
 
     /** This installation's id, made on first use. */
@@ -88,7 +96,7 @@ object ConfigBackup {
             matchCache = d.matchCache, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions,
             settings = portable(d.settings), files = files,
             wrapped = if (history) d.wrapped else emptyList(),
-            device = device, deviceName = deviceName, serverKeys = d.serverKeys,
+            device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
         )
         return json.encodeToString(Snapshot.serializer(), snapshot)
     }
@@ -104,7 +112,7 @@ object ConfigBackup {
         return s
     }
 
-    fun summary(s: Snapshot) = Summary(s.jobs.size, s.matchCache.size, s.files.size, s.reports.size, s.writtenBy, s.writtenAt)
+    fun summary(s: Snapshot) = Summary(s.jobs.size, s.matchCache.size, s.files.size, s.reports.size, s.writtenBy, s.writtenAt, plugins = if (Providers.plugins() == null) 0 else s.plugins.orEmpty().size)
 
     /**
      * Brings [s] in: its syncs replace those with the same id and join the others; matches, ignored
@@ -168,10 +176,11 @@ object ConfigBackup {
             )
         }
         com.xlollx.songport.shared.Nway.restore(env, s.groups)
+        val plugins = Providers.plugins()?.restore(s.plugins.orEmpty()) ?: 0
         // The services added come with it: the connector list follows the new settings at once.
-        env.store.data.settings.let { st -> com.xlollx.songport.providers.Providers.configure(st.extraAccounts, st.connectorNames, st.connectors) }
+        env.store.data.settings.let { st -> Providers.configure(st.extraAccounts, st.connectorNames, st.connectors) }
         env.store.flush()
-        return Summary(s.jobs.size, s.matchCache.size, files, s.reports.size, s.writtenBy, s.writtenAt, paused, from)
+        return Summary(s.jobs.size, s.matchCache.size, files, s.reports.size, s.writtenBy, s.writtenAt, paused, from, plugins)
     }
 
     /** The settings without what is secret or only means something on this device. */

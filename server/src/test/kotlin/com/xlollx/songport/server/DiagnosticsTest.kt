@@ -162,6 +162,7 @@ class DiagnosticsTest {
         Log.add("subsonic", "GET http://music.rossi.example.org:4533/rest/ping?u=mariorossi&t=abc&s=def -> 401 (account mari…)")
         Log.add("wanted", "lidarr.rossi.example.org:8686 refused lidarrkey9876")
         Log.add("engine", "Secret Mix: the source playlist is now called \"Renamed Mix\"")
+        Log.add("engine", "Secret Mix: the source is now \"Moved Mix\", the target follows")
         Log.add("shared", "Family: \"Kitchen Songs\" taken out of the collection")
         Log.add("radio", "Secret Mix: listening to Radio Mario")
         Log.add("engine", "Secret Mix: 1 song only in the other version on TIDAL: Some Artist – Some Title")
@@ -169,7 +170,7 @@ class DiagnosticsTest {
         val (code, cli) = cli("diagnostics", "--since", "2h")
         assertEquals(cli, 0, code)
         for (text in listOf(api.s("report")!!, api.s("error")!!, cli)) {
-            for (p in listOf("rossi", "93.41", "mari…", "navpassword", "lidarrkey", "Renamed Mix", "Kitchen Songs", "Radio Mario", "Some Title", "Some Artist"))
+            for (p in listOf("rossi", "93.41", "mari…", "navpassword", "lidarrkey", "Renamed Mix", "Moved Mix", "Kitchen Songs", "Radio Mario", "Some Title", "Some Artist"))
                 assertFalse("$p still in:\n$text", text.contains(p, ignoreCase = true))
         }
         assertTrue(cli, cli.contains("Failed to connect to [server]"))

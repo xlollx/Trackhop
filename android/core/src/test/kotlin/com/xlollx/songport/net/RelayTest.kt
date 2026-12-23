@@ -25,4 +25,13 @@ class RelayTest {
         val landing = Relay.follow("https://vm.tiktok.com/x/")
         assertEquals("https://vm.tiktok.com/x/", landing.url)
     }
+
+    /** The log's words for a ticket site read without an API: the store builds, where a plugin reads it, do not say "unofficial". */
+    @Test fun theStoreBuildsLogDoesNotSayUnofficial() {
+        val s = com.xlollx.songport.sync.Concerts.Source.VIVATICKET
+        assertEquals("Vivaticket (unofficial)", s.inLog)
+        Relay.via = { c -> Relay.Answer(200, "", c.url) }
+        assertEquals("Vivaticket", s.inLog)
+        assertEquals("Ticketmaster", com.xlollx.songport.sync.Concerts.Source.TICKETMASTER.inLog)
+    }
 }

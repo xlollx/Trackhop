@@ -7,8 +7,8 @@ import java.io.File
 
 /** [ServiceHosts] keeps up with the code: every host an address in the sources names is a service there. */
 class ServiceHostsTest {
-    /** Not a service: examples shown to people, the user's own server, and hosts only the plugin talks to. */
-    private val others = Regex("""(^|\.)(example\.(org|com|net)|local|lan|ts\.net|slacker\.com|kodi\.lan)$""")
+    /** Not a service: examples shown to people, the user's own server, hosts only the plugin talks to, and the reports' database (a report never quotes it). */
+    private val others = Regex("""(^|\.)(example\.(org|com|net)|local|lan|ts\.net|slacker\.com|supabase\.co|kodi\.lan)$""")
 
     @Test fun everyHostInTheSourcesIsListed() {
         val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "android/core").isDirectory }

@@ -27,4 +27,22 @@
         <item>El token caduca como máximo a los seis meses: cuando el inicio de sesión deje de funcionar, genera uno nuevo y vuelve a pegarlo.</item>
     </string-array>
     <string name="provider_note_files">Archivos locales: importa una playlist exportada desde cualquier servicio (CSV, M3U, XML de Apple Music/iTunes, JSON o una simple lista) y sincronízala donde quieras.</string>
+    <string name="plugins24_note_badge">Ten en cuenta</string>
+    <string name="plugins24_unchecked">Trackhop no ha comprobado lo que dice de sí mismo.</string>
+    <string name="onboarding_plugins_title">Plugins web</string>
+    <string name="onboarding_plugins_text">Listas, enlaces y búsqueda de fuentes en la web. Cada uno pregunta antes de hacer nada.</string>
+    <string name="soundcloud_label">SoundCloud (enlaces públicos)</string>
+    <string name="netease_label">NetEase Cloud Music (enlaces públicos)</string>
+    <string name="qqmusic_label">QQ Music (enlaces públicos)</string>
+    <string name="anghami_label">Anghami (enlaces públicos)</string>
+    <string name="jiosaavn_label">JioSaavn (enlaces públicos)</string>
+    <string name="gaana_label">Gaana (enlaces públicos)</string>
+    <string name="tunefind_label">Tunefind (canciones de series, películas y juegos)</string>
+    <string name="concerts_on_vivaticket">Entradas en Vivaticket</string>
+    <string name="concerts_on_ticketone">Entradas en TicketOne</string>
+    <string name="concerts_on_spotify">Entradas vía Spotify</string>
+    <string name="concerts_sources_unofficial">Las fechas de Vivaticket se leen de su web: puede dejar de funcionar en cualquier momento.</string>
+    <string name="concerts_sources_ticketone">Las fechas de TicketOne se leen de su web, abierta en segundo plano en este móvil: puede dejar de funcionar en cualquier momento.</string>
+    <string name="concerts_sources_spotify">Las fechas de Spotify se leen de sus páginas de artista con tu sesión de Spotify en Trackhop: puede dejar de funcionar en cualquier momento.</string>
+    <string name="howto_alexa_body">Alexa no tiene skill de YouTube Music, y YouTube Music no ofrece a Alexa ninguna vía de entrada: es cosa de esas dos empresas y Trackhop no puede cambiarlo. Esto sí funciona.\n# Lo mejor: la misma playlist en un servicio que Alexa reproduce\n• Alexa reproduce Spotify, Amazon Music y, en algunos países, Apple Music y Deezer. Depende del país de tu Echo: la app de Alexa los lista en Ajustes › Música y podcasts.\n• En Trackhop: Syncs › Nueva sync › Escuchar en Alexa. Elige la playlist (o tus canciones que te gustan), el servicio y un nombre fácil de decir. Antes hay una vista previa.\n• En la app de Alexa, vincula ese servicio una vez y, si quieres, ponlo como servicio de música predeterminado.\n• Luego di: «Alexa, pon la playlist &lt;nombre&gt; en Spotify.»\n# Sin otro servicio: Bluetooth\n• Di «Alexa, empareja Bluetooth» y elige el Echo en la lista Bluetooth del móvil. Las siguientes veces: «Alexa, conecta mi teléfono».\n• Reproduce en la app de YouTube Music: el móvil es el reproductor y el Echo el altavoz. Alexa casi solo puede cambiar el volumen; lo que suena se decide en el móvil.\n• Si quieres, una rutina de Alexa puede iniciar el emparejamiento o ajustar el volumen.\n# Mejor evitar\nLas herramientas que descargan o extraen el audio de YouTube y las skills de Alexa que piden tu acceso de Google para reproducir YouTube incumplen las normas de YouTube y pueden poner en riesgo tu cuenta. Trackhop no las usa.</string>
 </resources>

@@ -1,0 +1,75 @@
+# The 74 lines of the security review of 22/12/2026: what it is, what must not be in a report (pieces split by ||), the line. All invented.
+server salvato con porta; errore 'server spento' di OkHttp (host/ip:porta)	rossi-casa||93.41.12.7	2026-12-22 09:00:01 [engine] Estate 2026: ConnectException: Failed to connect to music.rossi-casa.example.org/93.41.12.7:4533
+server salvato con porta; DNS	rossi-casa	2026-12-22 09:00:01 [engine] network hiccup: Unable to resolve host "music.rossi-casa.example.org": No address associated with hostname; retrying in 5s (attempt 1 of 3)
+server salvato con percorso; host senza percorso	rossi-casa	2026-12-22 09:00:02 [jellyfin] SSLPeerUnverifiedException: Hostname jf.rossi-casa.example.org not verified:     certificate: sha256/q1w2e3r4t5y6u7i8o9p0a1s2d3f4g5h6j7k8l9z0x1c=     DN: CN=rossi-casa.example.org     subjectAltNames: [rossi-casa.example.org, *.rossi-casa.example.org, mail.studiolegalerossi.example]
+certificato: altri nomi dello stesso certificato	studiolegalerossi	2026-12-22 09:00:02 [jellyfin] SSLPeerUnverifiedException: Hostname x not verified: subjectAltNames: [mail.studiolegalerossi.example]
+server salvato, indirizzo esatto	rossi-casa	2026-12-22 09:00:03 [subsonic] GET http://music.rossi-casa.example.org:4533/rest/ping.view -> 200
+IP pubblico di casa	93.41.12.7	2026-12-22 09:00:03 [net] ConnectException: Failed to connect to /93.41.12.7:4533
+IPv6 globale	2001:b07:a5c:1234	2026-12-22 09:00:03 [net] Failed to connect to /2001:b07:a5c:1234:abcd:ef01:2345:6789 (port 8096) from /2001:b07:a5c:1234:1111:2222:3333:4444 (port 51234) after 20000ms
+IPv6 del telefono (stessa riga: 'from')	1111:2222:3333:4444	2026-12-22 09:00:03 [net] Failed to connect to /2001:b07:a5c:1234:abcd:ef01:2345:6789 (port 8096) from /2001:b07:a5c:1234:1111:2222:3333:4444 (port 51234) after 20000ms
+IPv4 privato del telefono ('from /192.168…')	192.168.1.57	2026-12-22 09:00:03 [net] failed to connect to /93.41.12.7 (port 4533) from /192.168.1.57 (port 40112) after 20000ms: isConnected failed: ECONNREFUSED (Connection refused)
+Tailscale IP	100.101.102.103	2026-12-22 09:00:04 [jellyfin] ConnectException: Failed to connect to /100.101.102.103:8096
+Tailscale nome (tailnet)	nas-mario||tail1234	2026-12-22 09:00:04 [jellyfin] Unable to resolve host "nas-mario.tail1234.ts.net": No address associated with hostname
+Tailscale IPv6 ULA	fd7a:115c:a1e0	2026-12-22 09:00:04 [net] Failed to connect to /fd7a:115c:a1e0::6a01:6567:8096
+DDNS	famigliarossi	2026-12-22 09:00:05 [plex] redirected: https://famigliarossi.duckdns.org:32400/identity -> 200
+Synology QuickConnect / myds	rossi-nas	2026-12-22 09:00:05 [subsonic] Unable to resolve host "rossi-nas.synology.me"
+plex.direct con IP pubblico e hash del server	93-41-12-7||0123456789abcdef0123456789abcdef	2026-12-22 09:00:05 [plex] SocketTimeoutException: failed to connect to 93-41-12-7.0123456789abcdef0123456789abcdef.plex.direct/93.41.12.7 (port 32400) after 20000ms
+FRITZ!Box / nome di rete di casa	fritz.box	2026-12-22 09:00:05 [navidrome] Unable to resolve host "nas-rossi.fritz.box"
+host di una parola	raspberrypi	2026-12-22 09:00:06 [navidrome] ConnectException: Failed to connect to raspberrypi/192.168.1.20:4533
+IP privato	192.168.1.20	2026-12-22 09:00:06 [plex] GET http://192.168.1.20:32400/playlists -> 401
+nome .local	nas-mario	2026-12-22 09:00:06 [emby] Unable to resolve host "nas-mario.local"
+Cloudflare tunnel	music-rossi	2026-12-22 09:00:06 [navidrome] HTTP 530 from https://music-rossi.trycloudflare.com/rest/ping
+Bearer	BQDabcdefghijklmnop	2026-12-22 09:01:00 [spotify] Authorization: Bearer BQDabcdefghijklmnopqrstuvwxyz0123456789
+X-Emby-Token	0123456789abcdef0123456789abcdef	2026-12-22 09:01:00 [jellyfin] sent X-Emby-Token: 0123456789abcdef0123456789abcdef
+X-Api-Key (Lidarr, Navidrome plugin, Maloja)	0123456789abcdef0123456789abcdef	2026-12-22 09:01:00 [wanted] Lidarr 401 with X-Api-Key: 0123456789abcdef0123456789abcdef
+JSON "key"	AIzaSyA-0123456789abcdefghijklmnopqrstu	2026-12-22 09:01:00 [youtube] YouTube API 400: {"error":{"code":400,"message":"API key not valid.","details":[{"reason":"API_KEY_INVALID","metadata":{"key":"AIzaSyA-0123456789abcdefghijklmnopqrstu"}}]}}
+JSON sessionId	s3cr3t-session-0123456789	2026-12-22 09:01:00 [qobuz] 401 {"sessionId":"s3cr3t-session-0123456789"}
+Last.fm session key in un indirizzo (sk=, api_sig=)	d580d57f32848f5dcf574d1ce18d78b2||a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6	2026-12-22 09:01:00 [lastfm] too many redirects: https://ws.audioscrobbler.com/2.0/?method=track.love&sk=d580d57f32848f5dcf574d1ce18d78b2&api_sig=a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6&format=json
+Subsonic u/t/s in un indirizzo	26719a1196d2a940705a59634eb18eab||mario	2026-12-22 09:01:00 [subsonic] GET /rest/getPlaylists.view?u=mario&t=26719a1196d2a940705a59634eb18eab&s=c19b2d&v=1.16.1&c=trackhop&f=json -> 502
+Subsonic: nome utente nel testo d'errore del server	mario.rossi	2026-12-22 09:01:00 [engine] Estate 2026: Navidrome: Wrong username or password for user mario.rossi
+Navidrome JWT	eyJhbGciOiJIUzI1NiIs	2026-12-22 09:01:00 [navidrome] x-nd-authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZG0iOnRydWUsImV4cCI6MTc2NjM5NjQwMH0.q1w2e3r4t5y6u7i8o9p0a1s2d3f4
+token esadecimale nudo in un testo d'errore (Plex)	xYz1AbC2dEf3GhI4jKl5	2026-12-22 09:01:00 [plex] Plex API 401: <html><head><title>Unauthorized</title></head><body><h1>401 Unauthorized</h1>for xYz1AbC2dEf3GhI4jKl5</body></html>
+Plex token in intestazione	xYz1AbC2dEf3GhI4jKl5	2026-12-22 09:01:00 [plex] X-Plex-Token: xYz1AbC2dEf3GhI4jKl5
+Plex client identifier (id dell'installazione)	a7f3c2d1-9b8e-4f6a-b5c4-d3e2f1a0b9c8	2026-12-22 09:01:00 [plex] plex.tv 422: {"errors":[{"code":1020,"message":"X-Plex-Client-Identifier a7f3c2d1-9b8e-4f6a-b5c4-d3e2f1a0b9c8 is not registered"}]}
+Jellyfin: id utente e nome nel corpo d'errore	Giulia Bianchi||7c9e6679f4b2a3d1	2026-12-22 09:01:00 [engine] Estate 2026: Jellyfin API 403: {"title":"Forbidden","detail":"User Giulia Bianchi (7c9e6679f4b2a3d1) is not allowed to delete playlist"}
+Spotify: client_id proprio in un errore OAuth	4f3c2b1a0d9e8f7a6b5c4d3e2f1a0b9c	2026-12-22 09:01:00 [spotify] token exchange failed (400): {"error":"invalid_client","error_description":"Invalid client 4f3c2b1a0d9e8f7a6b5c4d3e2f1a0b9c"}
+refresh token in un JSON	AQDabcdefghij	2026-12-22 09:01:00 [spotify] token exchange failed (400): {"error":"invalid_grant","refresh_token":"AQDabcdefghijklmnopqrstuvwxyz"}
+cookie in forma libera (YTM)	AbCdEfGhIjKlMnOp	2026-12-22 09:01:00 [ytm] 401 with __Secure-3PAPISID=AbCdEfGhIjKlMnOp/QrStUvWxYz; SAPISID=AbCdEfGhIjKlMnOp/QrStUvWxYz
+SAPISIDHASH fuori da un'intestazione	1766396400_a1b2c3d4e5f6a7b8c9d0	2026-12-22 09:01:00 [ytm] sent SAPISIDHASH 1766396400_a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0 and got 401
+ListenBrainz token (UUID) nudo	5e6f7a8b-9c0d-4e1f-a2b3-c4d5e6f7a8b9	2026-12-22 09:01:00 [listenbrainz] playlists created for the user not read: Invalid authorization token 5e6f7a8b-9c0d-4e1f-a2b3-c4d5e6f7a8b9
+ntfy topic (il topic è la chiave)	famiglia-rossi-musica-9x7q	2026-12-22 09:01:00 [notify] Casa (ntfy): HTTP 403: forbidden topic famiglia-rossi-musica-9x7q
+Gotify / Telegram chat id	-1001234567890	2026-12-22 09:01:00 [notify] Famiglia (Telegram): HTTP 400: {"ok":false,"description":"Bad Request: chat -1001234567890 not found"}
+password in un messaggio (basic auth in un indirizzo)	s3gretissima	2026-12-22 09:01:00 [link] follow failed for https://mario:s3gretissima@dav.rossi.example.org/music/list.m3u: timeout
+account: prime quattro lettere (ConnectorLog.kt:14)	gigi	2026-12-22 09:02:00 [spotify] playlists: 41 listed, total 41, 0 unreadable (account gigi)
+nome dell'account nella risposta	mario.rossi84||Mario Rossi	2026-12-22 09:02:00 [engine] Viaggio: Deezer API 403: {"error":"forbidden","user":{"id":1234567,"username":"mario.rossi84","display_name":"Mario Rossi"}}
+id utente Spotify in un percorso	31abcdefmario	2026-12-22 09:02:00 [spotify] GET /v1/users/31abcdefmario/playlists -> 429
+utente Last.fm in un indirizzo	mario_rossi84	2026-12-22 09:02:00 [link] https://www.last.fm/user/mario_rossi84/loved -> HTTP 200 https://www.last.fm/user/mario_rossi84/loved (51234 chars)
+utente ListenBrainz in un errore	mario_rossi84	2026-12-22 09:02:00 [listenbrainz] playlists created for the user not read: user mario_rossi84 not found
+email	mario.rossi@example.com	2026-12-22 09:02:00 [apple] signed in as mario.rossi@example.com
+email con caratteri non ASCII / IDN	jörg.müller@bücher.example	2026-12-22 09:02:00 [apple] signed in as jörg.müller@bücher.example
+numero di telefono (account con telefono)	+39 347 1234567	2026-12-22 09:02:00 [amazon] account +39 347 1234567 needs verification
+Plex: playlist copiata a un altro utente (PlexProvider.kt:421)	Compleanno di Marta||Giulia Bianchi	2026-12-22 09:02:00 [plex] playlist Compleanno di Marta copied to Giulia Bianchi (32 songs)
+nome della sync (= playlist)	Compleanno di Marta	2026-12-22 09:03:00 [sync] end Compleanno di Marta: +12 -0 nf=1
+playlist rinominata: vecchio e nuovo nome (SyncEngine.kt:694)	Per Giulia ❤||Per Sara	2026-12-22 09:03:00 [engine] Per Giulia ❤: the source playlist is now called "Per Sara"
+raccolta condivisa e voce (Collections.kt:303)	Famiglia Rossi||Funerale nonno Aldo	2026-12-22 09:03:00 [shared] Famiglia Rossi: "Funerale nonno Aldo" taken out of the collection
+canale di notifica	Telefono di Paolo	2026-12-22 09:03:00 [notify] Telefono di Paolo (ntfy): HTTP 404
+titolo e artista	Il mio canto libero	2026-12-22 09:03:00 [engine] YouTube Music: search failed for "Lucio Battisti – Il mio canto libero": timeout
+file locale: titolo = nome del file / registrazione privata	Memo vocale Anna 12-03	2026-12-22 09:03:00 [engine] Mie: 1 track only in the other version on Navidrome: Memo vocale Anna 12-03
+link incollato: playlist non in elenco	PLx9unlistedSECRETid0123456789abcd	2026-12-22 09:03:00 [link] https://music.youtube.com/playlist?list=PLx9unlistedSECRETid0123456789abcd&si=AbCdEfGh12345678 -> HTTP 200 https://music.youtube.com/playlist?list=PLx9unlistedSECRETid0123456789abcd (812345 chars)
+link incollato: si/pt di Spotify	a1b2c3d4e5f60718||9f8e7d6c5b4a39281706f5e4d3c2b1a0	2026-12-22 09:03:00 [link] https://open.spotify.com/playlist/37i9dQZF1DX0XUsuxWHRQd?si=a1b2c3d4e5f60718&pt=9f8e7d6c5b4a39281706f5e4d3c2b1a0 -> HTTP 200
+link incollato: file condiviso (Drive/Dropbox, chi ha il link legge)	1AbCdEfGhIjKlMnOpQrStUvWxYz012345	2026-12-22 09:03:00 [link] follow failed for https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view?usp=sharing: HTTP 403
+stazione radio locale (dice la zona)	Radio Parrocchiale Vignola	2026-12-22 09:03:00 [radio] Mattina: listening to Radio Parrocchiale Vignola
+cartella del telefono	Mario - demo 2024	2026-12-22 09:04:00 [files] /storage/emulated/0/Music/Mario - demo 2024/prova.mp3 not readable
+cartella scelta (SAF) in un indirizzo content:// (BackupExport.kt:63)	Mario%20Rossi	2026-12-22 09:04:00 [backup] folder not reachable: content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FMario%20Rossi%2FTrackhop
+scheda SD: numero del volume	1A2B-3C4D	2026-12-22 09:04:00 [files] /storage/1A2B-3C4D/Music/list.m3u8: open failed: ENOENT (No such file or directory)
+Linux /home	/home/mario	2026-12-22 09:04:00 [files] /home/mario/Musica/list.m3u: Permission denied
+Linux /media/<utente>	mario	2026-12-22 09:04:00 [files] /media/mario/DISCO ROSSI/Musica/list.m3u: Permission denied
+Windows altro disco / OneDrive aziendale	Rossi Srl	2026-12-22 09:04:00 [files] C:\Users\mario\OneDrive - Rossi Srl\Music\list.m3u (Access is denied)
+Windows: utente con spazio	Rossi	2026-12-22 09:04:00 [files] C:\Users\Mario Rossi\Music\list.m3u (Access is denied)
+UNC / NAS	NAS-ROSSI	2026-12-22 09:04:00 [files] \\NAS-ROSSI\musica\Mario\list.m3u (The network path was not found)
+macOS volume	Mario HD	2026-12-22 09:04:00 [files] /Volumes/Mario HD/Music/list.m3u (No such file or directory)
+file tenuto da parte (SongportApp.kt:80)	store.json.unreadable	2026-12-22 09:04:00 [store] store.json could not be read: started empty, the unreadable file is kept as store.json.unreadable-1766396400
+crash: messaggio di un'eccezione con un pezzo di dati	Mario Rossi	2026-12-22 09:05:00 [crash] on main: java.lang.IllegalStateException: Expected BEGIN_OBJECT but was STRING at path $.owner near "Mario Rossi","id":"31abc" @ Json.parse:41 < SpotifyProvider.playlists:212
+modello del telefono, fuso, lingua (voluti)	SM-S918B	Android 15 (API 35) · samsung SM-S918B
+nome del dispositivo dato dall'utente (Jellyfin DeviceName / Bluetooth)	Galaxy di Mario	2026-12-22 09:05:00 [jellyfin] Jellyfin API 400: {"detail":"Device \"Galaxy di Mario\" already registered"}
+intestazione in più del server (segreto passato a Redact)	cf-access-9f8e7d6c	2026-12-22 09:05:00 [navidrome] 403: missing CF-Access-Client-Secret cf-access-9f8e7d6c5b4a
