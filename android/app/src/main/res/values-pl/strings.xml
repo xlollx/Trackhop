@@ -5444,4 +5444,5 @@
     <string name="likes_lookalike_note">Zwykła playlista, a nie utwory, które lubisz w %1$s</string>
     <string name="likes_remove_confirm">Cofnąć polubienie wybranych utworów w %2$s (%1$d)? Znikną z „%3$s”.</string>
     <string name="removal_still_listed">%1$s nadal je pokazuje</string>
+    <string name="unplayable_to_do">Pozostało do zrobienia: %1$d. %2$s</string>
 </resources>

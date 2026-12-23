@@ -5120,4 +5120,5 @@
     <string name="likes_lookalike_note">Sıradan bir çalma listesi, %1$s üzerinde beğendiğin şarkılar değil</string>
     <string name="likes_remove_confirm">Seçilen şarkıların %2$s üzerindeki beğenisi kaldırılsın mı (%1$d)? “%3$s” listesinden çıkarlar.</string>
     <string name="removal_still_listed">%1$s bunları hâlâ listeliyor</string>
+    <string name="unplayable_to_do">Yapılacak kalan: %1$d. %2$s</string>
 </resources>

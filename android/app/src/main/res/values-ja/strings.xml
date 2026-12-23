@@ -4968,4 +4968,5 @@
     <string name="likes_lookalike_note">普通のプレイリストです。%1$s で「いいね」した曲の一覧ではありません</string>
     <string name="likes_remove_confirm">%2$s で選んだ曲（%1$d）の「いいね」を外しますか？「%3$s」からも消えます。</string>
     <string name="removal_still_listed">%1$s にはまだ表示されています</string>
+    <string name="unplayable_to_do">残り: %1$d件。%2$s</string>
 </resources>
