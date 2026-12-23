@@ -155,7 +155,8 @@ internal class PhoneDoor(
     /** The port kept from before while it is free, else the first free of ten. */
     private fun freePort(): Int? = (listOf(access.port).filter { it != 0 } + (firstPort until firstPort + 10)).firstOrNull { p ->
         open.keys.any { it.port == p } || (nets.map { it.net.address } + InetAddress.getLoopbackAddress()).all { a ->
-            runCatching { java.net.ServerSocket().use { it.reuseAddress = false; it.bind(InetSocketAddress(a, p)) } }.isSuccess
+            // Asked the way HttpServer will open it: phones' connections just closed must not make the port look taken.
+            runCatching { java.nio.channels.ServerSocketChannel.open().use { it.bind(InetSocketAddress(a, p)) } }.isSuccess
         }
     }
 

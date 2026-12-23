@@ -484,10 +484,11 @@ class PhoneDoorTest {
         val d = Desk(); d.on(); val c = d.pair()
         for (p in listOf("/", "/playlists", "/connectors", "/connectors/add", "/tools", "/log", "/notifications", "/settings", "/syncs/new", "/settings/phone", "/settings/schedules", "/tools/dedupe", "/style.css", "/manifest.webmanifest")) assertEquals(p, 200, d.phone("GET", p, c)!!.status)
         for (p in listOf("/tools/backup", "/tools/config?download=1", "/tools/config?download=1&history=on", "/tools/api", "/tools/api/recipes", "/settings/reset", "/settings/notifications", "/settings/plugins", "/settings/plugins/community",
-            "/callback?code=x", "/unlock?c=x", "/api/v1/status", "/api/v1/config", "/mcp", "/oauth/authorize", "/cal/x.ics", "/users", "/something-new", "/tools/something-new", "/connectors/jellyfin/quickconnect?t=x", "//tools//backup", "/tools/%62ackup", "/tools/backup/")) {
+            "/callback?code=x", "/unlock?c=x", "/api/v1/status", "/api/v1/config", "/mcp", "/oauth/authorize", "/cal/x.ics", "/users", "/something-new", "/tools/something-new", "/connectors/jellyfin/quickconnect?t=x", "/tools//backup", "/./tools/backup", "/settings/../tools/backup", "/tools/%62ackup", "/tools/backup/")) {
             val r = d.phone("GET", p, c)!!
             assertEquals(p, 403, r.status); assertTrue(p, r.body.contains(PhoneRules.TITLE)); assertFalse(p, r.body.contains("\"schemaVersion\""))
         }
+        assertEquals("not an address of ours at all", 400, d.phone("GET", "//tools//backup", c)!!.status)
         val before = d.env.store.data.settings
         for ((p, form) in listOf(
             "/quit" to "", "/show" to "", "/settings/reset" to "confirm=RESET&understood=on", "/settings/phone" to "action=off", "/settings/phone" to "action=code",
