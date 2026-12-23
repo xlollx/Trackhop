@@ -51,7 +51,7 @@ consúltala para conocer los detalles actuales.
    Está en la app de Android; en Desktop y Docker, abre el servicio en **Playlists**, marca las playlists, elige el destino
    y pulsa **Copy**.
 4. Consulta en la **revisión** las pocas canciones que no están disponibles en el destino: Trackhop sugiere
-   sustituciones y nunca añade nada al azar.
+   sustituciones. Ahí están también las coincidencias dudosas que ha añadido, para que las compruebes.
 
 Guías paso a paso: [De Spotify a YouTube Music](pasar-playlist-spotify-youtube-music) ·
 [De Apple Music a Spotify](pasar-apple-music-a-spotify) · [De Spotify a TIDAL](pasar-spotify-a-tidal) ·

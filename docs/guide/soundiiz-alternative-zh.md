@@ -41,8 +41,9 @@ Soundiiz 一栏依据其官网价格页面截至 2026 年 10 月的信息整理�
 1. 在 Android 上安装 [Trackhop](getting-started)，或在电脑上安装 [Trackhop Desktop](desktop)。
 2. 在 **账号** 中连接这两个服务。
 3. **同步 → 新建同步**：选择来源歌单和目标，然后选择运行频率。若要一次转移整个媒体库：**工具 → 批量转移歌单**。
-   此功能在 Android 应用中；在 Desktop 和 Docker 上，请在 **Playlists** 中打开服务，勾选歌单，然后点击 **Copy**。
-4. 对于目标服务中没有的少数歌曲，请查看 **检查**：Trackhop 会推荐替代歌曲，绝不会随意添加任何歌曲。
+   此功能在 Android 应用中；在 Desktop 和 Docker 上，请在 **Playlists** 中打开服务，勾选歌单，选择要复制到的服务，然后点击 **Copy**。
+   喜欢的歌曲、专辑和艺人需要分别新建同步，前提是两个服务都支持（Apple Music 不支持转入艺人）。
+4. 对于目标服务中没有的少数歌曲，请查看 **检查**：Trackhop 会推荐替代歌曲。已添加但不确定的匹配也会列在那里，请一并查看。
 
 分步指南：[从 Spotify 到 YouTube Music](spotify-to-youtube-music) ·
 [从 Apple Music 到 Spotify](apple-music-to-spotify) · [从 Spotify 到 TIDAL](spotify-to-tidal) ·

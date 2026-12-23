@@ -57,8 +57,8 @@ card1_title: De n’importe quel service vers n’importe quel autre
 card1: "Playlists, titres likés, albums enregistrés et artistes suivis. Ou le lien de n’importe quelle playlist publique. Nouveau dans la 2.0 : une playlist partagée avec des amis qui ont chacun leur propre service. Nouveau dans la 2.1 : plusieurs playlists partagées avec une seule invitation."
 card2_title: Selon un planning
 card2: "Toutes les heures, toutes les 6 heures, chaque jour ou chaque semaine. Seulement les ajouts, ou aussi les suppressions, en gardant l’ordre de la source. Aussi dans les deux sens, retraits compris."
-card3_title: Rien n’est deviné
-card3: "Un aperçu avant chaque sync. Les titres introuvables passent en vérification : choisis le bon une fois, Trackhop s’en souvient."
+card3_title: Tu as le dernier mot
+card3: "Un aperçu avant chaque sync. Les titres introuvables et les correspondances incertaines passent en vérification : choisis le bon une fois, Trackhop s’en souvient."
 card4_title: Tes comptes restent les tiens
 card4: Tu te connectes sur la page de chaque service. Les jetons d’accès sont chiffrés sur le téléphone et ne le quittent jamais.
 card5_title: Ton propre serveur de musique
