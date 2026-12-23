@@ -99,7 +99,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Turn a text list into a playlist](text-list-to-playlist): "Artist - Title" lines to a playlist file, or to a playlist on any service.
 - In your browser, from files: [compare two playlists](/compare), [find and remove duplicates](/duplicates), [merge playlists](/merge), [reorder a playlist](/reorder), [turn a text list into a playlist](/text-to-playlist), [playlist stats](/stats), a [list for Lidarr](/lidarr-list), a ["Listen on any service" button](/button) for your site.
 - [Every music service Trackhop works with](/services) · [What's new](/whats-new).
-- [Fix greyed-out songs](fix-greyed-out-songs): unplayable tracks swapped for versions that play.
+- [Greyed-out or missing songs](fix-greyed-out-songs): why it happens, what to do by hand, and how to swap in versions that play.
 - [Hopback, whenever you want](hopback), from any service, with history.
 - Hopback in other languages: [Deutsch](hopback-jahresrueckblick) · [Español](hopback-resumen-musical) · [Français](hopback-bilan-musical) · [Italiano](hopback-quando-vuoi) · [Polski](hopback-podsumowanie-roku) · [Português](hopback-retrospectiva-musical) · [Русский](hopback-itogi-goda) · [Türkçe](hopback-yil-ozeti) · [Українська](hopback-pidsumky-roku) · [Bahasa Indonesia](hopback-rekap-musik) · [Tiếng Việt](hopback-tong-ket-nam) · [हिन्दी](hopback-saal-ka-sangeet) · [ไทย](hopback-sarup-pi) · [日本語](hopback-ja) · [한국어](hopback-ko) · [中文](hopback-zh).
 - [Without a paid service](without-a-paid-service): new music every week on free YouTube Music, Spotify, Deezer or SoundCloud accounts.

@@ -1,5 +1,5 @@
 {%- comment -%}
-  The questions at the end of a transfer guide (front matter `faq: transfer`), in the page's language
+  The questions at the end of a guide (front matter `faq: transfer`, or `faq: page` for the page's own alone), in the page's language
   (_data/guide_faq.yml), after the page's own when its front matter has some (`questions:`, a list of q and a).
   The FAQPage JSON-LD in the page's head (guide-ld.html) is made from the same text.
 {%- endcomment -%}
@@ -11,8 +11,8 @@
 <h3>{{ f.q }}</h3>
 <p>{{ f.a }}</p>
 {%- endfor %}
-{%- for f in gf.faq %}
+{%- if page.faq == 'transfer' %}{% for f in gf.faq %}
 <h3>{{ f.q }}</h3>
 <p>{{ f.a }}</p>
-{%- endfor %}
+{%- endfor %}{% endif %}
 </section>
