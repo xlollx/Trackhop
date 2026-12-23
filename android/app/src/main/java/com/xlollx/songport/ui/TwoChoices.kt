@@ -28,8 +28,8 @@ import androidx.compose.ui.unit.dp
 private val SEGMENT_MARGINS = 24.dp
 private val SEGMENT_TICK = 26.dp
 
-/** How two choices sit side by side: the tick kept or not, the label's [room], the segments' [height]; [whole]: one line each, no word cut. */
-internal class ChoiceFit(val tick: Boolean, val room: Dp, val height: Dp, val whole: Boolean)
+/** How two choices sit side by side: the tick kept or not, the label's [room], each label's own height, the segments' [height]; [whole]: one line each, no word cut. */
+internal class ChoiceFit(val tick: Boolean, val room: Dp, val labels: List<Dp>, val height: Dp, val whole: Boolean)
 
 /**
  * [labels] in the halves of a control [width] wide. Material draws the tick over the margins when the label
@@ -42,8 +42,8 @@ internal fun TextMeasurer.fitChoices(labels: List<String>, width: Dp, style: Tex
     val tick = longestWord <= (half - SEGMENT_TICK).roundToPx()
     val room = (if (tick) half - SEGMENT_TICK else half).coerceAtLeast(1.dp)
     val laid = labels.map { measure(it, style, maxLines = 2, constraints = Constraints(maxWidth = room.roundToPx())) }
-    // Both halves as tall as the taller.
-    ChoiceFit(tick, room, laid.maxOf { it.size.height }.toDp() + 16.dp, tick && laid.all { it.lineCount == 1 })
+    // Both halves as tall as the taller: Material's 8 dp above and below, and 2 dp over, for a height a pixel short leaves the second line out.
+    ChoiceFit(tick, room, laid.map { it.size.height.toDp() }, laid.maxOf { it.size.height }.toDp() + 18.dp, tick && laid.all { it.lineCount == 1 })
 }
 
 /**
@@ -56,10 +56,23 @@ internal fun TwoChoices(
     first: String, second: String, secondChosen: Boolean, onChoose: (second: Boolean) -> Unit,
     modifier: Modifier = Modifier, enabled: Boolean = true, firstModifier: Modifier = Modifier, secondModifier: Modifier = Modifier,
 ) {
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        listOf(first to firstModifier, second to secondModifier).forEachIndexed { i, (label, own) ->
-            SegmentedButton(selected = secondChosen == (i == 1), onClick = { onChoose(i == 1) }, enabled = enabled, shape = SegmentedButtonDefaults.itemShape(i, 2), modifier = own) {
-                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val fit = remember(first, second, maxWidth, style, density) { measurer.fitChoices(listOf(first, second), maxWidth, style, density) }
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            listOf(first to firstModifier, second to secondModifier).forEachIndexed { i, (label, own) ->
+                val on = secondChosen == (i == 1)
+                SegmentedButton(
+                    selected = on, onClick = { onChoose(i == 1) }, enabled = enabled, shape = SegmentedButtonDefaults.itemShape(i, 2),
+                    icon = { if (fit.tick) SegmentedButtonDefaults.Icon(on) },
+                    modifier = own.heightIn(min = fit.height),
+                ) {
+                    // Its height said: Material asks how tall the label is in the whole half, tick's place included, where
+                    // one that needs two lines beside the tick may need one, and then gives it that one line.
+                    Text(label, Modifier.widthIn(max = fit.room).heightIn(min = fit.labels[i]), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }

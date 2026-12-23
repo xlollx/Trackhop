@@ -287,6 +287,7 @@ object Notifications {
         // on as text, gets them here.
         if (!r.ok && r.netError != null) return r.error.orEmpty()
         if (!r.ok) return context.getString(R.string.result_error, com.xlollx.songport.ui.userText(context, r.error))
+        if (r.stopped) return context.getString(R.string.sync_stopped)
         return summaryParts(r).joinToString(", ") { (res, args) -> context.getString(res, *args.toTypedArray()) }
     }
 

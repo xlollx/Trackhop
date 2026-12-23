@@ -39,6 +39,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PriorityHigh
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -219,7 +220,7 @@ private fun ReportRow(r: SyncReport, job: SyncJob?, snackbar: SnackbarHostState,
     PageCard(edge = if (r.ok) null else MaterialTheme.colorScheme.error.copy(alpha = 0.5f)) {
         Row(Modifier.clickable(enabled = hasDetails, onClickLabel = stringResource(if (expanded) R.string.hide_details else R.string.show_details)) { expanded = !expanded }.padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = if (hasButtons) 6.dp else 14.dp), verticalAlignment = Alignment.Top) {
             // The outcome before the words: a tick on green, or an exclamation mark on red (the summary says which).
-            StatusMark(if (r.ok) Icons.Filled.Check else Icons.Filled.PriorityHigh, if (r.ok) Tone.Ok else Tone.Error)
+            StatusMark(if (r.stopped) Icons.Filled.Stop else if (r.ok) Icons.Filled.Check else Icons.Filled.PriorityHigh, if (r.ok) Tone.Ok else Tone.Error)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 // The name and when, side by side; one over the other where the date would leave the name a word a line

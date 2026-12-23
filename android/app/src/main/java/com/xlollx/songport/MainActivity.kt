@@ -1535,12 +1535,8 @@ private fun MainScreen(
 @Composable
 internal fun TabLabel(name: String) {
     val style = androidx.compose.material3.LocalTextStyle.current
-    androidx.compose.foundation.text.BasicText(
-        name,
-        style = style.copy(color = androidx.compose.material3.LocalContentColor.current),
-        maxLines = 1,
-        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = androidx.compose.ui.unit.TextUnit(9f, androidx.compose.ui.unit.TextUnitType.Sp), maxFontSize = style.fontSize, stepSize = androidx.compose.ui.unit.TextUnit(0.5f, androidx.compose.ui.unit.TextUnitType.Sp)),
-    )
+    // Its letters no farther apart than they are wide: the room goes to the name.
+    com.xlollx.songport.ui.FittedLine(name, style.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(0f, androidx.compose.ui.unit.TextUnitType.Sp)), minSize = androidx.compose.ui.unit.TextUnit(8f, androidx.compose.ui.unit.TextUnitType.Sp))
 }
 
 /** A playlist in the saved instance state: its service, its id and its name. */

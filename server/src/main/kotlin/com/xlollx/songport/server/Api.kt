@@ -280,6 +280,8 @@ object Api {
         put("toCheck", r.reviewTracks.size)
         put("targetTracks", r.targetCount)
         put("partial", r.partial)
+        // The person stopped its multi sync before its turn: it never started (ok stays true: nothing failed).
+        put("stopped", r.stopped)
         // Removals the run held back (a quarter or more of the target, or of what a two-way pair shared): they wait for a confirmation.
         put("heldRemovals", r.heldBack)
         // A scheduled run that went ahead without the copy of its destination, which could not be made: the line saying so.

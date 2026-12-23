@@ -232,7 +232,9 @@ class FakeProvider(
     override suspend fun track(ctx: Env, trackId: String): Track? = catalogue().firstOrNull { it.id == trackId }
 
     override suspend fun search(ctx: Env, track: Track): List<Track> {
-        if (serviceId == "youtube" && synchronized(FakeWorld) { FakeWorld.youtubeSearches-- } <= 0) {
+        val left = synchronized(FakeWorld) { if (serviceId == "youtube") FakeWorld.youtubeSearches-- else 99 }
+        if (serviceId == "youtube") android.util.Log.i("PROBE", "search left=$left ${track.title} / ${track.artists} isrc=${track.isrc} by " + Throwable().stackTrace.filter { "songport" in it.className }.take(5).joinToString(" < ") { it.className.substringAfterLast('.') + ":" + it.lineNumber })
+        if (serviceId == "youtube" && left <= 0) {
             val renews = com.xlollx.songport.sync.QuotaMeter.renewsAt()
             throw ProviderException(ctx.text("yt_quota_used", displayName, renews), com.xlollx.songport.model.DailyLimit(renews), 403)
         }
@@ -246,7 +248,7 @@ class FakeProvider(
         return Playlist(p.id, p.name, 0)
     }
 
-    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(FakeWorld) { find(playlistId).tracks += tracks } }
+    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { android.util.Log.i("PROBE", "add $serviceId ${tracks.map { it.title }}"); synchronized(FakeWorld) { find(playlistId).tracks += tracks } }
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         val ids = tracks.map { it.id }.toSet()

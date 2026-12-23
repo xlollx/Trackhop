@@ -1157,7 +1157,7 @@ private fun PasteListDialog(onDismiss: () -> Unit, onImport: (String, String) ->
 internal fun lastRunTrouble(data: com.xlollx.songport.data.StoreData, p: MusicProvider): Boolean {
     val jobs = data.syncs.filter { it.source.provider == p.id || it.target.provider == p.id }.map { it.id }.toSet()
     if (jobs.isEmpty()) return false
-    val last = data.reports.filter { it.jobId in jobs }.maxByOrNull { it.startedEpoch } ?: return false
+    val last = data.reports.filter { it.jobId in jobs && !it.stopped }.maxByOrNull { it.startedEpoch } ?: return false
     if (System.currentTimeMillis() - last.startedEpoch > 3 * 24 * 3600_000L) return false
     val err = last.error ?: return false
     return err.contains(p.displayName, ignoreCase = true)

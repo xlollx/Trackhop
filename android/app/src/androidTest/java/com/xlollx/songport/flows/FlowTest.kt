@@ -737,4 +737,4 @@ abstract class FlowTest {
 }
 
 /** Longer than any flow test takes on the slowest emulator. */
-private const val HANG_MS = 240_000L
+private const val HANG_MS = 3_000_000L

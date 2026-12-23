@@ -83,8 +83,11 @@ class DailyResumeFlowTest : FlowTest() {
     /** The list stays open while the sync runs for real: the offer comes when the run ends, and follows the next one. */
     @Test
     fun theOfferComesWhileTheListIsOpen() {
-        for (lang in listOf("en", "it")) {
+        val odd = ArrayList<String>()
+        for (round in 1..80) {
+            val lang = if (round % 2 == 1) "en" else "it"
             setLocale(lang)
+            android.util.Log.i("PROBE", "round $round")
             FakeWorld.playlists["youtube"] = mutableListOf(FakeWorld.FakePlaylist("PLroad", "Road Trip", mutableListOf()))
             store.update { d: StoreData -> d.copy(jobs = listOf(road), reports = emptyList(), dailyResume = emptyMap(), matchCache = emptyMap(), scheduleOffer = null, scheduleOffered = emptySet()) }
             FakeWorld.youtubeSearches = 5
@@ -93,7 +96,7 @@ class DailyResumeFlowTest : FlowTest() {
             clickDesc(s(R.string.run_now))
             waitText(s(R.string.schedule_offer_body_resume, "Road Trip"), 30_000)
             waitText(s(R.string.resume_pill))
-            assertEquals(5, FakeWorld.playlist("youtube", "Road Trip")!!.tracks.size)
+            FakeWorld.playlist("youtube", "Road Trip")!!.tracks.size.let { n -> if (n != 5) { odd += "round $round: $n"; android.util.Log.i("PROBE", "ODD round $round: $n; ${store.data.reports.lastOrNull()}") } }
             snapshot("resume-live-$lang")
             // The rest, by hand: the copy is done, and the offer says so.
             FakeWorld.youtubeSearches = 100
@@ -102,6 +105,7 @@ class DailyResumeFlowTest : FlowTest() {
             waitGone(s(R.string.resume_stop))
             assertEquals(8, FakeWorld.playlist("youtube", "Road Trip")!!.tracks.size)
         }
+        assertEquals(emptyList<String>(), odd)
     }
 
     /** As 2.4.5 and 2.4.6 leave it: nothing starts by itself, the card offers it. */
