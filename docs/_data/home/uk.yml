@@ -11,6 +11,7 @@ tab_phone: Android
 tab_computer: Комп’ютер
 tab_server: Власний сервер
 tab_cloud: 'Хмара'
+iphone_note: "<strong>Маєте iPhone або iPad?</strong> Застосунку немає: Trackhop відкривається в Safari, на вашому власному сервері. <a href='/guide/iphone'>Як це працює</a>"
 play_alt: "Отримати в Google Play"
 play_note: 'Уже доступно'
 appgallery_alt: "Завантажити з Huawei AppGallery"

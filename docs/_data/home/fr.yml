@@ -9,6 +9,7 @@ tab_phone: Android
 tab_computer: Ordinateur
 tab_server: Auto-hébergé
 tab_cloud: 'Cloud'
+iphone_note: "<strong>Sur iPhone ou iPad ?</strong> Il n'y a pas d'app : Trackhop s'utilise depuis Safari, avec votre propre serveur. <a href='/guide/iphone'>Comment ça marche</a>"
 play_alt: "Disponible sur Google Play"
 play_note: 'Disponible'
 appgallery_alt: "Découvre-la sur Huawei AppGallery"

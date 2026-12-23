@@ -11,6 +11,7 @@ tab_phone: Android
 tab_computer: Máy tính
 tab_server: Tự vận hành
 tab_cloud: 'Đám mây'
+iphone_note: "<strong>Bạn dùng iPhone hoặc iPad?</strong> Không có ứng dụng: bạn dùng Trackhop trong Safari, với máy chủ của riêng mình. <a href='/guide/iphone'>Cách hoạt động</a>"
 play_alt: "Tải trên Google Play"
 play_note: 'Hiện đã có'
 appgallery_alt: "Khám phá trên Huawei AppGallery"

@@ -9,6 +9,7 @@ tab_phone: Android
 tab_computer: 데스크톱
 tab_server: 셀프 호스팅
 tab_cloud: '클라우드'
+iphone_note: "<strong>iPhone이나 iPad를 사용하시나요?</strong> 앱은 없습니다. 직접 운영하는 서버를 두고 Safari에서 Trackhop을 사용합니다. <a href='/guide/iphone'>사용 방법</a>"
 play_alt: "Google Play에서 받기"
 play_note: '지금 이용 가능'
 appgallery_alt: "Huawei AppGallery에서 만나 보세요"
