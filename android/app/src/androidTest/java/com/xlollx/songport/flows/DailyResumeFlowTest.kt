@@ -51,7 +51,7 @@ class DailyResumeFlowTest : FlowTest() {
         Scheduler.applyAll(app)
         Scheduler.applyResumes(app)
         waitFor("one continuation, asked twice") { waiting().size == 1 }
-        launch(tabIntent(MainActivity.TAB_SYNCS))
+        launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
         waitText(s(R.string.resume_pill))
         click(s(R.string.resume_stop))
         waitText(s(R.string.resume_off_line))
@@ -70,16 +70,37 @@ class DailyResumeFlowTest : FlowTest() {
         for (lang in listOf("en", "it")) {
             setLocale(lang)
             seed(report().copy(dailyStop = DailyStop("youtube", QuotaMeter.renewal())))
-            launch(tabIntent(MainActivity.TAB_SYNCS))
+            launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
             waitText(s(R.string.resume_stop))
             snapshot("resume-card-$lang")
             store.update { ScheduleOffer.after(it, it.reports.first(), byHand = true) }
             assertEquals("the offer is made: ${store.data.scheduleOffered}, ${store.data.reports.map { it.id }}", "road", ScheduleOffer.open(store.data)?.id)
-            // Opened again rather than watched: on API 34 a list drawn just after the language changed sometimes
-            // did not follow a change made by the test's own thread.
-            launch(tabIntent(MainActivity.TAB_SYNCS))
             waitText(s(R.string.schedule_offer_body_resume, "Road Trip"))
             snapshot("resume-offer-$lang")
+        }
+    }
+
+    /** The list stays open while the sync runs for real: the offer comes when the run ends, and follows the next one. */
+    @Test
+    fun theOfferComesWhileTheListIsOpen() {
+        for (lang in listOf("en", "it")) {
+            setLocale(lang)
+            FakeWorld.playlists["youtube"] = mutableListOf(FakeWorld.FakePlaylist("PLroad", "Road Trip", mutableListOf()))
+            store.update { d: StoreData -> d.copy(jobs = listOf(road), reports = emptyList(), dailyResume = emptyMap(), matchCache = emptyMap(), scheduleOffer = null, scheduleOffered = emptySet()) }
+            FakeWorld.youtubeSearches = 5
+            launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
+            waitText("Road Trip")
+            clickDesc(s(R.string.run_now))
+            waitText(s(R.string.schedule_offer_body_resume, "Road Trip"), 30_000)
+            waitText(s(R.string.resume_pill))
+            assertEquals(5, FakeWorld.playlist("youtube", "Road Trip")!!.tracks.size)
+            snapshot("resume-live-$lang")
+            // The rest, by hand: the copy is done, and the offer says so.
+            FakeWorld.youtubeSearches = 100
+            clickDesc(s(R.string.run_now))
+            waitText(s(R.string.schedule_offer_body, "Road Trip"), 30_000)
+            waitGone(s(R.string.resume_stop))
+            assertEquals(8, FakeWorld.playlist("youtube", "Road Trip")!!.tracks.size)
         }
     }
 
@@ -90,7 +111,7 @@ class DailyResumeFlowTest : FlowTest() {
             setLocale(lang)
             seed(report())
             Scheduler.applyAll(app)
-            launch(tabIntent(MainActivity.TAB_SYNCS))
+            launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
             waitText(s(R.string.resume_on))
             assertEquals(emptyList<WorkInfo>(), waiting())
             snapshot("resume-old-report-$lang")
