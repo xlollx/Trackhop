@@ -29,7 +29,9 @@ class EngineTest {
     }
     private class Kept : Secrets {
         val all = HashMap<String, String>()
-        override fun read(name: String) = all[name]
+        /** A Keychain that answers with an error instead of "nothing there". */
+        var broken = false
+        override fun read(name: String) = if (broken) throw java.io.IOException("Keychain: read failed (-34018)") else all[name]
         override fun write(name: String, text: String) { all[name] = text }
         override fun delete(name: String) { all.remove(name) }
         override fun names() = all.keys.toSet()
@@ -81,10 +83,6 @@ class EngineTest {
         assertEquals("done", later.syncs.single().last?.outcome)
         assertEquals(2, later.syncs.single().last?.notFound?.size)
         assertEquals("tester", later.servers.single().user)
-        // The Keychain lost (the app signed by someone else): the server is still listed, to sign in again.
-        val kept = phone.secrets.all.toMap(); phone.secrets.all.clear()
-        assertEquals(listOf(a to false), open(phone).state().servers.map { it.address to it.signedIn })
-        phone.secrets.all.putAll(kept)
         assertEquals("Road trip", later.files.single().id)
         assertTrue(!later.damaged)
         assertTrue(phone.dir.walkTopDown().filter { it.isFile }.none { "\"accessToken\"" in it.readText() }, "a password is on the disk")
@@ -158,5 +156,38 @@ class EngineTest {
         again.start(id)
         assertEquals("done", again.ended(id).last?.outcome)
         assertEquals("done", open(phone).state().syncs.single().last?.outcome)
+    }
+
+    /** The Keychain belongs to who signed the app: signed by another Apple ID, the app finds its files and not its passwords. */
+    @Test fun aLostPasswordIsAskedForAgainAndTheSyncsStay() = runBlocking {
+        for (broken in listOf(false, true)) {
+            val phone = Phone("lost")
+            val before = open(phone)
+            assertNull(before.server(a))
+            val (l, _) = before.pasted("One", "Radiohead - No Surprises")
+            val name = "Lost ${java.lang.System.currentTimeMillis()}"
+            val id = before.createSync(null, l!!.id, l.id, "subsonic", null, name)
+            before.start(id); before.ended(id); before.flush()
+
+            phone.secrets.all.clear(); phone.secrets.broken = broken
+            val e = open(phone)
+            val server = e.state().servers.single()
+            assertEquals(listOf(a, "tester", false), listOf(server.address, server.user, server.signedIn))
+            assertEquals("subsonic", e.state().syncs.single().signIn?.id)
+            assertEquals("done", e.state().syncs.single().last?.outcome)
+            // Run all the same: it says so, and nothing is lost.
+            e.start(id)
+            assertEquals("failed", e.ended(id).last?.outcome)
+            assertTrue(CompletableDeferred<String?>().also { d -> e.playlists("subsonic") { _, err -> d.complete(err) } }.await() != null)
+
+            phone.secrets.broken = false
+            assertNull(e.server(server.address, id = server.id))
+            assertEquals(1, e.state().servers.size)
+            assertNull(e.state().syncs.single().signIn)
+            e.start(id)
+            val r = e.ended(id).last!!
+            assertEquals("done" to 0, r.outcome to r.added, r.error)
+            assertEquals(1, e.lists("subsonic").single { it.name == name }.songs)
+        }
     }
 }

@@ -35,13 +35,16 @@ tests() { # <name> <what xcodebuild does> <more of its options…>
 }
 END=0
 rm -rf "$OUT"/*.xcresult
-tests ui test -skip-testing:TrackhopUITests/TrackhopUITests/test5Looks
+tests ui test -skip-testing:TrackhopUITests/TrackhopUITests/test5Looks -skip-testing:TrackhopUITests/TrackhopUITests/test6PasswordLost
 # The looks, set as a person sets them: in the simulator's own settings.
 xcrun simctl ui "$PHONE" appearance dark
 TEST_RUNNER_LOOK=dark tests dark test-without-building -only-testing:TrackhopUITests/TrackhopUITests/test5Looks
 xcrun simctl ui "$PHONE" appearance light
 xcrun simctl ui "$PHONE" content_size accessibility-extra-extra-extra-large
 TEST_RUNNER_LOOK=large tests large test-without-building -only-testing:TrackhopUITests/TrackhopUITests/test5Looks
+xcrun simctl ui "$PHONE" content_size large
+xcrun simctl keychain "$PHONE" reset
+TEST_RUNNER_LOST=1 tests lost test-without-building -only-testing:TrackhopUITests/TrackhopUITests/test6PasswordLost
 # The app's own log, from its folder: what the engine did.
 APP=$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.alpha data 2>/dev/null || true)
 [ -n "$APP" ] && cp "$APP/Library/Application Support/Trackhop/log.txt" "$OUT/app-log.txt" 2>/dev/null || true

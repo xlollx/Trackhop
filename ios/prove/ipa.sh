@@ -24,6 +24,9 @@ for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOS
 [ "$(lipo -archs "$P/Trackhop")" = arm64 ]
 [ -s "$P/engine-texts.json" ] && [ -f "$P/Assets.car" ]
 [ ! -e "$P/_CodeSignature" ] && [ ! -e "$P/embedded.mobileprovision" ]
+# SideStore has to be able to sign it: tried on a copy, with nobody's signature.
+rm -rf build/signed && mkdir build/signed && cp -R "$P" build/signed/ && codesign --force --sign - build/signed/Trackhop.app && codesign --verify --strict --verbose=2 build/signed/Trackhop.app
+rm -rf build/signed
 # Nothing of the machine that built it.
 if strings "$P/Trackhop" | grep -m3 "/Users/"; then echo "(paths of the build machine are in the program)"; fi
 ls -l "$OUT/Trackhop-alpha-unsigned.ipa" "$P/Trackhop"

@@ -63,6 +63,7 @@
 "sync.fromTo" = "%1$@ → %2$@";
 "sync.never" = "Not run yet";
 "sync.now" = "Sync now";
+"sync.signIn" = "The password of %1$@ is no longer on this iPhone. Sign in again to go on: the sync is as you left it.";
 "sync.delete" = "Delete this sync";
 "sync.delete.ask" = "The playlist on the server stays as it is.";
 

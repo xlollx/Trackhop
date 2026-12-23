@@ -156,6 +156,23 @@ final class TrackhopUITests: XCTestCase {
         shot("\(kind)-7-landscape")
     }
 
+    /// Run by the workflow after it has emptied the Keychain, as for an app signed by another Apple ID.
+    func test6PasswordLost() {
+        guard ProcessInfo.processInfo.environment["LOST"] != nil else { return }
+        app.launch()
+        XCTAssert(element("sync.Road trip").waitForExistence(timeout: 30))
+        shot("40-password-lost")
+        tap("sync.Road trip")
+        tap("signInAgain")
+        type("tester", in: "password")
+        shot("41-sign-in-again")
+        app.typeText("\n")
+        XCTAssert(element("syncNow").waitForExistence(timeout: 20))
+        tap("syncNow")
+        result("Done. Songs added: 0, not found: 2")
+        shot("42-signed-in-again")
+    }
+
     // ------------------------------------------------------------------
 
     /// Scrolls, from a point no keyboard covers.

@@ -18,8 +18,8 @@ class FileRow(val id: String, val songs: Int)
 
 class PlaylistRow(val id: String, val name: String, val songs: Int, val mine: Boolean)
 
-/** A saved sync. [listId]: the imported list it reads, if it reads one; [run]: while it runs; [last]: how it ended the last time, null when it never ran. */
-class SyncRow(val id: String, val name: String, val from: String, val to: String, val listId: String?, val run: RunView?, val last: ResultView?)
+/** A saved sync. [listId]: the imported list it reads, if it reads one; [run]: while it runs; [last]: how it ended the last time, null when it never ran; [signIn]: the server whose password is asked for again before it can run. */
+class SyncRow(val id: String, val name: String, val from: String, val to: String, val listId: String?, val signIn: ServerRow?, val run: RunView?, val last: ResultView?)
 
 /**
  * Where a run is. [step]: one of the engine's steps in small letters ("matching", "adding"...), "starting" before the

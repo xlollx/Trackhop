@@ -78,10 +78,11 @@ class Engine internal constructor(dataDir: File, secrets: Secrets, texts: Map<St
         // What runs, first: a run that ends in between is drawn as still running, never as ended with the result before.
         val running = SyncState.running.value
         val data = env.store.data
+        val servers = servers()
         return AppState(
-            servers(),
+            servers,
             runCatching { LocalFilesProvider.entries(env) }.getOrDefault(emptyList()).sortedBy { it.name.lowercase() }.map { FileRow(it.id, it.trackCount) },
-            data.syncs.map { row(it, data, running) },
+            data.syncs.map { row(it, data, running, servers) },
             env.store.notice.value?.damaged == true,
         )
     }
@@ -99,19 +100,20 @@ class Engine internal constructor(dataDir: File, secrets: Secrets, texts: Map<St
         }
     }
 
-    private fun sideName(id: String, playlist: String): String =
-        if (id == LocalFilesProvider.id) playlist else "$playlist · ${servers().firstOrNull { it.id == id }?.name ?: "?"}"
+    private fun sideName(id: String, playlist: String, servers: List<ServerRow>): String =
+        if (id == LocalFilesProvider.id) playlist else "$playlist · ${servers.firstOrNull { it.id == id }?.name ?: "?"}"
 
-    private fun row(job: SyncJob, data: StoreData, running: Map<String, Progress?>): SyncRow {
+    private fun row(job: SyncJob, data: StoreData, running: Map<String, Progress?>, servers: List<ServerRow>): SyncRow {
         val run = if (job.id !in running) null else running[job.id].let { p ->
             RunView(p?.step?.name?.lowercase() ?: "starting", p?.done ?: 0, p?.total ?: 0, p?.label.orEmpty(), job.id in SyncState.stopping.value)
         }
         val report = data.reports.firstOrNull { it.jobId == job.id }
         val cut = run == null && !marks[job.id].isNullOrEmpty()
         return SyncRow(
-            job.id, job.name.ifBlank { job.target.playlistName }, sideName(job.source.provider, job.source.playlistName),
-            sideName(job.target.provider, job.target.playlistName),
-            job.source.playlistId.takeIf { job.source.provider == LocalFilesProvider.id }, run, if (report == null && !cut) null else result(report, cut, marks[job.id]?.toLongOrNull() ?: 0),
+            job.id, job.name.ifBlank { job.target.playlistName }, sideName(job.source.provider, job.source.playlistName, servers),
+            sideName(job.target.provider, job.target.playlistName, servers),
+            job.source.playlistId.takeIf { job.source.provider == LocalFilesProvider.id },
+            servers.firstOrNull { !it.signedIn && (it.id == job.source.provider || it.id == job.target.provider) }, run, if (report == null && !cut) null else result(report, cut, marks[job.id]?.toLongOrNull() ?: 0),
         )
     }
 

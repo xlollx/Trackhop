@@ -149,6 +149,8 @@ struct SyncLine: View {
             Text(L("sync.fromTo", sync.from, sync.to)).font(.subheadline).foregroundColor(.secondary)
             if let run = sync.run {
                 HStack { ProgressView(); Text(run.stopping ? L("run.stopping") : L("run." + run.step)) }.font(.subheadline)
+            } else if sync.signIn != nil {
+                Text(L("server.signInAgain")).font(.subheadline).foregroundColor(.red)
             } else if let last = sync.last {
                 Text(last.short).font(.subheadline).foregroundColor(last.outcome == "failed" ? .red : .primary)
             } else {

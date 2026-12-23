@@ -7,6 +7,9 @@ struct SyncView: View {
     @EnvironmentObject private var model: Model
     @Environment(\.dismiss) private var dismiss
     @State private var asking = false
+    @State private var signingIn: Server?
+
+    private struct Server: Identifiable { let id: String; let row: ServerRow }
 
     var body: some View {
         List {
@@ -16,7 +19,10 @@ struct SyncView: View {
                     Fact(L("new.to"), sync.to)
                 }
                 Section {
-                    if let run = sync.run { RunLine(run: run, stop: { model.engine.stop(id: id) }) } else {
+                    if let run = sync.run { RunLine(run: run, stop: { model.engine.stop(id: id) }) } else if let server = sync.signIn {
+                        Text(L("sync.signIn", server.name)).foregroundColor(.red)
+                        Button(L("server.again")) { signingIn = Server(id: server.id, row: server) }.accessibilityIdentifier("signInAgain")
+                    } else {
                         Button { model.engine.start(id: id) } label: { Label(L("sync.now"), systemImage: "arrow.triangle.2.circlepath") }
                             .accessibilityIdentifier("syncNow")
                     }
@@ -29,6 +35,9 @@ struct SyncView: View {
                         }
                 }
             }
+        }
+        .sheet(item: $signingIn) { server in
+            NavigationView { ServerForm(server: server.row) }.navigationViewStyle(.stack).environmentObject(model)
         }
         .navigationTitle(model.state.syncs.first { $0.id == id }?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
