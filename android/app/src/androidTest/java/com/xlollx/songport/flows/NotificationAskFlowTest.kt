@@ -18,8 +18,8 @@ import org.junit.runner.RunWith
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Notifications are asked for after the first run that went well, with a line that says why, not at "Sync now"; turning
- * a schedule on still asks at once. The phone here says that they are off: the real permission cannot be taken back
+ * Notifications are asked for after a run that went well, with a line that says why, not at "Sync now", and never
+ * together with "Keep it up to date on its own?"; turning a schedule on asks at once. The phone here says that they are off: the real permission cannot be taken back
  * without Android ending the test, so Android's own question is counted, not shown.
  */
 @RunWith(AndroidJUnit4::class)
@@ -58,6 +58,19 @@ class NotificationAskFlowTest : FlowTest() {
 
     private fun waitQuestion() = waitText(s(R.string.notif_ask_why))
 
+    private fun waitCard() = waitText(s(R.string.schedule_offer_title))
+
+    /** The first good run brings "Keep it up to date on its own?" alone; No thanks there, and the question comes with the next one. */
+    private fun runPastTheCard() {
+        run()
+        waitCard()
+        noQuestion("one question at a time: the card first")
+        click(s(R.string.schedule_offer_no))
+        waitGone(s(R.string.schedule_offer_title))
+        noQuestion("not right after a No")
+        run()
+    }
+
     /** Long enough for the question to have come, were it due. */
     private fun noQuestion(why: String) {
         Thread.sleep(4_000)
@@ -66,10 +79,10 @@ class NotificationAskFlowTest : FlowTest() {
     }
 
     @Test
-    fun theFirstGoodRunAsksWithTheReasonAndOnlyOnce() {
+    fun aGoodRunAsksWithTheReasonAndOnlyOnce() {
         open()
         noQuestion("nothing has run")
-        run()
+        runPastTheCard()
         assertEquals("Sync now itself asks nothing", 0, asked.get())
         waitQuestion()
         clickInDialog(s(R.string.bell_turn_on))
@@ -81,13 +94,41 @@ class NotificationAskFlowTest : FlowTest() {
     }
 
     @Test
+    fun aScheduleTurnedOnFromTheCardAsksAndroidAndOursNeverShows() {
+        open()
+        run()
+        waitCard()
+        noQuestion("the card first")
+        click(s(R.string.alerts_daily))
+        waitFor("Android's question, directly") { asked.get() == 1 }
+        waitFor("the schedule set") { com.xlollx.songport.sync.Timing.scheduled(store.job("job-1")!!) }
+        waitGone(s(R.string.schedule_offer_title))
+        noQuestion("Android's own was enough")
+        run()
+        noQuestion("nor after the next run")
+        assertEquals(1, asked.get())
+    }
+
+    @Test
+    fun theCardLeftUnansweredGivesWayAtTheNextRun() {
+        open()
+        run()
+        waitCard()
+        noQuestion("the card first")
+        run()
+        waitQuestion()
+        assertFalse("never both", exists(s(R.string.schedule_offer_title)))
+        assertEquals(0, asked.get())
+    }
+
+    @Test
     fun aRunThatFailedDoesNotAskTheNextGoodOneDoes() {
         FakeWorld.connected -= "deezer"
         open()
         run(good = false)
         noQuestion("a failure is not the moment")
         FakeWorld.connected += "deezer"
-        run()
+        runPastTheCard()
         waitQuestion()
         assertEquals(0, asked.get())
     }
@@ -95,7 +136,7 @@ class NotificationAskFlowTest : FlowTest() {
     @Test
     fun notNowIsKeptAndAScheduleStillAsks() {
         open()
-        run()
+        runPastTheCard()
         waitQuestion()
         clickInDialog(s(R.string.support_prompt_later))
         waitGone(s(R.string.notif_ask_why))
@@ -115,7 +156,7 @@ class NotificationAskFlowTest : FlowTest() {
     fun whoRanSyncsBeforeTheUpdateOrAnsweredNoIsNotAsked() {
         // Runs on record and nothing kept about the question: the version before asked at the first of them.
         open()
-        run()
+        runPastTheCard()
         waitQuestion()
         NotificationAsk.forget(app)
         open()
@@ -125,6 +166,7 @@ class NotificationAskFlowTest : FlowTest() {
         NotificationAsk.forget(app)
         NotificationAsk.refused = { true }
         open()
+        run()
         run()
         noQuestion("answered No")
         assertEquals(0, asked.get())
@@ -138,7 +180,7 @@ class NotificationAskFlowTest : FlowTest() {
             NotificationAsk.forget(app)
             setLocale(lang)
             open()
-            run()
+            runPastTheCard()
             waitQuestion()
             Thread.sleep(1_000)
             snapshot("notifications-$lang")

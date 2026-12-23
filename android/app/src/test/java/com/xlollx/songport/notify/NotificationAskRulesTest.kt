@@ -36,6 +36,24 @@ class NotificationAskRulesTest {
         assertFalse("switched off in the app", due(ran(report(), on = false)))
     }
 
+    @Test fun neverTogetherWithTheOfferOfASchedule() {
+        fun run(id: String) = report().copy(id = id)
+        val job = SyncJob("j", "Road Trip", PlaylistRef("spotify", "a", "A"), PlaylistRef("deezer", "b", "B"), lastReportId = "1")
+        val first = ScheduleOffer.after(StoreData(jobs = listOf(job), reports = listOf(run("1"))), run("1"), byHand = true)
+        assertTrue("the card is there", ScheduleOffer.open(first) != null)
+        assertFalse("the card first", due(first))
+        val no = ScheduleOffer.answered(first, "j")
+        assertFalse("a No is not followed at once", due(no))
+        assertFalse("nor after a failure", due(no.copy(reports = listOf(report(ok = false).copy(id = "2")) + no.reports)))
+        assertTrue("the next good run", due(no.copy(reports = listOf(run("2")) + no.reports)))
+        // Never answered: the sync's next run takes the card away.
+        val ignored = first.copy(jobs = listOf(job.copy(lastReportId = "2")), reports = listOf(run("2")) + first.reports)
+        assertTrue(due(ScheduleOffer.after(ignored, run("2"), byHand = true)))
+        // An older good run of another sync does not bring it out right after the No.
+        assertFalse(due(no.copy(reports = no.reports + run("0").copy(jobId = "other"))))
+        assertFalse("another card is asking something", NotificationAskRules.afterRun(ran(report()), allowed = false, refused = false, done = false, otherCard = true))
+    }
+
     @Test fun anUpdateDoesNotAskWhoWasAskedByTheVersionBefore() {
         val job = SyncJob("j", "Road Trip", PlaylistRef("spotify", "a", "A"), PlaylistRef("deezer", "b", "B"))
         assertFalse("a fresh install", NotificationAskRules.askedByOlder(StoreData()))

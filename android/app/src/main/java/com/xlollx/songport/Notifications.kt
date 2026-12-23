@@ -21,7 +21,7 @@ import com.xlollx.songport.notify.NotifyHistory
 /**
  * Notifications are asked for when they are first needed, not on first start and not at the first "Sync now":
  * at once when something that runs by itself is turned on (a schedule, the alerts), which the scheduler says
- * through [onUse]; else after the first run that went well, with a line that says why ([afterRunDue], shown by
+ * through [onUse]; else after a run that went well, never beside another question, with a line that says why ([afterRunDue], shown by
  * MainActivity). Who has answered Android's question is not asked again. The rules: notify/NotificationAskRules.
  *
  * The visible activity registers the request here.
@@ -55,6 +55,7 @@ object NotificationAsk {
     /** Whether the question after a good run is to be shown now. [activity]: Android tells only an activity whether it was refused. */
     fun afterRunDue(activity: Context, data: com.xlollx.songport.data.StoreData): Boolean = NotificationAskRules.afterRun(
         data, allowed = allowed(activity), refused = refused(activity), done = asked || prefs(activity).getBoolean(AFTER_RUN, false),
+        otherCard = com.xlollx.songport.data.Store.get(activity).let { com.xlollx.songport.sync.SupportPrompt.pending(it) != null || com.xlollx.songport.sync.SupportPrompt.nudge(it) },
     )
 
     /** The question after a good run was answered: "Turn on" goes on to Android's own. Either way it does not come back. */
