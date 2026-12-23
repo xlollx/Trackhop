@@ -317,15 +317,15 @@ class MultiSyncWebTest {
         waitRun(g.id)
     }
 
-    private fun waitUntil(what: String, cond: () -> Boolean) {
+    private fun waitUntil(what: String, seen: () -> String = { "" }, cond: () -> Boolean) {
         val until = System.currentTimeMillis() + 15_000
-        while (!cond()) { assertTrue("waited for: $what", System.currentTimeMillis() < until); Thread.sleep(20) }
+        while (!cond()) { assertTrue("waited for: $what ${seen()}", System.currentTimeMillis() < until); Thread.sleep(20) }
     }
 
     /** Several targets at work at once: the pages and the API say all of them, another sync finds its place, and Stop reaches each. */
     @Test fun targetsRunSideBySideAndEverythingSaysSo() {
         val g = createFromForm()
-        fd.lists["dmix"] = ArrayList(); fd.lists["alone"] = ArrayList()
+        fd.lists["dmix"] = ArrayList(); fc.lists["alone"] = ArrayList()
         post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact")
         val down = members().associate { it.playlist.provider to it.down.id }
         val gate = java.util.concurrent.CountDownLatch(1)
@@ -338,15 +338,15 @@ class MultiSyncWebTest {
             assertEquals(page, 2, Regex("data-phase=\"now\"").findAll(page).count())
             assertTrue(page, page.contains("Syncing FB, FD · 3 of 4"))
             assertEquals(listOf("now", "done", "now"), api("GET", "multi/${g.id}").obj()["targets"]!!.jsonArray.map { it.jsonObject["phase"]!!.jsonPrimitive.content })
-            // A sync by itself has its place at once: the group holds one, whatever it runs.
-            env.store.upsertJob(SyncJob("classic", "Classic", PlaylistRef("fa", "mix", "mix"), PlaylistRef("fd", "alone", "alone")))
+            // A sync by itself (to a service that answers: the copy made before it reads the whole of it) has its place at once: the group holds one, whatever it runs.
+            env.store.upsertJob(SyncJob("classic", "Classic", PlaylistRef("fa", "mix", "mix"), PlaylistRef("fc", "alone", "alone")))
             runner.start(env.store.job("classic")!!)
-            waitUntil("the classic sync through") { fd.titles("alone") == (1..11).toList() }
+            waitUntil("the classic sync through", { "${fc.titles("alone")}, ${env.store.data.reports.firstOrNull { it.jobId == "classic" }}" }) { fc.titles("alone") == (1..11).toList() }
             assertTrue(runner.isGroupRunning(g.id))
             assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
+            assertEquals("the stop reaches both", setOf(down["fb"], down["fd"]), SyncState.stopping.value)
         } finally { gate.countDown() }
         waitRun(g.id)
-        for (id in listOf(down["fb"], down["fd"])) assertEquals("both stopped", "sync_stopped", env.store.data.reports.first { it.jobId == id }.error)
     }
 
     /** Two multi syncs asked at once, on the same services: both end, whole. */
