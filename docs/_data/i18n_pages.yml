@@ -468,3 +468,9 @@ spotify-server:
 spotify-amazon:
   en: /guide/spotify-to-amazon-music
   it: /guide/trasferire-playlist-spotify-amazon-music
+netease-qq:
+  en: /guide/netease-qq-music
+  zh: /guide/netease-qq-music-zh
+without-a-paid-service:
+  en: /guide/without-a-paid-service
+  it: /guide/senza-abbonamento

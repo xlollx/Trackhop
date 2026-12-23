@@ -1,0 +1,144 @@
+"""What search engines and assistants read of trackhop.org, checked on the built site as it is served (no script run):
+
+    jekyll build -s docs -d <folder> && SITE=<folder> python3 -m unittest scripts/tests/test_site.py
+
+Without SITE the pages' tests are skipped. The links themselves are scripts/site_links.py's.
+"""
+import collections
+import json
+import os
+import re
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+
+SITE = os.environ.get("SITE", "")
+HOST = "https://trackhop.org"
+# Reached from the app's licences page, not from the site.
+NOT_LINKED = {"/ai-artists-sources"}
+# https://developers.google.com/search/docs/appearance/structured-data/software-app
+APP_CATEGORIES = {"GameApplication", "MultimediaApplication", "UtilitiesApplication", "EntertainmentApplication"}
+
+
+class Page(HTMLParser):
+    def __init__(self, text):
+        super().__init__()
+        self.lang, self.titles, self.h1 = "en", [], 0
+        self.meta, self.links, self.main_links = collections.defaultdict(list), set(), set()
+        self.canonical, self.alternates, self.images, self.ld = [], {}, [], []
+        self._text, self._main = None, False
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "html":
+            self.lang = a.get("lang") or "en"
+        elif tag == "main":
+            self._main = True
+        elif tag == "h1":
+            self.h1 += 1
+        elif tag == "meta" and a.get("name"):
+            self.meta[a["name"]].append(a.get("content") or "")
+        elif tag == "link" and a.get("rel") == "canonical":
+            self.canonical.append(a["href"])
+        elif tag == "link" and a.get("hreflang"):
+            self.alternates[a["hreflang"]] = a["href"]
+        elif tag == "a" and a.get("href"):
+            self.links.add(a["href"])
+            if self._main:
+                self.main_links.add(a["href"])
+        elif tag == "img":
+            self.images.append(a)
+        elif tag == "title" and not self.titles or tag == "script" and a.get("type") == "application/ld+json":
+            self._text = []
+
+    def handle_data(self, data):
+        if self._text is not None:
+            self._text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "main":
+            self._main = False
+        if self._text is not None and tag in ("title", "script"):
+            (self.titles if tag == "title" else self.ld).append("".join(self._text).strip())
+            self._text = None
+
+
+@unittest.skipUnless(SITE, "SITE is not set: no built site to read")
+class Site(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = {}
+        for f in sorted(Path(SITE).rglob("*.html")):
+            url = "/" + f.relative_to(SITE).as_posix()[:-len(".html")]
+            cls.pages[url[:-len("index")] if url.endswith("/index") else url] = Page(f.read_text(encoding="utf-8"))
+        cls.sitemap = [u[len(HOST):] for u in re.findall(r"<loc>([^<]*)</loc>", (Path(SITE) / "sitemap.xml").read_text(encoding="utf-8"))]
+        cls.indexed = {u: cls.pages[u] for u in cls.sitemap if u in cls.pages}
+
+    def none(self, bad):
+        self.assertEqual([], sorted(bad))
+
+    def path(self, page, link):
+        u = urlsplit(urljoin(HOST + page, link))
+        return u.path if u.netloc == "trackhop.org" else None
+
+    def test_the_sitemap_has_the_pages_for_a_search_and_nothing_else(self):
+        self.assertEqual(len(self.sitemap), len(set(self.sitemap)))
+        meant = {u for u, p in self.pages.items() if p.canonical == [HOST + u] and "noindex" not in "".join(p.meta["robots"])}
+        self.assertEqual(sorted(meant), sorted(self.sitemap))
+
+    def test_each_page_has_one_title_description_and_h1_of_its_own(self):
+        self.none(u for u, p in self.indexed.items() if len(p.titles) != 1 or len(p.meta["description"]) != 1 or p.h1 != 1)
+        for name, text in (("title", lambda p: p.titles[0]), ("description", lambda p: p.meta["description"][0])):
+            same = collections.defaultdict(list)
+            for u, p in self.indexed.items():
+                same[text(p)].append(u)
+            self.none(us for t, us in same.items() if len(us) > 1 or not t)
+
+    def test_the_translations_of_a_page_name_each_other(self):
+        bad = []
+        for u, p in self.indexed.items():
+            alts = p.alternates
+            if not alts:
+                if p.lang != "en":
+                    bad.append(f"{u}: {p.lang}, in no group of _data/i18n_pages.yml")
+                continue
+            if HOST + u not in alts.values() or alts.get("x-default") != alts.get("en") or ("pt-BR" in alts) != ("pt" in alts):
+                bad.append(f"{u}: itself, x-default or pt missing")
+            for lang, href in alts.items():
+                other = self.pages.get(href[len(HOST):])
+                if other is None or other.alternates != alts:
+                    bad.append(f"{u}: {href} does not name it back")
+                elif lang not in ("x-default", "pt") and other.lang != lang:
+                    bad.append(f"{u}: {href} is {other.lang}, not {lang}: `lang` in its front matter")
+        self.none(bad)
+
+    def test_every_page_is_linked_from_another_one_without_script(self):
+        linked = {self.path(u, x) for u, p in self.pages.items() for x in p.links if self.path(u, x) != u}
+        self.none(set(self.indexed) - linked - NOT_LINKED)
+
+    def test_a_translated_page_links_to_its_own_language(self):
+        bad = []
+        for u, p in self.indexed.items():
+            if p.lang == "en":
+                continue
+            for x in p.main_links:
+                target = self.pages.get(self.path(u, x))
+                own = target and target.lang == "en" and target.alternates.get(p.lang)
+                # Its own English original, a paragraph of a page (#…) and the release notes (always English) are meant.
+                if own and own != HOST + u and "#" not in x and not u.endswith("/whats-new"):
+                    bad.append(f"{u}: {x}, there is {own}")
+        self.none(bad)
+
+    def test_the_structured_data_is_json_and_claims_nothing_we_do_not_have(self):
+        for u, p in self.pages.items():
+            for text in p.ld:
+                data = json.loads(text)
+                self.assertFalse({"aggregateRating", "review"} & set(data), u)
+                if data["@type"] in ("SoftwareApplication", "WebApplication"):
+                    self.assertIn(data["applicationCategory"], APP_CATEGORIES, u)
+
+
+if __name__ == "__main__":
+    unittest.main()
