@@ -51,6 +51,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class FirstRunPlayFlowTest : FlowTest() {
+    override val drawnAsInTheApp = true
+
     override val connectedAtStart = emptyList<String>()
 
     /** What a fresh install has: every default. */

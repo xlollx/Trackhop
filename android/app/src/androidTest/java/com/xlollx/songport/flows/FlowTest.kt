@@ -135,8 +135,17 @@ abstract class FlowTest {
 
     protected fun shareIntent(text: String): Intent = mainIntent().setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
 
+    /**
+     * [launch] draws the screen as in the app ([launchAsInTheApp]): on in the flows that open "Which service?",
+     * whose services are read off the main thread ("Search 0 services" stayed on screen once). Not for a flow
+     * that drags or holds a finger down: those gestures count on the Compose rule's own clock.
+     */
+    protected open val drawnAsInTheApp: Boolean = false
+
     /** Starts [intent] and waits for a new MainActivity to be resumed and drawn. */
-    protected fun launch(intent: Intent = mainIntent()): MainActivity {
+    protected fun launch(intent: Intent = mainIntent()): MainActivity = if (drawnAsInTheApp) launchAsInTheApp(intent) else launchNow(intent)
+
+    private fun launchNow(intent: Intent): MainActivity {
         store.updateSettings { it.copy(appOpens = 0) }
         val before = resumed()
         val t0 = System.currentTimeMillis()
@@ -156,7 +165,7 @@ abstract class FlowTest {
      */
     @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
     protected fun launchAsInTheApp(intent: Intent): MainActivity =
-        androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { launch(intent) }
+        androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { launchNow(intent) }
 
     protected fun waitForNewMain(before: Activity?, ms: Long = 30_000): MainActivity {
         val end = System.currentTimeMillis() + ms
