@@ -47,8 +47,8 @@ Com uma chave do Google, o Trackhop lê suas **playlists e músicas curtidas**. 
    Spotify.
 5. Abra **Revisar**: ali estão, com sugestões, as músicas que o Spotify não tem e aquelas de que o Trackhop não tinha certeza. Sua escolha fica guardada.
 
-*Transferir várias playlists* fica no app Android. No Desktop e no Docker, que são em inglês, abra o YouTube Music em *Playlists*, marque as playlists e clique em *Copy*. Para uma playlist
-só, crie uma sincronização: *Nova sincronização*, YouTube Music como origem, Spotify como destino e uma playlist nova. A **prévia** mostra o que vai ser adicionado antes de qualquer coisa ser
+*Transferir várias playlists* fica no app Android. No Desktop e no Docker, que são em inglês, abra o YouTube Music em *Playlists*, marque as playlists e clique em *Copy*; músicas curtidas, álbuns e
+artistas precisam de uma sincronização cada. Para uma playlist só, crie também uma sincronização: *Nova sincronização*, YouTube Music como origem, Spotify como destino e uma playlist nova. A **prévia** mostra o que vai ser adicionado antes de qualquer coisa ser
 gravada.
 
 Se alguém mandou para você o link de uma playlist do YouTube, não é preciso salvá-la antes: veja [YouTube to Spotify](youtube-to-spotify) (em inglês).

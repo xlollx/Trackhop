@@ -53,8 +53,8 @@ Mit einem Google-Schlüssel liest Trackhop deine **Playlists und Lieblingssongs*
    nicht sicher war. Deine Wahl wird gemerkt.
 
 *Viele Playlists übertragen* gibt es in der Android-App. In Desktop und Docker, deren Oberfläche englisch ist, öffnest du
-YouTube Music unter *Playlists*, hakst die Playlists an und klickst auf *Copy*. Für eine einzelne Playlist legst du einen
-Sync an: *Neuer Sync*, YouTube Music als Quelle, Spotify als Ziel und eine neue Playlist. Die **Vorschau** zeigt, was
+YouTube Music unter *Playlists*, hakst die Playlists an und klickst auf *Copy*; Lieblingssongs, Alben und
+Künstler brauchen je einen eigenen Sync. Auch für eine einzelne Playlist legst du einen Sync an: *Neuer Sync*, YouTube Music als Quelle, Spotify als Ziel und eine neue Playlist. Die **Vorschau** zeigt, was
 hinzugefügt wird, bevor etwas geschrieben wird.
 
 Hat dir jemand den Link zu einer YouTube-Playlist geschickt, musst du sie nicht erst speichern: siehe

@@ -52,7 +52,8 @@ guardados y los artistas que sigues**.
    Tu elección se recuerda.
 
 *Transferir muchas playlists* está en la app de Android. En Desktop y Docker, que están en inglés, abre YouTube Music en *Playlists*,
-marca las playlists y pulsa *Copy*. Para una sola playlist, crea una sincronización: *Nueva sincronización*, YouTube Music como origen,
+marca las playlists y pulsa *Copy*; las canciones que te gustan, los álbumes y los artistas necesitan una sincronización
+cada uno. Para una sola playlist, crea también una sincronización: *Nueva sincronización*, YouTube Music como origen,
 Spotify como destino y una playlist nueva. La **vista previa** enseña lo que se va a añadir antes de escribir nada.
 
 Si te han enviado el enlace de una playlist de YouTube, no hace falta guardarla antes: mira

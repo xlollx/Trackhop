@@ -51,7 +51,8 @@ suis**.
 5. Ouvre **Vérifier** : tu y trouves, avec des suggestions, les titres que Spotify n’a pas et ceux dont Trackhop n’était pas sûr. Ton choix est retenu.
 
 *Transférer plusieurs playlists* se trouve dans l’application Android. Sur Desktop et Docker, qui sont en anglais, ouvre YouTube Music dans *Playlists*,
-coche les playlists et clique sur *Copy*. Pour une seule playlist, crée une sync : *Nouvelle sync*, YouTube Music comme source, Spotify comme cible, et
+coche les playlists et clique sur *Copy* ; les titres likés, les albums et les artistes demandent une sync chacun. Pour une seule playlist, crée aussi une
+sync : *Nouvelle sync*, YouTube Music comme source, Spotify comme cible, et
 une nouvelle playlist. L’**aperçu** montre ce qui sera ajouté avant que quoi que ce soit ne soit écrit.
 
 Si quelqu’un t’a envoyé le lien d’une playlist YouTube, pas besoin de l’enregistrer d’abord : voir [YouTube to Spotify](youtube-to-spotify) (en anglais).

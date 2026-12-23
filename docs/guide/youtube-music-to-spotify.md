@@ -50,9 +50,10 @@ albums and the artists you follow**.
 5. Open the **review**: the songs Spotify doesn't have, or that Trackhop wasn't sure about, are there with
    suggestions. Your choice is remembered.
 
-*Transfer many playlists* is in the Android app. For a single playlist, and on Desktop and Docker, make a
-sync instead: *New sync*, YouTube Music as the source, Spotify as the target, and a new playlist. The **preview**
-shows what will be added before anything is written.
+*Transfer many playlists* is in the Android app. On Desktop and Docker, open YouTube Music in *Playlists*, tick
+the playlists and press *Copy*; liked songs, albums and artists need a sync each. For a single playlist, too, make
+a sync: *New sync*, YouTube Music as the source, Spotify as the target, and a new playlist. The **preview** shows
+what will be added before anything is written.
 
 If somebody sent you a link to a YouTube playlist, you don't need to save it first: see
 [YouTube to Spotify](youtube-to-spotify).

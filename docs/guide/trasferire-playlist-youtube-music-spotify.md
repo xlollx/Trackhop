@@ -52,9 +52,10 @@ salvati e gli artisti che segui**.
 5. Apri la **revisione**: lì trovi, con dei suggerimenti, i brani che Spotify non ha e quelli su cui Trackhop
    non era sicuro. La tua scelta viene ricordata.
 
-*Trasferisci molte playlist* è nell'app Android. Per una sola playlist, e su Desktop e Docker, crea invece una
-sync: *Nuova sync*, YouTube Music come origine, Spotify come destinazione e una nuova playlist. L'**anteprima**
-mostra che cosa verrà aggiunto prima di scrivere qualsiasi cosa.
+*Trasferisci molte playlist* è nell'app Android. Su Desktop e Docker, che sono in inglese, apri YouTube Music in
+*Playlists*, spunta le playlist e premi *Copy*; per brani preferiti, album e artisti serve una sync ciascuno.
+Anche per una sola playlist crea una sync: *Nuova sync*, YouTube Music come origine, Spotify come destinazione e
+una nuova playlist. L'**anteprima** mostra che cosa verrà aggiunto prima di scrivere qualsiasi cosa.
 
 Se ti hanno mandato il link di una playlist di YouTube, non serve salvarla prima: vedi
 [YouTube to Spotify](youtube-to-spotify) (in inglese).
