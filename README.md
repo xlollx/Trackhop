@@ -1024,3 +1024,4 @@ How Deezer (web) moves to a Family plan's profile (#82) follows the idea of
 - Scheduled syncs run on the phone: some manufacturers kill background apps. *Settings* has a button
   to exclude the app from battery optimisation.
 
+
