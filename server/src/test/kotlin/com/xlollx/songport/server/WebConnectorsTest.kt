@@ -378,9 +378,11 @@ class WebConnectorsTest {
             assertTrue(roleOf(GaanaWebServerProvider(), "5550001", env, owned = true).equal)
             // The same rule for every other: kept equal where the likes come counted or in one answer.
             assertEquals(Why.LIKES_NOT_COUNTED, roleOf(AudiomackWebServerProvider(), MusicProvider.LIKED_ID, env).noEqual)
-            for (p in listOf(SpotifyWebServerProvider(), DeezerWebServerProvider(), QobuzWebServerProvider(), AnghamiWebServerProvider(), LiveOneWebServerProvider())) {
+            for (p in listOf(SpotifyWebServerProvider(), DeezerWebServerProvider(), QobuzWebServerProvider(), AnghamiWebServerProvider())) {
                 assertEquals(p.id, null, roleOf(p, MusicProvider.LIKED_ID, env).noEqual)
             }
+            // LiveOne's presets come in one answer too, but it never removes one.
+            assertEquals(Why.CANNOT_REMOVE, roleOf(LiveOneWebServerProvider(), MusicProvider.LIKED_ID, env).noEqual)
         } finally { com.xlollx.songport.Features.build = was }
         assertTrue(seen.isEmpty())
     }

@@ -29,9 +29,11 @@ class GaanaLikesTest {
         Features.build = true
         try {
             assertEquals(Why.LIKES_NOT_COUNTED, roleOf(AudiomackBridgeProvider(), MusicProvider.LIKED_ID, env).noEqual)
-            for (p in listOf<MusicProvider>(SpotifyBridgeProvider(), DeezerBridgeProvider(), QobuzBridgeProvider(), AnghamiBridgeProvider(), SoundCloudBridgeProvider(), LiveOneBridgeProvider())) {
+            for (p in listOf<MusicProvider>(SpotifyBridgeProvider(), DeezerBridgeProvider(), QobuzBridgeProvider(), AnghamiBridgeProvider(), SoundCloudBridgeProvider())) {
                 assertEquals(p.id, null, roleOf(p, MusicProvider.LIKED_ID, env).noEqual)
             }
+            // LiveOne's presets come in one answer too, but it never removes one.
+            assertEquals(Why.CANNOT_REMOVE, roleOf(LiveOneBridgeProvider(), MusicProvider.LIKED_ID, env).noEqual)
         } finally { Features.build = was }
     }
 }
