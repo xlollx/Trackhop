@@ -20,8 +20,9 @@ class ReportHiddenNamesTest {
     @After fun tearDown() = Providers.install(emptyList())
 
     /** One sync for each of [names], in this order; [errors]: what the last run of a sync said. */
-    private fun build(names: List<String>, log: List<String>, errors: Map<String, String> = emptyMap(), hide: Boolean = true): ReportText.Built {
+    private fun build(names: List<String>, log: List<String>, errors: Map<String, String> = emptyMap(), hide: Boolean = true, vault: ContractEnv.() -> Unit = {}): ReportText.Built {
         val env = ContractEnv().apply {
+            vault()
             store.update { d ->
                 d.copy(
                     jobs = names.mapIndexed { i, n -> SyncJob("j$i", n, PlaylistRef("spotify", "5AbCdEfGhIjKlMnOp$i", n), PlaylistRef("deezer", "tgt$i-987654", n)) },
@@ -90,6 +91,44 @@ class ReportHiddenNamesTest {
         val b = ReportText.build(env, ReportText.Source("2.4.7", "Trackhop 2.4.7 (247)", "play", "Android 15", { listOf("2026-12-22 09:00:00 [spotify] Li signed in, 李四 too") }), now = now)
         assertTrue(b.text, b.text.endsWith("[spotify] Li signed in, [user] too"))
         assertEquals(listOf("Li"), b.points.map { b.text.substring(it) })
+    }
+
+    /** What an account and a server are called holds a sync's name: the whole of it goes, not the name out of its middle (N-2 of the check of the fixes). */
+    @Test fun aNameDoesNotCutAnAddressOrAnAccountInTwo() {
+        fun said(names: List<String>, vararg log: String): List<String> = build(names, log.toList()) {
+            tokens.set("navidrome", Tokens("a-password-9!", userName = "luca_verdi88", extra = mapOf("url" to "https://music.rossi.it")))
+            tokens.set("spotify", Tokens("BQDspotifyAccessTokenValue1234567890abcdefXYZ", userName = "Mario Rossi"))
+            tokens.set("deezer", Tokens("0123456789abcdef0123456789abcdef", userName = "Marta"))
+        }.text.substringAfter("\nLog:\n").lines().map { it.removePrefix("2026-12-22 09:00:00 [engine] ") }
+        // The three of the report.
+        assertEquals(listOf("GET [server]/rest/ping failed"), said(listOf("Rossi"), "GET https://music.rossi.it/rest/ping failed"))
+        assertEquals(listOf("signed in as [user]", "[user] is back"), said(listOf("Luca"), "signed in as luca_verdi88", "luca_verdi88 is back"))
+        assertEquals(listOf("[email] wrote"), said(listOf("example"), "luca.verdi@example.com wrote"))
+        assertEquals(listOf("[email] wrote", "[email], too"), said(listOf("Luca Verdi", "Gmail"), "luca.verdi@example.com wrote", "x@gmail.com, too"))
+        assertEquals(listOf("[user] is back, [sync 1]: done", "music [sync 1] on"), said(listOf("Rossi"), "Mario Rossi is back, Rossi: done", "music Rossi on"))
+        for (p in listOf("{\"password\": \"Rossi!verdi-99\"}", "password=Rossi!verdi-99", "password: Rossi!verdi-99", "{\"password\": \"Rossi verdi-99\"}"))
+            said(listOf("Rossi"), p).single().let { assertFalse("$p -> $it", "verdi" in it || "99" in it) }
+        // The other way round: an account's name inside a sync's name leaves nothing of the sync's.
+        assertEquals(listOf("[sync 1]: done", "[sync 1].m3u read", "[sync 1].m3u read", "[sync 1] read"),
+            said(listOf("Compleanno di Marta"), "Compleanno di Marta: done", "Compleanno_di_Marta.m3u read", "Compleanno%20di%20Marta.m3u read", "\u202ECompleanno di Marta read").map { it.removeSuffix(" [hidden characters]") })
+        // What was put in place of something is not a name.
+        assertEquals(listOf("[email] and Sync 2 at [server]"), said(listOf("email", "Sync 2", "server"), "a@b.it and Sync 2 at https://music.rossi.it"))
+    }
+
+    /** A name made of the log's own words is hidden where the log writes names, and as its owner wrote it (N-4). */
+    @Test fun aNameOfSeveralOrdinaryWordsTakesNoWordOfTheReport() {
+        assertEquals(listOf("[sync 1]: 3 songs added", "[sync 2]: Subsonic error 40: wrong user", "[sync 3]: sync failed"),
+            lines(listOf("Songs added", "error 40", "Sync failed"), "Songs added: 3 songs added", "error 40: Subsonic error 40: wrong user", "Sync failed: sync failed"))
+        assertEquals(listOf("copying [sync 1] to Deezer, my songs", "copying [sync 2]"), lines(listOf("My Songs", "Summer Hits"), "copying My Songs to Deezer, my songs", "copying Summer Hits"))
+        val b = build(listOf("Top 50"), listOf("reading Top 50 now"))
+        assertEquals(listOf("Top 50"), b.points.map { b.text.substring(it) })
+    }
+
+    @Test fun aNameCutShortOrWithOtherLettersIsTheSameName() {
+        for ((name, said) in listOf("Compleanno di Marta" to "Compleanno di Mar…", "Compleanno di Marta" to "Compleanno di…", "Compleanno di Marta" to "compleanno di mar...",
+            "Işık" to "IŞIK", "Işık" to "ISIK", "Straße 7b" to "STRASSE 7B", "ABC mix" to "ＡＢＣ mix", "ＡＢＣ mix" to "ABC mix", "Łódź nocą" to "Lodz noca"))
+            assertEquals("$name as $said", "copying [sync 1] now", line(name, "copying $said now"))
+        assertEquals("Compleanni di Mar… left", line("Compleanno di Marta", "Compleanni di Mar… left"))
     }
 
     @Test fun aServicesNameIsNotAName() {

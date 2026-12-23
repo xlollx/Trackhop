@@ -67,7 +67,7 @@ object ReportText {
         val since = now - SINCE_MS
         val private = PrivateData.of(env)
         val names = if (choice.hideNames) ReportNames(env, source.people(), songs = false, own = false) else null
-        val own = if (choice.hideNames) HiddenNames(env, private.people) else null
+        val own = if (choice.hideNames) HiddenNames(env, private.people + source.people(), private.servers) else null
         val d = env.store.data
         val ids = if (choice.hideNames) d.jobs.flatMap { listOfNotNull(it.source.playlistId, it.target.playlistId) }.filter { it.length >= 6 }.distinct() else emptyList()
         // Whole blocks: some of the rules read more than one line, and a needle is looked for once.
@@ -75,12 +75,15 @@ object ReportText {
             if (said.isEmpty()) return said
             val raw = said.map(HiddenNames::nfc)
             fun once(l: List<String>): List<String> {
-                // Names first, in what each line says: its time and its area are the log's own.
-                var t = l.joinToString("\n") { one -> own?.let { val at = START.find(one)?.value?.length ?: 0; one.substring(0, at) + it.hide(one.substring(at)) } ?: one }
+                // Names in what each line says: its time and its area are the log's own. Before the private data those that stand
+                // by themselves, after it the rest: a name inside an address would cut it in two, and nothing would know it.
+                fun named(one: String, first: Boolean): String = own?.let { val at = START.find(one)?.value?.length ?: 0; one.substring(0, at) + it.hide(one.substring(at), first) } ?: one
+                var t = l.joinToString("\n") { named(it, first = true) }
                 ids.forEach { t = t.replace(it, "[a playlist id]") }
                 val out = private.clean(names?.hide(t) ?: t).split('\n')
                 // A rule that joined two lines would shift every one after it: then each is cleaned by itself.
-                return if (out.size == l.size) out else l.map { one -> private.clean(names?.hide(one) ?: one).replace('\n', ' ') }
+                val clean = if (out.size == l.size) out else t.split('\n').map { one -> private.clean(names?.hide(one) ?: one).replace('\n', ' ') }
+                return clean.map { named(it, first = false) }
             }
             val whole = once(raw)
             // A hidden character inside a name or a host would keep it from being found: looked for without them too.

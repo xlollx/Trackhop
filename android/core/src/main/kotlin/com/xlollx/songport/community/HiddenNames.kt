@@ -1,5 +1,6 @@
 package com.xlollx.songport.community
 
+import com.xlollx.songport.data.Redact
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.platform.Env
 import java.text.Normalizer
@@ -10,13 +11,21 @@ import java.util.Locale
  * "Hide playlist names" is on: "[sync 3]" for a sync, by its place in the list, "[a playlist]" for the rest.
  *
  * A name is a run of words, compared without case, accents, or what stands between the words (`Compleanno_di_Marta`).
- * It is hidden wherever it is. One that is also an ordinary word ("Rock", "error"), a number, or one or two ASCII
+ * It is hidden wherever it is, one cut short ("Compleanno di Mar…") too. One that is also an ordinary word ("Rock", "error"),
+ * only of such words ("error 40"; "Summer Hits" is hidden where it is written just so), a number, or one or two ASCII
  * letters is hidden only where the log writes names ([place]); anywhere else it is left, and [left] says where,
  * for the page to show it as a point to look at. A service's own name is not a name. [people]: the accounts' names, of
  * which only those of one or two characters are looked for here, as "[user]" ([com.xlollx.songport.data.Redact] has the rest).
+ *
+ * A name can be part of an address or of an account's name ("Rossi" in `music.rossi.it`), and an account's name part of
+ * a sync's. So the cleaning of the private data stands between two reads: [hide] with `first` takes the names that stand
+ * by themselves, the one after it those that are left. [servers]: the user's own.
  */
-internal class HiddenNames(env: Env, people: Collection<String> = emptyList()) {
-    private class Name(val words: List<String>, val lead: String, val trail: String, val with: String, val common: Boolean)
+internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), servers: Collection<String> = emptyList()) {
+    private class Name(val words: List<String>, val lead: String, val trail: String, val with: String, val common: Boolean, /** Ordinary words, sure when written as here. */ val exact: String? = null)
+
+    private val people = people.map { it.trim() }.filter { it.length >= 3 && !Redact.common(it) }
+    private val known = this.people + servers.map { it.substringAfter("://").substringBefore('/').substringAfterLast('@') }.filter { it.length >= 3 }
 
     private val byWord = HashMap<String, MutableList<Name>>()
     /** Names looked for letter by letter, by their first character: those in a script without spaces between words, and those with no letter at all. */
@@ -39,8 +48,11 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList()) {
             val words = t.map { it.word }
             val letters = words.sumOf { it.length }
             val ascii = words.all { w -> w.all { it.code < 128 } }
-            val common = ascii && letters < 3 || words.all { w -> w.all(Char::isDigit) } || words.joinToString(" ").let { it in ORDINARY || it in PHRASES }
-            val name = Name(words, n.substring(0, t.first().from), n.substring(t.last().to), with, common)
+            val phrase = words.joinToString(" ") in PHRASES
+            val common = ascii && letters < 3 || phrase || words.all { w -> w in ORDINARY || w.all(Char::isDigit) }
+            // "Summer Hits" with its capitals is the name; "Top 50" and "Songs added" may be a sentence's start.
+            val exact = n.substring(t.first().from, t.last().to).takeIf { !phrase && t.count { w -> n[w.from].isUpperCase() } > 1 }
+            val name = Name(words, n.substring(0, t.first().from), n.substring(t.last().to), with, common, exact)
             byWord.getOrPut(words[0]) { ArrayList() } += name
             // Written in one piece, as a file's name may be.
             if (words.size > 1 && letters >= 8 && ascii) byWord.getOrPut(words.joinToString("")) { ArrayList() } += Name(listOf(words.joinToString("")), "", "", with, false)
@@ -56,11 +68,14 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList()) {
         literal.values.forEach { l -> l.sortByDescending { it.text.length } }
     }
 
-    /** [message]: what a line of the log says, after its time and tag; or an error's text. */
-    fun hide(message: String): String {
+    /** [message]: what a line of the log says, after its time and tag; or an error's text. [first]: before the private data is cleaned. */
+    fun hide(message: String, first: Boolean = false): String {
         val out = StringBuilder(message.length)
         var at = 0
-        for (m in matches(message)) if (m.sure) { out.append(message, at, m.from).append(m.with); at = m.to }
+        val sure = matches(message).filter { it.sure }
+        if (sure.isEmpty()) return message
+        val put = if ('[' in message) PLACED.findAll(message).map { it.range }.toList() else emptyList()
+        for (m in sure) if (put.none { m.from in it } && !(first && waits(message, m))) { out.append(message, at, m.from).append(m.with); at = m.to }
         return if (at == 0) message else out.append(message, at, message.length).toString()
     }
 
@@ -68,6 +83,27 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList()) {
     fun left(message: String): List<IntRange> {
         val put = PUT.findAll(message).map { it.range }.toList()
         return matches(message).filter { m -> !m.sure && put.none { m.from in it } }.map { it.from until it.to }
+    }
+
+    /** Whether [m] may be a piece of something private, which is to be found whole first. */
+    private fun waits(s: String, m: Match): Boolean {
+        if (('@' in s || "%40" in s) && MAIL.findAll(s).any { m.from in it.range }) return true
+        val length = m.to - m.from
+        for (k in known) {
+            if (k.length <= length) continue
+            var i = s.indexOf(k, maxOf(0, m.to - k.length), ignoreCase = true)
+            while (i in 0..m.from) { if (i + k.length >= m.to) return true; i = s.indexOf(k, i + 1, ignoreCase = true) }
+        }
+        val said = s.substring(m.from, m.to)
+        if (people.any { it.length < length && said.contains(it, ignoreCase = true) }) return false
+        return !free(s, m.from, m.to) || said.none(Char::isWhitespace) && CALLED.containsMatchIn(s.substring(maxOf(0, m.from - 14), m.from))
+    }
+
+    /** Whether what is [from] to [to] stands by itself: not in an address, a file's name, a key or a password. */
+    private fun free(s: String, from: Int, to: Int): Boolean {
+        val before = from == 0 || s[from - 1].let { it.isWhitespace() || it in OPEN || it == '(' }
+        fun ends(i: Int) = i >= s.length || s[i].let { it.isWhitespace() || it in CLOSE || it == ')' }
+        return before && (ends(to) || s[to] in ".,;:!?…" && ends(to + 1))
     }
 
     private class Match(val from: Int, val to: Int, val with: String, val sure: Boolean)
@@ -79,11 +115,13 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList()) {
         while (i < t.size) {
             var next = i + 1
             for (n in byWord[t[i].word].orEmpty()) {
+                val short = cutShort(s, t, i, n)
+                if (short != null) { found += short; while (next < t.size && t[next].from < short.to) next++; break }
                 if (i + n.words.size > t.size || !n.words.indices.all { k -> t[i + k].word == n.words[k] && (k == 0 || t[i + k].from - t[i + k - 1].to <= GAP) }) continue
                 val last = t[i + n.words.size - 1]
                 val from = if (n.lead.isNotEmpty() && s.startsWith(n.lead, t[i].from - n.lead.length)) t[i].from - n.lead.length else t[i].from
                 val to = if (n.trail.isNotEmpty() && s.startsWith(n.trail, last.to)) last.to + n.trail.length else last.to
-                found += Match(from, to, n.with, !n.common || place(s, from, to))
+                found += Match(from, to, n.with, !n.common || n.exact != null && s.startsWith(n.exact, t[i].from) || place(s, from, to))
                 next = i + n.words.size
                 break
             }
@@ -108,6 +146,20 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList()) {
             found.sortBy { it.from }
         }
         return found
+    }
+
+    /** [n], of which at least a word is whole, cut at [i] by "…" or "...". */
+    private fun cutShort(s: String, t: List<Token>, i: Int, n: Name): Match? {
+        fun dots(at: Int) = when { s.startsWith("…", at) -> 1; s.startsWith("...", at) -> 3; else -> 0 }
+        for (k in n.words.indices) {
+            val w = t.getOrNull(i + k) ?: return null
+            if (k > 0 && w.from - t[i + k - 1].to > GAP || !n.words[k].startsWith(w.word)) return null
+            val whole = w.word.length == n.words[k].length
+            val more = dots(w.to)
+            if (more > 0 && (k > 0 || whole) && k < n.words.size - (if (whole) 1 else 0)) return Match(t[i].from, w.to + more, n.with, n.words.take(k + 1).any { it.length > 2 && it !in ORDINARY })
+            if (!whole) return null
+        }
+        return null
     }
 
     /** Whether the log writes a name from [from] to [to]: "<name>: …" and "<name> (…" at the start or after "; ", "preview of <name>", a whole quoted text, "playlist <name> copied", "<name> -> <name>". */
@@ -140,6 +192,12 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList()) {
         /** What the cleaning puts in place of something. */
         private val PUT = Regex("""\[[a-z][a-z0-9 ]{0,40}]""")
 
+        /** Of those, the ones that are ours: not a word in brackets that somebody wrote. */
+        private val PLACED = Regex("""\[(?:sync(?: \d+)?|a playlist(?: id)?|a collection|a station|track|artist|album|data|disk|email|file|folder|hidden|host|id|name|path|phone|server|user)]""")
+        private val MAIL = Regex("""[\p{L}\p{N}._+'-]{1,64}(?:@|%40)[\p{L}\p{N}.-]+""")
+        /** Before the word an account is called by. */
+        private val CALLED = Regex("""(?i)\b(?:user|username|account|as|by) ["'“]?$""")
+
         /** What may stand between two words of a name: "Marta - 2024", "di%20Marta". */
         private const val GAP = 3
         private const val OPEN = "\"“„«‘'「『"
@@ -155,10 +213,15 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList()) {
             else -> false
         }
 
-        /** Without case and without accents. */
+        /** Letters that are another one with a sign no rule of Unicode takes off, or two of them. */
+        private val LETTERS = mapOf('ı' to "i", 'ß' to "ss", 'ł' to "l", 'ø' to "o", 'đ' to "d", 'ð' to "d", 'æ' to "ae", 'œ' to "oe")
+
+        /** Without case, accents and other widths. */
         private fun fold(s: String): String {
             if (s.all { it.code < 128 }) return s.lowercase(Locale.ROOT)
-            return Normalizer.normalize(s, Normalizer.Form.NFD).filter { Character.getType(it).toByte() != Character.NON_SPACING_MARK }.lowercase(Locale.ROOT).ifEmpty { s }
+            val plain = Normalizer.normalize(s, Normalizer.Form.NFKD).filter { Character.getType(it).toByte() != Character.NON_SPACING_MARK }.lowercase(Locale.ROOT).ifEmpty { s }
+            if (plain.none { it in LETTERS }) return plain
+            return buildString { for (c in plain) append(LETTERS[c] ?: c) }
         }
 
         /** Of a script that writes no space between words, or joins small words to a name. */
