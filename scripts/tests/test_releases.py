@@ -419,7 +419,9 @@ class NoTestKey(Fake):
         import io, tarfile, zipfile
         data = io.BytesIO()
         with zipfile.ZipFile(data, "w") as z:
-            z.writestr("desktop-update-test-key.txt", key)
+            z.writestr("x.txt", "x")
+            if key is not None:
+                z.writestr("desktop-update-test-key.txt", key)
         f = self.dir / name
         inside = f"Trackhop/app/{'songport-server' if jar else 'other'}-2.0.jar"
         if name.endswith(".zip"):
@@ -437,6 +439,12 @@ class NoTestKey(Fake):
             self.assertEqual(0, self.check(name, "").returncode, name)
             self.assertIn("test key", self.check(name, "MCow").stderr)
             self.assertIn("no songport-server jar", self.check(name, "", jar=False).stderr)
+
+    def test_what_cannot_be_looked_into_does_not_pass(self):
+        # Every build has the file, empty: one without it was not read, or is no build of ours.
+        r = self.check("a.zip", None)
+        self.assertNotEqual(0, r.returncode)
+        self.assertNotIn("no test key", r.stdout)
 
 
 if __name__ == "__main__":

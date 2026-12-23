@@ -10,6 +10,8 @@
 set -euo pipefail
 stop() { echo "::error::$1" >&2; exit 1; }
 [ $# -gt 0 ] || stop "no package given"
+# Python reads the archives: there is no unzip on GitHub's Windows machines.
+python=$(command -v python3 || command -v python) || stop "python is needed"
 d=$(mktemp -d)
 mounted=''
 clean() { [ -z "$mounted" ] || hdiutil detach "$mounted" -force > /dev/null 2>&1 || true; rm -rf "$d"; }
@@ -20,7 +22,7 @@ for f in "$@"; do
   x="$d/x"; rm -rf "$x"; mkdir "$x"
   case "$f" in
     *.tar.gz) tar -xzf "$f" -C "$x" ;;
-    *.zip|*.msix) unzip -q "$f" '*songport-server-*.jar' -d "$x" || [ $? = 11 ] ;;   # 11: no such file in it
+    *.zip|*.msix) "$python" -m zipfile -e "$f" "$x" ;;
     *.deb) dpkg-deb -x "$f" "$x" ;;
     *.dmg)
       mounted=$x
@@ -33,8 +35,15 @@ for f in "$@"; do
   n=0
   while IFS= read -r jar; do
     n=$((n + 1))
-    # In every build, and empty but for the test's.
-    if [ -n "$(unzip -p "$jar" desktop-update-test-key.txt)" ]; then stop "$(basename "$f") trusts the test key of desktop-update.yml: never to be released"; fi
+    # The file is in every build, and empty but for the test's; anything else than that answer stops here.
+    found=$("$python" -c '
+import sys, zipfile
+print("key" if zipfile.ZipFile(sys.argv[1]).read("desktop-update-test-key.txt").strip() else "empty")' "$jar" | tr -d '\r') || stop "$(basename "$f"): its songport-server jar could not be read"
+    case "$found" in
+      empty) ;;
+      key) stop "$(basename "$f") trusts the test key of desktop-update.yml: never to be released" ;;
+      *) stop "$(basename "$f"): no answer about the test key" ;;
+    esac
   done < <(find "$x" -name 'songport-server-*.jar')
   [ "$n" -gt 0 ] || stop "$(basename "$f") holds no songport-server jar"
   if [ -n "$mounted" ]; then hdiutil detach "$mounted" -force > /dev/null; mounted=''; fi
