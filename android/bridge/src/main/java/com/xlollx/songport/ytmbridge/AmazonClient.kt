@@ -84,11 +84,12 @@ class AmazonClient(private val ctx: Context) {
      * saved copy follows it.
      */
     private fun cookies(): String {
+        val turn = AmazonSession.turn.now
         val stored = AmazonSession.cookies(ctx) ?: throw BridgeException("not connected")
         val domain = domain()
         val live = runCatching { CookieManager.getInstance().getCookie("https://$domain") }.getOrNull()
         if (live.isNullOrBlank() || !AmazonSession.looksSignedIn(live)) return stored
-        if (live != stored) AmazonSession.save(ctx, live, domain, null)
+        if (live != stored) AmazonSession.turn.during(turn) { AmazonSession.save(ctx, live, domain, null) }
         return live
     }
 

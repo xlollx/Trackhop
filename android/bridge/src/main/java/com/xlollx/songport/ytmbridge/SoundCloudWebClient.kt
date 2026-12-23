@@ -185,10 +185,11 @@ class SoundCloudWebClient(private val ctx: Context) {
     fun me(refresh: Boolean = false): Pair<String, String?> {
         if (!refresh) session.get(ctx, "userId")?.let { return it to session.account(ctx) }
         if (token() == null) throw BridgeException(if (session.isConnected(ctx)) EXPIRED else "not connected")
+        val turn = session.turn.now
         val j = api("GET", "/me")
         val id = j["id"].long?.toString() ?: throw BridgeException(EXPIRED)
         if (refresh) BridgeNet.log("soundcloud", "account read through ${session.get(ctx, "apiHost") ?: SoundCloudBridge.API_V2} with the token from ${SoundCloudBridge.tokenSource(ctx) ?: "the soundcloud.com cookie"}")
-        session.put(ctx, "userId", id)
+        session.turn.during(turn) { session.put(ctx, "userId", id) }
         return id to (j["username"].str ?: j["full_name"].str)
     }
 
