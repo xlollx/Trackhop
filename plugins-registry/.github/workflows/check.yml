@@ -24,6 +24,21 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
+      # First, and with the tools of main: the ones of the pull request could have been changed to say yes. In a copy
+      # of its own, with nothing of the pull request's tools/ left. (This file is the pull request's: docs/security-model.md.)
+      - name: Changes (version, reserved ids, what users agreed to)
+        if: github.event_name == 'pull_request'
+        env:
+          OWNER: ${{ github.event.pull_request.user.login == github.repository_owner }}
+        run: |
+          # What is checked out is the merge: its first parent is main as it is now.
+          main=$(git rev-parse HEAD^1)
+          git worktree add -q --detach "$RUNNER_TEMP/changes" HEAD
+          cd "$RUNNER_TEMP/changes"
+          git rm -rfq tools
+          git checkout -q "$main" -- tools
+          if [ "$OWNER" = true ]; then set -- --owner; else set --; fi
+          python3 -I tools/check_changes.py "$main" "$@"
       - name: Tools
         run: pip install --require-hashes -r tools/requirements.txt
       - name: Tests
@@ -34,14 +49,6 @@ jobs:
         run: python -I tools/build_index.py --out dist
       - name: Table in the README
         run: python -I tools/plugin_table.py --check
-      - name: Changes (version, reserved ids, what users agreed to)
-        if: github.event_name == 'pull_request'
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          OWNER: ${{ github.event.pull_request.user.login == github.repository_owner }}
-        run: |
-          if [ "$OWNER" = true ]; then set -- --owner; else set --; fi
-          python -I tools/check_changes.py "$BASE" "$@"
       - name: Plugins added or changed answer the contract
         if: github.event_name == 'pull_request'
         env:

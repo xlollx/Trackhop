@@ -17,7 +17,7 @@ a working one in half an hour.
    python3 tools/plugin_table.py        # writes the table in the README
    ```
 
-4. Open a pull request and fill in its [template](.github/pull_request_template.md). Every later change of the manifest needs a higher `version`.
+4. Open a pull request with only that file and the README's table, and fill in its [template](.github/pull_request_template.md). Every later change of the manifest needs a higher `version`.
 
 A pull request from a first-time contributor is checked by CI after the maintainer approves the run. The maintainer
 merges, with squash, and you stay the author. The list is published a few minutes later.

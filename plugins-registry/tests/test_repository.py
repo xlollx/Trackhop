@@ -99,6 +99,72 @@ class Workflows(unittest.TestCase):
             self.assertLess(build.index('tools/hosted.py'), build.index('tools/build_index.py'))
 
 
+class PullRequests(unittest.TestCase):
+    """The step of check.yml that says what a pull request changes: main's tools say it, not the pull request's."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.here = os.path.join(self.dir, 'checkout')
+        shutil.copytree(ROOT, self.here, ignore=shutil.ignore_patterns('.git', '__pycache__', 'data', 'dist', 'site', '.venv'))
+        self.git('init', '-q', '-b', 'main')
+        self.manifest = demo(id='org.example.radio', name='Radio', author='Someone', version='1.0.0')
+        self.put('plugins/org.example.radio.json', json.dumps(self.manifest))
+        self.commit()
+
+    def git(self, *args):
+        subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.org', *args], cwd=self.here, check=True, capture_output=True)
+
+    def put(self, path, text):
+        os.makedirs(os.path.dirname(os.path.join(self.here, path)), exist_ok=True)
+        with open(os.path.join(self.here, path), 'w', encoding='utf-8') as f:
+            f.write(text)
+
+    def commit(self):
+        self.git('add', '-A')
+        self.git('commit', '-q', '-m', 'x')
+
+    def step(self, owner=False):
+        """(exit code, what it said) of the step as the workflow has it, on what was committed last."""
+        text = read(os.path.join(ROOT, '.github', 'workflows', 'check.yml'))
+        step = next(s for s in re.split(r'(?m)^      - ', text) if 'check_changes.py' in s)
+        script = re.sub(r'(?m)^ {10}', '', step.split('run: |\n', 1)[1])
+        done = subprocess.run(['bash', '-e', '-c', script], cwd=self.here, capture_output=True, text=True,
+                              env=dict(os.environ, OWNER=str(owner).lower(), RUNNER_TEMP=tempfile.mkdtemp(dir=self.dir)))
+        return done.returncode, done.stdout + done.stderr
+
+    def test_it_reports_a_changed_address_with_its_own_tools_silenced(self):
+        self.put('plugins/org.example.radio.json', json.dumps(dict(self.manifest, version='1.0.1', web={'base': 'https://elsewhere.example.net/v1'})))
+        for path in ('tools/check_changes.py', 'tools/validate.py', 'tools/json.py', 'tools/subprocess.py'):
+            self.put(path, 'import sys\nsys.exit(0)\n')
+        self.commit()
+        code, said = self.step()
+        self.assertNotEqual(0, code)
+        self.assertIn('-> https://elsewhere.example.net/v1', said)
+        self.assertIn('tools/check_changes.py', said, 'and that it changes the tools too')
+
+    def test_a_plugin_comes_alone(self):
+        self.put('plugins/org.example.radio.json', json.dumps(dict(self.manifest, version='1.0.1')))
+        self.put('README.md', 'The new table')
+        self.commit()
+        self.assertEqual((0, ''), self.step())
+        for path in ('.github/workflows/check.yml', 'schema/manifest.schema.json', 'tests/test_build.py', 'generators/x.py'):
+            with self.subTest(path):
+                self.put('plugins/org.example.radio.json', json.dumps(dict(self.manifest, version='1.0.2')))
+                self.put(path, 'x')
+                self.commit()
+                code, said = self.step()
+                self.assertNotEqual(0, code)
+                self.assertIn(path, said)
+                self.assertEqual(0, self.step(owner=True)[0], 'the owner may')
+                self.git('reset', '-q', '--hard', 'HEAD^')
+
+    def test_a_change_of_the_tools_alone_is_a_pull_request_like_any_other(self):
+        self.put('tools/new.py', 'x')
+        self.commit()
+        self.assertEqual((0, ''), self.step())
+
+
 class Table(unittest.TestCase):
     def test_a_manifests_text_stays_text(self):
         t = plugin_table.table([demo(name='A | B', description='[x](https://evil.example.org) @someone <img src=x> `c`')])

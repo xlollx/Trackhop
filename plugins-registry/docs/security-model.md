@@ -61,9 +61,11 @@ fields of the same item, and a list goes by the number of Wikipedia pages, which
 
 ## What the checks do not do
 
-`check` runs the tools **of the pull request**, which could have been changed to say yes. It finds mistakes; it does not stop an
-attacker. What stops one is the review: the branch protection asks for a pull request, `CODEOWNERS` sends all of it to the
-maintainer, and changes in `.github/` and `tools/` deserve more attention than any manifest.
+What a pull request changes in a plugin is said by the tools **of `main`**, and a pull request with a plugin, from anybody but the owner,
+may change nothing else. The other steps of `check` run the pull request's own tools, and the workflow file itself is the pull
+request's: one that changes `check.yml` can make it say yes to anything. `check` finds mistakes; it does not stop an attacker. What
+stops one is the review: the branch protection asks for a pull request, `CODEOWNERS` sends all of it to the maintainer, and
+changes in `.github/` and `tools/` deserve more attention than any manifest.
 
 There is one maintainer. Nobody checks the owner's own merges, and whoever takes over the owner's GitHub account can sign a
 list. Two-step sign-in on that account is the most important protection of this repository, and it is not in this repository.
