@@ -141,13 +141,22 @@ class NwayFormTest {
         val g = Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to false, ref(c) to false))
         val members = Nway.members(env, g)
         val f = NwayForm.of(NwayEdit.draftOf(g, members))
-        fun said(x: NwayForm) = NwayForm.consequences(NwayEdit.changes(g, members, x.draft("Mix")))
+        fun said(x: NwayForm) = NwayForm.consequences(x.changes(g, members, "Mix"))
         assertEquals(emptySet<NwayForm.Consequence>(), said(f))
         assertEquals(setOf(NwayForm.Consequence.MERGES), said(f.withEqual(true)))
         assertEquals(setOf(NwayForm.Consequence.REMOVES), said(f.withMode(1, Mode.EXACT)))
         val equal = Nway.create(env, "Equal", all.map { ref(it) to true })
         val em = Nway.members(env, equal)
-        val changes = NwayEdit.changes(equal, em, NwayForm.of(NwayEdit.draftOf(equal, em)).withEqual(false).draft("Equal"))
+        val whole = NwayForm.of(NwayEdit.draftOf(equal, em))
+        val changes = whole.withEqual(false).changes(equal, em, "Equal")
         assertEquals(setOf(NwayForm.Consequence.STOPS), NwayForm.consequences(changes))
+        // Among equals the engine's own first playlist is no news; one that only received until now is said.
+        assertEquals(listOf(a.id to NwayEdit.Change.Kind.REMOVED), whole.without(0).changes(equal, em, "Equal").map { it.item.provider to it.kind })
+        val swapped = f.withEqual(true).withMode(0, Mode.KEEP).changes(g, members, "Mix")
+        assertEquals(setOf(a.id to Mode.TWO_WAY, b.id to Mode.KEEP, c.id to Mode.KEEP), swapped.map { it.item.provider to it.was }.toSet())
+        // "Copy from one" from a playlist of outside: one line for it, and nothing about merging.
+        val moved = f.startingFrom(item(a, list = "other")).changes(g, members, "Mix")
+        assertEquals(setOf("other" to NwayEdit.Change.Kind.SOURCE, "mix" to NwayEdit.Change.Kind.REMOVED), moved.map { it.item.playlistId to it.kind }.toSet())
+        assertEquals(emptySet<NwayForm.Consequence>(), NwayForm.consequences(moved))
     }
 }

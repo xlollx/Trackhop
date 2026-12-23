@@ -28,6 +28,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Pause
@@ -92,6 +94,9 @@ import com.xlollx.songport.shared.GroupLog
 import com.xlollx.songport.shared.Invite
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayChanges
+import com.xlollx.songport.shared.NwayEdit
+import com.xlollx.songport.shared.NwayForm
+import com.xlollx.songport.shared.NwayKind
 import com.xlollx.songport.shared.SharedGroup
 import com.xlollx.songport.shared.SharedGroups
 import com.xlollx.songport.sync.Labels
@@ -107,7 +112,7 @@ import kotlinx.coroutines.withContext
  * group's other syncs never show as cards: they run and are changed through it.
  */
 object NwayUi {
-    /** What MainActivity keeps as the open page: this for a new group, else a group's id. */
+    /** What MainActivity keeps as the group in the editor: this for a new one, else a group's id. */
     const val NEW = ""
 
     fun groups(d: StoreData): List<SharedGroup> = d.groups.filter { Nway.isGroup(it) }
@@ -177,142 +182,6 @@ internal data class NwayDraft(
     val provider: String, val playlistId: String?, val name: String, val count: Int, val main: Boolean, val keepMine: Boolean = true,
 )
 
-private const val SEP = "\u001f"
-
-private val DraftsSaver = listSaver<List<NwayDraft>, String>(
-    save = { list -> list.map { listOf(it.provider, it.playlistId ?: SEP, it.name, it.count, it.main, it.keepMine).joinToString("\n") } },
-    restore = { saved ->
-        saved.mapNotNull { line ->
-            val f = line.split("\n")
-            if (f.size != 6) null else NwayDraft(f[0], f[1].takeIf { it != SEP }, f[2], f[3].toIntOrNull() ?: -1, f[4] == "true", f[5] == "true")
-        }
-    },
-)
-
-@Composable
-private fun roleLabel(main: Boolean) = stringResource(if (main) R.string.nway_role_main else R.string.nway_role_follows)
-
-/** Main or follows and, for one that follows, whether it keeps what the user adds there. */
-@Composable
-private fun RoleChoice(main: Boolean, keepMine: Boolean, onMain: (Boolean) -> Unit, onKeep: (Boolean) -> Unit) {
-    Column {
-        PrefRow(null, stringResource(R.string.nway_role_main), stringResource(R.string.nway_role_main_desc), chevron = false,
-            trailing = { RadioButton(selected = main, onClick = { onMain(true) }) }) { onMain(true) }
-        PrefRow(null, stringResource(R.string.nway_role_follows), stringResource(R.string.nway_role_follows_desc), chevron = false,
-            trailing = { RadioButton(selected = !main, onClick = { onMain(false) }) }) { onMain(false) }
-        if (!main) {
-            Text(
-                stringResource(R.string.nway_follow_mode), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, top = 8.dp).semantics { heading() },
-            )
-            PrefRow(null, stringResource(R.string.shared_mode_keep), stringResource(R.string.nway_keep_desc), chevron = false,
-                trailing = { RadioButton(selected = keepMine, onClick = { onKeep(true) }) }) { onKeep(true) }
-            PrefRow(null, stringResource(R.string.shared_mode_exact), stringResource(R.string.nway_exact_desc), chevron = false,
-                trailing = { RadioButton(selected = !keepMine, onClick = { onKeep(false) }) }) { onKeep(false) }
-        }
-    }
-}
-
-/** What the multi-sync editor's playlist picker is for: Liked songs is offered by it ([NwayAddDialog]). */
-internal enum class NwayPick { SOURCE, TARGET }
-
-/**
- * A playlist for the group: the service, one of its playlists or a new one, and its role. [taken]:
- * the playlists already in. The multi-sync editor asks for the playlist alone ([roles] off), for a
- * source that exists ([allowNew] off), and, adding a target ([modes] on), for its way to follow
- * too, as its sheet offers them. [pick]: the editor's, which offers the service's Liked songs, first,
- * as the sync editor's picker does, where the multi sync can take it that way (NwayEdit). [newName]:
- * the name a new playlist gets.
- */
-@Composable
-internal fun NwayAddDialog(
-    taken: List<Pair<String, String?>>, onDismiss: () -> Unit,
-    title: String = stringResource(R.string.nway_add), roles: Boolean = true, allowNew: Boolean = true,
-    pick: NwayPick? = null, modes: Boolean = false, newName: String? = null,
-    /** The role offered first: main (two-way), or one that follows and keeps the user's additions. */
-    asMain: Boolean = true,
-    onAdd: (NwayDraft) -> Unit,
-) {
-    val ctx = LocalContext.current
-    val services = remember { writableServices(ctx, needsCreate = false) }
-    var serviceId by rememberSaveable { mutableStateOf(services.firstOrNull()?.id) }
-    var playlistId by rememberSaveable { mutableStateOf<String?>(null) }
-    var playlistName by rememberSaveable { mutableStateOf("") }
-    var playlistCount by rememberSaveable { mutableStateOf(-1) }
-    var makeNew by rememberSaveable { mutableStateOf(false) }
-    var main by rememberSaveable { mutableStateOf(asMain) }
-    var keepMine by rememberSaveable { mutableStateOf(true) }
-    // A target's way, as its sheet sets it (keeps its additions until told otherwise); Exact copy of an existing playlist is asked first.
-    var mode by rememberSaveable { mutableStateOf(com.xlollx.songport.shared.NwayEdit.Mode.KEEP) }
-    var askExact by rememberSaveable { mutableStateOf(false) }
-    var lists by remember { mutableStateOf<List<Playlist>?>(null) }
-    val service = serviceId?.let { Providers.byId(it) }
-    LaunchedEffect(serviceId) {
-        lists = null
-        val p = service ?: return@LaunchedEffect
-        lists = withContext(Dispatchers.IO) {
-            runCatching {
-                // Liked songs first, as the sync editor lists it (MusicProvider.libraryEntries), then the user's own playlists.
-                // As the source only where it can send its changes; where its list leaves likes out, shown with why (notHere).
-                val liked = if (pick == null) emptyList() else p.libraryEntries(ctx.env, asTarget = pick == NwayPick.TARGET).filter {
-                    it.id == MusicProvider.LIKED_ID && (pick == NwayPick.TARGET || !p.listsEveryLike || com.xlollx.songport.shared.NwayEdit.canBeSource(p.id, it.id))
-                }
-                liked + p.playlists(ctx.env).filter { it.ownedByMe && !MusicProvider.isLibrary(it.id) }
-            }.getOrDefault(emptyList())
-        }
-    }
-    // Read here, not only inside the dialog: the dialog's window is a composition of its own, made a
-    // moment later. Were [lists] read there alone, a load finishing while that window composes for the
-    // first time (the UI tests resume this effect on the IO thread) would never reach it: Compose drops
-    // a change to a state no composition has read yet. Read here, the change recomposes this dialog.
-    val loaded = lists
-    // Liked songs where the service does not list every like: shown, not offered as the source, and said why.
-    val notHere = if (pick == NwayPick.SOURCE && service != null && !com.xlollx.songport.shared.NwayEdit.canBeSource(service.id, MusicProvider.LIKED_ID))
-        mapOf(MusicProvider.LIKED_ID to stringResource(R.string.nway_liked_target_only, service.label(ctx.env))) else emptyMap()
-    val chosen = makeNew || playlistId != null
-    val already = !makeNew && playlistId != null && taken.any { it.first == serviceId && it.second == playlistId }
-    /** Another playlist: a way it cannot follow (Liked songs) is "keep my additions"; an exact copy of an existing one is asked again. */
-    fun fit(id: String?) {
-        val ok = service?.let { com.xlollx.songport.shared.NwayEdit.modes(it.id, id) } ?: com.xlollx.songport.shared.NwayEdit.Mode.entries
-        if (mode !in ok || (mode == com.xlollx.songport.shared.NwayEdit.Mode.EXACT && id != null)) mode = com.xlollx.songport.shared.NwayEdit.Mode.KEEP
-    }
-    FitDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (services.isEmpty()) Text(stringResource(R.string.shared_no_services), color = MaterialTheme.colorScheme.error)
-                ServiceDropdown(services, service) { if (it != serviceId) { serviceId = it; playlistId = null; playlistName = ""; makeNew = false; fit(null) } }
-                if (service != null) PlaylistDropdown(
-                    loaded, playlistId?.let { Playlist(it, playlistName, playlistCount) }, makeNew, allowNew && service.canCreatePlaylists,
-                    // A new, empty playlist has nothing to give the others: it follows unless told otherwise.
-                    onNew = { makeNew = true; playlistId = null; playlistName = ""; main = false; fit(null) },
-                    provider = service.id,
-                    newLabel = if (pick == null) null else newName?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.nway_new_playlist_named, it) } ?: stringResource(R.string.nway_new_playlist),
-                    disabled = notHere,
-                ) { makeNew = false; playlistId = it.id; playlistName = it.name; playlistCount = it.trackCount; fit(it.id) }
-                if (already) Text(stringResource(R.string.nway_already), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                if (roles) RoleChoice(main, keepMine, { main = it }, { keepMine = it })
-                if (modes && service != null) NwayModeRows(service.id, if (makeNew) null else playlistId, mode) { to ->
-                    // Exact copy of a playlist that exists removes what is only there: asked, as on the group's page. A new one has nothing to lose.
-                    if (to == com.xlollx.songport.shared.NwayEdit.Mode.EXACT && !makeNew && playlistId != null && mode != to) askExact = true else mode = to
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = service != null && chosen && !already, onClick = {
-                val m = if (modes) mode != com.xlollx.songport.shared.NwayEdit.Mode.KEEP && mode != com.xlollx.songport.shared.NwayEdit.Mode.EXACT else main
-                val k = if (modes) mode != com.xlollx.songport.shared.NwayEdit.Mode.EXACT else keepMine
-                onAdd(NwayDraft(service!!.id, if (makeNew) null else playlistId, if (makeNew) "" else playlistName, if (makeNew) 0 else playlistCount, m, k))
-            }) { Text(stringResource(R.string.ok)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
-    if (askExact && service != null) NwayExactConfirm(service.label(ctx.env), onDismiss = { askExact = false }) {
-        askExact = false; mode = com.xlollx.songport.shared.NwayEdit.Mode.EXACT
-    }
-}
-
 /**
  * "Exact copy?" of a playlist that exists, as the group's page asks it since 2.1.2: what the user
  * added only there is removed at its next run. Yes ([NWAY_EXACT_OK_TAG]) or Cancel.
@@ -332,124 +201,16 @@ internal fun NwayExactConfirm(service: String, onDismiss: () -> Unit, onConfirm:
     )
 }
 
-/** New sync › One playlist on several services: the name, the playlists and their roles, when it runs; then what the first run does. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun NwayCreateScreen(onClose: () -> Unit, onDone: () -> Unit) {
-    val ctx = LocalContext.current
-    var name by rememberSaveable { mutableStateOf("") }
-    var members by rememberSaveable(stateSaver = DraftsSaver) { mutableStateOf(emptyList<NwayDraft>()) }
-    var schedule by rememberSaveable { mutableStateOf(Schedule.HOURLY) }
-    var adding by rememberSaveable { mutableStateOf(false) }
-    var editing by rememberSaveable { mutableStateOf(-1) }
-    var pickSchedule by rememberSaveable { mutableStateOf(false) }
-    var firstRun by rememberSaveable { mutableStateOf(false) }
-    val close = rememberDiscardGuard(name.isNotBlank() || members.isNotEmpty(), onClose = onClose)
-    ScreenBackHandler { close() }
-    val missing = when {
-        name.isBlank() -> stringResource(R.string.shared_missing, stringResource(R.string.nway_name))
-        members.size < 2 -> stringResource(R.string.nway_need_two)
-        members.none { it.main } -> stringResource(R.string.nway_need_main)
-        else -> null
-    }
-    ThemedScaffold(
-        topBar = {
-            ThemedTopAppBar(
-                title = { Text(stringResource(R.string.nway_title)) },
-                navigationIcon = { IconButton(onClick = close) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
-            )
-        },
-        bottomBar = {
-            Surface(tonalElevation = 3.dp, shadowElevation = 6.dp) {
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    missing?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    Button(onClick = { firstRun = true }, enabled = missing == null, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.preview)) }
-                }
-            }
-        },
-    ) { padding ->
-        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-            OutlinedTextField(
-                name, { name = it.take(Invite.MAX_NAME) }, label = { Text(stringResource(R.string.nway_name)) }, singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            PrefSection(stringResource(R.string.nway_members), accent = JobColor.BLUE) {
-                members.forEachIndexed { i, m ->
-                    val p = Providers.byId(m.provider)
-                    val service = p?.label(ctx.env) ?: m.provider
-                    NwayRow(
-                        p, if (m.playlistId == null) stringResource(R.string.nway_new_named, name.ifBlank { stringResource(R.string.nway_name) }) else m.name,
-                        if (m.playlistId == null) stringResource(R.string.nway_to_create, service)
-                        else if (m.count >= 0) service + " · " + stringResource(R.string.tracks_count, m.count) else service,
-                        m.main, onClick = { editing = i },
-                    )
-                }
-                PrefRow(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.nway_add), null, chevron = false) { adding = true }
-            }
-            Text(
-                stringResource(R.string.nway_role_main) + ": " + stringResource(R.string.nway_role_main_desc) + "\n" +
-                    stringResource(R.string.nway_role_follows) + ": " + stringResource(R.string.nway_role_follows_desc),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp),
-            )
-            PrefSection(stringResource(R.string.editor_schedule), accent = JobColor.TEAL) {
-                PrefRow(Icons.Filled.Schedule, scheduleLabel(schedule), null) { pickSchedule = true }
-            }
-        }
-    }
-    // As in the editor: the first playlist is the main one, the next ones follow and keep the user's additions.
-    if (adding) NwayAddDialog(members.map { it.provider to it.playlistId }, onDismiss = { adding = false }, asMain = members.none { it.main }) { members = members + it; adding = false }
-    members.getOrNull(editing)?.let { m ->
-        FitDialog(
-            onDismissRequest = { editing = -1 },
-            title = { Text(m.name.ifBlank { stringResource(R.string.nway_new_named, name) }) },
-            text = {
-                RoleChoice(m.main, m.keepMine,
-                    { main -> members = members.mapIndexed { i, x -> if (i == editing) x.copy(main = main) else x } },
-                    { keep -> members = members.mapIndexed { i, x -> if (i == editing) x.copy(keepMine = keep) else x } })
-            },
-            confirmButton = { TextButton(onClick = { editing = -1 }) { Text(stringResource(R.string.ok)) } },
-            dismissButton = {
-                TextButton(onClick = { members = members.filterIndexed { i, _ -> i != editing }; editing = -1 }) {
-                    Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error)
-                }
-            },
-        )
-    }
-    if (pickSchedule) SchedulePicker(schedule, { pickSchedule = false }) { schedule = it; pickSchedule = false }
-    val env = ctx.env
-    if (firstRun) NwayFirstRunSheet(name.trim(), members, onDismiss = { firstRun = false }, onDone = { firstRun = false; onDone() }) {
-        val description = com.xlollx.songport.sync.Signature.forNew(env)
-        val g = withContext(Dispatchers.IO) {
-            val refs = members.map { m ->
-                val p = Providers.byId(m.provider) ?: throw IllegalStateException(m.provider)
-                if (m.playlistId != null) PlaylistRef(p.id, m.playlistId, m.name)
-                else p.createPlaylist(env, name.trim(), description).also { com.xlollx.songport.sync.Signature.noteCreated(env, p, it.id, description) }.let { PlaylistRef(p.id, it.id, it.name) }
-            }
-            val group = Nway.create(env, name.trim(), refs.zip(members.map { it.main }), schedule)
-            // An exact copy is a follower's other mode: the group makes followers that keep their additions.
-            Nway.members(env, group).forEach { mem ->
-                val draft = members[refs.indexOfFirst { it.provider == mem.playlist.provider && it.playlistId == mem.playlist.playlistId }]
-                if (!draft.main && !draft.keepMine) Nway.setKeepMine(env, mem, false)
-            }
-            group
-        }
-        Nway.members(env, g).forEach { m -> listOfNotNull(m.down.id, m.up?.id).forEach { id -> env.store.job(id)?.let { Scheduler.apply(ctx, it) } } }
-        NwayUi.run(ctx, g)
-    }
-}
-
-@Composable
-private fun SchedulePicker(selected: Schedule, onDismiss: () -> Unit, onSelect: (Schedule) -> Unit) {
-    val options = Schedule.entries.map { it to scheduleLabel(it) }
-    ChoiceDialog(stringResource(R.string.editor_schedule), options, selected, onDismiss, onSelect = onSelect)
-}
-
 /** For the UI tests: the group page's schedule row, and its chooser's Save. */
 internal const val GROUP_SCHEDULE_ROW_TAG = "group-schedule-row"
 internal const val GROUP_SCHEDULE_SAVE_TAG = "group-schedule-save"
 
 /** For the UI tests: the yes of "Exact copy?" on the group's page. */
 internal const val NWAY_EXACT_OK_TAG = "nway-exact-ok"
+
+/** For the UI tests: the yes of "It reaches all the others" on the group's page, and a playlist's "⋮" there. */
+internal const val NWAY_EQUAL_OK_TAG = "nway-equal-ok"
+internal fun groupMoreTag(provider: String) = "group-more-$provider"
 
 /** A group's timing as its card says it ("Every Saturday at 09:00", "Every 6 hours"), after its saved schedule's name when it follows one. */
 @Composable
@@ -522,15 +283,15 @@ internal const val GROUP_RUN_HEAD_TAG = "group-run-head"
 internal fun groupRowTag(phase: NwayRun.Phase?, provider: String, pinned: Boolean = false) =
     (if (pinned) "pinned-" else "") + "group-row-" + (phase?.name?.lowercase() ?: "rest") + ":" + provider
 
-/** A playlist of a group: its service's mark, what it is, its role at the end (or [trailing]). */
+/** A playlist of a group: its service's mark, what it is, and [trailing]. */
 @Composable
 private fun NwayRow(
-    p: MusicProvider?, title: String, summary: String, main: Boolean, modifier: Modifier = Modifier,
+    p: MusicProvider?, title: String, summary: String, modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null,
 ) {
     PrefRow(
         null, title, summary, modifier, chevron = false, leading = { ServiceLogo(p, 36.dp, ring = accountRing(p?.id)) },
-        trailing = trailing ?: { StatusPill(roleLabel(main), if (main) Tone.Accent else Tone.Neutral) }, onClick = onClick,
+        trailing = trailing, onClick = onClick,
     )
 }
 
@@ -585,13 +346,20 @@ internal fun NwayFirstRunSheet(name: String, members: List<NwayDraft>, onDismiss
             } else {
                 val f = figures
                 val mains = members.withIndex().filter { it.value.main }
-                // The main ones in one line, as they merge with each other.
+                val one = mains.size == 1
+                @Composable fun head(text: Int) = Text(
+                    stringResource(text), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp).semantics { heading() },
+                )
+                head(if (one) R.string.nway_starts_here else R.string.nway_update_each_other)
+                // Those that update each other in one line, as they merge with each other.
                 val merged = when {
                     f == null -> stringResource(R.string.nway_first_unknown)
-                    mains.size == 1 -> stringResource(R.string.nway_first_main_alone, f.group)
-                    else -> stringResource(R.string.nway_first_merge, mains.map { (i, m) -> stringResource(R.string.nway_first_plus, f.plus[i] ?: 0, label(m)) }.joinToString(", "))
+                    one -> stringResource(R.string.nway_first_main_alone, f.group)
+                    else -> stringResource(R.string.nway_first_merge_all, mains.map { (i, m) -> stringResource(R.string.nway_first_plus, f.plus[i] ?: 0, label(m)) }.joinToString(", "))
                 }
-                NwayRow(Providers.byId(mains.first().value.provider), mains.joinToString(", ") { label(it.value) }, merged, main = true)
+                NwayRow(Providers.byId(mains.first().value.provider), mains.joinToString(", ") { label(it.value) }, merged)
+                if (members.any { !it.main }) head(if (one) R.string.nway_receive else R.string.nway_only_receive)
                 members.forEachIndexed { i, m ->
                     if (!m.main) NwayRow(
                         Providers.byId(m.provider), label(m),
@@ -601,7 +369,6 @@ internal fun NwayFirstRunSheet(name: String, members: List<NwayDraft>, onDismiss
                             m.keepMine -> stringResource(R.string.nway_first_keep, f.group)
                             else -> stringResource(R.string.nway_first_exact, f.group, f.extra[i] ?: 0)
                         },
-                        main = false,
                     )
                 }
             }
@@ -636,7 +403,7 @@ internal fun nwayService(provider: String): String = Providers.byId(provider)?.l
 internal fun nwayMemberLabel(ctx: android.content.Context, provider: String, playlistId: String?): String {
     val p = Providers.byId(provider)
     val service = p?.label(ctx.env) ?: provider
-    if (!com.xlollx.songport.shared.NwayEdit.isLiked(playlistId)) return service
+    if (!NwayEdit.isLiked(playlistId)) return service
     return service + " · \u2665 " + ctx.getString(if (p?.serviceId in com.xlollx.songport.providers.AudioscrobblerProvider.SERVICES) R.string.lastfm_loved else R.string.liked_songs)
 }
 
@@ -699,7 +466,7 @@ internal fun groupTracks(group: SharedGroup, lastRun: Long): Int? {
     return n
 }
 
-/** A group's page: each playlist with its role and how its last run went, then when it runs, pausing it, and deleting it. */
+/** A group's page: each playlist with what it does and how its last run went, then when it runs, pausing it, and deleting it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NwayGroupScreen(
@@ -708,8 +475,8 @@ fun NwayGroupScreen(
     onAccounts: () -> Unit = {}, onOpenLog: () -> Unit = {},
     /** Edit: the multi-sync editor on this group (2.1.1). */
     onEdit: (() -> Unit)? = null,
-    /** "Add a target": the multi-sync editor on this group, its playlist picker open (2.1.2). */
-    onAddTarget: (() -> Unit)? = null,
+    /** The editor on this group with a choice of a playlist open: one more, where it starts, another for one of its own ([NwayOpen]). */
+    onEditAt: ((String) -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     val env = ctx.env
@@ -728,15 +495,18 @@ fun NwayGroupScreen(
     // The source first, then the targets; while it runs, where each service stands.
     val source = Nway.source(group, members)
     val ordered = remember(members, source?.down?.id) { NwayRun.sourceFirst(members, source?.down?.id) }
+    val kind = NwayKind.of(members)
+    val canEdit = com.xlollx.songport.Features.v2(data.settings)
     val run = NwayRun.of(ordered, running, com.xlollx.songport.sync.SyncState.batchOf(group.id, batches))
     // The run of one service, live (its row tapped while it is being synced).
     var live by rememberSaveable { mutableStateOf<String?>(null) }
     var pickSchedule by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
-    // The playlist asked to be taken out, by its place in the list.
-    var removing by rememberSaveable { mutableStateOf(-1) }
-    // The playlist asked to be made an exact copy, by its place in the list: asked first.
-    var exactFor by rememberSaveable { mutableStateOf(-1) }
+    // By its sync: the playlist whose question is open, the one asked to be taken out, and the one whose answer is asked again before it is done.
+    var asking by rememberSaveable { mutableStateOf<String?>(null) }
+    var removing by rememberSaveable { mutableStateOf<String?>(null) }
+    var exactFor by rememberSaveable { mutableStateOf<String?>(null) }
+    var equalFor by rememberSaveable { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     /** A change to the group's syncs, then their schedules brought in line (those gone are cancelled). */
     fun change(block: suspend () -> List<String>) {
@@ -748,16 +518,24 @@ fun NwayGroupScreen(
         }
     }
     fun jobsOf() = Nway.members(env, group).flatMap { listOfNotNull(it.down, it.up) }
-    /** A target's way to follow, as the editor sets it: two-way is a main member; an exact copy and "keep my additions" follow. */
-    fun setMode(m: Nway.Member, to: com.xlollx.songport.shared.NwayEdit.Mode) = change {
-        val keep = to == com.xlollx.songport.shared.NwayEdit.Mode.KEEP
-        when {
-            to == com.xlollx.songport.shared.NwayEdit.Mode.TWO_WAY -> Nway.setMain(env, group, m, true)
-            m.main -> Nway.setMain(env, group, m, false, keepMine = keep)
-            else -> Nway.setKeepMine(env, m, keep)
+    /** The group changed as the editor would save it (NwayForm), in one change of the store. */
+    fun edit(what: (NwayForm) -> NwayForm) {
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val before = env.store.data
+                    val g = before.groups.first { it.id == groupId }
+                    val now = Nway.members(before.jobs, groupId)
+                    val draft = what(NwayForm.of(NwayEdit.draftOf(g, now))).draft(g.name)
+                    if (!env.store.commit { d -> NwayEdit.applied(d, groupId, draft) }) throw IllegalStateException(ctx.getString(R.string.bulk_not_saved))
+                    Scheduler.applyChanges(ctx.applicationContext, before, env.store.data)
+                    Nway.log(env, groupId, NwayEdit.logLine(NwayEdit.changes(g, now, draft)))
+                }
+            }.onSuccess { error = null }.onFailure { error = it.userMessage(ctx) }
         }
-        emptyList()
     }
+    fun NwayForm.at(downId: String?) = items.indexOfFirst { it.downId == downId }
+    fun setMode(downId: String?, to: NwayEdit.Mode) = edit { f -> f.at(downId).let { if (it < 0) f else f.withMode(it, to) } }
     ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
@@ -791,7 +569,6 @@ fun NwayGroupScreen(
                 listOfNotNull(reason?.takeIf { it.isNotBlank() }, stringResource(if (signedOut(provider)) R.string.sign_in_again else R.string.settings_log)).joinToString(" › ")
             @Composable fun row(st: NwayStatus.Member, pinned: Boolean = false) {
                 val m = st.member
-                val i = members.indexOf(m)
                 val p = Providers.byId(m.playlist.provider)
                 val down = data.reports.firstOrNull { it.id == m.down.lastReportId }
                 val up = m.up?.let { u -> data.reports.firstOrNull { it.id == u.lastReportId } }
@@ -815,9 +592,9 @@ fun NwayGroupScreen(
                     CardStatus.NEVER -> stringResource(R.string.last_run_never)
                     else -> stringResource(R.string.pill_ok)
                 } + (if (st.notFound > 0 && st.status in setOf(CardStatus.OK, CardStatus.TO_CHECK, CardStatus.EMPTY_SOURCE)) " · " + toFixText(st.notFound, st.refused, nwayService(m.playlist.provider)) else "")
-                // As the editor says it: the source is the source; a target is an exact copy, keeps its additions, or is two-way.
-                val role = if (m.down.id == source?.down?.id) null else modeLabel(com.xlollx.songport.shared.NwayEdit.modeOf(m))
-                val lastMain = m.main && members.count { it.main } == 1
+                // As the editor says it: one that receives keeps your additions or is an exact copy; the others' heading says it all.
+                val role = if (m.main) null else nwayWay(NwayEdit.modeOf(m))
+                val start = kind == NwayKind.FROM_ONE && m.main
                 val phase = run?.services?.firstOrNull { it.member.down.id == m.down.id }
                 // While it runs each service says where it stands; at rest, its role and how its last run went.
                 val summary = when (phase?.phase) {
@@ -825,11 +602,11 @@ fun NwayGroupScreen(
                     NwayRun.Phase.DONE -> phase.result?.takeIf { it.added > 0 || it.removed > 0 }?.let { stringResource(R.string.nway_row_done_changes, it.added, it.removed) } ?: stringResource(R.string.nway_row_done)
                     NwayRun.Phase.WAITING -> stringResource(R.string.nway_row_waiting)
                     NwayRun.Phase.FAILED -> stringResource(R.string.nway_row_failed, fixText(m.playlist.provider, userText(ctx, phase.result?.error)))
-                    // A target's songs after its last run, when that run read it (the source's are in its heading).
-                    else -> listOfNotNull(role, state, NwayChanges.targetSize(down)?.takeIf { role != null }?.let { pluralStringResource(R.plurals.setlists_songs, it, it) }).joinToString(" · ")
+                    // Its songs after its last run, when that run read it (where the sync starts, they are in its heading).
+                    else -> listOfNotNull(role, state, NwayChanges.targetSize(down)?.takeIf { !start }?.let { pluralStringResource(R.plurals.setlists_songs, it, it) }).joinToString(" · ")
                 }
                 NwayRow(
-                    p, listOf(p?.label(env) ?: m.playlist.provider, playlistDisplayName(m.playlist.playlistId, m.playlist.playlistName, p?.serviceId)).filter { it.isNotBlank() }.joinToString(" · "), summary, m.main,
+                    p, listOf(p?.label(env) ?: m.playlist.provider, playlistDisplayName(m.playlist.playlistId, m.playlist.playlistName, p?.serviceId)).filter { it.isNotBlank() }.joinToString(" · "), summary,
                     modifier = Modifier.testTag(groupRowTag(phase?.phase, m.playlist.provider, pinned)),
                     onClick = when {
                         phase?.phase == NwayRun.Phase.NOW -> ({ live = phase.job?.id })
@@ -845,19 +622,11 @@ fun NwayGroupScreen(
                         NwayRun.Phase.FAILED -> ({ Icon(Icons.Filled.Warning, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.error) })
                         NwayRun.Phase.WAITING -> ({ Spacer(Modifier.width(20.dp)) })
                         else -> ({
-                            // As the editor offers it: a target follows one of three ways, can be made the source, or leaves.
-                            // The source has none of these: it changes only by making a target the source (here or in the editor).
-                            val mode = com.xlollx.songport.shared.NwayEdit.modeOf(m)
-                            // Liked songs only the ways it can follow, and the source only where it can be (NwayEdit).
-                            OverflowMenu(if (m.down.id == source?.down?.id) emptyList() else com.xlollx.songport.shared.NwayEdit.modes(m.playlist.provider, m.playlist.playlistId).filter { it != mode }.map { to ->
-                                // An exact copy removes what the user added there at its next run: asked first.
-                                MenuAction(modeLabel(to), { if (to == com.xlollx.songport.shared.NwayEdit.Mode.EXACT) exactFor = i else setMode(m, to) })
-                            } + listOf(
-                                MenuAction(stringResource(R.string.nway_make_source), { change { Nway.setSource(env, group, m); emptyList() } },
-                                    enabled = com.xlollx.songport.shared.NwayEdit.canBeSource(m.playlist.provider, m.playlist.playlistId)),
-                                // The only main one stays in: a group with none would never change.
-                                MenuAction(stringResource(R.string.nway_remove_member), { removing = i }, destructive = true, enabled = !lastMain),
-                            ), enabled = !busy, title = p?.label(env))
+                            // Where the sync starts is changed in the editor; any other playlist has its one question, here too.
+                            val more = stringResource(R.string.more_actions) + " · " + (p?.label(env) ?: m.playlist.provider)
+                            if (!start || (onEditAt != null && canEdit)) IconButton(onClick = { if (start) onEditAt?.invoke(NwayOpen.START) else asking = m.down.id }, enabled = !busy, modifier = Modifier.testTag(groupMoreTag(m.playlist.provider))) {
+                                Icon(if (start) Icons.Filled.ChevronRight else Icons.Filled.MoreVert, if (start) stringResource(R.string.nway_choose_start) else more)
+                            }
                         })
                     },
                 )
@@ -869,17 +638,19 @@ fun NwayGroupScreen(
                 phase == NwayRun.Phase.FAILED || (run == null && st.status == CardStatus.ERROR)
             }
             if (failing.isNotEmpty()) PrefSection(stringResource(R.string.pill_error), accent = JobColor.RED) { failing.forEach { row(it, pinned = true) } }
-            val (first, rest) = states.filter { it !in failing }.partition { it.member.down.id == source?.down?.id }
-            // The source's heading says its songs ("Source · 1152 songs"), the figure the card's "in source" shows.
+            val (up, down) = states.filter { it !in failing }.partition { it.member.main }
+            // The songs of the sync, as the card's figure: beside where it starts, or in the heading of those that are equal.
             val hubSongs = groupTracks(group, status.last)
             val lastRead = remember(data.reports, members) { NwayHistory.runs(data.reports, members, 1).lastOrNull()?.sourceCount?.takeIf { it > 0 } }
-            val sourceSongs = hubSongs ?: lastRead
-            val sourceHead = stringResource(R.string.editor_source) + (sourceSongs?.let { " · " + pluralStringResource(R.plurals.setlists_songs, it, it) } ?: "")
-            if (first.isNotEmpty()) PrefSection(sourceHead, accent = JobColor.BLUE) { first.forEach { row(it) } }
-            PrefSection(stringResource(R.string.nway_targets), accent = JobColor.BLUE) {
-                rest.forEach { row(it) }
-                // In the editor, as a target is added there: it follows as chosen, and runs as the group does.
-                if (onAddTarget != null && com.xlollx.songport.Features.v2(data.settings)) PrefRow(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.nway_add_target), null, chevron = false, enabled = !busy, onClick = onAddTarget)
+            val songs = (hubSongs ?: lastRead)?.let { " · " + pluralStringResource(R.plurals.setlists_songs, it, it) } ?: ""
+            // In the editor, as a playlist is added there: it does what is chosen there, and runs as the group does.
+            @Composable fun add() { if (onEditAt != null && canEdit) PrefRow(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.nway_add), null, chevron = false, enabled = !busy) { onEditAt(NwayOpen.ADD) } }
+            if (kind == NwayKind.FROM_ONE) {
+                if (up.isNotEmpty()) PrefSection(stringResource(R.string.nway_starts_here) + songs, accent = JobColor.BLUE) { up.forEach { row(it) } }
+                PrefSection(stringResource(R.string.nway_receive), accent = JobColor.BLUE) { down.forEach { row(it) }; add() }
+            } else {
+                PrefSection(stringResource(R.string.nway_update_each_other) + songs, accent = JobColor.BLUE) { up.forEach { row(it) }; add() }
+                if (down.isNotEmpty()) PrefSection(stringResource(R.string.nway_only_receive), accent = JobColor.BLUE) { down.forEach { row(it) } }
             }
             PrefSection(stringResource(R.string.editor_schedule), accent = JobColor.TEAL) {
                 // The whole timing, as a card says it, after the saved schedule's name when it follows one.
@@ -897,23 +668,49 @@ fun NwayGroupScreen(
     // Every sync of the group takes it in one change of the store, or none does; then their work is set again, as after any change here.
     if (pickSchedule) (Nway.anchor(data, group) ?: members.firstOrNull()?.down)?.let { timing ->
         GroupScheduleDialog(timing, onDismiss = { pickSchedule = false }) { scheduleId, spec ->
-            val saved = ManyChange.applyOrSay(ctx) { d -> com.xlollx.songport.shared.NwayEdit.scheduled(d, group.id, scheduleId, spec) }
+            val saved = ManyChange.applyOrSay(ctx) { d -> NwayEdit.scheduled(d, group.id, scheduleId, spec) }
             if (saved) jobsOf().forEach { j -> runCatching { Scheduler.apply(ctx, j) } }
             saved
         }
     }
-    members.getOrNull(exactFor)?.let { m ->
-        NwayExactConfirm(nwayService(m.playlist.provider), onDismiss = { exactFor = -1 }) { exactFor = -1; setMode(m, com.xlollx.songport.shared.NwayEdit.Mode.EXACT) }
+    fun member(id: String?) = id?.let { members.firstOrNull { m -> m.down.id == it } }
+    member(asking)?.let { m ->
+        val now = NwayEdit.modeOf(m)
+        NwayPlaylistSheet(
+            m.playlist.provider, m.playlist.playlistId,
+            nwayService(m.playlist.provider) + " · " + playlistDisplayName(m.playlist.playlistId, m.playlist.playlistName, Providers.byId(m.playlist.provider)?.serviceId),
+            now, onDismiss = { asking = null },
+            // Done at once here, so the two answers that move songs are asked again: an exact copy takes out what is only there, an equal one merges.
+            onMode = { to ->
+                asking = null
+                if (to != now) when (to) { NwayEdit.Mode.EXACT -> exactFor = m.down.id; NwayEdit.Mode.TWO_WAY -> equalFor = m.down.id; NwayEdit.Mode.KEEP -> setMode(m.down.id, to) }
+            },
+            onChange = if (onEditAt != null && canEdit) ({ asking = null; onEditAt(NwayOpen.change(m.down.id)) }) else null,
+            // The only one that gives stays in: a sync with none would never change.
+            onRemove = if (m.main && members.count { it.main } == 1) null else ({ asking = null; removing = m.down.id }),
+        )
     }
-    members.getOrNull(removing)?.let { m ->
+    member(exactFor)?.let { m ->
+        NwayExactConfirm(nwayService(m.playlist.provider), onDismiss = { exactFor = null }) { exactFor = null; setMode(m.down.id, NwayEdit.Mode.EXACT) }
+    }
+    member(equalFor)?.let { m ->
         FitDialog(
-            onDismissRequest = { removing = -1 },
-            title = { Text(stringResource(R.string.nway_remove_member)) },
+            onDismissRequest = { equalFor = null },
+            title = { Text(nwayService(m.playlist.provider) + " · " + stringResource(R.string.nway_answer_all)) },
+            text = { Text(stringResource(R.string.nway_warn_merges)) },
+            confirmButton = { TextButton(onClick = { equalFor = null; setMode(m.down.id, NwayEdit.Mode.TWO_WAY) }, modifier = Modifier.testTag(NWAY_EQUAL_OK_TAG)) { Text(stringResource(R.string.ok)) } },
+            dismissButton = { TextButton(onClick = { equalFor = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    member(removing)?.let { m ->
+        FitDialog(
+            onDismissRequest = { removing = null },
+            title = { Text(stringResource(R.string.nway_remove_target)) },
             text = { Text(stringResource(R.string.nway_remove_member_note)) },
             confirmButton = {
-                TextButton(onClick = { removing = -1; change { Nway.remove(env, group, m) } }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = { removing = null; change { Nway.remove(env, group, m) } }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { removing = -1 }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     if (confirmDelete) FitDialog(

@@ -101,6 +101,21 @@ data class NwayForm(val items: List<Item>, val equal: Boolean) {
         return NwayForm(listOf((if (at >= 0) items[at] else item).copy(mode = Mode.TWO_WAY)) + traded + rest, false)
     }
 
+    /**
+     * What saving this form changes in [group], in the form's own words. Among equals no playlist is
+     * first: the one the engine starts from moving to another is no news, unless that one only received
+     * until now. With "Copy from one" the playlist the sync now starts from is one line.
+     */
+    fun changes(group: SharedGroup, members: List<Nway.Member>, name: String): List<NwayEdit.Change> {
+        val was = NwayEdit.draftOf(group, members).items.associateBy { it.downId }
+        val all = NwayEdit.changes(group, members, draft(name))
+        return if (equal) all.mapNotNull { c ->
+            if (c.kind != NwayEdit.Change.Kind.SOURCE) return@mapNotNull c
+            // A new one has its own line already.
+            was[c.item.downId]?.mode?.takeIf { it != Mode.TWO_WAY }?.let { NwayEdit.Change(c.item, NwayEdit.Change.Kind.MODE, it) }
+        } else all.filterNot { c -> c.kind == NwayEdit.Change.Kind.ADDED && c.item === start && all.any { it.kind == NwayEdit.Change.Kind.SOURCE } }
+    }
+
     companion object {
         /** A new multi sync: from [start] when one is chosen already. */
         fun new(start: Item? = null) = NwayForm(listOfNotNull(start?.copy(mode = Mode.TWO_WAY)), false)
