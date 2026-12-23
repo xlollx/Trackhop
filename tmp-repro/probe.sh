@@ -4,6 +4,7 @@ set -u
 A=$1; N=$2; PRE=$3; shift 3
 OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"
 cd "$A"
+for x in ${EXTRA:-}; do echo "$x" >> gradle.properties; done; tail -3 gradle.properties
 nproc; $PRE nproc; java -version 2>&1 | head -2
 $PRE ./gradlew --no-daemon -q assembleFdroidRelease "$@" 2>&1 | grep -v "^w:" | tail -30
 APK=$(find app/build/outputs/apk/fdroid/release -name '*.apk')
@@ -17,7 +18,7 @@ for i in $(seq 1 "$N"); do
   s=$SECONDS
   $PRE ./gradlew --no-daemon -q :app:minifyFdroidReleaseWithR8 --rerun "$@" 2>&1 | grep -v "^w:" | tail -5
   d=$(find app/build/intermediates/dex/fdroidRelease -name classes.dex | head -1)
-  h=$(sha256sum < "$d" | cut -c1-12); cp "$d" "$OUT/$h.dex"; echo "RUN $i $h $((SECONDS-s))s"
+  h=$(sha256sum < "$d" | cut -c1-12); m=$(sha256sum < app/build/outputs/mapping/fdroidRelease/mapping.txt | cut -c1-12); cp "$d" "$OUT/$h.dex"; echo "RUN $i $h mapping $m $((SECONDS-s))s"
 done
 rm -f "$OUT"/*.apk
 cd "$OUT"; DD=$(ls -d $ANDROID_HOME/build-tools/36.0.0)/dexdump
