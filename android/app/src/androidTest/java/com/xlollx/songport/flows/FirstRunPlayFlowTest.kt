@@ -295,10 +295,12 @@ class FirstRunPlayFlowTest : FlowTest() {
     // ------------------------------------------------------------------ what stops a sync that was set up
 
     /** What the real connector [p] makes of an error answer of its service, through its own (protected) [method]. */
-    private fun wordsOf(p: MusicProvider, method: String, answer: HttpResponse): String {
+    private fun wordsOf(p: MusicProvider, method: String, answer: HttpResponse): String = madeOf(p, method, answer) as String
+
+    private fun madeOf(p: MusicProvider, method: String, answer: HttpResponse): Any? {
         val m = p.javaClass.declaredMethods.single { it.name == method && !it.isBridge && !it.isSynthetic }
         m.isAccessible = true
-        return (if (m.parameterCount == 2) m.invoke(p, app.env, answer) else m.invoke(p, answer)) as String
+        return if (m.parameterCount == 2) m.invoke(p, app.env, answer) else m.invoke(p, answer)
     }
 
     private fun refusal(message: String, reason: String) =
@@ -316,11 +318,14 @@ class FirstRunPlayFlowTest : FlowTest() {
     @Test
     fun theDailyQuotaOfYouTubeEndsTheFirstSyncHalfway() {
         val walk = "6-quota"
-        val quota = "YouTube Music (Google API) API 403: " + wordsOf(YouTubeProvider(), "errorMessage", refusal("The request cannot be completed because you have exceeded your quota.", "quotaExceeded"))
+        val answer = refusal("The request cannot be completed because you have exceeded your quota.", "quotaExceeded")
+        // As the connector throws it: its words, and the mark that the service is not to be asked again today.
+        val quota = wordsOf(YouTubeProvider(), "friendlyApiError", answer)
+        val dayOver = madeOf(YouTubeProvider(), "noRetry", answer) as Throwable
         var searches = 0
         signedInWith(youtube = object : MusicProvider by FakeWorld.youtube {
             override suspend fun search(ctx: Env, track: Track): List<Track> {
-                if (++searches > 4) throw ProviderException(quota, code = 403)
+                if (++searches > 4) throw ProviderException(quota, dayOver, code = 403)
                 return FakeWorld.youtube.search(ctx, track)
             }
             // What the engine calls: delegated, it would go to the fake's own search.
@@ -336,19 +341,21 @@ class FirstRunPlayFlowTest : FlowTest() {
         waitFor("the quota used up", 30_000) { searches > 4 }
         val since = System.currentTimeMillis()
         shot(walk, "preview-at-the-limit")
-        // The engine may take the refusal for a pause the service asks for, and wait and retry for minutes: timed, for the log.
-        waitText(s(R.string.run_now), ms = 420_000)
+        // The day's limit is not a pause to wait out: the preview and the run end at once, without more searches.
+        waitText(s(R.string.run_now), ms = 60_000)
         log("first run: the preview gave up ${(System.currentTimeMillis() - since) / 1000} s after the quota was used up, with $searches searches asked")
         shot(walk, "preview")
         val asked = searches
         val run = System.currentTimeMillis()
         click(s(R.string.run_now))
-        waitFor("the first run's report", 420_000) { store.data.reports.any { !it.partial } }
+        waitFor("the first run's report", 60_000) { store.data.reports.any { !it.partial } }
         val report = store.data.reports.first { !it.partial }
         log("first run: the run ended after ${(System.currentTimeMillis() - run) / 1000} s, ${searches - asked} searches asked, ok=${report.ok}, added ${report.added}, interrupted=${report.searchInterrupted}, error=${report.error}, notes=${report.notes}")
+        assertTrue("the run says it stopped before the end: ${report.notes}", report.searchInterrupted)
+        assertEquals("the songs found before the limit are added", 4, report.added)
         shot(walk, "card-after-the-run")
         launch(tabIntent(MainActivity.TAB_LOG))
-        waitText("daily YouTube API quota", substring = true)
+        waitText("today's YouTube limit ran out", substring = true)
         shot(walk, "log")
     }
 
