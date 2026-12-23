@@ -17,7 +17,7 @@ hopback_ld: faq
 ## Dua cara membuat Hopback Anda
 
 - **Di browser**, di [trackhop.org/hopback](/hopback): pilih ekspor data dari Spotify, Apple Music, atau YouTube Music, atau ketik nama pengguna ListenBrainz Anda. Halamannya berbahasa Inggris, dan file dibaca oleh browser Anda sendiri.
-- **Di [aplikasi Trackhop](/id/)** untuk Android: buka tab **Discover** lalu ketuk **Hopback**. Hopback dibuat dari apa yang Anda dengarkan, jika layanannya mencatatnya, atau dari playlist dan lagu yang Anda sukai, di Spotify, Apple Music, YouTube Music, TIDAL, Deezer, server Anda sendiri, dan lainnya. Setiap Hopback disimpan agar bisa dibandingkan. Juga ada di Trackhop Desktop dan Docker.
+- **Di [aplikasi Trackhop](/id/)** untuk Android: buka tab **Discover** lalu ketuk **Hopback**. Hopback dibuat dari apa yang Anda dengarkan, jika layanannya mencatatnya, atau dari playlist dan lagu yang Anda sukai, di Spotify, Apple Music, YouTube Music, TIDAL, Deezer, server Anda sendiri, dan lainnya. Setiap Hopback disimpan agar bisa dibandingkan. Juga ada di Trackhop Desktop dan Docker. Di versi Google Play dan AppGallery, layanan hanya terhubung lewat jalur resmi: sebagian memerlukan kunci Anda sendiri, sebagian lagi tidak tersedia ([versi yang mana?](versions), dalam bahasa Inggris).
 
 ## Yang akan Anda lihat
 

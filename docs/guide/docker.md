@@ -261,7 +261,7 @@ From then on:
 - **Only when you ask**: `WATCHTOWER_HTTP_API_PERIODIC_POLLS: "false"` turns the night schedule off; the
   updater then installs a new version only when asked (below).
 - **Which version**: the updater follows the tag you wrote in the image. With `:latest` it installs
-  each release; with a version tag (`:2.3.12`) it finds nothing new, ever.
+  each release; with a version tag (`:2.4.5`) it finds nothing new, ever.
 - **Turn it off**: `docker compose rm -sf trackhop-updater`, and delete its block. Trackhop and its data are
   not touched.
 - **The updater itself** stays on the version you pinned. To take a newer one, read its
@@ -329,7 +329,7 @@ of [Update by hand](#update-by-hand) work everywhere. Names of menus change betw
 ### Stay on a version
 
 `latest` moves with every release. To choose when, pin the version you run (it is in Settings › Updates
-and in the page's footer): `image: ghcr.io/xlollx/trackhop:2.3.12` in the Compose file, or the same tag in
+and in the page's footer): `image: ghcr.io/xlollx/trackhop:2.4.5` in the Compose file, or the same tag in
 `docker run`. A version tag never changes, so nothing, an updater included, replaces it: the notice in
 Settings › Updates still says when a newer one is out, and you change the number when you choose, then
 `docker compose pull && docker compose up -d`.
@@ -381,17 +381,18 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 
 | Service | On the server | What you need |
 |---|---|---|
-| Spotify | yes | Your own key from developer.spotify.com |
+| Spotify | yes | Your own key from developer.spotify.com (Spotify gives it only to Premium accounts) |
 | YouTube | yes | Your own Google OAuth client (with its secret): [step by step](youtube-google-key), or [guided in Google Cloud Shell](https://console.cloud.google.com/?cloudshell=true&cloudshell_git_repo=https://github.com/xlollx/trackhop&cloudshell_tutorial=cloudshell/youtube-google-key.md&cloudshell_workspace=cloudshell) |
 | TIDAL | yes | Your own key from developer.tidal.com |
 | iBroadcast (preview) | yes | Your own app (*Apps › developer* on media.ibroadcast.com): its client ID, with the redirect shown in the page. Nothing is shared, no secret is kept |
-| Deezer | yes (preview) | Your own app, and an `https` address |
-| Navidrome / Subsonic, Jellyfin, Emby (preview), Plex | yes | The server's address and your login |
+| Deezer | yes (preview) | An app id you already have (Deezer makes no new ones) and an `https` address; without one, *Deezer (web)* below |
+| Navidrome / Subsonic, Jellyfin, Emby (preview) | yes | The server's address and your login; Jellyfin also with [Quick Connect](#jellyfin-quick-connect) |
+| Plex | yes | **Sign in with Plex** and pick your server, or its address and token |
 | Koel (preview) | yes | The server's address, your Koel email and the Subsonic API key from your Koel profile (*Profile › Subsonic*), not your Koel password |
 | Funkwhale (preview) | yes | The pod's address, your username and the Subsonic password from *Settings › Subsonic*, not your account password |
 | Synology Audio Station (experimental) | yes | Your NAS address with the DSM port and your DSM login; no 2-step verification on that account. [More](synology-audio-station) |
-| Last.fm | yes, as a source; Loved tracks also as a target | Your user name; to love tracks, your password once (only the session Last.fm gives back is kept) and `LASTFM_SHARED_SECRET` |
-| ListenBrainz | yes, as a source | Your user name |
+| Last.fm | yes, as a source; Loved tracks also as a target | Your user name (a public profile is read without a key). To love tracks: an API key and secret of a **Last.fm Pro** account and your password once (only the session Last.fm gives back is kept), or the cookies of a browser signed in to last.fm (unofficial) |
+| ListenBrainz | yes (preview); a target too with your token | Your user name; add your user token to write playlists and loved tracks |
 | SoundCloud | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public set or likes link. [More](soundcloud) |
 | NetEase Cloud Music, QQ Music, Anghami | yes, as sources (unofficial) | Nothing: pick one as the source of a new sync and paste a public playlist link. [More](netease-qq-music) |
 | JioSaavn | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public playlist, album or song link |
@@ -399,7 +400,7 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 | Audiomack | yes (unofficial, experimental) | The `otoken` and `osecret` cookies of a browser signed in to audiomack.com, see [below](#audiomack-unofficial) |
 | CSV files | yes | Put them in `csv/` inside the data volume |
 | YouTube Music | yes (unofficial, experimental) | The cookies of a browser where you are signed in: [see below](#youtube-music-unofficial) |
-| Spotify (web) | yes (unofficial, experimental) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
+| Spotify (web) | not right now: Spotify changed its page, use your own key above (unofficial, experimental) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
 | Deezer (web) | yes (unofficial) | The `arl` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
 | LiveOne, Qobuz (web) | yes (unofficial) | A session copied from a browser where you are signed in: [LiveOne](#liveone-unofficial), [Qobuz](#qobuz-unofficial) |
 | Anghami (web) | yes (unofficial, preview) | A session copied from a browser where you are signed in: [Anghami](#anghami-unofficial) |
@@ -520,7 +521,8 @@ address that computer's browser uses.
 *Spotify (web)* and *Deezer (web)* talk to the web players' own backends, as the app's connectors of
 the same name do, signed in with the cookies of a browser where you are signed in. **Not an
 official API**: against the services' terms, they can stop working when the players change, and
-they are **experimental** on the server.
+they are **experimental** on the server. *Spotify (web)* doesn't work on Desktop and Docker right
+now because of a change on Spotify's side: use *Spotify* with your own key meanwhile.
 
 **Copy the cookie** (a desktop browser): sign in on [open.spotify.com](https://open.spotify.com)
 or [deezer.com](https://www.deezer.com), open the developer tools (<kbd>F12</kbd>), then

@@ -17,7 +17,7 @@ hopback_ld: faq
 ## Hopback'ini yapmanın iki yolu
 
 - **Tarayıcıda**, [trackhop.org/hopback](/hopback) adresinde: Spotify, Apple Music veya YouTube Music veri dışa aktarımını seç ya da ListenBrainz kullanıcı adını yaz. Sayfa İngilizcedir ve dosyayı kendi tarayıcın okur.
-- Android için **[Trackhop uygulamasında](/tr/)**: **Keşfet** sekmesini aç ve **Hopback**'e dokun. Servis biliyorsa dinlediklerinden, yoksa çalma listelerinden ve beğendiğin şarkılardan yapılır; Spotify, Apple Music, YouTube Music, TIDAL, Deezer, kendi sunucun ve daha fazlasında. Her Hopback saklanır, böylece karşılaştırabilirsin. Trackhop Desktop ve Docker'da da var.
+- Android için **[Trackhop uygulamasında](/tr/)**: **Keşfet** sekmesini aç ve **Hopback**'e dokun. Servis biliyorsa dinlediklerinden, yoksa çalma listelerinden ve beğendiğin şarkılardan yapılır; Spotify, Apple Music, YouTube Music, TIDAL, Deezer, kendi sunucun ve daha fazlasında. Her Hopback saklanır, böylece karşılaştırabilirsin. Trackhop Desktop ve Docker'da da var. Google Play ve AppGallery sürümlerinde servisler yalnızca resmi yollarla bağlanır: bazıları kendi anahtarını ister, bazıları orada yoktur ([hangi sürüm?](versions), İngilizce).
 
 ## Neler göreceksin
 

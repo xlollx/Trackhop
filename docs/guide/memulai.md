@@ -32,7 +32,7 @@ Android 8.0 atau yang lebih baru.
   Pada paket **Family** Deezer, aplikasi akan menanyakan profil yang ingin digunakan tepat setelah masuk; ubah profil itu
   nanti melalui *Deezer profile* di menu yang sama.
 - **Official route** (Spotify, YouTube Music, TIDAL, Apple Music): Anda membuat kunci developer gratis
-  atas nama sendiri; aplikasi memandu Anda langkah demi langkah dalam beberapa menit (untuk YouTube,
+  atas nama sendiri (Spotify hanya memberikannya kepada akun Premium; untuk Apple Music diperlukan program developer Apple yang berbayar); aplikasi memandu Anda langkah demi langkah dalam beberapa menit (untuk YouTube,
   setiap klik dan setiap error Google juga dijelaskan dalam [panduan ini](youtube-google-key)). Jika Anda membuat kunci Google melalui cara yang lebih panjang, tambahkan Gmail Anda sendiri di *Google Auth Platform › Audience › Test users*, atau Google akan merespons dengan "Access blocked: has not completed the Google verification process"; mode Personal Google tidak memerlukan test user).
   Trackhop tidak memiliki aplikasi Deezer sendiri dan Deezer sudah tidak menerima aplikasi baru: jalur resminya hanya ditawarkan kepada pengguna
   yang sudah memiliki ID aplikasi sendiri (*Why is there no Deezer?* di aplikasi menjelaskan alasannya).
@@ -51,10 +51,7 @@ dan langsung membawa Anda kembali ke akun tersebut. *⋮ → Start over* pada ko
 disimpan Trackhop tentang situs tersebut, bahkan saat konektor tampak tidak terhubung; setelah itu, hubungkan kembali. Akun
 Anda di layanan tersebut tidak akan terpengaruh.
 
-**Last.fm**: nama pengguna Anda sudah cukup untuk membaca lagu yang disukai. Tambahkan juga kata sandi Anda agar *Loved
-tracks* dapat menjadi tujuan: sinkronisasi dari lagu yang Anda sukai di layanan lain akan menyukai lagu yang sama di Last.fm
-(kata sandi hanya digunakan sekali untuk mendapatkan sesi dan tidak disimpan). Jika aplikasi tidak memiliki kunci API Last.fm sendiri,
-proses masuk akan meminta kunci API dan shared secret Anda, dengan tombol untuk membuatnya di Last.fm.
+**Last.fm**: sejak Desember 2026, kunci API Last.fm hanya berfungsi selama akun pembuatnya memiliki **Last.fm Pro**. Versi GitHub dan F-Droid, Desktop, dan Docker dapat membaca profil publik tanpa kunci, cukup dengan nama pengguna. Versi Google Play, AppGallery, dan Microsoft Store memerlukan kunci API (dan shared secret) dari akun Pro. Dengan kunci itu, tambahkan juga kata sandi agar *Loved tracks* dapat menjadi tujuan (kata sandi hanya digunakan sekali untuk mendapatkan sesi dan tidak disimpan). Tanpa kunci, versi GitHub dan F-Droid, Desktop, dan Docker bisa melakukan hal yang sama jika Anda masuk di situs web last.fm (cara tidak resmi; di Desktop dan Docker, Anda menempelkan cookie dari browser).
 
 **Lebih dari satu akun untuk layanan yang sama**: tambahkan layanan yang sama lagi (*Accounts → Add connector*), misalnya
 dua akun Spotify atau dua server Jellyfin, lalu beri nama masing-masing. Sinkronisasi antara dua

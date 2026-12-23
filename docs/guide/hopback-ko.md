@@ -17,7 +17,7 @@ hopback_ld: faq
 ## Hopback을 만드는 두 가지 방법
 
 - **브라우저에서**: [trackhop.org/hopback](/hopback)에서 Spotify, Apple Music, YouTube Music의 데이터 내보내기 파일을 고르거나 ListenBrainz 사용자 이름을 입력하세요. 페이지는 영어이며, 파일은 내 브라우저가 직접 읽습니다.
-- **Android용 [Trackhop 앱](/ko/)에서**: **발견** 탭을 열고 **Hopback**을 누르세요. 서비스가 재생 기록을 알고 있으면 그것으로, 아니면 플레이리스트와 좋아요 표시한 곡으로 만듭니다. Spotify, Apple Music, YouTube Music, TIDAL, Deezer, 내 서버 등에서 쓸 수 있습니다. 만든 Hopback은 저장되어 나중에 비교할 수 있습니다. Trackhop Desktop과 Docker에도 있습니다.
+- **Android용 [Trackhop 앱](/ko/)에서**: **발견** 탭을 열고 **Hopback**을 누르세요. 서비스가 재생 기록을 알고 있으면 그것으로, 아니면 플레이리스트와 좋아요 표시한 곡으로 만듭니다. Spotify, Apple Music, YouTube Music, TIDAL, Deezer, 내 서버 등에서 쓸 수 있습니다. 만든 Hopback은 저장되어 나중에 비교할 수 있습니다. Trackhop Desktop과 Docker에도 있습니다. Google Play와 AppGallery 버전에서는 서비스를 공식 방식으로만 연결합니다. 내 키가 필요한 서비스도 있고, 쓸 수 없는 서비스도 있습니다([어떤 버전?](versions), 영어).
 
 ## 볼 수 있는 것
 
