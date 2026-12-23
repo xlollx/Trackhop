@@ -398,7 +398,7 @@ Prima di iniziare: nella 2.4.6 salva un backup completo e fai una foto alle pagi
 
 1. **Aggiornamento.** Installa l'APK sopra la 2.4.6 e apri. Deve esserci tutto come nelle foto: stesse sync, stessi account collegati, stessi orari.
 2. **Sync che hai già.** Avvia a mano una sync normale e una multipla. Devono finire senza errori, e nelle playlist non deve sparire o raddoppiare niente.
-3. **Tieni uguali.** Crea una sync multipla con due playlist di prova, aggiungi un brano in una, togline uno nell'altra e sincronizza. Alla fine le due playlist devono essere uguali, con entrambe le modifiche.
+3. **Tieni uguali.** Crea una sync multipla con due playlist di prova e sincronizza. Poi aggiungi un brano in una, togline un altro nell'altra e sincronizza di nuovo. Alla fine le due playlist devono essere uguali, con entrambe le modifiche.
 4. **Copia da una.** Crea una sync multipla da una playlist di prova verso altre due e sincronizza. Le due la ricevono, e quella di partenza non cambia.
 5. **Interrompi.** Avvia una sync multipla e tocca Interrompi. Si ferma tutta, senza avviso di errore, e il suo orario resta acceso.
 6. **Orari.** Chiudi l'app e lasciala chiusa una notte. Al mattino il Log deve mostrare le sync programmate, partite da sole.
