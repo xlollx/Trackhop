@@ -524,10 +524,13 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         return maxOf(task, newest).takeIf { it > 0 }
     }
 
-    /** The items the server still lists among [ids], asked in one call: the others are gone. */
+    /** The items the server still lists among [ids], asked in one call: the others are gone. An answer without its list, or with a part of it, says nothing. */
     override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String> {
         if (ids.isEmpty()) return emptySet()
-        val known = userItems(ctx, "Ids=${ids.joinToString(",") { Http.enc(it) }}")["Items"].arr.mapNotNullTo(HashSet()) { it["Id"].str?.replace("-", "")?.lowercase() }
+        val answer = userItems(ctx, "Ids=${ids.joinToString(",") { Http.enc(it) }}")
+        val items = answer["Items"] as? kotlinx.serialization.json.JsonArray
+        if (items == null || items.size < (answer["TotalRecordCount"].long ?: 0)) throw ProviderException("$displayName: unexpected answer (${items?.size ?: "no"} items of ${answer["TotalRecordCount"].long ?: "?"})")
+        val known = items.mapNotNullTo(HashSet()) { it["Id"].str?.replace("-", "")?.lowercase() }
         return ids.filterTo(LinkedHashSet()) { it.replace("-", "").lowercase() !in known }
     }
 
