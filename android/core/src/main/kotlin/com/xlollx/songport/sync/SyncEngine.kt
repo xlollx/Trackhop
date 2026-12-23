@@ -3137,6 +3137,8 @@ class SyncEngine(
             .filter { it.id !in gone && it.kind == s.kind && Wanted.titleKey(Track(it.id, it.title, listOf(it.artistLine))) == key }
             .maxByOrNull { Matcher.score(s, it, policy) }
         return pick(listed) ?: pick(dst.searchFor(env, wanted, targetId))
+            // Chosen by hand because the server's search does not give it: among its artist's songs (#220).
+            ?: if (wanted.kind.isEmpty()) pick(songsBy(dst, named.artist)) else null
     }
 
     /**
