@@ -45,11 +45,11 @@ aggiornamenti. Quella di F-Droid può restare indietro di più versioni.
 4. **Dai un orario a ogni sync**: ogni ora, ogni 6 ore, ogni giorno, ogni settimana o nei giorni che scegli. Il momento
    esatto lo decide Android, quindi può partire qualche minuto dopo.
 5. **Accendi gli avvisi per l'iPhone**: *Opzioni › Notifiche › Canali di notifica*, e aggiungi un canale. Scegli **Telegram**, oppure **ntfy**
-   con l'app ntfy sull'iPhone, spunta almeno *Una sync non è riuscita* e manda il messaggio di prova
-   ([tutti i passi](notification-channels), in inglese).
+   con l'app ntfy sull'iPhone, spunta *Una sync non è riuscita*, *Brani da controllare* e *Rimozioni in attesa della tua conferma*, e manda
+   il messaggio di prova ([tutti i passi](notification-channels), in inglese).
 6. **Lascia che si aggiorni da solo** (versione GitHub, Android 12 o successivo): installa a mano il primo aggiornamento, poi accendi
    *Opzioni › Informazioni › Installa gli aggiornamenti da solo*. Mette una nuova versione tre giorni dopo l'uscita, con il
-   Wi-Fi e il telefono in carica, e mai durante una sync.
+   Wi-Fi e il telefono in carica, con Trackhop chiuso e mai durante una sync.
 
 ## Perché Android non lo fermi
 

@@ -45,11 +45,11 @@ F-Droid's can be several versions behind.
 4. **Give each sync a schedule**: every hour, every 6 hours, daily, weekly or on the days you choose. Android picks
    the exact moment, so a run can start a few minutes late.
 5. **Turn on the news for your iPhone**: *Settings › Notifications › Notification channels › Add a channel*. Choose **Telegram**, or
-   **ntfy** with the ntfy app on the iPhone, tick at least *A sync failed*, and tap **Send test**
-   ([all the steps](notification-channels)).
+   **ntfy** with the ntfy app on the iPhone, tick *A sync failed*, *Tracks to review* and *Removals waiting for your confirmation*, and tap
+   **Send test** ([all the steps](notification-channels)).
 6. **Let it update itself** (GitHub build, Android 12 or newer): install the first update by hand, then turn on *Settings ›
    About › Install updates by itself*. It installs a new version three days after it comes out, on Wi-Fi
-   while the phone charges, and never during a sync.
+   while the phone charges, with Trackhop closed and never during a sync.
 
 ## So that Android does not stop it
 
