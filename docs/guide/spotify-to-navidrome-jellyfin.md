@@ -21,11 +21,10 @@ changes. It runs on your phone, or on the server itself with [Docker](docker). T
 ## Step by step
 
 1. **Connect Spotify** (*Accounts → Add connector → Spotify*). In the GitHub
-   and F-Droid apps, sign in with your usual account on Spotify's page. On Desktop and Docker, choose
-   *Spotify (web)* and paste a cookie from a browser signed in to Spotify
-   ([how](docker#spotify-and-deezer-without-a-key-unofficial), experimental). The Google Play and
-   AppGallery apps, and Desktop from the Microsoft Store, need your own free Spotify developer key,
-   which Spotify gives only to Premium accounts.
+   and F-Droid apps, sign in with your usual account on Spotify's page. The Google Play and
+   AppGallery apps, Desktop and Docker need your own free Spotify developer key, which Spotify gives
+   only to Premium accounts. (*Spotify (web)*, the way with a browser's cookie, doesn't work on
+   Desktop and Docker right now because of a change on Spotify's side.)
 2. **Connect your server**:
    - *Navidrome / Subsonic*: address, user and password. On Ampache use the Subsonic password from
      your preferences, not the account password.

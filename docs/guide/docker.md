@@ -381,7 +381,7 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 
 | Service | On the server | What you need |
 |---|---|---|
-| Spotify | yes | Your own key from developer.spotify.com (Spotify gives it only to Premium accounts); without one, *Spotify (web)* below |
+| Spotify | yes | Your own key from developer.spotify.com (Spotify gives it only to Premium accounts) |
 | YouTube | yes | Your own Google OAuth client (with its secret): [step by step](youtube-google-key), or [guided in Google Cloud Shell](https://console.cloud.google.com/?cloudshell=true&cloudshell_git_repo=https://github.com/xlollx/trackhop&cloudshell_tutorial=cloudshell/youtube-google-key.md&cloudshell_workspace=cloudshell) |
 | TIDAL | yes | Your own key from developer.tidal.com |
 | iBroadcast (preview) | yes | Your own app (*Apps › developer* on media.ibroadcast.com): its client ID, with the redirect shown in the page. Nothing is shared, no secret is kept |
@@ -400,7 +400,7 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 | Audiomack | yes (unofficial, experimental) | The `otoken` and `osecret` cookies of a browser signed in to audiomack.com, see [below](#audiomack-unofficial) |
 | CSV files | yes | Put them in `csv/` inside the data volume |
 | YouTube Music | yes (unofficial, experimental) | The cookies of a browser where you are signed in: [see below](#youtube-music-unofficial) |
-| Spotify (web) | yes (unofficial, experimental) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
+| Spotify (web) | not right now: Spotify changed its page, use your own key above (unofficial, experimental) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
 | Deezer (web) | yes (unofficial) | The `arl` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
 | LiveOne, Qobuz (web) | yes (unofficial) | A session copied from a browser where you are signed in: [LiveOne](#liveone-unofficial), [Qobuz](#qobuz-unofficial) |
 | Anghami (web) | yes (unofficial, preview) | A session copied from a browser where you are signed in: [Anghami](#anghami-unofficial) |
@@ -521,7 +521,8 @@ address that computer's browser uses.
 *Spotify (web)* and *Deezer (web)* talk to the web players' own backends, as the app's connectors of
 the same name do, signed in with the cookies of a browser where you are signed in. **Not an
 official API**: against the services' terms, they can stop working when the players change, and
-they are **experimental** on the server.
+they are **experimental** on the server. *Spotify (web)* doesn't work on Desktop and Docker right
+now because of a change on Spotify's side: use *Spotify* with your own key meanwhile.
 
 **Copy the cookie** (a desktop browser): sign in on [open.spotify.com](https://open.spotify.com)
 or [deezer.com](https://www.deezer.com), open the developer tools (<kbd>F12</kbd>), then

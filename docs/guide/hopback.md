@@ -57,7 +57,7 @@ that have no year-end recap at all, and it can mix several of them into one Hopb
 
    With the **Google Play** or **AppGallery** app, services connect through their official interfaces:
    Spotify and YouTube Music ask for a free developer key of your own (Spotify requires Premium for
-   it), and Amazon Music, Qobuz and the sign-ins without a key need the
+   it), and Amazon Music, Qobuz, and Spotify or YouTube Music without a key, need the
    [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest). The GitHub and
    F-Droid builds have them built in: [which Trackhop?](versions)
 3. Open the **Discover** tab and tap **Hopback**.

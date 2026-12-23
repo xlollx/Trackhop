@@ -107,8 +107,9 @@ As on the [server](docker#services): Spotify, YouTube and TIDAL with your own ke
 id you already have (it wants an `https` redirect); Navidrome and other Subsonic servers, Jellyfin, Emby, Plex;
 Last.fm (a source, and a target for loved tracks) and ListenBrainz (a source, and a target with your
 user token); SoundCloud, NetEase
-Cloud Music, QQ Music and Anghami public links; CSV files; YouTube Music, Spotify and Deezer with
-pasted cookies, and LiveOne and Qobuz (unofficial), and Anghami (unofficial, preview). Amazon Music and Apple Music
+Cloud Music, QQ Music and Anghami public links; CSV files; YouTube Music and Deezer with
+pasted cookies (*Spotify (web)* too, but it doesn't work on Desktop and Docker right now because of a change on
+Spotify's side: use your own key), and LiveOne and Qobuz (unofficial), and Anghami (unofficial, preview). Amazon Music and Apple Music
 are not there: they need the service's web player running inside the app, which only the phone
 app has.
 

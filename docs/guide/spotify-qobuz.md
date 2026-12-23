@@ -23,11 +23,10 @@ service and the other follows. Free and open source, no Trackhop account.
 1. **Connect Qobuz** (*Accounts → Add connector → Qobuz*). On Android, sign in on Qobuz's own page.
    On Desktop and Docker, paste the session from a browser signed in to Qobuz
    ([how](docker#qobuz-unofficial)).
-2. **Connect Spotify**. In the GitHub and F-Droid apps, sign in on Spotify's page. On Desktop and
-   Docker, choose *Spotify (web)* and paste a cookie from a browser signed in to Spotify
-   ([how](docker#spotify-and-deezer-without-a-key-unofficial), experimental). The Google Play and
-   AppGallery apps need your own free developer key, which Spotify gives only to Premium accounts, or
-   the Bridge.
+2. **Connect Spotify**. In the GitHub and F-Droid apps, sign in on Spotify's page. Desktop
+   and Docker need your own free developer key, which Spotify gives only to Premium accounts:
+   *Spotify (web)*, the way with a browser's cookie, doesn't work there right now because of a change
+   on Spotify's side. The Google Play and AppGallery apps need your own key too, or the Bridge.
 3. *Syncs → New sync*: source *Spotify* and a playlist or *Liked songs*, target *Qobuz* and *create
    a new playlist*. Liked songs can go to your Qobuz **favourite tracks** instead.
 4. For your whole library at once: *Tools → Transfer many playlists*.

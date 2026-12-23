@@ -138,7 +138,7 @@ The Desktop version from the Microsoft Store has the official connections only.
 <!-- services:start -->
 | Service | Read | Write | Remove | How you connect | Where |
 |---|:-:|:-:|:-:|---|---|
-| **Spotify** | ✓ | ✓ | ✓ | Quick sign-in with your usual account, no key, no Premium (experimental on Desktop and Docker) | GitHub, F-Droid, Desktop, Docker · plugin |
+| **Spotify** | ✓ | ✓ | ✓ | Quick sign-in with your usual account, no key, no Premium. On Desktop and Docker your own key, from a Premium account: the quick sign-in doesn't work there right now | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official: your own free developer key (Spotify requires Premium for it) | All builds |
 | **YouTube Music** | ✓ | ✓ | ✓ | Quick sign-in with your Google account (experimental on Desktop and Docker) | GitHub, F-Droid, Desktop, Docker · plugin |
 | | ✓ | ✓ | ✓ | Official: your own Google API key | All builds |
