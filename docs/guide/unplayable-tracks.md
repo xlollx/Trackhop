@@ -13,7 +13,8 @@ under an id that plays.
 ## Where
 
 Tools → pick the service → **Unplayable tracks**. Choose one playlist or all of yours (liked songs
-included where the service has them) and tap **Check**.
+included where the service has them) and tap **Check**. On Desktop and Docker the button is **Scan**, and the choices are *Replace with*,
+*Remove it* and *Leave it*. One of them may already be selected: look at every song before you press *Apply to*.
 
 ## What it does
 
@@ -25,7 +26,7 @@ included where the service has them) and tap **Check**.
    entry's place (its "relinking"), that edition is the proposal, and it is a sure thing.
 3. **Lets you decide**, entry by entry: accept the proposal, open the entry and search another
    version (or paste its link), remove the entry only, or skip it.
-4. **Applies everything in one go**, after a confirmation: each replacement is added, each dead
+4. **Applies everything in one go** (in the app after a confirmation; on Desktop and Docker one playlist at a time): each replacement is added, each dead
    entry removed, and in a Spotify, YouTube Music or Deezer playlist the replacement takes the
    dead entry's spot. With a Google key, on TIDAL and on Apple Music it goes to the end. Nothing changes before you tap Apply.
 5. **Can be undone**: what was removed and what was added is kept, and **Undo last fix** puts the
@@ -49,5 +50,7 @@ included where the service has them) and tap **Check**.
 Settings → **Weekly check for unplayable tracks**. Once a week Trackhop looks through your
 playlists and sends a notification when something can no longer be played. It never changes
 anything by itself: the notification opens the tool, and you decide.
+On Desktop and Docker the switch is on the tool's own page, and the news comes through a
+[notification channel](notification-channels) that takes *Tracks to review*: add one first.
 
 [Greyed-out or missing songs: why, and what to do by hand](fix-greyed-out-songs) · [Back to the guide](./)

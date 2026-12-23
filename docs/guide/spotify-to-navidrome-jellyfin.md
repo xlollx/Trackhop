@@ -37,6 +37,9 @@ lists it.
 | [Desktop](desktop) (Windows, macOS, Linux) | A computer you use every day | Your own Spotify key, from a Premium account |
 | Android, from Google Play or AppGallery | Installing from the phone's store | With the free [Trackhop Bridge](google-play-version): sign in on Spotify's page, no key. Without it: your own Spotify key, from a Premium account |
 
+With a key of your own, Spotify shows Trackhop only the playlists you made or collaborate on. For any other one, copy its
+songs into a playlist of yours first.
+
 The sign-in without a key goes through Spotify's web player, not its official interface: it can stop
 working when Spotify changes the player.
 
@@ -51,12 +54,14 @@ working when Spotify changes the player.
    - *Plex*: **Sign in with Plex** and pick your server, or type its address and token.
 3. *Syncs → New sync*: Spotify and the playlist as the source, your server as the target, and *Create a
    new playlist*. A sync only adds songs; turn on *Mirror removals* (*Copy the latest version* on Desktop
-   and Docker) if songs removed on Spotify should leave the server's playlist too. When many would go at once, the sync waits for you to confirm it in the preview.
+   and Docker) if songs removed on Spotify should leave the server's playlist too. When many would go at once, the sync waits
+   for you to confirm it in the preview. Not with a playlist Spotify makes for you, such as Discover Weekly: there *The source
+   renews itself* comes on too, and old songs leave without asking.
 4. Look at the **preview**, then run it. The songs are added in the playlist's order.
 5. Give the sync a schedule if you want it to follow: every hour, every 6 hours, daily or weekly.
 
 In the Android app, *Tools → Transfer many playlists* does this for many playlists at once. On Desktop and
-Docker, open Spotify in *Playlists*, tick them and press *Copy*.
+Docker, open Spotify in *Playlists*, tick them, choose where to copy them and press *Copy*.
 
 ## The songs you don't have
 

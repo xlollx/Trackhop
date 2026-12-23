@@ -21,7 +21,7 @@ Free and open source, no Trackhop account, no limit on the number of tracks.
 1. **Connect Spotify**, then **Deezer** (*Accounts → Add connector*), each on its own sign-in page.
 2. *Syncs → New sync*: source *Spotify* and a playlist (or *Liked songs*), target *Deezer* and
    *create a new playlist*. Many at once: *Tools → Transfer many playlists*.
-   That is in the Android app; on Desktop and Docker, open the service in *Playlists*, tick the playlists
+   That is in the Android app; on Desktop and Docker, open the service in *Playlists*, tick the playlists, choose where to copy them
    and press *Copy*.
 3. **Preview**, run, and check the **review** for the tracks that need a choice.
 

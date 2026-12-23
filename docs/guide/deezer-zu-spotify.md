@@ -28,7 +28,7 @@ Kostenlos und Open Source, ohne Trackhop-Konto und ohne Begrenzung der Anzahl an
 3. Wähle unter *Syncs → Neuer Sync* als Quelle *Deezer* und eine Playlist (oder *Lieblingssongs*, deine favorisierten Songs), als Ziel *Spotify* und
    *Neue Playlist erstellen*. Für mehrere Playlists gleichzeitig: *Werkzeuge → Viele Playlists übertragen*.
    Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter *Playlists*, hakst
-   die Playlists an und klickst auf *Copy*.
+   die Playlists an, wählst das Ziel und klickst auf *Copy*.
 4. Sieh dir die **Vorschau** an, starte den Sync und prüfe in der **Überprüfung** die Songs, bei denen eine Auswahl nötig ist.
 
 ## Gut zu wissen
@@ -43,6 +43,6 @@ Kostenlos und Open Source, ohne Trackhop-Konto und ohne Begrenzung der Anzahl an
 - Auch eine Übertragung zu YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin und
   Plex funktioniert auf dieselbe Weise.
 
-[Erste Schritte](getting-started) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
+[Erste Schritte](erste-schritte) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
 
 {% include related-transfers.html %}

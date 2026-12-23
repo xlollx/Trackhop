@@ -37,6 +37,14 @@ How it works, in short:
 - [Spotify and Qobuz](https://trackhop.org/guide/spotify-qobuz)
 - [Spotify to Navidrome, Jellyfin or Plex](https://trackhop.org/guide/spotify-to-navidrome-jellyfin): playlists made from the files already on the server; Trackhop downloads no music
 
+## Guides in other languages
+
+- German: [Spotify zu TIDAL](https://trackhop.org/guide/spotify-zu-tidal), [Spotify zu Navidrome, Jellyfin, Plex](https://trackhop.org/guide/spotify-playlists-navidrome-jellyfin-plex), [Spotify zu Amazon Music](https://trackhop.org/guide/spotify-zu-amazon-music), [YouTube Music zu Spotify](https://trackhop.org/guide/youtube-music-zu-spotify), [Ausgegraute Songs](https://trackhop.org/guide/spotify-songs-ausgegraut)
+- Spanish: [De Spotify a TIDAL](https://trackhop.org/guide/pasar-spotify-a-tidal), [De Spotify a Navidrome, Jellyfin, Plex](https://trackhop.org/guide/playlists-de-spotify-en-navidrome-jellyfin-plex), [De Spotify a Amazon Music](https://trackhop.org/guide/pasar-spotify-a-amazon-music), [De YouTube Music a Spotify](https://trackhop.org/guide/pasar-youtube-music-a-spotify), [Canciones en gris](https://trackhop.org/guide/canciones-en-gris-spotify)
+- French: [Spotify vers TIDAL](https://trackhop.org/guide/transferer-spotify-tidal), [Spotify vers Navidrome, Jellyfin, Plex](https://trackhop.org/guide/playlists-spotify-sur-navidrome-jellyfin-plex), [Spotify vers Amazon Music](https://trackhop.org/guide/transferer-spotify-amazon-music), [YouTube Music vers Spotify](https://trackhop.org/guide/transferer-youtube-music-spotify), [Titres grisés](https://trackhop.org/guide/titres-grises-spotify)
+- Portuguese: [Do Spotify para o TIDAL](https://trackhop.org/guide/transferir-spotify-tidal), [Do Spotify para Navidrome, Jellyfin, Plex](https://trackhop.org/guide/playlists-do-spotify-no-navidrome-jellyfin-plex), [Do Spotify para o Amazon Music](https://trackhop.org/guide/transferir-spotify-amazon-music), [Do YouTube Music para o Spotify](https://trackhop.org/guide/transferir-youtube-music-spotify), [Músicas indisponíveis](https://trackhop.org/guide/musicas-indisponiveis-spotify)
+- Italian: [Da Spotify a TIDAL](https://trackhop.org/guide/trasferire-playlist-spotify-tidal), [Da Spotify a Navidrome, Jellyfin, Plex](https://trackhop.org/guide/playlist-spotify-navidrome-jellyfin-plex), [Da Spotify ad Amazon Music](https://trackhop.org/guide/trasferire-playlist-spotify-amazon-music), [Da YouTube Music a Spotify](https://trackhop.org/guide/trasferire-playlist-youtube-music-spotify), [Brani in grigio](https://trackhop.org/guide/brani-non-riproducibili)
+
 ## Run it
 
 - [Trackhop Desktop](https://trackhop.org/guide/desktop): Windows, macOS and Linux

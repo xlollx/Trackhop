@@ -54,7 +54,7 @@ passar por um site que veja suas playlists.
 
 ## No sentido inverso
 
-Os mesmos passos funcionam do YouTube Music para o Spotify, ou nos dois sentidos ao mesmo tempo: uma sincronização
+Os mesmos passos funcionam [do YouTube Music para o Spotify](transferir-youtube-music-spotify), ou nos dois sentidos ao mesmo tempo: uma sincronização
 **Bidirecional** mantém as duas playlists iguais, não importa qual delas você edite.
 
 [Primeiros passos](primeiros-passos) · [Solução de problemas](troubleshooting) · [Todas as páginas do guia](./)
