@@ -132,7 +132,8 @@ object TimeMachine {
         )
     }
 
-    private fun reorders(p: MusicProvider) = com.xlollx.songport.Features.reorderOn(p)
+    /** Not where every move takes a part of the day's quota (YouTube): a long playlist would take all of it. */
+    private fun reorders(p: MusicProvider) = com.xlollx.songport.Features.reorderOn(p) && !p.movesCostQuota
 
     /**
      * Goes back to [plan]'s moment. The playlist is read again and the plan made again before it is written:
@@ -199,7 +200,7 @@ object TimeMachine {
                 } catch (e: Exception) {
                     failed += e.message ?: e.javaClass.simpleName
                 }
-                if (!library) order(env, provider, plan, there)
+                if (!library && !order(env, provider, plan, there)) failed += env.text("time_machine_order_off")
             }
         }
         env.log("history", "${plan.name}: back to ${plan.moment.at} (${how.name.lowercase()}): $added added, $removed removed, ${failed.size} not done")
@@ -208,18 +209,20 @@ object TimeMachine {
 
     private const val MAX_REORDER = 1500
 
-    /** The songs in the order they had, those that were not there after them; a refusal is a line in the log. */
-    private suspend fun order(env: Env, provider: MusicProvider, plan: Plan, there: List<Track>) {
-        if (!reorders(provider) || there.size > MAX_REORDER) return
+    /** The songs in the order they had, those that were not there after them. False when they stay as they were added. */
+    private suspend fun order(env: Env, provider: MusicProvider, plan: Plan, there: List<Track>): Boolean {
         val left = there.toMutableList()
         val ordered = plan.moment.tracks.mapNotNull { t -> left.firstOrNull { it.id == t.id }?.also { left.remove(it) } } + left
-        if (ordered.map { it.id } == there.map { it.id }) return
-        try {
+        if (ordered.map { it.id } == there.map { it.id }) return true
+        if (!reorders(provider) || there.size > MAX_REORDER) return false
+        return try {
             withContext(MusicProvider.OrderedAdds) { provider.reorderTracks(env, plan.playlistId, there, ordered) }
+            true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             env.log("history", "${plan.name}: order not restored: ${e.message?.take(120)}")
+            false
         }
     }
 

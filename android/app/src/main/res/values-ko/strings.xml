@@ -5053,4 +5053,5 @@
     <string name="likes_lookalike_note">일반 플레이리스트이며 %1$s에서 좋아요한 곡 목록이 아니에요</string>
     <string name="likes_remove_confirm">%2$s에서 선택한 곡(%1$d)의 좋아요를 취소할까요? “%3$s”에서 빠져요.</string>
     <string name="removal_still_listed">%1$s에 아직 표시돼요</string>
+    <string name="time_machine_order_off">예전 순서. 되돌린 곡은 끝에 있어요</string>
 </resources>

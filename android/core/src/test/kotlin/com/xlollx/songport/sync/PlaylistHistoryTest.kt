@@ -218,6 +218,24 @@ class PlaylistHistoryTest {
         assertEquals(listOf("s9", "s3", "s1"), ids(svc.lists["p"]!!))
     }
 
+    /** YouTube takes 50 units of the day's 10,000 for each move: the songs stay where they were added, and it is said. */
+    @Test fun whereMovesCostQuotaTheOrderIsNotPutBackAndThatIsSaid() = runBlocking {
+        var moves = 0
+        svc = object : MemoryService("svc") {
+            override val canReorder = true
+            override val movesCostQuota = true
+            override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) { moves++ }
+        }
+        Providers.testDoubles = listOf(svc)
+        note(now, 1, 2, 3, 4)
+        svc.lists["p"] = mutableListOf(t(9), t(3), t(1))
+        val r = TimeMachine.restore(env, svc, plan(0), TimeMachine.How.EXACT)
+        assertEquals(listOf("time_machine_order_off"), r.failed.map { it.substringBefore('(') })
+        assertEquals(listOf("s3", "s1", "s2", "s4") to 0, ids(svc.lists["p"]!!) to moves)
+        svc.lists["p"] = mutableListOf(t(4), t(3), t(2), t(1))
+        assertFalse("only the order differs: nothing to offer", TimeMachine.How.EXACT in plan(0).ways)
+    }
+
     @Test fun nothingIsTakenOutWhenLittleCouldBePutBack() = runBlocking {
         note(now, 1, 2, 3, 4)
         svc.lists["p"] = mutableListOf(t(8), t(9))

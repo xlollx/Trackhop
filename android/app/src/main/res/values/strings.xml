@@ -5220,4 +5220,5 @@
     <string name="likes_lookalike_note">An ordinary playlist, not the songs you like on %1$s</string>
     <string name="likes_remove_confirm">Take your like off the chosen songs on %2$s (%1$d)? They leave “%3$s”.</string>
     <string name="removal_still_listed">%1$s still lists them</string>
+    <string name="time_machine_order_off">the order it had: the songs that came back are at the end</string>
 </resources>

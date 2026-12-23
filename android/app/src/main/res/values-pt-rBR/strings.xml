@@ -5217,4 +5217,5 @@
     <string name="likes_lookalike_note">Uma playlist comum, não as músicas que você curtiu no %1$s</string>
     <string name="likes_remove_confirm">Descurtir as músicas escolhidas no %2$s (%1$d)? Elas saem de “%3$s”.</string>
     <string name="removal_still_listed">o %1$s ainda os mostra</string>
+    <string name="time_machine_order_off">a ordem que tinha: as músicas que voltaram estão no fim</string>
 </resources>

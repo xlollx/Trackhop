@@ -48,7 +48,7 @@ a copy is offered, and the reason is said.
 |---|---|
 | `missing` (first) | adds the songs that left; removes nothing |
 | `copy` | a new private playlist as it was; also when the playlist is gone |
-| `exact` | the playlist as it was: also removes what came since, and the old order where the service can reorder |
+| `exact` | the playlist as it was: also removes what came since, and the old order where the service can reorder and a move costs no quota (else the result says the songs are at the end) |
 
 Guards: `exact` removes only the songs the person was shown, and only when at least half of the missing songs came back; an empty version
 offers no way; the playlist as it is now is recorded first, so going back can itself be undone; the
