@@ -42,6 +42,7 @@ The door binds **one address at a time** (the computer's private IPv4 on the net
 | `PhoneNetwork.kt` | which network this is (address, gateway, the gateway's hardware address) |
 | `Tailnet.kt` | Tailscale, if it is installed |
 | `PhoneAccessWeb.kt` | the page in Settings, and the phone's own pages (pair, sign in, home screen) |
+| `PasswordWeb.kt` | Docker only: the sign-in page next to the browser's password box (see "Docker") |
 
 ## Getting a phone in
 
@@ -164,15 +165,39 @@ every session. "Start from scratch" deletes `phone.json` with the rest.
 - **Port taken**: when turning on, the next free port of ten is taken and remembered (the home-screen icon holds it). Taken
   later by another program: the page says so, and the door tries again every few seconds.
 - **The address changes** (the router gives another one): the icon stops working. The page shows the `.local` name as a
-  second address, which follows the computer, and suggests a fixed address in the router.
+  second address, which follows the computer, and "The phone does not open the page?" suggests a fixed address in the router.
 - **Windows Firewall** asks the first time something listens on the network. If the person cancels, or is not an administrator,
   Windows writes *block* rules and does not ask again (Microsoft Learn, "Windows Firewall rules"). The page says it before
   the switch, and how to undo it after. macOS asks only if its firewall is on.
 - **Sleep**: a sleeping computer answers nobody. Said on the page.
 
+## Seen working, and where
+
+The tests (`PhoneDoorTest`, `PhoneNetworkTest`, `PasswordWebTest`) use real sockets. The whole way was also driven with two real
+browsers and the real program on a pretend home network (Linux network namespaces: a computer, a router, a phone): off, on, the QR code
+read from a picture, pairing, the home-screen app with cookies of its own, another router with the same numbers (closed within a minute), home
+again (open by itself), off. Not seen: a real iPhone, Windows, macOS, Tailscale.
+
 ## Docker
 
-Nothing changes in how it is protected. Settings › Use from your phone shows the address the browser is using, its QR code (address
+Nothing changes in who gets in: the same password. What changes is how a browser can give it (`PasswordWeb.kt`).
+
+With `SONGPORT_PASSWORD` alone the server used only the browser's own password box (HTTP Basic). Others report that an app on
+an iPhone's home screen never shows that box: a dead end there. So there is a sign-in page too, `/login`, with a session:
+
+- **Basic is untouched**: a request with the password in it is answered as before, on every address, and makes no session. Scripts get the
+  same bare 401 with the same header. The API, the MCP and the command line keep their own token.
+- **A browser with the box still gets the box** (401 and `WWW-Authenticate`), so a password saved there goes on working; what is
+  under it, if the box is cancelled, is now the sign-in page. Only iPhones, iPads and Apple's web views that are not Safari are sent to
+  `/login` at once, without the box.
+- The session is the shared server's (`Sessions`, `sessions.json`: hashes, 30 days, over when the password changes), not a third kind. The
+  phones' own (`phone.json`) stays apart: it belongs to a listener and to a list of phones, which a server has not.
+- Cookie `HttpOnly; SameSite=Lax` (Strict would show the sign-in page to whoever arrives by a link), `Secure` when that request came over
+  https, with the port in its name, since browsers send cookies to every port of a host. Every POST still passes `sameOrigin`.
+- One `LoginLimit` for both ways: the page is no way around the box's waits, nor the reverse.
+- Sign out, for this browser or for every one: in Settings.
+
+Nothing else changes in how it is protected. Settings › Use from your phone shows the address the browser is using, its QR code (address
 only: Docker has `SONGPORT_PASSWORD`), the home-screen steps, a warning without a password, and the Tailscale command.
 
 ## Several people

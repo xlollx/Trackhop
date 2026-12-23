@@ -249,9 +249,10 @@ class Web(
         if (password == null && localHosts == null && account == null && !localName(ex.requestHeaders.getFirst("Host"), extraHosts)) {
             return send(ex, 403, "Unknown host. Without SONGPORT_PASSWORD, Trackhop answers only to an IP address, localhost or a local name: set SONGPORT_PASSWORD, or add this name to SONGPORT_HOSTS.", "text/plain")
         }
-        if (!authorized(ex)) {
-            ex.responseHeaders.add("WWW-Authenticate", "Basic realm=\"Trackhop\", charset=\"UTF-8\"")
-            return sendSignInEnded(ex, "Password required", "Trackhop did not get your password. Try again: your browser asks for it. If no password box appears (an app on the home screen may not show one), open Trackhop's address in your browser instead.", "/", "Try again")
+        // The sign-in page of a server with a password (PasswordWeb.kt), next to the browser's own box.
+        passwordSignIn?.let { sign ->
+            if (passwordPages(ex, sign, path)) return
+            if (!sign.signedIn(ex) && !authorized(ex)) return askPassword(ex, sign, subPath.strip(ex.requestURI.rawPath))
         }
         val method = ex.requestMethod.uppercase()
         // A form posted from another site is refused: every change comes from these pages.
@@ -319,6 +320,9 @@ class Web(
 
     /** Wrong passwords, per client and account, with a wait that grows (LoginLimit.kt, #17). */
     private val failures = LoginLimit()
+
+    /** The sign-in page, with SONGPORT_PASSWORD set; null without (a shared server has its own, MultiUser.kt). */
+    internal val passwordSignIn = password?.let { PasswordSignIn(env.dataDir, it, user, env.baseUrl, failures) }
 
     private fun authorized(ex: HttpExchange): Boolean {
         val pw = password ?: return true

@@ -106,8 +106,7 @@ class IPhoneCssTest {
             val r = ask(base, "GET", "/", html)
             assertEquals(401, r.statusCode())
             assertTrue(r.headers().firstValue("WWW-Authenticate").get().startsWith("Basic "))
-            assertTrue(r.body(), r.body().contains("""<a href="/""""))
-            assertTrue("nothing that would ask for the password again", "stylesheet" !in r.body())
+            assertTrue("under the browser's box, the sign-in page (PasswordWebTest)", r.body().contains("""action="/login""""))
             assertEquals("Password required", ask(base, "GET", "/", null).body())
             assertEquals("Password required", ask(base, "GET", "/", "application/json").body())
         } finally { server.stop(0) }
