@@ -138,7 +138,7 @@ internal const val ATTRIBUTION = "Trackhop by xlollx · AGPL-3.0 · github.com/x
 
 /** The little arrow of a row that leaves the app (browser, system settings). */
 @Composable
-private fun ExternalMark() = Icon(Icons.AutoMirrored.Filled.OpenInNew, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+internal fun ExternalMark() = Icon(Icons.AutoMirrored.Filled.OpenInNew, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
 
 /** The arrow of a row that opens in place. */
 @Composable
@@ -492,6 +492,16 @@ fun SettingsScreen(
                 },
                 confirmButton = { TextButton(onClick = { factsOpen = false }) { Text(stringResource(R.string.ok)) } },
             )
+        }
+
+        // ---------------------------------------------------------------- Web plugins (2.4)
+        // Every build: web plugins are data only (Trackhop reads their answers, never runs their code).
+        // The store builds list only their own list's (official, listed for them): see AppPlugins.
+        // Not there at all until plugins are switched on.
+        if (com.xlollx.songport.plugins.PluginsSwitch.shown) PrefSection(stringResource(R.string.plugins24_title), accent = JobColor.PINK, description = stringResource(R.string.plugins24_section_desc)) {
+            var webPluginsOpen by rememberSaveable { mutableStateOf(false) }
+            PrefRow(Icons.Filled.Extension, stringResource(R.string.plugins24_open), stringResource(R.string.plugins24_open_desc)) { webPluginsOpen = true }
+            if (webPluginsOpen) PluginsDialog { webPluginsOpen = false }
         }
 
         // ---------------------------------------------------------------- Plugins

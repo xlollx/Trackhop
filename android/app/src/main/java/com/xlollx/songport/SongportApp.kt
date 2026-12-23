@@ -37,6 +37,7 @@ class SongportApp : Application() {
         com.xlollx.songport.ai.ArtistMixSource.userAgent = "Trackhop/${BuildConfig.VERSION_NAME} ( https://trackhop.org )"
         com.xlollx.songport.sync.LrcLib.userAgent = "Trackhop/${BuildConfig.VERSION_NAME} (https://github.com/xlollx/Trackhop)"
         com.xlollx.songport.providers.installConnectors()
+        com.xlollx.songport.plugins.AppPlugins.installSources(this)
         // Shared playlists reach their group's folder through the system's folder picker.
         com.xlollx.songport.sync.SafFolder.install(this)
         // Notification channels: their secrets with the sign-ins, encrypted with the Keystore (TokenStore).

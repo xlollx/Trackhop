@@ -1,0 +1,104 @@
+package com.xlollx.songport.community
+
+import com.xlollx.songport.data.AtomicFiles
+import com.xlollx.songport.data.TokenVault
+import com.xlollx.songport.data.Tokens
+import com.xlollx.songport.plugins.PluginStore
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+/** A report sent from here, with the exact text that left. Its delete key is not here: it is in the vault. */
+@Serializable
+data class SentReport(
+    val code: String,
+    val sentAt: Long,
+    /** The day the database deletes it by itself (its own count, "2027-01-21"). */
+    val expires: String,
+    val text: String,
+    val note: String? = null,
+    /** The database's SHA-256 of what it kept is that of [text]. */
+    val identical: Boolean = false,
+    val answer: CommunityAnswer? = null,
+    /** When the answer was last asked for: at most once every six hours. */
+    val checkedAt: Long = 0,
+    /** The database no longer has it. */
+    val gone: Boolean = false,
+) {
+    /** The code as people read it: "K7QM-2XFD". */
+    val shown: String get() = shown(code)
+
+    companion object {
+        fun shown(code: String) = code.take(4) + "-" + code.drop(4)
+    }
+}
+
+/** The developer's answer: a state of a closed list, a version, the number of a question whose words are in the app. Never a text. */
+@Serializable
+data class CommunityAnswer(val state: State, val fixedIn: String? = null, val question: Int? = null, val on: String? = null) {
+    enum class State(val key: String) {
+        RECEIVED("received"), LOOKING("looking"), NEED_INFO("need_info"), FIXED("fixed"), KNOWN("known"), NOT_A_BUG("not_a_bug"), CLOSED("closed"),
+        /** One a newer Trackhop knows. */
+        NEWER("");
+
+        /** Its text: `community_state_<…>`. */
+        val textName: String get() = "community_state_" + key.ifEmpty { "newer" }
+    }
+
+    /** The question's text name, null for none and for one this version does not know ([unknownQuestion]). */
+    val questionText: String? get() = question?.takeIf { it in 1..QUESTIONS }?.let { "community_question_$it" }
+    val unknownQuestion: Boolean get() = question != null && question !in 1..QUESTIONS
+
+    companion object {
+        /** The questions in the app's texts: `community_question_1` to this one. */
+        const val QUESTIONS = 8
+    }
+}
+
+/** The reports sent from here, in the plugin's own folder (removed with it), and their keys in the vault under the plugin's name (never in a backup). */
+internal class CommunityHistory(private val dir: File, private val vault: TokenVault, private val clock: () -> Long) {
+    private val file = File(dir, "reports.json")
+    private val lock = Any()
+
+    /** Newest first. Those past their day are forgotten here too, with their key. */
+    fun all(): List<SentReport> = synchronized(lock) {
+        val list = read()
+        val today = Instant.ofEpochMilli(clock()).atZone(ZoneOffset.UTC).toLocalDate()
+        val (old, kept) = list.partition { r -> runCatching { LocalDate.parse(r.expires) }.getOrNull()?.let { !today.isBefore(it) } ?: true }
+        if (old.isNotEmpty()) { write(kept); old.forEach { vault.clear(keyId(it.code)) } }
+        kept
+    }
+
+    fun get(code: String): SentReport? = all().firstOrNull { it.code == code }
+
+    fun add(r: SentReport, key: String) = synchronized(lock) {
+        // The key first: a report in the list can always be deleted.
+        vault.set(keyId(r.code), Tokens(accessToken = key))
+        write(listOf(r) + read().filter { it.code != r.code })
+    }
+
+    fun update(code: String, change: (SentReport) -> SentReport): SentReport? = synchronized(lock) {
+        val list = read().map { if (it.code == code) change(it) else it }
+        write(list)
+        list.firstOrNull { it.code == code }
+    }
+
+    fun forget(code: String) = synchronized(lock) {
+        write(read().filter { it.code != code })
+        vault.clear(keyId(code))
+    }
+
+    fun key(code: String): String? = vault.get(keyId(code))?.accessToken
+
+    private fun read(): List<SentReport> = runCatching { json.decodeFromString<List<SentReport>>(file.readText()) }.getOrDefault(emptyList())
+
+    private fun write(list: List<SentReport>) = AtomicFiles.write(file, json.encodeToString(list))
+
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true }
+        private fun keyId(code: String) = PluginStore.vaultId(Community.ID) + ":" + code
+    }
+}

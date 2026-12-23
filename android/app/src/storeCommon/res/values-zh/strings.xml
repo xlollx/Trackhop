@@ -27,4 +27,8 @@
         <item>令牌最长六个月后过期：当登录失效时，请生成新令牌并重新粘贴。</item>
     </string-array>
     <string name="provider_note_files">本地文件：导入从任意服务导出的歌单（CSV、M3U、Apple Music/iTunes XML、JSON 或纯文本列表），并同步到任何地方。</string>
+    <string name="plugins24_note_badge">请注意</string>
+    <string name="plugins24_unchecked">Trackhop 未核实它对自己的说明。</string>
+    <string name="onboarding_plugins_title">网页插件</string>
+    <string name="onboarding_plugins_text">来自网上来源的播放列表、链接和搜索。每个插件在做任何事之前都会先询问。</string>
 </resources>

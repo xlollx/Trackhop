@@ -27,4 +27,8 @@
         <item>Jetonun süresi en fazla altı ay sonra dolar: oturum açma çalışmayı bıraktığında yeni bir tane oluşturup yeniden yapıştırın.</item>
     </string-array>
     <string name="provider_note_files">Yerel dosyalar: herhangi bir servisten dışa aktardığınız bir çalma listesini (CSV, M3U, Apple Music/iTunes XML, JSON veya düz liste) içe aktarın ve istediğiniz yere senkronize edin.</string>
+    <string name="plugins24_note_badge">Lütfen dikkat</string>
+    <string name="plugins24_unchecked">Trackhop, kendisi hakkında söylediklerini denetlemedi.</string>
+    <string name="onboarding_plugins_title">Web eklentileri</string>
+    <string name="onboarding_plugins_text">Web’deki kaynaklardan çalma listeleri, bağlantılar ve arama. Her biri bir şey yapmadan önce sorar.</string>
 </resources>

@@ -105,6 +105,18 @@ class MultiUserTest {
         assertTrue(report, report.contains("wrong password for \"nobody\""))
     }
 
+    /** Trackhop Community asks: with only the admin the log is one person's; from the first person added it is not, nor for a day after the last one goes. */
+    @Test fun oneMorePersonIsNoticedAndRemembered() {
+        val env = ServerEnv(data, Strings(emptyMap()), base)
+        assertTrue(ServerCommunity.alone(env))
+        val admin = signIn("admin", "admin-secret")
+        post("/users", mapOf("action" to "add", "name" to "anna", "password" to "anna-password"), admin)
+        assertFalse(ServerCommunity.alone(env))
+        post("/users", mapOf("action" to "remove", "name" to "anna"), admin)
+        assertFalse(ServerCommunity.alone(env))
+        assertTrue(ServerCommunity.alone(env, System.currentTimeMillis() + 25 * 3_600_000L))
+    }
+
     @Test fun eachPersonHasTheirOwnTrackhop() {
         val admin = signIn("admin", "admin-secret")
         assertTrue(post("/users", mapOf("action" to "add", "name" to "Anna", "password" to "short"), admin).body().contains("at least"))

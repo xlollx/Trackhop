@@ -27,4 +27,8 @@
         <item>Токен истекает не позднее чем через шесть месяцев: когда вход перестанет работать, сгенерируйте новый и вставьте его снова.</item>
     </string-array>
     <string name="provider_note_files">Локальные файлы: импортируйте плейлист, экспортированный из любого сервиса (CSV, M3U, Apple Music/iTunes XML, JSON или простой список), и синхронизируйте его куда угодно.</string>
+    <string name="plugins24_note_badge">Обратите внимание</string>
+    <string name="plugins24_unchecked">Trackhop не проверял то, что он сообщает о себе.</string>
+    <string name="onboarding_plugins_title">Веб-плагины</string>
+    <string name="onboarding_plugins_text">Плейлисты, ссылки и поиск из источников в интернете. Каждый спрашивает, прежде чем что-то сделать.</string>
 </resources>

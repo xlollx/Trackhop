@@ -27,4 +27,8 @@
         <item>トークンの有効期限は最長6か月です。ログインできなくなったら、新しいトークンを生成して再度貼り付けてください。</item>
     </string-array>
     <string name="provider_note_files">ローカルファイル：任意のサービスからエクスポートしたプレイリスト（CSV、M3U、Apple Music/iTunes XML、JSON、またはテキストのリスト）をインポートし、どこへでも同期できます。</string>
+    <string name="plugins24_note_badge">ご注意</string>
+    <string name="plugins24_unchecked">プラグイン自身の説明を Trackhop は確認していません。</string>
+    <string name="onboarding_plugins_title">ウェブプラグイン</string>
+    <string name="onboarding_plugins_text">ウェブ上のソースからのプレイリスト、リンク、検索。どれも動作する前に確認します。</string>
 </resources>

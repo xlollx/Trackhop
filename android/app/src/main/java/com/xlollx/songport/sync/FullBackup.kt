@@ -146,8 +146,8 @@ object FullBackup {
             val web = webSessions(ctx)
             val secrets = EncryptedBackup.collect(env, web.sessions)
             val text = EncryptedBackup.wrap(plain, secrets, password)
-            Diagnostics.log(ctx, "backup", "encrypted set-up written: ${secrets.vault.size + secrets.clientSecrets.size} sign-ins, ${web.sessions?.accounts?.size ?: 0} web sessions${if (web.gap != WebGap.NONE) ", web sessions not handed over" else ""}")
-            return Exported(text, secrets.vault.size + secrets.clientSecrets.size, web.sessions?.accounts?.size ?: 0, web.gap)
+            Diagnostics.log(ctx, "backup", "encrypted set-up written: ${secrets.count} sign-ins, ${web.sessions?.accounts?.size ?: 0} web sessions${if (web.gap != WebGap.NONE) ", web sessions not handed over" else ""}")
+            return Exported(text, secrets.count, web.sessions?.accounts?.size ?: 0, web.gap)
         } finally {
             password.fill('\u0000')
         }
