@@ -22,6 +22,7 @@ on:
       - 'packaging/dockerhub/**'
       - 'scripts/image_release.sh'
       - 'scripts/channel_versions.py'
+      - 'scripts/flatpak_release.py'
       - 'scripts/tests/**'
       - '.github/workflows/server.yml'
   pull_request:
@@ -37,6 +38,7 @@ on:
       - 'packaging/dockerhub/**'
       - 'scripts/image_release.sh'
       - 'scripts/channel_versions.py'
+      - 'scripts/flatpak_release.py'
       - 'scripts/tests/**'
       - '.github/workflows/server.yml'
   workflow_dispatch:

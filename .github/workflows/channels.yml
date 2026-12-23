@@ -5,7 +5,7 @@ name: Channels
 # by hand (Actions › Channels › Run workflow) to send a release again.
 #
 # - packaging/umbrel, dokploy, caprover, pi-apps and grafana here moved to the version
-#   (scripts/channel_versions.py), pushed to main with BOT_DEPLOY_KEY as site-data.yml does.
+#   (scripts/channel_versions.py), and the Flatpak's metainfo (scripts/flatpak_release.py), pushed to main with BOT_DEPLOY_KEY as site-data.yml does.
 # - Our Umbrel store, xlollx/umbrel-apps: packaging/umbrel copied there and pushed to its main.
 #   Needs CHANNELS_TOKEN (a fine-grained token of xlollx, only xlollx/umbrel-apps, Contents: read and
 #   write); without it, it says so and stops.
@@ -74,6 +74,7 @@ jobs:
       - name: packaging/ on the version
         run: |
           python3 scripts/channel_versions.py "$VERSION"
+          python3 scripts/flatpak_release.py "$VERSION"
           if git diff --quiet -- packaging; then echo "packaging/ is on $VERSION already."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

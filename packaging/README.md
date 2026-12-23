@@ -391,7 +391,8 @@ artifact and, once the secret exists, publishes it to the stable channel.
 
 **Each release:** a pull request in `flathub/io.github.xlollx.Trackhop` with the new tag and commit
 (Flathub's external data checker opens it by itself thanks to `x-checker-data`), plus a fresh
-`gradle-sources.json` whenever dependencies changed, and the new `<release>` in the metainfo here.
+`gradle-sources.json` whenever dependencies changed, and the new `<release>` in the metainfo
+(`channels.yml` adds it here after each release, and `flatpak.yml` before each build).
 
 ---
 
@@ -486,7 +487,7 @@ instance; billed to the user's account, like Azure.
 (`server.yml` pushes it on its own), then:
 
 - moves `umbrel/`, `dokploy/`, `caprover/`, `pi-apps/` and `grafana/` here to the version
-  (`scripts/channel_versions.py`) and pushes that to main with `BOT_DEPLOY_KEY`, as `site-data.yml` does;
+  (`scripts/channel_versions.py`), adds it to the Flatpak's metainfo (`scripts/flatpak_release.py`) and pushes that to main with `BOT_DEPLOY_KEY`, as `site-data.yml` does;
 - copies `umbrel/` to `xlollx/umbrel-apps` and pushes it to its main (the store users add). This needs
   the secret **`CHANNELS_TOKEN`**: a fine-grained personal access token of `xlollx`, *Only select
   repositories* `xlollx/umbrel-apps`, permission *Contents: Read and write*, nothing else. Without it
