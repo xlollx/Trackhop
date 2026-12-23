@@ -12,6 +12,7 @@ data/ConfigBackup.kt
 data/EncryptedBackup.kt
 data/FileStore.kt
 data/Looks.kt
+data/PrivateData.kt
 data/Redact.kt
 data/Tokens.kt
 model/Models.kt
@@ -24,6 +25,7 @@ net/Pacer.kt
 net/Relay.kt
 net/ServerAddresses.kt
 net/ServerHeaders.kt
+net/ServiceHosts.kt
 net/ShopPacer.kt
 notify/NotifTarget.kt
 notify/Notify.kt
@@ -139,6 +141,7 @@ sync/Reorder.kt
 sync/ReviewDecisions.kt
 sync/Schedules.kt
 sync/Scrobbles.kt
+sync/ServerKeys.kt
 sync/ServerLocks.kt
 sync/ServiceKeys.kt
 sync/ServiceReads.kt

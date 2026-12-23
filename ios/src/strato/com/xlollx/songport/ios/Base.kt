@@ -37,6 +37,9 @@ internal fun daScrivere(what: String): Nothing = throw NotImplementedError("iPho
     fun exit() { pthread_mutex_unlock(mutex.ptr) }
 }
 
+/** [block] with nobody else in a `synchronized` of the engine: for the code outside this module. */
+fun alone(block: () -> Unit) { Monitor.enter(); try { block() } finally { Monitor.exit() } }
+
 /** What the engine asks of a Java class: its name, and a file packed next to it. */
 class JvmClass(private val k: KClass<*>) {
     val simpleName: String get() = k.simpleName.orEmpty()

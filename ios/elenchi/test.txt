@@ -75,3 +75,8 @@ sync/OtherTitlesTest.kt
 data/InterruptedWritesTest.kt
 sync/TimingTest.kt
 sync/SchedulesTest.kt
+# New with 2.4.6, on files of the path.
+sync/DailyLimitTest.kt
+sync/RemovalsLimitedTest.kt
+sync/ServerKeysTest.kt
+sync/WrittenAnywayTest.kt

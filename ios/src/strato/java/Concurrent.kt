@@ -68,7 +68,11 @@ interface ScheduledFuture<T> : Future<T>
 interface ExecutorService {
     fun execute(work: () -> Unit)
     fun submit(work: () -> Unit): Future<*>
+    val isShutdown: Boolean
+    /** No new work from now on; what was given before is still done. */
+    fun shutdown()
 }
+class RejectedExecutionException(message: String) : Exception(message)
 interface ScheduledExecutorService : ExecutorService { fun schedule(work: () -> Unit, n: Long, unit: TimeUnit): ScheduledFuture<*> }
 object Executors {
     fun newFixedThreadPool(n: Int, make: ThreadFactory): ExecutorService = Threads(n)
@@ -80,9 +84,13 @@ object Executors {
 private class Threads(n: Int) : ScheduledExecutorService {
     private val all = List(n) { Worker.start() }
     private val turn = java.util.concurrent.atomic.AtomicInteger()
+    private var closed = false
+    override val isShutdown: Boolean get() = alone { closed }
+    override fun shutdown() { if (alone { !closed.also { closed = true } }) all.forEach { it.requestTermination(processScheduledJobs = true) } }
     override fun execute(work: () -> Unit) { schedule(work, 0, TimeUnit.MILLISECONDS) }
     override fun submit(work: () -> Unit): Future<*> = schedule(work, 0, TimeUnit.MILLISECONDS)
     override fun schedule(work: () -> Unit, n: Long, unit: TimeUnit): ScheduledFuture<*> {
+        if (isShutdown) throw RejectedExecutionException("shut down")
         val job = Job(work)
         all[turn.getAndIncrement().mod(all.size)].executeAfter(unit.toMillis(n) * 1000) { job.run() }
         return job
@@ -103,4 +111,11 @@ private class Threads(n: Int) : ScheduledExecutorService {
             failed?.let { throw it }
         }
     }
+}
+
+class LinkedBlockingQueue
+/** As many threads as [max]; they stay: a few idle ones cost little, and an app has one engine. */
+class ThreadPoolExecutor private constructor(threads: ExecutorService) : ExecutorService by threads {
+    constructor(core: Int, max: Int, keep: Long, unit: TimeUnit, queue: LinkedBlockingQueue, make: ThreadFactory) : this(Executors.newFixedThreadPool(max, make))
+    fun allowCoreThreadTimeOut(on: Boolean) = Unit
 }

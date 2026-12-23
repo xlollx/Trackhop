@@ -126,6 +126,7 @@ class ZonedDateTime internal constructor(private val at: kotlin.time.Instant, va
     fun toLocalDate(): LocalDate = LocalDate.of(local.year, local.month.ordinal + 1, local.day)
     fun toLocalTime(): LocalTime = LocalTime.ofSecond(local.hour * 3600 + local.minute * 60 + local.second)
     fun format(f: DateTimeFormatter): String = f.format(this)
+    fun withZoneSameInstant(z: ZoneId): ZonedDateTime = ZonedDateTime(at, z)
     companion object {
         fun of(d: LocalDate, t: LocalTime, z: ZoneId): ZonedDateTime = LocalDateTime(d, t).atZone(z)
         fun of(d: LocalDateTime, z: ZoneId): ZonedDateTime = d.atZone(z)

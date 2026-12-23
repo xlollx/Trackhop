@@ -90,3 +90,36 @@ open class InetAddress(val address: ByteArray) {
 }
 class Inet6Address(address: ByteArray) : InetAddress(address)
 class InetSocketAddress(val hostName: String, val port: Int)
+
+/** A host's name in other alphabets, as it travels ("xn--…") and as it is read. A name that cannot be turned stays or throws, as Java's. */
+object IDN {
+    fun toASCII(host: String): String = okhttp3.HttpUrl.canonicalHost(host) ?: throw IllegalArgumentException("not a host")
+    fun toUnicode(host: String): String = host.split('.').joinToString(".") { l ->
+        if (l.startsWith("xn--", ignoreCase = true)) runCatching { decoded(l.drop(4).lowercase()) }.getOrDefault(l) else l
+    }
+
+    /** RFC 3492, 6.2. */
+    private fun decoded(label: String): String {
+        val out = ArrayList<Int>(); label.substringBeforeLast('-', "").forEach { out += it.code }
+        var n = 128; var i = 0; var bias = 72; var first = true
+        val rest = label.substringAfterLast('-'); var at = 0
+        while (at < rest.length) {
+            val old = i; var w = 1; var k = 36
+            while (true) {
+                val d = rest[at++].let { if (it in 'a'..'z') it - 'a' else it.digitToInt() + 26 }
+                i += d * w
+                val t = (k - bias).coerceIn(1, 26)
+                if (d < t) break
+                w *= 36 - t; k += 36
+            }
+            var d = if (first) (i - old) / 700 else (i - old) / 2
+            first = false
+            d += d / (out.size + 1); var kk = 0
+            while (d > 455) { d /= 35; kk += 36 }
+            bias = kk + 36 * d / (d + 38)
+            n += i / (out.size + 1); i %= out.size + 1
+            out.add(i++, n)
+        }
+        return out.joinToString("") { java.lang.Character.toChars(it).concatToString() }
+    }
+}
