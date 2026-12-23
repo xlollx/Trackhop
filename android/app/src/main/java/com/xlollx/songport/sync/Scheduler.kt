@@ -90,16 +90,19 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             val alone = batchGroup != null && ctx.getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true
             com.xlollx.songport.sync.ParallelRuns.run(jobs, if (alone) 1 else com.xlollx.songport.sync.ParallelRuns.MAX) { job ->
                 // Looked at and taken in one step: two continuations woken together never use the same limit at once.
-                val held = synchronized(Scheduler) {
+                val held = synchronized(Scheduler) { SyncState.turn {
                     val turn = if (scheduled) DailyResume.turn(store.data, job.id, System.currentTimeMillis(), SyncState.running.value.keys) else DailyResume.Turn.None
                     when {
                         job.id in SyncState.running.value -> "already running"
                         // Waiting for the limit to renew, its schedule waits with it: one run then, not two.
                         turn is DailyResume.Turn.Wait -> { Scheduler.applyResume(ctx, job, turn.at); "waits for the day's limit to renew" }
                         resume && turn == DailyResume.Turn.None -> "nothing left to go on with"
-                        else -> { SyncState.start(job.id); null }
+                        // Its multi sync was stopped whole (NwayStop): here, or as another of its syncs ran by the same schedule.
+                        batchId != null -> if (SyncState.startInBatch(batchId, job.id, scheduled)) null else SyncState.STOPPED
+                        scheduled && com.xlollx.songport.shared.NwayStop.holds(store.data, job, System.currentTimeMillis()) -> SyncState.STOPPED
+                        else -> { SyncState.start(job.id, scheduled); null }
                     }
-                }
+                } }
                 if (held != null) {
                     skip(job.name, held)
                     batchId?.let { SyncState.batchDone(it, job.id, SyncState.JobResult(skipped = held)) }
@@ -135,7 +138,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     batchId?.let { SyncState.batchDone(it, job.id, SyncLog.result(report)) }
                     // Una sync programmata morta per mancanza di rete non ha "fallito": WorkManager la
                     // riprova col suo backoff, quindi niente notifica d'errore per una giornata persa.
-                    val networkGone = scheduled && !report.ok && (report.netError != null || isTransientNetwork(report.error))
+                    val stopAsked = job.id in SyncState.stopping.value
+                    val networkGone = scheduled && !stopAsked && !report.ok && (report.netError != null || isTransientNetwork(report.error))
                     // A sync that goes on by itself after the day's limit has its own next try (DailyResume).
                     val goesOn = DailyResume.active(store.data, job.id) != null
                     Scheduler.applyResumes(ctx)
@@ -147,7 +151,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     }
                     // Started by hand and stopped because the internet went away: it waits for the
                     // connection and starts again by itself, rather than ending as a failure to retry.
-                    val requeued = !scheduled && report.offline && OfflineQueue.requeueAfterLoss(ctx, job.id)
+                    val requeued = !scheduled && !stopAsked && report.offline && OfflineQueue.requeueAfterLoss(ctx, job.id)
                     if (!report.offline && report.netError == null) OfflineQueue.settled(ctx, job.id)
                     SupportPrompt.offer(store, report)
                     // "Keep it up to date on its own?" on the Syncs list: after the first run that went well, of one sync started by the user.
@@ -186,7 +190,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             batchId?.let { id -> SyncState.batchEnd(id)?.let {
                 Diagnostics.log(ctx, "sync", SyncLog.batchEnd(it, batchName, batchStopped))
                 // A multi sync's run that went to its end: the totals to automation apps (never when the worker was stopped).
-                if (!batchStopped && batchGroup != null && batchName != null)
+                if (!batchStopped && batchGroup != null && batchName != null && !(it.stopped && SyncLog.totals(it).ran == 0))
                     com.xlollx.songport.automation.Automation.announceGroup(ctx, com.xlollx.songport.automation.Automation.groupResult(batchGroup, batchName, it))
             } }
             if (foreground) SyncNotice.leave(ctx)
@@ -564,6 +568,17 @@ object Scheduler {
         wm.cancelUniqueWork("radio-$jobId")
         wm.cancelAllWorkByTag(resumeTag(jobId))
         OfflineQueue.cancel(ctx, jobId)
+    }
+
+    /** Stop on a multi sync: its run whole ([com.xlollx.songport.shared.NwayStop]), with what waited for the connection or for the day's limit. */
+    fun stopGroup(ctx: Context, groupId: String) {
+        com.xlollx.songport.shared.NwayStop.stop(ctx.env, groupId)
+        val d = Store.get(ctx).data
+        for (job in com.xlollx.songport.shared.Nway.jobsOf(d, groupId)) {
+            if (job.id in OfflineQueue.waiting.value) OfflineQueue.cancel(ctx, job.id)
+            // Never the work at it now: it ends by itself, as a stopped sync does.
+            if (job.id !in SyncState.running.value && DailyResume.active(d, job.id) == null) WorkManager.getInstance(ctx).cancelAllWorkByTag(resumeTag(job.id))
+        }
     }
 
     fun cancel(ctx: Context, jobId: String) {

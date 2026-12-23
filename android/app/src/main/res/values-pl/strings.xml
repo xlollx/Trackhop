@@ -5307,6 +5307,7 @@
     <string name="resume_on">Kontynuuj samodzielnie</string>
     <string name="resume_preview">YouTube pozwala na około 100 wyszukiwań dziennie. Po tym uruchomieniu Trackhop sam kontynuuje każdego dnia, aż kopia będzie gotowa.</string>
     <string name="schedule_offer_body_resume">Kopia „%1$s” jest kontynuowana samodzielnie, aż będzie gotowa. Potem Trackhop może uruchamiać ją ponownie w tle, aby nowe utwory pojawiały się bez otwierania aplikacji. Możesz to zmienić lub zatrzymać w każdej chwili.</string>
+    <string name="account_plain">Bez szyfrowania: bezpieczna pamięć tego telefonu się nie otworzyła</string>
     <string name="community_desc">Zgłoś problem bez konta: raport techniczny trafia do autora aplikacji tylko wtedy, gdy go zatwierdzisz, a przedtem możesz go przeczytać.</string>
     <string name="community_official">Oficjalna</string>
     <string name="community_what">Co jest wysyłane</string>

@@ -47,4 +47,16 @@ class AppStartTest {
         val direct = main.lines().filter { ("Store.get" in it || "applyAll" in it || "CollectionUi.recover" in it) && "preview = {" !in it }
         assertEquals(emptyList<String>(), direct)
     }
+
+    /** The tap on the icon: the first frame is drawn before the saved state is read, seconds when it is large. */
+    @Test fun theFirstScreenWaitsForNoState() {
+        val source = File("src/main/java/com/xlollx/songport/MainActivity.kt").readText()
+        fun body(of: String) = source.substringAfter(of).substringBefore("\n    }\n").lines()
+        assertEquals("onCreate", emptyList<String>(), body("override fun onCreate(").filter { "Store.get" in it || "handleIntent" in it })
+        listOf("override fun onStop()", "override fun onResume()", "override fun onNewIntent(").forEach { name ->
+            val lines = body(name)
+            val reads = lines.indexOfFirst { "RadioPlan" in it || "listenToRadios" in it || "handleIntent" in it || "Widgets.refresh" in it }
+            assertTrue("$name looks whether the state is read first", reads >= 0 && lines.take(reads + 1).any { "begun.value" in it })
+        }
+    }
 }

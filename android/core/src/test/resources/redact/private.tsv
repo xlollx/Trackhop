@@ -1,6 +1,7 @@
 # What a report must not say: kind, what the line is, the pieces that must be gone (split by ||), the line.
 # hide: gone from every report. name: a playlist's, a song's or a station's name, gone from the server's report by
 # default and left in the app's (its texts say so). keep: must stay. All names, keys and hosts here are made up.
+# {+} cuts a key that a scanner would take for a real one: it is taken away when this file is read (FakeKeys.kt).
 hide	saved server with a port; OkHttp's error for a server that is off (host/ip:port)	rossi-casa||93.41.12.7	2026-12-22 09:00:01 [engine] Estate 2026: ConnectException: Failed to connect to music.rossi-casa.example.org/93.41.12.7:4533
 hide	saved server with a port; DNS	rossi-casa	2026-12-22 09:00:01 [engine] network hiccup: Unable to resolve host "music.rossi-casa.example.org": No address associated with hostname; retrying in 5s (attempt 1 of 3)
 hide	saved server with a path; the host without it	rossi-casa	2026-12-22 09:00:02 [jellyfin] SSLPeerUnverifiedException: Hostname jf.rossi-casa.example.org not verified:     certificate: sha256/q1w2e3r4t5y6u7i8o9p0a1s2d3f4g5h6j7k8l9z0x1c=     DN: CN=rossi-casa.example.org     subjectAltNames: [rossi-casa.example.org, *.rossi-casa.example.org, mail.studiolegalerossi.example]
@@ -24,12 +25,12 @@ hide	Cloudflare tunnel	music-rossi	2026-12-22 09:00:06 [navidrome] HTTP 530 from
 hide	Bearer	BQDabcdefghijklmnop	2026-12-22 09:01:00 [spotify] Authorization: Bearer BQDabcdefghijklmnopqrstuvwxyz0123456789
 hide	X-Emby-Token	0123456789abcdef0123456789abcdef	2026-12-22 09:01:00 [jellyfin] sent X-Emby-Token: 0123456789abcdef0123456789abcdef
 hide	X-Api-Key (Lidarr, Navidrome plugin, Maloja)	0123456789abcdef0123456789abcdef	2026-12-22 09:01:00 [wanted] Lidarr 401 with X-Api-Key: 0123456789abcdef0123456789abcdef
-hide	JSON "key"	AIzaSyA-0123456789abcdefghijklmnopqrstu	2026-12-22 09:01:00 [youtube] YouTube API 400: {"error":{"code":400,"message":"API key not valid.","details":[{"reason":"API_KEY_INVALID","metadata":{"key":"AIzaSyA-0123456789abcdefghijklmnopqrstu"}}]}}
+hide	JSON "key"	AI{+}zaSyA-0123456789abcdefghijklmnopqrstu	2026-12-22 09:01:00 [youtube] YouTube API 400: {"error":{"code":400,"message":"API key not valid.","details":[{"reason":"API_KEY_INVALID","metadata":{"key":"AI{+}zaSyA-0123456789abcdefghijklmnopqrstu"}}]}}
 hide	JSON sessionId	s3cr3t-session-0123456789	2026-12-22 09:01:00 [qobuz] 401 {"sessionId":"s3cr3t-session-0123456789"}
 hide	Last.fm session key in an address (sk=, api_sig=)	d580d57f32848f5dcf574d1ce18d78b2||a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6	2026-12-22 09:01:00 [lastfm] too many redirects: https://ws.audioscrobbler.com/2.0/?method=track.love&sk=d580d57f32848f5dcf574d1ce18d78b2&api_sig=a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6&format=json
 hide	Subsonic u/t/s in an address	26719a1196d2a940705a59634eb18eab||mario	2026-12-22 09:01:00 [subsonic] GET /rest/getPlaylists.view?u=mario&t=26719a1196d2a940705a59634eb18eab&s=c19b2d&v=1.16.1&c=trackhop&f=json -> 502
 hide	Subsonic: user name in the server's error	mario.rossi	2026-12-22 09:01:00 [engine] Estate 2026: Navidrome: Wrong username or password for user mario.rossi
-hide	Navidrome JWT	eyJhbGciOiJIUzI1NiIs	2026-12-22 09:01:00 [navidrome] x-nd-authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZG0iOnRydWUsImV4cCI6MTc2NjM5NjQwMH0.q1w2e3r4t5y6u7i8o9p0a1s2d3f4
+hide	Navidrome JWT	ey{+}JhbGciOiJIUzI1NiIs	2026-12-22 09:01:00 [navidrome] x-nd-authorization: Bearer ey{+}JhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ey{+}JhZG0iOnRydWUsImV4cCI6MTc2NjM5NjQwMH0.q1w2e3r4t5y6u7i8o9p0a1s2d3f4
 hide	bare token in an error (Plex)	xYz1AbC2dEf3GhI4jKl5	2026-12-22 09:01:00 [plex] Plex API 401: <html><head><title>Unauthorized</title></head><body><h1>401 Unauthorized</h1>for xYz1AbC2dEf3GhI4jKl5</body></html>
 hide	Plex token in a header	xYz1AbC2dEf3GhI4jKl5	2026-12-22 09:01:00 [plex] X-Plex-Token: xYz1AbC2dEf3GhI4jKl5
 hide	Plex client identifier (the installation's id)	a7f3c2d1-9b8e-4f6a-b5c4-d3e2f1a0b9c8	2026-12-22 09:01:00 [plex] plex.tv 422: {"errors":[{"code":1020,"message":"X-Plex-Client-Identifier a7f3c2d1-9b8e-4f6a-b5c4-d3e2f1a0b9c8 is not registered"}]}

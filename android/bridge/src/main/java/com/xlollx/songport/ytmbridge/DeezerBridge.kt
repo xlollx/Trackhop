@@ -24,6 +24,7 @@ object DeezerBridge {
     /** The app's side of [DeezerWebClient]: the WebView sign-in in [session]. */
     fun host(ctx: Context, slot: String = Slots.PRIMARY): WebHost = object : WebHost {
         private val sess = session(slot)
+        private val turn = sess.turn.now
         /** The WebView's jar while it still holds the sign-in, the copy saved at sign-in otherwise. */
         override fun cookies(): String? {
             val stored = sess.cookies(ctx) ?: return null
@@ -32,7 +33,8 @@ object DeezerBridge {
         }
         override fun account(): String? = sess.account(ctx)
         override fun get(key: String): String? = sess.get(ctx, key)
-        override fun put(key: String, value: String?) = sess.put(ctx, key, value)
+        /** Nothing for a session signed out meanwhile. */
+        override fun put(key: String, value: String?) { sess.turn.during(turn) { sess.put(ctx, key, value) } }
         override val userAgent: String get() = BridgeUa.desktop(ctx)
         override val slot: String get() = sess.slot
     }

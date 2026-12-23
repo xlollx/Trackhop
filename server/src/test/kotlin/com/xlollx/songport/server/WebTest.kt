@@ -726,6 +726,23 @@ class WebTest {
         assertTrue(sent, sent.contains("""<option value="csv" selected>"""))
     }
 
+    // The same with nothing connected at all: the playlists from files are enough to go on.
+    @Test fun aNewSyncGoesOnWithFilePlaylistsAndNoServiceConnected() {
+        val first = "Connect a service first"
+        assertTrue(get("/syncs/new").body().contains(first))
+        File(data, "csv").mkdirs()
+        File(data, "csv/Queue.csv").writeText("title,artist\nSong,Band\n")
+        val form = get("/syncs/new").body()
+        assertFalse(form, form.contains(first))
+        assertTrue(form, form.substringAfter("""<select name="src">""").substringBefore("</select>").contains("""<option value="csv""""))
+        assertTrue(form, form.contains("connect the service first"))
+        val next = get("/syncs/new?src=csv&dst=csv").body()
+        assertFalse(next, next.contains(first))
+        assertTrue(next, next.contains("""<option value="Queue""""))
+        // Sending that file needs a service to send it to.
+        assertTrue(get("/syncs/new?src=csv&srcPlaylist=Queue").body().contains(first))
+    }
+
     @Test fun tickedFilesDownloadAsAZipAndDeleteAtOnce() {
         File(data, "csv").mkdirs()
         listOf("One", "Two", "Three").forEach { File(data, "csv/$it.csv").writeText("title,artist\n$it,Band\n") }

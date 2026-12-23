@@ -47,9 +47,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -285,16 +282,23 @@ internal fun ToFixTab(items: List<ToFix.Item>, snackbar: SnackbarHostState, onOp
             Text(stringResource(R.string.to_fix_swipe_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.to_fix_group), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
-            SegmentedButton(selected = !byService, onClick = { byService = false; shown = TO_FIX_PAGE }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
-                Text(stringResource(R.string.to_fix_by_sync), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            SegmentedButton(selected = byService, onClick = { byService = true; shown = TO_FIX_PAGE }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
-                Text(stringResource(R.string.to_fix_by_service), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+    val group = stringResource(R.string.to_fix_group)
+    val bySync = stringResource(R.string.to_fix_by_sync)
+    val byServiceName = stringResource(R.string.to_fix_by_service)
+    val groupStyle = MaterialTheme.typography.bodySmall
+    val choiceStyle = MaterialTheme.typography.labelLarge
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val words: @Composable () -> Unit = { Text(group, style = groupStyle, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    val choices: @Composable (Modifier) -> Unit = { m -> TwoChoices(bySync, byServiceName, secondChosen = byService, onChoose = { byService = it; shown = TO_FIX_PAGE }, modifier = m) }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Beside its words only where both choices then read whole on one line; else under them, on the whole width.
+        val beside = remember(maxWidth, group, bySync, byServiceName, groupStyle, choiceStyle, density) {
+            val left = maxWidth - with(density) { measurer.measure(group, groupStyle).size.width.toDp() } - 10.dp
+            left > 0.dp && measurer.fitChoices(listOf(bySync, byServiceName), left, choiceStyle, density).whole
         }
+        if (beside) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { words(); choices(Modifier.weight(1f)) }
+        else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) { words(); choices(Modifier) }
     }
 
     val notFound = remember(data.jobs, data.reports) { notFoundCount(data) }
