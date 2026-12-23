@@ -105,6 +105,7 @@ class FirstSheetFlowTest : FlowTest() {
     @Test
     fun aServerFromTheSheetIsOfferedItsFirstSync() {
         FakeWorld.install()
+        FakeWorld.playlists["jellyfin"] = mutableListOf(FakeWorld.FakePlaylist("jf-road", "Road Trip", FakeWorld.songs("jellyfin", 0 until 8)))
         openSheet()
         click(s(R.string.services_group_servers))
         openServiceRow("Jellyfin")
@@ -113,14 +114,16 @@ class FirstSheetFlowTest : FlowTest() {
         waitText(s(R.string.first_sync_ready_title))
         click(s(R.string.first_sync_create))
         waitText(s(R.string.editor_title_new))
-        waitText("Jellyfin", substring = true)
+        // Its playlists are the ones to choose from.
+        openSourcePicker()
+        waitText("Road Trip")
     }
 
     @Test
     fun theServerOpensTheChooserOnTheServers() {
         openSheet()
         click(s(R.string.services_group_servers))
-        waitNode("Jellyfin in the servers' list", hasClickAction() and hasText("Jellyfin") and hasAnyAncestor(isDialog()))
+        waitFor("Jellyfin in the servers' list") { compose.onAllNodes(hasClickAction() and hasText("Jellyfin") and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
         // One step back are the kinds, as when it is opened from Accounts.
         androidx.test.espresso.Espresso.pressBack()
         waitChooser()
@@ -169,7 +172,9 @@ class FirstSheetFlowTest : FlowTest() {
         click(s(R.string.charts_label))
         waitText(s(R.string.editor_title_new))
         assertEquals(listOf(ChartsProvider.serviceId), store.data.settings.connectors)
-        waitText(ChartsProvider.label(app), substring = true)
+        // The charts are what there is to choose from (the first is read without the network).
+        openSourcePicker()
+        waitText("Apple Music Top 100", substring = true)
         snapshot("first-sheet-charts-editor")
         launch(tabIntent(MainActivity.TAB_SYNCS))
         newSync()
