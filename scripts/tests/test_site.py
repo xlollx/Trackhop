@@ -26,8 +26,9 @@ class Page(HTMLParser):
         super().__init__()
         self.lang, self.titles, self.h1 = "en", [], 0
         self.meta, self.links, self.main_links = collections.defaultdict(list), set(), set()
-        self.canonical, self.alternates, self.images, self.ld = [], {}, [], []
+        self.canonical, self.alternates, self.images, self.videos, self.ld = [], {}, [], [], []
         self._text, self._main = None, False
+        self.size = len(text.encode())
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
@@ -50,6 +51,8 @@ class Page(HTMLParser):
                 self.main_links.add(a["href"])
         elif tag == "img":
             self.images.append(a)
+        elif tag == "video":
+            self.videos.append(a)
         elif tag == "title" and not self.titles or tag == "script" and a.get("type") == "application/ld+json":
             self._text = []
 
@@ -138,6 +141,22 @@ class Site(unittest.TestCase):
                 self.assertFalse({"aggregateRating", "review"} & set(data), u)
                 if data["@type"] in ("SoftwareApplication", "WebApplication"):
                     self.assertIn(data["applicationCategory"], APP_CATEGORIES, u)
+
+    def test_a_phone_gets_the_home_page_without_waiting_for_its_films(self):
+        for u, p in self.indexed.items():
+            self.none(f"{u}: {v}" for v in p.videos if "autoplay" in v or v.get("preload") != "none")
+            now = {i["src"] for i in p.images if i.get("loading") != "lazy" and i["src"].startswith("/")}
+            weight = sum((Path(SITE) / x.lstrip("/")).stat().st_size for x in now)
+            if u != "/press":  # the kit shows its files as they are
+                self.assertLess(weight, 200_000, f"{u}: bytes of pictures before the page is ready: loading=\"lazy\", or smaller ones")
+
+    def test_no_picture_of_ours_moves_the_page_when_it_arrives(self):
+        self.none(f"{u}: {i.get('src')}" for u, p in self.indexed.items() for i in p.images
+                  if (i.get("src") or "").startswith("/") and not (i.get("width") and i.get("height")))
+
+    def test_no_page_carries_half_a_megabyte_of_text(self):
+        # The guide's search index was inside /guide/: now guide/search.json, fetched when it is used.
+        self.none(f"{u}: {p.size}" for u, p in self.indexed.items() if p.size > 500_000)
 
 
 if __name__ == "__main__":
