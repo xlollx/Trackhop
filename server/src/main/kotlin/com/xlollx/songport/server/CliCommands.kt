@@ -688,7 +688,7 @@ internal class CliCommands(
     /** A sync a service's daily limit stopped: whether it goes on by itself once that renews. */
     private fun continues(ask: String, answer: String): Int {
         val on = when (answer.lowercase()) { "on" -> true; "off" -> false; else -> throw Cli.Failure(2, "usage: trackhop continue <sync> <on|off>") }
-        val o = api.patch("syncs/${enc(sync(ask).s("id"))}", buildJsonObject { put("continues", on) }).jsonObject
+        val o = api.send("PATCH", "syncs/${enc(sync(ask).s("id"))}", buildJsonObject { put("continues", on) }).jsonObject
         if (asJson) print(o) else out.println("${o.s("name")}: ${continuesText(o) ?: "nothing to continue"}")
         return 0
     }
