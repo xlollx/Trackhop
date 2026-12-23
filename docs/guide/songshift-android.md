@@ -11,7 +11,7 @@ SongShift moves playlists between music services, but only on iPhone and iPad. O
 - **Moves** playlists, liked songs and saved albums between Spotify, Apple Music, YouTube Music,
   Amazon Music, TIDAL, Deezer, Navidrome, Jellyfin and Plex.
 - **Keeps them in sync** afterwards, on a schedule if you like.
-- **Shows what to review**: the songs it did not find, with suggestions, and the matches it was not sure of.
+- **Reviews** what was not found, with suggestions, instead of guessing.
 - Also on [Windows, macOS and Linux](desktop) and as a [Docker server](docker).
 
 Get it from [GitHub](https://github.com/xlollx/Trackhop/releases/latest) or

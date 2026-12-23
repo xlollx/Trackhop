@@ -64,8 +64,8 @@ want the streaming playlist to follow AudioMuse-AI's current selection more clos
 ## Review the matches
 
 Trackhop compares title, artists, album and duration, so differences in tags and remasters can
-still match. Trackhop may add a match it is not sure of: it is then listed in the review, where
-you can pick another song.
+still match. When two candidates are close, the review lets you pick by hand instead of accepting
+an uncertain choice.
 
 Songs that cannot be found on the streaming service are shown as **not found**. They stay visible
 for review rather than being silently treated as matches. Check these before the first run, and
