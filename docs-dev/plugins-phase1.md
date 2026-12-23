@@ -127,7 +127,7 @@ arguments or answers. Each plugin's state, key (token vault, `plugin:<id>`) and 
 
 An update from the list waits for the user when it changes the address, the key's header, `official`, or
 (with links allowed) adds link patterns. Old and new are shown, the approval names the update it is for, and
-the key is deleted when the server changes. A manifest built into the app (`BuiltInPlugins`, empty) can only be
+the key is deleted when the server changes. A manifest built into the app (`BuiltInPlugins`: Trackhop Community) can only be
 switched off by the list (`off`).
 
 ## A plugin as a sync's source
@@ -173,10 +173,8 @@ switched off by the list (`off`).
 Not used by any sync yet: `search` and `write` (a plugin is a source only). The consent sheet asks for them
 if a plugin declares them, so list no plugin that does until they are.
 
-**Room for the Community plugin** (approved, designed apart, not built here): its manifest is to be built into the
-app and must not wait for the registry's key, so `PluginsSwitch.shown` will have to say yes for it without
-one; its sending capabilities and its `public` sign-in are new manifest values, which this version already
-skips (an unknown capability) or refuses entry by entry (an unknown `auth.type`) without losing the list.
+**The Community plugin** is built into the app (`community-plugin.md`): the capability `report` and its id are refused
+in every manifest from outside, and it does not wait for the registry's key.
 
 **Texts.** `plugins24_*` in main, in all 12 languages. `plugins24_note_badge`, `plugins24_unchecked` and
 `onboarding_plugins_*` are twice, in `src/full/res` and `src/storeCommon/res`: what the store builds must not say is
