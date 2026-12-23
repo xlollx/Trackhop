@@ -1,7 +1,7 @@
 # iPhone: che cosa si è misurato (pacchetto IP0, 22/12/2026)
 
 Domanda: un'alpha per iPhone (SideStore, `.ipa`) può usare il motore Kotlin dell'app così com'è, o va riscritto?
-Base: `main` a 25b02fdf. In `android/` cambiano solo le righe del capitolo 2, in `server/` niente. Il ramo non è stato pubblicato.
+Base: `main` a 25b02fdf. In `android/` cambiano solo le righe del capitolo 2, in `server/` niente. 
 
 ## In breve
 
@@ -174,7 +174,7 @@ Per IP4 (l'app):
 
 ## Rifare le misure
 
-Da `ios/`, sempre con `/home/user/wt/gradle-locked.sh … --max-workers=2`:
+Da `ios/`, con `./gradlew … --max-workers=2`:
 
 | Comando | Che cosa fa |
 |---|---|
