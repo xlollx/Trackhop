@@ -308,6 +308,7 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         // A list read through the API, or one that fails, says nothing of rows left out.
         short.remove(playlistId)
+        if (playlistId == MusicProvider.LIKED_ID) forgetCount()
         return read(ctx, web = {
             val user = creds(ctx).userName
             when (playlistId) {
