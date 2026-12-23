@@ -77,7 +77,10 @@ class AddedPlugins(private val listed: List<Named> = emptyList(), added: List<Na
         private fun loose(name: String): String = name.split(Regex("""[^\p{L}\p{N}]+""")).filter { it.isNotEmpty() }
             .let { w -> if (w.sumOf { it.length } < 2) Regex.escape(name) else w.joinToString("""[^\p{L}\p{N}\n]{1,4}""", transform = Regex::escape) }
 
-        private fun words(all: List<String>, ignoreCase: Boolean): Regex? = if (all.isEmpty()) null else
-            Regex("""(?<![\p{L}\p{N}])(?:${all.sortedByDescending { it.length }.joinToString("|")})(?![\p{L}\p{N}])""", if (ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet())
+        private fun words(all: List<String>, ignoreCase: Boolean): Regex? {
+            if (all.isEmpty()) return null
+            val any = all.sortedByDescending { it.length }.joinToString("|")
+            return Regex("""(?<![\p{L}\p{N}])(?:$any)(?![\p{L}\p{N}])""", if (ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet())
+        }
     }
 }
