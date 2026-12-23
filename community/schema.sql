@@ -1,6 +1,6 @@
 -- Trackhop Community, "Report a problem": the Supabase side. Design and review: 22/12/2026. Tested on a
--- local PostgreSQL 16 (attack_test.py beside this file, run by CI at every build). Not run
--- on the real project yet.
+-- local PostgreSQL 16 (attack_test.py beside this file, run by CI at every build), and with the
+-- publishable key on the real project on 23/12/2026.
 --
 -- Reports only. No contact field: the answer is read inside the app.
 --
@@ -14,6 +14,9 @@
 --   * The app, with the publishable key (role anon), can only EXECUTE four functions in "public":
 --     submit, delete, status, ping. They never return a row of somebody else's and never raise an
 --     error with a text.
+--   * A text, a code and a key travel in the body of a POST, never in an address (addresses end up in
+--     logs). PostgREST lets a GET call ANY function, in a read-only transaction: the three that take
+--     them answer it at once as they answer nonsense, without looking anything up; the ping says "off".
 --   * The maintainer's workflow, with the secret key (role service_role), can only EXECUTE five
 --     other functions (and the ping). It cannot read a table directly, alter or drop anything.
 --   * The database checks its own doors (community._acl_ok): a wrong grant CLOSES the feature.
@@ -303,6 +306,9 @@ declare
   code_ text; size_ integer; tries integer := 0;
   today timestamptz := date_trunc('day', pg_catalog.now(), 'UTC');
 begin
+  if current_setting('transaction_read_only') = 'on' then      -- a GET: see the rules at the top
+    return jsonb_build_object('ok', false, 'why', 'invalid');
+  end if;
   if community._limit('report_open') <> 1 or not community._acl_ok() then
     return jsonb_build_object('ok', false, 'why', 'closed');
   end if;
@@ -357,16 +363,19 @@ end $$;
 -- deletion. A wrong call is one index read and writes nothing. The row is found by the hash of the
 -- key, then the code is compared: the answer and its time are the same whether the code exists or
 -- not. Always {"deleted":true|false}.
+-- With an EMPTY code the key alone is enough (it is made for one report, and longer than any code): for a
+-- report whose answer never came back to the phone, which then does not know its code.
 create or replace function public.community_report_delete(code text, delete_key text)
 returns jsonb language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
 declare n integer;
 begin
-  if code is null or delete_key is null or char_length(code) > 16 or char_length(delete_key) not between 16 and 128 then
+  if current_setting('transaction_read_only') = 'on'
+     or code is null or delete_key is null or char_length(code) > 16 or char_length(delete_key) not between 16 and 128 then
     return jsonb_build_object('deleted', false);
   end if;
   -- $1 and $2: a bare "code" would be ambiguous with the column, and the handler below would hide it
   delete from community.reports t
-   where t.delete_hash = encode(sha256(convert_to($2, 'UTF8')), 'hex') and t.code = community._plain($1);
+   where t.delete_hash = encode(sha256(convert_to($2, 'UTF8')), 'hex') and ($1 = '' or t.code = community._plain($1));
   get diagnostics n = row_count;
   return jsonb_build_object('deleted', n > 0);
 exception when others then
@@ -374,25 +383,28 @@ exception when others then
 end $$;
 
 -- The app: the answer to ONE report, when the person opens it in the history. Code and key, as for
--- a deletion. It never writes and never counts (nothing to use up), returns nothing of the report,
--- and says the same {"found":false} for a wrong code, a wrong key, a deleted and an expired report.
--- VOLATILE on purpose: PostgREST then takes it by POST only, so the code and the key travel in the
--- body and never in an address (addresses end up in the platform's logs).
+-- a deletion. It never writes and never counts (nothing to use up), returns nothing of the report's
+-- text, and says the same {"found":false} for a wrong code, a wrong key, a deleted and an expired report.
+-- With an EMPTY code (see the deletion) it also gives what the lost answer of the submit said: "code" and "sha256".
+-- VOLATILE on purpose: PostgREST runs a POST to a STABLE function read-only too, and then a POST could not
+-- be told from a GET, which is refused.
 create or replace function public.community_report_status(code text, delete_key text)
 returns jsonb language plpgsql volatile security definer set search_path = pg_catalog, pg_temp as $$
 declare r record;
 begin
-  if code is null or delete_key is null or char_length(code) > 16 or char_length(delete_key) not between 16 and 128 then
+  if current_setting('transaction_read_only') = 'on'
+     or code is null or delete_key is null or char_length(code) > 16 or char_length(delete_key) not between 16 and 128 then
     return jsonb_build_object('found', false);
   end if;
-  select t.state, t.fixed_in, t.question, t.answered_on,
+  select t.code as code_, t.report as text_, t.state, t.fixed_in, t.question, t.answered_on,
          t.created_on + greatest(community._limit('report_days'), 1)::integer as expires into r
     from community.reports t
-   where t.delete_hash = encode(sha256(convert_to($2, 'UTF8')), 'hex') and t.code = community._plain($1)
+   where t.delete_hash = encode(sha256(convert_to($2, 'UTF8')), 'hex') and ($1 = '' or t.code = community._plain($1))
      and t.created_on > community._today() - greatest(community._limit('report_days'), 1)::integer;
   if not found then return jsonb_build_object('found', false); end if;
   return jsonb_build_object('found', true, 'state', r.state, 'fixed_in', r.fixed_in, 'question', r.question,
-                            'answered_on', r.answered_on, 'expires', r.expires);
+                            'answered_on', r.answered_on, 'expires', r.expires)
+         || case when $1 = '' then jsonb_build_object('code', r.code_, 'sha256', encode(sha256(convert_to(r.text_, 'UTF8')), 'hex')) else '{}'::jsonb end;
 exception when others then
   return jsonb_build_object('found', false);
 end $$;

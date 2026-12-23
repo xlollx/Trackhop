@@ -97,6 +97,22 @@ def answer(code, state, fixed_in=None, question=None, who=service):
     return who(sql + ");", vars=v)
 
 
+def by_address(call, vars=None):
+    """What PostgREST does with a GET, on any function: the same call, in a read-only transaction."""
+    out, err, rc = anon(f"begin read only; select public.{call}; commit;", vars=vars)
+    return json.loads(out) if rc == 0 and out else {"error": err}
+
+
+def by_list(rows):
+    """What PostgREST (12) does with a body that is a list of objects: this statement of its own, which takes the first."""
+    out, err, rc = anon("""
+      WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT :'body'::json AS json_data) pgrst_payload,
+        LATERAL (SELECT "report", "delete_hash", "app", "build" FROM json_to_recordset(pgrst_payload.json_data) AS _("report" text, "delete_hash" text, "app" text, "build" text) LIMIT 1) pgrst_body,
+        LATERAL (SELECT "public"."community_report_submit"("report" := pgrst_body."report", "delete_hash" := pgrst_body."delete_hash", "app" := pgrst_body."app", "build" := pgrst_body."build") pgrst_scalar) pgrst_call)
+      SELECT coalesce(json_agg(pgrst_scalar)->0, 'null') FROM pgrst_source;""", vars={"body": json.dumps(rows)})
+    return json.loads(out) if rc == 0 and out else {"error": err}
+
+
 def ping():
     out, err, rc = anon("select public.community_ping();")
     return json.loads(out) if rc == 0 and out else {"error": err}
@@ -401,6 +417,17 @@ def main():
     check("a trigger's function, a private table and a private function in public close nothing", owner("select community._acl_ok();") == "t", owner("select community._doors();"))
     owner("drop function public.of_a_trigger(); drop table public.mine; drop function public.mine();")
 
+    reset()
+    code = submit(report="a report sent before a newer schema.sql is pasted", key="k" * 32, note="Note: mine")["code"]
+    answer(code, "fixed", "2.5.0", 2)
+    owner("update community.limits set value = 7 where name = 'report_per_hour';")
+    everything = ("select (select jsonb_agg(to_jsonb(t) order by t.code) from community.reports t)::text || (select jsonb_agg(to_jsonb(t) order by t.name) from community.limits t)::text "
+                  "|| (select jsonb_agg(to_jsonb(t) order by t.bucket, t.win) from community.budget t)::text;")
+    before = owner(everything)
+    out, err, rc = psql(open(SCHEMA).read())
+    check("pasted over a database in use: reports, answers, budgets and the owner's limits stay, the last line says true", rc == 0 and out == "t" and owner(everything) == before, out + err)
+    check("... and a limit is not put back to what it was", owner("select value from community.limits where name = 'report_per_hour';") == "7")
+
     print("1. Reading and listing as anonymous")
     reset()
     code = submit(report="secret of somebody else " * 3)
@@ -583,8 +610,17 @@ def main():
     out, err, rc = service("select public.community_report_answer(:'c', 'need_info', null, null, 'free text');", vars={"c": a})
     check("there is no parameter for a free text", rc != 0 and "does not exist" in err, out + err)
     check("after the refusals the answer is the one given before", status(a, key)["state"] == "fixed")
-    check("the reading function is volatile: PostgREST takes it by POST only, code and key never travel in an address",
-          owner("select provolatile from pg_proc where proname = 'community_report_status';") == "v")
+    mine = {"c": a, "k": key, "h": hashlib.sha256(key.encode()).hexdigest()}
+    check("asked by an address (GET, a read-only transaction), the right code and key find nothing",
+          by_address("community_report_status(:'c', :'k')", mine) == by_address("community_report_status('ZZZZZZZZ', :'k')", mine) == by_address("community_report_status('', :'k')", mine) == nothing)
+    check("... delete nothing", by_address("community_report_delete(:'c', :'k')", mine) == {"deleted": False} and status(a, key)["found"] is True)
+    check("... and a report sent that way is refused like any wrong one, open or closed",
+          by_address("community_report_submit(repeat('x', 50), :'h', '2.5.0', 'play')", mine) == {"ok": False, "why": "invalid"}
+          and owner("update community.limits set value = 0 where name = 'report_open';") == "" and by_address("community_report_submit(repeat('x', 50), :'h', '2.5.0', 'play')", mine) == {"ok": False, "why": "invalid"}
+          and owner("update community.limits set value = 1 where name = 'report_open'; select count(*) from community.reports;") == "2")
+    check("... the ping takes no key, and says off", by_address("community_ping()") == {"report": False} and ping() == {"report": True})
+    check("the four are volatile: a POST to a stable function is read-only too, and would be refused with the GETs",
+          owner("select string_agg(distinct provolatile::text, '') from pg_proc where proname in ('community_report_submit', 'community_report_delete', 'community_report_status', 'community_ping');") == "v")
     before = owner("select count(*) || ',' || coalesce(sum(used), 0) from community.budget;")
     anon("select public.community_report_status('AAAAAAAA', repeat('x', 20)) from generate_series(1, 3000);")
     check("3 000 empty readings write nothing and take the reading away from nobody",
@@ -597,7 +633,28 @@ def main():
     service("select count(*) from public.community_reports_pull();")
     check("... and the purge then deletes it", owner("select count(*) from community.reports;") == "0")
 
+    print("   A report whose answer never came back: found by its key alone")
+    reset()
+    lost, other = "key-of-a-report-whose-answer-was-lost-01", "key-of-somebody-else-0123456789abcdefgh"
+    sent = submit(report="Trackhop, the answer to this one is lost on the way", key=lost)
+    submit(report="somebody else's report", key=other)
+    s = status("", lost)
+    check("an empty code and the key give the code, the sha256 and the day of that report, and no text",
+          s == {"found": True, "state": "received", "fixed_in": None, "question": None, "answered_on": None, "expires": sent["expires"], "code": sent["code"], "sha256": sent["sha256"]}, s)
+    check("... with the code, as before, neither is said", "code" not in status(sent["code"], lost) and "sha256" not in status(sent["code"], lost))
+    check("an empty code with a wrong key, a short one, the hash, a code or nothing finds and deletes nothing",
+          all(status("", k) == nothing and delete("", k) == {"deleted": False} for k in ["wrong-key-wrong-key-wrong", "short", hashlib.sha256(lost.encode()).hexdigest(), sent["code"] * 3, "", "%" * 20]))
+    check("only an empty code counts as none: blanks and dashes find nothing", all(status(c, lost) == nothing and delete(c, lost) == {"deleted": False} for c in [" ", "-", "- -", "%", "_"]))
+    check("... nor does a null", json.loads(anon("select public.community_report_status(null, :'k');", {"k": lost})[0]) == nothing and json.loads(anon("select public.community_report_delete(null, :'k');", {"k": lost})[0]) == {"deleted": False})
+    check("the key alone deletes that report, and only that one", delete("", lost) == {"deleted": True} and status("", other)["found"] is True and owner("select count(*) from community.reports;") == "1")
+    owner("update community.reports set created_on = (now() at time zone 'UTC')::date - 30;")
+    check("past its day it is not found by the key either", status("", other) == nothing)
+
     print("6. Floods")
+    reset()
+    r = by_list([{"report": f"Trackhop, number {i} of a list", "delete_hash": "a" * 64, "app": "2.5.0", "build": "play"} for i in range(30)])
+    check("a list as the body is its first report: one stored, one taken from the budgets", r.get("ok") is True and owner("select string_agg(report, '|') from community.reports;") == "Trackhop, number 0 of a list"
+          and owner("select string_agg(bucket || used, ',' order by bucket collate \"C\") from community.budget;") == "report:d1,report:h1,report_bytes:d28", (r, owner("select string_agg(bucket || used, ',') from community.budget;")))
     reset()
     answers = [submit(report=f"flood number {i} " + "x" * 30) for i in range(30)]
     ok = sum(1 for x in answers if x.get("ok")); busy = sum(1 for x in answers if x.get("why") == "busy")
@@ -742,8 +799,8 @@ NOT_TRIED = """
 Not tried here (needs the real Supabase project):
   - the Data API itself: that "community" is not an exposed schema, that GET /rest/v1/
     answers 401 to the publishable key (Supabase gives that list to secret keys only), that the four
-    functions answer when called and the other five answer 401, 403 or 404, the answer to unknown or extra JSON keys,
-    that community_report_status is refused by GET;
+    functions answer when called and the other five answer 401, 403 or 404, the answer to unknown or extra JSON keys
+    (a GET and a list as the body are tried here as PostgREST passes them on: a read-only transaction, its own statement);
   - the largest request body the platform accepts before the function is even called, and its time-out;
   - which role a request with the new publishable key (sb_publishable_…) runs as, and that the
     secret key runs as service_role; the legacy anon/service_role keys switched off, and the secret

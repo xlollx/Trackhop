@@ -99,13 +99,22 @@ After the check of those fixes (23/12/2026):
 | N-4 names of ordinary words, cut, in other letters | `HiddenNames` (`exact`, `cutShort`, `fold`) | `ReportHiddenNamesTest` |
 | N-5 a function with a name of ours and other arguments | `community._doors()` | A section 0 |
 
+After the tests on the real project (23/12/2026, with the publishable key only: point 2 of the list below held, but for two wrong expectations, both harmless):
+
+| Finding | Enforced in | Tested by |
+|---|---|---|
+| The status answered by GET too: PostgREST calls a volatile function by GET, in a read-only transaction | `schema.sql`: the three functions that take a text, a code or a key refuse a read-only transaction | A section 5; by hand against a real PostgREST 12 |
+| A list as the body: PostgREST takes its first element. One report, counted once | nothing to enforce | A section 6 |
+| F-16 a report whose answer was lost | `schema.sql`: with an empty code the key alone reads or deletes it. The app does not ask yet (Known limits) | A section 5 |
+
 ## To test on the real project, after the owner's steps
 
 1. `select community._acl_ok();` gives true; the answer of step 16; `show log_statement; show log_min_duration_statement; show pgaudit.log;`:
    no statement may be logged.
 2. With the publishable key only: the four functions answer when called; the maintainer's five answer 401, 403 or 404; `GET /rest/v1/` answers
-   401 (Supabase gives that list to secret keys only); `Accept-Profile: community` is refused; the status asked by GET is refused; unknown or extra
-   JSON keys, an array as body, 1 MB and 10 MB bodies; `/graphql/v1`, `/auth/v1/signup`, `/storage/v1/bucket`, a Realtime channel: refused.
+   401 (Supabase gives that list to secret keys only); `Accept-Profile: community` is refused; a report, a status and a deletion asked by GET, with the right code and key, answer as they
+   answer nonsense (`invalid`, `found: false`, `deleted: false`); a list as body is one report, its first, counted once in the budget; unknown or
+   extra JSON keys, 1 MB and 10 MB bodies; `/graphql/v1`, `/auth/v1/signup`, `/storage/v1/bucket`, a Realtime channel: refused.
 3. The old keys: `POST /rest/v1/rpc/community_ping` with the publishable key as `apikey` and the **old anon key** as
    `Authorization: Bearer` must answer **401**. 200 means that the legacy secret is still trusted: step 6 again. (The anon key says the same as
    the `service_role` one, which nobody needs to take out for this.) The old anon key as `apikey` is refused too.
@@ -126,6 +135,7 @@ A new `schema.sql` or `remove_old_kit.sql` needs a new permalink in the steps, i
 - An account's name of one or two letters is pointed at, not hidden, in free text.
 
 - A send whose answer never arrived ("we cannot tell") has no code: that report, if it got there, cannot be deleted
-  from the phone and goes after 30 days.
+  from the phone and goes after 30 days. The database is ready for it (F-16: `community_report_status` with an empty code and the key gives
+  code, `sha256` and day; `community_report_delete` deletes): `Community.send` still has to keep the key and ask.
 - Removing the plugin keeps it while a report that should be deleted could not be: its key would be lost.
 - On the store builds the log of an installed plugin app is not in the report.
