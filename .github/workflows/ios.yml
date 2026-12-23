@@ -1,13 +1,26 @@
 name: iPhone (trial)
 
-# The engine's own tests on an iPhone simulator, from the separate build in ios/ (branch ios-alpha for now).
-# No app, no .ipa and nothing published: it answers whether the engine WORKS with Apple's libraries,
-# which a Linux machine can only compile against. No secrets, read-only.
+# The iPhone app's build in ios/ (branch ios-alpha for now): the engine's own tests on a simulator, the app used on a
+# simulator against two Navidrome servers started here, with pictures, and an unsigned .ipa. Nothing is published: the .ipa
+# is an artifact of the run. No secrets, read-only.
 #
 # Started by hand only, on the branch that has ios/: a push starts nothing. The file is on main because GitHub
 # lets a workflow be started by hand only once it is there.
 on:
   workflow_dispatch:
+    inputs:
+      engine:
+        description: The engine's tests on the simulator
+        type: boolean
+        default: true
+      app:
+        description: The app's tests on the simulator, then the .ipa
+        type: boolean
+        default: true
+      runtime:
+        description: The simulator's iOS, as in "iOS 18" (the newest there is when empty)
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -20,7 +33,7 @@ jobs:
   simulator:
     # Not macos-latest: the image and its Xcode change under us, and each Kotlin goes with one Xcode.
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       # The Xcode Kotlin 2.4.20-2.4.21 is made for (kotlinlang.org, multiplatform compatibility guide).
@@ -28,21 +41,52 @@ jobs:
         run: |
           sudo xcode-select -s /Applications/Xcode_26.4.1.app
           xcodebuild -version
-          xcrun simctl list devices available
+          xcrun simctl list runtimes
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v6
+      - name: The app's library for the simulator
+        if: ${{ inputs.app }}
+        working-directory: ios
+        run: ./gradlew :facade:linkReleaseFrameworkIosSimulatorArm64 :facade:engineTexts
+      - name: The app on the simulator
+        id: app
+        if: ${{ inputs.app }}
+        working-directory: ios
+        env:
+          RUNTIME: ${{ inputs.runtime }}
+        run: |
+          prove/navidrome.sh up "$RUNNER_TEMP/servers"
+          prove/ui.sh "$RUNNER_TEMP/out" "${RUNTIME:-iOS}"
+      # Only for an app that passed.
+      - name: The .ipa, unsigned
+        if: ${{ inputs.app && steps.app.outcome == 'success' }}
+        working-directory: ios
+        run: |
+          ./gradlew :facade:linkReleaseFrameworkIosArm64
+          prove/ipa.sh "$RUNNER_TEMP/ipa"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && inputs.app }}
+        with:
+          name: ios-screens
+          path: |
+            ${{ runner.temp }}/out
+            !${{ runner.temp }}/out/ui.xcresult
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
+        with:
+          name: Trackhop-alpha-unsigned-ipa
+          path: ${{ runner.temp }}/ipa
+          if-no-files-found: warn
       - name: The engine's tests on the simulator
+        if: ${{ !cancelled() && inputs.engine }}
         working-directory: ios
         run: ./gradlew iosSimulatorArm64Test --continue
-      - name: The iPhone's library
-        if: ${{ !cancelled() }}
-        working-directory: ios
-        run: ./gradlew compileKotlinIosArm64
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.engine }}
         with:
           name: ios-tests
           path: ios/build/reports/tests/

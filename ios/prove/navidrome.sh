@@ -17,6 +17,8 @@ if [ ! -x "$D/navidrome" ]; then
   curl -fsSL --retry 5 -o "$D/nd.tgz" "https://github.com/navidrome/navidrome/releases/download/v$VERSION/navidrome_${VERSION}_$P.tar.gz"
   echo "$SUM  $D/nd.tgz" | shasum -a 256 -c -
   tar -xzf "$D/nd.tgz" -C "$D" navidrome
+  # A Mac runs no program without a signature, not even one of nobody's.
+  if [ "$(uname -s)" = Darwin ]; then codesign --force --sign - "$D/navidrome"; fi
 fi
 [ -d "$D/music" ] || python3 "$HERE/songs.py" "$D/music"
 json() { python3 -c "import json,sys; print(json.load(sys.stdin)$1)"; }
