@@ -27,7 +27,7 @@ How it works, in short:
 ## Transfer guides
 
 - [Spotify to YouTube Music](https://trackhop.org/guide/spotify-to-youtube-music)
-- [YouTube Music to Spotify](https://trackhop.org/guide/youtube-music-to-spotify)
+- [YouTube Music to Spotify](https://trackhop.org/guide/youtube-music-to-spotify): what each version needs, and what stays behind
 - [Spotify to Apple Music](https://trackhop.org/guide/spotify-to-apple-music)
 - [Apple Music to Spotify](https://trackhop.org/guide/apple-music-to-spotify)
 - [Spotify to TIDAL](https://trackhop.org/guide/spotify-to-tidal): playlists, liked songs, saved albums and followed artists, in every version
