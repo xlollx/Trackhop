@@ -26,4 +26,5 @@
         <item>使用 .p8 密钥生成 ES256 开发者令牌（JWT）：项目 README 中提供了现成的脚本。将令牌粘贴到这里。</item>
         <item>令牌最长六个月后过期：当登录失效时，请生成新令牌并重新粘贴。</item>
     </string-array>
+    <string name="provider_note_files">本地文件：导入从任意服务导出的歌单（CSV、M3U、Apple Music/iTunes XML、JSON 或纯文本列表），并同步到任何地方。</string>
 </resources>

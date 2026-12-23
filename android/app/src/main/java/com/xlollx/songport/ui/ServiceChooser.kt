@@ -222,7 +222,8 @@ internal class ChooserModel private constructor(
  * without one, picks its service like its row. [onPick] gets the way in (the route) to add. With
  * [onAccount], a connected service's row in a list uses its account too (or lists them, with two or
  * more); adding another is the row's own second action. "Connected" means at hand, as on the strip.
- * Back goes up a step; on the first step, and with ✕, the chooser closes.
+ * Back goes up a step; on the first step, and with ✕, the chooser closes. [startKind] opens it on
+ * that kind's list, the kinds one Back away.
  */
 @Composable
 internal fun ServiceChooserDialog(
@@ -232,6 +233,7 @@ internal fun ServiceChooserDialog(
     onDismiss: () -> Unit,
     onPick: (MusicProvider) -> Unit,
     onAccount: ((MusicProvider) -> Unit)? = null,
+    startKind: Category? = null,
 ) {
     val ctx = LocalContext.current
     val model by produceState<ChooserModel?>(null, accounts) {
@@ -244,7 +246,7 @@ internal fun ServiceChooserDialog(
     val order = remember { ServiceCatalog.nameOrder() }
     // Kept across a rotation: what is typed (on each step), the step, the service whose routes are open.
     var query by rememberSaveable { mutableStateOf("") }
-    var step by rememberSaveable { mutableStateOf<String?>(null) }
+    var step by rememberSaveable { mutableStateOf(startKind?.key) }
     var stepQuery by rememberSaveable { mutableStateOf("") }
     var familyName by rememberSaveable { mutableStateOf<String?>(null) }
     // The service whose accounts are open (the sync editor, a service with two accounts or more).

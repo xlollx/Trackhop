@@ -33,4 +33,16 @@ class StoreTextsTest {
         }
         assertEquals(emptyList<String>(), wrong)
     }
+
+    /** What a new person reads on the way in: the File card, the first sheet, the steps of a key. No service a store build doesn't have. */
+    @Test fun theFirstStepsNameNoServiceThisBuildLacks() {
+        val lacking = Regex("Amazon|Qobuz|SoundCloud|Anghami|Gaana|Audiomack|" + elsewhere.pattern)
+        val wrong = File("src/main/res").listFiles()!!.filter { File(it, "strings.xml").exists() }.map { it.name }.flatMap { lang ->
+            val said = texts(File("src/main/res/$lang/strings.xml")) + texts(File("src/storeCommon/res/$lang/strings.xml"))
+            val names = said.keys.filter { it == "provider_note_files" || it.startsWith("first_") || it.startsWith("key_") || it.startsWith("help_share_key") }
+            assertTrue(lang, names.size > 30)
+            names.mapNotNull { n -> lacking.find(said.getValue(n))?.let { "$lang $n: ${it.value}" } }
+        }
+        assertEquals(emptyList<String>(), wrong)
+    }
 }

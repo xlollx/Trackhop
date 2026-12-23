@@ -250,6 +250,8 @@ fun SyncsScreen(
     onToggleEnabled: (SyncJob) -> Unit = {},
     /** An idea for one service tapped (ServiceIdeas): its page, filled in. */
     onIdea: (Idea) -> Unit = {},
+    /** A key begun and left midway (KeyProgressStore), to go on with: the service's id. */
+    onContinueKey: (String) -> Unit = {},
     /** The "Did you know?" pill tapped: the widgets, shortcuts and automation page. */
     onTips: () -> Unit = {},
     /**
@@ -320,6 +322,9 @@ fun SyncsScreen(
     val parkedSet by SyncState.parked.collectAsState()
     val stoppingSet by SyncState.stopping.collectAsState()
     var filter by filterState
+    // A key begun and left midway: said here, with the way back to its step.
+    val keys by remember { KeyProgressStore.of(ctx).state }.collectAsState()
+    val begun = KeySteps.toContinue(keys.values) { !data.settings.clientIds[it].isNullOrBlank() }
     if (data.syncs.isEmpty() && nwayGroups.isEmpty() && collections.isEmpty()) {
         // The saved syncs could not be read and the app began empty: said here too, wherever the app opens.
         val store = remember { Store.get(ctx) }
@@ -330,7 +335,7 @@ fun SyncsScreen(
             if (damaged != null && snackbar != null) Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 StateNotices(store, snackbar)
             }
-            Box(Modifier.weight(1f)) { EmptySyncs(ctx, onIdea, onTour, onGoToAccounts) }
+            Box(Modifier.weight(1f)) { EmptySyncs(ctx, onIdea, onTour, onGoToAccounts, begun, onContinueKey) }
         }
         return
     }
@@ -632,6 +637,9 @@ fun SyncsScreen(
                     }
                     if (single != null && n < IDEAS_STRIP_MAX_SYNCS && !stripHidden) {
                         ServiceIdeasStrip(single, onDismiss = { ServiceIdeas.dismissStrip(ctx); stripHidden = true }, onIdea = onIdea)
+                    }
+                    begun?.let { b ->
+                        KeyProgressCard(b, onContinue = { onContinueKey(b.service) }, onDismiss = { KeyProgressStore.of(ctx).hide(b.service) })
                     }
                     // After the first completed sync: what Trackhop does outside the app. In the same item too.
                     if (Tips.pillShown(data)) {
@@ -4116,7 +4124,7 @@ private fun BubbleOver(text: String, onDismiss: () -> Unit) {
 
 /** The Syncs tab with no sync yet: what to do first, by whether a service is connected. */
 @Composable
-private fun EmptySyncs(ctx: android.content.Context, onIdea: (Idea) -> Unit, onTour: (() -> Unit)?, onGoToAccounts: () -> Unit) {
+private fun EmptySyncs(ctx: android.content.Context, onIdea: (Idea) -> Unit, onTour: (() -> Unit)?, onGoToAccounts: () -> Unit, begun: KeyProgress?, onContinueKey: (String) -> Unit) {
     val anyConnected = remember { Connections.connected(ctx.env, Providers.connectors().filter { it.requiresAuth }).isNotEmpty() }
     // With a service connected: what one service alone can do, a tap away, under the usual words.
     val primary = remember { ServiceIdeas.connected(ctx).firstOrNull() }
@@ -4133,9 +4141,17 @@ private fun EmptySyncs(ctx: android.content.Context, onIdea: (Idea) -> Unit, onT
                 stringResource(R.string.empty_syncs_body_connected), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
+            if (begun != null) KeyProgressCard(begun, onContinue = { onContinueKey(begun.service) }, onDismiss = { KeyProgressStore.of(ctx).hide(begun.service) })
             ServiceIdeasCard(primary, onIdea = onIdea)
             if (onTour != null) TextButton(onClick = onTour, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.tour_offer)) }
         }
+    } else if (begun != null) {
+        // Nothing connected yet and a key left midway: where it was, and on from there.
+        EmptyState(
+            Icons.Filled.Sync, stringResource(R.string.empty_syncs_title), keyProgressLine(begun),
+            stringResource(R.string.connect_continue), { onContinueKey(begun.service) },
+            secondaryLabel = stringResource(R.string.key_connect_other), onSecondary = onGoToAccounts,
+        )
     } else if (anyConnected) {
         EmptyState(
             Icons.Filled.Sync, stringResource(R.string.empty_syncs_title), stringResource(R.string.empty_syncs_body_connected),

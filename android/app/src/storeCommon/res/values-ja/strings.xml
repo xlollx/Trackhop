@@ -26,4 +26,5 @@
         <item>.p8 キーから ES256 デベロッパートークン（JWT）を生成します。プロジェクトの README に既製のスクリプトがあります。トークンをここに貼り付けます。</item>
         <item>トークンの有効期限は最長6か月です。ログインできなくなったら、新しいトークンを生成して再度貼り付けてください。</item>
     </string-array>
+    <string name="provider_note_files">ローカルファイル：任意のサービスからエクスポートしたプレイリスト（CSV、M3U、Apple Music/iTunes XML、JSON、またはテキストのリスト）をインポートし、どこへでも同期できます。</string>
 </resources>
