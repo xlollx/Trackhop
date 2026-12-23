@@ -1,0 +1,69 @@
+# Security model
+
+What stands between a mistake, or an attack, in this repository and the people who use Trackhop. It says what does
+not hold, too.
+
+## What a plugin can do to somebody
+
+A plugin is data. Trackhop never downloads or runs code from it, never opens an address found in its answers, sends no
+cookies and follows no redirects. A plugin sees an IP address, the time, and which of its playlists is read; the link the user
+pasted, when it reads links; its own key, when it has one. It learns nothing of the user's accounts and playlists.
+
+What it **can** do is give wrong songs. A sync that also removes songs follows its source: when the plugin gives other songs, or
+validly says that a playlist is now empty, the user's copy changes. Trackhop refuses broken answers whole, but it cannot tell a
+wrong list from a right one. That is the real harm a bad plugin can do, and the reason for the rule "an error, never a shorter list".
+
+## What a bad merge can do
+
+`main` is what gets signed. Once a change is on `main`, within a day or so every Trackhop has it:
+
+| Change | What happens to the users of the plugin |
+|---|---|
+| A new plugin | Nothing until somebody adds it and allows it |
+| Another address, key header, `official` turned off, more link patterns (for those who allowed links) | Waits: each user sees old and new, and agrees or not |
+| Name, description, notice, home page, a new capability | Applied by itself; a new capability stays off until the user allows it |
+| A plugin taken out, or `off.json` | It stops, for everybody, at the next daily look |
+| `"play": true` on a plugin | It is offered in the store versions |
+
+So a bad merge cannot move people to another server without their yes, read their keys, or run anything. It can stop
+plugins, show misleading text under a plugin's name, and offer a bad one with the look of approval. Undoing it takes
+a revert, the publishing run, and up to a day until every Trackhop has looked.
+
+**The address itself is trusted.** The list signs a plugin's manifest, not its answers. If a plugin's server or domain changes hands,
+nothing here notices, unless the weekly [health](../.github/workflows/health.yml) call finds it broken.
+
+## Who can sign
+
+- The key is the secret `REGISTRY_SIGNING_KEY`. Only the `sign` job of [publish.yml](../.github/workflows/publish.yml) reads
+  it. That job checks out nothing and installs nothing: it runs `openssl` on the two files the job before it made.
+- **The build is trusted.** The key signs whatever `build` made from `main`: somebody who can change `main`, or the pinned
+  packages in `tools/requirements.txt`, gets a signed list without ever seeing the key.
+- **A repository secret can be read by any workflow in any branch of this repository**, so by everybody with write access.
+  Today that is the owner alone. The job asks for the environment `signing`: with the secret moved there, and the
+  environment limited to `main`, a branch can no longer reach it. Until both are done in the settings, the environment
+  protects nothing.
+- Pull requests from forks get no secret and a token that only reads. No workflow uses `pull_request_target`.
+- The deploy to Pages needs no key. Somebody who could publish other files there without the key would get them refused by every
+  Trackhop: the lists by their signature. They could serve an old signed list again (refused by those who have a newer one,
+  and good for adding plugins for 10 days only) or nothing at all.
+
+## What the checks do not do
+
+`check` runs the tools **of the pull request**, which could have been changed to say yes. It finds mistakes; it does not stop an
+attacker. What stops one is the review: the branch protection asks for a pull request, `CODEOWNERS` sends all of it to the
+maintainer, and changes in `.github/` and `tools/` deserve more attention than any manifest.
+
+There is one maintainer. Nobody checks the owner's own merges, and whoever takes over the owner's GitHub account can sign a
+list. Two-step sign-in on that account is the most important protection of this repository, and it is not in this repository.
+
+## If the key leaks
+
+Whoever has it can sign a list, but must also get Trackhop to read it: from this repository's Pages site, or by
+standing between a user and GitHub with a valid certificate. The harm is then that of a bad merge, above.
+
+1. Delete the secret and stop the Publish workflow. The last list stays up and works.
+2. Release a Trackhop with a new public half **in place of** the old one, and say so in the release notes.
+3. Put the new key in the secret and in `publish.yml`, and publish. Versions with the old key alone refuse the new list, keep the
+   last good one, and say after 30 days that it is old.
+
+There is no way to tell older versions that a key is no longer good: only an update of Trackhop does.

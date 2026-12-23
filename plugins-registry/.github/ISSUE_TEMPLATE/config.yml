@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A problem with the Trackhop app, Desktop or Docker
+    url: https://github.com/xlollx/Trackhop/issues/new/choose
+    about: Syncs, sign-ins, songs not found, anything that is not one plugin.
+  - name: A question
+    url: https://github.com/xlollx/Trackhop/discussions/categories/q-a
+    about: How to use plugins, or how to write one. Answered in Trackhop's Discussions.
+  - name: A security problem
+    url: https://github.com/xlollx/trackhop-plugins/security/advisories/new
+    about: Please report it privately, not as a public issue.

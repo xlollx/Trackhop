@@ -1,37 +1,48 @@
-# Checks every pull request: the manifests, what changed, the index, and the web plugins it adds or changes.
+# Every pull request, and main: the tests, the manifests, what changed, the list, and the plugins added or
+# changed, called the way Trackhop calls them. No secret is used here and the token can only read.
 name: Check
 on:
   pull_request:
   push:
     branches: [main]
-permissions:
-  contents: read
+permissions: {}
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 jobs:
   check:
+    name: check
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - run: pip install "jsonschema>=4.18,<5"
-      - name: Tests of the checks
+      - name: Tools
+        run: pip install --require-hashes -r tools/requirements.txt
+      - name: Tests
         run: python -I -m unittest discover -s tests
       - name: Manifests
         run: python -I tools/validate.py
-      - name: Index
+      - name: List
         run: python -I tools/build_index.py --out dist
-      - name: Changes (version, reserved ids)
+      - name: Table in the README
+        run: python -I tools/plugin_table.py --check
+      - name: Changes (version, reserved ids, what users agreed to)
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           OWNER: ${{ github.event.pull_request.user.login == github.repository_owner }}
-        run: python -I tools/check_changes.py "$BASE" $([ "$OWNER" = true ] && echo --owner)
-      - name: Web plugins added or changed answer the contract
+        run: |
+          if [ "$OWNER" = true ]; then set -- --owner; else set --; fi
+          python -I tools/check_changes.py "$BASE" "$@"
+      - name: Plugins added or changed answer the contract
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}

@@ -1,0 +1,113 @@
+"""The repository itself: links between its documents, the rules of its workflows, the README's table, the weekly report.
+
+    python3 -m unittest discover -s tests
+"""
+import glob
+import json
+import os
+import re
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+
+import health  # noqa: E402
+import plugin_table  # noqa: E402
+
+
+def read(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
+def demo(**changes):
+    return dict(json.loads(read(os.path.join(HERE, 'fixtures', 'valid', 'web-demo.json'))), **changes)
+
+
+class Documents(unittest.TestCase):
+    def test_links_inside_the_repository_lead_somewhere(self):
+        for path in glob.glob(os.path.join(ROOT, '**', '*.md'), recursive=True):
+            text = re.sub(r'```.*?```', '', read(path), flags=re.S)
+            for link in re.findall(r'\]\(([^)\s]+)\)', text) + re.findall(r'(?:src|srcset|href)="([^"]+)"', text):
+                if re.match(r'https?://|mailto:|#', link):
+                    continue
+                target, _, anchor = link.partition('#')
+                there = os.path.normpath(os.path.join(os.path.dirname(path), target))
+                with self.subTest(file=os.path.relpath(path, ROOT), link=link):
+                    self.assertTrue(os.path.exists(there))
+                    if anchor:
+                        titles = [re.sub(r'[^\w -]', '', t.lower()).replace(' ', '-') for t in re.findall(r'^#+ (.+)$', read(there), re.M)]
+                        self.assertIn(anchor, titles)
+
+
+class Workflows(unittest.TestCase):
+    """What a review could miss. The rest of the rules is in CONTRIBUTING.md."""
+    FILES = sorted(glob.glob(os.path.join(ROOT, '.github', 'workflows', '*.yml')))
+
+    def test_rules(self):
+        self.assertTrue(self.FILES)
+        for path in self.FILES:
+            text = re.sub(r'(?m)^\s*#.*$', '', read(path))
+            with self.subTest(os.path.basename(path)):
+                self.assertNotIn('pull_request_target', text)
+                self.assertRegex(text, r'(?m)^permissions: \{\}$', 'no permission for the whole file: each job says its own')
+                jobs = re.split(r'(?m)^jobs:$', text)[1]
+                for job in re.split(r'(?m)^(?=  [a-z][\w-]*:$)', jobs)[1:]:
+                    self.assertRegex(job, r'(?m)^    permissions:', job.split(':')[0].strip() + ' has no permissions of its own')
+                    self.assertRegex(job, r'(?m)^    timeout-minutes: \d+$', job.split(':')[0].strip() + ' has no timeout')
+                self.assertEqual(text.count('uses: actions/checkout@'), text.count('persist-credentials: false'))
+                for uses in re.findall(r'uses: (.+)', text):
+                    self.assertRegex(uses, r'^(actions|github)/[\w/-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$')
+                # Outside text goes through env, never into a script.
+                for script in re.findall(r'(?m)^( +)(?:- )?run: \|\n((?:\1  .*\n|\n)+)', text) + [('', s) for s in re.findall(r'run: ([^|\n].*)', text)]:
+                    self.assertNotIn('${{', script[1])
+
+    def test_only_the_job_without_code_sees_the_key(self):
+        for path in self.FILES:
+            text = read(path)
+            secrets = set(re.findall(r'secrets\.(\w+)', text))
+            if os.path.basename(path) != 'publish.yml':
+                self.assertEqual(set(), secrets, path)
+                continue
+            self.assertEqual({'REGISTRY_SIGNING_KEY'}, secrets)
+            sign = re.search(r'(?ms)^  sign:$.*?(?=^  \w+:$)', text).group(0)
+            self.assertEqual(text.count('secrets.'), sign.count('secrets.'))
+            for no in ('checkout', 'pip install', 'python'):
+                self.assertNotIn(no, sign)
+
+
+class Table(unittest.TestCase):
+    def test_a_manifests_text_stays_text(self):
+        t = plugin_table.table([demo(name='A | B', description='[x](https://evil.example.org) @someone <img src=x> `c`')])
+        self.assertEqual(3, len(t.splitlines()))
+        for bad in ('[x]', '@someone', '<img', 'https://evil', 'A | B'):
+            self.assertNotIn(bad, t)
+
+    def test_only_the_table_changes(self):
+        readme = 'before\n%s\nold\n%s\nafter\n' % (plugin_table.START, plugin_table.END)
+        self.assertEqual('before\n%s\nnew\n%s\nafter\n' % (plugin_table.START, plugin_table.END), plugin_table.with_table(readme, 'new'))
+
+    def test_unofficial_is_said(self):
+        self.assertIn('**unofficial**', plugin_table.table([demo(official=False)]))
+
+
+class Health(unittest.TestCase):
+    def test_down_only_when_it_fails_twice(self):
+        answers = {'org.trackhop.demo': [['HTTP 500'], []], 'org.example.b': [['no answer'], ['no answer ```\n@someone [x](https://evil.example.org) \u202e']]}
+        waited = []
+        down = health.look([demo(), demo(id='org.example.b'), demo(id='org.example.c', web={'selfHosted': True})],
+                           call=lambda m: answers[m['id']].pop(0), wait=waited.append)
+        self.assertEqual(['org.example.b'], list(down))
+        self.assertEqual([60], waited)
+        text = health.report(down)
+        self.assertEqual(2, text.count('```'), 'what the plugin said cannot leave its box')
+        self.assertNotIn('\u202e', text)
+
+    def test_nothing_to_say(self):
+        self.assertEqual('', health.report(health.look([demo()], call=lambda m: [], wait=self.fail)))
+
+
+if __name__ == '__main__':
+    unittest.main()

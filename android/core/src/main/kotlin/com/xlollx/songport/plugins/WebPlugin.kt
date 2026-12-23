@@ -51,7 +51,7 @@ sealed class PluginResolved {
 }
 
 /**
- * Calls the installed web plugins (contract API 1, see plugins-registry/README.md): every call
+ * Calls the installed web plugins (contract API 1, see plugins-registry/docs/contract.md): every call
  * checks that the plugin is on, that this build uses it, that the user allowed what it needs, and the answer field by field;
  * at most [MAX_CALLS] calls at once per plugin, and after [MAX_FAILURES] failures in a row the plugin
  * pauses for [PAUSE_MS]. Answers are data only: nothing in them is run, fetched or followed (an
