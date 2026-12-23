@@ -108,7 +108,7 @@ internal fun TimeMachinePage(snackbar: SnackbarHostState) {
     val moment = version?.let { v -> list.firstOrNull { it.id == v } }
     if (moment != null && provider != null) {
         ToolInside(formatDate(moment.at)) { version = null }
-        return VersionPage(head, provider, moment, list, running)
+        return VersionPage(head, provider, moment, list, running, changes)
     }
     ToolInside(head.name) { opened = null }
     PrefSection(provider?.label(ctx.env) ?: head.service, accent = JobColor.GREEN) {
@@ -166,7 +166,7 @@ private fun TimeMachineList(all: List<PlaylistHistory.Head>, days: Int, onOpen: 
 
 /** One version against the playlist as it is now (read once, here), or against another version; and the ways back. */
 @Composable
-private fun VersionPage(head: PlaylistHistory.Head, provider: com.xlollx.songport.providers.MusicProvider, moment: TimeMachine.Moment, all: List<TimeMachine.Moment>, running: Boolean) {
+private fun VersionPage(head: PlaylistHistory.Head, provider: com.xlollx.songport.providers.MusicProvider, moment: TimeMachine.Moment, all: List<TimeMachine.Moment>, running: Boolean, changes: Int) {
     val ctx = LocalContext.current
     var withId by rememberSaveable(moment.id) { mutableStateOf<String?>(null) }
     var choosing by rememberSaveable { mutableStateOf(false) }
@@ -175,8 +175,9 @@ private fun VersionPage(head: PlaylistHistory.Head, provider: com.xlollx.songpor
     var plan by remember(moment.id) { mutableStateOf<TimeMachine.Plan?>(null) }
     var error by remember(moment.id) { mutableStateOf<String?>(null) }
     var tries by remember { mutableIntStateOf(0) }
-    LaunchedEffect(moment.id, running, tries) {
-        // Read again once a way back has been taken: what is left to do is not what it was.
+    LaunchedEffect(moment.id, running, changes, tries) {
+        // Read again once a way back has been taken: what is left to do is not what it was. Not on
+        // [running] alone: a quick one starts and ends between two drawings, and it never looks changed.
         if (running) return@LaunchedEffect
         error = null
         try {

@@ -197,7 +197,9 @@ class TimeMachineRulesTest {
         assertTrue(page("/tools/rules/new", mapOf("name" to "Mine", "from" to from, "limit" to "x", "do" to "save")).body().contains("cannot be below zero"))
         assertEquals(303, page("/tools/rules/new", mapOf("name" to "Mine", "from" to from, "do" to "save")).statusCode().let { if (it == 302) 303 else it })
         val id = RulesProvider.lists(env).single().id
-        assertTrue(page("/syncs/new?src=rules&dst=mem&srcPlaylist=$id").body().contains("""<option value="$id" selected>Mine"""))
+        env.store.updateSettings { it.copy(connectors = listOf("csv"), connectorsInit = true) } // the form wants a service added
+        val sync = page("/syncs/new?src=rules&dst=mem&srcPlaylist=$id").body()
+        assertTrue(sync, sync.contains("""<option value="$id" selected>Mine"""))
         env.store.upsertJob(SyncJob("j", "Uses it", PlaylistRef("rules", id, "Mine"), PlaylistRef("mem", "q", "q")))
         assertTrue(page("/tools/rules/$id", mapOf("do" to "delete")).headers().firstValue("Location").get().contains("err="))
         assertEquals(1, RulesProvider.lists(env).size)

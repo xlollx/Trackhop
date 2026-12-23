@@ -94,9 +94,11 @@ class TimeMachineRulesFlowTest : FlowTest() {
         click(s(R.string.preview))
         // 1984 to 1989 but the one without a year; it and Workout's three are named, not hidden.
         waitText(s(R.string.time_machine_songs, 5), ms = 30_000)
-        scrollTo(compose.onNodeWithText(s(R.string.time_machine_songs, 5)))
-        snapshot("rules-3-preview-${theme.lowercase()}")
         waitText(s(R.string.rules_open, 4))
+        // The songs under it on screen too.
+        scrollTo(compose.onNodeWithText(s(R.string.rules_open, 4)))
+        compose.waitForIdle()
+        snapshot("rules-3-preview-${theme.lowercase()}")
     }
 
     @Test
@@ -105,8 +107,11 @@ class TimeMachineRulesFlowTest : FlowTest() {
         remade()
         waitText(s(R.string.rules_from))
         click(s(R.string.rules_sync))
-        waitText(s(R.string.rules_label), substring = true)
+        // The form gone, the editor of a new sync open on the rules as its source.
+        waitGone(s(R.string.rules_sync))
+        waitText(s(R.string.editor_source))
         waitText("All the eighties", substring = true)
+        waitText(s(R.string.rules_label), substring = true)
         snapshot("rules-4-sync-light")
     }
 
