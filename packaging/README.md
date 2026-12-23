@@ -8,6 +8,11 @@ Trackhop Desktop (Windows, Linux) and the Docker image are released together as 
 The guides and the README list the commands of the channels not live yet as "coming soon"; take the
 note off each one once its channel is live.
 
+**The versions in some of these files are old on purpose.** `scoop/`, `homebrew/`, `chocolatey/`, `winget/`,
+`aur/` and `nix/` are the files each channel started from: the release, or the channel's own repository, writes
+the version and the checksum in its copy, and nothing writes them back here. The version a channel is on is in
+the channel (its link below), not in this folder.
+
 | Channel | In this folder | Status | What the owner does once | Then, on each release |
 |---|---|---|---|---|
 | Docker Hub | `dockerhub/README.md`, `server.yml` | **Live** ([xlollx/trackhop](https://hub.docker.com/r/xlollx/trackhop)) | Docker Hub account and token, two secrets | `server.yml` pushes `xlollx/trackhop` and updates its page |

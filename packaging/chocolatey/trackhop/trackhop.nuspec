@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Trackhop Desktop for Chocolatey (packaging/README.md). The version, and the address and checksum
      in tools/chocolateyinstall.ps1, are set for each release by packaging/chocolatey/update.ps1, which
-     the Desktop workflow runs before `choco pack` and `choco push`. -->
+     the Desktop workflow runs before `choco pack` and `choco push`: in the repository they stay old. -->
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>trackhop</id>
