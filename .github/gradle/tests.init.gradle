@@ -1,4 +1,4 @@
-// How the workflows run the unit tests (gradle -I .github/gradle/tests.init.gradle, in build.yml and server.yml).
+// How the workflows run the unit tests (gradle -I ../.github/gradle/tests.init.gradle, in build.yml and server.yml).
 // Nothing here reaches an APK, the server's jar or a build on somebody's own machine.
 allprojects {
     tasks.withType(Test).configureEach {
