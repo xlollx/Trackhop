@@ -57,6 +57,8 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
     override fun isConfigured(ctx: Env): Boolean =
         BridgePlugin.installed(ctx) && runCatching { call(ctx, "amazon.status").containsKey("connected") }.getOrDefault(false)
 
+    override fun isLikes(playlistId: String?): Boolean = super.isLikes(playlistId) || isMyLikes(playlistId)
+
     override fun isConnected(ctx: Env): Boolean =
         BridgePlugin.installed(ctx) && runCatching { call(ctx, "amazon.status").getBoolean("connected", false) }.getOrDefault(false)
 
@@ -243,6 +245,14 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
     }
 
     companion object {
+        /**
+         * The playlist Amazon keeps for the songs liked with its heart ("My Likes", "I miei brani
+         * preferiti": the name is in the account's language). The player tells it by its id, 32 letters
+         * and digits; a playlist of the user's own has a UUID with its dashes.
+         */
+        fun isMyLikes(playlistId: String?): Boolean = playlistId != null && MY_LIKES.matches(playlistId)
+        private val MY_LIKES = Regex("[a-z0-9]{32}")
+
         /** The sign-in's extras: the store [chosen] in the connect dialog, none when nothing was chosen. */
         fun loginExtras(chosen: String?): Map<String, String> = chosen?.let { mapOf(SITE_EXTRA to it) } ?: emptyMap()
 

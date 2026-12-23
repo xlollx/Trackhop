@@ -468,7 +468,7 @@ private fun PlaylistRow(p: Playlist, provider: MusicProvider?, selected: Boolean
     val note = p.description.takeIf { provider?.serviceId in com.xlollx.songport.providers.AudioscrobblerProvider.SERVICES && it.isNotBlank() }
     val count = p.trackCount.takeIf { it >= 0 }?.let { stringResource(R.string.tracks_count, it) }
     PickerRow(name, onClick, modifier, subtitle = listOfNotNull(note, count).joinToString("\n"), selected = selected) {
-        PlaylistThumb(p.name.ifBlank { name }, p.id, 48.dp, imageUrl = p.imageUrl)
+        PlaylistThumb(p.name.ifBlank { name }, p.id, 48.dp, imageUrl = p.imageUrl, icon = Icons.Filled.Favorite.takeIf { provider?.isLikes(p.id) == true })
     }
 }
 

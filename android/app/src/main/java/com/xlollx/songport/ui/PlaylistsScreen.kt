@@ -351,6 +351,9 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                             if (library) {
                                 Icon(libraryIcon(pl.id), null, tint = MaterialTheme.colorScheme.primary)
                                 Spacer(Modifier.width(12.dp))
+                            } else if (provider.isLikes(pl.id)) {
+                                Icon(Icons.Filled.Favorite, null, tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.width(12.dp))
                             }
                             Column(Modifier.weight(1f)) {
                                 Text(pl.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)

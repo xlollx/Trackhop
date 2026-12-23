@@ -636,6 +636,10 @@ fun TimingPicker(
 fun formatDate(epoch: Long): String =
     DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(epoch))
 
+/** [playlistId] is where [provider] keeps the songs its user likes: its Liked songs, or Amazon's own playlist of them. */
+fun likesPlaylist(provider: String?, playlistId: String?): Boolean =
+    playlistId == MusicProvider.LIKED_ID || provider != null && Providers.byId(provider)?.isLikes(playlistId) == true
+
 @Composable
 fun playlistDisplayName(playlistId: String?, name: String, provider: String? = null): String = when (playlistId) {
     // The heart marks the service's own default list, the one every app has; Last.fm calls it "Loved tracks".
@@ -644,7 +648,8 @@ fun playlistDisplayName(playlistId: String?, name: String, provider: String? = n
     MusicProvider.ARTISTS_ID -> stringResource(R.string.followed_artists)
     MusicProvider.PODCASTS_ID -> stringResource(R.string.followed_podcasts)
     MusicProvider.RECENT_ID -> stringResource(R.string.recently_played)
-    else -> name
+    // Amazon's own likes are a playlist, with the name its account gives it: the same heart.
+    else -> if (likesPlaylist(provider, playlistId)) "\u2665 $name" else name
 }
 
 

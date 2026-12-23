@@ -404,21 +404,37 @@ class AmazonClientContractTest {
     private val removed = """{"data":{"removeTracks":{"id":"PL1"}}}"""
 
     @Test fun aRemovalIsCheckedAgainstThePlaylistAndAnEntryStillListedIsReported() {
-        AmazonClient.removePauseMs = 0
+        AmazonClient.removePauseMs = 0; AmazonClient.settleMs = listOf(0L, 0L)
         val logs = ArrayList<String>()
         BridgeNet.logSink = { tag, m -> logs += "[$tag] $m" }
         try {
             answer(removed)
-            // Listed again with the same cursor: removing did nothing.
-            answer(listing("0:u0" to node(0), "1:u1" to node(1, "Stuck")))
+            // Listed again with the same cursor, every time it is read: removing did nothing.
+            repeat(3) { answer(listing("0:u0" to node(0), "1:u1" to node(1, "Stuck"))) }
             val kept = amazon.removeEntries("PL1", listOf("B0ASIN0001"), listOf("1:u1"))
             assertEquals(setOf("B0ASIN0001"), kept)
             assertEquals("1:u1", call(0).json()["variables"]["cursor"].str)
             assertEquals("playlistDetail", call(1).json()["operationName"].str)
-            assertEquals(2, BridgeMock.calls.size)
+            assertEquals(4, BridgeMock.calls.size)
             val line = logs.single { it.contains("still listed:") }
             assertTrue(line, line.contains("1 of 1 entries still listed: Main 1 – Stuck (removed with cursor index 1, now cursor index 1 at position 1)"))
             assertTrue(line, !line.contains("B0ASIN0001"))
+        } finally { BridgeNet.logSink = null }
+    }
+
+    /** Log of 23/12/2026: five songs "still listed" right after they were removed, and gone ten seconds later. */
+    @Test fun aListingThatIsLateIsReadAgainBeforeAnythingIsSaidToHaveStayed() {
+        AmazonClient.removePauseMs = 0; AmazonClient.settleMs = listOf(0L, 0L)
+        val logs = ArrayList<String>()
+        BridgeNet.logSink = { tag, m -> logs += "[$tag] $m" }
+        try {
+            answer(removed)
+            answer(listing("0:u0" to node(0), "1:u1" to node(1, "Late")))
+            answer(listing("0:u0" to node(0)))
+            assertTrue(amazon.removeEntries("PL1", listOf("B0ASIN0001"), listOf("1:u1")).isEmpty())
+            // Removed once, read twice, and nothing said about it.
+            assertEquals(3, BridgeMock.calls.size)
+            assertTrue(logs.toString(), logs.none { it.contains("still listed") })
         } finally { BridgeNet.logSink = null }
     }
 

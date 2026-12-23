@@ -32,6 +32,11 @@ interface MusicProvider {
      * follows (shared/NwayEdit), never as a playlist whose changes reach the others.
      */
     val listsEveryLike: Boolean get() = true
+    /**
+     * [playlistId] is where this service keeps the songs its user likes: [LIKED_ID], or a playlist of its
+     * own among the others (Amazon Music). The app marks it with a heart; everything else treats it as listed.
+     */
+    fun isLikes(playlistId: String?): Boolean = playlistId == LIKED_ID
     /** Album salvati (id speciale ALBUMS_ID) e artisti seguiti (ARTISTS_ID), in lettura e scrittura. */
     val supportsAlbums: Boolean get() = false
     val supportsArtists: Boolean get() = false

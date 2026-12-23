@@ -789,6 +789,9 @@ class AmazonClient(private val ctx: Context) {
      * still stays is logged by title with its cursor's index and its position in the listing (an
      * index that does not match the position is a cursor Amazon does not take) and returned by id,
      * so the sync counts it as not removed.
+     *
+     * A long playlist can go on listing for some seconds what was just removed (log of 23/12: 5 of 5
+     * "still listed", gone ten seconds later): it is read again after [SETTLE_MS] before saying so.
      */
     fun removeEntries(playlistId: String, ids: List<String>, entryIds: List<String>): Set<String> {
         if (ids.isEmpty()) return emptySet()
@@ -803,6 +806,12 @@ class AmazonClient(private val ctx: Context) {
         if (retry.isNotEmpty()) {
             BridgeNet.log("amazon", "playlist ${playlistId.takeLast(8)}: ${stayed.size} entries still listed after removing them; trying again with the cursors the playlist gives them now")
             removeByCursors(playlistId, retry)
+            after = playlistTracks(playlistId)
+            stayed = after.filter { it.id in wanted }
+        }
+        for (wait in settleMs) {
+            if (stayed.isEmpty()) break
+            Thread.sleep(wait)
             after = playlistTracks(playlistId)
             stayed = after.filter { it.id in wanted }
         }
@@ -980,6 +989,9 @@ class AmazonClient(private val ctx: Context) {
         private const val LIBRARY_COUNTS_MS = 5 * 60_000L
         /** Between two removals, as the player spaces them. */
         @Volatile var removePauseMs = 150L
+        private val SETTLE_MS = listOf(5_000L, 10_000L)
+        /** The waits before a playlist that still lists removed entries is read again; tests make them short. */
+        @Volatile var settleMs = SETTLE_MS
         private val JSON = "application/json".toMediaType()
         /** GraphQL error codes that mean "these credentials are not accepted". */
         private val AUTH_CODES = setOf("UNAUTHENTICATED", "UNAUTHORIZED", "FORBIDDEN", "INVALID_CSRF", "CSRF_VALIDATION_FAILED")
