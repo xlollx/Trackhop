@@ -14,30 +14,24 @@ class SyncControlReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val jobId = intent.getStringExtra(EXTRA_JOB) ?: return
         if (intent.action == ACTION_FOLLOWS) return turnOnFollows(context, jobId)
-        val all = jobId == Notifications.ALL_JOBS
-        val running = if (all) SyncState.running.value.keys else setOf(jobId)
+        val jobs = if (jobId == Notifications.ALL_JOBS) SyncState.running.value.keys else setOf(jobId)
         when (intent.action) {
-            ACTION_PAUSE -> each(context, running, all, SyncState::pauseGroup, SyncState::pause)
-            ACTION_RESUME -> each(context, if (all) SyncState.paused.value else running, all, SyncState::resumeGroup, SyncState::resume)
-            ACTION_STOP -> each(context, running, all, { group, _ -> Scheduler.stopGroup(context, group) }, SyncState::stop)
+            ACTION_PAUSE -> jobs.forEach { SyncState.pause(it) }
+            ACTION_RESUME -> (if (jobId == Notifications.ALL_JOBS) SyncState.paused.value else jobs).forEach { SyncState.resume(it) }
+            ACTION_STOP -> stop(context, jobs, all = jobId == Notifications.ALL_JOBS)
         }
         SyncNotice.refresh(context)
     }
 
-    /**
-     * [jobIds], each multi sync among them as one ([group], with the ids of all its syncs), the others one by one
-     * ([single]): a sync of a multi sync is paused, resumed and stopped with the whole of it, as on its card. By the
-     * time the button's tap arrives that sync can be over and the next one at work. [all]: the multi syncs between two
-     * of their syncs too.
-     */
-    private fun each(context: Context, jobIds: Collection<String>, all: Boolean, group: (String, List<String>) -> Unit, single: (String) -> Unit) {
+    /** A sync of a multi sync stops with the whole of it, as on its card; "Stop all" reaches the multi syncs between two of their syncs too. */
+    private fun stop(context: Context, jobIds: Collection<String>, all: Boolean) {
         val d = com.xlollx.songport.data.Store.get(context).data
         val multi = d.groups.filter { com.xlollx.songport.shared.Nway.isGroup(it) }.mapTo(HashSet()) { it.id }
         val groupOf = d.jobs.associate { it.id to com.xlollx.songport.shared.SharedGroups.sharedSide(it)?.takeIf { g -> g in multi } }
         val groups = jobIds.mapNotNullTo(LinkedHashSet()) { groupOf[it] }
         if (all) SyncState.batches.value.values.mapNotNullTo(groups) { b -> b.group?.takeIf { it in multi } }
-        groups.forEach { g -> group(g, groupOf.filterValues { it == g }.keys.toList()) }
-        jobIds.filter { groupOf[it] == null }.forEach(single)
+        groups.forEach { Scheduler.stopGroup(context, it) }
+        jobIds.filter { groupOf[it] == null }.forEach { SyncState.stop(it) }
     }
 
     /** The "Removals waiting" notification's button: this sync follows its source's new versions from now on. */
