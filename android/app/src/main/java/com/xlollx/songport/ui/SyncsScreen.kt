@@ -784,10 +784,9 @@ fun SyncsScreen(
                         })
                     } else Modifier,
                 )) {
-                    // A group runs while one of its services does (or between two of them); its pause and stop are that service's.
-                    val runId = gc?.runningJob?.id ?: job.id
+                    // A group runs while one of its services does (or between two of them); its pause and stop are those of all its services at work.
                     val run = when {
-                        gc != null -> gc.run?.let { r -> if (r.now != null) SyncState.runOf(runId, pausedSet, parkedSet, stoppingSet) else SyncState.Run.RUNNING }
+                        gc != null -> gc.run?.let { SyncState.runOf(gc.runningIds, pausedSet, parkedSet, stoppingSet) }
                         running.containsKey(job.id) -> SyncState.runOf(job.id, pausedSet, parkedSet, stoppingSet)
                         else -> null
                     }
@@ -844,7 +843,7 @@ fun SyncsScreen(
             onRun = {
                 val before = com.xlollx.songport.sync.OfflineQueue.waiting.value
                 val ids = com.xlollx.songport.sync.BulkEdit.selected(stored, selected).map { it.id }
-                // A multi sync runs as a whole, its services one after the other; the others together.
+                // A multi sync runs as a whole, a run of its own; the others together.
                 val (groups, single) = ids.partition { anchors.containsKey(it) }
                 groups.forEach { id -> anchors[id]?.let { NwayUi.run(ctx, it) } }
                 if (single.isNotEmpty()) com.xlollx.songport.sync.Scheduler.runTogether(ctx, single)
@@ -1419,8 +1418,8 @@ private fun JobCard(
     val src = Providers.byId(group?.sourceProvider ?: job.via ?: job.source.provider)
     val dst = Providers.byId(group?.targetProvider ?: job.target.provider)
     val title = group?.group?.name ?: job.name.ifBlank { job.source.playlistName }
-    // The sync at work: the card's own, or the one of the group's service being synced now.
-    val runId = group?.runningJob?.id ?: job.id
+    // The syncs at work: the card's own, or those of the group's services being synced now.
+    val runIds = if (group != null) group.runningIds else listOf(job.id)
     val srcName = playlistDisplayName(job.source.playlistId, job.source.playlistName, job.source.provider)
     val dstName = job.target.playlistName.ifBlank { stringResource(R.string.editor_new_playlist) }
     val haptic = rememberConfirmHaptic()
@@ -1613,10 +1612,10 @@ private fun JobCard(
                         } + progressText(progress) + (pct?.let { " · $it%" } ?: ""),
                         style = MaterialTheme.typography.labelLarge, color = stateInk, modifier = Modifier.weight(1f),
                     )
-                    IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = { if (paused) SyncState.resume(runId) else SyncState.pause(runId) }) {
+                    IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = { runIds.forEach { if (paused) SyncState.resume(it) else SyncState.pause(it) } }) {
                         Icon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, stringResource(if (paused) R.string.sync_resume else R.string.sync_pause))
                     }
-                    IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = { SyncState.stop(runId) }) { Icon(Icons.Filled.Stop, stringResource(R.string.sync_stop)) }
+                    IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = { runIds.forEach { SyncState.stop(it) } }) { Icon(Icons.Filled.Stop, stringResource(R.string.sync_stop)) }
                 }
             } else if (!small) {
                 if (group != null) {
@@ -1872,7 +1871,7 @@ private fun GroupTargets(group: GroupCard, ink: Color?, onOpenTarget: (SyncJob) 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxLines = 2) {
         shown.forEach { m ->
             val name = Providers.byId(m.provider)?.label(ctx) ?: m.provider
-            val now = group.run?.now?.member == m.member
+            val now = group.run?.atWork.orEmpty().any { it.member == m.member }
             val fraction = if (now) group.run?.fraction else null
             val words = when {
                 now -> name

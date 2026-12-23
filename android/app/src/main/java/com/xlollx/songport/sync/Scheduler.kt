@@ -80,8 +80,10 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         val foreground = !scheduled && runCatching { setForeground(SyncNotice.foregroundInfo(ctx)) }.isSuccess
         if (foreground) SyncNotice.enter(ctx)
         try {
-            // Several at once, never two on the same account (see ParallelRuns).
-            com.xlollx.songport.sync.ParallelRuns.run(jobs) { job ->
+            // Several at once, never two on the same account (see ParallelRuns). A multi sync's targets too,
+            // but on a phone Android itself calls short of memory: there one after the other, as before 2.5.0.
+            val alone = batchGroup != null && ctx.getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true
+            com.xlollx.songport.sync.ParallelRuns.run(jobs, if (alone) 1 else com.xlollx.songport.sync.ParallelRuns.MAX) { job ->
                 if (job.id in SyncState.running.value) {
                     skip(job.name, "already running")
                     batchId?.let { SyncState.batchDone(it, job.id, SyncState.JobResult(skipped = "already running")) }
@@ -590,7 +592,7 @@ object Scheduler {
 
 /**
  * "Sync all": the classic syncs together in one worker, as always, and each multi sync as one batch
- * of its own, its syncs one after the other in the group's order ([Nway.order]), as its Sync now
+ * of its own, its syncs in the group's order ([Nway.order], [ParallelRuns]), as its Sync now
  * runs it. Kotlin puro: coperto dai test.
  */
 internal object SyncAll {

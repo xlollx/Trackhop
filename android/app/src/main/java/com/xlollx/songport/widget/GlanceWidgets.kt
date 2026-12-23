@@ -154,7 +154,7 @@ object Widgets {
             }
             val run = com.xlollx.songport.shared.NwayRun.of(members, SyncState.running.value, SyncState.batchOf(group.id))
             val text = run?.let {
-                val name = it.now?.let { n -> com.xlollx.songport.ui.nwayMemberLabel(ctx, n.member.playlist.provider, n.member.playlist.playlistId) }
+                val name = it.now?.let { n -> com.xlollx.songport.shared.NwayRun.named(it, com.xlollx.songport.ui.nwayMemberLabel(ctx, n.member.playlist.provider, n.member.playlist.playlistId)) }
                 when {
                     name != null && it.place > 0 -> ctx.getString(R.string.nway_run_place, name, it.place, it.total)
                     name != null -> name
