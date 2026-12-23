@@ -4963,7 +4963,7 @@
     <string name="community_answer_safety">Trackhop never asks you for passwords or to install something from a link. There is nothing to tap here except the buttons of Trackhop.</string>
     <string name="community_answer_on">Answered on %1$s</string>
     <string name="community_sent_on">Sent on %1$s · %2$d KB · deletes itself on %3$s</string>
-    <string name="community_answer_none">No answer yet. Trackhop looks for it only when you open this page.</string>
+    <string name="community_answer_none">No answer yet. Trackhop never looks for it by itself.</string>
     <string name="community_answer_stale">Could not look for the answer now: this is what was read last time.</string>
     <string name="community_answer_reply">Reply with a new report</string>
     <string name="community_state_received">Received</string>
@@ -4989,10 +4989,10 @@
     <string name="community_leaves_3">The version and the channel of the app, and the day</string>
     <string name="community_leaves_4">The fingerprint of a random key made for that report alone: it serves only to delete it and to read its answer</string>
     <string name="community_leaves_5">The technical headers that every connection has, with nothing about you in them</string>
-    <string name="community_leaves_6">When you open a report already sent: its code and its key, to read the answer</string>
-    <string name="community_leaves_7">A question to trackhop.org, without anything about you: does the database work today?</string>
+    <string name="community_leaves_6">When you look for the answer to a report already sent: its code and its key</string>
+    <string name="community_leaves_7">A question to trackhop.org: does the database work today? Like every connection it shows your IP address, and nothing else about you</string>
     <string name="community_never">What never leaves</string>
-    <string name="community_never_1">Accounts, passwords, sign-ins to services</string>
+    <string name="community_never_1">Accounts, passwords, sign-ins to services that Trackhop holds or recognises</string>
     <string name="community_never_2">A number that recognises this device</string>
     <string name="community_never_3">An email or another way to contact you, unless you write it in the note yourself</string>
     <string name="community_never_4">Anything on its own, not even after a crash</string>
@@ -5003,7 +5003,7 @@
     <string name="community_how_long_1">Less than 30 days: the date is written on every report. If our database is stopped that day, it goes when the database starts again.</string>
     <string name="community_how_long_2">When you delete it, it is deleted from our database at once. We keep no copies of it. Supabase’s backups follow their own times.</string>
     <string name="community_ip">Your IP address</string>
-    <string name="community_ip_1">Our tables do not store it, and of the time they keep only the day. Supabase sees it and keeps it in its technical logs under its own rules; it shows them to us for one day. In that day, whoever sees the logs (Supabase and the developer) can link the address and the report, by its time and size.</string>
+    <string name="community_ip_1">Our tables do not store it, and of the time they keep only the day (and, for about two hours, how many reports arrived in each hour). Supabase sees it and keeps it in its technical logs under its own rules; it shows them to us for one day. In that day, whoever sees the logs (Supabase and the developer) can link the address and the report, by its time and size.</string>
     <string name="community_already_sent">Already sent</string>
     <string name="community_sent_none">No report sent yet.</string>
     <string name="community_check">Check for yourself</string>
@@ -5012,4 +5012,7 @@
     <string name="community_remove_sent">Also delete the reports already sent: %1$d</string>
     <string name="community_remove_keep">If you leave them, they delete themselves on their date, but their keys are removed from here: nobody will be able to delete them earlier or read their answer.</string>
     <string name="community_remove_partial">Reports that could not be deleted now: %1$d. The plugin stays, so that you can try again.</string>
+    <string name="community_answer_check">Look for the answer</string>
+    <string name="community_shared">Several people use this Trackhop, and its log is about all of them: reports cannot be sent directly from here. You can report as always:</string>
+    <string name="plugins24_err_old_list">This plugin list is more than 10 days old, so nothing is added from it. Update the list and try again.</string>
 </resources>

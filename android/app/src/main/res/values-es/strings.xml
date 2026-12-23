@@ -4961,7 +4961,7 @@
     <string name="community_answer_safety">Trackhop nunca te pide contraseñas ni que instales algo desde un enlace. Aquí no hay nada que tocar aparte de los botones de Trackhop.</string>
     <string name="community_answer_on">Respondido el %1$s</string>
     <string name="community_sent_on">Enviado el %1$s · %2$d KB · se borra el %3$s</string>
-    <string name="community_answer_none">Aún no hay respuesta. Trackhop la busca solo cuando abres esta página.</string>
+    <string name="community_answer_none">Aún no hay respuesta. Trackhop nunca la busca por su cuenta.</string>
     <string name="community_answer_stale">Ahora no se ha podido buscar la respuesta: esto es lo último que se leyó.</string>
     <string name="community_answer_reply">Responder con un nuevo informe</string>
     <string name="community_state_received">Recibido</string>
@@ -4987,10 +4987,10 @@
     <string name="community_leaves_3">La versión y el canal de la app, y el día</string>
     <string name="community_leaves_4">La huella de una clave aleatoria creada solo para ese informe: sirve solo para borrarlo y leer su respuesta</string>
     <string name="community_leaves_5">Las cabeceras técnicas que tiene toda conexión, sin nada sobre ti</string>
-    <string name="community_leaves_6">Cuando abres un informe ya enviado: su código y su clave, para leer la respuesta</string>
-    <string name="community_leaves_7">Una pregunta a trackhop.org, sin nada sobre ti: ¿funciona hoy la base de datos?</string>
+    <string name="community_leaves_6">Cuando buscas la respuesta a un informe ya enviado: su código y su clave</string>
+    <string name="community_leaves_7">Una pregunta a trackhop.org: ¿funciona hoy la base de datos? Como toda conexión, muestra tu dirección IP y nada más sobre ti</string>
     <string name="community_never">Qué no sale nunca</string>
-    <string name="community_never_1">Cuentas, contraseñas, accesos a servicios</string>
+    <string name="community_never_1">Cuentas, contraseñas y accesos a servicios que Trackhop guarda o reconoce</string>
     <string name="community_never_2">Un número que reconozca este dispositivo</string>
     <string name="community_never_3">Un correo u otra forma de contactarte, salvo que lo escribas tú en la nota</string>
     <string name="community_never_4">Nada por sí solo, ni siquiera tras un cierre inesperado</string>
@@ -5001,7 +5001,7 @@
     <string name="community_how_long_1">Menos de 30 días: la fecha está escrita en cada informe. Si ese día nuestra base de datos está parada, cuando vuelva a encenderse.</string>
     <string name="community_how_long_2">Cuando lo borras, se borra enseguida de nuestra base de datos. No guardamos copias. Las copias de seguridad de Supabase siguen sus propios plazos.</string>
     <string name="community_ip">Tu dirección IP</string>
-    <string name="community_ip_1">Nuestras tablas no la guardan, y de la hora solo guardan el día. Supabase la ve y la guarda en sus registros técnicos según sus reglas; a nosotros nos los muestra durante un día. Ese día, quien ve los registros (Supabase y el desarrollador) puede relacionar la dirección y el informe por la hora y el tamaño.</string>
+    <string name="community_ip_1">Nuestras tablas no la guardan, y de la hora solo guardan el día (y, durante unas dos horas, cuántos informes llegaron en cada hora). Supabase la ve y la guarda en sus registros técnicos según sus reglas; a nosotros nos los muestra durante un día. Ese día, quien ve los registros (Supabase y el desarrollador) puede relacionar la dirección y el informe por la hora y el tamaño.</string>
     <string name="community_already_sent">Ya enviados</string>
     <string name="community_sent_none">Aún no has enviado ningún informe.</string>
     <string name="community_check">Compruébalo tú</string>
@@ -5010,4 +5010,7 @@
     <string name="community_remove_sent">Borrar también los informes ya enviados: %1$d</string>
     <string name="community_remove_keep">Si los dejas, se borran solos en su fecha, pero sus claves desaparecen de aquí: nadie podrá borrarlos antes ni leer su respuesta.</string>
     <string name="community_remove_partial">Informes que no se han podido borrar ahora: %1$d. El plugin se queda para que puedas intentarlo otra vez.</string>
+    <string name="community_answer_check">Buscar la respuesta</string>
+    <string name="community_shared">Varias personas usan este Trackhop y su registro trata de todas: desde aquí no se puede enviar directamente. Puedes informar como siempre:</string>
+    <string name="plugins24_err_old_list">Esta lista de plugins tiene más de 10 días, así que no se añade nada desde ella. Actualiza la lista y vuelve a intentarlo.</string>
 </resources>

@@ -182,6 +182,7 @@ class Launched(val env: ServerEnv, val runner: Runner, val web: Web, val version
     }
 
     fun started(warnNoPassword: Boolean, port: Int = config.port) {
+        ServerCommunity.alone(env)
         runner.startScheduler()
         resumePutBacks(env)
         runCatching { LocalKey.write(config.dataDir, port) }.onFailure { env.log("server", "no key for the command line: ${it.message}") }

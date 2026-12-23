@@ -5258,7 +5258,7 @@
     <string name="community_answer_safety">Trackhop никогда не просит пароли и не просит установить что-то по ссылке. Здесь нечего нажимать, кроме кнопок Trackhop.</string>
     <string name="community_answer_on">Ответ от %1$s</string>
     <string name="community_sent_on">Отправлено %1$s · %2$d КБ · удалится %3$s</string>
-    <string name="community_answer_none">Ответа пока нет. Trackhop ищет его, только когда вы открываете эту страницу.</string>
+    <string name="community_answer_none">Ответа пока нет. Trackhop никогда не ищет его сам.</string>
     <string name="community_answer_stale">Сейчас не удалось проверить ответ: это последний прочитанный.</string>
     <string name="community_answer_reply">Ответить новым отчётом</string>
     <string name="community_state_received">Получено</string>
@@ -5284,10 +5284,10 @@
     <string name="community_leaves_3">Версия и канал приложения и день</string>
     <string name="community_leaves_4">Отпечаток случайного ключа, созданного только для этого отчёта: он нужен лишь для удаления и чтения ответа</string>
     <string name="community_leaves_5">Технические заголовки любого соединения, без сведений о вас</string>
-    <string name="community_leaves_6">Когда вы открываете отправленный отчёт: его код и ключ, чтобы прочитать ответ</string>
-    <string name="community_leaves_7">Вопрос к trackhop.org, без сведений о вас: работает ли сегодня база данных?</string>
+    <string name="community_leaves_6">Когда вы проверяете ответ на отправленный отчёт: его код и ключ</string>
+    <string name="community_leaves_7">Вопрос к trackhop.org: работает ли сегодня база данных? Как любое соединение, он показывает ваш IP-адрес и больше ничего о вас</string>
     <string name="community_never">Что никогда не уходит</string>
-    <string name="community_never_1">Аккаунты, пароли, входы в сервисы</string>
+    <string name="community_never_1">Аккаунты, пароли и входы в сервисы, которые Trackhop хранит или распознаёт</string>
     <string name="community_never_2">Номер, по которому можно узнать это устройство</string>
     <string name="community_never_3">Почта или другой способ связаться с вами, если только вы сами не напишете его в заметке</string>
     <string name="community_never_4">Ничего само по себе, даже после сбоя</string>
@@ -5298,7 +5298,7 @@
     <string name="community_how_long_1">Меньше 30 дней: дата указана на каждом отчёте. Если в этот день наша база данных остановлена, при следующем запуске.</string>
     <string name="community_how_long_2">Когда вы удаляете отчёт, он сразу удаляется из нашей базы данных. Копий мы не храним. Резервные копии Supabase живут по своим срокам.</string>
     <string name="community_ip">Ваш IP-адрес</string>
-    <string name="community_ip_1">Наши таблицы его не сохраняют, а от времени оставляют только день. Supabase видит его и хранит в своих технических журналах по своим правилам; нам показывает их один день. В этот день те, кто видит журналы (Supabase и разработчик), могут связать адрес и отчёт по времени и размеру.</string>
+    <string name="community_ip_1">Наши таблицы его не сохраняют, а от времени оставляют только день (и примерно два часа — сколько отчётов пришло за каждый час). Supabase видит его и хранит в своих технических журналах по своим правилам; нам показывает их один день. В этот день те, кто видит журналы (Supabase и разработчик), могут связать адрес и отчёт по времени и размеру.</string>
     <string name="community_already_sent">Уже отправлено</string>
     <string name="community_sent_none">Отчётов пока не отправляли.</string>
     <string name="community_check">Проверьте сами</string>
@@ -5307,4 +5307,7 @@
     <string name="community_remove_sent">Удалить и уже отправленные отчёты: %1$d</string>
     <string name="community_remove_keep">Если их оставить, они удалятся сами в свой срок, но их ключи исчезнут отсюда: никто не сможет удалить их раньше или прочитать ответ.</string>
     <string name="community_remove_partial">Отчёты, которые сейчас не удалось удалить: %1$d. Плагин остаётся, чтобы вы могли попробовать снова.</string>
+    <string name="community_answer_check">Проверить ответ</string>
+    <string name="community_shared">Этим Trackhop пользуются несколько человек, и его журнал касается всех: отправить отчёт напрямую отсюда нельзя. Вы можете сообщить как обычно:</string>
+    <string name="plugins24_err_old_list">Этому списку плагинов больше 10 дней, поэтому из него ничего не добавляется. Обновите список и попробуйте снова.</string>
 </resources>

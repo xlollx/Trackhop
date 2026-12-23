@@ -4952,7 +4952,7 @@
     <string name="community_answer_safety">Trackhop fragt dich nie nach Passwörtern und bittet dich nie, etwas über einen Link zu installieren. Hier gibt es außer den Tasten von Trackhop nichts anzutippen.</string>
     <string name="community_answer_on">Beantwortet am %1$s</string>
     <string name="community_sent_on">Gesendet am %1$s · %2$d KB · löscht sich am %3$s</string>
-    <string name="community_answer_none">Noch keine Antwort. Trackhop sucht nur danach, wenn du diese Seite öffnest.</string>
+    <string name="community_answer_none">Noch keine Antwort. Trackhop sucht nie von selbst danach.</string>
     <string name="community_answer_stale">Die Antwort konnte gerade nicht gesucht werden: Das ist der zuletzt gelesene Stand.</string>
     <string name="community_answer_reply">Mit einem neuen Bericht antworten</string>
     <string name="community_state_received">Erhalten</string>
@@ -4978,10 +4978,10 @@
     <string name="community_leaves_3">Version und Kanal der App und der Tag</string>
     <string name="community_leaves_4">Der Fingerabdruck eines zufälligen Schlüssels, der nur für diesen Bericht gemacht wird: Er dient nur dazu, ihn zu löschen und die Antwort zu lesen</string>
     <string name="community_leaves_5">Die technischen Kopfzeilen, die jede Verbindung hat, ohne etwas über dich</string>
-    <string name="community_leaves_6">Wenn du einen schon gesendeten Bericht öffnest: sein Code und sein Schlüssel, um die Antwort zu lesen</string>
-    <string name="community_leaves_7">Eine Frage an trackhop.org, ohne etwas über dich: Funktioniert die Datenbank heute?</string>
+    <string name="community_leaves_6">Wenn du nach der Antwort auf einen schon gesendeten Bericht suchst: sein Code und sein Schlüssel</string>
+    <string name="community_leaves_7">Eine Frage an trackhop.org: Funktioniert die Datenbank heute? Wie jede Verbindung zeigt sie deine IP-Adresse, sonst nichts über dich</string>
     <string name="community_never">Was nie hinausgeht</string>
-    <string name="community_never_1">Konten, Passwörter, Anmeldungen bei Diensten</string>
+    <string name="community_never_1">Konten, Passwörter und Anmeldungen bei Diensten, die Trackhop verwahrt oder erkennt</string>
     <string name="community_never_2">Eine Nummer, die dieses Gerät wiedererkennt</string>
     <string name="community_never_3">Eine E-Mail-Adresse oder ein anderer Weg zu dir, außer du schreibst ihn selbst in die Notiz</string>
     <string name="community_never_4">Irgendetwas von selbst, auch nicht nach einem Absturz</string>
@@ -4992,7 +4992,7 @@
     <string name="community_how_long_1">Weniger als 30 Tage: Das Datum steht auf jedem Bericht. Wenn unsere Datenbank an dem Tag stillsteht, beim nächsten Start.</string>
     <string name="community_how_long_2">Wenn du ihn löschst, wird er sofort aus unserer Datenbank gelöscht. Wir behalten keine Kopien. Die Sicherungen von Supabase folgen ihren eigenen Fristen.</string>
     <string name="community_ip">Deine IP-Adresse</string>
-    <string name="community_ip_1">Unsere Tabellen speichern sie nicht, und von der Zeit nur den Tag. Supabase sieht sie und bewahrt sie nach eigenen Regeln in seinen technischen Protokollen auf; uns zeigt es sie einen Tag lang. An diesem Tag kann, wer die Protokolle sieht (Supabase und der Entwickler), Adresse und Bericht über Uhrzeit und Größe verbinden.</string>
+    <string name="community_ip_1">Unsere Tabellen speichern sie nicht, und von der Zeit nur den Tag (und etwa zwei Stunden lang, wie viele Berichte in jeder Stunde ankamen). Supabase sieht sie und bewahrt sie nach eigenen Regeln in seinen technischen Protokollen auf; uns zeigt es sie einen Tag lang. An diesem Tag kann, wer die Protokolle sieht (Supabase und der Entwickler), Adresse und Bericht über Uhrzeit und Größe verbinden.</string>
     <string name="community_already_sent">Schon gesendet</string>
     <string name="community_sent_none">Noch kein Bericht gesendet.</string>
     <string name="community_check">Prüfe es selbst</string>
@@ -5001,4 +5001,7 @@
     <string name="community_remove_sent">Auch die schon gesendeten Berichte löschen: %1$d</string>
     <string name="community_remove_keep">Wenn du sie lässt, löschen sie sich an ihrem Datum von selbst, aber ihre Schlüssel werden hier entfernt: Niemand kann sie dann früher löschen oder ihre Antwort lesen.</string>
     <string name="community_remove_partial">Berichte, die gerade nicht gelöscht werden konnten: %1$d. Das Plugin bleibt, damit du es noch einmal versuchen kannst.</string>
+    <string name="community_answer_check">Nach der Antwort suchen</string>
+    <string name="community_shared">Mehrere Personen nutzen dieses Trackhop, und sein Protokoll betrifft alle: Von hier kann nicht direkt gesendet werden. Du kannst wie immer melden:</string>
+    <string name="plugins24_err_old_list">Diese Plugin-Liste ist mehr als 10 Tage alt, daher wird nichts daraus hinzugefügt. Aktualisiere die Liste und versuche es erneut.</string>
 </resources>

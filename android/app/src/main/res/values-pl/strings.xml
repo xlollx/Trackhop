@@ -5260,7 +5260,7 @@
     <string name="community_answer_safety">Trackhop nigdy nie prosi o hasła ani o instalowanie czegoś z linku. Tutaj nie ma nic do dotknięcia poza przyciskami Trackhop.</string>
     <string name="community_answer_on">Odpowiedź z dnia %1$s</string>
     <string name="community_sent_on">Wysłano %1$s · %2$d KB · usunie się %3$s</string>
-    <string name="community_answer_none">Nie ma jeszcze odpowiedzi. Trackhop szuka jej tylko wtedy, gdy otwierasz tę stronę.</string>
+    <string name="community_answer_none">Nie ma jeszcze odpowiedzi. Trackhop nigdy nie szuka jej sam.</string>
     <string name="community_answer_stale">Nie udało się teraz sprawdzić odpowiedzi: oto ostatnia odczytana.</string>
     <string name="community_answer_reply">Odpowiedz nowym zgłoszeniem</string>
     <string name="community_state_received">Otrzymane</string>
@@ -5286,10 +5286,10 @@
     <string name="community_leaves_3">Wersja i kanał aplikacji oraz dzień</string>
     <string name="community_leaves_4">Odcisk losowego klucza utworzonego tylko dla tego zgłoszenia: służy wyłącznie do usunięcia go i odczytania odpowiedzi</string>
     <string name="community_leaves_5">Techniczne nagłówki, które ma każde połączenie, bez niczego o tobie</string>
-    <string name="community_leaves_6">Gdy otwierasz wysłane zgłoszenie: jego kod i klucz, aby odczytać odpowiedź</string>
-    <string name="community_leaves_7">Pytanie do trackhop.org, bez niczego o tobie: czy baza danych dziś działa?</string>
+    <string name="community_leaves_6">Gdy szukasz odpowiedzi na wysłane zgłoszenie: jego kod i klucz</string>
+    <string name="community_leaves_7">Pytanie do trackhop.org: czy baza danych dziś działa? Jak każde połączenie pokazuje twój adres IP i nic więcej o tobie</string>
     <string name="community_never">Co nigdy nie wychodzi</string>
-    <string name="community_never_1">Konta, hasła, logowania do usług</string>
+    <string name="community_never_1">Konta, hasła i logowania do usług, które Trackhop przechowuje lub rozpoznaje</string>
     <string name="community_never_2">Numer, który rozpoznaje to urządzenie</string>
     <string name="community_never_3">E-mail lub inny sposób kontaktu z tobą, chyba że wpiszesz go w notatce</string>
     <string name="community_never_4">Nic samo z siebie, nawet po awarii aplikacji</string>
@@ -5300,7 +5300,7 @@
     <string name="community_how_long_1">Krócej niż 30 dni: data jest zapisana na każdym zgłoszeniu. Jeśli tego dnia nasza baza danych nie działa, przy najbliższym uruchomieniu.</string>
     <string name="community_how_long_2">Gdy je usuniesz, od razu znika z naszej bazy danych. Nie zostawiamy kopii. Kopie zapasowe Supabase mają własne terminy.</string>
     <string name="community_ip">Twój adres IP</string>
-    <string name="community_ip_1">Nasze tabele go nie zapisują, a z czasu zostawiają tylko dzień. Supabase go widzi i przechowuje w swoich dziennikach technicznych według własnych zasad; nam pokazuje je przez jeden dzień. W tym dniu osoby widzące dzienniki (Supabase i autor) mogą połączyć adres ze zgłoszeniem po godzinie i rozmiarze.</string>
+    <string name="community_ip_1">Nasze tabele go nie zapisują, a z czasu zostawiają tylko dzień (oraz przez około dwie godziny liczbę zgłoszeń z każdej godziny). Supabase go widzi i przechowuje w swoich dziennikach technicznych według własnych zasad; nam pokazuje je przez jeden dzień. W tym dniu osoby widzące dzienniki (Supabase i autor) mogą połączyć adres ze zgłoszeniem po godzinie i rozmiarze.</string>
     <string name="community_already_sent">Już wysłane</string>
     <string name="community_sent_none">Nie wysłano jeszcze żadnego zgłoszenia.</string>
     <string name="community_check">Sprawdź to samodzielnie</string>
@@ -5309,4 +5309,7 @@
     <string name="community_remove_sent">Usuń też wysłane już zgłoszenia: %1$d</string>
     <string name="community_remove_keep">Jeśli je zostawisz, usuną się same w swoim terminie, ale ich klucze znikną stąd: nikt nie będzie mógł usunąć ich wcześniej ani odczytać odpowiedzi.</string>
     <string name="community_remove_partial">Zgłoszenia, których nie udało się teraz usunąć: %1$d. Wtyczka zostaje, aby można było spróbować ponownie.</string>
+    <string name="community_answer_check">Sprawdź odpowiedź</string>
+    <string name="community_shared">Z tego Trackhopa korzysta kilka osób, a jego dziennik dotyczy wszystkich: stąd nie można wysyłać bezpośrednio. Możesz zgłosić problem jak zawsze:</string>
+    <string name="plugins24_err_old_list">Ta lista wtyczek ma ponad 10 dni, więc nic nie jest z niej dodawane. Zaktualizuj listę i spróbuj ponownie.</string>
 </resources>

@@ -226,7 +226,7 @@ private const val KEY_AGAIN = "Its key was for the address of before: on another
 
 private fun refusalText(r: PluginInstaller.Found.Refused): String = when (r.reason) {
     PluginInstaller.Reason.NOT_AN_ADDRESS -> "Not a plugin address (https://…) or the id of a plugin of the list."
-    PluginInstaller.Reason.NOT_LISTED -> "Not in the Trackhop plugin list."
+    PluginInstaller.Reason.NOT_LISTED -> r.detail ?: "Not in the Trackhop plugin list."
     PluginInstaller.Reason.NOT_A_PLUGIN -> "This address does not answer like a Trackhop plugin" + (r.detail?.let { " ($it)" } ?: "") + "."
     PluginInstaller.Reason.INVALID -> "This plugin's manifest is not valid: ${r.detail.orEmpty()}"
     PluginInstaller.Reason.OTHER_PLATFORM -> "This plugin is not for Desktop and Docker."
@@ -234,6 +234,7 @@ private fun refusalText(r: PluginInstaller.Found.Refused): String = when (r.reas
     PluginInstaller.Reason.WRONG_ADDRESS -> "This plugin answers at another address" + (r.detail?.let { ": $it" } ?: "") + "."
     PluginInstaller.Reason.TAKEN -> "A plugin of the Trackhop plugin list with the same id is installed here: remove it first."
     PluginInstaller.Reason.RESERVED -> "Plugins named org.trackhop.* come from the Trackhop plugin list only."
+    PluginInstaller.Reason.OLD_LIST -> "The plugin list here is more than 10 days old, so nothing is added from it: refresh it and try again."
     PluginInstaller.Reason.UNREACHABLE -> "Could not reach it: ${r.detail.orEmpty()}"
 }
 
@@ -241,6 +242,7 @@ private fun refusalText(r: PluginInstaller.Found.Refused): String = when (r.reas
 private fun Web.find(input: String): PluginInstaller.Found = runBlocking {
     val catalog = ServerPlugins.catalog(this@find)
     PluginInstaller(ServerPlugins.policy(this@find)).find(input, ServerPlugins.refresh(env, edition), catalog, ServerPlugins.store(env))
+        .let { if (it is PluginInstaller.Found.Web && it.candidate.manifest.id == Community.ID && !ServerCommunity.alone(env)) PluginInstaller.Found.Refused(PluginInstaller.Reason.NOT_LISTED, sharedReason()) else it }
 }
 
 private fun Web.serverAddress(token: String, address: String): PluginInstaller.Found? {
@@ -251,6 +253,7 @@ private fun Web.serverAddress(token: String, address: String): PluginInstaller.F
 /** Installs the plugin waiting under [token] with what the user allowed. */
 private fun Web.allow(token: String, allowed: List<String>, key: String?): InstalledPlugin {
     val c = ServerPlugins.held(env, token) ?: throw IllegalArgumentException("Nothing waits under this token (it lasts 15 minutes): find the plugin again.")
+    if (c.manifest.id == Community.ID) require(ServerCommunity.alone(env)) { sharedReason() }
     val caps = allowed.map { Capability.of(it) ?: throw IllegalArgumentException("Unknown capability \"${it.take(20)}\": ${Capability.entries.joinToString { c -> c.key }}.") }.toSet()
     val p = ServerPlugins.store(env).install(c, caps, key?.takeIf { it.isNotBlank() })
     ServerPlugins.drop(token)

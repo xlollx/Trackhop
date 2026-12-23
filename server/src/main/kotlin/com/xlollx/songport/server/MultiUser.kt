@@ -68,6 +68,7 @@ class MultiUser private constructor(
     /** A line of the admin's log. [people] are the user names in it, which a report for asking for help leaves out ([Log.people]). */
     private fun log(message: String, vararg people: String) {
         // Only what can be a user name, and not without end: a name typed at the sign-in page comes here too.
+        ServerCommunity.alone(admin.env)
         Log.people += listOf(adminName) + users.names() + people.filter { NAME.matches(it) && Log.people.size < MAX_NAMED }
         admin.env.log("users", message)
     }
@@ -528,6 +529,8 @@ $pending$rows
         internal const val COOKIE = "trackhop_session"
         /** Settings a person's engine receives besides the container's: their name, the shared data folder, the server's port. */
         internal const val ACCOUNT = "TRACKHOP_ACCOUNT"
+        /** The running shared server's data folder, and whether anybody but its admin has a Trackhop there. */
+        @Volatile internal var others: Pair<File, () -> Boolean>? = null
         internal const val ROOT = "TRACKHOP_ROOT"
         internal const val PORT = "TRACKHOP_PORT"
         internal const val PERMISSIONS = "TRACKHOP_PERMISSIONS"
@@ -583,6 +586,7 @@ $pending$rows
             }
             val admin = launch(Config(env - "SONGPORT_PASSWORD"), Html.Edition.SERVER, account = Html.Account(adminName, true))
             val hub = MultiUser(config, env, admin, users, Sessions(File(config.dataDir, "sessions.json"), adminName), Invites(File(config.dataDir, "invites.json")), adminName)
+            others = admin.env.dataDir to { users.names().isNotEmpty() }
             hub.users.names().forEach { hub.startEngine(it) }
             val server = HttpServer.create(InetSocketAddress(config.port), 0)
             server.executor = pagesExecutor(64)
@@ -604,6 +608,7 @@ $pending$rows
         server?.stop(0)
         engines.keys.toList().forEach { stopEngine(it) }
         admin.stop()
+        others = null
     }
 }
 

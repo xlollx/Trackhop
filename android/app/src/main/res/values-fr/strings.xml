@@ -4961,7 +4961,7 @@
     <string name="community_answer_safety">Trackhop ne te demande jamais de mot de passe ni d’installer quelque chose depuis un lien. Ici, il n’y a rien à toucher à part les boutons de Trackhop.</string>
     <string name="community_answer_on">Réponse du %1$s</string>
     <string name="community_sent_on">Envoyé le %1$s · %2$d Ko · se supprime le %3$s</string>
-    <string name="community_answer_none">Pas encore de réponse. Trackhop ne la cherche que quand tu ouvres cette page.</string>
+    <string name="community_answer_none">Pas encore de réponse. Trackhop ne la cherche jamais tout seul.</string>
     <string name="community_answer_stale">Impossible de chercher la réponse maintenant : voici la dernière lue.</string>
     <string name="community_answer_reply">Répondre par un nouveau signalement</string>
     <string name="community_state_received">Reçu</string>
@@ -4987,10 +4987,10 @@
     <string name="community_leaves_3">La version et le canal de l’appli, et le jour</string>
     <string name="community_leaves_4">L’empreinte d’une clé aléatoire créée pour ce seul signalement : elle ne sert qu’à le supprimer et à lire sa réponse</string>
     <string name="community_leaves_5">Les en-têtes techniques de toute connexion, sans rien sur toi</string>
-    <string name="community_leaves_6">Quand tu ouvres un signalement déjà envoyé : son code et sa clé, pour lire la réponse</string>
-    <string name="community_leaves_7">Une question à trackhop.org, sans rien sur toi : la base de données fonctionne-t-elle aujourd’hui ?</string>
+    <string name="community_leaves_6">Quand tu cherches la réponse à un signalement déjà envoyé : son code et sa clé</string>
+    <string name="community_leaves_7">Une question à trackhop.org : la base de données fonctionne-t-elle aujourd’hui ? Comme toute connexion, elle montre ton adresse IP, et rien d’autre sur toi</string>
     <string name="community_never">Ce qui ne part jamais</string>
-    <string name="community_never_1">Comptes, mots de passe, connexions aux services</string>
+    <string name="community_never_1">Comptes, mots de passe et connexions aux services que Trackhop conserve ou reconnaît</string>
     <string name="community_never_2">Un numéro qui reconnaisse cet appareil</string>
     <string name="community_never_3">Un e-mail ou un autre moyen de te contacter, sauf si tu l’écris toi-même dans la note</string>
     <string name="community_never_4">Rien tout seul, même après un plantage</string>
@@ -5001,7 +5001,7 @@
     <string name="community_how_long_1">Moins de 30 jours : la date est écrite sur chaque signalement. Si notre base de données est arrêtée ce jour-là, à son prochain démarrage.</string>
     <string name="community_how_long_2">Quand tu le supprimes, il est supprimé aussitôt de notre base de données. Nous n’en gardons pas de copie. Les sauvegardes de Supabase suivent leurs propres délais.</string>
     <string name="community_ip">Ton adresse IP</string>
-    <string name="community_ip_1">Nos tables ne la gardent pas, et de l’heure elles ne gardent que le jour. Supabase la voit et la garde dans ses journaux techniques selon ses règles ; il nous les montre pendant un jour. Ce jour-là, qui voit les journaux (Supabase et le développeur) peut relier l’adresse et le signalement, par l’heure et la taille.</string>
+    <string name="community_ip_1">Nos tables ne la gardent pas, et de l’heure elles ne gardent que le jour (et, pendant environ deux heures, le nombre de signalements arrivés à chaque heure). Supabase la voit et la garde dans ses journaux techniques selon ses règles ; il nous les montre pendant un jour. Ce jour-là, qui voit les journaux (Supabase et le développeur) peut relier l’adresse et le signalement, par l’heure et la taille.</string>
     <string name="community_already_sent">Déjà envoyés</string>
     <string name="community_sent_none">Aucun signalement envoyé pour l’instant.</string>
     <string name="community_check">Vérifie toi-même</string>
@@ -5010,4 +5010,7 @@
     <string name="community_remove_sent">Supprimer aussi les signalements déjà envoyés : %1$d</string>
     <string name="community_remove_keep">Si tu les laisses, ils se suppriment tout seuls à leur date, mais leurs clés disparaissent d’ici : personne ne pourra les supprimer avant ni lire leur réponse.</string>
     <string name="community_remove_partial">Signalements impossibles à supprimer maintenant : %1$d. Le plugin reste, pour que tu puisses réessayer.</string>
+    <string name="community_answer_check">Chercher la réponse</string>
+    <string name="community_shared">Plusieurs personnes utilisent ce Trackhop et son journal les concerne toutes : l’envoi direct n’est pas possible d’ici. Tu peux signaler comme d’habitude :</string>
+    <string name="plugins24_err_old_list">Cette liste de plugins a plus de 10 jours : rien n’en est ajouté. Mets la liste à jour et réessaie.</string>
 </resources>

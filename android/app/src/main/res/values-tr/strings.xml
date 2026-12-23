@@ -4950,7 +4950,7 @@
     <string name="community_answer_safety">Trackhop senden asla parola istemez ve bir bağlantıdan bir şey kurmanı istemez. Burada Trackhop’un düğmelerinden başka dokunulacak bir şey yok.</string>
     <string name="community_answer_on">Yanıt tarihi: %1$s</string>
     <string name="community_sent_on">Gönderildi: %1$s · %2$d KB · silinme tarihi: %3$s</string>
-    <string name="community_answer_none">Henüz yanıt yok. Trackhop yanıta yalnızca bu sayfayı açtığında bakar.</string>
+    <string name="community_answer_none">Henüz yanıt yok. Trackhop yanıta hiçbir zaman kendiliğinden bakmaz.</string>
     <string name="community_answer_stale">Şu anda yanıta bakılamadı: bu, en son okunan.</string>
     <string name="community_answer_reply">Yeni bir bildirimle yanıtla</string>
     <string name="community_state_received">Alındı</string>
@@ -4976,10 +4976,10 @@
     <string name="community_leaves_3">Uygulamanın sürümü ve kanalı, bir de gün</string>
     <string name="community_leaves_4">Yalnızca o bildirim için oluşturulan rastgele bir anahtarın parmak izi: sadece onu silmeye ve yanıtını okumaya yarar</string>
     <string name="community_leaves_5">Her bağlantıda bulunan teknik başlıklar, senin hakkında hiçbir şey olmadan</string>
-    <string name="community_leaves_6">Gönderilmiş bir bildirimi açtığında: yanıtı okumak için kodu ve anahtarı</string>
-    <string name="community_leaves_7">trackhop.org’a, senin hakkında hiçbir şey içermeyen bir soru: veritabanı bugün çalışıyor mu?</string>
+    <string name="community_leaves_6">Gönderilmiş bir bildirimin yanıtına baktığında: kodu ve anahtarı</string>
+    <string name="community_leaves_7">trackhop.org’a bir soru: veritabanı bugün çalışıyor mu? Her bağlantı gibi IP adresini gösterir, senin hakkında başka bir şey göstermez</string>
     <string name="community_never">Neler asla çıkmaz</string>
-    <string name="community_never_1">Hesaplar, parolalar, hizmet oturumları</string>
+    <string name="community_never_1">Trackhop’un sakladığı veya tanıdığı hesaplar, parolalar ve hizmet oturumları</string>
     <string name="community_never_2">Bu cihazı tanıyan bir numara</string>
     <string name="community_never_3">Notta kendin yazmadıkça e-posta ya da sana ulaşmanın başka bir yolu</string>
     <string name="community_never_4">Kendiliğinden hiçbir şey, bir çökmeden sonra bile</string>
@@ -4990,7 +4990,7 @@
     <string name="community_how_long_1">30 günden az: tarih her bildirimin üzerinde yazar. O gün veritabanımız durmuşsa, yeniden çalıştığında.</string>
     <string name="community_how_long_2">Sildiğinde veritabanımızdan hemen silinir. Kopyasını tutmayız. Supabase’in yedekleri kendi sürelerine uyar.</string>
     <string name="community_ip">IP adresin</string>
-    <string name="community_ip_1">Tablolarımız onu saklamaz, zamandan da yalnızca günü tutar. Supabase onu görür ve kendi kurallarına göre teknik günlüklerinde saklar; bize bir gün boyunca gösterir. O gün günlükleri gören (Supabase ve geliştirici), adresle bildirimi saati ve boyutu üzerinden ilişkilendirebilir.</string>
+    <string name="community_ip_1">Tablolarımız onu saklamaz, zamandan da yalnızca günü tutar (ve yaklaşık iki saat boyunca her saatte kaç bildirim geldiğini). Supabase onu görür ve kendi kurallarına göre teknik günlüklerinde saklar; bize bir gün boyunca gösterir. O gün günlükleri gören (Supabase ve geliştirici), adresle bildirimi saati ve boyutu üzerinden ilişkilendirebilir.</string>
     <string name="community_already_sent">Gönderilenler</string>
     <string name="community_sent_none">Henüz bildirim gönderilmedi.</string>
     <string name="community_check">Kendin kontrol et</string>
@@ -4999,4 +4999,7 @@
     <string name="community_remove_sent">Gönderilmiş bildirimleri de sil: %1$d</string>
     <string name="community_remove_keep">Bırakırsan tarihleri gelince kendiliğinden silinirler, ama anahtarları buradan kalkar: kimse onları daha önce silemez ya da yanıtlarını okuyamaz.</string>
     <string name="community_remove_partial">Şu anda silinemeyen bildirimler: %1$d. Yeniden deneyebilmen için eklenti kalıyor.</string>
+    <string name="community_answer_check">Yanıta bak</string>
+    <string name="community_shared">Bu Trackhop’u birden fazla kişi kullanıyor ve günlüğü hepsiyle ilgili: buradan doğrudan gönderilemez. Her zamanki gibi bildirebilirsin:</string>
+    <string name="plugins24_err_old_list">Bu eklenti listesi 10 günden eski, bu yüzden buradan bir şey eklenmez. Listeyi güncelleyip yeniden dene.</string>
 </resources>

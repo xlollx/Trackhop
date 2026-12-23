@@ -4961,7 +4961,7 @@
     <string name="community_answer_safety">O Trackhop nunca pede senhas nem que você instale algo por um link. Aqui não há nada para tocar além dos botões do Trackhop.</string>
     <string name="community_answer_on">Respondido em %1$s</string>
     <string name="community_sent_on">Enviado em %1$s · %2$d KB · se apaga em %3$s</string>
-    <string name="community_answer_none">Ainda sem resposta. O Trackhop só procura quando você abre esta página.</string>
+    <string name="community_answer_none">Ainda sem resposta. O Trackhop nunca procura por conta própria.</string>
     <string name="community_answer_stale">Não deu para procurar a resposta agora: esta é a última lida.</string>
     <string name="community_answer_reply">Responder com um novo relato</string>
     <string name="community_state_received">Recebido</string>
@@ -4987,10 +4987,10 @@
     <string name="community_leaves_3">A versão e o canal do app, e o dia</string>
     <string name="community_leaves_4">A impressão digital de uma chave aleatória criada só para esse relato: serve só para apagá-lo e ler a resposta</string>
     <string name="community_leaves_5">Os cabeçalhos técnicos que toda conexão tem, sem nada sobre você</string>
-    <string name="community_leaves_6">Quando você abre um relato já enviado: o código e a chave dele, para ler a resposta</string>
-    <string name="community_leaves_7">Uma pergunta ao trackhop.org, sem nada sobre você: o banco de dados funciona hoje?</string>
+    <string name="community_leaves_6">Quando você procura a resposta de um relato já enviado: o código e a chave dele</string>
+    <string name="community_leaves_7">Uma pergunta ao trackhop.org: o banco de dados funciona hoje? Como toda conexão, ela mostra seu endereço IP e nada mais sobre você</string>
     <string name="community_never">O que nunca sai</string>
-    <string name="community_never_1">Contas, senhas, acessos aos serviços</string>
+    <string name="community_never_1">Contas, senhas e acessos a serviços que o Trackhop guarda ou reconhece</string>
     <string name="community_never_2">Um número que reconheça este aparelho</string>
     <string name="community_never_3">Um e-mail ou outro jeito de falar com você, a não ser que você escreva na nota</string>
     <string name="community_never_4">Nada sozinho, nem depois de uma falha</string>
@@ -5001,7 +5001,7 @@
     <string name="community_how_long_1">Menos de 30 dias: a data está escrita em cada relato. Se nesse dia nosso banco de dados estiver parado, quando ele voltar.</string>
     <string name="community_how_long_2">Quando você apaga, ele é apagado na hora do nosso banco de dados. Não guardamos cópias. Os backups da Supabase seguem os prazos dela.</string>
     <string name="community_ip">Seu endereço IP</string>
-    <string name="community_ip_1">Nossas tabelas não o guardam, e da hora guardam só o dia. A Supabase o vê e o guarda nos registros técnicos dela, segundo as regras dela; para nós, mostra por um dia. Nesse dia, quem vê os registros (a Supabase e o desenvolvedor) pode ligar o endereço ao relato, pela hora e pelo tamanho.</string>
+    <string name="community_ip_1">Nossas tabelas não o guardam, e da hora guardam só o dia (e, por cerca de duas horas, quantos relatos chegaram em cada hora). A Supabase o vê e o guarda nos registros técnicos dela, segundo as regras dela; para nós, mostra por um dia. Nesse dia, quem vê os registros (a Supabase e o desenvolvedor) pode ligar o endereço ao relato, pela hora e pelo tamanho.</string>
     <string name="community_already_sent">Já enviados</string>
     <string name="community_sent_none">Nenhum relato enviado ainda.</string>
     <string name="community_check">Confira você mesmo</string>
@@ -5010,4 +5010,7 @@
     <string name="community_remove_sent">Apagar também os relatos já enviados: %1$d</string>
     <string name="community_remove_keep">Se você deixar, eles se apagam sozinhos na data deles, mas as chaves somem daqui: ninguém vai poder apagá-los antes nem ler a resposta.</string>
     <string name="community_remove_partial">Relatos que não deu para apagar agora: %1$d. O plugin fica, para você tentar de novo.</string>
+    <string name="community_answer_check">Procurar a resposta</string>
+    <string name="community_shared">Várias pessoas usam este Trackhop, e o registro dele é sobre todas: não dá para enviar direto daqui. Você pode relatar como sempre:</string>
+    <string name="plugins24_err_old_list">Esta lista de plugins tem mais de 10 dias, então nada é adicionado a partir dela. Atualize a lista e tente de novo.</string>
 </resources>

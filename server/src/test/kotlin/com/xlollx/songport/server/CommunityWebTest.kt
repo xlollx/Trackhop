@@ -180,7 +180,8 @@ class CommunityWebTest {
         val sent = db.calls.single()
         assertEquals("community_report_submit", sent.function)
         assertEquals("what was read is what is sent", read, sent.body.s("report"))
-        assertEquals("It stops\nat 9", sent.body.s("note"))
+        assertEquals("Note: It stops\nat 9", sent.body.s("note"))
+        assertTrue("the label is seen before it leaves", html.contains("Note: "))
         assertEquals("docker", sent.body.s("build"))
         assertEquals(setOf("report", "delete_hash", "app", "build", "note"), sent.body.keys)
 
@@ -189,14 +190,22 @@ class CommunityWebTest {
         has(get("$page/what").body(), "K7QM-2XFD")
 
         db.answers["community_report_status"] = 200 to """{"found":true,"state":"need_info","question":1,"answered_on":"2026-12-22","text":"<a href='https://evil.example'>tap</a>"}"""
-        val answer = get("$page/sent?code=K7QM2XFD").body()
+        // Opening a page asks nobody anything: any site can make a browser open one (F-11).
+        val unread = get("$page/sent?code=K7QM2XFD").body()
+        assertEquals(1, db.calls.size)
+        has(unread, text("answer_check"))
+        assertFalse(unread.contains(text("state_need_info")))
+        val answer = post("$page/sent", "action" to "check", "code" to "K7QM2XFD").body()
+        assertEquals("community_report_status", db.calls.last().function)
+        has(get("$page/sent?code=K7QM2XFD").body(), text("state_need_info"))
+        assertEquals("kept", 2, db.calls.size)
         for (w in listOf(text("answer_title"), text("answer_safety"), text("state_need_info"), text("question_1"), text("answer_reply"))) has(answer, w)
         assertFalse(answer.contains("evil.example"))
         // Answering is a new report that names the old one; nothing else goes with it.
         assertTrue(shown(get("$page?about=K7QM2XFD").body()).contains("About report: K7QM-2XFD"))
 
         val gone = post("$page/sent", "code" to "K7QM2XFD").to()
-        assertTrue(gone, gone.contains("ok="))
+        assertTrue(gone, gone.endsWith("$page/what?done=deleted"))
         has(get(gone).body(), text("deleted"))
         assertTrue(ServerCommunity.of(env).sent().isEmpty())
     }
@@ -229,6 +238,21 @@ class CommunityWebTest {
             .POST(HttpRequest.BodyPublishers.ofString("action=send&token=${held(html)}")).build(), HttpResponse.BodyHandlers.ofString())
         assertEquals(403, cross.statusCode())
         assertTrue(db.calls.isEmpty())
+    }
+
+    /** What these pages say of a report is never what a link says (F-1). */
+    @Test fun noLinkPutsWordsOnThesePages() {
+        add()
+        post(page, "action" to "send", "token" to held(get(page).body()))
+        val calls = db.calls.size
+        for (p in listOf("$page/what", "$page/sent", "$page/remove", page)) for (k in listOf("ok", "err", "done", "left", "n")) {
+            val html = get("$p?code=K7QM2XFD&new=1&$k=evil-words&fix=google-test-users&project=123").body()
+            assertFalse("$p $k", html.contains("evil-words") || html.contains("console.cloud.google"))
+        }
+        // One of its own words says what this server knows, not what a link claims: a number is counted here.
+        has(get("$page/what?done=partial&left=99").body(), text("remove_partial", 1))
+        assertFalse(unescape(get("$page/what?done=partial&left=99").body()).contains(text("remove_partial", 99)))
+        assertEquals(calls, db.calls.size)
     }
 
     @Test fun everyOutcomeHasItsWords() {
@@ -270,6 +294,8 @@ class CommunityWebTest {
         assertEquals("K7QM-2XFD", sent.s("code"))
         assertEquals(next.s("text"), db.calls.single().body.s("report"))
         assertEquals(1, api("GET", "community").second["sent"]!!.jsonArray.size)
+        // Reading an answer asks the database: not for a key that may only read.
+        assertTrue(Scopes.refusal(Scopes.EVERYTHING - Scopes.SETTINGS, "GET", listOf("community", "K7QM2XFD")) != null && Scopes.refusal(setOf(Scopes.READ), "GET", listOf("community")) == null)
         assertEquals("received", api("GET", "community/k7qm-2xfd").second["answer"]!!.jsonObject.s("state"))
         // Its key stays on this computer.
         val all = api("GET", "community").second.toString() + api("GET", "community/K7QM2XFD").second + get("$page/what").body() + get("$page/sent?code=K7QM2XFD").body() + Log.recent().joinToString("\n")
@@ -313,7 +339,8 @@ class CommunityWebTest {
         val (code, out, err) = cli("community", "report", "--no-log")
         assertEquals(err, 0, code)
         val sent = db.calls.single().body
-        assertEquals("Every morning", sent.s("note"))
+        assertEquals("Note: Every morning", sent.s("note"))
+        assertTrue("seen as it leaves, before the yes", out.contains("\nNote: Every morning\n"))
         assertEquals("printed whole", sent.s("report"), out.substringAfter("all of it ---\n").substringBefore("\n--- end"))
         assertFalse(sent.s("report")!!.contains("Log:"))
         assertTrue(out, out.contains("K7QM-2XFD"))
@@ -337,6 +364,58 @@ class CommunityWebTest {
         assertNull(ServerPlugins.store(env).get(Community.ID))
         assertFalse(File(env.dataDir, "plugins/${Community.ID}").exists())
         assertTrue(get(page).to().endsWith("/settings/plugins"))
+    }
+
+    /** Several people on this server: the log is about all of them, so nothing leaves; what was sent before stays its sender's (F-2). */
+    @Test fun onAServerOfSeveralPeopleNothingIsSentAndWhatWasSentCanBeDeleted() {
+        add()
+        post(page, "action" to "send", "token" to held(get(page).body()))
+        val waiting = held(get(page).body())
+        val draft = api("POST", "community/draft", "{}").second
+        val calls = db.calls.size
+        try {
+            MultiUser.others = env.dataDir to { true }
+            val html = get(page).body()
+            for (w in listOf(text("shared"), env.text("report_issue"), env.text("diag_export"))) has(html, w)
+            assertFalse(html.contains("id=\"text\""))
+            assertTrue(post(page, "action" to "send", "token" to waiting).body().contains(env.text("report_issue")))
+            assertFalse("today's ways only", get("/log").body().contains(page))
+            val reason = text("shared").removeSuffix(":")
+            for ((p, b) in listOf("community/draft" to "{}", "community/send" to """{"token": "${draft.s("token")}", "sha256": "${draft.s("sha256")}"}""")) {
+                val (code, answer) = api("POST", p, b)
+                assertEquals(p, 403, code)
+                assertTrue(answer.toString(), unescape(answer.toString()).contains(reason))
+            }
+            CliCommunity.terminal = { { "yes" } }
+            cli("community", "report").let { (code, _, err) -> assertTrue(err, code != 0 && err.contains(reason)) }
+            assertTrue(cli("community").second.contains(reason))
+            assertEquals("nothing left", calls, db.calls.size)
+            has(get("/settings/plugins").body(), reason)
+            // What was sent is still read and deleted.
+            has(get("$page/what").body(), "K7QM-2XFD")
+            assertTrue(post("$page/sent", "action" to "check", "code" to "K7QM2XFD").body().contains(text("state_received")))
+            assertTrue(post("$page/sent", "code" to "K7QM2XFD").to().endsWith("done=deleted"))
+            // Not there to add either.
+            ServerPlugins.store(env).remove(Community.ID)
+            assertFalse(get("/settings/plugins").body().contains("Trackhop Community"))
+            val find = post("/settings/plugins", "action" to "find", "address" to Community.ID).to()
+            assertFalse(find, find.contains("consent="))
+            assertEquals("refused", api("POST", "plugins/find", """{"address": "${Community.ID}"}""").second.s("found"))
+        } finally { MultiUser.others = null }
+        // The last of the others has just gone: the log of today still has them.
+        assertFalse(ServerCommunity.alone(env))
+        assertTrue(ServerCommunity.alone(env, System.currentTimeMillis() + ReportText.SINCE_MS + 1000))
+        assertTrue("and from then on", ServerCommunity.alone(env, System.currentTimeMillis() + 2 * ReportText.SINCE_MS))
+    }
+
+    @Test fun aPersonOfASharedServerIsNeverAlone() {
+        assertTrue(ServerCommunity.alone(env))
+        assertFalse(ServerCommunity.alone(ServerEnv(tmp.newFolder("anna"), Strings.english, "https://songport.example.org", setOf(Permissions.ADMIN))))
+        // Started for one person with the people of before still in the folder: the log of today may be theirs.
+        val old = ServerEnv(tmp.newFolder("before"), Strings.english, "https://songport.example.org")
+        File(old.dataDir, "users.json").writeText("""{"anna": {}}""")
+        assertFalse(ServerCommunity.alone(old))
+        assertTrue(ServerCommunity.alone(old, System.currentTimeMillis() + ReportText.SINCE_MS + 1000))
     }
 
     @Test fun withoutItsDatabaseItIsNotOffered() {

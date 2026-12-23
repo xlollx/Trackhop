@@ -4799,7 +4799,7 @@
     <string name="community_answer_safety">Trackhop がパスワードを尋ねたり、リンクから何かをインストールするよう求めたりすることは決してありません。ここで押せるのは Trackhop のボタンだけです。</string>
     <string name="community_answer_on">回答日：%1$s</string>
     <string name="community_sent_on">%1$s 送信 · %2$d KB · %3$s に削除</string>
-    <string name="community_answer_none">まだ回答はありません。Trackhop が確認するのは、このページを開いたときだけです。</string>
+    <string name="community_answer_none">まだ回答はありません。Trackhop が自動で確認することはありません。</string>
     <string name="community_answer_stale">今は回答を確認できませんでした。前回読んだ内容を表示しています。</string>
     <string name="community_answer_reply">新しいレポートで返信</string>
     <string name="community_state_received">受け取りました</string>
@@ -4825,10 +4825,10 @@
     <string name="community_leaves_3">アプリのバージョンと配布元、日付</string>
     <string name="community_leaves_4">そのレポートのためだけに作られたランダムなキーの指紋。削除と回答の確認にだけ使います</string>
     <string name="community_leaves_5">どの接続にもある技術的なヘッダー（あなたに関する情報は含みません）</string>
-    <string name="community_leaves_6">送信済みのレポートを開いたとき：回答を読むためのコードとキー</string>
-    <string name="community_leaves_7">trackhop.org への問い合わせ（あなたに関する情報なし）：今日データベースは動いていますか？</string>
+    <string name="community_leaves_6">送信済みのレポートへの回答を確認するとき：そのコードとキー</string>
+    <string name="community_leaves_7">trackhop.org への問い合わせ：今日データベースは動いていますか？ どの接続でも同じように IP アドレスは伝わりますが、それ以外にあなたに関する情報は含まれません</string>
     <string name="community_never">決して送られないもの</string>
-    <string name="community_never_1">アカウント、パスワード、サービスへのサインイン情報</string>
+    <string name="community_never_1">Trackhop が保管または認識しているアカウント、パスワード、サービスへのサインイン情報</string>
     <string name="community_never_2">この端末を識別する番号</string>
     <string name="community_never_3">メールなどの連絡先（あなたがメモに書いた場合を除く）</string>
     <string name="community_never_4">自動での送信（クラッシュ後も含めて）</string>
@@ -4839,7 +4839,7 @@
     <string name="community_how_long_1">30 日未満。日付は各レポートに書かれています。その日にデータベースが止まっていれば、次に起動したときに削除されます。</string>
     <string name="community_how_long_2">削除すると、データベースからすぐに削除されます。コピーは残しません。Supabase のバックアップは同社の期間に従います。</string>
     <string name="community_ip">あなたの IP アドレス</string>
-    <string name="community_ip_1">私たちの表には保存されず、時刻も日付だけを残します。Supabase はそれを見て、自社の規則に従って技術ログに保存し、私たちには 1 日だけ表示します。その 1 日の間、ログを見られる人（Supabase と開発者）は、時刻とサイズからアドレスとレポートを結び付けることができます。</string>
+    <string name="community_ip_1">私たちの表には保存されず、時刻も日付だけを残します（ほかに、1 時間ごとに届いたレポートの数を約 2 時間だけ残します）。Supabase はそれを見て、自社の規則に従って技術ログに保存し、私たちには 1 日だけ表示します。その 1 日の間、ログを見られる人（Supabase と開発者）は、時刻とサイズからアドレスとレポートを結び付けることができます。</string>
     <string name="community_already_sent">送信済み</string>
     <string name="community_sent_none">まだレポートを送信していません。</string>
     <string name="community_check">自分で確かめる</string>
@@ -4848,4 +4848,7 @@
     <string name="community_remove_sent">送信済みのレポートも削除：%1$d</string>
     <string name="community_remove_keep">残した場合、それぞれの日付に自動で削除されますが、キーはここから消えます。それより早く削除したり回答を読んだりすることは誰にもできなくなります。</string>
     <string name="community_remove_partial">今は削除できなかったレポート：%1$d。もう一度試せるように、プラグインは残ります。</string>
+    <string name="community_answer_check">回答を確認</string>
+    <string name="community_shared">この Trackhop は複数の人が使っており、ログには全員の情報が含まれるため、ここから直接送信することはできません。いつもの方法で報告できます：</string>
+    <string name="plugins24_err_old_list">このプラグイン一覧は 10 日以上前のものなので、ここからは追加できません。一覧を更新して、もう一度お試しください。</string>
 </resources>

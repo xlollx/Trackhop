@@ -33,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * What the person reads is what is sent: the text is built once, held here under a token ([Draft]) and shown
  * whole; the token sends that text, once, within 15 minutes, and nothing a browser or a client sends can put
- * another in its place. Only the admin of a shared server has any of this: the log is the whole server's. No
+ * another in its place. A server several people use has none of it ([alone]): its log is about all of them. No
  * assistant has it: there is no MCP tool, and the API's calls that change something need full access.
  */
 internal object ServerCommunity {
@@ -46,7 +46,25 @@ internal object ServerCommunity {
     /** A text built and shown, and not sent. */
     class Draft(val owner: String, val built: ReportText.Built, val until: Long)
 
-    fun of(env: ServerEnv): Community = all.getOrPut(env.owner) { Community(env, ServerPlugins.store(env)) }
+    fun of(env: ServerEnv): Community = all.getOrPut(env.owner) { Community(env, ServerPlugins.store(env), { alone(env) }) }
+
+    /**
+     * Whether the log is about one person: nobody but the admin has a Trackhop on this server, nor had one in the
+     * hours a report's log covers. When the last of the others went is kept in the data folder; asked when the
+     * server starts and when a person is added or removed ([MultiUser]), so it is not missed.
+     */
+    fun alone(env: ServerEnv, now: Long = System.currentTimeMillis()): Boolean {
+        if (env.permissions != null) return false
+        val file = java.io.File(env.dataDir, "several-people")
+        val kept = runCatching { file.readText().trim() }.getOrNull()
+        fun keep(what: String) { if (what != kept) runCatching { file.writeText(what) } }
+        if (MultiUser.others?.let { (root, any) -> root == env.dataDir && any() } == true) { keep("now"); return false }
+        // Nothing kept, and yet people in the folder: before this version, or added while it was not running.
+        val before = kept != null || runCatching { java.io.File(env.dataDir, "users.json").readText().contains('"') }.getOrDefault(false)
+        if (!before) return true
+        val gone = kept?.toLongOrNull() ?: now.also { keep(it.toString()) }
+        return now - gone >= ReportText.SINCE_MS
+    }
 
     fun build(web: Web, choice: ReportText.Choice): Pair<String, ReportText.Built> {
         val built = ReportText.build(web.env, source(web), choice)
@@ -88,6 +106,22 @@ private const val COMMUNITY = "/settings/plugins/community"
 private val Web.community: Community get() = ServerCommunity.of(env)
 
 private fun Web.t(name: String, vararg args: Any) = env.text("community_$name", *args)
+/** Why a server of several people sends no report. */
+internal fun Web.sharedReason() = t("shared").removeSuffix(":").removeSuffix("：").trim()
+
+/** What happened, on the pages about reports: of these few words of ours, never a text or a number from the address (a link could write one there). */
+private fun Web.communityNotice(r: Web.Req): String {
+    val (ok, text) = when (r.query["done"]) {
+        "deleted" -> true to t("deleted")
+        "gone" -> true to t("gone")
+        "offline" -> false to t("delete_offline")
+        "failed" -> false to t("delete_failed")
+        "partial" -> community.sent().size.let { if (it == 0) return "" else false to t("remove_partial", it) }
+        else -> return ""
+    }
+    return """<div class="card ${if (ok) "ok" else "err"}">${h(text)}</div>"""
+}
+
 private fun Web.day(iso: String): String = runCatching { LocalDate.parse(iso).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(env.locale)) }.getOrDefault(iso)
 private fun Web.day(epoch: Long): String = day(Instant.ofEpochMilli(epoch).atZone(ZoneId.systemDefault()).toLocalDate().toString())
 private fun kb(text: String) = maxOf(1, (text.toByteArray(Charsets.UTF_8).size + 512) / 1024)
@@ -109,6 +143,13 @@ private fun deletion(d: Community.Deleted) = when (d) {
     Community.Deleted.FAILED -> "delete_failed"
 }
 
+private fun done(d: Community.Deleted) = when (d) {
+    Community.Deleted.DONE -> "deleted"
+    Community.Deleted.GONE -> "gone"
+    Community.Deleted.OFFLINE -> "offline"
+    Community.Deleted.FAILED -> "failed"
+}
+
 private fun Web.stateText(a: CommunityAnswer): String = env.text(a.state.textName, *(if (a.state == CommunityAnswer.State.FIXED) arrayOf<Any>(a.fixedIn ?: "…") else emptyArray()))
 
 /** The question in this app's own words; one a newer Trackhop knows says to update. */
@@ -122,20 +163,19 @@ internal fun Web.communityPages(r: Web.Req, path: List<String>): Boolean {
     if (!env.may(Permissions.ADMIN)) { send(r.ex, 403, page(t("report"), NOT_ALLOWED)); return true }
     val post = r.method == "POST"
     when {
-        path == listOf("what") && !post -> send(r.ex, 200, page(t("what"), notice(r) + whatIsSent()))
+        path == listOf("what") && !post -> send(r.ex, 200, page(t("what"), communityNotice(r) + whatIsSent()))
         path == listOf("remove") -> removePage(r)
         // Deleting works with the plugin off too: the reports are the person's.
-        path == listOf("sent") && post -> {
-            val d = runBlocking { community.delete(r.form["code"].orEmpty()) }
-            redirect(r.ex, "$COMMUNITY/what?${if (d == Community.Deleted.DONE || d == Community.Deleted.GONE) "ok" else "err"}=${q(t(deletion(d)))}")
-        }
+        path == listOf("sent") && post && r.form["action"] != "check" ->
+            redirect(r.ex, "$COMMUNITY/what?done=${done(runBlocking { community.delete(r.form["code"].orEmpty()) })}")
         path == listOf("sent") -> {
-            // Just sent: there is no answer to ask for yet.
-            val new = r.query["new"] == "1"
-            val read = (if (new) community.report(r.query["code"].orEmpty())?.let { Community.Read(it, true) } else runBlocking { community.answer(r.query["code"].orEmpty()) }) ?: return true.also { redirect(r.ex, "$COMMUNITY/what?err=${q(t("gone"))}") }
-            send(r.ex, 200, page(read.report.shown, notice(r) + sentPage(read, new)))
+            // The database is asked when the button is pressed. Opening the page asks nobody: a link on any site could open it.
+            val code = (if (post) r.form["code"] else r.query["code"]).orEmpty()
+            val read = (if (post) runBlocking { community.answer(code) } else community.known(code)) ?: return true.also { redirect(r.ex, "$COMMUNITY/what?done=gone") }
+            send(r.ex, 200, page(read.report.shown, sentPage(read, !post && r.query["new"] == "1", asked = post)))
         }
         path.isNotEmpty() -> return false
+        !ServerCommunity.alone(env) -> send(r.ex, 200, page(t("report"), unavailable("shared")))
         !community.active -> redirect(r.ex, "/settings/plugins")
         post && r.form["action"] == "send" -> sendPage(r)
         // A link can say which sync or which answer the report is about, never a word of it nor what is shown in it: those are the form's.
@@ -192,13 +232,13 @@ private fun Web.reportPage(token: String, built: ReportText.Built, note: String,
 <div class="card"><h3>${h(t("text_title"))}</h3><p class="muted">${h(t("text_size", built.lines, kb(built.text)))}${if (built.points.isEmpty()) "" else " · ${h(t("points", built.points.size))} " + built.points.indices.joinToString(" ") { """<a href="#p${it + 1}">${it + 1}</a>""" }}</p>
 <pre id="text">$text</pre></div>
 <form method="post" action="$COMMUNITY" class="card" onsubmit="this.querySelector('button').disabled=true"><input type="hidden" name="action" value="send"><input type="hidden" name="token" value="${h(token)}">
-<label for="note">${h(t("note_label"))}</label><textarea id="note" name="note" maxlength="${ReportText.MAX_NOTE}" rows="4">${h(note)}</textarea>
+<label for="note">${h(t("note_label"))}</label><code>${h(ReportText.NOTE_LABEL)}</code><textarea id="note" name="note" maxlength="${ReportText.MAX_NOTE}" rows="4">${h(note)}</textarea>
 <p class="muted">${h(t("note_help"))}</p>
 <p><button>${h(t("send"))}</button> <a class="button secondary" href="/settings/plugins">${h(env.text("cancel"))}</a></p></form>
 <p><a href="$COMMUNITY/what">${h(t("what"))}</a></p>"""
 }
 
-private fun Web.sentPage(read: Community.Read, new: Boolean): String {
+private fun Web.sentPage(read: Community.Read, new: Boolean, asked: Boolean): String {
     val s = read.report
     val a = s.answer
     val b = StringBuilder()
@@ -209,7 +249,8 @@ private fun Web.sentPage(read: Community.Read, new: Boolean): String {
         b.append("""<p class="muted">${h(t("sent_on", day(s.sentAt), kb(s.text), day(s.expires)))}</p><div class="card"><h3>${h(t("answer_title"))}</h3>""")
         when {
             s.gone -> b.append("<p>${h(t("gone"))}</p>")
-            a == null -> b.append("<p>${h(t(if (read.fresh) "answer_none" else "answer_stale"))}</p>")
+            // Not asked yet: only the button below.
+            a == null -> if (asked || s.checkedAt > 0) b.append("<p>${h(t(if (read.fresh) "answer_none" else "answer_stale"))}</p>")
             else -> {
                 b.append("<p><b>${h(stateText(a))}</b></p>")
                 questionText(a)?.takeIf { it != stateText(a) }?.let { b.append("<p>${h(it)}</p>") }
@@ -218,6 +259,7 @@ private fun Web.sentPage(read: Community.Read, new: Boolean): String {
                 if (a.state == CommunityAnswer.State.NEED_INFO && community.active) b.append("""<p><a class="button" href="$COMMUNITY?about=${q(s.code)}">${h(t("answer_reply"))}</a></p>""")
             }
         }
+        if (!s.gone) b.append(Html.postButton("$COMMUNITY/sent", t("answer_check"), if (a == null) "" else "secondary", mapOf("action" to "check", "code" to s.code)))
         b.append("""<p class="muted">${h(t("answer_safety"))}</p></div>""")
     }
     b.append("""<details class="card"><summary>${h(t("see_text"))}</summary><pre>${h(s.text)}</pre>${s.note?.let { "<p>${h(t("note_label"))}</p><pre>${h(it)}</pre>" } ?: ""}</details>""")
@@ -248,7 +290,7 @@ private fun Web.removePage(r: Web.Req) {
     if (store.get(Community.ID) == null) return redirect(r.ex, "/settings/plugins")
     if (r.method == "POST") {
         val left = if (r.form["reports"] == "1") runBlocking { community.deleteAll() } else 0
-        if (left > 0) return redirect(r.ex, "$COMMUNITY/what?err=${q(t("remove_partial", left))}")
+        if (left > 0) return redirect(r.ex, "$COMMUNITY/what?done=partial")
         store.remove(Community.ID)
         return redirect(r.ex, "/settings/plugins?ok=${q("Removed, with everything it kept here.")}")
     }
@@ -261,14 +303,15 @@ private fun Web.removePage(r: Web.Req) {
 /** Its card on the plugins page: installed, or to add. Empty while this build does not offer it. */
 internal fun Web.communityCard(snapshot: com.xlollx.songport.plugins.PluginCatalog.Snapshot): String {
     val installed = ServerPlugins.store(env).get(Community.ID)
-    if (!Community.offered || installed == null && PluginInstaller(ServerPlugins.policy(this)).community(snapshot) == null) return ""
+    val alone = ServerCommunity.alone(env)
+    if (!Community.offered || installed == null && !alone || installed == null && PluginInstaller(ServerPlugins.policy(this)).community(snapshot) == null) return ""
     val what = """<a class="button secondary" href="$COMMUNITY/what">${h(t("what"))}</a>"""
-    val state = when { installed == null -> null; installed.delisted -> "taken out of the list: off"; !installed.enabled -> "off"; else -> null }
+    val state = when { installed == null -> null; !alone -> h(sharedReason()); installed.delisted -> "taken out of the list: off"; !installed.enabled -> "off"; else -> null }
     return """<div class="card" id="community"><h3>Trackhop Community <span class="badge">${h(t("official"))}</span></h3><p>${h(t("desc"))}</p>${state?.let { """<p class="muted">$it</p>""" } ?: ""}<p>""" +
         when {
             installed == null -> Html.postButton("/settings/plugins", env.text("plugins24_add"), "", mapOf("action" to "find", "address" to Community.ID)) + " " + what
             else -> (if (community.active) """<a class="button" href="$COMMUNITY">${h(t("report"))}</a> """ else "") + what + " " +
-                (if (installed.delisted) "" else Html.postButton("/settings/plugins", if (installed.enabled) "Turn off" else "Turn on", "secondary", mapOf("action" to "toggle", "id" to Community.ID, "on" to if (installed.enabled) "0" else "1"))) +
+                (if (installed.delisted || !alone) "" else Html.postButton("/settings/plugins", if (installed.enabled) "Turn off" else "Turn on", "secondary", mapOf("action" to "toggle", "id" to Community.ID, "on" to if (installed.enabled) "0" else "1"))) +
                 """ <a class="button secondary" href="$COMMUNITY/remove">${h(env.text("remove"))}</a>"""
         } + "</p></div>"
 }
@@ -313,8 +356,10 @@ internal fun Web.apiCommunity(method: String, rest: List<String>, body: () -> Js
             put("added", ServerPlugins.store(env).get(Community.ID) != null)
             put("active", community.active)
             put("open", community.open)
+            if (!ServerCommunity.alone(env)) put("refused", sharedReason())
             put("sent", buildJsonArray { community.sent().forEach { add(sentJson(it)) } })
         })
+        rest.size == 2 && method == "POST" && rest[1] in setOf("draft", "send") && !ServerCommunity.alone(env) -> error(403, sharedReason())
         rest.size == 2 && method == "POST" && rest[1] in setOf("draft", "send") && !community.active -> error(409, "Trackhop Community is not added here, or it is off: POST /plugins/find with \"${Community.ID}\".")
         rest.size == 2 && method == "POST" && rest[1] == "draft" -> {
             if (!community.open) runBlocking { community.refreshStatus() }
@@ -371,9 +416,9 @@ internal val COMMUNITY_CALLS: List<ApiDocs.Call> get() = if (Community.offered) 
 
 private val ALL_COMMUNITY_CALLS = listOf(
     ApiDocs.Call("GET", "/community", "Settings", "The plugin Trackhop Community: added, active, open (whether its database takes reports now) and the reports sent from here with the developer's last read answer. Admin only on a shared server."),
-    ApiDocs.Call("POST", "/community/draft", "Settings", "The exact text of a problem report, for you to read: text, its sha256, lookAt (what may be a name or a number) and a token valid 15 minutes. Sends nothing. names: true leaves the playlists' names in; log: false leaves the log out.", body = "{\"names\"?, \"log\"?, \"sync\"?: \"<sync id>\", \"about\"?: \"<code>\"}"),
-    ApiDocs.Call("POST", "/community/send", "Settings", "Send the text of token to Trackhop's developer, once. sha256 is that of the text you read. Answers with the report's code and the day it deletes itself.", body = "{\"token\", \"sha256\", \"note\"?}"),
-    ApiDocs.Call("GET", "/community/{code}", "Settings", "One report sent from here: its text, and the developer's answer (asked for at most once every 6 hours; fresh: false when it could not be)."),
+    ApiDocs.Call("POST", "/community/draft", "Settings", "The exact text of a problem report, for you to read: text, its sha256, lookAt (what may be a name or a number) and a token valid 15 minutes. Sends nothing. Refused on a server several people use (403): the log is about all of them. names: true leaves the playlists' names in; log: false leaves the log out.", body = "{\"names\"?, \"log\"?, \"sync\"?: \"<sync id>\", \"about\"?: \"<code>\"}"),
+    ApiDocs.Call("POST", "/community/send", "Settings", "Send the text of token to Trackhop's developer, once. sha256 is that of the text you read. note goes as \"Note: \" and what you wrote. Answers with the report's code and the day it deletes itself.", body = "{\"token\", \"sha256\", \"note\"?}"),
+    ApiDocs.Call("GET", "/community/{code}", "Settings", "One report sent from here: its text, and the developer's answer, asked of the database at most once every 6 hours (fresh: false when it could not be). It needs full access, though it is a GET."),
     ApiDocs.Call("DELETE", "/community/{code}", "Settings", "Delete a report from the database, at once."),
 )
 
@@ -409,7 +454,8 @@ internal class CliCommunity(private val c: CliCommands) {
             null, "list", "ls" -> c.api.get("community").also { e ->
                 if (c.asJson) return@also
                 val r = e.jsonObject
-                if (s(r, "added") != "true") out.println("Not added: trackhop plugins add ${Community.ID}")
+                if (s(r, "refused") != null) out.println(s(r, "refused"))
+                else if (s(r, "added") != "true") out.println("Not added: trackhop plugins add ${Community.ID}")
                 else if (s(r, "active") != "true") out.println("Off: trackhop plugins on ${Community.ID}")
                 val sent = r["sent"]!!.jsonArray.map { it.jsonObject }
                 if (sent.isEmpty()) out.println("No report sent.")
@@ -427,8 +473,8 @@ internal class CliCommunity(private val c: CliCommands) {
                 out.println("--- end (${s(draft, "lines")} lines) ---")
                 out.println(Texts.t("community_warning"))
                 (draft["lookAt"] as? kotlinx.serialization.json.JsonArray)?.takeIf { it.isNotEmpty() }?.let { l -> out.println(Texts.t("community_points", l.size) + "\n" + l.joinToString("\n") { "  " + (it as JsonPrimitive).content }) }
-                val note = ask("What happened? (optional, one line) ")?.let(ReportText::note)?.trim()?.ifEmpty { null }
-                if (note != null) out.println("Your note: $note")
+                val note = ask("What happened? (optional, one line) ")
+                ReportText.noteSent(note)?.let { out.println("--- your note, as it is sent ---\n$it") }
                 if (ask("Send this text to Trackhop's developer? Type yes: ")?.trim()?.lowercase() != "yes") { out.println("Nothing was sent."); return 1 }
                 c.api.post("community/send", buildJsonObject { put("token", s(draft, "token")); put("sha256", sha); note?.let { put("note", it) } }).also {
                     if (!c.asJson) {
