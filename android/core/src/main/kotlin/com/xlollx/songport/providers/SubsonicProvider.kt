@@ -169,7 +169,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
             // same positions) or makes a second playlist. Only reads are tried again on those.
             val at = "${t.extra["url"]}/rest/$method"
             val resp = if (form) Http.send("POST", at, mapOf("Accept" to "application/json"), Http.jsonBody(query, "application/x-www-form-urlencoded"))
-                else Http.send("GET", "$at?$query", mapOf("Accept" to "application/json"), retryServerErrors = method !in WRITES)
+                else Http.send("GET", "$at?$query", mapOf("Accept" to "application/json"), retryServerErrors = method !in WRITES, once = method in WRITES)
             if (form) formRefusal(resp)?.let { throw it }
             checkProxy(ctx, resp)
             if (resp.code == 401 && !signingIn) throw sessionRefused(displayName)
