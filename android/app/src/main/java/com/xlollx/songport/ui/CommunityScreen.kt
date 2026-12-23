@@ -142,7 +142,8 @@ internal fun communityActive(): Boolean {
 
 @Composable
 internal fun CommunityDialog(start: String, onClose: () -> Unit) {
-    var stack by rememberSaveable { mutableStateOf(start) }
+    // Opened anew, not brought back by a turn of the phone: no text from an earlier time is waiting.
+    var stack by rememberSaveable { ShownText.clear(); mutableStateOf(start) }
     val pages = stack.split('\n')
     fun close() { ShownText.clear(); onClose() }
     fun back() { if (pages.first().startsWith("report")) ShownText.clear(); if (pages.size > 1) stack = pages.drop(1).joinToString("\n") else close() }
