@@ -79,15 +79,18 @@ object SessionsKeepAlive {
         else runCatching { NotifyHistory.of(env).addOnce("signin", title, text, target) }
     }
 
-    /** What "Reconnect" did: [renewed] (nothing else to do), or [signedOut] (a new sign-in is needed), and what to say. */
-    data class Reconnected(val renewed: Boolean, val signedOut: Boolean, val message: String)
+    /**
+     * What "Reconnect" did: [renewed] (nothing else to do), or [signedOut] (a new sign-in is needed), and what to say.
+     * [draft]: the addresses and the user the account had, for the form that comes next.
+     */
+    internal data class Reconnected(val renewed: Boolean, val signedOut: Boolean, val message: String, val draft: SignInDraft = SignInDraft.NONE)
 
     /**
      * "Reconnect" (the Services page, the API, the CLI): the account's session renewed now, as the
      * keep-alive does; when that cannot work the account is signed out, as its "Disconnect" does, so
      * its sign-in comes next. Offline nothing is signed out.
      */
-    suspend fun reconnect(env: Env, p: MusicProvider): Reconnected {
+    internal suspend fun reconnect(env: Env, p: MusicProvider): Reconnected {
         val k = KeepAlive.renewNow(env, p)
         val name = p.label(env)
         env.log("keepalive", "${p.id}: reconnect: " + when {
@@ -100,8 +103,9 @@ object SessionsKeepAlive {
             return Reconnected(true, false, "$name: session renewed, nothing else to do.")
         }
         if (!KeepAlive.needsSignIn(k)) return Reconnected(false, false, "$name: the service could not be reached, nothing changed. Try again later.")
+        val had = runCatching { SignInDraft.of(env, p) }.getOrDefault(SignInDraft.NONE)
         runCatching { p.disconnect(env) }
         env.keyValues(KV)[told(p.id)] = ""
-        return Reconnected(false, true, "$name: the session could not be renewed. Sign in again.")
+        return Reconnected(false, true, "$name: the session could not be renewed. Sign in again.", had)
     }
 }

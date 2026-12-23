@@ -5116,4 +5116,5 @@
     <string name="community_not_kept">Nada foi enviado: a chave que permite apagar o relato não pôde ser salva neste aparelho. O armazenamento está cheio?</string>
     <string name="login_no_https">%1$s não responde em https. Se o seu servidor só tem http, escreva http:// antes do endereço: seus dados de acesso então trafegam sem criptografia.</string>
     <string name="web_spotify_needs_premium_here">Sem o Premium, por enquanto não é possível conectar o Spotify no Desktop e no Docker.</string>
+    <string name="web_headers_again">Cabeçalhos extras que você tinha: %1$s. Os valores não ficam guardados aqui: digite-os de novo.</string>
 </resources>

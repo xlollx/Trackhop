@@ -122,6 +122,11 @@ class Web(
 ) {
     /** Jellyfin Quick Connect codes waiting for their approval (AccountsWeb.kt). */
     internal val quickConnects = QuickConnects()
+    internal val signInDrafts = SignInDrafts()
+
+    /** Back to [p]'s page with [error], its sign-in form filled in again with [draft] ([SignInDrafts]). */
+    internal fun signInAgain(ex: HttpExchange, p: MusicProvider, error: String, draft: SignInDraft) =
+        redirect(ex, "/connectors/${q(p.id)}?err=${q(error)}" + if (draft == SignInDraft.NONE) "" else "&again=${signInDrafts.put(p.id, draft)}")
 
     /** The AI assistants' sign-in (OAuth.kt); its client key lives at the data volume's root. */
     internal val oauth = OAuth(env, edition == Html.Edition.DESKTOP, sharedRoot ?: env.dataDir)
@@ -830,7 +835,7 @@ $removals"""
                 if (provider is CredentialsProvider) {
                     // The API key form (OpenSubsonic) posts mode=apikey: the key, no user or password.
                     val byKey = r.form["mode"] == "apikey" && provider.loginForm.offersApiKey
-                    (internalAddressProblem(r.form["url"]) ?: internalAddressProblem(r.form["url2"]))?.let { return redirect(r.ex, "$back?err=${q(it)}") }
+                    (internalAddressProblem(r.form["url"]) ?: internalAddressProblem(r.form["url2"]))?.let { return signInAgain(r.ex, provider, it, SignInDraft.of(r.form)) }
                     val result = runCatching {
                         runBlocking {
                             if (provider.loginForm.needsUrl && provider.offersSecondAddress)
@@ -839,7 +844,7 @@ $removals"""
                             else provider.login(env, r.form["url"].orEmpty(), r.form["user"].orEmpty(), r.form["secret"].orEmpty())
                         }
                     }
-                    result.exceptionOrNull()?.let { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
+                    result.exceptionOrNull()?.let { return signInAgain(r.ex, provider, it.message ?: it.javaClass.simpleName, SignInDraft.of(r.form)) }
                     env.log("auth", "${provider.id} connected")
                     return redirect(r.ex, "$back?ok=${q("Connected.")}")
                 }
@@ -921,7 +926,7 @@ $removals"""
                     // A sign-in in the service's own page: there at once. A pasted session or a password: its form, on the service's page.
                     provider !is CookieConnector && provider !is CredentialsProvider ->
                         runCatching { auth.begin(provider, r.ex.requestHeaders.getFirst("Host")) }.getOrNull()?.let { redirect(r.ex, it) } ?: redirect(r.ex, "$back?err=${q(done.message)}")
-                    else -> redirect(r.ex, "$back?err=${q(done.message)}")
+                    else -> signInAgain(r.ex, provider, done.message, done.draft)
                 }
             }
             // A personal server's second address, set or taken away on a connected account (2.2).
@@ -1117,23 +1122,25 @@ $removals"""
             p is CookieConnector -> body.append(cookieForm(p))
             p is CredentialsProvider -> {
                 val f = p.loginForm
+                // A sign-in that failed, or one that ended: the form as it was, without the secrets.
+                val again = signInDrafts.take(r.query["again"], p.id)
                 // Plex: "Sign in with Plex" first, the pasted token (and the address) below, for those who prefer it.
-                if (p is PlexProvider) body.append(plexSignInCard(p)).append("""<details class="card"><summary>${h(env.text("plex_token_instead"))}</summary>""")
+                if (p is PlexProvider) body.append(plexSignInCard(p)).append("""<details class="card"${if (again.url.isEmpty()) "" else " open"}><summary>${h(env.text("plex_token_instead"))}</summary>""")
                 body.append("""<form method="post" action="/connectors/${q(p.id)}/connect" class="card">""")
                 body.append("""<p class="muted">${h(env.text(f.hintName))}</p>""")
-                if (f.needsUrl) body.append("""<label>${h(env.text("login_url"))}</label><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" name="url" required>""")
-                if (f.needsUrl && p.offersSecondAddress) body.append(awayField())
-                if (f.needsUser) body.append("""<label>${h(env.text("login_user"))}</label><input type="text" name="user" autocomplete="off"${if (f.userOptional) "" else " required"}>""")
+                if (f.needsUrl) body.append("""<label>${h(env.text("login_url"))}</label><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="${h(again.url)}" name="url" required>""")
+                if (f.needsUrl && p.offersSecondAddress) body.append(awayField(again.away))
+                if (f.needsUser) body.append("""<label>${h(env.text("login_user"))}</label><input type="text" value="${h(again.user)}" name="user" autocomplete="off"${if (f.userOptional) "" else " required"}>""")
                 if (f.needsSecret) body.append(
                     """<label>${h(env.text(f.secretLabelName))}</label><input type="password" name="secret" autocomplete="new-password"${if (f.secretOptional) "" else " required"}>""",
                 )
-                if (f.needsUrl) body.append(headersField(p))
+                if (f.needsUrl) body.append(headersField(p, again = again))
                 body.append("""<p><button>${h(env.text("login_submit"))}</button></p></form>""")
                 if (p is PlexProvider) body.append("</details>")
                 // Jellyfin without a password (single sign-on): a code approved from a device already signed in.
-                if (p is JellyfinProvider && p.supportsQuickConnect) body.append(quickConnectForm(p))
+                if (p is JellyfinProvider && p.supportsQuickConnect) body.append(quickConnectForm(p, again))
                 // OpenSubsonic: an API key in place of the user and password.
-                if (f.offersApiKey) body.append(apiKeyForm(p))
+                if (f.offersApiKey) body.append(apiKeyForm(p, again))
             }
             p is OAuthProvider -> body.append(oauthSetup(p, r.ex.requestHeaders.getFirst("Host")))
             else -> body.append("""<div class="card muted">This service can't sign in from the server.</div>""")

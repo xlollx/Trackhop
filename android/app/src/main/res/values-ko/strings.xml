@@ -4952,4 +4952,5 @@
     <string name="community_not_kept">아무것도 보내지 않았어요. 보고서를 삭제하는 데 쓰는 키를 이 기기에 저장하지 못했어요. 저장 공간이 가득 찼나요?</string>
     <string name="login_no_https">%1$s이(가) https로 응답하지 않아요. 서버가 http만 지원한다면 주소 앞에 http://를 붙이세요. 이 경우 로그인 정보가 암호화되지 않은 채 전송돼요.</string>
     <string name="web_spotify_needs_premium_here">Premium이 없으면 지금은 Desktop과 Docker에서 Spotify를 연결할 수 없어요.</string>
+    <string name="web_headers_again">있던 추가 헤더: %1$s. 값은 여기에 보관되지 않으니 다시 입력하세요.</string>
 </resources>
