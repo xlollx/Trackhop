@@ -5,7 +5,7 @@
     python3 tools/validate.py plugins/x.json  # some files
 
 The JSON Schema (schema/manifest.schema.json) says most of it; this adds what a schema cannot:
-repeated keys, the host of every address (a domain, never an IP or a home-network name), the
+repeated keys, characters nobody sees in a text, the host of every address (a domain, never an IP or a home-network name), the
 wildcards of urlPatterns, the file name, ids used twice. The app runs the same rules
 (android/core/.../plugins/PluginManifest.kt) and both run tests/fixtures.
 
@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -68,6 +69,21 @@ def load_strict(text):
     if _depth(value) > MAX_DEPTH:
         raise ValueError('nested more than %d levels deep' % MAX_DEPTH)
     return value
+
+
+# Controls, format (direction marks, zero widths, tags), surrogates, line and paragraph separators.
+UNSAFE = {'Cc', 'Cf', 'Cs', 'Zl', 'Zp'}
+
+
+def unsafe_texts(value, where=''):
+    """The fields of [value] with a character of UNSAFE: the same rule as PluginManifests.unsafe in the app."""
+    if isinstance(value, dict):
+        return [p for k, v in value.items() for p in unsafe_texts(v, where + ('.' if where else '') + k)]
+    if isinstance(value, list):
+        return [p for i, v in enumerate(value) for p in unsafe_texts(v, '%s[%d]' % (where, i))]
+    if isinstance(value, str) and any(unicodedata.category(c) in UNSAFE for c in value):
+        return ['%s: control, invisible or direction characters are not allowed' % where]
+    return []
 
 
 def is_local(host):
@@ -177,6 +193,7 @@ def problems(text, file_name=None):
         out.append('%s: %s' % (where, err.message[:200]))
     if not isinstance(m, dict):
         return out or ['the manifest must be a JSON object']
+    out += unsafe_texts(m)
     for field in ('source', 'homepage'):
         p = https_problem(field, m.get(field))
         if p:

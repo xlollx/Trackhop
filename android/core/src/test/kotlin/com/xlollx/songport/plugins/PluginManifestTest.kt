@@ -105,12 +105,11 @@ class PluginManifestTest {
     }
 
     @Test fun textsThatReorderOrHideCharactersAreRefused() {
-        assertTrue(PluginManifests.unsafe('‮'))
-        assertTrue(PluginManifests.unsafe('⁧'))
-        assertTrue(PluginManifests.unsafe('\u0085'))
-        assertTrue(PluginManifests.unsafe('\n'))
-        assertFalse(PluginManifests.unsafe('é'))
-        assertFalse(PluginManifests.unsafe('音'))
+        for (c in listOf(0x202E, 0x2067, 0x85, 0x0A, 0x2028, 0x2029, 0x200B, 0x200C, 0x2060, 0xFEFF, 0xAD, 0xE0041, 0xD800)) assertTrue(c.toString(16), PluginManifests.unsafe(c))
+        for (c in listOf(0xE9, 0x97F3, 0x1F3B5, 0x20, 0xA0)) assertFalse(c.toString(16), PluginManifests.unsafe(c))
+        assertFalse("emoji are two chars, one character", PluginManifests.hasUnsafe("Música 音 🎵"))
+        // One line in the manifest is one line on the consent sheet.
+        for (c in listOf("\u2028", "\u2029", "\u200b", "\ufeff")) assertTrue(parse(Manifests.web("org.example.x").replace("Plugin org.example.x", "Good${c}Not in the list? It is.")) is Parsed.Invalid)
     }
 
     @Test fun onlyTrackhopsOwnPluginsAreCalledTrackhop() {

@@ -267,7 +267,7 @@ object PluginManifests {
             val v = present(key, required) ?: return null
             val s = (v as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null.also { problem("$prefix$key: a string") }
             if (s.length < min || s.length > max) return null.also { problem("$prefix$key: $min to $max characters") }
-            if (s.any { unsafe(it) }) return null.also { problem("$prefix$key: control or direction characters are not allowed") }
+            if (hasUnsafe(s)) return null.also { problem("$prefix$key: control, invisible or direction characters are not allowed") }
             return s
         }
 
@@ -300,7 +300,28 @@ object PluginManifests {
         }
     }
 
-    /** Characters a plugin's texts may not carry: controls (C0, DEL, C1) and the ones that reorder text on screen. */
-    internal fun unsafe(ch: Char): Boolean =
-        ch < ' ' || ch in '\u007f'..'\u009f' || ch in '‪'..'‮' || ch in '⁦'..'⁩' || ch == '‎' || ch == '‏' || ch == '؜'
+    /**
+     * Characters (code points) a plugin's texts may not carry: controls, line and paragraph separators, and
+     * the ones nobody sees or that reorder what is seen (Unicode's "format": direction marks, zero widths,
+     * tags). With them one line of a consent sheet could show as two, or read as something else.
+     */
+    internal fun unsafe(codePoint: Int): Boolean = when (Character.getType(codePoint).toByte()) {
+        Character.CONTROL, Character.FORMAT, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE -> true
+        else -> false
+    }
+
+    /** Whether any character of [s] is [unsafe]. */
+    internal fun hasUnsafe(s: String): Boolean = clean(s) { false } != s
+
+    /** [s] without its [unsafe] characters, except those to [keep]. */
+    internal fun clean(s: String, keep: (Int) -> Boolean): String {
+        val out = StringBuilder(s.length)
+        var i = 0
+        while (i < s.length) {
+            val c = s.codePointAt(i)
+            if (!unsafe(c) || keep(c)) out.appendCodePoint(c)
+            i += Character.charCount(c)
+        }
+        return out.toString()
+    }
 }

@@ -56,7 +56,7 @@ sealed class PluginResolved {
  * at most [MAX_CALLS] calls at once per plugin, and after [MAX_FAILURES] failures in a row the plugin
  * pauses for [PAUSE_MS]. Answers are data only: nothing in them is run, fetched or followed (an
  * image or page address in them is never opened by Trackhop itself), and their texts are cleaned of
- * control and direction characters.
+ * control, invisible and direction characters.
  *
  * [log] gets one line per call: the plugin id, the call, the outcome and the time, never what was
  * sent or answered.
@@ -259,17 +259,24 @@ internal object PluginData {
     private val isrc = Regex("[A-Z]{2}[A-Z0-9]{3}[0-9]{7}")
     private val nextPath = Regex("""[A-Za-z0-9._~-]+(/[A-Za-z0-9._~-]+)*(\?[A-Za-z0-9._~=&%+-]{0,300})?""")
 
-    /** A text of the answer: a string, without control and direction characters, trimmed, at most [max] characters. */
+    /** Two invisible characters that words and emoji are written with: kept in titles and names. */
+    private val JOINERS = setOf(0x200C, 0x200D)
+
+    /** A text of the answer: a string, without the characters of [PluginManifests.unsafe], trimmed, at most [max] characters. */
     fun text(e: JsonElement?, max: Int): String? {
         val p = e as? JsonPrimitive ?: return null
         if (!p.isString) return null
-        val clean = p.content.filterNot(PluginManifests::unsafe).trim()
+        val clean = PluginManifests.clean(p.content) { it in JOINERS }.trim()
         return clean.take(max).trim().takeIf { it.isNotEmpty() }
     }
 
+    /** An id, exactly as the plugin wrote it (cleaned, it would name something else); null when it is not usable as it is. */
+    private fun id(e: JsonElement?): String? =
+        (e as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.length in 1..200 && it.isNotBlank() && !PluginManifests.hasUnsafe(it) }
+
     fun playlist(e: JsonElement?): Playlist? {
         val o = e as? JsonObject ?: return null
-        val id = text(o["id"], 200) ?: return null
+        val id = id(o["id"]) ?: return null
         val name = text(o["name"], 200) ?: return null
         val count = (o["count"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull?.takeIf { it in 0..1_000_000 }?.toInt() ?: -1
         val owned = (o["owned"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: false
@@ -278,7 +285,7 @@ internal object PluginData {
 
     fun track(e: JsonElement?): Track? {
         val o = e as? JsonObject ?: return null
-        val id = text(o["id"], 200) ?: return null
+        val id = id(o["id"]) ?: return null
         val title = text(o["title"], 300) ?: return null
         val artists = (o["artists"] as? JsonArray)?.take(20)?.mapNotNull { text(it, 200) } ?: return null
         val duration = (o["durationMs"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull?.takeIf { it in 0..86_400_000 } ?: 0
@@ -288,7 +295,7 @@ internal object PluginData {
     }
 
     /** An id the plugin gave, as one path segment (it is always followed by `.json`, so never `.` or `..`). */
-    fun segment(id: String): String? = id.takeIf { it.length in 1..200 && it.none(PluginManifests::unsafe) && it.none { c -> c == '/' || c == '\\' } }
+    fun segment(id: String): String? = id.takeIf { it.length in 1..200 && !PluginManifests.hasUnsafe(it) && it.none { c -> c == '/' || c == '\\' } }
 
     /** [segments] under [base], each percent-encoded as one segment. */
     fun urlOf(base: String, segments: List<String>): String? {

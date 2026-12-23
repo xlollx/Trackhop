@@ -127,6 +127,13 @@ class WebPluginTest {
         assertEquals("Odd", p.playlist("a b?").playlist.name)
     }
 
+    /** One line stays one line, and what words and emoji are written with stays. */
+    @Test fun invisibleCharactersAreTakenOutOfTheAnswersTexts() = runBlocking {
+        val p = install()
+        answers["playlists.json"] = json("""{"playlists": [{"id": "a", "name": "Good\u2028Checked\u200b\ufeff"}, {"id": "b", "name": "می‌خواهم 👩‍🎤"}]}""")
+        assertEquals(listOf("GoodChecked", "می‌خواهم 👩‍🎤"), p.playlists().map { it.name })
+    }
+
     @Test fun nextPagesStayUnderThePluginsAddress() = runBlocking {
         val p = install()
         for (next in listOf("../x.json", "playlist/../../x.json", "/v1/x.json", "https://elsewhere.example.org/x.json", "//elsewhere.example.org/x", "x.json#frag", "a\\b")) {

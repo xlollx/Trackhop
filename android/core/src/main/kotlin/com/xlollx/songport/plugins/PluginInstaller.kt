@@ -178,7 +178,7 @@ class PluginInstaller(
          */
         fun selfHostedBase(address: String, path: String): String? {
             val t = address.trim()
-            if (t.isEmpty() || t.length > 500 || t.any { it.isWhitespace() || PluginManifests.unsafe(it) }) return null
+            if (t.isEmpty() || t.length > 500 || t.any { it.isWhitespace() } || PluginManifests.hasUnsafe(t)) return null
             val withScheme = if ("://" in t) t else {
                 val host = t.substringBefore('/').substringBefore(':')
                 (if (ServerAddresses.isLocal(host)) "http://" else "https://") + t
