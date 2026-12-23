@@ -8,7 +8,9 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.PlaylistLimits
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.Why
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.shared.SharedGroup
@@ -87,6 +89,9 @@ class MultiSyncWebTest {
         override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist { synchronized(lists) { lists[name] = ArrayList() }; return Playlist(name, name, 0) }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists.getOrPut(playlistId) { ArrayList() } += tracks }; synchronized(log) { log += "$serviceId+${tracks.size}" } }
         override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists[playlistId]?.removeAll { t -> tracks.any { it.id == t.id } } }; synchronized(log) { log += "$serviceId-${tracks.size}" } }
+        /** Lists it can't read back as the user changed them (likes it doesn't count). */
+        val uncounted = HashSet<String>()
+        override fun limits(ctx: Env, playlistId: String?) = if (playlistId in uncounted) PlaylistLimits(readBack = Why.LIKES_NOT_COUNTED) else PlaylistLimits.NONE
         fun song(n: Int) = catalogue.first { it.title == "Song $n" }
         fun titles(id: String) = synchronized(lists) { lists[id].orEmpty().map { it.title.removePrefix("Song ").toInt() }.sorted() }
     }
@@ -359,6 +364,20 @@ class MultiSyncWebTest {
         post("/multi/${g.id}/choice", "to=equal")
         assertEquals(setOf("gives"), ways().values.toSet())
         assertTrue(get("/").body().contains("3 playlists always equal"))
+    }
+
+    /** Likes a service doesn't count are offered apart, to receive only, with the rule's reason, and never made equal. */
+    @Test fun likesNotCountedAreNotOfferedAmongTheEquals() {
+        val g = createFromForm()
+        fd.lists["likes"] = ArrayList(); fd.uncounted += "likes"
+        val why = "these Liked songs can give or receive, not be kept equal"
+        val page = get("/multi/${g.id}/add?service=fd").body()
+        assertTrue(page, page.substringAfter("<optgroup label=\"Only receive\">").substringBefore("</optgroup>").contains("value=\"likes\""))
+        assertFalse(page, page.substringBefore("<optgroup").contains("value=\"likes\"")); assertTrue(page, page.contains(why))
+        val refused = post("/multi/${g.id}/add", "service=fd&playlist=likes&way=two_way").location()
+        assertTrue(refused, refused.contains("err=") && java.net.URLDecoder.decode(refused, "UTF-8").contains(why))
+        assertEquals(3, members().size)
+        assertTrue(post("/multi/${g.id}/add", "service=fd&playlist=likes&way=keep").location().contains("ok="))
     }
 
     /** An exact copy of a playlist that has songs is asked first on every way to it, as in the app; a new or empty one loses nothing. */

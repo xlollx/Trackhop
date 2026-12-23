@@ -716,13 +716,16 @@ private fun Web.multiAddPage(r: Web.Req, group: SharedGroup, instead: NwayEdit.I
     lists.exceptionOrNull()?.let { body.append("""<div class="card err">${h(service.label(env))}: ${h(it.message)}</div>""") }
     val taken = Nway.members(env.store.data.jobs, group.id).filter { it.playlist.provider == service.id }.mapNotNull { it.playlist.playlistId }.toSet()
     val fresh = service.canCreatePlaylists && !starts
-    val opts = lists.getOrDefault(emptyList()).filter { it.id !in taken }.joinToString("") { p ->
-        """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>"""
-    }
+    fun options(of: List<Playlist>) = of.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
+    val free = lists.getOrDefault(emptyList()).filter { it.id !in taken }
+    // On a service that can be equal, the lists that can't (Liked songs it doesn't count) stand apart, each with why.
+    val apart = if (starts || !equal || NwayEdit.Mode.TWO_WAY !in waysOf(service)) emptyMap() else free.mapNotNull { p -> roleOf(env, service, p).noEqual?.let { p to it.text(env, service.label(env)) } }.toMap()
+    val opts = options(free.filter { it !in apart }) + if (apart.isEmpty()) "" else """<optgroup label="${h(env.text("nway_only_receive"))}">${options(apart.keys.toList())}</optgroup>"""
+    val reasons = apart.entries.groupBy({ it.value }, { it.key.name }).entries.joinToString("") { (why, names) -> """<p class="muted"><b>${h(names.joinToString(", "))}</b>: ${h(why)}</p>""" }
     val hidden = if (instead == null) "" else """<input type="hidden" name="member" value="${h(instead.downId)}">"""
     body.append("""<form method="post" action="$back/${if (instead == null) "add" else "change"}" class="card"><input type="hidden" name="service" value="${h(service.id)}">$hidden
 <div class="who">${logo(service.id, 32)}<b>${h(service.label(env))}</b></div>
-<label for="nway-playlist">Playlist</label><select id="nway-playlist" name="playlist">${if (fresh) """<option value="">${h(env.text("nway_new_playlist_named", group.name))}</option>""" else ""}$opts</select>
+<label for="nway-playlist">Playlist</label><select id="nway-playlist" name="playlist">${if (fresh) """<option value="">${h(env.text("nway_new_playlist_named", group.name))}</option>""" else ""}$opts</select>$reasons
 ${if (instead == null) answers(service.id, null, if (equal && NwayEdit.Mode.TWO_WAY in waysOf(service)) NwayEdit.Mode.TWO_WAY else NwayEdit.Mode.KEEP) else ""}
 ${if (instead == null && equal) """<p class="muted">${h(env.text("nway_first_note", env.text("nway_first_time")))}</p>""" else ""}
 ${if (starts) "" else synologyField(service)}
