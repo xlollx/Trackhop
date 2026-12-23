@@ -15,11 +15,15 @@ import com.xlollx.songport.sync.SyncLog
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.isTransientNetwork
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -56,6 +60,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     fun isRunning(jobId: String) = jobId in SyncState.running.value
 
     /** Starts [job] now unless it is already running (checked and marked at once: posts come in parallel). */
+    @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
     @Synchronized
     fun start(job: SyncJob, scheduled: Boolean = false, confirmRemovals: Boolean = false) {
         if (isRunning(job.id)) return
@@ -66,13 +71,16 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         // start says so and offers Retry (RunMarks). A scheduled one comes back by its schedule; either
         // way a new run takes the place of an interruption said before.
         if (scheduled) env.marks.end(RunMarks.SYNC, job.id) else env.marks.begin(RunMarks.SYNC, job.id, job.name, "/syncs/${job.id}")
-        scope.launch {
+        // ATOMIC: a run stopped before a thread took it still goes through the finally (as Tasks.start).
+        scope.launch(start = CoroutineStart.ATOMIC) {
             var began = false
             try {
+                // Stopped already: nothing of it runs.
+                ensureActive()
                 slots.withPermit { began = true; ParallelRuns.noted(job) { run(job, scheduled, confirmRemovals && !scheduled) } }
             } finally {
-                // Cancelled while it waited for its turn (the person's engine stopped): not a restart's doing.
-                if (!began) env.marks.end(RunMarks.SYNC, job.id)
+                // Cancelled while it waited for its turn (the person's engine stopped): not a restart's doing, and it runs no more.
+                if (!began) { env.marks.end(RunMarks.SYNC, job.id); SyncState.finish(job.id) }
             }
         }
     }

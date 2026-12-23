@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -49,6 +50,8 @@ object Tasks {
         // way it never ran at all, and stayed "running" for ever.
         task.job = scope.launch(start = CoroutineStart.ATOMIC) {
             try {
+                // Stopped already: nothing of it runs.
+                ensureActive()
                 task.resultHtml = block(task)
             } catch (e: Throwable) {
                 // An Error too (out of memory): the task says it failed instead of running for ever.
