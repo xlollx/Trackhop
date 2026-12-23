@@ -7,8 +7,7 @@ i18n: soundiiz
 
 # Soundiiz'e ücretsiz ve açık kaynaklı bir alternatif
 
-[Soundiiz](https://soundiiz.com), çalma listelerini müzik servisleri arasında taşımak için bilinen bir web servisidir
-ve bu işi iyi yapar. Trackhop aynı aktarımı yapar ve asıl sonrası için tasarlanmıştır: **çalma listelerini zaman
+[Soundiiz](https://soundiiz.com), çalma listelerini müzik servisleri arasında taşımak için bir web servisidir. Trackhop aynı aktarımı yapar ve asıl sonrası için tasarlanmıştır: **çalma listelerini zaman
 içinde aynı tutmak**; zamanlanmış olarak, hesap ve abonelik olmadan, şarkı veya liste sınırı olmadan. Kendi
 telefonunuzda veya bilgisayarınızda çalışır, yani müzik hesaplarınız başkasına geçmez.
 
@@ -20,10 +19,10 @@ telefonunuzda veya bilgisayarınızda çalışır, yani müzik hesaplarınız ba
 | Çalma listelerini taşıma | Hepsi birden veya tek tek, şarkı sınırı yok | Ücretsiz planda tek tek ve şarkı sınırıyla; toplu aktarım ücretli |
 | Senkronize tutma | Her senkronizasyon, zamanlanmış (saatlikten haftalığa), eklemeler ve isterseniz kaldırmalar | Ücretsiz planda bir senkronizasyon; fazlası ücretli |
 | Hesap | Gerekmez | Bir Soundiiz hesabı |
-| Nerede çalışır | Android telefonunuzda, bilgisayarınızda ([Windows, macOS, Linux](desktop)) veya kendi sunucunuzda ([Docker](docker)) | Soundiiz'in sunucularında, tarayıcıda |
-| Girişlerinizi kim tutar | Yalnızca cihazınız, şifreli olarak | Servis |
+| Nerede çalışır | Android telefonunuzda, bilgisayarınızda ([Windows, macOS, Linux](desktop)) veya kendi sunucunuzda ([Docker](docker)) | Tarayıcıda veya iPhone ve Android uygulamalarında |
+| Girişlerinizi kim tutar | Yalnızca cihazınız, şifreli olarak | Servise her müzik hesabınıza erişim izni verirsiniz |
 | Kendi müzik sunucunuz | Navidrome ve diğer Subsonic sunucuları, Jellyfin, Plex | Onun listesinde de var: Navidrome ve diğer Subsonic sunucuları, Jellyfin, Emby, Plex |
-| Kaynak kodu | Açık (AGPL-3.0) | Kapalı |
+| Kaynak kodu | Açık (AGPL-3.0) | Sayfalarında belirtilmiyor |
 
 {% include rival-facts.html of="soundiiz" %}
 

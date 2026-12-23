@@ -7,7 +7,7 @@ i18n: tunemymusic
 
 # Un'alternativa gratuita e open source a TuneMyMusic
 
-[TuneMyMusic](https://www.tunemymusic.com) è un popolare servizio web per trasferire playlist da un
+[TuneMyMusic](https://www.tunemymusic.com) è un servizio web per trasferire playlist da un
 servizio musicale all'altro. Trackhop fa lo stesso trasferimento, ma non si ferma lì: **mantiene le
 playlist sincronizzate** secondo una pianificazione, gratuitamente, senza account e senza limiti di
 brani. Funziona sul tuo telefono o computer, così i tuoi account musicali restano nelle tue mani.
@@ -19,13 +19,10 @@ brani. Funziona sul tuo telefono o computer, così i tuoi account musicali resta
 | Prezzo | Gratis, tutto incluso | Gratuito per provare, con un limite di brani nella versione gratuita; trasferimenti illimitati con Premium |
 | Mantenimento delle playlist sincronizzate | A ogni sync, secondo una pianificazione (da ogni ora a ogni settimana), con aggiunte e, se vuoi, rimozioni | Sincronizzazione automatica con Premium |
 | Account | Nessuno | I tuoi servizi musicali, tramite il suo sito web |
-| Dove funziona | Sul tuo telefono Android, sul computer ([Windows, macOS, Linux](desktop)) o sul tuo server ([Docker](docker)) | Sui server di TuneMyMusic, nel browser |
-| Chi custodisce le credenziali dei tuoi account musicali | Solo il tuo dispositivo, in forma cifrata | Il servizio |
+| Dove funziona | Sul tuo telefono Android, sul computer ([Windows, macOS, Linux](desktop)) o sul tuo server ([Docker](docker)) | Nel browser |
+| Chi custodisce le credenziali dei tuoi account musicali | Solo il tuo dispositivo, in forma cifrata | Dai al servizio l'accesso a ogni account musicale |
 | Il tuo server musicale | Navidrome e altri server Subsonic, Jellyfin, Plex | Non è tra i servizi elencati |
-| Codice sorgente | Aperto (AGPL-3.0) | Chiuso |
-
-La colonna di TuneMyMusic riporta quanto indicato sul suo sito web a dicembre 2026; controlla lì i
-dettagli aggiornati.
+| Codice sorgente | Aperto (AGPL-3.0) | Non ne parla nelle sue pagine |
 
 {% include rival-facts.html of="tunemymusic" %}
 

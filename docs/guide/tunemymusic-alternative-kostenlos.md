@@ -7,7 +7,7 @@ i18n: tunemymusic
 
 # Eine kostenlose Open-Source-Alternative zu TuneMyMusic
 
-[TuneMyMusic](https://www.tunemymusic.com) ist ein beliebter Onlinedienst, um Playlists von einem
+[TuneMyMusic](https://www.tunemymusic.com) ist ein Onlinedienst, um Playlists von einem
 Musikdienst zu einem anderen zu übertragen. Trackhop übernimmt diese Übertragung ebenfalls und geht danach noch weiter: Es **hält die
 Playlists nach Zeitplan synchron** – kostenlos, ohne Konto und ohne Titel-Limit. Trackhop läuft auf deinem
 eigenen Smartphone oder Computer, sodass deine Musik-Konten bei dir bleiben.
@@ -19,13 +19,10 @@ eigenen Smartphone oder Computer, sodass deine Musik-Konten bei dir bleiben.
 | Preis | Kostenlos, alles inklusive | Kostenlos testbar, mit einem Limit für kostenlos übertragbare Titel; unbegrenzte Übertragungen mit Premium |
 | Playlists synchron halten | Bei jedem Sync nach Zeitplan (stündlich bis wöchentlich), hinzugefügte und auf Wunsch auch entfernte Titel | Auto-Sync mit Premium |
 | Konto | Keins | Deine Musikdienste, über die Website des Dienstes |
-| Wo es läuft | Auf deinem Android-Smartphone, deinem Computer ([Windows, macOS, Linux](desktop)) oder deinem eigenen Server ([Docker](docker)) | Auf den Servern von TuneMyMusic, im Browser |
-| Wer deine Zugangsdaten für Musikdienste verwahrt | Nur dein Gerät, verschlüsselt | Der Dienst |
+| Wo es läuft | Auf deinem Android-Smartphone, deinem Computer ([Windows, macOS, Linux](desktop)) oder deinem eigenen Server ([Docker](docker)) | Im Browser |
+| Wer deine Zugangsdaten für Musikdienste verwahrt | Nur dein Gerät, verschlüsselt | Du gibst dem Dienst Zugriff auf jedes Musikkonto |
 | Eigener Musikserver | Navidrome und andere Subsonic-Server, Jellyfin, Plex | Nicht unter den aufgeführten Diensten |
-| Quellcode | Offen (AGPL-3.0) | Geschlossen |
-
-Die Informationen zu TuneMyMusic stammen von dessen Website (Stand: Dezember 2026); aktuelle Details
-findest du dort.
+| Quellcode | Offen (AGPL-3.0) | Auf den Seiten des Dienstes nicht erwähnt |
 
 {% include rival-facts.html of="tunemymusic" %}
 

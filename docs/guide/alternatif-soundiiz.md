@@ -7,8 +7,8 @@ i18n: soundiiz
 
 # Alternatif Soundiiz gratis dan sumber terbuka
 
-[Soundiiz](https://soundiiz.com) adalah layanan web terkenal untuk memindahkan playlist antar
-layanan musik, dan menjalankannya dengan baik. Trackhop juga memindahkan playlist, tetapi dibuat
+[Soundiiz](https://soundiiz.com) adalah layanan web untuk memindahkan playlist antar
+layanan musik. Trackhop juga memindahkan playlist, tetapi dibuat
 untuk kebutuhan setelahnya: **menjaga playlist tetap sama dari waktu ke waktu**, sesuai jadwal,
 tanpa akun, tanpa langganan, dan tanpa batas jumlah lagu maupun playlist. Aplikasinya berjalan di
 ponsel atau komputer Anda sendiri, sehingga akun musik Anda tidak pernah diserahkan kepada pihak
@@ -22,13 +22,10 @@ ketiga.
 | Memindahkan playlist | Semua sekaligus atau satu per satu, tanpa batas jumlah lagu | Paket gratis: satu playlist dalam satu waktu, dengan batas jumlah lagu yang dapat dipilih; transfer beberapa playlist sekaligus hanya tersedia di paket berbayar |
 | Menjaga playlist tetap sinkron | Setiap sinkronisasi berjalan sesuai jadwal (per jam hingga mingguan), menangani penambahan dan, jika Anda mau, penghapusan | Satu sinkronisasi di paket gratis; lebih banyak di paket berbayar |
 | Akun | Tidak perlu akun | Akun Soundiiz |
-| Tempat menjalankannya | Di ponsel Android, komputer ([Windows, macOS, Linux](desktop)), atau server Anda sendiri ([Docker](docker)) | Di server Soundiiz, melalui browser |
-| Siapa yang menyimpan login akun musik Anda | Hanya perangkat Anda, dalam keadaan terenkripsi | Layanan tersebut |
+| Tempat menjalankannya | Di ponsel Android, komputer ([Windows, macOS, Linux](desktop)), atau server Anda sendiri ([Docker](docker)) | Di browser, atau di aplikasinya untuk iPhone dan Android |
+| Siapa yang menyimpan login akun musik Anda | Hanya perangkat Anda, dalam keadaan terenkripsi | Anda memberi layanan akses ke setiap akun musik |
 | Server musik Anda sendiri | Navidrome dan server Subsonic lainnya, Jellyfin, Plex | Juga ada dalam daftarnya: Navidrome dan server Subsonic lainnya, Jellyfin, Emby, Plex |
-| Kode sumber | Terbuka (AGPL-3.0) | Tertutup |
-
-Kolom Soundiiz mengikuti halaman harga resminya per Dezember 2026; lihat halaman tersebut untuk
-detail terbaru.
+| Kode sumber | Terbuka (AGPL-3.0) | Tidak disebutkan di halamannya |
 
 {% include rival-facts.html of="soundiiz" %}
 

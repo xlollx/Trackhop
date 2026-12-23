@@ -7,8 +7,8 @@ i18n: soundiiz
 
 # Eine kostenlose Open-Source-Alternative zu Soundiiz
 
-[Soundiiz](https://soundiiz.com) ist ein bekannter Webdienst zum Übertragen von Playlists zwischen
-Musikdiensten und macht seine Sache gut. Trackhop übernimmt dieselbe Übertragung und ist für das
+[Soundiiz](https://soundiiz.com) ist ein Webdienst zum Übertragen von Playlists zwischen
+Musikdiensten. Trackhop übernimmt dieselbe Übertragung und ist für das
 gemacht, was danach kommt: **Playlists dauerhaft identisch zu halten**, nach Zeitplan, ohne Konto,
 ohne Abo und ohne Begrenzung der Titel oder Playlists. Die App läuft auf deinem eigenen Handy oder
 Computer, sodass deine Zugänge zu den Musikdiensten niemals an Dritte weitergegeben werden.
@@ -21,13 +21,10 @@ Computer, sodass deine Zugänge zu den Musikdiensten niemals an Dritte weitergeg
 | Playlists übertragen | Alle auf einmal oder einzeln, ohne Titellimit | Kostenloser Tarif: jeweils eine Playlist, mit begrenzter Anzahl auswählbarer Titel; Sammelübertragungen sind kostenpflichtig |
 | Playlists synchron halten | Bei jedem Sync nach Zeitplan (stündlich bis wöchentlich) werden neue Titel und auf Wunsch auch Entfernungen übernommen | Ein Sync im kostenlosen Tarif; mehr in den kostenpflichtigen Tarifen |
 | Konto | Keins | Ein Soundiiz-Konto |
-| Wo es läuft | Auf deinem Android-Handy, deinem Computer ([Windows, macOS, Linux](desktop)) oder deinem eigenen Server ([Docker](docker)) | Auf den Servern von Soundiiz, im Browser |
-| Wer deine Zugangsdaten für die Musikdienste hat | Nur dein Gerät, verschlüsselt | Der Dienst |
+| Wo es läuft | Auf deinem Android-Handy, deinem Computer ([Windows, macOS, Linux](desktop)) oder deinem eigenen Server ([Docker](docker)) | Im Browser oder in den Apps für iPhone und Android |
+| Wer deine Zugangsdaten für die Musikdienste hat | Nur dein Gerät, verschlüsselt | Du gibst dem Dienst Zugriff auf jedes Musikkonto |
 | Dein eigener Musikserver | Navidrome und andere Subsonic-Server, Jellyfin, Plex | Auch auf der Liste: Navidrome und andere Subsonic-Server, Jellyfin, Emby, Plex |
-| Quellcode | Offen (AGPL-3.0) | Geschlossen |
-
-Die Spalte zu Soundiiz basiert auf dessen Preisseite, Stand Dezember 2026. Die aktuellen Details
-findest du dort.
+| Quellcode | Offen (AGPL-3.0) | Auf den Seiten des Dienstes nicht erwähnt |
 
 {% include rival-facts.html of="soundiiz" %}
 

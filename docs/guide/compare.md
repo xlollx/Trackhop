@@ -12,13 +12,13 @@ side by side.
 
 | | Trackhop | Soundiiz | TuneMyMusic | FreeYourMusic | SongShift |
 |---|---|---|---|---|---|
-| Where it runs | Your Android phone, your computer or your own server | Their servers, in the browser | Their servers, in the browser | An app on your devices | An iPhone and iPad app |
+| Where it runs | Your Android phone, your computer or your own server | In the browser, or its iPhone and Android apps | In the browser | An app on your devices | An iPhone and iPad app |
 | Account | None | A Soundiiz account | Your music services, through its website | A FreeYourMusic account | See its site |
 | Moving playlists for free | All of them, no track limit | One at a time, with a cap on tracks | A limit on free tracks | A limited free tier | See its site |
 | Keeping playlists in sync | Free, on a schedule, removals too if you want | One sync on the free plan, more when paid | In Premium | On paid plans | See its site |
-| Who holds your music logins | Only your device, encrypted | The service | The service | The service | See its site |
+| Who holds your music logins | Only your device, encrypted | You give the service access | You give the service access | The service | See its site |
 | Your own music server (Navidrome, Jellyfin, Plex) | Yes | Yes, on its list | Not among its services | No | See its site |
-| Source code | Open (AGPL-3.0) | Closed | Closed | Closed | Closed |
+| Source code | Open (AGPL-3.0) | Not mentioned on its pages | Not mentioned on its pages | Closed | Closed |
 
 The Soundiiz and TuneMyMusic columns were checked on their own pages on 23 December 2026 (the figures are in
 [Soundiiz](soundiiz-alternative#soundiiz-facts) and [TuneMyMusic](tunemymusic-alternative#tunemymusic-facts)); the other
@@ -26,7 +26,7 @@ two follow each service's pages as they were when these pages were written. Chec
 
 ## Which one when
 
-- **A one-off move from a browser, nothing to install**: Soundiiz or TuneMyMusic do it well.
+- **A one-off move from a browser, nothing to install**: Soundiiz or TuneMyMusic.
 - **On an iPhone only**: SongShift is made for it; Trackhop has no App Store app (its
   [server page works on iPhone](iphone)).
 - **Two services for good, kept identical by themselves**: Trackhop, with scheduled syncs at no

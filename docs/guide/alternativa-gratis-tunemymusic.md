@@ -7,7 +7,7 @@ i18n: tunemymusic
 
 # Una alternativa gratuita y de código abierto a TuneMyMusic
 
-[TuneMyMusic](https://www.tunemymusic.com) es un popular servicio web para transferir playlists de un
+[TuneMyMusic](https://www.tunemymusic.com) es un servicio web para transferir playlists de un
 servicio de música a otro. Trackhop hace la misma transferencia y además va un paso más allá: **mantiene las
 playlists sincronizadas** según un horario, gratis, sin cuenta y sin límite de canciones. Funciona en tu
 propio teléfono u ordenador, así que tus cuentas de música se quedan contigo.
@@ -19,13 +19,10 @@ propio teléfono u ordenador, así que tus cuentas de música se quedan contigo.
 | Precio | Gratis, con todo incluido | Prueba gratis, con un límite de canciones gratuitas; transferencias ilimitadas en Premium |
 | Mantenimiento de las playlists sincronizadas | En cada sincronización, según un horario (de cada hora a cada semana), se añaden canciones y, si quieres, también se eliminan | Sincronización automática en Premium |
 | Cuenta | Ninguna | Tus servicios de música, a través de su sitio web |
-| Dónde funciona | En tu teléfono Android, tu ordenador ([Windows, macOS, Linux](desktop)) o tu propio servidor ([Docker](docker)) | En los servidores de TuneMyMusic, desde el navegador |
-| Quién guarda tus accesos a los servicios de música | Solo tu dispositivo, cifrados | El servicio |
+| Dónde funciona | En tu teléfono Android, tu ordenador ([Windows, macOS, Linux](desktop)) o tu propio servidor ([Docker](docker)) | En el navegador |
+| Quién guarda tus accesos a los servicios de música | Solo tu dispositivo, cifrados | Das al servicio acceso a cada cuenta de música |
 | Tu propio servidor de música | Navidrome y otros servidores Subsonic, Jellyfin, Plex | No figura entre los servicios disponibles |
-| Código fuente | Abierto (AGPL-3.0) | Cerrado |
-
-La columna de TuneMyMusic refleja la información de su propio sitio web a diciembre de 2026; consúltalo allí
-para ver los datos actuales.
+| Código fuente | Abierto (AGPL-3.0) | No se menciona en sus páginas |
 
 {% include rival-facts.html of="tunemymusic" %}
 

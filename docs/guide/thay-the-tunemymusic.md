@@ -7,7 +7,7 @@ i18n: tunemymusic
 
 # Giải pháp thay thế TuneMyMusic miễn phí, mã nguồn mở
 
-[TuneMyMusic](https://www.tunemymusic.com) là một dịch vụ web phổ biến để chuyển danh sách phát từ
+[TuneMyMusic](https://www.tunemymusic.com) là một dịch vụ web để chuyển danh sách phát từ
 dịch vụ nhạc này sang dịch vụ khác. Trackhop cũng thực hiện việc chuyển như vậy, rồi còn làm thêm: **duy trì
 đồng bộ các danh sách phát** theo lịch, miễn phí, không cần tài khoản và không giới hạn số bài hát. Ứng dụng chạy trên
 chính điện thoại hoặc máy tính của bạn, nên tài khoản nhạc của bạn vẫn luôn thuộc về bạn.
@@ -19,13 +19,10 @@ chính điện thoại hoặc máy tính của bạn, nên tài khoản nhạc c
 | Giá | Miễn phí, đầy đủ mọi tính năng | Dùng thử miễn phí, có giới hạn số bài hát miễn phí; chuyển không giới hạn ở Premium |
 | Duy trì đồng bộ danh sách phát | Mỗi lần đồng bộ, theo lịch (hằng giờ đến hằng tuần), thêm bài hát và, nếu muốn, xóa bài hát | Tự động đồng bộ ở Premium |
 | Tài khoản | Không cần | Các dịch vụ nhạc của bạn, qua trang web của dịch vụ này |
-| Nơi chạy | Trên điện thoại Android, máy tính ([Windows, macOS, Linux](desktop)) hoặc máy chủ riêng của bạn ([Docker](docker)) | Trên máy chủ của TuneMyMusic, trong trình duyệt |
-| Ai lưu thông tin đăng nhập vào tài khoản nhạc của bạn | Chỉ thiết bị của bạn, có mã hóa | Dịch vụ |
+| Nơi chạy | Trên điện thoại Android, máy tính ([Windows, macOS, Linux](desktop)) hoặc máy chủ riêng của bạn ([Docker](docker)) | Trong trình duyệt |
+| Ai lưu thông tin đăng nhập vào tài khoản nhạc của bạn | Chỉ thiết bị của bạn, có mã hóa | Bạn cấp cho dịch vụ quyền truy cập từng tài khoản nhạc |
 | Máy chủ nhạc riêng | Navidrome và các máy chủ Subsonic khác, Jellyfin, Plex | Không nằm trong danh sách các dịch vụ được hỗ trợ |
-| Mã nguồn | Mở (AGPL-3.0) | Đóng |
-
-Cột của TuneMyMusic được lập theo trang web của dịch vụ này, tính đến tháng 12 năm 2026; hãy kiểm tra trang đó để biết
-thông tin mới nhất.
+| Mã nguồn | Mở (AGPL-3.0) | Không được nhắc đến trên các trang của dịch vụ |
 
 {% include rival-facts.html of="tunemymusic" %}
 

@@ -7,7 +7,7 @@ i18n: tunemymusic
 
 # 免费开源的 TuneMyMusic 替代方案
 
-[TuneMyMusic](https://www.tunemymusic.com) 是一项流行的在线服务，可将歌单从一个音乐服务转移到另一个。
+[TuneMyMusic](https://www.tunemymusic.com) 是一项在线服务，可将歌单从一个音乐服务转移到另一个。
 Trackhop 同样能完成这种转移，还能在此之后按计划**让歌单保持同步**；完全免费，无需账号，也不限曲目数量。
 它运行在你自己的手机或电脑上，因此你的音乐账号始终由你掌握。
 
@@ -18,12 +18,10 @@ Trackhop 同样能完成这种转移，还能在此之后按计划**让歌单保
 | 价格 | 免费，包含全部功能 | 可免费试用，免费版有曲目数量限制；Premium 可无限量转移 |
 | 歌单保持同步 | 按计划同步（每小时到每周），包括新增内容，还可根据需要同步移除内容 | Premium 提供自动同步 |
 | 账号 | 无需账号 | 通过其网站连接你的音乐服务 |
-| 运行位置 | 你的 Android 手机、电脑（[Windows、macOS、Linux](desktop)）或自己的服务器（[Docker](docker)） | 在 TuneMyMusic 的服务器上，通过浏览器运行 |
-| 谁保存你的音乐账号登录信息 | 仅你的设备，且经过加密 | 该服务 |
+| 运行位置 | 你的 Android 手机、电脑（[Windows、macOS、Linux](desktop)）或自己的服务器（[Docker](docker)） | 浏览器 |
+| 谁保存你的音乐账号登录信息 | 仅你的设备，且经过加密 | 你授权该服务访问每个音乐账号 |
 | 自己的音乐服务器 | Navidrome 和其他 Subsonic 服务器、Jellyfin、Plex | 不在其列出的支持服务中 |
-| 源代码 | 开放（AGPL-3.0） | 闭源 |
-
-TuneMyMusic 一栏依据其官网截至 2026 年 12 月的信息整理；最新详情请查看其官网。
+| 源代码 | 开放（AGPL-3.0） | 其页面未提及 |
 
 {% include rival-facts.html of="tunemymusic" %}
 

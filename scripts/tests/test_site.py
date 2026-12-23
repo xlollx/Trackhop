@@ -106,6 +106,16 @@ class Site(unittest.TestCase):
                 same[text(p)].append(u)
             self.none(us for t, us in same.items() if len(us) > 1 or not t)
 
+    def test_what_is_said_of_another_service_is_dated_and_has_its_sources(self):
+        bad = []
+        for key, host in (("soundiiz", "soundiiz.com"), ("tunemymusic", "www.tunemymusic.com")):
+            for lang, page in self.pages[f"/guide/{key}-alternative"].alternates.items():
+                t = open(SITE + page[len(HOST):] + ".html", encoding="utf-8").read()
+                facts = t[t.find(f'id="{key}-facts"'):] if f'id="{key}-facts"' in t else ""
+                if not re.search("23", facts[:200]) or f"https://{host}" not in facts:
+                    bad.append(f"{lang} {page}")
+        self.none(bad)
+
     def test_two_pages_on_the_same_thing_lead_to_each_other(self):
         pairs = [("fix-greyed-out-songs", "unplayable-tracks"), ("soundcloud", "soundcloud-to-spotify"), ("free-playlist-sync", "sync-playlists"),
                  ("sync-playlists", "two-way-sync"), ("docker", "playlist-sync-nas"), ("docker", "self-hosted-playlist-sync"),

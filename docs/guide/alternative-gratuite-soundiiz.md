@@ -7,8 +7,8 @@ i18n: soundiiz
 
 # Une alternative gratuite et open source à Soundiiz
 
-[Soundiiz](https://soundiiz.com) est un service web bien connu pour transférer des playlists entre
-services de musique, et il le fait bien. Trackhop effectue le même transfert et est conçu pour ce
+[Soundiiz](https://soundiiz.com) est un service web pour transférer des playlists entre
+services de musique. Trackhop effectue le même transfert et est conçu pour ce
 qui vient ensuite : **conserver des playlists identiques au fil du temps**, à la fréquence choisie,
 sans compte, sans abonnement et sans limite de titres ou de playlists. Il fonctionne sur votre
 propre téléphone ou ordinateur : vos comptes de musique ne sont donc jamais confiés à un tiers.
@@ -21,13 +21,10 @@ propre téléphone ou ordinateur : vos comptes de musique ne sont donc jamais co
 | Transfert de playlists | Toutes en même temps ou une par une, sans limite de titres | Offre gratuite : une playlist à la fois, avec un nombre limité de titres sélectionnables ; les transferts par lot sont payants |
 | Synchronisation des playlists | À chaque synchronisation, à la fréquence choisie (de toutes les heures à toutes les semaines), les ajouts et, si vous le souhaitez, les retraits | Une synchronisation dans l’offre gratuite ; davantage dans les offres payantes |
 | Compte | Aucun | Un compte Soundiiz |
-| Où il fonctionne | Sur votre téléphone Android, votre ordinateur ([Windows, macOS, Linux](desktop)) ou votre propre serveur ([Docker](docker)) | Sur les serveurs de Soundiiz, dans le navigateur |
-| Qui détient vos identifiants de connexion | Uniquement votre appareil, sous forme chiffrée | Le service |
+| Où il fonctionne | Sur votre téléphone Android, votre ordinateur ([Windows, macOS, Linux](desktop)) ou votre propre serveur ([Docker](docker)) | Dans le navigateur, ou dans ses apps pour iPhone et Android |
+| Qui détient vos identifiants de connexion | Uniquement votre appareil, sous forme chiffrée | Vous donnez au service l’accès à chaque compte de musique |
 | Votre propre serveur de musique | Navidrome et autres serveurs Subsonic, Jellyfin, Plex | Aussi dans sa liste : Navidrome et autres serveurs Subsonic, Jellyfin, Emby, Plex |
-| Code source | Ouvert (AGPL-3.0) | Fermé |
-
-La colonne Soundiiz reprend les informations de sa page tarifaire en décembre 2026 ; consultez cette
-page pour connaître les conditions actuelles.
+| Code source | Ouvert (AGPL-3.0) | Ses pages n’en parlent pas |
 
 {% include rival-facts.html of="soundiiz" %}
 

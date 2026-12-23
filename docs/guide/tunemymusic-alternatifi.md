@@ -8,7 +8,7 @@ i18n: tunemymusic
 # Ücretsiz ve açık kaynaklı bir TuneMyMusic alternatifi
 
 [TuneMyMusic](https://www.tunemymusic.com), çalma listelerini bir müzik servisinden diğerine taşımak için
-kullanılan popüler bir web servisidir. Trackhop da aynı aktarımı yapar, ancak bununla kalmaz:
+kullanılan bir web servisidir. Trackhop da aynı aktarımı yapar, ancak bununla kalmaz:
 **çalma listelerini belirlediğiniz zamanlamayla senkronize tutar**; üstelik ücretsizdir, hesap gerektirmez ve
 parça sınırı yoktur. Kendi telefonunuzda veya bilgisayarınızda çalıştığı için müzik hesaplarınız sizin
 kontrolünüzde kalır.
@@ -20,13 +20,10 @@ kontrolünüzde kalır.
 | Fiyat | Tamamen ücretsiz, tüm özellikler dahil | Denemesi ücretsiz; ücretsiz aktarımda parça sınırı var, Premium'da sınırsız aktarım |
 | Çalma listelerini senkronize tutma | Zamanlanmış her senkronizasyonda (saatlikten haftalığa kadar), eklemeler ve dilerseniz kaldırmalar | Premium'da otomatik senkronizasyon |
 | Hesap | Gerekmez | Müzik servislerinizin hesapları, kendi sitesi üzerinden |
-| Nerede çalışır | Android telefonunuzda, bilgisayarınızda ([Windows, macOS, Linux](desktop)) veya kendi sunucunuzda ([Docker](docker)) | TuneMyMusic'in sunucularında, tarayıcı üzerinden |
-| Müzik hesaplarınızın giriş bilgilerini kim saklar | Yalnızca cihazınız, şifreli olarak | Servisin kendisi |
+| Nerede çalışır | Android telefonunuzda, bilgisayarınızda ([Windows, macOS, Linux](desktop)) veya kendi sunucunuzda ([Docker](docker)) | Tarayıcıda |
+| Müzik hesaplarınızın giriş bilgilerini kim saklar | Yalnızca cihazınız, şifreli olarak | Servise her müzik hesabınıza erişim izni verirsiniz |
 | Kendi müzik sunucunuz | Navidrome ve diğer Subsonic sunucuları, Jellyfin, Plex | Listelediği servisler arasında yok |
-| Kaynak kodu | Açık (AGPL-3.0) | Kapalı |
-
-TuneMyMusic sütunundaki bilgiler, Aralık 2026 itibarıyla kendi web sitesindeki bilgilere dayanır; güncel
-ayrıntılar için sitesini kontrol edin.
+| Kaynak kodu | Açık (AGPL-3.0) | Sayfalarında belirtilmiyor |
 
 {% include rival-facts.html of="tunemymusic" %}
 
