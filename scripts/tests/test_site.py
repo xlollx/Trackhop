@@ -110,7 +110,8 @@ class Site(unittest.TestCase):
         bad = []
         for key, host in (("soundiiz", "soundiiz.com"), ("tunemymusic", "www.tunemymusic.com")):
             for lang, page in self.pages[f"/guide/{key}-alternative"].alternates.items():
-                t = open(SITE + page[len(HOST):] + ".html", encoding="utf-8").read()
+                with open(SITE + page[len(HOST):] + ".html", encoding="utf-8") as f:
+                    t = f.read()
                 facts = t[t.find(f'id="{key}-facts"'):] if f'id="{key}-facts"' in t else ""
                 if not re.search("23", facts[:200]) or f"https://{host}" not in facts:
                     bad.append(f"{lang} {page}")
