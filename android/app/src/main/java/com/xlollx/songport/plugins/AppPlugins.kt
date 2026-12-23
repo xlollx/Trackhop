@@ -39,6 +39,17 @@ object AppPlugins {
 
     fun catalog(ctx: Context): PluginCatalog = PluginCatalog(registryDir(ctx), policy.channel, policy.platform, policy.appVersion)
 
+    /**
+     * The plugin list, asked again when its copy is a day old ([force]: now), and what is installed brought in
+     * line with it: a plugin taken out of it stops, an update applies or waits. The daily work does it too
+     * (Scheduler.applyPluginList), so nobody has to open the screen for a plugin to be stopped.
+     */
+    suspend fun refreshList(ctx: Context, force: Boolean = false, catalog: PluginCatalog = catalog(ctx)): PluginCatalog.Snapshot {
+        val s = catalog.refresh(force)
+        store(ctx).reconcile(s).forEach { AndroidEnv.of(ctx.applicationContext).log("Plugins", "$it: changed by the plugin list") }
+        return s
+    }
+
     fun installer(): PluginInstaller = PluginInstaller(policy)
 
     /** At the app's start: a sync can read from the installed web plugins. Nothing is read or made until one asks, and none asks while they are switched off. */

@@ -85,9 +85,7 @@ fun PluginsDialog(onClose: () -> Unit) {
     fun refresh(force: Boolean) = scope.launch {
         busy = true
         if (!force) snapshot = withContext(Dispatchers.IO) { catalog.cached() }
-        val s = withContext(Dispatchers.IO) { catalog.refresh(force) }
-        snapshot = s
-        withContext(Dispatchers.IO) { store.reconcile(s) }
+        snapshot = withContext(Dispatchers.IO) { AppPlugins.refreshList(ctx, force, catalog) }
         version++
         busy = false
     }
@@ -95,7 +93,7 @@ fun PluginsDialog(onClose: () -> Unit) {
 
     // Changes to what is installed: off the main thread, then the list is read again.
     fun change(block: () -> Unit) = scope.launch {
-        withContext(Dispatchers.IO) { runCatching(block) }
+        withContext(Dispatchers.IO) { runCatching(block); com.xlollx.songport.sync.Scheduler.applyPluginList(ctx) }
         version++
     }
 
@@ -192,7 +190,7 @@ fun PluginsDialog(onClose: () -> Unit) {
     consent?.let { c ->
         ConsentDialog(c, onDismiss = { consent = null }) { granted, key ->
             scope.launch {
-                val done = withContext(Dispatchers.IO) { runCatching { store.install(c, granted, key) }.isSuccess }
+                val done = withContext(Dispatchers.IO) { runCatching { store.install(c, granted, key) }.isSuccess.also { com.xlollx.songport.sync.Scheduler.applyPluginList(ctx) } }
                 if (done) { consent = null; address = ""; message = null } else { consent = null; message = ctx.getString(R.string.plugins24_err_install) }
                 version++
             }

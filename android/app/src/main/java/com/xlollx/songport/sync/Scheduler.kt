@@ -281,12 +281,22 @@ class ArtistAlertsWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
     }
 }
 
+/** The daily look at the list of web plugins, while one is installed: one taken out of it stops without the app being opened. */
+class PluginListWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        if (!com.xlollx.songport.plugins.PluginsSwitch.shown) return Result.success()
+        val s = com.xlollx.songport.plugins.AppPlugins.refreshList(applicationContext)
+        return if (s.problem == com.xlollx.songport.plugins.RegistryProblem.OFFLINE && runAttemptCount < 3) Result.retry() else Result.success()
+    }
+}
+
 object Scheduler {
     /** The unique periodic work of a sync (the UI tests read its state). */
     internal fun name(jobId: String) = "sync-$jobId"
     private const val BACKUP_WORK = "backup-export"
     private const val UNPLAYABLE_WORK = "unplayable-check"
     private const val UPDATE_WORK = "app-update-check"
+    private const val PLUGIN_LIST_WORK = "plugin-list"
     private const val ALERTS_WORK = "artist-alerts"
     private const val ALERTS_MORE_WORK = "artist-alerts-more"
     private const val KEEP_ALIVE_WORK = "session-keep-alive"
@@ -358,6 +368,25 @@ object Scheduler {
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
         wm.enqueueUniquePeriodicWork(UPDATE_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    /** Null while plugins are switched off: then there is no work to start nor to stop. */
+    internal fun pluginListWanted(ctx: Context): Boolean? =
+        if (!com.xlollx.songport.plugins.PluginsSwitch.shown) null else com.xlollx.songport.plugins.AppPlugins.store(ctx).all().isNotEmpty()
+
+    /** The daily look at the plugin list ([PluginListWorker]) while a web plugin is installed; nothing at all while plugins are switched off. */
+    fun applyPluginList(ctx: Context) {
+        val wanted = pluginListWanted(ctx) ?: return
+        val wm = WorkManager.getInstance(ctx)
+        if (!wanted) {
+            wm.cancelUniqueWork(PLUGIN_LIST_WORK)
+            return
+        }
+        val req = PeriodicWorkRequestBuilder<PluginListWorker>(1, TimeUnit.DAYS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
+            .build()
+        wm.enqueueUniquePeriodicWork(PLUGIN_LIST_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
     /** Allinea il controllo settimanale dei brani non riproducibili alle impostazioni. */
@@ -473,6 +502,7 @@ object Scheduler {
         applyBackup(ctx)
         applyUnplayable(ctx)
         applyUpdateCheck(ctx)
+        applyPluginList(ctx)
         applyArtistAlerts(ctx)
         applyKeepAlive(ctx)
         // At every start of the process, in the background too: the radio's alarm armed, no listening started from here.
