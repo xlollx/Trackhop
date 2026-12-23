@@ -321,6 +321,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
 
     /** One turn of the minute at [now]. Each sync and each other entry by itself: one that throws does not keep the others from starting. */
     internal suspend fun tick(now: Long, beginGroup: (SharedGroup) -> Unit = { startGroup(it, scheduled = true) }, begin: (SyncJob) -> Unit = { start(it, scheduled = true) }) {
+        // Timed syncs that never ran, saved by a version that did not note since when their time counts: from here on.
+        guarded("first times") { env.store.armTimed() }
         guarded("syncs") {
             // The syncs of a multi sync run with their group, below.
             val grouped = Nway.memberJobIds(env.store.data)
