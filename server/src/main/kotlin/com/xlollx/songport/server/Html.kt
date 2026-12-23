@@ -367,7 +367,7 @@ table.viz-table thead th{font-size:12px;color:var(--ink-3);font-weight:600}
 .route{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 8px}.route>span{display:inline-flex;align-items:center;gap:6px}.arrow{color:var(--accent);font-weight:700}
 .nway-choice{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:16px 0 8px}
 .nway-choice>*{flex:1;min-width:0;padding:11px 14px;text-align:center;font-weight:600;font-size:14px;line-height:1.3;color:var(--ink);text-decoration:none;display:flex;gap:6px;align-items:center;justify-content:center}
-.nway-choice>*+*{border-left:1px solid var(--line)}.nway-choice .on{background:var(--accent-2);color:var(--accent-2-ink)}.nway-choice a:hover{background:var(--surface-2)}.nway-choice a:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.nway-choice>*+*{border-left:1px solid var(--line)}.nway-choice .on{background:var(--accent);color:var(--accent-ink)}.nway-choice a:hover{background:var(--surface-2)}.nway-choice a:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
 .nway-block.edge{box-shadow:inset 4px 0 0 var(--accent)}.nway-block>h3{margin-bottom:6px}
 .nway-row{padding:10px 0;border-top:1px solid var(--line)}.nway-block>h3+.nway-row{border-top:0}
 .nway-row>.button,.nway-row>form,.nway-row>details{margin:8px 0 0 44px}
