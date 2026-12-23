@@ -273,6 +273,12 @@ class RulesSyncTest {
         // A week later they were there before the days asked for, for sure.
         one.lists["p"]!! += t(500)
         assertEquals(1 to 0, evaluated(now + 9 * day).result.let { it.tracks.size to it.unjudged.size })
+        // Nearly emptied for weeks, and all of it back.
+        val all = one.lists["p"]!!.toList()
+        one.lists["p"] = all.take(5).toMutableList()
+        assertEquals(0, evaluated(now + 20 * day).result.tracks.size)
+        one.lists["p"] = all.toMutableList()
+        assertEquals(0 to 196, evaluated(now + 40 * day).result.let { it.tracks.size to it.unjudged.size })
     }
 
     /** "The last 120 days" with 90 days of versions, or none: the first dates are kept on their own, and until they are old enough it is said. */

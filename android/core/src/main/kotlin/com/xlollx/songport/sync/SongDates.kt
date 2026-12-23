@@ -57,12 +57,12 @@ internal object SongDates {
         // The same song twice, under two ids: the first date of either.
         val byName = book.songs.filter { it.name.isNotEmpty() }.groupBy { it.name }.mapValues { (_, l) -> l.minBy { s -> kotlin.math.abs(s.at) } }
         val known = listed.associateWith { byId[it.id] ?: byName[name(it)] }
-        val new = known.count { it.value == null }
-        val flood = new > maxOf(FEW, book.songs.count { it.gone == 0L })
+        /** Never seen, or gone for so long that it was added again. */
+        fun new(was: Seen?) = was == null || (was.gone != 0L && now - was.gone > BACK_MS)
+        val flood = known.count { new(it.value) } > maxOf(FEW, book.songs.count { it.gone == 0L })
         val out = LinkedHashMap<String, Seen>()
         for ((t, was) in known) out[t.id] = when {
-            was == null -> Seen(t.id, name(t), if (flood) -now else now)
-            was.gone != 0L && now - was.gone > BACK_MS -> Seen(t.id, was.name, now)
+            was == null || new(was) -> Seen(t.id, name(t), if (flood) -now else now)
             else -> Seen(t.id, was.name, was.at)
         }
         val there = out.values.filter { it.name.isNotEmpty() }.mapTo(HashSet()) { it.name }
