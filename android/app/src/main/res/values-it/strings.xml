@@ -5120,6 +5120,6 @@
     <string name="role_why_changes_not_read_back">Quello che cambi in %1$s non torna a Trackhop: questa playlist può ricevere, non essere tenuta uguale.</string>
     <string name="role_why_could_not_check">%1$s non ha risposto, quindi non si sa se questa playlist è tua. Riprova.</string>
     <string name="note_multi_held">Brani presenti solo su %2$s e non passati agli altri: %1$d. Lì Trackhop non può togliere brani, quindi potrebbero essere brani tolti altrove. Per passarne uno, toglilo da %2$s, sincronizza e poi aggiungilo di nuovo.</string>
-    <string name="note_multi_list_not_whole">L\'elenco della sync multipla si sta riempiendo di nuovo e questi non hanno ancora dato tutti i loro brani: %1$s. Qui non è stato tolto nulla.</string>
+    <string name="note_multi_list_not_whole">Non tolti da qui, brani che non sono nell\'elenco della sync multipla: %1$d. Questi non hanno ancora dato tutti i loro brani: %2$s. Per toglierli lo stesso, apri l\'anteprima e conferma.</string>
     <string name="role_why_likes_not_counted">%1$s non dice quanti brani ti piacciono, quindi uno assente dalla sua risposta sembrerebbe tolto: questi Brani preferiti possono dare o ricevere, non essere tenuti uguali.</string>
 </resources>

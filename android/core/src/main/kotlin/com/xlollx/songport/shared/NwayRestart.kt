@@ -3,6 +3,7 @@ package com.xlollx.songport.shared
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.data.PairState
 import com.xlollx.songport.model.MatchPolicy
+import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
@@ -84,14 +85,26 @@ internal object NwayRestart {
     }
 
     /**
-     * The main members of the group [groupId] that have not given their songs since its list was lost
-     * and started empty here ([GroupState.rebuilt]): until they have, a song missing from the list is no
-     * song removed, and an exact copy of it loses nothing.
+     * The main members of the group [groupId] whose songs its list may lack: none of their runs has read
+     * them whole yet. A new group, one just handed over or brought in, a main member just added or that
+     * started anew. Until they have, a song missing from the list is no song removed, and an exact copy
+     * keeps it ([knownRemoved] tells the ones the list knows were).
      */
     fun unanswered(env: Env, groupId: String): List<Nway.Member> {
         val group = SharedGroups.group(env, groupId)?.takeIf { Nway.isGroup(it) } ?: return emptyList()
-        if (SharedGroups.load(env, groupId).rebuilt == 0L) return emptyList()
         return Nway.members(env, group).filter { it.main && env.store.pairState(it.down) == null }
+    }
+
+    /**
+     * Those of [tracks], on the playlist [on] of a member of [groupId], that the list knows were removed
+     * from it: by the song's own key, or by the match that put it there. Never by a likeness.
+     */
+    fun knownRemoved(env: Env, groupId: String, on: PlaylistRef, tracks: List<Track>): List<Track> {
+        val group = SharedGroups.group(env, groupId) ?: return emptyList()
+        val gone = GroupLog(group.id, group.creator).tombstones(SharedGroups.load(env, groupId).events).mapTo(HashSet()) { it.key }
+        val kind = FileStore.matchTarget(on.provider, on.playlistId)
+        val put = gone.mapNotNullTo(HashSet()) { env.store.cachedMatch(SharedProvider.ID, it, kind) }
+        return tracks.filter { it.id in put || SharedEvent.keyOf(it) in gone }
     }
 
     /**

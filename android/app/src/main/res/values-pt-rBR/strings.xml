@@ -5126,6 +5126,6 @@
     <string name="role_why_changes_not_read_back">O que você muda no %1$s não volta para o Trackhop: esta playlist pode receber, não ficar igual às outras.</string>
     <string name="role_why_could_not_check">%1$s não respondeu, então não dá para saber se esta playlist é sua. Tente de novo.</string>
     <string name="note_multi_held">Músicas que só estão no %2$s e não foram passadas adiante: %1$d. Lá o Trackhop não consegue remover músicas, então podem ser músicas que você removeu em outro lugar. Para passar uma, remova-a do %2$s, sincronize e adicione-a de novo.</string>
-    <string name="note_multi_list_not_whole">A lista da sincronização múltipla está sendo preenchida de novo e estes ainda não deram todas as suas músicas: %1$s. Nada foi removido aqui.</string>
+    <string name="note_multi_list_not_whole">Músicas que não foram removidas aqui e não estão na lista da sincronização múltipla: %1$d. Estes ainda não deram todas as suas músicas: %2$s. Para removê-las mesmo assim, abra a prévia e confirme.</string>
     <string name="role_why_likes_not_counted">%1$s não diz quantas músicas você curte, então uma que falte na resposta pareceria removida: estas Músicas curtidas podem dar ou receber, não ficar iguais às outras.</string>
 </resources>

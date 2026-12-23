@@ -1008,11 +1008,6 @@ class SyncEngine(
         val dstLikes = if (pairOn && targetId == MusicProvider.LIKED_ID) likedCount(dst) else null
         val srcSkipped = srcLikes?.skipped?.mapNotNullTo(HashSet()) { it.id.takeIf(String::isNotBlank) }.orEmpty()
         val dstSkipped = dstLikes?.skipped?.mapNotNullTo(HashSet()) { it.id.takeIf(String::isNotBlank) }.orEmpty()
-        // An exact copy of a multi sync's list that is being filled again: a song missing there was not removed.
-        if (job.mirrorRemovals && !pairOn) com.xlollx.songport.shared.SharedGroups.sharedSide(job)?.let { com.xlollx.songport.shared.NwayRestart.unanswered(env, it) }?.takeIf { it.isNotEmpty() }?.let { waiting ->
-            listedShort = str("note_multi_list_not_whole", waiting.joinToString(", ") { Providers.byId(it.playlist.provider)?.displayName ?: it.playlist.provider })
-            env.log("engine", "${job.name}: the multi sync's list is not whole yet: ${waiting.size} of its main playlists have not given their songs since it started anew here")
-        }
         if (pairOn) {
             val counts = listOf(
                 srcLikes?.let { Triple(src, it.total, allSource.size + it.skipped.size) } ?: Triple(src, counted(src, srcPlaylistId, srcDeclared, allSource.size), allSource.size),
@@ -1551,11 +1546,20 @@ class SyncEngine(
             }
             var extra = unmatchedOnTarget.filter { it.id !in stays && it.id !in lookalikes }
             // An exact copy of a multi sync's list: a song that the list lacks only because a member holds it back was removed by nobody.
+            // Nor was one it lacks while a main playlist has not given its songs: that one waits for them, or for the user ([waitsWhy]).
+            var waits = emptySet<String>()
+            var waitsWhy = ""
             if (!pairOn && extra.isNotEmpty()) com.xlollx.songport.shared.SharedGroups.sharedSide(job)?.let { gid ->
                 val index = Matcher.TrackIndex(com.xlollx.songport.shared.NwayRestart.held(env, gid, matchPolicy))
                 val (kept, go) = extra.partition { index.best(it, policy = matchPolicy) != null }
                 if (kept.isNotEmpty()) env.log("engine", "${job.name}: ${kept.size} ${tracksWord(kept.size)} only on a service of this multi sync that never removes, kept: ${named(kept)}")
                 extra = go
+                val silent = com.xlollx.songport.shared.NwayRestart.unanswered(env, gid)
+                if (silent.isNotEmpty() && extra.isNotEmpty()) {
+                    val known = com.xlollx.songport.shared.NwayRestart.knownRemoved(env, gid, job.target, extra).mapTo(HashSet()) { it.id }
+                    waits = extra.mapNotNullTo(HashSet()) { t -> t.id.takeIf { it !in known } }
+                    waitsWhy = str("note_multi_list_not_whole", waits.size, silent.joinToString(", ") { Providers.byId(it.playlist.provider)?.displayName ?: it.playlist.provider })
+                }
             }
             // Two-way from Liked songs: a song gone from the list is an unlike only when the service
             // still offers it (see goneLikes). Only where this run could remove at all.
@@ -1574,7 +1578,7 @@ class SyncEngine(
             // Liked songs, more than a few unconfirmed ones too: a service may stop listing songs it no
             // longer offers (TIDAL leaves out a like whose track it no longer sends), and where it cannot
             // be asked (or its listing cannot be counted) those look like unlikes.
-            val large = if (pairOn) extra.size > 1 && (extra.size * 4 >= links.size || (srcPlaylistId == MusicProvider.LIKED_ID && unconfirmed > LIKES_GONE_CAP))
+            fun large(extra: List<Track>) = if (pairOn) extra.size > 1 && (extra.size * 4 >= links.size || (srcPlaylistId == MusicProvider.LIKED_ID && unconfirmed > LIKES_GONE_CAP))
                 else extra.size > REMOVAL_CAP_MIN && extra.size * 4 > dstTracks.size
             when {
                 pairOn && extra.isEmpty() -> {}
@@ -1617,8 +1621,25 @@ class SyncEngine(
                         }
                     }
                 }
-                interactive -> { toRemove = extra; needsConfirmation = large && (pairOn || !job.followsChanges) }
-                !large || (job.followsChanges && !pairOn) -> toRemove = extra
+                waits.isNotEmpty() -> {
+                    val confirmed = if (interactive || unattended) null else store.takeRemovalConfirmation(job.id)
+                    when {
+                        interactive -> { toRemove = extra; needsConfirmation = true; notes += waitsWhy }
+                        confirmed != null && extra.all { it.id in confirmed } -> {
+                            toRemove = extra
+                            env.log("engine", "${job.name}: ${extra.size} removals confirmed in the preview, with ${waits.size} the multi sync's list may only lack")
+                        }
+                        else -> {
+                            val known = extra.filter { it.id !in waits }
+                            if (large(known)) notes += str("note_removals_capped", known.size, dstTracks.size) else toRemove = known
+                            heldBack = extra.size - toRemove.size
+                            notes += waitsWhy
+                            env.log("engine", "${job.name}: ${waits.size} ${tracksWord(waits.size)} not removed, the multi sync's list may only lack them: ${named(extra.filter { it.id in waits })}")
+                        }
+                    }
+                }
+                interactive -> { toRemove = extra; needsConfirmation = large(extra) && (pairOn || !job.followsChanges) }
+                !large(extra) || (job.followsChanges && !pairOn) -> toRemove = extra
                 else -> {
                     // A confirmation serves one run started by hand, used or not; a scheduled run leaves it.
                     val confirmed = if (unattended) null else store.takeRemovalConfirmation(job.id)

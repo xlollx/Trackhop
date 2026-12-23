@@ -4963,6 +4963,6 @@
     <string name="role_why_changes_not_read_back">你在 %1$s 里所做的更改不会传回 Trackhop：这个歌单可以接收，但不能保持一致。</string>
     <string name="role_why_could_not_check">%1$s 没有响应，因此无法确认这个歌单是不是你的。请重试。</string>
     <string name="note_multi_held">只在 %2$s 上、没有传给其他服务的歌曲：%1$d 首。Trackhop 无法移除那里的歌曲，所以它们可能是你在别处移除过的。要传送某首歌，请先从 %2$s 移除它，同步一次，然后重新添加。</string>
-    <string name="note_multi_list_not_whole">多目标同步的列表正在重新填充，以下服务还没有给出全部歌曲：%1$s。这里没有移除任何内容。</string>
+    <string name="note_multi_list_not_whole">未从这里移除、且不在多目标同步列表中的歌曲：%1$d。以下服务还没有给出全部歌曲：%2$s。如仍要移除，请打开预览并确认。</string>
     <string name="role_why_likes_not_counted">%1$s 不会告知你喜欢了多少首歌，因此回应中漏掉的歌会看起来像被移除了：这些喜欢的歌曲可以提供或接收，但不能保持一致。</string>
 </resources>

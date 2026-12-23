@@ -53,6 +53,7 @@ class NwayRestartTest {
 
     private fun isrc(n: Int) = "QZABC27" + n.toString().padStart(5, '0')
     private fun ref(s: MemoryService) = PlaylistRef(s.id, "mix", "mix")
+    private fun item(s: MemoryService, mode: NwayEdit.Mode) = NwayEdit.Item(s.id, "mix", "mix", mode = mode)
     private fun songs(s: MemoryService) = s.lists["mix"]!!.map { it.title.removePrefix("Song ").toInt() }.sorted()
     private fun add(s: MemoryService, n: Int, at: Long = 0) { s.lists["mix"]!! += s.catalogue.first { it.title == "Song $n" }.copy(addedAt = at) }
     private fun remove(s: MemoryService, n: Int) { s.lists["mix"]!!.removeAll { it.title == "Song $n" } }
@@ -405,6 +406,67 @@ class NwayRestartTest {
         remove(b, 20)
         repeat(2) { sync(other, there) }
         assertEquals((1..8).toList(), songs(x))
+    }
+
+    /**
+     * A new multi sync, made on the page or by the server for one handed over ([NwayEdit.create] with an
+     * id): the list is empty and one main playlist fails. What only that one has is missing from the
+     * list, and an exact copy that already holds it keeps it.
+     */
+    @Test fun aNewExactCopyLosesNothingWhileAMainMemberHasNotAnswered() {
+        for (handedOver in listOf(false, true)) {
+            env = ContractEnv(); engine = SyncEngine(env)
+            b.lists["mix"] = mutableListOf(b.catalogue.first { it.title == "Song 20" })
+            x.lists["mix"] = (listOf(1, 2, 3, 4, 5, 6, 7, 8, 20)).map { n -> x.catalogue.first { it.title == "Song $n" } }.toMutableList()
+            group = if (!handedOver) Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false)).also { Nway.setKeepMine(env, member(x), false) }
+                else NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), listOf(item(b, NwayEdit.Mode.TWO_WAY), item(x, NwayEdit.Mode.EXACT))), id = "0123456789abcdef")
+            b.failure = ProviderException("nrb: not now")
+            repeat(2) {
+                val copy = run().single { it.jobId == member(x).down.id }
+                assertTrue("20 stays" + copy.notes, 20 in songs(x))
+                assertTrue(copy.notes.toString(), copy.notes.any { it.startsWith("note_multi_list_not_whole(1,nrb") })
+                assertEquals(1, copy.heldBack)
+            }
+            b.failure = null
+            sync()
+            assertEquals(listOf(1, 2, 3, 4, 5, 6, 7, 8, 20), songs(x))
+            remove(b, 20); add(x, 21)
+            repeat(2) { sync() }
+            assertEquals("whole again, it is an exact copy", (1..8).toList(), songs(x))
+        }
+    }
+
+    /** The preview says what waits and why, and the user can let it go: a playlist signed out for good does not keep the copy from being exact. */
+    @Test fun whatAnExactCopyKeepsCanBeConfirmedInThePreview() {
+        x.lists["mix"] = (1..8).map { n -> x.catalogue.first { it.title == "Song $n" } }.toMutableList()
+        add(x, 21)
+        group = Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false))
+        Nway.setKeepMine(env, member(x), false)
+        b.failure = ProviderException("nrb: signed out")
+        run()
+        val down = member(x).down
+        val plan = runBlocking { engine.plan(down, createTarget = false, interactive = true) }
+        assertEquals(listOf("x21"), plan.toRemove.map { it.id })
+        assertTrue(plan.removalsNeedConfirmation)
+        assertTrue(plan.notes.toString(), plan.notes.any { it.startsWith("note_multi_list_not_whole(1,nrb") })
+        run()
+        assertTrue("not yet confirmed", 21 in songs(x))
+        env.store.confirmRemovals(down.id, plan.toRemove.map { it.id })
+        run()
+        assertEquals((1..8).toList(), songs(x))
+    }
+
+    /** A song the list knows was removed leaves the exact copy whoever has not answered: that is no song missing because somebody is silent. */
+    @Test fun whatWasRemovedFromTheListLeavesTheExactCopyAllTheSame() {
+        group = Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false))
+        Nway.setKeepMine(env, member(x), false)
+        sync()
+        Nway.add(env, group, ref(keeps), main = true)
+        keeps.failure = ProviderException("nrk: not now")
+        remove(a, 3); add(x, 21)
+        repeat(2) { run() }
+        assertEquals(listOf(1, 2, 4, 5, 6, 7, 8, 21), songs(x))
+        assertEquals(1, run().single { it.jobId == member(x).down.id }.heldBack)
     }
 
     /** The list's own file gone or unreadable (a data folder copied in part, a write cut short) while the states are there: a song only one playlist holds is no song removed. */
