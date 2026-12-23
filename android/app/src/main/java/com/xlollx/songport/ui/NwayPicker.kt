@@ -43,6 +43,8 @@ import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.Why
+import com.xlollx.songport.providers.roleOf
 import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.shared.NwayPlaces
 import kotlinx.coroutines.Dispatchers
@@ -74,7 +76,7 @@ internal fun NwayPicker(
     onPick: (NwayEdit.Item) -> Unit,
 ) {
     val ctx = LocalContext.current
-    val spots = remember { NwayPlaces.of(Connections.connected(ctx.env)) }
+    val spots = remember { NwayPlaces.of(ctx.env, Connections.connected(ctx.env)) }
     var serviceId by rememberSaveable { mutableStateOf<String?>(null) }
     val service = serviceId?.let { Providers.byId(it) }
     var lists by remember { mutableStateOf<PickedLists?>(null) }
@@ -116,20 +118,21 @@ internal fun NwayPicker(
                     if (starting) StartServices(spots, inSync, startNow, onInSync) { serviceId = it }
                     else AddServices(spots, equal) { serviceId = it }
                 } else Column(Modifier.padding(padding).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    fun why(p: Playlist): Int? = when {
-                        taken.any { it.provider == service.id && it.playlistId == p.id } -> R.string.nway_in_sync
-                        !p.ownedByMe -> R.string.nway_why_not_yours
-                        else -> null
-                    }
-                    // Liked songs where it cannot start the sync: shown, and said why.
-                    val noStart = starting && !NwayEdit.canBeSource(service.id, MusicProvider.LIKED_ID)
-                    // Liked songs that can only receive among equals: the row says so before it is chosen.
-                    val receives = !starting && equal && NwayEdit.Mode.TWO_WAY !in NwayEdit.modes(service.id, MusicProvider.LIKED_ID)
-                    val (free, off) = loaded?.items.orEmpty().partition { why(it) == null && !(NwayEdit.isLiked(it.id) && (noStart || receives)) }
-                    val likedNote = stringResource(R.string.nway_liked_target_only, service.label(ctx.env))
+                    val inAlready = stringResource(R.string.nway_in_sync)
+                    val name = service.label(ctx.env)
+                    // What each list can do is roleOf's to say: one that cannot be here is shown greyed, with why.
+                    val roles = remember(loaded, service.id) { loaded?.items.orEmpty().associate { it.id to roleOf(ctx.env, service, it) } }
+                    fun why(p: Playlist): String? =
+                        if (taken.any { it.provider == service.id && it.playlistId == p.id }) inAlready
+                        else roles.getValue(p.id).let { if (starting) it.noGive else it.noReceive }?.text(ctx.env, name)
+                    // One that can only receive on a service whose others can be equal (Liked songs): its row says so before it is chosen.
+                    val equalHere = !starting && equal && spots.any { it.provider.id == service.id && it.place == NwayPlaces.Place.EQUAL }
+                    fun onlyReceives(p: Playlist): String? = if (equalHere) roles.getValue(p.id).noEqual?.text(ctx.env, name) else null
+                    val (free, off) = loaded?.items.orEmpty().partition { why(it) == null && onlyReceives(it) == null }
+                    fun picked(p: Playlist) = onPick(NwayEdit.Item(service.id, p.id, p.name, p.trackCount, owned = p.ownedByMe))
                     PlaylistRows(
                         if (loaded == null) null else free, loaded?.error, service, null,
-                        onPick = { onPick(NwayEdit.Item(service.id, it.id, it.name, it.trackCount)) },
+                        onPick = ::picked,
                         recentIds = remember(service.id) { recentPlaylistIds(ctx, service.id) },
                         onRetry = { again++ }, networkError = loaded?.network == true,
                         first = {
@@ -137,14 +140,14 @@ internal fun NwayPicker(
                             if (!starting && service.canCreatePlaylists) item("new") {
                                 PickerRow(
                                     if (newName.isBlank()) stringResource(R.string.nway_new_playlist) else stringResource(R.string.nway_new_playlist_named, newName),
-                                    onClick = { onPick(NwayEdit.Item(service.id, null, "", 0)) }, Modifier.testTag(NWAY_NEW_PLAYLIST_TAG),
+                                    onClick = { onPick(NwayEdit.Item(service.id, null, "", 0, owned = true)) }, Modifier.testTag(NWAY_NEW_PLAYLIST_TAG),
                                 ) { NewPlaylistThumb(48.dp) }
                             }
-                            off.firstOrNull { NwayEdit.isLiked(it.id) && why(it) == null && receives }?.let { liked ->
-                                item("liked") { PickerRow(playlistDisplayName(liked.id, liked.name, service.serviceId).removePrefix("♥ "), onClick = { onPick(NwayEdit.Item(service.id, liked.id, liked.name, liked.trackCount)) }, subtitle = likedNote) { PlaylistThumb(liked.name, liked.id, 48.dp) } }
+                            items(off.filter { why(it) == null }, key = { "receives:" + it.id }) { p ->
+                                PickerRow(playlistDisplayName(p.id, p.name, service.serviceId).removePrefix("♥ "), onClick = { picked(p) }, subtitle = onlyReceives(p)) { PlaylistThumb(p.name, p.id, 48.dp, imageUrl = p.imageUrl) }
                             }
                         },
-                        last = { cannot(off.filter { why(it) != null || (NwayEdit.isLiked(it.id) && noStart) }, service, { why(it) }, likedNote) },
+                        last = { cannot(off.filter { why(it) != null }, service) { why(it) } },
                     )
                 }
             }
@@ -153,13 +156,13 @@ internal fun NwayPicker(
 }
 
 /** The playlists of a service that cannot be taken, greyed, each with its reason. */
-private fun LazyListScope.cannot(off: List<Playlist>, service: MusicProvider, why: (Playlist) -> Int?, likedNote: String) {
+private fun LazyListScope.cannot(off: List<Playlist>, service: MusicProvider, why: (Playlist) -> String?) {
     if (off.isEmpty()) return
     item("cannot") { PickerSectionTitle(stringResource(R.string.nway_cant_here)) }
     items(off, key = { "off:" + it.id }) { p ->
         PickerRow(
             playlistDisplayName(p.id, p.name, service.serviceId).removePrefix("♥ "), onClick = {}, Modifier.alpha(0.6f), enabled = false,
-            subtitle = why(p)?.let { stringResource(it) } ?: likedNote,
+            subtitle = why(p),
         ) { PlaylistThumb(p.name, p.id, 48.dp, imageUrl = p.imageUrl) }
     }
 }
@@ -180,14 +183,14 @@ private fun AddServices(spots: List<NwayPlaces.Spot>, equal: Boolean, onService:
         own.forEach { ServiceRow(it, null) }
         val why = stringResource(if (equal) R.string.nway_why_read_only else R.string.nway_why_read_only_start)
         if (others.isNotEmpty() || own.isEmpty()) PrefRow(Icons.Filled.Radio, stringResource(R.string.nway_charts_radio), why, enabled = false)
-        PrefRow(Icons.Filled.Person, stringResource(R.string.nway_friends_playlist), stringResource(R.string.nway_why_not_yours), enabled = false)
+        PrefRow(Icons.Filled.Person, stringResource(R.string.nway_friends_playlist), Why.NOT_YOURS.text(LocalContext.current.env, ""), enabled = false)
     }
 }
 
 /** Where "Copy from one" starts: one of the sync's own playlists, or another of a service that can give. */
 @Composable
 private fun StartServices(spots: List<NwayPlaces.Spot>, inSync: List<IndexedValue<NwayEdit.Item>>, now: NwayEdit.Item?, onInSync: (Int) -> Unit, onService: (String) -> Unit) {
-    val give = spots.filter { NwayPlaces.gives(it.provider) }
+    val give = spots.filter { it.gives }
     if (give.isEmpty()) Text(stringResource(R.string.shared_no_services), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 4.dp))
     if (inSync.isNotEmpty()) {
         NwayBlock(stringResource(R.string.nway_in_sync)) {
@@ -201,7 +204,7 @@ private fun StartServices(spots: List<NwayPlaces.Spot>, inSync: List<IndexedValu
         }
     }
     if (give.isNotEmpty()) NwayBlock(stringResource(if (inSync.isEmpty()) R.string.nway_starts_here else R.string.nway_other_playlist)) {
-        give.forEach { s -> ServiceRow(NwayPlaces.Spot(s.provider, s.place)) { onService(s.provider.id) } }
+        give.forEach { s -> ServiceRow(s.copy(why = null)) { onService(s.provider.id) } }
     }
 }
 
@@ -209,7 +212,7 @@ private fun StartServices(spots: List<NwayPlaces.Spot>, inSync: List<IndexedValu
 private fun ServiceRow(spot: NwayPlaces.Spot, onClick: (() -> Unit)?) {
     val ctx = LocalContext.current
     PrefRow(
-        null, spot.provider.label(ctx.env), spot.why?.let { ctx.env.text(it) }, Modifier.testTag(nwayServiceTag(spot.provider.id)), enabled = onClick != null,
+        null, spot.provider.label(ctx.env), spot.why?.text(ctx.env, spot.provider.label(ctx.env)), Modifier.testTag(nwayServiceTag(spot.provider.id)), enabled = onClick != null,
         leading = { NwayLogo(spot.provider, enabled = onClick != null) }, onClick = onClick,
     )
 }

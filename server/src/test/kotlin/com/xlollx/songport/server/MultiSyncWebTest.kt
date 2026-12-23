@@ -59,13 +59,15 @@ class MultiSyncWebTest {
     private val auth = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
 
     /** A music service in memory: its catalogue, its playlists, and the order its playlists were written in. */
-    private class Fake(override val serviceId: String, private val log: MutableList<String>) : MusicProvider {
+    private class Fake(override val serviceId: String, private val log: MutableList<String>, override var canRemoveTracks: Boolean = true) : MusicProvider {
+        /** Someone else's playlists that the user follows. */
+        val followed = HashSet<String>()
         val catalogue = ArrayList<Track>()
         val lists = LinkedHashMap<String, MutableList<Track>>()
         override val displayName = serviceId.uppercase()
         override val brandColor = 0xFF888888
         override val noteName = ""
-        override val requiresAuth = false
+        override var requiresAuth = false
         override val searchParallelism = 1
         override fun isConfigured(ctx: Env) = true
         override fun isConnected(ctx: Env) = true
@@ -73,7 +75,7 @@ class MultiSyncWebTest {
         override fun startAuth(ctx: Env) {}
         override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
         override fun disconnect(ctx: Env) {}
-        override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, id, t.size) } }
+        override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, id, t.size, ownedByMe = id !in followed) } }
         override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(playlistId, playlistId)
         /** A playlist listed only once its latch is open: a slow service. */
         val gate = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
@@ -202,6 +204,91 @@ class MultiSyncWebTest {
         assertEquals(400, api("POST", "multi", """{"source": {"service": "fa", "playlist": "mix"}, "targets": []}""").statusCode())
         assertEquals(1, env.store.data.groups.size)
         assertEquals(404, api("GET", "multi/0123456789abcdef").statusCode())
+    }
+
+    /** The reason as the pages and the API say it, of the service fe. */
+    private fun reason(why: String) = com.xlollx.songport.providers.Why.valueOf(why.uppercase()).text(env, "FE")
+
+    /** 2.5.0: only playlists that can be kept equal are (NwayEdit, the app's rule too): refused with the reason, before anything is made. */
+    @Test fun whatAPlaylistCannotDoIsRefusedWithTheReason() {
+        val adds = Fake("fe", writes, canRemoveTracks = false)
+        adds.catalogue += fa.catalogue; adds.lists["emix"] = ArrayList()
+        fd.lists["theirs"] = mutableListOf(fd.song(3)); fd.followed += "theirs"
+        Providers.testDoubles = listOf(fa, fb, fc, fd, fs, adds)
+        fun multi(source: String, vararg targets: String) = api("POST", "multi", """{"name": "New", "source": $source, "targets": [${targets.joinToString()}]}""")
+        val mix = """{"service": "fa", "playlist": "mix"}"""; val theirs = """{"service": "fd", "playlist": "theirs"}"""
+        fun refused(res: HttpResponse<String>, why: String) { assertEquals(res.body(), 400, res.statusCode()); assertTrue(res.body(), res.body().contains(reason(why))) }
+        refused(multi(mix, """{"service": "fe", "way": "two_way"}"""), "cannot_remove")
+        assertFalse("nothing made for a multi sync that is not", adds.lists.containsKey("New"))
+        refused(multi("""{"service": "fe", "playlist": "emix"}""", """{"service": "fb", "way": "two_way"}"""), "cannot_remove")
+        refused(multi(theirs, """{"service": "fb", "way": "two_way"}"""), "not_yours")
+        assertTrue(env.store.data.groups.isEmpty() && !fb.lists.containsKey("New"))
+        // What works today goes on: a target that only receives, a copy from someone else's playlist, an exact copy that cannot remove.
+        assertEquals(201, multi(mix, """{"service": "fe"}""", """{"service": "fc", "playlist": "cmix", "way": "two_way"}""").statusCode())
+        assertEquals(201, multi(theirs, """{"service": "fb"}""").statusCode())
+        assertEquals(201, multi(mix, """{"service": "fe", "playlist": "emix", "way": "exact"}""").statusCode())
+        // The ways changed later, from the API, the page and the sync itself.
+        val g = env.store.data.groups.first()
+        val e = Nway.members(env.store.data.jobs, g.id).first { it.playlist.provider == "fe" }.down.id
+        val before = env.store.data
+        refused(api("PATCH", "multi/${g.id}/targets/$e", """{"way": "two_way"}"""), "cannot_remove")
+        refused(api("PATCH", "multi/${g.id}/targets/$e", """{"source": true}"""), "cannot_remove")
+        refused(api("PATCH", "syncs/$e", """{"twoWay": true}"""), "cannot_remove")
+        assertTrue(post("/multi/${g.id}/way", "member=${enc(e)}&way=two_way").location().contains("err=FE: " + reason("cannot_remove")))
+        assertTrue(post("/multi/${g.id}/add", "service=fe&playlist=emix&way=two_way").location().contains("err=FE: " + reason("cannot_remove")))
+        assertEquals(before.jobs, env.store.data.jobs)
+        // Every playlist main: the ones that can, and the one that cannot is named with the reason.
+        val all = post("/multi/${g.id}/allmain", "").location()
+        assertTrue(all, all.contains("ok=Saved: Update each other. FE: " + reason("cannot_remove")))
+        // The forms offer only what a playlist can do.
+        val page = get("/multi/${g.id}").body()
+        val row = page.substringAfter("id=\"target-$e\"").substringBefore("class=\"nway-row\"")
+        fun off(text: String, way: String) = Regex("value=\"$way\" disabled").containsMatchIn(text)
+        assertTrue(row, !off(row, "keep") && off(row, "two_way") && row.contains(Html.h(reason("cannot_remove"))))
+        assertTrue(get("/multi/${g.id}/add?service=fe").body().let { !off(it, "keep") && off(it, "two_way") })
+        assertFalse("said beside its question only, as nothing is wrong", page.contains("<p class=\"warn\">"))
+        // "Add a playlist": it receives, and why it is not among those that can be equal.
+        assertTrue(get("/multi/${g.id}/add").body().let { it.contains("Only receive") && it.contains(Html.h(reason("cannot_remove"))) })
+    }
+
+    /** "Copy from one" can start from what is only read, a friend's playlist; it can't then be one of the equals, and the page says so before saving. */
+    @Test fun aFriendsPlaylistStartsACopyAndIsNeverOneOfTheEquals() {
+        fd.lists["theirs"] = mutableListOf(fd.song(3), fd.song(4)); fd.followed += "theirs"; fd.requiresAuth = true
+        assertTrue(get("/multi/new?src=fd").body().contains("value=\"theirs\""))
+        assertFalse("nothing is written to it", get("/multi/new?kind=equal").body().contains("value=\"theirs\""))
+        val made = post("/multi", "src=fd&srcPlaylist=theirs&target=fb&pl.fb=&way.fb=keep&every=1440&at=09%3A00")
+        assertTrue(made.location(), made.location().contains("?ok="))
+        val g = env.store.data.groups.single(); waitRun(g.id)
+        assertEquals(listOf(3, 4), fb.titles("theirs"))
+        assertTrue(get("/multi/${g.id}/choice?to=equal").location().contains(reason("not_yours")))
+        assertTrue(post("/multi/${g.id}/choice", "to=equal").location().contains("err="))
+        // Started from another instead: it can't receive, so it leaves the sync, and that is said.
+        val b = Nway.members(env.store.data.jobs, g.id).first { it.playlist.provider == "fb" }.down.id
+        assertFalse(get("/multi/${g.id}/start").body().contains("then receives"))
+        post("/multi/${g.id}/add", "service=fc&playlist=cmix&way=keep")
+        assertTrue(get("/multi/${g.id}/start?member=${enc(b)}").body().contains(env.text("nway_change_removed")))
+        assertTrue(post("/multi/${g.id}/start", "member=${enc(b)}").location().contains("?ok="))
+        assertEquals(listOf("fb", "fc"), Nway.members(env.store.data.jobs, g.id).map { it.playlist.provider }.sorted())
+    }
+
+    /** A multi sync saved by 2.4.6 with a playlist the rule would refuse: the same after the update, and said on its page. */
+    @Test fun aMultiSyncSavedBeforeTheRuleStaysAsItIs() {
+        // As 2.4.6 took it: nobody asked then.
+        val adds = Fake("fe", writes)
+        adds.catalogue += fa.catalogue; adds.lists["emix"] = mutableListOf(fa.song(5))
+        Providers.testDoubles = listOf(fa, fb, fc, fd, fs, adds)
+        val g = createFromForm()
+        env.store.update { Nway.withMember(it, g, PlaylistRef("fe", "emix", "emix"), main = true, downId = "e-down", upId = "e-up") }
+        adds.canRemoveTracks = false
+        val page = get("/multi/${g.id}").body()
+        assertTrue(page, page.contains("FE: " + Html.h(reason("cannot_remove"))))
+        // Its name, another target's way, its own way saved as it is: nothing is refused.
+        val fb = members().first { it.playlist.provider == "fb" }.down.id
+        assertEquals(200, api("PATCH", "multi/${g.id}/targets/$fb", """{"way": "keep"}""").statusCode())
+        assertEquals(200, api("PATCH", "multi/${g.id}/targets/e-down", """{"way": "two_way"}""").statusCode())
+        assertFalse(post("/multi/${g.id}/schedule", "name=Other&every=360&at=07%3A00").location().contains("err="))
+        assertEquals(NwayEdit.Mode.TWO_WAY, NwayEdit.modeOf(members().first { it.down.id == "e-down" }))
+        assertEquals("e-up", env.store.job("e-down")!!.linkedJobId)
     }
 
     @Test fun theHomePageShowsOneCardWithTheTargetsFiguresOnly() {

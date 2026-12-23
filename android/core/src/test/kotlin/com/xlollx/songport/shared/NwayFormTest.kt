@@ -8,6 +8,7 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.NwayEdit.Item
 import com.xlollx.songport.shared.NwayEdit.Mode
 import com.xlollx.songport.sync.MemoryService
+import com.xlollx.songport.providers.Why
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -76,7 +77,9 @@ class NwayFormTest {
         assertEquals("other", f.startingFrom(item(a, list = "other")).start!!.playlistId)
         assertEquals(listOf(c.id to Mode.TWO_WAY, a.id to Mode.KEEP, b.id to Mode.KEEP), ways(f.startingFrom(f.items[2])))
         // One that cannot be written to does not stay to receive.
-        assertEquals(listOf(c.id to Mode.TWO_WAY, b.id to Mode.KEEP), ways(f.startingFrom(f.items[2], keepOld = false)))
+        val friends = f.startingFrom(item(a, list = "other").copy(owned = false))
+        assertEquals("a friend's playlist gives its songs", null, NwayEdit.problem(env, friends.draft("Mix")))
+        assertEquals(listOf(c.id to Mode.TWO_WAY, b.id to Mode.KEEP), ways(friends.startingFrom(friends.items[2], env)))
         assertSame("the same one again changes nothing", f, f.startingFrom(f.items[0]))
     }
 
@@ -92,6 +95,11 @@ class NwayFormTest {
         val mixed = NwayForm(listOf(item(a, Mode.EXACT), item(b, Mode.TWO_WAY), item(c, Mode.TWO_WAY)), true)
         assertEquals(listOf(b.id to Mode.TWO_WAY, a.id to Mode.EXACT, c.id to Mode.KEEP), ways(mixed.withEqual(false)))
         assertSame(one, one.withEqual(false))
+        // One nobody but its owner writes to can't be one of the equals: it stays, and why it can't is said.
+        val friends = NwayForm(listOf(item(a, Mode.TWO_WAY).copy(owned = false), item(b), item(c)), false).withEqual(true, env)
+        assertEquals(Why.NOT_YOURS, NwayEdit.problem(env, friends.draft("Mix"))!!.why)
+        // Left with one that gives, where a change is saved at once: "Copy from one" again.
+        assertEquals(NwayKind.FROM_ONE, equal.without(0).without(0).settled().kind)
     }
 
     @Test fun likedSongsThatCannotSendOnlyReceiveAmongEquals() {

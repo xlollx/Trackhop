@@ -145,6 +145,14 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
         else -> null
     }
 
+    /** With a key Last.fm refused and no website session, nothing is loved here whatever the sign-in. */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits {
+        val known = super.limits(ctx, playlistId)
+        return if (known.write == null && webCookies(ctx) == null && keyKnownRefused(ctx)) PlaylistLimits(write = Why.REFUSED_FOR_ACCOUNT)
+            else if (known.write == null && webCookies(ctx) == null && writeRefusal(ctx) != null) PlaylistLimits(write = Why.NEEDS_SIGN_IN)
+            else known
+    }
+
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) =
         loveOrWeb(ctx, playlistId, tracks, love = true) { super.addTracks(ctx, playlistId, tracks) }
 
@@ -308,6 +316,7 @@ class LastFmProvider(slot: String = "") : AudioscrobblerProvider(slot) {
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         // A list read through the API, or one that fails, says nothing of rows left out.
         short.remove(playlistId)
+        if (playlistId == MusicProvider.LIKED_ID) forgetCount()
         return read(ctx, web = {
             val user = creds(ctx).userName
             when (playlistId) {

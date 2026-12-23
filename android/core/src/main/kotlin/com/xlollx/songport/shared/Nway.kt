@@ -158,13 +158,14 @@ object Nway {
     /**
      * [d] with one more member of [group], [ref]: a main member's pair, or a follower's one sync
      * ([keepMine] or an exact copy). It runs when [like] does (a sync of the group), else by [schedule].
+     * [onlyGives]: a main member the others copy from, none of them two-way: it needs no more than to be read.
      */
     fun withMember(
         d: StoreData, group: SharedGroup, ref: PlaylistRef, main: Boolean, keepMine: Boolean = true, like: SyncJob? = null, schedule: Schedule = Schedule.EVERY_6H,
-        downId: String = UUID.randomUUID().toString(), upId: String = UUID.randomUUID().toString(),
+        downId: String = UUID.randomUUID().toString(), upId: String = UUID.randomUUID().toString(), onlyGives: Boolean = false,
     ): StoreData {
         usable(ref)
-        fits(ref, main, keepMine)
+        fits(ref, main, keepMine, onlyGives)
         require(members(d.jobs, group.id).none { it.down.id != downId && it.playlist.provider == ref.provider && it.playlist.playlistId == ref.playlistId }) { "Already in the group" }
         val (down, up) = SharedGroups.jobsFor(group.copy(jobId = downId, twinId = upId), ref)
         // Told apart in reports and notifications by the member's service, and Liked songs by its name.
@@ -189,12 +190,13 @@ object Nway {
     /**
      * [d] with the member whose sync is [downId] a main member or a follower ([keepMine] or an exact
      * copy). The sync that brings the hub in stays the same one (its review, its history).
+     * [onlyGives] as [withMember] has it.
      */
-    fun withRole(d: StoreData, groupId: String, downId: String, main: Boolean, keepMine: Boolean = true, upId: String = UUID.randomUUID().toString()): StoreData {
+    fun withRole(d: StoreData, groupId: String, downId: String, main: Boolean, keepMine: Boolean = true, upId: String = UUID.randomUUID().toString(), onlyGives: Boolean = false): StoreData {
         val g = d.groups.firstOrNull { it.id == groupId } ?: return d
         val all = members(d.jobs, groupId)
         val m = all.firstOrNull { it.down.id == downId } ?: return d
-        if (main != m.main || (!main && keepMine != m.keepMine)) fits(m.playlist, main, keepMine)
+        if (main != m.main || (!main && keepMine != m.keepMine)) fits(m.playlist, main, keepMine, onlyGives)
         val down = m.down
         // What a follower remembered of the group, under its own id alone, is not the new role's state.
         fun forgotten(x: StoreData) = x.copy(pairStates = x.pairStates - FileStore.pairKey(down.id, down.linkedJobId ?: down.id))
@@ -223,7 +225,8 @@ object Nway {
      * and the one the card stands on. The source it takes the place of stays a main member (what
      * changes there still reaches the others) until the user says otherwise.
      */
-    fun withSource(d: StoreData, groupId: String, downId: String): StoreData = reanchored(withRole(d, groupId, downId, main = true), groupId, downId)
+    fun withSource(d: StoreData, groupId: String, downId: String, onlyGives: Boolean = false): StoreData =
+        reanchored(withRole(d, groupId, downId, main = true, onlyGives = onlyGives), groupId, downId)
 
     /**
      * A new group of [members] (a playlist, and whether it is a main member), each an existing
@@ -240,7 +243,7 @@ object Nway {
         val group = SharedGroups.create(env, name, "", "", "", "", first.first, Invite.LOCAL)
         // The first main member's pair and all the others, as one change.
         env.store.update { d ->
-            val start = withMember(d, group, first.first, true, schedule = schedule, downId = group.jobId, upId = group.twinId)
+            val start = withMember(d, group, first.first, true, schedule = schedule, downId = group.jobId, upId = group.twinId, onlyGives = members.count { it.second } == 1)
             members.filter { it !== first }.fold(start) { acc, (ref, main) -> withMember(acc, group, ref, main, schedule = schedule) }
         }
         log(env, group.id, "created, ${members.size} members: " + members.joinToString(", ") { (ref, main) -> "${who(ref)} ${role(main, true)}" })
@@ -352,9 +355,14 @@ object Nway {
         require(!MusicProvider.isLibrary(ref.playlistId) || NwayEdit.isLiked(ref.playlistId)) { "Not a list of songs" }
     }
 
-    /** [ref] can be a main member, or follow keeping its additions or as an exact copy: Liked songs only where it is safe ([NwayEdit.modes]). */
-    private fun fits(ref: PlaylistRef, main: Boolean, keepMine: Boolean) {
-        val mode = if (main) NwayEdit.Mode.TWO_WAY else if (keepMine) NwayEdit.Mode.KEEP else NwayEdit.Mode.EXACT
-        require(mode in NwayEdit.modes(ref.provider, ref.playlistId)) { "Liked songs cannot be ${role(main, keepMine)} here" }
+    /**
+     * [ref] can be a main member, or follow keeping its additions or as an exact copy, by what its
+     * service does at all ([NwayEdit.whyNot]): the last guard, for whoever did not ask before
+     * ([NwayEdit.checked], which also knows the account and whose playlist it is).
+     */
+    private fun fits(ref: PlaylistRef, main: Boolean, keepMine: Boolean, onlyGives: Boolean) {
+        val item = NwayEdit.Item(ref.provider, ref.playlistId, "", mode = if (main) NwayEdit.Mode.TWO_WAY else if (keepMine) NwayEdit.Mode.KEEP else NwayEdit.Mode.EXACT)
+        val draft = if (main && onlyGives) NwayEdit.Draft("", item, emptyList()) else NwayEdit.Draft("", null, listOf(item))
+        NwayEdit.problem(null, draft)?.let { throw NwayEdit.Refused(it, "${who(ref)} cannot be ${it.place.name.lowercase()} here: ${it.why}") }
     }
 }

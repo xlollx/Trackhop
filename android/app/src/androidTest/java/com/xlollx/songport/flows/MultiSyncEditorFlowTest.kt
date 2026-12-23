@@ -340,6 +340,43 @@ class MultiSyncEditorFlowTest : FlowTest() {
         waitText(s(R.string.discard_changes_title))
     }
 
+    /** Only what can be kept equal is (roleOf): the others are where they can be, with the reason, and what is only read can still give its songs. */
+    @Test
+    fun whoCannotBeEqualIsSaidWithTheReason() {
+        FakeWorld.keepsTracks = true
+        FakeWorld.playlists.getValue("spotify") += FakeWorld.FakePlaylist("sp-friend", "A friend's list", FakeWorld.songs("spotify", 2 until 6), owned = false)
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText(s(R.string.empty_syncs_title))
+        newMultiSync()
+        tapTag(NWAY_KEEP_EQUAL_TAG)
+        tapTag(NWAY_ADD_TAG)
+        // Deezer takes no songs out here: it only receives. Someone else's playlist is not written to at all.
+        waitText(s(R.string.nway_only_receive))
+        waitText(s(R.string.role_why_cannot_remove, label("deezer")))
+        tapTag(nwayServiceTag("spotify"))
+        waitText(s(R.string.role_why_not_yours, label("spotify")))
+        snapshot("equal-5-friends-list")
+        clickDesc(s(R.string.nav_back))
+        nwayPick("deezer", "Workout")
+        waitText(way("deezer", R.string.nway_way_keep))
+        tapTag(nwayRowTag(0))
+        waitText(s(R.string.role_why_cannot_remove, label("deezer")))
+        snapshot("equal-4-question-reason")
+        Espresso.pressBack()
+        waitGone(s(R.string.nway_question))
+
+        // "Copy from one" starts from the friend's; kept equal, it can't be, and that is said instead of a Preview.
+        tapTag(NWAY_COPY_ONE_TAG)
+        tapTag(NWAY_START_TAG)
+        nwayPick("spotify", "A friend's list")
+        waitGone(s(R.string.nway_need_start))
+        tapTag(NWAY_KEEP_EQUAL_TAG)
+        tapTag(NWAY_ADD_TAG)
+        nwayPick("ytm", "Metal Mix")
+        waitText(label("spotify") + ": " + s(R.string.role_why_not_yours, label("spotify")))
+        assertTrue(Nway.groups(app.env).isEmpty())
+    }
+
     @Test
     fun aServiceSignedOutSinceIsSaidInItsRow() {
         seeded()

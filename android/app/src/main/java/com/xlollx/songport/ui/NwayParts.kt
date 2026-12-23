@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -63,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
@@ -203,8 +205,10 @@ internal fun NwayFirstNote(modifier: Modifier = Modifier) {
  * chosen yet.
  */
 @Composable
-internal fun NwayAnswers(provider: String, playlistId: String?, selected: NwayEdit.Mode?, onPick: (NwayEdit.Mode) -> Unit) {
-    val ok = NwayEdit.modes(provider, playlistId)
+internal fun NwayAnswers(provider: String, playlistId: String?, selected: NwayEdit.Mode?, owned: Boolean? = null, onPick: (NwayEdit.Mode) -> Unit) {
+    val env = LocalContext.current.env
+    val ok = NwayEdit.modes(provider, playlistId, env, owned)
+    val role = NwayEdit.role(NwayEdit.Item(provider, playlistId, "", owned = owned), env)
     val liked = NwayEdit.isLiked(playlistId)
     Column(Modifier.selectableGroup()) {
         for ((mode, title, desc) in listOf(
@@ -214,7 +218,7 @@ internal fun NwayAnswers(provider: String, playlistId: String?, selected: NwayEd
         )) {
             val can = mode in ok
             val text = when {
-                !can -> nwayWhyNot(provider, playlistId, mode)
+                !can -> role?.let { NwayEdit.whyNot(it, mode) }?.text(env, nwayService(provider)).orEmpty()
                 liked && mode == NwayEdit.Mode.KEEP -> stringResource(R.string.nway_liked_keep_desc)
                 else -> stringResource(desc)
             }
@@ -234,19 +238,11 @@ internal fun NwayAnswers(provider: String, playlistId: String?, selected: NwayEd
     }
 }
 
-/** Why a playlist cannot go [mode]'s way. */
-@Composable
-internal fun nwayWhyNot(provider: String, playlistId: String?, mode: NwayEdit.Mode): String = when {
-    NwayEdit.isLiked(playlistId) && mode == NwayEdit.Mode.EXACT -> stringResource(R.string.nway_liked_no_exact)
-    NwayEdit.isLiked(playlistId) -> stringResource(R.string.nway_liked_target_only, nwayService(provider))
-    else -> stringResource(R.string.nway_why_no_remove)
-}
-
 /** A playlist's sheet, in the editor and on the group's page: the question, then another playlist, or out of the sync. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NwayPlaylistSheet(
-    provider: String, playlistId: String?, title: String, mode: NwayEdit.Mode, onDismiss: () -> Unit,
+    provider: String, playlistId: String?, title: String, mode: NwayEdit.Mode, owned: Boolean? = null, onDismiss: () -> Unit,
     onMode: (NwayEdit.Mode) -> Unit, onChange: (() -> Unit)?, onRemove: (() -> Unit)?,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -256,7 +252,7 @@ internal fun NwayPlaylistSheet(
                 stringResource(R.string.nway_question), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 8.dp),
             )
-            NwayAnswers(provider, playlistId, mode, onMode)
+            NwayAnswers(provider, playlistId, mode, owned, onMode)
             if (onChange != null || onRemove != null) HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             if (onChange != null) PrefRow(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.nway_change_playlist), null, Modifier.testTag(NWAY_CHANGE_TAG), onClick = onChange)
             if (onRemove != null) PrefRow(Icons.Filled.Delete, stringResource(R.string.nway_remove_target), null, Modifier.testTag(NWAY_REMOVE_TAG), danger = true, chevron = false, onClick = onRemove)

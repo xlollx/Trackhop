@@ -518,18 +518,14 @@ fun NwayGroupScreen(
         }
     }
     fun jobsOf() = Nway.members(env, group).flatMap { listOfNotNull(it.down, it.up) }
-    /** The group changed as the editor would save it (NwayForm), in one change of the store. */
+    /** The group changed as the editor would save it (NwayForm), in one change of the store, held to what each playlist can do. */
     fun edit(what: (NwayForm) -> NwayForm) {
         scope.launch {
             withContext(Dispatchers.IO) {
                 runCatching {
                     val before = env.store.data
-                    val g = before.groups.first { it.id == groupId }
-                    val now = Nway.members(before.jobs, groupId)
-                    val draft = what(NwayForm.of(NwayEdit.draftOf(g, now))).draft(g.name)
-                    if (!env.store.commit { d -> NwayEdit.applied(d, groupId, draft) }) throw IllegalStateException(ctx.getString(R.string.bulk_not_saved))
+                    NwayEdit.change(env, before.groups.first { it.id == groupId }) { d -> what(NwayForm.of(d)).draft(d.name) }
                     Scheduler.applyChanges(ctx.applicationContext, before, env.store.data)
-                    Nway.log(env, groupId, NwayEdit.logLine(NwayEdit.changes(g, now, draft)))
                 }
             }.onSuccess { error = null }.onFailure { error = it.userMessage(ctx) }
         }
@@ -631,6 +627,8 @@ fun NwayGroupScreen(
                     },
                 )
             }
+            // A group saved before the rule keeps what it is; what a playlist of it cannot do is said, with the reason.
+            remember(members) { NwayEdit.misfits(env, NwayEdit.draftOf(group, members)).map { it.text(env) } }.forEach { NwayNote(it) }
             val states = status.members.sortedBy { st -> ordered.indexOfFirst { it.down.id == st.member.down.id } }
             // What failed is on top, at rest and while it runs: it is the row that leads to the fix.
             val failing = states.filter { st ->

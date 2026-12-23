@@ -367,6 +367,10 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         removeFromPlaylist(ctx, playlistId, tracks)
     }
 
+    /** Without the user token everything is only read. */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits =
+        if (token(ctx) == null) PlaylistLimits(write = Why.NEEDS_SIGN_IN) else PlaylistLimits.NONE
+
     /** Listens can be submitted: the user token was given at sign-in. */
     fun canSubmit(ctx: Env) = token(ctx) != null
 

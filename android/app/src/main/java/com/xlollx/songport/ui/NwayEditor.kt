@@ -85,10 +85,13 @@ const val NWAY_START_TAG = "nway-start"
 
 private const val FS = "\u001f"
 
-private fun encode(i: NwayEdit.Item) = listOf(i.provider, i.playlistId.orEmpty(), i.name, i.count.toString(), i.mode.name, i.downId.orEmpty()).joinToString(FS)
-private fun decode(s: String): NwayEdit.Item? = s.split(FS).takeIf { it.size == 6 }?.let { f ->
-    NwayEdit.Item(f[0], f[1].ifEmpty { null }, f[2], f[3].toIntOrNull() ?: -1, runCatching { NwayEdit.Mode.valueOf(f[4]) }.getOrDefault(NwayEdit.Mode.KEEP), f[5].ifEmpty { null })
+private fun encode(i: NwayEdit.Item) = listOf(i.provider, i.playlistId.orEmpty(), i.name, i.count.toString(), i.mode.name, i.downId.orEmpty(), i.owned?.toString().orEmpty()).joinToString(FS)
+private fun decode(s: String): NwayEdit.Item? = s.split(FS).takeIf { it.size >= 6 }?.let { f ->
+    NwayEdit.Item(f[0], f[1].ifEmpty { null }, f[2], f[3].toIntOrNull() ?: -1, runCatching { NwayEdit.Mode.valueOf(f[4]) }.getOrDefault(NwayEdit.Mode.KEEP), f[5].ifEmpty { null }, f.getOrNull(6)?.toBooleanStrictOrNull())
 }
+
+/** This draft without whose its playlists are: a fact found out, not a change of the user's. */
+private fun NwayEdit.Draft.unasked() = copy(source = source?.copy(owned = null), targets = targets.map { it.copy(owned = null) })
 
 private val ItemsSaver = listSaver<List<NwayEdit.Item>, String>(save = { it.map(::encode) }, restore = { it.mapNotNull(::decode) })
 
@@ -127,8 +130,8 @@ fun NwayEditorScreen(
     val first = remember(groupId) {
         opened?.second?.let { NwayForm.of(it) } ?: NwayForm.new(startSource?.takeIf {
             // The classic editor's source: a playlist, or Liked songs where the sync can start from it; no other library list.
-            !it.playlistId.isNullOrBlank() && writableServices(ctx, false).any { p -> p.id == it.provider } &&
-                (!MusicProvider.isLibrary(it.playlistId) || NwayEdit.canBeSource(it.provider, it.playlistId))
+            !it.playlistId.isNullOrBlank() && it.provider != com.xlollx.songport.providers.LocalFilesProvider.serviceId && Connections.connected(env).any { p -> p.id == it.provider } &&
+                NwayEdit.canBeSource(it.provider, it.playlistId, env, equal = false)
         }?.let { NwayEdit.Item(it.provider, it.playlistId, it.playlistName.ifBlank { if (NwayEdit.isLiked(it.playlistId)) ctx.getString(R.string.liked_songs) else "" }) })
     }
     var items by rememberSaveable(stateSaver = ItemsSaver) { mutableStateOf(first.items) }
@@ -140,7 +143,7 @@ fun NwayEditorScreen(
     fun choose(to: Boolean) {
         if (to == equal) return
         val back = others.takeIf { o -> o.size == items.size && o.map { it.provider to it.playlistId }.toSet() == items.map { it.provider to it.playlistId }.toSet() }
-        val next = back?.let { NwayForm(it, to) } ?: form.withEqual(to)
+        val next = back?.let { NwayForm(it, to) } ?: form.withEqual(to, env)
         val left = items
         set(next); others = left
     }
@@ -170,7 +173,16 @@ fun NwayEditorScreen(
     // Only what was touched is written: a group opened and saved as it is stays the very same.
     val timingTouched = card == null || timed(card).let { Schedules.specOf(it) != Schedules.specOf(card) || it.scheduleId != card.scheduleId || it.wifiOnly != card.wifiOnly }
     val lookTouched = card == null || (card.label ?: card.color) != color || card.tags != tagDraft.all
-    val changed = if (opened == null) items.isNotEmpty() || name.isNotBlank() else draft != opened.second || timingTouched || lookTouched
+    val changed = if (opened == null) items.isNotEmpty() || name.isNotBlank() else draft.unasked() != opened.second || timingTouched || lookTouched
+
+    // Whose a playlist of a saved sync is, asked as soon as it is given a place that depends on it: said here, not after Save.
+    androidx.compose.runtime.LaunchedEffect(items, equal, picking == NwayOpen.START) {
+        val known = withContext(Dispatchers.IO) {
+            runCatching { NwayEdit.looked(env, draft, opened?.second).items + (if (picking == NwayOpen.START) form.lookedStart(env).items else emptyList()) }.getOrDefault(emptyList())
+        }
+        if (items.any { i -> i.owned == null && known.any { it.owned != null && it.same(i) } })
+            items = items.map { i -> if (i.owned != null) i else known.firstOrNull { it.owned != null && it.same(i) }?.let { i.copy(owned = it.owned) } ?: i }
+    }
 
     val close = rememberDiscardGuard(changed, onClose = onClose)
     ScreenBackHandler { close() }
@@ -190,8 +202,8 @@ fun NwayEditorScreen(
             NwayEdit.Missing.NEW_SOURCE -> stringResource(R.string.nway_need_existing)
             NwayEdit.Missing.TARGET -> stringResource(R.string.nway_need_receiver)
             NwayEdit.Missing.TWICE -> stringResource(R.string.nway_need_distinct)
-            NwayEdit.Missing.LIKED -> stringResource(R.string.nway_need_liked)
-            null -> null
+            // Whole: a playlist that cannot do what is asked of it here, and why.
+            null -> remember(draft, opened) { NwayEdit.problem(env, draft, opened?.second)?.text(env) }
         }
     }
     // What saving this changes in a multi sync that exists: said by the preview, and what it brings under the choice already.
@@ -210,11 +222,13 @@ fun NwayEditorScreen(
             if (group != null && (com.xlollx.songport.sync.SyncState.batchOf(group.id) != null ||
                     Nway.jobsOf(store.data, group.id).any { it.id in com.xlollx.songport.sync.SyncState.running.value }))
                 throw IllegalStateException(app.getString(R.string.nway_edit_busy))
+            // Whose the playlists are is asked before anything is made: what cannot be saved makes no playlist.
+            NwayEdit.checked(env, draft, opened?.second)
             var made = form
             for ((i, t) in made.items.withIndex()) if (t.playlistId == null) {
                 val p = Providers.byId(t.provider) ?: throw IllegalStateException(t.provider)
                 val list = p.createPlaylist(env, draft.name, description).also { com.xlollx.songport.sync.Signature.noteCreated(env, p, it.id, description) }
-                val item = t.copy(playlistId = list.id, name = list.name, count = 0)
+                val item = t.copy(playlistId = list.id, name = list.name, count = 0, owned = true)
                 made = made.copy(items = made.items.toMutableList().also { it[i] = item })
                 onMain { items = items.toMutableList().also { l -> if (l.getOrNull(i) == t) l[i] = item } }
             }
@@ -323,10 +337,10 @@ fun NwayEditorScreen(
             // The playlists already in, but the one being replaced (where it starts, those come first by themselves).
             taken = items.filterIndexed { i, it -> if (starting) it.playlistId != null else i != changing }, newName = draft.name,
             onDismiss = { picking = null },
-            inSync = if (starting) items.withIndex().filter { (_, t) -> t !== start && t.playlistId != null && NwayEdit.canBeSource(t.provider, t.playlistId) } else emptyList(),
-            startNow = start, onInSync = { i -> items.getOrNull(i)?.let { set(form.startingFrom(it)) }; picking = null },
+            inSync = if (starting) items.withIndex().filter { (_, t) -> t !== start && t.playlistId != null && NwayEdit.canBeSource(t.provider, t.playlistId, env, t.owned, equal = false) } else emptyList(),
+            startNow = start?.takeIf { NwayEdit.Mode.KEEP in NwayEdit.modes(it, env) }, onInSync = { i -> items.getOrNull(i)?.let { set(form.startingFrom(it, env)) }; picking = null },
         ) { item ->
-            set(if (starting) form.startingFrom(item) else if (changing != null) form.replaced(changing, item) else form.plus(item))
+            set(if (starting) form.startingFrom(item, env) else if (changing != null) form.replaced(changing, item, env) else form.plus(item, env))
             picking = null
         }
     }
@@ -335,7 +349,7 @@ fun NwayEditorScreen(
     items.getOrNull(sheetFor)?.let { t ->
         val index = sheetFor
         NwayPlaylistSheet(
-            t.provider, t.playlistId, nwayService(t.provider) + " · " + nwayTitle(t), t.mode, onDismiss = { sheetFor = -1 },
+            t.provider, t.playlistId, nwayService(t.provider) + " · " + nwayTitle(t), t.mode, t.owned, onDismiss = { sheetFor = -1 },
             onMode = { set(form.withMode(index, it)) },
             onChange = { sheetFor = -1; picking = "change:$index" },
             onRemove = { set(form.without(index)); sheetFor = -1 },

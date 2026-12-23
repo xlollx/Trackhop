@@ -598,7 +598,7 @@ private fun MainScreen(
     var nwayOpen by rememberSaveable { mutableStateOf<String?>(null) }
     // The multi-sync editor (2.1.1): NwayUi.NEW for a new one, else the id of the group being edited; over the group's page.
     var nwayEdit by rememberSaveable { mutableStateOf<String?>(null) }
-    // The editor opened by the group page's "Add a target": its playlist picker open at once (read once, as it opens).
+    // The editor opened by the group page's "Add a playlist": its playlist picker open at once (read once, as it opens).
     var nwayAt by rememberSaveable { mutableStateOf<String?>(null) }
     // The source the classic editor had chosen when the user switched to a multi sync (and back): read once, as each editor opens.
     var nwayStart by rememberSaveable(stateSaver = RefSaver) { mutableStateOf<PlaylistRef?>(null) }

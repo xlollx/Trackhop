@@ -1,5 +1,6 @@
 package com.xlollx.songport.shared
 
+import com.xlollx.songport.platform.Env
 import com.xlollx.songport.shared.NwayEdit.Draft
 import com.xlollx.songport.shared.NwayEdit.Item
 import com.xlollx.songport.shared.NwayEdit.Mode
@@ -31,7 +32,8 @@ enum class NwayKind {
  * one" it is the only one, the playlist the sync starts from; with "Keep them equal" they update each
  * other. The others receive, keeping what the user adds there or as an exact copy.
  *
- * Which playlist can be what is [NwayEdit.modes]' to say, never this class's.
+ * Which playlist can be what is [NwayEdit.role]'s to say, never this class's: [Env] is what it asks
+ * it about, null for the service's own facts alone.
  */
 data class NwayForm(val items: List<Item>, val equal: Boolean) {
     /** The playlists that update each other; with "Copy from one", the one the sync starts from. */
@@ -54,12 +56,17 @@ data class NwayForm(val items: List<Item>, val equal: Boolean) {
 
     /**
      * The other choice at the top. To "Keep them equal": every playlist that can updates the others,
-     * the others go on as they were. To "Copy from one": the first of the list is where the sync
+     * the others go on as they were. One the sync started from that cannot be kept equal receives like
+     * them; where it cannot even do that (a chart, a friend's playlist) it stays, for
+     * [NwayEdit.problem] to say why this cannot be saved. To "Copy from one": the first of the list is where the sync
      * starts, and the others receive and keep the user's additions, so nothing is taken from them.
      */
-    fun withEqual(to: Boolean): NwayForm = when {
+    fun withEqual(to: Boolean, env: Env? = null): NwayForm = when {
         to == equal -> this
-        to -> NwayForm(items.map { i -> if (Mode.TWO_WAY in NwayEdit.modes(i.provider, i.playlistId)) i.copy(mode = Mode.TWO_WAY) else i }, true)
+        to -> NwayForm(items.map { i ->
+            val can = NwayEdit.modes(i, env)
+            if (Mode.TWO_WAY in can) i.copy(mode = Mode.TWO_WAY) else if (i.mode == Mode.TWO_WAY && Mode.KEEP in can) i.copy(mode = Mode.KEEP) else i
+        }, true)
         else -> {
             val first = items.indexOfFirst { it.mode == Mode.TWO_WAY && it.playlistId != null }
             NwayForm(items.mapIndexed { i, x -> if (i != first && x.mode == Mode.TWO_WAY) x.copy(mode = Mode.KEEP) else x }.startFirst(), false)
@@ -80,28 +87,36 @@ data class NwayForm(val items: List<Item>, val equal: Boolean) {
     fun settled(): NwayForm = if (equal && updating.size == 1) copy(equal = false) else this
 
     /** One more playlist, as the choice at the top takes it: equal to the others where it can be, else receiving and keeping the user's additions. */
-    fun plus(item: Item): NwayForm = copy(items = items + item.copy(mode = if (equal && Mode.TWO_WAY in NwayEdit.modes(item.provider, item.playlistId)) Mode.TWO_WAY else Mode.KEEP))
+    fun plus(item: Item, env: Env? = null): NwayForm = copy(items = items + item.copy(mode = if (equal && Mode.TWO_WAY in NwayEdit.modes(item, env)) Mode.TWO_WAY else Mode.KEEP))
 
     /** [item] in place of the one at [index], its way kept where the new playlist can go it. */
-    fun replaced(index: Int, item: Item): NwayForm {
+    fun replaced(index: Int, item: Item, env: Env? = null): NwayForm {
         val old = items.getOrNull(index) ?: return this
-        return copy(items = items.toMutableList().also { it[index] = NwayEdit.fitted(item, old.mode) })
+        // What starts the sync only has to give its songs, whatever else it can.
+        return copy(items = items.toMutableList().also { it[index] = if (old === start) item.copy(mode = Mode.TWO_WAY) else NwayEdit.fitted(item, old.mode, env) })
     }
 
     fun without(index: Int): NwayForm = copy(items = items.filterIndexed { i, _ -> i != index })
 
     /**
      * "Copy from one" starting from [item]. One that is in the sync already trades places with the old
-     * start, which then receives and keeps the user's additions ([keepOld]; false where it cannot be
-     * written to: it leaves the sync); one from outside takes the old start's place.
+     * start, which then receives and keeps the user's additions (one that cannot be written to leaves
+     * the sync); one from outside takes the old start's place.
      */
-    fun startingFrom(item: Item, keepOld: Boolean = true): NwayForm {
+    fun startingFrom(item: Item, env: Env? = null): NwayForm {
         val old = start
         val at = items.indexOfFirst { it === item || (it.downId != null && it.downId == item.downId) || it.same(item) }
         if (old != null && at >= 0 && items[at] === old) return this
         val rest = items.filterIndexed { i, x -> i != at && x !== old }
-        val traded = if (at >= 0 && old != null && keepOld) listOf(old.copy(mode = Mode.KEEP)) else emptyList()
+        val traded = if (at >= 0 && old != null && Mode.KEEP in NwayEdit.modes(old, env)) listOf(old.copy(mode = Mode.KEEP)) else emptyList()
         return NwayForm(listOf((if (at >= 0) items[at] else item).copy(mode = Mode.TWO_WAY)) + traded + rest, false)
+    }
+
+    /** This form with whose the playlist it starts from is, asked where nobody did: whether it can receive once another takes its place. */
+    suspend fun lookedStart(env: Env): NwayForm {
+        val s = start?.takeIf { it.owned == null } ?: return this
+        val owned = NwayEdit.looked(env, Draft("", null, listOf(s.copy(mode = Mode.KEEP)))).targets.single().owned ?: return this
+        return copy(items = items.map { if (it === s) it.copy(owned = owned) else it })
     }
 
     /**

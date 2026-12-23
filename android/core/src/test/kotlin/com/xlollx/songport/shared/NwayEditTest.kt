@@ -8,6 +8,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.Why
 import com.xlollx.songport.shared.NwayEdit.Mode
 import com.xlollx.songport.sync.MemoryService
 import com.xlollx.songport.sync.Schedules
@@ -345,9 +346,11 @@ class NwayEditTest {
         // The draft says why it cannot be saved, and changing a playlist keeps the way where it can.
         assertNull(NwayEdit.missing(NwayEdit.Draft("x", likedItem(l), listOf(item(b, Mode.EXACT), likedItem(y)))))
         assertNull(NwayEdit.missing(NwayEdit.Draft("x", item(a), listOf(likedItem(l, Mode.TWO_WAY)))))
-        assertEquals(NwayEdit.Missing.LIKED, NwayEdit.missing(NwayEdit.Draft("x", likedItem(y), listOf(item(b)))))
-        assertEquals(NwayEdit.Missing.LIKED, NwayEdit.missing(NwayEdit.Draft("x", item(a), listOf(likedItem(y, Mode.TWO_WAY)))))
-        assertEquals(NwayEdit.Missing.LIKED, NwayEdit.missing(NwayEdit.Draft("x", item(a), listOf(likedItem(l, Mode.EXACT)))))
+        fun why(d: NwayEdit.Draft) = NwayEdit.problem(env, d)?.why
+        assertNull(why(NwayEdit.Draft("x", likedItem(l), listOf(item(b, Mode.EXACT), likedItem(y)))))
+        assertEquals(Why.LIKES_NOT_ALL_LISTED, why(NwayEdit.Draft("x", likedItem(y), listOf(item(b)))))
+        assertEquals(Why.LIKES_NOT_ALL_LISTED, why(NwayEdit.Draft("x", item(a), listOf(likedItem(y, Mode.TWO_WAY)))))
+        assertEquals(Why.LIKES_WOULD_GO, why(NwayEdit.Draft("x", item(a), listOf(likedItem(l, Mode.EXACT)))))
         assertEquals(Mode.KEEP, NwayEdit.fitted(likedItem(y), Mode.TWO_WAY).mode)
         assertEquals(Mode.TWO_WAY, NwayEdit.fitted(likedItem(l), Mode.TWO_WAY).mode)
         assertEquals(Mode.EXACT, NwayEdit.fitted(item(b), Mode.EXACT).mode)
@@ -377,7 +380,7 @@ class NwayEditTest {
         assertEquals(setOf(l.id to Mode.TWO_WAY, y.id to Mode.KEEP), after.targets.map { it.provider to it.mode }.toSet())
         // A Liked songs that hides likes made two-way: not saved.
         val bad = after.copy(targets = after.targets.map { if (it.provider == y.id) it.copy(mode = Mode.TWO_WAY) else it })
-        assertEquals(NwayEdit.Missing.LIKED, NwayEdit.missing(bad))
+        assertEquals(Why.LIKES_NOT_ALL_LISTED, NwayEdit.problem(env, bad, after)?.why)
         assertTrue(runCatching { NwayEdit.applied(now(), g.id, bad) }.isFailure)
         // Run again: nothing lost, the likes everywhere.
         repeat(2) { runBlocking { Nway.run(env, SyncEngine(env), g) }.forEach { assertTrue(it.error, it.ok) } }
@@ -430,5 +433,104 @@ class NwayEditTest {
         val all = NwayEdit.Draft("g", item(a), listOf(item(c, Mode.EXACT), liked)).withAllMain()
         assertEquals(Mode.TWO_WAY, all.targets[0].mode)
         assertEquals(NwayEdit.fitted(liked, Mode.TWO_WAY).mode, all.targets[1].mode)
+    }
+
+    // ------------------------------------------------------------ the rule (2.5): what each playlist can do
+
+    /** Adds songs and never takes one out, as LiveOne, or Apple Music where it refused. */
+    private class AddsOnly(id: String) : MemoryService(id) { override val canRemoveTracks = false }
+    /** A service that signs in: its listing says whose each playlist is, and [down] fails it. */
+    private class SignedIn(id: String) : MemoryService(id) {
+        override val requiresAuth = true
+        val followed = HashSet<String>()
+        var down = false
+        var asked = 0
+        override suspend fun playlists(ctx: com.xlollx.songport.platform.Env): List<com.xlollx.songport.model.Playlist> {
+            asked++
+            if (down) throw com.xlollx.songport.model.ProviderException("$serviceId: not now")
+            return super.playlists(ctx).map { it.copy(ownedByMe = it.id !in followed) }
+        }
+    }
+    private val u = AddsOnly("neu")
+    private val s = SignedIn("nes")
+    private fun withOthers() { u.lists["mix"] = ArrayList(); s.lists["mix"] = ArrayList(); s.lists["theirs"] = ArrayList(); s.followed += "theirs"; Providers.testDoubles = listOf(a, b, c, d, u, s) }
+    private fun refused(block: () -> Unit): Why = (runCatching(block).exceptionOrNull() as? NwayEdit.Refused)?.problem?.why ?: throw AssertionError("not refused")
+
+    @Test fun aServiceThatCannotRemoveIsNeverKeptEqual() {
+        withOthers()
+        assertEquals("nothing but adding", listOf(Mode.KEEP), NwayEdit.modes(u.id, "mix"))
+        assertFalse(NwayEdit.canBeSource(u.id, "mix"))
+        assertTrue("it can still be the one the others copy from", NwayEdit.canBeSource(u.id, "mix", equal = false))
+        assertEquals(Why.CANNOT_REMOVE, refused { NwayEdit.create(env, NwayEdit.Draft("x", item(a), listOf(item(u, Mode.TWO_WAY)))) })
+        assertEquals("nor as the source of others kept equal", Why.CANNOT_REMOVE, refused { NwayEdit.create(env, NwayEdit.Draft("x", item(u), listOf(item(a, Mode.TWO_WAY)))) })
+        assertTrue(now().groups.isEmpty() && now().jobs.isEmpty())
+        // It receives, or gives to playlists that only follow.
+        NwayEdit.create(env, NwayEdit.Draft("x", item(a), listOf(item(b, Mode.TWO_WAY), item(u))))
+        NwayEdit.create(env, NwayEdit.Draft("y", item(u), listOf(item(b, list = "other"))))
+        // Every way in is closed the same: the group's own page and its "All main".
+        val g = now().groups.first { it.name == "x" }
+        val m = Nway.members(env, g).first { it.playlist.provider == u.id }
+        assertEquals(Why.CANNOT_REMOVE, refused { Nway.setMain(env, g, m, true) })
+        assertEquals(Why.CANNOT_REMOVE, refused { Nway.setSource(env, g, m) })
+        assertEquals(Why.CANNOT_REMOVE, refused { Nway.create(env, "z", listOf(ref(a) to true, ref(u) to true)) })
+        val all = NwayEdit.draftOf(g, Nway.members(env, g)).withAllMain(env)
+        assertEquals(listOf(b.id to Mode.TWO_WAY, u.id to Mode.KEEP), all.targets.map { it.provider to it.mode })
+    }
+
+    @Test fun anExactCopyThatCannotRemoveIsNotOfferedYetStillTaken() {
+        withOthers()
+        assertFalse(Mode.EXACT in NwayEdit.modes(u.id, "mix"))
+        val g = NwayEdit.create(env, NwayEdit.Draft("x", item(a), listOf(item(u, Mode.EXACT))))
+        assertEquals(listOf(Mode.EXACT), NwayEdit.draftOf(g, Nway.members(env, g)).targets.map { it.mode })
+    }
+
+    @Test fun whoseAPlaylistIsIsAskedOnlyWhereItMatters() = runBlocking {
+        withOthers()
+        // Someone else's: it can give, never be written to.
+        val theirs = NwayEdit.Item(s.id, "theirs", "theirs")
+        assertNull(NwayEdit.problem(env, NwayEdit.looked(env, NwayEdit.Draft("x", theirs, listOf(item(a))))))
+        assertEquals("nobody asked: it only gives", 0, s.asked)
+        assertEquals(Why.NOT_YOURS, refused { runBlocking { NwayEdit.checked(env, NwayEdit.Draft("x", theirs, listOf(item(a, Mode.TWO_WAY)))) } })
+        assertEquals(Why.NOT_YOURS, refused { runBlocking { NwayEdit.checked(env, NwayEdit.Draft("x", item(a), listOf(theirs))) } })
+        assertEquals("a list it does not have", Why.NOT_YOURS, refused { runBlocking { NwayEdit.checked(env, NwayEdit.Draft("x", item(a), listOf(item(s, list = "gone")))) } })
+        assertEquals("one listing for each time", 3, s.asked)
+        assertEquals(true, NwayEdit.checked(env, NwayEdit.Draft("x", item(a), listOf(item(s, Mode.TWO_WAY)))).targets.single().owned)
+        // No answer: nothing is known, and nothing refused.
+        s.down = true
+        assertNull(NwayEdit.checked(env, NwayEdit.Draft("x", item(a), listOf(item(s, Mode.TWO_WAY)))).targets.single().owned)
+    }
+
+    @Test fun aGroupSavedBeforeIsNeverRefusedForWhatItAlreadyIs() {
+        withOthers()
+        // As 2.4.6 allowed it on Desktop/Docker: two-way with a service that cannot remove, from a playlist of someone else's.
+        val g = NwayEdit.create(env, NwayEdit.Draft("Old", NwayEdit.Item(s.id, "theirs", "theirs"), listOf(item(b))))
+        val up = SharedGroups.jobsFor(g.copy(jobId = "uuuudown", twinId = "uuuuup"), ref(u))
+        env.store.update { it.copy(jobs = it.jobs + up.first + up.second) }
+        val was = draft()
+        assertEquals(Mode.TWO_WAY, was.targets.first { it.provider == u.id }.mode)
+        assertNull(NwayEdit.problem(env, was, was))
+        assertSame("saved untouched: the very same store", now(), NwayEdit.applied(now(), g.id, was))
+        // Its name, another target, one taken out: none of them asks anything of the ones left as they are.
+        runBlocking {
+            for (next in listOf(was.copy(name = "New name"), was.copy(targets = was.targets + item(c)), was.copy(targets = was.targets + item(c, Mode.TWO_WAY)), was.copy(targets = was.targets.filter { it.provider != b.id }))) {
+                val ready = NwayEdit.checked(env, next, was)
+                assertTrue(NwayEdit.applied(now(), g.id, ready) != now())
+            }
+        }
+        assertEquals("and nobody was asked whose they are", 0, s.asked)
+        // Its page can say what does not fit, and why.
+        assertEquals(listOf(u.id to Why.CANNOT_REMOVE), NwayEdit.misfits(env, was).map { it.item.provider to it.why })
+        // Made to follow, it stays so: two-way again is a new choice, and is refused.
+        val follows = was.copy(targets = was.targets.map { if (it.provider == u.id) it.copy(mode = Mode.KEEP) else it })
+        assertTrue(env.store.commit { NwayEdit.applied(it, g.id, follows) })
+        assertEquals(Why.CANNOT_REMOVE, refused { NwayEdit.applied(now(), g.id, was) })
+    }
+
+    @Test fun aServiceThatIsNotHereDecidesNothing() {
+        val g = old()
+        Providers.testDoubles = listOf(a, b)
+        val was = draft()
+        assertNull(NwayEdit.problem(env, was.copy(targets = was.targets.map { it.copy(mode = Mode.TWO_WAY) }), was))
+        assertTrue(NwayEdit.applied(now(), g.id, was.copy(name = "Other")) != now())
     }
 }
