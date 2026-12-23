@@ -114,6 +114,10 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
 
     fun keyOf(pl: Playlist, e: UnplayableEntry) = pl.id + "|" + e.key
 
+    fun said(done: String, note: String) = if (note.isEmpty()) done else "$done. $note"
+    fun undoneText(u: LibraryTools.UnplayableUndone) =
+        said(ctx.getString(R.string.unplayable_undone, u.back), if (u.atEnd) ctx.getString(R.string.unplayable_undone_at_end) else "")
+
     fun runScan() {
         val targets = chosen?.let { listOf(it) } ?: lists ?: return
         scanning = ""
@@ -144,13 +148,14 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
         scope.launch {
             var replaced = 0
             var removed = 0
+            var atEnd = false
             var lastFix: UnplayableFix? = null
             try {
                 for (u in r.found) {
                     val replace = u.entries.mapNotNull { e -> (decisions[keyOf(u.playlist, e)] as? Decision.Replace)?.let { e to it.with } }
                     val removeOnly = u.entries.filter { e -> decisions[keyOf(u.playlist, e)] is Decision.Remove }
                     val res = Tools.applyUnplayable(ctx, provider, u.playlist, replace, removeOnly) { applying = it }
-                    replaced += res.replaced; removed += res.removed
+                    replaced += res.replaced; removed += res.removed; atEnd = atEnd || res.atEnd
                     if (res.fix != null) lastFix = res.fix
                 }
                 applying = null
@@ -163,14 +168,14 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
                 undoable = if (r.found.size == 1) lastFix else null
                 val fix = lastFix
                 val shown = snackbar.showSnackbar(
-                    ctx.getString(R.string.unplayable_done, replaced, removed),
+                    said(ctx.getString(R.string.unplayable_done, replaced, removed), LibraryTools.atEndNote(ctx.env, provider, atEnd)),
                     actionLabel = if (fix != null && r.found.size == 1) ctx.getString(R.string.unplayable_undo) else null,
                     duration = SnackbarDuration.Long,
                 )
                 if (shown == SnackbarResult.ActionPerformed && fix != null) {
                     val n = Tools.undoUnplayable(ctx, provider, fix)
                     undoable = null
-                    snackbar.showSnackbar(ctx.getString(R.string.unplayable_undone, n))
+                    snackbar.showSnackbar(undoneText(n))
                 }
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 applying = null
@@ -256,7 +261,7 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
                                     try {
                                         val n = Tools.undoUnplayable(ctx, provider, fix)
                                         undoable = null
-                                        snackbar.showSnackbar(ctx.getString(R.string.unplayable_undone, n))
+                                        snackbar.showSnackbar(undoneText(n))
                                     } catch (e: CancellationException) { throw e } catch (e: Exception) { snackbar.showSnackbar(e.userMessage(ctx)) }
                                 }
                             }) { Text(stringResource(R.string.unplayable_undo_last, fix.swaps.size)) }

@@ -58,6 +58,8 @@ class UnplayableFlowTest : FlowTest() {
         waitText(s(R.string.unplayable_undone, 2), ms = 20_000)
         val back = FakeWorld.playlist("spotify", "Old Favourites")!!.tracks
         assertEquals(2, back.count { it.available == false })
+        // Where they were, not at the end.
+        assertEquals((13 until 18).map { Demo.SONGS[it].title }, back.map { it.title })
     }
 
     @Test

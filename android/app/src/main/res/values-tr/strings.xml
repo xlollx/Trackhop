@@ -5102,4 +5102,7 @@
     <string name="community_never_arrived">Ulaşmadı: veritabanımızda ondan hiçbir şey yok. Yeniden gönderebilirsin.</string>
     <string name="community_not_looked">Şu anda aranamadı. Daha sonra yeniden dene.</string>
     <string name="community_not_kept">Hiçbir şey gönderilmedi: bildirimi silmeni sağlayan anahtar bu cihaza kaydedilemedi. Depolama alanı dolu mu?</string>
+    <string name="unplayable_at_end">Yeni sürümler çalma listesinin sonunda.</string>
+    <string name="unplayable_at_end_quota">Yeni sürümler çalma listesinin sonunda: %1$s üzerinde her taşıma günlük kotanın bir kısmını kullanır.</string>
+    <string name="unplayable_undone_at_end">Çalma listesinin sonundalar.</string>
 </resources>

@@ -4950,4 +4950,7 @@
     <string name="community_never_arrived">届いていません。データベースには何も残っていません。もう一度送信できます。</string>
     <string name="community_not_looked">今は探せませんでした。後でもう一度お試しください。</string>
     <string name="community_not_kept">何も送信されていません。レポートを削除するためのキーをこの端末に保存できませんでした。ストレージがいっぱいではありませんか？</string>
+    <string name="unplayable_at_end">新しいバージョンはプレイリストの最後にあります。</string>
+    <string name="unplayable_at_end_quota">新しいバージョンはプレイリストの最後にあります。%1$s では並べ替えのたびに毎日の割り当て量を消費するためです。</string>
+    <string name="unplayable_undone_at_end">プレイリストの最後にあります。</string>
 </resources>

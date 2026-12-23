@@ -252,12 +252,12 @@ private fun Web.unplayableTool(r: Web.Req) {
                 val remove = entries.filter { (e, _) -> r.form["e_${e.key}"] == "remove" }.map { it.first }
                 val res = runCatching { runBlocking { LibraryTools.applyUnplayable(env, service, playlist, replace, remove) } }
                     .getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
-                return redirect(r.ex, "$back&ok=${q("${playlist.name}: ${res.replaced} replaced, ${res.removed} removed.")}")
+                return redirect(r.ex, "$back&ok=${q("${playlist.name}: ${res.replaced} replaced, ${res.removed} removed. ${LibraryTools.atEndNote(env, service, res.atEnd)}".trim())}")
             }
             "undo" -> {
                 val fix = LibraryTools.lastUnplayableFix(env, service, r.form["playlist"].orEmpty()) ?: return redirect(r.ex, "$back&err=${q("Nothing to undo.")}")
                 val n = runCatching { runBlocking { LibraryTools.undoUnplayable(env, service, fix) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
-                return redirect(r.ex, "$back&ok=${q("${fix.playlistName}: $n entries back.")}")
+                return redirect(r.ex, "$back&ok=${q("${fix.playlistName}: ${n.back} entries back.${if (n.atEnd) " " + env.text("unplayable_undone_at_end") else ""}")}")
             }
         }
     }

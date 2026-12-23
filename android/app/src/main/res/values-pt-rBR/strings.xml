@@ -5113,4 +5113,7 @@
     <string name="community_never_arrived">Ele não chegou: não há nada dele no nosso banco de dados. Você pode enviar de novo.</string>
     <string name="community_not_looked">Não foi possível procurar agora. Tente mais tarde.</string>
     <string name="community_not_kept">Nada foi enviado: a chave que permite apagar o relato não pôde ser salva neste aparelho. O armazenamento está cheio?</string>
+    <string name="unplayable_at_end">As novas versões estão no fim da playlist.</string>
+    <string name="unplayable_at_end_quota">As novas versões estão no fim da playlist: no %1$s cada movimento usa parte da cota diária.</string>
+    <string name="unplayable_undone_at_end">Estão no fim da playlist.</string>
 </resources>

@@ -5104,4 +5104,7 @@
     <string name="community_never_arrived">Er ist nicht angekommen: In unserer Datenbank ist nichts davon. Du kannst ihn noch einmal senden.</string>
     <string name="community_not_looked">Die Suche ist gerade nicht möglich. Versuche es später noch einmal.</string>
     <string name="community_not_kept">Nichts wurde gesendet: Der Schlüssel, mit dem du den Bericht löschen kannst, ließ sich auf diesem Gerät nicht speichern. Ist der Speicher voll?</string>
+    <string name="unplayable_at_end">Die neuen Versionen stehen am Ende der Playlist.</string>
+    <string name="unplayable_at_end_quota">Die neuen Versionen stehen am Ende der Playlist: Bei %1$s verbraucht jede Verschiebung einen Teil des Tageskontingents.</string>
+    <string name="unplayable_undone_at_end">Sie stehen am Ende der Playlist.</string>
 </resources>

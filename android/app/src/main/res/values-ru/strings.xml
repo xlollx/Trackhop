@@ -5424,4 +5424,7 @@
     <string name="community_never_arrived">Он не дошёл: в нашей базе данных ничего от него нет. Можно отправить его ещё раз.</string>
     <string name="community_not_looked">Сейчас не удалось его поискать. Попробуйте позже.</string>
     <string name="community_not_kept">Ничего не отправлено: ключ, которым можно удалить отчёт, не удалось сохранить на этом устройстве. Память заполнена?</string>
+    <string name="unplayable_at_end">Новые версии стоят в конце плейлиста.</string>
+    <string name="unplayable_at_end_quota">Новые версии стоят в конце плейлиста: в %1$s каждое перемещение расходует часть дневной квоты.</string>
+    <string name="unplayable_undone_at_end">Они стоят в конце плейлиста.</string>
 </resources>

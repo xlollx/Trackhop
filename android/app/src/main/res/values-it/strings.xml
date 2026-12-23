@@ -5107,4 +5107,7 @@
     <string name="community_never_arrived">Non è arrivata: nel nostro database non c’è niente di lei. Puoi inviarla di nuovo.</string>
     <string name="community_not_looked">Adesso non è stato possibile cercarla. Riprova più tardi.</string>
     <string name="community_not_kept">Non è stato inviato niente: la chiave che permette di cancellare la segnalazione non si è potuta salvare su questo dispositivo. La memoria è piena?</string>
+    <string name="unplayable_at_end">Le nuove versioni sono in fondo alla playlist.</string>
+    <string name="unplayable_at_end_quota">Le nuove versioni sono in fondo alla playlist: su %1$s ogni spostamento usa parte della quota giornaliera.</string>
+    <string name="unplayable_undone_at_end">Sono in fondo alla playlist.</string>
 </resources>

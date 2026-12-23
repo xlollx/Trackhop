@@ -17,6 +17,7 @@ the Docker image carried the app's version.
 - **AI assistants**: they can set a sync's matching rules, order, cover, ratings, blocklist and AI filter, as the command line can. On Desktop you allow an assistant by typing the code its page shows, under Tools › API; requests are no longer listed there. Under a sub-path some assistants look for the sign-in at the root of the address: the page and the [Docker guide](https://trackhop.org/guide/docker#under-a-sub-path) name the two addresses your reverse proxy must pass.
 - **Lidarr**: what MusicBrainz answered is saved in groups instead of after every song, and when that memory is full the newest answers stay.
 - **Grafana kit**: its guide uses a token that can only read, in a file that only Prometheus can open.
+- **Unplayable tracks**: on TIDAL the version that plays takes the place of the greyed-out song, no longer the end of the playlist, and Undo puts the old song back where it was. Undo on TIDAL and YouTube now takes the replacement out too. Where the order cannot be kept (YouTube with your own key: every move uses the daily quota), the result says so.
 - **Smaller fixes**: a page that fails because the memory is finished says so and writes it in the log; the Docker image's labels no longer say beta; the Flatpak shows the version installed.
 
 ## 2.4.6
