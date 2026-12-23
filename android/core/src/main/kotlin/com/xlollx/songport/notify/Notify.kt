@@ -420,7 +420,7 @@ object Notify {
     internal fun errorLine(error: String?): String =
         error.orEmpty().lineSequence().firstOrNull { it.isNotBlank() }.orEmpty().trim()
             .replace(Regex("""\b[a-z][a-z0-9+.-]*://\S+""", RegexOption.IGNORE_CASE), "…")
-            .let { com.xlollx.songport.data.Redact.text(it) }
+            .let { com.xlollx.songport.data.Redact.own(it) }
             .let { if (it.length > 200) it.take(199) + "…" else it }
             .ifEmpty { "unknown error" }
 

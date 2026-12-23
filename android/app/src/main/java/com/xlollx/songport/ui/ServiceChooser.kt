@@ -70,6 +70,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -308,6 +309,13 @@ internal fun ServiceChooserDialog(
         // The keyboard shrinks the page, so the end of the list stays above it.
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect { window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
+        // Before Android 14 a window as tall as its content is measured from the screen's size in dp first, a pixel
+        // narrower than it is (1079 of 1080), then at its own: the page was laid out again at every frame while it was
+        // open. The page fills the window anyway, so the window is said to be whole.
+        if (android.os.Build.VERSION.SDK_INT < 34) DisposableEffect(window) {
+            window?.setLayout(android.view.WindowManager.LayoutParams.MATCH_PARENT, android.view.WindowManager.LayoutParams.MATCH_PARENT)
+            onDispose { }
+        }
         Surface(Modifier.fillMaxSize()) {
             ThemedScaffold { padding ->
                 Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {

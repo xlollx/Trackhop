@@ -30,7 +30,16 @@ object Redact {
      * extra headers of the user's servers (#135), with those the connectors registered in this run
      * ([ServerHeaders.values]). [people]: names of accounts and people the caller knows ([PrivateData]).
      */
-    fun text(text: String, servers: Collection<String> = emptyList(), secrets: Collection<String> = emptyList(), people: Collection<String> = emptyList()): String {
+    fun text(text: String, servers: Collection<String> = emptyList(), secrets: Collection<String> = emptyList(), people: Collection<String> = emptyList()): String =
+        cleaned(text, servers, secrets, people, own = false)
+
+    /**
+     * [text] for the person's own eyes (an error on a sync's card, or sent to their own channel): secrets, e-mails and
+     * home addresses go as in [text]; public hosts, people and folders stay, or they could not tell which server failed.
+     */
+    fun own(text: String): String = cleaned(text, emptyList(), emptyList(), emptyList(), own = true)
+
+    private fun cleaned(text: String, servers: Collection<String>, secrets: Collection<String>, people: Collection<String>, own: Boolean): String {
         val known = Needles(knownSecrets(secrets + ServerHeaders.values()) + servers.flatMap(::serverNeedles) + people.mapNotNull(::personNeedle))
         val lines = known.hide(text).split('\n')
         val out = StringBuilder(text.length)
@@ -40,9 +49,19 @@ object Redact {
             var line = lines[i++]
             // A secret's name at the end of a line: its value is on the next one.
             while (i < lines.size && endsWithSecretName(line)) line += "\n" + lines[i++]
-            cleanLine(line, out)
+            cleanLine(cut(line), out, own)
         }
         return out.toString()
+    }
+
+    /** Longer than any line the log writes: past it some expressions take seconds. Cut between two words, so that no secret is left in half. */
+    private const val MAX_LINE = 8_000
+
+    private fun cut(line: String): String {
+        if (line.length <= MAX_LINE) return line
+        val space = line.lastIndexOf(' ', MAX_LINE)
+        val at = if (space > MAX_LINE / 2) space else MAX_LINE
+        return line.substring(0, at) + " (${line.length - at} characters left out here)"
     }
 
     // ------------------------------------------------------------------ what the caller knows
@@ -204,16 +223,16 @@ object Redact {
     /** Lines about artists' own shops and dates: their hosts come from public databases, not from the user. */
     private val PUBLIC_TAGS = setOf("merch", "concerts", "records")
 
-    private fun cleanLine(line: String, out: StringBuilder) {
+    private fun cleanLine(line: String, out: StringBuilder, own: Boolean) {
         if (line.length < 4) { out.append(line); return }
         val start = if (line.length > 16 && (line[0].isDigit() || line[0] == ' ')) LINE_START.matchAt(line, 0) else null
         val from = start?.range?.let { it.last + 1 } ?: 0
         out.append(line, 0, from)
         val tag = start?.groupValues?.get(1).orEmpty()
-        out.append(clean(line.substring(from), tag))
+        out.append(clean(line.substring(from), tag, own))
     }
 
-    private fun clean(line: String, tag: String): String {
+    private fun clean(line: String, tag: String, own: Boolean): String {
         var s = line
         val low = s.lowercase()
         val colon = ':' in s; val equals = '=' in s; val slash = '/' in s
@@ -238,18 +257,19 @@ object Redact {
         // --- people
         if ("://" in s) s = signIn.replace(s) { m -> m.groupValues[1] + HIDDEN + "@" }
         if ('@' in s || "%40" in s) s = email.replace(s, "[email]")
-        if ('@' in s) s = handle.replace(s) { m -> m.groupValues[1] + USER }
-        s = people(s, low)
-        if ('+' in s) s = phone.replace(s) { m -> if (m.value.count { it.isDigit() } in 8..15) "[phone]" else m.value }
+        if (!own && '@' in s) s = handle.replace(s) { m -> m.groupValues[1] + USER }
+        if (!own) s = people(s, low)
+        if (!own && '+' in s) s = phone.replace(s) { m -> if (m.value.count { it.isDigit() } in 8..15) "[phone]" else m.value }
         // --- folders, then hosts (a folder's name can look like one)
-        if (slash || '\\' in s) s = paths(s, low)
-        if ("cn=" in low) s = certName.replace(s) { m -> if (m.groupValues[2].startsWith("[") || ServiceHosts.known(m.groupValues[2].removePrefix("*."))) m.value else m.groupValues[1] + if (m.value.startsWith("CN")) HOST else "[name]" }
-        if ("subjectaltnames" in low) s = altNames.replace(s) { m ->
+        if (own) { if (slash || '\\' in s) s = homeUser.replace(s) { m -> m.groupValues[1] + USER } }
+        else if (slash || '\\' in s) s = paths(s, low)
+        if (!own && "cn=" in low) s = certName.replace(s) { m -> if (m.groupValues[2].startsWith("[") || ServiceHosts.known(m.groupValues[2].removePrefix("*."))) m.value else m.groupValues[1] + if (m.value.startsWith("CN")) HOST else "[name]" }
+        if (!own && "subjectaltnames" in low) s = altNames.replace(s) { m ->
             m.groupValues[1] + m.groupValues[2].split(',').joinToString(", ") { n -> n.trim().let { if (it.isEmpty() || it.startsWith("[") || ServiceHosts.known(it.removePrefix("*."))) it else HOST } } + "]"
         }
         if ("sha256/" in low || "sha1/" in low) s = pin.replace(s) { m -> m.groupValues[1] + HIDDEN }
         if (colon) s = ipv6(s)
-        if ('.' in s || "//" in s || "host" in low || "connect" in low) s = hosts(s, tag in PUBLIC_TAGS)
+        if ('.' in s || "//" in s || "host" in low || "connect" in low) s = hosts(s, own || tag in PUBLIC_TAGS)
         return shapes(s, tag)
     }
 
@@ -460,6 +480,9 @@ object Redact {
     // ------------------------------------------------------------------ folders
 
     private val pathRoot = Regex("""content://[\w.]+/|/storage/(?:emulated/\d+|[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}|self/primary)|/sdcard\b|/run/media/|/media/|/mnt/|/Volumes/|/volume\d+/|/(?:home|Users|users)/|(?<![A-Za-z0-9])[A-Za-z]:(?=\\|/[^/])|(?<![\\:\w])(?:\\){2,4}(?=[\w.-]+\\)""")
+
+    /** The user's name in a home folder, all [own] takes out of a path. */
+    private val homeUser = Regex("""(?i)(/home/|/Users/|\b[A-Z]:(?:\\){1,2}Users(?:\\){1,2}|\b[A-Z]:/Users/)([^/\\\s"'<>:]+)""")
 
     /** Folder names every device has, or a program makes: they help, and say nothing of anybody. */
     private val FOLDERS = ("music musik musica música musique muzyka download downloads documents documenti dokumente documentos desktop pictures movies videos podcasts audiobooks " +

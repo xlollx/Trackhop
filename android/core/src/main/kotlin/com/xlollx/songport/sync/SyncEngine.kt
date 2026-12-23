@@ -804,11 +804,15 @@ class SyncEngine(
         // (see where they are planned). Beside the other nets (an empty source, a quarter of the
         // target, the target's own size), not in their place.
         var sourceShortOf = 0
+        // Known short by the count of the liked songs or by the connector's own word, neither of which 2.4.5
+        // looked at: some services count for good a few likes they never list. The removals wait, the rest goes on.
+        var shortHolds = false
         if (job.mirrorRemovals && !job.archive) {
             // Liked songs are not among the playlists: the service's own count of them, where it gives one
             // (a two-way pair has its own check of it, below).
             suspend fun likes(): Int? = if (srcPlaylistId == MusicProvider.LIKED_ID && !job.twoWayRemovals) likedCount(src)?.let { it.total - it.skipped.size } else null
-            val declared = likes() ?: declaredCount(src, srcPlaylistId, srcDeclared)
+            val likes = likes()
+            val declared = likes ?: declaredCount(src, srcPlaylistId, srcDeclared)
             if (answeredShort(declared, allSource.size)) {
                 env.log("engine", "${job.name}: ${src.displayName} gave ${allSource.size} of the $declared tracks it counts: reading it again")
                 kotlinx.coroutines.delay(shrinkRereadMs)
@@ -816,7 +820,7 @@ class SyncEngine(
                 // The count may have changed meanwhile (a track taken out by the person): asked again too.
                 val declaredNow = likes() ?: runCatching { src.playlists(env).firstOrNull { it.id == srcPlaylistId }?.trackCount }.getOrNull()?.takeIf { it >= 0 } ?: declared
                 if (again.size >= allSource.size || again.size >= declaredNow) allSource = again
-                if (answeredShort(declaredNow, allSource.size)) sourceShortOf = declaredNow
+                if (answeredShort(declaredNow, allSource.size)) { sourceShortOf = declaredNow; shortHolds = likes != null }
             }
             // The same for a listing the connector itself knows short ([MusicProvider.leftOut]: rows of
             // a page it could not read, a page that came back empty in the middle). To the row: each
@@ -824,6 +828,7 @@ class SyncEngine(
             val leftOut = src.leftOut(srcPlaylistId)
             if (sourceShortOf == 0 && leftOut > 0) {
                 sourceShortOf = allSource.size + leftOut
+                shortHolds = true
                 env.log("engine", "${job.name}: ${src.displayName} listed ${allSource.size} tracks and left $leftOut out that it could not read: nothing they would remove is removed")
             }
         }
@@ -1487,8 +1492,8 @@ class SyncEngine(
                 // Origine vuota: quasi certamente un errore, non svuotiamo la destinazione.
                 srcTracks.isEmpty() -> notes += str("error_source_empty")
                 // The source answered with fewer tracks than it counts, twice: the ones it left out would
-                // be removed. The preview says it and asks; a run stops here, before anything is written,
-                // unless the person saw these removals in the preview and confirmed them.
+                // be removed. The preview says it and asks; a run stops here, before anything is written (or only
+                // holds them, see shortHolds), unless the person saw these removals in the preview and confirmed them.
                 sourceShortOf > 0 && !pairOn && extra.isNotEmpty() -> {
                     val said = str("error_listed_short", src.displayName, allSource.size, sourceShortOf)
                     val confirmed = if (interactive || unattended) null else store.takeRemovalConfirmation(job.id)
@@ -1497,6 +1502,11 @@ class SyncEngine(
                         confirmed != null && extra.all { it.id in confirmed } -> {
                             toRemove = extra
                             env.log("engine", "${job.name}: ${src.displayName} gave ${allSource.size} of $sourceShortOf tracks; ${extra.size} removals confirmed in the preview")
+                        }
+                        shortHolds -> {
+                            heldBack = extra.size
+                            notes += said
+                            env.log("engine", "${job.name}: removals held back, ${src.displayName} gave ${allSource.size} of $sourceShortOf tracks and ${extra.size} would be removed; the rest goes on")
                         }
                         else -> {
                             env.log("engine", "${job.name}: stopped, ${src.displayName} gave ${allSource.size} of the $sourceShortOf tracks it counts and ${extra.size} would be removed; nothing written")
