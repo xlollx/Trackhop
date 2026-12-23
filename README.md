@@ -329,7 +329,7 @@ reports are what make it better: if something does not work as it should, say so
   surviving the night, and backups of a whole account.
 - **How to report**: open an [issue](https://github.com/xlollx/Trackhop/issues/new/choose) and attach
   the **technical details report** (Settings → *Sync log* → *Share technical details*): versions, connectors, the
-  last sync steps and plugin statistics, never tokens or track lists. Italian is welcome.
+  last sync steps and plugin statistics; read it before you post it (names of playlists and songs stay in it). Italian is welcome.
 - **Questions and ideas**: [Discussions](https://github.com/xlollx/Trackhop/discussions): ask how to
   set something up (Q&A), share an idea and vote on others' (Ideas), or show your setup.
 - **Known rough edges**: see [Known limits](#known-limits). Matching depends on each catalogue's search:
@@ -424,7 +424,7 @@ reports are what make it better: if something does not work as it should, say so
 | | TikTok | Share a TikTok video (GitHub and F-Droid builds, store builds with the plugin): the song it uses is read from the video's public page (no account) and goes into a playlist on any connected service. A sound the creator recorded ("original sound") names no song: Trackhop then listens to the sound itself (a short audio signature sent to Shazam, see Credits below) and often finds the song playing in it, marked as recognised so you can check it. Also in Desktop and Docker: paste the link in a review search. |
 | Widget and shortcuts | Home widget and long-press on the icon | Last sync, "Sync all", "New sync". |
 | Notifications | Notification channels | A message on Telegram, ntfy, Gotify, Discord, Slack, Matrix, Pushover or Apprise when a sync changes something or fails, has tracks to review or removals to confirm; events per channel, Send test, keys encrypted and never exported. [Guide](https://trackhop.org/guide/notification-channels). |
-| Diagnostics | "Share technical details" in the log | Version, device, services, last runs, error log; no tokens. |
+| Diagnostics | "Share technical details" in the log | Version, device, services, last runs, error log; without the keys and addresses it recognizes. |
 | | "Test the connection" per account | Account, playlist list and one search, with the service's answer on failure. |
 | Appearance | Theme, style and Material You | Settings › Appearance: system, light or dark; the style, Vinyl by default (or Classic, Satin aluminium, Walnut); "Accents from your wallpaper" puts the phone's wallpaper colours on buttons, selections and links (Android 12+), off by default. |
 | | Card size, minimal view, tablets | Large, Medium or Small cards, how a card wears its colour, a minimal view of tiles in a grid (drag to reorder); on a tablet or a phone on its side the tabs move to a rail and the cards sit in columns. |
@@ -492,7 +492,7 @@ In Trackhop 2.1, in the app and in Desktop and Docker 2.1.0. Thanks to JPMarceli
 | Tools | Mark as listened | An album, a playlist, a file or a pasted list sent once to Last.fm and ListenBrainz, laid back to back by the songs' lengths. |
 | | Duplicate playlists | The copies left by repeated transfers grouped, with the one a sync uses kept and each copy saved in Files before it goes. |
 | Widgets | Card colours | A coloured sync shows in its card's colours and style. |
-| Diagnostics | Richer log | Counts for list reads, matching, the Discover pages and shared playlists, on the phone and on the server; never tokens, passwords or names. |
+| Diagnostics | Richer log | Counts for list reads, matching, the Discover pages and shared playlists, on the phone and on the server; never tokens or passwords. |
 | Security | Connector plugins | Only a plugin signed by Trackhop is used. |
 
 ## New in 2.0

@@ -5,7 +5,8 @@ import com.xlollx.songport.platform.Env
 /**
  * The connectors' lines in the diagnostic log (the technical report on the phone, `docker logs` on
  * the server): how much a read of a list gave, never what it held. No token, password, e-mail,
- * cookie or key is ever written; an account shows as its first letters only.
+ * cookie or key is ever written; an account shows as its first letters only,
+ * and a report for asking for help takes those out too ([com.xlollx.songport.data.Redact]).
  */
 object ConnectorLog {
     /** An account as the log names it: the first four letters of its name, never the whole name or an e-mail's domain. */

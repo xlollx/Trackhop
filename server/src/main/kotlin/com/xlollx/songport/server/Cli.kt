@@ -194,7 +194,7 @@ object Cli {
         Cmd("tasks", "Other", listOf("tasks", "task <id>"), "the background tasks (backups, duplicates), and one of them"),
         Cmd("task", "Other", listOf("task <id>"), "one background task"),
         Cmd("log", "Other", listOf("log [--lines N]"), "the server's last log lines (the admin's)"),
-        Cmd("diagnostics", "Other", listOf("diagnostics [--since 24h] [--names] [--out <file>]"), "a report for asking for help: version, system, services, syncs, runs and log, without secrets",
+        Cmd("diagnostics", "Other", listOf("diagnostics [--since 24h] [--names] [--out <file>]"), "a report for asking for help: version, system, services, syncs, runs and log, without the keys and addresses it recognizes (read it before you post it)",
             "--since: how far back (90m, 24h, 7d, 2w). Names of syncs, playlists and tracks are left out unless --names. The admin's."),
         Cmd("signature", "Other", listOf("signature", "signature on|off", "signature remove [--wait]"),
             "the line \"Synced with Trackhop\" at the end of the descriptions of the playlists Trackhop writes to: whether it is on, turn it on or off, take it off",

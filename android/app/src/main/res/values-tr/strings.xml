@@ -4134,7 +4134,7 @@
     <string name="log_send_server_done">Günlük sunucunuza gönderildi.</string>
     <string name="log_send_server_failed">Günlük gönderilemedi: %1$s</string>
     <string name="log_send_server_auto">Başarısız eşitlemeden sonra günlüğü gönder</string>
-    <string name="log_send_server_auto_desc">Bir eşitleme başarısız olunca, uygulama günlüğünü (belirteçler ve adresler çıkarılmış) Trackhop sunucunuza da gönderir; sunucu onu birkaç gün saklar.</string>
+    <string name="log_send_server_auto_desc">Bir eşitleme başarısız olunca, uygulama günlüğünü (tanıdığı belirteçler ve adresler çıkarılmış) Trackhop sunucunuza da gönderir; sunucu onu birkaç gün saklar.</string>
     <string name="wanted_folder_lost">Klasöre artık ulaşılamıyor: silinmiş ya da Trackhop erişimini kaybetmiş. Yeniden seç. Senkronizasyonların etkilenmez.</string>
     <string name="wanted_folder_foreign">Dokunulmadı, Trackhop oluşturmadı: %1$s. Adını değiştir ya da sil, yazılsın.</string>
     <string name="wanted_folder_failed">Liste klasöre kaydedilemedi: %1$s</string>
@@ -4835,4 +4835,5 @@
     <string name="whats_new_24_split_body">Araçlar › Yeni çalma listesi oluştur… › Böl: sanatçı ya da albüm başına bir liste, seçtiğin parçalar ya da eşit bölümler; bir şey oluşturulmadan önce önizlemeyle.</string>
     <string name="whats_new_24_chooser_title">Yeni servis seçimi</string>
     <string name="whats_new_24_chooser_body">Önce servis türü, sonra servis. Bir eşitlemede zaten bağlı bir hesap kullanılır, yeniden eklenmez.</string>
+    <string name="diag_read_first">Yayımlamadan önce oku. Trackhop tanıdığı anahtarları, adresleri ve hesap adlarını çıkarır; çalma listesi, şarkı ve sanatçı adları kalır.</string>
 </resources>

@@ -4416,7 +4416,7 @@
     <string name="log_send_server_done">Dziennik wysłany na Twój serwer.</string>
     <string name="log_send_server_failed">Nie udało się wysłać dziennika: %1$s</string>
     <string name="log_send_server_auto">Wyślij dziennik po nieudanej synchronizacji</string>
-    <string name="log_send_server_auto_desc">Gdy synchronizacja się nie powiedzie, wyśle też dziennik aplikacji (bez tokenów i adresów) na Twój serwer Trackhop, który trzyma go kilka dni.</string>
+    <string name="log_send_server_auto_desc">Gdy synchronizacja się nie powiedzie, wyśle też dziennik aplikacji (bez tokenów i adresów, które rozpozna) na Twój serwer Trackhop, który trzyma go kilka dni.</string>
     <string name="wanted_folder_lost">Folder jest już niedostępny: został usunięty albo Trackhop utracił do niego dostęp. Wybierz go ponownie. Twoje synchronizacje nie są dotknięte.</string>
     <string name="wanted_folder_foreign">Pominięto, Trackhop go nie utworzył: %1$s. Zmień nazwę lub usuń go, a zostanie zapisany.</string>
     <string name="wanted_folder_failed">Nie udało się zapisać listy w folderze: %1$s</string>
@@ -5159,4 +5159,5 @@
     <string name="whats_new_24_split_body">Narzędzia › Nowa playlista z… › Podziel: playlista na wykonawcę lub album, wybrane utwory albo równe części, z podglądem, zanim cokolwiek powstanie.</string>
     <string name="whats_new_24_chooser_title">Nowy wybór serwisu</string>
     <string name="whats_new_24_chooser_body">Najpierw rodzaj serwisu, potem serwis. W synchronizacji już połączone konto jest używane, a nie dodawane ponownie.</string>
+    <string name="diag_read_first">Przeczytaj, zanim opublikujesz. Trackhop usuwa klucze, adresy i nazwy kont, które rozpozna; nazwy playlist, utworów i wykonawców zostają.</string>
 </resources>
