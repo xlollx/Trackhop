@@ -31,8 +31,7 @@ Music or Apple Music.
 
 ## Good to know
 
-- Songs are matched by ISRC where both services have it, then by title, artists and length; doubtful
-  ones go to the review, never in by guesswork.
+- Songs are matched by ISRC where both services have it, then by title, artists and length; a doubtful match may be added, and is then listed in the review.
 - Signed in with your Apple ID, a sync also **removes** on Apple Music what left the Amazon
   playlist. With an Apple developer token it cannot: Apple's interface for apps only adds.
 - Amazon Music is read through its web player's own interface, not an official one: it may need an

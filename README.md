@@ -1001,8 +1001,8 @@ How Deezer (web) moves to a Family plan's profile (#82) follows the idea of
 - The connectors marked *preview* or *experimental* in the app have had limited real-world use: the
   app says so and asks for reports.
 - YouTube (official API): the daily quota is 100 searches per key (their own bucket since June 2026), plus 10,000 units for the rest; long syncs
-  need the Bridge or several days. Video title parsing is not perfect (doubtful tracks end up in
-  "not found", never added by guesswork).
+  need the Bridge or several days. Video title parsing is not perfect: a doubtful match
+  may be added, and is then listed in the review.
 - YouTube Music through the Bridge: Google's abuse detection can block the address for a few minutes
   after many searches; the app waits the declared time and resumes, so a first sync of a thousand
   tracks can take an hour or two.
@@ -1018,8 +1018,8 @@ How Deezer (web) moves to a Family plan's profile (#82) follows the idea of
 - SoundCloud: no public API for new apps. Signing in with your account (GitHub, F-Droid, or the Bridge)
   is preview; pasted public links are read only. Store builds without the Bridge use files.
 - Matching is by title, artists and duration (and ISRC when both sides expose it): remixes, live
-  versions and covers are kept apart on purpose, and a track with a different title on the
-  destination ends up in the review screen rather than being guessed.
+  versions and covers are kept apart on purpose, a track with a different title on the
+  destination ends up in the review screen, and a doubtful match may be added and is then listed there too.
 - Minimum schedule offered: 1 hour (WorkManager would allow 15 minutes, API quotas would not).
 - Scheduled syncs run on the phone: some manufacturers kill background apps. *Settings* has a button
   to exclude the app from battery optimisation.

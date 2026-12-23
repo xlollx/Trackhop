@@ -51,7 +51,7 @@ pour connaître les informations à jour.
    C’est dans l’application Android ; sur Desktop et Docker, ouvrez le service dans **Playlists**, cochez
    les playlists, choisissez la cible et cliquez sur **Copy**.
 4. Consultez l’écran de **vérification** pour les quelques titres que le service cible ne propose
-   pas : Trackhop suggère des remplacements et n’ajoute jamais rien au hasard.
+   pas : Trackhop suggère des remplacements. Les correspondances incertaines qu’il a ajoutées y figurent aussi, à vérifier.
 
 Guides pas à pas : [De Spotify à YouTube Music](transferer-spotify-youtube-music) ·
 [D’Apple Music à Spotify](transferer-apple-music-spotify) · [De Spotify à TIDAL](transferer-spotify-tidal) ·
