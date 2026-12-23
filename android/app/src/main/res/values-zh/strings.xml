@@ -4954,4 +4954,5 @@
     <string name="login_no_https">%1$s 不支持 https 访问。如果你的服务器只有 http，请在地址前加上 http://：这样登录信息会不加密传输。</string>
     <string name="web_spotify_needs_premium_here">没有 Premium 时，目前无法在 Desktop 和 Docker 上连接 Spotify。</string>
     <string name="web_headers_again">之前设置的额外标头：%1$s。它们的值不会保存在这里：请重新输入。</string>
+    <string name="web_spotify_localhost">Spotify 不接受 localhost 地址，因此登录会返回到 %1$s：请在该地址打开 Trackhop，然后再连接。</string>
 </resources>

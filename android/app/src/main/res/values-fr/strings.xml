@@ -5117,4 +5117,5 @@
     <string name="login_no_https">%1$s ne répond pas en https. Si ton serveur n’a que http, écris http:// devant l’adresse : tes identifiants circulent alors sans chiffrement.</string>
     <string name="web_spotify_needs_premium_here">Sans Premium, Spotify ne peut pas être connecté sur Desktop et Docker pour le moment.</string>
     <string name="web_headers_again">En-têtes supplémentaires que tu avais : %1$s. Leurs valeurs ne sont pas gardées ici : saisis-les à nouveau.</string>
+    <string name="web_spotify_localhost">Spotify refuse l’adresse localhost, la connexion revient donc à %1$s : ouvre Trackhop à cette adresse, puis connecte-toi.</string>
 </resources>

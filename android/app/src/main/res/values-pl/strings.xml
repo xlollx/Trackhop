@@ -5430,4 +5430,5 @@
     <string name="login_no_https">%1$s nie odpowiada przez https. Jeśli twój serwer ma tylko http, wpisz http:// przed adresem: dane logowania są wtedy przesyłane bez szyfrowania.</string>
     <string name="web_spotify_needs_premium_here">Bez Premium nie można teraz połączyć Spotify na Desktop i Docker.</string>
     <string name="web_headers_again">Dodatkowe nagłówki, które były ustawione: %1$s. Ich wartości nie są tu przechowywane: wpisz je ponownie.</string>
+    <string name="web_spotify_localhost">Spotify odrzuca adres localhost, więc logowanie wraca pod %1$s: otwórz tam Trackhop, a potem połącz.</string>
 </resources>

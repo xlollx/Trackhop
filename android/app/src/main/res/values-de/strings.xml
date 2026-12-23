@@ -5108,4 +5108,5 @@
     <string name="login_no_https">%1$s antwortet nicht über https. Wenn dein Server nur http kann, schreib http:// vor die Adresse: Deine Anmeldung wird dann unverschlüsselt übertragen.</string>
     <string name="web_spotify_needs_premium_here">Ohne Premium lässt sich Spotify auf Desktop und Docker im Moment nicht verbinden.</string>
     <string name="web_headers_again">Zusätzliche Header, die du hattest: %1$s. Ihre Werte werden hier nicht aufbewahrt: Gib sie noch einmal ein.</string>
+    <string name="web_spotify_localhost">Spotify lehnt die Adresse localhost ab, daher kommt die Anmeldung zu %1$s zurück: Öffne Trackhop dort und verbinde dann.</string>
 </resources>

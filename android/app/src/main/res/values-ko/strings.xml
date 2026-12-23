@@ -4953,4 +4953,5 @@
     <string name="login_no_https">%1$s이(가) https로 응답하지 않아요. 서버가 http만 지원한다면 주소 앞에 http://를 붙이세요. 이 경우 로그인 정보가 암호화되지 않은 채 전송돼요.</string>
     <string name="web_spotify_needs_premium_here">Premium이 없으면 지금은 Desktop과 Docker에서 Spotify를 연결할 수 없어요.</string>
     <string name="web_headers_again">있던 추가 헤더: %1$s. 값은 여기에 보관되지 않으니 다시 입력하세요.</string>
+    <string name="web_spotify_localhost">Spotify는 localhost 주소를 거부하므로 로그인이 %1$s(으)로 돌아와요. 그 주소로 Trackhop을 연 다음 연결하세요.</string>
 </resources>
