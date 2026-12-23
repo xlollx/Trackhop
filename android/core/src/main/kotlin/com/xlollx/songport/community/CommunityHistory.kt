@@ -105,9 +105,17 @@ internal class CommunityHistory(private val dir: File, private val vault: TokenV
 
     fun key(code: String): String? = vault.get(keyId(code))?.accessToken
 
-    private fun read(): List<SentReport> = runCatching { json.decodeFromString<List<SentReport>>(file.readText()) }.getOrDefault(emptyList())
+    private fun read(): List<SentReport> = stored().getOrDefault(emptyList())
+    private fun stored() = runCatching { json.decodeFromString<List<SentReport>>(file.readText()) }
 
-    private fun write(list: List<SentReport>) = AtomicFiles.write(file, json.encodeToString(list))
+    private fun write(list: List<SentReport>) {
+        // One that cannot be read (cut short, a newer version's) is set aside before it is written over, under a name of its own.
+        if (file.isFile && stored().isFailure) {
+            val stamp = "${file.name}.damaged-${System.currentTimeMillis()}"
+            file.renameTo(generateSequence(1) { it + 1 }.map { File(dir, if (it == 1) stamp else "$stamp-$it") }.first { !it.exists() })
+        }
+        AtomicFiles.write(file, json.encodeToString(list))
+    }
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }

@@ -399,6 +399,27 @@ class CommunityContractTest {
         assertEquals(listOf(r), community.sent())
     }
 
+    /** A damaged list of reports is set aside, not written over by the next report. */
+    @Test fun aDamagedListIsKeptAside() {
+        sendOne()
+        val file = File(world.store.dir, "${Community.ID}/reports.json")
+        val was = file.readText().dropLast(9)
+        file.writeText(was)
+        fun aside() = file.parentFile.listFiles()!!.filter { it.name.startsWith("reports.json.damaged-") }
+        assertEquals(emptyList<SentReport>(), community.sent())
+        assertEquals("reading it changes nothing", was, file.readText())
+        server.enqueue(accepted(world.built(), "AAAABBBB")); assertTrue(send() is Community.Sent.Ok)
+        assertEquals(listOf("AAAABBBB"), community.sent().map { it.code })
+        assertEquals(listOf(was), aside().map { it.readText() })
+        // A second one never takes the place of the first.
+        file.writeText("[{"); server.enqueue(accepted(world.built(), "CCCCDDDD")); send()
+        assertEquals(setOf(was, "[{"), aside().map { it.readText() }.toSet())
+        assertEquals(1, community.sent().size)
+        world.store.remove(Community.ID)
+        assertTrue("it goes with the plugin", aside0(file).isEmpty())
+    }
+    private fun aside0(file: File) = file.parentFile.listFiles().orEmpty().toList()
+
     @Test fun deletingWorksWhileReportsAreClosedOrThePluginIsOff() {
         sendOne()
         world.openUntil(0)
