@@ -314,6 +314,15 @@ class ArtistAlertsWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
     }
 }
 
+/** The daily look at the list of web plugins, while one is installed: one taken out of it stops without the app being opened. */
+class PluginListWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        if (!com.xlollx.songport.plugins.PluginsSwitch.shown) return Result.success()
+        val s = com.xlollx.songport.plugins.AppPlugins.refreshList(applicationContext)
+        return if (s.problem == com.xlollx.songport.plugins.RegistryProblem.OFFLINE && runAttemptCount < 3) Result.retry() else Result.success()
+    }
+}
+
 object Scheduler {
     /**
      * Reading the store and setting the work it asks for are one step under this lock: [applyAll] runs
@@ -327,6 +336,7 @@ object Scheduler {
     private const val BACKUP_WORK = "backup-export"
     private const val UNPLAYABLE_WORK = "unplayable-check"
     private const val UPDATE_WORK = "app-update-check"
+    private const val PLUGIN_LIST_WORK = "plugin-list"
     private const val ALERTS_WORK = "artist-alerts"
     private const val ALERTS_MORE_WORK = "artist-alerts-more"
     private const val KEEP_ALIVE_WORK = "session-keep-alive"
@@ -398,6 +408,34 @@ object Scheduler {
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
         wm.enqueueUniquePeriodicWork(UPDATE_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    /** The plugin list asked as soon as there is a connection: a backup brought plugins in that wait for it. */
+    fun pluginListNow(ctx: Context) {
+        val req = OneTimeWorkRequestBuilder<PluginListWorker>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        WorkManager.getInstance(ctx).enqueueUniqueWork("$PLUGIN_LIST_WORK-now", ExistingWorkPolicy.REPLACE, req)
+        applyPluginList(ctx)
+    }
+
+    /** Null while plugins are switched off: then there is no work to start nor to stop. */
+    internal fun pluginListWanted(ctx: Context): Boolean? =
+        if (!com.xlollx.songport.plugins.PluginsSwitch.shown) null else com.xlollx.songport.plugins.AppPlugins.store(ctx).all().isNotEmpty()
+
+    /** The daily look at the plugin list ([PluginListWorker]) while a web plugin is installed; nothing at all while plugins are switched off. */
+    fun applyPluginList(ctx: Context): Unit = synchronized(lock) {
+        val wanted = pluginListWanted(ctx) ?: return@synchronized
+        val wm = WorkManager.getInstance(ctx)
+        if (!wanted) {
+            wm.cancelUniqueWork(PLUGIN_LIST_WORK)
+            return@synchronized
+        }
+        val req = PeriodicWorkRequestBuilder<PluginListWorker>(1, TimeUnit.DAYS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
+            .build()
+        wm.enqueueUniquePeriodicWork(PLUGIN_LIST_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
     /** Allinea il controllo settimanale dei brani non riproducibili alle impostazioni. */
@@ -566,6 +604,7 @@ object Scheduler {
         applyBackup(ctx)
         applyUnplayable(ctx, ask = !atStart)
         applyUpdateCheck(ctx)
+        applyPluginList(ctx)
         applyArtistAlerts(ctx, ask = !atStart)
         applyKeepAlive(ctx)
         // At every start of the process, in the background too: the radio's alarm armed, no listening started from here.

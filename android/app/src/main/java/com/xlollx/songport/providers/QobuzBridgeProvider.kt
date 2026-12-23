@@ -180,7 +180,7 @@ class QobuzBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
         var said = ""
         var own: String? = null
         val albums = known(ctx, EDITIONS, q, mapOf("track" to lostId), { a -> said = a.string("said").orEmpty(); own = a.string("own") }) { j -> j.arr.mapNotNull { toAlbum(it) } }
-            ?: return OtherEditions.Found(emptyList(), "the connectors cannot list editions (an older Bridge)")
+            ?: return OtherEditions.Found(emptyList(), "the connectors cannot list editions (an older plugin)")
         return OtherEditions.songs(source, albums, said, own) { id -> albumTracks(ctx, id) }
     }
 

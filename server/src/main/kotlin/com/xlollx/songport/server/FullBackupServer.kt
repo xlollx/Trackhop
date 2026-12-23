@@ -36,7 +36,7 @@ internal object FullBackupServer {
             val plain = Notify.intoBackup(env, ConfigBackup.export(env, writtenBy, history = history))
             val web = EncryptedBackup.serverWeb(env, ::isWeb, ::name)
             val secrets = EncryptedBackup.collect(env, web, ::isWeb)
-            val count = secrets.vault.size + secrets.clientSecrets.size + (web?.accounts?.size ?: 0)
+            val count = secrets.count + (web?.accounts?.size ?: 0)
             val text = EncryptedBackup.wrap(plain, secrets, password)
             env.log("config", "encrypted set-up written: $count sign-ins")
             return text to count
@@ -59,7 +59,7 @@ internal object FullBackupServer {
     }
 
     /** How many sign-ins the file holds, web ones included. */
-    fun count(s: EncryptedBackup.Secrets): Int = s.vault.size + s.clientSecrets.size + (s.web?.accounts?.size ?: 0)
+    fun count(s: EncryptedBackup.Secrets): Int = s.count + (s.web?.accounts?.size ?: 0)
 
     class Imported(val summary: ConfigBackup.Summary, val restored: EncryptedBackup.Restored)
 
@@ -77,9 +77,14 @@ internal object FullBackupServer {
         append(" Sign-ins restored: ${i.restored.signIns}.")
         if (i.restored.kept.isNotEmpty()) append(" This server's own sign-ins kept: ${i.restored.kept.size}.")
         if (i.restored.webSkipped) append(" The web sign-ins in the file come from a phone's Trackhop Bridge (or are not allowed here) and were not used: paste those services' cookies again.")
+        append(pluginsNote(i.summary))
         if (replacesDevice) append(" Now turn off or uninstall Trackhop on the other device, or both will run the same syncs.")
         append(" A service may still ask you to sign in again: some sessions do not move to another device.")
     }
+
+    /** The web plugins a file brought in: those that wait for the user. */
+    fun pluginsNote(s: ConfigBackup.Summary): String =
+        if (s.plugins == 0) "" else " Web plugins restored: ${s.plugins}. Those added by their address, or on a server of yours, are off: turn them on in Settings › Web plugins."
 
     const val NEWER = "This file is an encrypted backup with sign-ins, made by a newer Trackhop feature: this Trackhop cannot read it yet. Update it, or use a backup without sign-ins."
 }

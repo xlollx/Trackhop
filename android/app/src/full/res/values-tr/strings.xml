@@ -7,4 +7,8 @@
     <string name="setlists_browse_unread">Bu sayfada henüz şarkı yok. Yüklenmesini bekle ya da set listesi olan bir konser aç.</string>
     <string name="security_fact_2">Trackhop yalnızca iptal edilebilir erişim jetonlarını ve web bağlayıcıları için hizmetin oturumunu tutar; hepsi Android Keystore ile şifrelenir.</string>
     <string name="onboarding_security">Her servisin kendi sayfasında oturum açarsınız. Trackhop bu telefonda yalnızca şifreli, iptal edilebilir bir jeton veya web oturumu tutar ve kendi sunucusu yoktur.</string>
+    <string name="plugins24_note_badge">Resmî değil</string>
+    <string name="plugins24_unchecked">Trackhop eklenti listesinde yok: kendisi hakkında söyledikleri denetlenmedi.</string>
+    <string name="onboarding_plugins_title">Eklentiler</string>
+    <string name="onboarding_plugins_text">Eklentiler Trackhop’ta olmayanları ekler: radyo çalma listeleri, topluluk listeleri, kendi sunucunuz. Her biri bir şey yapmadan önce sorar. İstediğiniz zaman Ayarlar › Web eklentileri bölümünden ekleyin.</string>
 </resources>

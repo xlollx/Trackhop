@@ -67,7 +67,10 @@ object Concerts {
         TICKETMASTER("Ticketmaster"), MUSICBRAINZ("MusicBrainz"), VIVATICKET("Vivaticket", unofficial = true),
         TICKETONE("TicketOne", unofficial = true), SPOTIFY("Spotify", unofficial = true),
         /** The artist's own site ([SiteConcerts]): shown with its domain ([siteName]). */
-        SITE("Official site"),
+        SITE("Official site");
+
+        /** Its name in the log. The store builds, where a plugin reads these, do not use the word. */
+        internal val inLog: String get() = if (unofficial && !com.xlollx.songport.net.Relay.throughPlugin) "$label (unofficial)" else label
     }
 
     /** The domain of a date's link ("band.com"), shown as where its tickets are for the artist's own site; "" when none. */

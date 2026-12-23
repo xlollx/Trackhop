@@ -194,6 +194,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Numbers
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material.icons.outlined.Delete
@@ -1209,6 +1210,9 @@ private fun JobMenuHost(
     val v2 = com.xlollx.songport.Features.v2(data.settings)
     var handOverOpen by rememberSaveable { mutableStateOf(false) }
     if (handOverOpen) HandOverDialog(job, back = onServer) { handOverOpen = false }
+    // Trackhop Community, only once its plugin is added.
+    var reportOpen by rememberSaveable { mutableStateOf(false) }
+    if (reportOpen) CommunityDialog(CommunityPage.report(job.id)) { reportOpen = false }
     content(
         listOfNotNull(
             // Several syncs at once (#68): this one ticked, the others by a tap. First and set apart (2.1.1), so
@@ -1249,6 +1253,7 @@ private fun JobMenuHost(
             // at a position typed as a number.
             // Many syncs: a position typed as a number, quicker than many taps on the arrows.
             if (data.syncs.size >= 2) MenuAction(stringResource(R.string.sync_menu_move_to), { moveToOpen = true }, icon = Icons.Outlined.Numbers) else null,
+            if (communityActive()) MenuAction(stringResource(R.string.community_report), { reportOpen = true }, icon = Icons.Outlined.BugReport) else null,
             if (sharedGroup == null) MenuAction(stringResource(R.string.delete), { confirmDelete = true }, destructive = true, icon = Icons.Outlined.Delete) else null,
         ),
     )
@@ -1674,6 +1679,11 @@ private fun JobCard(
                     Text(Notifications.summary(ctx, report), style = MaterialTheme.typography.bodySmall,
                         color = if (report.ok || report.netError != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (!report.ok && report.netError == null && !small && communityActive()) {
+                        var reportOpen by rememberSaveable { mutableStateOf(false) }
+                        TextButton(onClick = { reportOpen = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.community_report)) }
+                        if (reportOpen) CommunityDialog(CommunityPage.report(job.id)) { reportOpen = false }
+                    }
                 }
             }
             if (run == null) DailyResumeNote(data, if (group != null) com.xlollx.songport.shared.Nway.jobsOf(data, group.group.id) else listOf(job))
@@ -3056,7 +3066,9 @@ fun SyncEditorScreen(
                     // I file locali sono un'origine come le altre: un CSV importato sul telefono e' una
                     // lista da cui leggere, e l'app lo promette ("importa un file, poi usalo come
                     // origine della sync"). Senza questo non si poteva scegliere "File" come origine.
-                    val srcProviders = (available + listOfNotNull(Providers.byId(srcProvider), Providers.byId(LocalFilesProvider.id))).distinctBy { it.id }
+                    // The web plugins last: a source only, never among the accounts or the targets.
+                    val fromPlugins = remember { Providers.pluginSourcesOffered() }
+                    val srcProviders = (available + listOfNotNull(Providers.byId(srcProvider), Providers.byId(LocalFilesProvider.id)) + fromPlugins).distinctBy { it.id }
                     val srcObj = Providers.byId(srcProvider)
                     // One field: what the sync reads. Its sheet has the services, the link, Shazam and the radio.
                     when {
@@ -3110,7 +3122,7 @@ fun SyncEditorScreen(
                             onPick = { srcPlaylist = it; srcSheet = false },
                             recentIds = remember(srcProvider) { recentPlaylistIds(ctx, srcProvider) },
                             onRetry = { srcReload++ },
-                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; signInTo(srcObj, EditorReturn.Side.SOURCE) }),
+                            onSignIn = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) ({ pickSrcFolder() }) else ({ srcSheet = false; signInTo(srcObj, EditorReturn.Side.SOURCE) }).takeUnless { com.xlollx.songport.plugins.PluginSources.isPlugin(srcProvider) },
                             signInLabel = if (srcObj is com.xlollx.songport.providers.CloneHeroProvider) R.string.clonehero_folder_choose else R.string.sign_in_again,
                             networkError = (srcLists as? Loaded.Failed)?.network == true,
                             // A link of another service typed in the search: pick that service as the source (#163), the link in the link's field.

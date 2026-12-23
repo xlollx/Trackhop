@@ -899,7 +899,13 @@ private fun MainScreen(
                     snackbar.showSnackbar(e.userMessage(ctx))
                 }
             } else if (ref == null) {
-                snackbar.showSnackbar(ctx.getString(R.string.share_invalid))
+                val byPlugin = com.xlollx.songport.sync.LinkResolver.byPlugin(ctx, text)
+                if (byPlugin == null) snackbar.showSnackbar(ctx.getString(R.string.share_invalid))
+                else {
+                    tab = MainActivity.TAB_SYNCS
+                    editing = newJob().copy(source = PlaylistRef(provider = byPlugin.providerId, playlistId = byPlugin.playlistId, playlistName = ""))
+                    snackbar.showSnackbar(ctx.getString(R.string.share_received))
+                }
             } else {
                 tab = MainActivity.TAB_SYNCS
                 // Link di YouTube: se il Bridge e' collegato, la sync nasce gia' su quel connettore.

@@ -83,7 +83,7 @@ object TicketOne {
             page.events
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
             stoppedUntil = Concerts.now() + STOP_MS
-            env.log("concerts", "TicketOne (unofficial): ${e.message ?: e.javaClass.simpleName}; left alone for an hour")
+            env.log("concerts", "${Concerts.Source.TICKETONE.inLog}: ${e.message ?: e.javaClass.simpleName}; left alone for an hour")
             null
         }
     }
