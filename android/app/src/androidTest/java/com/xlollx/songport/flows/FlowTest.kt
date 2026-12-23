@@ -426,6 +426,9 @@ abstract class FlowTest {
         if (nav.isNotEmpty()) clickDesc(s(com.xlollx.songport.R.string.nav_back)) else clickDesc(s(com.xlollx.songport.R.string.cancel))
     }
 
+    /** What Compose says of a touch on a node that is not there. */
+    private val NO_NODE = listOf("could not find any node", "There are no existing nodes for that selector")
+
     /** Touches that could not be injected and were replaced by the node's click action (logged, see [tap]). */
     protected val semanticClicks = ArrayList<String>()
 
@@ -444,8 +447,8 @@ abstract class FlowTest {
             if (e.message?.contains("inject") != true) throw e
             // No such node at all: Compose says that too as "Failed to inject touch input" (it looks
             // the node up before touching). Nothing was tapped: said as the failure it is, never
-            // taken for a menu that closed under the finger.
-            if (e.message?.contains("could not find any node") == true) throw e
+            // taken for a menu that closed under the finger. Compose has two ways to say it.
+            if (NO_NODE.any { e.message?.contains(it) == true }) throw e
             // A row of a menu or a picker closes it as the finger lifts: the touch landed, and its
             // window went away before the injection was over. Nothing left to tap then; the steps
             // that follow check the choice was made.
