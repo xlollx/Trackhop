@@ -344,7 +344,7 @@ class PluginNetTest {
         val before = java.net.ProxySelector.getDefault()
         val asked = mutableListOf<java.net.URI>()
         java.net.ProxySelector.setDefault(object : java.net.ProxySelector() {
-            override fun select(uri: java.net.URI) = listOf(java.net.Proxy.NO_PROXY).also { asked += uri }
+            override fun select(uri: java.net.URI) = listOf(java.net.Proxy.NO_PROXY).also { if (uri.scheme != "socket") asked += uri } // "socket": Java's own question, for SOCKS
             override fun connectFailed(uri: java.net.URI, sa: java.net.SocketAddress, e: java.io.IOException) = Unit
         })
         try {
