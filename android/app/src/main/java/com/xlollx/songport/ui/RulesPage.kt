@@ -187,7 +187,7 @@ private fun orderLabel(o: RuleList.Order): Int = when (o) {
 private fun InputRow(i: RuleInput, onRemove: () -> Unit) {
     val ctx = LocalContext.current
     val p = Providers.byId(i.provider)
-    PrefRow(null, i.name, p?.label(ctx) ?: i.provider, leading = { ProviderBadge(p, 32.dp) }, trailing = {
+    PrefRow(null, i.name, p?.label(ctx.env) ?: i.provider, leading = { ProviderBadge(p, 32.dp) }, trailing = {
         IconButton(onClick = onRemove) { Icon(Icons.Filled.Close, stringResource(R.string.delete) + ": " + i.name) }
     })
 }

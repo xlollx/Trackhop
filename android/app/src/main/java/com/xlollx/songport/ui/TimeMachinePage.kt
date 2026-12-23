@@ -111,7 +111,7 @@ internal fun TimeMachinePage(snackbar: SnackbarHostState) {
         return VersionPage(head, provider, moment, list, running)
     }
     ToolInside(head.name) { opened = null }
-    PrefSection(provider?.label(ctx) ?: head.service, accent = JobColor.GREEN) {
+    PrefSection(provider?.label(ctx.env) ?: head.service, accent = JobColor.GREEN) {
         list.forEach { m ->
             val change = if (m.came + m.went > 0) " · " + stringResource(R.string.time_machine_change, m.came, m.went) else ""
             PrefRow(
@@ -153,7 +153,7 @@ private fun TimeMachineList(all: List<PlaylistHistory.Head>, days: Int, onOpen: 
     // One section for each service, the playlists that changed last first.
     all.groupBy { it.provider }.forEach { (id, heads) ->
         val provider = Providers.byId(id)
-        PrefSection(provider?.label(ctx) ?: heads.first().service, accent = JobColor.GREEN) {
+        PrefSection(provider?.label(ctx.env) ?: heads.first().service, accent = JobColor.GREEN) {
             heads.forEach { h ->
                 PrefRow(null, h.name, stringResource(R.string.time_machine_versions, h.versions.size, formatDate(h.newest?.at ?: 0)), leading = { ProviderBadge(provider, 32.dp) }) { onOpen(h) }
             }
@@ -206,7 +206,7 @@ private fun VersionPage(head: PlaylistHistory.Head, provider: com.xlollx.songpor
     }
     if (running) ToolLoading(stringResource(R.string.loading))
     if (other == null && p == null) {
-        if (error != null) ToolError(error.orEmpty()) { tries++ } else if (!running) ToolLoading(stringResource(R.string.dest_restore_reading, provider.label(ctx)))
+        if (error != null) ToolError(error.orEmpty()) { tries++ } else if (!running) ToolLoading(stringResource(R.string.dest_restore_reading, provider.label(ctx.env)))
     }
     val d = remember(other, p) {
         when {
@@ -216,7 +216,7 @@ private fun VersionPage(head: PlaylistHistory.Head, provider: com.xlollx.songpor
         }
     }
     if (other == null && p != null) {
-        if (p.gone) ToolNote(stringResource(R.string.time_machine_gone, provider.label(ctx)))
+        if (p.gone) ToolNote(stringResource(R.string.time_machine_gone, provider.label(ctx.env)))
         if (p.undoneBy.isNotEmpty() && p.ways.any { it != TimeMachine.How.COPY }) ToolNote(stringResource(R.string.time_machine_undone, p.undoneBy.joinToString(", ")))
         if (p.ways.isNotEmpty()) PrefSection(stringResource(R.string.dest_restore_action), accent = JobColor.GREEN) {
             if (TimeMachine.How.MISSING in p.ways) PrefRow(Icons.Filled.AddCircleOutline, stringResource(R.string.time_machine_missing) + " (${p.missing.size})", stringResource(R.string.time_machine_missing_note), enabled = !running) { go(TimeMachine.How.MISSING) }
