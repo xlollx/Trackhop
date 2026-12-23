@@ -4922,4 +4922,5 @@
     <string name="resume_on">Kendiliğinden devam et</string>
     <string name="resume_preview">YouTube günde yaklaşık 100 aramaya izin verir. Bu çalıştırmadan sonra Trackhop, kopya bitene kadar her gün kendiliğinden devam eder.</string>
     <string name="schedule_offer_body_resume">“%1$s” kopyası bitene kadar kendiliğinden sürer. Ardından Trackhop onu arka planda yeniden çalıştırabilir; böylece yeni şarkılar uygulamayı açmadan gelir. Bunu istediğin zaman değiştirebilir veya durdurabilirsin.</string>
+    <string name="account_plain">Şifrelenmedi: bu telefonun güvenli depolama alanı açılmadı</string>
 </resources>

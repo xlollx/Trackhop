@@ -4770,4 +4770,5 @@
     <string name="resume_on">自動で続行する</string>
     <string name="resume_preview">YouTubeで検索できるのは1日約100回です。この実行の後、Trackhopはコピーが終わるまで毎日自動で続行します。</string>
     <string name="schedule_offer_body_resume">「%1$s」のコピーは終わるまで自動で続きます。その後はTrackhopがバックグラウンドで再実行し、アプリを開かなくても新しい曲を反映できます。いつでも変更や停止ができます。</string>
+    <string name="account_plain">暗号化されていません: この端末の安全な保存領域を開けませんでした</string>
 </resources>

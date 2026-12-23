@@ -58,6 +58,13 @@ object BridgeCore {
     fun releaseIdle() { YtmWeb.releaseIdle(); WebEngine.releaseIdle(); AmazonBridge.releaseIdle() }
 
     fun call(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle {
+        val answer = answer(ctx, method, arg, extras)
+        // The phone's secure storage did not open: the session is in a plain file, and the app says so on its card.
+        if ((method == "status" || method.endsWith(".status")) && PlainFallback.inUse(SessionTransfer.fileOf(serviceOf(method).ifEmpty { "ytm" }, Slots.of(extras)))) answer.putBoolean("plain", true)
+        return answer
+    }
+
+    private fun answer(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle {
         BridgeNet.attach(ctx.filesDir)
         // The account the call is about: absent (every Trackhop before 1.15) means the primary one.
         val slot = Slots.of(extras)

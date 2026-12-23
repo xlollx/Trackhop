@@ -4933,4 +4933,5 @@
     <string name="resume_on">Continuar sozinha</string>
     <string name="resume_preview">O YouTube permite cerca de 100 buscas por dia. Depois desta execução, o Trackhop continua sozinho todos os dias até terminar a cópia.</string>
     <string name="schedule_offer_body_resume">A cópia de “%1$s” continua sozinha até terminar. Depois, o Trackhop pode executá-la de novo em segundo plano, para que as músicas novas cheguem sem você abrir o app. Você pode mudar ou parar quando quiser.</string>
+    <string name="account_plain">Sem criptografia: o armazenamento seguro deste telefone não abriu</string>
 </resources>
