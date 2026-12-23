@@ -269,6 +269,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
 
     /** The keep-alive running now, if any: one at a time. */
     @Volatile private var pluginsLookAt = 0L
+    @Volatile private var groupNewsAt = 0L
+    @Volatile private var groupNews: kotlinx.coroutines.Job? = null
     @Volatile private var keepAlive: kotlinx.coroutines.Job? = null
     @Volatile private var updateCheck: kotlinx.coroutines.Job? = null
     private val startedAt = System.currentTimeMillis()
@@ -348,6 +350,13 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         }
         // Each multi sync due: as one batch (the app's group run).
         guarded("multi syncs") { dueGroups(now).forEach { g -> guarded(g.name) { beginGroup(g) } } }
+        // New songs of the shared playlists, once an hour, in the background (GroupNews): the app's GroupNewsWorker.
+        guarded("shared playlists") {
+            if (now >= groupNewsAt && groupNews?.isActive != true && com.xlollx.songport.shared.GroupNews.wanted(env.store.data).isNotEmpty()) {
+                groupNewsAt = now + com.xlollx.songport.shared.GroupNews.EVERY_MINUTES * 60_000
+                groupNews = scope.launch { guarded("shared playlists") { com.xlollx.songport.shared.GroupNews.due(env).forEach { job -> if (!isRunning(job.id)) begin(job) } } }
+            }
+        }
         // "Also save to a folder": once at startup (the folder may have been changed or emptied while stopped).
         if (wantedFolderAtStart.compareAndSet(false, true)) guarded("wanted folder") { WantedFolderServer.run(env) }
         // The backup schedule (Tools › Full backup), as the app's BackupWorker.

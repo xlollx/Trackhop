@@ -320,6 +320,26 @@ class NewFeaturesFlowTest : FlowTest() {
         assertEquals(2, FakeWorld.playlist("deezer", s(R.string.liked_songs))!!.tracks.size)
     }
 
+    /** The hourly look for new songs exists only while a shared playlist needs it. */
+    @Test
+    fun theHourlyLookForNewSongsFollowsTheSharedPlaylists() {
+        fun states() = kotlinx.coroutines.runBlocking {
+            androidx.work.WorkManager.getInstance(app).getWorkInfosForUniqueWorkFlow(com.xlollx.songport.sync.GroupNewsWorker.WORK).first()
+        }.map { it.state }.filter { !it.isFinished }
+        com.xlollx.songport.sync.GroupNewsWorker.apply(app)
+        waitFor("no group, no look") { states().isEmpty() }
+        val group = com.xlollx.songport.shared.SharedGroup("0123456789abcdef", "Road trip", "ana", "ben", "https://ntfy.example.org", "ntfy", "Ben", "Deezer",
+            jobId = "g-down", twinId = "g-up", joinedAt = 1, transport = com.xlollx.songport.shared.Invite.NTFY)
+        val job = com.xlollx.songport.model.SyncJob("g-down", "Road trip", com.xlollx.songport.model.PlaylistRef("shared", group.id, "Road trip"),
+            com.xlollx.songport.model.PlaylistRef("deezer", "x", "Road trip"), schedule = com.xlollx.songport.model.Schedule.EVERY_6H)
+        store.update { it.copy(groups = listOf(group), jobs = listOf(job)) }
+        com.xlollx.songport.sync.GroupNewsWorker.apply(app)
+        waitFor("the look is planned") { states().size == 1 }
+        store.update { it.copy(groups = emptyList(), jobs = emptyList()) }
+        com.xlollx.songport.sync.GroupNewsWorker.apply(app)
+        waitFor("no group left, no look") { states().isEmpty() }
+    }
+
     @Test
     fun aPlaylistOpensToLookAtWhereNothingCanBeTakenOut() {
         FakeWorld.keepsTracks = true
