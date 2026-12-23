@@ -13,8 +13,6 @@ import com.xlollx.songport.R
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SavedSchedule
 import com.xlollx.songport.model.SyncJob
-import com.xlollx.songport.providers.Providers
-import com.xlollx.songport.providers.ServiceCatalog
 import com.xlollx.songport.sync.ItunesLibrary
 import com.xlollx.songport.ui.AppTheme
 import com.xlollx.songport.ui.GroupScheduleDialog
@@ -23,7 +21,6 @@ import com.xlollx.songport.ui.LibraryImportHost
 import com.xlollx.songport.ui.NotifyChannelsScreen
 import com.xlollx.songport.ui.ScheduleEditorDialog
 import com.xlollx.songport.ui.SchedulesDialog
-import com.xlollx.songport.ui.ServiceChooserDialog
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,6 +31,8 @@ import org.junit.runner.RunWith
  * frame for as long as it was open, its window being measured at two widths. The layouts of each such window
  * are counted while nothing happens.
  */
+// The chooser last: going round, it takes the test after it along.
+@org.junit.FixMethodOrder(org.junit.runners.MethodSorters.NAME_ASCENDING)
 @RunWith(AndroidJUnit4::class)
 open class DialogsAtRestFlowTest : FlowTest() {
     // The app's own frames, not the test's: a page that never rests would hold the test's clock.
@@ -75,7 +74,7 @@ open class DialogsAtRestFlowTest : FlowTest() {
         val a = launch()
         a.runOnUiThread { a.setContent { AppTheme { shown.value?.invoke() } } }
         Thread.sleep(1_000)
-        val pages = linkedMapOf(
+        val counted = linkedMapOf(
             "schedules" to layoutsOf("schedules") { SchedulesDialog(onClose = {}) },
             "schedule-editor" to layoutsOf("schedule-editor") { ScheduleEditorDialog(store.data.settings.savedSchedules.first(), onClose = {}) },
             "group-schedule" to layoutsOf("group-schedule") { GroupScheduleDialog(timing, onDismiss = {}) { _, _ -> false } },
@@ -85,14 +84,6 @@ open class DialogsAtRestFlowTest : FlowTest() {
                 LibraryImportHost(SnackbarHostState()) { _, _ -> }
             },
         )
-        // The chooser's dots under "Recent" are what came and went: at which width depends on how many accounts there are.
-        val accounts = listOf("spotify", "deezer", "csv", "jellyfin").mapNotNull { Providers.byId(it) }
-        val choosers = (1..accounts.size).map { n ->
-            "service-chooser-$n" to layoutsOf("service-chooser-$n") {
-                ServiceChooserDialog(ServiceCatalog.Role.ADD, store.data.settings.connectors, accounts.take(n), onDismiss = {}, onPick = {})
-            }
-        }
-        val counted = pages + choosers
         val restless = counted.filterValues { it > 5 }
         assertTrue("Laid out again and again while nothing happens: $restless (all: $counted)", restless.isEmpty())
     }
@@ -122,7 +113,8 @@ open class DialogsAtRestFlowTest : FlowTest() {
     }
 }
 
-/** The same on the Compose rule's own clock, on which the chooser was seen going round. */
+/** The same on the Compose rule's own clock: on it the chooser without its fix never rests (Android 11), drawn as in the app it does. */
+@org.junit.FixMethodOrder(org.junit.runners.MethodSorters.NAME_ASCENDING)
 @RunWith(AndroidJUnit4::class)
 class DialogsAtRestOnTheRulesClockFlowTest : DialogsAtRestFlowTest() {
     override val drawnAsInTheApp = false
