@@ -244,7 +244,7 @@ class DeezerWebClient(private val host: WebHost) {
         var attempt = 0
         while (true) {
             try {
-                http.newCall(req).execute().use { r ->
+                http.newCall(if (again) req else req.once()).execute().use { r ->
                     val after = r.header("Retry-After")?.trim()?.toLongOrNull()?.coerceIn(1, MAX_LIMIT_WAIT_S)?.times(1000)
                     return Resp(r.code, r.body?.string() ?: "", r.headers("Set-Cookie"), after)
                 }

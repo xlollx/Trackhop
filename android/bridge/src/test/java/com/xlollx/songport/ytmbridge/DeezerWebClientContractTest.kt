@@ -364,6 +364,14 @@ class DeezerWebClientContractTest {
         assertEquals(listOf("playlist.create"), BridgeMock.calls.map { it.method() })
     }
 
+    /** The same with the line cut under a connection already used, where OkHttp sends a request again by itself. */
+    @Test fun aWriteOnAConnectionThatDropsArrivesOnce() {
+        BridgeMock.queue.add(MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        ok("987655")
+        try { dz.createPlaylist("Synced", ""); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.startsWith("Deezer unreachable")) }
+        assertEquals(listOf("playlist.create"), BridgeMock.calls.map { it.method() })
+    }
+
     /** A read whose answer is lost is asked again, as before. */
     @Test fun aReadWhoseAnswerIsLostIsAskedAgain() {
         var cut = true

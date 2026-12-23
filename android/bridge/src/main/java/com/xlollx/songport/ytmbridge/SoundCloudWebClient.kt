@@ -167,7 +167,7 @@ class SoundCloudWebClient(private val ctx: Context) {
         var attempt = 0
         while (true) {
             try {
-                http.newCall(req).execute().use { r -> return r.code to (r.body?.string() ?: "") }
+                http.newCall(if (again) req else req.once()).execute().use { r -> return r.code to (r.body?.string() ?: "") }
             } catch (e: java.io.IOException) {
                 if (!again || attempt >= 1) throw BridgeException("SoundCloud unreachable: ${NetWords.of(e)}", e)
                 Thread.sleep(1_500)

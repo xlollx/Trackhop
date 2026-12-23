@@ -227,6 +227,16 @@ class SpotifyWebClientContractTest {
         assertEquals(uris, sent)
     }
 
+    /** The line cut under a connection already used: the songs may be in, so they are sent once, by neither way again. */
+    @Test fun anAddOnAConnectionThatDropsArrivesOnce() {
+        answer("""{"data":{"addItemsToPlaylist":{"__typename":"AddItemsToPlaylistPayload"}}}""")
+        web.addToPlaylist("A", listOf("spotify:track:w"))
+        BridgeMock.queue.add(okhttp3.mockwebserver.MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        answer("""{"data":{"addItemsToPlaylist":{"__typename":"AddItemsToPlaylistPayload"}}}"""); answer("{}")
+        assertTrue(runCatching { web.addToPlaylist("A", listOf("spotify:track:x")) }.isFailure)
+        assertEquals(2, BridgeMock.calls.size)
+    }
+
     @Test fun addFallsBackToTheStoreWhenTheMutationFails() {
         answer("""{"data":{"addItemsToPlaylist":{"__typename":"AddItemsToPlaylistError"}}}""")
         answer("{}")
