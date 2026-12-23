@@ -2,6 +2,7 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.Http
 import com.xlollx.songport.net.NetError
 import com.xlollx.songport.net.ServerAddresses
@@ -366,9 +367,11 @@ object HandOver {
      * the same id (asked again after a lost answer, the server gives back the one it made), the source,
      * each target with its way, and the group's timing. The group's own list does not travel: the
      * server fills its own from the source and the two-way targets at the first run, as after a
-     * configuration file ([Nway.restore]).
+     * configuration file ([Nway.restore]). [removed]: the songs removed here that one of the playlists
+     * still holds ([Nway.leftBehind]), or a service that never removes one would give it back to all; a
+     * server before 2.5.0 does not read them.
      */
-    fun groupBody(group: SharedGroup, members: List<Nway.Member>, plan: Plan.Group): JsonObject {
+    fun groupBody(group: SharedGroup, members: List<Nway.Member>, plan: Plan.Group, removed: List<Track> = emptyList()): JsonObject {
         val source = requireNotNull(Nway.source(group, members)) { "A multi sync needs its source" }
         fun side(m: Nway.Member) = buildJsonObject {
             put("service", plan.connectors.getValue(m.playlist.provider))
@@ -385,8 +388,29 @@ object HandOver {
             timed.at?.let { put("at", it) }
             put("days", buildJsonArray { timed.days.forEach { add(JsonPrimitive(it)) } })
             put("enabled", timed.enabled)
+            if (removed.isNotEmpty()) put("removed", buildJsonArray {
+                removed.take(MAX_REMOVED).forEach { t ->
+                    add(buildJsonObject { put("title", t.title); put("artists", buildJsonArray { t.artists.forEach { add(JsonPrimitive(it)) } }); t.isrcNorm?.let { put("isrc", it) } })
+                }
+            })
         }
     }
+
+    /** The songs of "removed" in a body of [groupBody]; what is not one is left out. */
+    fun removedOf(body: JsonObject): List<Track> = (body["removed"] as? JsonArray).orEmpty().take(MAX_REMOVED).mapNotNull { e ->
+        fun said(x: JsonElement?) = (x as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+        val o = e as? JsonObject ?: return@mapNotNull null
+        Track(id = "", title = said(o["title"]) ?: return@mapNotNull null, artists = (o["artists"] as? JsonArray).orEmpty().mapNotNull(::said), isrc = said(o["isrc"]))
+    }
+
+    private const val MAX_REMOVED = 2_000
+
+    /**
+     * Why the multi sync [group] cannot be made on a server: one of its playlists that give and receive
+     * is on a service that never removes a song (a group of before 2.5.0). It stays here, as it is.
+     */
+    fun refused(env: com.xlollx.songport.platform.Env, group: SharedGroup, members: List<Nway.Member>): NwayEdit.Problem? =
+        NwayEdit.misfits(env, NwayEdit.draftOf(group, members)).firstOrNull { it.place == NwayEdit.Place.EQUAL }
 
     /**
      * Which sync there is which sync here: each of [members]' syncs (this device's) by the id of the

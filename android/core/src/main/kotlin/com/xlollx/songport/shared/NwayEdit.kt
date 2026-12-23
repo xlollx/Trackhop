@@ -5,6 +5,7 @@ import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.PlaylistRole
@@ -314,16 +315,18 @@ object NwayEdit {
     /**
      * A new group from [draft], as one change of the store: the group and every sync of it, or
      * nothing. Nothing is written to any service until its first run. [id]: the group's id when the
-     * caller has one (a multi sync handed over from a phone to the server keeps its own).
+     * caller has one (a multi sync handed over from a phone to the server keeps its own). [removed]:
+     * songs known as removed where the group was until now; one that is still on a playlist whose
+     * service never removes stays there, instead of going back to all the others ([NwayRestart]).
      */
-    fun create(env: Env, draft: Draft, timed: (SyncJob) -> SyncJob = { it }, styled: (SyncJob) -> SyncJob = { it }, id: String? = null): SharedGroup =
+    fun create(env: Env, draft: Draft, timed: (SyncJob) -> SyncJob = { it }, styled: (SyncJob) -> SyncJob = { it }, id: String? = null, removed: List<Track> = emptyList()): SharedGroup =
         // A caller's id: the check that no group has it, the key and state written, the commit and the
         // cleanup are one step, so two requests with one id (a handover asked again) never both pass it.
-        if (id == null) createNow(env, draft, timed, styled, null) else synchronized(CREATE_WITH_ID) { createNow(env, draft, timed, styled, id) }
+        if (id == null) createNow(env, draft, timed, styled, null, removed) else synchronized(CREATE_WITH_ID) { createNow(env, draft, timed, styled, id, removed) }
 
     private val CREATE_WITH_ID = Any()
 
-    private fun createNow(env: Env, draft: Draft, timed: (SyncJob) -> SyncJob, styled: (SyncJob) -> SyncJob, id: String?): SharedGroup {
+    private fun createNow(env: Env, draft: Draft, timed: (SyncJob) -> SyncJob, styled: (SyncJob) -> SyncJob, id: String?, removed: List<Track>): SharedGroup {
         // Offered from Trackhop 1.18; a group that exists keeps running without it.
         check(Features.v2) { "Not available in this version" }
         require(missing(draft) == null) { "Not ready to save: ${missing(draft)}" }
@@ -336,6 +339,8 @@ object NwayEdit {
         val group = if (id == null) SharedGroups.create(env, draft.name, "", "", "", "", null, Invite.LOCAL)
             else SharedGroups.create(env, draft.name, "", "", "", "", null, Invite.LOCAL, id = id)
         val saved = runCatching {
+            // Before any of its syncs can run.
+            SharedGroups.remove(env, group, removed)
             env.store.commit { d ->
                 var n = d.copy(groups = d.groups.filter { it.id != group.id } + group)
                 n = Nway.withMember(n, group, source.ref, main = true, downId = group.jobId, upId = group.twinId, onlyGives = draft.targets.none { it.mode == Mode.TWO_WAY })

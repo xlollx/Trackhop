@@ -5116,4 +5116,6 @@
     <string name="role_why_likes_would_go">Eine genaue Kopie würde alle deine anderen Lieblingssongs entliken.</string>
     <string name="role_why_changes_not_read_back">Was du in %1$s änderst, kommt nicht zu Trackhop zurück: Diese Playlist kann aufnehmen, aber nicht gleich gehalten werden.</string>
     <string name="role_why_could_not_check">%1$s hat nicht geantwortet. Deshalb ist nicht bekannt, ob diese Playlist dir gehört. Versuche es noch einmal.</string>
+    <string name="note_multi_held">Songs, die es nur auf %2$s gibt und die nicht weitergegeben wurden: %1$d. Dort kann Trackhop keine Songs entfernen, es können also welche sein, die du anderswo entfernt hast. Um einen weiterzugeben, entferne ihn auf %2$s, synchronisiere und füge ihn dann wieder hinzu.</string>
+    <string name="note_multi_list_not_whole">Die Liste der Multi-Sync wird neu gefüllt, und diese Dienste haben noch nicht alle ihre Songs geliefert: %1$s. Hier wurde nichts entfernt.</string>
 </resources>

@@ -502,6 +502,29 @@ class MultiSyncWebTest {
         assertEquals((1..11).toList(), fb.titles("bmix"))
     }
 
+    /** What the phone knows as removed comes along: a service that never removes does not give it back to all the others here. */
+    @Test fun aSongRemovedOnThePhoneDoesNotComeBackFromTheServer() {
+        val adds = Fake("fe", writes)
+        adds.catalogue += fa.catalogue.map { it.copy(id = "e" + it.id.drop(1)) }
+        adds.lists["emix"] = (9..11).map { adds.song(it) }.toMutableList()
+        Providers.testDoubles = listOf(fa, fb, fc, fd, fs, adds)
+        fun body(id: String, more: String = "") = """{"id": "$id", "name": "Mix", "source": {"service": "fa", "playlist": "mix"}, "enabled": false,
+            "targets": [{"service": "fe", "playlist": "emix", "way": "two_way"}]$more}"""
+        // Something else under that name, or songs with no title: read as nothing.
+        for ((i, odd) in listOf("7", "[1, null, {}, {\"title\": \"\"}]", "{}").withIndex()) {
+            assertEquals(201, api("POST", "multi", body("00000000000000a$i", ", \"removed\": $odd")).statusCode())
+            assertTrue(SharedGroups.load(env, "00000000000000a$i").events.isEmpty())
+            assertEquals(200, api("DELETE", "multi/00000000000000a$i").statusCode())
+        }
+        val made = api("POST", "multi", body("00000000000000aa", """, "removed": [{"title": "Song 11", "artists": ["Band"]}]"""))
+        assertEquals(made.body(), 201, made.statusCode())
+        // Found out later that it does not remove for this account.
+        adds.canRemoveTracks = false
+        repeat(2) { post("/multi/00000000000000aa/run", ""); waitRun("00000000000000aa") }
+        assertEquals((1..10).toList(), fa.titles("mix"))
+        assertEquals((1..11).toList(), adds.titles("emix"))
+    }
+
     private fun cli(vararg args: String): Triple<Int, String, String> {
         val out = java.io.ByteArrayOutputStream()
         val err = java.io.ByteArrayOutputStream()

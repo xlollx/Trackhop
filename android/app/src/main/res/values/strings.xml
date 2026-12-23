@@ -5128,4 +5128,6 @@
     <string name="role_why_likes_would_go">An exact copy would unlike every other song you liked.</string>
     <string name="role_why_changes_not_read_back">What you change in %1$s doesn\'t come back to Trackhop: this playlist can receive, not be kept equal.</string>
     <string name="role_why_could_not_check">%1$s didn\'t answer, so it isn\'t known whether this playlist is yours. Try again.</string>
+    <string name="note_multi_held">Songs found only on %2$s and not passed on: %1$d. Trackhop can\'t remove songs there, so they may be ones you removed elsewhere. To pass one on, remove it from %2$s, sync, then add it again.</string>
+    <string name="note_multi_list_not_whole">The multi sync\'s list is being filled again, and these haven\'t given all their songs yet: %1$s. Nothing was removed here.</string>
 </resources>

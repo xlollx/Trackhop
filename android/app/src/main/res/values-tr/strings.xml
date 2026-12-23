@@ -5114,4 +5114,6 @@
     <string name="role_why_likes_would_go">Birebir kopya, beğendiğin diğer tüm şarkıların beğenisini kaldırırdı.</string>
     <string name="role_why_changes_not_read_back">%1$s içinde değiştirdiklerin Trackhop\'a geri gelmiyor: bu çalma listesi şarkı alabilir, diğerleriyle aynı tutulamaz.</string>
     <string name="role_why_could_not_check">%1$s yanıt vermedi, bu yüzden bu çalma listesinin senin olup olmadığı bilinmiyor. Yeniden dene.</string>
+    <string name="note_multi_held">Yalnızca %2$s üzerinde olan ve diğerlerine aktarılmayan şarkılar: %1$d. Trackhop orada şarkı kaldıramıyor, bu yüzden bunlar başka yerde kaldırdığın şarkılar olabilir. Birini aktarmak için onu %2$s üzerinden kaldır, senkronize et ve yeniden ekle.</string>
+    <string name="note_multi_list_not_whole">Çoklu senkronizasyonun listesi yeniden dolduruluyor ve şunlar henüz tüm şarkılarını vermedi: %1$s. Burada hiçbir şey kaldırılmadı.</string>
 </resources>

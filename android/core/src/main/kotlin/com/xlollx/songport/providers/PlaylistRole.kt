@@ -42,8 +42,9 @@ enum class Why {
  * What a connector knows, without asking its service, that keeps one of its lists from being
  * written ([write]), emptied of a song ([remove]) or read back as the user changed it ([readBack]),
  * for this account ([MusicProvider.limits]). The flags of the service itself are not repeated here.
+ * [untried]: whether this account can remove is found out at its first removal, which has not come yet.
  */
-data class PlaylistLimits(val write: Why? = null, val remove: Why? = null, val readBack: Why? = null) {
+data class PlaylistLimits(val write: Why? = null, val remove: Why? = null, val readBack: Why? = null, val untried: Boolean = false) {
     companion object { val NONE = PlaylistLimits() }
 }
 

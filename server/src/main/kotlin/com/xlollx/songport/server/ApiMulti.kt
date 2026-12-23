@@ -107,7 +107,7 @@ internal fun Web.apiMulti(ex: HttpExchange, method: String, rest: List<String>, 
                     val source = itemOf(s, true)
                     MultiSpec(b.text("name") ?: source.name, source, targets, b.number("every") ?: 1440, b.text("at"),
                         (b["days"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content?.toIntOrNull()?.takeIf { d -> d in 1..7 } }.orEmpty(),
-                        b.flag("enabled") ?: true, given)
+                        b.flag("enabled") ?: true, given, com.xlollx.songport.sync.HandOver.removedOf(b))
                 }.getOrElse { return true.also { _ -> failed(it) } }
                 val group = runCatching { createMulti(spec) }.getOrElse { return true.also { _ -> failed(it) } }
                 env.log("api", "created multi sync group=${group.id}")

@@ -313,6 +313,17 @@ object Nway {
         }
     }
 
+    /** The songs [group]'s list knows were removed and a main member of it still holds: said to whoever makes the group anew elsewhere ([com.xlollx.songport.sync.HandOver.groupBody]). */
+    fun leftBehind(env: Env, group: SharedGroup): List<com.xlollx.songport.model.Track> = NwayRestart.leftBehind(env, group)
+
+    /** [group] was run elsewhere for a while (handed over to the user's server) and is run here again. */
+    fun backHere(env: Env, group: SharedGroup) {
+        runCatching { NwayRestart.backHere(env, group) }
+            .onSuccess { log(env, group.id, "back on this device") }
+            // It comes back all the same: the group must not stay stopped here with no server that runs it.
+            .onFailure { log(env, group.id, "back on this device; its states could not be put aside: ${it.message}") }
+    }
+
     private val GROUP_ID = Regex("[0-9a-f]{16}")
 
     private fun follower(down: SyncJob, keepMine: Boolean) = down.copy(linkedJobId = null, twoWayRemovals = keepMine, mirrorRemovals = !keepMine)
