@@ -588,6 +588,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
      * whole instead (`POST /Playlists/{id}` with the ordered ids, as [removeTracks] does).
      */
     override val canReorder: Boolean get() = true
+    override val reorderWritesWhole: Boolean get() = true
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
         val keys = current.map { it.itemId ?: it.id }
         if (keys.toSet().size != keys.size) {

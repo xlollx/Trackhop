@@ -151,6 +151,12 @@ interface MusicProvider {
     val canReorder: Boolean get() = false
     /** The moves came with Trackhop 1.18 (TIDAL, YouTube): offered only with [com.xlollx.songport.Features.v2]. */
     val reorderIsV2: Boolean get() = false
+    /**
+     * True where [reorderTracks] may send the playlist's whole list of songs instead of moving each one:
+     * a song missing from its lists would leave the playlist, so the engine never calls it with a
+     * listing that lacks a song just added.
+     */
+    val reorderWritesWhole: Boolean get() = false
     /** [current] as the playlist lists it now, [ordered] the same tracks in the wanted order (ids and item ids as listed). */
     suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {}
 

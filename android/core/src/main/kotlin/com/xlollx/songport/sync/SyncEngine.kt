@@ -2028,12 +2028,22 @@ class SyncEngine(
      * for it, in source order; what the target has beyond the source stays at the end. One read of
      * the target, then the service's own moves. A failure is a note, never a failed sync.
      */
-    private suspend fun alignOrder(src: MusicProvider, dst: MusicProvider, targetId: String, sourceOrder: List<String>, notes: MutableList<String>, onProgress: (Progress) -> Unit) {
+    private suspend fun alignOrder(src: MusicProvider, dst: MusicProvider, targetId: String, sourceOrder: List<String>, added: List<Track>, notes: MutableList<String>, onProgress: (Progress) -> Unit) {
         try {
             onProgress(Progress(Progress.Step.FETCH_TARGET))
             val current = dst.tracks(env, targetId)
             // Read after this run's additions: the review finds the tracks it added here.
             keepEntries(dst, targetId, current)
+            // A listing behind this run's additions, where the order is written as the whole list: the songs
+            // it lacks would leave the playlist for good. The next run reads it again and puts it in order.
+            if (dst.reorderWritesWhole) {
+                val there = current.mapTo(HashSet()) { it.id }
+                val missing = added.filter { it.id !in there }
+                if (missing.isNotEmpty()) {
+                    env.log("engine", "${dst.displayName}: order left for the next run, its listing does not show ${missing.size} of the tracks just added yet: ${named(missing)}")
+                    return
+                }
+            }
             if (current.size > MAX_REORDER) { notes += str("note_order_failed", "${current.size} > $MAX_REORDER"); return }
             val byId = current.groupBy { it.id }
             val seen = HashSet<String>()
@@ -2818,7 +2828,7 @@ class SyncEngine(
         // A playlist rebuilt after its server's library changed goes back in the source's order, the
         // option or not: the songs found again would otherwise sit after the entries that were left.
         if (!offline && (plan.rebuild || job.keepOrder && !job.archive) && com.xlollx.songport.Features.reorderOn(dst) && !MusicProvider.isLibrary(targetId) && plan.sourceOrder.isNotEmpty()) {
-            alignOrder(src, dst, targetId, plan.sourceOrder, notes, onProgress)
+            alignOrder(src, dst, targetId, plan.sourceOrder, addedList, notes, onProgress)
         }
         // Found unsure in place of an id lost while adding (#95): asked about in the review like the plan's.
         val reviews = (provisional?.reviewTracks ?: plan.uncertain).let { base ->
