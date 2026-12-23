@@ -84,7 +84,7 @@ abstract class FlowTest {
     fun baseSetUp() {
         // The tests' services are fakes: whatever the emulator's network says, the app is online here
         // (OfflineFlowTest turns it off on purpose).
-        com.xlollx.songport.net.Connectivity.simulate(true)
+        internet(true)
         com.xlollx.songport.auth.AuthEvents.consume()
         // The guided tour lives in the process: none left running from the test before.
         com.xlollx.songport.ui.Tour.step.value = null
@@ -117,6 +117,13 @@ abstract class FlowTest {
         tipsPillDismissed = true,
         preview2 = preview2,
     )
+
+    /**
+     * Turns the app's internet on or off, on the main thread. The Compose rule resumes what collects the
+     * state on the thread that changes it: from the test's own thread, now and then, a line on screen
+     * missed the change. In the app the collectors always run on the main thread.
+     */
+    protected fun internet(on: Boolean) = instr.runOnMainSync { com.xlollx.songport.net.Connectivity.simulate(on) }
 
     // ------------------------------------------------------------------ the activity
 
