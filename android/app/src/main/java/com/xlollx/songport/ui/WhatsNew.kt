@@ -143,6 +143,13 @@ object WhatsNew {
      */
     val releases: List<Release> by lazy {
         listOf(
+            // 2.5: the multi sync said by what happens to its playlists. In every build.
+            Release(
+                "2.5",
+                listOf(
+                    Item(Icons.Filled.Sync, JobColor.TEAL, R.string.whats_new_25_equal_title, R.string.whats_new_25_equal_body),
+                ),
+            ),
             // 2.4.1: Hopback again, so that someone who saw 2.4 hears of it: several libraries together, each with its
             // playlists (Spotify's in every build; TIDAL's is not on Google Play, so it is not named), the top songs on a
             // cassette, and the countdown to the No. 1 with trackhop.org/hopback on every card. All three in every build.

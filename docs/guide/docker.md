@@ -649,8 +649,10 @@ For each playlist there is one question, *If you change something in this playli
 - **It goes back like the others**: an exact copy; extra songs are removed.
 
 Equal and receiving playlists can be in the same multi sync: those that only receive are listed
-under the equal ones. A service that does not let Trackhop remove songs can only receive, and one
-that can only be read (charts, radio) can't be used here: the page says why beside each.
+under the equal ones. Only a playlist that really can is kept equal: it must be yours, on a service
+that lets Trackhop add and remove songs. One whose songs can't be removed only receives. One that can
+only be read (a chart, a radio, someone else's playlist) can be the one *Copy from one* starts from,
+nothing else. The page says why beside each, and the API refuses the rest with the same reason (400).
 
 **Create and sync** makes it and runs it a first time. A multi sync is one card on the home page,
 with a plain line (*From Spotify to 2 playlists*, *3 playlists always equal*, *2 equal playlists, 1
@@ -1163,7 +1165,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `DELETE /api/v1/labels/{label}` | Delete a label: its syncs keep their colour, without the name. |
 | `GET /api/v1/syncs/{sync}` | One sync and its last runs. `fresh` says whether its source is as it was at the last run (`current`, `changed`, `unknown`; `null` until checked, in the background); `?fresh=check` looks it up now. |
 | `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals (on a sync of a [multi sync](#multi-syncs), turning twoWay off is refused, 409: use the multi sync's calls, also to change how it follows); `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
-| `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. A sync of a [multi sync](#multi-syncs) is refused (409): delete the multi sync, or its target. |
+| `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. A sync of a [multi sync](#multi-syncs) is refused (409): delete the multi sync, or take its playlist out of it. |
 | `POST /api/v1/syncs/{sync}/run` | Start a sync now; anyway=true after a run held back by the target's size check; `{"confirmRemovals": true}` lets this run make the removals a run holds back. |
 | `POST /api/v1/syncs/{sync}/stop` | Stop a running sync. |
 | `POST /api/v1/syncs/{sync}/pause` | Pause a running sync. |
