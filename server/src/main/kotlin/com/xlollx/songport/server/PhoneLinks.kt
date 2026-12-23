@@ -50,6 +50,8 @@ internal class PhoneLinks(
     /** False when any address it has now is the home's or this computer's. One that is not found now is judged when it is opened. */
     private fun leadsOutside(host: String): Boolean {
         PublicOnly.literal(host)?.let { return PublicOnly.outside(it) }
+        // An address in an old spelling (0x7f.1, 127.1): some systems read it as one, and no real name ends like that.
+        if (Regex("""\d+|0x[0-9a-f]*""").matches(host.trimEnd('.').substringAfterLast('.'))) return false
         if (host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return false
         return runCatching { lookUp(host) }.getOrDefault(emptyList()).all { PublicOnly.outside(it) }
     }

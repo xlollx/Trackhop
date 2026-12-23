@@ -40,15 +40,6 @@ import java.util.UUID
 
 /** A page this person's permissions on a shared server leave out (Permissions.kt). */
 /**
- * The threads that answer the pages: up to [max] at once (a page that waits for a slow service holds
- * one), the rest queued; idle ones end after a minute. It was 8 fixed: a few slow pages and every
- * other one, /health too, waited.
- */
-internal fun pagesExecutor(max: Int): java.util.concurrent.ExecutorService =
-    java.util.concurrent.ThreadPoolExecutor(max, max, 60, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue())
-        .apply { allowCoreThreadTimeOut(true) }
-
-/**
  * "The server's time: 14:05 (Europe/Rome)": the clock the schedules run on. In Docker without TZ it
  * is UTC, and a sync set for 07:30 would run at another hour than the person meant.
  */
@@ -158,10 +149,9 @@ class Web(
      */
     fun start(port: Int, loopbackOnly: Boolean = false): HttpServer {
         val address = if (loopbackOnly) InetSocketAddress(InetAddress.getLoopbackAddress(), port) else InetSocketAddress(port)
-        val server = HttpServer.create(address, 0)
+        // It was 8 threads: a few slow pages and every other one, /health too, waited.
+        val server = PagesPool.server(address, PagesPool(32), handler())
         if (loopbackOnly) server.address.port.let { p -> localHosts = setOf("127.0.0.1:$p", "localhost:$p") }
-        server.executor = pagesExecutor(32)
-        server.createContext("/", handler())
         server.start()
         env.log("web", "listening on port ${server.address.port}, reachable as ${env.baseUrl}")
         return server
@@ -1760,7 +1750,8 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
         for (line in Log.recent().asReversed()) {
             val cost = q(line).length + 3
             if (size + cost > 5_500 || lines.size >= 80) break
-            lines.add(0, line); size += cost
+            // A name with three backticks in it would end the block and write in the report.
+            lines.add(0, line.replace("```", "'''")); size += cost
         }
         val title = "${edition.product} ${version.substringBefore(' ')}: "
         return "https://github.com/xlollx/Trackhop/issues/new?title=${q(title)}&labels=${q("server")}&body=${q(head + lines.joinToString("\n") + tail)}"

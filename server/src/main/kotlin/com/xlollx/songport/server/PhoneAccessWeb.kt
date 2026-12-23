@@ -96,7 +96,9 @@ internal fun Web.phoneAccessPage(r: Web.Req) {
         return phoneAccessAction(r, door)
     }
     if (owner && door.access.on && r.query["pair"] != null) return pairView(r, door)
+    if (owner) door.access.saveAgain()
     val body = StringBuilder(notice(r))
+    door.access.unsaved?.let { body.append("""<div class="card err" role="alert"><p>${h(it)}</p></div>""") }
     if (!owner) body.append("""<div class="card"><p>${h(LocalOwner.NEEDED)}</p></div>""")
     if (door.access.on) onView(body, door, owner) else offView(body, door, owner)
     send(r.ex, 200, page(PHONE_TITLE, body.toString()))
@@ -104,6 +106,7 @@ internal fun Web.phoneAccessPage(r: Web.Req) {
 
 private fun Web.phoneAccessAction(r: Web.Req, door: PhoneDoor) {
     val access = door.access
+    // What did not reach the disk is said by the page itself ([PhoneAccess.unsaved]): "Off" alone would promise too much.
     fun back(ok: String? = null, err: String? = null, to: String = "") = redirect(r.ex, AT + (ok?.let { "?ok=${q(it)}" } ?: err?.let { "?err=${q(it)}" } ?: "") + to)
     val nets = r.rawForm.filter { it.first == "net" }.map { it.second }.toSet()
     when (r.form["action"]) {
@@ -113,6 +116,7 @@ private fun Web.phoneAccessAction(r: Web.Req, door: PhoneDoor) {
             return redirect(r.ex, "$AT?pair=1")
         }
         "off" -> { door.turnOff(); return back(ok = "Off: no phone can reach this computer's Trackhop. The phones stay in the list for the next time.") }
+        "done" -> { access.dropCode(); return back() }
         "code" -> { if (access.on) access.newCode(); return redirect(r.ex, "$AT?pair=1${r.form["at"]?.let { "&at=${q(it)}" }.orEmpty()}") }
         "allow" -> { door.allow(nets); return back(ok = "Phones are let in on this network too.") }
         "forget-network" -> { door.forgetNetwork(r.form["id"].orEmpty()); return back(ok = "Phones are no longer let in on that network.") }
@@ -136,7 +140,7 @@ private fun Web.phoneAccessAction(r: Web.Req, door: PhoneDoor) {
 
 // ------------------------------------------------------------------ the computer's pages
 
-private const val HTTP_NOTE = """At home the page travels as plain http: it is not encrypted. Someone able to listen to your Wi-Fi could read what the phone sees, and use Trackhop as that phone until you sign it out. They would not get your services' sign-ins or this password (unless you type it on the phone), which is why pairing with the code is the better way. For an encrypted address, use Tailscale (“Away from home” on this page, once it is on)."""
+private const val HTTP_NOTE = """At home the page travels as plain http: it is not encrypted. Someone on the same Wi-Fi who knows how could read <b>and change</b> what the phone sees and sends, and use Trackhop as that phone until you sign it out. They would not get your services' sign-ins, nor this password unless it is typed on the phone: pair with the code, and never type a service's password on a page that says it is Trackhop's. For an encrypted address, use Tailscale (“Away from home” on this page, once it is on)."""
 
 private fun passwordField(label: String): String =
     """<label for="phone-pw">${h(label)}</label><input type="text" id="phone-pw" name="password" value="${h(PhoneAccess.proposedPassword())}" minlength="${PhoneAccess.MIN_PASSWORD}" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" required style="font-family:ui-monospace,monospace">
@@ -155,7 +159,7 @@ private fun networkField(list: List<PhoneDoor.Around>): String {
 private fun firewallNote(port: Int): String {
     val os = System.getProperty("os.name").orEmpty()
     return when {
-        os.startsWith("Windows", true) -> """<p class="warn"><b>Windows may ask</b> whether Trackhop can use your network: choose <b>Allow</b>. If you cancel, Windows blocks phones and does not ask again.</p>"""
+        os.startsWith("Windows", true) -> """<p class="warn"><b>Windows may ask</b> whether Trackhop can use your network: choose <b>Allow</b>, for private networks. If you cancel, Windows blocks phones and does not ask again.</p>"""
         os.startsWith("Mac", true) -> """<p class="muted">If macOS asks whether Trackhop may accept incoming connections, choose <b>Allow</b>.</p>"""
         else -> """<p class="muted">If this computer has a firewall on (ufw, firewalld), it has to let TCP port $port in.</p>"""
     }
@@ -166,13 +170,14 @@ private fun Web.offView(body: StringBuilder, door: PhoneDoor, owner: Boolean) {
 <p class="muted">Trackhop keeps running here, so this computer has to be on and awake. Now it is <b>off</b>: Trackhop answers this computer only.</p></div>""")
     if (!owner) return
     body.append("""<form method="post" action="$AT" class="card"><input type="hidden" name="action" value="on"><h3>Turn it on</h3>${networkField(door.around(fresh = true))}
-<p class="muted">Only on the networks you choose: on another Wi-Fi (a café, an office) it closes by itself. This computer goes on without a password.</p>
+<p class="muted">Do this <b>at home</b>, on your own Wi-Fi: not in a café, a hotel or an office. On any other network it closes by itself. The computer itself still needs no password.</p>
 ${passwordField("Password for the phones")}${firewallNote(door.nextPort)}
+<p class="warn">At home it is plain http: somebody on your Wi-Fi who knows how could read and change what the phone sees and sends. <a href="#good-to-know">More</a>.</p>
 <p><button>Turn on and show the code</button></p></form>""")
-    body.append("""<div class="card"><h3>Good to know</h3><p class="muted">$HTTP_NOTE</p>$CANNOT</div>""")
+    body.append("""<div class="card" id="good-to-know"><h3>Good to know</h3><p class="muted">$HTTP_NOTE</p>$CANNOT</div>""")
 }
 
-private const val CANNOT = """<details><summary>What a phone cannot do</summary><p class="muted">Sign in to a service or change its keys; make or restore a backup; choose folders of the computer; change where notifications, Lidarr or the AI point to; add plugins; update, reset or quit Trackhop. All of that stays on the computer, so a lost phone cannot give your sign-ins away.</p></details>"""
+private const val CANNOT = """<p class="muted">A phone let in can see, run, change and delete your syncs, playlists and files here.</p><details><summary>What a phone cannot do</summary><p class="muted">Add a service or a radio station; sign in to a service or change its keys; read a playlist link that leads into your home network; make or restore a backup; choose folders of the computer; change where notifications, Lidarr or the AI point to; add plugins; update, reset or quit Trackhop. All of that stays on the computer, so a lost phone cannot give your sign-ins away.</p></details>"""
 
 private fun Web.onView(body: StringBuilder, door: PhoneDoor, owner: Boolean) {
     val access = door.access
@@ -183,7 +188,7 @@ private fun Web.onView(body: StringBuilder, door: PhoneDoor, owner: Boolean) {
     body.append("""<div class="card ${if (homes.isNotEmpty() || door.awayOpen) "ok" else ""}">""")
     if (homes.isNotEmpty()) {
         body.append("""<h3>On</h3><p>Phones on your network open ${homes.joinToString(" or ") { "<code>http://${h(it)}</code>" }}</p>""")
-        door.homeName()?.let { body.append("""<p class="muted">Or <code>http://${h(it)}</code>, which stays good if your router gives this computer another number.</p>""") }
+        door.homeName()?.let { body.append("""<p class="muted">Or <code>http://${h(it)}</code>: a name that stays good if your router gives this computer another number. On a Wi-Fi with people you do not know, use the number: any device there can answer to a name.</p>""") }
     } else body.append("""<h3>On, but not on this network</h3><p>Phones cannot reach Trackhop here${if (door.awayOpen) ", except through Tailscale" else ""}. Back on your own network it opens again by itself.</p>""")
     if (around.any { it.allowed && !it.known }) body.append("""<p class="muted">Trackhop cannot recognise this network's router: here it stays on until the computer sleeps, changes network or Trackhop restarts.</p>""")
     if (owner) {
@@ -195,6 +200,9 @@ private fun Web.onView(body: StringBuilder, door: PhoneDoor, owner: Boolean) {
     if (owner && strange.isNotEmpty()) body.append("""<form method="post" action="$AT" class="card"><input type="hidden" name="action" value="allow"><h3>${if (homes.isEmpty()) "You are on another network" else "Another network too"}</h3>
 ${networkField(strange)}<p class="muted">Let phones in here only if you know who else is on it: your home, not a café, a hotel or an office.</p><p><button class="secondary">Let phones in here too</button></p></form>""")
 
+    access.tries?.let { t -> body.append("""<div class="card"><p><b>${if (t.count == 1) "1 wrong try" else "${t.count} wrong tries"}</b> with a code or the password since Trackhop started, the last from <code>${h(t.from)}</code>, ${PhoneView.ago(System.currentTimeMillis() - t.at)}.</p><p class="muted">Each wrong one makes the next wait longer. If it was nobody of yours, somebody on your network is trying: look at who uses your Wi-Fi.</p></div>""") }
+    if (door.strangeAt != 0L) body.append("""<div class="card"><p>Something asked for this address through your router or a proxy, ${PhoneView.ago(System.currentTimeMillis() - door.strangeAt)}, and was refused: phones are let in only straight from your own network.</p><p class="muted">If the router forwards port ${access.port} from the internet to this computer, take that rule away. A repeater or a second router that puts its own number in place of the phones' has the same effect: connect the phone to the main Wi-Fi.</p></div>""")
+
     val phones = access.livePhones()
     body.append("""<div class="card" id="phones"><h3>Phones let in</h3>""")
     if (phones.isEmpty()) body.append("""<p class="muted">None yet.</p>""")
@@ -202,7 +210,7 @@ ${networkField(strange)}<p class="muted">Let phones in here only if you know who
     for (p in phones) body.append("""<div class="row" style="margin:10px 0"><div><b>${h(p.name)}</b> <span class="badge">${if (p.side == Side.AWAY) "Tailscale" else "home"}</span><br><span class="muted">Last here ${PhoneView.ago(now - p.seen)}, from ${h(p.from)} · since ${h(Html.date(p.created))}</span></div>""" +
         (if (owner) Html.postButton(AT, "Sign out", "secondary", mapOf("action" to "out", "id" to p.id)) else "") + "</div>")
     if (owner && phones.isNotEmpty()) body.append("""<p>${Html.postButton(AT, "Sign out all phones", "danger", mapOf("action" to "out-all"), confirm = "Sign out every phone? Each one needs a new code, or the password, to come back.")}</p>""")
-    body.append("""<p class="muted">A phone you do not know? Sign it out, then change the password. Each one is signed out by itself after 30 days without use.</p></div>""")
+    body.append("""<p class="muted">A phone you do not know? Sign it out, then change the password. Each one is signed out by itself after 30 days without use, and in any case after 180 days.</p></div>""")
     if (!owner) return
 
     body.append(awayCard(door))
@@ -211,13 +219,13 @@ ${networkField(strange)}<p class="muted">Let phones in here only if you know who
     } + "</details>")
     body.append("""<details class="card"><summary>Change the password</summary><form method="post" action="$AT"><input type="hidden" name="action" value="password">${passwordField("New password")}<p><button class="secondary">Change it</button></p></form></details>""")
     body.append("""<details class="card"><summary>The phone does not open the page?</summary>${troubleList(access.port)}</details>""")
-    body.append("""<div class="card"><h3>Good to know</h3><p class="muted">$HTTP_NOTE</p>$CANNOT</div>""")
+    body.append("""<div class="card" id="good-to-know"><h3>Good to know</h3><p class="muted">$HTTP_NOTE</p>$CANNOT</div>""")
 }
 
 private fun troubleList(port: Int): String {
     val os = System.getProperty("os.name").orEmpty()
     val firewall = when {
-        os.startsWith("Windows", true) -> "<b>Windows Firewall.</b> Open <b>Windows Security › Firewall &amp; network protection › Allow an app through firewall</b>, find <b>Trackhop</b> and tick it for the kind of network you are on (Private, or Public if Windows calls your Wi-Fi so). If Trackhop is there twice or blocked, remove it, turn this off and on again, and choose Allow."
+        os.startsWith("Windows", true) -> "<b>Windows Firewall.</b> Open <b>Windows Security › Firewall &amp; network protection › Allow an app through firewall</b>, find <b>Trackhop</b> and tick <b>Private</b>. If Windows calls your home Wi-Fi Public, do not tick Public: change the Wi-Fi to Private instead (<b>Settings › Network &amp; internet › Wi-Fi ›</b> your network's properties). If Trackhop is there twice or blocked, remove it, turn this off and on again, and choose Allow."
         os.startsWith("Mac", true) -> "<b>The Mac's firewall</b>, if it is on: <b>System Settings › Network › Firewall › Options</b>, and allow incoming connections for Trackhop."
         else -> "<b>A firewall</b> on this computer: let TCP port $port in from your network (for example <code>sudo ufw allow from 192.168.0.0/16 to any port $port proto tcp</code>)."
     }
@@ -228,7 +236,7 @@ private fun troubleList(port: Int): String {
 private fun awayCard(door: PhoneDoor): String {
     val access = door.access
     val t = Tailnet.look(access.port)
-    val sb = StringBuilder("""<div class="card" id="away"><h3>Away from home (and encrypted)</h3><p class="muted"><a href="https://tailscale.com">Tailscale</a> joins your own devices in a private network, free for personal use. Your phone then reaches this computer from anywhere, over https, and nobody else does: nothing is put on the internet.</p>""")
+    val sb = StringBuilder("""<div class="card" id="away"><h3>Away from home (and encrypted)</h3><p class="muted"><a href="https://tailscale.com">Tailscale</a> joins your own devices in a private network, free for personal use. Your phone then reaches this computer from anywhere, over https, and nothing is put on the internet. The devices of your Tailscale network, and people you shared this computer with there, can open the sign-in page; they still need a code or the password.</p>""")
     fun form(name: String?) = """<form method="post" action="$AT"><input type="hidden" name="action" value="away-on">""" +
         (if (name != null) """<input type="hidden" name="name" value="${h(name)}">""" else """<label for="ts-name">This computer's Tailscale name</label><input type="text" id="ts-name" name="name" value="${h(access.awayName.orEmpty())}" placeholder="my-computer.tail1234.ts.net" autocapitalize="none" autocomplete="off" spellcheck="false" required>""") +
         """<p><button class="secondary">${if (name != null) "Let my phones in from Tailscale" else "Use this name"}</button></p></form>"""
@@ -256,7 +264,9 @@ private fun Web.pairView(r: Web.Req, door: PhoneDoor) {
     val access = door.access
     val code = access.shownCode()
     val again = Html.postButton(AT, "Show a new code", "", mapOf("action" to "code"))
-    if (code == null) return send(r.ex, 200, page("Add a phone", """<div class="card"><p>The code has expired: each one is good for five minutes.</p><div class="actions">$again <a class="button secondary" href="$AT">Done</a></div></div>"""))
+    // Its press also ends the code: whoever photographed the screen has nothing.
+    val done = Html.postButton(AT, "Done", "secondary", mapOf("action" to "done"))
+    if (code == null) return send(r.ex, 200, page("Add a phone", """<div class="card"><p>The code has expired: each one is good for five minutes.</p><div class="actions">$again $done</div></div>"""))
     code.usedBy?.let { return redirect(r.ex, "$AT?ok=${q("$it is in. If that was not your phone, sign it out below.")}#phones") }
     val homes = door.homeAddresses().map { "http://$it" }
     val away = access.awayName?.takeIf { door.awayOpen }?.let { "https://$it" }
@@ -276,7 +286,7 @@ private fun Web.pairView(r: Web.Req, door: PhoneDoor) {
     body.append("""<div class="card"><h3>No camera?</h3><p>On the phone open <code style="white-space:nowrap">${h(at)}</code> and type</p><p style="font-size:1.9em;font-weight:700;letter-spacing:.12em;margin:.2em 0"><code>${PhoneView.spaced(code.short)}</code></p>
 <p class="muted">The phone has to be on ${if (at == away) "your Tailscale network" else "the same Wi-Fi as this computer"}.</p></div>""")
     body.append("""<div class="card"><h3>Then, on the home screen</h3><p class="muted">The phone shows these steps too, after pairing.</p>${PhoneView.steps()}</div>""")
-    body.append("""<div class="actions">$again <a class="button secondary" href="$AT">Done</a></div>""")
+    body.append("""<div class="actions">$again $done</div>""")
     send(r.ex, 200, page("Add a phone", body.toString(), refresh = 4))
 }
 
@@ -310,14 +320,15 @@ internal fun Web.phoneOwnPages(ex: HttpExchange, door: PhoneDoor, method: String
 <label for="n">Name, for the computer's list</label><input type="text" id="n" name="name" value="${h(agent)}" maxlength="40" autocomplete="off"><p><button>Pair</button></p></form>""")
         }
         "POST pair" -> access.pair(form["c"], form["name"] ?: agent, side, from)?.let(::letIn) ?: redirect(ex, "/phone/pair")
-        "GET in" -> if (phone != null) redirect(ex, "/") else show("Trackhop on your computer", signInBody(query["e"], side))
+        "GET in" -> if (phone != null) redirect(ex, "/") else show("Trackhop on your computer", signInBody(query["e"], query["s"]?.toLongOrNull()?.coerceIn(1, 3_600) ?: 60, side))
         "POST in" -> {
-            // Asked before anything is compared: while it waits, not even the right password is looked at.
-            if (access.limit.waitMs(from, "phone") > 0) return redirect(ex, "/phone/in?e=wait")
+            // Counted before anything is compared: while it waits, not even the right password is looked at.
             val typed = form["typed"].orEmpty().trim()
+            val wait = access.limit.attempt(from, "phone", typed)
+            if (wait > 0) return redirect(ex, "/phone/in?e=wait&s=${(wait + 999) / 1000}")
             val e = access.signIn(typed, agent, side, from)
-            if (e != null) { access.limit.succeeded(from, "phone"); letIn(e) }
-            else { access.limit.failed(from, "phone", typed); redirect(ex, "/phone/in?e=no") }
+            if (e != null) { access.limit.succeeded(from, "phone", typed); letIn(e) }
+            else { access.wrongTry(from, side); redirect(ex, "/phone/in?e=no") }
         }
         "POST out" -> {
             phone?.let { access.signOut(it.id) }
@@ -343,10 +354,10 @@ internal fun Web.phoneOwnPages(ex: HttpExchange, door: PhoneDoor, method: String
     }
 }
 
-private fun signInBody(problem: String?, side: Side): String {
+private fun signInBody(problem: String?, waitS: Long, side: Side): String {
     val said = when (problem) {
         "no" -> """<div class="card err" role="alert"><p>That is not the code on the computer, nor the password.</p></div>"""
-        "wait" -> """<div class="card err" role="alert"><p>Too many tries: wait a minute, or scan the QR code on the computer, which always works.</p></div>"""
+        "wait" -> """<div class="card err" role="alert"><p>Too many tries: wait ${MultiUser.waitText(waitS * 1000)}, or scan the QR code on the computer, which always works.</p></div>"""
         else -> ""
     }
     return said + """<div class="card"><p>This phone is not let in yet. On the computer, open <b>Trackhop › Settings › Use from your phone › Add a phone</b>, then scan the code with the camera, or type it here.</p>

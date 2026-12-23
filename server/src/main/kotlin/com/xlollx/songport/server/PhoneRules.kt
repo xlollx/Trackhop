@@ -1,34 +1,9 @@
 package com.xlollx.songport.server
 
-import com.sun.net.httpserver.Headers
-import com.sun.net.httpserver.HttpContext
 import com.sun.net.httpserver.HttpExchange
-import com.sun.net.httpserver.HttpPrincipal
-import java.io.InputStream
-import java.io.OutputStream
-import java.net.InetSocketAddress
-import java.net.URI
 
 /** A request that came in by the phones' door (PhoneDoor.kt), already let in: what tells [Web] it is not the computer's own. */
-internal class PhoneExchange(private val ex: HttpExchange, val phone: PhoneAccess.Phone) : HttpExchange() {
-    override fun getRequestHeaders(): Headers = ex.requestHeaders
-    override fun getResponseHeaders(): Headers = ex.responseHeaders
-    override fun getRequestURI(): URI = ex.requestURI
-    override fun getRequestMethod(): String = ex.requestMethod
-    override fun getHttpContext(): HttpContext = ex.httpContext
-    override fun close() = ex.close()
-    override fun getRequestBody(): InputStream = ex.requestBody
-    override fun getResponseBody(): OutputStream = ex.responseBody
-    override fun sendResponseHeaders(code: Int, length: Long) = ex.sendResponseHeaders(code, length)
-    override fun getRemoteAddress(): InetSocketAddress? = ex.remoteAddress
-    override fun getResponseCode(): Int = ex.responseCode
-    override fun getLocalAddress(): InetSocketAddress = ex.localAddress
-    override fun getProtocol(): String = ex.protocol
-    override fun getAttribute(name: String): Any? = ex.getAttribute(name)
-    override fun setAttribute(name: String, value: Any?) = ex.setAttribute(name, value)
-    override fun setStreams(i: InputStream?, o: OutputStream?) = ex.setStreams(i, o)
-    override fun getPrincipal(): HttpPrincipal? = ex.principal
-}
+internal class PhoneExchange(ex: HttpExchange, val phone: PhoneAccess.Phone) : PassedExchange(ex)
 
 /**
  * What a phone may not do on Trackhop Desktop (docs-dev/phone-access.md): whatever would turn a phone

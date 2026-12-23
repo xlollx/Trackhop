@@ -14,8 +14,8 @@ import java.net.InetAddress
  */
 class PhoneRulesTest {
     private val src = File("src/main/kotlin/com/xlollx/songport/server")
-    /** Files whose forms are all on pages a phone never gets: accounts of a shared server, the API, the set-up file, plugins, updates, this switch. */
-    private val never = setOf("MultiUser.kt", "Api.kt", "OAuthWeb.kt", "ConfigWeb.kt", "PluginsWeb.kt", "CommunityWeb.kt", "UpdaterWeb.kt", "NotifyWeb.kt", "DataReset.kt", "LyricsWeb.kt", "PhoneAccessWeb.kt", "PhoneRules.kt")
+    /** Files whose forms are all on pages a phone never gets: accounts of a shared server, a server's sign-in, the API, the set-up file, plugins, updates, this switch. */
+    private val never = setOf("MultiUser.kt", "Api.kt", "OAuthWeb.kt", "ConfigWeb.kt", "PluginsWeb.kt", "CommunityWeb.kt", "UpdaterWeb.kt", "NotifyWeb.kt", "DataReset.kt", "LyricsWeb.kt", "PhoneAccessWeb.kt", "PhoneRules.kt", "PasswordWeb.kt")
     private val pages = src.listFiles()!!.filter { it.extension == "kt" && it.name !in never }.associate { it.name to it.readText() }
     /** `$back` and the like, where a form's address starts with one. */
     private val bases = mapOf("Review.kt" to "/syncs/x/review/x", "MultiWeb.kt" to "/multi/x", "RemovalsWeb.kt" to "/syncs/x", "ConnectionTestWeb.kt" to "/connectors/x", "PlaylistsWeb.kt" to "/playlists/x", "WrappedWeb.kt" to "/tools/hopback/x/")
@@ -78,7 +78,7 @@ class PhoneRulesTest {
         val l = links(dir)
         for (bad in listOf(
             "http://127.0.0.1:8642/settings/notifications?x=.m3u", "HTTP://LOCALHOST:8642/x.m3u", "http://192.168.1.1/a.m3u", "http://nas/a.m3u", "http://rebind.example/a.m3u", "http://both.example/a.m3u",
-            "http://2130706433/a.m3u", "http://0x7f.1/a.m3u", "http://[::1]:8642/a.m3u", "http://a@127.0.0.1/a.m3u", "http:\\\\127.0.0.1\\a.m3u", "http:/\\/127.0.0.1/a.m3u", "http://100.64.0.7/a.m3u", "http://169.254.169.254/a.m3u",
+            "http://2130706433/a.m3u", "http://0x7f.1/a.m3u", "http://127.1/a.m3u", "http://[::1]:8642/a.m3u", "http://a@127.0.0.1/a.m3u", "http:\\\\127.0.0.1\\a.m3u", "http:/\\/127.0.0.1/a.m3u", "http://100.64.0.7/a.m3u", "http://169.254.169.254/a.m3u",
             "look: http://127.0.0.1/a.m3u there", "https://lists.example/?to=http://127.0.0.1/a.m3u", "https://lists.example/?to=http%3A%2F%2F127.0.0.1%2Fa.m3u", "/syncs/new?srcLink=http%253A%252F%252F127.0.0.1%252Fa", "http://printer.local/a.m3u",
         )) assertEquals(bad, PhoneLinks.INSIDE, l.refuse(sequenceOf(bad)))
         assertTrue("nothing noted down", dir.listFiles()!!.isEmpty())

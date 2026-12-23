@@ -57,7 +57,7 @@ class PhoneDoorTest {
         Reply(head[0].split(' ')[1].toInt(), hs, String(raw))
     }
 
-    private inner class Desk(val dir: File = tmp.newFolder(), val look: Look = Look()) {
+    private inner class Desk(val dir: File = tmp.newFolder(), val look: Look = Look(), limits: PagesLimits = PagesLimits(), neighbour: (HomeNet, InetAddress) -> Boolean = { _, a -> a.isLoopbackAddress }) {
         val env = ServerEnv(dir, Strings(emptyMap()), "http://127.0.0.1:0")
         val logged = mutableListOf<String>()
         val web = Web(env, Runner(env), Auth(env), null, "9.9.9", Html.Edition.DESKTOP, onQuit = { quits++ })
@@ -65,7 +65,7 @@ class PhoneDoorTest {
         private val server: HttpServer = web.start(0, loopbackOnly = true).also { s -> opened += { s.stop(0) } }
         val ownPort = server.address.port
         val access = PhoneAccess(dir, { now }, { logged += it })
-        val door = PhoneDoor(web, access, freePort(), look, { now }, { logged += it }, { "desk.local" }, watching = false, neighbour = { it.isLoopbackAddress }, links = web.phoneLinks(dir))
+        val door = PhoneDoor(web, access, freePort(), look, { now }, { logged += it }, { "desk.local" }, watching = false, neighbour = neighbour, limits = limits, links = web.phoneLinks(dir))
         val port get() = access.port
         val at get() = "$HOME:$port"
 
@@ -135,10 +135,12 @@ class PhoneDoorTest {
 
     @Test fun aPasswordIsNeededAndNotAnEasyOne() {
         val d = Desk()
-        for (weak in listOf("", "short", "aaaaaaaaaaaaaaa", "trackhop-trackhop", "Password12345")) assertNotNull(weak, d.door.turnOn(weak, emptySet()))
+        for (weak in listOf("", "short", "aaaaaaaaaaaaaaa", "trackhop-trackhop", "Password12345", "iloveyou2024", "ILoveYou2024!", "1l0v3y0u2024", "Juventus1897!", "sunshine-1234", "summer2025summer", "letmein12345", "abcdefabcdef")) assertNotNull(weak, d.door.turnOn(weak, emptySet()))
         assertFalse(d.access.on); assertFalse(File(d.dir, PhoneAccess.FILE).exists())
         assertNull(d.access.passwordProblem(PhoneAccess.proposedPassword()))
         assertTrue(PhoneAccess.proposedPassword() != PhoneAccess.proposedPassword())
+        repeat(3_000) { val p = PhoneAccess.proposedPassword(); assertNull(p, d.access.passwordProblem(p)) }
+        for (fine in listOf(PASSWORD, "another-Strong-1", "vela gatto treno 8", "Tr0ub4dor&3xyz")) assertNull(fine, d.access.passwordProblem(fine))
         d.on()
         val kept = File(d.dir, PhoneAccess.FILE).readText()
         assertFalse(PASSWORD in kept)
@@ -266,16 +268,201 @@ class PhoneDoorTest {
         val inside = d.pair()
         repeat(LoginLimit.FREE) { assertTrue(d.phone("POST", "/phone/in", body = "typed=guess-$it")!!.location.endsWith("e=no")) }
         // Now it waits: not even the right one is looked at, and the wait grows.
-        assertTrue(d.phone("POST", "/phone/in", body = "typed=$PASSWORD")!!.location.endsWith("e=wait"))
-        assertTrue(d.phone("POST", "/phone/in", body = "typed=${d.access.newCode().short}")!!.location.endsWith("e=wait"))
+        assertTrue(d.phone("POST", "/phone/in", body = "typed=$PASSWORD")!!.location.contains("e=wait"))
+        assertTrue(d.phone("POST", "/phone/in", body = "typed=${d.access.newCode().short}")!!.location.contains("e=wait"))
         now += 1_500
         assertTrue(d.phone("POST", "/phone/in", body = "typed=guess-again")!!.location.endsWith("e=no"))
         now += 1_500
-        assertTrue(d.phone("POST", "/phone/in", body = "typed=$PASSWORD")!!.location.endsWith("e=wait"))
+        assertTrue(d.phone("POST", "/phone/in", body = "typed=$PASSWORD")!!.location.contains("e=wait"))
         assertEquals("a phone already in is not kept waiting", 200, d.phone("GET", "/", inside)!!.status)
         assertNotNull(d.phone("POST", "/phone/pair", body = "c=${d.access.newCode().long}")!!.cookie)
         // A made-up address in a header does not start the count again: on the home address it is refused.
-        assertNull(d.phone("POST", "/phone/in", body = "typed=$PASSWORD", extra = mapOf("X-Forwarded-For" to "192.168.1.99")))
+        val proxied = d.phone("POST", "/phone/in", body = "typed=$PASSWORD", extra = mapOf("X-Forwarded-For" to "192.168.1.99"))!!
+        assertEquals(403, proxied.status); assertTrue(proxied.body.contains("not through a proxy")); assertNull(proxied.cookie)
+        // The person sees that somebody tried, and from where; the log has one line an hour and no address.
+        val page = d.own("GET", "/settings/phone").body
+        assertTrue(page.contains("<b>6 wrong tries</b>") && Regex("the last from <code>127\\.0\\.0\\.\\d</code>").containsMatchIn(page))
+        assertEquals(1, d.logged.count { "wrong code or password" in it })
+    }
+
+    private fun <T> together(n: Int, block: (Int) -> T): List<T> {
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(n)
+        val gate = java.util.concurrent.CountDownLatch(1)
+        try {
+            val all = (0 until n).map { i -> pool.submit(java.util.concurrent.Callable { gate.await(); block(i) }) }
+            gate.countDown()
+            return all.map { it.get(60, java.util.concurrent.TimeUnit.SECONDS) }
+        } finally { pool.shutdownNow() }
+    }
+
+    @Test fun twoPhonesWithTheSameCodeAtTheSameMomentAreOne() {
+        val d = Desk(); d.on()
+        repeat(5) { round ->
+            val code = d.access.newCode()
+            val typed = round % 2 == 1
+            val got = together(8) { if (typed && it % 2 == 0) d.phone("POST", "/phone/in", body = "typed=${code.short}") else d.phone("POST", "/phone/pair", body = "c=${code.long}") }
+            assertEquals(1, got.count { it?.cookie != null })
+            assertEquals(1, d.access.livePhones().size)
+            // The home-screen code of that one, twice at once: one session.
+            val k = got.first { it?.cookie != null }!!.location.substringAfter("k=")
+            assertEquals(1, together(6) { d.phone("POST", "/phone/home", body = "k=$k") }.count { it?.cookie != null })
+            d.access.signOutAll(); now += DAY
+        }
+    }
+
+    @Test fun triesSentTogetherAreCountedBeforeTheyAreLookedAt() {
+        val d = Desk(); d.on()
+        val looked = together(12) { d.phone("POST", "/phone/in", body = "typed=guess-$it")!!.location }.count { it.endsWith("e=no") }
+        assertTrue("$looked looked at", looked in 1..LoginLimit.FREE)
+        assertTrue(d.phone("POST", "/phone/in", body = "typed=$PASSWORD")!!.location.contains("e=wait"))
+        // A new address with every try: more are free, then the password itself waits for whoever is new.
+        d.door.setAway(true, TS)
+        fun away(i: Int, typed: String) = d.away("POST", "/phone/in", body = "typed=$typed", extra = mapOf("X-Forwarded-For" to "100.101.${i / 200}.${i % 200 + 1}"))!!
+        val many = (0 until 60).count { away(it, "other-$it").location.endsWith("e=no") }
+        assertTrue("$many looked at", many <= LoginLimit.ACCOUNT_FREE)
+        assertNull(away(500, PASSWORD).cookie)
+        now += LoginLimit.ACCOUNT_MAX_WAIT_MS + 1
+        assertNotNull("the owner's phone gets in after a minute at most", away(501, PASSWORD).cookie)
+    }
+
+    @Test fun anOlderPasswordFileStillOpensAndIsKeptStronger() {
+        val d = Desk(); d.on()
+        val f = File(d.dir, PhoneAccess.FILE)
+        val salt = ByteArray(16) { 7 }; val b64 = java.util.Base64.getUrlEncoder().withoutPadding()
+        val old = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(javax.crypto.spec.PBEKeySpec(PASSWORD.toCharArray(), salt, 210_000, 256)).encoded
+        f.writeText(f.readText().replace(Regex(""""password":\{[^}]*\}"""), """"password":{"salt":"${b64.encodeToString(salt)}","rounds":210000,"hash":"${b64.encodeToString(old)}"}"""))
+        val again = PhoneAccess(d.dir, { now })
+        assertNull(again.signIn("not-the-password", "x", PhoneAccess.Side.HOME, "a")); assertTrue("210000" in f.readText())
+        assertNotNull(again.signIn(PASSWORD, "x", PhoneAccess.Side.HOME, "a"))
+        assertTrue(f.readText(), """"rounds":600000""" in f.readText())
+        assertNotNull(PhoneAccess(d.dir, { now }).signIn(PASSWORD, "x", PhoneAccess.Side.HOME, "a"))
+    }
+
+    @Test fun doneEndsTheCodeAtOnce() {
+        val d = Desk(); d.on(); val owner = d.owner()
+        val code = d.access.newCode()
+        assertTrue(d.own("GET", "/settings/phone?pair=1", cookie = owner).body.contains("""name="action" value="done""""))
+        d.own("POST", "/settings/phone", "action=done"); assertTrue("only the owner's window", d.access.goodCode(code.long))
+        d.own("POST", "/settings/phone", "action=done", owner)
+        assertNull(d.phone("POST", "/phone/pair", body = "c=${code.long}")!!.cookie)
+        assertNull(d.phone("POST", "/phone/in", body = "typed=${code.short}")!!.cookie)
+    }
+
+    @Test fun theCookiesOfBothSidesInFull() {
+        val d = Desk(); d.on(); d.door.setAway(true, TS)
+        val home = d.phone("POST", "/phone/pair", body = "c=${d.access.newCode().long}")!!.header("Set-Cookie")!!
+        val away = d.away("POST", "/phone/pair", body = "c=${d.access.newCode().long}")!!.header("Set-Cookie")!!
+        val value = "[A-Za-z0-9_-]{43}"; val age = PhoneAccess.IDLE_MS / 1000
+        assertTrue(home, Regex("trackhop_phone=$value; Path=/; Max-Age=$age; HttpOnly; SameSite=Strict").matches(home))
+        assertTrue(away, Regex("__Host-trackhop_phone=$value; Path=/; Max-Age=$age; HttpOnly; SameSite=Strict; Secure").matches(away))
+        assertFalse("a server's cookie is nothing here", home.contains(MultiUser.COOKIE))
+        assertEquals(303, d.phone("GET", "/", MultiUser.COOKIE + "=" + home.substringAfter('=').substringBefore(';'))!!.status)
+    }
+
+    @Test fun afterAWholeRoundTheLogHoldsNothingToUseOrToTellByName() {
+        val d = Desk(); d.on(); d.door.setAway(true, TS)
+        val code = d.access.newCode()
+        val paired = d.phone("POST", "/phone/pair", body = "c=${code.long}&name=Annas+iPhone")!!
+        val k = paired.location.substringAfter("k=")
+        val app = d.phone("POST", "/phone/home", body = "k=$k")!!
+        val typed = d.access.newCode()
+        val second = d.away("POST", "/phone/in", body = "typed=${typed.short}")!!
+        d.phone("POST", "/phone/in", body = "typed=wrong-guess-1"); d.away("POST", "/phone/in", body = "typed=wrong-guess-2")
+        val third = d.phone("POST", "/phone/in", body = "typed=$PASSWORD")!!
+        d.phone("GET", "/no-such-page", paired.cookie); d.phone("GET", "/tools/backup", paired.cookie)
+        d.phone("POST", "/phone/out", app.cookie); d.door.setAway(false, null); d.door.turnOff()
+        val log = d.logged.joinToString("\n") + "\n" + File(d.dir, "songport.log").let { if (it.exists()) it.readText() else "" } + "\n" + com.xlollx.songport.server.Log.recent().joinToString("\n")
+        assertTrue(d.logged.any { "let in with its code" in it } && d.logged.any { "wrong code or password" in it } && d.logged.any { "signed out" in it })
+        for (secret in listOf(code.long, code.short, typed.long, typed.short, k, PASSWORD, "wrong-guess", TS, "Annas iPhone") + listOf(paired, app, second, third).map { it.cookie!!.substringAfter('=') }) assertFalse(secret, secret in log)
+    }
+
+    /** What takes something away holds after a restart, also when nothing can be written (M2). */
+    @Test fun offStaysOffAndOutStaysOutWhenTheDiskIsFull() {
+        for (what in listOf("off", "out", "out-all", "forget-network")) {
+            val d = Desk(); d.on(); val c = d.pair(); val owner = d.owner()
+            val f = File(d.dir, PhoneAccess.FILE)
+            // A folder where the file is prepared, with something in it: no write succeeds, as on a full disk.
+            val block = File(d.dir, PhoneAccess.FILE + ".tmp").apply { mkdirs() }; File(block, "x").writeText("x")
+            val id = if (what == "out") d.access.livePhones().single().id else d.access.networks.single().id
+            d.own("POST", "/settings/phone", "action=$what&id=$id", owner)
+            assertTrue("$what: said on the page", d.own("GET", "/settings/phone").body.contains("could not write in its data folder"))
+            assertFalse(what, f.exists())
+            val again = PhoneAccess(d.dir, { now })
+            assertFalse(what, again.on)
+            assertNull(what, again.phone(c.substringAfter('='), PhoneAccess.Side.HOME, "x"))
+            // Room again: opening the page writes it, and says nothing more.
+            block.deleteRecursively()
+            assertFalse(what, d.own("GET", "/settings/phone", cookie = owner).body.contains("could not write"))
+            assertTrue(what, f.exists())
+            assertEquals(what, what != "off", PhoneAccess(d.dir, { now }).on)
+            assertNull(what, PhoneAccess(d.dir, { now }).phone(c.substringAfter('='), PhoneAccess.Side.HOME, "x").takeIf { what != "forget-network" })
+        }
+    }
+
+    @Test fun whatDidNotReachTheDiskIsSaid() {
+        val d = Desk(); d.on(); val owner = d.owner()
+        val f = File(d.dir, PhoneAccess.FILE); val before = f.readText()
+        val block = File(d.dir, PhoneAccess.FILE + ".tmp").apply { mkdirs() }; File(block, "x").writeText("x")
+        d.own("POST", "/settings/phone", "action=password&password=another-Strong-1", owner)
+        assertTrue(d.own("GET", "/settings/phone").body.contains("next start would find it as it was before"))
+        assertEquals("nothing half written", before, f.readText())
+    }
+
+    /** Half a request and silence, from as many as there are threads (M3): the next one is answered all the same. */
+    @Test fun unfinishedRequestsDoNotKeepTheOthersOut() {
+        val d = Desk(limits = PagesLimits(requestMs = 1_500, crowdedMs = 500, lookMs = 100)); d.on(); val c = d.pair()
+        val stuck = (1..20).map { Socket(HOME, d.port).also { s -> s.soTimeout = 10_000; s.getOutputStream().write("GET / HTTP/1.1\r\nHost: ${d.at}\r\nX-Slow".toByteArray()) } }
+        try {
+            Thread.sleep(300)
+            val from = System.nanoTime()
+            assertEquals(200, d.phone("GET", "/", c)!!.status)
+            assertTrue((System.nanoTime() - from) / 1_000_000 < 8_000)
+            stuck.forEach { s -> assertEquals("closed", -1, runCatching { s.getInputStream().read() }.getOrDefault(-1)) }
+        } finally { stuck.forEach { it.close() } }
+    }
+
+    /** An address of another network, and the router's own (M4). */
+    @Test fun onlyADeviceOfThisNetworkIsHeard() {
+        val d = Desk(neighbour = PhoneNetwork::neighbour); d.on()
+        // To the real rule the test's own address is no home device: not a word, not even the sign-in.
+        assertNull(d.phone("GET", "/phone/in"))
+        val look = Look().apply { nets = listOf(HomeNet("wlan0", InetAddress.getByName(HOME), "127.0.0.1", mac)) }
+        val e = Desk(look = look, neighbour = { n, a -> a.isLoopbackAddress && a.hostAddress != n.gateway }); e.on()
+        val s = Socket().apply { bind(java.net.InetSocketAddress("127.0.0.1", 0)); connect(java.net.InetSocketAddress(HOME, e.port)); soTimeout = 10_000 }
+        s.use { it.getOutputStream().write("GET /phone/in HTTP/1.1\r\nHost: ${e.at}\r\nConnection: close\r\n\r\n".toByteArray()); assertEquals(-1, runCatching { it.getInputStream().read() }.getOrDefault(-1)) }
+        assertTrue(e.own("GET", "/settings/phone").body.contains("through your router or a proxy"))
+    }
+
+    @Test fun manyWaitingAskTheRouterOnce() {
+        val d = Desk(); d.on(); val c = d.pair()
+        now += PhoneDoor.STALE_MS + 1
+        val before = d.look.looks
+        assertTrue(together(10) { d.phone("GET", "/style.css", c)!!.status }.all { it == 200 })
+        assertEquals(before + 1, d.look.looks)
+    }
+
+    /** A page on another port of the same address: the browser sends it the cookie, and takes its links and pictures here (the review's test 12). */
+    @Test fun openingPagesChangesNothing() {
+        val d = Desk(); d.on(); val c = d.pair()
+        d.env.store.update { it.copy(jobs = emptyList()) }
+        fun state() = d.dir.walk().filter { it.isFile && it.name != PhoneAccess.FILE && !it.name.endsWith(".log") }.associate { it.relativeTo(d.dir).path to it.readText() } to d.env.store.data
+        val seen = linkedSetOf("/", "/settings", "/tools", "/syncs/new", "/connectors", "/playlists", "/files/library", "/settings/phone", "/settings/schedules")
+        val todo = ArrayDeque(seen)
+        val before = state()
+        while (todo.isNotEmpty() && seen.size < 400) {
+            val p = todo.removeFirst()
+            val r = d.phone("GET", p, c, extra = mapOf("Sec-Fetch-Site" to "same-site", "Sec-Fetch-Mode" to "navigate", "Sec-Fetch-Dest" to "document", "Referer" to "http://$HOME:9/")) ?: continue
+            assertTrue("$p ${r.status}", r.status < 500)
+            for (m in Regex("(?:href|src|formaction)=\"(/[^\"#]*)").findAll(r.body)) m.groupValues[1].replace("&amp;", "&").let { if (seen.add(it)) todo += it }
+        }
+        assertTrue("${seen.size}", seen.size > 40)
+        val after = state()
+        assertEquals(before.second, after.second)
+        // Two files are made the first time anybody looks: an empty history of runs, and the calendar's own secret address.
+        val made = after.first - before.first.keys
+        assertEquals(before.first, after.first - made.keys)
+        assertTrue(made.toString(), made.keys.all { it == "run-history.json" || it == "tokens.json" } && made["run-history.json"].orEmpty().let { it.isEmpty() || it.contains("\"runs\":[]") })
+        assertTrue(made["tokens.json"].orEmpty().let { it.isEmpty() || kotlinx.serialization.json.Json.parseToJsonElement(it).let { o -> (o as kotlinx.serialization.json.JsonObject).keys == setOf("__calendar__") } })
     }
 
     @Test fun theHomeScreenAppGetsItsOwnSessionOfTheSamePhoneOnce() {
@@ -373,8 +560,15 @@ class PhoneDoorTest {
 
     @Test fun nobodyFromOutsideThePrivateNetworkIsHeard() {
         val none = { _: String -> null as String? }
-        fun home(ip: String, header: (String) -> String? = none) = PhoneGate.from(PhoneAccess.Side.HOME, InetAddress.getByName(ip), header)
-        for (ip in listOf("192.168.1.50", "10.3.2.1", "172.16.0.9", "172.31.255.1")) assertEquals(ip, home(ip))
+        val net = HomeNet("wlan0", InetAddress.getByName("192.168.1.20"), "192.168.1.1", mac, 24)
+        fun home(ip: String, header: (String) -> String? = none) = PhoneGate.from(PhoneAccess.Side.HOME, InetAddress.getByName(ip), header) { PhoneNetwork.neighbour(net, it) }
+        for (ip in listOf("192.168.1.50", "192.168.1.254", "192.168.1.20")) assertEquals(ip, home(ip))
+        // Private, and still not of this network: a container, a VPN, the other side of a router; and the router itself.
+        for (ip in listOf("10.0.0.5", "10.3.2.1", "172.17.0.2", "172.31.255.1", "192.168.2.50", "192.168.0.50", "192.168.1.1")) assertNull(ip, home(ip))
+        val wide = net.copy(address = InetAddress.getByName("10.20.0.7"), gateway = "10.20.0.1", prefix = 16)
+        assertTrue(PhoneNetwork.neighbour(wide, InetAddress.getByName("10.20.200.9"))); assertFalse(PhoneNetwork.neighbour(wide, InetAddress.getByName("10.21.0.9")))
+        val public = net.copy(address = InetAddress.getByName("203.0.113.20"), gateway = "203.0.113.1")
+        assertFalse(PhoneNetwork.neighbour(public, InetAddress.getByName("203.0.113.50")))
         for (ip in listOf("8.8.8.8", "172.32.0.1", "100.64.1.1", "169.254.1.1", "127.0.0.1", "2001:db8::1", "fe80::1", "fd00::1", "::1")) assertNull(ip, home(ip))
         for (h in listOf("X-Forwarded-For", "Forwarded", "X-Real-IP", "CF-Connecting-IP", "Via", "X-Forwarded-Host")) assertNull(h, home("192.168.1.50") { if (it == h) "1.2.3.4" else null })
     }
@@ -423,7 +617,7 @@ class PhoneDoorTest {
         assertFalse("still there while nothing changes", closed(HOME, d.port))
         now += 600_000; d.door.tick()
         assertTrue("after a sleep it is asked again", closed(HOME, d.port))
-        val again = PhoneDoor(d.web, PhoneAccess(d.dir, { now }), 1, look, { now }, watching = false).also { it.begin() }
+        val again = PhoneDoor(d.web, PhoneAccess(d.dir, { now }), 1, look, { now }, watching = false, links = d.web.phoneLinks(d.dir)).also { it.begin() }
         assertTrue("and after a restart", again.homeAddresses().isEmpty())
     }
 
@@ -466,13 +660,21 @@ class PhoneDoorTest {
         assertNull(d.away("GET", "/", r.cookie, extra = mapOf("X-Forwarded-Proto" to "http")))
         assertNull(ask("127.0.0.1", d.port, "GET", "/phone/in", mapOf("Host" to TS)))
         assertEquals(403, d.away("POST", "/settings", r.cookie, "action=theme&theme=dark", mapOf("Origin" to "http://$TS"))!!.status)
+        // An address written before Tailscale's, or in a header of its own, is somebody else's word.
+        for (two in listOf("100.101.102.103, 203.0.113.7", "203.0.113.7, 100.101.102.103", "100.1.1.1,100.2.2.2", "100.101.102.103\r\nX-Forwarded-For: 203.0.113.7", "", "localhost")) assertNull(two, d.away("GET", "/", r.cookie, extra = mapOf("X-Forwarded-For" to two)))
         // One side's session is nothing on the other.
         val home = d.pair()
         assertEquals(303, d.away("GET", "/", "__Host-" + home)!!.status)
+        assertEquals(303, d.away("GET", "/", home)!!.status)
         assertEquals(303, d.phone("GET", "/", r.cookie!!.removePrefix("__Host-"))!!.status)
+        assertEquals(303, d.phone("GET", "/", r.cookie)!!.status)
+        // A home-screen code of one side is nothing on the other either.
+        val hand = d.phone("POST", "/phone/pair", body = "c=${d.access.newCode().long}")!!.location.substringAfter("k=")
+        assertNull(d.away("POST", "/phone/home", body = "k=$hand")!!.cookie)
+        assertNotNull("and is not spent by trying", d.phone("POST", "/phone/home", body = "k=$hand")!!.cookie)
         // The tries are counted for the phone, not for Tailscale's own address.
         repeat(LoginLimit.FREE) { d.away("POST", "/phone/in", body = "typed=guess-$it") }
-        assertTrue(d.away("POST", "/phone/in", body = "typed=$PASSWORD")!!.location.endsWith("e=wait"))
+        assertTrue(d.away("POST", "/phone/in", body = "typed=$PASSWORD")!!.location.contains("e=wait"))
         assertNotNull(d.away("POST", "/phone/in", body = "typed=$PASSWORD", extra = mapOf("X-Forwarded-For" to "100.101.1.9"))!!.cookie)
         d.door.setAway(false, null)
         assertTrue(closed("127.0.0.1", d.port)); assertFalse(closed(HOME, d.port))

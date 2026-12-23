@@ -20,7 +20,9 @@ internal class PhoneDoor(
     /** False in the tests, which turn the watch by hand ([tick]). */
     private val watching: Boolean = true,
     /** Who may knock on the home address; the tests, which have no home network, knock from loopback. */
-    private val neighbour: (InetAddress) -> Boolean = PhoneNetwork::privateV4,
+    private val neighbour: (HomeNet, InetAddress) -> Boolean = PhoneNetwork::neighbour,
+    /** How long a phone may keep a thread waiting (PagesServer.kt). */
+    private val limits: PagesLimits = PagesLimits(),
     /** The links phones send, held to the internet (PhoneLinks.kt). */
     val links: PhoneLinks,
 ) {
@@ -56,6 +58,12 @@ internal class PhoneDoor(
         startWatch()
         return null
     }
+
+    /** A look at the network when the last one is old. Of many requests waiting for it, one looks. */
+    @Synchronized private fun freshLook() { if (clock() - lookedAt > STALE_MS) tick(full = true) }
+
+    /** When a request last came in the router's own name, or through a proxy: refused, and said on the page. */
+    @Volatile var strangeAt = 0L; private set
 
     @Synchronized fun turnOff() { access.turnOff(); forNow = emptySet(); reconcile() }
 
@@ -100,12 +108,12 @@ internal class PhoneDoor(
         }, "phone-door").apply { isDaemon = true; start() }
     }
 
-    /** One turn of the watch: the addresses each time; the router when they changed, after a sleep, and every minute. */
+    /** One turn of the watch: the addresses each time; the router when they changed, after a sleep, and every few minutes. */
     @Synchronized fun tick(full: Boolean = false) {
         val now = clock()
         val gap = turnedAt != 0L && (now - turnedAt > GAP_MS || now < turnedAt)
         turnedAt = now
-        if (full || gap || now - lookedAt > LOOK_MS || look.signature() != seenSignature) fullLook(gap)
+        if (full || gap || now - lookedAt > (if (silent > 0) SILENT_MS else LOOK_MS) || look.signature() != seenSignature) fullLook(gap)
         reconcile()
     }
 
@@ -132,18 +140,17 @@ internal class PhoneDoor(
         }
         for (gone in open.keys - want.keys) open.remove(gone)?.let { o ->
             o.server.stop(0); o.pool.shutdownNow()
-            log("use from your phone: closed ${gone.address.hostAddress}:${gone.port}")
+            log("use from your phone: closed ${where(gone)}, port ${gone.port}")
         }
         var problem: String? = null
         for ((address, side) in want) if (address !in open) {
             try {
-                val server = HttpServer.create(address, 0)
-                val pool = pagesExecutor(8)
-                server.executor = pool
-                server.createContext("/") { ex -> answer(ex, side, address) }
+                // Few threads and a short queue: this is for the phones of one home, and past that connections are closed.
+                val pool = PagesPool(16, waiting = 32, limits = limits)
+                val server = PagesPool.server(address, pool) { ex -> answer(ex, side, address) }
                 server.start()
                 open[address] = Open(server, pool)
-                log("use from your phone: open on ${address.address.hostAddress}:${address.port}")
+                log("use from your phone: open ${where(address)}, port ${address.port}")
             } catch (e: BindException) {
                 problem = "Port ${access.port} is used by another program on this computer: phones cannot reach Trackhop until it is closed. Trackhop tries again every few seconds."
             } catch (e: Exception) {
@@ -153,6 +160,8 @@ internal class PhoneDoor(
         if (problem != null && problem != trouble) log("use from your phone: $problem")
         trouble = problem
     }
+
+    private fun where(a: InetSocketAddress) = if (a.address.isLoopbackAddress) "for Tailscale" else "at home"
 
     /** The port it will most likely use, for the page to name before it is on. */
     val nextPort: Int get() = access.port.takeIf { it != 0 } ?: firstPort
@@ -170,10 +179,7 @@ internal class PhoneDoor(
     private fun answer(ex: HttpExchange, side: PhoneAccess.Side, at: InetSocketAddress) {
         try {
             // Nobody is answered on an old look at the network: a laptop just woken may be in a café.
-            if (side == PhoneAccess.Side.HOME && clock() - lookedAt > STALE_MS) {
-                tick(full = true)
-                if (!isOpen(at.address)) return
-            }
+            if (side == PhoneAccess.Side.HOME) { freshLook(); if (!isOpen(at.address)) return }
             gate(ex, side, at)
         } catch (e: Throwable) {
             log("${ex.requestMethod} ${ex.requestURI.path} from a phone: ${e.javaClass.simpleName}: ${e.message}")
@@ -185,13 +191,27 @@ internal class PhoneDoor(
 
     private fun gate(ex: HttpExchange, side: PhoneAccess.Side, at: InetSocketAddress) {
         val head = ex.requestHeaders
-        val from = PhoneGate.from(side, ex.remoteAddress?.address, head::getFirst, neighbour) ?: return
-        val host = PhoneGate.host(side, head::getFirst, "${at.address.hostAddress}:${at.port}", localName()?.let { "$it:${at.port}" }, access.awayName)
+        val peer = ex.remoteAddress?.address
+        val net = nets.firstOrNull { it.net.address == at.address }?.net
+        // A header sent twice is read as both its values, so it is never one of ours.
+        val header = { name: String -> head[name]?.joinToString(", ") }
+        val from = PhoneGate.from(side, peer, header) { a -> net != null && neighbour(net, a) }
+        if (from == null) {
+            val near = side == PhoneAccess.Side.HOME && net != null && peer != null && (neighbour(net, peer) || peer.hostAddress == net.gateway)
+            if (near) {
+                if (clock() - strangeAt > 3_600_000L) log("use from your phone: refused a request that came through the router or a proxy")
+                strangeAt = clock()
+            }
+            // A neighbour behind a proxy of theirs gets a word; everybody else a closed connection.
+            if (near && neighbour(net!!, peer!!)) web.send(ex, 403, "This address answers the phones of the home network directly, not through a proxy.", "text/plain")
+            return
+        }
+        val host = PhoneGate.host(side, header, "${at.address.hostAddress}:${at.port}", localName()?.let { "$it:${at.port}" }, access.awayName)
             ?: return web.send(ex, 403, "Unknown host", "text/plain")
         val method = ex.requestMethod.uppercase()
         if (method != "GET" && method != "POST") return web.send(ex, 405, "Not allowed", "text/plain")
         val origin = (if (side == PhoneAccess.Side.AWAY) "https://" else "http://") + host
-        if (!PhoneGate.sameSite(method, origin, head::getFirst)) return web.send(ex, 403, "Cross-site request refused", "text/plain")
+        if (!PhoneGate.sameSite(method, origin, header)) return web.send(ex, 403, "Cross-site request refused", "text/plain")
         ex.responseHeaders.set("Content-Security-Policy", "frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'")
         ex.responseHeaders.set("X-Content-Type-Options", "nosniff")
 
@@ -212,9 +232,12 @@ internal class PhoneDoor(
 
     companion object {
         const val TURN_MS = 5_000L
-        const val LOOK_MS = 60_000L
+        /** The router asked again (on Windows and macOS two small programs run); a phone's request asks sooner, [STALE_MS]. */
+        const val LOOK_MS = 5 * 60_000L
         const val GAP_MS = 40_000L
         const val STALE_MS = 90_000L
+        /** While the router does not answer, asked more often: [SILENT_LOOKS] of these and the network is no longer taken for home. */
+        private const val SILENT_MS = 60_000L
         private const val SILENT_LOOKS = 5
         /** Who asks for the icons and the manifest before signing in: they are everybody's (Pwa.kt). */
         private val NOBODY = PhoneAccess.Phone("", "", PhoneAccess.Side.HOME, 0, 0, "", 0, emptyList())
@@ -227,10 +250,10 @@ internal object PhoneGate {
     private val FORWARDED = listOf("X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "X-Real-IP", "Forwarded", "Via", "CF-Connecting-IP", "Tailscale-User-Login", "Tailscale-Funnel-Request")
 
     /**
-     * Who asks, or null when nobody the door talks to. At home: a private IPv4 address, straight to us.
+     * Who asks, or null when nobody the door talks to. At home: a [neighbour], straight to us.
      * Away: Tailscale on this very computer, for a device of the tailnet, never for Funnel's internet.
      */
-    fun from(side: PhoneAccess.Side, peer: InetAddress?, header: (String) -> String?, neighbour: (InetAddress) -> Boolean = PhoneNetwork::privateV4): String? = when (side) {
+    fun from(side: PhoneAccess.Side, peer: InetAddress?, header: (String) -> String?, neighbour: (InetAddress) -> Boolean): String? = when (side) {
         PhoneAccess.Side.HOME -> peer?.takeIf { neighbour(it) && FORWARDED.none { h -> header(h) != null } }?.hostAddress
         PhoneAccess.Side.AWAY -> peer?.takeIf { it.isLoopbackAddress && header("Tailscale-Funnel-Request") == null && header("X-Forwarded-Proto") == "https" }
             ?.let { Tailnet.address(header("X-Forwarded-For"))?.hostAddress }

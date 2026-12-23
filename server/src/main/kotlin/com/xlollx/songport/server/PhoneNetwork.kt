@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit
  * One address of this computer on a network with a router. [gatewayMac] is the router's own hardware
  * address, what tells a home from a café that hands out the same 192.168.1.x; null where it cannot be read.
  */
-internal data class HomeNet(val card: String, val address: InetAddress, val gateway: String, val gatewayMac: String?) {
+internal data class HomeNet(val card: String, val address: InetAddress, val gateway: String, val gatewayMac: String?, val prefix: Int = 24) {
     val ip: String get() = address.hostAddress
     /** This address on this card with this router, whoever the router really is. */
     val signature: String get() = "$card|$ip|$gateway"
@@ -65,12 +65,19 @@ internal object PhoneNetwork : NetworkLook {
         val gateways = gateways()
         return mine.mapNotNull { o ->
             val gw = gateways.firstOrNull { it != o.address.hostAddress && sameSubnet(o.address, it, o.prefix) } ?: return@mapNotNull null
-            HomeNet(o.card, o.address, gw, macOf(gw))
+            HomeNet(o.card, o.address, gw, macOf(gw), o.prefix)
         }
     }
 
     /** 10/8, 172.16/12 and 192.168/16: what a home's router hands out. Not 100.64/10, not link-local, not loopback. */
     fun privateV4(a: InetAddress?): Boolean = a is Inet4Address && a.isSiteLocalAddress
+
+    /**
+     * A device of [net] itself: an address of its own numbers. Not any private address (a container or a
+     * virtual machine of this computer, a VPN, a second router's side), and not the router: what comes in
+     * its name was passed on by it, from who knows where.
+     */
+    fun neighbour(net: HomeNet, peer: InetAddress): Boolean = privateV4(peer) && peer.hostAddress != net.gateway && sameSubnet(net.address, peer.hostAddress, net.prefix)
 
     fun sameSubnet(own: InetAddress, other: String, prefix: Int): Boolean {
         if (prefix !in 1..32) return false

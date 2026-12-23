@@ -38,7 +38,7 @@ class ServerHardeningTest {
     }
 
     @Test fun thePagesHaveMoreThanEightThreadsAndIdleOnesEnd() {
-        val pool = pagesExecutor(32) as java.util.concurrent.ThreadPoolExecutor
+        val pool = PagesPool(32)
         assertEquals(32, pool.maximumPoolSize)
         assertTrue(pool.allowsCoreThreadTimeOut())
         pool.shutdown()

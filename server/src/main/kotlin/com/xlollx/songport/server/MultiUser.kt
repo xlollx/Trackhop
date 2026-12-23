@@ -637,9 +637,7 @@ $pending$rows
             val hub = MultiUser(config, env, admin, users, Sessions(File(config.dataDir, "sessions.json"), adminName), Invites(File(config.dataDir, "invites.json")), adminName)
             others = admin.env.dataDir to { users.names().isNotEmpty() }
             hub.users.names().forEach { hub.startEngine(it) }
-            val server = HttpServer.create(InetSocketAddress(config.port), 0)
-            server.executor = pagesExecutor(64)
-            server.createContext("/", hub.handler)
+            val server = PagesPool.server(InetSocketAddress(config.port), PagesPool(64), hub.handler)
             server.start()
             admin.started(false, config.port)
             hub.log("several people on this server: $adminName and ${hub.users.names().size} more; listening on port ${server.address.port}, reachable as ${config.baseUrl}")

@@ -121,6 +121,30 @@ internal class LoginLimit(private val clock: () -> Long = System::currentTimeMil
         }
     }
 
+    /**
+     * A try, counted before it is looked at: 0 when [password] may be compared now, else how long to wait.
+     * Asked and counted in one step, so tries sent together do not all pass before the first is counted.
+     * The right one is taken back by [succeeded]. For a comparison that takes no time, [checked].
+     */
+    @Synchronized fun attempt(client: String, account: String, password: String, accountExists: Boolean = true): Long {
+        waitMs(client, account).takeIf { it > 0 }?.let { return it }
+        failed(client, account, password, accountExists)
+        return 0
+    }
+
+    /** [succeeded] for a password that went through [attempt]: it was no wrong try for the account either. */
+    @Synchronized fun succeeded(client: String, account: String, password: String) {
+        val guess = digest(password)
+        accounts[name(account)]?.let { e -> synchronized(e) { if (e.tried.remove(guess)) e.count-- } }
+        succeeded(client, account)
+    }
+
+    /** A try whose comparison, [right], takes no time: null while it has to wait, else what [right] said, counted. One at a time. */
+    @Synchronized fun checked(client: String, account: String, password: String, right: () -> Boolean): Boolean? {
+        if (waitMs(client, account) > 0) return null
+        return right().also { if (it) succeeded(client, account) else failed(client, account, password) }
+    }
+
     /** The right password: that client's count starts again, and it skips the account's wait from now on. */
     fun succeeded(client: String, account: String) {
         val now = clock()
