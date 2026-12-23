@@ -228,6 +228,21 @@ class NwayCopyTest {
         assertEquals((1..5).toList(), songs(a)); assertEquals(emptyList<String>(), a.writes)
     }
 
+    /** Handed over, only a server that just reads it may take a playlist nobody here can write to. */
+    @Test fun whichPlaylistMustOnlyBeRead() {
+        copies()
+        fun must() = runBlocking { NwayEdit.mustOnlyBeRead(env, group()) }
+        assertEquals("the user's own", false, must())
+        a.listsFail = true
+        assertEquals("nobody said whose", true, must())
+        a.listsFail = false; a.followed += "mix"
+        assertEquals(true, must())
+        a.followed.clear(); a.writable = false
+        assertEquals(true, must())
+        env.store.update { d -> d.copy(groups = d.groups.map { it.copy(copyOnly = false) }) }
+        assertEquals("one of before: as it was", false, must())
+    }
+
     @Test fun someoneElsesPlaylistLeavesWhenAnotherGives() {
         a.followed += "mix"
         copies()
