@@ -62,7 +62,8 @@ class OpeningFlowTest : FlowTest() {
         launch(tabIntent(MainActivity.TAB_SETTINGS))
         onlyTheOpening()
         // A link shared from a music app while the first screen waits.
-        instr.runOnMainSync { main().startActivity(shareIntent("https://www.deezer.com/en/playlist/${FakeWorld.PUBLIC_DEEZER}").setFlags(0)) }
+        val open = main()
+        instr.runOnMainSync { open.startActivity(shareIntent("https://www.deezer.com/en/playlist/${FakeWorld.PUBLIC_DEEZER}").setFlags(0)) }
         Thread.sleep(1_000)
         onlyTheOpening()
         disk.countDown()
