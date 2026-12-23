@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_note_yandex">只读，作为来源：你的歌单、收藏的歌单和喜欢的歌曲。非官方：Yandex 没有面向其他应用的公开接口。需要你自己的令牌，并且只能在提供 Yandex Music 的国家使用：俄罗斯、白俄罗斯和哈萨克斯坦。</string>
+    <string name="experimental_note_yandex">实验性连接器：Yandex 没有公开它所用接口的文档，也还没有用真实账号测试过。它只读取，因此 Yandex 上不会有任何改动。请先用一个小歌单试一试，并告诉我们结果。</string>
+    <string name="login_yandex_token">Yandex Music 令牌</string>
+    <string name="login_hint_yandex">粘贴你已有的 Yandex Music 令牌。Trackhop 无法替你获取。令牌可以打开你的账号，切勿分享；它只保存在此设备或服务器上，只会发送到 api.music.yandex.net。目前使用的令牌属于 Yandex 自己的应用，Yandex 可能会反对：用另一个账号更安全。Trackhop 只读取。</string>
+    <string name="yandex_not_a_token">这不是令牌。请只粘贴令牌，不要粘贴网址。</string>
+    <string name="yandex_token_refused">Yandex Music 不接受此令牌：令牌错误或已过期。请粘贴新的令牌。</string>
+    <string name="yandex_country">Yandex Music 在这个国家没有响应。它只能在俄罗斯、白俄罗斯和哈萨克斯坦使用。</string>
+    <string name="yandex_playlist_gone">此歌单在 Yandex Music 上已不可用。</string>
+    <string name="yandex_check">Yandex 想确认你不是机器人。请在浏览器中打开 music.yandex.ru，通过验证后重试。</string>
+    <string name="yandex_unexpected">Yandex Music 返回了 Trackhop 无法理解的内容。没有做任何更改。</string>
+    <string name="yandex_incomplete">Yandex Music 只返回了 %2$d 首歌曲中的 %1$d 首，因此没有使用此列表。请稍后重试。</string>
+    <string name="yandex_too_long">此列表有 %1$d 首歌曲，超过了 Trackhop 从 Yandex Music 读取的上限 %2$d 首。</string>
+    <string name="yandex_busy">Yandex Music 要求放慢速度：请过几分钟再试</string>
+</resources>

@@ -129,12 +129,12 @@ android {
     sourceSets {
         fdroid {
             java.srcDirs += ['src/full/java', 'src/nomlkit/java', 'src/noselfupdate/java']
-            res.srcDirs += ['src/full/res']
+            res.srcDirs += ['src/full/res', '../yandex/src/texts']
             manifest.srcFile 'src/full/AndroidManifest.xml'
         }
         full {
             java.srcDirs += ['src/mlkit/java', 'src/selfupdate/java']
-            res.srcDirs += ['src/selfupdate/res']
+            res.srcDirs += ['src/selfupdate/res', '../yandex/src/texts']
         }
         // A flavor has one manifest (fdroid shares full's): the permissions come with the full variants'.
         fullDebug { manifest.srcFile 'src/selfupdate/AndroidManifest.xml' }
@@ -298,6 +298,9 @@ dependencies {
     // the app. The Play build does not include them and uses the separate Bridge app when installed.
     fullImplementation project(':bridge')
     fdroidImplementation project(':bridge')
+    // A read-only connector in a module of its own: like :bridge, never in the store builds.
+    fullImplementation project(':yandex')
+    fdroidImplementation project(':yandex')
 
     testImplementation 'junit:junit:4.13.2'
 

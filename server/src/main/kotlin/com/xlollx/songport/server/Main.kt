@@ -60,6 +60,13 @@ fun installServerConnectors(officialOnly: Boolean = false) {
     installServerConnectorsOnly(officialOnly)
 }
 
+/**
+ * The connectors of the modules on the class path ([com.xlollx.songport.providers.ConnectorModule]),
+ * unofficial all of them. The Microsoft Store's package has no such module (packaging/msix/build.ps1).
+ */
+private fun moduleConnectors(): List<Factory> =
+    com.xlollx.songport.providers.ConnectorModule::class.java.let { java.util.ServiceLoader.load(it, it.classLoader) }.flatMap { it.factories }
+
 private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.install(
     listOfNotNull(
         Factory(SpotifyProvider.SERVICE) { SpotifyProvider(it) },
@@ -99,7 +106,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(KkboxProvider.SERVICE) { KkboxProvider(it) },
         // A radio station, one connector per station (2.2): titles the station sends, so on every build.
         Factory(com.xlollx.songport.sync.RadioConnectors.SERVICE) { com.xlollx.songport.providers.RadioProvider(it) },
-    ),
+    ) + (if (officialOnly) emptyList() else moduleConnectors()),
     singletons = listOfNotNull(
         LocalFilesProvider,
         // Apple Music's and Deezer's public charts: official feeds, so on every build.

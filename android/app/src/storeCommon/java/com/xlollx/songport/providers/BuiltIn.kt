@@ -11,6 +11,9 @@ import android.os.Bundle
 object BuiltIn {
     const val available = false
 
+    /** Connectors in a Gradle module of their own ([ConnectorModule]): none is in this build. */
+    fun ownConnectors(): List<Providers.Factory> = emptyList()
+
     @Suppress("UNUSED_PARAMETER")
     fun call(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle =
         throw IllegalStateException("no built-in connectors in this build")

@@ -1050,7 +1050,7 @@ $removals"""
         // The app's note for File points to its own screens ("Save as file", Tools): here the list below says it.
         else if (p !is LocalFilesProvider) {
             body.append("""<div class="card"><p>${h(env.text(p.noteName))}</p>""")
-            if (p.experimental) body.append("""<p><span class="badge">experimental</span></p><p class="muted">${h(env.text("experimental_note"))}</p>""")
+            if (p.experimental) body.append("""<p><span class="badge">experimental</span></p><p class="muted">${h(env.text(p.experimentalNoteName))}</p>""")
             else if (p.beta) body.append("""<p><span class="badge">preview</span></p>""")
             body.append("</div>")
             if (p is com.xlollx.songport.providers.CloneHeroProvider) { if (env.may(Permissions.FOLDERS)) body.append(cloneHeroFolderCard(p)) }

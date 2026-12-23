@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_note_yandex">읽기 전용 소스입니다. 내 플레이리스트, 저장한 플레이리스트, 좋아하는 곡을 읽습니다. 비공식: Yandex에는 다른 앱을 위한 공개 인터페이스가 없습니다. 본인의 토큰이 있어야 하며 Yandex Music이 서비스되는 러시아, 벨라루스, 카자흐스탄에서만 작동합니다.</string>
+    <string name="experimental_note_yandex">실험적 커넥터입니다. Yandex는 여기서 쓰는 인터페이스를 문서화하지 않으며, 아직 실제 계정으로 시험하지 않았습니다. 읽기만 하므로 Yandex에서 바뀌는 것은 없습니다. 먼저 작은 플레이리스트로 시험해 보고 결과를 알려 주세요.</string>
+    <string name="login_yandex_token">Yandex Music 토큰</string>
+    <string name="login_hint_yandex">이미 가지고 있는 Yandex Music 토큰을 붙여넣으세요. Trackhop이 대신 받아 줄 수는 없습니다. 토큰으로 계정을 열 수 있으니 누구와도 공유하지 마세요. 토큰은 이 기기나 서버에만 저장되고 api.music.yandex.net으로만 전송됩니다. 지금 쓰이는 토큰은 Yandex 자체 앱의 것이어서 Yandex가 문제 삼을 수 있으니 보조 계정이 더 안전합니다. Trackhop은 읽기만 합니다.</string>
+    <string name="yandex_not_a_token">토큰이 아닙니다. 웹 주소가 아니라 토큰만 붙여넣으세요.</string>
+    <string name="yandex_token_refused">Yandex Music이 토큰을 받아들이지 않았습니다. 잘못되었거나 만료되었습니다. 새 토큰을 붙여넣으세요.</string>
+    <string name="yandex_country">Yandex Music은 이 나라에서 응답하지 않습니다. 러시아, 벨라루스, 카자흐스탄에서만 작동합니다.</string>
+    <string name="yandex_playlist_gone">이 플레이리스트는 더 이상 Yandex Music에서 이용할 수 없습니다.</string>
+    <string name="yandex_check">Yandex가 로봇이 아닌지 확인하려고 합니다. 브라우저에서 music.yandex.ru를 열어 확인을 마친 뒤 다시 시도하세요.</string>
+    <string name="yandex_unexpected">Trackhop이 이해할 수 없는 응답을 Yandex Music이 보냈습니다. 바뀐 것은 없습니다.</string>
+    <string name="yandex_incomplete">Yandex Music이 %2$d곡 중 %1$d곡만 보내서 이 목록을 사용하지 않았습니다. 나중에 다시 시도하세요.</string>
+    <string name="yandex_too_long">이 목록에는 %1$d곡이 있습니다. Trackhop이 Yandex Music에서 읽는 %2$d곡보다 많습니다.</string>
+    <string name="yandex_busy">Yandex Music이 속도를 늦춰 달라고 합니다. 몇 분 후 다시 시도하세요</string>
+</resources>

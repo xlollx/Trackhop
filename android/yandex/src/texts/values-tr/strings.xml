@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_note_yandex">Salt okunur, kaynak olarak: çalma listelerin, kaydettiklerin ve beğendiğin şarkılar. Resmî değil: Yandex\'in başka uygulamalar için açık bir arayüzü yok. Yalnızca kendi jetonunla ve yalnızca Yandex Music\'in olduğu yerlerde çalışır: Rusya, Belarus ve Kazakistan.</string>
+    <string name="experimental_note_yandex">Deneysel bağlayıcı: Yandex kullandığı arayüzü belgelemiyor ve henüz gerçek bir hesapla denenmedi. Yalnızca okur, bu yüzden Yandex\'te hiçbir şey değişemez. Önce küçük bir listede dene ve ne olduğunu bildir.</string>
+    <string name="login_yandex_token">Yandex Music jetonu</string>
+    <string name="login_hint_yandex">Elinde zaten olan bir Yandex Music jetonunu yapıştır. Trackhop senin için jeton alamaz. Jeton hesabını açar, bu yüzden kimseyle paylaşma; bu cihazda ya da sunucuda kalır ve yalnızca api.music.yandex.net adresine gider. Bugün kullanılan jetonlar Yandex\'in kendi uygulamasına aittir ve Yandex buna karşı çıkabilir: ikinci bir hesap daha güvenlidir. Trackhop yalnızca okur.</string>
+    <string name="yandex_not_a_token">Bu bir jeton değil. Web adresi değil, yalnızca jetonu yapıştır.</string>
+    <string name="yandex_token_refused">Yandex Music jetonu kabul etmedi: yanlış ya da süresi dolmuş. Yeni bir tane yapıştır.</string>
+    <string name="yandex_country">Yandex Music bu ülkeden yanıt vermiyor. Yalnızca Rusya, Belarus ve Kazakistan\'da çalışır.</string>
+    <string name="yandex_playlist_gone">Bu çalma listesi artık Yandex Music\'te yok.</string>
+    <string name="yandex_check">Yandex robot olmadığını doğrulamak istiyor. Tarayıcıda music.yandex.ru adresini aç, doğrulamayı geç ve yeniden dene.</string>
+    <string name="yandex_unexpected">Yandex Music, Trackhop\'un anlamadığı bir yanıt verdi. Hiçbir şey değiştirilmedi.</string>
+    <string name="yandex_incomplete">Yandex Music %2$d şarkıdan yalnızca %1$d tanesini verdi, bu yüzden liste kullanılmadı. Daha sonra yeniden dene.</string>
+    <string name="yandex_too_long">Bu listede %1$d şarkı var: Trackhop\'un Yandex Music\'ten okuduğu %2$d sınırından fazla.</string>
+    <string name="yandex_busy">Yandex Music yavaşlamamızı istiyor: birkaç dakika sonra yeniden dene</string>
+</resources>

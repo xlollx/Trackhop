@@ -20,6 +20,9 @@ import com.xlollx.songport.ytmbridge.pending
 object BuiltIn {
     const val available = true
 
+    /** Connectors in a Gradle module of their own ([ConnectorModule]), which only this build depends on. */
+    fun ownConnectors(): List<Providers.Factory> = com.xlollx.songport.yandex.YandexModule().factories
+
     /** The web connectors' own HTTP clients join the app's connections log. */
     fun onAppStart(ctx: Context, interceptor: okhttp3.Interceptor) {
         val app = ctx.applicationContext

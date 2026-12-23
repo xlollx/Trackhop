@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_note_yandex">読み取り専用のソースです。自分のプレイリスト、保存したプレイリスト、お気に入りの曲を読みます。非公式: Yandex には他のアプリ向けの公開インターフェースがありません。自分のトークンが必要で、Yandex Music が使えるロシア、ベラルーシ、カザフスタンでのみ動作します。</string>
+    <string name="experimental_note_yandex">試験的なコネクタです。使っているインターフェースを Yandex は公開しておらず、実際のアカウントではまだ試していません。読み取るだけなので、Yandex 側は何も変わりません。まず小さなプレイリストで試し、結果を知らせてください。</string>
+    <string name="login_yandex_token">Yandex Music のトークン</string>
+    <string name="login_hint_yandex">すでに持っている Yandex Music のトークンを貼り付けてください。Trackhop が代わりに取得することはできません。トークンがあればアカウントを開けるので、誰にも渡さないでください。この端末またはサーバーに保存され、送信先は api.music.yandex.net だけです。現在使われているトークンは Yandex 自身のアプリのもので、Yandex が問題にする可能性があります。別のアカウントを使うほうが安全です。Trackhop は読み取るだけです。</string>
+    <string name="yandex_not_a_token">これはトークンではありません。ウェブアドレスではなく、トークンだけを貼り付けてください。</string>
+    <string name="yandex_token_refused">Yandex Music がトークンを受け付けませんでした。間違っているか、期限切れです。新しいものを貼り付けてください。</string>
+    <string name="yandex_country">Yandex Music はこの国からは応答しません。ロシア、ベラルーシ、カザフスタンでのみ使えます。</string>
+    <string name="yandex_playlist_gone">このプレイリストは Yandex Music でもう利用できません。</string>
+    <string name="yandex_check">Yandex がロボットでないことの確認を求めています。ブラウザで music.yandex.ru を開いて確認を済ませ、もう一度お試しください。</string>
+    <string name="yandex_unexpected">Yandex Music の応答を Trackhop は理解できませんでした。何も変更していません。</string>
+    <string name="yandex_incomplete">Yandex Music は %2$d 曲のうち %1$d 曲しか返さなかったため、このリストは使いませんでした。後でもう一度お試しください。</string>
+    <string name="yandex_too_long">このリストは %1$d 曲あります。Trackhop が Yandex Music から読める %2$d 曲を超えています。</string>
+    <string name="yandex_busy">Yandex Music から間隔を空けるよう求められました。数分後にもう一度お試しください</string>
+</resources>

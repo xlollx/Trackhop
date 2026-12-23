@@ -7,7 +7,7 @@ import java.text.Normalizer
  * at home, and how the chooser (app and server) orders, filters and searches them. Pure logic, no UI.
  *
  * To put a service in a category, either add a line to [INFO] or override [MusicProvider.category]
- * (and [MusicProvider.aliases]) in the provider: a game connector is `override val category get() =
+ * (and [MusicProvider.aliases], or all of it with [MusicProvider.catalogInfo]) in the provider: a game connector is `override val category get() =
  * ServiceCatalog.Category.GAMES` and nothing else. A category with no member is not offered.
  */
 object ServiceCatalog {
@@ -124,11 +124,11 @@ object ServiceCatalog {
     class Family(val name: String, val members: List<MusicProvider>) {
         val lead: MusicProvider get() = members.first()
         val category: Category get() = lead.category
-        val area: Area? get() = members.firstNotNullOfOrNull { info(it.serviceId).area }
+        val area: Area? get() = members.firstNotNullOfOrNull { it.catalogInfo.area }
         val aliases: List<String> get() = members.flatMap { it.aliases }.distinct()
-        val countries: Set<String> get() = members.flatMapTo(HashSet()) { info(it.serviceId).countries }
-        val languages: Set<String> get() = members.flatMapTo(HashSet()) { info(it.serviceId).languages }
-        val tag: String? get() = members.firstNotNullOfOrNull { info(it.serviceId).tag }
+        val countries: Set<String> get() = members.flatMapTo(HashSet()) { it.catalogInfo.countries }
+        val languages: Set<String> get() = members.flatMapTo(HashSet()) { it.catalogInfo.languages }
+        val tag: String? get() = members.firstNotNullOfOrNull { it.catalogInfo.tag }
     }
 
     /** The services, one row per family, in the order given (the build's display order). */

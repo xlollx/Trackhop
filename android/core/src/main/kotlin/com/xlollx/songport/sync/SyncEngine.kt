@@ -137,7 +137,7 @@ internal var goneLookupsPerRun = 30
  * entries the connector never lists (YouTube's private and deleted videos, Spotify's local files):
  * a gap of a couple of tracks, or 2%, is a normal playlist, not a page left out.
  */
-internal fun answeredShort(declared: Int, listed: Int): Boolean = declared - listed > maxOf(2, declared / 50)
+fun answeredShort(declared: Int, listed: Int): Boolean = declared - listed > maxOf(2, declared / 50)
 /** Above this many tracks the order step is skipped: too many single moves for one run. */
 private const val MAX_REORDER = 1500
 /** Hosts of the short links music apps put in their share text. */

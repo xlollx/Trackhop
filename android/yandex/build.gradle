@@ -1,0 +1,42 @@
+// Yandex Music, read only, in a module of its own: only the builds that carry unofficial connectors
+// depend on it (the app's full and fdroid builds, the server and Desktop). The store builds never do, so
+// nothing of it, not even the name, is inside them; packaging/msix/build.ps1 takes its jar out of
+// the Microsoft Store's package. Nothing here may import android.* or androidx.*.
+plugins {
+    id 'org.jetbrains.kotlin.jvm'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+// The texts (src/texts, 12 languages) are Android resources of the app's full and fdroid builds. The
+// server has no Android resources: there they go in the jar, with the entry the server finds it by.
+if (rootProject.name == 'songport-server') {
+    sourceSets.main.resources.srcDir('src/server/resources')
+    tasks.named('processResources') {
+        from('src/texts') { into 'connector-texts' }
+    }
+}
+
+dependencies {
+    implementation project(':core')
+    testImplementation 'junit:junit:4.13.2'
+}
+
+test {
+    testLogging {
+        events "failed"
+        exceptionFormat "full"
+        showExceptions true
+        showCauses true
+        showStackTraces false
+    }
+}

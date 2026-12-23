@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_note_yandex">Tylko odczyt, jako źródło: Twoje playlisty, zapisane playlisty i polubione utwory. Nieoficjalne: Yandex nie ma publicznego interfejsu dla innych aplikacji. Działa tylko z Twoim własnym tokenem i tylko tam, gdzie działa Yandex Music: w Rosji, Białorusi i Kazachstanie.</string>
+    <string name="experimental_note_yandex">Złącze eksperymentalne: Yandex nie dokumentuje interfejsu, z którego ono korzysta, i nie wypróbowano go jeszcze na prawdziwym koncie. Tylko czyta, więc w Yandex nic się nie zmieni. Wypróbuj je najpierw na małej playliście i napisz, co się stało.</string>
+    <string name="login_yandex_token">Token Yandex Music</string>
+    <string name="login_hint_yandex">Wklej token Yandex Music, który już masz. Trackhop nie może go dla Ciebie zdobyć. Token otwiera Twoje konto, więc nikomu go nie podawaj; zostaje na tym urządzeniu lub serwerze i trafia tylko do api.music.yandex.net. Używane dziś tokeny należą do aplikacji Yandex i Yandex może mieć zastrzeżenia: bezpieczniejsze jest drugie konto. Trackhop tylko czyta.</string>
+    <string name="yandex_not_a_token">To nie jest token. Wklej sam token, nie adres strony.</string>
+    <string name="yandex_token_refused">Yandex Music nie przyjął tokenu: jest błędny lub wygasł. Wklej nowy.</string>
+    <string name="yandex_country">Yandex Music nie odpowiada z tego kraju. Działa tylko w Rosji, Białorusi i Kazachstanie.</string>
+    <string name="yandex_playlist_gone">Ta playlista nie jest już dostępna w Yandex Music.</string>
+    <string name="yandex_check">Yandex chce sprawdzić, czy nie jesteś robotem. Otwórz music.yandex.ru w przeglądarce, przejdź sprawdzenie i spróbuj ponownie.</string>
+    <string name="yandex_unexpected">Yandex Music dał odpowiedź, której Trackhop nie rozumie. Nic nie zostało zmienione.</string>
+    <string name="yandex_incomplete">Yandex Music podał tylko %1$d z %2$d utworów, więc lista nie została użyta. Spróbuj później.</string>
+    <string name="yandex_too_long">Ta lista ma %1$d utworów: więcej niż %2$d, które Trackhop czyta z Yandex Music.</string>
+    <string name="yandex_busy">Yandex Music prosi o wolniejsze tempo: spróbuj ponownie za kilka minut</string>
+</resources>
