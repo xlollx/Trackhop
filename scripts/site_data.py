@@ -11,7 +11,8 @@ The site's data made from what the repository already holds, so the pages never 
             Trackhop Desktop and Docker's from server/CHANGELOG.md (English), dated by their
             server-v<version> tags. A version without a tag yet is left out until it has one.
   lastmod   the date each page of the site was first and last changed, from git ->
-            docs/_data/lastmod.json ({"guide/x.md": ["created", "modified"]}), read by the sitemap
+            docs/_data/lastmod.json ({"guide/x.md": ["created", "modified"]}; a page's includes and the data
+            they show count), read by the sitemap
             (docs/sitemap.xml) and the guides' structured data (_includes/guide-ld.html). Needs the
             whole history (a shallow clone dates every page to its one commit).
 
@@ -20,6 +21,8 @@ The site's data made from what the repository already holds, so the pages never 
 --check changes nothing and exits 1 when a file is not what the sources give (CI).
 Needs PyYAML (pip install pyyaml) and, for releases, the tags (git fetch --tags).
 """
+import datetime
+import functools
 import json
 import re
 import subprocess
@@ -195,6 +198,26 @@ def pages():
     return sorted(out)
 
 
+# Data the pages read without showing it as their own text: names, links, the supporters' roll.
+QUIET_DATA = {"lastmod", "i18n_pages", "supporters", "bridge_card"}
+
+
+def shown_files(text, include):
+    """What a page shows beside its own file: its includes, and the data they read (docs/_data) in its language."""
+    lang = re.search(r"(?m)^lang:\s*[\"']?(\w+)", text)
+    lang = lang.group(1)[:2] if lang else "en"
+    out = set()
+    for name in re.findall(r"{%-?\s*include\s+([\w./-]+)", text):
+        out.add(f"_includes/{name}")
+        for data, rest in re.findall(r"site\.data\.(\w+)(\.\w+|\[\w+\])?", include(name)):
+            if data in QUIET_DATA:
+                continue
+            part = lang if rest.startswith("[") else rest[1:]
+            # _data/home/<lang>.yml and _data/tools_more/<tool>.yml, or one file: whichever is there.
+            out |= {f"_data/{data}/{part}.yml", f"_data/{data}.yml", f"_data/{data}.json"}
+    return out
+
+
 def lastmod_data():
     """Each page's first and last commit dates (YYYY-MM-DD), following renames for neither: one pass of the log."""
     first, last = {}, {}
@@ -206,13 +229,22 @@ def lastmod_data():
             rel = line[len("docs/"):]
             last.setdefault(rel, date)   # newest first
             first[rel] = date            # ends on the oldest
+    # Written just now and not committed yet (the release notes, a step before this one): changed today.
+    for line in git("status", "--porcelain", "--", "docs/_data").splitlines():
+        last[line[3:].strip('"')[len("docs/"):]] = datetime.date.today().isoformat()
+
+    @functools.cache
+    def include(name):
+        f = ROOT / "docs/_includes" / name
+        return f.read_text(encoding="utf-8") if f.exists() else ""
+
     out = {}
     for p in pages():
         if p not in last:
             continue
-        # A page made of an include (the home pages, the tools) changes when the include does.
+        # A page made of an include (the home pages, the tools) changes when the include or its data does.
         text = (ROOT / "docs" / p).read_text(encoding="utf-8", errors="replace")
-        mod = max([last[p]] + [last[f"_includes/{i}"] for i in re.findall(r"{%-?\s*include\s+([\w./-]+)", text) if f"_includes/{i}" in last])
+        mod = max([last[p]] + [last[f] for f in shown_files(text, include) if f in last])
         out[p] = [first[p], mod]
     return out
 
