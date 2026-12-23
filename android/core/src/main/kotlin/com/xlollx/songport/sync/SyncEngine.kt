@@ -2894,6 +2894,7 @@ class SyncEngine(
             val refound = LinkedHashMap<Track, Track>()
             val present = LinkedHashMap<Track, Track>()
             val unsearched = LinkedHashMap<Track, String>()
+            var behind = false
             for (id in unlisted) {
                 val s = sources[id]
                 val choice = s?.let { choices[it.id] }
@@ -2901,7 +2902,7 @@ class SyncEngine(
                     if (choice?.chosen != null) chosenAgain(dst, targetId, s, choice, listed, emptySet(), job.policy)
                     else searchScored(dst, targetId, s, job.policy)?.track
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { unsearched[s] = id; null }
-                if (found?.id == id) continue
+                if (found?.id == id) { behind = true; continue }
                 lost += id
                 if (s != null && found != null && found.id !in unlisted) { if (found.id in ids) present[s] = found else refound[s] = found }
             }
@@ -2910,10 +2911,13 @@ class SyncEngine(
             store.forgetMatchesTo(dst.id, lost)
             for ((s, t) in refound + present) choices[s.id]?.let { keepChoice(job, src, dst, s, it, t) }
             for ((s, id) in unsearched) choices[s.id]?.let { keepChoice(job, src, dst, s, it, null, id) }
-            val wrote = refound.isNotEmpty() && (dst.replaceTracks(env, targetId, listed + refound.values) ||
-                run { dst.addTracks(env, targetId, refound.values.toList()); true })
-            if (wrote) keepEntries(dst, targetId, listed + refound.values)
-            env.log("engine", "${job.name}: ${refound.size} of the ${lost.size} found again on ${dst.displayName}" + (if (wrote) ", the target written anew" else "") +
+            // A listing that left out a song just found there, or one that could not be searched, is not all
+            // the target holds: written anew from it, the target would lose that song. Only added to, then.
+            val whole = !behind && unsearched.isEmpty()
+            val anew = refound.isNotEmpty() && whole && dst.replaceTracks(env, targetId, listed + refound.values)
+            if (refound.isNotEmpty() && !anew) dst.addTracks(env, targetId, refound.values.toList())
+            if (refound.isNotEmpty() && whole) keepEntries(dst, targetId, listed + refound.values)
+            env.log("engine", "${job.name}: ${refound.size} of the ${lost.size} found again on ${dst.displayName}" + (if (anew) ", the target written anew" else "") +
                 if (present.isEmpty()) "" else ", ${present.size} already there under a new id${few(present.values.map { it.toString() })}")
             return Checked(lost, refound, present)
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
