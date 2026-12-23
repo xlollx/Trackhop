@@ -840,10 +840,18 @@ Trackhop's page can sit on your phone's home screen and open full screen, like a
 the syncs keep running on the server, so it works with the phone off too.
 
 - **iPhone, iPad**: open the page in Safari, *Share › Add to Home Screen*. The first time it opens
-  from the home screen it asks for the password again (it keeps its own sign-in).
+  from the home screen it asks for the password again (it keeps its own sign-in), on Trackhop's own sign-in page.
 - **Android**: open the page in Chrome. With an `https://` address (a [reverse proxy](#behind-a-reverse-proxy),
   Tailscale…), *⋮ › Install app*; on a plain `http://192.168.…` address Chrome only offers
   *⋮ › Add to Home screen*, a shortcut that opens in the browser.
+
+*Settings › Use from your phone* shows this server's address as a QR code (the address only, never the password).
+
+**The sign-in page.** Browsers that show the password box go on as before, and so do scripts. iPhones and iPads get a
+sign-in page (`/login`) that keeps them signed in until 30 days pass without use, 180 at most. *Settings* lists the browsers
+that came in that way: sign out one, or every one; a new `SONGPORT_PASSWORD` ends them all. On a plain `http` address the
+password crosses your network without encryption, with the box as with the page: away from home use
+[https](#behind-a-reverse-proxy).
 
 It shows the server's pages live, nothing is kept on the phone; if the server is off or out of
 reach, it says so. Connect the services (Spotify and the others) from a browser: their sign-in can
