@@ -281,10 +281,12 @@ class SyncEngine(
         // server, or on the server this app coordinates with): this run is skipped, without an error.
         val keys = TargetLocks.keys(job, partner)
         // A multi sync's own list is only read by a sync from it: its targets run together (ParallelRuns),
-        // and each waits only for a sync that writes the list. It is on this device alone: nothing to reserve elsewhere.
+        // and each waits only for a sync that writes the list, a one-way target too. It is on this device alone: nothing to reserve elsewhere.
         val read = if (com.xlollx.songport.shared.Nway.isHub(env, job.source)) setOfNotNull(TargetLocks.key(job.source)) else emptySet()
-        if (TargetLocks.busyHere(keys, read)) env.log("engine", "${job.name}: waiting for another sync writing to the same playlist")
-        TargetLocks.lockRun(keys, read)?.let { return skippedFor(job, it.holder, started, reportId) }
+        // Sorted, as [TargetLocks.keys]: runs that take several never wait for each other in a circle.
+        val held = (keys + read).distinct().sorted()
+        if (TargetLocks.busyHere(held, read)) env.log("engine", "${job.name}: waiting for another sync writing to the same playlist")
+        TargetLocks.lockRun(held, read)?.let { return skippedFor(job, it.holder, started, reportId) }
         val report = try {
             val coordinator = env.targetCoordinator
             if (coordinator == null) runChecked(job, unattended, onProgress, started, reportId)
@@ -292,7 +294,7 @@ class SyncEngine(
         } catch (e: TargetBusyException) {
             return skippedFor(job, e.holder, started, reportId)
         } finally {
-            TargetLocks.unlockRun(keys, read)
+            TargetLocks.unlockRun(held, read)
         }
         store.addReport(report)
         // Asked to stop while the day's limit was ending it: it does not go on by itself either.
