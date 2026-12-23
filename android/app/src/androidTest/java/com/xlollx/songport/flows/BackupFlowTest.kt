@@ -19,20 +19,27 @@ import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.Intents.intending
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.WorkManager
 import com.xlollx.songport.Demo
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
 import com.xlollx.songport.data.ConfigBackup
+import com.xlollx.songport.data.EncryptedBackup
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.playlists
 import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.sync.AppTasks
+import com.xlollx.songport.sync.Scheduler
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -121,6 +128,52 @@ class BackupFlowTest : FlowTest() {
         waitGone(s(R.string.restore_missing_title))
         assertEquals(setOf("gone"), Store.get(app).data.pluginWaits)
         assertEquals("gone_service", Store.get(app).job("gone")!!.source.provider)
+    }
+
+    private fun password(field: Int, text: String) = compose.onNode(hasSetTextAction() and hasText(s(field))).performTextReplacement(text)
+
+    /** The encrypted file: a wrong password opens nothing; with its own it all comes in, although the screen is left at once. */
+    @Test
+    fun theEncryptedSetUpComesBackWithItsSignInsAndSchedules() {
+        val job = SyncJob(id = "nightly", name = "Nightly", source = PlaylistRef("csv", "a", "A"), target = PlaylistRef("csv", "b", "B"), schedule = Schedule.DAILY)
+        store.upsertJob(job)
+        store.updateSettings { it.copy(clientSecrets = mapOf("youtube" to "secret-of-the-test")) }
+        openTool(R.string.backup_title)
+        click(s(R.string.backup_full_save))
+        waitText(s(R.string.backup_full_password_title))
+        password(R.string.backup_full_password, "a password of the test")
+        password(R.string.backup_full_password_again, "a password of the test")
+        clickInDialog(s(R.string.backup_full_continue))
+        // The password's derivation takes its time on an emulator.
+        waitText(s(R.string.backup_full_saved, 1), ms = 90_000, substring = true)
+        val text = exported.readText()
+        assertTrue(EncryptedBackup.isEncrypted(text))
+        assertFalse(text.contains("Nightly") || text.contains("secret-of-the-test"))
+
+        store.update { it.copy(jobs = emptyList(), settings = it.settings.copy(clientSecrets = emptyMap())) }
+        toImport.writeText(text)
+        click(s(R.string.backup_config_restore))
+        waitText(s(R.string.backup_full_unlock_title))
+        password(R.string.backup_full_password, "another password")
+        clickInDialog(s(R.string.backup_full_unlock))
+        waitText(s(R.string.backup_full_wrong_password), ms = 90_000)
+        assertTrue(store.data.jobs.isEmpty())
+        password(R.string.backup_full_password, "a password of the test")
+        clickInDialog(s(R.string.backup_full_unlock))
+        waitText(s(R.string.backup_config_confirm_title), ms = 90_000)
+        assertTrue("nothing comes in before the question", store.data.jobs.isEmpty())
+        try {
+            clickInDialog(s(R.string.backup_config_restore_action))
+            back()
+            waitFor("the sync, its secret and its schedule") {
+                store.job("nightly")?.enabled == true && store.data.settings.clientSecrets["youtube"] == "secret-of-the-test" &&
+                    runBlocking { WorkManager.getInstance(app).getWorkInfosForUniqueWorkFlow(Scheduler.name("nightly")).first() }.any { !it.state.isFinished }
+            }
+            waitFor("the restore's end") { !AppTasks.restoreEncrypted.running.value }
+        } finally {
+            Scheduler.cancel(app, "nightly")
+            AppTasks.restoreEncrypted.finished.value = null
+        }
     }
 
     @Test
