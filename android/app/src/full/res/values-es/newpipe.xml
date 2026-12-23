@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tools, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<resources>
+    <string name="newpipe_title">Listas para NewPipe</string>
+    <string name="newpipe_row">En una copia de tu copia de seguridad de NewPipe</string>
+    <string name="newpipe_intro">NewPipe solo toma listas de una copia de seguridad, y al importarla reemplaza todo lo que tiene. Por eso Trackhop añade las tuyas a una copia de tu propio archivo: tus suscripciones, historial y listas siguen ahí. El archivo que eliges solo se lee.</string>
+    <string name="newpipe_steps">1. En NewPipe: Ajustes, Copia de seguridad y restauración, Exportar base de datos.\n2. Aquí: elige ese archivo y las listas, y guarda el archivo nuevo.\n3. En NewPipe: Importar base de datos, con el archivo nuevo. No hace falta importar los ajustes.\nLo que hagas en NewPipe entre 1 y 3 se pierde.</string>
+    <string name="newpipe_choose">Elegir la copia de seguridad (.zip)</string>
+    <string name="newpipe_has">Listas en tu copia de seguridad: %1$d</string>
+    <string name="newpipe_playlists">Listas para añadir</string>
+    <string name="newpipe_no_youtube">NewPipe reproduce desde YouTube y no hay ninguna cuenta de YouTube conectada: solo entran las canciones que Trackhop ya encontró allí. Conecta una para buscar las demás.</string>
+    <string name="newpipe_make">Crear el archivo nuevo</string>
+    <string name="newpipe_progress">%1$s: %2$d de %3$d</string>
+    <string name="newpipe_added">%1$s, canciones: %2$d</string>
+    <string name="newpipe_left">Fuera, no encontradas en YouTube: %1$d</string>
+    <string name="newpipe_stopped">YouTube dejó de responder (%1$s). Las canciones aún no buscadas también quedan fuera.</string>
+    <string name="newpipe_none">Ninguna de estas canciones se encontró en YouTube, así que no hay archivo que guardar.</string>
+    <string name="newpipe_save">Guardar el archivo nuevo</string>
+    <string name="newpipe_saved">Guardado. En NewPipe: Importar base de datos y este archivo.</string>
+    <string name="newpipe_same">Esa es tu propia copia, que nunca se sobrescribe. Elige otro nombre.</string>
+    <string name="newpipe_error_not_backup">No es una copia de NewPipe. Elige el .zip que creó Exportar base de datos.</string>
+    <string name="newpipe_error_damaged">Esta copia está dañada o incompleta. Expórtala otra vez desde NewPipe.</string>
+    <string name="newpipe_error_large">Esta copia es demasiado grande para este dispositivo.</string>
+    <string name="newpipe_error_version">Trackhop aún no conoce esta versión de la copia de NewPipe, así que no creó ningún archivo.</string>
+</resources>

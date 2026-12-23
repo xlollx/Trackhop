@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tools, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<resources>
+    <string name="newpipe_title">NewPipe için çalma listeleri</string>
+    <string name="newpipe_row">NewPipe yedeğinizin bir kopyasına eklenir</string>
+    <string name="newpipe_intro">NewPipe çalma listelerini yalnızca bir yedekten alır ve içe aktarma, içindeki her şeyin yerine geçer. Bu yüzden Trackhop sizinkileri kendi yedeğinizin bir kopyasına ekler: abonelikler, geçmiş ve listeler içinde kalır. Seçtiğiniz dosya yalnızca okunur.</string>
+    <string name="newpipe_steps">1. NewPipe’ta: Ayarlar, Yedekleme ve geri yükleme, Veritabanını dışa aktar.\n2. Burada: o dosyayı ve listeleri seçin, sonra yeni dosyayı kaydedin.\n3. NewPipe’ta: Veritabanını içe aktar, yeni dosyayla. Ayarları içe aktarmak gerekmez.\n1 ile 3 arasında NewPipe’ta yaptıklarınız kaybolur.</string>
+    <string name="newpipe_choose">Yedeği seç (.zip)</string>
+    <string name="newpipe_has">Yedeğinizdeki çalma listeleri: %1$d</string>
+    <string name="newpipe_playlists">Eklenecek çalma listeleri</string>
+    <string name="newpipe_no_youtube">NewPipe YouTube’dan çalar ve bağlı bir YouTube hesabı yok: yalnızca Trackhop’un orada zaten eşleştirdiği şarkılar girer. Diğerlerini aramak için bir hesap bağlayın.</string>
+    <string name="newpipe_make">Yeni dosyayı oluştur</string>
+    <string name="newpipe_progress">%1$s: %2$d / %3$d</string>
+    <string name="newpipe_added">%1$s, şarkı: %2$d</string>
+    <string name="newpipe_left">Dışarıda kalan, YouTube’da bulunamayan: %1$d</string>
+    <string name="newpipe_stopped">YouTube yanıt vermeyi bıraktı (%1$s). Henüz aranmayan şarkılar da dışarıda kaldı.</string>
+    <string name="newpipe_none">Bu şarkıların hiçbiri YouTube’da bulunamadı, kaydedilecek dosya yok.</string>
+    <string name="newpipe_save">Yeni dosyayı kaydet</string>
+    <string name="newpipe_saved">Kaydedildi. NewPipe’ta: Veritabanını içe aktar, sonra bu dosya.</string>
+    <string name="newpipe_same">Bu sizin kendi yedeğiniz, üzerine asla yazılmaz. Başka bir ad seçin.</string>
+    <string name="newpipe_error_not_backup">Bu bir NewPipe yedeği değil. Veritabanını dışa aktar’ın oluşturduğu .zip dosyasını seçin.</string>
+    <string name="newpipe_error_damaged">Bu yedek bozuk veya yarım. NewPipe’tan yeniden dışa aktarın.</string>
+    <string name="newpipe_error_large">Bu yedek bu cihaz için çok büyük.</string>
+    <string name="newpipe_error_version">Trackhop NewPipe yedeğinin bu sürümünü henüz tanımıyor, bu yüzden dosya oluşturmadı.</string>
+</resources>

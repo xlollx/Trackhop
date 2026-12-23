@@ -335,7 +335,7 @@ class Web(
 
     private fun decode(s: String) = URLDecoder.decode(s, StandardCharsets.UTF_8)
 
-    private fun parsePairs(body: String): List<Pair<String, String>> = body.split('&').filter { it.isNotEmpty() }.map {
+    internal fun parsePairs(body: String): List<Pair<String, String>> = body.split('&').filter { it.isNotEmpty() }.map {
         decode(it.substringBefore('=')) to decode(it.substringAfter('=', ""))
     }
 

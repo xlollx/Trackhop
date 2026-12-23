@@ -292,6 +292,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "twins" -> twinsPage(r)
         "addlink" -> addLinkPage(r)
         "songs" -> songsInTextPage(r)
+        "newpipe" -> if (NewPipeWeb.here) newPipePage(r) else notFound(r)
         "roast" -> roastPage(r)
         "vanished" -> vanishedPage(r)
         "overlap" -> overlapPage(r)

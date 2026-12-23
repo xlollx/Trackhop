@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tools, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<resources>
+    <string name="newpipe_title">Playlists für NewPipe</string>
+    <string name="newpipe_row">In eine Kopie deines NewPipe-Backups</string>
+    <string name="newpipe_intro">NewPipe übernimmt Playlists nur aus einem Backup, und ein Import ersetzt alles, was es hat. Darum fügt Trackhop deine in eine Kopie deines eigenen Backups ein: Abos, Verlauf und Playlists bleiben darin. Die gewählte Datei wird nur gelesen.</string>
+    <string name="newpipe_steps">1. In NewPipe: Einstellungen, Sichern und Wiederherstellen, Datenbank exportieren.\n2. Hier: diese Datei und die Playlists wählen, dann die neue Datei speichern.\n3. In NewPipe: Datenbank importieren, mit der neuen Datei. Die Einstellungen müssen nicht importiert werden.\nWas du in NewPipe zwischen 1 und 3 machst, geht verloren.</string>
+    <string name="newpipe_choose">Backup wählen (.zip)</string>
+    <string name="newpipe_has">Playlists in deinem Backup: %1$d</string>
+    <string name="newpipe_playlists">Playlists zum Hinzufügen</string>
+    <string name="newpipe_no_youtube">NewPipe spielt von YouTube, und kein YouTube-Konto ist verbunden: Nur Songs, die Trackhop dort schon zugeordnet hat, kommen hinein. Verbinde eines, um die anderen zu suchen.</string>
+    <string name="newpipe_make">Neue Datei erstellen</string>
+    <string name="newpipe_progress">%1$s: %2$d von %3$d</string>
+    <string name="newpipe_added">%1$s, Songs: %2$d</string>
+    <string name="newpipe_left">Ausgelassen, nicht auf YouTube gefunden: %1$d</string>
+    <string name="newpipe_stopped">YouTube antwortet nicht mehr (%1$s). Auch die noch nicht gesuchten Songs fehlen.</string>
+    <string name="newpipe_none">Keiner dieser Songs wurde auf YouTube gefunden, also gibt es keine Datei zu speichern.</string>
+    <string name="newpipe_save">Neue Datei speichern</string>
+    <string name="newpipe_saved">Gespeichert. In NewPipe: Datenbank importieren, dann diese Datei.</string>
+    <string name="newpipe_same">Das ist dein eigenes Backup, das nie überschrieben wird. Wähle einen anderen Namen.</string>
+    <string name="newpipe_error_not_backup">Das ist kein NewPipe-Backup. Wähle die .zip-Datei aus „Datenbank exportieren“.</string>
+    <string name="newpipe_error_damaged">Dieses Backup ist beschädigt oder unvollständig. Exportiere es noch einmal aus NewPipe.</string>
+    <string name="newpipe_error_large">Dieses Backup ist zu groß für dieses Gerät.</string>
+    <string name="newpipe_error_version">Trackhop kennt diese Version des NewPipe-Backups noch nicht und hat keine Datei erstellt.</string>
+</resources>

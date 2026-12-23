@@ -52,13 +52,18 @@ class Strings(
          * folders are tried first ("values-pt-rBR"), then the language alone ("values-zh").
          */
         fun load(tag: String?): Strings {
-            val base = parse(Strings::class.java.getResourceAsStream("$ROOT/values/strings.xml") ?: return Strings(emptyMap()))
+            val base = folder("values") ?: return Strings(emptyMap())
             val locale = tag?.trim()?.replace('_', '-')?.takeIf { it.isNotEmpty() }?.let { Locale.forLanguageTag(it) } ?: Locale.ENGLISH
-            val overlay = folders(locale).firstNotNullOfOrNull { f ->
-                Strings::class.java.getResourceAsStream("$ROOT/$f/strings.xml")?.let { parse(it) }
-            }
+            val overlay = folders(locale).firstNotNullOfOrNull { folder(it) }
             return if (overlay == null) Strings(base.strings, base.arrays, base.plurals, locale)
             else Strings(base.strings + overlay.strings, base.arrays + overlay.arrays, base.plurals + overlay.plurals, locale)
+        }
+
+        /** The texts of one language: the app's, and those of the tools its store builds do not have. */
+        private fun folder(name: String): Strings? {
+            val main = parse(Strings::class.java.getResourceAsStream("$ROOT/$name/strings.xml") ?: return null)
+            val more = Strings::class.java.getResourceAsStream("$ROOT/$name/newpipe.xml")?.let { parse(it) } ?: return main
+            return Strings(main.strings + more.strings, main.arrays, main.plurals)
         }
 
         /** Android's resource folder names for a locale, most specific first. */

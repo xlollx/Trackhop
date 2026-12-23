@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tools, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<resources>
+    <string name="newpipe_title">Playlists pour NewPipe</string>
+    <string name="newpipe_row">Ajoutées à une copie de votre sauvegarde NewPipe</string>
+    <string name="newpipe_intro">NewPipe ne prend des playlists que depuis une sauvegarde, et l’importer remplace tout ce qu’il contient. Trackhop ajoute donc les vôtres à une copie de votre propre sauvegarde : abonnements, historique et playlists y restent. Le fichier choisi est seulement lu.</string>
+    <string name="newpipe_steps">1. Dans NewPipe : Paramètres, Sauvegarde et restauration, Exporter la base de données.\n2. Ici : choisissez ce fichier et les playlists, puis enregistrez le nouveau fichier.\n3. Dans NewPipe : Importer la base de données, avec le nouveau fichier. Inutile d’importer les paramètres.\nCe que vous faites dans NewPipe entre 1 et 3 est perdu.</string>
+    <string name="newpipe_choose">Choisir la sauvegarde (.zip)</string>
+    <string name="newpipe_has">Playlists dans votre sauvegarde : %1$d</string>
+    <string name="newpipe_playlists">Playlists à ajouter</string>
+    <string name="newpipe_no_youtube">NewPipe lit depuis YouTube et aucun compte YouTube n’est connecté : seuls les titres que Trackhop y a déjà associés entrent. Connectez-en un pour chercher les autres.</string>
+    <string name="newpipe_make">Créer le nouveau fichier</string>
+    <string name="newpipe_progress">%1$s : %2$d sur %3$d</string>
+    <string name="newpipe_added">%1$s, titres : %2$d</string>
+    <string name="newpipe_left">Laissés de côté, introuvables sur YouTube : %1$d</string>
+    <string name="newpipe_stopped">YouTube ne répond plus (%1$s). Les titres pas encore cherchés sont aussi laissés de côté.</string>
+    <string name="newpipe_none">Aucun de ces titres n’a été trouvé sur YouTube : il n’y a pas de fichier à enregistrer.</string>
+    <string name="newpipe_save">Enregistrer le nouveau fichier</string>
+    <string name="newpipe_saved">Enregistré. Dans NewPipe : Importer la base de données, puis ce fichier.</string>
+    <string name="newpipe_same">C’est votre propre sauvegarde, qui n’est jamais écrasée. Choisissez un autre nom.</string>
+    <string name="newpipe_error_not_backup">Ce n’est pas une sauvegarde NewPipe. Choisissez le .zip créé par Exporter la base de données.</string>
+    <string name="newpipe_error_damaged">Cette sauvegarde est endommagée ou incomplète. Exportez-la à nouveau depuis NewPipe.</string>
+    <string name="newpipe_error_large">Cette sauvegarde est trop volumineuse pour cet appareil.</string>
+    <string name="newpipe_error_version">Trackhop ne connaît pas encore cette version de la sauvegarde NewPipe : aucun fichier n’a été créé.</string>
+</resources>

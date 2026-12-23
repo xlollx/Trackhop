@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tools, Playlists for NewPipe: GitHub, F-Droid, Desktop and Docker. Never in a store build, which carries none of these texts. -->
+<resources>
+    <string name="newpipe_title">Плейлисты для NewPipe</string>
+    <string name="newpipe_row">Добавляются в копию вашего бэкапа NewPipe</string>
+    <string name="newpipe_intro">NewPipe берёт плейлисты только из бэкапа, а импорт заменяет всё, что в нём есть. Поэтому Trackhop добавляет ваши в копию вашего собственного бэкапа: подписки, история и плейлисты в нём остаются. Выбранный файл только читается.</string>
+    <string name="newpipe_steps">1. В NewPipe: Настройки, Резервное копирование и восстановление, Экспорт базы данных.\n2. Здесь: выберите этот файл и плейлисты и сохраните новый файл.\n3. В NewPipe: Импорт базы данных, новый файл. Настройки импортировать не нужно.\nТо, что вы сделаете в NewPipe между 1 и 3, пропадёт.</string>
+    <string name="newpipe_choose">Выбрать бэкап (.zip)</string>
+    <string name="newpipe_has">Плейлистов в вашем бэкапе: %1$d</string>
+    <string name="newpipe_playlists">Какие плейлисты добавить</string>
+    <string name="newpipe_no_youtube">NewPipe играет с YouTube, а аккаунт YouTube не подключён: войдут только песни, которые Trackhop там уже нашёл. Подключите его, чтобы искать остальные.</string>
+    <string name="newpipe_make">Создать новый файл</string>
+    <string name="newpipe_progress">%1$s: %2$d из %3$d</string>
+    <string name="newpipe_added">%1$s, песен: %2$d</string>
+    <string name="newpipe_left">Не вошли, не найдены на YouTube: %1$d</string>
+    <string name="newpipe_stopped">YouTube перестал отвечать (%1$s). Песни, которые ещё не искали, тоже не вошли.</string>
+    <string name="newpipe_none">Ни одна из этих песен не найдена на YouTube, поэтому сохранять нечего.</string>
+    <string name="newpipe_save">Сохранить новый файл</string>
+    <string name="newpipe_saved">Сохранено. В NewPipe: Импорт базы данных, затем этот файл.</string>
+    <string name="newpipe_same">Это ваш собственный бэкап, он никогда не перезаписывается. Выберите другое имя.</string>
+    <string name="newpipe_error_not_backup">Это не бэкап NewPipe. Выберите .zip, созданный через «Экспорт базы данных».</string>
+    <string name="newpipe_error_damaged">Этот бэкап повреждён или обрезан. Экспортируйте его из NewPipe ещё раз.</string>
+    <string name="newpipe_error_large">Этот бэкап слишком велик для этого устройства.</string>
+    <string name="newpipe_error_version">Trackhop пока не знает эту версию бэкапа NewPipe, поэтому файл не создан.</string>
+</resources>

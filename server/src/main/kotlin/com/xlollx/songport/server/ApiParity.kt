@@ -33,6 +33,7 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
     if (apiConnectionTest(method, rest, json, error)) return true
     if (apiRoast(method, rest, ::body, json, error)) return true
     if (apiSongsInText(method, rest, ::body, json, error)) return true
+    if (apiNewPipe(ex, method, rest, json, error)) return true
     if (apiVanished(method, rest, json)) return true
     if (apiShareLink(method, rest, json, error)) return true
     if (apiOverlap(method, rest, ::body, json, error)) return true
@@ -109,6 +110,7 @@ internal val PARITY_CALLS: List<ApiDocs.Call> = listOf(
     ApiDocs.Call("POST", "/files/text", "Files", "A playlist pasted as text, one song per line (Artist - Title; numbers in front and your own name patterns are understood), saved as a File playlist: its file name and how many songs.", body = "{\"name\"?, \"text\"}"),
     ApiDocs.Call("POST", "/tools/songs", "Tools", "The songs a text names (a discussion, a chat, an article you copied): links to a song, \"Artist - Title\" and \"Title\" by Artist, each once, with sure (false: the line may be no song), times (how often it is named) and its link; unreadLinks. ai true asks your own AI too, which gets the whole text (aiError when it did not answer). Nothing is saved, and no page is opened: a page's address alone is refused.", body = "{\"text\", \"ai\"?}"),
     ApiDocs.Call("POST", "/files/songs", "Files", "The same as POST /tools/songs, and the sure songs (all: every one) are saved as a File playlist: name and tracks.", body = "{\"text\", \"name\"?, \"ai\"?, \"all\"?}"),
+    ApiDocs.Call("POST", "/tools/newpipe", "Tools", "Playlists for NewPipe: the request's body is your own NewPipe backup (the .zip of Export database, up to 20 MB), the address names service and playlist (an id or a name; once for each). The answer has backup (a new .zip in base64, with the playlists added and everything else as it was), added (name, songs) and leftOut (songs not found on YouTube); stopped when YouTube stopped answering. Your file is not changed. Not in the Microsoft Store's package.", query = listOf("service", "playlist")),
     ApiDocs.Call("GET", "/services/{service}/twins", "Playlists", "Playlist twins: the copies of one playlist on the service (same name, or nine songs in ten the same), each group with its copies (id, name, tracks, the syncs that use it, notInKept) and the one proposed to keep. Reads every playlist."),
     ApiDocs.Call("POST", "/services/{service}/twins", "Playlists", "Keep one copy of a group (as GET just read it) and delete the others, each saved in Files first; addMissing (true by default) adds to the one kept the songs only the others have. A copy a sync uses is never deleted.", body = "{\"group\", \"keep\": \"<playlist id>\", \"addMissing\"?}"),
     ApiDocs.Call("GET", "/services/{service}/scan", "Playlists", "Library scan, read only: the songs in more than one of your playlists on the service (repeats: track and the playlists), and the liked songs in no playlist (likedInNoPlaylist); notRead names what could not be read. Reads every playlist once: a large library takes a while."),

@@ -5,6 +5,7 @@
 !android/bridge/src/main/java
 !android/app/build.gradle
 !android/app/src/main/res
+!android/app/src/full/res
 !server
 android/core/build
 android/ytm/build

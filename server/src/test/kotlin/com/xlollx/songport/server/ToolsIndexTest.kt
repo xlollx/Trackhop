@@ -23,7 +23,7 @@ class ToolsIndexTest {
 
     /** Every tool shown to the admin of a server with the release switch on (Recent transfers and Plex only when there is something for them). */
     private val everyTool = listOf(
-        "/playlists", "/tools/export", "/tools/addlink", "/connectors/csv", "/tools/songs", "/tools/notfound", "/tools/wanted", "/tools/shared",
+        "/playlists", "/tools/export", "/tools/addlink", "/connectors/csv", "/tools/songs", "/tools/newpipe", "/tools/notfound", "/tools/wanted", "/tools/shared",
         "/tools/hopback", "/tools/poster", "/tools/alerts", "/tools/releases", "/tools/roast", "/tools/ai",
         "/tools/records", "/tools/myrecords", "/tools/concerts", "/tools/venues", "/tools/diary", "/tools/setlists",
         "/tools/lifetime", "/tools/stats", "/tools/statistics", "/tools/compat", "/tools/overlap", "/tools/listened",

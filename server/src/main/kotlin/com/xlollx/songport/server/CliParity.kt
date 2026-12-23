@@ -100,6 +100,9 @@ internal class CliParity(private val c: CliCommands) {
                 "Reads links to a song, \"Artist - Title\" and \"Title\" by Artist, each once; - reads the text from standard input. A line that may be no song\n" +
                     "is marked with ?. --save-as keeps the others as a File playlist (--all: every one). --ask-ai: your own AI looks too (the whole text goes to it).\n" +
                     "No page is opened for its text: copy the words yourself."),
+            Cli.Cmd("newpipe", "Tools", listOf("newpipe <backup.zip> <service> <playlist>... [--save-as FILE]"), "playlists added to a copy of your NewPipe backup",
+                "The backup is the .zip of NewPipe's Export database: it is only read. The copy (<backup>-Trackhop.zip, or --save-as) goes back with Import database;\n" +
+                    "what you do in NewPipe between the two is lost. Songs are looked for on YouTube (a connected account); the ones not found are listed."),
             Cli.Cmd("vanished", "Services and playlists", listOf("vanished"), "the songs that left your playlists (from your backups and mirror syncs)"),
             Cli.Cmd("link", "Services and playlists", listOf("link <service> <playlist>"), "a playlist as a link that opens it on any service",
                 "The songs travel in the link itself (trackhop.org/open), nothing is uploaded; a long playlist takes several links."),
@@ -173,6 +176,7 @@ internal class CliParity(private val c: CliCommands) {
         "test" -> testService(p)
         "roast" -> roastCmd(p, o)
         "songs" -> songsInText(p, o)
+        "newpipe" -> newPipe(p, o)
         "vanished" -> vanished()
         "link" -> shareLink(p)
         "overlap" -> overlap(p)
@@ -578,6 +582,28 @@ internal class CliParity(private val c: CliCommands) {
         r["aiError"].str()?.let { out.println("Your AI did not answer: $it") }
         if (name != null) out.println("Saved ${r.s("name")}: ${r.n("tracks")} songs")
         return 0
+    }
+
+    // ------------------------------------------------------------------ NewPipe
+
+    private fun newPipe(p: List<String>, o: Cli.Opts): Int {
+        if (p.size < 3) throw Cli.Failure(2, "usage: trackhop newpipe <backup.zip> <service> <playlist>... [--save-as FILE]")
+        val from = java.io.File(p[0]).takeIf { it.isFile } ?: throw Cli.Failure(2, "no file at ${p[0]}")
+        val to = java.io.File(o.value("save-as") ?: "${from.path.removeSuffix(".zip")}-Trackhop.zip")
+        // The user's own files are never written over, the backup least of all.
+        if (to.exists()) throw Cli.Failure(2, "${to.path} is already there: choose another name with --save-as")
+        val s = c.service(p[1]).s("id")
+        val lists = p.drop(2).map { c.playlist(s, it).s("id") }
+        val answer = api.rawFile("POST", "tools/newpipe?service=${enc(s)}" + lists.joinToString("") { "&playlist=${enc(it)}" }, from)
+        val r = Json.parseToJsonElement(answer).jsonObject
+        val made = r["backup"].str()?.let { java.util.Base64.getDecoder().decode(it) }
+        if (made != null) CliFiles.save(to.path, made)
+        if (c.asJson) return print(buildJsonObject { r.forEach { (k, v) -> if (k != "backup") put(k, v) }; if (made != null) put("saved", to.path) }).let { if (made == null) 1 else 0 }
+        r.list("added").forEach { out.println("${it.s("name")}: ${it.n("songs")} songs") }
+        r.list("leftOut").let { l -> if (l.isNotEmpty()) { out.println("Left out, not found on YouTube: ${l.size}"); l.forEach { out.println("  ${it.s("artist")} - ${it.s("title")}") } } }
+        r["stopped"].str()?.let { out.println("YouTube stopped answering ($it): the songs not looked for yet are left out too.") }
+        out.println(if (made == null) "None of these songs was found on YouTube: no file was made." else "Saved ${to.path}. In NewPipe: Import database, this file.")
+        return if (made == null) 1 else 0
     }
 
     // ------------------------------------------------------------------ vanished
