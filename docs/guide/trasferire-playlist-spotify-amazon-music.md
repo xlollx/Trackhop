@@ -27,7 +27,7 @@ player. L'app lo dice prima del primo accesso.
 
 | Versione | Amazon Music |
 |---|---|
-| Android, da [GitHub](https://github.com/xlollx/Trackhop/releases/latest) o [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Già dentro. Brani preferiti dalla 2.4.6 (su F-Droid le versioni nuove arrivano qualche giorno dopo) |
+| Android, da [GitHub](https://github.com/xlollx/Trackhop/releases/latest) o [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Già dentro. Brani preferiti dalla 2.4.6; F-Droid pubblica le versioni nuove più tardi, quindi controlla quale c'è |
 | Android, da Google Play o AppGallery | Non nell'app: solo con [Trackhop Bridge](google-play-version), un'app a parte, 1.15.6 o successiva per i brani preferiti |
 | Desktop e Docker | Non disponibile |
 

@@ -26,7 +26,7 @@ changes its player. The app says so before the first sign-in.
 
 | Version | Amazon Music |
 |---|---|
-| Android, from [GitHub](https://github.com/xlollx/Trackhop/releases/latest) or [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Built in. Liked songs from 2.4.6 (F-Droid gets new versions a few days later) |
+| Android, from [GitHub](https://github.com/xlollx/Trackhop/releases/latest) or [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Built in. Liked songs from 2.4.6; F-Droid publishes new versions later, so check which one it has |
 | Android, from Google Play or AppGallery | Not in the app itself: only with the separate [Trackhop Bridge](google-play-version), 1.15.6 or newer for liked songs |
 | Desktop and Docker | Not available |
 
