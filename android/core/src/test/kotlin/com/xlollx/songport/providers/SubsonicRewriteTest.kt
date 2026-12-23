@@ -36,6 +36,8 @@ class SubsonicRewriteTest {
     private var fail: (Req) -> Int? = { null }
     private var after = false
     private var readsFail = false
+    /** A server that takes the form and keeps one value of a repeated name (a PHP one). */
+    private var lastOnly = false
 
     private fun ok(extra: String = "") = 200 to """{"subsonic-response":{"status":"ok","version":"1.16.1"$extra}}"""
     private fun refused(code: Int, why: String) = 200 to """{"subsonic-response":{"status":"failed","version":"1.16.1","error":{"code":$code,"message":"$why"}}}"""
@@ -48,7 +50,8 @@ class SubsonicRewriteTest {
         return when (call) {
             "getPlaylist" -> if (readsFail) 503 to "" else ok(""","playlist":{"id":"pl","songCount":${list.size},"entry":[${list.joinToString(",") { """{"id":"$it","title":"$it"}""" }}]}""")
             "createPlaylist", "updatePlaylist" -> {
-                val ids = r.params["songId"] ?: r.params["songIdToAdd"] ?: emptyList()
+                val sent = r.params["songId"] ?: r.params["songIdToAdd"] ?: emptyList()
+                val ids = if (lastOnly && r.method == "POST") sent.takeLast(1) else sent
                 val status = fail(r)
                 if (status != null && !after) return status to ""
                 if (ids.any { it in gone }) return refused(70, "couldn't find a track")
@@ -93,7 +96,7 @@ class SubsonicRewriteTest {
     private fun writes() = requests.filter { it.path.endsWith("createPlaylist") || it.path.endsWith("updatePlaylist") }
     private fun Req.ids() = (params["songId"] ?: params["songIdToAdd"]).orEmpty()
 
-    /** Navidrome, Gonic: one call with every song, so the server holds the old list or the new one, never a part. */
+    /** Navidrome: one call with every song, so the server holds the old list or the new one, never a part. */
     @Test fun aLongListGoesInOneCallWhereTheServerTakesForms() = runBlocking {
         formPost = true
         rewrite()
@@ -107,7 +110,33 @@ class SubsonicRewriteTest {
         val e = runCatching { rewrite() }.exceptionOrNull()
         assertTrue("$e", e != null && e !is PlaylistCut)
         assertEquals(songs(1..250), list)
-        assertEquals("a write is never sent twice", 1, writes().size)
+        assertEquals("a form is never sent twice", 1, writes().count { it.method == "POST" })
+    }
+
+    /** What stands before the server fails every POST and lets GET through: the list is written in parts. */
+    @Test fun aFormThatFailsOnTheWayIsWrittenInParts() = runBlocking {
+        formPost = true
+        fail = { r -> 502.takeIf { r.method == "POST" } }
+        rewrite()
+        assertEquals(reversed, list)
+        assertEquals(listOf("POST", "GET", "GET", "GET"), writes().map { it.method })
+    }
+
+    /** The form was taken and its answer lost: the list read back says so, and nothing more is written. */
+    @Test fun aFormTakenWhoseAnswerIsLostIsNotWrittenAgain() = runBlocking {
+        formPost = true
+        after = true
+        fail = { r -> 504.takeIf { r.method == "POST" } }
+        rewrite()
+        assertEquals(reversed, list)
+        assertEquals(1, writes().size)
+    }
+
+    /** "ok" for a form read in part (one song of 250): the list is read back, and written in parts. */
+    @Test fun aFormReadInPartIsNoticed() = runBlocking {
+        formPost = true; lastOnly = true
+        rewrite()
+        assertEquals(reversed, list)
     }
 
     /** A proxy that lets no POST through: as before, over GET. */
@@ -237,5 +266,123 @@ class SubsonicRewriteTest {
         run.join()
         assertEquals(reversed, list)
         assertNull(ctx.keyValues(SubsonicProvider.REWRITES)["${p.id}|pl"]?.takeIf { it.isNotEmpty() })
+    }
+
+    private fun journal() = ctx.keyValues(SubsonicProvider.REWRITES)["${p.id}|pl"].orEmpty()
+    private suspend fun cutAt100() {
+        fail = { r -> 502.takeIf { r.path.endsWith("updatePlaylist") } }
+        assertTrue(runCatching { rewrite() }.exceptionOrNull() is PlaylistCut)
+        assertEquals(reversed.take(100), list)
+        fail = { null }
+    }
+    /** The list is the user's as it is now: a read writes nothing, now or later. */
+    private suspend fun leftAsItIs() {
+        val theirs = list.toList()
+        val before = writes().size
+        assertEquals(theirs, p.tracks(ctx, "pl").map { it.id })
+        assertEquals(theirs, list)
+        assertEquals(before, writes().size)
+        assertEquals("", journal())
+    }
+
+    /** Songs the user takes off a list left short do not come back: off its end, or from its middle. */
+    @Test fun songsTakenOffAShortListStayOff() = runBlocking {
+        cutAt100()
+        repeat(10) { list.removeAt(list.size - 1) }
+        leftAsItIs()
+        list = ArrayList(songs(1..250))
+        cutAt100()
+        list.removeAt(50)
+        leftAsItIs()
+    }
+
+    /** Another device wrote the list whole and the user then took its end off: not a list left short. */
+    @Test fun aListFinishedElsewhereAndTrimmedIsLeftAlone() = runBlocking {
+        cutAt100()
+        list = ArrayList(reversed.dropLast(50))
+        leftAsItIs()
+    }
+
+    /** The server was down for the whole first step: nothing was written, so there is nothing to finish. */
+    @Test fun aRewriteThatNeverReachedTheServerPutsNothingBack() = runBlocking {
+        fail = { 503 }; readsFail = true
+        assertTrue(runCatching { rewrite(songs(1..250)) }.isFailure)
+        fail = { null }; readsFail = false
+        repeat(20) { list.removeAt(list.size - 1) }
+        leftAsItIs()
+    }
+
+    /** A list left short long ago is not touched any more. */
+    @Test fun anOldRewriteIsNotFinished() = runBlocking {
+        cutAt100()
+        val kept = journal()
+        val old = System.currentTimeMillis() - 9 * 24 * 3_600_000L
+        ctx.keyValues(SubsonicProvider.REWRITES)["${p.id}|pl"] = kept.replaceFirst(Regex("^\\d+"), "$old")
+        leftAsItIs()
+    }
+
+    /** The app closed while a step was on its way, made or not: the next read finishes either list. */
+    @Test fun aRewriteCutByTheAppClosingIsFinished() = runBlocking {
+        val kept = ArrayList<String>()
+        fail = { r -> if (r.path.endsWith("updatePlaylist")) kept += journal(); null }
+        rewrite()
+        assertEquals(2, kept.size)
+        fail = { null }
+        for ((i, held) in listOf(0 to 100, 0 to 200, 1 to 200, 1 to 250)) {
+            ctx.keyValues(SubsonicProvider.REWRITES)["${p.id}|pl"] = kept[i]
+            list = ArrayList(reversed.take(held))
+            assertEquals("$i, $held", reversed, p.tracks(ctx, "pl").map { it.id })
+            assertEquals("", journal())
+        }
+    }
+
+    /** As long as the rest cannot go back, no read hands the short list on as if it were whole. */
+    @Test fun aShortListIsNeverHandedOnAsWhole() = runBlocking {
+        cutAt100()
+        fail = { r -> 502.takeIf { r.path.endsWith("updatePlaylist") } }
+        repeat(8) { assertTrue("read $it", runCatching { p.tracks(ctx, "pl") }.exceptionOrNull() is PlaylistCut) }
+        fail = { null }
+        assertEquals(reversed, p.tracks(ctx, "pl").map { it.id })
+    }
+
+    /** A song added by Trackhop itself (a match changed in the review) to a list left short: the rest goes back first. */
+    @Test fun aSongAddedToAShortListComesAfterTheRest() = runBlocking {
+        cutAt100()
+        p.addTracks(ctx, "pl", tracks(listOf("mine")))
+        assertEquals(reversed + "mine", list)
+    }
+
+    /** Two syncs write one playlist at the same time: one of the two lists stays, whole. */
+    @Test fun twoRewritesAtOnceLeaveOneWholeList() = runBlocking {
+        val other = songs(1..250).shuffled(java.util.Random(7))
+        val one = launch(Dispatchers.IO) { p.replaceTracks(ctx, "pl", tracks(reversed)) }
+        val two = launch(Dispatchers.IO) { p.replaceTracks(ctx, "pl", tracks(other)) }
+        one.join(); two.join()
+        assertTrue(list == reversed || list == other)
+    }
+
+    /** Stopped while the server fails: nothing is waited for or tried again, and the next read finishes the list. */
+    @Test fun aStopDoesNotWaitForAServerThatFails() = runBlocking {
+        val waits = ArrayList<Long>()
+        Http.pause = { waits += it }
+        val run = launch(Dispatchers.IO, start = CoroutineStart.LAZY) { runCatching { rewrite() } }
+        fail = { r -> if (r.path.endsWith("updatePlaylist")) { run.cancel(); 502 } else null }
+        run.join()
+        assertEquals(emptyList<Long>(), waits)
+        assertEquals(2, writes().size)
+        assertEquals(100, list.size)
+        fail = { null }
+        assertEquals(reversed, p.tracks(ctx, "pl").map { it.id })
+    }
+
+    /** Stopped on a slow server: past a while it leaves the rest to the next read. */
+    @Test fun aStopWaitsOnlyAWhileForASlowServer() = runBlocking {
+        p.stopGraceMs = 0
+        val run = launch(Dispatchers.IO, start = CoroutineStart.LAZY) { runCatching { rewrite() } }
+        fail = { r -> if (r.path.endsWith("createPlaylist")) run.cancel(); null }
+        run.join()
+        assertEquals(100, list.size)
+        fail = { null }
+        assertEquals(reversed, p.tracks(ctx, "pl").map { it.id })
     }
 }
