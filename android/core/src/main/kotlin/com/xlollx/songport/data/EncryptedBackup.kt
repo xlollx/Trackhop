@@ -1,5 +1,6 @@
 package com.xlollx.songport.data
 
+import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
 import kotlinx.serialization.EncodeDefault
@@ -227,10 +228,14 @@ object EncryptedBackup {
      * shared playlists' keys), the client secrets, and [web].
      */
     fun collect(env: Env, web: WebSessions? = null, isWeb: (String) -> Boolean = { false }): Secrets {
-        val vault = env.tokens.ids().filterNot { local(it) || isWeb(it) }.sorted()
-            .mapNotNull { id -> env.tokens.get(id)?.let { id to it } }.toMap()
+        // The notification channels' secrets by their own way: a server does not keep them in its vault.
+        val vault = env.tokens.ids().filterNot { local(it) || isWeb(it) || Notify.isSecrets(it) }.sorted()
+            .mapNotNull { id -> env.tokens.get(id)?.let { id to it } }.toMap() + Notify.secrets(env)
         return Secrets(vault, env.store.data.settings.clientSecrets.filterValues { it.isNotBlank() }, web, Providers.plugins()?.savedKeys())
     }
+
+    /** What this Trackhop has under [id]: a sign-in, or a notification channel's secrets. */
+    private fun held(env: Env, id: String): Tokens? = if (Notify.isSecrets(id)) Notify.secrets(env)[id] else env.tokens.get(id)
 
     private val vaultMap = MapSerializer(String.serializer(), Tokens.serializer())
 
@@ -251,7 +256,7 @@ object EncryptedBackup {
      */
     fun conflicts(env: Env, s: Secrets, webHere: String?): List<String> {
         val out = ArrayList<String>()
-        s.vault.forEach { (id, t) -> if (!local(id)) env.tokens.get(id)?.takeUnless { blank(it) }?.let { if (it != t) out += id } }
+        s.vault.forEach { (id, t) -> if (!local(id)) held(env, id)?.takeUnless { blank(it) }?.let { if (it != t) out += id } }
         val here = env.store.data.settings.clientSecrets
         s.clientSecrets.forEach { (k, v) -> if (here[k].orEmpty().isNotBlank() && here[k] != v) out += "$CLIENT_SECRET$k" }
         s.pluginKeys?.let { keys -> out += Providers.plugins()?.keyConflicts(keys).orEmpty() }
@@ -284,10 +289,12 @@ object EncryptedBackup {
         var written = 0
         fun put(id: String, t: Tokens) {
             if (local(id)) return
-            val old = env.tokens.get(id)
+            val old = held(env, id)
             when {
                 old == t -> Unit
                 !blank(old) && !replace -> kept += id
+                // Its channel came in with the plain part of the file ([Notify.restore]), before this.
+                Notify.isSecrets(id) -> if (Notify.putSecrets(env, id, t)) written++
                 else -> { env.tokens.set(id, t); written++ }
             }
         }

@@ -42,7 +42,8 @@ import java.util.concurrent.atomic.AtomicLong
  * their own, since each engine has its own data folder (MultiUser.kt). The app keeps the secrets
  * apart, in the store its sign-ins are in ([Env.tokens], encrypted with the Android Keystore):
  * [secretsInVault]. Secrets are never shown back in full, never put in a message, and left out of
- * the configuration backups, as the services' sign-ins are (ConfigBackup).
+ * the configuration backups, as the services' sign-ins are (ConfigBackup); only the encrypted one
+ * has them ([secrets]).
  *
  * Sending never holds or fails a sync: it happens on a thread of its own, at most [TIMEOUT_S]
  * seconds per channel, and a failure only goes to the log.
@@ -206,7 +207,7 @@ object Notify {
     private fun save(env: Env, list: List<Channel>) {
         if (secretsInVault) {
             val before = channels(env).map { it.id }.toSet()
-            list.forEach { c -> env.tokens.set(VAULT + c.id, Tokens(accessToken = "", extra = c.kind.fields.filter { it.secret }.associate { it.key to c.value(it.key) })) }
+            list.forEach { c -> env.tokens.set(VAULT + c.id, secretsOf(c)) }
             (before - list.map { it.id }.toSet()).forEach { env.tokens.clear(VAULT + it) }
         }
         val mode = if (secretsInVault) Secrets.DROP else Secrets.KEEP
@@ -344,6 +345,24 @@ object Notify {
         save(env, channels(env).filter { it.id !in ids } + merged)
         return merged.size
     }
+
+    /** Whether [id] names a channel's secrets, in the app's vault and in the encrypted backup. */
+    fun isSecrets(id: String): Boolean = id.startsWith(VAULT)
+
+    /**
+     * The channels' secrets for the encrypted backup, each under the name the app's vault has it by,
+     * wherever this Trackhop keeps them ([secretsInVault]); a channel with none entered is left out.
+     */
+    fun secrets(env: Env): Map<String, Tokens> = channels(env).associate { VAULT + it.id to secretsOf(it) }.filterValues { t -> t.extra.values.any { it.isNotBlank() } }
+
+    /** [t] put in the channel [id] names; false when that channel is not here. */
+    fun putSecrets(env: Env, id: String, t: Tokens): Boolean {
+        val c = channel(env, id.removePrefix(VAULT)) ?: return false
+        put(env, c.copy(values = c.values + secretsOf(c).extra.mapValues { (k, v) -> t.extra[k] ?: v }))
+        return true
+    }
+
+    private fun secretsOf(c: Channel) = Tokens(accessToken = "", extra = c.kind.fields.filter { it.secret }.associate { it.key to c.value(it.key) })
 
     // ------------------------------------------------------------------ messages
 
