@@ -353,6 +353,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
 
     /** One turn of the minute at [now]. Each sync and each other entry by itself: one that throws does not keep the others from starting. */
     internal suspend fun tick(now: Long, beginGroup: (SharedGroup) -> Unit = { startGroup(it, scheduled = true) }, begin: (SyncJob) -> Unit = { start(it, scheduled = true) }) {
+        // Timed syncs that never ran, saved by a version that did not note since when their time counts: from here on.
+        guarded("first times") { env.store.armTimed() }
         // The syncs the day's limit stopped, once it has renewed: one after the other, scheduled or not (DailyResume).
         guarded("after the day's limit") {
             DailyResume.due(env.store.data, now).forEach { job -> guarded(job.name) { if (goesOn(job, now)) begin(job) } }
