@@ -19,10 +19,12 @@ i18n: soundiiz
 | 账号 | 无需账号 | 需要 Soundiiz 账号 |
 | 运行位置 | 在你的 Android 手机、电脑（[Windows、macOS、Linux](desktop)）或自己的服务器（[Docker](docker)）上 | 在 Soundiiz 的服务器上，通过浏览器运行 |
 | 谁保存你的音乐登录信息 | 仅你的设备，加密保存 | 该服务 |
-| 你自己的音乐服务器 | Navidrome 和其他 Subsonic 服务器、Jellyfin、Plex | 未列在其支持的服务中 |
+| 你自己的音乐服务器 | Navidrome 和其他 Subsonic 服务器、Jellyfin、Plex | 同样在列表中：Navidrome 和其他 Subsonic 服务器、Jellyfin、Emby、Plex |
 | 源代码 | 开源（AGPL-3.0） | 闭源 |
 
-Soundiiz 一栏依据其官网价格页面截至 2026 年 10 月的信息整理；最新详情请查看该页面。
+Soundiiz 一栏依据其官网价格页面截至 2026 年 12 月的信息整理；最新详情请查看该页面。
+
+{% include rival-facts.html of="soundiiz" %}
 
 ## 什么时候 Soundiiz 更适合
 

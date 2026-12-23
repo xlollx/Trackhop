@@ -1,6 +1,7 @@
 ---
-title: "Trackhop, Soundiiz, TuneMyMusic, FreeYourMusic and SongShift compared"
-description: "Playlist transfer and sync tools side by side: where they run, whether they need an account, what is free, scheduled sync, personal music servers and source code. Trackhop is free and open source."
+title: "Soundiiz, TuneMyMusic, FreeYourMusic, SongShift compared"
+full_title: "Soundiiz, TuneMyMusic, FreeYourMusic and SongShift compared"
+description: "Playlist transfer tools side by side, Trackhop included: where they run, what is free, scheduled sync, who holds your logins, and home music servers."
 ---
 
 # Trackhop, Soundiiz, TuneMyMusic, FreeYourMusic and SongShift compared
@@ -16,11 +17,12 @@ side by side.
 | Moving playlists for free | All of them, no track limit | One at a time, with a cap on tracks | A limit on free tracks | A limited free tier | See its site |
 | Keeping playlists in sync | Free, on a schedule, removals too if you want | One sync on the free plan, more when paid | In Premium | On paid plans | See its site |
 | Who holds your music logins | Only your device, encrypted | The service | The service | The service | See its site |
-| Your own music server (Navidrome, Jellyfin, Plex) | Yes | Not among its services | Not among its services | No | See its site |
+| Your own music server (Navidrome, Jellyfin, Plex) | Yes | Yes, on its list | Not among its services | No | See its site |
 | Source code | Open (AGPL-3.0) | Closed | Closed | Closed | Closed |
 
-The other columns follow each service's own pages as they were when these pages were written;
-check there for the current plans.
+The Soundiiz and TuneMyMusic columns were checked on their own pages on 23 December 2026 (the figures are in
+[Soundiiz](soundiiz-alternative#soundiiz-facts) and [TuneMyMusic](tunemymusic-alternative#tunemymusic-facts)); the other
+two follow each service's pages as they were when these pages were written. Check there for the current plans.
 
 ## Which one when
 

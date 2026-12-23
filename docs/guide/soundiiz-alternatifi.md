@@ -1,24 +1,43 @@
 ---
-title: Soundiiz ve TuneMyMusic'e ücretsiz alternatif
-description: Soundiiz ve TuneMyMusic'e ücretsiz, açık kaynaklı bir alternatif. Çalma listelerini aktarın ve senkronize edin; hesap gerekmez, şarkı sınırı yok.
+title: "Soundiiz'e ücretsiz, açık kaynaklı alternatif"
+description: "Trackhop çalma listelerini Spotify, YouTube Music, Apple Music ve diğerleri arasında taşır ve senkronize tutar. Ücretsiz, hesapsız, şarkı sınırı yok."
 lang: tr
 i18n: soundiiz
 ---
 
-# Soundiiz ve TuneMyMusic'e ücretsiz bir alternatif
+# Soundiiz'e ücretsiz ve açık kaynaklı bir alternatif
 
-Soundiiz ve TuneMyMusic tek seferlik bir taşıma için işe yarar, ancak otomatik senkronizasyon ve
-uzun çalma listeleri ücretlidir; üstelik servis girişleriniz onların sunucularından geçer. Trackhop
-aynı işleri **ücretsiz** yapar; şarkı sınırı yoktur ve her şey cihazlarınızda kalır.
+[Soundiiz](https://soundiiz.com), çalma listelerini müzik servisleri arasında taşımak için bilinen bir web servisidir
+ve bu işi iyi yapar. Trackhop aynı aktarımı yapar ve asıl sonrası için tasarlanmıştır: **çalma listelerini zaman
+içinde aynı tutmak**; zamanlanmış olarak, hesap ve abonelik olmadan, şarkı veya liste sınırı olmadan. Kendi
+telefonunuzda veya bilgisayarınızda çalışır, yani müzik hesaplarınız başkasına geçmez.
 
-| | Trackhop | Çevrim içi aktarım servisleri |
+## Yan yana karşılaştırma
+
+| | Trackhop | Soundiiz |
 |---|---|---|
-| Nerede çalışır | Telefonunuzda veya bilgisayarınızda | Onların sunucularında |
+| Fiyat | Ücretsiz, her şey dahil | Sınırlı ücretsiz plan; fazlası ücretli planlarda |
+| Çalma listelerini taşıma | Hepsi birden veya tek tek, şarkı sınırı yok | Ücretsiz planda tek tek ve şarkı sınırıyla; toplu aktarım ücretli |
+| Senkronize tutma | Her senkronizasyon, zamanlanmış (saatlikten haftalığa), eklemeler ve isterseniz kaldırmalar | Ücretsiz planda bir senkronizasyon; fazlası ücretli |
+| Hesap | Gerekmez | Bir Soundiiz hesabı |
+| Nerede çalışır | Android telefonunuzda, bilgisayarınızda ([Windows, macOS, Linux](desktop)) veya kendi sunucunuzda ([Docker](docker)) | Soundiiz'in sunucularında, tarayıcıda |
 | Girişlerinizi kim tutar | Yalnızca cihazınız, şifreli olarak | Servis |
-| Hesap, abonelik | Gerekmez | Hesap; ücretsiz planda sınırlar |
-| Zamanlanmış senkronizasyon, silme işlemleri | Evet | Genellikle ücretli |
-| Kişisel sunucular (Navidrome, Jellyfin, Plex) | Evet | Nadiren |
+| Kendi müzik sunucunuz | Navidrome ve diğer Subsonic sunucuları, Jellyfin, Plex | Onun listesinde de var: Navidrome ve diğer Subsonic sunucuları, Jellyfin, Emby, Plex |
 | Kaynak kodu | Açık (AGPL-3.0) | Kapalı |
+
+{% include rival-facts.html of="soundiiz" %}
+
+## Soundiiz'in daha iyi olduğu durumlar
+
+- Hiçbir şey kurmadan **tarayıcıdan tek seferlik bir taşıma**.
+- Trackhop'un bağlanmadığı bir servis, örneğin Beatport veya Pandora.
+
+## Trackhop'un daha uygun olduğu durumlar
+
+- **İki servisi sürekli kullanıyorsanız** ve aynı listelerin ikisinde de kendiliğinden güncel kalmasını istiyorsanız.
+- **Uzun** veya çok sayıda çalma listeniz varsa ve onları parça parça taşımak istemiyorsanız.
+- **Müzik hesaplarınızı çevrim içi bir servise vermek istemiyorsanız**.
+- Çalma listelerinizi zamanlanmış olarak dosya halinde **yedeklemek** istiyorsanız.
 
 ## Nasıl başlanır
 

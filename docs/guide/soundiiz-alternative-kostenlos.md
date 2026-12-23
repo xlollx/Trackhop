@@ -23,11 +23,13 @@ Computer, sodass deine Zugänge zu den Musikdiensten niemals an Dritte weitergeg
 | Konto | Keins | Ein Soundiiz-Konto |
 | Wo es läuft | Auf deinem Android-Handy, deinem Computer ([Windows, macOS, Linux](desktop)) oder deinem eigenen Server ([Docker](docker)) | Auf den Servern von Soundiiz, im Browser |
 | Wer deine Zugangsdaten für die Musikdienste hat | Nur dein Gerät, verschlüsselt | Der Dienst |
-| Dein eigener Musikserver | Navidrome und andere Subsonic-Server, Jellyfin, Plex | Nicht unter den aufgeführten Diensten |
+| Dein eigener Musikserver | Navidrome und andere Subsonic-Server, Jellyfin, Plex | Auch auf der Liste: Navidrome und andere Subsonic-Server, Jellyfin, Emby, Plex |
 | Quellcode | Offen (AGPL-3.0) | Geschlossen |
 
-Die Spalte zu Soundiiz basiert auf dessen Preisseite, Stand Oktober 2026. Die aktuellen Details
+Die Spalte zu Soundiiz basiert auf dessen Preisseite, Stand Dezember 2026. Die aktuellen Details
 findest du dort.
+
+{% include rival-facts.html of="soundiiz" %}
 
 ## Wann Soundiiz die bessere Wahl ist
 

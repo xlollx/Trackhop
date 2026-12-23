@@ -1,6 +1,6 @@
 ---
-title: A free, open-source Soundiiz alternative
-description: "Free, open-source Soundiiz alternative with no track limit. Trackhop moves playlists between Spotify, Apple Music and YouTube Music and keeps them in sync."
+title: "Soundiiz alternative: free, with no track limit"
+description: "Soundiiz's free plan moves one playlist at a time, up to 200 tracks. Trackhop has no limit and keeps playlists in sync, free and open source. Compared."
 i18n: soundiiz
 ---
 
@@ -22,11 +22,13 @@ music accounts are never handed to a third party.
 | Account | None | A Soundiiz account |
 | Where it runs | On your Android phone, your computer ([Windows, macOS, Linux](desktop)) or your own server ([Docker](docker)) | On Soundiiz's servers, in the browser |
 | Who holds your music logins | Only your device, encrypted | The service |
-| Your own music server | Navidrome and other Subsonic servers, Jellyfin, Plex | Not among the services it lists |
+| Your own music server | Navidrome and other Subsonic servers, Jellyfin, Plex | On its list too: Navidrome and other Subsonic servers, Jellyfin, Emby, Plex |
 | Source code | Open (AGPL-3.0) | Closed |
 
-Soundiiz's column follows its own pricing page as of October 2026; check it there for the current
+Soundiiz's column follows its own pricing page as of December 2026; check it there for the current
 details.
+
+{% include rival-facts.html of="soundiiz" %}
 
 ## When Soundiiz is the better choice
 

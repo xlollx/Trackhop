@@ -21,7 +21,9 @@ i18n: tunemymusic
 | 개인 음악 서버 | Navidrome 및 기타 Subsonic 서버, Jellyfin, Plex | 지원 서비스 목록에 없음 |
 | 소스 코드 | 공개(AGPL-3.0) | 비공개 |
 
-TuneMyMusic 항목은 2026년 10월 기준 TuneMyMusic 웹사이트를 바탕으로 작성했습니다. 최신 정보는 해당 웹사이트에서 확인하세요.
+TuneMyMusic 항목은 2026년 12월 기준 TuneMyMusic 웹사이트를 바탕으로 작성했습니다. 최신 정보는 해당 웹사이트에서 확인하세요.
+
+{% include rival-facts.html of="tunemymusic" %}
 
 ## 이럴 때는 TuneMyMusic이 더 적합합니다
 

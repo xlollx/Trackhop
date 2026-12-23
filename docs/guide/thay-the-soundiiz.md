@@ -24,11 +24,13 @@ giao tài khoản nhạc của mình cho bên thứ ba.
 | Tài khoản | Không cần | Tài khoản Soundiiz |
 | Nơi chạy | Trên điện thoại Android, máy tính ([Windows, macOS, Linux](desktop)) hoặc máy chủ của riêng bạn ([Docker](docker)) | Trên máy chủ của Soundiiz, trong trình duyệt |
 | Ai giữ thông tin đăng nhập dịch vụ nhạc của bạn | Chỉ trên thiết bị của bạn, được mã hóa | Dịch vụ đó |
-| Máy chủ nhạc cá nhân | Navidrome và các máy chủ Subsonic khác, Jellyfin, Plex | Không có trong danh sách dịch vụ được hỗ trợ |
+| Máy chủ nhạc cá nhân | Navidrome và các máy chủ Subsonic khác, Jellyfin, Plex | Cũng có trong danh sách: Navidrome và các máy chủ Subsonic khác, Jellyfin, Emby, Plex |
 | Mã nguồn | Mở (AGPL-3.0) | Đóng |
 
-Thông tin trong cột Soundiiz dựa trên trang giá của Soundiiz tính đến tháng 10 năm 2026; hãy xem
+Thông tin trong cột Soundiiz dựa trên trang giá của Soundiiz tính đến tháng 12 năm 2026; hãy xem
 trang đó để biết thông tin mới nhất.
+
+{% include rival-facts.html of="soundiiz" %}
 
 ## Khi nào Soundiiz là lựa chọn tốt hơn
 

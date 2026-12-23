@@ -23,10 +23,12 @@ i18n: soundiiz
 | アカウント | 不要 | Soundiiz アカウント |
 | 動作環境 | 自分の Android スマートフォン、コンピューター（[Windows、macOS、Linux](desktop)）、または自分のサーバー（[Docker](docker)） | Soundiiz のサーバー上で動作し、ブラウザから利用 |
 | 音楽サービスのログイン情報の保管場所 | 自分のデバイスのみ（暗号化して保存） | サービス側 |
-| 自分の音楽サーバー | Navidrome、その他の Subsonic サーバー、Jellyfin、Plex | 対応サービスとしては未掲載 |
+| 自分の音楽サーバー | Navidrome、その他の Subsonic サーバー、Jellyfin、Plex | こちらも一覧にあり: Navidrome などの Subsonic サーバー、Jellyfin、Emby、Plex |
 | ソースコード | 公開（AGPL-3.0） | 非公開 |
 
-Soundiiz の欄は、2026年10月時点の Soundiiz 公式料金ページに基づいています。最新の詳細は同ページで確認してください。
+Soundiiz の欄は、2026年12月時点の Soundiiz 公式料金ページに基づいています。最新の詳細は同ページで確認してください。
+
+{% include rival-facts.html of="soundiiz" %}
 
 ## Soundiiz のほうが適している場合
 

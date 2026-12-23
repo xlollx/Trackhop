@@ -24,11 +24,13 @@ udostępniane stronom trzecim.
 | Konto | Brak | Konto Soundiiz |
 | Gdzie działa | Na telefonie z Androidem, komputerze ([Windows, macOS, Linux](desktop)) lub własnym serwerze ([Docker](docker)) | Na serwerach Soundiiz, w przeglądarce |
 | Kto przechowuje dane logowania do serwisów muzycznych | Tylko Twoje urządzenie, w formie zaszyfrowanej | Usługa Soundiiz |
-| Własny serwer muzyczny | Navidrome i inne serwery Subsonic, Jellyfin, Plex | Brak na liście obsługiwanych serwisów |
+| Własny serwer muzyczny | Navidrome i inne serwery Subsonic, Jellyfin, Plex | Też na liście: Navidrome i inne serwery Subsonic, Jellyfin, Emby, Plex |
 | Kod źródłowy | Otwarty (AGPL-3.0) | Zamknięty |
 
-Kolumna Soundiiz została przygotowana na podstawie cennika tej usługi z października 2026 r.; aktualne
+Kolumna Soundiiz została przygotowana na podstawie cennika tej usługi z grudnia 2026 r.; aktualne
 informacje znajdziesz na jej stronie.
+
+{% include rival-facts.html of="soundiiz" %}
 
 ## Kiedy Soundiiz jest lepszym wyborem
 

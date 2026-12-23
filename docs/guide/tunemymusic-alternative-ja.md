@@ -24,8 +24,10 @@ i18n: tunemymusic
 | 自分の音楽サーバー | Navidrome などの Subsonic サーバー、Jellyfin、Plex に対応 | 対応サービス一覧にはありません |
 | ソースコード | 公開（AGPL-3.0） | 非公開 |
 
-TuneMyMusic 欄の内容は、2026年10月時点の公式サイトの情報に基づいています。最新の情報は
+TuneMyMusic 欄の内容は、2026年12月時点の公式サイトの情報に基づいています。最新の情報は
 公式サイトでご確認ください。
+
+{% include rival-facts.html of="tunemymusic" %}
 
 ## TuneMyMusic が向いている場合
 

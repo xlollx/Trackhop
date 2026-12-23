@@ -1,0 +1,12 @@
+{%- comment -%} What another service says about itself, in the page's language: _data/rivals.yml. of: soundiiz or tunemymusic {%- endcomment -%}
+{%- assign lang = page.lang | default: 'en' | slice: 0, 2 -%}
+{%- assign f = site.data.rivals[lang] | default: site.data.rivals.en -%}
+{%- if include.of == 'soundiiz' %}{% assign name = 'Soundiiz' %}{% assign links = 'https://soundiiz.com/pricing https://soundiiz.com/features' | split: ' ' %}
+{%- else %}{% assign name = 'TuneMyMusic' %}{% assign links = 'https://www.tunemymusic.com/plans https://www.tunemymusic.com/help https://www.tunemymusic.com/features/supported' | split: ' ' %}{% endif -%}
+<h2 id="{{ include.of }}-facts">{{ f.title | replace: 'NAME', name }}</h2>
+<ul>
+{%- for x in f[include.of] %}
+<li>{{ x | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>
+{%- endfor %}
+</ul>
+<p>{{ f.sources }}: {% for x in links %}<a href="{{ x }}" rel="nofollow">{{ x | remove: 'https://' | remove: 'www.' }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}</p>

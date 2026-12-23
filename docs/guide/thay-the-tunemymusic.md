@@ -24,8 +24,10 @@ chính điện thoại hoặc máy tính của bạn, nên tài khoản nhạc c
 | Máy chủ nhạc riêng | Navidrome và các máy chủ Subsonic khác, Jellyfin, Plex | Không nằm trong danh sách các dịch vụ được hỗ trợ |
 | Mã nguồn | Mở (AGPL-3.0) | Đóng |
 
-Cột của TuneMyMusic được lập theo trang web của dịch vụ này, tính đến tháng 10 năm 2026; hãy kiểm tra trang đó để biết
+Cột của TuneMyMusic được lập theo trang web của dịch vụ này, tính đến tháng 12 năm 2026; hãy kiểm tra trang đó để biết
 thông tin mới nhất.
+
+{% include rival-facts.html of="tunemymusic" %}
 
 ## Khi nào TuneMyMusic là lựa chọn tốt hơn
 

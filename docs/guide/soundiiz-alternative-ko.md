@@ -19,10 +19,12 @@ i18n: soundiiz
 | 계정 | 필요 없음 | Soundiiz 계정 |
 | 실행 위치 | Android 휴대폰, 컴퓨터([Windows, macOS, Linux](desktop)), 사용자의 서버([Docker](docker)) | 브라우저에서 Soundiiz 서버를 통해 실행 |
 | 음악 로그인 정보 보관 주체 | 사용자 기기에만 암호화되어 저장 | 서비스 제공사 |
-| 개인 음악 서버 | Navidrome 및 기타 Subsonic 서버, Jellyfin, Plex | 지원 서비스 목록에 없음 |
+| 개인 음악 서버 | Navidrome 및 기타 Subsonic 서버, Jellyfin, Plex | 목록에 있음: Navidrome 및 기타 Subsonic 서버, Jellyfin, Emby, Plex |
 | 소스 코드 | 공개(AGPL-3.0) | 비공개 |
 
-Soundiiz 항목은 2026년 10월 기준 Soundiiz 가격 페이지를 바탕으로 작성했습니다. 최신 정보는 해당 페이지에서 확인하세요.
+Soundiiz 항목은 2026년 12월 기준 Soundiiz 가격 페이지를 바탕으로 작성했습니다. 최신 정보는 해당 페이지에서 확인하세요.
+
+{% include rival-facts.html of="soundiiz" %}
 
 ## 이럴 때는 Soundiiz가 더 적합합니다
 

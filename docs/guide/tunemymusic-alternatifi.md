@@ -25,8 +25,10 @@ kontrolünüzde kalır.
 | Kendi müzik sunucunuz | Navidrome ve diğer Subsonic sunucuları, Jellyfin, Plex | Listelediği servisler arasında yok |
 | Kaynak kodu | Açık (AGPL-3.0) | Kapalı |
 
-TuneMyMusic sütunundaki bilgiler, Ekim 2026 itibarıyla kendi web sitesindeki bilgilere dayanır; güncel
+TuneMyMusic sütunundaki bilgiler, Aralık 2026 itibarıyla kendi web sitesindeki bilgilere dayanır; güncel
 ayrıntılar için sitesini kontrol edin.
+
+{% include rival-facts.html of="tunemymusic" %}
 
 ## TuneMyMusic'in daha iyi bir seçim olduğu durumlar
 

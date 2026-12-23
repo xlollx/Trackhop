@@ -1,6 +1,6 @@
 ---
-title: A free, open-source TuneMyMusic alternative
-description: "Free and open source, with no track limit: Trackhop moves playlists between Spotify, Apple Music and YouTube Music, and keeps them in sync automatically."
+title: "TuneMyMusic alternative: free, with no song limit"
+description: "TuneMyMusic is free up to 500 songs. Trackhop has no song limit and keeps playlists in sync on a schedule, free and open source. Side by side."
 i18n: tunemymusic
 ---
 
@@ -23,8 +23,10 @@ own phone or computer, so your music accounts stay with you.
 | Your own music server | Navidrome and other Subsonic servers, Jellyfin, Plex | Not among the services it lists |
 | Source code | Open (AGPL-3.0) | Closed |
 
-TuneMyMusic's column follows its own website as of October 2026; check it there for the current
+TuneMyMusic's column follows its own website as of December 2026; check it there for the current
 details.
+
+{% include rival-facts.html of="tunemymusic" %}
 
 ## When TuneMyMusic is the better choice
 

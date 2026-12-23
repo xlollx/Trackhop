@@ -25,8 +25,10 @@ contrôle de vos comptes musicaux.
 | Votre propre serveur musical | Navidrome et autres serveurs Subsonic, Jellyfin, Plex | Ne figure pas parmi les services proposés |
 | Code source | Ouvert (AGPL-3.0) | Fermé |
 
-Les informations de la colonne TuneMyMusic sont celles de son site web en octobre 2026 ; consultez-le
+Les informations de la colonne TuneMyMusic sont celles de son site web en décembre 2026 ; consultez-le
 pour connaître les informations à jour.
+
+{% include rival-facts.html of="tunemymusic" %}
 
 ## Quand TuneMyMusic est préférable
 

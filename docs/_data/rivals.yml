@@ -1,0 +1,224 @@
+# What Soundiiz and TuneMyMusic say on their own public pages, read on 23 December 2026: soundiiz.com/pricing and /features,
+# tunemymusic.com/plans, /help, /features/sync and /features/supported. Facts only, no judgement. When one changes, read the pages
+# again and change every language and the date in `title`. Shown by _includes/rival-facts.html.
+en:
+  title: "What NAME says about itself, on 23 December 2026"
+  sources: "Sources"
+  soundiiz:
+    - "**Free plan**: as many playlists as you want, one at a time, up to 200 tracks from each, and one automatic sync. Favourites (tracks, albums, artists) and file export are not in it."
+    - "**Premium**: $39 a year, or $5 a month. No track limit, 20 syncs, favourites, file export, sorting and duplicate removal."
+    - "**Syncs** run daily, weekly or monthly, from one service to another. The same playlist kept on two services counts as two syncs."
+    - "**43 services**, by its own count, Beatport, Pandora and KKBOX among them. Navidrome, Jellyfin, Plex, Emby and Subsonic servers are on the list too."
+  tunemymusic:
+    - "**Without paying**: up to 500 tracks in all, and a playlist saved as a TXT or CSV file."
+    - "**Premium**: $2 a month, billed once a year. Unlimited transfers and up to 20 syncs. **Sync Pro**, $6.25 a month billed the same way, has 250."
+    - "**Syncs** run every day. *Mirror* also removes the songs you remove from the source, *Add only* does not."
+    - "**19 services** in its table, Yandex Music, KKBOX, Anghami and Pandora among them. Navidrome, Jellyfin and Plex are not in it."
+it:
+  title: "Che cosa dice NAME di sé, al 23 dicembre 2026"
+  sources: "Fonti"
+  soundiiz:
+    - "**Piano gratuito**: quante playlist vuoi, una alla volta, fino a 200 brani per ognuna, e una sincronizzazione automatica. I preferiti (brani, album, artisti) e l'esportazione in un file non sono compresi."
+    - "**Premium**: 39 $ l'anno, oppure 5 $ al mese. Nessun limite di brani, 20 sincronizzazioni, preferiti, esportazione, ordinamento e rimozione dei doppioni."
+    - "**Le sincronizzazioni** girano ogni giorno, settimana o mese, da un servizio a un altro. La stessa playlist tenuta su due servizi conta come due."
+    - "**43 servizi**, secondo il suo conteggio, tra cui Beatport, Pandora e KKBOX. In elenco ci sono anche i server Navidrome, Jellyfin, Plex, Emby e Subsonic."
+  tunemymusic:
+    - "**Senza pagare**: fino a 500 brani in tutto, e una playlist salvata in un file TXT o CSV."
+    - "**Premium**: 2 $ al mese, addebitati una volta l'anno. Trasferimenti illimitati e fino a 20 sincronizzazioni. **Sync Pro**, 6,25 $ al mese addebitati allo stesso modo, ne ha 250."
+    - "**Le sincronizzazioni** girano ogni giorno. *Mirror* toglie anche i brani che togli dall'origine, *Add only* no."
+    - "**19 servizi** nella sua tabella, tra cui Yandex Music, KKBOX, Anghami e Pandora. Navidrome, Jellyfin e Plex non ci sono."
+es:
+  title: "Lo que NAME dice de sí mismo, a 23 de diciembre de 2026"
+  sources: "Fuentes"
+  soundiiz:
+    - "**Plan gratuito**: todas las playlists que quieras, de una en una, hasta 200 canciones de cada una, y una sincronización automática. Los favoritos (canciones, álbumes, artistas) y la exportación a un archivo no están incluidos."
+    - "**Premium**: 39 $ al año o 5 $ al mes. Sin límite de canciones, 20 sincronizaciones, favoritos, exportación, ordenación y eliminación de repetidas."
+    - "**Las sincronizaciones** se hacen cada día, semana o mes, de un servicio a otro. La misma playlist en dos servicios cuenta como dos."
+    - "**43 servicios**, según su propio recuento, entre ellos Beatport, Pandora y KKBOX. En la lista también están los servidores Navidrome, Jellyfin, Plex, Emby y Subsonic."
+  tunemymusic:
+    - "**Sin pagar**: hasta 500 canciones en total, y una playlist guardada como archivo TXT o CSV."
+    - "**Premium**: 2 $ al mes, cobrados una vez al año. Transferencias ilimitadas y hasta 20 sincronizaciones. **Sync Pro**, 6,25 $ al mes cobrados igual, tiene 250."
+    - "**Las sincronizaciones** se hacen cada día. *Mirror* también quita las canciones que quitas del origen; *Add only* no."
+    - "**19 servicios** en su tabla, entre ellos Yandex Music, KKBOX, Anghami y Pandora. Navidrome, Jellyfin y Plex no aparecen."
+pt:
+  title: "O que o NAME diz de si mesmo, em 23 de dezembro de 2026"
+  sources: "Fontes"
+  soundiiz:
+    - "**Plano gratuito**: quantas playlists quiser, uma por vez, até 200 músicas de cada uma, e uma sincronização automática. Os favoritos (músicas, álbuns, artistas) e a exportação para um arquivo não estão incluídos."
+    - "**Premium**: US$ 39 por ano ou US$ 5 por mês. Sem limite de músicas, 20 sincronizações, favoritos, exportação, ordenação e remoção de repetidas."
+    - "**As sincronizações** rodam todo dia, toda semana ou todo mês, de um serviço para outro. A mesma playlist em dois serviços conta como duas."
+    - "**43 serviços**, pela própria contagem, entre eles Beatport, Pandora e KKBOX. Os servidores Navidrome, Jellyfin, Plex, Emby e Subsonic também estão na lista."
+  tunemymusic:
+    - "**Sem pagar**: até 500 músicas no total, e uma playlist salva como arquivo TXT ou CSV."
+    - "**Premium**: US$ 2 por mês, cobrados uma vez por ano. Transferências ilimitadas e até 20 sincronizações. O **Sync Pro**, US$ 6,25 por mês cobrados do mesmo jeito, tem 250."
+    - "**As sincronizações** rodam todo dia. *Mirror* também remove as músicas que você remove da origem; *Add only* não."
+    - "**19 serviços** na tabela, entre eles Yandex Music, KKBOX, Anghami e Pandora. Navidrome, Jellyfin e Plex não aparecem."
+fr:
+  title: "Ce que NAME dit de lui-même, au 23 décembre 2026"
+  sources: "Sources"
+  soundiiz:
+    - "**Offre gratuite** : autant de playlists que l’on veut, une à la fois, jusqu’à 200 titres pour chacune, et une synchronisation automatique. Les favoris (titres, albums, artistes) et l’export vers un fichier n’en font pas partie."
+    - "**Premium** : 39 $ par an ou 5 $ par mois. Pas de limite de titres, 20 synchronisations, favoris, export, tri et suppression des doublons."
+    - "**Les synchronisations** tournent chaque jour, semaine ou mois, d’un service vers un autre. La même playlist sur deux services compte pour deux."
+    - "**43 services**, selon son propre compte, dont Beatport, Pandora et KKBOX. Les serveurs Navidrome, Jellyfin, Plex, Emby et Subsonic sont aussi dans la liste."
+  tunemymusic:
+    - "**Sans payer** : jusqu’à 500 titres en tout, et une playlist enregistrée dans un fichier TXT ou CSV."
+    - "**Premium** : 2 $ par mois, facturés une fois par an. Transferts illimités et jusqu’à 20 synchronisations. **Sync Pro**, 6,25 $ par mois facturés de la même façon, en a 250."
+    - "**Les synchronisations** tournent chaque jour. *Mirror* retire aussi les titres retirés de la source, *Add only* non."
+    - "**19 services** dans son tableau, dont Yandex Music, KKBOX, Anghami et Pandora. Navidrome, Jellyfin et Plex n’y sont pas."
+de:
+  title: "Was NAME über sich selbst sagt, Stand 23. Dezember 2026"
+  sources: "Quellen"
+  soundiiz:
+    - "**Kostenloser Tarif**: beliebig viele Playlists, eine nach der anderen, bis zu 200 Songs aus jeder, und eine automatische Synchronisierung. Favoriten (Songs, Alben, Interpreten) und der Export in eine Datei gehören nicht dazu."
+    - "**Premium**: 39 $ im Jahr oder 5 $ im Monat. Kein Songlimit, 20 Synchronisierungen, Favoriten, Export, Sortieren und Entfernen von Doppelten."
+    - "**Synchronisierungen** laufen täglich, wöchentlich oder monatlich, von einem Dienst zum anderen. Dieselbe Playlist auf zwei Diensten zählt doppelt."
+    - "**43 Dienste** nach eigener Zählung, darunter Beatport, Pandora und KKBOX. Auch Navidrome-, Jellyfin-, Plex-, Emby- und Subsonic-Server stehen auf der Liste."
+  tunemymusic:
+    - "**Ohne zu bezahlen**: insgesamt bis zu 500 Songs, und eine Playlist als TXT- oder CSV-Datei."
+    - "**Premium**: 2 $ im Monat, einmal im Jahr abgerechnet. Unbegrenzte Übertragungen und bis zu 20 Synchronisierungen. **Sync Pro**, 6,25 $ im Monat, ebenso abgerechnet, hat 250."
+    - "**Synchronisierungen** laufen täglich. *Mirror* entfernt auch die Songs, die du in der Quelle entfernst, *Add only* nicht."
+    - "**19 Dienste** in der eigenen Tabelle, darunter Yandex Music, KKBOX, Anghami und Pandora. Navidrome, Jellyfin und Plex stehen nicht darin."
+pl:
+  title: "Co NAME podaje o sobie, stan na 23 grudnia 2026 r."
+  sources: "Źródła"
+  soundiiz:
+    - "**Plan darmowy**: dowolna liczba playlist, po jednej, do 200 utworów z każdej, i jedna automatyczna synchronizacja. Ulubione (utwory, albumy, wykonawcy) i eksport do pliku nie są w nim zawarte."
+    - "**Premium**: 39 USD rocznie albo 5 USD miesięcznie. Bez limitu utworów, 20 synchronizacji, ulubione, eksport, sortowanie i usuwanie duplikatów."
+    - "**Synchronizacje** działają codziennie, co tydzień lub co miesiąc, z jednego serwisu do drugiego. Ta sama playlista w dwóch serwisach liczy się jako dwie."
+    - "**43 serwisy** według własnych danych, w tym Beatport, Pandora i KKBOX. Na liście są też serwery Navidrome, Jellyfin, Plex, Emby i Subsonic."
+  tunemymusic:
+    - "**Bez płacenia**: łącznie do 500 utworów oraz playlista zapisana w pliku TXT lub CSV."
+    - "**Premium**: 2 USD miesięcznie, płatne raz w roku. Nieograniczone przenoszenie i do 20 synchronizacji. **Sync Pro**, 6,25 USD miesięcznie płatne tak samo, ma ich 250."
+    - "**Synchronizacje** działają codziennie. *Mirror* usuwa też utwory usunięte ze źródła, *Add only* nie."
+    - "**19 serwisów** w tabeli, w tym Yandex Music, KKBOX, Anghami i Pandora. Navidrome, Jellyfin i Plex w niej nie ma."
+ru:
+  title: "Что NAME сообщает о себе, на 23 декабря 2026 года"
+  sources: "Источники"
+  soundiiz:
+    - "**Бесплатный тариф**: сколько угодно плейлистов, по одному, до 200 песен из каждого, и одна автоматическая синхронизация. Избранное (песни, альбомы, исполнители) и экспорт в файл в него не входят."
+    - "**Premium**: 39 $ в год или 5 $ в месяц. Без ограничения по песням, 20 синхронизаций, избранное, экспорт, сортировка и удаление дубликатов."
+    - "**Синхронизации** выполняются раз в день, неделю или месяц, из одного сервиса в другой. Один и тот же плейлист в двух сервисах считается за две."
+    - "**43 сервиса** по его собственным данным, среди них Beatport, Pandora и KKBOX. В списке есть и серверы Navidrome, Jellyfin, Plex, Emby и Subsonic."
+  tunemymusic:
+    - "**Без оплаты**: всего до 500 песен и плейлист, сохранённый в файл TXT или CSV."
+    - "**Premium**: 2 $ в месяц с оплатой раз в год. Перенос без ограничений и до 20 синхронизаций. В **Sync Pro**, 6,25 $ в месяц с такой же оплатой, их 250."
+    - "**Синхронизации** выполняются каждый день. *Mirror* убирает и песни, удалённые в источнике, *Add only* — нет."
+    - "**19 сервисов** в его таблице, среди них Яндекс Музыка, KKBOX, Anghami и Pandora. Navidrome, Jellyfin и Plex в ней нет."
+tr:
+  title: "NAME kendisi hakkında ne diyor, 23 Aralık 2026"
+  sources: "Kaynaklar"
+  soundiiz:
+    - "**Ücretsiz plan**: istenen sayıda çalma listesi, tek tek, her birinden en fazla 200 şarkı ve bir otomatik senkronizasyon. Favoriler (şarkılar, albümler, sanatçılar) ve dosyaya aktarma buna dahil değil."
+    - "**Premium**: yılda 39 $ veya ayda 5 $. Şarkı sınırı yok, 20 senkronizasyon, favoriler, dosyaya aktarma, sıralama ve tekrarları kaldırma."
+    - "**Senkronizasyonlar** her gün, hafta veya ay, bir servisten diğerine çalışır. İki serviste tutulan aynı çalma listesi iki sayılır."
+    - "**Kendi sayımına göre 43 servis**; Beatport, Pandora ve KKBOX da aralarında. Navidrome, Jellyfin, Plex, Emby ve Subsonic sunucuları da listede."
+  tunemymusic:
+    - "**Ödeme yapmadan**: toplam 500 şarkıya kadar ve TXT veya CSV dosyası olarak kaydedilen bir çalma listesi."
+    - "**Premium**: ayda 2 $, yılda bir kez faturalanır. Sınırsız aktarma ve 20 senkronizasyona kadar. Aynı şekilde faturalanan, ayda 6,25 $ olan **Sync Pro**'da 250 tane var."
+    - "**Senkronizasyonlar** her gün çalışır. *Mirror* kaynaktan kaldırılan şarkıları da kaldırır, *Add only* kaldırmaz."
+    - "**Tablosunda 19 servis** var; Yandex Music, KKBOX, Anghami ve Pandora da aralarında. Navidrome, Jellyfin ve Plex yok."
+ja:
+  title: "NAME 自身の説明（2026年12月23日時点）"
+  sources: "出典"
+  soundiiz:
+    - "**無料プラン**: プレイリストは何件でも、1 件ずつ、それぞれ 200 曲まで。自動同期は 1 件。お気に入り（曲、アルバム、アーティスト）とファイルへの書き出しは含まれません。"
+    - "**Premium**: 年 39 ドル、または月 5 ドル。曲数の制限なし、同期 20 件、お気に入り、書き出し、並べ替え、重複の削除。"
+    - "**同期**は毎日、毎週または毎月、あるサービスから別のサービスへ実行されます。同じプレイリストを 2 つのサービスに保つと 2 件と数えます。"
+    - "**43 のサービス**（同社の集計）。Beatport、Pandora、KKBOX のほか、Navidrome、Jellyfin、Plex、Emby、Subsonic のサーバーも一覧にあります。"
+  tunemymusic:
+    - "**支払いなし**: 合計 500 曲まで。プレイリストを TXT または CSV ファイルに保存できます。"
+    - "**Premium**: 月 2 ドル、年 1 回の請求。転送は無制限、同期は 20 件まで。同じく年 1 回請求の **Sync Pro**（月 6.25 ドル）は 250 件。"
+    - "**同期**は毎日実行されます。*Mirror* は元から消した曲も消し、*Add only* は消しません。"
+    - "**19 のサービス**が同社の表にあり、Yandex Music、KKBOX、Anghami、Pandora を含みます。Navidrome、Jellyfin、Plex はありません。"
+ko:
+  title: "NAME 공식 페이지에 적힌 내용 (2026년 12월 23일 기준)"
+  sources: "출처"
+  soundiiz:
+    - "**무료 요금제**: 플레이리스트는 원하는 만큼, 한 번에 하나씩, 각각 200곡까지, 자동 동기화는 1개. 즐겨찾기(곡, 앨범, 아티스트)와 파일 내보내기는 포함되지 않습니다."
+    - "**Premium**: 연 39달러 또는 월 5달러. 곡 수 제한 없음, 동기화 20개, 즐겨찾기, 내보내기, 정렬, 중복 제거."
+    - "**동기화**는 매일, 매주 또는 매월, 한 서비스에서 다른 서비스로 실행됩니다. 같은 플레이리스트를 두 서비스에 유지하면 2개로 셉니다."
+    - "**자체 집계로 43개 서비스**. Beatport, Pandora, KKBOX와 함께 Navidrome, Jellyfin, Plex, Emby, Subsonic 서버도 목록에 있습니다."
+  tunemymusic:
+    - "**결제 없이**: 모두 합쳐 500곡까지, 그리고 플레이리스트를 TXT 또는 CSV 파일로 저장."
+    - "**Premium**: 월 2달러, 1년에 한 번 청구. 무제한 전송과 동기화 20개까지. 같은 방식으로 청구되는 **Sync Pro**(월 6.25달러)는 250개."
+    - "**동기화**는 매일 실행됩니다. *Mirror*는 원본에서 지운 곡도 지우고, *Add only*는 지우지 않습니다."
+    - "**표에 있는 서비스는 19개**이며 Yandex Music, KKBOX, Anghami, Pandora가 포함됩니다. Navidrome, Jellyfin, Plex는 없습니다."
+zh:
+  title: "NAME 官方自己的说明（截至 2026 年 12 月 23 日）"
+  sources: "来源"
+  soundiiz:
+    - "**免费方案**：歌单数量不限，每次一个，每个最多 200 首歌，外加一个自动同步。不包含收藏（歌曲、专辑、歌手）和导出文件。"
+    - "**Premium**：每年 39 美元，或每月 5 美元。歌曲数量不限，20 个同步，收藏、导出、排序和去除重复。"
+    - "**同步**每天、每周或每月运行，从一个服务到另一个服务。同一个歌单保持在两个服务上算两个同步。"
+    - "**43 个服务**（官方统计），包括 Beatport、Pandora 和 KKBOX。Navidrome、Jellyfin、Plex、Emby 和 Subsonic 服务器也在列表中。"
+  tunemymusic:
+    - "**不付费**：总共最多 500 首歌，并可把歌单保存为 TXT 或 CSV 文件。"
+    - "**Premium**：每月 2 美元，按年收费。转移不限量，最多 20 个同步。同样按年收费的 **Sync Pro**（每月 6.25 美元）有 250 个。"
+    - "**同步**每天运行。*Mirror* 会同时移除你从来源移除的歌曲，*Add only* 不会。"
+    - "**表中列出 19 个服务**，包括 Yandex Music、KKBOX、Anghami 和 Pandora。没有 Navidrome、Jellyfin 和 Plex。"
+id:
+  title: "Apa kata NAME tentang dirinya, per 23 Desember 2026"
+  sources: "Sumber"
+  soundiiz:
+    - "**Paket gratis**: playlist sebanyak yang Anda mau, satu per satu, hingga 200 lagu dari masing-masing, dan satu sinkronisasi otomatis. Favorit (lagu, album, artis) dan ekspor ke file tidak termasuk."
+    - "**Premium**: US$39 per tahun atau US$5 per bulan. Tanpa batas lagu, 20 sinkronisasi, favorit, ekspor, pengurutan, dan penghapusan duplikat."
+    - "**Sinkronisasi** berjalan setiap hari, minggu, atau bulan, dari satu layanan ke layanan lain. Playlist yang sama di dua layanan dihitung dua."
+    - "**43 layanan** menurut hitungannya sendiri, termasuk Beatport, Pandora, dan KKBOX. Server Navidrome, Jellyfin, Plex, Emby, dan Subsonic juga ada dalam daftar."
+  tunemymusic:
+    - "**Tanpa membayar**: hingga 500 lagu secara keseluruhan, dan playlist yang disimpan sebagai file TXT atau CSV."
+    - "**Premium**: US$2 per bulan, ditagih sekali setahun. Transfer tanpa batas dan hingga 20 sinkronisasi. **Sync Pro**, US$6,25 per bulan yang ditagih dengan cara sama, punya 250."
+    - "**Sinkronisasi** berjalan setiap hari. *Mirror* juga menghapus lagu yang Anda hapus dari sumber, *Add only* tidak."
+    - "**19 layanan** dalam tabelnya, termasuk Yandex Music, KKBOX, Anghami, dan Pandora. Navidrome, Jellyfin, dan Plex tidak ada."
+hi:
+  title: "NAME अपने बारे में क्या बताता है, 23 दिसंबर 2026"
+  sources: "स्रोत"
+  soundiiz:
+    - "**मुफ़्त प्लान**: जितनी चाहें उतनी प्लेलिस्ट, एक बार में एक, हर एक से 200 गाने तक, और एक ऑटोमैटिक सिंक। पसंदीदा (गाने, एल्बम, कलाकार) और फ़ाइल में एक्सपोर्ट इसमें शामिल नहीं हैं।"
+    - "**Premium**: साल के $39 या महीने के $5। गानों की कोई सीमा नहीं, 20 सिंक, पसंदीदा, एक्सपोर्ट, क्रम बदलना और डुप्लीकेट हटाना।"
+    - "**सिंक** हर दिन, हफ़्ते या महीने, एक सर्विस से दूसरी सर्विस में चलते हैं। दो सर्विस पर रखी गई एक ही प्लेलिस्ट दो सिंक गिनी जाती है।"
+    - "**उसकी अपनी गिनती के अनुसार 43 सर्विस**, जिनमें Beatport, Pandora और KKBOX भी हैं। Navidrome, Jellyfin, Plex, Emby और Subsonic सर्वर भी सूची में हैं।"
+  tunemymusic:
+    - "**बिना भुगतान**: कुल 500 गाने तक, और प्लेलिस्ट TXT या CSV फ़ाइल में।"
+    - "**Premium**: महीने के $2, साल में एक बार बिल। असीमित ट्रांसफ़र और 20 सिंक तक। इसी तरह बिल होने वाले **Sync Pro** (महीने के $6.25) में 250 हैं।"
+    - "**सिंक** हर दिन चलते हैं। *Mirror* स्रोत से हटाए गए गाने भी हटाता है, *Add only* नहीं।"
+    - "**उसकी टेबल में 19 सर्विस** हैं, जिनमें Yandex Music, KKBOX, Anghami और Pandora भी हैं। Navidrome, Jellyfin और Plex नहीं हैं।"
+vi:
+  title: "NAME tự giới thiệu thế nào, tính đến ngày 23 tháng 12 năm 2026"
+  sources: "Nguồn"
+  soundiiz:
+    - "**Gói miễn phí**: bao nhiêu danh sách phát cũng được, mỗi lần một danh sách, tối đa 200 bài mỗi danh sách, và một lượt đồng bộ tự động. Không gồm mục yêu thích (bài hát, album, nghệ sĩ) và xuất ra tệp."
+    - "**Premium**: 39 USD mỗi năm hoặc 5 USD mỗi tháng. Không giới hạn số bài, 20 lượt đồng bộ, mục yêu thích, xuất tệp, sắp xếp và xóa bài trùng."
+    - "**Đồng bộ** chạy hằng ngày, hằng tuần hoặc hằng tháng, từ dịch vụ này sang dịch vụ khác. Cùng một danh sách giữ trên hai dịch vụ được tính là hai lượt."
+    - "**43 dịch vụ** theo số liệu của chính họ, trong đó có Beatport, Pandora và KKBOX. Máy chủ Navidrome, Jellyfin, Plex, Emby và Subsonic cũng có trong danh sách."
+  tunemymusic:
+    - "**Không trả tiền**: tổng cộng tối đa 500 bài, và lưu danh sách phát thành tệp TXT hoặc CSV."
+    - "**Premium**: 2 USD mỗi tháng, thanh toán một lần mỗi năm. Chuyển không giới hạn và tối đa 20 lượt đồng bộ. **Sync Pro**, 6,25 USD mỗi tháng, thanh toán tương tự, có 250 lượt."
+    - "**Đồng bộ** chạy hằng ngày. *Mirror* cũng xóa những bài bạn xóa khỏi nguồn, còn *Add only* thì không."
+    - "**19 dịch vụ** trong bảng của họ, trong đó có Yandex Music, KKBOX, Anghami và Pandora. Không có Navidrome, Jellyfin và Plex."
+uk:
+  title: "Що NAME повідомляє про себе, станом на 23 грудня 2026 року"
+  sources: "Джерела"
+  soundiiz:
+    - "**Безкоштовний тариф**: скільки завгодно плейлистів, по одному, до 200 пісень із кожного, і одна автоматична синхронізація. Вибране (пісні, альбоми, виконавці) та експорт у файл до нього не входять."
+    - "**Premium**: 39 $ на рік або 5 $ на місяць. Без обмеження кількості пісень, 20 синхронізацій, вибране, експорт, сортування й видалення дублікатів."
+    - "**Синхронізації** виконуються раз на день, тиждень або місяць, з одного сервісу в інший. Той самий плейлист у двох сервісах рахується за дві."
+    - "**43 сервіси** за його власними даними, серед них Beatport, Pandora і KKBOX. У списку є й сервери Navidrome, Jellyfin, Plex, Emby та Subsonic."
+  tunemymusic:
+    - "**Без оплати**: загалом до 500 пісень і плейлист, збережений у файл TXT або CSV."
+    - "**Premium**: 2 $ на місяць з оплатою раз на рік. Перенесення без обмежень і до 20 синхронізацій. У **Sync Pro**, 6,25 $ на місяць з такою самою оплатою, їх 250."
+    - "**Синхронізації** виконуються щодня. *Mirror* прибирає й пісні, видалені з джерела, *Add only* — ні."
+    - "**19 сервісів** у його таблиці, серед них Yandex Music, KKBOX, Anghami і Pandora. Navidrome, Jellyfin і Plex у ній немає."
+th:
+  title: "สิ่งที่ NAME บอกเกี่ยวกับตัวเอง ณ วันที่ 23 ธันวาคม 2026"
+  sources: "แหล่งข้อมูล"
+  soundiiz:
+    - "**แผนฟรี**: กี่เพลย์ลิสต์ก็ได้ ทีละรายการ สูงสุด 200 เพลงต่อเพลย์ลิสต์ และซิงก์อัตโนมัติหนึ่งรายการ ไม่รวมรายการโปรด (เพลง อัลบั้ม ศิลปิน) และการส่งออกเป็นไฟล์"
+    - "**Premium**: 39 ดอลลาร์ต่อปี หรือ 5 ดอลลาร์ต่อเดือน ไม่จำกัดจำนวนเพลง ซิงก์ 20 รายการ รายการโปรด การส่งออก การเรียงลำดับ และการลบเพลงซ้ำ"
+    - "**การซิงก์** ทำงานทุกวัน ทุกสัปดาห์ หรือทุกเดือน จากบริการหนึ่งไปยังอีกบริการหนึ่ง เพลย์ลิสต์เดียวกันบนสองบริการนับเป็นสองรายการ"
+    - "**43 บริการ** ตามที่ระบุเอง รวมถึง Beatport, Pandora และ KKBOX เซิร์ฟเวอร์ Navidrome, Jellyfin, Plex, Emby และ Subsonic ก็อยู่ในรายการด้วย"
+  tunemymusic:
+    - "**โดยไม่จ่ายเงิน**: รวมทั้งหมดสูงสุด 500 เพลง และบันทึกเพลย์ลิสต์เป็นไฟล์ TXT หรือ CSV"
+    - "**Premium**: 2 ดอลลาร์ต่อเดือน เรียกเก็บปีละครั้ง ย้ายได้ไม่จำกัด และซิงก์สูงสุด 20 รายการ ส่วน **Sync Pro** 6.25 ดอลลาร์ต่อเดือน เรียกเก็บแบบเดียวกัน มี 250 รายการ"
+    - "**การซิงก์** ทำงานทุกวัน *Mirror* จะลบเพลงที่คุณลบออกจากต้นทางด้วย ส่วน *Add only* จะไม่ลบ"
+    - "**19 บริการ** ในตารางของเขา รวมถึง Yandex Music, KKBOX, Anghami และ Pandora ไม่มี Navidrome, Jellyfin และ Plex"

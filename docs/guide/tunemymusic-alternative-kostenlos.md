@@ -24,8 +24,10 @@ eigenen Smartphone oder Computer, sodass deine Musik-Konten bei dir bleiben.
 | Eigener Musikserver | Navidrome und andere Subsonic-Server, Jellyfin, Plex | Nicht unter den aufgeführten Diensten |
 | Quellcode | Offen (AGPL-3.0) | Geschlossen |
 
-Die Informationen zu TuneMyMusic stammen von dessen Website (Stand: Oktober 2026); aktuelle Details
+Die Informationen zu TuneMyMusic stammen von dessen Website (Stand: Dezember 2026); aktuelle Details
 findest du dort.
+
+{% include rival-facts.html of="tunemymusic" %}
 
 ## Wann TuneMyMusic die bessere Wahl ist
 

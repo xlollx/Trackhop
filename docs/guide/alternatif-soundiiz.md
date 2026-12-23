@@ -24,11 +24,13 @@ ketiga.
 | Akun | Tidak perlu akun | Akun Soundiiz |
 | Tempat menjalankannya | Di ponsel Android, komputer ([Windows, macOS, Linux](desktop)), atau server Anda sendiri ([Docker](docker)) | Di server Soundiiz, melalui browser |
 | Siapa yang menyimpan login akun musik Anda | Hanya perangkat Anda, dalam keadaan terenkripsi | Layanan tersebut |
-| Server musik Anda sendiri | Navidrome dan server Subsonic lainnya, Jellyfin, Plex | Tidak termasuk dalam daftar layanannya |
+| Server musik Anda sendiri | Navidrome dan server Subsonic lainnya, Jellyfin, Plex | Juga ada dalam daftarnya: Navidrome dan server Subsonic lainnya, Jellyfin, Emby, Plex |
 | Kode sumber | Terbuka (AGPL-3.0) | Tertutup |
 
-Kolom Soundiiz mengikuti halaman harga resminya per Oktober 2026; lihat halaman tersebut untuk
+Kolom Soundiiz mengikuti halaman harga resminya per Dezember 2026; lihat halaman tersebut untuk
 detail terbaru.
+
+{% include rival-facts.html of="soundiiz" %}
 
 ## Kapan Soundiiz menjadi pilihan yang lebih baik
 

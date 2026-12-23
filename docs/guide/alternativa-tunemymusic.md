@@ -1,6 +1,6 @@
 ---
-title: "Alternativa gratuita a TuneMyMusic, open source"
-description: "Oltre i 500 brani gratuiti di TuneMyMusic: Trackhop trasferisce le playlist senza limite di brani e le tiene sincronizzate. Gratis e open source."
+title: "Alternativa gratis a TuneMyMusic, senza limite di brani"
+description: "TuneMyMusic è gratis fino a 500 brani. Trackhop non ha limiti e tiene le playlist sincronizzate a orari fissi, gratis e open source. A confronto."
 lang: it
 i18n: tunemymusic
 ---
@@ -24,8 +24,10 @@ brani. Funziona sul tuo telefono o computer, così i tuoi account musicali resta
 | Il tuo server musicale | Navidrome e altri server Subsonic, Jellyfin, Plex | Non è tra i servizi elencati |
 | Codice sorgente | Aperto (AGPL-3.0) | Chiuso |
 
-La colonna di TuneMyMusic riporta quanto indicato sul suo sito web a ottobre 2026; controlla lì i
+La colonna di TuneMyMusic riporta quanto indicato sul suo sito web a dicembre 2026; controlla lì i
 dettagli aggiornati.
+
+{% include rival-facts.html of="tunemymusic" %}
 
 ## Quando TuneMyMusic è la scelta migliore
 
@@ -69,4 +71,4 @@ Su Desktop e Docker Spotify richiede una tua chiave, che dà solo agli account P
 **Trasferisce anche i brani preferiti e gli album?** Brani preferiti, album salvati e artisti seguiti
 possono essere l'origine di una sync, oltre alle playlist.
 
-[Tutte le guide](./) · [Un'alternativa a Soundiiz](soundiiz-alternative)
+[Tutte le guide](./) · [Un'alternativa a Soundiiz](alternativa-soundiiz)

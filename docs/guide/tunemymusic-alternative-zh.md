@@ -23,7 +23,9 @@ Trackhop 同样能完成这种转移，还能在此之后按计划**让歌单保
 | 自己的音乐服务器 | Navidrome 和其他 Subsonic 服务器、Jellyfin、Plex | 不在其列出的支持服务中 |
 | 源代码 | 开放（AGPL-3.0） | 闭源 |
 
-TuneMyMusic 一栏依据其官网截至 2026 年 10 月的信息整理；最新详情请查看其官网。
+TuneMyMusic 一栏依据其官网截至 2026 年 12 月的信息整理；最新详情请查看其官网。
+
+{% include rival-facts.html of="tunemymusic" %}
 
 ## 什么时候 TuneMyMusic 更合适
 

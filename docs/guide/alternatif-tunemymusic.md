@@ -24,8 +24,10 @@ di ponsel atau komputer Anda sendiri, sehingga akses ke akun musik Anda tetap be
 | Server musik pribadi | Navidrome dan server Subsonic lainnya, Jellyfin, Plex | Tidak tercantum dalam daftar layanannya |
 | Kode sumber | Terbuka (AGPL-3.0) | Tertutup |
 
-Informasi pada kolom TuneMyMusic mengacu pada situs webnya per Oktober 2026; kunjungi situs tersebut untuk
+Informasi pada kolom TuneMyMusic mengacu pada situs webnya per Dezember 2026; kunjungi situs tersebut untuk
 mengetahui detail terbaru.
+
+{% include rival-facts.html of="tunemymusic" %}
 
 ## Kapan TuneMyMusic menjadi pilihan yang lebih baik
 

@@ -23,11 +23,13 @@ propre téléphone ou ordinateur : vos comptes de musique ne sont donc jamais co
 | Compte | Aucun | Un compte Soundiiz |
 | Où il fonctionne | Sur votre téléphone Android, votre ordinateur ([Windows, macOS, Linux](desktop)) ou votre propre serveur ([Docker](docker)) | Sur les serveurs de Soundiiz, dans le navigateur |
 | Qui détient vos identifiants de connexion | Uniquement votre appareil, sous forme chiffrée | Le service |
-| Votre propre serveur de musique | Navidrome et autres serveurs Subsonic, Jellyfin, Plex | Ne figure pas parmi les services proposés |
+| Votre propre serveur de musique | Navidrome et autres serveurs Subsonic, Jellyfin, Plex | Aussi dans sa liste : Navidrome et autres serveurs Subsonic, Jellyfin, Emby, Plex |
 | Code source | Ouvert (AGPL-3.0) | Fermé |
 
-La colonne Soundiiz reprend les informations de sa page tarifaire en octobre 2026 ; consultez cette
+La colonne Soundiiz reprend les informations de sa page tarifaire en décembre 2026 ; consultez cette
 page pour connaître les conditions actuelles.
+
+{% include rival-facts.html of="soundiiz" %}
 
 ## Quand Soundiiz est le meilleur choix
 

@@ -25,7 +25,9 @@ Twoim telefonie lub komputerze, więc Twoje konta muzyczne pozostają pod Twoją
 | Kod źródłowy | Otwarty (AGPL-3.0) | Zamknięty |
 
 Kolumna dotycząca TuneMyMusic została przygotowana na podstawie jego strony internetowej, według stanu
-na październik 2026 r.; aktualne informacje sprawdzisz właśnie tam.
+na grudzień 2026 r.; aktualne informacje sprawdzisz właśnie tam.
+
+{% include rival-facts.html of="tunemymusic" %}
 
 ## Kiedy TuneMyMusic będzie lepszym wyborem
 
