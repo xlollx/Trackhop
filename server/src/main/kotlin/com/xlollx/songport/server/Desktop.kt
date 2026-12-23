@@ -283,6 +283,8 @@ fun main(args: Array<String>) {
         exitProcess(1)
     }
     app.started(warnNoPassword = false)
+    // "Use from your phone": opens its own door again if it was on; off, nothing (PhoneDoor.kt).
+    app.web.usePhones(config.dataDir, config.port + 1)
     // Its own window where the package carries SWT and the system has a web engine; else the browser.
     if (DesktopApp.swtAvailable && !GraphicsEnvironment.isHeadless()) {
         val w = runCatching { DesktopWindow(config.baseUrl) }.onFailure { Log.add("desktop", "no window: ${it.message}") }.getOrNull()

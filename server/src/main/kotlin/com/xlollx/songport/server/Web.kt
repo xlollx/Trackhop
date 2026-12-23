@@ -142,7 +142,10 @@ class Web(
     internal val unprotected: Boolean get() = password == null && localHosts == null && account == null
 
     /** False on Desktop for a browser Trackhop did not open itself (LocalOwner): another user or program of the computer. */
-    internal fun ownerHere(r: Req): Boolean = localHosts == null || LocalOwner.isOwner(r.ex.requestHeaders["Cookie"])
+    internal fun ownerHere(r: Req): Boolean = r.ex !is PhoneExchange && (localHosts == null || LocalOwner.isOwner(r.ex.requestHeaders["Cookie"]))
+
+    /** Desktop: "Use from your phone" (PhoneDoor.kt); null on a server. */
+    @Volatile internal var phoneDoor: PhoneDoor? = null
 
     /** Without a password: the names this server answers to besides IP addresses and local ones (SONGPORT_URL's host, SONGPORT_HOSTS). */
     @Volatile internal var extraHosts: Set<String> = emptySet()
@@ -206,7 +209,7 @@ class Web(
             if (prefixSegments.isNotEmpty() && p.take(prefixSegments.size) == prefixSegments) p.drop(prefixSegments.size) else p
         }
         // Health checks (Docker, a reverse proxy) need no password.
-        localHosts?.let { hosts ->
+        localHosts?.takeIf { ex !is PhoneExchange }?.let { hosts ->
             val host = ex.requestHeaders.getFirst("Host")?.lowercase()
             // Desktop's public address (a tunnel to this computer): the assistants' sign-in and /mcp only.
             val publicOk = host != null && host == oauth.publicHost() && oauthPublicPath(path)
@@ -214,6 +217,8 @@ class Web(
             // A tunnel or proxy that names this computer's own address still says it forwarded the request: the same paths only.
             if (!oauthPublicPath(path) && PROXY_HEADERS.any { ex.requestHeaders.getFirst(it) != null }) return send(ex, 403, "Trackhop Desktop's pages answer this computer only.", "text/plain")
         }
+        // A phone, on Desktop: let in by its own door, with less than the computer has (PhoneRules.kt).
+        if (ex is PhoneExchange) PhoneRules.path(ex.requestMethod.uppercase(), path)?.let { currentPath.set(""); return send(ex, 403, page(PhoneRules.TITLE, PhoneRules.page(it))) }
         // "ok" as always; 503 only when the minute loop has stopped turning (Runner.lastTick): the
         // pages still answer, but nothing scheduled would run until a restart.
         if (path == listOf("health")) return if (runner.schedulerHealthy()) send(ex, 200, "ok", "text/plain")
@@ -263,6 +268,7 @@ class Web(
         val form = parts?.fields ?: raw.toMap()
         val r = Req(ex, method, path, parseForm(ex.requestURI.rawQuery ?: ""), form, parts?.files.orEmpty(), raw)
         currentPath.set(path.joinToString("/"))
+        if (ex is PhoneExchange && method == "POST") PhoneRules.form(path, form)?.let { return send(ex, 403, page(PhoneRules.TITLE, PhoneRules.page(it))) }
         Look.current.set(Look.style(env))
         when {
             path.isEmpty() -> home(r)
@@ -295,6 +301,7 @@ class Web(
             path[0] == "tools" -> tools(r, path.drop(1))
             path == listOf("settings") -> settingsPage(r)
             path == listOf("settings", "reset") && edition == Html.Edition.DESKTOP -> resetPage(r)
+            path == listOf("settings", "phone") -> phoneAccessPage(r)
             path == listOf("settings", "notifications") -> notificationsPage(r)
             path == listOf("notifications") -> notificationHistoryPage(r)
             path == listOf("settings", "schedules") -> schedulesPage(r)
@@ -342,7 +349,8 @@ class Web(
     private fun parseForm(body: String): Map<String, String> = parsePairs(body).toMap()
 
     internal fun send(ex: HttpExchange, code: Int, body: String, type: String = "text/html") {
-        val bytes = (if (type == "text/html") withPrefix(body) else body).toByteArray(StandardCharsets.UTF_8)
+        val shown = if (ex is PhoneExchange && type == "text/html") PhoneView.adapt(body, ex.requestURI.path) else body
+        val bytes = (if (type == "text/html") withPrefix(shown) else shown).toByteArray(StandardCharsets.UTF_8)
         ex.responseHeaders.set("Content-Type", "$type; charset=utf-8")
         ex.responseHeaders.set("Cache-Control", "no-store")
         ex.responseHeaders.set("X-Frame-Options", "DENY")
@@ -369,7 +377,7 @@ class Web(
     }
 
     /** The path of SONGPORT_URL ("/trackhop"), or "" when Trackhop is at the root of its address. */
-    private val subPath: SubPath get() = SubPath(env.baseUrl)
+    internal val subPath: SubPath get() = SubPath(env.baseUrl)
     private val urlPrefix: String get() = subPath.prefix
     private val prefixSegments: List<String> get() = urlPrefix.split('/').filter { it.isNotEmpty() }
 

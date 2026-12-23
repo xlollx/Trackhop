@@ -160,6 +160,8 @@ internal fun Web.toolsIndex(r: Web.Req) {
             "The logs your Trackhop app sent to this server (Log › Send to my server), per phone, kept for a few days: read, download or delete them.", "phone"))
     }
 
+    // A phone on Desktop: only what it may open (PhoneRules.kt).
+    if (r.ex is PhoneExchange) groups.values.forEach { g -> g.removeAll { !PhoneRules.shows(it.href) } }
     // The most used go to the top, once.
     val all = groups.values.flatten()
     val pinned = MOST_USED.mapNotNull { href -> all.firstOrNull { it.href == href } }

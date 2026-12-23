@@ -54,6 +54,9 @@ self.addEventListener('fetch', function (e) {
 });
 """
 
+    /** The manifest with another first page: a phone's home-screen app on Desktop (PhoneAccessWeb.kt). */
+    fun manifest(startAt: String): String = MANIFEST.replace("\"start_url\": \"/\"", "\"start_url\": \"$startAt\"")
+
     /** The file at [name] (one of [files]): its bytes and its type. */
     fun file(name: String): Pair<ByteArray, String>? = when (name) {
         "manifest.webmanifest" -> MANIFEST.toByteArray() to "application/manifest+json"
