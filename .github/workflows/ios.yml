@@ -4,7 +4,8 @@ name: iPhone (trial)
 # No app, no .ipa and nothing published: it answers whether the engine WORKS with Apple's libraries,
 # which a Linux machine can only compile against. No secrets, read-only.
 #
-# Started by hand only: a push starts nothing. Prepared and never run yet.
+# Started by hand only: a push starts nothing. GitHub offers that only once this file is on main too.
+# Prepared and never run yet.
 on:
   workflow_dispatch:
 

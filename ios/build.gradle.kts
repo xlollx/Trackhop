@@ -7,30 +7,12 @@ plugins {
     kotlin("plugin.serialization") version "2.4.21"
 }
 
-val repo = file("..")
 val main = "android/core/src/main/kotlin/com/xlollx/songport"
 val tests = "android/core/src/test/kotlin/com/xlollx/songport"
 
 /** The engine's files named in elenchi/[name].txt, one path a line, `#` for a comment. */
 fun listed(name: String): List<String> =
     file("elenchi/$name.txt").readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }
-
-/**
- * The engine's files of percorso.txt, copied into the build folder with modifiche-comuni.patch on: the
- * few lines that would change in android/core itself. The day they are there, the patch and this copy go.
- */
-val engine = tasks.register<Sync>("motore") {
-    from(repo) { include(listed("percorso").map { "$main/$it" }) }
-    into(layout.buildDirectory.dir("motore"))
-    val patch = file("modifiche-comuni.patch")
-    val out = layout.buildDirectory.dir("motore").get().asFile
-    inputs.file(patch)
-    doLast {
-        val p = ProcessBuilder("patch", "-p1", "--no-backup-if-mismatch", "-i", patch.path).directory(out).redirectErrorStream(true).start()
-        val said = p.inputStream.bufferedReader().readText()
-        check(p.waitFor() == 0) { "modifiche-comuni.patch no longer fits:\n$said" }
-    }
-}
 
 /** The names a JVM file has without importing them, once in each package of the engine (src/preludio). */
 fun preludeFor(task: String, packages: Provider<List<String>>) = tasks.register(task) {
@@ -76,7 +58,8 @@ kotlin {
         commonMain.dependencies { implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1") }
         // Given to each target and not to commonMain: the layer calls the system, and common code cannot.
         for (set in listOf(iosMain.get(), linuxX64Main.get())) {
-            set.kotlin.srcDir(engine)
+            set.kotlin.srcDir("../$main")
+            set.kotlin.exclude { e -> !e.isDirectory && e.file.startsWith(file("../$main")) && e.file.relativeTo(file("../$main")).invariantSeparatorsPath !in listed("percorso") }
             set.kotlin.srcDir(prelude)
             set.kotlin.srcDir("src/strato")
         }
@@ -99,7 +82,8 @@ kotlin {
 tasks.matching { it.name == "linkDebugTestIosSimulatorArm64" }.configureEach {
     val list = file("../android/core/src/main/resources/ai-artists.json")
     val out = layout.buildDirectory.dir("bin/iosSimulatorArm64/debugTest").get().asFile
-    doLast { list.copyTo(out.resolve(list.name), overwrite = true) }
+    val fixtures = file("../android/core/src/test/resources")
+    doLast { list.copyTo(out.resolve(list.name), overwrite = true); fixtures.copyRecursively(out, overwrite = true) }
 }
 
 // The tests' temporary folders go in the build folder, not in the system's.

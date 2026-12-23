@@ -42,7 +42,7 @@ shared/SharedLog.kt	370	12	Character, java, Base64, Charsets	strato
 sync/MusicBrainz.kt	254	12	Volatile, synchronized, System	strato
 sync/Venues.kt	236	12	java, LocalDate, Instant, URLEncoder, ChronoUnit, plusDays	strato
 Features.kt	59	11	JvmStatic, Volatile, java, format, it	strato
-net/ShopPacer.kt	84	11	Synchronized, java, synchronized, System, ZonedDateTime, DateTimeFormatter	modifiche-comuni.patch + strato
+net/ShopPacer.kt	84	11	Synchronized, java, synchronized, System, ZonedDateTime, DateTimeFormatter	strato, e synchronized(this) (già fatto)
 providers/SubsonicProvider.kt	537	11	java, format, Charsets, it, MessageDigest, SecureRandom	strato
 sync/Podcasts.kt	264	11	Volatile, synchronized, System	strato
 sync/Setlists.kt	479	11	java, Volatile, System, Instant, ChronoUnit, javaClass	strato
@@ -52,7 +52,7 @@ providers/SpotifyProvider.kt	674	10	Volatile, java, System, Character	strato
 sync/ArtistAliases.kt	123	10	ConcurrentHashMap, java, URLEncoder	strato
 providers/CloneHeroProvider.kt	110	9	it, java, toSortedMap, size, putIfAbsent, File	strato
 data/ConfigBackup.kt	208	8	java, System, listFiles, isFile, extension, nameWithoutExtension	strato
-sync/TargetEntries.kt	74	8	Synchronized, Volatile, System	modifiche-comuni.patch + strato
+sync/TargetEntries.kt	74	8	Synchronized, Volatile, System	strato, e synchronized(this) (già fatto)
 net/Relay.kt	42	7	okhttp3, Volatile, RequestBody, okio, writeTo, readUtf8	strato
 providers/IBroadcastProvider.kt	291	7	absolutePath, System, java, second, putIfAbsent, ConcurrentHashMap	strato
 providers/MusicProvider.kt	788	7	Volatile	strato
