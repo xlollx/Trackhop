@@ -5470,4 +5470,11 @@
     <string name="note_multi_held">Utwory, które są tylko w %2$s i nie zostały przekazane dalej: %1$d. Trackhop nie może tam usuwać utworów, więc mogą to być te, które usunięto gdzie indziej. Aby przekazać utwór, usuń go z %2$s, zsynchronizuj i dodaj ponownie.</string>
     <string name="note_multi_list_not_whole">Lista synchronizacji wielokrotnej wypełnia się od nowa, a te usługi nie podały jeszcze wszystkich swoich utworów: %1$s. Nic tu nie usunięto.</string>
     <string name="role_why_likes_not_counted">%1$s nie podaje, ile utworów polubiono, więc brakujący w odpowiedzi wyglądałby na usunięty: te polubione utwory mogą dawać lub przyjmować, ale nie mogą być utrzymywane jako równe.</string>
+    <string name="unplayable_at_end">Nowe wersje są na końcu playlisty.</string>
+    <string name="unplayable_at_end_quota">Nowe wersje są na końcu playlisty: w %1$s każde przesunięcie zużywa część dziennego limitu.</string>
+    <string name="unplayable_undone_at_end">Są na końcu playlisty.</string>
+    <string name="likes_list_note">Utwory, które lubisz w %1$s</string>
+    <string name="likes_lookalike_note">Zwykła playlista, a nie utwory, które lubisz w %1$s</string>
+    <string name="likes_remove_confirm">Cofnąć polubienie wybranych utworów w %2$s (%1$d)? Znikną z „%3$s”.</string>
+    <string name="removal_still_listed">%1$s nadal je pokazuje</string>
 </resources>

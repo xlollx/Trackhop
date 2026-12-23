@@ -4981,4 +4981,11 @@
     <string name="note_multi_held">%2$s에만 있어서 다른 곳으로 보내지 않은 곡: %1$d곡. Trackhop은 그곳의 곡을 삭제할 수 없으므로 다른 곳에서 삭제한 곡일 수 있어요. 보내려면 %2$s에서 삭제하고 동기화한 다음 다시 추가하세요.</string>
     <string name="note_multi_list_not_whole">멀티 동기화의 목록을 다시 채우는 중이고, 아직 모든 곡을 주지 않은 서비스가 있어요: %1$s. 여기서는 아무것도 삭제하지 않았어요.</string>
     <string name="role_why_likes_not_counted">%1$s은(는) 좋아요 표시한 곡이 몇 곡인지 알려주지 않아서 응답에서 빠진 곡이 삭제된 것처럼 보일 수 있어요. 이 좋아요 표시한 곡은 주거나 받을 수 있지만 똑같이 유지할 수는 없어요.</string>
+    <string name="unplayable_at_end">새 버전은 플레이리스트 맨 끝에 있어요.</string>
+    <string name="unplayable_at_end_quota">새 버전은 플레이리스트 맨 끝에 있어요. %1$s에서는 이동할 때마다 일일 할당량을 사용하기 때문이에요.</string>
+    <string name="unplayable_undone_at_end">플레이리스트 맨 끝에 있어요.</string>
+    <string name="likes_list_note">%1$s에서 좋아요한 곡</string>
+    <string name="likes_lookalike_note">일반 플레이리스트이며 %1$s에서 좋아요한 곡 목록이 아니에요</string>
+    <string name="likes_remove_confirm">%2$s에서 선택한 곡(%1$d)의 좋아요를 취소할까요? “%3$s”에서 빠져요.</string>
+    <string name="removal_still_listed">%1$s에 아직 표시돼요</string>
 </resources>

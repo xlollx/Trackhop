@@ -5149,4 +5149,11 @@
     <string name="note_multi_held">Músicas que só estão no %2$s e não foram passadas adiante: %1$d. Lá o Trackhop não consegue remover músicas, então podem ser músicas que você removeu em outro lugar. Para passar uma, remova-a do %2$s, sincronize e adicione-a de novo.</string>
     <string name="note_multi_list_not_whole">A lista da sincronização múltipla está sendo preenchida de novo e estes ainda não deram todas as suas músicas: %1$s. Nada foi removido aqui.</string>
     <string name="role_why_likes_not_counted">%1$s não diz quantas músicas você curte, então uma que falte na resposta pareceria removida: estas Músicas curtidas podem dar ou receber, não ficar iguais às outras.</string>
+    <string name="unplayable_at_end">As novas versões estão no fim da playlist.</string>
+    <string name="unplayable_at_end_quota">As novas versões estão no fim da playlist: no %1$s cada movimento usa parte da cota diária.</string>
+    <string name="unplayable_undone_at_end">Estão no fim da playlist.</string>
+    <string name="likes_list_note">As músicas que você curtiu no %1$s</string>
+    <string name="likes_lookalike_note">Uma playlist comum, não as músicas que você curtiu no %1$s</string>
+    <string name="likes_remove_confirm">Descurtir as músicas escolhidas no %2$s (%1$d)? Elas saem de “%3$s”.</string>
+    <string name="removal_still_listed">o %1$s ainda os mostra</string>
 </resources>

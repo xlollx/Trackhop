@@ -5152,4 +5152,11 @@
     <string name="note_multi_held">Songs found only on %2$s and not passed on: %1$d. Trackhop can\'t remove songs there, so they may be ones you removed elsewhere. To pass one on, remove it from %2$s, sync, then add it again.</string>
     <string name="note_multi_list_not_whole">The multi sync\'s list is being filled again, and these haven\'t given all their songs yet: %1$s. Nothing was removed here.</string>
     <string name="role_why_likes_not_counted">%1$s doesn\'t say how many songs you like, so one missing from its answer would look removed: these Liked songs can give or receive, not be kept equal.</string>
+    <string name="unplayable_at_end">The new versions are at the end of the playlist.</string>
+    <string name="unplayable_at_end_quota">The new versions are at the end of the playlist: on %1$s each move uses part of the daily quota.</string>
+    <string name="unplayable_undone_at_end">They are at the end of the playlist.</string>
+    <string name="likes_list_note">The songs you like on %1$s</string>
+    <string name="likes_lookalike_note">An ordinary playlist, not the songs you like on %1$s</string>
+    <string name="likes_remove_confirm">Take your like off the chosen songs on %2$s (%1$d)? They leave “%3$s”.</string>
+    <string name="removal_still_listed">%1$s still lists them</string>
 </resources>

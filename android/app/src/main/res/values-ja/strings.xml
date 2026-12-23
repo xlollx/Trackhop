@@ -4982,4 +4982,11 @@
     <string name="note_multi_held">%2$s だけにあり、ほかへ送らなかった曲：%1$d 曲。Trackhop は %2$s の曲を削除できないため、ほかで削除した曲かもしれません。送りたい曲は、%2$s から削除して同期し、もう一度追加してください。</string>
     <string name="note_multi_list_not_whole">マルチ同期のリストを作り直しています。まだすべての曲を渡していないサービス：%1$s。ここでは何も削除していません。</string>
     <string name="role_why_likes_not_counted">%1$s はお気に入りの曲数を知らせないため、応答に含まれない曲が削除されたように見えてしまいます。このお気に入りの曲は渡すことも受け取ることもできますが、同じ内容に保つことはできません。</string>
+    <string name="unplayable_at_end">新しいバージョンはプレイリストの最後にあります。</string>
+    <string name="unplayable_at_end_quota">新しいバージョンはプレイリストの最後にあります。%1$s では並べ替えのたびに毎日の割り当て量を消費するためです。</string>
+    <string name="unplayable_undone_at_end">プレイリストの最後にあります。</string>
+    <string name="likes_list_note">%1$s で「いいね」した曲</string>
+    <string name="likes_lookalike_note">普通のプレイリストです。%1$s で「いいね」した曲の一覧ではありません</string>
+    <string name="likes_remove_confirm">%2$s で選んだ曲（%1$d）の「いいね」を外しますか？「%3$s」からも消えます。</string>
+    <string name="removal_still_listed">%1$s にはまだ表示されています</string>
 </resources>

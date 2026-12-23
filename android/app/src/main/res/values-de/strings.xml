@@ -5140,4 +5140,11 @@
     <string name="note_multi_held">Songs, die es nur auf %2$s gibt und die nicht weitergegeben wurden: %1$d. Dort kann Trackhop keine Songs entfernen, es können also welche sein, die du anderswo entfernt hast. Um einen weiterzugeben, entferne ihn auf %2$s, synchronisiere und füge ihn dann wieder hinzu.</string>
     <string name="note_multi_list_not_whole">Die Liste der Multi-Sync wird neu gefüllt, und diese Dienste haben noch nicht alle ihre Songs geliefert: %1$s. Hier wurde nichts entfernt.</string>
     <string name="role_why_likes_not_counted">%1$s sagt nicht, wie viele Songs dir gefallen, und ein in der Antwort fehlender sähe wie entfernt aus: Diese Lieblingssongs können geben oder aufnehmen, aber nicht gleich gehalten werden.</string>
+    <string name="unplayable_at_end">Die neuen Versionen stehen am Ende der Playlist.</string>
+    <string name="unplayable_at_end_quota">Die neuen Versionen stehen am Ende der Playlist: Bei %1$s verbraucht jede Verschiebung einen Teil des Tageskontingents.</string>
+    <string name="unplayable_undone_at_end">Sie stehen am Ende der Playlist.</string>
+    <string name="likes_list_note">Die Songs, die dir bei %1$s gefallen</string>
+    <string name="likes_lookalike_note">Eine normale Playlist, nicht die Songs, die dir bei %1$s gefallen</string>
+    <string name="likes_remove_confirm">Den gewählten Songs bei %2$s das „Gefällt mir“ nehmen (%1$d)? Sie verschwinden aus „%3$s“.</string>
+    <string name="removal_still_listed">%1$s führt sie noch auf</string>
 </resources>

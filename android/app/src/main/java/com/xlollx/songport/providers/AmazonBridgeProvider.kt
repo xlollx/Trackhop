@@ -57,6 +57,7 @@ class AmazonBridgeProvider(override val slot: String = "") : MusicProvider {
     override fun isConfigured(ctx: Env): Boolean =
         BridgePlugin.installed(ctx) && runCatching { call(ctx, "amazon.status").containsKey("connected") }.getOrDefault(false)
 
+    override val likesArePlaylist: Boolean get() = true
     override fun isLikes(playlistId: String?): Boolean = super.isLikes(playlistId) || isMyLikes(playlistId)
 
     override fun isConnected(ctx: Env): Boolean =

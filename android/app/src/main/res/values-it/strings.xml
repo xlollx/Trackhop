@@ -5143,4 +5143,11 @@
     <string name="note_multi_held">Brani presenti solo su %2$s e non passati agli altri: %1$d. Lì Trackhop non può togliere brani, quindi potrebbero essere brani tolti altrove. Per passarne uno, toglilo da %2$s, sincronizza e poi aggiungilo di nuovo.</string>
     <string name="note_multi_list_not_whole">L\'elenco della sync multipla si sta riempiendo di nuovo e questi non hanno ancora dato tutti i loro brani: %1$s. Qui non è stato tolto nulla.</string>
     <string name="role_why_likes_not_counted">%1$s non dice quanti brani ti piacciono, quindi uno assente dalla sua risposta sembrerebbe tolto: questi Brani preferiti possono dare o ricevere, non essere tenuti uguali.</string>
+    <string name="unplayable_at_end">Le nuove versioni sono in fondo alla playlist.</string>
+    <string name="unplayable_at_end_quota">Le nuove versioni sono in fondo alla playlist: su %1$s ogni spostamento usa parte della quota giornaliera.</string>
+    <string name="unplayable_undone_at_end">Sono in fondo alla playlist.</string>
+    <string name="likes_list_note">I brani che ti piacciono su %1$s</string>
+    <string name="likes_lookalike_note">Una playlist normale, non i brani che ti piacciono su %1$s</string>
+    <string name="likes_remove_confirm">Togliere il “Mi piace” ai brani scelti su %2$s (%1$d)? Escono da “%3$s”.</string>
+    <string name="removal_still_listed">%1$s li elenca ancora</string>
 </resources>

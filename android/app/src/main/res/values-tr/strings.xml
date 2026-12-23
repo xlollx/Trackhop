@@ -5138,4 +5138,11 @@
     <string name="note_multi_held">Yalnızca %2$s üzerinde olan ve diğerlerine aktarılmayan şarkılar: %1$d. Trackhop orada şarkı kaldıramıyor, bu yüzden bunlar başka yerde kaldırdığın şarkılar olabilir. Birini aktarmak için onu %2$s üzerinden kaldır, senkronize et ve yeniden ekle.</string>
     <string name="note_multi_list_not_whole">Çoklu senkronizasyonun listesi yeniden dolduruluyor ve şunlar henüz tüm şarkılarını vermedi: %1$s. Burada hiçbir şey kaldırılmadı.</string>
     <string name="role_why_likes_not_counted">%1$s kaç şarkı beğendiğini söylemiyor, bu yüzden yanıtında eksik kalan bir şarkı kaldırılmış gibi görünürdü: bu Beğenilen şarkılar verebilir veya alabilir, diğerleriyle aynı tutulamaz.</string>
+    <string name="unplayable_at_end">Yeni sürümler çalma listesinin sonunda.</string>
+    <string name="unplayable_at_end_quota">Yeni sürümler çalma listesinin sonunda: %1$s üzerinde her taşıma günlük kotanın bir kısmını kullanır.</string>
+    <string name="unplayable_undone_at_end">Çalma listesinin sonundalar.</string>
+    <string name="likes_list_note">%1$s üzerinde beğendiğin şarkılar</string>
+    <string name="likes_lookalike_note">Sıradan bir çalma listesi, %1$s üzerinde beğendiğin şarkılar değil</string>
+    <string name="likes_remove_confirm">Seçilen şarkıların %2$s üzerindeki beğenisi kaldırılsın mı (%1$d)? “%3$s” listesinden çıkarlar.</string>
+    <string name="removal_still_listed">%1$s bunları hâlâ listeliyor</string>
 </resources>
