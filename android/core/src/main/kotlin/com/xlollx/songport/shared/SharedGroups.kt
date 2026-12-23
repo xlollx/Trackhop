@@ -48,6 +48,13 @@ data class SharedGroup(
     val movedAt: Long = 0,
     /** The collection this playlist came with (see [Collections]): behind the collection's one card, not a card of its own. */
     val collectionId: String = "",
+    /**
+     * A group of the user's own playlists ([Nway]) whose one main member is only copied from: Trackhop
+     * reads its playlist and never writes to it ([Nway.onlyRead]). Set for the groups made from 2.5.0
+     * on, and where the user changes who gives; a group saved before keeps bringing its list back to its
+     * source, as it did. Says nothing while two or more members are main. 2.4.6 leaves it out: the source is written again there.
+     */
+    val copyOnly: Boolean = false,
 ) {
     val createdHere: Boolean get() = creator == me
     /** The invite without its secret part: [SharedTransports.invite] adds an encrypted channel's key, or a server mailbox's. */

@@ -67,7 +67,7 @@ class MultiSyncWebTest {
         override val displayName = serviceId.uppercase()
         override val brandColor = 0xFF888888
         override val noteName = ""
-        override val requiresAuth = false
+        override val requiresAuth get() = followed.isNotEmpty()
         override val searchParallelism = 1
         override fun isConfigured(ctx: Env) = true
         override fun isConnected(ctx: Env) = true
@@ -500,6 +500,28 @@ class MultiSyncWebTest {
         assertTrue(env.store.data.groups.isEmpty() && env.store.data.jobs.isEmpty())
         assertEquals(404, api("DELETE", "multi/${g.id}").statusCode())
         assertEquals((1..11).toList(), fb.titles("bmix"))
+    }
+
+    /** "Copy from one" over the API: someone else's playlist gives, nothing is ever written to it, and it is not made equal to the others. */
+    @Test fun aPlaylistThatIsNotMineGivesAndIsNeverWritten() {
+        fa.followed += "mix"
+        fb.lists["bmix"] = ArrayList()
+        val made = api("POST", "multi", """{"source": {"service": "fa", "playlist": "mix"}, "every": 0, "targets": [{"service": "fb", "playlist": "bmix", "way": "exact"}, {"service": "fc", "playlist": "cmix"}]}""")
+        assertEquals(made.body(), 201, made.statusCode())
+        assertTrue(made.body(), made.body().contains("\"copyOnly\":true"))
+        val g = group()
+        repeat(2) { post("/multi/${g.id}/run", ""); waitRun(g.id) }
+        assertEquals((1..10).toList(), fb.titles("bmix")); assertEquals((1..11).toList(), fc.titles("cmix"))
+        assertTrue(writes.toString(), writes.none { it.startsWith("fa") })
+        assertTrue(env.store.data.reports.all { it.ok })
+        val fbDown = members().first { it.playlist.provider == "fb" }.down.id
+        val no = api("PATCH", "multi/${g.id}/targets/$fbDown", """{"way": "two_way"}""")
+        assertEquals(400, no.statusCode()); assertTrue(no.body(), no.body().contains("role_why_not_yours"))
+        // Another one gives: it has no place among those that receive.
+        val to = api("PATCH", "multi/${g.id}/targets/$fbDown", """{"source": true, "copyOnly": true}""")
+        assertEquals(to.body(), 200, to.statusCode())
+        assertEquals(listOf("fb", "fc"), members().map { it.playlist.provider })
+        assertTrue(group().copyOnly)
     }
 
     /** What the phone knows as removed comes along: a service that never removes does not give it back to all the others here. */

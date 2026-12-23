@@ -212,6 +212,13 @@ internal fun Web.setSource(group: SharedGroup, downId: String) {
     saveMulti(group, draft.withSource(at, env))
 }
 
+/** [group]'s target [downId] as the one all the others only copy from: the old source follows too, or leaves the multi sync where nothing can be written to it. */
+internal fun Web.setCopyFrom(group: SharedGroup, downId: String) {
+    if (Nway.members(env.store.data.jobs, group.id).none { it.down.id == downId }) throw NoSuchElementException("No such target in this multi sync.")
+    if (runner.isGroupRunning(group.id)) throw IllegalStateException(BUSY)
+    runBlocking { NwayEdit.copyFrom(env, group, downId) }
+}
+
 /** A service's own playlists a multi sync can write to (Liked songs among them where it can be read and written). */
 internal suspend fun Web.targetLists(p: MusicProvider): List<Playlist> = p.libraryEntries(env, true) + p.playlists(env).filter { it.ownedByMe }
 

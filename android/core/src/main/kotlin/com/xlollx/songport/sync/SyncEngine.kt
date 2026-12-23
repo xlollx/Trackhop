@@ -189,6 +189,7 @@ class SyncEngine(
     suspend fun run(job: SyncJob, unattended: Boolean = false, onProgress: (Progress) -> Unit = {}): SyncReport {
         val started = clock()
         val reportId = UUID.randomUUID().toString()
+        if (com.xlollx.songport.shared.Nway.onlyRead(env, job)) return onlyRead(job, started, reportId).also { store.addReport(it) }
         // "Skip known AI artists": the list is refreshed at most once a week, and only when the switch is on.
         AiArtists.ensure(store)
         // The source's version before anything is read: a change during the run is seen next time.
@@ -214,6 +215,16 @@ class SyncEngine(
         return if (pairLock != null) pairLock.withLock { runLocked(job, partner, unattended, onProgress, started, reportId, sourceVersion, dst0) }
         else runLocked(job, partner, unattended, onProgress, started, reportId, sourceVersion, dst0)
     }
+
+    /** The playlist a multi sync only copies from ([com.xlollx.songport.shared.Nway.onlyRead]): nothing to do on it, neither read here nor written; its size as its other half read it. */
+    private fun onlyRead(job: SyncJob, started: Long, reportId: String): SyncReport {
+        val size = job.linkedJobId?.let { store.job(it) }?.lastReportId?.let { store.report(it) }?.takeIf { it.error == null }?.sourceCount ?: 0
+        return SyncReport(reportId, job.id, job.name, started, clock() - started, sourceCount = size, targetCount = size, targetId = job.target.playlistId)
+    }
+
+    /** The playlist a choice made in the review of [job] is written to at once; null where it is only remembered: a sync of the stars alone, and a playlist a multi sync only copies from. */
+    private fun written(job: SyncJob): String? =
+        if (com.xlollx.songport.shared.Nway.onlyRead(env, job)) null else job.target.playlistId ?: if (job.starsOnly) null else throw ProviderException("No target playlist")
 
     /**
      * A scheduled run may skip an unchanged source: the last whole run was under this matching and
@@ -823,6 +834,8 @@ class SyncEngine(
     ): SyncPlan {
         val (src, dst) = providers(job)
         val srcPlaylistId = job.source.playlistId ?: throw ProviderException("No source playlist selected")
+        // The preview of the playlist a multi sync only copies from: nothing would change there.
+        if (com.xlollx.songport.shared.Nway.onlyRead(env, job)) return SyncPlan(job.target.playlistId.orEmpty(), 0, 0, emptyList(), emptyList(), emptyList(), 0, emptyList(), emptyList(), emptyMap(), false)
         // L'origine puo' essere una playlist pubblica leggibile senza login (catalogo Apple Music).
         if (!src.canRead(env, srcPlaylistId)) throw ProviderException(str("error_not_connected", src.displayName))
         if (!dst.isConnected(env)) throw ProviderException(str("error_not_connected", dst.displayName))
@@ -2503,6 +2516,7 @@ class SyncEngine(
 
     /** Applica un piano: aggiunte, rimozioni, cache e report. */
     suspend fun apply(job: SyncJob, plan: SyncPlan, started: Long, reportId: String, onProgress: (Progress) -> Unit = {}): SyncReport {
+        if (com.xlollx.songport.shared.Nway.onlyRead(env, job)) return onlyRead(job, started, reportId)
         val (src, dst) = providers(job)
         val targetId = plan.targetPlaylistId.ifEmpty { throw ProviderException("No target playlist") }
         val unmatched = ArrayList(plan.unmatched)
@@ -3409,7 +3423,7 @@ class SyncEngine(
     suspend fun discardMatches(job: SyncJob, reportId: String?, reviews: Collection<MatchReview>): Int {
         if (reviews.isEmpty()) return 0
         val (src, dst) = providers(job)
-        val targetId = job.target.playlistId ?: if (job.starsOnly) null else throw ProviderException("No target playlist")
+        val targetId = written(job)
         val leaving = reviews.map { it.source.id }.toHashSet()
         var removed = 0
         if (dst.canRemoveTracks && targetId != null) {
@@ -3435,7 +3449,7 @@ class SyncEngine(
      */
     suspend fun replaceMatch(job: SyncJob, reportId: String?, review: MatchReview, chosen: Track) {
         val (src, dst) = providers(job)
-        val targetId = (job.target.playlistId ?: if (job.starsOnly) null else throw ProviderException("No target playlist"))
+        val targetId = written(job)
             ?.takeIf { chosen.id != review.chosen.id }
         if (targetId != null) {
             dst.addTracks(env, targetId, listOf(chosen))
@@ -3494,7 +3508,7 @@ class SyncEngine(
             try {
                 val (_, dst) = providers(job)
                 // A stars-only sync has no playlist: the saved match gives its song the stars at its next run.
-                val targetId = job.target.playlistId ?: if (job.starsOnly) continue else throw ProviderException("No target playlist")
+                val targetId = written(job) ?: continue
                 if (!seen.add(dst.id + "|" + targetId)) continue
                 write(job, dst, targetId, place)
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -3788,7 +3802,7 @@ class SyncEngine(
 
     private suspend fun resolveManuallyHere(job: SyncJob, reportId: String, sourceTrack: Track, picked: Track) {
         val (src, dst) = providers(job)
-        val targetId = job.target.playlistId ?: if (job.starsOnly) null else throw ProviderException("No target playlist")
+        val targetId = written(job)
         var chosen = picked
         if (targetId != null) {
             try {
@@ -3840,7 +3854,7 @@ class SyncEngine(
      */
     suspend fun resolveFromAlbum(job: SyncJob, reportId: String, album: List<Track>): List<Pair<Track, Track>> {
         val report = store.report(reportId) ?: return emptyList()
-        val targetId = job.target.playlistId ?: return emptyList()
+        val targetId = job.target.playlistId?.takeIf { !com.xlollx.songport.shared.Nway.onlyRead(env, job) } ?: return emptyList()
         val (src, dst) = providers(job)
         val policy = matchPolicy(job)
         val songs = album.filter { it.kind.isEmpty() && it.available != false }

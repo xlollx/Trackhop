@@ -195,7 +195,7 @@ fun NwayEditorScreen(
     var sheetFor by rememberSaveable { mutableIntStateOf(-1) }
     var preview by rememberSaveable { mutableStateOf(false) }
 
-    val draft = NwayEdit.Draft(name.trim().ifEmpty { source?.name.orEmpty() }.take(Invite.MAX_NAME), source, targets)
+    val draft = NwayEdit.Draft(name.trim().ifEmpty { source?.name.orEmpty() }.take(Invite.MAX_NAME), source, targets, copyOnly = opened?.second?.copyOnly ?: false)
     val days = daysCsv.split(",").mapNotNull { it.trim().toIntOrNull() }
     val linkedTo = if (scheduleSaved) Schedules.find(data, scheduleId) else null
     /** The timing chosen, given to a sync of the group, with Wi-Fi only. */

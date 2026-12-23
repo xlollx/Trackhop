@@ -70,6 +70,30 @@ object Nway {
     fun source(group: SharedGroup, members: List<Member>): Member? =
         members.firstOrNull { it.down.id == group.jobId && it.main } ?: members.firstOrNull { it.main }
 
+    /**
+     * [job] would bring the list back to the playlist the others only copy from ([SharedGroup.copyOnly]):
+     * it stands for the group in the lists, and writes nothing there.
+     */
+    fun onlyRead(env: Env, job: SyncJob): Boolean {
+        if (job.source.provider != SharedProvider.ID) return false
+        val g = SharedGroups.group(env, job.source.playlistId ?: return false)?.takeIf { it.copyOnly && isGroup(it) } ?: return false
+        return members(env, g).filter { it.main }.singleOrNull()?.down?.id == job.id
+    }
+
+    /**
+     * [after], a change of [before]: its one main member is only read from now on where the user changed
+     * who gives, or asked for it ([asked]). The same main member as before stays what it was: a
+     * group made before 2.5.0 goes on writing to its source, whatever else is changed in it.
+     */
+    fun marked(before: StoreData, after: StoreData, groupId: String, asked: Boolean = false): StoreData {
+        val g = after.groups.firstOrNull { it.id == groupId && isGroup(it) } ?: return after
+        fun mains(d: StoreData) = members(d.jobs, groupId).filter { it.main }.mapTo(HashSet()) { it.down.id }
+        val now = mains(after)
+        val changed = now != mains(before)
+        val copy = if (now.size == 1) asked || g.copyOnly || changed else g.copyOnly && !changed
+        return if (copy == g.copyOnly) after else after.copy(groups = after.groups.map { if (it.id == groupId) it.copy(copyOnly = copy) else it })
+    }
+
     // ------------------------------------------------------------------ the card's sync
     //
     // In the Syncs list a group is one card like any other: the sync that brings the group to its
@@ -244,10 +268,10 @@ object Nway {
         // The first main member's pair and all the others, as one change.
         env.store.update { d ->
             val start = withMember(d, group, first.first, true, schedule = schedule, downId = group.jobId, upId = group.twinId, onlyGives = members.count { it.second } == 1)
-            members.filter { it !== first }.fold(start) { acc, (ref, main) -> withMember(acc, group, ref, main, schedule = schedule) }
+            marked(d, members.filter { it !== first }.fold(start) { acc, (ref, main) -> withMember(acc, group, ref, main, schedule = schedule) }, group.id)
         }
         log(env, group.id, "created, ${members.size} members: " + members.joinToString(", ") { (ref, main) -> "${who(ref)} ${role(main, true)}" })
-        return group
+        return SharedGroups.group(env, group.id) ?: group
     }
 
     /**
@@ -258,14 +282,14 @@ object Nway {
         check(Features.v2) { "Not available in this version" }
         usable(ref)
         require(members(env, group).none { it.playlist.provider == ref.provider && it.playlist.playlistId == ref.playlistId }) { "Already in the group" }
-        env.store.update { d -> withMember(d, group, ref, main, keepMine, like = anchor(d, group) ?: jobsOf(d, group.id).firstOrNull(), schedule = schedule) }
+        env.store.update { d -> marked(d, withMember(d, group, ref, main, keepMine, like = anchor(d, group) ?: jobsOf(d, group.id).firstOrNull(), schedule = schedule), group.id) }
         log(env, group.id, "member added: ${who(ref)} ${role(main, keepMine)}")
     }
 
     /** Takes [member] out of [group]; its playlist stays as it is. Answers the ids of the syncs removed, for the platform to cancel their schedules. */
     fun remove(env: Env, group: SharedGroup, member: Member): List<String> {
         require(!member.main || members(env, group).count { it.main } > 1) { "A group needs a main member" }
-        env.store.update { d -> withoutMember(d, group.id, member.down.id) }
+        env.store.update { d -> marked(d, withoutMember(d, group.id, member.down.id), group.id) }
         log(env, group.id, "member removed: ${who(member.playlist)} ${role(member)}")
         return listOfNotNull(member.down.id, member.up?.id)
     }
@@ -275,7 +299,7 @@ object Nway {
         if (member.main == main) return
         env.store.job(member.down.id) ?: return
         if (!main) require(members(env, group).count { it.main } > 1) { "A group needs a main member" }
-        env.store.update { d -> withRole(d, group.id, member.down.id, main, keepMine) }
+        env.store.update { d -> marked(d, withRole(d, group.id, member.down.id, main, keepMine), group.id) }
         log(env, group.id, "role changed: ${who(member.playlist)} ${role(member)} -> ${role(main, keepMine)}")
     }
 
@@ -290,7 +314,7 @@ object Nway {
 
     /** Makes [member] the group's source ([withSource]). */
     fun setSource(env: Env, group: SharedGroup, member: Member) {
-        env.store.update { d -> withSource(d, group.id, member.down.id) }
+        env.store.update { d -> marked(d, withSource(d, group.id, member.down.id), group.id) }
         log(env, group.id, "source changed: ${who(member.playlist)}, was ${role(member)}")
     }
 

@@ -50,6 +50,8 @@ internal fun Web.multiJson(group: SharedGroup): JsonObject {
         // No source: its syncs were deleted one by one (multiWithoutSource); what is left are targets.
         val source = members.firstOrNull()?.takeIf { it.main }
         source?.let { put("source", member(it, true)) }
+        // Its source is only read, never written (always so for one made from 2.5.0 on with no two-way target).
+        put("copyOnly", group.copyOnly && members.count { it.main } == 1)
         put("targets", JsonArray(members.filter { it !== source }.map { member(it, false) }))
         put("timing", anchor?.let { com.xlollx.songport.sync.Timing.describe(it) }.orEmpty())
         put("every", anchor?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: 0)
@@ -144,7 +146,7 @@ internal fun Web.apiMulti(ex: HttpExchange, method: String, rest: List<String>, 
             else {
                 val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"way\": \"exact\" | \"keep\" | \"two_way\"} or {\"source\": true}.") }
                 runCatching {
-                    if (b.flag("source") == true) setSource(group, member)
+                    if (b.flag("source") == true) { if (b.flag("copyOnly") == true) setCopyFrom(group, member) else setSource(group, member) }
                     else setWay(group, member, wayOf(b.text("way")) ?: throw IllegalArgumentException("\"way\" is exact, keep or two_way."))
                 }.getOrElse { return true.also { _ -> failed(it) } }
             }
