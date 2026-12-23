@@ -26,4 +26,5 @@
         <item>Wygeneruj token dewelopera ES256 (JWT) z klucza .p8: README projektu zawiera gotowy skrypt. Wklej token tutaj.</item>
         <item>Token wygasa najpóźniej po sześciu miesiącach: gdy logowanie przestanie działać, wygeneruj nowy i wklej go ponownie.</item>
     </string-array>
+    <string name="provider_note_files">Pliki lokalne: zaimportuj playlistę wyeksportowaną z dowolnego serwisu (CSV, M3U, XML Apple Music/iTunes, JSON lub zwykła lista) i synchronizuj ją gdziekolwiek.</string>
 </resources>

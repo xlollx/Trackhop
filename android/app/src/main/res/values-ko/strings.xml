@@ -1244,8 +1244,8 @@
     <string name="settings_developer_summary">연결 기록, 기술 보고서, 트래픽 캡처.</string>
     <string name="settings_new_look_summary">숫자와 최근 실행 기록이 있는 동기화 카드.</string>
     <string name="settings_log_summary">최근 동기화 결과와 기술 세부 정보.</string>
-    <string name="first_sync_title">먼저 서비스를 연결하세요</string>
-    <string name="first_sync_body">동기화는 한 서비스의 플레이리스트를 다른 서비스로 옮기고 최신 상태로 유지합니다. 음악이 있는 서비스부터 시작하세요.</string>
+    <string name="first_sync_title">음악이 어디에 있나요?</string>
+    <string name="first_sync_body">어디서 시작할지 고르세요. 다른 서비스는 나중에 추가하면 돼요.</string>
     <string name="first_sync_see_all">모든 서비스 보기</string>
     <string name="first_sync_ready_title">첫 동기화를 만들까요?</string>
     <string name="first_sync_ready_body">%1$s이(가) 연결되었습니다. 플레이리스트 하나와 보낼 곳을 고르세요.</string>
@@ -4683,4 +4683,77 @@
     <string name="whats_new_24_chooser_title">새로운 서비스 선택</string>
     <string name="whats_new_24_chooser_body">먼저 서비스 종류, 그다음 서비스. 동기화에서는 이미 연결된 계정을 다시 추가하지 않고 그대로 사용해요.</string>
     <string name="diag_read_first">게시하기 전에 내용을 읽어 보세요. Trackhop은 알아볼 수 있는 키, 주소, 계정 이름을 지우지만 플레이리스트, 곡, 아티스트 이름은 남습니다.</string>
+    <string name="first_group_key">내 무료 키로</string>
+    <string name="first_group_key_note">한 번만 만들면 돼요. 앱이 안내해요.</string>
+    <string name="first_group_ready">키 없이 바로 가능</string>
+    <string name="first_note_premium">Spotify Premium 필요</string>
+    <string name="first_note_daily">하루에 새 곡 %1$d곡</string>
+    <string name="first_note_account">내 %1$s 계정으로</string>
+    <string name="first_server_note">Navidrome, Jellyfin, Plex 등</string>
+    <string name="first_file">파일 또는 붙여넣은 목록</string>
+    <string name="first_file_note">CSV, M3U 또는 한 줄에 한 곡</string>
+    <string name="first_charts_note">나라별 Top 100</string>
+    <string name="key_step_of">%2$d단계 중 %1$d단계</string>
+    <string name="key_next">완료, 다음</string>
+    <string name="key_have_id">Client ID가 이미 있어요</string>
+    <string name="key_come_back">끝나면 여기로 돌아오세요. 앱은 이 단계에 그대로 있어요.</string>
+    <string name="key_here_again">여기까지 하셨어요. 끝나면 “완료, 다음”을 누르세요.</string>
+    <string name="key_open_site">%1$s 열기</string>
+    <string name="key_open_app">%1$s에서 내 앱 열기</string>
+    <string name="key_premium_title">Spotify 계정에 Premium이 있나요?</string>
+    <string name="key_premium_body">Spotify는 Premium 사용자에게만 키를 줘요. Trackhop이 아니라 Spotify의 규칙이에요.</string>
+    <string name="key_premium_yes">네, Premium이 있어요</string>
+    <string name="key_no_title">Premium이 없으면 Spotify가 키를 주지 않아요</string>
+    <string name="key_no_body">이 버전은 Spotify 플레이리스트를 읽을 수 없어요. 대신 이렇게 할 수 있어요.</string>
+    <string name="key_no_shared">Premium이 있는 사람의 키 사용하기</string>
+    <string name="key_no_shared_note">그 사람이 키를 만들고 나를 사용자로 추가해요. 최대 5명이에요.</string>
+    <string name="key_no_other">다른 서비스 연결하기</string>
+    <string name="key_no_other_note">YouTube Music 또는 TIDAL, 내 무료 키로.</string>
+    <string name="key_no_local">서버, 파일 또는 목록으로 시작하기</string>
+    <string name="key_no_local_note">키 없이 바로 가능해요.</string>
+    <string name="key_left_at">%1$s: %3$d단계 중 %2$d단계에 있어요.</string>
+    <string name="key_left_shared">%1$s: Premium이 있는 사람의 키를 기다리고 있어요.</string>
+    <string name="key_connect_other">다른 서비스 연결</string>
+    <string name="help_share_key_title">내 Spotify 키 공유하기</string>
+    <string name="help_share_key_body">선택 사항: Spotify 페이지의 내 앱에서 “User Management”를 열면 내 키를 쓸 수 있는 다른 Spotify 계정(이름과 이메일)을 5개까지 추가할 수 있어요. 예를 들어 가족이요.</string>
+    <string-array name="key_shared_steps">
+        <item>Premium이 있는 사람이 자기 계정으로 developer.spotify.com에 로그인해 앱을 만들어요. “Web API”를 체크하고 “Redirect URIs”에 아래 주소를 넣어요.</item>
+        <item>그 앱의 “User Management”에서 내 이름과 내 Spotify 계정의 이메일을 추가해요.</item>
+        <item>앱의 “Client ID”를 나에게 보내 줘요. 여기에 붙여넣고 내 Spotify 계정으로 로그인하세요.</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Spotify 개발자 페이지 열기</item>
+        <item>앱 만들기</item>
+        <item>이 주소를 Spotify에 붙여넣기</item>
+        <item>“Web API” 체크하고 저장하기</item>
+        <item>Client ID를 여기에 복사하기</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>평소 쓰는 Spotify 계정으로 로그인하세요. 개발자 약관 동의를 요청하면 동의하세요.</item>
+        <item>“Create app”을 누르세요. 이름과 설명은 자유예요. 예: “Trackhop”. “Website”는 비워 두세요.</item>
+        <item>“Redirect URIs”에 아래 주소를 붙여넣고 “Add”를 누르세요. 없으면 로그인이 앱으로 돌아오지 못해요.</item>
+        <item>“Which API/SDKs are you planning to use?”에서 “Web API”를 체크하고, 약관에 동의한 뒤 “Save”를 누르세요. “Web API”가 비활성이면 그 계정에 Premium이 없는 거예요. 이 경우 Spotify는 키를 주지 않아요.</item>
+        <item>Spotify에서 방금 만든 앱을 열고 “Settings”를 눌러 “Client ID”를 복사하세요. Client secret은 필요 없어요.</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Google 페이지 열기</item>
+        <item>클라이언트 유형 확인하기</item>
+        <item>YouTube API 사용 설정하기</item>
+        <item>클라이언트 파일 다운로드하기</item>
+        <item>키를 여기로 가져오기</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>YouTube 재생목록을 동기화할 Gmail로 로그인하세요. 개인 Gmail을 권장해요.</item>
+        <item>Google이 제안한 프로젝트를 그대로 두거나 선택하고, 클라이언트 유형이 “데스크톱 앱”인지 확인한 뒤 약관에 동의하고 “계속”을 누르세요.</item>
+        <item>이 페이지에서 같은 프로젝트의 YouTube Data API v3를 사용 설정해요. 상단의 프로젝트 이름을 확인하고 “사용”을 누르세요.</item>
+        <item>클라이언트 화면으로 돌아와 “JSON 다운로드”를 누르세요. 원하면 대신 클라이언트 ID와 클라이언트 보안 비밀을 복사해도 돼요.</item>
+        <item>다운로드한 파일을 가져오거나 두 코드를 공백 없이 붙여넣으세요. 그런 다음 같은 Gmail로 로그인하세요. 이 키는 그 Gmail만 쓸 수 있으니, 다른 Google 계정은 키를 하나 더 만드세요. Google에는 Trackhop 대신 프로젝트 이름이 표시되며, 정상이에요.</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>TIDAL 개발자 페이지 열기</item>
+        <item>앱 만들기</item>
+        <item>이 주소를 TIDAL에 붙여넣기</item>
+        <item>권한 체크하기</item>
+        <item>Client ID를 여기에 복사하기</item>
+    </string-array>
 </resources>

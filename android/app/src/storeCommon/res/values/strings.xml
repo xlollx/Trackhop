@@ -28,4 +28,5 @@
         <item>Generate the ES256 developer token (JWT) from the .p8 key: the project README has a ready-made script. Paste the token here.</item>
         <item>The token expires after at most six months: when the login stops working, generate a new one and paste it again.</item>
     </string-array>
+    <string name="provider_note_files">Local files: import a playlist you exported from any service (CSV, M3U, Apple Music/iTunes XML, JSON, or a plain list) and sync it anywhere.</string>
 </resources>

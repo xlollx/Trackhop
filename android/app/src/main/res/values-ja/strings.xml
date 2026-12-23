@@ -1245,8 +1245,8 @@
     <string name="settings_developer_summary">接続ログ、技術レポート、通信のキャプチャ。</string>
     <string name="settings_new_look_summary">数値と最近の実行履歴を表示する同期カード。</string>
     <string name="settings_log_summary">最近の同期結果と技術的な詳細。</string>
-    <string name="first_sync_title">まずサービスを接続しましょう</string>
-    <string name="first_sync_body">同期は、あるサービスのプレイリストを別のサービスへ運び、最新の状態に保ちます。音楽があるサービスから始めましょう。</string>
+    <string name="first_sync_title">音楽はどこにありますか？</string>
+    <string name="first_sync_body">始める場所を選んでください。他のサービスは後から追加できます。</string>
     <string name="first_sync_see_all">すべてのサービスを表示</string>
     <string name="first_sync_ready_title">最初の同期を作成しますか？</string>
     <string name="first_sync_ready_body">%1$s が接続されました。プレイリストと同期先を選んでください。</string>
@@ -4684,4 +4684,77 @@
     <string name="whats_new_24_chooser_title">新しいサービス選択</string>
     <string name="whats_new_24_chooser_body">まずサービスの種類、次にサービスを選びます。同期では、接続済みのアカウントが再追加されずにそのまま使われます。</string>
     <string name="diag_read_first">公開する前に中身を確認してください。Trackhop は認識できたキー、アドレス、アカウント名を取り除きますが、プレイリスト、曲、アーティストの名前は残ります。</string>
+    <string name="first_group_key">自分の無料キーを使う</string>
+    <string name="first_group_key_note">作るのは一度だけ。アプリが案内します。</string>
+    <string name="first_group_ready">キーなしですぐに使える</string>
+    <string name="first_note_premium">Spotify Premium が必要</string>
+    <string name="first_note_daily">1 日に新しい曲 %1$d 曲まで</string>
+    <string name="first_note_account">%1$s アカウントで</string>
+    <string name="first_server_note">Navidrome、Jellyfin、Plex など</string>
+    <string name="first_file">ファイルまたは貼り付けたリスト</string>
+    <string name="first_file_note">CSV、M3U、または 1 行に 1 曲</string>
+    <string name="first_charts_note">各国のトップ 100</string>
+    <string name="key_step_of">ステップ %1$d / %2$d</string>
+    <string name="key_next">完了、次へ</string>
+    <string name="key_have_id">Client ID をもう持っている</string>
+    <string name="key_come_back">終わったらここに戻ってください。アプリはこのステップのままです。</string>
+    <string name="key_here_again">ここまで進んでいました。終わったら「完了、次へ」をタップしてください。</string>
+    <string name="key_open_site">%1$s を開く</string>
+    <string name="key_open_app">%1$s で自分のアプリを開く</string>
+    <string name="key_premium_title">Spotify アカウントは Premium ですか？</string>
+    <string name="key_premium_body">Spotify がキーを発行するのは Premium のアカウントだけです。Trackhop ではなく Spotify の決まりです。</string>
+    <string name="key_premium_yes">はい、Premium です</string>
+    <string name="key_no_title">Premium がないと、Spotify はキーを発行しません</string>
+    <string name="key_no_body">このバージョンでは Spotify のプレイリストを読み込めません。代わりに次の方法があります。</string>
+    <string name="key_no_shared">Premium を持つ人のキーを使う</string>
+    <string name="key_no_shared_note">その人がキーを作り、あなたをユーザーに追加します（最大 5 人）。</string>
+    <string name="key_no_other">別のサービスを接続する</string>
+    <string name="key_no_other_note">YouTube Music または TIDAL を、自分の無料キーで。</string>
+    <string name="key_no_local">サーバー、ファイル、リストから始める</string>
+    <string name="key_no_local_note">キーなしですぐに使えます。</string>
+    <string name="key_left_at">%1$s：ステップ %2$d / %3$d まで進んでいます。</string>
+    <string name="key_left_shared">%1$s：Premium を持つ人のキーを待っています。</string>
+    <string name="key_connect_other">別のサービスを接続</string>
+    <string name="help_share_key_title">Spotify のキーを共有する</string>
+    <string name="help_share_key_body">任意：Spotify のページで自分のアプリを開き、「User Management」で、あなたのキーを使える Spotify アカウント（名前とメールアドレス）を最大 5 つまで追加できます。家族などに便利です。</string>
+    <string-array name="key_shared_steps">
+        <item>Premium を持つ人が自分のアカウントで developer.spotify.com にログインし、アプリを作ります。「Web API」にチェックを入れ、「Redirect URIs」に下のアドレスを入れます。</item>
+        <item>そのアプリの「User Management」で、あなたの名前と Spotify アカウントのメールアドレスを追加します。</item>
+        <item>アプリの「Client ID」を送ってもらいます。ここに貼り付けてから、自分の Spotify アカウントでログインしてください。</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Spotify の開発者ページを開く</item>
+        <item>アプリを作る</item>
+        <item>このアドレスを Spotify に貼り付ける</item>
+        <item>「Web API」にチェックを入れて保存</item>
+        <item>Client ID をここにコピー</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>普段使っている Spotify アカウントでログインします。開発者向け規約への同意を求められたら、同意してください。</item>
+        <item>「Create app」を押します。名前と説明は自由です（例：「Trackhop」）。「Website」は空欄のままにします。</item>
+        <item>「Redirect URIs」に下のアドレスを貼り付けて「Add」を押します。これがないと、ログイン後にアプリへ戻れません。</item>
+        <item>「Which API/SDKs are you planning to use?」で「Web API」にチェックを入れ、規約に同意して「Save」を押します。「Web API」がグレーなら、そのアカウントに Premium がなく、Spotify はキーを発行しません。</item>
+        <item>Spotify で作成したアプリを開き、「Settings」を押して「Client ID」をコピーします。Client secret は不要です。</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Google のページを開く</item>
+        <item>クライアントの種類を確認</item>
+        <item>YouTube の API を有効にする</item>
+        <item>クライアントファイルをダウンロード</item>
+        <item>キーをここに入れる</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>YouTube のプレイリストを同期する Gmail でログインします。個人の Gmail がおすすめです。</item>
+        <item>Google が提案したプロジェクトのままか別のものを選び、クライアントの種類が「デスクトップ アプリ」であることを確認して、規約に同意し「続行」を押します。</item>
+        <item>このページで、同じプロジェクトの YouTube Data API v3 を有効にします。上部のプロジェクト名を確認して「有効にする」を押します。</item>
+        <item>クライアントの画面に戻って「JSON をダウンロード」を押します。代わりにクライアント ID とクライアント シークレットをコピーしてもかまいません。</item>
+        <item>ダウンロードしたファイルを読み込むか、2 つのコードを空白なしで貼り付けます。その後、同じ Gmail でログインします。このキーを使えるのはその Gmail だけなので、別の Google アカウントにはもう 1 つ作ってください。Google には Trackhop ではなくプロジェクト名が表示されますが、問題ありません。</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>TIDAL の開発者ページを開く</item>
+        <item>アプリを作る</item>
+        <item>このアドレスを TIDAL に貼り付ける</item>
+        <item>権限にチェックを入れる</item>
+        <item>Client ID をここにコピー</item>
+    </string-array>
 </resources>

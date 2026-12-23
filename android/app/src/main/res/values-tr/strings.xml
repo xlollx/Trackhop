@@ -1276,8 +1276,8 @@
     <string name="settings_developer_summary">Bağlantı günlüğü, teknik rapor, trafik kaydı.</string>
     <string name="settings_new_look_summary">Sayılar ve son çalıştırma geçmişiyle senkronizasyon kartları.</string>
     <string name="settings_log_summary">Son senkronizasyon sonuçları ve teknik ayrıntılar.</string>
-    <string name="first_sync_title">Önce servislerini bağla</string>
-    <string name="first_sync_body">Senkronizasyon, bir servisin çalma listelerini başka bir servise taşır ve güncel tutar. Müziğinin bulunduğu servisle başla.</string>
+    <string name="first_sync_title">Müziğin nerede?</string>
+    <string name="first_sync_body">Nereden başlayacağını seç. Diğer servisleri sonra eklersin.</string>
     <string name="first_sync_see_all">Tüm servisleri gör</string>
     <string name="first_sync_ready_title">İlk senkronizasyonunu oluşturmak ister misin?</string>
     <string name="first_sync_ready_body">%1$s bağlandı. Çalma listelerinden birini ve nereye gideceğini seç.</string>
@@ -4836,4 +4836,77 @@
     <string name="whats_new_24_chooser_title">Yeni servis seçimi</string>
     <string name="whats_new_24_chooser_body">Önce servis türü, sonra servis. Bir eşitlemede zaten bağlı bir hesap kullanılır, yeniden eklenmez.</string>
     <string name="diag_read_first">Yayımlamadan önce oku. Trackhop tanıdığı anahtarları, adresleri ve hesap adlarını çıkarır; çalma listesi, şarkı ve sanatçı adları kalır.</string>
+    <string name="first_group_key">Kendi ücretsiz anahtarınla</string>
+    <string name="first_group_key_note">Yalnızca bir kez oluşturulur. Uygulama yol gösterir.</string>
+    <string name="first_group_ready">Hemen hazır, anahtarsız</string>
+    <string name="first_note_premium">Spotify Premium gerekir</string>
+    <string name="first_note_daily">Günde %1$d yeni şarkı</string>
+    <string name="first_note_account">%1$s hesabınla</string>
+    <string name="first_server_note">Navidrome, Jellyfin, Plex ve diğerleri</string>
+    <string name="first_file">Bir dosya ya da yapıştırılan liste</string>
+    <string name="first_file_note">CSV, M3U ya da her satırda bir şarkı</string>
+    <string name="first_charts_note">Her ülkenin Top 100 listesi</string>
+    <string name="key_step_of">Adım %1$d / %2$d</string>
+    <string name="key_next">Tamam, sonraki</string>
+    <string name="key_have_id">Client ID bende zaten var</string>
+    <string name="key_come_back">Sonra buraya dönün: uygulama bu adımda kalır.</string>
+    <string name="key_here_again">Burada kalmıştınız. Bitirince \"Tamam, sonraki\" düğmesine dokunun.</string>
+    <string name="key_open_site">%1$s sayfasını aç</string>
+    <string name="key_open_app">%1$s üzerindeki uygulamanızı açın</string>
+    <string name="key_premium_title">Spotify hesabınızda Premium var mı?</string>
+    <string name="key_premium_body">Spotify anahtarı yalnızca Premium hesaplara verir. Bu Trackhop\'un değil, Spotify\'ın kuralıdır.</string>
+    <string name="key_premium_yes">Evet, Premium\'um var</string>
+    <string name="key_no_title">Premium olmadan Spotify anahtar vermez</string>
+    <string name="key_no_body">Bu sürüm Spotify çalma listelerinizi okuyamaz. Yine de şunları yapabilirsiniz:</string>
+    <string name="key_no_shared">Premium\'u olan birinin anahtarını kullanmak</string>
+    <string name="key_no_shared_note">O kişi anahtarı oluşturur ve sizi kullanıcılarına ekler: en fazla 5 kişi.</string>
+    <string name="key_no_other">Başka bir servis bağlamak</string>
+    <string name="key_no_other_note">Kendi ücretsiz anahtarınızla YouTube Music ya da TIDAL.</string>
+    <string name="key_no_local">Bir sunucu, dosya ya da listeyle başlamak</string>
+    <string name="key_no_local_note">Hemen hazır, anahtarsız.</string>
+    <string name="key_left_at">%1$s: %3$d adımdan %2$d. adımdasınız.</string>
+    <string name="key_left_shared">%1$s: Premium\'u olan birinin anahtarını bekliyorsunuz.</string>
+    <string name="key_connect_other">Başka bir servis bağla</string>
+    <string name="help_share_key_title">Spotify anahtarınızı paylaşma</string>
+    <string name="help_share_key_body">İsteğe bağlı: Spotify\'ın sayfasında, uygulamanızın içindeki \"User Management\", anahtarınızı kullanabilecek en fazla 5 başka Spotify hesabı (ad ve e-posta) eklemenize izin verir, örneğin aile üyeleri.</string>
+    <string-array name="key_shared_steps">
+        <item>Premium\'u olan kişi developer.spotify.com adresinde kendi hesabıyla oturum açar ve bir uygulama oluşturur: \"Web API\" işaretli, \"Redirect URIs\" alanında aşağıdaki adres.</item>
+        <item>O uygulamada, \"User Management\" altında, adınızı ve Spotify hesabınızın e-postasını ekler.</item>
+        <item>Size uygulamanın \"Client ID\" değerini gönderir. Buraya yapıştırın, sonra kendi Spotify hesabınızla oturum açın.</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Spotify\'ın geliştirici sayfasını açın</item>
+        <item>Uygulamayı oluşturun</item>
+        <item>Bu adresi Spotify\'a yapıştırın</item>
+        <item>\"Web API\" seçeneğini işaretleyip kaydedin</item>
+        <item>Client ID değerini buraya kopyalayın</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>Her gün kullandığınız Spotify hesabıyla oturum açın. Geliştirici koşullarını kabul etmeniz istenirse kabul edin.</item>
+        <item>\"Create app\" düğmesine basın. Ad ve açıklama size kalmış, örneğin \"Trackhop\". \"Website\" alanını boş bırakın.</item>
+        <item>\"Redirect URIs\" alanına aşağıdaki adresi yapıştırın ve \"Add\" düğmesine basın. Bu olmadan oturum açma uygulamaya geri dönemez.</item>
+        <item>\"Which API/SDKs are you planning to use?\" altında \"Web API\" seçeneğini işaretleyin, koşulları kabul edin ve \"Save\" düğmesine basın. \"Web API\" gri görünüyorsa o hesabın Premium\'u yoktur ve Spotify ona anahtar vermez.</item>
+        <item>Spotify\'da az önce oluşturduğunuz uygulamayı açın, \"Settings\" düğmesine basın ve \"Client ID\" değerini kopyalayın. Client secret gerekmez.</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Google\'ın sayfasını açın</item>
+        <item>İstemci türünü kontrol edin</item>
+        <item>YouTube API\'sini etkinleştirin</item>
+        <item>İstemci dosyasını indirin</item>
+        <item>Anahtarı buraya getirin</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>YouTube oynatma listelerini eşitleyeceğiniz Gmail ile oturum açın. Tercihen kişisel bir Gmail.</item>
+        <item>Google\'ın önerdiği projeyi tutun ya da birini seçin, istemci türünün \"Masaüstü uygulaması\" olduğunu kontrol edin, şartları kabul edip \"Devam\"a basın.</item>
+        <item>Bu sayfa aynı proje için YouTube Data API v3\'ü etkinleştirir: üstte proje adını kontrol edin ve \"Etkinleştir\"e basın.</item>
+        <item>İstemci sayfasına dönünce \"JSON\'u indir\"e basın. İsterseniz bunun yerine istemci kimliğini ve gizli anahtarı kopyalayın.</item>
+        <item>İndirdiğiniz dosyayı içe aktarın ya da iki kodu boşluksuz yapıştırın. Sonra aynı Gmail ile oturum açın: bu anahtarı yalnızca o kullanabilir, başka bir Google hesabı için bir tane daha oluşturun. Google, Trackhop yerine projenizin adını gösterir: bu normaldir.</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>TIDAL\'ın geliştirici sayfasını açın</item>
+        <item>Uygulamayı oluşturun</item>
+        <item>Bu adresi TIDAL\'a yapıştırın</item>
+        <item>İzinleri işaretleyin</item>
+        <item>Client ID değerini buraya kopyalayın</item>
+    </string-array>
 </resources>

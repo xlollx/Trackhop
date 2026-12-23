@@ -101,6 +101,8 @@ abstract class FlowTest {
         com.xlollx.songport.ai.AiClient.clear(app)
         // The poster's choices (QR, layout, art) start from their defaults in every test.
         app.getSharedPreferences("poster", Context.MODE_PRIVATE).edit().clear().commit()
+        // A key begun in the test before and never saved.
+        com.xlollx.songport.ui.KeyProgressStore.of(app).let { kept -> kept.state.value.keys.toList().forEach(kept::clear) }
         store.update { StoreData(settings = baseSettings()) }
         store.flush()
     }

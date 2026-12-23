@@ -70,9 +70,12 @@ import com.xlollx.songport.providers.MusicProvider
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Unit = {}, onClose: () -> Unit) {
+fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Unit = {}, onOther: () -> Unit = {}, onLeave: ((back: Boolean) -> Unit)? = null, onClose: () -> Unit) {
     val guide = provider.setupGuide ?: return
     val ctx = LocalContext.current
+    // Making a key is a step at a time; a key already there is changed here, on one page. Decided as the page opens, so saving does not swap it.
+    val steps = rememberSaveable(provider.id) { KeySteps.apply(provider.serviceId, provider.usesOwnCredentials(ctx)) }
+    if (steps) return KeyStepsScreen(provider, guide, onUseRoute, onOther, onLeave ?: { onClose() }, onClose)
     val store = remember { Store.get(ctx) }
     val clipboard = LocalClipboardManager.current
     // The route that needs no key (Spotify without Premium), where this install offers it.
@@ -89,7 +92,7 @@ fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Un
     val leave = rememberDiscardGuard(
         clientId != settings.clientIds[provider.serviceId].orEmpty() || secret != settings.clientSecrets[provider.serviceId].orEmpty() ||
             (guide.needsRedirectUrl && redirectUrl != settings.deezerRedirectUrl.ifBlank { BuildConfig.DEEZER_REDIRECT_URL }),
-        onClose = onClose,
+        onClose = { if (onLeave != null) onLeave(true) else onClose() },
     )
     ScreenBackHandler(leave)
     // The Google client file: null until one is picked, then whether it was read.
@@ -150,7 +153,7 @@ fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Un
             Text(stringResource(guide.whyRes), style = MaterialTheme.typography.bodyMedium)
             // Store builds without a plugin: other versions reach this service without a key; said once, with the site's page.
             if (route == null && OfficialOnly.keylessElsewhere(provider.serviceId)) {
-                OfficialOnlyNotice(stringResource(R.string.official_only_key, provider.displayName))
+                OfficialOnlyNotice(stringResource(R.string.official_only_key, provider.familyName))
             }
 
             OutlinedButton(

@@ -1348,8 +1348,8 @@
     <string name="settings_developer_summary">Журнал подключений, технический отчёт, запись трафика.</string>
     <string name="settings_new_look_summary">Карточки синхронизаций с цифрами и недавней историей.</string>
     <string name="settings_log_summary">Последние результаты синхронизаций и технические детали.</string>
-    <string name="first_sync_title">Сначала подключите свои сервисы</string>
-    <string name="first_sync_body">Синхронизация переносит плейлисты из одного сервиса в другой и поддерживает их актуальными. Начните с сервиса, где хранится ваша музыка.</string>
+    <string name="first_sync_title">Где ваша музыка?</string>
+    <string name="first_sync_body">Выберите, с чего начать. Остальные сервисы добавите потом.</string>
     <string name="first_sync_see_all">Все сервисы</string>
     <string name="first_sync_ready_title">Создать первую синхронизацию?</string>
     <string name="first_sync_ready_body">%1$s подключён. Выберите один из его плейлистов и куда его отправить.</string>
@@ -5158,4 +5158,77 @@
     <string name="whats_new_24_chooser_title">Новый выбор сервиса</string>
     <string name="whats_new_24_chooser_body">Сначала тип сервиса, потом сам сервис. В синхронизации уже подключённый аккаунт используется, а не добавляется заново.</string>
     <string name="diag_read_first">Прочитайте перед публикацией. Trackhop убирает ключи, адреса и имена аккаунтов, которые распознаёт; названия плейлистов, песен и имена исполнителей остаются.</string>
+    <string name="first_group_key">С вашим бесплатным ключом</string>
+    <string name="first_group_key_note">Ключ создаётся один раз. Приложение подскажет как.</string>
+    <string name="first_group_ready">Работает сразу, без ключа</string>
+    <string name="first_note_premium">Нужен Spotify Premium</string>
+    <string name="first_note_daily">%1$d новых треков в день</string>
+    <string name="first_note_account">С вашим аккаунтом %1$s</string>
+    <string name="first_server_note">Navidrome, Jellyfin, Plex и другие</string>
+    <string name="first_file">Файл или вставленный список</string>
+    <string name="first_file_note">CSV, M3U или по одному треку в строке</string>
+    <string name="first_charts_note">Топ-100 каждой страны</string>
+    <string name="key_step_of">Шаг %1$d из %2$d</string>
+    <string name="key_next">Готово, дальше</string>
+    <string name="key_have_id">У меня уже есть Client ID</string>
+    <string name="key_come_back">Потом вернитесь сюда: приложение останется на этом шаге.</string>
+    <string name="key_here_again">Вы остановились здесь. Когда закончите, нажмите «Готово, дальше».</string>
+    <string name="key_open_site">Открыть %1$s</string>
+    <string name="key_open_app">Открыть ваше приложение в %1$s</string>
+    <string name="key_premium_title">У вашего аккаунта Spotify есть Premium?</string>
+    <string name="key_premium_body">Spotify даёт ключ только тем, у кого есть Premium. Это правило Spotify, а не Trackhop.</string>
+    <string name="key_premium_yes">Да, у меня Premium</string>
+    <string name="key_no_title">Без Premium Spotify не даёт ключ</string>
+    <string name="key_no_body">Эта версия не может читать ваши плейлисты Spotify. Но вы можете:</string>
+    <string name="key_no_shared">Использовать ключ того, у кого есть Premium</string>
+    <string name="key_no_shared_note">Владелец Premium создаёт ключ и добавляет вас в список пользователей: до 5 человек.</string>
+    <string name="key_no_other">Подключить другой сервис</string>
+    <string name="key_no_other_note">YouTube Music или TIDAL, с вашим бесплатным ключом.</string>
+    <string name="key_no_local">Начать с сервера, файла или списка</string>
+    <string name="key_no_local_note">Работает сразу, без ключа.</string>
+    <string name="key_left_at">%1$s: вы на шаге %2$d из %3$d.</string>
+    <string name="key_left_shared">%1$s: вы ждёте ключ от того, у кого есть Premium.</string>
+    <string name="key_connect_other">Подключить другой сервис</string>
+    <string name="help_share_key_title">Поделиться ключом Spotify</string>
+    <string name="help_share_key_body">Необязательно: на странице Spotify, в вашем приложении, «User Management» позволяет добавить до 5 других аккаунтов Spotify (имя и e-mail), которые могут использовать ваш ключ, например членов семьи.</string>
+    <string-array name="key_shared_steps">
+        <item>Владелец Premium входит на developer.spotify.com со своим аккаунтом и создаёт приложение: с отметкой «Web API» и адресом ниже в «Redirect URIs».</item>
+        <item>В этом приложении, в «User Management», добавляет ваше имя и e-mail вашего аккаунта Spotify.</item>
+        <item>Присылает вам «Client ID» приложения. Вставьте его сюда, затем войдите со своим аккаунтом Spotify.</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Откройте страницу разработчиков Spotify</item>
+        <item>Создайте приложение</item>
+        <item>Вставьте этот адрес в Spotify</item>
+        <item>Отметьте «Web API» и сохраните</item>
+        <item>Скопируйте сюда Client ID</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>Войдите с аккаунтом Spotify, которым пользуетесь каждый день. Если попросят принять условия для разработчиков, примите их.</item>
+        <item>Нажмите «Create app». Название и описание на ваше усмотрение, например «Trackhop». «Website» оставьте пустым.</item>
+        <item>В «Redirect URIs» вставьте адрес, показанный ниже, и нажмите «Add». Без него вход не сможет вернуться в приложение.</item>
+        <item>В «Which API/SDKs are you planning to use?» отметьте «Web API», примите условия и нажмите «Save». Если «Web API» неактивен, у этого аккаунта нет Premium, и Spotify не даст ему ключ.</item>
+        <item>В Spotify откройте только что созданное приложение, нажмите «Settings» и скопируйте «Client ID». Client secret не нужен.</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Откройте страницу Google</item>
+        <item>Проверьте тип клиента</item>
+        <item>Включите API YouTube</item>
+        <item>Скачайте файл клиента</item>
+        <item>Перенесите ключ сюда</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>Войдите в Gmail, плейлисты YouTube которого будете синхронизировать. Лучше личный.</item>
+        <item>Оставьте проект, предложенный Google, или выберите свой, проверьте, что тип клиента — «Приложение для ПК», примите условия и нажмите «Продолжить».</item>
+        <item>Эта страница включает YouTube Data API v3 для того же проекта: проверьте название проекта вверху и нажмите «Включить».</item>
+        <item>Вернувшись на страницу клиента, нажмите «Скачать JSON». Если удобнее, скопируйте вместо этого идентификатор клиента и секрет.</item>
+        <item>Импортируйте скачанный файл или вставьте оба кода без пробелов. Затем войдите с тем же Gmail: только он может использовать этот ключ, для другого аккаунта Google создайте ещё один. Google показывает имя вашего проекта, а не Trackhop: это нормально.</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>Откройте страницу разработчиков TIDAL</item>
+        <item>Создайте приложение</item>
+        <item>Вставьте этот адрес в TIDAL</item>
+        <item>Отметьте разрешения</item>
+        <item>Скопируйте сюда Client ID</item>
+    </string-array>
 </resources>
