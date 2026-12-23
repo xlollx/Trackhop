@@ -23,7 +23,12 @@ internal class FakeCommunity : AutoCloseable {
     /** Answers in place of the usual ones, by function; an empty one hangs up without a word. */
     val answers = java.util.concurrent.ConcurrentHashMap<String, String>()
     @Volatile var open = true
+    /** Does what is asked, and the answer never arrives. */
+    @Volatile var lost = false
     private val kept = HashMap<String, String>()
+    private var sha = ""
+    /** As the schema: with an empty code the key alone says which. */
+    private fun named(o: JsonObject) = text(o, "code").ifEmpty { kept.entries.firstOrNull { it.value == ReportText.sha256(text(o, "delete_key")) }?.key.orEmpty() }
     private val socket = ServerSocket(0, 20, InetAddress.getByName("127.0.0.1"))
 
     init {
@@ -44,7 +49,7 @@ internal class FakeCommunity : AutoCloseable {
         val out = if (name == "status.json") """{"v":1,"report":$open,"at":"${Instant.now()}"}""" else {
             val o = Json.parseToJsonElement(body).jsonObject
             calls += Call(name, o)
-            answers[name] ?: answer(name, o)
+            if (lost) answer(name, o).let { "" } else answers[name] ?: answer(name, o)
         }
         if (out.isEmpty()) return
         val bytes = out.toByteArray()
@@ -58,10 +63,11 @@ internal class FakeCommunity : AutoCloseable {
     @Synchronized private fun answer(name: String, o: JsonObject): String = when (name) {
         "community_report_submit" -> {
             kept[CODE] = text(o, "delete_hash")
-            """{"ok":true,"code":"$CODE","expires":"${LocalDate.now().plusDays(29)}","sha256":"${ReportText.sha256(text(o, "report"))}"}"""
+            sha = ReportText.sha256(text(o, "report"))
+            """{"ok":true,"code":"$CODE","expires":"${LocalDate.now().plusDays(29)}","sha256":"$sha"}"""
         }
-        "community_report_delete" -> """{"deleted":${kept[text(o, "code")] == ReportText.sha256(text(o, "delete_key")) && kept.remove(text(o, "code")) != null}}"""
-        else -> if (kept[text(o, "code")] == ReportText.sha256(text(o, "delete_key"))) """{"found":true,"state":"received"}""" else """{"found":false}"""
+        "community_report_delete" -> """{"deleted":${kept[named(o)] == ReportText.sha256(text(o, "delete_key")) && kept.remove(named(o)) != null}}"""
+        else -> if (kept[named(o)] == ReportText.sha256(text(o, "delete_key"))) """{"found":true,"state":"received"${if (text(o, "code").isEmpty()) ""","code":"$CODE","sha256":"$sha","expires":"${LocalDate.now().plusDays(29)}"""" else ""}}""" else """{"found":false}"""
     }
 
     override fun close() { point(null); runCatching { socket.close() } }

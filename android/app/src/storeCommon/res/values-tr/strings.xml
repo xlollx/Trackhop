@@ -31,4 +31,18 @@
     <string name="plugins24_unchecked">Trackhop, kendisi hakkında söylediklerini denetlemedi.</string>
     <string name="onboarding_plugins_title">Web eklentileri</string>
     <string name="onboarding_plugins_text">Web’deki kaynaklardan çalma listeleri, bağlantılar ve arama. Her biri bir şey yapmadan önce sorar.</string>
+    <string name="soundcloud_label">SoundCloud (herkese açık bağlantılar)</string>
+    <string name="netease_label">NetEase Cloud Music (herkese açık bağlantılar)</string>
+    <string name="qqmusic_label">QQ Music (herkese açık bağlantılar)</string>
+    <string name="anghami_label">Anghami (herkese açık bağlantılar)</string>
+    <string name="jiosaavn_label">JioSaavn (herkese açık bağlantılar)</string>
+    <string name="gaana_label">Gaana (herkese açık bağlantılar)</string>
+    <string name="tunefind_label">Tunefind (dizi, film ve oyun şarkıları)</string>
+    <string name="concerts_on_vivaticket">Vivaticket\'ta biletler</string>
+    <string name="concerts_on_ticketone">TicketOne\'da biletler</string>
+    <string name="concerts_on_spotify">Spotify üzerinden biletler</string>
+    <string name="concerts_sources_unofficial">Vivaticket tarihleri sitesinden okunur: her an çalışmayı bırakabilir.</string>
+    <string name="concerts_sources_ticketone">TicketOne tarihleri, bu telefonda arka planda açılan sitesinden okunur: her an çalışmayı bırakabilir.</string>
+    <string name="concerts_sources_spotify">Spotify tarihleri, Trackhop\'taki Spotify oturumunla sanatçı sayfalarından okunur: her an çalışmayı bırakabilir.</string>
+    <string name="howto_alexa_body">Alexa\'nın YouTube Music becerisi yok ve YouTube Music de Alexa\'ya kapı açmıyor: bu iki şirketin arasında, Trackhop değiştiremez. Çalışan yollar aşağıda.\n# En iyisi: aynı çalma listesi, Alexa\'nın çaldığı bir hizmette\n• Alexa Spotify\'ı, Amazon Music\'i ve bazı ülkelerde Apple Music ile Deezer\'ı çalar. Echo\'nuzun ülkesi belirler: Alexa uygulamasında Ayarlar › Müzik ve Podcast\'ler altında listelenir.\n• Trackhop\'ta: Eşitlemeler › Yeni eşitleme › Alexa\'da dinle. Çalma listesini (veya beğenilen şarkıları), hizmeti ve söylemesi kolay bir adı seçin. Önce bir önizleme gelir.\n• Alexa uygulamasında bu hizmeti bir kez bağlayın ve isterseniz varsayılan müzik hizmeti yapın.\n• Sonra şunu söyleyin: “Alexa, play the playlist &lt;ad&gt; on Spotify.” (İngilizce, çünkü Alexa Türkçe çalışmıyor).\n# Başka hizmet olmadan: Bluetooth\n• “Alexa, pair Bluetooth” deyin ve telefonun Bluetooth listesinden Echo\'yu seçin. Sonraki sefer: “Alexa, connect my phone”.\n• YouTube Music uygulamasında çalın: telefon oynatıcı, Echo hoparlör olur. Alexa çoğunlukla yalnızca sesi ayarlayabilir; ne çalacağı telefondan seçilir.\n• İsterseniz bir Alexa rutini eşleştirmeyi başlatabilir veya sesi ayarlayabilir.\n# Kaçınmak daha iyi\nYouTube\'dan ses indiren veya çıkaran araçlar ve YouTube\'u çalmak için Google girişinizi isteyen Alexa becerileri YouTube kurallarını ihlal eder ve hesabınızı riske atabilir. Trackhop bunları kullanmaz.</string>
 </resources>

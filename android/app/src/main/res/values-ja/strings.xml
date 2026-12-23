@@ -4885,7 +4885,7 @@
     <string name="community_offline">この端末はオフラインです。何も送信されていません。接続したらもう一度お試しください。</string>
     <string name="community_busy">短時間に多くのレポートが届いたため、何も送信されていません。後でもう一度お試しください。</string>
     <string name="community_refused">データベースがこのテキストを受け付けませんでした。何も送信されていません。いつもの方法で報告できます：</string>
-    <string name="community_unknown_outcome">送信中に接続が切れました。レポートは届いている可能性があります。届いていれば 30 日以内に自動で削除されます。もう一度送ると 2 回届くことがあります。</string>
+    <string name="community_unknown_outcome">送信中に接続が切れました。レポートは届いている可能性があります。探してみてください。届いていれば、回答を読んだり削除したりできます。もう一度送ると 2 回届くことがあります。</string>
     <string name="community_text_expired">このテキストは 15 分以上前に準備されたか、すでに送信されています。送信する前にもう一度読んでください。</string>
     <string name="community_answer_title">開発者の回答</string>
     <string name="community_answer_safety">Trackhop がパスワードを尋ねたり、リンクから何かをインストールするよう求めたりすることは決してありません。ここで押せるのは Trackhop のボタンだけです。</string>
@@ -4917,7 +4917,7 @@
     <string name="community_leaves_3">アプリのバージョンと配布元、日付</string>
     <string name="community_leaves_4">そのレポートのためだけに作られたランダムなキーの指紋。削除と回答の確認にだけ使います</string>
     <string name="community_leaves_5">どの接続にもある技術的なヘッダー（あなたに関する情報は含みません）</string>
-    <string name="community_leaves_6">送信済みのレポートへの回答を確認するとき：そのコードとキー</string>
+    <string name="community_leaves_6">送信済みのレポートを探すとき、または削除するとき：そのコード（わかっている場合）とキー</string>
     <string name="community_leaves_7">trackhop.org への問い合わせ：今日データベースは動いていますか？ どの接続でも同じように IP アドレスは伝わりますが、それ以外にあなたに関する情報は含まれません</string>
     <string name="community_never">決して送られないもの</string>
     <string name="community_never_1">Trackhop が保管または認識しているアカウント、パスワード、サービスへのサインイン情報</string>
@@ -5000,4 +5000,11 @@
     <string name="nway_why_not_yours">自分のものではないため、変更できません。</string>
     <string name="nway_why_no_remove">曲を削除できません：ほかで削除した曲はここに残ります。</string>
     <string name="nway_need_existing">新しいプレイリストは空です。すでに曲があるものも追加してください。</string>
+    <string name="community_pending">届いたかどうか不明</string>
+    <string name="community_not_arrived">届きませんでした</string>
+    <string name="community_look">探す</string>
+    <string name="community_not_there_yet">今はデータベースにありません。数分以内に届く可能性がまだあります。10 分後にもう一度探してください。</string>
+    <string name="community_never_arrived">届いていません。データベースには何も残っていません。もう一度送信できます。</string>
+    <string name="community_not_looked">今は探せませんでした。後でもう一度お試しください。</string>
+    <string name="community_not_kept">何も送信されていません。レポートを削除するためのキーをこの端末に保存できませんでした。ストレージがいっぱいではありませんか？</string>
 </resources>

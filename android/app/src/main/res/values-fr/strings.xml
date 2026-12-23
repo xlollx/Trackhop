@@ -5048,7 +5048,7 @@
     <string name="community_offline">Cet appareil est hors ligne : rien n’a été envoyé. Réessaie quand il sera connecté.</string>
     <string name="community_busy">Trop de signalements sont arrivés en peu de temps : rien n’a été envoyé. Réessaie plus tard.</string>
     <string name="community_refused">La base de données a refusé ce texte : rien n’a été envoyé. Tu peux signaler comme d’habitude :</string>
-    <string name="community_unknown_outcome">La connexion a été coupée pendant l’envoi : le signalement est peut-être arrivé. Si c’est le cas, il se supprime tout seul en moins de 30 jours. Si tu l’envoies encore, il peut arriver deux fois.</string>
+    <string name="community_unknown_outcome">La connexion a été coupée pendant l’envoi : le signalement est peut-être arrivé. Cherche-le : s’il est là, tu peux lire sa réponse ou le supprimer. Si tu l’envoies encore, il peut arriver deux fois.</string>
     <string name="community_text_expired">Ce texte a été préparé il y a plus de 15 minutes, ou il a déjà été envoyé : relis-le avant de l’envoyer.</string>
     <string name="community_answer_title">Réponse du développeur</string>
     <string name="community_answer_safety">Trackhop ne te demande jamais de mot de passe ni d’installer quelque chose depuis un lien. Ici, il n’y a rien à toucher à part les boutons de Trackhop.</string>
@@ -5080,7 +5080,7 @@
     <string name="community_leaves_3">La version et le canal de l’appli, et le jour</string>
     <string name="community_leaves_4">L’empreinte d’une clé aléatoire créée pour ce seul signalement : elle ne sert qu’à le supprimer et à lire sa réponse</string>
     <string name="community_leaves_5">Les en-têtes techniques de toute connexion, sans rien sur toi</string>
-    <string name="community_leaves_6">Quand tu cherches la réponse à un signalement déjà envoyé : son code et sa clé</string>
+    <string name="community_leaves_6">Quand tu cherches un signalement déjà envoyé, ou que tu le supprimes : son code (s’il est connu) et sa clé</string>
     <string name="community_leaves_7">Une question à trackhop.org : la base de données fonctionne-t-elle aujourd’hui ? Comme toute connexion, elle montre ton adresse IP, et rien d’autre sur toi</string>
     <string name="community_never">Ce qui ne part jamais</string>
     <string name="community_never_1">Comptes, mots de passe et connexions aux services que Trackhop conserve ou reconnaît</string>
@@ -5167,4 +5167,11 @@
     <string name="nway_why_not_yours">Elle n’est pas à toi, on ne peut donc pas la modifier.</string>
     <string name="nway_why_no_remove">On ne peut pas y retirer de titres : ceux retirés ailleurs y restent.</string>
     <string name="nway_need_existing">Une nouvelle playlist est vide : ajoutes-en aussi une qui a déjà des titres.</string>
+    <string name="community_pending">On ne sait pas s’il est arrivé</string>
+    <string name="community_not_arrived">Pas arrivé</string>
+    <string name="community_look">Le chercher</string>
+    <string name="community_not_there_yet">Il n’est pas dans notre base de données pour l’instant. Il peut encore arriver dans les prochaines minutes : cherche-le de nouveau dans dix minutes.</string>
+    <string name="community_never_arrived">Il n’est pas arrivé : il n’y a rien de lui dans notre base de données. Tu peux l’envoyer à nouveau.</string>
+    <string name="community_not_looked">Impossible de le chercher pour l’instant. Réessaie plus tard.</string>
+    <string name="community_not_kept">Rien n’a été envoyé : la clé qui permet de supprimer le signalement n’a pas pu être enregistrée sur cet appareil. Le stockage est-il plein ?</string>
 </resources>

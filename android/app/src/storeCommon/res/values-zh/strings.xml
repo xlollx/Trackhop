@@ -31,4 +31,20 @@
     <string name="plugins24_unchecked">Trackhop 未核实它对自己的说明。</string>
     <string name="onboarding_plugins_title">网页插件</string>
     <string name="onboarding_plugins_text">来自网上来源的播放列表、链接和搜索。每个插件在做任何事之前都会先询问。</string>
+    <string name="soundcloud_label">SoundCloud（公开链接）</string>
+    <string name="netease_label">网易云音乐（公开链接）</string>
+    <string name="qqmusic_label">QQ音乐（公开链接）</string>
+    <string name="anghami_label">Anghami（公开链接）</string>
+    <string name="jiosaavn_label">JioSaavn（公开链接）</string>
+    <string name="gaana_label">Gaana（公开链接）</string>
+    <string name="tunefind_label">Tunefind（剧集、电影和游戏中的歌曲）</string>
+    <string name="concerts_on_vivaticket">在 Vivaticket 购票</string>
+    <string name="concerts_on_ticketone">在 TicketOne 购票</string>
+    <string name="concerts_on_spotify">通过 Spotify 购票</string>
+    <string name="concerts_sources_unofficial">Vivaticket 的演出信息读取自其网站，随时可能失效。</string>
+    <string name="concerts_sources_ticketone">TicketOne 的演出信息读取自在本机后台打开的其网站，随时可能失效。</string>
+    <string name="concerts_sources_spotify">Spotify 的演出信息是用你在 Trackhop 中的 Spotify 登录从其艺人页面读取的，随时可能失效。</string>
+    <string name="howto_alexa_body">Alexa 没有 YouTube Music 技能，YouTube Music 也没有向 Alexa 开放接入：这取决于两家公司，Trackhop 无法改变。可行的做法如下。\n# 最佳：把同一个播放列表放到 Alexa 能播放的服务上\n• Alexa 能播放 Spotify、Amazon Music，部分国家还有 Apple Music 和 Deezer。取决于 Echo 所在国家或地区：Alexa 应用的“设置 › 音乐和播客”中有列表。\n• 在 Trackhop 中：同步 › 新建同步 › 在 Alexa 上收听。选择播放列表（或喜欢的歌曲）、服务和便于口述的名字。会先显示预览。\n• 在 Alexa 应用中关联该服务一次，需要的话设为默认音乐服务。\n• 然后说：“Alexa, play the playlist &lt;名称&gt; on Spotify.”（用英语：Alexa 不支持中文。）\n# 没有其他服务时：蓝牙\n• 说“Alexa, pair Bluetooth”，然后在手机蓝牙列表中选择 Echo。下次说：“Alexa, connect my phone”。\n• 在 YouTube Music 应用中播放：手机是播放器，Echo 是扬声器。Alexa 基本只能调节音量，播放什么要在手机上操作。\n• 需要的话，可用 Alexa 例程来开始配对或设置音量。\n# 最好避免\n从 YouTube 下载或提取音频的工具，以及为播放 YouTube 而索要 Google 登录的 Alexa 技能，违反 YouTube 规则，可能让你的账号面临风险。Trackhop 不使用它们。</string>
+    <string name="route_note_web">你在服务自己的页面上登录，就像在浏览器里一样：Trackhop 永远看不到你的密码，只保存会话，并加密存放在这部手机上。无需创建任何东西。这不是官方接口：网站变更时可能失效。</string>
+    <string name="alexa_web_note">%1$s 通过网页连接，不是官方接口：网站变动时可能失效。</string>
 </resources>

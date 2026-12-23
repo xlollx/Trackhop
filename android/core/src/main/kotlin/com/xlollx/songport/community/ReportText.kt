@@ -60,7 +60,7 @@ object ReportText {
     const val NOTE_LABEL = "Note: "
     /** What fits in the field: the database takes 1000 with the label. */
     const val MAX_NOTE = 1000 - NOTE_LABEL.length
-    val BUILDS = setOf("play", "appgallery", "full", "fdroid", "desktop", "msstore", "docker")
+    val BUILDS = setOf("play", "appgallery", "full", "fdroid", "ios", "desktop", "msstore", "flatpak", "snap", "docker")
 
     /** Reads the store, the vault and the log: not for the main thread. */
     fun build(env: Env, source: Source, choice: Choice = Choice(), now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): Built {

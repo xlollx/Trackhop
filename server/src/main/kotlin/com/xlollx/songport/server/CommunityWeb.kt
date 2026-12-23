@@ -79,13 +79,16 @@ internal object ServerCommunity {
         product = "${web.productName} ${web.version}",
         build = when {
             ServerPlugins.storeRules -> "msstore"
-            web.edition == Html.Edition.DESKTOP -> "desktop"
+            web.edition == Html.Edition.DESKTOP -> desktopBuild(System.getenv())
             else -> "docker"
         },
         system = "${System.getProperty("os.name")} ${System.getProperty("os.version")} ${System.getProperty("os.arch")} · Java ${System.getProperty("java.version")}",
         log = { Log.since(System.currentTimeMillis() - ReportText.SINCE_MS) },
         people = { Diagnostics.people(web.env) },
     )
+
+    /** Which package of Trackhop Desktop this is, as [Updates.desktopUpdater] tells them. */
+    internal fun desktopBuild(env: Map<String, String>) = when { env["FLATPAK_ID"] != null -> "flatpak"; env["SNAP_NAME"] != null -> "snap"; else -> "desktop" }
 
     fun hold(env: ServerEnv, built: ReportText.Built): String = synchronized(drafts) {
         val now = System.currentTimeMillis()
@@ -119,6 +122,8 @@ private fun Web.communityNotice(r: Web.Req): String {
         "gone" -> true to t("gone")
         "offline" -> false to t("delete_offline")
         "failed" -> false to t("delete_failed")
+        "not_yet" -> false to t("not_there_yet")
+        "never" -> true to t("never_arrived")
         "partial" -> community.sent().size.let { if (it == 0) return "" else false to t("remove_partial", it) }
         else -> return ""
     }
@@ -136,7 +141,8 @@ private fun outcome(s: Community.Sent) = when (s) {
     Community.Sent.Unavailable -> "unavailable_desc"
     Community.Sent.Busy -> "busy"
     Community.Sent.Refused -> "refused"
-    Community.Sent.Unknown -> "unknown_outcome"
+    Community.Sent.NotKept -> "not_kept"
+    is Community.Sent.Unknown -> "unknown_outcome"
 }
 
 private fun deletion(d: Community.Deleted) = when (d) {
@@ -144,6 +150,8 @@ private fun deletion(d: Community.Deleted) = when (d) {
     Community.Deleted.GONE -> "gone"
     Community.Deleted.OFFLINE -> "delete_offline"
     Community.Deleted.FAILED -> "delete_failed"
+    Community.Deleted.NOT_YET -> "not_there_yet"
+    Community.Deleted.NEVER_ARRIVED -> "never_arrived"
 }
 
 private fun done(d: Community.Deleted) = when (d) {
@@ -151,6 +159,8 @@ private fun done(d: Community.Deleted) = when (d) {
     Community.Deleted.GONE -> "gone"
     Community.Deleted.OFFLINE -> "offline"
     Community.Deleted.FAILED -> "failed"
+    Community.Deleted.NOT_YET -> "not_yet"
+    Community.Deleted.NEVER_ARRIVED -> "never"
 }
 
 private fun Web.stateText(a: CommunityAnswer): String = env.text(a.state.textName, *(if (a.state == CommunityAnswer.State.FIXED) arrayOf<Any>(a.fixedIn ?: "…") else emptyArray()))
@@ -175,7 +185,7 @@ internal fun Web.communityPages(r: Web.Req, path: List<String>): Boolean {
             // The database is asked when the button is pressed. Opening the page asks nobody: a link on any site could open it.
             val code = (if (post) r.form["code"] else r.query["code"]).orEmpty()
             val read = (if (post) runBlocking { community.answer(code) } else community.known(code)) ?: return true.also { redirect(r.ex, "$COMMUNITY/what?done=gone") }
-            send(r.ex, 200, page(read.report.shown, sentPage(read, !post && r.query["new"] == "1", asked = post)))
+            send(r.ex, 200, page(titleOf(read.report), sentPage(read, !post && r.query["new"] == "1", asked = post)))
         }
         path.isNotEmpty() -> return false
         !ServerCommunity.alone(env) -> send(r.ex, 200, page(t("report"), unavailable("shared")))
@@ -188,7 +198,7 @@ internal fun Web.communityPages(r: Web.Req, path: List<String>): Boolean {
             val form = if (post) r.form else emptyMap()
             val choice = ReportText.Choice(
                 hideNames = !post || form["hide"] == "1", includeLog = !post || form["log"] == "1",
-                job = (form["job"] ?: r.query["job"])?.takeIf { env.store.job(it) != null }, about = (form["about"] ?: r.query["about"])?.takeIf { community.report(it) != null },
+                job = (form["job"] ?: r.query["job"])?.takeIf { env.store.job(it) != null }, about = (form["about"] ?: r.query["about"])?.takeIf { community.report(it)?.pending == false },
             )
             val (token, built) = ServerCommunity.build(this, choice)
             send(r.ex, 200, page(t("report"), reportPage(token, built, form["note"].orEmpty(), null)))
@@ -207,6 +217,8 @@ private fun Web.sendPage(r: Web.Req) {
     }
     when (val s = runBlocking { community.send(built, note) }) {
         is Community.Sent.Ok -> redirect(r.ex, "$COMMUNITY/sent?new=1&code=${q(s.report.code)}")
+        // Its own page says what is known, and looks for it or withdraws it.
+        is Community.Sent.Unknown -> redirect(r.ex, "$COMMUNITY/sent?code=${q(s.report.code)}")
         Community.Sent.Unavailable, Community.Sent.Refused -> send(r.ex, 200, page(t("report"), unavailable(outcome(s))))
         else -> send(r.ex, 200, page(t("report"), reportPage(ServerCommunity.hold(env, built), built, note, t(outcome(s)))))
     }
@@ -241,11 +253,23 @@ private fun Web.reportPage(token: String, built: ReportText.Built, note: String,
 <p><a href="$COMMUNITY/what">${h(t("what"))}</a></p>"""
 }
 
+/** What a report is called: its code, or that nobody knows whether it has one. */
+private fun Web.titleOf(s: SentReport) = if (s.pending) t(if (s.gone) "not_arrived" else "pending") else s.shown
+
+/** What is known of a report whose answer never came; [asked]: it was just looked for. */
+private fun Web.pendingText(read: Community.Read, asked: Boolean) =
+    t(when { read.report.gone -> "never_arrived"; !asked -> "unknown_outcome"; read.fresh -> "not_there_yet"; else -> "not_looked" })
+
 private fun Web.sentPage(read: Community.Read, new: Boolean, asked: Boolean): String {
     val s = read.report
     val a = s.answer
     val b = StringBuilder()
-    if (new) b.append("""<div class="card"><h3>${h(t("sent_title"))}</h3><p>${h(t("your_code"))}: <b>${h(s.shown)}</b></p>
+    if (s.pending) {
+        b.append("""<p class="muted">${h(day(s.sentAt))} · ${kb(s.text)} KB</p><div class="card"><p>${h(pendingText(read, asked))}</p>""")
+        if (!s.gone) b.append(Html.postButton("$COMMUNITY/sent", t("look"), "", mapOf("action" to "check", "code" to s.code)))
+        b.append("</div>")
+    }
+    else if (new) b.append("""<div class="card"><h3>${h(t("sent_title"))}</h3><p>${h(t("your_code"))}: <b>${h(s.shown)}</b></p>
 <p class="${if (s.identical) "ok" else "err"}">${h(t(if (s.identical) "identical" else "not_identical"))}</p><p>${h(t("code_desc"))}</p>
 <p><b>${h(t("expires", day(s.expires)))}</b><br>${h(t("expires_desc"))}</p></div>""")
     else {
@@ -276,7 +300,7 @@ private fun Web.whatIsSent(): String {
     fun card(title: String, body: String) = """<div class="card"><h3>${h(t(title))}</h3>$body</div>"""
     val sent = community.sent()
     return card("already_sent", if (sent.isEmpty()) """<p class="muted">${h(t("sent_none"))}</p>""" else sent.joinToString("", "<ul>", "</ul>") { s ->
-        """<li><a href="$COMMUNITY/sent?code=${q(s.code)}"><b>${h(s.shown)}</b></a> <span class="muted">· ${h(day(s.sentAt))} · ${kb(s.text)} KB${s.answer?.let { " · " + h(stateText(it)) } ?: ""}</span></li>"""
+        """<li><a href="$COMMUNITY/sent?code=${q(s.code)}"><b>${h(titleOf(s))}</b></a> <span class="muted">· ${h(day(s.sentAt))} · ${kb(s.text)} KB${s.answer?.let { " · " + h(stateText(it)) } ?: ""}</span></li>"""
     }) +
         card("leaves", list("leaves_1", "leaves_2", "leaves_3", "leaves_4", "leaves_5", "leaves_6", "leaves_7")) +
         card("never", list("never_1", "never_2", "never_3", "never_4")) +
@@ -339,6 +363,7 @@ private fun Web.sentJson(s: SentReport, whole: Boolean = false) = buildJsonObjec
     put("expires", s.expires)
     put("identical", s.identical)
     put("gone", s.gone)
+    put("pending", s.pending)
     put("answer", s.answer?.let { a ->
         buildJsonObject {
             put("state", a.state.key.ifEmpty { "newer" }); put("text", stateText(a)); put("question", questionText(a)?.let(::JsonPrimitive) ?: JsonNull)
@@ -369,7 +394,7 @@ internal fun Web.apiCommunity(method: String, rest: List<String>, body: () -> Js
             if (!community.open) return true.also { error(503, t("unavailable_desc").removeSuffix(":")) }
             val b = body() ?: JsonObject(emptyMap())
             val job = b.text("sync")?.let { env.store.job(it)?.id ?: return true.also { error(404, "No sync with this id.") } }
-            val about = b.text("about")?.let { community.report(code(it))?.code ?: return true.also { error(404, "No report with this code.") } }
+            val about = b.text("about")?.let { community.report(code(it))?.takeIf { !it.pending }?.code ?: return true.also { error(404, "No report with this code.") } }
             val (token, built) = ServerCommunity.build(this, ReportText.Choice(b.flag("names") != true, b.flag("log") != false, job, about))
             json(200, buildJsonObject {
                 put("token", token); put("text", built.text); put("sha256", built.sha256); put("lines", built.lines); put("build", built.build); put("app", built.app)
@@ -385,18 +410,19 @@ internal fun Web.apiCommunity(method: String, rest: List<String>, body: () -> Js
                 is Community.Sent.Ok -> json(201, sentJson(s.report))
                 Community.Sent.Busy -> error(429, t(outcome(s)))
                 Community.Sent.Refused -> error(422, t(outcome(s)).removeSuffix(":"))
-                Community.Sent.Unknown -> error(502, t(outcome(s)))
+                is Community.Sent.Unknown -> error(502, "${t(outcome(s))} ${s.report.shown}: GET, DELETE /community/${s.report.shown} (trackhop community show, delete)")
                 else -> error(503, t(outcome(s)).removeSuffix(":"))
             }
         }
         rest.size == 2 && method == "GET" -> {
             val read = runBlocking { community.answer(code(rest[1])) } ?: return true.also { error(404, "No report with this code.") }
-            json(200, buildJsonObject { sentJson(read.report, whole = true).forEach { (k, v) -> put(k, v) }; put("fresh", read.fresh) })
+            json(200, buildJsonObject { sentJson(read.report, whole = true).forEach { (k, v) -> put(k, v) }; put("fresh", read.fresh); if (read.report.pending) put("message", pendingText(read, asked = true)) })
         }
         rest.size == 2 && method == "DELETE" -> {
             if (community.report(code(rest[1])) == null) return true.also { error(404, "No report with this code.") }
             when (val d = runBlocking { community.delete(code(rest[1])) }) {
-                Community.Deleted.DONE, Community.Deleted.GONE -> json(200, buildJsonObject { put("deleted", d == Community.Deleted.DONE); put("message", t(deletion(d))) })
+                Community.Deleted.DONE, Community.Deleted.GONE, Community.Deleted.NEVER_ARRIVED -> json(200, buildJsonObject { put("deleted", d == Community.Deleted.DONE); put("message", t(deletion(d))) })
+                Community.Deleted.NOT_YET -> error(409, t(deletion(d)))
                 else -> error(503, t(deletion(d)))
             }
         }
@@ -420,9 +446,9 @@ internal val COMMUNITY_CALLS: List<ApiDocs.Call> get() = if (Community.offered) 
 private val ALL_COMMUNITY_CALLS = listOf(
     ApiDocs.Call("GET", "/community", "Settings", "The plugin Trackhop Community: added, active, open (whether its database takes reports now) and the reports sent from here with the developer's last read answer. Admin only on a shared server."),
     ApiDocs.Call("POST", "/community/draft", "Settings", "The exact text of a problem report, for you to read: text, its sha256, lookAt (what may be a name or a number) and a token valid 15 minutes. Sends nothing. Refused on a server several people use (403): the log is about all of them. names: true leaves the playlists' names in; log: false leaves the log out.", body = "{\"names\"?, \"log\"?, \"sync\"?: \"<sync id>\", \"about\"?: \"<code>\"}"),
-    ApiDocs.Call("POST", "/community/send", "Settings", "Send the text of token to Trackhop's developer, once. sha256 is that of the text you read. note goes as \"Note: \" and what you wrote. Answers with the report's code and the day it deletes itself.", body = "{\"token\", \"sha256\", \"note\"?}"),
-    ApiDocs.Call("GET", "/community/{code}", "Settings", "One report sent from here: its text, and the developer's answer, asked of the database at most once every 6 hours (fresh: false when it could not be). It needs full access, though it is a GET."),
-    ApiDocs.Call("DELETE", "/community/{code}", "Settings", "Delete a report from the database, at once."),
+    ApiDocs.Call("POST", "/community/send", "Settings", "Send the text of token to Trackhop's developer, once. sha256 is that of the text you read. note goes as \"Note: \" and what you wrote. Answers with the report's code and the day it deletes itself; 502 when no answer came: the message then has the name (U…) to look for it or withdraw it with.", body = "{\"token\", \"sha256\", \"note\"?}"),
+    ApiDocs.Call("GET", "/community/{code}", "Settings", "One report sent from here: its text, and the developer's answer, asked of the database at most once every 6 hours (fresh: false when it could not be). One with pending: true is looked for at every call; once found it comes back with its real code. It needs full access, though it is a GET."),
+    ApiDocs.Call("DELETE", "/community/{code}", "Settings", "Delete a report from the database, at once. 409: one with pending: true is not there now, but may still arrive in the next minutes."),
 )
 
 // ---------------------------------------------------------------------------------------- CLI
@@ -452,7 +478,7 @@ internal class CliCommunity(private val c: CliCommands) {
         if (command != "community" || !Community.offered) return null
         val out = c.out
         fun code() = java.net.URLEncoder.encode(p.getOrNull(1)?.takeIf { it.isNotBlank() } ?: throw Cli.Failure(2, "usage: trackhop community ${p[0]} <code>"), Charsets.UTF_8)
-        fun answer(r: JsonObject) = (r["answer"] as? JsonObject)?.let { a -> listOfNotNull(s(a, "text"), s(a, "question")?.takeIf { it != s(a, "text") }).joinToString(": ") } ?: if (s(r, "gone") == "true") "no longer in the database" else "no answer yet"
+        fun answer(r: JsonObject) = (r["answer"] as? JsonObject)?.let { a -> listOfNotNull(s(a, "text"), s(a, "question")?.takeIf { it != s(a, "text") }).joinToString(": ") } ?: if (s(r, "pending") == "true") Texts.t(if (s(r, "gone") == "true") "community_not_arrived" else "community_pending") else if (s(r, "gone") == "true") "no longer in the database" else "no answer yet"
         val r: JsonElement = when (p.firstOrNull()) {
             null, "list", "ls" -> c.api.get("community").also { e ->
                 if (c.asJson) return@also
@@ -462,7 +488,7 @@ internal class CliCommunity(private val c: CliCommands) {
                 else if (s(r, "active") != "true") out.println("Off: trackhop plugins on ${Community.ID}")
                 val sent = r["sent"]!!.jsonArray.map { it.jsonObject }
                 if (sent.isEmpty()) out.println("No report sent.")
-                sent.forEach { out.println("${s(it, "code")}  sent ${Html.date(s(it, "sentAt")!!.toLong())}, deletes itself on ${s(it, "expires")}  ${answer(it)}") }
+                sent.forEach { out.println("${s(it, "code")}  sent ${Html.date(s(it, "sentAt")!!.toLong())}, ${if (s(it, "pending") == "true") "" else "deletes itself on ${s(it, "expires")}  "}${answer(it)}") }
             }
             "report" -> {
                 val ask = terminal() ?: throw Cli.Failure(2, "A report is read and approved on a terminal (with Docker: docker exec -it): a script cannot send one.")
@@ -490,8 +516,8 @@ internal class CliCommunity(private val c: CliCommands) {
             "show" -> c.api.get("community/${code()}").also { e ->
                 if (c.asJson) return@also
                 val r = e.jsonObject
-                out.println("${s(r, "code")}, sent ${Html.date(s(r, "sentAt")!!.toLong())}, deletes itself on ${s(r, "expires")}")
-                out.println(answer(r) + if (s(r, "fresh") != "true") " (it could not be checked now)" else "")
+                out.println("${s(r, "code")}, sent ${Html.date(s(r, "sentAt")!!.toLong())}" + if (s(r, "pending") == "true") "" else ", deletes itself on ${s(r, "expires")}")
+                out.println(s(r, "message") ?: answer(r) + if (s(r, "fresh") != "true") " (it could not be checked now)" else "")
                 out.println(Texts.t("community_answer_safety"))
                 out.println("--- the text you sent ---\n${s(r, "text")}")
                 s(r, "note")?.let { out.println("--- your note ---\n$it") }

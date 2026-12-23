@@ -19,7 +19,7 @@ class StoreTextsTest {
     private val unofficial = mapOf(
         "values" to "unofficial", "values-it" to "non ufficial", "values-de" to "inoffiziell", "values-es" to "no oficial|extraoficial",
         "values-fr" to "non officiel|officieu", "values-pl" to "nieoficjaln", "values-pt-rBR" to "não oficia|extraoficia", "values-ru" to "неофициальн",
-        "values-tr" to "resmi olmayan|resmi değil|gayriresm", "values-ja" to "非公式", "values-ko" to "비공식", "values-zh" to "非官方",
+        "values-tr" to "resm[iî] olmayan|resm[iî] değil|gayriresm[iî]", "values-ja" to "非公式", "values-ko" to "비공식", "values-zh" to "非官方",
     )
 
     private val languages = unofficial.keys
@@ -42,22 +42,34 @@ class StoreTextsTest {
     }
 
     /**
-     * Older texts that say "unofficial" of a connector or a page Trackhop reads (none of a plugin): they are
-     * known, and only become fewer. A new text with the word fails here: it goes to src/full/res, with a plain twin in src/storeCommon/res.
+     * Texts of main that say "unofficial" and that no screen of a store build shows: last.fm's own site
+     * ([com.xlollx.songport.providers.BuiltIn.lastFmWebSignIn] is null there, the cookies are the server's), Tunefind
+     * with an account (built in only), and the notes of services that are only a pasted link, which are never on a card.
+     * A new text with the word fails here: it goes to src/full/res, or gets a plain twin in src/storeCommon/res.
      */
-    private val older = setOf(
-        "lastfm_web_cookies_desc", "lastfm_web_signin_desc", "soundcloud_label", "netease_label", "qqmusic_label", "anghami_label",
-        "concerts_on_vivaticket", "concerts_sources_unofficial", "concerts_on_ticketone", "concerts_sources_ticketone", "concerts_on_spotify", "concerts_sources_spotify",
-        "jiosaavn_label", "gaana_label", "tunefind_label", "tunefind_web_label", "howto_alexa_body",
-        // In some translations only.
-        "provider_note_soundcloud", "provider_note_netease", "provider_note_qqmusic", "provider_note_liveone", "route_note_web", "alexa_web_note",
-    )
+    private val neverShown = setOf("lastfm_web_cookies_desc", "lastfm_web_signin_desc", "tunefind_web_label", "provider_note_soundcloud", "provider_note_netease", "provider_note_qqmusic")
 
-    @Test fun noOtherTextOfAStoreBuildSaysUnofficial() {
+    @Test fun noTextAStoreBuildShowsSaysUnofficial() {
         for ((language, words) in unofficial) {
             val word = Regex(words, RegexOption.IGNORE_CASE)
-            val names = store(language).filter { (name, text) -> word.containsMatchIn(text) || name.contains("unofficial") }.keys
-            assertEquals(language, emptySet<String>(), names - older)
+            assertEquals(language, emptySet<String>(), store(language).filterValues(word::containsMatchIn).keys - neverShown)
+            // Nor a name in the package, but one from before.
+            assertEquals(language, setOf("concerts_sources_unofficial"), store(language).keys.filter { it.contains("unofficial") }.toSet())
+        }
+    }
+
+    /** The store builds' own words for the same text keep its places and its line breaks, and are there in every language. */
+    @Test fun theStoreTextsAreWholeInEveryLanguage() {
+        val everywhere = strings(File("src/storeCommon/res/values/strings.xml")).keys
+        assertTrue(everywhere.size > 30)
+        val place = Regex("""%(\d+\$)?[sd]|\\n""")
+        for (language in languages) {
+            val main = strings(File("src/main/res/$language/strings.xml"))
+            val store = strings(File("src/storeCommon/res/$language/strings.xml"))
+            assertEquals(language, emptySet<String>(), everywhere - store.keys)
+            for (name in listOf("howto_alexa_body", "route_note_web", "alexa_web_note", "provider_note_liveone")) store[name]?.let { t ->
+                assertEquals("$language $name", place.findAll(main.getValue(name)).map { it.value }.toList(), place.findAll(t).map { it.value }.toList())
+            }
         }
     }
 

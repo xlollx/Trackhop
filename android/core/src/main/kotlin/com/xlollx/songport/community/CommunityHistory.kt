@@ -7,6 +7,7 @@ import com.xlollx.songport.plugins.PluginStore
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.security.SecureRandom
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -14,6 +15,7 @@ import java.time.ZoneOffset
 /** A report sent from here, with the exact text that left. Its delete key is not here: it is in the vault. */
 @Serializable
 data class SentReport(
+    /** The database's; while [pending], a name of this device alone that no database gives ([CommunityHistory.localCode]). */
     val code: String,
     val sentAt: Long,
     /** The day the database deletes it by itself (its own count, "2027-01-21"). */
@@ -25,8 +27,10 @@ data class SentReport(
     val answer: CommunityAnswer? = null,
     /** When the answer was last asked for: at most once every six hours. */
     val checkedAt: Long = 0,
-    /** The database no longer has it. */
+    /** The database no longer has it; while [pending], it never arrived. */
     val gone: Boolean = false,
+    /** It was about to leave, or left, and no answer came: nobody here knows whether it arrived. Its key finds it ([Community.answer]) or deletes it ([Community.delete]). */
+    val pending: Boolean = false,
 ) {
     /** The code as people read it: "K7QM-2XFD". */
     val shown: String get() = shown(code)
@@ -77,7 +81,15 @@ internal class CommunityHistory(private val dir: File, private val vault: TokenV
     fun add(r: SentReport, key: String) = synchronized(lock) {
         // The key first: a report in the list can always be deleted.
         vault.set(keyId(r.code), Tokens(accessToken = key))
-        write(listOf(r) + read().filter { it.code != r.code })
+        try { write(listOf(r) + read().filter { it.code != r.code }) } catch (e: Exception) { vault.clear(keyId(r.code)); throw e }
+    }
+
+    /** [code] is [r] from now on, with the same key: what was [SentReport.pending] is found. */
+    fun replace(code: String, r: SentReport) = synchronized(lock) {
+        val key = key(code) ?: return@synchronized
+        vault.set(keyId(r.code), Tokens(accessToken = key))
+        write(read().filter { it.code != r.code }.map { if (it.code == code) r else it })
+        if (r.code != code) runCatching { vault.clear(keyId(code)) }
     }
 
     fun update(code: String, change: (SentReport) -> SentReport): SentReport? = synchronized(lock) {
@@ -99,6 +111,12 @@ internal class CommunityHistory(private val dir: File, private val vault: TokenV
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
+        private val random = SecureRandom()
+        private const val LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+
+        /** The name of a report whose code is not known. It starts with U, which no code of the database holds ([ReportText.CODE]). */
+        fun localCode(): String = "U" + String(CharArray(7) { LETTERS[random.nextInt(LETTERS.length)] })
+
         private fun keyId(code: String) = PluginStore.vaultId(Community.ID) + ":" + code
     }
 }

@@ -29,6 +29,9 @@ There is no other list.
 - A server several people use sends no report (`ServerCommunity.alone`): its log is about all of them, for a day after the last
   of the others is gone too. What was sent before can still be read and deleted.
 - One tap sends one report. No retry, no queue, no background work, no notice.
+- The delete key is on the device before the report leaves; nothing leaves when it cannot be written. When no answer comes, the
+  report stays in "Already sent" as "not known whether it arrived" (`SentReport.pending`): it is looked for when the person says so,
+  and can be deleted, with an empty code and its key. Not found, it is said to have never arrived only ten minutes after the sending.
 - The answer is a state and a question number; the words are ours. Text or links from the database are never shown.
 - Trackhop asks trackhop.org, not the database, whether reports are open: with the plugin list, when the plugin is added,
   and when the page is opened while they look closed.
@@ -105,7 +108,8 @@ After the tests on the real project (23/12/2026, with the publishable key only: 
 |---|---|---|
 | The status answered by GET too: PostgREST calls a volatile function by GET, in a read-only transaction | `schema.sql`: the three functions that take a text, a code or a key refuse a read-only transaction | A section 5; by hand against a real PostgREST 12 |
 | A list as the body: PostgREST takes its first element. One report, counted once | nothing to enforce | A section 6 |
-| F-16 a report whose answer was lost | `schema.sql`: with an empty code the key alone reads or deletes it. The app does not ask yet (Known limits) | A section 5 |
+| The packages the database takes: the iPhone, Flatpak and Snap too, before anybody needs them | `schema.sql` (`reports_build_check`, put on a table that was there too), `ReportText.BUILDS` | A sections 0 and 2; D `everyVersionAndChannelOfOursIsTaken` |
+| F-16 a report whose answer was lost | `schema.sql`: with an empty code the key alone reads or deletes it. `Community.send`, `answer`, `delete`: `SentReport.pending` | A section 5; C from `theKeyIsOnDiskBeforeTheReportLeaves` on; D `aReportWhoseAnswerWasLostIsFoundOrWithdrawn`; `CommunityWebTest`, `CommunityFlowTest` (`oneWhoseAnswerWasLost…`) |
 
 ## To test on the real project, after the owner's steps
 
@@ -134,8 +138,7 @@ A new `schema.sql` or `remove_old_kit.sql` needs a new permalink in the steps, i
 - A plugin's name like `Track hop` or `Tr4ckhop` passes the name rule.
 - An account's name of one or two letters is pointed at, not hidden, in free text.
 
-- A send whose answer never arrived ("we cannot tell") has no code: that report, if it got there, cannot be deleted
-  from the phone and goes after 30 days. The database is ready for it (F-16: `community_report_status` with an empty code and the key gives
-  code, `sha256` and day; `community_report_delete` deletes): `Community.send` still has to keep the key and ask.
+- A send whose answer never arrived has a name of its device alone (it starts with U, which is in no code). Until it is found that
+  name means nothing to the developer. If the same text is sent again meanwhile, two reports arrive.
 - Removing the plugin keeps it while a report that should be deleted could not be: its key would be lost.
 - On the store builds the log of an installed plugin app is not in the report.

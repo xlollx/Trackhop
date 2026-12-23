@@ -55,7 +55,7 @@ SQL Editor paste the **whole** file with **nothing selected**; when unsure, pres
    on*, do step 5 again first. Supabase advises to wait over an hour before revoking: that is for projects with signed-in users, and
    this one has none.
 7. **Old functions away.** Open the [SQL Editor](https://supabase.com/dashboard/project/_/sql/new) with an empty query. Next to
-   Run, the role must be `postgres`. Paste all of [`remove_old_kit.sql`](https://github.com/xlollx/Trackhop/blob/3777313b6d6e64e5fbd8930a57c690e732d2d642/community/remove_old_kit.sql) (the
+   Run, the role must be `postgres`. Paste all of [`remove_old_kit.sql`](https://github.com/xlollx/Trackhop/blob/185a363ca20cdab6344b172f5a1a78489cf89b41/community/remove_old_kit.sql) (the
    "Copy raw file" button, top right) and press **Run**. A warning
    about a "destructive" query is expected: confirm.
    *You should see* one line that starts with **DONE**. If it says that old rows are "set aside", that is fine too: nobody
@@ -92,7 +92,7 @@ SQL Editor paste the **whole** file with **nothing selected**; when unsure, pres
 **Our database**
 
 14. **The schema.** [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), a new empty query, role `postgres`, nothing
-    selected. Paste all of [`schema.sql`](https://github.com/xlollx/Trackhop/blob/3777313b6d6e64e5fbd8930a57c690e732d2d642/community/schema.sql)
+    selected. Paste all of [`schema.sql`](https://github.com/xlollx/Trackhop/blob/185a363ca20cdab6344b172f5a1a78489cf89b41/community/schema.sql)
     ("Copy raw file"), from the first line to the last, and press **Run**. The
     "destructive" warning is expected here too: confirm.
     *You should see* a column "all closed: must be true" with **true**.
@@ -117,13 +117,13 @@ only into the private repository that reads the reports, as the Actions secret `
 One paste over the one that is there. Reports, answers and the limits you changed stay; doing it twice changes nothing. Last change: 23/12/2026.
 
 1. [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), a new empty query, role `postgres`, nothing selected. Paste all of
-   [`schema.sql`](https://github.com/xlollx/Trackhop/blob/3777313b6d6e64e5fbd8930a57c690e732d2d642/community/schema.sql) ("Copy raw file") and press **Run**. The
+   [`schema.sql`](https://github.com/xlollx/Trackhop/blob/185a363ca20cdab6344b172f5a1a78489cf89b41/community/schema.sql) ("Copy raw file") and press **Run**. The
    "destructive" warning is expected: confirm.
    *You should see* "all closed: must be true" with **true**. *Otherwise* nothing was applied: as at step 14 above.
 2. New query, this line, Run:
 
    ```sql
-   select community._acl_ok() as closed, (select count(*) = 3 from pg_proc where prosrc like '%transaction_read_only%') as new_file, (select count(*) from community.reports) as reports;
+   select community._acl_ok() as closed, (select count(*) = 3 from pg_proc where prosrc like '%transaction_read_only%') and exists (select from pg_constraint where conname = 'reports_build_check' and pg_get_constraintdef(oid) like '%ios%') as new_file, (select count(*) from community.reports) as reports;
    ```
    *You should see* **true**, **true** and a number. *If `new_file` is false*, the old file was pasted: do point 1 again. *If `closed` is
    false*, run `select * from community._doors();` and keep what it says.

@@ -258,15 +258,40 @@ class CommunityFlowTest : FlowTest() {
         db.answers["community_report_submit"] = """{"ok":false,"why":"busy"}"""
         send()
         waitText(s(R.string.community_busy))
-        db.answers["community_report_submit"] = ""
-        send()
-        waitText(s(R.string.community_unknown_outcome), ms = 30_000)
-        snapshot("community-en-9-unknown")
-        assertEquals("each tap once", 2, db.calls.size)
+        assertTrue(AppPlugins.community(app).sent().isEmpty())
         db.answers["community_report_submit"] = """{"ok":false,"why":"invalid"}"""
         send()
         waitText(s(R.string.community_refused))
         assertTrue(exists(s(R.string.report_issue)))
+        assertTrue(AppPlugins.community(app).sent().isEmpty())
+    }
+
+    /** F-16: the report arrived and its answer did not. Its page says so, looks for it when asked, and it can be deleted. */
+    @Test fun oneWhoseAnswerWasLostIsLookedForAndFound() {
+        added()
+        openReportFromLog()
+        waitBuilt()
+        db.lost = true
+        send()
+        waitText(s(R.string.community_unknown_outcome), ms = 30_000)
+        waitText(s(R.string.community_pending))
+        snapshot("community-en-9-unknown")
+        assertEquals("the tap once, and nothing is looked for by itself", 1, db.calls.size)
+        press(R.string.community_look)
+        waitText(s(R.string.community_not_looked), ms = 30_000)
+        db.lost = false
+        db.answers["community_report_status"] = """{"found":false}"""
+        press(R.string.community_look)
+        waitText(s(R.string.community_not_there_yet))
+        db.answers.clear()
+        press(R.string.community_look)
+        waitText(FakeCommunity.SHOWN)
+        waitText(s(R.string.community_state_received))
+        assertEquals(listOf(FakeCommunity.CODE), AppPlugins.community(app).sent().map { it.code })
+        press(R.string.community_delete_mine)
+        waitText(s(R.string.community_delete_confirm))
+        press(R.string.delete)
+        waitText(s(R.string.community_deleted))
         assertTrue(AppPlugins.community(app).sent().isEmpty())
     }
 

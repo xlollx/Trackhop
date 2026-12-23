@@ -119,6 +119,10 @@ def ping():
 
 
 SCHEMA = os.path.join(HERE, "schema.sql")
+# The packages Trackhop comes in: the app's list is ReportText.BUILDS (CommunityDatabaseTest sends one from each).
+BUILDS = ["play", "appgallery", "full", "fdroid", "ios", "desktop", "msstore", "flatpak", "snap", "docker"]
+# The line of README.md, "Already set up, and a newer schema.sql", point 2.
+CHECK_LINE = next(l.strip() for l in open(os.path.join(HERE, "README.md")) if l.strip().startswith("select community._acl_ok() as closed,"))
 OLD_KIT_REMOVAL = os.path.join(HERE, "remove_old_kit.sql")
 # The kit of 15/11 as it was pasted in the real project (community/supabase.sql of then, without its comments):
 # what remove_old_kit.sql must take away and what schema.sql must refuse to live with.
@@ -424,9 +428,17 @@ def main():
     everything = ("select (select jsonb_agg(to_jsonb(t) order by t.code) from community.reports t)::text || (select jsonb_agg(to_jsonb(t) order by t.name) from community.limits t)::text "
                   "|| (select jsonb_agg(to_jsonb(t) order by t.bucket, t.win) from community.budget t)::text;")
     before = owner(everything)
+    # The table as the file of 23/12 made it, with fewer packages.
+    owner("alter table community.reports drop constraint reports_build_check; alter table community.reports add constraint reports_build_check "
+          "check (build in ('play', 'appgallery', 'full', 'fdroid', 'desktop', 'msstore', 'docker'));")
+    check("the check line of the steps tells the file of before from this one", owner(CHECK_LINE) == "t|f|1", owner(CHECK_LINE))
     out, err, rc = psql(open(SCHEMA).read())
     check("pasted over a database in use: reports, answers, budgets and the owner's limits stay, the last line says true", rc == 0 and out == "t" and owner(everything) == before, out + err)
     check("... and a limit is not put back to what it was", owner("select value from community.limits where name = 'report_per_hour';") == "7")
+    check("... the check line says so", owner(CHECK_LINE) == "t|t|1", owner(CHECK_LINE))
+    owner("update community.limits set value = 100 where name = 'report_per_hour';")
+    got = [submit(build=b).get("ok") for b in BUILDS]
+    check("... and every package of today is taken by the table that was there", got == [True] * len(BUILDS), got)
 
     print("1. Reading and listing as anonymous")
     reset()
@@ -467,6 +479,9 @@ def main():
 
     print("2. Oversize and malformed")
     reset()
+    got = {b: submit(build=b) for b in ["iOS", "IOS", "ios ", " ios", "ios\n", "ipados", "linux", "windows", "web", "", "full,play", "snap'; drop table community.reports; --"]}
+    check("a package that is not in the list, or not written as there, is refused", all(r == {"ok": False, "why": "invalid"} for r in got.values()), got)
+    check("... by the table too, were the function to let it by", psql("insert into community.reports (code, delete_hash, app, build, report, bytes) values ('AAAAAAAA', repeat('a', 64), '2.5.0', 'ipados', repeat('x', 30), 30);")[2] != 0)
     bad = {
         "report of 60 001 characters": dict(report="a" * 60001),
         "report of 5 MB": dict(report="a" * 5_000_000),

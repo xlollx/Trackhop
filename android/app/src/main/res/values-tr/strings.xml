@@ -5037,7 +5037,7 @@
     <string name="community_offline">Bu cihaz çevrimdışı: hiçbir şey gönderilmedi. Bağlanınca yeniden dene.</string>
     <string name="community_busy">Kısa sürede çok fazla bildirim geldi: hiçbir şey gönderilmedi. Daha sonra yeniden dene.</string>
     <string name="community_refused">Veritabanı bu metni kabul etmedi: hiçbir şey gönderilmedi. Her zamanki gibi bildirebilirsin:</string>
-    <string name="community_unknown_outcome">Gönderirken bağlantı koptu: bildirim ulaşmış olabilir. Ulaştıysa 30 gün içinde kendiliğinden silinir. Yeniden gönderirsen iki kez ulaşabilir.</string>
+    <string name="community_unknown_outcome">Gönderirken bağlantı koptu: bildirim ulaşmış olabilir. Onu ara: oradaysa yanıtını okuyabilir ya da silebilirsin. Yeniden gönderirsen iki kez ulaşabilir.</string>
     <string name="community_text_expired">Bu metin 15 dakikadan önce hazırlandı ya da zaten gönderildi: göndermeden önce yeniden oku.</string>
     <string name="community_answer_title">Geliştiricinin yanıtı</string>
     <string name="community_answer_safety">Trackhop senden asla parola istemez ve bir bağlantıdan bir şey kurmanı istemez. Burada Trackhop’un düğmelerinden başka dokunulacak bir şey yok.</string>
@@ -5069,7 +5069,7 @@
     <string name="community_leaves_3">Uygulamanın sürümü ve kanalı, bir de gün</string>
     <string name="community_leaves_4">Yalnızca o bildirim için oluşturulan rastgele bir anahtarın parmak izi: sadece onu silmeye ve yanıtını okumaya yarar</string>
     <string name="community_leaves_5">Her bağlantıda bulunan teknik başlıklar, senin hakkında hiçbir şey olmadan</string>
-    <string name="community_leaves_6">Gönderilmiş bir bildirimin yanıtına baktığında: kodu ve anahtarı</string>
+    <string name="community_leaves_6">Gönderilmiş bir bildirimi aradığında ya da sildiğinde: kodu (biliniyorsa) ve anahtarı</string>
     <string name="community_leaves_7">trackhop.org’a bir soru: veritabanı bugün çalışıyor mu? Her bağlantı gibi IP adresini gösterir, senin hakkında başka bir şey göstermez</string>
     <string name="community_never">Neler asla çıkmaz</string>
     <string name="community_never_1">Trackhop’un sakladığı veya tanıdığı hesaplar, parolalar ve hizmet oturumları</string>
@@ -5156,4 +5156,11 @@
     <string name="nway_why_not_yours">Senin değil, bu yüzden değiştirilemez.</string>
     <string name="nway_why_no_remove">Şarkı çıkarmaya izin vermez: başka yerde çıkarılanlar burada kalır.</string>
     <string name="nway_need_existing">Yeni çalma listesi boş: içinde şarkı olan birini de ekle.</string>
+    <string name="community_pending">Ulaşıp ulaşmadığı bilinmiyor</string>
+    <string name="community_not_arrived">Ulaşmadı</string>
+    <string name="community_look">Ara</string>
+    <string name="community_not_there_yet">Şu anda veritabanımızda yok. Önümüzdeki birkaç dakika içinde yine de ulaşabilir: on dakika sonra yeniden ara.</string>
+    <string name="community_never_arrived">Ulaşmadı: veritabanımızda ondan hiçbir şey yok. Yeniden gönderebilirsin.</string>
+    <string name="community_not_looked">Şu anda aranamadı. Daha sonra yeniden dene.</string>
+    <string name="community_not_kept">Hiçbir şey gönderilmedi: bildirimi silmeni sağlayan anahtar bu cihaza kaydedilemedi. Depolama alanı dolu mu?</string>
 </resources>

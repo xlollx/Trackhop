@@ -42,6 +42,11 @@ internal class FakeCommunity : AutoCloseable {
     @Volatile var open = true
     private val kept = HashMap<String, String>()
     private var n = 0
+    private val shas = HashMap<String, String>()
+    /** Does what is asked, and answers nothing that can be read. */
+    @Volatile var lost = false
+    /** As the schema: with an empty code the key alone says which. */
+    private fun named(o: JsonObject) = s(o, "code").ifEmpty { kept.entries.firstOrNull { it.value == ReportText.sha256(s(o, "delete_key")) }?.key.orEmpty() }
     private val http = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
         createContext("/") { ex ->
             val name = ex.requestURI.path.substringAfterLast('/')
@@ -49,7 +54,7 @@ internal class FakeCommunity : AutoCloseable {
             val (code, body) = if (name == "status.json") 200 to """{"v":1,"report":$open,"at":"${Instant.now()}"}""" else {
                 val o = Json.parseToJsonElement(sent).jsonObject
                 calls += Call(name, o, ex.requestHeaders.toMap())
-                answers[name] ?: (200 to answer(name, o))
+                if (lost) 200 to answer(name, o).take(3) else answers[name] ?: (200 to answer(name, o))
             }
             val bytes = body.toByteArray()
             ex.responseHeaders.set("Content-Type", "application/json")
@@ -65,10 +70,11 @@ internal class FakeCommunity : AutoCloseable {
         "community_report_submit" -> {
             val code = "K7QM2XF" + "DEFGH"[n++]
             kept[code] = s(o, "delete_hash")
-            """{"ok":true,"code":"$code","expires":"${java.time.LocalDate.now().plusDays(29)}","sha256":"${ReportText.sha256(s(o, "report"))}"}"""
+            shas[code] = ReportText.sha256(s(o, "report"))
+            """{"ok":true,"code":"$code","expires":"${java.time.LocalDate.now().plusDays(29)}","sha256":"${shas[code]}"}"""
         }
-        "community_report_delete" -> """{"deleted":${if (kept[s(o, "code")] == ReportText.sha256(s(o, "delete_key"))) kept.remove(s(o, "code")) != null else false}}"""
-        else -> if (kept[s(o, "code")] == ReportText.sha256(s(o, "delete_key"))) """{"found":true,"state":"received"}""" else """{"found":false}"""
+        "community_report_delete" -> """{"deleted":${if (kept[named(o)] == ReportText.sha256(s(o, "delete_key"))) kept.remove(named(o)) != null else false}}"""
+        else -> if (kept[named(o)] == ReportText.sha256(s(o, "delete_key"))) """{"found":true,"state":"received"${if (s(o, "code").isEmpty()) ""","code":"${named(o)}","sha256":"${shas[named(o)]}","expires":"${java.time.LocalDate.now().plusDays(29)}"""" else ""}}""" else """{"found":false}"""
     }
 
     /** Points Trackhop here, as only a test can: by reflection. */
@@ -273,9 +279,75 @@ class CommunityWebTest {
         send().let { has(it, text("refused")); has(it, env.text("report_issue")) }
         db.answers["community_report_submit"] = 200 to """{"ok":false,"why":"closed"}"""
         has(send(), text("unavailable_desc"))
-        db.answers["community_report_submit"] = 200 to "not json"
-        has(send(), text("unknown_outcome"))
         assertTrue(ServerCommunity.of(env).sent().isEmpty())
+        // A folder that takes no file: nothing leaves without its key kept.
+        val calls = db.calls.size
+        val list = File(env.dataDir, "plugins/${Community.ID}/reports.json").apply { delete(); mkdirs(); File(this, "x").writeText("x") }
+        send().let { has(it, text("not_kept")); assertTrue(it.contains("id=\"text\"")) }
+        assertEquals(calls, db.calls.size)
+        list.deleteRecursively()
+    }
+
+    /** F-16: the report arrived, its answer did not. */
+    @Test fun oneWhoseAnswerWasLostIsFoundOrWithdrawnFromThePage() {
+        add()
+        fun lose(): String { db.lost = true; return post(page, "action" to "send", "token" to held(get(page).body())).to().also { db.lost = false } }
+        val to = lose()
+        val html = get(to).body()
+        for (w in listOf(text("pending"), text("unknown_outcome"), text("look"), text("delete_mine"))) has(html, w)
+        assertEquals("opening it asks nobody", 1, db.calls.size)
+        val local = ServerCommunity.of(env).sent().single().code
+        has(get("$page/what").body(), text("pending"))
+        // It is not a report another one can be about.
+        assertFalse(shown(get("$page?about=$local").body()).contains("About report"))
+        assertEquals(404, api("POST", "community/draft", """{"about": "$local"}""").first)
+        fun look() = post("$page/sent", "action" to "check", "code" to local).body()
+        db.answers["community_report_status"] = 200 to """{"found":false}"""
+        has(look(), text("not_there_yet"))
+        db.answers["community_report_status"] = 503 to "{}"
+        has(look(), text("not_looked"))
+        db.answers.clear()
+        look().let { has(it, "K7QM-2XFD"); has(it, text("state_received")) }
+        assertEquals("K7QM2XFD", ServerCommunity.of(env).sent().single().code)
+        lose()
+        val second = ServerCommunity.of(env).sent().first().code
+        db.answers["community_report_delete"] = 200 to """{"deleted":false}"""
+        db.answers["community_report_status"] = 200 to """{"found":false}"""
+        post("$page/sent", "code" to second).to().let { assertTrue(it, it.endsWith("done=not_yet")); has(get(it).body(), text("not_there_yet")) }
+        db.answers.clear()
+        assertTrue(post("$page/sent", "code" to second).to().endsWith("done=deleted"))
+        assertEquals(1, ServerCommunity.of(env).sent().size)
+    }
+
+    @Test fun oneWhoseAnswerWasLostIsFoundOrWithdrawnFromAScript() {
+        add()
+        fun lose(): String {
+            val d = api("POST", "community/draft", "{}").second
+            db.lost = true
+            val (code, answer) = api("POST", "community/send", """{"token": "${d.s("token")}", "sha256": "${d.s("sha256")}"}""")
+            db.lost = false
+            assertEquals(502, code)
+            val name = api("GET", "community").second["sent"]!!.jsonArray.map { it.jsonObject }.first { it.s("pending") == "true" }.s("code")!!
+            assertTrue(answer.toString(), unescape(answer.toString()).let { it.contains(text("unknown_outcome")) && it.contains(name) })
+            return name
+        }
+        val name = lose()
+        assertTrue(cli("community").second.contains(text("pending")))
+        db.answers["community_report_status"] = 200 to """{"found":false}"""
+        api("GET", "community/$name").second.let { assertTrue(it.toString(), it.s("pending") == "true" && it.s("message") == text("not_there_yet")) }
+        assertTrue(cli("community", "show", name).second.contains(text("not_there_yet")))
+        db.answers["community_report_delete"] = 200 to """{"deleted":false}"""
+        assertEquals(409, api("DELETE", "community/$name").first)
+        db.answers.clear()
+        api("GET", "community/$name").second.let { assertTrue(it.toString(), it.s("code") == "K7QM-2XFD" && it.s("pending") == "false" && it.s("identical") == "true") }
+        assertEquals(404, api("GET", "community/$name").first)
+        assertTrue(cli("community", "delete", lose()).second.contains(text("deleted")))
+        assertEquals(1, ServerCommunity.of(env).sent().size)
+    }
+
+    @Test fun eachDesktopPackageSaysWhichItIs() {
+        assertEquals(listOf("flatpak", "snap", "desktop"), listOf(mapOf("FLATPAK_ID" to "x"), mapOf("SNAP_NAME" to "x"), emptyMap()).map(ServerCommunity::desktopBuild))
+        assertTrue(ReportText.BUILDS.containsAll(listOf("flatpak", "snap", "desktop", "msstore", "docker")))
     }
 
     @Test fun closedItLeavesTodaysTwoButtons() {

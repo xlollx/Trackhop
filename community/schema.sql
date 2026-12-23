@@ -152,7 +152,10 @@ create table if not exists community.reports (
   -- the report or to read its answer.
   delete_hash text not null check (delete_hash ~ '^[0-9a-f]{64}$'),
   app         text not null check (app ~ '^[0-9]{1,3}\.[0-9]{1,3}(\.[0-9]{1,3})?(-[a-z0-9.]{1,16})?$'),
-  build       text not null check (build in ('play', 'appgallery', 'full', 'fdroid', 'desktop', 'msstore', 'docker')),
+  -- Every package Trackhop has or is about to have (the iPhone's too). One more is a word here, in the lines
+  -- under this table, in community_report_submit and in ReportText.BUILDS of the app.
+  build       text not null constraint reports_build_check check (build in
+              ('play', 'appgallery', 'full', 'fdroid', 'ios', 'desktop', 'msstore', 'flatpak', 'snap', 'docker')),
   report      text not null check (char_length(report) between 20 and 60000),
   note        text check (note is null or char_length(note) between 1 and 1000),
   bytes       integer not null check (bytes > 0),
@@ -169,6 +172,10 @@ create table if not exists community.reports (
   question    smallint check (question is null or question between 1 and 99),
   answered_on date
 );
+-- A table that was there already keeps the list it was made with: this puts today's in its place.
+alter table community.reports drop constraint if exists reports_build_check;
+alter table community.reports add constraint reports_build_check check (build in
+  ('play', 'appgallery', 'full', 'fdroid', 'ios', 'desktop', 'msstore', 'flatpak', 'snap', 'docker'));
 create index if not exists reports_delete_hash on community.reports (delete_hash);
 create index if not exists reports_created_on on community.reports (created_on);
 create index if not exists reports_unpulled on community.reports (code) where pulled_on is null;
@@ -317,7 +324,7 @@ begin
      or char_length(report) not between 20 and community._limit('report_max_chars')
      or delete_hash !~ '^[0-9a-f]{64}$'
      or app !~ '^[0-9]{1,3}\.[0-9]{1,3}(\.[0-9]{1,3})?(-[a-z0-9.]{1,16})?$'
-     or build not in ('play', 'appgallery', 'full', 'fdroid', 'desktop', 'msstore', 'docker')
+     or build not in ('play', 'appgallery', 'full', 'fdroid', 'ios', 'desktop', 'msstore', 'flatpak', 'snap', 'docker')
      or (note is not null and (char_length(note) not between 1 and community._limit('note_max_chars') or note <> btrim(note)))
      or report !~ '[^[:space:]]{3}'
      or not community._clean(report) or not community._clean(coalesce(note, ''))

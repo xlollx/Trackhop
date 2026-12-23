@@ -4885,7 +4885,7 @@
     <string name="community_offline">这台设备处于离线状态：没有发送任何内容。连接后请重试。</string>
     <string name="community_busy">短时间内收到的报告太多：没有发送任何内容。请稍后再试。</string>
     <string name="community_refused">数据库拒绝了这段文字：没有发送任何内容。你可以照常报告：</string>
-    <string name="community_unknown_outcome">发送时连接中断：报告可能已经送达。如果已送达，它会在 30 天内自动删除。再次发送可能会送达两次。</string>
+    <string name="community_unknown_outcome">发送时连接中断：报告可能已经送达。请查找它：如果已送达，你可以查看答复或删除它。再次发送可能会送达两次。</string>
     <string name="community_text_expired">这段文字准备于 15 分钟之前，或已经发送过：发送前请重新看一遍。</string>
     <string name="community_answer_title">开发者的答复</string>
     <string name="community_answer_safety">Trackhop 绝不会向你索要密码，也不会让你通过链接安装任何东西。这里除了 Trackhop 的按钮，没有其他可点的内容。</string>
@@ -4917,7 +4917,7 @@
     <string name="community_leaves_3">应用的版本和渠道，以及日期</string>
     <string name="community_leaves_4">只为该报告生成的随机密钥的指纹：仅用于删除报告和读取答复</string>
     <string name="community_leaves_5">每个连接都有的技术标头，其中没有关于你的信息</string>
-    <string name="community_leaves_6">当你查看已发送报告的答复时：它的代码和密钥</string>
+    <string name="community_leaves_6">当你查找或删除已发送的报告时：它的代码（如果已知）和密钥</string>
     <string name="community_leaves_7">向 trackhop.org 提出的一个问题：数据库今天能用吗？与任何连接一样，它会显示你的 IP 地址，除此之外没有关于你的信息</string>
     <string name="community_never">绝不会发出的内容</string>
     <string name="community_never_1">Trackhop 保存或能识别的账号、密码和服务登录信息</string>
@@ -5000,4 +5000,11 @@
     <string name="nway_why_not_yours">它不是你的，因此无法更改。</string>
     <string name="nway_why_no_remove">不允许移除歌曲：在别处移除的歌曲会留在这里。</string>
     <string name="nway_need_existing">新歌单是空的：请再添加一个已有歌曲的歌单。</string>
+    <string name="community_pending">不确定是否送达</string>
+    <string name="community_not_arrived">未送达</string>
+    <string name="community_look">查找</string>
+    <string name="community_not_there_yet">它目前不在我们的数据库中。接下来几分钟内仍可能送达：请在十分钟后再查找。</string>
+    <string name="community_never_arrived">它没有送达：我们的数据库中没有它的任何内容。你可以再次发送。</string>
+    <string name="community_not_looked">现在无法查找。请稍后再试。</string>
+    <string name="community_not_kept">未发送任何内容：用于删除报告的密钥无法保存到这台设备上。存储空间是否已满？</string>
 </resources>
