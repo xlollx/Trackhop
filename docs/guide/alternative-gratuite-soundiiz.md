@@ -46,18 +46,18 @@ page pour connaître les conditions actuelles.
 
 ## Passer à Trackhop
 
-1. Installez [Trackhop](getting-started) sur Android, ou [Trackhop Desktop](desktop) sur un ordinateur.
+1. Installez [Trackhop](premiers-pas) sur Android, ou [Trackhop Desktop](desktop) sur un ordinateur.
 2. Connectez les deux services dans **Comptes**.
 3. **Syncs → Nouvelle sync** : choisissez la playlist source et la cible, puis la fréquence de
    synchronisation. Pour toute une bibliothèque en une fois : **Outils → Transférer plusieurs playlists**.
    C’est dans l’application Android ; sur Desktop et Docker, ouvrez le service dans **Playlists**, cochez
-   les playlists et cliquez sur **Copy**.
+   les playlists, choisissez la cible et cliquez sur **Copy**.
 4. Consultez l’écran de **vérification** pour les quelques titres introuvables sur le service cible :
    Trackhop propose des remplacements et n’ajoute jamais rien au hasard.
 
-Guides pas à pas : [De Spotify à YouTube Music](spotify-to-youtube-music) ·
-[D’Apple Music à Spotify](apple-music-to-spotify) · [De Spotify à TIDAL](spotify-to-tidal) ·
-[De Spotify vers Navidrome, Jellyfin ou Plex](spotify-to-navidrome-jellyfin).
+Guides pas à pas : [De Spotify à YouTube Music](transferer-spotify-youtube-music) ·
+[D’Apple Music à Spotify](transferer-apple-music-spotify) · [De Spotify à TIDAL](transferer-spotify-tidal) ·
+[De Spotify vers Navidrome, Jellyfin ou Plex](playlists-spotify-sur-navidrome-jellyfin-plex).
 
 ## Questions
 
@@ -73,4 +73,4 @@ Sur Desktop et Docker, Spotify demande votre propre clé, qu’il ne donne qu’
 **Puis-je continuer à utiliser Soundiiz en parallèle ?** Bien sûr : Trackhop travaille directement
 sur les playlists, peu importe comment elles ont été transférées.
 
-[Toutes les pages du guide](./) · [Une alternative à TuneMyMusic](tunemymusic-alternative)
+[Toutes les pages du guide](./) · [Une alternative à TuneMyMusic](alternative-gratuite-tunemymusic)

@@ -27,7 +27,7 @@ Gratuito e de código aberto, sem conta no Trackhop e sem limite no número de m
 2. **Conecte o Spotify**.
 3. *Sincronizações → Nova sincronização*: origem *Deezer* e uma playlist (ou *Músicas curtidas*, suas músicas favoritas), destino *Spotify* e
    *Criar uma nova playlist*. Para várias playlists de uma vez: *Ferramentas → Transferir várias playlists*.
-   Isso fica no app Android; no Desktop e no Docker, abra o serviço em *Playlists*, marque as playlists e
+   Isso fica no app Android; no Desktop e no Docker, abra o serviço em *Playlists*, marque as playlists, escolha o destino e
    clique em *Copy*.
 4. **Visualize**, execute e confira a **revisão** das músicas que precisam de uma escolha.
 

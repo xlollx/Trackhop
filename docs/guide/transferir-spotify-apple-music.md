@@ -42,6 +42,6 @@ aberto, não exige uma conta no Trackhop nem impõe limite ao número de faixas.
 - O acesso ao Apple Music é feito apenas pelo celular: o [Trackhop Desktop](desktop) e o [Docker](docker) não fazem login
   no serviço.
 
-[Primeiros passos](primeiros-passos) · [Do Apple Music para o Spotify](apple-music-to-spotify) · [Todas as páginas do guia](./)
+[Primeiros passos](primeiros-passos) · [Do Apple Music para o Spotify](transferir-apple-music-spotify) · [Todas as páginas do guia](./)
 
 {% include related-transfers.html %}
