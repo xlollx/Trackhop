@@ -173,6 +173,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             // Also when the system stops the worker: the matches found so far are on the disk before the process can go.
             store.flush()
             store.writeError?.let { Diagnostics.log(ctx, "store", "the state could not be saved: $it") }
+            com.xlollx.songport.AppMemory.releaseSoon()
         }
         com.xlollx.songport.widget.Widgets.refresh(ctx)
         return Result.success()

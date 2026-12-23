@@ -497,6 +497,9 @@ object Previews {
 
     private const val KEEP_MS = 30 * 60_000L
 
+    /** [runs] without those over for more than [KEEP_MS]: opened again, they would be made anew anyway. */
+    internal fun recent(runs: Map<String, Run>, now: Long): Map<String, Run> = runs.filterValues { it.working || now - it.at < KEEP_MS }
+
     /** [run] previews [job] as it is now: same lists, same matching and removals (a new colour changes nothing). A plan made before the sync last ran is of no use: that run changed the lists. */
     fun of(run: Run?, job: SyncJob): Run? = run?.takeIf {
         val a = it.job
@@ -521,7 +524,8 @@ object Previews {
         val fresh = of(now, job) != null && now != null && (now.working || (now.plan != null && System.currentTimeMillis() - now.at < KEEP_MS))
         if (fresh && !(again && now?.error != null)) return
         clear(job.id)
-        state.update { it + (job.id to Run(job)) }
+        // The other syncs' previews made too long ago to be shown go too: each holds two whole playlists.
+        state.update { recent(it, System.currentTimeMillis()) + (job.id to Run(job)) }
         tasks[job.id] = scope.launch {
             try {
                 val plan = SyncEngine(app).plan(

@@ -424,14 +424,16 @@ internal object ToolCovers {
     private fun key(t: com.xlollx.songport.model.Track) = com.xlollx.songport.sync.Wrapped.key(t)
     fun peek(t: com.xlollx.songport.model.Track): android.graphics.Bitmap? = synchronized(kept) { kept[key(t)] }
     fun put(t: com.xlollx.songport.model.Track, bmp: android.graphics.Bitmap?) { synchronized(kept) { kept[key(t)] = bmp?.let(::small) } }
+    fun clear() = synchronized(kept) { kept.clear() }
     private fun small(b: android.graphics.Bitmap) = if (b.width <= SIDE) b else android.graphics.Bitmap.createScaledBitmap(b, SIDE, SIDE * b.height / b.width, true)
 
     suspend fun load(t: com.xlollx.songport.model.Track, serviceId: String): android.graphics.Bitmap? {
         val k = key(t)
         synchronized(kept) { if (kept.containsKey(k)) return kept[k] }
         val found = gate.withPermit { runCatching { Cards.trackCover(t, serviceId) }.getOrNull() }
-        put(t, found)
-        return peek(t)
+        val shown = found?.let(::small)
+        synchronized(kept) { kept[k] = shown }
+        return shown
     }
 }
 

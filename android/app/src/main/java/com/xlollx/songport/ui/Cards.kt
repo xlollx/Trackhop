@@ -104,11 +104,16 @@ object Cards {
 
     // ------------------------------------------------------------------ fetching covers
 
-    private val coverCache = HashMap<String, Bitmap>()
+    /** Covers kept to be drawn again, together: a few posters' worth. They were sixty of any size, up to 240 MB. */
+    internal const val COVERS_BYTES = 32L * 1024 * 1024
+    private val coverCache = ByteBudget<String, Bitmap>(COVERS_BYTES) { it.allocationByteCount.toLong() }
+
+    /** Drops the covers kept (what is on screen holds its own): the next card reads them again. */
+    fun forgetCovers() = coverCache.clear()
 
     /** The image at [url], decoded and shrunk to about [side] pixels; null when it cannot be read. */
     suspend fun bitmap(url: String, side: Int = 512): Bitmap? = withContext(Dispatchers.IO) {
-        synchronized(coverCache) { coverCache[url] }?.let { return@withContext it }
+        coverCache[url]?.let { return@withContext it }
         val bmp = runCatching {
             // A picture on the user's own server goes signed (CoverAuth), every other as it is; a redirect
             // to another address goes without the signature (Http.open).
@@ -123,7 +128,7 @@ object Cards {
             }
         }.getOrNull()
         // Only what was read is kept: a cover missed for a moment without network is asked again the next time.
-        if (bmp != null) synchronized(coverCache) { if (coverCache.size > 60) coverCache.clear(); coverCache[url] = bmp }
+        if (bmp != null) coverCache[url] = bmp
         bmp
     }
 

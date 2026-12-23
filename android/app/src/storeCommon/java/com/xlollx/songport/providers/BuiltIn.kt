@@ -11,6 +11,9 @@ import android.os.Bundle
 object BuiltIn {
     const val available = false
 
+    /** No built-in web connectors here, so no hidden page to close. */
+    fun releaseIdle() {}
+
     @Suppress("UNUSED_PARAMETER")
     fun call(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle =
         throw IllegalStateException("no built-in connectors in this build")

@@ -14,6 +14,12 @@ class SongportApp : Application() {
         super.attachBaseContext(com.xlollx.songport.ui.AppLocale.wrap(base))
     }
 
+    /** The app left the screen (or Android asks for memory): see [AppMemory]. */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) AppMemory.releaseSoon()
+    }
+
     override fun onCreate() {
         super.onCreate()
         // Why the app last closed, in the diagnostics log (Settings › Help): the first thing a report needs.

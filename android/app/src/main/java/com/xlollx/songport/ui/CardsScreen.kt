@@ -498,6 +498,9 @@ private val aiCovers = HashMap<String, Bitmap>()
 /** Track covers picked for a playlist in this session (playlist, variant, how many): changing style does not look them up again. */
 private val pickedCovers = LinkedHashMap<String, List<Bitmap>>()
 
+/** Drops those covers: up to eight playlists' worth, looked up again by the next poster. */
+internal fun forgetPickedCovers() = synchronized(pickedCovers) { pickedCovers.clear() }
+
 /**
  * What the user played most, read from a listening service for the poster, kept per service and
  * period for a few minutes: making the poster again, or another one, does not ask again.

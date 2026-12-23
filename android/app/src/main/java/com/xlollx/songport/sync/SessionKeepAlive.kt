@@ -355,6 +355,7 @@ class KeepAliveWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
             pause = { delay(SessionKeepAlive.PACE_MS) },
         )
         if (lines.isNotEmpty()) env.log("keepalive", lines.joinToString("; "))
+        com.xlollx.songport.AppMemory.releaseSoon()
         return Result.success()
     }
 }
