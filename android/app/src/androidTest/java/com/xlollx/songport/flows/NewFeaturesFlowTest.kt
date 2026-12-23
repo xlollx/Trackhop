@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.Demo
@@ -282,6 +283,41 @@ class NewFeaturesFlowTest : FlowTest() {
         back()
         waitText("My hearts")
         assertEquals(3, FakeWorld.playlist("deezer", "Workout")!!.tracks.size)
+    }
+
+    @Test
+    fun theLikesOfAServiceAndAPlaylistNamedSoAreToldApart() {
+        FakeWorld.likesList = "hearts"
+        FakeWorld.playlists.getValue("deezer") += FakeWorld.FakePlaylist("hearts", "My hearts", FakeWorld.songs("deezer", 0 until 3))
+        FakeWorld.playlists.getValue("deezer") += FakeWorld.FakePlaylist("plain", s(R.string.liked_songs), FakeWorld.songs("deezer", 8 until 10))
+        openPlaylistsOf(FakeWorld.deezer)
+        waitText(s(R.string.likes_list_note, "Deezer"))
+        waitText(s(R.string.likes_lookalike_note, "Deezer"))
+        // The ordinary one: no heart, and the question speaks of the playlist.
+        click(s(R.string.liked_songs))
+        waitText(Demo.SONGS[8].title)
+        waitText(s(R.string.likes_lookalike_note, "Deezer"))
+        click(Demo.SONGS[8].title)
+        click(app.resources.getQuantityString(R.plurals.tracks_remove_n, 1, 1))
+        waitText(s(R.string.tracks_remove_confirm, 1, s(R.string.liked_songs), "Deezer"))
+        click(s(R.string.cancel))
+        back()
+        // The likes: the heart, found by the search, and the question says the like goes.
+        click("My hearts")
+        waitText("\u2665 My hearts")
+        waitText(s(R.string.likes_list_note, "Deezer"))
+        val first = Demo.SONGS[0].title
+        waitText(first)
+        compose.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement(first)
+        waitGone(Demo.SONGS[1].title)
+        compose.onAllNodes(isToggleable()).onFirst().performClick()
+        click(app.resources.getQuantityString(R.plurals.tracks_remove_n, 1, 1))
+        waitText(s(R.string.likes_remove_confirm, 1, "Deezer", "My hearts"))
+        assertEquals("nothing goes before the yes", 3, FakeWorld.playlist("deezer", "My hearts")!!.tracks.size)
+        click(s(R.string.remove))
+        waitText(s(R.string.tracks_removed, 1))
+        assertEquals(listOf(Demo.SONGS[1].title, Demo.SONGS[2].title), FakeWorld.playlist("deezer", "My hearts")!!.tracks.map { it.title })
+        assertEquals(2, FakeWorld.playlist("deezer", s(R.string.liked_songs))!!.tracks.size)
     }
 
     @Test

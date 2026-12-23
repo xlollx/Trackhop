@@ -652,6 +652,17 @@ fun playlistDisplayName(playlistId: String?, name: String, provider: String? = n
     else -> if (likesPlaylist(provider, playlistId)) "\u2665 $name" else name
 }
 
+/** Under a playlist's name, where the likes are a playlist among the others (Amazon Music): which one they are, and which one only bears the name. Null elsewhere. */
+@Composable
+fun likesNote(provider: MusicProvider?, playlistId: String?, name: String): String? {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    return when (com.xlollx.songport.providers.LikesList.of(provider, playlistId, name, stringResource(R.string.liked_songs))) {
+        com.xlollx.songport.providers.LikesList.LIKES -> stringResource(R.string.likes_list_note, provider!!.label(ctx))
+        com.xlollx.songport.providers.LikesList.LOOKALIKE -> stringResource(R.string.likes_lookalike_note, provider!!.label(ctx))
+        com.xlollx.songport.providers.LikesList.OTHER -> null
+    }
+}
+
 
 /**
  * The warm cup in the Syncs bar: "Support Trackhop" (Ko-fi or GitHub Sponsors, in a sheet), as on the

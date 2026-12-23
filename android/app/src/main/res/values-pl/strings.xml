@@ -5429,4 +5429,8 @@
     <string name="unplayable_at_end">Nowe wersje są na końcu playlisty.</string>
     <string name="unplayable_at_end_quota">Nowe wersje są na końcu playlisty: w %1$s każde przesunięcie zużywa część dziennego limitu.</string>
     <string name="unplayable_undone_at_end">Są na końcu playlisty.</string>
+    <string name="likes_list_note">Utwory, które lubisz w %1$s</string>
+    <string name="likes_lookalike_note">Zwykła playlista, a nie utwory, które lubisz w %1$s</string>
+    <string name="likes_remove_confirm">Cofnąć polubienie wybranych utworów w %2$s (%1$d)? Znikną z „%3$s”.</string>
+    <string name="removal_still_listed">%1$s nadal je pokazuje</string>
 </resources>

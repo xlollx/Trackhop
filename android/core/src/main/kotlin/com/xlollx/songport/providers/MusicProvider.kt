@@ -38,6 +38,8 @@ interface MusicProvider {
      * no change of visibility there, as the service keeps it; everything else treats it as listed.
      */
     fun isLikes(playlistId: String?): Boolean = playlistId == LIKED_ID
+    /** True where the liked songs are one of the service's playlists ([isLikes]), not [LIKED_ID]: another one may bear their name (see [LikesList]). */
+    val likesArePlaylist: Boolean get() = false
     /** Album salvati (id speciale ALBUMS_ID) e artisti seguiti (ARTISTS_ID), in lettura e scrittura. */
     val supportsAlbums: Boolean get() = false
     val supportsArtists: Boolean get() = false

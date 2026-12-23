@@ -4953,4 +4953,8 @@
     <string name="unplayable_at_end">新版本位于歌单末尾。</string>
     <string name="unplayable_at_end_quota">新版本位于歌单末尾：在 %1$s 上，每次移动都会占用一部分每日配额。</string>
     <string name="unplayable_undone_at_end">它们位于歌单末尾。</string>
+    <string name="likes_list_note">你在 %1$s 上喜欢的歌曲</string>
+    <string name="likes_lookalike_note">普通歌单，不是你在 %1$s 上喜欢的歌曲</string>
+    <string name="likes_remove_confirm">要取消对 %2$s 上所选歌曲（%1$d）的喜欢吗？它们会从“%3$s”中移除。</string>
+    <string name="removal_still_listed">%1$s 仍然列出它们</string>
 </resources>
