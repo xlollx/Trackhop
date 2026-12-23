@@ -498,6 +498,38 @@ class NwayRestartTest {
         }
     }
 
+    /** The list's file that cannot be read once (the disk or the memory short for a moment): it is read again, and nothing of it is given up. */
+    @Test fun aListThatCannotBeReadOnceIsKept() {
+        group = Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false))
+        repeat(2) { sync() }
+        remove(a, 3)
+        repeat(2) { sync() }
+        val before = SharedGroups.load(env, group.id)
+        val states = env.store.data.pairStates
+        assertTrue(states.isNotEmpty())
+        val whole = SharedGroups.readState
+        try {
+            for (bad in listOf<(java.io.File) -> String>({ throw java.io.IOException("not now") }, { throw OutOfMemoryError("not now") }, { whole(it).take(40) })) {
+                var reads = 0
+                SharedGroups.readState = { if (reads++ == 0) bad(it) else whole(it) }
+                assertEquals(before, SharedGroups.load(env, group.id))
+                // Stopped while it waited: still read again.
+                reads = 0
+                Thread.currentThread().interrupt()
+                assertEquals(before, SharedGroups.load(env, group.id))
+                assertTrue("the stop is not swallowed", Thread.interrupted())
+            }
+            // Nobody can read it: given up as before, whole and aside.
+            SharedGroups.readState = { throw java.io.IOException("never") }
+            SharedGroups.load(env, group.id)
+        } finally { SharedGroups.readState = whole }
+        assertTrue(java.io.File(env.dataDir, "shared").list()!!.any { ".damaged-" in it })
+        assertTrue(env.store.data.pairStates.isEmpty())
+        assertTrue(SharedGroups.load(env, group.id).rebuilt > 0)
+        repeat(3) { sync() }
+        assertFalse(3 in songs(b))
+    }
+
     /** A song the service keeps although it answered the removal: known as removed on this device, so it does not come back when the member starts anew. */
     @Test fun aSongTheServiceDoesNotLetGoStaysRemovedElsewhere() {
         group = Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true))
