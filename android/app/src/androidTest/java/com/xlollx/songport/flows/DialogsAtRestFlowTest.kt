@@ -8,6 +8,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.xlollx.songport.MainActivity
+import com.xlollx.songport.R
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SavedSchedule
 import com.xlollx.songport.model.SyncJob
@@ -49,6 +51,8 @@ class DialogsAtRestFlowTest : FlowTest() {
         instr.runOnMainSync { shown.value = dialog }
         var window: View? = null
         waitFor("$name open") { window = windows().firstOrNull { it !in before && it.width > 0 }; window != null }
+        // A page that never rests holds this for good: the test then ends by itself, saying where (FlowTest).
+        compose.waitForIdle()
         Thread.sleep(2_500)
         var n = 0
         val count = ViewTreeObserver.OnGlobalLayoutListener { n++ }
@@ -90,6 +94,24 @@ class DialogsAtRestFlowTest : FlowTest() {
         )
         val restless = counted.filterValues { it > 5 }
         assertTrue("Laid out again and again while nothing happens: $restless (all: $counted)", restless.isEmpty())
+    }
+
+    /** "Which service?" as it is opened from Accounts, with its strip of accounts: it was the one that never rested. */
+    @Test fun whichServiceComesToRest() {
+        val a = launch(tabIntent(MainActivity.TAB_ACCOUNTS))
+        waitText(s(R.string.accounts_intro))
+        click(s(R.string.connector_add))
+        waitChooser()
+        waitText(s(R.string.chooser_recent))
+        compose.waitForIdle()
+        var n = 0
+        val window = windows().last { it !== a.window.decorView && it.width > 0 }
+        val pass = ViewTreeObserver.OnGlobalLayoutListener { n++ }
+        instr.runOnMainSync { window.viewTreeObserver.addOnGlobalLayoutListener(pass) }
+        Thread.sleep(2_000)
+        instr.runOnMainSync { window.viewTreeObserver.removeOnGlobalLayoutListener(pass) }
+        android.util.Log.i("tkh.rest", "which-service: $n layouts in 2000 ms, window ${window.width}x${window.height}")
+        assertTrue("laid out $n times while nothing happens", n <= 5)
     }
 
     private companion object {
