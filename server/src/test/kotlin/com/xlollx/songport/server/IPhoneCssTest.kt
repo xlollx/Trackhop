@@ -91,6 +91,27 @@ class IPhoneCssTest {
         }
     }
 
+    /** Navigation and buttons are 44 px high where a finger touches them, and only there: with a mouse the pages stay as they are. */
+    @Test fun touchScreensHaveTallerButtonsAndComputersDoNot() {
+        val start = Html.CSS.indexOf("@media (pointer:coarse){")
+        assertTrue("no block for touch screens", start >= 0)
+        assertEquals("one block for touch screens", start, Html.CSS.lastIndexOf("@media (pointer:coarse){"))
+        var depth = 0; var end = start
+        do { if (Html.CSS[end] == '{') depth++ else if (Html.CSS[end] == '}') depth--; end++ } while (depth > 0 || '{' !in Html.CSS.substring(start, end))
+        val touch = Html.CSS.substring(start, end)
+        val computer = Html.CSS.removeRange(start, end)
+        for (rule in listOf(
+            ".top nav a{display:inline-flex;align-items:center;min-height:44px}",
+            "button,.button{padding:13px 18px}",
+            ":where(input[type=search]){width:100%;",
+            "th{overflow-wrap:normal}",
+        )) {
+            assertTrue("missing on touch screens: $rule", rule in touch)
+            assertTrue("also on computers: $rule", rule !in computer)
+        }
+        assertTrue("the computer's own sizes", ".top nav a{color:#fff;text-decoration:none;padding:6px 14px;" in computer && "border-radius:999px;padding:9px 18px;background:var(--accent)" in computer)
+    }
+
     /** The app on the home screen has no address bar and no Back: a page without its sign-in says where to go. Scripts get the bare line, as always. */
     @Test fun aRequestWithoutItsSignInAnswersABrowserWithAWayOn() {
         installServerConnectors()

@@ -210,8 +210,9 @@ setTimeout(watch,30000)})()</script>"""
      * goes inside "@supports (background:color-mix(...))" after a plain value, since a line before it is no fallback
      * once a var() is in it; backdrop-filter has its -webkit- twin (until Safari 18); a flex column <button> says its
      * align-items; :has() (15.4) is never the only way to something. At the end of the sheet: Safari on iPhone zooms
-     * in on a field under 16 px and stays there, so fields are 16 px there alone; on touch screens a button answers a
-     * little outside its edge (44 px high in all), and nothing looks different.
+     * in on a field under 16 px and stays there, so fields are 16 px there alone. Last, touch screens only: navigation
+     * and buttons 44 px high (the equal sync's choice and "more" lines too), bare search fields like the others,
+     * chips and "Back" answering a little outside their edge. With a mouse the pages stay as they are.
      */
     private const val BASE_CSS = """
 :root{--bar:#000;--bg:#fbf8ff;--surface:#f6f2fc;--surface-2:#eae6f1;--line:#cbc4d1;--ink:#1c1b22;--ink-2:#49454f;--ink-3:#6e6878;--accent:#5b3fd9;--accent-ink:#fff;--accent-2:#e6deff;--accent-2-ink:#1b0062;--link:#4c32c4;--ok:#1b7f4b;--err:#b3261e;--radius:20px;color-scheme:light}
@@ -373,9 +374,14 @@ table.viz-table thead th{font-size:12px;color:var(--ink-3);font-weight:600}
 @media (prefers-reduced-motion:reduce){.card.tool,#tool-list.js .tg-btn::before{transition:none}.card.tool:hover{transform:none}}
 @media (max-width:560px){h1{font-size:22px}.top{padding:10px 12px}.top>.support{position:absolute;top:14px;right:12px}}
 @supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)!important}}
-@media (pointer:coarse){:where(button:not(.link),.button,.back,.chip,.support>summary){position:relative}
-button:not(.link)::after,.button::after,.back::after,.chip::after,.support>summary::after{content:"";position:absolute;inset:-4px 0}
-.back::after,.support>summary::after{inset:-7px 0}.chip::after{inset:-3px 0}}
+@media (pointer:coarse){.top nav{row-gap:2px}.top nav a{display:inline-flex;align-items:center;min-height:44px}
+button,.button{padding:13px 18px}.back{padding:9px 16px 9px 12px}
+.nway-choice>*{min-height:44px}.nway-more>summary{padding:12px 0}
+:where(input[type=search]){width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+:where(main form:not(.finder):not(.row)>select,main form:not(.finder):not(.row)>input[type=search])+:where(select,button){margin-top:8px}
+th{overflow-wrap:normal}
+:where(.back,.chip,.support>summary){position:relative}
+.back::after,.chip::after,.support>summary::after{content:"";position:absolute;inset:-7px 0}.back::after,.chip::after{inset:-3px 0}}
 """
 
     /** The base stylesheet and the five styles (LookCss). */

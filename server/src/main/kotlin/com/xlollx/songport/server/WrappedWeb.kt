@@ -496,7 +496,7 @@ internal object ServerWrapped {
 #hb-filter header h2{margin:0;font-size:1.25em;flex:1}#hb-filter .hf-x{background:none;border:0;font-size:1.4em;color:inherit;cursor:pointer;padding:4px 10px}
 #hb-filter input[type=search]{margin:0 16px;width:calc(100% - 32px);border-radius:999px;padding:10px 16px}
 #hb-filter .hf-bar{display:flex;align-items:center;gap:6px;padding:8px 16px}#hb-filter .hf-bar span{flex:1;font-weight:600}
-#hb-filter .hf-bar button{background:none;border:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:6px 8px}
+#hb-filter .hf-bar button{background:none;border:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:6px 8px}@media (pointer:coarse){#hb-filter .hf-bar button{min-height:44px}}
 #hb-filter .hf-list{flex:1;overflow:auto;padding:0 16px}#hb-filter h3{font-size:.95em;color:var(--accent);margin:14px 0 4px;display:flex;justify-content:space-between}
 #hb-filter h3 small{opacity:.7;color:inherit;font-weight:400}
 #hb-filter .hf-tile{width:44px;height:44px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;flex:none;object-fit:cover}
