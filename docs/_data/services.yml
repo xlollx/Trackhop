@@ -213,23 +213,23 @@ rows:
   write: 'yes'
   remove: 'yes'
   how:
-    en: Quick sign-in with your usual account, no key, no Premium (experimental on Desktop and Docker)
-    it: Accesso rapido con il tuo account di sempre, senza chiave, senza Premium (sperimentale su Desktop e Docker)
-    es: Acceso rápido con tu cuenta de siempre, sin clave, sin Premium (experimental en Desktop y Docker)
-    pt: Login rápido com sua conta de sempre, sem chave, sem Premium (experimental no Desktop e no Docker)
-    fr: Connexion rapide avec votre compte habituel, sans clé, sans Premium (expérimentale sur Desktop et Docker)
-    de: Schnellanmeldung mit deinem üblichen Konto, ohne Schlüssel, ohne Premium (auf Desktop und Docker experimentell)
-    pl: Szybkie logowanie zwykłym kontem, bez klucza, bez Premium (w Desktop i Docker eksperymentalne)
-    ru: Быстрый вход с вашим обычным аккаунтом, без ключа, без Premium (в Desktop и Docker экспериментально)
-    tr: Normal hesabınızla hızlı giriş, anahtar yok, Premium yok (Desktop ve Docker'da deneysel)
-    ja: いつものアカウントでクイックサインイン、キー不要、Premium 不要（Desktop と Docker では試験的）
-    ko: 평소 계정으로 빠른 로그인, 키 없이, Premium 없이 (Desktop과 Docker에서는 실험적)
-    zh: 用你平常的账号快速登录，无需密钥，无需 Premium（在 Desktop 和 Docker 上为实验性）
-    id: "Login cepat dengan akun yang biasa Anda gunakan, tanpa kunci, tanpa Premium (eksperimental di Desktop dan Docker)"
-    hi: "अपने सामान्य खाते से त्वरित साइन-इन करें; न कोई कुंजी चाहिए, न Premium (Desktop और Docker पर प्रायोगिक)"
-    vi: "Đăng nhập nhanh bằng tài khoản thường dùng của bạn, không cần khóa API hay Premium (thử nghiệm trên Desktop và Docker)"
-    uk: "Швидкий вхід через ваш звичайний обліковий запис, без ключа та Premium (у Desktop і Docker експериментальна версія)"
-    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชีที่คุณใช้อยู่ ไม่ต้องใช้คีย์ และไม่ต้องใช้ Premium (บน Desktop และ Docker ยังเป็นรุ่นทดลอง)"
+    en: 'Quick sign-in with your usual account, no key, no Premium. On Desktop and Docker your own key, from a Premium account: the quick sign-in doesn''t work there right now'
+    it: 'Accesso rapido con il tuo account di sempre, senza chiave, senza Premium. Su Desktop e Docker la tua chiave, da un account Premium: lì per ora l''accesso rapido non funziona'
+    es: 'Acceso rápido con tu cuenta de siempre, sin clave, sin Premium. En Desktop y Docker, tu propia clave, de una cuenta Premium: allí el acceso rápido no funciona por ahora'
+    pt: 'Login rápido com sua conta de sempre, sem chave, sem Premium. No Desktop e no Docker, sua própria chave, de uma conta Premium: lá o login rápido não funciona no momento'
+    fr: 'Connexion rapide avec votre compte habituel, sans clé, sans Premium. Sur Desktop et Docker, votre propre clé, d''un compte Premium : la connexion rapide n''y fonctionne pas pour l''instant'
+    de: 'Schnellanmeldung mit deinem üblichen Konto, ohne Schlüssel, ohne Premium. Auf Desktop und Docker dein eigener Schlüssel von einem Premium-Konto: Die Schnellanmeldung funktioniert dort derzeit nicht'
+    pl: 'Szybkie logowanie zwykłym kontem, bez klucza, bez Premium. W Desktop i Docker własny klucz z konta Premium: szybkie logowanie na razie tam nie działa'
+    ru: 'Быстрый вход с вашим обычным аккаунтом, без ключа, без Premium. В Desktop и Docker нужен ваш собственный ключ от аккаунта Premium: быстрый вход там сейчас не работает'
+    tr: 'Normal hesabınızla hızlı giriş, anahtar yok, Premium yok. Desktop ve Docker''da Premium bir hesaptan kendi anahtarınız: hızlı giriş şu anda orada çalışmıyor'
+    ja: 'いつものアカウントでクイックサインイン、キー不要、Premium 不要。Desktop と Docker では Premium アカウントの自分のキーを使います（クイックサインインは現在そこでは使えません）'
+    ko: '평소 쓰는 계정으로 빠른 로그인, 키도 Premium도 필요 없음. Desktop과 Docker에서는 Premium 계정의 본인 키 사용: 지금은 그곳에서 빠른 로그인이 작동하지 않음'
+    zh: '用你平常的账号快速登录，无需密钥，无需 Premium。在 Desktop 和 Docker 上需使用你自己的密钥（来自 Premium 账号）：快速登录目前在那里无法使用'
+    id: "Login cepat dengan akun yang biasa Anda gunakan, tanpa kunci, tanpa Premium. Di Desktop dan Docker, kunci Anda sendiri dari akun Premium: login cepat saat ini tidak berfungsi di sana"
+    hi: "अपने सामान्य खाते से त्वरित साइन-इन करें; न कोई कुंजी चाहिए, न Premium। Desktop और Docker पर Premium खाते की आपकी अपनी कुंजी: त्वरित साइन-इन अभी वहाँ काम नहीं करता"
+    vi: "Đăng nhập nhanh bằng tài khoản thường dùng của bạn, không cần khóa API hay Premium. Trên Desktop và Docker cần khóa của riêng bạn từ tài khoản Premium: đăng nhập nhanh hiện không hoạt động ở đó"
+    uk: "Швидкий вхід через ваш звичайний обліковий запис, без ключа та Premium. У Desktop і Docker потрібен власний ключ від облікового запису Premium: швидкий вхід там зараз не працює"
+    th: "เข้าสู่ระบบอย่างรวดเร็วด้วยบัญชีที่คุณใช้อยู่ ไม่ต้องใช้คีย์ และไม่ต้องใช้ Premium บน Desktop และ Docker ต้องใช้คีย์ของคุณเองจากบัญชี Premium: ขณะนี้การเข้าสู่ระบบอย่างรวดเร็วยังใช้ที่นั่นไม่ได้"
   where: unofficial
 - name: ''
   group: streaming
