@@ -1,0 +1,1 @@
+Trackhop 2.4.6. Fixes: a list a service sends only in part no longer removes songs from your playlists. Changing a match never removes a song another one still uses. Two servers of the same kind keep their own matches. Hopback counts all your plays on Jellyfin, Navidrome and Plex. Search in a playlist accepts a typo. The title of Notifications is whole again.

@@ -1,0 +1,1 @@
+Trackhop 2.4.6. Poprawki: lista przysłana przez serwis tylko częściowo nie usuwa już utworów z twoich playlist. Zmiana dopasowania nie usuwa utworu potrzebnego innemu. Dwa serwery tego samego rodzaju mają własne dopasowania. Hopback liczy wszystkie odtworzenia z Jellyfin, Navidrome i Plex. Wyszukiwanie w playliście wybacza literówkę. Tytuł Powiadomień znów widać w całości.
