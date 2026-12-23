@@ -10,6 +10,10 @@ en:
   hopback:
     h1: "Hopback: your year in music, any time"
     lead: "Your year in music: who you played most, when you listen, and the days that stood out. Best in the Trackhop app; a lighter version works here, from your data export."
+    example: See an example
+    example_h: "An example: nobody's year"
+    example_note: "The artists, the songs and the numbers here are all made up."
+    example_back: Close the example
     tabs: Where your export comes from
     years: Year
     priv: "Read on this page only: nothing is uploaded"
@@ -52,7 +56,7 @@ en:
     app_play: Google Play
     app_play_note: Installs and updates from the store
     invite_h: Want Hopback for all your services, and your playlists everywhere?
-    invite_p: "Trackhop makes a Hopback from the playlists you keep on the services you use, Spotify, Apple Music, YouTube Music, TIDAL, your own music server, whenever you like. And it keeps those playlists the same everywhere, by themselves."
+    invite_p: "Trackhop makes a Hopback from what you play or from the playlists you keep on the services you use, Spotify, Apple Music, YouTube Music, TIDAL, your own music server, whenever you like. And it keeps those playlists the same everywhere, by themselves."
     invite_play: Get it on Google Play
     invite_all: Windows, macOS, Linux and more
     invite_note: Free and open source, no account.
@@ -242,6 +246,12 @@ en:
         from: "From your {source} data"
         period_year: "{source} · {year}"
         period_all: "{source} · all time"
+      # "See an example": invented names, plainly so (five artists, five songs). Never a real artist's or song's.
+      example:
+        tag: Made-up example
+        what: A year that never happened
+        artists: ["The Made-Up Band", "DJ Does Not Exist", "Placeholder Quartet", "Ivy Imaginary", "The Pretend Five"]
+        songs: ["Song That Isn't There", "Your Title Here", "Nobody Wrote This", "Ode to Lorem Ipsum", "Track With No Name"]
         # The cards' own words are in English in assets/tools/hopback-cards.js (EN): another language puts its own under "cards".
     convert:
       formats:
@@ -407,6 +417,10 @@ it:
   hopback:
     h1: "Hopback: il tuo anno in musica, quando vuoi"
     lead: "Il tuo anno in musica: chi hai ascoltato di più, quando ascolti e i giorni che hanno lasciato il segno. Al meglio nell'app Trackhop; qui ne trovi una versione più leggera, dall'esportazione dei tuoi dati."
+    example: Guarda un esempio
+    example_h: "Un esempio: l'anno di nessuno"
+    example_note: "Artisti, brani e numeri qui sono tutti inventati."
+    example_back: Chiudi l'esempio
     tabs: Da dove viene l'esportazione
     years: Anno
     priv: "Letto solo in questa pagina: non viene caricato niente"
@@ -449,7 +463,7 @@ it:
     app_play: Google Play
     app_play_note: Si installa e si aggiorna dallo store
     invite_h: Vuoi Hopback per tutti i tuoi servizi, e le tue playlist ovunque?
-    invite_p: "Trackhop crea un Hopback dalle playlist che tieni sui servizi che usi, Spotify, Apple Music, YouTube Music, TIDAL, il tuo server musicale, quando vuoi. E tiene quelle playlist uguali ovunque, da sole."
+    invite_p: "Trackhop crea un Hopback da quello che ascolti o dalle playlist che tieni sui servizi che usi, Spotify, Apple Music, YouTube Music, TIDAL, il tuo server musicale, quando vuoi. E tiene quelle playlist uguali ovunque, da sole."
     invite_play: Scarica da Google Play
     invite_all: Windows, macOS, Linux e altro
     invite_note: Gratis e open source, senza account.
@@ -753,6 +767,12 @@ it:
           video_hold: "Condividi lo manda a un'app; Scarica lo salva."
           video_file: "hopback-{year}-label.{ext}"
           video_file_tape: "hopback-{year}-tape.{ext}"
+      # "See an example": nomi inventati, e si deve capire (cinque artisti, cinque brani). Mai quelli di un artista vero.
+      example:
+        tag: Esempio inventato
+        what: Un anno mai successo
+        artists: ["La Band Inventata", "DJ Non Esiste", "Quartetto Segnaposto", "Edera Immaginaria", "I Cinque Per Finta"]
+        songs: ["Canzone inesistente", "Qui va il titolo", "Mai scritta davvero", "Ode al Lorem Ipsum", "Traccia senza nome"]
     convert:
       formats:
         csv: CSV

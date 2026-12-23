@@ -116,7 +116,7 @@ the command lists them and asks you to say which.
 
 The choices made here (ignored, picked, kept) reach the phone too, for a sync the app handed over to
 this server or the same sync on both, and the app's reach here: see
-[Coordinate with my server](docker.md#coordinate-with-my-server).
+[Coordinate with my server](docker#coordinate-with-my-server).
 
 **Services and playlists**
 

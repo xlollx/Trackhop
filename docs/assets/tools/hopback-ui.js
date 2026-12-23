@@ -3,11 +3,12 @@
 // the public listens (listens-api.js) and nothing else; nothing goes to Trackhop. It stores nothing but the tab last
 // chosen (localStorage, on this device). The story cards at the top are hopback-story.js's, the same the Trackhop
 // server shows.
-import { readExport, PARTS } from './listening.js';
+import { readExport, yearChoices, PARTS } from './listening.js';
 import { REMOTE, userName } from './listens-api.js';
 import { strings, num, el, message, tabs, dropArea, progress } from './ui.js';
 import { mount } from './hopback-story.js';
 import { fromSummary } from './hopback-cards.js';
+import { example } from './hopback-example.js';
 
 const T = strings.hopback;
 const root = document.getElementById('hopback-tool');
@@ -22,6 +23,7 @@ const DAY_MS = 24 * 3600 * 1000;
 const MARKS = { listenbrainz: { mark: 'LB', color: '#E36F2B' }, lastfm: { mark: 'fm', color: '#D51007' } };
 const userForm = $('.wr-user'), userInput = userForm.querySelector('input[name="user"]'), olderBox = userForm.querySelector('input[name="older"]');
 const alt = part('alt'), invite = $('.wr-invite');
+const exampleBox = $('.wr-example'), exampleButton = $('[data-act="example"]');
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let source = 'spotify', stats = null, shown = null, busy = false, counting = 0, shownFrom = 'spotify';
@@ -432,12 +434,11 @@ function showYears(fileName, from, got) {
     : say(T.loaded_one, { source: T.sources[from].name, year: String(years[0]) }))
     + (got.capped ? ' · ' + say(T.capped, { n: got.listens }) : '');
   const byName = remote(from);
-  $('[data-ic="file"]').hidden = byName; $('[data-ic="user"]').hidden = !byName;
+  // An SVG has no .hidden of its own: the attribute is what hides it.
+  $('[data-ic="file"]').toggleAttribute('hidden', byName); $('[data-ic="user"]').toggleAttribute('hidden', !byName);
   part('loaded-priv').textContent = byName ? say(T.remote_priv, { source: T.sources[from].name }) : $('.wr-empty .tool-priv').textContent;
-  yearTabs.replaceChildren(
-    ...years.map((y) => el('button', { type: 'button', role: 'tab', class: 'tool-tab', 'data-value': y, 'aria-selected': 'false', tabindex: '-1', text: String(y) })),
-    years.length > 1 ? el('button', { type: 'button', role: 'tab', class: 'tool-tab', 'data-value': 'all', 'aria-selected': 'false', tabindex: '-1', text: T.all }) : null,
-  );
+  yearTabs.replaceChildren(...yearChoices(years).map((y) =>
+    el('button', { type: 'button', role: 'tab', class: 'tool-tab', 'data-value': y, 'aria-selected': 'false', tabindex: '-1', text: y === 'all' ? T.all : y })));
   // The last year opens first: it is the one a Hopback is about.
   yearTabs.querySelector('[data-value="' + years[years.length - 1] + '"]').click();
 }
@@ -449,6 +450,32 @@ function openDrop(open) {
 another.addEventListener('click', () => {
   openDrop(empty.hidden);
   if (!empty.hidden) drop.querySelector('input').focus();
+});
+
+/** The example's story in place of everything else, or ([open] false) what was there: the visitor's own story, or where to start. */
+function showExample(open) {
+  const own = !!stats;
+  exampleBox.hidden = !open; exampleButton.hidden = open;
+  openDrop(!open && !own);
+  for (const box of [loaded, yearTabs, story, invite]) box.hidden = open || !own;
+}
+const scrollTo = (box) => box.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+exampleButton.addEventListener('click', () => {
+  error.hidden = true;
+  showExample(true);
+  // One story on the page at a time: they answer to the same arrow keys.
+  storyBox.replaceChildren();
+  const { model, strings: words } = example(T.example, T.story.cards);
+  mount(part('example-box'), model, { strings: words, lang: strings.lang, num });
+  scrollTo(exampleBox);
+  $('[data-act="example-close"]').focus({ preventScroll: true });
+});
+$('[data-act="example-close"]').addEventListener('click', () => {
+  part('example-box').replaceChildren();
+  showExample(false);
+  showStory();
+  scrollTo(stats ? storyBox : root);
+  exampleButton.focus({ preventScroll: true });
 });
 
 /**
@@ -465,11 +492,13 @@ async function load(name, from, get, explain) {
     stats = got.stats;
     shownFrom = from;
     for (const ch of root.querySelectorAll('.wr-chapter')) { ch.classList.remove('in', 'seen'); if (watcher) watcher.unobserve(ch); }
-    openDrop(false);
-    loaded.hidden = false; yearTabs.hidden = false; story.hidden = false; invite.hidden = false;
+    part('example-box').replaceChildren();
+    showExample(false);
     showYears(name, from, got);
     if (watcher) for (const ch of root.querySelectorAll('.wr-chapter')) watcher.observe(ch);
-    loaded.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    // The progress line goes first: gone later, it would move the page under the scroll.
+    bar.stop();
+    scrollTo(storyBox);
   } catch (e) {
     const text = explain(e);
     if (text) { error.textContent = text; error.hidden = false; }

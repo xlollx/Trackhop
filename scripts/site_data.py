@@ -70,10 +70,27 @@ def services_table(data):
     return "\n".join(lines)
 
 
+def unique_keys(yaml):
+    """A YAML loader that refuses a key written twice in one map: the plain one keeps the last, silently."""
+    class Loader(yaml.SafeLoader):
+        def construct_mapping(self, node, deep=False):
+            seen = set()
+            for k, _ in node.value:
+                if k.value in seen:
+                    sys.exit(f"services.yml: line {k.start_mark.line + 1}: {k.value!r} is there twice")
+                seen.add(k.value)
+            return super().construct_mapping(node, deep)
+    return Loader
+
+
 def services(check):
     import yaml
-    data = yaml.safe_load(SERVICES.read_text(encoding="utf-8"))
-    for r in data["rows"]:
+    data = yaml.load(SERVICES.read_text(encoding="utf-8"), Loader=unique_keys(yaml))
+    for i, r in enumerate(data["rows"], 1):
+        # A row cut short (a merge can do it) is named here, instead of a KeyError later.
+        missing = [k for k in ("name", "group", "read", "write", "remove", "how", "where") if k not in r]
+        if missing:
+            sys.exit(f"services.yml: {text(r.get('name')) or f'row {i}'}: {', '.join(missing)} missing")
         for key in ("read", "write", "remove"):
             if r[key] not in ("yes", "no") and r[key] not in data["marks"]:
                 sys.exit(f"services.yml: {text(r['name']) or '(continued row)'}: unknown {key} {r[key]!r}")

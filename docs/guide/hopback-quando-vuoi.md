@@ -53,7 +53,8 @@ Hopback.
 
 ## Come creo il mio Hopback?
 
-1. **Installa Trackhop** su Android ([download](/it/)).
+1. **Installa Trackhop** su Android ([download](/it/)). Su [Desktop](desktop) o [Docker](docker) Hopback è in
+   *Tools › Hopback*.
 2. **Collega il tuo servizio**: *Account → Aggiungi connettore*, accedendo sulla pagina del
    servizio. Ne basta uno.
 3. Apri la scheda **Scopri** e tocca **Hopback**.
@@ -105,6 +106,9 @@ toglierlo (con Annulla). **Creane uno nuovo** quando le tue playlist sono cambia
 di musica nuova, età musicale e decenni si spostano spesso più di quanto pensi.
 
 ## Non hai un telefono Android?
+
+Lo creano anche [Trackhop Desktop](desktop) (Windows, macOS, Linux) e [Docker](docker), in *Tools › Hopback*, anche
+dal tuo server Navidrome, Jellyfin o Plex.
 
 Su iPhone o su un computer, [trackhop.org/it/hopback](/it/hopback) crea la stessa storia nel
 browser, dall'esportazione dei dati di Spotify, Apple Music o YouTube Music, oppure direttamente dal

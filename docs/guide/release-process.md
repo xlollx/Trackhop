@@ -7,6 +7,8 @@ bridge: false
    users should get is a release: Obtainium and F-Droid follow the tags.
 2. **Changelog**: `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` in all twelve
    locales (en-US, it-IT, fr-FR, de-DE, es-ES, pt-BR, pl-PL, ru-RU, tr-TR, zh-CN, ja-JP, ko-KR), under 500 characters.
+   The same for Google Play in `play/whatsnew/<versionCode>/` (`whatsnew-<locale>`): a pull request that
+   changes the `versionCode` without them fails (`scripts/check_play_notes.py`, in `build.yml`).
 3. **Push to `main`**. CI (`.github/workflows/build.yml`) runs the unit tests, builds the debug APK, the signed release APK (`full` flavour) and the AAB (`play` flavour),
    and, when the `versionName` has no tag yet, creates the tag `vX.Y.Z` and the GitHub Release with
    `Trackhop-vX.Y.Z.apk` and `Trackhop-vX.Y.Z-play.aab` (up to 1.5.2 the APK was `Songport-vX.Y.Z.apk`).
@@ -51,8 +53,8 @@ people; the app's version does not move for it, nor theirs for an app-only chang
 ## Google Play
 
 After each app release `play.yml` uploads the bundle to the closed track, once its secret exists, with
-the notes in `play/whatsnew/<versionCode>/` (en-US and it-IT, written for Play: write them with the
-changelog of each version).
+the notes in `play/whatsnew/<versionCode>/` (all twelve locales, written for Play: they never name the
+Bridge, plugins, web connectors or unofficial routes; write them with the changelog of each version).
 
 The `play` flavour is published as **Trackhop**, like every other build: same package id, no built-in
 web connectors, no ads. Listing texts, Data safety answers and the closed-test kit are in `docs/play-store-listing.md`
