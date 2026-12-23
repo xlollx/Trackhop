@@ -53,6 +53,7 @@ class YandexMusicProvider(override val slot: String = "") : CredentialsProvider(
     override val brandColor = 0xFFFC3F1D
     override val noteName = "provider_note_yandex"
     override val experimental = true
+    override val unofficial = true
     override val experimentalNoteName = "experimental_note_yandex"
     override val catalogInfo = ServiceCatalog.Info(
         ServiceCatalog.Category.REGIONAL, listOf("Яндекс Музыка", "Яндекс.Музыка", "Yandex.Music"),

@@ -93,6 +93,8 @@ interface MusicProvider {
      * "Experimental" where it would say "alpha" or "beta", with a note. Takes the place of both.
      */
     val experimental: Boolean get() = false
+    /** Not on a public API of the service, though its sign-in is not a web page's: said, and listed, with the web connectors. */
+    val unofficial: Boolean get() = false
     /** Name of the string that says what [experimental] means for this service, where it is shown. */
     val experimentalNoteName: String get() = "experimental_note"
 

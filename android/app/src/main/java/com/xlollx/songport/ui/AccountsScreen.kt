@@ -282,7 +282,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
             val connected = p.requiresAuth && runCatching { p.isConnected(ctx) }.getOrDefault(false)
             AccountEntry(
                 p.id, p.displayName, com.xlollx.songport.providers.Providers.customName(p.id),
-                if (connected) runCatching { p.accountName(ctx) }.getOrNull() else null, p.pluginBased, connected,
+                if (connected) runCatching { p.accountName(ctx) }.getOrNull() else null, p.pluginBased || p.unofficial, connected,
             )
         }
     }

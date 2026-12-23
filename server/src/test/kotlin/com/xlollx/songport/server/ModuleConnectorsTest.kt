@@ -37,6 +37,20 @@ class ModuleConnectorsTest {
         assertEquals("Yandex Music token", Strings.load("nl").text("login_yandex_token"))
     }
 
+    /** Never listed as official: in the API's and the MCP server's catalog, and under the Services page's chips. */
+    @Test fun itIsSaidToBeUnofficialAndReadOnly() {
+        installServerConnectors()
+        val p = Providers.services().single { it.serviceId == "yandex_music" }
+        assertTrue(ServicesFilter.web(p))
+        val dir = java.nio.file.Files.createTempDirectory("module").toFile()
+        try {
+            val route = catalogJson(ServerEnv(dir, Strings.load(null), "http://127.0.0.1"), "yandex", null).toString()
+            assertTrue(route, "\"unofficial\":true" in route && "\"canWrite\":false" in route)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test fun theMicrosoftStoreBuildDoesNotOfferIt() {
         installServerConnectors(officialOnly = true)
         assertEquals(emptyList<String>(), Providers.services().filter { p -> (listOf(p.serviceId, p.displayName) + p.aliases).any { name.containsMatchIn(it) } }.map { it.serviceId })
