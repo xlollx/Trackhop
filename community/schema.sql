@@ -217,7 +217,8 @@ $$;
 -- ---------------------------------------------------------------------------------------------
 -- The database checks its own doors. community._doors() gives what is wrong, a line each, in words;
 -- community._acl_ok() is true when it gives nothing. Wrong are:
---   * anything of ours that anon, authenticated or PUBLIC may execute but the app's four functions, or
+--   * anything of ours that anon, authenticated or PUBLIC may execute but the app's four functions (by name and
+--     arguments: another one of the same name is a stranger), or
 --     a table or the schema they may touch; for service_role, the tables and the schema too;
 --   * ANY other function, table, view or sequence of "public" that anon, authenticated or PUBLIC may use,
 --     whoever made it (this project has nothing else to offer; what an extension brought is left out);
@@ -227,7 +228,8 @@ $$;
 --   * the open functions of the kit of 15/11 still in "public" (remove_old_kit.sql).
 -- community_ping then answers report:false (the status file turns the feature off in every app
 -- within a day) and a submit answers "closed": a mistake in a deployment closes the feature instead
--- of opening the reports. To add a door later (a new function for the app), it must be named here.
+-- of opening the reports. To add a door later (a new function for the app), it must be named here, with its
+-- arguments.
 -- ---------------------------------------------------------------------------------------------
 create or replace function community._doors() returns setof text
 language sql stable security definer set search_path = pg_catalog, pg_temp as $$
@@ -237,7 +239,8 @@ language sql stable security definer set search_path = pg_catalog, pg_temp as $$
   ), inside as (
     select name from who union all select rolname::text from pg_catalog.pg_roles where rolname = 'service_role'
   ), allowed (fn) as (values
-    ('community_report_submit'), ('community_report_delete'), ('community_report_status'), ('community_ping')
+    ('public.community_report_submit(text,text,text,text,text)'), ('public.community_report_delete(text,text)'),
+    ('public.community_report_status(text,text)'), ('public.community_ping()')
   ), fns as (
     select p.oid, p.proname, n.nspname, p.prosecdef, p.proconfig, p.oid::regprocedure::text as sig,
            n.nspname = 'community' or p.proname like 'community\_%' as ours,
@@ -255,7 +258,7 @@ language sql stable security definer set search_path = pg_catalog, pg_temp as $$
   select 'the function ' || f.sig || ' can be called by ' || w.name from fns f, who w
    where pg_catalog.has_function_privilege(w.name, f.oid, 'execute')
      and (f.ours or not f.trig and not f.ext)
-     and not (w.name = 'anon' and f.nspname = 'public' and f.proname in (select fn from allowed))
+     and not (w.name = 'anon' and f.sig in (select fn from allowed))
   union all
   select 'the table, view or sequence ' || r.sig || ' can be used by ' || w.name from rels r, inside w
    where (r.nspname = 'community' or w.name <> 'service_role' and not r.ext)

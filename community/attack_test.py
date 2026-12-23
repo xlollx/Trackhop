@@ -386,6 +386,7 @@ def main():
         ("anything in public made by another role, whose default privileges still give it away",
          "do $$ begin if not exists (select 1 from pg_roles where rolname = 'dashboard') then create role dashboard; end if; end $$; grant create on schema public to dashboard; set role dashboard; create function public.made_elsewhere() returns int language sql as 'select 1'; reset role;",
          "drop function public.made_elsewhere(); revoke create on schema public from dashboard;"),
+        ("a function of the app's name with other arguments, that gives a report to anon", "create function public.community_ping(x text) returns text language sql security definer set search_path = pg_catalog, pg_temp as 'select report from community.reports limit 1'; grant execute on function public.community_ping(text) to anon;", "drop function public.community_ping(text);"),
         ("the open function of 15/11 coming back", "create function public.submit_matches(rows jsonb) returns int language sql as 'select 0';", "drop function public.submit_matches(jsonb);"),
     ]:
         owner(do)
@@ -721,7 +722,7 @@ def main():
     """)
     check("a new function for the app that the self-check does not know: everything closes", owner("select community._acl_ok();") == "f" and ping() == {"report": False})
     owner("do $$ declare d text; begin select pg_get_functiondef('community._doors()'::regprocedure) into d; "
-          "execute replace(d, $a$('community_ping')$a$, $a$('community_ping'), ('community_signal_submit')$a$); end $$;")
+          "execute replace(d, $a$('public.community_ping()')$a$, $a$('public.community_ping()'), ('public.community_signal_submit(text,text)')$a$); end $$;")
     out, err, rc = anon("select public.community_signal_submit('qobuz', 'login');")
     check("named in the self-check: the doors are right again and the new function works beside the reports",
           owner("select community._acl_ok();") == "t" and ping() == {"report": True} and rc == 0 and json.loads(out) == {"ok": True}
@@ -739,12 +740,15 @@ def main():
 
 NOT_TRIED = """
 Not tried here (needs the real Supabase project):
-  - the Data API itself: that "community" is not an exposed schema, that /rest/v1/ lists nothing
-    more than the four functions to the publishable key, the answer to unknown or extra JSON keys,
+  - the Data API itself: that "community" is not an exposed schema, that GET /rest/v1/
+    answers 401 to the publishable key (Supabase gives that list to secret keys only), that the four
+    functions answer when called and the other five answer 401, 403 or 404, the answer to unknown or extra JSON keys,
     that community_report_status is refused by GET;
   - the largest request body the platform accepts before the function is even called, and its time-out;
   - which role a request with the new publishable key (sb_publishable_…) runs as, and that the
-    secret key runs as service_role; the legacy anon/service_role keys switched off;
+    secret key runs as service_role; the legacy anon/service_role keys switched off, and the secret
+    they were signed with revoked: community_ping called with the publishable key as "apikey" and the
+    OLD ANON key as "Authorization: Bearer" answers 401, not 200;
   - which role the SQL editor runs as (the default privileges are revoked "for role current_user":
     it must be the role that will own the functions, normally postgres);
   - that the SQL editor applies the pasted file as ONE transaction: a paste cut short, or the file
