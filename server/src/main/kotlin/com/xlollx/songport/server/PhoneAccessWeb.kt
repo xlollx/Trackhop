@@ -122,7 +122,7 @@ private fun Web.phoneAccessAction(r: Web.Req, door: PhoneDoor) {
 
 // ------------------------------------------------------------------ the computer's pages
 
-private const val HTTP_NOTE = """At home the page travels as plain http: it is not encrypted. Someone able to listen to your Wi-Fi could read what the phone sees, and use Trackhop as that phone until you sign it out. They would not get your services' sign-ins or this password (unless you type it on the phone), which is why pairing with the code is the better way. For an encrypted address, use Tailscale (below, once it is on)."""
+private const val HTTP_NOTE = """At home the page travels as plain http: it is not encrypted. Someone able to listen to your Wi-Fi could read what the phone sees, and use Trackhop as that phone until you sign it out. They would not get your services' sign-ins or this password (unless you type it on the phone), which is why pairing with the code is the better way. For an encrypted address, use Tailscale (“Away from home” on this page, once it is on)."""
 
 private fun passwordField(label: String): String =
     """<label for="phone-pw">${h(label)}</label><input type="text" id="phone-pw" name="password" value="${h(PhoneAccess.proposedPassword())}" minlength="${PhoneAccess.MIN_PASSWORD}" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" required style="font-family:ui-monospace,monospace">
@@ -208,7 +208,7 @@ private fun troubleList(port: Int): String {
         else -> "<b>A firewall</b> on this computer: let TCP port $port in from your network (for example <code>sudo ufw allow from 192.168.0.0/16 to any port $port proto tcp</code>)."
     }
     return """<ul><li>The phone must be on the <b>same Wi-Fi</b> as this computer: not on mobile data, not on the guest Wi-Fi.</li><li>$firewall</li>
-<li>Some routers keep devices apart (“AP isolation”, “client isolation”): turn it off for your own Wi-Fi.</li><li>A <b>VPN</b> on the phone or here can hide the home network: pause it to try.</li><li>The computer must be awake.</li></ul>"""
+<li>Some routers keep devices apart (“AP isolation”, “client isolation”): turn it off for your own Wi-Fi.</li><li>A <b>VPN</b> on the phone or here can hide the home network: pause it to try.</li><li>The computer must be awake.</li><li>It worked and then stopped? The router may have given this computer <b>another number</b>: use the address on this page, and reserve it for this computer in the router’s settings so it stays.</li></ul>"""
 }
 
 private fun awayCard(door: PhoneDoor): String {
