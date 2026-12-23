@@ -5442,4 +5442,5 @@
     <string name="note_multi_list_not_whole">Nieusunięte stąd utwory, których nie ma na liście synchronizacji wielokrotnej: %1$d. Te usługi nie podały jeszcze wszystkich swoich utworów: %2$s. Aby mimo to je usunąć, otwórz podgląd i potwierdź.</string>
     <string name="role_why_likes_not_counted">%1$s nie podaje, ile utworów polubiono, więc brakujący w odpowiedzi wyglądałby na usunięty: te polubione utwory mogą dawać lub przyjmować, ale nie mogą być utrzymywane jako równe.</string>
     <string name="error_undo_only_copied_from">Tych utworów nie można przywrócić: ta synchronizacja wielokrotna tylko kopiuje z %1$s i nic tam nie zapisuje. Dodaj je tam samodzielnie.</string>
+    <string name="note_removals_wait_listing">Na razie nie usunięto: %1$d. %2$s podaje %3$d z %4$d utworów, które liczy, więc może ich brakować tylko w odpowiedzi. Jeśli przy późniejszej synchronizacji nadal ich nie będzie, zostaną usunięte; aby usunąć je teraz, otwórz podgląd i potwierdź.</string>
 </resources>

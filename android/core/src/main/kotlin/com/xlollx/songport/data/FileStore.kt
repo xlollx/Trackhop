@@ -293,6 +293,8 @@ data class StoreData(
     val wrapped: List<Wrapped.Saved> = emptyList(),
     /** What the two sides of a two-way pair with removals both held after its last complete run, by [FileStore.pairKey]. */
     val pairStates: Map<String, PairState> = emptyMap(),
+    /** What each sync's source counted and did not list, by job id: a removal is made only on a gap that lasts. */
+    val listingGaps: Map<String, com.xlollx.songport.sync.ListingGap> = emptyMap(),
     /** The "Missing on my server" list's memory, by entry id (see sync/Wanted): when each was first seen, and the ones ticked. */
     val wanted: Map<String, WantedMark> = emptyMap(),
     /** When that list was first worked out (0 = never yet): what it held then is not news for the webhook. */
@@ -729,6 +731,14 @@ open class FileStore(val dir: File) {
         }
     }
 
+    fun listingGap(jobId: String): com.xlollx.songport.sync.ListingGap? = data.listingGaps[jobId]
+
+    /** Writes what [jobId]'s source counted and did not list; those of syncs that no longer exist go. */
+    fun putListingGap(jobId: String, gap: com.xlollx.songport.sync.ListingGap) = update { d ->
+        val jobs = d.jobs.map { it.id }.toHashSet()
+        d.copy(listingGaps = (d.listingGaps + (jobId to gap)).filterKeys { it in jobs })
+    }
+
     /** Forgets the pair's state (the option was turned off): turned on again, it starts from a new one. */
     fun dropPairState(job: SyncJob) {
         val key = pairKey(job.id, job.linkedJobId ?: job.id)
@@ -1125,6 +1135,7 @@ open class FileStore(val dir: File) {
             d.copy(
                 jobs = d.jobs.filter { it.id != id }, removalConfirmations = d.removalConfirmations - id, shrinkConfirmations = d.shrinkConfirmations - id,
                 pairStates = d.pairStates.filterKeys { id !in it.split('|') },
+                listingGaps = d.listingGaps - id,
                 // Handed over: the card goes, the sync stays on the server (deleted there on its page).
                 handedOver = d.handedOver - id,
                 serverPairs = d.serverPairs - id,

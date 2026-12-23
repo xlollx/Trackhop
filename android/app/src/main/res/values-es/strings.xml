@@ -5129,4 +5129,5 @@
     <string name="note_multi_list_not_whole">Canciones que no se han quitado aquí y no están en la lista de la sincronización múltiple: %1$d. Estos aún no han dado todas sus canciones: %2$s. Para quitarlas de todos modos, abre la vista previa y confirma.</string>
     <string name="role_why_likes_not_counted">%1$s no dice cuántas canciones te gustan, así que una que falte en su respuesta parecería quitada: estas Canciones que te gustan pueden dar o recibir, no mantenerse iguales.</string>
     <string name="error_undo_only_copied_from">Estas canciones no se pueden volver a poner: esta sincronización múltiple solo copia desde %1$s y no escribe nada allí. Añádelas tú allí.</string>
+    <string name="note_removals_wait_listing">No quitadas por ahora: %1$d. %2$s ha mostrado %3$d de las %4$d canciones que cuenta, así que puede que estas solo falten en su respuesta. Si siguen faltando en una sincronización posterior, se quitan; para quitarlas ahora, abre la vista previa y confirma.</string>
 </resources>
