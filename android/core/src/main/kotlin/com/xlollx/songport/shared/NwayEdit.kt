@@ -36,10 +36,12 @@ object NwayEdit {
      * A playlist of the sync. [playlistId] null: a new playlist, made on its service when the draft
      * is saved. [downId]: the group's sync that brings the list to it, when it is a member already.
      * [owned]: the user's own playlist, as its service lists it; null when it was not asked ([looked]).
+     * [asked]: for an exact copy, whether the user was told that the songs only that playlist has go
+     * (false: they wait, [SyncJob.unconfirmedExact]); null where it goes without saying, or nothing changes about it.
      */
     data class Item(
         val provider: String, val playlistId: String?, val name: String, val count: Int = -1, val mode: Mode = Mode.KEEP, val downId: String? = null,
-        val owned: Boolean? = null,
+        val owned: Boolean? = null, val asked: Boolean? = null,
     ) {
         fun same(o: Item) = provider == o.provider && playlistId != null && playlistId == o.playlistId
         val ref: PlaylistRef get() = PlaylistRef(provider, playlistId, name)
@@ -322,11 +324,21 @@ object NwayEdit {
         val sourceId = ids.getValue(source)
         if (Nway.anchor(n, group)?.id != sourceId) n = Nway.withSource(n, groupId, sourceId, onlyGives)
         for (t in draft.targets) n = Nway.withRole(n, groupId, ids.getValue(t), main = t.mode == Mode.TWO_WAY, keepMine = t.mode != Mode.EXACT)
+        val exact = before.filter { !it.main && !it.keepMine }.mapTo(HashSet()) { it.down.id }
+        for (t in draft.targets) n = unconfirmed(n, ids.getValue(t)) { was ->
+            t.mode == Mode.EXACT && when (t.asked) { true -> false; false -> was || ids.getValue(t) !in exact; null -> was }
+        }
         val kept = ids.values.toSet()
         for (m in Nway.members(n.jobs, groupId)) if (m.down.id !in kept) n = Nway.withoutMember(n, groupId, m.down.id)
         n = n.copy(jobs = n.jobs.map { j -> if (SharedGroups.sharedSide(j) == groupId) timed(j).let { if (it.id == sourceId) styled(it) else it } else j })
         n = Nway.marked(d, n, groupId, asked = draft.copyOnly)
         return if (n == d) d else n
+    }
+
+    private fun unconfirmed(d: StoreData, jobId: String, to: (Boolean) -> Boolean): StoreData {
+        val j = d.jobs.firstOrNull { it.id == jobId } ?: return d
+        val now = to(j.unconfirmedExact)
+        return if (now == j.unconfirmedExact) d else d.copy(jobs = d.jobs.map { if (it.id == jobId) it.copy(unconfirmedExact = now) else it })
     }
 
     /**
@@ -378,7 +390,11 @@ object NwayEdit {
             env.store.commit { d ->
                 var n = d.copy(groups = d.groups.filter { it.id != group.id } + group)
                 n = Nway.withMember(n, group, source.ref, main = true, downId = group.jobId, upId = group.twinId, onlyGives = draft.targets.none { it.mode == Mode.TWO_WAY })
-                for (t in draft.targets) n = Nway.withMember(n, group, t.ref, main = t.mode == Mode.TWO_WAY, keepMine = t.mode != Mode.EXACT)
+                for (t in draft.targets) {
+                    val down = UUID.randomUUID().toString()
+                    n = Nway.withMember(n, group, t.ref, main = t.mode == Mode.TWO_WAY, keepMine = t.mode != Mode.EXACT, downId = down)
+                    n = unconfirmed(n, down) { t.mode == Mode.EXACT && t.asked == false }
+                }
                 Nway.marked(d, n.copy(jobs = n.jobs.map { j -> if (SharedGroups.sharedSide(j) == group.id) timed(j).let { if (it.id == group.jobId) styled(it) else it } else j }), group.id)
             }
         }

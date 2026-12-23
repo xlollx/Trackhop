@@ -562,6 +562,64 @@ class MultiSyncWebTest {
         return Triple(code, out.toString("UTF-8"), err.toString("UTF-8"))
     }
 
+    /** An exact copy asked for by a script on a playlist with songs of its own: the call is taken, and nothing is removed before somebody confirms. */
+    @Test fun anExactCopyAskedForByAScriptWaitsForAConfirmation() {
+        fun target() = api("GET", "multi/${group().id}").obj()["targets"]!!.jsonArray.map { it.jsonObject }.single { it["service"]!!.jsonPrimitive.content == "fc" }
+        fun unconfirmed() = target()["unconfirmed"]!!.jsonPrimitive.content == "true"
+        fun sync() { post("/multi/${group().id}/run", ""); waitRun(group().id) }
+        fun make(more: String = "") = api("POST", "multi", """{"name": "Mix", "source": {"service": "fa", "playlist": "mix"}, "every": 0$more, "targets": [{"service": "fc", "playlist": "cmix", "way": "exact"}, {"service": "fb", "way": "exact"}]}""").let { assertEquals(it.body(), 201, it.statusCode()) }
+        make()
+        assertTrue(unconfirmed())
+        assertFalse("a new playlist has nothing to lose", members().single { it.playlist.provider == "fb" }.down.unconfirmedExact)
+        repeat(2) { sync() }
+        assertEquals((1..11).toList(), fc.titles("cmix"))
+        val down = members().single { it.playlist.provider == "fc" }.down.id
+        assertEquals("1", api("GET", "syncs/$down").obj()["lastResult"]!!.jsonObject["heldRemovals"]!!.jsonPrimitive.content)
+        // The same call again changes nothing; with "confirm" the song may go.
+        assertEquals(200, api("PATCH", "multi/${group().id}/targets/$down", """{"way": "exact"}""").statusCode())
+        assertTrue(unconfirmed())
+        assertEquals(200, api("PATCH", "multi/${group().id}/targets/$down", """{"way": "exact", "confirm": true}""").statusCode())
+        assertFalse(unconfirmed())
+        sync()
+        assertEquals((1..10).toList(), fc.titles("cmix"))
+        // Said in the call that makes it.
+        assertEquals(200, api("DELETE", "multi/${group().id}").statusCode())
+        fc.lists["cmix"]!! += fc.song(11)
+        make(""", "confirm": true""")
+        sync()
+        assertEquals((1..10).toList(), fc.titles("cmix"))
+        // A target added, and one sync of it changed by itself, wait as well.
+        fd.lists["dmix"]!! += fd.song(12)
+        assertEquals(201, api("POST", "multi/${group().id}/targets", """{"service": "fd", "playlist": "dmix", "way": "exact"}""").statusCode())
+        fc.lists["cmix"]!! += fc.song(12)
+        val fcDown = members().single { it.playlist.provider == "fc" }.down.id
+        assertEquals(200, api("PATCH", "syncs/$fcDown", """{"changes": "add"}""").statusCode())
+        assertEquals(200, api("PATCH", "syncs/$fcDown", """{"changes": "mirror"}""").statusCode())
+        sync()
+        assertEquals((1..10).toList() + 12, fd.titles("dmix"))
+        assertEquals((1..10).toList() + 12, fc.titles("cmix"))
+        // Let go by a run of that sync that says so, as any removal held back.
+        assertTrue(api("POST", "syncs/$fcDown/run", """{"confirmRemovals": true}""").statusCode() in 200..299)
+        waitUntil("confirmed", { fc.titles("cmix").toString() }) { fc.titles("cmix") == (1..10).toList() && !unconfirmed() }
+    }
+
+    @Test fun theCommandLineSaysWhatAnExactCopyWaitsFor() {
+        assertEquals(201, api("POST", "multi", """{"name": "Mix", "source": {"service": "fa", "playlist": "mix"}, "every": 0, "targets": [{"service": "fc", "playlist": "cmix"}]}""").statusCode())
+        val id = members().single { it.playlist.provider == "fc" }.down.id
+        val (code, out, err) = cli("multi", "way", "Mix", "fc", "exact")
+        assertEquals(err, 0, code)
+        assertTrue(out, out.contains("trackhop multi way \"Mix\" $id exact --yes"))
+        assertTrue(cli("multi", "show", "Mix").second.contains("[exact, to confirm"))
+        assertTrue(env.store.job(id)!!.unconfirmedExact)
+        assertFalse(cli("multi", "way", "Mix", id, "exact", "--yes").second.contains("--yes"))
+        assertFalse(env.store.job(id)!!.unconfirmedExact)
+        fd.lists["dmix"]!! += fd.song(12)
+        assertTrue(cli("multi", "add-target", "Mix", "fd", "dmix", "--way", "exact").second.contains("exact --yes"))
+        assertTrue(members().single { it.playlist.provider == "fd" }.down.unconfirmedExact)
+        // A new playlist, or another way: nothing to confirm.
+        assertFalse(cli("multi", "add-target", "Mix", "fb", "--way", "exact").second.contains("--yes"))
+    }
+
     @Test fun aSyncOfAMultiSyncIsNotDeletedOrSplitByItself() {
         val g = createFromForm()
         val before = env.store.data.jobs

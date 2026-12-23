@@ -5121,4 +5121,5 @@
     <string name="role_why_likes_not_counted">%1$s sagt nicht, wie viele Songs dir gefallen, und ein in der Antwort fehlender sähe wie entfernt aus: Diese Lieblingssongs können geben oder aufnehmen, aber nicht gleich gehalten werden.</string>
     <string name="error_undo_only_copied_from">Diese Songs lassen sich nicht zurücklegen: Diese Multi-Sync kopiert nur aus %1$s und schreibt dort nichts. Füge sie dort selbst hinzu.</string>
     <string name="note_removals_wait_listing">Vorerst nicht entfernt: %1$d. %2$s hat %3$d der %4$d Songs aufgelistet, die es zählt; diese fehlen also vielleicht nur in der Antwort. Fehlen sie bei einer späteren Synchronisierung immer noch, werden sie entfernt; um sie jetzt zu entfernen, öffne die Vorschau und bestätige.</string>
+    <string name="note_multi_exact_unconfirmed">Noch nicht entfernt, Songs auf %2$s, die die Multi-Sync nicht hat: %1$d. Diese Playlist ist jetzt eine genaue Kopie, sie würden also entfernt: Öffne die Vorschau, um sie zu sehen, und bestätige.</string>
 </resources>

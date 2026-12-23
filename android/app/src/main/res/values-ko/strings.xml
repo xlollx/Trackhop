@@ -4966,4 +4966,5 @@
     <string name="role_why_likes_not_counted">%1$s은(는) 좋아요 표시한 곡이 몇 곡인지 알려주지 않아서 응답에서 빠진 곡이 삭제된 것처럼 보일 수 있어요. 이 좋아요 표시한 곡은 주거나 받을 수 있지만 똑같이 유지할 수는 없어요.</string>
     <string name="error_undo_only_copied_from">이 곡들은 되돌릴 수 없어요. 이 멀티 동기화는 %1$s에서 복사만 하고 그곳에는 아무것도 쓰지 않아요. 직접 추가하세요.</string>
     <string name="note_removals_wait_listing">지금은 삭제하지 않은 곡: %1$d곡. %2$s에서 집계한 %4$d곡 중 %3$d곡만 보내 왔으므로 응답에서만 빠졌을 수 있어요. 다음 동기화에서도 없으면 삭제돼요. 지금 삭제하려면 미리보기를 열고 확인하세요.</string>
+    <string name="note_multi_exact_unconfirmed">%2$s에는 있지만 멀티 동기화에는 없는 곡(아직 삭제하지 않음): %1$d곡. 이 플레이리스트는 이제 그대로 복사하도록 되어 있어 이 곡들은 삭제돼요. 미리보기를 열어 확인하세요.</string>
 </resources>

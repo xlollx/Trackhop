@@ -171,7 +171,8 @@ class NwayReleasedTest {
         val then = saved.getValue("store").jsonObject
         assertEquals(setOf("copyOnly"), keys(now.getValue("groups")) - keys(then.getValue("groups")))
         assertEquals(setOf("held", "unseen"), now.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet() - then.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet())
-        assertEquals(emptySet<String>(), keys(now.getValue("jobs")) - keys(then.getValue("jobs")))
+        assertEquals(setOf("unconfirmedExact"), keys(now.getValue("jobs")) - keys(then.getValue("jobs")))
+        assertTrue("asked long ago", env.store.data.jobs.none { it.unconfirmedExact })
         assertEquals(setOf("listingGaps"), now.keys - then.keys)
     }
 }

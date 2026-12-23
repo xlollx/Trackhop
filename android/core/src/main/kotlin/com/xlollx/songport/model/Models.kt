@@ -257,6 +257,11 @@ data class SyncJob(
      */
     val twin: Boolean = false,
     /**
+     * An exact copy of a multi sync's list, asked for by a script on a playlist that may hold songs of its
+     * own: nobody has said yet that those may go. They wait for a confirmation, as a large removal does.
+     */
+    val unconfirmedExact: Boolean = false,
+    /**
      * A radio sync: Trackhop listens to this station in its time window, notes the songs it plays in
      * the source (a File playlist) and syncs them to the target. Null for every other sync.
      */

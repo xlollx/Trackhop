@@ -5133,4 +5133,5 @@
     <string name="role_why_likes_not_counted">%1$s doesn\'t say how many songs you like, so one missing from its answer would look removed: these Liked songs can give or receive, not be kept equal.</string>
     <string name="error_undo_only_copied_from">These songs can\'t be put back: this multi sync only copies from %1$s and writes nothing there. Add them there yourself.</string>
     <string name="note_removals_wait_listing">Not removed for now: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may only be missing from its answer. If they still are in a later sync, they are removed; to remove them now, open the preview and confirm.</string>
+    <string name="note_multi_exact_unconfirmed">Not removed yet, songs on %2$s that the multi sync doesn\'t have: %1$d. This playlist is now an exact copy, so they would go: open the preview to see them and confirm.</string>
 </resources>

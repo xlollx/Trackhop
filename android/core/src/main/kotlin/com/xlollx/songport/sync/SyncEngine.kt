@@ -336,6 +336,9 @@ class SyncEngine(
         return report
     }
 
+    /** [job], an exact copy that a script asked for, is one the user has agreed to ([SyncJob.unconfirmedExact]). */
+    private fun confirmedExact(job: SyncJob) = changeJob(job) { it.copy(unconfirmedExact = false) }
+
     /** [FileStore.changeJob] for [job]; a sync the store does not hold is saved as [job] with the change, as before. */
     private fun changeJob(job: SyncJob, change: (SyncJob) -> SyncJob) {
         if (!store.changeJob(job.id, change)) change(job).let { if (it != job) store.upsertJob(it) }
@@ -1617,11 +1620,14 @@ class SyncEngine(
                     extra = go
                 }
                 val silent = com.xlollx.songport.shared.NwayRestart.unanswered(env, gid)
-                if (silent.isNotEmpty() && extra.isNotEmpty()) {
+                if ((silent.isNotEmpty() || job.unconfirmedExact) && extra.isNotEmpty()) {
                     val known = com.xlollx.songport.shared.NwayRestart.knownRemoved(env, gid, job.target, extra).mapTo(HashSet()) { it.id }
                     waits = extra.mapNotNullTo(HashSet()) { t -> t.id.takeIf { it !in known } }
-                    waitsWhy += str("note_multi_list_not_whole", waits.size, silent.joinToString(", ") { Providers.byId(it.playlist.provider)?.displayName ?: it.playlist.provider })
+                    if (silent.isNotEmpty()) waitsWhy += str("note_multi_list_not_whole", waits.size, silent.joinToString(", ") { Providers.byId(it.playlist.provider)?.displayName ?: it.playlist.provider })
+                    if (job.unconfirmedExact) waitsWhy += str("note_multi_exact_unconfirmed", waits.size, dst.displayName)
                 }
+                // Nothing of its own left there, with the whole list known: from now on it is an exact copy like any other.
+                if (!interactive && job.unconfirmedExact && silent.isEmpty() && waits.isEmpty() && interrupted == null) confirmedExact(job)
             }
             // Two-way from Liked songs: a song gone from the list is an unlike only when the service
             // still offers it (see goneLikes). Only where this run could remove at all.
@@ -1689,6 +1695,7 @@ class SyncEngine(
                         interactive -> { toRemove = extra; needsConfirmation = true; notes += waitsWhy }
                         confirmed != null && extra.all { it.id in confirmed } -> {
                             toRemove = extra
+                            if (job.unconfirmedExact) confirmedExact(job)
                             env.log("engine", "${job.name}: ${extra.size} removals confirmed in the preview, ${waits.size} of them were waiting")
                         }
                         else -> {

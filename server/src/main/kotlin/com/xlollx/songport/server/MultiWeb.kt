@@ -92,7 +92,9 @@ internal fun Web.pairing(job: SyncJob, changed: SyncJob, twoWay: Boolean?, remov
         val was = NwayEdit.draftOf(group, Nway.members(env.store.data.jobs, group.id))
         runBlocking { NwayEdit.checked(env, was.copy(targets = was.targets.map { if (it.downId == job.id) it.copy(mode = NwayEdit.Mode.TWO_WAY) else it }), was) }
     }
-    return if (keeps) changed else pairing(changed, twoWay, removals)
+    fun exact(j: SyncJob) = j.linkedJobId == null && j.mirrorRemovals && !j.twoWayRemovals && !j.archive
+    // Made an exact copy by itself: the songs only that playlist has wait until the user says they may go.
+    return (if (keeps) changed else pairing(changed, twoWay, removals)).let { if (exact(it) && !exact(job)) it.copy(unconfirmedExact = true) else it }
 }
 
 /** The multi syncs with no source left (its syncs deleted one by one, when that was not refused yet): in no list, they still run. */
@@ -169,15 +171,18 @@ internal fun Web.saveMulti(group: SharedGroup, draft: NwayEdit.Draft) {
     Nway.log(env, group.id, NwayEdit.logLine(changes))
 }
 
-/** A target added to [group]: [playlistId] null makes a new playlist named after the multi sync. */
-internal fun Web.addTarget(group: SharedGroup, provider: String, playlistId: String?, way: NwayEdit.Mode) {
+/**
+ * A target added to [group]: [playlistId] null makes a new playlist named after the multi sync. [asked]
+ * false: nobody was told what an exact copy takes away ([NwayEdit.Item.asked]); the page asks by itself.
+ */
+internal fun Web.addTarget(group: SharedGroup, provider: String, playlistId: String?, way: NwayEdit.Mode, asked: Boolean? = null) {
     val p = Providers.byId(provider) ?: throw IllegalArgumentException("No service with the id $provider.")
     require(usable(p) && p.canWrite && !p.linkOnly) { "${p.label(env)} cannot be a target." }
     val draft = NwayEdit.draftOf(group, Nway.members(env.store.data.jobs, group.id))
     if (playlistId != null && draft.items.any { it.provider == provider && it.playlistId == playlistId }) throw IllegalArgumentException("This playlist is already in the multi sync.")
     val name = if (playlistId == null) group.name else runBlocking { targetLists(p).firstOrNull { it.id == playlistId }?.name }
         ?: throw IllegalArgumentException("${p.label(env)} has no playlist of yours with the id $playlistId.")
-    val item = NwayEdit.Item(provider, playlistId, name, mode = way, owned = true)
+    val item = NwayEdit.Item(provider, playlistId, name, mode = way, owned = true, asked = asked.takeIf { playlistId != null })
     if (runner.isGroupRunning(group.id)) throw IllegalStateException(BUSY)
     // Before a new playlist is made for it.
     runBlocking { NwayEdit.checked(env, draft.copy(targets = draft.targets + item), draft) }
@@ -197,11 +202,11 @@ internal fun Web.removeTarget(group: SharedGroup, downId: String) {
     saveMulti(group, draft.copy(targets = draft.targets.filter { it.downId != downId }))
 }
 
-/** [group]'s target [downId] following [way]. */
-internal fun Web.setWay(group: SharedGroup, downId: String, way: NwayEdit.Mode) {
+/** [group]'s target [downId] following [way]; [asked] as [addTarget] has it. */
+internal fun Web.setWay(group: SharedGroup, downId: String, way: NwayEdit.Mode, asked: Boolean? = null) {
     val draft = NwayEdit.draftOf(group, Nway.members(env.store.data.jobs, group.id))
     if (draft.targets.none { it.downId == downId }) throw NoSuchElementException("No such target in this multi sync.")
-    saveMulti(group, draft.copy(targets = draft.targets.map { if (it.downId == downId) it.copy(mode = way) else it }))
+    saveMulti(group, draft.copy(targets = draft.targets.map { if (it.downId == downId) it.copy(mode = way, asked = asked) else it }))
 }
 
 /** [group]'s target [downId] as its source; the old source goes on as a two-way target, as in the app. */
