@@ -29,6 +29,7 @@ import java.util.concurrent.TimeUnit
 class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val jobId = inputData.getString(KEY_JOB) ?: return Result.failure()
+        com.xlollx.songport.AppStart.current.await()
         // Trackhop's own update is being installed and will end this process: the sync runs after it.
         if (com.xlollx.songport.update.UpdateState.installing) {
             Diagnostics.log(applicationContext, "sync", "waiting: Trackhop's update is being installed")
@@ -288,6 +289,13 @@ class ArtistAlertsWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
 }
 
 object Scheduler {
+    /**
+     * Reading the store and setting the work it asks for are one step under this lock: [applyAll] runs
+     * in the background while the app opens, and a sync deleted or a switch turned off meanwhile must
+     * not get its work back from what was read a moment before.
+     */
+    private val lock = Any()
+
     /** The unique periodic work of a sync (the UI tests read its state). */
     internal fun name(jobId: String) = "sync-$jobId"
     private const val BACKUP_WORK = "backup-export"
@@ -304,11 +312,11 @@ object Scheduler {
         .build()
 
     /** The twice-daily renewal of a web session ([SessionKeepAlive]) while a connector that needs it is there. */
-    fun applyKeepAlive(ctx: Context) {
+    fun applyKeepAlive(ctx: Context): Unit = synchronized(lock) {
         val wm = WorkManager.getInstance(ctx)
         if (!SessionKeepAlive.wanted(Store.get(ctx).data.settings.connectors)) {
             wm.cancelUniqueWork(KEEP_ALIVE_WORK)
-            return
+            return@synchronized
         }
         val req = PeriodicWorkRequestBuilder<KeepAliveWorker>(SessionKeepAlive.EVERY_HOURS, TimeUnit.HOURS)
             .setConstraints(keepAliveConstraints())
@@ -323,14 +331,14 @@ object Scheduler {
         .build()
 
     /** The daily (or weekly) look for news of the artists followed, in line with the settings and the list. */
-    fun applyArtistAlerts(ctx: Context) {
+    fun applyArtistAlerts(ctx: Context, ask: Boolean = true): Unit = synchronized(lock) {
         val wm = WorkManager.getInstance(ctx)
         val plan = ArtistAlerts.plan(Store.get(ctx).data.settings)
         if (plan == null) {
             wm.cancelUniqueWork(ALERTS_WORK); wm.cancelUniqueWork(ALERTS_MORE_WORK)
-            return
+            return@synchronized
         }
-        com.xlollx.songport.NotificationAsk.onUse()
+        if (ask) com.xlollx.songport.NotificationAsk.onUse()
         val req = PeriodicWorkRequestBuilder<ArtistAlertsWorker>(plan.periodDays, TimeUnit.DAYS)
             .setConstraints(alertConstraints(plan))
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
@@ -353,12 +361,12 @@ object Scheduler {
     }
 
     /** The daily update notification on or off with Settings › About's switch (only builds that check GitHub themselves). */
-    fun applyUpdateCheck(ctx: Context) {
+    fun applyUpdateCheck(ctx: Context): Unit = synchronized(lock) {
         val wm = WorkManager.getInstance(ctx)
         val u = com.xlollx.songport.update.AppUpdates
         if (!u.configurable || !u.enabled(ctx) || u.handledElsewhere(ctx)) {
             wm.cancelUniqueWork(UPDATE_WORK)
-            return
+            return@synchronized
         }
         val req = PeriodicWorkRequestBuilder<UpdateCheckWorker>(1, TimeUnit.DAYS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -367,13 +375,13 @@ object Scheduler {
     }
 
     /** Allinea il controllo settimanale dei brani non riproducibili alle impostazioni. */
-    fun applyUnplayable(ctx: Context) {
+    fun applyUnplayable(ctx: Context, ask: Boolean = true): Unit = synchronized(lock) {
         val wm = WorkManager.getInstance(ctx)
         if (!Store.get(ctx).data.settings.unplayableCheck) {
             wm.cancelUniqueWork(UNPLAYABLE_WORK)
-            return
+            return@synchronized
         }
-        com.xlollx.songport.NotificationAsk.onUse()
+        if (ask) com.xlollx.songport.NotificationAsk.onUse()
         val req = PeriodicWorkRequestBuilder<UnplayableWorker>(7, TimeUnit.DAYS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
@@ -382,13 +390,13 @@ object Scheduler {
     }
 
     /** Allinea il lavoro periodico di copia dei backup alle impostazioni. */
-    fun applyBackup(ctx: Context) {
+    fun applyBackup(ctx: Context): Unit = synchronized(lock) {
         val s = Store.get(ctx).data.settings
         val wm = WorkManager.getInstance(ctx)
         // On a schedule the playlists are backed up on the phone; the folder, when chosen, gets copies.
         if (s.backupSchedule == Schedule.MANUAL) {
             wm.cancelUniqueWork(BACKUP_WORK)
-            return
+            return@synchronized
         }
         val req = PeriodicWorkRequestBuilder<BackupWorker>(s.backupSchedule.minutes, TimeUnit.MINUTES)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -405,13 +413,13 @@ object Scheduler {
         applyWork(ctx, job)
     }
 
-    private fun applyWork(ctx: Context, job: SyncJob) {
+    private fun applyWork(ctx: Context, job: SyncJob, ask: Boolean = true): Unit = synchronized(lock) {
         val wm = WorkManager.getInstance(ctx)
         if (!com.xlollx.songport.sync.Timing.scheduled(job)) {
             wm.cancelUniqueWork(name(job.id))
-            return
+            return@synchronized
         }
-        com.xlollx.songport.NotificationAsk.onUse()
+        if (ask) com.xlollx.songport.NotificationAsk.onUse()
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(if (job.wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
             .build()
@@ -450,7 +458,7 @@ object Scheduler {
     }
 
     /** All the queued work of a sync that is gone: its schedule, a run waiting for the network, a manual run still queued. */
-    internal fun cancelQueued(ctx: Context, jobId: String) {
+    internal fun cancelQueued(ctx: Context, jobId: String): Unit = synchronized(lock) {
         val wm = WorkManager.getInstance(ctx)
         wm.cancelUniqueWork(name(jobId))
         wm.cancelUniqueWork("run-$jobId")
@@ -464,7 +472,8 @@ object Scheduler {
         RadioPlan.refresh(ctx, start = false)
     }
 
-    fun applyAll(ctx: Context) {
+    /** [atStart]: at the start of the process, where nobody used anything yet, so the notification permission is not asked for. */
+    fun applyAll(ctx: Context, atStart: Boolean = false) {
         val store = Store.get(ctx)
         // Work of syncs deleted meanwhile (an old install, a crash between the save and the cancel): it would only log "no longer in the list".
         runCatching {
@@ -475,11 +484,12 @@ object Scheduler {
                 Diagnostics.log(ctx, "sync", "cancelled queued work of ${it.take(8)}: no longer in the list")
             }
         }
-        store.data.jobs.forEach { applyWork(ctx, it) }
+        // Each sync as it is stored when its turn comes: it may have been changed or deleted since the first.
+        store.data.jobs.map { it.id }.forEach { id -> synchronized(lock) { store.job(id)?.let { applyWork(ctx, it, ask = !atStart) } } }
         applyBackup(ctx)
-        applyUnplayable(ctx)
+        applyUnplayable(ctx, ask = !atStart)
         applyUpdateCheck(ctx)
-        applyArtistAlerts(ctx)
+        applyArtistAlerts(ctx, ask = !atStart)
         applyKeepAlive(ctx)
         // At every start of the process, in the background too: the radio's alarm armed, no listening started from here.
         RadioPlan.refresh(ctx, start = false)
