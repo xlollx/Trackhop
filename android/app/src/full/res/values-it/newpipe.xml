@@ -22,4 +22,5 @@
     <string name="newpipe_error_damaged">Questo backup è danneggiato o incompleto. Esportalo di nuovo da NewPipe.</string>
     <string name="newpipe_error_large">Questo backup è troppo grande per questo dispositivo.</string>
     <string name="newpipe_error_version">Trackhop non conosce ancora questa versione del backup di NewPipe, quindi non ha creato nessun file.</string>
+    <string name="newpipe_keep">Conserva il tuo backup. Se qualcosa non è come ti aspettavi, importalo di nuovo e NewPipe torna com’era.</string>
 </resources>

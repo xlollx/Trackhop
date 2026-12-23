@@ -22,4 +22,5 @@
     <string name="newpipe_error_damaged">이 백업은 손상되었거나 잘렸습니다. NewPipe에서 다시 내보내세요.</string>
     <string name="newpipe_error_large">이 백업은 이 기기에서 처리하기에 너무 큽니다.</string>
     <string name="newpipe_error_version">Trackhop이 아직 모르는 버전의 NewPipe 백업이라 파일을 만들지 않았습니다.</string>
+    <string name="newpipe_keep">원본 백업은 보관하세요. 예상과 다른 점이 있으면 다시 가져오세요. NewPipe가 이전 상태로 돌아갑니다.</string>
 </resources>

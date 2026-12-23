@@ -22,4 +22,5 @@
     <string name="newpipe_error_damaged">Ta kopia jest uszkodzona lub niepełna. Wyeksportuj ją z NewPipe jeszcze raz.</string>
     <string name="newpipe_error_large">Ta kopia jest zbyt duża dla tego urządzenia.</string>
     <string name="newpipe_error_version">Trackhop nie zna jeszcze tej wersji kopii NewPipe, więc nie utworzył pliku.</string>
+    <string name="newpipe_keep">Zachowaj własną kopię zapasową. Jeśli coś będzie nie tak, zaimportuj ją jeszcze raz, a NewPipe wróci do poprzedniego stanu.</string>
 </resources>

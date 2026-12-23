@@ -596,15 +596,17 @@ internal class CliParity(private val c: CliCommands) {
         if (to.exists()) throw Cli.Failure(2, "${to.path} is already there: choose another name with --save-as")
         val s = c.service(p[1]).s("id")
         val lists = p.drop(2).map { c.playlist(s, it).s("id") }
-        val answer = api.rawFile("POST", "tools/newpipe?service=${enc(s)}" + lists.joinToString("") { "&playlist=${enc(it)}" }, from)
+        val answer = api.rawFile("POST", "tools/newpipe?service=${enc(s)}" + lists.joinToString("") { "&playlist=${enc(it)}" } + "&keep=true", from)
         val r = Json.parseToJsonElement(answer).jsonObject
-        val made = r["backup"].str()?.let { java.util.Base64.getDecoder().decode(it) }
+        // As a file of its own, not inside the answer: this program has little memory. From a server of before, inside.
+        val made = r["file"].str()?.let { api.bytes("GET", "tools/newpipe/$it") } ?: r["backup"].str()?.let { java.util.Base64.getDecoder().decode(it) }
         if (made != null) CliFiles.save(to.path, made)
-        if (c.asJson) return print(buildJsonObject { r.forEach { (k, v) -> if (k != "backup") put(k, v) }; if (made != null) put("saved", to.path) }).let { if (made == null) 1 else 0 }
+        if (c.asJson) return print(buildJsonObject { r.forEach { (k, v) -> if (k != "backup" && k != "file") put(k, v) }; if (made != null) put("saved", to.path) }).let { if (made == null) 1 else 0 }
         r.list("added").forEach { out.println("${it.s("name")}: ${it.n("songs")} songs") }
         r.list("leftOut").let { l -> if (l.isNotEmpty()) { out.println("Left out, not found on YouTube: ${l.size}"); l.forEach { out.println("  ${it.s("artist")} - ${it.s("title")}") } } }
         r["stopped"].str()?.let { out.println("YouTube stopped answering ($it): the songs not looked for yet are left out too.") }
         out.println(if (made == null) "None of these songs was found on YouTube: no file was made." else "Saved ${to.path}. In NewPipe: Import database, this file.")
+        if (made != null) out.println("Keep ${from.path}: if anything is not as you expected, import it again and NewPipe is as it was.")
         return if (made == null) 1 else 0
     }
 

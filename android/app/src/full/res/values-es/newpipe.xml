@@ -22,4 +22,5 @@
     <string name="newpipe_error_damaged">Esta copia está dañada o incompleta. Expórtala otra vez desde NewPipe.</string>
     <string name="newpipe_error_large">Esta copia es demasiado grande para este dispositivo.</string>
     <string name="newpipe_error_version">Trackhop aún no conoce esta versión de la copia de NewPipe, así que no creó ningún archivo.</string>
+    <string name="newpipe_keep">Conserva tu propia copia. Si algo no es como esperabas, impórtala otra vez y NewPipe volverá a estar como antes.</string>
 </resources>

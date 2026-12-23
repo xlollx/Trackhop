@@ -41,14 +41,22 @@ object NewPipeBackup {
     private const val DB = "newpipe.db"
     private const val YOUTUBE = 0L
     private val VERSIONS = 7..9
+    /** What is in the zip besides the database (its settings, a few kilobytes) at the most, and how many playlists are read. */
+    private const val MAX_OTHERS = 64L * 1024 * 1024
+    private const val MAX_ENTRIES = 1_000
+    private const val MAX_LISTS = 10_000
     private val VIDEO = Regex("[A-Za-z0-9_-]{11}")
     private val WRITTEN = setOf("uid", "name", "is_thumbnail_permanent", "thumbnail_stream_id", "display_index")
 
     /** The playlists in the backup, by name, with how many entries each has; or [Refused]. */
-    fun playlists(backup: () -> InputStream): List<Added> {
+    fun playlists(backup: () -> InputStream): List<Added> = said {
         val db = read(backup)
-        val counts = db.rows(table(db, "playlist_stream_join")).groupingBy { it["playlist_id"] as? Long }.eachCount()
-        return db.rows(table(db, "playlists")).map { Added(it["name"] as? String ?: "", counts[it["uid"] as? Long] ?: 0) }
+        val names = LinkedHashMap<Long, String>(); val counts = HashMap<Long, Int>()
+        db.each(table(db, "playlists"), listOf("uid", "name")) { (uid, name) ->
+            if (uid is Long) names[uid] = named(name, names.size)
+        }
+        db.each(table(db, "playlist_stream_join"), listOf("playlist_id")) { (id) -> if (id is Long && id in names) counts[id] = (counts[id] ?: 0) + 1 }
+        names.map { (uid, name) -> Added(name, counts[uid] ?: 0) }
     }
 
     /**
@@ -56,63 +64,86 @@ object NewPipeBackup {
      * playlist: one whose name is taken gets a number, an empty one is left out. Nothing goes to [out]
      * before the backup is read and understood.
      */
-    fun add(backup: () -> InputStream, lists: List<Entry>, out: OutputStream): List<Added> {
+    fun add(backup: () -> InputStream, lists: List<Entry>, out: OutputStream): List<Added> = said {
         val db = read(backup)
         val added = write(db, lists)
         ZipInputStream(backup().buffered()).use { zip ->
-            val to = ZipOutputStream(out)
+            val to = ZipOutputStream(out); val others = longArrayOf(0)
             while (true) {
                 val e = zip.nextEntry ?: break
                 to.putNextEntry(ZipEntry(e.name).also { n -> if (e.time >= 0) n.time = e.time })
-                if (e.name == DB) db.writeTo(to) else zip.copyTo(to)
+                if (e.name == DB) db.writeTo(to) else others[0] = through(zip, others[0], to)
                 to.closeEntry()
             }
             to.finish(); to.flush()
         }
-        return added
+        added
     }
 
+    /** Reads the rest of the zip's entry, [to] somewhere or nowhere: [before] and it together no more than [MAX_OTHERS]. */
+    private fun through(zip: InputStream, before: Long, to: OutputStream? = null): Long {
+        val b = ByteArray(64 * 1024); var all = before
+        while (true) {
+            val n = zip.read(b); if (n < 0) return all
+            all += n
+            if (all > MAX_OTHERS) throw SqliteFile.TooLarge()
+            to?.write(b, 0, n)
+        }
+    }
+
+    /** Runs [block]; what goes wrong with the backup itself becomes a [Refused] that says it. */
+    private inline fun <T> said(block: () -> T): T = try { block() } catch (e: java.util.zip.ZipException) {
+        throw Refused("newpipe_error_damaged", "the zip is damaged: ${e.message}")
+    } catch (e: java.io.EOFException) {
+        throw Refused("newpipe_error_damaged", "the zip is cut short")
+    } catch (e: SqliteFile.Damaged) {
+        throw Refused("newpipe_error_damaged", "the database is damaged: ${e.message}")
+    } catch (e: SqliteFile.TooLarge) {
+        throw Refused("newpipe_error_large", "not enough memory for this backup")
+    } catch (e: SqliteFile.Unsupported) {
+        throw Refused("newpipe_error_version", "the database is not one Trackhop writes: ${e.message}")
+    } catch (e: OutOfMemoryError) {
+        throw Refused("newpipe_error_large", "not enough memory for this backup")
+    }
+
+    /** A playlist's name, to be kept beside [others]. */
+    private fun named(name: Any?, others: Int): String = (name as? String ?: "").also {
+        if (others == MAX_LISTS) throw SqliteFile.TooLarge()
+        SqliteFile.room(2L * it.length)
+    }
+
+    /** [Refused] when there is no memory for [bytes] more: for what is made of a backup outside of here. */
+    fun room(bytes: Long) = said { SqliteFile.room(bytes) }
+
     private fun read(backup: () -> InputStream): SqliteFile {
-        var db: SqliteFile? = null
-        try {
-            ZipInputStream(backup().buffered()).use { zip ->
-                while (true) {
-                    val e = zip.nextEntry ?: break
-                    if (e.name == DB) {
-                        if (db != null) throw Refused("newpipe_error_not_backup", "two databases in the zip")
-                        // The database ends with its entry; the zip goes on.
-                        db = SqliteFile.open(object : FilterInputStream(zip) { override fun close() = Unit })
-                    } else if (e.name.startsWith("$DB-")) throw Refused("newpipe_error_not_backup", "the database was still in use")
+        var db: SqliteFile? = null; var others = 0L; var entries = 0
+        ZipInputStream(backup().buffered()).use { zip ->
+            while (true) {
+                val e = zip.nextEntry ?: break
+                if (++entries > MAX_ENTRIES || e.name.startsWith("$DB-")) throw Refused("newpipe_error_not_backup", if (entries > MAX_ENTRIES) "too many files in the zip" else "the database was still in use")
+                if (e.name == DB) {
+                    if (db != null) throw Refused("newpipe_error_not_backup", "two databases in the zip")
+                    // The database ends with its entry; the zip goes on.
+                    db = SqliteFile.open(object : FilterInputStream(zip) { override fun close() = Unit })
                 }
+                others = through(zip, others)
             }
-        } catch (e: java.util.zip.ZipException) {
-            throw Refused("newpipe_error_damaged", "the zip is damaged: ${e.message}")
-        } catch (e: java.io.EOFException) {
-            throw Refused("newpipe_error_damaged", "the zip is cut short")
-        } catch (e: SqliteFile.Damaged) {
-            throw damaged(e)
-        } catch (e: SqliteFile.Unsupported) {
-            throw unknown(e)
-        } catch (e: OutOfMemoryError) {
-            throw noRoom()
         }
         val found = db ?: throw Refused("newpipe_error_not_backup", "no $DB in it")
         if (found.userVersion !in VERSIONS) throw Refused("newpipe_error_version", "database version ${found.userVersion}")
         return found
     }
 
-    private fun damaged(e: Exception) = Refused("newpipe_error_damaged", "the database is damaged: ${e.message}")
-    private fun unknown(e: Exception) = Refused(if (e is SqliteFile.TooLarge) "newpipe_error_large" else "newpipe_error_version", "the database is not one Trackhop writes: ${e.message}")
-    private fun noRoom() = Refused("newpipe_error_large", "not enough memory for this database")
+    private fun table(db: SqliteFile, name: String): SqliteFile.Table = db.table(name) ?: throw Refused("newpipe_error_version", "no table $name")
 
-    private fun table(db: SqliteFile, name: String): SqliteFile.Table = try {
-        db.table(name) ?: throw Refused("newpipe_error_version", "no table $name")
-    } catch (e: SqliteFile.Damaged) { throw damaged(e) } catch (e: SqliteFile.Unsupported) { throw unknown(e) }
-
-    private fun write(db: SqliteFile, lists: List<Entry>): List<Added> = try {
+    private fun write(db: SqliteFile, lists: List<Entry>): List<Added> {
         val streams = table(db, "streams"); val playlists = table(db, "playlists"); val join = table(db, "playlist_stream_join")
-        val known = db.rows(streams).filter { it["service_id"] == YOUTUBE }.associateTo(HashMap()) { it["url"] as? String to it["uid"] as Long }
-        val names = db.rows(playlists).mapNotNullTo(HashSet()) { it["name"] as? String }
+        // Only the videos and the names asked about are kept of what may be years of watching.
+        val wanted = lists.flatMapTo(HashSet()) { l -> l.songs.map { url(it) } }
+        val known = HashMap<String, Long>()
+        db.each(streams, listOf("service_id", "url", "uid")) { (service, url, uid) -> if (service == YOUTUBE && url is String && url in wanted && uid is Long) known[url] = uid }
+        val names = HashSet<String>()
+        db.each(playlists, listOf("name")) { (name) -> names += named(name, names.size) }
         val firstStream = db.nextRow(streams); val firstList = db.nextRow(playlists)
         val newStreams = ArrayList<Map<String, Any?>>(); val newLists = ArrayList<Map<String, Any?>>(); val entries = ArrayList<Map<String, Any?>>()
         val added = ArrayList<Added>()
@@ -120,7 +151,7 @@ object NewPipeBackup {
             val songs = list.songs.filter { VIDEO.matches(it.id) }
             if (songs.isEmpty()) continue
             val ids = songs.map { s ->
-                val url = "https://www.youtube.com/watch?v=${s.id}"
+                val url = url(s)
                 known.getOrPut(url) {
                     newStreams += mapOf(
                         "service_id" to YOUTUBE, "url" to url, "title" to s.title, "stream_type" to "VIDEO_STREAM", "duration" to s.durationMs / 1000,
@@ -144,8 +175,10 @@ object NewPipeBackup {
             db.insert(playlists, firstList, newLists)
             db.insert(join, db.nextRow(join), entries)
         }
-        added
-    } catch (e: SqliteFile.Damaged) { throw damaged(e) } catch (e: SqliteFile.Unsupported) { throw unknown(e) } catch (e: OutOfMemoryError) { throw noRoom() }
+        return added
+    }
+
+    private fun url(s: Song) = "https://www.youtube.com/watch?v=${s.id}"
 
     // ------------------------------------------------------------------ songs on YouTube
 
@@ -194,8 +227,8 @@ object NewPipeBackup {
         env: Env, source: MusicProvider, playlists: List<Playlist>, backup: () -> InputStream, out: OutputStream,
         search: MusicProvider? = searcher(env), progress: (String, Int, Int) -> Unit = { _, _, _ -> },
     ): Outcome {
-        // The backup first: a file that is not one costs no search.
-        read(backup)
+        // The backup first: a file that is not one, or one there is no room to write again, costs no search.
+        said { SqliteFile.room(2 * read(backup).bytes) }
         var stopped: String? = null
         val left = LinkedHashMap<String, List<Track>>()
         val lists = playlists.map { p ->

@@ -22,4 +22,5 @@
     <string name="newpipe_error_damaged">此备份已损坏或不完整。请从 NewPipe 重新导出。</string>
     <string name="newpipe_error_large">此备份对这台设备来说太大。</string>
     <string name="newpipe_error_version">Trackhop 尚不支持此版本的 NewPipe 备份，因此没有生成文件。</string>
+    <string name="newpipe_keep">请保留你自己的备份。如果有任何地方不符合预期，重新导入它，NewPipe 就会恢复原样。</string>
 </resources>

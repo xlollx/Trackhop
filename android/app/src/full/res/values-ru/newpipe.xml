@@ -22,4 +22,5 @@
     <string name="newpipe_error_damaged">Этот бэкап повреждён или обрезан. Экспортируйте его из NewPipe ещё раз.</string>
     <string name="newpipe_error_large">Этот бэкап слишком велик для этого устройства.</string>
     <string name="newpipe_error_version">Trackhop пока не знает эту версию бэкапа NewPipe, поэтому файл не создан.</string>
+    <string name="newpipe_keep">Сохраните свой собственный бэкап. Если что-то окажется не так, импортируйте его снова, и NewPipe станет таким, как был.</string>
 </resources>

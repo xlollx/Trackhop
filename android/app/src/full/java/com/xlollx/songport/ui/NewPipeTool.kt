@@ -100,7 +100,7 @@ internal object NewPipeTool {
         LaunchedEffect(finished) {
             val r = finished ?: return@LaunchedEffect
             k.run.finished.value = null
-            r.onSuccess { k.done = it }.onFailure { e -> scope.launch { snackbar.showSnackbar(reason(ctx, e)) } }
+            r.onSuccess { k.done = it }.onFailure { e -> withContext(Dispatchers.IO) { k.file(ctx).delete() }; scope.launch { snackbar.showSnackbar(reason(ctx, e)) } }
         }
         LaunchedEffect(source.id) {
             lists = try { withContext(Dispatchers.IO) { source.playlists(ctx.env) } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
@@ -131,6 +131,9 @@ internal object NewPipeTool {
         val muted = MaterialTheme.colorScheme.onSurfaceVariant
         Text(stringResource(R.string.newpipe_intro), style = MaterialTheme.typography.bodyMedium, color = muted)
         Text(stringResource(R.string.newpipe_steps), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.newpipe_keep), style = MaterialTheme.typography.bodyMedium)
+        // A file made and never saved (the app was closed): it says what a person watched, and does not stay.
+        LaunchedEffect(Unit) { if (k.done == null && !k.run.running.value && k.run.finished.value == null) withContext(Dispatchers.IO) { k.file(ctx).delete() } }
 
         k.done?.let { d ->
             PageCard {

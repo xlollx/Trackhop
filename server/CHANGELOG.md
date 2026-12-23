@@ -5,6 +5,12 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.6.0
+
+- **Songs from a text** (Tools): paste a discussion, a chat or an article (or share it to the app) and Trackhop lists the songs named in it, to go through and keep as a File playlist. Read on your device or server; your own AI is asked only when you tick it, for that one text, and the page says what it gets. API `POST /tools/songs` and `POST /files/songs`, command line `trackhop songs`.
+- **Your own files in a Spotify playlist** (local files): a sync can look for those songs on the other service too, by title, artist and album. Off until you turn it on in the sync's options (**Your own files too**, API `ownFiles`, command line `--own-files`); the syncs you have go on as they were, and say it once. The files are never sent, changed or removed, and no song leaves the other side because a file is gone.
+- **Playlists for NewPipe** (Tools): playlists of any service added to a copy of your own NewPipe backup, which NewPipe then imports. Everything else in the backup stays as it was; keep the original. Command line `trackhop newpipe`. Not in the Microsoft Store's package.
+
 ## 2.5.0
 
 - **Multi syncs are quicker**: once the multi sync's list is ready, its targets run together, at most three at a time and never two on one service, so a slow service no longer keeps the others waiting. The same on the phone, on Desktop and in Docker.

@@ -32,10 +32,11 @@ internal object NewPipeWeb {
     private val made = ConcurrentHashMap<String, Made>()
 
     private fun forgetOld() { made.values.removeIf { System.currentTimeMillis() - it.at > KEEP_MS } }
-    fun keep(owner: String, bytes: ByteArray): String {
+    @Synchronized fun keep(owner: String, bytes: ByteArray): String {
         forgetOld()
-        // One per person: a second export takes the first one's place.
+        // One per person: a second export takes the first one's place. All together an eighth of the memory: the oldest go first.
         made.values.removeIf { it.owner == owner }
+        while (made.isNotEmpty() && made.values.sumOf { it.bytes.size.toLong() } + bytes.size > Runtime.getRuntime().maxMemory() / 8) made.values.remove(made.values.minBy { it.at })
         return java.util.UUID.randomUUID().toString().also { made[it] = Made(owner, bytes) }
     }
     fun get(id: String?, owner: String): ByteArray? { forgetOld(); return id?.let { made[it] }?.takeIf { it.owner == owner }?.bytes }
@@ -55,7 +56,7 @@ internal fun Web.newPipePage(r: Web.Req) {
     val sources = newPipeSources()
     val source = (r.form["service"] ?: r.query["service"])?.let { id -> sources.firstOrNull { it.id == id } }
     val body = StringBuilder(notice(r))
-    body.append("""<p class="muted">${h(env.text("newpipe_intro"))}</p><p>${h(env.text("newpipe_steps")).replace("\n", "<br>")}</p>""")
+    body.append("""<p class="muted">${h(env.text("newpipe_intro"))}</p><p>${h(env.text("newpipe_steps")).replace("\n", "<br>")}</p><p>${h(env.text("newpipe_keep"))}</p>""")
     if (source == null) {
         val opts = sources.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
         body.append("""<form method="get" action="$page" class="card"><label for="ns">From</label><select id="ns" name="service">$opts</select><p><button>Next</button></p></form>""")
@@ -70,6 +71,7 @@ internal fun Web.newPipePage(r: Web.Req) {
         runCatching { NewPipeBackup.playlists { ByteArrayInputStream(backup) } }.onFailure { return redirect(r.ex, "$back&err=${q(newPipeError(it))}") }
         val task = Tasks.start(title, back, { env.log("newpipe", it) }, env.owner, env.marks) { t ->
             val out = ByteArrayOutputStream()
+            NewPipeBackup.room(4L * backup.size)
             val o = NewPipeBackup.export(env, source, chosen, { ByteArrayInputStream(backup) }, out) { name, n, all -> t.progress = env.text("newpipe_progress", name, n, all) }
             newPipeResult(o, if (o.added.isEmpty()) null else NewPipeWeb.keep(env.owner, out.toByteArray()), back)
         }
@@ -91,16 +93,24 @@ private fun Web.newPipeResult(o: NewPipeBackup.Outcome, file: String?, back: Str
     o.stopped?.let { sb.append("""<p class="err">${h(env.text("newpipe_stopped", it))}</p>""") }
     val left = o.left.values.flatten()
     if (left.isNotEmpty()) sb.append("""<details><summary>${h(env.text("newpipe_left", left.size))}</summary><ul>${left.joinToString("") { "<li>${h(it.toString())}</li>" }}</ul></details>""")
-    if (file != null) sb.append("""<p><a class="button" href="${NewPipeWeb.PAGE}?get=${q(file)}">${h(env.text("newpipe_save"))}</a></p>""")
+    if (file != null) sb.append("""<p><a class="button" href="${NewPipeWeb.PAGE}?get=${q(file)}">${h(env.text("newpipe_save"))}</a></p><p class="muted">${h(env.text("newpipe_keep"))}</p>""")
     return sb.append("""<p><a href="${h(back)}">${h(env.text("nav_back"))}</a></p></div>""").toString()
 }
 
 /** The largest backup the API takes, as the page. */
 private const val MAX_BACKUP = 20_000_000
 
-/** POST /tools/newpipe?service=…&playlists=…: the backup as the body; the answer has the new one, in base64. */
+/**
+ * POST /tools/newpipe?service=…&playlist=…: the backup as the body; the answer has the new one, in base64,
+ * or with keep=true the name it is kept under for an hour: GET /tools/newpipe/{file}.
+ */
 internal fun Web.apiNewPipe(ex: HttpExchange, method: String, rest: List<String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
-    if (method != "POST" || rest != listOf("tools", "newpipe") || !NewPipeWeb.here) return false
+    if (rest.take(2) != listOf("tools", "newpipe") || !NewPipeWeb.here) return false
+    if (method == "GET" && rest.size == 3) {
+        val bytes = NewPipeWeb.get(rest[2], env.owner) ?: return true.also { error(404, "No such file, or no longer kept (an hour, and one at a time): make it again.") }
+        return true.also { sendBytes(ex, 200, bytes, "application/zip") }
+    }
+    if (method != "POST" || rest.size != 2) return false
     val query = parsePairs(ex.requestURI.rawQuery ?: "")
     val ask = query.firstOrNull { it.first == "service" }?.second.orEmpty()
     val source = newPipeSources().firstOrNull { it.id == ask } ?: return true.also { error(404, "No connected service \"$ask\": see GET /api/v1/services.") }
@@ -114,13 +124,16 @@ internal fun Web.apiNewPipe(ex: HttpExchange, method: String, rest: List<String>
             ?: return true.also { error(404, "No playlist \"$n\" there, or more than one of that name: use its id.") }
     }.distinctBy { it.id }
     val out = ByteArrayOutputStream()
-    val o = runCatching { runBlocking { NewPipeBackup.export(env, source, chosen, { ByteArrayInputStream(backup) }, out) } }
+    val keep = query.any { it.first == "keep" && it.second == "true" }
+    // In base64 inside JSON the file is held several times over.
+    val o = runCatching { NewPipeBackup.room((if (keep) 4L else 12L) * backup.size); runBlocking { NewPipeBackup.export(env, source, chosen, { ByteArrayInputStream(backup) }, out) } }
         .getOrElse { return true.also { _ -> error(if (it is NewPipeBackup.Refused) 400 else 502, newPipeError(it)) } }
     json(200, buildJsonObject {
         put("added", JsonArray(o.added.map { buildJsonObject { put("name", it.name); put("songs", it.songs) } }))
         put("leftOut", JsonArray(o.left.flatMap { (list, songs) -> songs.map { t -> buildJsonObject { put("playlist", list); put("artist", t.artistLine); put("title", t.title) } } }))
         o.stopped?.let { put("stopped", it) }
-        if (o.added.isNotEmpty()) put("backup", JsonPrimitive(java.util.Base64.getEncoder().encodeToString(out.toByteArray())))
+        if (o.added.isNotEmpty() && keep) put("file", NewPipeWeb.keep(env.owner, out.toByteArray()))
+        else if (o.added.isNotEmpty()) put("backup", JsonPrimitive(java.util.Base64.getEncoder().encodeToString(out.toByteArray())))
     })
     return true
 }

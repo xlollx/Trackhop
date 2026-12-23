@@ -22,4 +22,5 @@
     <string name="newpipe_error_damaged">Cette sauvegarde est endommagée ou incomplète. Exportez-la à nouveau depuis NewPipe.</string>
     <string name="newpipe_error_large">Cette sauvegarde est trop volumineuse pour cet appareil.</string>
     <string name="newpipe_error_version">Trackhop ne connaît pas encore cette version de la sauvegarde NewPipe : aucun fichier n’a été créé.</string>
+    <string name="newpipe_keep">Gardez votre propre sauvegarde. Si quelque chose ne va pas, importez-la à nouveau et NewPipe redevient comme avant.</string>
 </resources>

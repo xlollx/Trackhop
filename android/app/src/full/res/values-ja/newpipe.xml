@@ -22,4 +22,5 @@
     <string name="newpipe_error_damaged">このバックアップは壊れているか途中で切れています。NewPipeからもう一度エクスポートしてください。</string>
     <string name="newpipe_error_large">このバックアップはこのデバイスには大きすぎます。</string>
     <string name="newpipe_error_version">Trackhopはこのバージョンのバックアップにまだ対応していないため、ファイルを作成しませんでした。</string>
+    <string name="newpipe_keep">元のバックアップは残しておいてください。何か思ったとおりでなければ、それをもう一度インポートすればNewPipeは元に戻ります。</string>
 </resources>

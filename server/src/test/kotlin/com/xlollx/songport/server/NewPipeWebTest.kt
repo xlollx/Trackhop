@@ -107,12 +107,12 @@ class NewPipeWebTest {
         assertTrue("in the person's language", get("/tools").text().contains("Playlist per NewPipe"))
         assertTrue(get("/tools/newpipe").text().contains("Esporta database"))
         val page = get("/tools/newpipe?service=csv").text()
-        assertTrue(page, page.contains("""name="pl:In"""") && page.contains("nessun account YouTube"))
+        assertTrue(page, page.contains("""name="pl:In"""") && page.contains("nessun account YouTube") && page.contains("Conserva il tuo backup"))
         val task = form(before, "service" to "csv", "pl:In" to "on")
         assertTrue(task, task.startsWith("/tools/task/"))
         var done = ""
         for (i in 1..200) { done = get(task).text(); if (done.contains("newpipe?get=")) break; Thread.sleep(50) }
-        assertTrue(done, done.contains("In (2), brani: 1") && done.contains("Basement loop"))
+        assertTrue(done, done.contains("In (2), brani: 1") && done.contains("Basement loop") && done.contains("Conserva il tuo backup"))
         val link = Regex("""/tools/newpipe\?get=[0-9a-f-]+""").find(done)!!.value
         val file = get(link)
         assertEquals("application/zip", file.headers().firstValue("Content-Type").get())
@@ -127,6 +127,14 @@ class NewPipeWebTest {
         assertEquals(r.toString(), 200, code)
         check(Base64.getDecoder().decode(r["backup"]!!.jsonPrimitive.content))
         assertEquals("Basement loop", r["leftOut"]!!.jsonArray.single().jsonObject["title"]!!.jsonPrimitive.content)
+        // Kept for a call of its own instead: only the last one, and only by its name.
+        val kept = api("service=csv&playlist=In&keep=true", backup.readBytes()).second
+        assertFalse(kept.toString(), "backup" in kept)
+        fun file(name: String) = client.send(HttpRequest.newBuilder(URI("$base/api/v1/tools/newpipe/$name")).header("Authorization", "Bearer $token").GET().build(), HttpResponse.BodyHandlers.ofByteArray())
+        val name = kept["file"]!!.jsonPrimitive.content
+        check(file(name).body())
+        api("service=csv&playlist=In&keep=true", backup.readBytes())
+        assertEquals(404, file(name).statusCode())
         assertEquals(404, api("service=csv&playlist=Nope", backup.readBytes()).first)
         assertEquals(404, api("service=nope&playlist=In", backup.readBytes()).first)
         assertEquals(400, api("service=csv", backup.readBytes()).first)
@@ -143,7 +151,7 @@ class NewPipeWebTest {
         val before = backup.readBytes()
         val (code, said) = cli("newpipe", backup.path, "csv", "In")
         assertEquals(said, 0, code)
-        assertTrue(said, said.contains("In (2): 1 songs") && said.contains("Basement loop"))
+        assertTrue(said, said.contains("In (2): 1 songs") && said.contains("Basement loop") && said.contains("Keep ${backup.path}"))
         assertArrayEquals(before, backup.readBytes())
         val made = File(tmp.root, "NewPipeData-1-Trackhop.zip")
         check(made.readBytes())
@@ -157,7 +165,7 @@ class NewPipeWebTest {
         assertFalse(get("/tools").text().contains("NewPipe"))
         assertEquals(404, get("/tools/newpipe").statusCode())
         assertEquals(404, api("service=csv&playlist=In", backup.readBytes()).first)
-        assertTrue(ApiDocs.CALLS.none { it.path == "/tools/newpipe" })
+        assertTrue(ApiDocs.CALLS.none { it.path.startsWith("/tools/newpipe") })
     }
 
     /** The command line is a program of its own: it knows the store's package by where it is installed. */

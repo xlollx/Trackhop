@@ -3,6 +3,7 @@ package com.xlollx.songport.sync
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.BitSet
 
 /**
  * A small SQLite database file in memory, with the one thing Trackhop does to another app's backup
@@ -15,6 +16,9 @@ import java.io.OutputStream
  * their place; the root pages stay where the schema says. Every page of every other table, and the
  * schema, stay byte for byte. Anything of the format this does not handle is refused ([Unsupported])
  * before a byte changes. The tests check the result with SQLite itself.
+ *
+ * The file may be anybody's, and a server's process ends at the first lack of memory: whatever takes
+ * memory by the size of the file asks first whether there is that much ([room]).
  */
 internal class SqliteFile private constructor(private val pages: ArrayList<ByteArray>) {
 
@@ -29,9 +33,12 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
     private class Index(val root: Int, val columns: List<String>)
     private class Master(val type: String, val name: String, val table: String, val root: Int, val sql: String?)
 
-    /** [raw]: the cell as a leaf page holds it. [overflow]: the first page of the rest of a long one, or 0. */
-    private class Cell(val raw: ByteArray, val row: Long, val overflow: Int)
-    private class Tree(val cells: List<Cell>, val pages: List<Int>)
+    /** A cell as a leaf page holds it: [buf] from [from] to [to] (the page itself, not a copy). [overflow]: the first page of the rest of a long one, or 0; [length]: of its values, that rest too. */
+    private class Cell(val buf: ByteArray, val from: Int, val to: Int, val row: Long, val overflow: Int, val length: Int = 0) {
+        constructor(raw: ByteArray, row: Long, overflow: Int) : this(raw, 0, raw.size, row, overflow)
+        val size get() = to - from
+    }
+    private class Tree(val cells: ArrayList<Cell>, val pages: List<Int>)
 
     private val header get() = pages[0]
     private val size = header.u16(16).let { if (it == 1) 65536 else it }
@@ -42,8 +49,11 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
     /** PRAGMA user_version: the schema's version as the app counts it. */
     val userVersion: Int get() = header.u32(60)
 
+    /** What the file takes in memory. */
+    val bytes: Long get() = pages.size.toLong() * size
+
     private val master: List<Master> by lazy {
-        tree(1, table = true).cells.map { c ->
+        tree(1, table = true).cells.also { l -> room(3 * l.sumOf { it.length.toLong() }) }.map { c ->
             val v = record(payload(c, table = true))
             Master(v[0] as? String ?: "", v[1] as? String ?: "", v[2] as? String ?: "", (v[3] as? Long ?: 0).toInt(), v[4] as? String)
         }
@@ -66,20 +76,26 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
         return Table(m.name, m.root, columns, number, sql)
     }
 
-    /** Every row of [t], in the order of its numbers: column to value (Long, Double, String, ByteArray or null). */
-    fun rows(t: Table): List<Map<String, Any?>> = tree(t.root, table = true).cells.map { c ->
-        val v = record(payload(c, table = true))
-        t.columns.withIndex().associate { (i, name) -> name to if (name == t.rowNumber) c.row else v.getOrNull(i) }
+    /** Gives [row] each row of [t], in the order of their numbers: the values (Long, Double, String, ByteArray or null) of [columns] alone, in that order. */
+    fun each(t: Table, columns: List<String>, row: (List<Any?>) -> Unit) {
+        val at = columns.map { if (it == t.rowNumber) -1 else t.columns.indexOf(it).also { i -> if (i < 0) throw Unsupported("no column $it in ${t.name}") } }
+        val wanted = at.toSet()
+        walk(t.root, table = true) { c ->
+            val v = record(payload(c, table = true), wanted)
+            row(at.map { if (it < 0) c.row else v.getOrNull(it) })
+        }
     }
 
     // ------------------------------------------------------------------ writing
 
     /** The number the next row of [t] gets: past every number it ever had, as AUTOINCREMENT promises. */
     fun nextRow(t: Table): Long {
-        val last = tree(t.root, table = true).cells.lastOrNull()?.row ?: 0
-        val seq = table("sqlite_sequence")?.let { s -> rows(s).firstOrNull { it["name"] == t.name }?.get("seq") as? Long } ?: 0
-        return maxOf(last, seq) + 1
+        var seq = 0L
+        table("sqlite_sequence")?.let { s -> each(s, listOf("name", "seq")) { (name, n) -> if (name == t.name && n is Long) seq = n } }
+        return maxOf(last(t), seq) + 1
     }
+
+    private fun last(t: Table): Long { var n = 0L; walk(t.root, table = true) { n = it.row }; return n }
 
     /**
      * Adds [rows] to [t], numbered from [first] (past every row there), with their entries in each of
@@ -88,26 +104,33 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
     fun insert(t: Table, first: Long, rows: List<Map<String, Any?>>) {
         if (rows.isEmpty()) return
         val indexes = indexes(t)
-        val now = tree(t.root, table = true)
-        require(first > (now.cells.lastOrNull()?.row ?: 0)) { "a row's number is taken" }
+        require(first > last(t)) { "a row's number is taken" }
         for (r in rows) require(r.keys.all { it in t.columns }) { "no such column in ${t.name}: ${r.keys - t.columns.toSet()}" }
-        spare += now.pages
-        val added = rows.mapIndexed { i, r -> cell(encode(t.columns.map { if (it == t.rowNumber) null else r[it] }), first + i) }
-        write(t.root, now.cells + added, table = true)
-        for (ix in indexes) {
-            val old = tree(ix.root, table = false)
-            val keyed = old.cells.map { record(payload(it, table = false)) to it }
-            val fresh = rows.mapIndexed { i, r -> ix.columns.map { if (it == t.rowNumber) first + i else r[it] } + (first + i) }.sortedWith(ORDER)
-            spare += old.pages
-            val all = ArrayList<Cell>(keyed.size + fresh.size); var k = 0
-            for (f in fresh) {
-                while (k < keyed.size && ORDER.compare(keyed[k].first, f) < 0) all += keyed[k++].second
-                all += cell(encode(f), null)
-            }
-            while (k < keyed.size) all += keyed[k++].second
-            write(ix.root, all, table = false)
-        }
+        // One tree at a time: the cells of one are let go before the next one's are read.
+        addRows(t, first, rows)
+        for (ix in indexes) addEntries(ix, rows.mapIndexed { i, r -> ix.columns.map { if (it == t.rowNumber) first + i else r[it] } + (first + i) }.sortedWith(ORDER))
         if (Regex("""\bAUTOINCREMENT\b""", RegexOption.IGNORE_CASE).containsMatchIn(t.sql)) sequence(t.name, first + rows.size - 1)
+    }
+
+    private fun addRows(t: Table, first: Long, rows: List<Map<String, Any?>>) {
+        val now = tree(t.root, table = true)
+        spare += now.pages
+        rows.forEachIndexed { i, r -> now.cells += cell(encode(t.columns.map { if (it == t.rowNumber) null else r[it] }), first + i) }
+        write(t.root, now.cells, table = true)
+    }
+
+    /** [fresh], in order, among the entries of [ix]. */
+    private fun addEntries(ix: Index, fresh: List<List<Any?>>) {
+        val old = tree(ix.root, table = false)
+        spare += old.pages
+        val all = ArrayList<Cell>(old.cells.size + fresh.size); var k = 0
+        for (c in old.cells) {
+            val here = if (k < fresh.size) record(payload(c, table = false)) else null
+            while (k < fresh.size && ORDER.compare(here!!, fresh[k]) >= 0) all += cell(encode(fresh[k++]), null)
+            all += c
+        }
+        while (k < fresh.size) all += cell(encode(fresh[k++]), null)
+        write(ix.root, all, table = false)
     }
 
     /** What sqlite_sequence says of [name]: the highest number ever given. */
@@ -162,12 +185,17 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
 
     private fun page(n: Int): ByteArray = pages.getOrNull(n - 1) ?: throw Damaged("page $n is not there")
 
-    private fun tree(root: Int, table: Boolean): Tree {
-        val cells = ArrayList<Cell>(); val used = ArrayList<Int>(); val seen = HashSet<Int>()
-        fun walk(n: Int, depth: Int) {
-            if (depth > 30 || !seen.add(n)) throw Damaged("a tree goes in circles")
-            if (n != root) used += n
+    /**
+     * Goes through the tree at [root] in its order: [visit] gets each page's number, [cell] each cell.
+     * No two cells share a byte in a sound file: more in them than the file holds is a small file made
+     * to read as a huge one (thousands of cells at one place).
+     */
+    private fun walk(root: Int, table: Boolean, visit: (Int) -> Unit = {}, cell: (Cell) -> Unit) {
+        val seen = BitSet(); var all = 0L
+        fun go(n: Int, depth: Int) {
             val p = page(n); val h = if (n == 1) 100 else 0
+            if (depth > 30 || seen.get(n)) throw Damaged("a tree goes in circles")
+            seen.set(n); visit(n)
             val type = p[h].toInt()
             val leaf = type == (if (table) 0x0D else 0x0A)
             if (!leaf && type != (if (table) 0x05 else 0x02)) throw Damaged("page $n is of another kind")
@@ -175,13 +203,25 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
             if (pointers + 2 * count > size) throw Damaged("page $n")
             for (i in 0 until count) {
                 var at = p.u16(pointers + 2 * i)
-                if (!leaf) { walk(p.u32(at), depth + 1); at += 4; if (table) continue }
-                cells += read(p, at, table)
+                if (!leaf) { go(p.u32(at), depth + 1); at += 4; if (table) continue }
+                val c = read(p, at, table)
+                all += c.length
+                if (all > bytes) throw Damaged("cells over each other")
+                cell(c)
             }
-            if (!leaf) walk(p.u32(h + 8), depth + 1)
+            if (!leaf) go(p.u32(h + 8), depth + 1)
         }
-        try { walk(root, 0) } catch (e: IndexOutOfBoundsException) { throw Damaged("a page is cut") }
-        return Tree(cells, used)
+        try { go(root, 0) } catch (e: IndexOutOfBoundsException) { throw Damaged("a page is cut") }
+    }
+
+    /** The whole tree at [root], to be laid out again: refused when there is no room for its cells and for its new pages. */
+    private fun tree(root: Int, table: Boolean): Tree {
+        var count = 0L; var used = 0L
+        walk(root, table, { used++ }) { count++ }
+        room(count * CELL + used * (size + 64L))
+        val cells = ArrayList<Cell>(count.toInt()); val pages = ArrayList<Int>(used.toInt())
+        walk(root, table, { if (it != root) pages += it }) { cells += it }
+        return Tree(cells, pages)
     }
 
     private fun read(p: ByteArray, at: Int, table: Boolean): Cell {
@@ -191,7 +231,7 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
         val local = local(length.toInt(), table)
         val end = b + local + if (local < length) 4 else 0
         if (end > p.size) throw Damaged("a cell runs over its page")
-        return Cell(p.copyOfRange(at, end), row, if (local < length) p.u32(b + local) else 0)
+        return Cell(p, at, end, row, if (local < length) p.u32(b + local) else 0, length.toInt())
     }
 
     /** How many of a cell's [length] bytes stay on its page. */
@@ -204,10 +244,11 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
     }
 
     private fun payload(c: Cell, table: Boolean): ByteArray {
-        val (length, a) = varint(c.raw, 0)
-        val from = if (table) varint(c.raw, a).second else a
+        val (length, a) = varint(c.buf, c.from)
+        val from = if (table) varint(c.buf, a).second else a
+        if (length > size) room(2 * length)
         val out = ByteArrayOutputStream(length.toInt())
-        out.write(c.raw, from, c.raw.size - from - if (c.overflow != 0) 4 else 0)
+        out.write(c.buf, from, c.to - from - if (c.overflow != 0) 4 else 0)
         var next = c.overflow
         while (out.size() < length) {
             val p = page(next)
@@ -217,7 +258,8 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
         return out.toByteArray()
     }
 
-    private fun record(b: ByteArray): List<Any?> = try {
+    /** The values of a row or of an index's entry; with [only], those at these places and null for the others. */
+    private fun record(b: ByteArray, only: Set<Int>? = null): List<Any?> = try {
         var (end, at) = varint(b, 0)
         var data = end.toInt()
         val out = ArrayList<Any?>()
@@ -234,8 +276,10 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
                 9 -> 1L
                 10, 11 -> throw Damaged("a value's kind")
                 else -> {
+                    if (type < 12 || (type - 12) / 2 > b.size - data) throw Damaged("a value's length")
                     val n = ((type - 12) / 2).toInt(); val from = data; data += n
-                    if (type % 2 == 1L) String(b, from, n, Charsets.UTF_8) else b.copyOfRange(from, from + n)
+                    if (only != null && out.size !in only) null
+                    else if (type % 2 == 1L) String(b, from, n, Charsets.UTF_8) else b.copyOfRange(from, from + n)
                 }
             }
         }
@@ -297,7 +341,7 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
     private fun divider(c: Cell, table: Boolean): Cell = if (table) Cell(ByteArrayOutputStream().apply { varint(c.row) }.toByteArray(), c.row, 0) else c
 
     /** What a cell takes on a page with its pointer: at least four bytes on a leaf, the page before it on the levels above. */
-    private fun room(c: Cell, leaf: Boolean = true) = 2 + if (leaf) maxOf(4, c.raw.size) else c.raw.size + 4
+    private fun room(c: Cell, leaf: Boolean = true) = 2 + if (leaf) maxOf(4, c.size) else c.size + 4
 
     /** Lays the tree at [root] out from [cells], in their order, on the root page and on pages taken for it. */
     private fun write(root: Int, cells: List<Cell>, table: Boolean) {
@@ -340,7 +384,7 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
             end -= room(c, left == null) - 2
             p.put16(head + 2 * i, end)
             if (left != null) { p.put32(end, left[i]); point(left[i], CHILD, n) }
-            c.raw.copyInto(p, end + if (left == null) 0 else 4)
+            c.buf.copyInto(p, end + if (left == null) 0 else 4, c.from, c.to)
             if (c.overflow != 0) point(c.overflow, OVERFLOW_FIRST, n)
         }
         check(head + 2 * cells.size <= end) { "a page is too full" }
@@ -371,6 +415,22 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
     companion object {
         /** The largest file read or written: a backup of years is a few dozen megabytes. */
         const val MAX = 256L * 1024 * 1024
+        /** What a cell takes in memory while its tree is laid out again: the object and its places in the lists. */
+        private const val CELL = 72L
+
+        /**
+         * Refuses ([TooLarge]) what would take [bytes] of memory where there is not that much, with a sixth
+         * of it left for the rest of the program. Only a check: nothing is kept aside.
+         */
+        fun room(bytes: Long) {
+            val rt = Runtime.getRuntime()
+            fun enough() = rt.maxMemory() - rt.totalMemory() + rt.freeMemory() - bytes > maxOf(rt.maxMemory() / 6, 8L * 1024 * 1024)
+            if (enough()) return
+            // What is no longer used counts as taken until it is collected.
+            System.gc()
+            if (!enough()) throw TooLarge()
+        }
+
         private const val FREE = 2
         private const val OVERFLOW_FIRST = 3
         private const val OVERFLOW_NEXT = 4
@@ -389,18 +449,20 @@ internal class SqliteFile private constructor(private val pages: ArrayList<ByteA
             if (b.u16(18) != 0x0101 && b.u16(18) != 0x0202) throw Unsupported("a newer file format")
             if (b[20].toInt() != 0) throw Unsupported("reserved space on the pages")
             if (b.u32(56) != 1) throw Unsupported("texts not in UTF-8")
+            // The count in the header holds only when the last writer kept it (its two change counters agree).
+            val count = b.u32(28).takeIf { it > 0 && b.u32(24) == b.u32(92) }
+            if (count != null) { if (count.toLong() * size > MAX) throw TooLarge(); room(count.toLong() * (size + 24)) }
             val pages = ArrayList<ByteArray>()
             pages += b.copyOf(size).also { if (fill(from, it, 512) < size) throw Damaged("the file is cut short") }
-            while (true) {
+            while (pages.size != count) {
+                // No count to go by: asked again every megabyte or so.
+                if (count == null && pages.size % (1024 * 1024 / size) == 0) room(1024L * 1024 + pages.size * 24L)
                 val p = ByteArray(size)
                 if (fill(from, p, 0) < size) break
                 if ((pages.size + 1L) * size > MAX) throw TooLarge()
                 pages += p
             }
-            // The count in the header holds only when the last writer kept it (its two change counters agree).
-            val count = b.u32(28).takeIf { it > 0 && b.u32(24) == b.u32(92) } ?: pages.size
-            if (count > pages.size) throw Damaged("the file is cut short")
-            while (pages.size > count) pages.removeAt(pages.size - 1)
+            if (count != null && count > pages.size) throw Damaged("the file is cut short")
             return SqliteFile(pages)
         }
 

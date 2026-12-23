@@ -22,4 +22,5 @@
     <string name="newpipe_error_damaged">Bu yedek bozuk veya yarım. NewPipe’tan yeniden dışa aktarın.</string>
     <string name="newpipe_error_large">Bu yedek bu cihaz için çok büyük.</string>
     <string name="newpipe_error_version">Trackhop NewPipe yedeğinin bu sürümünü henüz tanımıyor, bu yüzden dosya oluşturmadı.</string>
+    <string name="newpipe_keep">Kendi yedeğinizi saklayın. Bir şey beklediğiniz gibi değilse onu yeniden içe aktarın, NewPipe eski haline döner.</string>
 </resources>

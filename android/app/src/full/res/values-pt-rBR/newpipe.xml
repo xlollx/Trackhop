@@ -22,4 +22,5 @@
     <string name="newpipe_error_damaged">Este backup está danificado ou incompleto. Exporte-o de novo do NewPipe.</string>
     <string name="newpipe_error_large">Este backup é grande demais para este dispositivo.</string>
     <string name="newpipe_error_version">O Trackhop ainda não conhece esta versão do backup do NewPipe e não criou nenhum arquivo.</string>
+    <string name="newpipe_keep">Guarde o seu próprio backup. Se algo não ficar como esperado, importe-o de novo e o NewPipe volta a ser como era.</string>
 </resources>
