@@ -50,7 +50,7 @@ jobs:
             {"label": "play · API 34", "name": "play-api34-shard0of1", "on34": "play", "on30": "", "shards": 1, "shard": 0,
              "classes34": "FlavorFlowTest,ShareIntentFlowTest,SyncsBarFlowTest,FirstSheetFlowTest,KeyStepsFlowTest,EditorKeyFlowTest,PlayOfficialNoticeFlowTest,FirstRunPlayFlowTest"},
             {"label": "full · API 30", "name": "full-api30-shard0of1", "on34": "", "on30": "full", "shards": 1, "shard": 0,
-             "classes30": "ChromeFlowTest,SettingsFlowTest,SyncNotificationFlowTest,ShareIntentFlowTest,OnboardingFlowTest,SyncJobFlowTest,AccessibilityFlowTest,BackupFlowTest"}
+             "classes30": "ChromeFlowTest,SettingsFlowTest,SyncNotificationFlowTest,ShareIntentFlowTest,OnboardingFlowTest,SyncJobFlowTest,AccessibilityFlowTest,BackupFlowTest,DialogsAtRestFlowTest,DialogsAtRestOnTheRulesClockFlowTest"}
           ]' || inputs.quick && '[
             {"label": "some classes · full · API 34", "name": "only", "on34": "full", "on30": "", "shards": 1, "shard": 0}
           ]' || '[

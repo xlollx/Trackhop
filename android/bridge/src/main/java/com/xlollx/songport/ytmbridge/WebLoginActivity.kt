@@ -1,6 +1,7 @@
 package com.xlollx.songport.ytmbridge
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -611,16 +612,16 @@ class WebLoginActivity : ComponentActivity() {
         val app = applicationContext
         thread {
             val before = LiveOneBridge.session(slot).snapshot(app)
-            val why = LiveOneBridge.keep(app, value, slot) ?: runCatching { LiveOneWebClient(app, slot).apply { wsToken(renew = true); presets() }; null }
+            var tried = 0
+            val why = LiveOneBridge.keep(app, value, slot).also { tried = LiveOneBridge.session(slot).turn.now } ?: runCatching { LiveOneWebClient(app, slot).apply { wsToken(renew = true); presets() }; null }
                 .getOrElse { it.message ?: it.javaClass.simpleName }
             handler.post {
                 liveOneReading = false
                 if (done) return@post
-                if (isFinishing) { if (why != null) undo(LiveOneBridge.session(slot), before); return@post }
+                if (isFinishing) { if (why != null) undo(LiveOneBridge.session(slot), tried, before); return@post }
                 if (why == null) { finishLiveOne(); return@post }
                 liveOneRefused = token
-                LiveOneBridge.session(slot).clear(app)
-                LiveOneBridge.session(slot).putBack(app, before)
+                LiveOneBridge.session(slot).takeBack(app, tried, before, cookiesToo = true)
                 BridgeNet.log("liveone", "sign-in: the page's session was refused ($why); waiting for the page to renew it")
             }
         }
@@ -630,11 +631,8 @@ class WebLoginActivity : ComponentActivity() {
      * A session kept to be tried, then refused after the screen closed (#13): it is not left as the
      * account's, and what was kept before it ([before], nothing for an account not signed in) comes back.
      */
-    private fun undo(s: WebSession, before: Map<String, Any?>) {
-        val app = applicationContext
-        s.forgetStored(app)
-        s.putBack(app, before)
-        BridgeNet.log(service, "sign-in: closed while a session was tried and refused; " + if (before.isEmpty()) "nothing kept" else "the earlier session put back")
+    private fun undo(s: WebSession, tried: Int, before: Map<String, Any?>) {
+        if (s.takeBack(applicationContext, tried, before)) BridgeNet.log(service, "sign-in: closed while a session was tried and refused; " + if (before.isEmpty()) "nothing kept" else "the earlier session put back")
     }
 
     private fun finishLiveOne() {
@@ -707,12 +705,13 @@ class WebLoginActivity : ComponentActivity() {
         val app = applicationContext
         thread {
             val before = AnghamiBridge.session(slot).snapshot(app)
-            val why = AnghamiBridge.keep(app, sid, fingerprint, slot, fromPage = fromPage) ?: runCatching { AnghamiWebClient(app, slot, renews = false).playlists(); null }
+            var tried = 0
+            val why = AnghamiBridge.keep(app, sid, fingerprint, slot, fromPage = fromPage).also { tried = AnghamiBridge.session(slot).turn.now } ?: runCatching { AnghamiWebClient(app, slot, renews = false).playlists(); null }
                 .getOrElse { it.message ?: it.javaClass.simpleName }
             handler.post {
                 anghamiTrying = false
                 if (done) return@post
-                if (isFinishing) { if (why != null) undo(AnghamiBridge.session(slot), before); return@post }
+                if (isFinishing) { if (why != null) undo(AnghamiBridge.session(slot), tried, before); return@post }
                 if (why == null) {
                     done = true
                     BridgeNet.log("anghami", "sign-in: session kept")
@@ -722,8 +721,7 @@ class WebLoginActivity : ComponentActivity() {
                 }
                 // Only what was kept: the page's own cookies stay (it is signed in, and a bot check
                 // may have left some), or the next try starts from a page that lost them.
-                AnghamiBridge.session(slot).forgetStored(app)
-                AnghamiBridge.session(slot).putBack(app, before)
+                AnghamiBridge.session(slot).takeBack(app, tried, before)
                 // A session Anghami ended is not tried again; one that failed otherwise (the engine
                 // starting, a timeout) gets a few more tries as the page goes on.
                 val tries = anghamiTries.merge(sid, 1, Int::plus) ?: 1
@@ -770,12 +768,13 @@ class WebLoginActivity : ComponentActivity() {
         thread {
             var account: String? = null
             val before = QobuzBridge.session(slot).snapshot(app)
-            val why = QobuzBridge.keep(app, token, appId, slot = slot, fromPage = fromPage) ?: runCatching { account = QobuzWebClient(app, slot, renews = false).probe(); null }
+            var tried = 0
+            val why = QobuzBridge.keep(app, token, appId, slot = slot, fromPage = fromPage).also { tried = QobuzBridge.session(slot).turn.now } ?: runCatching { account = QobuzWebClient(app, slot, renews = false).probe(); null }
                 .getOrElse { it.message ?: it.javaClass.simpleName }
             handler.post {
                 qobuzTrying = false
                 if (done) return@post
-                if (isFinishing) { if (why != null) undo(QobuzBridge.session(slot), before); return@post }
+                if (isFinishing) { if (why != null) undo(QobuzBridge.session(slot), tried, before); return@post }
                 if (why == null) {
                     done = true
                     account?.let { QobuzBridge.name(app, it, slot) }
@@ -784,8 +783,7 @@ class WebLoginActivity : ComponentActivity() {
                     finish()
                     return@post
                 }
-                QobuzBridge.session(slot).clear(app)
-                QobuzBridge.session(slot).putBack(app, before)
+                QobuzBridge.session(slot).takeBack(app, tried, before, cookiesToo = true)
                 if (fromPage) { qobuzRefused = token; BridgeNet.log("qobuz", "sign-in: the page's session was refused ($why)") }
                 else android.widget.Toast.makeText(this, "Qobuz: $why", android.widget.Toast.LENGTH_LONG).show()
             }
@@ -900,12 +898,13 @@ class WebLoginActivity : ComponentActivity() {
         thread {
             var account: String? = null
             val before = GaanaBridge.session(slot).snapshot(app)
-            val why = GaanaBridge.keep(app, token, deviceId ?: gaanaDevice, country ?: gaanaCountry, slot = slot, fromPage = from != null) ?: runCatching { account = GaanaWebClient(app, slot, renews = false).probe(); null }
+            var tried = 0
+            val why = GaanaBridge.keep(app, token, deviceId ?: gaanaDevice, country ?: gaanaCountry, slot = slot, fromPage = from != null).also { tried = GaanaBridge.session(slot).turn.now } ?: runCatching { account = GaanaWebClient(app, slot, renews = false).probe(); null }
                 .getOrElse { it.message ?: it.javaClass.simpleName }
             handler.post {
                 gaanaTrying = false
                 if (done) return@post
-                if (isFinishing) { if (why != null) undo(GaanaBridge.session(slot), before); return@post }
+                if (isFinishing) { if (why != null) undo(GaanaBridge.session(slot), tried, before); return@post }
                 if (why == null) {
                     done = true
                     account?.let { GaanaBridge.name(app, it, slot) }
@@ -915,8 +914,7 @@ class WebLoginActivity : ComponentActivity() {
                     return@post
                 }
                 // Only what was kept: the page stays signed in for the next try.
-                GaanaBridge.session(slot).forgetStored(app)
-                GaanaBridge.session(slot).putBack(app, before)
+                GaanaBridge.session(slot).takeBack(app, tried, before)
                 // A session Gaana ended is not tried again; one that failed otherwise (no network, a
                 // timeout) gets a few more tries as the page goes on.
                 val tries = gaanaTries.merge(token, 1, Int::plus) ?: 1
@@ -934,15 +932,15 @@ class WebLoginActivity : ComponentActivity() {
         val app = applicationContext
         thread {
             val before = LiveOneBridge.session(slot).snapshot(app)
-            val why = LiveOneBridge.keep(app, value, slot) ?: runCatching { LiveOneWebClient(app, slot).apply { wsToken(renew = true); presets() }; null }
+            var tried = 0
+            val why = LiveOneBridge.keep(app, value, slot).also { tried = LiveOneBridge.session(slot).turn.now } ?: runCatching { LiveOneWebClient(app, slot).apply { wsToken(renew = true); presets() }; null }
                 .getOrElse { it.message ?: it.javaClass.simpleName }
             handler.post {
                 if (done) return@post
-                if (isFinishing) { if (why != null) undo(LiveOneBridge.session(slot), before); return@post }
+                if (isFinishing) { if (why != null) undo(LiveOneBridge.session(slot), tried, before); return@post }
                 if (why == null) return@post finishLiveOne()
                 // A pasted session refused: the one that worked before stays (#13).
-                LiveOneBridge.session(slot).forgetStored(app)
-                LiveOneBridge.session(slot).putBack(app, before)
+                LiveOneBridge.session(slot).takeBack(app, tried, before)
                 android.widget.Toast.makeText(this, "LiveOne: $why", android.widget.Toast.LENGTH_LONG).show()
             }
         }
@@ -971,23 +969,14 @@ class WebLoginActivity : ComponentActivity() {
 
     private fun signedIn(sess: WebSession, cookies: String) {
         val app = applicationContext
-        sess.save(app, cookies, null)
+        val turn = sess.signIn(app, cookies)
         // Close at once: the sign-in is done. The account name needs a token or an API call, which can
         // take a while, so it is fetched afterwards and shown when the screen refreshes.
         setResult(RESULT_OK)
         finish()
-        thread {
-            val account = runCatching {
-                when (service) {
-                    APPLE -> AppleBridge.storefront(app, slot)?.let { "Apple Music (${it.uppercase()})" }
-                    DEEZER -> DeezerBridge.accountName(app, slot)
-                    SOUNDCLOUD -> SoundCloudBridge.accountName(app)
-                    AUDIOMACK -> AudiomackBridge.accountName(app, slot)
-                    else -> SpotifyBridge.accountInfo(app, slot).let { (id, name) -> id?.let { sess.put(app, "userId", it) }; name }
-                }
-            }.getOrNull()
-            if (account != null) sess.save(app, cookies, account)
-        }
+        val service = service
+        val slot = slot
+        thread { nameAccount(app, service, slot, sess, turn) }
     }
 
     override fun onDestroy() {
@@ -1002,6 +991,20 @@ class WebLoginActivity : ComponentActivity() {
     }
 
     companion object {
+        /** Finds the account's name for the sign-in of [turn] and keeps it, unless the account was signed out (or in again) meanwhile. */
+        internal fun nameAccount(app: Context, service: String, slot: String, sess: WebSession, turn: Int) {
+            val account = runCatching {
+                when (service) {
+                    APPLE -> AppleBridge.storefront(app, slot)?.let { "Apple Music (${it.uppercase()})" }
+                    DEEZER -> DeezerBridge.accountName(app, slot)
+                    SOUNDCLOUD -> SoundCloudBridge.accountName(app)
+                    AUDIOMACK -> AudiomackBridge.accountName(app, slot)
+                    else -> SpotifyBridge.accountInfo(app, slot).let { (id, name) -> sess.turn.during(turn) { id?.let { sess.put(app, "userId", it) } }; name }
+                }
+            }.getOrNull()
+            if (account != null) sess.name(app, turn, account)
+        }
+
         const val ACTION_SPOTIFY = "com.xlollx.songport.ytmbridge.SPOTIFY_LOGIN"
         const val ACTION_APPLE = "com.xlollx.songport.ytmbridge.APPLE_LOGIN"
         const val ACTION_DEEZER = "com.xlollx.songport.ytmbridge.DEEZER_LOGIN"

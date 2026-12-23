@@ -467,7 +467,7 @@ private fun groupScheduleLabel(d: StoreData, job: SyncJob?): String {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GroupScheduleDialog(timing: SyncJob, onDismiss: () -> Unit, onSave: (String?, Schedules.Spec) -> Boolean) {
+internal fun GroupScheduleDialog(timing: SyncJob, onDismiss: () -> Unit, onSave: (String?, Schedules.Spec) -> Boolean) {
     val ctx = LocalContext.current
     val data by Store.get(ctx).state.collectAsState()
     var everyM by rememberSaveable { mutableIntStateOf(Timing.interval(timing)) }

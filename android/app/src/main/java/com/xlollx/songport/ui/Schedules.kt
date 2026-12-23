@@ -36,9 +36,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -411,14 +408,10 @@ fun SchedulePicker(
     var saveAs by rememberSaveable { mutableStateOf(false) }
     var saveName by rememberSaveable { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            SegmentedButton(selected = saved, onClick = { onTab(true) }, shape = SegmentedButtonDefaults.itemShape(0, 2), modifier = Modifier.testTag(SCHEDULE_TAB_SAVED)) {
-                Text(stringResource(R.string.sched_saved_tab), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            SegmentedButton(selected = !saved, onClick = { onTab(false) }, shape = SegmentedButtonDefaults.itemShape(1, 2), modifier = Modifier.testTag(SCHEDULE_TAB_HAND)) {
-                Text(stringResource(R.string.sched_by_hand_tab), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
+        TwoChoices(
+            stringResource(R.string.sched_saved_tab), stringResource(R.string.sched_by_hand_tab), secondChosen = !saved, onChoose = { onTab(!it) },
+            firstModifier = Modifier.testTag(SCHEDULE_TAB_SAVED), secondModifier = Modifier.testTag(SCHEDULE_TAB_HAND),
+        )
         if (saved) {
             if (picked != null && !picking) {
                 // This sync's schedule: what it is, when it runs next, who else uses it.

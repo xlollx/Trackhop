@@ -29,7 +29,9 @@ internal fun Web.aiTool(r: Web.Req) {
                 val c = AiClient.Config(vendor, key, r.form["model"].orEmpty().trim(), r.form["base"].orEmpty().trim())
                 AiClient.save(env, c)
                 val problem = if (c.model.isBlank()) null else runCatching { runBlocking { AiClient.check(c) } }.getOrElse { it.message }
-                return redirect(r.ex, "/tools/ai?" + if (problem != null) "err=${q(problem)}" else "ok=${q("Saved.")}")
+                // A key goes to its own service only: with another one chosen it is gone, and that is said.
+                val gone = config?.takeIf { it.vendor != vendor && it.apiKey.isNotBlank() && key.isEmpty() }?.let { " The key saved for ${it.vendor.label} was not kept: it is only for that service." }.orEmpty()
+                return redirect(r.ex, "/tools/ai?" + if (problem != null) "err=${q(problem + gone)}" else "ok=${q("Saved.$gone")}")
             }
             "forget" -> { AiClient.clear(env); return redirect(r.ex, "/tools/ai?ok=${q("Forgotten.")}") }
             "mix" -> return mixGenerate(r)
