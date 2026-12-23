@@ -37,8 +37,8 @@ Gratis dan open source, tanpa akun Trackhop, tanpa batas jumlah lagu.
   Anda masuk; selanjutnya, buka *Accounts → ⋮ → Deezer profile*).
 - Melalui API resmi Deezer (hanya bagi yang sudah memiliki ID aplikasi: Trackhop tidak memilikinya dan Deezer tidak lagi
   menerbitkan yang baru), playlist tidak menyertakan kode ISRC, sehingga lagu dicocokkan berdasarkan judul,
-  artis, album, dan durasi; login cepat juga membaca ISRC. Hasil pencocokan yang meragukan akan masuk ke
-  peninjauan: periksa setelah sinkronisasi.
+  artis, album, dan durasi; login cepat juga membaca ISRC. Hasil yang meragukan bisa ditambahkan:
+  setelah itu tercantum di **review** untuk Anda periksa.
 - Playlist Deezer publik dapat disinkronkan hanya dengan tautannya, tanpa perlu masuk ke Deezer.
 - Cara yang sama juga berlaku untuk YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin, dan
   Plex.

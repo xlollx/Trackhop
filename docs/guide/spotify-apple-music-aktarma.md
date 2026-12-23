@@ -31,8 +31,8 @@ Apple Music'e mi geçiyorsunuz, yoksa ikisini birden mi kullanıyorsunuz? Trackh
 
 ## Faydalı bilgiler
 
-- Parçalar, Apple Music'te mevcut olduğunda önce kaydın ISRC koduyla, ardından parça adı, sanatçı ve süreyle eşleştirilir. Tahmin yürütülerek
-  hiçbir parça eklenmez; bulunamayanlar, önerilerle birlikte gözden geçirme ekranında kalır.
+- Parçalar, Apple Music'te mevcut olduğunda önce kaydın ISRC koduyla, ardından parça adı, sanatçı ve süreyle eşleştirilir. Belirsiz bir
+  eşleşme de eklenebilir: daha sonra, bulunamayan parçalar gibi, önerilerle birlikte gözden geçirme ekranında görünür.
 - Apple Kimliği ile oturum açıldığında, Apple Music'e yapılan senkronizasyon, Spotify çalma listesinden çıkarılan şarkıları da kaldırır.
   Geliştirici belirteciyle bu yapılamaz: Apple'ın API'si uygulamaların çalma listesine parça eklemesine izin verir, ancak listeden parça
   kaldırmasına izin vermez. Bu nedenle senkronizasyon yeni şarkıları ekler ve bir şarkı Spotify listesinden çıkarıldığında bunu raporunda belirtir.

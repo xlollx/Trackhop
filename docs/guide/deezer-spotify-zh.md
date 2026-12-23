@@ -34,7 +34,7 @@ Trackhop 可以将你的 Deezer 歌单和收藏的歌曲复制到 Spotify，还�
   *账号 → ⋮ → Deezer 个人资料*更改）。
 - 通过 Deezer 官方 API 同步时（仅限已经拥有应用 ID 的用户：Trackhop 没有自己的应用 ID，Deezer 也不再发放新的），
   歌单中的歌曲不附带 ISRC 码，因此 Trackhop 会根据标题、艺人、专辑和时长进行匹配；快捷登录方式也能读取 ISRC。
-  有疑虑的匹配结果会列在检查中，请在同步后查看。
+  不确定的匹配也可能会被添加；之后它会列在检查中，请查看。
 - 仅凭公开 Deezer 歌单的链接即可同步，无需登录 Deezer。
 - 同样的方法也适用于转移到 YouTube Music、Apple Music、TIDAL、Amazon Music、Navidrome、Jellyfin 和
   Plex。

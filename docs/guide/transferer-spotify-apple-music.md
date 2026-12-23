@@ -21,6 +21,7 @@ Trackhop et sans limite du nombre de titres.
   Un compte Spotify gratuit suffit dans l’application Android : celle de GitHub ou de F-Droid telle
   quelle, celle de Google Play ou d’AppGallery en ajoutant [Trackhop Bridge](google-play-version),
   gratuit. Sinon, il te faut ta propre clé Spotify, que Spotify ne donne qu’aux comptes Premium.
+  Avec ta propre clé, Spotify ne montre à Trackhop que les playlists que tu as créées ou auxquelles tu collabores.
 
 ## Étape par étape
 
@@ -36,8 +37,8 @@ Trackhop et sans limite du nombre de titres.
 ## Bon à savoir
 
 - Les titres sont associés grâce au code ISRC de l’enregistrement lorsqu’il est disponible sur Apple
-  Music, puis par titre, artiste et durée : rien n’est ajouté au hasard, et les titres introuvables
-  restent dans la vérification avec des suggestions.
+  Music, puis par titre, artiste et durée. Une correspondance incertaine peut aussi être ajoutée :
+  elle figure ensuite dans la vérification, comme les titres introuvables, avec des suggestions.
 - Avec la connexion via l’identifiant Apple, une synchronisation vers Apple Music supprime également
   les titres retirés de la playlist Spotify. Avec un jeton de développeur, ce n’est pas possible :
   l’API d’Apple permet aux applications d’ajouter des titres à une playlist, mais pas d’en supprimer.

@@ -51,7 +51,7 @@ i18n: tunemymusic
    Це є в застосунку для Android; у Desktop і Docker відкрийте сервіс у розділі **Playlists**, позначте
    плейлисти, виберіть, куди їх скопіювати, й натисніть **Copy**.
 4. У **review** перевірте кілька треків, яких немає в цільовому сервісі: Trackhop запропонує
-   заміни й ніколи не додаватиме нічого навмання.
+   заміни. Там же будуть сумнівні збіги, які він додав: перевірте їх.
 
 Покрокові інструкції: [Зі Spotify на YouTube Music](spotify-to-youtube-music) ·
 [З Apple Music на Spotify](apple-music-to-spotify) · [Зі Spotify на TIDAL](spotify-to-tidal) ·

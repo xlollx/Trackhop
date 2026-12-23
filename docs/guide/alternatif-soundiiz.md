@@ -55,7 +55,7 @@ detail terbaru.
    playlist-nya, pilih tujuannya, lalu tekan **Copy**.
    Lagu yang disukai, album, dan artis masing-masing memerlukan sinkronisasi sendiri.
 4. Periksa **review** untuk melihat beberapa lagu yang tidak tersedia di layanan tujuan: Trackhop
-   menyarankan pengganti dan tidak pernah menambahkan lagu secara sembarangan.
+   menyarankan pengganti. Hasil meragukan yang sudah ditambahkan juga tercantum di sana untuk Anda periksa.
 
 Panduan langkah demi langkah: [Spotify ke YouTube Music](spotify-to-youtube-music) ·
 [Apple Music ke Spotify](apple-music-to-spotify) · [Spotify ke TIDAL](spotify-to-tidal) ·

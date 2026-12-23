@@ -35,8 +35,8 @@ batas jumlah lagu.
 ## Perlu diketahui
 
 - Lagu dicocokkan berdasarkan kode ISRC rekaman jika tersedia di Apple Music, lalu berdasarkan judul,
-  artis, dan durasi: tidak ada lagu yang ditambahkan asal tebak, dan lagu yang tidak ditemukan tetap
-  tercantum di review beserta saran kecocokannya.
+  artis, dan durasi. Hasil yang meragukan juga bisa ditambahkan: setelah itu tercantum di review,
+  bersama lagu yang tidak ditemukan dan saran kecocokannya.
 - Dengan login Apple ID, sinkronisasi ke Apple Music juga menghapus lagu yang sudah tidak ada di
   playlist Spotify. Dengan token developer, hal ini tidak dapat dilakukan: API Apple mengizinkan
   aplikasi menambahkan lagu ke playlist, tetapi tidak menghapusnya. Jadi, sinkronisasi hanya menambahkan

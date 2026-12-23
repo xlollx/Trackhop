@@ -37,8 +37,8 @@ Aplikacja jest darmowa i otwartoźródłowa, nie wymaga konta Trackhop ani nie n
   zalogowaniu; później: *Konta → ⋮ → Profil Deezer*).
 - Oficjalne API Deezera (tylko dla osób, które mają już identyfikator aplikacji: Trackhop nie ma własnego, a Deezer nie wydaje już nowych)
   nie udostępnia kodów ISRC w playlistach, więc utwory są dopasowywane na podstawie tytułu,
-  wykonawcy, albumu i czasu trwania; szybkie logowanie odczytuje również ISRC. Niepewne dopasowania trafiają
-  na listę do sprawdzenia: przejrzyj ją po synchronizacji.
+  wykonawcy, albumu i czasu trwania; szybkie logowanie odczytuje również ISRC. Niepewne dopasowanie może
+  zostać dodane: pojawia się potem na liście do sprawdzenia.
 - Publiczną playlistę Deezer można synchronizować na podstawie samego linku, bez logowania do Deezera.
 - W ten sam sposób możesz przenosić muzykę do YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin i
   Plex.

@@ -50,7 +50,7 @@ na październik 2026 r.; aktualne informacje sprawdzisz właśnie tam.
    Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w **Playlists**, zaznacz
    playlisty, wybierz serwis docelowy i kliknij **Copy**.
 4. Na ekranie **Weryfikacja** sprawdź kilka utworów, których nie ma w serwisie docelowym: Trackhop
-   proponuje zamienniki i nigdy nie dodaje niczego losowo.
+   proponuje zamienniki. Są tam też niepewne dopasowania, które dodał: sprawdź je.
 
 Przewodniki krok po kroku: [Z Spotify do YouTube Music](spotify-to-youtube-music) ·
 [Z Apple Music do Spotify](apple-music-to-spotify) · [Z Spotify do TIDAL](spotify-to-tidal) ·

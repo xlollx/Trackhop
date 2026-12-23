@@ -31,8 +31,8 @@ tài khoản Trackhop: mọi thứ đều chạy trên điện thoại hoặc m�
    playlists*.
    Mục này có trong ứng dụng Android; trên Desktop và Docker, hãy mở dịch vụ trong *Playlists*, đánh dấu
    các danh sách phát, chọn Spotify ở *Copy the ticked playlists to* rồi nhấn *Copy*.
-   Với bài hát đã thích, album và nghệ sĩ, hãy tạo đồng bộ riêng cho từng loại.
-   Nếu một danh sách phát đã có thiết lập đồng bộ giữa hai dịch vụ này, ứng dụng Android sẽ dùng lại thiết lập đó.
+   Bài hát đã thích, album và nghệ sĩ: tạo một *New sync* riêng cho từng loại.
+   Trong ứng dụng Android, danh sách phát đã có trong *Syncs* giữa hai dịch vụ này sẽ dùng lại mục đó.
 4. Chọn **Preview**, chạy đồng bộ, rồi kiểm tra phần **review** để xem có nội dung nào không có trên Spotify.
 
 ## Điều cần biết

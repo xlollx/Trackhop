@@ -51,7 +51,7 @@ mengetahui detail terbaru.
    Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di **Playlists**, centang
    playlist-nya, pilih tujuannya, lalu tekan **Copy**.
 4. Periksa **review** untuk beberapa lagu yang tidak tersedia di layanan tujuan: Trackhop menyarankan
-   pengganti dan tidak pernah menambahkan apa pun secara acak.
+   pengganti. Hasil meragukan yang sudah ditambahkan juga tercantum di sana untuk Anda periksa.
 
 Panduan langkah demi langkah: [Spotify ke YouTube Music](spotify-to-youtube-music) ·
 [Apple Music ke Spotify](apple-music-to-spotify) · [Spotify ke TIDAL](spotify-to-tidal) ·

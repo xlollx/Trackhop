@@ -50,7 +50,7 @@ thông tin mới nhất.
    Mục này có trong ứng dụng Android; trên Desktop và Docker, hãy mở dịch vụ trong **Playlists**, đánh dấu
    các danh sách phát, chọn dịch vụ đích rồi nhấn **Copy**.
 4. Kiểm tra mục **review** đối với số ít bài hát mà dịch vụ đích không có: Trackhop gợi ý
-   các bài thay thế và không bao giờ tự ý thêm bài hát ngẫu nhiên.
+   các bài thay thế. Những kết quả chưa chắc chắn đã được thêm cũng nằm ở đó để bạn kiểm tra.
 
 Hướng dẫn từng bước: [Spotify sang YouTube Music](spotify-to-youtube-music) ·
 [Apple Music sang Spotify](apple-music-to-spotify) · [Spotify sang TIDAL](spotify-to-tidal) ·

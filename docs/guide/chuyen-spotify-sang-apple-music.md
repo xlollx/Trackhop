@@ -36,8 +36,8 @@ Trackhop và không giới hạn số lượng bài hát.
 ## Những điều cần biết
 
 - Bài hát được ghép theo mã ISRC của bản thu nếu Apple Music có mã này, sau đó theo tên bài hát,
-  nghệ sĩ và thời lượng: không có bài hát nào được thêm vào chỉ bằng phỏng đoán; những bài không
-  tìm thấy sẽ vẫn nằm trong phần review cùng các gợi ý.
+  nghệ sĩ và thời lượng. Kết quả chưa chắc chắn cũng có thể được thêm: sau đó nó nằm trong phần
+  review, cùng với những bài không tìm thấy và các gợi ý.
 - Với phương thức đăng nhập bằng Apple ID, quá trình đồng bộ sang Apple Music cũng xóa những bài
   hát đã bị xóa khỏi danh sách phát Spotify. Với token dành cho nhà phát triển, ứng dụng không thể
   làm vậy: API của Apple cho phép ứng dụng thêm bài hát vào danh sách phát nhưng không cho xóa,

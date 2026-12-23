@@ -35,8 +35,8 @@ gira sul tuo telefono o sul tuo computer.
 ## Buono a sapersi
 
 - I brani si abbinano con il codice ISRC dove entrambi i servizi lo hanno, poi con titolo, artista e
-  durata: niente viene aggiunto a caso, e quello che non si trova resta nella revisione con dei
-  suggerimenti.
+  durata. Anche un abbinamento incerto può essere aggiunto: lo trovi poi nella revisione,
+  insieme a quello che non è stato trovato, con dei suggerimenti.
 - Una sync programmata tiene aggiornata la copia quando la playlist originale cambia; *Rispecchia
   le rimozioni* segue anche le cancellazioni.
 - Funziona anche verso i tuoi server: [Navidrome, Jellyfin e Plex](playlist-spotify-navidrome-jellyfin-plex).

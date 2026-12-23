@@ -37,8 +37,8 @@ Miễn phí, mã nguồn mở, không cần tài khoản Trackhop và không gi�
   đăng nhập; về sau, chọn *Accounts → ⋮ → Deezer profile*).
 - Qua API chính thức của Deezer (chỉ dành cho những người đã có ID ứng dụng: Trackhop không có ID riêng và Deezer không còn
   cấp ID mới), danh sách phát không kèm mã ISRC, nên các bài hát được ghép theo tiêu đề,
-  nghệ sĩ, album và thời lượng; tính năng đăng nhập nhanh cũng đọc được cả ISRC. Những kết quả ghép chưa chắc chắn sẽ được
-  liệt kê trong phần xem xét: hãy kiểm tra sau khi đồng bộ.
+  nghệ sĩ, album và thời lượng; tính năng đăng nhập nhanh cũng đọc được cả ISRC. Kết quả chưa chắc chắn cũng có thể được
+  thêm: sau đó nó nằm trong phần **review** để bạn kiểm tra.
 - Có thể đồng bộ danh sách phát Deezer công khai chỉ bằng liên kết, không cần đăng nhập vào Deezer.
 - Bạn cũng có thể dùng cách này để chuyển sang YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin và
   Plex.

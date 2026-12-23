@@ -50,8 +50,7 @@ TuneMyMusic वाला कॉलम अक्टूबर 2026 तक उस�
    एक साथ कई प्लेलिस्ट के लिए: **Tools → Transfer many playlists**।
    यह विकल्प Android ऐप में है; Desktop और Docker पर **Playlists** में सेवा खोलें, प्लेलिस्ट पर टिक करें, चुनें कि उन्हें कहाँ कॉपी करना है
    और **Copy** दबाएँ।
-4. टारगेट पर उपलब्ध न होने वाले कुछ ट्रैकों के लिए **review** देखें: Trackhop उनके विकल्प सुझाता है
-   और कभी भी बेतरतीब कुछ नहीं जोड़ता।
+4. टारगेट पर उपलब्ध न होने वाले कुछ ट्रैकों के लिए **review** देखें: Trackhop उनके विकल्प सुझाता है। जो संदिग्ध मिलान उसने जोड़े हैं, वे भी वहीं दिखते हैं: उन्हें जाँच लें।
 
 चरण-दर-चरण गाइड: [Spotify से YouTube Music में](spotify-to-youtube-music) ·
 [Apple Music से Spotify में](apple-music-to-spotify) · [Spotify से TIDAL में](spotify-to-tidal) ·

@@ -36,8 +36,8 @@ narzuca limitu liczby utworów.
 ## Warto wiedzieć
 
 - Utwory są dopasowywane na podstawie kodu ISRC nagrania, jeśli jest on dostępny w Apple Music,
-  a następnie tytułu, wykonawcy i czasu trwania. Nic nie jest dodawane na zasadzie zgadywania,
-  a utwory, których nie udało się znaleźć, pozostają na ekranie Weryfikacja wraz z sugestiami.
+  a następnie tytułu, wykonawcy i czasu trwania. Niepewne dopasowanie też może zostać dodane:
+  pojawia się potem na ekranie Weryfikacja, tak jak utwory, których nie udało się znaleźć, wraz z sugestiami.
 - Jeśli zalogujesz się przy użyciu Apple ID, synchronizacja do Apple Music usunie też utwory, które
   zniknęły z playlisty Spotify. Nie jest to możliwe przy użyciu tokena deweloperskiego: API Apple
   pozwala aplikacjom dodawać utwory do playlisty, ale nie usuwać ich z niej. Synchronizacja dodaje

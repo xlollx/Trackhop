@@ -8,8 +8,8 @@ faq: transfer
 
 A YouTube playlist is a list of **videos**, not songs: "Artist - Song (Official Video)", lyric
 videos, live clips, the odd fan upload. Trackhop reads each video title as an artist and a song,
-finds that song on Spotify, and puts the ones it is not sure about in front of you instead of
-guessing. Free and open source, no Trackhop account.
+finds that song on Spotify, and lists the ones it is not sure about for you to
+check. Free and open source, no Trackhop account.
 
 ## What you need
 

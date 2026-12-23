@@ -53,7 +53,7 @@ informacje znajdziesz na jej stronie.
    playlisty, wybierz serwis docelowy i kliknij **Copy**.
    Dla polubionych utworów, albumów i wykonawców utwórz osobne synchronizacje.
 4. Sprawdź **listę do weryfikacji** z kilkoma utworami, których nie ma w serwisie docelowym: Trackhop
-   zaproponuje zamienniki i nigdy nie doda niczego losowo.
+   zaproponuje zamienniki. Są tam też niepewne dopasowania, które dodał: sprawdź je.
 
 Przewodniki krok po kroku: [Z Spotify do YouTube Music](spotify-to-youtube-music) ·
 [Z Apple Music do Spotify](apple-music-to-spotify) · [Z Spotify do TIDAL](spotify-to-tidal) ·

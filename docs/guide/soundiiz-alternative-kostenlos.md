@@ -52,7 +52,7 @@ findest du dort.
    Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst
    die Playlists an, wählst das Ziel und klickst auf **Copy**.
 4. Prüfe in der **Trefferprüfung** die wenigen Titel, die der Zieldienst nicht hat: Trackhop
-   schlägt Alternativen vor und fügt niemals etwas wahllos hinzu.
+   schlägt Alternativen vor. Dort stehen auch die unsicheren Treffer, die Trackhop hinzugefügt hat: Sieh sie dir an.
 
 Schritt-für-Schritt-Anleitungen: [Spotify zu YouTube Music](spotify-zu-youtube-music) ·
 [Apple Music zu Spotify](apple-music-zu-spotify) · [Spotify zu TIDAL](spotify-zu-tidal) ·
