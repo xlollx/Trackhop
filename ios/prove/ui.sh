@@ -13,20 +13,16 @@ PHONE=$(xcrun simctl create "Trackhop tests" "${RUNTIME#*|}" "${RUNTIME%|*}")
 xcrun simctl bootstatus "$PHONE" -b
 xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --batteryLevel 100 || true
 
-# The file to import, in Files' "On My iPhone". Its folder is there only once Files has been opened.
-xcrun simctl launch "$PHONE" com.apple.DocumentsApp || true
-GROUPS_DIR="$HOME/Library/Developer/CoreSimulator/Devices/$PHONE/data/Containers/Shared/AppGroup"
-for _ in $(seq 30); do FILES=$(find "$GROUPS_DIR" -maxdepth 2 -name "File Provider Storage" 2>/dev/null | head -1); [ -n "$FILES" ] && break; sleep 2; done
-if [ -z "$FILES" ]; then
-  for m in "$GROUPS_DIR"/*/.com.apple.mobile_container_manager.metadata.plist; do
-    if [ "$(plutil -extract MCMMetadataIdentifier raw "$m")" = group.com.apple.FileProvider.LocalStorage ]; then FILES="$(dirname "$m")/File Provider Storage"; mkdir -p "$FILES"; fi
-  done
-fi
-[ -n "$FILES" ] || { echo "Files has no folder on this simulator" >&2; exit 1; }
-cp prove/songs.csv "$FILES/songs.csv"
-sleep 3; xcrun simctl terminate "$PHONE" com.apple.DocumentsApp || true
+# The app's folder in Files, with the file to import, as BrowserStack makes it on its iPhones.
+xcodebuild build-for-testing -project app/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination "id=$PHONE" \
+  -derivedDataPath build/xcode CODE_SIGN_IDENTITY=- > "$OUT/build.log" 2>&1 || { grep -E "error:|\*\* " "$OUT/build.log" | sort -u | head -40; exit 1; }
+grep -E "swift:[0-9]+:[0-9]+: warning" "$OUT/build.log" | sort -u | head -20 || true
+file_there() {
+  xcrun simctl install "$PHONE" build/xcode/Build/Products/Release-iphonesimulator/Trackhop.app
+  local d; d="$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.alpha data)/Documents/Custom_Files"
+  mkdir -p "$d"; cp prove/songs.csv "$d/songs.csv"
+}
 
-rm -rf "$OUT/ui.xcresult"
 tests() { # <name> <what xcodebuild does> <more of its options…>
   local name=$1 what=$2; shift 2
   TEST_RUNNER_SHOTS="$OUT/shots" xcodebuild "$what" -project app/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination "id=$PHONE" \
@@ -34,17 +30,24 @@ tests() { # <name> <what xcodebuild does> <more of its options…>
   grep -E "error:|warning: .*swift|Test [Cc]ase|\*\* " "$OUT/$name.log" | sort -u | head -40 || true
 }
 END=0
-rm -rf "$OUT"/*.xcresult
-tests ui test -skip-testing:TrackhopUITests/TrackhopUITests/test5Looks -skip-testing:TrackhopUITests/TrackhopUITests/test6PasswordLost
+T=TrackhopUITests/TrackhopUITests
+# First with the tests' own servers, as on a real iPhone; then, from nothing, with two real Navidrome.
+file_there
+tests fakes test-without-building -skip-testing:$T/test6Looks -skip-testing:$T/test7PasswordLost
+mv "$OUT/shots" "$OUT/shots-fakes"; mkdir "$OUT/shots"
+xcrun simctl uninstall "$PHONE" com.xlollx.trackhop.alpha; xcrun simctl keychain "$PHONE" reset
+file_there
+export TEST_RUNNER_SERVERS=navidrome
+tests ui test-without-building -skip-testing:$T/test6Looks -skip-testing:$T/test7PasswordLost
 # The looks, set as a person sets them: in the simulator's own settings.
 xcrun simctl ui "$PHONE" appearance dark
-TEST_RUNNER_LOOK=dark tests dark test-without-building -only-testing:TrackhopUITests/TrackhopUITests/test5Looks
+TEST_RUNNER_LOOK=dark tests dark test-without-building -only-testing:$T/test6Looks
 xcrun simctl ui "$PHONE" appearance light
 xcrun simctl ui "$PHONE" content_size accessibility-extra-extra-extra-large
-TEST_RUNNER_LOOK=large tests large test-without-building -only-testing:TrackhopUITests/TrackhopUITests/test5Looks
+TEST_RUNNER_LOOK=large tests large test-without-building -only-testing:$T/test6Looks
 xcrun simctl ui "$PHONE" content_size large
 xcrun simctl keychain "$PHONE" reset
-TEST_RUNNER_LOST=1 tests lost test-without-building -only-testing:TrackhopUITests/TrackhopUITests/test6PasswordLost
+TEST_RUNNER_LOST=1 tests lost test-without-building -only-testing:$T/test7PasswordLost
 # The app's own log, from its folder: what the engine did.
 APP=$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.alpha data 2>/dev/null || true)
 [ -n "$APP" ] && cp "$APP/Library/Application Support/Trackhop/log.txt" "$OUT/app-log.txt" 2>/dev/null || true

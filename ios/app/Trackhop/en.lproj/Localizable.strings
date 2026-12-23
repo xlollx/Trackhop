@@ -41,7 +41,7 @@
 "paste.defaultName" = "Pasted list";
 "paste.songs" = "Songs";
 "paste.note" = "One song on each line: Artist - Title.";
-"paste.save" = "Save the list";
+"paste.save" = "Save";
 
 "new.from" = "From";
 "new.to" = "To";

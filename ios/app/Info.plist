@@ -17,6 +17,9 @@
 	<dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+	<!-- A folder of the app's own in Files and in the Finder, to put lists in. The app keeps its data elsewhere. -->
+	<key>UIFileSharingEnabled</key><true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key><true/>
 	<key>ITSAppUsesNonExemptEncryption</key><false/>
 	<!-- The servers are the person's own, at addresses only they know, often plain http on the home network. -->
 	<key>NSAppTransportSecurity</key>

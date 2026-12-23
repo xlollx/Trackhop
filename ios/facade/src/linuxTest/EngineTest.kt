@@ -18,9 +18,11 @@ import kotlinx.coroutines.withTimeout
 
 /** What the screens do, without the screens: on this machine, against the two Navidrome of prove/navidrome.sh. */
 class EngineTest {
-    private val a = "http://127.0.0.1:4533"
-    private val b = "http://127.0.0.1:4534"
     private fun env(name: String) = platform.posix.getenv(name)?.toKString().orEmpty()
+    /** The two servers; SERVERS_AT gives other ports, as "1453" for the UI tests' own server (FakeSubsonic.swift). */
+    private val at = env("SERVERS_AT").ifEmpty { "453" }
+    private val a = "http://127.0.0.1:${at}3"
+    private val b = "http://127.0.0.1:${at}4"
 
     /** What survives the app's end: its folder and the Keychain. */
     private class Phone(name: String) {
@@ -54,7 +56,7 @@ class EngineTest {
         val e = open(phone)
         assertTrue(e.state().servers.isEmpty() && e.state().syncs.isEmpty())
         assertNull(e.server(a))
-        assertEquals("127.0.0.1:4533", e.state().servers.single().name)
+        assertEquals(a.substringAfter("://"), e.state().servers.single().name)
 
         val csv = File(phone.dir, "in.csv").also { it.writeText(File(env("SONGS_CSV")).readText()) }
         val file = CompletableDeferred<FileRow?>().also { d -> e.importFile("Road trip.csv", csv.path) { r, err -> assertNull(err); d.complete(r) } }.await()
@@ -141,7 +143,7 @@ class EngineTest {
         // Its log says what happened, and neither where the server is nor who the person is.
         val log = CompletableDeferred<String>().also { d -> e.report { d.complete(it) } }.await()
         assertTrue("server saved" in log)
-        assertTrue("4533" !in log && "tester" !in log, log)
+        assertTrue("${at}3" !in log && "tester" !in log, log)
     }
 
     @Test fun aRunCutShortByTheEndOfTheAppIsSaid() = runBlocking {

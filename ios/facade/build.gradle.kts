@@ -54,6 +54,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeHost
     val tmp = layout.buildDirectory.dir("prova").get().asFile
     environment("TMPDIR", tmp.path)
     environment("ENGINE_TEXTS", engineTexts.get().outputs.files.singleFile.path)
+    environment("SERVERS_AT", providers.environmentVariable("SERVERS_AT").getOrElse(""))
     environment("SONGS_CSV", file("../prove/songs.csv").path)
     doFirst { tmp.deleteRecursively(); tmp.mkdirs() }
 }

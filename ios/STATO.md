@@ -1,35 +1,68 @@
-# iPhone: che cosa si è misurato (pacchetto IP0, 22/12/2026)
+# iPhone: a che punto è l'alpha
 
-Domanda: un'alpha per iPhone (SideStore, `.ipa`) può usare il motore Kotlin dell'app così com'è, o va riscritto?
-Base: `main` a 25b02fdf. In `android/` cambiano solo le righe del capitolo 2, in `server/` niente. 
+*Aggiornato il 23/12/2026, dopo IP4 (la prima app). Le misure di partenza (IP0, 22/12) sono dai capitoli 3 in poi.*
 
-## In breve
+## 1. In breve
 
-*Aggiornato il 23/12/2026, dopo IP1 (rete) e IP2 (file, orologio, segreti).*
+- C'è un'**app per iPhone**, piccola e in inglese: server Navidrome/Subsonic (anche con due indirizzi), liste da un file o incollate,
+  sync lista → server e server → server, avanzamento, stop, risultato, brani non trovati, tutto ancora lì alla riapertura.
+- Il motore è **quello di Android**: 172 file (44 182 righe) letti da `android/core`, dove cambiano 13 righe in 2 file. Attorno ci sono
+  lo strato di compatibilità (2 333 righe), la facciata per l'app (`facade/`, circa 420 righe di Kotlin) e le schermate (`app/`, circa 720 di Swift).
+- **Mai provata su un iPhone vero.** @@SIM@@
+- Non è pubblicata da nessuna parte.
 
-- Dei **169 file** (42 645 righe) che servono da "file" a "Navidrome", 11 compilano per iPhone senza aiuto e **tutti e 169 con uno
-  strato di compatibilità** (2 281 righe, in `src/strato` e `src/ios`). Nel codice comune cambiano **13 righe in 2 file**.
-- **666 dei 668 test del motore** provati, senza toccarli, passano su Kotlin/Native. Tra questi ci sono i test di Subsonic/Navidrome
-  contro un server finto locale, i redirect, i due indirizzi (casa e fuori) e le scritture interrotte.
-- Tutto questo **gira su Linux**. La parte solo per iPhone (NSURLSession, Portachiavi) **è compilata e mai eseguita**.
-- **Proposta per il punto 0: andare avanti**, con Navidrome prima e Jellyfin solo dopo il punto 1 (motivi al capitolo 6).
+### Che cosa è girato davvero, e dove
 
-### Che cosa è girato e che cosa è solo compilato
+| Parte | Su Linux | Simulatore iPhone | iPhone vero |
+|---|---|---|---|
+| Test del motore | 750 su 752 | @@ENG@@ | No |
+| Facciata dell'app contro due Navidrome veri (0.58.0) | 5 test su 5 | @@FAC@@ | No |
+| Schermate | – | @@UI@@ | No |
+| Rete con NSURLSession, http | No (socket semplici) | @@NET@@ | No |
+| https | No | **No** | No |
+| Portachiavi | Finto | @@KEY@@ | No |
+| `.ipa` per telefono | – | @@IPA@@ | No |
+| SideStore: installazione, rinnovo, aggiornamento | – | – | **No** |
 
-| Parte | Su Linux | Per iPhone |
-|---|---|---|
-| Motore, abbinamento, CSV/M3U, sincronizzazione | **Eseguito**, 666 test su 668 | Compilato |
-| Indirizzi, intestazioni, redirect, ripetizioni | **Eseguito**; 172 casi confrontati con OkHttp 4.12 vero | Compilato (stesso codice) |
-| Attesa breve per l'indirizzo di casa | **Eseguito** | Compilato (stesso codice) |
-| Chiamate di rete | **Eseguito** con socket semplici, solo http | **Solo compilato**: NSURLSession, codice diverso |
-| https | Non c'è | **Solo compilato** |
-| File e scrittura atomica | **Eseguito**, anche uccidendo il processo | Compilato (stesso codice, salvo la scrittura forzata sul disco) |
-| Fusi orari e date | **Eseguito** | Compilato |
-| Portachiavi | La parte comune con segreti finti | **Solo compilato** |
-| Cifratura (MD5 per Subsonic), lingua, normalizzazione del testo | Una versione solo di prova | **Solo compilato**: codice diverso |
-| Test sul simulatore, app, `.ipa`, SideStore, Navidrome vero | No | No |
+Versioni di iOS: @@IOS@@ L'app è compilata per iOS 15 e successivi, ma **sotto iOS 26.5 non è mai stata aperta**.
 
-## 1. Quanti file servono
+## 2. L'app
+
+- **La logica resta in Kotlin.** `facade/src/common/Engine.kt` è tutto ciò che Swift vede: uno stato da disegnare e una decina di comandi.
+- **Testi** in un file solo, `app/Trackhop/en.lproj/Localizable.strings`. I messaggi del motore vengono dallo `strings.xml` di Android.
+- **Versione** in un posto solo, `app/Version.xcconfig`: va alzata a ogni build data a qualcuno, perché SideStore guarda solo quel numero.
+- **Niente che chieda un account Apple a pagamento**: nessun permesso speciale, nessuna estensione.
+- **http permesso verso qualunque indirizzo**: i server di casa spesso non hanno https. L'app spiega perché chiede la rete locale.
+- **Password persa** (app firmata da un altro account Apple): server e sync restano, l'app chiede di nuovo la password.
+- **A schermo spento o con l'app chiusa la sync si ferma**: iOS dà circa mezzo minuto. Alla riapertura è segnata "interrotta" e riparte
+  senza aggiungere due volte.
+- Rispetto al motore sono spenti: la rimozione dei brani e le ricerche su Deezer. MusicBrainz può essere interrogato, e l'app lo dice.
+
+### Che cosa manca per un'alpha pubblica
+
+1. **Provarla su un iPhone vero**: apertura, rete locale (la domanda di iOS e che cosa succede se si rifiuta), un server in https,
+   passaggio casa/fuori, telefono bloccato durante una sync, memoria e durata con migliaia di brani.
+2. **SideStore**: installazione, rinnovo dopo 7 giorni, aggiornamento con i dati ancora lì (guida e controlli sul ramo `ios-alpha-kit`).
+3. **Un iOS vecchio**: 15–18 non provati. Se non si può, dichiarare come minimo quello provato.
+4. Decidere dove si pubblica e chi risponde alle segnalazioni. Le decisioni di pubblicazione restano dell'utente.
+
+Può aspettare: altri servizi, altre lingue, scegliere un abbinamento a mano, copertine, rimozioni e due versi.
+
+## 3. Le prove
+
+Da `ios/`, con `./gradlew … --max-workers=2`:
+
+| Comando | Che cosa fa |
+|---|---|
+| `linuxX64Test` | i test del motore (2 falliscono, capitolo 6) |
+| `prove/navidrome.sh up <cartella>`, poi `:facade:linuxX64Test` | la facciata contro due Navidrome veri |
+| `compileKotlinIosArm64 :facade:compileKotlinIosArm64` | tutto il Kotlin per telefono |
+| `compileTuttoKotlinIosSimulatorArm64` | il motore così com'è: deve fallire, gli errori sono la misura |
+
+Su un Mac: `prove/ui.sh <cartella>` (app sul simulatore, con immagini) e `prove/ipa.sh <cartella>` (`.ipa` senza firma, controllata).
+Tutto insieme: il workflow `ios.yml`, avviato a mano sul ramo. I runner macOS possono non arrivare per ore: il lavoro va rilanciato.
+
+## 4. Quanti file servono (misura del 22/12)
 
 Il percorso minimo (modello, abbinamento, lettura dei file, motore, Subsonic/Navidrome) tira dentro quasi tutto. Da qualunque
 file si parta, le dipendenze portano allo stesso gruppo: 169 file su 237, 42 645 righe su 51 101. Le cause sono il registro dei
@@ -37,7 +70,7 @@ servizi (`Providers`, in `MusicProvider.kt`) e la catena `Features` → `FileSto
 Tagliare rende poco: senza il registro restano 127 file, riscrivendo anche `FileStore`, `Env` e `Features` ne restano 117.
 Conviene portarli tutti e non mostrare ciò che l'alpha non offre.
 
-## 2. Quanti compilano
+## 5. Quanti compilano
 
 | Prova (compilatore vero, Kotlin 2.4.21) | Risultato sui 169 file |
 |---|---|
@@ -70,7 +103,7 @@ synchronized(this)…"): in `sync/TargetEntries.kt` (7 funzioni) e `net/ShopPace
 `synchronized(this) { … }`. Su Android il blocco resta lo stesso. Passano **152 test JVM su 152** (rete, revisione, due versi, cicli,
 copie, rimozioni, merchandising). La suite JVM intera non è stata lanciata.
 
-## 3. Quanto funziona
+## 6. Quanto funziona
 
 `linuxX64Test`: **680 test, 678 passati**. 668 sono del motore, presi da 72 file di `android/core/src/test` e non modificati; 12 sono
 nuovi (uno è solo il programma che viene ucciso). I due che falliscono:
@@ -102,13 +135,13 @@ I server finti dei test (`MockWebServer` e l'`HttpServer` di Java) sono riscritt
 - **Portachiavi**: leggibile dopo il primo sblocco, mai nei backup né su un altro dispositivo.
 - **Fusi orari**: aggiunta la libreria `kotlinx-datetime` 0.7.1. I nomi di giorni e mesi sono in inglese per ora.
 
-## 4. Che cosa manca nello strato
+## 7. Che cosa manca nello strato
 
 Restano 31 punti che si fermano con "is not written yet": AES-GCM, HMAC, PBKDF2, firme e numeri grandi (backup e playlist condivise),
 invio in più parti (copertine di YouTube), nomi di Paesi e lingue, ordine alfabetico. **Nessuno serve al percorso file → Navidrome**
 per quanto provato qui.
 
-## 5. Che cosa dice la documentazione
+## 8. Che cosa dice la documentazione
 
 Letta il 22/12/2026.
 
@@ -123,7 +156,7 @@ Letta il 22/12/2026.
   che accetta filtri ([Gradle](https://docs.gradle.org/8.14.3/javadoc/org/gradle/api/file/SourceDirectorySet.html)). Provato in questa build.
 - **Rete**: Ktor ha un motore su NSURLSession ([motori](https://ktor.io/docs/client-engines.html)), ma **senza tempo massimo per la
   sola connessione** ([tempi](https://ktor.io/docs/client-timeout.html)). `ServerAddresses` lo usa (4 secondi per l'indirizzo di casa):
-  lo strato usa NSURLSession diretto e un'attesa sua (capitolo 3). Ktor non serve.
+  lo strato usa NSURLSession diretto e un'attesa sua (capitolo 6). Ktor non serve.
 - **Runner**: `macos-26` ha Xcode 26.4.1 tra quelli installati e simulatori iOS 26.2, 26.4 e 26.5
   ([immagini](https://github.com/actions/runner-images)). Per un iOS vecchio c'è `macos-15` (iOS 18), con altri Xcode.
 - **SideStore**: iOS 15 o successivo, codice di blocco, un computer per la prima installazione, LocalDevVPN e Wi-Fi
@@ -138,7 +171,7 @@ Letta il 22/12/2026.
 - **MusicKit**: si attiva su un App ID registrato nella sezione degli account a pagamento
   ([MusicKit](https://developer.apple.com/help/account/services/musickit)). Che un account gratuito non possa usarlo è una deduzione: non contarci.
 
-## 6. Proposta per il punto 0: andare avanti
+## 9. Proposta per il punto 0: andare avanti
 
 La soglia era: fino a 40 file comuni e meno di circa 1 500 righe cambiate. Qui sono **2 file e 13 righe**. Per la regola scritta
 si va avanti con la prima colonna.
@@ -154,34 +187,3 @@ Contro, da tenere presente:
 Per questo propongo di **fare prima solo file → Navidrome** e aggiungere Jellyfin dopo il punto 1. È una scelta di ordine, non un
 restringimento: Jellyfin passa dalla stessa rete. Fermarsi non è giustificato da questi numeri.
 
-## 7. Che cosa blocca il passo dopo (IP3)
-
-1. **Decisione dell'utente: pubblicare il ramo.** Solo un runner macOS può eseguire qualcosa per iPhone.
-   `.github/workflows/ios.yml` è pronto e mai eseguito. **Parte solo a mano**: pubblicare il ramo non avvia niente. Però GitHub accetta
-   l'avvio a mano solo se il file del workflow è **anche su `main`**: va portato lì, oppure si accetta un avvio al push sul ramo.
-2. IP3 chiede circa 20 test del motore verdi **sul simulatore**. I test sono già compilati per il simulatore: manca solo l'esecuzione.
-
-Per IP4 (l'app):
-- `Info.plist` deve permettere http verso i server di casa (App Transport Security) e spiegare l'uso della rete locale.
-- L'app deve costruire l'`Env` con `Vault(Keychain(…))`, `FileValues` e la cartella dei dati.
-
-## 8. Non provato
-
-- Qualunque esecuzione su simulatore o iPhone; il workflow; una `.ipa`; SideStore.
-- Una chiamata a un Navidrome vero, e https.
-- Il Portachiavi, e se il simulatore lascia usare http e Portachiavi a un programma di test senza app.
-- Tempi, memoria e dimensione su un telefono.
-
-## Rifare le misure
-
-Da `ios/`, con `./gradlew … --max-workers=2`:
-
-| Comando | Che cosa fa |
-|---|---|
-| `compileKotlinIosArm64` | i 169 file per telefono |
-| `linuxX64Test` | i 680 test (2 falliscono, capitolo 3) |
-| `compileTestKotlinIosSimulatorArm64` | i test per simulatore, solo compilati |
-| `compileTuttoKotlinIosSimulatorArm64` | il motore così com'è: deve fallire, gli errori sono la misura |
-| `compileSoliKotlinIosSimulatorArm64` | gli 11 file senza aiuto |
-
-La compilazione con i test ha richiesto circa 5 minuti dopo l'attesa del turno. Il compilatore occupa 1,8 GB in `~/.konan`.

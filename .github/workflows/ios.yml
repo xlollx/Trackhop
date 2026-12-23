@@ -33,7 +33,7 @@ jobs:
   simulator:
     # Not macos-latest: the image and its Xcode change under us, and each Kotlin goes with one Xcode.
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       # The Xcode Kotlin 2.4.20-2.4.21 is made for (kotlinlang.org, multiplatform compatibility guide).

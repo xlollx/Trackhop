@@ -1,12 +1,27 @@
 import XCTest
 
-/// The app used as a person would, on the simulator, against the two Navidrome of prove/navidrome.sh, with a picture at
-/// each step in the folder TEST_RUNNER_SHOTS says. The tests go in the order of their names and build on each other.
+/// The app used as a person would, with a picture at each step. The tests go in the order of their names and build on each
+/// other. Two servers answer: the ones of the tests' own program (FakeSubsonic), so that the same tests run on a real iPhone
+/// far away; with SERVERS=navidrome, the two real Navidrome of prove/navidrome.sh, on a simulator only.
 final class TrackhopUITests: XCTestCase {
     private var app: XCUIApplication!
+    private static let real = ProcessInfo.processInfo.environment["SERVERS"] == "navidrome"
+    private static let a = real ? "127.0.0.1:4533" : "127.0.0.1:14533"
+    private static let b = real ? "127.0.0.1:4534" : "127.0.0.1:14534"
+    /// Where nobody answers: the second server's first address, as a home server's is away from home.
+    private static let nobody = "127.0.0.1:1"
+    private static let fakes: [FakeSubsonic] = {
+        if real { return [] }
+        let made = [
+            FakeSubsonic(port: 14533, songs: FakeSubsonic.few, wait: 0),
+            FakeSubsonic(port: 14534, songs: Array(FakeSubsonic.few.prefix(6)) + FakeSubsonic.many, wait: 0.25),
+        ]
+        return made.filter { $0.start() }
+    }()
 
     override func setUp() {
         continueAfterFailure = false
+        XCTAssertEqual(Self.fakes.count, Self.real ? 0 : 2, "the tests' own servers did not start")
         app = XCUIApplication()
         XCUIDevice.shared.orientation = .portrait
     }
@@ -26,7 +41,7 @@ final class TrackhopUITests: XCTestCase {
         shot("01-first-start")
 
         tap("addServer")
-        type("127.0.0.1:4533", in: "url", scheme: "http://")
+        type(Self.a, in: "url", scheme: "http://")
         type("tester", in: "user")
         type("wrong", in: "password")
         shot("02-add-server")
@@ -36,100 +51,129 @@ final class TrackhopUITests: XCTestCase {
         shot("03-wrong-password")
         type("tester", in: "password", over: true)
         tap("saveServer")
-        XCTAssert(app.buttons["newSync"].waitForExistence(timeout: 20))
+        serverIsThere("subsonic")
         shot("04-server-added")
     }
 
-    func test2ListToServer() {
+    /// iOS's own file chooser, on the file the workflow has put in the app's folder ("Custom_Files", BrowserStack's name for it).
+    func test2FileImported() {
         app.launch()
-        importFile("songs")
+        tap("importFile")
+        let file = app.cells.matching(text("songs")).firstMatch
+        for step in 0..<8 where !file.waitForExistence(timeout: 4) {
+            let next = ["Custom_Files", "Trackhop Alpha", "On My iPhone"].lazy.map { self.app.cells.matching(self.text($0)).firstMatch }.first { $0.exists }
+            shot("05-files-\(step)")
+            if let next { next.tap() } else if app.buttons["Browse"].firstMatch.exists { app.buttons["Browse"].firstMatch.tap() }
+        }
+        XCTAssert(file.exists, "the file is not in the chooser")
+        shot("05-files")
+        file.tap()
+        let open = app.buttons["Open"].firstMatch
+        if open.waitForExistence(timeout: 2), open.isHittable { open.tap() }
         XCTAssert(element("list.songs").waitForExistence(timeout: 20))
+        XCTAssert(element("list.songs").label.contains("Songs: 12"))
         shot("06-file-imported")
+    }
+
+    func test3ListToServer() {
+        app.launch()
+        tap("paste")
+        type("Typed list", in: "pasteName")
+        type("Radiohead - Karma Police\nDaft Punk - Digital Love\nNina Simone - Sinnerman\nThe Unfindables - A Song Nobody Has", in: "pasteText")
+        shot("07-typed-list")
+        tap("savePaste")
+        XCTAssert(element("list.Typed list").waitForExistence(timeout: 20))
 
         tap("newSync")
-        choose("from", "songs")
+        choose("from", "Typed list")
         type("Road trip", in: "newName")
-        shot("07-new-sync")
+        shot("08-new-sync")
         tap("create")
         tap("sync.Road trip")
-        result("Done. Songs added: 10, not found: 2")
-        shot("08-result")
+        result("Done. Songs added: 3, not found: 1")
+        shot("09-result")
         up(); up()
-        XCTAssert(app.staticTexts.containing(text("A Song Nobody Has")).firstMatch.waitForExistence(timeout: 5))
-        shot("09-not-found")
+        XCTAssert(app.descendants(matching: .any).matching(text("A Song Nobody Has")).firstMatch.waitForExistence(timeout: 5))
+        shot("10-not-found")
 
         // Closed and opened again: everything is still there, and a second run adds nothing.
         app.terminate()
         app.launch()
         XCTAssert(element("sync.Road trip").waitForExistence(timeout: 30))
-        XCTAssert(element("list.songs").exists)
+        XCTAssert(element("list.Typed list").exists)
         XCTAssert(element("server.subsonic").exists)
-        shot("10-opened-again")
+        shot("11-opened-again")
         tap("sync.Road trip")
-        result("Done. Songs added: 10, not found: 2")
+        result("Done. Songs added: 3, not found: 1")
         tap("syncNow")
-        result("Done. Songs added: 0, not found: 2")
-        shot("11-second-run")
+        result("Done. Songs added: 0, not found: 1")
+        shot("12-second-run")
     }
 
-    func test3StopAndGoOn() {
+    func test4StopAndGoOn() {
         app.launch()
         tap("addServer")
-        // Nobody answers at the first address, as when away from home.
-        type("127.0.0.1:1", in: "url", scheme: "http://")
-        type("127.0.0.1:4534", in: "away", scheme: "http://")
+        type(Self.nobody, in: "url", scheme: "http://")
+        type(Self.b, in: "away", scheme: "http://")
         type("tester", in: "user")
         type("tester", in: "password")
         tap("saveServer")
-        XCTAssert(element("server.subsonic@2").waitForExistence(timeout: 30))
+        serverIsThere("subsonic@2")
 
-        // Many songs the server does not have among those it has: long enough to be stopped on the way.
-        UIPasteboard.general.string = (1...2400).map { $0 % 8 == 0 ? "The Testers - Test Song Number \($0 / 8)" : "Nobody \($0) - Never Recorded \($0)" }.joined(separator: "\n")
+        // Real servers answer in a moment: there the list has to be long, and most of its songs are nowhere.
+        let songs = Self.real ? 2400 : 40
+        let list = (1...songs).map { $0 % 8 == 0 ? "The Testers - Test Song Number \($0 / 8)" : "Nobody \($0) - Never Recorded \($0)" }.joined(separator: "\n")
         tap("paste")
         type("Long list", in: "pasteName")
-        let field = app.textViews["pasteText"]
-        field.tap()
-        field.press(forDuration: 1.2)
-        let paste = app.menuItems["Paste"].firstMatch
-        XCTAssert(paste.waitForExistence(timeout: 10))
-        paste.tap()
-        sleep(2)
-        shot("12-pasted")
+        if Self.real {
+            UIPasteboard.general.string = list
+            let field = app.textViews["pasteText"]
+            field.tap()
+            field.press(forDuration: 1.2)
+            let paste = app.menuItems["Paste"].firstMatch
+            XCTAssert(paste.waitForExistence(timeout: 10))
+            paste.tap()
+            sleep(2)
+        } else {
+            type(list, in: "pasteText")
+        }
+        shot("13-long-list")
         tap("savePaste")
         XCTAssert(element("list.Long list").waitForExistence(timeout: 30))
 
         tap("newSync")
         choose("from", "Long list")
-        choose("target", "127.0.0.1:1")
+        choose("target", Self.nobody)
         type("Long", in: "newName")
         tap("create")
         tap("sync.Long")
         XCTAssert(app.staticTexts["count"].waitForExistence(timeout: 60))
-        shot("13-running")
+        shot("14-running")
         tap("stop")
         result("Stopped by you", 60)
-        shot("14-stopped")
+        shot("15-stopped")
         tap("syncNow")
-        result("Done. Songs added: 300, not found: 2100", 600)
-        shot("15-went-on")
+        result("Done. Songs added: \(songs / 8), not found: \(songs - songs / 8)", 600)
+        shot("16-went-on")
     }
 
-    func test4ServerToServer() {
+    func test5ServerToServer() {
         app.launch()
         tap("newSync")
-        choose("source", "127.0.0.1:4533")
+        choose("source", Self.a)
         choose("from", "Road trip")
-        choose("target", "127.0.0.1:1")
+        choose("target", Self.nobody)
         type("From the other server", in: "newName")
-        shot("16-server-to-server")
+        shot("17-server-to-server")
         tap("create")
         tap("sync.From the other server")
-        result("Done. Songs added: 6, not found: 4", 60)
-        shot("17-server-to-server-result")
+        // Two of the three: the second server has no Nina Simone.
+        result("Done. Songs added: 2, not found: 1", 60)
+        shot("18-server-to-server-result")
     }
 
     /// Every screen again, with the look the workflow has given the simulator: dark, or the largest text.
-    func test5Looks() {
+    func test6Looks() {
         guard let kind = ProcessInfo.processInfo.environment["LOOK"] else { return }
         app.launch()
         XCTAssert(element("alpha").waitForExistence(timeout: 30))
@@ -157,7 +201,7 @@ final class TrackhopUITests: XCTestCase {
     }
 
     /// Run by the workflow after it has emptied the Keychain, as for an app signed by another Apple ID.
-    func test6PasswordLost() {
+    func test7PasswordLost() {
         guard ProcessInfo.processInfo.environment["LOST"] != nil else { return }
         app.launch()
         XCTAssert(element("sync.Road trip").waitForExistence(timeout: 30))
@@ -168,8 +212,9 @@ final class TrackhopUITests: XCTestCase {
         shot("41-sign-in-again")
         app.typeText("\n")
         XCTAssert(element("syncNow").waitForExistence(timeout: 20))
+        serverIsThere("subsonic", listed: false)
         tap("syncNow")
-        result("Done. Songs added: 0, not found: 2")
+        result("Done. Songs added: 0, not found: 1")
         shot("42-signed-in-again")
     }
 
@@ -204,7 +249,7 @@ final class TrackhopUITests: XCTestCase {
 
     private func choose(_ id: String, _ name: String) {
         tap(id)
-        let it = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "choice." + name)).firstMatch
+        let it = app.buttons.matching(identifier: "choice." + name).firstMatch
         XCTAssert(it.waitForExistence(timeout: 20), "\(name) is not among the choices of \(id)")
         it.tap()
         XCTAssert(element(id).waitForExistence(timeout: 10))
@@ -219,22 +264,11 @@ final class TrackhopUITests: XCTestCase {
 
     private func back() { app.navigationBars.buttons.element(boundBy: 0).tap() }
 
-    /// iOS's own file chooser, on the file put by the workflow in "On My iPhone".
-    private func importFile(_ name: String) {
-        tap("importFile")
-        let file = app.cells.matching(text(name)).firstMatch
-        if !file.waitForExistence(timeout: 10) {
-            shot("05a-files")
-            let browse = app.buttons["Browse"].firstMatch
-            if browse.exists { browse.tap() }
-            let phone = app.descendants(matching: .any).matching(text("On My iPhone")).firstMatch
-            if phone.waitForExistence(timeout: 5) { phone.tap() }
-        }
-        XCTAssert(file.waitForExistence(timeout: 10), "the file is not in the chooser")
-        shot("05-files")
-        file.tap()
-        let open = app.buttons["Open"].firstMatch
-        if open.waitForExistence(timeout: 2), open.isHittable { open.tap() }
+    /// The sign-in went through, and iOS's own question about keeping the password is out of the way.
+    private func serverIsThere(_ id: String, listed: Bool = true) {
+        if listed { XCTAssert(element("server." + id).waitForExistence(timeout: 30)) }
+        let later = app.buttons["Not Now"].firstMatch
+        if later.waitForExistence(timeout: 5) { later.tap() }
     }
 
     private func shot(_ name: String) {
