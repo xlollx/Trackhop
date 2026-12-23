@@ -510,23 +510,13 @@ object Scheduler {
     /** The person's choice for a sync the day's limit stopped: to go on by itself or not. */
     fun setResume(ctx: Context, jobIds: List<String>, on: Boolean) {
         Store.get(ctx).update { d -> jobIds.fold(d) { acc, id -> DailyResume.set(acc, id, on) } }
-        if (on) applyResumes(ctx) else jobIds.forEach { dropResume(ctx, it) }
-    }
-
-    /**
-     * Takes away the run that waits to go on with [jobId] after the day's limit. Never one at work: cancelled, it would end
-     * half done and without a word, and it sets what comes after it by itself ([applyResumes]). Answers false for that one.
-     * Asked under the worker's own lock, so that one taking its turn now is seen at work.
-     */
-    private fun dropResume(ctx: Context, jobId: String): Boolean = synchronized(this) {
-        if (jobId in SyncState.running.value) return@synchronized false
-        WorkManager.getInstance(ctx).cancelAllWorkByTag(resumeTag(jobId))
-        true
+        if (on) applyResumes(ctx) else jobIds.forEach { WorkManager.getInstance(ctx).cancelAllWorkByTag(resumeTag(it)) }
     }
 
     /** After an edit of [job]: its continuation, if it has one, under the conditions it has now. */
     private fun renewResume(ctx: Context, job: SyncJob) {
-        if (dropResume(ctx, job.id)) DailyResume.active(Store.get(ctx).data, job.id)?.let { applyResume(ctx, job, it.at) }
+        WorkManager.getInstance(ctx).cancelAllWorkByTag(resumeTag(job.id))
+        DailyResume.active(Store.get(ctx).data, job.id)?.let { applyResume(ctx, job, it.at) }
     }
 
     private fun applyWork(ctx: Context, job: SyncJob, ask: Boolean = true): Unit = synchronized(lock) {
@@ -587,7 +577,7 @@ object Scheduler {
         for (job in com.xlollx.songport.shared.Nway.jobsOf(d, groupId)) {
             if (job.id in OfflineQueue.waiting.value) OfflineQueue.cancel(ctx, job.id)
             // Never the work at it now: it ends by itself, as a stopped sync does.
-            if (DailyResume.active(d, job.id) == null) dropResume(ctx, job.id)
+            if (job.id !in SyncState.running.value && DailyResume.active(d, job.id) == null) WorkManager.getInstance(ctx).cancelAllWorkByTag(resumeTag(job.id))
         }
     }
 
