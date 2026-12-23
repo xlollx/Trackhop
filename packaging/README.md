@@ -27,7 +27,7 @@ note off each one once its channel is live.
 | CapRover | `caprover/` | **Live** (merged 21/11, One-Click Apps) | A pull request to `caprover/one-click-apps` (`public/v5/apps/trackhop.yml`, logo in `public/v5/logos/`) | Users pick the version; the default bumped by pull request: `channels.yml` puts its diff in an issue |
 | Railway | `railway/README.md` | **Live** ([template](https://railway.com/deploy/NC9rYj), README button) | The template made in Railway's dashboard, its link in the README | Follows `latest` |
 | Render | `render.yaml` (repository root) | **Live** (README button) | Nothing: the README's button reads `render.yaml` | Follows `latest` |
-| Grafana dashboard (and a Compose kit with Prometheus) | `grafana/` | Ready, not on grafana.com yet | The dashboard uploaded at grafana.com (account, *Dashboards*), with `grafana/dashboard.png` | The image versions in `grafana/docker-compose.yml` bumped (Trackhop's after its release); the dashboard uploaded again when it changes |
+| Grafana dashboard (and a Compose kit with Prometheus) | `grafana/` | Ready, not on grafana.com yet | The dashboard uploaded at grafana.com (account, *Dashboards*), with `grafana/dashboard.png` | `channels.yml` moves Trackhop's image in `grafana/docker-compose.yml`; Prometheus' and Grafana's by hand; the dashboard uploaded again when it changes |
 
 Secrets and variables go in GitHub: *Settings › Secrets and variables › Actions*, in the
 *Secrets* or *Variables* tab, *New repository secret/variable*.
@@ -485,7 +485,7 @@ instance; billed to the user's account, like Azure.
 *Actions › Channels › Run workflow* with the version. It waits for `ghcr.io/xlollx/trackhop:<version>`
 (`server.yml` pushes it on its own), then:
 
-- moves `umbrel/`, `dokploy/`, `caprover/` and `pi-apps/` here to the version
+- moves `umbrel/`, `dokploy/`, `caprover/`, `pi-apps/` and `grafana/` here to the version
   (`scripts/channel_versions.py`) and pushes that to main with `BOT_DEPLOY_KEY`, as `site-data.yml` does;
 - copies `umbrel/` to `xlollx/umbrel-apps` and pushes it to its main (the store users add). This needs
   the secret **`CHANNELS_TOKEN`**: a fine-grained personal access token of `xlollx`, *Only select

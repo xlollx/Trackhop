@@ -4,7 +4,7 @@ name: Channels
 # version (packaging/README.md, "Self-hosted app stores"). Called by desktop.yml after a new release;
 # by hand (Actions › Channels › Run workflow) to send a release again.
 #
-# - packaging/umbrel, dokploy, caprover and pi-apps here moved to the version
+# - packaging/umbrel, dokploy, caprover, pi-apps and grafana here moved to the version
 #   (scripts/channel_versions.py), pushed to main with BOT_DEPLOY_KEY as site-data.yml does.
 # - Our Umbrel store, xlollx/umbrel-apps: packaging/umbrel copied there and pushed to its main.
 #   Needs CHANNELS_TOKEN (a fine-grained token of xlollx, only xlollx/umbrel-apps, Contents: read and
