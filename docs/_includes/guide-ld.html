@@ -26,7 +26,8 @@
 {%- if page.faq == 'transfer' %}
 {%- assign gf = site.data.guide_faq[gl | slice: 0, 2] | default: site.data.guide_faq.en %}
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"{{ gl }}","mainEntity":[{% for f in gf.faq %}
+  {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"{{ gl }}","mainEntity":[{% for f in page.questions %}
+   {"@type":"Question","name":{{ f.q | jsonify }},"acceptedAnswer":{"@type":"Answer","text":{{ f.a | strip_html | jsonify }}}},{% endfor %}{% for f in gf.faq %}
    {"@type":"Question","name":{{ f.q | jsonify }},"acceptedAnswer":{"@type":"Answer","text":{{ f.a | strip_html | jsonify }}}}{% unless forloop.last %},{% endunless %}{% endfor %}]}
   </script>
 {%- endif %}

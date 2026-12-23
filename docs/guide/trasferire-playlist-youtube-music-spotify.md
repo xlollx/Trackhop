@@ -17,7 +17,9 @@ viene eseguito sul tuo telefono o sul tuo computer.
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) su Android 8.0 o versioni successive (disponibile anche su
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), oppure [Trackhop Desktop](desktop) per
   Windows, macOS e Linux, oppure il [server Docker](docker).
-- Un account Google per YouTube Music e un account Spotify (gratuito o Premium).
+- Un account Google per YouTube Music e un account Spotify. Quello gratuito basta nell'app Android: da GitHub o
+  F-Droid così com'è, da Google Play o AppGallery aggiungendo [Trackhop Bridge](google-play-version), gratuito.
+  Altrimenti serve una tua chiave Spotify, che Spotify dà solo agli account Premium.
 
 ## Procedura passo passo
 
