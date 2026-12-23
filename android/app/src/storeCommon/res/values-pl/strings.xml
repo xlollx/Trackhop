@@ -17,4 +17,8 @@
     <string name="backup_full_web_failed">Nie udało się przywrócić logowań webowych (brak wtyczki łącznika lub jest za stara): zaloguj się ponownie do tych usług.</string>
     <string name="provider_note_deezer_bridge">Deezer przez wtyczkę łącznika, która przechowuje logowanie do Deezera; alternatywa dla oficjalnej drogi z własnym ID aplikacji, która pozostaje dostępna jako \"Deezer\".</string>
     <string name="provider_note_soundcloud_account">SoundCloud przez wtyczkę łącznika, która przechowuje logowanie do SoundCloud: twoje sety i polubione utwory jako źródła i cele.</string>
+    <string name="plugins24_note_badge">Uwaga</string>
+    <string name="plugins24_unchecked">Trackhop nie sprawdził tego, co mówi o sobie.</string>
+    <string name="onboarding_plugins_title">Wtyczki internetowe</string>
+    <string name="onboarding_plugins_text">Playlisty, linki i wyszukiwanie ze źródeł w sieci. Każda pyta, zanim coś zrobi.</string>
 </resources>

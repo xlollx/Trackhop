@@ -17,4 +17,8 @@
     <string name="setup_why_deezer">O Deezer não permite mais criar novos apps de desenvolvedor. Se você já tem um, use aqui o Application ID dele: ele continua funcionando. Se não tem, a opção Deezer (plugin) funciona sem app, por meio de um plugin de conexão que você já tenha. A página de redirecionamento https é fornecida pelo projeto.</string>
     <string name="backup_full_web_missing">Os logins da web não foram incluídos: o plugin conector instalado não os entregou (é antigo demais ou não é o oficial). Atualize-o e salve de novo.</string>
     <string name="backup_full_web_failed">Não foi possível restaurar os logins da web (o plugin conector não está instalado ou é antigo demais): entre de novo nesses serviços.</string>
+    <string name="plugins24_note_badge">Observação</string>
+    <string name="plugins24_unchecked">O Trackhop não verificou o que ele diz sobre si.</string>
+    <string name="onboarding_plugins_title">Plugins da web</string>
+    <string name="onboarding_plugins_text">Playlists, links e busca de fontes na web. Cada um pergunta antes de fazer qualquer coisa.</string>
 </resources>

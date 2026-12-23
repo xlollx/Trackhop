@@ -17,4 +17,8 @@
     <string name="setup_why_deezer">Deezer artık yeni geliştirici uygulaması oluşturmaya izin vermiyor. Zaten bir uygulamanız varsa Application ID\'sini burada kullanın: çalışmaya devam eder. Yoksa Deezer (plugin) seçeneği, zaten sahip olduğunuz bir bağlayıcı eklentisi üzerinden uygulama olmadan çalışır. https yönlendirme sayfasını proje sağlar.</string>
     <string name="backup_full_web_missing">Web oturumları dahil edilmedi: yüklü bağlayıcı eklentisi onları vermedi (çok eski ya da resmi olanı değil). Güncelle ve yeniden kaydet.</string>
     <string name="backup_full_web_failed">Web oturumları geri yüklenemedi (bağlayıcı eklentisi yok ya da çok eski): bu hizmetlerde yeniden oturum aç.</string>
+    <string name="plugins24_note_badge">Lütfen dikkat</string>
+    <string name="plugins24_unchecked">Trackhop, kendisi hakkında söylediklerini denetlemedi.</string>
+    <string name="onboarding_plugins_title">Web eklentileri</string>
+    <string name="onboarding_plugins_text">Web’deki kaynaklardan çalma listeleri, bağlantılar ve arama. Her biri bir şey yapmadan önce sorar.</string>
 </resources>

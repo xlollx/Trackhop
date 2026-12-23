@@ -7,4 +7,8 @@
     <string name="setlists_browse_unread">Na tej stronie nie ma jeszcze utworów. Poczekaj, aż się wczyta, albo otwórz koncert z setlistą.</string>
     <string name="security_fact_2">Trackhop przechowuje tylko odwoływalne tokeny dostępu oraz, dla łączników webowych, sesję serwisu, wszystko zaszyfrowane za pomocą Android Keystore.</string>
     <string name="onboarding_security">Logujesz się na własnej stronie każdego serwisu. Trackhop przechowuje w tym telefonie tylko zaszyfrowany, odwoływalny token lub sesję webową i nie ma własnego serwera.</string>
+    <string name="plugins24_note_badge">Nieoficjalna</string>
+    <string name="plugins24_unchecked">Nie ma jej na liście wtyczek Trackhop: tego, co mówi o sobie, nikt nie sprawdził.</string>
+    <string name="onboarding_plugins_title">Wtyczki</string>
+    <string name="onboarding_plugins_text">Wtyczki dodają to, czego Trackhop nie zawiera: playlisty stacji radiowych, listy społeczności, twój własny serwer. Każda pyta, zanim coś zrobi. Dodasz je, kiedy zechcesz, w Ustawienia › Wtyczki internetowe.</string>
 </resources>

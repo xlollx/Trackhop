@@ -17,4 +17,8 @@
     <string name="setup_why_deezer">Deezer 已不再允许创建新的开发者应用。如果你已有一个，请在此使用它的 Application ID：它仍然可用。如果没有，Deezer (plugin) 选项可通过你已有的连接器插件使用，无需应用。https 重定向页面由本项目提供。</string>
     <string name="backup_full_web_missing">未包含网页登录：已安装的连接器插件没有交出它们（版本太旧，或不是官方版本）。请更新后再保存一次。</string>
     <string name="backup_full_web_failed">无法恢复网页登录（未安装连接器插件或版本太旧）：请重新登录这些服务。</string>
+    <string name="plugins24_note_badge">请注意</string>
+    <string name="plugins24_unchecked">Trackhop 未核实它对自己的说明。</string>
+    <string name="onboarding_plugins_title">网页插件</string>
+    <string name="onboarding_plugins_text">来自网上来源的播放列表、链接和搜索。每个插件在做任何事之前都会先询问。</string>
 </resources>
