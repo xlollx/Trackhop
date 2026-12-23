@@ -19,6 +19,8 @@ internal class PhoneDoor(
     private val log: (String) -> Unit = {}, private val localName: () -> String? = { PhoneNetwork.localName },
     /** False in the tests, which turn the watch by hand ([tick]). */
     private val watching: Boolean = true,
+    /** Who may knock on the home address; the tests, which have no home network, knock from loopback. */
+    private val neighbour: (InetAddress) -> Boolean = PhoneNetwork::privateV4,
 ) {
     private class Open(val server: HttpServer, val pool: ExecutorService)
     private class Net(val net: HomeNet, val id: String?)
@@ -177,7 +179,7 @@ internal class PhoneDoor(
 
     private fun gate(ex: HttpExchange, side: PhoneAccess.Side, at: InetSocketAddress) {
         val head = ex.requestHeaders
-        val from = PhoneGate.from(side, ex.remoteAddress?.address, head::getFirst) ?: return
+        val from = PhoneGate.from(side, ex.remoteAddress?.address, head::getFirst, neighbour) ?: return
         val host = PhoneGate.host(side, head::getFirst, "${at.address.hostAddress}:${at.port}", localName()?.let { "$it:${at.port}" }, access.awayName)
             ?: return web.send(ex, 403, "Unknown host", "text/plain")
         val method = ex.requestMethod.uppercase()
@@ -222,8 +224,8 @@ internal object PhoneGate {
      * Who asks, or null when nobody the door talks to. At home: a private IPv4 address, straight to us.
      * Away: Tailscale on this very computer, for a device of the tailnet, never for Funnel's internet.
      */
-    fun from(side: PhoneAccess.Side, peer: InetAddress?, header: (String) -> String?): String? = when (side) {
-        PhoneAccess.Side.HOME -> peer?.takeIf { PhoneNetwork.privateV4(it) && FORWARDED.none { h -> header(h) != null } }?.hostAddress
+    fun from(side: PhoneAccess.Side, peer: InetAddress?, header: (String) -> String?, neighbour: (InetAddress) -> Boolean = PhoneNetwork::privateV4): String? = when (side) {
+        PhoneAccess.Side.HOME -> peer?.takeIf { neighbour(it) && FORWARDED.none { h -> header(h) != null } }?.hostAddress
         PhoneAccess.Side.AWAY -> peer?.takeIf { it.isLoopbackAddress && header("Tailscale-Funnel-Request") == null && header("X-Forwarded-Proto") == "https" }
             ?.let { Tailnet.address(header("X-Forwarded-For"))?.hostAddress }
     }
