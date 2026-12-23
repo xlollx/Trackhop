@@ -4702,7 +4702,7 @@
     <string name="plugins24_consent_by">제작: %1$s · 버전 %2$s</string>
     <string name="plugins24_consent_from">응답하는 곳: %1$s</string>
     <string name="plugins24_cap_playlists">플레이리스트 읽기</string>
-    <string name="plugins24_cap_links">다음 링크 열기: %1$s (이 링크만 플러그인에 전송돼요)</string>
+    <string name="plugins24_cap_links">다음 링크 열기: %1$s (이 링크만 플러그인에 전송되고, 붙여 넣은 링크 전체가 그대로 전송돼요)</string>
     <string name="plugins24_cap_search">노래 검색(노래의 제목, 아티스트, 앨범, 길이, ISRC 코드가 플러그인에 전송돼요)</string>
     <string name="plugins24_cap_write">그곳에 플레이리스트를 만들고 노래를 추가하거나 삭제</string>
     <string name="plugins24_key_label">%1$s(여기에 암호화해 보관하고 이 플러그인에만 전송해요)</string>

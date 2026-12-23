@@ -4703,7 +4703,7 @@
     <string name="plugins24_consent_by">作者：%1$s · バージョン %2$s</string>
     <string name="plugins24_consent_from">応答元：%1$s</string>
     <string name="plugins24_cap_playlists">プレイリストを読み取る</string>
-    <string name="plugins24_cap_links">リンクを開く：%1$s（送信されるのはこれらのリンクだけです）</string>
+    <string name="plugins24_cap_links">リンクを開く：%1$s（送信されるのはこれらのリンクだけで、貼り付けたリンク全体がそのまま送信されます）</string>
     <string name="plugins24_cap_search">曲を検索する（曲名、アーティスト、アルバム、長さ、ISRC コードが送信されます）</string>
     <string name="plugins24_cap_write">プレイリストの作成と、曲の追加や削除</string>
     <string name="plugins24_key_label">%1$s（ここに暗号化して保存され、このプラグインにだけ送信されます）</string>

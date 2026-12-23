@@ -349,7 +349,7 @@ class PluginsWebTest {
         assertTrue(sheet.contains("Allow Home music?"))
         assertTrue("unlisted is said", sheet.contains("Not in the Trackhop plugin list"))
         assertTrue("unofficial is said", sheet.contains("Made for the tests."))
-        assertTrue("whose links it is sent", sheet.contains("Open links of: open.example.com, *.example.org (only those are sent to it)"))
+        assertTrue("whose links it is sent", sheet.contains("Open links of: open.example.com, *.example.org (only those are sent to it, each one whole, as you paste it)"))
         assertTrue("all that a search sends", sheet.contains("length and ISRC code"))
         val t = consent.substringAfter("consent=")
         val done = post("action" to "allow", "token" to t, "cap" to "playlists", "key" to "k3y")

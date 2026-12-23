@@ -4857,7 +4857,7 @@
     <string name="plugins24_consent_by">Von %1$s · Version %2$s</string>
     <string name="plugins24_consent_from">Antwortet von %1$s</string>
     <string name="plugins24_cap_playlists">Seine Playlists lesen</string>
-    <string name="plugins24_cap_links">Links öffnen von: %1$s (nur diese werden an es gesendet)</string>
+    <string name="plugins24_cap_links">Links öffnen von: %1$s (nur diese werden an es gesendet, jeweils vollständig, so wie du sie einfügst)</string>
     <string name="plugins24_cap_search">Titel suchen (Titel, Interpreten, Album, Länge und ISRC-Code eines Songs werden an es gesendet)</string>
     <string name="plugins24_cap_write">Dort Playlists erstellen und Titel hinzufügen oder entfernen</string>
     <string name="plugins24_key_label">%1$s (hier verschlüsselt aufbewahrt, nur an dieses Plugin gesendet)</string>

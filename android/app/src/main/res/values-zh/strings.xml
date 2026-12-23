@@ -4703,7 +4703,7 @@
     <string name="plugins24_consent_by">作者：%1$s · 版本 %2$s</string>
     <string name="plugins24_consent_from">回应来自 %1$s</string>
     <string name="plugins24_cap_playlists">读取它的播放列表</string>
-    <string name="plugins24_cap_links">打开以下链接：%1$s（只有这些链接会发送给它）</string>
+    <string name="plugins24_cap_links">打开以下链接：%1$s（只有这些链接会发送给它，并且会按你粘贴的内容完整发送）</string>
     <string name="plugins24_cap_search">搜索歌曲（会把歌曲的标题、艺人、专辑、时长和 ISRC 代码发送给它）</string>
     <string name="plugins24_cap_write">在那里创建播放列表，添加或移除歌曲</string>
     <string name="plugins24_key_label">%1$s（加密保存在这里，只发送给此插件）</string>

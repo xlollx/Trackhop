@@ -4860,7 +4860,7 @@
     <string name="plugins24_consent_by">Di %1$s · versione %2$s</string>
     <string name="plugins24_consent_from">Risponde da %1$s</string>
     <string name="plugins24_cap_playlists">Leggere le sue playlist</string>
-    <string name="plugins24_cap_links">Aprire i link di: %1$s (riceve solo quelli)</string>
+    <string name="plugins24_cap_links">Aprire i link di: %1$s (riceve solo quelli, ognuno per intero, come lo incolli)</string>
     <string name="plugins24_cap_search">Cercare brani (riceve titolo, artisti, album, durata e codice ISRC del brano)</string>
     <string name="plugins24_cap_write">Creare playlist e aggiungere o togliere brani lì</string>
     <string name="plugins24_key_label">%1$s (cifrata su questo telefono, inviata solo a questo plugin)</string>

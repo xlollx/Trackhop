@@ -4855,7 +4855,7 @@
     <string name="plugins24_consent_by">Hazırlayan: %1$s · sürüm %2$s</string>
     <string name="plugins24_consent_from">Yanıt verdiği yer: %1$s</string>
     <string name="plugins24_cap_playlists">Çalma listelerini okumak</string>
-    <string name="plugins24_cap_links">Şu bağlantıları açmak: %1$s (ona yalnızca bunlar gönderilir)</string>
+    <string name="plugins24_cap_links">Şu bağlantıları açmak: %1$s (ona yalnızca bunlar gönderilir, her biri yapıştırdığınız gibi, eksiksiz)</string>
     <string name="plugins24_cap_search">Şarkı aramak (bir şarkının adı, sanatçıları, albümü, süresi ve ISRC kodu ona gönderilir)</string>
     <string name="plugins24_cap_write">Orada çalma listesi oluşturmak, şarkı eklemek veya kaldırmak</string>
     <string name="plugins24_key_label">%1$s (burada şifreli saklanır, yalnızca bu eklentiye gönderilir)</string>

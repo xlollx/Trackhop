@@ -5177,7 +5177,7 @@
     <string name="plugins24_consent_by">Автор: %1$s · версия %2$s</string>
     <string name="plugins24_consent_from">Отвечает с %1$s</string>
     <string name="plugins24_cap_playlists">Читать его плейлисты</string>
-    <string name="plugins24_cap_links">Открывать ссылки: %1$s (ему отправляются только они)</string>
+    <string name="plugins24_cap_links">Открывать ссылки: %1$s (ему отправляются только они, каждая целиком, как вы её вставили)</string>
     <string name="plugins24_cap_search">Искать песни (ему отправляются название, исполнители, альбом, длительность и код ISRC песни)</string>
     <string name="plugins24_cap_write">Создавать там плейлисты, добавлять и удалять песни</string>
     <string name="plugins24_key_label">%1$s (хранится здесь в зашифрованном виде, отправляется только этому плагину)</string>

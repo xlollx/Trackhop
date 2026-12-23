@@ -409,7 +409,7 @@ private fun Web.consentCard(back: String, token: String, c: PluginInstaller.Cand
 
 private fun capabilityText(c: Capability, m: com.xlollx.songport.plugins.PluginManifest) = when (c) {
     Capability.PLAYLISTS -> "Read its playlists"
-    Capability.LINKS -> "Open links of: ${m.linkSites.joinToString(", ")} (only those are sent to it)"
+    Capability.LINKS -> "Open links of: ${m.linkSites.joinToString(", ")} (only those are sent to it, each one whole, as you paste it)"
     Capability.SEARCH -> "Search songs (a song's title, artists, album, length and ISRC code are sent to it)"
     Capability.WRITE -> "Create playlists and add or remove songs there"
     Capability.REPORT -> "Receive the problem reports you approve, one at a time, and show you the developer's answer"

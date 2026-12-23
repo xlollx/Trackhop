@@ -4866,7 +4866,7 @@
     <string name="plugins24_consent_by">Por %1$s · versão %2$s</string>
     <string name="plugins24_consent_from">Responde de %1$s</string>
     <string name="plugins24_cap_playlists">Ler as playlists dele</string>
-    <string name="plugins24_cap_links">Abrir links de: %1$s (só esses são enviados a ele)</string>
+    <string name="plugins24_cap_links">Abrir links de: %1$s (só esses são enviados a ele, cada um inteiro, como você o cola)</string>
     <string name="plugins24_cap_search">Buscar músicas (o título, os artistas, o álbum, a duração e o código ISRC de uma música são enviados a ele)</string>
     <string name="plugins24_cap_write">Criar playlists lá e adicionar ou remover músicas</string>
     <string name="plugins24_key_label">%1$s (guardada aqui criptografada, enviada só a este plugin)</string>

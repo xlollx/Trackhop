@@ -5179,7 +5179,7 @@
     <string name="plugins24_consent_by">Autor: %1$s · wersja %2$s</string>
     <string name="plugins24_consent_from">Odpowiada z %1$s</string>
     <string name="plugins24_cap_playlists">Czytać jej playlisty</string>
-    <string name="plugins24_cap_links">Otwierać linki z: %1$s (tylko te są do niej wysyłane)</string>
+    <string name="plugins24_cap_links">Otwierać linki z: %1$s (tylko te są do niej wysyłane, każdy w całości, tak jak go wkleisz)</string>
     <string name="plugins24_cap_search">Szukać utworów (wysyłane są do niej tytuł, wykonawcy, album, długość i kod ISRC utworu)</string>
     <string name="plugins24_cap_write">Tworzyć tam playlisty oraz dodawać i usuwać utwory</string>
     <string name="plugins24_key_label">%1$s (przechowywane tu w postaci zaszyfrowanej, wysyłane tylko do tej wtyczki)</string>
