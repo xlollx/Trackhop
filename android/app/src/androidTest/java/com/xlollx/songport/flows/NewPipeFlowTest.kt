@@ -10,6 +10,7 @@ import androidx.test.espresso.intent.Intents.intending
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
 import com.xlollx.songport.data.FileStore
@@ -17,11 +18,13 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.sync.CsvCodec
-import com.xlollx.songport.ui.NewPipeKept
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +35,8 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Tools › Playlists for NewPipe: a backup made here by Android's own SQLite with NewPipe's published
- * schema, a File playlist added to a copy, and the copy opened by Android's SQLite again.
+ * schema, a File playlist added to a copy, and the copy opened by Android's SQLite again. The store
+ * builds have neither the tool nor its texts, so they are named here, not asked for by their ids.
  */
 @RunWith(AndroidJUnit4::class)
 class NewPipeFlowTest : FlowTest() {
@@ -42,7 +46,6 @@ class NewPipeFlowTest : FlowTest() {
     @Volatile private var saveTo: File? = null
 
     @Before fun begin() {
-        NewPipeKept.reset(app); NewPipeKept.backup = null; NewPipeKept.ticked = emptySet(); NewPipeKept.service = null
         saved.delete(); makeBackup()
         Intents.init()
         intending(hasAction(Intent.ACTION_OPEN_DOCUMENT)).respondWithFunction { Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(Uri.fromFile(backup))) }
@@ -50,6 +53,9 @@ class NewPipeFlowTest : FlowTest() {
     }
 
     @After fun end() { Intents.release(); backup.delete(); saved.delete() }
+
+    @android.annotation.SuppressLint("DiscouragedApi")
+    private fun np(name: String, vararg args: Any): String = s(app.resources.getIdentifier(name, "string", app.packageName), *args)
 
     private fun makeBackup() {
         val f = File(app.cacheDir, "np-made.db").also { SQLiteDatabase.deleteDatabase(it) }
@@ -69,7 +75,17 @@ class NewPipeFlowTest : FlowTest() {
     }
 
     @Test
+    fun aStoreBuildHasNoSuchTool() {
+        assumeTrue(BuildConfig.STORE_BUILD)
+        assertEquals(0, app.resources.getIdentifier("newpipe_title", "string", app.packageName))
+        launch(tabIntent(MainActivity.TAB_TOOLS))
+        waitText(s(R.string.songs_text_title))
+        assertFalse(exists("NewPipe", substring = true))
+    }
+
+    @Test
     fun aPlaylistGoesIntoACopyOfTheBackup() {
+        assumeFalse(BuildConfig.STORE_BUILD)
         val songs = listOf("Kitchen demo" to "Band", "Basement loop" to "Other Band", "Second moon" to "Band").map { (t, a) -> CsvCodec.withStableId(Track(id = "", title = t, artists = listOf(a))) }
         LocalFilesProvider.importTracks(app.env, "Road trip", songs)
         val read = runBlocking { LocalFilesProvider.tracks(app.env, "Road trip") }
@@ -79,26 +95,26 @@ class NewPipeFlowTest : FlowTest() {
 
         launch(tabIntent(MainActivity.TAB_TOOLS))
         waitText(s(R.string.tools_transfer_title))
-        click(s(R.string.newpipe_title))
-        waitText(s(R.string.newpipe_intro))
-        NewPipeKept.service = LocalFilesProvider.id
-        click(s(R.string.newpipe_choose))
-        waitText(s(R.string.newpipe_has, 1))
+        click(np("newpipe_title"))
+        waitText(np("newpipe_intro"))
+        clickTile(LocalFilesProvider.displayName)
+        click(np("newpipe_choose"))
+        waitText(np("newpipe_has", 1))
         click("Road trip")
         snapshot("newpipe-1-choose")
-        click(s(R.string.newpipe_make))
-        waitText(s(R.string.newpipe_added, "Road trip", 2), ms = 20_000)
-        waitText(s(R.string.newpipe_left, 1))
+        click(np("newpipe_make"))
+        waitText(np("newpipe_added", "Road trip", 2), ms = 20_000)
+        waitText(np("newpipe_left", 1))
         snapshot("newpipe-2-made")
 
         // Pointed at the backup itself, it says no and writes nothing.
         saveTo = backup
-        click(s(R.string.newpipe_save))
-        waitText(s(R.string.newpipe_same))
+        click(np("newpipe_save"))
+        waitText(np("newpipe_same"))
         assertArrayEquals(before, backup.readBytes())
         saveTo = saved
-        click(s(R.string.newpipe_save))
-        waitText(s(R.string.newpipe_saved), ms = 20_000)
+        click(np("newpipe_save"))
+        waitText(np("newpipe_saved"), ms = 20_000)
         assertArrayEquals(before, backup.readBytes())
 
         val f = File(app.cacheDir, "np-after.db").also { SQLiteDatabase.deleteDatabase(it) }
