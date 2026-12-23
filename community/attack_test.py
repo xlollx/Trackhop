@@ -104,19 +104,107 @@ def ping():
 
 SCHEMA = os.path.join(HERE, "schema.sql")
 OLD_KIT_REMOVAL = os.path.join(HERE, "remove_old_kit.sql")
-# The objects of the kit of 15/11 (community/supabase.sql of the branch plugins-24), by name and
-# signature: what remove_old_kit.sql must take away and what schema.sql must refuse to live with.
-OLD_KIT = """
-  create table public.matches (id bigint generated always as identity primary key, a_service text, a_id text);
-  create table public.confirmations (match_id bigint references public.matches(id), proof text);
-  create table public.match_reports (match_id bigint references public.matches(id), proof text, reason text);
-  create function public._pair(s1 text, i1 text, s2 text, i2 text) returns text[] language sql immutable as 'select array[s1, i1, s2, i2]';
-  create function public.submit_matches(rows jsonb) returns integer language sql security definer as 'select 0';
-  create function public.report_match(s1 text, i1 text, s2 text, i2 text, proof text, reason text) returns boolean language sql security definer as 'select true';
-  grant execute on function public.submit_matches(jsonb) to anon;
-  grant execute on function public.report_match(text, text, text, text, text, text) to anon;
-  create view public.matches_export as select a_service, a_id from public.matches;
+# The kit of 15/11 as it was pasted in the real project (community/supabase.sql of then, without its comments):
+# what remove_old_kit.sql must take away and what schema.sql must refuse to live with.
+OLD_KIT = r"""
+create table if not exists public.matches (
+  id            bigserial primary key,
+  a_service     text not null check (a_service ~ '^[a-z0-9_]{2,32}$'),
+  a_id          text not null check (length(a_id) between 1 and 128),
+  b_service     text not null check (b_service ~ '^[a-z0-9_]{2,32}$'),
+  b_id          text not null check (length(b_id) between 1 and 128),
+  isrc          text check (isrc is null or isrc ~ '^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$'),
+  duration_ms   integer check (duration_ms is null or duration_ms between 1000 and 7200000),
+  confirmations integer not null default 0,
+  reports       integer not null default 0,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  check (a_service < b_service),
+  unique (a_service, a_id, b_service, b_id)
+);
+create table if not exists public.confirmations (
+  match_id   bigint not null references public.matches(id) on delete cascade,
+  proof      text not null check (proof ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now(),
+  primary key (match_id, proof)
+);
+create table if not exists public.match_reports (
+  match_id   bigint not null references public.matches(id) on delete cascade,
+  proof      text not null check (proof ~ '^[0-9a-f]{64}$'),
+  reason     text not null check (reason in ('wrong_song', 'wrong_version', 'unavailable')),
+  created_at timestamptz not null default now(),
+  primary key (match_id, proof)
+);
+alter table public.matches       enable row level security;
+alter table public.confirmations enable row level security;
+alter table public.match_reports enable row level security;
+revoke all on public.matches, public.confirmations, public.match_reports from anon, authenticated;
+create or replace function public._pair(s1 text, i1 text, s2 text, i2 text)
+returns table (a_service text, a_id text, b_service text, b_id text)
+language sql immutable as $$
+  select case when s1 < s2 then s1 else s2 end, case when s1 < s2 then i1 else i2 end,
+         case when s1 < s2 then s2 else s1 end, case when s1 < s2 then i2 else i1 end
+  where s1 is not null and s2 is not null and s1 <> s2 and i1 is not null and i2 is not null
+$$;
+create or replace function public.submit_matches(rows jsonb)
+returns integer language plpgsql security definer set search_path = public as $$
+declare r jsonb; p record; mid bigint; added integer := 0; n integer := 0;
+begin
+  if jsonb_typeof(rows) <> 'array' then return 0; end if;
+  for r in select value from jsonb_array_elements(rows) loop
+    n := n + 1; exit when n > 200;
+    begin
+      select * into p from public._pair(r->>'s1', r->>'i1', r->>'s2', r->>'i2');
+      if p is null or coalesce(r->>'proof', '') !~ '^[0-9a-f]{64}$' then continue; end if;
+      insert into public.matches (a_service, a_id, b_service, b_id, isrc, duration_ms)
+      values (p.a_service, p.a_id, p.b_service, p.b_id, nullif(r->>'isrc', ''), (r->>'ms')::integer)
+      on conflict (a_service, a_id, b_service, b_id)
+        do update set isrc = coalesce(public.matches.isrc, excluded.isrc), updated_at = now()
+      returning id into mid;
+      insert into public.confirmations (match_id, proof) values (mid, r->>'proof') on conflict do nothing;
+      if found then
+        update public.matches set confirmations = confirmations + 1 where id = mid;
+        added := added + 1;
+      end if;
+    exception when others then continue;  -- a bad row (format, number) never fails the others
+    end;
+  end loop;
+  return added;
+end $$;
+create or replace function public.report_match(s1 text, i1 text, s2 text, i2 text, proof text, reason text)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare p record; mid bigint;
+begin
+  select * into p from public._pair(s1, i1, s2, i2);
+  if p is null then return false; end if;
+  select id into mid from public.matches m
+   where m.a_service = p.a_service and m.a_id = p.a_id and m.b_service = p.b_service and m.b_id = p.b_id;
+  if mid is null then return false; end if;
+  insert into public.match_reports (match_id, proof, reason) values (mid, proof, reason) on conflict do nothing;
+  if found then update public.matches set reports = reports + 1 where id = mid; end if;
+  return found;
+exception when others then return false;
+end $$;
+revoke all on function public.submit_matches(jsonb) from public;
+revoke all on function public.report_match(text, text, text, text, text, text) from public;
+grant execute on function public.submit_matches(jsonb) to anon;
+grant execute on function public.report_match(text, text, text, text, text, text) to anon;
+create or replace view public.matches_export as
+  select a_service, a_id, b_service, b_id, isrc, duration_ms, confirmations
+  from public.matches where confirmations >= 2 and reports < confirmations;
+revoke all on public.matches_export from anon, authenticated;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    execute 'grant usage on schema public to service_role';
+    execute 'grant select on public.matches_export to service_role';
+  end if;
+end $$;
 """
+# What anybody could do with it: a pair in "matches" and in "confirmations", a report in "match_reports".
+OLD_ROWS = """
+  select public.submit_matches('[{"s1":"spotify","i1":"a","s2":"ytm","i2":"b","ms":215000,"proof":"%s"}]'::jsonb);
+  select public.report_match('spotify', 'a', 'ytm', 'b', '%s', 'wrong_song');
+""" % ("a" * 64, "b" * 64)
 
 
 def fresh(apply=True, before="", upto=None):
@@ -178,6 +266,17 @@ HIDDEN = {
     "a byte order mark in the middle": "to\ufeffken",
     "a soft hyphen inside a word": "pass\u00adword",
     "50 combining marks on one letter (covers the lines around it)": "Z" + "\u0351\u0346\u034c" * 17,
+    "5 combining marks of other blocks (Cyrillic, symbols, Hebrew, Devanagari, half marks)": "Z\u0488\u20dd\u0591\u0901\ufe20",
+    "5 marks beyond the first plane": "Z" + "\U0001e944" * 5,
+    "a Hangul filler, a letter that shows as nothing": "pass\u3164word",
+    "the other Hangul fillers": "a\u115fb\u1160c\uffa0d",
+    "a blank Braille cell": "pass\u2800word",
+    "an object replacement character": "a\ufffcb",
+    "a combining grapheme joiner": "pass\u034fword",
+    "Mongolian and Khmer characters without a shape": "a\u180bb\u180fc\u17b4d",
+    "Arabic and Syriac format characters": "a\u0600b\u06ddc\u070fd",
+    "music, shorthand and hieroglyph format characters": "a\U0001d173b\U0001bca0c\U00013430d",
+    "a run of wide spaces (pushes the rest out of sight)": "a" + "\u3000" * 6 + "b",
 }
 # With SQL as anon (stronger than a real client): a temporary DOMAIN named "text" makes a SECURITY
 # DEFINER function with an EMPTY search_path run the attacker's code as its owner (the temporary
@@ -210,21 +309,37 @@ def main():
                 "(select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'community%');")
     check("the file cut before its end (pasted in pieces) applies nothing at all", out == "0,0", out)
     check("... so there is no pull for anybody to call", denied(anon("select * from public.community_reports_pull();")))
+    # The worst way to apply it: no transaction, stopped before the grants, with every default privilege still given.
+    fresh(apply=False)
+    sql = open(SCHEMA).read()
+    psql(sql[sql.index("create schema if not exists community;"):sql.index("-- Who may call what")], check=True)
+    owner("insert into community.reports (code, delete_hash, app, build, report, bytes) values ('AAAAAAAA', repeat('a', 64), '2.4.0', 'play', 'Trackhop, the text of a victim', 30);")
+    check("half applied with no transaction: the stats say to anybody only that the doors are wrong", json.loads(anon("select public.community_stats();")[0] or "{}") == {"doors_ok": False}, anon("select public.community_stats();"))
+    check("... a submit is closed, the ping says so, and nothing gives a report", submit() == {"ok": False, "why": "closed"} and ping() == {"report": False}
+          and all(x[2] != 0 and "victim" not in x[0] for x in [anon("select * from public.community_reports_pull();"), anon("select * from public.community_reports_alive();"), anon("select public.community_report_remove('AAAAAAAA');"), anon("select * from community.reports;")]))
     fresh(apply=False, before=OLD_KIT)
     out, err, rc = psql(open(SCHEMA).read())
     check("with the open functions of 15/11 still there, the file refuses and applies nothing",
           rc != 0 and "_acl_ok() is false" in err and owner("select count(*) from pg_namespace where nspname = 'community';") == "0", err[-200:])
-    owner("insert into public.matches (a_service, a_id) values ('spotify', 'x');")
+    check("... and it says why, in words", "of the old kit is still there: run remove_old_kit.sql" in err, err[-400:])
+    left = ("select (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('submit_matches', 'report_match', '_pair')) "
+            "|| ',' || (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'v', 'S'));")
     out, err, rc = psql(open(OLD_KIT_REMOVAL).read())
-    check("remove_old_kit.sql refuses while a table holds rows, and removes nothing",
-          rc != 0 and "holds 1 rows" in err and owner("select count(*) from pg_proc where proname in ('submit_matches', 'report_match', '_pair');") == "3", err[-200:])
-    owner("truncate public.matches cascade;")
-    psql(open(OLD_KIT_REMOVAL).read(), check=True); psql(open(OLD_KIT_REMOVAL).read(), check=True)
-    out = owner("select (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('submit_matches', 'report_match', '_pair')) "
-                "|| ',' || (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'v', 'S'));")
-    check("remove_old_kit.sql takes away the three functions, the view and the three tables (and can run again)", out == "0,0", out)
+    check("remove_old_kit.sql takes away the three functions, the view and the three empty tables, and says so",
+          rc == 0 and owner(left) == "0,0" and out == "DONE. Nothing of the old kit is left", out + err)
+    out, err, rc = psql(open(OLD_KIT_REMOVAL).read())
+    check("... and can run again", rc == 0 and out == "DONE. Nothing of the old kit is left", out + err)
+    fresh(apply=False, before=OLD_KIT)
+    out, err, rc = anon(OLD_ROWS)
+    check("(the old kit takes rows from anybody: one in each table)", owner("select (select count(*) from public.matches) || ',' || (select count(*) from public.confirmations) || ',' || (select count(*) from public.match_reports);") == "1,1,1", out + err)
+    out, err, rc = psql(open(OLD_KIT_REMOVAL).read())
+    check("with rows in all three tables it works too: the functions are gone, the rows set aside", rc == 0 and owner(left) == "0,0" and out.startswith("DONE. The old functions are gone")
+          and owner("select (select count(*) from old_matches.matches) || ',' || (select count(*) from old_matches.confirmations) || ',' || (select count(*) from old_matches.match_reports);") == "1,1,1", out + err)
+    check("... where no API role can read them", denied(anon("select * from old_matches.matches;")) and denied(service("select * from old_matches.matches;")) and denied(anon(OLD_ROWS)))
+    out, err, rc = psql(open(OLD_KIT_REMOVAL).read())
+    check("... and it can run again there too", rc == 0 and out.startswith("DONE."), out + err)
     out, err, rc = psql(open(SCHEMA).read())
-    check("... and then the schema applies", rc == 0 and owner("select community._acl_ok();") == "t", err[-200:])
+    check("... and then the schema applies, and its last line says true", rc == 0 and out.endswith("t") and owner("select community._acl_ok();") == "t", err[-200:])
 
     fresh()
     check("applied twice: the database says its doors are right", owner("select community._acl_ok();") == "t")
@@ -243,7 +358,7 @@ def main():
     check("... a submit answers closed", submit() == {"ok": False, "why": "closed"})
     check("... the maintainer's pull refuses to give anything", service("select * from public.community_reports_pull(again => true);")[2] != 0)
     out, err, rc = service("select public.community_stats();")
-    check("... and the stats say so, with numbers only", rc == 0 and json.loads(out)["doors_ok"] is False and "victim" not in out, out + err)
+    check("... and the stats say so, and nothing else", rc == 0 and json.loads(out) == {"doors_ok": False}, out + err)
     owner("drop function public.community_reports_recent();")
     check("the wrong grant removed: open again", submit(report="open again after the wrong grant was removed").get("ok") is True and ping() == {"report": True})
     owner("grant execute on function public.community_reports_pull(integer, boolean, text) to anon;")
@@ -259,12 +374,31 @@ def main():
         ("a maintainer function granted to authenticated", "grant execute on function public.community_stats() to authenticated;", "revoke execute on function public.community_stats() from authenticated;"),
         ("a function of ours that is not security definer", "create function public.community_x() returns int language sql as 'select 1';", "drop function public.community_x();"),
         ("a function of ours with another search_path", "alter function public.community_ping() set search_path = public;", "alter function public.community_ping() set search_path = pg_catalog, pg_temp;"),
+        ("a table grant to service_role", "grant select on community.reports to service_role;", "revoke select on community.reports from service_role;"),
+        ("one column granted to service_role", "grant select (report) on community.reports to service_role;", "revoke select (report) on community.reports from service_role;"),
+        ("usage on the schema to service_role", "grant usage on schema community to service_role;", "revoke usage on schema community from service_role;"),
+        ("one column granted to anon", "grant select (code) on community.reports to anon;", "revoke select (code) on community.reports from anon;"),
+        ("truncate granted to authenticated", "grant truncate on community.reports to authenticated;", "revoke truncate on community.reports from authenticated;"),
+        ("a policy on the reports (what the Security Advisor suggests)", "create policy p on community.reports for select to anon using (true);", "drop policy p on community.reports;"),
+        ("a view of the reports in public that anon may read", "create view public.v as select * from community.reports; grant select on public.v to anon;", "drop view public.v;"),
+        ("a copy of the reports in public for signed-in users", "create table public.copy as select * from community.reports; grant select on public.copy to authenticated;", "drop table public.copy;"),
+        ("a helper of another name in public that anon may call", "create function public.latest() returns setof text language sql security definer as 'select report from community.reports'; grant execute on function public.latest() to anon;", "drop function public.latest();"),
+        ("anything in public made by another role, whose default privileges still give it away",
+         "do $$ begin if not exists (select 1 from pg_roles where rolname = 'dashboard') then create role dashboard; end if; end $$; grant create on schema public to dashboard; set role dashboard; create function public.made_elsewhere() returns int language sql as 'select 1'; reset role;",
+         "drop function public.made_elsewhere(); revoke create on schema public from dashboard;"),
         ("the open function of 15/11 coming back", "create function public.submit_matches(rows jsonb) returns int language sql as 'select 0';", "drop function public.submit_matches(jsonb);"),
     ]:
         owner(do)
         closed = owner("select community._acl_ok();") == "f" and ping() == {"report": False}
         owner(undo)
         check(f"closes: {what}; reopens when put right", closed and ping() == {"report": True})
+
+    owner("create view public.v as select code from community.reports; grant select on public.v to anon;")
+    out = owner("select community._doors();")
+    check("what is wrong is said in words, one line each", out == "the table, view or sequence public.v can be used by anon", out)
+    owner("drop view public.v; create function public.of_a_trigger() returns event_trigger language plpgsql as 'begin end'; grant execute on function public.of_a_trigger() to anon; create table public.mine (x int); create function public.mine() returns int language sql as 'select 1';")
+    check("a trigger's function, a private table and a private function in public close nothing", owner("select community._acl_ok();") == "t", owner("select community._doors();"))
+    owner("drop function public.of_a_trigger(); drop table public.mine; drop function public.mine();")
 
     print("1. Reading and listing as anonymous")
     reset()
@@ -296,7 +430,7 @@ def main():
     for f in ["community_reports_pull()", "community_reports_alive()", "community_stats()", "community_report_remove('AAAAAAAA')", "community_report_answer('AAAAAAAA', 'fixed')"]:
         check(f"anon cannot call {f}", denied(anon(f"select * from public.{f};")))
     for f in ["community._purge()", "community._limit('report_open')", "community._take('report:h', now(), 99, 1)", "community._code()",
-              "community._clean('x')", "community._acl_ok()", "community._today()", "community._plain('x')"]:
+              "community._clean('x')", "community._acl_ok()", "community._doors()", "community._first('x')", "community._forget_hours()", "community._today()", "community._plain('x')"]:
         check(f"anon cannot call {f}", denied(anon(f"select {f};")))
     check("anon cannot change a limit", denied(anon("update community.limits set value = 0;")))
     out = owner("select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('community', 'public') and c.relname ~ 'match|link|confirm';")
@@ -353,6 +487,13 @@ def main():
     check("the answer carries the day it expires, 30 days on, as the database counts it",
           r.get("expires") == owner("select (now() at time zone 'UTC')::date + 30;"), r)
     check("the tables are still there", owner("select count(*) from community.reports;") == "1")
+    reset()
+    listed = "Note: - it stops at nine\n- then = nothing\n+ and @home"
+    r = submit(report="Trackhop 2.4.7, long enough", note=listed)
+    check("a note written as a list passes, with the label the app puts before it, and is stored as it left", r.get("ok") is True and owner("select note from community.reports;") == listed, r)
+    ORDINARY_MARKS = "Trackhop: \u0e01\u0e49\u0e33 \u0939\u093f\u0928\u094d\u0926\u0940 \u05e9\u05b8\u05c1\u05dc\u05d5\u05b9\u05dd Vi\u1ec7t e\u0301e\u0301\u0323 \u3000\u3000\u97f3\u697d"
+    check("Thai, Hindi, Hebrew with points, decomposed accents and two wide spaces pass", submit(report=ORDINARY_MARKS).get("ok") is True)
+    reset(); submit(report=evil + " padding to be long enough")
     r = submit(report=ORDINARY)
     check("an ordinary text passes: accents, Cyrillic, Japanese, Arabic, emoji with its selector, tab and line break",
           r.get("ok") is True and r.get("sha256") == hashlib.sha256(ORDINARY.encode()).hexdigest(), r)
@@ -362,6 +503,9 @@ def main():
         check(f"refused whole, not cleaned: {what}", r == {"ok": False, "why": "invalid"}, r)
     r = submit(report="x" * 40, note="a note with\u200ba hidden character")
     check("refused in the note too", r == {"ok": False, "why": "invalid"}, r)
+    for first in ['=HYPERLINK("https://evil.example","click")', "+1+cmd|' /C calc'!A0", "-1+1", "@SUM(A1)", "\t=1+1", "\n=1+1", "\uff1d1+1", "\uff0b1", "\uff0d1", "\uff201"]:
+        a, b = submit(report=first + " and more text to be long enough"), submit(report="Trackhop 2.4.7, long enough", note=first)
+        check(f"a report or a note a spreadsheet would run is refused: {first[:12]!r}", a == b == {"ok": False, "why": "invalid"}, (a, b))
     check("nothing refused was stored or counted", owner("select (select count(*) from community.reports) || ',' || (select coalesce(sum(used), 0) from community.budget);") == before)
     out, err, rc = anon("select public.community_report_delete(:'c', :'k');", vars={"c": "' or '1'='1", "k": "x' or '1'='1' --........"})
     check("deletion with SQL in code and key deletes nothing", rc == 0 and json.loads(out) == {"deleted": False} and owner("select count(*) from community.reports;") == "2", out + err)
@@ -500,6 +644,15 @@ def main():
     reset()
     for _ in range(50):
         anon("select public.community_ping();")
+    owner("insert into community.budget values ('report:h', date_trunc('hour', now()) - interval '1 hour', 3), ('report:h', date_trunc('hour', now()) - interval '3 hours', 7), ('report:h', date_trunc('hour', now()) - interval '2 days', 9), ('report:d', date_trunc('day', now(), 'UTC') - interval '1 day', 5);")
+    submit(report="a report sent some hours after the others")
+    check("how many arrived in an hour is forgotten after two hours, with the next report", owner("select string_agg(used::text, ',' order by used) from community.budget where bucket = 'report:h' and win < date_trunc('hour', now());") == "3")
+    owner("insert into community.budget values ('report:h', date_trunc('hour', now()) - interval '4 hours', 7); select community._purge();")
+    check("... and with the purge; the day's number stays its 8 days", owner("select string_agg(bucket || used, ',' order by used) from community.budget where win < date_trunc('hour', now()) and bucket like 'report:%' and used > 1;") == "report:h3,report:d5",
+          owner("select string_agg(bucket || used, ',' order by used) from community.budget;"))
+    reset()
+    for _ in range(50):
+        anon("select public.community_ping();")
     check("50 pings write one row", owner("select count(*) || ',' || max(used) from community.budget where bucket = 'heartbeat';") == "1,1")
 
     print("7. The maintainer's side, retention, no order of arrival")
@@ -522,7 +675,7 @@ def main():
     check("the ping alone purges what has expired (no pg_cron, no pull needed)", owner("select count(*) from community.reports where code = '0DC0DE02';") == "0")
     cols = owner("select string_agg(column_name || ':' || data_type, ',' order by ordinal_position) from information_schema.columns where table_schema = 'community' and table_name = 'reports';")
     check("no column for an address, a device, a contact, a counter or a time of day",
-          cols == "code:text,delete_hash:text,app:text,build:text,report:text,note:text,bytes:integer,created_on:date,pulled_at:timestamp with time zone,"
+          cols == "code:text,delete_hash:text,app:text,build:text,report:text,note:text,bytes:integer,created_on:date,pulled_on:date,"
                   "state:text,fixed_in:text,question:smallint,answered_on:date", cols)
     check("no sequence in the schema: nothing counts the arrivals", owner("select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'community' and c.relkind = 'S';") == "0")
     reset()
@@ -542,7 +695,7 @@ def main():
             break
         seen.update(page); n += len(page); last = page[-1]; pages += 1
     check("the full pull in pages gives all 1 200, each once", n == 1200 and len(seen) == 1200 and pages == 3, (n, len(seen), pages))
-    owner("update community.reports set pulled_at = null;")
+    owner("update community.reports set pulled_on = null;")
     counts = [service("select count(*) from public.community_reports_pull(500);")[0] for _ in range(4)]
     check("the pull of the new ones, call after call: 500, 500, 200, 0", counts == ["500", "500", "200", "0"], counts)
     owner("update community.reports set created_on = (now() at time zone 'UTC')::date - 31 where code <= '000000ZZ';")
@@ -567,7 +720,7 @@ def main():
       grant execute on function public.community_signal_submit(text, text) to anon;
     """)
     check("a new function for the app that the self-check does not know: everything closes", owner("select community._acl_ok();") == "f" and ping() == {"report": False})
-    owner("do $$ declare d text; begin select pg_get_functiondef('community._acl_ok()'::regprocedure) into d; "
+    owner("do $$ declare d text; begin select pg_get_functiondef('community._doors()'::regprocedure) into d; "
           "execute replace(d, $a$('community_ping')$a$, $a$('community_ping'), ('community_signal_submit')$a$); end $$;")
     out, err, rc = anon("select public.community_signal_submit('qobuz', 'login');")
     check("named in the self-check: the doors are right again and the new function works beside the reports",

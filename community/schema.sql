@@ -117,12 +117,25 @@ end $$;
 --   C0 but tab and line feed (so: no ESC, no CR), DEL, C1 (0x9B is CSI for some terminals), soft
 --   hyphen, bidi marks and overrides, zero-width characters, line and paragraph separators, BOM,
 --   interlinear annotation, Unicode tags (invisible ASCII: the usual carrier of hidden instructions
---   for a language model), variation selectors but U+FE0F, and runs of 5 or more combining marks.
+--   for a language model), variation selectors but U+FE0F, letters and symbols that show as nothing
+--   (Hangul fillers, the blank Braille cell, U+FFFC, U+034F), the format characters of Arabic, Syriac,
+--   Kaithi, hieroglyphs, shorthand and music; runs of 5 or more wide spaces, and of 5 or more combining
+--   marks of any script (Unicode 15.1, categories Mn and Me). The app has the same two lists
+--   (ReportText.kt, ReportMarks.kt); CommunityDatabaseTest compares them character by character.
 -- ---------------------------------------------------------------------------------------------
 create or replace function community._clean(t text) returns boolean
 language sql immutable security definer set search_path = pg_catalog, pg_temp as $$
-  select t !~ '[\x01-\x08\x0B-\x1F\x7F\u0080-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFE00-\uFE0E\uFEFF\uFFF9-\uFFFB\U000E0000-\U000E01EF]'
-     and t !~ '[\u0300-\u036F]{5,}'
+  select t !~ '[\x01-\x08\x0B-\x1F\x7F\u0080-\u009F\u00AD\u034F\u0600-\u0605\u061C\u06DD\u070F\u0890\u0891\u08E2\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u2028-\u202E\u2060-\u206F\u2800\u3164\uFE00-\uFE0E\uFEFF\uFFA0\uFFF9-\uFFFC\U000110BD\U000110CD\U00013430-\U0001343F\U0001BCA0-\U0001BCA3\U0001D173-\U0001D17A\U000E0000-\U000E01EF]'
+     and t !~ '[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]{5,}'
+     and t !~ '[\u0300-\u036F\u0483-\u0489\u0591-\u05BD\u05BF\u05C1-\u05C2\u05C4-\u05C5\u05C7\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7-\u06E8\u06EA-\u06ED\u0711\u0730-\u074A\u07A6-\u07B0\u07EB-\u07F3\u07FD\u0816-\u0819\u081B-\u0823\u0825-\u0827\u0829-\u082D\u0859-\u085B\u0898-\u089F\u08CA-\u08E1\u08E3-\u0902\u093A\u093C\u0941-\u0948\u094D\u0951-\u0957\u0962-\u0963\u0981\u09BC\u09C1-\u09C4\u09CD\u09E2-\u09E3\u09FE\u0A01-\u0A02\u0A3C\u0A41-\u0A42\u0A47-\u0A48\u0A4B-\u0A4D\u0A51\u0A70-\u0A71\u0A75\u0A81-\u0A82\u0ABC\u0AC1-\u0AC5\u0AC7-\u0AC8\u0ACD\u0AE2-\u0AE3\u0AFA-\u0AFF\u0B01\u0B3C\u0B3F\u0B41-\u0B44\u0B4D\u0B55-\u0B56\u0B62-\u0B63\u0B82\u0BC0\u0BCD\u0C00\u0C04\u0C3C\u0C3E-\u0C40\u0C46-\u0C48\u0C4A-\u0C4D\u0C55-\u0C56\u0C62-\u0C63\u0C81\u0CBC\u0CBF\u0CC6\u0CCC-\u0CCD\u0CE2-\u0CE3\u0D00-\u0D01\u0D3B-\u0D3C\u0D41-\u0D44\u0D4D\u0D62-\u0D63\u0D81\u0DCA\u0DD2-\u0DD4\u0DD6\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\u0EB1\u0EB4-\u0EBC\u0EC8-\u0ECE\u0F18-\u0F19\u0F35\u0F37\u0F39\u0F71-\u0F7E\u0F80-\u0F84\u0F86-\u0F87\u0F8D-\u0F97\u0F99-\u0FBC\u0FC6\u102D-\u1030\u1032-\u1037\u1039-\u103A\u103D-\u103E\u1058-\u1059\u105E-\u1060\u1071-\u1074\u1082\u1085-\u1086\u108D\u109D\u135D-\u135F\u1712-\u1714\u1732-\u1733\u1752-\u1753\u1772-\u1773\u17B4-\u17B5\u17B7-\u17BD\u17C6\u17C9-\u17D3\u17DD\u180B-\u180D\u180F\u1885-\u1886\u18A9\u1920-\u1922\u1927-\u1928\u1932\u1939-\u193B\u1A17-\u1A18\u1A1B\u1A56\u1A58-\u1A5E\u1A60\u1A62\u1A65-\u1A6C\u1A73-\u1A7C\u1A7F\u1AB0-\u1ACE\u1B00-\u1B03\u1B34\u1B36-\u1B3A\u1B3C\u1B42\u1B6B-\u1B73\u1B80-\u1B81\u1BA2-\u1BA5\u1BA8-\u1BA9\u1BAB-\u1BAD\u1BE6\u1BE8-\u1BE9\u1BED\u1BEF-\u1BF1\u1C2C-\u1C33\u1C36-\u1C37\u1CD0-\u1CD2\u1CD4-\u1CE0\u1CE2-\u1CE8\u1CED\u1CF4\u1CF8-\u1CF9\u1DC0-\u1DFF\u20D0-\u20F0\u2CEF-\u2CF1\u2D7F\u2DE0-\u2DFF\u302A-\u302D\u3099-\u309A\uA66F-\uA672\uA674-\uA67D\uA69E-\uA69F\uA6F0-\uA6F1\uA802\uA806\uA80B\uA825-\uA826\uA82C\uA8C4-\uA8C5\uA8E0-\uA8F1\uA8FF\uA926-\uA92D\uA947-\uA951\uA980-\uA982\uA9B3\uA9B6-\uA9B9\uA9BC-\uA9BD\uA9E5\uAA29-\uAA2E\uAA31-\uAA32\uAA35-\uAA36\uAA43\uAA4C\uAA7C\uAAB0\uAAB2-\uAAB4\uAAB7-\uAAB8\uAABE-\uAABF\uAAC1\uAAEC-\uAAED\uAAF6\uABE5\uABE8\uABED\uFB1E\uFE00-\uFE0F\uFE20-\uFE2F\U000101FD\U000102E0\U00010376-\U0001037A\U00010A01-\U00010A03\U00010A05-\U00010A06\U00010A0C-\U00010A0F\U00010A38-\U00010A3A\U00010A3F\U00010AE5-\U00010AE6\U00010D24-\U00010D27\U00010EAB-\U00010EAC\U00010EFD-\U00010EFF\U00010F46-\U00010F50\U00010F82-\U00010F85\U00011001\U00011038-\U00011046\U00011070\U00011073-\U00011074\U0001107F-\U00011081\U000110B3-\U000110B6\U000110B9-\U000110BA\U000110C2\U00011100-\U00011102\U00011127-\U0001112B\U0001112D-\U00011134\U00011173\U00011180-\U00011181\U000111B6-\U000111BE\U000111C9-\U000111CC\U000111CF\U0001122F-\U00011231\U00011234\U00011236-\U00011237\U0001123E\U00011241\U000112DF\U000112E3-\U000112EA\U00011300-\U00011301\U0001133B-\U0001133C\U00011340\U00011366-\U0001136C\U00011370-\U00011374\U00011438-\U0001143F\U00011442-\U00011444\U00011446\U0001145E\U000114B3-\U000114B8\U000114BA\U000114BF-\U000114C0\U000114C2-\U000114C3\U000115B2-\U000115B5\U000115BC-\U000115BD\U000115BF-\U000115C0\U000115DC-\U000115DD\U00011633-\U0001163A\U0001163D\U0001163F-\U00011640\U000116AB\U000116AD\U000116B0-\U000116B5\U000116B7\U0001171D-\U0001171F\U00011722-\U00011725\U00011727-\U0001172B\U0001182F-\U00011837\U00011839-\U0001183A\U0001193B-\U0001193C\U0001193E\U00011943\U000119D4-\U000119D7\U000119DA-\U000119DB\U000119E0\U00011A01-\U00011A0A\U00011A33-\U00011A38\U00011A3B-\U00011A3E\U00011A47\U00011A51-\U00011A56\U00011A59-\U00011A5B\U00011A8A-\U00011A96\U00011A98-\U00011A99\U00011C30-\U00011C36\U00011C38-\U00011C3D\U00011C3F\U00011C92-\U00011CA7\U00011CAA-\U00011CB0\U00011CB2-\U00011CB3\U00011CB5-\U00011CB6\U00011D31-\U00011D36\U00011D3A\U00011D3C-\U00011D3D\U00011D3F-\U00011D45\U00011D47\U00011D90-\U00011D91\U00011D95\U00011D97\U00011EF3-\U00011EF4\U00011F00-\U00011F01\U00011F36-\U00011F3A\U00011F40\U00011F42\U00013440\U00013447-\U00013455\U00016AF0-\U00016AF4\U00016B30-\U00016B36\U00016F4F\U00016F8F-\U00016F92\U00016FE4\U0001BC9D-\U0001BC9E\U0001CF00-\U0001CF2D\U0001CF30-\U0001CF46\U0001D167-\U0001D169\U0001D17B-\U0001D182\U0001D185-\U0001D18B\U0001D1AA-\U0001D1AD\U0001D242-\U0001D244\U0001DA00-\U0001DA36\U0001DA3B-\U0001DA6C\U0001DA75\U0001DA84\U0001DA9B-\U0001DA9F\U0001DAA1-\U0001DAAF\U0001E000-\U0001E006\U0001E008-\U0001E018\U0001E01B-\U0001E021\U0001E023-\U0001E024\U0001E026-\U0001E02A\U0001E08F\U0001E130-\U0001E136\U0001E2AE\U0001E2EC-\U0001E2EF\U0001E4EC-\U0001E4EF\U0001E8D0-\U0001E8D6\U0001E944-\U0001E94A]{5,}'
+$$;
+
+-- A text whose first character makes a spreadsheet read it as a formula (= + - @, their wide forms), or
+-- that starts with a blank, is not stored: whoever opens an export of this table opens texts. The app's
+-- report starts with "Trackhop" and its note with "Note: ", so a list written with dashes is taken.
+create or replace function community._first(t text) returns boolean
+language sql immutable security definer set search_path = pg_catalog, pg_temp as $$
+  select t !~ '^[-=+@\s\uFF0B\uFF0D\uFF1D\uFF20]'
 $$;
 
 -- ---------------------------------------------------------------------------------------------
@@ -143,7 +156,8 @@ create table if not exists community.reports (
   -- The day (UTC), not the time. This does NOT hide a report from whoever holds the platform's
   -- request logs for that day (address, time, size of the request): the size still tells them apart.
   created_on  date not null default (pg_catalog.now() at time zone 'UTC')::date,
-  pulled_at   timestamptz,
+  -- The day the maintainer first pulled it.
+  pulled_on   date,
   -- The answer the person reads inside the app: a state from a closed list, a version, the number
   -- of a question whose words live in the app. Never a free text. It dies with the report.
   state       text not null default 'received'
@@ -154,9 +168,17 @@ create table if not exists community.reports (
 );
 create index if not exists reports_delete_hash on community.reports (delete_hash);
 create index if not exists reports_created_on on community.reports (created_on);
-create index if not exists reports_unpulled on community.reports (code) where pulled_at is null;
+create index if not exists reports_unpulled on community.reports (code) where pulled_on is null;
 alter table community.reports enable row level security;
 -- No policy on purpose: with RLS on and no policy, a role that somehow got a grant still sees nothing.
+
+-- How many arrived in an hour, next to rows that say only their day, would tell the hour of a report: the
+-- hours that are over go after two (with every purge and every report sent). What nobody can take
+-- away here: the rows lie on the disk in the order they came, for whoever holds the whole database.
+create or replace function community._forget_hours() returns void
+language sql volatile security definer set search_path = pg_catalog, pg_temp as $$
+  delete from community.budget where bucket like '%:h' and win < pg_catalog.now() - interval '2 hours'
+$$;
 
 -- Retention: a report made on day D goes when day D + report_days begins (so it lives less than
 -- report_days days), and so do old budget windows. Called by the ping (once an hour at most), by
@@ -170,6 +192,7 @@ begin
    where created_on <= community._today() - greatest(community._limit('report_days'), 1)::integer;
   get diagnostics n = row_count;
   delete from community.budget where win < pg_catalog.now() - interval '8 days';
+  perform community._forget_hours();
   return n;
 end $$;
 
@@ -192,45 +215,71 @@ language sql immutable security definer set search_path = pg_catalog, pg_temp as
 $$;
 
 -- ---------------------------------------------------------------------------------------------
--- The database checks its own doors. False as soon as:
---   * anon, authenticated or PUBLIC may execute anything of ours but the app's four functions, or
---     touch a table or the schema;
---   * a table of ours has row level security off;
---   * a function of ours is not SECURITY DEFINER with search_path = pg_catalog, pg_temp;
---   * the open functions of the kit of 15/11 are still in "public" (remove_old_kit.sql).
+-- The database checks its own doors. community._doors() gives what is wrong, a line each, in words;
+-- community._acl_ok() is true when it gives nothing. Wrong are:
+--   * anything of ours that anon, authenticated or PUBLIC may execute but the app's four functions, or
+--     a table or the schema they may touch; for service_role, the tables and the schema too;
+--   * ANY other function, table, view or sequence of "public" that anon, authenticated or PUBLIC may use,
+--     whoever made it (this project has nothing else to offer; what an extension brought is left out);
+--   * a policy on a table of ours: with none, a grant given by mistake still shows nothing;
+--   * a table of ours with row level security off;
+--   * a function of ours that is not SECURITY DEFINER with search_path = pg_catalog, pg_temp;
+--   * the open functions of the kit of 15/11 still in "public" (remove_old_kit.sql).
 -- community_ping then answers report:false (the status file turns the feature off in every app
 -- within a day) and a submit answers "closed": a mistake in a deployment closes the feature instead
 -- of opening the reports. To add a door later (a new function for the app), it must be named here.
 -- ---------------------------------------------------------------------------------------------
-create or replace function community._acl_ok() returns boolean
+create or replace function community._doors() returns setof text
 language sql stable security definer set search_path = pg_catalog, pg_temp as $$
   with who as (
     select rolname::text as name from pg_catalog.pg_roles where rolname in ('anon', 'authenticated')
     union all select 'public'
+  ), inside as (
+    select name from who union all select rolname::text from pg_catalog.pg_roles where rolname = 'service_role'
   ), allowed (fn) as (values
     ('community_report_submit'), ('community_report_delete'), ('community_report_status'), ('community_ping')
-  ), ours as (
-    select p.oid, p.proname, n.nspname, p.prosecdef, p.proconfig
+  ), fns as (
+    select p.oid, p.proname, n.nspname, p.prosecdef, p.proconfig, p.oid::regprocedure::text as sig,
+           n.nspname = 'community' or p.proname like 'community\_%' as ours,
+           -- a trigger's function cannot be called; Supabase makes one of its own in "public"
+           p.prorettype in ('trigger'::regtype, 'event_trigger'::regtype) as trig,
+           exists (select 1 from pg_catalog.pg_depend d where d.classid = 'pg_catalog.pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e') as ext
       from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
-     where n.nspname = 'community' or (n.nspname = 'public' and p.proname like 'community\_%')
+     where n.nspname in ('community', 'public')
+  ), rels as (
+    select c.oid, c.relkind, c.relrowsecurity, n.nspname, c.oid::regclass::text as sig,
+           exists (select 1 from pg_catalog.pg_depend d where d.classid = 'pg_catalog.pg_class'::regclass and d.objid = c.oid and d.deptype = 'e') as ext
+      from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+     where n.nspname in ('community', 'public') and c.relkind in ('r', 'v', 'm', 'S', 'p', 'f')
   )
-  select not exists (
-      select 1 from ours, who
-       where pg_catalog.has_function_privilege(who.name, ours.oid, 'execute')
-         and not (who.name = 'anon' and ours.nspname = 'public' and ours.proname in (select fn from allowed)))
-    and not exists (
-      select 1 from ours
-       where not ours.prosecdef or ours.proconfig is null or not ('search_path=pg_catalog, pg_temp' = any(ours.proconfig)))
-    and not exists (
-      select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace, who
-       where n.nspname = 'community' and c.relkind in ('r', 'v', 'm', 'S', 'p')
-         and (pg_catalog.has_table_privilege(who.name, c.oid, 'select') or pg_catalog.has_table_privilege(who.name, c.oid, 'update')
-              or (c.relkind <> 'S' and (pg_catalog.has_table_privilege(who.name, c.oid, 'insert') or pg_catalog.has_table_privilege(who.name, c.oid, 'delete')))))
-    and not exists (select 1 from who where pg_catalog.has_schema_privilege(who.name, 'community', 'usage') or pg_catalog.has_schema_privilege(who.name, 'community', 'create'))
-    and not exists (select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-                     where n.nspname = 'community' and c.relkind = 'r' and not c.relrowsecurity)
-    and not exists (select 1 from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
-                     where n.nspname = 'public' and p.proname in ('submit_matches', 'report_match'))
+  select 'the function ' || f.sig || ' can be called by ' || w.name from fns f, who w
+   where pg_catalog.has_function_privilege(w.name, f.oid, 'execute')
+     and (f.ours or not f.trig and not f.ext)
+     and not (w.name = 'anon' and f.nspname = 'public' and f.proname in (select fn from allowed))
+  union all
+  select 'the table, view or sequence ' || r.sig || ' can be used by ' || w.name from rels r, inside w
+   where (r.nspname = 'community' or w.name <> 'service_role' and not r.ext)
+     and case when r.relkind = 'S' then pg_catalog.has_sequence_privilege(w.name, r.oid, 'usage, select, update')
+              else pg_catalog.has_table_privilege(w.name, r.oid, 'select, insert, update, delete, truncate, references, trigger')
+                or pg_catalog.has_any_column_privilege(w.name, r.oid, 'select, insert, update, references') end
+  union all
+  select 'the schema community is open to ' || w.name from inside w
+   where pg_catalog.has_schema_privilege(w.name, 'community', 'usage, create')
+  union all
+  select 'row level security is off on ' || r.sig from rels r where r.nspname = 'community' and r.relkind in ('r', 'p') and not r.relrowsecurity
+  union all
+  select 'there is a policy, "' || p.polname || '", on ' || r.sig from pg_catalog.pg_policy p join rels r on r.oid = p.polrelid where r.nspname = 'community'
+  union all
+  select 'the function ' || f.sig || ' is not "security definer" with search_path = pg_catalog, pg_temp' from fns f
+   where f.ours and (not f.prosecdef or f.proconfig is null or not ('search_path=pg_catalog, pg_temp' = any(f.proconfig)))
+  union all
+  select 'the function ' || f.sig || ' of the old kit is still there: run remove_old_kit.sql' from fns f
+   where f.nspname = 'public' and f.proname in ('submit_matches', 'report_match')
+$$;
+
+create or replace function community._acl_ok() returns boolean
+language sql stable security definer set search_path = pg_catalog, pg_temp as $$
+  select not exists (select 1 from community._doors())
 $$;
 
 -- ---------------------------------------------------------------------------------------------
@@ -239,6 +288,8 @@ $$;
 --   * nothing is changed on the way in: refused or stored as sent. "sha256" is that of the stored
 --     text, which the app compares with the text it showed;
 --   * "expires" is the day the report is deleted by itself, as this database counts it;
+--   * "busy" does not say which budget is used up, but whoever sends until it comes learns how many
+--     others had sent that hour or that day (20 or 100 less their own). Known and accepted: numbers only;
 --   * a refusal for lack of budget uses up nothing of the other budgets, and is counted (bucket
 --     "report_refused", per day) so that the maintainer sees a flood.
 -- ---------------------------------------------------------------------------------------------
@@ -260,10 +311,12 @@ begin
      or build not in ('play', 'appgallery', 'full', 'fdroid', 'desktop', 'msstore', 'docker')
      or (note is not null and (char_length(note) not between 1 and community._limit('note_max_chars') or note <> btrim(note)))
      or report !~ '[^[:space:]]{3}'
-     or not community._clean(report) or not community._clean(coalesce(note, '')) then
+     or not community._clean(report) or not community._clean(coalesce(note, ''))
+     or not community._first(report) or not community._first(coalesce(note, 'none')) then
     return jsonb_build_object('ok', false, 'why', 'invalid');
   end if;
   size_ := octet_length(report) + octet_length(coalesce(note, ''));
+  perform community._forget_hours();
 
   begin
     if not community._take('report:h', date_trunc('hour', pg_catalog.now()), community._limit('report_per_hour'), 1)
@@ -360,8 +413,8 @@ end $$;
 -- ---------------------------------------------------------------------------------------------
 -- The maintainer's side (secret key, the dedicated private repository). Every function that gives
 -- or changes a report refuses to run while a door is wrong (community._acl_ok): even a grant given
--- by mistake on one of THESE functions returns nothing. community_stats alone always answers, with
--- numbers only, so that the maintainer sees "doors_ok": false.
+-- by mistake on one of THESE functions returns nothing. community_stats alone always answers: with
+-- numbers only, and while a door is wrong with "doors_ok": false and nothing else.
 -- ---------------------------------------------------------------------------------------------
 -- Reports not yet pulled, and marks them pulled; "again" true gives every stored report. In pages:
 -- pass the last code received as after_code until nothing comes back. Ordered by the code, which is
@@ -376,10 +429,10 @@ begin
   return query
     with picked as (
       select t.code from community.reports t
-       where (again or t.pulled_at is null) and t.code > coalesce(after_code, '')
+       where (again or t.pulled_on is null) and t.code > coalesce(after_code, '')
        order by t.code limit least(greatest(max_rows, 1), 1000)
     ), marked as (
-      update community.reports t set pulled_at = coalesce(t.pulled_at, pg_catalog.now())
+      update community.reports t set pulled_on = coalesce(t.pulled_on, community._today())
         from picked where t.code = picked.code
       returning t.code, t.app, t.build, t.report, t.note, t.state, t.created_on
     )
@@ -430,14 +483,14 @@ end $$;
 -- Numbers only, to see a flood, a full table or a wrong grant without reading a report.
 create or replace function public.community_stats()
 returns jsonb language sql security definer set search_path = pg_catalog, pg_temp as $$
-  select jsonb_build_object(
-    'doors_ok', community._acl_ok(),
+  select case when not community._acl_ok() then jsonb_build_object('doors_ok', false) else jsonb_build_object(
+    'doors_ok', true,
     'reports', (select count(*) from community.reports),
     'reports_bytes', (select coalesce(sum(bytes), 0) from community.reports),
-    'reports_unpulled', (select count(*) from community.reports where pulled_at is null),
+    'reports_unpulled', (select count(*) from community.reports where pulled_on is null),
     'oldest', (select min(created_on) from community.reports),
     'budget_today', (select coalesce(jsonb_object_agg(bucket, used), '{}'::jsonb) from community.budget
-                      where win = date_trunc('day', pg_catalog.now(), 'UTC')))
+                      where win = date_trunc('day', pg_catalog.now(), 'UTC'))) end
 $$;
 
 -- ---------------------------------------------------------------------------------------------
@@ -490,13 +543,14 @@ do $$ begin
 end $$;
 
 -- The last word: if the doors are not as they must be, nothing of this file is kept.
-do $$ begin
-  if not community._acl_ok() then
-    raise exception 'community._acl_ok() is false: nothing was applied. Is remove_old_kit.sql done? Is another function named community_… in "public"?';
+do $$ declare wrong text; begin
+  select string_agg('  - ' || d, E'\n') into wrong from community._doors() d;
+  if wrong is not null then
+    raise exception E'NOTHING WAS APPLIED. community._acl_ok() is false, because:\n%\nThe steps are in community/README.md.', wrong;
   end if;
 end $$;
 
 commit;
 
--- To check by hand after every deployment on the real project (expected: t):
---   select community._acl_ok();
+-- What the SQL editor shows at the end: true.
+select community._acl_ok() as "all closed: must be true";
