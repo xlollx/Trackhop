@@ -37,4 +37,6 @@
     <string name="bridge_setlist_cancel">Cancelar</string>
     <string name="webview_old_notice">Seu Android System WebView/Chrome pode estar desatualizado (versão %1$s). Alguns logins pela web podem não funcionar até você atualizá-lo.</string>
     <string name="webview_old_update">Atualizar na Play Store</string>
+    <string name="bridge_amazon_again">Você já fez login no Amazon Music. Se fizer login de novo, o login atual é removido primeiro e a Amazon pede a sua conta.</string>
+    <string name="bridge_amazon_again_yes">Fazer login de novo</string>
 </resources>

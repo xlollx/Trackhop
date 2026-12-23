@@ -37,4 +37,6 @@
     <string name="bridge_setlist_cancel">İptal</string>
     <string name="webview_old_notice">Android System WebView/Chrome eski olabilir (sürüm %1$s). Güncelleyene kadar bazı web girişleri çalışmayabilir.</string>
     <string name="webview_old_update">Play Store\'da güncelle</string>
+    <string name="bridge_amazon_again">Amazon Music\'te zaten oturum açtınız. Yeniden oturum açarsanız önce şimdiki oturum kaldırılır ve Amazon hesabınızı sorar.</string>
+    <string name="bridge_amazon_again_yes">Yeniden oturum aç</string>
 </resources>
