@@ -5115,4 +5115,5 @@
     <string name="likes_lookalike_note">Una playlist normale, non i brani che ti piacciono su %1$s</string>
     <string name="likes_remove_confirm">Togliere il “Mi piace” ai brani scelti su %2$s (%1$d)? Escono da “%3$s”.</string>
     <string name="removal_still_listed">%1$s li elenca ancora</string>
+    <string name="unplayable_to_do">Ancora da fare: %1$d. %2$s</string>
 </resources>

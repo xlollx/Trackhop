@@ -5112,4 +5112,5 @@
     <string name="likes_lookalike_note">Eine normale Playlist, nicht die Songs, die dir bei %1$s gefallen</string>
     <string name="likes_remove_confirm">Den gewählten Songs bei %2$s das „Gefällt mir“ nehmen (%1$d)? Sie verschwinden aus „%3$s“.</string>
     <string name="removal_still_listed">%1$s führt sie noch auf</string>
+    <string name="unplayable_to_do">Noch offen: %1$d. %2$s</string>
 </resources>
