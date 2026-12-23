@@ -9,10 +9,11 @@ import com.xlollx.songport.server.Html.h
 internal object SetUpFile {
     /**
      * The largest one read: it holds every File playlist with its dated copies, so it can pass the 20 MB
-     * of the other forms by far, and what this server wrote it must take back. An eighth of the [memory]
-     * Trackhop may use, since the text is in it more than once while it is read.
+     * of the other forms by far, and what this server wrote it must take back. A sixteenth of the [memory]
+     * Trackhop may use: opening an encrypted one takes some twelve times its size (measured), and in
+     * Docker a server out of memory stops.
      */
-    fun limit(memory: Long = Runtime.getRuntime().maxMemory()): Int = (memory / 8).coerceIn(20_000_000L, 256_000_000L).toInt()
+    fun limit(memory: Long = Runtime.getRuntime().maxMemory()): Int = (memory / 16).coerceIn(20_000_000L, 256_000_000L).toInt()
 
     fun tooLarge(limit: Int = limit()) = "Files up to ${limit / 1_000_000} MB."
 }

@@ -206,14 +206,10 @@ class FullBackupWebTest {
         val size = big.length()
         assertTrue(size > 21_000_000)
         val plain = get("/tools/config?download=1").body()
-        val locked = post("/tools/config", "action=encrypted&password=$password&password2=$password").body()
         big.delete()
 
         val dry = api("POST", "config?dryRun=true", plain)
         assertEquals(dry.body().take(200), 200, dry.statusCode())
-        val sealedDry = api("POST", "config?dryRun=true", locked, "X-Backup-Password", password)
-        assertEquals(sealedDry.body().take(200), 200, sealedDry.statusCode())
-        assertTrue(upload(locked).body().contains("Enter its password"))
         val read = upload(plain)
         assertEquals(read.body().take(200), 200, read.statusCode())
         val pending = Regex("""name="pending" value="([^"]+)"""").find(read.body())!!.groupValues[1]
@@ -224,9 +220,20 @@ class FullBackupWebTest {
         assertEquals(413, post("/files/text", "text=" + "x".repeat(20_000_001)).statusCode())
     }
 
+    /** Encrypted, it is a third larger than what it holds. */
+    @Test fun anEncryptedSetUpLargerThanTheOtherFormsComesBackIn() {
+        Features.v2 = true
+        File(com.xlollx.songport.providers.LocalFilesProvider.dir(env), "big.csv").writeText("Title,Artist\n" + "A song,Somebody\n".repeat(920_000))
+        val locked = post("/tools/config", "action=encrypted&password=$password&password2=$password").body()
+        assertTrue("${locked.length}", locked.length > 20_000_000)
+        val dry = api("POST", "config?dryRun=true", locked, "X-Backup-Password", password)
+        assertEquals(dry.body().take(200), 200, dry.statusCode())
+        assertTrue(upload(locked).body().contains("Enter its password"))
+    }
+
     @Test fun theLargestSetUpFollowsTheMemory() {
         assertEquals("never less than before", 20_000_000, SetUpFile.limit(64L shl 20))
-        assertEquals(64 shl 20, SetUpFile.limit(512L shl 20))
+        assertEquals(32 shl 20, SetUpFile.limit(512L shl 20))
         assertEquals(256_000_000, SetUpFile.limit(64L shl 30))
     }
 
