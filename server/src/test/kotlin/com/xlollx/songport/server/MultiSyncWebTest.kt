@@ -17,6 +17,7 @@ import com.xlollx.songport.shared.SharedProvider
 import com.xlollx.songport.sync.HandOver
 import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.ServerSyncs
+import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.Timing
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -74,7 +75,12 @@ class MultiSyncWebTest {
         override fun disconnect(ctx: Env) {}
         override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, id, t.size) } }
         override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(playlistId, playlistId)
-        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = synchronized(lists) { lists[playlistId]?.toList() } ?: throw IllegalStateException("no playlist $playlistId")
+        /** A playlist listed only once its latch is open: a slow service. */
+        val gate = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
+            gate[playlistId]?.await(20, java.util.concurrent.TimeUnit.SECONDS)
+            return synchronized(lists) { lists[playlistId]?.toList() } ?: throw IllegalStateException("no playlist $playlistId")
+        }
         override suspend fun search(ctx: Env, track: Track): List<Track> = catalogue.filter { Matcher.normalizeTitle(it.title) == Matcher.normalizeTitle(track.title) }
         override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist { synchronized(lists) { lists[name] = ArrayList() }; return Playlist(name, name, 0) }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists.getOrPut(playlistId) { ArrayList() } += tracks }; synchronized(log) { log += "$serviceId+${tracks.size}" } }
@@ -300,15 +306,61 @@ class MultiSyncWebTest {
         val before = env.store.data.reports.map { it.id }.toSet()
         assertEquals(303, post("/multi/${g.id}/run", "").statusCode())
         waitRun(g.id)
-        // The reports, newest first: read backwards, the order they ran in.
+        // The reports, newest first: read backwards, the order they ended in.
         val ran = env.store.data.reports.filter { it.id !in before }.reversed().map { it.jobId }
-        assertEquals(order, ran)
-        // Every two-way playlist's sync into the group's list first, then the list into every playlist.
-        val ups = members().mapNotNull { it.up?.id }.toSet()
-        assertTrue(ran.take(ups.size).toSet() == ups)
+        assertEquals(order.sorted(), ran.sorted())
+        // Every two-way playlist's sync into the group's list first, in their order, then the list into every playlist (side by side).
+        val ups = members().mapNotNull { it.up?.id }
+        assertEquals(ups, ran.take(ups.size))
         // Through the API too.
         assertEquals(202, api("POST", "multi/${g.id}/run").statusCode())
         waitRun(g.id)
+    }
+
+    private fun waitUntil(what: String, seen: () -> String = { "" }, cond: () -> Boolean) {
+        val until = System.currentTimeMillis() + 15_000
+        while (!cond()) { assertTrue("waited for: $what ${seen()}", System.currentTimeMillis() < until); Thread.sleep(20) }
+    }
+
+    /** Several targets at work at once: the pages and the API say all of them, another sync finds its place, and Stop reaches each. */
+    @Test fun targetsRunSideBySideAndEverythingSaysSo() {
+        val g = createFromForm()
+        fd.lists["dmix"] = ArrayList(); fc.lists["alone"] = ArrayList()
+        post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact")
+        val down = members().associate { it.playlist.provider to it.down.id }
+        val gate = java.util.concurrent.CountDownLatch(1)
+        try {
+            // fb and fd answer when told to; the source and fc at once.
+            fb.gate["Mix"] = gate; fd.gate["dmix"] = gate
+            assertEquals(303, post("/multi/${g.id}/run", "").statusCode())
+            waitUntil("only the two slow ones left, at work together") { runner.groupBatch(g.id)?.left?.toSet() == setOf(down["fb"], down["fd"]) && down["fd"]!! in SyncState.running.value }
+            val page = get("/multi/${g.id}").body()
+            assertEquals(page, 2, Regex("data-phase=\"now\"").findAll(page).count())
+            assertTrue(page, page.contains("Syncing FB, FD · 3 of 4"))
+            assertEquals(listOf("now", "done", "now"), api("GET", "multi/${g.id}").obj()["targets"]!!.jsonArray.map { it.jsonObject["phase"]!!.jsonPrimitive.content })
+            // A sync by itself (to a service that answers: the copy made before it reads the whole of it) has its place at once: the group holds one, whatever it runs.
+            env.store.upsertJob(SyncJob("classic", "Classic", PlaylistRef("fa", "mix", "mix"), PlaylistRef("fc", "alone", "alone")))
+            runner.start(env.store.job("classic")!!)
+            waitUntil("the classic sync through", { "${fc.titles("alone")}, ${env.store.data.reports.firstOrNull { it.jobId == "classic" }}" }) { fc.titles("alone") == (1..11).toList() }
+            assertTrue(runner.isGroupRunning(g.id))
+            assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
+            assertEquals("the stop reaches both", setOf(down["fb"], down["fd"]), SyncState.stopping.value)
+        } finally { gate.countDown() }
+        waitRun(g.id)
+    }
+
+    /** Two multi syncs asked at once, on the same services: both end, whole. */
+    @Test fun twoGroupsAtOnceBothEnd() {
+        val g = createFromForm()
+        fd.lists["dmix"] = ArrayList(); fb.lists["b2"] = ArrayList(); fc.lists["c2"] = ArrayList(); fa.lists["a2"] = mutableListOf(fa.song(12))
+        val other = NwayEdit.create(env, NwayEdit.Draft("Other", NwayEdit.Item("fa", "a2", "a2"), listOf(
+            NwayEdit.Item("fb", "b2", "b2", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "c2", "c2", mode = NwayEdit.Mode.TWO_WAY), NwayEdit.Item("fd", "dmix", "dmix", mode = NwayEdit.Mode.KEEP))))
+        synchronized(fa.lists) { fa.lists["mix"]!! += fa.song(12) }
+        assertTrue(runner.startGroup(g))
+        assertTrue(runner.startGroup(other))
+        waitRun(g.id); waitRun(other.id)
+        assertEquals((1..12).toList(), fb.titles("Mix"))
+        for ((s, l) in listOf(fb to "b2", fc to "c2", fd to "dmix")) assertEquals(l, listOf(12), s.titles(l))
     }
 
     @Test fun theAddedAndRemovedListsAreOneRowPerSong() {
@@ -342,7 +394,7 @@ class MultiSyncWebTest {
         groups.clear()
         runner.tick(later, begin = {}, beginGroup = { groups += it.id })
         assertTrue(groups.isEmpty())
-        // The real start: its syncs one after the other, the ones that are on.
+        // The real start: its syncs that are on.
         env.store.update { d -> d.copy(jobs = d.jobs.map { if (SharedGroups.sharedSide(it) == g.id) it.copy(enabled = true) else it }) }
         val before = env.store.data.reports.size
         assertTrue(runner.startGroup(g, scheduled = true))
@@ -387,6 +439,137 @@ class MultiSyncWebTest {
         assertTrue(env.store.data.groups.isEmpty() && env.store.data.jobs.isEmpty())
         assertEquals(404, api("DELETE", "multi/${g.id}").statusCode())
         assertEquals((1..11).toList(), fb.titles("bmix"))
+    }
+
+    private fun cli(vararg args: String): Triple<Int, String, String> {
+        val out = java.io.ByteArrayOutputStream()
+        val err = java.io.ByteArrayOutputStream()
+        val code = Cli.run(args.toList() + listOf("--url", base, "--token", token), emptyMap(), java.io.PrintStream(out, true, "UTF-8"), java.io.PrintStream(err, true, "UTF-8"))
+        return Triple(code, out.toString("UTF-8"), err.toString("UTF-8"))
+    }
+
+    @Test fun aSyncOfAMultiSyncIsNotDeletedOrSplitByItself() {
+        val g = createFromForm()
+        val before = env.store.data.jobs
+        val (source, exact, twoWay) = members()
+        for (id in listOf(source.down.id, source.up!!.id, exact.down.id, twoWay.down.id)) {
+            val no = api("DELETE", "syncs/$id")
+            assertEquals(no.body(), 409, no.statusCode())
+            assertTrue(no.body(), no.body().contains("multi sync \\\"Mix\\\"") && no.body().contains("/api/v1/multi/${g.id}") && no.body().contains("trackhop multi delete"))
+        }
+        for (id in listOf(source.down.id, twoWay.down.id)) assertEquals(409, api("PATCH", "syncs/$id", """{"twoWay": false}""").statusCode())
+        // The web's own forms, by themselves or with others.
+        val to = post("/syncs/${source.down.id}/delete", "").location()
+        assertTrue(to, to.startsWith("/multi/${g.id}?err=") && to.contains("multi sync Mix"))
+        assertTrue(post("/syncs/bulk", "action=delete-confirmed&job=${enc(exact.down.id)}").location().startsWith("/multi/${g.id}?err="))
+        // The command line says it too.
+        val (code, _, err) = cli("delete", source.down.id)
+        assertEquals(1, code)
+        assertTrue(err, err.contains("part of the multi sync \"Mix\""))
+        assertEquals(before, env.store.data.jobs)
+        assertEquals(200, api("GET", "multi/${g.id}").statusCode())
+    }
+
+    @Test fun aSyncOfAMultiSyncStillTakesTheChangesThatDoNotSplitIt() {
+        createFromForm()
+        val kept = members()[1].down.id
+        assertEquals(200, api("PATCH", "multi/${group().id}/targets/$kept", """{"way": "keep"}""").statusCode())
+        val shape = shape(env.store.data.jobs, group().id)
+        // Turned off and on, renamed, and what a GET gave sent back as it was: its links stay the group's.
+        for (m in members()) for (j in listOfNotNull(m.down, m.up)) {
+            val now = api("GET", "syncs/${j.id}").obj()
+            assertEquals(group().id, now["multi"]!!.jsonObject["id"]!!.jsonPrimitive.content)
+            assertEquals("Mix", now["multi"]!!.jsonObject["name"]!!.jsonPrimitive.content)
+            val back = """{"enabled": false, "twoWay": ${now["twoWay"]}, "twoWayRemovals": ${now["twoWayRemovals"]}, "mirrorRemovals": ${now["mirrorRemovals"]}, "archive": ${now["archive"]}}"""
+            val res = api("PATCH", "syncs/${j.id}", back)
+            assertEquals(res.body(), 200, res.statusCode())
+            assertFalse(env.store.job(j.id)!!.enabled)
+            assertEquals(200, api("PATCH", "syncs/${j.id}", """{"enabled": true}""").statusCode())
+        }
+        assertEquals(shape, shape(env.store.data.jobs, group().id))
+        env.store.upsertJob(SyncJob("classic", "Classic", PlaylistRef("fa", "mix", "mix"), PlaylistRef("fd", "dmix", "dmix")))
+        assertEquals("null", api("GET", "syncs/classic").obj()["multi"].toString())
+        assertEquals(200, api("DELETE", "syncs/classic").statusCode())
+    }
+
+    /** What 2.4.5 took for one sync of a multi sync, other than deleting or splitting it, is still taken. */
+    @Test fun howASyncOfAMultiSyncFollowsIsStillChangedByItself() {
+        createFromForm()
+        val (source, exact, twoWay) = members()
+        fun patch(id: String, change: String) = api("PATCH", "syncs/$id", change).let { assertEquals(change + it.body(), 200, it.statusCode()); env.store.job(id)!! }
+        assertFalse(patch(twoWay.down.id, """{"twoWayRemovals": false}""").twoWayRemovals)
+        assertTrue(patch(twoWay.down.id, """{"twoWayRemovals": true}""").twoWayRemovals)
+        assertFalse(patch(exact.down.id, """{"changes": "add"}""").mirrorRemovals)
+        assertTrue(patch(exact.down.id, """{"changes": "archive"}""").archive)
+        // A target that keeps its additions made an exact copy.
+        assertEquals(200, api("PATCH", "multi/${group().id}/targets/${exact.down.id}", """{"way": "keep"}""").statusCode())
+        val copy = patch(exact.down.id, """{"changes": "mirror"}""")
+        assertTrue(copy.toString(), copy.mirrorRemovals && !copy.twoWayRemovals)
+        // The web's form for one sync.
+        val form = "name=Renamed&schedule=DAILY&changes=add&twoWayRemovals=on"
+        assertFalse(post("/syncs/${source.down.id}/schedule", form).location().contains("err="))
+        assertEquals("Renamed", env.store.job(source.down.id)!!.name)
+        assertEquals(source.up!!.id, env.store.job(source.down.id)!!.linkedJobId)
+        assertEquals(3, members().size)
+        assertTrue(patch(exact.down.id, """{"twoWay": true}""").linkedJobId != null)
+    }
+
+    @Test fun theFormOfASyncOfAMultiSyncIsSavedWithoutSplittingIt() {
+        val g = createFromForm()
+        val id = members()[0].down.id
+        val to = post("/syncs/$id/schedule", "name=Renamed&schedule=DAILY&changes=add&pair=1").location()
+        assertTrue(to, to.startsWith("/multi/${g.id}?err=Saved") && to.contains("part of the multi sync Mix"))
+        assertEquals("Renamed", env.store.job(id)!!.name)
+        assertTrue(members()[0].main)
+    }
+
+    @Test fun aMultiSyncLeftWithoutItsSourceHasACardAndCanBeMendedOrDeleted() {
+        val g = createFromForm()
+        assertFalse(get("/").body().contains("without its source"))
+        // As an earlier version left it: the source's two syncs and the two-way target's way back gone.
+        val (source, exact, twoWay) = members()
+        listOf(source.down.id, source.up!!.id).forEach { env.store.deleteJob(it) }
+        // Still a main member (fc): it takes the source's place by itself.
+        assertFalse(get("/").body().contains("without its source"))
+        env.store.deleteJob(twoWay.up!!.id)
+        env.store.upsertJob(env.store.job(twoWay.down.id)!!.copy(linkedJobId = null))
+        val home = get("/").body()
+        assertTrue(home, home.contains("id=\"multi-${g.id}\"") && home.contains("without its source") && home.contains("href=\"/multi/${g.id}/delete\"") && home.contains("FB, FC"))
+        assertFalse(home, home.contains("No sync matches"))
+        val shown = api("GET", "multi/${g.id}").obj()
+        assertNull(shown["source"])
+        assertEquals(2, shown["targets"]!!.jsonArray.size)
+        assertTrue(cli("multi").second.contains("no source left"))
+        val page = get("/multi/${g.id}").body()
+        assertTrue(page, page.contains("without its source") && page.contains(">Make it the source<") && page.contains("FB</b>: Mix") && page.contains("FC</b>: cmix"))
+        assertFalse(page, page.contains(">+ Add a target<") || page.contains(">Remove target<"))
+        // Mended from its page.
+        assertTrue(post("/multi/${g.id}/source", "member=${enc(twoWay.down.id)}").location().contains("?ok="))
+        assertFalse(get("/").body().contains("without its source"))
+        assertEquals(twoWay.down.id, api("GET", "multi/${g.id}").obj()["source"]!!.jsonObject["syncId"]!!.jsonPrimitive.content)
+        // Without its source again, deleted from its card.
+        members().first { it.main }.let { m -> listOfNotNull(m.down.id, m.up?.id).forEach { env.store.deleteJob(it) } }
+        assertEquals(listOf(exact.down.id), members().map { it.down.id })
+        assertTrue(get("/").body().contains("without its source"))
+        assertTrue(post("/multi/${g.id}/delete", "").location().startsWith("/?ok="))
+        assertTrue(env.store.data.groups.isEmpty() && env.store.data.jobs.isEmpty())
+    }
+
+    @Test fun theCommandLineAndAnAssistantDeleteAMultiSync() {
+        val g = createFromForm()
+        // Not by a part of its name.
+        val (code, _, err) = cli("multi", "delete", "Mi")
+        assertEquals(2, code)
+        assertTrue(err, err.contains(g.id))
+        assertEquals(1, env.store.data.groups.size)
+        assertEquals(0, cli("multi", "delete", "mix").first)
+        assertTrue(env.store.data.groups.isEmpty() && env.store.data.jobs.isEmpty())
+        assertTrue(fb.lists.containsKey("Mix"))
+        val again = createFromForm()
+        val ask = Json.parseToJsonElement("""{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"delete_multi_sync","arguments":{"multi":"${again.id}"}}}""")
+        val answer = Mcp.handle(ask, "test") { Cli.Client(base, token) }!!
+        assertEquals(answer.toString(), "false", answer["result"]!!.jsonObject["isError"].toString())
+        assertTrue(env.store.data.groups.isEmpty())
     }
 
     @Test fun aConfigurationFileCarriesTheMultiSync() {

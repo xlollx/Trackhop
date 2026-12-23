@@ -5,7 +5,7 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.sync.SyncState
 
 /**
- * A multi sync while it runs: which of its services is being synced now, which are done, which
+ * A multi sync while it runs: which of its services are being synced now, which are done, which
  * wait, which failed. Read from the syncs running ([SyncState.running]) and, for a "Sync now" on
  * the whole group, from the worker's record of the batch ([SyncState.Batch]). Kotlin puro: coperto dai test.
  */
@@ -25,15 +25,23 @@ object NwayRun {
 
     data class State(
         val services: List<Service>,
-        /** The service being synced now; none for the moment between two syncs of a batch. */
-        val now: Service?,
+        /** The services being synced now, several at once or one; none for the moment between two syncs of a batch. */
+        val atWork: List<Service>,
         /** Where the run stands among the services, from 1 ("3 of 6"); 0 when a service runs alone. */
         val place: Int, val total: Int,
         /** How far the whole run is, 0 to 1; null when not known (the bar then just moves). */
         val fraction: Float?,
-        /** The step of the sync running now. */
+        /** The step of the sync running now (of [now]'s, when several are). */
         val progress: Progress?,
-    )
+    ) {
+        /** The first of [atWork]: the one named where there is room for one. */
+        val now: Service? get() = atWork.firstOrNull()
+        /** The syncs running now, for what acts on the whole group (pause, stop). */
+        val jobIds: List<String> get() = atWork.mapNotNull { it.job?.id }
+    }
+
+    /** "TIDAL", or "TIDAL +2" while two more services are at work, where there is room for one name ([name] of [State.now]). */
+    fun named(run: State, name: String): String = if (run.atWork.size > 1) "$name +${run.atWork.size - 1}" else name
 
     /** Null when nothing of the group runs. [members]: the source first, as the group's page lists them. */
     fun of(members: List<Nway.Member>, running: Map<String, Progress?>, batch: SyncState.Batch?): State? {
@@ -62,14 +70,15 @@ object NwayRun {
                 else -> Service(m, Phase.IDLE)
             }
         }
-        val now = services.firstOrNull { it.phase == Phase.NOW }
-        val progress = now?.job?.let { running[it.id] }
-        if (batch == null) return State(services, now, 0, services.size, progress?.percent?.let { it / 100f }, progress)
+        val atWork = services.filter { it.phase == Phase.NOW }
+        val steps = atWork.map { s -> s.job?.let { running[it.id] } }
+        val progress = steps.firstOrNull()
+        if (batch == null) return State(services, atWork, 0, services.size, progress?.percent?.let { it / 100f }, progress)
         val inRun = services.filter { it.phase != Phase.IDLE }
         val over = inRun.count { it.phase == Phase.DONE || it.phase == Phase.FAILED }
-        val steps = batch.order.size
-        val fraction = if (steps == 0) null else ((batch.finished.size + (progress?.percent ?: 0) / 100f) / steps).coerceIn(0f, 1f)
-        return State(services, now, (over + 1).coerceAtMost(inRun.size), inRun.size, fraction, progress)
+        val total = batch.order.size
+        val fraction = if (total == 0) null else ((batch.finished.size + steps.sumOf { it?.percent ?: 0 } / 100f) / total).coerceIn(0f, 1f)
+        return State(services, atWork, (over + 1).coerceAtMost(inRun.size), inRun.size, fraction, progress)
     }
 
     /** The members with the group's source first ([sourceJobId]: the sync the group's card stands on), the others in their order. */

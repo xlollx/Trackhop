@@ -7,8 +7,9 @@ body:
       value: |
         Thanks for testing the beta. The **technical details report** is what makes a report actionable:
         in Trackhop open **Settings** → **Sync log** → **Share technical details** and paste it below. It contains
-        versions, connectors, the last sync steps and the plugin statistics; it never contains tokens,
-        passwords or track lists.
+        versions, connectors, the last sync steps and the plugin statistics. Trackhop takes out the keys,
+        addresses and account names it recognizes; names of playlists, songs and artists stay. This page
+        is public: read the report before you post it.
   - type: input
     id: version
     attributes:

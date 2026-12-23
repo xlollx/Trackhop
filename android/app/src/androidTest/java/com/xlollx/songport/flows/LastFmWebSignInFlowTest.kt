@@ -62,7 +62,8 @@ class LastFmWebSignInFlowTest : FlowTest() {
         assertTrue("the sign-in page did not open: ${resumed()?.javaClass?.simpleName}", page.isInstance(resumed()))
         recreate(page)
         // Cancel goes back to the form, nothing saved.
-        instr.runOnMainSync { resumed()?.finish() }
+        val open = resumed()!!
+        instr.runOnMainSync { open.finish() }
         waitFor { resumed() is ServerLoginActivity }
         waitText(s(R.string.lastfm_web_signin))
     }

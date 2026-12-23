@@ -62,23 +62,25 @@ Without it, the admin's.
 | `trackhop new <service> <playlist> <service> [<playlist>]` | Makes a sync from a playlist (or a link to a public one) to a playlist; without the second playlist, a new one is made at the first run. Options below. |
 | `trackhop edit <sync> [options]` | Changes a sync: only what you name. |
 | `trackhop enable <sync>`, `trackhop disable <sync>` | Turns a sync's schedule on or off. |
-| `trackhop delete <sync>` | Deletes a sync; its playlists stay as they are. |
+| `trackhop continue <sync> on` (or `off`) | A sync stopped by a service's daily limit goes on by itself a few minutes after the limit renews, every day until the copy is done. `off` keeps it waiting for you. |
+| `trackhop delete <sync>` | Deletes a sync (its whole name, or its id); its playlists stay as they are. A piece of a name deletes nothing and says what to type (`--yes`: delete the one it finds). |
 | `trackhop move <sync> <position>` | Moves it in the list (the order of *Sync all* and of the widgets): a number from 1, or `up`, `down`, `top`, `bottom`. |
 | `trackhop stop <sync>`, `pause`, `resume` | Stops, pauses or resumes a sync that is running. |
 | `trackhop crowded` | Whether many syncs reach one service at about the same time (the service can turn some of them away). |
 | `trackhop spread` | New times for those syncs, each a little after the one before; shown only, saved with `--apply`. |
 | `trackhop multi` | The multi syncs (one source playlist kept on several targets): route, timing, last run. `trackhop multi show <multi>` adds each target's way, songs and id. |
-| `trackhop multi run <multi>` | Runs a multi sync: its syncs one after the other, as one run (`--wait` until it ends). |
+| `trackhop multi run <multi>` | Runs a multi sync, as one run: every two-way playlist's changes first, then the targets, up to three at once (`--wait` until it ends). |
 | `trackhop multi add-target <multi> <service> [<playlist>]` | Adds a target: a playlist of yours, or a new one named after the multi sync; `--way exact`, `keep` (the default) or `two_way`. |
 | `trackhop multi remove-target <multi> <target>` | Removes a target (its service, or its id from `show`); its playlist stays as it is. |
 | `trackhop multi way <multi> <target> exact\|keep\|two_way` | Changes how a target follows. |
+| `trackhop multi delete <multi>` | Deletes a multi sync and its syncs (its whole name, or its id); every playlist stays as it is. `trackhop delete` refuses a sync that is part of one. |
 | `trackhop preview <sync>` | What a run would add, remove, not find and want checked now, changing nothing. |
 | `trackhop why <sync> "Artist - Title"` | Why a track was not matched: the closest candidates on the target, each with its score against the sync's threshold and the parts of it (title, artist, length, version, album). |
 
 The options of `new` and `edit`: `--name NAME`; `--schedule manual|hourly|every_6h|daily|weekly` or
 `--every MINUTES`; `--at 07:30`; `--days mon,fri` (or `1,5`); `--changes add|mirror|archive` (only
 add, also remove what leaves the source, or keep every track ever seen); `--follows` (with mirror:
-the source changes by itself, a daylist); `--color teal` or `--color '#12A594'` (`none` takes it off);
+the source changes by itself, a daylist; `--no-follows` turns it off); `--color teal` or `--color '#12A594'` (`none` takes it off);
 `--label Gym` (a label's name or id: the card takes its colour; `none` takes it off); `--tag genre=metal`
 (or `--tag kids`, a key alone; as many as you like; on `edit` it adds or changes that tag, and
 `--untag genre` takes one off); `--favorite` stars the sync (`edit … --unfavorite` takes the star off);
@@ -87,7 +89,9 @@ you add on either side reaches the other, and `--two-way-removals` lets removals
 (`edit … --one-way` deletes the reverse sync, `--no-two-way-removals` keeps the pair adding only);
 `--copy-ratings` copies the stars of an iTunes library's playlist file to a server that takes them
 (`--no-copy-ratings`), and `--copy-computed-ratings` also the stars iTunes derived from the album for
-songs you never rated (shown hollow there; `--no-copy-computed-ratings`).
+songs you never rated (shown hollow there; `--no-copy-computed-ratings`);
+`--blocklist follow|always|never` and `--ai-filter follow|always|never`, this sync's own choice instead of the settings'.
+`trackhop help new` has the matching rules and the rest.
 
 ```
 trackhop new spotify "Discover Weekly" ytm --name "Discover Weekly" --schedule weekly --days mon --at 08:00 --changes archive
@@ -107,11 +111,11 @@ the command lists them and asks you to say which.
 |---|---|
 | `trackhop runs [<sync>]` | The runs, newest first (`--limit`, `--offset` for more). |
 | `trackhop report <run>` | One run: what it added and removed, what it could not find or wants checked, its notes. |
-| `trackhop review <sync>` | The newest run with something to review (or `--run ID`): the tracks not found, the matches to check, the tracks removed, numbered. |
-| `trackhop review <sync> ignore <n>…` | Tracks not found, not searched for again (`all` for every one). |
-| `trackhop review <sync> keep <n>…`, `discard <n>…` | A match to check is right, or wrong (then removed). |
-| `trackhop review <sync> pick <n> <track>` | The track to add for one not found: `"Artist - Title"`, a link, or its id on the destination. |
-| `trackhop review <sync> replace <n> <track>` | The right track for a match to check. |
+| `trackhop review <sync>` | The newest run with something to review (or `--run ID`): the tracks not found, the matches to check, the tracks removed, numbered, and under them the list's code. `<n>` is a number from the list, or a track's id (from `--json`). The numbers change after every action, so `--list <code>` is recommended: once the list has changed the code is refused and nothing is done, so a command never reaches another song. Without it a number is a row of the list as it is now, and a line on stderr says so. |
+| `trackhop review <sync> ignore <n>… [--list <code>]` | Tracks not found, not searched for again (`all` for every one). |
+| `trackhop review <sync> keep <n>… [--list <code>]`, `discard <n>… [--list <code>]` | A match to check is right, or wrong (then removed). |
+| `trackhop review <sync> pick <n> <track> [--list <code>]` | The track to add for one not found: `"Artist - Title"`, a link, or its id on the destination. |
+| `trackhop review <sync> replace <n> <track> [--list <code>]` | The right track for a match to check. |
 | `trackhop review <sync> restore` | Puts back what the run removed. |
 
 The choices made here (ignored, picked, kept) reach the phone too, for a sync the app handed over to
@@ -207,7 +211,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop log` | The server's last log lines (`--lines N`); the admin's only on a shared server. |
 | `trackhop signature`, `signature on`, `signature off` | Whether "Synced with Trackhop" is added as the last line of the description of the playlists Trackhop writes to, and turns it on or off (the same as `settings set descriptionSignature true\|false`). On by default; the line goes after the text already there, once, and never where it would not fit. |
 | `trackhop signature remove` | Takes that line off the end of the descriptions it was added to (the rest of each stays) and turns it off. A background task: `--wait` follows it. |
-| `trackhop diagnostics` | A report for asking for help: version, system, services, syncs, the last runs and the log, without secrets. `--since 24h` (or `90m`, `7d`, `2w`), `--names` keeps the names of syncs, playlists and tracks, `--out <file>` saves it. The admin's. |
+| `trackhop diagnostics` | A report for asking for help: version, system, services, syncs, the last runs and the log, without the keys, addresses and account names it recognizes: read it before you post it. `--since 24h` (or `90m`, `7d`, `2w`), `--names` keeps the names of syncs, playlists and tracks, `--out <file>` saves it. The admin's. |
 | `trackhop report` | A GitHub issue made ready from that report (`--title`, `--description`, `--since`, `--names`) and the link that opens it prefilled. Nothing is sent. If the same error is already reported, it says where to comment instead, or to update. (`trackhop report <run>` is one run's result.) |
 | `trackhop help [<command>]` | Every command, or all about one (`trackhop review --help` too). |
 | `trackhop completion bash\|zsh\|fish` | Tab completion for your shell (below). |
@@ -266,7 +270,8 @@ tools allow:
 | `get_sync_statistics` | Your syncs over time: runs that ended well or failed, tracks added and removed, the share not found, the syncs that fail most, the last backup ("which of my syncs failed most this month?") |
 | `list_syncs`, `get_sync` | The syncs, their schedule, labels and tags, and their last results; `list_syncs` can list only those with a tag, a label or a star |
 | `run_sync`, `run_all_syncs`, `run_syncs_by_tag` | Run one, all those turned on, or a group: "sync the playlists tagged gym" (by tag, label or star; optionally waiting for the result). `run_sync` can confirm the removals a run held back (`confirm_removals`) |
-| `create_sync`, `edit_sync`, `move_sync` | Make a sync, change it (name, timing, removals, colour, label, tags, star, two-way), move it in the list |
+| `create_sync`, `edit_sync`, `move_sync` | Make a sync, change it (name, timing, removals, matching rules, order, ratings, colour, label, tags, star, two-way), move it in the list |
+| `set_sync_continues` | Whether a sync stopped by a service's daily limit goes on by itself |
 | `set_sync_enabled`, `stop_sync`, `pause_sync`, `resume_sync` | Turn a sync's schedule on or off; stop, pause or resume a run |
 | `preview_sync` | What a run would do now, changing nothing |
 | `list_runs`, `get_run`, `get_review` | The runs, one run's tracks and notes, what it left to review |
@@ -290,7 +295,7 @@ tools allow:
 | `get_crowded_syncs`, `spread_syncs` | Many syncs reaching one service at once, and new times for them (saved only with `apply`, after asking you) |
 | `get_diagnostics`, `prepare_issue` | The report for asking for help, so the assistant can read the log and explain an error; a GitHub issue made ready for you to send (never sent by Trackhop; an assistant with its own GitHub tool creates it only after you confirm) |
 | `backup_playlists` | Back up every playlist now |
-| `remove_tracks`, `review_tracks`, `remove_duplicates`, `delete_sync`, `delete_files`, `unfollow_artist` | Changes that remove something (marked as destructive: assistants ask before) |
+| `remove_tracks`, `review_tracks`, `remove_duplicates`, `delete_sync`, `delete_multi_sync`, `delete_files`, `unfollow_artist` | Changes that remove something (marked as destructive: assistants ask before) |
 
 **On the same computer** (Trackhop Desktop, or Docker on this machine), the assistant starts the
 command itself, `trackhop mcp`. In Claude Desktop, *Settings › Developer › Edit config*, add:

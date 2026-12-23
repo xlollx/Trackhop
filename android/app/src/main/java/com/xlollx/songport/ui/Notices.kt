@@ -54,7 +54,7 @@ import java.util.Date
 /** A notice in the colours of something that went wrong, with its buttons under the text. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun NoticeBox(title: String?, text: String, error: Boolean, buttons: @Composable () -> Unit) {
+internal fun NoticeBox(title: String?, text: String, error: Boolean, buttons: @Composable () -> Unit) {
     val ground = if (error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
     val ink = if (error) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
     Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(ground).padding(14.dp)) {

@@ -31,6 +31,9 @@ import com.xlollx.songport.providers.SpotifyProvider
 import com.xlollx.songport.providers.SubsonicProvider
 import com.xlollx.songport.providers.TidalProvider
 import com.xlollx.songport.providers.YouTubeProvider
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
 /**
@@ -57,6 +60,8 @@ fun installServerConnectors(officialOnly: Boolean = false) {
     if (!officialOnly) com.xlollx.songport.sync.TikTokShare.recognizer = ServerAudio.recognizer
     // Spotify's own charts in the Charts source (the Spotify (web) session; unofficial, so not in the Microsoft Store's package).
     com.xlollx.songport.providers.SpotifyCharts.reader = com.xlollx.songport.providers.SpotifyCharts.readerFor(!officialOnly) { SpotifyChartsServer }
+    // Web plugins: the Microsoft Store's package reads the store list and adds only its plugins, like the app's Play build.
+    ServerPlugins.storeRules = officialOnly
     installServerConnectorsOnly(officialOnly)
 }
 
@@ -179,19 +184,43 @@ fun serverVersion(): String = Config::class.java.getResourceAsStream("/songport-
 
 /** The engine set up on [config]'s data folder, not yet serving: [web] is started by the caller. */
 class Launched(val env: ServerEnv, val runner: Runner, val web: Web, val version: String, private val config: Config, private val edition: Html.Edition) {
-    /** Once the pages are served on [port]: the scheduler, the command line's key, the first log line, the data saved on exit. */
-    /** Stops its scheduler and saves its data: a user removed from a shared server. */
+    /** What saves the data when the process ends ([started]); taken back by [stop]. */
+    internal var onExit: Thread? = null
+        private set
+
+    /**
+     * Stops it for good while the process goes on (a shared server: a person removed, or their
+     * Trackhop started again with new permissions on the same folder). Its scheduler, its runs and its
+     * tools stop and are waited for, [STOP_WAIT_MS] at most (a call to a service that does not answer
+     * is not); then its last state is saved and its store closed ([com.xlollx.songport.data.FileStore.close]).
+     * Nothing of it is left for the end of the process: saving again then would write the state of
+     * today's stop over whatever the folder holds by then.
+     */
     fun stop() {
-        runner.stop()
-        env.store.flush()
+        onExit?.let { hook -> runCatching { Runtime.getRuntime().removeShutdownHook(hook) }; LocalKey.stop() }
+        onExit = null
+        try {
+            runner.stop()
+            val tools = Tasks.stop(env.owner)
+            runBlocking { withTimeoutOrNull(STOP_WAIT_MS) { runner.ended(); tools.joinAll() } }
+        } finally {
+            env.store.close()
+        }
     }
 
+    /** Once the pages are served on [port]: the scheduler, the command line's key, the first log line, the data saved on exit. */
     fun started(warnNoPassword: Boolean, port: Int = config.port) {
+        ServerCommunity.alone(env)
         runner.startScheduler()
         resumePutBacks(env)
         runCatching { LocalKey.write(config.dataDir, port) }.onFailure { env.log("server", "no key for the command line: ${it.message}") }
         env.log("server", "${edition.product} $version${if (edition.stage.isNotEmpty()) " (${edition.stage.uppercase()}: keep a copy of the data folder)" else ""}, data in ${config.dataDir.absolutePath}" + if (warnNoPassword) " (no password: set SONGPORT_PASSWORD if others can reach this port)" else "")
-        Runtime.getRuntime().addShutdownHook(Thread { env.store.flush() })
+        onExit = Thread { env.store.flush() }.also { Runtime.getRuntime().addShutdownHook(it) }
+    }
+
+    companion object {
+        /** How long [stop] waits for the runs under way to wind down before it closes the store without them. */
+        internal var STOP_WAIT_MS = 10_000L
     }
 }
 
@@ -217,6 +246,7 @@ fun launch(
     // A personal server's two addresses that both failed: each try, in the log.
     com.xlollx.songport.net.ServerAddresses.log = { Log.add("server", it) }
     val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions)
+    ServerPlugins.installSources(env, edition)
     // A first start: the services the server offers are not listed until the user adds them, as in the app.
     if (!env.store.data.settings.connectorsInit) env.store.updateSettings { it.copy(connectorsInit = true) }
 

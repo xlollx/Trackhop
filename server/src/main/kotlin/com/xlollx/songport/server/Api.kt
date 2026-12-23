@@ -178,6 +178,9 @@ object Api {
         put("linkedSyncId", other?.let { JsonPrimitive(it.id) } ?: JsonNull)
         put("twin", other != null && !other.twin && (j.twin || j.name == other.name + " ↔"))
         put("twoWayRemovals", j.twoWayRemovals)
+        // The multi sync it is a part of (GET /multi): deleted, and its ways changed, only with that one.
+        put("multi", com.xlollx.songport.shared.SharedGroups.sharedSide(j)?.let { gid -> env.store.data.groups.firstOrNull { it.id == gid && com.xlollx.songport.shared.Nway.isGroup(it) } }
+            ?.let { g -> buildJsonObject { put("id", g.id); put("name", g.name) } } ?: JsonNull)
         // How a track is chosen among the candidates (the editor's Matching rules).
         put("matching", buildJsonObject {
             put("strictness", STRICTNESS[j.policy.strictness.coerceIn(-1, 1)])
@@ -198,7 +201,11 @@ object Api {
         // Its last run by hand was cut short by a restart of Trackhop and has not been run again since.
         put("interrupted", env.marks.interrupted(RunMarks.SYNC, j.id) != null)
         put("lastRun", if (j.lastRunEpoch > 0) JsonPrimitive(j.lastRunEpoch) else JsonNull)
-        put("nextRun", Runner.nextRun(j)?.let { JsonPrimitive(it) } ?: JsonNull)
+        put("nextRun", Runner.nextRun(env.store.data, j)?.let { JsonPrimitive(it) } ?: JsonNull)
+        // Stopped by the service's limit of the day: whether it goes on by itself once that renews, and when; null for any other.
+        put("continues", com.xlollx.songport.sync.DailyResume.state(env.store.data, j)?.let { s ->
+            buildJsonObject { put("on", s.on); put("at", if (s.on) JsonPrimitive(s.at) else JsonNull); put("service", s.service) }
+        } ?: JsonNull)
         // Whether its source is as it was at the last run (checked in the background, kept ten minutes): current, changed, unknown, or null when not checked yet.
         put("fresh", FreshnessServer.word(FreshnessServer.stateOf(env, j))?.let { JsonPrimitive(it) } ?: JsonNull)
         put("lastResult", j.lastReportId?.let { env.store.report(it) }?.let { run(it, tracks = false) } ?: JsonNull)

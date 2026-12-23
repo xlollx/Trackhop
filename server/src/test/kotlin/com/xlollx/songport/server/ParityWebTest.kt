@@ -71,6 +71,20 @@ class ParityWebTest {
 
     private fun sync(id: String = "s1") = SyncJob(id, "Mine", PlaylistRef("csv", "In", "In"), PlaylistRef("csv", "Out", "Out")).also { env.store.upsertJob(it) }
 
+    @Test fun aSyncStoppedByTheDaysLimitSaysItGoesOnAndCanBeToldNotTo() {
+        sync("s1")
+        assertFalse(get("/syncs/s1").body().contains("/syncs/s1/continue"))
+        val now = System.currentTimeMillis()
+        env.store.addReport(com.xlollx.songport.model.SyncReport("r1", "s1", "Mine", now - 1000, 10, sourceCount = 250, added = 100, searchInterrupted = true,
+            dailyStop = com.xlollx.songport.model.DailyStop("youtube", now + 3_600_000)))
+        for (page in listOf("/", "/syncs/s1")) assertTrue(page, get(page).body().contains("resume_stop"))
+        assertEquals(303, post("/syncs/s1/continue", "on" to "false").statusCode())
+        assertTrue(env.store.data.dailyResume["s1"]!!.off)
+        assertTrue(get("/syncs/s1").body().let { it.contains("resume_off_line") && it.contains("resume_on") })
+        post("/syncs/s1/continue", "on" to "true")
+        assertFalse(env.store.data.dailyResume["s1"]!!.off)
+    }
+
     @Test fun aSyncsPageSetsItsMatchingAndKeepsTheOrder() {
         sync()
         val page = get("/syncs/s1").body()

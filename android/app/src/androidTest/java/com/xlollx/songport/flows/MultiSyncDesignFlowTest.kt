@@ -16,7 +16,6 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
-import com.xlollx.songport.ui.NEW_SYNC_MULTI_TAG
 import com.xlollx.songport.ui.NWAY_ALL_MAIN_TAG
 import com.xlollx.songport.ui.NWAY_SOURCE_ROW_TAG
 import org.junit.Assert.assertTrue
@@ -55,10 +54,7 @@ class MultiSyncDesignFlowTest : FlowTest() {
     fun allMainMakesEveryTargetTwoWay() {
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText(s(R.string.empty_syncs_title))
-        click(s(R.string.new_sync))
-        waitFor("the sheet") { compose.onAllNodes(hasTestTag(NEW_SYNC_MULTI_TAG)).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
-        tap(compose.onAllNodes(hasTestTag(NEW_SYNC_MULTI_TAG)).onFirst(), "multi")
-        waitText(s(R.string.nway_editor_new))
+        newMultiSync()
         tap(compose.onAllNodes(hasTestTag(NWAY_SOURCE_ROW_TAG)).onFirst(), "source")
         pick(null, "Road Trip")
         click(s(R.string.ok))

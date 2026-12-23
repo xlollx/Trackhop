@@ -3,7 +3,6 @@ package com.xlollx.songport.ui
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.ui.semantics.heading
@@ -12,7 +11,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.draw.alpha
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.xlollx.songport.providers.*
@@ -76,6 +74,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -108,7 +107,7 @@ import kotlinx.coroutines.withContext
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Boolean) -> Unit, onSetup: (MusicProvider) -> Unit, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onFilesInTools: (FilesStart) -> Unit = {}, pendingAdd: String? = null, onPendingAddTaken: () -> Unit = {}) {
+fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Boolean) -> Unit, onSetup: (MusicProvider) -> Unit, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onFilesInTools: (FilesStart) -> Unit = {}, pendingAdd: String? = null, onPendingAddTaken: () -> Unit = {}, onPendingAddLeft: () -> Unit = {}, addKind: com.xlollx.songport.providers.ServiceCatalog.Category? = null) {
     val ctx = LocalContext.current
     val store = remember { Store.get(ctx) }
     val data by store.state.collectAsState()
@@ -123,12 +122,35 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
     val authVersion by AuthEvents.version.collectAsState()
     LaunchedEffect(authVersion) { refresh++ }
 
-    var connectFor by remember { mutableStateOf<MusicProvider?>(null) }
+    // The way to a service the sync editor asked for (pendingAdd) is open here: a dialog of it closed without
+    // going on is said to the caller, which takes the user back to the editor.
+    var forEditor by rememberSaveable { mutableStateOf(false) }
+    fun leftForEditor() { if (forEditor) { forEditor = false; onPendingAddLeft() } }
+
+    var connectFor by rememberSaveable(stateSaver = ProviderSaver) { mutableStateOf<MusicProvider?>(null) }
     connectFor?.let { p ->
-        ConnectDialog(p, onDismiss = { connectFor = null }, onOwnKey = { connectFor = null; onSetup(p) }) {
+        ConnectDialog(p, onDismiss = { connectFor = null; leftForEditor() }, onOwnKey = { connectFor = null; forEditor = false; onSetup(p) }) {
             connectFor = null
+            forEditor = false
             AuthFlow.start(ctx, p)
         }
+    }
+    // An account just added, or added before and never signed in: straight to its key page or its sign-in (ConnectPath).
+    fun goOn(p: MusicProvider) {
+        scope.launch {
+            val (connected, configured) = withContext(Dispatchers.IO) { p.isConnected(ctx) to p.isConfigured(ctx) }
+            when (ConnectPath.next(p.requiresAuth, connected, configured, app = p.installUrl != null, guide = p.setupGuide != null)) {
+                ConnectPath.Next.NOTHING -> forEditor = false
+                ConnectPath.Next.APP -> { forEditor = false; runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.installUrl))) } }
+                ConnectPath.Next.KEY -> { forEditor = false; onSetup(p) }
+                ConnectPath.Next.SIGN_IN -> connectFor = p
+            }
+        }
+    }
+    fun addFirst(service: MusicProvider) {
+        val p = Providers.byId(addConnector(store, service, service.displayName)) ?: service
+        com.xlollx.songport.sync.Scheduler.applyKeepAlive(ctx)
+        goOn(p)
     }
 
     // "+": pick a service, then name the connector.
@@ -140,48 +162,63 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
         com.xlollx.songport.sync.RadioConnectors.SHAZAM -> { store.updateSettings { com.xlollx.songport.sync.RadioConnectors.addShazam(it) }; true }
         else -> false
     }
-    if (radioAdding) RadioAddDialog(onDismiss = { radioAdding = false }) { station, name, color ->
+    if (radioAdding) RadioAddDialog(onDismiss = { radioAdding = false; leftForEditor() }) { station, name, color ->
         radioAdding = false
+        forEditor = false
         store.updateSettings { com.xlollx.songport.sync.RadioConnectors.add(it, station, name, color).first }
     }
     if (showAdd) ServiceChooserDialog(
         role = com.xlollx.songport.providers.ServiceCatalog.Role.ADD,
+        startKind = addKind,
         connectors = data.settings.connectors,
         // The accounts at hand, with their colour: signed in, or needing no sign-in (File).
-        accounts = remember(data.settings.connectors, refresh) { Providers.connectors().filter { !it.requiresAuth || it.isConnected(ctx) } },
+        // Asked off the main thread: a web connector on a store build is another app.
+        accounts = produceState<List<MusicProvider>?>(null, data.settings.connectors, refresh) {
+            value = withContext(Dispatchers.IO) { Providers.connectors().filter { !it.requiresAuth || Connections.isConnected(ctx.env, it) } }
+        }.value,
         onDismiss = { onShowAdd(false) },
         onPick = { service ->
             onShowAdd(false)
             if (addSpecial(service)) return@ServiceChooserDialog
             // The first account of a service needs no name of its own (the service's, renamable from
             // ⋮): straight to its sign-in, as the first-sync sheet does. A second one is named first.
-            if (data.settings.connectors.none { Providers.byId(it)?.serviceId == service.serviceId }) {
-                val p = Providers.byId(addConnector(store, service, service.displayName)) ?: service
-                com.xlollx.songport.sync.Scheduler.applyKeepAlive(ctx)
-                when {
-                    p.isConnected(ctx) || !p.requiresAuth -> {}
-                    !p.isConfigured(ctx) && p.installUrl != null -> runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.installUrl))) }
-                    !p.isConfigured(ctx) && p.setupGuide != null -> onSetup(p)
-                    else -> connectFor = p
-                }
-            } else naming = service
+            if (data.settings.connectors.none { Providers.byId(it)?.serviceId == service.serviceId }) addFirst(service) else naming = service
         },
     )
-    // A service picked in the sync editor's chooser: straight to its name.
+    // A service picked in the sync editor's chooser (or the account it asks to sign in): the same way as the "+" here,
+    // and an account of it still waiting for its key or its sign-in is gone on with. In the screen's own scope:
+    // taking the request changes this effect's key, which would cancel it.
     LaunchedEffect(pendingAdd) {
-        Providers.services().firstOrNull { it.id == pendingAdd }?.let { if (!addSpecial(it)) naming = it }
-        if (pendingAdd != null) onPendingAddTaken()
+        val id = pendingAdd ?: return@LaunchedEffect
+        onPendingAddTaken()
+        val service = Providers.services().firstOrNull { it.id == id } ?: Providers.byId(id) ?: return@LaunchedEffect
+        forEditor = true
+        // The radio's dialog can still be closed without a station; Shazam is simply there.
+        if (addSpecial(service)) { forEditor = radioAdding; return@LaunchedEffect }
+        scope.launch {
+            val accounts = withContext(Dispatchers.IO) {
+                store.data.settings.connectors.mapNotNull { Providers.byId(it) }.filter { it.serviceId == service.serviceId }
+                    .map { ConnectPath.Account(it.id, it.serviceId, ready = !it.requiresAuth || it.isConnected(ctx)) }
+            }
+            when (val start = ConnectPath.start(id, service.serviceId, accounts)) {
+                is ConnectPath.Start.GoOn -> Providers.byId(start.id)?.let { goOn(it) }
+                ConnectPath.Start.AddFirst -> addFirst(service)
+                ConnectPath.Start.NameFirst -> naming = service
+            }
+        }
     }
     naming?.let { service ->
         val n = data.settings.connectors.count { Providers.byId(it)?.serviceId == service.serviceId } + 1
         NameDialog(
             title = stringResource(R.string.connector_add),
             initial = if (n == 1) service.displayName else "${service.displayName} $n",
-            onDismiss = { naming = null },
+            onDismiss = { naming = null; leftForEditor() },
         ) { name ->
             naming = null
-            addConnector(store, service, name)
+            val id = addConnector(store, service, name)
             com.xlollx.songport.sync.Scheduler.applyKeepAlive(ctx)
+            // Wanted by the sync editor: on to its sign-in too, not left as a card to find.
+            if (forEditor) Providers.byId(id)?.let { goOn(it) }
         }
     }
     var renaming by rememberSaveable(stateSaver = ProviderSaver) { mutableStateOf<MusicProvider?>(null) }
@@ -218,6 +255,8 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
                 else s.extraAccounts + (p.serviceId to s.extraAccounts[p.serviceId].orEmpty().filter { it != p.slot }),
             )
         }
+        // Steps begun for its key and never finished: nothing left to continue.
+        if (store.data.settings.connectors.none { Providers.byId(it)?.serviceId == p.serviceId }) KeyProgressStore.of(ctx).clear(p.serviceId)
         com.xlollx.songport.sync.Scheduler.applyKeepAlive(ctx)
     }
 
@@ -781,8 +820,8 @@ private fun ProviderCard(
     }
 }
 
-/** What the File card in Accounts asks of Tools › File playlists, where importing and pasting live (#85). */
-enum class FilesStart { IMPORT, PASTE }
+/** What the File card in Accounts asks of Tools › File playlists, where importing and pasting live (#85); OPEN: the page alone, both on it (the first sheet's file row). */
+enum class FilesStart { IMPORT, PASTE, OPEN }
 
 /**
  * File playlists: import, paste, export, delete. Shown in Tools always and in Accounts when the File
@@ -911,6 +950,7 @@ internal fun FilesCard(
         when (start ?: return@LaunchedEffect) {
             FilesStart.IMPORT -> launchImport()
             FilesStart.PASTE -> pasteOpen = true
+            FilesStart.OPEN -> {}
         }
         onStarted()
     }
@@ -1105,29 +1145,6 @@ private fun PasteListDialog(onDismiss: () -> Unit, onImport: (String, String) ->
         confirmButton = { TextButton(enabled = text.isNotBlank(), onClick = { onImport(name.ifBlank { "playlist" }, text) }) { Text(stringResource(R.string.import_action)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
-}
-
-/** How wide a tile of the grid is: wider with a larger font, so a name of one word is not broken in two. */
-@Composable
-private fun serviceTileWidth(): Dp = 84.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
-
-/** A service in the "add a service" grid: its mark, large, and its name. */
-@Composable
-internal fun ServiceGridTile(p: MusicProvider, name: String, enabled: Boolean, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick, enabled = enabled,
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.width(serviceTileWidth()).heightIn(min = 96.dp).alpha(if (enabled) 1f else 0.45f),
-    ) {
-        // Logo at the top and every label two lines tall: with names on one line and on two
-        // ("YouTube Music", "Subsonic / Navidrome"), centring moved the logos up and down.
-        Column(Modifier.padding(horizontal = 6.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Top) {
-            ServiceLogo(p, 40.dp)
-            Spacer(Modifier.height(6.dp))
-            Text(name, style = MaterialTheme.typography.labelMedium, minLines = 2, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
-        }
-    }
 }
 
 /**

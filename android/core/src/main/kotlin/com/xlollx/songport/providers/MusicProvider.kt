@@ -32,6 +32,12 @@ interface MusicProvider {
      * follows (shared/NwayEdit), never as a playlist whose changes reach the others.
      */
     val listsEveryLike: Boolean get() = true
+    /**
+     * [playlistId] is where this service keeps the songs its user likes: [LIKED_ID], or a playlist of its
+     * own among the others (Amazon Music). The app marks it with a heart and offers no rename, no delete and
+     * no change of visibility there, as the service keeps it; everything else treats it as listed.
+     */
+    fun isLikes(playlistId: String?): Boolean = playlistId == LIKED_ID
     /** Album salvati (id speciale ALBUMS_ID) e artisti seguiti (ARTISTS_ID), in lettura e scrittura. */
     val supportsAlbums: Boolean get() = false
     val supportsArtists: Boolean get() = false
@@ -155,6 +161,12 @@ interface MusicProvider {
     val canReorder: Boolean get() = false
     /** The moves came with Trackhop 1.18 (TIDAL, YouTube): offered only with [com.xlollx.songport.Features.v2]. */
     val reorderIsV2: Boolean get() = false
+    /**
+     * True where [reorderTracks] may send the playlist's whole list of songs instead of moving each one:
+     * a song missing from its lists would leave the playlist, so the engine never calls it with a
+     * listing that lacks a song just added.
+     */
+    val reorderWritesWhole: Boolean get() = false
     /** [current] as the playlist lists it now, [ordered] the same tracks in the wanted order (ids and item ids as listed). */
     suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {}
 
@@ -438,6 +450,23 @@ interface MusicProvider {
      * the total: a shorter listing left a page out (see SyncEngine).
      */
     suspend fun likedCount(ctx: Env): LikedCount? = null
+
+    /**
+     * The entries the last [tracks] of [playlistId] in this process found and could not give: rows a
+     * page shows that the connector cannot read, and those of the pages after one that came back with
+     * none (Last.fm's public pages). 0 for a whole listing, and wherever the connector cannot tell.
+     * A sync that removes takes a source short of them for one that answered short of its count
+     * (SyncEngine, sourceShortOf): the songs left out are on the service, and are not taken off the
+     * target. A sync that only adds goes on with what was listed.
+     */
+    fun leftOut(playlistId: String): Int = 0
+
+    /**
+     * Songs [playlistId] held and lacks because this app wrote it again and never got to them, as the
+     * last [tracks] left it: nobody took them off. A sync adds them again and removes nothing for them.
+     * Each goes from here once it is listed again or added.
+     */
+    fun neverWritten(ctx: Env, playlistId: String): Set<String> = emptySet()
 
     /**
      * What the service says now of the song [trackId], asked by its own single-track lookup ([Offer]);
@@ -754,12 +783,35 @@ object Providers {
     /** The connector [id] names; also the "New releases" source and the shared playlists, which every build has and no list shows. */
     fun byId(id: String): MusicProvider? = testDoubles.firstOrNull { it.id == id } ?: cached.firstOrNull { it.id == id }
         ?: NewReleasesProvider.takeIf { id == it.id } ?: com.xlollx.songport.shared.SharedProvider.takeIf { id == it.id }
-        ?: DiscoverSource.takeIf { id == it.id }
+        ?: DiscoverSource.takeIf { id == it.id } ?: plugins()?.byId(id)
+
+    /** The installed web plugins, set by the platform at start; asked only while plugins are shown. */
+    @Volatile var pluginSources: (() -> com.xlollx.songport.plugins.PluginSources)? = null
+
+    /** Null while plugins are switched off: then no id is a plugin's and no source comes from one. */
+    fun plugins(): com.xlollx.songport.plugins.PluginSources? = if (com.xlollx.songport.plugins.PluginsSwitch.shown) pluginSources?.invoke() else null
+
+    /** The web plugins a sync can read from, for the lists of sources (never of targets, nor of services). */
+    fun pluginSourcesOffered(): List<MusicProvider> = plugins()?.offered().orEmpty()
     /** Un'istanza per servizio (account principale). */
     fun services(): List<MusicProvider> = cached.filter { it.slot.isEmpty() }
     /** Tutte le istanze (account) di un servizio. */
     fun accountsOf(serviceId: String): List<MusicProvider> = cached.filter { it.serviceId == serviceId }
 }
+
+/**
+ * Whether a listing was cut before its end, against the [total] its server counts for it: a page
+ * came back empty (or repeated) at [emptyAt], the entries asked for before it, with more than a
+ * couple still counted after it (a lost page, even where it is under 2% of a long list); or, every
+ * page having come, the [seen] entries are short of the total by the engine's own measure
+ * ([com.xlollx.songport.sync.answeredShort]). A count a little above what comes is no lost page:
+ * refused for an entry the server counts and never sends, that listing would never be read again.
+ */
+internal fun listingCut(total: Int, seen: Int, emptyAt: Int? = null): Boolean =
+    (emptyAt != null && total - emptyAt > 2) || com.xlollx.songport.sync.answeredShort(total, seen)
+
+/** A reading that reached its upper stop with [seen] of [total] entries (null: no count): the little that is left is read all the same, so that a list cut there is always one the engine sees as short. */
+internal fun nearlyAll(total: Int?, seen: Int): Boolean = total != null && total > seen && !com.xlollx.songport.sync.answeredShort(total, seen)
 
 /**
  * Liked songs as a service counted them ([MusicProvider.likedCount]): [total], the songs it counts;

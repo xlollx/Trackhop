@@ -17,4 +17,32 @@
     <string name="backup_full_web_failed">Nie udało się przywrócić logowań webowych (brak wtyczki łącznika lub jest za stara): zaloguj się ponownie do tych usług.</string>
     <string name="provider_note_deezer_bridge">Deezer przez wtyczkę łącznika, która przechowuje logowanie do Deezera; alternatywa dla oficjalnej drogi z własnym ID aplikacji, która pozostaje dostępna jako \"Deezer\".</string>
     <string name="provider_note_soundcloud_account">SoundCloud przez wtyczkę łącznika, która przechowuje logowanie do SoundCloud: twoje sety i polubione utwory jako źródła i cele.</string>
+    <string name="spotify_premium_required">Spotify odrzucił żądanie: konto, które utworzyło klucz, nie ma aktywnego Premium, a od lutego 2026 Spotify wyłącza bez niego aplikację dewelopera (po zmianie subskrypcji może to potrwać kilka godzin). Zadziała też klucz utworzony przez konto Premium, które ma cię na liście użytkowników.</string>
+    <string name="empty_syncs_body">Połącz serwis muzyczny, a potem utwórz pierwszą synchronizację.</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music wymaga płatnego członkostwa w Apple Developer Program (99 $ rocznie) i subskrypcji Apple Music. Bez tego wyeksportuj playlistę do pliku na komputerze i zaimportuj ją w Narzędzia › Playlisty z plików.</item>
+        <item>W „Certificates, Identifiers &amp; Profiles”, „Identifiers”, utwórz Media ID z włączonym MusicKit.</item>
+        <item>W „Keys” utwórz klucz z włączonym „Media Services (MusicKit)” i pobierz plik .p8 (można go pobrać tylko raz). Zanotuj Key ID widoczny obok oraz swój Team ID (u góry po prawej na stronie konta).</item>
+        <item>Wygeneruj token dewelopera ES256 (JWT) z klucza .p8: README projektu zawiera gotowy skrypt. Wklej token tutaj.</item>
+        <item>Token wygasa najpóźniej po sześciu miesiącach: gdy logowanie przestanie działać, wygeneruj nowy i wklej go ponownie.</item>
+    </string-array>
+    <string name="provider_note_files">Pliki lokalne: zaimportuj playlistę wyeksportowaną z dowolnego serwisu (CSV, M3U, XML Apple Music/iTunes, JSON lub zwykła lista) i synchronizuj ją gdziekolwiek.</string>
+    <string name="plugins24_note_badge">Uwaga</string>
+    <string name="plugins24_unchecked">Trackhop nie sprawdził tego, co mówi o sobie.</string>
+    <string name="onboarding_plugins_title">Wtyczki internetowe</string>
+    <string name="onboarding_plugins_text">Playlisty, linki i wyszukiwanie ze źródeł w sieci. Każda pyta, zanim coś zrobi.</string>
+    <string name="soundcloud_label">SoundCloud (linki publiczne)</string>
+    <string name="netease_label">NetEase Cloud Music (publiczne linki)</string>
+    <string name="qqmusic_label">QQ Music (publiczne linki)</string>
+    <string name="anghami_label">Anghami (publiczne linki)</string>
+    <string name="jiosaavn_label">JioSaavn (publiczne linki)</string>
+    <string name="gaana_label">Gaana (publiczne linki)</string>
+    <string name="tunefind_label">Tunefind (piosenki z seriali, filmów i gier)</string>
+    <string name="concerts_on_vivaticket">Bilety w Vivaticket</string>
+    <string name="concerts_on_ticketone">Bilety w TicketOne</string>
+    <string name="concerts_on_spotify">Bilety przez Spotify</string>
+    <string name="concerts_sources_unofficial">Daty z Vivaticket są odczytywane z jego strony: w każdej chwili może to przestać działać.</string>
+    <string name="concerts_sources_ticketone">Daty z TicketOne są odczytywane z jego strony, otwieranej w tle na tym telefonie: w każdej chwili może to przestać działać.</string>
+    <string name="concerts_sources_spotify">Daty ze Spotify są odczytywane z jego stron wykonawców przy użyciu twojego logowania do Spotify w Trackhop: w każdej chwili może to przestać działać.</string>
+    <string name="howto_alexa_body">Alexa nie ma skilla YouTube Music, a YouTube Music nie daje Alexie wejścia: to sprawa tych dwóch firm, Trackhop tego nie zmieni. Oto, co działa.\n# Najlepiej: ta sama playlista w usłudze, którą Alexa odtwarza\n• Alexa odtwarza Spotify, Amazon Music, a w niektórych krajach Apple Music i Deezer. Decyduje kraj Twojego Echo: lista jest w aplikacji Alexa, Ustawienia › Muzyka i podcasty.\n• W Trackhop: Synchronizacje › Nowa synchronizacja › Słuchaj na Alexie. Wybierz playlistę (lub polubione utwory), usługę i nazwę łatwą do wypowiedzenia. Najpierw jest podgląd.\n• W aplikacji Alexa raz połącz tę usługę i, jeśli chcesz, ustaw ją jako domyślną usługę muzyczną.\n• Potem powiedz: „Alexa, play the playlist &lt;nazwa&gt; on Spotify.” (po angielsku, bo Alexa nie działa po polsku).\n# Bez innej usługi: Bluetooth\n• Powiedz „Alexa, pair Bluetooth” i wybierz Echo na liście Bluetooth telefonu. Następnym razem: „Alexa, connect my phone”.\n• Odtwarzaj w aplikacji YouTube Music: telefon jest odtwarzaczem, a Echo głośnikiem. Alexa zwykle potrafi tylko zmienić głośność; co gra, ustawiasz na telefonie.\n• Jeśli chcesz, rutyna Alexy może rozpocząć parowanie lub ustawić głośność.\n# Lepiej unikać\nNarzędzia pobierające lub wyciągające dźwięk z YouTube oraz skille Alexy, które do odtwarzania YouTube proszą o logowanie do Google, łamią zasady YouTube i mogą narazić Twoje konto. Trackhop ich nie używa.</string>
 </resources>

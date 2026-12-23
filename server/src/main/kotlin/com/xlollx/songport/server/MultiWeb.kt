@@ -62,6 +62,33 @@ private const val BUSY = "This multi sync is running: you can save once the run 
 /** A multi sync of this user's by id, or null. */
 internal fun Web.multiGroup(id: String): SharedGroup? = env.store.data.groups.firstOrNull { it.id == id && Nway.isGroup(it) }
 
+/** The multi sync [job] is a part of, or null for a sync of its own. */
+internal fun Web.multiOf(job: SyncJob): SharedGroup? = com.xlollx.songport.shared.SharedGroups.sharedSide(job)?.let { multiGroup(it) }
+
+/** Asked to delete or split one sync of a multi sync by itself, which would leave the others running without it. */
+internal class MultiSyncPart(message: String) : Exception(message)
+
+/** Why [job] is not deleted or split by itself, and what to use, for the API and what goes through it (command line, MCP). */
+internal fun multiPart(job: SyncJob, group: SharedGroup): String = "\"${job.name}\" is part of the multi sync \"${group.name}\" (${group.id}) and is not deleted or split by itself. " +
+    "The whole multi sync: DELETE /api/v1/multi/${group.id}, trackhop multi delete, or the tool delete_multi_sync. " +
+    "One target: DELETE or PATCH /api/v1/multi/${group.id}/targets/<syncId>, trackhop multi remove-target or multi way."
+
+/**
+ * [pairing] of [changed], a sync that was [job], kept whole when it is one of a multi sync: its two-way
+ * is not turned off by itself ([MultiSyncPart]), and a target that keeps its additions, marked by
+ * removals with no other half ([Nway.keepsMine]), stays one unless the change is about just that.
+ */
+internal fun Web.pairing(job: SyncJob, changed: SyncJob, twoWay: Boolean?, removals: Boolean?): SyncJob {
+    val group = multiOf(job) ?: return pairing(changed, twoWay, removals)
+    if (twoWay == false && job.linkedJobId?.let { env.store.job(it) } != null) throw MultiSyncPart(multiPart(job, group))
+    val keeps = job.twoWayRemovals && job.linkedJobId == null && twoWay != true && removals != false &&
+        changed.mirrorRemovals == job.mirrorRemovals && changed.archive == job.archive
+    return if (keeps) changed else pairing(changed, twoWay, removals)
+}
+
+/** The multi syncs with no source left (its syncs deleted one by one, when that was not refused yet): in no list, they still run. */
+internal fun Web.multiWithoutSource(): List<SharedGroup> = env.store.data.let { d -> d.groups.filter { Nway.isGroup(it) && Nway.anchor(d, it) == null } }
+
 /** [group]'s playlists with its source first, as the app's page lists them. */
 internal fun Web.multiMembers(group: SharedGroup): List<Nway.Member> {
     val all = Nway.members(env.store.data.jobs, group.id)
@@ -185,16 +212,27 @@ internal fun Web.writableServices(): List<MusicProvider> = multiConnectors().fil
 
 // ------------------------------------------------------------------ the home page's card
 
+/** The card of a multi sync with no source left ([multiWithoutSource]): what it still does, and how to end it or mend it. */
+internal fun Web.multiCardWithoutSource(group: SharedGroup): String {
+    val members = multiMembers(group)
+    val id = q(group.id)
+    val run = multiRun(group, members)
+    val open = if (members.size > 1) """ <a class="button secondary" href="/multi/$id">Open</a>""" else ""
+    return """<div class="card err" id="multi-${h(group.id)}"><p><b>${h(group.name)}</b> · multi sync without its source</p>
+<p>${if (members.isEmpty()) "Its syncs are gone." else "Its source was removed, but it still runs on its targets (${members.joinToString(", ") { h(memberName(it)) }}): songs you add to an exact copy are taken out again."} Delete it${if (members.size > 1) ", or open it and make one of the targets the source" else ""}. Every playlist stays as it is.</p>
+<div class="actions">${if (run != null) """<span class="muted">Running…</span>""" else """<a class="button danger" href="/multi/$id/delete">Delete multi sync</a>"""}$open</div></div>"""
+}
+
 /** "Spotify: Mix → Deezer, TIDAL, YouTube Music": the source and its targets. */
 private fun Web.route(members: List<Nway.Member>): String {
     val src = members.firstOrNull() ?: return ""
     return "${h(memberName(src))}: ${h(src.playlist.playlistName)} → " + members.drop(1).joinToString(", ") { h(memberName(it)) }
 }
 
-/** The run state in words: "Syncing Deezer · 2 of 4", or the last run's failure, or nothing. */
+/** The run state in words: "Syncing Deezer, TIDAL · 2 of 4", or the last run's failure, or nothing. */
 private fun Web.runLine(run: NwayRun.State?): String? {
     run ?: return null
-    val now = run.now?.let { memberName(it.member) }
+    val now = run.atWork.joinToString(", ") { memberName(it.member) }.ifEmpty { null }
     return when {
         now != null && run.place > 0 -> "Syncing ${h(now)} · ${run.place} of ${run.total}"
         now != null -> "Syncing ${h(now)}"
@@ -232,13 +270,13 @@ internal fun Web.multiCard(group: SharedGroup): String {
         }
     val timing = anchor?.let { Timing.describe(it) }.orEmpty()
     val paused = members.isNotEmpty() && members.flatMap { listOfNotNull(it.down, it.up) }.none { it.enabled }
-    val next = anchor?.let { Runner.nextRun(it) }?.let { " · next ${Html.date(it)}" } ?: ""
+    val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · next ${Html.date(it)}" } ?: ""
     val lastRun = members.flatMap { listOfNotNull(it.down, it.up) }.maxOfOrNull { it.lastRunEpoch } ?: 0
     val button = if (run != null) """<span class="muted">Running…</span>""" else Html.postButton("/multi/$id/run", "Sync now")
     return """<div class="card" id="multi-${h(group.id)}"${Html.jobStyle(anchor?.color)}><div class="row"><div class="who"><span class="pair">$logos</span><div><a href="/multi/$id">${if (anchor?.favorite == true) """<span title="Favourite" aria-label="Favourite">★</span> """ else ""}<b>${h(group.name)}</b> <span class="muted">· multi sync</span></a><br>
 <span class="muted">${route(members)}</span></div></div></div>
 $tiles<div><span class="badge">${h(timing)}</span>${if (paused) " <span class=\"badge\">paused</span>" else ""}
-<span class="muted">Last run ${Html.date(lastRun)}$next</span>
+<span class="muted">Last run ${Html.date(lastRun)}$next</span>${if (run == null) continuesLine(members.flatMap { listOfNotNull(it.down, it.up) }, "/multi/$id/continue") else ""}
 <div class="row"><div>$status</div><div class="actions">$button <a class="button secondary" href="/multi/$id">Open</a></div></div></div></div>"""
 }
 
@@ -308,6 +346,11 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
             Nway.jobsOf(env.store.data, group.id).filter { runner.isRunning(it.id) }.forEach { SyncState.stop(it.id) }
             redirect(r.ex, back)
         }
+        "continue" -> {
+            if (r.method != "POST") return redirect(r.ex, back)
+            setContinues(Nway.jobsOf(env.store.data, group.id), r.form["on"] == "true")
+            redirect(r.ex, back)
+        }
         "delete" -> {
             if (r.method != "POST") return send(r.ex, 200, page("Delete a multi sync", """<div class="card"><h3>Delete ${h(group.name)}?</h3>
 <p>The multi sync and its syncs are deleted. Every playlist stays as it is.</p>
@@ -334,10 +377,11 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
     val d = env.store.data
     fun report(j: SyncJob?) = j?.lastReportId?.let { rid -> d.reports.firstOrNull { it.id == rid } }
     val body = StringBuilder(notice(r))
-    body.append(multiCard(group))
+    // Without a source every playlist left is a target, and only making one the source (or deleting it all) helps.
+    val src = members.firstOrNull()?.takeIf { it.main }
+    body.append(if (src != null) multiCard(group) else multiCardWithoutSource(group))
     val busy = run != null
     if (busy) body.append("""<div class="card actions">${Html.postButton("$back/stop", "Stop", "secondary")}</div>""")
-    val src = members.firstOrNull()
     if (src != null) {
         // The source's size as the last run read it, as the app's page says it.
         val size = lastMultiRun(members)?.sourceCount?.takeIf { it > 0 }
@@ -346,21 +390,22 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
 <span class="muted">What you change in the source reaches every target.</span>${phaseLine(run, src)}</div></div></div>""")
     }
     body.append("<h2>Targets</h2>")
-    for (m in members.drop(1)) {
+    for (m in if (src != null) members.drop(1) else members) {
         val way = NwayEdit.modeOf(m)
         val count = NwayChanges.targetSize(report(m.down))
         val liked = NwayEdit.isLiked(m.playlist.playlistId)
         body.append("""<div class="card" id="target-${h(m.down.id)}"><div class="who">${logo(m.playlist.provider, 32)}<div><b>${h(memberName(m))}</b>: ${h(m.playlist.playlistName)}${count?.let { " <span class=\"muted\">· $it songs</span>" } ?: ""}<br>
 <span class="badge">${h(wayName(way))}</span> <span class="muted">${h(wayDesc(way, liked))}</span>${phaseLine(run, m)}</div></div>""")
         if (!busy) {
-            body.append("""<form method="post" action="$back/way" class="row"><input type="hidden" name="member" value="${h(m.down.id)}"><label>Way</label>${waySelect(m.playlist.provider, m.playlist.playlistId, way)} <button class="secondary">Change</button></form>""")
-            body.append("""<div class="actions"><a class="button secondary" href="$back/remove?member=${q(m.down.id)}">Remove target</a>""")
-            if (NwayEdit.canBeSource(m.playlist.provider, m.playlist.playlistId)) body.append(" " + Html.postButton("$back/source", "Make it the source", "secondary", mapOf("member" to m.down.id)))
+            if (src != null) body.append("""<form method="post" action="$back/way" class="row"><input type="hidden" name="member" value="${h(m.down.id)}"><label>Way</label>${waySelect(m.playlist.provider, m.playlist.playlistId, way)} <button class="secondary">Change</button></form>""")
+            body.append("""<div class="actions">""")
+            if (src != null) body.append("""<a class="button secondary" href="$back/remove?member=${q(m.down.id)}">Remove target</a>""")
+            if ((src != null || members.size > 1) && NwayEdit.canBeSource(m.playlist.provider, m.playlist.playlistId)) body.append(" " + Html.postButton("$back/source", "Make it the source", "secondary", mapOf("member" to m.down.id)))
             body.append("</div>")
         }
         body.append("</div>")
     }
-    if (!busy) body.append("""<p class="actions"><a class="button" href="$back/add">+ Add a target</a>${if (members.size > 1) " " + Html.postButton("$back/allmain", env.text("nway_all_main"), "secondary") else ""}</p>${if (members.size > 1) "<p class=\"muted\">${h(env.text("nway_all_main_desc"))}</p>" else ""}""")
+    if (!busy && src != null) body.append("""<p class="actions"><a class="button" href="$back/add">+ Add a target</a>${if (members.size > 1) " " + Html.postButton("$back/allmain", env.text("nway_all_main"), "secondary") else ""}</p>${if (members.size > 1) "<p class=\"muted\">${h(env.text("nway_all_main_desc"))}</p>" else ""}""")
     // The ways explained once, as the app's editor shows them.
     body.append("""<details class="card"><summary>The ways a target follows</summary><ul>${NwayEdit.Mode.entries.joinToString("") { "<li><b>${h(wayName(it))}</b>: ${h(wayDesc(it))}</li>" }}</ul></details>""")
     val anchor = src?.down

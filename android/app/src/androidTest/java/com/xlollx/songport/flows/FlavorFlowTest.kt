@@ -24,6 +24,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class FlavorFlowTest : FlowTest() {
+    override val drawnAsInTheApp = true
+
     override val connectedAtStart = emptyList<String>()
     private val full get() = !BuildConfig.STORE_BUILD
 
@@ -32,7 +34,7 @@ class FlavorFlowTest : FlowTest() {
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
         waitText(s(R.string.connectors_empty_title))
         click(s(R.string.connector_add))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
     }
 
     @Test

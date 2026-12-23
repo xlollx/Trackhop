@@ -72,8 +72,8 @@ internal object Scopes {
         "run_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
         "resume_sync" to SYNCS_RUN, "review_tracks" to SYNCS_RUN, "fix_songs" to SYNCS_RUN,
         // The syncs themselves, and the File playlists they read.
-        "create_sync" to SYNCS_MANAGE, "edit_sync" to SYNCS_MANAGE, "delete_sync" to SYNCS_MANAGE, "move_sync" to SYNCS_MANAGE,
-        "set_sync_enabled" to SYNCS_MANAGE, "spread_syncs" to SYNCS_MANAGE, "delete_files" to SYNCS_MANAGE, "set_file_patterns" to SYNCS_MANAGE,
+        "create_sync" to SYNCS_MANAGE, "edit_sync" to SYNCS_MANAGE, "delete_sync" to SYNCS_MANAGE, "delete_multi_sync" to SYNCS_MANAGE, "move_sync" to SYNCS_MANAGE,
+        "set_sync_enabled" to SYNCS_MANAGE, "set_sync_continues" to SYNCS_MANAGE, "spread_syncs" to SYNCS_MANAGE, "delete_files" to SYNCS_MANAGE, "set_file_patterns" to SYNCS_MANAGE,
         // Playlists on the services.
         "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS,
         "backup_playlists" to PLAYLISTS, "add_song_from_link" to PLAYLISTS,
@@ -148,9 +148,11 @@ internal object Scopes {
         Triple(k.substringBefore(' '), k.substringAfter(' ').trim('/').split('/'), v)
     }
 
-    /** The scope the API call [method] [rest] (the path after /api/v1) needs: [READ] for a GET, [FULL] for one not in [ROUTES]. */
+    /** The scope the API call [method] [rest] (the path after /api/v1) needs: [READ] for a GET (but one), [FULL] for one not in [ROUTES]. */
     fun forRoute(method: String, rest: List<String>, query: Map<String, String> = emptyMap()): String {
         val m = method.uppercase()
+        // A report's answer is asked of the database, with the report's key.
+        if ((m == "GET" || m == "HEAD") && rest.size == 2 && rest[0] == "community") return FULL
         if (m == "GET" || m == "HEAD") return READ
         // Crowded syncs: looked at freely, new times saved only with syncs.manage.
         if (m == "POST" && rest == listOf("syncs", "spread") && query["apply"] == "true") return SYNCS_MANAGE

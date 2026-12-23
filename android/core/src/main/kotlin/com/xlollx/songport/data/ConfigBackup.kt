@@ -4,9 +4,12 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.CsvCodec
 import com.xlollx.songport.sync.Timing
 import com.xlollx.songport.sync.Wrapped
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -26,6 +29,7 @@ object ConfigBackup {
     const val VERSION = 1
     const val EXTENSION = "trackhop"
 
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     data class Snapshot(
         val format: String = FORMAT,
@@ -37,6 +41,8 @@ object ConfigBackup {
         val reports: List<SyncReport> = emptyList(),
         val matchCache: Map<String, String> = emptyMap(),
         val ignoredTracks: Set<String> = emptySet(),
+        /** The review's choices with when each was made ([StoreData.reviewDecisions]); none in files of 2.4.5 and older. */
+        val reviewDecisions: Map<String, com.xlollx.songport.sync.ReviewDecision> = emptyMap(),
         val settings: Settings = Settings(),
         /** File playlists: name (without .csv) -> the CSV's text. */
         val files: Map<String, String> = emptyMap(),
@@ -47,6 +53,10 @@ object ConfigBackup {
         val deviceName: String = "",
         /** The groups of the user's own playlists (shared/Nway), without their lists: the members fill them again. */
         val groups: List<com.xlollx.songport.shared.SharedGroup> = emptyList(),
+        /** As [StoreData.serverKeys]: 0 in a file from before each server of one's own had its keys (2.4.5 and older). */
+        val serverKeys: Int = 0,
+        /** The web plugins installed, without their keys; left out when there are none (and unknown to older versions). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val plugins: List<com.xlollx.songport.plugins.SavedPlugin>? = null,
     )
 
     /**
@@ -56,6 +66,8 @@ object ConfigBackup {
     data class Summary(
         val syncs: Int, val matches: Int, val files: Int, val runs: Int, val writtenBy: String, val writtenAt: Long,
         val paused: Int = 0, val from: String = "",
+        /** Web plugins the file holds, or brought in. */
+        val plugins: Int = 0,
     )
 
     /** This installation's id, made on first use. */
@@ -81,10 +93,10 @@ object ConfigBackup {
             // A shared playlist's syncs stay: the group's key is this device's, and does not travel.
             jobs = d.syncs.filter { com.xlollx.songport.shared.SharedGroups.sharedSide(it).let { g -> g == null || g in ownIds } }.let { jobs -> if (history) jobs else jobs.map { it.copy(lastReportId = null) } },
             reports = if (history) d.reports else emptyList(),
-            matchCache = d.matchCache, ignoredTracks = d.ignoredTracks,
+            matchCache = d.matchCache, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions,
             settings = portable(d.settings), files = files,
             wrapped = if (history) d.wrapped else emptyList(),
-            device = device, deviceName = deviceName,
+            device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
         )
         return json.encodeToString(Snapshot.serializer(), snapshot)
     }
@@ -100,12 +112,17 @@ object ConfigBackup {
         return s
     }
 
-    fun summary(s: Snapshot) = Summary(s.jobs.size, s.matchCache.size, s.files.size, s.reports.size, s.writtenBy, s.writtenAt)
+    fun summary(s: Snapshot) = Summary(s.jobs.size, s.matchCache.size, s.files.size, s.reports.size, s.writtenBy, s.writtenAt, plugins = if (Providers.plugins() == null) 0 else s.plugins.orEmpty().size)
 
     /**
      * Brings [s] in: its syncs replace those with the same id and join the others; matches, ignored
      * tracks and services added are merged; its settings replace these except what belongs to this
      * device; its File playlists are added, a name already here kept as it is.
+     *
+     * The review's choices of both are kept, the newest for each track (as with the user's own
+     * server, sync/ReviewDecisions). A track whose choice here is the newest, or the only one (an
+     * older file carries none), keeps its match and its "ignored" as they are here: the file's match
+     * for it is the one that choice replaced, and would put the wrong song back.
      *
      * A file written by another device brings its scheduled syncs turned off ([SyncJob.scheduledOn]):
      * left on, they would run here and there, and both would add what is missing. One already on
@@ -113,7 +130,9 @@ object ConfigBackup {
      * so does one whose device this one replaces ([replacesOther], asked by the encrypted full backup:
      * the other device is to be turned off).
      */
-    fun import(env: Env, s: Snapshot, replacesOther: Boolean = false): Summary {
+    fun import(env: Env, snapshot: Snapshot, replacesOther: Boolean = false): Summary {
+        // An older file's keys, shared by the servers of one kind, as this version keeps them (sync/ServerKeys).
+        val s = com.xlollx.songport.sync.ServerKeys.normalized(snapshot)
         val foreign = s.device != deviceId(env) && !replacesOther
         val from = s.deviceName.ifBlank { s.writtenBy }
         var paused = 0
@@ -141,21 +160,27 @@ object ConfigBackup {
                 }
             }
             val merged = (d.reports + s.reports.filter { it.id !in reportIds }).sortedByDescending { it.startedEpoch }
+            val choices = com.xlollx.songport.sync.ReviewDecisions.merge(d.reviewDecisions, s.reviewDecisions)
+            val mine = d.reviewDecisions.filter { (k, v) -> choices[k] == v }.keys
+            // The file's newer choice of a song for a track ignored here takes it out of the ignored ones.
+            val matchedThere = s.reviewDecisions.filter { (k, v) -> k !in mine && v.kind != com.xlollx.songport.sync.DecisionKind.IGNORE }.keys
             d.copy(
                 jobs = d.jobs.filter { it.id !in ids } + incoming,
                 reports = merged.take(FileStore.MAX_REPORTS),
                 droppedAdded = d.droppedAdded + merged.drop(FileStore.MAX_REPORTS).filter { !it.partial }.sumOf { it.added },
-                matchCache = d.matchCache + s.matchCache,
-                ignoredTracks = d.ignoredTracks + s.ignoredTracks,
+                matchCache = d.matchCache + s.matchCache.filterKeys { it !in mine },
+                ignoredTracks = d.ignoredTracks - matchedThere + s.ignoredTracks.filter { it !in mine },
+                reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(choices),
                 settings = merged(d.settings, s.settings),
                 wrapped = s.wrapped.fold(d.wrapped) { h, w -> Wrapped.remember(h, w) },
             )
         }
         com.xlollx.songport.shared.Nway.restore(env, s.groups)
+        val plugins = Providers.plugins()?.restore(s.plugins.orEmpty()) ?: 0
         // The services added come with it: the connector list follows the new settings at once.
-        env.store.data.settings.let { st -> com.xlollx.songport.providers.Providers.configure(st.extraAccounts, st.connectorNames, st.connectors) }
+        env.store.data.settings.let { st -> Providers.configure(st.extraAccounts, st.connectorNames, st.connectors) }
         env.store.flush()
-        return Summary(s.jobs.size, s.matchCache.size, files, s.reports.size, s.writtenBy, s.writtenAt, paused, from)
+        return Summary(s.jobs.size, s.matchCache.size, files, s.reports.size, s.writtenBy, s.writtenAt, paused, from, plugins)
     }
 
     /** The settings without what is secret or only means something on this device. */

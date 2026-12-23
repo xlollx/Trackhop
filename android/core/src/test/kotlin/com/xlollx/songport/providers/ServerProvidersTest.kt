@@ -8,6 +8,7 @@ import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.get
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
+import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.Matcher
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -811,6 +812,68 @@ class FakeServerProvidersTest {
         }
     }
 
+    /** A server (or a proxy before it) that gives two a page whatever is asked, and says there are five: all five, not the first two. */
+    @Test fun jellyfinReadsOnWhileTheServerCountsMoreFavouritesThanItGave() = runBlocking {
+        val favs = (1..5).map { "f$it" }
+        answer = { r ->
+            when {
+                r.path == "/Items" && r.query["Filters"] == listOf("IsFavorite") -> {
+                    val from = r.query["StartIndex"]?.single()?.toInt() ?: 0
+                    200 to favs.drop(from).take(2).joinToString(",", """{"Items":[""", """],"TotalRecordCount":5,"StartIndex":$from}""") { """{"Id":"$it","Name":"$it"}""" }
+                }
+                else -> jellyfin12(r)
+            }
+        }
+        val p = JellyfinProvider()
+        p.login(ctx, url, "admin", "pw")
+        assertEquals(favs, p.tracks(ctx, MusicProvider.LIKED_ID).map { it.id })
+        assertEquals(listOf("0", "2", "4"), requests.filter { it.query["Filters"] == listOf("IsFavorite") }.map { it.query["StartIndex"]?.single() })
+    }
+
+    /** The server counts five favourites and its listing ends at two: an error, never a list with three removed. */
+    @Test fun jellyfinFavouritesThatEndBeforeTheServersCountAreAnError() = runBlocking {
+        val favs = (1..2).map { "f$it" }
+        answer = { r ->
+            when {
+                r.path == "/Items" && r.query["Filters"] == listOf("IsFavorite") -> {
+                    val from = r.query["StartIndex"]?.single()?.toInt() ?: 0
+                    200 to favs.drop(from).joinToString(",", """{"Items":[""", """],"TotalRecordCount":5}""") { """{"Id":"$it","Name":"$it"}""" }
+                }
+                else -> jellyfin12(r)
+            }
+        }
+        val p = JellyfinProvider()
+        p.login(ctx, url, "admin", "pw")
+        val e = runCatching { p.tracks(ctx, MusicProvider.LIKED_ID) }.exceptionOrNull()
+        assertTrue(e.toString(), e is com.xlollx.songport.model.ProviderException && e.message!!.contains("listed 2 of the 5"))
+    }
+
+    /**
+     * A server that counts a favourite or two it never lists: the favourites as they are, read like
+     * yesterday (refused, they could never be read again). The last hundred lost from five thousand
+     * are 2% of them, and a lost page all the same: an error.
+     */
+    @Test fun jellyfinFavouritesALittleUnderTheCountAreReadAndALostPageOfManyIsNot() = runBlocking {
+        var favs = (1..2).map { "f$it" }
+        var counted = 4
+        answer = { r ->
+            when {
+                r.path == "/Items" && r.query["Filters"] == listOf("IsFavorite") -> {
+                    val from = r.query["StartIndex"]?.single()?.toInt() ?: 0
+                    val limit = r.query["Limit"]?.single()?.toInt() ?: 100
+                    200 to favs.drop(from).take(limit).joinToString(",", """{"Items":[""", """],"TotalRecordCount":$counted}""") { """{"Id":"$it","Name":"$it"}""" }
+                }
+                else -> jellyfin12(r)
+            }
+        }
+        val p = JellyfinProvider()
+        p.login(ctx, url, "admin", "pw")
+        assertEquals(favs, p.tracks(ctx, MusicProvider.LIKED_ID).map { it.id })
+        favs = (1..4900).map { "f$it" }; counted = 5000
+        val e = runCatching { p.tracks(ctx, MusicProvider.LIKED_ID) }.exceptionOrNull()
+        assertTrue(e.toString(), e is com.xlollx.songport.model.ProviderException && e.message!!.contains("listed 4900 of the 5000"))
+    }
+
     @Test fun jellyfinBeforeTheNewRoutesFallsBackToThePerUserOnesAndRemembers() = runBlocking {
         answer = { r ->
             when {
@@ -1187,6 +1250,7 @@ class FakeServerProvidersTest {
     @Test fun subsonicTopSongsComeFromTheMostPlayedAlbumsByTheirOwnCounts() = runBlocking {
         answer = { r ->
             when {
+                r.path.endsWith("/getAlbumList2") && r.query["offset"] != listOf("0") -> 200 to subsonic("1.16.1", ""","albumList2":{}""")
                 r.path.endsWith("/getAlbumList2") -> 200 to subsonic("1.16.1", ""","albumList2":{"album":[{"id":"a1"},{"id":"a2"}]}""")
                 r.path.endsWith("/getAlbum") && r.query["id"] == listOf("a1") -> 200 to subsonic("1.16.1", ""","album":{"id":"a1","song":[
                     {"id":"s1","title":"Battery","artist":"Metallica","playCount":5},{"id":"s2","title":"Orion","artist":"Metallica","playCount":0}]}""")
@@ -1196,7 +1260,9 @@ class FakeServerProvidersTest {
         }
         val p = SubsonicProvider()
         p.login(ctx, url, "admin", "pw")
-        assertEquals(listOf("s3" to 40, "s1" to 5), p.topPlays(ctx, 50).map { it.track.id to it.plays })
+        val top = p.topPlays(ctx)
+        assertEquals(listOf("s3" to 40, "s1" to 5), top.plays.map { it.track.id to it.plays })
+        assertTrue(top.all)
         val list = requests.first { it.path.endsWith("/getAlbumList2") }
         assertEquals(listOf("frequent"), list.query["type"])
         assertEquals(listOf("${SubsonicProvider.TOP_ALBUMS}"), list.query["size"])
@@ -1207,7 +1273,7 @@ class FakeServerProvidersTest {
             when {
                 r.path == "/Users/AuthenticateByName" -> 200 to """{"AccessToken":"tok","User":{"Id":"u1"}}"""
                 r.path == "/Playlists/p1/Items" -> 200 to """{"Items":[{"Id":"a","Name":"Battery","Artists":["Metallica"],"UserData":{"PlayCount":9}},{"Id":"b","Name":"One","Artists":["Metallica"],"UserData":{"PlayCount":0}}]}"""
-                r.path == "/Items" && r.query["SortBy"] == listOf("PlayCount") -> 200 to """{"Items":[{"Id":"c","Name":"Home","Artists":["Beyoncé"],"UserData":{"PlayCount":21}},{"Id":"a","Name":"Battery","Artists":["Metallica"],"UserData":{"PlayCount":9}}]}"""
+                r.path == "/Items" && r.query["SortBy"] == listOf("PlayCount,SortName") -> 200 to """{"Items":[{"Id":"c","Name":"Home","Artists":["Beyoncé"],"UserData":{"PlayCount":21}},{"Id":"a","Name":"Battery","Artists":["Metallica"],"UserData":{"PlayCount":9}}]}"""
                 else -> 404 to ""
             }
         }
@@ -1215,11 +1281,13 @@ class FakeServerProvidersTest {
         p.login(ctx, url, "admin", "pw")
         assertEquals(listOf("a" to 9, "b" to 0), p.playlistPlays(ctx, "p1").map { it.track.id to it.plays })
         assertEquals(listOf("u1"), requests.last().query["UserId"])
-        assertEquals(listOf("c" to 21, "a" to 9), p.topPlays(ctx, 50).map { it.track.id to it.plays })
+        val played = p.topPlays(ctx)
+        assertEquals(listOf("c" to 21, "a" to 9), played.plays.map { it.track.id to it.plays })
+        assertTrue(played.all)
         val top = requests.last()
         assertEquals(listOf("Descending"), top.query["SortOrder"])
         assertEquals(listOf("Audio"), top.query["IncludeItemTypes"])
-        assertEquals(listOf("50"), top.query["Limit"])
+        assertEquals(listOf("500"), top.query["Limit"])
     }
 
     @Test fun plexReadsTheViewCountsAndTheMostPlayedOfEachMusicLibrary() = runBlocking {
@@ -1236,8 +1304,182 @@ class FakeServerProvidersTest {
         val p = PlexProvider()
         p.login(ctx, url, "", "token")
         assertEquals(listOf("1" to 4, "2" to 0), p.playlistPlays(ctx, "9").map { it.track.id to it.plays })
-        assertEquals(listOf("8" to 11, "1" to 4), p.topPlays(ctx, 50).map { it.track.id to it.plays })
+        val top = p.topPlays(ctx)
+        assertEquals(listOf("8" to 11, "1" to 4), top.plays.map { it.track.id to it.plays })
+        assertTrue(top.all)
         assertEquals(listOf("/library/sections/3/all", "/library/sections/5/all"), requests.filter { it.path.endsWith("/all") }.map { it.path })
         assertTrue(requests.filter { it.path.endsWith("/all") }.all { it.query["sort"] == listOf("viewCount:desc") && it.query["type"] == listOf("10") })
+    }
+
+    // ------------------------------------------------------------------ every song played, not the first fifty
+
+    /** The plays of song [i] of [played] on a stand-in server: the most played first, then never played ones. */
+    private fun playsOf(i: Int, played: Int) = if (i < played) (played - i + 9) / 10 else 0
+
+    /** Items [from] until [from]+[size] of a list of [total], as a server pages it. */
+    private fun slice(from: Int, size: Int, total: Int, item: (Int) -> String) = (from until minOf(from + size, total)).joinToString(",", transform = item)
+
+    private fun Listening.Counted.report() = Listening.fromCounts(this)
+
+    @Test fun jellyfinAndEmbyReadEverySongPlayedPageAfterPage() = runBlocking {
+        var played = 1234
+        answer = { r ->
+            val from = r.query["StartIndex"]?.first()?.toInt() ?: 0
+            val size = r.query["Limit"]?.first()?.toInt() ?: 0
+            when {
+                r.path.endsWith("/Users/AuthenticateByName") -> 200 to """{"AccessToken":"tok","User":{"Id":"u1"}}"""
+                r.path.endsWith("/Items") -> 200 to """{"Items":[${slice(from, size, played) { """{"Id":"i$it","Name":"Song $it","Artists":["Artist ${it % 300}"],"UserData":{"PlayCount":${playsOf(it, played)}}}""" }}]}"""
+                else -> 404 to ""
+            }
+        }
+        for (p in listOf(JellyfinProvider(), EmbyProvider())) {
+            played = 1234
+            p.login(ctx, url, "admin", "pw")
+            requests.clear()
+            val seen = ArrayList<Int>()
+            val all = p.topPlays(ctx) { seen += it }.report()
+            assertEquals(listOf(500, 1000, 1234), seen)
+            assertEquals(listOf("0", "500", "1000"), requests.map { it.query["StartIndex"]!!.first() })
+            assertTrue(all.countsExact)
+            assertEquals(1234, all.totalTracks)
+            assertEquals(300, all.totalArtists)
+            assertEquals((0 until 1234).sumOf { playsOf(it, 1234) }, all.totalPlays)
+            // More songs than are read: a ranking, without totals.
+            played = 6000
+            requests.clear()
+            val cut = p.topPlays(ctx).report()
+            assertEquals(Listening.MAX_PLAYED, cut.tracks.size)
+            assertEquals(Listening.MAX_PLAYED / 500, requests.size)
+            assertFalse(cut.countsExact)
+            assertEquals(listOf(0, 0, 0), listOf(cut.totalTracks, cut.totalArtists, cut.totalPlays))
+        }
+    }
+
+    @Test fun aServerThatListsTheSamePageAgainTellsNoTotals() = runBlocking {
+        answer = { r ->
+            if (r.path == "/Users/AuthenticateByName") 200 to """{"AccessToken":"tok","User":{"Id":"u1"}}"""
+            else 200 to """{"Items":[${slice(0, 500, 500) { """{"Id":"i$it","Name":"Song $it","Artists":["A"],"UserData":{"PlayCount":3}}""" }}]}"""
+        }
+        val p = JellyfinProvider()
+        p.login(ctx, url, "admin", "pw")
+        val read = p.topPlays(ctx)
+        assertEquals(500, read.plays.size)
+        assertFalse(read.all)
+    }
+
+    @Test fun plexReadsEverySongPlayedOfEachLibraryUpToTheFirstNeverPlayed() = runBlocking {
+        var played = 700
+        answer = { r ->
+            val from = r.query["X-Plex-Container-Start"]?.first()?.toInt() ?: 0
+            val size = r.query["X-Plex-Container-Size"]?.first()?.toInt() ?: 0
+            // Library 3: [played] songs played of 20,000; library 5: 60 of 80.
+            fun list(key: String, played: Int, total: Int) = 200 to """{"MediaContainer":{"Metadata":[${slice(from, size, total) {
+                """{"ratingKey":"$key-$it","title":"Song $it","grandparentTitle":"Artist $key"${if (it < played) ""","viewCount":${playsOf(it, played)}""" else ""}}""" }}]}}"""
+            when (r.path) {
+                "/identity" -> 200 to """{"MediaContainer":{"machineIdentifier":"abc"}}"""
+                "/library/sections" -> 200 to """{"MediaContainer":{"Directory":[{"key":"3","type":"artist"},{"key":"5","type":"artist"}]}}"""
+                "/library/sections/3/all" -> list("3", played, 20_000)
+                "/library/sections/5/all" -> list("5", 60, 80)
+                else -> 404 to ""
+            }
+        }
+        val p = PlexProvider()
+        p.login(ctx, url, "", "token")
+        requests.clear()
+        val all = p.topPlays(ctx).report()
+        assertTrue(all.countsExact)
+        assertEquals(760, all.totalTracks)
+        assertEquals(2, all.totalArtists)
+        assertEquals((0 until 700).sumOf { playsOf(it, 700) } + (0 until 60).sumOf { playsOf(it, 60) }, all.totalPlays)
+        // Two pages of the large library, not its forty: the reading stops at the first song never played.
+        assertEquals(3, requests.count { it.path.endsWith("/all") })
+        played = 20_000
+        val cut = p.topPlays(ctx).report()
+        assertEquals(Listening.MAX_PLAYED, cut.tracks.size)
+        assertFalse(cut.countsExact)
+        assertEquals(0, cut.totalTracks)
+    }
+
+    @Test fun subsonicReadsTheSongsOfEveryAlbumPlayed() = runBlocking {
+        var albums = 45
+        var offsets = true
+        answer = { r ->
+            when {
+                r.path.endsWith("/getAlbumList2") -> {
+                    val from = if (offsets) r.query["offset"]!!.first().toInt() else 0
+                    // A server may list fewer than asked for at once.
+                    200 to subsonic("1.16.1", ""","albumList2":{"album":[${slice(from, minOf(200, r.query["size"]!!.first().toInt()), albums) { """{"id":"a$it","playCount":${albums - it}}""" }}]}""")
+                }
+                r.path.endsWith("/getAlbum") -> {
+                    val a = r.query["id"]!!.first()
+                    200 to subsonic("1.16.1", ""","album":{"id":"$a","song":[{"id":"$a-1","title":"One","artist":"Artist $a","playCount":3},
+                        {"id":"$a-2","title":"Two","artist":"Artist $a","playCount":1},{"id":"$a-3","title":"Three","artist":"Artist $a"}]}""")
+                }
+                else -> 200 to subsonic("1.16.1")
+            }
+        }
+        val p = SubsonicProvider()
+        p.login(ctx, url, "admin", "pw")
+        val all = p.topPlays(ctx).report()
+        assertTrue(all.countsExact)
+        assertEquals(listOf(90, 45, 180), listOf(all.totalTracks, all.totalArtists, all.totalPlays))
+        // The list's pages are followed; more albums than are read: a ranking.
+        albums = 900
+        requests.clear()
+        val cut = p.topPlays(ctx).report()
+        assertEquals(SubsonicProvider.TOP_ALBUMS, requests.count { it.path.endsWith("/getAlbum") })
+        assertEquals(SubsonicProvider.TOP_ALBUMS * 2, cut.tracks.size)
+        assertFalse(cut.countsExact)
+        assertEquals(0, cut.totalPlays)
+        // A server that takes no offset: nothing says that the first page was all.
+        albums = 300; offsets = false
+        assertFalse(p.topPlays(ctx).all)
+        // A few songs (a poster's): no more albums asked for than it takes, and never fewer than twenty.
+        requests.clear()
+        val few = p.topPlays(ctx, 10)
+        assertEquals(10, few.plays.size)
+        assertFalse(few.all)
+        assertEquals(FEW_ALBUMS, requests.count { it.path.endsWith("/getAlbum") })
+    }
+
+    // ------------------------------------------------------------------ ids a server says it no longer has
+
+    private fun plex() = PlexProvider().also { ctx.tokens.set(it.id, com.xlollx.songport.data.Tokens(accessToken = "x", userName = "me", extra = mapOf("url" to url, "machine" to "m"))) }
+
+    @Test fun plexSaysWhichIdsAreGone() = runBlocking {
+        val here = setOf("1", "3")
+        answer = { r ->
+            val ids = r.path.substringAfterLast('/').split(',')
+            when {
+                r.path.endsWith("/library/sections") -> 200 to """{"MediaContainer":{"Directory":[]}}"""
+                ids.none { it in here } -> 404 to "<html><h1>404 Not Found</h1></html>"
+                else -> 200 to """{"MediaContainer":{"Metadata":[${ids.filter { it in here }.joinToString(",") { """{"ratingKey":"$it"}""" }}]}}"""
+            }
+        }
+        assertEquals(setOf("2"), plex().lostIds(ctx, listOf("1", "2", "3")))
+        assertEquals("all gone", setOf("2", "4"), plex().lostIds(ctx, listOf("2", "4")))
+    }
+
+    /** A 404 of the proxy while Plex restarts says nothing about the songs: every saved match, and the choices made by hand, went with it. */
+    @Test fun aProxysNotFoundIsNoWordOnPlexsIds() = runBlocking {
+        answer = { 404 to "404 page not found" }
+        assertTrue(runCatching { plex().lostIds(ctx, listOf("1", "2", "3")) }.isFailure)
+        answer = { 200 to "{}" }
+        assertTrue(runCatching { plex().lostIds(ctx, listOf("1", "2", "3")) }.isFailure)
+    }
+
+    @Test fun jellyfinsIdsAreGoneOnlyWhenItsAnswerIsWhole() = runBlocking {
+        val p = JellyfinProvider()
+        ctx.tokens.set(p.id, com.xlollx.songport.data.Tokens(accessToken = "x", userName = "me", userId = "u1", extra = mapOf("url" to url)))
+        answer = { 200 to """{"Items":[{"Id":"a"},{"Id":"b"}],"TotalRecordCount":2}""" }
+        assertEquals(setOf("c"), p.lostIds(ctx, listOf("a", "b", "c")))
+        // Two of the three it counts, or no list at all.
+        answer = { 200 to """{"Items":[{"Id":"a"},{"Id":"b"}],"TotalRecordCount":3}""" }
+        assertTrue(runCatching { p.lostIds(ctx, listOf("a", "b", "c")) }.isFailure)
+        answer = { 200 to "{}" }
+        assertTrue(runCatching { p.lostIds(ctx, listOf("a", "b", "c")) }.isFailure)
+        // Emby leaves the count out of some answers, or says 0: the list is what it is.
+        answer = { 200 to """{"Items":[{"Id":"a"}],"TotalRecordCount":0}""" }
+        assertEquals(setOf("b"), p.lostIds(ctx, listOf("a", "b")))
     }
 }

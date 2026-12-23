@@ -31,7 +31,7 @@ class FollowedArtistsFlowTest : FlowTest() {
             if (q.contains("park", ignoreCase = true)) listOf(ArtistSuggest.Suggestion("Parkway Drive", id, "metalcore · Australia")) else emptyList()
         }
         launch(tabIntent(MainActivity.TAB_DISCOVER))
-        waitText(s(R.string.discover_wrapped_title))
+        waitDiscover()
         clickTile(s(R.string.alerts_followed_title))
         waitText(s(R.string.alerts_none))
 

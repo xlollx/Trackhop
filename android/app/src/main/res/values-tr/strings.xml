@@ -138,7 +138,7 @@
     <string name="connected_as">%1$s olarak bağlı</string>
     <string name="not_connected">Bağlı değil</string>
     <string name="not_configured">Kurulum gerekli</string>
-    <string name="not_configured_hint">Trackhop servis anahtarlarıyla birlikte gelmez. Servisin geliştirici sayfasında kendi ücretsiz anahtarınızı oluşturun: yaklaşık iki dakika sürer ve uygulama size adım adım yol gösterir.</string>
+    <string name="not_configured_hint">Trackhop servis anahtarlarıyla birlikte gelmez. Servisin geliştirici sayfasında kendi ücretsiz anahtarınızı oluşturun: birkaç dakika sürer ve uygulama size adım adım yol gösterir.</string>
     <string name="setup_now">Kur</string>
     <string name="connect">Bağlan</string>
     <string name="disconnect">Bağlantıyı kes</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">Son çalıştırmadan beri iki tarafta da değişiklik yok: atlandı.</string>
     <string name="review_share">Listeyi paylaş</string>
     <string name="note_search_interrupted">%1$d / %2$d parça arandı, ardından servis daha uzun bir ara istedi (%3$s). Bu servisin bir sınırıdır, Trackhop hatası değil: bulunanlar uygulandı ve hatırlanacak. Kaldığı yerden devam etmek için senkronizasyonu birkaç dakika sonra yeniden çalıştırın.</string>
+    <string name="note_search_daily">%1$d / %2$d parça arandı, ardından bugünkü YouTube sınırı doldu (bunu Trackhop değil Google belirler). Bulunanlar uygulandı ve hatırlanacak. Arama, sınırın yenilendiği %3$s saatinden sonraki ilk senkronizasyonda kaldığı yerden devam eder.</string>
+    <string name="yt_quota_used">%1$s: bugünkü YouTube sınırı doldu (bunu Trackhop değil Google belirler). Saat %2$s olduğunda yenilenir: bu saatten sonra yeniden deneyin.</string>
     <string name="error_no_removals">%1$s çalma listesinden parça kaldıramıyor</string>
     <string name="log_notes_title">Notlar</string>
     <string name="editor_mirror_unsupported">%1$s yalnızca parça ekleyebilir: kaldırmalar atlanacak.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL, sizin adınıza kayıtlı bir uygulama gerektirir. Ücretsizdir.</string>
     <string name="setup_why_deezer">Deezer artık yeni geliştirici uygulaması oluşturmaya izin vermiyor. Zaten bir uygulamanız varsa Application ID\'sini burada kullanın: çalışmaya devam eder. Yoksa bunun yerine Deezer (web) bağlayıcısını ekleyin: uygulama gerektirmez. https yönlendirme sayfasını proje sağlar.</string>
     <string name="setup_why_apple">Geliştirici jetonu Apple Developer hesabınıza aittir ve en fazla altı ay sonra süresi dolar.</string>
-    <string name="error_dev_mode_limit">%1$s uygulama başına yalnızca birkaç kullanıcıya izin veriyor. Kendi kimlik bilgilerinizi ayarlayın: ücretsizdir ve yaklaşık iki dakika sürer.</string>
+    <string name="error_dev_mode_limit">%1$s uygulama başına yalnızca birkaç kullanıcıya izin veriyor. Kendi kimlik bilgilerinizi ayarlayın: ücretsizdir ve birkaç dakika sürer.</string>
     <string name="error_network">telefon servise ulaşamadı (DNS başarısız). Bağlantıyı, varsa VPN veya özel DNS\'i ve Trackhop\'un arka planda veri kullanmasına izin verildiğini kontrol edip tekrar deneyin.</string>
     <string name="auth_timeout">tarayıcıdan yanıt gelmedi, süre doldu</string>
 
@@ -387,6 +389,7 @@
     <string name="tools_make_run">Oluştur</string>
     <string name="tools_make_done">“%1$s” %2$d parçayla oluşturuldu</string>
     <string name="tools_make_done_parts">%1$d çalma listesi oluşturuldu, %2$d parça</string>
+    <string name="tools_make_partly">%2$d çalma listesinden %1$d tanesi oluşturuldu. Devam, kalanları oluşturur.</string>
     <string name="tools_make_failed">%1$d parça eklenemedi</string>
     <string name="tools_make_cannot_create">%1$s buradan çalma listesi oluşturamıyor.</string>
     <string name="tools_make_copy_suffix">%1$s (kopya)</string>
@@ -709,8 +712,8 @@
     <string name="route_official">Resmi yol</string>
     <string name="route_note_web">Tarayıcıda yapar gibi servisin kendi sayfasında oturum açarsınız: Trackhop şifrenizi asla görmez, yalnızca oturumu bu telefonda şifreli olarak tutar. Oluşturulacak bir şey yok. Resmi bir arayüz değildir: site değiştiğinde çalışmayı bırakabilir.</string>
     <string name="route_note_web_only">Tarayıcıdaki gibi servisin kendi sayfasında oturum açarsınız: Trackhop şifrenizi asla görmez, yalnızca oturumu, bu telefonda şifreli olarak. Resmi API yoktur: site değiştiğinde çalışmayı bırakabilir.</string>
-    <string name="route_note_api">Servisin geliştirici sayfasında yaklaşık iki dakikada oluşturulan, size ait ücretsiz API anahtarı. Resmi ve kararlı.</string>
-    <string name="route_note_spotify_api">developer.spotify.com üzerinde yaklaşık iki dakikada oluşturulan, size ait ücretsiz API anahtarı. Resmi ve kararlı. Spotify bunu yalnızca Premium hesapların oluşturmasına izin verir (Şubat 2026\'dan beri bir Spotify kuralı): Premium olmadan \"Web API\" orada gri kalır.</string>
+    <string name="route_note_api">Servisin geliştirici sayfasında birkaç dakikada oluşturulan, size ait ücretsiz API anahtarı. Resmi ve kararlı.</string>
+    <string name="route_note_spotify_api">developer.spotify.com üzerinde birkaç dakikada oluşturulan, size ait ücretsiz API anahtarı. Resmi ve kararlı. Spotify bunu yalnızca Premium hesapların oluşturmasına izin verir (Şubat 2026\'dan beri bir Spotify kuralı): Premium olmadan \"Web API\" orada gri kalır.</string>
     <string name="route_note_apple_api">Bir Apple Developer hesabından (ücretli) geliştirici jetonu. Resmi.</string>
     <string name="route_note_youtube_api">Kendi Google Cloud anahtarınız (ücretsiz, birkaç dakika). Resmi, ancak günlük kota küçüktür: büyük senkronizasyonlar günler sürer.</string>
     <string name="route_note_api_readonly">Size ait ücretsiz API anahtarı. Salt okunur: çalma listeleri ve favori parçalar için kaynak.</string>
@@ -815,7 +818,7 @@
     <string name="onboarding_step3_title">3. Çalışmasına izin verin</string>
     <string name="onboarding_step3_desc">Her saat, gün veya hafta. Eşleştirilemeyen parçalar listelenir, böylece kendiniz düzeltebilirsiniz.</string>
     <string name="onboarding_security">Her servisin kendi sayfasında oturum açarsınız. Trackhop bu telefonda yalnızca şifreli, iptal edilebilir bir jeton tutar ve kendi sunucusu yoktur.</string>
-    <string name="onboarding_credentials">Trackhop kendi servis anahtarlarıyla gelmez. Bir servisin resmi yolu anahtar gerektirdiğinde, o servisin geliştirici sayfasında ücretsiz bir anahtar oluşturursunuz ve uygulama size yaklaşık iki dakikada yol gösterir. Verileriniz ardından yalnızca telefonunuz ile servis arasında gider.</string>
+    <string name="onboarding_credentials">Trackhop kendi servis anahtarlarıyla gelmez. Bir servisin resmi yolu anahtar gerektirdiğinde, o servisin geliştirici sayfasında ücretsiz bir anahtar oluşturursunuz ve uygulama size birkaç dakikada yol gösterir. Verileriniz ardından yalnızca telefonunuz ile servis arasında gider.</string>
     <string name="onboarding_start">Başlayalım</string>
     <string name="settings_show_onboarding">Tanıtımı yeniden göster</string>
     <string name="paste_list">Liste yapıştır</string>
@@ -1273,8 +1276,8 @@
     <string name="settings_developer_summary">Bağlantı günlüğü, teknik rapor, trafik kaydı.</string>
     <string name="settings_new_look_summary">Sayılar ve son çalıştırma geçmişiyle senkronizasyon kartları.</string>
     <string name="settings_log_summary">Son senkronizasyon sonuçları ve teknik ayrıntılar.</string>
-    <string name="first_sync_title">Önce servislerini bağla</string>
-    <string name="first_sync_body">Senkronizasyon, bir servisin çalma listelerini başka bir servise taşır ve güncel tutar. Müziğinin bulunduğu servisle başla.</string>
+    <string name="first_sync_title">Müziğin nerede?</string>
+    <string name="first_sync_body">Nereden başlayacağını seç. Diğer servisleri sonra eklersin.</string>
     <string name="first_sync_see_all">Tüm servisleri gör</string>
     <string name="first_sync_ready_title">İlk senkronizasyonunu oluşturmak ister misin?</string>
     <string name="first_sync_ready_body">%1$s bağlandı. Çalma listelerinden birini ve nereye gideceğini seç.</string>
@@ -1760,6 +1763,10 @@
     <string name="discover_no_services">Önce Hesaplar\'dan bir müzik servisi bağla.</string>
     <string name="discover_wrapped_intro">Trackhop bağlı servislerde ne dinlediğini ya da çalma listelerini burada, telefonda okur ve onlardan bir kart yapar. Hiçbir şey yüklenmez.</string>
     <string name="discover_wrapped_empty">Çalma listelerinde şarkı bulunamadı.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">%1$d çalma listesi okunamadı: şarkıları burada eksik.</item>
+        <item quantity="other">%1$d çalma listesi okunamadı: şarkıları burada eksik.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Bugüne kadarki %1$d yılım</string>
     <string name="discover_wrapped_age">Müzik yaşı: %1$d</string>
     <string name="discover_wrapped_age_label">Müzik yaşı</string>
@@ -4127,7 +4134,7 @@
     <string name="log_send_server_done">Günlük sunucunuza gönderildi.</string>
     <string name="log_send_server_failed">Günlük gönderilemedi: %1$s</string>
     <string name="log_send_server_auto">Başarısız eşitlemeden sonra günlüğü gönder</string>
-    <string name="log_send_server_auto_desc">Bir eşitleme başarısız olunca, uygulama günlüğünü (belirteçler ve adresler çıkarılmış) Trackhop sunucunuza da gönderir; sunucu onu birkaç gün saklar.</string>
+    <string name="log_send_server_auto_desc">Bir eşitleme başarısız olunca, uygulama günlüğünü (tanıdığı belirteçler ve adresler çıkarılmış) Trackhop sunucunuza da gönderir; sunucu onu birkaç gün saklar.</string>
     <string name="wanted_folder_lost">Klasöre artık ulaşılamıyor: silinmiş ya da Trackhop erişimini kaybetmiş. Yeniden seç. Senkronizasyonların etkilenmez.</string>
     <string name="wanted_folder_foreign">Dokunulmadı, Trackhop oluşturmadı: %1$s. Adını değiştir ya da sil, yazılsın.</string>
     <string name="wanted_folder_failed">Liste klasöre kaydedilemedi: %1$s</string>
@@ -4828,4 +4835,271 @@
     <string name="whats_new_24_split_body">Araçlar › Yeni çalma listesi oluştur… › Böl: sanatçı ya da albüm başına bir liste, seçtiğin parçalar ya da eşit bölümler; bir şey oluşturulmadan önce önizlemeyle.</string>
     <string name="whats_new_24_chooser_title">Yeni servis seçimi</string>
     <string name="whats_new_24_chooser_body">Önce servis türü, sonra servis. Bir eşitlemede zaten bağlı bir hesap kullanılır, yeniden eklenmez.</string>
+    <string name="plugins24_title">Web eklentileri</string>
+    <string name="plugins24_section_desc">Web’deki kaynaklardan çalma listeleri, bağlantılar ve arama. Trackhop onların kodunu asla çalıştırmaz: yanıtlarını okur ve her birinin ne yapabileceğini size sorar.</string>
+    <string name="plugins24_open">Eklenti listesi</string>
+    <string name="plugins24_open_desc">Web eklentilerini ekleyin, kapatın veya kaldırın</string>
+    <string name="plugins24_installed">Yüklü olanlar</string>
+    <string name="plugins24_installed_badge">Yüklü</string>
+    <string name="plugins24_manage">Neler yapabilir</string>
+    <string name="plugins24_catalog">Trackhop eklenti listesi</string>
+    <string name="plugins24_catalog_empty">Eklenti listesi henüz kullanılamıyor.</string>
+    <string name="plugins24_catalog_offline">Liste son indirildiği haliyle gösteriliyor.</string>
+    <string name="plugins24_refresh">Yeni eklentileri denetle</string>
+    <string name="plugins24_add_address">Adresle ekle</string>
+    <string name="plugins24_add_address_desc">Bir eklentinin adresi veya kimliği.</string>
+    <string name="plugins24_address_hint">Adres veya kimlik</string>
+    <string name="plugins24_add">Ekle</string>
+    <string name="plugins24_needs_newer">Trackhop %1$s veya daha yenisi gerekir</string>
+    <string name="plugins24_consent_title">%1$s eklentisine izin verilsin mi?</string>
+    <string name="plugins24_consent_by">Hazırlayan: %1$s · sürüm %2$s</string>
+    <string name="plugins24_consent_from">Yanıt verdiği yer: %1$s</string>
+    <string name="plugins24_cap_playlists">Çalma listelerini okumak</string>
+    <string name="plugins24_cap_links">Şu bağlantıları açmak: %1$s (ona yalnızca bunlar gönderilir)</string>
+    <string name="plugins24_cap_search">Şarkı aramak (bir şarkının adı, sanatçıları, albümü, süresi ve ISRC kodu ona gönderilir)</string>
+    <string name="plugins24_cap_write">Orada çalma listesi oluşturmak, şarkı eklemek veya kaldırmak</string>
+    <string name="plugins24_key_label">%1$s (burada şifreli saklanır, yalnızca bu eklentiye gönderilir)</string>
+    <string name="plugins24_key_help">Nereden alınır</string>
+    <string name="plugins24_server_desc">Bu eklenti kendi sunucunuzda çalışır: adresini yazın.</string>
+    <string name="plugins24_server_address">Sunucunuzun adresi</string>
+    <string name="plugins24_continue">Devam</string>
+    <string name="plugins24_allow">İzin ver</string>
+    <string name="plugins24_done">Bitti</string>
+    <string name="plugins24_remove">Kaldır</string>
+    <string name="plugins24_remove_confirm">%1$s eklentisini ve burada sakladığı her şeyi kaldırmak için Kaldır’a yeniden dokunun.</string>
+    <string name="plugins24_delisted">Eklenti listesinden çıkarıldı: kapalı</string>
+    <string name="plugins24_update_waiting">Bir güncelleme sizi bekliyor</string>
+    <string name="plugins24_update_pending">%1$s sürümü, kabul ettiğiniz şeyleri değiştiriyor.</string>
+    <string name="plugins24_approve">Güncellemeyi kabul et</string>
+    <string name="plugins24_paused">Yinelenen hatalardan sonra duraklatıldı</string>
+    <string name="plugins24_err_install">Eklenmedi: yeniden deneyin.</string>
+    <string name="plugins24_err_address">Bir eklenti adresi veya kimliği değil.</string>
+    <string name="plugins24_err_not_listed">Trackhop eklenti listesinde yok.</string>
+    <string name="plugins24_err_not_plugin">Bu adres bir Trackhop eklentisi gibi yanıt vermiyor.</string>
+    <string name="plugins24_err_invalid">Bu eklentinin açıklaması geçerli değil: %1$s</string>
+    <string name="plugins24_err_platform">Bu eklenti Android için değil.</string>
+    <string name="plugins24_err_wrong_address">Bu eklenti başka bir adreste yanıt veriyor.</string>
+    <string name="plugins24_err_reserved">org.trackhop adlı eklentiler yalnızca eklenti listesinden gelir.</string>
+    <string name="plugins24_err_unreachable">Ulaşılamadı: %1$s</string>
+    <string name="plugins24_err_newer">Bu eklenti daha yeni bir Trackhop gerektiriyor.</string>
+    <string name="plugins24_not_used">Eklenti listesinde yok: kapalı</string>
+    <string name="plugins24_change_address">Adres: %1$s → %2$s</string>
+    <string name="plugins24_change_key">Anahtarının gönderilme biçimi: %1$s → %2$s</string>
+    <string name="plugins24_change_links">Şu bağlantılar da ona gönderilecek: %1$s</string>
+    <string name="plugins24_change_key_again">Verdiğiniz anahtar önceki adres içindir: başka bir sunucuda silinir ve onu yeniden girersiniz.</string>
+    <string name="plugins24_key_missing">Anahtarı gerekiyor</string>
+    <string name="plugins24_key_save">Anahtarı kaydet</string>
+    <string name="plugins24_catalog_old">Bu liste 30 günden daha önce yazıldı: o zamandan beri listeden neyin çıkarıldığı burada bilinmiyor.</string>
+    <string name="plugins24_err_taken">Burada listeden aynı kimliğe sahip bir eklenti yüklü: önce onu kaldırın.</string>
+    <string name="plugins24_call_off">%1$s kapalı veya kaldırılmış: Ayarlar › Web eklentileri bölümüne bakın.</string>
+    <string name="plugins24_call_not_allowed">%1$s için buna izin verilmemiş: Ayarlar › Web eklentileri bölümüne bakın.</string>
+    <string name="plugins24_call_key">%1$s için anahtar yeniden gerekiyor: Ayarlar › Web eklentileri bölümüne bakın.</string>
+    <string name="plugins24_unconfirmed">Yedekten geri yüklendi: eklenti listesi bekleniyor</string>
+    <string name="plugins24_restored">Geri yüklenen web eklentileri: %1$d. Adresiyle eklenenler veya kendi sunucunuzda çalışanlar kapalı: Ayarlar › Web eklentileri bölümünden açın.</string>
+    <string name="diag_read_first">Yayımlamadan önce oku. Trackhop tanıdığı anahtarları, adresleri ve hesap adlarını çıkarır; çalma listesi, şarkı ve sanatçı adları kalır.</string>
+    <string name="error_playlist_cut">Trackhop çalma listesini yeniden yazarken %1$s yanıt vermeyi bıraktı: şu anda %3$d şarkısından %2$d tanesi var. Kalanlar, Trackhop listeyi bir daha okuduğunda kendiliğinden geri gelir: senkronizasyonu yeniden çalıştırın.</string>
+    <string name="first_group_key">Kendi ücretsiz anahtarınla</string>
+    <string name="first_group_key_note">Yalnızca bir kez oluşturulur. Uygulama yol gösterir.</string>
+    <string name="first_group_ready">Hemen hazır, anahtarsız</string>
+    <string name="first_note_premium">Spotify Premium gerekir</string>
+    <string name="first_note_daily">Günde %1$d yeni şarkı</string>
+    <string name="first_note_account">%1$s hesabınla</string>
+    <string name="first_server_note">Navidrome, Jellyfin, Plex ve diğerleri</string>
+    <string name="first_file">Bir dosya ya da yapıştırılan liste</string>
+    <string name="first_file_note">CSV, M3U ya da her satırda bir şarkı</string>
+    <string name="first_charts_note">Her ülkenin Top 100 listesi</string>
+    <string name="key_step_of">Adım %1$d / %2$d</string>
+    <string name="key_next">Tamam, sonraki</string>
+    <string name="key_have_id">Client ID bende zaten var</string>
+    <string name="key_come_back">Sonra buraya dönün: uygulama bu adımda kalır.</string>
+    <string name="key_id_wrong">Bu Client ID değil. Yalnızca Client ID\'yi, eksiksiz, boşluk ve web adresi olmadan kopyalayın.</string>
+    <string name="key_id_secret">Bu, Client secret. Buraya Client ID gelir: aynı sayfadadır.</string>
+    <string name="key_no_browser">Bu sayfayı açabilecek bir tarayıcı yok. Adresini kopyalayın:</string>
+    <string name="key_here_again">Burada kalmıştınız. Bitirince \"Tamam, sonraki\" düğmesine dokunun.</string>
+    <string name="key_open_site">%1$s sayfasını aç</string>
+    <string name="key_open_app">%1$s üzerindeki uygulamanızı açın</string>
+    <string name="key_premium_title">Spotify hesabınızda Premium var mı?</string>
+    <string name="key_premium_body">Spotify anahtarı yalnızca Premium hesaplara verir. Bu Trackhop\'un değil, Spotify\'ın kuralıdır.</string>
+    <string name="key_premium_yes">Evet, Premium\'um var</string>
+    <string name="key_no_title">Premium olmadan Spotify anahtar vermez</string>
+    <string name="key_no_body">Bu sürüm Spotify çalma listelerinizi okuyamaz. Yine de şunları yapabilirsiniz:</string>
+    <string name="key_no_shared">Premium\'u olan birinin anahtarını kullanmak</string>
+    <string name="key_no_shared_note">O kişi anahtarı oluşturur ve sizi kullanıcılarına ekler: en fazla 5 kişi.</string>
+    <string name="key_no_other">Başka bir servis bağlamak</string>
+    <string name="key_no_other_note">Kendi ücretsiz anahtarınızla YouTube Music ya da TIDAL.</string>
+    <string name="key_no_local">Bir sunucu, dosya ya da listeyle başlamak</string>
+    <string name="key_no_local_note">Hemen hazır, anahtarsız.</string>
+    <string name="key_left_at">%1$s: %3$d adımdan %2$d. adımdasınız.</string>
+    <string name="key_left_shared">%1$s: Premium\'u olan birinin anahtarını bekliyorsunuz.</string>
+    <string name="key_connect_other">Başka bir servis bağla</string>
+    <string name="help_share_key_title">Spotify anahtarınızı paylaşma</string>
+    <string name="help_share_key_body">İsteğe bağlı: Spotify\'ın sayfasında, uygulamanızın içindeki \"User Management\", anahtarınızı kullanabilecek en fazla 5 başka Spotify hesabı (ad ve e-posta) eklemenize izin verir, örneğin aile üyeleri.</string>
+    <string-array name="key_shared_steps">
+        <item>Premium\'u olan kişi developer.spotify.com adresinde kendi hesabıyla oturum açar ve bir uygulama oluşturur: \"Web API\" işaretli, \"Redirect URIs\" alanında aşağıdaki adres.</item>
+        <item>O uygulamada, \"User Management\" altında, adınızı ve Spotify hesabınızın e-postasını ekler.</item>
+        <item>Size uygulamanın \"Client ID\" değerini gönderir. Buraya yapıştırın, sonra kendi Spotify hesabınızla oturum açın.</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Spotify\'ın geliştirici sayfasını açın</item>
+        <item>Uygulamayı oluşturun</item>
+        <item>Bu adresi Spotify\'a yapıştırın</item>
+        <item>\"Web API\" seçeneğini işaretleyip kaydedin</item>
+        <item>Client ID değerini buraya kopyalayın</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>Her gün kullandığınız Spotify hesabıyla oturum açın. Geliştirici koşullarını kabul etmeniz istenirse kabul edin.</item>
+        <item>\"Create app\" düğmesine basın. Ad ve açıklama size kalmış, örneğin \"Trackhop\". \"Website\" alanını boş bırakın.</item>
+        <item>\"Redirect URIs\" alanına aşağıdaki adresi yapıştırın ve \"Add\" düğmesine basın. Bu olmadan oturum açma uygulamaya geri dönemez.</item>
+        <item>\"Which API/SDKs are you planning to use?\" altında \"Web API\" seçeneğini işaretleyin, koşulları kabul edin ve \"Save\" düğmesine basın. \"Web API\" gri görünüyorsa o hesabın Premium\'u yoktur ve Spotify ona anahtar vermez.</item>
+        <item>Spotify\'da az önce oluşturduğunuz uygulamayı açın, \"Settings\" düğmesine basın ve \"Client ID\" değerini kopyalayın. Client secret gerekmez.</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Google\'ın sayfasını açın</item>
+        <item>İstemci türünü kontrol edin</item>
+        <item>YouTube API\'sini etkinleştirin</item>
+        <item>İstemci dosyasını indirin</item>
+        <item>Anahtarı buraya getirin</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>YouTube oynatma listelerini eşitleyeceğiniz Gmail ile oturum açın. Tercihen kişisel bir Gmail.</item>
+        <item>Google\'ın önerdiği projeyi tutun ya da birini seçin, istemci türünün \"Masaüstü uygulaması\" olduğunu kontrol edin, şartları kabul edip \"Devam\"a basın.</item>
+        <item>Bu sayfa aynı proje için YouTube Data API v3\'ü etkinleştirir: üstte proje adını kontrol edin ve \"Etkinleştir\"e basın.</item>
+        <item>İstemci sayfasına dönünce \"JSON\'u indir\"e basın. İsterseniz bunun yerine istemci kimliğini ve gizli anahtarı kopyalayın.</item>
+        <item>İndirdiğiniz dosyayı içe aktarın ya da iki kodu boşluksuz yapıştırın. Sonra aynı Gmail ile oturum açın: bu anahtarı yalnızca o kullanabilir, başka bir Google hesabı için bir tane daha oluşturun. Google, Trackhop yerine projenizin adını gösterir: bu normaldir.</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>TIDAL\'ın geliştirici sayfasını açın</item>
+        <item>Uygulamayı oluşturun</item>
+        <item>Bu adresi TIDAL\'a yapıştırın</item>
+        <item>İzinleri işaretleyin</item>
+        <item>Client ID değerini buraya kopyalayın</item>
+    </string-array>
+    <string name="notif_ask_why">Trackhop, zamanlanmış bir senkronizasyon bir çalma listesini değiştirdiğinde veya bir senkronizasyon başarısız olduğunda haber verebilir.</string>
+    <string name="note_not_removed_limited">Bu sefer %1$d şarkı kaldırılmadı (%2$s istekleri sınırladı): sonraki çalıştırma kalanları kaldırır.</string>
+    <string name="resume_pill">Sürüyor</string>
+    <string name="resume_line">YouTube\'un bugünkü sınırı doldu. Trackhop kopya bitene kadar kendiliğinden devam eder (sonraki: %1$s).</string>
+    <string name="resume_stop">Kendiliğinden devam etme</string>
+    <string name="resume_off_line">YouTube\'un günlük sınırı bu kopyayı bitmeden durdurdu.</string>
+    <string name="resume_on">Kendiliğinden devam et</string>
+    <string name="resume_preview">YouTube günde yaklaşık 100 aramaya izin verir. Bu çalıştırmadan sonra Trackhop, kopya bitene kadar her gün kendiliğinden devam eder.</string>
+    <string name="schedule_offer_body_resume">“%1$s” kopyası bitene kadar kendiliğinden sürer. Ardından Trackhop onu arka planda yeniden çalıştırabilir; böylece yeni şarkılar uygulamayı açmadan gelir. Bunu istediğin zaman değiştirebilir veya durdurabilirsin.</string>
+    <string name="community_desc">Hesap olmadan sorun bildir: teknik rapor geliştiriciye yalnızca sen onaylayınca gider ve önce sen okursun.</string>
+    <string name="community_official">Resmi</string>
+    <string name="community_what">Ne gönderilir</string>
+    <string name="community_sheet_title">Trackhop Community eklensin mi?</string>
+    <string name="community_sheet_by">Trackhop’tan · web eklentisi, kurulacak bir şey yok</string>
+    <string name="community_can">Neler yapabilir</string>
+    <string name="community_can_1">Onayladığın bildirimleri tek tek alır</string>
+    <string name="community_can_2">Sana geliştiricinin yanıtını gösterir</string>
+    <string name="community_cannot">Neler yapmaz</string>
+    <string name="community_cannot_1">Kendiliğinden hiçbir şey göndermez</string>
+    <string name="community_cannot_2">Önceden okuyamadığın hiçbir şey çıkmaz</string>
+    <string name="community_cannot_3">Senden hesap, e-posta ya da numara istemez</string>
+    <string name="community_sheet_where">Bildirimler geliştiricinin veritabanına gider (Supabase’de, Avrupa Birliği’nde) ve 30 gün içinde silinir.</string>
+    <string name="community_report">Sorun bildir</string>
+    <string name="community_intro">Bu metin Trackhop’un geliştiricisine gider; sorunu çözmek için onu okur. Her seferinde sen onaylarsın.</string>
+    <string name="community_hide_names">Çalma listesi adlarını gizle</string>
+    <string name="community_hide_names_desc">“Sync 1”, “Sync 2”… olurlar</string>
+    <string name="community_include_log">Günlüğü ekle</string>
+    <string name="community_include_log_desc">Son 24 saat</string>
+    <string name="community_warning">Parola, oturum, e-posta ve sunucu adresin olarak tanıdıklarımızı çıkardık. Başka şeyler kalabilir: şarkı adları, çalma listesi ya da kişi adları, klasör adları. Göndermeden önce oku.</string>
+    <string name="community_text_title">Gönderilen metin</string>
+    <string name="community_text_size">%1$d satır · %2$d KB</string>
+    <string name="community_text_more">… %1$d satır daha, görünmüyor</string>
+    <string name="community_points">Bakılacak yerler: %1$d</string>
+    <string name="community_point_prev">Önceki yer</string>
+    <string name="community_point_next">Sonraki yer</string>
+    <string name="community_read_all">%1$d satırın tümünü oku</string>
+    <string name="community_read_less">Daha az göster</string>
+    <string name="community_copy">Kopyala</string>
+    <string name="community_copied">Kopyalandı</string>
+    <string name="community_note_label">Ne oldu? (isteğe bağlı)</string>
+    <string name="community_note_help">E-postanı istemiyoruz: yanıtı burada, Trackhop’ta okursun.</string>
+    <string name="community_send">Onayla ve gönder</string>
+    <string name="community_sending">Gönderiliyor…</string>
+    <string name="community_building">Metin hazırlanıyor…</string>
+    <string name="community_sent_title">Bildirim gönderildi</string>
+    <string name="community_your_code">Kodun</string>
+    <string name="community_identical">Okuduğunla birebir aynı ulaştı.</string>
+    <string name="community_not_identical">Veritabanının sakladığı, okuduğunla birebir aynı değil: aşağıdan silebilirsin.</string>
+    <string name="community_code_desc">Geliştiricinin yanıtı Trackhop Community altında, “Gönderilenler” bölümünde olacak. Kod tek başına senin hakkında hiçbir şey söylemez ve kimsenin bildirimi okumasına ya da silmesine izin vermez.</string>
+    <string name="community_expires">%1$s tarihinde kendiliğinden silinir</string>
+    <string name="community_expires_desc">Daha önce bu cihazdan silebilirsin: veritabanımızdan hemen kaybolur ve kopyasını tutmayız.</string>
+    <string name="community_delete_mine">Bildirimimi sil</string>
+    <string name="community_delete_confirm">Bu bildirim silinsin mi? Yanıtıyla birlikte veritabanımızdan hemen kaybolur.</string>
+    <string name="community_deleted">Veritabanımızdan silindi.</string>
+    <string name="community_gone">Bu bildirim artık veritabanımızda yok: silindi ya da süresi doldu.</string>
+    <string name="community_delete_offline">Silinmedi: bu cihaz çevrimdışı. Daha sonra yeniden dene.</string>
+    <string name="community_delete_failed">Silinmedi: veritabanı yanıt vermiyor. Daha sonra yeniden dene.</string>
+    <string name="community_see_report">Bildirimi gör</string>
+    <string name="community_unavailable">Doğrudan gönderme şu anda kullanılamıyor</string>
+    <string name="community_unavailable_desc">Topluluk veritabanı yanıt vermiyor. Hiçbir şey gönderilmedi. Her zamanki gibi bildirebilirsin:</string>
+    <string name="community_offline">Bu cihaz çevrimdışı: hiçbir şey gönderilmedi. Bağlanınca yeniden dene.</string>
+    <string name="community_busy">Kısa sürede çok fazla bildirim geldi: hiçbir şey gönderilmedi. Daha sonra yeniden dene.</string>
+    <string name="community_refused">Veritabanı bu metni kabul etmedi: hiçbir şey gönderilmedi. Her zamanki gibi bildirebilirsin:</string>
+    <string name="community_unknown_outcome">Gönderirken bağlantı koptu: bildirim ulaşmış olabilir. Onu ara: oradaysa yanıtını okuyabilir ya da silebilirsin. Yeniden gönderirsen iki kez ulaşabilir.</string>
+    <string name="community_text_expired">Bu metin 15 dakikadan önce hazırlandı ya da zaten gönderildi: göndermeden önce yeniden oku.</string>
+    <string name="community_answer_title">Geliştiricinin yanıtı</string>
+    <string name="community_answer_safety">Trackhop senden asla parola istemez ve bir bağlantıdan bir şey kurmanı istemez. Burada Trackhop’un düğmelerinden başka dokunulacak bir şey yok.</string>
+    <string name="community_answer_on">Yanıt tarihi: %1$s</string>
+    <string name="community_sent_on">Gönderildi: %1$s · %2$d KB · silinme tarihi: %3$s</string>
+    <string name="community_answer_none">Henüz yanıt yok. Trackhop yanıta hiçbir zaman kendiliğinden bakmaz.</string>
+    <string name="community_answer_stale">Şu anda yanıta bakılamadı: bu, en son okunan.</string>
+    <string name="community_answer_reply">Yeni bir bildirimle yanıtla</string>
+    <string name="community_state_received">Alındı</string>
+    <string name="community_state_looking">Bakıyoruz</string>
+    <string name="community_state_need_info">Bir bilgiye ihtiyacımız var</string>
+    <string name="community_state_fixed">%1$s sürümünde düzeltildi</string>
+    <string name="community_state_known">Bilinen sorun</string>
+    <string name="community_state_not_a_bug">Hata değil</string>
+    <string name="community_state_closed">Kapatıldı</string>
+    <string name="community_state_newer">Yanıtı okumak için Trackhop’u güncelle</string>
+    <string name="community_question_1">Wi-Fi kapalıyken de oluyor mu?</string>
+    <string name="community_question_2">Her seferinde mi oluyor, yoksa ara sıra mı?</string>
+    <string name="community_question_3">Bir Trackhop güncellemesinden sonra mı başladı?</string>
+    <string name="community_question_4">Tek bir çalma listesinde mi oluyor, hepsinde mi?</string>
+    <string name="community_question_5">O hizmette yakın zamanda yeniden oturum açtın mı?</string>
+    <string name="community_question_6">Trackhop’un en yeni sürümünde de oluyor mu?</string>
+    <string name="community_question_7">Bir daha olduğunda hemen ardından, günlük dahil yeni bir bildirim gönderebilir misin?</string>
+    <string name="community_question_8">Ne bekliyordun, onun yerine ne gördün?</string>
+    <string name="community_see_text">Gönderdiğin metni gör</string>
+    <string name="community_leaves">Neler çıkar, yalnızca onaylarsan</string>
+    <string name="community_leaves_1">Göndermeden önce okuduğun metin, birebir</string>
+    <string name="community_leaves_2">Yazarsan notun</string>
+    <string name="community_leaves_3">Uygulamanın sürümü ve kanalı, bir de gün</string>
+    <string name="community_leaves_4">Yalnızca o bildirim için oluşturulan rastgele bir anahtarın parmak izi: sadece onu silmeye ve yanıtını okumaya yarar</string>
+    <string name="community_leaves_5">Her bağlantıda bulunan teknik başlıklar, senin hakkında hiçbir şey olmadan</string>
+    <string name="community_leaves_6">Gönderilmiş bir bildirimi aradığında ya da sildiğinde: kodu (biliniyorsa) ve anahtarı</string>
+    <string name="community_leaves_7">trackhop.org’a bir soru: veritabanı bugün çalışıyor mu? Her bağlantı gibi IP adresini gösterir, senin hakkında başka bir şey göstermez</string>
+    <string name="community_never">Neler asla çıkmaz</string>
+    <string name="community_never_1">Trackhop’un sakladığı veya tanıdığı hesaplar, parolalar ve hizmet oturumları</string>
+    <string name="community_never_2">Bu cihazı tanıyan bir numara</string>
+    <string name="community_never_3">Notta kendin yazmadıkça e-posta ya da sana ulaşmanın başka bir yolu</string>
+    <string name="community_never_4">Kendiliğinden hiçbir şey, bir çökmeden sonra bile</string>
+    <string name="community_where">Nereye gider ve kim okur</string>
+    <string name="community_where_1">Avrupa Birliği’ndeki bir veritabanına, Supabase’e (standart sözleşme maddeleriyle verileri AB dışında da işleyebilen bir ABD şirketi).</string>
+    <string name="community_where_2">Trackhop’un geliştiricisi okur, tek bir kişi. Otomatik bir program (ABD’deki sunucularda) her gece bildirimleri saymak için okur ve metinlerini saklamaz. Hiçbir yapay zekâ asistanı metni okumaz.</string>
+    <string name="community_how_long">Ne kadar kalır</string>
+    <string name="community_how_long_1">30 günden az: tarih her bildirimin üzerinde yazar. O gün veritabanımız durmuşsa, yeniden çalıştığında.</string>
+    <string name="community_how_long_2">Sildiğinde veritabanımızdan hemen silinir. Kopyasını tutmayız. Supabase’in yedekleri kendi sürelerine uyar.</string>
+    <string name="community_ip">IP adresin</string>
+    <string name="community_ip_1">Tablolarımız onu saklamaz, zamandan da yalnızca günü tutar (ve yaklaşık iki saat boyunca her saatte kaç bildirim geldiğini). Supabase onu görür ve kendi kurallarına göre teknik günlüklerinde saklar; bize bir gün boyunca gösterir. O gün günlükleri gören (Supabase ve geliştirici), adresle bildirimi saati ve boyutu üzerinden ilişkilendirebilir.</string>
+    <string name="community_already_sent">Gönderilenler</string>
+    <string name="community_sent_none">Henüz bildirim gönderilmedi.</string>
+    <string name="community_check">Kendin kontrol et</string>
+    <string name="community_check_text">Metni oluşturan kod</string>
+    <string name="community_check_database">Veritabanının sakladıkları</string>
+    <string name="community_remove_sent">Gönderilmiş bildirimleri de sil: %1$d</string>
+    <string name="community_remove_keep">Bırakırsan tarihleri gelince kendiliğinden silinirler, ama anahtarları buradan kalkar: kimse onları daha önce silemez ya da yanıtlarını okuyamaz.</string>
+    <string name="community_remove_partial">Şu anda silinemeyen bildirimler: %1$d. Yeniden deneyebilmen için eklenti kalıyor.</string>
+    <string name="community_answer_check">Yanıta bak</string>
+    <string name="community_shared">Bu Trackhop’u birden fazla kişi kullanıyor ve günlüğü hepsiyle ilgili: buradan doğrudan gönderilemez. Her zamanki gibi bildirebilirsin:</string>
+    <string name="plugins24_err_old_list">Bu eklenti listesi 10 günden eski, bu yüzden buradan bir şey eklenmez. Listeyi güncelleyip yeniden dene.</string>
+    <string name="community_pending">Ulaşıp ulaşmadığı bilinmiyor</string>
+    <string name="community_not_arrived">Ulaşmadı</string>
+    <string name="community_look">Ara</string>
+    <string name="community_not_there_yet">Şu anda veritabanımızda yok. Önümüzdeki birkaç dakika içinde yine de ulaşabilir: on dakika sonra yeniden ara.</string>
+    <string name="community_never_arrived">Ulaşmadı: veritabanımızda ondan hiçbir şey yok. Yeniden gönderebilirsin.</string>
+    <string name="community_not_looked">Şu anda aranamadı. Daha sonra yeniden dene.</string>
+    <string name="community_not_kept">Hiçbir şey gönderilmedi: bildirimi silmeni sağlayan anahtar bu cihaza kaydedilemedi. Depolama alanı dolu mu?</string>
 </resources>

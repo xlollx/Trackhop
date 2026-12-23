@@ -17,4 +17,32 @@
     <string name="setup_why_deezer">Deezer에서 더 이상 새 개발자 앱을 만들 수 없어요. 이미 있다면 여기에 그 Application ID를 쓰세요. 계속 작동해요. 없다면 Deezer (plugin) 옵션이 이미 설치한 커넥터 플러그인을 통해 앱 없이 작동해요. https 리디렉션 페이지는 프로젝트에서 제공해요.</string>
     <string name="backup_full_web_missing">웹 로그인은 포함되지 않았습니다. 설치된 커넥터 플러그인이 넘겨주지 않았습니다(너무 오래되었거나 공식 앱이 아님). 업데이트한 뒤 다시 저장하세요.</string>
     <string name="backup_full_web_failed">웹 로그인을 되돌리지 못했습니다(커넥터 플러그인이 없거나 너무 오래됨). 해당 서비스에 다시 로그인하세요.</string>
+    <string name="spotify_premium_required">Spotify가 요청을 거부했어요. 키를 만든 계정에 활성 Premium이 없고, 2026년 2월부터 Spotify는 Premium이 없는 개발자 앱을 꺼 버려요(구독 변경 후 몇 시간 걸릴 수 있어요). 나를 사용자로 등록한 Premium 계정이 만든 키도 쓸 수 있어요.</string>
+    <string name="empty_syncs_body">음악 서비스를 연결하고 첫 동기화를 만드세요.</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music에는 유료 Apple Developer Program 멤버십(연 99달러)과 Apple Music 구독이 필요해요. 없으면 컴퓨터에서 플레이리스트를 파일로 내보낸 다음 도구 › 파일 플레이리스트에서 가져오세요.</item>
+        <item>“Certificates, Identifiers &amp; Profiles” → “Identifiers”에서 MusicKit을 사용 설정한 Media ID를 만드세요.</item>
+        <item>“Keys”에서 “Media Services (MusicKit)”를 사용 설정한 키를 만들고 .p8 파일을 내려받으세요(한 번만 내려받을 수 있어요). 옆에 표시된 Key ID와 계정 페이지 오른쪽 위의 Team ID를 적어 두세요.</item>
+        <item>.p8 키로 ES256 개발자 토큰(JWT)을 생성하세요. 프로젝트 README에 바로 쓸 수 있는 스크립트가 있어요. 토큰을 여기에 붙여넣으세요.</item>
+        <item>토큰은 최대 6개월 뒤 만료돼요. 로그인이 안 되기 시작하면 새로 만들어 다시 붙여넣으세요.</item>
+    </string-array>
+    <string name="provider_note_files">로컬 파일: 어느 서비스에서든 내보낸 플레이리스트(CSV, M3U, Apple Music/iTunes XML, JSON 또는 단순 목록)를 가져와 어디로든 동기화해요.</string>
+    <string name="plugins24_note_badge">참고하세요</string>
+    <string name="plugins24_unchecked">플러그인이 스스로 밝힌 내용을 Trackhop이 확인하지 않았어요.</string>
+    <string name="onboarding_plugins_title">웹 플러그인</string>
+    <string name="onboarding_plugins_text">웹에 있는 소스의 플레이리스트, 링크, 검색이에요. 무엇이든 하기 전에 먼저 물어봐요.</string>
+    <string name="soundcloud_label">SoundCloud(공개 링크)</string>
+    <string name="netease_label">NetEase Cloud Music (공개 링크)</string>
+    <string name="qqmusic_label">QQ Music (공개 링크)</string>
+    <string name="anghami_label">Anghami (공개 링크)</string>
+    <string name="jiosaavn_label">JioSaavn (공개 링크)</string>
+    <string name="gaana_label">Gaana (공개 링크)</string>
+    <string name="tunefind_label">Tunefind (드라마·영화·게임 수록곡)</string>
+    <string name="concerts_on_vivaticket">Vivaticket에서 티켓</string>
+    <string name="concerts_on_ticketone">TicketOne에서 티켓</string>
+    <string name="concerts_on_spotify">Spotify를 통해 티켓</string>
+    <string name="concerts_sources_unofficial">Vivaticket 공연 정보는 웹사이트에서 읽어 와요. 언제든 작동하지 않을 수 있어요.</string>
+    <string name="concerts_sources_ticketone">TicketOne 공연 정보는 이 휴대폰에서 보이지 않게 연 웹사이트에서 읽어 와요. 언제든 작동하지 않을 수 있어요.</string>
+    <string name="concerts_sources_spotify">Spotify 공연 정보는 Trackhop의 Spotify 로그인으로 아티스트 페이지에서 읽어 와요. 언제든 작동하지 않을 수 있어요.</string>
+    <string name="howto_alexa_body">Alexa에는 YouTube Music 스킬이 없고, YouTube Music도 Alexa에 길을 열어 주지 않습니다. 두 회사 사이의 일이라 Trackhop은 바꿀 수 없습니다. 되는 방법은 아래와 같습니다.\n# 가장 좋은 방법: Alexa가 재생하는 서비스에 같은 플레이리스트 두기\n• Alexa는 Spotify, Amazon Music, 일부 국가에서는 Apple Music과 Deezer를 재생합니다. Echo의 국가에 따라 다르며, Alexa 앱의 설정 › 음악 및 팟캐스트에 나옵니다.\n• Trackhop에서: 동기화 › 새 동기화 › Alexa로 듣기. 플레이리스트(또는 좋아요한 곡), 서비스, 말하기 쉬운 이름을 고릅니다. 먼저 미리보기가 나옵니다.\n• Alexa 앱에서 그 서비스를 한 번 연결하고, 원하면 기본 음악 서비스로 설정하세요.\n• 그다음 이렇게 말하세요: “Alexa, play the playlist &lt;이름&gt; on Spotify.” (영어로: Alexa는 한국어를 지원하지 않습니다.)\n# 다른 서비스 없이: 블루투스\n• “Alexa, pair Bluetooth”라고 말하고 휴대폰 블루투스 목록에서 Echo를 고르세요. 다음부터는 “Alexa, connect my phone”.\n• YouTube Music 앱에서 재생합니다. 휴대폰이 플레이어, Echo가 스피커가 됩니다. Alexa는 대체로 볼륨만 조절할 수 있고, 재생할 곡은 휴대폰에서 정합니다.\n• 원하면 Alexa 루틴으로 페어링을 시작하거나 볼륨을 설정할 수 있습니다.\n# 피하는 것이 좋은 방법\nYouTube에서 오디오를 내려받거나 추출하는 도구, YouTube 재생을 위해 Google 로그인을 요구하는 Alexa 스킬은 YouTube 규정에 어긋나고 계정을 위험하게 할 수 있습니다. Trackhop은 이를 사용하지 않습니다.</string>
 </resources>

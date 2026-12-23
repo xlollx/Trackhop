@@ -122,6 +122,20 @@ class GaanaWebClientContractTest {
         assertEquals(token, call(0).q("token"))
     }
 
+    /** A later page that is neither a list nor a "went well" is not the end of the favourites: an error, never the first page alone. */
+    @Test fun aLaterPageOfFavouritesThatIsNoListIsAnError() {
+        BridgeMock.answer("""{"status":1,"entities":[{"entity_id":"1","name":"Fav","entity_map":{}}]}""")
+        BridgeMock.answer("{}")
+        try { c.liked(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("page 2 of the favourites")) }
+    }
+
+    /** The end as Gaana may also say it: it went well, and there is no list. */
+    @Test fun aLaterPageThatWentWellWithNoListEndsTheFavourites() {
+        BridgeMock.answer("""{"status":1,"entities":[{"entity_id":"1","name":"Fav","entity_map":{}}]}""")
+        BridgeMock.answer("""{"status":1,"count":0}""")
+        assertEquals(listOf("1"), c.liked().map { it.id })
+    }
+
     @Test fun favouritesStopWhereTheAnswerRepeats() {
         val page = """{"status":1,"entities":[{"entity_id":"1","name":"Fav","entity_map":{}}]}"""
         BridgeMock.answer(page); BridgeMock.answer(page)

@@ -14,16 +14,36 @@ import androidx.core.content.ContextCompat
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.notify.NotifTarget
+import com.xlollx.songport.notify.NotificationAskRules
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.notify.NotifyHistory
 
 /**
- * Notifications are asked for when they are first needed, a sync run or scheduled, not on first
- * start: the visible activity registers the request here and the scheduler calls it.
+ * Notifications are asked for when they are first needed, not on first start and not at the first "Sync now":
+ * at once when something that runs by itself is turned on (a schedule, the alerts), which the scheduler says
+ * through [onUse]; else after a run that went well, never beside another question, with a line that says why ([afterRunDue], shown by
+ * MainActivity). Who has answered Android's question is not asked again. The rules: notify/NotificationAskRules.
+ *
+ * The visible activity registers the request here.
  */
 object NotificationAsk {
     @Volatile var request: (() -> Unit)? = null
+    /** Asked in this process already: one question at most each time the app is started. */
     @Volatile private var asked = false
+    /** Whether notifications may be posted, and whether Android's question was answered with a No; tests stand in for the phone. */
+    @Volatile internal var allowed: (Context) -> Boolean = { Notifications.canPost(it) }
+    @Volatile internal var refused: (Context) -> Boolean = { c ->
+        Build.VERSION.SDK_INT >= 33 && (c as? android.app.Activity)?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == true
+    }
+
+    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("notification_ask", Context.MODE_PRIVATE)
+    private const val AFTER_RUN = "after_run_done"
+
+    /** As the app opens: whoever ran or scheduled syncs before this version was asked then, at that moment. */
+    fun begin(ctx: Context, data: com.xlollx.songport.data.StoreData) {
+        val p = prefs(ctx)
+        if (!p.contains(AFTER_RUN)) p.edit().putBoolean(AFTER_RUN, NotificationAskRules.askedByOlder(data)).apply()
+    }
 
     fun onUse() {
         if (asked) return
@@ -31,6 +51,24 @@ object NotificationAsk {
         asked = true
         android.os.Handler(android.os.Looper.getMainLooper()).post { runCatching { r() } }
     }
+
+    /** Whether the question after a good run is to be shown now. [activity]: Android tells only an activity whether it was refused. */
+    fun afterRunDue(activity: Context, data: com.xlollx.songport.data.StoreData): Boolean = NotificationAskRules.afterRun(
+        data, allowed = allowed(activity), refused = refused(activity), done = asked || prefs(activity).getBoolean(AFTER_RUN, false),
+        otherCard = com.xlollx.songport.data.Store.get(activity).let { com.xlollx.songport.sync.SupportPrompt.pending(it) != null || com.xlollx.songport.sync.SupportPrompt.nudge(it) },
+    )
+
+    /** The question after a good run was answered: "Turn on" goes on to Android's own. Either way it does not come back. */
+    fun afterRunAnswered(ctx: Context, yes: Boolean) {
+        done(ctx)
+        if (yes) onUse()
+    }
+
+    /** Android's question is on its way, for whatever reason: the one after a good run has nothing left to ask. */
+    fun done(ctx: Context) { prefs(ctx).edit().putBoolean(AFTER_RUN, true).apply() }
+
+    /** For the UI tests: as on a phone where nothing was asked yet. */
+    internal fun forget(ctx: Context) { asked = false; prefs(ctx).edit().clear().commit() }
 }
 
 object Notifications {
@@ -501,8 +539,11 @@ object Notifications {
             val releases = job.source.provider == com.xlollx.songport.providers.NewReleasesProvider.SERVICE
             com.xlollx.songport.notify.Notify.richMessage(com.xlollx.songport.platform.AndroidEnv.of(context), job, report, com.xlollx.songport.notify.Notify.Event.entries.toSet(), releases)?.rich
         }.getOrNull() else null
-        val text = rich?.let { listOfNotNull(it.countsLine.ifEmpty { null }, it.detail).joinToString(" · ").ifEmpty { it.route } }
-            ?: listOfNotNull(report.copyWarning, summary(context, report)).joinToString(" · ")
+        // Stopped by the day's limit and going on by itself: said with the result, so nobody wonders whether to do something.
+        val goesOn = com.xlollx.songport.sync.DailyResume.active(store.data, report.jobId)?.takeIf { report.dailyStop != null }
+            ?.let { context.getString(R.string.resume_line, com.xlollx.songport.ui.nextRunShort(context, it.at)) }
+        val text = (rich?.let { listOfNotNull(it.countsLine.ifEmpty { null }, it.detail).joinToString(" · ").ifEmpty { it.route } }
+            ?: listOfNotNull(report.copyWarning, summary(context, report)).joinToString(" · ")) + goesOn?.let { "\n$it" }.orEmpty()
         val title = rich?.let { "${it.icon} ${it.title}" } ?: context.getString(R.string.notif_sync_title, report.jobName)
         val entry = remember(context, com.xlollx.songport.notify.Notify.runKind(report), title, text, target)
         if (!canPost(context)) return
@@ -511,7 +552,7 @@ object Notifications {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(rich?.lines?.joinToString("\n") ?: text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(rich?.lines?.plus(listOfNotNull(goesOn))?.joinToString("\n") ?: text))
             .setContentIntent(pi)
             .setAutoCancel(true)
             .setGroup(RESULTS_GROUP)

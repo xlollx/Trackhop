@@ -139,6 +139,8 @@ object Wrapped {
          * before the choice was kept: every service in [services] then counts as read whole ([parts]).
          */
         val libraries: List<Library> = emptyList(),
+        /** The playlists (the liked songs among them) that could not be read when it was made: their songs are missing. */
+        val unread: Int = 0,
     ) {
         val topArtist: String? get() = topArtists.firstOrNull()?.name
         val listening: Boolean get() = period.isNotEmpty()
@@ -311,17 +313,17 @@ object Wrapped {
      * [s] as it is kept, made at [madeAt] from [services], with the [covers] found for it ([covers] keeps the first
      * [MAX_COVERS] different ones); [songCovers]: the same covers with the artists of the song each was found for,
      * which give the top artists theirs ([artistCovers]); [libraries]: what was read of each service, kept when
-     * some service was not read whole.
+     * some service was not read whole; [unread]: how many lists could not be read.
      */
     fun save(
         s: Summary, services: List<Service>, year: Int, madeAt: Long, id: String = madeAt.toString(36), covers: List<String?> = emptyList(),
-        songCovers: List<Pair<List<String>, String?>> = emptyList(), libraries: List<Library> = emptyList(),
+        songCovers: List<Pair<List<String>, String?>> = emptyList(), libraries: List<Library> = emptyList(), unread: Int = 0,
     ): Saved = Saved(
         id = id, madeAt = madeAt, year = year, trackCount = s.trackCount, age = s.age, bornIn = s.bornIn,
         topArtists = artistCovers(s.topArtists, songCovers), decades = s.decades, artistCount = s.artistCount, durationMs = s.durationMs,
         oldest = s.oldest, newest = s.newest, services = services, covers = covers(covers),
         // Only what says more than "every service read whole".
-        libraries = libraries.takeIf { l -> l.any { !it.whole } }.orEmpty(),
+        libraries = libraries.takeIf { l -> l.any { !it.whole } }.orEmpty(), unread = unread,
     )
 
     // ------------------------------------------------------------------ listening

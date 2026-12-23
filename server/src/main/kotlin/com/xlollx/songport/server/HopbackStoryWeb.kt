@@ -114,7 +114,7 @@ internal object HopbackStory {
     }
 
     /** The story's model (see hopback-story.js): covers as addresses under this Hopback's page ("cover/3"). */
-    fun model(saved: Wrapped.Saved, subtitle: String): JsonObject {
+    fun model(saved: Wrapped.Saved, subtitle: String, allTime: String = ServerWrapped.periodLabel(Listening.Period.ALL)): JsonObject {
         // Its songs and artists as the cards say them: video titles made plain (HopbackDeck.tidy).
         val w = HopbackDeck.tidy(saved)
         val urls = coverUrls(w)
@@ -124,6 +124,8 @@ internal object HopbackStory {
         return buildJsonObject {
             put("id", w.id)
             put("year", w.year)
+            // Printed where the year would be, as on the app's label.
+            if (HopbackDeck.allTime(w)) put("span", allTime)
             // "Drop the needle"'s picks in the deck's order (HopbackDeck.needlePicks), as indexes of the top artists.
             put("needle", JsonArray(HopbackDeck.needlePicks(w).map { p -> JsonPrimitive(w.topArtists.indexOfFirst { it === p }) }))
             put("listening", w.listening)
@@ -180,7 +182,7 @@ internal object HopbackStory {
      * One Hopback's page: "Make a new one" and the others pinned at the top, the story (with scripts), the plain
      * list (without), Delete at the bottom.
      */
-    fun page(w: Wrapped.Saved, subtitle: String, list: String, more: String): String = buildString {
+    fun page(w: Wrapped.Saved, subtitle: String, allTime: String, list: String, more: String): String = buildString {
         val id = java.net.URLEncoder.encode(w.id, Charsets.UTF_8).replace("+", "%20")
         append("""<link rel="stylesheet" href="/hopback/hopback-story.css">""")
         append("""<style>.hb-pin{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 0;margin:-6px 0 10px;background:var(--page-tex,var(--bg,transparent));backdrop-filter:blur(8px)}.hb-pin .button,.hb-pin button{margin:0}.hb-js #hb-list{display:none}#hb-story:empty{display:none}#hb-story{margin:4px 0 24px}</style>""")
@@ -189,7 +191,7 @@ internal object HopbackStory {
         append("""<div id="hb-story" aria-label="${h(subtitle)}"></div>""")
         append("""<div id="hb-list">$list</div>""")
         append(more)
-        append("""<script type="application/json" id="hb-model">${scriptJson(model(w, subtitle))}</script>""")
+        append("""<script type="application/json" id="hb-model">${scriptJson(model(w, subtitle, allTime))}</script>""")
         append("""<script type="module" src="/hopback/hopback-server.js"></script>""")
     }
 

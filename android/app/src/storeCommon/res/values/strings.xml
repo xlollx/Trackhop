@@ -18,4 +18,34 @@
     <string name="setup_why_deezer">Deezer no longer lets anyone create a new developer app. If you already have one, use its application ID here: it still works. If you don\'t, the Deezer (plugin) option works without one, through a connector plugin you already have. The https redirect page is provided by the project.</string>
     <string name="backup_full_web_missing">The web sign-ins were not included: the installed connector plugin did not hand them over (it is too old, or not the official one). Update it, then save again.</string>
     <string name="backup_full_web_failed">The web sign-ins could not be put back (the connector plugin is missing or too old): sign in to those services again.</string>
+    <!-- Only ways this build has: no other route, no link that needs the same key, no time promised. -->
+    <string name="spotify_premium_required">Spotify refused the request: the account that created the key has no active Premium, and since February 2026 Spotify switches a developer app off without it (after a subscription change it can take a few hours). A key created by a Premium account that lists you among its users works too.</string>
+    <string name="empty_syncs_body">Connect a music service, then create your first sync.</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music needs a paid Apple Developer Program membership ($99 a year) and an Apple Music subscription. Without it, export the playlist as a file on a computer and import it in Tools › File playlists.</item>
+        <item>In "Certificates, Identifiers &amp; Profiles", "Identifiers", create a Media ID with MusicKit enabled.</item>
+        <item>In "Keys" create a key with "Media Services (MusicKit)" enabled and download the .p8 file (it can be downloaded once). Note the Key ID shown next to it and your Team ID (top right of the account page).</item>
+        <item>Generate the ES256 developer token (JWT) from the .p8 key: the project README has a ready-made script. Paste the token here.</item>
+        <item>The token expires after at most six months: when the login stops working, generate a new one and paste it again.</item>
+    </string-array>
+    <string name="provider_note_files">Local files: import a playlist you exported from any service (CSV, M3U, Apple Music/iTunes XML, JSON, or a plain list) and sync it anywhere.</string>
+    <string name="plugins24_note_badge">Please note</string>
+    <string name="plugins24_unchecked">Trackhop has not checked what it says about itself.</string>
+    <string name="onboarding_plugins_title">Web plugins</string>
+    <string name="onboarding_plugins_text">Playlists, links and search from sources on the web. Each one asks before it does anything.</string>
+    <!-- What the store builds say otherwise of the pages and links a connector plugin reads: they may stop working. -->
+    <string name="soundcloud_label">SoundCloud (public links)</string>
+    <string name="netease_label">NetEase Cloud Music (public links)</string>
+    <string name="qqmusic_label">QQ Music (public links)</string>
+    <string name="anghami_label">Anghami (public links)</string>
+    <string name="jiosaavn_label">JioSaavn (public links)</string>
+    <string name="gaana_label">Gaana (public links)</string>
+    <string name="tunefind_label">Tunefind (songs from shows, films and games)</string>
+    <string name="concerts_on_vivaticket">Tickets on Vivaticket</string>
+    <string name="concerts_on_ticketone">Tickets on TicketOne</string>
+    <string name="concerts_on_spotify">Tickets via Spotify</string>
+    <string name="concerts_sources_unofficial">Vivaticket\'s dates are read from its website: this may stop working at any time.</string>
+    <string name="concerts_sources_ticketone">TicketOne\'s dates are read from its website, opened out of sight on this phone: this may stop working at any time.</string>
+    <string name="concerts_sources_spotify">Spotify\'s dates are read from its artist pages with your Spotify sign-in in Trackhop: this may stop working at any time.</string>
+    <string name="howto_alexa_body">Alexa has no YouTube Music skill, and YouTube Music offers Alexa no way in: it is between those two companies, and Trackhop can\'t change it. What does work is below.\n# Best: the same playlist on a service Alexa plays\n• Alexa plays Spotify, Amazon Music and, in some countries, Apple Music and Deezer. Your Echo\'s country decides which: the Alexa app, Settings › Music &amp; Podcasts, lists them.\n• In Trackhop: Syncs › New sync › Listen on Alexa. Pick the playlist (or your liked songs), the service and a name that is easy to say. A preview comes first.\n• In the Alexa app, link that service once and, if you like, make it the default music service.\n• Then say: “Alexa, play the playlist &lt;name&gt; on Spotify.”\n# Without another service: Bluetooth\n• Say “Alexa, pair Bluetooth”, then pick the Echo in your phone\'s Bluetooth list. Next time: “Alexa, connect my phone”.\n• Play in the YouTube Music app: the phone is the player and the Echo the speaker. Alexa can mostly only change the volume; what plays is done on the phone.\n• If you like, an Alexa routine can start the pairing or set the volume.\n# Better avoided\nTools that download or extract audio from YouTube, and Alexa skills that ask for your Google sign-in to play YouTube, break YouTube\'s rules and can put your account at risk. Trackhop does not use them.</string>
 </resources>

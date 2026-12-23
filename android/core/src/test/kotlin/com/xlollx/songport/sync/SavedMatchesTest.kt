@@ -126,10 +126,11 @@ class SavedMatchesTest {
                 idChecks = mapOf("subsonic" to 1L, "mdst" to 1L),
             )
         }
-        assertEquals(3, SavedMatches.countTo(env.store.data, "subsonic"))
-        assertEquals(3, SavedMatches.forgetAllTo(env.store, "subsonic"))
+        assertEquals(2, SavedMatches.countTo(env.store.data, "subsonic"))
+        assertEquals(2, SavedMatches.forgetAllTo(env.store, "subsonic"))
         val d = env.store.data
-        assertEquals(mapOf("msrc:a>mdst" to "da"), d.matchCache)
+        // A second server of the kind keeps its matches: its library was not imported anew.
+        assertEquals(mapOf("msrc:c>subsonic@2" to "n3", "msrc:a>mdst" to "da"), d.matchCache)
         assertTrue(d.autoMatches.isEmpty())
         assertEquals(setOf("msrc:d>mdst"), d.missCache.keys)
         assertEquals(setOf("msrc:e>subsonic"), d.ignoredTracks)

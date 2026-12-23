@@ -3,11 +3,13 @@ package com.xlollx.songport.server
 import com.sun.net.httpserver.HttpServer
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.BuildDefaults
+import com.xlollx.songport.providers.JellyfinProvider
 import com.xlollx.songport.providers.LastFmProvider
 import com.xlollx.songport.sync.HopbackDeck
 import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.Wrapped
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.double
@@ -245,6 +247,62 @@ class HopbackStoryWebTest {
         for (i in 0 until 50) { html = page(task); if (html.contains("hb-open")) break; Thread.sleep(100) }
         val id = env.store.data.wrapped.first().id
         assertTrue(html, html.contains("""id="hb-open" href="/tools/hopback/$id""""))
+    }
+
+    @Test fun anAllTimeHopbackPrintsAllTimeWhereTheYearGoes() {
+        ServerWrapped.fake = ServerWrapped.Fake(listOf(Listening.Source.JELLYFIN to JellyfinProvider())) { _, _ -> Listening.fromCounts(listOf(play("Hit", "Band A", 40))) }
+        val (code, text) = api("POST", "hopback", """{"source":"jellyfin"}""")
+        assertEquals(text, 200, code)
+        val m = model(page("/tools/hopback/latest"))
+        assertEquals(env.text("discover_wrapped_period_all"), m["span"]!!.jsonPrimitive.content)
+        // A period of its own: the year, as before.
+        lastFm(listOf(play("Hit", "Band A", 40)))
+        assertNull(model(page("/tools/hopback/${make()}"))["span"])
+    }
+
+    /** A Jellyfin server with [played] songs played, read by its real connector. */
+    private fun jellyfin(played: Int, use: (Listening.Report, List<Int>) -> Unit) {
+        val jf = HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+        jf.createContext("/") { ex ->
+            val q = ex.requestURI.query.orEmpty().split('&').associate { it.substringBefore('=') to it.substringAfter('=') }
+            val from = q["StartIndex"]?.toInt() ?: 0
+            val body = if (ex.requestURI.path == "/Users/AuthenticateByName") """{"AccessToken":"tok","User":{"Id":"u1"}}"""
+            else (from until minOf(from + (q["Limit"]?.toInt() ?: 0), played)).joinToString(",", """{"Items":[""", "]}") {
+                """{"Id":"i$it","Name":"Song $it","Artists":["Artist ${it % 70}"],"UserData":{"PlayCount":2}}"""
+            }
+            val bytes = body.toByteArray()
+            ex.responseHeaders.add("Content-Type", "application/json")
+            ex.sendResponseHeaders(200, bytes.size.toLong())
+            ex.responseBody.use { it.write(bytes) }
+        }
+        jf.start()
+        try {
+            val p = JellyfinProvider()
+            val seen = ArrayList<Int>()
+            val report = runBlocking {
+                p.login(env, "http://127.0.0.1:${jf.address.port}", "admin", "pw")
+                ServerListening.read(env, Listening.Source.JELLYFIN, p, Listening.Period.ALL) { seen += it }
+            }
+            use(report, seen)
+        } finally { jf.stop(0) }
+    }
+
+    @Test fun aServersReportCountsEverySongPlayedOrSaysNoTotals() {
+        jellyfin(620) { r, seen ->
+            assertEquals(listOf(620, 70, 1240), listOf(r.totalTracks, r.totalArtists, r.totalPlays))
+            assertTrue(r.countsExact)
+            assertEquals(listOf(500, 620), seen)
+        }
+        jellyfin(Listening.MAX_PLAYED + 200) { r, _ ->
+            assertFalse(r.countsExact)
+            ServerWrapped.fake = ServerWrapped.Fake(listOf(Listening.Source.JELLYFIN to JellyfinProvider())) { _, _ -> r }
+            val made = Json.parseToJsonElement(api("POST", "hopback", """{"source":"jellyfin"}""").second).jsonObject
+            assertEquals("false", made["countsExact"]!!.jsonPrimitive.content)
+            val html = page("/tools/hopback/latest")
+            val m = model(html)
+            assertEquals(listOf(0, 0, 0), listOf("plays", "songs", "artists").map { m[it]!!.jsonPrimitive.int })
+            assertFalse(html, html.contains("different artists"))
+        }
     }
 
     @Test

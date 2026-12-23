@@ -60,6 +60,7 @@ import androidx.compose.material.icons.outlined.Podcasts
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Radio
 import androidx.compose.material.icons.outlined.SportsEsports
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,10 +70,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -118,6 +121,8 @@ import com.xlollx.songport.providers.*
 import com.xlollx.songport.providers.ServiceCatalog.Category
 import com.xlollx.songport.providers.ServiceCatalog.Role
 import androidx.compose.ui.semantics.Role as SemanticsRole
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** The tag of the chooser's search field (either step's), for the UI tests. */
 const val CHOOSER_SEARCH_TAG = "chooser-search"
@@ -169,6 +174,38 @@ private const val STEP_ALL = "all"
 private val Gutter = 16.dp
 
 /**
+ * What the chooser's rows need to know of the services and the [accounts] at hand, read once and off the main
+ * thread ([read]): on a store build each question to a web connector is a call to the plugin, another app that may
+ * have to be started first. The rows ask this, never the connectors.
+ */
+internal class ChooserModel private constructor(
+    val families: List<ServiceCatalog.Family>,
+    val accounts: List<MusicProvider>,
+    private val single: Set<String>,
+    private val reasons: Map<String, String>,
+    private val words: Map<String, String>,
+) {
+    /** [m] is among [connectors] and takes no other account. */
+    fun taken(m: MusicProvider, connectors: List<String>) = m.id in single && connectors.any { Providers.byId(it)?.serviceId == m.serviceId }
+    /** Why a web connector takes no other account here ([WebAccounts.reason]); null when it does, or never could. */
+    fun reason(m: MusicProvider): String? = reasons[m.id]
+    /** Which account of its service [p] is, in a word ([accountWord]). */
+    fun word(p: MusicProvider): String? = words[p.id]
+
+    companion object {
+        fun read(ctx: android.content.Context, accounts: List<MusicProvider>) =
+            read(addableServices(ctx), accounts, { WebAccounts.reason(ctx, it) }, { accountWord(ctx, it) })
+
+        fun read(services: List<MusicProvider>, accounts: List<MusicProvider>, reason: (MusicProvider) -> String?, word: (MusicProvider) -> String?) = ChooserModel(
+            ServiceCatalog.families(services), accounts,
+            single = services.filterNot { it.supportsMultipleAccounts }.mapTo(HashSet()) { it.id },
+            reasons = services.mapNotNull { s -> reason(s)?.let { s.id to it } }.toMap(),
+            words = accounts.mapNotNull { a -> word(a)?.let { a.id to it } }.toMap(),
+        )
+    }
+}
+
+/**
  * "Which service?": the same chooser in Accounts › Add connector ([Role.ADD]) and in the sync editor
  * ([Role.SOURCE], [Role.TARGET]), a page over the screen in two steps.
  *
@@ -179,29 +216,37 @@ private val Gutter = 16.dp
  * reachable two ways opens its routes. A service that cannot play the role asked stays visible,
  * greyed, with the reason. Only the services this build may offer are listed ([addableServices]).
  *
- * [accounts]: the "Recent" strip; tapping one hands it to [onAccount] (the editor selects it), or,
+ * It opens at once, with its title, and fills in when the services have answered ([ChooserModel]).
+ *
+ * [accounts]: the "Recent" strip (null while they are being read); tapping one hands it to [onAccount] (the editor selects it), or,
  * without one, picks its service like its row. [onPick] gets the way in (the route) to add. With
  * [onAccount], a connected service's row in a list uses its account too (or lists them, with two or
  * more); adding another is the row's own second action. "Connected" means at hand, as on the strip.
- * Back goes up a step; on the first step, and with ✕, the chooser closes.
+ * Back goes up a step; on the first step, and with ✕, the chooser closes. [startKind] opens it on
+ * that kind's list, the kinds one Back away.
  */
 @Composable
 internal fun ServiceChooserDialog(
     role: Role,
     connectors: List<String>,
-    accounts: List<MusicProvider>,
+    accounts: List<MusicProvider>?,
     onDismiss: () -> Unit,
     onPick: (MusicProvider) -> Unit,
     onAccount: ((MusicProvider) -> Unit)? = null,
+    startKind: Category? = null,
 ) {
     val ctx = LocalContext.current
-    val families = remember { ServiceCatalog.families(addableServices(ctx)) }
+    val model by produceState<ChooserModel?>(null, accounts) {
+        if (accounts != null) value = withContext(Dispatchers.IO) { ChooserModel.read(ctx, accounts) }
+    }
+    val families = model?.families.orEmpty()
+    val atHand = model?.accounts.orEmpty()
     val country = remember { phoneCountry(ctx) }
     val language = remember { phoneLanguage(ctx) }
     val order = remember { ServiceCatalog.nameOrder() }
     // Kept across a rotation: what is typed (on each step), the step, the service whose routes are open.
     var query by rememberSaveable { mutableStateOf("") }
-    var step by rememberSaveable { mutableStateOf<String?>(null) }
+    var step by rememberSaveable { mutableStateOf(startKind?.key) }
     var stepQuery by rememberSaveable { mutableStateOf("") }
     var familyName by rememberSaveable { mutableStateOf<String?>(null) }
     // The service whose accounts are open (the sync editor, a service with two accounts or more).
@@ -209,13 +254,14 @@ internal fun ServiceChooserDialog(
     // The truck games' radio file is no service: a row in Games (when adding) that opens its export.
     var truckRadio by rememberSaveable { mutableStateOf(false) }
     // The accounts at hand (signed in, or needing no sign-in), as on the strip: what "Connected" means in a kind's list.
-    val connectedIds = remember(accounts) { accounts.mapTo(HashSet()) { it.serviceId } }
+    val connectedIds = remember(atHand) { atHand.mapTo(HashSet()) { it.serviceId } }
     // The strip's order: the ones last used in a sync first.
-    val recent = remember(accounts) { ServiceCatalog.recent(accounts, ServiceCatalog.lastUsed(Store.get(ctx).data.jobs)) { it.id } }
+    val recent = remember(atHand) { ServiceCatalog.recent(atHand, ServiceCatalog.lastUsed(Store.get(ctx).data.jobs)) { it.id } }
 
-    fun taken(m: MusicProvider) = !m.supportsMultipleAccounts && connectors.any { Providers.byId(it)?.serviceId == m.serviceId }
+    fun taken(m: MusicProvider) = model?.taken(m, connectors) == true
     // A web connector that would take another account but cannot here opens its route, where the line under it says why.
-    fun explained(f: ServiceCatalog.Family) = f.members.all(::taken) && f.members.any { WebAccounts.reason(ctx, it) != null }
+    fun explained(f: ServiceCatalog.Family) = f.members.all(::taken) && f.members.any { model?.reason(it) != null }
+    val word: (MusicProvider) -> String? = { model?.word(it) }
     fun usable(f: ServiceCatalog.Family) = f.members.filter { ServiceCatalog.reason(it, role) == null }
     // Deezer without its official route opens its routes too, where the line says why.
     fun opensRoutes(f: ServiceCatalog.Family) =
@@ -224,7 +270,7 @@ internal fun ServiceChooserDialog(
         if (opensRoutes(f)) familyName = f.name else onPick(usable(f)[0])
     }
     fun familyOf(p: MusicProvider) = families.firstOrNull { f -> f.members.any { it.serviceId == p.serviceId } }
-    fun accountsOf(f: ServiceCatalog.Family) = accounts.filter { p -> f.members.any { it.serviceId == p.serviceId } }
+    fun accountsOf(f: ServiceCatalog.Family) = atHand.filter { p -> f.members.any { it.serviceId == p.serviceId } }
     // The sync editor: a connected service's row uses its account (one), or lists them (several); adding one more is the row's second action.
     fun usableAccounts(f: ServiceCatalog.Family) = if (onAccount == null) emptyList() else accountsOf(f).filter { ServiceCatalog.reason(it, role) == null }
     fun canAdd(f: ServiceCatalog.Family) = usable(f).isNotEmpty() && (!f.members.all(::taken) || explained(f))
@@ -247,10 +293,10 @@ internal fun ServiceChooserDialog(
     val row: @Composable (ServiceCatalog.Family, Boolean) -> Unit = { f, showCategory ->
         val mine = usableAccounts(f)
         if (mine.isNotEmpty()) FamilyRow(
-            f, role, ::taken, explained(f), showCategory, accountsOf(f), opensRoutes = mine.size > 1, usesAccount = true,
+            f, role, ::taken, explained(f), showCategory, accountsOf(f), word, opensRoutes = mine.size > 1, usesAccount = true,
             onAddAnother = if (canAdd(f)) ({ open(f) }) else null,
         ) { useConnected(f) }
-        else FamilyRow(f, role, ::taken, explained(f), showCategory, accountsOf(f), opensRoutes(f)) { open(f) }
+        else FamilyRow(f, role, ::taken, explained(f), showCategory, accountsOf(f), word, opensRoutes(f)) { open(f) }
     }
 
     if (truckRadio) androidx.compose.material3.AlertDialog(
@@ -265,6 +311,13 @@ internal fun ServiceChooserDialog(
         // The keyboard shrinks the page, so the end of the list stays above it.
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect { window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
+        // Before Android 14 a window as tall as its content is measured from the screen's size in dp first, a pixel
+        // narrower than it is (1079 of 1080), then at its own: the page was laid out again at every frame while it was
+        // open. The page fills the window anyway, so the window is said to be whole.
+        if (android.os.Build.VERSION.SDK_INT < 34) DisposableEffect(window) {
+            window?.setLayout(android.view.WindowManager.LayoutParams.MATCH_PARENT, android.view.WindowManager.LayoutParams.MATCH_PARENT)
+            onDispose { }
+        }
         Surface(Modifier.fillMaxSize()) {
             ThemedScaffold { padding ->
                 Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
@@ -283,9 +336,10 @@ internal fun ServiceChooserDialog(
                         val chosen = key.takeIf { it.startsWith("f:") }?.removePrefix("f:")?.let { n -> families.firstOrNull { it.name == n } }
                         val owner = key.takeIf { it.startsWith("a:") }?.removePrefix("a:")?.let { n -> families.firstOrNull { it.name == n } }
                         when {
-                            chosen != null -> RoutesStep(chosen, role, ::taken, onBack = { familyName = null }, onClose = onDismiss, onPick = onPick)
+                            model == null -> ChooserOpening(role, onDismiss)
+                            chosen != null -> RoutesStep(chosen, role, ::taken, { model?.reason(it) }, onBack = { familyName = null }, onClose = onDismiss, onPick = onPick)
                             owner != null -> AccountsStep(
-                                owner, usableAccounts(owner), onBack = { accountsFor = null }, onClose = onDismiss,
+                                owner, usableAccounts(owner), word, onBack = { accountsFor = null }, onClose = onDismiss,
                                 onAccount = { p -> onAccount?.invoke(p) }, onAddAnother = if (canAdd(owner)) ({ open(owner) }) else null,
                             )
                             key.startsWith("c:") -> {
@@ -300,7 +354,7 @@ internal fun ServiceChooserDialog(
                             }
                             else -> KindsStep(
                                 role = role, families = families, query = query, onQuery = { query = it }, onClose = onDismiss, row = row,
-                                accounts = recent,
+                                accounts = recent, word = word,
                                 accountEnabled = { p ->
                                     val family = familyOf(p)
                                     ServiceCatalog.reason(p, role) == null && (onAccount != null || (family != null && (!family.members.all(::taken) || explained(family))))
@@ -324,6 +378,33 @@ private fun depth(screen: String) = when {
     else -> 0
 }
 
+/** The chooser's title and what the choice is for. */
+@Composable
+private fun ChooserTitle(role: Role) {
+    Column(Modifier.padding(horizontal = Gutter + 4.dp)) {
+        Text(
+            stringResource(R.string.connector_pick_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            stringResource(when (role) { Role.ADD -> R.string.chooser_for_add; Role.SOURCE -> R.string.chooser_for_source; Role.TARGET -> R.string.chooser_for_target }),
+            style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp),
+        )
+    }
+}
+
+/** Step one before the services have answered: its title where it will stay, and that something is coming. */
+@Composable
+private fun ChooserOpening(role: Role, onClose: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
+            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.ai_done_close)) }
+        }
+        ChooserTitle(role)
+        Box(Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(32.dp)) }
+    }
+}
+
 /** Step one: the title, the search over everything, the accounts at hand, the kinds of service. */
 @Composable
 private fun KindsStep(
@@ -334,6 +415,7 @@ private fun KindsStep(
     onClose: () -> Unit,
     row: @Composable (ServiceCatalog.Family, Boolean) -> Unit,
     accounts: List<MusicProvider>,
+    word: (MusicProvider) -> String?,
     accountEnabled: (MusicProvider) -> Boolean,
     onAccountTap: (MusicProvider) -> Unit,
     onCategory: (Category?) -> Unit,
@@ -347,18 +429,7 @@ private fun KindsStep(
             IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.ai_done_close)) }
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item(key = "title") {
-                Column(Modifier.padding(horizontal = Gutter + 4.dp)) {
-                    Text(
-                        stringResource(R.string.connector_pick_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    Text(
-                        stringResource(when (role) { Role.ADD -> R.string.chooser_for_add; Role.SOURCE -> R.string.chooser_for_source; Role.TARGET -> R.string.chooser_for_target }),
-                        style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-            }
+            item(key = "title") { ChooserTitle(role) }
             item(key = "search") {
                 ChooserSearch(query, onQuery, pluralStringResource(R.plurals.chooser_search, families.size, families.size), Modifier.padding(horizontal = Gutter, vertical = 16.dp))
             }
@@ -372,7 +443,7 @@ private fun KindsStep(
                     item(key = "recent-head") {
                         SectionHeader(stringResource(R.string.chooser_recent), side = pluralStringResource(R.plurals.chooser_accounts, accounts.size, accounts.size))
                     }
-                    item(key = "recent") { RecentStrip(accounts, accountEnabled, onAccountTap) }
+                    item(key = "recent") { RecentStrip(accounts, word, accountEnabled, onAccountTap) }
                 }
                 item(key = "add-head") {
                     SectionHeader(stringResource(R.string.chooser_add_new), side = pluralStringResource(R.plurals.sched_services, families.size, families.size))
@@ -478,7 +549,7 @@ private fun CategoryStep(
 /** The sync editor: a service with several accounts here, each to use as it is, and one more to add. */
 @Composable
 private fun AccountsStep(
-    owner: ServiceCatalog.Family, accounts: List<MusicProvider>, onBack: () -> Unit, onClose: () -> Unit,
+    owner: ServiceCatalog.Family, accounts: List<MusicProvider>, word: (MusicProvider) -> String?, onBack: () -> Unit, onClose: () -> Unit,
     onAccount: (MusicProvider) -> Unit, onAddAnother: (() -> Unit)?,
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -494,7 +565,7 @@ private fun AccountsStep(
             IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.ai_done_close)) }
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(accounts, key = { it.id }) { p -> RecentTile(p, true, Modifier.fillMaxWidth()) { onAccount(p) } }
+            items(accounts, key = { it.id }) { p -> RecentTile(p, word(p), true, Modifier.fillMaxWidth()) { onAccount(p) } }
             if (onAddAnother != null) item(key = "add") {
                 TextButton(onClick = onAddAnother, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.Filled.Add, null, modifier = Modifier.size(18.dp))
@@ -509,7 +580,7 @@ private fun AccountsStep(
 /** A service reachable two ways: each way on its own large card, saying what it asks and what it is; the easiest first. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun RoutesStep(chosen: ServiceCatalog.Family, role: Role, taken: (MusicProvider) -> Boolean, onBack: () -> Unit, onClose: () -> Unit, onPick: (MusicProvider) -> Unit) {
+private fun RoutesStep(chosen: ServiceCatalog.Family, role: Role, taken: (MusicProvider) -> Boolean, why: (MusicProvider) -> String?, onBack: () -> Unit, onClose: () -> Unit, onPick: (MusicProvider) -> Unit) {
     val ctx = LocalContext.current
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -548,7 +619,7 @@ private fun RoutesStep(chosen: ServiceCatalog.Family, role: Role, taken: (MusicP
                         s.routeNoteRes?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp)) }
                         if (reason != null) Text(stringResource(R.string.chooser_cannot_target), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
                         // A web connector that would take another account, but cannot here: why, in a line.
-                        if (isTaken) WebAccounts.reason(ctx, s)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary) }
+                        if (isTaken) why(s)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary) }
                     }
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -693,7 +764,7 @@ private fun SmallCard(c: Category?, count: Int, modifier: Modifier, onClick: () 
  * under a fade at the edge, with dots below saying how far along the row is.
  */
 @Composable
-private fun RecentStrip(accounts: List<MusicProvider>, enabled: (MusicProvider) -> Boolean, onClick: (MusicProvider) -> Unit) {
+private fun RecentStrip(accounts: List<MusicProvider>, word: (MusicProvider) -> String?, enabled: (MusicProvider) -> Boolean, onClick: (MusicProvider) -> Unit) {
     val state = rememberLazyListState()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // About two and a third tiles across: the third peeks out, so the row reads as one that goes on.
@@ -704,7 +775,7 @@ private fun RecentStrip(accounts: List<MusicProvider>, enabled: (MusicProvider) 
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxWidth().edgeFade(state),
         ) {
-            items(accounts, key = { it.id }) { p -> RecentTile(p, enabled(p), Modifier.width(tile)) { onClick(p) } }
+            items(accounts, key = { it.id }) { p -> RecentTile(p, word(p), enabled(p), Modifier.width(tile)) { onClick(p) } }
         }
     }
     PageDots(state, accounts.size)
@@ -771,9 +842,7 @@ internal fun recentDots(total: Int, tile: Float, gap: Float, viewport: Float, pa
 
 /** An account at hand: its logo with the colour the user gave it, the service, and which account. */
 @Composable
-private fun RecentTile(p: MusicProvider, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val ctx = LocalContext.current
-    val which = remember(p.id) { accountWord(ctx, p) }
+private fun RecentTile(p: MusicProvider, which: String?, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Surface(
         onClick = onClick, enabled = enabled, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier.alpha(if (enabled) 1f else 0.45f).semantics { role = SemanticsRole.Button },
@@ -836,15 +905,14 @@ private fun ChooserLogo(p: MusicProvider, connected: Boolean) {
 @Composable
 private fun FamilyRow(
     f: ServiceCatalog.Family, role: Role, taken: (MusicProvider) -> Boolean, explained: Boolean, showCategory: Boolean,
-    accounts: List<MusicProvider>, opensRoutes: Boolean, usesAccount: Boolean = false, onAddAnother: (() -> Unit)? = null, onClick: () -> Unit,
+    accounts: List<MusicProvider>, word: (MusicProvider) -> String?, opensRoutes: Boolean, usesAccount: Boolean = false, onAddAnother: (() -> Unit)? = null, onClick: () -> Unit,
 ) {
-    val ctx = LocalContext.current
     val reason = f.members.mapNotNull { ServiceCatalog.reason(it, role) }.takeIf { it.size == f.members.size }?.first()
     val allTaken = f.members.all(taken)
     // The sync editor's connected service: its account is used, so it is open even where no other could be added.
     val enabled = usesAccount || (reason == null && (!allTaken || explained))
     val connected = accounts.isNotEmpty()
-    val which = remember(accounts) { accounts.mapNotNull { accountWord(ctx, it) }.distinct() }
+    val which = accounts.mapNotNull(word).distinct()
     val route: (MusicProvider.Route) -> Int = { if (it == MusicProvider.Route.EASY) R.string.route_easy else R.string.route_official }
     val plain = when {
         reason != null -> stringResource(R.string.chooser_cannot_target)

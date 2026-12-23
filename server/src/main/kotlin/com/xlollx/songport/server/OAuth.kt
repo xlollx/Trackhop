@@ -28,7 +28,7 @@ import javax.crypto.spec.SecretKeySpec
  * small OAuth 2.1 authorization server for `/mcp`, as the MCP authorization spec asks (2025-06-18
  * and 2025-11-25). The assistant registers itself (RFC 7591, a public client), sends the user here
  * to allow it (authorization code with PKCE S256 only), and gets an access token for an hour and a
- * refresh token for 30 days, which changes at each use (a used one sent again ends the whole grant).
+ * refresh token for 30 days, which changes at each use (a used one sent again after [REUSE_MS] ends the whole grant).
  *
  * What a grant may do is what the API's token may do for the person who allowed it, within the
  * scopes they gave it ([Scopes]): its MCP calls reach this server's API on the loopback address with
@@ -103,6 +103,16 @@ internal class OAuth(
             else "Assistants in the cloud cannot reach $b: it is this machine's own address. Set SONGPORT_URL to the https address assistants reach this server at, and restart it."
         }
         return "This server's address, $b, is plain http: assistants in the cloud refuse it, unless one joins your own network (Tailscale). Set SONGPORT_URL to an https address (a reverse proxy, a tunnel, or tailscale serve) and restart Trackhop."
+    }
+
+    /**
+     * Under a sub-path (https://host/trackhop), the two addresses at the root of the host where an assistant that
+     * follows RFC 8414 and RFC 9728 to the letter looks for this sign-in: the proxy has to hand them to Trackhop
+     * too, which answers them ([oauthOpenPath]). Empty without a sub-path.
+     */
+    fun rootPaths(): List<String> {
+        val path = runCatching { URI(base()).rawPath }.getOrNull().orEmpty().trimEnd('/')
+        return if (path.isEmpty()) emptyList() else listOf("/.well-known/oauth-authorization-server$path", "/.well-known/oauth-protected-resource$path/mcp")
     }
 
     // ------------------------------------------------------------------ metadata
@@ -192,8 +202,10 @@ internal class OAuth(
         /** What the assistant asked for (all of them when it named none): the person may give less, never more. */
         val requested: Set<String>,
         val user: String, val at: Long,
-        /** Shown on both pages on Desktop, so the person sees they answer the right one. */
+        /** Desktop: shown on the assistant's page, and typed by the person in the window to answer this one ([waitingFor]). */
         val shortCode: String,
+        /** The address it was asked from. */
+        val from: String,
     ) {
         /** Desktop: where the waiting page goes once answered in the window. */
         @Volatile var answer: String? = null
@@ -203,11 +215,13 @@ internal class OAuth(
 
     /**
      * The request's parameters checked, in the order that keeps a bad one from sending the browser
-     * anywhere: client and redirect first (refused on a page of ours), the rest back to the client.
+     * anywhere: client and redirect first (refused on a page of ours), the rest with the client's address
+     * to go back to, on a page of ours too: anyone can register a client, and a link here must not lead
+     * straight to an address they chose.
      */
     sealed class Check {
         class Page(val message: String) : Check()
-        class Back(val url: String) : Check()
+        class Back(val url: String, val message: String) : Check()
         class Ok(val client: Client, val redirect: String, val challenge: String, val state: String?, val requested: Set<String>) : Check()
     }
 
@@ -220,7 +234,7 @@ internal class OAuth(
             else -> return Check.Page("The address to go back to (redirect_uri) is not the one this assistant registered.")
         }
         val state = q["state"]
-        fun back(error: String, description: String) = Check.Back(withQuery(redirect, listOfNotNull("error" to error, "error_description" to description, state?.let { "state" to it })))
+        fun back(error: String, description: String) = Check.Back(withQuery(redirect, listOfNotNull("error" to error, "error_description" to description, state?.let { "state" to it })), description)
         if (q["response_type"] != "code") return back("unsupported_response_type", "Only response_type=code.")
         val challenge = q["code_challenge"]
         if (challenge.isNullOrEmpty()) return back("invalid_request", "PKCE is required: send code_challenge with code_challenge_method=S256.")
@@ -236,12 +250,13 @@ internal class OAuth(
         return if (words.none { it in Scopes.NAMES || it == "all" }) Scopes.EVERYTHING else Scopes.parse(scope)
     }
 
-    /** Remembers an accepted check for [user]'s answer. */
-    fun hold(ok: Check.Ok, user: String): Pending {
+    /** Remembers an accepted check, asked [from] an address, for [user]'s answer. */
+    fun hold(ok: Check.Ok, user: String, from: String): Pending {
         val now = clock()
         pending.entries.removeIf { now - it.value.at > PENDING_MS }
-        if (pending.size >= MAX_PENDING) pending.entries.minByOrNull { it.value.at }?.let { pending.remove(it.key) }
-        val p = Pending(token(""), token(""), ok.client, ok.redirect, ok.challenge, ok.state, ok.requested, user, now, shortCode())
+        // Full: the oldest of the address that asked the most goes, never someone else's.
+        if (pending.size >= MAX_PENDING) pending.values.groupBy { it.from }.values.maxByOrNull { it.size }?.minByOrNull { it.at }?.let { pending.remove(it.id) }
+        val p = Pending(token(""), token(""), ok.client, ok.redirect, ok.challenge, ok.state, ok.requested, user, now, shortCode(), from)
         pending[p.id] = p
         return p
     }
@@ -252,8 +267,12 @@ internal class OAuth(
         return p
     }
 
-    /** Desktop: the sign-ins waiting in the window, oldest first. */
-    fun waiting(): List<Pending> = pending.values.filter { clock() - it.at <= PENDING_MS && it.answer == null }.sortedBy { it.at }
+    /** Desktop: the sign-in waiting for the window whose page shows [code], typed in any way ("abc 123"); null when none does. */
+    fun waitingFor(code: String?): Pending? {
+        fun plain(s: String) = s.filter { it.isLetterOrDigit() }.uppercase()
+        val typed = plain(code.orEmpty())
+        return pending.values.firstOrNull { clock() - it.at <= PENDING_MS && it.answer == null && plain(it.shortCode) == typed }
+    }
 
     /**
      * The person's answer to [id] with the page's [csrf], giving [scopes] (within what was asked):
@@ -267,10 +286,9 @@ internal class OAuth(
         return decide(p, allow, scopes)
     }
 
-    /** Desktop: answered in Trackhop's own window (its form has the window's own check); the waiting page then goes on. */
-    fun answerInWindow(id: String?, allow: Boolean, scopes: Set<String>): Boolean {
-        val p = pending(id) ?: return false
-        if (p.answer != null) return false
+    /** Desktop: the sign-in with [code] answered in Trackhop's own window (its form has the window's own check); the waiting page then goes on. */
+    fun answerInWindow(code: String?, allow: Boolean, scopes: Set<String>): Boolean {
+        val p = waitingFor(code) ?: return false
         p.answer = decide(p, allow, scopes)
         return true
     }
@@ -312,11 +330,14 @@ internal class OAuth(
         val refresh: String, val refreshUntil: Long,
         /** The refresh tokens it had before: one of them sent again ends the grant. */
         val old: List<String>,
+        /** The ones replaced in the last [REUSE_MS], and when: sent again (the answer was lost, two at once), they still renew. */
+        val recent: Map<String, Long> = emptyMap(),
     ) {
         fun copy(
             scopes: Set<String> = this.scopes, lastUsed: Long = this.lastUsed, access: String = this.access, accessUntil: Long = this.accessUntil,
             refresh: String = this.refresh, refreshUntil: Long = this.refreshUntil, old: List<String> = this.old,
-        ) = Grant(id, user, clientId, clientName, redirectHost, scopes, created, lastUsed, access, accessUntil, refresh, refreshUntil, old)
+            recent: Map<String, Long> = this.recent,
+        ) = Grant(id, user, clientId, clientName, redirectHost, scopes, created, lastUsed, access, accessUntil, refresh, refreshUntil, old, recent)
     }
 
     private val lock = Any()
@@ -368,6 +389,8 @@ internal class OAuth(
                 val scopes = synchronized(lock) {
                     val all = grants()
                     val g = all.firstOrNull { MessageDigest.isEqual(it.refresh.toByteArray(), h.toByteArray()) }
+                        // Replaced moments ago: the assistant never got the answer and asks again, or two of its conversations asked together.
+                        ?: all.firstOrNull { gr -> gr.recent.any { (old, at) -> MessageDigest.isEqual(old.toByteArray(), h.toByteArray()) && now - at <= REUSE_MS } }
                     if (g == null) {
                         // An old one sent again: someone else has a copy. The grant ends.
                         all.firstOrNull { gr -> gr.old.any { MessageDigest.isEqual(it.toByteArray(), h.toByteArray()) } }?.let {
@@ -379,7 +402,8 @@ internal class OAuth(
                     if (now > g.refreshUntil) { revoke(g.id); throw Refused("invalid_grant", "This refresh token expired: sign in again.") }
                     if (form["client_id"] != null && form["client_id"] != g.clientId) throw Refused("invalid_grant", "This refresh token was given to another client.")
                     form["resource"]?.let { if (!sameResource(it)) throw Refused("invalid_target", "This server gives tokens for ${resource()} only.") }
-                    val updated = g.copy(lastUsed = maxOf(g.lastUsed, used[g.id] ?: 0), access = hash(access), accessUntil = now + ACCESS_MS, refresh = hash(next), refreshUntil = now + REFRESH_MS, old = (g.old + g.refresh).takeLast(MAX_OLD))
+                    val updated = g.copy(lastUsed = maxOf(g.lastUsed, used[g.id] ?: 0), access = hash(access), accessUntil = now + ACCESS_MS, refresh = hash(next), refreshUntil = now + REFRESH_MS, old = (g.old + g.refresh).takeLast(MAX_OLD),
+                        recent = g.recent.filterValues { now - it <= REUSE_MS } + (g.refresh to now))
                     save(all.map { if (it.id == g.id) updated else it })
                     g.scopes
                 }
@@ -494,7 +518,8 @@ internal class OAuth(
             fun l(k: String) = o[k]?.jsonPrimitive?.long ?: 0L
             Grant(s("id"), s("user"), s("client"), s("name"), s("host"), o["scopes"]?.let { Scopes.parse(it.jsonPrimitive.contentOrNull) } ?: Scopes.EVERYTHING,
                 l("created"), l("lastUsed"), s("access"), l("accessUntil"), s("refresh"), l("refreshUntil"),
-                (o["old"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty())
+                (o["old"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty(),
+                (o["recent"] as? JsonObject)?.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.contentOrNull?.toLongOrNull()?.let { k to it } }.orEmpty().toMap())
         }
     }.getOrDefault(emptyList())
 
@@ -507,6 +532,7 @@ internal class OAuth(
                     put("created", g.created); put("lastUsed", maxOf(g.lastUsed, used[g.id] ?: 0))
                     put("access", g.access); put("accessUntil", g.accessUntil); put("refresh", g.refresh); put("refreshUntil", g.refreshUntil)
                     putJsonArray("old") { g.old.forEach { add(it) } }
+                    put("recent", buildJsonObject { g.recent.forEach { (k, at) -> put(k, at) } })
                 })
             }
         }.toString()
@@ -550,6 +576,8 @@ internal class OAuth(
         const val ACCESS_MS = 3_600_000L
         const val REFRESH_MS = 30 * 86_400_000L
         const val CODE_MS = 60_000L
+        /** A refresh token just replaced still renews for this long. */
+        const val REUSE_MS = 60_000L
         const val PENDING_MS = 10 * 60_000L
         private const val USED_CODE_MS = 10 * 60_000L
         private const val TOUCH_MS = 5 * 60_000L

@@ -7,4 +7,8 @@
     <string name="setlists_browse">setlist.fm を見る</string>
     <string name="setlists_browse_hint">setlist.fm のサイトです。コンサートを開いて、プレイリストにしましょう。</string>
     <string name="setlists_browse_unread">このページにはまだ曲がありません。読み込みを待つか、セットリストのあるコンサートを開いてください。</string>
+    <string name="plugins24_note_badge">非公式</string>
+    <string name="plugins24_unchecked">Trackhop のプラグインリストにありません。プラグイン自身の説明は確認されていません。</string>
+    <string name="onboarding_plugins_title">プラグイン</string>
+    <string name="onboarding_plugins_text">プラグインは Trackhop にないものを追加します：ラジオのプレイリスト、コミュニティのリスト、自分のサーバー。どれも動作する前に確認します。「設定 › ウェブプラグイン」からいつでも追加できます。</string>
 </resources>

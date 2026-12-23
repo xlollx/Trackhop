@@ -113,15 +113,33 @@ class LyrionProvider(override val slot: String = "") : CredentialsProvider(), Pl
     }
 
     /**
-     * The CLI sorts albums by plays (`albums sort:playcount`, Lyrion 9.1), not songs: the songs of
-     * the albums played most, by their own count. An older server lists its albums in its own
-     * order: the counts are still right, the list may then miss some.
+     * The CLI does not sort songs by plays: the whole library is read a page at a time, keeping the songs played. One of
+     * more than [MAX_LIBRARY] songs is not, nor is it for a few songs ([n]): then the songs of the albums played most (`albums sort:playcount`, Lyrion 9.1),
+     * by their own count, not all of them. An older server lists those albums in its own order: the counts are still right.
      */
-    override suspend fun topPlays(ctx: Env, n: Int): List<Listening.Play> {
+    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit): Listening.Counted {
+        val out = LinkedHashMap<String, Listening.Play>()
+        fun keep(songs: List<JsonElement>) {
+            for (s in songs) toTrack(s)?.let { Listening.lyrionPlay(s, it) }?.takeIf { it.plays > 0 }?.let { out.putIfAbsent(it.track.id, it) }
+            onProgress(out.size)
+        }
+        fun read(all: Boolean) = Listening.Counted(out.values.sortedByDescending { it.plays }.take(n), all && out.size <= n)
+        var start = 0
+        while (n > Listening.TOP) {
+            val r = rpc(ctx, "titles", start, PAGE, "tags:${TAGS}O")
+            val count = r["count"].int ?: 0
+            if (count > MAX_LIBRARY) break
+            val songs = r["titles_loop"].arr
+            keep(songs)
+            start += songs.size
+            if (songs.isEmpty() || start >= count) return read(all = start >= count)
+        }
         val albums = rpc(ctx, "albums", 0, TOP_ALBUMS, "sort:playcount")["albums_loop"].arr.mapNotNull { it["id"].str }
-        val out = ArrayList<Listening.Play>()
-        for (a in albums) out += rpc(ctx, "titles", 0, PAGE, "album_id:$a", "tags:${TAGS}O")["titles_loop"].arr.mapNotNull { s -> toTrack(s)?.let { Listening.lyrionPlay(s, it) } }
-        return out.filter { it.plays > 0 }.distinctBy { it.track.id }.sortedByDescending { it.plays }.take(n)
+        for ((i, a) in albums.withIndex()) {
+            if (i >= FEW_ALBUMS && out.size >= n) break
+            keep(rpc(ctx, "titles", 0, PAGE, "album_id:$a", "tags:${TAGS}O")["titles_loop"].arr)
+        }
+        return read(all = false)
     }
 
     /**
@@ -217,8 +235,10 @@ class LyrionProvider(override val slot: String = "") : CredentialsProvider(), Pl
     companion object {
         const val SERVICE = "lyrion"
         private const val PAGE = 500
-        /** The albums played most whose songs make the top songs: each one is one call. */
-        private const val TOP_ALBUMS = 20
+        /** The largest library read whole for its plays: 50 calls. */
+        internal const val MAX_LIBRARY = 25_000
+        /** The albums played most whose songs are read in a larger one: each one is one call. */
+        private const val TOP_ALBUMS = 100
         /** artist, album, duration, year, url (the letters of the CLI's "songinfo"). */
         private const val TAGS = "aldyu"
     }

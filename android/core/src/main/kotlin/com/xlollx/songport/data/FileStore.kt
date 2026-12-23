@@ -341,6 +341,10 @@ data class StoreData(
     val scheduleOffer: String? = null,
     /** The syncs that were offered that, by job id: each is asked once, never twice. Stays on the device too. */
     val scheduleOffered: Set<String> = emptySet(),
+    /** The syncs a quota of the day stopped, by job id, and when each goes on by itself (sync/DailyResume). Stays on the device too. */
+    val dailyResume: Map<String, com.xlollx.songport.sync.DailyResume.Plan> = emptyMap(),
+    /** The [com.xlollx.songport.sync.ServerKeys.REVISION] the caches' keys are written under: 0, a state from before each server of one's own had its keys. */
+    val serverKeys: Int = 0,
 ) {
     /** The user's syncs: [jobs] without the one-off transfers ([SyncJob.oneOff]), which never show or run as syncs. */
     val syncs: List<SyncJob> get() = jobs.filterNot { it.oneOff }
@@ -461,7 +465,7 @@ open class FileStore(val dir: File) {
      * beside it (`store.json.before-restore`). False, and nothing changed, when the copy cannot be read or saved.
      */
     fun restoreGoodCopy(): Boolean {
-        val restored = runCatching { Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(json.decodeFromString<StoreData>(goodCopy.readText()))))) }.getOrNull() ?: return false
+        val restored = runCatching { read(json.decodeFromString<StoreData>(goodCopy.readText())) }.getOrNull() ?: return false
         flush()
         runCatching { if (file.exists()) AtomicFiles.copy(file, File(file.parentFile, BEFORE_RESTORE)) }
         val before = synchronized(lock) { _state.value.also { _state.value = restored } }
@@ -493,18 +497,25 @@ open class FileStore(val dir: File) {
         runCatching { AtomicFiles.write(goodCopy, text) }
     }
 
+    /**
+     * A state just read, as this version keeps it: radio and Shazam syncs on their connectors, labels,
+     * schedules and styles tidy, and the caches' keys per server of one's own (sync/ServerKeys).
+     */
+    private fun read(d: StoreData): StoreData =
+        Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(com.xlollx.songport.sync.ServerKeys.normalized(d)))))
+
     private fun load(): StoreData {
-        if (!file.exists()) return Looks.normalized(StoreData())
+        if (!file.exists()) return read(StoreData())
         var text: String? = null
         return try {
             text = file.readText()
             // Radio and Shazam syncs from before their connectors are brought to them (sync/RadioConnectors).
-            Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(json.decodeFromString<StoreData>(text))))).also { keepGoodCopy(text) }
+            read(json.decodeFromString<StoreData>(text)).also { keepGoodCopy(text) }
         } catch (e: Exception) {
             // Fallback, after the usual read: a newer version's state (the person went back a version)
             // read with what this one does not know left at its defaults, rather than an empty start.
             // The file as it was is kept aside first, never written over.
-            val lenientRead = text?.let { t -> runCatching { Looks.normalized(com.xlollx.songport.sync.RadioConnectors.normalized(com.xlollx.songport.sync.Schedules.normalized(null, com.xlollx.songport.sync.Labels.normalized(lenient.decodeFromString<StoreData>(t))))) }.getOrNull() }
+            val lenientRead = text?.let { t -> runCatching { read(lenient.decodeFromString<StoreData>(t)) }.getOrNull() }
             val aside = lenientRead?.let { runCatching { File(file.parentFile, "$NEWER_PREFIX${System.currentTimeMillis()}").also { file.copyTo(it, overwrite = true) } }.getOrNull() }
             if (lenientRead != null && aside != null) {
                 readLenientlyCopy = aside
@@ -521,7 +532,7 @@ open class FileStore(val dir: File) {
                 file.parentFile?.listFiles { f -> f.name.startsWith(DAMAGED_PREFIX) }?.sortedByDescending { it.name }?.drop(MAX_DAMAGED)?.forEach { it.delete() }
                 keep
             }.getOrNull()
-            StoreData()
+            read(StoreData())
         }
     }
 
@@ -575,6 +586,8 @@ open class FileStore(val dir: File) {
      */
     private fun scheduleWrite() {
         synchronized(lock) {
+            // Closed: the state changes in memory only, for whoever still reads it.
+            if (writer.isShutdown) return
             pendingWrite?.cancel(false)
             pendingWrite = writer.schedule({ writeNow() }, WRITE_DELAY_MS, TimeUnit.MILLISECONDS)
         }
@@ -591,6 +604,8 @@ open class FileStore(val dir: File) {
      * each taking the state once it holds the lock, so an older state never lands over a newer one.
      */
     private fun write(): Boolean = synchronized(writeLock) {
+        // Closed: the file is another store's now, and nothing here is written over it.
+        if (closed) return false
         val snapshot = _state.value
         // Whole or not at all (AtomicFiles): a write cut short leaves the last state saved in place.
         try {
@@ -612,6 +627,22 @@ open class FileStore(val dir: File) {
         writeNow()
     }
 
+    @Volatile private var closed = false
+
+    /**
+     * The last state to the file, then nothing more, for good: no write waiting, no thread left, and
+     * whatever still changes this store afterwards (a sync winding down) changes it in memory only,
+     * with [commit] answering false. For a store that stops while the process goes on and another
+     * opens the same folder: a server for several people restarting one person's Trackhop, where the
+     * old store written again later (at the end of the process, weeks on) took the folder back to the
+     * day it stopped. The app never closes its store, nor does a server for one person.
+     */
+    fun close() {
+        synchronized(lock) { pendingWrite?.cancel(false); pendingWrite = null; writer.shutdown() }
+        // Under the lock every write holds: one under way ends first, and none starts after this one.
+        synchronized(writeLock) { write(); closed = true }
+    }
+
     // --- helper di comodo ---
 
     fun job(id: String): SyncJob? = data.jobs.firstOrNull { it.id == id }
@@ -621,6 +652,22 @@ open class FileStore(val dir: File) {
         val saved = if (job.enabled && job.scheduledOn != null) job.copy(scheduledOn = null) else job
         if (d.jobs.any { it.id == saved.id }) d.copy(jobs = d.jobs.map { if (it.id == saved.id) saved else it })
         else d.copy(jobs = d.jobs + saved)
+    }
+
+    /**
+     * [change] made to the sync [id] as it is stored at this very moment, in one step: what a copy
+     * read earlier (before a call to a service, say) would put back over an edit made meanwhile is
+     * left as the edit made it. False when no such sync is stored.
+     */
+    fun changeJob(id: String, change: (SyncJob) -> SyncJob): Boolean {
+        var found = false
+        update { d ->
+            val old = d.jobs.firstOrNull { it.id == id } ?: return@update d
+            found = true
+            val now = change(old).let { if (it.enabled && it.scheduledOn != null) it.copy(scheduledOn = null) else it }
+            if (now == old) d else d.copy(jobs = d.jobs.map { if (it.id == id) now else it })
+        }
+        return found
     }
 
     /**
@@ -711,7 +758,7 @@ open class FileStore(val dir: File) {
             reports = reports,
             droppedAdded = d.droppedAdded + all.drop(reports.size).filter { !it.partial }.sumOf { it.added },
             jobs = d.jobs.map { if (it.id == report.jobId) it.copy(lastRunEpoch = report.startedEpoch, lastReportId = report.id) else it },
-        )
+        ).let { n -> n.copy(dailyResume = com.xlollx.songport.sync.DailyResume.after(n, report)) }
     }
 
     fun report(id: String): SyncReport? = data.reports.firstOrNull { it.id == id }
@@ -721,7 +768,7 @@ open class FileStore(val dir: File) {
         val next = d.copy(reports = d.reports.map { if (it.id == id) fn(it) else it })
         val after = next.reports.firstOrNull { it.id == id }
         // A one-off transfer whose review is done (nothing left to review) goes: its report stays in the log.
-        if (before != null && after != null && com.xlollx.songport.sync.OneOffs.reviewed(before, after) && next.jobs.any { it.id == after.jobId && it.oneOff }) withoutJob(next, after.jobId)
+        if (before != null && after != null && com.xlollx.songport.sync.OneOffs.reviewed(before, after) && !after.unfinished && next.jobs.any { it.id == after.jobId && it.oneOff }) withoutJob(next, after.jobId)
         else next
     }
 
@@ -1064,6 +1111,7 @@ open class FileStore(val dir: File) {
                 // The offer to schedule it goes with it, open or answered.
                 scheduleOffer = d.scheduleOffer?.takeIf { r -> d.reports.firstOrNull { it.id == r }?.jobId != id },
                 scheduleOffered = d.scheduleOffered - id,
+                dailyResume = d.dailyResume - id,
             )
 
         /** Key of [StoreData.pairStates]: the two halves' ids, the same whichever half asks. */
@@ -1081,8 +1129,23 @@ open class FileStore(val dir: File) {
         /**
          * Track ids are the service's, not the route's or the account's: a match found through the
          * official Spotify route serves the web route and a second account alike. Files keep their id.
+         * A server of one's own numbers its songs its own way (two Plex servers each have a song 4711,
+         * and not the same one): each account of it is a family of its own, "plex" and "plex@2", with its
+         * own matches, ignored tracks and choices (up to 2.4.5 they shared them, see sync/ServerKeys).
          */
         fun family(providerId: String): String {
+            val service = service(providerId)
+            val slot = providerId.substringBefore('#').substringAfter('@', "")
+            val base = service.substringBefore('#')
+            return if (slot.isEmpty() || !com.xlollx.songport.sync.Wanted.isServer(base)) service else "$base@$slot${service.substring(base.length)}"
+        }
+
+        /**
+         * The service behind a connector, whichever its account or route: what tells one service from
+         * another where the accounts' numbers mean nothing (a phone's second Jellyfin may be the
+         * server's first), and the families as they were until 2.4.5.
+         */
+        fun service(providerId: String): String {
             val kind = providerId.substringAfter('#', "")
             val service = when (val base = providerId.substringBefore('#').substringBefore('@')) {
                 "spotify_bridge" -> "spotify"
@@ -1094,6 +1157,9 @@ open class FileStore(val dir: File) {
             // The kind of a library target ([matchTarget]) stays with the family.
             return if (kind.isEmpty()) service else "$service#$kind"
         }
+
+        /** [cacheKey] as it was until 2.4.5, the same for every account of a server: where an older state keeps a second server's choices. */
+        fun sharedKey(srcProvider: String, srcTrackId: String, dstProvider: String) = "${service(srcProvider)}:$srcTrackId>${service(dstProvider)}"
 
         @Volatile private var instance: FileStore? = null
 

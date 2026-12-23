@@ -261,7 +261,7 @@ From then on:
 - **Only when you ask**: `WATCHTOWER_HTTP_API_PERIODIC_POLLS: "false"` turns the night schedule off; the
   updater then installs a new version only when asked (below).
 - **Which version**: the updater follows the tag you wrote in the image. With `:latest` it installs
-  each release; with a version tag (`:2.3.12`) it finds nothing new, ever.
+  each release; with a version tag (`:2.4.5`) it finds nothing new, ever.
 - **Turn it off**: `docker compose rm -sf trackhop-updater`, and delete its block. Trackhop and its data are
   not touched.
 - **The updater itself** stays on the version you pinned. To take a newer one, read its
@@ -329,7 +329,7 @@ of [Update by hand](#update-by-hand) work everywhere. Names of menus change betw
 ### Stay on a version
 
 `latest` moves with every release. To choose when, pin the version you run (it is in Settings › Updates
-and in the page's footer): `image: ghcr.io/xlollx/trackhop:2.3.12` in the Compose file, or the same tag in
+and in the page's footer): `image: ghcr.io/xlollx/trackhop:2.4.5` in the Compose file, or the same tag in
 `docker run`. A version tag never changes, so nothing, an updater included, replaces it: the notice in
 Settings › Updates still says when a newer one is out, and you change the number when you choose, then
 `docker compose pull && docker compose up -d`.
@@ -381,17 +381,18 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 
 | Service | On the server | What you need |
 |---|---|---|
-| Spotify | yes | Your own key from developer.spotify.com |
+| Spotify | yes | Your own key from developer.spotify.com (Spotify gives it only to Premium accounts) |
 | YouTube | yes | Your own Google OAuth client (with its secret): [step by step](youtube-google-key), or [guided in Google Cloud Shell](https://console.cloud.google.com/?cloudshell=true&cloudshell_git_repo=https://github.com/xlollx/trackhop&cloudshell_tutorial=cloudshell/youtube-google-key.md&cloudshell_workspace=cloudshell) |
 | TIDAL | yes | Your own key from developer.tidal.com |
 | iBroadcast (preview) | yes | Your own app (*Apps › developer* on media.ibroadcast.com): its client ID, with the redirect shown in the page. Nothing is shared, no secret is kept |
-| Deezer | yes (preview) | Your own app, and an `https` address |
-| Navidrome / Subsonic, Jellyfin, Emby (preview), Plex | yes | The server's address and your login |
+| Deezer | yes (preview) | An app id you already have (Deezer makes no new ones) and an `https` address; without one, *Deezer (web)* below |
+| Navidrome / Subsonic, Jellyfin, Emby (preview) | yes | The server's address and your login; Jellyfin also with [Quick Connect](#jellyfin-quick-connect) |
+| Plex | yes | **Sign in with Plex** and pick your server, or its address and token |
 | Koel (preview) | yes | The server's address, your Koel email and the Subsonic API key from your Koel profile (*Profile › Subsonic*), not your Koel password |
 | Funkwhale (preview) | yes | The pod's address, your username and the Subsonic password from *Settings › Subsonic*, not your account password |
 | Synology Audio Station (experimental) | yes | Your NAS address with the DSM port and your DSM login; no 2-step verification on that account. [More](synology-audio-station) |
-| Last.fm | yes, as a source; Loved tracks also as a target | Your user name; to love tracks, your password once (only the session Last.fm gives back is kept) and `LASTFM_SHARED_SECRET` |
-| ListenBrainz | yes, as a source | Your user name |
+| Last.fm | yes, as a source; Loved tracks also as a target | Your user name (a public profile is read without a key). To love tracks: an API key and secret of a **Last.fm Pro** account and your password once (only the session Last.fm gives back is kept), or the cookies of a browser signed in to last.fm (unofficial) |
+| ListenBrainz | yes (preview); a target too with your token | Your user name; add your user token to write playlists and loved tracks |
 | SoundCloud | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public set or likes link. [More](soundcloud) |
 | NetEase Cloud Music, QQ Music, Anghami | yes, as sources (unofficial) | Nothing: pick one as the source of a new sync and paste a public playlist link. [More](netease-qq-music) |
 | JioSaavn | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public playlist, album or song link |
@@ -399,7 +400,7 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 | Audiomack | yes (unofficial, experimental) | The `otoken` and `osecret` cookies of a browser signed in to audiomack.com, see [below](#audiomack-unofficial) |
 | CSV files | yes | Put them in `csv/` inside the data volume |
 | YouTube Music | yes (unofficial, experimental) | The cookies of a browser where you are signed in: [see below](#youtube-music-unofficial) |
-| Spotify (web) | yes (unofficial, experimental) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
+| Spotify (web) | not right now: Spotify changed its page, use your own key above (unofficial, experimental) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
 | Deezer (web) | yes (unofficial) | The `arl` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
 | LiveOne, Qobuz (web) | yes (unofficial) | A session copied from a browser where you are signed in: [LiveOne](#liveone-unofficial), [Qobuz](#qobuz-unofficial) |
 | Anghami (web) | yes (unofficial, preview) | A session copied from a browser where you are signed in: [Anghami](#anghami-unofficial) |
@@ -520,7 +521,8 @@ address that computer's browser uses.
 *Spotify (web)* and *Deezer (web)* talk to the web players' own backends, as the app's connectors of
 the same name do, signed in with the cookies of a browser where you are signed in. **Not an
 official API**: against the services' terms, they can stop working when the players change, and
-they are **experimental** on the server.
+they are **experimental** on the server. *Spotify (web)* doesn't work on Desktop and Docker right
+now because of a change on Spotify's side: use *Spotify* with your own key meanwhile.
 
 **Copy the cookie** (a desktop browser): sign in on [open.spotify.com](https://open.spotify.com)
 or [deezer.com](https://www.deezer.com), open the developer tools (<kbd>F12</kbd>), then
@@ -649,11 +651,16 @@ and state, **Sync now** and **Open**.
 Its page (**Open**) lists the source and each target with its way and its songs after the last run:
 change a target's way, **Remove target** (its playlist stays as it is), **Make it the source**,
 **+ Add a target**, the schedule, the name, *Pause*, and **Delete multi sync**. While it runs, each
-target says *Waiting*, *Syncing*, *Done +2 −1* or *Failed*. A run takes its syncs one after the
-other, in one go: every two-way playlist's changes into the multi sync's own list first, then that
-list into every target, so one run carries a change everywhere. Its schedule runs it the same way,
+target says *Waiting*, *Syncing*, *Done +2 −1* or *Failed*. A run takes its syncs in one go: every
+two-way playlist's changes into the multi sync's own list first, one after the other, then that
+list into every target, up to three at once and never two on one service, so a slow service does
+not hold the others back and one run carries a change everywhere. Its schedule runs it the same way,
 as one run, never its services each at its own time. A target's songs not found are in its review,
 as for any sync.
+
+A card *multi sync without its source* is one whose source sync was deleted by itself from the command
+line, the API or an assistant, which earlier versions allowed: it still runs on its targets. **Delete
+multi sync** ends it (every playlist stays as it is); **Open** can make one of its targets the source.
 
 These are the app's multi syncs, made and run by the same engine: one handed over from the phone
 ([how](#hand-a-sync-over-to-the-server)), or brought with a configuration file, works the same here.
@@ -816,6 +823,16 @@ browser still shares the wait with the bot: sign in from one you used before, or
 To serve Trackhop at `https://host/trackhop/`, set `SONGPORT_URL=https://host/trackhop`. Links,
 forms and redirects then carry `/trackhop`, and the sign-in callback is
 `https://host/trackhop/callback`. The proxy may strip the prefix or keep it: both work.
+
+**AI assistants that sign in** (Claude, ChatGPT…) may look for the sign-in at the root of the address,
+outside the sub-path. If one cannot connect, send these two addresses to Trackhop too, as they are
+(with `trackhop` as in your `SONGPORT_URL`): `/.well-known/oauth-authorization-server/trackhop` and
+`/.well-known/oauth-protected-resource/trackhop/mcp`. With nginx:
+
+```nginx
+location = /.well-known/oauth-authorization-server/trackhop { proxy_pass http://127.0.0.1:8080; }
+location = /.well-known/oauth-protected-resource/trackhop/mcp { proxy_pass http://127.0.0.1:8080; }
+```
 
 ## On your phone, as an app
 
@@ -1108,7 +1125,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/tasks` | The background tasks (backups, duplicates, lyrics), running or ended in the last hour. |
 | `GET /api/v1/tasks/{task}` | One background task: its progress, whether it is done, its error. |
 | `GET /api/v1/log` | The server's last log lines (admin only). |
-| `GET /api/v1/diagnostics` | A report for asking for help (admin only): version, system, services, syncs, the last runs and the log since a time (`?since=24h`; `90m`, `7d`, `2w`), without secrets; names of syncs, playlists and tracks only with `?names=true`. With the last error and its signature. |
+| `GET /api/v1/diagnostics` | A report for asking for help (admin only): version, system, services, syncs, the last runs and the log since a time (`?since=24h`; `90m`, `7d`, `2w`), without the keys, addresses and account names it recognizes; names of syncs, playlists and tracks only with `?names=true`. Read it before you post it. With the last error and its signature. |
 | `POST /api/v1/report` | A GitHub issue made ready, never sent (admin only): `title`, `body`, `newIssueUrl` (prefilled). GitHub is searched for the error's signature first: `suggestion` is `new`, `comment` (an open issue has it: `comment` and `commentUrl`), `update` (fixed in a newer version, `latest`) or `comment_closed`. Body: `{"since"?, "names"?, "title"?, "description"?}`. |
 | `GET /api/v1/scopes` | The permissions (scopes) a token or an assistant can have, each with what it allows; `granted`: what this call's own token or assistant may do; `token`: what the API token may do; `oauth`: whether assistants can sign in. |
 | `PATCH /api/v1/token` | Change what the API token may do: `{"scopes": ["read", "syncs.run"]}` (`read` is always in; `"all"` for everything). Needs a token with every permission, or the command's own key. |
@@ -1131,8 +1148,8 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `PATCH /api/v1/labels/{label}` | Rename a label or give it another colour: its syncs follow. |
 | `DELETE /api/v1/labels/{label}` | Delete a label: its syncs keep their colour, without the name. |
 | `GET /api/v1/syncs/{sync}` | One sync and its last runs. `fresh` says whether its source is as it was at the last run (`current`, `changed`, `unknown`; `null` until checked, in the background); `?fresh=check` looks it up now. |
-| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals; `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
-| `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. |
+| `PATCH /api/v1/syncs/{sync}` | Change a sync: any of name, enabled, schedule, every, at, days, changes, follows, color, label, tags, favorite, twoWay, twoWayRemovals (on a sync of a [multi sync](#multi-syncs), turning twoWay off is refused, 409: use the multi sync's calls, also to change how it follows); `policy` (how close a match must be: `{"strictness": "lenient" \| "normal" \| "strict", "explicit": "clean" \| "either" \| "explicit", "explicitOnly", "sameAlbum", "studioOnly"}`; `explicitOnly` makes the explicit choice a rule: only that version, a song the destination has only the other way is skipped and listed in the run's `noVersionTracks`) and `keepOrder` (the destination keeps the source's order). |
+| `DELETE /api/v1/syncs/{sync}` | Delete a sync (the playlists stay as they are); the other half of a two-way pair goes with it. A sync of a [multi sync](#multi-syncs) is refused (409): delete the multi sync, or its target. |
 | `POST /api/v1/syncs/{sync}/run` | Start a sync now; anyway=true after a run held back by the target's size check; `{"confirmRemovals": true}` lets this run make the removals a run holds back. |
 | `POST /api/v1/syncs/{sync}/stop` | Stop a running sync. |
 | `POST /api/v1/syncs/{sync}/pause` | Pause a running sync. |
@@ -1164,13 +1181,15 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `POST /api/v1/multi` | Make a multi sync: `{"source": {"service", "playlist"}, "targets": [{"service", "playlist"?, "way"?}], "name"?, "every"?, "at"?, "days"?, "enabled"?, "run"?}`. A target without `playlist` gets a new one named after the multi sync; `way` is `keep` unless said. An `id` of your own (16 characters, `0-9a-f`) makes it safe to repeat: the app's hand-over sends its own. |
 | `GET /api/v1/multi/{multi}` | One multi sync, as in the list. |
 | `DELETE /api/v1/multi/{multi}` | Delete a multi sync and its syncs; every playlist stays as it is. |
-| `POST /api/v1/multi/{multi}/run` | Sync now: its syncs one after the other, as one run. |
+| `POST /api/v1/multi/{multi}/run` | Sync now, as one run: every two-way playlist's changes first, then the targets, up to three at once, never two on one service. |
 | `POST /api/v1/multi/{multi}/targets` | Add a target: `{"service", "playlist"?, "way"?}`. |
 | `PATCH /api/v1/multi/{multi}/targets/{target}` | Change how a target follows, `{"way": "exact"}`, or make it the source, `{"source": true}` (the old source stays as a two-way target). `{target}` is its `syncId`. |
 | `DELETE /api/v1/multi/{multi}/targets/{target}` | Remove a target; its playlist stays as it is. |
 
-A multi sync's syncs are in `GET /api/v1/syncs` too; change them with these calls, which keep the
-multi sync whole.
+A multi sync's syncs are in `GET /api/v1/syncs` too, each with `multi` (the multi sync's `id` and
+`name`; `null` for any other sync). Delete them, or change how they follow, with these calls, which
+keep the multi sync whole: one of them deleted, or its two-way turned off, by itself is refused (409). A multi sync without `source` is one
+whose source was deleted by itself in an earlier version: delete it, or make a target the source.
 
 **Runs**
 
@@ -1180,7 +1199,7 @@ multi sync whole.
 | `GET /api/v1/runs` | Every run, newest first; sync= for one sync's. |
 | `GET /api/v1/runs/{run}` | One run with its tracks (added, removed, not found, to check) and its notes. `rejected` counts the songs found that the destination refused when added, never among `notFound`; `rejectedTracks` gives each with the service's answer (they are in `notFoundTracks` too, to fix in the review). |
 | `GET /api/v1/runs/{run}/review` | A run's review: not found, to check, removed. Among the not found, `rejectedTracks` are the songs the destination found and refused when they were added, each with the service's answer (`reason`); `rejectedBy` names that service. |
-| `POST /api/v1/runs/{run}/review` | Review a run: ignore, keep, discard, pick, replace or restore. |
+| `POST /api/v1/runs/{run}/review` | Review a run: ignore, keep, discard, pick, replace or restore. Answers `done`, `tracks` (the songs it was about) and `review` (what is left). |
 | `GET /api/v1/tofix` | To fix: every song the last run of every sync left not found or matched loosely, once per pair of services (`key`, `kind` `not_found` or `to_check`, `track`, `suggestion` with its `score` in %, `on`, `syncs`); `?by=service` groups them by the service they are missing on; `later` lists those set aside. |
 | `POST /api/v1/tofix` | Fix songs of To fix for every sync between the same two services, in their playlists at once: `{"action": "use" \| "ignore" \| "later" \| "back" \| "pick", "keys": ["<key>"] \| "all", "choice"?}` (`pick`: one song, `choice` a link, "Artist - Title" or its id there). |
 
@@ -1227,7 +1246,7 @@ multi sync whole.
 | `POST /api/v1/wanted/import` | The app's own missing list (`{"tracks": [{"title", "artists", "album"?, "durationMs"?, "isrc"?}], "device"?}`, up to 5000 tracks, 2 MB): joins the list, tagged `app`; each send replaces that device's previous one. |
 | `POST /api/v1/wanted/lidarr/send` | Preview: send to Lidarr, your own (off until `lidarrUrl` and `lidarrApiKey` are saved: `PATCH /api/v1/settings`, or the page): each song of the list is looked up on MusicBrainz and Lidarr is told to look for the single or album that holds it, nothing else (`{"dryRun"?: true, "research"?: true, "sync"?: "name or id"}`). An artist Lidarr does not have is added with none of its albums; an artist it has is left as it is; only that album is monitored and searched, once. `dryRun` lists what would be sent and changes nothing (Lidarr is not called). Answers `counts`, one entry per `songs` (`status`: `planned`, `monitored`, `already`, `unavailable`, `unmatched`, `deferred`, `failed`, with the `album` chosen), `addedArtists`, `errors` and `notes`. A call asks MusicBrainz for about 45 seconds at most: what is left says `deferred`, and the same call again goes on. `409` when Lidarr is not set up. |
 | `POST /api/v1/wanted/lidarr/test` | Preview: tests the connection to Lidarr: the saved address and key, or `{"url", "apiKey"}` given (a saved key is only ever sent to the address it was saved with, so another address needs its own key). Answers `ok` with Lidarr's `version`, the `qualityProfile`, `metadataProfile` (and `metadataAllowsSingles`) and `rootFolder` a new artist would get, or `ok: false` with `error` (an address that redirects says where it leads: redirects are never followed). `400` for an address that is not `http://` or `https://`. |
-| `POST /api/v1/device-logs` | The app's own log (`{"device": "a1b2c3d4", "name"?, "trigger"?: "manual" or "failed-sync", "log": "…"}`, up to 1 MB), already cleaned of tokens, e-mails and addresses: kept per device (the last 20, for the days chosen on Tools › Device logs, 14 by default), never sent anywhere. |
+| `POST /api/v1/device-logs` | The app's own log (`{"device": "a1b2c3d4", "name"?, "trigger"?: "manual" or "failed-sync", "log": "…"}`, up to 1 MB), without the tokens, e-mails and addresses the app recognizes: kept per device (the last 20, for the days chosen on Tools › Device logs, 14 by default), never sent anywhere. |
 | `GET /api/v1/device-logs` | The devices that sent logs: `device`, `name`, `last` (epoch ms), `count`, `bytes`; and `days` kept. |
 | `GET /api/v1/device-logs/{device}` | One device's logs (`at`, `trigger`, `size`); `?at=<time>` gives that log as text. |
 | `DELETE /api/v1/device-logs/{device}` | Deletes a device's logs, or one with `?at=<time>`. |
@@ -1519,7 +1538,8 @@ Trackhop only passes the request on to your own Lidarr: what it does next is set
 *Standard* metadata profile, which leaves out Singles and EPs, a song whose single Lidarr does not
 have is sent as its album; choose a profile that allows singles to get the single itself. *Send
 automatically after each sync* sends only the songs a sync has just added to the list, in the
-background; the ones already missing are sent with the button.
+background; the ones already missing are sent with the button. A song Lidarr could not take yet (it was
+still setting the artist up, or did not answer) is sent again after a later sync, at most once an hour.
 
 **Prometheus and Grafana.** `/api/v1/metrics` speaks Prometheus' text format: the syncs, whether each one's
 last run ended well, the runs that failed, the songs added and removed, the tracks not found, and when each sync and the last backup ran.
@@ -1533,10 +1553,12 @@ cp .env.example .env     # write two passwords in it (Trackhop's page, Grafana's
 docker compose up -d     # Trackhop alone, for now
 ```
 
-Make a token in **Tools › API** and save it as the file `secrets/trackhop-token` (in an editor, so that it
-stays out of your shell history). Then start the rest:
+Make a token in **Tools › API**, with *Read only* chosen (the dashboard changes nothing, so its token does
+not need to), and save it as the file `secrets/trackhop-token` (in an editor, so that it stays out of your
+shell history). Then let only Prometheus' user read it (on Linux), and start the rest:
 
 ```sh
+sudo chown 65534 secrets/trackhop-token && sudo chmod 400 secrets/trackhop-token
 docker compose --profile monitoring up -d
 ```
 
@@ -1545,8 +1567,8 @@ Open `http://127.0.0.1:3000`, sign in as `admin` with the Grafana password from 
 Prometheus reads it on every scrape. The folder's README also covers adding Prometheus and Grafana to a
 Trackhop you already run, and what to do when the *Server* tile says *Down*.
 
-With a Prometheus and a Grafana of your own, scrape the server with the token in a file, so that it is not
-in the configuration:
+With a Prometheus and a Grafana of your own, scrape the server with the token (*Read only* is enough) in a
+file that only Prometheus' user can read, so that it is not in the configuration:
 
 ```yaml
 scrape_configs:

@@ -67,7 +67,7 @@ object Cli {
     class Cmd(val name: String, val group: String, val usage: List<String>, val summary: String, val more: String = "", val subs: List<String> = emptyList())
 
     /** Every command: these, and the next release's (Features.v2, CliV2.kt). */
-    val COMMANDS: List<Cmd> get() = BASE_COMMANDS.filter { Features.v2 || it.name !in Features.V2_TOOLS } + CliConn.commands + CliRadio.commands + CliV2.commands + CliParity.commands + CliNotifications.commands + CliBlocklist.commands + CliUpdater.commands + CliAssistants.commands
+    val COMMANDS: List<Cmd> get() = BASE_COMMANDS.filter { Features.v2 || it.name !in Features.V2_TOOLS } + CliConn.commands + CliRadio.commands + CliV2.commands + CliParity.commands + CliNotifications.commands + CliBlocklist.commands + CliUpdater.commands + CliAssistants.commands + CliPlugins.commands + CliCommunity.commands
 
     private val BASE_COMMANDS = listOf(
         Cmd("syncs", "Syncs", listOf("syncs [--tag KEY=VALUE] [--label NAME] [--favorite]", "list [...]"), "list the syncs, with their last result",
@@ -80,7 +80,9 @@ object Cli {
         Cmd("edit", "Syncs", listOf("edit <sync> [options]"), "change a sync: the same options as new", "Only what you name changes. --color none takes the colour off, --label none the label; --tag KEY=VALUE adds or changes a tag,\n--untag KEY takes one off; --favorite stars the sync, --unfavorite takes the star off.\n--two-way makes the reverse sync, --one-way deletes it (the playlists stay); --two-way-removals and --no-two-way-removals say whether a pair's removals travel too."),
         Cmd("enable", "Syncs", listOf("enable <sync> | disable <sync>"), "turn a sync's schedule on or off"),
         Cmd("disable", "Syncs", listOf("disable <sync>"), "turn a sync's schedule off"),
-        Cmd("delete", "Syncs", listOf("delete <sync>"), "delete a sync (its playlists stay as they are)"),
+        Cmd("continue", "Syncs", listOf("continue <sync> <on|off>"), "whether a sync stopped by a service's daily limit goes on by itself once it renews",
+            "On from the start: a long copy to YouTube goes on every day, a few minutes after the limit renews, until it is done."),
+        Cmd("delete", "Syncs", listOf("delete <sync>"), "delete a sync (its playlists stay as they are)", "Give its whole name, or its id: a piece of a name deletes nothing and says what to type (--yes: delete the one it finds)."),
         Cmd("move", "Syncs", listOf("move <sync> <position|up|down|top|bottom>"), "move a sync in the list (the order of Run all and of the widgets)"),
         Cmd("stop", "Syncs", listOf("stop <sync> | pause <sync> | resume <sync>"), "stop, pause or resume a running sync"),
         Cmd("pause", "Syncs", listOf("pause <sync>"), "pause a running sync"),
@@ -96,12 +98,13 @@ object Cli {
             "Without <run>: a GitHub issue made ready, with the diagnostics (as trackhop diagnostics) and a link that opens it\nprefilled. Nothing is sent: you read it and send it yourself. When the same error is already reported, it says\nwhere to comment instead, or that a newer version fixed it."),
         Cmd("review", "Runs and review", listOf(
             "review <sync> [--run ID]",
-            "review <sync> ignore|keep|discard <n>...|all",
-            "review <sync> pick <n> <track>",
-            "review <sync> replace <n> <track>",
+            "review <sync> ignore|keep|discard <n>...|all [--list CODE]",
+            "review <sync> pick <n> <track> [--list CODE]",
+            "review <sync> replace <n> <track> [--list CODE]",
             "review <sync> restore",
         ), "the tracks a run could not find, those to check, those removed; and what to do with them",
-            "Without --run, the newest run with something to review. <n> is a number from the list (or a track's id).\n" +
+            "Without --run, the newest run with something to review. <n> is a number from the list (or a track's id). The numbers\n" +
+                "change after every action: better with --list and the code printed under the list, which is refused once the list has changed.\n" +
                 "ignore: not found, not searched for again; keep: a match to check is right; discard: it is wrong, removed;\n" +
                 "pick: the track to add for one not found; replace: the right one for a match to check; restore: put back what the run removed.\n" +
                 "A <track> is \"Artist - Title\", a link from any service, or its id on the sync's destination.",
@@ -193,7 +196,7 @@ object Cli {
         Cmd("tasks", "Other", listOf("tasks", "task <id>"), "the background tasks (backups, duplicates), and one of them"),
         Cmd("task", "Other", listOf("task <id>"), "one background task"),
         Cmd("log", "Other", listOf("log [--lines N]"), "the server's last log lines (the admin's)"),
-        Cmd("diagnostics", "Other", listOf("diagnostics [--since 24h] [--names] [--out <file>]"), "a report for asking for help: version, system, services, syncs, runs and log, without secrets",
+        Cmd("diagnostics", "Other", listOf("diagnostics [--since 24h] [--names] [--out <file>]"), "a report for asking for help: version, system, services, syncs, runs and log, without the keys and addresses it recognizes (read it before you post it)",
             "--since: how far back (90m, 24h, 7d, 2w). Names of syncs, playlists and tracks are left out unless --names. The admin's."),
         Cmd("signature", "Other", listOf("signature", "signature on|off", "signature remove [--wait]"),
             "the line \"Synced with Trackhop\" at the end of the descriptions of the playlists Trackhop writes to: whether it is on, turn it on or off, take it off",
@@ -209,15 +212,19 @@ object Cli {
     )
 
     /** The switches with no value, and the options that take one (--name NAME or --name=NAME). */
-    private val FLAGS = setOf("artist-names-differ", "no-artist-names-differ", "no-same-album", "no-studio-only", "no-follows", "json", "wait", "all", "albums", "anyway", "dry-run", "research", "remove", "follows", "favorite", "unfavorite", "confirm-removals", "two-way", "one-way", "two-way-removals", "no-two-way-removals", "apply", "names", "upcoming", "encrypted", "replaces-device", "replace-sign-ins", "same-album", "any-album", "studio-only", "any-version", "keep-order", "no-keep-order", "everywhere", "copy-ratings", "no-copy-ratings", "copy-cover", "no-copy-cover", "copy-computed-ratings", "no-copy-computed-ratings", "retry-not-found", "preview", "yes", "explicit-only", "no-explicit-only") + CliParity.flags + CliUpdater.flags
-    private val VALUED = setOf("url", "token", "user", "name", "schedule", "every", "at", "days", "changes", "color", "format", "limit", "offset", "run", "secret", "events", "set", "lines", "pattern", "tag", "untag", "label", "sync", "service", "since", "out", "title", "description", "country", "currency", "playlists", "genre", "year", "rating", "most-played", "played-at-least", "added-months", "artist", "bpm", "way", "strictness", "explicit", "kind", "category", "missing-on", "save-as", "backup") + CliV2.valued + CliConn.valued + CliRadio.valued + CliParity.valued
+    private val FLAGS: Set<String> get() = BASE_FLAGS + CliCommunity.flags
+    private val BASE_FLAGS = setOf("artist-names-differ", "no-artist-names-differ", "no-same-album", "no-studio-only", "no-follows", "json", "wait", "all", "albums", "anyway", "dry-run", "research", "remove", "follows", "favorite", "unfavorite", "confirm-removals", "two-way", "one-way", "two-way-removals", "no-two-way-removals", "apply", "names", "upcoming", "encrypted", "replaces-device", "replace-sign-ins", "same-album", "any-album", "studio-only", "any-version", "keep-order", "no-keep-order", "everywhere", "copy-ratings", "no-copy-ratings", "copy-cover", "no-copy-cover", "copy-computed-ratings", "no-copy-computed-ratings", "retry-not-found", "preview", "yes", "explicit-only", "no-explicit-only") + CliParity.flags + CliUpdater.flags
+    private val VALUED = setOf("url", "token", "user", "name", "schedule", "every", "at", "days", "changes", "color", "format", "limit", "offset", "run", "secret", "events", "set", "lines", "pattern", "tag", "untag", "label", "sync", "service", "since", "out", "title", "description", "country", "currency", "playlists", "genre", "year", "rating", "most-played", "played-at-least", "added-months", "artist", "bpm", "way", "strictness", "explicit", "kind", "category", "missing-on", "save-as", "backup", "blocklist", "ai-filter") + CliV2.valued + CliConn.valued + CliRadio.valued + CliParity.valued
     val OPTIONS: List<String> get() = (FLAGS + VALUED).sorted().map { "--$it" }
 
     /** The options a command was given: switches and values (a value given twice is a list: --set). */
     class Opts(val flags: Set<String> = emptySet(), val values: Map<String, List<String>> = emptyMap()) {
-        fun has(flag: String) = flag in flags
-        fun value(key: String) = values[key]?.lastOrNull()
-        fun all(key: String) = values[key].orEmpty()
+        private val read = HashSet<String>()
+        fun has(flag: String) = flag in flags.also { read += flag }
+        fun value(key: String) = values[key].also { read += key }?.lastOrNull()
+        fun all(key: String) = values[key].also { read += key }.orEmpty()
+        /** The options given that nothing has asked for. */
+        fun unread(): List<String> = (flags + values.keys - read).sorted()
     }
 
     private val USAGE: String get() = buildString {
@@ -372,7 +379,7 @@ object Cli {
                 return 0
             }
             val api = connect(url, token, dir)
-            CliCommands(api, out, opts.has("json"), backupPassword(env)).run(command, params, opts)
+            CliCommands(api, out, opts.has("json"), backupPassword(env), err).run(command, params, opts)
         } catch (f: Failure) {
             err.println("trackhop: ${f.message}")
             f.code

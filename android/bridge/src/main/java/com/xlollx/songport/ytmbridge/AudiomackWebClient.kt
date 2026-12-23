@@ -144,7 +144,7 @@ class AudiomackWebClient(private val host: WebHost) {
         while (true) {
             try {
                 pace()
-                return http.newCall(req).execute().use { Answer(it.code, it.body?.string().orEmpty()) }
+                return http.newCall(if (again) req else req.once()).execute().use { Answer(it.code, it.body?.string().orEmpty()) }
             } catch (e: java.io.IOException) {
                 if (!again || attempt >= 1) throw BridgeException("Audiomack unreachable: ${NetWords.of(e)}", e)
                 Thread.sleep(retryWaitMs)
@@ -176,12 +176,20 @@ class AudiomackWebClient(private val host: WebHost) {
         return accountIn(me) ?: host.account() ?: "Audiomack"
     }
 
-    /** A listing of [path]/page/{n}, a page at a time until one comes back empty (or says nothing new). */
-    private fun <T> paged(path: String, parse: (JsonElement?) -> T?, key: (T) -> String): List<T> {
+    /**
+     * A listing of [path]/page/{n}, a page at a time until one comes back empty (or says nothing new).
+     * [whole]: a later page with no results in it is an error, not the end (a list whose missing end
+     * a sync would take for removals: the favourites).
+     */
+    private fun <T> paged(path: String, parse: (JsonElement?) -> T?, key: (T) -> String, whole: Boolean = false): List<T> {
         val out = LinkedHashMap<String, T>()
         var page = 1
         while (page <= MAX_PAGES) {
-            val items = get("$path/page/$page", listOf("limit" to "$PAGE")).let { it["results"].arr }.mapNotNull(parse)
+            val j = get("$path/page/$page", listOf("limit" to "$PAGE"))
+            // The end is a page with nothing in its results. A later page with no results at all is an
+            // answer about something else: taken for the end, what comes after it would look removed.
+            if (whole && page > 1 && (j as? JsonObject)?.containsKey("results") != true) throw BridgeException("Audiomack: page $page of $path has no results in it: try again in a while")
+            val items = j["results"].arr.mapNotNull(parse)
             val before = out.size
             items.forEach { out.putIfAbsent(key(it), it) }
             // An answer that ignores the page would repeat the first one for ever.
@@ -216,7 +224,7 @@ class AudiomackWebClient(private val host: WebHost) {
     }
 
     /** The liked songs: the favourites of the account's own page. */
-    fun liked(): List<TrackDto> = paged("/artist/${pathPart(slug())}/favorites", { parseSong(it) }, { it.id })
+    fun liked(): List<TrackDto> = paged("/artist/${pathPart(slug())}/favorites", { parseSong(it) }, { it.id }, whole = true)
 
     /** The catalogue's songs for [query] (the search also lists albums, playlists and artists: only songs are kept). */
     fun search(query: String, max: Int = 10): List<TrackDto> {

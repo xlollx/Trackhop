@@ -129,6 +129,79 @@ class CliCommandsTest {
         assertFalse(cli("show", "Road trip").out.contains("matching:"))
     }
 
+    /** Deleting takes the whole name or the id: a piece of a name says what to type and deletes nothing. */
+    @Test fun aPieceOfANameNeverDeletesASync() {
+        for (piece in listOf("road", "trip", "Road tri")) {
+            val no = cli("delete", piece)
+            assertEquals(no.toString(), 2, no.code)
+            assertTrue(no.err, no.err.contains("trackhop delete \"Road trip\"") && no.err.contains("j1"))
+            assertTrue(env.store.job("j1") != null)
+        }
+        val (url, key) = LocalKey.read(data)!!
+        val byAi = Mcp.run(Cli.Client(url, key), Mcp.callFor("delete_sync", Json.parseToJsonElement("""{"sync":"Road"}""").jsonObject))
+        assertTrue(byAi.toString(), !byAi.first && byAi.second.contains("Road trip") && env.store.job("j1") != null)
+        // Two that could be meant: refused as before, with both.
+        env.store.upsertJob(env.store.job("j1")!!.copy(id = "j2", name = "Road works"))
+        val both = cli("delete", "road")
+        assertTrue(both.toString(), both.code == 1 && both.err.contains("j1") && both.err.contains("j2"))
+        // What scripts write: the whole name (its case does not matter, nor quotes), the id; --yes says it is meant.
+        assertEquals(0, cli("delete", "road", "TRIP").code)
+        assertEquals(null, env.store.job("j1"))
+        assertEquals(0, cli("rm", "j2").code)
+        assertEquals(null, env.store.job("j2"))
+        env.store.upsertJob(SyncJob("j3", "Rock of the 90s", PlaylistRef(LocalFilesProvider.id, "Road trip", "Road trip"), PlaylistRef(LocalFilesProvider.id, null, "x")))
+        assertEquals(0, cli("delete", "rock", "--yes").code)
+        assertEquals(null, env.store.job("j3"))
+    }
+
+    /** What the API can change of a sync, the command line and an assistant can too, and an option is never dropped in silence. */
+    @Test fun theSameChangesFromTheCommandLineAndAnAssistant() {
+        val (url, key) = LocalKey.read(data)!!
+        fun ai(tool: String, args: String) = Mcp.run(Cli.Client(url, key), Mcp.callFor(tool, Json.parseToJsonElement(args).jsonObject)).also { assertTrue(it.toString(), it.first) }
+        fun job() = env.store.job("j1")!!
+        val renews = job().copy(mirrorRemovals = true, followsChanges = true)
+        env.store.upsertJob(renews)
+        assertEquals(0, cli("edit", "Road trip", "--no-follows").code)
+        assertFalse("--no-follows was dropped", job().followsChanges)
+        assertEquals(0, cli("edit", "Road trip", "--follows").code)
+        assertTrue(job().followsChanges)
+        ai("edit_sync", """{"sync":"Road trip","follows":false}""")
+        assertFalse("follows: false was dropped", job().followsChanges)
+        ai("edit_sync", """{"sync":"Road trip","follows":true}""")
+        assertTrue(job().followsChanges)
+        // Both together were taken as --follows.
+        assertEquals(0, cli("edit", "Road trip", "--follows", "--no-follows").code)
+        assertTrue(job().followsChanges)
+
+        // The rest of a sync's options: the same result from both.
+        env.store.upsertJob(renews)
+        cli("edit", "Road trip", "--strictness", "strict", "--explicit", "clean", "--explicit-only", "--same-album", "--studio-only", "--artist-names-differ",
+            "--keep-order", "--no-copy-cover", "--copy-ratings", "--copy-computed-ratings", "--blocklist", "never", "--ai-filter", "always").let { assertEquals(it.toString(), 0, it.code) }
+        val typed = job()
+        assertTrue(typed != renews)
+        env.store.upsertJob(renews)
+        ai("edit_sync", """{"sync":"Road trip","strictness":"strict","explicit":"clean","explicit_only":true,"same_album":true,"studio_only":true,"artist_names_differ":true,
+            "keep_order":true,"copy_cover":false,"copy_ratings":true,"copy_computed_ratings":true,"blocklist":"never","ai_filter":"always"}""")
+        assertEquals(typed, job())
+        ai("edit_sync", """{"sync":"Road trip","strictness":"normal","explicit":"either","explicit_only":false,"same_album":false,"studio_only":false,"artist_names_differ":false,
+            "keep_order":false,"copy_cover":true,"copy_ratings":false,"copy_computed_ratings":false,"blocklist":"follow","ai_filter":"follow"}""")
+        assertEquals(renews, job())
+        assertEquals(0, cli("schedules", "add", "Nightly", "--every", "1440", "--at", "03:00").code)
+        ai("edit_sync", """{"sync":"Road trip","use_schedule":"Nightly"}""")
+        val nightly = job()
+        assertTrue(nightly != renews)
+        assertEquals(0, cli("edit", "Road trip", "--use-schedule", "none").code)
+        assertEquals(0, cli("edit", "Road trip", "--use-schedule", "Nightly").code)
+        assertEquals(nightly, job())
+
+        // An option this command does not have: done as before, and said apart from the answer.
+        val said = cli("edit", "Road trip", "--name", "Road trip", "--most-played", "5", "--wait")
+        assertEquals(said.toString(), 0, said.code)
+        assertTrue(said.err, said.err.contains("--most-played, --wait"))
+        assertEquals("", cli("edit", "Road trip", "--name", "Road trip", "--json", "--wait").err)
+        assertEquals("", cli("edit", "Road trip", "--name", "Road trip", "--color", "blue").err)
+    }
+
     @Test fun aSyncIsMadeChangedMovedPreviewedAndDeleted() {
         val made = cli("new", "csv", "Road trip", "csv", "--name", "Copy", "--schedule", "daily", "--at", "08:00", "--changes", "mirror", "--color", "blue")
         assertEquals(made.toString(), 0, made.code)
@@ -180,6 +253,23 @@ class CliCommandsTest {
         assertTrue(off.second, off.first && off.second.contains("\"twoWay\": false"))
         val on = Mcp.run(api, Mcp.callFor("edit_sync", Json.parseToJsonElement("""{"sync":"Both","two_way":true,"two_way_removals":true}""").jsonObject))
         assertTrue(on.second, on.first && on.second.contains("\"twoWayRemovals\": true"))
+    }
+
+    @Test fun aSyncStoppedByTheDaysLimitIsToldToGoOnOrNot() {
+        val job = env.store.data.jobs.first()
+        val none = cli("continue", job.id, "off")
+        assertEquals(1, none.code); assertTrue(none.err, none.err.contains("nothing to continue"))
+        val now = System.currentTimeMillis()
+        env.store.addReport(com.xlollx.songport.model.SyncReport("r-limit", job.id, job.name, now - 1000, 10, sourceCount = 250, added = 100, searchInterrupted = true,
+            dailyStop = com.xlollx.songport.model.DailyStop("youtube", now + 3_600_000)))
+        assertTrue(cli("show", job.id).out.contains("continues by itself"))
+        val off = cli("continue", job.id, "off")
+        assertEquals(off.err, 0, off.code); assertTrue(off.out, off.out.contains("does not continue by itself"))
+        assertTrue(env.store.data.dailyResume[job.id]!!.off)
+        assertEquals(2, cli("continue", job.id, "maybe").code)
+        val api = Cli.connect(null, null) { data }
+        val on = Mcp.run(api, Mcp.callFor("set_sync_continues", Json.parseToJsonElement("""{"sync":"${job.id}","on":true}""").jsonObject))
+        assertTrue(on.second, on.first && !env.store.data.dailyResume[job.id]!!.off)
     }
 
     @Test fun aPairIsToggledAndDeletedAsOneFromTheCommandLine() {
@@ -399,10 +489,73 @@ class CliCommandsTest {
         assertTrue(shown.toString(), shown.out.contains("Not found:\n  1. One - Alpha") && shown.out.contains("To check:\n  1. Three - Gamma"))
         val json = Json.parseToJsonElement(cli("--json", "review", "Road trip").out).jsonObject
         assertEquals("a", json["notFound"]!!.jsonArray[0].jsonObject["id"]!!.jsonPrimitive.content)
-        assertTrue(cli("review", "Road trip", "ignore", "1").toString().contains("Ignored 1"))
-        assertTrue(cli("review", "Road trip", "keep", "all").out.contains("Kept 1"))
+        // A number goes with the list it was read from, and what was done names the song.
+        assertTrue(cli("review", "Road trip", "ignore", "1", "--list", code(shown.out)).out.contains("Ignored 1: not searched for again on this service.\n  One - Alpha"))
+        assertTrue(cli("review", "Road trip", "keep", "all").out.contains("Kept 1.\n  Three - Gamma"))
         assertTrue(cli("review", "Road trip").out.contains("Nothing to review"))
         assertEquals(2, cli("review", "Road trip", "keep", "7", "--run", "rv").code)
+    }
+
+    /** The code under a numbered list. */
+    private fun code(shown: String) = Regex("--list ([0-9a-f]{8})").find(shown)!!.groupValues[1]
+
+    private fun reviewOf(id: String, started: Long, vararg titles: String) = SyncReport(
+        id = id, jobId = "j1", jobName = "Road trip", startedEpoch = started, durationMs = 1,
+        reviewTracks = titles.map { t -> Track(id = "s$t", title = t, artists = listOf("Band")).let { MatchReview(it, it.copy(id = "t$t"), 0.7) } },
+    )
+
+    @Test fun aRowNumberNeverReachesAnotherSongOnceTheListChanged() {
+        env.store.addReport(reviewOf("r4", 1_780_000_000_000, "A", "B", "C", "D"))
+        fun left(run: String) = env.store.data.reports.first { it.id == run }.reviewTracks.map { it.source.title }
+        val first = code(cli("review", "Road trip").out)
+        assertEquals(0, cli("review", "Road trip", "keep", "2", "--list", first).code)
+        assertEquals(listOf("A", "C", "D"), left("r4"))
+        // Row 3 of that list was C, and would now be D: nothing is done.
+        val again = cli("review", "Road trip", "keep", "3", "--list", first)
+        assertEquals(again.toString(), 2, again.code)
+        assertTrue(again.err, again.err.contains("the list has changed"))
+        assertEquals(listOf("A", "C", "D"), left("r4"))
+        // A scheduled run between the list and the action.
+        val second = code(cli("review", "Road trip").out)
+        env.store.addReport(reviewOf("r5", 1_780_000_100_000, "X", "Y", "Z"))
+        assertEquals(2, cli("review", "Road trip", "keep", "1", "--list", second).code)
+        assertEquals(2, cli("review", "Road trip", "keep", "all", "--list", second).code)
+        assertEquals(listOf("X", "Y", "Z"), left("r5"))
+    }
+
+    /** As in 2.4.5, for the scripts that have it: a row of the list as it is now, for the command line and an assistant. */
+    @Test fun aRowNumberAloneIsARowOfTheListAsItIsNow() {
+        env.store.addReport(reviewOf("r4", 1_780_000_000_000, "A", "B", "C", "D", "E", "F"))
+        fun left() = env.store.data.reports.first { it.id == "r4" }.reviewTracks.map { it.source.title }
+        assertEquals(0, cli("review", "Road trip", "keep", "1").code)
+        assertEquals(0, cli("review", "Road trip", "keep", "1", "3").code)
+        assertEquals(listOf("C", "E", "F"), left())
+        assertEquals(0, cli("--json", "review", "Road trip", "keep", "2").code)
+        assertEquals(listOf("C", "F"), left())
+        val none = cli("review", "Road trip", "keep", "3")
+        assertEquals(none.toString(), 2, none.code)
+        assertTrue(none.err, none.err.contains("no row 3 in that list"))
+        val api = Cli.Client("http://127.0.0.1:${server.address.port}", LocalKey.read(data)!!.second)
+        fun mcp(track: String) = Mcp.run(api, Mcp.callFor("review_tracks", Json.parseToJsonElement("""{"sync":"Road trip","action":"keep","tracks":["$track"]}""").jsonObject))
+        assertTrue(mcp("2").first)
+        assertEquals(listOf("C"), left())
+        assertTrue(mcp("sC").first)
+        assertEquals(emptyList<String>(), left())
+    }
+
+    @Test fun aRowNumberAloneIsToldOfTheListsCodeOnTheErrorStreamOnly() {
+        env.store.addReport(reviewOf("r4", 1_780_000_000_000, "A", "B", "C", "D", "E"))
+        val bare = cli("review", "Road trip", "keep", "1")
+        assertEquals(bare.toString(), 0, bare.code)
+        assertTrue(bare.err, bare.err.contains("--list <code>") && bare.err.trim().lines().size == 1)
+        assertEquals("Kept 1.\n  Band - A\n", bare.out)
+        val json = cli("--json", "review", "Road trip", "keep", "1")
+        assertEquals("", json.err)
+        assertEquals("B", Json.parseToJsonElement(json.out).jsonObject["tracks"]!!.jsonArray.single().jsonObject["title"]!!.jsonPrimitive.content)
+        // With the code, by its id, or all of them: nothing to say.
+        assertEquals("", cli("review", "Road trip", "keep", "1", "--list", code(cli("review", "Road trip").out)).err)
+        assertEquals("", cli("review", "Road trip", "keep", "sD").err)
+        assertEquals("", cli("review", "Road trip", "keep", "all").err)
     }
 
     @Test fun aTrackIdThatIsANumberIsNotTakenForARow() {
@@ -417,8 +570,9 @@ class CliCommandsTest {
         )
         assertTrue(cli("review", "Road trip", "ignore", "2").toString().contains("Ignored 1"))
         assertEquals(setOf("2"), env.store.job("j1")!!.ignoredSourceIds.toSet())
-        // A number that is no id is still a row: the first one left.
-        assertTrue(cli("review", "Road trip", "ignore", "1").toString().contains("Ignored 1"))
+        assertEquals(2, cli("review", "Road trip", "ignore", "12345").code)
+        // With the list's code a number is a row: the first one left.
+        assertTrue(cli("review", "Road trip", "ignore", "1", "--list", code(cli("review", "Road trip").out)).toString().contains("Ignored 1"))
         assertEquals(setOf("2", "9"), env.store.job("j1")!!.ignoredSourceIds.toSet())
     }
 

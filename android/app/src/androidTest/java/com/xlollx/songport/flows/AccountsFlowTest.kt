@@ -23,6 +23,8 @@ import org.junit.runner.RunWith
 /** Accounts: add a (fake) service as a connector, sign in, rename it, remove it; removal refused while a sync uses it. */
 @RunWith(AndroidJUnit4::class)
 class AccountsFlowTest : FlowTest() {
+    override val drawnAsInTheApp = true
+
     override val connectedAtStart = listOf("spotify")
 
     @Test
@@ -33,7 +35,7 @@ class AccountsFlowTest : FlowTest() {
         // "+" -> the service grid -> Deezer: the first account of a service takes the service's name
         // and goes straight to the explanation of its sign-in, then the (fake) sign-in reports back.
         click(s(R.string.connector_add))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         pickService(s(R.string.services_group_streaming), "Deezer")
         waitText(s(R.string.connect_title, "Deezer"))
         assertFalse("no name asked for a first account", exists(s(R.string.connector_name_label)))
@@ -65,7 +67,7 @@ class AccountsFlowTest : FlowTest() {
     fun aServiceReachedTwoWaysOffersBothRoutes() {
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
         click(s(R.string.connector_add))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         pickService(s(R.string.services_group_streaming), "YouTube Music")
         // The family page: the quick route first, then the official one.
         waitText(s(R.string.connector_pick_hint))
@@ -83,7 +85,7 @@ class AccountsFlowTest : FlowTest() {
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
         waitText(s(R.string.connected_as, "alex"))
         click(s(R.string.connector_add))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
         // Spotify, connected, is on the "Recent" strip of the first step.
         clickInDialog("Spotify")
         // Spotify is already there: the new one is told apart by its name before anything else.

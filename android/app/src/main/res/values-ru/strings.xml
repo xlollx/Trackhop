@@ -138,7 +138,7 @@
     <string name="connected_as">Подключено как %1$s</string>
     <string name="not_connected">Не подключено</string>
     <string name="not_configured">Требуется настройка</string>
-    <string name="not_configured_hint">Trackhop поставляется без ключей сервисов. Создайте свой бесплатный ключ на странице сервиса для разработчиков: это занимает около двух минут, и приложение проведёт вас по шагам.</string>
+    <string name="not_configured_hint">Trackhop поставляется без ключей сервисов. Создайте свой бесплатный ключ на странице сервиса для разработчиков: это занимает несколько минут, и приложение проведёт вас по шагам.</string>
     <string name="setup_now">Настроить</string>
     <string name="connect">Подключить</string>
     <string name="disconnect">Отключить</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">С последнего запуска ничего не изменилось ни с одной стороны: пропущено.</string>
     <string name="review_share">Поделиться списком</string>
     <string name="note_search_interrupted">Проверено %1$d из %2$d треков, затем сервис потребовал более долгую паузу (%3$s). Это ограничение сервиса, а не ошибка Trackhop: найденное применено и запомнено. Запустите синхронизацию снова через несколько минут, чтобы продолжить с этого места.</string>
+    <string name="note_search_daily">Проверено %1$d из %2$d треков, затем закончился дневной лимит YouTube (его устанавливает Google, а не Trackhop). Найденное применено и запомнено. Поиск продолжится с этого места при первой синхронизации после %3$s, когда лимит обновится.</string>
+    <string name="yt_quota_used">%1$s: дневной лимит YouTube исчерпан (его устанавливает Google, а не Trackhop). Он обновится в %2$s: попробуйте снова после этого времени.</string>
     <string name="error_no_removals">%1$s не может удалять треки из плейлиста</string>
     <string name="log_notes_title">Примечания</string>
     <string name="editor_mirror_unsupported">%1$s может только добавлять треки: удаления будут пропущены.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL требует приложение, зарегистрированное на ваше имя. Это бесплатно.</string>
     <string name="setup_why_deezer">Deezer больше не позволяет создавать новые приложения разработчика. Если у вас уже есть такое, укажите здесь его Application ID: оно продолжает работать. Если нет, добавьте вместо этого коннектор Deezer (web): ему не нужно приложение. Страницу перенаправления https предоставляет проект.</string>
     <string name="setup_why_apple">Токен разработчика принадлежит вашему аккаунту Apple Developer и истекает не позднее чем через шесть месяцев.</string>
-    <string name="error_dev_mode_limit">%1$s допускает лишь несколько пользователей на приложение. Настройте собственные учётные данные: это бесплатно и занимает около двух минут.</string>
+    <string name="error_dev_mode_limit">%1$s допускает лишь несколько пользователей на приложение. Настройте собственные учётные данные: это бесплатно и занимает несколько минут.</string>
     <string name="error_network">телефон не смог связаться с сервисом (ошибка DNS). Проверьте подключение, VPN или частный DNS, а также разрешена ли Trackhop передача данных в фоне, затем попробуйте снова.</string>
     <string name="auth_timeout">нет ответа от браузера, время вышло</string>
 
@@ -391,6 +393,7 @@
     <string name="tools_make_run">Создать</string>
     <string name="tools_make_done">«%1$s» создан, треков: %2$d</string>
     <string name="tools_make_done_parts">Создано плейлистов: %1$d, треков: %2$d</string>
+    <string name="tools_make_partly">Создано плейлистов: %1$d из %2$d. «Продолжить» создаст остальные.</string>
     <string name="tools_make_failed">Не удалось добавить треков: %1$d</string>
     <string name="tools_make_cannot_create">%1$s не может создавать плейлисты отсюда.</string>
     <string name="tools_make_copy_suffix">%1$s (копия)</string>
@@ -733,8 +736,8 @@
     <string name="route_official">Официальный путь</string>
     <string name="route_note_web">Вы входите на собственной странице сервиса, как в браузере: Trackhop никогда не видит ваш пароль, а хранит только сессию, зашифрованную на этом телефоне. Ничего создавать не нужно. Неофициальный интерфейс: может перестать работать при изменении сайта.</string>
     <string name="route_note_web_only">Вы входите на собственной странице сервиса, как в браузере: Trackhop никогда не видит ваш пароль, только сессию, зашифрованную на этом телефоне. Официального API нет: может перестать работать при изменении сайта.</string>
-    <string name="route_note_api">Ваш собственный бесплатный ключ API, создаваемый на странице сервиса для разработчиков примерно за две минуты. Официально и стабильно.</string>
-    <string name="route_note_spotify_api">Ваш собственный бесплатный ключ API, создаваемый на developer.spotify.com примерно за две минуты. Официально и стабильно. Spotify позволяет создать его только аккаунтам с Premium (правило Spotify с февраля 2026 года): без Premium пункт «Web API» там остаётся неактивным.</string>
+    <string name="route_note_api">Ваш собственный бесплатный ключ API, создаваемый на странице сервиса для разработчиков за несколько минут. Официально и стабильно.</string>
+    <string name="route_note_spotify_api">Ваш собственный бесплатный ключ API, создаваемый на developer.spotify.com за несколько минут. Официально и стабильно. Spotify позволяет создать его только аккаунтам с Premium (правило Spotify с февраля 2026 года): без Premium пункт «Web API» там остаётся неактивным.</string>
     <string name="route_note_apple_api">Токен разработчика из аккаунта Apple Developer (платного). Официально.</string>
     <string name="route_note_youtube_api">Ваш собственный ключ Google Cloud (бесплатно, несколько минут). Официально, но дневная квота мала: большие синхронизации занимают дни.</string>
     <string name="route_note_api_readonly">Ваш собственный бесплатный ключ API. Только чтение: источник плейлистов и любимых треков.</string>
@@ -839,7 +842,7 @@
     <string name="onboarding_step3_title">3. Пусть работает</string>
     <string name="onboarding_step3_desc">Каждый час, день или неделю. Треки, которые не удалось сопоставить, выводятся списком, чтобы вы могли исправить их сами.</string>
     <string name="onboarding_security">Вы входите на собственной странице каждого сервиса. Trackhop хранит только зашифрованный отзываемый токен на этом телефоне, и у него нет собственного сервера.</string>
-    <string name="onboarding_credentials">Trackhop поставляется без собственных ключей сервисов. Если официальный способ сервиса требует ключ, вы создаёте бесплатный ключ на его странице для разработчиков, и приложение проведёт вас по шагам примерно за две минуты. Ваши данные затем передаются только между телефоном и сервисом.</string>
+    <string name="onboarding_credentials">Trackhop поставляется без собственных ключей сервисов. Если официальный способ сервиса требует ключ, вы создаёте бесплатный ключ на его странице для разработчиков, и приложение проведёт вас по шагам за несколько минут. Ваши данные затем передаются только между телефоном и сервисом.</string>
     <string name="onboarding_start">Начать</string>
     <string name="settings_show_onboarding">Показать введение снова</string>
     <string name="paste_list">Вставить список</string>
@@ -1062,11 +1065,15 @@
     <string name="notif_signin_again_text">Сеанс истёк. Нажмите, чтобы открыть «Аккаунты».</string>
     <plurals name="notif_unplayable_text">
         <item quantity="one">%1$d трек в ваших плейлистах больше не воспроизводится. Нажмите, чтобы заменить.</item>
+        <item quantity="few">%1$d трека в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
+        <item quantity="many">%1$d треков в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
         <item quantity="other">%1$d треков в ваших плейлистах больше не воспроизводятся. Нажмите, чтобы заменить.</item>
     </plurals>
     <string name="notif_wanted_title">На вашем сервере появились недостающие треки</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">На %2$s не хватает %1$d нового трека. Нажмите, чтобы посмотреть.</item>
+        <item quantity="few">На %2$s не хватает %1$d новых треков. Нажмите, чтобы посмотреть.</item>
+        <item quantity="many">На %2$s не хватает %1$d новых треков. Нажмите, чтобы посмотреть.</item>
         <item quantity="other">На %2$s не хватает новых треков: %1$d. Нажмите, чтобы посмотреть.</item>
     </plurals>
     <string name="tools_wanted_only_sync">Только: %1$s</string>
@@ -1341,8 +1348,8 @@
     <string name="settings_developer_summary">Журнал подключений, технический отчёт, запись трафика.</string>
     <string name="settings_new_look_summary">Карточки синхронизаций с цифрами и недавней историей.</string>
     <string name="settings_log_summary">Последние результаты синхронизаций и технические детали.</string>
-    <string name="first_sync_title">Сначала подключите свои сервисы</string>
-    <string name="first_sync_body">Синхронизация переносит плейлисты из одного сервиса в другой и поддерживает их актуальными. Начните с сервиса, где хранится ваша музыка.</string>
+    <string name="first_sync_title">Где ваша музыка?</string>
+    <string name="first_sync_body">Выберите, с чего начать. Остальные сервисы добавите потом.</string>
     <string name="first_sync_see_all">Все сервисы</string>
     <string name="first_sync_ready_title">Создать первую синхронизацию?</string>
     <string name="first_sync_ready_body">%1$s подключён. Выберите один из его плейлистов и куда его отправить.</string>
@@ -1834,6 +1841,12 @@
     <string name="discover_no_services">Сначала подключите музыкальный сервис в разделе Аккаунты.</string>
     <string name="discover_wrapped_intro">Trackhop читает, что вы слушали в подключённых сервисах, или ваши плейлисты прямо на телефоне и делает из этого карточку. Ничего не загружается.</string>
     <string name="discover_wrapped_empty">В ваших плейлистах не найдено треков.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">Не удалось прочитать %1$d плейлист: его треков здесь нет.</item>
+        <item quantity="few">Не удалось прочитать %1$d плейлиста: их треков здесь нет.</item>
+        <item quantity="many">Не удалось прочитать %1$d плейлистов: их треков здесь нет.</item>
+        <item quantity="other">Не удалось прочитать %1$d плейлиста: их треков здесь нет.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Мой %1$d на сегодня</string>
     <string name="discover_wrapped_age">Музыкальный возраст: %1$d</string>
     <string name="discover_wrapped_age_label">Музыкальный возраст</string>
@@ -4401,7 +4414,7 @@
     <string name="log_send_server_done">Журнал отправлен на ваш сервер.</string>
     <string name="log_send_server_failed">Не удалось отправить журнал: %1$s</string>
     <string name="log_send_server_auto">Отправлять журнал после неудачной синхронизации</string>
-    <string name="log_send_server_auto_desc">Если синхронизация не удалась, приложение отправит свой журнал (без токенов и адресов) и на ваш сервер Trackhop, который хранит его несколько дней.</string>
+    <string name="log_send_server_auto_desc">Если синхронизация не удалась, приложение отправит свой журнал (без токенов и адресов, которые оно распознаёт) и на ваш сервер Trackhop, который хранит его несколько дней.</string>
     <string name="wanted_folder_lost">Папка больше недоступна: она удалена или Trackhop потерял к ней доступ. Выберите её снова. Ваши синхронизации не затронуты.</string>
     <string name="wanted_folder_foreign">Не тронут, Trackhop его не создавал: %1$s. Переименуйте или удалите его, и он будет записан.</string>
     <string name="wanted_folder_failed">Не удалось сохранить список в папку: %1$s</string>
@@ -4738,14 +4751,20 @@
     <string name="web_lidarr_url_query">Нужен адрес самого Lidarr, без части с ? или # (базовый URL вроде /lidarr допустим).</string>
     <plurals name="web_lidarr_would_send">
         <item quantity="one">К отправке песен: %1$d</item>
+        <item quantity="few">К отправке песен: %1$d</item>
+        <item quantity="many">К отправке песен: %1$d</item>
         <item quantity="other">К отправке песен: %1$d</item>
     </plurals>
     <plurals name="web_lidarr_artists_added">
         <item quantity="one">Добавлено исполнителей: %1$d</item>
+        <item quantity="few">Добавлено исполнителей: %1$d</item>
+        <item quantity="many">Добавлено исполнителей: %1$d</item>
         <item quantity="other">Добавлено исполнителей: %1$d</item>
     </plurals>
     <plurals name="web_lidarr_monitored_searched">
         <item quantity="one">Отслеживается и ищется песен: %1$d</item>
+        <item quantity="few">Отслеживается и ищется песен: %1$d</item>
+        <item quantity="many">Отслеживается и ищется песен: %1$d</item>
         <item quantity="other">Отслеживается и ищется песен: %1$d</item>
     </plurals>
     <string name="web_lidarr_n_already">Уже отслеживается: %1$d</string>
@@ -4811,6 +4830,8 @@
     <string name="web_lidarr_running">Это уже выполняется: его страница находится в разделе «Инструменты», фоновые задачи.</string>
     <plurals name="web_lidarr_left_out">
         <item quantity="one">Пропущено песен, найденных только в плейлистах Spotify: %1$d.</item>
+        <item quantity="few">Пропущено песен, найденных только в плейлистах Spotify: %1$d.</item>
+        <item quantity="many">Пропущено песен, найденных только в плейлистах Spotify: %1$d.</item>
         <item quantity="other">Пропущено песен, найденных только в плейлистах Spotify: %1$d.</item>
     </plurals>
     <string name="web_lidarr_mb_failed">Не удалось выполнить поиск в MusicBrainz.</string>
@@ -5136,4 +5157,271 @@
     <string name="whats_new_24_split_body">Инструменты › Новый плейлист из… › Разделить: по плейлисту на исполнителя или альбом, выбранные треки или равные части, с предпросмотром до создания.</string>
     <string name="whats_new_24_chooser_title">Новый выбор сервиса</string>
     <string name="whats_new_24_chooser_body">Сначала тип сервиса, потом сам сервис. В синхронизации уже подключённый аккаунт используется, а не добавляется заново.</string>
+    <string name="plugins24_title">Веб-плагины</string>
+    <string name="plugins24_section_desc">Плейлисты, ссылки и поиск из источников в интернете. Trackhop никогда не запускает их код: он читает их ответы и спрашивает вас, что можно каждому.</string>
+    <string name="plugins24_open">Список плагинов</string>
+    <string name="plugins24_open_desc">Добавить, выключить или удалить веб-плагины</string>
+    <string name="plugins24_installed">Установленные</string>
+    <string name="plugins24_installed_badge">Установлен</string>
+    <string name="plugins24_manage">Что ему можно</string>
+    <string name="plugins24_catalog">Список плагинов Trackhop</string>
+    <string name="plugins24_catalog_empty">Список плагинов пока недоступен.</string>
+    <string name="plugins24_catalog_offline">Показан список, загруженный в прошлый раз.</string>
+    <string name="plugins24_refresh">Проверить новые плагины</string>
+    <string name="plugins24_add_address">Добавить по адресу</string>
+    <string name="plugins24_add_address_desc">Адрес плагина или его идентификатор.</string>
+    <string name="plugins24_address_hint">Адрес или идентификатор</string>
+    <string name="plugins24_add">Добавить</string>
+    <string name="plugins24_needs_newer">Нужен Trackhop %1$s или новее</string>
+    <string name="plugins24_consent_title">Разрешить %1$s?</string>
+    <string name="plugins24_consent_by">Автор: %1$s · версия %2$s</string>
+    <string name="plugins24_consent_from">Отвечает с %1$s</string>
+    <string name="plugins24_cap_playlists">Читать его плейлисты</string>
+    <string name="plugins24_cap_links">Открывать ссылки: %1$s (ему отправляются только они)</string>
+    <string name="plugins24_cap_search">Искать песни (ему отправляются название, исполнители, альбом, длительность и код ISRC песни)</string>
+    <string name="plugins24_cap_write">Создавать там плейлисты, добавлять и удалять песни</string>
+    <string name="plugins24_key_label">%1$s (хранится здесь в зашифрованном виде, отправляется только этому плагину)</string>
+    <string name="plugins24_key_help">Где его взять</string>
+    <string name="plugins24_server_desc">Этот плагин работает на вашем сервере: введите его адрес.</string>
+    <string name="plugins24_server_address">Адрес вашего сервера</string>
+    <string name="plugins24_continue">Продолжить</string>
+    <string name="plugins24_allow">Разрешить</string>
+    <string name="plugins24_done">Готово</string>
+    <string name="plugins24_remove">Удалить</string>
+    <string name="plugins24_remove_confirm">Нажмите «Удалить» ещё раз, чтобы удалить %1$s и всё, что он здесь хранит.</string>
+    <string name="plugins24_delisted">Исключён из списка плагинов: выключен</string>
+    <string name="plugins24_update_waiting">Вас ждёт обновление</string>
+    <string name="plugins24_update_pending">Версия %1$s меняет то, на что вы согласились.</string>
+    <string name="plugins24_approve">Принять обновление</string>
+    <string name="plugins24_paused">Приостановлен после повторных ошибок</string>
+    <string name="plugins24_err_install">Не добавлен: попробуйте ещё раз.</string>
+    <string name="plugins24_err_address">Это не адрес и не идентификатор плагина.</string>
+    <string name="plugins24_err_not_listed">Нет в списке плагинов Trackhop.</string>
+    <string name="plugins24_err_not_plugin">Этот адрес не отвечает как плагин Trackhop.</string>
+    <string name="plugins24_err_invalid">Описание этого плагина содержит ошибку: %1$s</string>
+    <string name="plugins24_err_platform">Этот плагин не для Android.</string>
+    <string name="plugins24_err_wrong_address">Этот плагин отвечает по другому адресу.</string>
+    <string name="plugins24_err_reserved">Плагины с именем org.trackhop берутся только из списка плагинов.</string>
+    <string name="plugins24_err_unreachable">Нет связи: %1$s</string>
+    <string name="plugins24_err_newer">Этому плагину нужен более новый Trackhop.</string>
+    <string name="plugins24_not_used">Нет в списке плагинов: выключен</string>
+    <string name="plugins24_change_address">Адрес: %1$s → %2$s</string>
+    <string name="plugins24_change_key">Как отправляется его ключ: %1$s → %2$s</string>
+    <string name="plugins24_change_links">Ему будут отправляться и эти ссылки: %1$s</string>
+    <string name="plugins24_change_key_again">Ключ, который вы дали, относится к прежнему адресу: при другом сервере он удаляется, и его нужно ввести заново.</string>
+    <string name="plugins24_key_missing">Нужен его ключ</string>
+    <string name="plugins24_key_save">Сохранить ключ</string>
+    <string name="plugins24_catalog_old">Этому списку больше 30 дней: что из него с тех пор исключили, здесь неизвестно.</string>
+    <string name="plugins24_err_taken">Здесь установлен плагин из списка с тем же идентификатором: сначала удалите его.</string>
+    <string name="plugins24_call_off">%1$s: плагин выключен или удалён. См. Настройки › Веб-плагины.</string>
+    <string name="plugins24_call_not_allowed">%1$s: плагину это не разрешено. См. Настройки › Веб-плагины.</string>
+    <string name="plugins24_call_key">%1$s: плагину снова нужен ключ. См. Настройки › Веб-плагины.</string>
+    <string name="plugins24_unconfirmed">Восстановлен из резервной копии: ждёт список плагинов</string>
+    <string name="plugins24_restored">Восстановлено веб-плагинов: %1$d. Добавленные по адресу или работающие на вашем сервере выключены: включите их в разделе Настройки › Веб-плагины.</string>
+    <string name="diag_read_first">Прочитайте перед публикацией. Trackhop убирает ключи, адреса и имена аккаунтов, которые распознаёт; названия плейлистов, песен и имена исполнителей остаются.</string>
+    <string name="error_playlist_cut">%1$s перестал отвечать, пока Trackhop заново записывал плейлист: сейчас в нём %2$d из %3$d треков. Остальные вернутся сами, когда Trackhop снова его прочитает: запустите синхронизацию ещё раз.</string>
+    <string name="first_group_key">С вашим бесплатным ключом</string>
+    <string name="first_group_key_note">Ключ создаётся один раз. Приложение подскажет как.</string>
+    <string name="first_group_ready">Работает сразу, без ключа</string>
+    <string name="first_note_premium">Нужен Spotify Premium</string>
+    <string name="first_note_daily">%1$d новых треков в день</string>
+    <string name="first_note_account">С вашим аккаунтом %1$s</string>
+    <string name="first_server_note">Navidrome, Jellyfin, Plex и другие</string>
+    <string name="first_file">Файл или вставленный список</string>
+    <string name="first_file_note">CSV, M3U или по одному треку в строке</string>
+    <string name="first_charts_note">Топ-100 каждой страны</string>
+    <string name="key_step_of">Шаг %1$d из %2$d</string>
+    <string name="key_next">Готово, дальше</string>
+    <string name="key_have_id">У меня уже есть Client ID</string>
+    <string name="key_come_back">Потом вернитесь сюда: приложение останется на этом шаге.</string>
+    <string name="key_id_wrong">Это не Client ID. Скопируйте только Client ID, целиком, без пробелов и веб-адреса.</string>
+    <string name="key_id_secret">Это Client secret. Сюда нужен Client ID: он на той же странице.</string>
+    <string name="key_no_browser">Нет браузера, который откроет эту страницу. Скопируйте её адрес:</string>
+    <string name="key_here_again">Вы остановились здесь. Когда закончите, нажмите «Готово, дальше».</string>
+    <string name="key_open_site">Открыть %1$s</string>
+    <string name="key_open_app">Открыть ваше приложение в %1$s</string>
+    <string name="key_premium_title">У вашего аккаунта Spotify есть Premium?</string>
+    <string name="key_premium_body">Spotify даёт ключ только тем, у кого есть Premium. Это правило Spotify, а не Trackhop.</string>
+    <string name="key_premium_yes">Да, у меня Premium</string>
+    <string name="key_no_title">Без Premium Spotify не даёт ключ</string>
+    <string name="key_no_body">Эта версия не может читать ваши плейлисты Spotify. Но вы можете:</string>
+    <string name="key_no_shared">Использовать ключ того, у кого есть Premium</string>
+    <string name="key_no_shared_note">Владелец Premium создаёт ключ и добавляет вас в список пользователей: до 5 человек.</string>
+    <string name="key_no_other">Подключить другой сервис</string>
+    <string name="key_no_other_note">YouTube Music или TIDAL, с вашим бесплатным ключом.</string>
+    <string name="key_no_local">Начать с сервера, файла или списка</string>
+    <string name="key_no_local_note">Работает сразу, без ключа.</string>
+    <string name="key_left_at">%1$s: вы на шаге %2$d из %3$d.</string>
+    <string name="key_left_shared">%1$s: вы ждёте ключ от того, у кого есть Premium.</string>
+    <string name="key_connect_other">Подключить другой сервис</string>
+    <string name="help_share_key_title">Поделиться ключом Spotify</string>
+    <string name="help_share_key_body">Необязательно: на странице Spotify, в вашем приложении, «User Management» позволяет добавить до 5 других аккаунтов Spotify (имя и e-mail), которые могут использовать ваш ключ, например членов семьи.</string>
+    <string-array name="key_shared_steps">
+        <item>Владелец Premium входит на developer.spotify.com со своим аккаунтом и создаёт приложение: с отметкой «Web API» и адресом ниже в «Redirect URIs».</item>
+        <item>В этом приложении, в «User Management», добавляет ваше имя и e-mail вашего аккаунта Spotify.</item>
+        <item>Присылает вам «Client ID» приложения. Вставьте его сюда, затем войдите со своим аккаунтом Spotify.</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Откройте страницу разработчиков Spotify</item>
+        <item>Создайте приложение</item>
+        <item>Вставьте этот адрес в Spotify</item>
+        <item>Отметьте «Web API» и сохраните</item>
+        <item>Скопируйте сюда Client ID</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>Войдите с аккаунтом Spotify, которым пользуетесь каждый день. Если попросят принять условия для разработчиков, примите их.</item>
+        <item>Нажмите «Create app». Название и описание на ваше усмотрение, например «Trackhop». «Website» оставьте пустым.</item>
+        <item>В «Redirect URIs» вставьте адрес, показанный ниже, и нажмите «Add». Без него вход не сможет вернуться в приложение.</item>
+        <item>В «Which API/SDKs are you planning to use?» отметьте «Web API», примите условия и нажмите «Save». Если «Web API» неактивен, у этого аккаунта нет Premium, и Spotify не даст ему ключ.</item>
+        <item>В Spotify откройте только что созданное приложение, нажмите «Settings» и скопируйте «Client ID». Client secret не нужен.</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Откройте страницу Google</item>
+        <item>Проверьте тип клиента</item>
+        <item>Включите API YouTube</item>
+        <item>Скачайте файл клиента</item>
+        <item>Перенесите ключ сюда</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>Войдите в Gmail, плейлисты YouTube которого будете синхронизировать. Лучше личный.</item>
+        <item>Оставьте проект, предложенный Google, или выберите свой, проверьте, что тип клиента — «Приложение для ПК», примите условия и нажмите «Продолжить».</item>
+        <item>Эта страница включает YouTube Data API v3 для того же проекта: проверьте название проекта вверху и нажмите «Включить».</item>
+        <item>Вернувшись на страницу клиента, нажмите «Скачать JSON». Если удобнее, скопируйте вместо этого идентификатор клиента и секрет.</item>
+        <item>Импортируйте скачанный файл или вставьте оба кода без пробелов. Затем войдите с тем же Gmail: только он может использовать этот ключ, для другого аккаунта Google создайте ещё один. Google показывает имя вашего проекта, а не Trackhop: это нормально.</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>Откройте страницу разработчиков TIDAL</item>
+        <item>Создайте приложение</item>
+        <item>Вставьте этот адрес в TIDAL</item>
+        <item>Отметьте разрешения</item>
+        <item>Скопируйте сюда Client ID</item>
+    </string-array>
+    <string name="notif_ask_why">Trackhop может сообщить, когда синхронизация по расписанию изменит плейлист или завершится ошибкой.</string>
+    <string name="note_not_removed_limited">На этот раз не удалено треков: %1$d (%2$s ограничил запросы): следующий запуск удалит остальное.</string>
+    <string name="resume_pill">Продолжится</string>
+    <string name="resume_line">Дневной лимит YouTube на сегодня исчерпан. Trackhop продолжит сам (после: %1$s), пока копия не будет готова.</string>
+    <string name="resume_stop">Не продолжать автоматически</string>
+    <string name="resume_off_line">Дневной лимит YouTube остановил копирование до его завершения.</string>
+    <string name="resume_on">Продолжать автоматически</string>
+    <string name="resume_preview">YouTube разрешает около 100 поисков в день. После этого запуска Trackhop будет сам продолжать каждый день, пока копия не будет готова.</string>
+    <string name="schedule_offer_body_resume">Копирование «%1$s» продолжится само, пока не завершится. После этого Trackhop сможет снова запускать его в фоне, чтобы новые песни появлялись без открытия приложения. Это можно изменить или остановить в любой момент.</string>
+    <string name="community_desc">Сообщите о проблеме без аккаунта: технический отчёт уходит разработчику, только когда вы его одобрите, а сначала вы его читаете.</string>
+    <string name="community_official">Официальный</string>
+    <string name="community_what">Что отправляется</string>
+    <string name="community_sheet_title">Добавить Trackhop Community?</string>
+    <string name="community_sheet_by">от Trackhop · веб-плагин, ничего не нужно устанавливать</string>
+    <string name="community_can">Что он может</string>
+    <string name="community_can_1">Получать отчёты, которые вы одобряете, по одному</string>
+    <string name="community_can_2">Показывать вам ответ разработчика</string>
+    <string name="community_cannot">Чего он не делает</string>
+    <string name="community_cannot_1">Ничего не отправляет сам</string>
+    <string name="community_cannot_2">Не уходит ничего, что вы не могли сначала прочитать</string>
+    <string name="community_cannot_3">Не спрашивает аккаунт, почту или номер</string>
+    <string name="community_sheet_where">Отчёты попадают в базу данных разработчика (на Supabase, в Европейском союзе) и удаляются в течение 30 дней.</string>
+    <string name="community_report">Сообщить о проблеме</string>
+    <string name="community_intro">Этот текст получит разработчик Trackhop: он прочитает его, чтобы решить проблему. Вы одобряете его каждый раз.</string>
+    <string name="community_hide_names">Скрыть названия плейлистов</string>
+    <string name="community_hide_names_desc">Вместо них будет «Sync 1», «Sync 2»…</string>
+    <string name="community_include_log">Добавить журнал</string>
+    <string name="community_include_log_desc">Последние 24 часа</string>
+    <string name="community_warning">Мы убрали то, что распознаём как пароли, входы, адреса почты и адреса ваших серверов. Может остаться другое: названия песен, имена плейлистов или людей, названия папок. Прочитайте перед отправкой.</string>
+    <string name="community_text_title">Текст, который уйдёт</string>
+    <string name="community_text_size">Строк: %1$d · %2$d КБ</string>
+    <string name="community_text_more">… ещё строк: %1$d, их не видно</string>
+    <string name="community_points">На что посмотреть: %1$d</string>
+    <string name="community_point_prev">Предыдущее место</string>
+    <string name="community_point_next">Следующее место</string>
+    <string name="community_read_all">Прочитать все строки: %1$d</string>
+    <string name="community_read_less">Свернуть</string>
+    <string name="community_copy">Копировать</string>
+    <string name="community_copied">Скопировано</string>
+    <string name="community_note_label">Что случилось? (необязательно)</string>
+    <string name="community_note_help">Мы не спрашиваем вашу почту: ответ вы прочитаете здесь, в Trackhop.</string>
+    <string name="community_send">Одобрить и отправить</string>
+    <string name="community_sending">Отправка…</string>
+    <string name="community_building">Готовим текст…</string>
+    <string name="community_sent_title">Отчёт отправлен</string>
+    <string name="community_your_code">Ваш код</string>
+    <string name="community_identical">Он дошёл точно таким, каким вы его прочитали.</string>
+    <string name="community_not_identical">То, что сохранила база данных, отличается от того, что вы прочитали: ниже это можно удалить.</string>
+    <string name="community_code_desc">Ответ разработчика появится в Trackhop Community, в разделе «Уже отправлено». Сам по себе код ничего о вас не говорит и никому не позволяет прочитать или удалить отчёт.</string>
+    <string name="community_expires">Удалится сам %1$s</string>
+    <string name="community_expires_desc">Вы можете удалить его раньше с этого устройства: он сразу исчезнет из нашей базы данных, копий мы не храним.</string>
+    <string name="community_delete_mine">Удалить мой отчёт</string>
+    <string name="community_delete_confirm">Удалить этот отчёт? Он сразу исчезнет из нашей базы данных вместе с ответом.</string>
+    <string name="community_deleted">Удалено из нашей базы данных.</string>
+    <string name="community_gone">Этого отчёта больше нет в нашей базе данных: его удалили или его срок закончился.</string>
+    <string name="community_delete_offline">Не удалено: это устройство не в сети. Попробуйте позже.</string>
+    <string name="community_delete_failed">Не удалено: база данных не отвечает. Попробуйте позже.</string>
+    <string name="community_see_report">Посмотреть отчёт</string>
+    <string name="community_unavailable">Прямая отправка сейчас недоступна</string>
+    <string name="community_unavailable_desc">База данных сообщества не отвечает. Ничего не отправлено. Вы можете сообщить как обычно:</string>
+    <string name="community_offline">Это устройство не в сети: ничего не отправлено. Попробуйте, когда оно подключится.</string>
+    <string name="community_busy">За короткое время пришло слишком много отчётов: ничего не отправлено. Попробуйте позже.</string>
+    <string name="community_refused">База данных отклонила этот текст: ничего не отправлено. Вы можете сообщить как обычно:</string>
+    <string name="community_unknown_outcome">Связь прервалась во время отправки: отчёт мог дойти. Найдите его: если он там, можно прочитать ответ или удалить его. Если отправить ещё раз, он может прийти дважды.</string>
+    <string name="community_text_expired">Этот текст подготовлен больше 15 минут назад или уже отправлен: прочитайте его снова перед отправкой.</string>
+    <string name="community_answer_title">Ответ разработчика</string>
+    <string name="community_answer_safety">Trackhop никогда не просит пароли и не просит установить что-то по ссылке. Здесь нечего нажимать, кроме кнопок Trackhop.</string>
+    <string name="community_answer_on">Ответ от %1$s</string>
+    <string name="community_sent_on">Отправлено %1$s · %2$d КБ · удалится %3$s</string>
+    <string name="community_answer_none">Ответа пока нет. Trackhop никогда не ищет его сам.</string>
+    <string name="community_answer_stale">Сейчас не удалось проверить ответ: это последний прочитанный.</string>
+    <string name="community_answer_reply">Ответить новым отчётом</string>
+    <string name="community_state_received">Получено</string>
+    <string name="community_state_looking">Мы это смотрим</string>
+    <string name="community_state_need_info">Нам нужно уточнение</string>
+    <string name="community_state_fixed">Исправлено в %1$s</string>
+    <string name="community_state_known">Известная проблема</string>
+    <string name="community_state_not_a_bug">Это не ошибка</string>
+    <string name="community_state_closed">Закрыто</string>
+    <string name="community_state_newer">Обновите Trackhop, чтобы прочитать ответ</string>
+    <string name="community_question_1">Это происходит и с выключенным Wi-Fi?</string>
+    <string name="community_question_2">Это происходит каждый раз или только иногда?</string>
+    <string name="community_question_3">Это началось после обновления Trackhop?</string>
+    <string name="community_question_4">Это происходит с одним плейлистом или со всеми?</string>
+    <string name="community_question_5">Вы недавно заново входили в этот сервис?</string>
+    <string name="community_question_6">Это всё ещё происходит в последней версии Trackhop?</string>
+    <string name="community_question_7">Можете отправить ещё один отчёт сразу после того, как это случится, с журналом?</string>
+    <string name="community_question_8">Чего вы ожидали и что увидели вместо этого?</string>
+    <string name="community_see_text">Посмотреть отправленный текст</string>
+    <string name="community_leaves">Что уходит, только когда вы одобрите</string>
+    <string name="community_leaves_1">Текст, который вы читаете перед отправкой, без изменений</string>
+    <string name="community_leaves_2">Ваша заметка, если вы её напишете</string>
+    <string name="community_leaves_3">Версия и канал приложения и день</string>
+    <string name="community_leaves_4">Отпечаток случайного ключа, созданного только для этого отчёта: он нужен лишь для удаления и чтения ответа</string>
+    <string name="community_leaves_5">Технические заголовки любого соединения, без сведений о вас</string>
+    <string name="community_leaves_6">Когда вы ищете отправленный отчёт или удаляете его: его код (если он известен) и ключ</string>
+    <string name="community_leaves_7">Вопрос к trackhop.org: работает ли сегодня база данных? Как любое соединение, он показывает ваш IP-адрес и больше ничего о вас</string>
+    <string name="community_never">Что никогда не уходит</string>
+    <string name="community_never_1">Аккаунты, пароли и входы в сервисы, которые Trackhop хранит или распознаёт</string>
+    <string name="community_never_2">Номер, по которому можно узнать это устройство</string>
+    <string name="community_never_3">Почта или другой способ связаться с вами, если только вы сами не напишете его в заметке</string>
+    <string name="community_never_4">Ничего само по себе, даже после сбоя</string>
+    <string name="community_where">Куда это попадает и кто читает</string>
+    <string name="community_where_1">В базу данных в Европейском союзе, на Supabase (компания из США, которая может обрабатывать данные и за пределами ЕС по стандартным договорным условиям).</string>
+    <string name="community_where_2">Читает разработчик Trackhop, один человек. Автоматическая программа (на серверах в США) каждую ночь читает отчёты, чтобы их посчитать, и не хранит их текст. Ни один ИИ-помощник текст не читает.</string>
+    <string name="community_how_long">Сколько это хранится</string>
+    <string name="community_how_long_1">Меньше 30 дней: дата указана на каждом отчёте. Если в этот день наша база данных остановлена, при следующем запуске.</string>
+    <string name="community_how_long_2">Когда вы удаляете отчёт, он сразу удаляется из нашей базы данных. Копий мы не храним. Резервные копии Supabase живут по своим срокам.</string>
+    <string name="community_ip">Ваш IP-адрес</string>
+    <string name="community_ip_1">Наши таблицы его не сохраняют, а от времени оставляют только день (и примерно два часа — сколько отчётов пришло за каждый час). Supabase видит его и хранит в своих технических журналах по своим правилам; нам показывает их один день. В этот день те, кто видит журналы (Supabase и разработчик), могут связать адрес и отчёт по времени и размеру.</string>
+    <string name="community_already_sent">Уже отправлено</string>
+    <string name="community_sent_none">Отчётов пока не отправляли.</string>
+    <string name="community_check">Проверьте сами</string>
+    <string name="community_check_text">Код, который собирает текст</string>
+    <string name="community_check_database">Что хранит база данных</string>
+    <string name="community_remove_sent">Удалить и уже отправленные отчёты: %1$d</string>
+    <string name="community_remove_keep">Если их оставить, они удалятся сами в свой срок, но их ключи исчезнут отсюда: никто не сможет удалить их раньше или прочитать ответ.</string>
+    <string name="community_remove_partial">Отчёты, которые сейчас не удалось удалить: %1$d. Плагин остаётся, чтобы вы могли попробовать снова.</string>
+    <string name="community_answer_check">Проверить ответ</string>
+    <string name="community_shared">Этим Trackhop пользуются несколько человек, и его журнал касается всех: отправить отчёт напрямую отсюда нельзя. Вы можете сообщить как обычно:</string>
+    <string name="plugins24_err_old_list">Этому списку плагинов больше 10 дней, поэтому из него ничего не добавляется. Обновите список и попробуйте снова.</string>
+    <string name="community_pending">Неизвестно, дошёл ли</string>
+    <string name="community_not_arrived">Не дошёл</string>
+    <string name="community_look">Найти</string>
+    <string name="community_not_there_yet">Сейчас его нет в нашей базе данных. Он ещё может прийти в ближайшие минуты: поищите снова через десять минут.</string>
+    <string name="community_never_arrived">Он не дошёл: в нашей базе данных ничего от него нет. Можно отправить его ещё раз.</string>
+    <string name="community_not_looked">Сейчас не удалось его поискать. Попробуйте позже.</string>
+    <string name="community_not_kept">Ничего не отправлено: ключ, которым можно удалить отчёт, не удалось сохранить на этом устройстве. Память заполнена?</string>
 </resources>

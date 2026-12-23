@@ -16,4 +16,32 @@
     <string name="setup_why_deezer">Deezer lässt keine neuen Entwickler-Apps mehr anlegen. Hast du schon eine, nutze hier ihre Application ID: Sie funktioniert weiter. Sonst funktioniert die Option Deezer (plugin) ohne App, über ein Connector-Plugin, das du bereits hast. Die https-Weiterleitungsseite stellt das Projekt bereit.</string>
     <string name="backup_full_web_missing">Die Web-Anmeldungen sind nicht enthalten: Das installierte Connector-Plugin hat sie nicht herausgegeben (es ist zu alt oder nicht das offizielle). Aktualisiere es und speichere erneut.</string>
     <string name="backup_full_web_failed">Die Web-Anmeldungen konnten nicht zurückgespielt werden (das Connector-Plugin fehlt oder ist zu alt): Melde dich bei diesen Diensten erneut an.</string>
+    <string name="spotify_premium_required">Spotify hat die Anfrage abgelehnt: Das Konto, das den Schlüssel erstellt hat, hat kein aktives Premium, und seit Februar 2026 schaltet Spotify eine Entwickler-App ohne Premium ab (nach einem Abo-Wechsel kann es einige Stunden dauern). Es geht auch mit einem Schlüssel, den ein Premium-Konto erstellt hat, das dich unter seinen Nutzern führt.</string>
+    <string name="empty_syncs_body">Verbinde einen Musikdienst und erstelle dann deinen ersten Sync.</string>
+    <string-array name="setup_steps_apple">
+        <item>Apple Music erfordert eine kostenpflichtige Mitgliedschaft im Apple Developer Program (99 $ pro Jahr) und ein Apple Music-Abo. Ohne sie exportiere die Playlist an einem Computer als Datei und importiere sie unter Werkzeuge › Datei-Playlists.</item>
+        <item>Erstelle unter \"Certificates, Identifiers &amp; Profiles\", \"Identifiers\", eine Media ID mit aktiviertem MusicKit.</item>
+        <item>Erstelle unter \"Keys\" einen Schlüssel mit aktivierten \"Media Services (MusicKit)\" und lade die .p8-Datei herunter (sie kann nur einmal heruntergeladen werden). Notiere die daneben angezeigte Key ID und deine Team ID (oben rechts auf der Kontoseite).</item>
+        <item>Erzeuge aus dem .p8-Schlüssel den ES256 Developer token (JWT): Die README des Projekts enthält ein fertiges Skript. Füge den Token hier ein.</item>
+        <item>Der Token läuft nach spätestens sechs Monaten ab: Wenn die Anmeldung nicht mehr funktioniert, erzeuge einen neuen und füge ihn erneut ein.</item>
+    </string-array>
+    <string name="provider_note_files">Lokale Dateien: Importiere eine aus einem beliebigen Dienst exportierte Playlist (CSV, M3U, Apple Music/iTunes-XML, JSON oder eine einfache Liste) und synchronisiere sie überallhin.</string>
+    <string name="plugins24_note_badge">Bitte beachten</string>
+    <string name="plugins24_unchecked">Trackhop hat nicht geprüft, was es über sich sagt.</string>
+    <string name="onboarding_plugins_title">Web-Plugins</string>
+    <string name="onboarding_plugins_text">Playlists, Links und Suche aus Quellen im Web. Jedes fragt, bevor es etwas tut.</string>
+    <string name="soundcloud_label">SoundCloud (öffentliche Links)</string>
+    <string name="netease_label">NetEase Cloud Music (öffentliche Links)</string>
+    <string name="qqmusic_label">QQ Music (öffentliche Links)</string>
+    <string name="anghami_label">Anghami (öffentliche Links)</string>
+    <string name="jiosaavn_label">JioSaavn (öffentliche Links)</string>
+    <string name="gaana_label">Gaana (öffentliche Links)</string>
+    <string name="tunefind_label">Tunefind (Songs aus Serien, Filmen und Spielen)</string>
+    <string name="concerts_on_vivaticket">Tickets bei Vivaticket</string>
+    <string name="concerts_on_ticketone">Tickets bei TicketOne</string>
+    <string name="concerts_on_spotify">Tickets über Spotify</string>
+    <string name="concerts_sources_unofficial">Die Vivaticket-Termine werden von der Website gelesen: Das kann jederzeit aufhören zu funktionieren.</string>
+    <string name="concerts_sources_ticketone">Die TicketOne-Termine werden von der Website gelesen, unsichtbar auf diesem Handy geöffnet: Das kann jederzeit aufhören zu funktionieren.</string>
+    <string name="concerts_sources_spotify">Die Spotify-Termine werden mit deiner Spotify-Anmeldung in Trackhop von den Künstlerseiten gelesen: Das kann jederzeit aufhören zu funktionieren.</string>
+    <string name="howto_alexa_body">Alexa hat keinen YouTube-Music-Skill, und YouTube Music bietet Alexa keinen Zugang: Das liegt bei den beiden Firmen, Trackhop kann es nicht ändern. Das funktioniert stattdessen.\n# Am besten: dieselbe Playlist bei einem Dienst, den Alexa abspielt\n• Alexa spielt Spotify, Amazon Music und in manchen Ländern Apple Music und Deezer. Das Land deines Echos entscheidet: Die Alexa-App listet sie unter Einstellungen › Musik &amp; Podcasts.\n• In Trackhop: Syncs › Neue Sync › Auf Alexa hören. Wähle die Playlist (oder deine Lieblingssongs), den Dienst und einen leicht sprechbaren Namen. Zuerst gibt es eine Vorschau.\n• Verbinde den Dienst in der Alexa-App einmal und mache ihn bei Bedarf zum Standard-Musikdienst.\n• Dann sag: „Alexa, spiele die Playlist &lt;Name&gt; auf Spotify.“\n# Ohne anderen Dienst: Bluetooth\n• Sag „Alexa, Bluetooth koppeln“ und wähle das Echo in der Bluetooth-Liste des Handys. Danach: „Alexa, verbinde mein Handy“.\n• Spiele in der YouTube-Music-App ab: Das Handy ist der Player, das Echo der Lautsprecher. Alexa kann meist nur die Lautstärke ändern; was spielt, bestimmst du am Handy.\n• Wenn du magst, kann eine Alexa-Routine das Koppeln starten oder die Lautstärke setzen.\n# Besser nicht\nTools, die Audio von YouTube herunterladen oder extrahieren, und Alexa-Skills, die für YouTube nach deinem Google-Login fragen, verstoßen gegen die Regeln von YouTube und können dein Konto gefährden. Trackhop nutzt sie nicht.</string>
 </resources>

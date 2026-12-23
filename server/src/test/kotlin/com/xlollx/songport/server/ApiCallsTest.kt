@@ -978,6 +978,27 @@ class ApiCallsTest {
         }
     }
 
+    /** On a shared server the second address of someone who is not the admin follows the rule of the first: never the server's own. */
+    @Test fun aSecondAddressIsNeverTheServersOwnForWhoIsNotTheAdmin() {
+        env.tokens.set("subsonic", com.xlollx.songport.data.Tokens(accessToken = "pw", userName = "me", extra = mapOf("url" to "http://192.168.1.9:4533")))
+        val shared = Web(env, Runner(env), Auth(env), "sekret", "test", sharedRoot = data.parentFile).start(0)
+        val own = base
+        try {
+            base = "http://127.0.0.1:${shared.address.port}"
+            for (away in listOf("http://127.0.0.1:9/", "http://169.254.169.254/", "localhost:9"))
+                assertEquals(away, 403, call("PUT", "services/subsonic/address", """{"away": "$away"}""").code)
+            assertEquals("null", call("GET", "services/subsonic").obj["awayAddress"].toString())
+            assertEquals(200, call("PUT", "services/subsonic/address", """{"away": "http://192.168.1.10:4533"}""").code)
+            // The admin, and a server of one person, as before.
+            base = own
+            assertEquals(200, call("PUT", "services/subsonic/address", """{"away": "http://127.0.0.1:9"}""").code)
+        } finally {
+            base = own
+            shared.stop(0)
+            com.xlollx.songport.net.ServerAddresses.reset()
+        }
+    }
+
     /** #135: a personal server's extra headers through the API: the answer names them, never shows their values. */
     @Test fun extraHeadersThroughTheApi() {
         try {

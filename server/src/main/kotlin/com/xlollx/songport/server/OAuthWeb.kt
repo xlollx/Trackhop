@@ -151,7 +151,7 @@ internal fun Web.oauthAuthorize(r: Web.Req) {
         ex.responseHeaders.set("Retry-After", "60")
         return send(ex, 429, signInPage("Wait a moment", """<div class="card err">Too many sign-ins from here: wait a minute and try again.</div>"""))
     }
-    fun refuse(code: Int, message: String) = send(ex, code, signInPage("Can't connect the assistant", """<div class="card err">$message</div><p class="muted"><a href="${OAuth.GUIDE}">How assistants connect to Trackhop</a></p>"""))
+    fun refuse(code: Int, message: String, back: String = "") = send(ex, code, signInPage("Can't connect the assistant", """<div class="card err">$message</div>$back<p class="muted"><a href="${OAuth.GUIDE}">How assistants connect to Trackhop</a></p>"""))
     if (!oauth.allowed) return refuse(403, "Signing in with OAuth is turned off on this server (<code>SONGPORT_OAUTH=false</code>).")
     val waiting = r.path.getOrNull(1) == "wait"
     if (waiting) {
@@ -178,10 +178,11 @@ internal fun Web.oauthAuthorize(r: Web.Req) {
     }
     when (val c = oauth.check(r.query)) {
         is OAuth.Check.Page -> return refuse(400, h(c.message))
-        is OAuth.Check.Back -> return redirect(ex, c.url, 302)
+        is OAuth.Check.Back -> return refuse(400, "The assistant's request is not one Trackhop can answer: ${h(c.message)}",
+            """<p><a href="${h(c.url)}" rel="noreferrer">Back to ${h(OAuth.hostOf(c.url))}</a>, if that is the assistant you were setting up.</p>""")
         is OAuth.Check.Ok -> {
             if (blocked != null) return refuse(403, blocked)
-            val p = oauth.hold(c, signedInName)
+            val p = oauth.hold(c, signedInName, ClientAddress.of(ex))
             if (oauth.desktop && !ownerHere(r)) return send(ex, 200, signInPage("Allow it on your computer", waitingBody(p)))
             send(ex, 200, signInPage("Connect ${p.client.name}?", consentBody(p)))
         }
@@ -210,7 +211,7 @@ ${scopeChooser(p.requested)}
 /** Desktop, at the public address: the person answers in Trackhop's own window; this page waits for it. */
 private fun Web.waitingBody(p: OAuth.Pending): String = """$OAUTH_PREVIEW<div class="card consent">
 ${whatItCan(p)}
-<p>To allow it, open <b>Trackhop on your computer</b> (its window, or the tray's Open Trackhop), go to <b>Tools › API</b> and answer the request with this code:</p>
+<p>To allow it, open <b>Trackhop on your computer</b> (its window, or the tray's Open Trackhop), go to <b>Tools › API</b> and type this code there:</p>
 <p style="font-size:28px;font-weight:700;letter-spacing:.08em;margin:8px 0">${h(p.shortCode)}</p>
 <p class="muted">This page goes on by itself once you answer there. The request ends in ten minutes.</p>
 <p><a class="button secondary" href="/oauth/wait?req=${h(p.id)}">Check again</a></p>
@@ -218,7 +219,7 @@ ${whatItCan(p)}
 
 // ------------------------------------------------------------------ Tools › API
 
-/** The card on Tools › API: the switch, the address, Desktop's public address and waiting requests, the connected assistants. */
+/** The card on Tools › API: the switch, the address, Desktop's public address and the request whose code was typed, the connected assistants. */
 internal fun Web.oauthCard(r: Web.Req): String {
     val b = StringBuilder("""$SCOPE_STYLE<div class="card" id="assistants"><h3>AI assistants (OAuth) <span class="badge">preview</span></h3><p class="muted">$OAUTH_PREVIEW_TEXT</p>""")
     b.append("""<p>Assistants that run in the cloud (Claude, ChatGPT, Grok, Muse…) connect with this address and sign in here, with no token to copy: <code>${h(oauth.resource())}</code> · <a href="${OAuth.GUIDE}">How</a></p>""")
@@ -227,6 +228,7 @@ internal fun Web.oauthCard(r: Web.Req): String {
         return b.toString()
     }
     oauth.addressProblem()?.let { b.append("""<p class="warn">${h(it)}</p>""") }
+    oauth.rootPaths().takeIf { it.isNotEmpty() }?.let { b.append("""<p class="muted">Trackhop is under a sub-path here: some assistants look for the sign-in at the root of the address. If one cannot connect, have your reverse proxy send these to Trackhop too, as they are: ${it.joinToString(" and ") { p -> "<code>${h(p)}</code>" }}.</p>""") }
     if (!Api.enabled(env)) b.append("""<p class="muted">Make a token above first: assistants sign in only while the API is on.</p>""")
     b.append("""<form method="post" action="/tools/api" class="inline"><input type="hidden" name="action" value="oauth-switch">
 <label class="check"><input type="checkbox" name="on" value="1"${if (oauth.switchedOn()) " checked" else ""}> Let AI assistants sign in (OAuth) <span class="badge">preview</span></label> <button class="secondary">Save</button></form>""")
@@ -236,16 +238,21 @@ internal fun Web.oauthCard(r: Web.Req): String {
 <input type="text" id="public-url" name="url" value="${h(oauth.publicUrl())}" placeholder="https://trackhop.your-tailnet.ts.net">
 <p class="muted">Point it at <code>http://127.0.0.1:${r.ex.localAddress.port}</code>. At that address only the assistants' sign-in and <code>/mcp</code> answer; the rest of Trackhop stays on this computer.</p>
 <p><button class="secondary">Save</button></p></form>""")
-        val waiting = oauth.waiting()
-        if (waiting.isNotEmpty()) {
-            b.append("<h3>Waiting for you</h3>")
-            waiting.forEach { p ->
-                b.append("""<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="oauth-window"><input type="hidden" name="req" value="${h(p.id)}">
-<p><b>${h(p.client.name)}</b> wants to use Trackhop. Code <b>${h(p.shortCode)}</b> · goes back to <code>${h(OAuth.hostOf(p.redirect))}</code></p>
-${scopeChooser(p.requested, idPrefix = "w" + p.shortCode)}
+        // Never a list: anyone who reaches the public address can ask, under any name. Only the request
+        // whose code the person has in front of them is shown, and only that one can be answered.
+        val typed = r.query["code"]?.trim().orEmpty()
+        val asked = oauth.waitingFor(typed)
+        b.append("""<h3>An assistant shows you a code?</h3><form method="get" action="/tools/api#assistants">
+<label for="oauth-code">The code on the page where you are connecting it</label>
+<input type="text" id="oauth-code" name="code" value="${h(typed)}" placeholder="ABC-123" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+<p><button class="secondary">Continue</button></p></form>""")
+        if (asked != null) {
+            b.append("""<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="oauth-window"><input type="hidden" name="code" value="${h(asked.shortCode)}">
+<p><b>${h(asked.client.name)}</b> wants to use Trackhop. Code <b>${h(asked.shortCode)}</b> · goes back to <code>${h(OAuth.hostOf(asked.redirect))}</code></p>
+<p class="muted">The name is the one it gave itself. If the address is not the assistant's you are connecting, cancel.</p>
+${scopeChooser(asked.requested, idPrefix = "w")}
 <div class="actions"><button name="answer" value="allow">Allow</button> <button name="answer" value="deny" class="secondary">Cancel</button></div></form>""")
-            }
-        }
+        } else if (typed.isNotEmpty()) b.append("""<p class="warn">No request with that code: check it on the assistant's page. A request ends after ten minutes.</p>""")
     }
     val grants = oauth.list()
     b.append("""<h3>Connected assistants <span class="badge">preview</span></h3>""")
@@ -276,7 +283,7 @@ internal fun Web.oauthAction(r: Web.Req): String? {
         }
         "oauth-window" -> {
             if (!ownerHere(r)) return back(err = LocalOwner.NEEDED)
-            if (!oauth.answerInWindow(r.form["req"], r.form["answer"] == "allow", chosenScopes(r.form, r.rawForm))) back(err = "That request expired or was already answered.")
+            if (!oauth.answerInWindow(r.form["code"], r.form["answer"] == "allow", chosenScopes(r.form, r.rawForm))) back(err = "That request expired or was already answered.")
             else back(ok = if (r.form["answer"] == "allow") "Allowed: the assistant's page goes on by itself." else "Cancelled.")
         }
         "oauth-revoke" -> if (oauth.revoke(r.form["grant"].orEmpty())) back(ok = "Access taken back.") else back(err = "No such assistant.")

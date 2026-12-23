@@ -32,10 +32,18 @@ object FakeWorld {
     val missing = ConcurrentHashMap<String, Set<String>>()
     /** While set, reading a playlist's tracks waits for it (suspended, no thread held): syncs stay running until the test lets them go. */
     @Volatile var hold: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+    /** Searches YouTube's official API still answers today; after them it refuses until its day renews, as the real one does. */
+    @Volatile var youtubeSearches = Int.MAX_VALUE
     /** Spotify's saved albums (a list with id ALBUMS_ID in [playlists]): only the tests that turn it on see them. */
     @Volatile var savedAlbums = false
     /** Liked songs on Spotify and YouTube Music (a list with id LIKED_ID in [playlists]): only the tests that call [useLikes] see them. */
     @Volatile var likes = false
+
+    /** The playlist Deezer keeps for the likes among the user's own, as Amazon Music does; null: none. */
+    var likesList: String? = null
+
+    /** Deezer lets no app take tracks out, as Apple Music's official API. */
+    var keepsTracks = false
 
     /** Spotify's and YouTube Music's Liked songs, read and written; YouTube Music's, as the real one, does not list every like. */
     fun useLikes() {
@@ -67,7 +75,7 @@ object FakeWorld {
 
     fun reset() {
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); coversSet.clear()
-        hold?.complete(Unit); hold = null; savedAlbums = false; likes = false
+        hold?.complete(Unit); hold = null; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
         playlists["spotify"] = mutableListOf(
             FakePlaylist(SPOTIFY_ROAD, "Road Trip", songs("spotify", 0 until 8)),
             FakePlaylist(SPOTIFY_CHILL, "Chill Evening", songs("spotify", 8 until 13)),
@@ -154,6 +162,9 @@ class FakeProvider(
     private val covers: Boolean = false,
 ) : MusicProvider, com.xlollx.songport.providers.PlayCounts {
     override val supportsPodcasts: Boolean get() = podcasts
+    override val canRemoveTracks: Boolean get() = !(FakeWorld.keepsTracks && serviceId == "deezer")
+    override fun isLikes(playlistId: String?): Boolean =
+        super.isLikes(playlistId) || playlistId != null && serviceId == "deezer" && playlistId == FakeWorld.likesList
     override val supportsAlbums: Boolean get() = FakeWorld.savedAlbums && serviceId == "spotify"
     override val supportsLikedSongs: Boolean get() = FakeWorld.likes && (serviceId == "spotify" || serviceId == "ytm")
     override val supportsLikedTarget: Boolean get() = supportsLikedSongs
@@ -169,7 +180,7 @@ class FakeProvider(
 
     /** A personal server's play counts (Jellyfin's, for the Wrapped and the poster from 1.18): none counted yet. */
     override suspend fun playlistPlays(ctx: Env, playlistId: String): List<com.xlollx.songport.sync.Listening.Play> = emptyList()
-    override suspend fun topPlays(ctx: Env, n: Int): List<com.xlollx.songport.sync.Listening.Play> = emptyList()
+    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit) = com.xlollx.songport.sync.Listening.Counted(emptyList(), all = true)
 
     override val familyName: String get() = displayName
     override val requiresAuth: Boolean get() = !linkOnly
@@ -221,6 +232,10 @@ class FakeProvider(
     override suspend fun track(ctx: Env, trackId: String): Track? = catalogue().firstOrNull { it.id == trackId }
 
     override suspend fun search(ctx: Env, track: Track): List<Track> {
+        if (serviceId == "youtube" && synchronized(FakeWorld) { FakeWorld.youtubeSearches-- } <= 0) {
+            val renews = com.xlollx.songport.sync.QuotaMeter.renewsAt()
+            throw ProviderException(ctx.text("yt_quota_used", displayName, renews), com.xlollx.songport.model.DailyLimit(renews), 403)
+        }
         val wanted = Matcher.normalizeTitle(track.title)
         return catalogue().filter { Matcher.normalizeTitle(it.title) == wanted }
     }

@@ -84,7 +84,7 @@ abstract class FlowTest {
     fun baseSetUp() {
         // The tests' services are fakes: whatever the emulator's network says, the app is online here
         // (OfflineFlowTest turns it off on purpose).
-        com.xlollx.songport.net.Connectivity.simulate(true)
+        internet(true)
         com.xlollx.songport.auth.AuthEvents.consume()
         // The guided tour lives in the process: none left running from the test before.
         com.xlollx.songport.ui.Tour.step.value = null
@@ -101,6 +101,8 @@ abstract class FlowTest {
         com.xlollx.songport.ai.AiClient.clear(app)
         // The poster's choices (QR, layout, art) start from their defaults in every test.
         app.getSharedPreferences("poster", Context.MODE_PRIVATE).edit().clear().commit()
+        // A key begun in the test before and never saved.
+        com.xlollx.songport.ui.KeyProgressStore.of(app).let { kept -> kept.state.value.keys.toList().forEach(kept::clear) }
         store.update { StoreData(settings = baseSettings()) }
         store.flush()
     }
@@ -118,6 +120,13 @@ abstract class FlowTest {
         preview2 = preview2,
     )
 
+    /**
+     * Turns the app's internet on or off, on the main thread. The Compose rule resumes what collects the
+     * state on the thread that changes it: from the test's own thread, now and then, a line on screen
+     * missed the change. In the app the collectors always run on the main thread.
+     */
+    protected fun internet(on: Boolean) = instr.runOnMainSync { com.xlollx.songport.net.Connectivity.simulate(on) }
+
     // ------------------------------------------------------------------ the activity
 
     protected fun mainIntent(): Intent = Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -126,8 +135,17 @@ abstract class FlowTest {
 
     protected fun shareIntent(text: String): Intent = mainIntent().setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
 
+    /**
+     * [launch] draws the screen as in the app ([launchAsInTheApp]): on in the flows that open "Which service?",
+     * whose services are read off the main thread ("Search 0 services" stayed on screen once). Not for a flow
+     * that drags or holds a finger down: those gestures count on the Compose rule's own clock.
+     */
+    protected open val drawnAsInTheApp: Boolean = false
+
     /** Starts [intent] and waits for a new MainActivity to be resumed and drawn. */
-    protected fun launch(intent: Intent = mainIntent()): MainActivity {
+    protected fun launch(intent: Intent = mainIntent()): MainActivity = if (drawnAsInTheApp) launchAsInTheApp(intent) else launchNow(intent)
+
+    private fun launchNow(intent: Intent): MainActivity {
         store.updateSettings { it.copy(appOpens = 0) }
         val before = resumed()
         val t0 = System.currentTimeMillis()
@@ -138,6 +156,16 @@ abstract class FlowTest {
         log("launch ${intent.action}: resumed after ${t1 - t0} ms, idle after ${System.currentTimeMillis() - t1} ms; on screen: ${screenTexts().take(40)}")
         return a
     }
+
+    /**
+     * [launch], with the screen drawn as in the app: what collects the state runs on the main thread, whoever
+     * changed it. The Compose rule's own way resumes it on the thread that made the change (a sync's worker, the
+     * test), and now and then the screen missed one until the next (4 of 432 made off the main thread, none of
+     * 216 on it; drawn as in the app, none of 648): for the tests of what appears while a screen is open.
+     */
+    @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
+    protected fun launchAsInTheApp(intent: Intent): MainActivity =
+        androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { launchNow(intent) }
 
     protected fun waitForNewMain(before: Activity?, ms: Long = 30_000): MainActivity {
         val end = System.currentTimeMillis() + ms
@@ -305,7 +333,7 @@ abstract class FlowTest {
     /**
      * "New sync", for a classic sync: the button, then (from 2.1.1, where a multi sync can be made:
      * two services to write to) "Classic sync" in the sheet that asks which kind. Where the sheet is
-     * not shown (one service, none, the tour) the button alone opened what it opens.
+     * not shown (no sync yet, one service, none, the tour) the button alone opened what it opens.
      */
     protected fun newSync() {
         click(s(com.xlollx.songport.R.string.new_sync))
@@ -315,6 +343,17 @@ abstract class FlowTest {
             tap(compose.onAllNodes(classic).onFirst(), "Classic sync")
             waitFor("the kind of sync chosen") { compose.onAllNodes(classic).fetchSemanticsNodes().isEmpty() }
         }
+    }
+
+    /**
+     * A new multi sync where there is no sync yet: "New sync" opens the classic editor at once (which
+     * kind is asked from the second sync on), and "Several targets" there leads to the other editor.
+     */
+    protected fun newMultiSync() {
+        click(s(com.xlollx.songport.R.string.new_sync))
+        waitText(s(com.xlollx.songport.R.string.editor_title_new))
+        click(s(com.xlollx.songport.R.string.nway_several_targets))
+        waitText(s(com.xlollx.songport.R.string.nway_editor_new))
     }
 
     protected fun clickTile(label: String) {
@@ -357,6 +396,15 @@ abstract class FlowTest {
     protected fun clickInDialog(text: String) =
         tap(compose.onAllNodes(hasClickAction() and hasText(text) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())).onFirst(), text)
 
+    /** Discover is open: Hopback, on top, is a wordmark (a picture that says its name), not a text. */
+    protected fun waitDiscover() = waitNode("Hopback on Discover", hasContentDescription(s(com.xlollx.songport.R.string.hopback_name)))
+
+    /** "Which service?" is open and its services have come (it opens with its title alone while they are read). */
+    protected fun waitChooser() {
+        waitText(s(com.xlollx.songport.R.string.connector_pick_title))
+        waitFor("the chooser's search") { compose.onAllNodes(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.CHOOSER_SEARCH_TAG)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     /**
      * "Which service?" (two steps): the card of [kind] (a category's name, or "All, A to Z"), then [name]
      * in its list, brought into view first. Never the search field, which may hold the same word.
@@ -387,6 +435,9 @@ abstract class FlowTest {
         if (nav.isNotEmpty()) clickDesc(s(com.xlollx.songport.R.string.nav_back)) else clickDesc(s(com.xlollx.songport.R.string.cancel))
     }
 
+    /** What Compose says of a touch on a node that is not there. */
+    private val NO_NODE = listOf("could not find any node", "There are no existing nodes for that selector")
+
     /** Touches that could not be injected and were replaced by the node's click action (logged, see [tap]). */
     protected val semanticClicks = ArrayList<String>()
 
@@ -405,8 +456,8 @@ abstract class FlowTest {
             if (e.message?.contains("inject") != true) throw e
             // No such node at all: Compose says that too as "Failed to inject touch input" (it looks
             // the node up before touching). Nothing was tapped: said as the failure it is, never
-            // taken for a menu that closed under the finger.
-            if (e.message?.contains("could not find any node") == true) throw e
+            // taken for a menu that closed under the finger. Compose has two ways to say it.
+            if (NO_NODE.any { e.message?.contains(it) == true }) throw e
             // A row of a menu or a picker closes it as the finger lifts: the touch landed, and its
             // window went away before the injection was over. Nothing left to tap then; the steps
             // that follow check the choice was made.
@@ -607,11 +658,33 @@ abstract class FlowTest {
     }
 
     /** On failure: the screen to a PNG and the semantics tree to the log. Always: rotation and locale put back. */
+    /**
+     * A test that never ends (a screen that never comes to rest keeps every wait waiting) would take the whole
+     * job's time and say nothing: after [HANG_MS] where the test and the app's main thread are is logged, a few
+     * times, with a picture of the screen, and the test is interrupted, so that it fails.
+     */
+    private fun watchForAHang(name: String): Thread {
+        val test = Thread.currentThread()
+        return kotlin.concurrent.thread(isDaemon = true, name = "hang-watch") {
+            try {
+                Thread.sleep(HANG_MS)
+                runCatching { shell("mkdir -p /sdcard/ui-test-failures"); shell("screencap -p /sdcard/ui-test-failures/$name-hung.png") }
+                repeat(12) {
+                    for (t in listOf(test, android.os.Looper.getMainLooper().thread))
+                        t.stackTrace.toList().chunked(35).forEach { part -> Log.e("UiFlowHang", "$name ${t.name} (${t.state})\n" + part.joinToString("\n") { f -> "  at $f" }) }
+                    Thread.sleep(700)
+                }
+                while (true) { test.interrupt(); Thread.sleep(5_000) }
+            } catch (_: InterruptedException) { }
+        }
+    }
+
     private inner class FailureAndCleanup : TestRule {
         override fun apply(base: Statement, description: Description): Statement = object : Statement() {
             override fun evaluate() {
+                val watch = watchForAHang("${description.testClass.simpleName}.${description.methodName}")
                 try {
-                    base.evaluate()
+                    try { base.evaluate() } finally { watch.interrupt() }
                 } catch (skipped: AssumptionViolatedException) {
                     // A skipped test is not a failure: no screenshot, no dump of the screen.
                     throw skipped
@@ -662,3 +735,6 @@ abstract class FlowTest {
         }
     }
 }
+
+/** Longer than any flow test takes on the slowest emulator. */
+private const val HANG_MS = 240_000L

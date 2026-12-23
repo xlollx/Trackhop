@@ -1,5 +1,9 @@
 package com.xlollx.songport.update
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -76,6 +80,8 @@ import com.xlollx.songport.ui.themedButtonColors
  * it allowed. On mobile data the size is said first, and Update on this screen is the one tap.
  */
 class SelfUpdateActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) { super.attachBaseContext(com.xlollx.songport.ui.AppLocale.wrap(newBase)) }
+
     /** Bumped on every return to the screen: the "Install unknown apps" switch may have changed meanwhile. */
     private val resumed = mutableIntStateOf(0)
     /** The person asked for the update and it has not started yet: it starts as soon as it may. */
@@ -128,6 +134,14 @@ private fun UpdateScreen(r: SelfUpdateRules.Release, resumed: Int, asked: Mutabl
     val metered = remember(resumed) { SelfUpdate.metered(ctx) }
     val busy = step is SelfUpdate.Step.Working || step is SelfUpdate.Step.Handed
     val downloaded = remember(resumed, busy) { SelfUpdate.downloaded(ctx, r) }
+
+    // Android's question left unanswered: looked at on every return here, and while this screen waits.
+    LaunchedEffect(resumed, step is SelfUpdate.Step.Handed) {
+        while (SelfUpdate.step.value is SelfUpdate.Step.Handed) {
+            withContext(Dispatchers.IO) { SelfUpdate.release(ctx) }
+            delay(5_000)
+        }
+    }
 
     // One tap: asked for (the bell's Update, or Allow before the switch) and allowed, it starts by itself, once.
     LaunchedEffect(asked.value, canInstall, metered, meteredOk.value, downloaded, busy) {

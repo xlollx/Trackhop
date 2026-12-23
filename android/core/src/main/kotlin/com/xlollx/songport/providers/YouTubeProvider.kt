@@ -130,8 +130,18 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
         liked["items"].arr.isEmpty() && (liked["pageInfo"]["totalResults"].int ?: 0) == 0
     }.getOrDefault(false)
 
-    /** A Google account without a YouTube channel (404 channelNotFound): it needs one before any playlist. */
+    private fun quotaExceeded(resp: HttpResponse): Boolean =
+        runCatching { parseJson(resp.body)["error"]["errors"][0]["reason"].str }.getOrNull() == "quotaExceeded"
+
+    override fun noRetry(resp: HttpResponse): com.xlollx.songport.model.NoRetry? =
+        if (quotaExceeded(resp)) com.xlollx.songport.model.DailyLimit(QuotaMeter.renewsAt()) else null
+
+    /**
+     * The day's quota used up: said with the time it renews at, where the user is. A Google account without
+     * a YouTube channel (404 channelNotFound): it needs one before any playlist.
+     */
     override fun friendlyApiError(ctx: Env, resp: HttpResponse): String? {
+        if (quotaExceeded(resp)) return runCatching { ctx.text("yt_quota_used", displayName, QuotaMeter.renewsAt()) }.getOrNull()
         if (resp.code != 404) return null
         val e = runCatching { parseJson(resp.body)["error"] }.getOrNull()
         val notFound = e["errors"][0]["reason"].str == "channelNotFound" || e["message"].str?.contains("Channel not found", true) == true
@@ -142,8 +152,7 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
 
     override fun errorMessage(resp: HttpResponse): String {
         val e = runCatching { parseJson(resp.body)["error"] }.getOrNull()
-        val reason = e["errors"][0]["reason"].str
-        if (reason == "quotaExceeded") return "the daily YouTube API quota (a limit set by Google, not by Trackhop) is used up; it resets at midnight Pacific time"
+        if (quotaExceeded(resp)) return "the daily YouTube API quota (a limit set by Google, not by Trackhop) is used up; it resets at midnight Pacific time"
         return e["message"].str ?: super.errorMessage(resp)
     }
 
@@ -330,8 +339,8 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
     }
 
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
-        if (playlistId == MusicProvider.LIKED_ID) return rate(ctx, tracks, "like")
-        for (t in tracks) {
+        if (playlistId == MusicProvider.LIKED_ID) return upToQuota(tracks) { rate(ctx, listOf(it), "like") }
+        upToQuota(tracks) { t ->
             var attempt = 0
             while (true) {
                 try {
@@ -354,6 +363,14 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
     }
 
     private val INSERT_RETRIES = 3
+
+    /** [add] for each of [tracks]: with the day's quota used up part way, those before it are in and only the rest is left. */
+    private suspend fun upToQuota(tracks: List<Track>, add: suspend (Track) -> Unit) {
+        for ((i, t) in tracks.withIndex()) try { add(t) } catch (e: ProviderException) {
+            if (i == 0 || e.cause !is com.xlollx.songport.model.DailyLimit) throw e
+            throw com.xlollx.songport.model.AddsLimited(tracks.drop(i).mapTo(LinkedHashSet()) { it.id }, e.message.orEmpty(), cause = e.cause)
+        }
+    }
 
     /**
      * The playlist's snippet as it is, with [title] and [description] in place of its own when given

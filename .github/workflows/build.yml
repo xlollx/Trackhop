@@ -22,10 +22,6 @@ on:
         description: 'Also build the signed APK (a test build, no release)'
         type: boolean
         default: false
-      preview:
-        description: 'Also build the preview APK (installs next to Trackhop, kept 7 days as an artifact, no release)'
-        type: boolean
-        default: false
 
 # Read-only by default: only the jobs that create the tag and the GitHub Releases (publish) or write the
 # badges branch (virustotal) get contents: write, on the job.
@@ -33,9 +29,10 @@ permissions:
   contents: read
 
 # One run at a time per branch. On main none is cancelled: a release's run is never cut off by the
-# next push. On a pull request a new push cancels the run it makes out of date.
+# next push. On a pull request a new push cancels the run it makes out of date. A run by hand has a group
+# of its own: in the branch's it would take the place of a release waiting its turn, and never publish.
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -123,14 +120,25 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
+      - name: The Community database under attack
+        # community/schema.sql on a throw-away PostgreSQL of this runner (no secret, no real project): a hostile
+        # client first, then the unit tests below send, read and delete reports in it (TRACKHOP_NEED_PG).
+        working-directory: .
+        run: |
+          D="$RUNNER_TEMP/community-pg"; mkdir -p "$D"; B=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          "$B/initdb" -D "$D/data" -A trust -U postgres > /dev/null
+          "$B/pg_ctl" -D "$D/data" -o "-p 54329 -c listen_addresses=127.0.0.1 -c unix_socket_directories=$D" -l "$D/log" -w start
+          "$B/postgres" --version
+          python3 community/attack_test.py
+
       - name: Test unitari
+        env:
+          TRACKHOP_NEED_PG: "1"
         # :bridge:testDebugUnitTest: the web connectors' contract tests (Robolectric, local mock server only).
         # The daemon stays up between the steps of this job: the next build starts warm.
-        run: gradle :core:test :ytm:test :yandex:test testFullDebugUnitTest :bridge:testDebugUnitTest --stacktrace
-
-      - name: What the Google Play build is made of
-        # Its class path, connectors and resources (src/testPlay): what the store builds must not carry.
-        run: gradle :app:testPlayDebugUnitTest --tests '*StoreConnectorsTest' --tests '*StoreListeningTest' --stacktrace
+        # InvisibleUpdateTest on the Play build too: the one that talks to a separate Bridge app. And what that build is made of and carries
+        # (src/testPlay: StoreConnectorsTest, StoreListeningTest, StoreTextsTest).
+        run: gradle :core:test :ytm:test :yandex:test testFullDebugUnitTest :bridge:testDebugUnitTest :app:testPlayDebugUnitTest --tests '*InvisibleUpdateTest' --tests '*Store*Test' --stacktrace
 
       - name: Chiave di debug fissa (se configurata)
         # Con il secret DEBUG_KEYSTORE_BASE64 la firma dell'APK debug resta uguale tra le build,
@@ -156,20 +164,6 @@ jobs:
           path: android/app/build/outputs/apk/full/debug/app-full-debug.apk
           if-no-files-found: error
           # Gli APK pesano: senza scadenza breve si satura la quota artifact dell'account.
-          retention-days: 7
-
-      - name: Build APK preview (by hand only)
-        # Its own app id (.preview): it installs next to the released app. Without the build's Apple and Last.fm keys.
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
-        run: gradle assembleFullPreview --stacktrace
-
-      - name: Carica l'APK preview come artifact
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: Trackhop-preview-apk
-          path: android/app/build/outputs/apk/full/preview/app-full-preview.apk
-          if-no-files-found: error
           retention-days: 7
 
   release-store:

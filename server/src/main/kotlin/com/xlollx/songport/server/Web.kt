@@ -15,11 +15,13 @@ import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.PlexProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.OAuthProvider
+import com.xlollx.songport.plugins.PluginSources
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.YouTubeProvider
 import com.xlollx.songport.providers.RatingWriter
 import com.xlollx.songport.providers.brand
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.DailyResume
 import com.xlollx.songport.sync.JobConflicts
 import com.xlollx.songport.sync.PlaylistLinks
 import com.xlollx.songport.sync.SoundCloudPublic
@@ -166,7 +168,8 @@ class Web(
     fun handler(): HttpHandler = HttpHandler { ex ->
         try {
             handle(ex)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // An Error too (memory finished, a stack overflowed): Desktop goes on after it, so the page and the log say it.
             env.log("web", "${ex.requestMethod} ${ex.requestURI.path}: ${e.javaClass.simpleName}: ${e.message}")
             runCatching { send(ex, 500, errorPage(500, "${e.javaClass.simpleName}: ${e.message.orEmpty()}")) }
         } finally {
@@ -296,6 +299,8 @@ class Web(
             path == listOf("notifications") -> notificationHistoryPage(r)
             path == listOf("settings", "schedules") -> schedulesPage(r)
             path == listOf("settings", "blocklist") -> blocklistPage(r)
+            path == listOf("settings", "plugins") && com.xlollx.songport.plugins.PluginsSwitch.shown -> pluginsPage(r)
+            path.take(3) == listOf("settings", "plugins", "community") && communityPages(r, path.drop(3)) -> Unit
             path == listOf("tofix") -> toFixPage(r)
             path[0] == "playlists" -> playlists(r, path.drop(1))
             path[0] == "syncs" -> syncs(r, path.drop(1))
@@ -359,21 +364,17 @@ class Web(
     }
 
     internal fun redirect(ex: HttpExchange, to: String, code: Int = 303) {
-        ex.responseHeaders.set("Location", if (to.startsWith("/") && !to.startsWith("//")) urlPrefix + to else to)
+        ex.responseHeaders.set("Location", subPath.location(to))
         ex.sendResponseHeaders(code, -1)
     }
 
     /** The path of SONGPORT_URL ("/trackhop"), or "" when Trackhop is at the root of its address. */
-    private val urlPrefix: String get() = runCatching { java.net.URI(env.baseUrl).path.orEmpty().trimEnd('/') }.getOrDefault("")
+    private val subPath: SubPath get() = SubPath(env.baseUrl)
+    private val urlPrefix: String get() = subPath.prefix
     private val prefixSegments: List<String> get() = urlPrefix.split('/').filter { it.isNotEmpty() }
 
     /** Root-relative links, forms and images of a page get the sub-path in front. */
-    internal fun withPrefix(html: String): String {
-        val p = urlPrefix
-        return if (p.isEmpty()) html else html.replace(Regex("""\b(href|src|action|data-poll)=(["'])/(?!/)"""), "$1=$2$p/")
-            .replace(Regex("""\b(fetch|register)\((["'])/(?!/)"""), "$1($2$p/")
-            .replace("location.href=j.next", "location.href=(j.next.charAt(0)==='/'?'$p':'')+j.next")
-    }
+    internal fun withPrefix(html: String): String = subPath.html(html)
 
     /** "Trackhop server" or "Trackhop Desktop". */
     internal val productName: String get() = edition.product
@@ -460,7 +461,8 @@ class Web(
         val shown = Labels.favoritesFirst(filter.select(listed, env.store.data.reports, running.keys, env.store.data.settings.labels) { label(it) })
         // "Up to date", checked in the background: the next load (or the refresh while syncing) shows it.
         FreshnessServer.refresh(env, shown)
-        if (jobs.isNotEmpty() && shown.isEmpty()) body.append("""<p class="muted">No sync matches. <a href="/">Show them all</a></p>""")
+        multiWithoutSource().forEach { body.append(multiCardWithoutSource(it)) }
+        if (listed.isNotEmpty() && shown.isEmpty()) body.append("""<p class="muted">No sync matches. <a href="/">Show them all</a></p>""")
         // Several syncs at once: "Select" ticks them (plain links and a form, no JavaScript needed).
         val selecting = r.query["select"] == "1"
         if (shown.isNotEmpty()) body.append(bulkSyncsBar(homeLink(filter), shown.size, selecting))
@@ -541,7 +543,7 @@ class Web(
             last == null -> """<span class="muted">Never run</span>"""
             // The connection's failure in plain words, calmly: it runs again by itself.
             last.error != null && last.netError != null -> """<span class="net">☁︎ ${h(last.error)}</span>"""
-            last.error != null -> """<span class="err">${h(last.error)}</span>"""
+            last.error != null -> """<span class="err">${h(last.error)}</span> """ + communityButton(job.id)
             else -> """<span class="ok">+${last.added} −${last.removed}</span>""" + ratingsSet(last.ratingsSet) + FreshnessServer.badge(env, job) +
                 (if (last.unmatched.isNotEmpty()) """ <span class="muted">· ${notFoundLabel(job, last.unmatched.size)}</span>""" else "") +
                 (if (last.sourceEmpty && job.radio == null) """ <span class="err">· the source is empty</span>""" else "") +
@@ -549,7 +551,7 @@ class Web(
                 // Removals the last run held back: seen and confirmed on their own page, for one run.
                 (if (last.heldBack > 0) """ · <a href="/syncs/${q(job.id)}/removals">${last.heldBack} ${if (last.heldBack == 1) "removal" else "removals"} held back</a>""" else "")
         }
-        val next = Runner.nextRun(job)?.let { " · next ${Html.date(it)}" } ?: ""
+        val next = Runner.nextRun(env.store.data, job)?.let { " · next ${Html.date(it)}" } ?: ""
         val radio = job.radio
         val onAir = radio?.let { runner.radio.status[job.id] }?.let { st ->
             if (st.error != null) """<br><span class="err">${h(st.error)}</span>""" else """<br><span class="ok">On air: ${h(st.lastTitle ?: "listening…")}</span>"""
@@ -568,8 +570,27 @@ class Web(
 <span class="muted">${if (radio != null) "${h(job.via?.let { label(it) }?.takeIf { it != radio.station } ?: "Radio")}: ${h(radio.station)}" else "${h(label(job.source.provider))}: ${h(job.source.playlistName)}"} → ${h(label(job.target.provider))}: ${h(job.target.playlistName.ifBlank { "new playlist" })}</span></div></div></div>
 <div>
 <span class="badge">${h(if (radio != null) com.xlollx.songport.sync.RadioTitles.describe(radio) else com.xlollx.songport.sync.Timing.describe(job))}</span>${if (job.archive) " <span class=\"badge\">keeps every track</span>" else if (job.mirrorRemovals) " <span class=\"badge\">mirror</span>" else ""}${if (job.linkedJobId?.let { env.store.job(it) } != null) " <span class=\"badge\">two-way${if (job.twoWayRemovals) ", removals too" else ""}</span>" else ""}${if (!job.enabled) " <span class=\"badge\">${job.scheduledOn?.let { "off, scheduled on ${h(it)}" } ?: "off"}</span>" else ""}$groups
-<span class="muted">Last run ${Html.date(job.lastRunEpoch)}$next</span>$onAir
+<span class="muted">Last run ${Html.date(job.lastRunEpoch)}$next</span>$onAir${if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")}
 <div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", "Stop", "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) "Retry" else "Run now")}${if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) "Rebuild" else "Sync anyway", "secondary") else ""}${if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else ""}$download$moves</div></div></div></div>"""
+    }
+
+    /**
+     * For syncs the day's limit stopped (core's DailyResume): that they go on by themselves and when, with the
+     * button to say no; or the button to let them. "" for any other. The app's words and choices, on its card.
+     */
+    internal fun continuesLine(jobs: List<SyncJob>, action: String): String {
+        val d = env.store.data
+        val states = jobs.mapNotNull { DailyResume.state(d, it) }.ifEmpty { return "" }
+        val at = states.filter { it.on }.minOfOrNull { it.at }
+        val text = if (at != null) env.text("resume_line", Html.date(at)) else env.text("resume_off_line")
+        return """<div class="row"><span class="muted">${h(text)}</span>${Html.postButton(action, env.text(if (at != null) "resume_stop" else "resume_on"), "secondary", mapOf("on" to (at == null).toString()))}</div>"""
+    }
+
+    /** The answer to [continuesLine]; false when none of [jobs] was stopped by the day's limit. */
+    internal fun setContinues(jobs: List<SyncJob>, on: Boolean): Boolean {
+        val stopped = jobs.filter { DailyResume.state(env.store.data, it) != null }
+        env.store.update { d -> stopped.fold(d) { acc, j -> DailyResume.set(acc, j.id, on) } }
+        return stopped.isNotEmpty()
     }
 
     private fun progressText(jobId: String): String {
@@ -1071,7 +1092,7 @@ $removals"""
                         Html.postButton("/connectors/${q(p.id)}/test", "Test the connection", "secondary") + " " +
                         // Renewed on its own; when it cannot be, signed out and on to its sign-in.
                         Html.postButton("/connectors/${q(p.id)}/reconnect", h(env.text("account_reconnect")), "secondary") + " " +
-                        Html.postButton("/connectors/${q(p.id)}/disconnect", "Disconnect", "secondary") + "</div></div>" + quotaCard(p),
+                        Html.postButton("/connectors/${q(p.id)}/disconnect", "Disconnect", "secondary", confirm = "Disconnect ${p.label(env)}? Its syncs stop until you sign in again.") + "</div></div>" + quotaCard(p),
                 )
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
@@ -1376,7 +1397,11 @@ if (location.hash.length > 1) {
                 if (rest.getOrNull(1) == "removals") return heldRemovals(r, job)
                 if (rest.getOrNull(1) == "matches" && rest.size == 2 && r.method != "POST") return matchViewPage(r, job)
                 // A sync of a multi sync is shown, run and changed with its group.
-                if (r.method != "POST") com.xlollx.songport.shared.SharedGroups.sharedSide(job)?.let { multiGroup(it) }?.let { return redirect(r.ex, "/multi/${q(it.id)}") }
+                // Deleted by itself, it would leave the group's other syncs running without it.
+                multiOf(job)?.let { g ->
+                    if (r.method != "POST") return redirect(r.ex, "/multi/${q(g.id)}")
+                    if (rest.getOrNull(1) == "delete") return redirect(r.ex, "/multi/${q(g.id)}?err=${q("${job.name} is part of the multi sync ${g.name}: change it or delete it here.")}")
+                }
                 if (r.method != "POST") return syncPage(r, job)
                 when (rest.getOrNull(1)) {
                     "run" -> { runner.start(job); redirect(r.ex, back) }
@@ -1389,6 +1414,8 @@ if (location.hash.length > 1) {
                     "stop" -> { SyncState.stop(job.id); redirect(r.ex, back) }
                     "pause" -> { SyncState.pause(job.id); redirect(r.ex, back) }
                     "resume" -> { SyncState.resume(job.id); redirect(r.ex, back) }
+                    // Stopped by the day's limit: whether it goes on by itself once that renews (DailyResume).
+                    "continue" -> { setContinues(listOf(job), r.form["on"] == "true"); redirect(r.ex, back) }
                     "toggle" -> { enablePair(job, !job.enabled); redirect(r.ex, back) }
                     "schedule" -> {
                         if (job.radio == null && writesToSynology(Providers.byId(job.target.provider)) && r.form["synologyAck"] != "on")
@@ -1412,10 +1439,14 @@ if (location.hash.length > 1) {
                         // Two-way and its removals, where the form offers them (see pairFields).
                         val paired = job.linkedJobId?.let { env.store.job(it) } != null
                         val offered = r.form["pair"] == "1"
+                        // What the form says of two-way may be refused (someone else's playlist, a service that does not
+                        // answer now): the rest of the form is saved all the same, and the page says why that is not.
+                        var refused: String? = null
                         val saved = runCatching {
                             val twoWay = if (offered) r.form["twoWay"] == "on" else null
-                            pairing(changed, twoWay, if (offered) twoWay == true && r.form["twoWayRemovals"] == "on" else if (paired) r.form["twoWayRemovals"] == "on" else null)
-                        }.getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
+                            pairing(job, changed, twoWay, if (offered) twoWay == true && r.form["twoWayRemovals"] == "on" else if (paired) r.form["twoWayRemovals"] == "on" else null)
+                        }.recoverCatching { e -> refused = if (e is MultiSyncPart) "it is part of the multi sync ${multiOf(job)?.name}, changed or deleted here" else e.message ?: e.javaClass.simpleName; pairing(job, changed, null, null) }
+                            .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") }
                         val warning = conflictWarning(saved)
                         // The colour and its name as the app's "Style" saves them: a name makes or renames a
                         // label for every sync wearing it. A form without the name leaves the labels alone.
@@ -1424,7 +1455,9 @@ if (location.hash.length > 1) {
                             Labels.styled(d.copy(jobs = d.jobs.map { if (it.id == saved.id) saved else it }), setOf(saved.id), pick, labelName)
                         }
                         env.store.job(saved.id)?.let { settlePair(job, it) }
-                        redirect(r.ex, "$back?ok=${q("Saved." + (warning?.let { " $it" } ?: ""))}")
+                        val rest = warning?.let { " $it" }.orEmpty()
+                        val shown = multiOf(job)?.let { "/multi/${q(it.id)}" } ?: back
+                        redirect(r.ex, refused?.let { "$shown?err=${q("Saved, except two-way: $it$rest")}" } ?: "$shown?ok=${q("Saved.$rest")}")
                     }
                     "radio" -> {
                         if (!env.may(Permissions.RADIO)) return send(r.ex, 403, page("Radio sync", NOT_ALLOWED))
@@ -1473,6 +1506,7 @@ if (location.hash.length > 1) {
 
     /** The playlist a pasted link names on [src]: the link itself, or where a short link lands. */
     internal suspend fun linkedPlaylist(src: MusicProvider, text: String): String? {
+        if (PluginSources.isPlugin(src.id)) return Providers.plugins()?.resolve(env, text, only = src.id)?.playlistId
         PlaylistLinks.parse(text)?.takeIf { it.providerId == src.serviceId }?.let { return it.playlistId }
         if (src.serviceId == SoundCloudPublic.SERVICE) return SoundCloudPublic.pathFromLink(text)
         val url = Regex("""https?://[^\s<>"']+""").find(text)?.value ?: return null
@@ -1510,7 +1544,7 @@ if (location.hash.length > 1) {
         // Link-only sources need nothing added or connected: they are always offered as a source, and so
         // are the File playlists (Tools › File playlists works without adding File to the services: #138)
         // and the source a page sent here with ("Send to a service").
-        val list = (connected + Providers.services().filter { it.linkOnly || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)))
+        val list = (connected + Providers.services().filter { it.linkOnly || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)) + Providers.pluginSourcesOffered())
             .distinctBy { it.id }
         val dst = r.query["dst"]?.let { Providers.byId(it) }
         // A radio station or Shazam as the source: their own page, with the station or Shazam's playlist chosen.
@@ -1546,11 +1580,13 @@ ${if (srcPlaylist.isNotEmpty()) """<input type="hidden" name="srcPlaylist" value
             """<option value="${h(p.id)}"${if (chosen.isNotEmpty() && p.id == chosen) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>"""
         }
         val schedules = Schedule.values().joinToString("") { """<option value="${it.name}"${if (it == Schedule.DAILY) " selected" else ""}>${h(scheduleName(it))}</option>""" }
+        // A web plugin that opens links takes one pasted here too.
+        val alsoLinks = Providers.plugins()?.readsLinks(src.id) == true
         body.append(
             """<form method="post" action="/syncs" class="card">
 <input type="hidden" name="src" value="${h(src.id)}"><input type="hidden" name="dst" value="${h(dst.id)}">
 ${if (src.linkOnly) """<label>Public link on ${h(src.label(env))}</label><input type="url" name="srcLink" required placeholder="${linkHint(src)}">"""
-            else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist" required>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>"""}
+            else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist"${if (alsoLinks) "" else " required"}>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>${if (alsoLinks) """<label>Or a link that ${h(src.label(env))} opens</label><input type="url" name="srcLink">""" else ""}"""}
 <label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()))}</select>${synologyField(dst)}
 <label>Name of the sync (optional)</label><input type="text" name="name">
 ${timingFields(null)}
@@ -1567,8 +1603,8 @@ ${changesFields(null)}${coverField(null, dst)}${ratingsField(null, src, dst)}${p
         if (writesToSynology(dst) && r.form["synologyAck"] != "on") return redirect(r.ex, "$back&err=${q(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")}")
         // A link-only source (SoundCloud, NetEase, QQ Music): the pasted link, short links followed,
         // is the playlist, and reading its name now says at once whether it is public.
-        val linked = if (src.linkOnly) {
-            val path = runBlocking { linkedPlaylist(src, r.form["srcLink"].orEmpty()) }
+        val linked = if (src.linkOnly || PluginSources.isPlugin(src.id) && !r.form["srcLink"].isNullOrBlank()) {
+            val path = runCatching { runBlocking { linkedPlaylist(src, r.form["srcLink"].orEmpty()) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
                 ?: return redirect(r.ex, "$back&err=${q(wrongSourceHint(src, r.form["srcLink"].orEmpty()) ?: "Not a link to a public playlist on ${src.label(env)}.")}")
             runCatching { runBlocking { src.playlistInfo(env, path) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
         } else null
@@ -1683,7 +1719,7 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
 
     private fun log(r: Req) {
         val lines = Log.recent().takeLast(500).reversed()
-        send(r.ex, 200, page("Log", """<div class="card row"><div><b>Something wrong?</b><br><span class="muted">Opens a report on GitHub with the version and the last lines of this log filled in. Read it before you send it: remove anything you would rather not share.</span></div><a class="button" href="${h(issueUrl())}" target="_blank" rel="noopener">Report an issue on GitHub</a></div>
+        send(r.ex, 200, page("Log", """<div class="card row"><div><b>Something wrong?</b><br><span class="muted">Opens a report on GitHub with the version and the last lines of this log filled in. Read it before you send it: remove anything you would rather not share.</span></div><a class="button" href="${h(issueUrl())}" target="_blank" rel="noopener">Report an issue on GitHub</a>${communityButton()}</div>
 <p class="muted">Newest first. The full log is <code>songport.log</code> in the data folder${if (edition == Html.Edition.SERVER) ", and <code>docker logs</code> shows it too" else ""}.</p><pre>${h(lines.joinToString("\n"))}</pre>"""))
     }
 

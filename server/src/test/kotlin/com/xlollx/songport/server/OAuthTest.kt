@@ -208,12 +208,10 @@ class OAuthTest {
         val third = json(refreshed.body())
         assertEquals(401, mcp("Bearer ${second.s("access_token")}", call(5, "list_syncs")).statusCode())
         assertEquals(200, mcp("Bearer ${third.s("access_token")}", call(6, "list_syncs")).statusCode())
-        // The old refresh token sent again: someone has a copy, the whole grant ends.
-        val reused = token(mapOf("grant_type" to "refresh_token", "refresh_token" to second.s("refresh_token")!!))
-        assertEquals(400, reused.statusCode())
-        assertEquals("invalid_grant", json(reused.body()).s("error"))
-        assertEquals(401, mcp("Bearer ${third.s("access_token")}", call(7, "list_syncs")).statusCode())
-        assertEquals(400, token(mapOf("grant_type" to "refresh_token", "refresh_token" to third.s("refresh_token")!!)).statusCode())
+        // The old refresh token sent again at once (the answer was lost): it renews once more, nothing ends.
+        val retried = token(mapOf("grant_type" to "refresh_token", "refresh_token" to second.s("refresh_token")!!))
+        assertEquals(retried.body(), 200, retried.statusCode())
+        assertEquals(200, mcp("Bearer ${json(retried.body()).s("access_token")}", call(7, "list_syncs")).statusCode())
 
         // Revoked through the API: its token stops at once.
         val fourth = signIn(clientId)
@@ -239,11 +237,14 @@ class OAuthTest {
         assertEquals(400, wrongRedirect.statusCode())
         assertFalse(wrongRedirect.headers().firstValue("Location").isPresent)
         // Plain PKCE, none at all, another resource: back to the client with the error.
+        // Said on a page of ours, with the way back to press: a link here never leads straight to an address someone registered.
         fun back(extra: Map<String, String>, drop: String? = null): String {
             val path = authorizePath(clientId, challenge, extra).let { p -> drop?.let { d -> p.replace(Regex("&$d=[^&]*"), "") } ?: p }
             val r = http("GET", path, null, "Authorization", basic)
-            assertEquals(r.body(), 302, r.statusCode())
-            return r.headers().firstValue("Location").get()
+            assertEquals(r.body(), 400, r.statusCode())
+            assertFalse(r.headers().firstValue("Location").isPresent)
+            assertTrue(r.body(), r.body().contains("Back to claude.ai"))
+            return Regex("href=\"([^\"]+)\" rel=\"noreferrer\"").find(r.body())!!.groupValues[1].replace("&amp;", "&")
         }
         assertEquals("invalid_request", param(back(mapOf("code_challenge_method" to "plain")), "error"))
         assertEquals("invalid_request", param(back(emptyMap(), drop = "code_challenge"), "error"))
@@ -268,6 +269,57 @@ class OAuthTest {
         assertEquals(201, http("POST", "/oauth/register", """{"redirect_uris":["http://127.0.0.1:33418/callback"]}""", "Content-Type", "application/json").statusCode())
     }
 
+    @Test fun aRefreshTokenSentAgainRenewsForAMinuteAndThenEndsTheGrant() {
+        Api.newToken(env)
+        var now = 1_000_000_000L
+        val o = OAuth(env, false, data) { now }
+        val c = o.register(json("""{"client_name":"Grok","redirect_uris":["$redirect"]}""")).s("client_id")!!
+        fun signedIn(): String {
+            val (verifier, challenge) = pkce()
+            val ok = o.check(mapOf("client_id" to c, "redirect_uri" to redirect, "response_type" to "code", "code_challenge" to challenge, "code_challenge_method" to "S256")) as OAuth.Check.Ok
+            val p = o.hold(ok, "me", "203.0.113.1")
+            val code = param(o.answer(p.id, p.csrf, true, Scopes.EVERYTHING)!!, "code")!!
+            return o.token(mapOf("grant_type" to "authorization_code", "code" to code, "code_verifier" to verifier)).s("refresh_token")!!
+        }
+        fun renew(refresh: String) = o.token(mapOf("grant_type" to "refresh_token", "refresh_token" to refresh))
+        fun refused(refresh: String) = try { renew(refresh); false } catch (e: OAuth.Refused) { true }
+        val first = signedIn()
+        val second = renew(first)
+        // Asked again twice within the minute, and by the conversation that got the first answer: all go on.
+        now += 20_000
+        val third = renew(first)
+        now += 20_000
+        val fourth = renew(first)
+        renew(second.s("refresh_token")!!)
+        assertEquals(1, o.list().size)
+        assertTrue(o.grantFor("Bearer ${fourth.s("access_token")}") == null)
+        // After its minute it is a copy: the grant ends, whoever holds the newest token too.
+        now += 21_000
+        assertTrue(refused(first))
+        assertTrue(o.list().isEmpty())
+        assertTrue(refused(third.s("refresh_token")!!))
+        // The minute runs from each token's own change, never from the last renewal.
+        val a = signedIn()
+        val b = renew(a).s("refresh_token")!!
+        now += 50_000
+        renew(b)
+        now += 11_000
+        assertTrue(refused(a))
+        assertTrue(o.list().isEmpty())
+    }
+
+    /** One address asking without end pushes out its own requests, not the one of the person who is signing in. */
+    @Test fun manyRequestsFromOneAddressLeaveTheOthersWaiting() {
+        val o = web.oauth
+        val ok = OAuth.Check.Ok(OAuth.Client("c", "Claude", listOf(redirect)), redirect, "x".repeat(43), null, Scopes.EVERYTHING)
+        val mine = o.hold(ok, "me", "198.51.100.7")
+        val first = o.hold(ok, "me", "203.0.113.1")
+        repeat(500) { o.hold(ok, "me", "203.0.113.1") }
+        assertNotNull(o.pending(mine.id))
+        assertNull(o.pending(first.id))
+        assertEquals(mine.id, o.waitingFor(mine.shortCode)?.id)
+    }
+
     @Test fun aCodeExpiresAfterAMinute() {
         Api.newToken(env)
         var now = 1_000_000L
@@ -275,13 +327,13 @@ class OAuthTest {
         val c = o.register(json("""{"client_name":"Grok","redirect_uris":["$redirect"]}""")).s("client_id")!!
         val (verifier, challenge) = pkce()
         val ok = o.check(mapOf("response_type" to "code", "client_id" to c, "redirect_uri" to redirect, "code_challenge" to challenge, "code_challenge_method" to "S256")) as OAuth.Check.Ok
-        val p = o.hold(ok, "you")
+        val p = o.hold(ok, "you", "203.0.113.1")
         val code = param(o.answer(p.id, p.csrf, true, Scopes.EVERYTHING)!!, "code")!!
         now += OAuth.CODE_MS + 1
         val e = runCatching { o.token(mapOf("grant_type" to "authorization_code", "code" to code, "code_verifier" to verifier)) }.exceptionOrNull() as OAuth.Refused
         assertEquals("invalid_grant", e.error)
         // An access token lasts an hour.
-        val p2 = o.hold(ok, "you")
+        val p2 = o.hold(ok, "you", "203.0.113.1")
         val code2 = param(o.answer(p2.id, p2.csrf, true, Scopes.EVERYTHING)!!, "code")!!
         val t = o.token(mapOf("grant_type" to "authorization_code", "code" to code2, "code_verifier" to verifier))
         assertNotNull(o.grantFor("Bearer ${t.s("access_token")}"))
@@ -401,14 +453,25 @@ class OAuthTest {
         assertTrue(waiting.second.contains("Trackhop on your computer"))
         val req = Regex("/oauth/wait\\?req=([A-Za-z0-9_-]+)").find(waiting.second)!!.groupValues[1]
         // Allowing it from the public address is refused; Trackhop's own window does it.
-        val pending = web.oauth.waiting().single()
+        val pending = web.oauth.pending(req)!!
         assertTrue(waiting.second.contains(pending.shortCode))
         assertEquals(403, raw(port, "POST", "/oauth/authorize", pub, "Content-Type", "application/x-www-form-urlencoded", body = form(mapOf("req" to req, "csrf" to pending.csrf, "action" to "allow"))).first)
         val unlock = raw(port, "GET", LocalOwner.openUrl(""), "127.0.0.1:$port")
         val cookie = Regex("(?i)Set-Cookie: ([^;]+)").find(unlock.second)!!.groupValues[1]
-        val allowed = raw(port, "POST", "/tools/api", "127.0.0.1:$port", "Cookie", cookie, "Origin", "http://127.0.0.1:$port", "Content-Type", "application/x-www-form-urlencoded",
-            body = form(mapOf("action" to "oauth-window", "req" to req, "answer" to "allow", "preset" to "run")))
-        assertEquals(303, allowed.first)
+        fun window(path: String) = raw(port, "GET", path, "127.0.0.1:$port", "Cookie", cookie).second
+        fun answer(vararg fields: Pair<String, String>) = raw(port, "POST", "/tools/api", "127.0.0.1:$port", "Cookie", cookie, "Origin", "http://127.0.0.1:$port", "Content-Type", "application/x-www-form-urlencoded",
+            body = form(mapOf("action" to "oauth-window", "answer" to "allow", "preset" to "run", *fields))).also { assertEquals(303, it.first) }
+        // The window names a request only once its code is typed, in any way; another request with the same name has another code.
+        assertEquals(200, raw(port, "GET", path, pub).first)
+        assertFalse(window("/tools/api").contains("<b>Muse</b>"))
+        assertFalse(window("/tools/api?code=AAA-AAA").contains("<b>Muse</b>"))
+        val shown = window("/tools/api?code=" + pending.shortCode.lowercase().replace("-", "+"))
+        assertTrue(shown.contains("<b>Muse</b>"))
+        assertEquals(1, Regex("name=\"code\" value=\"${pending.shortCode}\"").findAll(shown).count())
+        // Without the code nothing is answered.
+        answer("req" to req); answer("code" to ""); answer("code" to "AAA-AAA", "req" to req)
+        assertNull(pending.answer)
+        answer("code" to pending.shortCode)
         val back = raw(port, "GET", "/oauth/wait?req=$req", pub)
         assertEquals(302, back.first)
         val location = Regex("(?i)Location: (\\S+)").find(back.second)!!.groupValues[1]

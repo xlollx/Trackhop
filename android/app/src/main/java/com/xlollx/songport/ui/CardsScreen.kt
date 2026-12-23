@@ -239,10 +239,11 @@ internal fun PlaylistArt(pick: CardPick, size: androidx.compose.ui.unit.Dp, modi
 @Composable
 internal fun CardActions(bitmaps: Map<Cards.Format, Bitmap>?, name: String, busy: Boolean, onRender: (() -> Unit)?, renderLabel: String, previewDescription: String? = null, formats: List<Cards.Format> = Cards.Format.entries, enabled: Boolean = true, matte: androidx.compose.ui.graphics.Color? = null) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
     var format by remember { mutableStateOf(formats.first()) }
     val bmp = bitmaps?.get(format)
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
-        if (uri != null && bmp != null) Cards.save(ctx, bmp, uri)
+        if (uri != null && bmp != null) scope.launch { Cards.save(ctx, bmp, uri) }
     }
     if (onRender != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (busy) CircularProgressIndicator(Modifier.size(18.dp))
@@ -265,7 +266,7 @@ internal fun CardActions(bitmaps: Map<Cards.Format, Bitmap>?, name: String, busy
         val hidden = if (bmp == null) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier
         androidx.compose.foundation.layout.FlowRow(hidden, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val tall = Modifier.heightIn(min = 48.dp)
-            Button(enabled = bmp != null, onClick = { bmp?.let { Cards.share(ctx, it, name) } }, modifier = tall) {
+            Button(enabled = bmp != null, onClick = { bmp?.let { scope.launch { Cards.share(ctx, it, name) } } }, modifier = tall) {
                 Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.card_share))
             }
@@ -497,6 +498,9 @@ private val aiCovers = HashMap<String, Bitmap>()
 /** Track covers picked for a playlist in this session (playlist, variant, how many): changing style does not look them up again. */
 private val pickedCovers = LinkedHashMap<String, List<Bitmap>>()
 
+/** Drops those covers: up to eight playlists' worth, looked up again by the next poster. */
+internal fun forgetPickedCovers() = synchronized(pickedCovers) { pickedCovers.clear() }
+
 /**
  * What the user played most, read from a listening service for the poster, kept per service and
  * period for a few minutes: making the poster again, or another one, does not ask again.
@@ -566,7 +570,7 @@ internal object PosterPlays {
             val k = key(s, p)
             if (fresh) forget(k)
             val report = get(k) ?: try {
-                withContext(Dispatchers.IO) { readListening(ctx, s, p, period(s)) }.also { put(k, it) }
+                withContext(Dispatchers.IO) { readListening(ctx, s, p, period(s), Listening.TOP) }.also { put(k, it) }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Listening.Unavailable) {
                 // Logged where it was asked (TIDAL's activity): the poster goes on as without it.
                 null
@@ -683,7 +687,7 @@ fun PosterCard(snackbar: SnackbarHostState) {
     var error by remember { mutableStateOf<String?>(null) }
     val saveCover = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
         val b = drawn
-        if (uri != null && b != null) Cards.save(ctx, b, uri)
+        if (uri != null && b != null) scope.launch { Cards.save(ctx, b, uri) }
     }
 
     suspend fun draw(card: Cards.PosterCard): Map<Cards.Format, Bitmap> {

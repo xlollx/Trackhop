@@ -57,6 +57,12 @@ Hopback.
    *Tools › Hopback*.
 2. **Collega il tuo servizio**: *Account → Aggiungi connettore*, accedendo sulla pagina del
    servizio. Ne basta uno.
+
+   Con l'app di **Google Play** o **AppGallery** i servizi si collegano dalle loro vie ufficiali:
+   Spotify e YouTube Music chiedono una tua chiave sviluppatore gratuita (Spotify la dà solo con
+   Premium), mentre Amazon Music, Qobuz, e Spotify o YouTube Music senza chiave, richiedono
+   [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest). Le versioni GitHub e
+   F-Droid li hanno già dentro: [quale Trackhop?](versions)
 3. Apri la scheda **Scopri** e tocca **Hopback**.
 4. **Fatto da** dice da cosa nascerà il tuo Hopback. Per cambiarlo tocca **Cambia**: in **Crea un
    nuovo Hopback da** scegli

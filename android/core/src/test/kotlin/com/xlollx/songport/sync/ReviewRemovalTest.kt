@@ -40,6 +40,7 @@ class ReviewRemovalTest {
     /** A service whose entries have ids, read two at a time, removed one entry each, refusing an entry it no longer has. */
     class EntryService : MemoryService("mdst") {
         var keeps = true
+        var refuseRemovals = false
         var pagesRead = 0
         var wholeReads = 0
         val removedItems = ArrayList<String?>()
@@ -58,6 +59,7 @@ class ReviewRemovalTest {
             super.addTracks(ctx, playlistId, tracks.map { it.copy(itemId = "e${next++}") })
         override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
             val list = lists.getValue(playlistId)
+            if (refuseRemovals) throw ProviderException("mdst: not now (HTTP 500)")
             for (t in tracks) {
                 val i = list.indexOfFirst { it.id == t.id && it.itemId == t.itemId }
                 if (i < 0) throw ProviderException("mdst: no entry ${t.itemId} (HTTP 404)")
@@ -293,5 +295,32 @@ class ReviewRemovalTest {
         read.clear()
         assertTrue(MusicProvider.entriesByOffset(listOf(Track(id = "none", title = "")), 2, {}) { offset -> read += offset; all.drop(offset).take(2) to all.size }.isEmpty())
         assertEquals(listOf(0, 8, 6, 4, 2), read)
+    }
+
+    /** "Change": the removal fails after the song chosen was added. The choice is saved and settled; the wrong song stays. */
+    @Test fun aChangeWhoseRemovalFailsKeepsTheChoice() = runBlocking {
+        dst.lists["t"] = mutableListOf(entry(da, "e1"), other(1))
+        val ra = MatchReview(a, da, 0.7)
+        val id = synced(ra)
+        // The entry read by the sync is gone, and so is the one a second look finds: the service refuses both.
+        dst.lists["t"] = mutableListOf(entry(da, "e9"), other(1))
+        dst.refuseRemovals = true
+        assertTrue(runCatching { engine.replaceMatch(job, id, ra, dz) }.isFailure)
+        assertEquals(listOf("da", "x1", "dz"), dst.lists.getValue("t").map { it.id })
+        assertEquals("dz", env.store.cachedMatch("msrc", "a", "mdst"))
+        assertTrue(env.store.report(id)!!.reviewTracks.isEmpty())
+    }
+
+    /** "Change" to the song that is already the match: nothing is written to the playlist. */
+    @Test fun aChangeToTheSameSongWritesNothing() = runBlocking {
+        dst.lists["t"] = mutableListOf(entry(da, "e1"), other(1))
+        val ra = MatchReview(a, da, 0.7)
+        val id = synced(ra)
+        val adds = dst.addCalls
+        val before = items()
+        engine.replaceMatch(job, id, ra, da)
+        assertEquals(before, items())
+        assertEquals(adds, dst.addCalls)
+        assertEquals(DecisionKind.MATCH, env.store.data.reviewDecisions.getValue(com.xlollx.songport.data.FileStore.cacheKey("msrc", "a", "mdst")).kind)
     }
 }

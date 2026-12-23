@@ -43,6 +43,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlaylistAdd
@@ -79,7 +80,12 @@ import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.R
 import kotlinx.coroutines.launch
 
-private const val PAGES = 4
+/** The welcome's page about plugins: GitHub and F-Droid builds only, and only once plugins are on ([PluginsSwitch]). */
+internal object PluginsOnboarding {
+    val shown: Boolean get() = !BuildConfig.STORE_BUILD && com.xlollx.songport.plugins.PluginsSwitch.shown
+}
+
+private val PAGES: Int get() = if (PluginsOnboarding.shown) 5 else 4
 
 /**
  * First start, in three pages: what Trackhop does (the services it joins), the three moves, and how
@@ -99,6 +105,7 @@ fun OnboardingScreen(onDone: () -> Unit, onTour: () -> Unit = onDone, onConnect:
                     0 -> WelcomePage()
                     1 -> StylePage()
                     2 -> StepsPage()
+                    3 -> if (PluginsOnboarding.shown) PluginsPage() else TrustPage()
                     else -> TrustPage()
                 }
             }
@@ -107,13 +114,13 @@ fun OnboardingScreen(onDone: () -> Unit, onTour: () -> Unit = onDone, onConnect:
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.weight(1f)) {
+                Box(Modifier.weight(1f).padding(end = 12.dp)) {
                     if (!last) TextButton(onClick = onDone, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.onboarding_skip), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     // The end of the welcome offers the guided first sync, once; Start goes straight in.
                     else TextButton(onClick = onTour, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.tour_offer)) }
                 }
                 Dots(pager.currentPage)
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                Box(Modifier.weight(1f).padding(start = 12.dp), contentAlignment = Alignment.CenterEnd) {
                     if (last) {
                         Button(onClick = onConnect, modifier = Modifier.heightIn(min = 48.dp).themeAction(androidx.compose.material3.ButtonDefaults.shape), colors = themedButtonColors()) { Text(stringResource(R.string.onboarding_connect_first), textAlign = TextAlign.Center) }
                     } else {
@@ -263,7 +270,19 @@ private fun StylePage() {
     }
 }
 
-/** Page 4: logins stay on the phone; why the app is free. */
+/** The page before the last in the GitHub and F-Droid builds: plugins, added whenever the user likes, each asking first. */
+@Composable
+private fun PluginsPage() {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Hero { HeroIcon(Icons.Filled.Extension, 72.dp) }
+        Column(readable().padding(horizontal = 24.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.onboarding_plugins_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.onboarding_plugins_text), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+/** The last page: logins stay on the phone; why the app is free. */
 @Composable
 private fun TrustPage() {
     val ctx = LocalContext.current

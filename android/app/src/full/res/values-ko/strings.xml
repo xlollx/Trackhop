@@ -7,4 +7,8 @@
     <string name="setlists_browse_unread">이 페이지에 아직 곡이 없습니다. 로딩을 기다리거나 세트리스트가 있는 공연을 여세요.</string>
     <string name="security_fact_2">Trackhop은 철회할 수 있는 액세스 토큰과, 웹 커넥터의 경우 서비스의 세션만 보관하며, 모두 Android Keystore로 암호화해요.</string>
     <string name="onboarding_security">각 서비스의 자체 페이지에서 로그인해요. Trackhop은 암호화된 철회 가능한 토큰이나 웹 세션만 이 휴대폰에 보관하고 자체 서버는 없어요.</string>
+    <string name="plugins24_note_badge">비공식</string>
+    <string name="plugins24_unchecked">Trackhop 플러그인 목록에 없어요. 플러그인이 스스로 밝힌 내용은 확인되지 않았어요.</string>
+    <string name="onboarding_plugins_title">플러그인</string>
+    <string name="onboarding_plugins_text">플러그인은 Trackhop에 없는 것을 더해요. 라디오 플레이리스트, 커뮤니티 목록, 내 서버 등이에요. 무엇이든 하기 전에 먼저 물어봐요. 설정 › 웹 플러그인에서 언제든 추가하세요.</string>
 </resources>

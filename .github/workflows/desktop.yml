@@ -18,6 +18,7 @@ on:
       - 'android/app/src/main/res/**'
       - 'android/app/build.gradle'
       - 'packaging/msix/**'
+      - 'scripts/desktop_release.sh'
       - '.github/workflows/desktop.yml'
   pull_request:
     branches: [ main ]
@@ -30,6 +31,7 @@ on:
       - 'android/app/src/main/res/**'
       - 'android/app/build.gradle'
       - 'packaging/msix/**'
+      - 'scripts/desktop_release.sh'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
 
@@ -44,6 +46,33 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  test:
+    # On main, the server's tests: Desktop is the same code, and a release waits for them (server.yml, which
+    # runs them on every pull request too, is another workflow: this one cannot wait for it).
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Release scripts
+        run: python3 -m unittest discover -s scripts/tests
+
+      - name: Tests
+        run: gradle -p server test --no-daemon --stacktrace
+
   package:
     strategy:
       fail-fast: false
@@ -85,7 +114,7 @@ jobs:
         run: sudo apt-get install -y -q fakeroot
 
       - name: Build
-        # No tests here: server.yml runs them once for the same JVM code. Each package is still
+        # No tests here: the test job runs them once for the same JVM code. Each package is still
         # started below and must answer ("Starts and answers").
         run: gradle -p server installDist desktopLibs --no-daemon --stacktrace
 
@@ -186,7 +215,7 @@ jobs:
           ! curl -sf -m 3 http://127.0.0.1:8642/health
 
       - name: Keep as artifact
-        continue-on-error: true
+        # The release takes its files from here: one that is not kept fails its package.
         uses: actions/upload-artifact@v7
         with:
           name: Trackhop-Desktop-${{ runner.os }}${{ (runner.os == 'macOS' || runner.arch == 'ARM64') && format('-{0}', runner.arch) || '' }}
@@ -203,9 +232,9 @@ jobs:
     # On main, a server version without its release yet: the release "server-v<version>" with the
     # files of both systems, the Flatpak and the notes of server/CHANGELOG.md. A prerelease, never
     # "latest": the app's releases (v<version>) stay the ones Obtainium and the site's links pick.
-    # A failed Flatpak does not hold the release back: it goes out without the bundle.
-    needs: [ package, flatpak ]
-    if: ${{ !cancelled() && needs.package.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    # A failed Flatpak does not hold the release back: it goes out without the bundle. Failed tests do.
+    needs: [ test, package, flatpak ]
+    if: ${{ !cancelled() && needs.test.result == 'success' && needs.package.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write   # the release and its files
@@ -236,20 +265,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -o pipefail
           v=$(tr -d '[:space:]' < server/VERSION)
-          tag="server-v$v"
-          if gh release view "$tag" > /dev/null 2>&1; then
-            echo "$tag is out already."
-            # A Flatpak that failed on the release's run and built on a later one joins the release it is missing from.
-            f="Trackhop-Desktop-v$v-linux.flatpak"
-            if [ -f flatpak/Trackhop.flatpak ] && ! gh release view "$tag" --json assets -q '.assets[].name' | grep -qx "$f"; then
-              mv flatpak/Trackhop.flatpak "$f" && gh release upload "$tag" "$f" && echo "$f added to $tag."
-            fi
-            # Made from this very commit (a re-run): the jobs after it still get the version.
-            target=$(gh release view "$tag" --json targetCommitish -q .targetCommitish)
-            if [ "$target" = "$GITHUB_SHA" ]; then echo "version=$v" >> "$GITHUB_OUTPUT"; fi
-            exit 0
-          fi
           if [ -f flatpak/Trackhop.flatpak ]; then mv flatpak/Trackhop.flatpak "dist/Trackhop-Desktop-v$v-linux.flatpak"; fi
           # This version's section of server/CHANGELOG.md, without its heading.
           awk -v v="$v" '/^## /{p = ($2 == v)} p && !/^## /' server/CHANGELOG.md > notes.md
@@ -267,9 +284,9 @@ jobs:
 
           **Flatpak (Linux):** \`flatpak install --user Trackhop-Desktop-v$v-linux.flatpak\`, then *Trackhop* in the menu (needs Flathub's GNOME runtime, which Flatpak offers to install).
           EOF
-          gh release create "$tag" dist/* --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "Trackhop Desktop & Server $v" --notes-file notes.md
-          echo "version=$v" >> "$GITHUB_OUTPUT"
+          # Made, completed or left as it is: scripts/desktop_release.sh. The version, for the jobs after it.
+          scripts/desktop_release.sh "$v" "$GITHUB_SHA" dist notes.md | tee release.txt
+          grep '^version=' release.txt >> "$GITHUB_OUTPUT" || true
 
   stores:
     # The new release to winget, Chocolatey and the AUR (stores.yml; each skipped until its secret exists).

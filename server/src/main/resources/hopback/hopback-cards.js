@@ -636,7 +636,7 @@ export function cards(model, S = EN, num = (n) => n.toLocaleString('en'), colour
   const a = m.topArtists || [], songs = m.topSongs || [];
   const one = a[0];
   const out = [];
-  const year = m.year != null ? String(m.year) : '';
+  const year = m.year != null && !m.span ? String(m.year) : '', head = heading(m, S);
   kinds.forEach((kind, idx) => {
     const i = idx + 1;
     let body = '', style = '', title = '', after = '';
@@ -646,12 +646,12 @@ export function cards(model, S = EN, num = (n) => n.toLocaleString('en'), colour
         const names = a.map((x) => x.name);
         const tiles = Array.from({ length: 9 }, (_, k) => cover(sleeve[k] || null, (names[k % Math.max(1, names.length)] || m.source?.name || 'hopback') + (k >= names.length ? ' ' + k : ''), sleeve[k] ? '' : 'hb-pat'));
         style = paint(one ? one.name : (m.source?.name || 'hopback'), colours);
-        title = S.subtitle + (year ? ' · ' + year : '');
+        title = head;
         body = eyebrow(m, m.from || '') +
           '<div class="hb-stage"><div class="hb-sleeve">' + tiles.join('') + '</div>' +
           disc('<svg class="hb-lblsvg" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="hb-i-top" d="M50 50 m-38 0 a38 38 0 1 1 76 0"/></defs><text class="hb-svgd" font-weight="600" font-size="10.5" letter-spacing="1.6" fill="#f6e3e7" text-anchor="middle"><textPath href="#hb-i-top" startOffset="50%">HOPBACK' + (year ? ' · ' + esc(year) : '') + '</textPath></text><text x="50" y="76" class="hb-svgd" font-weight="600" font-size="9" letter-spacing="1" fill="#f6e3e7" text-anchor="middle">' + esc(S.label_side) + ' A</text></svg>', 'hb-spinning hb-crimson', '31%') + '</div>' +
           '<h2 class="hb-big-wm">' + wordmark('d', 'hb-wmbig') + '<span class="hb-sr">hopback</span></h2>' + '<p class="hb-site-big">' + site() + '</p>' +
-          '<p class="hb-rw">' + esc(S.subtitle) + (year ? ' · <span>' + esc(year) + '</span>' : '') + '</p>' +
+          '<p class="hb-rw">' + (m.span ? '<span>' + esc(m.span) + '</span>' : esc(S.subtitle) + (year ? ' · <span>' + esc(year) + '</span>' : '')) + '</p>' +
           '<p class="hb-lead">' + rich(S.lead, { what: m.what || '', n: n - 1 }, num) + '</p>' +
           foot(i, n, '<span class="hb-tapnext">' + esc(S.tap) + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>');
         break;
@@ -776,7 +776,7 @@ export function cards(model, S = EN, num = (n) => n.toLocaleString('en'), colour
         break;
       }
       case 'label': {
-        title = S.subtitle + (year ? ' · ' + year : '');
+        title = head;
         body = '<canvas class="hb-label" width="1080" height="1920" role="img" aria-label="' + esc(say(S.label_alt, { text: labelLines(m, S, num).join('. ') })) + '"></canvas>';
         break;
       }
@@ -785,6 +785,9 @@ export function cards(model, S = EN, num = (n) => n.toLocaleString('en'), colour
   });
   return out;
 }
+
+/** The line beside the wordmark: "Year Rewind · 2026", or [m]'s span alone ("All time"), which is no year rewound. */
+export const heading = (m, S) => m.span || S.subtitle + (m.year != null ? ' · ' + m.year : '');
 
 /** The label's lines under the record: the figures, then the age and the decade, as the 9:16 card prints them. */
 export function labelLines(m, S, num = (n) => n.toLocaleString('en')) {

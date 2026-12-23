@@ -35,6 +35,8 @@ internal class CliCommands(
     val api: Cli.Client, val out: PrintStream, val asJson: Boolean,
     /** The encrypted backup's password, asked when needed ([Cli.backupPassword]); none for the MCP tools. */
     private val password: (prompt: String, twice: Boolean) -> CharArray? = { _, _ -> null },
+    /** Where a remark about a command goes, never among what it answers; null for the MCP tools. */
+    private val err: PrintStream? = null,
 ) {
     fun run(command: String, p: List<String>, o: Cli.Opts = Cli.Opts()): Int = when (command) {
         "status" -> status()
@@ -42,9 +44,10 @@ internal class CliCommands(
         "show" -> show(one(p, "show <sync>"))
         "run" -> runSyncs(p, o.has("all"), o.has("wait"), o.has("anyway"), group(o), o.has("confirm-removals"), o.has("retry-not-found"))
         "enable", "disable" -> toggle(one(p, "$command <sync>"), command == "enable")
-        "new" -> newSync(p, o)
-        "edit" -> editSync(p, o)
-        "delete", "rm" -> deleteSync(one(p, "delete <sync>"))
+        "continue" -> { need(p, 2, "continue <sync> <on|off>"); continues(p.dropLast(1).joinToString(" "), p.last()) }
+        "new" -> newSync(p, o).also { unused(o) }
+        "edit" -> editSync(p, o).also { unused(o) }
+        "delete", "rm" -> deleteSync(one(p, "delete <sync>"), o.has("yes"))
         "move" -> { need(p, 2, "move <sync> <position|up|down|top|bottom>"); move(p.dropLast(1).joinToString(" "), p.last()) }
         "stop", "pause", "resume" -> runState(one(p, "$command <sync>"), command)
         "preview" -> preview(one(p, "preview <sync>"))
@@ -93,7 +96,7 @@ internal class CliCommands(
         "crowded" -> crowded()
         "spread" -> spread(o.has("apply"))
         "multi" -> CliMulti(this).run(p, o)
-        else -> CliConn(this).run(command, p, o) ?: CliRadio(this).run(command, p, o) ?: CliV2(this).run(command, p, o) ?: CliParity(this).run(command, p, o) ?: CliNotifications(this).run(command, p, o) ?: CliBlocklist(this).run(command, p, o) ?: CliUpdater(this).run(command, p, o) ?: CliAssistants(this).run(command, p, o) ?: throw Cli.Failure(2, "unknown command \"$command\". See: trackhop help")
+        else -> CliConn(this).run(command, p, o) ?: CliRadio(this).run(command, p, o) ?: CliV2(this).run(command, p, o) ?: CliParity(this).run(command, p, o) ?: CliNotifications(this).run(command, p, o) ?: CliBlocklist(this).run(command, p, o) ?: CliUpdater(this).run(command, p, o) ?: CliAssistants(this).run(command, p, o) ?: CliPlugins(this).run(command, p, o) ?: CliCommunity(this).run(command, p, o) ?: throw Cli.Failure(2, "unknown command \"$command\". See: trackhop help")
     }
 
     private fun need(p: List<String>, n: Int, form: String) { if (p.size < n) throw Cli.Failure(2, "usage: trackhop $form") }
@@ -199,6 +202,7 @@ internal class CliCommands(
         matchingLine(o).takeIf { it.isNotEmpty() }?.let { out.println("  matching: $it") }
         groups(o).takeIf { it.isNotEmpty() }?.let { out.println("  $it") }
         o.l("nextRun")?.let { out.println("  next run ${whenAt(it)}") }
+        continuesText(o)?.let { out.println("  $it") }
         val runs = o["runs"]?.jsonArray.orEmpty()
         if (runs.isNotEmpty()) out.println("Runs:")
         for (r in runs.map { it.jsonObject }) out.println("  ${whenAt(r.l("started"))}  ${result(r)}")
@@ -563,6 +567,8 @@ internal class CliCommands(
         o.value("at")?.let { put("at", it) }
         o.value("days")?.let { d -> put("days", buildJsonArray { d.split(',').filter { it.isNotBlank() }.forEach { add(day(it)) } }) }
         o.value("changes")?.let { put("changes", it) }
+        // Both given were always taken as --follows.
+        if (o.has("no-follows")) put("follows", false)
         if (o.has("follows")) put("follows", true)
         o.value("color")?.let { put("color", if (it == "none") "" else it) }
         o.value("label")?.let { put("label", if (it == "none") "" else it) }
@@ -626,6 +632,12 @@ internal class CliCommands(
         return buildJsonObject { tags.forEach { (k, v) -> put(k, v) } }
     }
 
+    /** The options given that the command never looked at (another command's): one line, apart from the answer, instead of nothing. */
+    private fun unused(o: Cli.Opts) {
+        val left = o.unread()
+        if (left.isNotEmpty() && !asJson) err?.println("trackhop: not an option of this command, so nothing was done with it: ${left.joinToString(", ") { "--$it" }}")
+    }
+
     private fun isLink(s: String) = s.startsWith("http://") || s.startsWith("https://")
 
     private fun newSync(p: List<String>, o: Cli.Opts): Int {
@@ -669,8 +681,13 @@ internal class CliCommands(
     /** ", two-way" for half of a pair (with its removals when they travel too), "" for a sync on its own. */
     private fun pair(o: JsonObject) = if (o.b("twoWay")) ", two-way" + (if (o.b("twoWayRemovals")) " with removals" else "") else ""
 
-    private fun deleteSync(ask: String): Int {
+    /** Only a whole name or an id deletes: a piece of a name may be another sync's than the one meant ([yes]: it is meant). */
+    private fun deleteSync(ask: String, yes: Boolean): Int {
         val target = sync(ask)
+        val name = target.s("name")
+        if (!yes && ask != target.s("id") && !name.trim().equals(ask.trim(), ignoreCase = true)) {
+            throw Cli.Failure(2, "\"$ask\" is only a part of a name: nothing was deleted. To delete that sync, give its whole name or its id: trackhop delete \"$name\" (${target.s("id")})")
+        }
         val r = api.send("DELETE", "syncs/${enc(target.s("id"))}")
         if (asJson) print(r) else out.println("Deleted ${target.s("name")}. Its playlists stay as they are.")
         return 0
@@ -681,6 +698,18 @@ internal class CliCommands(
         val r = api.post("syncs/${enc(target.s("id"))}/move", buildJsonObject { to.toIntOrNull()?.let { put("to", it) } ?: put("to", to) }).jsonObject
         if (asJson) print(r) else out.println("${target.s("name")}: now ${r.n("position")} of ${r.n("of")}")
         return 0
+    }
+
+    /** A sync a service's daily limit stopped: whether it goes on by itself once that renews. */
+    private fun continues(ask: String, answer: String): Int {
+        val on = when (answer.lowercase()) { "on" -> true; "off" -> false; else -> throw Cli.Failure(2, "usage: trackhop continue <sync> <on|off>") }
+        val o = api.send("PATCH", "syncs/${enc(sync(ask).s("id"))}", buildJsonObject { put("continues", on) }).jsonObject
+        if (asJson) print(o) else out.println("${o.s("name")}: ${continuesText(o) ?: "nothing to continue"}")
+        return 0
+    }
+
+    private fun continuesText(o: JsonObject): String? = (o["continues"] as? JsonObject)?.let { c ->
+        if (c.b("on")) "stopped by today's limit, continues by itself ${whenAt(c.l("at"))}" else "stopped by the daily limit, does not continue by itself"
     }
 
     private fun runState(ask: String, what: String): Int {
@@ -747,6 +776,52 @@ internal class CliCommands(
             ?: throw Cli.Failure(1, "that sync has not run yet")
     }
 
+    /**
+     * The rows of a numbered list ("trackhop review", "trackhop tofix"). Rows leave the list after every
+     * action, and a new run brings another one: with --list and the code printed under the list it was
+     * read from ([code]), a number is refused once that list has changed. By itself it is a row of the
+     * list as it is now, and [aboutNumbers] tells of the code.
+     */
+    internal object Rows {
+        fun code(ids: List<String>): String = "%08x".format(java.util.zip.CRC32().apply { update(ids.joinToString("\n").toByteArray(Charsets.UTF_8)) }.value)
+
+        /** Refuses a [given] --list that is not the list as it is now ([now]); [see] prints it again. */
+        fun check(given: String?, now: String, see: String) {
+            if (given != null && !given.equals(now, ignoreCase = true)) throw Cli.Failure(2, "the list has changed since: look at it again ($see) and use its new numbers. Nothing was done")
+        }
+    }
+
+    /** A number was given without --list, and named a row: see [aboutNumbers]. */
+    private var bareNumber = false
+
+    /**
+     * The ids [refs] name among [ids]: an id of the list, a row's number, or text as it is (an id the list
+     * does not have). [listed]: --list was given and is this list's, so a number is a row before anything
+     * else; without it an id comes first (some services' ids are numbers too, and "12345" is then no row).
+     */
+    internal fun rows(ids: List<String>, refs: List<String>, listed: Boolean, missing: (Int) -> Cli.Failure = { Cli.Failure(2, "no row $it in that list") }): List<String> = refs.map { r ->
+        val n = r.toIntOrNull()
+        val row = n?.let { ids.getOrNull(it - 1) }
+        when {
+            listed && row != null -> row
+            r in ids || n == null -> r
+            row != null -> row.also { bareNumber = true }
+            else -> throw missing(n)
+        }
+    }
+
+    /** After an action on rows named by their number alone: one line, apart from the answer. */
+    internal fun aboutNumbers() {
+        if (bareNumber && !asJson) err?.println("trackhop: the numbers change after every action; --list <code>, the code printed under the list, makes sure a number is the row you saw")
+    }
+
+    /** Under what an action did: the songs it was about. */
+    internal fun printTracks(r: JsonObject) {
+        val tracks = (r["tracks"] as? JsonArray).orEmpty().map { it.jsonObject }
+        tracks.take(MAX_LIST).forEach { out.println("  ${ref(it)}") }
+        if (tracks.size > MAX_LIST) out.println("  (and ${tracks.size - MAX_LIST} more)")
+    }
+
     private fun review(p: List<String>, o: Cli.Opts): Int {
         need(p, 1, "review <sync> [ignore|keep|discard|pick|replace|restore ...]")
         val actions = setOf("ignore", "keep", "discard", "pick", "replace", "restore")
@@ -758,6 +833,8 @@ internal class CliCommands(
         val now = api.get("runs/${enc(run)}/review").jsonObject
         fun section(k: String) = now[k]?.jsonArray.orEmpty().map { it.jsonObject }
         val notFound = section("notFound"); val toCheck = section("toCheck"); val removed = section("removed")
+        val code = Rows.code(listOf(run) + notFound.map { it.s("id") } + "" + toCheck.map { it["source"]!!.jsonObject.s("id") })
+        val see = "trackhop review \"${target.s("name")}\""
         if (action == null) {
             if (asJson) return print(now).let { 0 }
             out.println("Run of ${whenAt(now.l("started"))} ($run)")
@@ -768,15 +845,15 @@ internal class CliCommands(
             toCheck.forEachIndexed { i, m -> out.println("  ${i + 1}. ${ref(m["source"]!!.jsonObject)}  ->  ${ref(m["match"]!!.jsonObject)} (${((m["score"].str()?.toDoubleOrNull() ?: 0.0) * 100).toInt()}%)") }
             if (removed.isNotEmpty()) out.println("Removed (trackhop review ... restore puts them back):")
             removed.forEachIndexed { i, t -> out.println("  ${i + 1}. ${ref(t)}") }
+            if (notFound.isNotEmpty() || toCheck.isNotEmpty()) out.println("To act on rows by their number, add --list $code: it makes sure they are the rows of this list.")
             return 0
         }
+        Rows.check(o.value("list"), code, see)
         // A number from the list, "all", or an id as the API shows it.
         fun ids(rows: List<JsonObject>, refs: List<String>, idOf: (JsonObject) -> String): JsonElement {
             if (refs.isEmpty()) throw Cli.Failure(2, "say which: numbers from trackhop review, or all")
             if (refs == listOf("all")) return JsonPrimitive("all")
-            // An id of the list first: some services' ids are numbers too, and "12345" is then no row.
-            val known = rows.map(idOf).toSet()
-            return buildJsonArray { refs.forEach { r -> add(if (r in known) r else r.toIntOrNull()?.let { n -> rows.getOrNull(n - 1)?.let(idOf) ?: throw Cli.Failure(2, "no row $n in that list") } ?: r) } }
+            return buildJsonArray { rows(rows.map(idOf), refs, o.value("list") != null).forEach { add(it) } }
         }
         val body = buildJsonObject {
             put("action", action)
@@ -791,7 +868,8 @@ internal class CliCommands(
             }
         }
         val r = api.post("runs/${enc(run)}/review", body).jsonObject
-        if (asJson) print(r) else out.println(r.s("done"))
+        if (asJson) print(r) else { out.println(r.s("done")); printTracks(r) }
+        aboutNumbers()
         return 0
     }
 

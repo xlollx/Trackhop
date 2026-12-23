@@ -13,7 +13,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -75,8 +74,11 @@ object Mcp {
     private val RUN = Param("run", "string", "A run's id (list_runs); left out, the newest run with something to review.", required = false)
     private val WAIT = Param("wait", "boolean", "Wait until it ends and answer with the result (it can take minutes). Default false: answer at once.", required = false)
 
-    private fun JsonObject.text(key: String): String =
-        this[key]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } ?: throw Cli.Failure(2, "missing \"$key\"")
+    private fun JsonObject.text(key: String): String {
+        val v = this[key]
+        if (v is JsonArray || v is JsonObject) throw Cli.Failure(2, "\"$key\" is one text, not a list or an object")
+        return (v as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } ?: throw Cli.Failure(2, "missing \"$key\"")
+    }
 
     private fun JsonObject.flag(key: String): Boolean = (this[key] as? JsonPrimitive)?.booleanOrNull == true
 
@@ -100,12 +102,25 @@ object Mcp {
         Param("at", "string", "For daily and weekly: the time, HH:MM.", required = false),
         Param("days", "string", "Days of the week, e.g. \"mon,fri\".", required = false),
         Param("changes", "string", "add (only add), mirror (also remove what leaves the source) or archive (keep every track ever seen).", required = false),
-        Param("follows", "boolean", "With mirror: the source changes by itself (a daylist), its big removals need no confirmation.", required = false),
+        Param("follows", "boolean", "With mirror: the source changes by itself (a daylist), its big removals need no confirmation; false turns it off. Leave out when making a sync: the playlists known to change by themselves are recognized.", required = false),
         Param("color", "string", "A colour: red, orange, yellow, green, teal, blue, purple, pink, #RRGGBB, or none.", required = false),
         Param("label", "string", "The sync's label: a label's name or id (the card takes its colour), or none.", required = false),
         Param("tags", "string", "Tags to add or change, as \"genre=metal, mood=gym\"; a key alone (\"kids\") is a tag too.", required = false),
         Param("untag", "string", "Tag keys to take off, e.g. \"genre, mood\" (edit_sync).", required = false),
         Param("favorite", "boolean", "true to star the sync (shown first), false to take the star off.", required = false),
+        Param("use_schedule", "string", "A saved schedule's name or id (list_schedules) for the sync to follow, instead of schedule or every; none: its own timing again.", required = false),
+        Param("strictness", "string", "How close a match must be: lenient, normal or strict.", required = false),
+        Param("explicit", "string", "Which version is preferred: clean, either or explicit.", required = false),
+        Param("explicit_only", "boolean", "true: only the version explicit names, never the other.", required = false),
+        Param("same_album", "boolean", "true: only a match from the same album.", required = false),
+        Param("studio_only", "boolean", "true: only studio versions.", required = false),
+        Param("artist_names_differ", "boolean", "true: the artists' names can be written differently.", required = false),
+        Param("keep_order", "boolean", "true: the destination keeps the source's order.", required = false),
+        Param("copy_cover", "boolean", "false: the source's cover does not go to the destination.", required = false),
+        Param("copy_ratings", "boolean", "true: copy the source's star ratings, to a destination that takes them.", required = false),
+        Param("copy_computed_ratings", "boolean", "true: also the stars iTunes derived from the album.", required = false),
+        Param("blocklist", "string", "This sync and the blocklist: follow (as the settings say), always or never.", required = false),
+        Param("ai_filter", "string", "This sync and known AI artists: follow (as the settings say), always or never.", required = false),
         Param("two_way", "boolean", "true: also make the reverse sync (marked ↔) between two existing playlists of the user's, so what is added on either side reaches the other; false (edit_sync): delete the reverse sync.", required = false),
         Param("two_way_removals", "boolean", "With two_way: a track removed on one side is removed on the other too (false: a pair only adds).", required = false),
     )
@@ -155,6 +170,11 @@ object Mcp {
             val on = (a["enabled"] as? JsonPrimitive)?.booleanOrNull ?: throw Cli.Failure(2, "missing \"enabled\"")
             Call(if (on) "enable" else "disable", listOf(a.text("sync")))
         },
+        Tool("set_sync_continues", "Continue after a daily limit", "Whether a sync stopped by a service's daily limit (its \"continues\") goes on by itself once the limit renews.",
+            listOf(SYNC, Param("on", "boolean", "true to go on by itself, false to wait for the person.")), readOnly = false) { a ->
+            val on = (a["on"] as? JsonPrimitive)?.booleanOrNull ?: throw Cli.Failure(2, "missing \"on\"")
+            Call("continue", listOf(a.text("sync"), if (on) "on" else "off"))
+        },
         Tool("list_services", "List services", "The music services added to Trackhop and whether each is connected.",
             emptyList(), readOnly = true) { Call("services") },
         Tool("list_playlists", "List playlists", "A service's playlists (and its liked songs), with their ids and sizes.",
@@ -184,10 +204,12 @@ object Mcp {
             ) + SYNC_OPTIONS, readOnly = false) { a ->
             Call("new", listOfNotNull(a.text("source_service"), a.text("source_playlist"), a.text("target_service"), a.opt("target_playlist")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti())
         },
-        Tool("edit_sync", "Change a sync", "Changes a sync's name, timing, what it does with removals, colour, label, tags or star, and whether it is two-way. Only what is given changes.",
+        Tool("edit_sync", "Change a sync", "Changes a sync's name, timing, what it does with removals, matching rules, order, ratings, colour, label, tags or star, and whether it is two-way. Only what is given changes.",
             listOf(SYNC) + SYNC_OPTIONS, readOnly = false) { a -> Call("edit", listOf(a.text("sync")), values = a.syncValues(), flags = a.syncFlags(), multi = a.syncMulti()) },
-        Tool("delete_sync", "Delete a sync", "Deletes a sync (its playlists stay as they are). Ask the user first.",
-            listOf(SYNC), readOnly = false, destructive = true) { a -> Call("delete", listOf(a.text("sync"))) },
+        Tool("delete_sync", "Delete a sync", "Deletes a sync (its playlists stay as they are), by its whole name or its id: a part of a name is refused. Ask the user first. A sync that is part of a multi sync (\"multi\" in list_syncs) is refused: delete_multi_sync deletes the whole of it.",
+            listOf(Param("sync", "string", "The sync's whole name or its id, as list_syncs shows them.")), readOnly = false, destructive = true) { a -> Call("delete", listOf(a.text("sync"))) },
+        Tool("delete_multi_sync", "Delete a multi sync", "Deletes a multi sync (one source playlist kept on several targets) and all its syncs; every playlist stays as it is. Ask the user first.",
+            listOf(Param("multi", "string", "The multi sync's id or whole name, as \"multi\" gives them in list_syncs.")), readOnly = false, destructive = true) { a -> Call("multi", listOf("delete", a.text("multi"))) },
         Tool("move_sync", "Move a sync in the list", "Moves a sync in the list (the order of Run all and of the widgets).",
             listOf(SYNC, Param("to", "string", "A position from 1, or up, down, top, bottom.")), readOnly = false) { a -> Call("move", listOf(a.text("sync"), a.text("to"))) },
         Tool("stop_sync", "Stop a running sync", "Stops a sync that is running now.", listOf(SYNC), readOnly = false) { a -> Call("stop", listOf(a.text("sync"))) },
@@ -207,7 +229,7 @@ object Mcp {
             listOf(
                 SYNC,
                 Param("action", "string", "ignore, keep, discard, pick, replace or restore."),
-                Param("tracks", "array", "The rows: their ids from get_review, or [\"all\"]. One for pick and replace; none for restore.", required = false),
+                Param("tracks", "array", "The songs: their ids from get_review, or [\"all\"]. One for pick and replace; none for restore.", required = false),
                 Param("choice", "string", "For pick and replace: the right track, as \"Artist - Title\", a link, or its id on the destination.", required = false),
                 RUN,
             ), readOnly = false, destructive = true) { a ->
@@ -310,7 +332,7 @@ object Mcp {
             listOf(Param("apply", "boolean", "true: save the new times. Default false: only show them.", required = false)), readOnly = false) { a ->
             Call("spread", flags = setOfNotNull("apply".takeIf { a.flag("apply") }))
         },
-        Tool("get_diagnostics", "Read the diagnostics", "Trackhop's technical report: version, system, services, syncs, the last runs and the log since a time, without secrets. Read it to explain an error to the user. Names of syncs, playlists and tracks are left out unless names is true.",
+        Tool("get_diagnostics", "Read the diagnostics", "Trackhop's technical report: version, system, services, syncs, the last runs and the log since a time, without the keys, addresses and account names it recognizes. Read it to explain an error to the user. Names of syncs, playlists and tracks are left out unless names is true.",
             DIAG, readOnly = true) { a -> Call("diagnostics", values = a.values("since"), flags = setOfNotNull("names".takeIf { a.flag("names") })) },
         Tool("prepare_issue", "Prepare a GitHub issue", "A GitHub issue made ready for the user, never sent: its title, its text with the diagnostics, and a link that opens it prefilled. When the same error is already reported, suggestion says what to do instead: comment (open issue), update (fixed in a newer version) or comment_closed. Show the user the text and the link; they send it. With a GitHub tool of the user's own, create it only after they confirm.",
             DIAG + listOf(
@@ -322,13 +344,17 @@ object Mcp {
             listOf(Param("task", "string", "The task's id.")), readOnly = true) { a -> Call("task", listOf(a.text("task"))) },
     )
 
-    private fun JsonObject.syncValues() = values("name", "schedule", "every", "at", "days", "changes", "color", "label")
+    private fun JsonObject.syncValues() = values("name", "schedule", "every", "at", "days", "changes", "color", "label", "strictness", "explicit", "blocklist") +
+        listOfNotNull(opt("use_schedule")?.let { "use-schedule" to it }, opt("ai_filter")?.let { "ai-filter" to it })
     private fun JsonObject.syncFlags() = setOfNotNull(
-        "follows".takeIf { flag("follows") },
         (this["favorite"] as? JsonPrimitive)?.booleanOrNull?.let { if (it) "favorite" else "unfavorite" },
         (this["two_way"] as? JsonPrimitive)?.booleanOrNull?.let { if (it) "two-way" else "one-way" },
         (this["two_way_removals"] as? JsonPrimitive)?.booleanOrNull?.let { if (it) "two-way-removals" else "no-two-way-removals" },
-    )
+    ) + SWITCHES.mapNotNull { k -> (this[k] as? JsonPrimitive)?.booleanOrNull?.let { on -> (if (on) "" else "no-") + k.replace('_', '-') } }
+
+    /** The yes/no arguments of a sync that the command line has as --name and --no-name. */
+    private val SWITCHES = listOf("follows", "explicit_only", "same_album", "studio_only", "artist_names_differ", "keep_order", "copy_cover", "copy_ratings", "copy_computed_ratings")
+
     private fun JsonObject.syncMulti() = listOfNotNull(
         opt("tags")?.parts()?.takeIf { it.isNotEmpty() }?.let { "tag" to it },
         opt("untag")?.parts()?.takeIf { it.isNotEmpty() }?.let { "untag" to it },
@@ -408,12 +434,12 @@ object Mcp {
     fun handle(message: JsonElement, version: String, scopes: Set<String>? = null, api: () -> Cli.Client): JsonObject? {
         val m = message as? JsonObject ?: return error(null, -32600, "Invalid request")
         val id = m["id"]
-        val method = m["method"]?.jsonPrimitive?.contentOrNull ?: return if (id == null) null else error(id, -32600, "Invalid request")
+        val method = (m["method"] as? JsonPrimitive)?.contentOrNull ?: return if (id == null) null else error(id, -32600, "Invalid request")
         if (id == null || id is JsonNull) return null
         val params = m["params"] as? JsonObject ?: JsonObject(emptyMap())
         return when (method) {
             "initialize" -> {
-                val asked = params["protocolVersion"]?.jsonPrimitive?.contentOrNull
+                val asked = (params["protocolVersion"] as? JsonPrimitive)?.contentOrNull
                 reply(id, buildJsonObject {
                     put("protocolVersion", asked?.takeIf { it in VERSIONS } ?: VERSIONS.first())
                     putJsonObject("capabilities") { putJsonObject("tools") { put("listChanged", false) } }
@@ -425,12 +451,15 @@ object Mcp {
             "ping" -> reply(id, JsonObject(emptyMap()))
             "tools/list" -> reply(id, toolList(scopes))
             "tools/call" -> {
-                val name = params["name"]?.jsonPrimitive?.contentOrNull ?: return error(id, -32602, "Missing tool name")
+                val name = (params["name"] as? JsonPrimitive)?.contentOrNull ?: return error(id, -32602, "Missing tool name")
                 val tool = TOOLS.firstOrNull { it.name == (McpV2.aliases[name] ?: name) } ?: return error(id, -32602, "Unknown tool: $name")
                 if (!Scopes.allowsTool(scopes, tool.name)) return reply(id, result(false, Scopes.toolRefusal(tool.name)))
                 val args = params["arguments"] as? JsonObject ?: JsonObject(emptyMap())
+                // Whatever an argument holds, the answer is a result the assistant can read and correct: never the end of the server.
                 val call = try { tool.command(args) } catch (f: Cli.Failure) { return reply(id, result(false, f.message ?: "wrong arguments")) }
+                    catch (e: Exception) { return reply(id, result(false, "wrong arguments: ${e.message ?: e.javaClass.simpleName}")) }
                 val (ok, text) = try { run(api(), call) } catch (f: Cli.Failure) { false to (f.message ?: "failed") }
+                    catch (e: Exception) { false to "failed: ${e.message ?: e.javaClass.simpleName}" }
                 reply(id, result(ok, text))
             }
             else -> error(id, -32601, "Method not found: $method")
@@ -453,7 +482,7 @@ object Mcp {
         while (true) {
             val line = input.readLine() ?: return
             if (line.isBlank()) continue
-            val answer = handleAny(line, version, null, lazyApi) ?: continue
+            val answer = (try { handleAny(line, version, null, lazyApi) } catch (e: Exception) { error(null, -32603, "Internal error: ${e.message ?: e.javaClass.simpleName}") }) ?: continue
             output.println(answer.toString())
             output.flush()
         }

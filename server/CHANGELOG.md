@@ -5,6 +5,45 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.5.0
+
+- **Multi syncs are quicker**: once the multi sync's list is ready, its targets run together, at most three at a time and never two on one service, so a slow service no longer keeps the others waiting. The same on the phone, on Desktop and in Docker.
+- **A sync stopped by YouTube's daily limit goes on by itself**, a few minutes after the limit renews, every day until the copy is done. It is on from the start: its page says when it goes on, with a button to turn that off for the sync. Several syncs that wait go on one after the other. New: `trackhop continue <sync> on|off`, `continues` in the API and the MCP tool `set_sync_continues`.
+- **Long playlists on Navidrome, Gonic and the other Subsonic servers**: a long playlist written again in another order is no longer left at its first 100 songs when the connection drops. The next run finishes it, and the songs that were missing are not taken for removed.
+- **A lost answer no longer sends a song twice**, on every service: when the connection drops after an added song or a new playlist went out, it is not sent again by itself. A call that never ends is closed after ten minutes, so a sync no longer hangs on it.
+- **Another version is asked about**: when the target has only another version of a song it held before (the original for a remix), the song stays and the review asks about it.
+- **Radio syncs**: one turned off while it listens no longer runs once more.
+- **Command line**: `trackhop delete` wants the sync's whole name or its id. A piece of a name deletes nothing and says what to type; a script that relies on a piece needs `--yes`. `--no-follows`, `--blocklist` and `--ai-filter` work on a sync, and an option a command does not use is said on stderr.
+- **AI assistants**: they can set a sync's matching rules, order, cover, ratings, blocklist and AI filter, as the command line can. On Desktop you allow an assistant by typing the code its page shows, under Tools › API; requests are no longer listed there. Under a sub-path some assistants look for the sign-in at the root of the address: the page and the [Docker guide](https://trackhop.org/guide/docker#under-a-sub-path) name the two addresses your reverse proxy must pass.
+- **Lidarr**: what MusicBrainz answered is saved in groups instead of after every song, and when that memory is full the newest answers stay.
+- **Grafana kit**: its guide uses a token that can only read, in a file that only Prometheus can open.
+- **Smaller fixes**: a page that fails because the memory is finished says so and writes it in the log; the Docker image's labels no longer say beta; the Flatpak shows the version installed.
+
+## 2.4.6
+
+Released with the app's 2.4.6. On Desktop and Docker, fixes only: scripts, API calls and files of earlier versions go on working, but for the one refusal under Multi syncs.
+
+- **Removals only from a list read whole**: when a service sends a playlist only in part (a page lost on the way, rows of a public Last.fm page that cannot be read), a sync no longer takes the missing songs for removed ones. From Liked songs and from such pages the new songs still arrive and the removals wait, and the run says so. A playlist that comes shorter than the service counts it stops a mirror before anything is written, as before, and the preview asks. Liked songs are no longer cut without a word on long lists.
+- **Changing a match**: replacing a wrong match in the review adds the right song first, and never removes the old one while another song of the sync still uses it.
+- **Songs just added stay** on your own server (Navidrome, Jellyfin, Plex…) when its list does not show them yet: the target was written again without them, and no later run put them back. The same with "Keep the source's order". Entries that lead to no song still go.
+- **Two-way sync**: a song one side holds twice (the album's and the single's) no longer comes back after you remove it on the other side.
+- **A refused removal** ends the run with its error, as before, but what the run added and matched is now remembered.
+- **Plex, Jellyfin, Emby behind a proxy**: an error page sent while the server restarts no longer wipes the saved matches and your choices in the review.
+- **Deezer, SoundCloud, Spotify, Gaana and Audiomack by web sign-in**: when the connection drops, a new playlist or an added song is no longer sent twice.
+- **Several servers of the same kind** (two Plex, two Navidrome…) each keep their own matches, ignored songs and review choices. The songs of the second server are searched once more after the update; what you chose by hand is found again.
+- **Backups and the configuration file** carry the review's choices, and a match you corrected by hand is not put back by an older file. Files of earlier versions are read as before.
+- **Hopback from your own server**: Jellyfin, Emby, Navidrome, Plex and Lyrion are read whole and no longer stop at the first 50 songs, so the totals are right (a large library takes longer, and the page says how far it is). "All time" stands where the server does not count by year. Playlists that could not be read are named, here and in Two subscriptions.
+- **Several people on one server**: a person's Trackhop that was restarted or removed writes nothing more, so old data never comes back over the new. A `users.json` that cannot be read is kept aside, and the Users page says so.
+- **Multi syncs**: a sync that is part of a multi sync is no longer deleted, or its two-way turned off, by itself, which left the others running without it (the API answers 409 and says what to call). A multi sync left without its source has a card to mend or delete it. New: `trackhop multi delete` and the MCP tool `delete_multi_sync`.
+- **Review and To fix by number**: the lists print a code; with `--list CODE` a row's number is refused once the list has changed. Without it numbers work as before, with a line on stderr. The answers name the songs they were about.
+- **AI assistants**: a refresh token sent twice within a minute renews instead of ending the connection, a wrong argument is an answer the assistant can read, and a bad sign-in request stays on a Trackhop page instead of leading elsewhere.
+- **Under a sub-path** (`SONGPORT_URL=https://host/trackhop`): the sign-in with several people, and every button and script, keep the path.
+- **YouTube's daily limit** stops the run at once and says when it ends, in the server's time zone (`TZ` in Docker).
+- **Lidarr**: songs it could not take yet are sent again after a later sync, at most once an hour.
+- **Saved matches and a sync's matches**: the search takes title, artist and album together, in any order.
+- **Smaller fixes**: the update check no longer holds the scheduled syncs and waits an hour after no answer; Disconnect asks first; the rest of a sync's form is saved when two-way is refused; a sync edited while its run ends keeps the edit.
+- **Technical reports** hide more: servers, keys, people's names and folders are recognised by their shape too. Read a report before you share it all the same.
+
 ## 2.4.5
 
 Released with the app's 2.4.5.

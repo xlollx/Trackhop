@@ -127,7 +127,7 @@ fun BackupScreen(onClose: () -> Unit) {
                 // Scheduled syncs from another device arrive turned off: said here, and on their cards.
                 val paused = if (r.paused > 0) "\n" + ctx.getString(R.string.backup_config_paused, r.paused, r.from.ifBlank { ctx.getString(R.string.backup_device_other) }) else ""
                 snackbar.showSnackbar(
-                    ctx.getString(R.string.backup_config_restored, r.syncs) + paused,
+                    ctx.getString(R.string.backup_config_restored, r.syncs) + paused + (if (r.plugins > 0) "\n" + ctx.getString(R.string.plugins24_restored, r.plugins) else ""),
                     duration = if (r.paused > 0) androidx.compose.material3.SnackbarDuration.Long else androidx.compose.material3.SnackbarDuration.Short,
                 )
             }.onFailure { snackbar.showSnackbar(it.userMessage(ctx)) }
@@ -422,7 +422,7 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLo
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.backup_full_confirm_body, s.syncs, s.matches, s.files, s.writtenBy.ifBlank { "Trackhop" }))
-                    Text(stringResource(R.string.backup_full_contents, f.secrets.vault.size + f.secrets.clientSecrets.size, webCount))
+                    Text(stringResource(R.string.backup_full_contents, f.secrets.count, webCount))
                     Text(stringResource(R.string.backup_full_adds))
                     if (f.channels.isNotEmpty()) Text(androidx.compose.ui.res.pluralStringResource(R.plurals.backup_config_channels, f.channels.size, f.channels.size))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -458,6 +458,7 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLo
                             Scheduler.applyKeepAlive(ctx)
                             val lines = buildList {
                                 add(ctx.getString(R.string.backup_config_restored, r.syncs))
+                                if (r.plugins > 0) add(ctx.getString(R.string.plugins24_restored, r.plugins))
                                 add(ctx.getString(R.string.backup_full_restored, restored.signIns))
                                 if (restored.kept.isNotEmpty()) add(ctx.getString(R.string.backup_full_kept, restored.kept.size))
                                 if (restored.webSkipped) add(ctx.getString(R.string.backup_full_web_skipped))

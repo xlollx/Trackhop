@@ -93,6 +93,74 @@ class RadioTest {
         assertFalse(runner.radio.isListening(job.id))
     }
 
+    /** A Trackhop that stops (a person's, on a shared server) stops listening: the stream it was reading does not go on adding songs. */
+    @Test fun aStoppedRunnerNoLongerListens() {
+        station = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        station.executor = java.util.concurrent.Executors.newCachedThreadPool()
+        // A station that never ends: a new song every few milliseconds, for as long as someone listens.
+        station.createContext("/stream") { ex ->
+            ex.responseHeaders.add("icy-metaint", "8")
+            ex.sendResponseHeaders(200, 0)
+            runCatching {
+                ex.responseBody.use { out ->
+                    var n = 0
+                    while (true) {
+                        out.write(ByteArray(8) { 0x55 })
+                        val meta = "StreamTitle='Band ${++n} - Song $n';".toByteArray()
+                        val blocks = (meta.size + 15) / 16
+                        out.write(blocks)
+                        out.write(meta.copyOf(blocks * 16))
+                        out.flush()
+                        Thread.sleep(20)
+                    }
+                }
+            }
+        }
+        station.start()
+        val job = radioJob("http://127.0.0.1:${station.address.port}/stream")
+        val runner = Runner(env)
+        runner.radio.tick(LocalDateTime.now())
+        val heard = File(data, "csv/${job.source.playlistId}.csv")
+        waitFor("songs heard") { CsvCodec.parse(heard.readText()).size >= 3 }
+        runner.stop()
+        runBlocking { kotlinx.coroutines.withTimeout(20_000) { runner.ended() } }
+        val then = CsvCodec.parse(heard.readText()).size
+        Thread.sleep(600)
+        assertEquals("songs still arriving after the stop", then, CsvCodec.parse(heard.readText()).size)
+    }
+
+    /** Turned off while it listens (it was adding the wrong songs): no last run, and nothing more is noted. */
+    @Test fun aRadioSyncTurnedOffWhileItListensDoesNotRunAgain() {
+        startStation(listOf("Band A - Song One"))
+        val job = radioJob("http://127.0.0.1:${station.address.port}/stream")
+        val runner = Runner(env)
+        runner.radio.tick(LocalDateTime.now())
+        waitFor("the first run") { env.store.job(job.id)!!.lastRunEpoch > 0 && !runner.isRunning(job.id) }
+        val ran = env.store.job(job.id)!!
+        env.store.upsertJob(ran.copy(enabled = false))
+        runner.radio.tick(LocalDateTime.now())
+        assertFalse(runner.radio.isListening(job.id))
+        Thread.sleep(1_500)
+        assertFalse(runner.isRunning(job.id))
+        assertEquals("it ran after being turned off", ran.lastReportId, env.store.job(job.id)!!.lastReportId)
+    }
+
+    /** The window's end, with the sync still on, has its last run. */
+    @Test fun aRadioSyncRunsOnceMoreWhenItsWindowCloses() {
+        startStation(listOf("Band A - Song One"))
+        val job = radioJob("http://127.0.0.1:${station.address.port}/stream")
+        val runner = Runner(env)
+        runner.radio.tick(LocalDateTime.now())
+        waitFor("the first run") { env.store.job(job.id)!!.lastRunEpoch > 0 && !runner.isRunning(job.id) }
+        val ran = env.store.job(job.id)!!
+        val now = LocalDateTime.now()
+        // A window that is not now: from two hours ago to one hour ago (over midnight too).
+        env.store.upsertJob(ran.copy(radio = ran.radio!!.copy(startMinute = (now.hour * 60 + 1440 - 120) % 1440, endMinute = (now.hour * 60 + 1440 - 60) % 1440)))
+        runner.radio.tick(now)
+        assertFalse(runner.radio.isListening(job.id))
+        waitFor("the last run") { env.store.job(job.id)!!.lastReportId != ran.lastReportId }
+    }
+
     @Test fun aStreamWithoutTitlesSaysSo() {
         startStation(listOf("Band A - Song One"), icy = false)
         val job = radioJob("http://127.0.0.1:${station.address.port}/stream")

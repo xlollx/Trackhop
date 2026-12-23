@@ -38,7 +38,8 @@ object Log {
         synchronized(lines) {
             lines.addLast(line)
             while (lines.size > KEEP) lines.removeFirst()
-            file?.let { f ->
+            // The file is no longer this engine's once a shared server stopped it: what it still says goes to the output only.
+            file?.takeUnless { com.xlollx.songport.data.AtomicFiles.stopped }?.let { f ->
                 runCatching {
                     // Over the one before: File.renameTo cannot replace a file on Windows, and the log grew for ever after its first turn.
                     if (f.length() > MAX_FILE) java.nio.file.Files.move(f.toPath(), File(f.parentFile, f.name + ".1").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)

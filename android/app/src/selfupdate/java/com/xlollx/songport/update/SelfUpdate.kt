@@ -75,7 +75,7 @@ object SelfUpdate {
 
     enum class Phase { DOWNLOADING, CHECKING, INSTALLING }
 
-    private val stepState = MutableStateFlow<Step>(Step.Idle)
+    internal val stepState = MutableStateFlow<Step>(Step.Idle)
     val step: StateFlow<Step> = stepState
     private val busy = AtomicBoolean(false)
     private val verifiedState = MutableStateFlow<String?>(null)
@@ -365,6 +365,16 @@ object SelfUpdate {
             runCatching { ctx.packageManager.packageInstaller.getSessionInfo(id) != null }.getOrDefault(false)
         if (!alive) p.edit().remove(PENDING).remove(PENDING_AT).apply()
         return id.takeIf { alive }
+    }
+
+    /**
+     * Handed to Android, but its installer no longer has it or never got an answer (the question left with
+     * Home, [INSTALL_WINDOW_MS] ago): Update is offered again and the syncs held for it may start. The
+     * screen said "Installing…" until the app's process ended.
+     */
+    internal fun release(ctx: Context) {
+        if (stepState.value !is Step.Handed || busy.get() || pendingSession(ctx) != null) return
+        if (stepState.compareAndSet(Step.Handed, Step.Idle)) UpdateState.installingUntil = 0
     }
 
     private fun pending(ctx: Context, id: Int) = prefs(ctx).edit().putInt(PENDING, id).putLong(PENDING_AT, System.currentTimeMillis()).apply()

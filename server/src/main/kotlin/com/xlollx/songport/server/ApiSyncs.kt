@@ -243,7 +243,9 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
         rest == listOf("runs") && method == "GET" -> runsPage(query["sync"], query, json, error)
         rest.size == 2 && rest[0] == "syncs" && rest[1] != "run-all" && rest[1] != "run" && (method == "PATCH" || method == "DELETE") -> {
             val job = env.store.job(rest[1]) ?: return true.also { error(404, "No sync with that id.") }
+            val group = multiOf(job)
             if (method == "DELETE") {
+                if (group != null) return true.also { error(409, multiPart(job, group)) }
                 // Half of a two-way pair: the other half goes too, as in the app.
                 deletePair(job)
                 env.log("api", "deleted sync ${job.name}")
@@ -257,11 +259,16 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                 // A radio sync's source only grows and is timed by its window: its schedule and changes stay; its window may change.
                 if (j.radio == null) j = matched(matching(ratings(changed(linked(timed(j, b), b), b), b), b), b)
                 else (b["radio"] as? JsonObject)?.let { w -> j = j.copy(radio = radioWindowOf(j.radio!!, w)) }
+                j = grouped(coloured(j, b), b, env.store.data.settings.labels)
                 // Two-way made or unmade, and whether removals travel too (Pairs.kt); the other half follows below.
-                pairing(grouped(coloured(j, b), b, env.store.data.settings.labels), b.flag("twoWay"), b.flag("twoWayRemovals"))
-            }.getOrElse { e -> return true.also { bad(e) } }
+                pairing(job, j, b.flag("twoWay"), b.flag("twoWayRemovals"))
+            }.getOrElse { e -> return true.also { if (e is MultiSyncPart) error(409, e.message!!) else bad(e) } }
+            val goOn = b.flag("continues")
+            if (goOn != null && com.xlollx.songport.sync.DailyResume.state(env.store.data, job) == null)
+                return true.also { error(409, "${job.name} was not stopped by a service's daily limit: there is nothing to continue.") }
             val warning = conflictWarning(edited)
             env.store.upsertJob(edited)
+            goOn?.let { setContinues(listOf(edited), it) }
             // As kept: the label's colour on the card, the tags tidied.
             val saved = env.store.job(edited.id) ?: edited
             settlePair(job, saved)
@@ -475,6 +482,8 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
         val p = dst ?: throw IllegalArgumentException("The sync's destination is not on this server.")
         return ApiPlaylists.find(env, p, asked) ?: throw IllegalArgumentException("${p.label(env)} has nothing for ${ApiPlaylists.describe(asked)}.")
     }
+    // The songs the action was about, named in the answer.
+    val about = when (action) { "ignore", "pick" -> notFound(); "keep", "discard", "replace" -> toCheck().map { it.source }; "restore" -> report.removedTracks; else -> emptyList() }
     val done = runCatching {
         runBlocking {
             when (action) {
@@ -509,7 +518,7 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
     done.fold(
         onSuccess = { msg ->
             val now = env.store.data.reports.firstOrNull { it.id == report.id } ?: report
-            json(200, buildJsonObject { put("done", msg); put("review", reviewOf(now, job)) })
+            json(200, buildJsonObject { put("done", msg); put("tracks", buildJsonArray { about.forEach { add(trackRef(it)) } }); put("review", reviewOf(now, job)) })
         },
         onFailure = { if (it is IllegalArgumentException) error(400, it.message ?: "Wrong request.") else error(502, it.message ?: it.javaClass.simpleName) },
     )

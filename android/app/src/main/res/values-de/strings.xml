@@ -138,7 +138,7 @@
     <string name="connected_as">Verbunden als %1$s</string>
     <string name="not_connected">Nicht verbunden</string>
     <string name="not_configured">Einrichtung nötig</string>
-    <string name="not_configured_hint">Trackhop wird ohne Dienst-Schlüssel ausgeliefert. Erstelle deinen eigenen kostenlosen Schlüssel auf der Entwicklerseite des Dienstes: Das dauert etwa zwei Minuten, und die App führt dich Schritt für Schritt durch.</string>
+    <string name="not_configured_hint">Trackhop wird ohne Dienst-Schlüssel ausgeliefert. Erstelle deinen eigenen kostenlosen Schlüssel auf der Entwicklerseite des Dienstes: Das dauert ein paar Minuten, und die App führt dich Schritt für Schritt durch.</string>
     <string name="setup_now">Einrichten</string>
     <string name="connect">Verbinden</string>
     <string name="disconnect">Trennen</string>
@@ -235,6 +235,8 @@
     <string name="note_unchanged">Seit dem letzten Lauf hat sich auf keiner Seite etwas geändert: übersprungen.</string>
     <string name="review_share">Liste teilen</string>
     <string name="note_search_interrupted">%1$d von %2$d Titeln gesucht, dann hat der Dienst eine längere Pause verlangt (%3$s). Das ist eine Grenze des Dienstes, kein Fehler von Trackhop: Das Gefundene wurde übernommen und gemerkt. Starte den Sync in ein paar Minuten erneut, um dort weiterzumachen.</string>
+    <string name="note_search_daily">%1$d von %2$d Titeln gesucht, dann war das YouTube-Limit für heute aufgebraucht (Google legt es fest, nicht Trackhop). Das Gefundene wurde übernommen und gemerkt. Die Suche geht dort beim ersten Sync nach %3$s weiter, wenn sich das Limit erneuert.</string>
+    <string name="yt_quota_used">%1$s: Das YouTube-Limit für heute ist aufgebraucht (Google legt es fest, nicht Trackhop). Es erneuert sich um %2$s: Versuch es danach noch einmal.</string>
     <string name="error_no_removals">%1$s kann keine Titel aus einer Playlist entfernen</string>
     <string name="log_notes_title">Hinweise</string>
     <string name="editor_mirror_unsupported">%1$s kann Titel nur hinzufügen: Entfernungen werden übersprungen.</string>
@@ -261,7 +263,7 @@
     <string name="setup_why_tidal">TIDAL erfordert eine auf deinen Namen registrierte App. Das ist kostenlos.</string>
     <string name="setup_why_deezer">Deezer lässt keine neuen Entwickler-Apps mehr anlegen. Hast du schon eine, nutze hier ihre Application ID: Sie funktioniert weiter. Sonst füge stattdessen den Connector Deezer (web) hinzu: Er braucht keine App. Die https-Weiterleitungsseite stellt das Projekt bereit.</string>
     <string name="setup_why_apple">Der Developer token gehört zu deinem Apple Developer-Konto und läuft nach spätestens sechs Monaten ab.</string>
-    <string name="error_dev_mode_limit">%1$s erlaubt nur eine Handvoll Nutzer pro App. Richte deine eigenen Zugangsdaten ein: Das ist kostenlos und dauert etwa zwei Minuten.</string>
+    <string name="error_dev_mode_limit">%1$s erlaubt nur eine Handvoll Nutzer pro App. Richte deine eigenen Zugangsdaten ein: Das ist kostenlos und dauert ein paar Minuten.</string>
     <string name="error_network">das Handy konnte den Dienst nicht erreichen (DNS fehlgeschlagen). Prüfe die Verbindung, ein eventuelles VPN oder privates DNS und ob Trackhop Daten im Hintergrund nutzen darf, und versuche es dann erneut.</string>
     <string name="auth_timeout">keine Antwort vom Browser, Zeit abgelaufen</string>
 
@@ -387,6 +389,7 @@
     <string name="tools_make_run">Erstellen</string>
     <string name="tools_make_done">„%1$s“ mit %2$d Titeln erstellt</string>
     <string name="tools_make_done_parts">%1$d Playlists erstellt, %2$d Titel</string>
+    <string name="tools_make_partly">%1$d von %2$d Playlists erstellt. „Weiter“ erstellt die übrigen.</string>
     <string name="tools_make_failed">%1$d Titel konnten nicht hinzugefügt werden</string>
     <string name="tools_make_cannot_create">%1$s kann von hier aus keine Playlists erstellen.</string>
     <string name="tools_make_copy_suffix">%1$s (Kopie)</string>
@@ -709,8 +712,8 @@
     <string name="route_official">Offizieller Weg</string>
     <string name="route_note_web">Du meldest dich auf der Seite des Dienstes selbst an, wie im Browser: Trackhop sieht dein Passwort nie, es behält nur die Sitzung, verschlüsselt auf diesem Telefon. Nichts anzulegen. Keine offizielle Schnittstelle: kann aufhören zu funktionieren, wenn sich die Website ändert.</string>
     <string name="route_note_web_only">Du meldest dich auf der Seite des Dienstes selbst an, wie im Browser: Trackhop sieht dein Passwort nie, nur die Sitzung, verschlüsselt auf diesem Telefon. Es gibt keine offizielle API: kann aufhören zu funktionieren, wenn sich die Website ändert.</string>
-    <string name="route_note_api">Dein eigener kostenloser API-Schlüssel, in etwa zwei Minuten auf der Entwicklerseite des Dienstes erstellt. Offiziell und stabil.</string>
-    <string name="route_note_spotify_api">Dein eigener kostenloser API-Schlüssel, in etwa zwei Minuten auf developer.spotify.com erstellt. Offiziell und stabil. Spotify lässt ihn nur Premium-Konten erstellen (Spotify-Regel seit Februar 2026): ohne Premium bleibt „Web API“ dort ausgegraut.</string>
+    <string name="route_note_api">Dein eigener kostenloser API-Schlüssel, in ein paar Minuten auf der Entwicklerseite des Dienstes erstellt. Offiziell und stabil.</string>
+    <string name="route_note_spotify_api">Dein eigener kostenloser API-Schlüssel, in ein paar Minuten auf developer.spotify.com erstellt. Offiziell und stabil. Spotify lässt ihn nur Premium-Konten erstellen (Spotify-Regel seit Februar 2026): ohne Premium bleibt „Web API“ dort ausgegraut.</string>
     <string name="route_note_apple_api">Ein Entwickler-Token aus einem Apple-Developer-Konto (kostenpflichtig). Offiziell.</string>
     <string name="route_note_youtube_api">Dein eigener Google-Cloud-Schlüssel (kostenlos, wenige Minuten). Offiziell, aber die Tagesquote ist klein: große Syncs dauern Tage.</string>
     <string name="route_note_api_readonly">Dein eigener kostenloser API-Schlüssel. Nur lesend: eine Quelle für Playlists und Lieblingstitel.</string>
@@ -815,7 +818,7 @@
     <string name="onboarding_step3_title">3. Lass ihn laufen</string>
     <string name="onboarding_step3_desc">Jede Stunde, jeden Tag oder jede Woche. Titel, die nicht zugeordnet werden können, werden aufgelistet, damit du sie selbst beheben kannst.</string>
     <string name="onboarding_security">Du meldest dich auf der Seite jedes Dienstes selbst an. Trackhop speichert nur einen verschlüsselten, widerrufbaren Token auf diesem Handy und hat keinen eigenen Server.</string>
-    <string name="onboarding_credentials">Trackhop wird ohne eigene Dienst-Schlüssel ausgeliefert. Wo der offizielle Weg eines Dienstes einen braucht, erstellst du einen kostenlosen Schlüssel auf dessen Entwicklerseite, und die App führt dich in etwa zwei Minuten hindurch. Deine Daten fließen dann nur zwischen deinem Handy und dem Dienst.</string>
+    <string name="onboarding_credentials">Trackhop wird ohne eigene Dienst-Schlüssel ausgeliefert. Wo der offizielle Weg eines Dienstes einen braucht, erstellst du einen kostenlosen Schlüssel auf dessen Entwicklerseite, und die App führt dich in ein paar Minuten hindurch. Deine Daten fließen dann nur zwischen deinem Handy und dem Dienst.</string>
     <string name="onboarding_start">Los geht\'s</string>
     <string name="settings_show_onboarding">Einführung erneut anzeigen</string>
     <string name="paste_list">Liste einfügen</string>
@@ -1275,8 +1278,8 @@
     <string name="settings_developer_summary">Verbindungsprotokoll, technischer Bericht, Traffic-Mitschnitt.</string>
     <string name="settings_new_look_summary">Sync-Karten mit Zahlen und dem Verlauf der letzten Läufe.</string>
     <string name="settings_log_summary">Ergebnisse der letzten Syncs und technische Details.</string>
-    <string name="first_sync_title">Verbinde zuerst deine Dienste</string>
-    <string name="first_sync_body">Ein Sync bringt die Playlists eines Dienstes zu einem anderen und hält sie aktuell. Beginne mit dem Dienst, auf dem deine Musik ist.</string>
+    <string name="first_sync_title">Wo ist deine Musik?</string>
+    <string name="first_sync_body">Wähle, womit du anfängst. Die anderen Dienste fügst du später hinzu.</string>
     <string name="first_sync_see_all">Alle Dienste anzeigen</string>
     <string name="first_sync_ready_title">Ersten Sync erstellen?</string>
     <string name="first_sync_ready_body">%1$s ist verbunden. Wähle eine seiner Playlists und wohin sie soll.</string>
@@ -1762,6 +1765,10 @@
     <string name="discover_no_services">Verbinde zuerst einen Musikdienst, unter Konten.</string>
     <string name="discover_wrapped_intro">Trackhop liest, was du bei den verbundenen Diensten gehört hast, oder deine Playlists, hier auf dem Handy, und macht daraus eine Karte. Nichts wird hochgeladen.</string>
     <string name="discover_wrapped_empty">Keine Songs in deinen Playlists gefunden.</string>
+    <plurals name="discover_lists_unread">
+        <item quantity="one">%1$d Playlist konnte nicht gelesen werden: Ihre Titel fehlen hier.</item>
+        <item quantity="other">%1$d Playlists konnten nicht gelesen werden: Ihre Titel fehlen hier.</item>
+    </plurals>
     <string name="discover_wrapped_eyebrow">Mein %1$d bis jetzt</string>
     <string name="discover_wrapped_age">Musikalisches Alter: %1$d</string>
     <string name="discover_wrapped_age_label">Musikalisches Alter</string>
@@ -4129,7 +4136,7 @@
     <string name="log_send_server_done">Log an deinen Server gesendet.</string>
     <string name="log_send_server_failed">Das Log konnte nicht gesendet werden: %1$s</string>
     <string name="log_send_server_auto">Log nach fehlgeschlagenem Sync senden</string>
-    <string name="log_send_server_auto_desc">Schlägt ein Sync fehl, sendet die App ihr Log (ohne Tokens und Adressen) auch an deinen Trackhop-Server, der es einige Tage aufbewahrt.</string>
+    <string name="log_send_server_auto_desc">Schlägt ein Sync fehl, sendet die App ihr Log (ohne die Tokens und Adressen, die sie erkennt) auch an deinen Trackhop-Server, der es einige Tage aufbewahrt.</string>
     <string name="wanted_folder_lost">Der Ordner ist nicht mehr erreichbar: Er wurde gelöscht oder Trackhop hat den Zugriff verloren. Wähle ihn erneut. Deine Syncs sind nicht betroffen.</string>
     <string name="wanted_folder_foreign">Nicht angerührt, Trackhop hat sie nicht erstellt: %1$s. Benenne sie um oder entferne sie, dann wird sie geschrieben.</string>
     <string name="wanted_folder_failed">Die Liste konnte nicht im Ordner gespeichert werden: %1$s</string>
@@ -4830,4 +4837,271 @@
     <string name="whats_new_24_split_body">Werkzeuge › Neue Playlist aus… › Teilen: eine Playlist pro Künstler oder Album, Titel nach Wahl oder gleiche Teile, mit Vorschau, bevor etwas erstellt wird.</string>
     <string name="whats_new_24_chooser_title">Neue Dienstauswahl</string>
     <string name="whats_new_24_chooser_body">Erst die Art des Dienstes, dann der Dienst. In einem Sync wird ein schon verbundenes Konto verwendet, nicht noch einmal hinzugefügt.</string>
+    <string name="plugins24_title">Web-Plugins</string>
+    <string name="plugins24_section_desc">Playlists, Links und Suche aus Quellen im Web. Trackhop führt nie ihren Code aus: Es liest ihre Antworten und fragt dich, was jedes darf.</string>
+    <string name="plugins24_open">Plugin-Liste</string>
+    <string name="plugins24_open_desc">Web-Plugins hinzufügen, ausschalten oder entfernen</string>
+    <string name="plugins24_installed">Installiert</string>
+    <string name="plugins24_installed_badge">Installiert</string>
+    <string name="plugins24_manage">Was es darf</string>
+    <string name="plugins24_catalog">Die Plugin-Liste von Trackhop</string>
+    <string name="plugins24_catalog_empty">Die Plugin-Liste ist noch nicht verfügbar.</string>
+    <string name="plugins24_catalog_offline">Die Liste wird so gezeigt, wie sie zuletzt geladen wurde.</string>
+    <string name="plugins24_refresh">Nach neuen Plugins suchen</string>
+    <string name="plugins24_add_address">Per Adresse hinzufügen</string>
+    <string name="plugins24_add_address_desc">Die Adresse eines Plugins oder seine ID.</string>
+    <string name="plugins24_address_hint">Adresse oder ID</string>
+    <string name="plugins24_add">Hinzufügen</string>
+    <string name="plugins24_needs_newer">Braucht Trackhop %1$s oder neuer</string>
+    <string name="plugins24_consent_title">%1$s erlauben?</string>
+    <string name="plugins24_consent_by">Von %1$s · Version %2$s</string>
+    <string name="plugins24_consent_from">Antwortet von %1$s</string>
+    <string name="plugins24_cap_playlists">Seine Playlists lesen</string>
+    <string name="plugins24_cap_links">Links öffnen von: %1$s (nur diese werden an es gesendet)</string>
+    <string name="plugins24_cap_search">Titel suchen (Titel, Interpreten, Album, Länge und ISRC-Code eines Songs werden an es gesendet)</string>
+    <string name="plugins24_cap_write">Dort Playlists erstellen und Titel hinzufügen oder entfernen</string>
+    <string name="plugins24_key_label">%1$s (hier verschlüsselt aufbewahrt, nur an dieses Plugin gesendet)</string>
+    <string name="plugins24_key_help">Wo du ihn bekommst</string>
+    <string name="plugins24_server_desc">Dieses Plugin läuft auf deinem eigenen Server: Gib seine Adresse ein.</string>
+    <string name="plugins24_server_address">Adresse deines Servers</string>
+    <string name="plugins24_continue">Weiter</string>
+    <string name="plugins24_allow">Erlauben</string>
+    <string name="plugins24_done">Fertig</string>
+    <string name="plugins24_remove">Entfernen</string>
+    <string name="plugins24_remove_confirm">Tippe noch einmal auf Entfernen, um %1$s und alles, was es hier aufbewahrt, zu entfernen.</string>
+    <string name="plugins24_delisted">Aus der Plugin-Liste genommen: aus</string>
+    <string name="plugins24_update_waiting">Ein Update wartet auf dich</string>
+    <string name="plugins24_update_pending">Version %1$s ändert, wozu du zugestimmt hast.</string>
+    <string name="plugins24_approve">Update annehmen</string>
+    <string name="plugins24_paused">Nach wiederholten Fehlern angehalten</string>
+    <string name="plugins24_err_install">Nicht hinzugefügt: Versuche es noch einmal.</string>
+    <string name="plugins24_err_address">Keine Plugin-Adresse oder ID.</string>
+    <string name="plugins24_err_not_listed">Nicht in der Plugin-Liste von Trackhop.</string>
+    <string name="plugins24_err_not_plugin">Diese Adresse antwortet nicht wie ein Trackhop-Plugin.</string>
+    <string name="plugins24_err_invalid">Die Beschreibung dieses Plugins ist nicht gültig: %1$s</string>
+    <string name="plugins24_err_platform">Dieses Plugin ist nicht für Android.</string>
+    <string name="plugins24_err_wrong_address">Dieses Plugin antwortet unter einer anderen Adresse.</string>
+    <string name="plugins24_err_reserved">Plugins mit dem Namen org.trackhop kommen nur aus der Plugin-Liste.</string>
+    <string name="plugins24_err_unreachable">Nicht erreichbar: %1$s</string>
+    <string name="plugins24_err_newer">Dieses Plugin braucht ein neueres Trackhop.</string>
+    <string name="plugins24_not_used">Nicht in der Plugin-Liste: aus</string>
+    <string name="plugins24_change_address">Adresse: %1$s → %2$s</string>
+    <string name="plugins24_change_key">So wird sein Schlüssel gesendet: %1$s → %2$s</string>
+    <string name="plugins24_change_links">Es bekäme auch diese Links: %1$s</string>
+    <string name="plugins24_change_key_again">Der Schlüssel, den du angegeben hast, gilt für die bisherige Adresse: Bei einem anderen Server wird er gelöscht, und du gibst ihn neu ein.</string>
+    <string name="plugins24_key_missing">Braucht seinen Schlüssel</string>
+    <string name="plugins24_key_save">Schlüssel speichern</string>
+    <string name="plugins24_catalog_old">Diese Liste ist älter als 30 Tage: Was seitdem herausgenommen wurde, ist hier nicht bekannt.</string>
+    <string name="plugins24_err_taken">Ein Plugin der Liste mit derselben ID ist hier installiert: Entferne es zuerst.</string>
+    <string name="plugins24_call_off">%1$s ist ausgeschaltet oder wurde entfernt: siehe Einstellungen › Web-Plugins.</string>
+    <string name="plugins24_call_not_allowed">%1$s darf das nicht: siehe Einstellungen › Web-Plugins.</string>
+    <string name="plugins24_call_key">%1$s braucht seinen Schlüssel noch einmal: siehe Einstellungen › Web-Plugins.</string>
+    <string name="plugins24_unconfirmed">Aus einer Sicherung wiederhergestellt: wartet auf die Plugin-Liste</string>
+    <string name="plugins24_restored">Wiederhergestellte Web-Plugins: %1$d. Die per Adresse hinzugefügten oder auf einem eigenen Server sind aus: Schalte sie unter Einstellungen › Web-Plugins ein.</string>
+    <string name="diag_read_first">Lies es, bevor du es veröffentlichst. Trackhop entfernt Schlüssel, Adressen und Kontonamen, die es erkennt; Namen von Playlists, Songs und Künstlern bleiben.</string>
+    <string name="error_playlist_cut">%1$s hat nicht mehr geantwortet, während Trackhop die Playlist neu geschrieben hat: Jetzt sind %2$d ihrer %3$d Titel da. Die übrigen kommen von selbst zurück, sobald Trackhop sie wieder liest: Starte die Synchronisierung noch einmal.</string>
+    <string name="first_group_key">Mit einem eigenen, kostenlosen Schlüssel</string>
+    <string name="first_group_key_note">Du erstellst ihn nur einmal. Die App führt dich.</string>
+    <string name="first_group_ready">Sofort bereit, ohne Schlüssel</string>
+    <string name="first_note_premium">Braucht Spotify Premium</string>
+    <string name="first_note_daily">%1$d neue Songs pro Tag</string>
+    <string name="first_note_account">Mit deinem %1$s-Konto</string>
+    <string name="first_server_note">Navidrome, Jellyfin, Plex und andere</string>
+    <string name="first_file">Eine Datei oder eine eingefügte Liste</string>
+    <string name="first_file_note">CSV, M3U oder ein Song pro Zeile</string>
+    <string name="first_charts_note">Die Top 100 jedes Landes</string>
+    <string name="key_step_of">Schritt %1$d von %2$d</string>
+    <string name="key_next">Fertig, weiter</string>
+    <string name="key_have_id">Ich habe die Client ID schon</string>
+    <string name="key_come_back">Komm dann hierher zurück: Die App bleibt bei diesem Schritt.</string>
+    <string name="key_id_wrong">Das ist nicht die Client ID. Kopiere nur die Client ID, vollständig, ohne Leerzeichen und ohne Webadresse.</string>
+    <string name="key_id_secret">Das ist das Client secret. Hierher gehört die Client ID: Sie steht auf derselben Seite.</string>
+    <string name="key_no_browser">Kein Browser kann diese Seite öffnen. Kopiere ihre Adresse:</string>
+    <string name="key_here_again">Hier warst du stehen geblieben. Wenn du fertig bist, tippe auf „Fertig, weiter“.</string>
+    <string name="key_open_site">%1$s öffnen</string>
+    <string name="key_open_app">Deine App bei %1$s öffnen</string>
+    <string name="key_premium_title">Hat dein Spotify-Konto Premium?</string>
+    <string name="key_premium_body">Spotify gibt den Schlüssel nur an Konten mit Premium. Das ist eine Regel von Spotify, nicht von Trackhop.</string>
+    <string name="key_premium_yes">Ja, ich habe Premium</string>
+    <string name="key_no_title">Ohne Premium gibt Spotify keinen Schlüssel</string>
+    <string name="key_no_body">Diese Version kann deine Spotify-Playlists nicht lesen. Du kannst trotzdem:</string>
+    <string name="key_no_shared">Den Schlüssel von jemandem mit Premium nutzen</string>
+    <string name="key_no_shared_note">Wer Premium hat, erstellt den Schlüssel und fügt dich als Nutzer hinzu: bis zu 5.</string>
+    <string name="key_no_other">Einen anderen Dienst verbinden</string>
+    <string name="key_no_other_note">YouTube Music oder TIDAL, mit einem eigenen, kostenlosen Schlüssel.</string>
+    <string name="key_no_local">Mit einem Server, einer Datei oder einer Liste anfangen</string>
+    <string name="key_no_local_note">Sofort bereit, ohne Schlüssel.</string>
+    <string name="key_left_at">%1$s: Du bist bei Schritt %2$d von %3$d.</string>
+    <string name="key_left_shared">%1$s: Du wartest auf den Schlüssel von jemandem mit Premium.</string>
+    <string name="key_connect_other">Anderen Dienst verbinden</string>
+    <string name="help_share_key_title">Deinen Spotify-Schlüssel teilen</string>
+    <string name="help_share_key_body">Optional: Auf Spotifys Seite kannst du in deiner App unter „User Management“ bis zu 5 weitere Spotify-Konten (Name und E-Mail) hinzufügen, die deinen Schlüssel nutzen dürfen, zum Beispiel Familienmitglieder.</string>
+    <string-array name="key_shared_steps">
+        <item>Wer Premium hat, meldet sich auf developer.spotify.com mit dem eigenen Konto an und erstellt eine App: mit Häkchen bei „Web API“ und der Adresse unten in „Redirect URIs“.</item>
+        <item>In dieser App werden unter „User Management“ dein Name und die E-Mail-Adresse deines Spotify-Kontos hinzugefügt.</item>
+        <item>Du bekommst die „Client ID“ der App geschickt. Füge sie hier ein und melde dich dann mit deinem eigenen Spotify-Konto an.</item>
+    </string-array>
+    <string-array name="key_titles_spotify">
+        <item>Öffne Spotifys Entwicklerseite</item>
+        <item>Erstelle die App</item>
+        <item>Füge diese Adresse bei Spotify ein</item>
+        <item>„Web API“ ankreuzen und speichern</item>
+        <item>Kopiere die Client ID hierher</item>
+    </string-array>
+    <string-array name="key_bodies_spotify">
+        <item>Melde dich mit dem Spotify-Konto an, das du täglich nutzt. Wenn du gebeten wirst, die Entwicklerbedingungen zu akzeptieren, akzeptiere sie.</item>
+        <item>Tippe auf „Create app“. Name und Beschreibung sind dir überlassen, zum Beispiel „Trackhop“. „Website“ bleibt leer.</item>
+        <item>Füge unter „Redirect URIs“ die Adresse unten ein und tippe auf „Add“. Ohne sie kann die Anmeldung nicht zur App zurückkehren.</item>
+        <item>Setze unter „Which API/SDKs are you planning to use?“ ein Häkchen bei „Web API“, akzeptiere die Bedingungen und tippe auf „Save“. Ist „Web API“ ausgegraut, hat das Konto kein Premium und Spotify gibt ihm keinen Schlüssel.</item>
+        <item>Öffne bei Spotify die gerade erstellte App, tippe auf „Settings“ und kopiere die „Client ID“. Das Client secret brauchst du nicht.</item>
+    </string-array>
+    <string-array name="key_titles_youtube">
+        <item>Öffne Googles Seite</item>
+        <item>Prüfe den Clienttyp</item>
+        <item>Aktiviere die YouTube-API</item>
+        <item>Lade die Client-Datei herunter</item>
+        <item>Hol den Schlüssel hierher</item>
+    </string-array>
+    <string-array name="key_bodies_youtube">
+        <item>Melde dich mit dem Gmail an, dessen YouTube-Playlists du synchronisierst. Am besten ein privates Gmail.</item>
+        <item>Behalte das von Google vorgeschlagene Projekt oder wähle eins, prüfe, dass der Clienttyp „Desktop-App“ ist, akzeptiere die Bedingungen und tippe auf „Weiter“.</item>
+        <item>Diese Seite aktiviert die YouTube Data API v3 für dasselbe Projekt: Prüfe oben den Projektnamen und tippe auf „Aktivieren“.</item>
+        <item>Zurück auf der Seite des Clients tippe auf „JSON herunterladen“. Wenn dir das lieber ist, kopiere stattdessen Client-ID und Clientschlüssel.</item>
+        <item>Importiere die heruntergeladene Datei oder füge die beiden Codes ohne Leerzeichen ein. Melde dich dann mit demselben Gmail an: Nur dieses kann den Schlüssel nutzen, für ein anderes Google-Konto erstelle einen weiteren. Google zeigt den Namen deines Projekts, nicht Trackhop: Das ist normal.</item>
+    </string-array>
+    <string-array name="key_titles_tidal">
+        <item>Öffne TIDALs Entwicklerseite</item>
+        <item>Erstelle die App</item>
+        <item>Füge diese Adresse bei TIDAL ein</item>
+        <item>Kreuze die Berechtigungen an</item>
+        <item>Kopiere die Client ID hierher</item>
+    </string-array>
+    <string name="notif_ask_why">Trackhop kann dir Bescheid geben, wenn ein geplanter Sync eine Playlist ändert oder ein Sync fehlschlägt.</string>
+    <string name="note_not_removed_limited">%1$d Titel diesmal nicht entfernt (%2$s hat die Anfragen begrenzt): Der nächste Lauf entfernt den Rest.</string>
+    <string name="resume_pill">Geht weiter</string>
+    <string name="resume_line">Das YouTube-Limit für heute ist aufgebraucht. Trackhop macht von selbst weiter (ab %1$s), bis die Kopie fertig ist.</string>
+    <string name="resume_stop">Nicht von selbst weitermachen</string>
+    <string name="resume_off_line">Das Tageslimit von YouTube hat diese Kopie vor dem Ende gestoppt.</string>
+    <string name="resume_on">Von selbst weitermachen</string>
+    <string name="resume_preview">YouTube erlaubt etwa 100 Suchen am Tag. Nach diesem Lauf macht Trackhop jeden Tag von selbst weiter, bis die Kopie fertig ist.</string>
+    <string name="schedule_offer_body_resume">Die Kopie „%1$s“ läuft von selbst weiter, bis sie fertig ist. Danach kann Trackhop sie im Hintergrund erneut ausführen, damit neue Songs nachkommen, ohne dass du die App öffnest. Du kannst das jederzeit ändern oder beenden.</string>
+    <string name="community_desc">Melde ein Problem ohne Konto: Der technische Bericht geht nur an den Entwickler, wenn du ihn freigibst, und du liest ihn vorher.</string>
+    <string name="community_official">Offiziell</string>
+    <string name="community_what">Was gesendet wird</string>
+    <string name="community_sheet_title">Trackhop Community hinzufügen?</string>
+    <string name="community_sheet_by">von Trackhop · Web-Plugin, nichts zu installieren</string>
+    <string name="community_can">Was es kann</string>
+    <string name="community_can_1">Die Berichte empfangen, die du freigibst, einen nach dem anderen</string>
+    <string name="community_can_2">Dir die Antwort des Entwicklers zeigen</string>
+    <string name="community_cannot">Was es nicht tut</string>
+    <string name="community_cannot_1">Es sendet nichts von selbst</string>
+    <string name="community_cannot_2">Nichts geht hinaus, was du nicht vorher lesen konntest</string>
+    <string name="community_cannot_3">Es fragt dich nicht nach einem Konto, einer E-Mail-Adresse oder einer Nummer</string>
+    <string name="community_sheet_where">Die Berichte gehen an eine Datenbank des Entwicklers (bei Supabase, in der Europäischen Union) und werden innerhalb von 30 Tagen gelöscht.</string>
+    <string name="community_report">Problem melden</string>
+    <string name="community_intro">Dieser Text geht an den Entwickler von Trackhop, der ihn liest, um das Problem zu beheben. Du gibst ihn jedes Mal selbst frei.</string>
+    <string name="community_hide_names">Playlist-Namen verbergen</string>
+    <string name="community_hide_names_desc">Aus ihnen wird „Sync 1“, „Sync 2“…</string>
+    <string name="community_include_log">Protokoll beifügen</string>
+    <string name="community_include_log_desc">Letzte 24 Stunden</string>
+    <string name="community_warning">Wir haben entfernt, was wir als Passwörter, Anmeldungen, E-Mail-Adressen und Adressen deiner Server erkennen. Anderes kann bleiben: Titel, Namen von Playlists oder Personen, Ordnernamen. Lies es, bevor du es sendest.</string>
+    <string name="community_text_title">Der Text, der gesendet wird</string>
+    <string name="community_text_size">%1$d Zeilen · %2$d KB</string>
+    <string name="community_text_more">… noch %1$d Zeilen, nicht zu sehen</string>
+    <string name="community_points">Stellen zum Ansehen: %1$d</string>
+    <string name="community_point_prev">Vorherige Stelle</string>
+    <string name="community_point_next">Nächste Stelle</string>
+    <string name="community_read_all">Alle %1$d Zeilen lesen</string>
+    <string name="community_read_less">Weniger anzeigen</string>
+    <string name="community_copy">Kopieren</string>
+    <string name="community_copied">Kopiert</string>
+    <string name="community_note_label">Was ist passiert? (optional)</string>
+    <string name="community_note_help">Wir fragen nicht nach deiner E-Mail-Adresse: Die Antwort liest du hier in Trackhop.</string>
+    <string name="community_send">Freigeben und senden</string>
+    <string name="community_sending">Wird gesendet…</string>
+    <string name="community_building">Text wird vorbereitet…</string>
+    <string name="community_sent_title">Bericht gesendet</string>
+    <string name="community_your_code">Dein Code</string>
+    <string name="community_identical">Er kam genau so an, wie du ihn gelesen hast.</string>
+    <string name="community_not_identical">Was die Datenbank gespeichert hat, ist nicht genau das, was du gelesen hast: Du kannst es unten löschen.</string>
+    <string name="community_code_desc">Die Antwort des Entwicklers findest du unter Trackhop Community, bei „Schon gesendet“. Der Code allein verrät nichts über dich, und niemand kann damit den Bericht lesen oder löschen.</string>
+    <string name="community_expires">Er löscht sich am %1$s von selbst</string>
+    <string name="community_expires_desc">Du kannst ihn von diesem Gerät aus früher löschen: Er verschwindet sofort aus unserer Datenbank, und wir behalten keine Kopien.</string>
+    <string name="community_delete_mine">Meinen Bericht löschen</string>
+    <string name="community_delete_confirm">Diesen Bericht löschen? Er verschwindet sofort aus unserer Datenbank, und die Antwort mit ihm.</string>
+    <string name="community_deleted">Aus unserer Datenbank gelöscht.</string>
+    <string name="community_gone">Dieser Bericht ist nicht mehr in unserer Datenbank: Er wurde gelöscht, oder seine Zeit war um.</string>
+    <string name="community_delete_offline">Nicht gelöscht: Dieses Gerät ist offline. Versuche es später noch einmal.</string>
+    <string name="community_delete_failed">Nicht gelöscht: Die Datenbank antwortet nicht. Versuche es später noch einmal.</string>
+    <string name="community_see_report">Bericht ansehen</string>
+    <string name="community_unavailable">Direktes Senden ist gerade nicht möglich</string>
+    <string name="community_unavailable_desc">Die Community-Datenbank antwortet nicht. Es wurde nichts gesendet. Du kannst wie immer melden:</string>
+    <string name="community_offline">Dieses Gerät ist offline: Es wurde nichts gesendet. Versuche es noch einmal, wenn es verbunden ist.</string>
+    <string name="community_busy">In kurzer Zeit kamen zu viele Berichte an: Es wurde nichts gesendet. Versuche es später noch einmal.</string>
+    <string name="community_refused">Die Datenbank hat diesen Text abgelehnt: Es wurde nichts gesendet. Du kannst wie immer melden:</string>
+    <string name="community_unknown_outcome">Die Verbindung brach beim Senden ab: Der Bericht kann angekommen sein. Such ihn: Ist er da, kannst du seine Antwort lesen oder ihn löschen. Wenn du ihn noch einmal sendest, kommt er vielleicht doppelt an.</string>
+    <string name="community_text_expired">Dieser Text wurde vor mehr als 15 Minuten vorbereitet oder schon gesendet: Lies ihn noch einmal, bevor du ihn sendest.</string>
+    <string name="community_answer_title">Antwort des Entwicklers</string>
+    <string name="community_answer_safety">Trackhop fragt dich nie nach Passwörtern und bittet dich nie, etwas über einen Link zu installieren. Hier gibt es außer den Tasten von Trackhop nichts anzutippen.</string>
+    <string name="community_answer_on">Beantwortet am %1$s</string>
+    <string name="community_sent_on">Gesendet am %1$s · %2$d KB · löscht sich am %3$s</string>
+    <string name="community_answer_none">Noch keine Antwort. Trackhop sucht nie von selbst danach.</string>
+    <string name="community_answer_stale">Die Antwort konnte gerade nicht gesucht werden: Das ist der zuletzt gelesene Stand.</string>
+    <string name="community_answer_reply">Mit einem neuen Bericht antworten</string>
+    <string name="community_state_received">Erhalten</string>
+    <string name="community_state_looking">Wir sehen es uns an</string>
+    <string name="community_state_need_info">Uns fehlt eine Angabe</string>
+    <string name="community_state_fixed">Behoben in %1$s</string>
+    <string name="community_state_known">Bekanntes Problem</string>
+    <string name="community_state_not_a_bug">Kein Fehler</string>
+    <string name="community_state_closed">Geschlossen</string>
+    <string name="community_state_newer">Aktualisiere Trackhop, um die Antwort zu lesen</string>
+    <string name="community_question_1">Passiert es auch mit ausgeschaltetem WLAN?</string>
+    <string name="community_question_2">Passiert es jedes Mal oder nur manchmal?</string>
+    <string name="community_question_3">Hat es nach einem Update von Trackhop angefangen?</string>
+    <string name="community_question_4">Passiert es mit einer Playlist oder mit allen?</string>
+    <string name="community_question_5">Hast du dich bei dem Dienst vor Kurzem neu angemeldet?</string>
+    <string name="community_question_6">Passiert es auch mit der neuesten Version von Trackhop?</string>
+    <string name="community_question_7">Kannst du gleich nach dem nächsten Mal noch einen Bericht senden, mit Protokoll?</string>
+    <string name="community_question_8">Was hast du erwartet, und was hast du stattdessen gesehen?</string>
+    <string name="community_see_text">Gesendeten Text ansehen</string>
+    <string name="community_leaves">Was hinausgeht, nur wenn du es freigibst</string>
+    <string name="community_leaves_1">Der Text, den du vor dem Senden liest, unverändert</string>
+    <string name="community_leaves_2">Deine Notiz, wenn du eine schreibst</string>
+    <string name="community_leaves_3">Version und Kanal der App und der Tag</string>
+    <string name="community_leaves_4">Der Fingerabdruck eines zufälligen Schlüssels, der nur für diesen Bericht gemacht wird: Er dient nur dazu, ihn zu löschen und die Antwort zu lesen</string>
+    <string name="community_leaves_5">Die technischen Kopfzeilen, die jede Verbindung hat, ohne etwas über dich</string>
+    <string name="community_leaves_6">Wenn du nach einem schon gesendeten Bericht suchst oder ihn löschst: sein Code (falls bekannt) und sein Schlüssel</string>
+    <string name="community_leaves_7">Eine Frage an trackhop.org: Funktioniert die Datenbank heute? Wie jede Verbindung zeigt sie deine IP-Adresse, sonst nichts über dich</string>
+    <string name="community_never">Was nie hinausgeht</string>
+    <string name="community_never_1">Konten, Passwörter und Anmeldungen bei Diensten, die Trackhop verwahrt oder erkennt</string>
+    <string name="community_never_2">Eine Nummer, die dieses Gerät wiedererkennt</string>
+    <string name="community_never_3">Eine E-Mail-Adresse oder ein anderer Weg zu dir, außer du schreibst ihn selbst in die Notiz</string>
+    <string name="community_never_4">Irgendetwas von selbst, auch nicht nach einem Absturz</string>
+    <string name="community_where">Wohin es geht und wer es liest</string>
+    <string name="community_where_1">In eine Datenbank in der Europäischen Union, bei Supabase (einem US-Unternehmen, das Daten mit Standardvertragsklauseln auch außerhalb der EU verarbeiten kann).</string>
+    <string name="community_where_2">Der Entwickler von Trackhop liest es, eine Person. Ein automatisches Programm (auf Servern in den USA) liest die Berichte jede Nacht, um sie zu zählen, und behält ihren Text nicht. Kein KI-Assistent liest den Text.</string>
+    <string name="community_how_long">Wie lange es bleibt</string>
+    <string name="community_how_long_1">Weniger als 30 Tage: Das Datum steht auf jedem Bericht. Wenn unsere Datenbank an dem Tag stillsteht, beim nächsten Start.</string>
+    <string name="community_how_long_2">Wenn du ihn löschst, wird er sofort aus unserer Datenbank gelöscht. Wir behalten keine Kopien. Die Sicherungen von Supabase folgen ihren eigenen Fristen.</string>
+    <string name="community_ip">Deine IP-Adresse</string>
+    <string name="community_ip_1">Unsere Tabellen speichern sie nicht, und von der Zeit nur den Tag (und etwa zwei Stunden lang, wie viele Berichte in jeder Stunde ankamen). Supabase sieht sie und bewahrt sie nach eigenen Regeln in seinen technischen Protokollen auf; uns zeigt es sie einen Tag lang. An diesem Tag kann, wer die Protokolle sieht (Supabase und der Entwickler), Adresse und Bericht über Uhrzeit und Größe verbinden.</string>
+    <string name="community_already_sent">Schon gesendet</string>
+    <string name="community_sent_none">Noch kein Bericht gesendet.</string>
+    <string name="community_check">Prüfe es selbst</string>
+    <string name="community_check_text">Der Code, der den Text baut</string>
+    <string name="community_check_database">Was die Datenbank speichert</string>
+    <string name="community_remove_sent">Auch die schon gesendeten Berichte löschen: %1$d</string>
+    <string name="community_remove_keep">Wenn du sie lässt, löschen sie sich an ihrem Datum von selbst, aber ihre Schlüssel werden hier entfernt: Niemand kann sie dann früher löschen oder ihre Antwort lesen.</string>
+    <string name="community_remove_partial">Berichte, die gerade nicht gelöscht werden konnten: %1$d. Das Plugin bleibt, damit du es noch einmal versuchen kannst.</string>
+    <string name="community_answer_check">Nach der Antwort suchen</string>
+    <string name="community_shared">Mehrere Personen nutzen dieses Trackhop, und sein Protokoll betrifft alle: Von hier kann nicht direkt gesendet werden. Du kannst wie immer melden:</string>
+    <string name="plugins24_err_old_list">Diese Plugin-Liste ist mehr als 10 Tage alt, daher wird nichts daraus hinzugefügt. Aktualisiere die Liste und versuche es erneut.</string>
+    <string name="community_pending">Unklar, ob er angekommen ist</string>
+    <string name="community_not_arrived">Nicht angekommen</string>
+    <string name="community_look">Suchen</string>
+    <string name="community_not_there_yet">Er ist jetzt nicht in unserer Datenbank. In den nächsten Minuten könnte er noch ankommen: Such in zehn Minuten noch einmal.</string>
+    <string name="community_never_arrived">Er ist nicht angekommen: In unserer Datenbank ist nichts davon. Du kannst ihn noch einmal senden.</string>
+    <string name="community_not_looked">Die Suche ist gerade nicht möglich. Versuche es später noch einmal.</string>
+    <string name="community_not_kept">Nichts wurde gesendet: Der Schlüssel, mit dem du den Bericht löschen kannst, ließ sich auf diesem Gerät nicht speichern. Ist der Speicher voll?</string>
 </resources>

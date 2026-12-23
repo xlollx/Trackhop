@@ -40,6 +40,10 @@ internal fun Web.bulkSyncs(r: Web.Req) {
     // Ids not in this person's store (another user's, or deleted since) are passed over.
     val ticked = r.rawForm.filter { it.first == "job" }.map { it.second }.distinct().mapNotNull { env.store.job(it) }
     if (ticked.isEmpty()) return redirect(r.ex, "/?select=1&err=${q("Tick at least one sync.")}")
+    // A sync of a multi sync goes with its group: its card has no box to tick, but a form can name it.
+    if (r.form["action"].orEmpty().startsWith("delete")) ticked.firstNotNullOfOrNull { j -> multiOf(j)?.let { j to it } }?.let { (j, g) ->
+        return redirect(r.ex, "/multi/${q(g.id)}?err=${q("${j.name} is part of the multi sync ${g.name}: change it or delete it here.")}")
+    }
     when (r.form["action"]) {
         "run" -> {
             // In the list's order, as Sync all; off ones too, as a sync's own Run now.

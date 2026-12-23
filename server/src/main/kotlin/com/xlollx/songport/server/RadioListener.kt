@@ -36,7 +36,16 @@ class RadioListener(private val env: ServerEnv, private val runner: Runner) {
     /** When each radio sync last ran because of new songs: not more than once every [RUN_EVERY_MS]. */
     private val lastPush = ConcurrentHashMap<String, Long>()
 
-    fun stop() = scope.cancel()
+    /** Stops listening for good: each stream is let go at its next block ([read] looks at [listening]), not left to play on with nobody to tell. */
+    fun stop() {
+        listening.clear()
+        scope.cancel()
+    }
+
+    /** Waits for the streams [stop] let go of. */
+    suspend fun ended() {
+        scope.coroutineContext[Job]?.join()
+    }
 
     fun start() {
         scope.launch {
@@ -47,14 +56,17 @@ class RadioListener(private val env: ServerEnv, private val runner: Runner) {
         }
     }
 
-    /** Starts the syncs whose window is open, stops the others (with a last run as their window closes). */
+    /** Starts the syncs whose window is open, stops the others (with a last run as their window closes, none for one turned off). */
     fun tick(now: LocalDateTime) {
         val radios = env.store.data.jobs.filter { it.radio != null }
         val open = radios.filter { it.enabled && RadioTitles.inWindow(it.radio!!, now) }.map { it.id }.toSet()
         for (id in listening.keys - open) {
             listening.remove(id)?.cancel()
             status.remove(id)
-            env.store.job(id)?.let { job -> env.log("radio", "${job.name}: window closed"); runner.start(job, scheduled = true) }
+            val job = env.store.job(id) ?: continue
+            // Turned off by the user: what it heard stays in its source, and nothing is written until it is on again.
+            env.log("radio", "${job.name}: ${if (job.enabled) "window closed" else "turned off"}")
+            if (job.enabled) runner.start(job, scheduled = true)
         }
         for (job in radios.filter { it.id in open && !listening.containsKey(it.id) }) {
             status[job.id] = Status(System.currentTimeMillis())
@@ -135,7 +147,8 @@ class RadioListener(private val env: ServerEnv, private val runner: Runner) {
 
     /** A new title on air: noted in the sync's source when it is a song not seen before. */
     private fun onTitle(jobId: String, title: String) {
-        val job = env.store.job(jobId) ?: return
+        // Turned off a moment ago: the next [tick] stops the listening, and nothing is added until then.
+        val job = env.store.job(jobId)?.takeIf { it.enabled } ?: return
         val st = status[jobId]
         st?.lastTitle = RadioTitles.display(title, job.radio!!.station)
         val track = RadioTitles.track(title, job.radio!!.station) ?: return

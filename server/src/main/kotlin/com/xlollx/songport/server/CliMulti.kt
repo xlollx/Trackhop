@@ -28,12 +28,14 @@ internal class CliMulti(private val c: CliCommands) {
             "multi add-target <multi> <service> [<playlist>] [--way exact|keep|two_way]",
             "multi remove-target <multi> <target>",
             "multi way <multi> <target> exact|keep|two_way",
+            "multi delete <multi>",
         ), "multi syncs: one source playlist kept on several targets",
             "A <multi> is its name or id; a <target> its service (or the id of its sync, from show).\n" +
                 "add-target without <playlist> makes a new playlist named after the multi sync; --way: exact (an exact copy of the source),\n" +
                 "keep (keeps what you add there, the default) or two_way (its changes reach the source and the others).\n" +
-                "run runs its syncs one after the other, as one run (--wait: until it ends, with the result).",
-            listOf("list", "show", "run", "add-target", "remove-target", "way"))
+                "run runs it whole, its targets up to three at once, as one run (--wait: until it ends, with the result).\n" +
+                "delete wants the whole name, or the id: the multi sync and its syncs go, every playlist stays as it is.",
+            listOf("list", "show", "run", "add-target", "remove-target", "way", "delete"))
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -89,7 +91,7 @@ internal class CliMulti(private val c: CliCommands) {
     private fun describe(m: JsonObject, full: Boolean) {
         val src = m["source"] as? JsonObject
         out.println("${m.s("name")}  [multi sync${if (m.b("running")) ", running" else if (!m.b("enabled")) ", paused" else ", " + m.s("timing")}]${if (full) "  (${m.s("id")})" else ""}")
-        out.println("  ${src?.let { "${it.s("serviceName")}: ${it.s("playlist")}" }.orEmpty()} -> ${m.list("targets").joinToString(", ") { it.s("serviceName") }}")
+        out.println("  ${src?.let { "${it.s("serviceName")}: ${it.s("playlist")}" } ?: "(no source left: delete it, trackhop multi delete ${m.s("id")})"} -> ${m.list("targets").joinToString(", ") { it.s("serviceName") }}")
         out.println("  last: ${result(m["lastResult"] as? JsonObject)}")
         if (!full) return
         for (t in m.list("targets")) {
@@ -162,6 +164,14 @@ internal class CliMulti(private val c: CliCommands) {
                 val t = target(m, p[2])
                 val r = api.send("PATCH", "multi/${enc(m.s("id"))}/targets/${enc(t.s("syncId"))}", buildJsonObject { put("way", way(p[3])) }).jsonObject
                 if (c.asJson) print(r) else out.println("${m.s("name")}: ${t.s("serviceName")} now follows as ${way(p[3])}.")
+            }
+            "delete", "rm" -> {
+                need(2, "delete <multi>")
+                val ask = p.drop(1).joinToString(" ")
+                val m = multi(ask)
+                if (ask != m.s("id") && !m.s("name").equals(ask, ignoreCase = true)) throw Cli.Failure(2, "to delete \"${m.s("name")}\", give its whole name or its id (${m.s("id")})")
+                val r = api.send("DELETE", "multi/${enc(m.s("id"))}").jsonObject
+                if (c.asJson) print(r) else out.println("Deleted ${m.s("name")} and its syncs. Its playlists stay as they are.")
             }
             else -> throw Cli.Failure(2, "unknown: trackhop multi $sub. See: trackhop help multi")
         }

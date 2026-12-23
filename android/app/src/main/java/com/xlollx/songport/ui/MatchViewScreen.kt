@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -93,6 +94,7 @@ fun MatchViewScreen(job: SyncJob, onClose: () -> Unit) {
     ScreenBackHandler(onClose)
 
     val names = remember(data, kept) { SavedMatches.names(data) + kept }
+    LaunchedEffect(names) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { names.values.forEach(com.xlollx.songport.sync.SongSearch::text) } }
     val rows = remember(data, kept, members) { MatchView.rows(data, job, names, members) }
     val shown = remember(rows, filter, query) { MatchView.select(rows, filter, query) }
     val num = remember { NumberFormat.getIntegerInstance() }

@@ -27,6 +27,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class FirstSyncFlowTest : FlowTest() {
+    override val drawnAsInTheApp = true
+
     override val connectedAtStart = emptyList<String>()
 
     private fun tileSelected(label: String) =
@@ -75,7 +77,7 @@ class FirstSyncFlowTest : FlowTest() {
         newSync()
         waitText(s(R.string.first_sync_title))
         click(s(R.string.first_sync_see_all))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
     }
 }
 
@@ -84,6 +86,8 @@ class FirstSyncFlowTest : FlowTest() {
  * and, once the service is signed in, is back as it was left.
  */
 abstract class EditorConnectFlowTest : FlowTest() {
+    override val drawnAsInTheApp = true
+
     /** A field of the editor that names [label] and shows [value] (the Source and Target fields: "Playlist" and what they hold). */
     protected fun fieldShows(label: String, value: String) =
         compose.onAllNodes(hasText(label) and hasText(value)).fetchSemanticsNodes().isNotEmpty()
@@ -99,7 +103,7 @@ abstract class EditorConnectFlowTest : FlowTest() {
     /** The hint or the card of the editor: "Connect a service", to Accounts with the service grid open. */
     protected fun connectFromThePage() {
         click(s(R.string.empty_syncs_cta_accounts))
-        waitText(s(R.string.connector_pick_title))
+        waitChooser()
     }
 
     /** From the service grid: Deezer, a first account of it (no name asked), signed in by the fakes at once. */
@@ -201,7 +205,8 @@ class OneServiceFlowTest : EditorConnectFlowTest() {
         // The user went to another tab: the sync they had open is let go, as it always was.
         click(s(R.string.tab_syncs))
         waitText(s(R.string.empty_syncs_title))
-        assertFalse(exists(s(R.string.editor_title_new)))
+        // (Not by its title: the list's own button says "New sync" too.)
+        assertFalse("the editor is gone", exists(s(R.string.editor_one_service_hint)))
         // And the next new sync starts clean.
         newSync()
         waitText(s(R.string.editor_title_new))

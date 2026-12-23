@@ -1,6 +1,7 @@
 package com.xlollx.songport.server
 
-import com.xlollx.songport.data.Redact
+import com.xlollx.songport.data.PrivateData
+import com.xlollx.songport.data.ReportNames
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.Timing
 import java.security.MessageDigest
@@ -13,7 +14,7 @@ import java.util.Locale
  * The technical report for asking for help, from the API, the command line and the MCP tools: the
  * app's Log › Export log on a server. Version, system, the services and whether each is connected,
  * the syncs, the last runs and the log since a time, without secrets (Redact: tokens, cookies,
- * e-mails, the user's servers and the user name in folder paths) and, unless asked, without the
+ * e-mails, the user's servers, account names, people in folder paths) and, unless asked, without the
  * names of syncs, playlists, tracks and artists.
  */
 object Diagnostics {
@@ -27,63 +28,26 @@ object Diagnostics {
         return n * when (m.groupValues[2]) { "m" -> 60_000L; "d" -> 86_400_000L; "w" -> 604_800_000L; else -> 3_600_000L }
     }
 
-    /**
-     * The names a report leaves out unless asked: each sync's (as "[sync N]", N its place in the list,
-     * so lines about the same sync still read as one), its playlists', and the tracks, artists and
-     * albums of the last runs, and on a shared server the people's user names (as "[user]": the
-     * admin's log names them). Whole words only, and never a service's own name.
-     */
+    /** The names a report leaves out unless asked ([ReportNames]), with the user names of a shared server's people: the admin's log names them. */
     class Names(env: ServerEnv) {
-        private val map = LinkedHashMap<String, String>()
-        private val regex: Regex?
-
-        init {
-            val d = env.store.data
-            val services = Providers.all().flatMap { listOf(it.id, it.displayName, it.label(env)) }.map { it.lowercase() }.toSet()
-            fun add(name: String?, placeholder: String) {
-                val n = name?.trim().orEmpty()
-                if (n.length >= 3 && n.lowercase() !in services && n.lowercase() !in map) map[n.lowercase()] = placeholder
-            }
-            d.jobs.forEachIndexed { i, j -> add(j.name, "[sync ${i + 1}]") }
-            d.jobs.forEach { j -> add(j.source.playlistName, "[a playlist]"); add(j.target.playlistName, "[a playlist]") }
-            d.reports.take(50).forEach { r ->
-                add(r.jobName, "[sync]")
-                (r.unmatchedTracks + r.addedTracks + r.removedTracks + r.reviewTracks.flatMap { listOf(it.source, it.chosen) }).forEach { t ->
-                    add(t.title, "[track]"); t.artists.forEach { add(it, "[artist]") }; add(t.artistLine, "[artist]"); add(t.album, "[album]")
-                }
-            }
-            // The people of a shared server: those the log named since the start, those with a folder
-            // here, and those removed whose data is kept (<name>-<date>-<time>). Their names are short.
-            val folders = listOf(MultiUser.USERS_DIR to false, MultiUser.REMOVED_DIR to true).flatMap { (dir, stamped) ->
-                runCatching { java.io.File(env.owner, dir).list()?.map { if (stamped) it.replace(REMOVED_STAMP, "") else it } }.getOrNull().orEmpty()
-            }
-            (Log.people + folders).forEach { p ->
-                val n = p.trim().lowercase()
-                if (n.length >= 2 && n !in services && n !in map) map[n] = "[user]"
-            }
-            regex = map.keys.sortedByDescending { it.length }.takeIf { it.isNotEmpty() }
-                ?.joinToString("|", """(?<![\p{L}\p{N}])(?:""", """)(?![\p{L}\p{N}])""") { Regex.escape(it) }
-                ?.let { Regex(it, setOf(RegexOption.IGNORE_CASE)) }
-        }
-
-        fun hide(text: String): String = regex?.replace(text) { m -> map[m.value.lowercase()] ?: "[name]" } ?: text
+        private val names = ReportNames(env, people(env))
+        fun hide(text: String): String = names.hide(text)
     }
+
+    /**
+     * The people of a shared server: those the log named since the start, those with a folder
+     * here, and those removed whose data is kept (<name>-<date>-<time>).
+     */
+    internal fun people(env: ServerEnv): List<String> =
+        Log.people.toList() + listOf(MultiUser.USERS_DIR to false, MultiUser.REMOVED_DIR to true).flatMap { (dir, stamped) ->
+            runCatching { java.io.File(env.owner, dir).list()?.map { if (stamped) it.replace(REMOVED_STAMP, "") else it } }.getOrNull().orEmpty()
+        }
 
     private val REMOVED_STAMP = Regex("""-\d{8}-\d{6}$""")
 
-    /** The addresses of the user's own servers (Navidrome, Jellyfin, Plex…), hidden wherever they appear. */
-    private fun servers(env: ServerEnv): List<String> =
-        Providers.all().flatMap { p -> runCatching { com.xlollx.songport.providers.CredentialsProvider.addressesOf(env.tokens.get(p.id)?.extra) }.getOrDefault(emptyList()) } +
-            // The notification channels' servers too: a failed send logs their host name.
-            runCatching { com.xlollx.songport.notify.Notify.channels(env).flatMap { it.addresses() } }.getOrDefault(emptyList())
-
-    /** Cleans [text] as a report is: names (unless [names]), then secrets. */
+    /** Cleans [text] as a report is: names (unless [names]), then what is private ([PrivateData], [Redact]). */
     fun clean(env: ServerEnv, text: String, names: Boolean, hider: Names? = null): String =
-        Redact.text(if (names) text else (hider ?: Names(env)).hide(text), servers(env), headerValues(env))
-
-    /** The values of the extra headers of the servers behind a proxy (#135), hidden wherever they appear. */
-    private fun headerValues(env: ServerEnv): List<String> =
-        Providers.all().flatMap { p -> runCatching { com.xlollx.songport.providers.CredentialsProvider.headerValuesOf(env.tokens.get(p.id)?.extra) }.getOrDefault(emptyList()) }
+        PrivateData.of(env).clean(if (names) text else (hider ?: Names(env)).hide(text))
 
     /** The engine's fingerprint, as the app's report has it under its first lines. */
     private fun tallowmere(sb: StringBuilder) { sb.appendLine(com.xlollx.songport.data.Carrowmore.line()) }
@@ -135,6 +99,7 @@ object Diagnostics {
      */
     fun normalise(message: String): String = message.lowercase(Locale.ROOT)
         .replace(Regex("""\[(sync|playlist|track|artist|album|name)( \d+)?]"""), "~")
+        .replace("[hidden]", "~")
         .replace(Regex("""https?://\S+"""), "~")
         .replace(Regex(""""[^"]*"|'[^']*'|“[^”]*”"""), "~")
         .replace(Regex("""\b[0-9a-f]{8,}\b|\b[a-z0-9_-]*\d[a-z0-9_-]{5,}\b"""), "~")

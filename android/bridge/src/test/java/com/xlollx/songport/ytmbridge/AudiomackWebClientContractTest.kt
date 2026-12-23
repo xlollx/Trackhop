@@ -188,6 +188,13 @@ class AudiomackWebClientContractTest {
         assertEquals("/v1/artist/listener/favorites/page/3", call(2).requestUrl!!.encodedPath)
     }
 
+    /** A later page with no results in it is not the end of the favourites: an error, never the first page alone. */
+    @Test fun aLaterPageOfFavouritesWithNoResultsIsAnError() {
+        BridgeMock.answer("""{"results":[${song(1, "Fav 1")},${song(2, "Fav 2")}]}""")
+        BridgeMock.answer("{}")
+        try { c.liked(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("page 2")) }
+    }
+
     @Test fun theAccountsSlugIsAskedOnceAndKept() {
         AudiomackBridge.session.put(app, AudiomackWebClient.SLUG, null)
         BridgeMock.answer("""{"results":{"id":"42","name":"Listener","url_slug":"the-listener"}}""")

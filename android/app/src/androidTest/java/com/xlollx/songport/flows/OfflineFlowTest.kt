@@ -6,7 +6,6 @@ import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
-import com.xlollx.songport.net.Connectivity
 import com.xlollx.songport.sync.OfflineQueue
 import com.xlollx.songport.ui.OFFLINE_BANNER_TAG
 import org.junit.After
@@ -24,7 +23,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class OfflineFlowTest : FlowTest() {
     @After fun online() {
-        Connectivity.simulate(true)
+        internet(true)
         OfflineQueue.cancel(app, JOB)
     }
 
@@ -37,7 +36,7 @@ class OfflineFlowTest : FlowTest() {
         seed()
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Road Trip")
-        Connectivity.simulate(false)
+        internet(false)
         // The status line under the header says it, in place of how the syncs stand.
         waitText(s(R.string.offline_banner))
 
@@ -62,7 +61,7 @@ class OfflineFlowTest : FlowTest() {
         waitGone(s(R.string.pill_waiting_network))
 
         // Back online: the line is the syncs' again, and a short "Back online" says so.
-        Connectivity.simulate(true)
+        internet(true)
         waitText(s(R.string.offline_back))
         waitGone(s(R.string.offline_banner))
     }
@@ -71,10 +70,10 @@ class OfflineFlowTest : FlowTest() {
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
         waitText(s(R.string.tab_accounts))
         assertTrue(compose.onAllNodes(hasTestTag(OFFLINE_BANNER_TAG)).fetchSemanticsNodes().isEmpty())
-        Connectivity.simulate(false)
+        internet(false)
         waitNode("the offline banner", hasTestTag(OFFLINE_BANNER_TAG))
         assertTrue(exists(s(R.string.net_offline)))
-        Connectivity.simulate(true)
+        internet(true)
         waitFor("the banner gone") { compose.onAllNodes(hasTestTag(OFFLINE_BANNER_TAG)).fetchSemanticsNodes().isEmpty() }
     }
 

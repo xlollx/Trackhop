@@ -67,6 +67,15 @@ class PlaylistTwinsTest {
         assertEquals(1, saved.size)
         assertEquals(10, saved.single().trackCount)
     }
+
+    @Test fun thePlaylistAServiceKeepsForTheLikesIsNeverOfferedAsACopy() = runBlocking {
+        val p = object : MemoryService("msvc") {
+            override fun isLikes(playlistId: String?) = playlistId == "likes"
+        }
+        for (id in listOf("a", "b", "likes")) { p.lists[id] = songs(0 until 10).toMutableList(); p.names[id] = "My Likes" }
+        assertEquals(setOf("a", "b"), PlaylistTwins.find(ContractEnv(), p).single().copies.map { it.playlist.id }.toSet())
+    }
+
     @Test fun aCopyASyncStartsUsingWhileItsSongsAreReadStays() = runBlocking {
         val env = ContractEnv()
         val p = object : MemoryService("msvc") {

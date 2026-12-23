@@ -371,20 +371,20 @@ object LastFmWeb {
     // ------------------------------------------------------------------ reading
 
     /** The loved tracks, every page up to [MAX_LOVED_PAGES]. */
-    suspend fun loved(env: Env, p: MusicProvider, user: String): List<Track> =
-        tracks(env, p, "loved tracks", userPath(user, "loved"), user, Int.MAX_VALUE, maxPages = MAX_LOVED_PAGES)
+    suspend fun loved(env: Env, p: MusicProvider, user: String, leftOut: (Int) -> Unit = {}): List<Track> =
+        tracks(env, p, "loved tracks", userPath(user, "loved"), user, Int.MAX_VALUE, maxPages = MAX_LOVED_PAGES, leftOut = leftOut)
 
     /** The most played tracks of [period] (Last.fm's period names), at most [limit]. */
-    suspend fun topTracks(env: Env, p: MusicProvider, user: String, period: String, limit: Int): List<Track> =
-        topPlays(env, p, user, period, limit).map { it.track }
+    suspend fun topTracks(env: Env, p: MusicProvider, user: String, period: String, limit: Int, leftOut: (Int) -> Unit = {}): List<Track> =
+        topPlays(env, p, user, period, limit, leftOut).map { it.track }
 
     /** The latest scrobbles, the most recent first, at most [limit] (the one playing now is not one). */
     suspend fun recent(env: Env, p: MusicProvider, user: String, limit: Int): List<Track> =
         tracks(env, p, "recent tracks", userPath(user, "library"), user, limit, distinct = true)
 
     /** The most played tracks of [period] with their scrobbles, for the Wrapped. */
-    suspend fun topPlays(env: Env, p: MusicProvider, user: String, period: String, limit: Int): List<Listening.Play> =
-        rows(env, p, "top tracks", userPath(user, "library/tracks") + "?date_preset=${datePreset(period)}", user, limit)
+    suspend fun topPlays(env: Env, p: MusicProvider, user: String, period: String, limit: Int, leftOut: (Int) -> Unit = {}): List<Listening.Play> =
+        rows(env, p, "top tracks", userPath(user, "library/tracks") + "?date_preset=${datePreset(period)}", user, limit, leftOut = leftOut)
             .map { Listening.Play(track(it), it.plays) }
 
     /** The most played artists of [period] with their scrobbles, for the Wrapped. */
@@ -452,8 +452,11 @@ object LastFmWeb {
         return h
     }
 
-    private suspend fun tracks(env: Env, p: MusicProvider, what: String, path: String, user: String, limit: Int, distinct: Boolean = false, maxPages: Int = MAX_PAGES): List<Track> {
-        val ts = rows(env, p, what, path, user, limit, maxPages).map(::track)
+    private suspend fun tracks(
+        env: Env, p: MusicProvider, what: String, path: String, user: String, limit: Int, distinct: Boolean = false, maxPages: Int = MAX_PAGES,
+        leftOut: (Int) -> Unit = {},
+    ): List<Track> {
+        val ts = rows(env, p, what, path, user, limit, maxPages, leftOut).map(::track)
         return if (distinct) ts.distinctBy { it.id } else ts
     }
 
@@ -464,13 +467,22 @@ object LastFmWeb {
      * Every row of a list, page after page (gently), up to [limit] rows and [MAX_PAGES] pages; the
      * counts go to the log. A page that is not the list is said ([diagnose]) and read once out of
      * sight ([pageReader]) where there is one; once that worked, the list's next pages are read there too.
+     *
+     * The list comes back as far as it could be read, and [leftOut] is told how many rows it lacks
+     * ([MusicProvider.leftOut]): the rows the pages showed and no name could be read from, and, when
+     * a page the list named came back with none, the rows of the pages from there on (as many each
+     * as the first page showed). Not the rows past [limit] or [maxPages]: the list ends there.
      */
-    private suspend fun rows(env: Env, p: MusicProvider, what: String, path: String, user: String, limit: Int, maxPages: Int = MAX_PAGES): List<Row> {
+    private suspend fun rows(
+        env: Env, p: MusicProvider, what: String, path: String, user: String, limit: Int, maxPages: Int = MAX_PAGES, leftOut: (Int) -> Unit = {},
+    ): List<Row> {
         val out = ArrayList<Row>()
         val s = session(env, p)
         var unreadable = 0
         var page = 1
         var last = 1
+        var perPage = 0
+        var pagesLost = 0
         // Refused as a client a short while ago (406): out of sight at once.
         var hidden = outOfSightFirst(env) && pageReader != null
         while (true) {
@@ -497,11 +509,19 @@ object LastFmWeb {
                 env.log(p.id, "web $what page $page: $found rows found, ${parsed.rows.size} read" + (parsed.shape?.let { "; first row left out: $it" } ?: ""))
             }
             last = maxOf(last, parsed.lastPage)
+            if (page == 1) perPage = found
+            if (parsed.rows.isEmpty()) {
+                // The list stops at a page with no row read: short of the pages after it, and of this one
+                // when it showed no row at all (the rows it showed and could not read are counted above).
+                pagesLost = minOf(last, maxPages) - page + if (found == 0 && page > 1) 1 else 0
+                if (pagesLost > 0) runCatching { env.log(p.id, "web $what page $page of $last gave no row: the list is short of $pagesLost page(s)") }
+            }
             if (parsed.rows.isEmpty() || out.size >= limit || page >= last || page >= maxPages) break
             page++
         }
         val kept = out.take(limit)
         ConnectorLog.listed(env, p, "web $what ($page page(s))" + if (hidden) " out of sight" else "", kept.size, unreadable = unreadable)
+        leftOut(unreadable + minOf(pagesLost * maxOf(perPage, 1), limit - out.size).coerceAtLeast(0))
         return kept
     }
 

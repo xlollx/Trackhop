@@ -74,6 +74,8 @@ fun ConnectDialog(provider: MusicProvider, onDismiss: () -> Unit, onOwnKey: (() 
                 Fact(Icons.Filled.Lock, stringResource(R.string.connect_token))
                 Fact(Icons.Filled.PhoneAndroid, stringResource(R.string.connect_noserver, provider.displayName))
                 Fact(Icons.Filled.Undo, stringResource(R.string.connect_revoke, provider.displayName))
+                // A sign-in refused because of the key comes back here: the way to correct it, as in Accounts' menu.
+                if (onOwnKey != null && provider.setupGuide != null && provider.slot.isEmpty() && provider.usesOwnCredentials(ctx)) TextButton(onClick = onOwnKey) { Text(stringResource(R.string.setup_cta)) }
             }
         },
         confirmButton = {

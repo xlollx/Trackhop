@@ -227,6 +227,16 @@ class SpotifyWebClientContractTest {
         assertEquals(uris, sent)
     }
 
+    /** The line cut under a connection already used: the songs may be in, so they are sent once, by neither way again. */
+    @Test fun anAddOnAConnectionThatDropsArrivesOnce() {
+        answer("""{"data":{"addItemsToPlaylist":{"__typename":"AddItemsToPlaylistPayload"}}}""")
+        web.addToPlaylist("A", listOf("spotify:track:w"))
+        BridgeMock.queue.add(okhttp3.mockwebserver.MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        answer("""{"data":{"addItemsToPlaylist":{"__typename":"AddItemsToPlaylistPayload"}}}"""); answer("{}")
+        assertTrue(runCatching { web.addToPlaylist("A", listOf("spotify:track:x")) }.isFailure)
+        assertEquals(2, BridgeMock.calls.size)
+    }
+
     @Test fun addFallsBackToTheStoreWhenTheMutationFails() {
         answer("""{"data":{"addItemsToPlaylist":{"__typename":"AddItemsToPlaylistError"}}}""")
         answer("{}")
@@ -316,6 +326,78 @@ class SpotifyWebClientContractTest {
         assertEquals(false, ts[7].available)
         assertEquals(listOf(0L, 100L), (0 until 2).map { call(it).json()["variables"]["offset"].long })
         assertEquals(2, BridgeMock.calls.size)
+    }
+
+    /** A later page that comes back empty is not the end of a playlist Spotify counts 200 entries for: an error, never a list of 100. */
+    @Test fun aLaterPageThatBringsNothingIsAnErrorNotAShorterPlaylist() {
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":200,"items":[${(0 until 100).joinToString(",") { entry(it) }}]}}}}""")
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":200,"items":[]}}}}""")
+        try { web.playlistTracks("A"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 100 of the 200")) }
+    }
+
+    /**
+     * Spotify counts an entry or two it never sends (the page after the last comes back empty): the
+     * playlist as it is, read like yesterday. Refused, it could never be read again.
+     */
+    @Test fun aCountALittleAboveWhatComesIsThePlaylistAsItIs() {
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":102,"items":[${(0 until 100).joinToString(",") { entry(it) }}]}}}}""")
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":102,"items":[]}}}}""")
+        assertEquals(100, web.playlistTracks("A").size)
+    }
+
+    /** The last page of a hundred lost from a playlist of five thousand is 2% of it: a lost page all the same, an error. */
+    @Test fun aLostPageOfALongPlaylistIsAnErrorEvenUnderTwoPercent() {
+        for (p in 0 until 49) answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":5000,"items":[${(p * 100 until p * 100 + 100).joinToString(",") { entry(it) }}]}}}}""")
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":5000,"items":[]}}}}""")
+        try { web.playlistTracks("A"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 4900 of the 5000")) }
+    }
+
+    /** The same for a later page of another shape (an empty object, no count in it). */
+    @Test fun aLaterPageOfAnotherShapeIsAnErrorNotAShorterPlaylist() {
+        answer("""{"data":{"playlistV2":{"__typename":"Playlist","content":{"totalCount":200,"items":[${(0 until 100).joinToString(",") { entry(it) }}]}}}}""")
+        answer("{}")
+        try { web.playlistTracks("A"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 100 of the 200")) }
+    }
+
+    private fun like(i: Int, name: String? = "Song $i") = """{"addedAt":{"isoString":"2024-01-01T00:00:00Z"},"track":{"_uri":"spotify:track:t$i","data":{"__typename":"Track",
+        ${name?.let { "\"name\":\"$it\"," } ?: ""}"duration":{"totalMilliseconds":200000},"artists":{"items":[{"profile":{"name":"Artist $i"}}]},"albumOfTrack":{"name":"Album"}}}}"""
+    private fun likes(total: Int, items: String) = """{"data":{"me":{"library":{"tracks":{"totalCount":$total,"items":[$items]}}}}}"""
+
+    @Test fun likedSongsWithALaterPageThatBringsNothingAreAnError() {
+        answer(likes(150, (0 until 100).joinToString(",") { like(it) }))
+        answer(likes(150, ""))
+        try { web.liked(); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 100 of the 150")) }
+    }
+
+    /** Liked songs a couple under Spotify's count go through with that count: Trackhop adds from them and its removals wait. */
+    @Test fun likedSongsALittleUnderSpotifysCountComeWithIt() {
+        answer(likes(102, (0 until 100).joinToString(",") { like(it) }))
+        answer(likes(102, ""))
+        val l = web.liked()
+        assertEquals(100, l.tracks.size)
+        assertEquals(102, l.total)
+    }
+
+    /** What Trackhop is told with the liked songs: Spotify's own count, and the entries it listed that could not be read. */
+    @Test fun likedSongsComeWithSpotifysCountAndTheEntriesNotRead() {
+        answer(likes(102, (0 until 100).joinToString(",") { like(it) }))
+        answer(likes(102, like(100) + "," + like(101, name = null)))
+        val l = web.liked()
+        assertEquals(101, l.tracks.size)
+        assertEquals(102, l.total)
+        assertEquals(listOf("t101"), l.skipped.map { it.id })
+        assertEquals(listOf(0L, 100L), (0 until 2).map { call(it).json()["variables"]["offset"].long })
+    }
+
+    @Test fun savedAlbumsWithALaterPageThatBringsNothingAreAnError() {
+        fun album(i: Int) = """{"addedAt":{"isoString":"2024-01-01T00:00:00Z"},"item":{"data":{"__typename":"Album","uri":"spotify:album:a$i","name":"Album $i","artists":{"items":[{"profile":{"name":"Artist"}}]}}}}"""
+        answer("""{"data":{"me":{"libraryV3":{"totalCount":80,"items":[${(0 until 50).joinToString(",") { album(it) }}]}}}}""")
+        answer("""{"data":{"me":{"libraryV3":{"totalCount":80,"items":[]}}}}""")
+        try { web.libraryItems("album"); fail() } catch (e: BridgeException) { assertTrue(e.message, e.message!!.contains("listed 50 of the 80")) }
+        // One album counted and never sent: the saved albums as they are.
+        answer("""{"data":{"me":{"libraryV3":{"totalCount":51,"items":[${(0 until 50).joinToString(",") { album(it) }}]}}}}""")
+        answer("""{"data":{"me":{"libraryV3":{"totalCount":51,"items":[]}}}}""")
+        assertEquals(50, web.libraryItems("album").size)
     }
 
     @Test fun anUnreadablePageIsAnErrorNotAnEmptyPlaylist() {
