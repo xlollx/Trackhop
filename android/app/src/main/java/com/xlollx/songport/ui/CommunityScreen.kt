@@ -410,7 +410,8 @@ private fun AnswerPage(opened: String, onBack: () -> Unit, onReply: (String) -> 
     LaunchedEffect(Unit) { if (read?.report?.pending != true) read = withContext(Dispatchers.IO) { community.answer(code) } ?: read; looking = false }
     val r = read?.report
     if (r != null && r.pending && over == null) { PendingPage(r, onBack, onFound = { read = it; code = it.report.code }) { over = it }; return }
-    ScrolledPage(SentReport.shown(code), onBack) {
+    // The name of one that was withdrawn before it was found is nobody's code: it is not shown.
+    ScrolledPage(if (r?.pending == true) stringResource(R.string.community_report) else SentReport.shown(code), onBack) {
         if (r == null || over != null) { PageNote(stringResource(over ?: R.string.community_gone)); return@ScrolledPage }
         Text(stringResource(R.string.community_sent_on, day(ctx, r.sentAt), kb(r.text), day(ctx, r.expires)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         PageCard {
