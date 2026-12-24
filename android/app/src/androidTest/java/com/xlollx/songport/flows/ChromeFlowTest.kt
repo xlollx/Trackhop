@@ -53,6 +53,10 @@ class ChromeFlowTest : FlowTest() {
         return n
     }
 
+    /** Configuration.isNightModeActive is Android 11's: a real phone with Android 10 has not got it. */
+    private fun dark(c: android.content.Context) =
+        (c.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+
     /** The phone's night mode, waited for until the app's configuration has it (else the activity started next is recreated under the test). */
     private fun night(on: Boolean) {
         // No activity alive while the mode flips: one recreated under the next test's frames breaks it.
@@ -61,7 +65,7 @@ class ChromeFlowTest : FlowTest() {
         while (System.currentTimeMillis() < gone && aliveActivities() > 0) Thread.sleep(100)
         shell("cmd uimode night ${if (on) "yes" else "no"}")
         val end = System.currentTimeMillis() + 10_000
-        while (System.currentTimeMillis() < end && app.resources.configuration.isNightModeActive != on) Thread.sleep(100)
+        while (System.currentTimeMillis() < end && dark(app) != on) Thread.sleep(100)
         Thread.sleep(500)
     }
 
@@ -143,7 +147,7 @@ class ChromeFlowTest : FlowTest() {
         seedJobs(2)
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Sync number 1")
-        assertTrue("the activity is in night mode", main().resources.configuration.isNightModeActive)
+        assertTrue("the activity is in night mode", dark(main()))
         assertFalse("dark app: the status bar icons must be light", statusBarIconsDark())
         for (tab in tabs) { navItem(s(tab)).performClickSafely(); navItem(s(tab)).assertIsSelected() }
         waitText(s(R.string.settings_theme))
