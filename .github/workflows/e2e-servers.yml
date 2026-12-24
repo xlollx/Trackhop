@@ -5,9 +5,20 @@ name: E2E servers
 # image, makes its admin user and library through its own API and waits for the scan; the library is
 # generated here with ffmpeg (12 tagged songs, 2 files without any tags, 24 more for the size
 # check). Then the tests: lists and searches, adds and removes, match by file path, the library
-# changed / rebuild flow, the Wanted list. No secrets. Not a required check: by hand and every week.
+# changed / rebuild flow, the Wanted list. Lyrion, Mopidy, Koel and Funkwhale have a small invented library
+# and a class of their own, MoreServersE2E: sign-in, library, playlists, favourites, play counts, a whole sync;
+# what a server cannot do is skipped by name. No secrets. Not a required check: by hand, every week, and on
+# a pull request that touches these tests.
+# Not here: Emby. "Downloading any Emby software constitutes acceptance of these terms"
+# (https://emby.media/terms.html): a job that pulls its image would accept them in the owner's name.
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/e2e-servers.yml'
+      - 'scripts/live_servers.sh'
+      - 'scripts/live_servers.d/**'
+      - 'android/core/src/test/kotlin/com/xlollx/songport/it/**'
   schedule:
     - cron: '23 4 * * 1'
 
@@ -31,9 +42,17 @@ jobs:
           - { server: navidrome, tag: '0.58.0', image_var: NAVIDROME, image: 'deluan/navidrome:0.58.0' }
           - { server: jellyfin, tag: '10.10.7', image_var: JELLYFIN, image: 'jellyfin/jellyfin:10.10.7' }
           - { server: gonic, tag: 'v0.23.0', image_var: GONIC, image: 'sentriz/gonic:v0.23.0' }
+          - { server: lyrion, tag: '9.1.2', image_var: LYRION, image: 'lmscommunity/lyrionmusicserver:9.1.2@sha256:065f1c203135c00c57ff786cea8d12faf3e9d3bfcf7426ed1b77008a3f8f8375' }
+          # No image of the project's own: built from its packages, pinned in scripts/live_servers.d.
+          - { server: mopidy, tag: '4.0.5', image_var: MOPIDY, image: 'trackhop-e2e-mopidy:4.0.5' }
+          - { server: koel, tag: '10.0.0', image_var: KOEL, image: 'phanan/koel:10.0.0@sha256:2d65b7fabe6181aac8a5352c83a981e3183a219c25eb3e8f8ef1973e7c067901' }
     env:
       SONGPORT_IT_EXTRA: '1'
       SONGPORT_IT_DIR: ${{ github.workspace }}/../songport-it
+      # What Funkwhale runs with, beside its API.
+      SONGPORT_IT_FUNKWHALE_FRONT_IMAGE: 'funkwhale/front:2.0.18@sha256:92dc97d2c93862ced90428a434627c5af48dd0f92b3d52e5df8e35267852188c'
+      SONGPORT_IT_FUNKWHALE_DB_IMAGE: 'postgres:15-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1'
+      SONGPORT_IT_FUNKWHALE_REDIS_IMAGE: 'redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -62,7 +81,7 @@ jobs:
         working-directory: android
         run: |
           set -o pipefail
-          gradle :core:cleanTest :core:test --tests '*LiveServersIT*' --tests '*SelfHostedE2E*' --no-daemon --stacktrace -i 2>&1 | tee "$RUNNER_TEMP/gradle.log" | grep -E "PASSED|FAILED|SKIPPED|E2E|Exception|Error|BUILD" || true
+          gradle :core:cleanTest :core:test --tests '*LiveServersIT*' --tests '*SelfHostedE2E*' --tests '*MoreServersE2E*' --no-daemon --stacktrace -i 2>&1 | tee "$RUNNER_TEMP/gradle.log" | grep -E "PASSED|FAILED|SKIPPED|E2E|Exception|Error|BUILD" || true
           grep -q "BUILD SUCCESSFUL" "$RUNNER_TEMP/gradle.log"
 
       - name: Summary
@@ -88,14 +107,20 @@ jobs:
         run: |
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
-          for f in glob.glob('android/core/build/test-results/test/*SelfHostedE2E*.xml'):
+          for f in glob.glob('android/core/build/test-results/test/*E2E*.xml'):
               out = ET.parse(f).getroot().find('system-out')
               print((out.text or '')[-12000:] if out is not None else '')
           PY
 
       - name: Server log
         if: failure()
-        run: docker logs --tail 200 "songport-it-$(case ${{ matrix.server }} in navidrome) echo nd;; jellyfin) echo jf;; *) echo ${{ matrix.server }};; esac)" 2>&1 | tail -200
+        run: |
+          # Every container of the server (Funkwhale has several), whole in the artifact, its end here.
+          mkdir -p "$RUNNER_TEMP/server-logs"
+          for c in $(docker ps -a --filter name=songport-it --format '{{.Names}}'); do
+            docker logs "$c" > "$RUNNER_TEMP/server-logs/$c.log" 2>&1 || true
+            echo "== $c"; tail -200 "$RUNNER_TEMP/server-logs/$c.log"
+          done
 
       - name: Reports
         if: always()
@@ -105,4 +130,5 @@ jobs:
           path: |
             android/core/build/reports/tests/test
             ${{ runner.temp }}/gradle.log
+            ${{ runner.temp }}/server-logs
           retention-days: 14

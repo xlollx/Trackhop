@@ -3,7 +3,8 @@
 #   scripts/live_servers.sh up [server...]     # prints the env to export, then
 #   cd android && gradle :core:test --tests '*LiveServersIT*'
 #   scripts/live_servers.sh down [server...]
-# Servers: navidrome jellyfin (the default), gonic airsonic subsonic ampache jellyfin108 plex, or all.
+# Servers: navidrome jellyfin (the default), gonic airsonic subsonic ampache jellyfin108 plex, or all;
+# and, for MoreServersE2E, lyrion mopidy koel funkwhale.
 # Needs docker, curl, python3 and ffmpeg. Data under $SONGPORT_IT_DIR (default /tmp/songport-it);
 # containers are named $SONGPORT_IT_NAME-<server> (default songport-it), so two copies can coexist
 # as long as their ports differ. Docker Hub images can come from a mirror: SONGPORT_IT_HUB=mirror.gcr.io/
@@ -12,6 +13,12 @@
 # needs on top of the 12 songs: two files without any tags (Untagged/) and 24 tagged ones (Bulk/, enough
 # for the target's size check). Images can be pinned with SONGPORT_IT_<SERVER>_IMAGE (NAVIDROME, JELLYFIN,
 # JELLYFIN108, GONIC, ...), the default is latest.
+#
+# Lyrion, Mopidy, Koel and Funkwhale (MoreServersE2E) get a small library of their own, all invented:
+# nine songs with a cover inside, under more/. They are not in "all", which is LiveServersIT's.
+#
+# Emby is not here on purpose: "Downloading any Emby software constitutes acceptance of these terms"
+# (https://emby.media/terms.html), and a script does not accept terms for anybody.
 #
 # Accounts: admin / songport where a script can set the password (Navidrome, Jellyfin; Ampache: it),
 # the server's default admin / admin otherwise (Gonic, Airsonic-Advanced, Subsonic). Plex runs
@@ -31,6 +38,8 @@ JF=http://127.0.0.1:$JF_PORT
 WANT=12; [ -z "${SONGPORT_IT_EXTRA:-}" ] || WANT=38
 image() { local v="SONGPORT_IT_${1}_IMAGE"; echo "${!v:-$2}"; }
 ALL="navidrome jellyfin gonic airsonic subsonic ampache jellyfin108 plex"
+MORE="lyrion mopidy koel funkwhale"
+LYRION_PORT=$(port LYRION 9000) MOPIDY_PORT=$(port MOPIDY 6680) KOEL_PORT=$(port KOEL 8091) FUNKWHALE_PORT=$(port FUNKWHALE 8092)
 
 library() {
   # artist|album|year|ext|isrc|title — accents, "feat.", a remaster suffix, one title by two artists.
@@ -71,6 +80,31 @@ extras() {
     ffmpeg -nostdin -loglevel error -f lavfi -i "sine=frequency=$((600 + 10 * i)):duration=3" -ac 1 -metadata artist="Bulk Band" \
       -metadata album_artist="Bulk Band" -metadata album="Bulk Album" -metadata title="Bulk Song $n" -metadata track="$i" -metadata date=2022 "$d/$n Bulk Song $n.mp3"
   done
+}
+
+# The invented library: nine songs of 4 seconds, each file with its album's picture inside.
+MORE_SONGS=9
+more_library() {
+  local artist album year ext isrc n title d f tag i=0; mkdir -p "$DIR/more"
+  while IFS='|' read -r artist album year ext isrc n title; do
+    i=$((i + 1)); d="$DIR/more/$artist/$album"; mkdir -p "$d"; f="$d/$n $title.$ext"
+    [ -f "$f" ] && continue
+    [ -f "$DIR/$year.png" ] || ffmpeg -nostdin -loglevel error -f lavfi -i "testsrc=size=300x300:rate=1:duration=1,hue=h=$((year % 100 * 15))" -frames:v 1 "$DIR/$year.png"
+    tag=ISRC; [ "$ext" = mp3 ] && tag=TSRC
+    ffmpeg -nostdin -loglevel error -f lavfi -i "sine=frequency=$((300 + 40 * i)):duration=4" -i "$DIR/$year.png" -map 0:a -map 1:v -c:v copy \
+      -disposition:v attached_pic -ac 2 -ar 44100 -metadata artist="$artist" -metadata album_artist="$artist" -metadata album="$album" -metadata title="$title" \
+      -metadata track="$((10#$n))" -metadata date="$year" -metadata "$tag=$isrc" "$f"
+  done <<'LIB'
+Paper Lantern Test|Tin Harbour|2001|mp3|QZTST0100001|01|Seven Kettles
+Paper Lantern Test|Tin Harbour|2001|mp3|QZTST0100002|02|Lighthouse Counting
+Paper Lantern Test|Tin Harbour|2001|mp3|QZTST0100003|03|Doorbell (Remastered 2011)
+Élan Fictif|Été Imaginé|2002|flac|QZTST0200001|01|Café Zéro
+Élan Fictif|Été Imaginé|2002|flac|QZTST0200002|02|Nuage à Louer (feat. Nobody Real)
+Élan Fictif|Été Imaginé|2002|flac|QZTST0200003|03|Doorbell
+Madeup Quartet|Square Wheels|2003|mp3|QZTST0300001|01|Square Wheels
+Madeup Quartet|Square Wheels|2003|mp3|QZTST0300002|02|Umbrella Arithmetic
+Madeup Quartet|Square Wheels|2003|mp3|QZTST0300003|03|Gravel & Honey
+LIB
 }
 
 # Until the URL answers JSON: Jellyfin serves a "starting up" page first.
@@ -214,20 +248,126 @@ up_plex() {
   echo "export SONGPORT_IT_PLEX_URL=$u SONGPORT_IT_PLEX_TOKEN=songport-it"
 }
 
+# ------------------------------------------------------------------ the servers of MoreServersE2E
+# Lyrion's own command interface (JSON-RPC); the words of the command as a JSON array.
+lms() { curl -s ${LMS_AUTH:+-u "$LMS_AUTH"} -H 'Content-Type: application/json' -d "{\"id\":1,\"method\":\"slim.request\",\"params\":[\"0\",$2]}" "$1/jsonrpc.js"; }
+up_lyrion() {
+  local u=http://127.0.0.1:$LYRION_PORT n; mkdir -p "$DIR/lyrion/config" "$DIR/lyrion/playlist"
+  run lyrion -p "127.0.0.1:$LYRION_PORT:9000" -v "$DIR/more:/music:ro" -v "$DIR/lyrion/config:/config" -v "$DIR/lyrion/playlist:/playlist" \
+    "${HUB}$(image LYRION lmscommunity/lyrionmusicserver:stable)"
+  for _ in $(seq 120); do lms "$u" '["version","?"]' | grep -q _version && break; sleep 1; done
+  # What its settings pages save: the folders, then (last) "password protection", stored as they store it, sha1 in base64.
+  lms "$u" '["pref","wizardDone",1]' >/dev/null
+  lms "$u" '["pref","playlistdir","/playlist"]' >/dev/null
+  lms "$u" '["pref","mediadirs",["/music"]]' >/dev/null
+  n=$(WANT=$MORE_SONGS until_12 "lms $u '[\"titles\",0,1]' | json '[\"result\"][\"count\"]'" "lms $u '[\"rescan\"]'")
+  for _ in $(seq 60); do lms "$u" '["rescan","?"]' | grep -q '"_rescan":"\?0' && break; sleep 1; done
+  # Plays, counted by the server itself: its own web stream is a player, and hears one song twice and another once.
+  local player song
+  curl -sN "$u/stream.mp3" -o /dev/null & player=$!
+  sleep 2
+  for song in '01%20Seven%20Kettles' '01%20Seven%20Kettles' '02%20Lighthouse%20Counting'; do
+    lms "$u" '["players",0,1]' | json '["result"]["players_loop"][0]["playerid"]' | while read -r id; do
+      curl -s -o /dev/null -d "{\"id\":1,\"method\":\"slim.request\",\"params\":[\"$id\",[\"playlist\",\"play\",\"file:///music/Paper%20Lantern%20Test/Tin%20Harbour/$song.mp3\"]]}" "$u/jsonrpc.js"
+    done
+    sleep 8
+  done
+  kill "$player" 2>/dev/null || true
+  lms "$u" '["pref","username","admin"]' >/dev/null
+  lms "$u" "[\"pref\",\"password\",\"$(python3 -c 'import base64,hashlib,sys; print(base64.b64encode(hashlib.sha1(sys.argv[1].encode()).digest()).decode().rstrip("="))' "$PASS")\"]" >/dev/null
+  lms "$u" '["pref","authorize",1]' >/dev/null
+  echo "Lyrion $(LMS_AUTH="admin:$PASS" lms "$u" '["version","?"]' | json '["result"]["_version"]') ($n songs)" >&2
+  echo "export SONGPORT_IT_LYRION_URL=$u SONGPORT_IT_LYRION_USER=admin SONGPORT_IT_LYRION_PASS=$PASS"
+}
+
+# Mopidy has no container image of its own: scripts/live_servers.d builds one from its packages.
+# It has no users: whoever reaches it uses it.
+up_mopidy() {
+  local u=http://127.0.0.1:$MOPIDY_PORT n here img; here="$(cd "$(dirname "$0")" && pwd)/live_servers.d"; img=$(image MOPIDY "$NAME-mopidy-local")
+  docker image inspect "$img" >/dev/null 2>&1 || docker build -q -t "$img" -f "$here/mopidy.Dockerfile" "$here" >&2
+  mkdir -p "$DIR/mopidy/playlists"
+  run mopidy -p "127.0.0.1:$MOPIDY_PORT:6680" -v "$DIR/more:/music:ro" -v "$DIR/mopidy/playlists:/playlists" "$img"
+  mopidy_rpc() { curl -s -H 'Content-Type: application/json' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\"${2:+,\"params\":$2}}" "$u/mopidy/rpc"; }
+  # It scans before it listens, so the first answer already has the library.
+  n=$(WANT=$MORE_SONGS until_12 "mopidy_rpc core.library.browse '{\"uri\":\"local:directory?type=track\"}' | json '[\"result\"].__len__()'")
+  echo "Mopidy $(mopidy_rpc core.get_version | json '["result"]') ($n songs)" >&2
+  echo "export SONGPORT_IT_MOPIDY_URL=$u"
+}
+
+# Koel in its smallest form: its image with SQLite, no database server, nothing fetched from outside. Its
+# installer makes the admin account; an app signs in with that account's Subsonic API key, never the password.
+up_koel() {
+  local u=http://127.0.0.1:$KOEL_PORT c="$NAME-koel" n key; mkdir -p "$DIR/koel/data"
+  [ -f "$DIR/koel/env" ] || printf '%s\n' APP_NAME=Koel APP_ENV=production "APP_URL=$u" APP_KEY= DB_CONNECTION=sqlite-persistent \
+    DB_DATABASE=/data/koel.sqlite MEDIA_PATH=/music USE_MUSICBRAINZ=false > "$DIR/koel/env"
+  [ -f "$DIR/koel/data/koel.sqlite" ] || : > "$DIR/koel/data/koel.sqlite"
+  # Koel's web user writes both, whatever its number is.
+  chmod 777 "$DIR/koel/data"; chmod 666 "$DIR/koel/env" "$DIR/koel/data/koel.sqlite"
+  run koel -p "127.0.0.1:$KOEL_PORT:80" -v "$DIR/koel/env:/var/www/html/.env" -v "$DIR/koel/data:/data" -v "$DIR/more:/music:ro" "${HUB}$(image KOEL phanan/koel:latest)"
+  wait_for "$u/rest/ping?f=json"
+  docker exec -u www-data "$c" php artisan koel:scan >&2
+  key=$(docker exec -u www-data "$c" php artisan koel:subsonic:apikey admin@koel.dev | tr -d '\r\n')
+  n=$(WANT=$MORE_SONGS until_12 "sub $u search3 admin@koel.dev $key '&query=&songCount=50' | json '[\"subsonic-response\"][\"searchResult3\"][\"song\"].__len__()'")
+  echo "Koel $(sub "$u" ping admin@koel.dev "$key" | json '["subsonic-response"].get("serverVersion")') ($n songs)" >&2
+  echo "export SONGPORT_IT_KOEL_URL=$u SONGPORT_IT_KOEL_USER=admin@koel.dev SONGPORT_IT_KOEL_PASS=$key"
+}
+
+# Funkwhale: its two images (the API and the web front, which gives the Subsonic API its /rest) with the
+# database and the cache they need, on a network of their own. The user is made with its command line, the
+# songs imported in place, and the separate "Subsonic password" asked for as the settings page does.
+up_funkwhale() {
+  local u=http://127.0.0.1:$FUNKWHALE_PORT net="$NAME-funkwhale" api front lib csrf key jar n opts
+  api="${HUB}$(image FUNKWHALE funkwhale/api:latest)"; front="${HUB}$(image FUNKWHALE_FRONT funkwhale/front:latest)"
+  mkdir -p "$DIR/funkwhale/data"
+  docker network inspect "$net" >/dev/null 2>&1 || docker network create "$net" >/dev/null
+  run funkwhale-db --network "$net" --network-alias postgres -e POSTGRES_HOST_AUTH_METHOD=trust \
+    "${HUB}$(image FUNKWHALE_DB postgres:15-alpine)"
+  run funkwhale-redis --network "$net" --network-alias redis "${HUB}$(image FUNKWHALE_REDIS redis:7-alpine)"
+  opts=(--network "$net" -v "$DIR/more:/music:ro" -v "$DIR/funkwhale/data:/srv/funkwhale/data" -e DATABASE_URL=postgresql://postgres@postgres:5432/postgres
+    -e CACHE_URL=redis://redis:6379/0 -e "FUNKWHALE_HOSTNAME=127.0.0.1:$FUNKWHALE_PORT" -e FUNKWHALE_PROTOCOL=http -e FUNKWHALE_API_PORT=5000
+    -e "DJANGO_SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_hex(32))')" -e THROTTLING_ENABLED=false
+    -e MEDIA_ROOT=/srv/funkwhale/data/media -e STATIC_ROOT=/srv/funkwhale/data/static -e MUSIC_DIRECTORY_PATH=/music -e MUSIC_DIRECTORY_SERVE_PATH=/music)
+  for _ in $(seq 60); do docker exec "$NAME-funkwhale-db" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1 && break; sleep 1; done
+  docker run --rm "${opts[@]}" "$api" migrate 2>&1 | tail -3 >&2
+  run funkwhale "${opts[@]}" --network-alias api "$api" gunicorn
+  run funkwhale-front --network "$net" -p "127.0.0.1:$FUNKWHALE_PORT:80" -v "$DIR/more:/music:ro" -v "$DIR/funkwhale/data:/srv/funkwhale/data:ro" \
+    -e "FUNKWHALE_HOSTNAME=127.0.0.1:$FUNKWHALE_PORT" -e FUNKWHALE_PROTOCOL=http -e NGINX_MAX_BODY_SIZE=100M \
+    -e MEDIA_ROOT=/srv/funkwhale/data/media -e MUSIC_DIRECTORY_PATH=/music "$front"
+  wait_for "$u/api/v1/instance/nodeinfo/2.0/"
+  fw() { docker exec -e FUNKWHALE_CLI_USER_PASSWORD=$PASS "$NAME-funkwhale" funkwhale-manage "$@"; }
+  fw fw users create --username listener --email listener@example.invalid >&2
+  lib=$(fw create_library listener --name me --privacy-level me | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}' | head -1)
+  fw import_files "$lib" /music --recursive --in-place --noinput 2>&1 | tail -5 >&2
+  jar="$DIR/funkwhale/cookies"
+  curl -sf -o /dev/null -c "$jar" -d username=listener -d "password=$PASS" "$u/api/v1/users/login"
+  csrf=$(awk '$6 == "csrftoken" { print $7 }' "$jar")
+  key=$(curl -sf -b "$jar" -H "X-CSRFToken: $csrf" -H "Referer: $u/" -X POST "$u/api/v1/users/listener/subsonic-token/" | json '["subsonic_api_token"]')
+  n=$(WANT=$MORE_SONGS until_12 "sub $u search3 listener $key '&query=e&songCount=50' | json '[\"subsonic-response\"][\"searchResult3\"][\"song\"].__len__()'")
+  echo "Funkwhale $(sub "$u" ping listener "$key" | json '["subsonic-response"].get("funkwhaleVersion")') ($n songs)" >&2
+  echo "export SONGPORT_IT_FUNKWHALE_URL=$u SONGPORT_IT_FUNKWHALE_USER=listener SONGPORT_IT_FUNKWHALE_PASS=$key"
+}
+
 # ------------------------------------------------------------------
 container() { case $1 in navidrome) echo nd ;; jellyfin) echo jf ;; jellyfin108) echo jf108 ;; *) echo "$1" ;; esac; }
 servers() {
   local s="${*:-navidrome jellyfin}" x
   [ "$s" = all ] && s=$ALL
-  for x in $s; do case " $ALL " in *" $x "*) ;; *) echo "unknown server: $x" >&2; exit 2 ;; esac; done
+  for x in $s; do case " $ALL $MORE " in *" $x "*) ;; *) echo "unknown server: $x" >&2; exit 2 ;; esac; done
   echo "$s"
 }
-up() { local s x; s=$(servers "$@"); library; for x in $s; do "up_$x"; done; }
-down() { local s x; s=$(servers "${@:-all}"); for x in $s; do docker rm -f "$NAME-$(container "$x")" >/dev/null 2>&1 || true; done; }
+up() {
+  local s x lib='' more=''; s=$(servers "$@")
+  for x in $s; do case " $MORE " in *" $x "*) more=1 ;; *) lib=1 ;; esac; done
+  [ -z "$lib" ] || library
+  [ -z "$more" ] || more_library
+  for x in $s; do "up_$x"; done
+}
+down() { local s x; s=$(servers "${@:-all}"); for x in $s; do docker rm -f "$NAME-$(container "$x")" >/dev/null 2>&1 || true
+  [ "$x" != funkwhale ] || { docker rm -f "$NAME-funkwhale-front" "$NAME-funkwhale-redis" "$NAME-funkwhale-db"; docker network rm "$NAME-funkwhale"; } >/dev/null 2>&1 || true; done; }
 
 cmd=${1:-}; shift || true
 case "$cmd" in
   up) up "$@" ;;
   down) down "$@" ;;
-  *) echo "usage: $0 up|down [all | $ALL]" >&2; exit 2 ;;
+  *) echo "usage: $0 up|down [all | $ALL $MORE]" >&2; exit 2 ;;
 esac
