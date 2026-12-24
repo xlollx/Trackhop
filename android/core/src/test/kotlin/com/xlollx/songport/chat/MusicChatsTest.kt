@@ -158,6 +158,19 @@ class MusicChatsTest {
         assertTrue(telegram.texts().single(), telegram.texts().single().startsWith("chat_say_unsure("))
     }
 
+    /** A channel hands back what the bot posted there, and nothing says that it was the bot: with the notices on, no post is taken for a song. */
+    @Test fun theBotsOwnNoticesInAChannelAreNoSongs() {
+        val c = chat()
+        job(c)
+        telegram.says(group, line(8), kind = "channel_post")
+        assertEquals(1, round().single().added)
+        MusicChats.channel(env, c)!!.let { Notify.put(env, it.copy(events = setOf(Notify.Event.CHANGES))) }
+        telegram.says(group, line(9), kind = "channel_post")
+        assertTrue(round().isEmpty())
+        telegram.says(group, line(10))
+        assertEquals("a group's messages say who wrote", 1, round().single().added)
+    }
+
     /** The tags of the file, never the file. A forwarded message is a message like the others. */
     @Test fun anAudioFileIsTakenByItsTagsAndNeverDownloaded() {
         val c = chat()

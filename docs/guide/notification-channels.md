@@ -94,6 +94,8 @@ ones went, `/help` lists them. None of them deletes anything.
 - **Telegram keeps new messages for 24 hours.** Desktop and Docker read them within seconds, as long as
   they run. The phone reads them about once an hour, when Android lets it, and all the time while the
   chat's page is open; if it stays off for more than a day, what was written meanwhile is lost.
+- **A Telegram channel works too**, but there the bot cannot tell its own posts from yours: songs are taken
+  from a channel only when it gets no sync notices. In a group both go together.
 - **One bot, one reader.** The app and a server cannot both read the same bot: choose one, or make two
   bots. When two read it, Trackhop says so and leaves it alone for a while.
 - **What was written before the bot came in** it cannot see. Export the chat from Telegram Desktop and

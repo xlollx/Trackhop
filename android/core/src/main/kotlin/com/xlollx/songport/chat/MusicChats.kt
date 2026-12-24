@@ -359,6 +359,9 @@ object MusicChats {
                 l.firstOrNull { it.second.value("topic").trim() == topic } ?: l.firstOrNull { it.second.value("topic").isBlank() }
             } ?: return@mapNotNull null
             if (!chat.listen || (me != 0L && m.obj("from").num("id") == me)) return@mapNotNull null
+            // A channel hands the bot its own posts back, without who wrote them: where it also sends the
+            // notices of the syncs, the songs they name would come in again.
+            if (kind.endsWith("channel_post") && channel.events.isNotEmpty()) return@mapNotNull null
             Message(chat, channel, m, "edited" in kind)
         }.let { l ->
             val own = l.map { it.chat.channel }.distinct().associateWith { ChatBooks.read(env, it).sent.toHashSet() }
