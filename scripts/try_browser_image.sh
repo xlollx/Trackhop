@@ -29,7 +29,10 @@ echo "One container, nobody signing in: $(memory $one)"
 docker exec $one trackhop-entrypoint browser check || fail "the browser does not work in one container"
 echo "One container, at most, with a window: $(peak $one)"
 # The browser's user is not the server's, and the other way round.
-readable=$(docker exec $one setpriv --reuid=browser --regid=browser --clear-groups -- find /data -maxdepth 1 -type f -readable -printf '%f ')
+# Also what an earlier version left readable, and below the first folder: made up here, then a new start.
+docker exec $one sh -c 'mkdir -p /data/users/anna && echo made-up > /data/users/anna/store.json && echo made-up > /data/old.log && chmod -R o+rX /data/users /data/old.log && chown -R songport:songport /data/users /data/old.log'
+docker restart $one > /dev/null; healthy $one
+readable=$(docker exec $one setpriv --reuid=browser --regid=browser --clear-groups -- find /data -path /data/browser -prune -o -type f -readable -printf '%P ' 2> /dev/null || true)
 echo "Of the server's files its browser could read: ${readable:-none}"
 if [ -n "$readable" ]; then fail "the browser's user reads the server's files"; fi
 docker exec $one setpriv --reuid=songport --regid=songport --clear-groups -- ls /data/browser > /dev/null 2>&1 && fail "the server's user opens the browser's profiles"
@@ -40,6 +43,10 @@ docker exec -u browser $one sh -c "tr '\\0' '\\n' < /proc/$program/environ" > "$
 grep -q '^TRACKHOP_BROWSER_KEY=' "${TMPDIR:-/tmp}/trackhop-try-env" || fail "the program's settings could not be read"
 grep -q '^SONGPORT_' "${TMPDIR:-/tmp}/trackhop-try-env" && fail "the browser's program was given the server's settings"
 rm -f "${TMPDIR:-/tmp}/trackhop-try-env"
+# The rules of browser-policies.json hold in this Chromium: no file of the container is shown.
+docker exec -u browser -e HOME=/tmp $one chromium --headless=new --no-sandbox --user-data-dir=/tmp/policies --dump-dom file:///etc/debian_version 2> /dev/null | grep -q "$(docker exec $one cat /etc/debian_version)" && fail "the browser shows the container's files"
+docker logs $one 2>&1 | grep "Chromium's own sandbox" | sort -u || fail "the state of Chromium's sandbox is not said"
+docker logs $one 2>&1 | grep -q 'browser container: Chromium' || fail "the server did not say how its browser is"
 docker logs $one 2>&1 | grep -q 'Trackhop browser: ready' || fail "the browser's program did not start"
 docker logs $one 2>&1 | grep -q 'sign-in in the browser' || fail "the server did not see the browser"
 
@@ -51,4 +58,10 @@ echo "Second container, nobody signing in: $(memory $two)"
 docker exec $two trackhop-entrypoint browser check || fail "the browser does not work as a second container"
 echo "Second container, at most, with a window: $(peak $two)"
 docker exec $two curl -fsS -m 5 https://example.com > /dev/null 2>&1 && fail "the second container has a way out of its own"
-echo "The browser image works."
+# The same without Docker's filter of system calls: is Chromium's own sandbox on then?
+docker rm -f $two > /dev/null
+docker run -d --name $two --network $net --security-opt no-new-privileges --security-opt seccomp=unconfined --health-interval 2s --health-start-period 0s "$image" browser > /dev/null
+healthy $two
+echo "The second container without Docker's seccomp filter:"
+docker exec $two trackhop-entrypoint browser check || fail "the browser does not work without Docker's seccomp filter"
+echo "The browser image works on $(uname -m), $(docker version -f '{{.Server.Version}}'), $(docker info -f '{{.SecurityOptions}}')."

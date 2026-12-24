@@ -75,7 +75,7 @@ Three ways, never two at once on one profile:
 | | What for | How |
 |---|---|---|
 | **Window** | The sign-in; renewing Apple Music, SoundCloud and YouTube Music | A window, the profile, a first address. No debugging port or pipe. `navigator.webdriver` is false because nothing drives it |
-| **Read** | Taking the session out of the closed profile | Without a window, over a pipe, with every name made unresolvable: cookies and local storage, in about 0.6 s. The site is not contacted (tested: it sees no request) |
+| **Read** | Taking the session out of the closed profile | Without a window, over a pipe, with every name made unresolvable: cookies and local storage, in about 0.6 s. The site is not contacted, and none of its pages runs: the last session's cookies are taken up again but not its tabs (`--no-startup-window`), and a page opened to read the storage passes the site's service worker by. Both would otherwise run the page the browser had kept, in a browser that says "HeadlessChrome" (found by the security review; `BrowserRealTest` has a page that leaves a mark when that happens) |
 | **Driven** | What needs the page's own requests: Spotify's token, Qobuz's and Anghami's session, Amazon's player, the do-it-yourself connector | A window out of sight, over a pipe. `navigator.webdriver` is **true** there, and is left true |
 
 - Many sites sign in with cookies that end when the browser is closed, and here it is closed after every
@@ -84,8 +84,9 @@ Three ways, never two at once on one profile:
   signed in (found with the made-up site). So every sign-in is followed by a *read*, also for a service
   whose session is not in the cookies.
 - On Windows a program cannot be given a pipe on two extra file descriptors from Java, so *read* and
-  *driven* use a port on 127.0.0.1 that the browser chooses. For those seconds another program of the
-  same computer could connect to it (it could read the profile's files as well). *Window* has none.
+  *driven* use a port on 127.0.0.1 that the browser chooses. While it is open another user or program of the
+  same computer could connect to it: some seconds, but up to minutes for Amazon's page, which stays open
+  for the calls that follow. *Window* has none.
 - Closing is asked as a person would (SIGINT, `taskkill`), then waited for. SIGTERM makes Chromium
   leave without writing the cookies of the last half minute: found with the prototypes.
 - One profile per account, in Trackhop's data folder under a name that says neither the service nor
@@ -165,7 +166,9 @@ The browser has one way out: an HTTP proxy inside Trackhop (`BrowserGate`), reac
 connections that Trackhop itself opens to the container. The gate resolves each name, refuses it when
 **any** of its addresses is not a public one (home network, this machine, link-local, a cloud's metadata,
 also written as numbers), and connects to the very address it checked, so an answer that changes in
-between gains nothing. Ports 80 and 443 only. Trackhop's own names are refused, and so is the address
+between gains nothing. **By IPv4 only**: with IPv6 a router or a printer of the home has an address like any
+other of the internet's, which is closed to the outside and not to who is at home, as the gate is. Ports
+80 and 443 only. Trackhop's own names are refused, and so is the address
 they point to. `--proxy-bypass-list=<-loopback>` sends 127.0.0.1 through it too, and WebRTC has no way
 around it. One opening may bring in 1 GB.
 
@@ -225,16 +228,22 @@ What is protected: the password while it is typed, the session afterwards, the h
 person's window from another's.
 
 - **Who can open the page.** The routes are under the connector's page, so behind Trackhop's own
-  sign-in, its origin check and the permission for unofficial connectors. The page that shows a window
-  gets a random ticket and sends it in a header with every request; a second page that opens the same
-  window takes it over, and the first one stops. Each person has their own engine, so there is no
-  address by which a person could ask for someone else's window.
+  sign-in, its origin check and the permission for unofficial connectors. **On a server without a password
+  they are refused**, and the button is not there: whoever reaches it would have the accounts of the
+  browser. On Desktop, whose pages answer every user and program of the computer, opening the window and
+  saying yes to Amazon's notice are for Trackhop's own window or the browser it opened (`LocalOwner`). The
+  page that shows a window asks for a random ticket, with a request no other site can make, and sends it in
+  a header with every request; a second page that does the same takes the window over, and the first one
+  stops. Each person has their own engine, so there is no address by which a person could ask for someone
+  else's window.
 - **The container's port** (9333) is for Trackhop alone. Every connection says a key first; the first
   key ever said is the only one taken from then on, compared in constant time, kept as a hash. The key
   is made by Trackhop in its data folder (`browser.key`, readable by its owner only), or given to both as
-  `TRACKHOP_BROWSER_KEY`. In one container it is made new at each start and the port is on 127.0.0.1.
+  `TRACKHOP_BROWSER_KEY`, and Trackhop says it at its start, not at the first sign-in. In one container it is
+  made new at each start and the port is on 127.0.0.1. Between the two containers nothing is encrypted:
+  they belong on one machine and on a network of their own.
 - **No DevTools port on Linux or in the container**, for nobody: a pipe between two processes. The
-  display listens on a socket file, not on a port.
+  display listens on a socket file, not on a port, nor on the system's hidden sockets.
 - **The shown page** has no files (`file://` blocked, no file dialogs, no downloads), no clipboard in or
   out (the user's paste is typed as text), no camera, microphone, location, USB or Bluetooth, no
   extensions, no browser settings: Chromium's managed policies, in the image. Shortcuts of the browser do
@@ -254,28 +263,40 @@ person's window from another's.
 - **Processes.** In one container the browser runs as a user of its own, started without the server's
   settings (they may hold passwords); its profiles are in a folder only that user opens, and what the
   server writes is closed to it.
-- **Chromium's sandbox** needs user namespaces, which Docker's default rules refuse on many systems.
-  Where they are refused it runs with `--no-sandbox`, and the container is the box. This is the main
-  reason to prefer two containers.
+- **Chromium's sandbox** needs namespaces of its own, which Docker's default filter of system calls refuses
+  (seen with Docker 29.9: off by default and with `no-new-privileges`, on with `seccomp=unconfined`). Where
+  they are refused it runs with `--no-sandbox`, the container is the only wall, and that is said: in both
+  logs, in `browser check` (which looks at the browser's processes), and on the page before the sign-in.
+  Chromium's own yellow bar about it stays off: it would say the same in the service's window, in English.
+  What a page that breaks out finds: in two containers, the profiles of everybody and no network; in one
+  container also that container's network, so the home's, past the gate. The guide says which to choose and
+  how to turn the sandbox on.
+- **What is in a profile** is the whole sign-in to an account (Google, Apple, Amazon), not only what
+  Trackhop uses, readable by who has the files: a copy of the volume has it. The browser does not offer to
+  keep the password in it, and on Desktop it does not sign in itself or sync.
 
 ## Not sure
 
 For the security review, the least sure first:
 
-1. `--no-sandbox` in the one-container way: a page that breaks out of Chromium is the `browser` user in
-   the container that also has the server. The server's files are closed to it (their own user and group,
-   checked when the image is tried); it could still reach the server's port on 127.0.0.1 as anyone on the
-   network can.
-2. The gate refuses Trackhop's public address. A home reached by another name of its own (another service
-   behind the same router's public address) is a public address like any other, and is not refused.
-3. On Windows, the loopback port of *read* and *driven* for the seconds they last.
-4. The first key said is the one kept: another container on the same internal network that speaks first
-   would own the browser. It would get an empty browser, and Trackhop would say the key is wrong.
+1. One container without Chromium's sandbox, the usual case on a NAS: a page that breaks out of Chromium
+   has the profiles of everybody, the container's network and the server's port. The server's files are
+   closed to it (their own user and group, checked when the image is tried).
+2. The gate refuses Trackhop's public address, whichever of its names is used. A home reached by a name of
+   another service at another public address is not known to it.
+3. On Windows, the loopback port of *read* and *driven* while it is open.
+4. The first key said is the one kept: another container on the same internal network that speaks before
+   Trackhop's start would own the browser. It would get an empty browser, and Trackhop would say the key is
+   wrong.
 5. Amazon on Linux, all of it: a decision of the owner, with its inconsistencies above.
 6. Minimised windows on Desktop: some systems may show them for a moment. Not tried on Windows or macOS,
    and neither is closing the browser there (`taskkill`, SIGINT).
 7. Java's TLS handshake beside a session born in Chrome. The phone app has the same.
 8. In Amazon's hidden page the protocol's `Runtime` is on, the only way the page's script can call back.
    A site can notice it, as it can `navigator.webdriver`. The other driven pages do not use it.
+9. SoundCloud's calls carry the `datadome` cookie, the pass its guard gave the browser after the user
+   answered it, as the phone app's do.
+10. "I copied it from this same browser" is ticked from the start: who pastes from another browser and leaves
+    it ticked gives the session the wrong identity.
 
 Never tried: real accounts, all of them.

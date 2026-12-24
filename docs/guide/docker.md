@@ -427,8 +427,13 @@ A server has no screen, so Trackhop brings its own browser: an ordinary Chromium
 and whose window you see and use inside Trackhop's page, from a computer or a phone. Open
 **Services**, pick the service, press **Sign in with the browser** and sign in as you always do; then
 press **I have signed in**. The window's own address bar shows where you are. While you sign in nothing
-controls that browser, and Trackhop never sees your password: only once the window is closed it reads
-the session from the browser's profile, and keeps it in the data volume like the pasted ones.
+controls that browser. What you type goes through Trackhop's page and server to that window, as through
+a remote screen: Trackhop does not save it and writes it nowhere. Once the window is closed it reads the
+session from the browser's profile, and keeps it in the data volume like the pasted ones.
+
+**It needs a password on Trackhop** (`SONGPORT_PASSWORD`): without one the button is not there, because
+anyone who reaches the server could use the browser and the accounts signed in there. With one, that
+password opens them too: choose a good one.
 
 With it these work here: **Apple Music** without a key, **SoundCloud** with your account, **Amazon
 Music**, and without copying cookies **YouTube Music**, **Spotify (web)**, **Deezer (web)**,
@@ -460,6 +465,10 @@ services:
     container_name: trackhop-browser
     command: browser
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+      # Turns on Chromium's own sandbox, which Docker's default rules refuse: read below what it costs.
+      # - seccomp=unconfined
     volumes:
       - trackhop-browser:/browser
     networks: [browser]
@@ -472,9 +481,15 @@ volumes:
   trackhop-browser:
 ```
 
-Never publish a port of the second container. Delete its volume and you sign in again, nothing else.
+Keep both on the same machine, never publish a port of the second container, and put no other container
+on the `browser` network: what passes there is not encrypted. Its volume holds the profiles, where your
+accounts are signed in: a copy of it is as good as your passwords. Delete it and you sign in again,
+nothing else; signing out of a service in Trackhop deletes that service's profile.
 
-**One container** (CapRover, Dokploy, Unraid, a NAS that runs one container per app): change the image
+**One container** (CapRover, Dokploy, Unraid, a NAS that runs one container per app): easier, and **less
+protected**. The browser is in the same container as Trackhop, with the container's own network: a page
+that broke out of Chromium would be next to the server and could reach your home network, past the
+limits below. Use two containers wherever you can. Otherwise change the image
 from `ghcr.io/xlollx/trackhop:latest` to **`ghcr.io/xlollx/trackhop:browser`** and keep the rest: same
 volume, same settings. It is the same Trackhop with the browser inside; go back by changing the tag
 again.
@@ -489,7 +504,8 @@ again.
 itself: give the server 1 GB of free memory for those moments. `ghcr.io/xlollx/trackhop:browser` is about
 480 MB to download (the plain image is 130) and 1.1 GB on disk. It is made again every week with
 Chromium's security updates, also when Trackhop has no new version: pull it now and then, as you do for
-the other one. `:<version>-browser` stays on one version of Trackhop.
+the other one. `:<version>-browser` stays on one version of Trackhop, and gets no more updates of its
+browser once a newer version is out.
 
 **Does it work here?** `docker exec trackhop-browser trackhop-entrypoint browser check` (in one
 container, `docker exec trackhop …`) opens a window on an empty page and says so.
@@ -500,13 +516,38 @@ container, `docker exec trackhop …`) opens a window on an empty page and says 
   because a password is typed there.
 - The window closes after 5 minutes without a tap, and 30 minutes at most. One person at a time uses the
   browser: on a server with several people the others are asked to wait.
-- That browser reaches only the internet: not your home network, not this server. It opens no files,
-  downloads nothing and does not see your clipboard (what you paste is typed as text).
+- The pages in that browser reach only the internet, by IPv4: Trackhop refuses your home network, itself
+  and any IPv6 address. They open no files, download nothing and do not see your clipboard (what you paste
+  is typed as text). This holds as long as Chromium does: see the next point and *One container* above.
+- **Chromium's own sandbox** keeps a page that finds a hole in Chromium shut in. Docker's default rules
+  refuse what it needs, so it is usually off, and the sign-in page and the log say so:
+  [how to turn it on](#chromiums-own-sandbox).
 - A CAPTCHA, a code by text message, a confirmation on your phone: answer them in the window as you
   would anywhere. Trackhop never answers for you.
 - Turn it off in **Settings**, or with `TRACKHOP_BROWSER=off`.
 - `TRACKHOP_BROWSER_KEY`, the same long text on both containers, is needed only if several Trackhops
   share a Docker network: without it the browser's container keeps to the first Trackhop that called it.
+
+### Chromium's own sandbox
+
+Chromium shuts each page in a box of its own, made with the system's *namespaces*. Docker's default
+filter of system calls (*seccomp*) refuses them to a container's programs: seen with Docker 29. Then
+Trackhop starts Chromium without its sandbox, and only the container is left around the page. In that
+container there are the profiles of everybody who signed in there.
+
+`docker logs trackhop-browser` says how it is, and so does
+`docker exec trackhop-browser trackhop-entrypoint browser check`:
+
+> Chromium's own sandbox: OFF, because this container's rules refuse it.
+
+To turn it on, take away Docker's filter **from the second container only**: in the compose file above,
+the line `- seccomp=unconfined` under `security_opt`; with `docker run`,
+`--security-opt seccomp=unconfined`. Start it again and it says *on*.
+
+What it costs: the programs in that container may then ask the system's kernel for things Docker normally
+refuses. With two containers it is a good exchange: that container has no way to the internet of its own,
+runs the browser as an ordinary user and holds nothing of Trackhop's. With one container it is not: the filter would go
+from the server too.
 
 ### Amazon Music on Linux
 
