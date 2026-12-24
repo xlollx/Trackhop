@@ -38,6 +38,7 @@ class WebEngine(val config: Config) {
      * @param dress what else the hidden page needs, called before it loads anything (main thread)
      * @param watch every request the page makes, before it leaves (a thread of the WebView's own); an
      *   answer given here is the page's in place of the site's (tests)
+     * @param stay whether the hidden page may move to an address (a redirect, a script of its own): where it says no, it stays where it is
      * @param quiet the site is nobody's business: no line of the log names its host
      */
     class Config(
@@ -50,6 +51,7 @@ class WebEngine(val config: Config) {
         val idleMs: Long = 3 * 60_000L,
         val dress: ((WebView) -> Unit)? = null,
         val watch: ((android.webkit.WebResourceRequest) -> android.webkit.WebResourceResponse?)? = null,
+        val stay: ((String) -> Boolean)? = null,
         val quiet: Boolean = false,
     )
 
@@ -200,6 +202,14 @@ class WebEngine(val config: Config) {
                     config.dress?.invoke(w)
                     w.addJavascriptInterface(sink, IFACE)
                     w.webViewClient = object : SafeWebViewClient(quiet = config.quiet) {
+                        override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
+                            val stay = config.stay
+                            if (stay == null || !request.isForMainFrame || stay(request.url.toString())) return super.shouldOverrideUrlLoading(view, request)
+                            // Where it wanted to go says why its calls fail; it does not get there.
+                            landed = request.url.toString()
+                            latch.countDown()
+                            return true
+                        }
                         override fun shouldInterceptRequest(view: WebView, request: android.webkit.WebResourceRequest): android.webkit.WebResourceResponse? =
                             config.watch?.invoke(request) ?: super.shouldInterceptRequest(view, request)
                         override fun onPageFinished(view: WebView, url: String) { landed = url; latch.countDown() }

@@ -15,20 +15,45 @@ import java.util.concurrent.ConcurrentHashMap
  * A recipe's calls on Android: a hidden page of the site itself, in the service's own profile ([DiyProfiles]), makes each with the
  * user's cookies ([WebEngine]). The headers a recipe names are read from what that page itself asks the site, as it loads; they stay in memory.
  * One call, one answer: no second try, no redirect followed, nothing said of the site.
+ *
+ * Nothing goes to an address at home ([DiyReach]): not a call, not the hidden page, not what that page asks. The browser looks a name up again when it connects, a
+ * moment after this did; what it then meets has to prove with its certificate that it is that name, since only `https` is ever asked.
  */
-class DiyTransport(ctx: Context) : RecipeTransport {
+class DiyTransport internal constructor(ctx: Context, private val reach: DiyReach, private val open: (WebEngine.Config) -> Browser) : RecipeTransport {
+    constructor(ctx: Context) : this(ctx, DiyReach(), { c -> Engine(WebEngine(c)) })
+
+    /** What this needs of [WebEngine]: the tests put their own. */
+    internal interface Browser {
+        val landed: String?
+        fun open(ctx: Context): Boolean
+        fun once(ctx: Context, call: RecipeCall, headers: Map<String, String>): WebEngine.Once
+        fun reset()
+    }
+
+    private class Engine(private val e: WebEngine) : Browser {
+        override val landed get() = e.landed
+        override fun open(ctx: Context) = e.open(ctx)
+        override fun once(ctx: Context, call: RecipeCall, headers: Map<String, String>) =
+            e.fetchOnce(ctx, call.hosts, call.method, call.url, headers, call.body, call.contentType, call.cookies, call.maxBytes, call.timeoutMs)
+        override fun reset() = e.reset()
+    }
+
+
     private val app = ctx.applicationContext
     val profiles = DiyProfiles(app)
 
     /** A hidden page and the headers seen in it, by host. */
-    private inner class Page(service: String, val start: String, val desktop: Boolean) {
+    private inner class Page(service: String, val start: String, val desktop: Boolean, val hosts: Set<String>) {
         val place = profiles.of(service)
         val headers = ConcurrentHashMap<String, String>()
         /** Asked for once and never seen: not waited for again by this page. */
         val absent: MutableSet<String> = ConcurrentHashMap.newKeySet()
-        val engine = WebEngine(
-            WebEngine.Config(place.first, place.second, start, start, emptyList(), desktop = false, idleMs = 90_000, dress = { DiyBrowser.dress(it, desktop) }, watch = { saw(it); DiyBrowser.site?.invoke(it) }, quiet = true),
-        )
+        val engine = open(WebEngine.Config(
+            place.first, place.second, start, start, emptyList(), desktop = false, idleMs = 90_000, dress = { DiyBrowser.dress(it, desktop) }, quiet = true,
+            watch = { r -> if (reach.allows(r.url.scheme, r.url.host)) { saw(r); DiyBrowser.site?.invoke(r) } else DiyReach.nothing() },
+            // The page of another site is a sign-in, or no longer the user's service: the calls are not made from there.
+            stay = { u -> val to = WebEngine.Scripts.hostOf(u); u.startsWith("https://") && (to in hosts || DiyGuide.ofSite(to, start)) && !reach.literal(to) },
+        ))
 
         private fun saw(r: WebResourceRequest) {
             val host = r.url.host?.lowercase() ?: return
@@ -44,8 +69,8 @@ class DiyTransport(ctx: Context) : RecipeTransport {
     private val pages = ConcurrentHashMap<String, Page>()
 
     private fun page(call: RecipeCall): Page = synchronized(pages) {
-        pages[call.service]?.let { p -> if (p.start == call.start && p.desktop == call.desktop && p.place == profiles.of(call.service)) return p else p.close() }
-        Page(call.service, call.start, call.desktop).also { pages[call.service] = it }
+        pages[call.service]?.let { p -> if (p.start == call.start && p.desktop == call.desktop && p.hosts == call.hosts && p.place == profiles.of(call.service)) return p else p.close() }
+        Page(call.service, call.start, call.desktop, call.hosts).also { pages[call.service] = it }
     }
 
     /** The hidden page goes: the next call opens another, with what the site has by then. */
@@ -60,14 +85,17 @@ class DiyTransport(ctx: Context) : RecipeTransport {
         if (!profiles.signedIn(call.service)) throw RecipeException(RecipeException.Kind.SIGN_IN, "no sign-in here")
         val host = WebEngine.Scripts.hostOf(call.url)
         if (host !in call.hosts || !call.url.startsWith("https://")) throw RecipeException(RecipeException.Kind.ADDRESS, "a call to a host that is not the recipe's")
+        // At the last moment, and of the page the call is made from too.
+        for (h in setOf(host, WebEngine.Scripts.hostOf(call.start))) if (!reach.allows("https", h)) throw RecipeException(RecipeException.Kind.ADDRESS, "a name that leads to a private or local address")
         profiles.seen(call.service, call.hosts)
         val p = page(call)
         val headers = if (call.headers.isEmpty()) emptyMap() else {
             if (!p.engine.open(app)) throw noConnection(started = false)
             live(p, call, host)
         }
-        when (val a = p.engine.fetchOnce(app, call.hosts, call.method, call.url, headers, call.body, call.contentType, call.cookies, call.maxBytes, call.timeoutMs)) {
+        when (val a = p.engine.once(app, call, headers)) {
             is WebEngine.Once.Answer -> {
+                if (a.url.isNotEmpty() && WebEngine.Scripts.hostOf(a.url) !in call.hosts) throw RecipeException(RecipeException.Kind.SIGN_IN, "sent to another site")
                 // The next call starts from a fresh page: the one that was there may hold a sign-in that ran out.
                 if (a.code == 401 || a.code == 403) close(call.service)
                 RecipeAnswer(a.code, a.body, a.url.ifEmpty { call.url }, a.checks)

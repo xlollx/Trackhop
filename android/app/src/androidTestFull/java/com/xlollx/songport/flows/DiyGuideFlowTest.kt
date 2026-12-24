@@ -363,6 +363,16 @@ class DiyGuideFlowTest : FlowTest() {
         assertEquals(4, read(n).getOrThrow().size)
     }
 
+    /** The site's own page, out of sight, asks a router and moves to this phone: neither is reached, and the lists are still read. */
+    @Test fun theHiddenPageNeverReachesHome() {
+        site.triesHome = true
+        val n = made()
+        assertEquals(4, read(n).getOrThrow().size)
+        Thread.sleep(1_500)
+        assertEquals(120, runBlocking { Providers.byId(DiyServices.id(n))!!.tracks(app.env, "pl-1001") }.size)
+        assertEquals(emptyList<String>(), site.elsewhere.toList())
+    }
+
     @Test fun aReceivedRecipeCanBeRemoved() {
         services.restore(listOf(SavedDiy(1, parseJson(MusicaBlu.RECIPE)!!)))
         openService()

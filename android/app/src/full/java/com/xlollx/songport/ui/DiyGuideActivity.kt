@@ -301,15 +301,16 @@ class DiyGuideActivity : ComponentActivity() {
             if (total == null) stringResource(R.string.diy_site_counts_nothing) else if (right) stringResource(R.string.diy_site_counts, total) else null,
         ).joinToString(" "))
         val fields = m.recipe?.let(DiyGuide::columns).orEmpty()
-        val swaps = fields.size > 1 && m.recipe?.tracks?.details == null
+        // What each column can be instead.
+        val others = remember(m.recipe) { fields.associateWith { f -> fields.filter { o -> o != f && m.recipe?.let { DiyGuide.swapped(it, f, o) } != null } } }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            fields.forEach { f -> SongColumn(Modifier.weight(1f), f, fields, swaps, m.rows.take(SHOWN)) { m.swap(f, it) } }
+            fields.forEach { f -> SongColumn(Modifier.weight(1f), f, others[f].orEmpty(), m.rows.take(SHOWN)) { m.swap(f, it) } }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.diy_col_length), Modifier.heightIn(min = 48.dp).padding(vertical = 12.dp), style = MaterialTheme.typography.labelLarge)
                 m.rows.take(SHOWN).forEach { Text(length(it), maxLines = 1) }
             }
         }
-        if (swaps) Quiet(stringResource(R.string.diy_columns_hint))
+        if (others.values.any { it.isNotEmpty() }) Quiet(stringResource(R.string.diy_columns_hint))
         if (right) Button(onClick = m::accept) { Text(stringResource(R.string.diy_songs_yes)) }
         else {
             Text(
@@ -324,17 +325,17 @@ class DiyGuideActivity : ComponentActivity() {
 
     /** One column of the songs: a tap on its name says what it is instead. */
     @Composable
-    private fun SongColumn(modifier: Modifier, f: RowField, fields: List<RowField>, swaps: Boolean, rows: List<RecipeRow>, onSwap: (RowField) -> Unit) {
+    private fun SongColumn(modifier: Modifier, f: RowField, others: List<RowField>, rows: List<RecipeRow>, onSwap: (RowField) -> Unit) {
         var open by remember { mutableStateOf(false) }
         Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box {
                 Text(
                     stringResource(columnName(f)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable(enabled = swaps, onClickLabel = stringResource(R.string.diy_column_is)) { open = true }.heightIn(min = 48.dp).padding(vertical = 12.dp),
+                    modifier = Modifier.clickable(enabled = others.isNotEmpty(), onClickLabel = stringResource(R.string.diy_column_is)) { open = true }.heightIn(min = 48.dp).padding(vertical = 12.dp),
                 )
                 DropdownMenu(open, { open = false }) {
                     Text(stringResource(R.string.diy_column_is), Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium)
-                    fields.forEach { o -> DropdownMenuItem(text = { Text(stringResource(columnName(o))) }, onClick = { open = false; if (o != f) onSwap(o) }) }
+                    (listOf(f) + others).forEach { o -> DropdownMenuItem(text = { Text(stringResource(columnName(o))) }, onClick = { open = false; if (o != f) onSwap(o) }) }
                 }
             }
             rows.forEach { r -> Text(r.values[f]?.joinToString(", ").orEmpty().ifEmpty { "–" }, maxLines = 1, overflow = TextOverflow.Ellipsis) }

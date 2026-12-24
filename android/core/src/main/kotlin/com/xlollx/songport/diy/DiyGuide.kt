@@ -127,16 +127,22 @@ object DiyGuide {
     /** The columns of texts [recipe]'s songs have, wherever they come from. */
     fun columns(recipe: Recipe): List<RowField> = TEXTS.filter { it in recipe.tracks.map.fields || recipe.tracks.details?.fields?.containsKey(it) == true }
 
-    /** [recipe] with the columns [a] and [b] of the songs changed over; null where that makes no recipe, or the songs' details come apart from their list. */
+    /**
+     * [recipe] with the columns [a] and [b] of the songs changed over; null where that makes no recipe. Songs that come as codes have
+     * them where the details are; where one column is in the list and the other in the details, they cannot be changed over.
+     */
     fun swapped(recipe: Recipe, a: RowField, b: RowField): Recipe? {
-        if (a !in TEXTS || b !in TEXTS || recipe.tracks.details != null) return null
+        if (a !in TEXTS || b !in TEXTS) return null
         val map = recipe.tracks.map
-        val pa = map.fields[a] ?: return null
-        val pb = map.fields[b] ?: return null
-        // Only the artists can be several: any other is the first of them.
-        fun one(p: JsonPath, f: RowField) = if (f == RowField.ARTISTS) p else JsonPath.of(p.steps.map { if (it == JsonPath.All) JsonPath.At(0) else it }, p.fromTop) ?: p
-        return recipe.copy(tracks = recipe.tracks.copy(map = map.copy(fields = map.fields + mapOf(a to one(pb, a), b to one(pa, b))))).takeIf { RecipeFormat.refusal(it) == null }
+        val details = recipe.tracks.details
+        val both = listOfNotNull(map.fields, details?.fields).filter { a in it || b in it }
+        if (both.isEmpty() || both.any { a !in it || b !in it }) return null
+        fun over(fields: Map<RowField, JsonPath>) = if (a !in fields) fields else fields + mapOf(a to one(fields.getValue(b), a), b to one(fields.getValue(a), b))
+        return recipe.copy(tracks = recipe.tracks.copy(map = map.copy(fields = over(map.fields)), details = details?.let { it.copy(fields = over(it.fields)) })).takeIf { RecipeFormat.refusal(it) == null }
     }
+
+    /** Only the artists can be several: any other is the first of them. */
+    private fun one(p: JsonPath, f: RowField) = if (f == RowField.ARTISTS) p else JsonPath.of(p.steps.map { if (it == JsonPath.All) JsonPath.At(0) else it }, p.fromTop) ?: p
 
     /** The rows already read, as [swapped] would read them. */
     fun swapped(rows: List<RecipeRow>, a: RowField, b: RowField): List<RecipeRow> = rows.map { r ->

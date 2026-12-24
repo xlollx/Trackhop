@@ -16,6 +16,8 @@ class MusicaBlu {
     @Volatile var takesSignIn = true
     /** Two lists of names on the playlists' page, and nothing that says which is the user's. */
     @Volatile var twoLists = false
+    /** The playlists' page also asks a device at home, then tries to go there. */
+    @Volatile var triesHome = false
     /** Paths asked, in order, pages and API alike. */
     val asked: MutableList<String> = Collections.synchronizedList(mutableListOf())
     /** Requests to any other site: there must be none. */
@@ -40,7 +42,7 @@ class MusicaBlu {
         return page(
             when {
                 path == "/login" -> "<form><input type=email placeholder='Email'><br><input type=password placeholder='Password'></form>"
-                path == "/library" -> "<div id=l></div><script>ask('${if (twoLists) "/api/shelves" else "/api/me/playlists?limit=50&offset=0"}', function(d){ (d.items || d.left.concat(d.right)).forEach(function(p){ line(p.title); }); });</script>"
+                path == "/library" -> "<div id=l></div><script>${if (triesHome) "fetch('https://192.168.1.1/setup').catch(function(){}); setTimeout(function(){ location.href = 'https://127.0.0.1/admin'; }, 300);" else ""} ask('${if (twoLists) "/api/shelves" else "/api/me/playlists?limit=50&offset=0"}', function(d){ (d.items || d.left.concat(d.right)).forEach(function(p){ line(p.title); }); });</script>"
                 path.startsWith("/playlist/") -> "<div id=l></div><script>var from = 0; (function next(){ ask('/api/playlists/${path.substringAfterLast('/')}/tracks?limit=50&offset=' + from, function(d){ d.tracks.forEach(function(s){ line(s.title + ' – ' + s.artist); }); from += 50; if (d.tracks.length === 50) setTimeout(next, 150); }); })();</script>"
                 else -> "<p>Welcome</p>"
             },
