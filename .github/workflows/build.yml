@@ -138,8 +138,9 @@ jobs:
           TRACKHOP_NEED_PG: "1"
         # :bridge:testDebugUnitTest: the web connectors' contract tests (Robolectric, local mock server only).
         # The daemon stays up between the steps of this job: the next build starts warm.
-        # InvisibleUpdateTest on the Play build too: the one that talks to a separate Bridge app. And StoreTextsTest: what that build carries.
-        run: gradle -I ../.github/gradle/tests.init.gradle :core:test :ytm:test testFullDebugUnitTest :bridge:testDebugUnitTest :app:testPlayDebugUnitTest --tests '*InvisibleUpdateTest' --tests '*StoreTextsTest' --parallel --stacktrace
+        # InvisibleUpdateTest on the Play build too: the one that talks to a separate Bridge app. And what that build is made of and carries
+        # (src/testPlay: StoreConnectorsTest, StoreListeningTest, StoreTextsTest).
+        run: gradle -I ../.github/gradle/tests.init.gradle :core:test :ytm:test :yandex:test testFullDebugUnitTest :bridge:testDebugUnitTest :app:testPlayDebugUnitTest --tests '*InvisibleUpdateTest' --tests '*Store*Test' --parallel --stacktrace
 
       - name: Chiave di debug fissa (se configurata)
         # Con il secret DEBUG_KEYSTORE_BASE64 la firma dell'APK debug resta uguale tra le build,

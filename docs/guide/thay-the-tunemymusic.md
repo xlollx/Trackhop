@@ -30,7 +30,7 @@ thông tin mới nhất.
 ## Khi nào TuneMyMusic là lựa chọn tốt hơn
 
 - **Chuyển nhanh từ trình duyệt**, không cần cài đặt gì.
-- Một dịch vụ mà Trackhop không kết nối được, chẳng hạn Yandex Music, KKBOX hoặc Pandora.
+- Một dịch vụ mà Trackhop không kết nối được, chẳng hạn KKBOX hoặc Pandora.
 
 ## Khi nào Trackhop phù hợp hơn
 

@@ -95,6 +95,10 @@ interface MusicProvider {
      * "Experimental" where it would say "alpha" or "beta", with a note. Takes the place of both.
      */
     val experimental: Boolean get() = false
+    /** Not on a public API of the service, though its sign-in is not a web page's: said, and listed, with the web connectors. */
+    val unofficial: Boolean get() = false
+    /** Name of the string that says what [experimental] means for this service, where it is shown. */
+    val experimentalNoteName: String get() = "experimental_note"
 
     /**
      * Quale strada verso il servizio e' questa, quando ce n'e' piu' d'una: la piu' semplice (accesso
@@ -107,9 +111,11 @@ interface MusicProvider {
     /** Le varianti dello stesso servizio (API e web) si raggruppano sotto questo nome. */
     val familyName: String get() = displayName
     /** Its chip in "Which service?" (see [ServiceCatalog]): override here, or add a line there. */
-    val category: ServiceCatalog.Category get() = ServiceCatalog.info(serviceId).category
+    val category: ServiceCatalog.Category get() = catalogInfo.category
     /** Other names the chooser's search finds it by ("Navidrome" for Subsonic, "Plexamp" for Plex). */
-    val aliases: List<String> get() = ServiceCatalog.info(serviceId).aliases
+    val aliases: List<String> get() = catalogInfo.aliases
+    /** What "Which service?" knows of it: its line in [ServiceCatalog], or its own where a build without the connector must not name it. */
+    val catalogInfo: ServiceCatalog.Info get() = ServiceCatalog.info(serviceId)
 
     enum class Route { EASY, OFFICIAL }
 
