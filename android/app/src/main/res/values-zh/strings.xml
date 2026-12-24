@@ -4980,4 +4980,5 @@
     <string name="web_origin_text">没有任何更改。请求来自 %1$s，而 Trackhop 的地址是 %2$s。来自其他地址的更改会被拒绝，以免其他网站在这里点击按钮。</string>
     <string name="web_origin_proxy">如果你通过 %1$s 打开 Trackhop，说明前面的反向代理传递了另一个地址。请设置以下任意一行，然后重启：</string>
     <string name="web_origin_other">如果这不是你打开 Trackhop 的地址，说明是其他网站把你带到这里的：请关闭此页面，不要更改任何内容。</string>
+    <string name="error_list_not_whole">%1$s 这次没有列出整个播放列表。播放列表保持原样，以免丢失歌曲。</string>
 </resources>

@@ -598,7 +598,8 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
         if (!fullListWrites || MusicProvider.isLibrary(playlistId) || playlistId.startsWith(CATALOG_PREFIX)) return ids
         val state = checkFullListWrite(ctx, playlistId) ?: return ids
         if (state != WRITE_OK) return ids
-        val now = entries(ctx, playlistId)
+        // Written back without them: from a listing with a page less, that page would go too.
+        val now = com.xlollx.songport.sync.WholeList.twice(ctx, this) { entries(ctx, playlistId) }
         val keep = now.filter { it.trackId !in ids }
         if (keep.size == now.size) return emptySet()
         if (keep.isEmpty()) {

@@ -580,9 +580,12 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         val gone = tracks.mapNotNull { it.itemId }
         // Jellyfin 10.9+ gives every copy of a song the same entry id, and deleting it drops them all:
         // when a copy has to stay, the list is written back whole.
-        keptAfterRemoving(tracks(ctx, playlistId), gone)?.let { kept ->
-            api(ctx, "POST", "/Playlists/$playlistId", jsonObj("Ids" to kept.map { it.id }))
-            return
+        if (keptAfterRemoving(tracks(ctx, playlistId), gone) != null) {
+            val whole = com.xlollx.songport.sync.WholeList.twice(ctx, this) { tracks(ctx, playlistId) }
+            keptAfterRemoving(whole, gone)?.let { kept ->
+                api(ctx, "POST", "/Playlists/$playlistId", jsonObj("Ids" to kept.map { it.id }))
+                return
+            }
         }
         gone.chunked(50).forEach { chunk ->
             api(ctx, "DELETE", "/Playlists/$playlistId/Items?EntryIds=${chunk.joinToString(",")}")
@@ -598,9 +601,10 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
      */
     override val canReorder: Boolean get() = true
     override val reorderWritesWhole: Boolean get() = true
+    override fun orderDropsUnlisted(current: List<Track>): Boolean = current.mapTo(HashSet()) { it.itemId ?: it.id }.size != current.size
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
         val keys = current.map { it.itemId ?: it.id }
-        if (keys.toSet().size != keys.size) {
+        if (orderDropsUnlisted(current)) {
             api(ctx, "POST", "/Playlists/$playlistId", jsonObj("Ids" to ordered.map { it.id }))
             return
         }

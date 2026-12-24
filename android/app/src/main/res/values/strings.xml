@@ -5146,4 +5146,5 @@
     <string name="web_origin_text">Nothing was changed. The request comes from %1$s, while Trackhop answers at %2$s. Changes from another address are refused, so that no other site can press buttons here.</string>
     <string name="web_origin_proxy">If you open Trackhop at %1$s, the reverse proxy in front of it passes on another address. Set one of these, then restart it:</string>
     <string name="web_origin_other">If that is not the address you open Trackhop at, another site sent you here: close this page and change nothing.</string>
+    <string name="error_list_not_whole">%1$s did not list the whole playlist just now. It was left as it is, so that no song is lost.</string>
 </resources>
