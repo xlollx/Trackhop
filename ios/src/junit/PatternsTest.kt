@@ -31,7 +31,10 @@ class PatternsTest {
                 assertEquals(theirs.replace(t) { it.value.uppercase() }, ours.replace(t) { it.value.uppercase() }, what)
                 assertEquals(theirs.replaceFirst(t, "-"), ours.replaceFirst(t, "-"), what)
                 for (limit in 0..2) assertEquals(theirs.split(t, limit), ours.split(t, limit), what)
-                if (t.length > 3) assertEquals(said(theirs.find(t, 3)), said(ours.find(t, 3)), what)
+                if (t.length > 3) {
+                    assertEquals(said(theirs.find(t, 3)), said(ours.find(t, 3)), what)
+                    for (i in 0..3) assertEquals(said(theirs.matchAt(t, i)), said(ours.matchAt(t, i)), what)
+                }
                 assertEquals(said(theirs.find(t)?.next()), said(ours.find(t)?.next()), what)
             }
         }

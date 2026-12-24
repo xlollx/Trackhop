@@ -4,6 +4,7 @@ package com.xlollx.songport.ios
 
 import kotlinx.cinterop.useContents
 import platform.Foundation.NSMakeRange
+import platform.Foundation.NSMatchingAnchored
 import platform.Foundation.NSMatchingWithTransparentBounds
 import platform.Foundation.NSMatchingWithoutAnchoringBounds
 import platform.Foundation.NSNotFound
@@ -57,7 +58,14 @@ class Regex private constructor(val pattern: String, val options: Set<RegexOptio
         return w.firstMatchInString(text, HERE, NSMakeRange(0u, text.length.toULong()))?.let { Match(text, it) }
     }
     fun matches(input: CharSequence): Boolean = matchEntire(input) != null
-    fun matchesAt(input: CharSequence, index: Int): Boolean = find(input, index)?.range?.first == index
+    /** Beginning at [index] and nowhere else. */
+    fun matchAt(input: CharSequence, index: Int): MatchResult? {
+        if (own == null) return plain!!.matchAt(input, index)
+        if (index < 0 || index > input.length) throw IndexOutOfBoundsException("index out of bounds: $index, input length: ${input.length}")
+        val text = input.toString()
+        return own.firstMatchInString(text, HERE or NSMatchingAnchored, NSMakeRange(index.toULong(), (text.length - index).toULong()))?.let { Match(text, it) }
+    }
+    fun matchesAt(input: CharSequence, index: Int): Boolean = matchAt(input, index) != null
 
     fun replace(input: CharSequence, transform: (MatchResult) -> CharSequence): String {
         if (own == null) return plain!!.replace(input, transform)
