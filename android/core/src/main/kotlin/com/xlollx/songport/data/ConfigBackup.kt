@@ -342,9 +342,10 @@ object ConfigBackup {
                 reports = reports,
                 // The larger of the two totals, never their sum: the same file brought in twice counts once.
                 droppedAdded = maxOf(dropped, s.added - com.xlollx.songport.sync.UsageStats.added(reports)),
-                // What was marked here stays as it is; what comes stays until its sync has run here (Wanted.refresh).
-                wanted = s.got.mapValues { (_, seen) -> WantedMark(seen, got = true, until = System.currentTimeMillis() + GOT_MS) } + d.wanted,
-                signed = s.signed + d.signed,
+                // Ticked on either is ticked; one not listed here yet waits for its sync's first run (Wanted.refresh).
+                wanted = d.wanted + s.got.mapValues { (id, seen) -> d.wanted[id]?.copy(got = true) ?: WantedMark(seen, got = true, until = System.currentTimeMillis() + GOT_MS) },
+                // A try that failed here (negative) says less than a sentence written there.
+                signed = d.signed + s.signed.filterKeys { (d.signed[it] ?: 0) <= 0 },
                 matchCache = d.matchCache + matches,
                 autoMatches = d.autoMatches - matches.keys + s.autoMatches.filterKeys { it in matches },
                 ignoredTracks = d.ignoredTracks - matchedThere + s.ignoredTracks.filter { it !in mine },

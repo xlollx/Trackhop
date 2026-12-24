@@ -39,6 +39,11 @@ class Backup260Test {
         here.store.update { it.copy(reports = listOf(run("r3", now + 3, 0, other))) }
         Wanted.refresh(here.store, now + 4)
         assertFalse(id in here.store.data.wanted)
+        // Listed here already, and not ticked: ticked on either is ticked.
+        val listed = ContractEnv().apply { store.update { it.copy(jobs = listOf(job), reports = listOf(run("r", 5, 0, song, other))) } }
+        Wanted.refresh(listed.store, now)
+        ConfigBackup.import(listed, s)
+        assertEquals(listOf(song.title), Wanted.list(listed.store.data).filter { it.got }.map { it.title })
         // One whose sync never runs here does not wait for ever.
         val idle = ContractEnv().also { ConfigBackup.import(it, s) }
         Wanted.refresh(idle.store, now); assertEquals(1, idle.store.data.wanted.size)
@@ -61,7 +66,7 @@ class Backup260Test {
 
     @Test fun aSentenceTakenAwayIsNotPutBack() {
         val from = ContractEnv().apply { store.putSigned("spotify", "p", 7); store.putSigned("spotify", "failed", -7) }
-        val here = ContractEnv().apply { store.putSigned("spotify", "mine", 3) }
+        val here = ContractEnv().apply { store.putSigned("spotify", "mine", 3); store.putSigned("spotify", "p", -9) }
         ConfigBackup.import(here, export(from))
         assertEquals(listOf(7L, 3L, 0L), listOf("p", "mine", "failed").map { here.store.signedState("spotify", it) })
     }
