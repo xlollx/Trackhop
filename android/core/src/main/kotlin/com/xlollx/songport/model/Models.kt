@@ -480,6 +480,8 @@ data class SyncReport(
     val suggestions: Map<String, Track> = emptyMap(),
     /** Removals the safety cap held back: they wait for a confirmation in the preview. */
     val heldBack: Int = 0,
+    /** With [heldBack]: why those of a multi sync wait, and what to do (also among [notes]); empty where only their number held them back. */
+    val heldWhy: List<String> = emptyList(),
     /** The search stopped early (limits of the service): the next run continues it. */
     val searchInterrupted: Boolean = false,
     /**
@@ -570,6 +572,8 @@ data class SyncPlan(
     val removalsNeedConfirmation: Boolean = false,
     /** Removals held back by the safety cap in this (non-preview) plan. */
     val heldBackRemovals: Int = 0,
+    /** [SyncReport.heldWhy]. */
+    val heldWhy: List<String> = emptyList(),
     /** The search stopped before the end. */
     val searchInterrupted: Boolean = false,
     /**

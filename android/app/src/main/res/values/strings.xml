@@ -5162,4 +5162,6 @@
     <string name="error_undo_only_copied_from">These songs can\'t be put back: this multi sync only copies from %1$s and writes nothing there. Add them there yourself.</string>
     <string name="note_removals_wait_listing">Not removed for now: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may only be missing from its answer. If they still are in a later sync, they are removed; to remove them now, open the preview and confirm.</string>
     <string name="note_multi_exact_unconfirmed">Not removed yet, songs on %2$s that the multi sync doesn\'t have: %1$d. This playlist is now an exact copy, so they would go: open the preview to see them and confirm.</string>
+    <string name="nway_to_confirm">To confirm</string>
+    <string name="nway_to_confirm_note">The songs that only this playlist has stay here until you say they may go. Tap the playlist to see and confirm.</string>
 </resources>

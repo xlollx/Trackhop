@@ -1,8 +1,10 @@
 package com.xlollx.songport.flows
 
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
@@ -19,6 +21,7 @@ import com.xlollx.songport.ui.EDITOR_MULTI_TAG
 import com.xlollx.songport.ui.NWAY_ADD_TAG
 import com.xlollx.songport.ui.NWAY_CHANGE_TAG
 import com.xlollx.songport.ui.NWAY_COPY_ONE_TAG
+import com.xlollx.songport.ui.NWAY_EXACT_OK_TAG
 import com.xlollx.songport.ui.NWAY_KEEP_EQUAL_TAG
 import com.xlollx.songport.ui.NWAY_REMOVE_TAG
 import com.xlollx.songport.ui.NWAY_START_TAG
@@ -158,12 +161,23 @@ class MultiSyncEditorFlowTest : FlowTest() {
         snapshot("equal-6-first-sync")
         assertTrue("nothing made yet", Nway.groups(app.env).isEmpty() && store.data.jobs.isEmpty())
         click(s(R.string.nway_create_sync))
+        // Workout exists and becomes an exact copy: named, with what goes; still asked when the activity is made anew.
+        waitText(s(R.string.nway_warn_removes))
+        waitText(label("deezer") + " · Workout")
+        remade()
+        waitText(s(R.string.nway_warn_removes))
+        snapshot("equal-6-exact-asked")
+        clickInDialog(s(R.string.cancel))
+        assertTrue("no yes, nothing made", Nway.groups(app.env).isEmpty() && store.data.jobs.isEmpty())
+        click(s(R.string.nway_create_sync))
+        tapTag(NWAY_EXACT_OK_TAG)
 
         waitFor("the group made, whole") { Nway.groups(app.env).singleOrNull()?.let { g -> Nway.members(app.env, g).size == 3 } == true }
         // Named after the playlist it starts from.
         assertEquals("Road Trip", group().name)
         assertEquals("spotify", draft().source!!.provider)
         assertEquals(listOf("deezer" to NwayEdit.Mode.EXACT, "ytm" to NwayEdit.Mode.KEEP), draft().targets.map { it.provider to it.mode })
+        assertFalse("asked and agreed: nothing waits", Nway.members(app.env, group()).any { it.down.unconfirmedExact })
         // Hourly, as the editor offered; every sync of the group alike.
         assertEquals(setOf(60), Nway.jobsOf(store.data, group().id).map { com.xlollx.songport.sync.Timing.interval(it) }.toSet())
         // Back on Syncs: one card for it.
@@ -251,6 +265,38 @@ class MultiSyncEditorFlowTest : FlowTest() {
         PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip") to true,
         PlaylistRef("deezer", FakeWorld.DEEZER_WORKOUT, "Workout") to false,
     ))
+
+    /** An exact copy in a saved sync: saved only after the yes to its question, whatever was asked and answered before. */
+    @Test
+    fun anExactCopyIsSavedOnlyAfterItsQuestion() {
+        val group = seeded()
+        fun deezer() = Nway.members(app.env, group).first { it.playlist.provider == "deezer" }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        edit()
+        answer(1, NwayEdit.Mode.EXACT)
+        waitText(way("deezer", R.string.nway_way_exact))
+        click(s(R.string.preview))
+        waitText(s(R.string.nway_changes_title))
+        click(s(R.string.save))
+        waitFor("the question") { tagged(NWAY_EXACT_OK_TAG) }
+        clickInDialog(s(R.string.cancel))
+        assertTrue("not saved without a yes", deezer().keepMine)
+        click(s(R.string.save))
+        tapTag(NWAY_EXACT_OK_TAG)
+        waitFor("back on Syncs") { !exists(s(R.string.nway_editor_edit)) }
+        assertTrue(!deezer().keepMine && !deezer().down.unconfirmedExact)
+
+        // Exact by a script, with nobody asked: another change saved in the editor is no yes to it.
+        store.update { d -> d.copy(jobs = d.jobs.map { if (it.id == deezer().down.id) it.copy(unconfirmedExact = true) else it }) }
+        edit()
+        compose.onNode(hasText("Trip mix") and hasSetTextAction()).performTextReplacement("Trip mix 2")
+        click(s(R.string.preview))
+        waitText(s(R.string.nway_changes_title))
+        click(s(R.string.save))
+        waitText("Trip mix 2")
+        waitFor("back on Syncs") { !exists(s(R.string.nway_editor_edit)) }
+        assertTrue("still waits", deezer().down.unconfirmedExact)
+    }
 
     private fun edit() {
         waitText("Trip mix")

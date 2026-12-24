@@ -1507,6 +1507,7 @@ class SyncEngine(
         var toRemove: List<Track> = emptyList()
         var needsConfirmation = false
         var heldBack = 0
+        var heldWhy: List<String> = emptyList()
         // Half of a two-way pair: the other half copies back what was added on this target, and a
         // removal here could come first. Removals are never made in a pair.
         val paired = job.linkedJobId?.let { store.job(it) } != null
@@ -1706,6 +1707,7 @@ class SyncEngine(
                             if (large(known)) notes += str("note_removals_capped", known.size, dstTracks.size) else toRemove = known
                             heldBack = extra.size - toRemove.size
                             notes += waitsWhy
+                            heldWhy = waitsWhy
                             env.log("engine", "${job.name}: ${waits.size} ${tracksWord(waits.size)} not removed yet: ${named(extra.filter { it.id in waits })} (${waitsWhy.joinToString("; ")})")
                         }
                     }
@@ -1827,6 +1829,7 @@ class SyncEngine(
             targetCount = dstTracks.size,
             removalsNeedConfirmation = needsConfirmation,
             heldBackRemovals = heldBack,
+            heldWhy = heldWhy,
             searchInterrupted = interrupted != null,
             dailyStop = daily,
             targetShrunkFrom = shrunkFrom,
@@ -3138,6 +3141,7 @@ class SyncEngine(
             absent = unmatched.filter { it.id in absent }.map { it.id },
             unavailable = unmatched.filter { it.id in unavailable }.map { it.id },
             heldBack = plan.heldBackRemovals,
+            heldWhy = plan.heldWhy,
             searchInterrupted = plan.searchInterrupted,
             sourceEmpty = plan.sourceCount == 0 && plan.ignored == 0,
             notAdded = notAdded.map { it.toString() },

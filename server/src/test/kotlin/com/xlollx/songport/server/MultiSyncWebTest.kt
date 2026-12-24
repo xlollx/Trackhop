@@ -380,11 +380,11 @@ class MultiSyncWebTest {
         assertTrue(post("/multi/${g.id}/add", "service=fd&playlist=likes&way=keep").location().contains("ok="))
     }
 
-    /** An exact copy of a playlist that has songs is asked first on every way to it, as in the app; a new or empty one loses nothing. */
+    /** An exact copy of a playlist that exists is asked first on every way to it, as in the app; a new one loses nothing. */
     @Test fun anExactCopyOfAPlaylistWithSongsIsAskedFirst() {
         fb.lists["bmix"] = (1..5).map { fb.song(it) }.toMutableList(); fd.lists["dmix"] = mutableListOf(fd.song(3)); fd.lists["other"] = mutableListOf(fd.song(4))
         val lost = "the songs that are only in this playlist are removed from it"
-        fun asked(res: HttpResponse<String>) { assertEquals(res.body(), 200, res.statusCode()); assertTrue(res.body(), res.body().contains(lost) && res.body().contains("name=\"exactOk\" value=\"yes\"")) }
+        fun asked(res: HttpResponse<String>) { assertEquals(res.body(), 200, res.statusCode()); assertTrue(res.body(), res.body().contains(lost) && res.body().contains("name=\"exactOk\" value=\"yes\"") && res.body().contains("class=\"danger\"")) }
         // Made with one: nothing exists before the answer, and the form comes back whole.
         val form = "src=fa&srcPlaylist=mix&name=Mix&target=fb&pl.fb=bmix&way.fb=exact&target=fc&pl.fc=cmix&way.fc=keep&every=1440&at=09%3A00"
         val ask = post("/multi", form); asked(ask)
@@ -401,10 +401,49 @@ class MultiSyncWebTest {
         assertTrue(members().any { it.playlist.playlistId == "dmix" })
         assertTrue(post("/multi/${g.id}/change", "member=${enc(fdDown)}&service=fd&playlist=other&exactOk=yes").location().contains("ok="))
         assertTrue(members().any { it.playlist.playlistId == "other" })
-        // One that keeps the user's additions is not asked, nor one with nothing in it.
+        // Asked and agreed each time: none of them waits for anything more.
+        assertTrue(members().none { it.down.unconfirmedExact })
+        // One that keeps the user's additions is not asked, nor a new one, which has nothing to lose.
         assertEquals(303, post("/multi/${g.id}/remove", "member=${enc(members().first { it.playlist.provider == "fd" }.down.id)}").statusCode())
-        fd.lists["empty"] = ArrayList()
-        assertEquals(303, post("/multi/${g.id}/add", "service=fd&playlist=empty&way=exact").statusCode())
+        assertEquals(303, post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=keep").statusCode())
+        assertEquals(303, post("/multi/${g.id}/remove", "member=${enc(members().first { it.playlist.provider == "fd" }.down.id)}").statusCode())
+        assertEquals(303, post("/multi/${g.id}/add", "service=fd&playlist=&way=exact").statusCode())
+        assertFalse(get("/multi/${g.id}").body().contains("To confirm"))
+    }
+
+    /** A form that comes without the page's question was not asked: the copy is taken, and its own songs wait, seen on the card, until a yes. */
+    @Test fun anExactCopyThePageDidNotAskAboutWaitsAndTheCardSaysIt() {
+        assertEquals(303, post("/multi", "src=fa&srcPlaylist=mix&name=Mix&target=fc&pl.fc=cmix&way.fc=keep&target=fd&pl.fd=dmix&way.fd=keep&every=1440&at=09%3A00").statusCode())
+        val g = group(); waitRun(g.id)
+        assertTrue("its own song", 11 in fc.titles("cmix") && 11 !in fa.titles("mix"))
+        val down = members().single { it.playlist.provider == "fc" }.down.id
+        fun unconfirmed() = api("GET", "multi/${g.id}").obj()["targets"]!!.jsonArray.map { it.jsonObject }.single { it["service"]!!.jsonPrimitive.content == "fc" }["unconfirmed"]!!.jsonPrimitive.content == "true"
+        fun way(to: String) = assertTrue(post("/multi/${g.id}/way", "member=${enc(down)}&way=$to").location().contains("ok="))
+        way("exact"); assertTrue("not asked", unconfirmed())
+        // There and back, twice: still nobody has said yes.
+        way("keep"); assertFalse(unconfirmed())
+        way("exact"); assertTrue(unconfirmed())
+        way("exact"); assertTrue(unconfirmed())
+        val to = "/syncs/$down/removals"
+        for (page in listOf(get("/").body(), get("/multi/${g.id}").body())) assertTrue(page, page.contains("<a href=\"$to\"><b>To confirm</b>") && page.contains("stay here until you say they may go"))
+        assertEquals(to, get("/multi/${g.id}/way?member=${enc(down)}&way=exact").location())
+        // A run holds them, and the card gives its reason, with the way to the songs.
+        post("/multi/${g.id}/run", ""); waitRun(g.id)
+        assertEquals((1..11).toList(), fc.titles("cmix"))
+        val card = get("/").body()
+        assertTrue(card, card.contains("To confirm") && card.contains("This playlist is now an exact copy, so they would go") && card.contains(to))
+        val list = get(to).body()
+        assertTrue(list, list.contains("Song 11") && list.contains("Remove these 1 tracks"))
+        val ids = Regex("name=\"id\" value=\"([^\"]+)\"").findAll(list).joinToString("&") { "id=" + enc(it.groupValues[1]) }
+        post(to, "$ids&confirm=on")
+        waitUntil("confirmed", { fc.titles("cmix").toString() }) { fc.titles("cmix") == (1..10).toList() && !unconfirmed() }
+        assertFalse(get("/").body().contains("To confirm"))
+        // Asked by the page, with its yes: nothing waits.
+        way("keep")
+        val ask = get("/multi/${g.id}/way?member=${enc(down)}&way=exact").body()
+        assertTrue(ask, ask.contains("name=\"exactOk\" value=\"yes\""))
+        assertTrue(post("/multi/${g.id}/way", "member=${enc(down)}&way=exact&exactOk=yes").location().contains("ok="))
+        assertFalse(unconfirmed())
     }
 
     @Test fun anAnswerSaysWhatItBringsAndEqualsLeftWithOneAreCopiedFromIt() {

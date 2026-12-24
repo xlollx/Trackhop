@@ -5159,4 +5159,6 @@
     <string name="error_undo_only_copied_from">Não dá para colocar estas músicas de volta: esta sincronização múltipla só copia de %1$s e não grava nada lá. Adicione-as lá você mesmo.</string>
     <string name="note_removals_wait_listing">Não removidas por enquanto: %1$d. %2$s listou %3$d das %4$d músicas que conta, então estas podem estar faltando só na resposta. Se ainda faltarem em uma sincronização seguinte, serão removidas; para removê-las agora, abra a prévia e confirme.</string>
     <string name="note_multi_exact_unconfirmed">Ainda não removidas, músicas no %2$s que a sincronização múltipla não tem: %1$d. Esta playlist agora é uma cópia exata, então elas sairiam: abra a prévia para vê-las e confirme.</string>
+    <string name="nway_to_confirm">A confirmar</string>
+    <string name="nway_to_confirm_note">As músicas que estão só nesta playlist ficam aqui até você dizer que sim. Toque na playlist para ver e confirmar.</string>
 </resources>

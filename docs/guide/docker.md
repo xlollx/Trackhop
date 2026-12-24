@@ -647,8 +647,9 @@ For each playlist there is one question, *If you change something in this playli
 - **It reaches all the others**: they update each other.
 - **It stays only here**: it gets the others' songs and keeps your additions.
 - **It goes back like the others**: an exact copy; extra songs are removed. The page asks before it makes
-  one of a playlist that has songs. Asked for by a script, those songs stay until you confirm (`confirm`
-  in the API, `--yes` on the command line, or the preview), and each run says how many.
+  one of a playlist you already have. Asked for by a script, its own songs stay until you confirm
+  (`confirm` in the API, `--yes` on the command line). Until then the card says *To confirm*: open it to
+  see the songs that would go and to say yes.
 
 Equal and receiving playlists can be in the same multi sync: those that only receive are listed
 under the equal ones. Only a playlist that really can is kept equal: it must be yours, on a service

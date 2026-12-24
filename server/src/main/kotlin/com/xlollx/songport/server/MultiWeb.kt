@@ -18,6 +18,7 @@ import com.xlollx.songport.shared.NwayKind
 import com.xlollx.songport.shared.NwayPlaces
 import com.xlollx.songport.shared.NwayRun
 import com.xlollx.songport.shared.SharedGroup
+import com.xlollx.songport.shared.toConfirm
 import com.xlollx.songport.sync.Schedules
 import com.xlollx.songport.sync.Signature
 import com.xlollx.songport.sync.SyncState
@@ -270,6 +271,23 @@ internal fun Web.multiCardWithoutSource(group: SharedGroup): String {
 <div class="actions">${if (run != null) """<span class="muted">Running…</span>""" else """<a class="button danger" href="/multi/$id/delete">Delete multi sync</a>"""}$open</div></div>"""
 }
 
+/**
+ * What waits for the user at [m], in the app's words, and the page where it is seen and confirmed: an
+ * exact copy whose own songs nobody has let go yet, or removals its last run held back. Null for none.
+ */
+private fun Web.waiting(group: SharedGroup, m: Nway.Member): Pair<String, String>? {
+    if (m.toConfirm) return env.text("nway_to_confirm") to confirmAt(group, m)
+    val held = listOfNotNull(m.down, m.up).firstOrNull { j -> (j.lastReportId?.let { env.store.report(it) }?.heldBack ?: 0) > 0 } ?: return null
+    return env.text("pill_held_back") to "/syncs/${q(held.id)}/removals"
+}
+
+/** On the card, a line for each of [members] that waits for the user ([waiting]), with the reason its last run gave. */
+private fun Web.waitingLines(group: SharedGroup, members: List<Nway.Member>): String = members.mapNotNull { m -> waiting(group, m)?.let { m to it } }.joinToString("") { (m, w) ->
+    val why = listOfNotNull(m.down, m.up).flatMap { j -> j.lastReportId?.let { env.store.report(it) }?.heldWhy.orEmpty() }.distinct()
+        .ifEmpty { if (m.toConfirm) listOf(env.text("nway_to_confirm_note")) else emptyList() }
+    """<p class="warn"><a href="${w.second}"><b>${h(w.first)}</b> · ${h(memberName(m))}: ${h(m.playlist.playlistName)}</a>${why.joinToString("") { "<br>${h(it)}" }}</p>"""
+}
+
 /** The services of [members], those that send first, with the arrow each is read with; their names for a screen reader. */
 private fun Web.route(members: List<Nway.Member>): String {
     val shown = members.sortedBy { !it.main }.let { if (it.size > ROUTE_MAX) it.take(ROUTE_MAX - 1) else it }
@@ -330,7 +348,7 @@ internal fun Web.multiCard(group: SharedGroup): String {
 ${route(members)}
 $tiles<div><span class="badge">${h(timing)}</span>${if (paused) " <span class=\"badge\">paused</span>" else ""}
 <span class="muted">Last run ${Html.date(lastRun)}$next</span>${if (run == null) continuesLine(members.flatMap { listOfNotNull(it.down, it.up) }, "/multi/$id/continue") else ""}
-<div class="row"><div>$status</div><div class="actions">$button <a class="button secondary" href="/multi/$id">Open</a></div></div></div></div>"""
+${if (run == null) waitingLines(group, members) else ""}<div class="row"><div>$status</div><div class="actions">$button <a class="button secondary" href="/multi/$id">Open</a></div></div></div></div>"""
 }
 
 // ------------------------------------------------------------------ pages
@@ -352,7 +370,7 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
             val way = wayOf(r.form["way"]) ?: NwayEdit.Mode.KEEP
             val service = r.form["service"].orEmpty()
             if (way == NwayEdit.Mode.EXACT && asksExact(r, "$back/add", "$back/add?service=${q(service)}", group.name, env.text("nway_add"), listOf(service to r.form["playlist"]))) return
-            runCatching { requireSynologyAck(r, listOf(service)); addTarget(group, service, r.form["playlist"]?.ifBlank { null }, way) }
+            runCatching { requireSynologyAck(r, listOf(service)); addTarget(group, service, r.form["playlist"]?.ifBlank { null }, way, asked = agreed(r)) }
                 .fold({ redirect(r.ex, "$back?ok=${q("Added: it gets the songs at the next run.")}") }, { fail(it, "$back/add?service=${q(service)}") })
         } else multiAddPage(r, group)
         "change" -> {
@@ -360,7 +378,7 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
             if (r.method != "POST") return multiAddPage(r, group, at)
             val service = r.form["service"].orEmpty()
             if (at.mode == NwayEdit.Mode.EXACT && asksExact(r, "$back/change", "$back/change?member=${q(member.orEmpty())}&service=${q(service)}", group.name, env.text("save"), listOf(service to r.form["playlist"]))) return
-            runCatching { requireSynologyAck(r, listOf(service)); replaceMember(group, at, service, r.form["playlist"]?.ifBlank { null }) }
+            runCatching { requireSynologyAck(r, listOf(service)); replaceMember(group, at, service, r.form["playlist"]?.ifBlank { null }, agreed(r)) }
                 .fold({ redirect(r.ex, "$back?ok=${q("Saved: it gets the songs at the next run.")}") }, { fail(it, "$back/change?member=${q(member.orEmpty())}&service=${q(service)}") })
         }
         // The choice at the top: what the other one brings is said first, and nothing changes before "Save".
@@ -368,7 +386,7 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
             val equal = (r.form["to"] ?: r.query["to"]) == "equal"
             val form = formOf(group).withEqual(equal, env)
             if (r.method != "POST") return multiChangesPage(r, group, form, "$back/choice", mapOf("to" to if (equal) "equal" else "one"))
-            runCatching { saveForm(group, form) }.fold({ redirect(r.ex, "$back?ok=${q("Saved.")}") }, { fail(it) })
+            runCatching { saveForm(group, form, agreed(r)) }.fold({ redirect(r.ex, "$back?ok=${q("Saved.")}") }, { fail(it) })
         }
         // The playlist "Copy from one" starts from: one of the sync's own, trading places with the old one.
         "start" -> {
@@ -377,7 +395,7 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
             val item = now.items.firstOrNull { it.downId == member } ?: return startPage(r, group, now)
             val form = now.startingFrom(item, env)
             if (r.method != "POST") return multiChangesPage(r, group, form, "$back/start", mapOf("member" to member.orEmpty()))
-            runCatching { saveForm(group, form) }.fold({ redirect(r.ex, "$back?ok=${q("Saved.")}") }, { fail(it) })
+            runCatching { saveForm(group, form, agreed(r)) }.fold({ redirect(r.ex, "$back?ok=${q("Saved.")}") }, { fail(it) })
         }
         "remove" -> {
             // Any but the last that gives: with none the others would never change. Among equals none comes before the others.
@@ -386,7 +404,7 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
             if (r.method != "POST") return send(r.ex, 200, page("Remove a playlist", """<div class="card"><h3>Remove ${h(memberName(m))} from ${h(group.name)}?</h3>
 <p>${h(m.playlist.playlistName)} on ${h(memberName(m))} leaves this sync; the playlist stays as it is.</p>
 <p>${Html.postButton("$back/remove", env.text("nway_remove_target"), "danger", mapOf("member" to m.down.id))} <a class="button secondary" href="$back">Cancel</a></p></div>"""))
-            runCatching { saveForm(group, formOf(group).let { f -> f.without(f.items.indexOfFirst { it.downId == m.down.id }).settled() }) }.fold({ redirect(r.ex, "$back?ok=${q("${memberName(m)} removed. Its playlist stays as it is.")}") }, { fail(it) })
+            runCatching { saveForm(group, formOf(group).let { f -> f.without(f.items.indexOfFirst { it.downId == m.down.id }).settled() }, yes = false) }.fold({ redirect(r.ex, "$back?ok=${q("${memberName(m)} removed. Its playlist stays as it is.")}") }, { fail(it) })
         }
         "allmain" -> {
             if (r.method != "POST") return redirect(r.ex, back)
@@ -404,15 +422,18 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
                 val at = now.items.indexOfFirst { it.downId == member }
                 if (at < 0) return redirect(r.ex, "$back?err=${q(NOT_THERE)}")
                 val fields = listOf("member" to member.orEmpty(), "way" to wayKey(way))
-                // An exact copy a script asked for: the same answer given here is the yes its songs wait for.
-                if (way == NwayEdit.Mode.EXACT && now.items[at].mode == way && env.store.job(member.orEmpty())?.unconfirmedExact == true)
-                    return exactPage(r, "$back/way", back, group.name, env.text("save"), listOf(now.items[at]), fields)
+                // An exact copy a script asked for: the same answer given here leads to the yes its songs wait for.
+                val m = multiMembers(group).firstOrNull { it.down.id == member }
+                if (way == NwayEdit.Mode.EXACT && m?.toConfirm == true)
+                    return if (hasRun(group)) redirect(r.ex, confirmAt(group, m)) else exactPage(r, "$back/way", back, group.name, env.text("save"), listOf(now.items[at]), fields)
                 return multiChangesPage(r, group, now.withMode(at, way).settled(), "$back/way", fields.toMap())
             }
             runCatching {
-                // The first of the equals is the engine's source: it changes through the form, which hands its place on.
+                // Through the form: the first of the equals is the engine's source, and hands its place on.
                 val f = formOf(group)
-                if (f.equal) saveForm(group, f.withMode(f.items.indexOfFirst { it.downId == member }, way).settled().agreed(member)) else setWay(group, member.orEmpty(), way, asked = true)
+                val at = f.items.indexOfFirst { it.downId == member }.also { if (it < 0) throw NoSuchElementException(NOT_THERE) }
+                val yes = agreed(r)
+                saveForm(group, f.withMode(at, way).settled().let { if (yes) it.agreed(member) else it }, yes)
             }.fold({ redirect(r.ex, "$back?ok=${q("Saved: ${wayName(way)}.")}") }, { fail(it) })
         }
         "source" -> {
@@ -477,13 +498,14 @@ private fun Web.missingIn(form: NwayForm, name: String): String? = when {
     }
 }?.let { env.text(it) }
 
-private fun Web.saveForm(group: SharedGroup, form: NwayForm) {
+/** [group] saved as [form] says. [yes]: the user was asked about the songs that only its new exact copies have, and lets them go ([agreed]). */
+private fun Web.saveForm(group: SharedGroup, form: NwayForm, yes: Boolean) {
     missingIn(form, group.name)?.let { throw IllegalArgumentException(it) }
-    saveMulti(group, form.draft(group.name))
+    saveMulti(group, form.answered(yes, form.changes(group, multiMembers(group), group.name)).draft(group.name))
 }
 
 /** Another playlist in the place of [old], which does what [old] did: [playlistId] null makes a new one. */
-private fun Web.replaceMember(group: SharedGroup, old: NwayEdit.Item, provider: String, playlistId: String?) {
+private fun Web.replaceMember(group: SharedGroup, old: NwayEdit.Item, provider: String, playlistId: String?, yes: Boolean) {
     val now = formOf(group)
     val at = now.items.indexOfFirst { it.downId == old.downId }
     // Where the sync starts only has to give its songs: a chart or a friend's playlist will do.
@@ -495,7 +517,7 @@ private fun Web.replaceMember(group: SharedGroup, old: NwayEdit.Item, provider: 
     missingIn(next, group.name)?.let { throw IllegalArgumentException(it) }
     runBlocking { NwayEdit.checked(env, next.draft(group.name), NwayEdit.draftOf(group, Nway.members(env.store.data.jobs, group.id))) }
     if (runner.isGroupRunning(group.id)) throw IllegalStateException(BUSY)
-    saveForm(group, if (playlistId != null) next else now.replaced(at, newPlaylist(p, group.name), env))
+    saveForm(group, if (playlistId != null) next else now.replaced(at, newPlaylist(p, group.name), env), yes)
 }
 
 /** The user's playlist [playlistId] of [p] as an item of a form. */
@@ -508,12 +530,12 @@ private fun Web.startItem(p: MusicProvider, playlistId: String): NwayEdit.Item =
     runBlocking { givingLists(p).firstOrNull { it.id == playlistId } }?.let { NwayEdit.Item(p.id, it.id, it.name, it.trackCount, mode = NwayEdit.Mode.TWO_WAY, owned = it.ownedByMe) }
         ?: throw IllegalArgumentException(env.text("nway_need_start"))
 
-/** A new playlist called [name] on [p], made now. */
+/** A new playlist called [name] on [p], made now: with no songs of its own, there is nothing to ask about. */
 private fun Web.newPlaylist(p: MusicProvider, name: String): NwayEdit.Item {
     require(p.canCreatePlaylists) { "${p.label(env)} cannot create playlists: pick one of yours." }
     val description = Signature.forNew(env)
     val made = runBlocking { p.createPlaylist(env, name, description) }.also { Signature.noteCreated(env, p, it.id, description) }
-    return NwayEdit.Item(p.id, made.id, made.name, 0, owned = true)
+    return NwayEdit.Item(p.id, made.id, made.name, 0, owned = true, asked = true)
 }
 
 /** What saving [form] changes in [group], and what that brings, with "Save" to do it ([action] with [fields]). */
@@ -533,31 +555,43 @@ private fun Web.multiChangesPage(r: Web.Req, group: SharedGroup, form: NwayForm,
             NwayEdit.Change.Kind.SOURCE -> env.text("nway_change_start")
             NwayEdit.Change.Kind.MODE -> (c.was?.let { wayName(it) + " → " } ?: "") + wayName(c.item.mode)
         }
-        val removes = c.item.mode == NwayEdit.Mode.EXACT && c.kind == NwayEdit.Change.Kind.MODE
+        val removes = NwayForm.takesSongs(c)
         body.append("""<li><b>${h(memberName(c.item.provider, c.item.playlistId))}</b>: ${h(c.item.name)}<br><span class="muted">${h(what)}</span>${if (removes) """<br><span class="err">${h(env.text("nway_warn_removes"))}</span>""" else ""}</li>""")
     }
     body.append("</ul>")
     if (NwayForm.Consequence.MERGES in said) body.append("""<p class="warn">${h(env.text("nway_warn_merges"))}</p>""")
     if (NwayForm.Consequence.STOPS in said) body.append("""<p class="warn">${h(env.text("nway_warn_stops"))}</p>""")
-    body.append("""<p>${Html.postButton(action, env.text("save"), "", fields)} <a class="button secondary" href="$back">${h(env.text("cancel"))}</a></p></div>""")
+    // The page has just named what an exact copy loses: its button is the yes.
+    val removes = NwayForm.Consequence.REMOVES in said
+    body.append("""<p>${Html.postButton(action, env.text("save"), if (removes) "danger" else "", if (removes) fields + (EXACT_OK to "yes") else fields)} <a class="button secondary" href="$back">${h(env.text("cancel"))}</a></p></div>""")
     send(r.ex, 200, page(group.name, body.toString()))
 }
 
-/** The field that says the user has seen what an exact copy takes away. */
+/** The field that says the user has seen what an exact copy takes away, and said yes: only the pages that ask put it in their form. */
 private const val EXACT_OK = "exactOk"
+
+/** The user said yes to what an exact copy takes away. A form that comes without it was not asked: its new exact copies wait ([NwayEdit.Item.asked]). */
+private fun agreed(r: Web.Req): Boolean = r.form[EXACT_OK] == "yes"
+
+/** A run of [group] has read its playlists: from then on a preview knows which songs only one of them has. */
+private fun Web.hasRun(group: SharedGroup): Boolean = Nway.jobsOf(env.store.data, group.id).any { it.lastRunEpoch > 0 }
+
+/** Where the songs that only [m] has are seen and let go: the list of its removals, or the page that asks while no run has read them. */
+private fun Web.confirmAt(group: SharedGroup, m: Nway.Member): String =
+    if (hasRun(group)) "/syncs/${q(m.down.id)}/removals" else "/multi/${q(group.id)}/way?member=${q(m.down.id)}&way=exact"
 
 /**
  * An exact copy of a playlist that exists loses the songs only it has: said on a page of its own
  * before [action] does it, as the app asks (NwayExactConfirm). True when it was asked now. [lists]:
- * the exact copies wanted, service and playlist; a new or empty one has nothing to lose. The form
- * comes back as it was, with [EXACT_OK].
+ * the exact copies wanted, service and playlist; a new one has nothing to lose. The form comes back
+ * as it was, with [EXACT_OK].
  */
 private fun Web.asksExact(r: Web.Req, action: String, cancel: String, title: String, button: String, lists: List<Pair<String, String?>>): Boolean {
-    if (r.form[EXACT_OK] == "yes") return false
+    if (agreed(r)) return false
     // A playlist or a service that does not answer is for the save to refuse, with its own reason.
     val full = lists.mapNotNull { (sid, id) ->
         val p = Providers.byId(sid)?.takeIf { it in writableServices() }
-        if (p == null || id.isNullOrBlank()) null else runCatching { targetItem(p, id) }.getOrNull()?.takeIf { it.count != 0 }
+        if (p == null || id.isNullOrBlank()) null else runCatching { targetItem(p, id) }.getOrNull()
     }
     if (full.isEmpty()) return false
     exactPage(r, action, cancel, title, button, full, r.rawForm.filter { it.first != EXACT_OK })
@@ -569,7 +603,7 @@ private fun Web.exactPage(r: Web.Req, action: String, cancel: String, title: Str
     val hidden = fields.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }
     send(r.ex, 200, page(title, """<form method="post" action="$action" class="card">$hidden<input type="hidden" name="$EXACT_OK" value="yes"><h3>${h(env.text("nway_way_exact").replaceFirstChar { it.titlecase() })}</h3><ul class="nway-changes">""" +
         items.joinToString("") { i -> """<li><b>${h(memberName(i.provider, i.playlistId))}</b>: ${h(i.name)}${if (i.count > 0) """ <span class="muted">(${i.count})</span>""" else ""}<br><span class="err">${h(env.text("nway_warn_removes"))}</span></li>""" } +
-        """</ul><p><button>${h(button)}</button> <a class="button secondary" href="$cancel">${h(env.text("cancel"))}</a></p></form>"""))
+        """</ul><p><button class="danger">${h(button)}</button> <a class="button secondary" href="$cancel">${h(env.text("cancel"))}</a></p></form>"""))
 }
 
 /** Where "Copy from one" starts: another of the sync's own playlists takes the place of the one it starts from now. */
@@ -632,7 +666,7 @@ private fun Web.multiPage(r: Web.Req, group: SharedGroup) {
         val start = m.main && !equal
         val count = if (start) null else NwayChanges.targetSize(report(m.down))
         val b = StringBuilder("""<div class="nway-row" id="target-${h(m.down.id)}"><div class="who">${logo(m.playlist.provider, 32)}<div><b>${h(m.playlist.playlistName)}</b><br>
-<span class="muted">${h(memberName(m))}${if (m.main) "" else " · " + h(wayName(way))}${count?.let { " · $it songs" } ?: ""}</span>${phaseLine(run, m)}</div></div>${misfits[m.down.id]?.let { """<p class="warn">${h(it.text(env))}</p>""" } ?: ""}""")
+<span class="muted">${h(memberName(m))}${if (m.main) "" else " · " + h(wayName(way))}${count?.let { " · $it songs" } ?: ""}</span>${if (busy) "" else waiting(group, m)?.let { (words, to) -> """ <a class="badge" href="$to">${h(words)}</a>""" }.orEmpty()}${phaseLine(run, m)}</div></div>${misfits[m.down.id]?.let { """<p class="warn">${h(it.text(env))}</p>""" } ?: ""}""")
         if (busy) return b.append("</div>").toString()
         if (src == null) {
             if (members.size > 1 && NwayEdit.canBeSource(m.playlist.provider, m.playlist.playlistId, env, equal = false)) b.append(Html.postButton("$back/source", env.text("nway_starts_here"), "secondary", mapOf("member" to m.down.id)))
@@ -841,7 +875,7 @@ internal fun Web.multiSpecOf(r: Web.Req): MultiSpec {
     val others = r.rawForm.filter { it.first == "target" }.map { it.second }.distinct().map { sid ->
         val p = Providers.byId(sid)?.takeIf { it in writableServices() } ?: throw IllegalArgumentException("$sid can't be written to.")
         val mode = wayOf(r.form["way.$sid"]) ?: if (equal) NwayEdit.Mode.TWO_WAY else NwayEdit.Mode.KEEP
-        (r.form["pl.$sid"]?.ifBlank { null }?.let { targetItem(p, it) } ?: NwayEdit.Item(p.id, null, "", owned = true)).copy(mode = mode)
+        (r.form["pl.$sid"]?.ifBlank { null }?.let { targetItem(p, it).copy(asked = agreed(r).takeIf { mode == NwayEdit.Mode.EXACT }) } ?: NwayEdit.Item(p.id, null, "", owned = true)).copy(mode = mode)
     }
     // Among equals the engine starts from the first that has songs already; which one it is makes no difference to them.
     val form = NwayForm(listOfNotNull(start) + others, equal)

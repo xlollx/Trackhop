@@ -5153,4 +5153,6 @@
     <string name="error_undo_only_copied_from">Questi brani non si possono rimettere: questa sync multipla copia solo da %1$s e lì non scrive nulla. Aggiungili lì tu.</string>
     <string name="note_removals_wait_listing">Non tolti per ora: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero mancare solo dalla sua risposta. Se mancano ancora in una sync successiva, vengono tolti; per toglierli ora, apri l\'anteprima e conferma.</string>
     <string name="note_multi_exact_unconfirmed">Non ancora tolti, brani su %2$s che la sync multipla non ha: %1$d. Questa playlist è ora una copia esatta, quindi verrebbero tolti: apri l\'anteprima per vederli e conferma.</string>
+    <string name="nway_to_confirm">Da confermare</string>
+    <string name="nway_to_confirm_note">I brani che sono solo in questa playlist restano qui finché non dici di sì. Tocca la playlist per vedere e confermare.</string>
 </resources>

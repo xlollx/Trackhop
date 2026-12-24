@@ -47,7 +47,7 @@ internal fun Web.heldRemovals(r: Web.Req, job: SyncJob) {
             Html.postButton("$back/removals", "This playlist changes by itself: turn it on", "secondary", fields = mapOf("follows" to "on")) + "</div>")
     }
     body.append(
-        """<div class="card"><p>A run of <b>${h(job.name)}</b> would ${if (unlikes) "unlike" else "remove"} <b>$n</b> of the ${plan.targetCount} ${if (unlikes) "songs in Liked songs" else "tracks in the destination"}. Check that the source really lists that few (${plan.sourceCount} now): a playlist the service listed only in part looks exactly like this. Until you confirm, runs add tracks and keep these.</p>
+        """<div class="card"><p>A run of <b>${h(job.name)}</b> would ${if (unlikes) "unlike" else "remove"} <b>$n</b> of the ${plan.targetCount} ${if (unlikes) "songs in Liked songs" else "tracks in the destination"}. ${if (job.unconfirmedExact) "This playlist is now an exact copy of its multi sync, and these are the songs that only it has." else "Check that the source really lists that few (${plan.sourceCount} now): a playlist the service listed only in part looks exactly like this."} Until you confirm, runs add tracks and keep these.</p>
 <form method="post" action="$back/removals">""",
     )
     plan.toRemove.forEach { body.append("""<input type="hidden" name="id" value="${h(it.id)}">""") }

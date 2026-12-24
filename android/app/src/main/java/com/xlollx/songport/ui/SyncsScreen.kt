@@ -935,7 +935,11 @@ fun SyncsScreen(
 }
 
 /** What a sync card's pill says. */
-internal enum class CardStatus { RUNNING, PAUSING, PAUSED, DISABLED, NEVER, ERROR, HELD_BACK, INCOMPLETE, NOT_ADDED, NOT_FOUND, TO_CHECK, EMPTY_SOURCE, OK, OFFLINE, GOES_ON }
+internal enum class CardStatus {
+    RUNNING, PAUSING, PAUSED, DISABLED, NEVER, ERROR, HELD_BACK, INCOMPLETE, NOT_ADDED, NOT_FOUND, TO_CHECK, EMPTY_SOURCE, OK, OFFLINE, GOES_ON,
+    /** Only a multi sync's: one of its exact copies waits for the user's yes before it loses the songs only it has ([NwayStatus]). */
+    TO_CONFIRM,
+}
 
 /**
  * The pill for a card, the most important first. Removals on hold come before "Not found: N": a few
@@ -1290,7 +1294,8 @@ private fun groupStatusInfo(g: GroupCard, run: SyncState.Run?, onPreview: (SyncJ
         CardStatus.ERROR -> CardStatusInfo(text, Tone.Error, Icons.Filled.Warning, onClick = onOpen)
         CardStatus.OFFLINE -> CardStatusInfo(text, Tone.Neutral, Icons.Filled.CloudOff)
         CardStatus.GOES_ON -> CardStatusInfo(text, Tone.Neutral, Icons.Filled.Schedule)
-        CardStatus.HELD_BACK -> CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning) { if (one != null) onPreview(one.job) else onOpen() }
+        // The preview lists the songs that would go and takes the yes. Before the first run there is nothing to list: the page asks.
+        CardStatus.HELD_BACK, CardStatus.TO_CONFIRM -> CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning) { if (one != null && s.last > 0) onPreview(one.job) else onOpen() }
         CardStatus.INCOMPLETE, CardStatus.NOT_ADDED -> CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning, onClick = onOpen)
         CardStatus.NOT_FOUND -> {
             // Which target left them: straight to the only one, else a short list by target.

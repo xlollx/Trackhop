@@ -145,6 +145,36 @@ class NwayFormTest {
         assertFalse(down(b).unconfirmedExact); assertTrue(down(c).unconfirmedExact)
     }
 
+    /** A yes to the question is for the playlists that become exact copies by this save; without one they wait, however often the answer changes. */
+    @Test fun onlyAYesLetsTheSongsOfANewExactCopyGo() {
+        val g = NwayEdit.create(env, NwayForm(listOf(item(a, Mode.TWO_WAY), item(b), item(c, Mode.EXACT)), false).let { it.answered(true) }.draft("Mix"))
+        fun members() = Nway.members(env, g)
+        fun down(s: MemoryService) = members().single { it.playlist.provider == s.id }.down
+        fun waits(s: MemoryService) = members().single { it.playlist.provider == s.id }.toConfirm
+        assertFalse("agreed to when it was made", waits(c))
+        fun save(yes: Boolean, what: (NwayForm) -> NwayForm) {
+            val next = what(NwayForm.of(NwayEdit.draftOf(g, members())))
+            val changes = next.changes(g, members(), "Mix")
+            assertTrue(env.store.commit { d -> NwayEdit.applied(d, g.id, next.answered(yes, changes).draft("Mix")) })
+        }
+        fun NwayForm.way(s: MemoryService, m: Mode) = withMode(items.indexOfFirst { it.provider == s.id }, m)
+        // Asked about nothing, and saved: it waits, and there and back does not make it a yes.
+        repeat(2) { save(false) { it.way(b, Mode.EXACT) }; assertTrue(waits(b)); save(false) { it.way(b, Mode.KEEP) }; assertFalse(waits(b)) }
+        save(false) { it.way(b, Mode.EXACT) }
+        // A yes to another save says nothing about it: only what becomes an exact copy by that save was named.
+        save(true) { it.way(c, Mode.KEEP) }
+        assertTrue(waits(b))
+        save(true) { it.way(c, Mode.EXACT) }
+        assertTrue(waits(b)); assertFalse(waits(c))
+        save(false) { it.way(b, Mode.KEEP) }
+        val form = NwayForm.of(NwayEdit.draftOf(g, members())).way(b, Mode.EXACT)
+        assertEquals(listOf(b.id), form.losing(form.changes(g, members(), "Mix")).map { it.provider })
+        save(true) { it.way(b, Mode.EXACT) }
+        assertFalse(waits(b)); assertFalse(down(b).unconfirmedExact)
+        // A new playlist has nothing to ask about.
+        assertTrue(NwayForm(listOf(item(a, Mode.TWO_WAY), item(b, Mode.EXACT, list = null)), false).losing().isEmpty())
+    }
+
     @Test fun aNewPlaylistIsAmongEqualsButNeverWhatTheEngineStartsFrom() {
         val f = NwayForm(emptyList(), true).plus(item(a, list = null)).plus(item(b)).plus(item(c))
         assertEquals(3, f.updating.size)

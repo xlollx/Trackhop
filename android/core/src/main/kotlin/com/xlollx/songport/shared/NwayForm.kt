@@ -26,6 +26,9 @@ enum class NwayKind {
     }
 }
 
+/** The songs that only this exact copy has stay there until the user says they may go ([SyncJob.unconfirmedExact]). */
+val Nway.Member.toConfirm: Boolean get() = !main && !keepMine && down.unconfirmedExact
+
 /**
  * The multi sync's editor (2.5.0) over [NwayEdit.Draft]: the choice of two at its top ([equal]) and
  * one flat list of playlists. An item that is [Mode.TWO_WAY] passes its changes on: with "Copy from
@@ -86,6 +89,21 @@ data class NwayForm(val items: List<Item>, val equal: Boolean) {
     /** This form where one change is saved at once, with no choice at a top: equals left with only one that gives are "Copy from one". */
     fun settled(): NwayForm = if (equal && updating.size == 1) copy(equal = false) else this
 
+    /**
+     * This form with what the user answered about the songs that only an exact copy has ([Item.asked]):
+     * [yes] for each playlist that becomes one by saving it, all of them named by the question that was
+     * answered. No question, no yes. One that is an exact copy already keeps the answer it has.
+     * [changes]: what saving it changes; null for a new multi sync, where all of it is new.
+     */
+    fun answered(yes: Boolean, changes: List<NwayEdit.Change>? = null): NwayForm {
+        val now = losing(changes)
+        return copy(items = items.map { i -> if (now.any { it === i }) i.copy(asked = yes) else i })
+    }
+
+    /** The playlists that exist and become an exact copy by saving this form ([changes] as [answered] has it), not agreed to yet: the question names them. */
+    fun losing(changes: List<NwayEdit.Change>? = null): List<Item> =
+        (if (changes == null) items.filter { it.mode == Mode.EXACT && it.playlistId != null } else changes.filter(::takesSongs).map { it.item }).filter { it.asked != true }
+
     /** The user has just been told what an exact copy takes out of the playlist [downId], and said yes ([Item.asked]). Of the others nothing was said: a mark a script left on them stays. */
     fun agreed(downId: String?): NwayForm = copy(items = items.map { if (downId != null && it.downId == downId) it.copy(asked = true) else it })
 
@@ -144,6 +162,10 @@ data class NwayForm(val items: List<Item>, val equal: Boolean) {
         /** A saved one as it is: two or more playlists that update each other are "Keep them equal", else "Copy from one". */
         fun of(d: Draft): NwayForm = NwayForm(d.items, d.items.count { it.mode == Mode.TWO_WAY } > 1)
 
+        /** A change that makes a playlist that exists an exact copy: the songs only it has go, once the user has said so. */
+        fun takesSongs(c: NwayEdit.Change): Boolean = c.item.mode == Mode.EXACT && c.item.playlistId != null &&
+            (c.kind == NwayEdit.Change.Kind.MODE || c.kind == NwayEdit.Change.Kind.ADDED)
+
         private fun List<Item>.startFirst(): List<Item> = sortedBy { it.mode != Mode.TWO_WAY }
 
         /**
@@ -155,7 +177,7 @@ data class NwayForm(val items: List<Item>, val equal: Boolean) {
             for (c in changes) when (c.kind) {
                 NwayEdit.Change.Kind.ADDED, NwayEdit.Change.Kind.MODE -> {
                     if (c.item.mode == Mode.TWO_WAY) add(Consequence.MERGES)
-                    if (c.item.mode == Mode.EXACT && c.item.playlistId != null) add(Consequence.REMOVES)
+                    if (takesSongs(c)) add(Consequence.REMOVES)
                     if (c.was == Mode.TWO_WAY) add(Consequence.STOPS)
                 }
                 else -> Unit

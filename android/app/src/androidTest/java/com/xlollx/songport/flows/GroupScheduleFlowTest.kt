@@ -29,10 +29,12 @@ import com.xlollx.songport.ui.GROUP_SCHEDULE_SAVE_TAG
 import com.xlollx.songport.ui.NWAY_EQUAL_OK_TAG
 import com.xlollx.songport.ui.NWAY_EXACT_OK_TAG
 import com.xlollx.songport.ui.groupMoreTag
+import com.xlollx.songport.ui.groupRowTag
 import com.xlollx.songport.ui.nwayModeTag
 import com.xlollx.songport.ui.SCHEDULE_ROW_TAG
 import com.xlollx.songport.ui.SCHEDULE_TAB_HAND
 import com.xlollx.songport.ui.SCHEDULE_TAB_SAVED
+import kotlinx.coroutines.runBlocking
 import org.hamcrest.Matcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -194,24 +196,28 @@ class GroupPageFlowTest : FlowTest() {
         tap(compose.onNode(hasTestTag(nwayModeTag(NwayEdit.Mode.EXACT))), "It goes back like the others")
 
         // Asked first, and still asked when the activity is made anew; nothing changed meanwhile.
-        waitText(s(R.string.nway_exact_desc))
+        waitText(s(R.string.nway_warn_removes))
+        waitText(deezer() + " · Workout")
         remade()
-        waitText(s(R.string.nway_exact_desc))
+        waitText(s(R.string.nway_warn_removes))
         snapshot("group-page-exact-ask")
         assertTrue(Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.keepMine)
         tap(compose.onNode(hasTestTag(NWAY_EXACT_OK_TAG)), "Exact copy")
         waitFor("Workout an exact copy") { Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.let { !it.main && !it.keepMine } }
         waitText(s(R.string.nway_way_exact) + " · " + s(R.string.last_run_never))
 
-        // Made exact by a script, its own songs wait for a yes: the same answer asks for it.
+        // Made exact by a script, its own songs wait for a yes: the page says it, and the same answer asks for it.
         fun waits() = Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.down.unconfirmedExact
         assertFalse("told and agreed here", waits())
         app.env.store.update { d -> d.copy(jobs = d.jobs.map { j -> if (j.id == Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.down.id) j.copy(unconfirmedExact = true) else j }) }
+        waitText(s(R.string.nway_way_exact) + " · " + s(R.string.nway_to_confirm))
+        waitText(s(R.string.nway_to_confirm_note))
         ask()
         tap(compose.onNode(hasTestTag(nwayModeTag(NwayEdit.Mode.EXACT))), "It goes back like the others, again")
-        waitText(s(R.string.nway_exact_desc))
+        waitText(s(R.string.nway_warn_removes))
         tap(compose.onNode(hasTestTag(NWAY_EXACT_OK_TAG)), "Exact copy, agreed")
         waitFor("nothing waits any more") { !waits() }
+        waitGone(s(R.string.nway_to_confirm_note))
 
         // Equal to the other: what that brings is asked too, and the page then has one group.
         ask()
@@ -229,6 +235,44 @@ class GroupPageFlowTest : FlowTest() {
         waitText(s(R.string.nway_can_equal))
         clickInDialog(s(R.string.cancel))
         waitText(s(R.string.nway_editor_edit))
+    }
+
+    /** An exact copy nobody was asked about: the card says it, a run removes nothing of its own, and the yes is given in the preview that lists the songs. */
+    @Test
+    fun anExactCopyToConfirmIsOnTheCardAndLetGoInThePreview() {
+        val group = tripMix(app.env)
+        fun deezerSide() = Nway.members(app.env, group).first { it.playlist.provider == "deezer" }
+        fun atRest() = waitFor("nothing running", 60_000) { com.xlollx.songport.sync.SyncState.running.value.isEmpty() && com.xlollx.songport.sync.SyncState.batches.value.isEmpty() }
+        runBlocking { NwayEdit.change(app.env, group) { d -> d.copy(targets = d.targets.map { it.copy(mode = NwayEdit.Mode.EXACT, asked = false) }) } }
+        store.flush()
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        val pill = s(R.string.nway_to_confirm) + " · " + deezer()
+        waitText(pill)
+        snapshot("to-confirm-card")
+        // Never run: no songs to list yet, so the card leads to the page, whose row asks.
+        click(pill)
+        waitText(s(R.string.nway_to_confirm_note))
+        snapshot("to-confirm-page")
+        tap(compose.onNode(hasTestTag(groupRowTag(null, "deezer", false))), "Deezer's row")
+        waitText(s(R.string.nway_warn_removes))
+        clickInDialog(s(R.string.cancel))
+        assertTrue(deezerSide().down.unconfirmedExact)
+
+        // A run adds and holds Workout's own three songs back; the page gives the reason.
+        click(s(R.string.shared_sync_now))
+        waitFor("the run", 60_000) { deezerSide().down.lastReportId != null }
+        atRest()
+        assertEquals(3, store.data.reports.first { it.id == deezerSide().down.lastReportId }.heldBack)
+        waitText(s(R.string.note_multi_exact_unconfirmed, 3, Providers.byId("deezer")!!.displayName), substring = true)
+        snapshot("to-confirm-page-after-run")
+        tap(compose.onNode(hasTestTag(groupRowTag(null, "deezer", false))), "Deezer's row, after a run")
+        waitText(s(R.string.preview_remove_confirm, 3), ms = 30_000)
+        snapshot("to-confirm-preview")
+        click(s(R.string.preview_remove_confirm, 3))
+        click(s(R.string.run_now))
+        waitFor("the songs let go", 60_000) { !deezerSide().down.unconfirmedExact }
+        atRest()
+        assertTrue(FakeWorld.playlist("deezer", "Workout")!!.tracks.none { t -> FakeWorld.songs("deezer", 15 until 18).any { it.id == t.id } })
     }
 
     @Test
