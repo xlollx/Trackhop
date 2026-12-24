@@ -31,6 +31,7 @@ import com.xlollx.songport.providers.SpotifyProvider
 import com.xlollx.songport.providers.SubsonicProvider
 import com.xlollx.songport.providers.TidalProvider
 import com.xlollx.songport.providers.YouTubeProvider
+import com.xlollx.songport.providers.connectors
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -64,6 +65,13 @@ fun installServerConnectors(officialOnly: Boolean = false) {
     ServerPlugins.storeRules = officialOnly
     installServerConnectorsOnly(officialOnly)
 }
+
+/**
+ * The connectors of the modules on the class path ([com.xlollx.songport.providers.ConnectorModule]),
+ * unofficial all of them. The Microsoft Store's package has no such module (packaging/msix/build.ps1).
+ */
+private fun moduleConnectors(): List<Factory> =
+    com.xlollx.songport.providers.ConnectorModule::class.java.let { java.util.ServiceLoader.load(it, it.classLoader) }.toList().connectors()
 
 private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.install(
     listOfNotNull(
@@ -104,7 +112,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(KkboxProvider.SERVICE) { KkboxProvider(it) },
         // A radio station, one connector per station (2.2): titles the station sends, so on every build.
         Factory(com.xlollx.songport.sync.RadioConnectors.SERVICE) { com.xlollx.songport.providers.RadioProvider(it) },
-    ),
+    ) + (if (officialOnly) emptyList() else moduleConnectors()),
     singletons = listOfNotNull(
         LocalFilesProvider,
         // Apple Music's and Deezer's public charts: official feeds, so on every build.
@@ -203,7 +211,7 @@ class Launched(val env: ServerEnv, val runner: Runner, val web: Web, val version
 
     /** Once the pages are served on [port]: the scheduler, the command line's key, the first log line, the data saved on exit. */
     fun started(warnNoPassword: Boolean, port: Int = config.port) {
-        ServerCommunity.alone(env)
+        ServerCommunity.noteWhoIsHere(env)
         runner.startScheduler()
         resumePutBacks(env)
         runCatching { LocalKey.write(config.dataDir, port) }.onFailure { env.log("server", "no key for the command line: ${it.message}") }

@@ -1,6 +1,6 @@
 ---
-title: Sync Spotify playlists to YouTube Music
-description: Copy a Spotify playlist to YouTube Music and keep it in sync automatically, free and open source, on your Android phone. No account, no server.
+title: "Connect Spotify to YouTube Music and sync playlists"
+description: "Copy Spotify playlists and liked songs to YouTube Music and keep them in sync, by hand or on a schedule. Free, open source, no Trackhop account."
 i18n: spotify-ytm
 faq: transfer
 ---
@@ -18,6 +18,9 @@ website that sees your playlists.
   from F-Droid, Obtainium or GitHub. No phone? [Trackhop Desktop](desktop) does it on Windows, macOS
   and Linux too.
 - Your Spotify and YouTube Music accounts.
+  For Spotify, a free one is enough in the Android app: from GitHub or F-Droid as it is, from Google Play
+  or AppGallery with the free [Trackhop Bridge](google-play-version) added. Otherwise you need a Spotify
+  key of your own, which Spotify gives only to Premium accounts.
 
 ## Step by step
 
@@ -38,6 +41,8 @@ website that sees your playlists.
 - **Mirror removals** also removes on YouTube Music what you remove on Spotify. A run that would
   remove a large part of the playlist stops and asks first.
 - **Keep the source order** puts the YouTube Music playlist in Spotify's order after adding.
+- YouTube Music playlists **also show up in the YouTube app**. That is normal: it is the same playlist, so
+  deleting it there deletes it on YouTube Music too. Only you can see the ones Trackhop creates.
 - Tracks Trackhop could not find with certainty go to the **review**: pick one of the suggestions or
   paste a link, and the choice is remembered for next time.
 - Music videos, live versions and remasters: the matcher compares title, artists and duration, and

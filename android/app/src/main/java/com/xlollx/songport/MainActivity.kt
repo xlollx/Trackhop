@@ -84,6 +84,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -142,6 +144,8 @@ class MainActivity : ComponentActivity() {
     /** Leaving the app: the widgets show the syncs as they were left (added, renamed, removed). */
     override fun onStop() {
         super.onStop()
+        // The saved state not read yet: nothing was changed, and asking for it here would wait for it.
+        if (!begun.value) return
         com.xlollx.songport.widget.Widgets.refresh(this)
         com.xlollx.songport.automation.Automation.updateShortcuts(this)
     }
@@ -178,6 +182,16 @@ class MainActivity : ComponentActivity() {
 
     private fun requestUnlock() = lockLauncher.launch(Intent(this, LockActivity::class.java))
 
+    /**
+     * Whether the saved state is read and what brought the person here was looked at ([begin]). Until
+     * then the screen is [com.xlollx.songport.ui.OpeningScreen]: with a large state the first frame
+     * waited for it, seconds after the tap on the icon.
+     */
+    private val begun = MutableStateFlow(false)
+    /** What the activity was made from, and what was asked of it before it had [begun]. */
+    private var madeFrom: Bundle? = null
+    private val asked = ArrayList<Intent>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // The only opening screen: the system's (a themed colour and the icon), gone with the
         // system's own exit as soon as the first frame is drawn. No exit-animation listener: on
@@ -186,64 +200,94 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         PixelIntro.maybePlay(this, savedInstanceState)
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        val read = stateRead()
+        // The opening is dark in either theme: light bars' icons over it.
+        if (read) enableEdgeToEdge()
+        else androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT).let { enableEdgeToEdge(it, it) }
         // Asked for after the first run that went well, or when a schedule is set: not here (see NotificationAsk).
         NotificationAsk.request = { askNotificationPermission() }
-        NotificationAsk.begin(this, Store.get(this).data)
-        // Recreated (after Android closed the process, or reopened from the recent apps): the intent is the
-        // one the task began with, whose notice was opened already. Not opened again.
-        handleIntent(intent, restored = savedInstanceState != null)
-        // A tab asked for but not shown yet when the activity was recreated (the text size or the
-        // screen turned right after opening): the request left the intent with the first activity.
-        savedInstanceState?.getInt(EXTRA_TAB, -1)?.let { if (it >= 0) tabRequests.value = it }
-        savedInstanceState?.getString(EXTRA_TOOL)?.let { toolRequests.value = it }
-        savedInstanceState?.getString(EXTRA_TARGET)?.let { targetRequests.value = it }
-        savedInstanceState?.getString(EXTRA_CONFIRM)?.let { confirmRequests.value = it }
-        if (savedInstanceState == null) com.xlollx.songport.sync.SupportPrompt.opened(Store.get(this))
-        if (Store.get(this).data.settings.appLock && !unlockedThisProcess) {
-            locked.value = true
-            requestUnlock()
+        madeFrom = savedInstanceState
+        savedInstanceState?.let { b -> androidx.core.os.BundleCompat.getParcelableArrayList(b, STATE_ASKED, Intent::class.java)?.let(asked::addAll) }
+        // Read already (the app was in memory): as ever, at once. Else the first frame does not wait for it.
+        if (read) begin() else lifecycleScope.launch {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { readState(applicationContext) }
+            begin()
         }
         setContent {
-            val settings by Store.get(this).state.collectAsState()
-            val themeMode = ThemeMode.of(settings.settings.themeMode)
-            // The status and navigation bar icons follow the app's theme, not only the system's:
-            // Light chosen on a dark phone otherwise leaves white clock and icons on a light page.
-            val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
-            val appDark = when (themeMode) { ThemeMode.SYSTEM -> systemDark; ThemeMode.LIGHT -> false; ThemeMode.DARK -> true }
-            val woodHeader = com.xlollx.songport.ui.ThemeStyle.of(settings.settings.themeStyle).woodBars
-            // The home-screen widgets wear their style: redrawn as soon as it (or the app's) changes.
-            androidx.compose.runtime.LaunchedEffect(settings.settings.widgetStyle ?: settings.settings.themeStyle) { com.xlollx.songport.widget.Widgets.refresh(this@MainActivity) }
-            androidx.compose.runtime.DisposableEffect(appDark, woodHeader) {
-                enableEdgeToEdge(
-                    // Walnut's header is wood in light mode too: light icons over it.
-                    statusBarStyle = androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { appDark || woodHeader },
-                    navigationBarStyle = androidx.activity.SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { appDark },
-                )
-                onDispose {}
-            }
-            AppTheme(mode = themeMode, style = settings.settings.themeStyle, wallpaperAccents = settings.settings.wallpaperAccents, texture = settings.settings.themeTexture, fillCards = settings.settings.themeFillCards) {
-                val isLocked by locked.collectAsState()
-                // The window's shape (phone, phone on its side, tablet), worked out here once for every screen.
-                val config = androidx.compose.ui.platform.LocalConfiguration.current
-                val layout = remember(config.screenWidthDp, config.screenHeightDp) { WindowLayout.of(config.screenWidthDp, config.screenHeightDp) }
-                if (isLocked) LockScreen { requestUnlock() } else CompositionLocalProvider(LocalWindowLayout provides layout, com.xlollx.songport.ui.LocalHelpButtons provides settings.settings.helpButtons, com.xlollx.songport.ui.LocalAccountColors provides settings.settings.connectorColors) {
-                    // On its side the camera cutout and the three-button bar are at the left and right: the
-                    // app stays between them, on its own background (nothing to keep clear of when upright).
-                    Box(
-                        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-                    ) {
-                        MainScreen(messages, tabRequests, sharedText, newSyncRequests, toolRequests, targetRequests)
-                        // The guided first sync, over every screen of the app; nothing unless started.
-                        com.xlollx.songport.ui.TourOverlay()
-                        // "Support Trackhop" from anywhere: Ko-fi or GitHub Sponsors.
-                        com.xlollx.songport.ui.SupportChooserHost()
-                        // A run asked by an intent that is not ours (automation off): one tap, after the lock.
-                        val confirm by confirmRequests.collectAsState()
-                        confirm?.let { cmd ->
-                            RunConfirm(cmd, onRun = { confirmRequests.value = null; runCommand(cmd) }, onDismiss = { confirmRequests.value = null })
-                        }
+            val ready by begun.collectAsState()
+            if (ready) App() else com.xlollx.songport.ui.OpeningScreen()
+        }
+    }
+
+    /** What an opening does with the saved state, once it is read: what was asked, the lock, then the app. */
+    private fun begin() {
+        // Recreated (after Android closed the process, or reopened from the recent apps): the intent is the
+        // one the task began with, whose notice was opened already. Not opened again, unless the activity
+        // before this one was gone too soon to open it.
+        val from = madeFrom
+        madeFrom = null
+        val restored = from != null && !from.getBoolean(STATE_NOT_BEGUN)
+        NotificationAsk.begin(this, Store.get(this).data)
+        handleIntent(intent, restored = restored)
+        // A tab asked for but not shown yet when the activity was recreated (the text size or the
+        // screen turned right after opening): the request left the intent with the first activity.
+        from?.getInt(EXTRA_TAB, -1)?.let { if (it >= 0) tabRequests.value = it }
+        from?.getString(EXTRA_TOOL)?.let { toolRequests.value = it }
+        from?.getString(EXTRA_TARGET)?.let { targetRequests.value = it }
+        from?.getString(EXTRA_CONFIRM)?.let { confirmRequests.value = it }
+        // Tapped while the state was being read (a notice, a widget, a share): in the order they came.
+        asked.forEach { handleIntent(it) }
+        asked.clear()
+        if (!restored) com.xlollx.songport.sync.SupportPrompt.opened(Store.get(this))
+        if (Store.get(this).data.settings.appLock && !unlockedThisProcess) {
+            locked.value = true
+            // Left meanwhile: asked for on the way back, not over another app.
+            lifecycleScope.launch { lifecycle.withStarted { requestUnlock() } }
+        }
+        begun.value = true
+        if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) listenToRadios()
+    }
+
+    @Composable
+    private fun App() {
+        val settings by Store.get(this).state.collectAsState()
+        val themeMode = ThemeMode.of(settings.settings.themeMode)
+        // The status and navigation bar icons follow the app's theme, not only the system's:
+        // Light chosen on a dark phone otherwise leaves white clock and icons on a light page.
+        val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+        val appDark = when (themeMode) { ThemeMode.SYSTEM -> systemDark; ThemeMode.LIGHT -> false; ThemeMode.DARK -> true }
+        val woodHeader = com.xlollx.songport.ui.ThemeStyle.of(settings.settings.themeStyle).woodBars
+        // The home-screen widgets wear their style: redrawn as soon as it (or the app's) changes.
+        androidx.compose.runtime.LaunchedEffect(settings.settings.widgetStyle ?: settings.settings.themeStyle) { com.xlollx.songport.widget.Widgets.refresh(this@MainActivity) }
+        androidx.compose.runtime.DisposableEffect(appDark, woodHeader) {
+            enableEdgeToEdge(
+                // Walnut's header is wood in light mode too: light icons over it.
+                statusBarStyle = androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { appDark || woodHeader },
+                navigationBarStyle = androidx.activity.SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { appDark },
+            )
+            onDispose {}
+        }
+        AppTheme(mode = themeMode, style = settings.settings.themeStyle, wallpaperAccents = settings.settings.wallpaperAccents, texture = settings.settings.themeTexture, fillCards = settings.settings.themeFillCards) {
+            val isLocked by locked.collectAsState()
+            // The window's shape (phone, phone on its side, tablet), worked out here once for every screen.
+            val config = androidx.compose.ui.platform.LocalConfiguration.current
+            val layout = remember(config.screenWidthDp, config.screenHeightDp) { WindowLayout.of(config.screenWidthDp, config.screenHeightDp) }
+            if (isLocked) LockScreen { requestUnlock() } else CompositionLocalProvider(LocalWindowLayout provides layout, com.xlollx.songport.ui.LocalHelpButtons provides settings.settings.helpButtons, com.xlollx.songport.ui.LocalAccountColors provides settings.settings.connectorColors) {
+                // On its side the camera cutout and the three-button bar are at the left and right: the
+                // app stays between them, on its own background (nothing to keep clear of when upright).
+                Box(
+                    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                ) {
+                    MainScreen(messages, tabRequests, sharedText, newSyncRequests, toolRequests, targetRequests)
+                    // The guided first sync, over every screen of the app; nothing unless started.
+                    com.xlollx.songport.ui.TourOverlay()
+                    // "Support Trackhop" from anywhere: Ko-fi or GitHub Sponsors.
+                    com.xlollx.songport.ui.SupportChooserHost()
+                    // A run asked by an intent that is not ours (automation off): one tap, after the lock.
+                    val confirm by confirmRequests.collectAsState()
+                    confirm?.let { cmd ->
+                        RunConfirm(cmd, onRun = { confirmRequests.value = null; runCommand(cmd) }, onDismiss = { confirmRequests.value = null })
                     }
                 }
             }
@@ -252,6 +296,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        if (!begun.value) {
+            // Gone before the state was read: all that was asked goes on to the next activity.
+            madeFrom?.let { from -> listOf(EXTRA_TOOL, EXTRA_TARGET, EXTRA_CONFIRM).forEach { k -> from.getString(k)?.let { outState.putString(k, it) } } }
+            madeFrom?.getInt(EXTRA_TAB, -1)?.let { outState.putInt(EXTRA_TAB, it) }
+            outState.putBoolean(STATE_NOT_BEGUN, madeFrom?.getBoolean(STATE_NOT_BEGUN) ?: true)
+            outState.putParcelableArrayList(STATE_ASKED, ArrayList(asked))
+            return
+        }
         tabRequests.value.let { if (it >= 0) outState.putInt(EXTRA_TAB, it) }
         toolRequests.value?.let { outState.putString(EXTRA_TOOL, it) }
         targetRequests.value?.let { outState.putString(EXTRA_TARGET, it) }
@@ -261,13 +313,15 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.xlollx.songport.auth.AuthFlow.onAppResumed(this)
-        // A radio sync whose window is open listens from here if it could not start in the background.
-        runCatching { com.xlollx.songport.sync.RadioPlan.refresh(this, start = true, foreground = true) }
+        if (begun.value) listenToRadios()
         // Which services are signed in, read once in the background for the editors (a sign-in may have just happened elsewhere).
         com.xlollx.songport.ui.Connections.refreshAsync(com.xlollx.songport.platform.AndroidEnv.of(this)) { slow ->
             android.util.Log.d("tkh.vornelle", "slow sign-in checks (ms): $slow")
         }
     }
+
+    /** A radio sync whose window is open listens from here if it could not start in the background. */
+    private fun listenToRadios() { runCatching { com.xlollx.songport.sync.RadioPlan.refresh(this, start = true, foreground = true) } }
 
     override fun onPause() {
         // Signing in or out happens in other screens and apps: asked again on the way back.
@@ -301,7 +355,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleIntent(intent)
+        if (begun.value) handleIntent(intent) else asked += intent
     }
 
     private fun handleIntent(i: Intent?, restored: Boolean = false) {
@@ -458,6 +512,12 @@ class MainActivity : ComponentActivity() {
         const val TAB_DISCOVER = 5
 
         @Volatile var unlockedThisProcess = false
+        /** An activity gone before it had [begun], and what it had been asked. */
+        private const val STATE_NOT_BEGUN = "not_begun"
+        private const val STATE_ASKED = "asked"
+        /** Whether the saved state is in memory, and the reading of it; the UI tests stand in for a slow phone. */
+        @Volatile internal var stateRead: () -> Boolean = { Store.isRead }
+        @Volatile internal var readState: (android.content.Context) -> Unit = { Store.get(it) }
         /** A run waiting for its tap ([confirmRequests]), kept when the activity is made anew. */
         private const val EXTRA_CONFIRM = "confirm_run"
 
@@ -598,8 +658,8 @@ private fun MainScreen(
     var nwayOpen by rememberSaveable { mutableStateOf<String?>(null) }
     // The multi-sync editor (2.1.1): NwayUi.NEW for a new one, else the id of the group being edited; over the group's page.
     var nwayEdit by rememberSaveable { mutableStateOf<String?>(null) }
-    // The editor opened by the group page's "Add a target": its playlist picker open at once (read once, as it opens).
-    var nwayAddTarget by rememberSaveable { mutableStateOf(false) }
+    // The editor opened by the group page's "Add a playlist": its playlist picker open at once (read once, as it opens).
+    var nwayAt by rememberSaveable { mutableStateOf<String?>(null) }
     // The source the classic editor had chosen when the user switched to a multi sync (and back): read once, as each editor opens.
     var nwayStart by rememberSaveable(stateSaver = RefSaver) { mutableStateOf<PlaylistRef?>(null) }
     // "New sync": which kind, classic or multi, before its editor.
@@ -886,7 +946,7 @@ private fun MainScreen(
             howToOpen = false; manageProvider = null; scanProvider = null; unplayableProvider = null
             transferOpen = false; statsOpen = false; backupOpen = false; connectionsOpen = false; tipsOpen = false; sharedOpen = false
             // A group's page closes too; one being made stays, like the sync editor.
-            if (nwayOpen != com.xlollx.songport.ui.NwayUi.NEW) nwayOpen = null
+            nwayOpen = null
             newSyncChooser = false
             // Il registro non e' piu' una scheda: la notifica lo apre sopra le Opzioni, da cui si raggiunge.
             if (requestedTab == MainActivity.TAB_LOG) { tab = MainActivity.TAB_SETTINGS; logOpen = true } else tab = requestedTab
@@ -906,12 +966,12 @@ private fun MainScreen(
         previewJob = null; matchesJob = null; targetJob = null; unmatchedReport = null; filesOpen = false; logOpen = false
         howToOpen = false; manageProvider = null; scanProvider = null; unplayableProvider = null
         transferOpen = false; statsOpen = false; backupOpen = false; connectionsOpen = false; tipsOpen = false; sharedOpen = false
-        if (nwayOpen != com.xlollx.songport.ui.NwayUi.NEW) nwayOpen = null
+        nwayOpen = null
         newSyncChooser = false
         if (r.tab >= 0) tab = r.tab
         r.focusJob?.let { com.xlollx.songport.ui.JobFocus.request.value = it }
         r.review?.let { unmatchedReport = it }
-        r.group?.let { if (nwayOpen != com.xlollx.songport.ui.NwayUi.NEW) nwayOpen = it }
+        r.group?.let { nwayOpen = it }
         if (r.unplayable) unplayableProvider = r.unplayableProvider?.let { Providers.byId(it) }?.takeIf { it.detectsUnplayable && com.xlollx.songport.ui.Connections.isConnected(com.xlollx.songport.platform.AndroidEnv.of(ctx), it) }
             ?: Providers.connectors().firstOrNull { it.detectsUnplayable && com.xlollx.songport.ui.Connections.isConnected(com.xlollx.songport.platform.AndroidEnv.of(ctx), it) }
         r.wanted?.let { wantedAsked = it }
@@ -1153,20 +1213,16 @@ private fun MainScreen(
                 connectionsOpen -> com.xlollx.songport.ui.ConnectionsScreen(onClose = { connectionsOpen = false })
                 sharedOpen -> com.xlollx.songport.ui.SharedScreen(onClose = { sharedOpen = false })
                 nwayEdit != null -> com.xlollx.songport.ui.NwayEditorScreen(
-                    groupId = nwayEdit?.takeIf { it != com.xlollx.songport.ui.NwayUi.NEW }, startSource = nwayStart, addTarget = nwayAddTarget,
-                    onClose = { nwayEdit = null; nwayAddTarget = false }, onDone = { nwayEdit = null; nwayAddTarget = false; if (nwayOpen == null) tab = MainActivity.TAB_SYNCS },
-                    // "One target": the classic editor, with the source chosen here.
+                    groupId = nwayEdit?.takeIf { it != com.xlollx.songport.ui.NwayUi.NEW }, startSource = nwayStart, open = nwayAt,
+                    onClose = { nwayEdit = null; nwayAt = null }, onDone = { nwayEdit = null; nwayAt = null; if (nwayOpen == null) tab = MainActivity.TAB_SYNCS },
+                    // "Make a classic sync instead": its editor, with the playlist chosen here as its source.
                     onClassic = { ref -> nwayEdit = null; editing = newJob().let { j -> if (ref != null) j.copy(source = ref) else j } },
-                    // The screen before 2.1.1: making a group there, or the group's page with each playlist's own menu.
-                    onPrevious = { nwayAddTarget = false; if (nwayEdit == com.xlollx.songport.ui.NwayUi.NEW) { nwayEdit = null; nwayOpen = com.xlollx.songport.ui.NwayUi.NEW } else { nwayOpen = nwayEdit; nwayEdit = null } },
                 )
-                nwayOpen != null -> if (nwayOpen == com.xlollx.songport.ui.NwayUi.NEW) com.xlollx.songport.ui.NwayCreateScreen(
-                    onClose = { nwayOpen = null }, onDone = { nwayOpen = null; tab = MainActivity.TAB_SYNCS },
-                ) else com.xlollx.songport.ui.NwayGroupScreen(
+                nwayOpen != null -> com.xlollx.songport.ui.NwayGroupScreen(
                     nwayOpen.orEmpty(), onClose = { nwayOpen = null }, onReview = { unmatchedReport = it }, onPreview = { previewJob = it },
                     onAccounts = { nwayOpen = null; tab = MainActivity.TAB_ACCOUNTS }, onOpenLog = { logOpen = true },
-                    onEdit = { nwayAddTarget = false; nwayEdit = nwayOpen },
-                    onAddTarget = { nwayAddTarget = true; nwayEdit = nwayOpen },
+                    onEdit = { nwayAt = null; nwayEdit = nwayOpen },
+                    onEditAt = { at -> nwayAt = at; nwayEdit = nwayOpen },
                 )
                 tipsOpen -> com.xlollx.songport.ui.TipsScreen(data, onClose = { tipsOpen = false }, onOpenAutomation = {
                     tipsOpen = false; tab = MainActivity.TAB_SETTINGS; focusAutomation = true
@@ -1481,12 +1537,8 @@ private fun MainScreen(
 @Composable
 internal fun TabLabel(name: String) {
     val style = androidx.compose.material3.LocalTextStyle.current
-    androidx.compose.foundation.text.BasicText(
-        name,
-        style = style.copy(color = androidx.compose.material3.LocalContentColor.current),
-        maxLines = 1,
-        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = androidx.compose.ui.unit.TextUnit(9f, androidx.compose.ui.unit.TextUnitType.Sp), maxFontSize = style.fontSize, stepSize = androidx.compose.ui.unit.TextUnit(0.5f, androidx.compose.ui.unit.TextUnitType.Sp)),
-    )
+    // Its letters no farther apart than they are wide: the room goes to the name.
+    com.xlollx.songport.ui.FittedLine(name, style.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(0f, androidx.compose.ui.unit.TextUnitType.Sp)), minSize = androidx.compose.ui.unit.TextUnit(8f, androidx.compose.ui.unit.TextUnitType.Sp))
 }
 
 /** A playlist in the saved instance state: its service, its id and its name. */

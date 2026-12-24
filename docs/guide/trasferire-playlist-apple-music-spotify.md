@@ -1,6 +1,6 @@
 ---
 title: Trasferire le playlist di Apple Music su Spotify
-description: Sposta le playlist e la libreria di Apple Music su Spotify, oppure mantienile sincronizzate, con un'app Android gratuita e open source. Non servono Mac né iPhone.
+description: "Porta playlist e libreria di Apple Music su Spotify, o tienile sincronizzate, da un telefono Android. Gratis e open source, senza Mac né iPhone."
 lang: it
 i18n: apple-spotify
 faq: transfer
@@ -16,7 +16,9 @@ quindi questo trasferimento funziona solo dal telefono: Trackhop Desktop e Docke
 ## Cosa ti serve
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) su Android 8.0 o versioni successive.
-- Un abbonamento ad Apple Music e un account Spotify (gratuito o Premium).
+- Un abbonamento ad Apple Music e un account Spotify. Quello gratuito basta nell'app Android: da GitHub o
+  F-Droid così com'è, da Google Play o AppGallery aggiungendo [Trackhop Bridge](google-play-version), gratuito.
+  Altrimenti serve una tua chiave Spotify, che Spotify dà solo agli account Premium.
 
 ## Passo dopo passo
 

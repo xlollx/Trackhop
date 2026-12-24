@@ -16,7 +16,11 @@ abierto, no requiere una cuenta de Trackhop ni limita el número de canciones.
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) en Android 8.0 o posterior (también en
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
-- Una suscripción a Apple Music y una cuenta de Spotify (gratuita o Premium).
+- Una suscripción a Apple Music y una cuenta de Spotify.
+  Una cuenta gratuita de Spotify basta en la app de Android: la de GitHub o F-Droid tal cual, la de Google
+  Play o AppGallery añadiendo [Trackhop Bridge](google-play-version), que es gratis. Si no, necesitas tu
+  propia clave de Spotify, que Spotify solo da a cuentas Premium. Con tu propia clave, Spotify
+  solo muestra a Trackhop las playlists que has creado o en las que colaboras.
 
 ## Paso a paso
 
@@ -31,7 +35,8 @@ abierto, no requiere una cuenta de Trackhop ni limita el número de canciones.
 ## Conviene saber
 
 - Las canciones se emparejan por el código ISRC de la grabación cuando Apple Music lo tiene y, después, por título,
-  artista y duración: no se añade nada a ciegas, y lo que no se encuentra se queda en la revisión con sugerencias.
+  artista y duración. Una coincidencia dudosa también puede añadirse: después aparece
+  en la revisión, junto a lo que no se ha encontrado, con sugerencias.
 - Al iniciar sesión con el Apple ID, una sincronización hacia Apple Music también elimina las canciones que ya no
   están en la playlist de Spotify. Con un token de desarrollador no puede hacerlo: la API de Apple permite que las
   apps añadan canciones a una playlist, pero no que las eliminen, así que la sincronización añade las canciones nuevas
@@ -39,6 +44,6 @@ abierto, no requiere una cuenta de Trackhop ni limita el número de canciones.
 - Solo se puede acceder a Apple Music desde el teléfono: [Trackhop Desktop](desktop) y [Docker](docker) no permiten
   iniciar sesión.
 
-[Primeros pasos](primeros-pasos) · [De Apple Music a Spotify](apple-music-to-spotify) · [Todas las guías](./)
+[Primeros pasos](primeros-pasos) · [De Apple Music a Spotify](pasar-apple-music-a-spotify) · [Todas las guías](./)
 
 {% include related-transfers.html %}

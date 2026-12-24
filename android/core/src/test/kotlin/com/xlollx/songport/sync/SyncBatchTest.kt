@@ -38,6 +38,120 @@ class SyncBatchTest {
         assertTrue(SyncState.batches.value.isEmpty())
     }
 
+    /**
+     * Pause on a multi sync while the one at work is at its last step: it ends without ever waiting, and the
+     * pause goes to the next one, which starts paused. It was lost, and the run went on.
+     */
+    @Test fun aPauseOfTheWholeIsNotLostBetweenTwoOfItsSyncs() {
+        val ids = listOf("u1", "d1", "d2")
+        SyncState.batchStart("p1", "g", ids)
+        try {
+            assertTrue(SyncState.startInBatch("p1", "u1"))
+            SyncState.pauseGroup("g", ids)
+            assertEquals(SyncState.Run.PAUSING, SyncState.run("u1"))
+            SyncState.finish("u1"); SyncState.batchDone("p1", "u1", SyncState.JobResult())
+            assertTrue(SyncState.startInBatch("p1", "d1"))
+            assertEquals("the next one starts paused", SyncState.Run.PAUSING, SyncState.run("d1"))
+            // Resume is of the whole too.
+            SyncState.resumeGroup("g", ids)
+            assertEquals(SyncState.Run.RUNNING, SyncState.run("d1"))
+            assertTrue(SyncState.startInBatch("p1", "d2"))
+            assertEquals(SyncState.Run.RUNNING, SyncState.run("d2"))
+            // One of its syncs resumed by itself (the header's "resume all"): the ones after it start as usual.
+            SyncState.finish("d2")
+            SyncState.pauseGroup("g", ids)
+            SyncState.resume("d1")
+            assertTrue(SyncState.startInBatch("p1", "d2"))
+            assertEquals(SyncState.Run.RUNNING, SyncState.run("d2"))
+        } finally {
+            ids.forEach { SyncState.finish(it) }; SyncState.batchEnd("p1")
+        }
+    }
+
+    /** Tapped in the moment between two of its syncs, with none at work. */
+    @Test fun aPauseBetweenTwoOfItsSyncsReachesTheNext() {
+        val ids = listOf("u1", "d1")
+        SyncState.batchStart("p2", "g", ids)
+        SyncState.batchStart("p3", "other", listOf("x1"))
+        try {
+            SyncState.pauseGroup("g", ids)
+            assertTrue(SyncState.paused.value.none { it in ids })
+            assertTrue(SyncState.startInBatch("p2", "u1"))
+            assertEquals(SyncState.Run.PAUSING, SyncState.run("u1"))
+            assertTrue(SyncState.startInBatch("p3", "x1"))
+            assertEquals("another multi sync goes on", SyncState.Run.RUNNING, SyncState.run("x1"))
+        } finally {
+            (ids + "x1").forEach { SyncState.finish(it) }; SyncState.batchEnd("p2"); SyncState.batchEnd("p3")
+        }
+    }
+
+    /** "Pause all" and "Resume all" on the notification: the turns still to come too, those of several plain syncs as well. */
+    @Test fun pauseAllReachesTheTurnsStillToCome() {
+        SyncState.batchStart("p4", null, listOf("y1", "y2"))
+        SyncState.start("z1")
+        try {
+            SyncState.pauseAll()
+            assertEquals(setOf("z1"), SyncState.paused.value)
+            assertTrue(SyncState.startInBatch("p4", "y1"))
+            assertEquals(setOf("z1", "y1"), SyncState.paused.value)
+            SyncState.resumeAll()
+            assertTrue(SyncState.paused.value.isEmpty())
+            assertTrue(SyncState.startInBatch("p4", "y2"))
+            assertTrue(SyncState.paused.value.isEmpty())
+        } finally {
+            listOf("y1", "y2", "z1").forEach { SyncState.finish(it) }; SyncState.batchEnd("p4")
+        }
+    }
+
+    /** Paused for long, its worker is stopped by the phone and started again, the same batch: the others do not start meanwhile. */
+    @Test fun aBatchStartedAgainIsStillPaused() {
+        SyncState.batchStart("p5", null, listOf("y1", "y2"))
+        try {
+            assertTrue(SyncState.startInBatch("p5", "y1"))
+            SyncState.pauseAll()
+            SyncState.batchStart("p5", null, listOf("y1", "y2"))
+            assertTrue(SyncState.startInBatch("p5", "y2"))
+            assertEquals(SyncState.Run.PAUSING, SyncState.run("y2"))
+            SyncState.resumeAll()
+            assertEquals(SyncState.Run.RUNNING, SyncState.run("y2"))
+        } finally {
+            listOf("y1", "y2").forEach { SyncState.finish(it) }; SyncState.batchEnd("p5")
+        }
+    }
+
+    /** "Stop all" on the notification: the turns still to come too, those of several plain syncs as well. */
+    @Test fun stopAllReachesTheTurnsStillToCome() {
+        SyncState.batchStart("s1", null, listOf("y1", "y2", "y3"))
+        SyncState.batchStart("s2", "g", listOf("u1", "d1"))
+        // Asked for twice: still one that will not start.
+        SyncState.batchStart("s3", null, listOf("y3"))
+        SyncState.start("z1")
+        try {
+            assertTrue(SyncState.startInBatch("s1", "y1"))
+            val stop = SyncState.stopAll()
+            assertEquals(setOf("z1", "y1"), stop.running.toSet())
+            assertEquals(setOf("z1", "y1"), SyncState.stopping.value)
+            assertEquals(listOf("d1", "u1", "y2", "y3"), stop.neverStarted.sorted())
+            for ((b, id) in listOf("s1" to "y2", "s1" to "y3", "s2" to "u1", "s2" to "d1", "s3" to "y3")) assertFalse("$id of $b", SyncState.startInBatch(b, id))
+            assertEquals(SyncState.STOPPED, SyncState.batches.value["s1"]!!.outcomes["y2"]!!.skipped)
+            assertEquals(setOf("z1", "y1"), SyncState.running.value.keys)
+            // Pressed again: nothing more.
+            assertTrue(SyncState.stopAll().neverStarted.isEmpty())
+            // What is asked for afterwards starts as usual.
+            SyncState.batchStart("s4", null, listOf("y2"))
+            assertTrue(SyncState.startInBatch("s4", "y2"))
+            assertEquals(SyncState.Run.RUNNING, SyncState.run("y2"))
+        } finally {
+            listOf("y1", "y2", "y3", "u1", "d1", "z1").forEach { SyncState.finish(it) }; (1..4).forEach { SyncState.batchEnd("s$it") }
+        }
+    }
+
+    /** One that ends as stopped before it began (the server's waiting ones) counts as skipped in its batch, not as a run that went well. */
+    @Test fun aRunThatNeverStartedCountsAsSkipped() {
+        assertEquals(SyncState.STOPPED, SyncLog.result(SyncReport("r", "j", "J", 0, 0, stopped = true)).skipped)
+        assertNull(SyncLog.result(SyncReport("r", "j", "J", 0, 0, added = 2)).skipped)
+    }
+
     @Test fun noInternetAndASkipAreNotFailures() {
         assertFalse(SyncState.JobResult(ok = false, offline = true, error = "No internet").failed)
         assertFalse(SyncState.JobResult(skipped = "already running").failed)

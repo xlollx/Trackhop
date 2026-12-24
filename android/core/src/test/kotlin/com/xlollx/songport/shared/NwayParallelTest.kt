@@ -148,4 +148,32 @@ class NwayParallelTest {
         val hub = TargetLocks.key(downs[0].source)!!
         assertFalse(TargetLocks.busyHere(listOf(hub)))
     }
+
+    /**
+     * On the phone each sync has its own scheduled work: a one-way target that starts while a main member's
+     * changes are going into the list waits for them, and copies the list whole. It used to read the list between two writes.
+     */
+    @Test fun aOneWayTargetStartedAloneWaitsForTheListBeingWritten() {
+        create { it == 0 }
+        sync().forEach { assertTrue(it.error, it.ok) }
+        add(services[0], 21)
+        val up = Nway.members(env, group).first().up!!
+        val down = Nway.members(env, group).map { it.down }.first { it.target.provider == services[3].id }
+        assertTrue("one way", down.linkedJobId == null)
+        val gate = CompletableDeferred<Unit>()
+        services[0].meet = gate; services[0].wanted = Int.MAX_VALUE
+        runBlocking {
+            val before = reading.get()
+            val writer = async(Dispatchers.IO) { SyncEngine(env).run(up) }
+            while (reading.get() == before) kotlinx.coroutines.delay(5)
+            val target = async(Dispatchers.IO) { SyncEngine(env).run(down) }
+            assertEquals("it waits", null, withTimeoutOrNull(700) { target.await() })
+            gate.complete(Unit)
+            assertTrue(writer.await().ok)
+            assertTrue(target.await().ok)
+        }
+        assertEquals("with what the member brought", (1..21).toList(), songs(services[3]))
+        val hub = TargetLocks.key(down.source)!!
+        assertFalse(TargetLocks.busyHere(listOf(hub, TargetLocks.key(down.target)!!)))
+    }
 }

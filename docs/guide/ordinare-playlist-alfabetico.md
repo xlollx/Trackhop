@@ -1,11 +1,11 @@
 ---
-title: "Ordinare una playlist in ordine alfabetico, per artista o per data di aggiunta"
-description: "Metti una playlist in ordine da A a Z per titolo o artista, dal più vecchio al più recente o al contrario, oppure mescolala. Con l'app su Spotify, YouTube Music, Apple Music e altri, o da un file di playlist nel browser. Gratis e open source."
+title: "Ordinare una playlist Spotify in ordine alfabetico"
+description: "Metti una playlist dalla A alla Z per titolo o artista, o per data, su Spotify, YouTube Music, Apple Music e altri. L'originale resta com'è."
 lang: it
 i18n: sort-alpha
 ---
 
-# Ordinare una playlist in ordine alfabetico
+# Ordinare una playlist Spotify in ordine alfabetico
 
 Una playlist conserva l'ordine in cui sono stati aggiunti i suoi brani. Per averla da A a Z per titolo,
 da A a Z per artista, dal più vecchio al più recente o al contrario, o in ordine casuale, Trackhop ha

@@ -62,8 +62,9 @@ private fun <T> readOrKeep(file: File, empty: T, onDamaged: (File?) -> Unit = {}
 /**
  * Access tokens and server credentials, one JSON file in the data folder readable by its owner only.
  * The container's volume is the boundary here, as the phone's encrypted storage is in the app.
+ * [saved]: told the id of each account saved, a new sign-in or a renewed one.
  */
-class JsonTokenVault(private val file: File) : TokenVault {
+class JsonTokenVault(private val file: File, private val saved: (String) -> Unit = {}) : TokenVault {
     private val serializer = MapSerializer(String.serializer(), Tokens.serializer())
     private val lock = Any()
     private var cache: Map<String, Tokens>? = null
@@ -78,6 +79,7 @@ class JsonTokenVault(private val file: File) : TokenVault {
 
     override fun set(providerId: String, tokens: Tokens) {
         synchronized(lock) { save(all() + (providerId to tokens)) }
+        saved(providerId)
     }
 
     override fun clear(providerId: String) {

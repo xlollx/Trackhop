@@ -1,10 +1,10 @@
 ---
-title: Sort a playlist alphabetically, by artist or by date added
-description: Put a playlist in A to Z order by song title or artist, oldest or newest first, or shuffle it. With the app on Spotify, YouTube Music, Apple Music and more, or from a playlist file in your browser. Free and open source.
+title: "Sort a Spotify playlist alphabetically, or by date"
+description: "Put a playlist in A to Z order by title or artist, oldest or newest first, on Spotify, YouTube Music, Apple Music and more. The original stays as it is."
 i18n: sort-alpha
 ---
 
-# Sort a playlist alphabetically
+# Sort a Spotify playlist alphabetically, or by date
 
 A playlist keeps the order its songs were added in. To have it A to Z by title, A to Z by artist,
 oldest or newest first, or in a random order, Trackhop does it two ways: in the app, on the service

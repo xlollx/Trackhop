@@ -19,3 +19,6 @@ project(':core').projectDir = file('../android/core')
 // YouTube Music's web client, the same the app's built-in connector uses (without its WebView).
 include ':ytm'
 project(':ytm').projectDir = file('../android/ytm')
+// A connector found at run time (see ConnectorModule): the Microsoft Store's package leaves its jar out.
+include ':yandex'
+project(':yandex').projectDir = file('../android/yandex')

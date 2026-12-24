@@ -118,6 +118,16 @@ class MopidyProvider(override val slot: String = "") : CredentialsProvider() {
         return Matcher.byArtist(track, found).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(5)
     }
 
+    /** The library's songs by the artist (`core.library.search`, field artist): by the name as written, then by its plainest word. */
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> {
+        for (name in listOfNotNull(names.firstOrNull(), names.firstOrNull()?.let { Matcher.plainWord(it) }).distinct()) {
+            read(ctx, "core.library.search", jsonObj("query" to JsonObject(mapOf("artist" to JsonArray(listOf(JsonPrimitive(name)))))))
+                .arr.flatMap { it["tracks"].arr }.mapNotNull { toTrack(it) }.filter { Matcher.isBy(names, it) }.distinctBy { it.id }
+                .takeIf { it.isNotEmpty() }?.let { return it }
+        }
+        return emptyList()
+    }
+
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
         // Playlists are files named after them, and a new one replaces a file of the same name.
         if (playlists(ctx).any { it.name.trim().equals(name.trim(), ignoreCase = true) }) throw ProviderException(ctx.text("error_server_name_taken", name))
@@ -134,14 +144,21 @@ class MopidyProvider(override val slot: String = "") : CredentialsProvider() {
         if (saved.isNullish) throw ProviderException("$displayName: playlist not saved")
     }
 
+    /** The playlist to save again with other tracks: it comes without a count, so read twice alike. */
+    private suspend fun whole(ctx: Env, playlistId: String): JsonObject {
+        var last = JsonObject(emptyMap())
+        com.xlollx.songport.sync.WholeList.twice(ctx, this) { last = playlist(ctx, playlistId); last["tracks"].arr }
+        return last
+    }
+
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         if (tracks.isEmpty()) return
-        val playlist = playlist(ctx, playlistId)
+        val playlist = whole(ctx, playlistId)
         save(ctx, playlist, playlist["tracks"].arr + tracks.map { jsonObj("__model__" to "Track", "uri" to it.id, "name" to it.title) })
     }
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
-        val playlist = playlist(ctx, playlistId)
+        val playlist = whole(ctx, playlistId)
         val listed = playlist["tracks"].arr
         // By position, and only where the playlist still holds that track there.
         val gone = tracks.mapNotNull { t -> t.itemId?.toIntOrNull()?.takeIf { listed.getOrNull(it)["uri"].str == t.id } }.toSet()

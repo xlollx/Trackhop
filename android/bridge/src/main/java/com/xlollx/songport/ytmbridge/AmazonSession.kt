@@ -37,6 +37,9 @@ object AmazonSession {
         rememberDomain(ctx, domain)
     }
 
+    /** Which sign-in this is: a sign-out and a sign-in change it ([SessionTurn]). */
+    internal val turn = SessionTurn()
+
     /**
      * The regional site the last session worked on (a host, nothing secret), kept across a sign-out
      * so the next sign-in starts there: Amazon starts on music.amazon.com and moves an account to
@@ -147,7 +150,7 @@ object AmazonSession {
      * from the values while the jar has none.
      */
     internal fun restore(ctx: Context, values: Map<String, Any?>) {
-        prefs(ctx).edit().clear().commit()
+        turn.next { prefs(ctx).edit().clear().commit() }
         AmazonClient.forgetConfig()
         AmazonBridge.forget()
         wipeCookies()
@@ -156,7 +159,7 @@ object AmazonSession {
 
     /** Forgets the session here and the Amazon cookies in the WebView. */
     fun clear(ctx: Context) {
-        prefs(ctx).edit().clear().apply()
+        turn.next { prefs(ctx).edit().clear().apply() }
         AmazonClient.forgetConfig()
         AmazonBridge.forget()
         val n = wipeCookies()

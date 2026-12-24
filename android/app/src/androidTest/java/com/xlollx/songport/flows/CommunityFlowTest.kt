@@ -242,6 +242,19 @@ class CommunityFlowTest : FlowTest() {
         assertTrue(db.calls.isEmpty())
     }
 
+    /** As many as a day takes have left: it is said before the text and the note, with the two buttons there always were. */
+    @Test fun afterFiveInADayItSaysSoBeforeAnythingIsWritten() {
+        added()
+        val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+        java.io.File(pluginStore.dir, "${Community.ID}/today").apply { parentFile!!.mkdirs() }.writeText("$today 5")
+        openReportClosed()
+        waitText(s(R.string.community_day_full))
+        assertTrue(exists(s(R.string.report_issue)) && exists(s(R.string.diag_export)))
+        assertFalse(exists(s(R.string.community_send)))
+        snapshot("community-en-10-day-full")
+        assertTrue(db.calls.isEmpty())
+    }
+
     private fun openReportClosed() {
         launch(tabIntent(MainActivity.TAB_SETTINGS))
         waitListed(s(R.string.settings_log))
@@ -364,7 +377,8 @@ class CommunityFlowTest : FlowTest() {
                 )
             }
             val stays = setOf("Il mio canto libero", "SM-S918B", "store.json.unreadable")
-            val rows = instr.context.assets.open("corpus.tsv").bufferedReader().readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+            // "{+}" cuts the made-up keys in the file (FakeKeysTest).
+            val rows = instr.context.assets.open("corpus.tsv").bufferedReader().readText().replace("{+}", "").lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
             assertEquals(74, rows.size)
             val leaks = rows.flatMap { (what, marked, line) ->
                 val out = com.xlollx.songport.community.ReportText.build(env, com.xlollx.songport.community.ReportText.Source("2.4.7", "Trackhop 2.4.7 (247)", "play", if (line.startsWith("Android")) line else "Android", { if (line.startsWith("Android")) emptyList() else listOf(line) })).text

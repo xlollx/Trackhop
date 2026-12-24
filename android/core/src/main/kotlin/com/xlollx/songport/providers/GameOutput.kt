@@ -20,6 +20,10 @@ internal object GameOutput {
     const val PREFIX = "out:"
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** A list of its own ([PREFIX], or one still to be made) is written and never read back from the game; any other is only read. */
+    fun limits(playlistId: String?): PlaylistLimits =
+        if (playlistId == null || playlistId.startsWith(PREFIX)) PlaylistLimits(readBack = Why.CHANGES_NOT_READ_BACK) else PlaylistLimits(write = Why.LIST_NOT_WRITABLE)
+
     @Serializable class Saved(val name: String, val tracks: List<Track>)
 
     /** A file for the folder. */

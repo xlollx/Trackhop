@@ -63,7 +63,7 @@ class InvisiblePluginsTest {
     private val all = listOf(
         "spotify", "spotify_bridge", "youtube", "ytm", "tidal", "ibroadcast", "deezer", "deezer_bridge", "jamendo", "audius", "liveone_web",
         "anghami_web", "qobuz_web", "gaana_web", "audiomack_web", "tunefind_web",
-    ) + official.dropWhile { it != "subsonic" } + listOf("soundcloud", "netease", "anghami", "qqmusic", "jiosaavn", "gaana", "tunefind")
+    ) + official.dropWhile { it != "subsonic" }.flatMap { if (it == "radio") listOf(it, "yandex_music") else listOf(it) } + listOf("soundcloud", "netease", "anghami", "qqmusic", "jiosaavn", "gaana", "tunefind")
 
     @Test fun everyPackageOffersTheSameServicesAsBefore() {
         assertEquals("Desktop and Docker", all, Providers.services().map { it.serviceId })
@@ -85,6 +85,17 @@ class InvisiblePluginsTest {
         assertEquals(before.jobs, after.jobs)
         assertEquals(before.settings, after.settings)
         assertFalse("nothing made for plugins", File(env.dataDir, "plugins").exists() || File(env.dataDir, "plugin-registry").exists())
+    }
+
+    /** A token that may only read gets the same "not found" as anywhere else, not a refusal that says there is something. */
+    @Test fun aReadOnlyTokenIsNotToldThatReportsExist() {
+        val token = Api.newToken(env, setOf(Scopes.READ))
+        for (path in listOf("community", "community/K7QM2XFD", "community/draft", "plugins", "plugins/org.example.home")) {
+            val other = path.replaceBefore('/', "nothing-here", "nothing-here")
+            val (none, it) = get("/api/v1/$other", "Bearer $token") to get("/api/v1/$path", "Bearer $token")
+            assertEquals(path, 404, it.statusCode())
+            assertEquals(path, none.body().replace("nothing-here", path.substringBefore('/')), it.body())
+        }
     }
 
     @Test fun nothingSaysThereArePlugins() {

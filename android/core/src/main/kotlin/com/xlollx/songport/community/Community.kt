@@ -39,6 +39,7 @@ class Community(
 ) {
     private val dir = File(store.dir, ID)
     private val history = CommunityHistory(dir, env.tokens, clock)
+    private val day = CommunityDay(File(dir, "today"), clock)
     private val status = CommunityStatus(File(dir, "status.json"), { CommunityNet() }, clock)
 
     /** Added by the person and not switched off (by them or by the signed list): only then its buttons exist. */
@@ -46,6 +47,9 @@ class Community(
 
     /** Whether reports are taken now, as the last status file says. No request: it is asked while a screen is drawn. */
     val open: Boolean get() = active && status.on()
+
+    /** Whether as many reports as a day takes left from here today ([CommunityDay]): asked before the person writes one. */
+    val dayFull: Boolean get() = day.full
 
     /** Reads the status file: with the daily refresh of the plugin list, when the plugin is added, and on opening the page while [open] is false. */
     suspend fun refreshStatus(): Boolean = active && status.refresh()
@@ -68,6 +72,8 @@ class Community(
         object Unavailable : Sent()
         /** The reports of today are all used up. */
         object Busy : Sent()
+        /** As many as a day takes left from here already ([dayFull]): nothing left. */
+        object DayFull : Sent()
         /** The database refused the text. */
         object Refused : Sent()
         /** Its key could not be written here (the storage is full): nothing left. */
@@ -81,6 +87,8 @@ class Community(
         if (!open) return Sent.Unavailable
         // Once started it goes to its end, with its code and key kept, even if the page is closed meanwhile.
         return withContext(NonCancellable) {
+            // Counted before it leaves, as its key is kept: one that may have arrived counts, whatever happens here.
+            val counted = runCatching { day.take() }.getOrElse { return@withContext Sent.NotKept } ?: return@withContext Sent.DayFull
             val key = newKey()
             val said = ReportText.noteSent(note)
             val now = clock()
@@ -90,9 +98,10 @@ class Community(
             // Before it leaves, not after: a report nobody here holds the key of could not be found nor deleted.
             if (runCatching { history.add(waiting, key); history.key(waiting.code) == key }.getOrDefault(false).not()) {
                 runCatching { history.forget(waiting.code) }
+                day.giveBack(counted)
                 return@withContext Sent.NotKept
             }
-            fun nothingThere(s: Sent): Sent { runCatching { history.forget(waiting.code) }; return s }
+            fun nothingThere(s: Sent): Sent { runCatching { history.forget(waiting.code) }; day.giveBack(counted); return s }
             val body = buildJsonObject {
                 put("report", built.text)
                 put("delete_hash", ReportText.sha256(key))
@@ -139,8 +148,10 @@ class Community(
 
     /** Deletes the report [code] from the database, then from here. Works while reports are closed and while the plugin is off. */
     suspend fun delete(code: String): Deleted = withContext(NonCancellable) {
-        val key = history.key(code) ?: return@withContext Deleted.GONE.also { history.forget(code) }
-        val waiting = history.get(code)?.takeIf { it.pending }
+        val here = history.get(code) ?: return@withContext Deleted.GONE.also { history.forget(code) }
+        // Without its key nobody can ask, and nothing says that it is gone: it stays in the list.
+        val key = history.key(code) ?: return@withContext Deleted.FAILED
+        val waiting = here.takeIf { it.pending }
         when (val r = CommunityNet().call(CommunityNet.DELETE, pair(code, key, waiting))) {
             CommunityNet.Reply.Offline -> Deleted.OFFLINE
             CommunityNet.Reply.Unavailable, CommunityNet.Reply.Unknown -> Deleted.FAILED
@@ -176,7 +187,7 @@ class Community(
         val key = history.key(code) ?: return Read(r, false)
         val body = (CommunityNet().call(CommunityNet.STATUS, pair(code, key, r)) as? CommunityNet.Reply.Answer)?.body ?: return Read(r, false)
         if (r.pending) return when (body.flag("found")) {
-            true -> arrived(r, body)?.copy(answer = readAnswer(body), checkedAt = clock())?.let { found -> withContext(NonCancellable) { history.replace(code, found) }; Read(found, true) } ?: Read(r, false)
+            true -> arrived(r, body)?.copy(answer = readAnswer(body), checkedAt = clock())?.let { found -> if (withContext(NonCancellable) { runCatching { history.replace(code, found) }.isSuccess }) Read(found, true) else null } ?: Read(r, false)
             false -> history.update(code) { it.copy(gone = !late(it), checkedAt = clock()) }?.let { Read(it, true) }
             null -> Read(r, false)
         }

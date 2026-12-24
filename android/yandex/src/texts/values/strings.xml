@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_note_yandex">Read only, as a source: your playlists, the ones you saved and your liked songs. Unofficial: Yandex has no public interface for other apps. It works only with a token of your own, and only where Yandex Music does: Russia, Belarus and Kazakhstan.</string>
+    <string name="experimental_note_yandex">Experimental connector: Yandex does not document the interface it uses, and it has not been tried on a real account yet. It only reads, so nothing on Yandex can change. Try it on a small playlist first and report what happens.</string>
+    <string name="login_yandex_token">Yandex Music token</string>
+    <string name="login_hint_yandex">Paste a Yandex Music token you already have. Trackhop has no way to get one for you. A token opens your account, so never share it; it stays on this device or server and goes only to api.music.yandex.net. The tokens in use today belong to Yandex\'s own app, and Yandex could object: a second account is safer. Trackhop only reads.</string>
+    <string name="yandex_not_a_token">This is not a token. Paste the token alone, not a web address.</string>
+    <string name="yandex_token_refused">Yandex Music did not accept the token: it is wrong or has expired. Paste a new one.</string>
+    <string name="yandex_country">Yandex Music does not answer from this country. It works only in Russia, Belarus and Kazakhstan.</string>
+    <string name="yandex_playlist_gone">This playlist is no longer available on Yandex Music.</string>
+    <string name="yandex_check">Yandex wants to check that you are not a robot. Open music.yandex.ru in the browser, pass the check and try again.</string>
+    <string name="yandex_unexpected">Yandex Music gave an answer Trackhop does not understand. Nothing was changed.</string>
+    <string name="yandex_incomplete">Yandex Music gave only %1$d of %2$d songs, so the list was not used. Try again later.</string>
+    <string name="yandex_too_long">This list has %1$d songs: more than the %2$d Trackhop reads from Yandex Music.</string>
+    <string name="yandex_busy">Yandex Music asks to slow down: try again in a few minutes</string>
+    <!-- What's new of the app's 2.5 (WhatsNew, ownWhatsNew). -->
+    <string name="whats_new_25_yandex_title">Yandex Music (experimental)</string>
+    <string name="whats_new_25_yandex_body">As a source only: your playlists and liked songs, read and never changed. Unofficial, with a token of your own. We have not been able to try it on a real account: please tell us how it goes.</string>
+</resources>

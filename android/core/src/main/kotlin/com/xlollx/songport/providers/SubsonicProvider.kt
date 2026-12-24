@@ -49,6 +49,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     override val beta = false
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsAlbums = true
     override val supportsArtists = true
     override val matchesByMbid = true
@@ -313,8 +314,34 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         // Gonic and Ampache match the query against the title alone ("metallica battery" finds nothing):
         // then the title, as written and bare, while nothing close is found, with the artist's songs first.
         val first = songs(q, 5)
-        val found = Matcher.searchByTitles(track, Matcher.titleTerms(track.title).filterNot { it.equals(q, ignoreCase = true) }, first) { songs(it, 20) }
+        var full: String? = null
+        var found = Matcher.searchByTitles(track, Matcher.titleTerms(track.title).filterNot { it.equals(q, ignoreCase = true) }, first) { term -> songs(term, TITLES).also { if (it.size >= TITLES) full = term } }
+        // As many as asked for and none of them close: a title many songs have ("Everybody", #220). More of them, once.
+        // Gonic does not list an artist who is only on compilations, so [artistSongs] does not find that song. Navidrome was asked by artist too.
+        full?.takeIf { creds(ctx).extra[TYPE] != NAVIDROME && Matcher.bestScored(track, found, Matcher.REVIEW_THRESHOLD, Matcher.SERVER_POLICY) == null }
+            ?.let { found = (found + songs(it, ARTIST_SONGS)).distinctBy { t -> t.id } }
         return if (found.size == first.size) first else Matcher.byArtist(track, found).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(5)
+    }
+
+    /**
+     * One `search3` by the artist's name: Navidrome and the others that search a song's artist too answer
+     * with the songs. Where only titles are searched (Gonic, Ampache), the artist it lists is opened
+     * (`getArtist`), then the albums, [ARTIST_ALBUMS] at most (`getAlbum`, one call each). Gonic counts the
+     * compilations among them: only the artist's songs are kept.
+     */
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> {
+        val name = names.firstOrNull() ?: return emptyList()
+        suspend fun ask(query: String, songs: Int) = call(ctx, "search3", listOf("query" to query, "songCount" to "$songs", "albumCount" to "0", "artistCount" to "50"))["searchResult3"]
+        fun ids(r: JsonElement?) = r["artist"].arr.filter { Matcher.isBy(names, Track(id = "", title = "", artists = listOfNotNull(it["name"].str))) }.mapNotNull { it["id"].str }
+        val first = ask(name, ARTIST_SONGS)
+        val songs = first["song"].arr.mapNotNull { toTrack(it) }.filter { Matcher.isBy(names, it) }
+        // A song whose title does not hold the name was found by its artist: this server searches artists.
+        val folded = Matcher.normalizeArtist(name)
+        if (songs.any { folded !in Matcher.normalizeTitle(it.title) }) return songs
+        val word = Matcher.plainWord(name)
+        val artists = ids(first).ifEmpty { if (word == null || word.equals(name, ignoreCase = true)) emptyList() else ids(ask(word, 0)) }
+        val albums = artists.flatMap { call(ctx, "getArtist", listOf("id" to it))["artist"]["album"].arr }.mapNotNull { it["id"].str }.distinct().take(ARTIST_ALBUMS)
+        return (songs + albums.flatMap { a -> call(ctx, "getAlbum", listOf("id" to a))["album"]["song"].arr.mapNotNull { toTrack(it) }.filter { Matcher.isBy(names, it) } }).distinctBy { it.id }
     }
 
     /** OpenSubsonic: an empty query lists every song, a page at a time. */
@@ -764,6 +791,11 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
 
     companion object {
         const val SERVICE = "subsonic"
+        /** An artist's songs one search asks for, and the albums opened on a server that searches titles only. */
+        private const val ARTIST_SONGS = 500
+        private const val ARTIST_ALBUMS = 30
+        /** The songs one search by title alone asks for. */
+        private const val TITLES = 20
         /** OpenSubsonic's extension of the servers that read a call's parameters from a form. */
         internal const val FORM_EXTENSION = "formPost"
         /** The answers of a server that read nothing of a form, or takes fewer songs at once. */

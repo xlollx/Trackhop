@@ -8,7 +8,9 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.PlaylistLimits
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.Why
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.shared.SharedGroup
@@ -59,13 +61,15 @@ class MultiSyncWebTest {
     private val auth = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
 
     /** A music service in memory: its catalogue, its playlists, and the order its playlists were written in. */
-    private class Fake(override val serviceId: String, private val log: MutableList<String>) : MusicProvider {
+    private class Fake(override val serviceId: String, private val log: MutableList<String>, override var canRemoveTracks: Boolean = true) : MusicProvider {
+        /** Someone else's playlists that the user follows. */
+        val followed = HashSet<String>()
         val catalogue = ArrayList<Track>()
         val lists = LinkedHashMap<String, MutableList<Track>>()
         override val displayName = serviceId.uppercase()
         override val brandColor = 0xFF888888
         override val noteName = ""
-        override val requiresAuth = false
+        override val requiresAuth get() = followed.isNotEmpty()
         override val searchParallelism = 1
         override fun isConfigured(ctx: Env) = true
         override fun isConnected(ctx: Env) = true
@@ -73,18 +77,23 @@ class MultiSyncWebTest {
         override fun startAuth(ctx: Env) {}
         override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
         override fun disconnect(ctx: Env) {}
-        override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, id, t.size) } }
+        override suspend fun playlists(ctx: Env) = synchronized(lists) { lists.map { (id, t) -> Playlist(id, id, t.size, ownedByMe = id !in followed) } }
         override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(playlistId, playlistId)
         /** A playlist listed only once its latch is open: a slow service. */
         val gate = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
+        /** The playlists somebody is reading, held by their latch. */
+        val held: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
-            gate[playlistId]?.await(20, java.util.concurrent.TimeUnit.SECONDS)
+            gate[playlistId]?.let { held += playlistId; it.await(20, java.util.concurrent.TimeUnit.SECONDS) }
             return synchronized(lists) { lists[playlistId]?.toList() } ?: throw IllegalStateException("no playlist $playlistId")
         }
         override suspend fun search(ctx: Env, track: Track): List<Track> = catalogue.filter { Matcher.normalizeTitle(it.title) == Matcher.normalizeTitle(track.title) }
         override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist { synchronized(lists) { lists[name] = ArrayList() }; return Playlist(name, name, 0) }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists.getOrPut(playlistId) { ArrayList() } += tracks }; synchronized(log) { log += "$serviceId+${tracks.size}" } }
         override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists[playlistId]?.removeAll { t -> tracks.any { it.id == t.id } } }; synchronized(log) { log += "$serviceId-${tracks.size}" } }
+        /** Lists it can't read back as the user changed them (likes it doesn't count). */
+        val uncounted = HashSet<String>()
+        override fun limits(ctx: Env, playlistId: String?) = if (playlistId in uncounted) PlaylistLimits(readBack = Why.LIKES_NOT_COUNTED) else PlaylistLimits.NONE
         fun song(n: Int) = catalogue.first { it.title == "Song $n" }
         fun titles(id: String) = synchronized(lists) { lists[id].orEmpty().map { it.title.removePrefix("Song ").toInt() }.sorted() }
     }
@@ -104,7 +113,7 @@ class MultiSyncWebTest {
         fc.lists["cmix"] = mutableListOf(fc.song(11))
         fd.lists["dmix"] = ArrayList()
         Providers.testDoubles = listOf(fa, fb, fc, fd, fs)
-        env = ServerEnv(tmp.newFolder("data"), Strings(emptyMap()), "http://127.0.0.1")
+        env = ServerEnv(tmp.newFolder("data"), Strings.english, "http://127.0.0.1")
         runner = Runner(env)
         server = Web(env, runner, Auth(env), "sekret", "test").start(0)
         base = "http://127.0.0.1:${server.address.port}"
@@ -114,6 +123,8 @@ class MultiSyncWebTest {
     @After fun stop() {
         server.stop(0)
         runner.stop()
+        // What it runs is in SyncState, which the next test reads too.
+        kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(10_000) { runner.ended() } }
         Providers.testDoubles = emptyList()
         Features.v2 = Features.START
     }
@@ -166,9 +177,9 @@ class MultiSyncWebTest {
         // A new playlist on fb, named after the multi sync, made when it was created.
         assertTrue(fb.lists.containsKey("Mix"))
         // The same group the engine's own editor makes from the same draft (NwayEdit.create, as the app saves one).
-        val other = ServerEnv(tmp.newFolder("other"), Strings(emptyMap()), "http://127.0.0.1")
+        val other = ServerEnv(tmp.newFolder("other"), Strings.english, "http://127.0.0.1")
         val draft = NwayEdit.Draft("Mix", NwayEdit.Item("fa", "mix", "mix"), listOf(
-            NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY)))
+            NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT, asked = true), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY)))
         val twin = NwayEdit.create(other, draft, { Timing.apply(it, 1440, "09:00", emptyList()) })
         assertEquals(shape(other.store.data.jobs, twin.id), shape(env.store.data.jobs, g.id))
         assertEquals(5, env.store.data.jobs.size)
@@ -189,9 +200,9 @@ class MultiSyncWebTest {
         val g = group()
         assertEquals(g.id, o["id"]!!.jsonPrimitive.content)
         assertEquals(listOf("exact", "two_way"), o["targets"]!!.jsonArray.map { it.jsonObject["way"]!!.jsonPrimitive.content })
-        val other = ServerEnv(tmp.newFolder("other"), Strings(emptyMap()), "http://127.0.0.1")
+        val other = ServerEnv(tmp.newFolder("other"), Strings.english, "http://127.0.0.1")
         val twin = NwayEdit.create(other, NwayEdit.Draft("Mix", NwayEdit.Item("fa", "mix", "mix"), listOf(
-            NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))), { Timing.apply(it, 1440, "09:00", emptyList()) })
+            NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT, asked = true), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))), { Timing.apply(it, 1440, "09:00", emptyList()) })
         assertEquals(shape(other.store.data.jobs, twin.id), shape(env.store.data.jobs, g.id))
         // Not run by the call unless asked.
         assertTrue(env.store.data.reports.isEmpty())
@@ -204,6 +215,91 @@ class MultiSyncWebTest {
         assertEquals(404, api("GET", "multi/0123456789abcdef").statusCode())
     }
 
+    /** The reason as the pages and the API say it, of the service fe. */
+    private fun reason(why: String) = com.xlollx.songport.providers.Why.valueOf(why.uppercase()).text(env, "FE")
+
+    /** 2.5.0: only playlists that can be kept equal are (NwayEdit, the app's rule too): refused with the reason, before anything is made. */
+    @Test fun whatAPlaylistCannotDoIsRefusedWithTheReason() {
+        val adds = Fake("fe", writes, canRemoveTracks = false)
+        adds.catalogue += fa.catalogue; adds.lists["emix"] = ArrayList()
+        fd.lists["theirs"] = mutableListOf(fd.song(3)); fd.followed += "theirs"
+        Providers.testDoubles = listOf(fa, fb, fc, fd, fs, adds)
+        fun multi(source: String, vararg targets: String) = api("POST", "multi", """{"name": "New", "source": $source, "targets": [${targets.joinToString()}]}""")
+        val mix = """{"service": "fa", "playlist": "mix"}"""; val theirs = """{"service": "fd", "playlist": "theirs"}"""
+        fun refused(res: HttpResponse<String>, why: String) { assertEquals(res.body(), 400, res.statusCode()); assertTrue(res.body(), res.body().contains(reason(why))) }
+        refused(multi(mix, """{"service": "fe", "way": "two_way"}"""), "cannot_remove")
+        assertFalse("nothing made for a multi sync that is not", adds.lists.containsKey("New"))
+        refused(multi("""{"service": "fe", "playlist": "emix"}""", """{"service": "fb", "way": "two_way"}"""), "cannot_remove")
+        refused(multi(theirs, """{"service": "fb", "way": "two_way"}"""), "not_yours")
+        assertTrue(env.store.data.groups.isEmpty() && !fb.lists.containsKey("New"))
+        // What works today goes on: a target that only receives, a copy from someone else's playlist, an exact copy that cannot remove.
+        assertEquals(201, multi(mix, """{"service": "fe"}""", """{"service": "fc", "playlist": "cmix", "way": "two_way"}""").statusCode())
+        assertEquals(201, multi(theirs, """{"service": "fb"}""").statusCode())
+        assertEquals(201, multi(mix, """{"service": "fe", "playlist": "emix", "way": "exact"}""").statusCode())
+        // The ways changed later, from the API, the page and the sync itself.
+        val g = env.store.data.groups.first()
+        val e = Nway.members(env.store.data.jobs, g.id).first { it.playlist.provider == "fe" }.down.id
+        val before = env.store.data
+        refused(api("PATCH", "multi/${g.id}/targets/$e", """{"way": "two_way"}"""), "cannot_remove")
+        refused(api("PATCH", "multi/${g.id}/targets/$e", """{"source": true}"""), "cannot_remove")
+        refused(api("PATCH", "syncs/$e", """{"twoWay": true}"""), "cannot_remove")
+        assertTrue(post("/multi/${g.id}/way", "member=${enc(e)}&way=two_way").location().contains("err=FE: " + reason("cannot_remove")))
+        assertTrue(post("/multi/${g.id}/add", "service=fe&playlist=emix&way=two_way").location().contains("err=FE: " + reason("cannot_remove")))
+        assertEquals(before.jobs, env.store.data.jobs)
+        // Every playlist main: the ones that can, and the one that cannot is named with the reason.
+        val all = post("/multi/${g.id}/allmain", "").location()
+        assertTrue(all, all.contains("ok=Saved: Update each other. FE: " + reason("cannot_remove")))
+        // The forms offer only what a playlist can do.
+        val page = get("/multi/${g.id}").body()
+        val row = page.substringAfter("id=\"target-$e\"").substringBefore("class=\"nway-row\"")
+        fun off(text: String, way: String) = Regex("value=\"$way\" disabled").containsMatchIn(text)
+        assertTrue(row, !off(row, "keep") && off(row, "two_way") && row.contains(Html.h(reason("cannot_remove"))))
+        assertTrue(get("/multi/${g.id}/add?service=fe").body().let { !off(it, "keep") && off(it, "two_way") })
+        assertFalse("said beside its question only, as nothing is wrong", page.contains("<p class=\"warn\">"))
+        // "Add a playlist": it receives, and why it is not among those that can be equal.
+        assertTrue(get("/multi/${g.id}/add").body().let { it.contains("Only receive") && it.contains(Html.h(reason("cannot_remove"))) })
+    }
+
+    /** "Copy from one" can start from what is only read, a friend's playlist; it can't then be one of the equals, and the page says so before saving. */
+    @Test fun aFriendsPlaylistStartsACopyAndIsNeverOneOfTheEquals() {
+        fd.lists["theirs"] = mutableListOf(fd.song(3), fd.song(4)); fd.followed += "theirs"
+        assertTrue(get("/multi/new?src=fd").body().contains("value=\"theirs\""))
+        assertFalse("nothing is written to it", get("/multi/new?kind=equal").body().contains("value=\"theirs\""))
+        val made = post("/multi", "src=fd&srcPlaylist=theirs&target=fb&pl.fb=&way.fb=keep&every=1440&at=09%3A00")
+        assertTrue(made.location(), made.location().contains("?ok="))
+        val g = env.store.data.groups.single(); waitRun(g.id)
+        assertEquals(listOf(3, 4), fb.titles("theirs"))
+        assertTrue(get("/multi/${g.id}/choice?to=equal").location().contains(reason("not_yours")))
+        assertTrue(post("/multi/${g.id}/choice", "to=equal").location().contains("err="))
+        // Started from another instead: it can't receive, so it leaves the sync, and that is said.
+        val b = Nway.members(env.store.data.jobs, g.id).first { it.playlist.provider == "fb" }.down.id
+        assertFalse(get("/multi/${g.id}/start").body().contains("then receives"))
+        post("/multi/${g.id}/add", "service=fc&playlist=cmix&way=keep")
+        assertTrue(get("/multi/${g.id}/start?member=${enc(b)}").body().contains(env.text("nway_change_removed")))
+        assertTrue(post("/multi/${g.id}/start", "member=${enc(b)}").location().contains("?ok="))
+        assertEquals(listOf("fb", "fc"), Nway.members(env.store.data.jobs, g.id).map { it.playlist.provider }.sorted())
+    }
+
+    /** A multi sync saved by 2.4.6 with a playlist the rule would refuse: the same after the update, and said on its page. */
+    @Test fun aMultiSyncSavedBeforeTheRuleStaysAsItIs() {
+        // As 2.4.6 took it: nobody asked then.
+        val adds = Fake("fe", writes)
+        adds.catalogue += fa.catalogue; adds.lists["emix"] = mutableListOf(fa.song(5))
+        Providers.testDoubles = listOf(fa, fb, fc, fd, fs, adds)
+        val g = createFromForm()
+        env.store.update { Nway.withMember(it, g, PlaylistRef("fe", "emix", "emix"), main = true, downId = "e-down", upId = "e-up") }
+        adds.canRemoveTracks = false
+        val page = get("/multi/${g.id}").body()
+        assertTrue(page, page.contains("FE: " + Html.h(reason("cannot_remove"))))
+        // Its name, another target's way, its own way saved as it is: nothing is refused.
+        val fb = members().first { it.playlist.provider == "fb" }.down.id
+        assertEquals(200, api("PATCH", "multi/${g.id}/targets/$fb", """{"way": "keep"}""").statusCode())
+        assertEquals(200, api("PATCH", "multi/${g.id}/targets/e-down", """{"way": "two_way"}""").statusCode())
+        assertFalse(post("/multi/${g.id}/schedule", "name=Other&every=360&at=07%3A00").location().contains("err="))
+        assertEquals(NwayEdit.Mode.TWO_WAY, NwayEdit.modeOf(members().first { it.down.id == "e-down" }))
+        assertEquals("e-up", env.store.job("e-down")!!.linkedJobId)
+    }
+
     @Test fun theHomePageShowsOneCardWithTheTargetsFiguresOnly() {
         env.store.upsertJob(SyncJob("classic", "Classic", PlaylistRef("fa", "mix", "mix"), PlaylistRef("fd", "dmix", "dmix")))
         val g = createFromForm()
@@ -214,26 +310,27 @@ class MultiSyncWebTest {
         assertTrue(home.contains("id=\"sync-classic\""))
         assertTrue(home, home.contains("2 syncs"))
         assertTrue(home.contains("Mix</b> <span class=\"muted\">· multi sync</span>"))
-        assertTrue(home, home.contains("FA: mix → FB, FC"))
+        assertTrue(home, home.contains("2 equal playlists, 1 that receives") && home.contains("⇄") && home.contains("→"))
         // Added on the playlists only: fb got 11, fc 10, fa fc's one song back = 22; the 11 into the group's own list are not counted.
-        assertTrue(home, home.contains(">+22 added<") && home.contains(">−0 removed<") && home.contains(">0 not found<") && home.contains(">11 in source<"))
+        assertTrue(home, home.contains(">+22 added<") && home.contains(">−0 removed<") && home.contains(">0 not found<") && home.contains(">11 songs<"))
         assertTrue(home.contains("href=\"/multi/${g.id}/added\"") && home.contains("action=\"/multi/${g.id}/run\"") && home.contains(">Sync now<") && home.contains(">Open<"))
         // A member's own page leads to the group's.
         assertEquals("/multi/${g.id}", get("/syncs/${members()[1].down.id}").location())
     }
 
-    @Test fun theGroupPageListsTheTargetsAndTheirWaysAndChangesThem() {
+    @Test fun theGroupPageSaysWhatHappensToEachPlaylistAndChangesIt() {
         val g = createFromForm()
         val page = get("/multi/${g.id}").body()
-        assertTrue(page, page.contains("Source · 11 songs"))
-        assertTrue(page.contains("Exact copy") && page.contains("Two-way") && page.contains("Always the same as the source: extra songs here are removed."))
-        assertTrue(page.contains("FB</b>: Mix") && page.contains("FC</b>: cmix") && page.contains("· 11 songs"))
-        assertTrue(page.contains(">+ Add a target<") && page.contains(">Make it the source<") && page.contains(">Remove target<"))
+        assertTrue(page, page.contains("<h3>Update each other <span class=\"badge\">2</span> <span class=\"muted\">· 11 songs</span></h3>") && page.contains("<h3>Only receive"))
+        assertTrue(page, page.contains("<b>Mix</b><br>\n<span class=\"muted\">FB · exact copy · 11 songs") && page.contains("<b>cmix</b>"))
+        assertTrue(page.contains("If you change something in this playlist?") && page.contains("It reaches all the others") && page.contains("It stays only here") && page.contains("It goes back like the others"))
+        assertTrue(page.contains(">+ Add a playlist<") && page.contains(">Change playlist<") && page.contains(">Remove from this sync<"))
+        assertFalse("no word of the classic sync", Regex("(?i)\\b(source|targets?)\\b").containsMatchIn(page.substringAfter("<main").substringBefore("</main>").replace(Regex("<[^>]*>"), "")))
         assertTrue(page.contains("action=\"/multi/${g.id}/schedule\""))
         val fbDown = members().first { it.playlist.provider == "fb" }.down.id
         // fb from an exact copy to keeping its additions.
         val way = post("/multi/${g.id}/way", "member=${enc(fbDown)}&way=keep")
-        assertEquals("/multi/${g.id}?ok=Saved: Keep my additions.", way.location())
+        assertEquals("/multi/${g.id}?ok=Saved: keeps your additions.", way.location())
         assertEquals(NwayEdit.Mode.KEEP, NwayEdit.modeOf(members().first { it.down.id == fbDown }))
         // The same through the API, back to an exact copy.
         assertEquals(200, api("PATCH", "multi/${g.id}/targets/$fbDown", """{"way": "exact"}""").statusCode())
@@ -244,10 +341,163 @@ class MultiSyncWebTest {
         assertTrue(Nway.jobsOf(env.store.data, g.id).all { Timing.interval(it) == 360 && !it.enabled })
     }
 
-    @Test fun allMainMakesEveryTargetTwoWay() {
+    private fun ways() = members().associate { it.playlist.provider to if (it.main) "gives" else if (it.keepMine) "keep" else "exact" }
+
+    @Test fun theChoiceAtTheTopSaysWhatItBringsBeforeItIsSaved() {
         val g = createFromForm()
         val page = get("/multi/${g.id}").body()
-        assertTrue(page, page.contains("action=\"/multi/${g.id}/allmain\"") && page.contains("nway_all_main_desc"))
+        assertTrue(page, page.contains("Keep them equal</b>") && page.contains("href=\"/multi/${g.id}/choice?to=one\""))
+        // To "Copy from one": said first, and nothing is changed by looking.
+        val before = env.store.data.jobs
+        val ask = get("/multi/${g.id}/choice?to=one").body()
+        assertTrue(ask, ask.contains("updates all the others → keeps your additions") && ask.contains("no longer reaches the others") && ask.contains(">Save<"))
+        assertEquals(before, env.store.data.jobs)
+        assertEquals("/multi/${g.id}?ok=Saved.", post("/multi/${g.id}/choice", "to=one").location())
+        // The exact copy goes on as it was.
+        assertEquals(mapOf("fa" to "gives", "fb" to "exact", "fc" to "keep"), ways())
+        assertTrue(get("/multi/${g.id}").body().let { it.contains("<h3>Starts here") && it.contains("<h3>Receive") && it.contains("From FA to 2 playlists") })
+        // Where it starts: one of its own, trading places with the old one (the app's "Already in this sync").
+        val start = get("/multi/${g.id}/start").body()
+        assertTrue(start, start.contains("Already in this sync") && start.contains("<b>cmix</b>") && start.contains("FA then receives, and keeps your additions."))
+        val fc = members().first { it.playlist.provider == "fc" }.down.id
+        assertTrue(get("/multi/${g.id}/start?member=${enc(fc)}").body().contains("The sync starts here"))
+        post("/multi/${g.id}/start", "member=${enc(fc)}")
+        assertEquals(mapOf("fc" to "gives", "fb" to "exact", "fa" to "keep"), ways())
+        // Back to "Keep them equal", all of them: their songs are merged, and that is said.
+        assertTrue(get("/multi/${g.id}/choice?to=equal").body().contains("a song you removed in the past can come back"))
+        post("/multi/${g.id}/choice", "to=equal")
+        assertEquals(setOf("gives"), ways().values.toSet())
+        assertTrue(get("/").body().contains("3 playlists always equal"))
+    }
+
+    /** Likes a service doesn't count are offered apart, to receive only, with the rule's reason, and never made equal. */
+    @Test fun likesNotCountedAreNotOfferedAmongTheEquals() {
+        val g = createFromForm()
+        fd.lists["likes"] = ArrayList(); fd.uncounted += "likes"
+        val why = "these Liked songs can give or receive, not be kept equal"
+        val page = get("/multi/${g.id}/add?service=fd").body()
+        assertTrue(page, page.substringAfter("<optgroup label=\"Only receive\">").substringBefore("</optgroup>").contains("value=\"likes\""))
+        assertFalse(page, page.substringBefore("<optgroup").contains("value=\"likes\"")); assertTrue(page, page.contains(why))
+        val refused = post("/multi/${g.id}/add", "service=fd&playlist=likes&way=two_way").location()
+        assertTrue(refused, refused.contains("err=") && java.net.URLDecoder.decode(refused, "UTF-8").contains(why))
+        assertEquals(3, members().size)
+        assertTrue(post("/multi/${g.id}/add", "service=fd&playlist=likes&way=keep").location().contains("ok="))
+    }
+
+    /** An exact copy of a playlist that exists is asked first on every way to it, as in the app; a new one loses nothing. */
+    @Test fun anExactCopyOfAPlaylistWithSongsIsAskedFirst() {
+        fb.lists["bmix"] = (1..5).map { fb.song(it) }.toMutableList(); fd.lists["dmix"] = mutableListOf(fd.song(3)); fd.lists["other"] = mutableListOf(fd.song(4))
+        val lost = "the songs that are only in this playlist are removed from it"
+        fun asked(res: HttpResponse<String>) { assertEquals(res.body(), 200, res.statusCode()); assertTrue(res.body(), res.body().contains(lost) && res.body().contains("name=\"exactOk\" value=\"yes\"") && res.body().contains("class=\"danger\"")) }
+        // Made with one: nothing exists before the answer, and the form comes back whole.
+        val form = "src=fa&srcPlaylist=mix&name=Mix&target=fb&pl.fb=bmix&way.fb=exact&target=fc&pl.fc=cmix&way.fc=keep&every=1440&at=09%3A00"
+        val ask = post("/multi", form); asked(ask)
+        assertTrue(env.store.data.groups.isEmpty() && env.store.data.jobs.isEmpty())
+        for (field in listOf("name=\"target\" value=\"fb\"", "name=\"target\" value=\"fc\"", "name=\"pl.fc\" value=\"cmix\"", "name=\"way.fb\" value=\"exact\"", "name=\"at\" value=\"09:00\"")) assertTrue(field, ask.body().contains(field))
+        assertEquals(303, post("/multi", "$form&exactOk=yes").statusCode())
+        val g = group(); waitRun(g.id)
+        assertEquals(mapOf("fa" to "gives", "fb" to "exact", "fc" to "keep"), ways())
+        // One more, and another playlist in the place of one that is exact.
+        asked(post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact")); assertEquals(3, members().size)
+        assertTrue(post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact&exactOk=yes").location().contains("ok="))
+        val fdDown = members().first { it.playlist.provider == "fd" }.down.id
+        asked(post("/multi/${g.id}/change", "member=${enc(fdDown)}&service=fd&playlist=other"))
+        assertTrue(members().any { it.playlist.playlistId == "dmix" })
+        assertTrue(post("/multi/${g.id}/change", "member=${enc(fdDown)}&service=fd&playlist=other&exactOk=yes").location().contains("ok="))
+        assertTrue(members().any { it.playlist.playlistId == "other" })
+        // Asked and agreed each time: none of them waits for anything more.
+        assertTrue(members().none { it.down.unconfirmedExact })
+        // One that keeps the user's additions is not asked, nor a new one, which has nothing to lose.
+        assertEquals(303, post("/multi/${g.id}/remove", "member=${enc(members().first { it.playlist.provider == "fd" }.down.id)}").statusCode())
+        assertEquals(303, post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=keep").statusCode())
+        assertEquals(303, post("/multi/${g.id}/remove", "member=${enc(members().first { it.playlist.provider == "fd" }.down.id)}").statusCode())
+        assertEquals(303, post("/multi/${g.id}/add", "service=fd&playlist=&way=exact").statusCode())
+        assertFalse(get("/multi/${g.id}").body().contains("To confirm"))
+    }
+
+    /** A form that comes without the page's question was not asked: the copy is taken, and its own songs wait, seen on the card, until a yes. */
+    @Test fun anExactCopyThePageDidNotAskAboutWaitsAndTheCardSaysIt() {
+        assertEquals(303, post("/multi", "src=fa&srcPlaylist=mix&name=Mix&target=fc&pl.fc=cmix&way.fc=keep&target=fd&pl.fd=dmix&way.fd=keep&every=1440&at=09%3A00").statusCode())
+        val g = group(); waitRun(g.id)
+        assertTrue("its own song", 11 in fc.titles("cmix") && 11 !in fa.titles("mix"))
+        val down = members().single { it.playlist.provider == "fc" }.down.id
+        fun unconfirmed() = api("GET", "multi/${g.id}").obj()["targets"]!!.jsonArray.map { it.jsonObject }.single { it["service"]!!.jsonPrimitive.content == "fc" }["unconfirmed"]!!.jsonPrimitive.content == "true"
+        fun way(to: String) = assertTrue(post("/multi/${g.id}/way", "member=${enc(down)}&way=$to").location().contains("ok="))
+        way("exact"); assertTrue("not asked", unconfirmed())
+        // There and back, twice: still nobody has said yes.
+        way("keep"); assertFalse(unconfirmed())
+        way("exact"); assertTrue(unconfirmed())
+        way("exact"); assertTrue(unconfirmed())
+        val to = "/syncs/$down/removals"
+        for (page in listOf(get("/").body(), get("/multi/${g.id}").body())) assertTrue(page, page.contains("<a href=\"$to\"><b>To confirm</b>") && page.contains("stay here until you say they may go"))
+        assertEquals(to, get("/multi/${g.id}/way?member=${enc(down)}&way=exact").location())
+        // A run holds them, and the card gives its reason, with the way to the songs.
+        post("/multi/${g.id}/run", ""); waitRun(g.id)
+        assertEquals((1..11).toList(), fc.titles("cmix"))
+        val card = get("/").body()
+        assertTrue(card, card.contains("To confirm") && card.contains("This playlist is now an exact copy, so they would go") && card.contains(to))
+        val list = get(to).body()
+        assertTrue(list, list.contains("Song 11") && list.contains("Remove these 1 tracks"))
+        val ids = Regex("name=\"id\" value=\"([^\"]+)\"").findAll(list).joinToString("&") { "id=" + enc(it.groupValues[1]) }
+        post(to, "$ids&confirm=on")
+        waitUntil("confirmed", { fc.titles("cmix").toString() }) { fc.titles("cmix") == (1..10).toList() && !unconfirmed() }
+        assertFalse(get("/").body().contains("To confirm"))
+        // Not asked again, but nothing is only there any more: the page that lists the songs says so calmly.
+        way("keep"); way("exact"); assertTrue(unconfirmed())
+        assertTrue(get(to).body().contains("Nothing to confirm here now."))
+        // Asked by the page, with its yes: nothing waits.
+        way("keep")
+        val ask = get("/multi/${g.id}/way?member=${enc(down)}&way=exact").body()
+        assertTrue(ask, ask.contains("name=\"exactOk\" value=\"yes\""))
+        assertTrue(post("/multi/${g.id}/way", "member=${enc(down)}&way=exact&exactOk=yes").location().contains("ok="))
+        assertFalse(unconfirmed())
+    }
+
+    @Test fun anAnswerSaysWhatItBringsAndEqualsLeftWithOneAreCopiedFromIt() {
+        val g = createFromForm()
+        val fc = members().first { it.playlist.provider == "fc" }.down.id
+        val fa = members().first { it.playlist.provider == "fa" }.down.id
+        val ask = get("/multi/${g.id}/way?member=${enc(fc)}&way=exact").body()
+        assertTrue(ask, ask.contains("updates all the others → exact copy") && ask.contains("the songs that are only in this playlist are removed from it"))
+        assertEquals("gives", ways()["fc"])
+        // Any of the equals can stop giving, the first one too.
+        post("/multi/${g.id}/way", "member=${enc(fa)}&way=keep")
+        assertEquals(mapOf("fc" to "gives", "fb" to "exact", "fa" to "keep"), ways())
+        // The last one that gives stays: without it nothing would change any more.
+        assertTrue(post("/multi/${g.id}/remove", "member=${enc(fc)}").location().contains("err="))
+        assertEquals(3, members().size)
+    }
+
+    @Test fun aPlaylistIsChangedForAnotherThatDoesTheSame() {
+        val g = createFromForm()
+        val fb = members().first { it.playlist.provider == "fb" }.down.id
+        assertTrue(get("/multi/${g.id}/change?member=${enc(fb)}").body().contains("service=fd"))
+        assertTrue(get("/multi/${g.id}/change?member=${enc(fb)}&service=fd").body().contains("<option value=\"dmix\">"))
+        // It takes the place of an exact copy: what only it has goes, so the page asks first.
+        val ask = post("/multi/${g.id}/change", "member=${enc(fb)}&service=fd&playlist=dmix").body()
+        assertTrue(ask, ask.contains("dmix") && ask.contains("name=\"exactOk\" value=\"yes\"") && "fd" !in ways())
+        assertTrue(post("/multi/${g.id}/change", "member=${enc(fb)}&service=fd&playlist=dmix&exactOk=yes").location().contains("?ok="))
+        assertEquals(mapOf("fa" to "gives", "fc" to "gives", "fd" to "exact"), ways())
+        assertEquals("dmix", members().first { it.playlist.provider == "fd" }.playlist.playlistId)
+    }
+
+    @Test fun keptEqualFromTheForm() {
+        val page = get("/multi/new?kind=equal").body()
+        assertTrue(page, page.contains("Update each other") && page.contains("songs are merged") && !page.contains("name=\"src\""))
+        // One alone is nothing to keep equal, and two new ones have nothing to give.
+        assertTrue(post("/multi", "kind=equal&target=fa&pl.fa=mix&way.fa=two_way").location().contains("At least two playlists must update each other"))
+        assertTrue(post("/multi", "kind=equal&target=fa&pl.fa=&way.fa=two_way&target=fb&pl.fb=&way.fb=two_way").location().contains("A new playlist is empty"))
+        assertTrue(env.store.data.groups.isEmpty())
+        val made = post("/multi", "kind=equal&target=fb&pl.fb=&way.fb=two_way&target=fc&pl.fc=cmix&way.fc=two_way&target=fd&pl.fd=dmix&way.fd=keep&every=1440&at=09%3A00")
+        assertTrue(made.location(), made.location().startsWith("/multi/${group().id}?ok="))
+        waitRun(group().id)
+        assertEquals("cmix", group().name)
+        assertEquals(mapOf("fc" to "gives", "fb" to "gives", "fd" to "keep"), ways())
+        assertEquals(listOf(11), fb.titles("cmix"))
+    }
+
+    @Test fun theOldFormsAllMainStillWorks() {
+        val g = createFromForm()
         val res = post("/multi/${g.id}/allmain", "")
         assertTrue(res.location(), res.location().contains("ok="))
         assertTrue(members().drop(1).all { NwayEdit.modeOf(it) == NwayEdit.Mode.TWO_WAY })
@@ -273,7 +523,8 @@ class MultiSyncWebTest {
 
     @Test fun aTargetIsAddedAndRemovedWithAConfirmation() {
         val g = createFromForm()
-        assertTrue(get("/multi/${g.id}/add").body().contains("<option value=\"fd\">"))
+        val services = get("/multi/${g.id}/add").body()
+        assertTrue(services, services.contains("Can be kept equal") && services.contains("/add?service=fd\"") && services.contains("Can’t be used here") && services.contains("A friend’s playlist"))
         val form = get("/multi/${g.id}/add?service=fd").body()
         assertTrue(form, form.contains("New playlist: Mix") && form.contains("<option value=\"dmix\">"))
         val add = post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=keep")
@@ -326,7 +577,7 @@ class MultiSyncWebTest {
     @Test fun targetsRunSideBySideAndEverythingSaysSo() {
         val g = createFromForm()
         fd.lists["dmix"] = ArrayList(); fc.lists["alone"] = ArrayList()
-        post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact")
+        post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact&exactOk=yes")
         val down = members().associate { it.playlist.provider to it.down.id }
         val gate = java.util.concurrent.CountDownLatch(1)
         try {
@@ -349,12 +600,81 @@ class MultiSyncWebTest {
         waitRun(g.id)
     }
 
+    /** Stop on a multi sync: the targets at work stop, the ones that wait never start, nobody is told of a failure of theirs, and the next run is whole. */
+    @Test fun stopEndsTheWholeRunAndTheNextOneGoesOnAsUsual() {
+        val g = createFromForm()
+        val down = members().associate { it.playlist.provider to it.down.id }
+        env.store.update { d -> NwayEdit.scheduled(d, g.id, null, com.xlollx.songport.sync.Schedules.spec(60, null, emptyList())) }
+        synchronized(fa.lists) { fa.lists["mix"]!! += fa.song(12) }
+        val before = env.store.data.reports.map { it.id }.toSet()
+        fun fresh() = env.store.data.reports.filter { it.id !in before }
+        val gate = java.util.concurrent.CountDownLatch(1)
+        try {
+            // The first thing the run does is to read the two-way target's changes: the others wait for it.
+            fc.gate["cmix"] = gate
+            assertEquals(303, post("/multi/${g.id}/run", "").statusCode())
+            waitUntil("the first at work, held by its service") { "cmix" in fc.held }
+            assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
+            assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
+            // Its schedule fires while the stop is under way.
+            kotlinx.coroutines.runBlocking { runner.tick(System.currentTimeMillis()) }
+        } finally { gate.countDown() }
+        waitRun(g.id)
+        kotlinx.coroutines.runBlocking { runner.tick(System.currentTimeMillis()) }
+        Thread.sleep(300)
+        assertFalse("not started again by its schedule", runner.isGroupRunning(g.id))
+        assertEquals("fb was never written", (1..11).toList(), fb.titles("Mix"))
+        val never = fresh().filter { it.jobId == down["fb"] }
+        assertEquals("one line in its history", 1, never.size)
+        assertTrue(never.single().stopped && never.single().ok)
+        val run = api("GET", "syncs/${down["fb"]}/runs").obj()["runs"]!!.jsonArray.first().jsonObject
+        assertEquals("true true", run["stopped"]!!.jsonPrimitive.content + " " + run["ok"]!!.jsonPrimitive.content)
+        // By the first at work, or by its own words when the stop came between that one's end and the next one's start.
+        assertTrue("its page says the run was stopped", get("/multi/${g.id}").body().substringAfter("Last runs").contains(Strings.english.text("sync_stopped")))
+        assertTrue(env.store.data.jobs.all { it.enabled })
+        fc.gate.clear()
+        // Later, by its schedule: as usual.
+        kotlinx.coroutines.runBlocking { runner.tick(System.currentTimeMillis() + 61 * 60_000L) }
+        waitRun(g.id)
+        assertEquals((1..12).toList(), fb.titles("Mix"))
+    }
+
+    /** The API and the command line: the whole multi sync, or, asked for one sync by its id, that one only. */
+    @Test fun theApiStopsTheWholeOrOneSync() {
+        val g = createFromForm()
+        fd.lists["dmix"] = ArrayList()
+        post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact&exactOk=yes")
+        waitRun(g.id)
+        val down = members().associate { it.playlist.provider to it.down.id }
+        assertEquals("nothing runs", 409, api("POST", "multi/${g.id}/stop").statusCode())
+        assertEquals(404, api("POST", "multi/nope/stop").statusCode())
+        val gate = java.util.concurrent.CountDownLatch(1)
+        try {
+            fb.gate["Mix"] = gate; fd.gate["dmix"] = gate
+            assertEquals(202, api("POST", "multi/${g.id}/run").statusCode())
+            // Held by their services, not only started: one stopped before that ends at once, and is no longer "stopping".
+            waitUntil("two at work") { "Mix" in fb.held && "dmix" in fd.held }
+            assertEquals(200, api("POST", "syncs/${down["fb"]}/stop").statusCode())
+            assertEquals("that one only", setOf(down["fb"]), SyncState.stopping.value)
+            assertFalse(runner.groupBatch(g.id)!!.stopped)
+            val res = api("POST", "multi/${g.id}/stop")
+            assertEquals(res.body(), 200, res.statusCode())
+            // The command line, by its name: asked again while it stops, nothing more happens.
+            val before = env.store.data.reports
+            assertEquals(0, cli("multi", "stop", "Mix").first)
+            assertEquals(before, env.store.data.reports)
+            assertTrue(SyncState.stopping.value.containsAll(listOf(down["fb"], down["fd"])))
+        } finally { gate.countDown() }
+        waitRun(g.id)
+        cli("multi", "stop", "Mix").let { (code, out, err) -> assertTrue(out + err, code != 0 && "Mix is not running." in err) }
+    }
+
     /** Two multi syncs asked at once, on the same services: both end, whole. */
     @Test fun twoGroupsAtOnceBothEnd() {
         val g = createFromForm()
         fd.lists["dmix"] = ArrayList(); fb.lists["b2"] = ArrayList(); fc.lists["c2"] = ArrayList(); fa.lists["a2"] = mutableListOf(fa.song(12))
         val other = NwayEdit.create(env, NwayEdit.Draft("Other", NwayEdit.Item("fa", "a2", "a2"), listOf(
-            NwayEdit.Item("fb", "b2", "b2", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "c2", "c2", mode = NwayEdit.Mode.TWO_WAY), NwayEdit.Item("fd", "dmix", "dmix", mode = NwayEdit.Mode.KEEP))))
+            NwayEdit.Item("fb", "b2", "b2", mode = NwayEdit.Mode.EXACT, asked = true), NwayEdit.Item("fc", "c2", "c2", mode = NwayEdit.Mode.TWO_WAY), NwayEdit.Item("fd", "dmix", "dmix", mode = NwayEdit.Mode.KEEP))))
         synchronized(fa.lists) { fa.lists["mix"]!! += fa.song(12) }
         assertTrue(runner.startGroup(g))
         assertTrue(runner.startGroup(other))
@@ -405,9 +725,9 @@ class MultiSyncWebTest {
 
     @Test fun aMultiSyncHandedOverFromAPhoneIsMadeHereWholeAndGoesBack() {
         // The phone's multi sync, made by the engine as the app makes it.
-        val phone = ServerEnv(tmp.newFolder("phone"), Strings(emptyMap()), "http://127.0.0.1")
+        val phone = ServerEnv(tmp.newFolder("phone"), Strings.english, "http://127.0.0.1")
         val pg = NwayEdit.create(phone, NwayEdit.Draft("Mix", NwayEdit.Item("fa", "mix", "mix"), listOf(
-            NwayEdit.Item("fb", "bmix", "bmix", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))),
+            NwayEdit.Item("fb", "bmix", "bmix", mode = NwayEdit.Mode.EXACT, asked = true), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))),
             { Timing.apply(it, 360, "08:00", emptyList()) })
         fb.lists["bmix"] = ArrayList()
         val jobs = phone.store.data.jobs
@@ -441,11 +761,143 @@ class MultiSyncWebTest {
         assertEquals((1..11).toList(), fb.titles("bmix"))
     }
 
+    /** "Copy from one" over the API: someone else's playlist gives, nothing is ever written to it, and it is not made equal to the others. */
+    @Test fun aPlaylistThatIsNotMineGivesAndIsNeverWritten() {
+        fa.followed += "mix"
+        fb.lists["bmix"] = ArrayList()
+        val made = api("POST", "multi", """{"source": {"service": "fa", "playlist": "mix"}, "every": 0, "targets": [{"service": "fb", "playlist": "bmix", "way": "exact"}, {"service": "fc", "playlist": "cmix"}]}""")
+        assertEquals(made.body(), 201, made.statusCode())
+        assertTrue(made.body(), made.body().contains("\"copyOnly\":true"))
+        val g = group()
+        repeat(2) { post("/multi/${g.id}/run", ""); waitRun(g.id) }
+        assertEquals((1..10).toList(), fb.titles("bmix")); assertEquals((1..11).toList(), fc.titles("cmix"))
+        assertTrue(writes.toString(), writes.none { it.startsWith("fa") })
+        assertTrue(env.store.data.reports.all { it.ok })
+        val fbDown = members().first { it.playlist.provider == "fb" }.down.id
+        val no = api("PATCH", "multi/${g.id}/targets/$fbDown", """{"way": "two_way"}""")
+        assertEquals(400, no.statusCode()); assertTrue(no.body(), no.body().contains("isn't yours"))
+        // A run of when it was written took a song out of it: the undo writes nothing there, and says why.
+        val down = members().first { it.playlist.provider == "fa" }.down
+        env.store.addReport(com.xlollx.songport.model.SyncReport("old", down.id, down.name, 1, 1, removed = 1, removedTracks = listOf(fa.song(12)), targetId = "mix"))
+        val undo = api("POST", "runs/old/review", """{"action": "restore"}""")
+        assertEquals(400, undo.statusCode()); assertTrue(undo.body(), undo.body().contains("be put back: this multi sync only copies from"))
+        assertTrue(post("/syncs/${down.id}/review/old/restore", "").location().let { it.contains("err=") && java.net.URLDecoder.decode(it, "UTF-8").contains("be put back: this multi sync only copies from") })
+        assertTrue(get("/syncs/${down.id}/review/old").body().let { it.contains("be put back: this multi sync only copies from") && !it.contains("Put them back") })
+        assertTrue(writes.toString(), writes.none { it.startsWith("fa") })
+        // Another one gives: it has no place among those that receive.
+        val to = api("PATCH", "multi/${g.id}/targets/$fbDown", """{"source": true, "copyOnly": true}""")
+        assertEquals(to.body(), 200, to.statusCode())
+        assertEquals(listOf("fb", "fc"), members().map { it.playlist.provider })
+        assertTrue(group().copyOnly)
+    }
+
+    /** What the phone knows as removed comes along: a service that never removes does not give it back to all the others here. */
+    @Test fun aSongRemovedOnThePhoneDoesNotComeBackFromTheServer() {
+        val adds = Fake("fe", writes)
+        adds.catalogue += fa.catalogue.map { it.copy(id = "e" + it.id.drop(1)) }
+        adds.lists["emix"] = (9..11).map { adds.song(it) }.toMutableList()
+        Providers.testDoubles = listOf(fa, fb, fc, fd, fs, adds)
+        fun body(id: String, more: String = "") = """{"id": "$id", "name": "Mix", "source": {"service": "fa", "playlist": "mix"}, "enabled": false,
+            "targets": [{"service": "fe", "playlist": "emix", "way": "two_way"}]$more}"""
+        // Something else under that name, or songs with no title: read as nothing.
+        for ((i, odd) in listOf("7", "[1, null, {}, {\"title\": \"\"}]", "{}").withIndex()) {
+            assertEquals(201, api("POST", "multi", body("00000000000000a$i", ", \"removed\": $odd")).statusCode())
+            assertTrue(SharedGroups.load(env, "00000000000000a$i").events.isEmpty())
+            assertEquals(200, api("DELETE", "multi/00000000000000a$i").statusCode())
+        }
+        val made = api("POST", "multi", body("00000000000000aa", """, "removed": [{"title": "Song 11", "artists": ["Band"]}]"""))
+        assertEquals(made.body(), 201, made.statusCode())
+        // Found out later that it does not remove for this account.
+        adds.canRemoveTracks = false
+        repeat(2) { post("/multi/00000000000000aa/run", ""); waitRun("00000000000000aa") }
+        assertEquals((1..10).toList(), fa.titles("mix"))
+        assertEquals((1..11).toList(), adds.titles("emix"))
+    }
+
     private fun cli(vararg args: String): Triple<Int, String, String> {
         val out = java.io.ByteArrayOutputStream()
         val err = java.io.ByteArrayOutputStream()
         val code = Cli.run(args.toList() + listOf("--url", base, "--token", token), emptyMap(), java.io.PrintStream(out, true, "UTF-8"), java.io.PrintStream(err, true, "UTF-8"))
         return Triple(code, out.toString("UTF-8"), err.toString("UTF-8"))
+    }
+
+    /** An exact copy asked for by a script on a playlist with songs of its own: the call is taken, and nothing is removed before somebody confirms. */
+    @Test fun anExactCopyAskedForByAScriptWaitsForAConfirmation() {
+        fun target() = api("GET", "multi/${group().id}").obj()["targets"]!!.jsonArray.map { it.jsonObject }.single { it["service"]!!.jsonPrimitive.content == "fc" }
+        fun unconfirmed() = target()["unconfirmed"]!!.jsonPrimitive.content == "true"
+        fun sync() { post("/multi/${group().id}/run", ""); waitRun(group().id) }
+        fun make(more: String = "") = api("POST", "multi", """{"name": "Mix", "source": {"service": "fa", "playlist": "mix"}, "every": 0$more, "targets": [{"service": "fc", "playlist": "cmix", "way": "exact"}, {"service": "fb", "way": "exact"}]}""").let { assertEquals(it.body(), 201, it.statusCode()) }
+        make()
+        assertTrue(unconfirmed())
+        assertFalse("a new playlist has nothing to lose", members().single { it.playlist.provider == "fb" }.down.unconfirmedExact)
+        repeat(2) { sync() }
+        assertEquals((1..11).toList(), fc.titles("cmix"))
+        val down = members().single { it.playlist.provider == "fc" }.down.id
+        assertEquals("1", api("GET", "syncs/$down").obj()["lastResult"]!!.jsonObject["heldRemovals"]!!.jsonPrimitive.content)
+        // The same call again changes nothing; with "confirm" the song may go.
+        assertEquals(200, api("PATCH", "multi/${group().id}/targets/$down", """{"way": "exact"}""").statusCode())
+        assertTrue(unconfirmed())
+        assertEquals(200, api("PATCH", "multi/${group().id}/targets/$down", """{"way": "exact", "confirm": true}""").statusCode())
+        assertFalse(unconfirmed())
+        sync()
+        assertEquals((1..10).toList(), fc.titles("cmix"))
+        // Said in the call that makes it.
+        assertEquals(200, api("DELETE", "multi/${group().id}").statusCode())
+        fc.lists["cmix"]!! += fc.song(11)
+        make(""", "confirm": true""")
+        sync()
+        assertEquals((1..10).toList(), fc.titles("cmix"))
+        // A target added, and one sync of it changed by itself, wait as well.
+        fd.lists["dmix"]!! += fd.song(12)
+        assertEquals(201, api("POST", "multi/${group().id}/targets", """{"service": "fd", "playlist": "dmix", "way": "exact"}""").statusCode())
+        fc.lists["cmix"]!! += fc.song(12)
+        val fcDown = members().single { it.playlist.provider == "fc" }.down.id
+        assertEquals(200, api("PATCH", "syncs/$fcDown", """{"changes": "add"}""").statusCode())
+        assertEquals(200, api("PATCH", "syncs/$fcDown", """{"changes": "mirror"}""").statusCode())
+        sync()
+        assertEquals((1..10).toList() + 12, fd.titles("dmix"))
+        assertEquals((1..10).toList() + 12, fc.titles("cmix"))
+        // Let go by a run of that sync that says so, as any removal held back.
+        assertTrue(api("POST", "syncs/$fcDown/run", """{"confirmRemovals": true}""").statusCode() in 200..299)
+        waitUntil("confirmed", { fc.titles("cmix").toString() }) { fc.titles("cmix") == (1..10).toList() && !unconfirmed() }
+    }
+
+    /** The page's own yes ends the wait of the playlist it names, and of no other. */
+    @Test fun thePageConfirmsTheExactCopyAScriptAskedFor() {
+        fd.lists["dmix"]!! += fd.song(12)
+        assertEquals(201, api("POST", "multi", """{"name": "Mix", "source": {"service": "fa", "playlist": "mix"}, "every": 0, "targets": [{"service": "fc", "playlist": "cmix", "way": "exact"}, {"service": "fd", "playlist": "dmix", "way": "exact"}, {"service": "fb"}]}""").statusCode())
+        val g = group()
+        fun job(s: String) = members().single { it.playlist.provider == s }.down
+        assertTrue(job("fc").unconfirmedExact && job("fd").unconfirmedExact)
+        val ask = get("/multi/${g.id}/way?member=${enc(job("fc").id)}&way=exact")
+        assertEquals(200, ask.statusCode())
+        assertTrue(ask.body(), ask.body().contains("the songs that are only in this playlist are removed from it") && ask.body().contains("cmix") && !ask.body().contains("dmix"))
+        assertTrue("only asked so far", job("fc").unconfirmedExact)
+        // Another change of the page says nothing about the two: they go on waiting.
+        post("/multi/${g.id}/way", "member=${enc(job("fb").id)}&way=two_way")
+        assertEquals("gives", ways()["fb"])
+        assertTrue(job("fc").unconfirmedExact && job("fd").unconfirmedExact)
+        assertTrue(post("/multi/${g.id}/way", "member=${enc(job("fc").id)}&way=exact&exactOk=yes").location().contains("ok="))
+        assertFalse(job("fc").unconfirmedExact); assertTrue(job("fd").unconfirmedExact)
+        // Confirmed: the same answer has nothing left to ask.
+        assertEquals(303, get("/multi/${g.id}/way?member=${enc(job("fc").id)}&way=exact").statusCode())
+    }
+
+    @Test fun theCommandLineSaysWhatAnExactCopyWaitsFor() {
+        assertEquals(201, api("POST", "multi", """{"name": "Mix", "source": {"service": "fa", "playlist": "mix"}, "every": 0, "targets": [{"service": "fc", "playlist": "cmix"}]}""").statusCode())
+        val id = members().single { it.playlist.provider == "fc" }.down.id
+        val (code, out, err) = cli("multi", "way", "Mix", "fc", "exact")
+        assertEquals(err, 0, code)
+        assertTrue(out, out.contains("trackhop multi way \"Mix\" $id exact --yes"))
+        assertTrue(cli("multi", "show", "Mix").second.contains("[exact, to confirm"))
+        assertTrue(env.store.job(id)!!.unconfirmedExact)
+        assertFalse(cli("multi", "way", "Mix", id, "exact", "--yes").second.contains("--yes"))
+        assertFalse(env.store.job(id)!!.unconfirmedExact)
+        fd.lists["dmix"]!! += fd.song(12)
+        assertTrue(cli("multi", "add-target", "Mix", "fd", "dmix", "--way", "exact").second.contains("exact --yes"))
+        assertTrue(members().single { it.playlist.provider == "fd" }.down.unconfirmedExact)
+        // A new playlist, or another way: nothing to confirm.
+        assertFalse(cli("multi", "add-target", "Mix", "fb", "--way", "exact").second.contains("--yes"))
     }
 
     @Test fun aSyncOfAMultiSyncIsNotDeletedOrSplitByItself() {
@@ -525,32 +977,32 @@ class MultiSyncWebTest {
 
     @Test fun aMultiSyncLeftWithoutItsSourceHasACardAndCanBeMendedOrDeleted() {
         val g = createFromForm()
-        assertFalse(get("/").body().contains("without its source"))
+        assertFalse(get("/").body().contains("with no playlist to start from"))
         // As an earlier version left it: the source's two syncs and the two-way target's way back gone.
         val (source, exact, twoWay) = members()
         listOf(source.down.id, source.up!!.id).forEach { env.store.deleteJob(it) }
         // Still a main member (fc): it takes the source's place by itself.
-        assertFalse(get("/").body().contains("without its source"))
+        assertFalse(get("/").body().contains("with no playlist to start from"))
         env.store.deleteJob(twoWay.up!!.id)
         env.store.upsertJob(env.store.job(twoWay.down.id)!!.copy(linkedJobId = null))
         val home = get("/").body()
-        assertTrue(home, home.contains("id=\"multi-${g.id}\"") && home.contains("without its source") && home.contains("href=\"/multi/${g.id}/delete\"") && home.contains("FB, FC"))
+        assertTrue(home, home.contains("id=\"multi-${g.id}\"") && home.contains("with no playlist to start from") && home.contains("href=\"/multi/${g.id}/delete\"") && home.contains("FB, FC"))
         assertFalse(home, home.contains("No sync matches"))
         val shown = api("GET", "multi/${g.id}").obj()
         assertNull(shown["source"])
         assertEquals(2, shown["targets"]!!.jsonArray.size)
         assertTrue(cli("multi").second.contains("no source left"))
         val page = get("/multi/${g.id}").body()
-        assertTrue(page, page.contains("without its source") && page.contains(">Make it the source<") && page.contains("FB</b>: Mix") && page.contains("FC</b>: cmix"))
-        assertFalse(page, page.contains(">+ Add a target<") || page.contains(">Remove target<"))
+        assertTrue(page, page.contains("with no playlist to start from") && page.contains(">Starts here<") && page.contains("<b>Mix</b>") && page.contains("<b>cmix</b>"))
+        assertFalse(page, page.contains(">+ Add a playlist<") || page.contains(">Remove from this sync<"))
         // Mended from its page.
         assertTrue(post("/multi/${g.id}/source", "member=${enc(twoWay.down.id)}").location().contains("?ok="))
-        assertFalse(get("/").body().contains("without its source"))
+        assertFalse(get("/").body().contains("with no playlist to start from"))
         assertEquals(twoWay.down.id, api("GET", "multi/${g.id}").obj()["source"]!!.jsonObject["syncId"]!!.jsonPrimitive.content)
         // Without its source again, deleted from its card.
         members().first { it.main }.let { m -> listOfNotNull(m.down.id, m.up?.id).forEach { env.store.deleteJob(it) } }
         assertEquals(listOf(exact.down.id), members().map { it.down.id })
-        assertTrue(get("/").body().contains("without its source"))
+        assertTrue(get("/").body().contains("with no playlist to start from"))
         assertTrue(post("/multi/${g.id}/delete", "").location().startsWith("/?ok="))
         assertTrue(env.store.data.groups.isEmpty() && env.store.data.jobs.isEmpty())
     }
@@ -575,7 +1027,7 @@ class MultiSyncWebTest {
     @Test fun aConfigurationFileCarriesTheMultiSync() {
         val g = createFromForm()
         val text = ConfigBackup.export(env, "test")
-        val other = ServerEnv(tmp.newFolder("other"), Strings(emptyMap()), "http://127.0.0.1")
+        val other = ServerEnv(tmp.newFolder("other"), Strings.english, "http://127.0.0.1")
         ConfigBackup.import(other, ConfigBackup.read(text))
         val og = other.store.data.groups.single()
         assertEquals(g.id, og.id)

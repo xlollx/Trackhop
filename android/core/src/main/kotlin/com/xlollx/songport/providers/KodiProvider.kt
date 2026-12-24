@@ -45,6 +45,7 @@ class KodiProvider(override val slot: String = "") : CredentialsProvider() {
     override val beta = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val loginForm = LoginForm(
         needsUrl = true, needsUser = true, needsSecret = true, hintName = "login_hint_kodi",
         secretOptional = true, userOptional = true,
@@ -54,6 +55,9 @@ class KodiProvider(override val slot: String = "") : CredentialsProvider() {
     // A playlist is a file Trackhop wrote, named after the playlist.
     override val canRenamePlaylists: Boolean get() = false
     override val canDeletePlaylists: Boolean get() = false
+    /** Its own playlists are only read; those Trackhop makes are files it remembers ([GameOutput]). The ratings (Liked songs) are Kodi's own, both ways. */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits =
+        if (playlistId == MusicProvider.LIKED_ID) PlaylistLimits.NONE else GameOutput.limits(playlistId)
 
     override suspend fun login(ctx: Env, url: String, user: String, secret: String) {
         val t = Tokens(accessToken = secret, userName = user.trim(), extra = mapOf("url" to address(url)))
@@ -191,6 +195,12 @@ class KodiProvider(override val slot: String = "") : CredentialsProvider() {
         return Matcher.byArtist(track, found).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(5)
     }
 
+    /** One read: the artists whose name holds its plainest word (`AudioLibrary.GetSongs`, artist contains), the wanted one kept here. */
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> {
+        val word = Matcher.plainWord(names.firstOrNull() ?: return emptyList()) ?: return emptyList()
+        return songs(ctx, rule("artist", "contains", word), max = ARTIST_SONGS).filter { Matcher.isBy(names, it) }.distinctBy { it.id }
+    }
+
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
         val taken = playlists(ctx).any { it.name.trim().equals(name.trim(), ignoreCase = true) }
         if (taken) throw ProviderException(ctx.text("error_server_name_taken", name))
@@ -231,6 +241,8 @@ class KodiProvider(override val slot: String = "") : CredentialsProvider() {
         const val LIKED_FROM = 8
         const val LIKED_RATING = 10
         private const val PAGE = 500
+        /** An artist's songs looked through at most. */
+        private const val ARTIST_SONGS = 2000
         private val PLAYLIST_EXT = listOf(".m3u", ".m3u8", ".pls", ".xsp")
         private val SONG_PROPS = listOf("title", "artist", "album", "duration", "file", "year", "userrating")
 

@@ -1,0 +1,5 @@
+{"result": [
+  {"kind": 11, "title": "Осенняя дорога", "trackCount": 4, "owner": {"uid": 7001}, "visibility": "private", "description": "для машины", "cover": {"uri": "covers.example/a/%%"}},
+  {"kind": 12, "title": "Kitchen", "trackCount": 0, "owner": {"uid": 7001}, "visibility": "public"},
+  {"title": "No number"}
+]}
