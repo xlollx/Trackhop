@@ -204,6 +204,27 @@ class NotListedYetTest {
         assertEquals((1..8).toList(), songs(a))
     }
 
+    /** A state as 2.4.7 wrote it says the same thing in the same words: the song is not removed, and is tried again a month later. */
+    @Test fun aStateOf247() = each { what ->
+        m.late = true
+        add(a, 9)
+        sync()
+        env.store.update { d ->
+            d.copy(lastWrites = emptyMap(), presentUnlisted = emptyMap(), listingGaps = emptyMap(), pairStates = d.pairStates.mapValues { (_, st) ->
+                fun ids(l: Iterable<String>) = l.joinToString(",", "[", "]") { "\"$it\"" }
+                val text = """{"a":"${st.a}","b":"${st.b}","links":{${st.links.entries.joinToString(",") { "\"${it.key}\":\"${it.value}\"" }}},"at":${st.at},"unseen":{${st.unseen.entries.joinToString(",") { "\"${it.key}\":${ids(it.value)}" }}}}"""
+                kotlinx.serialization.json.Json.decodeFromString(com.xlollx.songport.data.PairState.serializer(), text)
+            })
+        }
+        assertTrue(env.store.data.pairStates.values.any { st -> st.unseen.values.any { "m9" in it } })
+        repeat(3) { sync(); assertEquals(what, nine, songs(a)); if (multi) assertEquals(nine, songs(x)) }
+        assertEquals("$what: not on every run", 1, m.addCalls)
+        m.late = false; m.waiting.clear()
+        env.store.update { it.copy(presentUnlisted = emptyMap()) }
+        sync()
+        assertEquals("$what: there now", nine, songs(m)); assertEquals(nine, songs(a))
+    }
+
     /** The service lists what it added under an id of its own: that is the song, and removed there it leaves the others. */
     @Test fun aSongListedUnderAnotherId() = each { what ->
         m.ownIds = true

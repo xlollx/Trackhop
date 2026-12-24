@@ -253,6 +253,143 @@ class ListingGapTest {
         assertEquals(1, run().removed)
     }
 
+    // ------------------------------------------------------------ the songs, not how many
+
+    /** Entries [from] to [to] of the source's list are not sent, as a page that is lost; the others are, and all are counted. */
+    private fun lost(from: Int, to: Int) { a.hidden.clear(); a.hidden += (from..to).map { "a$it" } }
+
+    /** Pages have one size: another one lost an hour later, or the day after, is the same number of songs and not the same songs. */
+    @Test fun twoDifferentPagesLostInTwoRuns() {
+        for (minutes in listOf(60, 24 * 60)) for (linked in listOf(false, true)) {
+            env = ContractEnv(); engine = SyncEngine(env, clock = { now })
+            a.unlisted.clear(); a.hidden.clear()
+            // Of the user's own a gap of 2% goes unsaid, of one opened by its link any does.
+            fill(if (linked) 400 else 1000); if (linked) a.unlisted += "mix"
+            val page = if (linked) 50 else 20
+            val all = songs(b)
+            mirror()
+            run()
+            for (n in listOf(3, 5, 7, 5)) {
+                later(minutes)
+                lost(page * (n - 1) + 1, page * n)
+                val r = run()
+                assertEquals("linked $linked, every $minutes minutes, page $n", all, songs(b))
+                assertEquals(page, r.heldBack); assertTrue(waits(r))
+            }
+            later(minutes)
+            a.hidden.clear()
+            assertEquals(0, run().let { it.removed + it.heldBack })
+            // A lost page that came back is forgotten: the next one is new again.
+            later(minutes)
+            lost(1, page)
+            assertEquals(page, run().heldBack)
+        }
+    }
+
+    /** The same page lost twice is taken for songs that went; it comes back with another one lost in its place: those are not. */
+    @Test fun anotherPageLostInThePlaceOfOneTakenForRemoved() {
+        mirror()
+        run(); later()
+        lost(41, 60)
+        assertEquals(20, run().heldBack)
+        later()
+        assertEquals(20, run().removed)
+        later()
+        lost(101, 120)
+        val r = run()
+        assertEquals("${r.notes}", 0, r.removed); assertEquals(20, r.heldBack); assertEquals(20, r.added)
+        assertEquals((1..1000).toList(), songs(b))
+        // Nor is it later on, when the first one is back already.
+        later()
+        a.hidden.clear()
+        run(); later()
+        lost(201, 220)
+        assertEquals(20, run().heldBack)
+        assertEquals((1..1000).toList(), songs(b))
+    }
+
+    /** A service has bad hours, not bad minutes: what is missing twice within them has been seen missing once. */
+    @Test fun aBadAfternoonOfTheService() {
+        mirror()
+        run(); later()
+        lost(41, 60)
+        repeat(4) { assertEquals(20, run().heldBack); later(minutes = 80) }
+        a.hidden.clear()
+        assertEquals(0, run().let { it.removed + it.heldBack })
+        assertEquals(1000, b.lists["mix"]!!.size)
+        // Still missing six hours after it was first seen to be: gone.
+        remove(a, 7); a.hidden += "a8"
+        assertEquals(2, run().heldBack)
+        later(minutes = 5 * 60)
+        assertEquals(2, run().heldBack)
+        later(minutes = 61)
+        assertEquals(2, run().removed)
+    }
+
+    // ------------------------------------------------------------ a gap over 2% that grows
+
+    /** A chart opened by its link, that counts more songs nobody can play every day: what leaves it leaves the copy by the third run. */
+    @Test fun aLinkedPlaylistWhoseGapGrowsOnEveryRun() {
+        fill(100); a.unlisted += "mix"
+        a.hidden += (91..100).map { "a$it" }; remove(b, *(91..100).toList().toIntArray())
+        mirror()
+        run()
+        for (day in 1..6) {
+            later()
+            a.hidden += (0..1).map { "a${90 - 2 * day - it}" }
+            remove(a, day)
+            val r = run()
+            // Three songs a day are missing: two not listed any more, one taken out.
+            assertEquals("day $day: ${r.notes}", if (day < 3) 0 else 3, r.removed)
+            if (day >= 3) assertFalse(day - 2 in songs(b))
+            assertTrue(day in songs(b))
+        }
+    }
+
+    /** The same in a multi sync that copies from it: its removals reach the targets, and a page that is lost once does not. */
+    @Test fun aMultiSyncFromALinkedPlaylistWhoseGapGrows() {
+        fill(100); a.unlisted += "mix"
+        a.hidden += (91..100).map { "a$it" }; for (s in listOf(b, x)) remove(s, *(91..100).toList().toIntArray())
+        NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), listOf(item(b, NwayEdit.Mode.EXACT), item(x, NwayEdit.Mode.KEEP))))
+        x.lists["mix"]!! += song(x, 500)
+        multi()
+        for (day in 1..8) {
+            later()
+            a.hidden += "a${80 - day}"
+            remove(a, day)
+            val r = multi()
+            for (gone in 1..day - 3) for (s in listOf(b, x)) assertFalse("day $day, song $gone on ${s.id}", gone in songs(s))
+            if (day in 1..2) assertTrue(waits(r.first()))
+            assertTrue(day in songs(b) && 500 in songs(x))
+        }
+        // A third of it is not sent, once: nothing of that goes.
+        later()
+        val before = songs(b)
+        val hidden = a.hidden.toSet()
+        a.hidden += (20..50).map { "a$it" }
+        multi()
+        assertEquals((20..50).toList(), songs(b).filter { it in 20..50 })
+        a.hidden.clear(); a.hidden += hidden
+        later()
+        multi()
+        assertTrue(songs(b).containsAll(before.filter { it in 20..50 })); assertTrue(500 in songs(x))
+    }
+
+    /** The first runs of it lose a page each: what an exact copy has of the first one lost is no song of its own. */
+    @Test fun aMultiSyncFromALinkedPlaylistCutDifferentlyAtItsFirstRuns() {
+        fill(100); a.unlisted += "mix"
+        NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), listOf(item(b, NwayEdit.Mode.EXACT))))
+        for (n in 1..4) {
+            lost(20 * n, 20 * n + 10 + n)
+            multi(); later()
+            assertEquals("run $n", (1..100).toList(), songs(b))
+        }
+        a.hidden.clear()
+        remove(a, 5)
+        multi()
+        assertEquals((1..100).toList() - 5, songs(b))
+    }
+
     // ------------------------------------------------------------ a multi sync
 
     private fun group() = env.store.data.groups.single()
