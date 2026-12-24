@@ -444,7 +444,8 @@ class MultiSyncWebTest {
         env.store.update { it.copy(pairStates = open) }
         // The yes on the list lets them go, and the way there goes too.
         post(to, Regex("name=\"id\" value=\"([^\"]+)\"").findAll(list).joinToString("&") { "id=" + enc(it.groupValues[1]) } + "&confirm=on")
-        waitUntil("the songs let go", { env.store.data.pairStates.toString() }) { env.store.data.pairStates.values.all { it.hidden.songs.isEmpty() } && !runner.isRunning(up) }
+        waitUntil("the songs let go", { env.store.data.pairStates.toString() }) { env.store.data.pairStates.values.none { "a2" in it.links || "a3" in it.links } && !runner.isRunning(up) }
+        for (page in pages()) assertFalse("at once: $page", page.contains(to))
         run()
         assertEquals((1..11).toList() - setOf(2, 3), fc.titles("cmix"))
         for (page in pages()) assertFalse(page, page.contains(to))

@@ -285,6 +285,49 @@ class GroupPageFlowTest : FlowTest() {
         snapshot("to-confirm-nothing")
     }
 
+    /** Songs that a playlist stopped listing may be hidden by its service or taken out: the card and the page lead to them until that is settled, not only until the next run. */
+    @Test
+    fun songsInDoubtKeepTheirWayToThePreview() {
+        val group = tripMix(app.env)
+        fun up() = Nway.members(app.env, group).first { it.playlist.provider == "spotify" }.up!!
+        fun run() { runBlocking { Nway.run(app.env, com.xlollx.songport.sync.SyncEngine(app.env), group) }.forEach { assertTrue("${it.error}", it.ok) } }
+        run()
+        // One made private, one taken out: which is which cannot be told.
+        val road = FakeWorld.playlist("spotify", "Road Trip")!!.tracks
+        val (private, out) = road[1].id to road[2].id
+        synchronized(FakeWorld) { FakeWorld.hidden += private; road.removeAll { it.id == out } }
+        repeat(2) { run() }
+        assertEquals("nothing is held on its count any more", 0, store.report(up().lastReportId!!)!!.heldBack)
+        store.flush()
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        val pill = s(R.string.nway_to_confirm) + " · " + Providers.byId("spotify")!!.label(app.env)
+        waitText(pill)
+        snapshot("in-doubt-card")
+        click(pill)
+        waitText(s(R.string.preview_remove_confirm, 2), ms = 30_000)
+        snapshot("in-doubt-preview")
+        clickDesc(s(R.string.nav_back))
+        click("Trip mix")
+        val why = s(R.string.note_multi_hidden, 2, Providers.byId("spotify")!!.displayName, 6, 7)
+        waitText(why)
+        waitText(s(R.string.nway_to_confirm))
+        snapshot("in-doubt-page")
+        // Settled: how the playlist is, and nobody is asked for ever.
+        val open = store.data.pairStates
+        store.update { d -> d.copy(pairStates = d.pairStates.mapValues { (_, p) -> p.copy(hidden = p.hidden.copy(songs = p.hidden.songs.mapValues { it.value.copy(why = com.xlollx.songport.sync.HiddenSongs.Why.SETTLED) })) }) }
+        waitGone(why)
+        assertFalse(exists(s(R.string.nway_to_confirm)))
+        store.update { it.copy(pairStates = open) }
+        waitText(why)
+        tap(compose.onNode(hasTestTag(groupRowTag(null, "spotify", false))), "Spotify's row")
+        click(s(R.string.preview_remove_confirm, 2))
+        click(s(R.string.run_now))
+        waitFor("the songs let go", 60_000) { store.pairState(up())!!.links.let { l -> l.none { (x, y) -> x == private || y == private || x == out || y == out } } && com.xlollx.songport.sync.SyncState.running.value.isEmpty() }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Trip mix")
+        assertFalse("nothing waits any more", exists(s(R.string.nway_to_confirm), substring = true))
+    }
+
     @Test
     fun aMatchToCheckIsSaidOnTheCardAndOnTheRow() {
         val group = tripMix(app.env)

@@ -49,7 +49,7 @@ data class HiddenSongs(
     fun why(id: String, now: Long): Why? = songs[id]?.takeIf { it.why != Why.UNCOUNTED || now - it.at < ListingGap.SETTLES_MS }?.why
 
     /** How many wait for the user, or for time, and a run has said so: the preview is where they can be let go. Never those that are how the playlist is by now. */
-    fun waiting(now: Long): Int = songs.count { (id, m) -> m.told && why(id, now).let { it == Why.OPEN || it == Why.UNCOUNTED } }
+    fun waiting(now: Long): Set<String> = songs.filter { (id, m) -> m.told && why(id, now).let { it == Why.OPEN || it == Why.UNCOUNTED } }.keys
 
     fun told() = copy(songs = songs.mapValues { it.value.copy(told = true) })
 

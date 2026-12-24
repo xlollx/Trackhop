@@ -273,17 +273,19 @@ internal fun Web.multiCardWithoutSource(group: SharedGroup): String {
 
 /**
  * What waits for the user at [m], in the app's words, and the page where it is seen and confirmed: an
- * exact copy whose own songs nobody has let go yet, or removals its last run held back. Null for none.
+ * exact copy whose own songs nobody has let go yet, removals its last run held back, or songs of it
+ * that are in doubt, until they are settled ([Nway.inDoubt]). Null for none.
  */
 private fun Web.waiting(group: SharedGroup, m: Nway.Member): Pair<String, String>? {
     if (m.toConfirm) return env.text("nway_to_confirm") to confirmAt(group, m)
-    val held = listOfNotNull(m.down, m.up).firstOrNull { j -> (j.lastReportId?.let { env.store.report(it) }?.heldBack ?: 0) > 0 } ?: return null
+    val held = listOfNotNull(m.down, m.up).firstOrNull { j -> (j.lastReportId?.let { env.store.report(it) }?.heldBack ?: 0) > 0 }
+        ?: return m.up?.takeIf { Nway.inDoubt(env.store.data, m) > 0 }?.let { env.text("nway_to_confirm") to "/syncs/${q(it.id)}/removals" }
     return env.text("pill_held_back") to "/syncs/${q(held.id)}/removals"
 }
 
 /** On the card, a line for each of [members] that waits for the user ([waiting]), with the reason its last run gave. */
 private fun Web.waitingLines(group: SharedGroup, members: List<Nway.Member>): String = members.mapNotNull { m -> waiting(group, m)?.let { m to it } }.joinToString("") { (m, w) ->
-    val why = listOfNotNull(m.down, m.up).flatMap { j -> j.lastReportId?.let { env.store.report(it) }?.heldWhy.orEmpty() }.distinct()
+    val why = Nway.waitsWhy(env.store.data, m)
         .ifEmpty { if (m.toConfirm) listOf(env.text("nway_to_confirm_note")) else emptyList() }
     """<p class="warn"><a href="${w.second}"><b>${h(w.first)}</b> · ${h(memberName(m))}: ${h(m.playlist.playlistName)}</a>${why.joinToString("") { "<br>${h(it)}" }}</p>"""
 }

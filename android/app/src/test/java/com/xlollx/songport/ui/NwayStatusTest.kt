@@ -96,8 +96,8 @@ class NwayStatusTest {
     /** Songs in doubt at a playlist that gives (its service may only hide them): said until they are settled, and it is its own sync's preview that lets them go. */
     @Test fun songsInDoubtAreSaidUntilTheyAreSettled() {
         val now = System.currentTimeMillis()
-        fun group(why: HiddenSongs.Why, told: Boolean = true, at: Long = now, up: SyncReport = report("u-tidal"), down: SyncReport = report("d-tidal")): NwayStatus.Group {
-            val state = PairState(FileStore.sideKey(SharedProvider.ID, "g1"), FileStore.sideKey("tidal", "p"), hidden = HiddenSongs(songs = listOf("s1", "s2").associateWith { HiddenSongs.Mark(at, why, told) }))
+        fun group(why: HiddenSongs.Why, told: Boolean = true, at: Long = now, up: SyncReport = report("u-tidal"), down: SyncReport = report("d-tidal"), letGo: Boolean = false): NwayStatus.Group {
+            val state = PairState(FileStore.sideKey(SharedProvider.ID, "g1"), FileStore.sideKey("tidal", "p"), links = mapOf("hub 1" to "s1", "hub 2" to "s2").let { l -> if (letGo) emptyMap() else l }, hidden = HiddenSongs(songs = listOf("s1", "s2").associateWith { HiddenSongs.Mark(at, why, told) }))
             val d = StoreData(jobs = listOf(ok("spotify").first, down("tidal", down, up = "u-tidal"), up("tidal", up)), reports = listOf(report("d-spotify"), down, up), pairStates = mapOf(FileStore.pairKey("d-tidal", "u-tidal") to state))
             return NwayStatus.group(d, Nway.members(d.jobs, "g1"))
         }
@@ -113,6 +113,8 @@ class NwayStatusTest {
         // Settled, gone, or hidden by its service's own word: how the playlist is. And what no run has said, or time has settled.
         for (why in listOf(HiddenSongs.Why.SETTLED, HiddenSongs.Why.GONE, HiddenSongs.Why.NAMED)) assertEquals("$why", CardStatus.OK, group(why).status)
         assertEquals(CardStatus.OK, group(HiddenSongs.Why.OPEN, told = false).status)
+        // Let go in the preview: out of the common state, with the mark there until the next run.
+        assertEquals(CardStatus.OK, group(HiddenSongs.Why.OPEN, letGo = true).status)
         assertEquals(CardStatus.OK, group(HiddenSongs.Why.UNCOUNTED, at = now - ListingGap.SETTLES_MS).status)
     }
 

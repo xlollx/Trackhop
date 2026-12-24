@@ -788,6 +788,8 @@ class ListingGapTest {
                 // A yes in the preview lets them go, and nothing is left to say.
                 val seen = engine.plan(upA(), createTarget = false, interactive = true)
                 env.store.confirmRemovals(upA().id, seen.toRemove.map { it.id })
+                assertTrue(engine.run(upA()).ok)
+                assertEquals("at once", 0, inDoubt()); assertEquals(emptyList<String>(), why())
                 multi()
                 assertFalse(11 in songs(b)); assertEquals(0, inDoubt()); assertEquals(emptyList<String>(), why())
             } else {
@@ -797,7 +799,7 @@ class ListingGapTest {
                 assertEquals(0, inDoubt()); assertEquals(emptyList<String>(), why())
                 // Nor once its entry leaves the playlist.
                 if (before == 0) {
-                    remove(a, 11); days()
+                    remove(a, 11); days(3)
                     assertEquals(HiddenSongs.Why.GONE, env.store.pairState(upA())!!.hidden.songs.getValue("a11").why)
                     assertEquals(0, inDoubt()); assertEquals(emptyList<String>(), why())
                 }
@@ -813,7 +815,7 @@ class ListingGapTest {
 
     /** Only a mark that a run has said: the one the way there made is the next run's to say. */
     @Test fun aMarkThatNoRunHasSaidIsNotInSight() {
-        fun of(why: HiddenSongs.Why, told: Boolean = true) = HiddenSongs(songs = mapOf("s" to HiddenSongs.Mark(now, why, told))).waiting(now)
+        fun of(why: HiddenSongs.Why, told: Boolean = true) = HiddenSongs(songs = mapOf("s" to HiddenSongs.Mark(now, why, told))).waiting(now).size
         assertEquals(mapOf("NAMED" to 0, "OPEN" to 1, "SETTLED" to 0, "GONE" to 0, "UNCOUNTED" to 1), HiddenSongs.Why.entries.associate { it.name to of(it) })
         for (w in HiddenSongs.Why.entries) assertEquals("$w", 0, of(w, told = false))
     }
