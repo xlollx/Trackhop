@@ -288,6 +288,20 @@ class DiyWebTest {
         assertTrue(p.removalsAsk)
     }
 
+    /** Whatever the search is sure of, a service is made by the user's yes alone: at every step before it there is none. */
+    @Test fun nothingIsSavedBeforeTheYes() {
+        fun none() = assertTrue(ServerDiy.services!!.all().isEmpty() && !File(env.dataDir, "diy/recipes.json").exists())
+        for (says in listOf(30, 0)) {
+            site.says = says
+            upload(har()); none()
+            assertEquals(guide, post(guide, "action" to "choose", "list" to "0"))
+            read(); none()
+            assertEquals("a yes to another question is none", guide, post(guide, "action" to "again")); read(); none()
+            post(guide, "action" to "over"); none()
+        }
+        assertNull(env.tokens.get(DiyServices.TRIAL))
+    }
+
     @Test fun filesThatAreNoHelp() {
         assertEquals("$guide?why=not-har", upload("hello"))
         assertEquals("$guide?why=not-har", upload("{\"log\": {\"version\": \"1.2\"}}"))
@@ -298,8 +312,10 @@ class DiyWebTest {
         // The connection ends inside the file.
         assertEquals("$guide?why=cut", send(request("$guide/file").header("Content-Type", "multipart/form-data; boundary=b0undary").POST(HttpRequest.BodyPublishers.ofString(head + har().take(900)))).to())
         // Nothing like a list, then playlists without a playlist opened.
-        upload(har(entries().take(3))); has(read(), "I did not recognise a list of playlists in this file")
-        upload(har(entries().take(5))); has(read(), "I did not recognise the songs of a playlist")
+        upload(har(entries().take(3))); has(read(), "I did not recognise a list of playlists in this file", "I looked at 3 requests of the site. Nothing was added, and the file was not kept.", "Record it once more", "href=\"/connectors/csv\"")
+        assertEquals("the way out is there", 200, send(request("/connectors/csv")).statusCode())
+        assertEquals("nothing to keep", guide + "?name=1", post(guide, "action" to "keep", "name" to "Musica Blu"))
+        upload(har(entries().take(5))); has(read(), "I did not recognise the songs of a playlist", "and found 4 playlists.")
         assertTrue(site.calls.isEmpty())
         // The site does not give the songs a second time, or not at all.
         site.changed = true
@@ -495,6 +511,8 @@ class DiyWebTest {
         assertTrue(cli("diy").second, "No service made by you" in cli("diy").second)
         assertEquals("a script says it", 2, cli("diy", "add", file).first)
         assertEquals("and leaves nothing", 404, api("GET", "diy/draft").first)
+        val none = cli("diy", "add", tmp.newFile("none.har").apply { writeText(har(entries().take(3))) }.path, "--yes")
+        assertEquals(1, none.first); has(none.third, "I did not recognise a list of playlists", "I looked at 3 requests of the site.")
         CliCommunity.terminal = { { "n" } }
         assertEquals(1, cli("diy", "add", file).first)
         CliCommunity.terminal = { { "y" } }

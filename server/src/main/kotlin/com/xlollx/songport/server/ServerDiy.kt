@@ -170,6 +170,10 @@ internal class DiyDraft(
         val again get() = this == CONNECTION || this == PAUSED || this == NOT_AGAIN
         /** Cookies pasted may do. */
         val cookies get() = this == NO_SIGN_IN || this == SIGN_IN
+        /** Another recording may show what this one did not. */
+        val record get() = this == NO_PLAYLISTS || this == NO_SONGS || this == NO_OTHER || this == NOT_YOURS || this == EMPTY
+        /** The site itself may be one that cannot be read. */
+        val site get() = record || this == UNREADABLE || this == NOT_AGAIN
     }
 
     private val signIns = file.signIns
@@ -199,14 +203,21 @@ internal class DiyDraft(
         }
     }
 
-    private fun wrong(t: Trouble) { trouble = t; step = Step.TROUBLE }
+    /** Why the search found no list to read again; null for any other trouble. */
+    @Volatile var reason: NotFound? = null; private set
+    /** How many calls the file had. */
+    val calls = file.calls
+    /** The playlists that were found, when it is the songs that were not. */
+    val playlistsFound: Int? get() = lists?.rowsRead
+
+    private fun wrong(t: Trouble, why: NotFound? = null) { trouble = t; reason = why; step = Step.TROUBLE }
 
     @Synchronized fun begin() = next(capture.playlists(), Step.CHOOSE_PLAYLISTS, Trouble.NO_PLAYLISTS) { take(it) }
 
     private fun next(f: Finding, ask: Step, none: Trouble, sure: (FoundList) -> Unit) = when (f) {
         is Finding.Sure -> sure(f.list)
         is Finding.Ask -> { choices = f.lists; step = ask }
-        is Finding.None -> wrong(if (f.why == NotFound.NO_LIST || f.why == NotFound.NOTHING_SEEN) none else Trouble.UNREADABLE)
+        is Finding.None -> wrong(if (f.why == NotFound.NO_LIST || f.why == NotFound.NOTHING_SEEN) none else Trouble.UNREADABLE, f.why)
     }
 
     private fun take(l: FoundList) {
@@ -222,7 +233,7 @@ internal class DiyDraft(
     /** One of [choices], from 0; null: none of them. */
     @Synchronized fun choose(i: Int?) {
         if (step != Step.CHOOSE_PLAYLISTS && step != Step.CHOOSE_SONGS) return
-        val l = i?.let { choices.getOrNull(it) ?: return } ?: return wrong(if (step == Step.CHOOSE_PLAYLISTS) Trouble.NO_PLAYLISTS else Trouble.NO_SONGS)
+        val l = i?.let { choices.getOrNull(it) ?: return } ?: return wrong(Trouble.NO_OTHER)
         if (step == Step.CHOOSE_PLAYLISTS) take(l) else { songs = l; read() }
     }
 

@@ -18,11 +18,16 @@ class OneFileTest {
         val wrong = ArrayList<String>()
         val out = StringBuilder()
         var sure = 0; var asked = 0; var right = 0
+        // Beside the phone's guide, which knows the step of every call.
+        val changed = ArrayList<String>()
+        fun kind(f: Finding) = when (f) { is Finding.Sure -> "accepted"; is Finding.Ask -> "asked"; is Finding.None -> "not found" }
         for (n in FinderBench.names()) {
             val c = FinderBench.case(n)
             val f = both(c)
+            val phone = ListFinder().apply { c.calls.forEach { (s, call) -> add(s, call) } }
             for ((what, found, truth) in listOf(Triple("playlists", f.playlists(), c.playlists), Triple("songs", f.tracks(), c.tracks))) {
                 if (truth.isEmpty() && !c.negative) continue
+                (if (what == "songs") phone.tracks() else phone.playlists()).let { p -> if (kind(p) != kind(found)) changed += "$n $what: ${kind(p)} on the phone, ${kind(found)} from a file" }
                 val names = truth.map { it.title.trim() }
                 fun ok(l: FoundList) = titles(l).let { t -> if (what == "songs") t == names else t.containsAll(names) && t.size <= names.size + 2 }
                 when (found) {
@@ -32,7 +37,7 @@ class OneFileTest {
                 }
             }
         }
-        println("without steps: $sure accepted, $asked asked, $right right\n$out\nWRONG: $wrong")
+        println("without steps: $sure accepted, $asked asked, $right right\n$out\nCHANGED ${changed.size}: $changed\nWRONG: $wrong")
         assertEquals(emptyList<String>(), wrong)
         assertTrue("$right", right > 0)
     }

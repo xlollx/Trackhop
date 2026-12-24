@@ -7,6 +7,7 @@ import com.xlollx.songport.diy.DiyService
 import com.xlollx.songport.diy.DiyService.State
 import com.xlollx.songport.diy.DiyServices
 import com.xlollx.songport.diy.FoundRow
+import com.xlollx.songport.diy.NotFound
 import com.xlollx.songport.diy.Recipe
 import com.xlollx.songport.diy.RecipeRow
 import com.xlollx.songport.diy.RowField
@@ -169,9 +170,19 @@ private fun Web.choosePage(d: DiyDraft): String {
         "<p>${Html.postButton(GUIDE, diyText(if (several) "diy_neither" else "diy_songs_no"), "secondary", mapOf("action" to "choose", "list" to "none"))}</p>"
 }
 
+/** What the file did show, and what became of it: one that shows no list still says something. */
+internal fun Web.foundSoFar(d: DiyDraft): String {
+    // The other reasons say no more than the trouble itself.
+    val why = d.reason?.takeIf { it in setOf(NotFound.PAGES, NotFound.IN_PAGE, NotFound.TOO_BIG, NotFound.CODES_ONLY, NotFound.NO_CODES) }?.words
+    val seen = "I looked at ${d.calls} ${if (d.calls == 1) "request" else "requests"} of the site" +
+        (d.playlistsFound?.let { " and found " + diyCount("diy_n_playlists", it, it) } ?: "") + "."
+    return listOfNotNull(why, seen, diyText("diy_server_nothing_saved")).joinToString(" ")
+}
+
 private fun Web.troublePage(d: DiyDraft): String {
     val t = d.trouble ?: return ""
-    val sb = StringBuilder("""<div class="card" role="status"><p class="err">${h(troubleText(d, t))}</p>""")
+    val sb = StringBuilder("""<div class="card" role="status"><h3>${h(troubleText(d, t))}</h3>""")
+    if (t.site) sb.append("""<p>${h(foundSoFar(d))}</p>""")
     d.known?.let { sb.append("""<p><a class="button" href="/connectors/add?service=${q(it.id)}">${h(diyText("diy_known_connect", it.familyName))}</a></p>""") }
     if (t.again) sb.append("<p>${Html.postButton(GUIDE, diyText("diy_try_again"), "", mapOf("action" to "again"))}</p>")
     sb.append("</div>")
@@ -179,8 +190,10 @@ private fun Web.troublePage(d: DiyDraft): String {
     if (t != DiyDraft.Trouble.KNOWN) {
         val action = if (d.teach > 0) "/connectors/${DiyServices.id(d.teach)}/teach" else "$GUIDE/file"
         val how = if (t.cookies) """<p class="muted">${h(diyText("diy_server_chrome"))}</p>""" else ""
-        sb.append("""<div class="card"><h3>${h(diyText("diy_server_new_file"))}</h3>$how${fileForm(action, "secondary")}</div>""")
+        val steps = if (t.record) "<ol>" + (1..4).joinToString("") { "<li>${h(diyText("diy_server_retry_$it"))}</li>" } + "</ol>" else ""
+        sb.append("""<div class="card"><h3>${h(diyText(if (t.record) "diy_server_once_more" else "diy_server_new_file"))}</h3>$steps$how${fileForm(action, if (t.record) "" else "secondary")}</div>""")
     }
+    if (t.site) sb.append("""<div class="card"><h3>${h(diyText("diy_server_other_way"))}</h3><p>${h(diyText("diy_server_other_way_text"))}</p><p><a class="button secondary" href="/connectors/csv">${h(diyText("diy_server_other_way_button"))}</a></p></div>""")
     return sb.toString()
 }
 

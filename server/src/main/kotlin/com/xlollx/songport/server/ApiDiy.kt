@@ -50,7 +50,7 @@ private fun Web.draftJson(d: DiyDraft) = buildJsonObject {
             }
         })
         DiyDraft.Step.TROUBLE -> {
-            d.trouble?.let { put("trouble", it.name.lowercase()); put("message", troubleText(d, it)) }
+            d.trouble?.let { put("trouble", it.name.lowercase()); put("message", troubleText(d, it)); if (it.site) put("found", foundSoFar(d)) }
             d.known?.let { put("has", it.id) }
         }
         DiyDraft.Step.SONGS -> {
@@ -143,7 +143,7 @@ internal val DIY_CALLS: List<ApiDocs.Call> get() = if (ServerDiy.services != nul
 
 private val ALL_DIY_CALLS = listOf(
     ApiDocs.Call("GET", "/diy", "Services", "The services you made yourself from a site Trackhop does not have (experimental, read only: a sync's source, never its target): id (custom.1, the service of a sync's source), name, state (ready; received: it came with a file and sends nothing until you allow it; sign_in, check, changed, failing, newer, damaged), hosts (the only sites it goes to) and asks (every call it can make: what, host, path, sent)."),
-    ApiDocs.Call("PUT", "/diy/draft", "Services", "Read a HAR file (up to 50 MB) sent as the body: what your browser recorded of the site while you opened your playlists and one playlist to its end. It is read as it arrives and not kept. service= teaches the site of one of yours again. Answers the draft: step is choose_playlists or choose_songs (lists), reading (ask again in a few seconds), trouble (message) or songs.", listOf("service"), body = "(the file)"),
+    ApiDocs.Call("PUT", "/diy/draft", "Services", "Read a HAR file (up to 50 MB) sent as the body: what your browser recorded of the site while you opened your playlists and one playlist to its end. It is read as it arrives and not kept. service= teaches the site of one of yours again. Answers the draft: step is choose_playlists or choose_songs (lists), reading (ask again in a few seconds), trouble (message, and found: what the file did show) or songs.", listOf("service"), body = "(the file)"),
     ApiDocs.Call("GET", "/diy/draft", "Services", "The file being made a service, step by step. At songs: playlist, read and siteCounts (how many songs were read from its start, how many the site says), countMatches, columns, songs (the first five) and a name to start from. Kept in memory, for 30 minutes."),
     ApiDocs.Call("POST", "/diy/draft", "Services", "The next step: choose (a list, from 1; 0: none of them), another (these are not the songs: show another list), swap (two columns with each other's name), again (read once more), cookies (the site's, when the file has no sign-in), or keep with a name: the service is made (201).", body = "{\"choose\": 1 | \"another\": true | \"swap\": [\"title\", \"artists\"] | \"again\": true | \"cookies\": \"<text>\" | \"keep\": true, \"name\"?}"),
     ApiDocs.Call("DELETE", "/diy/draft", "Services", "Forget the file being read, its sign-in too."),
@@ -236,7 +236,7 @@ internal class CliDiy(private val c: CliCommands) {
         try {
             while (true) when (val step = s(d, "step")) {
                 "reading" -> { Thread.sleep(700); d = c.api.get("diy/draft").jsonObject }
-                "trouble" -> throw Cli.Failure(1, s(d, "message") ?: "Not done.")
+                "trouble" -> throw Cli.Failure(1, listOfNotNull(s(d, "message"), s(d, "found"), "See: trackhop help diy").joinToString(" "))
                 "choose_playlists", "choose_songs" -> d = c.api.post("diy/draft", buildJsonObject { put("choose", chosen(d, step == "choose_playlists")) }).jsonObject
                 else -> {
                     val message = s(d, "message")
