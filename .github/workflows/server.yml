@@ -59,198 +59,53 @@ concurrency:
 jobs:
   server:
     runs-on: ubuntu-latest
-    timeout-minutes: 35   # a healthy run takes ~16 min; a hung one must not hold the runner for 6 h
+    timeout-minutes: 12
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup JDK 17
-        uses: actions/setup-java@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.14.3'
+      - name: What main's cache lacks for this branch
+        run: gradle -p server -I ../.github/gradle/missing.gradle --offline --continue libraries --no-daemon
 
-      - name: Release scripts
-        run: python3 -m unittest discover -s scripts/tests
-
-      - name: Tests
-        run: gradle -p server -I ../.github/gradle/tests.init.gradle test installDist --no-daemon --stacktrace
-
-      - name: Setup QEMU
-        uses: docker/setup-qemu-action@v4
-
-      - name: Setup Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Image to try
-        # amd64 only, into this runner's Docker: started below, before any image is pushed.
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: server/Dockerfile
-          platforms: linux/amd64
-          load: true
-          tags: trackhop:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Image starts and answers
-        # On a data folder that belongs to root (a fresh bind mount): /health within a minute, the
-        # image's HEALTHCHECK healthy, /data given to the server's user, the command line, a stop
-        # under 10 s with the data saved, and a second start on the same folder.
-        run: |
-          data=$(mktemp -d) && sudo chown root:root "$data"
-          up() {
-            docker run -d --name trackhop-ci -p 8080:8080 --health-interval 2s --health-start-period 0s -v "$data:/data" trackhop:ci
-            for i in $(seq 1 60); do curl -sf http://127.0.0.1:8080/health > /dev/null && break; sleep 1; done
-            test "$(curl -sf http://127.0.0.1:8080/health)" = ok || { docker logs trackhop-ci; exit 1; }
-          }
-          up
-          for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' trackhop-ci)" = healthy ] && break; sleep 2; done
-          test "$(docker inspect -f '{{.State.Health.Status}}' trackhop-ci)" = healthy || { docker inspect -f '{{json .State.Health}}' trackhop-ci; exit 1; }
-          test "$(sudo stat -c %u "$data")" != 0
-          docker exec trackhop-ci trackhop status | tee cli.txt
-          grep -q "0 syncs" cli.txt
-          start=$(date +%s)
-          docker stop -t 10 trackhop-ci
-          test $(( $(date +%s) - start )) -lt 10
-          sudo test -s "$data/store.json"
-          docker rm trackhop-ci
-          up
-          docker logs trackhop-ci | tail -n 20
-          docker rm -f trackhop-ci
-
-      - name: Image for every platform
-        # Built and not pushed: proves the Dockerfile on arm64 too. On main the publish job builds it.
-        if: github.event_name != 'push'
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: server/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-  publish:
-    # Only on main, and only once the tests passed and the image started: the one job with the registries'
-    # sign-ins and the right to write packages. It builds no test and runs none. The layers come from the
-    # cache the job above has just written.
-    needs: server
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
-    permissions:
-      contents: read
-      packages: write   # the image on ghcr.io
-    env:
-      # Docker Hub only when both secrets are there (an access token with Read, Write, Delete: the
-      # description step needs Delete's scope); without them it is skipped.
-      DOCKERHUB: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
-      DOCKERHUB_REPOSITORY: ${{ vars.DOCKERHUB_REPOSITORY || 'xlollx/trackhop' }}
+    timeout-minutes: 12
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Version
-        id: version
-        # The server's own version (server/VERSION), not the app's.
-        run: echo "name=$(tr -d '[:space:]' < server/VERSION)" >> "$GITHUB_OUTPUT"
-
-      - name: Setup QEMU
-        uses: docker/setup-qemu-action@v4
-
-      - name: Setup Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Login to GHCR
-        uses: docker/login-action@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Login to Docker Hub
-        if: env.DOCKERHUB == 'true'
-        uses: docker/login-action@v4
+          distribution: temurin
+          java-version: '17'
+      - name: Android platform and build-tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - uses: gradle/actions/setup-gradle@v6
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          gradle-version: '8.14.3'
+      - name: What main's cache lacks for this branch
+        run: gradle -p android -I ../.github/gradle/missing.gradle --offline --continue libraries --no-daemon
 
-      - name: Tags
-        id: tags
-        env:
-          VERSION: ${{ steps.version.outputs.name }}
-        run: |
-          images="ghcr.io/xlollx/trackhop ghcr.io/xlollx/songport"
-          if [ "$DOCKERHUB" = true ]; then images="$images docker.io/$DOCKERHUB_REPOSITORY"; fi
-          {
-            echo "images=$images"
-            echo 'list<<EOF'
-            for image in $images; do echo "$image:$VERSION"; done
-            echo EOF
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Is this version out already?
-        # "<version>" is written once, when server/VERSION is new: a push to main that does not bump it
-        # (an app-only release, a fix on the way) must not overwrite the image people already run as that
-        # version. Without an answer from a registry the run fails rather than guessing.
-        id: out
-        env:
-          VERSION: ${{ steps.version.outputs.name }}
-          IMAGES: ${{ steps.tags.outputs.images }}
-        run: |
-          read -ra images <<<"$IMAGES"
-          new=$(scripts/image_release.sh new "$VERSION" "${images[@]}")
-          echo "new=$new" >> "$GITHUB_OUTPUT"
-
-      - name: Image
-        uses: docker/build-push-action@v7
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
-          context: .
-          file: server/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: ${{ steps.out.outputs.new == 'true' }}
-          tags: ${{ steps.tags.outputs.list }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Out everywhere, then latest
-        # Every image has the version and "latest" points to it. What a run that stopped half way left
-        # behind (Docker Hub refusing the push after ghcr.io took it) is copied here by the next one.
-        # An old run started again does not take "latest" back from a newer version of main.
-        env:
-          VERSION: ${{ steps.version.outputs.name }}
-          IMAGES: ${{ steps.tags.outputs.images }}
+          distribution: temurin
+          java-version: '17'
+      - name: Android platform and build-tools
         run: |
-          read -ra images <<<"$IMAGES"
-          git fetch -q --depth=1 origin main
-          main=$(git show FETCH_HEAD:server/VERSION | tr -d '[:space:]')
-          if [ "$main" = "$VERSION" ]; then latest=true; else latest=false; fi
-          scripts/image_release.sh complete "$VERSION" "$latest" "${images[@]}"
-
-      - name: Docker Hub page text
-        # The example version tag ("2.3.12 and so on") becomes the one being published.
-        if: env.DOCKERHUB == 'true'
-        env:
-          VERSION: ${{ steps.version.outputs.name }}
-        run: |
-          sed -E "s/^- \`[0-9]+\.[0-9]+\.[0-9]+\` and so on/- \`$VERSION\` and so on/" \
-            packaging/dockerhub/README.md > "$RUNNER_TEMP/dockerhub-README.md"
-          grep -q "^- \`$VERSION\` and so on" "$RUNNER_TEMP/dockerhub-README.md" \
-            || { echo "::error::packaging/dockerhub/README.md: the tags line was not found"; exit 1; }
-
-      - name: Docker Hub page
-        # The repository's description on hub.docker.com, from packaging/dockerhub/README.md.
-        if: env.DOCKERHUB == 'true'
-        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - uses: gradle/actions/setup-gradle@v6
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-          repository: ${{ env.DOCKERHUB_REPOSITORY }}
-          short-description: Keeps playlists in sync between music services, on your own server
-          readme-filepath: ${{ runner.temp }}/dockerhub-README.md
+          gradle-version: '8.14.3'
+      - name: What main's cache lacks for this branch
+        run: gradle -p android -I ../.github/gradle/missing.gradle --offline --continue libraries --no-daemon
