@@ -47,6 +47,10 @@ final class Home: NSObject, ObservableObject {
         web.uiDelegate = self
         web.allowsBackForwardNavigationGestures = true
         web.accessibilityIdentifier = "pages"
+        // Between two pages, and before the first: the phone's own background, not a white flash in the dark theme.
+        web.isOpaque = false
+        web.backgroundColor = .systemBackground
+        web.scrollView.backgroundColor = .systemBackground
         web.addGestureRecognizer(Touches { [weak self] in self?.long.touch() })
         start()
     }
