@@ -1,0 +1,92 @@
+name: NewPipe import
+
+# Proof, for "Playlists for NewPipe", that NewPipe itself takes the file Trackhop makes: the official
+# APK on an emulator, a real export of it, Trackhop's own command, and the import through NewPipe's
+# settings and the system's file picker (.github/scripts/newpipe-import.py says what is checked).
+# Everything in the backups is invented; the emulator is in airplane mode. Lives on the branch
+# roadmap-io-newpipe alone, and starts when these two files change there: a workflow that is not on
+# main cannot be started from GitHub's page.
+on:
+  push:
+    branches: [ roadmap-io-newpipe ]
+    paths:
+      - '.github/workflows/newpipe-import.yml'
+      - '.github/scripts/newpipe-import.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newpipe-import
+  cancel-in-progress: true
+
+env:
+  # From github.com/TeamNewPipe/NewPipe/releases; the same sum as in newpipe.net/api/data.json.
+  NEWPIPE_VERSION: 0.29.3
+  NEWPIPE_SHA256: 0ab2b9b5103bd3173cb4540f9a2fe660d93a44ac17254e7d13b26d1d8f012192
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: NewPipe's official APK
+        run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/newpipe.apk" "https://github.com/TeamNewPipe/NewPipe/releases/download/v$NEWPIPE_VERSION/NewPipe_v$NEWPIPE_VERSION.apk"
+          echo "$NEWPIPE_SHA256  $RUNNER_TEMP/newpipe.apk" | sha256sum -c -
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.14.3'
+          cache-read-only: true
+
+      - name: Trackhop's server and command
+        run: gradle -p server installDist --no-daemon --stacktrace
+
+      - name: The script without a phone
+        run: python3 .github/scripts/newpipe-import.py --without-phone server/build/install/songport-server/bin "$RUNNER_TEMP/dry"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: The import, in NewPipe
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 .github/scripts/newpipe-import.py "$RUNNER_TEMP/newpipe.apk" server/build/install/songport-server/bin newpipe-out
+
+      - name: Summary
+        if: always()
+        run: |
+          { echo '```'; cat newpipe-out/report.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -rf newpipe-out/files
+
+      - name: Keep the pictures and the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: newpipe-import
+          path: newpipe-out/
+          if-no-files-found: ignore
+          retention-days: 30
