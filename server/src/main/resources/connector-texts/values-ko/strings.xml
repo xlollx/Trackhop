@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_signin_button">브라우저로 로그인</string>
+    <string name="browser_signin_desc">이 컴퓨터의 브라우저 창이 %1$s 페이지로 열려요. 거기서 평소처럼 로그인한 뒤 창을 닫으세요. Trackhop은 세션만 보관하고 비밀번호는 절대 보관하지 않아요.</string>
+    <string name="browser_signin_desc_shown">Trackhop 옆에서 실행되는 브라우저로 %1$s 페이지가 여기에 열려요. 평소처럼 로그인한 뒤 “로그인했어요”를 누르세요. Trackhop은 세션만 보관하고 비밀번호는 절대 보관하지 않아요.</string>
+    <string name="browser_open_title">열린 창에서 %1$s에 로그인하세요.</string>
+    <string name="browser_open_desc">끝나면 창을 닫거나 “%1$s”를 누르세요.</string>
+    <string name="browser_done_button">로그인했어요</string>
+    <string name="browser_cancel_button">취소</string>
+    <string name="browser_back_to_window">창으로 돌아가기</string>
+    <string name="browser_checking">%1$s에서 세션을 확인하는 중…</string>
+    <string name="browser_done_ok">%1$s에 로그인했어요.</string>
+    <string name="browser_is_off">브라우저로 로그인하기가 설정에서 꺼져 있어요.</string>
+    <string name="browser_missing_none">브라우저로 로그인하려면 이 컴퓨터에 Chrome, Edge, Brave 또는 Chromium을 설치하고 Trackhop을 다시 시작하세요. 그때까지는 아래 설명대로 세션을 붙여넣으세요.</string>
+    <string name="browser_missing_package">이 Trackhop 패키지는 컴퓨터의 브라우저를 열 수 없어요. 아래 설명대로 세션을 붙여넣거나, trackhop.org에서 Trackhop을 설치해 브라우저로 로그인하세요.</string>
+    <string name="browser_missing_container">아무것도 복사하지 않고 여기서 로그인할 수도 있어요. 이 서버 옆에 Trackhop 브라우저를 추가하세요.</string>
+    <string name="browser_guide">추가하는 방법</string>
+    <string name="browser_paste_instead">또는 브라우저의 세션 붙여넣기</string>
+    <string name="browser_same">바로 이 브라우저에서 복사했어요 (Trackhop이 이 브라우저의 사용자 에이전트와 언어를 써요)</string>
+    <string name="browser_setting">웹 커넥터에 브라우저로 로그인 (%1$s)</string>
+    <string name="browser_setting_desc">끄면 세션은 붙여넣기만 할 수 있고, Trackhop이 세션을 갱신하려고 브라우저를 여는 일도 없어요.</string>
+    <string name="browser_page_title">%1$s 로그인</string>
+    <string name="browser_page_hint">이것은 %1$s의 실제 페이지예요. 주소는 창 위쪽에 있어요. 입력한 내용은 그 페이지로 전달되고 저장되지 않아요.</string>
+    <string name="browser_page_type">여기에 입력</string>
+    <string name="browser_page_show">표시</string>
+    <string name="browser_page_lost">연결이 끊겼어요. 다시 시도하는 중…</string>
+    <string name="browser_page_taken">이 창은 이제 다른 페이지에서 열려 있어요.</string>
+    <string name="browser_http_warning">이 페이지는 암호화되지 않았어요(http). 여기에 입력한 비밀번호를 서버 사이의 네트워크에 있는 다른 사람이 읽을 수 있어요. 집 네트워크에서만 계속하거나 https로 Trackhop을 여세요.</string>
+    <string name="browser_http_continue">계속</string>
+    <string name="browser_error_start">%1$s: 브라우저가 열리지 않았어요. 다시 시도하고, 또 그러면 세션을 붙여넣으세요.</string>
+    <string name="browser_error_closed">%1$s: 로그인을 취소했어요.</string>
+    <string name="browser_error_time">%1$s: 아무도 쓰지 않아 창을 닫았어요.</string>
+    <string name="browser_error_not_signed_in">%1$s: 그 페이지에 아직 로그인하지 않았어요. %1$s가 거기서 로그인을 거부하면, 이미 로그인한 브라우저의 세션을 붙여넣으세요.</string>
+    <string name="browser_error_busy">%1$s: 브라우저가 다른 로그인에 쓰이고 있어요. 몇 분 뒤 다시 시도하세요.</string>
+    <string name="browser_error_key">%1$s: 브라우저 컨테이너가 다른 Trackhop의 것이에요. 둘에 같은 TRACKHOP_BROWSER_KEY를 주거나 브라우저 컨테이너의 데이터를 지우세요.</string>
+    <string name="browser_error_container">%1$s: 브라우저 컨테이너가 응답하지 않아요. 실행 중인지 확인하세요.</string>
+    <string name="provider_note_apple_web">music.apple.com에서 Apple 계정으로 로그인하세요. Apple Developer Program도 휴대폰도 필요 없어요. Apple Music 구독이 필요해요. 웹 플레이어의 세션을 쓰므로 공식 경로가 아니고 Apple 약관에 어긋나며 작동을 멈출 수 있어요.</string>
+    <string name="apple_web_no_session">여기에는 Apple Music 세션이 없어요. media-user-token 쿠키가 빠졌어요. music.apple.com에 로그인한 브라우저에서 복사하세요.</string>
+    <string name="apple_web_signed_out">Apple이 이 세션을 거부했어요. 로그아웃되었거나 만료되었어요. music.apple.com에 다시 로그인해 새로 복사하세요.</string>
+</resources>

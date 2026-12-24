@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_signin_button">Войти через браузер</string>
+    <string name="browser_signin_desc">Откроется окно браузера этого компьютера на странице %1$s. Войдите там как обычно, затем закройте окно. Trackhop хранит только сессию и никогда — ваш пароль.</string>
+    <string name="browser_signin_desc_shown">Страница %1$s откроется здесь, в браузере, который работает рядом с Trackhop. Войдите как обычно, затем нажмите «Вход выполнен». Trackhop хранит только сессию и никогда — ваш пароль.</string>
+    <string name="browser_open_title">Войдите в %1$s в открывшемся окне.</string>
+    <string name="browser_open_desc">Когда закончите, закройте окно или нажмите «%1$s».</string>
+    <string name="browser_done_button">Вход выполнен</string>
+    <string name="browser_cancel_button">Отмена</string>
+    <string name="browser_back_to_window">Вернуться к окну</string>
+    <string name="browser_checking">Проверка сессии в %1$s…</string>
+    <string name="browser_done_ok">Вход в %1$s выполнен.</string>
+    <string name="browser_is_off">Вход через браузер отключён в настройках.</string>
+    <string name="browser_missing_none">Чтобы входить через браузер, установите на этот компьютер Chrome, Edge, Brave или Chromium и перезапустите Trackhop. А пока вставьте сессию, как описано ниже.</string>
+    <string name="browser_missing_package">Этот пакет Trackhop не может открыть браузер компьютера. Вставьте сессию, как описано ниже, или установите Trackhop с trackhop.org, чтобы входить через браузер.</string>
+    <string name="browser_missing_container">Можно войти и здесь, ничего не копируя: добавьте браузер Trackhop рядом с этим сервером.</string>
+    <string name="browser_guide">Как его добавить</string>
+    <string name="browser_paste_instead">Или вставьте сессию из браузера</string>
+    <string name="browser_same">Она скопирована из этого же браузера (тогда Trackhop использует его user agent и язык)</string>
+    <string name="browser_setting">Входить в веб-коннекторы через браузер (%1$s)</string>
+    <string name="browser_setting_desc">Если это выключено, сессии можно только вставлять, и Trackhop никогда не открывает браузер, чтобы обновить сессию.</string>
+    <string name="browser_page_title">Вход в %1$s</string>
+    <string name="browser_page_hint">Это настоящая страница %1$s: её адрес виден вверху окна. То, что вы вводите, отправляется на эту страницу и не сохраняется.</string>
+    <string name="browser_page_type">Пишите здесь</string>
+    <string name="browser_page_show">Показать</string>
+    <string name="browser_page_lost">Соединение потеряно. Повторная попытка…</string>
+    <string name="browser_page_taken">Это окно теперь открыто на другой странице.</string>
+    <string name="browser_http_warning">Эта страница не зашифрована (http). Пароль, введённый здесь, могут прочитать другие в сети между вами и сервером. Продолжайте только в домашней сети или откройте Trackhop по https.</string>
+    <string name="browser_http_continue">Продолжить</string>
+    <string name="browser_error_start">%1$s: браузер не открылся. Попробуйте ещё раз; если это повторится, вставьте сессию.</string>
+    <string name="browser_error_closed">%1$s: вход отменён.</string>
+    <string name="browser_error_time">%1$s: окно закрыто, потому что им никто не пользовался.</string>
+    <string name="browser_error_not_signed_in">%1$s: вход на этой странице ещё не выполнен. Если %1$s там не пускает, вставьте сессию из браузера, где вход уже выполнен.</string>
+    <string name="browser_error_busy">%1$s: браузер занят другим входом. Попробуйте через несколько минут.</string>
+    <string name="browser_error_key">%1$s: контейнер браузера принадлежит другому Trackhop. Задайте обоим одинаковый TRACKHOP_BROWSER_KEY или удалите данные контейнера браузера.</string>
+    <string name="browser_error_container">%1$s: контейнер браузера не отвечает. Проверьте, что он запущен.</string>
+    <string name="provider_note_apple_web">Вход с учётной записью Apple на music.apple.com: без Apple Developer Program и без телефона. Нужна подписка Apple Music. Использует сессию веб-плеера: неофициальный путь, противоречит условиям Apple, может перестать работать.</string>
+    <string name="apple_web_no_session">Здесь нет сессии Apple Music: не хватает cookie media-user-token. Скопируйте его из браузера, где вы вошли на music.apple.com.</string>
+    <string name="apple_web_signed_out">Apple отклонила эту сессию: она закрыта или истекла. Войдите снова на music.apple.com и скопируйте новую.</string>
+</resources>

@@ -18,6 +18,45 @@ COPY android/app/src/main/res android/app/src/main/res
 COPY server server
 RUN gradle -p server installDist --no-daemon --quiet
 
+# What both images below take from here, at the paths it has in them: the browser image can so be made
+# again from a published release, unchanged (.github/workflows/browser-image.yml).
+FROM scratch AS files
+COPY --from=build /src/server/build/install/songport-server /opt/songport
+COPY --chmod=755 server/docker-entrypoint.sh /usr/local/bin/trackhop-entrypoint
+COPY --chmod=755 server/docker-cli.sh /usr/local/bin/trackhop
+
+# The `browser` image (--target browser; the tags `browser` and `<version>-browser`): the same server and,
+# beside it, an ordinary Chromium on a virtual display, so that people sign in to the web players inside
+# Trackhop's own page (docs/desktop-webengine.md). As one container it is the whole server; started with
+# the command `browser` it is only the browser, for a second container next to the plain image.
+# Debian: its Chromium is a package with quick security updates, on amd64 and arm64 (Ubuntu's is a Snap).
+FROM eclipse-temurin:17-jre AS java
+FROM debian:trixie-slim AS browser
+LABEL org.opencontainers.image.title="Trackhop server with a browser" \
+      org.opencontainers.image.description="Trackhop server, and the browser its web connectors sign in with" \
+      org.opencontainers.image.source="https://github.com/xlollx/Trackhop" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"
+# Fonts for the twelve languages, Mesa for the pages that draw with WebGL, tini to clear away the
+# processes a closed browser leaves.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        chromium chromium-sandbox tigervnc-standalone-server xkb-data x11-xkb-utils libgl1-mesa-dri libegl1 \
+        fonts-liberation fonts-dejavu-core fonts-noto-cjk fonts-noto-color-emoji ca-certificates curl tini tzdata \
+    && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man
+RUN groupadd --system songport && useradd --system --gid songport --home-dir /data songport \
+    && groupadd --system browser && useradd --system --gid browser --home-dir /browser browser \
+    && mkdir -p /data /browser && chown songport:songport /data && chown browser:browser /browser && chmod 700 /browser
+COPY --from=java /opt/java/openjdk /opt/java/openjdk
+COPY server/browser-policies.json /etc/chromium/policies/managed/trackhop.json
+COPY --from=files / /
+ENV JAVA_HOME=/opt/java/openjdk SONGPORT_DATA=/data SONGPORT_PORT=8080 LANG=C.UTF-8 LC_ALL=C.UTF-8 PATH="/usr/local/bin:/opt/songport/bin:/opt/java/openjdk/bin:${PATH}"
+ENV SONGPORT_SERVER_OPTS="-XX:+ExitOnOutOfMemoryError" TRACKHOP_WITH_BROWSER=1
+VOLUME /data
+EXPOSE 8080
+HEALTHCHECK --interval=60s --timeout=5s --start-period=60s --retries=3 \
+    CMD if [ -e /tmp/trackhop-only-browser ]; then bash -c ': < /dev/tcp/127.0.0.1/9333'; else curl -fsS -o /dev/null "http://127.0.0.1:${SONGPORT_PORT:-8080}/health"; fi || exit 1
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/trackhop-entrypoint"]
+
+# The server's own image, the one built when no target is named.
 FROM eclipse-temurin:17-jre
 LABEL org.opencontainers.image.title="Trackhop server" \
       org.opencontainers.image.description="Keeps playlists in sync between music services, on your own server" \
@@ -27,9 +66,7 @@ LABEL org.opencontainers.image.title="Trackhop server" \
 # rename to Trackhop: existing data volumes and compose files rely on them.
 RUN groupadd --system songport && useradd --system --gid songport --home-dir /data songport \
     && mkdir -p /data && chown songport:songport /data
-COPY --from=build /src/server/build/install/songport-server /opt/songport
-COPY --chmod=755 server/docker-entrypoint.sh /usr/local/bin/trackhop-entrypoint
-COPY --chmod=755 server/docker-cli.sh /usr/local/bin/trackhop
+COPY --from=files / /
 # No USER: the entrypoint starts as root only to give /data to the songport user (or PUID/PGID), then
 # runs the server as that user (server/docker-entrypoint.sh).
 # UTF-8 file names (a playlist file "Città.csv").

@@ -71,8 +71,17 @@ def cliScripts = tasks.register('cliStartScripts', CreateStartScripts) {
     classpath = tasks.named('startScripts').get().classpath
     defaultJvmOpts = ['-XX:TieredStopAtLevel=1', '-XX:+UseSerialGC', '-Xmx128m']
 }
+// `trackhop-browser`, the browser container's own program (BrowserAgent.kt, the `browser` image).
+def browserScripts = tasks.register('browserStartScripts', CreateStartScripts) {
+    mainClass = 'com.xlollx.songport.server.BrowserAgent'
+    applicationName = 'trackhop-browser'
+    outputDir = layout.buildDirectory.dir('browser-scripts').get().asFile
+    classpath = tasks.named('startScripts').get().classpath
+    defaultJvmOpts = ['-XX:TieredStopAtLevel=1', '-XX:+UseSerialGC', '-Xmx96m']
+}
 distributions.main.contents {
     into('bin') { from(cliScripts) }
+    into('bin') { from(browserScripts) }
 }
 
 tasks.register('desktopLibs', Copy) {

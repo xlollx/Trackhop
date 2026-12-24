@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_signin_button">Accedi con il browser</string>
+    <string name="browser_signin_desc">Si apre una finestra del browser di questo computer sulla pagina di %1$s. Accedi lì come fai sempre, poi chiudi la finestra. Trackhop conserva solo la sessione, mai la password.</string>
+    <string name="browser_signin_desc_shown">La pagina di %1$s si apre qui, in un browser che gira accanto a Trackhop. Accedi come fai sempre, poi premi \"Ho fatto l\'accesso\". Trackhop conserva solo la sessione, mai la password.</string>
+    <string name="browser_open_title">Accedi a %1$s nella finestra che si è aperta.</string>
+    <string name="browser_open_desc">Quando hai finito, chiudi la finestra o premi \"%1$s\".</string>
+    <string name="browser_done_button">Ho fatto l\'accesso</string>
+    <string name="browser_cancel_button">Annulla</string>
+    <string name="browser_back_to_window">Torna alla finestra</string>
+    <string name="browser_checking">Controllo la sessione con %1$s…</string>
+    <string name="browser_done_ok">Accesso a %1$s fatto.</string>
+    <string name="browser_is_off">L\'accesso con il browser è disattivato nelle Impostazioni.</string>
+    <string name="browser_missing_none">Per accedere con il browser, installa Chrome, Edge, Brave o Chromium su questo computer e riavvia Trackhop. Nel frattempo incolla la sessione come spiegato sotto.</string>
+    <string name="browser_missing_package">Questo pacchetto di Trackhop non può aprire il browser del computer. Incolla la sessione come spiegato sotto, oppure installa Trackhop da trackhop.org per accedere con il browser.</string>
+    <string name="browser_missing_container">Puoi anche accedere qui senza copiare niente: aggiungi il browser di Trackhop accanto a questo server.</string>
+    <string name="browser_guide">Come aggiungerlo</string>
+    <string name="browser_paste_instead">Oppure incolla la sessione di un browser</string>
+    <string name="browser_same">L\'ho copiata da questo stesso browser (Trackhop ne usa allora user agent e lingua)</string>
+    <string name="browser_setting">Accedi ai connettori web con il browser (%1$s)</string>
+    <string name="browser_setting_desc">Se è disattivato, le sessioni si possono solo incollare e Trackhop non apre mai il browser per rinnovarne una.</string>
+    <string name="browser_page_title">Accedi a %1$s</string>
+    <string name="browser_page_hint">Questa è la vera pagina di %1$s: il suo indirizzo è in cima alla finestra. Quello che scrivi va a quella pagina e non viene salvato.</string>
+    <string name="browser_page_type">Scrivi qui</string>
+    <string name="browser_page_show">Mostra</string>
+    <string name="browser_page_lost">Connessione persa. Nuovo tentativo…</string>
+    <string name="browser_page_taken">Questa finestra ora è aperta in un\'altra pagina.</string>
+    <string name="browser_http_warning">Questa pagina non è cifrata (http). Una password scritta qui può essere letta da altri sulla rete tra te e il server. Continua solo se sei nella rete di casa, oppure apri Trackhop con https.</string>
+    <string name="browser_http_continue">Continua</string>
+    <string name="browser_error_start">%1$s: il browser non si è aperto. Riprova; se succede ancora, incolla la sessione.</string>
+    <string name="browser_error_closed">%1$s: accesso annullato.</string>
+    <string name="browser_error_time">%1$s: la finestra è stata chiusa perché nessuno la stava usando.</string>
+    <string name="browser_error_not_signed_in">%1$s: su quella pagina non hai ancora fatto l\'accesso. Se %1$s lì lo rifiuta, incolla la sessione di un browser dove hai già fatto l\'accesso.</string>
+    <string name="browser_error_busy">%1$s: il browser è occupato da un altro accesso. Riprova tra qualche minuto.</string>
+    <string name="browser_error_key">%1$s: il container del browser appartiene a un altro Trackhop. Dai a entrambi la stessa TRACKHOP_BROWSER_KEY, oppure cancella i dati del container del browser.</string>
+    <string name="browser_error_container">%1$s: il container del browser non risponde. Controlla che sia avviato.</string>
+    <string name="provider_note_apple_web">Accedi con il tuo account Apple su music.apple.com: non servono né l\'Apple Developer Program né il telefono. Serve un abbonamento ad Apple Music. Usa la sessione del player web: non è una via ufficiale, è contraria ai termini di Apple e può smettere di funzionare.</string>
+    <string name="apple_web_no_session">Qui non c\'è una sessione di Apple Music: manca il cookie media-user-token. Copialo da un browser dove hai fatto l\'accesso a music.apple.com.</string>
+    <string name="apple_web_signed_out">Apple ha rifiutato questa sessione: è chiusa o scaduta. Accedi di nuovo a music.apple.com e copiane una nuova.</string>
+</resources>

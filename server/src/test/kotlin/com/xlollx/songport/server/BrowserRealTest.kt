@@ -1,0 +1,316 @@
+package com.xlollx.songport.server
+
+import com.sun.net.httpserver.HttpServer
+import com.xlollx.songport.net.Http
+import com.xlollx.songport.ytmbridge.BridgeNet
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import okhttp3.Interceptor
+import okhttp3.Request
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.net.URI
+import java.net.URLEncoder
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.util.Base64
+import java.util.Collections
+
+/**
+ * A real Chromium, a virtual display and a made-up service on this computer: the whole way from the
+ * button to a call with the session, on Desktop and on Docker. It runs where TRACKHOP_BROWSER_TEST names
+ * a Chromium and TRACKHOP_BROWSER_TEST_DISPLAY an Xtigervnc (server.yml has both), never against a real
+ * service. The made-up service signs in like one, writes down everything the browser says of itself, and
+ * tries to look around the network it was opened from.
+ */
+class BrowserRealTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    private val chromium = System.getenv("TRACKHOP_BROWSER_TEST")?.let(::File)?.takeIf { it.isFile }
+    private val display = System.getenv("TRACKHOP_BROWSER_TEST_DISPLAY")?.takeIf { File(it).isFile }
+    /** "--no-sandbox" where the tests run as root: never part of the product's own command line. */
+    private val extra = System.getenv("TRACKHOP_BROWSER_TEST_ARGS")?.split(' ')?.filter { it.isNotBlank() }.orEmpty()
+
+    private class Hit(val host: String, val method: String, val path: String, val headers: Map<String, String>, val body: String)
+    private val hits: MutableList<Hit> = Collections.synchronizedList(ArrayList())
+    private val open = ArrayList<AutoCloseable>()
+    private lateinit var site: HttpServer
+    private var renewals = 0
+    private val port get() = site.address.port
+
+    private fun b64(s: String) = Base64.getUrlEncoder().withoutPadding().encodeToString(s.toByteArray())
+    private val developerToken = "${b64("""{"typ":"JWT","alg":"ES256"}""")}.${b64("""{"iss":"made-up","exp":4102444800}""")}.${b64("signature-made-up")}"
+
+    /** The service's page: one field over most of the window, so a tap in the middle finds it. */
+    private val login = """<!doctype html><title>Sign in</title><body style="margin:0"><form method="post" action="/login"><input name="who" autocomplete="off" style="position:fixed;left:0;top:0;width:100vw;height:85vh;font-size:40px;box-sizing:border-box"></form>"""
+    private val inside = """<!doctype html><title>Player</title><script src="/assets/index-1a2b.js"></script><script>
+        (async()=>{const d=navigator.userAgentData,w=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(1);i.onerror=()=>r(0);i.src=n;setTimeout(()=>r(0),4000)});
+        const gl=(()=>{try{return !!document.createElement('canvas').getContext('webgl')}catch(e){return false}})();
+        const near=[await w('http://127.0.0.1:PORT/near-loopback'),await w('http://localhost:PORT/near-localhost'),await w('http://trackhop.example/near-own')];
+        fetch('/api/me',{headers:{'Authorization':'Bearer DEV'}});
+        await fetch('/story',{method:'POST',body:JSON.stringify({ua:navigator.userAgent,webdriver:navigator.webdriver===true,languages:navigator.languages,zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
+        brands:d?d.brands.map(b=>b.brand+' '+b.version).sort():[],platform:d?d.platform:'',mobile:d?d.mobile:false,w:innerWidth,h:innerHeight,ow:outerWidth,oh:outerHeight,sw:screen.width,sh:screen.height,dpr:devicePixelRatio,gl:gl,near:near})});
+        document.title='told'})()</script>"""
+
+    @Before fun start() {
+        assumeTrue("set TRACKHOP_BROWSER_TEST and TRACKHOP_BROWSER_TEST_DISPLAY to run", chromium != null && display != null)
+        site = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        site.executor = java.util.concurrent.Executors.newCachedThreadPool { Thread(it).apply { isDaemon = true } }
+        site.createContext("/") { ex ->
+            val h = Hit(ex.requestHeaders.getFirst(MEANT) ?: ex.requestHeaders.getFirst("Host").orEmpty(), ex.requestMethod, ex.requestURI.path, ex.requestHeaders.entries.associate { it.key.lowercase() to it.value.joinToString(", ") }, String(ex.requestBody.readBytes()))
+            hits += h
+            val signedIn = "session=ok" in h.headers["cookie"].orEmpty()
+            var code = 200; var type = "text/html; charset=utf-8"; var body = ""
+            when {
+                h.path == "/login" && h.method == "POST" -> {
+                    // A session's own cookie, one that lasts only as long as the browser, and the token the player keeps.
+                    listOf("session=ok; Path=/; HttpOnly", "media-user-token=0.first%3D; Path=/; Max-Age=86400", "apple-account=not-ours; Path=/; HttpOnly").forEach { ex.responseHeaders.add("Set-Cookie", it) }
+                    ex.responseHeaders.add("Location", "/"); code = 303
+                }
+                h.path == "/" && signedIn -> { if (renewals > 0) ex.responseHeaders.add("Set-Cookie", "media-user-token=0.renewed${renewals++}; Path=/; Max-Age=86400"); body = inside.replace("PORT", "$port").replace("DEV", developerToken) }
+                h.path == "/" -> body = login
+                h.path.startsWith("/assets/") -> { type = "text/javascript"; body = "const t=\"$developerToken\";" }
+                h.path == "/v1/me/storefront" -> {
+                    type = "application/json"
+                    if (h.headers["music-user-token"].orEmpty() in refused) { code = 401; body = """{"errors":[{"detail":"made-up refusal"}]}""" } else body = """{"data":[{"id":"it"}]}"""
+                }
+                h.path == "/v1/me/library/playlists" -> {
+                    type = "application/json"
+                    if (h.headers["music-user-token"].orEmpty() in refused) { code = 401; body = """{"errors":[{"detail":"made-up refusal"}]}""" }
+                    else body = """{"data":[{"id":"p.made-up","type":"library-playlists","attributes":{"name":"Mine","canEdit":true}}]}"""
+                }
+                h.path.startsWith("/v1/") -> { type = "application/json"; body = """{"data":[]}""" }
+                h.path == "/story" || h.path == "/api/me" -> { type = "application/json"; body = "{}" }
+                else -> code = 404
+            }
+            ex.responseHeaders.add("Content-Type", type)
+            val bytes = body.toByteArray()
+            ex.sendResponseHeaders(code, if (bytes.isEmpty()) -1 else bytes.size.toLong())
+            ex.responseBody.use { if (bytes.isNotEmpty()) it.write(bytes) }
+        }
+        site.start()
+        // Trackhop's own calls to Apple go to the made-up service too.
+        fun here(r: Request) = r.newBuilder().url(r.url.newBuilder().scheme("http").host("127.0.0.1").port(port).build()).header(MEANT, r.url.host).build()
+        BridgeNet.interceptor = Interceptor { it.proceed(here(it.request())) }
+        rewrite { here(it) }
+        EngineSessions.RENEW_MS = 3_000
+    }
+
+    @After fun stop() {
+        if (chromium == null || display == null) return
+        BridgeNet.interceptor = null; rewrite(null)
+        BrowserEngine.place = null; WebSites.forTests.clear(); EngineSessions.RENEW_MS = 12_000
+        open.asReversed().forEach { runCatching { it.close() } }
+        site.stop(0)
+    }
+
+    /** Core's own hook for its tests. */
+    private fun rewrite(f: ((Request) -> Request)?) = Http::class.java.getDeclaredField("rewrite").apply { isAccessible = true }.set(null, f)
+    private val refused: MutableSet<String> = Collections.synchronizedSet(HashSet())
+
+    private fun until(what: String, seconds: Int = 40, ok: () -> Boolean) {
+        val end = System.currentTimeMillis() + seconds * 1000L
+        while (!ok()) { assertTrue("$what; seen: ${hits.map { "${it.method} ${it.host}${it.path}" }}", System.currentTimeMillis() < end); Thread.sleep(100) }
+    }
+
+    private fun env() = ServerEnv(tmp.newFolder(), Strings.load(null), "http://127.0.0.1")
+    private fun service(at: String) = WebSite(AppleWebServerProvider.SERVICE, "Apple Music", "$at/", "$at/",
+        WebSite.Cookies(listOf(URI(at).host), listOf("media-user-token"), keep = listOf("media-user-token")))
+
+    // ------------------------------------------------------------------ what everyone says
+
+    private fun story(): JsonObject = Json.parseToJsonElement(hits.last { it.path == "/story" }.body).jsonObject
+    private fun JsonObject.s(k: String) = (this[k] as JsonPrimitive).content
+    private fun JsonObject.list(k: String) = (this[k] as JsonArray).map { (it as JsonPrimitive).contentOrNull.orEmpty() }
+    private fun brands(header: String) = Regex("\"([^\"]*)\";v=\"([^\"]*)\"").findAll(header).map { it.groupValues[1] + " " + it.groupValues[2] }.toList().sorted()
+
+    /** The page's own words, the headers it came with, and every call Trackhop made with the session afterwards: one browser. */
+    private fun oneStory(driven: Boolean, afterwards: List<Hit>) {
+        val s = story()
+        val page = hits.last { it.path == "/" && it.method == "GET" }.headers
+        assertEquals(page["user-agent"], s.s("ua"))
+        assertFalse(s.s("ua"), "Headless" in s.s("ua"))
+        assertFalse(hits.any { "Headless" in it.headers.values.joinToString() })
+        assertEquals(brands(page["sec-ch-ua"]!!), s.list("brands"))
+        assertEquals(page["sec-ch-ua-platform"], "\"${s.s("platform")}\"")
+        assertEquals("?0", page["sec-ch-ua-mobile"])
+        assertEquals("the languages in one order", s.list("languages"), page["accept-language"]!!.split(',').map { it.substringBefore(';').trim() })
+        val major = Regex("Chrome/(\\d+)").find(s.s("ua"))!!.groupValues[1]
+        assertTrue("the name and the number agree", s.list("brands").any { it == "Chromium $major" })
+        assertEquals("nothing drives the window of a sign-in, and what is driven says so", driven.toString(), s.s("webdriver"))
+        assertTrue("the window fits its screen", s.s("ow").toInt() <= s.s("sw").toInt() && s.s("w").toInt() <= s.s("ow").toInt() && s.s("h").toInt() < s.s("oh").toInt())
+        for (h in afterwards) for (n in listOf("user-agent", "sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform", "accept-language")) assertEquals("$n of ${h.host}${h.path}", page[n], h.headers[n])
+        assertTrue(afterwards.isNotEmpty())
+    }
+
+    // ------------------------------------------------------------------ Desktop
+
+    /** The user's own screen, with nobody at it: a display of its own for the test. */
+    private fun screen(): Map<String, String> {
+        val p = ProcessBuilder(display!!, ":97", "-geometry", "1400x1000", "-depth", "24", "-rfbunixpath", File(tmp.root, "screen").path, "-rfbport", "-1", "-SecurityTypes", "None", "-nolisten", "tcp")
+            .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
+        open += AutoCloseable { p.destroy(); p.waitFor() }
+        val end = System.currentTimeMillis() + 15_000
+        while (!File(tmp.root, "screen").exists()) { assertTrue("no display", p.isAlive && System.currentTimeMillis() < end); Thread.sleep(50) }
+        return mapOf("DISPLAY" to ":97")
+    }
+
+    @Test fun `on Desktop a sign-in in the browser's own window becomes a session that works and renews itself`() {
+        val env = env()
+        BrowserEngine.place = LocalBrowser(BrowserLauncher(chromium!!, tmp.newFolder("profiles"), extra = extra, environment = screen()))
+        val at = "http://127.0.0.1:$port"
+        WebSites.forTests[AppleWebServerProvider.SERVICE] = service(at)
+        val p = AppleWebServerProvider()
+
+        // Closed without signing in: said, and nothing is kept.
+        var s = EngineSessions.start(env, p, WindowStart(""))!!
+        until("the window") { hits.any { it.path == "/" } }
+        s.finish(true)
+        until("the end") { !s.running }
+        assertEquals(env.text("browser_error_not_signed_in", "Apple Music"), s.message)
+        assertFalse(p.isConnected(env))
+
+        // The user signs in: here the page's own form is sent by hand, from a page of the same profile.
+        val first = hits.size
+        s = EngineSessions.start(env, p, WindowStart(""))!!
+        until("the window again") { hits.size > first }
+        Rfb0(File(tmp.root, "screen")).use { r -> until("signed in") { r.tapAndType(700, 500, "someone"); Thread.sleep(700); hits.any { it.path == "/login" } } }
+        until("the page's story") { hits.any { it.path == "/story" } }
+        val before = hits.size
+        s.finish(true)
+        until("checked") { !s.running }
+        assertNull(s.message, s.message)
+        assertTrue(p.isConnected(env))
+        assertEquals("Apple Music (IT)", p.accountName(env))
+        val kept = env.tokens.get(p.id)!!
+        assertEquals("the player's token and nothing else of the account", "media-user-token=0.first%3D", kept.accessToken)
+        assertEquals(listOf("Mine"), runBlocking { p.playlists(env) }.map { it.name })
+        val calls = hits.drop(before).filter { it.host.endsWith("music.apple.com") }
+        assertTrue(calls.any { it.path == "/v1/me/library/playlists" && it.headers["music-user-token"] == "0.first=" })
+        oneStory(driven = false, afterwards = calls)
+
+        // Apple refuses the token: the page is opened again out of sight, and the call goes on with the new one.
+        renewals = 1; refused += "0.first="
+        assertEquals(listOf("Mine"), runBlocking { p.playlists(env) }.map { it.name })
+        assertTrue(env.tokens.get(p.id)!!.accessToken.startsWith("media-user-token=0.renewed"))
+        oneStory(driven = false, afterwards = hits.filter { it.host.endsWith("music.apple.com") })
+
+        // The player's own page run by Trackhop: the token it sends is read, and the browser does not hide who drives it.
+        val seen = EngineSessions.visit(env, p.id, WebSites.of(p.serviceId)!!, null) { _, _, e ->
+            if (e.method != "Network.requestWillBeSent") null else EngineSessions.headers(e.params.obj("request")!!.obj("headers")?.let { e.params.obj("request")!! } ?: return@visit null).entries.firstOrNull { it.key.equals("authorization", true) }?.value
+        }
+        assertEquals("Bearer $developerToken", seen)
+        val stories = hits.count { it.path == "/story" }
+        EngineSessions.visit(env, p.id, WebSites.of(p.serviceId)!!, null, 6_000) { _, _, _ -> if (hits.count { it.path == "/story" } > stories) true else null }
+        oneStory(driven = true, afterwards = hits.filter { it.host.endsWith("music.apple.com") })
+
+        // Signing out takes the profile with it.
+        p.disconnect(env)
+        assertTrue(File(tmp.root, "profiles").listFiles().orEmpty().isEmpty())
+    }
+
+    /** The test's hands on a display: a tap, then typing. */
+    private class Rfb0(file: File) : AutoCloseable {
+        private val ch = java.nio.channels.SocketChannel.open(java.net.StandardProtocolFamily.UNIX).also { it.connect(java.net.UnixDomainSocketAddress.of(file.toPath())) }
+        val rfb = Rfb(object : java.io.InputStream() {
+            override fun read(): Int = ByteArray(1).let { if (read(it, 0, 1) < 0) -1 else it[0].toInt() and 0xff }
+            override fun read(b: ByteArray, off: Int, len: Int): Int = ch.read(java.nio.ByteBuffer.wrap(b, off, len))
+        }, object : java.io.OutputStream() {
+            override fun write(b: Int) = write(byteArrayOf(b.toByte()), 0, 1)
+            override fun write(b: ByteArray, off: Int, len: Int) { val buf = java.nio.ByteBuffer.wrap(b, off, len); while (buf.hasRemaining()) ch.write(buf) }
+        }) { runCatching { ch.close() } }.also { it.open() }
+        fun tapAndType(x: Int, y: Int, text: String) { rfb.pointer(x, y, 0); rfb.pointer(x, y, 1); rfb.pointer(x, y, 0); Thread.sleep(300); rfb.type(text + "\n") }
+        override fun close() = rfb.close()
+    }
+
+    // ------------------------------------------------------------------ Docker
+
+    @Test fun `on Docker the window is shown in Trackhop's page, used from it, and nothing of the network around is reached`() {
+        val env = env()
+        val home = tmp.newFolder("container")
+        val agent = BrowserAgent(BrowserLauncher(chromium!!, File(home, "profiles"), extra = extra, environment = mapOf("HOME" to home.path)), home, listOf(display!!), log = {}).start(InetAddress.getLoopbackAddress(), 0)
+        open += agent
+        // The internet of this test: service.example is outside and is the made-up service; every other name and number is as it is.
+        val outside = InetAddress.getByAddress(byteArrayOf(93, -72, -40, 34))
+        val gates = Collections.synchronizedList(ArrayList<BrowserGate>())
+        BrowserEngine.place = RemoteBrowser("127.0.0.1:${agent.port}", RemoteBrowser.keyIn(tmp.root, null)) { first ->
+            BrowserGate(setOf("trackhop.example"), first, resolve = { n -> if (n == "service.example" || n == "trackhop.example") listOf(outside) else InetAddress.getAllByName(n).toList() }, connect = { Socket(InetAddress.getLoopbackAddress(), port) }).also { gates += it }
+        }
+        WebSites.forTests[AppleWebServerProvider.SERVICE] = service("http://service.example")
+        installServerConnectors()
+        val web = Web(env, Runner(env), Auth(env), "sekret", "test").start(0).also { s -> open += AutoCloseable { s.stop(0) } }
+        val base = "http://127.0.0.1:${web.address.port}"
+        val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
+        val auth = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
+        fun send(method: String, path: String, body: String = "", ticket: String? = null) = client.send(HttpRequest.newBuilder(URI("$base/connectors/apple_bridge$path")).header("Authorization", auth).apply {
+            ticket?.let { header("X-Trackhop-Window", it) }
+            if (method == "POST") { header("Origin", base); header("Content-Type", "application/x-www-form-urlencoded") }
+        }.method(method, HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofByteArray())
+
+        assertEquals(303, send("POST", "/browser-signin", "language=it-IT&timeZone=Asia%2FTokyo&width=500&height=800&scale=2").statusCode())
+        val ticket = Regex("data-ticket=\"([0-9a-z]+)\"").find(String(send("GET", "/browser").body()))!!.groupValues[1]
+        until("the service's page") { hits.any { it.path == "/" && it.host == "service.example" } }
+        var size = 0
+        until("a picture") { val f = send("GET", "/browser/next?v=0", ticket = ticket); if (f.statusCode() == 200) size = f.body().size; size > 5_000 }
+        fun play(events: String) = assertEquals(204, send("POST", "/browser/input", "events=" + URLEncoder.encode(events, Charsets.UTF_8), ticket).statusCode())
+        // A name with accents and other alphabets, typed as a phone's keyboard gives it.
+        val name = "Zoë Žluťoučký Лена 音楽"
+        until("signed in") {
+            play("""[{"m":[500,800,0]},{"m":[500,800,1]},{"m":[500,800,0]}]"""); Thread.sleep(500)
+            play("""[{"k":"SelectAll"},{"t":"$name"}]"""); Thread.sleep(700); play("""[{"k":"Enter"}]"""); Thread.sleep(1_500)
+            hits.any { it.path == "/login" }
+        }
+        assertEquals("who=" + URLEncoder.encode(name, Charsets.UTF_8), hits.first { it.path == "/login" }.body)
+        until("the page's story") { hits.any { it.path == "/story" } }
+        val told = story()
+        assertEquals("the user's own clock and language", "Asia/Tokyo" to "it-IT", told.s("zone") to told.list("languages").first())
+        assertEquals("2", told.s("dpr"))
+        assertTrue("sharp on a phone, and wide enough for a desktop page", told.s("w").toInt() in 480..500)
+        // The page asked for this machine, by number and by name, and for Trackhop's own address: nobody heard it.
+        assertEquals(listOf("0", "0", "0"), told.list("near"))
+        assertFalse(hits.any { it.path.startsWith("/near") })
+        assertTrue(gates.sumOf { it.refused } >= 3)
+
+        val before = hits.size
+        assertEquals(303, send("POST", "/browser-done").statusCode())
+        until("checked") { EngineSessions.signIn(env, "apple_bridge")?.running != true }
+        assertEquals(null, EngineSessions.signIn(env, "apple_bridge")?.message)
+        assertTrue(String(send("GET", "").body()).contains(env.text("browser_done_ok", "Apple Music")))
+        val p = AppleWebServerProvider()
+        assertEquals("media-user-token=0.first%3D", env.tokens.get(p.id)!!.accessToken)
+        assertEquals(listOf("Mine"), runBlocking { p.playlists(env) }.map { it.name })
+        oneStory(driven = false, afterwards = hits.drop(before).filter { it.host.endsWith("music.apple.com") })
+
+        // Renewed by the container, with nobody looking.
+        renewals = 1; refused += "0.first="
+        assertEquals(listOf("Mine"), runBlocking { p.playlists(env) }.map { it.name })
+        assertNotEquals("media-user-token=0.first%3D", env.tokens.get(p.id)!!.accessToken)
+        assertNotNull(p.accountName(env))
+        // The container's folder holds the profile and nothing that says whose it is.
+        assertTrue(File(home, "profiles").listFiles().orEmpty().single().name == BrowserEngine.profile(env.dataDir, p.id))
+        p.disconnect(env)
+        assertTrue(File(home, "profiles").listFiles().orEmpty().isEmpty())
+    }
+
+    private companion object { const val MEANT = "X-Test-Meant-Host" }
+}

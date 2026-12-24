@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_signin_button">Tarayıcıyla oturum aç</string>
+    <string name="browser_signin_desc">Bu bilgisayardaki tarayıcının bir penceresi %1$s sayfasında açılır. Orada her zamanki gibi oturum açın, sonra pencereyi kapatın. Trackhop yalnızca oturumu saklar, şifrenizi asla.</string>
+    <string name="browser_signin_desc_shown">%1$s sayfası burada, Trackhop\'un yanında çalışan bir tarayıcıda açılır. Her zamanki gibi oturum açın, sonra \"Oturum açtım\" düğmesine basın. Trackhop yalnızca oturumu saklar, şifrenizi asla.</string>
+    <string name="browser_open_title">Açılan pencerede %1$s oturumunu açın.</string>
+    <string name="browser_open_desc">Bitince pencereyi kapatın veya \"%1$s\" düğmesine basın.</string>
+    <string name="browser_done_button">Oturum açtım</string>
+    <string name="browser_cancel_button">İptal</string>
+    <string name="browser_back_to_window">Pencereye dön</string>
+    <string name="browser_checking">Oturum %1$s ile denetleniyor…</string>
+    <string name="browser_done_ok">%1$s oturumu açıldı.</string>
+    <string name="browser_is_off">Tarayıcıyla oturum açma Ayarlar\'da kapalı.</string>
+    <string name="browser_missing_none">Tarayıcıyla oturum açmak için bu bilgisayara Chrome, Edge, Brave veya Chromium kurun ve Trackhop\'u yeniden başlatın. O zamana kadar oturumu aşağıda anlatıldığı gibi yapıştırın.</string>
+    <string name="browser_missing_package">Bu Trackhop paketi bilgisayarın tarayıcısını açamaz. Oturumu aşağıda anlatıldığı gibi yapıştırın veya tarayıcıyla oturum açmak için Trackhop\'u trackhop.org\'dan kurun.</string>
+    <string name="browser_missing_container">Hiçbir şey kopyalamadan burada da oturum açabilirsiniz: Trackhop tarayıcısını bu sunucunun yanına ekleyin.</string>
+    <string name="browser_guide">Nasıl eklenir</string>
+    <string name="browser_paste_instead">Ya da bir tarayıcının oturumunu yapıştırın</string>
+    <string name="browser_same">Bunu bu tarayıcıdan kopyaladım (Trackhop o zaman onun user agent\'ını ve dilini kullanır)</string>
+    <string name="browser_setting">Web bağlayıcılarında tarayıcıyla oturum aç (%1$s)</string>
+    <string name="browser_setting_desc">Kapalıyken oturumlar yalnızca yapıştırılabilir ve Trackhop bir oturumu yenilemek için tarayıcıyı asla açmaz.</string>
+    <string name="browser_page_title">%1$s oturumu aç</string>
+    <string name="browser_page_hint">Bu, %1$s\'in gerçek sayfasıdır: adresi pencerenin üstündedir. Yazdıklarınız o sayfaya gider ve kaydedilmez.</string>
+    <string name="browser_page_type">Buraya yazın</string>
+    <string name="browser_page_show">Göster</string>
+    <string name="browser_page_lost">Bağlantı koptu. Yeniden deneniyor…</string>
+    <string name="browser_page_taken">Bu pencere artık başka bir sayfada açık.</string>
+    <string name="browser_http_warning">Bu sayfa şifreli değil (http). Buraya yazılan bir şifreyi, sizinle sunucu arasındaki ağda başkaları okuyabilir. Yalnızca ev ağınızdaysanız devam edin veya Trackhop\'u https ile açın.</string>
+    <string name="browser_http_continue">Devam et</string>
+    <string name="browser_error_start">%1$s: tarayıcı açılmadı. Yeniden deneyin; tekrar olursa oturumu yapıştırın.</string>
+    <string name="browser_error_closed">%1$s: oturum açma iptal edildi.</string>
+    <string name="browser_error_time">%1$s: pencere, kimse kullanmadığı için kapatıldı.</string>
+    <string name="browser_error_not_signed_in">%1$s: o sayfada henüz oturum açmadınız. %1$s orada oturum açmayı reddederse, oturumunuzun açık olduğu bir tarayıcının oturumunu yapıştırın.</string>
+    <string name="browser_error_busy">%1$s: tarayıcı başka bir oturum açma için kullanılıyor. Birkaç dakika sonra yeniden deneyin.</string>
+    <string name="browser_error_key">%1$s: tarayıcı kapsayıcısı başka bir Trackhop\'a ait. İkisine de aynı TRACKHOP_BROWSER_KEY değerini verin veya tarayıcı kapsayıcısının verilerini silin.</string>
+    <string name="browser_error_container">%1$s: tarayıcı kapsayıcısı yanıt vermiyor. Çalıştığını denetleyin.</string>
+    <string name="provider_note_apple_web">music.apple.com\'da Apple hesabınızla oturum açın: Apple Developer Program da telefon da gerekmez. Apple Music aboneliği gerekir. Web oynatıcının oturumunu kullanır: resmi bir yol değildir, Apple\'ın koşullarına aykırıdır, çalışmayı bırakabilir.</string>
+    <string name="apple_web_no_session">Burada Apple Music oturumu yok: media-user-token çerezi eksik. Onu music.apple.com oturumunuzun açık olduğu bir tarayıcıdan kopyalayın.</string>
+    <string name="apple_web_signed_out">Apple bu oturumu reddetti: kapatılmış veya süresi dolmuş. music.apple.com\'da yeniden oturum açın ve yenisini kopyalayın.</string>
+</resources>

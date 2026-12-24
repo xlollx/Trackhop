@@ -232,6 +232,17 @@ internal class BrowserAgent(
 
         private fun JsonObject.int(key: String): Int = (this[key] as? JsonPrimitive)?.intOrNull ?: 0
 
+        /**
+         * What a container asks of the command line. A container's /dev/shm is 64 MB and Chromium fails on a
+         * big page there: its files go to /tmp. Chromium's own sandbox needs namespaces that Docker's default
+         * rules refuse: used where they are there, and where they are not the container is the box, with
+         * nothing in it but the profiles and no way out but Trackhop's gate.
+         */
+        private fun own(): List<String> = listOf("--disable-dev-shm-usage") + if (namespaces()) emptyList() else listOf("--no-sandbox")
+        private fun namespaces(): Boolean = runCatching {
+            ProcessBuilder("unshare", "--user", "--pid", "--fork", "true").redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().let { it.waitFor(5, TimeUnit.SECONDS) && it.exitValue() == 0 }
+        }.getOrDefault(false)
+
         /** The container's start (server/Dockerfile, `trackhop-browser`). */
         @JvmStatic
         fun main(args: Array<String>) {
@@ -240,7 +251,7 @@ internal class BrowserAgent(
             val exe = File(env["TRACKHOP_BROWSER"] ?: "/usr/bin/chromium")
             val display = env["TRACKHOP_BROWSER_DISPLAY"] ?: "/usr/bin/Xtigervnc"
             if (!exe.isFile || !File(display).isFile) { println("This image has no browser: use ghcr.io/xlollx/trackhop:browser"); exitProcess(1) }
-            val launcher = BrowserLauncher(exe, File(home, "profiles"), extra = env["TRACKHOP_BROWSER_ARGS"]?.split(' ')?.filter { it.isNotBlank() }.orEmpty(), environment = mapOf("HOME" to home.path))
+            val launcher = BrowserLauncher(exe, File(home, "profiles"), extra = own() + env["TRACKHOP_BROWSER_ARGS"]?.split(' ')?.filter { it.isNotBlank() }.orEmpty(), environment = mapOf("HOME" to home.path))
             val agent = BrowserAgent(launcher, home, listOf(display), env["TRACKHOP_BROWSER_KEY"]?.trim()?.takeIf { it.isNotEmpty() })
                 .start(env["TRACKHOP_BROWSER_BIND"]?.let { InetAddress.getByName(it) }, env["TRACKHOP_BROWSER_PORT"]?.toIntOrNull() ?: PORT)
             println("Trackhop browser: ready on port ${agent.port}, ${agent.version() ?: "version unknown"}. It starts a browser only when Trackhop asks.")

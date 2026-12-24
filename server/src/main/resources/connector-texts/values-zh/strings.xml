@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_signin_button">用浏览器登录</string>
+    <string name="browser_signin_desc">这台电脑的浏览器会打开一个窗口，显示 %1$s 的页面。像平时一样在那里登录，然后关闭窗口。Trackhop 只保存会话，绝不保存你的密码。</string>
+    <string name="browser_signin_desc_shown">%1$s 的页面会在这里打开，由运行在 Trackhop 旁边的浏览器显示。像平时一样登录，然后点按“我已登录”。Trackhop 只保存会话，绝不保存你的密码。</string>
+    <string name="browser_open_title">请在打开的窗口中登录 %1$s。</string>
+    <string name="browser_open_desc">完成后，关闭窗口或点按“%1$s”。</string>
+    <string name="browser_done_button">我已登录</string>
+    <string name="browser_cancel_button">取消</string>
+    <string name="browser_back_to_window">返回窗口</string>
+    <string name="browser_checking">正在向 %1$s 确认会话…</string>
+    <string name="browser_done_ok">已登录 %1$s。</string>
+    <string name="browser_is_off">用浏览器登录已在设置中关闭。</string>
+    <string name="browser_missing_none">要用浏览器登录，请在这台电脑上安装 Chrome、Edge、Brave 或 Chromium，然后重新启动 Trackhop。在此之前，请按下面的说明粘贴会话。</string>
+    <string name="browser_missing_package">这个 Trackhop 安装包无法打开电脑的浏览器。请按下面的说明粘贴会话，或从 trackhop.org 安装 Trackhop，以便用浏览器登录。</string>
+    <string name="browser_missing_container">你也可以在这里登录而无需复制任何内容：在这台服务器旁边添加 Trackhop 浏览器。</string>
+    <string name="browser_guide">如何添加</string>
+    <string name="browser_paste_instead">或粘贴浏览器的会话</string>
+    <string name="browser_same">我就是从这个浏览器复制的（Trackhop 会使用它的 user agent 和语言）</string>
+    <string name="browser_setting">用浏览器登录网页连接器（%1$s）</string>
+    <string name="browser_setting_desc">关闭后，会话只能粘贴，Trackhop 也绝不会打开浏览器来续期。</string>
+    <string name="browser_page_title">登录 %1$s</string>
+    <string name="browser_page_hint">这是 %1$s 的真实页面：它的地址显示在窗口顶部。你输入的内容会发送到该页面，不会被保存。</string>
+    <string name="browser_page_type">在此输入</string>
+    <string name="browser_page_show">显示</string>
+    <string name="browser_page_lost">连接已断开，正在重试…</string>
+    <string name="browser_page_taken">这个窗口现在已在另一个页面打开。</string>
+    <string name="browser_http_warning">此页面未加密（http）。你在这里输入的密码可能会被你与服务器之间网络上的其他人读取。请仅在家庭网络中继续，或用 https 打开 Trackhop。</string>
+    <string name="browser_http_continue">继续</string>
+    <string name="browser_error_start">%1$s：浏览器没有打开。请重试；如果再次出现，请粘贴会话。</string>
+    <string name="browser_error_closed">%1$s：已取消登录。</string>
+    <string name="browser_error_time">%1$s：窗口因无人使用而关闭。</string>
+    <string name="browser_error_not_signed_in">%1$s：你还没有在该页面登录。如果 %1$s 在那里拒绝登录，请粘贴已登录浏览器的会话。</string>
+    <string name="browser_error_busy">%1$s：浏览器正用于另一次登录。请几分钟后再试。</string>
+    <string name="browser_error_key">%1$s：浏览器容器属于另一个 Trackhop。请给两者设置相同的 TRACKHOP_BROWSER_KEY，或删除浏览器容器的数据。</string>
+    <string name="browser_error_container">%1$s：浏览器容器没有响应。请检查它是否正在运行。</string>
+    <string name="provider_note_apple_web">在 music.apple.com 上用你的 Apple 账户登录：无需加入 Apple Developer Program，也无需手机。需要订阅 Apple Music。使用网页播放器的会话：并非官方途径，违反 Apple 的条款，可能随时失效。</string>
+    <string name="apple_web_no_session">这里没有 Apple Music 会话：缺少名为 media-user-token 的 cookie。请从已登录 music.apple.com 的浏览器中复制。</string>
+    <string name="apple_web_signed_out">Apple 拒绝了这个会话：它已注销或已过期。请重新登录 music.apple.com 并复制新的会话。</string>
+</resources>
