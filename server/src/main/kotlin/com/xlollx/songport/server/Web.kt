@@ -249,6 +249,11 @@ class Web(
         if (password == null && localHosts == null && account == null && !localName(ex.requestHeaders.getFirst("Host"), extraHosts)) {
             return send(ex, 403, "Unknown host. Without SONGPORT_PASSWORD, Trackhop answers only to an IP address, localhost or a local name: set SONGPORT_PASSWORD, or add this name to SONGPORT_HOSTS.", "text/plain")
         }
+        // After too many wrong passwords not even the right one is looked at for a while: said, and for how long.
+        passwordWaitMs(ex).takeIf { it > 0 }?.let { wait ->
+            ex.responseHeaders.set("Retry-After", ((wait + 999) / 1000).toString())
+            return sendSignInEnded(ex, "Too many wrong passwords: wait ${MultiUser.waitText(wait)}", "Then try again. Until then not even the right password works.", "/", "Try again", 429)
+        }
         if (!authorized(ex)) {
             ex.responseHeaders.add("WWW-Authenticate", "Basic realm=\"Trackhop\", charset=\"UTF-8\"")
             return sendSignInEnded(ex, "Password required", "Trackhop did not get your password. Try again: your browser asks for it. If no password box appears (an app on the home screen may not show one), open Trackhop's address in your browser instead.", "/", "Try again")
@@ -320,6 +325,13 @@ class Web(
     /** Wrong passwords, per client and account, with a wait that grows (LoginLimit.kt, #17). */
     private val failures = LoginLimit()
 
+    /** How long the password that came with this request is not looked at, right or wrong; 0 when none came. */
+    private fun passwordWaitMs(ex: HttpExchange): Long {
+        val pw = password ?: return 0
+        if (ex.requestHeaders.getFirst("Authorization")?.startsWith("Basic ") != true) return 0
+        return failures.waitMs(KnownBrowser.client(ex, pw, user.orEmpty()), user.orEmpty())
+    }
+
     private fun authorized(ex: HttpExchange): Boolean {
         val pw = password ?: return true
         val header = ex.requestHeaders.getFirst("Authorization") ?: return false
@@ -375,9 +387,9 @@ class Web(
      * iPhone's home screen has no address bar and no Back to leave a bare line of text. Its style is its own:
      * asking for /style.css would ask for the password again.
      */
-    internal fun sendSignInEnded(ex: HttpExchange, plain: String, text: String, href: String, label: String) {
-        if (ex.requestHeaders.getFirst("Accept")?.contains("text/html") != true) return send(ex, 401, plain, "text/plain")
-        send(ex, 401, """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${h(plain)} · Trackhop</title></head>
+    internal fun sendSignInEnded(ex: HttpExchange, plain: String, text: String, href: String, label: String, code: Int = 401) {
+        if (ex.requestHeaders.getFirst("Accept")?.contains("text/html") != true) return send(ex, code, plain, "text/plain")
+        send(ex, code, """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${h(plain)} · Trackhop</title></head>
 <body style="font:16px/1.5 system-ui,sans-serif;background:#09090A;color:#EEEBE5;margin:0;padding:24px"><h1 style="font-size:24px">${h(plain)}</h1><p>${h(text)}</p>
 <p><a href="${h(href)}" style="display:inline-block;padding:12px 20px;border-radius:22px;background:#E9C27A;color:#241904;text-decoration:none;font-weight:600">${h(label)}</a></p></body></html>""")
     }
