@@ -73,7 +73,7 @@ class YouTubeContractTest : ContractTest() {
         json(page(listOf(
             """{"id":"PLIp","snippet":{"title":"Private video","resourceId":{"videoId":"priv"}},"contentDetails":{"videoId":"priv"}}""",
             """{"id":"PLId","snippet":{"title":"Deleted video","resourceId":{"videoId":"del"}},"contentDetails":{"videoId":"del"}}""",
-            item(3), item(4),
+            item(3, title = "Song 3"), item(4),
         ), null))
         json("""{"items":[{"id":"${vid(4)}"}]}""")
         val u = yt.unplayable(env, "PL1")
