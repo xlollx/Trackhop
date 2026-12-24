@@ -14,9 +14,12 @@ data class UnplayableEntry(val track: Track, val index: Int, val reason: String 
     val key: String get() = "$index:${track.id}"
 }
 
-/** One replacement made by the tool: what was taken out and what went in (null: only removed). */
+/**
+ * One replacement made by the tool: what was taken out and what went in (null: only removed), and the
+ * place the entry had ([index], -1 in a fix kept by a version before 2.5).
+ */
 @Serializable
-data class UnplayableSwap(val removed: Track, val added: Track? = null)
+data class UnplayableSwap(val removed: Track, val added: Track? = null, val index: Int = -1)
 
 /** What the tool changed in one playlist, kept so it can be undone. */
 @Serializable

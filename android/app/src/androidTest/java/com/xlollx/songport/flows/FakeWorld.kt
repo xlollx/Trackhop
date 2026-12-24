@@ -163,6 +163,7 @@ class FakeProvider(
 ) : MusicProvider, com.xlollx.songport.providers.PlayCounts {
     override val supportsPodcasts: Boolean get() = podcasts
     override val canRemoveTracks: Boolean get() = !(FakeWorld.keepsTracks && serviceId == "deezer")
+    override val likesArePlaylist: Boolean get() = serviceId == "deezer" && FakeWorld.likesList != null
     override fun isLikes(playlistId: String?): Boolean =
         super.isLikes(playlistId) || playlistId != null && serviceId == "deezer" && playlistId == FakeWorld.likesList
     override val supportsAlbums: Boolean get() = FakeWorld.savedAlbums && serviceId == "spotify"

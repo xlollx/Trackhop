@@ -29,6 +29,8 @@ class Store private constructor(context: Context) : FileStore(context.filesDir) 
         fun family(providerId: String): String = FileStore.family(providerId)
 
         @Volatile private var instance: Store? = null
+        /** Whether [get] answers at once, or has the saved state to read first (seconds, when it is large). */
+        val isRead: Boolean get() = instance != null
         fun get(context: Context): Store = instance ?: synchronized(this) {
             instance ?: Store(context.applicationContext).also { instance = it; FileStore.install(it) }
         }

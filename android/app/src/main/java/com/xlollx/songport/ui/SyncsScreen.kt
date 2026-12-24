@@ -144,9 +144,6 @@ import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -1634,7 +1631,7 @@ private fun JobCard(
                     IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = { runIds.forEach { if (paused) SyncState.resume(it) else SyncState.pause(it) } }) {
                         Icon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, stringResource(if (paused) R.string.sync_resume else R.string.sync_pause))
                     }
-                    IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = { runIds.forEach { SyncState.stop(it) } }) { Icon(Icons.Filled.Stop, stringResource(R.string.sync_stop)) }
+                    IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = { if (group != null) com.xlollx.songport.sync.Scheduler.stopGroup(ctx, group.group.id) else runIds.forEach { SyncState.stop(it) } }) { Icon(Icons.Filled.Stop, stringResource(R.string.sync_stop)) }
                 }
             } else if (!small) {
                 if (group != null) {
@@ -2370,7 +2367,7 @@ private fun LiveSheet2(job: SyncJob, onReview: (String) -> Unit, onRun: (SyncJob
                 }
             } else {
                 // The run is over: what it did, and the two ways on.
-                val report = data.reports.firstOrNull { it.jobId == job.id && !it.partial }
+                val report = data.reports.firstOrNull { it.jobId == job.id && !it.partial && !it.stopped }
                 if (report == null) Text(stringResource(R.string.live_empty), style = MaterialTheme.typography.bodyMedium)
                 else LiveSummary(job, report, onReview = { onDismiss(); onReview(report.id) }, onRetry = {
                     store.forgetMisses(job, report.notFoundTracks.map { it.id })
@@ -3041,10 +3038,7 @@ fun SyncEditorScreen(
                 // The source as chosen so far, when it is a playlist of a service (not a link, Shazam or a radio).
                 val chosen = { srcPlaylist?.takeIf { !linkMode && !shazamMode && !radioMode }?.let { PlaylistRef(srcProvider, it.id, it.name) } }
                 // A shortcut to the other kind of sync: the same two buttons head the multi-sync editor.
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(selected = true, onClick = {}, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.nway_one_target), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    SegmentedButton(selected = false, onClick = { onSeveral(chosen()) }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text(stringResource(R.string.nway_several_targets), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                }
+                TwoChoices(stringResource(R.string.nway_one_target), stringResource(R.string.nway_several_targets), secondChosen = false, onChoose = { if (it) onSeveral(chosen()) })
                 NwayEntryCard { onSeveral(chosen()) }
             }
             // Nothing to sync from yet, or only one service to sync between: say so, with the way to connect one.

@@ -363,6 +363,7 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                                     pl.trackCount.takeIf { it >= 0 }?.let { stringResource(R.string.tracks_count, it) },
                                     pl.isPublic?.let { stringResource(if (it) R.string.playlist_public else R.string.playlist_private) },
                                 )
+                                likesNote(provider, pl.id, pl.name)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                                 if (sub.isNotEmpty()) Text(sub.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             var menu by remember { mutableStateOf(false) }

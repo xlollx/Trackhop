@@ -323,7 +323,7 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                 // "Why wasn't it matched?" (2.2): ?track=<id of a track not found in the last run> or ?q=Artist - Title.
                 rest[2] == "why" && method == "GET" -> {
                     val source = query["track"]?.let { id ->
-                        env.store.data.reports.filter { it.jobId == job.id }.maxByOrNull { it.startedEpoch }?.unmatchedTracks?.firstOrNull { it.id == id }
+                        env.store.data.reports.filter { it.jobId == job.id && !it.stopped }.maxByOrNull { it.startedEpoch }?.unmatchedTracks?.firstOrNull { it.id == id }
                             ?: return true.also { error(404, "No track with that id among the last run's not found.") }
                     } ?: query["q"]?.trim()?.takeIf { it.isNotEmpty() }?.let { q ->
                         val (artists, title) = com.xlollx.songport.sync.PlaylistFiles.splitArtistTitle(q)

@@ -60,6 +60,13 @@ object BridgeCore {
     fun releaseIdle() { YtmWeb.releaseIdle(); WebEngine.releaseIdle(); AmazonBridge.releaseIdle() }
 
     fun call(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle {
+        val answer = answer(ctx, method, arg, extras)
+        // The phone's secure storage did not open: the session is in a plain file, and the app says so on its card.
+        if ((method == "status" || method.endsWith(".status")) && PlainFallback.inUse(SessionTransfer.fileOf(serviceOf(method).ifEmpty { "ytm" }, Slots.of(extras)))) answer.putBoolean("plain", true)
+        return answer
+    }
+
+    private fun answer(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle {
         BridgeNet.attach(ctx.filesDir)
         // The account the call is about: absent (every Trackhop before 1.15) means the primary one.
         val slot = Slots.of(extras)
@@ -107,8 +114,8 @@ object BridgeCore {
                     val pageId = arg?.trim().orEmpty()
                     val name = extras?.getString("name")
                     ytm.setChannel(ctx, pageId, name)
-                    val cookies = ytm.cookies(ctx)
-                    if (cookies != null) runCatching { YtmClient(ctx, slot).accountName() }.getOrNull()?.let { ytm.save(ctx, cookies, it) }
+                    val turn = ytm.turn.now
+                    if (ytm.isConnected(ctx)) runCatching { YtmClient(ctx, slot).accountName() }.getOrNull()?.let { ytm.name(ctx, turn, it) }
                     Bundle().apply { putString("channel", ytm.channel(ctx)); putString("channelName", ytm.channelName(ctx)); putString("account", ytm.account(ctx)) }
                 }
                 "playlists" -> ok(json.encodeToString(client.playlists()))
@@ -426,10 +433,10 @@ object BridgeCore {
                 "spotify.token" -> {
                     val t = SpotifyBridge.token(ctx, slot)
                     val sess = SpotifyBridge.session(slot)
+                    val turn = sess.turn.now
                     if (sess.get(ctx, "userId") == null) runCatching {
                         val (id, name) = SpotifyBridge.accountInfo(ctx, slot)
-                        id?.let { sess.put(ctx, "userId", it) }
-                        sess.save(ctx, sess.cookies(ctx) ?: "", name)
+                        sess.turn.during(turn) { id?.let { sess.put(ctx, "userId", it) }; sess.name(ctx, turn, name) }
                     }
                     Bundle().apply {
                         putString("token", t.value)
@@ -479,9 +486,10 @@ object BridgeCore {
                 // a refusal keeps the profile before. Nothing read from the other profile is reused.
                 "deezer.profile" -> {
                     val sess = DeezerBridge.session(slot)
+                    val turn = sess.turn.now
                     val user = DeezerWebClient(ctx, slot).setProfile(arg)
                     deezerCache.clear()
-                    sess.cookies(ctx)?.let { sess.save(ctx, it, user.name ?: sess.account(ctx)) }
+                    user.name?.let { sess.name(ctx, turn, it) }
                     Bundle().apply { putString("profile", arg); putString("account", sess.account(ctx)) }
                 }
                 "deezer.disconnect" -> { DeezerBridge.session(slot).clear(ctx); DeezerWebClient.forget(slot); deezerCache.clear(); Bundle() }

@@ -1096,7 +1096,7 @@ class FakeServerProvidersTest {
         assertEquals(1.0, Matcher.score(wanted, found.first()), 0.0)
         assertTrue(Matcher.score(wanted, found[1]) < 1.0)
         // The ids are asked for with the search.
-        assertTrue(requests.filter { it.path == "/Items" }.all { it.query["Fields"] == listOf("ProviderIds,Path") })
+        assertTrue(requests.filter { it.path == "/Items" }.all { it.query["Fields"] == listOf("ProviderIds,Path,Genres") })
         // Without the id, the same search cannot tell the parts apart: none of them is exact.
         assertTrue(p.search(ctx, wanted.copy(mbids = emptyList())).none { Matcher.score(wanted.copy(mbids = emptyList()), it) >= 1.0 })
     }

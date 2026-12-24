@@ -127,4 +127,21 @@ class ShareIntentFlowTest : FlowTest() {
         assertEquals(FakeWorld.trackId("deezer", 0), after.last().id)
         assertEquals("deezer", store.data.settings.shareTarget)
     }
+
+    @Test
+    fun aSharedSongGoesToTheLikesAndNotToThePlaylistNamedSo() {
+        FakeWorld.likesList = "hearts"
+        FakeWorld.playlists.getValue("deezer") += FakeWorld.FakePlaylist("hearts", "My hearts", mutableListOf())
+        FakeWorld.playlists.getValue("deezer") += FakeWorld.FakePlaylist("plain", s(R.string.liked_songs), mutableListOf())
+        store.updateSettings { it.copy(shareTarget = "deezer") }
+        launch(shareIntent("https://open.spotify.com/track/${FakeWorld.trackId("spotify", 0)}?si=q"))
+        waitText(s(R.string.share_sheet_best, "Deezer"), ms = 20_000)
+        click(s(R.string.share_sheet_add))
+        waitText(s(R.string.likes_list_note, "Deezer"))
+        waitText(s(R.string.likes_lookalike_note, "Deezer"))
+        click("\u2665 My hearts")
+        waitText(s(R.string.share_track_added, "\u2665 My hearts"))
+        assertEquals(1, FakeWorld.playlist("deezer", "My hearts")!!.tracks.size)
+        assertEquals(0, FakeWorld.playlist("deezer", s(R.string.liked_songs))!!.tracks.size)
+    }
 }

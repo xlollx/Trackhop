@@ -57,17 +57,23 @@ object Unplayable {
     /**
      * The order a playlist should have once the fixes are applied: [current] (the listing after
      * the replacements were added and the dead entries removed) with each replacement moved to the
-     * spot its dead entry had. Entries that the listing does not hold are left alone; a replacement
-     * already in the right place is not moved.
+     * spot its dead entry had. [gone] are the entries that were only removed: what followed them moved
+     * up by one. A replacement the listing does not hold is ignored; one already in the right place is
+     * not moved.
      */
-    fun orderAfter(current: List<Track>, fixes: List<Pair<UnplayableEntry, Track>>): List<Track> {
+    fun orderAfter(current: List<Track>, fixes: List<Pair<UnplayableEntry, Track>>, gone: List<UnplayableEntry> = emptyList()): List<Track> =
+        place(current, fixes.map { (entry, replacement) -> entry.index - gone.count { it.index < entry.index } to replacement.id })
+
+    /**
+     * [current] with a track of each id at its place ([wanted]: place to id). The tracks just added are
+     * the last ones of their id: another copy the playlist had before stays where it is.
+     */
+    fun place(current: List<Track>, wanted: List<Pair<Int, String>>): List<Track> {
         val out = current.toMutableList()
-        for ((entry, replacement) in fixes.sortedBy { it.first.index }) {
-            val from = out.indexOfFirst { it.id == replacement.id }
-            if (from < 0) continue
-            val item = out.removeAt(from)
-            out.add(entry.index.coerceIn(0, out.size), item)
+        val moved = wanted.sortedBy { it.first }.asReversed().mapNotNull { (at, id) ->
+            out.indexOfLast { it.id == id }.takeIf { it >= 0 }?.let { at to out.removeAt(it) }
         }
+        for ((at, track) in moved.asReversed()) out.add(at.coerceIn(0, out.size), track)
         return out
     }
 }

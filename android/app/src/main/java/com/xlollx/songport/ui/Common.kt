@@ -487,7 +487,8 @@ fun AppTopBar(
                     BrandMark(26.dp, tint = ink ?: MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(10.dp))
                 }
-                if (large) Text(title, style = MaterialTheme.typography.headlineLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                // Beside three buttons a long name ("Senkronizasyonlar") has little room on a narrow phone: smaller, never cut.
+                if (large) FittedLine(title, MaterialTheme.typography.headlineLarge, minSize = 16.sp, modifier = Modifier.padding(end = 8.dp))
                 else Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             }
         },
@@ -500,6 +501,17 @@ fun AppTopBar(
             actionIconContentColor = ink ?: MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         scrollBehavior = scrollBehavior,
+    )
+}
+
+/** [text] on one line, in [style] or as much smaller (down to [minSize]) as it takes to read whole. */
+@Composable
+internal fun FittedLine(text: String, style: androidx.compose.ui.text.TextStyle, minSize: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.text.BasicText(
+        text, modifier,
+        style = style.copy(color = androidx.compose.material3.LocalContentColor.current),
+        maxLines = 1,
+        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = minSize, maxFontSize = style.fontSize, stepSize = 0.5.sp),
     )
 }
 
@@ -650,6 +662,17 @@ fun playlistDisplayName(playlistId: String?, name: String, provider: String? = n
     MusicProvider.RECENT_ID -> stringResource(R.string.recently_played)
     // Amazon's own likes are a playlist, with the name its account gives it: the same heart.
     else -> if (likesPlaylist(provider, playlistId)) "\u2665 $name" else name
+}
+
+/** Under a playlist's name, where the likes are a playlist among the others (Amazon Music): which one they are, and which one only bears the name. Null elsewhere. */
+@Composable
+fun likesNote(provider: MusicProvider?, playlistId: String?, name: String): String? {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    return when (com.xlollx.songport.providers.LikesList.of(provider, playlistId, name, stringResource(R.string.liked_songs))) {
+        com.xlollx.songport.providers.LikesList.LIKES -> stringResource(R.string.likes_list_note, provider!!.label(ctx))
+        com.xlollx.songport.providers.LikesList.LOOKALIKE -> stringResource(R.string.likes_lookalike_note, provider!!.label(ctx))
+        com.xlollx.songport.providers.LikesList.OTHER -> null
+    }
 }
 
 

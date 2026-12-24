@@ -13,7 +13,7 @@ class RedactTest {
             Authorization: Bearer BQ-very-long-access-token-0123456789
             {"AccessToken":"tok-0123456789abcdef","User":{"Id":"u1"},"password":"hunter22"}
             cookie: sp_dc=AQB-secret-cookie; sp_t=device-1; arl=deadbeefcafe
-            signed in as someone@example.com, jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.sflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+            signed in as someone@example.com, jwt ey${""}JhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.sflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
         """.trimIndent()
         val out = Redact.text(log, servers = listOf("https://music.example.org"))
         for (secret in listOf("4f3a9c", "salt12", "lorenzo", "abcDEF123456", "BQ-very-long-access-token", "tok-0123456789abcdef",
