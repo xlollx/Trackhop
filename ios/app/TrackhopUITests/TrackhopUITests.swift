@@ -56,27 +56,47 @@ final class TrackhopUITests: XCTestCase {
     }
 
     /// iOS's own file chooser, on the file the workflow has put in the app's folder ("Custom_Files", BrowserStack's name for it).
+    /// On a simulator just made, the chooser stayed open however often the file was tapped (two runs of two, iOS 26.5); later,
+    /// on the same simulator, the first tap was enough. There the app is opened again for another try, and the log says so.
+    /// On a real iPhone the first try has to do.
     func test2FileImported() {
-        app.launch()
+        #if targetEnvironment(simulator)
+        let tries = 3
+        #else
+        let tries = 1
+        #endif
+        for n in 1...tries {
+            // The last time after a look at Files, which sets up the same folders.
+            if n == 3 { XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp").launch(); sleep(5) }
+            app.launch()
+            if fileChosen() { break }
+            print("CHOOSER: still open after the file was tapped, try \(n) of \(tries)")
+            shot("05-files-stuck-\(n)")
+            if n < tries { app.terminate() }
+        }
+        XCTAssert(element("list.songs").exists, "the chosen file did not arrive")
+        XCTAssert(element("list.songs").label.contains("Songs: 12"))
+        shot("06-file-imported")
+    }
+
+    private func fileChosen() -> Bool {
         tap("importFile")
         let file = app.cells.matching(text("songs")).firstMatch
-        for step in 0..<8 where !file.waitForExistence(timeout: 4) {
+        for step in 0..<8 {
+            if file.waitForExistence(timeout: 4) { break }
             let next = ["Custom_Files", "Trackhop Alpha", "On My iPhone"].lazy.map { self.app.cells.matching(self.text($0)).firstMatch }.first { $0.exists }
             shot("05-files-\(step)")
             if let next { next.tap() } else if app.buttons["Browse"].firstMatch.exists { app.buttons["Browse"].firstMatch.tap() }
         }
         XCTAssert(file.exists, "the file is not in the chooser")
         shot("05-files")
-        // Now and then the chooser is still settling and the first tap does nothing.
-        for _ in 0..<3 where file.exists && file.isHittable {
+        for _ in 0..<2 where file.exists && file.isHittable {
             file.tap()
             let open = app.buttons["Open"].firstMatch
             if open.waitForExistence(timeout: 2), open.isHittable { open.tap() }
-            if element("list.songs").waitForExistence(timeout: 10) { break }
+            if element("list.songs").waitForExistence(timeout: 12) { return true }
         }
-        XCTAssert(element("list.songs").waitForExistence(timeout: 20))
-        XCTAssert(element("list.songs").label.contains("Songs: 12"))
-        shot("06-file-imported")
+        return false
     }
 
     func test3ListToServer() {

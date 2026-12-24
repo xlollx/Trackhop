@@ -27,13 +27,18 @@ tests() { # <name> <what xcodebuild does> <more of its options…>
   local name=$1 what=$2; shift 2
   TEST_RUNNER_SHOTS="$OUT/shots" xcodebuild "$what" -project app/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination "id=$PHONE" \
     -derivedDataPath build/xcode -resultBundlePath "$OUT/$name.xcresult" CODE_SIGN_IDENTITY=- "$@" > "$OUT/$name.log" 2>&1 || END=1
-  grep -E "error:|warning: .*swift|Test [Cc]ase|\*\* " "$OUT/$name.log" | sort -u | head -40 || true
+  grep -E "error:|warning: .*swift|Test [Cc]ase|CHOOSER|\*\* " "$OUT/$name.log" | sort -u | head -40 || true
 }
 END=0
 T=TrackhopUITests/TrackhopUITests
 # First with the tests' own servers, as on a real iPhone; then, from nothing, with two real Navidrome.
 file_there
+SINCE=$(date "+%Y-%m-%d %H:%M:%S")
 tests fakes test-without-building -skip-testing:$T/test6Looks -skip-testing:$T/test7PasswordLost
+# Why the file chooser stays open the first time (test2FileImported): what iOS itself wrote then.
+if grep -q "CHOOSER" "$OUT/fakes.log"; then
+  xcrun simctl spawn "$PHONE" log show --start "$SINCE" --style compact --predicate 'process == "Trackhop" OR process CONTAINS "fileprovider" OR process CONTAINS "DocumentManager" OR process CONTAINS "FileProvider"' 2>/dev/null | tail -c 6000000 > "$OUT/chooser.log" || true
+fi
 mv "$OUT/shots" "$OUT/shots-fakes"; mkdir "$OUT/shots"
 xcrun simctl uninstall "$PHONE" com.xlollx.trackhop.alpha; xcrun simctl keychain "$PHONE" reset
 file_there
