@@ -34,6 +34,8 @@ your playlist plays the album version and not a video with a long intro.
   length. A live or remixed version is never taken for the studio one without asking.
 - **Liked songs** on YouTube Music are also the likes of your YouTube account: a song liked there
   shows on YouTube too.
+- YouTube Music playlists **also show up in the YouTube app**. That is normal: it is the same playlist, so
+  deleting it there deletes it on YouTube Music too. Only you can see the ones Trackhop creates.
 - A scheduled sync follows Deezer: new favourites reach YouTube Music at the next run, and with
   **mirror removals** the ones you remove leave too.
 - The other way round: [YouTube Music to Spotify](youtube-music-to-spotify) shows the same steps

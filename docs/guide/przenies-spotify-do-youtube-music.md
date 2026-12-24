@@ -44,6 +44,8 @@ bez konta, subskrypcji i strony internetowej, która widzi Twoje playlisty.
   Jeśli podczas uruchomienia miałaby zostać usunięta duża część playlisty, aplikacja zatrzyma się
   i najpierw poprosi o potwierdzenie.
 - **Zachowaj kolejność źródła** po dodaniu utworów ustawi playlistę YouTube Music w kolejności ze Spotify.
+- Playlisty z YouTube Music **widać też w aplikacji YouTube**. To normalne: to ta sama playlista, więc usunięcie jej
+  tam usuwa ją także z YouTube Music. Playlisty utworzone przez Trackhop widzisz tylko Ty.
 - Utwory, których Trackhop nie udało się jednoznacznie dopasować, trafiają do **weryfikacji**: wybierz
   jedną z sugestii lub wklej link, a wybór zostanie zapamiętany na przyszłość.
 - Teledyski, wersje koncertowe i remastery: mechanizm dopasowywania porównuje tytuł, wykonawców
