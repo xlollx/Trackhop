@@ -49,13 +49,16 @@ fi
 # The browser beside the server: its profiles in the same volume, in a folder only its own user can open.
 if [ -n "${TRACKHOP_WITH_BROWSER:-}" ] && [ -z "${TRACKHOP_BROWSER_HOST:-}" ] && [ "${TRACKHOP_BROWSER:-}" != off ]; then
   home="$data/browser"
-  if ! { mkdir -p "$home" && chown -R browser:browser "$home" && chmod 700 "$home"; } 2>/dev/null; then
-    # A share that keeps every file one user's: the profiles stay in the container and go with it.
+  if ! { mkdir -p "$home" && chown -R browser:browser "$home" && chmod 700 "$home" && setpriv --reuid=browser --regid=browser --clear-groups -- test -w "$home"; } 2>/dev/null; then
+    # A share that keeps every file one user's, or a data folder closed to others: the profiles stay in the container and go with it.
     home=/browser
-    echo "Note: the browser's profiles cannot be kept in $data (a network share?): after an update of the container you sign in again." >&2
+    echo "Note: the browser's profiles cannot be kept in $data (a network share, or a folder closed to other users): after an update of the container you sign in again." >&2
   fi
   key=$(head -c 48 /dev/urandom | od -An -tx1 | tr -d ' \n')
   export TRACKHOP_BROWSER_HOST=127.0.0.1:9333 TRACKHOP_BROWSER_KEY="$key"
+  # What the server writes is its user's and group's, not the browser's; what an earlier version left open too.
+  umask 027
+  chmod o-rwx "$data"/*.json "$data"/*.json.* "$data"/*.log "$data"/csv 2>/dev/null || true
   # Nothing of the server's settings goes to it: they may hold passwords.
   env -i PATH="$PATH" LANG="${LANG:-C.UTF-8}" JAVA_HOME="${JAVA_HOME:-}" HOME="$home" TRACKHOP_BROWSER_DATA="$home" TRACKHOP_BROWSER_KEY="$key" TRACKHOP_BROWSER_BIND=127.0.0.1 \
     setpriv --reuid=browser --regid=browser --clear-groups -- "$browser" &

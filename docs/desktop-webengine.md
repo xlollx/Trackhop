@@ -244,7 +244,8 @@ person's window from another's.
 - **Several people on one server** share the container, one after the other, with a profile and a gate
   each. The connections of one opening are never given to another.
 - **Processes.** In one container the browser runs as a user of its own, started without the server's
-  settings (they may hold passwords); its profiles are in a folder only that user opens.
+  settings (they may hold passwords); its profiles are in a folder only that user opens, and what the
+  server writes is closed to it.
 - **Chromium's sandbox** needs user namespaces, which Docker's default rules refuse on many systems.
   Where they are refused it runs with `--no-sandbox`, and the container is the box. This is the main
   reason to prefer two containers.
@@ -254,8 +255,8 @@ person's window from another's.
 For the security review, the least sure first:
 
 1. `--no-sandbox` in the one-container way: a page that breaks out of Chromium is the `browser` user in
-   the container that also has the server. The server's files are its owner's only (sign-ins, syncs,
-   keys): it could read the log and the playlist files, and reach the server's port on 127.0.0.1 as anyone on the
+   the container that also has the server. The server's files are closed to it (their own user and group,
+   checked when the image is tried); it could still reach the server's port on 127.0.0.1 as anyone on the
    network can.
 2. The gate refuses Trackhop's public address. A home reached by another name of its own (another service
    behind the same router's public address) is a public address like any other, and is not refused.
