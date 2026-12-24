@@ -225,18 +225,22 @@ class PluginStore(
      * Brings in the plugins of a backup ([list]) this build would add ([policy]) and that are not here:
      * one already installed stays as it is. The file is not trusted for more than the user can see: every one
      * comes in turned off, and comes on only after the consent sheet ([InstalledPlugin.restored]); one of
-     * the list, once the signed list has it, as the list has it ([InstalledPlugin.unconfirmed]).
+     * the list, once the signed list has it, as the list has it ([InstalledPlugin.unconfirmed]). An id that is in the list
+     * as it is here ([snapshot]) is the list's plugin, whatever the file says, and at another address it does not come in.
      * Returns the ids brought in.
      */
-    fun restore(list: List<SavedPlugin>, policy: PluginPolicy): Set<String> = synchronized(lock) {
+    fun restore(list: List<SavedPlugin>, policy: PluginPolicy, snapshot: PluginCatalog.Snapshot? = null): Set<String> = synchronized(lock) {
         val here = load()
         val new = list.distinctBy { it.id }.filter { s -> here.none { it.id == s.id } }.mapNotNull { s ->
             val m = (PluginManifests.parse(s.manifest) as? PluginManifests.Parsed.Ok)?.manifest?.takeIf { it.id == s.id && it.runsOn(policy.platform) } ?: return@mapNotNull null
             val base = m.web.base ?: PluginInstaller.selfHostedBase(s.base.removeSuffix(m.web.path), m.web.path)?.takeIf { it == s.base } ?: return@mapNotNull null
             if (m.id in builtIn || !s.listed && m.id.startsWith(PluginInstaller.OWN)) return@mapNotNull null
+            val web = snapshot?.byId(s.id)?.manifest?.web
+            if (web != null && !s.listed && !(if (web.selfHosted) m.web.selfHosted else web.base == base)) return@mapNotNull null
+            val listed = s.listed || web != null
             InstalledPlugin(
-                m.id, m.toJson(), base, s.listed, s.granted.filter { k -> Capability.of(k)?.let(m::has) == true }.toSet(),
-                enabled = false, delisted = s.listed, unconfirmed = s.listed, installedAt = clock(), restored = true, wasOn = s.enabled,
+                m.id, m.toJson(), base, listed, s.granted.filter { k -> Capability.of(k)?.let(m::has) == true }.toSet(),
+                enabled = false, delisted = listed, unconfirmed = listed, installedAt = clock(), restored = true, wasOn = s.enabled,
             ).takeIf { it.granted.isNotEmpty() && policy.allows(it) }
         }
         if (new.isNotEmpty()) { new.forEach { wipe(it.id) }; save(here + new) }

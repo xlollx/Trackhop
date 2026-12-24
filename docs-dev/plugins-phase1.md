@@ -152,7 +152,8 @@ switched off by the list (`off`).
   consent. The page names those that were in use where the backup was made (`wasOn`) and offers each one: its first
   switch-on is the consent sheet, with what was allowed there ticked (never "change playlists") and its key kept. One "of the
   list" waits until the signed list has it, and then is the list's copy. A backup made before the consent still says which
-  were in use. A key goes back only to the same scheme, host and port. On a shared server only the admin's import brings plugins.
+  were in use. An id the signed list has is the list's plugin, whatever the file says: from another address it does not come in, and
+  the consent sheet shows the list's copy. A key goes back only to the same scheme, host and port. On a shared server only the admin's import brings plugins.
 
 ## Where it is built (phase 1)
 

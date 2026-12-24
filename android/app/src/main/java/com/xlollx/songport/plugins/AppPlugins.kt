@@ -78,7 +78,7 @@ object AppPlugins {
     fun installSources(ctx: Context) {
         val app = ctx.applicationContext
         com.xlollx.songport.providers.Providers.pluginSources = {
-            sources ?: synchronized(this) { sources ?: PluginSources(store(app), web(app), policy, onRestored = { com.xlollx.songport.sync.Scheduler.pluginListNow(app) }).also { sources = it } }
+            sources ?: synchronized(this) { sources ?: PluginSources(store(app), web(app), policy, list = { catalog(app).cached() }, onRestored = { com.xlollx.songport.sync.Scheduler.pluginListNow(app) }).also { sources = it } }
         }
     }
 

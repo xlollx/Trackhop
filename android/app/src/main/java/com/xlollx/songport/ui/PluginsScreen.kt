@@ -127,7 +127,7 @@ fun PluginsDialog(onClose: () -> Unit) {
                     val fromBackup = installed.filter { it.restored && it.wasOn && AppPlugins.policy.allows(it) }
                     if (fromBackup.isNotEmpty()) PrefSection(stringResource(R.string.plugins24_backup_title), accent = JobColor.PINK, description = stringResource(R.string.plugins24_backup_desc)) {
                         fromBackup.forEach { p ->
-                            PrefRow(Icons.Filled.Extension, p.parsed?.name ?: p.id, statusOf(ctx, p), enabled = !p.delisted) { consent = store.restored(p.id) }
+                            PrefRow(Icons.Filled.Extension, p.parsed?.name ?: p.id, statusOf(ctx, p), enabled = !p.delisted) { installer.fromBackup(p.id, snapshot, store)?.let(::handle) }
                         }
                     }
                     if (installed.isNotEmpty()) PrefSection(stringResource(R.string.plugins24_installed), accent = JobColor.PINK) {
@@ -136,7 +136,7 @@ fun PluginsDialog(onClose: () -> Unit) {
                             val usable = !p.delisted && AppPlugins.policy.allows(p)
                             PrefSwitch(Icons.Filled.Extension, m.name, statusOf(ctx, p), checked = p.enabled && usable, enabled = usable) { on ->
                                 // One of a backup comes on through its sheet, never by the switch alone.
-                                if (on && p.restored) consent = store.restored(p.id) else change { store.setEnabled(p.id, on) }
+                                if (on && p.restored) installer.fromBackup(p.id, snapshot, store)?.let(::handle) else change { store.setEnabled(p.id, on) }
                             }
                             PrefRow(null, stringResource(R.string.plugins24_manage)) { details = p.id }
                         }

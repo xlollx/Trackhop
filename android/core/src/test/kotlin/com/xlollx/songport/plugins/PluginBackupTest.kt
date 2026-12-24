@@ -28,7 +28,8 @@ class PluginBackupTest {
         val env = ContractEnv()
         val store = PluginStore(File(env.dataDir, "plugins"), env.tokens)
         var asked = 0
-        val sources = PluginSources(store, WebPlugins(store, policy, PluginNet.forTests()), policy, { admin }) { asked++ }
+        var snapshot: PluginCatalog.Snapshot? = null
+        val sources = PluginSources(store, WebPlugins(store, policy, PluginNet.forTests()), policy, { admin }, { snapshot }) { asked++ }
         fun <T> here(block: Device.() -> T): T { Providers.pluginSources = { sources }; return block() }
         fun plain() = here { ConfigBackup.export(env, "test") }
         fun sealed() = here { EncryptedBackup.wrap(plain(), EncryptedBackup.collect(env), password.toCharArray()) }
@@ -156,6 +157,20 @@ class PluginBackupTest {
         assertFalse("the key was for the address of before", sheet.keyKept)
         assertThrows(IllegalArgumentException::class.java) { new.store.install(sheet, sheet.ticked) }
         assertFalse(new.store.get(listed.id)!!.enabled)
+    }
+
+    /** As when it is added by hand: an id of the list is the list's, at its address, or it does not come in. */
+    @Test fun aFileCannotGiveAnIdOfTheListToAnotherAddress() {
+        fun saved(m: PluginManifest, base: String = m.web.base!!) = SavedPlugin(m.id, m.toJson(), base, listed = false, granted = setOf("playlists"))
+        val elsewhere = WebManifests.of(id = listed.id, web = """{"base": "https://copy.example.net/v1"}""")
+        val d = Device().apply { snapshot = PluginCatalog.Snapshot(listOf(listed, home, byAddress).map { PluginCatalog.Entry(it, null) }, 1L, null) }
+        assertEquals(0, d.sources.restore(listOf(saved(elsewhere))))
+        assertTrue(d.store.all().isEmpty())
+        // Added by hand before the list had it, at the very address, or on a server of the user's: the list's from now on.
+        assertEquals(2, d.sources.restore(listOf(saved(byAddress), saved(home, "http://192.168.1.5:9000"))))
+        for (p in d.store.all()) assertTrue(p.id, p.listed && p.unconfirmed && !p.enabled)
+        // A list that was never downloaded says nothing about anybody.
+        assertEquals(1, Device().sources.restore(listOf(saved(elsewhere))))
     }
 
     /** Taking the write permission back from a file would let a file give it: it is ticked by hand. */
