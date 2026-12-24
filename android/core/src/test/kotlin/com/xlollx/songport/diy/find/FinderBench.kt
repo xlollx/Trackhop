@@ -36,8 +36,8 @@ enum class Outcome(val said: String) { FIRST("first"), SECOND("second"), WRONG_A
 
 class Judged(val outcome: Outcome, val sure: Boolean, val note: String)
 
-class FinderBench(private val case: BenchCase) {
-    private val finder = ListFinder().apply { case.calls.forEach { (s, c) -> add(s, c) } }
+class FinderBench(private val case: BenchCase, details: Boolean = true) {
+    private val finder = ListFinder().apply { this.details = details; case.calls.forEach { (s, c) -> add(s, c) } }
     val playlists: Finding? = if (case.playlists.isEmpty()) null else finder.playlists()
     val tracks: Finding = finder.tracks()
 
@@ -151,9 +151,38 @@ class FinderBench(private val case: BenchCase) {
         override fun forget(service: String) = Unit
         override suspend fun send(call: RecipeCall): RecipeAnswer {
             val a = key(call.method, call.url, call.body)
-            val hit = case.calls.map { it.second }.firstOrNull { key(it.method, it.url, it.body) == a }
+            val all = case.calls.map { it.second }
+            val hit = all.firstOrNull { key(it.method, it.url, it.body) == a } ?: all.firstOrNull { covers(it, call) }
             return if (hit == null) RecipeAnswer(404, "{\"error\":\"not recorded\"}", call.url) else RecipeAnswer(hit.status, hit.answer.orEmpty(), call.url)
         }
+
+        /**
+         * The same call, but for two things a site does not mind: some of the codes it was asked for at once instead of all, in any order, and a page size it was told on
+         * the list's first page and not on the others. Everything else is the same, value by value.
+         */
+        private fun covers(seen: Captured, asked: RecipeCall): Boolean {
+            val u = asked.url.toHttpUrlOrNull() ?: return false; val v = seen.url.toHttpUrlOrNull() ?: return false
+            if (seen.method != asked.method || u.host != v.host || u.encodedPath != v.encodedPath) return false
+            fun codes(t: String?) = t.orEmpty().split(',', ';', '|', ' ').filter { it.isNotEmpty() }.toSet()
+            fun values(x: okhttp3.HttpUrl, n: String) = x.queryParameterValues(n).flatMap { codes(it) }.toSet()
+            for (n in u.queryParameterNames + v.queryParameterNames) {
+                val mine = values(u, n); val theirs = values(v, n)
+                if (mine == theirs) continue
+                if (theirs.isEmpty() && size.matches(n) && case.calls.any { (_, c) -> c.url.toHttpUrlOrNull()?.let { it.encodedPath == u.encodedPath && values(it, n) == mine } == true }) continue
+                // The first page's place, said where the site's own first call left it out.
+                if (theirs.isEmpty() && n == "offset" && mine == setOf("0")) continue
+                if (theirs.size < 2 || mine.isEmpty() || !theirs.containsAll(mine)) return false
+            }
+            fun within(a: JsonElement?, b: JsonElement?): Boolean = when {
+                a is kotlinx.serialization.json.JsonObject && b is kotlinx.serialization.json.JsonObject -> (a.keys + b.keys).all { within(a[it] ?: JsonNull, b[it] ?: JsonNull) }
+                a is kotlinx.serialization.json.JsonArray && b is kotlinx.serialization.json.JsonArray -> a.size >= 2 && a.toSet().containsAll(b) && b.isNotEmpty() || a == b
+                else -> a.str == b.str
+            }
+            if (seen.body.isNullOrEmpty() || asked.body.isNullOrEmpty()) return seen.body.isNullOrEmpty() && asked.body.isNullOrEmpty()
+            return within(runCatching { parseJson(seen.body!!) }.getOrNull() ?: return seen.body == asked.body, runCatching { parseJson(asked.body!!) }.getOrNull())
+        }
+        private val size = Regex("(?i)(.*[_-])?(limit|count|size|per_?page|page_?size|nb)")
+
         private fun key(method: String, url: String, body: String?): Any {
             val u = url.toHttpUrlOrNull() ?: return url
             val q = (0 until u.querySize).map { u.queryParameterName(it) to u.queryParameterValue(it).orEmpty() }.toSet()
@@ -172,12 +201,12 @@ class FinderBench(private val case: BenchCase) {
         private fun File(uri: java.net.URI, child: String) = File(File(uri), child)
 
         /** The table of [names], and each list's outcome by the kind of answer. */
-        fun table(names: List<String>): Pair<String, List<Triple<String, String, Judged>>> {
+        fun table(names: List<String>, details: Boolean = true): Pair<String, List<Triple<String, String, Judged>>> {
             val all = ArrayList<Triple<String, String, Judged>>()
             val out = StringBuilder(String.format("%-20s %-24s %-24s %-24s %s%n", "service", "answer", "playlists", "songs", "notes"))
             for (n in names) {
                 val c = case(n)
-                val b = FinderBench(c)
+                val b = FinderBench(c, details)
                 val p = b.judgePlaylists(); val t = b.judgeTracks()
                 p?.let { all += Triple(n, c.kind, it) }; t?.let { all += Triple(n, c.kind, it) }
                 fun s(j: Judged?) = j?.let { it.outcome.said + if (it.sure) " (sure)" else "" } ?: "-"
@@ -195,6 +224,7 @@ class FinderBench(private val case: BenchCase) {
 
 /** `held` prints those kept aside too. */
 fun main(args: Array<String>) {
+    if (args.getOrNull(0) == "both") { for (d in listOf(false, true)) println((if (d) "with" else "without") + " songs told by code:\n" + FinderBench.totals(FinderBench.table(FinderBench.names(), d).second)); return }
     val names = FinderBench.names().filter { n -> if (args.isEmpty()) n !in FinderBench.held else args[0] == "all" || args[0] == "held" && n in FinderBench.held || n in args }
     val (t, all) = FinderBench.table(names)
     println(t); println(FinderBench.totals(all))

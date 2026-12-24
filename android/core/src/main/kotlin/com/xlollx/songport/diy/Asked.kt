@@ -104,6 +104,32 @@ internal class Asked(val call: Captured) {
         return !(digits && (before?.isDigit() == true || after?.isDigit() == true)) && (after == null || !after.isLetterOrDigit())
     }
 
+    /** Several codes asked for in one call: what goes in their place, which parts are left out, how they stand together, how many there were. */
+    class Many(val put: Map<String, String>, val drop: Set<String>, val join: Details.Join, val count: Int)
+
+    /** Where this call asks for several of [codes] at once, or null: `id=1&id=2`, `ids=1,2`, a list in its body or in a JSON text. */
+    fun asking(codes: Set<String>): Many? {
+        fun most(asked: Int, all: Int) = asked >= 2 && asked * 10 >= all * 8
+        parts.values.filter { it.key.startsWith("Q/") && '>' !in it.key }.groupBy { it.name }.values.firstOrNull { l -> most(l.count { it.value in codes }, l.size) }
+            ?.let { l -> return Many(mapOf(l[0].key to "{ids}"), l.drop(1).map { it.key }.toSet(), Details.Join.REPEAT, l.size) }
+        parts.values.filter { p -> (p.key.startsWith("B") || '>' in p.key) && p.key.substringAfterLast('/').all { it.isDigit() } }.groupBy { it.key.substringBeforeLast('/') }.entries.firstOrNull { (_, l) -> most(l.count { it.value in codes }, l.size) }
+            ?.let { (k, l) -> return Many(mapOf(k to if (l[0].quoted) "{ids}" else "{ids#}"), emptySet(), Details.Join.COMMA, l.size) }
+        for (p in parts.values) if (!p.key.startsWith("B") && '>' !in p.key) for (j in Details.Join.entries) if (j != Details.Join.REPEAT && j.key in p.value) {
+            val each = p.value.split(j.key).filter { it.isNotEmpty() }
+            if (most(each.count { it in codes }, each.size)) return Many(mapOf(p.key to "{ids}"), emptySet(), j, each.size)
+        }
+        return null
+    }
+
+    /** This call with the parameters of [first] it no longer has and [like] says: a page size said on the first page only holds for the others too. */
+    fun with(first: Asked, like: Regex): Asked {
+        val more = first.query.filter { (k, v) -> v != null && like.matches(dec(k)) && query.none { it.first == k } }
+        if (more.isEmpty()) return this
+        val at = call.url.substringBefore('#')
+        val c = call
+        return Asked(Captured(c.method, at + (if ('?' in at) "&" else "?") + more.joinToString("&") { "${it.first}=${it.second}" }, c.headerNames, c.body, c.status, c.contentType, null, c.page))
+    }
+
     /** This call with [put] in the place of its values: part's key to what goes there (`{offset}`, `VL{playlist.id}`). Parts in [drop] are left out. */
     fun template(put: Map<String, String>, drop: Set<String> = emptySet()): CallTemplate {
         val p = path.mapIndexed { i, s -> put["P/$i"]?.let(::enc) ?: s }.joinToString("/")
@@ -128,7 +154,7 @@ internal class Asked(val call: Captured) {
 
     private fun put(e: JsonElement, key: String, put: Map<String, String>, inText: Boolean): JsonElement = when (e) {
         is JsonObject -> JsonObject(e.mapValues { (k, v) -> put(v, "$key/$k", put, inText) })
-        is JsonArray -> JsonArray(e.mapIndexed { i, v -> put(v, "$key/$i", put, inText) })
+        is JsonArray -> put[key]?.let { JsonPrimitive(it) } ?: JsonArray(e.mapIndexed { i, v -> put(v, "$key/$i", put, inText) })
         is JsonNull -> put[key]?.let { JsonPrimitive(it) } ?: e
         is JsonPrimitive -> {
             val new = put[key]
@@ -146,7 +172,7 @@ internal class Asked(val call: Captured) {
         private const val PARTS = 600
         private val OPERATION = setOf("operationname", "operation", "op", "method", "type", "subtype", "action", "sha256hash", "doc_id", "docid", "queryid", "cmd", "request_type", "requesttype", "tab", "do", "endpoint", "fn", "func", "module", "query", "querytext")
         val PAGING_NAME = Regex("(?i)cursor|after|continuation|next|marker|page|offset|start|skip|token|before|from")
-        private val placeholder = Regex("""\{(offset|page|cursor|playlist\.[a-z0-9]+#?|me\.\d)\}""")
+        private val placeholder = Regex("""\{(offset|page|cursor|ids#?|playlist\.[a-z0-9]+#?|me\.\d)\}""")
 
         fun dec(s: String): String = runCatching { URLDecoder.decode(s, "UTF-8") }.getOrDefault(s)
 
