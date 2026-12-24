@@ -184,6 +184,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.xlollx.songport.notify.Notify.send(c, m) }
                             ?.let { Diagnostics.log(ctx, "notify", "${c.name} (${c.kind.label}): $it") }
                     }
+                    if (!networkGone && !requeued) MusicChatWorker.afterRun(ctx, job, report)
                 } finally {
                     val again = SyncState.turn {
                         val stopped = job.id in SyncState.stopping.value
@@ -671,6 +672,7 @@ object Scheduler {
         applyArtistAlerts(ctx, ask = !atStart)
         applyKeepAlive(ctx)
         GroupNewsWorker.apply(ctx)
+        MusicChatWorker.apply(ctx)
         // At every start of the process, in the background too: the radio's alarm armed, no listening started from here.
         RadioPlan.refresh(ctx, start = false)
     }

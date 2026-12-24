@@ -121,6 +121,7 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
     DEDUPE(Icons.Filled.CleaningServices, R.string.tools_dedupe_title, R.string.tools_row_dedupe, true),
     TIMEMACHINE(Icons.Filled.History, R.string.time_machine_title, R.string.time_machine_line, false),
     RULES(Icons.Filled.FilterList, R.string.rules_label, R.string.rules_line, false),
+    CHAT(Icons.AutoMirrored.Filled.Chat, R.string.chat_label, R.string.chat_line, false),
     SCAN(Icons.Filled.ContentCopy, R.string.tools_scan_title, R.string.tools_row_scan, true),
     STATS(Icons.Filled.Insights, R.string.stats_title, R.string.stats_row_desc, false),
     UNPLAYABLE(Icons.Filled.MusicOff, R.string.tools_unplayable_title, R.string.tools_row_unplayable, true),
@@ -281,6 +282,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
                         Tool.MATCHES -> SavedMatchesPage(local) { open = Tool.FILES }
                         Tool.TIMEMACHINE -> TimeMachinePage(local)
                         Tool.RULES -> RulesPage(local, onNewSync)
+                        Tool.CHAT -> MusicChatPage(local, onNewSync, onSyncStarted)
                         Tool.TWINS -> provider?.let { PlaylistTwinsPage(it, local) }
                         Tool.LISTENED -> MarkListenedPage(connected, local, onGoToAccounts)
                         Tool.TEXT -> SongsInTextPage(local, onSendTo)
@@ -340,6 +342,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
             ToolRow(Tool.EXPORT, provider) { open = Tool.EXPORT }
             ToolRow(Tool.MAKE, provider) { open = Tool.MAKE }
             ToolRow(Tool.RULES, provider) { open = Tool.RULES }
+            ToolRow(Tool.CHAT, provider) { open = Tool.CHAT }
             ToolRow(Tool.FILES, provider) { open = Tool.FILES }
             ToolRow(Tool.TEXT, provider) { open = Tool.TEXT }
             if (NewPipeTool.here) ToolRow(Tool.NEWPIPE, provider) { open = Tool.NEWPIPE }

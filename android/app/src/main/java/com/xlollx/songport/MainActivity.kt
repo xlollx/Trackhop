@@ -599,6 +599,8 @@ private fun MainScreen(
     val online = com.xlollx.songport.ui.rememberOnline()
     var wasOffline by remember { mutableStateOf(false) }
     LaunchedEffect(online) {
+        // Opened, or back online: what was written meanwhile in the music chats.
+        if (online) com.xlollx.songport.sync.MusicChatWorker.now(ctx.applicationContext)
         if (!online) wasOffline = true
         else if (wasOffline) {
             wasOffline = false

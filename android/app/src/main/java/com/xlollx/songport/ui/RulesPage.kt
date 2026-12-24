@@ -217,7 +217,7 @@ private fun Whole(label: String, n: Int, digits: Int, modifier: Modifier, onChan
 
 /** A service, then one of its lists a rule can read. [self]: the rules being written, which cannot read themselves. */
 @Composable
-private fun ListPicker(self: String, onDismiss: () -> Unit, onPick: (RuleInput) -> Unit) {
+internal fun ListPicker(self: String, onDismiss: () -> Unit, onPick: (RuleInput) -> Unit) {
     val ctx = LocalContext.current
     val services = remember {
         (Providers.connectors().filter { (!it.requiresAuth || it.isConnected(ctx.env)) && !it.linkOnly && !RadioConnectors.isRadio(it.id) && it.id != RadioConnectors.SHAZAM } +
