@@ -17,7 +17,9 @@ import com.xlollx.songport.net.ServiceHosts
 import com.xlollx.songport.providers.KeepAlive
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.Why
 import com.xlollx.songport.providers.connectors
+import com.xlollx.songport.providers.roleOf
 import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.sync.SyncEngine
 import kotlinx.coroutines.Dispatchers
@@ -438,8 +440,13 @@ class YandexMusicProviderTest {
         assertFalse(p.supportsLibrary(MusicProvider.LIKED_ID, asTarget = true))
         Providers.testDoubles = listOf(p)
         try {
-            assertFalse("Liked songs kept equal", NwayEdit.likedSends(p.id))
-            assertEquals(listOf(NwayEdit.Mode.KEEP), NwayEdit.modes(p.id, MusicProvider.LIKED_ID))
+            // In a multi sync the others copy from it: it is never kept equal, nor added to, Liked songs or not.
+            for (id in listOf(MusicProvider.LIKED_ID, "1:3", null)) {
+                val r = roleOf(p, id)
+                assertTrue("$id", r.gives)
+                assertEquals("$id", List(4) { Why.READ_ONLY_SERVICE }, listOf(r.noReceive, r.noRemove, r.noExact, r.noEqual))
+                assertEquals("$id", emptyList<NwayEdit.Mode>(), NwayEdit.modes(p.id, id))
+            }
         } finally { Providers.testDoubles = emptyList() }
     }
 

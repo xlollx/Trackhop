@@ -42,10 +42,24 @@ developer app unless you register your own (the app guides you, and Spotify requ
 it), YouTube's daily quota is shared by everyone using the same key, Apple Music needs a
 developer token and cannot remove tracks that way (the Apple ID sign-in can), Amazon Music has no open API at all.
 
+## What's new in 2.5
+
+*In the app and in Desktop and Docker. Every release is on [What's new](../whats-new).*
+
+- **Multi syncs in plain words**: copy from one playlist, or keep them all equal, up to three services at a time ([on Desktop and Docker](docker#multi-syncs)). The multi syncs you have stay as they are.
+- **Syncs at a time of day**: a new one starts by itself at its first time. Before, it waited until you ran it once by hand; those still waiting start at their next set time after the update.
+- **YouTube's daily limit**: a copy it stops goes on by itself, every day after the limit renews, until it is done. You can turn that off.
+- **Songs your own server's search misses** are looked for among the artist's songs, and a search by hand shows more results ([guide](self-hosted-playlist-sync)).
+- **A restored backup** joins your blocklist and the artists and venues you follow with the file's, instead of replacing them, and says what does not come back by itself.
+- **Safer removals**: a song Trackhop has just added is no longer taken as removed when its service takes a while to show it, and removals wait also when a list is only a few songs short. In a multi sync, a deleted video no longer stops the other removals ([guide](two-way-sync)).
+- **Stop** on a multi sync stops the whole of it, and *Stop all* also stops the syncs that wait.
+- **Shared playlists**: for a group on a channel or a Trackhop server, songs the others added come within about an hour ([guide](shared-playlists)).
+- **Unplayable tracks**: on TIDAL the version that plays takes the greyed-out song's place ([guide](unplayable-tracks)).
+- **Yandex Music**, experimental, unofficial and read only, not yet tried by us on a real account: in the GitHub and F-Droid builds, in Docker and on Desktop, but not in the Microsoft Store's version ([guide](yandex-music)).
+
 ## What's new in 2.4
 
-*Out since 16 December 2026, in the app and in Desktop and Docker. The latest version is 2.4.5; every
-release is on [What's new](../whats-new).*
+*Out since 16 December 2026, in the app and in Desktop and Docker.*
 
 - **Hopback**, your Year Rewind: a story of cards, from guessing your No. 1 to your decades, ending on a record label to share as a picture or a short video ([guide](hopback)). Since 2.4.1 it can be made from several libraries together, and your top songs come on a cassette too.
 - **Vinyl is the default style**, and the accents can come from your wallpaper (Android 12 and later). Classic, Satin aluminium and Walnut are still in Settings › Appearance › Style.
@@ -55,6 +69,8 @@ release is on [What's new](../whats-new).*
 - **Desktop and Docker:** a Statistics page for your syncs, and one-click updates for Docker ([guide](docker#update-with-one-click)).
 - **Qobuz fixes** (2.4.2 and 2.4.3): songs of an album released again under new ids, or offered in your country only on another edition, are found and added instead of failing.
 - **Clearer review** (2.4.4 and 2.4.5): a song the service doesn't offer in your country says so, and a song whose apostrophe your library writes the other way is found.
+- **Amazon Music** (2.4.6): saved albums and followed artists work again, and a sync can add to your liked songs ([guide](spotify-to-amazon-music)).
+- **Safer removals** (2.4.6): when Trackhop sees that a service sent only part of a list, a sync with *Mirror removals* removes nothing until you confirm it in the preview. A small gap can still go unnoticed.
 
 ## What's new in 2.3
 

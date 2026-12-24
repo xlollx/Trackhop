@@ -33,6 +33,7 @@ class GaanaWebServerProvider(override val slot: String = "") : CookieConnector {
     override val alpha: Boolean get() = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    // The favourites come a page at a time with no count, and a page with none is their end: likesComeWhole stays off.
     /** Another account: its own session, kv file and caches (see [ServerWebHost]). */
     override val supportsMultipleAccounts = true
     override val searchesByIsrc = true

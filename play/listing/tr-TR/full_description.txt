@@ -1,11 +1,21 @@
-Müzik servisleri arasında çalma listesi eşitleme ve aktarma. Çalma listelerini Spotify'dan YouTube Music'e ya da Apple Music'ten Spotify'a (ve tersine) taşı, sonra aynı kalsınlar; elle yeniden oluşturmana gerek yok.
+Müzik servisleri ve kendi müzik sunucun arasında çalma listesi eşitleme ve aktarma. Çalma listelerini birinden diğerine taşı, sonra aynı kalsınlar; elle yeniden oluşturmana gerek yok.
+
+YÜKLEMEDEN ÖNCE
+Bu sürüm her servisin resmî API'sini kullanır. Yayın servisleri için önce kendi adına bir geliştirici anahtarı oluşturursun: uygulama adım adım yol gösterir ama biraz sabır ister.
+- Spotify: ücretsiz anahtar, ama Spotify bunu yalnızca Premium hesaplara verir
+- YouTube Music: ücretsiz anahtar; Google günde 100 şarkı aramasına izin verir, bu yüzden büyük bir liste birkaç gün sürer
+- TIDAL: ücretsiz anahtar
+- Apple Music: yalnızca ücretli bir Apple geliştirici hesabıyla
+- Navidrome/Subsonic, Jellyfin, Plex ve çalma listesi dosyaları: anahtar gerekmez, hemen hazır
+
+NELER YAPAR
 
 - Bir kaynak ve bir hedef çalma listesi seç ya da uygulama aynı adla oluştursun
 - İstediğin zaman eşitle ya da planla: saatte bir, 6 saatte bir, her gün veya seçtiğin günde her hafta
 - Yalnızca ekleme, kaldırmaları da yansıtma ya da iki liste arasında iki yönlü; servis izin verdiği yerde kaynağın sırası korunur
 - Beğenilen şarkılar, kaydedilen albümler, takip edilen sanatçılar ve podcast'ler kaynak olarak
 - Aynı serviste birden fazla hesap, her biri kendi girişiyle
-- Herkese açık bir listenin bağlantısını yapıştır ya da başka bir uygulamadan paylaş ve kitaplığına eşitle
+- Herkese açık bir listenin bağlantısını yapıştır ya da başka bir uygulamadan paylaş ve kitaplığına eşitle (bağladığın bir servisten)
 - Her eşitlemeden önce önizleme: neyin ekleneceğini veya kaldırılacağını gör, sonra onayla
 - Bulunamayan parçaları sen düzeltirsin: hedef serviste ara, doğrusunu seç, uygulama hatırlar
 - Liste oluşturucu: bir listeyi anlat, kendi yapay zekân (OpenAI, Anthropic, Google Gemini, uyumlu herhangi bir sunucu ya da destekleyen telefonlarda cihaz üzerindeki yapay zekâ) parçaları önerir, uygulama bir şey oluşturmadan önce var olduklarını kontrol eder; mevcut bir listeyi de aynı şekilde uzatırsın
@@ -14,10 +24,10 @@ Müzik servisleri arasında çalma listesi eşitleme ve aktarma. Çalma listeler
 - Kendi renklerin ve tarzınla eşitleme kartları, ana ekran widget'ları ve kısayollar
 - Her hesap için bağlantı testi ve her eşitlemenin özeti
 
-Spotify, Apple Music, YouTube Music, TIDAL, kişisel Navidrome/Subsonic, Jellyfin ve Plex sunucuları, Last.fm ve ListenBrainz ile dosyalarla çalışır. Bazı bağlayıcılar uygulamada önizleme olarak işaretlidir: çalışırlar ama diğerlerinden daha az kullanılmışlardır.
+ListenBrainz ile de, Last.fm Pro'n varsa Last.fm ile de çalışır. Bazı bağlayıcılar uygulamada önizleme olarak işaretlidir: çalışırlar ama diğerlerinden daha az kullanılmışlardır.
 
-Ücretsiz; abonelik, uygulama içi satın alma ve reklam yok.
-Oluşturulacak hesap yok, bizim sunucumuz yok: her şey telefonunda kalır, erişim token'ları Android Keystore ile şifrelenir ve başka kimseden geçmez. Her servise kendi sayfasında giriş yaparsın; Spotify, YouTube Music ve TIDAL için kendi adına ücretsiz bir anahtarı yaklaşık iki dakikada oluşturursun, uygulama adım adım yol gösterir.
+Uygulama ücretsiz: bize ödenen bir abonelik, uygulama içi satın alma ve reklam yok.
+Oluşturulacak hesap yok, bizim sunucumuz yok: her şey telefonunda kalır, erişim token'ları Android Keystore ile şifrelenir ve başka kimseden geçmez. Her servise kendi sayfasında giriş yaparsın.
 
 Planlanmış eşitlemeler sunucu olmadan telefonunda çalışır: telefon kapalıysa ya da pil tasarrufu uygulamayı engellerse ilk fırsatta devam eder.
 

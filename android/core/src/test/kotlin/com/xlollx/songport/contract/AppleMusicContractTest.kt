@@ -120,7 +120,9 @@ class AppleMusicContractTest : ContractTest() {
             json("""{"data":[${lib(1)},${lib(2)}]}""")                      // listed there
             empty()                                                          // PUT of the first alone
             json("""{"data":[${lib(1)}]}""")                                // replaced
-            json("""{"data":[${lib(1)},${lib(2)},${lib(3, catalog = false)},${lib(1)}]}""") // the user's playlist now
+            json("""{"data":[${lib(1)},${lib(2)}]}""")                      // the user's playlist, a page short
+            json("""{"data":[${lib(1)},${lib(2)},${lib(3, catalog = false)},${lib(1)}]}""") // and now, twice the same
+            json("""{"data":[${lib(1)},${lib(2)},${lib(3, catalog = false)},${lib(1)}]}""")
             empty()                                                          // PUT without song 1
             val kept = am.removeTracksReportingKept(env, "p.X", listOf(Track("617000001", "Song 1")))
             assertEquals(emptySet<String>(), kept)
@@ -132,7 +134,7 @@ class AppleMusicContractTest : ContractTest() {
             assertCall(check, "PUT", api, "/v1/me/library/playlists/p.CHK/tracks")
             assertEquals(listOf("617000001"), check.jsonBody()["data"].arr.map { it["id"].str })
             assertCall(next(), "GET", api, "/v1/me/library/playlists/p.CHK/tracks")
-            assertCall(next(), "GET", api, "/v1/me/library/playlists/p.X/tracks")
+            repeat(3) { assertCall(next(), "GET", api, "/v1/me/library/playlists/p.X/tracks") }
             val put = next()
             assertCall(put, "PUT", api, "/v1/me/library/playlists/p.X/tracks")
             assertEquals(listOf("617000002" to "songs", "i.lib3" to "library-songs"), put.jsonBody()["data"].arr.map { it["id"].str to it["type"].str })

@@ -14,7 +14,11 @@ Apple Music'e mi geçiyorsunuz, yoksa ikisini birden mi kullanıyorsunuz? Trackh
 
 - Android 8.0 veya daha yeni bir sürümde [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) (ayrıca
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
-- Apple Music aboneliği ve Spotify hesabı (ücretsiz veya Premium).
+- Apple Music aboneliği ve Spotify hesabı.
+  Android uygulamasında ücretsiz Spotify hesabı yeterlidir: GitHub veya F-Droid sürümünde doğrudan, Google
+  Play veya AppGallery sürümünde ücretsiz [Trackhop Bridge](google-play-version) eklenince. Aksi hâlde
+  kendi Spotify anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir. Kendi anahtarınızla
+  uygulama yalnızca sizin oluşturduğunuz veya katkıda bulunduğunuz çalma listelerini okuyabilir.
 
 ## Adım adım
 
@@ -27,8 +31,8 @@ Apple Music'e mi geçiyorsunuz, yoksa ikisini birden mi kullanıyorsunuz? Trackh
 
 ## Faydalı bilgiler
 
-- Parçalar, Apple Music'te mevcut olduğunda önce kaydın ISRC koduyla, ardından parça adı, sanatçı ve süreyle eşleştirilir. Tahmin yürütülerek
-  hiçbir parça eklenmez; bulunamayanlar, önerilerle birlikte gözden geçirme ekranında kalır.
+- Parçalar, Apple Music'te mevcut olduğunda önce kaydın ISRC koduyla, ardından parça adı, sanatçı ve süreyle eşleştirilir. Belirsiz bir
+  eşleşme de eklenebilir: daha sonra, bulunamayan parçalar gibi, önerilerle birlikte gözden geçirme ekranında görünür.
 - Apple Kimliği ile oturum açıldığında, Apple Music'e yapılan senkronizasyon, Spotify çalma listesinden çıkarılan şarkıları da kaldırır.
   Geliştirici belirteciyle bu yapılamaz: Apple'ın API'si uygulamaların çalma listesine parça eklemesine izin verir, ancak listeden parça
   kaldırmasına izin vermez. Bu nedenle senkronizasyon yeni şarkıları ekler ve bir şarkı Spotify listesinden çıkarıldığında bunu raporunda belirtir.

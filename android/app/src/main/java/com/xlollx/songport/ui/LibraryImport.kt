@@ -95,8 +95,20 @@ object LibraryImport {
 
     /** True when [uri] starts like an Apple plist (only its first 4 KB are read). */
     fun isLibrary(ctx: Context, uri: Uri): Boolean = runCatching {
-        ctx.contentResolver.openInputStream(uri)?.use { ItunesLibrary.looksLike(String(it.readNBytes(4096), Charsets.UTF_8)) }
+        ctx.contentResolver.openInputStream(uri)?.use { ItunesLibrary.looksLike(String(head(it, 4096), Charsets.UTF_8)) }
     }.getOrNull() == true
+
+    /** The first [n] bytes of [from], fewer when it ends before: InputStream.readNBytes is there only from Android 13. */
+    internal fun head(from: java.io.InputStream, n: Int): ByteArray {
+        val buf = ByteArray(n)
+        var at = 0
+        while (at < n) {
+            val got = from.read(buf, at, n - at)
+            if (got < 0) break
+            at += got
+        }
+        return buf.copyOf(at)
+    }
 
     /** A file up to this size is read on the spot, without the progress: it takes a moment. */
     const val SMALL_FILE = 5_000_000L

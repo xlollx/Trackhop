@@ -1,11 +1,11 @@
 ---
-title: "Convertir una lista de canciones en una playlist"
+title: "Crear una playlist de Spotify con una lista de canciones"
 description: "Pega líneas como Artista - Título desde una nota, un chat o una página web y obtén un archivo de playlist (CSV, M3U o XSPF), o una playlist en Spotify, YouTube Music, Apple Music y más con la app. Gratis y de código abierto."
 lang: es
 i18n: text-list
 ---
 
-# Convertir una lista de texto en una playlist
+# Crear una playlist de Spotify con una lista de canciones
 
 Una lista de canciones en una nota, un chat, un correo, un mensaje de un foro o una página web es solo
 texto. Pégala en la página de Trackhop y se convierte en un archivo de playlist que puedes guardar o

@@ -30,7 +30,10 @@ source, on Android.
 - Amazon Music is reached through its web player's own interface, not an official one: it works
   today, and may need an update when Amazon changes its player.
 - It is phone-only: [Trackhop Desktop](desktop) and [Docker](docker) do not sign in to Amazon Music.
-- Tracks are matched by ISRC where both sides have it, then by title, artist and duration.
+- Amazon Music gives no ISRC (the code of the recording), so tracks are matched mostly by title, artist
+  and duration. A doubtful match may be added, and is then listed in the review.
+- Going to Amazon Music, liked songs, saved albums and followed artists too: see
+  [Spotify to Amazon Music](spotify-to-amazon-music).
 
 [Getting started](getting-started) · [Troubleshooting](troubleshooting) · [All guide pages](./)
 

@@ -13,7 +13,7 @@ i18n: start
 
 | 安装方式 | 说明 |
 |---|---|
-| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | 由 F-Droid 从源代码构建，使用与 GitHub APK 相同的密钥签名（可复现构建），因此两个版本可以互相更新。新版本会比 GitHub 晚几天发布。 |
+| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | 由 F-Droid 从源代码构建，使用与 GitHub APK 相同的密钥签名（可复现构建），因此两个版本可以互相更新。可能比 GitHub 落后几个版本。 |
 | [Obtainium](https://github.com/ImranR98/Obtainium) | 添加 `https://github.com/xlollx/Trackhop`：GitHub 每发布一个新版本，手机都会自动获取。 |
 | [GitHub Releases](https://github.com/xlollx/Trackhop/releases/latest) | 提供每个版本的签名 APK。 |
 | [Huawei AppGallery](https://appgallery.huawei.com/app/C119677919) | 商店版本：仅使用官方 API。免费的 [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) 插件可增加快捷方式（[该选哪个 Trackhop？](versions)）。 |

@@ -1,6 +1,6 @@
 ---
 title: "Spotify and Qobuz: transfer and sync playlists both ways"
-description: Move your Spotify playlists and liked songs to Qobuz, or Qobuz favourites to Spotify, and keep both in sync while you try hi-res. Songs it is not sure about wait for your choice. Free and open source.
+description: Move your Spotify playlists and liked songs to Qobuz, or Qobuz favourites to Spotify, and keep both in sync while you try hi-res. Songs it is not sure about are listed for you to check. Free and open source.
 faq: transfer
 ---
 
@@ -30,6 +30,8 @@ service and the other follows. Free and open source, no Trackhop account.
 3. *Syncs → New sync*: source *Spotify* and a playlist or *Liked songs*, target *Qobuz* and *create
    a new playlist*. Liked songs can go to your Qobuz **favourite tracks** instead.
 4. For your whole library at once: *Tools → Transfer many playlists*.
+   That is in the Android app; on Desktop and Docker, open the service in *Playlists*, tick the playlists, choose where to copy them
+   and press *Copy*.
 5. **Preview**, run, and check the **review**.
 
 ## While you try both: a two-way sync
@@ -40,8 +42,9 @@ they are.
 
 ## Good to know
 
-- Qobuz is searched **by ISRC**, the code of the recording, first: when Spotify gives it (with your
-  own developer key; the quick sign-in gives none), the same recording is found if Qobuz has it.
+- Qobuz is searched **by ISRC**, the code of the recording, first: when there is one, the same recording
+  is found if Qobuz has it. Spotify gives the code with your own developer key; the quick sign-in gives
+  none, so Trackhop looks it up in Deezer's public catalogue (no account; you can turn it off in Settings).
   Otherwise songs are matched by title, artists and length, and the doubtful ones go to the review.
 - Desktop from the Microsoft Store has the official connections only, so no Qobuz sign-in there.
 - Qobuz is reached through its web player, not an official interface: it may need an

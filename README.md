@@ -47,15 +47,16 @@ On your phone, on a schedule. No account, no server, no subscription.</p>
 <p align="center">
   <b>Desktop</b> <sub>Windows, macOS, Linux</sub><br>
   <a href="https://apps.microsoft.com/detail/9PFX74Q2XN9P"><img src="docs/assets/badges/msstore.svg" height="56" alt="Get it from the Microsoft Store"></a>
-  <a href="https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-windows.msi"><img src="docs/assets/badges/windows.svg" height="56" alt="Get it for Windows"></a>
-  <a href="https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-macos-arm64.dmg"><img src="docs/assets/badges/macos.svg" height="56" alt="Get it for macOS"></a>
-  <a href="https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux.deb"><img src="docs/assets/badges/linux.svg" height="56" alt="Get it for Linux"></a>
+  <a href="https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-windows.msi"><img src="docs/assets/badges/windows.svg" height="56" alt="Get it for Windows"></a>
+  <a href="https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-macos-arm64.dmg"><img src="docs/assets/badges/macos.svg" height="56" alt="Get it for macOS"></a>
+  <a href="https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux.deb"><img src="docs/assets/badges/linux.svg" height="56" alt="Get it for Linux"></a>
 </p>
 
 <p align="center">
   <b>Self-hosted</b> <sub>on your server, NAS or Raspberry Pi</sub><br>
   <a href="https://trackhop.org/guide/docker"><img src="docs/assets/badges/docker.svg" height="56" alt="Run it on Docker"></a>
   <a href="https://github.com/xlollx/umbrel-apps"><img src="docs/assets/badges/umbrel.svg" height="56" alt="Get it on Umbrel (community app store)"></a>
+  <a href="https://trackhop.org/guide/docker#one-click-installs"><img src="docs/assets/badges/unraid.svg" height="56" alt="Get it on Unraid (Community Applications)"></a>
   <a href="https://trackhop.org/guide/docker#one-click-installs"><img src="docs/assets/badges/caprover.svg" height="56" alt="Get it on CapRover (One-Click Apps)"></a>
   <a href="https://trackhop.org/guide/docker#one-click-installs"><img src="docs/assets/badges/dokploy.svg" height="56" alt="Get it on Dokploy (templates)"></a>
 </p>
@@ -193,7 +194,7 @@ The Desktop version from the Microsoft Store has the official connections only.
 <!-- services:end -->
 
 The same table in every language of the site: [trackhop.org/services](https://trackhop.org/services). Details, keys and limits of each service: [Supported services and their limits](#supported-services-and-their-limits).
-Not connectable: Pandora (no public API, United States only): use files.
+Not connectable: Pandora (its API is only for partner companies it approves; United States only): use files.
 
 **Why not an online transfer service?** Soundiiz, TuneMyMusic and FreeYourMusic are good at a one-off
 move. Trackhop is for keeping playlists in step over time, without handing your accounts to anyone:
@@ -221,23 +222,23 @@ move. Trackhop is for keeping playlists in step over time, without handing your 
   built in. [Which Trackhop?](https://trackhop.org/guide/versions) compares them.
 - **Desktop (Windows, macOS, Linux)**: the same engine as a program on your
   computer, with its own Java runtime (no Java or Docker to install, no administrator rights), an icon
-  next to the clock and the same web page as the server. Version 2.4.5 ([what's in it](https://github.com/xlollx/Trackhop/releases/tag/server-v2.4.5)):
-  [Windows installer](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-windows.msi) ·
-  [Windows, no install (.zip)](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-windows.zip) ·
-  [macOS, Apple silicon](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-macos-arm64.dmg) ·
-  [macOS, Intel](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-macos-x64.dmg) ·
-  [Linux .deb](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux.deb) ·
-  [Linux .tar.gz](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux.tar.gz) ·
-  [Linux ARM / Raspberry Pi .deb](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux-arm64.deb) ·
-  [Linux Flatpak](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.5/Trackhop-Desktop-v2.4.5-linux.flatpak). See the
+  next to the clock and the same web page as the server. Version 2.4.6 ([what's in it](https://github.com/xlollx/Trackhop/releases/tag/server-v2.4.6)):
+  [Windows installer](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-windows.msi) ·
+  [Windows, no install (.zip)](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-windows.zip) ·
+  [macOS, Apple silicon](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-macos-arm64.dmg) ·
+  [macOS, Intel](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-macos-x64.dmg) ·
+  [Linux .deb](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux.deb) ·
+  [Linux .tar.gz](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux.tar.gz) ·
+  [Linux ARM / Raspberry Pi .deb](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux-arm64.deb) ·
+  [Linux Flatpak](https://github.com/xlollx/Trackhop/releases/download/server-v2.4.6/Trackhop-Desktop-v2.4.6-linux.flatpak). See the
   [Desktop guide](https://trackhop.org/guide/desktop); every version is in the
   [Desktop & Server releases](https://github.com/xlollx/Trackhop/releases?q=server-v&expanded=true) (`server-v…`).
   With [Scoop](https://github.com/xlollx/scoop-bucket): `scoop bucket add xlollx https://github.com/xlollx/scoop-bucket`
   then `scoop install xlollx/trackhop`; with [Homebrew](https://github.com/xlollx/homebrew-tap) on a Mac:
   `brew install --cask xlollx/tap/trackhop`. The Mac app is not signed by Apple: the first time,
   *System Settings › Privacy & Security › Open Anyway* ([how](https://trackhop.org/guide/desktop#macos)). On the [Microsoft Store](https://apps.microsoft.com/detail/9PFX74Q2XN9P) (official connections only), also with
-  `winget install 9PFX74Q2XN9P`. With [Chocolatey](https://community.chocolatey.org/packages/trackhop): `choco install trackhop`. *Coming soon, not live yet:* `winget install xlollx.Trackhop` (in review), and
-  `flatpak install flathub io.github.xlollx.Trackhop` ([packaging/](packaging/README.md)).
+  `winget install 9PFX74Q2XN9P`. With winget: `winget install xlollx.Trackhop`; with
+  [Chocolatey](https://community.chocolatey.org/packages/trackhop): `choco install trackhop`. How each one is made: [packaging/](packaging/README.md).
 - **Server (Docker)**: the same engine on a home server or a NAS, with a web page and
   scheduled syncs: `docker run -p 8080:8080 -v trackhop-data:/data ghcr.io/xlollx/trackhop`. Official
   APIs, personal servers and, with a session pasted from your browser (unofficial), YouTube Music, Spotify,
@@ -289,6 +290,7 @@ common errors.
 
 Videos and articles that mention Trackhop (made one? open an issue and tell me):
 
+- ▶ [The best new free apps of 2026 to try](https://www.youtube.com/watch?v=OOUwhhSCNew): بوبوس بالعربي, YouTube (Arabic; title translated)
 - ▶ [17 secret repositories that replace paid software, Vol. 23](https://www.youtube.com/watch?v=iupv33P8Nug&t=170s): Geek nos negócios, YouTube (Portuguese; title translated)
 - ▶ [Trackhop: sync your playlists across all your music services](https://www.youtube.com/shorts/ZMNyeOdYqno): Daniel Bueno, YouTube (Spanish; title translated)
 - ✎ [Trackhop: sync your playlists across all your music services](https://danielbuenotecnologia.wordpress.com/2026/11/25/trackhop-sincroniza-tus-playlists-entre-todos-tus-servicios-de-musica/): Daniel Bueno, tecnología para todos, blog (Spanish; title translated)
@@ -569,7 +571,7 @@ The technical side of each connector (for a quick overview, see [Music services 
 | Gaana | quick sign-in (experimental) and public links, unofficial; GitHub/F-Droid build, Docker and Desktop from the site only | sign in on Gaana's own page (Docker and Desktop: paste the session); or none: paste a public playlist link | your playlists and favourite songs (create, add, remove, rename, delete) | No interface for third-party apps, so Trackhop talks to gaana.com the way its own pages do. Songs carry their ISRC, so matches are exact where the other service has it too. Not an official route, against Gaana's terms, may break without notice. [More](https://trackhop.org/guide/gaana) |
 | JioSaavn | public links, read-only, unofficial; GitHub/F-Droid build, Docker and Desktop from the site only | none: paste a public playlist, album or song link | nothing | No interface for third-party apps, so the link is read the way jiosaavn.com's own pages read it, with no account: title, artists, album and duration, no ISRC. Never a destination, never a sign-in. Not an official route, may break without notice: the app then says it needs an update. |
 | Qobuz (web) | your playlists and favourite tracks: read, create, add, remove; public playlist links read-only; built into the GitHub/F-Droid build, Docker and Desktop (not the Microsoft Store's), or via the Trackhop Bridge | Qobuz's own page in the app (Docker/Desktop: paste the session) | nothing | Qobuz gives its API to partners only: the web player's backend, unofficial. |
-| Pandora | not connectable | | | No public API, United States only. Use files. |
+| Pandora | not connectable | | | Its API is only for partner companies it approves; United States only. Use files. |
 
 Own credentials are entered from *Accounts → service card → Use your own credentials*: numbered
 steps, link to the developer portal, redirect URI to copy, verification with a real login.
@@ -944,8 +946,11 @@ public issue.
   [ivan-s-2001](https://github.com/ivan-s-2001) (from their fork: the idea of reading Yandex Music playlists
   and likes, and the order of the likes).
 - Reports and ideas: [raykai](https://github.com/raykai) (#67, #95, #96, #102, #103), [ingoau](https://github.com/ingoau) (#68, #69),
-  [Echo-Phyber](https://github.com/Echo-Phyber) (#94), [5BosGaming](https://github.com/5BosGaming) (#120),
+  [Echo-Phyber](https://github.com/Echo-Phyber) (#32, titles and covers that follow the source; #94),
+  [BjoernHa](https://github.com/BjoernHa) (#42, a failed add is never sent twice), [5BosGaming](https://github.com/5BosGaming) (#120),
   [carvalho-jefferson](https://github.com/carvalho-jefferson) (#138).
+
+**Testing on real devices.** This project is tested with BrowserStack.
 
 ## Formerly Songport
 
@@ -1005,8 +1010,8 @@ How Deezer (web) moves to a Family plan's profile (#82) follows the idea of
 - The connectors marked *preview* or *experimental* in the app have had limited real-world use: the
   app says so and asks for reports.
 - YouTube (official API): the daily quota is 100 searches per key (their own bucket since June 2026), plus 10,000 units for the rest; long syncs
-  need the Bridge or several days. Video title parsing is not perfect (doubtful tracks end up in
-  "not found", never added by guesswork).
+  need the Bridge or several days. Video title parsing is not perfect: a doubtful match
+  may be added, and is then listed in the review.
 - YouTube Music through the Bridge: Google's abuse detection can block the address for a few minutes
   after many searches; the app waits the declared time and resumes, so a first sync of a thousand
   tracks can take an hour or two.
@@ -1022,8 +1027,8 @@ How Deezer (web) moves to a Family plan's profile (#82) follows the idea of
 - SoundCloud: no public API for new apps. Signing in with your account (GitHub, F-Droid, or the Bridge)
   is preview; pasted public links are read only. Store builds without the Bridge use files.
 - Matching is by title, artists and duration (and ISRC when both sides expose it): remixes, live
-  versions and covers are kept apart on purpose, and a track with a different title on the
-  destination ends up in the review screen rather than being guessed.
+  versions and covers are kept apart on purpose, a track with a different title on the
+  destination ends up in the review screen, and a doubtful match may be added and is then listed there too.
 - Minimum schedule offered: 1 hour (WorkManager would allow 15 minutes, API quotas would not).
 - Scheduled syncs run on the phone: some manufacturers kill background apps. *Settings* has a button
   to exclude the app from battery optimisation.

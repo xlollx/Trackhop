@@ -101,22 +101,24 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val snapshot = runCatching { ConfigBackup.read(text) }.getOrElse { return true.also { _ -> error(400, it.message ?: "Not a Trackhop configuration file.") } }
             val channels = Notify.inBackup(text)
             val s = ConfigBackup.summary(snapshot)
-            fun summary(imported: Boolean, paused: Int = 0, missing: List<com.xlollx.songport.plugins.PluginNeeds.Missing>) = buildJsonObject {
+            fun summary(imported: Boolean, paused: Int = 0, missing: List<com.xlollx.songport.plugins.PluginNeeds.Missing>, again: ConfigBackup.Again = ConfigBackup.Again()) = buildJsonObject {
                 put("imported", imported)
                 // Scheduled syncs written by another device, turned off here so they do not run on both.
                 put("paused", paused)
                 put("writtenBy", s.writtenBy); put("writtenAt", s.writtenAt)
-                put("syncs", s.syncs); put("matches", s.matches); put("files", s.files); put("runs", s.runs); put("channels", channels.size)
+                // "matches": all of them, as always; "chosenMatches": those a person chose.
+                put("syncs", s.syncs); put("matches", s.matches); put("chosenMatches", s.chosen); put("files", s.files); put("runs", s.runs); put("channels", channels.size)
                 if (s.plugins > 0) put("plugins", s.plugins)
                 // What the file's syncs need and is not here, in words; left out when nothing is.
                 FullBackupServer.missingJson(missing)?.let { put("missing", it) }
+                FullBackupServer.againJson(env, again)?.let { put("chooseAgain", it) }
             }
             // A dry run says what the file holds, as the page does before its Import button.
             if (query["dryRun"] == "true") return true.also { json(200, summary(false, missing = com.xlollx.songport.plugins.PluginNeeds.missing(env, snapshot, before = true))) }
             val done = ConfigBackup.import(env, snapshot)
             Notify.restore(env, channels)
             env.log("config", "imported ${s.syncs} syncs, ${s.files} files from ${s.writtenBy} through the API")
-            json(200, summary(true, done.paused, done.missing))
+            json(200, summary(true, done.paused, done.missing, done.again))
         }
         // The set-up with its sign-ins, sealed with the body's password (1.18; Features.hidesCall keeps it hidden without).
         rest == listOf("config", "encrypted") && method == "POST" -> {
@@ -661,9 +663,10 @@ private fun Web.configEncrypted(ex: HttpExchange, text: String, query: Map<Strin
         put("encrypted", true)
         put("paused", done?.summary?.paused ?: 0)
         put("writtenBy", s.writtenBy); put("writtenAt", s.writtenAt)
-        put("syncs", s.syncs); put("matches", s.matches); put("files", s.files); put("runs", s.runs); put("channels", opened.channels.size)
+        put("syncs", s.syncs); put("matches", s.matches); put("chosenMatches", s.chosen); put("files", s.files); put("runs", s.runs); put("channels", opened.channels.size)
         if (s.plugins > 0) put("plugins", s.plugins)
         FullBackupServer.missingJson(done?.summary?.missing ?: com.xlollx.songport.plugins.PluginNeeds.missing(env, opened.snapshot, before = true))?.let { put("missing", it) }
+        done?.let { FullBackupServer.againJson(env, it.summary.again) }?.let { put("chooseAgain", it) }
         put("signIns", opened.secrets.count)
         put("webSignIns", web?.accounts?.size ?: 0)
         // A phone's Bridge sessions (or cookies this person may not use) are left out here.

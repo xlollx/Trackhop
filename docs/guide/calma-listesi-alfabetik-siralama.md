@@ -1,11 +1,11 @@
 ---
-title: "Çalma listesini alfabetik, sanatçıya veya eklenme tarihine göre sıralama"
+title: "Spotify çalma listesini alfabetik sıralama"
 description: "Bir çalma listesini şarkı adına veya sanatçıya göre A'dan Z'ye, en eskiden ya da en yeniden başlayarak sıralayın veya karıştırın. Spotify, YouTube Music, Apple Music ve diğerlerinde uygulamayla ya da tarayıcınızda bir çalma listesi dosyasından. Ücretsiz ve açık kaynaklı."
 lang: tr
 i18n: sort-alpha
 ---
 
-# Çalma listesini alfabetik sıralama
+# Spotify çalma listesini alfabetik sıralama
 
 Bir çalma listesi, şarkıların eklendiği sırayı korur. Listeyi ada göre A'dan Z'ye, sanatçıya göre
 A'dan Z'ye, en eskiden ya da en yeniden başlayarak veya rastgele bir sırada görmek için Trackhop iki

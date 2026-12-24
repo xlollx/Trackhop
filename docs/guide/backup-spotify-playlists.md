@@ -48,8 +48,8 @@ removed, access lost), Trackhop tells you and asks for a folder again.
    folder (or use the copy already in *File playlists*).
 2. Make a **New sync** with that file as the **Source** and your service as the **Target**, with
    *Create a new playlist*.
-3. Run it. Trackhop looks each song up, by ISRC first, and puts the ones it is unsure of in a
-   review for you to confirm.
+3. Run it. Trackhop looks each song up, by ISRC first, and lists in the review the
+   matches it is not sure of, for you to check. They may already be in the playlist.
 
 The same file can go to **any** service: a backup of your Spotify playlists is also the way to
 bring them to YouTube Music, TIDAL or Apple Music one day, if you ever switch.

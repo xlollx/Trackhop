@@ -137,7 +137,8 @@ abstract class FlowTest {
 
     /**
      * [launch] draws the screen as in the app ([launchAsInTheApp]): on in the flows that open "Which service?",
-     * whose services are read off the main thread ("Search 0 services" stayed on screen once). Not for a flow
+     * whose services are read off the main thread ("Search 0 services" stayed on screen once), and in those of
+     * the multi syncs, saved on a worker's thread and changed by the tests with their pages open. Not for a flow
      * that drags or holds a finger down: those gestures count on the Compose rule's own clock.
      */
     protected open val drawnAsInTheApp: Boolean = false
@@ -163,9 +164,12 @@ abstract class FlowTest {
      * test), and now and then the screen missed one until the next (4 of 432 made off the main thread, none of
      * 216 on it; drawn as in the app, none of 648): for the tests of what appears while a screen is open.
      */
+    protected fun launchAsInTheApp(intent: Intent): MainActivity = asInTheApp { launchNow(intent) }
+
+    /** The activities that come up in [block] are drawn as in the app ([launchAsInTheApp]). */
     @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
-    protected fun launchAsInTheApp(intent: Intent): MainActivity =
-        androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { launchNow(intent) }
+    private fun <T> asInTheApp(block: () -> T): T =
+        androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { block() }
 
     protected fun waitForNewMain(before: Activity?, ms: Long = 30_000): MainActivity {
         val end = System.currentTimeMillis() + ms
@@ -185,8 +189,10 @@ abstract class FlowTest {
 
     protected fun main(): MainActivity = resumed() as? MainActivity ?: throw AssertionError("MainActivity is not on screen")
 
-    /** What Android does to an app left in the background: the activity made anew from its saved state. */
-    protected fun remade() {
+    /** What Android does to an app left in the background: the activity made anew from its saved state, and drawn as [launch] drew it. */
+    protected fun remade() = if (drawnAsInTheApp) asInTheApp { remadeNow() } else remadeNow()
+
+    private fun remadeNow() {
         val before = main()
         instr.runOnMainSync { before.recreate() }
         val end = System.currentTimeMillis() + 15_000
@@ -354,13 +360,25 @@ abstract class FlowTest {
 
     /**
      * A new multi sync where there is no sync yet: "New sync" opens the classic editor at once (which
-     * kind is asked from the second sync on), and "Several targets" there leads to the other editor.
+     * kind is asked from the second sync on), and "Multi sync" there leads to the other editor.
      */
     protected fun newMultiSync() {
         click(s(com.xlollx.songport.R.string.new_sync))
         waitText(s(com.xlollx.songport.R.string.editor_title_new))
-        click(s(com.xlollx.songport.R.string.nway_several_targets))
+        click(s(com.xlollx.songport.R.string.new_sync_multi))
         waitText(s(com.xlollx.songport.R.string.nway_editor_new))
+    }
+
+    /** "Add a playlist" of a multi sync, and its other choices of one: [service] (its id) by its row, then [playlist] by name; null: the first one. */
+    protected fun nwayPick(service: String, playlist: String?) {
+        val row = androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.nwayServiceTag(service))
+        waitNode("$service among the services", row)
+        tap(compose.onAllNodes(row).onFirst(), service)
+        val list = if (playlist == null) androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.NWAY_NEW_PLAYLIST_TAG) else androidx.compose.ui.test.hasText(playlist) and androidx.compose.ui.test.hasClickAction()
+        waitFor("${playlist ?: "a new playlist"} on $service") { compose.onAllNodes(list).fetchSemanticsNodes().isNotEmpty() }
+        tap(compose.onAllNodes(list).onFirst(), playlist ?: "a new playlist")
+        // Chosen, the page is gone.
+        waitFor("back in the editor") { compose.onAllNodes(list).fetchSemanticsNodes().isEmpty() || exists(s(com.xlollx.songport.R.string.nway_copy_one)) }
     }
 
     protected fun clickTile(label: String) {

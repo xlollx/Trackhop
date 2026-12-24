@@ -15,7 +15,8 @@ Trackhop アカウントも曲数制限もありません。
 ## 必要なもの
 
 - Android 8.0 以降で動作する [Trackhop](https://github.com/xlollx/Trackhop/releases/latest)（[F-Droid](https://f-droid.org/packages/com.xlollx.songport/) からも入手可能）。
-- Apple Music のサブスクリプションと、Spotify アカウント（無料または Premium）。
+- Apple Music のサブスクリプションと、Spotify アカウント。
+  Android アプリなら Spotify は無料アカウントで使えます（GitHub 版と F-Droid 版はそのまま、Google Play 版と AppGallery 版は無料の [Trackhop Bridge](google-play-version) を追加）。それ以外では自分の Spotify キーが必要で、キーは Premium アカウントにのみ発行されます。自分のキーを使う場合、アプリが読み取れるのは、自分が作成したプレイリストと共同編集しているプレイリストだけです。
 
 ## 手順
 
@@ -28,7 +29,7 @@ Trackhop アカウントも曲数制限もありません。
 ## 知っておくと便利なこと
 
 - Apple Music 側に ISRC コードがある場合は、まずそのコードで同じ録音を照合し、次に曲名、アーティスト、長さで照合します。
-  推測で曲が追加されることはなく、見つからなかった曲は候補とともに確認画面に残ります。
+  不確かな一致の曲も追加されることがあります。その曲は、見つからなかった曲と同じく、あとで候補とともに確認画面に表示されます。
 - Apple ID でサインインした場合、Apple Music への同期では、Spotify のプレイリストから削除された曲も Apple Music 側から削除されます。
   デベロッパートークンの場合は削除できません。Apple の API では、アプリからプレイリストへの曲の追加はできても削除はできないため、
   同期では新しい曲を追加するだけで、Spotify 側から曲が削除されると、その旨がレポートに記載されます。
