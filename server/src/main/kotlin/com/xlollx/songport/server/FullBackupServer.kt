@@ -5,6 +5,7 @@ import com.xlollx.songport.data.EncryptedBackup
 import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.plugins.PluginNeeds
 import com.xlollx.songport.providers.Providers
+import java.io.File
 
 /**
  * The server's side of the encrypted full backup ([EncryptedBackup], 1.18 behind [Features.v2]):
@@ -31,29 +32,32 @@ internal object FullBackupServer {
     /** The web sign-ins this person may bring in: only with the unofficial connectors allowed (Permissions). */
     fun webHere(env: ServerEnv): String? = if (env.may(Permissions.UNOFFICIAL)) EncryptedBackup.WEB_SERVER else null
 
-    /** The file's text and how many sign-ins went in. [password] is cleared here. */
-    fun export(env: ServerEnv, writtenBy: String, history: Boolean, password: CharArray): Pair<String, Int> {
+    /** The file, whole on disk before any of it is sent (the caller deletes it), and how many sign-ins went in. [password] is cleared here. */
+    fun export(env: ServerEnv, writtenBy: String, history: Boolean, password: CharArray): Pair<File, Int> {
+        val file = SetUpFile.temporary(env)
+        var done = false
         try {
-            val plain = Notify.intoBackup(env, ConfigBackup.export(env, writtenBy, history = history))
             val web = EncryptedBackup.serverWeb(env, ::isWeb, ::name)
             val secrets = EncryptedBackup.collect(env, web, ::isWeb)
             val count = secrets.count + (web?.accounts?.size ?: 0)
-            val text = EncryptedBackup.wrap(plain, secrets, password)
+            file.outputStream().buffered().use { EncryptedBackup.write(env, it, writtenBy, secrets, password, history) }
             env.log("config", "encrypted set-up written: $count sign-ins")
-            return text to count
+            done = true
+            return file to count
         } finally {
             password.fill('\u0000')
+            if (!done) file.delete()
         }
     }
 
     /** What the person reads before the import, and what [import] needs. */
     class Opened(val snapshot: ConfigBackup.Snapshot, val channels: List<Notify.Channel>, val secrets: EncryptedBackup.Secrets, val conflicts: List<String>)
 
-    /** [text] opened with [password] (cleared here); throws as [EncryptedBackup.unwrap] does. */
-    fun open(env: ServerEnv, text: String, password: CharArray): Opened {
+    /** [locked] opened with [password] (cleared here); throws as [EncryptedBackup.Locked.open] does. */
+    fun open(env: ServerEnv, locked: EncryptedBackup.Locked, password: CharArray): Opened {
         try {
-            val o = EncryptedBackup.unwrap(text, password)
-            return Opened(ConfigBackup.read(o.plain), Notify.inBackup(o.plain), o.secrets, EncryptedBackup.conflicts(env, o.secrets, webHere(env)).map(::name))
+            val o = locked.contents(password)
+            return Opened(o.snapshot, o.channels, o.secrets, EncryptedBackup.conflicts(env, o.secrets, webHere(env)).map(::name))
         } finally {
             password.fill('\u0000')
         }

@@ -2,6 +2,7 @@ package com.xlollx.songport.data
 
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
@@ -14,9 +15,16 @@ import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.decodeFromStream
+import kotlinx.serialization.json.encodeToStream
 import kotlinx.serialization.json.jsonObject
 import java.io.File
+import java.io.FilterOutputStream
+import java.io.InputStream
+import java.io.OutputStream
 
 /**
  * Trackhop's whole set-up in one file (`.trackhop`), to move it to another phone or between the
@@ -160,17 +168,42 @@ object ConfigBackup {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
 
     /** The set-up as the file's text. */
-    fun export(env: Env, writtenBy: String, history: Boolean = false, now: Long = System.currentTimeMillis(), deviceName: String = ""): String {
+    fun export(env: Env, writtenBy: String, history: Boolean = false, now: Long = System.currentTimeMillis(), deviceName: String = ""): String =
+        json.encodeToString(Snapshot.serializer(), snapshot(env, writtenBy, history, now, deviceName))
+
+    /** The set-up to [out], a piece at a time, with [beside] it what this file does not know of (the channels, the secrets). */
+    @OptIn(ExperimentalSerializationApi::class)
+    internal fun write(env: Env, out: OutputStream, writtenBy: String, history: Boolean, now: Long = System.currentTimeMillis(), deviceName: String = "", beside: Map<String, JsonElement> = emptyMap()) {
+        out.write("{".toByteArray())
+        beside.forEach { (k, v) -> out.write("${JsonPrimitive(k)}:$v,".toByteArray()) }
+        // The rest of the same object: its own opening brace is the one above.
+        compact.encodeToStream(Snapshot.serializer(), snapshot(env, writtenBy, history, now, deviceName), object : FilterOutputStream(out) {
+            private var first = true
+            override fun write(b: Int) { if (first) first = false else out.write(b) }
+            override fun write(b: ByteArray, off: Int, len: Int) { if (len == 0) return; if (first) { first = false; out.write(b, off + 1, len - 1) } else out.write(b, off, len) }
+        })
+    }
+
+    private val compact = Json(json) { prettyPrint = false }
+
+    /** The File playlists: each one's text is read when its turn comes, not all before the first is written. */
+    private class OnDisk(private val list: List<File>) : AbstractMap<String, String>() {
+        override val entries: Set<Map.Entry<String, String>> = object : AbstractSet<Map.Entry<String, String>>() {
+            override val size get() = list.size
+            override fun iterator() = list.asSequence().map { java.util.AbstractMap.SimpleImmutableEntry(it.nameWithoutExtension, it.readText()) }.iterator()
+        }
+    }
+
+    private fun snapshot(env: Env, writtenBy: String, history: Boolean, now: Long, deviceName: String): Snapshot {
         val device = deviceId(env)
         val d = env.store.data
-        val files = LocalFilesProvider.dir(env).listFiles { f -> f.isFile && f.extension == "csv" }.orEmpty()
-            .associate { it.nameWithoutExtension to it.readText() }
+        val files = OnDisk(LocalFilesProvider.dir(env).listFiles { f -> f.isFile && f.extension == "csv" }.orEmpty().toList())
         // A group of the user's own playlists travels with its syncs; one shared with other people stays.
         val own = d.groups.filter { com.xlollx.songport.shared.Nway.isGroup(it) }
         val ownIds = own.mapTo(HashSet()) { it.id }
         // A shared playlist's syncs stay: the group's key is this device's, and does not travel.
         val syncs = d.syncs.filter { com.xlollx.songport.shared.SharedGroups.sharedSide(it).let { g -> g == null || g in ownIds } }.let { jobs -> if (history) jobs else jobs.map { it.copy(lastReportId = null) } }
-        val snapshot = Snapshot(
+        return Snapshot(
             writtenBy = writtenBy, writtenAt = now, groups = own, jobs = syncs,
             reports = if (history) d.reports else emptyList(),
             matchCache = d.matchCache, autoMatches = d.autoMatches.filterKeys { env.store.autoRevision(it) != null }, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions,
@@ -180,7 +213,6 @@ object ConfigBackup {
             pluginsUsed = com.xlollx.songport.plugins.PluginNeeds.used(env, syncs, d.settings.connectors),
             sharedLeft = sharedLeft(d), folders = Folder.entries.filter { it.of(d.settings).isNotBlank() }.map { it.key },
         )
-        return json.encodeToString(Snapshot.serializer(), snapshot)
     }
 
     /** What a file holds, without changing anything; throws [Unreadable], with a readable message, if it is not one. */
@@ -194,6 +226,33 @@ object ConfigBackup {
         if (s.version > VERSION) throw Unreadable(Unread.NEWER)
         return s
     }
+
+    /** The plain set-up in [file] with its channels, its text never whole in memory. Throws as the other [read]. */
+    fun read(file: File): Pair<Snapshot, List<Notify.Channel>> = try {
+        val s = file.inputStream().use { i -> runCatching { stream(i) }.getOrElse { if (it is OutOfMemoryError) throw it else null } }
+        val start = file.reader().use { r -> CharArray(200).let { String(it, 0, r.read(it).coerceAtLeast(0)) } }
+        if (s != null && s.format == FORMAT && FORMAT in start && s.version <= VERSION) s to file.inputStream().use { beside(it) }.channels()
+        // Not one at first sight: the other way takes what is odd in it, or says why it cannot be read.
+        else file.readText().let { read(it) to Notify.inBackup(it) }
+    } catch (e: OutOfMemoryError) {
+        throw Unreadable(Unread.TOO_LARGE)
+    }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    private fun stream(s: InputStream): Snapshot = json.decodeFromStream(Snapshot.serializer(), s)
+
+    /** A set-up known to be whole and Trackhop's (it was sealed): what cannot be read in it is of a later version. */
+    internal fun readWhole(s: InputStream): Snapshot =
+        runCatching { stream(s) }.getOrElse { throw if (it is OutOfMemoryError) it else Unreadable(Unread.NEWER) }.also { if (it.version > VERSION) throw Unreadable(Unread.NEWER) }
+
+    /** What a file holds beside the set-up, for who knows of it. */
+    @Serializable
+    internal class Beside(val notifications: JsonElement? = null, val secrets: JsonElement? = null) {
+        fun channels(): List<Notify.Channel> = Notify.fromBackup(notifications)
+    }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    internal fun beside(s: InputStream): Beside = json.decodeFromStream(Beside.serializer(), s)
 
     fun summary(s: Snapshot) = Summary(s.jobs.size, s.matchCache.size, s.files.size, s.reports.size, s.writtenBy, s.writtenAt, plugins = if (Providers.plugins() == null) 0 else s.plugins.orEmpty().size, chosen = chosen(s))
 

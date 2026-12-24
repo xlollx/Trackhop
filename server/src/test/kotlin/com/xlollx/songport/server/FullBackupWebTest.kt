@@ -84,6 +84,8 @@ class FullBackupWebTest {
 
     private fun location(r: HttpResponse<String>) = URLDecoder.decode(r.headers().firstValue("Location").orElse(""), Charsets.UTF_8)
 
+    private fun opened(env: ServerEnv, text: String) = EncryptedBackup.locked(text.byteInputStream(), null)!!.use { FullBackupServer.open(env, it, password.toCharArray()) }
+
     private fun sealed(): String {
         Features.v2 = true
         return post("/tools/config", "action=encrypted&password=$password&password2=$password").body()
@@ -199,7 +201,7 @@ class FullBackupWebTest {
     @Test fun anotherServerTakesThemAndTheOtherDeviceItReplaces() {
         val text = sealed()
         val other = ServerEnv(tmp.newFolder("other"), Strings(emptyMap()), "http://127.0.0.1")
-        val o = FullBackupServer.open(other, text, password.toCharArray())
+        val o = opened(other, text)
         val kept = FullBackupServer.import(other, o, replacesDevice = false, replaceSignIns = false, channels = true)
         assertEquals(1, kept.summary.paused)
         assertFalse(other.store.job("daily")!!.enabled)
@@ -208,10 +210,10 @@ class FullBackupWebTest {
         assertEquals("secret-a", other.store.data.settings.clientSecrets["youtube"])
 
         val third = ServerEnv(tmp.newFolder("third"), Strings(emptyMap()), "http://127.0.0.1")
-        val replaced = FullBackupServer.import(third, FullBackupServer.open(third, text, password.toCharArray()), replacesDevice = true, replaceSignIns = false, channels = true)
+        val replaced = FullBackupServer.import(third, opened(third, text), replacesDevice = true, replaceSignIns = false, channels = true)
         assertEquals(0, replaced.summary.paused)
         assertTrue(third.store.job("daily")!!.enabled)
-        assertTrue(FullBackupServer.notes(replaced, replacesDevice = true).contains("turn off or uninstall"))
+        assertTrue(FullBackupServer.notes(third, replaced, replacesDevice = true).contains("turn off or uninstall"))
 
         // A phone's file: its Bridge sessions are not used here, the rest comes in.
         val phone = EncryptedBackup.wrap(
@@ -220,7 +222,7 @@ class FullBackupWebTest {
             password.toCharArray(),
         )
         val fourth = ServerEnv(tmp.newFolder("fourth"), Strings(emptyMap()), "http://127.0.0.1")
-        val fromPhone = FullBackupServer.import(fourth, FullBackupServer.open(fourth, phone, password.toCharArray()), replacesDevice = false, replaceSignIns = false, channels = true)
+        val fromPhone = FullBackupServer.import(fourth, opened(fourth, phone), replacesDevice = false, replaceSignIns = false, channels = true)
         assertTrue(fromPhone.restored.webSkipped)
         assertEquals("token-c", fourth.tokens.get("spotify")?.accessToken)
     }
@@ -230,7 +232,7 @@ class FullBackupWebTest {
         val text = sealed()
         val limited = ServerEnv(tmp.newFolder("limited"), Strings(emptyMap()), "http://127.0.0.1", Permissions.DEFAULT - Permissions.UNOFFICIAL)
         assertNull(FullBackupServer.webHere(limited))
-        val done = FullBackupServer.import(limited, FullBackupServer.open(limited, text, password.toCharArray()), replacesDevice = false, replaceSignIns = true, channels = true)
+        val done = FullBackupServer.import(limited, opened(limited, text), replacesDevice = false, replaceSignIns = true, channels = true)
         assertTrue(done.restored.webSkipped)
         assertNull(limited.tokens.get("ytm"))
         assertEquals("token-a", limited.tokens.get("lastfm")?.accessToken)
@@ -279,7 +281,7 @@ class FullBackupWebTest {
     @Test fun theEncryptedFileCarriesTheChannelsSecrets() {
         Notify.put(env, Notify.Channel("t1", Notify.Kind.TELEGRAM, "Chat", true, setOf(Notify.Event.FAILED), mapOf("token" to "1:BOTSECRET", "chat" to "7")))
         val other = ServerEnv(tmp.newFolder("channels"), Strings(emptyMap()), "http://127.0.0.1")
-        FullBackupServer.import(other, FullBackupServer.open(other, sealed(), password.toCharArray()), replacesDevice = true, replaceSignIns = false, channels = true)
+        FullBackupServer.import(other, opened(other, sealed()), replacesDevice = true, replaceSignIns = false, channels = true)
         assertEquals("1:BOTSECRET", Notify.channel(other, "t1")!!.value("token"))
     }
 

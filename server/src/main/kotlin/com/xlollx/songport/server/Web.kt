@@ -195,6 +195,8 @@ class Web(
         val files: Map<String, Multipart.File> = emptyMap(),
         /** The urlencoded form as sent, with repeated names (several ticked checkboxes). */
         val rawForm: List<Pair<String, String>> = emptyList(),
+        /** The set-up brought back in (ConfigWeb.kt), read already. */
+        val setUp: SetUpForm? = null,
     )
 
     private fun handle(ex: HttpExchange) {
@@ -260,10 +262,10 @@ class Web(
         val setUp = if (method == "POST" && path == listOf("tools", "config") && type.startsWith("multipart/form-data")) setUpUpload(ex, type) ?: return else null
         val bytes = if (method == "POST" && setUp == null) ex.requestBody.readNBytes(MAX_BODY + 1) else ByteArray(0)
         if (bytes.size > MAX_BODY) return send(ex, 413, page("Too large", "<p>Files up to ${MAX_BODY / 1_000_000} MB.</p>"))
-        val parts = setUp ?: if (type.startsWith("multipart/form-data")) Multipart.parse(type, bytes) else null
-        val raw = if (method == "POST" && parts == null) parsePairs(String(bytes, StandardCharsets.UTF_8)) else emptyList()
-        val form = parts?.fields ?: raw.toMap()
-        val r = Req(ex, method, path, parseForm(ex.requestURI.rawQuery ?: ""), form, parts?.files.orEmpty(), raw)
+        val parts = if (setUp == null && type.startsWith("multipart/form-data")) Multipart.parse(type, bytes) else null
+        val raw = if (method == "POST" && setUp == null && parts == null) parsePairs(String(bytes, StandardCharsets.UTF_8)) else emptyList()
+        val form = setUp?.fields ?: parts?.fields ?: raw.toMap()
+        val r = Req(ex, method, path, parseForm(ex.requestURI.rawQuery ?: ""), form, parts?.files.orEmpty(), raw, setUp)
         currentPath.set(path.joinToString("/"))
         Look.current.set(Look.style(env))
         when {
@@ -356,13 +358,19 @@ class Web(
     }
 
     /** A download that is not text (a .zip): the same headers as [send], without a charset. */
-    internal fun sendBytes(ex: HttpExchange, code: Int, bytes: ByteArray, type: String) {
+    internal fun sendBytes(ex: HttpExchange, code: Int, bytes: ByteArray, type: String) = sendStream(ex, code, bytes.inputStream(), bytes.size.toLong(), type)
+
+    /** A download made on disk, deleted once sent. */
+    internal fun sendFile(ex: HttpExchange, file: java.io.File, type: String) = try { sendStream(ex, 200, file.inputStream(), file.length(), type) } finally { file.delete() }
+
+    private fun sendStream(ex: HttpExchange, code: Int, from: java.io.InputStream, size: Long, type: String) = from.use { s ->
         ex.responseHeaders.set("Content-Type", type)
         ex.responseHeaders.set("Cache-Control", "no-store")
         ex.responseHeaders.set("X-Frame-Options", "DENY")
         ex.responseHeaders.set("Referrer-Policy", "same-origin")
-        ex.sendResponseHeaders(code, bytes.size.toLong())
-        ex.responseBody.use { it.write(bytes) }
+        ex.sendResponseHeaders(code, size)
+        ex.responseBody.use { s.copyTo(it, 64 * 1024) }
+        Unit
     }
 
     /**

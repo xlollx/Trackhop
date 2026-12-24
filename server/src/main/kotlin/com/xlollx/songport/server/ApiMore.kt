@@ -93,13 +93,13 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
         // ---------------------------------------------------------------- set-up
         rest == listOf("config") && method == "POST" -> {
             val limit = SetUpFile.limit()
-            val bytes = ex.requestBody.readNBytes(limit + 1)
-            if (bytes.size > limit) return true.also { error(413, SetUpFile.tooLarge(limit)) }
-            val text = String(bytes, Charsets.UTF_8)
-            // An encrypted full backup (1.18): its password in a header; without the feature, a clear word.
-            if (com.xlollx.songport.data.EncryptedBackup.isEncrypted(text)) return true.also { configEncrypted(ex, text, query, json, error) }
-            val snapshot = runCatching { ConfigBackup.read(text) }.getOrElse { return true.also { _ -> error(400, it.message ?: "Not a Trackhop configuration file.") } }
-            val channels = Notify.inBackup(text)
+            val read = try { SetUpFile.read(env, ex.requestBody, limit) ?: return true.also { error(413, SetUpFile.tooLarge(limit)) } }
+                catch (e: IllegalArgumentException) { return true.also { error(400, e.message ?: "Not a Trackhop configuration file.") } }
+            val (snapshot, channels) = when (read) {
+                is com.xlollx.songport.data.EncryptedBackup.Plain -> read.snapshot to read.channels
+                // An encrypted full backup (1.18): its password in a header; without the feature, a clear word.
+                is com.xlollx.songport.data.EncryptedBackup.Locked -> return true.also { read.use { configEncrypted(ex, it, query, json, error) } }
+            }
             val s = ConfigBackup.summary(snapshot)
             fun summary(imported: Boolean, paused: Int = 0, missing: List<com.xlollx.songport.plugins.PluginNeeds.Missing>, again: ConfigBackup.Again = ConfigBackup.Again()) = buildJsonObject {
                 put("imported", imported)
@@ -126,9 +126,9 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val b = body() ?: return true.also { badJson() }
             val password = (b["password"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull.orEmpty()
             if (password.length < com.xlollx.songport.data.EncryptedBackup.MIN_PASSWORD) return true.also { error(400, "\"password\" needs at least ${com.xlollx.songport.data.EncryptedBackup.MIN_PASSWORD} characters.") }
-            val (text, _) = FullBackupServer.export(env, "$productName $version (API)", history = b.flag("history") == true, password = password.toCharArray())
+            val (file, _) = FullBackupServer.export(env, "$productName $version (API)", history = b.flag("history") == true, password = password.toCharArray())
             ex.responseHeaders.add("Content-Disposition", "attachment; filename=\"${ConfigBackup.fileName()}\"")
-            send(ex, 200, text, "application/json")
+            sendFile(ex, file, "application/json; charset=utf-8")
         }
         // ---------------------------------------------------------------- webhook
         rest == listOf("webhook") && method == "GET" -> json(200, webhookJson())
@@ -643,15 +643,15 @@ internal fun backupPasswords(plain: String?, base64: String?): List<String> {
  * the address, where logs keep it); `replacesDevice=true` keeps the file's scheduled syncs on,
  * `replaceSignIns=true` replaces the sign-ins already here, `dryRun=true` only says what it holds.
  */
-private fun Web.configEncrypted(ex: HttpExchange, text: String, query: Map<String, String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
+private fun Web.configEncrypted(ex: HttpExchange, file: com.xlollx.songport.data.EncryptedBackup.Locked, query: Map<String, String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
     if (!Features.v2) return error(400, FullBackupServer.NEWER)
     val tries = backupPasswords(ex.requestHeaders.getFirst("X-Backup-Password"), ex.requestHeaders.getFirst("X-Backup-Password-Base64"))
     if (tries.isEmpty()) return error(400, "This file is encrypted: send its password in the X-Backup-Password header.")
     val opened = try {
         try {
-            FullBackupServer.open(env, text, tries.first().toCharArray())
+            FullBackupServer.open(env, file, tries.first().toCharArray())
         } catch (e: com.xlollx.songport.data.EncryptedBackup.WrongPassword) {
-            FullBackupServer.open(env, text, (tries.getOrNull(1) ?: throw e).toCharArray())
+            FullBackupServer.open(env, file, (tries.getOrNull(1) ?: throw e).toCharArray())
         }
     } catch (e: IllegalArgumentException) {
         return error(400, e.message ?: "Not a Trackhop configuration file.")

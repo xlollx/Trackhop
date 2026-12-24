@@ -312,16 +312,20 @@ object Notify {
      * secrets, under "notifications": the app, which does not know that key, reads the file as before.
      */
     fun intoBackup(env: Env, text: String): String {
-        val list = channels(env).ifEmpty { return text }
+        val list = forBackup(env) ?: return text
         val o = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrElse { return text }
-        val out = JsonObject(o + ("notifications" to JsonArray(list.map { toJson(it, Secrets.DROP) })))
-        return pretty.encodeToString(JsonElement.serializer(), out)
+        return pretty.encodeToString(JsonElement.serializer(), JsonObject(o + ("notifications" to list)))
     }
+
+    /** What [intoBackup] puts under "notifications"; null without channels. */
+    internal fun forBackup(env: Env): JsonArray? = channels(env).ifEmpty { null }?.let { l -> JsonArray(l.map { toJson(it, Secrets.DROP) }) }
 
     /** The channels a configuration file holds (without secrets), or none. */
     fun inBackup(text: String): List<Channel> = runCatching {
-        Json.parseToJsonElement(text.removePrefix("﻿")).jsonObject["notifications"]?.jsonArray?.mapNotNull { fromJson(it, withSecrets = false) }
-    }.getOrNull().orEmpty()
+        fromBackup(Json.parseToJsonElement(text.removePrefix("﻿")).jsonObject["notifications"])
+    }.getOrDefault(emptyList())
+
+    internal fun fromBackup(notifications: JsonElement?): List<Channel> = runCatching { notifications?.jsonArray?.mapNotNull { fromJson(it, withSecrets = false) } }.getOrNull().orEmpty()
 
     /**
      * Brings [incoming] in, as the syncs are: the same id replaces the channel but keeps the secrets
