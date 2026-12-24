@@ -5470,6 +5470,16 @@
     <string name="note_multi_held">Utwory, które są tylko w %2$s i nie zostały przekazane dalej: %1$d. Trackhop nie może tam usuwać utworów, więc mogą to być te, które usunięto gdzie indziej. Aby przekazać utwór, usuń go z %2$s, zsynchronizuj i dodaj ponownie.</string>
     <string name="note_multi_list_not_whole">Nieusunięte stąd utwory, których nie ma na liście synchronizacji wielokrotnej: %1$d. Te usługi nie podały jeszcze wszystkich swoich utworów: %2$s. Aby mimo to je usunąć, otwórz podgląd i potwierdź.</string>
     <string name="role_why_likes_not_counted">%1$s nie podaje, ile utworów polubiono, więc brakujący w odpowiedzi wyglądałby na usunięty: te polubione utwory mogą dawać lub przyjmować, ale nie mogą być utrzymywane jako równe.</string>
+    <string name="community_day_full">Dzisiaj wysłano stąd już 5 zgłoszeń, więcej w jednym dniu nie można. Nowy dzień zaczyna się o północy czasu UTC. Możesz zgłosić problem jak zawsze:</string>
+    <string name="restore_missing_title">Czego tu brakuje</string>
+    <string name="restore_missing_app">Wtyczka łącznika dla: %1$s nie jest zainstalowana na tym telefonie. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy na nią czekają. Gdy się pojawi i zalogujesz się do tych usług, będą działać dalej jak wcześniej.</string>
+    <string name="restore_missing_sign_ins">Logowania webowe z pliku też potrzebują tej wtyczki: gdy się pojawi, przywróć ten sam plik jeszcze raz.</string>
+    <string name="restore_missing_web">Wtyczki internetowej %1$s nie ma na tym telefonie. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż dodasz ją w Ustawienia › Wtyczki internetowe.</string>
+    <string name="restore_missing_off">Wtyczka internetowa %1$s jest wyłączona. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż włączysz ją w Ustawienia › Wtyczki internetowe.</string>
+    <string name="restore_missing_key">Wtyczka internetowa %1$s znów potrzebuje klucza. Synchronizacje, które jej potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy czekają, aż wpiszesz go w Ustawienia › Wtyczki internetowe.</string>
+    <string name="restore_missing_service">Ta wersja nie ma: %1$s. Synchronizacje, które tego potrzebują: %2$d. Zostają na miejscu, ale nie mogą tu działać.</string>
+    <string name="restore_missing_community">%1$s: wtyczka używana tam, gdzie zapisano plik. Kopia zapasowa nigdy jej nie dodaje: jeśli chcesz jej także tutaj, dodaj ją w Ustawienia › Wtyczki internetowe.</string>
+    <string name="job_waits_plugin">Czeka na wtyczkę</string>
     <string name="unplayable_at_end">Nowe wersje są na końcu playlisty.</string>
     <string name="unplayable_at_end_quota">Nowe wersje są na końcu playlisty: w %1$s każde przesunięcie zużywa część dziennego limitu.</string>
     <string name="unplayable_undone_at_end">Są na końcu playlisty.</string>
@@ -5480,4 +5490,5 @@
     <string name="error_undo_only_copied_from">Tych utworów nie można przywrócić: ta synchronizacja wielokrotna tylko kopiuje z %1$s i nic tam nie zapisuje. Dodaj je tam samodzielnie.</string>
     <string name="note_removals_wait_listing">Na razie nie usunięto: %1$d. %2$s podaje %3$d z %4$d utworów, które liczy, więc może ich brakować tylko w odpowiedzi. Jeśli przy późniejszej synchronizacji nadal ich nie będzie, zostaną usunięte; aby usunąć je teraz, otwórz podgląd i potwierdź.</string>
     <string name="note_multi_exact_unconfirmed">Jeszcze nie usunięto, utwory w %2$s, których nie ma w synchronizacji wielokrotnej: %1$d. Ta playlista jest teraz dokładną kopią, więc zostałyby usunięte: otwórz podgląd, aby je zobaczyć, i potwierdź.</string>
+    <string name="unplayable_to_do">Pozostało do zrobienia: %1$d. %2$s</string>
 </resources>

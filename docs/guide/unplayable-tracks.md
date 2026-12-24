@@ -29,7 +29,8 @@ included where the service has them) and tap **Check**.
    entry removed, and where the service can move tracks (Spotify, YouTube Music, TIDAL, Deezer) the
    replacement takes the dead entry's spot. Nothing changes before you tap Apply.
 5. **Can be undone**: what was removed and what was added is kept, and **Undo** puts the playlist
-   back as it was.
+   back as it was. When the service asks for a pause half way, what went in is finished and can be
+   undone too; the rest stays on the page, to apply again later.
 
 ## Which services
 

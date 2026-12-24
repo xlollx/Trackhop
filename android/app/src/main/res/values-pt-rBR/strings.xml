@@ -5149,6 +5149,16 @@
     <string name="note_multi_held">Músicas que só estão no %2$s e não foram passadas adiante: %1$d. Lá o Trackhop não consegue remover músicas, então podem ser músicas que você removeu em outro lugar. Para passar uma, remova-a do %2$s, sincronize e adicione-a de novo.</string>
     <string name="note_multi_list_not_whole">Músicas que não foram removidas aqui e não estão na lista da sincronização múltipla: %1$d. Estes ainda não deram todas as suas músicas: %2$s. Para removê-las mesmo assim, abra a prévia e confirme.</string>
     <string name="role_why_likes_not_counted">%1$s não diz quantas músicas você curte, então uma que falte na resposta pareceria removida: estas Músicas curtidas podem dar ou receber, não ficar iguais às outras.</string>
+    <string name="community_day_full">Hoje já saíram daqui 5 relatos, o máximo de um dia. O novo dia começa à meia-noite, no horário UTC. Você pode relatar como sempre:</string>
+    <string name="restore_missing_title">O que falta aqui</string>
+    <string name="restore_missing_app">O plugin conector para %1$s não está instalado neste celular. Sincronizações que precisam dele: %2$d. Elas são mantidas e seus horários esperam por ele. Quando ele estiver aqui e você tiver entrado nesses serviços, elas continuam como antes.</string>
+    <string name="restore_missing_sign_ins">Os logins da web do arquivo também precisam desse plugin: quando ele estiver aqui, restaure o mesmo arquivo de novo.</string>
+    <string name="restore_missing_web">O plugin da web %1$s não está neste celular. Sincronizações que precisam dele: %2$d. Elas são mantidas e seus horários esperam até você adicioná-lo em Configurações › Plugins da web.</string>
+    <string name="restore_missing_off">O plugin da web %1$s está desligado. Sincronizações que precisam dele: %2$d. Elas são mantidas e seus horários esperam até você ligá-lo em Configurações › Plugins da web.</string>
+    <string name="restore_missing_key">O plugin da web %1$s precisa da chave de novo. Sincronizações que precisam dele: %2$d. Elas são mantidas e seus horários esperam até você digitá-la em Configurações › Plugins da web.</string>
+    <string name="restore_missing_service">Esta versão não tem: %1$s. Sincronizações que precisam disso: %2$d. Elas são mantidas, mas não podem rodar aqui.</string>
+    <string name="restore_missing_community">%1$s estava em uso onde o arquivo foi salvo. Um backup nunca o adiciona: se você também o quiser aqui, adicione-o em Configurações › Plugins da web.</string>
+    <string name="job_waits_plugin">Espera um plugin</string>
     <string name="unplayable_at_end">As novas versões estão no fim da playlist.</string>
     <string name="unplayable_at_end_quota">As novas versões estão no fim da playlist: no %1$s cada movimento usa parte da cota diária.</string>
     <string name="unplayable_undone_at_end">Estão no fim da playlist.</string>
@@ -5159,4 +5169,5 @@
     <string name="error_undo_only_copied_from">Não dá para colocar estas músicas de volta: esta sincronização múltipla só copia de %1$s e não grava nada lá. Adicione-as lá você mesmo.</string>
     <string name="note_removals_wait_listing">Não removidas por enquanto: %1$d. %2$s listou %3$d das %4$d músicas que conta, então estas podem estar faltando só na resposta. Se ainda faltarem em uma sincronização seguinte, serão removidas; para removê-las agora, abra a prévia e confirme.</string>
     <string name="note_multi_exact_unconfirmed">Ainda não removidas, músicas no %2$s que a sincronização múltipla não tem: %1$d. Esta playlist agora é uma cópia exata, então elas sairiam: abra a prévia para vê-las e confirme.</string>
+    <string name="unplayable_to_do">Ainda por fazer: %1$d. %2$s</string>
 </resources>

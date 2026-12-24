@@ -17,8 +17,8 @@ object PluginsSwitch {
 
     private val keys by lazy { PluginRegistry.keys().size }
 
-    val shown: Boolean get() = shown(ON, keys, CommunityServer.target.configured)
+    val shown: Boolean get() = shown(ON, { keys }) { CommunityServer.target.configured }
 
-    /** [community]: the plugin built into Trackhop has its database, and needs no list. */
-    internal fun shown(on: Boolean, keys: Int, community: Boolean): Boolean = force ?: (on && (keys > 0 || community))
+    /** [community]: the plugin built into Trackhop has its database, and needs no list. Neither is looked at while [on] is false. */
+    internal inline fun shown(on: Boolean, keys: () -> Int, community: () -> Boolean): Boolean = force ?: (on && (keys() > 0 || community()))
 }

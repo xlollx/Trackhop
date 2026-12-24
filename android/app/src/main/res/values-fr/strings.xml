@@ -5149,6 +5149,16 @@
     <string name="note_multi_held">Titres présents seulement sur %2$s et non transmis : %1$d. Trackhop ne peut pas y retirer de titres : ce sont peut-être des titres retirés ailleurs. Pour en transmettre un, retire-le de %2$s, synchronise, puis ajoute-le de nouveau.</string>
     <string name="note_multi_list_not_whole">Titres non retirés ici, absents de la liste de la synchro multiple : %1$d. Ces services n\'ont pas encore donné tous leurs titres : %2$s. Pour les retirer quand même, ouvre l\'aperçu et confirme.</string>
     <string name="role_why_likes_not_counted">%1$s ne dit pas combien de titres tu aimes, et un titre absent de sa réponse semblerait retiré : ces Titres likés peuvent donner ou recevoir, pas rester identiques aux autres.</string>
+    <string name="community_day_full">5 signalements sont déjà partis d’ici aujourd’hui, le maximum pour une journée. Le nouveau jour commence à minuit, heure UTC. Tu peux signaler comme d’habitude :</string>
+    <string name="restore_missing_title">Ce qui manque ici</string>
+    <string name="restore_missing_app">Le plugin connecteur pour %1$s n\'est pas installé sur ce téléphone. Synchronisations qui en ont besoin : %2$d. Elles sont conservées et leurs horaires l\'attendent. Une fois le plugin présent et la connexion à ces services faite, elles reprendront comme avant.</string>
+    <string name="restore_missing_sign_ins">Les connexions web du fichier ont aussi besoin de ce plugin : une fois le plugin présent, restaure à nouveau le même fichier.</string>
+    <string name="restore_missing_web">Le plugin web %1$s n\'est pas sur ce téléphone. Synchronisations qui en ont besoin : %2$d. Elles sont conservées et leurs horaires attendent que tu l\'ajoutes dans Réglages › Plugins web.</string>
+    <string name="restore_missing_off">Le plugin web %1$s est désactivé. Synchronisations qui en ont besoin : %2$d. Elles sont conservées et leurs horaires attendent que tu l\'actives dans Réglages › Plugins web.</string>
+    <string name="restore_missing_key">Le plugin web %1$s a de nouveau besoin de sa clé. Synchronisations qui en ont besoin : %2$d. Elles sont conservées et leurs horaires attendent que tu la saisisses dans Réglages › Plugins web.</string>
+    <string name="restore_missing_service">Cette version n\'a pas : %1$s. Synchronisations qui en ont besoin : %2$d. Elles sont conservées, mais ne peuvent pas tourner ici.</string>
+    <string name="restore_missing_community">%1$s était utilisé là où le fichier a été enregistré. Une sauvegarde ne l\'ajoute jamais : si tu le veux ici aussi, ajoute-le dans Réglages › Plugins web.</string>
+    <string name="job_waits_plugin">Attend un plugin</string>
     <string name="unplayable_at_end">Les nouvelles versions sont à la fin de la playlist.</string>
     <string name="unplayable_at_end_quota">Les nouvelles versions sont à la fin de la playlist : sur %1$s, chaque déplacement consomme une partie du quota quotidien.</string>
     <string name="unplayable_undone_at_end">Ils sont à la fin de la playlist.</string>
@@ -5159,4 +5169,5 @@
     <string name="error_undo_only_copied_from">Ces titres ne peuvent pas être remis : cette synchro multiple copie seulement depuis %1$s et n\'y écrit rien. Ajoute-les toi-même là-bas.</string>
     <string name="note_removals_wait_listing">Non retirés pour l\'instant : %1$d. %2$s a listé %3$d des %4$d titres qu\'il compte : ceux-ci manquent peut-être seulement dans sa réponse. S\'ils manquent encore lors d\'une synchro suivante, ils sont retirés ; pour les retirer maintenant, ouvre l\'aperçu et confirme.</string>
     <string name="note_multi_exact_unconfirmed">Pas encore retirés, titres sur %2$s que la synchro multiple n\'a pas : %1$d. Cette playlist est maintenant une copie exacte, ils seraient donc retirés : ouvre l\'aperçu pour les voir et confirme.</string>
+    <string name="unplayable_to_do">Reste à faire : %1$d. %2$s</string>
 </resources>

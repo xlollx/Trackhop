@@ -80,7 +80,7 @@ class MultiUser private constructor(
     /** A line of the admin's log. [people] are the user names in it, which a report for asking for help leaves out ([Log.people]). */
     private fun log(message: String, vararg people: String) {
         // Only what can be a user name, and not without end: a name typed at the sign-in page comes here too.
-        ServerCommunity.alone(admin.env)
+        ServerCommunity.noteWhoIsHere(admin.env)
         Log.people += listOf(adminName) + users.names() + people.filter { NAME.matches(it) && Log.people.size < MAX_NAMED }
         admin.env.log("users", message)
     }
@@ -275,7 +275,7 @@ class MultiUser private constructor(
         if (name == adminName) MessageDigest.isEqual(password.toByteArray(), config.password!!.toByteArray()) else users.check(name, password)
 
     private fun askToSignIn(ex: HttpExchange, method: String) {
-        if (method != "GET") return send(ex, 401, "Sign in first", "text/plain")
+        if (method != "GET") return admin.web.sendSignInEnded(ex, "Sign in first", "Your sign-in had ended, so this was not saved. Sign in, then do it again.", "/login", "Sign in")
         val wanted = subPath.strip(ex.requestURI.rawPath) + (ex.requestURI.rawQuery?.let { "?$it" } ?: "")
         redirect(ex, if (wanted == "/") "/login" else "/login?next=${enc(wanted)}")
     }

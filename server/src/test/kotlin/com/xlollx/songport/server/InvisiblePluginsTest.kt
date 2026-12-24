@@ -87,6 +87,17 @@ class InvisiblePluginsTest {
         assertFalse("nothing made for plugins", File(env.dataDir, "plugins").exists() || File(env.dataDir, "plugin-registry").exists())
     }
 
+    /** A token that may only read gets the same "not found" as anywhere else, not a refusal that says there is something. */
+    @Test fun aReadOnlyTokenIsNotToldThatReportsExist() {
+        val token = Api.newToken(env, setOf(Scopes.READ))
+        for (path in listOf("community", "community/K7QM2XFD", "community/draft", "plugins", "plugins/org.example.home")) {
+            val other = path.replaceBefore('/', "nothing-here", "nothing-here")
+            val (none, it) = get("/api/v1/$other", "Bearer $token") to get("/api/v1/$path", "Bearer $token")
+            assertEquals(path, 404, it.statusCode())
+            assertEquals(path, none.body().replace("nothing-here", path.substringBefore('/')), it.body())
+        }
+    }
+
     @Test fun nothingSaysThereArePlugins() {
         val token = Api.newToken(env)
         assertFalse(get("/settings").body().contains("plugin", ignoreCase = true))

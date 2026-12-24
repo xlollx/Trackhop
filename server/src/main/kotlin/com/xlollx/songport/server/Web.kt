@@ -246,7 +246,7 @@ class Web(
         }
         if (!authorized(ex)) {
             ex.responseHeaders.add("WWW-Authenticate", "Basic realm=\"Trackhop\", charset=\"UTF-8\"")
-            return send(ex, 401, "Password required", "text/plain")
+            return sendSignInEnded(ex, "Password required", "Trackhop did not get your password. Try again: your browser asks for it. If no password box appears (an app on the home screen may not show one), open Trackhop's address in your browser instead.", "/", "Try again")
         }
         val method = ex.requestMethod.uppercase()
         // A form posted from another site is refused: every change comes from these pages.
@@ -361,6 +361,18 @@ class Web(
         ex.responseHeaders.set("Referrer-Policy", "same-origin")
         ex.sendResponseHeaders(code, bytes.size.toLong())
         ex.responseBody.use { it.write(bytes) }
+    }
+
+    /**
+     * A 401: [plain] for scripts, as always; for a browser a small page with a way on, since an app on an
+     * iPhone's home screen has no address bar and no Back to leave a bare line of text. Its style is its own:
+     * asking for /style.css would ask for the password again.
+     */
+    internal fun sendSignInEnded(ex: HttpExchange, plain: String, text: String, href: String, label: String) {
+        if (ex.requestHeaders.getFirst("Accept")?.contains("text/html") != true) return send(ex, 401, plain, "text/plain")
+        send(ex, 401, """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${h(plain)} · Trackhop</title></head>
+<body style="font:16px/1.5 system-ui,sans-serif;background:#09090A;color:#EEEBE5;margin:0;padding:24px"><h1 style="font-size:24px">${h(plain)}</h1><p>${h(text)}</p>
+<p><a href="${h(href)}" style="display:inline-block;padding:12px 20px;border-radius:22px;background:#E9C27A;color:#241904;text-decoration:none;font-weight:600">${h(label)}</a></p></body></html>""")
     }
 
     internal fun redirect(ex: HttpExchange, to: String, code: Int = 303) {
@@ -569,7 +581,7 @@ class Web(
         return """<div class="card" id="sync-${h(job.id)}"${Html.jobStyle(job.color)}><div class="row"><div class="who">$tick<span class="pair">${logo(job.via ?: job.source.provider, 36)}${logo(job.target.provider, 36)}</span><div><a href="/syncs/${q(job.id)}">${if (radio != null) "$RADIO_ICON " else ""}${if (job.shazam) "$SHAZAM_ICON " else ""}${if (job.aiPrompt != null) "$AI_ICON " else ""}${if (job.favorite) """<span title="Favourite" aria-label="Favourite">★</span> """ else ""}<b>${h(job.name)}</b></a><br>
 <span class="muted">${if (radio != null) "${h(job.via?.let { label(it) }?.takeIf { it != radio.station } ?: "Radio")}: ${h(radio.station)}" else "${h(label(job.source.provider))}: ${h(job.source.playlistName)}"} → ${h(label(job.target.provider))}: ${h(job.target.playlistName.ifBlank { "new playlist" })}</span></div></div></div>
 <div>
-<span class="badge">${h(if (radio != null) com.xlollx.songport.sync.RadioTitles.describe(radio) else com.xlollx.songport.sync.Timing.describe(job))}</span>${if (job.archive) " <span class=\"badge\">keeps every track</span>" else if (job.mirrorRemovals) " <span class=\"badge\">mirror</span>" else ""}${if (job.linkedJobId?.let { env.store.job(it) } != null) " <span class=\"badge\">two-way${if (job.twoWayRemovals) ", removals too" else ""}</span>" else ""}${if (!job.enabled) " <span class=\"badge\">${job.scheduledOn?.let { "off, scheduled on ${h(it)}" } ?: "off"}</span>" else ""}$groups
+<span class="badge">${h(if (radio != null) com.xlollx.songport.sync.RadioTitles.describe(radio) else com.xlollx.songport.sync.Timing.describe(job))}</span>${if (job.archive) " <span class=\"badge\">keeps every track</span>" else if (job.mirrorRemovals) " <span class=\"badge\">mirror</span>" else ""}${if (job.linkedJobId?.let { env.store.job(it) } != null) " <span class=\"badge\">two-way${if (job.twoWayRemovals) ", removals too" else ""}</span>" else ""}${if (job.enabled && com.xlollx.songport.plugins.PluginNeeds.held(env, job)) " <span class=\"badge\">waits for a plugin</span>" else ""}${if (!job.enabled) " <span class=\"badge\">${job.scheduledOn?.let { "off, scheduled on ${h(it)}" } ?: "off"}</span>" else ""}$groups
 <span class="muted">Last run ${Html.date(job.lastRunEpoch)}$next</span>$onAir${if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")}
 <div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", "Stop", "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) "Retry" else "Run now")}${if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) "Rebuild" else "Sync anyway", "secondary") else ""}${if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else ""}$download$moves</div></div></div></div>"""
     }

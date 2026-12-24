@@ -211,6 +211,9 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
         return Matcher.byArtist(track, found.values.toList()).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(5)
     }
 
+    /** Of the library already in memory: no request. */
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> = library(ctx).tracks.values.filter { Matcher.isBy(names, it) }
+
     // ---- writing ----
 
     private fun ids(tracks: List<Track>): List<Long> = tracks.mapNotNull { it.id.toLongOrNull() }

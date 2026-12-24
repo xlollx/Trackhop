@@ -314,6 +314,12 @@ data class SyncJob(
      * for that connector; the run reads [source] as it always did. Null for every other sync.
      */
     val via: String? = null,
+    /**
+     * A sync at a time of day that never ran: since when that time counts (epoch ms), so its first run
+     * comes at the first one after. Noted by the store ([com.xlollx.songport.sync.Timing.armed]) when
+     * the sync is made, turned on or given another time, never taken from a file; 0 for every other sync.
+     */
+    val timedFrom: Long = 0,
 )
 
 /**

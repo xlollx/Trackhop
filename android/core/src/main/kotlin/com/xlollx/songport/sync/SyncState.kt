@@ -79,8 +79,17 @@ object SyncState {
 
     // Every change is an atomic update: syncs run on several threads at once, and a lost write
     // would bring a finished sync back as running for good.
+    /**
+     * Held while the marks of a run change together: its start, its end and what the person asks of it. The end of
+     * one run and the start of the next can come at the same moment, a tap on the notification a moment after either.
+     * A leaf: nothing else is taken or called under it.
+     */
+    private val marks = Any()
+
     /** [scheduled]: by its schedule (or going on after the day's limit), not asked for by hand now. */
-    fun start(jobId: String, scheduled: Boolean = false) {
+    fun start(jobId: String, scheduled: Boolean = false) = synchronized(marks) {
+        // A Pause or a Stop that came after the last run had ended was for that one: this one would wait for ever, or end at once.
+        clear(jobId)
         bySchedule.update { if (scheduled) it + jobId else it - jobId }
         _running.update { it + (jobId to null) }; _items.update { it + (jobId to emptyList()) }
     }
@@ -91,11 +100,15 @@ object SyncState {
     fun item(jobId: String, item: LiveItem) {
         _items.update { all -> all + (jobId to (listOf(item) + all[jobId].orEmpty()).take(MAX_ITEMS)) }
     }
-    fun finish(jobId: String) {
+    /** The run is over; asked again, or of a sync that never ran, it changes nothing. */
+    fun finish(jobId: String) = synchronized(marks) {
         _running.update { it - jobId }
         bySchedule.update { it - jobId }
-        _paused.update { it - jobId }
         _items.update { it - jobId }
+        clear(jobId)
+    }
+    private fun clear(jobId: String) {
+        _paused.update { it - jobId }
         _stopping.update { it - jobId }
         _parked.update { it - jobId }
     }
@@ -122,6 +135,8 @@ object SyncState {
         val finished: List<String> = emptyList(), val outcomes: Map<String, JobResult> = emptyMap(),
         /** The person stopped it whole ([stopGroup]): none of its syncs starts any more. */
         val stopped: Boolean = false,
+        /** The person paused it whole ([pauseGroup], [pauseAll]): the next of its syncs starts paused. */
+        val paused: Boolean = false,
     ) {
         /** The syncs still to run or running, in order. */
         val left: List<String> get() = order.filter { it !in finished }
@@ -147,9 +162,12 @@ object SyncState {
     private val turn = Any()
     fun <T> turn(block: () -> T): T = synchronized(turn) { block() }
 
-    /** The turn of [jobId] in batch [id]: started, or false when the batch was stopped (or is over). */
+    /** The turn of [jobId] in batch [id]: started (paused, when the batch is), or false when the batch was stopped (or is over). */
     fun startInBatch(id: String, jobId: String, scheduled: Boolean = false): Boolean = turn {
-        (_batches.value[id]?.stopped == false).also { if (it) start(jobId, scheduled) }
+        val b = _batches.value[id]?.takeIf { !it.stopped } ?: return@turn false
+        start(jobId, scheduled)
+        if (b.paused) mark(jobId)
+        true
     }
 
     /** What [stopGroup] found: the syncs that were running, and those of the batch that will now never start. */
@@ -177,10 +195,37 @@ object SyncState {
     /** The batch under way that runs [group]'s syncs. */
     fun batchOf(group: String, batches: Map<String, Batch> = _batches.value): Batch? = batches.values.firstOrNull { it.group == group }
 
-    fun pause(jobId: String) { _paused.update { it + jobId } }
-    fun resume(jobId: String) { _paused.update { it - jobId } }
+    fun pause(jobId: String) = mark(jobId)
+    private fun mark(jobId: String) = synchronized(marks) { _paused.update { it + jobId } }
+    /** One of a paused multi sync's syncs resumed: the ones after it start as usual again. */
+    fun resume(jobId: String) = turn {
+        pauseBatches(false) { jobId in it.order }
+        synchronized(marks) { _paused.update { it - jobId } }
+    }
     // A paused sync stays shown as paused until it actually stops: checkpoint() lets a stop through a pause.
-    fun stop(jobId: String) { _stopping.update { it + jobId } }
+    fun stop(jobId: String) = synchronized(marks) { _stopping.update { it + jobId } }
+
+    /**
+     * Pauses a multi sync's run whole: those of its syncs ([jobIds]) at work, and the turns that come after. The
+     * one at work may be past its last step, where a pause is looked at: it ends, and the next one waits in its place.
+     */
+    fun pauseGroup(group: String, jobIds: Collection<String>) = turn {
+        pauseBatches(true) { it.group == group }
+        jobIds.filter { it in _running.value }.forEach { mark(it) }
+    }
+
+    /** Lets a multi sync's run paused by [pauseGroup], or sync by sync, go on. */
+    fun resumeGroup(group: String, jobIds: Collection<String>) = turn {
+        pauseBatches(false) { it.group == group }
+        jobIds.forEach { resume(it) }
+    }
+
+    /** "Pause all" and "Resume all": every sync at work, and the turns that come after in what one worker runs. */
+    fun pauseAll() = turn { pauseBatches(true) { true }; _running.value.keys.forEach { mark(it) } }
+    fun resumeAll() = turn { pauseBatches(false) { true }; _paused.value.forEach { resume(it) } }
+
+    private fun pauseBatches(on: Boolean, which: (Batch) -> Boolean) =
+        _batches.update { all -> all.mapValues { (_, b) -> if (which(b) && b.paused != on) b.copy(paused = on) else b } }
     fun isPaused(jobId: String) = jobId in _paused.value
 
     /**

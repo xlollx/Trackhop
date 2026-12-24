@@ -4982,6 +4982,16 @@
     <string name="note_multi_held">只在 %2$s 上、没有传给其他服务的歌曲：%1$d 首。Trackhop 无法移除那里的歌曲，所以它们可能是你在别处移除过的。要传送某首歌，请先从 %2$s 移除它，同步一次，然后重新添加。</string>
     <string name="note_multi_list_not_whole">未从这里移除、且不在多目标同步列表中的歌曲：%1$d。以下服务还没有给出全部歌曲：%2$s。如仍要移除，请打开预览并确认。</string>
     <string name="role_why_likes_not_counted">%1$s 不会告知你喜欢了多少首歌，因此回应中漏掉的歌会看起来像被移除了：这些喜欢的歌曲可以提供或接收，但不能保持一致。</string>
+    <string name="community_day_full">今天已从这里发送了 5 份报告，这是一天的上限。新的一天从 UTC 午夜开始。你可以照常报告：</string>
+    <string name="restore_missing_title">此处缺少的内容</string>
+    <string name="restore_missing_app">这部手机上没有安装用于 %1$s 的连接器插件。需要它的同步：%2$d 个。它们会保留，定时会等待该插件。插件就绪并登录这些服务后，它们会照常继续。</string>
+    <string name="restore_missing_sign_ins">文件中的网页登录也需要该插件：插件就绪后，请再次恢复同一个文件。</string>
+    <string name="restore_missing_web">这部手机上没有网页插件 %1$s。需要它的同步：%2$d 个。它们会保留，定时会等到你在“设置 › 网页插件”中添加它。</string>
+    <string name="restore_missing_off">网页插件 %1$s 已关闭。需要它的同步：%2$d 个。它们会保留，定时会等到你在“设置 › 网页插件”中开启它。</string>
+    <string name="restore_missing_key">网页插件 %1$s 需要重新输入密钥。需要它的同步：%2$d 个。它们会保留，定时会等到你在“设置 › 网页插件”中输入密钥。</string>
+    <string name="restore_missing_service">此版本没有：%1$s。需要它的同步：%2$d 个。它们会保留，但无法在此运行。</string>
+    <string name="restore_missing_community">保存该文件的设备上使用过 %1$s。备份绝不会自动添加它：如果这里也想用，请在“设置 › 网页插件”中添加。</string>
+    <string name="job_waits_plugin">等待插件</string>
     <string name="unplayable_at_end">新版本位于歌单末尾。</string>
     <string name="unplayable_at_end_quota">新版本位于歌单末尾：在 %1$s 上，每次移动都会占用一部分每日配额。</string>
     <string name="unplayable_undone_at_end">它们位于歌单末尾。</string>
@@ -4992,4 +5002,5 @@
     <string name="error_undo_only_copied_from">这些歌曲无法放回：这个多目标同步只从 %1$s 复制，不会在那里写入任何内容。请自行在那里添加。</string>
     <string name="note_removals_wait_listing">暂未移除：%1$d 首。%2$s 统计有 %4$d 首歌，但只列出了 %3$d 首，所以这些歌可能只是没有出现在这次的结果里。如果之后同步时仍然没有，就会移除；要现在移除，请打开预览并确认。</string>
     <string name="note_multi_exact_unconfirmed">%2$s 上有而多目标同步中没有的歌曲（尚未移除）：%1$d 首。这个播放列表现在设为“完全一致”，这些歌会被移除：请打开预览查看并确认。</string>
+    <string name="unplayable_to_do">还剩 %1$d 项。%2$s</string>
 </resources>

@@ -129,6 +129,22 @@ class MultiUserTest {
         assertFalse(File(data, "plugins").exists() || File(data, "plugin-registry").exists())
     }
 
+    /** Nor is it looked at: neither for a line of the admin's log nor when a Trackhop starts. */
+    @Test fun withPluginsOffNobodyAsksHowManyPeopleThereAre() {
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        MultiUser.others = MultiUser.others!!.first to { asked.incrementAndGet(); true }
+        assertEquals(401, post("/login", mapOf("user" to "nobody", "password" to "x")).statusCode())
+        val app = launch(Config(mapOf("SONGPORT_DATA" to tmp.newFolder("alone").path, "SONGPORT_PORT" to "0")), Html.Edition.SERVER)
+        val others = MultiUser.others
+        MultiUser.others = app.env.dataDir to { asked.incrementAndGet(); true }
+        try { app.started(false, 0) } finally { app.stop() }
+        assertEquals(0, asked.get())
+        MultiUser.others = others
+        showPlugins(true)
+        try { assertEquals(401, post("/login", mapOf("user" to "nobody", "password" to "x")).statusCode()) } finally { showPlugins(null) }
+        assertTrue("with them on it is", asked.get() > 0)
+    }
+
     @Test fun eachPersonHasTheirOwnTrackhop() {
         val admin = signIn("admin", "admin-secret")
         assertTrue(post("/users", mapOf("action" to "add", "name" to "Anna", "password" to "short"), admin).body().contains("at least"))

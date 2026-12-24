@@ -580,6 +580,7 @@ class MultiSyncWebTest {
         assertTrue(never.single().stopped && never.single().ok)
         val run = api("GET", "syncs/${down["fb"]}/runs").obj()["runs"]!!.jsonArray.first().jsonObject
         assertEquals("true true", run["stopped"]!!.jsonPrimitive.content + " " + run["ok"]!!.jsonPrimitive.content)
+        // By the first at work, or by its own words when the stop came between that one's end and the next one's start.
         assertTrue("its page says the run was stopped", get("/multi/${g.id}").body().substringAfter("Last runs").contains(Strings.english.text("sync_stopped")))
         assertTrue(env.store.data.jobs.all { it.enabled })
         fc.gate.clear()

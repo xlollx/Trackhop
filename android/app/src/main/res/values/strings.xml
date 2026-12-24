@@ -5152,6 +5152,16 @@
     <string name="note_multi_held">Songs found only on %2$s and not passed on: %1$d. Trackhop can\'t remove songs there, so they may be ones you removed elsewhere. To pass one on, remove it from %2$s, sync, then add it again.</string>
     <string name="note_multi_list_not_whole">Not removed here, songs that aren\'t in the multi sync\'s list: %1$d. These haven\'t given all their songs yet: %2$s. To remove them anyway, open the preview and confirm.</string>
     <string name="role_why_likes_not_counted">%1$s doesn\'t say how many songs you like, so one missing from its answer would look removed: these Liked songs can give or receive, not be kept equal.</string>
+    <string name="community_day_full">5 reports have already left from here today, as many as one day takes. A new day begins at midnight, UTC. You can report as always:</string>
+    <string name="restore_missing_title">Missing here</string>
+    <string name="restore_missing_app">The connector plugin for %1$s is not installed on this phone. Syncs that need it: %2$d. They are kept, and their schedules wait for it. Once it is there and you are signed in to those services, they go on as they were.</string>
+    <string name="restore_missing_sign_ins">The web sign-ins in the file need that plugin too: restore the same file again once it is there.</string>
+    <string name="restore_missing_web">The web plugin %1$s is not on this phone. Syncs that need it: %2$d. They are kept, and their schedules wait until you add it in Settings › Web plugins.</string>
+    <string name="restore_missing_off">The web plugin %1$s is off. Syncs that need it: %2$d. They are kept, and their schedules wait until you turn it on in Settings › Web plugins.</string>
+    <string name="restore_missing_key">The web plugin %1$s needs its key again. Syncs that need it: %2$d. They are kept, and their schedules wait until you type it in Settings › Web plugins.</string>
+    <string name="restore_missing_service">This version does not have: %1$s. Syncs that need it: %2$d. They are kept, but cannot run here.</string>
+    <string name="restore_missing_community">%1$s was in use where the file was saved. A backup never adds it: if you want it here too, add it in Settings › Web plugins.</string>
+    <string name="job_waits_plugin">Waits for a plugin</string>
     <string name="unplayable_at_end">The new versions are at the end of the playlist.</string>
     <string name="unplayable_at_end_quota">The new versions are at the end of the playlist: on %1$s each move uses part of the daily quota.</string>
     <string name="unplayable_undone_at_end">They are at the end of the playlist.</string>
@@ -5162,4 +5172,5 @@
     <string name="error_undo_only_copied_from">These songs can\'t be put back: this multi sync only copies from %1$s and writes nothing there. Add them there yourself.</string>
     <string name="note_removals_wait_listing">Not removed for now: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may only be missing from its answer. If they still are in a later sync, they are removed; to remove them now, open the preview and confirm.</string>
     <string name="note_multi_exact_unconfirmed">Not removed yet, songs on %2$s that the multi sync doesn\'t have: %1$d. This playlist is now an exact copy, so they would go: open the preview to see them and confirm.</string>
+    <string name="unplayable_to_do">Still to do: %1$d. %2$s</string>
 </resources>

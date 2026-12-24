@@ -195,6 +195,12 @@ class KodiProvider(override val slot: String = "") : CredentialsProvider() {
         return Matcher.byArtist(track, found).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(5)
     }
 
+    /** One read: the artists whose name holds its plainest word (`AudioLibrary.GetSongs`, artist contains), the wanted one kept here. */
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> {
+        val word = Matcher.plainWord(names.firstOrNull() ?: return emptyList()) ?: return emptyList()
+        return songs(ctx, rule("artist", "contains", word), max = ARTIST_SONGS).filter { Matcher.isBy(names, it) }.distinctBy { it.id }
+    }
+
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
         val taken = playlists(ctx).any { it.name.trim().equals(name.trim(), ignoreCase = true) }
         if (taken) throw ProviderException(ctx.text("error_server_name_taken", name))
@@ -235,6 +241,8 @@ class KodiProvider(override val slot: String = "") : CredentialsProvider() {
         const val LIKED_FROM = 8
         const val LIKED_RATING = 10
         private const val PAGE = 500
+        /** An artist's songs looked through at most. */
+        private const val ARTIST_SONGS = 2000
         private val PLAYLIST_EXT = listOf(".m3u", ".m3u8", ".pls", ".xsp")
         private val SONG_PROPS = listOf("title", "artist", "album", "duration", "file", "year", "userrating")
 

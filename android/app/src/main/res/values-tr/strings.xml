@@ -5138,6 +5138,16 @@
     <string name="note_multi_held">Yalnızca %2$s üzerinde olan ve diğerlerine aktarılmayan şarkılar: %1$d. Trackhop orada şarkı kaldıramıyor, bu yüzden bunlar başka yerde kaldırdığın şarkılar olabilir. Birini aktarmak için onu %2$s üzerinden kaldır, senkronize et ve yeniden ekle.</string>
     <string name="note_multi_list_not_whole">Buradan kaldırılmayan, çoklu senkronizasyonun listesinde olmayan şarkılar: %1$d. Şunlar henüz tüm şarkılarını vermedi: %2$s. Yine de kaldırmak için önizlemeyi açıp onaylayın.</string>
     <string name="role_why_likes_not_counted">%1$s kaç şarkı beğendiğini söylemiyor, bu yüzden yanıtında eksik kalan bir şarkı kaldırılmış gibi görünürdü: bu Beğenilen şarkılar verebilir veya alabilir, diğerleriyle aynı tutulamaz.</string>
+    <string name="community_day_full">Bugün buradan 5 bildirim gönderildi, bir gün için en fazlası bu. Yeni gün UTC saatiyle gece yarısı başlar. Her zamanki gibi bildirebilirsin:</string>
+    <string name="restore_missing_title">Burada eksik olanlar</string>
+    <string name="restore_missing_app">%1$s için bağlayıcı eklentisi bu telefonda yüklü değil. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve zamanlamaları onu bekler. Eklenti geldiğinde ve bu hizmetlerde oturum açtığınızda eskisi gibi devam ederler.</string>
+    <string name="restore_missing_sign_ins">Dosyadaki web oturumları da bu eklentiye ihtiyaç duyar: eklenti geldiğinde aynı dosyayı yeniden geri yükleyin.</string>
+    <string name="restore_missing_web">%1$s web eklentisi bu telefonda yok. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve siz onu Ayarlar › Web eklentileri bölümünden ekleyene kadar zamanlamaları bekler.</string>
+    <string name="restore_missing_off">%1$s web eklentisi kapalı. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve siz onu Ayarlar › Web eklentileri bölümünden açana kadar zamanlamaları bekler.</string>
+    <string name="restore_missing_key">%1$s web eklentisi için anahtar yeniden gerekiyor. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve siz anahtarı Ayarlar › Web eklentileri bölümünde yazana kadar zamanlamaları bekler.</string>
+    <string name="restore_missing_service">Bu sürümde yok: %1$s. Buna ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ama burada çalışamazlar.</string>
+    <string name="restore_missing_community">%1$s, dosyanın kaydedildiği yerde kullanılıyordu. Yedek onu hiçbir zaman eklemez: burada da istiyorsanız Ayarlar › Web eklentileri bölümünden ekleyin.</string>
+    <string name="job_waits_plugin">Bir eklenti bekliyor</string>
     <string name="unplayable_at_end">Yeni sürümler çalma listesinin sonunda.</string>
     <string name="unplayable_at_end_quota">Yeni sürümler çalma listesinin sonunda: %1$s üzerinde her taşıma günlük kotanın bir kısmını kullanır.</string>
     <string name="unplayable_undone_at_end">Çalma listesinin sonundalar.</string>
@@ -5148,4 +5158,5 @@
     <string name="error_undo_only_copied_from">Bu şarkılar geri konulamıyor: bu çoklu senkronizasyon yalnızca %1$s listesinden kopyalar ve oraya hiçbir şey yazmaz. Onları orada kendin ekle.</string>
     <string name="note_removals_wait_listing">Şimdilik kaldırılmadı: %1$d. %2$s, saydığı %4$d şarkının %3$d tanesini listeledi; bunlar yalnızca yanıtında eksik olabilir. Sonraki bir senkronizasyonda da eksiklerse kaldırılırlar; şimdi kaldırmak için önizlemeyi açıp onaylayın.</string>
     <string name="note_multi_exact_unconfirmed">Henüz kaldırılmadı, %2$s üzerinde olup çoklu senkronizasyonda olmayan şarkılar: %1$d. Bu çalma listesi artık birebir kopya, yani kaldırılacaklar: görmek için önizlemeyi açın ve onaylayın.</string>
+    <string name="unplayable_to_do">Yapılacak kalan: %1$d. %2$s</string>
 </resources>

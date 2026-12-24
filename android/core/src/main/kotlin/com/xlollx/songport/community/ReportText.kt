@@ -19,7 +19,8 @@ import java.util.Locale
  *   offset from UTC);
  * - the services by their id and state, never an account or an address;
  * - the syncs of the last 24 hours as "Sync 1: spotify -> qobuz", numbers in place of names;
- * - the lines of the log that carry a tag of [TAGS] or a service's id, cleaned one by one ([line]).
+ * - the plugins, a line each: those published by id, one of the user's own only as that;
+ * - the lines of the log, and of the plugin app's where there is one, that carry a tag of [TAGS] or a service's id, cleaned one by one ([line]).
  *
  * It is made once, into a [Built] whose text never changes: the screen shows that text, that text is
  * sent, that text is kept. Changing a choice makes another one.
@@ -38,7 +39,14 @@ object ReportText {
         val log: () -> List<String>,
         /** Names a shared server knows its people by. */
         val people: () -> Collection<String> = { emptyList() },
+        /** The plugins here, a line each ([com.xlollx.songport.plugins.PluginLines]). */
+        val plugins: () -> List<String> = { emptyList() },
+        /** The log of the plugin app, where the connectors are in one; null where there is none. Its lines are cleaned here as the others are. */
+        val addOn: () -> AddOnLog? = { null },
     )
+
+    /** What the plugin app gave of its log: its raw [lines], or [why] there are none. */
+    class AddOnLog(val lines: List<String>, val why: String? = null)
 
     /** What the person chose. */
     data class Choice(val hideNames: Boolean = true, val includeLog: Boolean = true, /** The sync the report was opened from. */ val job: String? = null, /** The report whose question this one answers. */ val about: String? = null)
@@ -54,6 +62,8 @@ object ReportText {
     const val SINCE_MS = 24 * 3_600_000L
     const val MAX_LINES = 300
     const val MAX_LINE = 300
+    /** Of the plugin app's log: beside the text's own limit, so that Trackhop's lines always have their place. */
+    const val MAX_ADD_ON_LINES = 80
     const val MAX_CHARS = 58_000
     const val MAX_BYTES = 115_000
     /** Before every note: what is stored never starts with a character a spreadsheet would run, whatever is typed. It is on the page, before the field. */
@@ -110,6 +120,12 @@ object ReportText {
             .filter { (id, on) -> on || id in used }.map { (id, on) -> "  ${service(id)}: ${if (on) "connected" else "not connected"}" }.distinct()
             .let { head += it.ifEmpty { listOf("  (none)") } }
 
+        source.plugins().takeIf { it.isNotEmpty() }?.let { l ->
+            head += ""
+            head += "Plugins:"
+            head += l.map { "  " + fixed(it) }
+        }
+
         if (syncs.isNotEmpty()) {
             head += ""
             head += "Syncs:"
@@ -135,10 +151,13 @@ object ReportText {
         }
 
         val log = if (choice.includeLog) clean(allowed(source.log()).takeLast(MAX_LINES)) else emptyList()
+        val addOn = if (choice.includeLog) source.addOn() else null
+        val theirs = addOn?.let { a -> clean(allowed(a.lines).takeLast(MAX_ADD_ON_LINES)).ifEmpty { listOf("  (${a.why ?: "nothing in the last 24 hours"})") } }.orEmpty()
         val top = head.joinToString("\n")
         // The oldest lines go first when the text would be longer than the database takes.
         var from = 0
-        fun text() = if (log.isEmpty()) top else top + "\n\nLog:\n" + (if (from > 0) "  ($from older lines left out)\n" else "") + log.subList(from, log.size).joinToString("\n")
+        fun text() = (if (log.isEmpty()) top else top + "\n\nLog:\n" + (if (from > 0) "  ($from older lines left out)\n" else "") + log.subList(from, log.size).joinToString("\n")) +
+            (if (theirs.isEmpty()) "" else "\n\nLog of the add-on:\n" + theirs.joinToString("\n"))
         var t = text()
         while (from < log.size && (t.length > MAX_CHARS || t.toByteArray(Charsets.UTF_8).size > MAX_BYTES)) { from = minOf(log.size, from + 10); t = text() }
         return Built(t, app(source.version), source.build.takeIf { it in BUILDS } ?: "full", choice, own)
@@ -339,7 +358,7 @@ object ReportText {
     private const val MAX_POINTS = 20
 
     internal fun points(text: String, names: HiddenNames? = null): List<IntRange> {
-        val start = listOf("\nRuns:\n", "\nLog:\n").map { text.indexOf(it) }.filter { it >= 0 }.minOrNull() ?: return emptyList()
+        val start = listOf("\nRuns:\n", "\nLog:\n", "\nLog of the add-on:\n").map { text.indexOf(it) }.filter { it >= 0 }.minOrNull() ?: return emptyList()
         val services = Providers.all().map { it.displayName.lowercase() }.toSet()
         val found = ArrayList<IntRange>()
         for (r in LOOK) for (m in r.findAll(text, start)) {
