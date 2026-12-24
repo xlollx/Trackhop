@@ -1,114 +1,62 @@
-# The hidden browser of Trackhop Desktop and Docker
+# The browser of Trackhop Desktop and Docker
 
-On the phone the web connectors (the Bridge's) sign in on the service's real page in a WebView and,
-for some services, let that page's own JavaScript hand out the tokens and headers the calls need
-(Spotify's access token from its web player, YouTube Music's renewed session, Amazon's headers).
-Desktop and Docker had no browser: the user pasted the cookies of their own browser, and Spotify (web)
-stopped working there in November 2026, when open.spotify.com stopped putting the token in its HTML.
+On the phone the web connectors sign in on the service's real page in a WebView, and some let that
+page hand out what their calls need. Desktop and Docker had no browser: the user copied cookies by
+hand, and the services that need a page (Amazon Music, Apple Music, the SoundCloud account) were not
+there at all. This page is the design of their browser, what it can do service by service, and what
+is not known yet.
 
-This page is the design of the desktop and server equivalent, and the state of each connector.
+**State (24 December 2026).** Being written on branch `desktop-browser`, for 2.6.0. The ways of
+starting and reading the browser below were tried as prototypes, on made-up sites only. Nothing here
+was tried with a real account: where a line depends on how a service answers, it says so.
 
-## The engine: the computer's own Chromium, over the DevTools Protocol
+## What it is
 
-| Option | Size added to the packages | Sign-in on Google / Spotify | Reads HttpOnly cookies | Sees the page's requests | Docker | Licence |
-|---|---|---|---|---|---|---|
-| **CDP: the installed Chrome / Edge (chosen)** | **0** (java.net.http is already in the runtime) | real Chrome: accepted | yes (`Storage.getCookies`) | yes (`Network.*` events, response bodies) | a Chromium container next to Trackhop | the user's browser; nothing shipped |
-| SWT Browser (already used for the window) | 0 | WebView2 on Windows ok; WebKitGTK on Linux: Google refuses embedded engines, old WebKit on some distros | only by name, per engine | no request interception, no document-start scripts in SWT's API | no (needs a display) | EPL |
-| JCEF (jcefmaven) | ~100–150 MB per system | Chromium: ok, but Google flags CEF as embedded | yes | yes | ~300 MB more in the image | BSD + Chromium |
-| JavaFX WebView | ~40 MB | old WebKit: Spotify's player and Google's sign-in refuse it | no | no | no | GPL+CE |
+An ordinary Chromium browser, with a window and a profile of its own per account.
 
-Why CDP:
+- **Desktop**: the one already on the computer (Chrome, Edge, Brave, Chromium). Nothing is added to
+  the packages. Its window opens on the user's screen.
+- **Docker**: a Chromium in the `browser` image, on a virtual display, shown inside Trackhop's own
+  page. The user signs in there with their own taps and keys.
 
-- **Reliability.** The sign-in happens in a real, up-to-date Chrome or Edge window (its own profile
-  in Trackhop's data folder): the services' anti-bot checks see the browser they expect, which is the
-  lesson of the phone's WebView (identity consistent with a real browser). Nothing touches the page
-  during the sign-in: Trackhop only asks the browser for its cookie store and its tabs' addresses.
-- **Capability.** The protocol gives every cookie (HttpOnly too, the ones that name the account), the
-  headers of the page's own requests and the bodies of its answers: exactly what the app's
-  `shouldInterceptRequest` and fetch hooks read.
-- **Size.** Zero: Windows always has Edge; most Macs and Linux desktops have Chrome, Chromium, Edge or
-  Brave. Where none is found, the cookie paste stays, as today.
-- **One engine for Desktop and Docker.** The same code drives a Chromium container next to Trackhop.
-- **Licensing.** Nothing is bundled.
+**While the user signs in, nothing is attached to the browser**: no debugging port, no automation
+switch, no script in the page. When the user says "I have signed in", or closes the window, the
+browser is closed and only then its profile is read, by the same browser started without a window
+and without a connection (no name resolves in it): the site is not contacted. What is found goes
+through the connector's own check before it is saved, as pasted cookies always did.
 
-The trade-offs: it needs a Chromium-family browser (Firefox and Safari have no compatible protocol);
-the Flatpak and Snap sandboxes cannot start the host's browser (they keep the cookie paste unless
-`TRACKHOP_BROWSER` points to a browser inside the sandbox); the Microsoft Store build offers only the
-official connectors, so it has no engine.
+**It is never disguised.** Its name, version, system, language and size are its own, no answer is
+faked, no CAPTCHA or check is solved or avoided by Trackhop (the user answers it in the window). A
+service that refuses it is told as it is, and pasting stays.
 
-## How it works
+**One identity from the sign-in on.** The calls made afterwards carry the same user agent, client
+hints and language as the browser that signed in, written down from what that browser really sends
+and kept beside the session; they are written down again when the browser is updated.
 
-Code: `server/src/main/kotlin/com/xlollx/songport/server/`
+## Service by service
 
-- `Cdp.kt`: the DevTools Protocol over one WebSocket (`java.net.http`, no new dependency).
-- `BrowserEngine.kt`: finds the browser (Chrome first, then Edge, Chromium, Brave; `TRACKHOP_BROWSER`
-  names another, `TRACKHOP_BROWSER=off` none), starts it on the connector's profile
-  (`<data>/browser/<connector id>`, one per account like the app's WebView profiles) with
-  `--remote-debugging-port=0`, reads the socket from `DevToolsActivePort`. `TRACKHOP_BROWSER_CDP`
-  connects to a browser already running elsewhere instead (Docker), each use in a fresh browser
-  context. Also the site table (`WebSites`) and the cookie conversion (`WebCookieJar`).
-- `EngineSessions.kt`: the three things the connectors do with it:
-  1. **Sign-in window** (Desktop): *Sign in with the browser* on the connector's page opens the
-     browser on the service's login page. When the session cookie is there and the site's own page
-     is reached, the cookies of the site (as a `Cookie` header) and the browser's user agent go
-     through the connector's usual `connect`, which checks them with a signed-in call and stores them
-     where pasted cookies always went (`tokens.json`, owner-only, like every other secret on the
-     server). The window then closes. The paste form stays below, folded, as the fallback.
-  2. **Renewal without a window**: the profile opened headless on the site's page, the site renews
-     its own cookies as an open tab would, the fresh ones are stored. A browser with no profile
-     (Docker's) is seeded with the stored cookies first.
-  3. **Spotify's token**: the real web player runs headless with the session; its own requests are
-     read on the way: the answer to its start-up token request, or the `Authorization` bearer, the
-     `client-token` and the app version its API calls carry. Trackhop never asks Spotify for a token
-     itself: the player does, with the parameters its own JavaScript computes (as in the app).
-- *Disconnect* deletes the connector's profile, so the next sign-in starts clean and can pick another
-  account (roadmap: "scelta dell'account a ogni accesso").
+Three answers are possible. **Read once**: the session is read after the sign-in and the calls need
+nothing else until the service ends it. **Page at each run**: something the calls need lasts minutes,
+so the service's page has to open again in the same browser and profile. **Not possible**: with the
+reason.
 
-## Desktop and Docker, per connector
-
-| Connector | Desktop with Chrome/Edge | Docker with the Chromium container | Without an engine |
+| Service | Answer | What the calls need, and for how long | How it is renewed |
 |---|---|---|---|
-| Spotify (web) | **sign-in window; token from the hidden player** | paste cookies; **token from the hidden player** | paste cookies; no token since 11/2026 ("use Spotify with your key") |
-| YouTube Music | **sign-in window; session renewed headless on a 401** | paste cookies; renewed headless on a 401 | paste cookies |
-| Deezer (web) | **sign-in window** (the `arl` cookie is all the client needs) | paste cookies | paste cookies |
-| Amazon Music, Apple Music web, SoundCloud | not on Desktop/Docker yet (app only) | — | — |
-| Qobuz web, Anghami, LiveOne, Gaana, Audiomack web, Tunefind | paste (phase 2: add to `WebSites`; Anghami's gateway answers 406 to plain HTTP and needs its calls made from the page, like the app's `AnghamiWeb`) | paste | paste |
+| **Apple Music** | **Read once**, Desktop and Docker | The `media-user-token` cookie of music.apple.com, and the web player's own developer token, which is in the player's public script (its expiry is written in it). Every call is then plain HTTPS to the player's backend, in the app too. Apple publishes no lifetime for the user token; developers report anything from days to about six months | Only when Apple refuses it (401): music.apple.com opened for some seconds in the same profile, then the closed profile read again. The developer token: the script read again; if it moved, the page's own calls show it |
+| **Amazon Music** | **Page at each run on Windows and macOS. Not possible on Linux, so not on Docker** | The cookies change within hours, and since October 2026 the values that sign each call (the CSRF triple) are no longer in the page's configuration: only the running player has them. The app reads them again after 30 minutes | The player opened in the same profile and its own calls read. The player refuses to start on Linux ("Update Chrome"): it asks for a system other than Linux, FLAC through MSE and Widevine. The app passes that check by answering "Windows" and "yes" for the WebView; a browser that is never disguised does not. Still to be tried with a real account: whether `config.json` has the triple where the page no longer does, which would make Linux and Docker possible |
+| **SoundCloud** (the account) | **Page at each run**, Desktop and Docker | The `oauth_token` cookie, which lasts about an hour, and the web app's client id, from its public scripts | soundcloud.com opened in an ordinary window with nothing attached, when the token is older than 50 minutes and twice a day so the site's own session does not lapse; then the closed profile read. The site is behind a bot check (DataDome): if it shows a puzzle the renewal stops and the user is asked to sign in again |
+| Spotify (web) | **Page at each run** | The player's access token, about an hour | The player opened in a window Trackhop reads the network of; the token kept to its end |
+| YouTube Music | **Read once** | The cookies | The page opened in an ordinary window on a 401 and by the twice-daily check |
+| Deezer (web) | **Read once** | The `arl` cookie | Not needed until Deezer ends it |
+| Audiomack | **Read once** | The `otoken` and `osecret` cookies | None known: sign in again |
+| LiveOne | **Read once** | The token in the site's local storage | None known: sign in again |
+| Tunefind | **Read once** | The site's cookies | None known: sign in again |
+| Gaana | **Read once** | The token in the site's local storage | On a refusal, the site opened again |
+| Qobuz (web) | **Read once** | The user token and app id, which only the player's own requests show: its page is opened once more right after the sign-in to read them | On a refusal, the same |
+| Anghami | **Read once**, if its gateway takes the calls | The session id in the player's request addresses, read as Qobuz's | On a refusal, the same. Its gateway has answered 406 to calls that do not come from a page: then the calls have to be made from the page, which is phase two |
 
-Phase 2, in order: the other cookie connectors in `WebSites` (sign-in window and renewal are
-generic: a login URL, a home URL, the cookie that says signed in); calls made from the page for the
-services whose anti-bot refuses plain HTTP (Anghami, then YouTube Music through `YtmWebTransport`);
-Amazon and Apple Music web, which need the page's headers on each call.
+Apple Music with the user's own Apple developer key (the official way) stays as it is.
 
-Not verified against real accounts yet (only with local pages and fixtures): the first runs on a
-real Desktop should check each sign-in, the headless player's token (Spotify may treat headless
-Chrome differently from a window), and the logs (`browser` tag: which browser, renewals; never a
-cookie or a token).
-
-## Docker
-
-There is no screen, so no sign-in window: the session is still the pasted cookies. A Chromium
-container next to Trackhop lets the hidden player hand out Spotify's token and renews YouTube
-Music's session:
-
-```yaml
-services:
-  trackhop:
-    image: xlollx/trackhop
-    environment:
-      TRACKHOP_BROWSER_CDP: http://chromium:9222
-  chromium:
-    image: chromedp/headless-shell:latest
-    shm_size: 1gb
-```
-
-The browser is reached by address (Chromium answers its DevTools endpoint only to an IP or
-localhost); keep it on the compose network, never publish port 9222. Its image is about 300 MB and
-uses 200–400 MB of memory while a page runs (a few seconds per token, about once an hour). Installing
-a Chromium inside Trackhop's own image instead also works (`TRACKHOP_BROWSER=/path/to/chromium`,
-`TRACKHOP_BROWSER_ARGS=--no-sandbox` when the container has no user namespaces) but is not the
-default: it would add ~300 MB for everyone.
-
-## Package size
-
-Desktop packages: no new dependency, a few tens of KB of classes. The Docker image: unchanged (the
-Chromium container is optional).
+What each line rests on: the app's connectors, which do these things today on real accounts, and
+their code. What it does not rest on: a real sign-in in this browser. Google, Spotify, Apple and
+SoundCloud may still refuse one, the container's most of all.
