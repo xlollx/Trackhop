@@ -288,23 +288,28 @@ class TimeMachineRulesTest {
 
     /** Two lists that are new every week: one form makes the merge that follows them, and says what it made. */
     @Test fun aMergeIsKeptUpToDateFromThePlaylistsPage() {
-        val card = page("/playlists/mem/q").body()
+        val files = com.xlollx.songport.providers.LocalFilesProvider
+        fun week(name: String, songs: List<Int>) = kotlinx.coroutines.runBlocking { files.deletePlaylist(env, name); files.importTracks(env, name, songs.map { t(it) }) }
+        fun merged() = kotlinx.coroutines.runBlocking { files.tracks(env, "All in one").map { it.title.substringAfter(' ').toInt() } }
+        env.store.updateSettings { it.copy(connectors = listOf("csv"), connectorsInit = true) }
+        week("Radar", listOf(1, 2, 3)); week("Found", listOf(3, 4))
+        val card = page("/playlists/csv/Radar").body()
         assertTrue(card, listOf("Keep it up to date", "Only the songs they have now", "Keep every song", "How often").all { it in card })
         assertFalse("kept up to date, it is never by hand", card.contains("""<option value="0">manual"""))
-        val form = mapOf("action" to "make", "op" to "merge", "with" to "a/b", "dedupe" to "on", "keep" to "on", "songs" to "now", "every" to "1440", "at" to "07:30", "name" to "All in one")
-        val seen = page("/playlists/mem/q", form + ("preview" to "1")).body()
+        val form = mapOf("action" to "make", "op" to "merge", "with" to "Found", "dedupe" to "on", "keep" to "on", "songs" to "now", "every" to "1440", "at" to "07:30", "name" to "All in one")
+        val seen = page("/playlists/csv/Radar", form + ("preview" to "1")).body()
         assertTrue(seen, seen.contains("""name="keep" value="on"""") && env.store.data.jobs.isEmpty() && RulesProvider.lists(env).isEmpty())
-        val to = page("/playlists/mem/q", form).headers().firstValue("Location").get()
+        val to = page("/playlists/csv/Radar", form).headers().firstValue("Location").get()
         val job = env.store.data.jobs.single()
         assertTrue(to, to.startsWith("/syncs/${job.id}?ok="))
         assertTrue(page(to).body().contains("Trackhop is making “All in one” from 2 playlists and will keep it up to date (daily at 07:30): change how often in its sync, and which playlists in Tools › Playlists by rules."))
         ran(job.id)
-        assertEquals(listOf(2, 20, 21, 1, 3, 4, 5).map { "s$it" }, all())
-        mem.lists["q"] = mutableListOf(t(30), t(31))
+        assertEquals(listOf(1, 2, 3, 4), merged())
+        week("Radar", listOf(30, 31))
         api("POST", "syncs/${job.id}/run", code = 202)
         ran(job.id, 2)
-        assertEquals("the songs of this week", listOf(1, 2, 3, 4, 5, 30, 31).map { "s$it" }.toSet(), all().toSet())
-        val wrong = page("/playlists/mem/q", form - "with").headers().firstValue("Location").get()
+        assertEquals("the songs of this week", setOf(30, 31, 3, 4), merged().toSet())
+        val wrong = page("/playlists/csv/Radar", form - "with").headers().firstValue("Location").get()
         assertTrue(wrong, wrong.contains("err=Pick+at+least+two"))
         assertEquals(1 to 1, env.store.data.jobs.size to RulesProvider.lists(env).size)
     }
