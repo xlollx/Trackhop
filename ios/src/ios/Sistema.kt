@@ -22,7 +22,7 @@ internal fun changedAt(path: String): Long =
     ((NSFileManager.defaultManager.attributesOfItemAtPath(path, null)?.get(NSFileModificationDate) as? NSDate)?.timeIntervalSince1970?.times(1000))?.toLong() ?: 0
 
 /** A file packed with the app. */
-internal fun resource(name: String): java.io.File? = NSBundle.mainBundle.resourcePath?.let { java.io.File("$it/$name") }
+fun resource(name: String): java.io.File? = NSBundle.mainBundle.resourcePath?.let { java.io.File("$it/$name") }
 
 internal fun shortDate(ms: Long): String = NSDateFormatter().run {
     dateStyle = NSDateFormatterShortStyle

@@ -14,7 +14,7 @@ import com.xlollx.songport.server.launch
 class PhoneServer(folder: String, language: String, port: Int = PORT) {
     private val config = Config(
         // Deezer takes only https addresses: the site's page that hands the sign-in to the app, as on Android.
-        mapOf("SONGPORT_LOCALE" to language, "DEEZER_REDIRECT_URL" to "https://trackhop.org/deezer-redirect.html"), folder, port, "127.0.0.1",
+        keys + mapOf("SONGPORT_LOCALE" to language, "DEEZER_REDIRECT_URL" to "https://trackhop.org/deezer-redirect.html"), folder, port, "127.0.0.1",
     )
     private val app: Launched
     private val door: com.sun.net.httpserver.HttpServer
@@ -45,8 +45,12 @@ class PhoneServer(folder: String, language: String, port: Int = PORT) {
         const val APP = "songport://callback"
         @Throws(Exception::class) fun start(folder: String, language: String): PhoneServer =
             try { PhoneServer(folder, language) } catch (e: Exception) { throw e } catch (e: Throwable) { throw Exception("${e::class.simpleName}: ${e.message}") }
+        /** The services' keys this build has (TIDAL_CLIENT_ID=…), as Android's has them: none in a build of anybody else, who types their own. */
+        private var keys: Map<String, String> = com.xlollx.songport.ios.resource("keys.properties")?.takeIf { it.isFile }?.readLines().orEmpty()
+            .filter { '=' in it }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
         /** Only for the tests: every service is this address instead of its own; the path stays, the host goes in a header. */
         fun pretend(at: String) {
+            keys = mapOf("TIDAL_CLIENT_ID" to "made-up")
             com.xlollx.songport.net.Http.rewrite = { r ->
                 val u = r.url; val (host, port) = at.substringAfter("://").split(':')
                 r.newBuilder().url(u.newBuilder().scheme("http").host(host).port(port.toInt()).build()).header("X-Host", u.host).build()

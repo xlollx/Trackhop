@@ -1339,14 +1339,15 @@ $help</div>"""
         }
         val base = Auth.callbackBase(host, env.baseUrl)
         val relay = guide?.needsRedirectUrl != true && Auth.needsRelay(base)
-        val redirect = if (guide?.needsRedirectUrl == true) env.store.data.settings.deezerRedirectUrl.ifBlank { env.redirectUri } else Auth.redirectFor(base)
-        sb.append("""<p>Redirect address for this server: <code>${h(redirect)}</code></p>""")
-        if (relay) {
+        val inApp = Auth.appRedirect != null
+        val redirect = if (guide?.needsRedirectUrl == true) env.store.data.settings.deezerRedirectUrl.ifBlank { env.redirectUri } else if (inApp) guide?.redirectUri ?: env.redirectUri else Auth.redirectFor(base)
+        sb.append(if (inApp) """<p>Redirect address: <code>${h(redirect)}</code></p>""" else """<p>Redirect address for this server: <code>${h(redirect)}</code></p>""")
+        if (inApp) Unit else if (relay) {
             sb.append("""<p class="muted">The service only accepts https (or 127.0.0.1) as a redirect, so this is Trackhop's relay page on trackhop.org: it only passes the answer on to <code>${h(base)}/callback</code>, the address you opened this page with, in your own browser. Nothing is sent anywhere else.</p>""")
         } else {
             sb.append("""<p class="muted">This address comes from SONGPORT_URL (<code>${h(env.baseUrl)}</code>).</p>""")
         }
-        if (base != env.baseUrl.trimEnd('/')) {
+        if (!inApp && base != env.baseUrl.trimEnd('/')) {
             sb.append("""<p class="muted">You opened this page at <code>${h(base)}</code>, not at SONGPORT_URL (<code>${h(env.baseUrl)}</code>). Sign-ins come back to the address you opened this page with; set SONGPORT_URL to it if you want the direct address above.</p>""")
         }
         val label = guide?.let { env.text(it.fieldLabelName) } ?: "Client ID"

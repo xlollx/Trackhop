@@ -30,6 +30,10 @@ on:
         description: Instead of all that, these Gradle tasks of ios/ on Linux (compiling needs no Mac), their output as an artifact
         type: string
         default: ""
+      whole:
+        description: Instead of all that, the whole app (app-intera) on the simulator, with pictures and an .ipa for its size
+        type: boolean
+        default: false
       devices:
         description: Real phones other than the usual ones, as in "iPhone 13-15, iPhone 17-26"
         type: string
@@ -39,7 +43,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}${{ inputs.real_phones != 'no' && '-phones' || inputs.linux_tasks != '' && '-linux' || '' }}
+  group: ios-${{ github.ref }}${{ inputs.real_phones != 'no' && '-phones' || inputs.linux_tasks != '' && '-linux' || inputs.whole && '-whole' || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -66,6 +70,40 @@ jobs:
           name: gradle-log
           path: ${{ runner.temp }}/gradle.log
 
+  whole:
+    if: ${{ inputs.whole && inputs.linux_tasks == '' }}
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo xcode-select -s /Applications/Xcode_26.4.1.app
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - working-directory: ios
+        run: ./gradlew :pagine:linkReleaseFrameworkIosSimulatorArm64 :pagine:pageFiles
+      - working-directory: ios
+        run: prove/intera.sh "$RUNNER_TEMP/out"
+      # Its size on a phone: built, not signed, not tried.
+      - if: ${{ !cancelled() }}
+        working-directory: ios
+        run: |
+          ./gradlew :pagine:linkReleaseFrameworkIosArm64 :pagine:pageFiles
+          xcodebuild build -project app-intera/Trackhop.xcodeproj -target Trackhop -configuration Release -sdk iphoneos SYMROOT="$PWD/build/phone" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/out/phone.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/out/phone.log" | sort -u | head; exit 1; }
+          mkdir -p build/ipa/Payload; cp -R build/phone/Release-iphoneos/Trackhop.app build/ipa/Payload/
+          xcrun strip -S -x build/ipa/Payload/Trackhop.app/Trackhop
+          (cd build/ipa && zip -qry "$RUNNER_TEMP/out/Trackhop-whole-unsigned.ipa" Payload)
+          { ls -l "$RUNNER_TEMP/out/Trackhop-whole-unsigned.ipa"; ls -l build/ipa/Payload/Trackhop.app/Trackhop; du -sh build/ipa/Payload/Trackhop.app; } | tee "$RUNNER_TEMP/out/size.txt"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ios-whole
+          path: |
+            ${{ runner.temp }}/out
+            !${{ runner.temp }}/out/*.xcresult
+
   # Until browserstack.yml is on main, where it can be started by itself.
   real-phones:
     if: ${{ inputs.real_phones != 'no' }}
@@ -81,7 +119,7 @@ jobs:
       BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
 
   simulator:
-    if: ${{ inputs.real_phones == 'no' && inputs.linux_tasks == '' }}
+    if: ${{ inputs.real_phones == 'no' && inputs.linux_tasks == '' && !inputs.whole }}
     # Not macos-latest: the image and its Xcode change under us, and each Kotlin goes with one Xcode.
     runs-on: macos-26
     timeout-minutes: 120
