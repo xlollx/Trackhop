@@ -143,11 +143,18 @@ object WhatsNew {
      */
     val releases: List<Release> by lazy {
         listOf(
-            // 2.5: the multi sync said by what happens to its playlists. In every build.
+            // 2.5: the multi sync said by what happens to its playlists, syncs that start and go on by themselves, songs found on
+            // the user's own server, backups that join. All in every build.
             Release(
                 "2.5",
                 listOf(
                     Item(Icons.Filled.Sync, JobColor.TEAL, R.string.whats_new_25_equal_title, R.string.whats_new_25_equal_body),
+                    Item(Icons.Filled.Schedule, JobColor.PINK, R.string.whats_new_25_timed_title, R.string.whats_new_25_timed_body),
+                    Item(Icons.Filled.Autorenew, JobColor.RED, R.string.whats_new_25_resume_title, R.string.whats_new_25_resume_body),
+                    Item(Icons.Filled.Speed, JobColor.BLUE, R.string.whats_new_25_faster_title, R.string.whats_new_25_faster_body),
+                    Item(Icons.Filled.Groups, JobColor.PURPLE, R.string.whats_new_25_shared_title, R.string.whats_new_25_shared_body),
+                    Item(Icons.Filled.Dns, JobColor.GREEN, R.string.whats_new_25_server_title, R.string.whats_new_25_server_body),
+                    Item(Icons.Filled.SettingsBackupRestore, JobColor.ORANGE, R.string.whats_new_25_backup_title, R.string.whats_new_25_backup_body),
                 ),
             ),
             // 2.4.1: Hopback again, so that someone who saw 2.4 hears of it: several libraries together, each with its

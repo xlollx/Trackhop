@@ -5203,4 +5203,16 @@
     <string name="note_multi_hidden">Not removed: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may be songs that it hides, not songs you removed. They stay on your other playlists. If you did remove them, open the preview and confirm.</string>
     <string name="note_multi_hidden_gone">Not removed: %1$d. %2$s had already hidden these songs, and now they are gone from that playlist. They stay on your other playlists. To remove them there too, open the preview and confirm.</string>
     <string name="note_multi_uncounted">Not removed for now: %1$d. %2$s did not say how many songs the playlist has, so these may only be missing from its answer. If they still are in a later sync, they are removed; to remove them now, open the preview and confirm.</string>
+    <string name="whats_new_25_timed_title">Syncs at a time of day start by themselves</string>
+    <string name="whats_new_25_timed_body">A new sync set for a time of day no longer waits until you run it once by hand. Syncs that never ran start at their next set time after the update.</string>
+    <string name="whats_new_25_resume_title">Long copies to YouTube go on by themselves</string>
+    <string name="whats_new_25_resume_body">When YouTube\'s daily limit stops a copy, Trackhop goes on after the limit renews, every day, until it is done. The sync\'s card says when, and has a button to turn that off.</string>
+    <string name="whats_new_25_faster_title">Multi syncs take less time</string>
+    <string name="whats_new_25_faster_body">Up to three services are updated at the same time, so a slow one no longer keeps the others waiting. Stop on the card now stops the whole multi sync, and Stop all also reaches the syncs that wait.</string>
+    <string name="whats_new_25_shared_title">New songs in shared playlists sooner</string>
+    <string name="whats_new_25_shared_body">If your group uses a channel or a Trackhop server, songs the others send are looked for every hour, no longer every six.</string>
+    <string name="whats_new_25_server_title">More for your own server</string>
+    <string name="whats_new_25_server_body">When your server\'s search misses a song it has, Trackhop looks through that artist\'s songs. A search by hand lists them first, and shows more results. On Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy and others. You can type the server\'s address without http://, and if https does not answer, Trackhop says what to write.</string>
+    <string name="whats_new_25_backup_title">A restored backup keeps your lists</string>
+    <string name="whats_new_25_backup_body">On a Trackhop already in use, the blocklist and the artists and venues you follow are joined with the file\'s, not replaced. The encrypted backup carries the notification channels\' keys too, to and from Desktop and Docker. After a restore, Trackhop says what does not come back by itself, like automatic backups and their folder, with buttons to choose them again.</string>
 </resources>

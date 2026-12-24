@@ -5200,4 +5200,16 @@
     <string name="note_multi_hidden">Não removidas: %1$d. %2$s listou %3$d das %4$d músicas que conta, então estas podem ser músicas que ele oculta, e não que você removeu. Elas ficam nas suas outras playlists. Se foi você que as removeu, abra a prévia e confirme.</string>
     <string name="note_multi_hidden_gone">Não removidas: %1$d. %2$s já ocultava estas músicas, e agora elas não estão mais naquela playlist. Elas ficam nas suas outras playlists. Para removê-las de lá também, abra a prévia e confirme.</string>
     <string name="note_multi_uncounted">Não removidas por enquanto: %1$d. %2$s não disse quantas músicas a playlist tem, então estas podem estar faltando só na resposta. Se ainda faltarem em uma sincronização seguinte, serão removidas; para removê-las agora, abra a prévia e confirme.</string>
+    <string name="whats_new_25_timed_title">Sincronizações com horário marcado começam sozinhas</string>
+    <string name="whats_new_25_timed_body">Uma nova sincronização com horário marcado não espera mais você executá-la uma vez à mão. As que nunca rodaram começam no próximo horário delas após a atualização.</string>
+    <string name="whats_new_25_resume_title">Cópias longas para o YouTube continuam sozinhas</string>
+    <string name="whats_new_25_resume_body">Quando o limite diário do YouTube para uma cópia, o Trackhop continua depois que o limite se renova, todos os dias, até terminar. O cartão da sincronização diz quando e tem um botão para desativar.</string>
+    <string name="whats_new_25_faster_title">Sincronizações múltiplas em menos tempo</string>
+    <string name="whats_new_25_faster_body">Até três serviços são atualizados ao mesmo tempo, então um lento não faz mais os outros esperarem. Parar no cartão agora para toda a sincronização múltipla, e Parar todas inclui as que esperam.</string>
+    <string name="whats_new_25_shared_title">Músicas novas mais cedo nas playlists compartilhadas</string>
+    <string name="whats_new_25_shared_body">Se o seu grupo usa um canal ou um servidor Trackhop, as músicas enviadas pelos outros são procuradas a cada hora, não mais a cada seis.</string>
+    <string name="whats_new_25_server_title">Mais para o seu próprio servidor</string>
+    <string name="whats_new_25_server_body">Quando a busca do seu servidor deixa passar uma música que ele tem, o Trackhop olha entre as músicas daquele artista. Uma busca manual mostra essas primeiro e traz mais resultados. No Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy e outros. Você pode escrever o endereço do servidor sem http://, e se o https não responder, o Trackhop diz o que escrever.</string>
+    <string name="whats_new_25_backup_title">Restaurar um backup mantém suas listas</string>
+    <string name="whats_new_25_backup_body">Em um Trackhop já em uso, a lista de bloqueio e os artistas e locais que você segue são unidos aos do arquivo, não substituídos. O backup criptografado leva também as chaves dos canais de notificação, de e para o Desktop e o Docker. Ao restaurar, o Trackhop diz o que não volta sozinho, como backups automáticos e a pasta deles, com botões para escolher de novo.</string>
 </resources>

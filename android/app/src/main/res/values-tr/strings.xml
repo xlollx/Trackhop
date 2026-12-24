@@ -5189,4 +5189,16 @@
     <string name="note_multi_hidden">Kaldırılmadı: %1$d. %2$s, saydığı %4$d şarkının %3$d tanesini listeledi; bunlar sizin kaldırdığınız değil, hizmetin gizlediği şarkılar olabilir. Diğer çalma listelerinizde kalırlar. Onları siz kaldırdıysanız önizlemeyi açıp onaylayın.</string>
     <string name="note_multi_hidden_gone">Kaldırılmadı: %1$d. %2$s bu şarkıları zaten gizlemişti, şimdi de o çalma listesinde yoklar. Diğer çalma listelerinizde kalırlar. Onları oradan da kaldırmak için önizlemeyi açıp onaylayın.</string>
     <string name="note_multi_uncounted">Şimdilik kaldırılmadı: %1$d. %2$s, çalma listesinde kaç şarkı olduğunu söylemedi; bunlar yalnızca yanıtında eksik olabilir. Sonraki bir senkronizasyonda da eksiklerse kaldırılırlar; şimdi kaldırmak için önizlemeyi açıp onaylayın.</string>
+    <string name="whats_new_25_timed_title">Saati ayarlanmış senkronizasyonlar kendiliğinden başlar</string>
+    <string name="whats_new_25_timed_body">Belirli bir saate ayarlanan yeni senkronizasyon artık bir kez elle çalıştırmanı beklemez. Hiç çalışmamış olanlar, güncellemeden sonraki ilk saatlerinde başlar.</string>
+    <string name="whats_new_25_resume_title">YouTube\'a uzun kopyalar kendiliğinden devam ediyor</string>
+    <string name="whats_new_25_resume_body">YouTube\'un günlük sınırı bir kopyayı durdurursa Trackhop, sınır yenilenince her gün, bitene kadar devam eder. Senkronizasyonun kartı ne zaman olduğunu söyler ve bunu kapatan bir düğmesi vardır.</string>
+    <string name="whats_new_25_faster_title">Çoklu senkronizasyonlar daha kısa sürüyor</string>
+    <string name="whats_new_25_faster_body">Aynı anda en fazla üç servis güncellenir, yavaş olan artık diğerlerini bekletmez. Karttaki Durdur artık çoklu senkronizasyonun tamamını, Tümünü durdur ise bekleyenleri de durdurur.</string>
+    <string name="whats_new_25_shared_title">Ortak çalma listelerinde yeni şarkılar daha erken</string>
+    <string name="whats_new_25_shared_body">Grubun bir kanal ya da Trackhop sunucusu kullanıyorsa diğerlerinin gönderdiği şarkılara artık altı saatte bir değil, her saat bakılır.</string>
+    <string name="whats_new_25_server_title">Kendi sunucun için daha fazlası</string>
+    <string name="whats_new_25_server_body">Sunucunun araması, sunucuda olan bir şarkıyı kaçırırsa Trackhop o sanatçının şarkılarına bakar. Elle arama önce onları gösterir ve daha çok sonuç verir. Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy ve diğerlerinde. Sunucunun adresini http:// olmadan yazabilirsin; https yanıt vermezse Trackhop ne yazacağını söyler.</string>
+    <string name="whats_new_25_backup_title">Geri yüklenen yedek listelerini korur</string>
+    <string name="whats_new_25_backup_body">Kullanılan bir Trackhop\'ta engel listesi ile takip ettiğin sanatçılar ve mekânlar dosyadakilerle birleştirilir, değiştirilmez. Şifreli yedek, bildirim kanallarının anahtarlarını da Desktop ve Docker\'a ve oradan taşır. Geri yüklemeden sonra Trackhop, otomatik yedekler ve klasörleri gibi kendiliğinden gelmeyenleri söyler, yeniden seçme düğmeleriyle.</string>
 </resources>
