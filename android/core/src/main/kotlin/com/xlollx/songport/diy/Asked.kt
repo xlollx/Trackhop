@@ -93,7 +93,10 @@ internal class Asked(val call: Captured) {
     private fun varies(v: String) = v.any { it.isDigit() } || v.length > 24 || '-' in v || '%' in v
 
     /** The parts that carry [code]: alone, or with something stuck to it (`VLPL123`, `spotify:playlist:abc`). */
-    fun carrying(code: String): List<Part> = if (code.isEmpty()) emptyList() else parts.values.filter { p -> p.value == code || code.length >= 5 && p.value.length <= code.length + 80 && holds(p.value, code) }
+    fun carrying(code: String): List<Part> = if (code.isEmpty()) emptyList() else parts.values.filter { p ->
+        // A code of one to three figures is any number: only where the name before it says what it is.
+        if (code.length < 4) return@filter p.value == code && Meaning.words(p.name).any { it == "playlist" || it == "list" || it == "chart" || it == "collection" || it == "set" }
+        p.value == code || code.length >= 5 && p.value.length <= code.length + 80 && holds(p.value, code) }
 
     private fun holds(value: String, code: String): Boolean {
         val i = value.indexOf(code)

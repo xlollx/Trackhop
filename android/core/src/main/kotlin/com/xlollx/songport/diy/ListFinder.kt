@@ -13,6 +13,7 @@ enum class NotFound(val words: String) {
     SIGNED("This site signs or locks every request in its own way, so Trackhop cannot repeat them. It is not your fault."),
     PACKED("This site sends its data in a form Trackhop cannot read yet. It is not your fault."),
     CODES_ONLY("This site sends the songs' codes first and their titles in other calls. Trackhop cannot put the two together yet."),
+    NO_CODES("This site gives its songs no code of their own, so Trackhop could not tell them apart."),
     PAGES("The songs are there, but Trackhop could not work out how this site gives the next ones."),
     IN_PAGE("The songs are written inside the page itself. Trackhop cannot read those yet."),
     TOO_BIG("The site's answer was too big to read."),
@@ -113,6 +114,7 @@ class ListFinder {
     private var packed = 0
     private var tooBig = 0
     private var locked = 0
+    private var codeless = 0
 
     /** A call the page made, in the order they left. Cheap for what is no list; an answer is not kept. */
     fun add(step: GuideStep, call: Captured) {
@@ -186,6 +188,7 @@ class ListFinder {
         val f = RowFields(rows, thing, called)
         if (f.columns.isEmpty()) return null
         val songs = f.asSongs()
+        if (f.codeless) codeless++
         val playlists = f.asPlaylists(said || names.any { Meaning.playlists(it) })
         val coded = if (songs == null && playlists == null) codes(f, thing, rows) else null
         if (songs == null && playlists == null && coded == null) return null
@@ -345,7 +348,8 @@ class ListFinder {
             val put = HashMap<String, String>()
             var tied = false
             if (playlist != null) { val p = paged.base.carrying(playlist.second.id); if (p.isNotEmpty()) { tied = true; p.forEach { put[it.key] = it.value.replace(playlist.second.id, "{playlist.id}") } } }
-            else for (x in pieces) paged.base.carrying(x).takeIf { it.isNotEmpty() }?.let { p -> tied = true; p.forEach { put.putIfAbsent(it.key, it.value.replace(x, "{playlist.id}")) } }
+            // One piece of the address is the playlist's code, the longest the call carries; the others are what they are.
+            else pieces.firstOrNull { paged.base.carrying(it).isNotEmpty() }?.let { x -> tied = true; paged.base.carrying(x).forEach { put[it.key] = it.value.replace(x, "{playlist.id}") } }
             val holder = g.seen.labels.any { (_, v) -> codes.any { it == v } || playlist != null && v == playlist.second.title }
             val said = said(g, codes + listOfNotNull(playlist?.second?.title) + if (holder) g.seen.labels.map { it.second } else emptyList())
             var by = 0.5
@@ -356,6 +360,8 @@ class ListFinder {
             if (g.pages.size > 1) by += 0.06
             if (g.path.steps.filterIsInstance<JsonPath.Name>().any { Meaning.songs(it.name) }) by += 0.02
             if (said.any { Meaning.notTheirs(it) }) { by *= 0.45; doubts += Doubt.NOT_THEIRS } else if (said.any { Meaning.front(it) }) by *= 0.8
+            // The films of the songs, beside the songs.
+            if (Meaning.words((g.path.steps.lastOrNull { it is JsonPath.Name } as? JsonPath.Name)?.name.orEmpty()).any { it == "video" }) by *= 0.8
             if (!tied && !holder) doubts += Doubt.NOT_TIED
             if (wanted != null && (isShort(rows.size, wanted) && (total == null || isShort(rows.size, total))) || total != null && isShort(rows.size, total)) doubts += Doubt.COUNT
             if (RowField.TITLE in picked.doubts || RowField.ARTISTS in picked.doubts) doubts += Doubt.FIELDS
@@ -407,7 +413,8 @@ class ListFinder {
     private fun lastOf(s: Seen, r: Row): Map<JsonPath, String> = (s.songs ?: s.playlists)?.fields?.get(RowField.ID)?.let { mapOf(it.path to r.id) }.orEmpty()
 
     private fun pageDoubts(g: Group, p: Paged, total: Int?, rows: Int, doubts: MutableSet<Doubt>) {
-        if (total == null && !p.seen && rows >= 20 && rows % 10 == 0) doubts += Doubt.MAYBE_MORE
+        // More to come by the site's own count, and how it comes was not seen: a guess is asked about.
+        if (!p.seen && (total == null && rows >= 20 && rows % 10 == 0 || total != null && total > rows)) doubts += Doubt.MAYBE_MORE
         if (p.varying.any { k -> val v = g.pages.map { it.first.asked.parts[k]?.value.orEmpty() }.drop(1); v.toSet().size > 1 && !isClock(v) }) doubts += Doubt.REQUEST_CHANGES
     }
 
@@ -464,8 +471,10 @@ class ListFinder {
         val path = rest.substringBefore('?').split('/').map { Asked.dec(it) }
         val query = rest.substringAfter('?', "").split('&').map { Asked.dec(it.substringAfter('=', "")) }
         // `Xk4pQ2-road-trip`: a code with the name stuck to it. The whole one first.
+        // `/playlist/98`: short, and its place says what it is.
+        val short = path.zipWithNext().filter { (a, b) -> Meaning.playlists(a) && b.length in 1..3 && b.all { it.isDigit() } }.map { it.second }
         val stuck = path.flatMap { p -> if ('-' in p) p.split('-').filter { it.length >= 6 && it.any { c -> c.isDigit() } } else emptyList() }
-        return (path + query + stuck).filter { it.length >= 4 && it.lowercase() !in plain && (it.any { c -> c.isDigit() } || '-' in it || it.length >= 12) }.sortedByDescending { it.length }
+        return (path + query + stuck).filter { it.length >= 4 && it.lowercase() !in plain && (it.any { c -> c.isDigit() } || '-' in it || it.length >= 12) && !region.matches(it) }.sortedByDescending { it.length } + short
     }
 
     private fun decide(all: List<Candidate>, step: GuideStep): Finding {
@@ -515,6 +524,7 @@ class ListFinder {
         val here = calls.filter { it.step == step }
         return when {
             added == 0 -> NotFound.NOTHING_SEEN
+            step == GuideStep.PLAYLIST && codeless > 0 -> NotFound.NO_CODES
             here.any { c -> c.tied && c.lists.any { it.stubs } } -> NotFound.CODES_ONLY
             packed > 0 -> NotFound.PACKED
             tooBig > 0 -> NotFound.TOO_BIG
@@ -564,6 +574,8 @@ class ListFinder {
         const val CLOSE = 0.15
         /** What the songs behind the codes can give. */
         val TOLD = setOf(RowField.ID, RowField.TITLE, RowField.ARTISTS, RowField.ALBUM, RowField.ISRC, RowField.DURATION_MS, RowField.DURATION_SEC, RowField.DURATION_TEXT)
+        /** `US-en`, `en_GB`: where the page is, not what it shows. */
+        val region = Regex("[A-Za-z]{2}[-_][A-Za-z]{2}")
         val wrappers = setOf("data", "items", "edges", "nodes", "results", "result", "collection", "contents", "content", "list", "rows", "entries", "entities", "response", "payload", "body")
         val people = setOf("user", "users", "userid", "user_id", "uid", "username", "user_name", "member", "memberid", "members", "account", "accountid", "account_id", "accounts", "customerid", "customer_id", "profile", "profileid", "owner", "ownerid", "owner_id", "login", "listener")
         val sessions = setOf("token", "access_token", "accesstoken", "auth", "auth_token", "authtoken", "sid", "session", "sessionid", "session_id", "sessiontoken", "jwt", "csrf", "xsrf", "api_token", "user_token", "oauth_token")
