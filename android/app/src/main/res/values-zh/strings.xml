@@ -5005,4 +5005,15 @@
     <string name="unplayable_to_do">还剩 %1$d 项。%2$s</string>
     <string name="nway_to_confirm">待确认</string>
     <string name="nway_to_confirm_note">只存在于此歌单中的歌曲会保留，直到你同意移除。点按该歌单即可查看并确认。</string>
+    <string name="login_no_https">%1$s 不支持 https 访问。如果你的服务器只有 http，请在地址前加上 http://：这样登录信息会不加密传输。</string>
+    <string name="web_spotify_needs_premium_here">没有 Premium 时，目前无法在 Desktop 和 Docker 上连接 Spotify。</string>
+    <string name="web_headers_again">之前设置的额外标头：%1$s。它们的值不会保存在这里：请重新输入。</string>
+    <string name="web_spotify_localhost">Spotify 不接受 localhost 地址，因此登录会返回到 %1$s：请在该地址打开 Trackhop，然后再连接。</string>
+    <string name="web_session_ended">%1$s：该服务已结束会话。重新登录之前，它的同步都会失败。</string>
+    <string name="web_server_no_answer">%1$s 没有服务器响应。请检查地址和端口，并确认服务器已启动。</string>
+    <string name="web_server_localhost_docker">%1$s 没有服务器响应。在 Docker 中，localhost 指的是 Trackhop 自己的容器：请填写电脑在网络中的地址，例如 http://192.168.1.10:4533，或服务器容器的名称。</string>
+    <string name="web_origin_title">Trackhop 没有接受此更改</string>
+    <string name="web_origin_text">没有任何更改。请求来自 %1$s，而 Trackhop 的地址是 %2$s。来自其他地址的更改会被拒绝，以免其他网站在这里点击按钮。</string>
+    <string name="web_origin_proxy">如果你通过 %1$s 打开 Trackhop，说明前面的反向代理传递了另一个地址。请设置以下任意一行，然后重启：</string>
+    <string name="web_origin_other">如果这不是你打开 Trackhop 的地址，说明是其他网站把你带到这里的：请关闭此页面，不要更改任何内容。</string>
 </resources>

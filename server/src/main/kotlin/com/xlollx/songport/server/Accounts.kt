@@ -147,3 +147,55 @@ internal class QuickConnects {
         const val TTL_MS = 10 * 60_000L
     }
 }
+
+/**
+ * What a sign-in form held when the sign-in failed, or what the account had before "Reconnect" signed
+ * it out, to fill the form in again as the app does. Never a password, a key or a header's value:
+ * of the extra headers only the names, to say which ones to type again.
+ */
+internal data class SignInDraft(val url: String = "", val away: String = "", val user: String = "", val headerNames: List<String> = emptyList()) {
+    companion object {
+        val NONE = SignInDraft()
+
+        /** An address without what may be secret in it: "user:password@" and whatever follows a "?" or a "#". */
+        fun address(typed: String?): String {
+            val s = typed.orEmpty().trim().substringBefore('?').substringBefore('#')
+            if ('@' !in s) return s.take(500)
+            return (if ("://" in s) s.substringBefore("://") + "://" else "") + s.substringAfterLast('@').take(500)
+        }
+
+        fun of(form: Map<String, String>): SignInDraft = SignInDraft(
+            address(form["url"]), address(form["url2"]), form["user"].orEmpty().trim().take(200),
+            runCatching { com.xlollx.songport.net.ServerHeaders.parse(form["headers"]).map { it.first } }.getOrDefault(emptyList()),
+        )
+
+        /** What the account [p] is signed in with. */
+        fun of(env: com.xlollx.songport.platform.Env, p: MusicProvider): SignInDraft {
+            val c = p as? com.xlollx.songport.providers.CredentialsProvider ?: return NONE
+            val t = env.tokens.get(p.id) ?: return NONE
+            return SignInDraft(address(t.extra["url"]), address(c.awayAddress(env)), if (c.loginForm.needsUser) t.userName else "", c.extraHeaderNames(env))
+        }
+    }
+}
+
+/** The drafts waiting for their form: in memory only, each shown once, by a code that says nothing of what is in it. */
+internal class SignInDrafts {
+    private class Kept(val providerId: String, val draft: SignInDraft, val at: Long)
+
+    private val kept = ConcurrentHashMap<String, Kept>()
+
+    fun put(providerId: String, draft: SignInDraft, now: Long = System.currentTimeMillis()): String {
+        kept.entries.removeIf { now - it.value.at > QuickConnects.TTL_MS }
+        while (kept.size >= MAX) kept.entries.minByOrNull { it.value.at }?.let { kept.remove(it.key) } ?: break
+        return UUID.randomUUID().toString().also { kept[it] = Kept(providerId, draft, now) }
+    }
+
+    /** The draft of [code] for [providerId], which is then forgotten; [SignInDraft.NONE] when unknown, used, another service's or older than ten minutes. */
+    fun take(code: String?, providerId: String, now: Long = System.currentTimeMillis()): SignInDraft {
+        val k = kept[code ?: return SignInDraft.NONE]?.takeIf { it.providerId == providerId } ?: return SignInDraft.NONE
+        kept.remove(code)
+        return if (now - k.at > QuickConnects.TTL_MS) SignInDraft.NONE else k.draft
+    }
+
+    private companion object { const val MAX = 50 }
+}

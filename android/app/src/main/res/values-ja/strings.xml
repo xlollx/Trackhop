@@ -5005,4 +5005,15 @@
     <string name="unplayable_to_do">残り: %1$d件。%2$s</string>
     <string name="nway_to_confirm">要確認</string>
     <string name="nway_to_confirm_note">このプレイリストにしかない曲は、あなたが承認するまで残ります。プレイリストをタップして確認してください。</string>
+    <string name="login_no_https">%1$s は https で応答しません。サーバーが http だけの場合は、アドレスの前に http:// を付けてください。その場合、サインイン情報は暗号化されずに送られます。</string>
+    <string name="web_spotify_needs_premium_here">Premium がない場合、現在 Desktop と Docker では Spotify に接続できません。</string>
+    <string name="web_headers_again">設定されていた追加ヘッダー：%1$s。値はここに保存されません。もう一度入力してください。</string>
+    <string name="web_spotify_localhost">Spotify は localhost というアドレスを受け付けないため、サインインは %1$s に戻ります。そのアドレスで Trackhop を開いてから接続してください。</string>
+    <string name="web_session_ended">%1$s：サービス側でセッションが終了しました。もう一度サインインするまで、このサービスの同期は失敗します。</string>
+    <string name="web_server_no_answer">%1$s でサーバーが応答しません。アドレスとポート、サーバーが起動しているかを確認してください。</string>
+    <string name="web_server_localhost_docker">%1$s でサーバーが応答しません。Docker では localhost は Trackhop 自身のコンテナを指します。http://192.168.1.10:4533 のようなネットワーク上のコンピューターのアドレスか、サーバーのコンテナ名を入力してください。</string>
+    <string name="web_origin_title">Trackhop はこの変更を受け付けませんでした</string>
+    <string name="web_origin_text">何も変更されていません。リクエストの送信元は %1$s ですが、Trackhop のアドレスは %2$s です。ほかのサイトがここのボタンを押せないように、別のアドレスからの変更は拒否されます。</string>
+    <string name="web_origin_proxy">%1$s で Trackhop を開いている場合、手前のリバースプロキシが別のアドレスを渡しています。次のいずれかを設定して再起動してください：</string>
+    <string name="web_origin_other">それが Trackhop を開いているアドレスでない場合は、別のサイトからここに送られています。何も変更せずにこのページを閉じてください。</string>
 </resources>

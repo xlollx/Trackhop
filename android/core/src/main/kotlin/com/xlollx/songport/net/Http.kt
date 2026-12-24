@@ -52,7 +52,11 @@ object Http {
 
     /** Longest Retry-After (seconds) honoured silently inside [send]; anything longer is returned as is. */
     const val MAX_SILENT_WAIT_S = 15L
+    /** How a name becomes an address: the system's way. A test sets its own. */
+    @Volatile internal var dns: okhttp3.Dns = okhttp3.Dns.SYSTEM
+
     val client: OkHttpClient = OkHttpClient.Builder()
+        .dns(object : okhttp3.Dns { override fun lookup(hostname: String) = dns.lookup(hostname) })
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(40, TimeUnit.SECONDS)
         .writeTimeout(40, TimeUnit.SECONDS)
