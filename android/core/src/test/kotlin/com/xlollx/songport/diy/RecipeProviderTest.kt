@@ -1,5 +1,6 @@
 package com.xlollx.songport.diy
 
+import com.xlollx.songport.Features
 import com.xlollx.songport.contract.ContractEnv
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.diy.FakeSite.Companion.json
@@ -10,6 +11,8 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.roleOf
+import com.xlollx.songport.shared.Nway
+import com.xlollx.songport.shared.SigCache
 import com.xlollx.songport.sync.MemoryService
 import com.xlollx.songport.sync.RETRY_TICK_MS
 import com.xlollx.songport.sync.SyncEngine
@@ -208,6 +211,30 @@ class RecipeProviderTest {
         assertNull(SyncEngine(env).run(job).error)
         assertEquals(4, onTarget().size)
         assertTrue(Providers.byId("custom.1")!!.leftOut("p1") >= 0)
+    }
+
+    /** In a multi sync the playlist the others copy from: its removals wait before the shared list, so they reach no other. */
+    @Test fun inAMultiSyncItsRemovalsReachNobodyWithoutTheUser() = runBlocking {
+        Features.build = true
+        try {
+            SigCache.clear()
+            val other = MemoryService("mdst2")
+            Providers.testDoubles = listOf(dst, other)
+            for (s in listOf(dst, other)) {
+                s.catalogue += ('a'..'z').map { Track("${s.id}$it", "Song $it", listOf("Band"), durationMs = 200_000) }
+                s.lists["t"] = ArrayList()
+            }
+            plays("a", "b", "c", "d")
+            Nway.create(env, "Mix", listOf(PlaylistRef("custom.1", "p1", "Jazz") to true, PlaylistRef("mdst", "t", "t") to false, PlaylistRef("mdst2", "t", "t") to false))
+            suspend fun run() = Nway.run(env, SyncEngine(env), env.store.data.groups.single()).onEach { assertNull("${it.jobName}: ${it.error}", it.error) }
+            fun songs() = listOf(dst, other).map { s -> s.lists.getValue("t").map { it.title.last() }.sorted().joinToString("") }
+            run()
+            assertEquals(listOf("abcd", "abcd"), songs())
+            plays("a", "b", "c", "e")
+            val held = List(3) { run().sumOf { it.heldBack } }
+            assertEquals("the new song goes everywhere, the one gone nowhere", listOf("abcde", "abcde"), songs())
+            assertTrue("said at every run: $held", held.all { it > 0 })
+        } finally { Features.build = false }
     }
 
     @Test fun aSecondCopyOnTheTargetIsLeftAlone() = runBlocking {
