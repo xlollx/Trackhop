@@ -102,7 +102,7 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
      * exactly that long instead of giving up.
      */
     protected fun rateLimited(ctx: Env, resp: HttpResponse): String {
-        val secs = resp.header("Retry-After")?.trim()?.toLongOrNull()
+        val secs = resp.retryAfterSeconds()
         val human = when {
             secs == null -> ctx.text("in_a_few_minutes")
             secs < 90 -> "$secs s"
