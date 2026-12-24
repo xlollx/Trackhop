@@ -5529,4 +5529,43 @@
     <string name="likes_remove_confirm">Убрать отметку «Нравится» с выбранных песен в %2$s (%1$d)? Они исчезнут из «%3$s».</string>
     <string name="removal_still_listed">%1$s всё ещё показывает их</string>
     <string name="time_machine_order_off">прежний порядок: вернувшиеся треки стоят в конце</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">Новости ваших плейлистов</string>
+    <string name="notices_row">Что добавилось, пропало или подменено без вас</string>
+    <string name="notices_about">Не больше одного уведомления в день обо всём, что здесь есть. Запись хранится %1$d дн.</string>
+    <string name="notices_none">Новостей нет. Когда в плейлисте что-то изменится без вас, это появится здесь.</string>
+    <string name="notices_kind_watched">Плейлисты, за которыми вы следите</string>
+    <string name="notices_kind_swapped">Треки, подменённые сервисом</string>
+    <string name="notices_kind_gone">Треки, которых больше нет</string>
+    <string name="notices_came_list">Новые</string>
+    <string name="notices_went_list">Удалённые</string>
+    <string name="notices_line">%1$s: %2$s</string>
+    <string name="notices_more">и ещё %1$d</string>
+    <string name="notices_remove">Убрать из этого списка</string>
+    <string name="notices_channel_desc">Не больше одного уведомления в день обо всех плейлистах.</string>
+    <string name="notify_event_playlists">Новости плейлистов (пропавшие, подменённые, новые треки)</string>
+    <plurals name="notices_new">
+        <item quantity="one">%1$d новый</item>
+        <item quantity="few">%1$d новых</item>
+        <item quantity="many">%1$d новых</item>
+        <item quantity="other">%1$d новых</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">%1$d удалён</item>
+        <item quantity="few">%1$d удалено</item>
+        <item quantity="many">%1$d удалено</item>
+        <item quantity="other">%1$d удалено</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d трек не тот, что вы выбрали</item>
+        <item quantity="few">%1$d трека не те, что вы выбрали</item>
+        <item quantity="many">%1$d треков не те, что вы выбрали</item>
+        <item quantity="other">%1$d треков не те, что вы выбрали</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">%1$d трека больше нет</item>
+        <item quantity="few">%1$d треков больше нет</item>
+        <item quantity="many">%1$d треков больше нет</item>
+        <item quantity="other">%1$d треков больше нет</item>
+    </plurals>
 </resources>

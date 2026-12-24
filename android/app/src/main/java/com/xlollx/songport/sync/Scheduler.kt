@@ -609,6 +609,8 @@ object Scheduler {
         applyArtistAlerts(ctx, ask = !atStart)
         applyKeepAlive(ctx)
         GroupNewsWorker.apply(ctx)
+        // Reads the notices' file: beside the start, never in it.
+        Thread { runCatching { PlaylistNoticesWorker.apply(ctx) } }.apply { isDaemon = true }.start()
         // At every start of the process, in the background too: the radio's alarm armed, no listening started from here.
         RadioPlan.refresh(ctx, start = false)
     }

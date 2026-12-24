@@ -63,6 +63,7 @@ object Notify {
         REMOVALS("removals", "Removals waiting for your confirmation"),
         RELEASES("releases", "New releases of your artists (a weekly New releases sync found some)"),
         NO_COPY("no_copy", "A scheduled sync went ahead without a copy of its destination (it could not be made)"),
+        PLAYLISTS("playlists", "News about your playlists (songs no longer there or swapped by the service, what is new in the ones you keep an eye on)"),
         ;
 
         companion object {
@@ -258,12 +259,16 @@ object Notify {
 
     private enum class Secrets { KEEP, MASK, DROP }
 
+    /** 2: the channel was saved by a Trackhop that has [Event.PLAYLISTS], so its absence is the user's choice. */
+    private const val CHANNEL_VERSION = 2
+
     private fun toJson(c: Channel, secrets: Secrets): JsonObject = buildJsonObject {
         put("id", c.id)
         put("kind", c.kind.id)
         put("name", c.name)
         put("enabled", c.enabled)
         put("events", buildJsonArray { Event.entries.filter { it in c.events }.forEach { add(it.key) } })
+        if (secrets != Secrets.MASK) put("v", CHANNEL_VERSION)
         put("settings", buildJsonObject {
             for (f in c.kind.fields) {
                 val v = c.value(f.key)
@@ -284,7 +289,9 @@ object Notify {
         val settings = o["settings"] as? JsonObject ?: JsonObject(emptyMap())
         val values = kind.fields.filter { withSecrets || !it.secret }
             .associate { f -> f.key to ((settings[f.key] as? JsonPrimitive)?.contentOrNull ?: "") }
-        val events = (o["events"] as? JsonArray)?.mapNotNull { Event.of((it as? JsonPrimitive)?.contentOrNull) }?.toSet() ?: Event.entries.toSet()
+        val said = (o["events"] as? JsonArray)?.mapNotNull { Event.of((it as? JsonPrimitive)?.contentOrNull) }?.toSet() ?: Event.entries.toSet()
+        // Before 2.6 the weekly look for songs that no longer play went to who takes "Tracks to review": they keep getting it.
+        val events = if (((o["v"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 1) < 2 && Event.REVIEW in said) said + Event.PLAYLISTS else said
         return Channel(id, kind, s("name") ?: kind.label, (o["enabled"] as? JsonPrimitive)?.booleanOrNull ?: true, events, values)
     }
 

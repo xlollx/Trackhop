@@ -5531,4 +5531,43 @@
     <string name="likes_remove_confirm">Cofnąć polubienie wybranych utworów w %2$s (%1$d)? Znikną z „%3$s”.</string>
     <string name="removal_still_listed">%1$s nadal je pokazuje</string>
     <string name="time_machine_order_off">dawna kolejność: przywrócone utwory są na końcu</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">Nowości o twoich playlistach</string>
+    <string name="notices_row">Co doszło, zniknęło lub zostało podmienione bez ciebie</string>
+    <string name="notices_about">Najwyżej jedno powiadomienie dziennie o wszystkim, co tu jest. Wpis zostaje przez %1$d dni.</string>
+    <string name="notices_none">Nic nowego. Gdy na playliście coś zmieni się bez ciebie, znajdziesz to tutaj.</string>
+    <string name="notices_kind_watched">Playlisty, na które masz oko</string>
+    <string name="notices_kind_swapped">Utwory podmienione przez serwis</string>
+    <string name="notices_kind_gone">Utwory, których już nie ma</string>
+    <string name="notices_came_list">Nowe</string>
+    <string name="notices_went_list">Usunięte</string>
+    <string name="notices_line">%1$s: %2$s</string>
+    <string name="notices_more">i jeszcze %1$d</string>
+    <string name="notices_remove">Usuń z tej listy</string>
+    <string name="notices_channel_desc">Najwyżej jedno powiadomienie dziennie o wszystkich playlistach.</string>
+    <string name="notify_event_playlists">Nowości o twoich playlistach (utwory zniknięte, podmienione, nowe)</string>
+    <plurals name="notices_new">
+        <item quantity="one">%1$d nowy</item>
+        <item quantity="few">%1$d nowe</item>
+        <item quantity="many">%1$d nowych</item>
+        <item quantity="other">%1$d nowych</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">%1$d usunięty</item>
+        <item quantity="few">%1$d usunięte</item>
+        <item quantity="many">%1$d usuniętych</item>
+        <item quantity="other">%1$d usuniętych</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d utwór to nie ten, który wybrano</item>
+        <item quantity="few">%1$d utwory to nie te, które wybrano</item>
+        <item quantity="many">%1$d utworów to nie te, które wybrano</item>
+        <item quantity="other">%1$d utworów to nie te, które wybrano</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">Nie ma już %1$d utworu</item>
+        <item quantity="few">Nie ma już %1$d utworów</item>
+        <item quantity="many">Nie ma już %1$d utworów</item>
+        <item quantity="other">Nie ma już %1$d utworów</item>
+    </plurals>
 </resources>

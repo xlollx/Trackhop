@@ -5054,4 +5054,35 @@
     <string name="likes_remove_confirm">%2$s에서 선택한 곡(%1$d)의 좋아요를 취소할까요? “%3$s”에서 빠져요.</string>
     <string name="removal_still_listed">%1$s에 아직 표시돼요</string>
     <string name="time_machine_order_off">예전 순서. 되돌린 곡은 끝에 있어요</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">플레이리스트 소식</string>
+    <string name="notices_row">나도 모르게 추가되거나 사라지거나 바뀐 곡</string>
+    <string name="notices_about">여기 있는 모든 내용을 하루에 최대 한 번만 알려 줍니다. 항목은 %1$d일 동안 남습니다.</string>
+    <string name="notices_none">소식이 없습니다. 플레이리스트가 나도 모르게 바뀌면 여기에 표시됩니다.</string>
+    <string name="notices_kind_watched">지켜보는 플레이리스트</string>
+    <string name="notices_kind_swapped">서비스가 바꾼 곡</string>
+    <string name="notices_kind_gone">사라진 곡</string>
+    <string name="notices_came_list">새 곡</string>
+    <string name="notices_went_list">빠진 곡</string>
+    <string name="notices_line">%1$s: %2$s</string>
+    <string name="notices_more">외 %1$d개</string>
+    <string name="notices_remove">이 목록에서 제거</string>
+    <string name="notices_channel_desc">모든 플레이리스트를 하루에 최대 한 번만 알려 줍니다.</string>
+    <string name="notify_event_playlists">플레이리스트 소식 (사라진 곡, 바뀐 곡, 새 곡)</string>
+    <plurals name="notices_new">
+        <item quantity="one">새 곡 %1$d개</item>
+        <item quantity="other">새 곡 %1$d개</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">빠진 곡 %1$d개</item>
+        <item quantity="other">빠진 곡 %1$d개</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">곡 %1$d개가 고른 것과 다릅니다</item>
+        <item quantity="other">곡 %1$d개가 고른 것과 다릅니다</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">곡 %1$d개가 사라졌습니다</item>
+        <item quantity="other">곡 %1$d개가 사라졌습니다</item>
+    </plurals>
 </resources>

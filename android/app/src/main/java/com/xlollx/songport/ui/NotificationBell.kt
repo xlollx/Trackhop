@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.MusicOff
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -243,6 +244,7 @@ private fun iconOf(kind: String): ImageVector = when (kind) {
     "failed" -> Icons.Filled.Error
     "review" -> Icons.Filled.RateReview
     "unplayable" -> Icons.Filled.MusicOff
+    "playlists" -> Icons.AutoMirrored.Filled.QueueMusic
     "wanted" -> Icons.Filled.Checklist
     "alerts" -> Icons.Filled.Person
     "concert" -> Icons.Filled.Event

@@ -26,6 +26,8 @@ sealed class NotifTarget {
     data class Link(val url: String) : NotifTarget()
     /** A service's card in Accounts (Services on the server): sign in again. */
     data class Account(val connectorId: String) : NotifTarget()
+    /** What happened to the user's playlists (sync/PlaylistNotices). */
+    data object PlaylistNews : NotifTarget()
     /** Settings (the backup folder gone, the state damaged…). */
     data object Settings : NotifTarget()
     /** The log: several runs at once. */
@@ -44,6 +46,7 @@ sealed class NotifTarget {
         Followed -> "followed"
         is Link -> "link:${e(url)}"
         is Account -> "account:${e(connectorId)}"
+        PlaylistNews -> "playlist-news"
         Settings -> "settings"
         Log -> "log"
         Tools -> "tools"
@@ -81,6 +84,7 @@ sealed class NotifTarget {
                 "followed" -> Followed
                 "link" -> one()?.takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { Link(it) }
                 "account" -> one()?.takeIf { it.isNotEmpty() }?.let { Account(it) }
+                "playlist-news" -> PlaylistNews
                 "settings" -> Settings
                 "log" -> Log
                 "tools" -> Tools

@@ -302,6 +302,7 @@ class Web(
             path == listOf("settings", "plugins") && com.xlollx.songport.plugins.PluginsSwitch.shown -> pluginsPage(r)
             path.take(3) == listOf("settings", "plugins", "community") && communityPages(r, path.drop(3)) -> Unit
             path == listOf("tofix") -> toFixPage(r)
+            path == listOf("playlists", "news") -> playlistNewsPage(r)
             path[0] == "playlists" -> playlists(r, path.drop(1))
             path[0] == "syncs" -> syncs(r, path.drop(1))
             // Multi syncs: one source, several targets (MultiWeb.kt).

@@ -5218,4 +5218,35 @@
     <string name="likes_remove_confirm">¿Quitar el «Me gusta» a las canciones elegidas en %2$s (%1$d)? Saldrán de «%3$s».</string>
     <string name="removal_still_listed">%1$s todavía los muestra</string>
     <string name="time_machine_order_off">el orden que tenía: las canciones que volvieron están al final</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">Novedades de tus playlists</string>
+    <string name="notices_row">Lo que entró, salió o cambió sin ti</string>
+    <string name="notices_about">Un aviso al día como mucho, para todo lo que hay aquí. Una entrada se queda %1$d días.</string>
+    <string name="notices_none">Nada que contar. Cuando algo cambie en una playlist sin ti, lo verás aquí.</string>
+    <string name="notices_kind_watched">Playlists que vigilas</string>
+    <string name="notices_kind_swapped">Canciones que tu servicio cambió</string>
+    <string name="notices_kind_gone">Canciones que ya no están</string>
+    <string name="notices_came_list">Nuevas</string>
+    <string name="notices_went_list">Quitadas</string>
+    <string name="notices_line">%1$s: %2$s</string>
+    <string name="notices_more">y %1$d más</string>
+    <string name="notices_remove">Quitar de esta lista</string>
+    <string name="notices_channel_desc">Un aviso al día como mucho, para todas tus playlists.</string>
+    <string name="notify_event_playlists">Novedades de tus playlists (canciones que ya no están, cambiadas o nuevas)</string>
+    <plurals name="notices_new">
+        <item quantity="one">%1$d nueva</item>
+        <item quantity="other">%1$d nuevas</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">%1$d quitada</item>
+        <item quantity="other">%1$d quitadas</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d canción no es la que elegiste</item>
+        <item quantity="other">%1$d canciones no son las que elegiste</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">%1$d canción ya no está</item>
+        <item quantity="other">%1$d canciones ya no están</item>
+    </plurals>
 </resources>
