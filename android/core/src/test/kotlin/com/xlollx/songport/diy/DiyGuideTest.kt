@@ -97,6 +97,46 @@ class DiyGuideTest {
         } finally { env.dataDir.deleteRecursively() }
     }
 
+    /** A site that lists the songs' codes and tells the songs from another of its hosts, some at a time: the whole guide, and the songs read again. */
+    @Test fun aSiteThatListsCodesFirst() = runBlocking {
+        val songs = (0 until 36).map { "9${10_000 + it * 7}" }
+        // Whatever order they are asked in, the details come sorted: the playlist's order is the codes'.
+        fun answer(url: String): String {
+            val u = url.toHttpUrl()
+            return when (u.encodedPath) {
+                "/v2/users/u-4711/playlists" -> """{"items":[{"id":"pl-1001","title":"Summer","trackCount":36},{"id":"pl-1002","title":"Winter","trackCount":7},{"id":"pl-1003","title":"Rain","trackCount":9}],"total":3}"""
+                "/v2/playlists/pl-1001" -> """{"id":"pl-1001","title":"Summer","tracks":[${songs.reversed().joinToString(",") { """{"id":$it}""" }}]}"""
+                "/tracks" -> """[${u.queryParameter("ids")!!.split(',').sorted().joinToString(",") { """{"id":$it,"title":"Song $it","artist":"Band ${it.toInt() % 5}","duration":${180_000 + it.toInt()}}""" }}]"""
+                else -> throw AssertionError(url)
+            }
+        }
+        fun seen(step: GuideStep, url: String, page: String) { val k = "k${n++}"; capture.left(k, step); capture.came(k, Captured("GET", url, setOf("authorization"), null, 200, "application/json", answer(url), page)) }
+        seen(GuideStep.PLAYLISTS, "https://api.musicablu.example/v2/users/u-4711/playlists", home)
+        val page = "https://www.musicablu.example/playlist/pl-1001"
+        seen(GuideStep.PLAYLIST, "https://api.musicablu.example/v2/playlists/pl-1001", page)
+        for (some in songs.reversed().chunked(12)) seen(GuideStep.PLAYLIST, "https://more.musicablu.example/tracks?ids=${some.joinToString(",")}&user_id=u-4711", page)
+        val f = capture.tracks()
+        val r = DiyGuide.recipe("Musica Blu", home, list(capture.playlists()), list(f), false)
+        assertNotNull("$f", r); r!!
+        assertEquals("the details' host is one of the recipe's", listOf("api.musicablu.example", "more.musicablu.example", "www.musicablu.example"), r.site.hosts)
+        val shown = DiyGuide.asks(r)
+        assertEquals(r.calls.size, shown.size)
+        assertTrue(shown.any { it.what == DiyGuide.Asks.What.DETAILS && it.host == "more.musicablu.example" })
+        assertFalse("the user's own number is in no call", r.calls.any { "u-4711" in it.url })
+        assertEquals(mapOf("me.1" to "u-4711"), r.local)
+        assertEquals(listOf(RowField.TITLE, RowField.ARTISTS), DiyGuide.columns(r))
+        assertNotNull("the columns are where the details are", DiyGuide.swapped(r, RowField.TITLE, RowField.ARTISTS))
+        site.answers = { u, call -> FakeSite.json(call, answer(u.toString())) }
+        val env = ContractEnv(); val time = FakeTime()
+        try {
+            val services = DiyServices(File(env.dataDir, "diy"), site, env.keyValues("diy_state"), {}, { time.now }, time.pause, FakeSite.DNS)
+            val opened = capture.opened(services.trial(r).playlists().rows)!!
+            val l = services.trial(r).tracks(opened.values.mapValues { it.value.first() }, 36)
+            assertEquals(songs.reversed().map { "Song $it" }, l.rows.map { it[RowField.TITLE] })
+            assertTrue(DiyGuide.countIsRight(l))
+        } finally { env.dataDir.deleteRecursively() }
+    }
+
     /** The answers of the made-up site of the app's UI tests (MusicaBlu.kt): found without a question there, or with the one the test waits for. */
     @Test fun theSiteOfTheUiTests() {
         val names = listOf("Summer 2026" to 120, "Rainy days" to 7, "Running" to 34, "Dinner" to 12)
@@ -175,7 +215,7 @@ class DiyGuideTest {
         val apart = FakeSite.recipe.let { r -> r.copy(tracks = r.tracks.copy(details = Details(JsonPath.parse("$.songs")!!, mapOf(RowField.ID to JsonPath.parse("id")!!, RowField.TITLE to JsonPath.parse("title")!!), CallTemplate(CallTemplate.Method.GET, "https://more.musicablu.example/songs?ids={ids}")))) }
         assertEquals("every call it can make is shown", apart.calls.size, DiyGuide.asks(apart).size)
         assertEquals("DETAILS more.musicablu.example/songs", DiyGuide.asks(apart).last().let { "${it.what} ${it.host}${it.path}" })
-        assertNull("the columns of details that come apart are not changed over", DiyGuide.swapped(apart, RowField.TITLE, RowField.ARTISTS))
+        assertNull("one column in the list and in the details, the other in the list alone", DiyGuide.swapped(apart, RowField.TITLE, RowField.ARTISTS))
     }
 
     // ------------------------------------------------------------------ the calls in their order
