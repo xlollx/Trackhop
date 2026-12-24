@@ -10,7 +10,17 @@
 Before a release, for who goes back a version:
 
 1. Here: `./gradlew :core:test --tests '*KeptDataTest'`. It writes the fullest files there are in
-   `android/core/build/backup-now` (`setup.trackhop`, `setup-encrypted.trackhop`, `store.json`).
+   `android/core/build/backup-now` (`setup.trackhop`, `setup-encrypted.trackhop`, `setup-encrypted-whole.trackhop`,
+   `store.json`).
 2. In a worktree at the older tag, a test that reads them with that version's own `ConfigBackup.read`/`import`,
    `EncryptedBackup.unwrap`/`restore` and `FileStore`, and looks at the syncs, matches, lists, File playlists and
    sign-ins that came in.
+
+## The encrypted file, a piece at a time
+
+AES-GCM is AES in counter mode plus a tag over the sealed bytes. The platform's `AES/GCM/NoPadding` gives nothing
+back until it has seen the tag, so it holds the whole text in memory. `EncryptedPieces` does the two halves itself:
+the platform's `AES/CTR` for the text, GHASH for the tag. The bytes are those the platform writes
+(`EncryptedPiecesTest` checks both ways, with a published vector too), so the format and its version are the same as
+in 2.4.6. When reading, the tag is checked over the whole file first and only then is anything decrypted: never read
+the text before `matches`.

@@ -179,7 +179,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop patterns layout <layout>` | `auto`, `artist_title`, `artist_album_title` or `custom`. |
 | `trackhop patterns try <line>` | Reads a line or a path from a file with your patterns (or with `--pattern P`, repeated): what is the artist, the album, the title. Saves nothing. |
 | `trackhop backup` | Backs up every playlist now (`--wait` to wait for the end). |
-| `trackhop config [<file>]` | Your whole set-up as one file, as Backup & restore makes it; to the screen without `<file>`. |
+| `trackhop config [<file>]` | Your whole set-up as one file, as Backup & restore makes it; to the screen without `<file>`. `--history` adds the past runs. `--encrypted` adds your sign-ins and the webhook, locked with a password it asks for, and `--api-token` the API token. |
 | `trackhop reset --yes` | Start from scratch: deletes everything Trackhop keeps on this computer (syncs, history, settings, sign-ins, files, log) and stops it. Without `--yes` it only explains; `--backup <file>` saves the set-up first. From this computer only. [Details](desktop#start-from-scratch) |
 | `trackhop config import <file>` | Brings a set-up back in: syncs with the same id are replaced, the others added. `--dry-run` only says what the file holds. |
 

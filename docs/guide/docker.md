@@ -887,7 +887,9 @@ leave the home-screen app and not come back to it.
 - **After you restore a set-up**, Trackhop says what a file cannot bring and you choose again here:
   when the automatic backups run, the folders, and the playlists shared with other people, which need
   a new invite. The settings become the file's; the lists (blocklist, artists and venues you follow,
-  services, labels) are joined with yours. A set-up file that is too large for the memory Trackhop has
+  services, labels) are joined with yours. The webhook (its address is a secret) is only in the
+  encrypted file, and the API token only when you tick *Also the API token*: scripts that use it then
+  go on where you restore the file, and nobody can read the token in it. A set-up file that is too large for the memory Trackhop has
   is refused: give it more with `-e JAVA_OPTS=-Xmx2g`.
 - **Asking for help**: `GET /api/v1/diagnostics` (or `trackhop diagnostics`) gives the same report
   as the app's Log page: version, system, services, syncs, the last runs and the log since a time
@@ -1376,7 +1378,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | `POST /api/v1/reset` | Start from scratch: deletes everything in the data folder and stops Trackhop. Only from the same computer (`127.0.0.1`, not through a proxy; in the container: `docker exec`), on a Trackhop for one person. Body `{"confirm": "RESET"}`. Save `GET /api/v1/config` first. |
 | `GET /api/v1/config` | The whole set-up as a .trackhop file; history=true with the runs. |
 | `POST /api/v1/config` | Bring a .trackhop file back in (the body); dryRun=true only says what it holds. An encrypted file needs its password in the `X-Backup-Password` header (never in the address), or, for a password with characters outside ASCII, the Base64 of its UTF-8 bytes in `X-Backup-Password-Base64`; replacesDevice=true keeps its scheduled syncs on, replaceSignIns=true replaces the sign-ins already here. After an import, `chooseAgain` says what was on where the file comes from and is to be chosen again here (automatic backups, folders, playlists shared with other people). `matches` counts them all, `chosenMatches` those chosen by hand. |
-| `POST /api/v1/config/encrypted` | The whole set-up with its sign-ins (tokens, client secrets, pasted web cookies) as an encrypted .trackhop file, locked with the `password` of the JSON body (at least 10 characters; lost, nobody can open the file). |
+| `POST /api/v1/config/encrypted` | The whole set-up with its sign-ins (tokens, client secrets, pasted web cookies) as an encrypted .trackhop file, locked with the `password` of the JSON body (at least 10 characters; lost, nobody can open the file). The webhook is in it too; the API token only with `apiToken`, and nobody can read it in the file: whoever has it goes on using it where the file is brought in. |
 
 **Settings**
 

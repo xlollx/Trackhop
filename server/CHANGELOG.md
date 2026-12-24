@@ -5,6 +5,13 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.6.0
+
+- **Large set-ups in an encrypted backup** no longer need many times their size in memory: the file is written and read a piece at a time, so File playlists that made the backup or the restore stop now go through. The file is the same as before: 2.4.6 and 2.5.0 open what 2.6.0 writes, and the reverse.
+- **A backup keeps more of what you would have to do again**: the songs ticked *Got it* in Missing on my server, the playlists you removed Trackhop's sentence from the description of, the total of songs added so far, the look of these pages and the country of the concerts.
+- **The webhook is in the encrypted backup**, with its secret and its events, and so is the API token when you tick it (off unless you do; `apiToken` in the API, `--api-token` for the command): scripts that use it go on where you restore the file. The token cannot be read in the file, and what a server already has stays unless you choose to replace it. After a plain file, Trackhop says that a webhook or a token was set there.
+- `trackhop config` takes `--history`, as the page and the API do. In the app, the run history can go in the file too.
+
 ## 2.5.0
 
 - **A new sync at a time of day starts by itself.** One set for "daily at 07:30" or for chosen days waited for a first run by hand and never started without it, on the phone, on Desktop and in Docker. Syncs that are still waiting begin at their next chosen time after the update, not all at once.
