@@ -9,7 +9,8 @@ name: Build
 # - test: unit tests and the debug APK, on every run;
 # - release-store / release-direct: the signed builds, only for a release (or by hand, "signed"),
 #   side by side and alongside the tests;
-# - publish: the GitHub releases, only when the tests and both signed builds passed;
+# - fdroid-rebuild / reproducible: the fdroid APK built again as F-Droid does, and compared;
+# - publish: the GitHub releases, only when the tests, both signed builds and that comparison passed;
 # - play / appgallery / virustotal: after publish, as before.
 on:
   push:
@@ -275,9 +276,57 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  fdroid-rebuild:
+    # The fdroid APK a second time, as F-Droid builds it: its folder and removed parts, its JDK, the Gradle
+    # wrapper, no build cache; and on two cores, not all. Only when release-direct runs, beside it.
+    needs: check
+    if: ${{ needs.check.outputs.tag != '' || (github.event_name == 'workflow_dispatch' && inputs.signed && needs.check.outputs.key == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      # For the downloaded libraries only: Maven Central sometimes answers "too many requests".
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build as F-Droid does
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
+          src=/home/vagrant/build/com.xlollx.songport
+          sudo mkdir -p "$src" && sudo chown -R "$USER" /home/vagrant
+          git archive HEAD | tar -x -C "$src"
+          cd "$src" && rm -rf packaging server docs && cd android
+          taskset -c 0,1 ./gradlew assembleFdroidRelease --no-build-cache --stacktrace
+          cp app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk "$RUNNER_TEMP/rebuilt.apk"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fdroid-rebuild
+          path: ${{ runner.temp }}/rebuilt.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  reproducible:
+    # No release when the two differ: F-Droid would refuse it, and a tag cannot be corrected afterwards.
+    needs: [release-direct, fdroid-rebuild]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-direct
+          path: direct
+      - uses: actions/download-artifact@v8
+        with:
+          name: fdroid-rebuild
+          path: rebuilt
+      - name: The same APK, signature aside
+        run: python3 scripts/same_apk.py "$(find direct -name app-fdroid-release.apk)" rebuilt/rebuilt.apk
+
   publish:
     # Only when the tests and both signed builds passed: a release never goes out untested.
-    needs: [check, test, release-store, release-direct]
+    needs: [check, test, release-store, release-direct, reproducible]
     if: ${{ needs.check.outputs.tag != '' }}
     runs-on: ubuntu-latest
     permissions:
