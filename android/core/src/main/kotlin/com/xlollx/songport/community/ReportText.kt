@@ -1,6 +1,7 @@
 package com.xlollx.songport.community
 
 import com.xlollx.songport.data.PrivateData
+import com.xlollx.songport.data.Redact
 import com.xlollx.songport.data.ReportNames
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
@@ -62,6 +63,10 @@ object ReportText {
     const val SINCE_MS = 24 * 3_600_000L
     const val MAX_LINES = 300
     const val MAX_LINE = 300
+    /** What is read of a line, which then is cut to [MAX_LINE]: a service can answer anything, and some of the rules take longer than a line's length. */
+    private const val MAX_READ = 4_000
+    /** Of the answers' bodies in a line, each one looked into. */
+    private const val MAX_BODIES = 20
     /** Of the plugin app's log: beside the text's own limit, so that Trackhop's lines always have their place. */
     const val MAX_ADD_ON_LINES = 80
     const val MAX_CHARS = 58_000
@@ -85,7 +90,7 @@ object ReportText {
         // Whole blocks: some of the rules read more than one line, and a needle is looked for once.
         fun clean(said: List<String>): List<String> {
             if (said.isEmpty()) return said
-            val raw = said.map(HiddenNames::nfc)
+            val raw = said.map { HiddenNames.nfc(Redact.cut(it, MAX_READ)) }
             fun once(l: List<String>): List<String> {
                 // Names in what each line says: its time and its area are the log's own. Before the private data those that stand
                 // by themselves, after it the rest: a name inside an address would cut it in two, and nothing would know it.
@@ -207,7 +212,7 @@ object ReportText {
     private val FOLDER = Regex("""(?<=[\\/])[^\\/:"\n]*\[user][^\\/:"\n]*(?=[\\/])""")
 
     /** What is joined to a name that was hidden: "mario" hides only half of "mario.rossi". */
-    private val JOINED = Regex("""[\w.-]*\[user][\w-]*(?:\.[\w-]+)*""")
+    private val JOINED = Regex("""(?:(?<![\w.-])[\w.-]+)?\[user][\w-]*(?:\.[\w-]+)*+""")
 
     /** A disk's own name, after the person's in `/media/<user>/<disk>/`. */
     private val DISK = Regex("""(/media/\[user]/)[^/"\n]+(?=/)""")
@@ -216,13 +221,14 @@ object ReportText {
     private val DASHED = Regex("""(?<![\w-])\d{1,3}(?:-\d{1,3}){3}(?=\.)|(?<![\d_])\d{1,3}(?:_\d{1,3}){3}(?![\d_])""")
 
     private val JSON_START = Regex("""\{\s*\\*"|\[\s*\{|\{\s*\}""")
-    private val FIELD = Regex("""\\*"(error|message|code|status|reason)\\*"\s*:\s*(?:\\*"((?:[^"\\]|\\[^"])*)|(-?\d+|true|false|null))""")
+    private val FIELD = Regex("""(?<!\\)\\*"(error|message|code|status|reason)\\*"\s*:\s*(?:\\*"((?:[^"\\]++|\\[^"])*+)|(-?\d+|true|false|null))""")
     /** Before an answer's body: of the app's own errors, and of the plugin app's lines about a refusal. */
     private val ANSWER = Regex("""\b(?:(?:API|HTTP) \d{3}|(body)): (?!empty(?:;|$)|\[\d+ characters)""")
-    private val WHERE = Regex(""" @ [\w.$]+:\d+( < [\w.$]+:\d+)*$""")
+    private val WHERE = Regex(""" @ [\w.$]+:\d+(?: < [\w.$]+:\d+)*+$""")
 
     /** An answer's body in an error becomes its fields error, message, code, status and reason; one that is not JSON, its length. */
-    internal fun bodies(said: String): String {
+    internal fun bodies(said: String, most: Int = MAX_BODIES): String {
+        if (most == 0) return "[${said.length} characters]"
         val s = texts(said)
         val at = JSON_START.find(s) ?: return s
         val where = WHERE.find(s)?.takeIf { it.range.first > at.range.first }?.value.orEmpty()
@@ -232,7 +238,7 @@ object ReportText {
             m.groupValues[1] + ": " + m.groupValues[3].ifEmpty { "\"" + cut(m.groupValues[2].trimEnd('\\'), 160) + "\"" }
         }
         val rest = body.substring(end)
-        return s.substring(0, at.range.first) + "{" + fields.ifEmpty { "$end characters" } + "}" + (if (rest.isEmpty()) "" else bodies(rest)) + where
+        return s.substring(0, at.range.first) + "{" + fields.ifEmpty { "$end characters" } + "}" + (if (rest.isEmpty()) "" else bodies(rest, most - 1)) + where
     }
 
     /** The first body in [s] that is a page or a text: its length. A page may hold JSON too, and goes whole; of a text before some JSON, only that text. */

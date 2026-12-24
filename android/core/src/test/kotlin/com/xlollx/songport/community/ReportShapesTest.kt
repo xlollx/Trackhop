@@ -130,6 +130,40 @@ class ReportShapesTest {
         assertEquals("a song's own word", "Cambridge Singers, abridged", ReportShapes.noBridge("Cambridge Singers, abridged"))
     }
 
+    /** A service can answer anything, and a line of the log can hold it: the page must neither end in an error nor keep a person waiting. */
+    @Test fun aVeryLongLineNeitherFailsNorHangs() {
+        val units = listOf("a.", "я.", "a.b", "a-", "1-", "1:", "a?", "?a=", "http://a", "\\", "\\n", "{}", "{\"message\":\"a\\n", "[user] R", "playlist a", "certificate for a.a", "a.a: removed ", "body: x; sent: ", "HTTP 500: x ", "Ab ", "a@", "555 ", "Aa1Aa1Aa+", "Aa1Aa1Aa.", "%2B", "[user].a", "a: ", " @ a.b:1", " < a.b:1", "\u00e9", "\u200b", "\"", "<p>")
+        // One after which a pattern goes on, or one that holds all of it as its value.
+        val starts = listOf("", "peer ", "/media/mario/", "{\"message\":\"", "HTTP 500: ", "plugin ", "boom @ A.b:1 < ")
+        val slow = ArrayList<String>()
+        for (n in listOf(8_000, 100_000)) for (u in units) for (start in starts) {
+            var failed: Throwable? = null
+            val from = System.nanoTime()
+            // Half of the stack a thread has by itself.
+            val t = Thread(null, { runCatching { line(start + u.repeat(n / u.length), "navidrome") }.onFailure { failed = it } }, "report", 512 * 1024L)
+            t.isDaemon = true
+            t.start(); t.join(20_000)
+            val ms = (System.nanoTime() - from) / 1_000_000
+            if (failed != null || ms > 3_000) slow += "'$start' and '$u', $n characters: ${failed?.javaClass?.simpleName ?: "$ms ms"}"
+        }
+        assertEquals("", slow.joinToString("\n"))
+        // A log of nothing else.
+        val from = System.nanoTime()
+        built(List(ReportText.MAX_LINES) { i -> units[i % units.size].let { "$time [navidrome] ${starts[i % starts.size]}${it.repeat(8_000 / it.length)}" } })
+        val ms = (System.nanoTime() - from) / 1_000_000
+        println("A report of ${ReportText.MAX_LINES} very long lines: $ms ms")
+        assertTrue("$ms ms", ms < 20_000)
+    }
+
+    /** What is past the length that is read is not in the text, not even the half of a word. */
+    @Test fun aLongLineIsCutBetweenTwoWords() {
+        val body = "word ".repeat(790)
+        val t = line("HTTP 500: ${body}Zx9Qv7Lm2Kp4Rt6Wn8Yb3Cd5Ef7Gh9 giulia.bianchi and more ".padEnd(9_000, 'z'))
+        assertTrue(t, Regex("""HTTP 500: \[\d{4} characters]""").matches(t))
+        val long = line("one two ${"three ".repeat(2_000)}")
+        assertTrue(long, long.startsWith("one two three ") && long.length <= ReportText.MAX_LINE)
+    }
+
     /** The plain lines of Redact's own test: what a developer needs is there after these rules too. */
     @Test fun whatADeveloperNeedsStays() {
         val plain = javaClass.getResource("/redact/readable.txt")!!.readText().whole().lines().filter { it.isNotBlank() && !it.startsWith("#") }

@@ -206,7 +206,7 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), s
         /** Of those, the ones that are ours: not a word in brackets that somebody wrote. */
         private val PLACED = Regex("""\[(?:sync(?: \d+)?|a playlist(?: id)?|a plugin|a collection|a station|track|artist|album|data|disk|email|file|folder|hidden|host|id|name|path|phone|server|user)]""")
         /** Where the log writes a web plugin's id ([com.xlollx.songport.plugins.WebPlugins], and the plugin list's changes). */
-        private val PLUGIN_ID = Regex("""^(?:plugin |(?=\S+: changed by the plugin list))([a-z0-9.-]+)|(?<![^\s;(])((?:[a-z0-9-]+\.)+[a-z0-9-]+)(?=: (?:removed|added|changed|updated)\b| (?:is turned off|was removed)\b)""")
+        private val PLUGIN_ID = Regex("""^(?:plugin |(?=\S+: changed by the plugin list))([a-z0-9.-]+)|(?<![^\s;(])([a-z0-9-]+\.[a-z0-9.-]*[a-z0-9-])(?=: (?:removed|added|changed|updated)\b| (?:is turned off|was removed)\b)""")
         private val BLANKS = Regex("""\s+""")
 
         fun ordinary(word: String): Boolean = word.lowercase(Locale.ROOT) in ORDINARY

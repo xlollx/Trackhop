@@ -89,12 +89,13 @@ internal object ReportShapes {
     /** The areas a server at home speaks in: there a lone word that "is down" is its name. */
     private val HOME = setOf("navidrome", "subsonic", "jellyfin", "emby", "plex", "lyrion", "koel", "funkwhale", "mopidy", "kodi", "synology", "maloja", "lidarr", "server", "net", "auth")
     private val THINGS = setOf("wi-fi", "wifi", "vpn", "proxy", "router", "gateway", "ipv4", "ipv6", "cellular", "website")
-    private const val NAME = """[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?"""
+    /** A word or a name with dots. One class and not a group for each piece: Java reads a repeated group with its stack, and a long line ends it. */
+    private const val NAME = """[\p{L}\p{N}](?:[\p{L}\p{N}.-]*[\p{L}\p{N}])?"""
     private const val WORD_START = """(?<![\p{L}\p{N}\[\]./\\@${'$'}_:-])"""
-    private val DOWN = Regex("""$WORD_START($NAME(?:\.$NAME)*)(?=(?::\d{1,5})? (?:(refused|timed out|not trusted|(?:does|did) not answer)|(?:is |was )?(?:down|unreachable|not reachable|not trusted))\b)""")
-    private val TOWARDS = Regex("""\b((?:talking to|certificate (?:for|of)|no answer from|reach(?:ing)?|peer) )($NAME(?:\.$NAME)+)(?![\p{L}\p{N}(])""")
+    private val DOWN = Regex("""$WORD_START($NAME)(?=(?::\d{1,5})? (?:(refused|timed out|not trusted|(?:does|did) not answer)|(?:is |was )?(?:down|unreachable|not reachable|not trusted))\b)""")
+    private val TOWARDS = Regex("""\b((?:talking to|certificate (?:for|of)|no answer from|reach(?:ing)?|peer) )([\p{L}\p{N}][\p{L}\p{N}-]*\.[\p{L}\p{N}.-]*[\p{L}\p{N}])(?![\p{L}\p{N}(])""")
     /** A dotted name in another alphabet: no program is called so. */
-    private val OTHER_SCRIPT = Regex("""$WORD_START$NAME(?:\.$NAME)*\.[\p{L}&&[^\u0000-\u024F]]{2,}(?![\p{L}\p{N}(])""")
+    private val OTHER_SCRIPT = Regex("""$WORD_START$NAME\.[\p{L}&&[^\u0000-\u024F]]{2,}(?![\p{L}\p{N}(])""")
     /** The start of an IPv6 address, cut. */
     private val IPV6_CUT = Regex("""(?<![\w:.])(?=[\d:]*[a-fA-F])[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{1,4}){3,6}:?(?![\w:])""")
     /** "BridgePlugin.call", "tracks.addAll": code. */
@@ -102,7 +103,7 @@ internal object ReportShapes {
 
     /** Hosts Redact cannot tell, for they have no address's form: a saved one is out already. "tracks.list", ordinary words alone, is a call. */
     private fun homes(s: String, area: String?): String {
-        fun host(word: String) = '.' in word && word.any { it.isLetter() } && !ServiceHosts.known(word) && !CODE.containsMatchIn(word) && !word.split('.').all(::ordinary)
+        fun host(word: String) = '.' in word && word.any { it.isLetter() } && !ServiceHosts.known(word) && !CODE.containsMatchIn(word) && !word.split('.').filter { it.isNotEmpty() }.all(::ordinary)
         var t = DOWN.replace(s) { m ->
             val word = m.groupValues[1]
             // One word: only where servers speak, and never before "refused", which is said of anything.
