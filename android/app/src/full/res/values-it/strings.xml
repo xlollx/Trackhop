@@ -132,4 +132,22 @@
         <item quantity="one">%d brano è arrivato senza titolo o senza codice ed è rimasto fuori. Nessun brano viene tolto altrove senza chiedertelo.</item>
         <item quantity="other">%d brani sono arrivati senza titolo o senza codice e sono rimasti fuori. Nessun brano viene tolto altrove senza chiedertelo.</item>
     </plurals>
+    <!-- "Send to Trackhop how it is made" (the do-it-yourself connector). -->
+    <string name="diy_send_question">Vuoi che %1$s diventi un servizio vero di Trackhop? Puoi mandarci come è fatto, senza niente di tuo.</string>
+    <string name="diy_send_see">Guarda che cosa partirebbe</string>
+    <string name="diy_send_no">No, grazie</string>
+    <string name="diy_send_how">Manda a Trackhop come è fatto</string>
+    <string name="diy_send_title">Che cosa partirebbe</string>
+    <string name="diy_send_intro">Questo è come è fatto %1$s, non la tua musica. Non è partito niente, e Trackhop non lo manda mai da solo: leggi, poi decidi.</string>
+    <string name="diy_send_never">Non c\'è mai: il tuo accesso, il tuo nome o numero sul sito, il nome che hai dato al servizio, le tue playlist, i tuoi brani.</string>
+    <string name="diy_send_left_out">Lasciati fuori anche perché potrebbero essere tuoi: valori %1$d, nomi %2$d. Nel testo sono {text}, {code}, {number} o {yours}.</string>
+    <string name="diy_send_own_site">C\'è l\'indirizzo del sito. Se il sito è tuo, o lo usano in pochi, non mandarlo.</string>
+    <string name="diy_send_public">Una segnalazione su GitHub è pubblica: chiunque può leggerla, con accanto il tuo nome di GitHub.</string>
+    <string name="diy_send_save">Salva come file</string>
+    <string name="diy_send_saved">Salvato. Puoi allegare il file a una segnalazione su GitHub.</string>
+    <string name="diy_send_not_saved">Non sono riuscito a salvare il file. Prova un\'altra cartella.</string>
+    <string name="diy_send_issue">Apri una segnalazione su GitHub con questo testo</string>
+    <string name="diy_send_long">Questo testo è troppo lungo per un link. Prima salvalo come file, poi apri la segnalazione e allega lì il file.</string>
+    <string name="diy_send_issue_long">Apri una segnalazione su GitHub</string>
+    <string name="diy_send_none">Trackhop non è riuscito a fare un testo sicuramente senza niente di tuo, quindi non c\'è niente da mandare.</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.xlollx.songport.diy
 
 import com.xlollx.songport.data.AtomicFiles
+import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.KeyValues
 import com.xlollx.songport.plugins.StrictJson
@@ -169,6 +170,12 @@ class DiyServices(
         pace(id(number)).mended()
     }
 
+    /** Whether the user can still be asked about [number], once a sync of it worked: one answer, whatever it is, and never again ([answered]). */
+    fun askable(number: Int, data: StoreData): Boolean = recipe(number) != null && !received(number) && state[ANSWERED + number] == null && data.jobs.filter { it.source.provider == id(number) }.map { it.id }
+        .let { jobs -> data.reports.any { it.jobId in jobs && it.error == null && !it.partial } }
+
+    fun answered(number: Int) { state[ANSWERED + number] = "1" }
+
     /** Its sign-in goes, the recipe stays. */
     fun signOut(number: Int) = transport.forget(id(number))
 
@@ -286,6 +293,7 @@ class DiyServices(
         const val MAX = 20
         private const val MAX_NUMBER = 9_999
         private const val MAX_GONE = 50
+        private const val ANSWERED = "answered "
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
         private val ID = Regex("custom\\.([1-9][0-9]{0,3})")
 

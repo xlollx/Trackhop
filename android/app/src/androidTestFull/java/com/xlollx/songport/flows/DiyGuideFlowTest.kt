@@ -1,5 +1,9 @@
 package com.xlollx.songport.flows
 
+import android.app.Activity
+import android.app.Instrumentation
+import android.content.Intent
+import android.net.Uri
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
@@ -7,8 +11,14 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.intent.Intents
+import androidx.test.espresso.intent.Intents.intended
+import androidx.test.espresso.intent.Intents.intending
+import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
+import androidx.test.espresso.intent.matcher.IntentMatchers.hasData
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.webkit.WebViewFeature
+import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
 import com.xlollx.songport.diy.AppDiy
@@ -17,13 +27,20 @@ import com.xlollx.songport.diy.DiyService
 import com.xlollx.songport.diy.DiyServices
 import com.xlollx.songport.diy.RecipeFormat
 import com.xlollx.songport.diy.SavedDiy
+import com.xlollx.songport.diy.SiteReport
+import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.platform.WebViewInfo
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.ui.DIY_SEND_TEXT_TAG
 import com.xlollx.songport.ui.DiyGuideActivity
+import com.xlollx.songport.ui.DiySendActivity
 import kotlinx.coroutines.runBlocking
+import org.hamcrest.Matchers.allOf
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -444,5 +461,87 @@ class DiyGuideFlowTest : FlowTest() {
         click(s(R.string.remove))
         waitFor("removed") { services.all().isEmpty() }
         assertEquals(emptyList<String>(), site.asked.toList())
+    }
+
+    // ------------------------------------------------------------------ how it is made, sent to Trackhop
+
+    /** One sync of the service [n] that worked. */
+    private fun synced(n: Int) = app.env.store.update { d ->
+        d.copy(jobs = d.jobs + SyncJob("diy-send", "J", PlaylistRef(DiyServices.id(n), "pl-1001", "Summer 2026"), PlaylistRef("csv", "x", "X")), reports = d.reports + SyncReport("diy-send-r", "diy-send", "J", 1, 1))
+    }
+
+    private fun shownText(): String = field(DIY_SEND_TEXT_TAG).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("")
+
+    private fun nothingOfTheirs(text: String) {
+        for (own in listOf("Musica Blu", "blu-1", "Bearer", "pl-100", "Summer", "Rainy", "Running", "Dinner", "Harbour", "Paper boats", "Tides", "Ferri")) assertFalse("\"$own\" in $text", text.contains(own, ignoreCase = true))
+    }
+
+    @Test fun whatWouldBeSentIsShownThenSavedOrPosted() {
+        val n = made()
+        openService()
+        waitText(s(R.string.diy_note))
+        assertFalse("not before a sync worked", exists(s(R.string.diy_send_question, "Musica Blu")))
+        synced(n)
+        val file = File(app.cacheDir, "ui-test-site.txt").apply { delete() }
+        Intents.init()
+        try {
+            intending(hasAction(Intent.ACTION_CREATE_DOCUMENT)).respondWith(Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(Uri.fromFile(file))))
+            intending(hasAction(Intent.ACTION_VIEW)).respondWith(Instrumentation.ActivityResult(Activity.RESULT_OK, null))
+            openService()
+            waitText(s(R.string.diy_send_question, "Musica Blu"))
+            picture("diy-send-0-card")
+            click(s(R.string.diy_send_see))
+            waitFor("the page") { resumed() is DiySendActivity }
+            waitText(s(R.string.diy_send_title))
+            picture("diy-send-1-page")
+            val report = SiteReport.of(services.get(n)!!.recipe!!, BuildConfig.VERSION_NAME)
+            assertEquals("all of it", report.text, shownText())
+            nothingOfTheirs(report.text)
+            assertTrue(exists(s(R.string.diy_send_intro, "musicablu.example")) && exists(s(R.string.diy_send_own_site)) && exists(s(R.string.diy_send_public)))
+            click(s(R.string.diy_send_save))
+            waitText(s(R.string.diy_send_saved))
+            picture("diy-send-2-saved")
+            assertEquals(report.text, file.readText())
+            click(s(R.string.diy_send_issue))
+            intended(allOf(hasAction(Intent.ACTION_VIEW), hasData(report.issueUrl!!)))
+            click(s(R.string.cancel))
+            waitFor("back in the app") { resumed() is MainActivity }
+            openService()
+            waitText(s(R.string.diy_note))
+            assertFalse("answered", exists(s(R.string.diy_send_question, "Musica Blu")))
+        } finally { Intents.release(); file.delete() }
+        assertEquals("the site was asked nothing", emptyList<String>(), site.asked.toList())
+    }
+
+    @Test fun aNoIsNotAskedAgain() {
+        synced(made())
+        openService()
+        waitText(s(R.string.diy_send_question, "Musica Blu"))
+        click(s(R.string.diy_send_no))
+        waitGone(s(R.string.diy_send_question, "Musica Blu"))
+        openService()
+        waitText(s(R.string.diy_note))
+        assertFalse(exists(s(R.string.diy_send_question, "Musica Blu")))
+    }
+
+    @Test fun howAnUnreadableSiteIsMade() {
+        needsPageStart()
+        openGuide()
+        toSignIn()
+        click(s(R.string.diy_signed_in))
+        waitText(s(R.string.diy_step_2))
+        goTo("/about")
+        waitText(s(R.string.diy_send_how), ms = 30_000)
+        picture("diy-send-3-way-in")
+        click(s(R.string.diy_send_how))
+        waitText(s(R.string.diy_send_title))
+        picture("diy-send-4-unreadable")
+        val text = shownText()
+        nothingOfTheirs(text)
+        assertTrue(text, "\"result\": \"no list, playlists\"" in text && "\"site\": \"musicablu.example\"" in text && "\"seen\"" in text)
+        // Back to the guide, where it was.
+        click(s(R.string.cancel))
+        waitText(s(R.string.diy_no_list))
+        assertFalse(recipes.exists())
     }
 }

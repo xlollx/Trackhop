@@ -7,6 +7,7 @@ import com.xlollx.songport.diy.DiyServices
 import com.xlollx.songport.diy.Finding
 import com.xlollx.songport.diy.FoundList
 import com.xlollx.songport.diy.GuideCapture
+import com.xlollx.songport.diy.GuideStep
 import com.xlollx.songport.diy.HttpRecipeTransport
 import com.xlollx.songport.diy.NotFound
 import com.xlollx.songport.diy.Recipe
@@ -16,6 +17,7 @@ import com.xlollx.songport.diy.RecipeListing
 import com.xlollx.songport.diy.RecipeRow
 import com.xlollx.songport.diy.RecipeSession
 import com.xlollx.songport.diy.RowField
+import com.xlollx.songport.diy.SiteReport
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
@@ -174,6 +176,8 @@ internal class DiyDraft(
         val record get() = this == NO_PLAYLISTS || this == NO_SONGS || this == NO_OTHER || this == NOT_YOURS || this == EMPTY
         /** The site itself may be one that cannot be read. */
         val site get() = record || this == UNREADABLE || this == NOT_AGAIN
+        /** How the site is made can be sent: it is the site that was not read, not the wrong playlist that was opened. */
+        val send get() = site && this != NOT_YOURS && this != EMPTY
     }
 
     private val signIns = file.signIns
@@ -210,7 +214,15 @@ internal class DiyDraft(
     /** The playlists that were found, when it is the songs that were not. */
     val playlistsFound: Int? get() = lists?.rowsRead
 
-    private fun wrong(t: Trouble, why: NotFound? = null) { trouble = t; reason = why; step = Step.TROUBLE }
+    /** What would be sent of a site that cannot be read: made once for each trouble, so that what is saved is what was shown. Null when no text could be made. */
+    @Synchronized fun report(version: String): SiteReport? {
+        val t = trouble?.takeIf { it.send && step == Step.TROUBLE && !over } ?: return null
+        if (made?.first != t) made = t to capture.report(version, lists?.let { pageOf(it) ?: "https://${it.host}/" }, if (lists == null) GuideStep.PLAYLISTS else GuideStep.PLAYLIST, recipe?.takeIf { t == Trouble.NOT_AGAIN })
+        return made?.second
+    }
+    private var made: Pair<Trouble, SiteReport?>? = null
+
+    private fun wrong(t: Trouble, why: NotFound? = null) { made = null; trouble = t; reason = why; step = Step.TROUBLE }
 
     @Synchronized fun begin() = next(capture.playlists(), Step.CHOOSE_PLAYLISTS, Trouble.NO_PLAYLISTS) { take(it) }
 
@@ -320,7 +332,7 @@ internal class DiyDraft(
     @Synchronized fun forget() {
         over = true
         job?.cancel()
-        capture.clear(); signIns.clear(); pasted = null; choices = emptyList(); lists = null; songs = null; rows = emptyList(); listing = null; recipe = null
+        capture.clear(); signIns.clear(); pasted = null; choices = emptyList(); lists = null; songs = null; rows = emptyList(); listing = null; recipe = null; made = null
     }
 
     companion object {

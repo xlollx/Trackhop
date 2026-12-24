@@ -144,4 +144,22 @@
         <item quantity="many">%d utworów przyszło bez tytułu lub kodu i zostało pominiętych. Nigdzie indziej żaden utwór nie zniknie bez pytania.</item>
         <item quantity="other">%d utworu przyszło bez tytułu lub kodu i zostało pominięte. Nigdzie indziej żaden utwór nie zniknie bez pytania.</item>
     </plurals>
+    <!-- "Send to Trackhop how it is made" (the do-it-yourself connector). -->
+    <string name="diy_send_question">Czy %1$s ma się stać prawdziwą usługą Trackhop? Możesz wysłać nam, jak jest zbudowana, bez niczego Twojego.</string>
+    <string name="diy_send_see">Zobacz, co zostałoby wysłane</string>
+    <string name="diy_send_no">Nie, dziękuję</string>
+    <string name="diy_send_how">Wyślij do Trackhop, jak to jest zbudowane</string>
+    <string name="diy_send_title">Co zostałoby wysłane</string>
+    <string name="diy_send_intro">Tak jest zbudowana strona %1$s, to nie jest Twoja muzyka. Nic nie zostało wysłane i Trackhop nigdy nie wysyła tego sam: przeczytaj, potem zdecyduj.</string>
+    <string name="diy_send_never">Nigdy tu nie ma: Twojego logowania, Twojej nazwy ani numeru na stronie, nazwy nadanej usłudze, Twoich playlist, Twoich utworów.</string>
+    <string name="diy_send_left_out">Pominięto też to, co może być Twoje: wartości %1$d, nazwy %2$d. W tekście to {text}, {code}, {number} lub {yours}.</string>
+    <string name="diy_send_own_site">Jest tu adres strony. Jeśli strona należy do Ciebie albo korzysta z niej niewiele osób, nie wysyłaj tego.</string>
+    <string name="diy_send_public">Zgłoszenie na GitHubie jest publiczne: każdy może je przeczytać, obok widać Twoją nazwę z GitHuba.</string>
+    <string name="diy_send_save">Zapisz jako plik</string>
+    <string name="diy_send_saved">Zapisano. Możesz dołączyć plik do zgłoszenia na GitHubie.</string>
+    <string name="diy_send_not_saved">Nie udało się zapisać pliku. Spróbuj w innym folderze.</string>
+    <string name="diy_send_issue">Otwórz zgłoszenie na GitHubie z tym tekstem</string>
+    <string name="diy_send_long">Ten tekst jest za długi na link. Najpierw zapisz go jako plik, potem otwórz zgłoszenie i dołącz tam plik.</string>
+    <string name="diy_send_issue_long">Otwórz zgłoszenie na GitHubie</string>
+    <string name="diy_send_none">Trackhop nie potrafił przygotować tekstu, w którym na pewno nie ma nic Twojego, więc nie ma czego wysłać.</string>
 </resources>

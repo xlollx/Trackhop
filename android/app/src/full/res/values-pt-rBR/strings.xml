@@ -132,4 +132,22 @@
         <item quantity="one">%d música veio sem título ou sem código e ficou de fora. Nenhuma música é removida em outro lugar sem perguntar a você.</item>
         <item quantity="other">%d músicas vieram sem título ou sem código e ficaram de fora. Nenhuma música é removida em outro lugar sem perguntar a você.</item>
     </plurals>
+    <!-- "Send to Trackhop how it is made" (the do-it-yourself connector). -->
+    <string name="diy_send_question">Quer que %1$s vire um serviço de verdade do Trackhop? Você pode nos enviar como ele é feito, sem nada seu.</string>
+    <string name="diy_send_see">Ver o que seria enviado</string>
+    <string name="diy_send_no">Não, obrigado</string>
+    <string name="diy_send_how">Enviar ao Trackhop como ele é feito</string>
+    <string name="diy_send_title">O que seria enviado</string>
+    <string name="diy_send_intro">Isto é como %1$s é feito, não a sua música. Nada foi enviado, e o Trackhop nunca envia sozinho: leia e depois decida.</string>
+    <string name="diy_send_never">Nunca aparece: seu login, seu nome ou número no site, o nome que você deu ao serviço, suas playlists, suas músicas.</string>
+    <string name="diy_send_left_out">Também ficou de fora, porque poderia ser seu: valores %1$d, nomes %2$d. No texto são {text}, {code}, {number} ou {yours}.</string>
+    <string name="diy_send_own_site">O endereço do site aparece. Se o site é seu, ou se pouca gente o usa, não envie.</string>
+    <string name="diy_send_public">Uma issue no GitHub é pública: qualquer pessoa pode ler, com o seu nome do GitHub ao lado.</string>
+    <string name="diy_send_save">Salvar como arquivo</string>
+    <string name="diy_send_saved">Salvo. Você pode anexar o arquivo a uma issue no GitHub.</string>
+    <string name="diy_send_not_saved">Não foi possível salvar o arquivo. Tente outra pasta.</string>
+    <string name="diy_send_issue">Abrir uma issue no GitHub com este texto</string>
+    <string name="diy_send_long">Este texto é longo demais para um link. Salve primeiro como arquivo, depois abra a issue e anexe o arquivo lá.</string>
+    <string name="diy_send_issue_long">Abrir uma issue no GitHub</string>
+    <string name="diy_send_none">O Trackhop não conseguiu fazer um texto que com certeza não tenha nada seu, então não há nada para enviar.</string>
 </resources>

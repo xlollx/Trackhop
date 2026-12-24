@@ -16,7 +16,7 @@ class DiyBuildsTest {
         val stores = listOf("src/main", "src/storeCommon", "src/play", "src/appgallery")
         for (dir in stores) File(dir).walk().filter { it.isFile && it.extension in setOf("kt", "xml") }.forEach { f ->
             val t = f.readText()
-            for (word in listOf("DiyGuideActivity", "DiyTransport", "diyServices =", "diy_cant_find", "diy_missing")) assertFalse("${f.path}: $word", word in t)
+            for (word in listOf("DiyGuideActivity", "DiyTransport", "diyServices =", "diy_cant_find", "diy_missing", "diy_send", "SiteReport", "DiySend")) assertFalse("${f.path}: $word", word in t)
         }
         // Its texts are in no folder a store build packs.
         for (name in texts("values").keys) for (dir in stores) File(dir, "res").walk().filter { it.name == "strings.xml" }.forEach { assertFalse("${it.path}: $name", "name=\"$name\"" in it.readText()) }

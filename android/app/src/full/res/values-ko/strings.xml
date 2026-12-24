@@ -126,4 +126,22 @@
     <plurals name="diy_not_readable">
         <item quantity="other">제목이나 코드가 없는 %d곡은 제외했어요. 다른 곳의 노래를 묻지 않고 삭제하지 않아요.</item>
     </plurals>
+    <!-- "Send to Trackhop how it is made" (the do-it-yourself connector). -->
+    <string name="diy_send_question">%1$s 서비스를 Trackhop의 정식 서비스로 만들고 싶나요? 내 정보 없이 사이트의 구조만 보낼 수 있어요.</string>
+    <string name="diy_send_see">보낼 내용 보기</string>
+    <string name="diy_send_no">아니요</string>
+    <string name="diy_send_how">사이트 구조를 Trackhop에 보내기</string>
+    <string name="diy_send_title">보낼 내용</string>
+    <string name="diy_send_intro">이것은 %1$s의 구조이고 내 음악이 아니에요. 아직 아무것도 보내지 않았고 Trackhop이 스스로 보내는 일도 없어요. 읽고 나서 결정하세요.</string>
+    <string name="diy_send_never">절대 들어가지 않는 것: 로그인, 사이트에서의 이름이나 번호, 서비스에 붙인 이름, 재생목록, 곡.</string>
+    <string name="diy_send_left_out">내 것일 수 있어서 함께 뺀 것: 값 %1$d, 이름 %2$d. 본문에는 {text}, {code}, {number}, {yours}로 적혀 있어요.</string>
+    <string name="diy_send_own_site">사이트 주소는 들어 있어요. 내 사이트이거나 몇 사람만 쓰는 사이트라면 보내지 마세요.</string>
+    <string name="diy_send_public">GitHub 이슈는 공개돼요. 누구나 읽을 수 있고 내 GitHub 이름이 함께 보여요.</string>
+    <string name="diy_send_save">파일로 저장</string>
+    <string name="diy_send_saved">저장했어요. 이 파일을 GitHub 이슈에 첨부할 수 있어요.</string>
+    <string name="diy_send_not_saved">파일을 저장하지 못했어요. 다른 폴더를 사용해 보세요.</string>
+    <string name="diy_send_issue">이 내용으로 GitHub 이슈 열기</string>
+    <string name="diy_send_long">링크로 열기에는 내용이 너무 길어요. 먼저 파일로 저장한 다음 이슈를 열고 파일을 첨부하세요.</string>
+    <string name="diy_send_issue_long">GitHub 이슈 열기</string>
+    <string name="diy_send_none">내 정보가 확실히 없는 내용을 만들지 못해서 보낼 것이 없어요.</string>
 </resources>

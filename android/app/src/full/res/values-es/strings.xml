@@ -132,4 +132,22 @@
         <item quantity="one">%d canción llegó sin título o sin código y se ha dejado fuera. No se quita ninguna canción en otro sitio sin preguntarte.</item>
         <item quantity="other">%d canciones llegaron sin título o sin código y se han dejado fuera. No se quita ninguna canción en otro sitio sin preguntarte.</item>
     </plurals>
+    <!-- "Send to Trackhop how it is made" (the do-it-yourself connector). -->
+    <string name="diy_send_question">¿Quieres que %1$s sea un servicio de verdad de Trackhop? Puedes enviarnos cómo está hecho, sin nada tuyo dentro.</string>
+    <string name="diy_send_see">Ver qué se enviaría</string>
+    <string name="diy_send_no">No, gracias</string>
+    <string name="diy_send_how">Enviar a Trackhop cómo está hecho</string>
+    <string name="diy_send_title">Qué se enviaría</string>
+    <string name="diy_send_intro">Esto es cómo está hecho %1$s, no tu música. No se ha enviado nada, y Trackhop nunca lo envía por su cuenta: léelo y luego decide.</string>
+    <string name="diy_send_never">Nunca aparece: tu sesión, tu nombre o número en el sitio, el nombre que diste al servicio, tus playlists, tus canciones.</string>
+    <string name="diy_send_left_out">También se ha dejado fuera, porque podría ser tuyo: valores %1$d, nombres %2$d. En el texto son {text}, {code}, {number} o {yours}.</string>
+    <string name="diy_send_own_site">Aparece la dirección del sitio. Si el sitio es tuyo, o lo usa poca gente, no lo envíes.</string>
+    <string name="diy_send_public">Una incidencia en GitHub es pública: cualquiera puede leerla, con tu nombre de GitHub al lado.</string>
+    <string name="diy_send_save">Guardar como archivo</string>
+    <string name="diy_send_saved">Guardado. Puedes adjuntar el archivo a una incidencia en GitHub.</string>
+    <string name="diy_send_not_saved">No se pudo guardar el archivo. Prueba otra carpeta.</string>
+    <string name="diy_send_issue">Abrir una incidencia en GitHub con este texto</string>
+    <string name="diy_send_long">Este texto es demasiado largo para un enlace. Guárdalo primero como archivo, luego abre la incidencia y adjunta allí el archivo.</string>
+    <string name="diy_send_issue_long">Abrir una incidencia en GitHub</string>
+    <string name="diy_send_none">Trackhop no ha podido hacer un texto que seguro no tenga nada tuyo, así que no hay nada que enviar.</string>
 </resources>

@@ -11,6 +11,7 @@ import com.xlollx.songport.diy.NotFound
 import com.xlollx.songport.diy.Recipe
 import com.xlollx.songport.diy.RecipeRow
 import com.xlollx.songport.diy.RowField
+import com.xlollx.songport.diy.SiteReport
 import com.xlollx.songport.server.Html.h
 
 /*
@@ -85,6 +86,7 @@ internal fun Web.diyPages(r: Web.Req, rest: List<String>): Boolean {
     quietly(r.ex) {
         val s = if (n == 0) null else services.get(n)
         when {
+            rest.size == 2 && rest[1] == "send" -> sendPage(r, services, s)
             rest.size > 1 || n > 0 && s == null -> send(r.ex, 404, errorPage(404))
             s == null -> guidePage(r)
             else -> servicePage(r, services, s)
@@ -193,6 +195,7 @@ private fun Web.troublePage(d: DiyDraft): String {
         val steps = if (t.record) "<ol>" + (1..4).joinToString("") { "<li>${h(diyText("diy_server_retry_$it"))}</li>" } + "</ol>" else ""
         sb.append("""<div class="card"><h3>${h(diyText(if (t.record) "diy_server_once_more" else "diy_server_new_file"))}</h3>$steps$how${fileForm(action, if (t.record) "" else "secondary")}</div>""")
     }
+    if (t.send) sb.append("""<p><a class="button secondary" href="$GUIDE/send">${h(diyText("diy_send_how"))}</a></p>""")
     if (t.site) sb.append("""<div class="card"><h3>${h(diyText("diy_server_other_way"))}</h3><p>${h(diyText("diy_server_other_way_text"))}</p><p><a class="button secondary" href="/connectors/csv">${h(diyText("diy_server_other_way_button"))}</a></p></div>""")
     return sb.toString()
 }
@@ -276,6 +279,7 @@ private fun Web.serviceAction(r: Web.Req, services: DiyServices, s: DiyService):
             "allow" -> services.allow(s.number)
             "again" -> services.mended(s.number)
             "signout" -> services.signOut(s.number)
+            "answered" -> services.answered(s.number)
             "cookies" -> ServerDiy.signIn(env, s.number, r.form["cookies"].orEmpty())
             "remove" -> { services.remove(s.number); return "/connectors" }
         }
@@ -304,6 +308,10 @@ private fun Web.servicePage(r: Web.Req, services: DiyServices, s: DiyService) {
     }
     val body = StringBuilder(why(r))
     body.append("""<div class="card"><div class="who">${logo(s.id, 40)}<div><span class="badge">${h(diyText("diy_made_by_you"))}</span><br>${stateHtml(s)}</div></div><p>${h(said)}</p>$ways</div>""")
+    // After its first sync that worked, once: whatever the user answers, it is not asked again.
+    if (s.state == State.READY && services.askable(s.number, env.store.data)) body.append(
+        """<div class="card" id="send"><p>${h(diyText("diy_send_question", s.name))}</p><div class="actions"><a class="button secondary" href="$back/send">${h(diyText("diy_send_see"))}</a> ${button("diy_send_no", "answered", "link")}</div></div>""",
+    )
     val recipe = s.recipe
     if (recipe != null && s.state == State.RECEIVED) body.append("""<div class="card">${asksHtml(recipe)}<p>${button("diy_allow", "allow")}</p></div>""")
     else if (recipe != null) {
@@ -316,6 +324,35 @@ private fun Web.servicePage(r: Web.Req, services: DiyServices, s: DiyService) {
     val sure = diyText("diy_remove_title", s.name) + " " + diyText("diy_server_remove_text")
     body.append("<p>${Html.postButton(back, env.text("remove"), "danger", mapOf("action" to "remove"), confirm = sure)}</p>")
     send(r.ex, 200, page(s.name, body.toString()))
+}
+
+// ---------------------------------------------------------------------------------------- what would be sent
+
+/**
+ * The whole text about a site, as it is and cannot be changed, before anything leaves: of the service [s], or of the file at hand. Then a file, or GitHub's own page with the
+ * text in it, which the user posts or not. This server sends nothing.
+ */
+private fun Web.sendPage(r: Web.Req, services: DiyServices, s: DiyService?) {
+    val back = s?.let { "/connectors/${it.id}" } ?: GUIDE
+    val draft = if (s == null) ServerDiy.draft(env) else null
+    if (if (s == null) draft?.trouble?.send != true else s.recipe == null || s.state == State.RECEIVED) return redirect(r.ex, back)
+    val report = if (s == null) draft?.report(version) else runCatching { SiteReport.of(s.recipe!!, version) }.getOrNull()
+    val title = diyText("diy_send_title")
+    val cancel = """<a class="button link" href="$back">${h(env.text("cancel"))}</a>"""
+    if (report == null) return send(r.ex, 200, page(title, """<div class="card"><p>${h(diyText("diy_send_none"))}</p><p>$cancel</p></div>"""))
+    if (r.method == "POST") {
+        // Only the text that was shown: another one since (the site taught again, another file) is shown first.
+        if (r.form["text"] != report.sha256) return redirect(r.ex, "$back/send")
+        if (s != null) services.answered(s.number)
+        return if (r.form["action"] == "opened") redirect(r.ex, "$back/send") else attachment(r, report.fileName, report.text, "text/plain")
+    }
+    val url = report.issueUrl
+    // A link of its own: a proxy before this server may refuse an answer that sends to so long an address.
+    val told = "fetch(location.pathname,{method:'POST',body:new URLSearchParams({action:'opened',text:'${report.sha256}'})})"
+    val issue = """<a class="button secondary" href="${h(url ?: report.emptyIssueUrl)}" target="_blank" rel="noopener noreferrer" onclick="${h(told)}">${h(diyText(if (url == null) "diy_send_issue_long" else "diy_send_issue"))}</a>"""
+    send(r.ex, 200, page(title, """<div class="card"><p>${h(diyText("diy_send_intro", report.site))}</p><p><b>${h(diyText("diy_send_own_site"))}</b></p><p>${h(diyText("diy_send_never"))}</p><p>${h(diyText("diy_send_left_out", report.values, report.names))}</p>
+<pre id="text">${h(report.text)}</pre><p>${h(diyText("diy_send_public"))}</p>${if (url == null) "<p>${h(diyText("diy_send_long"))}</p>" else ""}
+<div class="actions">${Html.postButton("$back/send", diyText("diy_send_save"), "", mapOf("action" to "save", "text" to report.sha256))} $issue $cancel</div></div>"""))
 }
 
 internal fun askText(w: DiyGuide.Asks.What) = "diy_ask_" + w.name.lowercase()

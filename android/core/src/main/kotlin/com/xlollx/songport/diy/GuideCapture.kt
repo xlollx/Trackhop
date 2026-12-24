@@ -10,7 +10,10 @@ package com.xlollx.songport.diy
 class GuideCapture(private val clock: () -> Long = System::currentTimeMillis, private val patience: Long = 4_000) {
     private class Waiting(val key: String, val step: GuideStep, val since: Long) { var over = false; var call: Captured? = null }
 
-    private var finder = ListFinder()
+    private var seenCalls = SeenCalls()
+    private var finder = search()
+    /** A report that cannot be made never stops the search. */
+    private fun search() = ListFinder().also { it.told = { c, b -> runCatching { seenCalls.add(c, b) } } }
     private val waiting = ArrayDeque<Waiting>()
     private val askedNow = ArrayDeque<String>()
     private val pagesNow = ArrayDeque<String>()
@@ -67,8 +70,20 @@ class GuideCapture(private val clock: () -> Long = System::currentTimeMillis, pr
     /** [DiyGuide.opened], from what was seen in the second step. */
     @Synchronized fun opened(rows: List<RecipeRow>): RecipeRow? = DiyGuide.opened(rows, pagesNow.toList(), askedNow.toList())
 
+    /**
+     * How the site is made, for the user to send: what its pages asked, with nothing of theirs ([SiteReport]). [start]: the page the user opened, where it is known. [recipe]: when
+     * the lists were found, and the site did not give them again. Null when there is nothing to say of it.
+     */
+    @Synchronized fun report(version: String, start: String?, step: GuideStep, recipe: Recipe? = null): SiteReport? = runCatching {
+        pass()
+        val host = start?.let(SiteReport::hostOf) ?: seenCalls.host() ?: return null
+        val f = if (step == GuideStep.PLAYLISTS) finder.playlists() else finder.tracks()
+        val why = if (recipe != null) "found, not given a second time" else (f as? Finding.None)?.why?.name?.lowercase()?.replace('_', ' ') ?: "found, not repeated"
+        SiteReport.failed(version, "$why, " + if (step == GuideStep.PLAYLISTS) "playlists" else "songs", host, recipe, seenCalls.all())
+    }.getOrNull()
+
     /** Everything seen goes. */
-    @Synchronized fun clear() { finder = ListFinder(); waiting.clear(); askedNow.clear(); pagesNow.clear(); seen = 0; skipped = false }
+    @Synchronized fun clear() { seenCalls = SeenCalls(); finder = search(); waiting.clear(); askedNow.clear(); pagesNow.clear(); seen = 0; skipped = false }
 
     private companion object {
         const val MOST = 200

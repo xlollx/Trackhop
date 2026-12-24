@@ -7,10 +7,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddLink
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -30,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
+import com.xlollx.songport.data.Store
 import com.xlollx.songport.diy.DiyGuide
 import com.xlollx.songport.diy.DiyService
 import com.xlollx.songport.diy.DiyService.State
@@ -114,6 +117,8 @@ internal object DiyEntries {
         val services = Providers.diy() ?: return
         val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { DiyChanges.changed() }
         var removing by rememberSaveable { mutableStateOf(false) }
+        // After its first sync that worked, once: whatever the user answers, it is not asked again.
+        var ask by remember(s) { mutableStateOf(s.state == State.READY && services.askable(s.number, Store.get(ctx).data)) }
         val visit = { launcher.launch(DiyGuideActivity.intent(ctx, DiyGuideModel.Mode.VISIT, s.number)) }
         val teach = { launcher.launch(DiyGuideActivity.intent(ctx, DiyGuideModel.Mode.TEACH, s.number)) }
         if (removing) {
@@ -140,6 +145,12 @@ internal object DiyEntries {
                         State.FAILING -> { Text(stringResource(R.string.diy_paused, s.name)); OutlinedButton(onClick = teach) { Text(stringResource(R.string.diy_teach)) } }
                         State.NEWER -> Text(stringResource(R.string.diy_newer, s.name))
                         State.DAMAGED -> Text(stringResource(R.string.diy_text_damaged, s.name))
+                    }
+                    if (ask) Column {
+                        HorizontalDivider(Modifier.padding(bottom = 12.dp))
+                        Text(stringResource(R.string.diy_send_question, s.name))
+                        TextButton(onClick = { ctx.startActivity(DiySendActivity.intent(ctx, s.number)) }) { Text(stringResource(R.string.diy_send_see)) }
+                        TextButton(onClick = { services.answered(s.number); ask = false }) { Text(stringResource(R.string.diy_send_no)) }
                     }
                 }
             },

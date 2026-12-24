@@ -9,7 +9,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class DiyGuideFlowTest : FlowTest() {
     @Test fun theGuideIsNotInThisBuild() {
-        for (name in listOf("ui.DiyGuideActivity", "ui.DiyGuideModel", "diy.DiyTransport", "diy.DiyBrowser", "diy.AppDiy"))
+        for (name in listOf("ui.DiyGuideActivity", "ui.DiyGuideModel", "ui.DiySendActivity", "diy.DiyTransport", "diy.DiyBrowser", "diy.AppDiy"))
             assertTrue(name, runCatching { Class.forName("com.xlollx.songport.$name") }.exceptionOrNull() is ClassNotFoundException)
     }
 }

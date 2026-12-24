@@ -132,4 +132,22 @@
         <item quantity="one">%d titre est arrivé sans nom ou sans code et a été laissé de côté. Aucun titre n\'est retiré ailleurs sans te demander.</item>
         <item quantity="other">%d titres sont arrivés sans nom ou sans code et ont été laissés de côté. Aucun titre n\'est retiré ailleurs sans te demander.</item>
     </plurals>
+    <!-- "Send to Trackhop how it is made" (the do-it-yourself connector). -->
+    <string name="diy_send_question">Veux-tu que %1$s devienne un vrai service de Trackhop ? Tu peux nous envoyer comment il est fait, sans rien de toi dedans.</string>
+    <string name="diy_send_see">Voir ce qui serait envoyé</string>
+    <string name="diy_send_no">Non, merci</string>
+    <string name="diy_send_how">Envoyer à Trackhop comment c\'est fait</string>
+    <string name="diy_send_title">Ce qui serait envoyé</string>
+    <string name="diy_send_intro">Voici comment est fait %1$s, pas ta musique. Rien n\'a été envoyé, et Trackhop ne l\'envoie jamais tout seul : lis-le, puis décide.</string>
+    <string name="diy_send_never">Jamais dedans : ta connexion, ton nom ou ton numéro sur le site, le nom que tu as donné au service, tes playlists, tes titres.</string>
+    <string name="diy_send_left_out">Laissés de côté aussi, car ils pourraient être à toi : valeurs %1$d, noms %2$d. Dans le texte, ce sont {text}, {code}, {number} ou {yours}.</string>
+    <string name="diy_send_own_site">L\'adresse du site est dedans. Si le site est à toi, ou si peu de gens l\'utilisent, ne l\'envoie pas.</string>
+    <string name="diy_send_public">Un ticket sur GitHub est public : tout le monde peut le lire, avec ton nom GitHub à côté.</string>
+    <string name="diy_send_save">Enregistrer dans un fichier</string>
+    <string name="diy_send_saved">Enregistré. Tu peux joindre le fichier à un ticket sur GitHub.</string>
+    <string name="diy_send_not_saved">Impossible d\'enregistrer le fichier. Essaie un autre dossier.</string>
+    <string name="diy_send_issue">Ouvrir un ticket GitHub avec ce texte</string>
+    <string name="diy_send_long">Ce texte est trop long pour un lien. Enregistre-le d\'abord dans un fichier, puis ouvre le ticket et joins-y le fichier.</string>
+    <string name="diy_send_issue_long">Ouvrir un ticket GitHub</string>
+    <string name="diy_send_none">Trackhop n\'a pas pu faire un texte dont il soit sûr qu\'il ne contient rien de toi : il n\'y a donc rien à envoyer.</string>
 </resources>

@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.diy.AppDiy
 import com.xlollx.songport.diy.DiyBrowser
 import com.xlollx.songport.diy.DiyGuide
@@ -23,6 +24,7 @@ import com.xlollx.songport.diy.RecipeFormat
 import com.xlollx.songport.diy.RecipeListing
 import com.xlollx.songport.diy.RecipeRow
 import com.xlollx.songport.diy.RowField
+import com.xlollx.songport.diy.SiteReport
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -91,6 +93,12 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
     var name by mutableStateOf(saved.get<String>(NAME).orEmpty()); private set
     /** Set when the guide is over: the id of the service it made or mended. */
     var done by mutableStateOf<String?>(null); private set
+
+    /** What would be sent of a site that cannot be read, while the user reads it; [Sending.report] null when no text could be made. */
+    class Sending(val report: SiteReport?)
+    var sending by mutableStateOf<Sending?>(null); private set
+    /** The recipe of the last reading, for the report on a site that did not answer it. */
+    private var tried: Recipe? = null
 
     private val capture = GuideCapture()
     /** The one thread that reads what the page sent: an answer can be long. */
@@ -276,6 +284,15 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
         if (!watching) backToSite() else { moved(); reload++ }
     }
 
+    /** "Send to Trackhop how it is made": the text is made once, here, and shown. Nothing leaves by itself. */
+    fun send() {
+        val s = if (phase == Phase.PLAYLISTS || trouble == Trouble.NO_PLAYLISTS) GuideStep.PLAYLISTS else GuideStep.PLAYLIST
+        val r = tried?.takeIf { trouble == Trouble.NOT_AGAIN }
+        viewModelScope.launch { sending = Sending(withContext(reading) { capture.report(BuildConfig.VERSION_NAME, start, s, r) }) }
+    }
+
+    fun notSending() { sending = null }
+
     fun signInAgain() { watch(null); phase = Phase.SIGN_IN; reload++ }
 
     // ------------------------------------------------------------------ the playlist read again from its start
@@ -289,6 +306,7 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
         trying?.cancel()
         trying = viewModelScope.launch {
             val r = DiyGuide.recipe(name.takeIf(RecipeFormat::isName) ?: "Service", listsPage, l, t, desktop)
+            tried = r
             if (r == null) { trouble = Trouble.UNREADABLE; return@launch }
             try {
                 services.startTrial()
@@ -359,7 +377,7 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
     private fun forget() {
         step = null
         still?.cancel(); looking?.cancel()
-        recipe = null; listing = null; rows = emptyList(); choices = emptyList(); found = null; lists = null; songs = null
+        recipe = null; tried = null; sending = null; listing = null; rows = emptyList(); choices = emptyList(); found = null; lists = null; songs = null
         runCatching { reader.execute { capture.clear() } }
     }
 

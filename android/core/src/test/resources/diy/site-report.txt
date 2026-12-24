@@ -1,0 +1,78 @@
+{
+  "report": "how a site is made",
+  "format": 1,
+  "trackhop": "2.5.0",
+  "result": "read",
+  "site": "musicablu.example",
+  "hosts": [
+    "api.musicablu.example",
+    "www.musicablu.example"
+  ],
+  "start": "/library",
+  "desktop": true,
+  "signIn": {
+    "cookies": true,
+    "headers": [
+      "authorization",
+      "x-csrf-token"
+    ]
+  },
+  "playlists": {
+    "method": "GET",
+    "host": "api.musicablu.example",
+    "path": "/v2/playlists",
+    "query": {
+      "user": "{yours}",
+      "limit": 50,
+      "offset": "{offset}"
+    },
+    "list": "$.items",
+    "fields": {
+      "id": "id",
+      "name": "title",
+      "count": "trackCount"
+    },
+    "paging": {
+      "kind": "offset",
+      "size": 50,
+      "total": "$.total"
+    }
+  },
+  "songs": {
+    "method": "POST",
+    "host": "api.musicablu.example",
+    "path": "/graphql",
+    "json": {
+      "operationName": "PlaylistTracks",
+      "variables": {
+        "id": "{playlist.id}",
+        "after": "{cursor}"
+      },
+      "extensions": {
+        "persistedQuery": {
+          "sha#Hash": "{code}"
+        }
+      }
+    },
+    "list": "$.data.playlist.tracks.edges",
+    "fields": {
+      "id": "node.id",
+      "title": "node.title",
+      "artists": "node.artists[*].name",
+      "album": "node.album.title",
+      "durationMs": "node.duration",
+      "isrc": "node.isrc",
+      "entry": "cursor"
+    },
+    "paging": {
+      "kind": "cursor",
+      "next": "$.data.playlist.tracks.pageInfo.endCursor",
+      "more": "$.data.playlist.tracks.pageInfo.hasNextPage",
+      "total": "$.data.playlist.tracks.totalCount"
+    }
+  },
+  "leftOut": {
+    "values": 2,
+    "names": 0
+  }
+}

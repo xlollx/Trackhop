@@ -27,6 +27,12 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|navigation"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Songport" />
+        <!-- "See what would be sent": how such a site is made, for the user to read, save or post. -->
+        <activity
+            android:name=".ui.DiySendActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|navigation"
+            android:theme="@style/Theme.Songport" />
         <!-- The :bridge module's setlist.fm screen is for the store builds, through the separate
              plugin app (where it is exported): this build has its own, above, and never exports it. -->
         <activity

@@ -14,11 +14,9 @@ import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,7 +78,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.xlollx.songport.R
-import com.xlollx.songport.data.Store
 import com.xlollx.songport.diy.AppDiy
 import com.xlollx.songport.diy.DiyBrowser
 import com.xlollx.songport.diy.DiyGuide
@@ -119,16 +116,7 @@ class DiyGuideActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (com.xlollx.songport.providers.Providers.diy() == null || model.mode != Mode.NEW && model.service?.recipe == null) { finish(); return }
-        setContent {
-            val s = remember { Store.get(this).data.settings }
-            val mode = ThemeMode.of(s.themeMode)
-            val dark = when (mode) { ThemeMode.DARK -> true; ThemeMode.LIGHT -> false; else -> isSystemInDarkTheme() }
-            LaunchedEffect(dark) {
-                val bars = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
-                bars.isAppearanceLightStatusBars = !dark; bars.isAppearanceLightNavigationBars = !dark
-            }
-            AppTheme(mode = mode, style = s.themeStyle, wallpaperAccents = s.wallpaperAccents, texture = s.themeTexture, fillCards = s.themeFillCards) { Guide() }
-        }
+        diyContent { Guide() }
     }
 
     @Composable
@@ -141,6 +129,7 @@ class DiyGuideActivity : ComponentActivity() {
         BackHandler {
             val w = popups.lastOrNull() ?: web
             when {
+                m.sending != null -> m.notSending()
                 popups.isNotEmpty() -> if (w!!.canGoBack()) w.goBack() else closePopup(w)
                 m.phase.onSite && w?.canGoBack() == true -> w.goBack()
                 m.phase == Phase.NAME -> m.backToSongs()
@@ -166,6 +155,7 @@ class DiyGuideActivity : ComponentActivity() {
                         }
                     }
                 }
+                m.sending?.let { Surface(Modifier.fillMaxSize()) { DiySendPage(it.report, onClose = m::notSending) } }
             }
         }
         if (leaving) FitDialog(
@@ -283,10 +273,10 @@ class DiyGuideActivity : ComponentActivity() {
         }
         val site: @Composable () -> Unit = { OutlinedButton(onClick = { m.backToSite(GuideStep.PLAYLIST) }) { Text(stringResource(R.string.diy_back_to_site)) } }
         when (t) {
-            Trouble.NO_PLAYLISTS -> Button(onClick = { m.backToSite(GuideStep.PLAYLISTS) }) { Text(stringResource(R.string.diy_back_to_site)) }
+            Trouble.NO_PLAYLISTS -> { Button(onClick = { m.backToSite(GuideStep.PLAYLISTS) }) { Text(stringResource(R.string.diy_back_to_site)) }; Send() }
             Trouble.SIGN_IN -> Button(onClick = m::signInAgain) { Text(stringResource(R.string.diy_sign_in_now)) }
             Trouble.CONNECTION, Trouble.PAUSED -> { Button(onClick = m::read) { Text(stringResource(R.string.diy_try_again)) }; site() }
-            Trouble.UNREADABLE, Trouble.NOT_AGAIN -> { Button(onClick = m::read) { Text(stringResource(R.string.diy_try_again)) }; Desktop(); site() }
+            Trouble.UNREADABLE, Trouble.NOT_AGAIN -> { Button(onClick = m::read) { Text(stringResource(R.string.diy_try_again)) }; Desktop(); site(); Send() }
             else -> site()
         }
     }
@@ -296,6 +286,10 @@ class DiyGuideActivity : ComponentActivity() {
 
     @Composable
     private fun Desktop() { if (!model.desktop) OutlinedButton(onClick = model::useDesktop) { Text(stringResource(R.string.diy_use_desktop)) } }
+
+    /** Where the guide cannot read the site: how its pages are made can be sent, as the user sees it first. */
+    @Composable
+    private fun Send() = OutlinedButton(onClick = model::send) { Text(stringResource(R.string.diy_send_how)) }
 
     @Composable
     private fun ColumnScope.SongsPage() {
@@ -433,6 +427,7 @@ class DiyGuideActivity : ComponentActivity() {
                     Button(onClick = { m.backToSite(if (playlists) GuideStep.PLAYLISTS else GuideStep.PLAYLIST) }) { Text(stringResource(R.string.diy_try_scrolling)) }
                     Desktop()
                     if (playlists) Skip()
+                    Send()
                 }
             }
             else -> { Quiet(stringResource(R.string.diy_looking)); LinearProgressIndicator(Modifier.fillMaxWidth()) }
@@ -444,7 +439,7 @@ class DiyGuideActivity : ComponentActivity() {
     @Composable
     private fun Site(modifier: Modifier) {
         val m = model
-        val shown = m.phase.onSite
+        val shown = m.phase.onSite && m.sending == null
         AndroidView(factory = { ctx -> FrameLayout(ctx).also { frame = it; openSite(it) } }, modifier = modifier, update = { it.visibility = if (shown) View.VISIBLE else View.INVISIBLE })
         LaunchedEffect(m.reload, m.phase == Phase.SIGN_IN) { again() }
     }

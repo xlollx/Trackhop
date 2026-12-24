@@ -132,4 +132,22 @@
         <item quantity="one">%d şarkı başlıksız ya da kodsuz geldi ve dışarıda bırakıldı. Başka yerde size sorulmadan hiçbir şarkı kaldırılmaz.</item>
         <item quantity="other">%d şarkı başlıksız ya da kodsuz geldi ve dışarıda bırakıldı. Başka yerde size sorulmadan hiçbir şarkı kaldırılmaz.</item>
     </plurals>
+    <!-- "Send to Trackhop how it is made" (the do-it-yourself connector). -->
+    <string name="diy_send_question">%1$s gerçek bir Trackhop hizmeti olsun ister misiniz? Bize nasıl yapıldığını, size ait hiçbir şey olmadan gönderebilirsiniz.</string>
+    <string name="diy_send_see">Ne gönderileceğini gör</string>
+    <string name="diy_send_no">Hayır, teşekkürler</string>
+    <string name="diy_send_how">Nasıl yapıldığını Trackhop\'a gönder</string>
+    <string name="diy_send_title">Ne gönderilecek</string>
+    <string name="diy_send_intro">Bu, %1$s sitesinin nasıl yapıldığıdır, sizin müziğiniz değil. Hiçbir şey gönderilmedi ve Trackhop bunu asla kendiliğinden göndermez: okuyun, sonra karar verin.</string>
+    <string name="diy_send_never">Burada asla bulunmaz: oturumunuz, sitedeki adınız ya da numaranız, hizmete verdiğiniz ad, çalma listeleriniz, şarkılarınız.</string>
+    <string name="diy_send_left_out">Size ait olabileceği için bunlar da çıkarıldı: değerler %1$d, adlar %2$d. Metinde {text}, {code}, {number} ya da {yours} olarak geçer.</string>
+    <string name="diy_send_own_site">Sitenin adresi metinde var. Site sizinse ya da onu az kişi kullanıyorsa göndermeyin.</string>
+    <string name="diy_send_public">GitHub\'daki bir kayıt herkese açıktır: herkes okuyabilir, yanında GitHub adınız görünür.</string>
+    <string name="diy_send_save">Dosya olarak kaydet</string>
+    <string name="diy_send_saved">Kaydedildi. Dosyayı GitHub\'daki bir kayda ekleyebilirsiniz.</string>
+    <string name="diy_send_not_saved">Dosya kaydedilemedi. Başka bir klasör deneyin.</string>
+    <string name="diy_send_issue">Bu metinle bir GitHub kaydı aç</string>
+    <string name="diy_send_long">Bu metin bir bağlantı için çok uzun. Önce dosya olarak kaydedin, sonra kaydı açıp dosyayı oraya ekleyin.</string>
+    <string name="diy_send_issue_long">GitHub kaydı aç</string>
+    <string name="diy_send_none">Trackhop, içinde size ait hiçbir şey olmadığı kesin bir metin hazırlayamadı; bu yüzden gönderilecek bir şey yok.</string>
 </resources>

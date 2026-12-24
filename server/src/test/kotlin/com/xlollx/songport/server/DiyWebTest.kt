@@ -10,6 +10,9 @@ import com.xlollx.songport.diy.RecipeAnswer
 import com.xlollx.songport.diy.RecipeCall
 import com.xlollx.songport.diy.RecipeSession
 import com.xlollx.songport.diy.RecipeTransport
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -300,6 +303,80 @@ class DiyWebTest {
             post(guide, "action" to "over"); none()
         }
         assertNull(env.tokens.get(DiyServices.TRIAL))
+    }
+
+    /** The text on a page, as it is read. */
+    private fun shown(page: String) = page.substringAfter("<pre id=\"text\">").substringBefore("</pre>").replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+    private fun form(path: String, body: String) = send(request(path).header("Content-Type", "application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString(body)))
+
+    /** Nothing of the user's, of the file or of the sign-in. */
+    private fun nothingOfTheirs(text: String) {
+        val own = site.playlists.flatMap { p -> listOf(p.id, p.name) + p.songs.flatMap { listOf(it.id, it.title, it.artist, it.album) } } + listOf("Musica Blu", "u-4711", "4711", "good-one", "key-4711", "Bearer", "older", "expired", "other-secret", "elsewhere")
+        for (w in own) assertFalse("\"$w\" in $text", text.contains(w, ignoreCase = true))
+    }
+
+    /** Asked once, after the first sync that worked; the whole text is shown before anything; a no is a no. */
+    @Test fun howItIsMadeIsShownThenSavedOrPosted() {
+        add()
+        val page = "/connectors/custom.1"
+        assertFalse("not before a sync worked", "become a real Trackhop service" in get(page))
+        env.store.update { d ->
+            d.copy(jobs = listOf(SyncJob("j1", "J", PlaylistRef("custom.1", "pl-7a31f0", "Summer walk"), PlaylistRef("csv", "x", "X"))), reports = listOf(SyncReport("r1", "j1", "J", 1, 1)))
+        }
+        val before = site.calls.size
+        has(get(page), "Would you like Musica Blu to become a real Trackhop service?", "href=\"$page/send\"", "No, thanks")
+        val sent = get("$page/send")
+        has(sent, "What would be sent", "Nothing has been sent", "If the site is your own", "Save as a file", "Open a GitHub issue with this text", "https://github.com/xlollx/Trackhop/issues/new?template=site_report.yml")
+        val text = shown(sent)
+        nothingOfTheirs(text)
+        assertEquals("musicablu.example", Json.parseToJsonElement(text).s("site"))
+        has(text, "\"path\": \"/v2/users/{yours}/playlists\"", "\"path\": \"/v2/playlists/{playlist.id}/tracks\"", "\"title\": \"title\"")
+        // The link has that text, whole.
+        val link = Regex("href=\"(https://github.com/xlollx/Trackhop/issues/new[^\"]*)\"").find(sent)!!.groupValues[1].replace("&amp;", "&")
+        assertEquals(text, java.net.URLDecoder.decode(link.substringAfter("&report="), "UTF-8"))
+        // So does the file. Another text than the one shown is not given.
+        val sha = Regex("name=\"text\" value=\"([0-9a-f]{64})\"").find(sent)!!.groupValues[1]
+        assertEquals("$page/send", post("$page/send", "action" to "save", "text" to "0".repeat(64)))
+        has(get(page), "No, thanks")
+        val file = form("$page/send", "action=save&text=$sha")
+        assertEquals(text, file.body())
+        assertTrue("trackhop-musicablu.example.txt" in file.headers().firstValue("Content-Disposition").get())
+        assertFalse("answered", "No, thanks" in get(page))
+        assertEquals("the site was asked nothing", before, site.calls.size)
+        nothingTold()
+    }
+
+    @Test fun aNoIsNotAskedAgain() {
+        add()
+        env.store.update { d -> d.copy(jobs = listOf(SyncJob("j1", "J", PlaylistRef("custom.1", "pl-7a31f0", "S"), PlaylistRef("csv", "x", "X"))), reports = listOf(SyncReport("r1", "j1", "J", 1, 1))) }
+        has(get("/connectors/custom.1"), "No, thanks")
+        post("/connectors/custom.1", "action" to "answered")
+        assertFalse("become a real" in get("/connectors/custom.1"))
+        ServerDiy.forget(); ServerDiy.testServices = { services() }
+        assertFalse("nor after a restart", "become a real" in get("/connectors/custom.1"))
+    }
+
+    /** A file nothing was found in: what its site asked, as shapes, and only from the troubles that are the site's. */
+    @Test fun howAnUnreadableSiteIsMade() {
+        assertEquals("nothing at hand", guide, send(request("$guide/send").GET()).to())
+        upload(har(entries().take(3)))
+        has(read(), "Send to Trackhop how it is made", "href=\"$guide/send\"")
+        upload(har(entries().take(5)))
+        has(read(), "I did not recognise the songs of a playlist", "href=\"$guide/send\"")
+        val sent = get("$guide/send")
+        val text = shown(sent)
+        nothingOfTheirs(text)
+        val o = Json.parseToJsonElement(text)
+        assertEquals("musicablu.example", o.s("site"))
+        has(text, "\"path\": \"/v2/users/{code}/playlists\"", "\"trackCount\": \"number\"", "\"callsToOtherSites\": 2")
+        assertTrue(o.s("result")!!.endsWith("songs"))
+        val sha = Regex("name=\"text\" value=\"([0-9a-f]{64})\"").find(sent)!!.groupValues[1]
+        assertEquals(text, form("$guide/send", "action=save&text=$sha").body())
+        assertTrue(site.calls.isEmpty())
+        // The playlist of somebody else is not the site's fault.
+        upload(har()); read()
+        assertEquals("nor is a site that was read", guide, send(request("$guide/send").GET()).to())
+        nothingTold()
     }
 
     @Test fun filesThatAreNoHelp() {

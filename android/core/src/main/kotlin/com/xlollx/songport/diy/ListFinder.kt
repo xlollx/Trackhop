@@ -115,13 +115,16 @@ class ListFinder {
     private var tooBig = 0
     private var locked = 0
     private var codeless = 0
+    /** Told each call with what could be read of its answer, for the report on a site that could not be read ([SeenCalls]). */
+    internal var told: ((Captured, List<PageData.Block>) -> Unit)? = null
 
     /** A call the page made, in the order they left. Cheap for what is no list; an answer is not kept. */
     fun add(step: GuideStep, call: Captured) {
         added++
-        if (call.status !in 200..299 || call.method.uppercase().let { it != "GET" && it != "POST" }) return
-        if (call.answer == null || call.answer.length > RecipeLimits.ANSWER_BYTES) { if (call.answer != null) tooBig++ else if (PageData.isPacked(call)) packed++; return }
+        if (call.status !in 200..299 || call.method.uppercase().let { it != "GET" && it != "POST" }) { told?.invoke(call, emptyList()); return }
+        if (call.answer == null || call.answer.length > RecipeLimits.ANSWER_BYTES) { told?.invoke(call, emptyList()); if (call.answer != null) tooBig++ else if (PageData.isPacked(call)) packed++; return }
         val blocks = PageData.of(call)
+        told?.invoke(call, blocks)
         val asked = Asked(call)
         if (blocks.isEmpty()) {
             // A long answer nobody else can read, to a signed or packed question.

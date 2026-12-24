@@ -144,4 +144,22 @@
         <item quantity="many">%d песен пришли без названия или кода и пропущены. Нигде ни одна песня не удаляется без вашего согласия.</item>
         <item quantity="other">%d песни пришло без названия или кода и пропущено. Нигде ни одна песня не удаляется без вашего согласия.</item>
     </plurals>
+    <!-- "Send to Trackhop how it is made" (the do-it-yourself connector). -->
+    <string name="diy_send_question">Хотите, чтобы сервис %1$s появился в Trackhop по-настоящему? Можно отправить нам, как он устроен, без ваших данных.</string>
+    <string name="diy_send_see">Посмотреть, что будет отправлено</string>
+    <string name="diy_send_no">Нет, спасибо</string>
+    <string name="diy_send_how">Отправить в Trackhop, как это устроено</string>
+    <string name="diy_send_title">Что будет отправлено</string>
+    <string name="diy_send_intro">Здесь описано, как устроен %1$s, а не ваша музыка. Ничего не отправлено, и сам Trackhop этого никогда не отправляет: прочитайте, потом решайте.</string>
+    <string name="diy_send_never">Здесь никогда нет: вашего входа, вашего имени или номера на сайте, названия, которое вы дали сервису, ваших плейлистов и песен.</string>
+    <string name="diy_send_left_out">Также не вошло то, что может быть вашим: значений %1$d, названий %2$d. В тексте это {text}, {code}, {number} или {yours}.</string>
+    <string name="diy_send_own_site">Адрес сайта здесь есть. Если сайт ваш или им пользуются немногие, не отправляйте.</string>
+    <string name="diy_send_public">Issue на GitHub открыта для всех: её может прочитать любой, рядом будет ваше имя на GitHub.</string>
+    <string name="diy_send_save">Сохранить как файл</string>
+    <string name="diy_send_saved">Сохранено. Файл можно приложить к issue на GitHub.</string>
+    <string name="diy_send_not_saved">Не удалось сохранить файл. Попробуйте другую папку.</string>
+    <string name="diy_send_issue">Открыть issue на GitHub с этим текстом</string>
+    <string name="diy_send_long">Этот текст слишком длинный для ссылки. Сначала сохраните его как файл, затем откройте issue и приложите файл там.</string>
+    <string name="diy_send_issue_long">Открыть issue на GitHub</string>
+    <string name="diy_send_none">Trackhop не смог составить текст, в котором точно нет ничего вашего, поэтому отправлять нечего.</string>
 </resources>

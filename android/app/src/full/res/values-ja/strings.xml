@@ -126,4 +126,22 @@
     <plurals name="diy_not_readable">
         <item quantity="other">タイトルまたはコードのない %d 曲を除きました。確認なしにほかの場所から曲を削除することはありません。</item>
     </plurals>
+    <!-- "Send to Trackhop how it is made" (the do-it-yourself connector). -->
+    <string name="diy_send_question">%1$s を Trackhop の正式なサービスにしたいですか？あなたの情報を含めずに、サイトの仕組みを送ることができます。</string>
+    <string name="diy_send_see">送られる内容を見る</string>
+    <string name="diy_send_no">いいえ</string>
+    <string name="diy_send_how">サイトの仕組みを Trackhop に送る</string>
+    <string name="diy_send_title">送られる内容</string>
+    <string name="diy_send_intro">これは %1$s の仕組みで、あなたの音楽ではありません。まだ何も送っていません。Trackhop が勝手に送ることもありません。読んでから決めてください。</string>
+    <string name="diy_send_never">決して含まれないもの：ログイン情報、サイトでの名前や番号、サービスに付けた名前、プレイリスト、曲。</string>
+    <string name="diy_send_left_out">あなたのものかもしれないため除いたもの：値 %1$d、名前 %2$d。本文では {text}、{code}、{number}、{yours} と書かれています。</string>
+    <string name="diy_send_own_site">サイトのアドレスは含まれます。自分のサイトや、少人数しか使わないサイトなら送らないでください。</string>
+    <string name="diy_send_public">GitHub の Issue は公開されます。誰でも読むことができ、あなたの GitHub 名も表示されます。</string>
+    <string name="diy_send_save">ファイルとして保存</string>
+    <string name="diy_send_saved">保存しました。このファイルは GitHub の Issue に添付できます。</string>
+    <string name="diy_send_not_saved">ファイルを保存できませんでした。別のフォルダを試してください。</string>
+    <string name="diy_send_issue">この内容で GitHub の Issue を開く</string>
+    <string name="diy_send_long">この内容はリンクにするには長すぎます。先にファイルとして保存し、Issue を開いてそのファイルを添付してください。</string>
+    <string name="diy_send_issue_long">GitHub の Issue を開く</string>
+    <string name="diy_send_none">あなたの情報が確実に含まれない内容を作れなかったため、送るものはありません。</string>
 </resources>
