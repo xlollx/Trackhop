@@ -25,7 +25,7 @@ it (no Java, no Docker, no administrator rights).
 | [Scoop](https://scoop.sh) | `scoop bucket add xlollx https://github.com/xlollx/scoop-bucket` then `scoop install xlollx/trackhop` |
 | [Microsoft Store](https://apps.microsoft.com/detail/9PFX74Q2XN9P) | Install *Trackhop Desktop* from the Store, or `winget install 9PFX74Q2XN9P`. Official connections only; updates come from the Store. |
 | [Chocolatey](https://community.chocolatey.org/packages/trackhop) | `choco install trackhop` |
-| winget (community) | On its way ([status](desktop#install)). |
+| winget | `winget install xlollx.Trackhop` |
 
 Windows may say "Windows protected your PC" the first time: the installer is not signed with a paid
 certificate. Choose *More info*, then *Run anyway*.

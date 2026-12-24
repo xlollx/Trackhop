@@ -332,8 +332,8 @@ of [Update by hand](#update-by-hand) work everywhere. Names of menus change betw
 ### Stay on a version
 
 `latest` moves with every release. To choose when, pin the version you run (it is in Settings › Updates
-and in the page's footer): `image: ghcr.io/xlollx/trackhop:2.4.5` in the Compose file, or the same tag in
-`docker run`. A version tag never changes, so nothing, an updater included, replaces it: the notice in
+and in the page's footer): `image: ghcr.io/xlollx/trackhop:X.Y.Z` in the Compose file, with your version in place of X.Y.Z, or the
+same tag in `docker run`. A version tag never changes, so nothing, an updater included, replaces it: the notice in
 Settings › Updates still says when a newer one is out, and you change the number when you choose, then
 `docker compose pull && docker compose up -d`.
 
@@ -766,8 +766,8 @@ The same image, installed from the app store of your server's system:
 - **Umbrel**: *App Store › ⋯ › Community App Stores*, add `https://github.com/xlollx/umbrel-apps`,
   then *Trackhop* in the *Trackhop App Store*. It opens on port 8642, behind Umbrel's own sign-in.
 - **Unraid**: *Apps* (Community Applications), search **Trackhop**. The template keeps the data in
-  `/mnt/user/appdata/trackhop` with `PUID` 99 and `PGID` 100, like Unraid's other apps. The listing
-  is new: if it isn't there yet, use *Docker › Add Container* ([how](playlist-sync-nas#per-system)).
+  `/mnt/user/appdata/trackhop` with `PUID` 99 and `PGID` 100, like Unraid's other apps. By
+  hand it is *Docker › Add Container* ([how](playlist-sync-nas#per-system)).
 - **CapRover**: *Apps › One-Click Apps/Databases*, search **Trackhop**: choose an app name and a
   password (at least 8 characters). Turn on HTTPS for the app before signing in.
 - **Dokploy**: in a project, *Create Service › Template*, search **Trackhop**, then *Create* and

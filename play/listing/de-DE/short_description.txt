@@ -1,1 +1,1 @@
-Playlist-Sync und Übertragung: Spotify, Apple Music, YouTube Music, TIDAL
+Playlist-Sync: Spotify, YouTube Music, TIDAL, dein Server, mit deinen Schlüsseln

@@ -1,11 +1,21 @@
-Synchronise et transfère tes playlists entre services de musique. Passe tes playlists de Spotify à YouTube Music, ou d'Apple Music à Spotify et inversement, puis garde-les identiques, sans les refaire à la main.
+Synchronise et transfère tes playlists entre les services de musique et ton propre serveur musical. Passe-les de l'un à l'autre, puis garde-les identiques, sans les refaire à la main.
+
+AVANT D'INSTALLER
+Cette version utilise l'API officielle de chaque service. Pour les services de streaming, tu crées d'abord une clé de développeur à ton nom : l'app te guide pas à pas, mais il faut un peu de patience.
+- Spotify : clé gratuite, mais Spotify ne la donne qu'aux comptes Premium
+- YouTube Music : clé gratuite ; Google autorise 100 recherches de titres par jour, une grande playlist prend donc plusieurs jours
+- TIDAL : clé gratuite
+- Apple Music : seulement avec un compte développeur Apple payant
+- Navidrome/Subsonic, Jellyfin, Plex et fichiers de playlists : aucune clé, prêts tout de suite
+
+CE QUE FAIT L'APP
 
 - Choisis une playlist source et une playlist cible, ou laisse l'app la créer avec le même nom
 - Synchronise quand tu veux, ou planifie : toutes les heures, toutes les 6 heures, chaque jour, ou chaque semaine le jour de ton choix
 - Ajouts seulement, retraits aussi, ou dans les deux sens entre deux playlists ; l'ordre de la source est gardé quand le service le permet
 - Titres likés, albums enregistrés, artistes suivis et podcasts comme source
 - Plusieurs comptes sur le même service, chacun avec sa propre connexion
-- Colle le lien d'une playlist publique, ou partage-la depuis une autre app, et synchronise-la dans ta bibliothèque
+- Colle le lien d'une playlist publique, ou partage-la depuis une autre app, et synchronise-la dans ta bibliothèque (depuis un service que tu as connecté)
 - Aperçu avant chaque sync : vois ce qui sera ajouté ou retiré, puis confirme
 - Les titres introuvables, c'est toi qui les règles : cherche sur le service cible, choisis le bon, l'app s'en souvient
 - Générateur de playlists : décris une playlist, ta propre IA (OpenAI, Anthropic, Google Gemini, tout serveur compatible, ou l'IA sur le téléphone quand il le permet) propose les titres et l'app vérifie qu'ils existent avant de créer quoi que ce soit ; prolonge une playlist existante de la même façon
@@ -14,10 +24,10 @@ Synchronise et transfère tes playlists entre services de musique. Passe tes pla
 - Cartes de sync à tes couleurs et à ton style, widgets et raccourcis sur l'écran d'accueil
 - Test de connexion pour chaque compte, et un bilan de chaque sync
 
-Fonctionne avec Spotify, Apple Music, YouTube Music, TIDAL, tes serveurs Navidrome/Subsonic, Jellyfin et Plex, Last.fm et ListenBrainz, et les fichiers. Certains connecteurs sont marqués aperçu dans l'app : ils fonctionnent, mais ont été moins utilisés que les autres.
+Fonctionne aussi avec ListenBrainz, et avec Last.fm si tu as Last.fm Pro. Certains connecteurs sont marqués aperçu dans l'app : ils fonctionnent, mais ont été moins utilisés que les autres.
 
-Gratuite, sans abonnement, sans achats intégrés, sans publicité.
-Aucun compte à créer et aucun serveur à nous : tout reste sur ton téléphone, les jetons d'accès sont chiffrés avec l'Android Keystore et ne passent par personne d'autre. Tu te connectes sur la page de chaque service ; pour Spotify, YouTube Music et TIDAL, tu crées une clé gratuite à ton nom en deux minutes environ, et l'app te guide.
+L'app est gratuite : aucun abonnement chez nous, aucun achat intégré, aucune publicité.
+Aucun compte à créer et aucun serveur à nous : tout reste sur ton téléphone, les jetons d'accès sont chiffrés avec l'Android Keystore et ne passent par personne d'autre. Tu te connectes sur la page de chaque service.
 
 Les syncs planifiées tournent sur ton téléphone, sans serveur : si le téléphone est éteint ou si l'économiseur de batterie bloque l'app, elles reprennent à la première occasion.
 
