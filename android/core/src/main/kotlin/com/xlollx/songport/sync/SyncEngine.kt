@@ -2295,10 +2295,10 @@ class SyncEngine(
      * The target in the source's order: each source track maps to the target track the cache holds
      * for it, in source order; what the target has beyond the source stays at the end. One read of
      * the target, then the service's own moves. Where the order is written as the whole list, only from
-     * a listing known to be whole, with every song of [known] (ids this run saw there or added): else the
-     * order is left for the next run. A failure is a note, never a failed sync.
+     * a listing known to be whole, with every song of [known] (ids this run saw there or added) and none of
+     * [gone] (ids it took out): else the order is left for the next run. A failure is a note, never a failed sync.
      */
-    private suspend fun alignOrder(src: MusicProvider, dst: MusicProvider, targetId: String, sourceOrder: List<String>, known: Set<String>, notes: MutableList<String>, onProgress: (Progress) -> Unit) {
+    private suspend fun alignOrder(src: MusicProvider, dst: MusicProvider, targetId: String, sourceOrder: List<String>, known: Set<String>, gone: Set<String>, notes: MutableList<String>, onProgress: (Progress) -> Unit) {
         try {
             onProgress(Progress(Progress.Step.FETCH_TARGET))
             var current = dst.tracks(env, targetId)
@@ -2318,8 +2318,9 @@ class SyncEngine(
             }
             fun asItIs(wanted: List<Track>) = wanted.size != current.size || wanted.map { it.id } == current.map { it.id }
             var wanted = inOrder(current)
-            if (dst.reorderWritesWhole && (!current.mapTo(HashSet()) { it.id }.containsAll(known) || !asItIs(wanted) && dst.orderDropsUnlisted(current))) {
-                current = WholeList.read(env, dst, targetId, known)
+            val ids = current.mapTo(HashSet()) { it.id }
+            if (dst.reorderWritesWhole && (!ids.containsAll(known) || !asItIs(wanted) && (dst.orderDropsUnlisted(current) || ids.any { it in gone }))) {
+                current = WholeList.read(env, dst, targetId, known, gone)
                 keepEntries(dst, targetId, current)
                 wanted = inOrder(current)
             }
@@ -3169,8 +3170,9 @@ class SyncEngine(
         // A playlist rebuilt after its server's library changed goes back in the source's order, the
         // option or not: the songs found again would otherwise sit after the entries that were left.
         if (!offline && (plan.rebuild || job.keepOrder && !job.archive) && com.xlollx.songport.Features.reorderOn(dst) && !MusicProvider.isLibrary(targetId) && plan.sourceOrder.isNotEmpty()) {
-            val known = plan.targetListed - removedList.mapTo(HashSet()) { it.id } + (addedList + alreadyThere).map { it.id }
-            alignOrder(src, dst, targetId, plan.sourceOrder, known, notes, onProgress)
+            val out = removedList.mapTo(HashSet()) { it.id }
+            val known = plan.targetListed - out + (addedList + alreadyThere).map { it.id }
+            alignOrder(src, dst, targetId, plan.sourceOrder, known, out - known, notes, onProgress)
         }
         // Found unsure in place of an id lost while adding (#95): asked about in the review like the plan's.
         val reviews = (provisional?.reviewTracks ?: plan.uncertain).let { base ->

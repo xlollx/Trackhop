@@ -32,20 +32,26 @@ class AddAfterFailureTest {
         var unreadable = false
         /** Songs it counts and never lists. */
         var hidden = emptySet<String>()
+        /** How many of its last songs neither its count nor its listing has yet. */
+        var behind = 0
+        /** What it puts before a song's id when it lists it. */
+        var listsAs = ""
+        /** It keeps one copy of a song, and says nothing of the second. */
+        var oneCopy = false
         private var old = emptyList<Track>()
-        override suspend fun playlists(ctx: Env): List<Playlist> = super.playlists(ctx).map { if (counts) it else it.copy(trackCount = -1) }
+        override suspend fun playlists(ctx: Env): List<Playlist> = super.playlists(ctx).map { it.copy(trackCount = if (counts) (it.trackCount - behind).coerceAtLeast(0) else -1) }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
             old = lists.getValue(playlistId).toList()
             for (part in tracks.chunked(step)) {
                 requests++
                 if (part.any { it.id in deleted }) throw ProviderException("mem: HTTP 404", code = 404)
-                lists.getValue(playlistId) += part
+                lists.getValue(playlistId).let { all -> all += if (oneCopy) part.filter { p -> all.none { it.id == p.id } } else part }
                 if (requests == lostAnswer) throw java.net.SocketTimeoutException("timeout")
             }
         }
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
             if (unreadable) throw ProviderException("mem: HTTP 404", code = 404)
-            return (if (late > 0) { late--; old } else super.tracks(ctx, playlistId)).filter { it.id !in hidden }
+            return (if (late > 0) { late--; old } else super.tracks(ctx, playlistId)).filter { it.id !in hidden }.dropLast(behind).map { it.copy(id = listsAs + it.id) }
         }
     }
 
@@ -119,6 +125,67 @@ class AddAfterFailureTest {
             shop.lists["Q"] = songs(1..60).toMutableList()
             runBlocking { LibraryTools.continueHalfMade(env, Unfinished.HalfMade("mem", "Q", "Q", songs(1..80), 1)) }
             assertEquals("$counts", but(80), shop.lists.getValue("Q").map { it.id }.distinct())
+        }
+    }
+
+    /** On a long playlist a whole block is within two in a hundred: the count says that its songs are in, and no reading shows them. */
+    @Test fun aBlockTheListingNeverShowsIsNotAddedAgain() {
+        for (n in listOf(2500, 5000)) for (step in listOf(1, 20)) {
+            shop.step = step; shop.lists.clear(); shop.deleted = setOf("s${n - 2}"); shop.late = 3
+            val made = make(n)
+            assertEquals("$n in requests of $step", ids().distinct().size, ids().size)
+            assertTrue("what is left is named", made.failed.isNotEmpty())
+            // Listed again, "Continue" adds what is missing.
+            runBlocking { LibraryTools.continueHalfMade(env, LibraryTools.halfMade(env).single()) }
+            assertEquals("$n in requests of $step", but(n, n - 2), ids())
+            assertTrue(LibraryTools.halfMade(env).isEmpty())
+        }
+    }
+
+    /** The same page left out of every reading: nothing says which songs are on it, and "Continue" waits. */
+    @Test fun continueAddsNoPageAgain() {
+        for (n in listOf(2500, 5000)) {
+            shop.lists.clear(); shop.lists["Q"] = songs(1..n - 100).toMutableList()
+            shop.hidden = (1001..1020).map { "s$it" }.toSet()
+            val entry = Unfinished.HalfMade("mem", "Q", "Q", songs(1..n), 1)
+            val e = runCatching { runBlocking { LibraryTools.continueHalfMade(env, entry) } }.exceptionOrNull()
+            assertEquals("$n", "error_list_not_whole(mem)", e?.message)
+            assertEquals("$n", n - 100, shop.lists.getValue("Q").size)
+            shop.hidden = emptySet()
+            runBlocking { LibraryTools.continueHalfMade(env, entry) }
+            assertEquals("$n", but(n), shop.lists.getValue("Q").map { it.id })
+        }
+    }
+
+    /** The count is as late as the listing: they agree, and songs known to be in are in neither. */
+    @Test fun aCountAsLateAsTheListingIsNoProof() {
+        shop.deleted = setOf("s85"); shop.behind = 60
+        make(120)
+        assertEquals(ids().distinct(), ids())
+        assertEquals(1, LibraryTools.halfMade(env).size)
+        shop.behind = 0
+        runBlocking { LibraryTools.continueHalfMade(env, LibraryTools.halfMade(env).single()) }
+        assertEquals(but(120, 85), ids())
+    }
+
+    /** A second copy that the service did not keep is no song missing from its listing. */
+    @Test fun aSecondCopyNotKeptStopsNothing() {
+        for (counts in listOf(true, false)) {
+            shop.counts = counts; shop.lists.clear(); shop.oneCopy = true; shop.deleted = setOf("s95")
+            runBlocking { LibraryTools.createWith(env, shop, "New", "", songs(1..20) + songs(1..100)) }
+            assertEquals("$counts", but(100, 95), ids())
+            assertTrue("$counts", LibraryTools.halfMade(env).isEmpty())
+        }
+    }
+
+    /** A service that lists the songs under other ids than the ones they were added by. */
+    @Test fun continueKnowsASongUnderAnotherId() {
+        for (counts in listOf(true, false)) {
+            shop.counts = counts; shop.listsAs = "x"
+            shop.lists["Q"] = songs(1..70).toMutableList()
+            val done = runBlocking { LibraryTools.continueHalfMade(env, Unfinished.HalfMade("mem", "Q", "Q", songs(1..200), 1)) }
+            assertEquals("$counts", but(200), shop.lists.getValue("Q").map { it.id })
+            assertEquals("$counts", 130, done.added)
         }
     }
 

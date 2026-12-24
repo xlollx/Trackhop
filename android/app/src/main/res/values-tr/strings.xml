@@ -5185,5 +5185,5 @@
     <string name="backup_file_newer">Bu dosya daha yeni bir Trackhop sürümünden geliyor. Önce bunu güncelleyin, sonra geri yükleyin.</string>
     <string name="backup_file_too_large">Bu dosya bu telefonun belleği için çok büyük. En çok yeri Dosya çalma listeleri kaplar: kaydedildiği yerde gerekmeyen kopyaları silip yeniden kaydedin.</string>
     <string name="restore_missing_unknown">bilinmeyen bir hizmet</string>
-    <string name="error_list_not_whole">%1$s şu anda çalma listesinin tamamını vermedi. Hiçbir şarkı kaybolmasın diye liste olduğu gibi bırakıldı.</string>
+    <string name="error_list_not_whole">%1$s çalma listesinin tamamını vermedi. Hiçbir şarkı kaybolmasın diye liste olduğu gibi bırakıldı.</string>
 </resources>

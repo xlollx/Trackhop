@@ -5187,5 +5187,5 @@
     <string name="backup_file_newer">Diese Datei stammt von einem neueren Trackhop. Aktualisiere zuerst dieses und stelle sie dann wieder her.</string>
     <string name="backup_file_too_large">Diese Datei ist zu groß für den Speicher dieses Telefons. Am meisten Platz brauchen die Datei-Playlists: Lösche dort, wo sie gespeichert wurde, die Kopien, die du nicht brauchst, und speichere sie neu.</string>
     <string name="restore_missing_unknown">ein unbekannter Dienst</string>
-    <string name="error_list_not_whole">%1$s hat gerade nicht die ganze Playlist aufgelistet. Sie bleibt, wie sie ist, damit kein Titel verloren geht.</string>
+    <string name="error_list_not_whole">%1$s hat nicht die ganze Playlist aufgelistet. Sie bleibt, wie sie ist, damit kein Titel verloren geht.</string>
 </resources>
