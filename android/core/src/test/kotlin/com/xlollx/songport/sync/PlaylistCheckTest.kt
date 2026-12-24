@@ -85,7 +85,7 @@ class PlaylistCheckTest {
         env.store.updateSettings { it.copy(unplayableCheck = false) }
         val s = Service()
         Providers.install(listOf(Providers.Factory("svc") { s }))
-        Providers.configure(emptyMap(), connectors = listOf("svc"))
+        env.store.updateSettings { it.copy(connectors = listOf("svc")) }
         assertFalse("no sync yet", PlaylistCheck.offered(env))
         env.store.addReport(SyncReport(id = "r", jobId = "j", jobName = "j", startedEpoch = now, durationMs = 1_000, added = 3))
         assertTrue(PlaylistCheck.offered(env))
