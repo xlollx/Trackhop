@@ -143,6 +143,8 @@ class KeptDataTest {
         "connectors" to JOINED, "connectorNames" to JOINED, "connectorColors" to JOINED, "radioStations" to JOINED, "extraAccounts" to JOINED, "clientIds" to JOINED,
         "labels" to JOINED, "savedSchedules" to JOINED, "blocklist" to JOINED, "followedArtists" to JOINED, "followedVenues" to JOINED, "discogsWantAlerts" to JOINED,
         "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED,
+        "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
+        "watchNotices" to FILE, "watched" to JOINED, // the playlists kept an eye on, and whether their changes are told
         "clientSecrets" to ENCRYPTED,
         // The folders, and what depends on one: another device has others.
         "backupFolder" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
@@ -167,6 +169,8 @@ class KeptDataTest {
         "discogsWantAlerts" to ("""{"1":{"newCopy":true}}""" to """{"2":{"newCopy":true}}"""),
         "vanishedHiddenSyncs" to ("""["a"]""" to """["b"]"""), "aiNotAi" to ("""["a"]""" to """["b"]"""), "fileNamePatterns" to ("""["%a"]""" to """["%t"]"""),
         "hopbackLibraries" to ("""[{"connector":"spotify"}]""" to """[{"connector":"tidal"}]"""),
+        "ruleLists" to ("""[{"id":"r1","name":"A"}]""" to """[{"id":"r2","name":"B"}]"""),
+        "watched" to ("""[{"provider":"deezer","playlistId":"1","name":"A"}]""" to """[{"provider":"deezer","playlistId":"2","name":"B"}]"""),
         "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
         "artistAlertKinds" to ("""{"merch":false}""" to """{"records":false}"""), "concertAlerts" to ("""{"sales":false}""" to """{"changes":false}"""),
         "backupSchedule" to ("\"DAILY\"" to "\"WEEKLY\""), "supportPromptReport" to ("\"a\"" to "\"b\""), "themeFillCards" to ("true" to "false"),
@@ -287,7 +291,7 @@ class KeptDataTest {
         "automation" to DEVICE, "ytm_profiles" to DEVICE, "amazon_region" to DEVICE, "bridge_consent" to DEVICE, "ytm_verification" to DEVICE,
         "backup_state" to DEVICE, "wanted_folder" to DEVICE, "wanted_folder_state" to DEVICE, "games_\$service" to DEVICE, // what was written in this device's folders
         "destination_copy_ok" to DEVICE, "subsonic_rewrites" to DEVICE, "running" to DEVICE, "offline_queue" to DEVICE, "auth_pending" to DEVICE, "key_steps" to DEVICE, "plex_signin" to DEVICE, // under way
-        "session_keep_alive" to DEVICE, "keepalive" to DEVICE, "server_alerts" to DEVICE, "unplayable_weekly" to DEVICE, "radio" to DEVICE, // when, and what was told
+        "session_keep_alive" to DEVICE, "keepalive" to DEVICE, "server_alerts" to DEVICE, "unplayable_weekly" to DEVICE, "playlist_news" to DEVICE, "radio" to DEVICE, // when, and what was told
         "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,
         "crash_log" to DEVICE, "host_log" to DEVICE,
 
@@ -296,7 +300,7 @@ class KeptDataTest {
         "artist_ids" to AGAIN, "artist_suggest" to AGAIN, "concerts" to AGAIN, "discogs_tracks" to AGAIN, "isrc_oracle" to AGAIN, "itunes_podcasts" to AGAIN, "lastfm-web" to AGAIN,
         "lidarr_musicbrainz_release_plans" to AGAIN, "musicbrainz_artist_aliases" to AGAIN, "musicbrainz_artist_names" to AGAIN, "musicbrainz_artist_releases" to AGAIN,
         "musicbrainz_isrc" to AGAIN, "musicbrainz_isrc_artists" to AGAIN, "musicbrainz_isrc_titles" to AGAIN, "musicbrainz_places" to AGAIN, "new_releases" to AGAIN,
-        "setlists" to AGAIN, "setlists_state" to AGAIN, "spotify_concerts" to AGAIN, "venues_top" to AGAIN,
+        "rule_list_sizes" to AGAIN, "setlists" to AGAIN, "setlists_state" to AGAIN, "spotify_concerts" to AGAIN, "venues_top" to AGAIN,
         "<ServerWebHost.kvName>" to AGAIN, // each web connector's own
         "<name>" to AGAIN, // the platforms' own way in: any of the above
     )
@@ -314,10 +318,14 @@ class KeptDataTest {
         "run-history.json" to HISTORY, // the server's longer one: the file has the runs of the state
         "tokens.json" to ENCRYPTED, "kv" to MISSED, "shared_prefs" to MISSED, // the stores above, one by one
         "destination-copies" to MISSED, "shared" to MISSED, // the copies from before a big sync; the shared playlists and their history
+        "playlist-history" to MISSED, // the time machine's versions
         "users.json" to MISSED, "invites.json" to MISSED, "groups" to MISSED, // the people of a shared server, and the shared playlists it keeps for others
         "several-people" to DEVICE, "sessions.json" to DEVICE, "cli.json" to DEVICE, "\$FILE.tmp" to DEVICE, "updates.properties" to DEVICE, "uploads" to DEVICE, "unfinished" to DEVICE,
+        "playlist-notices.json" to DEVICE, // what this device found in the playlists, and what it told
         "diagnostics.log" to DEVICE, "songport.log" to DEVICE, "device-logs" to DEVICE, "databases" to DEVICE,
         "plugin-registry" to AGAIN, "lyrics-misses.tsv" to AGAIN, "lists" to AGAIN,
+        "song-finder" to AGAIN, "watched" to AGAIN, // the copies Where is this song? looks in, and the last look at each playlist kept an eye on: read again here, the first look tells nothing
+        "rule-dates" to AGAIN, // when a playlist by rules saw each song first: counted from the restore
     )
 
     /** The files each source names right under the data folder. Those deeper down belong to one of these. */

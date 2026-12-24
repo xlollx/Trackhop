@@ -174,6 +174,9 @@ object SongFinder {
         return Matcher.normalizeArtist(Matcher.primaryArtist(first) ?: first) + "|" + Matcher.normalizeTitle(t.title).ifBlank { t.title.trim().lowercase() }
     }
 
+    /** The same song by title and first artist, whatever the version. */
+    fun same(a: Track, b: Track): Boolean = songKey(a) == songKey(b)
+
     /** What makes a version another one; a remaster is the same recording to who looks for a song. */
     private fun version(t: Track): Set<String> =
         (Matcher.versionMarkers(t.title) - setOf("remaster", "mono", "stereo")).let { if (it.isEmpty() && Matcher.albumIsLive(t.album)) setOf("live") else it }
@@ -446,6 +449,12 @@ object SongFinder {
         if (added == 0) throw ProviderException(failed.firstOrNull() ?: env.text("error_generic"))
         copyOf(env, provider, playlistId)?.let { note(env, provider, playlistId, it.name, if (MusicProvider.isLibrary(playlistId)) listOf(track) + before else before + track, it.own) }
         true
+    }
+
+    /** [track] was added to a playlist from another page: the copy there is of it has it too. Reads and writes a file. */
+    fun added(env: Env, provider: String, playlistId: String, track: Track) {
+        val (head, songs) = SongFile.read(file(env, provider, playlistId)) ?: return
+        note(env, provider, playlistId, head.name, if (MusicProvider.isLibrary(playlistId)) listOf(track) + songs else songs + track, head.own, file(env, provider, playlistId).lastModified())
     }
 
     private fun copyOf(env: Env, provider: String, playlistId: String): Known? = file(env, provider, playlistId).let { f -> SongFile.head(f)?.let { known(f, it) } }

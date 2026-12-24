@@ -5777,4 +5777,5 @@
         <item quantity="many">Прочитано %1$d плейлистов.</item>
         <item quantity="other">Прочитано %1$d плейлистов.</item>
     </plurals>
+    <string name="finder_songs">Другие треки с этими словами</string>
 </resources>

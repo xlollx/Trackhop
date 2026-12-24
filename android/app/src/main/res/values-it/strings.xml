@@ -5438,4 +5438,5 @@
         <item quantity="one">%1$d playlist letta.</item>
         <item quantity="other">%1$d playlist lette.</item>
     </plurals>
+    <string name="finder_songs">Altri brani con queste parole</string>
 </resources>

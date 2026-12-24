@@ -39,6 +39,7 @@ internal fun PlaylistNoticesPage(snackbar: SnackbarHostState) {
     val all = entries ?: return ToolLoading(stringResource(R.string.loading))
     // On screen, they need no notice any more.
     LaunchedEffect(all) { withContext(Dispatchers.IO) { PlaylistNotices.markSeen(ctx.env, all.filter { !it.seen || !it.told }.map { it.id }) } }
+    if (all.isEmpty()) WatchList(snackbar)
     if (all.isEmpty()) return ToolEmpty(stringResource(R.string.notices_title), body = stringResource(R.string.notices_none), icon = Icons.Filled.NotificationsNone)
     for (kind in PlaylistNotices.Kind.entries) {
         val of = all.filter { it.kind == kind }.ifEmpty { continue }
@@ -46,6 +47,7 @@ internal fun PlaylistNoticesPage(snackbar: SnackbarHostState) {
             of.forEach { NoticeCard(it, snackbar) }
         }
     }
+    WatchList(snackbar)
     ToolNote(stringResource(R.string.notices_about, PlaylistNotices.KEEP_DAYS))
 }
 

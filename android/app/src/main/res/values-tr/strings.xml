@@ -5433,4 +5433,5 @@
         <item quantity="one">%1$d liste okundu.</item>
         <item quantity="other">%1$d liste okundu.</item>
     </plurals>
+    <string name="finder_songs">Bu sözcüklerin geçtiği diğer parçalar</string>
 </resources>

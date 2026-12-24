@@ -5435,4 +5435,5 @@
         <item quantity="one">%1$d Playlist gelesen.</item>
         <item quantity="other">%1$d Playlists gelesen.</item>
     </plurals>
+    <string name="finder_songs">Weitere Titel mit diesen Wörtern</string>
 </resources>

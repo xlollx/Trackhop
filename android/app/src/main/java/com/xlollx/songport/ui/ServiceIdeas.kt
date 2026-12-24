@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material3.AssistChip
@@ -50,6 +51,7 @@ import com.xlollx.songport.providers.ChartsProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.ChangingPlaylists
+import com.xlollx.songport.sync.RuleRecipes
 import java.util.Locale
 import java.util.UUID
 
@@ -73,14 +75,17 @@ enum class IdeaKind {
     DEDUPE,
     /** The Wrapped (Discover). */
     WRAPPED,
+    /** A ready-made playlist by rules (sync/RuleRecipes), opened filled in (Tools › Playlists by rules). */
+    RECIPE,
 }
 
 /**
  * One idea for the service [providerId]; [weekly] names the playlist of a [IdeaKind.WEEKLY].
  * [needsQuickRoute]: the official Spotify connection cannot read Spotify's own playlists (Spotify's
  * rule since February 2026), so the idea says so and leads to connecting Spotify by the quick route.
+ * [recipe]: which one an [IdeaKind.RECIPE] opens; null: all of them.
  */
-data class Idea(val kind: IdeaKind, val providerId: String, val weekly: String? = null, val needsQuickRoute: Boolean = false)
+data class Idea(val kind: IdeaKind, val providerId: String, val weekly: String? = null, val needsQuickRoute: Boolean = false, val recipe: RuleRecipes.Recipe? = null)
 
 object ServiceIdeas {
     /** The signed-in music services (not files, charts or public links). */
@@ -102,6 +107,9 @@ object ServiceIdeas {
         if (p.canRemoveTracks) add(Idea(IdeaKind.DEDUPE, p.id))
         add(Idea(IdeaKind.WRAPPED, p.id))
     }
+
+    /** The ready-made playlists by rules for [p]; one its connection cannot make comes last and says why. */
+    fun recipes(ctx: Context, p: MusicProvider): List<Idea> = RuleRecipes.offered(ctx.env, p.id).map { Idea(IdeaKind.RECIPE, p.id, recipe = it, needsQuickRoute = it.problem != null && quickRouteForSpotify(ctx)) }
 
     private const val SPOTIFY_OFFICIAL = "spotify"
 
@@ -173,6 +181,7 @@ private fun Idea.icon(): ImageVector = when (kind) {
     IdeaKind.CHART -> Icons.AutoMirrored.Filled.TrendingUp
     IdeaKind.DEDUPE -> Icons.Filled.CleaningServices
     IdeaKind.WRAPPED -> Icons.Filled.AutoAwesome
+    IdeaKind.RECIPE -> recipe?.let { recipeIcon(it.kind) } ?: Icons.Filled.FilterList
 }
 
 @Composable
@@ -183,6 +192,7 @@ private fun Idea.title(): String = when (kind) {
     IdeaKind.CHART -> stringResource(R.string.idea_chart_title)
     IdeaKind.DEDUPE -> stringResource(R.string.idea_dedupe_title)
     IdeaKind.WRAPPED -> stringResource(R.string.idea_wrapped_title)
+    IdeaKind.RECIPE -> recipe?.let { RuleRecipes.title(LocalContext.current.env, it) } ?: stringResource(R.string.recipes_title)
 }
 
 @Composable
@@ -194,6 +204,7 @@ private fun Idea.description(service: String): String = when (kind) {
     IdeaKind.CHART -> stringResource(R.string.idea_chart_desc, ServiceIdeas.chart(LocalContext.current).second, service)
     IdeaKind.DEDUPE -> stringResource(R.string.idea_dedupe_desc)
     IdeaKind.WRAPPED -> stringResource(R.string.idea_wrapped_desc)
+    IdeaKind.RECIPE -> recipe?.let { recipeLine(LocalContext.current, it) } ?: stringResource(R.string.recipes_body)
 }
 
 /** The ideas for [p] as a list of rows, each a tap away from its page. */
@@ -212,22 +223,32 @@ fun ServiceIdeasCard(p: MusicProvider, modifier: Modifier = Modifier, onIdea: (I
                 stringResource(R.string.ideas_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
-            ServiceIdeas.forProvider(p, ServiceIdeas.quickRouteForSpotify(ctx)).forEach { idea ->
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onIdea(idea) }
-                        .padding(horizontal = 16.dp, vertical = 8.dp).testTag("idea_" + idea.kind.name),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(idea.icon(), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(idea.title(), style = MaterialTheme.typography.bodyLarge)
-                        Text(idea.description(service), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Icon(Icons.Filled.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            ServiceIdeas.forProvider(p, ServiceIdeas.quickRouteForSpotify(ctx)).forEach { IdeaRow(it, service, "idea_" + it.kind.name) { onIdea(it) } }
+            val recipes = remember(p.id) { ServiceIdeas.recipes(ctx, p) }
+            if (recipes.isNotEmpty()) Text(
+                stringResource(R.string.recipes_title), style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp).semantics { heading() },
+            )
+            recipes.forEach { IdeaRow(it, service, "idea_recipe_" + it.recipe!!.kind.key, enabled = it.recipe.problem == null || it.needsQuickRoute) { onIdea(it) } }
         }
+    }
+}
+
+/** One idea: a tap opens its page. One that cannot be used here says why and opens nothing. */
+@Composable
+private fun IdeaRow(idea: Idea, service: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(idea.icon(), null, Modifier.size(22.dp), tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(idea.title(), style = MaterialTheme.typography.bodyLarge, color = if (enabled) androidx.compose.ui.graphics.Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(idea.description(service), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (enabled) Icon(Icons.Filled.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -243,7 +264,7 @@ fun ServiceIdeasStrip(p: MusicProvider, onDismiss: () -> Unit, onIdea: (Idea) ->
             IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(R.string.ideas_dismiss), Modifier.size(18.dp)) }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ServiceIdeas.forProvider(p, ServiceIdeas.quickRouteForSpotify(ctx)).forEach { idea ->
+            (ServiceIdeas.forProvider(p, ServiceIdeas.quickRouteForSpotify(ctx)) + Idea(IdeaKind.RECIPE, p.id)).forEach { idea ->
                 AssistChip(
                     onClick = { onIdea(idea) },
                     label = { Text(idea.title(), maxLines = 1) },

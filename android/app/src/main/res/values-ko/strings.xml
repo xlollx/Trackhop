@@ -5276,4 +5276,5 @@
         <item quantity="one">플레이리스트 %1$d개를 읽었습니다.</item>
         <item quantity="other">플레이리스트 %1$d개를 읽었습니다.</item>
     </plurals>
+    <string name="finder_songs">이 단어가 있는 다른 곡</string>
 </resources>

@@ -5277,4 +5277,5 @@
         <item quantity="one">%1$d件のプレイリストを読み込みました。</item>
         <item quantity="other">%1$d件のプレイリストを読み込みました。</item>
     </plurals>
+    <string name="finder_songs">この言葉のほかの曲</string>
 </resources>

@@ -43,6 +43,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -112,6 +113,11 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
         return
     }
     ScreenBackHandler(onClose)
+    // "Send it to someone on another service", from a playlist's menu.
+    var sending by rememberSaveable(stateSaver = PlaylistSaver) { mutableStateOf<Playlist?>(null) }
+    sending?.let { pl -> SendPlaylistDialog(provider, pl, onClose = { sending = null }) { msg -> scope.launch { snackbar.showSnackbar(msg) } } }
+    WatchRun.Outcome(snackbar)
+    val watchBusy by WatchRun.run.running.collectAsState()
 
     LaunchedEffect(version) {
         lists = null; error = null
@@ -315,7 +321,7 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                     }
                 },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.nav_back)) } },
-                actions = { if (busy) CircularProgressIndicator(Modifier.padding(end = 16.dp).width(20.dp)) },
+                actions = { if (busy || watchBusy) CircularProgressIndicator(Modifier.padding(end = 16.dp).width(20.dp)) },
             )
         },
     ) { padding ->
@@ -372,6 +378,10 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                     if (library) {
                                         if (removable) DropdownMenuItem(text = { Text(stringResource(R.string.remove) + "…") }, onClick = { menu = false; viewing = pl })
+                                        if (pl.id == MusicProvider.LIKED_ID) {
+                                            DropdownMenuItem(text = { Text(stringResource(R.string.send_title)) }, onClick = { menu = false; sending = pl })
+                                            if (!watchBusy) WatchMenuItem(provider, pl, { menu = false }) { msg -> scope.launch { snackbar.showSnackbar(msg) } }
+                                        }
                                         ExportMenuItem { menu = false; choosingFormat = pl }
                                         return@DropdownMenu
                                     }
@@ -381,6 +391,8 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                                     if (provider.canSetVisibility && ownMade(pl) && pl.isPublic != false) DropdownMenuItem(text = { Text(stringResource(R.string.manage_make_private)) }, onClick = { menu = false; setVisibility(pl, false) })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.manage_tracks)) }, onClick = { menu = false; viewing = pl })
                                     if (aiReady && provider.canWrite) DropdownMenuItem(text = { Text(stringResource(R.string.ai_expand)) }, onClick = { menu = false; expanding = pl })
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.send_title)) }, onClick = { menu = false; sending = pl })
+                                    if (!watchBusy) WatchMenuItem(provider, pl, { menu = false }) { msg -> scope.launch { snackbar.showSnackbar(msg) } }
                                     ExportMenuItem { menu = false; choosingFormat = pl }
                                     if (provider is PlexProvider) DropdownMenuItem(text = { Text(stringResource(R.string.plex_copy_menu)) }, onClick = { menu = false; copyingToUser = pl })
                                     if (deletable(pl)) DropdownMenuItem(

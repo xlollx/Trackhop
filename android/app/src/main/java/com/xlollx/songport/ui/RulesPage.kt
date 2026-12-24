@@ -42,12 +42,11 @@ import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.platform.env
-import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.RulesProvider
-import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.RuleInput
 import com.xlollx.songport.sync.RuleList
+import com.xlollx.songport.sync.RuleRecipes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -58,14 +57,19 @@ import kotlinx.serialization.json.Json
  * a sync, and the form of one: the lists it takes from and leaves out, the rules, and what they give now.
  */
 @Composable
-internal fun RulesPage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> SyncJob) -> Unit) {
+internal fun RulesPage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> SyncJob) -> Unit, asked: String? = null, onAsked: () -> Unit = {}) {
     val ctx = LocalContext.current
     val lists = remember { Store.get(ctx) }.state.collectAsState().value.settings.ruleLists
     // The form open, as it is typed: kept through a rotation, saved nowhere until Save.
     var draft by rememberSaveable { mutableStateOf<String?>(null) }
+    // A ready-made one (RuleRecipes) being filled in; then its form, which shows what comes out without being asked.
+    var recipe by rememberSaveable { mutableStateOf<String?>(null) }
+    var fromRecipe by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(asked) { if (asked != null) { recipe = asked; draft = null; onAsked() } }
     fun open(l: RuleList) { draft = Json.encodeToString(RuleList.serializer(), l) }
     val editing = remember(draft) { draft?.let { runCatching { Json.decodeFromString(RuleList.serializer(), it) }.getOrNull() } }
-    if (editing != null) return RuleForm(editing, lists.firstOrNull { it.id == editing.id }, snackbar, onChange = ::open, onClose = { draft = null }, onNewSync)
+    if (editing != null) return RuleForm(editing, lists.firstOrNull { it.id == editing.id }, snackbar, onChange = ::open, onClose = { draft = null; fromRecipe = false }, onNewSync, showAtOnce = fromRecipe)
+    recipe?.let { return RecipePage(it, snackbar, onClose = { recipe = null }) { l -> recipe = null; fromRecipe = true; open(l) } }
 
     Text(stringResource(R.string.rules_about), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (lists.isEmpty()) ToolEmpty(stringResource(R.string.rules_none), icon = Icons.Filled.FilterList)
@@ -74,11 +78,12 @@ internal fun RulesPage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() -> Sy
             PrefRow(Icons.Filled.FilterList, l.name, l.from.joinToString(", ") { it.name } + if (l.minus.isEmpty()) "" else " − " + l.minus.joinToString(", ") { it.name }) { open(l) }
         }
     }
+    RecipeSection { recipe = it }
     Button(onClick = { open(RuleList(java.util.UUID.randomUUID().toString(), "")) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.rules_new)) }
 }
 
 @Composable
-private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, onChange: (RuleList) -> Unit, onClose: () -> Unit, onNewSync: (SyncJob.() -> SyncJob) -> Unit) {
+private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, onChange: (RuleList) -> Unit, onClose: () -> Unit, onNewSync: (SyncJob.() -> SyncJob) -> Unit, showAtOnce: Boolean) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val saved = kept != null
@@ -95,6 +100,16 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
 
     fun say(e: Throwable) { scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
     fun save(): RuleList? = runCatching { RulesProvider.save(ctx.env, l) }.onFailure(::say).getOrNull()
+    fun preview() {
+        val now = l.clean()
+        now.problem()?.let { say(IllegalArgumentException(ctx.env.text(it))); return }
+        busy = true
+        scope.launch {
+            try { shown = l to withContext(Dispatchers.IO) { RulesProvider.evaluate(ctx.env, now) } }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { say(e) } finally { busy = false }
+        }
+    }
+    LaunchedEffect(l.id) { if (showAtOnce && shown == null) preview() }
     adding?.let { side ->
         ListPicker(l.id, onDismiss = { adding = null }) { input ->
             adding = null
@@ -149,15 +164,7 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
         PrefBlock(indent = false) { Whole(stringResource(R.string.rules_limit), l.limit, 5, Modifier.fillMaxWidth()) { onChange(l.copy(limit = it)) } }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), onClick = {
-            val now = l.clean()
-            now.problem()?.let { say(IllegalArgumentException(ctx.env.text(it))); return@OutlinedButton }
-            busy = true
-            scope.launch {
-                try { shown = l to withContext(Dispatchers.IO) { RulesProvider.evaluate(ctx.env, now) } }
-                catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { say(e) } finally { busy = false }
-            }
-        }) { Text(stringResource(R.string.preview)) }
+        OutlinedButton(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), onClick = ::preview) { Text(stringResource(R.string.preview)) }
         Button(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), onClick = { if (save() != null) onClose() }) { Text(stringResource(R.string.save)) }
     }
     if (busy) ToolLoading(stringResource(R.string.loading))
@@ -171,7 +178,7 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
     PrefSection(stringResource(R.string.tools_section_move), accent = JobColor.TEAL) {
         // Saved first: the sync reads what is kept, not what is on the screen.
         PrefRow(Icons.Filled.Sync, stringResource(R.string.rules_sync), stringResource(R.string.rules_send_note)) {
-            save()?.let { s -> onNewSync { copy(name = s.name, source = PlaylistRef(RulesProvider.SERVICE, s.id, s.name), schedule = Schedule.DAILY, mirrorRemovals = true) } }
+            save()?.let { s -> onNewSync { copy(name = s.name, source = PlaylistRef(RulesProvider.SERVICE, s.id, s.name), schedule = Schedule.DAILY, mirrorRemovals = true, followsChanges = RuleRecipes.renews(s)) } }
         }
     }
     if (saved) TextButton(onClick = { deleting = true }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
@@ -219,10 +226,7 @@ private fun Whole(label: String, n: Int, digits: Int, modifier: Modifier, onChan
 @Composable
 private fun ListPicker(self: String, onDismiss: () -> Unit, onPick: (RuleInput) -> Unit) {
     val ctx = LocalContext.current
-    val services = remember {
-        (Providers.connectors().filter { (!it.requiresAuth || it.isConnected(ctx.env)) && !it.linkOnly && !RadioConnectors.isRadio(it.id) && it.id != RadioConnectors.SHAZAM } +
-            listOf(LocalFilesProvider) + listOfNotNull(RulesProvider.takeIf { r -> r.lists(ctx.env).any { it.id != self } })).distinctBy { it.id }
-    }
+    val services = remember { ruleServices(ctx, self) }
     var service by rememberSaveable { mutableStateOf(services.firstOrNull()?.id) }
     var lists by remember(service) { mutableStateOf<List<Playlist>?>(null) }
     var error by remember(service) { mutableStateOf<String?>(null) }

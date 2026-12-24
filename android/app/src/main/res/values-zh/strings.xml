@@ -5277,4 +5277,5 @@
         <item quantity="one">已读取 %1$d 个歌单。</item>
         <item quantity="other">已读取 %1$d 个歌单。</item>
     </plurals>
+    <string name="finder_songs">包含这些词的其他歌曲</string>
 </resources>
