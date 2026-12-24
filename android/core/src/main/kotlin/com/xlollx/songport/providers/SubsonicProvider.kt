@@ -277,8 +277,10 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         fun read(all: Boolean) = Listening.Counted(out.values.sortedByDescending { it.plays }.take(n), all && out.size <= n)
         val albums = HashSet<String>()
         var opened = 0
-        while (albums.size < TOP_ALBUMS) {
-            val page = call(ctx, "getAlbumList2", listOf("type" to "frequent", "size" to "${TOP_ALBUMS - albums.size}", "offset" to "${albums.size}"))["albumList2"]["album"].arr
+        // A dated copy (PlayHistory) asks for more songs than a Hopback, once a month: from more albums, then.
+        val most = if (n > Listening.MAX_PLAYED) 2 * TOP_ALBUMS else TOP_ALBUMS
+        while (albums.size < most) {
+            val page = call(ctx, "getAlbumList2", listOf("type" to "frequent", "size" to "${minOf(TOP_ALBUMS, most - albums.size)}", "offset" to "${albums.size}"))["albumList2"]["album"].arr
             // A server that takes no offset lists the same albums again: nothing says that they are all.
             val more = page.filter { a -> a["id"].str?.let(albums::add) == true }
             if (more.isEmpty()) return read(all = page.isEmpty())

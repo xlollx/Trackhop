@@ -1346,7 +1346,7 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 
 | Call | What it does |
 |---|---|
-| `GET /api/v1/hopback` | Hopback from real listening or from your libraries: the sources (`source`, `service`, `connector`, the `periods` each can tell, `countsPlays`; a music service's library has `library: true`, its `source` being `library:<service>` where that service's plays are a source too) and every Hopback made (`hopback`), newest first: top artists and songs (with their plays where the service counts them), musical age, decades, covers, period, `from`, `libraries` (what was read of each library, when not all of it) and `card`. |
+| `GET /api/v1/hopback` | Hopback from real listening or from your libraries: the sources (`source`, `service`, `connector`, the `periods` each can tell (your own server: `all`, and `month`, `half_year` and `year` once a [copy of its counts](#your-servers-play-counts-month-by-month) is a month old), `countsPlays`; a music service's library has `library: true`, its `source` being `library:<service>` where that service's plays are a source too) and every Hopback made (`hopback`), newest first: top artists and songs (with their plays where the service counts them), musical age, decades, covers, period, `from`, `libraries` (what was read of each library, when not all of it), `since` (the day the plays are counted from, for a period of your own server) and `card`. |
 | `POST /api/v1/hopback` | Make a Hopback from what you played on Last.fm, ListenBrainz, your own server's play counts, Spotify (official or web), Deezer, TIDAL or YouTube Music: `{"source": "lastfm", "period": "month"}` (`half_year`, `year`; the nearest one the service can tell). Or from the playlists and liked songs of one or more music services: `{"source": "qobuz"}`, `{"source": "library:spotify,ytmusic"}`, or with the playlists picked, `{"libraries": [{"service": "spotify", "playlists": ["id1", "id2"], "liked": false}, {"service": "ytmusic"}]}` (`playlists` left out: every one you made; the same song on two services counts once). Without `source`, the best service connected. Kept in your history, as in the app; it can take a minute (the songs' years and covers are looked up). |
 | `GET /api/v1/hopback/libraries/{service}` | What a music service's library offers a Hopback: its liked songs (`liked`, or null) and the playlists you made there (`playlists`: `id`, `name`, `tracks`, -1 when not told), and `max`, the lists read at most. |
 | `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. |
@@ -1411,6 +1411,13 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 |---|---|
 | `POST /api/v1/settings/descriptionSignature/remove` | Take "Synced with Trackhop" off the end of the descriptions of the playlists Trackhop wrote to (a background task, 202; the rest of each description stays) and turn the switch off. The switch itself is `descriptionSignature` in `PATCH /api/v1/settings` (`true` or `false`, shown by `GET /api/v1/settings`): on by default, the line goes after the text a description already has, once, and never where it would not fit. 409 while one still runs. |
 
+<a id="your-servers-play-counts-month-by-month"></a>
+**Your servers' play counts, month by month**
+
+| Call | What it does |
+|---|---|
+| `DELETE /api/v1/settings/playHistory/copies` | Delete the monthly copies of your personal servers' play counts kept here: `deleted`, how many. They cannot be made again: a server only knows today's total. The switch is `playHistory` in `PATCH /api/v1/settings` (on by default); `GET /api/v1/settings` tells how many copies are kept (`playHistoryCopies`). With the switch on, a new copy is taken within a day. |
+
 **Check for updates now**
 
 | Call | What it does |
@@ -1433,7 +1440,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | Call | What it does |
 |---|---|
 | `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
-| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 
 **Updates**
 

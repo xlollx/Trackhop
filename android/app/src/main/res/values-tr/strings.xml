@@ -5206,4 +5206,12 @@
     <string name="plugins24_backup_desc">Bu eklentiler yedeğin alındığı yerde kullanılıyordu. Her biri, ne yapabileceğini okuyup izin vermenizin ardından açılır.</string>
     <string name="plugins24_from_backup">Yedekten geri yüklendi: izin verene kadar kapalı</string>
     <string name="plugins24_key_kept">Yedekteki anahtar korunuyor. Yalnızca değiştirmek için yenisini yazın.</string>
+    <string name="play_history_title">Sunucumun çalma sayılarını ay ay sakla</string>
+    <string name="play_history_note">Navidrome, Jellyfin, Emby, Plex ve Lyrion yalnızca bir toplam tutar. Ayda bir alınan ve bu cihazda saklanan bir kopyayla Hopback ayını ve yılını anlatabilir.</string>
+    <string name="play_history_since">Sayıların saklandığı ilk gün: %1$s</string>
+    <string name="play_history_delete">Saklanan kopyaları sil</string>
+    <string name="play_history_delete_confirm">Saklanan kopyalar silinsin mi? Yeniden oluşturulamazlar: sunucun yalnızca bugünkü toplamı bilir.</string>
+    <string name="play_history_deleted">Kopyalar silindi</string>
+    <string name="play_history_played_since">başlangıç: %1$s</string>
+    <string name="backup_play_counts">Sunucunun çalma sayılarını saklıyorsan, dosyada her yılın ilk kopyası ve en son kopya da bulunur.</string>
 </resources>

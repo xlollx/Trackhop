@@ -5538,4 +5538,12 @@
     <string name="plugins24_backup_desc">Te wtyczki były używane tam, gdzie powstała kopia. Każda włączy się, gdy przeczytasz, co może robić, i na to zezwolisz.</string>
     <string name="plugins24_from_backup">Przywrócona z kopii zapasowej: wyłączona, dopóki na nią nie zezwolisz</string>
     <string name="plugins24_key_kept">Klucz z kopii zapasowej został zachowany. Wpisz inny tylko, aby go zmienić.</string>
+    <string name="play_history_title">Przechowuj liczby odtworzeń z mojego serwera miesiąc po miesiącu</string>
+    <string name="play_history_note">Navidrome, Jellyfin, Emby, Plex i Lyrion przechowują tylko sumę. Dzięki jednej kopii na miesiąc, przechowywanej na tym urządzeniu, Hopback może opowiedzieć o twoim miesiącu i roku.</string>
+    <string name="play_history_since">Liczby przechowywane od: %1$s</string>
+    <string name="play_history_delete">Usuń przechowywane kopie</string>
+    <string name="play_history_delete_confirm">Usunąć przechowywane kopie? Nie da się ich zrobić ponownie: twój serwer zna tylko dzisiejszą sumę.</string>
+    <string name="play_history_deleted">Kopie usunięte</string>
+    <string name="play_history_played_since">od: %1$s</string>
+    <string name="backup_play_counts">Jeśli przechowujesz liczby odtworzeń ze swojego serwera, plik zawiera też pierwszą kopię z każdego roku i najnowszą.</string>
 </resources>

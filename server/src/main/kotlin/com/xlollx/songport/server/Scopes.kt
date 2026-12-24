@@ -125,7 +125,7 @@ internal object Scopes {
         "POST /plex/{}/playlists/{}/copy" to PLAYLISTS, "POST /tools/ai/extend" to PLAYLISTS, "POST /listens" to PLAYLISTS,
         "POST /tools/unplayable/weekly/run" to PLAYLISTS,
         // settings
-        "PATCH /settings" to SETTINGS, "POST /settings/descriptionSignature/remove" to SETTINGS, "POST /blocklist" to SETTINGS, "DELETE /blocklist/{}" to SETTINGS,
+        "PATCH /settings" to SETTINGS, "POST /settings/descriptionSignature/remove" to SETTINGS, "DELETE /settings/playHistory/copies" to SETTINGS, "POST /blocklist" to SETTINGS, "DELETE /blocklist/{}" to SETTINGS,
         "POST /notifications" to SETTINGS, "PATCH /notifications/{}" to SETTINGS, "DELETE /notifications/{}" to SETTINGS, "POST /notifications/{}/test" to SETTINGS,
         "POST /notifications/history/read" to SETTINGS, "DELETE /notifications/history" to SETTINGS, "PUT /webhook" to SETTINGS, "DELETE /webhook" to SETTINGS,
         "POST /followed" to SETTINGS, "PATCH /followed" to SETTINGS, "PATCH /followed/{}" to SETTINGS, "DELETE /followed/{}" to SETTINGS, "POST /followed/check" to SETTINGS,

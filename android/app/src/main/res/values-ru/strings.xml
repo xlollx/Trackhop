@@ -5536,4 +5536,12 @@
     <string name="plugins24_backup_desc">Эти плагины использовались там, где была сделана копия. Каждый включится после того, как вы прочитаете, что он может, и разрешите это.</string>
     <string name="plugins24_from_backup">Восстановлен из резервной копии: выключен, пока вы его не разрешите</string>
     <string name="plugins24_key_kept">Ключ из резервной копии сохранён. Введите другой, только если хотите его изменить.</string>
+    <string name="play_history_title">Хранить счётчики прослушиваний моего сервера по месяцам</string>
+    <string name="play_history_note">Navidrome, Jellyfin, Emby, Plex и Lyrion хранят только общее число. С одной копией в месяц, которая остаётся на этом устройстве, Hopback сможет рассказать о твоём месяце и твоём годе.</string>
+    <string name="play_history_since">Счётчики хранятся с %1$s</string>
+    <string name="play_history_delete">Удалить сохранённые копии</string>
+    <string name="play_history_delete_confirm">Удалить сохранённые копии? Сделать их заново нельзя: сервер знает только сегодняшнее общее число.</string>
+    <string name="play_history_deleted">Копии удалены</string>
+    <string name="play_history_played_since">с %1$s</string>
+    <string name="backup_play_counts">Если ты хранишь счётчики прослушиваний своего сервера, в файле есть и первая копия каждого года, и последняя.</string>
 </resources>

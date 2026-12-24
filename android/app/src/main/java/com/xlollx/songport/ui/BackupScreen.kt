@@ -223,7 +223,7 @@ fun BackupScreen(onClose: () -> Unit) {
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            PrefSection(stringResource(R.string.backup_config_section), accent = JobColor.BLUE, description = stringResource(R.string.backup_config_desc)) {
+            PrefSection(stringResource(R.string.backup_config_section), accent = JobColor.BLUE, description = stringResource(R.string.backup_config_desc) + " " + stringResource(R.string.backup_play_counts)) {
                 PrefRow(Icons.Filled.Save, stringResource(R.string.backup_config_save), null, chevron = false) { save.launch(ConfigBackup.fileName()) }
                 // 1.18, behind the release switch: the same file with the sign-ins, locked with a password.
                 if (com.xlollx.songport.Features.v2(settings)) FullBackupSaveRow(snackbar)

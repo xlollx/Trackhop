@@ -70,8 +70,10 @@ if (form) {
     if (ticked.length) summary.textContent = `${ticked.length} ${ticked.length === 1 ? 'service' : 'services'} · duplicate songs count once`;
     else if (heard) {
       const name = heard.closest('.hb-row').querySelector('b').textContent;
-      const per = periods.find((p) => p.checked);
-      summary.textContent = name + (per ? ' · ' + per.nextElementSibling.textContent : '');
+      const { periods: told, first } = heard.closest('.hb-row').dataset;
+      // The period chosen where this service can tell it, else what it does tell ("All time").
+      const per = periods.find((p) => p.checked && told.split(' ').includes(p.value));
+      summary.textContent = name + ' · ' + (per ? per.nextElementSibling.textContent : first);
     } else summary.textContent = '';
     go.disabled = !ticked.length && !heard;
   }

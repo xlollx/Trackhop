@@ -5050,4 +5050,12 @@
     <string name="plugins24_backup_desc">这些插件在创建备份的设备上使用过。阅读每个插件可以做什么并允许后，它才会开启。</string>
     <string name="plugins24_from_backup">从备份恢复：在你允许之前处于关闭状态</string>
     <string name="plugins24_key_kept">已保留备份中的密钥。仅在需要更改时输入新的密钥。</string>
+    <string name="play_history_title">按月保存我的服务器的播放次数</string>
+    <string name="play_history_note">Navidrome、Jellyfin、Emby、Plex 和 Lyrion 只保留总数。每月在此设备上保存一份副本，Hopback 就能讲述你的一个月和一年。</string>
+    <string name="play_history_since">播放次数自 %1$s 起保存</string>
+    <string name="play_history_delete">删除已保存的副本</string>
+    <string name="play_history_delete_confirm">要删除已保存的副本吗？无法重新生成：你的服务器只知道今天的总数。</string>
+    <string name="play_history_deleted">副本已删除</string>
+    <string name="play_history_played_since">自 %1$s 起</string>
+    <string name="backup_play_counts">如果你保存了服务器的播放次数，文件中还会包含每年的第一份副本和最新的一份。</string>
 </resources>

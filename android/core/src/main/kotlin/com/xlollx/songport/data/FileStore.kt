@@ -230,6 +230,8 @@ data class Settings(
     val aiListAt: Long = 0,
     /** The warning that writing to Synology Audio Station is experimental, confirmed once in the sync editor. */
     val synologyWriteAck: Boolean = false,
+    /** A copy a month of the play counts of the personal servers, kept here (sync/PlayHistory). */
+    val playHistory: Boolean = true,
 )
 
 /** Unita' di quota consumate in un giorno (chiave = data nel fuso del servizio). */

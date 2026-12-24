@@ -5050,4 +5050,12 @@
     <string name="plugins24_backup_desc">これらのプラグインは、バックアップを作成した環境で使われていました。何ができるかを確認して許可すると、それぞれオンになります。</string>
     <string name="plugins24_from_backup">バックアップから復元：許可するまでオフ</string>
     <string name="plugins24_key_kept">バックアップのキーが保持されています。変更する場合だけ入力してください。</string>
+    <string name="play_history_title">サーバーの再生回数を月ごとに保存</string>
+    <string name="play_history_note">Navidrome、Jellyfin、Emby、Plex、Lyrion に残るのは合計だけです。月に 1 回コピーをこのデバイスに保存しておくと、Hopback でひと月や 1 年を振り返れます。</string>
+    <string name="play_history_since">%1$s から再生回数を保存中</string>
+    <string name="play_history_delete">保存したコピーを削除</string>
+    <string name="play_history_delete_confirm">保存したコピーを削除しますか？サーバーにあるのは今日の合計だけなので、作り直すことはできません。</string>
+    <string name="play_history_deleted">コピーを削除しました</string>
+    <string name="play_history_played_since">%1$s から</string>
+    <string name="backup_play_counts">サーバーの再生回数を保存している場合、ファイルには各年の最初のコピーと最新のコピーも入ります。</string>
 </resources>

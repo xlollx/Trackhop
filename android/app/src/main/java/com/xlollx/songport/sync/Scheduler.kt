@@ -157,6 +157,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     // connection and starts again by itself, rather than ending as a failure to retry.
                     val requeued = !scheduled && !stopAsked && report.offline && OfflineQueue.requeueAfterLoss(ctx, job.id)
                     if (!report.offline && report.netError == null) OfflineQueue.settled(ctx, job.id)
+                    // The server of this sync has just answered: its copy of the play counts, when due, in a work of its own.
+                    if (report.ok) runCatching { Scheduler.playHistoryNow(ctx, listOfNotNull(job.source.provider, job.target.provider, job.via)) }
                     SupportPrompt.offer(store, report)
                     // "Keep it up to date on its own?" on the Syncs list: after the first run that went well, of one sync started by the user.
                     ScheduleOffer.offer(store, report, byHand = !scheduled && batch == null && jobId != ALL)
@@ -360,6 +362,25 @@ class PluginListWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
     }
 }
 
+/** The daily look for a dated copy of the personal servers' play counts ([PlayHistory]): nothing to do on most days. A server out of reach is asked again some hours later, three times a day at most: the phone may be away from home at the hour of the look. */
+class PlayHistoryWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val env = applicationContext.env
+        // Asked for by a sync that has just talked to these servers, or by Hopback (all of them): once, now.
+        inputData.getStringArray(KEY_SERVERS)?.let { ids ->
+            PlayHistory.look(env, seen = true, only = ids.toList().ifEmpty { null })
+            return Result.success()
+        }
+        PlayHistory.look(env)
+        return if (runAttemptCount < PlayHistory.TRIES - 1 && PlayHistory.toTry(env).isNotEmpty()) Result.retry() else Result.success()
+    }
+
+    companion object {
+        /** The connectors to look at, in a look asked for; none in the array: all. */
+        const val KEY_SERVERS = "servers"
+    }
+}
+
 object Scheduler {
     /**
      * Reading the store and setting the work it asks for are one step under this lock: [applyAll] runs
@@ -374,6 +395,7 @@ object Scheduler {
     private const val UNPLAYABLE_WORK = "unplayable-check"
     private const val UPDATE_WORK = "app-update-check"
     private const val PLUGIN_LIST_WORK = "plugin-list"
+    private const val PLAY_HISTORY_WORK = "play-history"
     private const val ALERTS_WORK = "artist-alerts"
     private const val ALERTS_MORE_WORK = "artist-alerts-more"
     private const val KEEP_ALIVE_WORK = "session-keep-alive"
@@ -473,6 +495,30 @@ object Scheduler {
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
             .build()
         wm.enqueueUniquePeriodicWork(PLUGIN_LIST_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    /** The daily look for a copy of the servers' play counts ([PlayHistoryWorker]) while its switch is on and such a server is connected. */
+    fun applyPlayHistory(ctx: Context): Unit = synchronized(lock) {
+        val wm = WorkManager.getInstance(ctx)
+        if (!PlayHistory.wanted(ctx.env)) {
+            wm.cancelUniqueWork(PLAY_HISTORY_WORK)
+            return@synchronized
+        }
+        // The network and a battery not low, as the keep-alive.
+        val req = PeriodicWorkRequestBuilder<PlayHistoryWorker>(1, TimeUnit.DAYS).setConstraints(keepAliveConstraints())
+            .setBackoffCriteria(BackoffPolicy.LINEAR, 3, TimeUnit.HOURS).build()
+        wm.enqueueUniquePeriodicWork(PLAY_HISTORY_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    /**
+     * A copy taken now, where one is due, while the phone can evidently reach the server: a sync has just read or written
+     * [servers] (connector ids), or Hopback was opened (null: every server). Nothing is started when none is due.
+     */
+    fun playHistoryNow(ctx: Context, servers: Collection<String>? = null) {
+        if (PlayHistory.toTry(ctx.env, seen = true, only = servers).isEmpty()) return
+        val req = OneTimeWorkRequestBuilder<PlayHistoryWorker>().setConstraints(keepAliveConstraints())
+            .setInputData(workDataOf(PlayHistoryWorker.KEY_SERVERS to servers.orEmpty().toTypedArray())).build()
+        WorkManager.getInstance(ctx).enqueueUniqueWork("$PLAY_HISTORY_WORK-now", ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 
     /** Allinea il controllo settimanale dei brani non riproducibili alle impostazioni. */
@@ -668,6 +714,7 @@ object Scheduler {
         applyUnplayable(ctx, ask = !atStart)
         applyUpdateCheck(ctx)
         applyPluginList(ctx)
+        applyPlayHistory(ctx)
         applyArtistAlerts(ctx, ask = !atStart)
         applyKeepAlive(ctx)
         GroupNewsWorker.apply(ctx)

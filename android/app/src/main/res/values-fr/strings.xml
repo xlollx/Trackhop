@@ -5217,4 +5217,12 @@
     <string name="plugins24_backup_desc">Ces plugins étaient utilisés là où la sauvegarde a été faite. Chacun s’active après que tu as lu ce qu’il peut faire et que tu l’as autorisé.</string>
     <string name="plugins24_from_backup">Restauré depuis une sauvegarde : désactivé jusqu’à ce que tu l’autorises</string>
     <string name="plugins24_key_kept">La clé de la sauvegarde est conservée. N’en saisis une autre que pour la changer.</string>
+    <string name="play_history_title">Garder les écoutes de mon serveur mois par mois</string>
+    <string name="play_history_note">Navidrome, Jellyfin, Emby, Plex et Lyrion ne gardent qu\'un total. Avec une copie par mois, gardée sur cet appareil, Hopback peut raconter ton mois et ton année.</string>
+    <string name="play_history_since">Écoutes gardées depuis le %1$s</string>
+    <string name="play_history_delete">Supprimer les copies gardées</string>
+    <string name="play_history_delete_confirm">Supprimer les copies gardées ? Elles ne peuvent pas être refaites : ton serveur ne connaît que le total d\'aujourd\'hui.</string>
+    <string name="play_history_deleted">Copies supprimées</string>
+    <string name="play_history_played_since">depuis le %1$s</string>
+    <string name="backup_play_counts">Si tu gardes les écoutes de ton serveur, le fichier contient aussi la première copie de chaque année et la dernière.</string>
 </resources>

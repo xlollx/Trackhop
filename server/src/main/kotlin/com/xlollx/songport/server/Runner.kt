@@ -320,6 +320,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     @Volatile private var groupNewsAt = 0L
     @Volatile private var groupNews: kotlinx.coroutines.Job? = null
     @Volatile private var keepAlive: kotlinx.coroutines.Job? = null
+    @Volatile private var playHistoryAt = 0L
+    @Volatile internal var playHistory: kotlinx.coroutines.Job? = null
     @Volatile private var updateCheck: kotlinx.coroutines.Job? = null
     private val startedAt = System.currentTimeMillis()
 
@@ -435,6 +437,15 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 if (ServerPlugins.store(env).all().isNotEmpty()) scope.launch { guarded("plugin list") { ServerPlugins.refresh(env, edition); ServerCommunity.of(env).refreshStatus() } }
             }
         }
+        // A dated copy of the personal servers' play counts, once a month (the app's PlayHistoryWorker), in the background.
+        // Looked at every hour, so that a server signed in to today has its first copy today; each is asked once a day.
+        guarded("play counts") {
+            if (now >= playHistoryAt && playHistory?.isActive != true) {
+                playHistoryAt = now + PLAY_HISTORY_LOOK_MS
+                val today = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                playHistory = scope.launch { guarded("play counts") { com.xlollx.songport.sync.PlayHistory.look(env, today) } }
+            }
+        }
         guarded("long runs") { warnLongRuns(now) }
         // "A new version is out" (Settings › Updates): twice a day at most, where this engine may check. In the
         // background: GitHub out of reach never holds the scheduled syncs.
@@ -475,6 +486,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         private const val MAX_PARALLEL = 2
         /** How often the scheduler looks whether the plugin list is a day old. */
         private const val PLUGINS_LOOK_MS = 3_600_000L
+        private const val PLAY_HISTORY_LOOK_MS = 3_600_000L
         internal const val LONG_RUN_MS = 6 * 3_600_000L
         internal const val STILL_MS = 30 * 60_000L
         private const val TICK_MS = 60_000L

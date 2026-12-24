@@ -3,6 +3,8 @@
 - What Trackhop keeps, and what a backup does with each thing, is the table of
   `android/core/src/test/kotlin/com/xlollx/songport/data/KeptDataTest.kt`. A new field, setting, small store or
   file fails that test until it is in the table.
+- The monthly copies of the servers' play counts (`sync/PlayHistory`) go in the file as `playCounts`: the first of
+  each year and the latest of every account, 2 MB in all.
 - A field an older version does not know is skipped by it; a new value of an enum is not (`ReleasedBackupTest`).
 
 ## An older version reads what this one writes

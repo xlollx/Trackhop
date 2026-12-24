@@ -5220,4 +5220,12 @@
     <string name="plugins24_backup_desc">These plugins were in use where the backup was made. Each one comes on after you read what it may do and allow it.</string>
     <string name="plugins24_from_backup">Restored from a backup: off until you allow it</string>
     <string name="plugins24_key_kept">The key from the backup is kept. Type another only to change it.</string>
+    <string name="play_history_title">Keep my server\'s play counts month by month</string>
+    <string name="play_history_note">Navidrome, Jellyfin, Emby, Plex and Lyrion only keep a total. With a copy a month, kept on this device, Hopback can tell your month and your year.</string>
+    <string name="play_history_since">Counts kept since %1$s</string>
+    <string name="play_history_delete">Delete the copies kept</string>
+    <string name="play_history_delete_confirm">Delete the copies kept? They can\'t be made again: your server only knows today\'s total.</string>
+    <string name="play_history_deleted">Copies deleted</string>
+    <string name="play_history_played_since">since %1$s</string>
+    <string name="backup_play_counts">If you keep your server\'s play counts, the file also has the first copy of each year and the latest one.</string>
 </resources>

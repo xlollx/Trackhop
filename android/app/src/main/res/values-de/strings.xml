@@ -5208,4 +5208,12 @@
     <string name="plugins24_backup_desc">Diese Plugins waren dort in Gebrauch, wo die Sicherung erstellt wurde. Jedes geht erst an, wenn du gelesen hast, was es darf, und es erlaubst.</string>
     <string name="plugins24_from_backup">Aus einer Sicherung wiederhergestellt: aus, bis du es erlaubst</string>
     <string name="plugins24_key_kept">Der Schlüssel aus der Sicherung bleibt erhalten. Gib nur dann einen neuen ein, wenn du ihn ändern willst.</string>
+    <string name="play_history_title">Wiedergabezahlen meines Servers Monat für Monat aufbewahren</string>
+    <string name="play_history_note">Navidrome, Jellyfin, Emby, Plex und Lyrion führen nur eine Gesamtzahl. Mit einer Kopie pro Monat, die auf diesem Gerät bleibt, kann Hopback von deinem Monat und deinem Jahr erzählen.</string>
+    <string name="play_history_since">Zahlen aufbewahrt seit %1$s</string>
+    <string name="play_history_delete">Aufbewahrte Kopien löschen</string>
+    <string name="play_history_delete_confirm">Aufbewahrte Kopien löschen? Sie lassen sich nicht noch einmal erstellen: Dein Server kennt nur die Gesamtzahl von heute.</string>
+    <string name="play_history_deleted">Kopien gelöscht</string>
+    <string name="play_history_played_since">seit %1$s</string>
+    <string name="backup_play_counts">Wenn du die Wiedergabezahlen deines Servers aufbewahrst, enthält die Datei auch die erste Kopie jedes Jahres und die neueste.</string>
 </resources>

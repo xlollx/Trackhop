@@ -201,6 +201,11 @@ object Cli {
         Cmd("log", "Other", listOf("log [--lines N]"), "the server's last log lines (the admin's)"),
         Cmd("diagnostics", "Other", listOf("diagnostics [--since 24h] [--names] [--out <file>]"), "a report for asking for help: version, system, services, syncs, runs and log, without the keys and addresses it recognizes (read it before you post it)",
             "--since: how far back (90m, 24h, 7d, 2w). Names of syncs, playlists and tracks are left out unless --names. The admin's."),
+        Cmd("play-counts", "Other", listOf("play-counts", "play-counts on|off", "play-counts delete --yes"),
+            "the monthly copies of your personal servers' play counts, for Hopback's month and year: whether they are kept, turn it on or off, delete them",
+            "On unless turned off (the same as settings set playHistory true|false): Navidrome, Jellyfin, Emby, Plex and Lyrion only keep a total,\n" +
+                "so Trackhop keeps a copy a month here. Off, those kept stay; delete takes them away, and they cannot be made again.",
+            listOf("on", "off", "delete")),
         Cmd("signature", "Other", listOf("signature", "signature on|off", "signature remove [--wait]"),
             "the line \"Synced with Trackhop\" at the end of the descriptions of the playlists Trackhop writes to: whether it is on, turn it on or off, take it off",
             "On unless turned off (the same as settings set descriptionSignature true|false). It goes after the text already there, once, and is left out where it would not fit.\n" +
