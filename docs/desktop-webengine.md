@@ -126,7 +126,8 @@ The `browser` image has the whole server and, beside it, Debian's Chromium on a 
 download instead of 128, and 1.1 GB on disk. Most people run the server without web connectors, and a
 browser needs a security update every one or two weeks, when the server has none. A tag of its own is
 chosen by who wants it, and is built again every week from the last release with Debian's updates,
-without a new version of Trackhop.
+without a new version of Trackhop. Each platform is built, started and tried on a machine of its own kind
+(`scripts/try_browser_image.sh`), and what was tried is what goes out, by its digest.
 
 **What it takes in memory**, measured with a window on an empty page (a service's page takes more):
 
@@ -299,7 +300,8 @@ person's window from another's.
   settings (they may hold passwords); its profiles are in a folder only that user opens, and what the
   server writes is closed to it.
 - **Chromium's sandbox** needs namespaces of its own, which Docker's default filter of system calls refuses
-  (seen with Docker 29.9: off by default and with `no-new-privileges`, on with `seccomp=unconfined`). Where
+  (seen with Docker 28.0, 29.4 and 29.9, with AppArmor and without: off by default and with
+  `no-new-privileges`, on with `seccomp=unconfined`). Where
   they are refused it runs with `--no-sandbox`, the container is the only wall, and that is said: in both
   logs, in `browser check` (which looks at the browser's processes), and on the page before the sign-in.
   Chromium's own yellow bar about it stays off: it would say the same in the service's window, in English.

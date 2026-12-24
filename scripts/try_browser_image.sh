@@ -37,7 +37,7 @@ echo "Of the server's files its browser could read: ${readable:-none}"
 if [ -n "$readable" ]; then fail "the browser's user reads the server's files"; fi
 docker exec $one setpriv --reuid=songport --regid=songport --clear-groups -- ls /data/browser > /dev/null 2>&1 && fail "the server's user opens the browser's profiles"
 # shellcheck disable=SC2016
-program=$(docker exec $one sh -c 'for p in /proc/[0-9]*; do grep -qa "server.BrowserAgent" "$p/cmdline" 2>/dev/null && echo "${p#/proc/}" && exit; done; exit 1') || fail "the browser's program is not running"
+program=$(docker exec $one sh -c 'for p in /proc/[0-9]*; do grep -qa "server[.]BrowserAgent" "$p/cmdline" 2>/dev/null && echo "${p#/proc/}" && exit; done; exit 1') || fail "the browser's program is not running"
 # Its own user reads it: the container's root may not look into another user's program.
 docker exec -u browser $one sh -c "tr '\\0' '\\n' < /proc/$program/environ" > "${TMPDIR:-/tmp}/trackhop-try-env"
 grep -q '^TRACKHOP_BROWSER_KEY=' "${TMPDIR:-/tmp}/trackhop-try-env" || fail "the program's settings could not be read"
