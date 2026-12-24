@@ -47,7 +47,7 @@ internal fun Web.configPage(r: Web.Req) {
                     else -> "<li>${web.accounts.size} web sign-ins (${h(web.accounts.joinToString(", "))})</li>"
                 }
                 val body = """<div class="card"><p><b>${h(locked.first)}</b>${if (s.writtenBy.isNotBlank()) ", from ${h(s.writtenBy)}" else ""}${if (s.writtenAt > 0) " on ${Html.date(s.writtenAt)}" else ""}:</p>
-<ul><li>${s.syncs} syncs</li><li>${s.matches} matches chosen by hand</li><li>${s.files} File playlists</li>${if (s.runs > 0) "<li>${s.runs} past runs</li>" else ""}${if (opened.channels.isNotEmpty()) "<li>${opened.channels.size} notification channels</li>" else ""}<li>${opened.secrets.vault.size + opened.secrets.clientSecrets.size} sign-ins and client secrets</li>$webNote</ul>
+<ul><li>${s.syncs} syncs</li><li>${s.matches} matches chosen by hand</li><li>${s.files} File playlists</li>${if (s.runs > 0) "<li>${s.runs} past runs</li>" else ""}${if (opened.channels.isNotEmpty()) "<li>${opened.channels.size} notification channels</li>" else ""}<li>${opened.secrets.vault.size + opened.secrets.clientSecrets.size} sign-ins and client secrets</li>$webNote</ul>${missingCard(opened.snapshot)}
 <p class="muted">Syncs with the same id are replaced, the others added; File playlists already here are kept. Sign-ins for services not connected here yet are added. A service may still ask you to sign in again: some sessions do not move to another device.</p>
 <form method="post" action="/tools/config"><input type="hidden" name="action" value="import"><input type="hidden" name="pending" value="${h(token)}">
 <label class="check"><input type="checkbox" name="replacesDevice"> This server replaces the other device</label>
@@ -71,7 +71,7 @@ ${if (opened.conflicts.isEmpty()) "" else "<label class=\"check\"><input type=\"
                 val channels = Notify.inBackup(text)
                 val token = Pending.put(snapshot, channels)
                 val body = """<div class="card"><p><b>${h(file.name)}</b>${if (s.writtenBy.isNotBlank()) ", from ${h(s.writtenBy)}" else ""}${if (s.writtenAt > 0) " on ${Html.date(s.writtenAt)}" else ""}:</p>
-<ul><li>${s.syncs} syncs</li><li>${s.matches} matches chosen by hand</li><li>${s.files} File playlists</li>${if (s.runs > 0) "<li>${s.runs} past runs</li>" else ""}${if (channels.isNotEmpty()) "<li>${channels.size} notification channels (enter their tokens again)</li>" else ""}</ul>
+<ul><li>${s.syncs} syncs</li><li>${s.matches} matches chosen by hand</li><li>${s.files} File playlists</li>${if (s.runs > 0) "<li>${s.runs} past runs</li>" else ""}${if (channels.isNotEmpty()) "<li>${channels.size} notification channels (enter their tokens again)</li>" else ""}${if (s.plugins > 0) "<li>${s.plugins} web plugins (without their keys)</li>" else ""}</ul>${missingCard(snapshot)}
 <p class="muted">Syncs with the same id are replaced, the others added; File playlists already here are kept. Sign-ins are not in the file: connect the services again afterwards.</p>
 ${Html.postButton("/tools/config", "Import", fields = mapOf("action" to "import", "pending" to token))} <a class="button secondary" href="/tools/backup">Cancel</a></div>"""
                 return send(r.ex, 200, page("Import a configuration", body))
@@ -91,12 +91,16 @@ ${Html.postButton("/tools/config", "Import", fields = mapOf("action" to "import"
                 env.log("config", "imported ${s.syncs} syncs, ${s.files} files from ${s.writtenBy}")
                 // Scheduled syncs from another device arrive turned off, so they do not run here and there at once.
                 val paused = if (s.paused > 0) " ${s.paused} scheduled ${if (s.paused == 1) "sync was" else "syncs were"} turned off here: if ${if (s.paused == 1) "it still runs" else "they still run"} on ${s.from.ifBlank { "the other device" }}, leave ${if (s.paused == 1) "it" else "them"} off here, otherwise turn ${if (s.paused == 1) "it" else "them"} on." else ""
-                return redirect(r.ex, "/?ok=${q("Imported ${s.syncs} syncs. Connect the services again in Services: the syncs carry on from there.$paused")}")
+                return redirect(r.ex, "/?ok=${q("Imported ${s.syncs} syncs. Connect the services again in Services: the syncs carry on from there.$paused${FullBackupServer.pluginsNote(s)}")}")
             }
         }
     }
     redirect(r.ex, "/tools/backup")
 }
+
+/** What [s] needs and is not here, said before the import too. */
+private fun Web.missingCard(s: ConfigBackup.Snapshot): String =
+    FullBackupServer.missingLines(com.xlollx.songport.plugins.PluginNeeds.missing(env, s, before = true)).joinToString("") { "<p>${h(it)}</p>" }
 
 /** The set-up's two cards, on the Backup & restore page (with the encrypted one's form from 1.18). */
 internal const val NEEDS_PASSWORD = "Set SONGPORT_PASSWORD first: this server has no password, so anyone who reaches it could take a file with every sign-in."

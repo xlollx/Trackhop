@@ -4,9 +4,12 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.CsvCodec
 import com.xlollx.songport.sync.Timing
 import com.xlollx.songport.sync.Wrapped
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -26,6 +29,7 @@ object ConfigBackup {
     const val VERSION = 1
     const val EXTENSION = "trackhop"
 
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     data class Snapshot(
         val format: String = FORMAT,
@@ -51,6 +55,10 @@ object ConfigBackup {
         val groups: List<com.xlollx.songport.shared.SharedGroup> = emptyList(),
         /** As [StoreData.serverKeys]: 0 in a file from before each server of one's own had its keys (2.4.5 and older). */
         val serverKeys: Int = 0,
+        /** The web plugins installed, without their keys; left out when there are none (and unknown to older versions). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val plugins: List<com.xlollx.songport.plugins.SavedPlugin>? = null,
+        /** Every plugin in use, plugin apps too, and what needs it; left out when there is none (and unknown to 2.4.6 and older). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val pluginsUsed: List<com.xlollx.songport.plugins.UsedPlugin>? = null,
     )
 
     /**
@@ -60,6 +68,10 @@ object ConfigBackup {
     data class Summary(
         val syncs: Int, val matches: Int, val files: Int, val runs: Int, val writtenBy: String, val writtenAt: Long,
         val paused: Int = 0, val from: String = "",
+        /** Web plugins the file holds, or brought in. */
+        val plugins: Int = 0,
+        /** What the file's syncs and accounts need and this device does not have. */
+        val missing: List<com.xlollx.songport.plugins.PluginNeeds.Missing> = emptyList(),
     )
 
     /** This installation's id, made on first use. */
@@ -80,15 +92,16 @@ object ConfigBackup {
         // A group of the user's own playlists travels with its syncs; one shared with other people stays.
         val own = d.groups.filter { com.xlollx.songport.shared.Nway.isGroup(it) }
         val ownIds = own.mapTo(HashSet()) { it.id }
+        // A shared playlist's syncs stay: the group's key is this device's, and does not travel.
+        val syncs = d.syncs.filter { com.xlollx.songport.shared.SharedGroups.sharedSide(it).let { g -> g == null || g in ownIds } }.let { jobs -> if (history) jobs else jobs.map { it.copy(lastReportId = null) } }
         val snapshot = Snapshot(
-            writtenBy = writtenBy, writtenAt = now, groups = own,
-            // A shared playlist's syncs stay: the group's key is this device's, and does not travel.
-            jobs = d.syncs.filter { com.xlollx.songport.shared.SharedGroups.sharedSide(it).let { g -> g == null || g in ownIds } }.let { jobs -> if (history) jobs else jobs.map { it.copy(lastReportId = null) } },
+            writtenBy = writtenBy, writtenAt = now, groups = own, jobs = syncs,
             reports = if (history) d.reports else emptyList(),
             matchCache = d.matchCache, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions,
             settings = portable(d.settings), files = files,
             wrapped = if (history) d.wrapped else emptyList(),
-            device = device, deviceName = deviceName, serverKeys = d.serverKeys,
+            device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
+            pluginsUsed = com.xlollx.songport.plugins.PluginNeeds.used(env, syncs, d.settings.connectors),
         )
         return json.encodeToString(Snapshot.serializer(), snapshot)
     }
@@ -104,7 +117,7 @@ object ConfigBackup {
         return s
     }
 
-    fun summary(s: Snapshot) = Summary(s.jobs.size, s.matchCache.size, s.files.size, s.reports.size, s.writtenBy, s.writtenAt)
+    fun summary(s: Snapshot) = Summary(s.jobs.size, s.matchCache.size, s.files.size, s.reports.size, s.writtenBy, s.writtenAt, plugins = if (Providers.plugins() == null) 0 else s.plugins.orEmpty().size)
 
     /**
      * Brings [s] in: its syncs replace those with the same id and join the others; matches, ignored
@@ -168,10 +181,15 @@ object ConfigBackup {
             )
         }
         com.xlollx.songport.shared.Nway.restore(env, s.groups)
+        val plugins = Providers.plugins()?.restore(s.plugins.orEmpty()) ?: 0
         // The services added come with it: the connector list follows the new settings at once.
-        env.store.data.settings.let { st -> com.xlollx.songport.providers.Providers.configure(st.extraAccounts, st.connectorNames, st.connectors) }
+        env.store.data.settings.let { st -> Providers.configure(st.extraAccounts, st.connectorNames, st.connectors) }
+        // Those whose plugin is not here wait for it (PluginNeeds.waits), rather than fail at every scheduled run.
+        val waiting = com.xlollx.songport.plugins.PluginNeeds.waiting(env, s.jobs)
+        env.store.update { d -> d.copy(pluginWaits = d.jobs.mapTo(HashSet()) { it.id }.let { ids -> (d.pluginWaits - s.jobs.map { it.id }.toSet() + waiting).filterTo(LinkedHashSet()) { it in ids } }) }
+        if (waiting.isNotEmpty()) env.log("config", "${waiting.size} of the syncs brought in wait for a plugin that is not here")
         env.store.flush()
-        return Summary(s.jobs.size, s.matchCache.size, files, s.reports.size, s.writtenBy, s.writtenAt, paused, from)
+        return Summary(s.jobs.size, s.matchCache.size, files, s.reports.size, s.writtenBy, s.writtenAt, paused, from, plugins, com.xlollx.songport.plugins.PluginNeeds.missing(env, s))
     }
 
     /** The settings without what is secret or only means something on this device. */

@@ -15,11 +15,13 @@ import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.PlexProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.OAuthProvider
+import com.xlollx.songport.plugins.PluginSources
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.YouTubeProvider
 import com.xlollx.songport.providers.RatingWriter
 import com.xlollx.songport.providers.brand
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.DailyResume
 import com.xlollx.songport.sync.JobConflicts
 import com.xlollx.songport.sync.PlaylistLinks
 import com.xlollx.songport.sync.SoundCloudPublic
@@ -166,7 +168,8 @@ class Web(
     fun handler(): HttpHandler = HttpHandler { ex ->
         try {
             handle(ex)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // An Error too (memory finished, a stack overflowed): Desktop goes on after it, so the page and the log say it.
             env.log("web", "${ex.requestMethod} ${ex.requestURI.path}: ${e.javaClass.simpleName}: ${e.message}")
             runCatching { send(ex, 500, errorPage(500, "${e.javaClass.simpleName}: ${e.message.orEmpty()}")) }
         } finally {
@@ -296,6 +299,8 @@ class Web(
             path == listOf("notifications") -> notificationHistoryPage(r)
             path == listOf("settings", "schedules") -> schedulesPage(r)
             path == listOf("settings", "blocklist") -> blocklistPage(r)
+            path == listOf("settings", "plugins") && com.xlollx.songport.plugins.PluginsSwitch.shown -> pluginsPage(r)
+            path.take(3) == listOf("settings", "plugins", "community") && communityPages(r, path.drop(3)) -> Unit
             path == listOf("tofix") -> toFixPage(r)
             path[0] == "playlists" -> playlists(r, path.drop(1))
             path[0] == "syncs" -> syncs(r, path.drop(1))
@@ -538,7 +543,7 @@ class Web(
             last == null -> """<span class="muted">Never run</span>"""
             // The connection's failure in plain words, calmly: it runs again by itself.
             last.error != null && last.netError != null -> """<span class="net">☁︎ ${h(last.error)}</span>"""
-            last.error != null -> """<span class="err">${h(last.error)}</span>"""
+            last.error != null -> """<span class="err">${h(last.error)}</span> """ + communityButton(job.id)
             else -> """<span class="ok">+${last.added} −${last.removed}</span>""" + ratingsSet(last.ratingsSet) + FreshnessServer.badge(env, job) +
                 (if (last.unmatched.isNotEmpty()) """ <span class="muted">· ${notFoundLabel(job, last.unmatched.size)}</span>""" else "") +
                 (if (last.sourceEmpty && job.radio == null) """ <span class="err">· the source is empty</span>""" else "") +
@@ -546,7 +551,7 @@ class Web(
                 // Removals the last run held back: seen and confirmed on their own page, for one run.
                 (if (last.heldBack > 0) """ · <a href="/syncs/${q(job.id)}/removals">${last.heldBack} ${if (last.heldBack == 1) "removal" else "removals"} held back</a>""" else "")
         }
-        val next = Runner.nextRun(job)?.let { " · next ${Html.date(it)}" } ?: ""
+        val next = Runner.nextRun(env.store.data, job)?.let { " · next ${Html.date(it)}" } ?: ""
         val radio = job.radio
         val onAir = radio?.let { runner.radio.status[job.id] }?.let { st ->
             if (st.error != null) """<br><span class="err">${h(st.error)}</span>""" else """<br><span class="ok">On air: ${h(st.lastTitle ?: "listening…")}</span>"""
@@ -564,9 +569,28 @@ class Web(
         return """<div class="card" id="sync-${h(job.id)}"${Html.jobStyle(job.color)}><div class="row"><div class="who">$tick<span class="pair">${logo(job.via ?: job.source.provider, 36)}${logo(job.target.provider, 36)}</span><div><a href="/syncs/${q(job.id)}">${if (radio != null) "$RADIO_ICON " else ""}${if (job.shazam) "$SHAZAM_ICON " else ""}${if (job.aiPrompt != null) "$AI_ICON " else ""}${if (job.favorite) """<span title="Favourite" aria-label="Favourite">★</span> """ else ""}<b>${h(job.name)}</b></a><br>
 <span class="muted">${if (radio != null) "${h(job.via?.let { label(it) }?.takeIf { it != radio.station } ?: "Radio")}: ${h(radio.station)}" else "${h(label(job.source.provider))}: ${h(job.source.playlistName)}"} → ${h(label(job.target.provider))}: ${h(job.target.playlistName.ifBlank { "new playlist" })}</span></div></div></div>
 <div>
-<span class="badge">${h(if (radio != null) com.xlollx.songport.sync.RadioTitles.describe(radio) else com.xlollx.songport.sync.Timing.describe(job))}</span>${if (job.archive) " <span class=\"badge\">keeps every track</span>" else if (job.mirrorRemovals) " <span class=\"badge\">mirror</span>" else ""}${if (job.linkedJobId?.let { env.store.job(it) } != null) " <span class=\"badge\">two-way${if (job.twoWayRemovals) ", removals too" else ""}</span>" else ""}${if (!job.enabled) " <span class=\"badge\">${job.scheduledOn?.let { "off, scheduled on ${h(it)}" } ?: "off"}</span>" else ""}$groups
-<span class="muted">Last run ${Html.date(job.lastRunEpoch)}$next</span>$onAir
+<span class="badge">${h(if (radio != null) com.xlollx.songport.sync.RadioTitles.describe(radio) else com.xlollx.songport.sync.Timing.describe(job))}</span>${if (job.archive) " <span class=\"badge\">keeps every track</span>" else if (job.mirrorRemovals) " <span class=\"badge\">mirror</span>" else ""}${if (job.linkedJobId?.let { env.store.job(it) } != null) " <span class=\"badge\">two-way${if (job.twoWayRemovals) ", removals too" else ""}</span>" else ""}${if (job.enabled && com.xlollx.songport.plugins.PluginNeeds.held(env, job)) " <span class=\"badge\">waits for a plugin</span>" else ""}${if (!job.enabled) " <span class=\"badge\">${job.scheduledOn?.let { "off, scheduled on ${h(it)}" } ?: "off"}</span>" else ""}$groups
+<span class="muted">Last run ${Html.date(job.lastRunEpoch)}$next</span>$onAir${if (isRunning) "" else continuesLine(listOf(job), "/syncs/${q(job.id)}/continue")}
 <div class="row"><div>$status</div><div class="actions">${if (isRunning) Html.postButton("/syncs/${q(job.id)}/stop", "Stop", "secondary") else Html.postButton("/syncs/${q(job.id)}/run", if (env.marks.interrupted(RunMarks.SYNC, job.id) != null) "Retry" else "Run now")}${if (!isRunning && last?.targetShrunkFrom?.let { it > 0 } == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", if (last?.targetEmptied == true) "Rebuild" else "Sync anyway", "secondary") else ""}${if (!isRunning && last?.copyFailed == true) " " + Html.postButton("/syncs/${q(job.id)}/run-anyway", env.text("preview_copy_failed_confirm", label(job.target.provider)), "secondary") else ""}$download$moves</div></div></div></div>"""
+    }
+
+    /**
+     * For syncs the day's limit stopped (core's DailyResume): that they go on by themselves and when, with the
+     * button to say no; or the button to let them. "" for any other. The app's words and choices, on its card.
+     */
+    internal fun continuesLine(jobs: List<SyncJob>, action: String): String {
+        val d = env.store.data
+        val states = jobs.mapNotNull { DailyResume.state(d, it) }.ifEmpty { return "" }
+        val at = states.filter { it.on }.minOfOrNull { it.at }
+        val text = if (at != null) env.text("resume_line", Html.date(at)) else env.text("resume_off_line")
+        return """<div class="row"><span class="muted">${h(text)}</span>${Html.postButton(action, env.text(if (at != null) "resume_stop" else "resume_on"), "secondary", mapOf("on" to (at == null).toString()))}</div>"""
+    }
+
+    /** The answer to [continuesLine]; false when none of [jobs] was stopped by the day's limit. */
+    internal fun setContinues(jobs: List<SyncJob>, on: Boolean): Boolean {
+        val stopped = jobs.filter { DailyResume.state(env.store.data, it) != null }
+        env.store.update { d -> stopped.fold(d) { acc, j -> DailyResume.set(acc, j.id, on) } }
+        return stopped.isNotEmpty()
     }
 
     private fun progressText(jobId: String): String {
@@ -671,7 +695,7 @@ $removals"""
     internal fun retryNotFoundButton(job: SyncJob, rep: com.xlollx.songport.model.SyncReport, running: Boolean): String {
         val n = rep.unmatchedTracks.size
         if (n == 0 || running || job.radio != null) return ""
-        val latest = env.store.data.reports.filter { it.jobId == job.id && !it.partial }.maxByOrNull { it.startedEpoch }
+        val latest = env.store.data.reports.filter { it.jobId == job.id && !it.partial && !it.stopped }.maxByOrNull { it.startedEpoch }
         if (latest?.id != rep.id) return ""
         return " " + Html.postButton("/syncs/${q(job.id)}/retry-not-found", if (n == 1) "Search again the 1 not found" else "Search again the $n not found", "secondary")
     }
@@ -769,14 +793,30 @@ $removals"""
             "test" -> if (!provider.requiresAuth || provider.isConnected(env)) connectionTestPage(r, provider) else redirect(r.ex, back)
             "settings" -> {
                 val id = provider.serviceId
+                // The app's check: a secret or an address in the Client ID's place is said, and nothing is saved.
+                val typed = r.form["clientId"]?.let { com.xlollx.songport.providers.KeyId.read(id, provider.setupGuide, it) }
+                typed?.refusal?.let { return redirect(r.ex, "$back?err=${q(env.text(it))}") }
+                val before = store.data.settings
+                // Never shown back, so an empty field is not a wish: only the box takes the saved secret away.
+                val secret = r.form["clientSecret"]?.trim().orEmpty().ifEmpty { if (r.form["clearsecret"] != null) "" else null }
                 store.updateSettings { s ->
                     var n = s
-                    r.form["clientId"]?.let { v -> n = n.copy(clientIds = if (v.isBlank()) n.clientIds - id else n.clientIds + (id to v.trim())) }
-                    r.form["clientSecret"]?.let { v -> n = n.copy(clientSecrets = if (v.isBlank()) n.clientSecrets - id else n.clientSecrets + (id to v.trim())) }
+                    typed?.let { n = n.copy(clientIds = it.id?.let { key -> n.clientIds + (id to key) } ?: (n.clientIds - id)) }
+                    secret?.let { v -> n = n.copy(clientSecrets = if (v.isEmpty()) n.clientSecrets - id else n.clientSecrets + (id to v)) }
                     r.form["redirect"]?.let { v -> n = n.copy(deezerRedirectUrl = v.trim()) }
                     n
                 }
-                redirect(r.ex, "$back?ok=${q("Saved.")}")
+                val had = !before.clientSecrets[id].isNullOrBlank()
+                val note = when {
+                    had && secret == "" -> " The Client secret was removed."
+                    had && secret == null && before.clientIds[id] != null && store.data.settings.clientIds[id] == null ->
+                        " The Client secret is still saved: tick its box to remove it too."
+                    // It may belong to the old Client ID.
+                    had && secret == null && r.form["clientSecret"] != null && store.data.settings.clientIds[id] != before.clientIds[id] ->
+                        " The saved Client secret was kept: if this Client ID has another one, enter it too."
+                    else -> ""
+                }
+                redirect(r.ex, "$back?ok=${q("Saved.$note")}")
             }
             "connect" -> {
                 if (provider is CookieConnector) {
@@ -1303,7 +1343,7 @@ $help</div>"""
         val label = guide?.let { env.text(it.fieldLabelName) } ?: "Client ID"
         sb.append("""<label>${h(label)}</label><input type="text" name="clientId" value="${h(p.ownClientId(env).orEmpty())}" autocomplete="off">""")
         if (guide?.needsSecret == true) {
-            sb.append("""<label>Client secret</label><input type="password" name="clientSecret" placeholder="${if (p.ownClientSecret(env) != null) "saved" else ""}" autocomplete="new-password">""")
+            sb.append(savedSecretField("Client secret", "Client secret", "clientSecret", p.ownClientSecret(env) != null, "new-password"))
         }
         if (guide?.needsRedirectUrl == true) {
             sb.append("""<label>Redirect URL (https)</label><input type="url" name="redirect" value="${h(env.store.data.settings.deezerRedirectUrl)}" placeholder="${h(env.redirectUri)}">""")
@@ -1316,6 +1356,14 @@ $help</div>"""
         )
         return sb.toString()
     }
+
+    /**
+     * The field of a secret that is never shown back: [name], and with one [saved] the box "clearsecret" that
+     * removes it, since the empty field keeps it. [empty]: the label with none saved.
+     */
+    internal fun savedSecretField(label: String, empty: String, name: String, saved: Boolean, autocomplete: String): String =
+        """<label>${h(if (saved) "$label (saved, leave empty to keep it)" else empty)}</label><input type="password" name="$name" autocomplete="$autocomplete">""" +
+            if (saved) """<label class="check inline"><input type="checkbox" name="clearsecret"> Remove the saved secret</label>""" else ""
 
     /** "&project=<number>" from a Google client ID (its project's number), for the Audience page link. */
     private fun projectOf(clientId: String?): String =
@@ -1390,6 +1438,8 @@ if (location.hash.length > 1) {
                     "stop" -> { SyncState.stop(job.id); redirect(r.ex, back) }
                     "pause" -> { SyncState.pause(job.id); redirect(r.ex, back) }
                     "resume" -> { SyncState.resume(job.id); redirect(r.ex, back) }
+                    // Stopped by the day's limit: whether it goes on by itself once that renews (DailyResume).
+                    "continue" -> { setContinues(listOf(job), r.form["on"] == "true"); redirect(r.ex, back) }
                     "toggle" -> { enablePair(job, !job.enabled); redirect(r.ex, back) }
                     "schedule" -> {
                         if (job.radio == null && writesToSynology(Providers.byId(job.target.provider)) && r.form["synologyAck"] != "on")
@@ -1480,6 +1530,7 @@ if (location.hash.length > 1) {
 
     /** The playlist a pasted link names on [src]: the link itself, or where a short link lands. */
     internal suspend fun linkedPlaylist(src: MusicProvider, text: String): String? {
+        if (PluginSources.isPlugin(src.id)) return Providers.plugins()?.resolve(env, text, only = src.id)?.playlistId
         PlaylistLinks.parse(text)?.takeIf { it.providerId == src.serviceId }?.let { return it.playlistId }
         if (src.serviceId == SoundCloudPublic.SERVICE) return SoundCloudPublic.pathFromLink(text)
         val url = Regex("""https?://[^\s<>"']+""").find(text)?.value ?: return null
@@ -1517,7 +1568,7 @@ if (location.hash.length > 1) {
         // Link-only sources need nothing added or connected: they are always offered as a source, and so
         // are the File playlists (Tools › File playlists works without adding File to the services: #138)
         // and the source a page sent here with ("Send to a service").
-        val list = (connected + Providers.services().filter { it.linkOnly || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)))
+        val list = (connected + Providers.services().filter { it.linkOnly || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)) + Providers.pluginSourcesOffered())
             .distinctBy { it.id }
         val dst = r.query["dst"]?.let { Providers.byId(it) }
         // A radio station or Shazam as the source: their own page, with the station or Shazam's playlist chosen.
@@ -1526,13 +1577,17 @@ if (location.hash.length > 1) {
         // "Send to a service" from a File playlist: that file is the source, chosen beforehand.
         val srcPlaylist = r.query["srcPlaylist"].orEmpty()
         val body = StringBuilder(notice(r))
-        if (connected.isEmpty()) {
+        // A file sent to a service goes to a service, not back into File (nor to Last.fm's loved tracks).
+        val targets = list.filter { it.canWrite && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists) }
+        // Playlists that came from a file are a source of their own, with nothing connected too.
+        val files = csvFiles().isNotEmpty()
+        if (connected.isEmpty() && (!files || dst == null && targets.isEmpty())) {
             body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
             return send(r.ex, 200, page("New sync", body.toString()))
         }
         if (src == null || dst == null) {
-            // A file sent to a service goes to a service, not back into File (nor to Last.fm's loved tracks).
-            fun options(writable: Boolean) = list.filter { !writable || (it.canWrite && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists)) }
+            if (targets.none { it !is LocalFilesProvider }) body.append("""<div class="card">To put a file's playlist on a service, connect the service first: <a href="/connectors">Services</a>.</div>""")
+            fun options(writable: Boolean) = (if (writable) targets else list)
                 .joinToString("") { """<option value="${h(it.id)}"${if (!writable && it.id == src?.id) " selected" else ""}>${h(it.label(env))}</option>""" }
             body.append(
                 """<form method="get" action="/syncs/new" class="card"><label>From</label><select name="src">${options(false)}</select>
@@ -1553,11 +1608,13 @@ ${if (srcPlaylist.isNotEmpty()) """<input type="hidden" name="srcPlaylist" value
             """<option value="${h(p.id)}"${if (chosen.isNotEmpty() && p.id == chosen) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>"""
         }
         val schedules = Schedule.values().joinToString("") { """<option value="${it.name}"${if (it == Schedule.DAILY) " selected" else ""}>${h(scheduleName(it))}</option>""" }
+        // A web plugin that opens links takes one pasted here too.
+        val alsoLinks = Providers.plugins()?.readsLinks(src.id) == true
         body.append(
             """<form method="post" action="/syncs" class="card">
 <input type="hidden" name="src" value="${h(src.id)}"><input type="hidden" name="dst" value="${h(dst.id)}">
 ${if (src.linkOnly) """<label>Public link on ${h(src.label(env))}</label><input type="url" name="srcLink" required placeholder="${linkHint(src)}">"""
-            else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist" required>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>"""}
+            else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist"${if (alsoLinks) "" else " required"}>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>${if (alsoLinks) """<label>Or a link that ${h(src.label(env))} opens</label><input type="url" name="srcLink">""" else ""}"""}
 <label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()))}</select>${synologyField(dst)}
 <label>Name of the sync (optional)</label><input type="text" name="name">
 ${timingFields(null)}
@@ -1574,8 +1631,8 @@ ${changesFields(null)}${coverField(null, dst)}${ratingsField(null, src, dst)}${p
         if (writesToSynology(dst) && r.form["synologyAck"] != "on") return redirect(r.ex, "$back&err=${q(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")}")
         // A link-only source (SoundCloud, NetEase, QQ Music): the pasted link, short links followed,
         // is the playlist, and reading its name now says at once whether it is public.
-        val linked = if (src.linkOnly) {
-            val path = runBlocking { linkedPlaylist(src, r.form["srcLink"].orEmpty()) }
+        val linked = if (src.linkOnly || PluginSources.isPlugin(src.id) && !r.form["srcLink"].isNullOrBlank()) {
+            val path = runCatching { runBlocking { linkedPlaylist(src, r.form["srcLink"].orEmpty()) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
                 ?: return redirect(r.ex, "$back&err=${q(wrongSourceHint(src, r.form["srcLink"].orEmpty()) ?: "Not a link to a public playlist on ${src.label(env)}.")}")
             runCatching { runBlocking { src.playlistInfo(env, path) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
         } else null
@@ -1654,7 +1711,7 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
         if (reports.isNotEmpty()) body.append("<h2>Last runs</h2>")
         for (rep in reports) {
             body.append("""<div class="card"><div class="row"><b>${Html.date(rep.startedEpoch)}</b><span class="muted">${rep.durationMs / 1000} s · source ${rep.sourceCount} · destination ${rep.targetCount}</span></div>""")
-            body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else """<p class="ok">+${rep.added} added · −${rep.removed} removed${if (rep.ratingsSet > 0) " · ★ ${rep.ratingsSet} ${if (rep.ratingsSet == 1) "rating" else "ratings"} set" else ""}</p>""")
+            body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else if (rep.stopped) """<p class="muted">Stopped with its multi sync before it started</p>""" else """<p class="ok">+${rep.added} added · −${rep.removed} removed${if (rep.ratingsSet > 0) " · ★ ${rep.ratingsSet} ${if (rep.ratingsSet == 1) "rating" else "ratings"} set" else ""}</p>""")
             rep.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
             // Found and refused by the target's service when added (#95): said apart from the not found.
             val refused = rep.unmatchedTracks.filter { it.id in rep.rejected }
@@ -1690,7 +1747,7 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
 
     private fun log(r: Req) {
         val lines = Log.recent().takeLast(500).reversed()
-        send(r.ex, 200, page("Log", """<div class="card row"><div><b>Something wrong?</b><br><span class="muted">Opens a report on GitHub with the version and the last lines of this log filled in. Read it before you send it: remove anything you would rather not share.</span></div><a class="button" href="${h(issueUrl())}" target="_blank" rel="noopener">Report an issue on GitHub</a></div>
+        send(r.ex, 200, page("Log", """<div class="card row"><div><b>Something wrong?</b><br><span class="muted">Opens a report on GitHub with the version and the last lines of this log filled in. Read it before you send it: remove anything you would rather not share.</span></div><a class="button" href="${h(issueUrl())}" target="_blank" rel="noopener">Report an issue on GitHub</a>${communityButton()}</div>
 <p class="muted">Newest first. The full log is <code>songport.log</code> in the data folder${if (edition == Html.Edition.SERVER) ", and <code>docker logs</code> shows it too" else ""}.</p><pre>${h(lines.joinToString("\n"))}</pre>"""))
     }
 

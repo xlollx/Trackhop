@@ -329,6 +329,13 @@ data class StoreData(
      */
     val toFixLater: Map<String, Set<String>> = emptyMap(),
     /**
+     * Syncs a restore brought here without the plugin they need: their scheduled runs wait until it is
+     * here ([com.xlollx.songport.plugins.PluginNeeds.waits]). Stays on the device; not written while there is none.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val pluginWaits: Set<String> = emptySet(),
+    /**
      * When the saved matches to each account of a server whose ids can change were last found good
      * (see sync/LostMatches), by connector id: checked again a day later, not on every run.
      */
@@ -341,6 +348,8 @@ data class StoreData(
     val scheduleOffer: String? = null,
     /** The syncs that were offered that, by job id: each is asked once, never twice. Stays on the device too. */
     val scheduleOffered: Set<String> = emptySet(),
+    /** The syncs a quota of the day stopped, by job id, and when each goes on by itself (sync/DailyResume). Stays on the device too. */
+    val dailyResume: Map<String, com.xlollx.songport.sync.DailyResume.Plan> = emptyMap(),
     /** The [com.xlollx.songport.sync.ServerKeys.REVISION] the caches' keys are written under: 0, a state from before each server of one's own had its keys. */
     val serverKeys: Int = 0,
 ) {
@@ -440,6 +449,14 @@ open class FileStore(val dir: File) {
     private val goodCopyOffer = File(dir, "$GOOD_COPY.offer")
     @Volatile private var goodCopyAt = 0L
 
+    /**
+     * What this start read well, until it is the last good copy: written a moment after the start
+     * ([START_COPY_DELAY_MS]), so nobody waits for it, and always before anything is written over
+     * the state ([write]). A start cut short in between leaves the state as it was read, and the
+     * next start makes the copy.
+     */
+    private var startCopy: String? = null
+
     private val _state = MutableStateFlow(load().also { Providers.configure(it.settings.extraAccounts, it.settings.connectorNames, it.settings.connectors) })
     val state: StateFlow<StoreData> get() = _state
     val data: StoreData get() = _state.value
@@ -463,6 +480,7 @@ open class FileStore(val dir: File) {
      * beside it (`store.json.before-restore`). False, and nothing changed, when the copy cannot be read or saved.
      */
     fun restoreGoodCopy(): Boolean {
+        keepStartCopy()
         val restored = runCatching { read(json.decodeFromString<StoreData>(goodCopy.readText())) }.getOrNull() ?: return false
         flush()
         runCatching { if (file.exists()) AtomicFiles.copy(file, File(file.parentFile, BEFORE_RESTORE)) }
@@ -508,7 +526,7 @@ open class FileStore(val dir: File) {
         return try {
             text = file.readText()
             // Radio and Shazam syncs from before their connectors are brought to them (sync/RadioConnectors).
-            read(json.decodeFromString<StoreData>(text)).also { keepGoodCopy(text) }
+            read(json.decodeFromString<StoreData>(text)).also { startCopy = text }
         } catch (e: Exception) {
             // Fallback, after the usual read: a newer version's state (the person went back a version)
             // read with what this one does not know left at its defaults, rather than an empty start.
@@ -604,6 +622,8 @@ open class FileStore(val dir: File) {
     private fun write(): Boolean = synchronized(writeLock) {
         // Closed: the file is another store's now, and nothing here is written over it.
         if (closed) return false
+        // What the start read is safe in its copy before the first write over it.
+        keepStartCopy()
         val snapshot = _state.value
         // Whole or not at all (AtomicFiles): a write cut short leaves the last state saved in place.
         try {
@@ -619,6 +639,12 @@ open class FileStore(val dir: File) {
         }
     }
 
+    /** What the start read well becomes the last good copy, once. */
+    private fun keepStartCopy() = synchronized(writeLock) {
+        startCopy?.let { startCopy = null; keepGoodCopy(it) }
+        Unit
+    }
+
     /** Scrive subito (es. prima che il processo venga fermato). */
     fun flush() {
         synchronized(lock) { pendingWrite?.cancel(false); pendingWrite = null }
@@ -626,6 +652,9 @@ open class FileStore(val dir: File) {
     }
 
     @Volatile private var closed = false
+
+    // Here, with everything the copy needs made already.
+    private val startCopyTask = if (startCopy == null) null else writer.schedule({ keepStartCopy() }, START_COPY_DELAY_MS, TimeUnit.MILLISECONDS)
 
     /**
      * The last state to the file, then nothing more, for good: no write waiting, no thread left, and
@@ -636,7 +665,7 @@ open class FileStore(val dir: File) {
      * day it stopped. The app never closes its store, nor does a server for one person.
      */
     fun close() {
-        synchronized(lock) { pendingWrite?.cancel(false); pendingWrite = null; writer.shutdown() }
+        synchronized(lock) { pendingWrite?.cancel(false); pendingWrite = null; startCopyTask?.cancel(false); writer.shutdown() }
         // Under the lock every write holds: one under way ends first, and none starts after this one.
         synchronized(writeLock) { write(); closed = true }
     }
@@ -748,15 +777,19 @@ open class FileStore(val dir: File) {
         val replaced = d.reports.any { it.id == report.id }
         // A skipped run right after another skipped run of the same sync takes its place: a day of
         // hourly "unchanged" runs never pushes the runs that listed something out of the history.
-        val before = if (!replaced && report.skipped) d.reports.firstOrNull { it.jobId == report.jobId }?.takeIf { it.skipped }
+        val before = if (!replaced && report.skipped) d.reports.firstOrNull { it.jobId == report.jobId }?.takeIf { it.skipped && it.stopped == report.stopped }
             ?.let { prev -> d.reports.filter { it.id != prev.id } } ?: d.reports else d.reports
         val all = if (replaced) d.reports.map { if (it.id == report.id) report else it } else listOf(report) + before
         val reports = if (replaced) all else all.take(MAX_REPORTS)
         d.copy(
             reports = reports,
             droppedAdded = d.droppedAdded + all.drop(reports.size).filter { !it.partial }.sumOf { it.added },
-            jobs = d.jobs.map { if (it.id == report.jobId) it.copy(lastRunEpoch = report.startedEpoch, lastReportId = report.id) else it },
-        )
+            jobs = d.jobs.map { if (it.id == report.jobId) it.copy(
+                lastRunEpoch = report.startedEpoch,
+                // Stopped before its turn: that turn has passed, and what its last real run left still stands.
+                lastReportId = if (report.stopped) it.lastReportId else report.id,
+            ) else it },
+        ).let { n -> n.copy(dailyResume = com.xlollx.songport.sync.DailyResume.after(n, report)) }
     }
 
     fun report(id: String): SyncReport? = data.reports.firstOrNull { it.id == id }
@@ -766,7 +799,7 @@ open class FileStore(val dir: File) {
         val next = d.copy(reports = d.reports.map { if (it.id == id) fn(it) else it })
         val after = next.reports.firstOrNull { it.id == id }
         // A one-off transfer whose review is done (nothing left to review) goes: its report stays in the log.
-        if (before != null && after != null && com.xlollx.songport.sync.OneOffs.reviewed(before, after) && next.jobs.any { it.id == after.jobId && it.oneOff }) withoutJob(next, after.jobId)
+        if (before != null && after != null && com.xlollx.songport.sync.OneOffs.reviewed(before, after) && !after.unfinished && next.jobs.any { it.id == after.jobId && it.oneOff }) withoutJob(next, after.jobId)
         else next
     }
 
@@ -1014,6 +1047,8 @@ open class FileStore(val dir: File) {
         const val BEFORE_RESTORE = "store.json.before-restore"
         /** How often at most the last good copy is renewed after a save (a start always renews it). */
         internal var GOOD_COPY_EVERY_MS = 60 * 60_000L
+        /** How long after a start the state it read is copied: past the first screen. */
+        internal var START_COPY_DELAY_MS = 3_000L
         private const val MAX_DAMAGED = 3
         /** How long a track a service said it holds, though unlisted, counts as present without asking again. */
         private const val PRESENT_TTL_MS = 30L * 24 * 3_600_000
@@ -1109,6 +1144,7 @@ open class FileStore(val dir: File) {
                 // The offer to schedule it goes with it, open or answered.
                 scheduleOffer = d.scheduleOffer?.takeIf { r -> d.reports.firstOrNull { it.id == r }?.jobId != id },
                 scheduleOffered = d.scheduleOffered - id,
+                dailyResume = d.dailyResume - id,
             )
 
         /** Key of [StoreData.pairStates]: the two halves' ids, the same whichever half asks. */

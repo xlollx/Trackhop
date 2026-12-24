@@ -57,13 +57,14 @@ internal fun Web.multiJson(group: SharedGroup): JsonObject {
         put("days", buildJsonArray { anchor?.days?.forEach { add(it) } })
         put("enabled", members.flatMap { listOfNotNull(it.down, it.up) }.any { it.enabled })
         put("running", run != null)
-        put("nextRun", anchor?.let { Runner.nextRun(it) }?.let { JsonPrimitive(it) } ?: JsonNull)
+        put("nextRun", anchor?.let { Runner.nextRun(env.store.data, it) }?.let { JsonPrimitive(it) } ?: JsonNull)
         put("syncs", buildJsonArray { Nway.order(env, group, manual = true).forEach { add(it.id) } })
         // The last run, its syncs added up: added and removed on the targets' playlists only (NwayHistory).
         put("lastResult", last?.let { r ->
             buildJsonObject {
                 put("started", r.startedEpoch); put("ok", r.ok); put("added", r.added); put("removed", r.removed)
                 put("notFound", r.unmatched.size); put("sourceCount", r.sourceCount); put("error", r.error?.let { JsonPrimitive(it) } ?: JsonNull)
+                put("stopped", r.stopped)
             }
         } ?: JsonNull)
     }
@@ -130,6 +131,10 @@ internal fun Web.apiMulti(ex: HttpExchange, method: String, rest: List<String>, 
         rest.size == 3 && rest[2] == "run" && method == "POST" -> {
             if (!runner.startGroup(group)) return true.also { error(409, "${group.name} is running already.") }
             json(202, buildJsonObject { put("started", group.id); put("syncs", buildJsonArray { Nway.order(env, group, manual = true).forEach { add(it.id) } }) })
+        }
+        rest.size == 3 && rest[2] == "stop" && method == "POST" -> {
+            if (!runner.stopGroup(group)) return true.also { error(409, "${group.name} is not running.") }
+            json(200, multiJson(group))
         }
         rest.size == 3 && rest[2] == "targets" && method == "POST" -> {
             val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"service\", \"playlist\"?, \"way\"?}.") }

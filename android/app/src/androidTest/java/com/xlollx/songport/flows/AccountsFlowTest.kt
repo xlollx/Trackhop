@@ -23,6 +23,8 @@ import org.junit.runner.RunWith
 /** Accounts: add a (fake) service as a connector, sign in, rename it, remove it; removal refused while a sync uses it. */
 @RunWith(AndroidJUnit4::class)
 class AccountsFlowTest : FlowTest() {
+    override val drawnAsInTheApp = true
+
     override val connectedAtStart = listOf("spotify")
 
     @Test

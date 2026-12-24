@@ -163,7 +163,7 @@ object NwayUi {
         return Nway.source(g, Nway.members(d.jobs, g.id))?.playlist?.provider
     }
 
-    /** "Sync now" on a group: its syncs in the group's order, one after the other; paused or not, as Sync now on a paused classic sync. */
+    /** "Sync now" on a group: its syncs in the group's order, its targets side by side (ParallelRuns); paused or not, as Sync now on a paused classic sync. */
     fun run(ctx: android.content.Context, group: SharedGroup) {
         val order = Nway.order(ctx.env, group, manual = true).map { it.id }
         // Nothing skipped in silence.
@@ -467,7 +467,7 @@ private fun groupScheduleLabel(d: StoreData, job: SyncJob?): String {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GroupScheduleDialog(timing: SyncJob, onDismiss: () -> Unit, onSave: (String?, Schedules.Spec) -> Boolean) {
+internal fun GroupScheduleDialog(timing: SyncJob, onDismiss: () -> Unit, onSave: (String?, Schedules.Spec) -> Boolean) {
     val ctx = LocalContext.current
     val data by Store.get(ctx).state.collectAsState()
     var everyM by rememberSaveable { mutableIntStateOf(Timing.interval(timing)) }
@@ -659,6 +659,7 @@ internal fun groupStatusText(g: NwayStatus.Group): String {
         CardStatus.OFFLINE -> stringResource(R.string.pill_stopped_offline)
         CardStatus.HELD_BACK -> stringResource(R.string.pill_held_back)
         CardStatus.INCOMPLETE -> stringResource(R.string.pill_incomplete)
+        CardStatus.GOES_ON -> stringResource(R.string.resume_pill)
         CardStatus.NOT_ADDED -> stringResource(R.string.pill_not_added, g.count)
         // The services are named after it (one) or on the group's page (several): the refused said without them.
         CardStatus.NOT_FOUND -> toFixText(g.count, g.refused, null)
@@ -806,6 +807,7 @@ fun NwayGroupScreen(
                     CardStatus.OFFLINE -> stringResource(R.string.pill_stopped_offline)
                     CardStatus.HELD_BACK -> stringResource(R.string.nway_held, st.count)
                     CardStatus.INCOMPLETE -> stringResource(R.string.pill_incomplete)
+                    CardStatus.GOES_ON -> stringResource(R.string.resume_pill)
                     CardStatus.NOT_ADDED -> stringResource(R.string.pill_not_added, st.count)
                     CardStatus.NOT_FOUND -> if (st.refusedCount > 0) toFixText(st.count, st.refusedCount, nwayService(m.playlist.provider))
                         else stringResource(R.string.nway_not_found_review, st.count)

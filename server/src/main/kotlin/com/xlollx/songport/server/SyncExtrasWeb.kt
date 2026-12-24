@@ -102,7 +102,7 @@ private fun Web.previewHtml(job: SyncJob, plan: com.xlollx.songport.model.SyncPl
     return """<div class="card"><h2 style="margin-top:0">${h(job.name)}</h2><p class="muted">${h(label(job.source.provider))}: ${h(job.source.playlistName)} → ${h(label(job.target.provider))}: ${h(job.target.playlistName.ifBlank { "new playlist" })}</p>
 <div class="stats"><p class="stat"><b>${plan.sourceCount}</b><span class="muted">in the source</span></p><p class="stat"><b>${plan.alreadyPresent}</b><span class="muted">already there</span></p><p class="stat"><b>${plan.ignored}</b><span class="muted">ignored</span></p></div>
 $nothing$shrunk${songs("Will add", plan.toAdd, block = true)}${songs("Will remove", plan.toRemove)}$held${songs("Not found", plan.unmatched, open = false)}${songs("To check", plan.uncertain.map { it.source }, open = false)}
-${plan.notes.joinToString("") { """<p class="muted">${h(it)}</p>""" }}
+${(plan.notes + listOfNotNull(env.text("resume_preview").takeIf { plan.dailyStop != null && job.enabled })).joinToString("") { """<p class="muted">${h(it)}</p>""" }}
 <p class="muted">Nothing was changed. A run may still find a little more or less: the services can change in the meantime.</p>
 <div class="actions">${Html.postButton("/syncs/$id/run", "Run now")} <a class="button secondary" href="/syncs/$id">Back to the sync</a></div></div>"""
 }

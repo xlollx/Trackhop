@@ -44,9 +44,10 @@ internal class CliCommands(
         "show" -> show(one(p, "show <sync>"))
         "run" -> runSyncs(p, o.has("all"), o.has("wait"), o.has("anyway"), group(o), o.has("confirm-removals"), o.has("retry-not-found"))
         "enable", "disable" -> toggle(one(p, "$command <sync>"), command == "enable")
-        "new" -> newSync(p, o)
-        "edit" -> editSync(p, o)
-        "delete", "rm" -> deleteSync(one(p, "delete <sync>"))
+        "continue" -> { need(p, 2, "continue <sync> <on|off>"); continues(p.dropLast(1).joinToString(" "), p.last()) }
+        "new" -> newSync(p, o).also { unused(o) }
+        "edit" -> editSync(p, o).also { unused(o) }
+        "delete", "rm" -> deleteSync(one(p, "delete <sync>"), o.has("yes"))
         "move" -> { need(p, 2, "move <sync> <position|up|down|top|bottom>"); move(p.dropLast(1).joinToString(" "), p.last()) }
         "stop", "pause", "resume" -> runState(one(p, "$command <sync>"), command)
         "preview" -> preview(one(p, "preview <sync>"))
@@ -95,7 +96,7 @@ internal class CliCommands(
         "crowded" -> crowded()
         "spread" -> spread(o.has("apply"))
         "multi" -> CliMulti(this).run(p, o)
-        else -> CliConn(this).run(command, p, o) ?: CliRadio(this).run(command, p, o) ?: CliV2(this).run(command, p, o) ?: CliParity(this).run(command, p, o) ?: CliNotifications(this).run(command, p, o) ?: CliBlocklist(this).run(command, p, o) ?: CliUpdater(this).run(command, p, o) ?: CliAssistants(this).run(command, p, o) ?: throw Cli.Failure(2, "unknown command \"$command\". See: trackhop help")
+        else -> CliConn(this).run(command, p, o) ?: CliRadio(this).run(command, p, o) ?: CliV2(this).run(command, p, o) ?: CliParity(this).run(command, p, o) ?: CliNotifications(this).run(command, p, o) ?: CliBlocklist(this).run(command, p, o) ?: CliUpdater(this).run(command, p, o) ?: CliAssistants(this).run(command, p, o) ?: CliPlugins(this).run(command, p, o) ?: CliCommunity(this).run(command, p, o) ?: throw Cli.Failure(2, "unknown command \"$command\". See: trackhop help")
     }
 
     private fun need(p: List<String>, n: Int, form: String) { if (p.size < n) throw Cli.Failure(2, "usage: trackhop $form") }
@@ -201,6 +202,7 @@ internal class CliCommands(
         matchingLine(o).takeIf { it.isNotEmpty() }?.let { out.println("  matching: $it") }
         groups(o).takeIf { it.isNotEmpty() }?.let { out.println("  $it") }
         o.l("nextRun")?.let { out.println("  next run ${whenAt(it)}") }
+        continuesText(o)?.let { out.println("  $it") }
         val runs = o["runs"]?.jsonArray.orEmpty()
         if (runs.isNotEmpty()) out.println("Runs:")
         for (r in runs.map { it.jsonObject }) out.println("  ${whenAt(r.l("started"))}  ${result(r)}")
@@ -565,6 +567,8 @@ internal class CliCommands(
         o.value("at")?.let { put("at", it) }
         o.value("days")?.let { d -> put("days", buildJsonArray { d.split(',').filter { it.isNotBlank() }.forEach { add(day(it)) } }) }
         o.value("changes")?.let { put("changes", it) }
+        // Both given were always taken as --follows.
+        if (o.has("no-follows")) put("follows", false)
         if (o.has("follows")) put("follows", true)
         o.value("color")?.let { put("color", if (it == "none") "" else it) }
         o.value("label")?.let { put("label", if (it == "none") "" else it) }
@@ -628,6 +632,12 @@ internal class CliCommands(
         return buildJsonObject { tags.forEach { (k, v) -> put(k, v) } }
     }
 
+    /** The options given that the command never looked at (another command's): one line, apart from the answer, instead of nothing. */
+    private fun unused(o: Cli.Opts) {
+        val left = o.unread()
+        if (left.isNotEmpty() && !asJson) err?.println("trackhop: not an option of this command, so nothing was done with it: ${left.joinToString(", ") { "--$it" }}")
+    }
+
     private fun isLink(s: String) = s.startsWith("http://") || s.startsWith("https://")
 
     private fun newSync(p: List<String>, o: Cli.Opts): Int {
@@ -671,8 +681,13 @@ internal class CliCommands(
     /** ", two-way" for half of a pair (with its removals when they travel too), "" for a sync on its own. */
     private fun pair(o: JsonObject) = if (o.b("twoWay")) ", two-way" + (if (o.b("twoWayRemovals")) " with removals" else "") else ""
 
-    private fun deleteSync(ask: String): Int {
+    /** Only a whole name or an id deletes: a piece of a name may be another sync's than the one meant ([yes]: it is meant). */
+    private fun deleteSync(ask: String, yes: Boolean): Int {
         val target = sync(ask)
+        val name = target.s("name")
+        if (!yes && ask != target.s("id") && !name.trim().equals(ask.trim(), ignoreCase = true)) {
+            throw Cli.Failure(2, "\"$ask\" is only a part of a name: nothing was deleted. To delete that sync, give its whole name or its id: trackhop delete \"$name\" (${target.s("id")})")
+        }
         val r = api.send("DELETE", "syncs/${enc(target.s("id"))}")
         if (asJson) print(r) else out.println("Deleted ${target.s("name")}. Its playlists stay as they are.")
         return 0
@@ -683,6 +698,18 @@ internal class CliCommands(
         val r = api.post("syncs/${enc(target.s("id"))}/move", buildJsonObject { to.toIntOrNull()?.let { put("to", it) } ?: put("to", to) }).jsonObject
         if (asJson) print(r) else out.println("${target.s("name")}: now ${r.n("position")} of ${r.n("of")}")
         return 0
+    }
+
+    /** A sync a service's daily limit stopped: whether it goes on by itself once that renews. */
+    private fun continues(ask: String, answer: String): Int {
+        val on = when (answer.lowercase()) { "on" -> true; "off" -> false; else -> throw Cli.Failure(2, "usage: trackhop continue <sync> <on|off>") }
+        val o = api.send("PATCH", "syncs/${enc(sync(ask).s("id"))}", buildJsonObject { put("continues", on) }).jsonObject
+        if (asJson) print(o) else out.println("${o.s("name")}: ${continuesText(o) ?: "nothing to continue"}")
+        return 0
+    }
+
+    private fun continuesText(o: JsonObject): String? = (o["continues"] as? JsonObject)?.let { c ->
+        if (c.b("on")) "stopped by today's limit, continues by itself ${whenAt(c.l("at"))}" else "stopped by the daily limit, does not continue by itself"
     }
 
     private fun runState(ask: String, what: String): Int {
@@ -1192,8 +1219,12 @@ internal class CliCommands(
         if (asJson) return print(r).let { 0 }
         val what = "${r.n("syncs")} syncs, ${r.n("matches")} matches chosen by hand, ${r.n("files")} File playlists, ${r.n("channels")} notification channels"
         out.println(if (r.b("imported")) "Imported $what. Connect the services again: the syncs carry on from there." else "${f.name} holds $what${r.s("writtenBy").takeIf { it.isNotEmpty() }?.let { ", from $it" } ?: ""}. Nothing changed (--dry-run).")
+        missing(r)
         return 0
     }
+
+    /** What the file's syncs need and is not here, as the server says it. */
+    private fun missing(r: JsonObject) = r["missing"]?.jsonArray?.mapNotNull { it.str() }.orEmpty().forEach { out.println(it) }
 
     /**
      * An encrypted file: its password (asked, or TRACKHOP_BACKUP_PASSWORD) goes in a header;
@@ -1218,11 +1249,13 @@ internal class CliCommands(
         if (!r.b("imported")) {
             out.println("${f.name} holds $what${r.s("writtenBy").takeIf { it.isNotEmpty() }?.let { ", from $it" } ?: ""}. Nothing changed (--dry-run).")
             if (conflicts.isNotEmpty()) out.println("Sign-ins already here, kept unless --replace-sign-ins: ${conflicts.joinToString(", ")}")
+            missing(r)
             return 0
         }
         out.println("Imported $what. Sign-ins restored: ${r.n("restored")}${if (r.n("kept") > 0) ", ${r.n("kept")} of this Trackhop's own kept (--replace-sign-ins replaces them)" else ""}.")
         if (r.b("webSkipped")) out.println("The web sign-ins come from a phone's Trackhop Bridge (or are not allowed here) and were not used: paste those services' cookies again.")
         if (r.n("paused") > 0) out.println("${r.n("paused")} scheduled syncs from the other device were turned off here (--replaces-device keeps them on).")
+        missing(r)
         if (o.has("replaces-device")) out.println("Now turn off or uninstall Trackhop on the other device, or both will run the same syncs.")
         return 0
     }

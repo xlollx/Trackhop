@@ -1,5 +1,6 @@
 package com.xlollx.songport.ui
 
+import com.xlollx.songport.sync.DailyResume
 import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
@@ -48,7 +49,7 @@ internal object NwayStatus {
      * removals on hold, as on a card; no internet is not a failure (the sync runs again by itself),
      * so it only shows when nothing else is waiting.
      */
-    private val SERIOUS = listOf(CardStatus.ERROR, CardStatus.HELD_BACK, CardStatus.INCOMPLETE, CardStatus.NOT_ADDED, CardStatus.NOT_FOUND, CardStatus.TO_CHECK, CardStatus.OFFLINE)
+    private val SERIOUS = listOf(CardStatus.ERROR, CardStatus.HELD_BACK, CardStatus.INCOMPLETE, CardStatus.NOT_ADDED, CardStatus.NOT_FOUND, CardStatus.TO_CHECK, CardStatus.OFFLINE, CardStatus.GOES_ON)
 
     private fun rank(s: CardStatus): Int = SERIOUS.indexOf(s).let { if (it < 0) SERIOUS.size else it }
 
@@ -57,7 +58,7 @@ internal object NwayStatus {
     /** One sync of a member, at rest. An empty source is no news here: a new playlist that only receives sends nothing. */
     private fun one(d: StoreData, job: SyncJob): Triple<CardStatus, SyncJob, SyncReport?> {
         val r = report(d, job)
-        return Triple(cardStatus(isRunning = false, enabled = true, report = r, radio = true), job, r)
+        return Triple(cardStatus(isRunning = false, enabled = true, report = r, radio = true, goesOn = DailyResume.active(d, job.id) != null), job, r)
     }
 
     /** [m] at rest: the more serious of its two syncs (a target has one). */

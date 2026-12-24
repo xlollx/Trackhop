@@ -1,6 +1,7 @@
 package com.xlollx.songport.flows
 
 import com.xlollx.songport.shared.NwayRun
+import android.content.Intent
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
+import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.data.Looks
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Progress
@@ -19,6 +21,8 @@ import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.SharedGroup
+import com.xlollx.songport.sync.DailyResume
+import com.xlollx.songport.sync.SyncControlReceiver
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.ui.GROUP_BAR_TAG
 import com.xlollx.songport.ui.GROUP_RUN_HEAD_TAG
@@ -205,14 +209,103 @@ class MultiSyncFlowTest : FlowTest() {
         waitFor("the bar gone") { !tagged(GROUP_BAR_TAG) }
     }
 
+    /** Two services at work at once: both ringed and by the bar, the words count them, and the card's pause and stop reach both. */
+    @Test
+    fun severalServicesAtWorkShowTogetherAndPauseAndStopReachThemAll() {
+        seed(minimal = false, style = "satin")
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Trip mix")
+        val downs = members().map { it.down.id }
+        try {
+            SyncState.batchStart("batch-test", group.id, Nway.order(app.env, group).map { it.id })
+            SyncState.batchDone("batch-test", members().first().up!!.id, SyncState.JobResult())
+            downs.forEach { SyncState.start(it); SyncState.progress(it, Progress(Progress.Step.MATCHING, 3, 8)) }
+            waitText(s(R.string.nway_run_place, Providers.byId("spotify")!!.label(app.env) + " +1", 1, 2), substring = true)
+            for (p in listOf("spotify", "deezer")) {
+                waitFor("$p ringed") { tagged(groupLogoTag(NwayRun.Phase.NOW, p)) }
+                waitFor("$p by the bar") { tagged("$GROUP_BAR_TAG:$p") }
+            }
+            snapshot("multi-5-card-two-at-work")
+            clickDesc(s(R.string.sync_pause))
+            waitFor("both asked to pause") { SyncState.paused.value.containsAll(downs) }
+            clickDesc(s(R.string.sync_resume))
+            waitFor("both go on") { downs.none { SyncState.isPaused(it) } }
+            // The page: a row each.
+            click("Trip mix")
+            for (p in listOf("spotify", "deezer")) waitFor("$p now") { tagged(groupRowTag(NwayRun.Phase.NOW, p)) }
+            back()
+            waitText("Trip mix")
+            clickDesc(s(R.string.sync_stop))
+            waitFor("both asked to stop") { SyncState.stopping.value.containsAll(downs) }
+        } finally {
+            downs.forEach { SyncState.finish(it) }
+            SyncState.batchEnd("batch-test")
+        }
+    }
+
+    /** Stop on the card while one is at work and another waits: the one that waits never starts, and is in the log as stopped, not failed. */
+    @Test
+    fun stopOnTheCardEndsTheTurnsOfTheOnesThatWait() {
+        seed(minimal = false, style = "satin")
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Trip mix")
+        val (first, second) = members().map { it.down.id }
+        try {
+            SyncState.batchStart("batch-test", group.id, Nway.order(app.env, group).map { it.id })
+            SyncState.batchDone("batch-test", members().first().up!!.id, SyncState.JobResult())
+            SyncState.start(first); SyncState.progress(first, Progress(Progress.Step.MATCHING, 3, 8))
+            waitFor("one ringed") { tagged(groupLogoTag(NwayRun.Phase.NOW, "spotify")) }
+            clickDesc(s(R.string.sync_stop))
+            waitFor("the one at work asked to stop") { first in SyncState.stopping.value }
+            assertFalse("the other never starts", SyncState.startInBatch("batch-test", second))
+            val line = store.data.reports.first { it.jobId == second }
+            assertTrue(line.stopped && line.ok)
+            assertTrue("nothing is switched off", Nway.jobsOf(store.data, group.id).all { it.enabled })
+        } finally {
+            SyncState.finish(first)
+            SyncState.batchEnd("batch-test")
+        }
+        waitText("Trip mix")
+        assertFalse(exists(s(R.string.pill_error), substring = true))
+    }
+
+    /** Stop on the notification of one of its syncs is the card's: the whole multi sync, with what would go on by itself after the day's limit. A sync of its own is left alone. */
+    @Test
+    fun stopOnOneSyncsNotificationStopsTheWholeMultiSync() {
+        seed(minimal = false)
+        val now = System.currentTimeMillis()
+        val (first, second) = members().map { it.down.id }
+        fun side(p: PlaylistRef) = FileStore.sideKey(p.provider, p.playlistId)
+        store.update { d -> d.copy(dailyResume = d.jobs.associate { it.id to DailyResume.Plan("youtube", now + 3_600_000L, now, side(it.source) + ">" + side(it.target)) }) }
+        val ofIt = Nway.jobsOf(store.data, group.id).map { it.id }.toSet()
+        assertEquals("all wait for the day's limit", ofIt + "plain", store.data.dailyResume.keys.filter { DailyResume.active(store.data, it) != null }.toSet())
+        try {
+            SyncState.batchStart("batch-test", group.id, Nway.order(app.env, group).map { it.id })
+            SyncState.start(first); SyncState.progress(first, Progress(Progress.Step.MATCHING, 3, 8))
+            app.sendBroadcast(Intent(app, SyncControlReceiver::class.java).setAction(SyncControlReceiver.ACTION_STOP).putExtra(SyncControlReceiver.EXTRA_JOB, first))
+            waitFor("the one at work asked to stop") { first in SyncState.stopping.value }
+            waitFor("nothing of it goes on by itself") { ofIt.none { DailyResume.active(store.data, it) != null } }
+            assertFalse("the other never starts", SyncState.startInBatch("batch-test", second))
+            assertTrue(store.data.reports.first { it.jobId == second }.stopped)
+            assertTrue("the sync of its own still goes on", DailyResume.active(store.data, "plain") != null)
+        } finally {
+            SyncState.finish(first)
+            SyncState.batchEnd("batch-test")
+        }
+    }
+
     /** One service failed: the tile names it, and on the page it is on top and leads to its fix; no internet is not a failure. */
     @Test
     fun aServiceThatFailedIsNamedAndOnTop() {
         seed(minimal = true)
         val down = members().first { it.playlist.provider == "deezer" }.down
         val now = System.currentTimeMillis()
-        fun last(r: SyncReport) = store.update { d ->
-            d.copy(reports = d.reports.filter { it.jobId != down.id } + r, jobs = d.jobs.map { if (it.id == down.id) it.copy(lastReportId = r.id, lastRunEpoch = now) else it })
+        // On the main thread: a change made on the test's own is now and then missed by a part of the screen under the
+        // Compose rule (FlowTest.launchAsInTheApp): the header said "1 failed" and the tile still the run before.
+        fun last(r: SyncReport) = instr.runOnMainSync {
+            store.update { d ->
+                d.copy(reports = d.reports.filter { it.jobId != down.id } + r, jobs = d.jobs.map { if (it.id == down.id) it.copy(lastReportId = r.id, lastRunEpoch = now) else it })
+            }
         }
         last(SyncReport("r-off", down.id, down.name, now, 1_000, error = "No internet", netError = "OFFLINE"))
         launch(tabIntent(MainActivity.TAB_SYNCS))

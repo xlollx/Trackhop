@@ -651,9 +651,10 @@ and state, **Sync now** and **Open**.
 Its page (**Open**) lists the source and each target with its way and its songs after the last run:
 change a target's way, **Remove target** (its playlist stays as it is), **Make it the source**,
 **+ Add a target**, the schedule, the name, *Pause*, and **Delete multi sync**. While it runs, each
-target says *Waiting*, *Syncing*, *Done +2 −1* or *Failed*. A run takes its syncs one after the
-other, in one go: every two-way playlist's changes into the multi sync's own list first, then that
-list into every target, so one run carries a change everywhere. Its schedule runs it the same way,
+target says *Waiting*, *Syncing*, *Done +2 −1* or *Failed*. A run takes its syncs in one go: every
+two-way playlist's changes into the multi sync's own list first, one after the other, then that
+list into every target, up to three at once and never two on one service, so a slow service does
+not hold the others back and one run carries a change everywhere. Its schedule runs it the same way,
 as one run, never its services each at its own time. A target's songs not found are in its review,
 as for any sync.
 
@@ -822,6 +823,16 @@ browser still shares the wait with the bot: sign in from one you used before, or
 To serve Trackhop at `https://host/trackhop/`, set `SONGPORT_URL=https://host/trackhop`. Links,
 forms and redirects then carry `/trackhop`, and the sign-in callback is
 `https://host/trackhop/callback`. The proxy may strip the prefix or keep it: both work.
+
+**AI assistants that sign in** (Claude, ChatGPT…) may look for the sign-in at the root of the address,
+outside the sub-path. If one cannot connect, send these two addresses to Trackhop too, as they are
+(with `trackhop` as in your `SONGPORT_URL`): `/.well-known/oauth-authorization-server/trackhop` and
+`/.well-known/oauth-protected-resource/trackhop/mcp`. With nginx:
+
+```nginx
+location = /.well-known/oauth-authorization-server/trackhop { proxy_pass http://127.0.0.1:8080; }
+location = /.well-known/oauth-protected-resource/trackhop/mcp { proxy_pass http://127.0.0.1:8080; }
+```
 
 ## On your phone, as an app
 
@@ -1170,7 +1181,8 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `POST /api/v1/multi` | Make a multi sync: `{"source": {"service", "playlist"}, "targets": [{"service", "playlist"?, "way"?}], "name"?, "every"?, "at"?, "days"?, "enabled"?, "run"?}`. A target without `playlist` gets a new one named after the multi sync; `way` is `keep` unless said. An `id` of your own (16 characters, `0-9a-f`) makes it safe to repeat: the app's hand-over sends its own. |
 | `GET /api/v1/multi/{multi}` | One multi sync, as in the list. |
 | `DELETE /api/v1/multi/{multi}` | Delete a multi sync and its syncs; every playlist stays as it is. |
-| `POST /api/v1/multi/{multi}/run` | Sync now: its syncs one after the other, as one run. |
+| `POST /api/v1/multi/{multi}/run` | Sync now, as one run: every two-way playlist's changes first, then the targets, up to three at once, never two on one service. |
+| `POST /api/v1/multi/{multi}/stop` | Stop its run whole: the targets at work stop (what is written stays), the ones that wait do not start and are "stopped" in the history, not failed. The next run goes on as usual. `POST /api/v1/syncs/{sync}/stop` stops one of its syncs only. |
 | `POST /api/v1/multi/{multi}/targets` | Add a target: `{"service", "playlist"?, "way"?}`. |
 | `PATCH /api/v1/multi/{multi}/targets/{target}` | Change how a target follows, `{"way": "exact"}`, or make it the source, `{"source": true}` (the old source stays as a two-way target). `{target}` is its `syncId`. |
 | `DELETE /api/v1/multi/{multi}/targets/{target}` | Remove a target; its playlist stays as it is. |
@@ -1542,10 +1554,12 @@ cp .env.example .env     # write two passwords in it (Trackhop's page, Grafana's
 docker compose up -d     # Trackhop alone, for now
 ```
 
-Make a token in **Tools › API** and save it as the file `secrets/trackhop-token` (in an editor, so that it
-stays out of your shell history). Then start the rest:
+Make a token in **Tools › API**, with *Read only* chosen (the dashboard changes nothing, so its token does
+not need to), and save it as the file `secrets/trackhop-token` (in an editor, so that it stays out of your
+shell history). Then let only Prometheus' user read it (on Linux), and start the rest:
 
 ```sh
+sudo chown 65534 secrets/trackhop-token && sudo chmod 400 secrets/trackhop-token
 docker compose --profile monitoring up -d
 ```
 
@@ -1554,8 +1568,8 @@ Open `http://127.0.0.1:3000`, sign in as `admin` with the Grafana password from 
 Prometheus reads it on every scrape. The folder's README also covers adding Prometheus and Grafana to a
 Trackhop you already run, and what to do when the *Server* tile says *Down*.
 
-With a Prometheus and a Grafana of your own, scrape the server with the token in a file, so that it is not
-in the configuration:
+With a Prometheus and a Grafana of your own, scrape the server with the token (*Read only* is enough) in a
+file that only Prometheus' user can read, so that it is not in the configuration:
 
 ```yaml
 scrape_configs:

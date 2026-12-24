@@ -24,6 +24,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class AccessibilityFlowTest : FlowTest() {
+    override val drawnAsInTheApp = true
+
     private val problems = ArrayList<String>()
 
     private fun label(n: SemanticsNode): String = listOfNotNull(

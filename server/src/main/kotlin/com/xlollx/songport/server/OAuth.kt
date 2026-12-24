@@ -105,6 +105,16 @@ internal class OAuth(
         return "This server's address, $b, is plain http: assistants in the cloud refuse it, unless one joins your own network (Tailscale). Set SONGPORT_URL to an https address (a reverse proxy, a tunnel, or tailscale serve) and restart Trackhop."
     }
 
+    /**
+     * Under a sub-path (https://host/trackhop), the two addresses at the root of the host where an assistant that
+     * follows RFC 8414 and RFC 9728 to the letter looks for this sign-in: the proxy has to hand them to Trackhop
+     * too, which answers them ([oauthOpenPath]). Empty without a sub-path.
+     */
+    fun rootPaths(): List<String> {
+        val path = runCatching { URI(base()).rawPath }.getOrNull().orEmpty().trimEnd('/')
+        return if (path.isEmpty()) emptyList() else listOf("/.well-known/oauth-authorization-server$path", "/.well-known/oauth-protected-resource$path/mcp")
+    }
+
     // ------------------------------------------------------------------ metadata
 
     /** RFC 9728: what the MCP endpoint is and who gives its tokens. */
@@ -192,8 +202,10 @@ internal class OAuth(
         /** What the assistant asked for (all of them when it named none): the person may give less, never more. */
         val requested: Set<String>,
         val user: String, val at: Long,
-        /** Shown on both pages on Desktop, so the person sees they answer the right one. */
+        /** Desktop: shown on the assistant's page, and typed by the person in the window to answer this one ([waitingFor]). */
         val shortCode: String,
+        /** The address it was asked from. */
+        val from: String,
     ) {
         /** Desktop: where the waiting page goes once answered in the window. */
         @Volatile var answer: String? = null
@@ -238,12 +250,13 @@ internal class OAuth(
         return if (words.none { it in Scopes.NAMES || it == "all" }) Scopes.EVERYTHING else Scopes.parse(scope)
     }
 
-    /** Remembers an accepted check for [user]'s answer. */
-    fun hold(ok: Check.Ok, user: String): Pending {
+    /** Remembers an accepted check, asked [from] an address, for [user]'s answer. */
+    fun hold(ok: Check.Ok, user: String, from: String): Pending {
         val now = clock()
         pending.entries.removeIf { now - it.value.at > PENDING_MS }
-        if (pending.size >= MAX_PENDING) pending.entries.minByOrNull { it.value.at }?.let { pending.remove(it.key) }
-        val p = Pending(token(""), token(""), ok.client, ok.redirect, ok.challenge, ok.state, ok.requested, user, now, shortCode())
+        // Full: the oldest of the address that asked the most goes, never someone else's.
+        if (pending.size >= MAX_PENDING) pending.values.groupBy { it.from }.values.maxByOrNull { it.size }?.minByOrNull { it.at }?.let { pending.remove(it.id) }
+        val p = Pending(token(""), token(""), ok.client, ok.redirect, ok.challenge, ok.state, ok.requested, user, now, shortCode(), from)
         pending[p.id] = p
         return p
     }
@@ -254,8 +267,12 @@ internal class OAuth(
         return p
     }
 
-    /** Desktop: the sign-ins waiting in the window, oldest first. */
-    fun waiting(): List<Pending> = pending.values.filter { clock() - it.at <= PENDING_MS && it.answer == null }.sortedBy { it.at }
+    /** Desktop: the sign-in waiting for the window whose page shows [code], typed in any way ("abc 123"); null when none does. */
+    fun waitingFor(code: String?): Pending? {
+        fun plain(s: String) = s.filter { it.isLetterOrDigit() }.uppercase()
+        val typed = plain(code.orEmpty())
+        return pending.values.firstOrNull { clock() - it.at <= PENDING_MS && it.answer == null && plain(it.shortCode) == typed }
+    }
 
     /**
      * The person's answer to [id] with the page's [csrf], giving [scopes] (within what was asked):
@@ -269,10 +286,9 @@ internal class OAuth(
         return decide(p, allow, scopes)
     }
 
-    /** Desktop: answered in Trackhop's own window (its form has the window's own check); the waiting page then goes on. */
-    fun answerInWindow(id: String?, allow: Boolean, scopes: Set<String>): Boolean {
-        val p = pending(id) ?: return false
-        if (p.answer != null) return false
+    /** Desktop: the sign-in with [code] answered in Trackhop's own window (its form has the window's own check); the waiting page then goes on. */
+    fun answerInWindow(code: String?, allow: Boolean, scopes: Set<String>): Boolean {
+        val p = waitingFor(code) ?: return false
         p.answer = decide(p, allow, scopes)
         return true
     }

@@ -11,6 +11,7 @@ import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.sync.ParallelRuns
 import com.xlollx.songport.sync.SyncEngine
 import java.util.UUID
 
@@ -320,22 +321,28 @@ object Nway {
      * The group's syncs in the order one run takes them: every main member's changes into the hub
      * first, then the hub into every member, so one pass carries a change everywhere. Each is an
      * ordinary sync and may also run alone, on its own schedule: the group then settles a run later.
+     * The ones from the hub, each to another service, run side by side ([ParallelRuns]).
      * Paused syncs are left out, but for a run asked for by hand ([manual]): "Sync now" runs a paused
      * group whole, as it runs a paused classic sync; only its schedule waits.
      */
     fun order(env: Env, group: SharedGroup, manual: Boolean = false): List<SyncJob> =
         members(env, group).let { all -> all.mapNotNull { it.up } + all.map { it.down } }.filter { manual || it.enabled }
 
-    /** "Sync now" on the group: one report per sync run, in [order]. */
+    /** "Sync now" on the group, as the app and the server run it ([ParallelRuns]): one report per sync run, in [order]. For the tests. */
     suspend fun run(
         env: Env, engine: SyncEngine, group: SharedGroup, unattended: Boolean = false, onProgress: (SyncJob, Progress) -> Unit = { _, _ -> },
-    ): List<SyncReport> = order(env, group, manual = !unattended).map { j ->
-        // Read again: an earlier sync of this run may have written to it (its pair's other half).
-        val job = env.store.job(j.id) ?: j
-        engine.run(job, unattended) { onProgress(job, it) }
-    }.also { reports ->
-        log(env, group.id, "${reports.size} syncs run: +${reports.sumOf { it.added }} -${reports.sumOf { it.removed }}, " +
-            "${reports.sumOf { it.unmatched.size }} not found, ${reports.sumOf { it.heldBack }} removals held back, ${reports.count { !it.ok }} failed")
+    ): List<SyncReport> {
+        val order = order(env, group, manual = !unattended)
+        val done = java.util.concurrent.ConcurrentHashMap<String, SyncReport>()
+        ParallelRuns.run(order) { j ->
+            // Read again: an earlier sync of this run may have written to it (its pair's other half).
+            val job = env.store.job(j.id) ?: j
+            done[j.id] = engine.another().run(job, unattended) { onProgress(job, it) }
+        }
+        return order.mapNotNull { done[it.id] }.also { reports ->
+            log(env, group.id, "${reports.size} syncs run: +${reports.sumOf { it.added }} -${reports.sumOf { it.removed }}, " +
+                "${reports.sumOf { it.unmatched.size }} not found, ${reports.sumOf { it.heldBack }} removals held back, ${reports.count { !it.ok }} failed")
+        }
     }
 
     private fun usable(ref: PlaylistRef) {

@@ -209,6 +209,20 @@ object BridgePlugin {
         return call(ctx, method, arg, withSlot(extras, slot))
     }
 
+    /**
+     * Whether [p]'s web session is on this phone unencrypted, because its secure storage did not open: the
+     * connectors' status says so (`plain`). A plugin from before this says nothing.
+     */
+    fun keptPlain(ctx: Context, p: MusicProvider): Boolean {
+        val status = when (p) {
+            is WebAccounts.Connector -> p.statusMethod
+            is AmazonBridgeProvider -> "amazon.status"
+            is SoundCloudBridgeProvider -> "soundcloud.status"
+            else -> return false
+        }
+        return runCatching { call(ctx, status, null, null, p.slot)?.getBoolean("plain", false) == true }.getOrDefault(false)
+    }
+
     /** [extras] with the `slot` extra when [slot] names an extra account; unchanged for the primary. */
     fun withSlot(extras: Bundle?, slot: String): Bundle? =
         if (slot.isEmpty()) extras else Bundle(extras ?: Bundle()).apply { putString(EXTRA_SLOT, slot) }

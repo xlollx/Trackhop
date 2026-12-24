@@ -107,7 +107,7 @@ class ServerSyncs(address: String, private val token: String) {
 
     /** Starts [id] on the server. */
     suspend fun run(id: String) { call("POST", "syncs/${safeId(id)}/run") }
-    /** Starts the multi sync [id] on the server, whole: its syncs one after the other, as its own run. */
+    /** Starts the multi sync [id] on the server, whole, as its own run. */
     /** Already running there counts as started, as /syncs/{id}/run answers for a sync that is running: several syncs of
      *  the same multi sync started together (an automation by tag) start it once, without an error for the others. */
     suspend fun runMulti(id: String) {
@@ -478,6 +478,8 @@ object HandOver {
         val h = d.handedOver[jobId] ?: return d
         return d.copy(
             handedOver = d.handedOver - jobId,
+            // What the server did meanwhile is not known here: nothing of before starts by itself.
+            dailyResume = d.dailyResume - jobId,
             jobs = d.jobs.map { if (it.id == jobId) it.copy(enabled = h.wasEnabled) else it },
         )
     }

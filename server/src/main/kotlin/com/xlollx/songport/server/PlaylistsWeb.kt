@@ -3,6 +3,7 @@ package com.xlollx.songport.server
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.providers.AudioscrobblerProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
@@ -113,19 +114,32 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
     send(r.ex, 200, page(playlist.name, body.toString()))
 }
 
-/** One sync per ticked playlist to [r]'s "to" service, a new playlist there, run now. */
+/** [id] is a list of the library that a service keeps as one of its own: Liked songs, albums, artists, podcasts. What was played lately is only read: it is copied as songs. */
+private fun keptAsAList(id: String) = MusicProvider.isLibrary(id) && id != MusicProvider.RECENT_ID
+
+/**
+ * One sync per ticked playlist to [r]'s "to" service, run now: a new playlist there, or for Liked songs, saved albums and
+ * followed artists the same list there (as the app's Transfer). Where the service has no such list, that is said and nothing starts.
+ */
 private fun Web.transfer(r: Web.Req, from: MusicProvider, known: List<Pair<String, String>>) {
-    val to = Providers.byId(r.form["to"].orEmpty())?.takeIf { it.canWrite && it.canCreatePlaylists && (!it.requiresAuth || it.isConnected(env)) }
-        ?: return redirect(r.ex, "/playlists/${q(from.id)}?err=${q("Pick a service that can create playlists.")}")
     // The ticked ids, as the multipart or urlencoded form sent them: "p" repeated keeps only the last in a map, so the page names each.
     val ticked = r.rawForm.filter { it.first == "p" }.map { it.second }.toSet()
     val chosen = known.filter { it.first in ticked }
+    val to = Providers.byId(r.form["to"].orEmpty())
+        ?.takeIf { it.canWrite && (it.canCreatePlaylists || chosen.isNotEmpty() && chosen.all { (id, _) -> keptAsAList(id) }) && (!it.requiresAuth || it.isConnected(env)) }
+        ?: return redirect(r.ex, "/playlists/${q(from.id)}?err=${q("Pick a service that can create playlists.")}")
     if (chosen.isEmpty()) return redirect(r.ex, "/playlists/${q(from.id)}?err=${q("Tick the playlists to copy.")}")
     val keep = r.form["keep"] == "on"
+    // The lists the sync editor offers there; Last.fm offers its loved tracks before it can write them.
+    val lists = to.libraryEntries(env, asTarget = true).associateBy { it.id }
+    val locked = (to as? AudioscrobblerProvider)?.canLove(env) == false
+    val refused = chosen.filter { (id, _) -> keptAsAList(id) && (id !in lists || locked) }
+    if (refused.isNotEmpty()) return send(r.ex, 200, page("Copy to ${to.label(env)}", notCopied(from, to, refused, chosen - refused.toSet(), keep, if (locked) lists[MusicProvider.LIKED_ID]?.description else null)))
     for ((id, name) in chosen) {
+        val there = lists[id]?.takeIf { keptAsAList(id) }
         val job = SyncJob(
             id = UUID.randomUUID().toString(), name = name,
-            source = PlaylistRef(from.id, id, name), target = PlaylistRef(to.id, null, name),
+            source = PlaylistRef(from.id, id, name), target = PlaylistRef(to.id, there?.id, there?.name ?: name),
             schedule = if (keep) Schedule.DAILY else Schedule.MANUAL,
         )
         env.store.upsertJob(job)
@@ -133,4 +147,15 @@ private fun Web.transfer(r: Web.Req, from: MusicProvider, known: List<Pair<Strin
     }
     env.log("transfer", "${chosen.size} playlists from ${from.label(env)} to ${to.label(env)}")
     redirect(r.ex, "/?ok=${q("Copying ${chosen.size} playlists to ${to.label(env)}: each is a sync below.")}")
+}
+
+/** What [to] cannot take ([why], or it has no such list), before anything is copied, with a button for the [rest]. */
+private fun Web.notCopied(from: MusicProvider, to: MusicProvider, refused: List<Pair<String, String>>, rest: List<Pair<String, String>>, keep: Boolean, why: String?): String {
+    val base = "/playlists/${q(from.id)}"
+    val asSongs = if (why == null && to.canCreatePlaylists && refused.any { it.first == MusicProvider.LIKED_ID })
+        """<p class="muted">To have your liked songs there as an ordinary playlist, <a href="/syncs/new?src=${q(from.id)}&amp;srcPlaylist=${q(MusicProvider.LIKED_ID)}">make a sync</a>.</p>""" else ""
+    val hidden = rest.joinToString("") { (id, _) -> """<input type="hidden" name="p" value="${h(id)}">""" } +
+        """<input type="hidden" name="to" value="${h(to.id)}">""" + if (keep) """<input type="hidden" name="keep" value="on">""" else ""
+    return """<div class="card"><p><b>Nothing was copied.</b> ${h(to.label(env))} cannot take:</p><ul>${refused.joinToString("") { "<li>${h(it.second)}</li>" }}</ul><p class="muted">${h(why ?: "It has no such list to copy them into.")}</p>$asSongs
+<form method="post" action="$base/transfer">$hidden<div class="actions">${if (rest.isNotEmpty()) "<button>Copy the rest (${rest.size})</button> " else ""}<a class="button secondary" href="$base">Back</a></div></form></div>"""
 }

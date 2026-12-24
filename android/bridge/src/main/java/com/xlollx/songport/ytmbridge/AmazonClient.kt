@@ -2,6 +2,7 @@ package com.xlollx.songport.ytmbridge
 
 import android.content.Context
 import android.webkit.CookieManager
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -84,11 +85,12 @@ class AmazonClient(private val ctx: Context) {
      * saved copy follows it.
      */
     private fun cookies(): String {
+        val turn = AmazonSession.turn.now
         val stored = AmazonSession.cookies(ctx) ?: throw BridgeException("not connected")
         val domain = domain()
         val live = runCatching { CookieManager.getInstance().getCookie("https://$domain") }.getOrNull()
         if (live.isNullOrBlank() || !AmazonSession.looksSignedIn(live)) return stored
-        if (live != stored) AmazonSession.save(ctx, live, domain, null)
+        if (live != stored) AmazonSession.turn.during(turn) { AmazonSession.save(ctx, live, domain, null) }
         return live
     }
 
@@ -474,12 +476,19 @@ class AmazonClient(private val ctx: Context) {
         return data
     }
 
+    /**
+     * The entries of [list], the one asked for as [what]. An answer without it (the page changed, a part
+     * of it failed) is an error, never an empty list: a sync would take everything on it for removed.
+     */
+    private fun Answer.listed(list: JsonElement?, what: String): List<JsonElement> = (list["edges"] as? JsonArray)
+        ?: throw BridgeException("Amazon Music: no $what in the answer" + (codes + messages).joinToString("; ").take(160).let { if (it.isBlank()) "" else " ($it)" })
+
     // ------------------------------------------------------------------ library
 
     /** The user's own playlists, as the "add to playlist" dialog lists them. */
     fun libraryPlaylists(): List<PlaylistDto> {
-        val d = gql("AddToPlaylistModalUserPlaylists", jsonObj("firstLimit" to PLAYLISTS_LIMIT)).orThrow("playlists")
-        val out = d["user"]["playlists"]["edges"].arr.mapNotNull { e ->
+        val a = gql("AddToPlaylistModalUserPlaylists", jsonObj("firstLimit" to PLAYLISTS_LIMIT))
+        val out = a.listed(a.orThrow("playlists")["user"]["playlists"], "playlists").mapNotNull { e ->
             val n = e["node"]
             val id = n["id"].str ?: return@mapNotNull null
             PlaylistDto(id, n["title"].str ?: id, n["trackCount"].long?.toInt() ?: -1, image = imageOf(n))
@@ -528,7 +537,7 @@ class AmazonClient(private val ctx: Context) {
             errors += a.codes.ifEmpty { a.messages.map { it.take(60) } }
             if (declared == null) declared = p["trackCount"].long?.toInt()
             val tracks = p["tracks"]
-            val edges = tracks["edges"].arr
+            val edges = a.listed(tracks, "tracks of the playlist")
             for (e in edges) {
                 val t = entryOf(e["node"], e["cursor"].str)
                 when {
@@ -636,8 +645,9 @@ class AmazonClient(private val ctx: Context) {
         var empty = 0
         while (true) {
             val vars = jsonObj("firstLimit" to ALBUMS_PAGE, "isAuthenticated" to true, "afterCursor" to after)
-            val liked = gql(LIKED_ALBUMS, vars).orThrow("saved albums")["user"]["likedAlbums"]
-            val edges = liked["edges"].arr
+            val answer = gql(LIKED_ALBUMS, vars)
+            val liked = answer.orThrow("saved albums")["user"]["likedAlbums"]
+            val edges = answer.listed(liked, "saved albums")
             var fresh = 0
             for (e in edges) {
                 val n = e["node"] as? JsonObject
@@ -695,8 +705,9 @@ class AmazonClient(private val ctx: Context) {
         var dropped = 0
         while (true) {
             val vars = jsonObj("firstLimit" to ALBUMS_PAGE, "isAuthenticated" to true, "afterCursor" to after)
-            val liked = gql(FOLLOWED_ARTISTS, vars).orThrow("followed artists")["user"]["likedArtists"]
-            val edges = liked["edges"].arr
+            val answer = gql(FOLLOWED_ARTISTS, vars)
+            val liked = answer.orThrow("followed artists")["user"]["likedArtists"]
+            val edges = answer.listed(liked, "followed artists")
             var fresh = 0
             for (e in edges) {
                 val n = e["node"] as? JsonObject
@@ -984,9 +995,9 @@ class AmazonClient(private val ctx: Context) {
      * purchased is left out.
      */
     private fun purchasedPage(after: String?): Triple<List<TrackDto>, String?, Int> {
-        val p = gql(PURCHASED, jsonObj("firstLimit" to PURCHASED_PAGE, "isAuthenticated" to true, "afterCursor" to after)).orThrow("purchased music")["user"]["purchased"]
-        if (p !is JsonObject) throw BridgeException("Amazon Music: no purchased music in the answer")
-        val edges = p["edges"].arr
+        val a = gql(PURCHASED, jsonObj("firstLimit" to PURCHASED_PAGE, "isAuthenticated" to true, "afterCursor" to after))
+        val p = a.orThrow("purchased music")["user"]["purchased"]
+        val edges = a.listed(p, "purchased music")
         val tracks = edges.mapNotNull { e -> e["node"].takeIf { it["purchaseContext"]["isPurchased"].bool != false }?.let { trackOf(it, null) } }
         val info = p["pageInfo"]
         val more = info["hasNextPage"].bool ?: (edges.size >= PURCHASED_PAGE)

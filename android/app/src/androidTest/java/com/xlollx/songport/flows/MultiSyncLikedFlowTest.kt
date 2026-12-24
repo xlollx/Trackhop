@@ -17,7 +17,6 @@ import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.ui.EDITOR_TWO_WAY_TAG
-import com.xlollx.songport.ui.NEW_SYNC_MULTI_TAG
 import com.xlollx.songport.ui.NWAY_SOURCE_ROW_TAG
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,9 +44,7 @@ class MultiSyncLikedFlowTest : FlowTest() {
         FakeWorld.useLikes()
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText(s(R.string.empty_syncs_title))
-        click(s(R.string.new_sync))
-        tapTag(NEW_SYNC_MULTI_TAG)
-        waitText(s(R.string.nway_editor_new))
+        newMultiSync()
 
         // The source: YouTube Music's Liked songs is there, not offered, and says why.
         tapTag(NWAY_SOURCE_ROW_TAG)
@@ -96,8 +93,9 @@ class MultiSyncLikedFlowTest : FlowTest() {
             draft.targets.map { Triple(it.provider, it.playlistId, it.mode) })
         // The card names it.
         waitText(label("spotify") + " · ♥ " + s(R.string.liked_songs), substring = true)
+        // Its first run starts a moment after the group is there: waited for, as "nothing running" is true before it too.
+        waitFor("the songs of the group liked on YouTube Music") { FakeWorld.playlists.getValue("ytm").first { it.id == MusicProvider.LIKED_ID }.tracks.size >= 4 }
         waitFor("nothing running") { com.xlollx.songport.sync.SyncState.running.value.isEmpty() && com.xlollx.songport.sync.SyncState.batches.value.isEmpty() }
-        assertTrue("the songs of the group liked on YouTube Music", FakeWorld.playlists.getValue("ytm").first { it.id == MusicProvider.LIKED_ID }.tracks.size >= 4)
     }
 
     /** The classic editor of the one sync on Syncs, from its card's menu. */

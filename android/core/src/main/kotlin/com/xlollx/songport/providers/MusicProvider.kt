@@ -38,6 +38,8 @@ interface MusicProvider {
      * no change of visibility there, as the service keeps it; everything else treats it as listed.
      */
     fun isLikes(playlistId: String?): Boolean = playlistId == LIKED_ID
+    /** True where the liked songs are one of the service's playlists ([isLikes]), not [LIKED_ID]: another one may bear their name (see [LikesList]). */
+    val likesArePlaylist: Boolean get() = false
     /** Album salvati (id speciale ALBUMS_ID) e artisti seguiti (ARTISTS_ID), in lettura e scrittura. */
     val supportsAlbums: Boolean get() = false
     val supportsArtists: Boolean get() = false
@@ -163,6 +165,8 @@ interface MusicProvider {
      * listing that lacks a song just added.
      */
     val reorderWritesWhole: Boolean get() = false
+    /** True where every move takes a good part of a daily limit (YouTube, 50 units each): a tool then leaves its tracks at the end, and says so. */
+    val movesCostQuota: Boolean get() = false
     /** [current] as the playlist lists it now, [ordered] the same tracks in the wanted order (ids and item ids as listed). */
     suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {}
 
@@ -458,6 +462,13 @@ interface MusicProvider {
     fun leftOut(playlistId: String): Int = 0
 
     /**
+     * Songs [playlistId] held and lacks because this app wrote it again and never got to them, as the
+     * last [tracks] left it: nobody took them off. A sync adds them again and removes nothing for them.
+     * Each goes from here once it is listed again or added.
+     */
+    fun neverWritten(ctx: Env, playlistId: String): Set<String> = emptySet()
+
+    /**
      * What the service says now of the song [trackId], asked by its own single-track lookup ([Offer]);
      * null where it has none. Throws when it could not be asked (the network, a limit): nothing follows
      * from that. A song gone from Liked songs is taken for an unlike only when the service still offers
@@ -556,7 +567,8 @@ interface MusicProvider {
      * that lists by the second of saving (Spotify's liked songs) then saves one track a second, in
      * order. Without it, the same tracks go in batches at full speed, in no guaranteed order. The
      * engine also moves a target into the source's order inside it ([reorderTracks]): the services
-     * whose moves cost (TIDAL, YouTube) move only then, never for another tool.
+     * whose moves cost (TIDAL one request each, YouTube quota) move only then. "Unplayable tracks" asks
+     * for its few moves inside it too, but not where they cost quota ([movesCostQuota]).
      */
     object OrderedAdds : kotlin.coroutines.CoroutineContext.Element {
         object Key : kotlin.coroutines.CoroutineContext.Key<OrderedAdds>
@@ -772,7 +784,16 @@ object Providers {
     /** The connector [id] names; also the "New releases" source and the shared playlists, which every build has and no list shows. */
     fun byId(id: String): MusicProvider? = testDoubles.firstOrNull { it.id == id } ?: cached.firstOrNull { it.id == id }
         ?: NewReleasesProvider.takeIf { id == it.id } ?: com.xlollx.songport.shared.SharedProvider.takeIf { id == it.id }
-        ?: DiscoverSource.takeIf { id == it.id }
+        ?: DiscoverSource.takeIf { id == it.id } ?: plugins()?.byId(id)
+
+    /** The installed web plugins, set by the platform at start; asked only while plugins are shown. */
+    @Volatile var pluginSources: (() -> com.xlollx.songport.plugins.PluginSources)? = null
+
+    /** Null while plugins are switched off: then no id is a plugin's and no source comes from one. */
+    fun plugins(): com.xlollx.songport.plugins.PluginSources? = if (com.xlollx.songport.plugins.PluginsSwitch.shown) pluginSources?.invoke() else null
+
+    /** The web plugins a sync can read from, for the lists of sources (never of targets, nor of services). */
+    fun pluginSourcesOffered(): List<MusicProvider> = plugins()?.offered().orEmpty()
     /** Un'istanza per servizio (account principale). */
     fun services(): List<MusicProvider> = cached.filter { it.slot.isEmpty() }
     /** Tutte le istanze (account) di un servizio. */

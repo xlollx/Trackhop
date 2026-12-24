@@ -1,6 +1,9 @@
 package com.xlollx.songport.data
 
 import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.Providers
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -73,12 +76,18 @@ object EncryptedBackup {
     data class WebSessions(val platform: String, val data: String, val accounts: List<String> = emptyList())
 
     /** What the plain file leaves out. */
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     data class Secrets(
         val vault: Map<String, Tokens> = emptyMap(),
         val clientSecrets: Map<String, String> = emptyMap(),
         val web: WebSessions? = null,
-    )
+        /** The web plugins' keys, beside the vault: an older version would take an entry of the vault for a sign-in. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val pluginKeys: Map<String, com.xlollx.songport.plugins.SavedKey>? = null,
+    ) {
+        /** How many sign-ins it holds, the web ones apart. */
+        val count: Int get() = vault.size + clientSecrets.size + pluginKeys.orEmpty().size
+    }
 
     /** The file opened: [plain] reads as a plain `.trackhop` file ([ConfigBackup.read], the channels...). */
     class Opened(val plain: String, val secrets: Secrets)
@@ -206,8 +215,12 @@ object EncryptedBackup {
     /** An entry with nothing in it (a notification channel's secrets not entered yet): not a sign-in to keep. */
     private fun blank(t: Tokens?): Boolean = t == null || (t.accessToken.isBlank() && t.refreshToken.isNullOrBlank() && t.extra.values.all { it.isBlank() })
 
-    /** Vault entries that never travel: a shared playlist's key is this device's own (its group stays here too). */
-    private fun local(id: String): Boolean = id.startsWith(com.xlollx.songport.shared.SharedGroups.tokenKey(""))
+    /**
+     * Vault entries that never travel: a shared playlist's key is this device's own (its group stays
+     * here too), and a web plugin's key goes with its address ([Secrets.pluginKeys]).
+     */
+    private fun local(id: String): Boolean = id.startsWith(com.xlollx.songport.shared.SharedGroups.tokenKey("")) ||
+        id.startsWith(com.xlollx.songport.plugins.PluginStore.vaultId(""))
 
     /**
      * This Trackhop's secrets: the vault (without what [isWeb] says is a web sign-in, and without the
@@ -216,7 +229,7 @@ object EncryptedBackup {
     fun collect(env: Env, web: WebSessions? = null, isWeb: (String) -> Boolean = { false }): Secrets {
         val vault = env.tokens.ids().filterNot { local(it) || isWeb(it) }.sorted()
             .mapNotNull { id -> env.tokens.get(id)?.let { id to it } }.toMap()
-        return Secrets(vault, env.store.data.settings.clientSecrets.filterValues { it.isNotBlank() }, web)
+        return Secrets(vault, env.store.data.settings.clientSecrets.filterValues { it.isNotBlank() }, web, Providers.plugins()?.savedKeys())
     }
 
     private val vaultMap = MapSerializer(String.serializer(), Tokens.serializer())
@@ -241,6 +254,7 @@ object EncryptedBackup {
         s.vault.forEach { (id, t) -> if (!local(id)) env.tokens.get(id)?.takeUnless { blank(it) }?.let { if (it != t) out += id } }
         val here = env.store.data.settings.clientSecrets
         s.clientSecrets.forEach { (k, v) -> if (here[k].orEmpty().isNotBlank() && here[k] != v) out += "$CLIENT_SECRET$k" }
+        s.pluginKeys?.let { keys -> out += Providers.plugins()?.keyConflicts(keys).orEmpty() }
         val w = s.web
         if (w != null && w.platform == WEB_SERVER && webHere == WEB_SERVER) {
             serverEntries(w).forEach { (id, t) -> if (!local(id)) env.tokens.get(id)?.takeUnless { blank(it) }?.let { if (it != t && id !in out) out += id } }
@@ -293,6 +307,7 @@ object EncryptedBackup {
             }
             env.store.flush()
         }
+        s.pluginKeys?.let { keys -> Providers.plugins()?.restoreKeys(keys, replace) }?.let { (n, same) -> written += n; kept += same }
         val w = s.web
         var skipped = false
         var forPlatform: WebSessions? = null

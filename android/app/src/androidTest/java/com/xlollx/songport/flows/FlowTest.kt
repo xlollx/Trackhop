@@ -135,8 +135,17 @@ abstract class FlowTest {
 
     protected fun shareIntent(text: String): Intent = mainIntent().setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
 
+    /**
+     * [launch] draws the screen as in the app ([launchAsInTheApp]): on in the flows that open "Which service?",
+     * whose services are read off the main thread ("Search 0 services" stayed on screen once). Not for a flow
+     * that drags or holds a finger down: those gestures count on the Compose rule's own clock.
+     */
+    protected open val drawnAsInTheApp: Boolean = false
+
     /** Starts [intent] and waits for a new MainActivity to be resumed and drawn. */
-    protected fun launch(intent: Intent = mainIntent()): MainActivity {
+    protected fun launch(intent: Intent = mainIntent()): MainActivity = if (drawnAsInTheApp) launchAsInTheApp(intent) else launchNow(intent)
+
+    private fun launchNow(intent: Intent): MainActivity {
         store.updateSettings { it.copy(appOpens = 0) }
         val before = resumed()
         val t0 = System.currentTimeMillis()
@@ -147,6 +156,16 @@ abstract class FlowTest {
         log("launch ${intent.action}: resumed after ${t1 - t0} ms, idle after ${System.currentTimeMillis() - t1} ms; on screen: ${screenTexts().take(40)}")
         return a
     }
+
+    /**
+     * [launch], with the screen drawn as in the app: what collects the state runs on the main thread, whoever
+     * changed it. The Compose rule's own way resumes it on the thread that made the change (a sync's worker, the
+     * test), and now and then the screen missed one until the next (4 of 432 made off the main thread, none of
+     * 216 on it; drawn as in the app, none of 648): for the tests of what appears while a screen is open.
+     */
+    @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
+    protected fun launchAsInTheApp(intent: Intent): MainActivity =
+        androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { launchNow(intent) }
 
     protected fun waitForNewMain(before: Activity?, ms: Long = 30_000): MainActivity {
         val end = System.currentTimeMillis() + ms
@@ -314,7 +333,7 @@ abstract class FlowTest {
     /**
      * "New sync", for a classic sync: the button, then (from 2.1.1, where a multi sync can be made:
      * two services to write to) "Classic sync" in the sheet that asks which kind. Where the sheet is
-     * not shown (one service, none, the tour) the button alone opened what it opens.
+     * not shown (no sync yet, one service, none, the tour) the button alone opened what it opens.
      */
     protected fun newSync() {
         click(s(com.xlollx.songport.R.string.new_sync))
@@ -324,6 +343,17 @@ abstract class FlowTest {
             tap(compose.onAllNodes(classic).onFirst(), "Classic sync")
             waitFor("the kind of sync chosen") { compose.onAllNodes(classic).fetchSemanticsNodes().isEmpty() }
         }
+    }
+
+    /**
+     * A new multi sync where there is no sync yet: "New sync" opens the classic editor at once (which
+     * kind is asked from the second sync on), and "Several targets" there leads to the other editor.
+     */
+    protected fun newMultiSync() {
+        click(s(com.xlollx.songport.R.string.new_sync))
+        waitText(s(com.xlollx.songport.R.string.editor_title_new))
+        click(s(com.xlollx.songport.R.string.nway_several_targets))
+        waitText(s(com.xlollx.songport.R.string.nway_editor_new))
     }
 
     protected fun clickTile(label: String) {
@@ -405,6 +435,9 @@ abstract class FlowTest {
         if (nav.isNotEmpty()) clickDesc(s(com.xlollx.songport.R.string.nav_back)) else clickDesc(s(com.xlollx.songport.R.string.cancel))
     }
 
+    /** What Compose says of a touch on a node that is not there. */
+    private val NO_NODE = listOf("could not find any node", "There are no existing nodes for that selector")
+
     /** Touches that could not be injected and were replaced by the node's click action (logged, see [tap]). */
     protected val semanticClicks = ArrayList<String>()
 
@@ -423,8 +456,8 @@ abstract class FlowTest {
             if (e.message?.contains("inject") != true) throw e
             // No such node at all: Compose says that too as "Failed to inject touch input" (it looks
             // the node up before touching). Nothing was tapped: said as the failure it is, never
-            // taken for a menu that closed under the finger.
-            if (e.message?.contains("could not find any node") == true) throw e
+            // taken for a menu that closed under the finger. Compose has two ways to say it.
+            if (NO_NODE.any { e.message?.contains(it) == true }) throw e
             // A row of a menu or a picker closes it as the finger lifts: the touch landed, and its
             // window went away before the injection was over. Nothing left to tap then; the steps
             // that follow check the choice was made.

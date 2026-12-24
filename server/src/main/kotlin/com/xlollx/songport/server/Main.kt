@@ -60,6 +60,8 @@ fun installServerConnectors(officialOnly: Boolean = false) {
     if (!officialOnly) com.xlollx.songport.sync.TikTokShare.recognizer = ServerAudio.recognizer
     // Spotify's own charts in the Charts source (the Spotify (web) session; unofficial, so not in the Microsoft Store's package).
     com.xlollx.songport.providers.SpotifyCharts.reader = com.xlollx.songport.providers.SpotifyCharts.readerFor(!officialOnly) { SpotifyChartsServer }
+    // Web plugins: the Microsoft Store's package reads the store list and adds only its plugins, like the app's Play build.
+    ServerPlugins.storeRules = officialOnly
     installServerConnectorsOnly(officialOnly)
 }
 
@@ -201,6 +203,7 @@ class Launched(val env: ServerEnv, val runner: Runner, val web: Web, val version
 
     /** Once the pages are served on [port]: the scheduler, the command line's key, the first log line, the data saved on exit. */
     fun started(warnNoPassword: Boolean, port: Int = config.port) {
+        ServerCommunity.noteWhoIsHere(env)
         runner.startScheduler()
         resumePutBacks(env)
         runCatching { LocalKey.write(config.dataDir, port) }.onFailure { env.log("server", "no key for the command line: ${it.message}") }
@@ -236,6 +239,7 @@ fun launch(
     // A personal server's two addresses that both failed: each try, in the log.
     com.xlollx.songport.net.ServerAddresses.log = { Log.add("server", it) }
     val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions)
+    ServerPlugins.installSources(env, edition)
     // A first start: the services the server offers are not listed until the user adds them, as in the app.
     if (!env.store.data.settings.connectorsInit) env.store.updateSettings { it.copy(connectorsInit = true) }
 

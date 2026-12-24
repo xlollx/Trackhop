@@ -19,7 +19,7 @@ class RedactCorpusTest {
     /** The names the app knows: here, a notification channel's. */
     private val people = listOf("Telefono di Paolo")
 
-    private fun resource(name: String) = javaClass.getResource("/redact/$name")!!.readText().lines().filter { it.isNotBlank() && !it.startsWith("#") }
+    private fun resource(name: String) = javaClass.getResource("/redact/$name")!!.readText().whole().lines().filter { it.isNotBlank() && !it.startsWith("#") }
 
     private class Row(val kind: String, val what: String, val pieces: List<String>, val line: String)
     private val rows = resource("private.tsv").map { l -> l.split("\t").let { Row(it[0], it[1], it[2].split("||"), it[3].replace("\\n", "\n")) } }

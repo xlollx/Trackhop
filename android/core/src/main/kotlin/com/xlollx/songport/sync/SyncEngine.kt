@@ -8,6 +8,8 @@ import com.xlollx.songport.net.NetError
 import com.xlollx.songport.platform.Env
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import com.xlollx.songport.model.DailyLimit
+import com.xlollx.songport.model.DailyStop
 import com.xlollx.songport.model.MatchPolicy
 import com.xlollx.songport.model.MatchReview
 import com.xlollx.songport.model.Playlist
@@ -145,10 +147,14 @@ private val SHORT_LINK_HOSTS = setOf("amzn.to", "amzn.eu", "a.co", "spotify.link
 
 class SyncEngine(
     private val env: Env,
+    /** When a run starts and ends (epoch ms); replaced in tests that let days pass. */
+    private val clock: () -> Long = System::currentTimeMillis,
     /** User-facing texts by their strings.xml name; replaced in tests, which check the names. */
     private val texts: (String, Array<out Any>) -> String = { name, args -> env.text(name, *args) },
 ) {
     private val store = env.store
+    /** Another engine like this one: what a run remembers is its own, so runs side by side take one each. */
+    internal fun another() = SyncEngine(env, clock, texts)
     private fun str(name: String, vararg args: Any): String = texts(name, args)
 
     /** Best candidate under the threshold per source track searched in this run: the review's proposals. */
@@ -181,7 +187,7 @@ class SyncEngine(
         private set
 
     suspend fun run(job: SyncJob, unattended: Boolean = false, onProgress: (Progress) -> Unit = {}): SyncReport {
-        val started = System.currentTimeMillis()
+        val started = clock()
         val reportId = UUID.randomUUID().toString()
         // "Skip known AI artists": the list is refreshed at most once a week, and only when the switch is on.
         AiArtists.ensure(store)
@@ -193,7 +199,7 @@ class SyncEngine(
             val targetVersion = if (job.targetVersion == null) null else job.target.playlistId?.let { id -> dst0?.let { runCatching { it.playlistVersion(env, id) }.getOrNull() } }
             if (if (job.targetVersion != null) targetVersion == job.targetVersion else addsOnly(job)) {
                 env.log("engine", "${job.name}: unchanged ${if (job.targetVersion != null) "on both sides" else "source"}, skipped")
-                val report = SyncReport(reportId, job.id, job.name, started, System.currentTimeMillis() - started, notes = listOf(str("note_unchanged")))
+                val report = SyncReport(reportId, job.id, job.name, started, clock() - started, notes = listOf(str("note_unchanged")))
                 store.addReport(report)
                 return report
             }
@@ -212,9 +218,10 @@ class SyncEngine(
     /**
      * A scheduled run may skip an unchanged source: the last whole run was under this matching and
      * these rules (a new one searches the songs not found again) and less than [FULL_RUN_MS] ago (the songs not found
-     * whose month is over are searched again, a deleted target is noticed).
+     * whose month is over are searched again, a deleted target is noticed). Never after a run that left songs for the next one.
      */
     private fun skippable(job: SyncJob, now: Long): Boolean =
+        FileStore.listedReport(store.data, job)?.unfinished != true &&
         // #169: a service's version (a count, a timestamp) need not change when the tracks only change places,
         // so a sync that keeps the source's order always reads the source: a reorder-only change is then aligned.
         !job.keepOrder && job.versionsKey == runKey(job) && now - job.fullRunEpoch in 0 until FULL_RUN_MS
@@ -260,7 +267,7 @@ class SyncEngine(
     /** A run that did not write because another device ([holder]) was writing there: a note, no error; the next run tries again. */
     private fun skippedFor(job: SyncJob, holder: String, started: Long, reportId: String): SyncReport {
         env.log("engine", "${job.name}: running on $holder, skipped")
-        return SyncReport(reportId, job.id, job.name, started, System.currentTimeMillis() - started, notes = listOf(str("note_running_elsewhere", holder)))
+        return SyncReport(reportId, job.id, job.name, started, clock() - started, notes = listOf(str("note_running_elsewhere", holder)))
             .also { store.addReport(it) }
     }
 
@@ -273,18 +280,23 @@ class SyncEngine(
         // other half's target too, which it reads. Another device writing there (a reservation on this
         // server, or on the server this app coordinates with): this run is skipped, without an error.
         val keys = TargetLocks.keys(job, partner)
-        if (TargetLocks.busyHere(keys)) env.log("engine", "${job.name}: waiting for another sync writing to the same playlist")
-        TargetLocks.lockRun(keys)?.let { return skippedFor(job, it.holder, started, reportId) }
+        // A multi sync's own list is only read by a sync from it: its targets run together (ParallelRuns),
+        // and each waits only for a sync that writes the list. It is on this device alone: nothing to reserve elsewhere.
+        val read = if (com.xlollx.songport.shared.Nway.isHub(env, job.source)) setOfNotNull(TargetLocks.key(job.source)) else emptySet()
+        if (TargetLocks.busyHere(keys, read)) env.log("engine", "${job.name}: waiting for another sync writing to the same playlist")
+        TargetLocks.lockRun(keys, read)?.let { return skippedFor(job, it.holder, started, reportId) }
         val report = try {
             val coordinator = env.targetCoordinator
             if (coordinator == null) runChecked(job, unattended, onProgress, started, reportId)
-            else coordinator.holding(keys) { runChecked(job, unattended, onProgress, started, reportId) }
+            else coordinator.holding(keys - read) { runChecked(job, unattended, onProgress, started, reportId) }
         } catch (e: TargetBusyException) {
             return skippedFor(job, e.holder, started, reportId)
         } finally {
-            TargetLocks.unlockRun(keys)
+            TargetLocks.unlockRun(keys, read)
         }
         store.addReport(report)
+        // Asked to stop while the day's limit was ending it: it does not go on by itself either.
+        if (job.id in SyncState.stopping.value) store.update { DailyResume.stopped(it, job.id) }
         // A run towards the user's own server: its not found join the shopping list, dated today when new.
         if (report.ok && Wanted.isServer(job.target.provider)) wantedAdded = runCatching { Wanted.refresh(store) { MusicBrainz.known(env, it) } }.getOrDefault(emptyList())
         if (report.error == null && dst0 != null) {
@@ -293,17 +305,19 @@ class SyncEngine(
             val targetVersion = targetId?.let { id -> runCatching { dst0.playlistVersion(env, id) }.getOrNull() }
             // What the review checks the entries this run read against: anything written since, by anyone, changes it.
             targetId?.let { TargetEntries.setVersion(entriesKey(dst0, it), targetVersion) }
-            // A run that read the source whole: what the next scheduled ones compare against.
-            val whole = report.ok && !report.partial
+            // A run that read the source whole and left nothing for the next: what the scheduled ones compare against.
+            val whole = report.ok && !report.partial && !report.unfinished
             // On the job as it is stored now, after the call above: an edit saved while the service
             // answered (a schedule, the removals turned off) is not written over by a copy read before it.
             changeJob(job) { latest ->
-                if (sourceVersion != latest.sourceVersion || targetVersion != latest.targetVersion || (whole && sourceVersion != null))
+                if (sourceVersion != latest.sourceVersion || targetVersion != latest.targetVersion || (whole && sourceVersion != null) || (report.unfinished && latest.versionsKey != 0))
                     latest.copy(
                         sourceVersion = sourceVersion, targetVersion = targetVersion,
                         // Only the settings this run went by (with the target it made, when it had none): changed
                         // meanwhile (the matching rules, another target), nothing is certified and the next run goes whole.
-                        versionsKey = if (whole) runKey(latest).takeIf { it == runKey(if (job.target.playlistId != null) job else job.copy(target = job.target.copy(playlistId = latest.target.playlistId))) } ?: 0 else latest.versionsKey,
+                        versionsKey = if (whole) runKey(latest).takeIf { it == runKey(if (job.target.playlistId != null) job else job.copy(target = job.target.copy(playlistId = latest.target.playlistId))) } ?: 0
+                            // Songs left for the next run: an unchanged source is no reason to skip it.
+                            else if (report.unfinished) 0 else latest.versionsKey,
                         fullRunEpoch = if (whole) report.startedEpoch else latest.fullRunEpoch,
                     )
                 else latest
@@ -336,6 +350,10 @@ class SyncEngine(
             if (job.target.provider in SPOTIFY_IDS && com.xlollx.songport.providers.SpotifyMade.isSpotifyMade(job.target.playlistId)) {
                 throw ProviderException(str("error_read_only", job.target.playlistName.ifBlank { job.target.playlistId.orEmpty() }))
             }
+            stillUsedUp(job, started)?.let { (stop, note) ->
+                env.log("engine", "${job.name}: the day's limit is used up already, nothing read: $note")
+                return SyncReport(reportId, job.id, job.name, started, clock() - started, notes = listOf(note), dailyStop = stop)
+            }
             // A scheduled run whose copy could not be made goes ahead: the line saying so, for the report and the notice.
             var copyWarning: String? = null
             // Stars only (#102): no playlist to make on the target, nothing added to one.
@@ -343,7 +361,7 @@ class SyncEngine(
                 copyDestination(job, p, unattended, onProgress)?.let { (note, missed) -> if (missed) copyWarning = note; p.copy(notes = p.notes + note) } ?: p
             }
             // The first few of what was not found and of what to review, by name: a count alone says nothing of which.
-            env.log("engine", "${job.name}: plan ready in ${(System.currentTimeMillis() - started) / 1000}s: source ${plan.sourceCount}, " +
+            env.log("engine", "${job.name}: plan ready in ${(clock() - started) / 1000}s: source ${plan.sourceCount}, " +
                 "not found ${plan.unmatched.size}${few(plan.unmatched.map { it.toString() })}, " +
                 "to review ${plan.uncertain.size}${few(plan.uncertain.map { "${it.source} → ${it.chosen} ${Math.round(it.score * 100)}%" })}, " +
                 "removals held back ${plan.heldBackRemovals}" +
@@ -353,10 +371,10 @@ class SyncEngine(
             if (plan.unmatched.isNotEmpty() || plan.uncertain.isNotEmpty()) {
                 store.addReport(
                     SyncReport(
-                        reportId, job.id, job.name, started, System.currentTimeMillis() - started,
+                        reportId, job.id, job.name, started, clock() - started,
                         sourceCount = plan.sourceCount, unmatched = plan.unmatched.map { it.toString() }, unmatchedTracks = plan.unmatched,
                         ignored = plan.ignored, reviewTracks = plan.uncertain, notes = plan.notes, partial = true,
-                        heldBack = plan.heldBackRemovals, searchInterrupted = plan.searchInterrupted,
+                        heldBack = plan.heldBackRemovals, searchInterrupted = plan.searchInterrupted, dailyStop = plan.dailyStop,
                         suggestions = suggestionsFor(plan.unmatched), absent = plan.unmatched.filter { it.id in absent }.map { it.id },
                         unavailable = plan.unmatched.filter { it.id in unavailable }.map { it.id },
                     ),
@@ -372,17 +390,57 @@ class SyncEngine(
             throw e
         } catch (e: Exception) {
             env.log("engine", "${job.name}: ${describe(e)}")
+            // Stopped by the person: what was to go on by itself waits for them now.
+            if (e is SyncStoppedException) store.update { DailyResume.stopped(it, job.id) }
             // The connection, not the service: said in plain words (the technical line is in the log
             // just above), and marked so the run is tried again once the connection is back.
             val net = NetError.kind(e)
             // A personal server at neither of its addresses: said with its name, and what to check.
             val bothDown = NetError.bothDown(e)?.let { str("server_both_down", it.server) + "\n" + com.xlollx.songport.net.ServerAddresses.explain(it) { n, a -> str(n, *a) } }
-            SyncReport(reportId, job.id, job.name, started, System.currentTimeMillis() - started,
+            SyncReport(reportId, job.id, job.name, started, clock() - started,
                 error = bothDown ?: netText(net) ?: e.message ?: e.javaClass.simpleName, targetShrunkFrom = (e as? TargetShrunkException)?.expected ?: 0,
                 targetEmptied = (e as? TargetShrunkException)?.emptied == true,
                 copyFailed = e is DestinationCopies.Failed,
-                netError = net.takeIf { it != NetError.Kind.NONE }?.name)
+                netError = net.takeIf { it != NetError.Kind.NONE }?.name,
+                dailyStop = dailyLimit(e)?.let { dailyStop(job, it) })
         }
+
+    /**
+     * A run that goes on after the limit of the day ([DailyResume]) asks one thing before it reads any list:
+     * on a key many people share, the new day's quota can be gone already. The first song it has to search,
+     * whose answer the search then uses ([askedFirst]: no search is spent for this), or, with none left,
+     * one line about the playlist. Answers the limit and the service's words, or null to go ahead: any
+     * other failure is for the run itself to meet and to say.
+     */
+    private suspend fun stillUsedUp(job: SyncJob, started: Long): Pair<DailyStop, String>? {
+        askedFirst = null
+        val plan = DailyResume.active(store.data, job.id)?.takeIf { it.at <= started } ?: return null
+        val (src, dst) = providers(job)
+        val next = plan.next?.takeIf { DailyResume.connector(dst.id) == plan.service && store.cachedMatch(src.id, it.id, FileStore.matchTarget(dst.id, job.target.playlistId)) == null }
+        return try {
+            if (next != null) askedFirst = versionKey(dst, next) to searchScored(dst, job.target.playlistId, next, job.policy)
+            else (if (DailyResume.connector(dst.id) == plan.service) dst to job.target.playlistId else src to job.source.playlistId)
+                .let { (service, list) -> if (list != null) service.playlistInfo(env, list) }
+            null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            dailyLimit(e)?.let { dailyStop(job, it, next) to e.message.orEmpty() }
+        }
+    }
+
+    /** The song [stillUsedUp] searched and what it found (null: nothing), until the search comes to it. */
+    @Volatile private var askedFirst: Pair<String, Matcher.Scored?>? = null
+
+    /** The quota of the day behind [e] ([com.xlollx.songport.model.DailyLimit]), or null: another failure. */
+    private fun dailyLimit(e: Throwable): DailyLimit? =
+        generateSequence(e) { it.cause?.takeIf { c -> c !== it } }.take(8).firstNotNullOfOrNull { it as? DailyLimit }
+
+    /** [limit] for the report: only YouTube has one, so it is the source's when the source is YouTube and the target is not. */
+    private fun dailyStop(job: SyncJob, limit: DailyLimit, next: Track? = null): DailyStop {
+        val source = DailyResume.connector(job.source.provider)
+        return DailyStop(if (source == DailyResume.YOUTUBE) source else DailyResume.connector(job.target.provider), limit.renews, next)
+    }
 
     /**
      * Before a big change of the destination ([DestinationCopies.needed]): its playlists and library
@@ -899,12 +957,16 @@ class SyncEngine(
             if (renumbered && st.links.isNotEmpty()) env.log("engine", "${job.name}: one side lists none of the tracks of the last two-way state: starting from a new one")
             !renumbered || st.links.isEmpty()
         }
+        // Missing from a playlist this app left short while it wrote it again: nobody removed them.
+        val srcNever = src.neverWritten(env, srcPlaylistId)
+        val dstNever = if (targetCreated) emptySet() else dst.neverWritten(env, targetId)
         // The state's links as this half reads them: the source's id on the left, the target's on the right.
+        // One with a song never written back is over: what the other side holds is added again.
         val links: List<Pair<String, String>> = when {
             pair == null -> emptyList()
             pair.a == FileStore.sideKey(job.source.provider, srcPlaylistId) -> pair.links.toList()
             else -> pair.links.map { (a, b) -> b to a }
-        }
+        }.filter { (s, d) -> s !in srcNever && d !in dstNever }
         val linkedFromSrc = links.groupBy({ it.first }, { it.second })
         val linkedFromDst = links.groupBy({ it.second }, { it.first })
         val allSourceIds = allSource.mapTo(HashSet()) { it.id }
@@ -954,7 +1016,7 @@ class SyncEngine(
         // A track the service said it holds although its listing leaves it out (Amazon Music's
         // DUPLICATE_TRACK): present, so it is not added, and so not counted as added, on every run.
         val listedId: String = targetId
-        fun unlistedPresent(trackId: String) = !targetCreated && store.isPresentUnlisted(dst.id, listedId, trackId)
+        fun unlistedPresent(trackId: String) = !targetCreated && trackId !in dstNever && store.isPresentUnlisted(dst.id, listedId, trackId)
         // What this sync wrote on this target in its last run: an id it added then that the listing
         // still leaves out is on the target but not shown (YouTube's Liked music leaves out a liked
         // video); one it removed then that is listed again is one the service does not let go.
@@ -1006,6 +1068,8 @@ class SyncEngine(
         // changed: the owner's log, 12/12) finds no saved match. Its song, still on the target, was then
         // asked about again, or not found and taken off by Mirror. The target entries matched before
         // to source tracks no longer listed tell where it is; all of it read only when a track needs it.
+        // The saved matches are those of every sync between the two services: a song another playlist
+        // matched counts as well. That only widens what may be kept or asked about, never what is removed.
         val formerSources: Map<String, Set<String>> by lazy {
             val out = HashMap<String, MutableSet<String>>()
             // The keys as [FileStore.cacheKey] writes them, and as they were before they were per family.
@@ -1215,11 +1279,19 @@ class SyncEngine(
          */
         fun take(s: Track, found: Track?, score: Double?, contest: Boolean = true, alike: Boolean = true) {
             // Unsure, or not found: the song the target already holds for it, when it is there (see
-            // relinkFor). Not asked about, not added a second time, and not taken off by Mirror.
+            // relinkFor). Not added a second time, not taken off by Mirror, and asked about only when it
+            // is another version.
             if (contest && (found == null || (score != null && score < job.policy.reviewThreshold))) {
                 relinkFor(s, if (found == null) null else score)?.let { d ->
                     relinked += s to d
                     take(s, d, null, alike = false)
+                    // Kept for what it held before, but another version than the source's now (the original
+                    // for a remix the target lacks): it stays, and the review asks about it.
+                    val sc = Matcher.scoreN(normOf(s), normOf(d), matchPolicy)
+                    if (sc < job.policy.reviewThreshold && presentLinks[s.id] == d.id && !chosen(s) && !sameSongAs(s, d) && Wanted.titleKey(s) != Wanted.titleKey(d)) {
+                        uncertain += MatchReview(s, d, sc)
+                        if (interactive) unsure += FileStore.cacheKey(src.id, s.id, dstKey)
+                    }
                     return
                 }
             }
@@ -1239,7 +1311,7 @@ class SyncEngine(
                 if (contest && !claim(s, target)) return
                 // Added by the last run and still not listed: the service took it and shows it
                 // elsewhere, or not at all. Present, not added again (and not counted) on every run.
-                if (present == null) { if (last != null && found.id in last.added) unlistedAfterAdd[found.id] = found else toAdd[found.id] = found }
+                if (present == null) { if (last != null && found.id in last.added && found.id !in dstNever) unlistedAfterAdd[found.id] = found else toAdd[found.id] = found }
                 if (found.id in toAdd) addingLinks[s.id] = found.id else presentLinks[s.id] = target.id
                 matchedDstIds += target.id
                 newCache[FileStore.cacheKey(src.id, s.id, dstKey)] = target.id
@@ -1272,12 +1344,13 @@ class SyncEngine(
             }
         }
         toSearch.forEach { otherVersionOnly.remove(versionKey(dst, it)) }
-        var renewsAt: String? = null
-        val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct, scanned, { renewsAt = it }) { s, found, score ->
+        var daily: DailyStop? = null
+        var limitTime = ""
+        val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct, scanned, { limit, next -> daily = dailyStop(job, limit, next); limitTime = limit.renewsAt }) { s, found, score ->
             searched++
             val before = relinked.size
             take(s, found, score)
-            // Matched to the song the target holds for it: shown as that song, sure.
+            // Matched to the song the target holds for it: shown as that song, sure unless it is another version.
             val held = relinked.takeIf { it.size > before }?.last()?.second
             SyncState.item(
                 job.id,
@@ -1291,7 +1364,7 @@ class SyncEngine(
                         else -> SyncState.Outcome.FOUND
                     },
                     track = s,
-                    uncertain = held == null && found != null && score != null && score < job.policy.reviewThreshold,
+                    uncertain = if (held != null) uncertain.lastOrNull()?.source?.id == s.id else found != null && score != null && score < job.policy.reviewThreshold,
                 ),
             )
         }
@@ -1323,8 +1396,9 @@ class SyncEngine(
             }
         }
         if (relinked.isNotEmpty()) {
+            val asked = relinked.count { (s, _) -> uncertain.any { it.source.id == s.id } }
             env.log("engine", "${job.name}: ${relinked.size} ${tracksWord(relinked.size)} of the source back under another id (or found unsure), " +
-                "matched to the song ${dst.displayName} already holds for them, nothing asked or added: " +
+                "matched to the song ${dst.displayName} already holds for them, nothing added, ${if (asked == 0) "nothing asked" else "$asked to review (another version)"}: " +
                 relinked.take(10).joinToString("; ") { (s, d) -> "$s → $d" } + (if (relinked.size > 10) "; …" else "") +
                 if (carried.isEmpty()) "" else "; the choice made in the review kept for ${carried.size}")
         }
@@ -1338,7 +1412,7 @@ class SyncEngine(
         // Il servizio ha smesso di rispondere (limiti, sessione): si applica quanto trovato finora e
         // la prossima esecuzione riparte dalla cache, senza rifare le ricerche.
         // A quota of the day renews at a known time: "in a few minutes" would send the user to the same refusal.
-        if (interrupted != null) notes += renewsAt?.let { str("note_search_daily", searched, toSearch.size, it) }
+        if (interrupted != null) notes += daily?.let { str("note_search_daily", searched, toSearch.size, limitTime) }
             ?: str("note_search_interrupted", searched, toSearch.size, interrupted)
         val blocked = blockedSource.size + (blockedFound - blockedSource).size
         notes += filterNotes(job, dst, blocked, noVersion.values)
@@ -1386,7 +1460,14 @@ class SyncEngine(
                 store.putKeptOnRemoval(dst.id, listedId, back.map { it.id })
                 env.log("engine", "${job.name}: ${dst.displayName} keeps ${back.size} ${tracksWord(back.size)} that removing does not take away: ${named(back)}")
             }
-            val stays = keptBefore + back.map { it.id }
+            // The target's copies of songs the source lacks only because it was left short (see srcNever).
+            // A pair has them out of its links already.
+            val unwritten = if (srcNever.isEmpty()) emptySet() else {
+                val copies = srcNever.mapNotNullTo(HashSet()) { store.cachedMatch(src.id, it, dstKey) ?: if (direct) it else null }
+                unmatchedOnTarget.mapNotNull { d -> d.id.takeIf { it in copies } }.toSet()
+            }
+            if (unwritten.isNotEmpty()) env.log("engine", "${job.name}: ${unwritten.size} ${tracksWord(unwritten.size)} missing on ${src.displayName} since its playlist was left short, not removed from ${dst.displayName}")
+            val stays = keptBefore + back.map { it.id } + unwritten
             // A target song like a source track this run did not find, or is unsure of (the same song
             // under another id, an edition the search no longer gives: the owner's log, 12/12), is not
             // taken off for it. One not found is asked about in the review as that track's match (OK
@@ -1596,6 +1677,7 @@ class SyncEngine(
             removalsNeedConfirmation = needsConfirmation,
             heldBackRemovals = heldBack,
             searchInterrupted = interrupted != null,
+            dailyStop = daily,
             targetShrunkFrom = shrunkFrom,
             targetEmptied = targetEmptied,
             rebuild = check.rebuild,
@@ -1742,10 +1824,10 @@ class SyncEngine(
         val uncertain = ArrayList<MatchReview>()
         val newCache = HashMap<String, String>()
         val quota = ArrayList<String>()
+        var daily: DailyStop? = null
         // Kept as it goes and when the preview is left half way: the sync then starts from what was found.
         try {
-            var renewsAt: String? = null
-            val stopped = searchMissing(src, dst, null, wanted, job.policy, onProgress, sameAccount(job, src, dst), onDailyLimit = { renewsAt = it }) { s, found, score ->
+            val stopped = searchMissing(src, dst, null, wanted, job.policy, onProgress, sameAccount(job, src, dst), onDailyLimit = { limit, next -> daily = dailyStop(job, limit, next) }) { s, found, score ->
                 if (found != null && block.blocks(found)) blocked += s.id
                 else if (found != null && Matcher.otherVersion(found, job.policy) && !store.hasDecision(src.id, s.id, dst.id)) noVersion[s.id] = s
                 else if (found != null) {
@@ -1759,7 +1841,7 @@ class SyncEngine(
                 } else if (onlyOtherVersion(dst, s, job.policy)) noVersion[s.id] = s else unmatched += s
             }
             // The day's quota ran out: said in the preview, and the whole answer when nothing was looked up.
-            if (stopped != null && renewsAt != null) {
+            if (stopped != null && daily != null) {
                 if (toAdd.isEmpty() && rated.isEmpty() && unmatched.isEmpty()) throw ProviderException(stopped)
                 quota += stopped
             }
@@ -1771,7 +1853,7 @@ class SyncEngine(
             toAdd = toAdd.values.toList(), toRemove = emptyList(), unmatched = unmatched,
             ignored = ignored, uncertain = uncertain, notes = notes + quota + filterNotes(job, dst, blocked.size, noVersion.values),
             newMatches = newCache, targetCreated = false,
-            blocked = blocked.size, noVersion = noVersion.values.toList(),
+            blocked = blocked.size, noVersion = noVersion.values.toList(), dailyStop = daily,
         )
     }
 
@@ -1803,8 +1885,8 @@ class SyncEngine(
         direct: Boolean = false,
         /** The server's last library scan ([lastScan]) when the caller read it already: not asked again. */
         scanned: Long? = null,
-        /** Told when it stopped on a quota of the day, with the time that renews ([com.xlollx.songport.model.DailyLimit]). */
-        onDailyLimit: (String) -> Unit = {},
+        /** Told when it stopped on a quota of the day, with the first song left. */
+        onDailyLimit: (DailyLimit, Track) -> Unit = { _, _ -> },
         onResult: (Track, Track?, Double?) -> Unit,
     ): String? {
         val parallel = dst.searchParallelism.coerceIn(1, 8)
@@ -1874,7 +1956,10 @@ class SyncEngine(
                             // non raddoppiano la pressione, se la dividono.
                             val slots = searchSlots.getOrPut(dst.id) { kotlinx.coroutines.sync.Semaphore(parallel) }
                             slots.withPermit {
-                                runCatching { searchScored(dst, targetId, s, policy) }.map { it?.track to it?.score }
+                                runCatching {
+                                    val first = askedFirst?.takeIf { it.first == versionKey(dst, s) }
+                                    if (first != null) { askedFirst = null; first.second } else searchScored(dst, targetId, s, policy)
+                                }.map { it?.track to it?.score }
                                     .also { val gap = spacing.get(); if (gap > 0) kotlinx.coroutines.delay(gap) }
                             }
                         }
@@ -1899,7 +1984,7 @@ class SyncEngine(
             if (noRetry != null && stoppedBy == null) {
                 val why = noRetry.message ?: ""
                 stoppedBy = why
-                (noRetry.cause as? com.xlollx.songport.model.DailyLimit)?.let { onDailyLimit(it.renewsAt) }
+                (noRetry.cause as? DailyLimit)?.let { limit -> onDailyLimit(limit, chunk[results.indexOfFirst { it.exceptionOrNull() === noRetry }]) }
                 env.log("engine", "${dst.displayName}: search stopped after $searchedHere searches, not tried again: ${why.take(200)}; the songs matched before still go on, the rest waits for the next run")
             }
             if (throttled != null && isLongBlock(throttled.message)) {
@@ -2062,7 +2147,7 @@ class SyncEngine(
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Reorder.Skipped) {
             // The service left the order as it was (not enough quota, a refusal): as without the option.
             env.log("engine", "${dst.displayName}: order not kept: ${e.message}")
-        } catch (e: Exception) {
+        } catch (e: com.xlollx.songport.model.PlaylistCut) { throw e } catch (e: Exception) {
             notes += str("note_order_failed", e.message ?: e.javaClass.simpleName)
         }
     }
@@ -2366,7 +2451,7 @@ class SyncEngine(
      * path or a missing scope (issue #34), which stops the run with its answer.
      */
     private fun isAddLimit(e: Exception): Boolean {
-        if (e is com.xlollx.songport.model.AddsLimited || e.cause is com.xlollx.songport.model.DailyLimit) return true
+        if (e is com.xlollx.songport.model.AddsLimited || e.cause is DailyLimit) return true
         val m = e.message ?: return false
         return m.contains("429") || m.contains("too many", true) || m.contains("rate limit", true) ||
             m.contains("quota", true) || m.contains("slow down", true)
@@ -2418,6 +2503,8 @@ class SyncEngine(
         // time", for the next run. Matched tracks: never counted as not found (2.1.4).
         var limitedWhy: String? = null
         val notAdded = ArrayList<Track>()
+        // The quota of the day that ran out while writing: nothing more goes through today, the removals included.
+        var daily: DailyLimit? = null
         // The internet went away while writing: the run stops where it is. What was added stays; nothing
         // more is written (no removals, no repairs, no reordering) until a run that can read and write again.
         var offline = false
@@ -2577,6 +2664,7 @@ class SyncEngine(
                         there.forEach { SyncState.item(job.id, SyncState.LiveItem(it.live(), it.live(), SyncState.Outcome.CACHED)) }
                         notAdded += left
                         limitedWhy = e.why
+                        daily = daily ?: dailyLimit(e)
                         break
                     } catch (e: Exception) {
                         // Il servizio ha bloccato l'indirizzo e dice quanto aspettare: si aspetta, come
@@ -2600,6 +2688,7 @@ class SyncEngine(
                         if (isAddLimit(e)) {
                             notAdded += chunk
                             limitedWhy = e.message ?: e.javaClass.simpleName
+                            daily = daily ?: dailyLimit(e)
                             break
                         }
                         // Un blocco fallito (id non piu' valido, ecc.): riprova brano per brano. The service
@@ -2658,6 +2747,7 @@ class SyncEngine(
                                 if (e2 is com.xlollx.songport.model.AddsLimited || isAddLimit(e2)) {
                                     notAdded += retry.subList(i, retry.size)
                                     limitedWhy = (e2 as? com.xlollx.songport.model.AddsLimited)?.why ?: e2.message ?: e2.javaClass.simpleName
+                                    daily = daily ?: dailyLimit(e2)
                                     break
                                 }
                                 rejected[t] = answer(e2)
@@ -2689,8 +2779,10 @@ class SyncEngine(
         // the songs found in their place are.
         var newMatches = plan.newMatches.filterValues { it !in lostAtWrite } + foundAgain
         var lostSeen = lostAtWrite.size
+        var cut: com.xlollx.songport.model.PlaylistCut? = null
         if (dst.losesIds && addedList.isNotEmpty() && !offline && !MusicProvider.isLibrary(targetId)) {
             val checked = checkAdded(job, src, dst, targetId, addedList, sources, onProgress)
+            cut = checked?.cut
             if (checked != null) {
                 val (lost, refound, present) = checked
                 addedList.removeAll { it.id in lost }
@@ -2733,6 +2825,7 @@ class SyncEngine(
         // refuses fails the run, and the next one would not know what this one added.
         store.putLastWrites(job.id, LastWrites(targetId, addedList.map { it.id }.toSet(), emptySet(), System.currentTimeMillis()))
         store.putMatches(newMatches, auto = true)
+        cut?.let { throw it }
 
         var removed = 0
         var removedList: List<Track> = emptyList()
@@ -2742,8 +2835,8 @@ class SyncEngine(
         val asked = ArrayList<Track>()
         var removalsLimited: String? = null
         val removals = if (dst.isLikes(targetId) && !MusicProvider.isLibrary(targetId)) plan.toRemove.chunked(10) else listOf(plan.toRemove)
-        if (plan.toRemove.isNotEmpty() && !offline) for (block in removals) {
-            if (offline || removalsLimited != null) break
+        if (plan.toRemove.isNotEmpty() && !offline && daily == null) for (block in removals) {
+            if (offline || daily != null || removalsLimited != null) break
             onProgress(Progress(Progress.Step.REMOVING, asked.size, plan.toRemove.size, block.first().live()))
             var blockWaits = 0
             while (true) {
@@ -2768,6 +2861,12 @@ class SyncEngine(
                     if (NetError.isOffline(e)) {
                         offline = true
                         env.log("engine", "${job.name}: connection lost while removing from ${dst.displayName} (${describe(e)}): stopped")
+                        break
+                    }
+                    // The quota of the day: the same, and what is left to remove is planned again after it renews.
+                    daily = dailyLimit(e)
+                    if (daily != null) {
+                        env.log("engine", "${job.name}: the day's limit ran out while removing from ${dst.displayName}: the rest waits for the next run")
                         break
                     }
                     throw e
@@ -2856,7 +2955,7 @@ class SyncEngine(
         }
         return SyncReport(
             id = reportId, jobId = job.id, jobName = job.name, startedEpoch = started,
-            durationMs = System.currentTimeMillis() - started,
+            durationMs = clock() - started,
             sourceCount = plan.sourceCount, targetCount = plan.targetCount, targetId = plan.targetPlaylistId, added = added, removed = removed,
             // Not found only: a song the service refused when added was found (rejected, with its
             // answer); one it limited, or never asked once adding stopped, is not added (notAdded).
@@ -2883,6 +2982,7 @@ class SyncEngine(
             ratingsSet = ratingsSet,
             blocked = plan.blocked + blockedAtWrite.size,
             noVersion = plan.noVersion,
+            dailyStop = daily?.let { dailyStop(job, it, plan.dailyStop?.next) } ?: plan.dailyStop,
         )
     }
 
@@ -2898,13 +2998,17 @@ class SyncEngine(
             keepEntries(dst, targetId, listed)
             notes += str("note_unlisted_repaired", unlisted, dst.displayName)
             env.log("engine", "${job.name}: $unlisted ${if (unlisted == 1) "entry" else "entries"} that led to no song taken out of the target on ${dst.displayName}, ${listed.size} kept")
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: com.xlollx.songport.model.PlaylistCut) { throw e } catch (e: Exception) {
             env.log("engine", "${job.name}: entries that lead to no song not taken out on ${dst.displayName}: ${e.message?.take(160)}")
         }
     }
 
-    /** What [checkAdded] found: the ids lost, and by source track the songs written in their place and those the target already lists. */
-    private data class Checked(val lost: Set<String>, val refound: Map<Track, Track>, val present: Map<Track, Track>)
+    /**
+     * What [checkAdded] found: the ids lost, and by source track the songs written in their place and those
+     * the target already lists. [cut]: the target was left short meanwhile, the run's error once what it
+     * added and matched is kept.
+     */
+    private data class Checked(val lost: Set<String>, val refound: Map<Track, Track>, val present: Map<Track, Track>, val cut: com.xlollx.songport.model.PlaylistCut? = null)
 
     /**
      * The target read again after adding (#95): an added id it does not list is a song its server no
@@ -2960,13 +3064,16 @@ class SyncEngine(
             // The songs the listing left out are written with it: anew from the listing alone, the target
             // would lose them; only added to, it would keep the entries that lead nowhere for good.
             val all = listed + added.filter { it.id in hidden }.distinctBy { it.id } + refound.values
-            val anew = refound.isNotEmpty() && dst.replaceTracks(env, targetId, all)
+            var cut: com.xlollx.songport.model.PlaylistCut? = null
+            val anew = refound.isNotEmpty() && try { dst.replaceTracks(env, targetId, all) } catch (e: com.xlollx.songport.model.PlaylistCut) { cut = e; true }
             if (refound.isNotEmpty() && !anew) dst.addTracks(env, targetId, refound.values.toList())
             if (refound.isNotEmpty()) keepEntries(dst, targetId, all)
             env.log("engine", "${job.name}: ${refound.size} of the ${lost.size} found again on ${dst.displayName}" + (if (anew) ", the target written anew" else "") +
                 if (present.isEmpty()) "" else ", ${present.size} already there under a new id${few(present.values.map { it.toString() })}")
-            return Checked(lost, refound, present)
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+            return Checked(lost, refound, present, cut)
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: com.xlollx.songport.model.PlaylistCut) {
+            return Checked(emptySet(), emptyMap(), emptyMap(), e)
+        } catch (e: Exception) {
             env.log("engine", "${job.name}: additions not checked on ${dst.displayName}: ${e.message?.take(160)}")
             return null
         }
@@ -3209,11 +3316,12 @@ class SyncEngine(
         if (provisional != null) provisional.unmatchedTracks.map { it.id }.toHashSet().let { open -> unmatched.retainAll { it.id in open } }
         val reviews = provisional?.reviewTracks ?: plan.uncertain
         return SyncReport(
-            id = reportId, jobId = job.id, jobName = job.name, startedEpoch = started, durationMs = System.currentTimeMillis() - started,
+            id = reportId, jobId = job.id, jobName = job.name, startedEpoch = started, durationMs = clock() - started,
             sourceCount = plan.sourceCount, unmatched = unmatched.map { it.toString() }, unmatchedTracks = unmatched, ignored = plan.ignored,
             reviewTracks = reviews, notes = notes, suggestions = suggestionsFor(unmatched), absent = unmatched.filter { it.id in absent }.map { it.id },
             unavailable = unmatched.filter { it.id in unavailable }.map { it.id },
             searchInterrupted = plan.searchInterrupted, ratingsSet = set, blocked = plan.blocked, noVersion = plan.noVersion,
+            dailyStop = plan.dailyStop,
         )
     }
 

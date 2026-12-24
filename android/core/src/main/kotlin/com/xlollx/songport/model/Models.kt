@@ -503,7 +503,15 @@ data class SyncReport(
      * fix in the review like a track not found, and never counted among the not found ([unmatched]).
      */
     val rejected: Map<String, String> = emptyMap(),
+    /** The run stopped on a quota of the day ([DailyLimit]): whose, and when it renews. The sync goes on then (sync/DailyResume). */
+    val dailyStop: DailyStop? = null,
+    /** The person stopped the multi sync before this sync's turn came (shared/NwayStop): it never started. Neither done nor failed. */
+    val stopped: Boolean = false,
+    /** With [stopped]: until then a start by the schedule still belongs to the run that was stopped. */
+    val roundEnds: Long = 0,
 ) {
+    /** It left songs for the next run (a limit of the service): not the end of the copy. */
+    val unfinished: Boolean get() = searchInterrupted || notAdded.isNotEmpty() || dailyStop != null
     val ok: Boolean get() = error == null
     /**
      * Among [unmatchedTracks], the songs the target's service found and refused when this run added
@@ -522,6 +530,13 @@ data class SyncReport(
     /** Stopped because there was no internet: what it did stays, and it runs again once the connection is back. */
     val offline: Boolean get() = netError == "OFFLINE"
 }
+
+/**
+ * The quota of the day of [service] ("youtube") that ran out, and when it renews (epoch ms). [next]: the
+ * first song left to search, the one the run after the renewal asks for before it reads any list.
+ */
+@Serializable
+data class DailyStop(val service: String, val renews: Long, val next: Track? = null)
 
 /**
  * Cosa farebbe una sync, calcolato senza toccare nulla. Serve all'anteprima e come prima meta'
@@ -586,6 +601,8 @@ data class SyncPlan(
     val blocked: Int = 0,
     /** Source tracks the target has only in the other version ([SyncReport.noVersion]). */
     val noVersion: List<Track> = emptyList(),
+    /** The search stopped on a quota of the day ([SyncReport.dailyStop]). */
+    val dailyStop: DailyStop? = null,
 )
 
 /**
@@ -653,9 +670,10 @@ open class NoRetry(message: String = "not to be asked again in this run") : Exce
 
 /**
  * A [NoRetry] for a quota counted by the day (YouTube's): used up until [renewsAt], a time of day where
- * the user is. No wait helps before then; the sync says when its search can go on.
+ * the user is ([renews], the same moment in epoch ms). No wait helps before then; the sync says when its
+ * search can go on, and goes on by itself then (sync/DailyResume).
  */
-class DailyLimit(val renewsAt: String) : NoRetry("the daily quota is used up until $renewsAt")
+class DailyLimit(val renewsAt: String, val renews: Long = com.xlollx.songport.sync.QuotaMeter.renewal()) : NoRetry("the daily quota is used up until $renewsAt")
 
 /**
  * An add of several tracks where the service refused some ([refused]: track id to the reason it
@@ -669,10 +687,18 @@ class TracksRefused(val refused: Map<String, String>, val present: Set<String> =
  * An add the service stopped part way, most often because it limited the requests (too many, a
  * quota): [notAdded] are the ids it did not take, [present] those already there, [why] its answer
  * in words (no ids, no tokens). The rest were added. A sync leaves [notAdded] for its next run:
- * matched, never "not found".
+ * matched, never "not found". [cause]: a [DailyLimit] when it was the quota of the day.
  */
-class AddsLimited(val notAdded: Set<String>, val why: String, val present: Set<String> = emptySet()) :
-    Exception("${notAdded.size} track(s) not added: $why")
+class AddsLimited(val notAdded: Set<String>, val why: String, val present: Set<String> = emptySet(), cause: Throwable? = null) :
+    Exception("${notAdded.size} track(s) not added: $why", cause)
+
+/**
+ * A playlist that is written again whole in more than one call, stopped part way: it holds [there] of
+ * its [of] songs, and the connector puts the rest back before it is read next. Never a note under a
+ * run that went well: the run fails with [message]. No cause on purpose (it goes to the log): a lost
+ * connection would be said in its place.
+ */
+class PlaylistCut(val there: Int, val of: Int, message: String) : Exception(message)
 
 /**
  * A removal the service stopped part way because it limited the requests: [left] are the ids it was

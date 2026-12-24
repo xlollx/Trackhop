@@ -136,7 +136,7 @@ object Widgets {
 
     fun row(ctx: Context, job: SyncJob, running: Set<String> = SyncState.running.value.keys): Row {
         val data = Store.get(ctx).data
-        val last = data.reports.firstOrNull { it.jobId == job.id && !it.partial }
+        val last = data.reports.firstOrNull { it.jobId == job.id && !it.partial && !it.stopped }
         val status = when {
             job.id in running -> SyncState.running.value[job.id]?.percent?.let { ctx.getString(R.string.widget_running_percent, it) } ?: ctx.getString(R.string.widget_running)
             last == null -> ctx.getString(R.string.last_run_never)
@@ -154,7 +154,7 @@ object Widgets {
             }
             val run = com.xlollx.songport.shared.NwayRun.of(members, SyncState.running.value, SyncState.batchOf(group.id))
             val text = run?.let {
-                val name = it.now?.let { n -> com.xlollx.songport.ui.nwayMemberLabel(ctx, n.member.playlist.provider, n.member.playlist.playlistId) }
+                val name = it.now?.let { n -> com.xlollx.songport.shared.NwayRun.named(it, com.xlollx.songport.ui.nwayMemberLabel(ctx, n.member.playlist.provider, n.member.playlist.playlistId)) }
                 when {
                     name != null && it.place > 0 -> ctx.getString(R.string.nway_run_place, name, it.place, it.total)
                     name != null -> name

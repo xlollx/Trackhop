@@ -12,6 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
 import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Nway
@@ -75,8 +76,11 @@ class MultiSyncEditorFlowTest : FlowTest() {
 
     @Test
     fun newSyncAsksWhichKindAndEachRowOpensItsEditor() {
+        // Someone with a sync already: the first one is not asked about (the test below).
+        val had = SyncJob("had", "Already here", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", FakeWorld.DEEZER_WORKOUT, "Workout"))
+        instr.runOnMainSync { store.update { it.copy(jobs = listOf(had)) }; store.flush() }
         launch(tabIntent(MainActivity.TAB_SYNCS))
-        waitText(s(R.string.empty_syncs_title))
+        waitText("Already here")
         click(s(R.string.new_sync))
         waitFor("the sheet") { tagged(NEW_SYNC_CLASSIC_TAG) && tagged(NEW_SYNC_MULTI_TAG) }
         waitText(s(R.string.new_sync_classic_desc))
@@ -99,7 +103,7 @@ class MultiSyncEditorFlowTest : FlowTest() {
         back()
 
         // Multi sync, from the sheet.
-        waitText(s(R.string.empty_syncs_title))
+        waitText("Already here")
         click(s(R.string.new_sync))
         tapTag(NEW_SYNC_MULTI_TAG)
         waitText(s(R.string.nway_editor_new))
@@ -109,12 +113,22 @@ class MultiSyncEditorFlowTest : FlowTest() {
     }
 
     @Test
-    fun aMultiSyncIsMadeThroughTheEditor() {
+    fun theFirstSyncIsNotAskedWhichKind() {
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText(s(R.string.empty_syncs_title))
         click(s(R.string.new_sync))
-        tapTag(NEW_SYNC_MULTI_TAG)
-        waitText(s(R.string.nway_editor_new))
+        // Two services to write to, and still the classic editor at once, where several targets are one tap away.
+        waitText(s(R.string.editor_title_new))
+        assertFalse("no sheet", tagged(NEW_SYNC_CLASSIC_TAG))
+        waitText(s(R.string.nway_several_targets))
+        snapshot("new-sync-first")
+    }
+
+    @Test
+    fun aMultiSyncIsMadeThroughTheEditor() {
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText(s(R.string.empty_syncs_title))
+        newMultiSync()
 
         // 1 Source: its picker, made anew with the playlist chosen.
         tapTag(NWAY_SOURCE_ROW_TAG)
@@ -171,9 +185,7 @@ class MultiSyncEditorFlowTest : FlowTest() {
     fun aTargetsWayIsChosenWhenItIsAddedAndKeptWhenRemade() {
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText(s(R.string.empty_syncs_title))
-        click(s(R.string.new_sync))
-        tapTag(NEW_SYNC_MULTI_TAG)
-        waitText(s(R.string.nway_editor_new))
+        newMultiSync()
         tapTag(NWAY_SOURCE_ROW_TAG)
         pick(null, "Road Trip")
         click(s(R.string.ok))

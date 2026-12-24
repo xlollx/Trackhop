@@ -105,6 +105,46 @@ class MultiUserTest {
         assertTrue(report, report.contains("wrong password for \"nobody\""))
     }
 
+    /** Trackhop Community asks: with only the admin the log is one person's; from the first person added it is not, nor for a day after the last one goes. */
+    private fun oneMorePersonIsNoticed() {
+        val env = ServerEnv(data, Strings(emptyMap()), base)
+        assertTrue(ServerCommunity.alone(env))
+        val admin = signIn("admin", "admin-secret")
+        post("/users", mapOf("action" to "add", "name" to "anna", "password" to "anna-password"), admin)
+        assertFalse(ServerCommunity.alone(env))
+        post("/users", mapOf("action" to "remove", "name" to "anna"), admin)
+        assertFalse(ServerCommunity.alone(env))
+        assertTrue(ServerCommunity.alone(env, System.currentTimeMillis() + 25 * 3_600_000L))
+    }
+
+    @Test fun oneMorePersonIsNoticedAndRemembered() {
+        showPlugins(true)
+        try { oneMorePersonIsNoticed(); assertTrue(File(data, "several-people").exists()) } finally { showPlugins(null) }
+    }
+
+    /** As every build is today: the same answers, and nothing of it in the data folder. */
+    @Test fun withPluginsOffNothingIsWrittenAboutHowManyPeopleThereAre() {
+        oneMorePersonIsNoticed()
+        assertFalse(File(data, "several-people").exists())
+        assertFalse(File(data, "plugins").exists() || File(data, "plugin-registry").exists())
+    }
+
+    /** Nor is it looked at: neither for a line of the admin's log nor when a Trackhop starts. */
+    @Test fun withPluginsOffNobodyAsksHowManyPeopleThereAre() {
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        MultiUser.others = MultiUser.others!!.first to { asked.incrementAndGet(); true }
+        assertEquals(401, post("/login", mapOf("user" to "nobody", "password" to "x")).statusCode())
+        val app = launch(Config(mapOf("SONGPORT_DATA" to tmp.newFolder("alone").path, "SONGPORT_PORT" to "0")), Html.Edition.SERVER)
+        val others = MultiUser.others
+        MultiUser.others = app.env.dataDir to { asked.incrementAndGet(); true }
+        try { app.started(false, 0) } finally { app.stop() }
+        assertEquals(0, asked.get())
+        MultiUser.others = others
+        showPlugins(true)
+        try { assertEquals(401, post("/login", mapOf("user" to "nobody", "password" to "x")).statusCode()) } finally { showPlugins(null) }
+        assertTrue("with them on it is", asked.get() > 0)
+    }
+
     @Test fun eachPersonHasTheirOwnTrackhop() {
         val admin = signIn("admin", "admin-secret")
         assertTrue(post("/users", mapOf("action" to "add", "name" to "Anna", "password" to "short"), admin).body().contains("at least"))

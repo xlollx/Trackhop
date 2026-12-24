@@ -1,7 +1,7 @@
 # Trackhop Desktop for Homebrew on Linux (x86_64), from the release's Linux .tar.gz: the program with its
 # own Java runtime. macOS uses the cask (Casks/trackhop.rb). PREPARED, NOT PUBLISHED: it goes to the
 # tap's Formula/ folder (packaging/README.md, "Homebrew on Linux"), where the tap's update workflow
-# keeps `version` and `sha256` current as it does for the cask.
+# keeps `version` and `sha256` current as it does for the cask: here they are a template and stay old.
 class Trackhop < Formula
   desc "Keep playlists in sync between music services"
   homepage "https://trackhop.org/"

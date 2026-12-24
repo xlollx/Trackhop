@@ -79,4 +79,14 @@ class FirstServicesTest {
         assertFalse("a file or a pasted list", FirstServices.nothingYet(signedIn = false, keylessAdded = false, filePlaylists = true, syncs = false))
         assertFalse("a sync already there", FirstServices.nothingYet(signedIn = false, keylessAdded = false, filePlaylists = false, syncs = true))
     }
+
+    @Test fun theKindOfSyncIsAskedOnlyOfWhoHasOneAlready() {
+        fun asks(button: Boolean = true, touring: Boolean = false, syncs: Boolean = true, others: Boolean = true) =
+            FirstServices.asksKind(button, touring, syncs) { others }
+        assertTrue(asks())
+        assertFalse("the first sync: straight to the editor", asks(syncs = false))
+        assertFalse("nothing else to choose", asks(others = false))
+        assertFalse("the tour shows the editor", asks(touring = true))
+        assertFalse("a shortcut goes straight to it", asks(button = false))
+    }
 }

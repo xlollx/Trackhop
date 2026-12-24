@@ -26,7 +26,7 @@ included where the service has them) and tap **Check**.
 3. **Lets you decide**, entry by entry: accept the proposal, open the entry and search another
    version (or paste its link), remove the entry only, or skip it.
 4. **Applies everything in one go**, after a confirmation: each replacement is added, each dead
-   entry removed, and where the service can move tracks (Spotify, YouTube Music, Deezer) the
+   entry removed, and where the service can move tracks (Spotify, YouTube Music, TIDAL, Deezer) the
    replacement takes the dead entry's spot. Nothing changes before you tap Apply.
 5. **Can be undone**: what was removed and what was added is kept, and **Undo** puts the playlist
    back as it was.

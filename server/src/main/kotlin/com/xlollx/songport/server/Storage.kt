@@ -108,6 +108,16 @@ class JsonKeyValues(private val file: File) : KeyValues {
         }
     }
 
+    /** Many changes at once: the file is written once, and not at all when nothing changes. */
+    fun update(change: (Map<String, String>) -> Map<String, String>) {
+        synchronized(lock) {
+            val next = change(map)
+            if (next == map) return
+            map = next
+            writePrivate(file, json.encodeToString(serializer, map))
+        }
+    }
+
     override val size: Int get() = synchronized(lock) { map.size }
 
     override fun clear() {

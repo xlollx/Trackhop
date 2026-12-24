@@ -263,8 +263,12 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                 // Two-way made or unmade, and whether removals travel too (Pairs.kt); the other half follows below.
                 pairing(job, j, b.flag("twoWay"), b.flag("twoWayRemovals"))
             }.getOrElse { e -> return true.also { if (e is MultiSyncPart) error(409, e.message!!) else bad(e) } }
+            val goOn = b.flag("continues")
+            if (goOn != null && com.xlollx.songport.sync.DailyResume.state(env.store.data, job) == null)
+                return true.also { error(409, "${job.name} was not stopped by a service's daily limit: there is nothing to continue.") }
             val warning = conflictWarning(edited)
             env.store.upsertJob(edited)
+            goOn?.let { setContinues(listOf(edited), it) }
             // As kept: the label's colour on the card, the tags tidied.
             val saved = env.store.job(edited.id) ?: edited
             settlePair(job, saved)
@@ -310,7 +314,7 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                 // "Why wasn't it matched?" (2.2): ?track=<id of a track not found in the last run> or ?q=Artist - Title.
                 rest[2] == "why" && method == "GET" -> {
                     val source = query["track"]?.let { id ->
-                        env.store.data.reports.filter { it.jobId == job.id }.maxByOrNull { it.startedEpoch }?.unmatchedTracks?.firstOrNull { it.id == id }
+                        env.store.data.reports.filter { it.jobId == job.id && !it.stopped }.maxByOrNull { it.startedEpoch }?.unmatchedTracks?.firstOrNull { it.id == id }
                             ?: return true.also { error(404, "No track with that id among the last run's not found.") }
                     } ?: query["q"]?.trim()?.takeIf { it.isNotEmpty() }?.let { q ->
                         val (artists, title) = com.xlollx.songport.sync.PlaylistFiles.splitArtistTitle(q)

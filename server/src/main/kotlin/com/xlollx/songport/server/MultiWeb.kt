@@ -229,10 +229,10 @@ private fun Web.route(members: List<Nway.Member>): String {
     return "${h(memberName(src))}: ${h(src.playlist.playlistName)} → " + members.drop(1).joinToString(", ") { h(memberName(it)) }
 }
 
-/** The run state in words: "Syncing Deezer · 2 of 4", or the last run's failure, or nothing. */
+/** The run state in words: "Syncing Deezer, TIDAL · 2 of 4", or the last run's failure, or nothing. */
 private fun Web.runLine(run: NwayRun.State?): String? {
     run ?: return null
-    val now = run.now?.let { memberName(it.member) }
+    val now = run.atWork.joinToString(", ") { memberName(it.member) }.ifEmpty { null }
     return when {
         now != null && run.place > 0 -> "Syncing ${h(now)} · ${run.place} of ${run.total}"
         now != null -> "Syncing ${h(now)}"
@@ -270,13 +270,13 @@ internal fun Web.multiCard(group: SharedGroup): String {
         }
     val timing = anchor?.let { Timing.describe(it) }.orEmpty()
     val paused = members.isNotEmpty() && members.flatMap { listOfNotNull(it.down, it.up) }.none { it.enabled }
-    val next = anchor?.let { Runner.nextRun(it) }?.let { " · next ${Html.date(it)}" } ?: ""
+    val next = anchor?.let { Runner.nextRun(env.store.data, it) }?.let { " · next ${Html.date(it)}" } ?: ""
     val lastRun = members.flatMap { listOfNotNull(it.down, it.up) }.maxOfOrNull { it.lastRunEpoch } ?: 0
     val button = if (run != null) """<span class="muted">Running…</span>""" else Html.postButton("/multi/$id/run", "Sync now")
     return """<div class="card" id="multi-${h(group.id)}"${Html.jobStyle(anchor?.color)}><div class="row"><div class="who"><span class="pair">$logos</span><div><a href="/multi/$id">${if (anchor?.favorite == true) """<span title="Favourite" aria-label="Favourite">★</span> """ else ""}<b>${h(group.name)}</b> <span class="muted">· multi sync</span></a><br>
 <span class="muted">${route(members)}</span></div></div></div>
 $tiles<div><span class="badge">${h(timing)}</span>${if (paused) " <span class=\"badge\">paused</span>" else ""}
-<span class="muted">Last run ${Html.date(lastRun)}$next</span>
+<span class="muted">Last run ${Html.date(lastRun)}$next</span>${if (run == null) continuesLine(members.flatMap { listOfNotNull(it.down, it.up) }, "/multi/$id/continue") else ""}
 <div class="row"><div>$status</div><div class="actions">$button <a class="button secondary" href="/multi/$id">Open</a></div></div></div></div>"""
 }
 
@@ -343,7 +343,12 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
         }
         "stop" -> {
             if (r.method != "POST") return redirect(r.ex, back)
-            Nway.jobsOf(env.store.data, group.id).filter { runner.isRunning(it.id) }.forEach { SyncState.stop(it.id) }
+            runner.stopGroup(group)
+            redirect(r.ex, back)
+        }
+        "continue" -> {
+            if (r.method != "POST") return redirect(r.ex, back)
+            setContinues(Nway.jobsOf(env.store.data, group.id), r.form["on"] == "true")
             redirect(r.ex, back)
         }
         "delete" -> {
@@ -417,6 +422,8 @@ ${timingFields(anchor)}
     if (runs.isNotEmpty()) body.append("<h2>Last runs</h2>")
     for (rep in runs) {
         body.append("""<div class="card"><div class="row"><b>${Html.date(rep.startedEpoch)}</b><span class="muted">${rep.durationMs / 1000} s · source ${rep.sourceCount}</span></div>""")
+        // The error of a target stopped at work says so already.
+        if (rep.stopped && rep.error == null) body.append("""<p class="muted">Stopped by you</p>""")
         body.append(if (rep.error != null) """<p class="${if (rep.netError != null) "net" else "err"}">${h(rep.error)}</p>""" else """<p class="ok">+${rep.added} added · −${rep.removed} removed${if (rep.unmatched.isNotEmpty()) " · ${rep.unmatched.size} not found" else ""}</p>""")
         body.append("</div>")
     }

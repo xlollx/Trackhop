@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilledTonalButton
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PriorityHigh
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -134,26 +136,15 @@ private fun LogList(data: StoreData, snackbar: SnackbarHostState, onResolve: (St
         item(key = "diag") {
             // What to do with the log, each a button with its sign: side by side where they fit, wrapped where they do not.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+                // Trackhop Community, once added: straight to the developer, after reading it whole. Today's button stays.
+                if (communityActive()) {
+                    var reportOpen by rememberSaveable { mutableStateOf(false) }
+                    LogAction(Icons.Filled.Forum, stringResource(R.string.community_report)) { reportOpen = true }
+                    if (reportOpen) CommunityDialog(CommunityPage.report()) { reportOpen = false }
+                }
                 // Apre una nuova issue su GitHub gia' compilata con il rapporto: l'utente la legge,
                 // toglie quel che vuole e la invia con il proprio account. Nulla parte da solo.
-                LogAction(Icons.Filled.BugReport, stringResource(R.string.report_issue)) {
-                    exportScope.launch {
-                        val full = withContext(Dispatchers.IO) { Diagnostics.report(ctx) }
-                        // A link carries only so much: the summary and the newest log lines go in it,
-                        // the whole report to the clipboard, to paste when it doesn't fit.
-                        val fits = Diagnostics.forLink(full, 5500)
-                        val note = if (fits.length < full.length) {
-                            runCatching {
-                                (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
-                                    .setPrimaryClip(android.content.ClipData.newPlainText("Trackhop report", full))
-                            }
-                            "\n\n<!-- The full report is in your clipboard: paste it below if you like. -->\n"
-                        } else ""
-                        val url = "https://github.com/xlollx/Trackhop/issues/new?title=" + Uri.encode("[Sync error] ") +
-                            "&body=" + Uri.encode("<!-- Describe what you were doing. Issues are public: read the text below first. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay. -->\n\n```\n$fits\n```$note")
-                        runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-                    }
-                }
+                LogAction(Icons.Filled.BugReport, stringResource(R.string.report_issue)) { exportScope.launch { reportOnGitHub(ctx) } }
                 // The whole log, or the part of it a time span holds, as a text file: nothing cut.
                 LogAction(Icons.Filled.SaveAlt, stringResource(R.string.diag_export)) { exportOpen = true }
                 if (data.settings.developerOptions) LogAction(Icons.Filled.Share, stringResource(R.string.diag_share)) { shareOpen = true }
@@ -219,7 +210,7 @@ private fun ReportRow(r: SyncReport, job: SyncJob?, snackbar: SnackbarHostState,
     PageCard(edge = if (r.ok) null else MaterialTheme.colorScheme.error.copy(alpha = 0.5f)) {
         Row(Modifier.clickable(enabled = hasDetails, onClickLabel = stringResource(if (expanded) R.string.hide_details else R.string.show_details)) { expanded = !expanded }.padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = if (hasButtons) 6.dp else 14.dp), verticalAlignment = Alignment.Top) {
             // The outcome before the words: a tick on green, or an exclamation mark on red (the summary says which).
-            StatusMark(if (r.ok) Icons.Filled.Check else Icons.Filled.PriorityHigh, if (r.ok) Tone.Ok else Tone.Error)
+            StatusMark(if (r.stopped) Icons.Filled.Stop else if (r.ok) Icons.Filled.Check else Icons.Filled.PriorityHigh, if (r.ok) Tone.Ok else Tone.Error)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 // The name and when, side by side; one over the other where the date would leave the name a word a line
@@ -294,9 +285,30 @@ private fun ReportRow(r: SyncReport, job: SyncJob?, snackbar: SnackbarHostState,
     }
 }
 
+/**
+ * A new GitHub issue filled in with the report: the person reads it, takes out what they like and sends it
+ * with their own account. Nothing leaves by itself.
+ */
+internal suspend fun reportOnGitHub(ctx: android.content.Context) {
+    val full = withContext(Dispatchers.IO) { Diagnostics.report(ctx) }
+    // A link carries only so much: the summary and the newest log lines go in it,
+    // the whole report to the clipboard, to paste when it doesn't fit.
+    val fits = Diagnostics.forLink(full, 5500)
+    val note = if (fits.length < full.length) {
+        runCatching {
+            (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                .setPrimaryClip(android.content.ClipData.newPlainText("Trackhop report", full))
+        }
+        "\n\n<!-- The full report is in your clipboard: paste it below if you like. -->\n"
+    } else ""
+    val url = "https://github.com/xlollx/Trackhop/issues/new?title=" + Uri.encode("[Sync error] ") +
+        "&body=" + Uri.encode("<!-- Describe what you were doing. Issues are public: read the text below first. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay. -->\n\n```\n$fits\n```$note")
+    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+}
+
 /** One thing to do with the whole log: its sign and its name on an outlined button, a full touch target. */
 @Composable
-private fun LogAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+internal fun LogAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
         Icon(icon, null, Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
@@ -305,7 +317,7 @@ private fun LogAction(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 }
 
 /** The log since [span] ago (null: all of it) as a text file, handed to the share sheet. */
-private suspend fun exportLog(ctx: android.content.Context, span: Long?) {
+internal suspend fun exportLog(ctx: android.content.Context, span: Long?) {
     val file = withContext(Dispatchers.IO) { Diagnostics.exportFile(ctx, span?.let { System.currentTimeMillis() - it }) }
     val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".cards", file)
     val share = Intent(Intent.ACTION_SEND).apply {
@@ -324,7 +336,7 @@ private const val SHARE_LINES = 1500
 
 /** Which part of the log goes into the exported file: the last hour, day, week, or all of it. */
 @Composable
-private fun ExportLogDialog(title: Int = R.string.diag_export_title, body: Int? = R.string.diag_export_body, onDismiss: () -> Unit, onPick: (Long?) -> Unit) {
+internal fun ExportLogDialog(title: Int = R.string.diag_export_title, body: Int? = R.string.diag_export_body, onDismiss: () -> Unit, onPick: (Long?) -> Unit) {
     val hour = 3_600_000L
     val ranges = listOf(
         R.string.diag_range_hour to hour,
