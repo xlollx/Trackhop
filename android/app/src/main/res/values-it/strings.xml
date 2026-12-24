@@ -5177,4 +5177,5 @@
     <string name="web_origin_text">Non è cambiato niente. La richiesta arriva da %1$s, mentre Trackhop risponde a %2$s. Le modifiche da un altro indirizzo vengono rifiutate, così nessun altro sito può premere pulsanti qui.</string>
     <string name="web_origin_proxy">Se apri Trackhop da %1$s, il reverse proxy che ha davanti passa un altro indirizzo. Metti una di queste righe, poi riavvia:</string>
     <string name="web_origin_other">Se non è l’indirizzo da cui apri Trackhop, ti ha mandato qui un altro sito: chiudi questa pagina e non cambiare niente.</string>
+    <string name="nway_confirm_nothing">Ora qui non c\'è niente da confermare. Se questa playlist ha brani da controllare, rispondi prima a quelli; poi l\'avviso sparisce da solo alla prossima sync.</string>
 </resources>

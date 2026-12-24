@@ -5172,4 +5172,5 @@
     <string name="web_origin_text">Hiçbir şey değişmedi. İstek %1$s adresinden geliyor, Trackhop ise %2$s adresinde yanıt veriyor. Başka bir site buradaki düğmelere basamasın diye başka adresten gelen değişiklikler reddedilir.</string>
     <string name="web_origin_proxy">Trackhop’u %1$s adresinde açıyorsan önündeki ters proxy başka bir adres iletiyor. Şu satırlardan birini ayarla ve yeniden başlat:</string>
     <string name="web_origin_other">Trackhop’u açtığın adres bu değilse seni buraya başka bir site gönderdi: bu sayfayı kapat ve hiçbir şeyi değiştirme.</string>
+    <string name="nway_confirm_nothing">Şu anda burada onaylanacak bir şey yok. Bu çalma listesinde kontrol edilecek şarkılar varsa önce onları yanıtlayın; ardından bu not bir sonraki senkronizasyonda kendiliğinden kaybolur.</string>
 </resources>

@@ -442,6 +442,9 @@ class MultiSyncWebTest {
         post(to, "$ids&confirm=on")
         waitUntil("confirmed", { fc.titles("cmix").toString() }) { fc.titles("cmix") == (1..10).toList() && !unconfirmed() }
         assertFalse(get("/").body().contains("To confirm"))
+        // Not asked again, but nothing is only there any more: the page that lists the songs says so calmly.
+        way("keep"); way("exact"); assertTrue(unconfirmed())
+        assertTrue(get(to).body().contains("Nothing to confirm here now."))
         // Asked by the page, with its yes: nothing waits.
         way("keep")
         val ask = get("/multi/${g.id}/way?member=${enc(down)}&way=exact").body()

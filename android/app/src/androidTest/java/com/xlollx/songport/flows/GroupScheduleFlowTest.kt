@@ -273,6 +273,14 @@ class GroupPageFlowTest : FlowTest() {
         waitFor("the songs let go", 60_000) { !deezerSide().down.unconfirmedExact }
         atRest()
         assertTrue(FakeWorld.playlist("deezer", "Workout")!!.tracks.none { t -> FakeWorld.songs("deezer", 15 until 18).any { it.id == t.id } })
+
+        // Not asked again, but nothing is only there any more: the preview says there is nothing to confirm.
+        for (to in listOf(NwayEdit.Mode.KEEP, NwayEdit.Mode.EXACT)) runBlocking { NwayEdit.change(app.env, group) { d -> d.copy(targets = d.targets.map { it.copy(mode = to, asked = null) }) } }
+        assertTrue(deezerSide().down.unconfirmedExact)
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        click(pill)
+        waitText(s(R.string.nway_confirm_nothing), ms = 30_000)
+        snapshot("to-confirm-nothing")
     }
 
     @Test
