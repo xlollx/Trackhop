@@ -98,7 +98,7 @@ def add(m):
         c.headers = ["accept", "origin"]
         v = dict(client_id=c.code(32), app_version="1766400000", app_locale="en"); api = "https://api-v2.soundcloud.com"
         c.step, c.page = "PLAYLIST", "https://soundcloud.com/label/sets/night-bus"
-        songs = c.songs(40); ids = [c.num(9) for _ in songs]; sid = c.num(9); c.opened = str(sid)
+        songs = c.songs(40); ids = [c.num(9) for _ in songs]; sid = c.num(9); c.opened = "night-bus"
         def tr(i, s): return {"kind": "track", "id": i, "title": s.title, "duration": 30000, "full_duration": s.ms, "permalink_url": f"https://soundcloud.com/label/song-{i}", "policy": "ALLOW", "user": {"id": 77, "username": s.artist, "permalink": "label"}, "publisher_metadata": {"artist": s.artist, "isrc": s.isrc}}
         c.ask(api + "/resolve?" + q(dict(url=c.page, **v)), {"kind": "playlist", "id": sid, "title": "Night bus", "track_count": 40, "sharing": "public", "last_modified": "2024-01-01T00:00:00Z", "permalink_url": c.page, "user": {"id": 77, "username": "Label"}, "tracks": [tr(i, s) if k < 5 else {"id": i, "kind": "track", "monetization_model": "NOT_APPLICABLE", "policy": "ALLOW"} for k, (i, s) in enumerate(zip(ids, songs))]}, connector=True)
         c.ask(api + "/tracks?" + q(dict(ids=",".join(map(str, ids[5:])), **v)), [tr(i, s) for i, s in list(zip(ids, songs))[5:]], connector=True)

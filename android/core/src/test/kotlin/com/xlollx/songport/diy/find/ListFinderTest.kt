@@ -155,12 +155,51 @@ class ListFinderTest {
         }
     }
 
-    /** The songs beside their codes, in another order (JSON:API's `included`): never offered as the playlist. */
-    @Test fun detailsInAnotherOrderAreNotThePlaylist() {
+    private fun codes(n: Int = 13, row: (Int) -> String = { "{\"trackId\":\"s${1000 + it}\",\"added\":$it}" }) = (0 until n).joinToString(",") { row(it) }
+    private fun shuffled(n: Int = 13) = (0 until n).map { song(it) }.shuffled(java.util.Random(4)).joinToString(",")
+
+    /** A playlist that names its songs by code, their titles in another call: the playlist's own order, whatever order the titles come in. */
+    @Test fun codesFirstAndTheSongsFromAnotherCall() {
+        fun found(list: String, url: String, body: String? = null): FoundList {
+            val f = ListFinder(); library(f)
+            f.add(PLAYLIST, call("$api/playlists/pl773", "{\"id\":\"pl773\",\"tracks\":[$list]}"))
+            f.add(PLAYLIST, call(url, "{\"songs\":[${shuffled()}]}", method = if (body == null) "GET" else "POST", body = body))
+            val l = sure(f.tracks())
+            assertEquals((0 until 13).map { "s${1000 + it}" }, l.all.map { it.id })
+            assertEquals("$.tracks", l.call!!.map.list.toString()); assertEquals("$.songs", l.call!!.details!!.list.toString())
+            assertEquals(13, l.call!!.details!!.batch)
+            return l
+        }
+        val ids = (0 until 13).map { "s${1000 + it}" }
+        found(codes(), "$api/tracks?ids=${ids.joinToString("%2C")}&v=2").call!!.details!!.let { assertEquals("$api/tracks?ids={ids}&v=2", it.request!!.url); assertEquals(Details.Join.COMMA, it.join) }
+        found(codes(), "$api/tracks?${ids.joinToString("&") { "id=$it" }}&v=2").call!!.details!!.let { assertEquals("$api/tracks?id={ids}&v=2", it.request!!.url); assertEquals(Details.Join.REPEAT, it.join) }
+        found(codes(), "$api/graphql", "{\"op\":\"songs\",\"variables\":{\"ids\":[${ids.joinToString(",") { "\"$it\"" }}]}}").call!!.details!!.let { assertEquals("{\"op\":\"songs\",\"variables\":{\"ids\":\"{ids}\"}}", it.request!!.json.toString()) }
+        // Bare codes, without even a row around them.
+        found(codes { "\"s${1000 + it}\"" }, "$api/tracks?ids=${ids.joinToString(",")}").let { assertEquals(JsonPath.ROW, it.call!!.map.fields[RowField.ID]) }
+    }
+
+    /** Songs asked for with the playlist's own as seeds are other songs: the codes stay without titles, and that is what is said. */
+    @Test fun songsLikeThoseOfThePlaylistAreNotIts() {
+        val f = ListFinder(); library(f)
+        f.add(PLAYLIST, call("$api/playlists/pl773", "{\"id\":\"pl773\",\"tracks\":[${codes()}]}"))
+        f.add(PLAYLIST, call("$api/radio?seeds=${(0 until 13).joinToString(",") { "s${1000 + it}" }}", "{\"songs\":[${songs(25, 5000)}]}"))
+        val t = f.tracks()
+        assertFalse("$t", t is Finding.Sure)
+        if (t is Finding.Ask) assertTrue(Doubt.NOT_TIED in t.lists[0].doubts)
+    }
+
+    /** The songs beside their codes, in another order (JSON:API's `included`): the codes' order is the playlist's. */
+    @Test fun detailsBesideTheirCodesTakeTheCodesOrder() {
         val f = ListFinder(); library(f)
         val rows = (0 until 13).map { song(it) }
         f.add(PLAYLIST, call("$api/playlists/pl773/items", """{"data":[${(0 until 13).joinToString(",") { """{"id":"s${1000 + it}","type":"tracks"}""" }}],"included":[${rows.reversed().joinToString(",")}]}"""))
-        assertEquals(NotFound.CODES_ONLY, none(f.tracks()))
+        val l = sure(f.tracks())
+        assertEquals((0 until 13).map { "s${1000 + it}" }, l.all.map { it.id })
+        assertEquals("$.included", l.call!!.details!!.list.toString()); assertNull(l.call!!.details!!.request)
+        // As the search was before it knew this kind of list.
+        val g = ListFinder().apply { details = false }; library(g)
+        g.add(PLAYLIST, call("$api/playlists/pl773/items", """{"data":[${(0 until 13).joinToString(",") { """{"id":"s${1000 + it}","type":"tracks"}""" }}],"included":[${rows.reversed().joinToString(",")}]}"""))
+        assertEquals(NotFound.CODES_ONLY, none(g.tracks()))
     }
 
     @Test fun aRowNeverSaysWhatItDoesNotHave() {

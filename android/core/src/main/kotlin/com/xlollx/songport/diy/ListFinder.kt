@@ -96,12 +96,17 @@ sealed interface Finding {
  */
 class ListFinder {
     private class Row(val id: String, val title: String, val artists: String, val lengthMs: Long?, val count: Int?, val values: Map<JsonPath, String>)
-    private class Seen(val path: JsonPath, val size: Int, val songs: Picked?, val playlists: Picked?, val songRows: List<Row>, val playlistRows: List<Row>, val labels: List<Pair<String, String>>, /** Songs named by their codes, their titles not there (in most of the rows). */ val codes: Set<String>) {
-        val stubs get() = codes.isNotEmpty()
+    private class Seen(val path: JsonPath, val size: Int, val songs: Picked?, val playlists: Picked?, val songRows: List<Row>, val playlistRows: List<Row>, val labels: List<Pair<String, String>>, /** Songs named by their codes, their titles not there (in most of the rows). */ val coded: Coded?) {
+        val stubs get() = coded != null
+        val codes: Set<String> by lazy { coded?.rows?.mapTo(LinkedHashSet()) { it.id }.orEmpty() }
     }
+    /** A list of codes in its own order: where a row has its code, and what the few rows that are whole songs have ([whole]). */
+    private class Coded(val id: JsonPath, val whole: Picked?, val rows: List<Row>)
     private class Call(val step: GuideStep, val asked: Asked, val page: String?, val where: FoundIn, val name: String, val lists: List<Seen>, val singles: Singles, /** Its request names a playlist that is known, or the page's own. */ val tied: Boolean)
 
     private val calls = ArrayList<Call>()
+    /** For the bench: whether songs told by code in one answer and whole in another are put together. */
+    internal var details = true
     /** Codes of the playlists seen in the first step. */
     private val known = LinkedHashSet<String>()
     private var added = 0
@@ -127,8 +132,10 @@ class ListFinder {
             // The last page of a list may have a row or two, or none: the same place as in the page before.
             for (before in calls.asReversed().asSequence().filter { it.step == step && it.where == b.where && it.asked.sameKind(asked) }.take(3)) for (s in before.lists) {
                 if (lists.any { it.path == s.path }) continue
-                val rows = (s.path.one(b.data) as? JsonArray)?.filterIsInstance<JsonObject>() ?: continue
-                lists += Seen(s.path, rows.size, s.songs, s.playlists, rows(rows, s.songs), rows(rows, s.playlists), s.labels, s.codes)
+                val list = s.path.one(b.data) as? JsonArray ?: continue
+                if (s.coded?.id == JsonPath.ROW) { lists += Seen(s.path, list.size, null, null, emptyList(), emptyList(), s.labels, bare(list)); continue }
+                val rows = list.filterIsInstance<JsonObject>()
+                lists += Seen(s.path, rows.size, s.songs, s.playlists, rows(rows, s.songs), rows(rows, s.playlists), s.labels, s.coded?.let { c -> coded(rows, c.id, c.whole) })
             }
             if (lists.isEmpty()) continue
             if (step == GuideStep.PLAYLISTS) for (s in lists) for (r in s.playlistRows) if (r.id.length >= 3 && known.size < 5_000) known += r.id
@@ -155,6 +162,7 @@ class ListFinder {
                 is JsonArray -> {
                     val rows = e.filterIsInstance<JsonObject>()
                     var whole = false
+                    if (rows.isEmpty() && e.size >= 3 && at.isNotEmpty()) bare(e, at)?.let { c -> JsonPath.of(at, true)?.let { out += Seen(it, e.size, null, null, emptyList(), emptyList(), labels(above), c) } }
                     if (rows.size >= 3 && rows.size * 10 >= e.size * 7) JsonPath.of(at, true)?.let { path ->
                         looked++
                         val s = seen(path, rows, above, said)
@@ -166,7 +174,7 @@ class ListFinder {
             }
         }
         walk(root, emptyList(), emptyList())
-        val good = out.sortedByDescending { maxOf(it.songs?.quality ?: 0.0, it.playlists?.quality ?: 0.0) }
+        val good = out.sortedByDescending { maxOf(it.songs?.quality ?: 0.0, it.playlists?.quality ?: 0.0, if (it.stubs) 0.5 else 0.0) }
         return good.take(LISTS)
     }
 
@@ -179,19 +187,39 @@ class ListFinder {
         if (f.columns.isEmpty()) return null
         val songs = f.asSongs()
         val playlists = f.asPlaylists(said || names.any { Meaning.playlists(it) })
-        val codes = if (songs == null && playlists == null) codes(f, thing, rows) else emptySet()
-        if (songs == null && playlists == null && codes.isEmpty()) return null
-        val labels = above.takeLast(3).flatMap { o -> o.entries.filter { (_, v) -> v is JsonPrimitive && v.content.length in 1..120 }.take(40).map { (k, v) -> k to (v as JsonPrimitive).content } }
-        return Seen(path, rows.size, songs, playlists, rows(rows, songs), rows(rows, playlists, everything = f.columns), labels, codes)
+        val coded = if (songs == null && playlists == null) codes(f, thing, rows) else null
+        if (songs == null && playlists == null && coded == null) return null
+        return Seen(path, rows.size, songs, playlists, rows(rows, songs), rows(rows, playlists, everything = f.columns), labels(above), coded)
     }
 
+    /** The single values right above a list, by name. */
+    private fun labels(above: List<JsonObject>) = above.takeLast(3).flatMap { o -> o.entries.filter { (_, v) -> v is JsonPrimitive && v.content.length in 1..120 }.take(40).map { (k, v) -> k to (v as JsonPrimitive).content } }
+
     /** The codes of a list of songs whose rows have (nearly) nothing else: `{"track_id": 7, "timestamp": …}`, or a few whole songs and the rest by code. */
-    private fun codes(f: RowFields, thing: Thing?, rows: List<JsonObject>): Set<String> {
-        if (thing != Thing.SONG && f.calledBy != Thing.SONG && f.columns.none { it.meaning.of == Thing.SONG }) return emptySet()
-        val code = f.columns.filter { !it.many && !it.isFlag && it.names <= 3 && it.filled > 0.9 && it.distinct > 0.9 && it.meaning.attribute == Meaning.Attribute.ID && (it.meaning.of == null || it.meaning.of == Thing.SONG) }.minByOrNull { it.names } ?: return emptySet()
+    private fun codes(f: RowFields, thing: Thing?, rows: List<JsonObject>): Coded? {
+        if (thing != Thing.SONG && f.calledBy != Thing.SONG && f.columns.none { it.meaning.of == Thing.SONG }) return null
+        val code = f.columns.filter { !it.many && !it.isFlag && it.names <= 3 && it.filled > 0.9 && it.distinct > 0.9 && it.meaning.attribute == Meaning.Attribute.ID && (it.meaning.of == null || it.meaning.of == Thing.SONG) }.minByOrNull { it.names } ?: return null
         // A title in most of the rows would have made them songs.
-        if (f.columns.any { !it.many && it.isText && it.meaning.attribute == Meaning.Attribute.TITLE && it.filled > 0.5 && (it.meaning.of == null || it.meaning.of == Thing.SONG) }) return emptySet()
-        return rows.take(ROWS).mapNotNull { (code.path.one(it) as? JsonPrimitive)?.content }.toSet()
+        val titles = f.columns.filter { !it.many && it.isText && it.meaning.attribute == Meaning.Attribute.TITLE && (it.meaning.of == null || it.meaning.of == Thing.SONG) }
+        if (titles.any { it.filled > 0.5 }) return null
+        val told = titles.maxByOrNull { it.filled }?.path
+        val whole = if (told == null) null else rows.filter { (told.one(it) as? JsonPrimitive)?.content?.isNotBlank() == true }.takeIf { it.isNotEmpty() }?.let { RowFields(it, Thing.SONG).asSongs() }?.takeIf { it.fields[RowField.ID]?.path == code.path }
+        return coded(rows, code.path, whole)
+    }
+
+    private fun coded(rows: List<JsonObject>, id: JsonPath, whole: Picked?): Coded {
+        val songs = if (whole == null) emptyList() else rows(rows, whole)
+        return Coded(id, whole, rows.take(ROWS).mapIndexedNotNull { i, r -> (id.one(r) as? JsonPrimitive)?.content?.takeIf { it.isNotEmpty() }?.let { code -> songs.getOrNull(i) ?: Row(code, "", "", null, null, emptyMap()) } })
+    }
+
+    /** `"trackIds": ["a1", "b2", …]`: a list of codes and nothing else, where its name says so. */
+    private fun bare(list: JsonArray, at: List<JsonPath.Step>): Coded? {
+        val name = (at.last() as? JsonPath.Name)?.name ?: return null
+        return if (Meaning.songs(name) || Meaning.words(name).any { it == "id" || it == "uri" || it == "key" }) bare(list)?.takeIf { c -> c.rows.size >= 3 && c.rows.map { it.id }.toSet().size > c.rows.size * 0.9 } else null
+    }
+    private fun bare(list: JsonArray): Coded? {
+        val codes = list.take(ROWS).map { v -> (v as? JsonPrimitive)?.content?.takeIf { it.length in 1..100 && ' ' !in it && it != "true" && it != "false" && it != "null" } ?: return null }
+        return Coded(JsonPath.ROW, null, codes.map { Row(it, "", "", null, null, emptyMap()) })
     }
 
     private fun rows(rows: List<JsonObject>, p: Picked?, everything: Collection<Column> = emptyList()): List<Row> {
@@ -219,21 +247,42 @@ class ListFinder {
         val seen get() = pages[0].second
     }
 
-    private class Candidate(val group: Group, val picked: Picked, val rows: List<Row>, val score: Double, val doubts: MutableSet<Doubt>, val paged: Paged, val total: Int?, val put: Map<String, String>, val local: Map<String, String>) {
+    private class Candidate(val group: Group, val picked: Picked, val rows: List<Row>, val score: Double, val doubts: MutableSet<Doubt>, val paged: Paged, val total: Int?, val put: Map<String, String>, val local: Map<String, String>, val behind: Behind? = null) {
         val titles = rows.map { it.title.lowercase() }.toSet()
     }
 
-    private fun groups(step: GuideStep, songs: Boolean, codes: Collection<String>): List<Group> {
+    private fun groups(step: GuideStep, codes: Collection<String>, wanted: (Seen) -> Boolean): List<Group> {
         val out = ArrayList<Group>()
         for (c in calls) {
             if (c.step != step) continue
             for (s in c.lists) {
-                if ((if (songs) s.songs else s.playlists) == null) continue
+                if (!wanted(s)) continue
                 val same = out.lastOrNull { g -> g.path == s.path && g.first.where == c.where && g.first.name == c.name && g.first.asked.sameKind(c.asked) && carried(g.first.asked, codes) == carried(c.asked, codes) }
                 if (same != null) same.pages += c to s else if (s.size >= 3) out += Group(c, s.path, arrayListOf(c to s))
             }
         }
         return out
+    }
+
+    /** The songs behind the codes of a list: beside them in the same answer ([many] is null), or from other calls that ask for several at once. */
+    private class Behind(val call: Call, val list: Seen, val many: Asked.Many?, val batch: Int, val coded: Coded, val calls: Set<Call>)
+
+    /** Where the songs of the codes [ids] (those of [g]) are told whole. */
+    private fun behind(g: Group, ids: Set<String>, lacking: Set<String>): Pair<Behind, Map<String, Row>>? {
+        val coded = g.seen.coded ?: return null
+        fun songs(l: List<Seen>) = l.flatMap { it.songRows }.filter { it.id in ids && it.title.isNotEmpty() }.associateBy { it.id }
+        fun ours(s: Seen) = s.songs != null && s.songRows.size >= 1 && s.songRows.count { it.id in ids } * 10 >= s.songRows.size * 8
+        g.first.lists.filter { it.path != g.path && ours(it) }.maxByOrNull { s -> s.songRows.count { it.id in lacking } }?.let { s ->
+            val all = songs(g.pages.mapNotNull { (c, _) -> c.lists.firstOrNull { it.path == s.path } })
+            if (all.keys.count { it in lacking } >= 3) return Behind(g.first, s, null, 0, coded, g.pages.map { it.first }.toSet()) to all
+        }
+        val asking = calls.filter { it.step == GuideStep.PLAYLIST && it.where == FoundIn.ANSWER && it.asked.body != Asked.Body.UNREADABLE }.mapNotNull { c -> val s = c.lists.filter(::ours).maxByOrNull { it.songs!!.quality } ?: return@mapNotNull null; c.asked.asking(ids)?.let { Triple(c, s, it) } }
+        // Those of one kind: the same place in the answer, the same way to ask.
+        val kind = asking.groupBy { (c, s, m) -> listOf(c.asked.host, c.asked.method, s.path, m.join, m.put.keys) }.values.maxByOrNull { k -> k.sumOf { it.second.songRows.size } } ?: return null
+        val all = songs(kind.map { it.second })
+        if (all.keys.count { it in lacking } < minOf(3, lacking.size)) return null
+        val (c, s, m) = kind.maxByOrNull { it.third.count }!!
+        return Behind(c, s, m, minOf(m.count, Details.MAX_BATCH), coded, kind.map { it.first }.toSet()) to all
     }
 
     private fun carried(a: Asked, codes: Collection<String>): Set<String> = codes.filterTo(HashSet()) { a.carrying(it).isNotEmpty() }
@@ -246,7 +295,7 @@ class ListFinder {
 
     private fun candidatesForPlaylists(): List<Candidate> {
         val opened = calls.filter { it.step == GuideStep.PLAYLIST }
-        return groups(GuideStep.PLAYLISTS, songs = false, codes = emptyList()).mapNotNull { g ->
+        return groups(GuideStep.PLAYLISTS, emptyList()) { it.playlists != null }.mapNotNull { g ->
             val picked = g.seen.playlists ?: return@mapNotNull null
             val doubts = HashSet<Doubt>()
             val rows = merged(g) { it.playlistRows }
@@ -285,14 +334,13 @@ class ListFinder {
         // Nothing known (the first step was skipped): the pieces of the address itself.
         val pieces = if (open.isNotEmpty()) emptyList() else mine.mapNotNull { it.page }.distinct().flatMap { pieces(it) }.distinct()
         val codes = open.map { it.second.id } + pieces
-        val found = groups(GuideStep.PLAYLIST, songs = true, codes = codes).mapNotNull { g ->
-            val picked = g.seen.songs ?: return@mapNotNull null
+        fun candidate(g: Group, picked: Picked, rows: List<Row>, behind: Behind?): Candidate {
             val doubts = HashSet<Doubt>()
-            val rows = merged(g) { it.songRows }
+            fun its(s: Seen) = if (behind == null) s.songRows else s.coded?.rows.orEmpty()
             val playlist = open.firstOrNull { (_, r) -> g.first.asked.carrying(r.id).isNotEmpty() || g.seen.labels.any { it.second == r.id } }
             val wanted = playlist?.second?.count
-            val paged = Pages.of(g.pages.map { (c, s) -> page(c, s, s.songRows) }, wanted)
-            val total = total(paged.paging.total, g) ?: Pages.total(g.pages.map { (c, s) -> page(c, s, s.songRows) }, wanted)?.let { total(it, g) }
+            val paged = Pages.of(g.pages.map { (c, s) -> page(c, s, its(s)) }, wanted)
+            val total = total(paged.paging.total, g) ?: Pages.total(g.pages.map { (c, s) -> page(c, s, its(s)) }, wanted)?.let { total(it, g) }
             // Every value of the request that the chosen playlist's row has as well points to that field.
             val put = HashMap<String, String>()
             var tied = false
@@ -313,8 +361,21 @@ class ListFinder {
             if (RowField.TITLE in picked.doubts || RowField.ARTISTS in picked.doubts) doubts += Doubt.FIELDS
             if (RowField.ARTISTS !in picked.fields) doubts += Doubt.THIN
             pageDoubts(g, paged, total, rows.size, doubts)
-            Candidate(g, picked, rows, picked.quality * minOf(1.0, by), doubts, paged, total, put, personal(paged.base, g, rows, codes))
+            return Candidate(g, picked, rows, picked.quality * minOf(1.0, by), doubts, paged, total, put, personal(paged.base, g, rows, codes), behind)
         }
+        val plain = groups(GuideStep.PLAYLIST, codes) { it.songs != null }.map { g -> candidate(g, g.seen.songs!!, merged(g) { it.songRows }, null) }
+        // Codes first: the playlist's own list, its order, with each song's title from where it is told.
+        val joined = if (!details) emptyList() else groups(GuideStep.PLAYLIST, codes) { it.stubs }.mapNotNull { g ->
+            val rows = merged(g) { it.coded?.rows.orEmpty() }
+            val (behind, songs) = behind(g, rows.mapTo(HashSet()) { it.id }, rows.filter { it.title.isEmpty() }.mapTo(HashSet()) { it.id }) ?: return@mapNotNull null
+            // The list beside says it all, in the same order: that one is enough.
+            if (behind.many == null && behind.list.songRows.map { it.id } == g.seen.coded!!.rows.map { it.id }) return@mapNotNull null
+            val whole = rows.mapNotNull { r -> if (r.title.isNotEmpty()) r else songs[r.id] }
+            candidate(g, behind.list.songs!!, whole, behind).also { c -> if (whole.size * 10 < rows.size * 8) c.doubts += Doubt.COUNT }
+        }
+        // What told the songs is no list of its own.
+        val used = joined.flatMap { it.behind!!.calls.map { c -> c to it.behind.list.path } }.toSet()
+        val found = plain.filter { c -> c.group.pages.none { (p, _) -> p to c.group.path in used } } + joined
         codesFirst(found, codes)?.let { return it }
         return decide(found, GuideStep.PLAYLIST)
     }
@@ -325,6 +386,7 @@ class ListFinder {
      */
     private fun codesFirst(found: List<Candidate>, codes: Collection<String>): Finding? {
         val best = found.maxByOrNull { it.score }
+        if (best?.behind != null) return null
         // Codes in the playlist's order and, beside them, the details in another: read alone, the second list would be the playlist shuffled.
         best?.group?.let { g ->
             val ids = best.rows.map { it.id }
@@ -418,8 +480,9 @@ class ListFinder {
         val best = lists.maxByOrNull { it.score }
         if (best == null || best.score < LEAST) {
             // Plainly a list, only nobody's in particular: shown and asked, never called nothing.
-            val shown = best?.takeIf { it.picked.quality >= PLAIN && it in ready } ?: return Finding.None(nothing(step), null)
-            return Finding.Ask(listOf(made(shown, step, shown.doubts + Doubt.NOT_TIED)))
+            val shown = best?.takeIf { it.picked.quality >= PLAIN } ?: return Finding.None(nothing(step), null)
+            val list = made(shown, step, shown.doubts + Doubt.NOT_TIED)
+            return if (list.problem != null) Finding.None(list.problem, list) else Finding.Ask(listOf(list))
         }
         // The right list is there and cannot be repeated: said, rather than offering the next best thing.
         if (best !in ready) {
@@ -452,7 +515,7 @@ class ListFinder {
         val here = calls.filter { it.step == step }
         return when {
             added == 0 -> NotFound.NOTHING_SEEN
-            here.any { c -> c.lists.any { it.stubs } } -> NotFound.CODES_ONLY
+            here.any { c -> c.tied && c.lists.any { it.stubs } } -> NotFound.CODES_ONLY
             packed > 0 -> NotFound.PACKED
             tooBig > 0 -> NotFound.TOO_BIG
             locked > 0 -> NotFound.SIGNED
@@ -468,10 +531,20 @@ class ListFinder {
         put += c.put.filterValues { it.isNotEmpty() }
         put += c.paged.put
         val problem = c.paged.problem ?: NotFound.IN_PAGE.takeIf { c.group.first.where != FoundIn.ANSWER }
-        val fields = c.picked.fields.mapValues { it.value.path }
+        val fields = if (c.behind == null) c.picked.fields.mapValues { it.value.path } else mapOf(RowField.ID to c.behind.coded.id) + c.behind.coded.whole?.fields?.mapValues { it.value.path }.orEmpty()
         val map = ListMap(c.group.path, fields, c.paged.paging)
+        val details = c.behind?.let { b ->
+            val said = c.picked.fields.filterKeys { it in TOLD }.mapValues { it.value.path }
+            if (b.many == null) return@let Details(b.list.path, said)
+            // Its own values of the user's, and the playlist's code where it says that too.
+            val more = HashMap<String, String>()
+            for ((key, value) in personal(b.call.asked, c.group, c.rows)) if (key !in b.many.put && key !in b.many.drop) more[key] = "{" + (local.entries.firstOrNull { it.value == value }?.key ?: "me.${local.size + 1}".also { local[it] = value }) + "}"
+            val opened = c.put.entries.firstOrNull { "{playlist.id}" in it.value }?.let { (k, v) -> a.parts[k]?.value?.removePrefix(v.substringBefore("{playlist.id}"))?.removeSuffix(v.substringAfter("{playlist.id}")) }
+            if (opened != null && opened.length >= 4) b.call.asked.carrying(opened).forEach { if (it.key !in b.many.put) more[it.key] = it.value.replace(opened, "{playlist.id}") }
+            Details(b.list.path, said, b.call.asked.template(more + b.many.put, b.many.drop), b.batch, b.many.join)
+        }
         return FoundList(
-            call = if (problem == null) ReadCall(a.template(put), map) else null,
+            call = if (problem == null) ReadCall(a.template(put), map, details) else null,
             confidence = Math.round(c.score * 100) / 100.0, rows = c.rows.take(5).map { shown(it) }, rowsRead = c.rows.size, total = c.total, doubts = doubts, problem = problem, where = c.group.first.where,
             local = local, headers = a.call.headerNames.map { it.lowercase() }.filter { h -> h !in browsers && !h.startsWith("sec-") && !h.startsWith(":") }.sorted(), host = a.host,
             fields = fields, list = c.group.path, titles = c.titles, all = c.rows.map { shown(it) },
@@ -489,6 +562,8 @@ class ListFinder {
         const val PLAIN = 0.7
         const val SURE = 0.6
         const val CLOSE = 0.15
+        /** What the songs behind the codes can give. */
+        val TOLD = setOf(RowField.ID, RowField.TITLE, RowField.ARTISTS, RowField.ALBUM, RowField.ISRC, RowField.DURATION_MS, RowField.DURATION_SEC, RowField.DURATION_TEXT)
         val wrappers = setOf("data", "items", "edges", "nodes", "results", "result", "collection", "contents", "content", "list", "rows", "entries", "entities", "response", "payload", "body")
         val people = setOf("user", "users", "userid", "user_id", "uid", "username", "user_name", "member", "memberid", "members", "account", "accountid", "account_id", "accounts", "customerid", "customer_id", "profile", "profileid", "owner", "ownerid", "owner_id", "login", "listener")
         val sessions = setOf("token", "access_token", "accesstoken", "auth", "auth_token", "authtoken", "sid", "session", "sessionid", "session_id", "sessiontoken", "jwt", "csrf", "xsrf", "api_token", "user_token", "oauth_token")
