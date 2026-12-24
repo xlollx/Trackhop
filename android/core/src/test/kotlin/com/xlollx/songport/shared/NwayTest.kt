@@ -27,7 +27,12 @@ class NwayTest {
     private lateinit var env: ContractEnv
     private lateinit var engine: SyncEngine
     private val a = MemoryService("nwa")
-    private val b = MemoryService("nwb")
+    /** What "b" took and does not show yet, neither in its listing nor in its count. */
+    private val late = HashSet<String>()
+    private val b = object : MemoryService("nwb") {
+        override suspend fun tracks(ctx: Env, playlistId: String) = super.tracks(ctx, playlistId).filter { it.id !in late }
+        override suspend fun playlists(ctx: Env) = super.playlists(ctx).map { p -> p.copy(trackCount = lists[p.id]!!.count { it.id !in late }) }
+    }
     private val c = MemoryService("nwc")
     private lateinit var group: SharedGroup
 
@@ -119,6 +124,24 @@ class NwayTest {
         // And it stays removed.
         sync()
         everywhere(1, 3, 4, 5)
+    }
+
+    /** Two playlists kept equal: a song new on one reaches the other, which shows it only some runs later. It was never removed. */
+    @Test fun aSongAMainMemberShowsLateLeavesNoPlaylist() {
+        create()
+        add(a, 6)
+        late += "b6"
+        repeat(3) { n ->
+            assertEquals("run ${n + 1}", 0, sync().sumOf { it.removed })
+            everywhere(1, 2, 3, 4, 5, 6)
+            assertEquals("in the list", 6, GroupLog(group.id, group.creator).live(SharedGroups.load(env, group.id).events).size)
+        }
+        late.clear()
+        assertEquals(0, sync().sumOf { it.added + it.removed })
+        // Shown by now: taken off there, it goes everywhere.
+        remove(b, 6)
+        sync()
+        everywhere(1, 2, 3, 4, 5)
     }
 
     @Test fun aFollowerKeepsItsAdditionsToItself() {
