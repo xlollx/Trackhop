@@ -1,7 +1,7 @@
 # Trackhop 2.5.0: the texts, ready to paste
 
 App 2.5.0 (versionCode 209), server 2.5.0, Bridge 1.15.7 (73). Checked again on 24 December, after the decision to
-release everything with 2.5.0, against the code of `int-250` (377d3c486) and of the branches still to be merged.
+release everything with 2.5.0, against the code of `int-250` (24f573f52) and of the branches still to be merged.
 Already files on this branch: `play/whatsnew/209/` (Google Play and AppGallery) and `fastlane/metadata/android/*/changelogs/209.txt`
 (F-Droid, the site and the automatic Telegram post for the app). The rest is here, because other branches edit those files.
 
@@ -12,17 +12,18 @@ Plugins and *Report a problem* are off in 2.5.0: no text here names them. Keep i
 | Branch | What to take out |
 |---|---|
 | `equal-sync-ui` | "Multi syncs in plain words" everywhere (the second sentence of the 24 note files too), the What's new item already on that branch, in the server's list from "Multi syncs in plain words" to "Last.fm and Libre.fm" all but "quicker", "goes on by itself" and "Stop"; "Undo of an old run" among the smaller fixes; "counts more songs than it lists", "a song Trackhop has just added" and "If you also use Desktop or Docker" in the GitHub notes; checks 3 and 4; line 2 of the approval text |
-| `backup-told` | the last sentence of `whats_new_25_backup_body` in the 12 blocks, "what does not come back by itself" in the server's list and in the GitHub notes, "A file that cannot be read" in the server's list |
+| `unplayable-250` | "Unplayable tracks, another version is yours to choose" in the server's list, the first line under "Fixed" in the GitHub notes |
 | `queue-250d` | "Stop all" in `whats_new_25_faster_body`, in the server's list, GitHub, the Microsoft Store and Telegram; the second half of check 5; half of line 3 of the approval text |
 | `mbids-setting` | "Exact recording via Deezer turned off" in the server's list, its line in the GitHub notes |
 
 In `int-250` already, so in the notes for good: `queue-250b`, `queue-250c`, `plex-220` (#220), `server-iphone`,
-`yandex-music`, `backup-complete`, `signin-hints`. `mbids-setting` has its code since 4f6be36f6, and its line says what it does.
+`yandex-music`, `backup-complete`, `signin-hints`, `backup-told`. `mbids-setting` has its code since 4f6be36f6, and its line says what it does.
 
 `signin-hints` is in too: its four lines are one bullet in section 3 ("A sign-in that fails, or has ended"), because the
 Telegram post makes a line of every bullet, nested ones too.
 
-Still to come, one sentence each from their owners: `order-250` and `unplayable-250`.
+`unplayable-250` (96b2c6b0d) has its own line in `server/CHANGELOG.md`: section 3 holds the same line, so its script leaves
+it there once. Still to come, one sentence from its owner: `order-250`.
 
 2.4.7 does not go out: all it had is in 2.5.0 and in these texts. Three of its four fixes are in `int-250` (syncs at a
 time of day, playlists made by a tool, *Leave it* in Unplayable tracks); the fourth, a song shown late, is only on
@@ -84,8 +85,8 @@ PY
 It replaces the whole `## 2.5.0` section of `server/CHANGELOG.md` once the branches are merged: the same facts,
 what people notice first at the top, scripts at the bottom. It is also the text of the GitHub release
 `server-v2.5.0` and of the automatic Telegram post, where each bullet stops at its first "; ". The post takes
-4,096 characters, and a longer one is cut in the middle of a tag and refused: this section makes 3,896 on
-24 December, so 200 are free. Check again
+4,096 characters, and a longer one is cut in the middle of a tag and refused: this section makes 3,959 on
+24 December, so 137 are free. Check again
 if you add bullets.
 
 ````markdown
@@ -115,6 +116,7 @@ Released with the app's 2.5.0. The multi syncs you have stay as they are.
 - **The encrypted backup carries the notification channels' keys**; so they travel between Desktop, Docker and the app, and the channels still wait, turned off, until you turn them on.
 - **A large set-up can be brought back**; a server refused files over 20 MB, also its own. Now up to 32 MB on Desktop, and about 64 MB in Docker with 4 GB of memory. A file that cannot be read now says why: cut short, from a newer Trackhop, too large, or another program's.
 - **Unplayable tracks never go by themselves**; on this page a song without a sure replacement is left as it is unless you choose *Remove it*, which used to be chosen beforehand. Before anything changes, the page says how many songs are replaced and how many removed, and which. When the service asks for a pause or the connection drops half way, what was replaced can be undone, and the page says what is left and why. Applying again no longer adds a song twice.
+- **Unplayable tracks, another version is yours to choose**; when Spotify plays another version in a song's place (live, a remix), it is still offered but no longer chosen beforehand, and the old song shows its own name. A deleted or private YouTube video, which has no name left, is no longer searched by the words "Deleted video": that cost one of the 100 searches a day.
 - **Unplayable tracks on TIDAL**: the version that plays takes the place of the greyed-out song, and Undo puts the old one back; where the order cannot be kept (YouTube with your own key: every move uses the daily quota), the result says so. Undo on TIDAL and YouTube now takes the replacement out too.
 - **A playlist made by a tool no longer holds a song twice**; it could when a service took only part of a block of songs. When a service asks for a pause, the copy stops there and names what is left.
 - **Shared playlists arrive sooner**: on an ntfy channel or a Trackhop server, songs the others added are looked for once an hour; songs taken out wait for the usual run, and a sync set to run less often or at a time of day is left as it is.
@@ -175,6 +177,7 @@ To put above the automatic "What's Changed". This is the app's changelog too: th
 
 **Fixed**
 
+- Unplayable tracks: when Spotify plays another version in a song's place (live, a remix), Trackhop still offers it but no longer chooses it for you, and a deleted or private YouTube video is no longer searched as "Deleted video".
 - Two-way syncs and multi syncs: a song Trackhop has just added is no longer removed from your other playlists when its service takes a while to show it.
 - A playlist made with a tool no longer gets songs twice when the service refuses some.
 - Long playlists on Navidrome, Gonic and other Subsonic servers no longer stay at their first 100 songs when the connection drops, and the missing ones are not taken for removed.
