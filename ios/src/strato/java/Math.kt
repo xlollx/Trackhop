@@ -31,7 +31,23 @@ class BigInteger private constructor(private val sign: Int, private val d: IntAr
         return make(sign * o.sign, r)
     }
     /** Never negative, as Java's `mod`. */
-    fun mod(o: BigInteger): BigInteger { val r = BigInteger(if (sign == 0) 0 else 1, d).rest(o); return if (sign < 0 && r.sign != 0) o.subtract(r) else r }
+    fun mod(o: BigInteger): BigInteger { val r = if (d.size > 7 && o.d contentEquals CURVE) folded(o) else BigInteger(if (sign == 0) 0 else 1, d).rest(o); return if (sign < 0 && r.sign != 0) o.subtract(r) else r }
+    /**
+     * What is left of a division by 2^255 - 19: a signature asks for it thousands of times. The digits past 256 bits count
+     * 38 each, since 2^256 is 38 more than twice that number: folded back on the first ones, no division.
+     */
+    private fun folded(o: BigInteger): BigInteger {
+        var a = d
+        while (a.size > 8) {
+            val r = IntArray(maxOf(8, a.size - 8) + 2); var c = 0L
+            for (i in r.indices) { c += (if (i < 8) a[i].toLong() and M else 0L) + (if (i + 8 < a.size) (a[i + 8].toLong() and M) * 38 else 0L); r[i] = c.toInt(); c = c ushr 32 }
+            var n = r.size; while (n > 0 && r[n - 1] == 0) n--
+            a = r.copyOf(n)
+        }
+        var left = make(1, a)
+        while (compare(left.d, CURVE) >= 0) left = make(1, minus(left.d, CURVE))
+        return left
+    }
     /** What is left of a division by [o], both positive (Knuth's algorithm D). */
     private fun rest(o: BigInteger): BigInteger {
         if (o.sign <= 0) throw ArithmeticException("modulus not positive")
@@ -70,6 +86,8 @@ class BigInteger private constructor(private val sign: Int, private val d: IntAr
 
     companion object {
         private const val M = 0xFFFFFFFFL
+        /** 2^255 - 19. */
+        private val CURVE = intArrayOf(-19, -1, -1, -1, -1, -1, -1, 0x7FFFFFFF)
         val ZERO = BigInteger(0, IntArray(0)); val ONE = BigInteger(1, intArrayOf(1)); val TWO = BigInteger(1, intArrayOf(2))
         fun valueOf(v: Long): BigInteger { val a = kotlin.math.abs(v); return make(if (v < 0) -1 else 1, intArrayOf(a.toInt(), (a ushr 32).toInt())) }
         private fun make(sign: Int, digits: IntArray): BigInteger { var n = digits.size; while (n > 0 && digits[n - 1] == 0) n--; return if (n == 0) BigInteger(0, IntArray(0)) else BigInteger(sign, if (n == digits.size) digits else digits.copyOf(n)) }

@@ -36,14 +36,14 @@ class Window:
 
 
 def start(edition, language, port, folder=None):
-    folder = folder or tempfile.mkdtemp()
+    new = not folder; folder = folder or tempfile.mkdtemp()
     p = subprocess.Popen([PROGRAM, folder, language, str(port), "http://127.0.0.1:%d" % FAKE, edition], env=dict(os.environ, TRACKHOP_FILES=FILES), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
     log = open("%s/%s-%s.log" % (OUT, edition, language), "w"); t = time.time()
     for line in p.stdout:
         log.write(line)
         if line.startswith("ENTRANCE "): break
     else: log.close(); print(open(log.name).read()[-3000:]); sys.exit("the pages did not start: the program ended with %s" % p.wait())
-    print("%s, %s: started in %.1f s" % (edition, language, time.time() - t))
+    if new: print("%s, %s: started in %.1f s" % (edition, language, time.time() - t))
     p.says = queue.Queue(); threading.Thread(target=lambda: [(log.write(l), log.flush(), p.says.put(l)) for l in p.stdout], daemon=True).start()
     return p, enter(line)
 
@@ -79,7 +79,7 @@ def sign_in(w):
     else: print("signed in as tester")
 
 
-def ended_by_the_phone(songs=400, times=40):
+def ended_by_the_phone(songs=600, times=40):
     """A long sync in an app that is ended at any moment, without a word (kill -9), again and again: what it had found is not searched again, and nothing is added twice."""
     rnd = random.Random(2512); folder = tempfile.mkdtemp(); log = open(OUT + "/tidal.log")
     def searched(): return {int(n) for n in re.findall(r"slow(?:%20|\+|%2520)song(?:%20|\+|%2520)(\d+)", log.read().lower())}
@@ -94,7 +94,7 @@ def ended_by_the_phone(songs=400, times=40):
     if not at: return wrong.append("no sync made: %s %s" % (made[0], made[3]))
     run = "/syncs/%s/run" % at.group(1); before = set(); again = []; said = set(); searched()
     for n in range(times):
-        w.ask("POST", run, {}, follow=False); time.sleep(rnd.uniform(0.2, 2.0)); p.kill(); p.wait()
+        w.ask("POST", run, {}, follow=False); time.sleep(rnd.uniform(0.5, 5.0)); p.kill(); p.wait()
         now = searched(); again.append(len(now & before)); before |= now
         p, w = start("whole", "en", 8646, folder)
         said |= set(re.findall(r"Paused since .{0,200}?lost\.", plain(w.ask("GET", "/")[2].decode())))

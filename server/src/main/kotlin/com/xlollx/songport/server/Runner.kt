@@ -118,7 +118,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 val now = System.currentTimeMillis()
                 runMoved[job.id] = now
                 SyncState.progress(job.id, p)
-                if (now - (runNoted[job.id] ?: 0) >= NOTED_MS) { runNoted[job.id] = now; noteProgress(job.id, p) }
+                if (now - (runNoted[job.id] ?: 0) >= NOTED_MS && noteProgress(job.id, p)) runNoted[job.id] = now
                 if (p.isWait) SyncState.stopCheck(env, job.id) else SyncState.checkpoint(env, job.id)
             }
             ended = report
@@ -248,8 +248,11 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         return true
     }
 
-    private fun noteProgress(jobId: String, p: com.xlollx.songport.model.Progress) {
-        if (p.total > 0 && !p.isWait) env.marks.progress(RunMarks.SYNC, jobId, p.done, p.total)
+    /** False when there is nothing to say yet: no song is counted. */
+    private fun noteProgress(jobId: String, p: com.xlollx.songport.model.Progress): Boolean {
+        if (p.total <= 0 || p.isWait) return false
+        env.marks.progress(RunMarks.SYNC, jobId, p.done, p.total)
+        return true
     }
 
     /** How far every sync at work is, written now: the app goes off the screen, and may never be asked again. */
@@ -490,7 +493,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         internal const val STILL_MS = 30 * 60_000L
         private const val TICK_MS = 60_000L
         /** How often at most a run writes how far it is: what a stop of the process can make it say wrong. */
-        private const val NOTED_MS = 10_000L
+        private const val NOTED_MS = 5_000L
         private const val STARTUP_DELAY_MS = 15_000L
         /** A turn this late (the computer slept) first waits for the network. */
         private const val LATE_MS = 3 * 60_000L

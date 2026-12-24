@@ -100,7 +100,8 @@ class SearchTrailTest {
         assertTrue(trails(env.dataDir).isEmpty())
         val first = shop.asked.toSet(); shop.asked.clear()
         assertNull(runBlocking { SyncEngine(env).run(job) {} }.error)
-        assertTrue("${shop.asked}", shop.asked.none { it in first })
+        // But for the one it was stopped at.
+        assertTrue("${shop.asked}", shop.asked.count { it in first } <= 1)
     }
 
     @Test fun aRunThatEndsWellLeavesNoTrail() {

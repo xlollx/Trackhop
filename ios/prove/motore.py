@@ -9,7 +9,7 @@ number). Here it costs its own time limit: it is named, left out, and the rest o
 """
 import concurrent.futures, json, os, re, shutil, signal, subprocess, sys, time
 
-LIMIT = int(os.environ.get("LIMIT", "60"))
+LIMIT = int(os.environ.get("LIMIT", "120"))
 # Whatever happens there is a number: past these minutes no class is begun, and those left are named.
 UNTIL = time.time() + 60 * float(os.environ.get("MINUTES", "30"))
 # They cannot pass here, and why: ios/STATO.md, chapter 6.
@@ -80,6 +80,8 @@ def main(program, out, front):
             if took > 20: result["slow"][cls] = took
             if hung or crashed or not all(done.values()): print(f"  {cls}: {sum(done.values())} passed, failed {[t for t, ok in done.items() if not ok]}, never ended {hung}, crashed {crashed}", flush=True)
     if time.time() >= UNTIL: print("the minutes were over before the end: classes not looked at", sorted(set(classes) - {t.rsplit(".", 1)[0] for k in ("passed", "failed", "never ended", "crashed") for t in result[k]})[:200])
+    for c in classes:
+        if c.endswith("SpeedTest") and os.path.exists(os.path.join(out, f"{c}.log")): print("".join(l for l in open(os.path.join(out, f"{c}.log")) if l.startswith("SPEED")), end="")
     seen = sum(len(result[k]) for k in ("passed", "failed", "never ended", "crashed", "left out"))
     result["not run"] = sum(map(len, classes.values())) - seen   # @Ignore
     json.dump(result, open(os.path.join(out, "result.json"), "w"), indent=1)

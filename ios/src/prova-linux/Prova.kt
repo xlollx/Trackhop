@@ -23,7 +23,7 @@ internal fun digest(name: String, b: ByteArray): ByteArray {
     fun word(at: Int) = (0..3).fold(0) { w, k -> w or ((m[at + k].toInt() and 0xFF) shl (if (big) 24 - 8 * k else 8 * k)) }
     val h = when (name) {
         "MD5", "SHA-1" -> intArrayOf(0x67452301, 0xEFCDAB89.toInt(), 0x98BADCFE.toInt(), 0x10325476, 0xC3D2E1F0.toInt()).copyOf(if (name == "MD5") 4 else 5)
-        "SHA-256" -> IntArray(8) { root(PRIMES[it], 2) }
+        "SHA-256" -> SQUARES.copyOf()
         else -> daScrivere("the digest $name, in the trial on Linux")
     }
     for (at in m.indices step 64) {
@@ -45,7 +45,7 @@ internal fun digest(name: String, b: ByteArray): ByteArray {
                 } }
             else -> { for (i in 16..63) w[i] = w[i - 16] + (w[i - 15].rotateRight(7) xor w[i - 15].rotateRight(18) xor (w[i - 15] ushr 3)) + w[i - 7] + (w[i - 2].rotateRight(17) xor w[i - 2].rotateRight(19) xor (w[i - 2] ushr 10))
                 for (i in 0..63) {
-                    val t = v[7] + (v[4].rotateRight(6) xor v[4].rotateRight(11) xor v[4].rotateRight(25)) + (v[4] and v[5] xor (v[4].inv() and v[6])) + root(PRIMES[i], 3) + w[i]
+                    val t = v[7] + (v[4].rotateRight(6) xor v[4].rotateRight(11) xor v[4].rotateRight(25)) + (v[4] and v[5] xor (v[4].inv() and v[6])) + CUBES[i] + w[i]
                     val u = (v[0].rotateRight(2) xor v[0].rotateRight(13) xor v[0].rotateRight(22)) + (v[0] and v[1] xor (v[0] and v[2]) xor (v[1] and v[2]))
                     for (k in 7 downTo 1) v[k] = v[k - 1]
                     v[4] += t; v[0] = t + u
@@ -57,6 +57,8 @@ internal fun digest(name: String, b: ByteArray): ByteArray {
 }
 private val MD5_TURNS = arrayOf(intArrayOf(7, 12, 17, 22), intArrayOf(5, 9, 14, 20), intArrayOf(4, 11, 16, 23), intArrayOf(6, 10, 15, 21))
 private val PRIMES = generateSequence(2) { it + 1 }.filter { n -> (2 until n).none { n % it == 0 } }.take(64).toList()
+private val SQUARES = IntArray(8) { root(PRIMES[it], 2) }
+private val CUBES = IntArray(64) { root(PRIMES[it], 3) }
 /** The first 32 bits after the point of the square or cube root of [n]. */
 private fun root(n: Int, of: Int): Int { val r = if (of == 2) kotlin.math.sqrt(n.toDouble()) else kotlin.math.cbrt(n.toDouble()); return ((r - kotlin.math.floor(r)) * 4294967296.0).toLong().toInt() }
 internal fun randomBytes(into: ByteArray) { kotlin.random.Random.nextBytes(into) }
