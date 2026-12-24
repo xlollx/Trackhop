@@ -256,7 +256,8 @@ private fun Web.unplayableTool(r: Web.Req) {
                         t.progress = "Looking for replacements in ${u.playlist.name}…"
                         u.playlist to u.entries.map { e ->
                             val p = LibraryTools.proposeReplacement(env, service, e)
-                            e to p?.takeIf { Unplayable.confident(it) }?.track
+                            // The service's own version is offered also when it is another one, not chosen beforehand.
+                            e to p?.takeIf { e.relinked != null || Unplayable.confident(it) }?.track
                         }
                     }
                     findings[t.id] = UnplayableFindings(service.id, withProposals)
@@ -348,10 +349,11 @@ private fun Web.unplayableForm(service: MusicProvider, scanId: String, pl: Playl
     for ((e, proposal) in entries) {
         // Without a sure replacement it is left as it is: a song goes only when the person says so.
         val name = "e_${e.key}"
+        val sure = proposal != null && (e.relinked == null || Unplayable.confident(Unplayable.relinked(e)))
         sb.append("""<div class="card" style="background:var(--surface-2)"><b>${h(e.track.title)}</b> <span class="muted">${h(e.track.artistLine)}${if (e.reason.isNotBlank()) " · " + h(e.reason) else ""}</span><br>""")
-        if (proposal != null) sb.append("""<label class="check"><input type="radio" name="$name" value="replace" checked> Replace with ${h(proposal.artistLine)} — ${h(proposal.title)}</label>""")
+        if (proposal != null) sb.append("""<label class="check"><input type="radio" name="$name" value="replace"${if (sure) " checked" else ""}> Replace with ${h(proposal.artistLine)} — ${h(proposal.title)}</label>""")
         if (service.canRemoveTracks) sb.append("""<label class="check"><input type="radio" name="$name" value="remove"> Remove it</label>""")
-        sb.append("""<label class="check"><input type="radio" name="$name" value="keep"${if (proposal == null) " checked" else ""}> Leave it</label></div>""")
+        sb.append("""<label class="check"><input type="radio" name="$name" value="keep"${if (sure) "" else " checked"}> Leave it</label></div>""")
     }
     return sb.append("""<p><button>Apply to ${h(pl.name)}</button></p></form>""").toString()
 }
