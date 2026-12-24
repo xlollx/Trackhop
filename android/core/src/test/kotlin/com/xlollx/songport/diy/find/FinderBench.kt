@@ -196,6 +196,8 @@ class FinderBench(private val case: BenchCase, details: Boolean = true) {
     companion object {
         fun names(): List<String> = File(url("cases")).listFiles()!!.filter { it.extension == "json" }.map { it.nameWithoutExtension }.sorted()
         val held: Set<String> by lazy { File(url("held.txt")).readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.trim() }.toSet() }
+        /** The second measure's cases by group (`held2.txt`). */
+        val second: Map<String, String> by lazy { File(url("held2.txt")).readLines().filter { it.isNotBlank() && !it.startsWith("#") }.associate { it.substringAfter(' ').trim() to it.substringBefore(' ') } }
         fun case(name: String) = BenchCase(name, parseJson(File(url("cases"), "$name.json").readText()))
         private fun url(p: String) = FinderBench::class.java.getResource("/diyfind/$p")!!.toURI()
         private fun File(uri: java.net.URI, child: String) = File(File(uri), child)
@@ -225,7 +227,8 @@ class FinderBench(private val case: BenchCase, details: Boolean = true) {
 /** `held` prints those kept aside too. */
 fun main(args: Array<String>) {
     if (args.getOrNull(0) == "both") { for (d in listOf(false, true)) println((if (d) "with" else "without") + " songs told by code:\n" + FinderBench.totals(FinderBench.table(FinderBench.names(), d).second)); return }
-    val names = FinderBench.names().filter { n -> if (args.isEmpty()) n !in FinderBench.held else args[0] == "all" || args[0] == "held" && n in FinderBench.held || n in args }
+    if (args.getOrNull(0) == "second") { for (g in listOf("main", "other", "page", "nothing")) { val l = FinderBench.second.filterValues { it == g }.keys.toList(); for (d in listOf(true, false)) { val (t, all) = FinderBench.table(l, d); println("== $g" + (if (d) "" else ", without songs told by code")); if (d) println(t); println(FinderBench.totals(all)) } }; return }
+    val names = FinderBench.names().filter { n -> if (args.isEmpty()) n !in FinderBench.held && n !in FinderBench.second else args[0] == "all" || args[0] == "held" && n in FinderBench.held || n in args }
     val (t, all) = FinderBench.table(names)
     println(t); println(FinderBench.totals(all))
     println("without the right answer, accepted all the same: " + names.flatMap { FinderBench(FinderBench.case(it)).withoutTheRightOne() }.ifEmpty { "nothing" })
