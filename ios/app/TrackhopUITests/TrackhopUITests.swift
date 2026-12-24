@@ -259,7 +259,13 @@ final class TrackhopUITests: XCTestCase {
         type("tester", in: "user")
         type("tester", in: "password")
         tap("saveServer")
-        serverIsThere("", listed: false)
+        // The form closes once the server has answered; only then iOS asks about keeping the password, and takes its time
+        // (run 51667128776: it came after five seconds and covered the screen).
+        let form = element("saveServer")
+        let closed = expectation(for: NSPredicate { _, _ in !form.exists }, evaluatedWith: nil)
+        XCTAssert(XCTWaiter().wait(for: [closed], timeout: 40) == .completed, "the trial's server was not added")
+        let later = app.buttons["Not Now"].firstMatch
+        if later.waitForExistence(timeout: 12) { later.tap() }
 
         // Slow on purpose: about a search a second and a half reaches the server, as with a service that sets a pace,
         // for several minutes. None of these songs is there.
