@@ -43,7 +43,7 @@ developer token and cannot remove tracks that way (the Apple ID sign-in can), Am
 
 ## What's new in 2.4
 
-*Out since 16 December 2026, in the app and in Desktop and Docker. The latest version is 2.4.6; every
+*Out since 16 December 2026, in the app and in Desktop and Docker. The latest version is 2.4.7; every
 release is on [What's new](../whats-new).*
 
 - **Hopback**, your Year Rewind: a story of cards, from guessing your No. 1 to your decades, ending on a record label to share as a picture or a short video ([guide](hopback)). Since 2.4.1 it can be made from several libraries together, and your top songs come on a cassette too.
@@ -56,6 +56,8 @@ release is on [What's new](../whats-new).*
 - **Clearer review** (2.4.4 and 2.4.5): a song the service doesn't offer in your country says so, and a song whose apostrophe your library writes the other way is found.
 - **Amazon Music** (2.4.6): saved albums and followed artists work again, and a sync can add to your liked songs ([guide](spotify-to-amazon-music)).
 - **Safer removals** (2.4.6): when Trackhop sees that a service sent only part of a list, a sync with *Mirror removals* removes nothing until you confirm it in the preview. A small gap can still go unnoticed.
+- **Syncs at a time of day** (2.4.7): a new one starts by itself at its first time. Before, it waited until you ran it once by hand; those still waiting start at their next set time after the update.
+- **Two-way syncs** (2.4.7): a song Trackhop has just added is no longer removed from your other playlists when the service takes a while to show it.
 
 ## What's new in 2.3
 

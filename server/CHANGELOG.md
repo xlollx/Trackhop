@@ -5,6 +5,15 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.4.7
+
+Released with the app's 2.4.7. Fixes only: scripts, API calls and files of earlier versions go on working.
+
+- **A new sync at a time of day starts by itself.** One set for "daily at 07:30" or for chosen days waited for a first run by hand and never started without it, on the phone, on Desktop and in Docker. So did one handed over from the phone, which then ran nowhere. Syncs that are still waiting begin at their next chosen time after the update, not all at once.
+- **Playlists kept equal** (two-way with removals, multi syncs): a song Trackhop has just added, and the service shows only later, is no longer taken as removed there, which took it off every playlist. After adding, the playlist is read back once.
+- **Playlists made by a tool**: when a service refuses some songs of a block, the others no longer go in twice; when it asks for a pause, adding stops and the songs left are listed.
+- **Unplayable tracks**: a song without a sure replacement is left as it is unless you choose *Remove it*.
+
 ## 2.4.6
 
 Released with the app's 2.4.6. On Desktop and Docker, fixes only: scripts, API calls and files of earlier versions go on working, but for the one refusal under Multi syncs.
