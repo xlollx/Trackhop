@@ -341,6 +341,11 @@ class DiyWebTest {
         val text = har().replace("api.musicablu.example", "api.deezer.com").replace("www.musicablu.example", "www.deezer.com")
         upload(text)
         has(read(), "Trackhop already has Deezer: connect it from here.", "/connectors/add?service=deezer")
+        // One of a module of its own, found on the class path: the server does not name it.
+        for (end in listOf("ru", "com")) {
+            upload(har().replace("api.musicablu.example", "api.music.yandex.$end").replace("www.musicablu.example", "music.yandex.$end"))
+            has(read(), "Trackhop already has Yandex Music", "/connectors/add?service=yandex_music")
+        }
         assertTrue(site.calls.isEmpty())
     }
 

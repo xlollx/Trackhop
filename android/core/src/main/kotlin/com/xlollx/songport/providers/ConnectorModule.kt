@@ -13,6 +13,8 @@ interface ConnectorModule {
     val factories: List<Providers.Factory>
     /** The service's own domains ([ServiceHosts]): a technical report keeps them readable. */
     val hosts: Set<String>
+    /** The sites its connectors read ([com.xlollx.songport.diy.DiyGuide.reads]): nobody needs to add one of them by hand. */
+    val sites: List<Pair<Regex, List<String>>> get() = emptyList()
 }
 
 /** The connectors of these modules, for [Providers.install], their hosts made known. */

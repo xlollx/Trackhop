@@ -71,7 +71,9 @@ fun installServerConnectors(officialOnly: Boolean = false) {
  * unofficial all of them. The Microsoft Store's package has no such module (packaging/msix/build.ps1).
  */
 private fun moduleConnectors(): List<Factory> =
-    com.xlollx.songport.providers.ConnectorModule::class.java.let { java.util.ServiceLoader.load(it, it.classLoader) }.toList().connectors()
+    com.xlollx.songport.providers.ConnectorModule::class.java.let { java.util.ServiceLoader.load(it, it.classLoader) }.toList()
+        // As the app does at its start: a site of theirs is one Trackhop has already.
+        .also { com.xlollx.songport.diy.DiyGuide.added = it.flatMap { m -> m.sites } }.connectors()
 
 private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.install(
     listOfNotNull(
