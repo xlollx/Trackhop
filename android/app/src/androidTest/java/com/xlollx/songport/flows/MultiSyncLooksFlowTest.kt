@@ -35,6 +35,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MultiSyncLooksFlowTest : FlowTest() {
+    /** Saved on a worker's thread, and changed by the tests with the page open. */
+    override val drawnAsInTheApp = true
+
     override val connectedAtStart: List<String> = listOf("spotify", "deezer", "ytm", "youtube", "jellyfin")
 
     private fun narrow() {

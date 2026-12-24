@@ -46,6 +46,9 @@ thuê bao, không có trang web nào xem được danh sách phát của bạn.
   Nếu một lần chạy sắp xóa phần lớn danh sách phát, Trackhop sẽ dừng lại và hỏi bạn trước.
 - **Keep the source order** sắp xếp danh sách phát trên YouTube Music theo thứ tự trên Spotify sau
   khi thêm bài hát.
+- Danh sách phát trên YouTube Music **cũng xuất hiện trong ứng dụng YouTube**. Điều này là bình thường: đó là cùng một
+  danh sách phát, nên nếu bạn xóa ở đó, nó cũng biến mất khỏi YouTube Music. Danh sách phát do Trackhop tạo chỉ
+  mình bạn xem được.
 - Những bài hát Trackhop không thể xác định chắc chắn sẽ được đưa vào mục **review**: hãy chọn một
   trong các gợi ý hoặc dán liên kết; lựa chọn của bạn sẽ được ghi nhớ cho những lần sau.
 - Video âm nhạc, bản trình diễn trực tiếp và bản remaster: công cụ so khớp so sánh tiêu đề, nghệ sĩ

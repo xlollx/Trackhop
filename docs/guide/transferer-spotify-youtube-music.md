@@ -42,6 +42,8 @@ Android : aucun compte, aucun abonnement, aucun site web qui voit tes playlists.
 - **Refléter les retraits** supprime aussi de YouTube Music les titres que tu retires de Spotify. Si une
   exécution risque de supprimer une grande partie de la playlist, elle s’arrête et te demande confirmation.
 - **Garder l'ordre de la source** réorganise la playlist YouTube Music dans l’ordre de Spotify après l’ajout.
+- Les playlists de YouTube Music **apparaissent aussi dans l’appli YouTube**. C’est normal : c’est la même playlist,
+  donc si tu la supprimes là-bas, elle disparaît aussi de YouTube Music. Celles que Trackhop crée sont privées.
 - Les titres que Trackhop n’a pas pu identifier avec certitude apparaissent dans l’écran de **vérification** :
   choisis l’une des suggestions ou colle un lien, et ton choix sera mémorisé pour la prochaine fois.
 - Clips musicaux, versions live et remasters : la recherche de correspondances compare le titre, les artistes

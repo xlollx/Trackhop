@@ -408,6 +408,8 @@ data class PairState(
      * the state is of a version before 2.5.0.
      */
     val unseen: Map<String, Set<String>> = emptyMap(),
+    /** Of a multi sync: the songs of [links] that the member's playlist counts and no longer lists. No state was written with any before 2.5.0. */
+    val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
 )
 
 /**
@@ -765,11 +767,7 @@ open class FileStore(val dir: File) {
      * A sync with no other half keeps one under its own id alone: a follower of an N-way group that
      * keeps its additions (shared/Nway) remembers this way what the group gave it.
      */
-    fun pairState(job: SyncJob): PairState? {
-        val state = data.pairStates[pairKey(job.id, job.linkedJobId ?: job.id)] ?: return null
-        val sides = setOf(sideKey(job.source.provider, job.source.playlistId), sideKey(job.target.provider, job.target.playlistId))
-        return state.takeIf { sides.size == 2 && setOf(it.a, it.b) == sides }
-    }
+    fun pairState(job: SyncJob): PairState? = pairState(data, job)
 
     /** Writes the pair's common state; states of pairs that no longer exist go. */
     fun putPairState(job: SyncJob, state: PairState) {
@@ -1202,6 +1200,13 @@ open class FileStore(val dir: File) {
                 scheduleOffered = d.scheduleOffered - id,
                 dailyResume = d.dailyResume - id,
             )
+
+        /** [FileStore.pairState] in [d]. */
+        fun pairState(d: StoreData, job: SyncJob): PairState? {
+            val state = d.pairStates[pairKey(job.id, job.linkedJobId ?: job.id)] ?: return null
+            val sides = setOf(sideKey(job.source.provider, job.source.playlistId), sideKey(job.target.provider, job.target.playlistId))
+            return state.takeIf { sides.size == 2 && setOf(it.a, it.b) == sides }
+        }
 
         /** Key of [StoreData.pairStates]: the two halves' ids, the same whichever half asks. */
         fun pairKey(jobId: String, otherId: String) = listOf(jobId, otherId).sorted().joinToString("|")

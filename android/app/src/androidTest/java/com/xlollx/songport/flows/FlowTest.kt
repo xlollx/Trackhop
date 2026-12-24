@@ -137,7 +137,8 @@ abstract class FlowTest {
 
     /**
      * [launch] draws the screen as in the app ([launchAsInTheApp]): on in the flows that open "Which service?",
-     * whose services are read off the main thread ("Search 0 services" stayed on screen once). Not for a flow
+     * whose services are read off the main thread ("Search 0 services" stayed on screen once), and in those of
+     * the multi syncs, saved on a worker's thread and changed by the tests with their pages open. Not for a flow
      * that drags or holds a finger down: those gestures count on the Compose rule's own clock.
      */
     protected open val drawnAsInTheApp: Boolean = false
@@ -163,9 +164,12 @@ abstract class FlowTest {
      * test), and now and then the screen missed one until the next (4 of 432 made off the main thread, none of
      * 216 on it; drawn as in the app, none of 648): for the tests of what appears while a screen is open.
      */
+    protected fun launchAsInTheApp(intent: Intent): MainActivity = asInTheApp { launchNow(intent) }
+
+    /** The activities that come up in [block] are drawn as in the app ([launchAsInTheApp]). */
     @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
-    protected fun launchAsInTheApp(intent: Intent): MainActivity =
-        androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { launchNow(intent) }
+    private fun <T> asInTheApp(block: () -> T): T =
+        androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { block() }
 
     protected fun waitForNewMain(before: Activity?, ms: Long = 30_000): MainActivity {
         val end = System.currentTimeMillis() + ms
@@ -185,8 +189,10 @@ abstract class FlowTest {
 
     protected fun main(): MainActivity = resumed() as? MainActivity ?: throw AssertionError("MainActivity is not on screen")
 
-    /** What Android does to an app left in the background: the activity made anew from its saved state. */
-    protected fun remade() {
+    /** What Android does to an app left in the background: the activity made anew from its saved state, and drawn as [launch] drew it. */
+    protected fun remade() = if (drawnAsInTheApp) asInTheApp { remadeNow() } else remadeNow()
+
+    private fun remadeNow() {
         val before = main()
         instr.runOnMainSync { before.recreate() }
         val end = System.currentTimeMillis() + 15_000

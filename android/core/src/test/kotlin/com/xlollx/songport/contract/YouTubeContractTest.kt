@@ -48,6 +48,8 @@ class YouTubeContractTest : ContractTest() {
         json(videos((0 until 50).toList())); json(videos((50 until 100).toList())); json(videos((100 until 118).toList()))
         val ts = yt.tracks(env, "PL1")
         assertEquals(119, ts.size)
+        assertEquals("what it leaves out, by id", listOf("priv", "del"), yt.stillCounted("PL1"))
+        assertEquals(emptyList<String>(), yt.stillCounted("PL2"))
         assertEquals("PLI0dup", ts[117].itemId)
         assertEquals(vid(0), ts[117].id)
         assertEquals(183_000L, ts[3].durationMs)
