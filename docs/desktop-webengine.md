@@ -211,6 +211,28 @@ notice. The rule above holds for every other connector, and for Amazon on Window
 - **Not consistent, and known**: service workers keep saying Linux (the protocol's override does not
   reach them), and the account's sign-in was made by a browser that said Linux.
 
+## The do-it-yourself connector
+
+Its engine (`com.xlollx.songport.diy`) is the same on every platform; what it needs of a browser is here,
+in two parts. No page of Trackhop uses them yet: they are behind `DiySwitch`.
+
+- **The guide** (`SiteGuide`, `SiteCapture`). The user signs in to the site in an ordinary window with
+  nothing attached, and none of it is captured. After "I have signed in" the same profile is opened again
+  on the site, now read by Trackhop, and the user opens their playlists: on Desktop in a window, on Docker
+  in Trackhop's page. Each call the site's page makes becomes a `Captured`, in the order they left: method,
+  address, the names of its headers, bodies as text up to 5 MB, and the page itself. Only what pages of
+  the site opened by the user ask, no pictures, no scripts, nothing that carries a password. In memory
+  only. That second window is a driven one, and says so (`navigator.webdriver`): a site that refuses it
+  cannot be read this way.
+- **The calls** (`SitePage`, `BrowserRecipeTransport`). A recipe's calls are made by the site's own page,
+  open out of sight in that profile, from a world of its own that the page's script does not see: with the
+  site's cookies and with the values its script last sent for the headers the recipe names, taken from the
+  network and kept in memory only. No redirect is followed, an answer over the limit is dropped, nothing
+  of an answer runs. The page stays open 3 minutes on Desktop and 15 seconds on Docker after the last call.
+
+In the vault there is only which profile it is and the site's first page, so the sign-in never leaves the
+browser: a trial that becomes a service moves by its name, and taking a service away deletes its profile.
+
 ## Security
 
 What is protected: the password while it is typed, the session afterwards, the home network, and one

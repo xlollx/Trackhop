@@ -140,13 +140,15 @@ class BrowserSignInApiTest {
     @Test fun `starting from scratch takes the profiles too, wherever they are`() {
         val b = Pretend(shown = true).also { BrowserEngine.place = it }
         env.tokens.set("deezer_bridge", Tokens(accessToken = "arl=made-up"))
+        val site = BrowserRecipeTransport.newProfile()
+        env.tokens.set("custom.1", BrowserRecipeTransport.tokens(site, "https://music.example/", BrowserIdentity("Mozilla/5.0 made up")))
         RemoteBrowser.keyIn(env.dataDir, null)
         val before = DataReset.exit
         val ended = java.util.concurrent.CountDownLatch(1)
         DataReset.exit = { ended.countDown() }
         try {
             DataReset.reset(env, Runner(env))
-            assertEquals(listOf(BrowserEngine.profile(env.dataDir, "deezer_bridge")), b.forgotten.toList())
+            assertTrue(b.forgotten.toString(), b.forgotten.containsAll(listOf(BrowserEngine.profile(env.dataDir, "deezer_bridge"), site)))
             assertFalse(File(env.dataDir, "browser.key").exists())
             assertTrue(ended.await(10, java.util.concurrent.TimeUnit.SECONDS))
         } finally { DataReset.exit = before }

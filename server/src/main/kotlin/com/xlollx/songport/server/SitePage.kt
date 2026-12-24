@@ -210,7 +210,8 @@ internal class BrowserRecipeTransport(private val env: Env, private val other: R
         /** A profile of its own for each guide: a service taught again keeps the old one until the new one is good. */
         fun newProfile(): String = java.math.BigInteger(96, java.security.SecureRandom()).toString(16).padStart(24, '0')
 
-        fun isIn(t: Tokens, profile: String): Boolean = t.extra[PROFILE] == profile
+        fun isIn(t: Tokens, profile: String): Boolean = profileOf(t) == profile
+        fun profileOf(t: Tokens): String? = t.extra[PROFILE]
 
         /** What the vault holds of a sign-in made in [profile] at [start], by the browser that said [who]. */
         fun tokens(profile: String, start: String, who: BrowserIdentity): Tokens = Tokens(accessToken = "", extra = who.extra() + mapOf(PROFILE to profile, START to start, EngineSessions.BROWSER to "1"))
