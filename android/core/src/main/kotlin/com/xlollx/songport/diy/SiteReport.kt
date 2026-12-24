@@ -285,6 +285,7 @@ internal class SeenCalls {
         val request = c.request(asked.template(emptyMap()))
         val data = blocks.filter { it.where != FoundIn.PAGE_ROWS }
         val answer = when {
+            call.status !in 200..299 -> JsonPrimitive("not read")
             call.answer == null -> JsonPrimitive(if (PageData.isPacked(call)) "packed" else "nothing")
             call.answer.length > RecipeLimits.ANSWER_BYTES -> JsonPrimitive("too big")
             data.isEmpty() -> JsonPrimitive(if (PageData.isPage(call)) "page" else if (PageData.isPacked(call)) "packed" else "not readable")

@@ -368,7 +368,7 @@ class DiyWebTest {
         nothingOfTheirs(text)
         val o = Json.parseToJsonElement(text)
         assertEquals("musicablu.example", o.s("site"))
-        has(text, "\"path\": \"/v2/users/{code}/playlists\"", "\"trackCount\": \"number\"", "\"callsToOtherSites\": 2")
+        has(text, "\"path\": \"/v2/users/{code}/playlists\"", "\"trackCount\": \"number\"", "\"callsToOtherSites\": 1")
         assertTrue(o.s("result")!!.endsWith("songs"))
         val sha = Regex("name=\"text\" value=\"([0-9a-f]{64})\"").find(sent)!!.groupValues[1]
         assertEquals(text, form("$guide/send", "action=save&text=$sha").body())

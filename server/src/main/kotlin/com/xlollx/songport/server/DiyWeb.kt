@@ -195,8 +195,8 @@ private fun Web.troublePage(d: DiyDraft): String {
         val steps = if (t.record) "<ol>" + (1..4).joinToString("") { "<li>${h(diyText("diy_server_retry_$it"))}</li>" } + "</ol>" else ""
         sb.append("""<div class="card"><h3>${h(diyText(if (t.record) "diy_server_once_more" else "diy_server_new_file"))}</h3>$steps$how${fileForm(action, if (t.record) "" else "secondary")}</div>""")
     }
-    if (t.send) sb.append("""<p><a class="button secondary" href="$GUIDE/send">${h(diyText("diy_send_how"))}</a></p>""")
-    if (t.site) sb.append("""<div class="card"><h3>${h(diyText("diy_server_other_way"))}</h3><p>${h(diyText("diy_server_other_way_text"))}</p><p><a class="button secondary" href="/connectors/csv">${h(diyText("diy_server_other_way_button"))}</a></p></div>""")
+    val send = if (t.send) """<p><a class="button secondary" href="$GUIDE/send">${h(diyText("diy_send_how"))}</a></p>""" else ""
+    if (t.site) sb.append("""<div class="card"><h3>${h(diyText("diy_server_other_way"))}</h3><p>${h(diyText("diy_server_other_way_text"))}</p><p><a class="button secondary" href="/connectors/csv">${h(diyText("diy_server_other_way_button"))}</a></p>$send</div>""")
     return sb.toString()
 }
 
