@@ -155,9 +155,10 @@ A song not listed is not a song removed. For pairs, multi syncs and mirrors alik
   same rule holds for it, in a mirror and in a multi sync that copies from it. Above 2% and larger than at the
   last run, a missing song waits 36 hours instead of 6: gone by the third daily run. A two-way pair of the
   user's own playlists still needs every song it counts, so a lasting gap there never passes a removal on.
-- **An exact copy nobody confirmed** (`SyncJob.unconfirmedExact`): made by the API or the command line on a
-  playlist that exists. What only it has waits until `confirm`, `--yes`, the preview, or until it has nothing
-  of its own. The page and the app ask, so theirs is confirmed (`NwayEdit.Item.asked`).
+- **An exact copy nobody confirmed** (`SyncJob.unconfirmedExact`): whatever makes a playlist that exists an
+  exact copy, unless it says that the user agreed (`NwayEdit.Item.asked = true`: `confirm`, `--yes`, a yes on the
+  page or in the app). What only it has waits until one of those, the preview, or a run that finds nothing of its
+  own there. An app or a server before 2.5.0 does not read the mark: there it removes at once.
 
 Way back to 2.4.6: it ignores `copyOnly`, `held` and `rebuilt`. The source is written again (someone
 else's gives an error at each run, nothing else), and held songs are passed on to every member.
