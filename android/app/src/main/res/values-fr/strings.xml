@@ -4549,6 +4549,7 @@
     <string name="web_updater_url_bad">Ce n\'est pas une adresse que Trackhop peut utiliser : écrivez-la comme http://trackhop-updater:8080.</string>
     <string name="web_updater_url_userinfo">Ne mettez pas le jeton dans l\'adresse : il a son propre champ.</string>
     <string name="web_updater_token_missing">Saisissez le jeton avec lequel l\'updater a été démarré.</string>
+    <string name="web_updater_token_again">Le jeton enregistré ne va qu\'à l\'adresse pour laquelle il a été donné : saisissez-le à nouveau avec la nouvelle.</string>
     <string name="web_updater_token_long">Ce jeton est trop long.</string>
     <string name="web_updater_token_bad">Un jeton ne contient que des lettres, des chiffres et des symboles, sans espaces.</string>
     <string name="web_updater_saved">Updater enregistré.</string>

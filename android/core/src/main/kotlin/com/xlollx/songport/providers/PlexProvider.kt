@@ -65,10 +65,11 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     /**
      * Signs in to a server of the account that "Sign in with Plex" listed ([PlexSignIn]): its local and remote
      * connections are the home and away addresses, and the token is the server's own (a shared server has one) or the account's.
+     * [headers]: the extra ones of a server behind an authenticating proxy (#135); null: those the account has.
      */
-    suspend fun loginWithServer(ctx: Env, server: PlexSignIn.Server, accountToken: String) {
+    suspend fun loginWithServer(ctx: Env, server: PlexSignIn.Server, accountToken: String, headers: String? = null) {
         val (home, away) = PlexSignIn.addressesOf(server) ?: throw ProviderException("$displayName: no address for ${server.name}")
-        loginWithAddresses(ctx, home, away, "", server.token ?: accountToken)
+        loginWithAddresses(ctx, home, away, "", server.token ?: accountToken, headers = headers)
     }
 
     private suspend fun api(ctx: Env, method: String, path: String, t: Tokens = creds(ctx)): JsonElement {

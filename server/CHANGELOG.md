@@ -5,6 +5,24 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.6.0
+
+- **Playlist files in other alphabets**: a playlist file that an old player wrote in the encoding of its country (Russian, Ukrainian, Greek, Hebrew, Arabic, Thai, Japanese, Korean, Chinese) is read with the right letters; it came out as rows of signs. Trackhop tells the encoding from the text itself. Central European, Turkish and Baltic files, whose accents the text alone does not tell apart, are read right on a computer set to one of those languages (Polish is told from the text too). A UTF-8 file with a name cut in the middle of a character loses that character only, not all that follows.
+- **Plex: the sign-in with a code works behind an extra protection.** *Sign in with Plex* now has the extra headers too, for a Plex server behind a proxy that asks for them (Pangolin, Cloudflare Access, Authelia, Authentik, basic auth). Until now only the sign-in with the server's address had them.
+- **A saved secret stays with its address.** The updater's token is kept only for the address it was saved with: another address asks for the token again, on the page and in the API (400), so the token is never sent somewhere else. The same for an AI service on your own address: when the address changes the saved key is not kept, and the page says to enter it again. Google's AI key goes in a header and no longer in the address, and no AI key follows a redirect to another host.
+- **AI playlists are no longer cut short**: a playlist that the model cut at its length limit is finished with another request, and an answer that ran out before its first word says so.
+- **Multi syncs: pause the whole run.** On Desktop and in Docker a multi sync is paused and resumed whole, and *Pause all* and *Resume all* are beside *Stop all*; the same in the API, the command line and the assistants' tools.
+- **Covers: said when a service takes none.** Where the target takes no picture from an app, the sync's editor and page say so and give the source's picture to save and put there by hand.
+- **A service's playlists say which syncs use each one.**
+- **After too many wrong passwords the page says how long to wait** (429 with `Retry-After`), also for the right password typed during the wait, which got "Password required" again.
+- **Sign-in messages that say what to do.** Apple Music: a 403 is Apple refusing the sign-in (expired or revoked), said so, with the subscription as the second thing to check; the page that signs in with your own key speaks your language, and its button tries again when Apple's script did not load. Mopidy and Maloja behind a proxy that asks for a password say so, instead of "not found" or a number, and take the extra headers in their sign-in form as the other home servers do.
+- **Amazon Music: a playlist is not made twice** when the answer to its creation is lost: Trackhop looks for the new playlist in the library instead of asking again.
+- **Deezer: the day of each like is read**; every like came without it.
+- **YouTube Music: liked videos that are not songs are counted and said**, no longer left out in silence. The compatibility page leaves out the other versions of songs both sides have.
+- **Hopback's old name is gone from the API, the command line and MCP**, as announced in 2.4: `GET` and `POST /api/v1/wrapped` answer 410 with the new address, `/api/v1/hopback`; `trackhop wrapped`, `get_wrapped` and `make_wrapped` are no longer there. The page's old address still opens Hopback.
+- **Pages: every field's name is tied to its field**, for screen readers.
+- **The Docker image is built on base images fixed by their digest**, and the tools the releases are made with are fixed by their hash.
+
 ## 2.5.0
 
 Released with the app's 2.5.0. The multi syncs you have stay as they are.

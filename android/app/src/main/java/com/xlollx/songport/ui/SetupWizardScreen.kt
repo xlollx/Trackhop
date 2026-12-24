@@ -8,6 +8,7 @@ import com.xlollx.songport.providers.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,7 +71,7 @@ import com.xlollx.songport.providers.MusicProvider
  * testo nudo in fondo alle impostazioni: qui diventa una procedura con i passi, il link al
  * portale e il redirect da copiare con un tocco.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Unit = {}, onOther: () -> Unit = {}, onLeave: ((back: Boolean) -> Unit)? = null, onClose: () -> Unit) {
     val guide = provider.setupGuide ?: return
@@ -224,8 +225,9 @@ fun SetupWizardScreen(provider: MusicProvider, onUseRoute: (MusicProvider) -> Un
                             Text(stringResource(R.string.setup_redirect_label), style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
                             HelpButton(Helps.redirect)
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(uri, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                        // Copy goes under the address when the two do not fit on a line (large text, a narrow phone).
+                        FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                            Text(uri, fontFamily = FontFamily.Monospace, modifier = Modifier.align(Alignment.CenterVertically))
                             TextButton(onClick = { clipboard.setText(AnnotatedString(uri)); copied = true }) {
                                 Icon(Icons.Filled.ContentCopy, null)
                                 Spacer(Modifier.width(6.dp))

@@ -4538,6 +4538,7 @@
     <string name="web_updater_url_bad">Bu, Trackhop\'un kullanabileceği bir adres değil: http://trackhop-updater:8080 gibi yazın.</string>
     <string name="web_updater_url_userinfo">Belirteci adrese yazmayın: kendi alanı var.</string>
     <string name="web_updater_token_missing">Güncelleyicinin başlatıldığı belirteci yazın.</string>
+    <string name="web_updater_token_again">Kaydedilen belirteç yalnızca verildiği adrese gider: yeni adresle birlikte yeniden yazın.</string>
     <string name="web_updater_token_long">Bu belirteç çok uzun.</string>
     <string name="web_updater_token_bad">Bir belirteç yalnızca harf, rakam ve simge içerir; boşluk içermez.</string>
     <string name="web_updater_saved">Güncelleyici kaydedildi.</string>

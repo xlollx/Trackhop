@@ -4830,6 +4830,7 @@
     <string name="web_updater_url_bad">Trackhop не может использовать такой адрес: пишите его так: http://trackhop-updater:8080.</string>
     <string name="web_updater_url_userinfo">Не указывайте токен в адресе: для него есть отдельное поле.</string>
     <string name="web_updater_token_missing">Укажите токен, с которым был запущен updater.</string>
+    <string name="web_updater_token_again">Сохранённый токен отправляется только на адрес, для которого он был указан: введите его ещё раз вместе с новым.</string>
     <string name="web_updater_token_long">Этот токен слишком длинный.</string>
     <string name="web_updater_token_bad">Токен содержит только буквы, цифры и символы, без пробелов.</string>
     <string name="web_updater_saved">Updater сохранён.</string>
