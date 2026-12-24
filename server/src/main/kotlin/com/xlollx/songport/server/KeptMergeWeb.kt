@@ -26,10 +26,10 @@ import kotlinx.serialization.json.put
 /** The fields under Merge: the tick, and with it what stays and how often. They show with CSS alone (a browser without :has() shows them all). */
 internal fun Web.keepFields(p: MusicProvider, playlists: List<Playlist>): String {
     fun t(k: String, vararg a: Any) = h(env.text(k, *a))
-    fun answer(v: String, on: Boolean) = """<label class="check mk-wrap"><input type="radio" name="songs" value="$v"${if (on) " checked" else ""}> <span><b>${t("merge_keep_$v")}</b><br><span class="muted">${t("merge_keep_${v}_desc")}</span></span></label>"""
+    fun answer(v: String, on: Boolean) = """<label class="check"><input type="radio" name="songs" value="$v"${if (on) " checked" else ""}> <span><b>${t("merge_keep_$v")}</b><br><span class="muted">${t("merge_keep_${v}_desc")}</span></span></label>"""
     // Through Spotify's official connection these are empty or missing, and the merge would lack them without a word.
     val blind = p.serviceId == "spotify" && playlists.any { ChangingPlaylists.madeBySpotify(it.name) }
-    return """<div class="mk-keep"><label class="check mk-wrap"><input type="checkbox" name="keep"> <span><b>${t("merge_keep")}</b><br><span class="muted">${t("merge_keep_desc")}</span></span></label>
+    return """<div class="mk-keep"><label class="check"><input type="checkbox" name="keep"> <span><b>${t("merge_keep")}</b><br><span class="muted">${t("merge_keep_desc")}</span></span></label>
 <div class="mk-keep-more">${if (blind) """<p class="warn">${t("spotify_own_playlists_note")}</p>""" else ""}${if (p.canRemoveTracks) answer("now", true) + answer("all", false) else """<p>${t("merge_keep_no_removals", p.displayName)}</p><input type="hidden" name="songs" value="all">"""}
 <h4>${t("merge_keep_often")}</h4>${timingFields(null, manual = false)}</div></div>
 <style>.mk-keep{margin:0 0 12px 1.6em}.mk-keep-more{margin-left:1.6em}@supports selector(:has(a)){.mk:has(input[name=op][value=merge]:not(:checked)) .mk-keep,.mk-keep:has(input[name=keep]:not(:checked)) .mk-keep-more{display:none}}</style>"""
