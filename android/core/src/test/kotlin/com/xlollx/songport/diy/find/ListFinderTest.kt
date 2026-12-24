@@ -202,6 +202,34 @@ class ListFinderTest {
         assertEquals(NotFound.CODES_ONLY, none(g.tracks()))
     }
 
+    /** A page of charts, each with its songs: the songs of one are offered, never the charts as if they were songs. */
+    @Test fun aListOfListsIsNotAListOfSongs() {
+        val f = ListFinder()
+        f.add(PLAYLIST, call("$api/charts", """{"charts":[${(0 until 5).joinToString(",") { """{"id":"c$it","title":"Top ${words[it]}","artist":{"name":"Editors ${words[it]}"},"tracks":[${songs(9, 1000 * (it + 1))}]}""" }}]}""", "https://site.example/charts"))
+        val l = asked(f.tracks())
+        assertEquals("$.charts[0].tracks", l[0].call?.map?.list.toString())
+    }
+
+    /** `/playlist/98` in the region `US-en`: the short number is the playlist's code, the region is not. */
+    @Test fun aShortCodeAndARegion() {
+        val f = ListFinder()
+        f.add(PLAYLIST, call("$api/v2/playlist/98?store=US-en&v=98", """{"id":"98","tracks":[${songs(13)}]}""", "https://site.example/en/playlist/98?zone=US-en"))
+        assertEquals("$api/v2/playlist/{playlist.id}?store=US-en&v=98", sure(f.tracks()).call!!.request.url)
+    }
+
+    /** 25 of 26, and nobody saw the second page: how it goes on is a guess, so it is asked about. */
+    @Test fun aSecondPageNobodySawIsAskedAbout() {
+        val f = ListFinder(); library(f)
+        f.add(PLAYLIST, call("$api/playlists/pl773/tracks?page=1&page_size=25", """{"items":[${songs(25)}],"count":26}"""))
+        assertTrue(Doubt.MAYBE_MORE in asked(f.tracks())[0].doubts)
+    }
+
+    @Test fun songsWithoutACodeAreSaidToBeSo() {
+        val f = ListFinder()
+        f.add(PLAYLIST, call("$api/played", """[${(0 until 15).joinToString(",") { """{"song":"${title(it)}","artist":"Band ${words[it % 9]}","at":"2026-12-24 1$it:00:00"}""" }}]""", "https://site.example/played"))
+        assertEquals(NotFound.NO_CODES, none(f.tracks()))
+    }
+
     @Test fun aRowNeverSaysWhatItDoesNotHave() {
         val f = ListFinder(); library(f)
         f.add(PLAYLIST, call("$api/playlists/pl773/tracks", """{"items":[${(1..13).joinToString(",") { """{"id":"x$it","title":"${title(it)}","length":"3:${10 + it}"}""" }}]}"""))
