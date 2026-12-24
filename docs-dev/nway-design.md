@@ -174,6 +174,7 @@ A song not listed is not a song removed. For pairs, multi syncs and mirrors alik
   (`note_multi_hidden_gone`). Where nothing is named, a song counts as hidden once its gap is settled, and its
   entry as gone once the gap has no room for any. Limit: an entry that leaves the count between the same two runs
   as another song hides looks like a removal of that song. Not on YouTube, where the entries have a name.
+  A yes in the preview lets go of every song it lists, those of a lost page included.
   Idea for later: add another version of such a song to the playlist that lost it.
 - **A run without a count**, on a playlist whose count was known (`HiddenSongs.counts`): the missing songs wait
   (`note_multi_uncounted`) for the count, or for a second listing 6 hours later. A service that never gives a
@@ -186,6 +187,8 @@ A song not listed is not a song removed. For pairs, multi syncs and mirrors alik
   page or in the app). What only it has waits until one of those, the preview, or a run that finds nothing of its
   own there. The mark comes back when a main playlist (not one opened by its link) has given all it lists and that
   is over 2 songs and 2% less than it counts: what only the copy has may be the rest, so the user says it once more.
+  In a multi sync of 2.4.6 that is its second run after the update. A copy that itself counts more than it lists
+  never confirms itself, so it stays "to confirm" until the user does.
   An app or a server before 2.5.0 does not read the mark: there it removes at once.
 
 Way back to 2.4.6: it ignores `copyOnly`, `held` and `rebuilt`. The source is written again (someone
