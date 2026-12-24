@@ -211,7 +211,7 @@ class FullBackupWebTest {
         val replaced = FullBackupServer.import(third, FullBackupServer.open(third, text, password.toCharArray()), replacesDevice = true, replaceSignIns = false, channels = true)
         assertEquals(0, replaced.summary.paused)
         assertTrue(third.store.job("daily")!!.enabled)
-        assertTrue(FullBackupServer.notes(replaced, replacesDevice = true).contains("turn off or uninstall"))
+        assertTrue(FullBackupServer.notes(third, replaced, replacesDevice = true).contains("turn off or uninstall"))
 
         // A phone's file: its Bridge sessions are not used here, the rest comes in.
         val phone = EncryptedBackup.wrap(
