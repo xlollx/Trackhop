@@ -5201,4 +5201,6 @@
     <string name="restore_missing_unknown">an unknown service</string>
     <string name="error_list_not_whole">%1$s did not list the whole playlist. It was left as it is, so that no song is lost.</string>
     <string name="note_multi_hidden">Not removed: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may be songs that it hides, not songs you removed. They stay on your other playlists. If you did remove them, open the preview and confirm.</string>
+    <string name="note_multi_hidden_gone">Not removed: %1$d. %2$s had already hidden these songs, and now they are gone from that playlist. They stay on your other playlists. To remove them there too, open the preview and confirm.</string>
+    <string name="note_multi_uncounted">Not removed for now: %1$d. %2$s did not say how many songs the playlist has, so these may only be missing from its answer. If they still are in a later sync, they are removed; to remove them now, open the preview and confirm.</string>
 </resources>
