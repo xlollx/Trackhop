@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What's new of 2.5: each block goes in android/yandex/src/texts/{folder}/strings.xml, never in main: the Play APK carries every string of main. -->
+<whatsnew>
+<resources folder="values">
+    <string name="whats_new_25_yandex_title">Yandex Music (experimental)</string>
+    <string name="whats_new_25_yandex_body">As a source only: your playlists and liked songs, read and never changed. Unofficial, with a token of your own. We have not been able to try it on a real account: please tell us how it goes.</string>
+</resources>
+<resources folder="values-it">
+    <string name="whats_new_25_yandex_title">Yandex Music (sperimentale)</string>
+    <string name="whats_new_25_yandex_body">Solo come sorgente: le tue playlist e i brani che ti piacciono, letti e mai cambiati. Non ufficiale, con un tuo token. Non abbiamo potuto provarlo con un account vero: facci sapere come va.</string>
+</resources>
+<resources folder="values-de">
+    <string name="whats_new_25_yandex_title">Yandex Music (experimentell)</string>
+    <string name="whats_new_25_yandex_body">Nur als Quelle: deine Playlists und Lieblingstitel, gelesen und nie geändert. Inoffiziell, mit einem eigenen Token. Mit einem echten Konto konnten wir es nicht testen: Sag uns bitte, wie es läuft.</string>
+</resources>
+<resources folder="values-es">
+    <string name="whats_new_25_yandex_title">Yandex Music (experimental)</string>
+    <string name="whats_new_25_yandex_body">Solo como origen: tus playlists y las canciones que te gustan, leídas y nunca cambiadas. No oficial, con un token tuyo. No hemos podido probarlo con una cuenta real: cuéntanos qué tal va.</string>
+</resources>
+<resources folder="values-fr">
+    <string name="whats_new_25_yandex_title">Yandex Music (expérimental)</string>
+    <string name="whats_new_25_yandex_body">Comme source seulement : tes playlists et tes titres aimés, lus et jamais modifiés. Non officiel, avec ton propre jeton. Nous n\'avons pas pu l\'essayer avec un vrai compte : dis-nous ce que ça donne.</string>
+</resources>
+<resources folder="values-pt-rBR">
+    <string name="whats_new_25_yandex_title">Yandex Music (experimental)</string>
+    <string name="whats_new_25_yandex_body">Só como origem: suas playlists e músicas curtidas, lidas e nunca alteradas. Não oficial, com um token seu. Não conseguimos testar com uma conta real: conte para nós como foi.</string>
+</resources>
+<resources folder="values-pl">
+    <string name="whats_new_25_yandex_title">Yandex Music (eksperymentalnie)</string>
+    <string name="whats_new_25_yandex_body">Tylko jako źródło: twoje playlisty i polubione utwory, odczytywane i nigdy niezmieniane. Nieoficjalnie, z własnym tokenem. Nie mogliśmy tego sprawdzić na prawdziwym koncie: daj nam znać, jak działa.</string>
+</resources>
+<resources folder="values-ru">
+    <string name="whats_new_25_yandex_title">Яндекс Музыка (эксперимент)</string>
+    <string name="whats_new_25_yandex_body">Только как источник: ваши плейлисты и любимые треки читаются и никогда не меняются. Неофициально, с вашим собственным токеном. На настоящем аккаунте мы её проверить не смогли: напишите нам, как она работает.</string>
+</resources>
+<resources folder="values-tr">
+    <string name="whats_new_25_yandex_title">Yandex Music (deneysel)</string>
+    <string name="whats_new_25_yandex_body">Yalnızca kaynak olarak: çalma listelerin ve beğendiğin şarkılar okunur, asla değiştirilmez. Resmî değil, kendi jetonunla. Gerçek bir hesapla deneyemedik: nasıl gittiğini bize yaz.</string>
+</resources>
+<resources folder="values-ja">
+    <string name="whats_new_25_yandex_title">Yandex Music（試験的）</string>
+    <string name="whats_new_25_yandex_body">ソース専用です。自分のプレイリストとお気に入りの曲を読み取るだけで、変更はしません。非公式で、自分のトークンが必要です。実際のアカウントでは試せていません。結果をぜひ知らせてください。</string>
+</resources>
+<resources folder="values-ko">
+    <string name="whats_new_25_yandex_title">Yandex Music(실험적)</string>
+    <string name="whats_new_25_yandex_body">소스로만 쓸 수 있어요. 내 플레이리스트와 좋아하는 곡을 읽기만 하고 바꾸지 않아요. 비공식이며 본인의 토큰이 필요해요. 실제 계정으로는 시험해 보지 못했으니 어떻게 되는지 알려 주세요.</string>
+</resources>
+<resources folder="values-zh">
+    <string name="whats_new_25_yandex_title">Yandex Music（实验性）</string>
+    <string name="whats_new_25_yandex_body">仅作为来源：只读取你的歌单和喜欢的歌曲，绝不更改。非官方，需要你自己的令牌。我们没能用真实账号测试，请告诉我们结果。</string>
+</resources>
+</whatsnew>

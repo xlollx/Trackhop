@@ -34,6 +34,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MultiSyncLikedFlowTest : FlowTest() {
+    /** Saved on a worker's thread, and changed by the tests with the page open. */
+    override val drawnAsInTheApp = true
+
     override val preview2: Boolean = true
     override val connectedAtStart: List<String> = listOf("spotify", "deezer", "ytm")
 

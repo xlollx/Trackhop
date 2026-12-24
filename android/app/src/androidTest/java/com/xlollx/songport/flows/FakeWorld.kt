@@ -30,6 +30,8 @@ object FakeWorld {
     val coversSet: MutableList<Pair<String, String>> = java.util.Collections.synchronizedList(ArrayList())
     /** Titles each service's catalogue does not have (so a sync reports them "not found"). */
     val missing = ConcurrentHashMap<String, Set<String>>()
+    /** Track ids that a playlist counts and does not list: a video made private, a page that did not come. */
+    val hidden: MutableSet<String> = ConcurrentHashMap.newKeySet()
     /** While set, reading a playlist's tracks waits for it (suspended, no thread held): syncs stay running until the test lets them go. */
     @Volatile var hold: kotlinx.coroutines.CompletableDeferred<Unit>? = null
     /** The reads that wait on [hold] now: a sync shown at work may not have come to its read yet. */
@@ -84,7 +86,7 @@ object FakeWorld {
 
     fun reset() {
         plays = emptyList()
-        playlists.clear(); public.clear(); connected.clear(); missing.clear(); coversSet.clear()
+        playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
         hold?.complete(Unit); hold = null; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
         playlists["spotify"] = mutableListOf(
             FakePlaylist(SPOTIFY_ROAD, "Road Trip", songs("spotify", 0 until 8)),
@@ -237,7 +239,7 @@ class FakeProvider(
             FakeWorld.heldReads.incrementAndGet()
             try { h.await() } finally { FakeWorld.heldReads.decrementAndGet() }
         }
-        return synchronized(FakeWorld) { find(playlistId).tracks.toList() }
+        return synchronized(FakeWorld) { find(playlistId).tracks.filter { it.id !in FakeWorld.hidden } }
     }
 
     override suspend fun playlistVersion(ctx: Env, playlistId: String): String? { FakeWorld.holdStart?.await(); return null }
