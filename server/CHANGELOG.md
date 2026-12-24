@@ -7,6 +7,7 @@ the Docker image carried the app's version.
 
 ## 2.6.0
 
+- **A pause a service asks for as a date is respected**: Trackhop read only a number of seconds, and tried again too soon.
 - **Playlist files in other alphabets**: a playlist file that an old player wrote in the encoding of its country (Russian, Ukrainian, Greek, Hebrew, Arabic, Thai, Japanese, Korean, Chinese) is read with the right letters; it came out as rows of signs. Trackhop tells the encoding from the text itself. Central European, Turkish and Baltic files, whose accents the text alone does not tell apart, are read right on a computer set to one of those languages (Polish is told from the text too). A UTF-8 file with a name cut in the middle of a character loses that character only, not all that follows.
 - **Plex: the sign-in with a code works behind an extra protection.** *Sign in with Plex* now has the extra headers too, for a Plex server behind a proxy that asks for them (Pangolin, Cloudflare Access, Authelia, Authentik, basic auth). Until now only the sign-in with the server's address had them.
 - **A saved secret stays with its address.** The updater's token is kept only for the address it was saved with: another address asks for the token again, on the page and in the API (400), so the token is never sent somewhere else. The same for an AI service on your own address: when the address changes the saved key is not kept, and the page says to enter it again. Google's AI key goes in a header and no longer in the address, and no AI key follows a redirect to another host.
