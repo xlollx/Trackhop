@@ -81,7 +81,7 @@ jobs:
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           DEVICES: ${{ inputs.devices }}
           OUT: ${{ runner.temp }}/out
-        run: python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP/ipa/Trackhop-alpha-unsigned.ipa" "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" ios/prove/songs.csv
+        run: python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP/ipa/Trackhop-alpha-unsigned.ipa" "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" test1ServerAdded,test3ListToServer,test4StopAndGoOn,test5ServerToServer
       # Our app on made-up services, and nothing else: anyone may see it.
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}

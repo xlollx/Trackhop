@@ -2,7 +2,7 @@
 """Runs our UI tests on real phones, on BrowserStack App Automate (.github/workflows/browserstack.yml).
 
   browserstack.py check                                     the two secrets are there and accepted
-  browserstack.py iphone <app.ipa> <runner.zip> <songs.csv>
+  browserstack.py iphone <app.ipa> <runner.zip> <test,test>
   browserstack.py android <app.apk> <tests.apk> <Class,Class>
   browserstack.py clean                                     stops what still runs, deletes what was uploaded
 
@@ -99,10 +99,8 @@ def note(**more):
         json.dump(now, f)
 
 
-def upload(path, file, answer_key, delete, needed=True):
-    answer = call("POST", path, form=[f"file=@{file}"], needed=needed)
-    if answer is None:
-        return None
+def upload(path, file, answer_key, delete):
+    answer = call("POST", path, form=[f"file=@{file}"])
     url = answer.get(answer_key)
     if not url:
         stop(f"No {answer_key} in the answer to the upload.")
@@ -164,13 +162,8 @@ def run(kind, app, tests, extra):
     build = {"app": app_url, "testSuite": tests_url, "devices": devices, "project": "Trackhop",
              "customBuildName": f"{kind} {os.environ.get('GITHUB_SHA', 'local')[:9]}", "singleRunnerInvocation": "true", "deviceLogs": "true"}
     if kind == "iphone":
-        list_file = upload("upload-media", extra, "media_url", "custom_media/delete", needed=False)
-        if list_file:
-            build["uploadMedia"] = [list_file]
-        else:
-            print("::warning::The list to import could not be uploaded (some plans take only pictures): the file import is not tested.")
-        names = ["test1ServerAdded", "test2FileImported", "test3ListToServer", "test4StopAndGoOn", "test5ServerToServer"]
-        build["only-testing"] = [f"TrackhopUITests/{n}" for n in names if list_file or n != "test2FileImported"]
+        # Not the file import: this plan puts no file of ours on a phone (HTTP 422, run 51665452593).
+        build["only-testing"] = [f"TrackhopUITests/{n.strip()}" for n in extra.split(",") if n.strip()]
     else:
         build["class"] = [FLOWS + c.strip() for c in extra.split(",") if c.strip()]
         build["disableAnimations"] = "true"

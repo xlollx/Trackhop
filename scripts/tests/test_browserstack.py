@@ -27,8 +27,6 @@ class Api(BaseHTTPRequestHandler):
         code, out = 200, {"success": True}
         if self.path == "/devices.json":
             out = [{"os": o, "device": d, "os_version": v} for o, d, v in PHONES]
-        elif self.path == "/upload-media":
-            code, out = (200, {"media_url": "media://m1"}) if s.media else (422, {"error": "see https://a.b/c"})
         elif self.path.endswith("/app"):
             out = {"app_url": "bs://a1"}
         elif self.path.endswith("/test-suite"):
@@ -57,7 +55,7 @@ class Api(BaseHTTPRequestHandler):
 class BrowserStack(unittest.TestCase):
     def setUp(self):
         self.api = HTTPServer(("127.0.0.1", 0), Api)
-        self.api.calls, self.api.media, self.api.result, self.api.build = [], True, "passed", None
+        self.api.calls, self.api.result, self.api.build = [], "passed", None
         threading.Thread(target=self.api.serve_forever, daemon=True).start()
         self.api.log = "https://elsewhere/log"
         self.api.home = f"http://127.0.0.1:{self.api.server_port}"
@@ -85,16 +83,11 @@ class BrowserStack(unittest.TestCase):
         self.assertEqual([], self.api.calls)
 
     def test_iphones(self):
-        self.assertEqual(0, self.script("iphone", self.file, self.file, self.file)[0])
+        self.assertEqual(0, self.script("iphone", self.file, self.file, "testOne,testTwo")[0])
         self.assertEqual(["iPhone SE 2022-15", "iPhone 18 Pro-27"], self.api.build["devices"])
-        self.assertEqual(["media://m1"], self.api.build["uploadMedia"])
+        self.assertEqual(["TrackhopUITests/testOne", "TrackhopUITests/testTwo"], self.api.build["only-testing"])
         self.script("clean")
-        self.assertEqual({"DELETE /xcuitest/v2/apps/a1", "DELETE /xcuitest/v2/test-suites/t1", "DELETE /custom_media/delete/m1"}, set(self.api.calls[-3:]))
-
-    def test_a_plan_without_files_skips_the_import(self):
-        self.api.media = False
-        self.assertEqual(0, self.script("iphone", self.file, self.file, self.file)[0])
-        self.assertNotIn("TrackhopUITests/test2FileImported", self.api.build["only-testing"])
+        self.assertEqual({"DELETE /xcuitest/v2/apps/a1", "DELETE /xcuitest/v2/test-suites/t1"}, set(self.api.calls[-2:]))
 
     def test_the_log_is_kept_without_the_login(self):
         self.api.result, self.api.log = "failed", self.api.home + "/v/log"
