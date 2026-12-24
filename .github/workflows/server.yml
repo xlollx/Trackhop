@@ -97,7 +97,7 @@ jobs:
           load: true
           tags: trackhop:ci
           cache-from: type=gha
-          # Only main stores its layers: those of every branch filled the repository's 10 GB and pushed Gradle's caches out.
+          # Only main stores its layers: a branch's would take room from Gradle's caches (10 GB for the whole repository).
           cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max' || '' }}
 
       - name: Image starts and answers
