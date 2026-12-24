@@ -254,4 +254,11 @@ class MusicBrainzTest {
         sync(src, dst)
         assertEquals(30, hits.size)
     }
+
+    @Test fun `a song MusicBrainz lacks opens its page filled in`() {
+        val t = com.xlollx.songport.model.Track("1", "Rock & Roll?", listOf("Band", "Friend"), durationMs = 185_400)
+        assertEquals("https://musicbrainz.org/recording/create?edit-recording.name=Rock+%26+Roll%3F&edit-recording.artist_credit.names.0.name=Band%2C+Friend&edit-recording.length=3%3A05", MusicBrainz.addLink(t))
+        assertEquals("https://musicbrainz.org/recording/create?edit-recording.name=Alone", MusicBrainz.addLink(com.xlollx.songport.model.Track("1", "Alone")))
+        assertEquals(listOf(true, true, false), listOf("listenbrainz", "listenbrainz@2", "spotify").map { MusicBrainz.neededBy(it) })
+    }
 }

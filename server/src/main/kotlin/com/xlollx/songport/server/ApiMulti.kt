@@ -61,6 +61,8 @@ internal fun Web.multiJson(group: SharedGroup): JsonObject {
         put("days", buildJsonArray { anchor?.days?.forEach { add(it) } })
         put("enabled", members.flatMap { listOfNotNull(it.down, it.up) }.any { it.enabled })
         put("running", run != null)
+        // Its run waits (POST /multi/{multi}/pause). Not "enabled", which is its schedule.
+        put("paused", run != null && runner.isGroupPaused(group.id))
         put("nextRun", anchor?.let { Runner.nextRun(env.store.data, it) }?.let { JsonPrimitive(it) } ?: JsonNull)
         put("syncs", buildJsonArray { Nway.order(env, group, manual = true).forEach { add(it.id) } })
         // The last run, its syncs added up: added and removed on the targets' playlists only (NwayHistory).
@@ -143,6 +145,10 @@ internal fun Web.apiMulti(ex: HttpExchange, method: String, rest: List<String>, 
         }
         rest.size == 3 && rest[2] == "stop" && method == "POST" -> {
             if (!runner.stopGroup(group)) return true.also { error(409, "${group.name} is not running.") }
+            json(200, multiJson(group))
+        }
+        rest.size == 3 && rest[2] in setOf("pause", "resume") && method == "POST" -> {
+            if (!(if (rest[2] == "pause") runner.pauseGroup(group) else runner.resumeGroup(group))) return true.also { error(409, "${group.name} is not running.") }
             json(200, multiJson(group))
         }
         rest.size == 3 && rest[2] == "targets" && method == "POST" -> {

@@ -8,7 +8,27 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 0
+  # Each action is named by its commit (scripts/pin_actions.py): the new ones of a week in one PR.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  # What the workflows install from PyPI, by hash.
+  - package-ecosystem: pip
+    directory: /scripts/requirements
+    schedule:
+      interval: weekly
+    groups:
+      python:
+        patterns: ["*"]
+  # The images the Docker ones are made from, by digest.
+  - package-ecosystem: docker
+    directory: /server
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

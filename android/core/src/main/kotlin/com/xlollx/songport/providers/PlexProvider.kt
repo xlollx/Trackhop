@@ -65,10 +65,11 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     /**
      * Signs in to a server of the account that "Sign in with Plex" listed ([PlexSignIn]): its local and remote
      * connections are the home and away addresses, and the token is the server's own (a shared server has one) or the account's.
+     * [headers]: the extra ones of a server behind an authenticating proxy (#135); null: those the account has.
      */
-    suspend fun loginWithServer(ctx: Env, server: PlexSignIn.Server, accountToken: String) {
+    suspend fun loginWithServer(ctx: Env, server: PlexSignIn.Server, accountToken: String, headers: String? = null) {
         val (home, away) = PlexSignIn.addressesOf(server) ?: throw ProviderException("$displayName: no address for ${server.name}")
-        loginWithAddresses(ctx, home, away, "", server.token ?: accountToken)
+        loginWithAddresses(ctx, home, away, "", server.token ?: accountToken, headers = headers)
     }
 
     private suspend fun api(ctx: Env, method: String, path: String, t: Tokens = creds(ctx)): JsonElement {
@@ -417,6 +418,25 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
     override suspend fun lastScan(ctx: Env): Long? =
         api(ctx, "GET", "/library/sections")["MediaContainer"]["Directory"].arr.filter { it["type"].str == "artist" }
             .mapNotNull { it["scannedAt"].long }.maxOrNull()?.takeIf { it > 0 }?.let { it * 1000 }
+
+    override val canStartScan: Boolean get() = true
+
+    /** `GET /library/sections/{id}/refresh` on each music library: the server's owner only. */
+    override suspend fun startScan(ctx: Env): Boolean {
+        for (section in musicSections(ctx)) {
+            val t = creds(ctx)
+            val resp = Http.send("GET", "${t.extra["url"]}/library/sections/$section/refresh", mapOf("X-Plex-Token" to t.accessToken))
+            checkProxy(ctx, resp)
+            if (resp.code == 401 || resp.code == 403) return false
+            if (!resp.ok) throw ProviderException("$displayName API ${resp.code}")
+        }
+        return true
+    }
+
+    /** A library being read says `refreshing` in the list of the libraries. */
+    override suspend fun scanRunning(ctx: Env): Boolean? =
+        api(ctx, "GET", "/library/sections")["MediaContainer"]["Directory"].arr.filter { it["type"].str == "artist" }
+            .any { it["refreshing"].bool == true || it["refreshing"].str == "1" }
 
     /**
      * The items Plex still has among [ids], asked in one call (404 when it has none of them): the others

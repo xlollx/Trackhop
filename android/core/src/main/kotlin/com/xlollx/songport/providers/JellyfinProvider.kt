@@ -534,6 +534,20 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         return maxOf(task, newest).takeIf { it > 0 }
     }
 
+    override val canStartScan: Boolean get() = true
+
+    /** `POST /Library/Refresh`, the "Scan all libraries" of its dashboard: administrators only (403). The same on Emby. */
+    override suspend fun startScan(ctx: Env): Boolean = try {
+        api(ctx, "POST", "/Library/Refresh")
+        true
+    } catch (e: ProviderException) {
+        if (e.code == 403) false else throw e
+    }
+
+    /** The state of the "Scan media library" task (Idle, Running, Cancelling). */
+    override suspend fun scanRunning(ctx: Env): Boolean? =
+        api(ctx, "GET", "/ScheduledTasks?isHidden=false").arr.firstOrNull { it["Key"].str == "RefreshLibrary" }["State"].str?.let { it != "Idle" }
+
     /** The items the server still lists among [ids], asked in one call: the others are gone. An answer without its list, or with a part of it, says nothing. */
     override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String> {
         if (ids.isEmpty()) return emptySet()

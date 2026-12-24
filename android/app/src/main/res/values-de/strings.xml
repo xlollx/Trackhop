@@ -149,7 +149,7 @@
     <string name="always_available">Immer verfügbar</string>
 
     <string name="provider_note_spotify">Erfordert ein Spotify-Konto. Playlists und Lieblingssongs.</string>
-    <string name="provider_note_ytm">YouTube-Music-Playlists und Lieblingssongs über die Schnittstelle des Web-Players, in diese Version eingebaut: Anmeldung mit deinem Google-Konto, ohne Google-Cloud-Projekt und ohne Kontingent. Keine offizielle Google-API: lies den Hinweis, der vor der Anmeldung erscheint.</string>
+    <string name="provider_note_ytm">YouTube-Music-Playlists und Lieblingssongs über die Schnittstelle des Web-Players, in diese Version eingebaut: Anmeldung mit deinem Google-Konto, ohne Google-Cloud-Projekt und ohne Kontingent. Keine offizielle Google-API: lies den Hinweis, der vor der Anmeldung erscheint. Ihre Playlists erscheinen auch in der YouTube-App: Es sind dieselben.</string>
     <string name="ytm_not_installed_hint">Installiere die Begleit-App \"Trackhop Bridge\" von GitHub, komm dann hierher zurück und tippe auf Verbinden. Lieber der offizielle Weg? Nutze die Karte \"YouTube Music (Google API)\" unten.</string>
     <string name="ytm_not_installed">Trackhop Bridge ist nicht installiert.</string>
     <string name="ytm_install">Bridge holen</string>
@@ -2759,7 +2759,7 @@
     <string name="shared_link_hint">Füge den Link ein, den du bekommen hast, oder öffne ihn aus der Nachricht.</string>
     <string name="shared_code_label">Gruppencode</string>
     <string name="jiosaavn_label">JioSaavn (öffentliche Links, inoffiziell)</string>
-    <string name="provider_note_jiosaavn">Öffentliche Playlists, Alben und Songs von JioSaavn, nur lesen und ohne Anmeldung: Füge den Link (jiosaavn.com/featured/…, /album/…, /song/…) als Quelle einer Sync ein. Keine offizielle Schnittstelle: Sie kann aufhören zu funktionieren, wenn sich die Seite ändert.</string>
+    <string name="provider_note_jiosaavn">Öffentliche Playlists, Alben und Songs von JioSaavn, nur lesen und ohne Anmeldung: Füge den Link (jiosaavn.com/featured/…, /album/…, /song/…) als Quelle einer Sync ein. Keine offizielle Schnittstelle, gegen die Bedingungen von JioSaavn: Sie kann aufhören zu funktionieren, wenn sich die Seite ändert.</string>
     <string name="jiosaavn_not_public">Dieser JioSaavn-Link ist privat oder existiert nicht: Nur öffentliche Links funktionieren</string>
     <string name="jiosaavn_changed">JioSaavn hat seine Seite geändert; Trackhop braucht ein Update</string>
     <string name="gaana_label">Gaana (öffentliche Links, inoffiziell)</string>
@@ -4540,6 +4540,7 @@
     <string name="web_updater_url_bad">Das ist keine Adresse, die Trackhop verwenden kann: Schreibe sie wie http://trackhop-updater:8080.</string>
     <string name="web_updater_url_userinfo">Lass das Token aus der Adresse weg: Es hat ein eigenes Feld.</string>
     <string name="web_updater_token_missing">Schreibe das Token, mit dem der Updater gestartet wurde.</string>
+    <string name="web_updater_token_again">Das gespeicherte Token geht nur an die Adresse, für die es angegeben wurde: Gib es mit der neuen noch einmal ein.</string>
     <string name="web_updater_token_long">Dieses Token ist zu lang.</string>
     <string name="web_updater_token_bad">Ein Token besteht nur aus Buchstaben, Ziffern und Symbolen, ohne Leerzeichen.</string>
     <string name="web_updater_saved">Updater gespeichert.</string>
@@ -5187,6 +5188,24 @@
     <string name="backup_file_newer">Diese Datei stammt von einem neueren Trackhop. Aktualisiere zuerst dieses und stelle sie dann wieder her.</string>
     <string name="backup_file_too_large">Diese Datei ist zu groß für den Speicher dieses Telefons. Am meisten Platz brauchen die Datei-Playlists: Lösche dort, wo sie gespeichert wurde, die Kopien, die du nicht brauchst, und speichere sie neu.</string>
     <string name="restore_missing_unknown">ein unbekannter Dienst</string>
+    <string name="apple_signin_refused">%1$s: Apple hat deine Anmeldung abgelehnt (403: %2$s). Vielleicht ist sie abgelaufen oder wurde widerrufen: Melde dich unter Konten erneut an. Lehnt Apple wieder ab, prüfe, ob diese Apple-ID ein aktives Apple-Music-Abo hat: Die Mediathek braucht eines.</string>
+    <string name="store_unsaved_title">Deine Änderungen werden nicht gespeichert</string>
+    <string name="store_unsaved_text">Trackhop konnte auf diesem Telefon nicht speichern: Der Speicher ist wahrscheinlich voll. Was du jetzt änderst und was deine Syncs gerade getan haben, ist vergessen, sobald die App geschlossen wird. Gib etwas Speicher frei, dann speichert Trackhop von selbst.</string>
+    <string name="store_unsaved_free">Speicher freigeben</string>
+    <string name="card_compat_from">Von Künstlern, die beide haben, aus „%1$s“.</string>
+    <string name="note_likes_not_songs">Videos mit „Mag ich“, die ausgelassen wurden, weil sie keine Songs sind: %1$d.</string>
+    <string name="settings_unopened">Trackhop monatelang nicht geöffnet?</string>
+    <string name="settings_unopened_summary">Dann pausiert Android die App, und die geplanten Syncs hören auf. Schalte auf der Seite, die sich öffnet, die Pause für nicht verwendete Apps aus.</string>
+    <string name="settings_unopened_desc">Android pausiert eine App, die einige Monate nicht geöffnet wird, und damit hören auch die geplanten Syncs auf. Öffne Trackhop ab und zu oder schalte die Pause aus: Einstellungen › Trackhop monatelang nicht geöffnet?</string>
+    <string name="unopened_title">Öffne Trackhop, damit deine Syncs weiterlaufen</string>
+    <string name="unopened_text">Du hast die App seit zwei Monaten nicht geöffnet. Android pausiert Apps, die niemand öffnet, und deine geplanten Syncs würden aufhören. Einmal hier tippen genügt.</string>
+    <string name="editor_cover_by_hand">Trackhop kann das Bild der Playlist nicht auf %1$s setzen. Speichere es hier und füge es dort selbst hinzu, wenn %1$s das erlaubt.</string>
+    <string name="editor_cover_save">Bild speichern</string>
+    <string name="editor_cover_none">Diese Playlist hat kein Bild, das sich speichern lässt.</string>
+    <string name="used_from">Kopiert aus dieser Playlist</string>
+    <string name="used_into">Schreibt in diese Playlist</string>
+    <string name="used_both">Kopiert daraus und schreibt hinein</string>
+    <string name="onboarding_other_phone">Kommst du von einem anderen Handy? Übernimm deine Einrichtung</string>
     <string name="error_list_not_whole">%1$s hat nicht die ganze Playlist aufgelistet. Sie bleibt, wie sie ist, damit kein Titel verloren geht.</string>
     <string name="note_multi_hidden">Nicht entfernt: %1$d. %2$s hat %3$d der %4$d Songs aufgelistet, die es zählt; diese blendet es also vielleicht nur aus, und du hast sie gar nicht entfernt. Sie bleiben in deinen anderen Playlists. Hast du sie doch entfernt, öffne die Vorschau und bestätige.</string>
     <string name="note_multi_hidden_gone">Nicht entfernt: %1$d. %2$s hatte diese Songs schon ausgeblendet, und jetzt sind sie nicht mehr in dieser Playlist. Sie bleiben in deinen anderen Playlists. Um sie auch dort zu entfernen, öffne die Vorschau und bestätige.</string>
@@ -5216,4 +5235,34 @@
     <string name="play_history_deleted">Kopien gelöscht</string>
     <string name="play_history_played_since">seit %1$s</string>
     <string name="backup_play_counts">Wenn du die Wiedergabezahlen deines Servers aufbewahrst, enthält die Datei auch die erste Kopie jedes Jahres und die neueste.</string>
+    <string name="wanted_rescan_button">Bibliothek neu einlesen und Playlists ergänzen</string>
+    <string name="wanted_rescan_desc">Für die abgehakten Songs: Dein Server liest seine Dateien neu ein, danach laufen die Syncs, denen sie fehlen.</string>
+    <string name="wanted_rescan_working">%1$s liest seine Dateien neu ein. Das kann ein paar Minuten dauern.</string>
+    <string name="wanted_rescan_done">%1$s hat seine Dateien neu eingelesen.</string>
+    <string name="wanted_rescan_slow">%1$s liest noch. Songs, die noch nicht eingelesen sind, kommen mit dem nächsten Sync.</string>
+    <string name="wanted_rescan_admin">%1$s erlaubt das nur seinem Administrator: Starte den Scan dort. Die Syncs laufen mit dem, was jetzt da ist.</string>
+    <string name="wanted_rescan_failed">%1$s konnte nicht gebeten werden, seine Dateien neu einzulesen: %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="one">%1$d Sync gestartet.</item>
+        <item quantity="other">%1$d Syncs gestartet.</item>
+    </plurals>
+    <string name="backup_keep_title">Wie lange die Kopien in diesem Ordner bleiben</string>
+    <string name="backup_keep_ever">Für immer</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
+    <string name="backup_keep_desc">Ältere Kopien werden nach jedem Backup aus diesem Ordner gelöscht: nur Dateien, die Trackhop dort geschrieben hat, nie die neueste Kopie einer Playlist oder der Einrichtung, und sonst nichts im Ordner.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">%d alte Kopie aus dem Ordner gelöscht.</item>
+        <item quantity="other">%d alte Kopien aus dem Ordner gelöscht.</item>
+    </plurals>
+    <string name="diary_file_button">Konzerte aus einer CSV-Datei hinzufügen</string>
+    <string name="diary_file_hint">Auch deine eigene Liste geht, ohne setlist.fm-Konto: ein Konzert pro Zeile, mit einer Spalte für das Datum und einer für den Künstler; Ort, Stadt, Land und Tour, falls vorhanden.</string>
+    <string name="diary_file_done">Konzerte hinzugefügt: %1$d. Schon im Tagebuch: %2$d. Übersprungene Zeilen ohne Datum oder Künstler: %3$d.</string>
+    <string name="diary_file_columns">Diese Datei hat keine Spalte für das Datum oder keine für den Künstler. Die erste Zeile muss die Spalten benennen, zum Beispiel: date, artist, venue, city.</string>
+    <string name="diary_file_remove">Konzerte aus Dateien entfernen</string>
+    <string name="mb_add">Zu MusicBrainz hinzufügen</string>
+    <string name="mb_add_hint">%1$s nimmt nur Songs, die MusicBrainz kennt. Fehlt dieser dort wirklich, kann ihn jeder mit einem kostenlosen Konto hinzufügen: Die Seite öffnet sich mit Titel, Künstler und Länge.</string>
+    <string name="lifetime_how_apple">Apple Music · Informationen zu Apple-Mediendiensten</string>
 </resources>

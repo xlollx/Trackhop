@@ -380,6 +380,7 @@ internal fun ToFixTab(items: List<ToFix.Item>, snackbar: SnackbarHostState, onOp
                         TextButton(onClick = { searching = null }) { Text(stringResource(R.string.cancel)) }
                     },
                 )
+                if (job != null && dst != null && item.kind == ToFix.Kind.NOT_FOUND && com.xlollx.songport.sync.MusicBrainz.neededBy(job.target.provider)) AddToMusicBrainz(item.track, dstName)
             }
         }
     }

@@ -17,6 +17,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 /**
  * The guards that keep a sync from losing tracks: large Mirror removals held back until the user
@@ -130,5 +131,31 @@ class SafetyFlowTest : FlowTest() {
         assertEquals("job-a", b.linkedJobId)
         assertTrue("marked as the twin from now on", b.twin)
         assertEquals(2, store.data.jobs.size)
+    }
+
+    /** Nothing can be saved (a full phone): said on the Syncs tab, empty or not, and in Settings, until it can again. */
+    @Test
+    fun aPhoneThatCannotSaveIsSaidUntilItCan() {
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        // A folder where the state's next write goes: it fails, as on a full disk.
+        val blocker = File(store.dir, ".store.json.tmp").apply { deleteRecursively(); mkdirs(); File(this, "x").writeText("x") }
+        try {
+            store.updateSettings { it.copy(favoritesOnTop = !it.favoritesOnTop) }
+            store.flush()
+            waitText(s(R.string.store_unsaved_title))
+            store.upsertJob(SyncJob("job-u", "Chill copy", PlaylistRef("spotify", FakeWorld.SPOTIFY_CHILL, "Chill Evening"), PlaylistRef("deezer", "x", "X")))
+            waitText("Chill copy")
+            waitText(s(R.string.store_unsaved_title))
+            // Tried again while there is no room: still said.
+            click(s(R.string.net_try_again))
+            waitText(s(R.string.store_unsaved_title))
+            blocker.deleteRecursively()
+            click(s(R.string.net_try_again))
+            waitGone(s(R.string.store_unsaved_title))
+            assertNull(store.writeError)
+        } finally {
+            blocker.deleteRecursively()
+            store.flush()
+        }
     }
 }

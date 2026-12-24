@@ -166,12 +166,43 @@ $banner${if (edition.stage.isEmpty()) "" else """<p class="alpha-note">${if (edi
 <main${if (wide) " class=\"wide\"" else ""}>
 ${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ Back</a>""" } ?: ""}
 <h1>${heading ?: h(title)}</h1>
-$body
+${named(body)}
 </main>
 <footer>${supportMenu()}<br>
 ${h(edition.product)} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">Guide</a> · <a href="$GUIDES">Search the guides</a> · <a href="https://github.com/xlollx/Trackhop" title="Free software under the AGPL-3.0: this is its source code">Source code</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP) " · " + postButton("/quit", "Quit Trackhop", "link", confirm = "Stop Trackhop? Scheduled syncs run only while it is running.") else ""}</footer>
 ${linkWatch(refreshSeconds)}
 </body></html>"""
+
+    /**
+     * Every name written right before its field (`<label>Name</label><input …>`) tied to it: a screen reader says it
+     * on the field, and a tap on the name goes there. A name that already says its field (for=) stays as it is.
+     */
+    internal fun named(body: String): String {
+        var at = body.indexOf(NAME)
+        if (at < 0) return body
+        val out = StringBuilder(body.length + 1024)
+        var written = 0
+        var n = 0
+        while (at >= 0) {
+            val end = body.indexOf(NAME_END, at)
+            if (end < 0) break
+            var tag = end + NAME_END.length
+            while (tag < body.length && body[tag].isWhitespace()) tag++
+            val field = FIELDS.firstOrNull { body.startsWith(it, tag) }
+            if (field != null) {
+                val id = Regex("""\sid="([^"]+)"""").find(body.substring(tag, body.indexOf('>', tag).takeIf { it > 0 } ?: body.length))?.groupValues?.get(1)
+                val name = id ?: "field-${++n}"
+                out.append(body, written, at).append("<label for=\"").append(name).append("\">").append(body, at + NAME.length, tag + field.length)
+                if (id == null) out.append("id=\"").append(name).append("\" ")
+                written = tag + field.length
+            }
+            at = body.indexOf(NAME, maxOf(written, end))
+        }
+        return out.append(body, written, body.length).toString()
+    }
+    private const val NAME = "<label>"
+    private const val NAME_END = "</label>"
+    private val FIELDS = listOf("<input ", "<select ", "<textarea ")
 
     /**
      * The page keeps an eye on the server it came from: when the browser can no longer reach it (the

@@ -149,7 +149,7 @@
     <string name="always_available">Zawsze dostępne</string>
 
     <string name="provider_note_spotify">Wymaga konta Spotify. Playlisty i Polubione utwory.</string>
-    <string name="provider_note_ytm">Playlisty i polubienia YouTube Music przez własny interfejs odtwarzacza internetowego, wbudowany w tę wersję: zaloguj się kontem Google, bez projektu Google Cloud i bez limitów. To nie jest oficjalne API Google: przeczytaj informację wyświetlaną przed logowaniem.</string>
+    <string name="provider_note_ytm">Playlisty i polubienia YouTube Music przez własny interfejs odtwarzacza internetowego, wbudowany w tę wersję: zaloguj się kontem Google, bez projektu Google Cloud i bez limitów. To nie jest oficjalne API Google: przeczytaj informację wyświetlaną przed logowaniem. Jego playlisty widać też w aplikacji YouTube: to te same playlisty.</string>
     <string name="ytm_not_installed_hint">Zainstaluj aplikację towarzyszącą „Trackhop Bridge” z GitHub, wróć tutaj i naciśnij Połącz. Wolisz oficjalną ścieżkę? Użyj karty „YouTube Music (Google API)” poniżej.</string>
     <string name="ytm_not_installed">Trackhop Bridge nie jest zainstalowany.</string>
     <string name="ytm_install">Pobierz Bridge</string>
@@ -2891,7 +2891,7 @@
     <string name="shared_link_hint">Wklej otrzymany link albo otwórz go z wiadomości.</string>
     <string name="shared_code_label">Kod grupy</string>
     <string name="jiosaavn_label">JioSaavn (publiczne linki, nieoficjalnie)</string>
-    <string name="provider_note_jiosaavn">Publiczne playlisty, albumy i utwory JioSaavn, tylko do odczytu i bez logowania: wklej link (jiosaavn.com/featured/…, /album/…, /song/…) jako źródło synchronizacji. To nie jest oficjalny interfejs: może przestać działać, gdy strona się zmieni.</string>
+    <string name="provider_note_jiosaavn">Publiczne playlisty, albumy i utwory JioSaavn, tylko do odczytu i bez logowania: wklej link (jiosaavn.com/featured/…, /album/…, /song/…) jako źródło synchronizacji. To nie jest oficjalny interfejs i narusza warunki JioSaavn: może przestać działać, gdy strona się zmieni.</string>
     <string name="jiosaavn_not_public">Ten link JioSaavn jest prywatny lub nie istnieje: działają tylko publiczne linki</string>
     <string name="jiosaavn_changed">JioSaavn zmienił stronę; Trackhop wymaga aktualizacji</string>
     <string name="gaana_label">Gaana (publiczne linki, nieoficjalnie)</string>
@@ -4832,6 +4832,7 @@
     <string name="web_updater_url_bad">To nie jest adres, którego Trackhop może użyć: wpisz go w postaci http://trackhop-updater:8080.</string>
     <string name="web_updater_url_userinfo">Nie wpisuj tokenu w adresie: ma własne pole.</string>
     <string name="web_updater_token_missing">Wpisz token, z którym uruchomiono updater.</string>
+    <string name="web_updater_token_again">Zapisany token trafia tylko pod adres, dla którego został podany: wpisz go ponownie razem z nowym.</string>
     <string name="web_updater_token_long">Ten token jest za długi.</string>
     <string name="web_updater_token_bad">Token zawiera tylko litery, cyfry i symbole, bez spacji.</string>
     <string name="web_updater_saved">Zapisano updater.</string>
@@ -5517,6 +5518,24 @@
     <string name="backup_file_newer">Ten plik pochodzi z nowszego Trackhop. Najpierw zaktualizuj ten, a potem przywróć plik.</string>
     <string name="backup_file_too_large">Ten plik jest za duży dla pamięci tego telefonu. Najwięcej miejsca zajmują playlisty Plik: tam, gdzie go zapisano, usuń niepotrzebne kopie i zapisz go ponownie.</string>
     <string name="restore_missing_unknown">nieznana usługa</string>
+    <string name="apple_signin_refused">%1$s: Apple odrzucił logowanie (403: %2$s). Mogło wygasnąć albo zostać cofnięte: zaloguj się ponownie w Kontach. Jeśli Apple znów odmówi, sprawdź, czy to konto Apple ma aktywną subskrypcję Apple Music: biblioteka jej wymaga.</string>
+    <string name="store_unsaved_title">Twoje zmiany nie są zapisywane</string>
+    <string name="store_unsaved_text">Trackhop nie mógł zapisać danych na tym telefonie: prawdopodobnie brakuje miejsca. To, co teraz zmienisz, i to, co właśnie zrobiły synchronizacje, przepadnie po zamknięciu aplikacji. Zwolnij trochę miejsca, a Trackhop zapisze wszystko sam.</string>
+    <string name="store_unsaved_free">Zwolnij miejsce</string>
+    <string name="card_compat_from">Artyści obecni na obu playlistach, z „%1$s”.</string>
+    <string name="note_likes_not_songs">Polubione filmy pominięte, bo nie są piosenkami: %1$d.</string>
+    <string name="settings_unopened">Nie otwierasz Trackhopa od miesięcy?</string>
+    <string name="settings_unopened_summary">Android wstrzymuje wtedy aplikację, a zaplanowane synchronizacje się zatrzymują. Na stronie, która się otworzy, wyłącz wstrzymywanie nieużywanych aplikacji.</string>
+    <string name="settings_unopened_desc">Android wstrzymuje aplikację, której nikt nie otwiera przez kilka miesięcy, a razem z nią zatrzymują się zaplanowane synchronizacje. Otwieraj Trackhopa od czasu do czasu albo wyłącz wstrzymywanie w Ustawienia › Nie otwierasz Trackhopa od miesięcy?</string>
+    <string name="unopened_title">Otwórz Trackhopa, aby synchronizacje działały dalej</string>
+    <string name="unopened_text">Nie otwierasz go od dwóch miesięcy. Android wstrzymuje aplikacje, których nikt nie otwiera, więc zaplanowane synchronizacje by się zatrzymały. Wystarczy jedno dotknięcie tutaj.</string>
+    <string name="editor_cover_by_hand">Trackhop nie może ustawić obrazu playlisty na %1$s. Zapisz go tutaj i dodaj tam samodzielnie, jeśli %1$s na to pozwala.</string>
+    <string name="editor_cover_save">Zapisz obraz</string>
+    <string name="editor_cover_none">Ta playlista nie ma obrazu, który można zapisać.</string>
+    <string name="used_from">Kopiuje z tej playlisty</string>
+    <string name="used_into">Zapisuje do tej playlisty</string>
+    <string name="used_both">Kopiuje z niej i do niej zapisuje</string>
+    <string name="onboarding_other_phone">Przechodzisz z innego telefonu? Przenieś swoją konfigurację</string>
     <string name="error_list_not_whole">%1$s nie podał całej listy utworów playlisty. Została bez zmian, żeby nie zgubić żadnego utworu.</string>
     <string name="note_multi_hidden">Nie usunięto: %1$d. %2$s podaje %3$d z %4$d utworów, które liczy, więc mogą to być utwory przez niego ukryte, a nie usunięte przez Ciebie. Zostają na Twoich pozostałych playlistach. Jeśli jednak to Twoja zmiana, otwórz podgląd i potwierdź.</string>
     <string name="note_multi_hidden_gone">Nie usunięto: %1$d. Te utwory były już wcześniej ukryte w %2$s, a teraz nie ma ich na tamtej playliście. Zostają na Twoich pozostałych playlistach. Aby usunąć je także stamtąd, otwórz podgląd i potwierdź.</string>
@@ -5546,4 +5565,40 @@
     <string name="play_history_deleted">Kopie usunięte</string>
     <string name="play_history_played_since">od: %1$s</string>
     <string name="backup_play_counts">Jeśli przechowujesz liczby odtworzeń ze swojego serwera, plik zawiera też pierwszą kopię z każdego roku i najnowszą.</string>
+    <string name="wanted_rescan_button">Odczytaj bibliotekę ponownie i uzupełnij playlisty</string>
+    <string name="wanted_rescan_desc">Dla zaznaczonych utworów: serwer ponownie odczyta swoje pliki, a potem ruszą synchronizacje, którym ich brakuje.</string>
+    <string name="wanted_rescan_working">%1$s ponownie odczytuje swoje pliki. Może to potrwać kilka minut.</string>
+    <string name="wanted_rescan_done">%1$s: pliki odczytane ponownie.</string>
+    <string name="wanted_rescan_slow">%1$s nadal odczytuje pliki. Utwory, do których jeszcze nie dotarł, pojawią się przy następnej synchronizacji.</string>
+    <string name="wanted_rescan_admin">%1$s pozwala na to tylko administratorowi: uruchom skanowanie tam. Synchronizacje ruszą z tym, co jest teraz.</string>
+    <string name="wanted_rescan_failed">Nie udało się poprosić o ponowne odczytanie plików (%1$s): %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="one">Uruchomiono %1$d synchronizację.</item>
+        <item quantity="few">Uruchomiono %1$d synchronizacje.</item>
+        <item quantity="many">Uruchomiono %1$d synchronizacji.</item>
+        <item quantity="other">Uruchomiono %1$d synchronizacji.</item>
+    </plurals>
+    <string name="backup_keep_title">Jak długo trzymać kopie w tym folderze</string>
+    <string name="backup_keep_ever">Zawsze</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d dzień</item>
+        <item quantity="few">%d dni</item>
+        <item quantity="many">%d dni</item>
+        <item quantity="other">%d dnia</item>
+    </plurals>
+    <string name="backup_keep_desc">Starsze kopie są usuwane z tego folderu po każdej kopii zapasowej: tylko pliki zapisane tam przez Trackhop, nigdy najnowsza kopia playlisty ani konfiguracji i nic innego w folderze.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">Usunięto z folderu %d starą kopię.</item>
+        <item quantity="few">Usunięto z folderu %d stare kopie.</item>
+        <item quantity="many">Usunięto z folderu %d starych kopii.</item>
+        <item quantity="other">Usunięto z folderu %d starej kopii.</item>
+    </plurals>
+    <string name="diary_file_button">Dodaj koncerty z pliku CSV</string>
+    <string name="diary_file_hint">Możesz też użyć własnej listy, bez konta setlist.fm: jeden koncert w wierszu, z kolumną daty i kolumną wykonawcy; miejsce, miasto, kraj i trasa, jeśli je masz.</string>
+    <string name="diary_file_done">Dodane koncerty: %1$d. Już w dzienniku: %2$d. Pominięte wiersze bez daty lub wykonawcy: %3$d.</string>
+    <string name="diary_file_columns">Ten plik nie ma kolumny z datą lub z wykonawcą. Pierwszy wiersz musi zawierać nazwy kolumn, na przykład: date, artist, venue, city.</string>
+    <string name="diary_file_remove">Usuń koncerty dodane z plików</string>
+    <string name="mb_add">Dodaj do MusicBrainz</string>
+    <string name="mb_add_hint">%1$s przyjmuje tylko utwory znane MusicBrainz. Jeśli tego naprawdę tam nie ma, może go dodać każdy z darmowym kontem: strona otworzy się z wpisanym tytułem, wykonawcą i długością.</string>
+    <string name="lifetime_how_apple">Apple Music · Informacje o usługach multimedialnych Apple</string>
 </resources>

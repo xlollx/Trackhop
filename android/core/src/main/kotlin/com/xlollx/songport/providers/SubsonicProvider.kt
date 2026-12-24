@@ -466,6 +466,18 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
     override suspend fun lastScan(ctx: Env): Long? =
         scanTime(call(ctx, "getScanStatus", emptyList())["scanStatus"]["lastScan"].str)
 
+    override val canStartScan: Boolean get() = true
+
+    /** `startScan` (Subsonic 1.15): error 50, "not authorized", is an account that is no administrator. */
+    override suspend fun startScan(ctx: Env): Boolean = try {
+        call(ctx, "startScan", emptyList())
+        true
+    } catch (e: ProviderException) {
+        if (e.code == ERROR_NOT_AUTHORIZED) false else throw e
+    }
+
+    override suspend fun scanRunning(ctx: Env): Boolean? = call(ctx, "getScanStatus", emptyList())["scanStatus"]["scanning"].bool
+
     /** "2025-11-26T20:15:03.123456789Z" or with an offset, as epoch ms; null when missing or unreadable. */
     internal fun scanTime(s: String?): Long? {
         if (s.isNullOrBlank()) return null
@@ -864,6 +876,7 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         private const val ERROR_WRONG_CREDENTIALS = 40
         /** Subsonic error 70: the requested data was not found (a song id the server no longer has). */
         internal const val ERROR_NOT_FOUND = 70
+        private const val ERROR_NOT_AUTHORIZED = 50
         /** The songs `createPlaylist` takes at once when a playlist is written anew; the rest are added after. */
         private const val REPLACE_FIRST = 100
         internal const val NAVIDROME = "navidrome"

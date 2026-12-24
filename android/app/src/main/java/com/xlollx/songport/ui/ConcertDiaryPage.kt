@@ -1,6 +1,8 @@
 package com.xlollx.songport.ui
 
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,14 +84,14 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
     val k = DiaryKept.work
     val scope = rememberCoroutineScope()
     var user by rememberSaveable { mutableStateOf(ConcertDiary.user(env).orEmpty()) }
-    var editing by rememberSaveable { mutableStateOf(ConcertDiary.user(env) == null) }
+    var editing by rememberSaveable { mutableStateOf(ConcertDiary.user(env) == null && ConcertDiary.imported(env).isEmpty()) }
     var keyOpen by rememberSaveable { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf(false) }
     if (keyOpen) SetlistFmKeyDialog { keyOpen = false }
     val hasKey = remember(keyOpen) { Setlists.key(env) != null }
 
     fun read(refresh: Boolean) {
-        k.start(ConcertDiary.user(env)) { progress ->
+        k.start(ConcertDiary.user(env).orEmpty()) { progress ->
             try { ConcertDiary.read(env, refresh, progress) } catch (e: CancellationException) { throw e } catch (e: Exception) { throw Exception(discoverError(ctx, e)) }
         }
     }
@@ -97,7 +99,22 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
     LaunchedEffect(Unit) {
         if (editing || k.running) return@LaunchedEffect
         if (k.result == null) ConcertDiary.kept(env)?.let { k.show(it.user, it) }
-        if (hasKey) read(false)
+        if (hasKey && ConcertDiary.user(env) != null) read(false)
+    }
+    // The user's own list, from a file: with setlist.fm's concerts or alone.
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            try {
+                val done = withContext(Dispatchers.IO) { ConcertDiary.importCsv(env, ctx.contentResolver.openInputStream(uri)?.use { com.xlollx.songport.sync.PlaylistFiles.decode(it.readBytes()) }.orEmpty()) }
+                ConcertDiary.kept(env)?.let { k.show(it.user, it); editing = false }
+                snackbar.showSnackbar(ctx.getString(R.string.diary_file_done, done.added, done.known, done.skipped))
+            } catch (e: CancellationException) { throw e } catch (e: com.xlollx.songport.sync.ConcertCsv.NoColumns) {
+                snackbar.showSnackbar(ctx.getString(R.string.diary_file_columns))
+            } catch (e: Exception) { snackbar.showSnackbar(e.userMessage(ctx)) }
+        }
+    }
+    val fileButton: @Composable () -> Unit = {
+        TextButton(onClick = { pickFile.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")) }, modifier = Modifier.testTag("diary_file")) { Text(stringResource(R.string.diary_file_button)) }
     }
 
     Text(stringResource(R.string.diary_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -113,12 +130,15 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
         ToolPrimaryButton(stringResource(R.string.diary_connect), enabled = user.isNotBlank() && hasKey, onClick = {
             ConcertDiary.saveUser(env, user); k.clear(); editing = false; read(true)
         })
+        HorizontalDivider()
+        ToolNote(stringResource(R.string.diary_file_hint))
+        fileButton()
         return
     }
     if (k.running) ToolLoading(stringResource(R.string.diary_reading), progress = k.progress?.takeIf { it.second > 1 }?.let { it.first.toFloat() / it.second })
     k.error?.let { e -> ToolError(e.ifBlank { stringResource(R.string.error_generic) }) { k.error = null; read(true) } }
 
-    val diary = k.result?.takeIf { k.key == ConcertDiary.user(env) }
+    val diary = k.result?.takeIf { k.key == ConcertDiary.user(env).orEmpty() }
     if (diary != null) {
         val list = diary.concerts
         if (list.isEmpty()) ToolEmpty(stringResource(R.string.diary_empty))
@@ -156,9 +176,16 @@ internal fun ConcertDiaryTab(snackbar: SnackbarHostState, onNewSync: (SyncJob.()
             )
         }
     }
-    if (!k.running) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        TextButton(onClick = { read(true) }) { Text(stringResource(R.string.diary_refresh)) }
-        TextButton(onClick = { editing = true }) { Text(stringResource(R.string.diary_change_user)) }
+    if (!k.running) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        val hasUser = ConcertDiary.user(env) != null
+        if (hasUser) TextButton(onClick = { read(true) }) { Text(stringResource(R.string.diary_refresh)) }
+        TextButton(onClick = { editing = true }) { Text(stringResource(if (hasUser) R.string.diary_change_user else R.string.diary_user_field)) }
+        fileButton()
+        if (remember(diary) { ConcertDiary.imported(env).isNotEmpty() }) TextButton(onClick = {
+            ConcertDiary.forgetImported(env)
+            val left = ConcertDiary.kept(env)
+            if (left == null) { k.clear(); editing = !hasUser } else k.show(left.user, left)
+        }) { Text(stringResource(R.string.diary_file_remove)) }
     }
     if (sheet && diary != null) DiaryPlaylistSheet(diary, onDismiss = { sheet = false }) { id, name, schedule ->
         sheet = false

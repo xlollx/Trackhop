@@ -36,6 +36,26 @@ class PlaylistTwinsTest {
         assertEquals(listOf("Song 500"), PlaylistTwins.missing(summer.tracks, summer2.tracks).map { it.title })
     }
 
+    /** "Used by 2 syncs" on a service's playlists: each card of the Syncs list once, with the way its songs go. */
+    @Test fun theSyncsOfAPlaylistAreTheCardsOfTheList() {
+        fun end(p: String, id: String) = com.xlollx.songport.model.PlaylistRef(p, id, id)
+        fun job(id: String, name: String, from: com.xlollx.songport.model.PlaylistRef, to: com.xlollx.songport.model.PlaylistRef) = com.xlollx.songport.model.SyncJob(id = id, name = name, source = from, target = to)
+        val d = com.xlollx.songport.data.StoreData(jobs = listOf(
+            job("a", "Copy", end("spotify", "p1"), end("deezer", "x")),
+            // A two-way pair: one card, by the name of its first half.
+            job("b", "Both", end("tidal", "y"), end("spotify", "p1")).copy(linkedJobId = "b2"),
+            job("b2", "Both ↔", end("spotify", "p1"), end("tidal", "y")).copy(linkedJobId = "b", twin = true),
+            // Another playlist with the same id on another service, and a copy made once.
+            job("c", "Elsewhere", end("deezer", "p1"), end("tidal", "z")),
+            job("e", "Once", end("spotify", "p1"), end("tidal", "w")).copy(oneOff = true),
+        ))
+        assertEquals(
+            listOf(PlaylistTwins.Use("a", "Copy", reads = true, writes = false), PlaylistTwins.Use("b", "Both", reads = true, writes = true)),
+            PlaylistTwins.usesOf(d, "spotify", "p1"),
+        )
+        assertEquals(emptyList<PlaylistTwins.Use>(), PlaylistTwins.usesOf(d, "spotify", "p2"))
+    }
+
     @Test fun theOneASyncUsesIsKeptElseTheOneChangedLast() {
         val older = copy("a", "Mix", songs(0 until 10))
         val newer = copy("b", "Mix", songs(0 until 12))

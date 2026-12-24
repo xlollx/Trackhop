@@ -10,13 +10,15 @@ import com.xlollx.songport.net.json
 import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.platform.Env
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 
 /**
  * The concert diary (Discover › Concerts › "I was there"): the concerts the user marked as attended
  * on setlist.fm, with what was played, from the official API (`GET /user/{userId}/attended`, 20 a
  * page) with the same key, pace and daily count as [Setlists]. Read when the user opens the page or
  * a sync of one of its playlists runs ([com.xlollx.songport.providers.DiscoverSource]), and kept
- * [TTL_MS]: a diary of 200 concerts costs 10 of the day's 1440 calls.
+ * [TTL_MS]: a diary of 200 concerts costs 10 of the day's 1440 calls. The user's own list from a
+ * CSV file ([importCsv]) goes with them, or stands alone with no setlist.fm user at all.
  */
 object ConcertDiary {
     const val TTL_MS = 12L * 3_600_000
@@ -42,8 +44,47 @@ object ConcertDiary {
         kv["user"] = u
     }
 
-    /** The diary last read, whatever its age; null when none was. */
-    fun kept(env: Env): Diary? = env.keyValues(KV)["diary"]?.takeIf { it.isNotEmpty() }?.let { runCatching { json.decodeFromString(Diary.serializer(), it) }.getOrNull() }
+    /** The diary as it is now, nothing asked: the one last read, whatever its age, with the concerts of the user's file; null with neither. */
+    fun kept(env: Env): Diary? {
+        val own = imported(env)
+        val read = keptRead(env)
+        return if (read == null && own.isEmpty()) null else with(read ?: Diary(user(env).orEmpty(), emptyList(), 0), own)
+    }
+
+    /** The concerts that came from the user's file. */
+    fun imported(env: Env): List<Setlists.Setlist> = env.keyValues(KV)["imported"]?.takeIf { it.isNotEmpty() }
+        ?.let { runCatching { json.decodeFromString(ListSerializer(Setlists.Setlist.serializer()), it) }.getOrNull() }.orEmpty()
+
+    /** How an import went: [added] concerts new here, [known] that were already in the diary, [skipped] rows without a date or an artist. */
+    data class Imported(val added: Int, val known: Int, val skipped: Int)
+
+    /** Adds the concerts of a CSV file to the diary ([ConcertCsv]; throws [ConcertCsv.NoColumns]). The same file again adds nothing. */
+    fun importCsv(env: Env, text: String): Imported {
+        val file = ConcertCsv.read(text)
+        val before = kept(env)?.concerts.orEmpty().mapTo(HashSet()) { night(it) }
+        val new = file.concerts.filter { before.add(night(it)) }
+        if (new.isNotEmpty()) saveImported(env, imported(env) + new)
+        return Imported(new.size, file.concerts.size - new.size, file.skipped)
+    }
+
+    /** Takes away the concerts that came from files; setlist.fm's stay. */
+    fun forgetImported(env: Env) = saveImported(env, emptyList())
+
+    private fun saveImported(env: Env, list: List<Setlists.Setlist>) {
+        env.keyValues(KV)["imported"] = if (list.isEmpty()) "" else json.encodeToString(ListSerializer(Setlists.Setlist.serializer()), list)
+    }
+
+    /** One artist on one day is one concert, wherever it was read. */
+    private fun night(s: Setlists.Setlist) = s.date + "|" + norm(s.artist)
+
+    /** [d] with the user's own: setlist.fm's copy of a concert, which has the songs, stands for the file's. */
+    private fun with(d: Diary, own: List<Setlists.Setlist>): Diary {
+        if (own.isEmpty()) return d
+        val there = d.concerts.mapTo(HashSet()) { night(it) }
+        return d.copy(concerts = (d.concerts + own.filter { night(it) !in there }).sortedByDescending { it.date })
+    }
+
+    private fun keptRead(env: Env): Diary? = env.keyValues(KV)["diary"]?.takeIf { it.isNotEmpty() }?.let { runCatching { json.decodeFromString(Diary.serializer(), it) }.getOrNull() }
         ?.takeIf { it.user == user(env) }
 
     class NoUser : Exception("setlist.fm: no user name")
@@ -54,10 +95,12 @@ object ConcertDiary {
      * or a [ProviderException] when setlist.fm does not know the user or did not answer.
      */
     suspend fun read(env: Env, refresh: Boolean = false, progress: (Int, Int) -> Unit = { _, _ -> }): Diary {
-        val user = user(env) ?: throw NoUser()
+        val own = imported(env)
+        // Only the user's own file: nobody to ask.
+        val user = user(env) ?: if (own.isEmpty()) throw NoUser() else return Diary("", own.sortedByDescending { it.date }, Setlists.now())
         val key = Setlists.key(env) ?: throw SetlistImport.NoKey()
-        val old = kept(env)
-        if (!refresh && old != null && Setlists.now() - old.at < TTL_MS) return old
+        val old = keptRead(env)
+        if (!refresh && old != null && Setlists.now() - old.at < TTL_MS) return with(old, own)
         val all = ArrayList<Setlists.Setlist>()
         var page = 1
         var pages = 1
@@ -77,7 +120,7 @@ object ConcertDiary {
         }
         val diary = Diary(user, all.distinctBy { it.id }.sortedByDescending { it.date }, Setlists.now())
         keep(env, diary)
-        return diary
+        return with(diary, own)
     }
 
     /** Keeps [diary] as the one last read. */

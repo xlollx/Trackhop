@@ -396,6 +396,9 @@ interface MusicProvider {
      */
     val listsUntitledEntries: Boolean get() = false
     suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>)
+    /** How many entries of [playlistId], as last read by [tracks], are not songs and were left out; 0 where the service keeps no such things among them. */
+    fun notSongs(ctx: Env, playlistId: String): Int = 0
+
     /**
      * True where [removeTracks] takes out the one entry a track names by its [Track.itemId] and
      * leaves the other copies of the same track in place (YouTube, TIDAL, Plex, Subsonic). Where a
@@ -596,6 +599,15 @@ interface MusicProvider {
      * searched again (#103). May throw: the engine then keeps its misses as they are.
      */
     suspend fun lastScan(ctx: Env): Long? = null
+
+    /** A personal server that can be asked to read its files again ([startScan]); the songs just put there are listed after it. */
+    val canStartScan: Boolean get() = false
+
+    /** Asks the server to read its files again; false when it takes this from an administrator only. */
+    suspend fun startScan(ctx: Env): Boolean = false
+
+    /** Whether the server is reading its files now; null where it cannot tell. */
+    suspend fun scanRunning(ctx: Env): Boolean? = null
 
     /**
      * Writes [playlistId] anew with [tracks] alone, in their order: entries that lead to no song any

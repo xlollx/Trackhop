@@ -86,10 +86,11 @@ object Cli {
             "On from the start: a long copy to YouTube goes on every day, a few minutes after the limit renews, until it is done."),
         Cmd("delete", "Syncs", listOf("delete <sync>"), "delete a sync (its playlists stay as they are)", "Give its whole name, or its id: a piece of a name deletes nothing and says what to type (--yes: delete the one it finds)."),
         Cmd("move", "Syncs", listOf("move <sync> <position|up|down|top|bottom>"), "move a sync in the list (the order of Run all and of the widgets)"),
-        Cmd("stop", "Syncs", listOf("stop <sync> | pause <sync> | resume <sync>", "stop --all"), "stop, pause or resume a running sync",
-            "stop --all stops every sync: the ones at work, and the ones that wait for their place, which do not start."),
-        Cmd("pause", "Syncs", listOf("pause <sync>"), "pause a running sync"),
-        Cmd("resume", "Syncs", listOf("resume <sync>"), "resume a paused sync"),
+        Cmd("stop", "Syncs", listOf("stop <sync> | pause <sync> | resume <sync>", "stop | pause | resume --all"), "stop, pause or resume a running sync",
+            "stop --all stops every sync: the ones at work, and the ones that wait for their place, which do not start.\n" +
+                "pause --all holds them where they are, resume --all lets them go on. A sync its schedule starts later is not held."),
+        Cmd("pause", "Syncs", listOf("pause <sync>", "pause --all"), "pause a running sync"),
+        Cmd("resume", "Syncs", listOf("resume <sync>", "resume --all"), "resume a paused sync"),
         Cmd("preview", "Syncs", listOf("preview <sync>"), "what a run would do now, changing nothing"),
         Cmd("crowded", "Syncs", listOf("crowded"), "whether many syncs reach one service at about the same time",
             "A service can take many syncs at once for unusual traffic and turn some away. trackhop spread gives them new times."),
@@ -145,6 +146,7 @@ object Cli {
             "wanted [--format json|csv|simple|m3u|text|lidarr] [--albums] [--all] [--sync S] [--service S] [--since 7d]",
             "wanted --everywhere [--missing-on SERVICE] [--format F] [--save-as NAME]",
             "wanted lidarr-send [--dry-run] [--research] [--sync S]",
+            "wanted rescan [--wait]",
         ),
             "the tracks of your playlists missing on your own server (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy), each once",
             "What your syncs to your own server could not find, without doubles. --format prints the list as a file (to save with > file);\n" +
@@ -156,8 +158,9 @@ object Cli {
                 "Tools > Missing on my server > Send to Lidarr, or with \"settings set lidarrUrl ...\" and lidarrApiKey) to look for the single or album that\n" +
                 "holds each missing song, and nothing else: --dry-run only lists what would be sent (nothing changes, Lidarr is not called), --research\n" +
                 "searches again the albums already monitored and the songs sent before, --sync narrows it to one sync.\n" +
-                "A run asks MusicBrainz for about 45 seconds at most: what is left says so, and the same command again goes on.",
-            subs = listOf("lidarr-send")),
+                "A run asks MusicBrainz for about 45 seconds at most: what is left says so, and the same command again goes on.\n" +
+                "rescan is for the songs you ticked as got on the page: your server reads its files again, then the syncs that missed them run.",
+            subs = listOf("lidarr-send", "rescan")),
         Cmd("export", "Services and playlists", listOf("export <service> <playlist> [<file>] [--format csv|m3u|xspf|jspf|wpl|zpl|txt|json|opml]"), "a playlist as a file (to stdout without <file>)"),
         Cmd("files", "Files and backups", listOf(
             "files",
@@ -191,7 +194,7 @@ object Cli {
             listOf("kinds", "add", "edit", "on", "off", "rm", "test")),
         Cmd("webhook", "Notifications", listOf("webhook", "webhook set <url> [--secret S] [--events sync.started,sync.finished,sync.failed,backup.finished,wanted.added,multi.finished]", "webhook off"),
             "the address Trackhop POSTs its events to", subs = listOf("set", "off")),
-        Cmd("settings", "Other", listOf("settings", "settings set <key> <value>"), "the settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, gamesFolder, updatesCheck, lidarrUrl, lidarrApiKey (never shown again: lidarrApiKeySet tells whether it is saved), lidarrQualityProfile, lidarrMetadataProfile, lidarrRootFolder, lidarrAutoSend", subs = listOf("set")),
+        Cmd("settings", "Other", listOf("settings", "settings set <key> <value>"), "the settings: theme, backupSchedule, backupFolder, backupKeepDays (the copies there older than this many days are deleted; 0, the default, keeps them all), wantedFolder, wantedFolderFormats, wantedFolderPerSync, gamesFolder, updatesCheck, lidarrUrl, lidarrApiKey (never shown again: lidarrApiKeySet tells whether it is saved), lidarrQualityProfile, lidarrMetadataProfile, lidarrRootFolder, lidarrAutoSend", subs = listOf("set")),
         Cmd("stats", "Other", listOf("stats"), "your numbers: tracks moved, time saved, busiest route, top artists"),
         Cmd("statistics", "Other", listOf("statistics [--days N] [--sync S]", "statistics runs [<sync>] [--since 7d] [--limit N] [--offset N]"),
             "your syncs over time: runs that ended well or failed, tracks added and removed, not found, the last backup",
@@ -257,7 +260,7 @@ object Cli {
     }
 
     private fun helpFor(name: String): String? {
-        val c = COMMANDS.firstOrNull { it.name == (CliV2.aliases[name] ?: name) } ?: return null
+        val c = COMMANDS.firstOrNull { it.name == name } ?: return null
         return buildString {
             c.usage.forEach { append("trackhop ").append(it).append('\n') }
             append('\n').append(c.summary.replaceFirstChar { it.uppercase() }).append(".\n")

@@ -94,6 +94,8 @@ class SpotifyContractTest : ContractTest() {
         val r = next()
         assertCall(r, "GET", api, "/v1/playlists/PL/items")
         assertEquals("100", r.query("limit"))
+        // The day each song was added and by whom: asked for, or Spotify leaves them out.
+        assertTrue(r.query("fields")!!.contains("items(added_at,added_by(id),item("))
         assertTrue(r.query("fields")!!.contains("item(id,name,uri"))
         assertEquals("100", next().query("offset"))
         noMoreRequests()

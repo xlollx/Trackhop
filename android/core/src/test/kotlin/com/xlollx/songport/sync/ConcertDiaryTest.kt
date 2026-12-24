@@ -127,4 +127,44 @@ class ConcertDiaryTest {
         answer = { 500 to "" }
         assertTrue(runCatching { DiscoverSource.tracks(env, DiscoverSource.HEARD) }.isFailure)
     }
+
+    @Test fun `a list of concerts from a file joins the diary, once each`() = runBlocking {
+        val read = ConcertDiary.read(env).concerts
+        val known = read.first()
+        val (y, m, d) = known.date.split("-")
+        val file = "Date;Band;Venue;City;Country\r\n$d/$m/$y;${known.artist.uppercase()};Somewhere;;\r\n14/02/1999;First Band;Old Hall;Turin;it\r\n;Nobody;;;\r\nsoon;Later Band;;;\r\n14/02/1999;First Band;Old Hall;Turin;it\r\n"
+        assertEquals(ConcertDiary.Imported(added = 1, known = 1, skipped = 2), ConcertDiary.importCsv(env, file))
+        val all = ConcertDiary.kept(env)!!.concerts
+        assertEquals(read.map { it.id } + all.last().id, all.map { it.id })
+        // setlist.fm's copy of the concert both have, with its songs.
+        assertEquals(known, all.first())
+        assertEquals(Setlists.Setlist(all.last().id, "First Band", "1999-02-14", "Old Hall", "Turin", "IT"), all.last())
+        assertEquals("the same file again adds nothing", ConcertDiary.Imported(0, 2, 2), ConcertDiary.importCsv(env, file))
+        // Read again from setlist.fm: the file's stays.
+        assertEquals(all, ConcertDiary.read(env, refresh = true).concerts)
+        ConcertDiary.forgetImported(env)
+        assertEquals(read, ConcertDiary.kept(env)!!.concerts)
+    }
+
+    @Test fun `with a file alone the diary needs neither a user nor a key`() = runBlocking {
+        ConcertDiary.saveUser(env, "")
+        Setlists.saveKey(env, "")
+        ConcertDiary.importCsv(env, "\uFEFFartista,data,citt\u00e0\nUno,2001-05-06,Roma\nDue,2003-01-02 21:00,Milano\n")
+        assertEquals(listOf("Due", "Uno"), ConcertDiary.read(env).concerts.map { it.artist })
+        assertEquals("Milano", ConcertDiary.kept(env)!!.concerts.first().city)
+        assertTrue(hits.isEmpty())
+        // A concert of the file is never asked of setlist.fm.
+        val gone = runCatching { DiscoverSource.tracks(env, DiscoverSource.SHOW + ConcertCsv.ID + "0") }.exceptionOrNull()
+        assertTrue(gone is ProviderException)
+        assertTrue(hits.isEmpty())
+    }
+
+    @Test fun `the order of day and month is what the file's other dates say`() {
+        fun days(vararg d: String) = ConcertCsv.read("date,artist\n" + d.joinToString("") { "$it,A$it\n" }).concerts.map { it.date }
+        assertEquals(listOf("2020-03-04", "2020-12-25"), days("03/04/2020", "12/25/2020"))
+        assertEquals(listOf("2020-04-03", "2020-12-25"), days("03/04/2020", "25.12.2020"))
+        assertEquals("day first when none says", listOf("2020-04-03"), days("3-4-2020"))
+        assertEquals(emptyList<String>(), days("31/02/2020", "2020", "13/13/2020"))
+        assertTrue(runCatching { ConcertCsv.read("title,artist\nA,B\n") }.exceptionOrNull() is ConcertCsv.NoColumns)
+    }
 }

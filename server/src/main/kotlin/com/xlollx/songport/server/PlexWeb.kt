@@ -118,6 +118,11 @@ internal fun Web.plexPage(r: Web.Req, rest: List<String>) {
 /** The API: /plex/{account}/search|sounds-like|sonic-adventure|home-users, POST /plex/{account}/playlists/{id}/copy. */
 internal fun Web.apiPlex(ex: HttpExchange, method: String, rest: List<String>, query: Map<String, String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
     if (rest.firstOrNull() != "plex" || rest.size < 3) return false
+    // Signing in is for one not connected yet.
+    if (rest[2] == "signin" && rest.size <= 4 && method == "POST") {
+        val p = Providers.byId(rest[1]) as? PlexProvider ?: return true.also { error(404, "\"${rest[1]}\" is not a Plex account: plex, or plex@2 for a second one added on the page.") }
+        return true.also { apiPlexSignIn(ex, p, rest.getOrNull(3), json, error) }
+    }
     val plex = (Providers.byId(rest[1]) as? PlexProvider)?.takeIf { it.isConnected(env) }
         ?: return true.also { error(404, "No connected Plex account with that id: see GET /api/v1/services.") }
     fun tracks(list: List<Track>) = JsonArray(list.map { trackRef(it) })

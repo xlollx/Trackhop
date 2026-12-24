@@ -80,14 +80,14 @@ class SecurityReviewTest {
         assertTrue(header, header.contains("HttpOnly") && header.contains("SameSite=Lax"))
         val known = header.substringBefore(';')
         repeat(LoginLimit.FREE) { assertEquals(401, get("bot:guess$it").statusCode()) }
-        assertEquals("a browser never signed in waits with the address", 401, get("me:sekret").statusCode())
+        assertEquals("a browser never signed in waits with the address, and is told so", 429, get("me:sekret").statusCode())
         val again = get("me:sekret", known)
         assertEquals(200, again.statusCode())
         assertTrue(again.headers().allValues("Set-Cookie").none { it.startsWith(KnownBrowser.COOKIE + "=") })
-        assertEquals("a made-up cookie is none", 401, get("me:sekret", "${KnownBrowser.COOKIE}=00.11").statusCode())
+        assertEquals("a made-up cookie is none", 429, get("me:sekret", "${KnownBrowser.COOKIE}=00.11").statusCode())
         // The cookie's own guesses count for it alone.
         repeat(LoginLimit.FREE) { assertEquals(401, get("me:typo$it", known).statusCode()) }
-        assertEquals(401, get("me:sekret", known).statusCode())
+        assertEquals(429, get("me:sekret", known).statusCode())
     }
 
     /** Point 3: on Desktop, another user or program of the computer gets neither a new API token nor the sealed copy. */
