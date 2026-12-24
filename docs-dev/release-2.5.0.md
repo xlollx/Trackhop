@@ -1,9 +1,9 @@
 # Trackhop 2.5.0: the texts, ready to paste
 
 App 2.5.0 (versionCode 209), server 2.5.0, Bridge 1.15.7 (73). Checked again on 24 December, after the decision to
-release everything with 2.5.0, against the code of `int-250` (d85772580) and of the branches still to be merged.
-Already files on this branch: `play/whatsnew/209/` (Google Play and AppGallery) and `fastlane/metadata/android/*/changelogs/209.txt` (F-Droid, the site and the
-automatic Telegram post for the app). The rest is here, because other branches edit those files.
+release everything with 2.5.0, against the code of `int-250` (377d3c486) and of the branches still to be merged.
+Already files on this branch: `play/whatsnew/209/` (Google Play and AppGallery) and `fastlane/metadata/android/*/changelogs/209.txt`
+(F-Droid, the site and the automatic Telegram post for the app). The rest is here, because other branches edit those files.
 
 Plugins and *Report a problem* are off in 2.5.0: no text here names them. Keep it so.
 
@@ -17,12 +17,12 @@ Plugins and *Report a problem* are off in 2.5.0: no text here names them. Keep i
 | `mbids-setting` | "Exact recording via Deezer turned off" in the server's list, its line in the GitHub notes |
 
 In `int-250` already, so in the notes for good: `queue-250b`, `queue-250c`, `plex-220` (#220), `server-iphone`,
-`yandex-music`, `backup-complete`. On 24 December `mbids-setting` had its settings text and guides, not yet committed, and no change in
-the engine: read its line again when it is in.
+`yandex-music`, `backup-complete`, `signin-hints`. `mbids-setting` has its code since 4f6be36f6, and its line says what it does.
 
-Not in these texts yet: `signin-hints`. It is in `int-250` now (377d3c486), with four lines of its own in the 2.5.0 list of
-`server/CHANGELOG.md` (your own server, a session that ended, Spotify, the reverse proxy). Section 3 replaces that whole
-list, so keep those four until they are written here. Then the Telegram post must lose something: it has no room for four more.
+`signin-hints` is in too: its four lines are one bullet in section 3 ("A sign-in that fails, or has ended"), because the
+Telegram post makes a line of every bullet, nested ones too.
+
+Still to come, one sentence each from their owners: `order-250` and `unplayable-250`.
 
 2.4.7 does not go out: all it had is in 2.5.0 and in these texts. Three of its four fixes are in `int-250` (syncs at a
 time of day, playlists made by a tool, *Leave it* in Unplayable tracks); the fourth, a song shown late, is only on
@@ -70,7 +70,8 @@ Desktop and Docker have no What's new page: *What's new* there opens the release
 It replaces the whole `## 2.5.0` section of `server/CHANGELOG.md` once the branches are merged: the same facts,
 what people notice first at the top, scripts at the bottom. It is also the text of the GitHub release
 `server-v2.5.0` and of the automatic Telegram post, where each bullet stops at its first "; ". The post takes
-4,096 characters, and a longer one is cut in the middle of a tag and refused: this section makes about 4,000. Check again
+4,096 characters, and a longer one is cut in the middle of a tag and refused: this section makes 3,896 on
+24 December, so 200 are free. Check again
 if you add bullets.
 
 ````markdown
@@ -95,6 +96,7 @@ Released with the app's 2.5.0. The multi syncs you have stay as they are.
 - **Long playlists on Navidrome, Gonic and other Subsonic servers** are no longer left at their first 100 songs when the connection drops; the next run finishes them, and the songs that were missing are not taken for removed.
 - **A lost answer no longer sends a song twice**; a call that never ends is closed after ten minutes, so a sync no longer hangs on it.
 - **Songs your own server has and its search does not give** are now looked for among the artist's songs ([#220](https://github.com/xlollx/Trackhop/issues/220)); on Plex, Jellyfin, Emby, Navidrome and the other Subsonic servers, Kodi, Mopidy, Lyrion and iBroadcast. The server is asked once per artist in a run, only when its search brings nothing close, and nothing is matched more loosely. *Find the right track* shows the wanted artist's songs first, then the others', and more than five. Songs a server missed before are searched once more.
+- **A sign-in that fails, or has ended, says why and what to do**; *your own server* (Navidrome, Jellyfin, Emby, Plex…): an address typed without `http://` works, on the phone too. At home Trackhop finds out by itself whether the server has https; towards a public name it never falls back to http, so a password does not travel in clear unless you write `http://` yourself. When a sign-in fails, the addresses and the user name stay in the form (never the password), and a server that does not answer is named with its address. In Docker the page says that `localhost` is the container itself. *A session that ended* is said on the home page, in Services and on the service's page, with the button to sign in again; before, the service stayed "connected" while its syncs failed. *Spotify*: with Trackhop opened as `localhost`, which Spotify refuses, the sign-in comes back to `127.0.0.1` and the page says to open Trackhop there. Without Premium you are no longer sent to Spotify (web), which does not work on Desktop and Docker right now; its page says so first. *Behind a reverse proxy that changes the address*, every button answered "Cross-site request refused"; the check is the same, but the page now says why and which line puts it right.
 - **Restoring a set-up no longer empties your lists**; the blocklist, the artists and venues you follow, the wantlist alerts and the file name patterns are joined with the file's. Before, the file's took their place without a word, and a blocked song could be added again. Matches Trackhop found by itself stay marked as such, so it can correct them later, and never replace one you chose. A file saved on a server no longer resets the look of the app. After a restore the page says what does not come back by itself (automatic backups, the folders you chose, playlists shared with other people), with a button to choose again when the backups run and where they are copied; `chooseAgain` in the API.
 - **The encrypted backup carries the notification channels' keys**; so they travel between Desktop, Docker and the app, and the channels still wait, turned off, until you turn them on.
 - **A large set-up can be brought back**; a server refused files over 20 MB, also its own. Now up to 32 MB on Desktop, and about 64 MB in Docker with 4 GB of memory. A file that cannot be read now says why: cut short, from a newer Trackhop, too large, or another program's.
@@ -106,11 +108,11 @@ Released with the app's 2.5.0. The multi syncs you have stay as they are.
 - **New sync with playlists from a file** works before any service is connected; the page says when one is needed to receive it.
 - **Your own key for a service**: a secret or a web address pasted in the Client ID's place is said on the page and not saved; an address with the ID in it still works.
 - **Saved secrets are no longer removed in silence**: on a service's own key, an empty Client secret now keeps the one saved, and a box removes it; a script that posted an empty `clientSecret` to remove it must also send `clearsecret=on`. The webhook's secret has the same box. When you choose another AI service, or move a notification channel to another address, the page says that the saved key was not kept.
-- **Yandex Music, experimental**: read only, as a source, unofficial, with a token of your own. We have not been able to try it on a real account: [tell us how it goes](https://github.com/xlollx/Trackhop/issues). Not in the Microsoft Store's version. Thanks to [ivan-s-2001](https://github.com/ivan-s-2001), whose fork gave the idea.
-- **Exact recording via Deezer turned off** now also means no request to MusicBrainz during a sync; the pages you open yourself to look something up still ask.
+- **Yandex Music, experimental**: read only, as a source, unofficial, with a token of your own. We have not been able to try it on a real account: [tell us how it goes](https://github.com/xlollx/Trackhop/issues); it is not in the Microsoft Store's version. Thanks to [ivan-s-2001](https://github.com/ivan-s-2001), whose fork gave the idea.
+- **Exact recording via Deezer turned off** now also means no request to MusicBrainz during a sync; nor for the lists syncs fill (Missing on my server, Lidarr's list). They use what they already know, so if you keep it off, a sync to Navidrome, Jellyfin, Emby or Plex finds new songs by title, artists and length alone, and a few more may need your review or not be found. The pages you open yourself to ask MusicBrainz work as before.
 - **Command line: `trackhop delete` wants the sync's whole name or its id**; a script that gives a piece of a name now needs `--yes`, or nothing is deleted. `--no-follows`, `--blocklist` and `--ai-filter` work on a sync, and an option a command does not use is said on stderr.
 - **AI assistants** can set a sync's matching rules, order, cover, ratings, blocklist and AI filter; on Desktop you allow one by typing the code its page shows, under Tools › API, and requests are no longer listed there. Under a sub-path some assistants look for the sign-in at the root of the address: the page and the [Docker guide](https://trackhop.org/guide/docker#under-a-sub-path) name the two addresses your reverse proxy must pass.
-- **Smaller fixes**: Undo of an old run no longer writes into a playlist that a multi sync only copies from; a radio sync turned off while it listens no longer runs once more; Lidarr: what MusicBrainz answered is saved in groups, and when that memory is full the newest answers stay. The Grafana kit's guide uses a token that can only read, in a file that only Prometheus can open. A page that fails because the memory is finished says so. The Docker image's labels no longer say beta. The Flatpak shows the version installed.
+- **Smaller fixes**: Undo of an old run no longer writes into a playlist that a multi sync only copies from; a radio sync turned off while it listens no longer runs once more; a target of a multi sync that runs on its own waits while the multi sync's list is being written, and copies it whole; Lidarr: what MusicBrainz answered is saved in groups, and when that memory is full the newest answers stay. The Grafana kit's guide uses a token that can only read, in a file that only Prometheus can open. A page that fails because the memory is finished says so. The Docker image's labels no longer say beta. The Flatpak shows the version installed.
 ````
 
 ## 4. Microsoft Store: what's new
@@ -154,6 +156,7 @@ To put above the automatic "What's Changed". This is the app's changelog too: th
 - New songs in shared playlists arrive within about an hour, for groups on a channel or a Trackhop server.
 - Unplayable tracks: on TIDAL the version that plays takes the old song's place, and Undo puts it back. When a service asks for a pause half way, what was replaced can be undone and the app says what is left.
 - The encrypted backup carries the notification channels' keys to and from Desktop and Docker.
+- Your own server: an address typed without `http://` works at home, and when https does not answer the app says what to write.
 - Accounts: when the phone's secure storage does not open and a sign-in is kept unencrypted, its card says so.
 
 **Fixed**
