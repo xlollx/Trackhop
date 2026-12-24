@@ -428,7 +428,12 @@ internal class BrowserLauncher(
         runCatching { process.outputStream.close() }
     }
 
-    fun forget(profile: String) { folder(profile).deleteRecursively() }
+    /** False when something of it is still there. */
+    fun forget(profile: String): Boolean {
+        val dir = folder(profile)
+        repeat(20) { if (dir.deleteRecursively() && !dir.exists()) return true; Thread.sleep(100) }
+        return !dir.exists()
+    }
 
     private fun ownerOnly(dir: File) {
         runCatching { java.nio.file.Files.setPosixFilePermissions(dir.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("rwx------")) }
@@ -478,7 +483,7 @@ internal class LocalBrowser(private val launcher: BrowserLauncher) : BrowserPlac
         } catch (e: Exception) { launcher.close(process, 2); throw e }
     }
 
-    override fun forget(profile: String) = launcher.forget(profile)
+    override fun forget(profile: String) { if (!launcher.forget(profile)) throw java.io.IOException("files of the profile are still there") }
     override fun startPage(next: String?): StartPage = StartPage(next).also { it.listenHere() }
 }
 

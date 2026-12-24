@@ -97,7 +97,12 @@ internal class BrowserAgent(
         c.soTimeout = 0
         when (val op = ask.text("op").orEmpty()) {
             "hello" -> say(output, "ok" to true, "version" to version())
-            "forget" -> { ask.text("profile")?.let { launcher.forget(it) }; say(output, "ok" to true) }
+            "forget" -> {
+                // The browser that was in it may still be writing its last files.
+                if (!turn.tryAcquire(WAIT_S, TimeUnit.SECONDS)) { say(output, "error" to "busy"); return false }
+                val gone = try { ask.text("profile")?.let { launcher.forget(it) } } finally { turn.release() }
+                if (gone == false) say(output, "error" to "forget") else say(output, "ok" to true)
+            }
             "gate" -> {
                 val of = ask.text("opening")?.takeIf { it.length in 16..64 } ?: run { say(output, "error" to "opening"); return false }
                 if (gates.size >= MAX_OPENINGS && !gates.containsKey(of)) { say(output, "error" to "busy"); return false }
