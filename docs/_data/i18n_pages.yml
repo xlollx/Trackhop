@@ -102,6 +102,9 @@ help-add:
 iphone:
   en: /guide/iphone
   it: /guide/trackhop-su-iphone
+android-server:
+  en: /guide/android-phone-server
+  it: /guide/vecchio-telefono-android-server
 tool-compare:
   en: /compare
   it: /it/compare
