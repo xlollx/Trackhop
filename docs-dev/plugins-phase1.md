@@ -9,8 +9,8 @@ the registry skeleton in `plugins-registry/` (to become the repository `xlollx/t
 
 - Everything people could see is behind one constant, `PluginsSwitch.ON` (core), **off**: no page, row,
   onboarding page, card, address, API call or command in any build, nothing downloaded, no file
-  written. Even when on, it stays hidden until `PluginRegistry.KEYS` holds a key. Merging the branch
-  changes nothing for anyone.
+  written. The registry's public key is in `PluginRegistry.KEYS`, so the switch alone decides. Merging
+  the branch changes nothing for anyone.
 - The Bridge keeps its own path (`BridgePlugin`, `PluginSigning`, `PluginRelay`, the
   `*BridgeProvider`s): phase 1 touches none of those files, no account or sync moves, no stored id
   changes. Web plugins only add.
@@ -55,8 +55,7 @@ cannot say (repeated keys, hosts, urlPattern wildcards) with the same rules as t
 - Published on Pages: `index.json` (everything) and `index-play.json` (official web plugins with
   `play: true` only), each
   with a detached Ed25519 signature `<file>.sig` made in the publishing workflow (secret
-  `REGISTRY_SIGNING_KEY`). The apps pin the public key (`PluginRegistry.KEYS`, a placeholder until the
-  key exists: until then no catalog is used).
+  `REGISTRY_SIGNING_KEY`). The apps pin the public key (`PluginRegistry.KEYS`).
 - The app caches the last good files, refreshes them once a day, and works offline from the cache. A
   file older than the last one accepted is refused, even when the cached copy got damaged (no rollback). Each file names its
   `channel`, so one list never passes for the other; one written more than 30 days ago still works and is said to be old
@@ -149,9 +148,12 @@ switched off by the list (`off`).
   installed. No new format number: 2.4.5 and before skip it.
 - Encrypted full backup: also `secrets.pluginKeys`, each key with the address it was given for. Not in `vault`, where an
   older version would take it for a service's sign-in.
-- Restoring: what is installed stays. One "of the list" is off until the signed list has it, and then is the list's copy; it
-  comes on by itself only if that is what was agreed to. One added by its address or on the user's server comes in turned
-  off. A key goes back only to the same scheme, host and port. On a shared server only the admin's import brings plugins.
+- Restoring: what is installed stays. Whatever comes in is off (`InstalledPlugin.restored`), of the list or not: a file is no
+  consent. The page names those that were in use where the backup was made (`wasOn`) and offers each one: its first
+  switch-on is the consent sheet, with what was allowed there ticked (never "change playlists") and its key kept. One "of the
+  list" waits until the signed list has it, and then is the list's copy. A backup made before the consent still says which
+  were in use. An id the signed list has is the list's plugin, whatever the file says: from another address it does not come in, and
+  the consent sheet shows the list's copy. A key goes back only to the same scheme, host and port. On a shared server only the admin's import brings plugins.
 
 ## What a backup and a report know of the plugins
 
@@ -205,12 +207,12 @@ builds have the same connectors inside); a "web plugin" is on the app and the se
 | c | Web plugin runtime (contract above), install store (consent, key, own folder), installer (catalog, pasted address, self-hosted, the build's rules); demo plugin and conformance check | `core/.../plugins/{WebPlugin,PluginStore,PluginInstaller}.kt`; `plugins-registry/examples/demo-source/server.py`, `tools/conformance.py` |
 | d | Android: Settings › Web plugins (all builds), consent sheet, on/off, what it may do, remove, pending updates; welcome page (non-store builds) | `app/.../plugins/AppPlugins.kt`, `app/.../ui/PluginsScreen.kt`, `OnboardingScreen.kt`, `build.gradle` (`PLUGINS_ANY_WEB_URL`) |
 | e | Desktop and Docker: /settings/plugins, the API's /plugins, `trackhop plugins`; admin only on a shared server; Microsoft Store package = store rules | `server/.../PluginsWeb.kt` (+ hooks in Web, ApiParity, ApiDocs, Cli, CliCommands, SettingsWeb, Main) |
-| f | trackhop.org/plugins (the list, read from the registry's signed index; `?from=play` = the store list): drafts, not published | `plugins-registry/site/` |
+| f | trackhop.org/plugins (the list, read from the registry's signed index; `?from=play` = the store list): drafts, not published | `docs-dev/plugins-site/` |
 
 **Before switching on**
 
-1. (Owner) Creates the registry key (secret `REGISTRY_SIGNING_KEY`, public half in
-   `PluginRegistry.KEYS`), the repository `xlollx/trackhop-plugins`, and publishes the list.
+1. (Owner) Publishes the list: the repository `xlollx/trackhop-plugins` made public, with Pages. Its key is
+   made (secret `REGISTRY_SIGNING_KEY` there, public half in `PluginRegistry.KEYS`).
 2. `PluginsSwitch.ON = true`, the site pages and the user guide.
 
 Not used by any sync yet: `search` and `write` (a plugin is a source only). The consent sheet asks for them

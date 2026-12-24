@@ -1,0 +1,15 @@
+Trackhop plugins
+Copyright (C) 2026 xlollx and contributors
+https://github.com/xlollx/trackhop-plugins
+
+The tools, documents and workflows of this repository are free software under the GNU Affero General Public
+License, version 3 only (AGPL-3.0-only), see LICENSE. The folder template/ is under the BSD Zero Clause License
+(0BSD), see template/LICENSE, so that a plugin made from it can have any license.
+
+The playlists made by generators/ hold data of Wikidata, in the public domain (CC0).
+
+Names and logo
+
+The name "Trackhop" is not licensed: it identifies the official project. A list of plugins made from this one
+must use a name of its own. The Trackhop wordmark (docs/assets/wordmark*.svg) is (c) 2026 xlollx, licensed under
+Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).

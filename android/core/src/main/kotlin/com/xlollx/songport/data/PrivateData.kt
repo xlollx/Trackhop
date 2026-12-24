@@ -1,8 +1,10 @@
 package com.xlollx.songport.data
 
+import com.xlollx.songport.diy.DiyNames
 import com.xlollx.songport.net.ServiceHosts
 import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.platform.Env
+import com.xlollx.songport.plugins.AddedPlugins
 import com.xlollx.songport.providers.CredentialsProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.B64
@@ -17,17 +19,16 @@ import com.xlollx.songport.sync.ServerLocks
  * place for the app's report and the server's, for [Redact.text]; never shown, never logged. A part
  * that cannot be read is left out: the report still goes, with [Redact]'s own rules.
  */
-class PrivateData internal constructor(val servers: List<String>, val secrets: List<String>, val people: List<String>, private val plugins: PluginNames?) {
-    constructor(servers: List<String>, secrets: List<String>, people: List<String>) : this(servers, secrets, people, null)
-
+class PrivateData(val servers: List<String>, val secrets: List<String>, val people: List<String>, private val plugins: AddedPlugins? = null, private val diy: DiyNames? = null) {
     /** [text] as a report may say it. */
-    fun clean(text: String): String {
-        val t = Redact.text(plugins?.ids(text) ?: text, servers, secrets, people)
-        return plugins?.names(t) ?: t
-    }
+    fun clean(text: String): String = Redact.text(unplugged(text), servers, secrets, people)
+
+    /** [text] without the web plugins added by their address and the do-it-yourself services: [clean] does it too, and it goes before anything that hides a word of their names. */
+    fun unplugged(text: String): String = (diy?.hide(text) ?: text).let { plugins?.hide(it) ?: it }
 
     companion object {
-        fun of(env: Env): PrivateData {
+        /** [own]: for the person alone (their own server, their own automations), who wants to know which plugin failed. */
+        fun of(env: Env, own: Boolean = false): PrivateData {
             val servers = LinkedHashSet<String>()
             val secrets = LinkedHashSet<String>()
             val people = LinkedHashSet<String>()
@@ -59,6 +60,9 @@ class PrivateData internal constructor(val servers: List<String>, val secrets: L
                     if (c.name != c.kind.label) people += c.name
                 }
             }
+            // The web plugins: those on the user's own servers always, those no list has where a report leaves.
+            part { Providers.plugins()?.let { servers += it.ownServers() } }
+            val plugins = if (own) null else AddedPlugins.of(env).also { servers += it.addresses }
             // Coordinate with my server: its addresses, and its API token should an answer ever echo it.
             part { ServerLocks.config(env)?.let { c -> servers += listOfNotNull(c.address, c.away); secrets += c.token } }
             // Shared playlists: the server a group meets on, its key and channel, the folder's name and the member's own.
@@ -72,11 +76,8 @@ class PrivateData internal constructor(val servers: List<String>, val secrets: L
                 // A connector the user gave a name of their own ("Spotify Anna"): the words that are not a service's.
                 d.settings.connectorNames.values.forEach { n -> people += n.split(' ').filter { it.length >= 3 } }
             }
-            // The web plugins of the person's own making: their names, and where they answer.
-            val (plugins, homes) = PluginNames.of(env)
-            servers += homes
             val services = Providers.all().flatMap { it.displayName.split(' ', '(', ')') + it.displayName + it.id }.map { it.lowercase() }.toSet()
-            return PrivateData(servers.filter { it.isNotBlank() }, secrets.toList(), people.filter { it.trim().lowercase() !in services }, plugins)
+            return PrivateData(servers.filter { it.isNotBlank() }, secrets.toList(), people.filter { it.trim().lowercase() !in services }, plugins, DiyNames.of(env))
         }
 
         private val ADDRESSES = listOf("url", CredentialsProvider.AWAY_URL, "baseUrl", "address", "away")

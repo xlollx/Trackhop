@@ -1850,7 +1850,8 @@ ${synologyField(Providers.byId(job.target.provider))}${changesFields(job)}${cove
         val lines = ArrayList<String>()
         var size = head.length + tail.length
         // Newest last, and no more than fits a link: GitHub refuses addresses past about 8 000 characters.
-        for (line in Log.recent().asReversed()) {
+        val private = com.xlollx.songport.data.PrivateData.of(env)
+        for (line in Log.recent().takeLast(80).map(private::clean).asReversed()) {
             val cost = q(line).length + 3
             if (size + cost > 5_500 || lines.size >= 80) break
             lines.add(0, line); size += cost

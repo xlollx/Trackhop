@@ -4664,7 +4664,7 @@
     <string name="plugins24_consent_by">作者：%1$s · 版本 %2$s</string>
     <string name="plugins24_consent_from">回应来自 %1$s</string>
     <string name="plugins24_cap_playlists">读取它的播放列表</string>
-    <string name="plugins24_cap_links">打开以下链接：%1$s（只有这些链接会发送给它）</string>
+    <string name="plugins24_cap_links">打开以下链接：%1$s（只有这些链接会发送给它，并且会按你粘贴的内容完整发送）</string>
     <string name="plugins24_cap_search">搜索歌曲（会把歌曲的标题、艺人、专辑、时长和 ISRC 代码发送给它）</string>
     <string name="plugins24_cap_write">在那里创建播放列表，添加或移除歌曲</string>
     <string name="plugins24_key_label">%1$s（加密保存在这里，只发送给此插件）</string>
@@ -4704,7 +4704,7 @@
     <string name="plugins24_call_not_allowed">%1$s 未获准执行此操作：请查看“设置 › 网页插件”。</string>
     <string name="plugins24_call_key">%1$s 需要重新输入密钥：请查看“设置 › 网页插件”。</string>
     <string name="plugins24_unconfirmed">从备份恢复：正在等待插件列表</string>
-    <string name="plugins24_restored">已恢复的网页插件：%1$d 个。按地址添加的，或在你自己服务器上的，处于关闭状态：请在“设置 › 网页插件”中开启。</string>
+    <string name="plugins24_restored">已恢复的网页插件：%1$d 个。在你阅读并允许每个插件可以做的事之前，它们处于关闭状态：设置 › 网页插件。</string>
     <string name="diag_read_first">发布前请先看一遍。Trackhop 会去掉它能识别的密钥、地址和账号名；播放列表、歌曲和艺人的名称会保留。</string>
     <string name="error_playlist_cut">Trackhop 重写歌单时 %1$s 停止了响应：目前歌单中有 %3$d 首歌曲中的 %2$d 首。其余歌曲会在 Trackhop 下次读取歌单时自动补回：请再次运行同步。</string>
     <string name="first_group_key">使用你自己的免费密钥</string>
@@ -5033,4 +5033,22 @@
     <string name="note_multi_hidden">未移除：%1$d 首。%2$s 统计有 %4$d 首歌，但只列出了 %3$d 首，所以这些可能是它隐藏的歌，而不是你移除的。它们会留在你的其他播放列表里。如果确实是你移除的，请打开预览并确认。</string>
     <string name="note_multi_hidden_gone">未移除：%1$d 首。这些歌之前就被 %2$s 隐藏，现在已经不在那个播放列表里了。它们会留在你的其他播放列表里。要在那里也移除，请打开预览并确认。</string>
     <string name="note_multi_uncounted">暂未移除：%1$d 首。%2$s 没有给出播放列表的歌曲总数，所以这些歌可能只是没有出现在这次的结果里。如果之后同步时仍然没有，就会移除；要现在移除，请打开预览并确认。</string>
+    <string name="plugins24_backup_title">来自你的备份</string>
+    <string name="plugins24_backup_desc">这些插件在创建备份的设备上使用过。阅读每个插件可以做什么并允许后，它才会开启。</string>
+    <string name="plugins24_from_backup">从备份恢复：在你允许之前处于关闭状态</string>
+    <string name="plugins24_key_kept">已保留备份中的密钥。仅在需要更改时输入新的密钥。</string>
+    <string name="diy_sign_in">请重新登录 %1$s：网站没有接受登录。没有做任何更改。</string>
+    <string name="diy_check">%1$s 想确认你是真人。请从 Trackhop 打开它的网站，在那里完成验证，然后重新同步。</string>
+    <string name="diy_changed">%1$s 的响应与以前不同，Trackhop 无法读取。没有做任何更改。请再次向 Trackhop 展示你在该网站上的播放列表。</string>
+    <string name="diy_too_long">%1$s：这个列表超出了 Trackhop 从自行添加的服务中读取的长度。没有做任何更改。</string>
+    <string name="diy_limit">%1$s：目前的请求已经够多了。没有做任何更改。请一小时后再试。</string>
+    <string name="diy_paused">%1$s 目前无法正常响应。没有做任何更改。请一小时后再试。</string>
+    <string name="diy_address">%1$s：这个服务的地址不在互联网上，Trackhop 不会访问它。</string>
+    <string name="diy_gone">%1$s 已从 Trackhop 中移除。请编辑同步并选择其他来源。</string>
+    <string name="diy_playlist_gone">这个播放列表已不在 %1$s 上。请编辑同步并选择其他播放列表。</string>
+    <string name="diy_newer">要使用 %1$s，请更新 Trackhop：它是用更新的版本创建的。</string>
+    <string name="diy_note">这是你根据网站向 Trackhop 展示的内容自行添加的服务。它只能读取，网站变化后可能无法使用。</string>
+    <string name="note_removals_wait_custom">暂未移除：%1$d 首。%2$s 是你自行添加的服务，所以 Trackhop 在移除之前会先询问。要移除，请打开预览并确认。</string>
+    <string name="restore_missing_diy">%1$s 需要你重新登录。需要它的同步：%2$d 个。它们会保留，定时会等到你登录。</string>
+    <string name="note_custom_left_out">未包含：%1$d 首。%2$s 把这些歌曲计入总数，但没有说明是哪些歌曲。</string>
 </resources>

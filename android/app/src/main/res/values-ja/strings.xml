@@ -4664,7 +4664,7 @@
     <string name="plugins24_consent_by">作者：%1$s · バージョン %2$s</string>
     <string name="plugins24_consent_from">応答元：%1$s</string>
     <string name="plugins24_cap_playlists">プレイリストを読み取る</string>
-    <string name="plugins24_cap_links">リンクを開く：%1$s（送信されるのはこれらのリンクだけです）</string>
+    <string name="plugins24_cap_links">リンクを開く：%1$s（送信されるのはこれらのリンクだけで、貼り付けたリンク全体がそのまま送信されます）</string>
     <string name="plugins24_cap_search">曲を検索する（曲名、アーティスト、アルバム、長さ、ISRC コードが送信されます）</string>
     <string name="plugins24_cap_write">プレイリストの作成と、曲の追加や削除</string>
     <string name="plugins24_key_label">%1$s（ここに暗号化して保存され、このプラグインにだけ送信されます）</string>
@@ -4704,7 +4704,7 @@
     <string name="plugins24_call_not_allowed">%1$s にはこの操作が許可されていません。「設定 › ウェブプラグイン」を確認してください。</string>
     <string name="plugins24_call_key">%1$s のキーがもう一度必要です。「設定 › ウェブプラグイン」を確認してください。</string>
     <string name="plugins24_unconfirmed">バックアップから復元：プラグインリストを待っています</string>
-    <string name="plugins24_restored">復元したウェブプラグイン：%1$d 件。アドレスで追加したものと自分のサーバーのものはオフになっています。「設定 › ウェブプラグイン」でオンにしてください。</string>
+    <string name="plugins24_restored">復元したウェブプラグイン：%1$d 件。それぞれに何ができるかを確認して許可するまではオフです（設定 › ウェブプラグイン）。</string>
     <string name="diag_read_first">公開する前に中身を確認してください。Trackhop は認識できたキー、アドレス、アカウント名を取り除きますが、プレイリスト、曲、アーティストの名前は残ります。</string>
     <string name="error_playlist_cut">Trackhop がプレイリストを書き直している間に %1$s が応答しなくなりました。現在、%3$d 曲中 %2$d 曲が入っています。残りは、次に Trackhop がプレイリストを読み込むときに自動で戻ります。同期をもう一度実行してください。</string>
     <string name="first_group_key">自分の無料キーを使う</string>
@@ -5033,4 +5033,22 @@
     <string name="note_multi_hidden">削除しなかった曲：%1$d 曲。%2$s は数えている %4$d 曲のうち %3$d 曲しか返していないため、あなたが削除した曲ではなく、サービスが表示していない曲かもしれません。ほかのプレイリストには残ります。自分で削除した場合は、プレビューを開いて確認してください。</string>
     <string name="note_multi_hidden_gone">削除しなかった曲：%1$d 曲。%2$s ですでに非表示になっていた曲で、今はそのプレイリストからなくなっています。ほかのプレイリストには残ります。そちらからも削除するには、プレビューを開いて確認してください。</string>
     <string name="note_multi_uncounted">今回は削除しなかった曲：%1$d 曲。%2$s がプレイリストの曲数を返さなかったため、応答に含まれていないだけかもしれません。次以降の同期でもなければ削除します。今すぐ削除するには、プレビューを開いて確認してください。</string>
+    <string name="plugins24_backup_title">バックアップから</string>
+    <string name="plugins24_backup_desc">これらのプラグインは、バックアップを作成した環境で使われていました。何ができるかを確認して許可すると、それぞれオンになります。</string>
+    <string name="plugins24_from_backup">バックアップから復元：許可するまでオフ</string>
+    <string name="plugins24_key_kept">バックアップのキーが保持されています。変更する場合だけ入力してください。</string>
+    <string name="diy_sign_in">%1$s にもう一度ログインしてください。サイトがログインを受け付けませんでした。何も変更していません。</string>
+    <string name="diy_check">%1$s が、人による操作かどうかの確認を求めています。Trackhop からサイトを開いて回答し、もう一度同期してください。</string>
+    <string name="diy_changed">%1$s の応答が以前と変わったため、Trackhop で読み取れません。何も変更していません。そのサイトのプレイリストをもう一度 Trackhop に見せてください。</string>
+    <string name="diy_too_long">%1$s：このリストは、自分で追加したサービスから Trackhop が読み取れる長さを超えています。何も変更していません。</string>
+    <string name="diy_limit">%1$s：今はこれ以上リクエストできません。何も変更していません。1 時間後にもう一度お試しください。</string>
+    <string name="diy_paused">%1$s が現在正しく応答していません。何も変更していません。1 時間後にもう一度お試しください。</string>
+    <string name="diy_address">%1$s：このサービスのアドレスはインターネット上にないため、Trackhop は接続しません。</string>
+    <string name="diy_gone">%1$s は Trackhop から削除されました。同期を編集して別の同期元を選んでください。</string>
+    <string name="diy_playlist_gone">このプレイリストは %1$s にもうありません。同期を編集して別のものを選んでください。</string>
+    <string name="diy_newer">%1$s を使うには Trackhop を更新してください。新しいバージョンで作成されています。</string>
+    <string name="diy_note">サイトが Trackhop に見せた内容をもとに、あなたが自分で追加したサービスです。読み取り専用で、サイトが変わると使えなくなることがあります。</string>
+    <string name="note_removals_wait_custom">今回は削除しなかった曲：%1$d 曲。%2$s は自分で追加したサービスのため、Trackhop は削除の前に確認します。削除するには、プレビューを開いて確認してください。</string>
+    <string name="restore_missing_diy">%1$s にもう一度ログインする必要があります。必要とする同期：%2$d 件。同期は残り、ログインするまでスケジュールは待ちます。</string>
+    <string name="note_custom_left_out">対象外の曲：%1$d 曲。%2$s の曲数には含まれていますが、どの曲かは示されませんでした。</string>
 </resources>

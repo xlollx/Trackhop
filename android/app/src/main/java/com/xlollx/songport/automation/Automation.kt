@@ -170,7 +170,7 @@ object Automation {
             .putExtra(EXTRA_NOT_FOUND, report.unmatched.size)
             .putExtra(EXTRA_TO_REVIEW, report.reviewTracks.size)
             .putExtra(EXTRA_OK, report.error == null)
-        report.error?.let { i.putExtra(EXTRA_ERROR, errorText(it, com.xlollx.songport.data.PrivateData.of(com.xlollx.songport.platform.AndroidEnv.of(ctx)))) }
+        report.error?.let { i.putExtra(EXTRA_ERROR, errorText(it, com.xlollx.songport.data.PrivateData.of(com.xlollx.songport.platform.AndroidEnv.of(ctx), own = true))) }
         runCatching { ctx.sendBroadcast(i) }
     }
 

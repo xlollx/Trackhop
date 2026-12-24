@@ -4821,7 +4821,7 @@
     <string name="plugins24_consent_by">Di %1$s · versione %2$s</string>
     <string name="plugins24_consent_from">Risponde da %1$s</string>
     <string name="plugins24_cap_playlists">Leggere le sue playlist</string>
-    <string name="plugins24_cap_links">Aprire i link di: %1$s (riceve solo quelli)</string>
+    <string name="plugins24_cap_links">Aprire i link di: %1$s (riceve solo quelli, ognuno per intero, come lo incolli)</string>
     <string name="plugins24_cap_search">Cercare brani (riceve titolo, artisti, album, durata e codice ISRC del brano)</string>
     <string name="plugins24_cap_write">Creare playlist e aggiungere o togliere brani lì</string>
     <string name="plugins24_key_label">%1$s (cifrata su questo telefono, inviata solo a questo plugin)</string>
@@ -4861,7 +4861,7 @@
     <string name="plugins24_call_not_allowed">%1$s non ha il permesso di farlo: vedi Opzioni › Plugin web.</string>
     <string name="plugins24_call_key">%1$s ha di nuovo bisogno della sua chiave: vedi Opzioni › Plugin web.</string>
     <string name="plugins24_unconfirmed">Ripristinato da un backup: in attesa dell’elenco dei plugin</string>
-    <string name="plugins24_restored">Plugin web ripristinati: %1$d. Quelli aggiunti con il loro indirizzo, o su un tuo server, sono spenti: accendili in Opzioni › Plugin web.</string>
+    <string name="plugins24_restored">Plugin web ripristinati: %1$d. Sono spenti finché non leggi cosa può fare ognuno e lo consenti: Opzioni › Plugin web.</string>
     <string name="diag_read_first">Leggilo prima di pubblicarlo. Trackhop toglie chiavi, indirizzi e nomi degli account che riconosce; i nomi di playlist, brani e artisti restano.</string>
     <string name="error_playlist_cut">%1$s ha smesso di rispondere mentre Trackhop riscriveva la playlist: ora ci sono %2$d dei suoi %3$d brani. Gli altri tornano da soli la prossima volta che Trackhop la legge: avvia di nuovo la sync.</string>
     <string name="first_group_key">Con una tua chiave gratuita</string>
@@ -5194,4 +5194,22 @@
     <string name="note_multi_hidden">Non tolti: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero essere brani che nasconde, non brani che hai tolto tu. Restano nelle altre playlist. Se li hai tolti tu, apri l\'anteprima e conferma.</string>
     <string name="note_multi_hidden_gone">Non tolti: %1$d. %2$s nascondeva già questi brani, e ora non sono più in quella playlist. Restano nelle altre playlist. Per toglierli anche da lì, apri l\'anteprima e conferma.</string>
     <string name="note_multi_uncounted">Non tolti per ora: %1$d. %2$s non ha detto quanti brani ha la playlist, quindi questi potrebbero mancare solo dalla sua risposta. Se mancano ancora in una sync successiva, vengono tolti; per toglierli ora, apri l\'anteprima e conferma.</string>
+    <string name="plugins24_backup_title">Dal tuo backup</string>
+    <string name="plugins24_backup_desc">Questi plugin erano in uso dove è stato fatto il backup. Ognuno si accende dopo che hai letto cosa può fare e lo hai consentito.</string>
+    <string name="plugins24_from_backup">Ripristinato da un backup: spento finché non lo consenti</string>
+    <string name="plugins24_key_kept">La chiave del backup è conservata. Scrivine un’altra solo per cambiarla.</string>
+    <string name="diy_sign_in">Accedi di nuovo a %1$s: il suo sito non ha accettato l\'accesso. Non è cambiato niente.</string>
+    <string name="diy_check">%1$s vuole verificare che tu sia una persona. Apri il suo sito da Trackhop, rispondi lì, poi sincronizza di nuovo.</string>
+    <string name="diy_changed">%1$s non risponde più come prima, quindi Trackhop non riesce a leggerlo. Non è cambiato niente. Mostra di nuovo a Trackhop le tue playlist su quel sito.</string>
+    <string name="diy_too_long">%1$s: questa lista è più lunga di quanto Trackhop legge da un servizio fai-da-te. Non è cambiato niente.</string>
+    <string name="diy_limit">%1$s: abbastanza richieste per ora. Non è cambiato niente. Riprova tra un\'ora.</string>
+    <string name="diy_paused">%1$s in questo momento non risponde bene. Non è cambiato niente. Riprova tra un\'ora.</string>
+    <string name="diy_address">%1$s: l\'indirizzo di questo servizio non è su internet, quindi Trackhop non lo chiama.</string>
+    <string name="diy_gone">%1$s è stato tolto da Trackhop. Modifica la sync e scegli un\'altra origine.</string>
+    <string name="diy_playlist_gone">Questa playlist non è più su %1$s. Modifica la sync e scegline un\'altra.</string>
+    <string name="diy_newer">Aggiorna Trackhop per usare %1$s: è stato creato con una versione più nuova.</string>
+    <string name="diy_note">Hai aggiunto tu questo servizio, da quello che il suo sito ha mostrato a Trackhop. Viene solo letto e può smettere di funzionare quando il sito cambia.</string>
+    <string name="note_removals_wait_custom">Non tolti per ora: %1$d. Hai aggiunto tu %2$s, quindi Trackhop chiede prima di togliere qualcosa per lui. Per toglierli, apri l\'anteprima e conferma.</string>
+    <string name="restore_missing_diy">%1$s ha bisogno di un nuovo accesso. Sincronizzazioni che ne hanno bisogno: %2$d. Restano al loro posto e i loro orari lo aspettano.</string>
+    <string name="note_custom_left_out">Lasciati fuori: %1$d. %2$s conta questi brani, ma non ha detto quali sono.</string>
 </resources>

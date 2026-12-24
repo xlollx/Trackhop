@@ -4829,7 +4829,7 @@
     <string name="plugins24_consent_by">By %1$s · version %2$s</string>
     <string name="plugins24_consent_from">Answers from %1$s</string>
     <string name="plugins24_cap_playlists">Read its playlists</string>
-    <string name="plugins24_cap_links">Open links of: %1$s (only those are sent to it)</string>
+    <string name="plugins24_cap_links">Open links of: %1$s (only those are sent to it, each one whole, as you paste it)</string>
     <string name="plugins24_cap_search">Search songs (a song’s title, artists, album, length and ISRC code are sent to it)</string>
     <string name="plugins24_cap_write">Create playlists and add or remove songs there</string>
     <string name="plugins24_key_label">%1$s (kept encrypted here, sent only to this plugin)</string>
@@ -4869,7 +4869,7 @@
     <string name="plugins24_call_not_allowed">%1$s is not allowed to do this: see Settings › Web plugins.</string>
     <string name="plugins24_call_key">%1$s needs its key again: see Settings › Web plugins.</string>
     <string name="plugins24_unconfirmed">Restored from a backup: waiting for the plugin list</string>
-    <string name="plugins24_restored">Web plugins restored: %1$d. Those added by their address, or on a server of yours, are off: turn them on in Settings › Web plugins.</string>
+    <string name="plugins24_restored">Web plugins restored: %1$d. They are off until you read what each one may do and allow it: Settings › Web plugins.</string>
     <string name="diag_read_first">Read it before you post it. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay.</string>
     <string name="error_playlist_cut">%1$s stopped answering while Trackhop was writing the playlist again: %2$d of its %3$d songs are there now. The rest go back by themselves the next time Trackhop reads it: run the sync again.</string>
     <string name="first_group_key">With a free key of yours</string>
@@ -5203,4 +5203,22 @@
     <string name="note_multi_hidden">Not removed: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may be songs that it hides, not songs you removed. They stay on your other playlists. If you did remove them, open the preview and confirm.</string>
     <string name="note_multi_hidden_gone">Not removed: %1$d. %2$s had already hidden these songs, and now they are gone from that playlist. They stay on your other playlists. To remove them there too, open the preview and confirm.</string>
     <string name="note_multi_uncounted">Not removed for now: %1$d. %2$s did not say how many songs the playlist has, so these may only be missing from its answer. If they still are in a later sync, they are removed; to remove them now, open the preview and confirm.</string>
+    <string name="plugins24_backup_title">From your backup</string>
+    <string name="plugins24_backup_desc">These plugins were in use where the backup was made. Each one comes on after you read what it may do and allow it.</string>
+    <string name="plugins24_from_backup">Restored from a backup: off until you allow it</string>
+    <string name="plugins24_key_kept">The key from the backup is kept. Type another only to change it.</string>
+    <string name="diy_sign_in">Sign in to %1$s again: its site did not accept the sign-in. Nothing was changed.</string>
+    <string name="diy_check">%1$s wants to check that you are a person. Open its site from Trackhop, answer there, then sync again.</string>
+    <string name="diy_changed">%1$s no longer answers the way it did, so Trackhop cannot read it. Nothing was changed. Show Trackhop your playlists there once more.</string>
+    <string name="diy_too_long">%1$s: this list is longer than Trackhop reads from a do-it-yourself service. Nothing was changed.</string>
+    <string name="diy_limit">%1$s: enough requests for now. Nothing was changed. Try again in an hour.</string>
+    <string name="diy_paused">%1$s is not answering properly right now. Nothing was changed. Try again in an hour.</string>
+    <string name="diy_address">%1$s: this service\'s address is not on the internet, so Trackhop does not call it.</string>
+    <string name="diy_gone">%1$s was removed from Trackhop. Edit the sync and pick another source.</string>
+    <string name="diy_playlist_gone">This playlist is no longer on %1$s. Edit the sync and pick another.</string>
+    <string name="diy_newer">Update Trackhop to use %1$s: a newer version made it.</string>
+    <string name="diy_note">You added this service yourself, from what its site showed Trackhop. It is only read, and may stop working when the site changes.</string>
+    <string name="note_removals_wait_custom">Not removed for now: %1$d. You added %2$s yourself, so Trackhop asks before it removes anything for it. To remove them, open the preview and confirm.</string>
+    <string name="restore_missing_diy">%1$s needs you to sign in again. Syncs that need it: %2$d. They are kept, and their schedules wait for it.</string>
+    <string name="note_custom_left_out">Left out: %1$d. %2$s counts these songs but did not say which they are.</string>
 </resources>

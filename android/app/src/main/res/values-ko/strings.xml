@@ -4663,7 +4663,7 @@
     <string name="plugins24_consent_by">제작: %1$s · 버전 %2$s</string>
     <string name="plugins24_consent_from">응답하는 곳: %1$s</string>
     <string name="plugins24_cap_playlists">플레이리스트 읽기</string>
-    <string name="plugins24_cap_links">다음 링크 열기: %1$s (이 링크만 플러그인에 전송돼요)</string>
+    <string name="plugins24_cap_links">다음 링크 열기: %1$s (이 링크만 플러그인에 전송되고, 붙여 넣은 링크 전체가 그대로 전송돼요)</string>
     <string name="plugins24_cap_search">노래 검색(노래의 제목, 아티스트, 앨범, 길이, ISRC 코드가 플러그인에 전송돼요)</string>
     <string name="plugins24_cap_write">그곳에 플레이리스트를 만들고 노래를 추가하거나 삭제</string>
     <string name="plugins24_key_label">%1$s(여기에 암호화해 보관하고 이 플러그인에만 전송해요)</string>
@@ -4703,7 +4703,7 @@
     <string name="plugins24_call_not_allowed">%1$s에는 이 작업이 허용되지 않았어요. 설정 › 웹 플러그인을 확인하세요.</string>
     <string name="plugins24_call_key">%1$s의 키가 다시 필요해요. 설정 › 웹 플러그인을 확인하세요.</string>
     <string name="plugins24_unconfirmed">백업에서 복원됨: 플러그인 목록을 기다리는 중</string>
-    <string name="plugins24_restored">복원한 웹 플러그인: %1$d개. 주소로 추가했거나 내 서버에 있는 플러그인은 꺼져 있어요. 설정 › 웹 플러그인에서 켜세요.</string>
+    <string name="plugins24_restored">복원한 웹 플러그인: %1$d개. 각각 무엇을 할 수 있는지 읽고 허용할 때까지 꺼져 있어요. 설정 › 웹 플러그인에서 확인하세요.</string>
     <string name="diag_read_first">게시하기 전에 내용을 읽어 보세요. Trackhop은 알아볼 수 있는 키, 주소, 계정 이름을 지우지만 플레이리스트, 곡, 아티스트 이름은 남습니다.</string>
     <string name="error_playlist_cut">Trackhop이 플레이리스트를 다시 쓰는 동안 %1$s이(가) 응답을 멈췄어요. 지금은 %3$d곡 중 %2$d곡이 있어요. 나머지는 다음에 Trackhop이 플레이리스트를 읽을 때 자동으로 돌아와요. 동기화를 다시 실행하세요.</string>
     <string name="first_group_key">내 무료 키로</string>
@@ -5032,4 +5032,22 @@
     <string name="note_multi_hidden">삭제하지 않은 곡: %1$d곡. %2$s에서 집계한 %4$d곡 중 %3$d곡만 보내 왔으므로, 직접 삭제한 곡이 아니라 서비스가 숨긴 곡일 수 있어요. 다른 플레이리스트에는 그대로 남아요. 직접 삭제했다면 미리보기를 열고 확인하세요.</string>
     <string name="note_multi_hidden_gone">삭제하지 않은 곡: %1$d곡. %2$s에서 이미 숨겨져 있던 곡인데, 이제 그 플레이리스트에 없어요. 다른 플레이리스트에는 그대로 남아요. 거기에서도 삭제하려면 미리보기를 열고 확인하세요.</string>
     <string name="note_multi_uncounted">지금은 삭제하지 않은 곡: %1$d곡. %2$s에서 플레이리스트의 곡 수를 알려 주지 않아 응답에서만 빠졌을 수 있어요. 다음 동기화에서도 없으면 삭제돼요. 지금 삭제하려면 미리보기를 열고 확인하세요.</string>
+    <string name="plugins24_backup_title">백업에서 가져옴</string>
+    <string name="plugins24_backup_desc">백업을 만든 곳에서 사용하던 플러그인이에요. 무엇을 할 수 있는지 읽고 허용하면 각각 켜져요.</string>
+    <string name="plugins24_from_backup">백업에서 복원됨: 허용할 때까지 꺼짐</string>
+    <string name="plugins24_key_kept">백업의 키가 그대로 있어요. 바꿀 때만 입력하세요.</string>
+    <string name="diy_sign_in">%1$s에 다시 로그인하세요. 사이트에서 로그인을 받아들이지 않았어요. 변경된 것은 없어요.</string>
+    <string name="diy_check">%1$s에서 사람인지 확인하려고 해요. Trackhop에서 사이트를 열어 답한 다음 다시 동기화하세요.</string>
+    <string name="diy_changed">%1$s의 응답이 전과 달라져서 Trackhop이 읽을 수 없어요. 변경된 것은 없어요. 그 사이트의 플레이리스트를 Trackhop에 다시 보여 주세요.</string>
+    <string name="diy_too_long">%1$s: 이 목록은 직접 추가한 서비스에서 Trackhop이 읽는 길이보다 길어요. 변경된 것은 없어요.</string>
+    <string name="diy_limit">%1$s: 지금은 요청을 충분히 보냈어요. 변경된 것은 없어요. 한 시간 뒤에 다시 시도하세요.</string>
+    <string name="diy_paused">%1$s: 지금 제대로 응답하지 않아요. 변경된 것은 없어요. 한 시간 뒤에 다시 시도하세요.</string>
+    <string name="diy_address">%1$s: 이 서비스의 주소가 인터넷에 있지 않아서 Trackhop이 연결하지 않아요.</string>
+    <string name="diy_gone">%1$s: Trackhop에서 삭제된 서비스예요. 동기화를 편집해 다른 원본을 고르세요.</string>
+    <string name="diy_playlist_gone">이 플레이리스트는 이제 %1$s에 없어요. 동기화를 편집해 다른 것을 고르세요.</string>
+    <string name="diy_newer">%1$s: 더 새로운 버전에서 만든 서비스예요. 사용하려면 Trackhop을 업데이트하세요.</string>
+    <string name="diy_note">사이트가 Trackhop에 보여 준 내용으로 직접 추가한 서비스예요. 읽기만 하며, 사이트가 바뀌면 작동하지 않을 수 있어요.</string>
+    <string name="note_removals_wait_custom">지금은 삭제하지 않은 곡: %1$d곡. %2$s: 직접 추가한 서비스라서 Trackhop이 삭제하기 전에 물어봐요. 삭제하려면 미리보기를 열고 확인하세요.</string>
+    <string name="restore_missing_diy">%1$s에 다시 로그인해야 해요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 로그인할 때까지 예약이 기다려요.</string>
+    <string name="note_custom_left_out">제외된 곡: %1$d곡. %2$s의 곡 수에는 포함되지만 어떤 곡인지 알려 주지 않았어요.</string>
 </resources>

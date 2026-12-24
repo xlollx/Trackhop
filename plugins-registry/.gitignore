@@ -1,3 +1,15 @@
 __pycache__/
 *.pyc
-dist/
+/dist/
+/report.md
+.venv/
+
+# A signing key never belongs here
+*.pem
+*.key
+
+# System and editor files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml

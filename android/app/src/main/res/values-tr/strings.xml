@@ -4816,7 +4816,7 @@
     <string name="plugins24_consent_by">Hazırlayan: %1$s · sürüm %2$s</string>
     <string name="plugins24_consent_from">Yanıt verdiği yer: %1$s</string>
     <string name="plugins24_cap_playlists">Çalma listelerini okumak</string>
-    <string name="plugins24_cap_links">Şu bağlantıları açmak: %1$s (ona yalnızca bunlar gönderilir)</string>
+    <string name="plugins24_cap_links">Şu bağlantıları açmak: %1$s (ona yalnızca bunlar gönderilir, her biri yapıştırdığınız gibi, eksiksiz)</string>
     <string name="plugins24_cap_search">Şarkı aramak (bir şarkının adı, sanatçıları, albümü, süresi ve ISRC kodu ona gönderilir)</string>
     <string name="plugins24_cap_write">Orada çalma listesi oluşturmak, şarkı eklemek veya kaldırmak</string>
     <string name="plugins24_key_label">%1$s (burada şifreli saklanır, yalnızca bu eklentiye gönderilir)</string>
@@ -4856,7 +4856,7 @@
     <string name="plugins24_call_not_allowed">%1$s için buna izin verilmemiş: Ayarlar › Web eklentileri bölümüne bakın.</string>
     <string name="plugins24_call_key">%1$s için anahtar yeniden gerekiyor: Ayarlar › Web eklentileri bölümüne bakın.</string>
     <string name="plugins24_unconfirmed">Yedekten geri yüklendi: eklenti listesi bekleniyor</string>
-    <string name="plugins24_restored">Geri yüklenen web eklentileri: %1$d. Adresiyle eklenenler veya kendi sunucunuzda çalışanlar kapalı: Ayarlar › Web eklentileri bölümünden açın.</string>
+    <string name="plugins24_restored">Geri yüklenen web eklentileri: %1$d. Her birinin ne yapabileceğini okuyup izin verene kadar kapalıdırlar: Ayarlar › Web eklentileri.</string>
     <string name="diag_read_first">Yayımlamadan önce oku. Trackhop tanıdığı anahtarları, adresleri ve hesap adlarını çıkarır; çalma listesi, şarkı ve sanatçı adları kalır.</string>
     <string name="error_playlist_cut">Trackhop çalma listesini yeniden yazarken %1$s yanıt vermeyi bıraktı: şu anda %3$d şarkısından %2$d tanesi var. Kalanlar, Trackhop listeyi bir daha okuduğunda kendiliğinden geri gelir: senkronizasyonu yeniden çalıştırın.</string>
     <string name="first_group_key">Kendi ücretsiz anahtarınla</string>
@@ -5189,4 +5189,22 @@
     <string name="note_multi_hidden">Kaldırılmadı: %1$d. %2$s, saydığı %4$d şarkının %3$d tanesini listeledi; bunlar sizin kaldırdığınız değil, hizmetin gizlediği şarkılar olabilir. Diğer çalma listelerinizde kalırlar. Onları siz kaldırdıysanız önizlemeyi açıp onaylayın.</string>
     <string name="note_multi_hidden_gone">Kaldırılmadı: %1$d. %2$s bu şarkıları zaten gizlemişti, şimdi de o çalma listesinde yoklar. Diğer çalma listelerinizde kalırlar. Onları oradan da kaldırmak için önizlemeyi açıp onaylayın.</string>
     <string name="note_multi_uncounted">Şimdilik kaldırılmadı: %1$d. %2$s, çalma listesinde kaç şarkı olduğunu söylemedi; bunlar yalnızca yanıtında eksik olabilir. Sonraki bir senkronizasyonda da eksiklerse kaldırılırlar; şimdi kaldırmak için önizlemeyi açıp onaylayın.</string>
+    <string name="plugins24_backup_title">Yedeğinizden</string>
+    <string name="plugins24_backup_desc">Bu eklentiler yedeğin alındığı yerde kullanılıyordu. Her biri, ne yapabileceğini okuyup izin vermenizin ardından açılır.</string>
+    <string name="plugins24_from_backup">Yedekten geri yüklendi: izin verene kadar kapalı</string>
+    <string name="plugins24_key_kept">Yedekteki anahtar korunuyor. Yalnızca değiştirmek için yenisini yazın.</string>
+    <string name="diy_sign_in">%1$s için yeniden oturum açın: sitesi girişi kabul etmedi. Hiçbir şey değiştirilmedi.</string>
+    <string name="diy_check">%1$s, insan olduğunuzu doğrulamak istiyor. Sitesini Trackhop\'tan açın, orada yanıtlayın ve yeniden eşitleyin.</string>
+    <string name="diy_changed">%1$s artık eskisi gibi yanıt vermiyor, bu yüzden Trackhop onu okuyamıyor. Hiçbir şey değiştirilmedi. O sitedeki çalma listelerinizi Trackhop\'a bir kez daha gösterin.</string>
+    <string name="diy_too_long">%1$s: bu liste, Trackhop\'un kendi eklediğiniz bir hizmetten okuduğundan daha uzun. Hiçbir şey değiştirilmedi.</string>
+    <string name="diy_limit">%1$s: şimdilik yeterince istek gönderildi. Hiçbir şey değiştirilmedi. Bir saat sonra yeniden deneyin.</string>
+    <string name="diy_paused">%1$s şu anda düzgün yanıt vermiyor. Hiçbir şey değiştirilmedi. Bir saat sonra yeniden deneyin.</string>
+    <string name="diy_address">%1$s: bu hizmetin adresi internette değil, bu yüzden Trackhop ona bağlanmaz.</string>
+    <string name="diy_gone">%1$s Trackhop\'tan kaldırıldı. Eşitlemeyi düzenleyip başka bir kaynak seçin.</string>
+    <string name="diy_playlist_gone">Bu çalma listesi artık %1$s üzerinde yok. Eşitlemeyi düzenleyip başka birini seçin.</string>
+    <string name="diy_newer">%1$s hizmetini kullanmak için Trackhop\'u güncelleyin: daha yeni bir sürümde oluşturuldu.</string>
+    <string name="diy_note">Bu hizmeti, sitesinin Trackhop\'a gösterdiklerinden yola çıkarak kendiniz eklediniz. Yalnızca okunur ve site değişince çalışmayabilir.</string>
+    <string name="note_removals_wait_custom">Şimdilik kaldırılmadı: %1$d. %2$s hizmetini kendiniz eklediniz, bu yüzden Trackhop onun için bir şey kaldırmadan önce sorar. Kaldırmak için önizlemeyi açıp onaylayın.</string>
+    <string name="restore_missing_diy">%1$s için yeniden oturum açmanız gerekiyor. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve zamanlamaları bunu bekler.</string>
+    <string name="note_custom_left_out">Dışarıda bırakılan: %1$d. %2$s bu şarkıları sayıyor ama hangileri olduğunu söylemedi.</string>
 </resources>

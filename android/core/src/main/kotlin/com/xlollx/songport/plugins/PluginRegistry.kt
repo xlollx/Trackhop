@@ -13,15 +13,15 @@ import java.util.Base64
  * file while [KEYS] is empty.
  */
 object PluginRegistry {
-    /** Placeholder until the repository exists: where its Pages site will be. */
+    /** Its Pages site. Nothing asks it while [PluginsSwitch] is off. */
     const val BASE = "https://xlollx.github.io/trackhop-plugins"
 
     /**
      * The registry's Ed25519 public keys, base64 of the raw 32 bytes (`openssl pkey -pubout -outform
-     * DER | tail -c 32 | base64`). More than one during a key change. Empty until the maintainer
-     * creates the key (plugins-registry/README.md, "Signing key"): no catalog is used until then.
+     * DER | tail -c 32 | base64`). More than one during a key change (plugins-registry/docs/publishing.md). The
+     * private half is only in the registry's publishing workflow.
      */
-    val KEYS: List<String> = emptyList()
+    val KEYS: List<String> = listOf("oa+cvRqAV0bToaNAhpnTjxnErga1DcXZXoH3yBBi2EQ=")
 
     /** [KEYS] (or [encoded]) as usable public keys; malformed or weak ones are dropped. */
     fun keys(encoded: List<String> = KEYS): List<ByteArray> = encoded.mapNotNull { k ->
@@ -46,7 +46,7 @@ object PluginRegistry {
 
 /** Why the registry's latest file is not in use (the last good copy, if any, still is). */
 enum class RegistryProblem {
-    /** No registry key in this build yet ([PluginRegistry.KEYS]): nothing from the registry is used. */
+    /** No registry key in this build ([PluginRegistry.KEYS]): nothing from the registry is used. */
     NOT_CONFIGURED,
     /** No connection, or no answer in time. */
     OFFLINE,

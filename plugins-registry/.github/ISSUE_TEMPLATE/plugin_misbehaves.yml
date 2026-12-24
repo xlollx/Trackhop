@@ -1,0 +1,34 @@
+name: A listed plugin misbehaves
+description: It is not what it says, breaks somebody's terms, or nobody looks after it any more.
+labels: [plugin review]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If it puts people at risk (it collects data, it was taken over, it misleads on purpose), do not write it here:
+        send a [private report](https://github.com/xlollx/trackhop-plugins/security/advisories/new).
+  - type: input
+    id: plugin
+    attributes:
+      label: Which plugin
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - It is not what its description says
+        - Its source does not allow this use
+        - I own the source and want it taken out
+        - Its author does not answer any more
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you saw
+      description: Facts others can check, with links.
+    validations:
+      required: true

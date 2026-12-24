@@ -920,6 +920,8 @@ class SyncEngine(
                 env.log("engine", "${job.name}: ${src.displayName} listed ${allSource.size} tracks and left $leftOut out that it could not read: nothing they would remove is removed")
             }
         }
+        // What such a source lists and could not say (a song that came as a code alone): told in any sync, not only where it holds a removal back.
+        if (src.removalsAsk) src.leftOut(srcPlaylistId).let { if (it > 0) notes += str("note_custom_left_out", it, src.label(env)) }
         var gap = if (srcCounted < 0) -1 else (srcCounted - allSource.size).coerceAtLeast(0)
         // Ignored in this sync, or declared absent from this destination service by any sync.
         val ignoredIds = job.ignoredSourceIds.toHashSet()
@@ -1713,6 +1715,11 @@ class SyncEngine(
                     dstTracks.isNotEmpty() && unmatchedOnTarget.isEmpty() && untitled == 0 && uncertain.none { it.chosen.id in dstById } &&
                     HiddenSongs.unnamed(counted(dst, targetId, dstDeclared, dstTracks.size) - dstTracks.size, dst.stillCounted(targetId)) == 0) confirmedExact(job)
             }
+            // Whatever such a source lacks, only the user can say it is gone ([MusicProvider.removalsAsk]).
+            if (src.removalsAsk && extra.isNotEmpty()) {
+                waits = extra.mapTo(HashSet()) { it.id }
+                waitsWhy += str("note_removals_wait_custom", waits.size, src.label(env))
+            }
             // Two-way from Liked songs: a song gone from the list is an unlike only when the service
             // still offers it (see goneLikes). Only where this run could remove at all.
             var unconfirmed = extra.size
@@ -1822,7 +1829,7 @@ class SyncEngine(
         // Only for a sync that may remove (mirror, or a two-way pair): an add-only one never deletes
         // anything, a second copy kept on purpose included.
         val duplicates = ArrayList<Track>()
-        if ((job.mirrorRemovals || pairOn) && !interactive && !targetCreated && !job.archive && toRemove.isEmpty() && dst.canRemoveTracks && dst.removesSingleEntry && sharing.isEmpty() && interrupted == null && !MusicProvider.isLibrary(targetId)) {
+        if ((job.mirrorRemovals || pairOn) && !src.removalsAsk && !interactive && !targetCreated && !job.archive && toRemove.isEmpty() && dst.canRemoveTracks && dst.removesSingleEntry && sharing.isEmpty() && interrupted == null && !MusicProvider.isLibrary(targetId)) {
             val sourceCopies = HashMap<String, Int>()
             for (s in srcTracks) presentLinks[s.id]?.let { sourceCopies.merge(it, 1, Int::plus) }
             for ((id, copies) in dstTracks.groupBy { it.id }) {
