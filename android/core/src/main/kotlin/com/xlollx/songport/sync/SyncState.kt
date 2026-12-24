@@ -148,7 +148,8 @@ object SyncState {
     /** The batches under way, by id. */
     val batches: StateFlow<Map<String, Batch>> get() = _batches
 
-    fun batchStart(id: String, group: String?, order: List<String>) { _batches.update { it + (id to Batch(id, group, order)) } }
+    /** Started again by the system while its paused sync still waits ([checkpoint]), a batch is still paused: the others wait with it. */
+    fun batchStart(id: String, group: String?, order: List<String>) { _batches.update { it + (id to Batch(id, group, order, paused = it[id]?.paused == true)) } }
     /** [jobId] of batch [id] is over (or was skipped). A sync that is not of the batch, or a batch that is over, changes nothing. */
     fun batchDone(id: String, jobId: String, result: JobResult) {
         _batches.update { all ->
