@@ -16,7 +16,10 @@ Kostenlos und Open Source, ohne Trackhop-Konto und ohne Begrenzung der Anzahl an
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) auf Android 8.0 oder neuer (auch über
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), oder [Trackhop Desktop](desktop) /
   den [Docker-Server](docker).
-- Dein Deezer-Konto und ein Spotify-Konto (kostenlos oder Premium).
+- Dein Deezer-Konto und ein Spotify-Konto.
+  Ein kostenloses Spotify-Konto reicht in der Android-App: von GitHub oder F-Droid ohne Weiteres, von
+  Google Play oder AppGallery zusammen mit der kostenlosen [Trackhop Bridge](google-play-version). Sonst
+  brauchst du einen eigenen Spotify-Schlüssel, den Spotify nur Premium-Konten gibt.
 
 ## Schritt für Schritt
 
@@ -24,6 +27,8 @@ Kostenlos und Open Source, ohne Trackhop-Konto und ohne Begrenzung der Anzahl an
 2. **Spotify verbinden**.
 3. Wähle unter *Syncs → Neuer Sync* als Quelle *Deezer* und eine Playlist (oder *Lieblingssongs*, deine favorisierten Songs), als Ziel *Spotify* und
    *Neue Playlist erstellen*. Für mehrere Playlists gleichzeitig: *Werkzeuge → Viele Playlists übertragen*.
+   Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter *Playlists*, hakst
+   die Playlists an, wählst das Ziel und klickst auf *Copy*.
 4. Sieh dir die **Vorschau** an, starte den Sync und prüfe in der **Überprüfung** die Songs, bei denen eine Auswahl nötig ist.
 
 ## Gut zu wissen
@@ -32,12 +37,12 @@ Kostenlos und Open Source, ohne Trackhop-Konto und ohne Begrenzung der Anzahl an
   Anmeldung; später über *Konten → ⋮ → Deezer-Profil*).
 - Über die offizielle Deezer-API (nur für alle, die bereits eine App-ID haben: Trackhop besitzt keine eigene und Deezer
   vergibt keine neuen mehr) enthalten Playlists keinen ISRC-Code. Deshalb werden Songs anhand von Titel,
-  Künstler, Album und Dauer zugeordnet; die schnelle Anmeldung liest auch den ISRC aus. Unsichere Zuordnungen landen in der
-  Überprüfung und werden niemals auf Verdacht hinzugefügt.
+  Künstler, Album und Dauer zugeordnet; die schnelle Anmeldung liest auch den ISRC aus. Auch eine unsichere Zuordnung kann
+  hinzugefügt werden: Sie steht danach in der Überprüfung, damit du sie prüfen kannst.
 - Eine öffentliche Deezer-Playlist kannst du allein über ihren Link synchronisieren, ohne dich bei Deezer anzumelden.
 - Auch eine Übertragung zu YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin und
   Plex funktioniert auf dieselbe Weise.
 
-[Erste Schritte](getting-started) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
+[Erste Schritte](erste-schritte) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
 
 {% include related-transfers.html %}

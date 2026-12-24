@@ -1,6 +1,6 @@
 ---
-title: Keep playlists in sync between Spotify, YouTube Music, Apple Music and more
-description: Sync playlists automatically between Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Navidrome, Jellyfin and Plex. Free, open source, on a schedule, no account.
+title: "Keep playlists in sync on a schedule: how it works"
+description: "How a scheduled playlist sync works in Trackhop: source and target, how often it runs, what is added and what is removed, and the most used pairs."
 ---
 
 # Keep playlists in sync, automatically
@@ -39,9 +39,11 @@ schedule: new songs are added, and with **mirror removals** deleted ones go too.
 - [Spotify and YouTube Music](spotify-to-youtube-music) · [YouTube Music and Spotify](youtube-music-to-spotify)
 - [Spotify and Apple Music](spotify-to-apple-music) · [Apple Music and Spotify](apple-music-to-spotify)
 - [Spotify and TIDAL](spotify-to-tidal) · [TIDAL and Spotify](tidal-to-spotify)
+- [Spotify and Amazon Music](spotify-to-amazon-music) · [Spotify and Qobuz](spotify-qobuz)
 - [Apple Music and YouTube Music](apple-music-to-youtube-music)
 - [Spotify and your Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin)
 
-Free, with no plan to unlock: see [free playlist sync](free-playlist-sync).
+Changes on both sides, not only on one: [two-way sync](two-way-sync). What it costs (nothing) and what it needs:
+[free playlist sync](free-playlist-sync).
 
 [Getting started](getting-started) · [All guide pages](./)

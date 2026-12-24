@@ -19,6 +19,9 @@ ninguna web que vea tus playlists.
   desde F-Droid, Obtainium o GitHub. ¿No tienes teléfono? [Trackhop Desktop](desktop) también lo hace en Windows, macOS
   y Linux.
 - Tus cuentas de Spotify y YouTube Music.
+  Una cuenta gratuita de Spotify basta en la app de Android: la de GitHub o F-Droid tal cual, la de Google
+  Play o AppGallery añadiendo [Trackhop Bridge](google-play-version), que es gratis. Si no, necesitas tu
+  propia clave de Spotify, que Spotify solo da a cuentas Premium.
 
 ## Paso a paso
 
@@ -49,7 +52,7 @@ ninguna web que vea tus playlists.
 
 ## También al revés
 
-Los mismos pasos sirven para pasar de YouTube Music a Spotify, o en ambos sentidos a la vez: una sincronización
+Los mismos pasos sirven para pasar [de YouTube Music a Spotify](pasar-youtube-music-a-spotify), o en ambos sentidos a la vez: una sincronización
 **Bidireccional** mantiene las dos playlists iguales, da igual cuál de las dos edites.
 
 [Primeros pasos](primeros-pasos) · [Solución de problemas](troubleshooting) · [Todas las páginas de la guía](./)

@@ -16,7 +16,10 @@ Miễn phí, mã nguồn mở, không cần tài khoản Trackhop và không gi�
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) trên Android 8.0 trở lên (cũng có trên
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), hoặc [Trackhop Desktop](desktop) /
   [máy chủ Docker](docker).
-- Tài khoản Deezer và tài khoản Spotify của bạn (miễn phí hoặc Premium).
+- Tài khoản Deezer và tài khoản Spotify của bạn.
+  Với ứng dụng Android, tài khoản Spotify miễn phí là đủ: bản từ GitHub hoặc F-Droid dùng được ngay, bản
+  từ Google Play hoặc AppGallery cần thêm [Trackhop Bridge](google-play-version) miễn phí. Các trường hợp
+  khác cần khóa Spotify của riêng bạn, và Spotify chỉ cấp khóa cho tài khoản Premium.
 
 ## Các bước thực hiện
 
@@ -24,6 +27,8 @@ Miễn phí, mã nguồn mở, không cần tài khoản Trackhop và không gi�
 2. **Connect Spotify**.
 3. *Syncs → New sync*: chọn nguồn là *Deezer* cùng một danh sách phát (hoặc *Liked songs*, tức các bài hát yêu thích của bạn), chọn đích là *Spotify*, rồi chọn
    *create a new playlist*. Để chuyển nhiều danh sách phát cùng lúc: *Tools → Transfer many playlists*.
+   Mục này có trong ứng dụng Android; trên Desktop và Docker, hãy mở dịch vụ trong *Playlists*, đánh dấu
+   các danh sách phát, chọn dịch vụ đích rồi nhấn *Copy*.
 4. Chọn **Preview**, chạy đồng bộ, rồi kiểm tra phần **review** để đưa ra lựa chọn cho những bài hát cần thiết.
 
 ## Những điều cần biết
@@ -32,8 +37,8 @@ Miễn phí, mã nguồn mở, không cần tài khoản Trackhop và không gi�
   đăng nhập; về sau, chọn *Accounts → ⋮ → Deezer profile*).
 - Qua API chính thức của Deezer (chỉ dành cho những người đã có ID ứng dụng: Trackhop không có ID riêng và Deezer không còn
   cấp ID mới), danh sách phát không kèm mã ISRC, nên các bài hát được ghép theo tiêu đề,
-  nghệ sĩ, album và thời lượng; tính năng đăng nhập nhanh cũng đọc được cả ISRC. Những kết quả ghép chưa chắc chắn sẽ được đưa vào
-  phần xem xét, không bao giờ được thêm vào bằng cách phỏng đoán.
+  nghệ sĩ, album và thời lượng; tính năng đăng nhập nhanh cũng đọc được cả ISRC. Kết quả chưa chắc chắn cũng có thể được
+  thêm: sau đó nó nằm trong phần **review** để bạn kiểm tra.
 - Có thể đồng bộ danh sách phát Deezer công khai chỉ bằng liên kết, không cần đăng nhập vào Deezer.
 - Bạn cũng có thể dùng cách này để chuyển sang YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin và
   Plex.

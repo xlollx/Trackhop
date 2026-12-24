@@ -13,7 +13,7 @@ i18n: start
 
 | ช่องทาง | หมายเหตุ |
 |---|---|
-| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | F-Droid สร้างจากซอร์สโค้ดและเซ็นด้วยคีย์เดียวกับ APK บน GitHub ( reproducible build ) จึงอัปเดตทับกันได้ เวอร์ชันใหม่จะมาถึงช้ากว่าบน GitHub ไม่กี่วัน |
+| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | F-Droid สร้างจากซอร์สโค้ดและเซ็นด้วยคีย์เดียวกับ APK บน GitHub ( reproducible build ) จึงอัปเดตทับกันได้ อาจตามหลัง GitHub หลายเวอร์ชัน |
 | [Obtainium](https://github.com/ImranR98/Obtainium) | เพิ่ม `https://github.com/xlollx/Trackhop`: ทุกรุ่นที่เผยแพร่บน GitHub จะถูกส่งไปยังโทรศัพท์โดยอัตโนมัติ |
 | [GitHub Releases](https://github.com/xlollx/Trackhop/releases/latest) | APK ที่เซ็นแล้วของทุกเวอร์ชัน |
 | [Huawei AppGallery](https://appgallery.huawei.com/app/C119677919) | เวอร์ชันจากร้านแอป: ใช้ API อย่างเป็นทางการเท่านั้น ปลั๊กอิน [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) ฟรีจะเพิ่มช่องทางแบบ Quick route ([เลือก Trackhop แบบไหนดี?](versions)) |

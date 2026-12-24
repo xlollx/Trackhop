@@ -1,6 +1,6 @@
 ---
 title: Transfer liked songs between Spotify, YouTube Music, Apple Music and more
-description: Copy your liked songs, favourites and saved albums from one music service to another for free, and keep them in sync. Open source, no account, no limits.
+description: Copy liked songs, favourites, saved albums and followed artists between Spotify, YouTube Music, Apple Music, TIDAL, Amazon Music and more, for free, and keep them in sync. No account, no track limit.
 ---
 
 # Transfer your liked songs
@@ -21,6 +21,12 @@ another service, with no track limit, and can **keep them in sync**.
 - Thousands of liked songs are fine: the search runs in the background and the app shows its
   progress; the review lists what was not found.
 - On YouTube Music "Liked music" can hold videos too: they are read as "artist - title".
-- Followed artists can be synced as well.
+- On Amazon Music (since 2.4.6), choose the playlist with the heart as the target: that is where its liked
+  songs are ([Spotify to Amazon Music, step by step](spotify-to-amazon-music)).
+- On TIDAL they go to your collection, albums and artists included ([Spotify to TIDAL](spotify-to-tidal)).
+- On your own server they become stars on Navidrome, favourites on Jellyfin and five stars on Plex
+  ([Spotify on your server](spotify-to-navidrome-jellyfin)).
+- Saved albums and followed artists are syncs of their own, on the services that have them (not on the few
+  Amazon Music accounts still on Amazon's older player).
 
 [Keep playlists in sync](sync-playlists) · [All guide pages](./)
