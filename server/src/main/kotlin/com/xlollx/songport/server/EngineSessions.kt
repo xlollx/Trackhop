@@ -121,11 +121,13 @@ internal object EngineSessions {
         }
     }
 
-    /** The session as the closed profile holds it: cookies, then what the page stored. Nobody is asked anything. */
-    private fun read(place: BrowserPlace, profile: String, site: WebSite): String? {
-        if (site.cookies == null && site.storage == null && site.pick == null) return null
-        return place.read(profile).use { b -> site.session(b.cookies()) ?: site.storage?.let { st -> st.read(b.localStorage(st.origin)) } }
-    }
+    /**
+     * The session as the closed profile holds it: cookies, then what the page stored. Nobody is asked
+     * anything. Done also for a site that has it in neither: a sign-in made of cookies that end with the
+     * browser is still there afterwards only because of this ([BrowserSession.close]).
+     */
+    private fun read(place: BrowserPlace, profile: String, site: WebSite): String? =
+        place.read(profile).use { b -> site.session(b.cookies()) ?: site.storage?.let { st -> st.read(b.localStorage(st.origin)) } }
 
     /** The session as the site's own page sends it: its home opened once in that profile, its requests watched. */
     private fun visitFor(place: BrowserPlace, profile: String, site: WebSite, who: BrowserIdentity): String? {
