@@ -5030,4 +5030,5 @@
     <string name="backup_file_too_large">此文件对这部手机的内存来说太大。占用最多的是“文件”歌单：请在保存它的设备上删除不需要的副本，然后重新保存。</string>
     <string name="restore_missing_unknown">未知服务</string>
     <string name="error_list_not_whole">%1$s 没有列出整个播放列表。播放列表保持原样，以免丢失歌曲。</string>
+    <string name="note_multi_hidden">未移除：%1$d 首。%2$s 统计有 %4$d 首歌，但只列出了 %3$d 首，所以这些可能是它隐藏的歌，而不是你移除的。它们会留在你的其他播放列表里。如果确实是你移除的，请打开预览并确认。</string>
 </resources>

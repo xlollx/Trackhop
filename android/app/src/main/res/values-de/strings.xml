@@ -5188,4 +5188,5 @@
     <string name="backup_file_too_large">Diese Datei ist zu groß für den Speicher dieses Telefons. Am meisten Platz brauchen die Datei-Playlists: Lösche dort, wo sie gespeichert wurde, die Kopien, die du nicht brauchst, und speichere sie neu.</string>
     <string name="restore_missing_unknown">ein unbekannter Dienst</string>
     <string name="error_list_not_whole">%1$s hat nicht die ganze Playlist aufgelistet. Sie bleibt, wie sie ist, damit kein Titel verloren geht.</string>
+    <string name="note_multi_hidden">Nicht entfernt: %1$d. %2$s hat %3$d der %4$d Songs aufgelistet, die es zählt; diese blendet es also vielleicht nur aus, und du hast sie gar nicht entfernt. Sie bleiben in deinen anderen Playlists. Hast du sie doch entfernt, öffne die Vorschau und bestätige.</string>
 </resources>
