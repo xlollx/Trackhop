@@ -65,8 +65,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {code: before, ref: d5b3ca12d2bbd44ab2480a6423446a54bad3fc35}
-          - {code: fixed, ref: e67f9af78154aa6ac360e55b2eadd1571b75737f}
+          - {code: first, ref: 5109d3f5831eb8cd197d9811f71739423a2ec495}
+          - {code: second, ref: 5109d3f5831eb8cd197d9811f71739423a2ec495}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -92,8 +92,8 @@ jobs:
 
       - name: The two tests again and again, on a busy machine
         env:
-          CLASSES: "*StartOnceTest.stoppingOne*,*MultiSyncWebTest.theApiStops*"
-          REPS: 40
+          CLASSES: "*StartOnceTest,*RunMarksTest,*MultiSyncWebTest.theApiStops*,*MultiSyncWebTest.stopEnds*"
+          REPS: 12
         run: |
           for i in 1 2 3; do (while :; do :; done) & done
           timeout 12m gradle -p server -I "$RUNNER_TEMP/repeat.gradle" again --no-daemon --continue || true
@@ -101,6 +101,6 @@ jobs:
 
       - name: The two classes again and again, side by side
         env:
-          CLASSES: "*StartOnceTest,*MultiSyncWebTest"
+          CLASSES: "*StartOnceTest,*RunMarksTest,*MultiSyncWebTest"
           REPS: 20
         run: timeout 16m gradle -p server -I "$RUNNER_TEMP/repeat.gradle" again --no-daemon --continue || true
