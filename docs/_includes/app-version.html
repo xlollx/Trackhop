@@ -1,0 +1,3 @@
+{%- comment -%} The app's latest version. An include, so that the page showing it is dated by it (scripts/site_data.py). {%- endcomment -%}
+{%- assign app = site.data.releases | where: "kind", "app" | first -%}
+{{- app.version -}}

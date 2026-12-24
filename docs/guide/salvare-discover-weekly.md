@@ -35,7 +35,7 @@ Quasi sempre si vuole il primo: un archivio di tutto quello che Discover Weekly 
    > non lo permette più dalla fine del 2024. Con quel collegamento quelle playlist risultano vuote o
    > non compaiono: è una regola di Spotify, non un errore di Trackhop. L'accesso rapido passa dal
    > web player di Spotify e le vede. Non è un'interfaccia ufficiale, quindi leggi prima
-   > [le sue note](troubleshooting#spotify) (in inglese). Nella versione Google Play arriva con il
+   > [le sue note](risoluzione-problemi#spotify). Nella versione Google Play arriva con il
    > plugin gratuito [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest).
 3. **Nuova sync**: *Sync → Nuova sync*. Come **Origine** scegli *Discover Weekly* tra le tue
    playlist Spotify.

@@ -493,3 +493,57 @@ netease-qq:
 without-a-paid-service:
   en: /guide/without-a-paid-service
   it: /guide/senza-abbonamento
+troubleshooting:
+  en: /guide/troubleshooting
+  it: /guide/risoluzione-problemi
+  es: /guide/solucion-de-problemas
+  pt-BR: /guide/solucao-de-problemas
+  fr: /guide/depannage
+  de: /guide/fehlerbehebung
+  pl: /guide/rozwiazywanie-problemow
+  ru: /guide/reshenie-problem
+  tr: /guide/sorun-giderme
+  ja: /guide/troubleshooting-ja
+  ko: /guide/troubleshooting-ko
+  zh: /guide/troubleshooting-zh
+  id: /guide/pemecahan-masalah
+  hi: /guide/samasya-nivaran
+  vi: /guide/khac-phuc-su-co
+  uk: /guide/usunennya-nespravnostey
+  th: /guide/kan-kaekhai-panha
+sync-playlists:
+  en: /guide/sync-playlists
+  it: /guide/playlist-sincronizzate
+  es: /guide/mantener-playlists-sincronizadas
+  pt-BR: /guide/manter-playlists-sincronizadas
+  fr: /guide/garder-playlists-synchronisees
+  de: /guide/playlists-synchron-halten
+  pl: /guide/synchronizacja-playlist
+  ru: /guide/sinkhronizatsiya-pleylistov
+  tr: /guide/calma-listesi-senkronizasyonu
+  ja: /guide/sync-playlists-ja
+  ko: /guide/sync-playlists-ko
+  zh: /guide/sync-playlists-zh
+  id: /guide/sinkronisasi-playlist
+  hi: /guide/playlist-sync-mein-rakhein
+  vi: /guide/dong-bo-danh-sach-phat
+  uk: /guide/synkhronizatsiya-pleylystiv
+  th: /guide/sing-playlist-attanomat
+google-play-version:
+  en: /guide/google-play-version
+  it: /guide/trackhop-da-google-play
+  es: /guide/trackhop-de-google-play
+  pt-BR: /guide/trackhop-do-google-play
+  fr: /guide/trackhop-depuis-google-play
+  de: /guide/trackhop-aus-google-play
+  pl: /guide/trackhop-z-google-play
+  ru: /guide/trackhop-iz-google-play
+  tr: /guide/google-play-surumu
+  ja: /guide/google-play-version-ja
+  ko: /guide/google-play-version-ko
+  zh: /guide/google-play-version-zh
+  id: /guide/versi-google-play
+  hi: /guide/google-play-version-hi
+  vi: /guide/phien-ban-google-play
+  uk: /guide/versiya-z-google-play
+  th: /guide/google-play-version-th

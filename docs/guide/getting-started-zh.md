@@ -38,7 +38,7 @@ i18n: start
 在 **Jellyfin** 上，你也可以使用 **Quick Connect** 登录：输入服务器地址，然后在已登录的设备上批准该代码
 （无需密码，因此也适用于单点登录）。
 通过 Subsonic 服务器方式连接 **Ampache** 时，密码不是你的账号密码：请参阅
-[故障排除](troubleshooting#personal-servers)。
+[故障排除](troubleshooting-zh#personal-servers)。
 文件无需任何设置。
 
 连接后，在账号上选择 *⋮ → 测试连接*，即可一次检查登录、歌单和搜索。
@@ -98,7 +98,7 @@ Trackhop 只连接一个服务时也很实用。连接一个服务后，空的 *
 
 Spotify 不允许官方连接（你自己的开发者密钥）读取 Spotify 自己制作的歌单（Discover Weekly、Release Radar、daylist）：
 这些歌单会显示为空或找不到。这是 Spotify 的规定，并非错误；快捷方式可以读取它们。请参阅
-[故障排除](troubleshooting#spotify)。
+[故障排除](troubleshooting-zh#spotify)。
 
 [所有指南页面](./)
 

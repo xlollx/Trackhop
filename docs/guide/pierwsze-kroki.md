@@ -41,7 +41,7 @@ Serwery osobiste (Navidrome/Subsonic, Jellyfin, Emby, Plex) wymagają tylko adre
 W **Jellyfin** możesz też zalogować się przez **Quick Connect**: wpisz adres serwera, a potem zatwierdź
 kod na urządzeniu, na którym już jesteś zalogowany (bez hasła, więc działa to także z logowaniem jednokrotnym).
 W **Ampache**, połączonym jako serwer Subsonic, hasło nie jest hasłem do twojego konta: zobacz
-[Rozwiązywanie problemów](troubleshooting#personal-servers).
+[Rozwiązywanie problemów](rozwiazywanie-problemow#personal-servers).
 Pliki nie wymagają niczego.
 
 Po połączeniu *⋮ → Testuj połączenie* na koncie sprawdza logowanie, playlisty i wyszukiwanie za jednym razem.
@@ -112,7 +112,7 @@ zamknij ją znakiem ×.
 
 Spotify nie pozwala oficjalnemu połączeniu (z własnym kluczem deweloperskim) odczytywać playlist tworzonych przez samo Spotify
 (Discover Weekly, Release Radar, daylist): wyglądają na puste albo ich nie ma. To reguła Spotify, nie błąd;
-szybka ścieżka je odczyta. Zobacz [Rozwiązywanie problemów](troubleshooting#spotify).
+szybka ścieżka je odczyta. Zobacz [Rozwiązywanie problemów](rozwiazywanie-problemow#spotify).
 
 [Wszystkie strony poradnika](./)
 
