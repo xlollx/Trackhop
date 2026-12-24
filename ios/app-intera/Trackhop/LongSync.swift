@@ -26,11 +26,15 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
     private var hot: Date?
     private var tired = false
     private var darkAfter: TimeInterval = 45
+    /// Only for the tests: a simulator is always charged and never warm.
+    private var pretend = (low: false, warm: false)
 
     override init() {
         super.init()
         #if targetEnvironment(simulator)
-        if let s = ProcessInfo.processInfo.environment["DARK_AFTER"].flatMap(TimeInterval.init) { darkAfter = s }
+        let given = ProcessInfo.processInfo.environment
+        if let s = given["DARK_AFTER"].flatMap(TimeInterval.init) { darkAfter = s }
+        pretend = (given["LOW_BATTERY"] != nil, given["WARM"] != nil)
         #endif
         UIDevice.current.isBatteryMonitoringEnabled = true
         UNUserNotificationCenter.current().delegate = self
@@ -125,7 +129,7 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
 
     private func battery() {
         let d = UIDevice.current
-        let low = d.batteryState == .unplugged && d.batteryLevel >= 0 && d.batteryLevel < 0.2
+        let low = d.batteryState == .unplugged && d.batteryLevel >= 0 && d.batteryLevel < 0.2 || pretend.low
         if low && !tired && keeps {
             tired = true; lighten()
             note = "Battery under 20% and not charging: Trackhop no longer keeps the screen on."
@@ -134,7 +138,7 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
     }
 
     private func heat(_ server: PhoneServer) {
-        let warm = ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue
+        let warm = ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue || pretend.warm
         if warm && hot == nil { hot = Date(); server.sleep(); note = "Your iPhone is warm: pausing for a minute." }
         else if let since = hot, !warm, Date().timeIntervalSince(since) > 60 { hot = nil; note = nil; server.goOn() }
     }
