@@ -103,6 +103,22 @@ class SyncBatchTest {
         }
     }
 
+    /** Paused for long, its worker is stopped by the phone and started again, the same batch: the others do not start meanwhile. */
+    @Test fun aBatchStartedAgainIsStillPaused() {
+        SyncState.batchStart("p5", null, listOf("y1", "y2"))
+        try {
+            assertTrue(SyncState.startInBatch("p5", "y1"))
+            SyncState.pauseAll()
+            SyncState.batchStart("p5", null, listOf("y1", "y2"))
+            assertTrue(SyncState.startInBatch("p5", "y2"))
+            assertEquals(SyncState.Run.PAUSING, SyncState.run("y2"))
+            SyncState.resumeAll()
+            assertEquals(SyncState.Run.RUNNING, SyncState.run("y2"))
+        } finally {
+            listOf("y1", "y2").forEach { SyncState.finish(it) }; SyncState.batchEnd("p5")
+        }
+    }
+
     /** "Stop all" on the notification: the turns still to come too, those of several plain syncs as well. */
     @Test fun stopAllReachesTheTurnsStillToCome() {
         SyncState.batchStart("s1", null, listOf("y1", "y2", "y3"))

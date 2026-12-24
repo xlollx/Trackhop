@@ -369,4 +369,48 @@ class SyncNotificationFlowTest : FlowTest() {
             runCatching { waitFor("syncs finished", 60_000) { SyncState.running.value.isEmpty() } }
         }
     }
+
+    /** The same of three syncs in one work ("Pause all" on a batch between the same two accounts): the two that wait do not start under the pause, and all three get there on Resume. */
+    @Test
+    fun aPausedBatchThatAndroidStoppedGoesOnWhenResumed() {
+        val jobs = (1..3).map { i ->
+            SyncJob("batch-pause-$i", "Batch paused $i", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "batch-pause-$i", "Batch paused $i"))
+        }
+        synchronized(FakeWorld) { jobs.forEach { FakeWorld.playlists.getValue("deezer").add(FakeWorld.FakePlaylist(it.id, it.name, mutableListOf())) } }
+        instr.runOnMainSync { store.update { it.copy(jobs = jobs) }; store.flush() }
+        val wm = WorkManager.getInstance(app)
+        val work = OneTimeWorkRequestBuilder<SyncWorker>()
+            .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
+            .setInputData(workDataOf(SyncWorker.KEY_JOB to "batch-long-pause", SyncWorker.KEY_JOBS to jobs.map { it.id }.toTypedArray(), SyncWorker.KEY_SCHEDULED to true))
+            .build()
+        fun state() = wm.getWorkInfoById(work.id).get()?.state
+        val hold = CompletableDeferred<Unit>()
+        FakeWorld.hold = hold
+        try {
+            wm.enqueue(work)
+            waitFor("the first reading its source", 60_000) { FakeWorld.heldReads.get() >= 1 }
+            val first = SyncState.running.value.keys.single()
+            SyncState.pauseAll()
+            FakeWorld.hold = null
+            hold.complete(Unit)
+            waitFor("paused for real", 20_000) { SyncState.run(first) == SyncState.Run.PAUSED }
+            shell("dumpsys battery unplug"); shell("dumpsys battery set level 5")
+            waitFor("its work stopped by Android", 60_000) { state() == WorkInfo.State.ENQUEUED }
+            shell("dumpsys battery reset")
+            waitFor("started again, the next one waits under the pause too", 180_000) {
+                SyncState.running.value.size == 2 && SyncState.running.value.keys.all { SyncState.run(it) == SyncState.Run.PAUSED }
+            }
+            assertTrue("nothing written under the pause", jobs.all { FakeWorld.playlist("deezer", it.name)!!.tracks.isEmpty() })
+            SyncState.resumeAll()
+            waitFor("all three at their end", 90_000) { SyncState.running.value.isEmpty() && jobs.all { j -> store.data.reports.any { it.jobId == j.id && it.ok && !it.partial } } }
+            jobs.forEach { assertEquals(it.name, 6, FakeWorld.playlist("deezer", it.name)!!.tracks.size) }
+        } finally {
+            shell("dumpsys battery reset")
+            hold.complete(Unit)
+            FakeWorld.hold = null
+            wm.cancelWorkById(work.id)
+            SyncState.stopAll()
+            runCatching { waitFor("syncs finished", 60_000) { SyncState.running.value.isEmpty() } }
+        }
+    }
 }
