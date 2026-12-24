@@ -137,7 +137,7 @@ class AddedPluginsTest {
             // LinkResolver's other lines are about links nobody gave to a plugin.
             val part = if (f.name == "LinkResolver.kt") text.substringAfter("fun byPlugin").substringBefore("private suspend fun own") else text
             call.findAll(part).map { it.groupValues[2] }.filter { it != "it" }.toList().also { calls ->
-                assertEquals("a log line of ${f.name} this test cannot read", Regex("""\blog\((?!\))""").findAll(part).count(), calls.size + Regex("""\blog\("Plugins", it\)""").findAll(part).count())
+                assertEquals("a log line of ${f.name} this test cannot read", Regex("""(?<!fun )\blog\((?!\))""").findAll(part).count(), calls.size + Regex("""\blog\("Plugins", it\)""").findAll(part).count())
             }
         }.toSet()
         assertEquals(written.keys, found)
