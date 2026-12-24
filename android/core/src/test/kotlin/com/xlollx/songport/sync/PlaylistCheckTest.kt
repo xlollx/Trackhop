@@ -42,7 +42,7 @@ class PlaylistCheckTest {
     }
 
     @Before fun setUp() { env = ContractEnv(); PlaylistCheck.pauseMs = 0; shrinkRereadMs = 0; env.store.updateSettings { it.copy(unplayableCheck = true) } }
-    @After fun tearDown() { PlaylistCheck.pauseMs = 1_500; shrinkRereadMs = 3_000; Providers.testDoubles = emptyList(); Providers.install(emptyList()) }
+    @After fun tearDown() { PlaylistCheck.pauseMs = 1_500; shrinkRereadMs = 3_000; Providers.testDoubles = emptyList(); Providers.install(emptyList()); Providers.configure(emptyMap(), connectors = emptyList()) }
 
     private fun t(n: Int, plays: Boolean = true) = Track(id = "s$n", title = "Song number $n", artists = listOf("Band $n"), durationMs = 200_000L + n * 5_000, available = plays)
     private fun run(s: Service, at: Long = now, all: Boolean = false) = runBlocking { PlaylistCheck.run(env, listOf(s), all, at) }
@@ -85,6 +85,7 @@ class PlaylistCheckTest {
         env.store.updateSettings { it.copy(unplayableCheck = false) }
         val s = Service()
         Providers.install(listOf(Providers.Factory("svc") { s }))
+        Providers.configure(emptyMap(), connectors = listOf("svc"))
         assertFalse("no sync yet", PlaylistCheck.offered(env))
         env.store.addReport(SyncReport(id = "r", jobId = "j", jobName = "j", startedEpoch = now, durationMs = 1_000, added = 3))
         assertTrue(PlaylistCheck.offered(env))

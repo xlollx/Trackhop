@@ -45,7 +45,8 @@ internal fun PlaylistNoticesPage(snackbar: SnackbarHostState, onReplace: (Playli
     if (all.isEmpty()) settings()
     if (all.isEmpty()) return ToolEmpty(stringResource(R.string.notices_title), body = stringResource(R.string.notices_none), icon = Icons.Filled.NotificationsNone)
     for (kind in PlaylistNotices.Kind.entries) {
-        val of = all.filter { it.kind == kind }.ifEmpty { continue }
+        val of = all.filter { it.kind == kind }
+        if (of.isEmpty()) continue
         PrefSection(stringResource(kindTitle(kind)), Modifier.testTag("notices_${kind.key}"), accent = kindColor(kind)) {
             of.forEach { NoticeCard(it, snackbar, onReplace) }
         }

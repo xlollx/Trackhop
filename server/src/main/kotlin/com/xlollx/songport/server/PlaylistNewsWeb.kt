@@ -105,7 +105,8 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
         body.append("<p>" + Html.postButton("/tools/unplayable", env.text("unplayable_undo"), "secondary", mapOf("service" to fix.provider, "action" to "undo", "playlist" to fix.playlistId)) + "</p>")
     }
     for (kind in Kind.entries) {
-        val of = all.filter { it.kind == kind }.ifEmpty { continue }
+        val of = all.filter { it.kind == kind }
+        if (of.isEmpty()) continue
         body.append("<h2>${h(env.text(PlaylistNews.title(kind)))}</h2>")
         for (e in of) {
             val service = Providers.byId(e.provider)?.label(env) ?: e.provider

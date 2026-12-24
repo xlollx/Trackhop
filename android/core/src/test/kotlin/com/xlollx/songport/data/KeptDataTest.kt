@@ -144,6 +144,7 @@ class KeptDataTest {
         "labels" to JOINED, "savedSchedules" to JOINED, "blocklist" to JOINED, "followedArtists" to JOINED, "followedVenues" to JOINED, "discogsWantAlerts" to JOINED,
         "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED,
         "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
+        "watchNotices" to FILE,
         "clientSecrets" to ENCRYPTED,
         // The folders, and what depends on one: another device has others.
         "backupFolder" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
@@ -292,6 +293,8 @@ class KeptDataTest {
         "session_keep_alive" to DEVICE, "keepalive" to DEVICE, "server_alerts" to DEVICE, "unplayable_weekly" to DEVICE, "radio" to DEVICE, // when, and what was told
         "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,
         "crash_log" to DEVICE, "host_log" to DEVICE,
+        "song_answers" to MISSED, // the songs gone or swapped that are fine as they are: asked about once more
+        "playlist_looks" to DEVICE, "playlist_news" to DEVICE, // when each playlist was last looked at for them, and the day's telling
 
         "artist_alerts" to AGAIN, "concert_alerts" to AGAIN, // what was seen: the first look says nothing
         "apple_favorites" to AGAIN, "plex_loved" to AGAIN, "apple_full_list_write" to AGAIN, "signed_in_users" to AGAIN, "library_scans" to AGAIN, "freshness" to AGAIN,
@@ -320,6 +323,7 @@ class KeptDataTest {
         "playlist-history" to MISSED, // the time machine's versions
         "users.json" to MISSED, "invites.json" to MISSED, "groups" to MISSED, // the people of a shared server, and the shared playlists it keeps for others
         "several-people" to DEVICE, "sessions.json" to DEVICE, "cli.json" to DEVICE, "\$FILE.tmp" to DEVICE, "updates.properties" to DEVICE, "uploads" to DEVICE, "unfinished" to DEVICE,
+        "playlist-notices.json" to DEVICE,
         "diagnostics.log" to DEVICE, "songport.log" to DEVICE, "device-logs" to DEVICE, "databases" to DEVICE,
         "plugin-registry" to AGAIN, "lyrics-misses.tsv" to AGAIN, "lists" to AGAIN,
         "rule-dates" to AGAIN, // when a playlist by rules saw each song first: counted from the restore
