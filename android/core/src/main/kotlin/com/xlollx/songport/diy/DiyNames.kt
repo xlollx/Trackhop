@@ -53,7 +53,7 @@ class DiyNames(services: List<Named>) {
         private val ID = Regex("""(?<![\w.])custom\.([1-9]\d{0,3})(?![\w]|\.\w)""")
 
         /** The part of a host that is the site's own: `musicablu.example` of `api.musicablu.example`, `x.co.uk` of `www.x.co.uk`. */
-        private fun site(host: String): String {
+        internal fun site(host: String): String {
             val l = host.split('.')
             return l.takeLast(if (l.size > 2 && l.last().length == 2 && l[l.size - 2].length <= 3) 3 else 2).joinToString(".")
         }
