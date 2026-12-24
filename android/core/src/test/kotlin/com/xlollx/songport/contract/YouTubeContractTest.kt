@@ -7,6 +7,7 @@ import com.xlollx.songport.net.get
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.BuildDefaults
 import com.xlollx.songport.providers.YouTubeProvider
+import com.xlollx.songport.sync.LibraryTools
 import com.xlollx.songport.sync.QuotaMeter
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -65,6 +66,27 @@ class YouTubeContractTest : ContractTest() {
         next(); assertEquals(18, next().query("id")!!.split(',').size) // distinct ids: the duplicate is not asked twice
         noMoreRequests()
         assertEquals(6L, QuotaMeter.used(env.store.data, "youtube"))
+    }
+
+    /** "Deleted video" is YouTube's word, not a song's name: no search of the hundred a day is spent on it. */
+    @Test fun aVideoWithNoNameLeftIsNotSearchedOneWithItsNameIs() = runBlocking {
+        json(page(listOf(
+            """{"id":"PLIp","snippet":{"title":"Private video","resourceId":{"videoId":"priv"}},"contentDetails":{"videoId":"priv"}}""",
+            """{"id":"PLId","snippet":{"title":"Deleted video","resourceId":{"videoId":"del"}},"contentDetails":{"videoId":"del"}}""",
+            item(3), item(4),
+        ), null))
+        json("""{"items":[{"id":"${vid(4)}"}]}""")
+        val u = yt.unplayable(env, "PL1")
+        assertEquals(listOf("private", "deleted", "deleted"), u.map { it.reason })
+        next(); next(); noMoreRequests()
+        json("""{"items":[]}""")
+        assertNull(LibraryTools.proposeReplacement(env, yt, u[0]))
+        noMoreRequests()
+        assertNull(LibraryTools.proposeReplacement(env, yt, u[1]))
+        noMoreRequests()
+        assertNull(LibraryTools.proposeReplacement(env, yt, u[2]))
+        assertEquals("Artist 3 Song 3", next().query("q"))
+        assertEquals(listOf(false, false, true), u.map { it.named })
     }
 
     @Test fun aChannelWithNoPlaylistsAndNoLikesLooksEmpty() = runBlocking {
