@@ -9,7 +9,6 @@ data/ClosedStoreTest.kt      # looks at the JVM's own threads
 net/HttpOnceTest.kt      # answers by hand on a socket of its own; what it checks (a request is never sent twice) is in src/prova-linux-test
 net/TypedAddressTest.kt      # answers by hand on a socket of its own
 sync/RadioSamplerTest.kt      # answers by hand on a socket of its own
-plugins/PluginCatalogTest.kt      # sets a proxy of Java's
 shared/GroupLogTest.kt      # counts with Java's BigInteger
 sync/SyncStateTest.kt      # makes an Env through Java's reflection
 sync/MerchTest.kt      # takes the host of an address for certain, as Java's types let it

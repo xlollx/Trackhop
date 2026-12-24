@@ -41,14 +41,17 @@ class Thread(val body: () -> Unit, val name: String) {
     }
     fun join() { done?.result }
     fun join(ms: Long) { val end = System.currentTimeMillis() + ms; while (isAlive && System.currentTimeMillis() < end) sleep(5) }
-    fun interrupt() = Unit
+    /** Of the thread itself (`Thread.currentThread().interrupt()`): remembered for [interrupted]. Of another one: nothing. */
+    fun interrupt() { if (done == null) told = true }
     companion object {
         fun sleep(ms: Long) { platform.posix.usleep((ms * 1000).toUInt()) }
-        /** Only to say again that it was interrupted, which nobody does here. */
         fun currentThread(): Thread = Thread {}
+        /** Whether this thread was told to stop by [interrupt] on itself, the only way there is here; asking clears it, as on Java. */
+        fun interrupted(): Boolean = told.also { told = false }
     }
 }
 
+@kotlin.native.concurrent.ThreadLocal private var told = false
 @kotlin.native.concurrent.ThreadLocal private val ofThisThread = HashMap<Any, Any?>()
 class ThreadLocal<T> {
     @Suppress("UNCHECKED_CAST") fun get(): T? = ofThisThread[this] as T?
