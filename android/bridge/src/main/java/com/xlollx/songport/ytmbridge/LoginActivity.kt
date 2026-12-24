@@ -146,7 +146,7 @@ class LoginActivity : ComponentActivity() {
 
     private fun finishWith(cookies: String) {
         val session = Session.forSlot(slot)
-        session.save(this, cookies, null)
+        val turn = session.signIn(this, cookies)
         // A new session: the renewals start afresh.
         YtmRenewal.forget(slot)
         // Closed at once: the account's name is looked up afterwards, the screen never waits for it.
@@ -154,7 +154,7 @@ class LoginActivity : ComponentActivity() {
         val s = slot
         thread {
             val name = runCatching { YtmClient(app, s).accountName() }.getOrNull()
-            if (name != null && session.cookies(app) == cookies) session.save(app, cookies, name)
+            if (name != null) session.name(app, turn, name)
         }
         setResult(RESULT_OK)
         finish()

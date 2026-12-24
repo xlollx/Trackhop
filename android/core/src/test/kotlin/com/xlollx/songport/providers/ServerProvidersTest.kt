@@ -592,6 +592,28 @@ class FakeServerProvidersTest {
         assertEquals("Playlist", item["Type"].str)
     }
 
+    /** Two copies of a song share their entry id, so taking one out writes the whole list: from half a listing, once, the other half went. */
+    @Test fun jellyfinWritesNoListingGivenInPart() = runBlocking {
+        val items = listOf("a" to "1", "b" to "2", "b" to "2", "c" to "3", "d" to "4")
+        var short = 0
+        answer = { r ->
+            if (r.method == "GET" && r.path == "/Playlists/pl/Items") {
+                val now = if (short > 0) items.take(3).also { short-- } else items
+                200 to """{"Items":[${now.joinToString(",") { (id, e) -> """{"Id":"$id","Name":"Song $id","Type":"Audio","PlaylistItemId":"$e"}""" }}],"TotalRecordCount":${now.size}}"""
+            } else if (r.method == "POST" && r.path == "/Playlists/pl") 204 to "" else jellyfin108(r)
+        }
+        val p = JellyfinProvider()
+        p.login(ctx, url, "admin", "pw")
+        val list = p.tracks(ctx, "pl")
+        short = 1
+        requests.clear()
+        p.removeTracks(ctx, "pl", listOf(list[2]))
+        val w = requests.single { it.method == "POST" }
+        assertEquals("""{"Ids":["a","b","c","d"]}""", w.body)
+        assertTrue("copies: the order is written whole", p.orderDropsUnlisted(list))
+        assertFalse("none: each song is moved", p.orderDropsUnlisted(list.distinctBy { it.id }))
+    }
+
     @Test fun jellyfin108FindsAccentedTitlesAsWritten() = runBlocking {
         answer = ::jellyfin108
         val p = JellyfinProvider()
@@ -1177,7 +1199,9 @@ class FakeServerProvidersTest {
         val byTitle = p.search(ctx, plain)
         assertEquals(setOf("3", "4"), byTitle.map { it.id }.toSet())
         assertEquals(byTitle.sortedByDescending { Matcher.score(plain, it) }, byTitle)
-        assertEquals(listOf("oxygene part 4", "Oxygene, Pt. 4", "oxygene"), requests.map { assertEquals("/hubs/search", it.path); it.query["query"]?.single() })
+        assertEquals(listOf("oxygene part 4", "Oxygene, Pt. 4", "oxygene"), requests.filter { it.path == "/hubs/search" }.map { it.query["query"]?.single() })
+        // Then the libraries' own list, by a word of the title (#220): this server refuses it, and that is no error.
+        assertEquals(listOf("/library/sections"), requests.map { it.path }.filter { it != "/hubs/search" })
     }
 
     @Test fun plexListsTheMusicLibrariesWithTheirTags() = runBlocking {

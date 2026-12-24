@@ -16,7 +16,10 @@ celular: o Trackhop Desktop e o Docker não têm acesso ao Apple Music.)
 ## O que você precisa
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) no Android 8.0 ou mais recente.
-- Uma assinatura do Apple Music e uma conta do Spotify (gratuita ou Premium).
+- Uma assinatura do Apple Music e uma conta do Spotify.
+  Uma conta gratuita do Spotify basta no app Android: o do GitHub ou do F-Droid como está, o do Google
+  Play ou da AppGallery com o [Trackhop Bridge](google-play-version), que é gratuito. Caso contrário, você
+  precisa de uma chave própria do Spotify, que ele só dá a contas Premium.
 
 ## Passo a passo
 

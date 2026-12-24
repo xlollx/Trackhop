@@ -14,7 +14,7 @@ Thanks for helping. Issues and pull requests are welcome, from anyone.
 Requirements: JDK 17, Android SDK with platform 36. From `android/`:
 
 ```bash
-./gradlew :core:test :ytm:test testFullDebugUnitTest :bridge:testDebugUnitTest   # what CI runs
+./gradlew :core:test :ytm:test :yandex:test testFullDebugUnitTest :bridge:testDebugUnitTest   # what CI runs
 ./gradlew assembleFullDebug                                                      # GitHub build
 ```
 
@@ -54,3 +54,7 @@ Without API keys the OAuth services show as "Not configured"; files and personal
 
 Trackhop is under AGPL-3.0-only with the additional terms in [NOTICE](NOTICE). By opening a pull request
 you agree that your contribution is released under the same license.
+
+You keep the copyright of what you write. You also allow the maintainer (xlollx) to distribute it as
+part of Trackhop under other terms when an app store requires them. The source code stays public under
+AGPL-3.0-only.

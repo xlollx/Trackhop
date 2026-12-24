@@ -225,6 +225,14 @@ object AmazonBridge {
         }, 60_000L)
     }
 
+    /** Closes the kept player now, when no call is waiting in it: the next one that needs it opens it again. */
+    fun releaseIdle() {
+        if (page != null) Handler(Looper.getMainLooper()).post {
+            val w = page
+            if (w != null && results.isEmpty() && System.currentTimeMillis() - pageUsed >= EngineUse.QUIET_MS) { page = null; runCatching { w.stopLoading(); w.destroy() } }
+        }
+    }
+
     private fun fresh(at: Long) = System.currentTimeMillis() - at < TTL_MS
 
     /** The headers kept with the session, while they are young enough to still carry a live token. */
@@ -249,6 +257,8 @@ object AmazonBridge {
     @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
     private fun capture(app: Context, domain: String, keep: Boolean = false, skill: Boolean = false): Player {
         val latch = CountDownLatch(1)
+        // The player stays open a while: what it shows after a sign-out is not kept.
+        val turn = AmazonSession.turn.now
         // Written from the WebView thread, read here: atomic holders, not plain locals.
         val headers = AtomicReference<Map<String, String>?>(null)
         val config = AtomicReference<JsonObject?>(null)
@@ -267,7 +277,7 @@ object AmazonBridge {
             fun headers(json: String, ua: String?, host: String?) {
                 calls.incrementAndGet()
                 val map = headersOf(json) ?: run { anonymous.incrementAndGet(); return }
-                AmazonSession.saveHeaders(app, json, ua, host)
+                if (!AmazonSession.turn.during(turn) { AmazonSession.saveHeaders(app, json, ua, host) }) return
                 headers.set(map)
                 userAgent.set(ua)
                 latch.countDown()

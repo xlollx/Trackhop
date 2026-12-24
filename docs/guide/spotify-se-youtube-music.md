@@ -19,6 +19,9 @@ Trackhop आपकी Spotify प्लेलिस्ट (या आपके �
   F-Droid, Obtainium या GitHub से। फ़ोन नहीं है? [Trackhop Desktop](desktop) से यह काम Windows, macOS
   और Linux पर भी किया जा सकता है।
 - आपके Spotify और YouTube Music अकाउंट।
+  Android ऐप में मुफ़्त Spotify खाता काफ़ी है: GitHub या F-Droid वाला ऐप सीधे, Google Play या AppGallery
+  वाला मुफ़्त [Trackhop Bridge](google-play-version) जोड़ने पर। बाकी मामलों में आपकी अपनी Spotify कुंजी
+  चाहिए, जो Spotify सिर्फ़ Premium खातों को देता है।
 
 ## चरण-दर-चरण
 
@@ -38,6 +41,8 @@ Trackhop आपकी Spotify प्लेलिस्ट (या आपके �
 - **Mirror removals** चुनने पर Spotify से हटाए गए गाने YouTube Music से भी हट जाते हैं। अगर किसी रन से
   प्लेलिस्ट का बड़ा हिस्सा हटने वाला हो, तो वह रुककर पहले आपसे पूछता है।
 - **Keep the source order** गाने जोड़ने के बाद YouTube Music प्लेलिस्ट को Spotify वाले क्रम में रखता है।
+- YouTube Music की प्लेलिस्ट **YouTube ऐप में भी दिखती हैं**। यह सामान्य है: यह वही प्लेलिस्ट है, इसलिए वहाँ हटाने पर वह YouTube
+  Music से भी हट जाती है। Trackhop की बनाई प्लेलिस्ट सिर्फ़ आपको दिखती हैं।
 - Trackhop जिन ट्रैक को पक्के तौर पर नहीं ढूँढ पाता, वे **review** में चले जाते हैं: कोई सुझाव चुनें या
   लिंक पेस्ट करें; आपका चुनाव अगली बार के लिए याद रख लिया जाता है।
 - म्यूज़िक वीडियो, लाइव वर्ज़न और रीमास्टर: Trackhop मिलान के लिए शीर्षक, कलाकारों और अवधि की तुलना करता है, और

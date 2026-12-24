@@ -98,6 +98,51 @@ class RunMarksTest {
         assertTrue(RunMarks.afterRestart(env()).isEmpty())
     }
 
+    /** The person's engine stops in the instant a sync was asked for, before a thread took it: no mark, and not "running" for ever. */
+    @Test fun aRunStoppedBeforeItBeganLeavesNoMark() {
+        val env = env()
+        val job = job(env)
+        repeat(100) { n ->
+            val runner = Runner(env)
+            runner.start(job)
+            runner.stop()
+            kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeout(10_000) { runner.ended() } }
+            assertFalse("still running, stop $n", runner.isRunning(job.id))
+            assertFalse("still marked, stop $n", File(data, "kv/running.json").readText().contains(job.id))
+        }
+    }
+
+    /** How far it had got is written while it runs, and said after: on an iPhone in the words of an iPhone. */
+    @Test fun anInterruptedSyncSaysHowFarItHadGot() {
+        env().let { before ->
+            job(before)
+            before.marks.begin(RunMarks.SYNC, "j1", "Road trip", "/syncs/j1")
+            before.marks.progress(RunMarks.SYNC, "j1", 1240, 5000)
+            before.marks.progress(RunMarks.SYNC, "by its schedule", 1, 2)
+        }
+        val env = restarted()
+        assertEquals("1,240 of 5,000", env.marks.interrupted().single().reached)
+        // Seen at work no more: what is written after does not change it.
+        env.marks.progress(RunMarks.SYNC, "j1", 1, 2)
+        assertEquals(1240, env.marks.interrupted().single().done)
+        assertTrue(env.store.data.reports.single().error!!, env.store.data.reports.single().error!!.startsWith("Interrupted by a restart of Trackhop at 1,240 of 5,000 songs"))
+        val home = get("/").body()
+        assertTrue(home, home.contains("It had got to song 1,240 of 5,000") && home.contains(">Retry</button>"))
+        Auth.appRedirect = "songport://callback"
+        // Inside the app the pages open for its own window only.
+        val cookie = LocalOwner.redeem(LocalOwner.openUrl("").substringAfter("c="))!!.substringBefore(';')
+        fun window(path: String) = client.send(
+            HttpRequest.newBuilder(URI("http://127.0.0.1:${server!!.address.port}$path")).header("Authorization", auth).header("Cookie", cookie).GET().build(), HttpResponse.BodyHandlers.ofString())
+        try {
+            val phone = window("/").body()
+            assertTrue(phone, phone.contains("iOS stopped Trackhop while it was off the screen. 1,240 of 5,000 done: nothing was lost.") && phone.contains(">Go on</button>") && phone.contains("Paused since "))
+            // On the sync's own page too, where the app opens again if it was there.
+            val own = window("/syncs/j1").body()
+            assertTrue(own, own.contains("Paused since ") && own.contains("1,240 of 5,000 done: nothing was lost.") && own.contains(">Go on</button>"))
+            assertEquals("Paused: iOS stopped Trackhop while it was off the screen at 1,240 of 5,000 songs. Nothing was lost: run it again to go on from there.", RunMarks.said(env.marks.interrupted().single()))
+        } finally { Auth.appRedirect = null }
+    }
+
     @Test fun startingATaskAgainClearsItsOlderInterruptedMarks() {
         val marks = env().marks
         marks.begin(RunMarks.TASK, "t1", "Full backup", "/tools/backup", now = 1)

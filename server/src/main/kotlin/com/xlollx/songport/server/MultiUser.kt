@@ -80,6 +80,7 @@ class MultiUser private constructor(
     /** A line of the admin's log. [people] are the user names in it, which a report for asking for help leaves out ([Log.people]). */
     private fun log(message: String, vararg people: String) {
         // Only what can be a user name, and not without end: a name typed at the sign-in page comes here too.
+        ServerCommunity.noteWhoIsHere(admin.env)
         Log.people += listOf(adminName) + users.names() + people.filter { NAME.matches(it) && Log.people.size < MAX_NAMED }
         admin.env.log("users", message)
     }
@@ -155,7 +156,8 @@ class MultiUser private constructor(
     private val handler = HttpHandler { ex ->
         try {
             route(ex)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // An Error too (memory finished, a stack overflowed): Desktop goes on after it, so the page and the log say it.
             log("${ex.requestMethod} ${ex.requestURI.path}: ${e.javaClass.simpleName}: ${e.message}")
             runCatching { send(ex, 500, page("Something went wrong", """<div class="card err">${h(e.message ?: e.javaClass.simpleName)}</div><p><a href="/">Back</a></p>""")) }
         } finally {
@@ -199,7 +201,7 @@ class MultiUser private constructor(
         if (path == "/login") return login(ex, method)
         if (parts.size == 2 && parts[0] == "invite") return acceptInvite(ex, method, parts[1])
         val name = signedIn(ex) ?: return askToSignIn(ex, method)
-        if (method == "POST" && !sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return send(ex, 403, "Cross-site request refused", "text/plain")
+        if (method == "POST" && !sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return otherOrigin(ex)
         when {
             path == "/logout" && method == "POST" -> logout(ex)
             path == "/account" -> account(ex, method, name)
@@ -273,7 +275,7 @@ class MultiUser private constructor(
         if (name == adminName) MessageDigest.isEqual(password.toByteArray(), config.password!!.toByteArray()) else users.check(name, password)
 
     private fun askToSignIn(ex: HttpExchange, method: String) {
-        if (method != "GET") return send(ex, 401, "Sign in first", "text/plain")
+        if (method != "GET") return admin.web.sendSignInEnded(ex, "Sign in first", "Your sign-in had ended, so this was not saved. Sign in, then do it again.", "/login", "Sign in")
         val wanted = subPath.strip(ex.requestURI.rawPath) + (ex.requestURI.rawQuery?.let { "?$it" } ?: "")
         redirect(ex, if (wanted == "/") "/login" else "/login?next=${enc(wanted)}")
     }
@@ -285,7 +287,7 @@ class MultiUser private constructor(
         val query = form(ex.requestURI.rawQuery.orEmpty())
         val next = safeNext(query["next"])
         if (method != "POST") return send(ex, 200, loginPage(next, null))
-        if (!sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return send(ex, 403, "Cross-site request refused", "text/plain")
+        if (!sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return otherOrigin(ex)
         val f = form(String(ex.requestBody.readNBytes(MAX_FORM), StandardCharsets.UTF_8))
         val name = normalize(f["user"].orEmpty())
         // A browser that signed in to this name before has its own count (LoginLimit.kt, KnownBrowser).
@@ -326,7 +328,7 @@ class MultiUser private constructor(
         ))
         var error: String? = null
         if (method == "POST") {
-            if (!sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return send(ex, 403, "Cross-site request refused", "text/plain")
+            if (!sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return otherOrigin(ex)
             val f = form(String(ex.requestBody.readNBytes(MAX_FORM), StandardCharsets.UTF_8))
             val password = f["password"].orEmpty()
             when {
@@ -540,6 +542,14 @@ $pending$rows
         return if (dir.renameTo(target)) target else dir
     }
 
+    /** As an engine's: a change that did not come from these pages is refused, and a browser is told why. */
+    private fun otherOrigin(ex: HttpExchange) {
+        val header = { name: String -> ex.requestHeaders.getFirst(name) }
+        if (!OriginRefused.isPage(header)) return send(ex, 403, OriginRefused.PLAIN, "text/plain")
+        val (title, body) = OriginRefused.page(header, config.baseUrl, admin.env)
+        send(ex, 403, page(title, body))
+    }
+
     private fun page(title: String, body: String, account: Html.Account? = null, path: String = "") =
         Html.page(title, body, admin.version, null, Html.Edition.SERVER, path, account)
 
@@ -574,6 +584,8 @@ $pending$rows
         internal const val COOKIE = "trackhop_session"
         /** Settings a person's engine receives besides the container's: their name, the shared data folder, the server's port. */
         internal const val ACCOUNT = "TRACKHOP_ACCOUNT"
+        /** The running shared server's data folder, and whether anybody but its admin has a Trackhop there. */
+        @Volatile internal var others: Pair<File, () -> Boolean>? = null
         internal const val ROOT = "TRACKHOP_ROOT"
         internal const val PORT = "TRACKHOP_PORT"
         internal const val PERMISSIONS = "TRACKHOP_PERMISSIONS"
@@ -631,6 +643,7 @@ $pending$rows
             }
             val admin = launch(Config(env - "SONGPORT_PASSWORD"), Html.Edition.SERVER, account = Html.Account(adminName, true))
             val hub = MultiUser(config, env, admin, users, Sessions(File(config.dataDir, "sessions.json"), adminName), Invites(File(config.dataDir, "invites.json")), adminName)
+            others = admin.env.dataDir to { users.names().isNotEmpty() }
             hub.users.names().forEach { hub.startEngine(it) }
             val server = HttpServer.create(InetSocketAddress(config.port), 0)
             server.executor = pagesExecutor(64)
@@ -653,6 +666,7 @@ $pending$rows
         server?.stop(0)
         engines.keys.toList().forEach { stopEngine(it) }
         admin.stop()
+        others = null
     }
 }
 

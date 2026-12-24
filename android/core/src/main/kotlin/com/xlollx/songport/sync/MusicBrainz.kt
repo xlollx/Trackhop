@@ -24,6 +24,9 @@ import com.xlollx.songport.platform.Env
  * [ArtistMixSource.userAgent] ("Trackhop/<version> ( https://trackhop.org )"). An answer is
  * remembered for months, "no recording" included. It is a help, never a step: when MusicBrainz is
  * unreachable or busy the sync matches by title, as it always did.
+ *
+ * With Settings › Exact recording via Deezer off ([mayLookUp]) nothing here asks: the syncs and the lists they
+ * fill use what is remembered, however old. [get] alone goes on asking, for the pages opened to ask MusicBrainz.
  */
 object MusicBrainz {
     /** One request a second, for the whole process: the sync engine's lookups and the artist mix share it. */
@@ -73,18 +76,30 @@ object MusicBrainz {
         }
     } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
 
+    /** The user lets the syncs, and the lists they fill, look things up (`isrcLookup`): asked by everything here that takes an [Env]. */
+    internal fun mayLookUp(env: Env): Boolean = env.store.data.settings.isrcLookup
+
     /** The recording ids MusicBrainz lists for [isrc]; empty when it knows none, or could not be asked. Never throws. */
     suspend fun recordings(env: Env, isrc: String): List<String> {
         val k = isrc.trim().uppercase().replace("-", "")
         if (!ISRC.matches(k)) return emptyList()
+        synchronized(memory) { memory[k] }?.let { return it }
+        return turn.on(k) { ask(env, k) }
+    }
+
+    /** The same recording asked by two syncs at once is one question. */
+    private val turn = com.xlollx.songport.net.OnePerKey()
+
+    private suspend fun ask(env: Env, k: String): List<String> {
         synchronized(memory) { memory[k] }?.let { return it }
         val prefs = env.keyValues(PREFS)
         prefs[k]?.let { saved ->
             val ids = saved.substringBefore('|').split(',').filter { it.isNotEmpty() }
             val at = saved.substringAfter('|', "0").toLongOrNull() ?: 0
             if (now() - at < (if (ids.isEmpty()) NEGATIVE_TTL_MS else TTL_MS)) { synchronized(memory) { memory[k] = ids }; return ids }
+            if (!mayLookUp(env)) return ids
         }
-        if (now() < restUntil) return emptyList()
+        if (!mayLookUp(env) || now() < restUntil) return emptyList()
         val found = try {
             pace.paced { lookup(k) }
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -128,9 +143,9 @@ object MusicBrainz {
         prefs[k]?.let { saved ->
             val titles = saved.substringBefore('|').split('\u001F').filter { it.isNotEmpty() }
             val at = saved.substringAfter('|', "0").toLongOrNull() ?: 0
-            if (now() - at < (if (titles.isEmpty()) NEGATIVE_TTL_MS else TTL_MS)) return titles
+            if (!mayLookUp(env) || now() - at < (if (titles.isEmpty()) NEGATIVE_TTL_MS else TTL_MS)) return titles
         }
-        if (now() < restUntil) return emptyList()
+        if (!mayLookUp(env) || now() < restUntil) return emptyList()
         val recording = recordings(env, k).firstOrNull() ?: return emptyList()
         val rec = get("recording/$recording?inc=work-rels&fmt=json") ?: return emptyList()
         val works = runCatching { parseJson(rec)["relations"].arr }.getOrDefault(emptyList())
@@ -192,6 +207,7 @@ object MusicBrainz {
      * Remembered like the recordings. Never throws but for cancellation.
      */
     suspend fun artistByName(env: Env, name: String, albums: Collection<String> = emptyList()): String? {
+        if (!mayLookUp(env)) return artistByNameKnown(env, name, albums)
         val n = Matcher.normalizeArtist(name)
         if (n.isBlank()) return null
         val prefs = env.keyValues(NAMES)

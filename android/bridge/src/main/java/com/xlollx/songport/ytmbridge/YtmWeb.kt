@@ -25,8 +25,8 @@ import java.util.concurrent.atomic.AtomicLong
  * `Origin` and `Sec-Fetch-*` headers, exactly like the player's requests.
  *
  * One hidden WebView per account, created lazily on the main thread, stays on a tiny same-origin
- * document (`/robots.txt`: a few hundred bytes, no scripts of its own) and runs every request as a
- * `fetch`. Responses come back through a JavaScript interface keyed by request id, so several
+ * document (`/robots.txt`: a few hundred bytes, no scripts of its own), closed after a few minutes
+ * without calls, and runs every request as a `fetch`. Responses come back through a JavaScript interface keyed by request id, so several
  * requests can be in flight. Callers block, so this is never used on the main thread. The primary
  * account's engine runs in the WebView's default profile, as it always has; an extra account's in
  * that account's own profile ([Slots]), with its own cookies.
@@ -55,6 +55,9 @@ object YtmWeb {
      */
     fun upload(ctx: Context, path: String, bytes: ByteArray, headers: Map<String, String>, contentType: String, timeoutMs: Long = 60_000, slot: String = Slots.PRIMARY): Response =
         engine(slot).run(ctx, timeoutMs) { id -> uploadScript(id, path, java.util.Base64.getEncoder().encodeToString(bytes), headers, contentType) }
+
+    /** Closes the engines no call is using: the next call starts one again. */
+    fun releaseIdle() = engines.values.forEach { it.releaseIdle() }
 
     /** Drops the engine, for instance after a sign-out: the next call starts a fresh one. */
     fun reset(slot: String = Slots.PRIMARY) = engine(slot).reset()
@@ -90,6 +93,17 @@ object YtmWeb {
         @Volatile private var retryAt = 0L
         private val ids = AtomicLong(1)
         private val pending = ConcurrentHashMap<String, CompletableFuture<Response>>()
+        private val use = EngineUse()
+        private val idle = Runnable { close() }
+
+        /** On the main thread. Not one that is broken: that stays as it is, so the calls keep to plain HTTP. */
+        private fun close() {
+            var w: WebView? = null
+            use.ifIdle { if (!broken) { w = web; web = null; ready = null } }
+            w?.let { runCatching { it.destroy() } }
+        }
+
+        fun releaseIdle() { if (web != null && use.quiet()) main.post(idle) }
 
         fun usable(): Boolean = !broken && System.currentTimeMillis() >= retryAt
 
@@ -106,6 +120,13 @@ object YtmWeb {
 
         /** Runs the script [make] writes for a request id in the page, and waits for its answer. */
         fun run(ctx: Context, timeoutMs: Long, make: (String) -> String): Response {
+            use.enter()
+            try { return call(ctx, timeoutMs, make) } finally {
+                if (use.leave()) { main.removeCallbacks(idle); main.postDelayed(idle, IDLE_MS) }
+            }
+        }
+
+        private fun call(ctx: Context, timeoutMs: Long, make: (String) -> String): Response {
             ensureStarted(ctx.applicationContext)
             val id = ids.getAndIncrement().toString()
             val future = CompletableFuture<Response>()
@@ -205,6 +226,8 @@ object YtmWeb {
 
     private const val PAGE = "${Session.ORIGIN}/robots.txt"
     private const val INIT_TIMEOUT_S = 20L
+    /** How long the page stays without calls, as the other services' ([WebEngine.Config.idleMs]). It used to stay for good. */
+    private const val IDLE_MS = 3 * 60_000L
     /** After a start the connection failed, how long calls go over plain HTTP before the engine is tried again. */
     private const val RETRY_MS = 60_000L
 

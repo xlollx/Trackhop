@@ -23,7 +23,18 @@ object LinkResolver {
         return listOfNotNull(s, once, twice).distinct()
     }
 
-    suspend fun resolve(ctx: Context, text: String): PlaylistLinks.Ref? {
+    /** What Trackhop's own services make of [text]; only when that is nothing, an installed web plugin that reads such links. */
+    suspend fun resolve(ctx: Context, text: String): PlaylistLinks.Ref? = own(ctx, text) ?: byPlugin(ctx, text)
+
+    /** The playlist of a web plugin that [text]'s link opens; null when none reads it, or it could not. */
+    suspend fun byPlugin(ctx: Context, text: String): PlaylistLinks.Ref? = try {
+        Providers.plugins()?.resolve(com.xlollx.songport.platform.AndroidEnv.of(ctx), text)
+    } catch (e: com.xlollx.songport.model.ProviderException) {
+        Diagnostics.log(ctx, "link", "web plugin: ${e.message}")
+        null
+    }
+
+    private suspend fun own(ctx: Context, text: String): PlaylistLinks.Ref? {
         PlaylistLinks.parse(text)?.let { return it }
         val url = URL.find(text)?.value ?: return null
         for (ua in listOf(Http.DESKTOP_UA, Http.MOBILE_UA)) {

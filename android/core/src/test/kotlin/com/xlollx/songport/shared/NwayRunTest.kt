@@ -73,6 +73,21 @@ class NwayRunTest {
         assertEquals(0.25f, s.fraction!!, 0.001f)
     }
 
+    @Test fun severalAtOnceAreAllAtWork() {
+        val batch = SyncState.Batch("b", "g1", order, order.take(2), order.take(2).associateWith { SyncState.JobResult() })
+        val s = NwayRun.of(members, mapOf("d-tidal" to Progress(Progress.Step.MATCHING, 50, 100), "d-qobuz" to Progress(Progress.Step.MATCHING, 1, 4)), batch)!!
+        assertEquals(mapOf("spotify" to NwayRun.Phase.DONE, "tidal" to NwayRun.Phase.NOW, "qobuz" to NwayRun.Phase.NOW), phases(s))
+        assertEquals(listOf("d-tidal", "d-qobuz"), s.jobIds)
+        assertEquals("tidal", s.now!!.provider)
+        assertEquals(50, s.progress!!.done)
+        assertEquals("TIDAL +1", NwayRun.named(s, "TIDAL"))
+        assertEquals(2 to 3, s.place to s.total)
+        // Two of four syncs over, half of the third, a quarter of the fourth.
+        assertEquals(0.6875f, s.fraction!!, 0.001f)
+        val alone = NwayRun.of(members, mapOf("d-tidal" to null), batch)!!
+        assertEquals("TIDAL", NwayRun.named(alone, "TIDAL"))
+    }
+
     @Test fun theSourceComesFirst() {
         assertEquals(listOf("tidal", "spotify", "qobuz"), NwayRun.sourceFirst(members, "d-tidal").map { it.playlist.provider })
         assertEquals(listOf("spotify", "tidal", "qobuz"), NwayRun.sourceFirst(members, null).map { it.playlist.provider })

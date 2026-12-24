@@ -115,6 +115,20 @@ class DiscoverTest {
         assertEquals(ServiceSearch.SITES.size, ServiceSearch.SITES.map { it.serviceId }.toSet().size)
     }
 
+    /** Qobuz's web player turns phones away ("at least 1024 pixels wide"): its store opens on them, one address per country. */
+    @Test fun qobuzIsSearchedInItsStoreInThePhonesCountry() {
+        val qobuz = ServiceSearch.SITES.first { it.serviceId == "qobuz" }
+        val before = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.ITALY)
+            assertEquals("https://www.qobuz.com/it-it/search?q=AC%20DC%20Thunderstruck", qobuz.url(ServiceSearch.query("Thunderstruck", "AC/DC")))
+            java.util.Locale.setDefault(java.util.Locale.KOREA)
+            assertEquals("https://www.qobuz.com/us-en/search?q=One", qobuz.url("One"))
+        } finally {
+            java.util.Locale.setDefault(before)
+        }
+    }
+
     // ------------------------------------------------------------ wrapped
 
     @Test fun musicalAgeFollowsTheMedianYear() {

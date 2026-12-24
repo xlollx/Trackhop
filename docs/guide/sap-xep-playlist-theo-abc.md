@@ -1,11 +1,11 @@
 ---
-title: "Sắp xếp danh sách phát theo thứ tự bảng chữ cái, theo nghệ sĩ hoặc theo ngày thêm"
+title: "Sắp xếp danh sách phát Spotify theo bảng chữ cái"
 description: "Xếp danh sách phát theo thứ tự A đến Z theo tên bài hát hoặc nghệ sĩ, cũ nhất hoặc mới nhất trước, hoặc xáo trộn. Dùng ứng dụng trên Spotify, YouTube Music, Apple Music và nhiều dịch vụ khác, hoặc từ tệp danh sách phát ngay trong trình duyệt. Miễn phí và mã nguồn mở."
 lang: vi
 i18n: sort-alpha
 ---
 
-# Sắp xếp danh sách phát theo thứ tự bảng chữ cái
+# Sắp xếp danh sách phát Spotify theo bảng chữ cái
 
 Danh sách phát giữ nguyên thứ tự lúc các bài hát được thêm vào. Để sắp xếp từ A đến Z theo tên bài hát, từ A đến Z theo nghệ sĩ, cũ nhất hoặc mới nhất trước, hay theo thứ tự ngẫu nhiên, Trackhop có hai cách: trong ứng dụng, trên chính dịch vụ có danh sách phát đó, hoặc từ một tệp danh sách phát trong trình duyệt. Dù cách nào, danh sách phát gốc vẫn được giữ nguyên.
 

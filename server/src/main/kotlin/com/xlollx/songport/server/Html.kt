@@ -24,9 +24,12 @@ object Html {
 
     /** Where the engine runs: in a container ([SERVER]) or as an app on the user's computer ([DESKTOP]). */
     /** [stage]: Docker server was a beta from 0.4.0 and Trackhop Desktop from 0.4.1; both are out of it ("") since 0.8.1/2.3, keep the paths for a future "alpha"/"beta". */
-    enum class Edition(val product: String, val guide: String, val stage: String) {
+    enum class Edition(private val own: String, val guide: String, val stage: String) {
         SERVER("Trackhop server", "https://trackhop.org/guide/docker", ""),
         DESKTOP("Trackhop Desktop", "https://trackhop.org/guide/desktop", ""),
+        ;
+        /** The iPhone app is Desktop's own edition, in a window of its own. */
+        val product: String get() = if (Auth.appRedirect != null) "Trackhop for iPhone" else own
     }
 
     /** The index of every guide page, with a search box at its top: the footer's way to the help. */
@@ -43,6 +46,18 @@ object Html {
      * shows Trackhop (and a service's sign-in, which a form starts, not a link).
      */
     private const val DESKTOP_LINKS = """<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.host===location.host)return;e.preventDefault();location.href='trackhop-external:'+a.href})</script>"""
+
+    /**
+     * On an iPhone or an iPad the text follows the size chosen in Settings › Display (Safari gives it only to pages that
+     * ask, in the system's own body font: 17 px at the ordinary size). Nowhere else: a Mac has no such setting and no touch screen.
+     */
+    private const val TEXT_SIZE = """<script>(function(){if(!navigator.maxTouchPoints||!window.CSS||!CSS.supports('font','-apple-system-body'))return;var d=document.documentElement,s=document.createElement('span');s.style.font='-apple-system-body';d.appendChild(s);var k=parseFloat(getComputedStyle(s).fontSize)/17;d.removeChild(s);if(k>1.02||k<.98)d.style.webkitTextSizeAdjust=Math.round(Math.min(k,2)*100)+'%'})()</script>"""
+
+    /**
+     * A field takes the name of the label written just before it: a screen reader (VoiceOver, TalkBack, NVDA) says it, and a
+     * tap on the words lands in the field. Forms are written all over the server: said once here, so none can forget it.
+     */
+    internal const val FIELD_NAMES = """<script>(function(){var n=0;document.querySelectorAll('label:not([for])').forEach(function(l){if(l.control)return;var F='input,select,textarea',f=l.nextElementSibling,i=0;while(f&&i++<3&&f.matches('p,small,span')&&!f.querySelector(F))f=f.nextElementSibling;if(f&&!f.matches(F))f=f.matches('label,form')?null:f.querySelector(F);if(!f||/^(hidden|radio|checkbox)$/.test(f.type)||f.labels&&f.labels.length)return;if(!f.id)f.id='field-'+(++n);l.htmlFor=f.id})})()</script>"""
 
     private val NAV = listOf("/" to "Syncs", "/playlists" to "Playlists", "/connectors" to "Services", "/tools" to "Tools", "/log" to "Log", "/notifications" to "Notifications", "/settings" to "Settings")
 
@@ -158,7 +173,8 @@ object Html {
 ${refreshSeconds?.let { """<noscript><meta http-equiv="refresh" content="$it"></noscript>""" } ?: ""}
 <title>${h(title)} · Trackhop</title>
 <link rel="stylesheet" href="/style.css">
-${if (edition == Edition.DESKTOP) DESKTOP_LINKS else Pwa.HEAD}
+$TEXT_SIZE
+${if (Auth.appRedirect != null) "" else if (edition == Edition.DESKTOP) DESKTOP_LINKS else Pwa.HEAD}
 </head><body>
 <header class="top"><a class="brand" href="/"><span class="tile">$MARK</span><span class="wmw" role="img" aria-label="Trackhop">$WORDMARK</span>${if (edition.stage.isNotEmpty()) """ <span class="${edition.stage}">${edition.stage}</span>""" else ""}</a>
 ${if (showNav) "<nav>${nav(path, account)}</nav>" else ""}${supportMenu()}</header>
@@ -168,9 +184,10 @@ ${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ Back</a>""" } ?: ""
 <h1>${heading ?: h(title)}</h1>
 $body
 </main>
-<footer>${supportMenu()}<br>
-${h(edition.product)} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">Guide</a> · <a href="$GUIDES">Search the guides</a> · <a href="https://github.com/xlollx/Trackhop" title="Free software under the AGPL-3.0: this is its source code">Source code</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP) " · " + postButton("/quit", "Quit Trackhop", "link", confirm = "Stop Trackhop? Scheduled syncs run only while it is running.") else ""}</footer>
+<footer>${supportMenu().let { if (it.isEmpty()) "" else "$it<br>" }}
+${h(if (Auth.appRedirect == null) edition.product else "Trackhop")} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">Guide</a> · <a href="$GUIDES">Search the guides</a> · <a href="https://github.com/xlollx/Trackhop" title="Free software under the AGPL-3.0: this is its source code">Source code</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP && Auth.appRedirect == null) " · " + postButton("/quit", "Quit Trackhop", "link", confirm = "Stop Trackhop? Scheduled syncs run only while it is running.") else ""}</footer>
 ${linkWatch(refreshSeconds)}
+$FIELD_NAMES
 </body></html>"""
 
     /**
@@ -193,9 +210,9 @@ setTimeout(watch,30000)})()</script>"""
 
     /**
      * "Support Trackhop" at the top and in the footer: Ko-fi or GitHub Sponsors in a small menu
-     * (no script). Optional and unlocks nothing.
+     * (no script). Optional and unlocks nothing. Not in an iPhone app of the App Store, which wants gifts paid through Apple.
      */
-    private fun supportMenu() = """<details class="support"><summary>☕ Support</summary><div class="pop">""" +
+    private fun supportMenu() = if (Auth.appRedirect != null && ServerPlugins.storeRules) "" else """<details class="support"><summary>☕ Support</summary><div class="pop">""" +
         """<p>Optional: nothing is unlocked, everything stays free. Thank you!</p>""" +
         """<a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener"><span class="i">☕</span><span><b>Ko-fi</b><small>One-off · card or PayPal · no account needed</small></span></a>""" +
         """<a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener"><span class="i">♥</span><span><b>GitHub Sponsors</b><small>Monthly or one-off · with a GitHub account</small></span></a>""" +
@@ -205,6 +222,14 @@ setTimeout(watch,30000)})()</script>"""
      * The app's look (ui/Theme.kt): its Material 3 colours, dark unless the system is light; large
      * soft cards, pill buttons, and the brand "beam" (the same stops as Brand.beam and the site's
      * --beam) behind the header and the home page's hero.
+     *
+     * People open this page on iPhones too, old ones included (IPhoneCssTest keeps these): color-mix() (Safari 16.2)
+     * goes inside "@supports (background:color-mix(...))" after a plain value, since a line before it is no fallback
+     * once a var() is in it; backdrop-filter has its -webkit- twin (until Safari 18); a flex column <button> says its
+     * align-items; :has() (15.4) is never the only way to something. At the end of the sheet: Safari on iPhone zooms
+     * in on a field under 16 px and stays there, so fields are 16 px there alone. Last, touch screens only: navigation
+     * and buttons 44 px high (the equal sync's choice and "more" lines too), bare search fields like the others,
+     * chips and "Back" answering a little outside their edge. With a mouse the pages stay as they are.
      */
     private const val BASE_CSS = """
 :root{--bar:#000;--bg:#fbf8ff;--surface:#f6f2fc;--surface-2:#eae6f1;--line:#cbc4d1;--ink:#1c1b22;--ink-2:#49454f;--ink-3:#6e6878;--accent:#5b3fd9;--accent-ink:#fff;--accent-2:#e6deff;--accent-2-ink:#1b0062;--link:#4c32c4;--ok:#1b7f4b;--err:#b3261e;--radius:20px;color-scheme:light}
@@ -214,7 +239,7 @@ setTimeout(watch,30000)})()</script>"""
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--link)}
 .top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:12px 16px;color:#fff;
- background:linear-gradient(12deg,#000 0%,#1a0000 45%,#400000 80%,#2a10a0 100%),#000;position:relative;overflow:hidden}
+ background:linear-gradient(12deg,#000 0%,#1a0000 45%,#400000 80%,#2a10a0 100%),#000;position:relative;z-index:21}
 .top>*{position:relative;z-index:1}
 .brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:#fff;text-decoration:none}
 .tile{display:inline-flex;width:36px;height:36px;border-radius:22%;box-shadow:0 0 0 1px rgba(255,255,255,.28)}
@@ -279,7 +304,7 @@ code{background:var(--surface-2);padding:1px 6px;border-radius:6px;word-break:br
 ol li,ul li{margin:4px 0}
 details summary{cursor:pointer}
 footer{max-width:920px;margin:24px auto;padding:0 16px 24px;color:var(--ink-3);font-size:13px;line-height:2}
-.support{position:relative;display:inline-block}.support>summary{list-style:none;cursor:pointer;display:inline-block;padding:5px 14px;border-radius:999px;font-weight:600;font-size:14px;background:var(--surface-2);color:var(--ink)}.support>summary::-webkit-details-marker{display:none}.top .support>summary{background:#ffe2a8;color:#4a2c00}.top:has(.support[open]){overflow:visible}.support .pop{position:absolute;z-index:20;line-height:1.4;width:300px;max-width:calc(100vw - 32px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:12px;text-align:left;font-weight:400}.top .support .pop{right:0;top:calc(100% + 8px)}footer .support .pop{left:0;bottom:calc(100% + 8px)}.support .pop p{margin:0 0 4px;font-size:13px;color:var(--ink-3)}.support .pop a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--ink);background:var(--surface-2);margin-top:8px}.support .pop a:hover{background:var(--accent-2);color:var(--accent-2-ink)}.support .pop b{display:block;font-size:15px}.support .pop small{display:block;color:var(--ink-3);font-size:12px}.support .pop span.i{font-size:22px}
+.support{position:relative;display:inline-block}.support>summary{list-style:none;cursor:pointer;display:inline-block;padding:5px 14px;border-radius:999px;font-weight:600;font-size:14px;background:var(--surface-2);color:var(--ink)}.support>summary::-webkit-details-marker{display:none}.top .support>summary{background:#ffe2a8;color:#4a2c00}.support .pop{position:absolute;z-index:20;line-height:1.4;width:300px;max-width:calc(100vw - 32px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:12px;text-align:left;font-weight:400}.top .support .pop{right:0;top:calc(100% + 8px)}footer .support .pop{left:0;bottom:calc(100% + 8px)}.support .pop p{margin:0 0 4px;font-size:13px;color:var(--ink-3)}.support .pop a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--ink);background:var(--surface-2);margin-top:8px}.support .pop a:hover{background:var(--accent-2);color:var(--accent-2-ink)}.support .pop b{display:block;font-size:15px}.support .pop small{display:block;color:var(--ink-3);font-size:12px}.support .pop span.i{font-size:22px}
 .actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .finder{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.finder input[type=search]{flex:1;min-width:12em;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -364,7 +389,29 @@ table.viz-table thead th{font-size:12px;color:var(--ink-3);font-weight:600}
 @media (max-width:560px){.tools{gap:8px}.card.tool{padding:10px 12px}}
 @media (max-width:389px){.card.tool .td{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
 @media (prefers-reduced-motion:reduce){.card.tool,#tool-list.js .tg-btn::before{transition:none}.card.tool:hover{transform:none}}
+.route{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 8px}.route>span{display:inline-flex;align-items:center;gap:6px}.arrow{color:var(--accent);font-weight:700}
+.nway-choice{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:16px 0 8px}
+.nway-choice>*{flex:1;min-width:0;padding:11px 14px;text-align:center;font-weight:600;font-size:14px;line-height:1.3;color:var(--ink);text-decoration:none;display:flex;gap:6px;align-items:center;justify-content:center}
+.nway-choice>*+*{border-left:1px solid var(--line)}.nway-choice .on{background:var(--sel-tex,var(--accent));color:var(--sel-ink,var(--accent-ink))}.nway-choice a:hover{background:var(--surface-2)}.nway-choice a:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.nway-block.edge{box-shadow:inset 4px 0 0 var(--accent)}.nway-block>h3{margin-bottom:6px}
+.nway-row{padding:10px 0;border-top:1px solid var(--line)}.nway-block>h3+.nway-row{border-top:0}
+.nway-row>.button,.nway-row>form,.nway-row>details{margin:8px 0 0 44px}
+.nway-more>summary{color:var(--link);font-weight:600;font-size:14px;padding:4px 0}
+.nway-down{text-align:center;color:var(--accent);font-size:22px;line-height:1;margin:0 0 12px}
+.nway-pick{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 0;color:var(--ink);text-decoration:none}a.nway-pick:hover b{color:var(--link)}a.nway-pick:focus-visible{outline:3px solid var(--link)}.nway-pick.off{opacity:.65}
+.answers{border:0;margin:8px 0 0;padding:0}.answers legend{font-weight:600;font-size:14px;padding:0 0 4px}.answer{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0;padding:8px 0}.answer input{margin-top:4px}.answer input:disabled+span{opacity:.6}
+.nway-tick>.nway-more{margin:0 0 0 24px}@supports selector(:has(*)){.nway-tick:not(:has(input[name=target]:checked))>.nway-more{display:none}}
+.nway-changes{list-style:none;padding:0}
 @media (max-width:560px){h1{font-size:22px}.top{padding:10px 12px}.top>.support{position:absolute;top:14px;right:12px}}
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)!important}}
+@media (pointer:coarse){.top nav{row-gap:2px}.top nav a{display:inline-flex;align-items:center;min-height:44px}
+button,.button{padding:13px 18px}.back{padding:9px 16px 9px 12px}
+.nway-choice>*{min-height:44px}.nway-more>summary{padding:12px 0}
+:where(input[type=search]){width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+:where(main :not(.finder):not(.row):not(.check)>select,main :not(.finder):not(.row):not(.check)>input[type=search])+:where(select,button){margin-top:8px}
+th{overflow-wrap:normal}
+:where(.back,.chip,.support>summary){position:relative}
+.back::after,.chip::after,.support>summary::after{content:"";position:absolute;inset:-7px 0}.back::after,.chip::after{inset:-3px 0}}
 """
 
     /** The base stylesheet and the five styles (LookCss). */

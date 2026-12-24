@@ -4,6 +4,7 @@ import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -34,6 +35,9 @@ object TargetLocks {
 
     private class Entry {
         val mutex = Mutex()
+        /** The runs that only read here, together: the first took [mutex], the last gives it back. One at a time comes in ([door]). */
+        val door = Mutex()
+        var readers = 0
         var lease: Lease? = null
     }
 
@@ -99,38 +103,50 @@ object TargetLocks {
         return false
     }
 
-    /** True while a run of this process writes to one of [keys]: the next one waits. */
-    fun busyHere(keys: List<String>) = keys.any { entry(it).mutex.isLocked }
+    /** True while a run of this process writes to one of [keys] (or, for those not in [read], reads it): the next one waits. */
+    fun busyHere(keys: List<String>, read: Set<String> = emptySet()) =
+        keys.any { k -> entry(k).let { e -> e.mutex.isLocked && !(k in read && synchronized(e) { e.readers > 0 }) } }
+
+    private suspend fun lockRead(e: Entry) = e.door.withLock {
+        val joined = synchronized(e) { (e.readers > 0).also { if (it) e.readers++ } }
+        if (!joined) { e.mutex.lock(); synchronized(e) { e.readers++ } }
+    }
+
+    private fun unlock(e: Entry, read: Boolean) {
+        if (!read || synchronized(e) { --e.readers == 0 }) e.mutex.unlock()
+    }
 
     /**
      * For a run writing to [keys] (sorted, see [keys]): waits for this process's other runs on
      * them, then holds them. Answers the reservation from elsewhere that one of them has, if any:
-     * then nothing is held and the run must not write.
+     * then nothing is held and the run must not write. [read]: those of [keys] this run only reads
+     * (a multi sync's own list, for a sync from it): several such runs hold them together, a run that writes there waits for them all.
      */
-    suspend fun lockRun(keys: List<String>): Lease? {
-        val held = ArrayList<Entry>()
+    suspend fun lockRun(keys: List<String>, read: Set<String> = emptySet()): Lease? {
+        val held = ArrayList<String>()
+        fun letGo() = held.forEach { unlock(entry(it), it in read) }
         try {
             for (k in keys) {
                 val e = entry(k)
-                e.mutex.lock()
-                held += e
+                if (k in read) lockRead(e) else e.mutex.lock()
+                held += k
                 val foreign = synchronized(e) { e.lease?.takeIf { it.until > clock() } }
                 if (foreign != null) {
-                    held.forEach { it.mutex.unlock() }
+                    letGo()
                     return foreign
                 }
             }
         } catch (e: Throwable) {
             // Cancelled while waiting for the second playlist of a pair: the first must not stay
             // locked until the process restarts.
-            held.forEach { it.mutex.unlock() }
+            letGo()
             throw e
         }
         return null
     }
 
-    /** Lets go of what [lockRun] held. */
-    fun unlockRun(keys: List<String>) = keys.forEach { entry(it).mutex.unlock() }
+    /** Lets go of what [lockRun] held, asked with the same [read]. */
+    fun unlockRun(keys: List<String>, read: Set<String> = emptySet()) = keys.forEach { unlock(entry(it), it in read) }
 }
 
 /**

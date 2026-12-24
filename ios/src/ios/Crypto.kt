@@ -27,3 +27,20 @@ internal fun digest(name: String, b: ByteArray): ByteArray {
 internal fun randomBytes(into: ByteArray) {
     if (into.isNotEmpty()) into.usePinned { platform.posix.arc4random_buf(it.addressOf(0), into.size.convert()) }
 }
+
+/** The system's AES on whole blocks, each by itself (ECB): only as GCM's building piece. */
+internal fun aesBlocks(key: ByteArray, blocks: ByteArray): ByteArray {
+    val out = ByteArray(blocks.size)
+    val r = key.usePinned { k -> blocks.usePinned { b -> out.usePinned { o ->
+        platform.CoreCrypto.CCCrypt(platform.CoreCrypto.kCCEncrypt.convert(), platform.CoreCrypto.kCCAlgorithmAES.convert(), platform.CoreCrypto.kCCOptionECBMode.convert(), k.addressOf(0), key.size.convert(), null, b.addressOf(0), blocks.size.convert(), o.addressOf(0), out.size.convert(), null)
+    } } }
+    if (r != 0) throw java.security.GeneralSecurityException("AES: $r")
+    return out
+}
+
+internal fun pbkdf2(password: ByteArray, salt: ByteArray, rounds: Int, size: Int): ByteArray {
+    val out = UByteArray(size)
+    val r = platform.CoreCrypto.CCKeyDerivationPBKDF(platform.CoreCrypto.kCCPBKDF2.convert(), password.decodeToString(), password.size.convert(), salt.asUByteArray().refTo(0), salt.size.convert(), platform.CoreCrypto.kCCPRFHmacAlgSHA256.convert(), rounds.convert(), out.refTo(0), size.convert())
+    if (r != 0) throw java.security.GeneralSecurityException("PBKDF2: $r")
+    return out.asByteArray()
+}

@@ -9,12 +9,11 @@ plugins {
 val engineTexts = tasks.register("engineTexts") {
     val strings = file("../../android/app/src/main/res/values/strings.xml")
     val sources = file("../../android/core/src/main/kotlin/com/xlollx/songport")
-    val listed = file("../elenchi/percorso.txt")
     val out = layout.buildDirectory.file("engine-texts.json")
-    inputs.files(strings, listed); inputs.dir(sources); outputs.file(out)
+    inputs.file(strings); inputs.dir(sources); outputs.file(out)
     doLast {
-        val asked = listed.readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }
-            .flatMap { Regex("\"([a-z][a-z0-9_]+)\"").findAll(sources.resolve(it).readText()).map { m -> m.groupValues[1] } }.toSet()
+        val asked = sources.walkTopDown().filter { it.extension == "kt" }
+            .flatMap { Regex("\"([a-z][a-z0-9_]+)\"").findAll(it.readText()).map { m -> m.groupValues[1] } }.toSet()
         val all = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(strings).getElementsByTagName("string")
         val escapes = Regex("\\\\(u[0-9a-fA-F]{4}|.)")
         val texts = (0 until all.length).map { all.item(it) as org.w3c.dom.Element }.filter { it.getAttribute("name") in asked }.associate { e ->

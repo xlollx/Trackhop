@@ -8,10 +8,15 @@ Trackhop Desktop (Windows, Linux) and the Docker image are released together as 
 The guides and the README list the commands of the channels not live yet as "coming soon"; take the
 note off each one once its channel is live.
 
+**The versions in some of these files are old on purpose.** `scoop/`, `homebrew/`, `chocolatey/`, `winget/`,
+`aur/` and `nix/` are the files each channel started from: the release, or the channel's own repository, writes
+the version and the checksum in its copy, and nothing writes them back here. The version a channel is on is in
+the channel (its link below), not in this folder.
+
 | Channel | In this folder | Status | What the owner does once | Then, on each release |
 |---|---|---|---|---|
 | Docker Hub | `dockerhub/README.md`, `server.yml` | **Live** ([xlollx/trackhop](https://hub.docker.com/r/xlollx/trackhop)) | Docker Hub account and token, two secrets | `server.yml` pushes `xlollx/trackhop` and updates its page |
-| winget | `winget/manifests/…/0.5.1/` | First PR open, in review | Fork, first PR by hand, a token | `stores.yml` opens the PR to `microsoft/winget-pkgs` |
+| winget | `winget/manifests/…/0.5.1/` | **Live** (`xlollx.Trackhop` in microsoft/winget-pkgs; later versions proposed by `stores.yml`) | Fork, first PR by hand, a token | `stores.yml` opens the PR to `microsoft/winget-pkgs` |
 | Chocolatey | `chocolatey/` | **Live** ([trackhop](https://community.chocolatey.org/packages/trackhop), approved 02/11 with 0.5.1; later versions pushed by `stores.yml`) | Account, API key secret | `stores.yml` packs, tests and pushes; moderation approves |
 | Scoop | `scoop/trackhop.json` | **Live** ([xlollx/scoop-bucket](https://github.com/xlollx/scoop-bucket)) | Create `xlollx/scoop-bucket` | The bucket's Excavator updates the manifest |
 | Homebrew (macOS) | `homebrew/` | **Live** ([xlollx/homebrew-tap](https://github.com/xlollx/homebrew-tap)) | Create `xlollx/homebrew-tap` | The tap's own workflow updates the cask |
@@ -21,13 +26,13 @@ note off each one once its channel is live.
 | Flathub | `flatpak/`, `flatpak.yml` | Needs owner action, review risk | Desktop screenshots, a release with these files, the submission PR | A PR in the Flathub repo per release |
 | AUR (Arch Linux) | `aur/`, `stores.yml` | Needs owner action | An AUR account with an SSH key, one secret | `stores.yml` updates `trackhop-bin`, builds and installs it on Arch, pushes it |
 | Pi-Apps (Raspberry Pi) | `pi-apps/` | Pull request [Botspot/pi-apps#3083](https://github.com/Botspot/pi-apps/pull/3083) open (with 2.1.5) | Fork `Botspot/pi-apps`, `test_build.yml` on the fork, a run on a real Pi, the pull request | Until it is merged, `channels.yml`'s issue has the PR branch's new `version=`; then Pi-Apps' own updater (`updates/Trackhop.sh`) |
-| Unraid (Community Applications) | `unraid/` | **Approved** 21/11 (auto-approved, "Trackhop's Repository"; listed from the next catalog build) | Repository `xlollx/unraid-templates` with these files, submission at ca.unraid.net/submit | The template uses `latest`: nothing |
+| Unraid (Community Applications) | `unraid/` | **Approved** 21/11 (auto-approved, "Trackhop's Repository"), **live** in the catalog | Repository `xlollx/unraid-templates` with these files, submission at ca.unraid.net/submit | The template uses `latest`: nothing |
 | Umbrel (our community store) | `umbrel/` | **Live** ([xlollx/umbrel-apps](https://github.com/xlollx/umbrel-apps)) | Repository `xlollx/umbrel-apps` with these files; for automatic updates the secret `CHANNELS_TOKEN` | `channels.yml` moves `umbrel/` to the new version and copies it to that repository (once its secret exists) |
 | Dokploy | `dokploy/trackhop/` | **Live** (in `Dokploy/templates`, `blueprints/trackhop/`) | A pull request to `Dokploy/templates` (`blueprints/trackhop/`, branch `canary`) | A pull request with the new version: `channels.yml` puts its diff in an issue |
 | CapRover | `caprover/` | **Live** (merged 21/11, One-Click Apps) | A pull request to `caprover/one-click-apps` (`public/v5/apps/trackhop.yml`, logo in `public/v5/logos/`) | Users pick the version; the default bumped by pull request: `channels.yml` puts its diff in an issue |
 | Railway | `railway/README.md` | **Live** ([template](https://railway.com/deploy/NC9rYj), README button) | The template made in Railway's dashboard, its link in the README | Follows `latest` |
 | Render | `render.yaml` (repository root) | **Live** (README button) | Nothing: the README's button reads `render.yaml` | Follows `latest` |
-| Grafana dashboard (and a Compose kit with Prometheus) | `grafana/` | Ready, not on grafana.com yet | The dashboard uploaded at grafana.com (account, *Dashboards*), with `grafana/dashboard.png` | The image versions in `grafana/docker-compose.yml` bumped (Trackhop's after its release); the dashboard uploaded again when it changes |
+| Grafana dashboard (and a Compose kit with Prometheus) | `grafana/` | Ready, not on grafana.com yet | The dashboard uploaded at grafana.com (account, *Dashboards*), with `grafana/dashboard.png` | `channels.yml` moves Trackhop's image in `grafana/docker-compose.yml`; Prometheus' and Grafana's by hand; the dashboard uploaded again when it changes |
 
 Secrets and variables go in GitHub: *Settings › Secrets and variables › Actions*, in the
 *Secrets* or *Variables* tab, *New repository secret/variable*.
@@ -391,7 +396,8 @@ artifact and, once the secret exists, publishes it to the stable channel.
 
 **Each release:** a pull request in `flathub/io.github.xlollx.Trackhop` with the new tag and commit
 (Flathub's external data checker opens it by itself thanks to `x-checker-data`), plus a fresh
-`gradle-sources.json` whenever dependencies changed, and the new `<release>` in the metainfo here.
+`gradle-sources.json` whenever dependencies changed, and the new `<release>` in the metainfo
+(`channels.yml` adds it here after each release, and `flatpak.yml` before each build).
 
 ---
 
@@ -460,7 +466,7 @@ file); Dokploy and CapRover use named volumes.
 
 **Unraid.** A public repository `xlollx/unraid-templates` with `LICENSE` (AGPL-3.0), `ca_profile.xml`
 and `templates/trackhop.xml` from `unraid/`. Then [ca.unraid.net/submit](https://ca.unraid.net/submit):
-**Validate**, **Scan**, submit. The template is marked beta (`<Beta>True</Beta>`); questions arrive on
+**Validate**, **Scan**, submit. The template is not marked beta (`<Beta>False</Beta>`); questions arrive on
 GitHub issues. Unraid's defaults `PUID=99`, `PGID=100` keep `appdata/trackhop` owned like the rest.
 
 **Umbrel.** A public repository `xlollx/umbrel-apps` with the content of `umbrel/` at its root. Users
@@ -485,8 +491,8 @@ instance; billed to the user's account, like Azure.
 *Actions › Channels › Run workflow* with the version. It waits for `ghcr.io/xlollx/trackhop:<version>`
 (`server.yml` pushes it on its own), then:
 
-- moves `umbrel/`, `dokploy/`, `caprover/` and `pi-apps/` here to the version
-  (`scripts/channel_versions.py`) and pushes that to main with `BOT_DEPLOY_KEY`, as `site-data.yml` does;
+- moves `umbrel/`, `dokploy/`, `caprover/`, `pi-apps/` and `grafana/` here to the version
+  (`scripts/channel_versions.py`), adds it to the Flatpak's metainfo (`scripts/flatpak_release.py`) and pushes that to main with `BOT_DEPLOY_KEY`, as `site-data.yml` does;
 - copies `umbrel/` to `xlollx/umbrel-apps` and pushes it to its main (the store users add). This needs
   the secret **`CHANNELS_TOKEN`**: a fine-grained personal access token of `xlollx`, *Only select
   repositories* `xlollx/umbrel-apps`, permission *Contents: Read and write*, nothing else. Without it

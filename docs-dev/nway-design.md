@@ -1,6 +1,6 @@
 # One playlist on 3+ services (N-way groups) — design
 
-Dev note. Status: core engine and the Android UI in place behind `Features.v2`; no server page or API yet.
+Dev note. Status: core engine, the Android UI, the server's page and API (`MultiWeb`, `ApiMulti`) in place.
 
 ## The problem
 
@@ -86,6 +86,114 @@ main member to all. Each sync is an ordinary `engine.run(job)`:
 Pair syncs, twins and shared playlists with people: untouched code paths. A user's chained pairs
 keep running as they are; a group is a new thing made on purpose.
 
+## What each playlist can do: one rule (2.5.0)
+
+`roleOf(provider, playlistId, env?, owned?)` (`providers/PlaylistRole.kt`) says whether a playlist gives,
+receives, removes, can be an exact copy, can be kept equal, and for each "no" a `Why` (a value; the words
+are the strings `role_why_*`). It asks no service: facts of the connector (`canWrite`, `canRemoveTracks`,
+`listsEveryLike`…), of the account (`MusicProvider.limits`) and whose playlist it is, when known.
+`serviceRole(env, provider)` is the best of a service's lists, for a picker of services.
+
+- **Only what can be kept equal is a main member** of a group with two or more: it gives, receives,
+  removes, is the user's own, and its changes are read back whole. `NwayEdit.problem / checked` refuse a
+  new one that is not, for every surface (app, page, API: 400). Only what a draft *changes* is checked:
+  a group saved before is saved again as it is, and `NwayEdit.misfits` names what would not pass today.
+- The classic two-way pair does not use this rule: two-way without removals stays a choice there.
+- Likes that come with no count and not in one answer (Gaana, Audius, Audiomack, Jamendo) give and receive
+  and are not equal (`Why.LIKES_NOT_COUNTED`): a short list could not be told from likes taken back. A
+  connector says `likesComeWhole` where they can. YouTube's only receive.
+
+## Copy from one: the source is only read (2.5.0)
+
+`SharedGroup.copyOnly`: with one main member, its `hub → playlist` half does nothing (`Nway.onlyRead`):
+no songs, repairs, description, name, cover or order written, no error when the playlist is not listed
+among the user's. The half stays, being the card the group stands on (`group.jobId`), and 2.4.6 reads it.
+`Nway.marked` sets the flag for a new group with one main member and whenever *who is main* changes to
+one; a group saved before with the same main member keeps writing to it as it did. `NwayEdit.copyFrom`
+makes another one give; an old source that can only be read leaves the group.
+
+## Starting anew without bringing removals back (2.5.0)
+
+A main member with no `PairState` merges: what it has and the hub does not looks added. That is right for
+a member that removes (its removals were carried out, so what it has is wanted) and wrong for one that
+never does: it still holds what was removed elsewhere. `shared/NwayRestart.kt`:
+
+- Its songs that match a removal in the hub (a tombstone, not older than the song) are **held**: kept
+  there, not passed on, noted (`note_multi_held`) and written in `PairState.held` so that they stay so.
+- The hub is new here (hand-over, file, lost list: `GroupState.rebuilt`): there are no tombstones, so what
+  only such a member has is held, unless it was added after. The hand-over also sends the removals this
+  device knows (`removed` in POST /multi, `Nway.leftBehind`).
+- Until every main member has given its songs once, new hub or old, an exact copy keeps what the hub lacks
+  (`NwayRestart.unanswered`, `note_multi_list_not_whole`), but for what a tombstone says was removed; the
+  preview can confirm the rest. A main member that counts more songs than it lists has given them when two
+  runs, 6 hours apart, brought all they listed (`ListingGap.gave`): a page that one of them lost is in the
+  other. A list file is read twice before it is given up;
+  one that is missing or damaged drops the pair states: before, an empty hub next to old states read as
+  "all removed".
+- Paths that start a member anew: main turned off and on, removed and added again, hand-over and back,
+  configuration file, full backup, reinstall, renumbered ids, `dropPairState` on another target.
+- Members that remove merge as ever, said by `note_two_way_started`: a removal made on one of them after
+  the last run and before it starts anew comes back.
+
+## What is missing and was removed by nobody (2.5.0)
+
+A song not listed is not a song removed. For pairs, multi syncs and mirrors alike:
+
+- **Not listed yet** (`PairState.unseen`, by side): a track Trackhop added and no listing has shown. After
+  writing, the playlist is read once more (`listedAfter`), so a real removal made before the next run is
+  still seen. Not listed: its link stays and nothing is removed; once listed it is a track like any other.
+  The link of a track that was removed goes only when it is no longer listed. A state of before (no key for
+  the side) takes `LastWrites.added` instead.
+- **A gap** (`ListingGap`, by job): the service counts more than it lists. Above 2 songs and 2% a run stops
+  or holds, as before. Below, the songs decide, not their number, because lost pages all have one size: each
+  missing song waits (`note_removals_wait_listing`) until it has been missing for 6 hours, whatever the gap
+  does meanwhile, and one listed again starts from nothing. Only when none waits any more is the gap taken for
+  how the playlist is, and from then on its removals are made at once; a smaller gap takes its place, and so
+  many new songs with the same gap (a page back, another one lost) end that trust. A sync of before with no
+  record is trusted once.
+- **A gap of a playlist opened by its link** (`SyncEngine.byLink`) may be any size, so it never stops a run: the
+  same rule holds for it, in a mirror and in a multi sync that copies from it. Above 2% and larger than at the
+  last run, a missing song waits 36 hours instead of 6: gone by the third daily run. The same page lost twice,
+  hours apart, is so taken for removed songs: a stated limit, of these playlists and of mirrors.
+- **A gap of a multi sync's own or followed playlist** (`HiddenSongs`, in `PairState.hidden`) stops no removal by
+  itself: a deleted video is counted for good and never listed. The count tells the two apart: a removed song
+  leaves it, a hidden one does not. The gap is held against the one of the last state with nothing in doubt, and
+  all the songs missing since are judged again at every run. No larger: they were removed, and go by the rule
+  above. Larger: some of them are hidden, or all, and they all stay, a lost page included, however often. Said
+  once (`note_multi_hidden`); on hold only where more are missing than the gap grew by, as then some were
+  removed; the preview can let them go. After 18 hours with nothing new the gap is how the playlist is. If it falls
+  back before that, the count only came late: they were removed, and go once it has stayed so for 6 hours.
+  A hidden song that is listed again takes its place out of the gap. A smaller gap with nothing more listed may be
+  a count that came first: it is believed after 6 hours. No gap at all: every missing song was removed, as before.
+  Where the service names what it hides (`MusicProvider.stillCounted`: YouTube's private and deleted videos)
+  nothing is guessed: those stay, and are left out of the gap.
+  A gap where songs arrive stops nothing. A song removed elsewhere while its page is missing keeps its link.
+- **A hidden song whose entry then leaves the playlist** (`HiddenSongs.Why.GONE`): the user tidied it away, or the
+  service did. It could not be played there any more and still can elsewhere, so it stays on the others for good:
+  until the playlist lists it again, or the user lets it go in the preview, which always offers it. Said once
+  (`note_multi_hidden_gone`). Where nothing is named, a song counts as hidden once its gap is settled, and its
+  entry as gone once the gap has no room for any. Limit: an entry that leaves the count between the same two runs
+  as another song hides looks like a removal of that song. Not on YouTube, where the entries have a name.
+  A yes in the preview lets go of every song it lists, those of a lost page included.
+  Idea for later: add another version of such a song to the playlist that lost it.
+- **A run without a count**, on a playlist whose count was known (`HiddenSongs.counts`): the missing songs wait
+  (`note_multi_uncounted`) for the count, or for a second listing 6 hours later. A service that never gives a
+  count goes on as before, and so does a state of before that field. Not for playlists opened by their link, nor
+  for mirrors.
+- **Still strict**, no removal with any gap: a two-way pair outside a multi sync, Liked songs, rows a connector
+  knows it could not read (`leftOut`), and a member that holds songs back (`PairState.held`).
+- **An exact copy nobody confirmed** (`SyncJob.unconfirmedExact`): whatever makes a playlist that exists an
+  exact copy, unless it says that the user agreed (`NwayEdit.Item.asked = true`: `confirm`, `--yes`, a yes on the
+  page or in the app). What only it has waits until one of those, the preview, or a run that finds nothing of its
+  own there. The mark comes back when a main playlist (not one opened by its link) has given all it lists and that
+  is over 2 songs and 2% less than it counts: what only the copy has may be the rest, so the user says it once more.
+  In a multi sync of 2.4.6 that is its second run after the update. A copy that itself counts more than it lists
+  never confirms itself, so it stays "to confirm" until the user does.
+  An app or a server before 2.5.0 does not read the mark: there it removes at once.
+
+Way back to 2.4.6: it ignores `copyOnly`, `held` and `rebuilt`. The source is written again (someone
+else's gives an error at each run, nothing else), and held songs are passed on to every member.
+
 ## Release switch
 
 `Nway.create` and `Nway.add` refuse without `Features.v2`. A group that exists keeps running
@@ -120,6 +228,22 @@ Same core, so the engine is there. Not exposed: the server has no group UI or AP
 (only mailboxes for other people's groups). Follow-up: `GET/POST/DELETE /api/v1/groups` and a web
 page; `SharedGroups.create` only needs the Env's token vault and data folder, which the server has.
 
+## The words and the editor (2.5.0)
+
+No "source" and "targets" in a multi sync's screens any more; they stay in the classic sync, in the
+API's fields and in the code (`NwayEdit.Draft`). The engine and what is stored are the same.
+
+- `shared/NwayForm.kt` is the editor over `NwayEdit.Draft`: the choice at the top (`equal`) and one
+  flat list. `NwayKind` names a group from its members' ways alone: `FROM_ONE` (one main), `EQUAL`
+  (all main), `MIXED`. `changes` and `consequences` are what a change of a saved one is said with.
+- "All main" is "Keep them equal"; "Make it the source" is "Starts here" › "Already in this sync"
+  (the old start then only receives). The screen before 2.1.1 ("Use the previous screen") is gone:
+  the editor and the group's page do all it did.
+- App: `ui/NwayEditor.kt`, `NwayPicker.kt` ("Add a playlist"), `NwayParts.kt` (words, arrows, the
+  question). Desktop and Docker: `MultiWeb.kt`, the same texts through `env.text`.
+
+What follows is the history of the screens before it.
+
 ## The Android UI (as in the approved preview)
 
 `ui/NwayScreen.kt`, wired in `MainActivity` (`nwayOpen`: "" = a new group, else a group's id) and `SyncsScreen`.
@@ -143,8 +267,9 @@ page; `SharedGroups.create` only needs the Env's token vault and data folder, wh
   playlist; schedule, pause, delete group.
 - Editing a member sync (a notification, the log) opens the group page. Local groups are not listed
   in Shared playlists, nor counted for the Tools row. The home-screen widget leaves the group's syncs out.
-- "Sync now" is `Scheduler.runInSequence(Nway.order)`: one worker, the syncs one after the other
-  (they all hold the "shared" account in `ParallelRuns`). Scheduled runs are still per sync.
+- "Sync now" is `Scheduler.runInSequence(Nway.order)`: one worker. Its hub is a lock with one writer
+  or many readers in `ParallelRuns` (2.5.0): the syncs into it run alone and first, the ones from it
+  side by side, each to another service. Scheduled runs are still per sync.
 - Every dialog and sheet keeps its state with `rememberSaveable`; `NwayFlowTest` (androidTest)
   recreates the activity under each. Not run here: this machine has no emulator.
 
@@ -172,6 +297,12 @@ group's rows in the widget and in "Trackhop in numbers", scheduled runs as one o
 9. Server web page: the same list of needs.
 
 ## Open questions / known limits
+
+- A removal answered but not carried out by the time a normal member (one that removes) starts anew is
+  not remembered for it: the song comes back (`held` is only for members that never remove).
+- Nothing ties a pair state to the hub it was read with: a run under way while the hub's file is given up
+  can still write a state against the old one.
+- Services with no sign-in read by a link (`LinkSources`) give no count, so a gap there is not seen.
 
 - One-tap hand-over of a group to the server: needs a server endpoint (see Backups).
 - A follower keeping its additions reuses the two-way notes ("two-way state noted", removals held

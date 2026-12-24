@@ -1,0 +1,230 @@
+package com.xlollx.songport.server
+
+import com.sun.net.httpserver.HttpServer
+import com.xlollx.songport.model.AddsLimited
+import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.model.RemovalsLimited
+import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.Env
+import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Providers
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.net.URI
+import java.net.URLEncoder
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.util.Base64
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/** Tools › Unplayable tracks on Desktop and Docker: nothing is removed that the person did not choose, nor before they confirmed the counts. */
+class UnplayableWebTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private lateinit var server: HttpServer
+    private lateinit var base: String
+    private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
+    private val auth = "Basic " + Base64.getEncoder().encodeToString("any:sekret".toByteArray())
+
+    private class Mem : MusicProvider {
+        val songs = ArrayList<Track>()
+        val catalogue = ArrayList<Track>()
+        override val serviceId = "mem"
+        override val displayName = "Mem"
+        override val brandColor = 0xFF888888
+        override val noteName = ""
+        override val requiresAuth = false
+        override val detectsUnplayable = true
+        override fun isConfigured(ctx: Env) = true
+        override fun isConnected(ctx: Env) = true
+        override fun accountName(ctx: Env) = "tester"
+        override fun startAuth(ctx: Env) {}
+        override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
+        override fun disconnect(ctx: Env) {}
+        override suspend fun playlists(ctx: Env) = listOf(Playlist("road", "Road trip", songs.size))
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = songs.toList()
+        /** What the service plays by itself in place of a dead entry, by its id (Spotify's relinking). */
+        val instead = HashMap<String, Track>()
+        override suspend fun unplayable(ctx: Env, playlistId: String) = super.unplayable(ctx, playlistId).map { it.copy(relinked = instead[it.track.id]) }
+        override suspend fun search(ctx: Env, track: Track): List<Track> = catalogue.filter { it.title == track.title }
+        override suspend fun createPlaylist(ctx: Env, name: String, description: String) = throw IllegalStateException()
+        /** How many more it takes before it asks for a pause; whether it lets any go; what an add waits for. */
+        var room = Int.MAX_VALUE
+        var removes = true
+        var gate: CountDownLatch? = null
+        override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+            gate?.await(20, TimeUnit.SECONDS)
+            if (room < tracks.size) throw AddsLimited(tracks.map { it.id }.toSet(), "too many requests")
+            room -= tracks.size; songs += tracks
+        }
+        override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+            if (!removes) throw RemovalsLimited(tracks.map { it.id }.toSet(), "too many requests")
+            songs.removeAll { s -> tracks.any { it.id == s.id } }
+        }
+    }
+
+    private val mem = Mem()
+    private fun song(id: String, title: String, plays: Boolean = true) = Track(id, title, listOf("Band"), "Album", 200_000, isrc = "QZABC26" + "${title.hashCode() and 0xffff}".padStart(5, '0'), available = plays)
+
+    @Before fun start() {
+        // A connector as any other: the tool lists only the ones of Services.
+        Providers.install(Providers.engineFactories() + Providers.Factory("mem") { mem })
+        val strings = Strings(mapOf("unplayable_confirm_title" to "Apply the changes?", "unplayable_confirm_body" to "%1\$d tracks get a playable version, %2\$d entries are removed.", "unplayable_to_do" to "Still to do: %1\$d. %2\$s"))
+        val env = ServerEnv(tmp.newFolder("data"), strings, "https://songport.example.org")
+        env.store.updateSettings { it.copy(connectors = listOf("mem")) }
+        server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
+        base = "http://127.0.0.1:${server.address.port}"
+        mem.songs += listOf(song("a", "Fine"), song("old", "Swapped", false), song("gone", "Vanished", false))
+        mem.catalogue += song("new", "Swapped")
+    }
+
+    @After fun stop() { server.stop(0); installServerConnectors() }
+
+    private fun send(r: HttpRequest.Builder) = client.send(r.header("Authorization", auth).build(), HttpResponse.BodyHandlers.ofString())
+    private fun get(path: String) = send(HttpRequest.newBuilder(URI("$base$path"))).body()
+    private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
+    private fun post(fields: Map<String, String>) = send(
+        HttpRequest.newBuilder(URI("$base/tools/unplayable")).header("Content-Type", "application/x-www-form-urlencoded").header("Origin", base)
+            .POST(HttpRequest.BodyPublishers.ofString(fields.entries.joinToString("&") { (k, v) -> "${enc(k)}=${enc(v)}" })))
+
+    private fun scan(): String {
+        val task = post(mapOf("service" to "mem", "action" to "scan")).headers().firstValue("Location").orElse("")
+        val deadline = System.currentTimeMillis() + 20_000
+        while (System.currentTimeMillis() < deadline) { get(task).let { if (!it.contains("<progress")) return it }; Thread.sleep(50) }
+        throw AssertionError("the scan never finished")
+    }
+
+    /** What a browser sends for the form that applies: its hidden fields and what is chosen as the page comes. */
+    private fun form(page: String): Map<String, String> {
+        val form = Regex("""<form[^>]*>(?:(?!</form>).)*name="action" value="apply"(?:(?!</form>).)*</form>""", RegexOption.DOT_MATCHES_ALL).find(page)?.value ?: throw AssertionError("no form to apply in $page")
+        return Regex("<input[^>]*>").findAll(form).map { it.value }.filter { "type=\"hidden\"" in it || " checked" in it }.associate {
+            Regex("name=\"([^\"]*)\"").find(it)!!.groupValues[1] to Regex("value=\"([^\"]*)\"").find(it)!!.groupValues[1]
+        }
+    }
+
+    private fun ids() = mem.songs.map { it.id }
+
+    @Test fun aSongWithoutASureReplacementIsLeftAsItIsUnlessThePersonChooses() {
+        val fields = form(scan())
+        assertEquals("replace", fields["e_1:old"])
+        assertEquals("keep", fields["e_2:gone"])
+    }
+
+    /** The service's own substitute is chosen beforehand only when it is the same recording; another version waits for the person. */
+    @Test fun anotherVersionTheServicePlaysInsteadIsOfferedNotChosen() {
+        mem.instead["old"] = song("same", "Swapped"); mem.instead["gone"] = song("live", "Vanished (Live)")
+        val page = scan()
+        assertTrue(page, "Vanished (Live)" in page)
+        val fields = form(page)
+        assertEquals("replace", fields["e_1:old"])
+        assertEquals("keep", fields["e_2:gone"])
+        post(form(post(fields).body()))
+        assertEquals(setOf("a", "same", "gone"), ids().toSet())
+        // Chosen by the person, it goes in.
+        post(form(post(form(scan()) + ("e_1:gone" to "replace")).body()))
+        assertEquals(setOf("a", "same", "live"), ids().toSet())
+    }
+
+    @Test fun oneClickAppliesNothingItSaysHowManyFirst() {
+        val asked = post(form(scan()) + ("e_2:gone" to "remove"))
+        assertEquals("nothing changes before the yes", listOf("a", "old", "gone"), ids())
+        assertEquals(200, asked.statusCode())
+        assertTrue(asked.body(), "1 tracks get a playable version, 1 entries are removed." in asked.body())
+        assertTrue("which goes is named", "Vanished" in asked.body())
+        assertEquals(303, post(form(asked.body())).statusCode())
+        assertEquals(setOf("a", "new"), ids().toSet())
+    }
+
+    @Test fun theHurriedWayRemovesNoSong() {
+        val asked = post(form(scan()))
+        assertTrue(asked.body(), "1 tracks get a playable version, 0 entries are removed." in asked.body())
+        post(form(asked.body()))
+        assertEquals(setOf("a", "new", "gone"), ids().toSet())
+    }
+
+    @Test fun withNothingChosenNothingIsAsked() {
+        val r = post(form(scan()) + ("e_1:old" to "keep"))
+        assertEquals(303, r.statusCode())
+        assertEquals(listOf("a", "old", "gone"), ids())
+        assertFalse(get("/tools/unplayable?service=mem").contains("Last fixes"))
+    }
+
+    private fun where(r: HttpResponse<String>) = java.net.URLDecoder.decode(r.headers().firstValue("Location").orElse(""), Charsets.UTF_8)
+
+    /** The button pressed twice, or the page still open sent again: nothing goes in twice, and the ones left as they were can still be chosen there. */
+    @Test fun aFormSentAgainAddsNothingTwice() {
+        val page = scan()
+        val confirm = form(post(form(page)).body())
+        post(confirm)
+        assertEquals(listOf("a", "gone", "new"), ids())
+        val again = post(confirm)
+        assertTrue(where(again), "done already" in where(again))
+        assertEquals(listOf("a", "gone", "new"), ids())
+        val rest = post(form(page) + ("e_2:gone" to "remove"))
+        assertTrue(rest.body(), "0 tracks get a playable version, 1 entries are removed." in rest.body())
+        post(form(rest.body()))
+        assertEquals(listOf("a", "new"), ids())
+    }
+
+    @Test fun theSameFormWhileTheFirstIsAtWork() {
+        val confirm = form(post(form(scan())).body())
+        val gate = CountDownLatch(1)
+        mem.gate = gate
+        val first = CompletableFuture.supplyAsync { post(confirm) }
+        val second = CompletableFuture.supplyAsync { post(confirm) }
+        // One of the two is told so at once, the other waits for the service.
+        val told = CompletableFuture.anyOf(first, second).get(15, TimeUnit.SECONDS) as HttpResponse<*>
+        assertTrue("done already" in java.net.URLDecoder.decode(told.headers().firstValue("Location").orElse(""), Charsets.UTF_8))
+        gate.countDown()
+        first.get(15, TimeUnit.SECONDS); second.get(15, TimeUnit.SECONDS)
+        assertEquals(listOf("a", "gone", "new"), ids())
+    }
+
+    /** The service stops after the first: what went in is said and can be undone, the rest is asked again there and then. */
+    @Test fun aLimitPartWaySaysWhatIsLeftAndGoesOnFromThere() {
+        mem.songs += song("old2", "Swapped too", false)
+        mem.catalogue += song("new2", "Swapped too")
+        mem.room = 1
+        val page = post(form(post(form(scan())).body()))
+        assertEquals(200, page.statusCode())
+        assertTrue(page.body(), "Road trip: 1 replaced, 0 removed." in page.body() && "Still to do: 1." in page.body() && "too many requests" in page.body())
+        assertEquals(setOf("a", "new", "gone", "old2"), ids().toSet())
+        assertTrue("to undo", "Last fixes" in get("/tools/unplayable?service=mem"))
+        val left = form(page.body())
+        assertEquals("only what is left", setOf("e_3:old2"), left.keys.filter { it.startsWith("e_") }.toSet())
+        mem.room = Int.MAX_VALUE
+        post(form(post(left).body()))
+        assertEquals(setOf("a", "new", "gone", "new2"), ids().toSet())
+    }
+
+    /** The new version is in, the old entry could not go: it is asked, not chosen for the person, and nothing is added again. */
+    @Test fun anOldEntryThatStaysIsNamedAndNotChosenForThePerson() {
+        mem.removes = false
+        val page = post(form(post(form(scan())).body()))
+        assertTrue(page.body(), "the old entry is still there" in page.body())
+        assertEquals("keep", form(page.body())["e_1:old"])
+        assertFalse("not offered again", "value=\"replace\"" in page.body())
+        mem.removes = true
+        post(form(post(form(page.body()) + ("e_1:old" to "remove")).body()))
+        assertEquals(listOf("a", "gone", "new"), ids())
+    }
+
+    @Test fun withNothingDoneTheSameFormCanBeSentAgain() {
+        mem.room = 0
+        val confirm = form(post(form(scan())).body())
+        val r = post(confirm)
+        assertTrue(where(r), "too many requests" in where(r))
+        assertEquals(listOf("a", "old", "gone"), ids())
+        mem.room = Int.MAX_VALUE
+        post(confirm)
+        assertEquals(listOf("a", "gone", "new"), ids())
+    }
+}

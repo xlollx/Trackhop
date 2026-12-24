@@ -19,6 +19,7 @@ Trackhopは、Spotifyのプレイリスト（または「お気に入りの曲�
   F-Droid、Obtainium、GitHubから入手できます。スマートフォンをお持ちでない場合は、[Trackhop Desktop](desktop)を使えば、
   Windows、macOS、Linuxでも同じことができます。
 - SpotifyとYouTube Musicのアカウント。
+  Android アプリなら Spotify は無料アカウントで使えます（GitHub 版と F-Droid 版はそのまま、Google Play 版と AppGallery 版は無料の [Trackhop Bridge](google-play-version) を追加）。それ以外では自分の Spotify キーが必要で、キーは Premium アカウントにのみ発行されます。
 
 ## 手順
 
@@ -38,6 +39,8 @@ Trackhopは、Spotifyのプレイリスト（または「お気に入りの曲�
 - **削除も反映**をオンにすると、Spotifyで削除した曲はYouTube Musicからも削除されます。プレイリストの大部分が
   削除される実行では、処理が中断され、確認メッセージが表示されます。
 - **元の順序を保つ**を使うと、曲を追加した後、YouTube MusicのプレイリストがSpotifyと同じ順序になります。
+- YouTube Musicのプレイリストは、**YouTubeアプリにも表示されます**。同じプレイリストなので正常な動作です。YouTubeアプリで
+  削除すると、YouTube Musicからも消えます。Trackhopが作成したプレイリストは自分にしか見えません。
 - Trackhopが一致する曲を確実に特定できなかった場合、その曲は**マッチングの確認**画面に表示されます。候補から1つ選ぶか、
   リンクを貼り付けてください。選択内容は保存され、次回以降にも使われます。
 - ミュージックビデオ、ライブ音源、リマスター音源については、タイトル、アーティスト、再生時間を照合し、公式のオーディオ音源を優先します。

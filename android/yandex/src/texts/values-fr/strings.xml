@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_note_yandex">Lecture seule, comme source : tes playlists, celles que tu as enregistrées et tes titres aimés. Non officiel : Yandex n\'a pas d\'interface publique pour les autres applis. Il faut ton propre jeton, et cela ne marche que là où Yandex Music existe : Russie, Biélorussie et Kazakhstan.</string>
+    <string name="experimental_note_yandex">Connecteur expérimental : Yandex ne documente pas l\'interface qu\'il utilise, et il n\'a pas encore été essayé avec un vrai compte. Il ne fait que lire, donc rien ne peut changer chez Yandex. Essaie-le d\'abord avec une petite playlist et dis-nous ce qui se passe.</string>
+    <string name="login_yandex_token">Jeton Yandex Music</string>
+    <string name="login_hint_yandex">Colle un jeton Yandex Music que tu as déjà. Trackhop ne peut pas en obtenir un pour toi. Un jeton ouvre ton compte, ne le partage donc jamais ; il reste sur cet appareil ou ce serveur et ne va qu\'à api.music.yandex.net. Les jetons utilisés aujourd\'hui sont ceux de l\'appli de Yandex, et Yandex pourrait s\'y opposer : un second compte est plus sûr. Trackhop ne fait que lire.</string>
+    <string name="yandex_not_a_token">Ceci n\'est pas un jeton. Colle le jeton seul, pas une adresse web.</string>
+    <string name="yandex_token_refused">Yandex Music n\'a pas accepté le jeton : il est faux ou a expiré. Colles-en un nouveau.</string>
+    <string name="yandex_country">Yandex Music ne répond pas depuis ce pays. Il ne fonctionne qu\'en Russie, en Biélorussie et au Kazakhstan.</string>
+    <string name="yandex_playlist_gone">Cette playlist n\'est plus disponible sur Yandex Music.</string>
+    <string name="yandex_check">Yandex veut vérifier que tu n\'es pas un robot. Ouvre music.yandex.ru dans le navigateur, passe la vérification et réessaie.</string>
+    <string name="yandex_unexpected">Yandex Music a donné une réponse que Trackhop ne comprend pas. Rien n\'a été modifié.</string>
+    <string name="yandex_incomplete">Yandex Music n\'a donné que %1$d titres sur %2$d, la liste n\'a donc pas été utilisée. Réessaie plus tard.</string>
+    <string name="yandex_too_long">Cette liste a %1$d titres : plus que les %2$d que Trackhop lit depuis Yandex Music.</string>
+    <string name="yandex_busy">Yandex Music demande de ralentir : réessaie dans quelques minutes</string>
+    <!-- What's new of the app's 2.5 (WhatsNew, ownWhatsNew). -->
+    <string name="whats_new_25_yandex_title">Yandex Music (expérimental)</string>
+    <string name="whats_new_25_yandex_body">Comme source seulement : tes playlists et tes titres aimés, lus et jamais modifiés. Non officiel, avec ton propre jeton. Nous n\'avons pas pu l\'essayer avec un vrai compte : dis-nous ce que ça donne.</string>
+</resources>

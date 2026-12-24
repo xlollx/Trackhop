@@ -1,0 +1,48 @@
+// The whole Trackhop for iPhone: the server's engine and pages (:server) started inside the app and shown in its window.
+// A small library of its own, so that the framework's header has these few names and not the server's thousands.
+plugins { kotlin("multiplatform") }
+
+/** What the pages read by name, as the server's build packs it (server/build.gradle): texts in every language, icons, Hopback, versions. */
+val pageFiles = tasks.register<Sync>("pageFiles") {
+    into(layout.buildDirectory.dir("risorse"))
+    from("../../android/app/src/main/res") { include("values*/strings.xml"); exclude("values-night/**"); into("res") }
+    from("../../server/src/main/resources") { exclude("desktop/**") }
+    from("../../android/core/src/main/resources")
+    from("../../android/yandex/src/texts") { into("connector-texts") }
+    val version = file("../../server/VERSION").readText().trim()
+    val engine = Regex("versionName\\s+\"([^\"]+)\"").find(file("../../android/app/build.gradle").readText())!!.groupValues[1]
+    inputs.property("versions", "$version $engine")
+    doLast {
+        destinationDir.resolve("songport-version.txt").writeText(version)
+        destinationDir.resolve("engine-version.txt").writeText(engine)
+    }
+}
+
+kotlin {
+    for (phone in listOf(iosArm64(), iosSimulatorArm64())) phone.binaries.framework {
+        baseName = "TrackhopPages"
+        // Inside the app's own program: nothing to pack and sign apart, one thing less for who signs it again (SideStore).
+        isStatic = true
+        binaryOption("bundleId", "com.xlollx.trackhop.pages")
+    }
+    // Not a product: the same pages, by the same compiler, on this machine.
+    linuxX64 { binaries.executable { entryPoint = "com.xlollx.songport.phone.main" } }
+    sourceSets {
+        for (set in listOf(iosMain.get(), linuxX64Main.get())) {
+            set.kotlin.srcDir("src/common")
+            set.dependencies {
+                implementation(project(":")); implementation(project(":server"))
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+            }
+        }
+        iosMain { kotlin.srcDir("src/ios") }
+        linuxX64Main { kotlin.srcDir("src/linux") }
+    }
+}
+
+/** Every page opened, on Linux, by the same code the phone runs (prove/pagine.py). */
+tasks.register<Exec>("provaPagine") {
+    dependsOn(pageFiles, "linkDebugExecutableLinuxX64")
+    val built = layout.buildDirectory
+    commandLine("python3", file("../prove/pagine.py").path, built.file("bin/linuxX64/debugExecutable/pagine.kexe").get().asFile.path, built.dir("risorse").get().asFile.path, built.dir("prova").get().asFile.path)
+}

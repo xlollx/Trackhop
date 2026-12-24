@@ -9,7 +9,7 @@ import com.xlollx.songport.model.SyncReport
  * are not syncs: only [StoreData.jobs] holds them, every list of syncs reads [StoreData.syncs]. What
  * they did (added, already there, not found) and their review stay in Tools › Recent transfers, the
  * newest [MAX]; one goes once its review is done (nothing left of what there was to review) or a week
- * after it was made, whichever comes first. Deleting one never touches its target playlist.
+ * after it was made, whichever comes first; never while it still goes on by itself ([DailyResume]). Deleting one never touches its target playlist.
  */
 object OneOffs {
     const val KEEP_MS = 7L * 24 * 3_600_000
@@ -27,6 +27,6 @@ object OneOffs {
     /** The ids of the one-offs to delete now: a week old, or beyond the newest [MAX]. */
     fun over(d: StoreData, now: Long): List<String> {
         val all = d.jobs.filter { it.oneOff }.sortedByDescending { it.createdEpoch }
-        return all.filterIndexed { i, j -> i >= MAX || now - j.createdEpoch >= KEEP_MS }.map { it.id }
+        return all.filterIndexed { i, j -> DailyResume.active(d, j.id) == null && (i >= MAX || now - j.createdEpoch >= KEEP_MS) }.map { it.id }
     }
 }

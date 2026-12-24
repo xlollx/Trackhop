@@ -4,11 +4,18 @@ import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.sync.ArtistAlerts
+import com.xlollx.songport.sync.Blocklist
 import com.xlollx.songport.sync.CsvCodec
 import com.xlollx.songport.sync.Timing
 import com.xlollx.songport.sync.Wrapped
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 
 /**
@@ -26,6 +33,7 @@ object ConfigBackup {
     const val VERSION = 1
     const val EXTENSION = "trackhop"
 
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     data class Snapshot(
         val format: String = FORMAT,
@@ -51,7 +59,79 @@ object ConfigBackup {
         val groups: List<com.xlollx.songport.shared.SharedGroup> = emptyList(),
         /** As [StoreData.serverKeys]: 0 in a file from before each server of one's own had its keys (2.4.5 and older). */
         val serverKeys: Int = 0,
+        /**
+         * The matches of [matchCache] the engine found by itself, as [StoreData.autoMatches]: a later matching
+         * checks them again on the next device too. Left out when there are none; in a file without it (2.4.6
+         * and older) every match counts as chosen by the user, as it did.
+         */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val autoMatches: Map<String, String> = emptyMap(),
+        /** The web plugins installed, without their keys; left out when there are none (and unknown to older versions). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val plugins: List<com.xlollx.songport.plugins.SavedPlugin>? = null,
+        /** Every plugin in use, plugin apps too, and what needs it; left out when there is none (and unknown to 2.4.6 and older). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val pluginsUsed: List<com.xlollx.songport.plugins.UsedPlugin>? = null,
+        /** How many playlists shared with other people stayed where the file was written: their keys do not travel. Left out when none. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val sharedLeft: Int = 0,
+        /** Which folders were chosen there ([Folder.key]), never where they are: they mean nothing on another device. Left out when none. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val folders: List<String> = emptyList(),
     )
+
+    /** The folders a device has of its own, by the setting that holds each. */
+    enum class Folder(val key: String, val of: (Settings) -> String) {
+        BACKUPS("backups", { it.backupFolder }),
+        MISSING_SONGS("missing-songs", { it.wantedFolder }),
+        GAMES("games", { it.gamesFolder }),
+        CLONE_HERO("clone-hero", { it.cloneHeroFolder }),
+        KODI("kodi", { it.kodiFolder }),
+    }
+
+    /**
+     * What was in use where a file comes from and does not come with it, so it is to be chosen again here:
+     * when the automatic backups run ([backups]; an older file says it too), which [folders] (an older file
+     * does not say), and the playlists shared with other people, to join again ([shared]).
+     */
+    data class Again(val backups: com.xlollx.songport.model.Schedule? = null, val folders: Set<Folder> = emptySet(), val shared: Int = 0) {
+        val any: Boolean get() = backups != null || folders.isNotEmpty() || shared > 0
+
+        /** Without what has been chosen here by now. */
+        fun left(here: Settings) = copy(
+            backups = backups.takeIf { here.backupSchedule == com.xlollx.songport.model.Schedule.MANUAL },
+            folders = folders.filterTo(LinkedHashSet()) { it.of(here).isBlank() },
+        )
+    }
+
+    private fun again(env: Env, s: Snapshot) = Again(
+        s.settings.backupSchedule.takeIf { it != com.xlollx.songport.model.Schedule.MANUAL },
+        Folder.entries.filterTo(LinkedHashSet()) { it.key in s.folders },
+        // On the device that wrote it they are still there.
+        if (s.device == deviceId(env)) 0 else s.sharedLeft,
+    ).left(env.store.data.settings)
+
+    /** The playlists shared with other people, that a backup leaves here ([Snapshot.sharedLeft]); a collection not taken up yet counts too. */
+    fun sharedLeft(d: StoreData): Int {
+        val others = d.groups.filterNot { com.xlollx.songport.shared.Nway.isGroup(it) }
+        return others.size + d.collections.count { c -> others.none { it.collectionId == c.id } }
+    }
+
+    /** Why a file cannot be brought in; [text] is the server's word, the app has its own. */
+    enum class Unread(val text: String) {
+        NOT_OURS("Not a Trackhop configuration file."),
+        NOT_WHOLE("This file is not whole: it was cut short, or changed after it was saved. Take it again from where it was saved."),
+        NEWER("This file comes from a newer Trackhop: update this one first."),
+        TOO_LARGE("This file is too large for the memory Trackhop has here. The File playlists weigh the most: where it was saved, delete the copies you do not need and save it again."),
+    }
+
+    class Unreadable(val why: Unread) : IllegalArgumentException(why.text)
+
+    /** Why [text], that [e] stopped the reading of, cannot be read. */
+    internal fun unreadable(text: String, e: Throwable): Unreadable = Unreadable(when {
+        e is OutOfMemoryError -> Unread.TOO_LARGE
+        // What a save that failed leaves behind.
+        text.isBlank() -> Unread.NOT_WHOLE
+        FORMAT !in text || !text.trimStart('\uFEFF', ' ', '\r', '\n').startsWith("{") -> Unread.NOT_OURS
+        // Whole, and ours: something in it is of a version this one does not know.
+        runCatching { Json.parseToJsonElement(text.removePrefix("\uFEFF")) }.isSuccess -> Unread.NEWER
+        else -> Unread.NOT_WHOLE
+    })
 
     /**
      * [paused]: scheduled syncs that came from another device and were turned off here, so they do
@@ -60,6 +140,14 @@ object ConfigBackup {
     data class Summary(
         val syncs: Int, val matches: Int, val files: Int, val runs: Int, val writtenBy: String, val writtenAt: Long,
         val paused: Int = 0, val from: String = "",
+        /** Web plugins the file holds, or brought in. */
+        val plugins: Int = 0,
+        /** What the file's syncs and accounts need and this device does not have. */
+        val missing: List<com.xlollx.songport.plugins.PluginNeeds.Missing> = emptyList(),
+        /** Of [matches], those a person chose; the others the engine found by itself (a file of 2.4.6 or older does not tell them apart). */
+        val chosen: Int = matches,
+        /** What was in use there and is to be chosen again here. */
+        val again: Again = Again(),
     )
 
     /** This installation's id, made on first use. */
@@ -80,41 +168,47 @@ object ConfigBackup {
         // A group of the user's own playlists travels with its syncs; one shared with other people stays.
         val own = d.groups.filter { com.xlollx.songport.shared.Nway.isGroup(it) }
         val ownIds = own.mapTo(HashSet()) { it.id }
+        // A shared playlist's syncs stay: the group's key is this device's, and does not travel.
+        val syncs = d.syncs.filter { com.xlollx.songport.shared.SharedGroups.sharedSide(it).let { g -> g == null || g in ownIds } }.let { jobs -> if (history) jobs else jobs.map { it.copy(lastReportId = null) } }
         val snapshot = Snapshot(
-            writtenBy = writtenBy, writtenAt = now, groups = own,
-            // A shared playlist's syncs stay: the group's key is this device's, and does not travel.
-            jobs = d.syncs.filter { com.xlollx.songport.shared.SharedGroups.sharedSide(it).let { g -> g == null || g in ownIds } }.let { jobs -> if (history) jobs else jobs.map { it.copy(lastReportId = null) } },
+            writtenBy = writtenBy, writtenAt = now, groups = own, jobs = syncs,
             reports = if (history) d.reports else emptyList(),
-            matchCache = d.matchCache, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions,
+            matchCache = d.matchCache, autoMatches = d.autoMatches.filterKeys { env.store.autoRevision(it) != null }, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions,
             settings = portable(d.settings), files = files,
             wrapped = if (history) d.wrapped else emptyList(),
-            device = device, deviceName = deviceName, serverKeys = d.serverKeys,
+            device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
+            pluginsUsed = com.xlollx.songport.plugins.PluginNeeds.used(env, syncs, d.settings.connectors),
+            sharedLeft = sharedLeft(d), folders = Folder.entries.filter { it.of(d.settings).isNotBlank() }.map { it.key },
         )
         return json.encodeToString(Snapshot.serializer(), snapshot)
     }
 
-    /** What a file holds, without changing anything; throws with a readable message if it is not one. */
+    /** What a file holds, without changing anything; throws [Unreadable], with a readable message, if it is not one. */
     fun read(text: String): Snapshot {
         // An encrypted full backup is read by EncryptedBackup first: here it only gets a clear word.
         if (EncryptedBackup.isEncrypted(text)) throw EncryptedBackup.EncryptedFile()
-        val s = runCatching { json.decodeFromString(Snapshot.serializer(), text.removePrefix("﻿")) }
-            .getOrElse { throw IllegalArgumentException("Not a Trackhop configuration file.") }
-        require(s.format == FORMAT) { "Not a Trackhop configuration file." }
-        require(s.version <= VERSION) { "This file comes from a newer Trackhop: update this one first." }
+        val s = runCatching { json.decodeFromString(Snapshot.serializer(), text.removePrefix("﻿")) }.getOrElse { throw unreadable(text, it) }
+        // Any JSON object is a set-up of defaults to the decoder: brought in, it would reset the settings.
+        // One written by hand without its format, but with something of ours in it, is taken as it was.
+        if (s.format != FORMAT || (FORMAT !in text && s == Snapshot())) throw Unreadable(Unread.NOT_OURS)
+        if (s.version > VERSION) throw Unreadable(Unread.NEWER)
         return s
     }
 
-    fun summary(s: Snapshot) = Summary(s.jobs.size, s.matchCache.size, s.files.size, s.reports.size, s.writtenBy, s.writtenAt)
+    fun summary(s: Snapshot) = Summary(s.jobs.size, s.matchCache.size, s.files.size, s.reports.size, s.writtenBy, s.writtenAt, plugins = if (Providers.plugins() == null) 0 else s.plugins.orEmpty().size, chosen = chosen(s))
+
+    private fun chosen(s: Snapshot) = s.matchCache.keys.count { it !in s.autoMatches }
 
     /**
      * Brings [s] in: its syncs replace those with the same id and join the others; matches, ignored
      * tracks and services added are merged; its settings replace these except what belongs to this
-     * device; its File playlists are added, a name already here kept as it is.
+     * device, what its writer never sets ([chosen]) and the lists made here, which join the file's; its File playlists are added, a name already here kept as it is.
      *
      * The review's choices of both are kept, the newest for each track (as with the user's own
      * server, sync/ReviewDecisions). A track whose choice here is the newest, or the only one (an
      * older file carries none), keeps its match and its "ignored" as they are here: the file's match
-     * for it is the one that choice replaced, and would put the wrong song back.
+     * for it is the one that choice replaced, and would put the wrong song back. Nor does a match the
+     * file's engine found by itself ([Snapshot.autoMatches]) replace one that was chosen here.
      *
      * A file written by another device brings its scheduled syncs turned off ([SyncJob.scheduledOn]):
      * left on, they would run here and there, and both would add what is missing. One already on
@@ -155,23 +249,33 @@ object ConfigBackup {
             val choices = com.xlollx.songport.sync.ReviewDecisions.merge(d.reviewDecisions, s.reviewDecisions)
             val mine = d.reviewDecisions.filter { (k, v) -> choices[k] == v }.keys
             // The file's newer choice of a song for a track ignored here takes it out of the ignored ones.
+            val matches = s.matchCache.filterKeys { k -> k !in mine && (k !in s.autoMatches || k !in d.matchCache || k in d.autoMatches) }
             val matchedThere = s.reviewDecisions.filter { (k, v) -> k !in mine && v.kind != com.xlollx.songport.sync.DecisionKind.IGNORE }.keys
             d.copy(
                 jobs = d.jobs.filter { it.id !in ids } + incoming,
+                // Not run here yet: what its source counts and does not list is not known on this device.
+                listingGaps = d.listingGaps + incoming.filter { it.id !in here && it.lastRunEpoch > 0 }
+                    .associate { it.id to com.xlollx.songport.sync.ListingGap(FileStore.sideKey(it.source.provider, it.source.playlistId)) },
                 reports = merged.take(FileStore.MAX_REPORTS),
                 droppedAdded = d.droppedAdded + merged.drop(FileStore.MAX_REPORTS).filter { !it.partial }.sumOf { it.added },
-                matchCache = d.matchCache + s.matchCache.filterKeys { it !in mine },
+                matchCache = d.matchCache + matches,
+                autoMatches = d.autoMatches - matches.keys + s.autoMatches.filterKeys { it in matches },
                 ignoredTracks = d.ignoredTracks - matchedThere + s.ignoredTracks.filter { it !in mine },
                 reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(choices),
-                settings = merged(d.settings, s.settings),
+                settings = merged(d.settings, chosen(d.settings, Looks.migrated(s.settings), s.writtenBy)),
                 wrapped = s.wrapped.fold(d.wrapped) { h, w -> Wrapped.remember(h, w) },
             )
         }
         com.xlollx.songport.shared.Nway.restore(env, s.groups)
+        val plugins = Providers.plugins()?.restore(s.plugins.orEmpty()) ?: 0
         // The services added come with it: the connector list follows the new settings at once.
-        env.store.data.settings.let { st -> com.xlollx.songport.providers.Providers.configure(st.extraAccounts, st.connectorNames, st.connectors) }
+        env.store.data.settings.let { st -> Providers.configure(st.extraAccounts, st.connectorNames, st.connectors) }
+        // Those whose plugin is not here wait for it (PluginNeeds.waits), rather than fail at every scheduled run.
+        val waiting = com.xlollx.songport.plugins.PluginNeeds.waiting(env, s.jobs)
+        env.store.update { d -> d.copy(pluginWaits = d.jobs.mapTo(HashSet()) { it.id }.let { ids -> (d.pluginWaits - s.jobs.map { it.id }.toSet() + waiting).filterTo(LinkedHashSet()) { it in ids } }) }
+        if (waiting.isNotEmpty()) env.log("config", "${waiting.size} of the syncs brought in wait for a plugin that is not here")
         env.store.flush()
-        return Summary(s.jobs.size, s.matchCache.size, files, s.reports.size, s.writtenBy, s.writtenAt, paused, from)
+        return Summary(s.jobs.size, s.matchCache.size, files, s.reports.size, s.writtenBy, s.writtenAt, paused, from, plugins, com.xlollx.songport.plugins.PluginNeeds.missing(env, s), chosen(s), again(env, s))
     }
 
     /** The settings without what is secret or only means something on this device. */
@@ -182,7 +286,33 @@ object ConfigBackup {
         whatsNewSeen = "",
         // The 1.18 preview is a developer's choice on one device.
         preview2 = false,
+        // When this device downloaded the list of AI artists: the list itself stays here.
+        aiListAt = 0,
     )
+
+    /** What only the app has a screen for: a server's file has it at its default, unless it came from an app before. */
+    internal val APP_SETTINGS = setOf(
+        "notifyOnSync", "notifyWanted", "developerOptions", "automation", "captureUnlocked", "discoverImages", "discoverImagesWifiOnly", "shareTarget",
+        "themeMode", "wallpaperAccents", "themeStyle", "themeTexture", "widgetStyle", "themeFillCards", "cardAccent", "runHistoryStyle", "cardStatusPlace",
+        "routeGlowMode", "newLook", "cardSize", "minimalSyncs", "favoritesOnTop", "helpButtons", "discoverOrder",
+        "hopbackLabelDark", "hopbackLabelInk", "hopbackLabelSongs", "hopbackLabelTape", "artistAlertsWifiOnly", "concertAlerts", "synologyWriteAck",
+    )
+
+    /** What only the server has a screen for. */
+    internal val SERVER_SETTINGS = setOf("deviceLogDays")
+
+    /**
+     * [incoming] as whoever wrote the file chose it: a setting [writtenBy] (the app or a server) has no
+     * screen for is nobody's choice while it is at its default, and [current]'s stays. A server's file
+     * does not reset the app's look; one that carries the look an app gave it does bring it.
+     */
+    private fun chosen(current: Settings, incoming: Settings, writtenBy: String): Settings {
+        val unset = when { writtenBy.isBlank() -> return incoming; writtenBy.endsWith("(Android)") -> SERVER_SETTINGS; else -> APP_SETTINGS }
+        fun fields(s: Settings) = json.encodeToJsonElement(Settings.serializer(), s).jsonObject
+        val default = fields(Looks.migrated(Settings()))
+        val here = fields(current)
+        return json.decodeFromJsonElement(Settings.serializer(), JsonObject(fields(incoming).mapValues { (k, v) -> if (k in unset && v == default[k]) here.getValue(k) else v }))
+    }
 
     /** [incoming]'s settings over [current], keeping this device's own. */
     private fun merged(current: Settings, incoming: Settings) = incoming.copy(
@@ -211,6 +341,19 @@ object ConfigBackup {
         supportNudgeSeen = current.supportNudgeSeen,
         whatsNewSeen = current.whatsNewSeen,
         preview2 = current.preview2,
+        aiListAt = current.aiListAt,
+        // What was typed, followed or ticked entry by entry is kept from both, the file's where both have it.
+        // Above all the blocklist: with an entry lost in silence, the next sync adds the song it kept out.
+        blocklist = (incoming.blocklist + current.blocklist).distinctBy(Blocklist::key),
+        followedArtists = (incoming.followedArtists + current.followedArtists).distinctBy { ArtistAlerts.key(it.name) },
+        followedVenues = (incoming.followedVenues + current.followedVenues).distinctBy { it.id },
+        discogsWantAlerts = current.discogsWantAlerts + incoming.discogsWantAlerts,
+        vanishedHiddenSyncs = current.vanishedHiddenSyncs + incoming.vanishedHiddenSyncs,
+        aiNotAi = (incoming.aiNotAi + current.aiNotAi).distinct(),
+        fileNamePatterns = (incoming.fileNamePatterns + current.fileNamePatterns).distinct(),
+        hopbackLibraries = (incoming.hopbackLibraries + current.hopbackLibraries).distinctBy { it.connector },
+        concertCity = incoming.concertCity.ifBlank { current.concertCity },
+        deezerRedirectUrl = incoming.deezerRedirectUrl.ifBlank { current.deezerRedirectUrl },
         // The labels of both: the file's win by id, this device's others stay for the syncs that wear them.
         labels = incoming.labels + current.labels.filter { c -> incoming.labels.none { it.id == c.id } },
         // The saved schedules of both, as the labels: the file's win by id (the syncs linked to them follow).

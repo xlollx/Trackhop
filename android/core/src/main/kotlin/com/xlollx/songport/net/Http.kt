@@ -1,8 +1,14 @@
 package com.xlollx.songport.net
 
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.Call
 import okhttp3.FormBody
 import okhttp3.Headers
 import okhttp3.HttpUrl
@@ -46,7 +52,11 @@ object Http {
 
     /** Longest Retry-After (seconds) honoured silently inside [send]; anything longer is returned as is. */
     const val MAX_SILENT_WAIT_S = 15L
+    /** How a name becomes an address: the system's way. A test sets its own. */
+    @Volatile internal var dns: okhttp3.Dns = okhttp3.Dns.SYSTEM
+
     val client: OkHttpClient = OkHttpClient.Builder()
+        .dns(object : okhttp3.Dns { override fun lookup(hostname: String) = dns.lookup(hostname) })
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(40, TimeUnit.SECONDS)
         .writeTimeout(40, TimeUnit.SECONDS)
@@ -62,7 +72,68 @@ object Http {
      * itself, drops only Authorization on another host: X-Emby-Token, X-Plex-Token, X-Api-Key, a
      * cookie, a token in the address (Subsonic's u, t and s) went along.
      */
-    val noRedirects: OkHttpClient by lazy { client.newBuilder().followRedirects(false).followSslRedirects(false).build() }
+    val noRedirects: OkHttpClient by lazy {
+        client.newBuilder().followRedirects(false).followSslRedirects(false).callTimeout(MAX_CALL_MIN, TimeUnit.MINUTES).build()
+    }
+
+    /**
+     * The longest one call may last, its whole answer read. The read timeout counts between two bytes
+     * only: a service that sends one now and then held a sync for good. Far above any real answer (a
+     * library of tens of thousands of songs from a server at home over a slow line).
+     */
+    const val MAX_CALL_MIN = 10L
+
+    /**
+     * [noRedirects] for what must not reach a service twice (a song added, a playlist made). OkHttp sends
+     * a request again by itself when the connection fails, also after the request went out and only its
+     * answer was lost: not here ([once]). Before anything went out (another address of the host, a
+     * refused connection) it still tries as ever, and a connection the server closed while it was idle,
+     * what that second try was mostly for, is seen before the request goes out ([closed]).
+     * The price: a connection forgotten on the way (a router, a firewall) answers the write with a reset,
+     * and that write fails where it was sent again before: from here it cannot be told from one that
+     * arrived. A sync's additions are read back and completed in the same run, the rest at the next one.
+     */
+    val writes: OkHttpClient by lazy {
+        noRedirects.newBuilder().addInterceptor(okhttp3.Interceptor { chain ->
+            // Each closed connection is left for the next one; there are never more than a few.
+            repeat(MAX_CLOSED) { try { return@Interceptor chain.proceed(chain.request()) } catch (_: Closed) {} catch (e: WentOut) { throw e.why } }
+            throw java.io.IOException("connection closed")
+        }).addNetworkInterceptor(once).build()
+    }
+    private const val MAX_CLOSED = 20
+
+    /** A failure after the request went out, in the one shape OkHttp never tries again. */
+    private class WentOut(val why: java.io.IOException) : java.net.ProtocolException(why.message)
+
+    /** The connection had been closed by the server; nothing was sent. */
+    private class Closed : java.net.ProtocolException()
+
+    private val once = okhttp3.Interceptor { chain ->
+        if (chain.connection()?.let(::closed) == true) throw Closed()
+        try { chain.proceed(chain.request()) } catch (e: java.io.IOException) { throw if (neverTaken(e)) e else WentOut(e) }
+    }
+
+    /**
+     * The server has closed [c], which waits for a request: its end can be read, as OkHttp itself looks,
+     * but only after ten seconds idle and never for a GET. HTTP/2 connections are always being read.
+     */
+    private fun closed(c: okhttp3.Connection): Boolean {
+        if (c.protocol() == okhttp3.Protocol.HTTP_2 || c.protocol() == okhttp3.Protocol.H2_PRIOR_KNOWLEDGE) return false
+        val socket = c.socket()
+        return try {
+            val before = socket.soTimeout
+            try {
+                socket.soTimeout = 1
+                // Its end, or bytes no one asked for: either way not one to send on.
+                socket.getInputStream().read()
+                true
+            } finally { socket.soTimeout = before }
+        } catch (_: java.net.SocketTimeoutException) { false } catch (_: java.io.IOException) { true }
+    }
+
+    /** HTTP/2's own word that a request was not looked at: the connection was closing, or the stream refused. */
+    private fun neverTaken(e: java.io.IOException): Boolean = e is okhttp3.internal.http2.ConnectionShutdownException ||
+        (e is okhttp3.internal.http2.StreamResetException && e.errorCode == okhttp3.internal.http2.ErrorCode.REFUSED_STREAM)
 
     /** Redirects followed by [send] and [open]; one more is an error, as OkHttp's own limit. */
     const val MAX_REDIRECTS = 5
@@ -136,14 +207,15 @@ object Http {
     /**
      * [request] sent with [c] (a client that does not follow redirects itself: [noRedirects] or one
      * made from it), its redirects followed here, [MAX_REDIRECTS] at most, the caller's credentials
-     * kept to its own address ([redirect]). The last answer, open: the caller closes it.
+     * kept to its own address ([redirect]). The last answer, open: the caller closes it. [onCall]: told
+     * each call as it starts, to cancel it.
      */
-    fun open(request: Request, c: OkHttpClient = noRedirects): Response {
+    fun open(request: Request, c: OkHttpClient = noRedirects, onCall: (Call) -> Unit = {}): Response {
         var req = request
         var trusted = true
         var hops = 0
         while (true) {
-            val resp = c.newCall(req).execute()
+            val resp = c.newCall(req).also(onCall).execute()
             val next = redirect(request, req, resp.code, resp.header("Location"), trusted) ?: return resp
             resp.close()
             if (++hops > MAX_REDIRECTS) throw java.net.ProtocolException("Too many redirects: $hops")
@@ -176,7 +248,31 @@ object Http {
         // to a playlist, creating one) may have been applied before the error: sent twice it can add
         // the same tracks twice (#42, idea of BjoernHa). Reads sent as POST opt in.
         retryServerErrors: Boolean = method != "POST" && method != "PATCH",
+        // Must reach the service once at most, whatever happens to the connection ([writes]). A GET that
+        // writes (Subsonic's) says so.
+        once: Boolean = !retryServerErrors && method != "GET" && method != "HEAD",
     ): HttpResponse = withContext(Dispatchers.IO) {
+        // A stop cuts a read at once instead of waiting for its answer; a write goes to its end, so that
+        // none is left half known.
+        val going = java.util.concurrent.atomic.AtomicReference<Call?>()
+        val onCall = { c: Call -> going.set(c); if (!isActive) c.cancel() }
+        val stop = if (once || method != "GET" && method != "HEAD") null
+            else launch(start = CoroutineStart.UNDISPATCHED) { try { awaitCancellation() } finally { going.get()?.cancel() } }
+        try {
+            exchange(method, url, headers, body, maxRateLimitRetries, retryServerErrors, if (once) writes else noRedirects, if (stop == null) ({}) else onCall)
+        } catch (e: java.io.IOException) {
+            if (stop != null) ensureActive()
+            throw e
+        } finally {
+            going.set(null)
+            stop?.cancel()
+        }
+    }
+
+    private suspend fun exchange(
+        method: String, url: String, headers: Map<String, String>, body: RequestBody?,
+        maxRateLimitRetries: Int, retryServerErrors: Boolean, base: OkHttpClient, onCall: (Call) -> Unit,
+    ): HttpResponse {
         var last: HttpResponse? = null
         // A personal server with two addresses (home and away): sent to the one chosen now, and to
         // the other when that one cannot be reached at all (see ServerAddresses).
@@ -193,20 +289,20 @@ object Http {
             val paired = ServerAddresses.paired(target)
             // A server's address at home or on a VPN answers at once or not at all: a short wait to connect.
             // Without OkHttp's own redirects: [open] follows them, the credentials kept to the address they are for.
-            fun clientFor(to: String) = if (!paired) noRedirects
-                else ServerAddresses.connectTimeoutMs(to)?.let { noRedirects.newBuilder().connectTimeout(it, TimeUnit.MILLISECONDS).build() } ?: noRedirects
+            fun clientFor(to: String) = if (!paired) base
+                else ServerAddresses.connectTimeoutMs(to)?.let { base.newBuilder().connectTimeout(it, TimeUnit.MILLISECONDS).build() } ?: base
             val first = clientFor(target)
             val caller = if (method == "GET" || method == "HEAD" || !paired) first
                 else first.newBuilder().addNetworkInterceptor { ch -> ch.proceed(ch.request()).also { answered.set(true) } }.build()
             val resp = try {
-                open(request(target), caller)
+                open(request(target), caller, onCall)
             } catch (e: java.io.IOException) {
                 if (answered.get()) throw e
                 val other = ServerAddresses.failover(target, e) ?: throw e
                 val tried = target
                 target = other
                 try {
-                    open(request(target), clientFor(target))
+                    open(request(target), clientFor(target), onCall)
                 } catch (e2: java.io.IOException) {
                     // Neither answered: one failure that says both, so the run can say "is it on? is the VPN on?".
                     throw if (ServerAddresses.unreachable(e2)) ServerAddresses.bothDown(tried, e, target, e2) else e2
@@ -222,7 +318,7 @@ object Http {
                 // spinner for minutes; the sync engine waits on its own terms, visibly.
                 // Retry-After, or the window's reset of services that pace by window (ListenBrainz).
                 val asked = (out.header("Retry-After") ?: out.header("X-RateLimit-Reset-In"))?.trim()?.toLongOrNull()
-                if (asked != null && asked > MAX_SILENT_WAIT_S) return@withContext out
+                if (asked != null && asked > MAX_SILENT_WAIT_S) return out
                 pause((asked?.coerceAtLeast(1) ?: (2L * (attempt + 1))) * 1000)
                 continue
             }
@@ -231,9 +327,9 @@ object Http {
                 pause(1500)
                 continue
             }
-            return@withContext out
+            return out
         }
-        last!!
+        return last!!
     }
 
     fun form(params: Map<String, String>): RequestBody =

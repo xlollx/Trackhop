@@ -216,4 +216,23 @@ class ChangedSourceIdTest {
         assertEquals(1, r.reviewTracks.size)
         assertTrue(env.logs.toString(), env.logs.any { "plan ready" in it && "to review 1 (Kuma the Third – i rest my case → Kuma the Third – i rest my case" in it })
     }
+
+    /**
+     * The same swap, and the target has no remix: the original stays, but it is not the version the
+     * user asked for. Asked about, once, not taken as a sure match without a word.
+     */
+    @Test fun aSongSwappedForARemixTheTargetLacksIsAskedAbout() = runBlocking {
+        matchedOnce(mirror = true)
+        src.lists["p"] = mutableListOf(Track("s-remix", "i rest my case (Night Remix)", listOf("Kuma the Third"), "Remixes", 180_000))
+        val r = run()
+        assertEquals(listOf("d1"), target())
+        assertEquals(0, r.added + r.removed)
+        assertEquals(listOf("s-remix" to "d1"), r.reviewTracks.map { it.source.id to it.chosen.id })
+        assertTrue(r.unmatchedTracks.isEmpty())
+        // Mirror keeps the song while the question is open, and the next run does not ask again.
+        val next = run()
+        assertEquals(0, next.removed)
+        assertEquals(listOf("d1"), target())
+        assertTrue(next.reviewTracks.isEmpty())
+    }
 }

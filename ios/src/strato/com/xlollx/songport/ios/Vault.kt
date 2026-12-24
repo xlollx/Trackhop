@@ -27,7 +27,7 @@ class Vault(private val secrets: Secrets) : TokenVault {
 /** The engine's small settings of one name, in a file of their own written whole or not at all. */
 class FileValues(private val file: File) : KeyValues {
     private val all: MutableMap<String, String> = runCatching { json.decodeFromString<Map<String, String>>(file.readText()).toMutableMap() }.getOrElse { HashMap() }
-    private inline fun <T> alone(block: () -> T): T { Monitor.enter(); try { return block() } finally { Monitor.exit() } }
+    private inline fun <T> alone(block: () -> T): T { Monitor.enter(this); try { return block() } finally { Monitor.exit(this) } }
     override fun get(key: String): String? = alone { all[key] }
     override fun set(key: String, value: String) = alone { if (all.put(key, value) != value) save() }
     override val size: Int get() = alone { all.size }

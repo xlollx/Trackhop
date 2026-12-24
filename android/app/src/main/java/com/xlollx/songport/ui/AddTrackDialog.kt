@@ -71,10 +71,9 @@ fun AddTrackDialog(provider: MusicProvider, track: Track, onClose: () -> Unit, o
                     lists!!.isEmpty() -> Text(stringResource(R.string.manage_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                         items(lists!!, key = { it.id }) { pl ->
-                            val name = playlistDisplayName(pl.id, pl.name)
-                            Text(
-                                name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.fillMaxWidth().clickable {
+                            val name = playlistDisplayName(pl.id, pl.name, provider.id)
+                            Column(
+                                Modifier.fillMaxWidth().clickable {
                                     busy = true
                                     scope.launch {
                                         try {
@@ -86,7 +85,10 @@ fun AddTrackDialog(provider: MusicProvider, track: Track, onClose: () -> Unit, o
                                         }
                                     }
                                 }.padding(vertical = 12.dp, horizontal = 4.dp),
-                            )
+                            ) {
+                                Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                likesNote(provider, pl.id, pl.name)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            }
                         }
                     }
                 }

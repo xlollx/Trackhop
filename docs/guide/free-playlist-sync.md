@@ -1,6 +1,6 @@
 ---
-title: Free playlist sync between Spotify, YouTube Music, Apple Music and more
-description: Sync playlists for free between Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Navidrome, Jellyfin and Plex. No subscription, no track limit, no account. Open source, on Android, Windows, macOS, Linux and Docker.
+title: "Free playlist sync, with no paid plan or track limit"
+description: "What free means in Trackhop: no subscription, no track limit, no account. The services and devices it works with, and how to start in three steps."
 i18n: transfer
 faq: transfer
 ---
@@ -58,6 +58,8 @@ More on how a sync works: [Keep playlists in sync](sync-playlists).
 - [Spotify to Deezer](spotify-to-deezer) · [Deezer to Spotify](deezer-to-spotify)
 - [Spotify to Amazon Music](spotify-to-amazon-music) · [Amazon Music to Spotify](amazon-music-to-spotify)
 - [Spotify to Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin)
+
+How a sync runs, adds and removes: [keep playlists in sync](sync-playlists), or [in both directions](two-way-sync).
 
 Coming from a paid tool? See how Trackhop compares with [Soundiiz](soundiiz-alternative),
 [TuneMyMusic](tunemymusic-alternative) and [FreeYourMusic](freeyourmusic-alternative).

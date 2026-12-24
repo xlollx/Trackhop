@@ -24,6 +24,8 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     // Contract tests: every connector against a local mock server, never the real services.
     testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    // A test clock, for what runs beside what (ParallelRuns).
+    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2'
 }
 
 test {

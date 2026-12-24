@@ -53,6 +53,14 @@ class ReviewPolicyTest {
         assertFalse(ReviewPolicy.due(listOf(run(partial = true), run(error = "boom")) + good, never, now))
     }
 
+    @Test fun aCopyThatTakesDaysIsOneRunAndOnlyOnceDone() {
+        val stopped = run().copy(searchInterrupted = true, dailyStop = com.xlollx.songport.model.DailyStop("youtube", 1))
+        assertFalse("not done yet", ReviewPolicy.due(listOf(stopped) + good, never, now))
+        assertFalse("its days are not runs of their own", ReviewPolicy.due(listOf(run()) + List(ReviewPolicy.GOOD_RUNS) { stopped }, never, now))
+        assertTrue("done", ReviewPolicy.due(listOf(run(), stopped, stopped) + good.drop(1), never, now))
+        assertFalse("nor do they hide a failure", ReviewPolicy.due(listOf(run(), stopped, run(error = "boom")) + good, never, now))
+    }
+
     @Test fun anErrorStartsTheCountAgain() {
         // Decided: a failure is not just left out of the count, it restarts it. The question waits until
         // GOOD_RUNS clean runs have followed it, however many good ones came before.

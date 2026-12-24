@@ -23,6 +23,7 @@ class Headers private constructor(private val all: List<Pair<String, String>>) :
         }
         operator fun set(name: String, value: String): Builder { removeAll(name); return add(name, value) }
         fun removeAll(name: String): Builder { l.removeAll { it.first.equals(name, true) }; return this }
+        internal fun clear() = l.clear()
         fun build() = Headers(l.toList())
     }
 }
@@ -38,6 +39,7 @@ class MediaType private constructor(private val text: String) {
 abstract class RequestBody {
     abstract fun contentType(): MediaType?
     abstract fun writeTo(sink: BufferedSink)
+    open fun contentLength(): Long = -1
     open fun isOneShot(): Boolean = false
     companion object {
         private class Whole(val b: ByteArray, val t: MediaType?) : RequestBody() {
@@ -48,6 +50,7 @@ abstract class RequestBody {
         fun String.toRequestBody(type: MediaType? = null): RequestBody =
             Whole(encodeToByteArray(), if (type == null || "charset=" in type.toString().lowercase()) type else with(MediaType) { "$type; charset=utf-8".toMediaType() })
         fun ByteArray.toRequestBody(type: MediaType? = null): RequestBody = Whole(this, type)
+        fun create(type: MediaType?, b: ByteArray): RequestBody = Whole(b, type)
     }
 }
 class FormBody private constructor(private val text: String) : RequestBody() {
@@ -60,17 +63,51 @@ class FormBody private constructor(private val text: String) : RequestBody() {
         private fun enc(s: String) = HttpUrl.encoded(s, HttpUrl.COMPONENT, false, plusToo = true)
     }
 }
-class MultipartBody private constructor() : RequestBody() {
-    override fun contentType(): MediaType? = daScrivere("multipart bodies")
-    override fun writeTo(sink: BufferedSink): Unit = daScrivere("multipart bodies")
-    class Builder { fun setType(t: MediaType) = this; fun addPart(b: RequestBody) = this; fun build(): MultipartBody = daScrivere("multipart bodies (YouTube's covers)") }
+/** Several bodies in one, as OkHttp writes them: each with its headers, between lines with the same mark. */
+class MultipartBody private constructor(private val type: String, private val mark: String, private val parts: List<Part>) : RequestBody() {
+    class Part internal constructor(val headers: List<Pair<String, String>>, val body: RequestBody) {
+        companion object {
+            fun createFormData(name: String, value: String): Part = Part(listOf("Content-Disposition" to "form-data; name=\"${quoted(name)}\""), Plain(value))
+            fun createFormData(name: String, file: String?, body: RequestBody): Part =
+                Part(listOf("Content-Disposition" to "form-data; name=\"${quoted(name)}\"" + file?.let { "; filename=\"${quoted(it)}\"" }.orEmpty()), body)
+            private fun quoted(s: String) = s.replace("\n", "%0A").replace("\r", "%0D").replace("\"", "%22")
+            private class Plain(val s: String) : RequestBody() { override fun contentType(): MediaType? = null; override fun writeTo(sink: BufferedSink) { sink.write(s.encodeToByteArray()) } }
+        }
+    }
+    override fun contentType(): MediaType? = with(MediaType) { "$type; boundary=$mark".toMediaType() }
+    override fun writeTo(sink: BufferedSink) {
+        fun line(s: String) { sink.write((s + "\r\n").encodeToByteArray()) }
+        for (p in parts) {
+            line("--$mark"); p.headers.forEach { line("${it.first}: ${it.second}") }
+            p.body.contentType()?.let { line("Content-Type: $it") }
+            val b = Buffer().also { p.body.writeTo(it) }.readByteArray()
+            line("Content-Length: ${b.size}"); line(""); sink.write(b); line("")
+        }
+        line("--$mark--")
+    }
+    class Builder(private val mark: String = java.util.UUID.randomUUID().toString()) {
+        private var type = "multipart/mixed"; private val parts = ArrayList<Part>()
+        fun setType(t: MediaType): Builder { type = t.toString(); return this }
+        fun addPart(b: RequestBody): Builder { parts += Part(emptyList(), b); return this }
+        fun addPart(p: Part): Builder { parts += p; return this }
+        fun addPart(h: Headers?, b: RequestBody): Builder { parts += Part(h?.toList().orEmpty(), b); return this }
+        fun addFormDataPart(name: String, value: String): Builder = addPart(Part.createFormData(name, value))
+        fun addFormDataPart(name: String, file: String?, b: RequestBody): Builder = addPart(Part.createFormData(name, file, b))
+        fun build() = MultipartBody(type, mark, parts.toList())
+    }
+    companion object { val FORM: MediaType = with(MediaType) { "multipart/form-data".toMediaType() }; val MIXED: MediaType = with(MediaType) { "multipart/mixed".toMediaType() } }
 }
 
-class Request private constructor(val url: HttpUrl, val method: String, val headers: Headers, val body: RequestBody?) {
+class Request private constructor(val url: HttpUrl, val method: String, val headers: Headers, val body: RequestBody?, private val tags: Map<String, Any>) {
+    fun <T : Any> tag(kind: com.xlollx.songport.ios.JvmClass<T>): T? { @Suppress("UNCHECKED_CAST") return tags[kind.name] as T? }
+    fun tag(): Any? = tags[""]
     fun header(name: String): String? = headers[name]
-    fun newBuilder() = Builder(url, method, headers.newBuilder(), body)
-    class Builder internal constructor(private var url: HttpUrl?, private var method: String, private val h: Headers.Builder, private var body: RequestBody?) {
-        constructor() : this(null, "GET", Headers.Builder(), null)
+    fun newBuilder() = Builder(url, method, headers.newBuilder(), body, HashMap(tags))
+    class Builder internal constructor(private var url: HttpUrl?, private var method: String, private val h: Headers.Builder, private var body: RequestBody?, private val tags: HashMap<String, Any>) {
+        constructor() : this(null, "GET", Headers.Builder(), null, HashMap())
+        fun tag(kind: com.xlollx.songport.ios.JvmClass<*>, t: Any?): Builder { if (t == null) tags.remove(kind.name) else tags[kind.name] = t; return this }
+        fun tag(t: Any?): Builder { if (t == null) tags.remove("") else tags[""] = t; return this }
+        fun headers(all: Headers): Builder { h.clear(); for ((k, v) in all) h.add(k, v); return this }
         fun url(u: String): Builder = url(with(HttpUrl) { u.toHttpUrl() })
         fun url(u: HttpUrl): Builder { url = u; return this }
         fun header(name: String, value: String): Builder { h[name] = value; return this }
@@ -81,23 +118,38 @@ class Request private constructor(val url: HttpUrl, val method: String, val head
         fun post(b: RequestBody) = method("POST", b)
         fun put(b: RequestBody) = method("PUT", b)
         fun delete(b: RequestBody? = null) = method("DELETE", b)
-        fun build() = Request(url ?: throw IllegalStateException("url == null"), method, h.build(), body)
+        fun build() = Request(url ?: throw IllegalStateException("url == null"), method, h.build(), body, tags.toMap())
     }
 }
 
 /** An answer's body, already here whole. */
 class ResponseBody(private val b: Buffer) : AutoCloseable {
+    internal fun peek(max: Long): ResponseBody = ResponseBody(Buffer().also { it.write(b.clone().readByteArray().let { all -> if (all.size > max) all.copyOf(max.toInt()) else all }) })
     fun string(): String = b.readUtf8()
     fun bytes(): ByteArray = b.readByteArray()
     fun source(): BufferedSource = b
+    fun byteStream(): java.io.InputStream = b.inputStream()
+    fun charStream(): java.io.Reader = b.readUtf8().let { java.io.StringReader(it) }
     fun contentLength(): Long = b.size
     override fun close() {}
     companion object { fun create(type: MediaType?, text: String) = ResponseBody(Buffer().also { it.write(text.encodeToByteArray()) }) }
 }
-enum class Protocol { HTTP_1_1, HTTP_2 }
+enum class Protocol { HTTP_1_1, HTTP_2, H2_PRIOR_KNOWLEDGE }
+/** Never there: NSURLSession keeps its connections to itself, and looks at them itself before it writes on one. */
+class Connection private constructor() { fun protocol(): Protocol = Protocol.HTTP_1_1; fun socket(): java.net.Socket = java.net.Socket() }
+class ConnectionSpec private constructor() { companion object { val CLEARTEXT = ConnectionSpec(); val MODERN_TLS = ConnectionSpec(); val COMPATIBLE_TLS = ConnectionSpec() } }
+class CookieJar private constructor() { companion object { val NO_COOKIES = CookieJar() } }
+/** Told only of what [Wire] can know: that a body is about to leave. */
+abstract class EventListener { open fun connectEnd(call: Call, inetSocketAddress: java.net.InetSocketAddress, proxy: java.net.Proxy, protocol: Protocol?) {}; open fun requestBodyStart(call: Call) {}; open fun callStart(call: Call) {}; open fun callEnd(call: Call) {} }
+fun interface Dns {
+    fun lookup(hostname: String): List<java.net.InetAddress>
+    companion object { val SYSTEM: Dns = Dns { java.net.InetAddress.getAllByName(it).toList() } }
+}
 class Response(val request: Request, val code: Int, val headers: Headers, val body: ResponseBody?) : AutoCloseable {
     val isSuccessful: Boolean get() = code in 200..299
     fun header(name: String, default: String? = null): String? = headers[name] ?: default
+    fun headers(name: String): List<String> = headers.values(name)
+    fun peekBody(max: Long): ResponseBody = body?.peek(max) ?: ResponseBody(Buffer())
     override fun close() {}
     class Builder {
         private var request: Request? = null; private var code = -1; private var body: ResponseBody? = null
@@ -113,9 +165,10 @@ class Response(val request: Request, val code: Int, val headers: Headers, val bo
 }
 fun interface Interceptor {
     fun intercept(chain: Chain): Response
-    interface Chain { fun request(): Request; fun proceed(request: Request): Response }
+    interface Chain { fun request(): Request; fun proceed(request: Request): Response; fun connection(): Connection? = null }
 }
-interface Call { fun execute(): Response }
+class CallTimeout internal constructor() { internal var ms = 0L; fun timeout(n: Long, u: TimeUnit): CallTimeout { ms = u.toMillis(n); return this } }
+interface Call { fun execute(): Response; fun request(): Request; fun timeout(): CallTimeout; fun cancel() }
 
 /** How long each part of a call may take, in ms; 0: no limit. [read]: between one piece of the answer and the next. */
 class Limits(val connect: Long, val read: Long, val write: Long, val call: Long)
@@ -128,11 +181,18 @@ class Limits(val connect: Long, val read: Long, val write: Long, val call: Long)
  */
 interface Wire { fun send(request: Request, body: ByteArray?, limits: Limits): Response }
 
+object ConnectionPool { fun evictAll() {} }
 class OkHttpClient internal constructor(private val b: Builder) {
     constructor() : this(Builder())
     fun newBuilder(): Builder = b.copy()
+    /** NSURLSession keeps its connections to itself. */
+    val connectionPool: ConnectionPool get() = ConnectionPool
     fun newCall(request: Request): Call = object : Call {
-        override fun execute(): Response = through(b.first, request) { asked -> followed(asked) }
+        private val limit = CallTimeout()
+        override fun request() = request
+        override fun timeout() = limit
+        override fun cancel() = Unit
+        override fun execute(): Response = through(b.first, request) { asked -> followed(asked, this) }
     }
 
     private fun through(steps: List<Interceptor>, request: Request, last: (Request) -> Response): Response =
@@ -142,10 +202,16 @@ class OkHttpClient internal constructor(private val b: Builder) {
         })
 
     /** Redirects, for the few calls that leave them to the client: 20 at most, Authorization only to its own address. */
-    private fun followed(first: Request): Response {
+    private fun followed(first: Request, call: Call): Response {
         var req = first; var hops = 0
         while (true) {
-            val r = through(b.network, dressed(req)) { wire.send(it, bytes(it), b.limits()) }
+            // A client with its own word on addresses (the plugins': nothing at home) has it before anything leaves.
+            b.names?.lookup(req.url.host)
+            val r = through(b.network, dressed(req)) { r ->
+                val body = bytes(r)
+                if (body != null) b.listener?.requestBodyStart(call)
+                wire.send(com.xlollx.songport.ios.instead(r), body, b.limits().let { l -> if (call.timeout().ms > 0) Limits(l.connect, l.read, l.write, call.timeout().ms) else l })
+            }
             val answer = Response(req, r.code, r.headers, r.body)
             val to = if (b.redirects && r.code in REDIRECTS) r.header("Location")?.let { req.url.resolve(it) } else null
             if (to == null) return answer
@@ -174,8 +240,17 @@ class OkHttpClient internal constructor(private val b: Builder) {
         internal val network = ArrayList<Interceptor>()
         private val ms = HashMap<String, Long>()
         internal var redirects = true
+        internal var names: Dns? = null
+        internal var listener: EventListener? = null
+        fun dns(d: Dns): Builder { names = d.takeIf { it !== Dns.SYSTEM }; return this }
+        fun eventListener(l: EventListener): Builder { listener = l; return this }
+        fun proxy(p: java.net.Proxy?): Builder = this
+        fun cookieJar(j: CookieJar): Builder = this
+        fun connectionSpecs(l: List<ConnectionSpec>): Builder = this
         internal fun limits() = Limits(ms["connect"] ?: 10_000, ms["read"] ?: 10_000, ms["write"] ?: 10_000, ms["call"] ?: 0)
         fun addInterceptor(i: Interceptor): Builder { first += i; return this }
+        fun interceptors(): MutableList<Interceptor> = first
+        fun networkInterceptors(): MutableList<Interceptor> = network
         fun addNetworkInterceptor(i: Interceptor): Builder { network += i; return this }
         fun connectTimeout(n: Long, u: TimeUnit): Builder { ms["connect"] = u.toMillis(n); return this }
         fun readTimeout(n: Long, u: TimeUnit): Builder { ms["read"] = u.toMillis(n); return this }
@@ -185,7 +260,7 @@ class OkHttpClient internal constructor(private val b: Builder) {
         fun followSslRedirects(yes: Boolean): Builder = this
         fun retryOnConnectionFailure(yes: Boolean): Builder = this
         fun build() = OkHttpClient(copy())
-        internal fun copy() = Builder().also { it.first += first; it.network += network; it.ms += ms; it.redirects = redirects }
+        internal fun copy() = Builder().also { it.first += first; it.network += network; it.ms += ms; it.redirects = redirects; it.names = names; it.listener = listener }
     }
     private companion object { val REDIRECTS = setOf(300, 301, 302, 303, 307, 308) }
 }

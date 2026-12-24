@@ -15,6 +15,7 @@ class MockResponse {
     internal val headers = Headers.Builder()
     fun setResponseCode(c: Int): MockResponse { code = c; return this }
     fun setBody(s: String): MockResponse { body = s.encodeToByteArray(); return this }
+    fun getBody(): Buffer? = Buffer().also { it.write(body) }
     fun setBody(b: Buffer): MockResponse { body = b.clone().readByteArray(); return this }
     fun setHeader(name: String, value: Any): MockResponse { headers[name] = value.toString(); return this }
     fun addHeader(name: String, value: Any): MockResponse { headers.add(name, value.toString()); return this }
@@ -22,7 +23,7 @@ class MockResponse {
     fun setSocketPolicy(p: SocketPolicy): MockResponse { policy = p; return this }
     fun setBodyDelay(n: Long, u: TimeUnit): MockResponse { delayMs = u.toMillis(n); return this }
 }
-enum class SocketPolicy { KEEP_OPEN, DISCONNECT_AT_START }
+enum class SocketPolicy { KEEP_OPEN, DISCONNECT_AT_START, DISCONNECT_AFTER_REQUEST }
 class RecordedRequest(val method: String?, val path: String?, val headers: Headers, val body: Buffer, val requestUrl: HttpUrl?) {
     val bodySize: Long = body.size
     fun getHeader(name: String): String? = headers[name]
@@ -40,7 +41,8 @@ class QueueDispatcher : Dispatcher() {
         }
     }
 }
-class MockWebServer {
+class MockWebServer : AutoCloseable {
+    override fun close() = shutdown()
     var dispatcher: Dispatcher = QueueDispatcher()
     private val seen: MutableList<RecordedRequest> = java.util.Collections.synchronizedList(ArrayList())
     private val count = java.util.concurrent.atomic.AtomicInteger()

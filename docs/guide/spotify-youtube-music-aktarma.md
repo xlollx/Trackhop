@@ -19,6 +19,9 @@ sonraki çalıştırmada YouTube Music'te de görünür. Ücretsizdir, açık ka
   F-Droid, Obtainium veya GitHub'dan edinebilirsiniz. Telefonunuz yok mu? [Trackhop Desktop](desktop) ile aynı işlemi
   Windows, macOS ve Linux'ta da yapabilirsiniz.
 - Spotify ve YouTube Music hesaplarınız.
+  Android uygulamasında ücretsiz Spotify hesabı yeterlidir: GitHub veya F-Droid sürümünde doğrudan, Google
+  Play veya AppGallery sürümünde ücretsiz [Trackhop Bridge](google-play-version) eklenince. Aksi hâlde
+  kendi Spotify anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir.
 
 ## Adım adım
 
@@ -40,6 +43,8 @@ sonraki çalıştırmada YouTube Music'te de görünür. Ücretsizdir, açık ka
 - **Kaldırmaları yansıt**, Spotify'dan kaldırdığınız parçaları YouTube Music'ten de kaldırır. Bir çalıştırma çalma
   listesinin büyük bir bölümünü kaldıracaksa işlem durdurulur ve önce onayınız istenir.
 - **Kaynak sırasını koru**, eklemelerden sonra YouTube Music çalma listesini Spotify'daki sıraya göre düzenler.
+- YouTube Music çalma listeleri **YouTube uygulamasında da görünür**. Bu normaldir: İkisi aynı çalma listesidir, orada
+  silerseniz YouTube Music'ten de silinir. Trackhop'un oluşturduğu listeleri yalnızca siz görürsünüz.
 - Trackhop'un kesin olarak eşleştiremediği parçalar **inceleme** ekranına gönderilir: Önerilerden birini seçin veya
   bir bağlantı yapıştırın; seçiminiz sonraki sefer için hatırlanır.
 - Müzik videoları, canlı kayıtlar ve remastered sürümler: Eşleştirici başlığı, sanatçıları ve süreyi karşılaştırır

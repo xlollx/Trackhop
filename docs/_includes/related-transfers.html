@@ -1,21 +1,47 @@
-<h2>Other transfers</h2>
+{%- comment -%}
+  The other transfer guides, at the end of each one. In a translated guide the ones that exist in its language come
+  first, with their own titles (the translations are in _data/i18n_pages.yml, the heading in _data/guide_faq.yml);
+  the rest stay in English and say so to the browser. A new transfer guide is one more line here: address|text.
+{%- endcomment -%}
+{%- assign rl = page.lang | default: 'en' -%}
+{%- assign rh = rl | slice: 0, 2 -%}
+{%- capture transfers %}
+amazon-music-to-apple-music|Transfer Amazon Music playlists to Apple Music
+amazon-music-to-spotify|Transfer Amazon Music playlists to Spotify
+apple-music-to-spotify|Transfer Apple Music playlists to Spotify
+apple-music-to-youtube-music|Transfer Apple Music playlists to YouTube Music (and back)
+deezer-to-spotify|Transfer Deezer playlists to Spotify
+deezer-to-youtube-music|Transfer Deezer playlists to YouTube Music
+soundcloud-to-spotify|Move SoundCloud likes and sets to Spotify
+spotify-to-amazon-music|Spotify to Amazon Music: playlists, liked songs, albums and artists
+spotify-to-apple-music|Transfer Spotify playlists to Apple Music
+spotify-to-deezer|Transfer Spotify playlists to Deezer
+spotify-to-navidrome-jellyfin|Spotify playlists on Navidrome, Jellyfin or Plex
+spotify-to-tidal|Transfer Spotify playlists and liked songs to TIDAL
+spotify-to-youtube-music|Sync Spotify playlists to YouTube Music
+tidal-to-apple-music|Transfer TIDAL playlists to Apple Music
+tidal-to-spotify|Transfer TIDAL playlists to Spotify
+youtube-music-to-spotify|Transfer YouTube Music playlists to Spotify
+youtube-to-spotify|Move a YouTube playlist to Spotify
+spotify-qobuz|Spotify and Qobuz: transfer and sync playlists both ways
+{% endcapture -%}
+{%- assign transfers = transfers | strip | newline_to_br | strip_newlines | split: '<br />' -%}
+{%- capture theirs %}{% endcapture -%}{%- capture english %}{% endcapture -%}
+{%- for t in transfers -%}
+{%- assign t2 = t | split: '|' -%}
+{%- assign en_url = '/guide/' | append: t2[0] -%}
+{%- assign own = nil -%}
+{%- if rl != 'en' %}{% for g in site.data.i18n_pages %}{% if g[1].en == en_url %}{% assign own = g[1][rl] %}{% endif %}{% endfor %}{% endif -%}
+{%- if own == page.url or en_url == page.url %}{% continue %}{% endif -%}
+{%- if own -%}
+{%- assign op = site.pages | where: 'url', own | first -%}
+{%- capture theirs %}{{ theirs }}<li><a href="{{ own }}">{{ op.title | escape }}</a></li>
+{% endcapture -%}
+{%- else -%}
+{%- capture english %}{{ english }}<li><a href="{{ en_url }}"{% if rl != 'en' %} hreflang="en" lang="en"{% endif %}>{{ t2[1] }}</a></li>
+{% endcapture -%}
+{%- endif -%}
+{%- endfor -%}
+<h2 id="other-transfers">{{ site.data.guide_faq[rh].other | default: site.data.guide_faq.en.other }}</h2>
 <ul class="other-transfers">
-{% unless page.url contains '/guide/amazon-music-to-apple-music' %}<li><a href="{{ '/guide/amazon-music-to-apple-music' | relative_url }}">Transfer Amazon Music playlists to Apple Music</a></li>{% endunless %}
-{% unless page.url contains '/guide/amazon-music-to-spotify' %}<li><a href="{{ '/guide/amazon-music-to-spotify' | relative_url }}">Transfer Amazon Music playlists to Spotify</a></li>{% endunless %}
-{% unless page.url contains '/guide/apple-music-to-spotify' %}<li><a href="{{ '/guide/apple-music-to-spotify' | relative_url }}">Transfer Apple Music playlists to Spotify</a></li>{% endunless %}
-{% unless page.url contains '/guide/apple-music-to-youtube-music' %}<li><a href="{{ '/guide/apple-music-to-youtube-music' | relative_url }}">Transfer Apple Music playlists to YouTube Music (and back)</a></li>{% endunless %}
-{% unless page.url contains '/guide/deezer-to-spotify' %}<li><a href="{{ '/guide/deezer-to-spotify' | relative_url }}">Transfer Deezer playlists to Spotify</a></li>{% endunless %}
-{% unless page.url contains '/guide/deezer-to-youtube-music' %}<li><a href="{{ '/guide/deezer-to-youtube-music' | relative_url }}">Transfer Deezer playlists to YouTube Music</a></li>{% endunless %}
-{% unless page.url contains '/guide/soundcloud-to-spotify' %}<li><a href="{{ '/guide/soundcloud-to-spotify' | relative_url }}">Move SoundCloud likes and sets to Spotify</a></li>{% endunless %}
-{% unless page.url contains '/guide/spotify-to-amazon-music' %}<li><a href="{{ '/guide/spotify-to-amazon-music' | relative_url }}">Transfer Spotify playlists to Amazon Music</a></li>{% endunless %}
-{% unless page.url contains '/guide/spotify-to-apple-music' %}<li><a href="{{ '/guide/spotify-to-apple-music' | relative_url }}">Transfer Spotify playlists to Apple Music</a></li>{% endunless %}
-{% unless page.url contains '/guide/spotify-to-deezer' %}<li><a href="{{ '/guide/spotify-to-deezer' | relative_url }}">Transfer Spotify playlists to Deezer</a></li>{% endunless %}
-{% unless page.url contains '/guide/spotify-to-navidrome-jellyfin' %}<li><a href="{{ '/guide/spotify-to-navidrome-jellyfin' | relative_url }}">Sync Spotify playlists to Navidrome, Jellyfin or Plex</a></li>{% endunless %}
-{% unless page.url contains '/guide/spotify-to-tidal' %}<li><a href="{{ '/guide/spotify-to-tidal' | relative_url }}">Move Spotify playlists to TIDAL</a></li>{% endunless %}
-{% unless page.url contains '/guide/spotify-to-youtube-music' %}<li><a href="{{ '/guide/spotify-to-youtube-music' | relative_url }}">Sync Spotify playlists to YouTube Music</a></li>{% endunless %}
-{% unless page.url contains '/guide/tidal-to-apple-music' %}<li><a href="{{ '/guide/tidal-to-apple-music' | relative_url }}">Transfer TIDAL playlists to Apple Music</a></li>{% endunless %}
-{% unless page.url contains '/guide/tidal-to-spotify' %}<li><a href="{{ '/guide/tidal-to-spotify' | relative_url }}">Transfer TIDAL playlists to Spotify</a></li>{% endunless %}
-{% unless page.url contains '/guide/youtube-music-to-spotify' %}<li><a href="{{ '/guide/youtube-music-to-spotify' | relative_url }}">Transfer YouTube Music playlists to Spotify</a></li>{% endunless %}
-{% unless page.url contains '/guide/youtube-to-spotify' %}<li><a href="{{ '/guide/youtube-to-spotify' | relative_url }}">Move a YouTube playlist to Spotify</a></li>{% endunless %}
-{% unless page.url contains '/guide/spotify-qobuz' %}<li><a href="{{ '/guide/spotify-qobuz' | relative_url }}">Spotify and Qobuz: transfer and sync playlists both ways</a></li>{% endunless %}
-</ul>
+{{ theirs }}{{ english }}</ul>

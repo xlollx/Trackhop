@@ -1,0 +1,95 @@
+package com.xlollx.songport.phone
+
+import com.xlollx.songport.server.Auth
+import com.xlollx.songport.server.Config
+import com.xlollx.songport.server.Html
+import com.xlollx.songport.server.JsonTokenVault
+import com.xlollx.songport.server.Launched
+import com.xlollx.songport.server.LocalOwner
+import com.xlollx.songport.server.PhoneSettings
+import com.xlollx.songport.server.launch
+import com.sun.net.httpserver.HttpServer
+
+/**
+ * Trackhop's engine and pages inside the app: Desktop's own start (server/…/Desktop.kt) without a tray and a browser.
+ * [folder]: where everything is kept; [language]: the phone's, as "it-IT"; [store]: the edition for Apple's shop, with the same
+ * line the server already draws for the Microsoft Store and Android for Google Play (installServerConnectors(officialOnly)).
+ */
+class PhoneServer(folder: String, language: String, store: Boolean = false, port: Int = PORT) {
+    private val config = Config(
+        // Deezer takes only https addresses: the site's page that hands the sign-in to the app, as on Android.
+        keys + mapOf("SONGPORT_LOCALE" to language, "DEEZER_REDIRECT_URL" to "https://trackhop.org/deezer-redirect.html"), folder, HttpServer.free(port), "127.0.0.1",
+    )
+    private val app: Launched
+    private var door: HttpServer
+
+    init {
+        Auth.appRedirect = APP
+        JsonTokenVault.elsewhere = { dir, saved -> phoneVault(dir, secrets(dir), saved) }
+        if (!store) java.util.ServiceLoader.add("com.xlollx.songport.providers.ConnectorModule", com.xlollx.songport.yandex.YandexModule())
+        app = launch(config, Html.Edition.DESKTOP, officialOnly = store)
+        door = app.web.start(config.port, loopbackOnly = true)
+        app.started(warnNoPassword = false)
+    }
+
+    /** The pages' own address, without a page: on [PORT], or on any free port when another app has that one. */
+    val base: String get() = "http://127.0.0.1:${door.address.port}"
+    /** What the window opens first: it makes this window the owner's, once. */
+    fun entrance(): String = LocalOwner.openUrl(base)
+    /** The page that ends a sign-in the service sent back as [answer] ("songport://callback?code=…"). */
+    fun ended(answer: String): String = "$base/callback" + answer.substring(answer.indexOfFirst { it == '?' || it == '#' }.takeIf { it >= 0 } ?: answer.length)
+    /** Whether something is running: the screen stays on, and leaving the app is worth a word. */
+    val busy: Boolean get() = com.xlollx.songport.sync.SyncState.running.value.isNotEmpty() || com.xlollx.songport.server.Tasks.all().any { !it.done }
+    /**
+     * Back on the screen: iOS may have closed the door while the app slept. When another app took the port meanwhile, the
+     * pages open on another one: [base] changes, and the window must come in again through [entrance], because that app may
+     * have seen its cookie, which is worth nothing from here on.
+     */
+    @Throws(Exception::class) fun back() {
+        try { door.listenAgain() } catch (e: java.net.BindException) {
+            LocalOwner.renew()
+            door = app.web.start(HttpServer.free(0), loopbackOnly = true)
+        }
+    }
+    /** What iOS does to an app it suspends; for the tests on a machine that suspends nobody. */
+    internal fun asleep() = door.stop(0)
+    /** Off the screen: everything on disk, since iOS may end the app without a word. */
+    fun away() { app.runner.noteProgress(); app.env.store.flush() }
+
+    private val watch = SyncWatch(app.env)
+    /** The syncs as the app shows them over the pages; asked every couple of seconds while it is open. */
+    fun look(): SyncLook = watch.look()
+    /**
+     * iOS is about to stop the app: each sync ends the song it is at and waits, with nothing half asked of a service.
+     * If iOS leaves the app in memory [goOn] takes them from there; if not, the next start says how far they were.
+     */
+    fun sleep() { watch.sleep(); away() }
+    fun goOn() = watch.goOn()
+    /** Whether every sync has reached the point where it waits (or none runs): iOS may stop the app now, and no answer is lost. */
+    val still: Boolean get() = com.xlollx.songport.sync.SyncState.let { it.parked.value.containsAll(it.running.value.keys) }
+
+    /** What a long sync does with the screen: "ask", "keep" it on, or stop when the person "leave"s. Settings › This iPhone. */
+    var longSync: String
+        get() = PhoneSettings.longSync(app.env)
+        set(value) { PhoneSettings.keepLongSync(app.env, value) }
+    /** The pages' theme: "light", "dark", or anything else for the phone's own. The status bar and iOS's windows follow it. */
+    val theme: String get() = PhoneSettings.theme(app.env)
+    /** "Lock the app", as on Android. */
+    val locked: Boolean get() = app.env.store.data.settings.appLock
+
+    companion object {
+        /** Desktop's: the address people registered with a service for it stays valid here. */
+        const val PORT = 8642
+        const val APP = "songport://callback"
+        @Throws(Exception::class) fun start(folder: String, language: String, store: Boolean): PhoneServer =
+            try { PhoneServer(folder, language, store) } catch (e: Exception) { throw e } catch (e: Throwable) { throw Exception("${e::class.simpleName}: ${e.message}") }
+        /** The services' keys this build has (TIDAL_CLIENT_ID=…), as Android's has them: none in a build of anybody else, who types their own. */
+        private var keys: Map<String, String> = com.xlollx.songport.ios.resource("keys.properties")?.takeIf { it.isFile }?.readLines().orEmpty()
+            .filter { '=' in it }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
+        /** Only for the tests: every service is this address instead of its own; the path stays, the host goes in a header. */
+        fun pretend(at: String) {
+            keys = mapOf("TIDAL_CLIENT_ID" to "made-up")
+            com.xlollx.songport.ios.pretendServices(at)
+        }
+    }
+}

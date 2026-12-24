@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<!-- The languages of the pages: iOS's own windows (files, share) then speak the same one. -->
+	<key>CFBundleLocalizations</key>
+	<array><string>en</string><string>de</string><string>es</string><string>fr</string><string>it</string><string>ja</string><string>ko</string><string>pl</string><string>pt-BR</string><string>ru</string><string>tr</string><string>zh-Hans</string></array>
+	<key>CFBundleDisplayName</key><string>Trackhop</string>
+	<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key><true/>
+	<!-- "whole" (SideStore: every connector) or "store" (Apple's shop: what Android's Google Play build has). -->
+	<key>TrackhopEdition</key><string>$(TRACKHOP_EDITION)</string>
+	<key>UILaunchScreen</key><dict/>
+	<key>UIApplicationSceneManifest</key>
+	<dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+	<!-- A folder of the app's own in Files and in the Finder, to put lists in. The app keeps its data elsewhere. -->
+	<key>UIFileSharingEnabled</key><true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key><true/>
+	<key>ITSAppUsesNonExemptEncryption</key><false/>
+	<!-- The servers are the person's own, at addresses only they know, often plain http on the home network. -->
+	<key>NSAppTransportSecurity</key>
+	<dict><key>NSAllowsArbitraryLoads</key><true/></dict>
+	<!-- iOS itself offers "Take Photo" where a page asks for a picture (a playlist's cover); without these words the app would be closed. -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>To open Trackhop, when you ask for it in its settings.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Only when you choose to take a photo, as the cover of a playlist.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>iOS asks for it when you choose to record a video. Trackhop has no use for sound.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Trackhop talks to the music server you add, when it is on your home network.</string>
+</dict>
+</plist>

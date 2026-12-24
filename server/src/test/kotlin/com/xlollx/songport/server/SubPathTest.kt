@@ -146,6 +146,25 @@ class SubPathTest {
         }
     }
 
+    /**
+     * An assistant that follows RFC 8414 and RFC 9728 to the letter asks at the root of the address, with the
+     * sub-path at the end: a proxy that forwards those two addresses to Trackhop gets the same answers.
+     */
+    @Test fun anAssistantFindsTheSignInOfASubPathAtTheRootToo() {
+        fun open(path: String) = client.send(HttpRequest.newBuilder(URI("http://127.0.0.1:${server.address.port}$path")).GET().build(), HttpResponse.BodyHandlers.ofString())
+        val server = open("/trackhop/.well-known/oauth-authorization-server")
+        assertEquals(200, server.statusCode())
+        assertTrue(server.body(), server.body().contains("\"issuer\":\"https://host.example.org/trackhop\""))
+        assertEquals(server.body(), open("/.well-known/oauth-authorization-server/trackhop").body())
+        val resource = open("/trackhop/.well-known/oauth-protected-resource/mcp")
+        assertEquals(200, resource.statusCode())
+        assertTrue(resource.body(), resource.body().contains("\"resource\":\"https://host.example.org/trackhop/mcp\""))
+        assertEquals(resource.body(), open("/.well-known/oauth-protected-resource/trackhop/mcp").body())
+        // Tools › API says which two they are.
+        val card = get("/trackhop/tools/api").body()
+        assertTrue(card.contains("<code>/.well-known/oauth-authorization-server/trackhop</code>") && card.contains("<code>/.well-known/oauth-protected-resource/trackhop/mcp</code>"))
+    }
+
     @Test fun scriptsManifestAndWorkerKeepThePrefix() {
         val page = web.withPrefix(Pwa.HEAD + "<script>fetch('/health',{});location.href=j.next</script>")
         assertTrue(page.contains("register('/trackhop/sw.js')") && page.contains("fetch('/trackhop/health'"))

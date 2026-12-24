@@ -49,6 +49,9 @@ class JamendoProvider(override val slot: String = "") : OAuthProvider() {
     override val supportsLikedTarget = true
     override val canCreatePlaylists = false
     override val canRemoveTracks = false
+    /** Its playlists are only read: the API has no documented call to change one. */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits =
+        if (playlistId == MusicProvider.LIKED_ID) PlaylistLimits.NONE else PlaylistLimits(write = Why.LIST_NOT_WRITABLE)
     override val searchParallelism = 2
 
     override val setupGuide = SetupGuide(

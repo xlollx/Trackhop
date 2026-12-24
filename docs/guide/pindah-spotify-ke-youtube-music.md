@@ -19,6 +19,9 @@ situs web yang dapat melihat playlist Anda.
   dari F-Droid, Obtainium, atau GitHub. Tidak punya ponsel? [Trackhop Desktop](desktop) juga bisa digunakan di Windows, macOS,
   dan Linux.
 - Akun Spotify dan YouTube Music Anda.
+  Akun Spotify gratis sudah cukup di aplikasi Android: versi GitHub atau F-Droid langsung bisa, versi
+  Google Play atau AppGallery dengan tambahan [Trackhop Bridge](google-play-version) yang gratis. Selain
+  itu, Anda memerlukan kunci Spotify sendiri, yang hanya diberikan Spotify kepada akun Premium.
 
 ## Langkah demi langkah
 
@@ -39,6 +42,8 @@ situs web yang dapat melihat playlist Anda.
 - **Mirror removals** juga menghapus dari YouTube Music lagu yang Anda hapus di Spotify. Jika suatu proses akan
   menghapus sebagian besar playlist, proses itu akan berhenti dan meminta konfirmasi terlebih dahulu.
 - **Keep the source order** mengurutkan playlist YouTube Music mengikuti urutan di Spotify setelah lagu ditambahkan.
+- Playlist YouTube Music **juga muncul di aplikasi YouTube**. Itu wajar: playlistnya sama, jadi jika Anda menghapusnya
+  di sana, playlist itu juga hilang dari YouTube Music. Playlist yang dibuat Trackhop hanya bisa Anda lihat sendiri.
 - Jika Trackhop tidak dapat menemukan lagu dengan pasti, lagu tersebut akan masuk ke **review**: pilih salah satu saran atau
   tempelkan tautan, dan pilihan tersebut akan diingat untuk proses berikutnya.
 - Video musik, versi live, dan remaster: fitur pencocokan membandingkan judul, artis, dan durasi, serta
