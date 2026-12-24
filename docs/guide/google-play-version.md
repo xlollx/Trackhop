@@ -25,8 +25,8 @@ is typed only on the service's page and never stored. Details: [Connector plugin
 
 Open this page on your phone and tap **Download Trackhop Bridge**. On the page that opens, tap the
 file whose name ends in `.apk` (under *Assets*). Your browser may say the file can be harmful: that is
-the warning every app from outside Google Play gets. The Bridge is open source and every release is
-[checked on VirusTotal](security).
+the warning every app from outside Google Play gets. The Bridge is open source: its code is on
+[GitHub](https://github.com/xlollx/Trackhop-Bridge).
 
 ## 2. Allow the installation, once
 
@@ -44,6 +44,7 @@ with the quick sign-in. The Bridge tells you when a new version of itself is out
 
 The [Trackhop APK from GitHub](https://github.com/xlollx/Trackhop/releases/latest) (and the
 [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) version) already include these sign-ins,
-so no Bridge is needed, and the GitHub version installs its own updates with one tap. Uninstall the Google Play
-version first: a backup moves your syncs across, step by step in
+so no Bridge is needed, and the GitHub version installs its own updates with one tap. Before you uninstall the
+Google Play version, save a backup (*Settings › Backup & restore*) and keep the file outside the app: uninstalling
+deletes the app's data. Then uninstall it, install this one and restore the backup, step by step in
 [Switching between builds](versions#switching-between-builds).

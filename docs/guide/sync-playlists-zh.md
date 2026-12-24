@@ -13,10 +13,10 @@ i18n: sync-playlists
 
 - **来源和目标**：Spotify、YouTube Music、Apple Music、Amazon Music、TIDAL、Deezer、Qobuz、Navidrome/Subsonic、Jellyfin、Emby、Plex、Lyrion、Mopidy；喜欢的歌曲和收藏的专辑也可以。
 - **计划**：每小时、每 6 小时、每天、每周在你选的那天，或指定的日子。可在手机上、[Trackhop Desktop](desktop)（电脑开机时）或一直运行的 [Docker 服务器](docker)上运行。手机上创建的同步可以[交给你的服务器](phone-and-server)。（这三个页面为英文。）
-- **默认谨慎**：首次运行前有预览；大量删除会等你确认；如果没能读到全部内容，就不会移除任何歌曲。
+- **默认谨慎**：预览会在写入任何内容之前显示将发生的变化；大量删除会等你确认，除非你已说明来源*会自己变化*；如果没能读到全部内容，就不会移除任何歌曲。
 - **当来源发生变化时**：只添加新歌（默认）、**复制最新版本**（同步删除）或**保留每首歌**（存档：从不移除，新歌加在末尾）。存档适合会自己变化的歌单，比如 Discover Weekly、Release Radar、daylist 或排行榜：选择这类来源时，这两个选项就在下方；Desktop 和 Docker 的页面也有同样的三个选项。
 - **一个服务就够**：来源和目标可以是同一账号的两个歌单（把 Discover Weekly 存到同一个 Spotify 的自己的歌单）；如果你只有一个服务，应用会给出现成的建议。参见[只连接一个服务](getting-started-zh#只连接一个服务)。
-- **顺序**：可以让目标保持来源的顺序（存档除外）。
+- **顺序**：在 Spotify、TIDAL、YouTube Music、Deezer、Jellyfin 和 Navidrome 上，可以让目标保持来源的顺序（存档除外）。
 - **双向**：一个开关就能加上反方向的同步，在任何一边添加的歌都会到另一边；开启**同时同步删除**后，在一边移除的歌也会从另一边消失。详见 [two-way playlist sync](two-way-sync)（英文）。
 - **井井有条**：给常用的同步加星标、给颜色起名字、添加标签，并据此搜索和筛选（[方法](organise-syncs)，英文）。通过 Telegram、ntfy、Discord 等发送的[通知](notification-channels)（英文）会告诉你每次运行改了什么。
 

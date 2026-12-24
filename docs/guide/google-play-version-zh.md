@@ -18,7 +18,7 @@ Google Play 版 Trackhop 只使用各服务的官方接口。其中一些要求�
 
 ## 1. 下载
 
-在手机上打开本页，点**下载 Trackhop Bridge**。在打开的页面中，点名称以 `.apk` 结尾的文件（在 *Assets* 下）。浏览器可能提示该文件可能有害：凡是 Google Play 以外的应用都会出现这个提示。Bridge 是开源的，每个版本都[经过 VirusTotal 检查](security)（英文）。
+在手机上打开本页，点**下载 Trackhop Bridge**。在打开的页面中，点名称以 `.apk` 结尾的文件（在 *Assets* 下）。浏览器可能提示该文件可能有害：凡是 Google Play 以外的应用都会出现这个提示。Bridge 是开源的，代码在 [GitHub](https://github.com/xlollx/Trackhop-Bridge) 上。
 
 ## 2. 允许安装，只需一次
 
@@ -30,6 +30,6 @@ Google Play 版 Trackhop 只使用各服务的官方接口。其中一些要求�
 
 ## 或者：一个应用，全部内置
 
-[GitHub 上的 Trackhop APK](https://github.com/xlollx/Trackhop/releases/latest)（以及 [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) 版本）已经包含这些登录方式，因此不需要 Bridge；GitHub 版本还能一键安装自己的更新。请先卸载 Google Play 版：用备份就能带走你的同步，具体步骤见 [Switching between builds](versions#switching-between-builds)（英文）。
+[GitHub 上的 Trackhop APK](https://github.com/xlollx/Trackhop/releases/latest)（以及 [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) 版本）已经包含这些登录方式，因此不需要 Bridge；GitHub 版本还能一键安装自己的更新。卸载 Google Play 版之前，请先保存备份（*设置 › 备份与恢复*），并把文件放在应用之外：卸载会删除应用的数据。然后卸载，安装此版本并恢复备份，具体步骤见 [Switching between builds](versions#switching-between-builds)（英文）。
 
 [入门指南](getting-started-zh) · [故障排除](troubleshooting-zh) · [全部指南](./)

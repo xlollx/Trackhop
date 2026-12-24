@@ -18,7 +18,7 @@ Google Play वाला Trackhop सिर्फ़ सेवाओं के �
 
 ## 1. डाउनलोड करें
 
-यह पेज अपने फ़ोन पर खोलें और **Trackhop Bridge डाउनलोड करें** पर टैप करें। खुलने वाले पेज पर उस फ़ाइल पर टैप करें जिसके नाम के अंत में `.apk` है (*Assets* के नीचे)। ब्राउज़र कह सकता है कि फ़ाइल नुकसानदेह हो सकती है: यह चेतावनी Google Play के बाहर के हर ऐप पर आती है। Bridge ओपन सोर्स है और उसका हर वर्शन [VirusTotal पर जाँचा जाता है](security) (अंग्रेज़ी में)।
+यह पेज अपने फ़ोन पर खोलें और **Trackhop Bridge डाउनलोड करें** पर टैप करें। खुलने वाले पेज पर उस फ़ाइल पर टैप करें जिसके नाम के अंत में `.apk` है (*Assets* के नीचे)। ब्राउज़र कह सकता है कि फ़ाइल नुकसानदेह हो सकती है: यह चेतावनी Google Play के बाहर के हर ऐप पर आती है। Bridge ओपन सोर्स है: उसका कोड [GitHub](https://github.com/xlollx/Trackhop-Bridge) पर है।
 
 ## 2. इंस्टॉल की अनुमति दें, सिर्फ़ एक बार
 
@@ -30,6 +30,6 @@ Google Play वाला Trackhop सिर्फ़ सेवाओं के �
 
 ## या फिर: एक ही ऐप, जिसमें सब कुछ है
 
-[GitHub वाले Trackhop APK](https://github.com/xlollx/Trackhop/releases/latest) (और [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) वाले वर्शन) में ये साइन-इन पहले से हैं, इसलिए Bridge की ज़रूरत नहीं, और GitHub वाला वर्शन अपने अपडेट एक टैप में इंस्टॉल करता है। पहले Google Play वाला वर्शन अनइंस्टॉल करें: बैकअप से आपके सिंक साथ चले आते हैं, चरण-दर-चरण [Switching between builds](versions#switching-between-builds) (अंग्रेज़ी में) में।
+[GitHub वाले Trackhop APK](https://github.com/xlollx/Trackhop/releases/latest) (और [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) वाले वर्शन) में ये साइन-इन पहले से हैं, इसलिए Bridge की ज़रूरत नहीं, और GitHub वाला वर्शन अपने अपडेट एक टैप में इंस्टॉल करता है। Google Play वाला वर्शन अनइंस्टॉल करने से पहले बैकअप सेव करें (*Settings › Backup & restore*) और फ़ाइल को ऐप के बाहर रखें: अनइंस्टॉल करने पर ऐप का डेटा मिट जाता है। फिर उसे अनइंस्टॉल करें, यह वर्शन इंस्टॉल करें और बैकअप रीस्टोर करें, चरण-दर-चरण [Switching between builds](versions#switching-between-builds) (अंग्रेज़ी में) में।
 
 [शुरुआत करें](shuruaat-karen) · [समस्या निवारण](samasya-nivaran) · [गाइड के सभी पेज](./)

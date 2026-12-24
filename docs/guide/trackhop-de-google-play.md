@@ -18,7 +18,7 @@ El acceso rápido usa las mismas interfaces web que los reproductores de los ser
 
 ## 1. Descarga
 
-Abre esta página en el móvil y toca **Descargar Trackhop Bridge**. En la página que se abre, toca el archivo cuyo nombre termina en `.apk` (en *Assets*). Tu navegador puede decir que el archivo podría ser dañino: es el aviso que sale con cualquier app de fuera de Google Play. Bridge es de código abierto y cada versión se [comprueba en VirusTotal](security) (en inglés).
+Abre esta página en el móvil y toca **Descargar Trackhop Bridge**. En la página que se abre, toca el archivo cuyo nombre termina en `.apk` (en *Assets*). Tu navegador puede decir que el archivo podría ser dañino: es el aviso que sale con cualquier app de fuera de Google Play. Bridge es de código abierto: el código está en [GitHub](https://github.com/xlollx/Trackhop-Bridge).
 
 ## 2. Permite la instalación, una sola vez
 
@@ -30,6 +30,6 @@ Abre **Trackhop Bridge** y toca el servicio, por ejemplo **Spotify**. Lee el avi
 
 ## O bien: una sola app con todo dentro
 
-El [APK de Trackhop de GitHub](https://github.com/xlollx/Trackhop/releases/latest) (y la versión de [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) ya trae estos accesos, así que no hace falta Bridge, y la versión de GitHub instala sus actualizaciones con un toque. Desinstala antes la versión de Google Play: con una copia de seguridad te llevas tus sincronizaciones, paso a paso en [Switching between builds](versions#switching-between-builds) (en inglés).
+El [APK de Trackhop de GitHub](https://github.com/xlollx/Trackhop/releases/latest) (y la versión de [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) ya trae estos accesos, así que no hace falta Bridge, y la versión de GitHub instala sus actualizaciones con un toque. Antes de desinstalar la versión de Google Play, guarda una copia de seguridad (*Ajustes › Copia de seguridad y restauración*) y conserva el archivo fuera de la app: al desinstalar se borran sus datos. Después desinstala, instala esta versión y restaura la copia, paso a paso en [Switching between builds](versions#switching-between-builds) (en inglés).
 
 [Primeros pasos](primeros-pasos) · [Solución de problemas](solucion-de-problemas) · [Todas las páginas de la guía](./)

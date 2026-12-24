@@ -18,7 +18,7 @@ La connexion rapide passe par les mêmes interfaces web que les lecteurs des ser
 
 ## 1. Télécharge
 
-Ouvre cette page sur ton téléphone et touche **Télécharger Trackhop Bridge**. Sur la page qui s’ouvre, touche le fichier dont le nom finit par `.apk` (sous *Assets*). Ton navigateur peut dire que le fichier est peut-être dangereux : c’est l’avertissement affiché pour toute app hors de Google Play. Bridge est open source et chaque version est [vérifiée sur VirusTotal](security) (en anglais).
+Ouvre cette page sur ton téléphone et touche **Télécharger Trackhop Bridge**. Sur la page qui s’ouvre, touche le fichier dont le nom finit par `.apk` (sous *Assets*). Ton navigateur peut dire que le fichier est peut-être dangereux : c’est l’avertissement affiché pour toute app hors de Google Play. Bridge est open source : son code est sur [GitHub](https://github.com/xlollx/Trackhop-Bridge).
 
 ## 2. Autorise l’installation, une seule fois
 
@@ -30,6 +30,6 @@ Ouvre **Trackhop Bridge** et touche le service, par exemple **Spotify**. Lis l�
 
 ## Ou bien : une seule app avec tout dedans
 
-L’[APK de Trackhop sur GitHub](https://github.com/xlollx/Trackhop/releases/latest) (et la version de [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) contient déjà ces connexions, donc pas besoin de Bridge, et la version GitHub installe ses mises à jour en un geste. Désinstalle d’abord la version Google Play : une sauvegarde emporte tes syncs, étape par étape dans [Switching between builds](versions#switching-between-builds) (en anglais).
+L’[APK de Trackhop sur GitHub](https://github.com/xlollx/Trackhop/releases/latest) (et la version de [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) contient déjà ces connexions, donc pas besoin de Bridge, et la version GitHub installe ses mises à jour en un geste. Avant de désinstaller la version Google Play, enregistre une sauvegarde (*Réglages › Sauvegarde et restauration*) et garde le fichier hors de l’app : la désinstallation efface ses données. Ensuite, désinstalle, installe cette version et restaure la sauvegarde, étape par étape dans [Switching between builds](versions#switching-between-builds) (en anglais).
 
 [Premiers pas](premiers-pas) · [Dépannage](depannage) · [Toutes les pages du guide](./)

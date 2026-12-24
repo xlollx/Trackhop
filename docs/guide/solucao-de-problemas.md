@@ -53,9 +53,9 @@ Alguns celulares (Samsung, Xiaomi, Huawei, Oppo) encerram apps em segundo plano.
 
 ## Uma sincronização quer remover muitas músicas
 
-Com *Espelhar remoções* ligado, uma sincronização que removeria mais de 10 músicas e mais de um quarto do destino fica parada: o status mostra *Remoções pendentes*. Toque no status para abrir a **prévia**: se a origem perdeu mesmo essas músicas, marque *Remover estas … faixas do destino* e execute por ali; se não, o serviço entregou uma lista incompleta e nada deve ser removido. Sincronizações agendadas nunca removem tanta coisa por conta própria. As duplicatas do destino (a mesma música duas vezes, em duas versões) também aparecem aqui.
+Com *Espelhar remoções* ligado, se uma sincronização for remover mais de 10 músicas e mais de um quarto do destino, as remoções ficam em espera, mas as músicas novas entram do mesmo jeito: o status mostra *Remoções pendentes*. Toque no status para abrir a **prévia**: se a origem perdeu mesmo essas músicas, marque *Remover estas … faixas do destino* e execute por ali; se não, o serviço entregou uma lista incompleta e nada deve ser removido. Sincronizações agendadas nunca removem tanta coisa por conta própria, a não ser que *Esta playlist muda sozinha* esteja ligado nelas. As duplicatas do destino (a mesma música duas vezes, em duas versões) também aparecem aqui.
 
-Uma sincronização em **Guardar todas as faixas (arquivo)** nunca remove nada, por isso nunca fica parada: o destino só cresce.
+Uma sincronização em **Guardar todas as faixas (arquivo)** nunca remove nada, por isso nunca tem remoções em espera: o destino só cresce.
 
 ## Um link colado não é reconhecido
 

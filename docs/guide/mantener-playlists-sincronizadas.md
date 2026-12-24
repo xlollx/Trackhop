@@ -13,10 +13,10 @@ Copiar una playlist una vez es fácil; mantener iguales dos copias es lo pesado.
 
 - **Origen y destino**: Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Qobuz, Navidrome/Subsonic, Jellyfin, Emby, Plex, Lyrion, Mopidy; también las canciones que te gustan y los álbumes guardados.
 - **Cuándo**: cada hora, cada 6 horas, cada día, cada semana el día que elijas, o en días concretos. En el móvil, en [Trackhop Desktop](desktop) (mientras el ordenador esté encendido) o en un [servidor Docker](docker) siempre en marcha. Una sincronización creada en el móvil se puede [pasar a tu servidor](phone-and-server). (Estas tres páginas están en inglés.)
-- **Prudente de serie**: hay una vista previa antes de la primera vez; las eliminaciones grandes esperan tu confirmación; si no pudo leerlo todo, no quita nada.
+- **Prudente de serie**: la vista previa muestra qué cambiaría antes de escribir nada; las eliminaciones grandes esperan tu confirmación, salvo que hayas indicado que el origen *cambia solo*; si no pudo leerlo todo, no quita nada.
 - **Cuando cambia el origen**: añadir solo las canciones nuevas (lo predeterminado), **copiar la última versión** (con eliminaciones) o **guardar cada canción** (un archivo: nunca se quita nada y lo nuevo va al final). El archivo está pensado para las playlists que cambian solas, como Discover Weekly, Release Radar, un daylist o una lista de éxitos: con esos orígenes las dos opciones aparecen justo debajo, y las páginas de Desktop y Docker tienen las mismas tres.
 - **Basta un servicio**: origen y destino pueden ser dos playlists de la misma cuenta (Discover Weekly en una playlist tuya, en el mismo Spotify), y si solo tienes un servicio la app te propone ideas ya preparadas.
-- **Orden**: si quieres, el destino conserva el orden del origen (no en un archivo).
+- **Orden**: si quieres, el destino conserva el orden del origen, en Spotify, TIDAL, YouTube Music, Deezer, Jellyfin y Navidrome (no en un archivo).
 - **Bidireccional**: un interruptor añade la sincronización inversa, así lo que añades en un lado llega al otro; con **También las eliminaciones**, lo que quitas en un lado desaparece también del otro. Más detalles: [two-way playlist sync](two-way-sync) (en inglés).
 - **Ordenadas**: marca tus favoritas con una estrella, ponles nombre a los colores, añade etiquetas y úsalas para buscar y filtrar ([cómo](organise-syncs), en inglés). Las [notificaciones](notification-channels) (en inglés) por Telegram, ntfy, Discord y otros te dicen qué cambió.
 

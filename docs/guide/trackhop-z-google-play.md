@@ -18,7 +18,7 @@ Szybkie logowanie korzysta z tych samych interfejsów internetowych co odtwarzac
 
 ## 1. Pobierz
 
-Otwórz tę stronę na telefonie i dotknij **Pobierz Trackhop Bridge**. Na następnej stronie dotknij pliku, którego nazwa kończy się na `.apk` (w sekcji *Assets*). Przeglądarka może ostrzec, że plik może być szkodliwy: takie ostrzeżenie pojawia się przy każdej aplikacji spoza Google Play. Bridge ma otwarty kod, a każda wersja jest [sprawdzana w VirusTotal](security) (po angielsku).
+Otwórz tę stronę na telefonie i dotknij **Pobierz Trackhop Bridge**. Na następnej stronie dotknij pliku, którego nazwa kończy się na `.apk` (w sekcji *Assets*). Przeglądarka może ostrzec, że plik może być szkodliwy: takie ostrzeżenie pojawia się przy każdej aplikacji spoza Google Play. Bridge ma otwarty kod, dostępny na [GitHubie](https://github.com/xlollx/Trackhop-Bridge).
 
 ## 2. Zezwól na instalację, tylko raz
 
@@ -30,6 +30,6 @@ Otwórz **Trackhop Bridge** i dotknij serwisu, na przykład **Spotify**. Przeczy
 
 ## Albo: jedna aplikacja ze wszystkim w środku
 
-[APK Trackhop z GitHuba](https://github.com/xlollx/Trackhop/releases/latest) (i wersja z [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) ma już te logowania, więc Bridge nie jest potrzebny, a wersja z GitHuba instaluje swoje aktualizacje jednym dotknięciem. Najpierw odinstaluj wersję z Google Play: kopia zapasowa przeniesie Twoje synchronizacje, krok po kroku w [Switching between builds](versions#switching-between-builds) (po angielsku).
+[APK Trackhop z GitHuba](https://github.com/xlollx/Trackhop/releases/latest) (i wersja z [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) ma już te logowania, więc Bridge nie jest potrzebny, a wersja z GitHuba instaluje swoje aktualizacje jednym dotknięciem. Zanim odinstalujesz wersję z Google Play, zapisz kopię zapasową (*Ustawienia › Kopia zapasowa i przywracanie*) i trzymaj plik poza aplikacją: odinstalowanie usuwa jej dane. Potem odinstaluj ją, zainstaluj tę wersję i przywróć kopię, krok po kroku w [Switching between builds](versions#switching-between-builds) (po angielsku).
 
 [Pierwsze kroki](pierwsze-kroki) · [Rozwiązywanie problemów](rozwiazywanie-problemow) · [Wszystkie strony przewodnika](./)

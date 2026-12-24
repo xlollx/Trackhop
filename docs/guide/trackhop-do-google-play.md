@@ -18,7 +18,7 @@ O login rápido usa as mesmas interfaces web dos players dos serviços, não as 
 
 ## 1. Baixe
 
-Abra esta página no celular e toque em **Baixar o Trackhop Bridge**. Na página que se abre, toque no arquivo cujo nome termina em `.apk` (em *Assets*). O navegador pode dizer que o arquivo talvez seja prejudicial: é o aviso que aparece para qualquer app de fora do Google Play. O Bridge tem código aberto e cada versão é [verificada no VirusTotal](security) (em inglês).
+Abra esta página no celular e toque em **Baixar o Trackhop Bridge**. Na página que se abre, toque no arquivo cujo nome termina em `.apk` (em *Assets*). O navegador pode dizer que o arquivo talvez seja prejudicial: é o aviso que aparece para qualquer app de fora do Google Play. O Bridge tem código aberto: ele está no [GitHub](https://github.com/xlollx/Trackhop-Bridge).
 
 ## 2. Permita a instalação, uma vez só
 
@@ -30,6 +30,6 @@ Abra o **Trackhop Bridge** e toque no serviço, por exemplo **Spotify**. Leia o 
 
 ## Ou então: um app só, com tudo dentro
 
-O [APK do Trackhop no GitHub](https://github.com/xlollx/Trackhop/releases/latest) (e a versão do [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) já inclui esses logins, então o Bridge não é necessário, e a versão do GitHub instala as próprias atualizações com um toque. Desinstale antes a versão do Google Play: um backup leva as suas sincronizações, passo a passo em [Switching between builds](versions#switching-between-builds) (em inglês).
+O [APK do Trackhop no GitHub](https://github.com/xlollx/Trackhop/releases/latest) (e a versão do [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) já inclui esses logins, então o Bridge não é necessário, e a versão do GitHub instala as próprias atualizações com um toque. Antes de desinstalar a versão do Google Play, salve um backup (*Configurações › Backup e restauração*) e guarde o arquivo fora do app: desinstalar apaga os dados dele. Depois desinstale, instale esta versão e restaure o backup, passo a passo em [Switching between builds](versions#switching-between-builds) (em inglês).
 
 [Primeiros passos](primeiros-passos) · [Solução de problemas](solucao-de-problemas) · [Todas as páginas do guia](./)

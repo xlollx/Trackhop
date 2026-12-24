@@ -53,9 +53,9 @@ Certains téléphones (Samsung, Xiaomi, Huawei, Oppo) arrêtent les apps en arri
 
 ## Une sync veut retirer beaucoup de titres
 
-Avec *Refléter les retraits* activé, une sync qui retirerait plus de 10 titres et plus d’un quart de la cible est mise en attente : son état indique *Retraits en attente*. Touche l’état pour ouvrir l’**aperçu** : si la source a vraiment perdu ces titres, coche *Retirer ces … titres de la destination* et lance-la de là ; sinon, le service a donné une liste incomplète et rien ne doit être retiré. Les syncs planifiées n’en retirent jamais autant d’elles-mêmes. Les doublons de la cible (le même titre deux fois, en deux versions) apparaissent aussi ici.
+Avec *Refléter les retraits* activé, si une sync devait retirer plus de 10 titres et plus d’un quart de la cible, ses retraits sont mis en attente, mais les nouveaux titres sont quand même ajoutés : son état indique *Retraits en attente*. Touche l’état pour ouvrir l’**aperçu** : si la source a vraiment perdu ces titres, coche *Retirer ces … titres de la destination* et lance-la de là ; sinon, le service a donné une liste incomplète et rien ne doit être retiré. Les syncs planifiées n’en retirent jamais autant d’elles-mêmes, sauf si *Cette playlist change toute seule* y est activé. Les doublons de la cible (le même titre deux fois, en deux versions) apparaissent aussi ici.
 
-Une sync réglée sur **Garder chaque titre (archive)** ne retire jamais rien, donc elle n’est jamais mise en attente : sa cible ne fait que grandir.
+Une sync réglée sur **Garder chaque titre (archive)** ne retire jamais rien, donc elle n’a jamais de retraits en attente : sa cible ne fait que grandir.
 
 ## Un lien collé n’est pas reconnu
 

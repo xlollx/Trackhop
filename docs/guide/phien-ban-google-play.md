@@ -18,7 +18,7 @@ Trackhop từ Google Play chỉ dùng giao diện chính thức của các dịc
 
 ## 1. Tải xuống
 
-Mở trang này trên điện thoại và chạm **Tải Trackhop Bridge**. Trên trang mở ra, chạm tệp có tên kết thúc bằng `.apk` (trong mục *Assets*). Trình duyệt có thể nói tệp này có thể gây hại: đó là cảnh báo hiện với mọi ứng dụng ngoài Google Play. Bridge là mã nguồn mở và mọi phiên bản đều được [kiểm tra trên VirusTotal](security) (bằng tiếng Anh).
+Mở trang này trên điện thoại và chạm **Tải Trackhop Bridge**. Trên trang mở ra, chạm tệp có tên kết thúc bằng `.apk` (trong mục *Assets*). Trình duyệt có thể nói tệp này có thể gây hại: đó là cảnh báo hiện với mọi ứng dụng ngoài Google Play. Bridge là mã nguồn mở, mã nằm trên [GitHub](https://github.com/xlollx/Trackhop-Bridge).
 
 ## 2. Cho phép cài đặt, chỉ một lần
 
@@ -30,6 +30,6 @@ Mở **Trackhop Bridge** và chạm vào dịch vụ, ví dụ **Spotify**. Đ�
 
 ## Hoặc: một ứng dụng có sẵn mọi thứ
 
-[APK Trackhop từ GitHub](https://github.com/xlollx/Trackhop/releases/latest) (và bản trên [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) đã có sẵn các cách đăng nhập này nên không cần Bridge, và bản GitHub tự cài bản cập nhật chỉ bằng một lần chạm. Hãy gỡ bản Google Play trước: bản sao lưu sẽ mang các đồng bộ của bạn theo, từng bước trong [Switching between builds](versions#switching-between-builds) (bằng tiếng Anh).
+[APK Trackhop từ GitHub](https://github.com/xlollx/Trackhop/releases/latest) (và bản trên [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) đã có sẵn các cách đăng nhập này nên không cần Bridge, và bản GitHub tự cài bản cập nhật chỉ bằng một lần chạm. Trước khi gỡ bản Google Play, hãy lưu một bản sao lưu (*Settings › Backup & restore*) và để tệp ở ngoài ứng dụng: gỡ ứng dụng sẽ xóa dữ liệu của nó. Sau đó gỡ, cài bản này và khôi phục bản sao lưu, từng bước trong [Switching between builds](versions#switching-between-builds) (bằng tiếng Anh).
 
 [Bắt đầu](bat-dau) · [Khắc phục sự cố](khac-phuc-su-co) · [Tất cả trang hướng dẫn](./)

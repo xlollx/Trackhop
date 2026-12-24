@@ -18,7 +18,7 @@ Die schnelle Anmeldung nutzt dieselben Web-Schnittstellen wie die Webplayer der 
 
 ## 1. Herunterladen
 
-Öffne diese Seite auf dem Handy und tippe auf **Trackhop Bridge herunterladen**. Tippe auf der nächsten Seite auf die Datei, deren Name auf `.apk` endet (unter *Assets*). Dein Browser warnt vielleicht, die Datei könne schädlich sein: Diese Warnung kommt bei jeder App, die nicht aus Google Play stammt. Die Bridge ist Open Source, und jede Version wird [bei VirusTotal geprüft](security) (auf Englisch).
+Öffne diese Seite auf dem Handy und tippe auf **Trackhop Bridge herunterladen**. Tippe auf der nächsten Seite auf die Datei, deren Name auf `.apk` endet (unter *Assets*). Dein Browser warnt vielleicht, die Datei könne schädlich sein: Diese Warnung kommt bei jeder App, die nicht aus Google Play stammt. Die Bridge ist Open Source: Der Code steht auf [GitHub](https://github.com/xlollx/Trackhop-Bridge).
 
 ## 2. Die Installation einmal erlauben
 
@@ -30,6 +30,6 @@ Die schnelle Anmeldung nutzt dieselben Web-Schnittstellen wie die Webplayer der 
 
 ## Oder: eine App, in der alles steckt
 
-Die [Trackhop-APK von GitHub](https://github.com/xlollx/Trackhop/releases/latest) (und die Version von [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) enthält diese Anmeldungen schon, du brauchst also keine Bridge, und die GitHub-Version installiert ihre Updates mit einem Tippen. Deinstalliere vorher die Version aus Google Play: Mit einer Sicherung nimmst du deine Syncs mit, Schritt für Schritt unter [Switching between builds](versions#switching-between-builds) (auf Englisch).
+Die [Trackhop-APK von GitHub](https://github.com/xlollx/Trackhop/releases/latest) (und die Version von [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) enthält diese Anmeldungen schon, du brauchst also keine Bridge, und die GitHub-Version installiert ihre Updates mit einem Tippen. Bevor du die Version aus Google Play deinstallierst, speichere eine Sicherung (*Einstellungen › Sicherung & Wiederherstellung*) und bewahre die Datei außerhalb der App auf: Beim Deinstallieren gehen die Daten der App verloren. Danach deinstallieren, diese Version installieren und die Sicherung wiederherstellen, Schritt für Schritt unter [Switching between builds](versions#switching-between-builds) (auf Englisch).
 
 [Erste Schritte](erste-schritte) · [Fehlerbehebung](fehlerbehebung) · [Alle Anleitungen](./)

@@ -18,7 +18,7 @@ Hızlı giriş, servislerin resmi API'lerini değil, kendi web oynatıcıların�
 
 ## 1. İndirin
 
-Bu sayfayı telefonunuzda açın ve **Trackhop Bridge'i indir**'e dokunun. Açılan sayfada adı `.apk` ile biten dosyaya dokunun (*Assets* altında). Tarayıcınız dosyanın zararlı olabileceğini söyleyebilir: Google Play dışından gelen her uygulamada bu uyarı çıkar. Bridge açık kaynaktır ve her sürümü [VirusTotal'da denetlenir](security) (İngilizce).
+Bu sayfayı telefonunuzda açın ve **Trackhop Bridge'i indir**'e dokunun. Açılan sayfada adı `.apk` ile biten dosyaya dokunun (*Assets* altında). Tarayıcınız dosyanın zararlı olabileceğini söyleyebilir: Google Play dışından gelen her uygulamada bu uyarı çıkar. Bridge açık kaynaktır, kodu [GitHub'da](https://github.com/xlollx/Trackhop-Bridge).
 
 ## 2. Kuruluma bir kez izin verin
 
@@ -30,6 +30,6 @@ Bu sayfayı telefonunuzda açın ve **Trackhop Bridge'i indir**'e dokunun. Açı
 
 ## Ya da: her şeyi içinde olan tek uygulama
 
-[GitHub'daki Trackhop APK'sı](https://github.com/xlollx/Trackhop/releases/latest) (ve [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) sürümü) bu girişleri zaten içerir, yani Bridge gerekmez; GitHub sürümü güncellemelerini de tek dokunuşla yükler. Önce Google Play sürümünü kaldırın: senkronizasyonlarınızı bir yedekle taşırsınız, adım adım [Switching between builds](versions#switching-between-builds) (İngilizce) bölümünde.
+[GitHub'daki Trackhop APK'sı](https://github.com/xlollx/Trackhop/releases/latest) (ve [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) sürümü) bu girişleri zaten içerir, yani Bridge gerekmez; GitHub sürümü güncellemelerini de tek dokunuşla yükler. Google Play sürümünü kaldırmadan önce bir yedek kaydedin (*Ayarlar › Yedekleme ve geri yükleme*) ve dosyayı uygulamanın dışında tutun: kaldırınca uygulamanın verileri silinir. Sonra kaldırın, bu sürümü yükleyin ve yedeği geri yükleyin, adım adım [Switching between builds](versions#switching-between-builds) (İngilizce) bölümünde.
 
 [Başlarken](baslarken) · [Sorun giderme](sorun-giderme) · [Tüm rehber sayfaları](./)

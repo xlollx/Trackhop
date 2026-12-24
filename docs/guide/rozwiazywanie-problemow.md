@@ -53,9 +53,9 @@ Niektóre telefony (Samsung, Xiaomi, Huawei, Oppo) zatrzymują aplikacje w tle. 
 
 ## Synchronizacja chce usunąć wiele utworów
 
-Gdy włączone jest *Odzwierciedlaj usunięcia*, synchronizacja, która usunęłaby ponad 10 utworów i ponad jedną czwartą celu, zostaje wstrzymana: jej stan brzmi *Usunięcia czekają*. Dotknij stanu, aby otworzyć **podgląd**: jeśli źródło naprawdę straciło te utwory, zaznacz *Usuń te … utworów z celu* i uruchom ją stamtąd; jeśli nie, serwis podał niepełną listę i nic nie powinno zostać usunięte. Zaplanowane synchronizacje nigdy same nie usuwają aż tylu. Tutaj pojawiają się też duplikaty w celu (ten sam utwór dwa razy, w dwóch wersjach).
+Gdy włączone jest *Odzwierciedlaj usunięcia*, usunięcia w synchronizacji, która skasowałaby ponad 10 utworów i ponad jedną czwartą celu, zostają wstrzymane, a nowe utwory i tak są dodawane: jej stan brzmi *Usunięcia czekają*. Dotknij stanu, aby otworzyć **podgląd**: jeśli źródło naprawdę straciło te utwory, zaznacz *Usuń te … utworów z celu* i uruchom ją stamtąd; jeśli nie, serwis podał niepełną listę i nic nie powinno zostać usunięte. Zaplanowane synchronizacje nigdy same nie usuwają aż tylu, chyba że mają włączone *Ta playlista zmienia się sama*. Tutaj pojawiają się też duplikaty w celu (ten sam utwór dwa razy, w dwóch wersjach).
 
-Synchronizacja ustawiona na **Zachowaj każdy utwór (archiwum)** nigdy niczego nie usuwa, więc nigdy nie jest wstrzymywana: jej cel tylko rośnie.
+Synchronizacja ustawiona na **Zachowaj każdy utwór (archiwum)** nigdy niczego nie usuwa, więc żadne usunięcia nie czekają: jej cel tylko rośnie.
 
 ## Wklejony link nie jest rozpoznawany
 

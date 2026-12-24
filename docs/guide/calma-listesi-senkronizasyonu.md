@@ -13,10 +13,10 @@ Bir listeyi bir kez kopyalamak kolaydır; iki kopyayı aynı tutmak işin can s�
 
 - **Kaynak ve hedef**: Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Qobuz, Navidrome/Subsonic, Jellyfin, Emby, Plex, Lyrion, Mopidy; beğenilen şarkılar ve kayıtlı albümler de olur.
 - **Zamanlama**: saatte bir, 6 saatte bir, her gün, her hafta seçtiğiniz günde veya belirli günlerde. Telefonda, [Trackhop Desktop](desktop)'ta (bilgisayar açıkken) veya hep açık duran bir [Docker sunucusunda](docker). Telefonda oluşturulan bir senkronizasyonu [sunucunuza devredebilirsiniz](phone-and-server). (Bu üç sayfa İngilizcedir.)
-- **Baştan temkinli**: ilk çalıştırmadan önce önizleme vardır; büyük kaldırmalar onayınızı bekler; her şeyi okuyamayan bir çalıştırma hiçbir şeyi kaldırmaz.
+- **Baştan temkinli**: önizleme, bir şey yazılmadan önce neyin değişeceğini gösterir; büyük kaldırmalar onayınızı bekler, kaynağın *kendi kendine değiştiğini* belirttiyseniz beklemez; her şeyi okuyamayan bir çalıştırma hiçbir şeyi kaldırmaz.
 - **Kaynak değiştiğinde**: yalnızca yeni şarkıları ekle (varsayılan), **en son sürümü kopyala** (kaldırmalarla birlikte) veya **her şarkıyı sakla** (arşiv: hiçbir şey kaldırılmaz, yeniler sona eklenir). Arşiv, Haftalık Keşif, Release Radar, daylist veya bir liste başı gibi kendiliğinden değişen listeler içindir: böyle kaynaklarda iki seçenek hemen altında görünür; Desktop ve Docker sayfalarında da aynı üç seçenek vardır.
 - **Tek servis yeter**: kaynak ve hedef aynı hesabın iki listesi olabilir (Haftalık Keşif'i aynı Spotify'daki kendi listenize almak gibi); tek servisiniz varsa uygulama hazır fikirler önerir. Bakınız: [Tek bir servisle](baslarken#tek-bir-servisle).
-- **Sıra**: isterseniz hedef, kaynağın sırasını korur (arşivde değil).
+- **Sıra**: isterseniz hedef, Spotify, TIDAL, YouTube Music, Deezer, Jellyfin ve Navidrome'da kaynağın sırasını korur (arşivde değil).
 - **Çift yönlü**: tek bir anahtar ters yöndeki senkronizasyonu da ekler, böylece bir tarafa eklediğiniz diğerine de ulaşır; **Kaldırmalar da** açıksa bir taraftan kaldırdığınız diğerinden de gider. Ayrıntılar: [two-way playlist sync](two-way-sync) (İngilizce).
 - **Düzenli**: sevdiklerinizi yıldızlayın, renklere ad verin, etiket ekleyin ve bunlarla arayıp filtreleyin ([nasıl](organise-syncs), İngilizce). Telegram, ntfy, Discord ve başka kanallardaki [bildirimler](notification-channels) (İngilizce) neyin değiştiğini söyler.
 

@@ -18,7 +18,7 @@ Trackhop із Google Play використовує лише офіційні і�
 
 ## 1. Завантажте
 
-Відкрийте цю сторінку на телефоні й торкніться **Завантажити Trackhop Bridge**. На сторінці, що відкриється, торкніться файлу, назва якого закінчується на `.apk` (у розділі *Assets*). Браузер може сказати, що файл може бути шкідливим: таке попередження з’являється для кожного застосунку не з Google Play. Bridge має відкритий код, і кожну версію [перевіряють у VirusTotal](security) (англійською).
+Відкрийте цю сторінку на телефоні й торкніться **Завантажити Trackhop Bridge**. На сторінці, що відкриється, торкніться файлу, назва якого закінчується на `.apk` (у розділі *Assets*). Браузер може сказати, що файл може бути шкідливим: таке попередження з’являється для кожного застосунку не з Google Play. Bridge має відкритий код, він на [GitHub](https://github.com/xlollx/Trackhop-Bridge).
 
 ## 2. Дозвольте встановлення, один раз
 
@@ -30,6 +30,6 @@ Trackhop із Google Play використовує лише офіційні і�
 
 ## Або: один застосунок, де все вже є
 
-[APK Trackhop із GitHub](https://github.com/xlollx/Trackhop/releases/latest) (і версія з [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) уже містить ці входи, тож Bridge не потрібен, а версія з GitHub установлює свої оновлення одним дотиком. Спершу видаліть версію з Google Play: резервна копія перенесе ваші синхронізації, крок за кроком у [Switching between builds](versions#switching-between-builds) (англійською).
+[APK Trackhop із GitHub](https://github.com/xlollx/Trackhop/releases/latest) (і версія з [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) уже містить ці входи, тож Bridge не потрібен, а версія з GitHub установлює свої оновлення одним дотиком. Перш ніж видаляти версію з Google Play, збережіть резервну копію (*Settings › Backup & restore*) і тримайте файл поза застосунком: під час видалення його дані стираються. Потім видаліть її, установіть цю версію й відновіть копію, крок за кроком у [Switching between builds](versions#switching-between-builds) (англійською).
 
 [Початок роботи](pochatok-roboty) · [Усунення несправностей](usunennya-nespravnostey) · [Усі сторінки посібника](./)

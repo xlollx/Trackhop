@@ -18,7 +18,7 @@ Google Play의 Trackhop은 서비스의 공식 인터페이스만 사용합니�
 
 ## 1. 다운로드
 
-휴대폰에서 이 페이지를 열고 **Trackhop Bridge 다운로드**를 누르세요. 열린 페이지에서 이름이 `.apk`로 끝나는 파일(*Assets* 아래)을 누릅니다. 브라우저가 파일이 유해할 수 있다고 알릴 수 있는데, Google Play 밖의 모든 앱에 나오는 경고입니다. Bridge는 오픈 소스이며 모든 버전을 [VirusTotal로 검사합니다](security)(영어).
+휴대폰에서 이 페이지를 열고 **Trackhop Bridge 다운로드**를 누르세요. 열린 페이지에서 이름이 `.apk`로 끝나는 파일(*Assets* 아래)을 누릅니다. 브라우저가 파일이 유해할 수 있다고 알릴 수 있는데, Google Play 밖의 모든 앱에 나오는 경고입니다. Bridge는 오픈 소스이며, 코드는 [GitHub](https://github.com/xlollx/Trackhop-Bridge)에 있습니다.
 
 ## 2. 설치를 한 번 허용
 
@@ -30,6 +30,6 @@ Google Play의 Trackhop은 서비스의 공식 인터페이스만 사용합니�
 
 ## 또는: 모두 들어 있는 앱 하나
 
-[GitHub의 Trackhop APK](https://github.com/xlollx/Trackhop/releases/latest)(와 [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) 버전)에는 이 로그인이 이미 들어 있어 Bridge가 필요 없고, GitHub 버전은 업데이트도 한 번의 탭으로 설치합니다. 먼저 Google Play 버전을 삭제하세요. 동기화는 백업으로 옮길 수 있으며, 단계별 방법은 [Switching between builds](versions#switching-between-builds)(영어)에 있습니다.
+[GitHub의 Trackhop APK](https://github.com/xlollx/Trackhop/releases/latest)(와 [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) 버전)에는 이 로그인이 이미 들어 있어 Bridge가 필요 없고, GitHub 버전은 업데이트도 한 번의 탭으로 설치합니다. Google Play 버전을 삭제하기 전에 백업을 저장하고(*설정 › 백업 및 복원*) 파일을 앱 밖에 보관하세요. 앱을 삭제하면 앱의 데이터도 지워집니다. 그런 다음 삭제하고, 이 버전을 설치한 뒤 백업을 복원하세요. 단계별 방법은 [Switching between builds](versions#switching-between-builds)(영어)에 있습니다.
 
 [시작하기](getting-started-ko) · [문제 해결](troubleshooting-ko) · [모든 가이드 페이지](./)

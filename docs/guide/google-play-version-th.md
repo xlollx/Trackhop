@@ -18,7 +18,7 @@ Trackhop จาก Google Play ใช้เฉพาะช่องทางอ�
 
 ## 1. ดาวน์โหลด
 
-เปิดหน้านี้บนโทรศัพท์แล้วแตะ **ดาวน์โหลด Trackhop Bridge** ในหน้าที่เปิดขึ้น ให้แตะไฟล์ที่ชื่อลงท้ายด้วย `.apk` (ใต้ *Assets*) เบราว์เซอร์อาจบอกว่าไฟล์นี้อาจเป็นอันตราย คำเตือนนี้แสดงกับทุกแอปที่มาจากนอก Google Play ส่วน Bridge เป็นโอเพนซอร์ส และทุกเวอร์ชัน[ผ่านการตรวจบน VirusTotal](security) (ภาษาอังกฤษ)
+เปิดหน้านี้บนโทรศัพท์แล้วแตะ **ดาวน์โหลด Trackhop Bridge** ในหน้าที่เปิดขึ้น ให้แตะไฟล์ที่ชื่อลงท้ายด้วย `.apk` (ใต้ *Assets*) เบราว์เซอร์อาจบอกว่าไฟล์นี้อาจเป็นอันตราย คำเตือนนี้แสดงกับทุกแอปที่มาจากนอก Google Play ส่วน Bridge เป็นโอเพนซอร์ส โค้ดอยู่บน [GitHub](https://github.com/xlollx/Trackhop-Bridge)
 
 ## 2. อนุญาตให้ติดตั้ง ครั้งเดียว
 
@@ -30,6 +30,6 @@ Trackhop จาก Google Play ใช้เฉพาะช่องทางอ�
 
 ## หรือ: แอปเดียวที่มีครบทุกอย่าง
 
-[APK ของ Trackhop จาก GitHub](https://github.com/xlollx/Trackhop/releases/latest) (และเวอร์ชันบน [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) มีการลงชื่อเข้าใช้เหล่านี้อยู่แล้ว จึงไม่ต้องใช้ Bridge และเวอร์ชัน GitHub ติดตั้งอัปเดตของตัวเองได้ด้วยการแตะครั้งเดียว ให้ถอนการติดตั้งเวอร์ชัน Google Play ก่อน ข้อมูลสำรองจะย้ายการซิงก์ของคุณไปด้วย ดูทีละขั้นตอนใน [Switching between builds](versions#switching-between-builds) (ภาษาอังกฤษ)
+[APK ของ Trackhop จาก GitHub](https://github.com/xlollx/Trackhop/releases/latest) (และเวอร์ชันบน [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) มีการลงชื่อเข้าใช้เหล่านี้อยู่แล้ว จึงไม่ต้องใช้ Bridge และเวอร์ชัน GitHub ติดตั้งอัปเดตของตัวเองได้ด้วยการแตะครั้งเดียว ก่อนถอนการติดตั้งเวอร์ชัน Google Play ให้บันทึกข้อมูลสำรอง (*Settings › Backup & restore*) และเก็บไฟล์ไว้นอกแอป เพราะการถอนการติดตั้งจะลบข้อมูลของแอป จากนั้นถอนการติดตั้ง ติดตั้งเวอร์ชันนี้ แล้วกู้คืนข้อมูลสำรอง ดูทีละขั้นตอนใน [Switching between builds](versions#switching-between-builds) (ภาษาอังกฤษ)
 
 [เริ่มต้นใช้งาน](roem-ton) · [การแก้ไขปัญหา](kan-kaekhai-panha) · [หน้าคู่มือทั้งหมด](./)

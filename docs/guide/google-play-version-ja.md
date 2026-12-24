@@ -18,7 +18,7 @@ Google Play 版の Trackhop は、各サービスの公式インターフェー�
 
 ## 1. ダウンロード
 
-このページをスマートフォンで開き、**Trackhop Bridge をダウンロード**をタップします。開いたページで、名前が `.apk` で終わるファイル（*Assets* の下）をタップします。ブラウザが「有害な可能性がある」と表示することがありますが、これは Google Play 以外のアプリすべてに出る警告です。Bridge はオープンソースで、すべてのバージョンを [VirusTotal で検査しています](security)（英語）。
+このページをスマートフォンで開き、**Trackhop Bridge をダウンロード**をタップします。開いたページで、名前が `.apk` で終わるファイル（*Assets* の下）をタップします。ブラウザが「有害な可能性がある」と表示することがありますが、これは Google Play 以外のアプリすべてに出る警告です。Bridge はオープンソースで、コードは [GitHub](https://github.com/xlollx/Trackhop-Bridge) にあります。
 
 ## 2. インストールを一度だけ許可
 
@@ -30,6 +30,6 @@ Google Play 版の Trackhop は、各サービスの公式インターフェー�
 
 ## または：すべて入った 1 つのアプリ
 
-[GitHub の Trackhop APK](https://github.com/xlollx/Trackhop/releases/latest)（と [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) 版）には、これらのログインが最初から入っているので Bridge は不要です。GitHub 版は、更新もワンタップでインストールできます。先に Google Play 版をアンインストールしてください。同期はバックアップで引き継げます。手順は [Switching between builds](versions#switching-between-builds)（英語）にあります。
+[GitHub の Trackhop APK](https://github.com/xlollx/Trackhop/releases/latest)（と [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) 版）には、これらのログインが最初から入っているので Bridge は不要です。GitHub 版は、更新もワンタップでインストールできます。Google Play 版をアンインストールする前に、バックアップを保存し（*設定 › バックアップと復元*）、ファイルをアプリの外に置いてください。アンインストールするとアプリのデータは消えます。そのあとアンインストールし、この版をインストールしてバックアップを復元します。手順は [Switching between builds](versions#switching-between-builds)（英語）にあります。
 
 [はじめに](getting-started-ja) · [トラブルシューティング](troubleshooting-ja) · [ガイド一覧](./)

@@ -53,9 +53,9 @@ Algunos móviles (Samsung, Xiaomi, Huawei, Oppo) detienen las apps en segundo pl
 
 ## Una sincronización quiere quitar muchas canciones
 
-Con *Replicar eliminaciones* activado, si fuera a quitar más de 10 canciones y más de una cuarta parte del destino, se detiene: su estado dice *Eliminaciones en espera*. Toca el estado para abrir la **vista previa**: si el origen perdió de verdad esas canciones, marca *Quitar estas … pistas del destino* y ejecútala desde ahí; si no, el servicio dio una lista incompleta y no hay que quitar nada. Las sincronizaciones programadas nunca quitan tantas por su cuenta. Aquí también aparecen los duplicados del destino (la misma canción dos veces, en dos versiones).
+Con *Replicar eliminaciones* activado, si fuera a quitar más de 10 canciones y más de una cuarta parte del destino, las eliminaciones quedan en espera, aunque las canciones nuevas se añaden igual: su estado dice *Eliminaciones en espera*. Toca el estado para abrir la **vista previa**: si el origen perdió de verdad esas canciones, marca *Quitar estas … pistas del destino* y ejecútala desde ahí; si no, el servicio dio una lista incompleta y no hay que quitar nada. Las sincronizaciones programadas nunca quitan tantas por su cuenta, salvo que tengan activado *Esta playlist cambia sola*. Aquí también aparecen los duplicados del destino (la misma canción dos veces, en dos versiones).
 
-Una sincronización en **Guardar cada canción (archivo)** nunca quita nada, así que nunca se detiene: su destino solo crece.
+Una sincronización en **Guardar cada canción (archivo)** nunca quita nada, así que nunca hay eliminaciones en espera: su destino solo crece.
 
 ## No se reconoce un enlace pegado
 

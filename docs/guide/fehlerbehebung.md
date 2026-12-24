@@ -53,9 +53,9 @@ Manche Handys (Samsung, Xiaomi, Huawei, Oppo) beenden Apps im Hintergrund. Öffn
 
 ## Ein Sync will viele Titel entfernen
 
-Ist *Entfernungen spiegeln* eingeschaltet, wird ein Sync angehalten, der mehr als 10 Titel und mehr als ein Viertel des Ziels entfernen würde: Sein Status lautet *Entfernungen warten*. Tippe auf den Status, um die **Vorschau** zu öffnen. Hat die Quelle diese Titel wirklich verloren, hake *Diese … Titel aus dem Ziel entfernen* an und starte von dort; wenn nicht, hat der Dienst eine unvollständige Liste geliefert, und es sollte nichts entfernt werden. Geplante Syncs entfernen nie von sich aus so viel. Auch Doppelte im Ziel (derselbe Song zweimal, in zwei Versionen) tauchen hier auf.
+Ist *Entfernungen spiegeln* eingeschaltet, werden die Entfernungen eines Syncs angehalten, der mehr als 10 Titel und mehr als ein Viertel des Ziels entfernen würde; neue Songs kommen trotzdem dazu. Sein Status lautet *Entfernungen warten*. Tippe auf den Status, um die **Vorschau** zu öffnen. Hat die Quelle diese Titel wirklich verloren, hake *Diese … Titel aus dem Ziel entfernen* an und starte von dort; wenn nicht, hat der Dienst eine unvollständige Liste geliefert, und es sollte nichts entfernt werden. Geplante Syncs entfernen nie von sich aus so viel, außer im Sync ist *Diese Playlist ändert sich von selbst* eingeschaltet. Auch Doppelte im Ziel (derselbe Song zweimal, in zwei Versionen) tauchen hier auf.
 
-Ein Sync mit **Jeden Song behalten (Archiv)** entfernt nie etwas und wird deshalb nie angehalten: Sein Ziel wächst nur.
+Ein Sync mit **Jeden Song behalten (Archiv)** entfernt nie etwas, also wartet dort auch nie etwas: Sein Ziel wächst nur.
 
 ## Ein eingefügter Link wird nicht erkannt
 

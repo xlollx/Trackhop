@@ -53,9 +53,9 @@ Bazı telefonlar (Samsung, Xiaomi, Huawei, Oppo) arka plandaki uygulamaları dur
 
 ## Bir senkronizasyon çok sayıda şarkı kaldırmak istiyor
 
-*Kaldırmaları yansıt* açıkken 10'dan fazla şarkıyı ve hedefin dörtte birinden fazlasını kaldıracak bir senkronizasyon bekletilir: durumu *Kaldırmalar bekliyor* olur. Duruma dokunup **önizlemeyi** açın: kaynak bu şarkıları gerçekten kaybettiyse *Bu … parçayı hedeften kaldır* kutusunu işaretleyip oradan çalıştırın; değilse servis eksik bir liste vermiştir ve hiçbir şey kaldırılmamalıdır. Zamanlanmış senkronizasyonlar kendiliğinden asla bu kadar çok şarkı kaldırmaz. Hedefteki yinelenenler (aynı şarkının iki sürümü) de burada görünür.
+*Kaldırmaları yansıt* açıkken 10'dan fazla şarkıyı ve hedefin dörtte birinden fazlasını kaldıracak bir senkronizasyonun kaldırmaları bekletilir, yeni şarkılar yine de eklenir: durumu *Kaldırmalar bekliyor* olur. Duruma dokunup **önizlemeyi** açın: kaynak bu şarkıları gerçekten kaybettiyse *Bu … parçayı hedeften kaldır* kutusunu işaretleyip oradan çalıştırın; değilse servis eksik bir liste vermiştir ve hiçbir şey kaldırılmamalıdır. *Bu çalma listesi kendi kendine değişiyor* açık olmadıkça, zamanlanmış senkronizasyonlar kendiliğinden asla bu kadar çok şarkı kaldırmaz. Hedefteki yinelenenler (aynı şarkının iki sürümü) de burada görünür.
 
-**Her şarkıyı sakla (arşiv)** olarak ayarlanmış bir senkronizasyon hiçbir zaman bir şey kaldırmaz, bu yüzden hiç bekletilmez: hedefi yalnızca büyür.
+**Her şarkıyı sakla (arşiv)** olarak ayarlanmış bir senkronizasyon hiçbir zaman bir şey kaldırmaz, bu yüzden bekleyen kaldırma da olmaz: hedefi yalnızca büyür.
 
 ## Yapıştırılan bağlantı tanınmıyor
 

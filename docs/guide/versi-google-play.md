@@ -18,7 +18,7 @@ Login cepat memakai antarmuka web yang sama dengan pemutar web layanan, bukan AP
 
 ## 1. Unduh
 
-Buka halaman ini di ponsel dan ketuk **Unduh Trackhop Bridge**. Di halaman yang terbuka, ketuk file yang namanya berakhiran `.apk` (di bawah *Assets*). Browser mungkin mengatakan file itu bisa berbahaya: peringatan ini muncul untuk setiap aplikasi dari luar Google Play. Bridge bersifat sumber terbuka dan setiap versinya [diperiksa di VirusTotal](security) (dalam bahasa Inggris).
+Buka halaman ini di ponsel dan ketuk **Unduh Trackhop Bridge**. Di halaman yang terbuka, ketuk file yang namanya berakhiran `.apk` (di bawah *Assets*). Browser mungkin mengatakan file itu bisa berbahaya: peringatan ini muncul untuk setiap aplikasi dari luar Google Play. Bridge bersifat sumber terbuka: kodenya ada di [GitHub](https://github.com/xlollx/Trackhop-Bridge).
 
 ## 2. Izinkan pemasangan, sekali saja
 
@@ -30,6 +30,6 @@ Buka **Trackhop Bridge** dan ketuk layanannya, misalnya **Spotify**. Baca pember
 
 ## Atau: satu aplikasi dengan semuanya di dalam
 
-[APK Trackhop dari GitHub](https://github.com/xlollx/Trackhop/releases/latest) (dan versi [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) sudah berisi login ini, jadi Bridge tidak diperlukan, dan versi GitHub memasang pembaruannya dengan sekali ketuk. Copot dulu versi Google Play: cadangan memindahkan sinkronisasi Anda, langkah demi langkah di [Switching between builds](versions#switching-between-builds) (dalam bahasa Inggris).
+[APK Trackhop dari GitHub](https://github.com/xlollx/Trackhop/releases/latest) (dan versi [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)) sudah berisi login ini, jadi Bridge tidak diperlukan, dan versi GitHub memasang pembaruannya dengan sekali ketuk. Sebelum mencopot versi Google Play, simpan cadangan (*Settings › Backup & restore*) dan taruh filenya di luar aplikasi: mencopot aplikasi menghapus datanya. Setelah itu copot, pasang versi ini, dan pulihkan cadangannya, langkah demi langkah di [Switching between builds](versions#switching-between-builds) (dalam bahasa Inggris).
 
 [Memulai](memulai) · [Pemecahan masalah](pemecahan-masalah) · [Semua halaman panduan](./)

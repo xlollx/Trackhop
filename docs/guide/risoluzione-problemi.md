@@ -53,9 +53,9 @@ Alcuni telefoni (Samsung, Xiaomi, Huawei, Oppo) fermano le app in background. Ap
 
 ## Una sync vuole togliere molti brani
 
-Con *Rispecchia le rimozioni* acceso, una sync che toglierebbe più di 10 brani e più di un quarto della destinazione viene trattenuta: il suo stato dice *Rimozioni in attesa*. Tocca lo stato per aprire l'**anteprima**: se l'origine ha perso davvero quei brani, spunta *Rimuovi questi … brani dalla destinazione* e avviala da lì; se no, il servizio ha dato un elenco incompleto e non va tolto niente. Le sync programmate non tolgono mai così tanti brani da sole. Qui compaiono anche i doppioni nella destinazione (lo stesso brano due volte, in due versioni).
+Con *Rispecchia le rimozioni* acceso, se una sync toglierebbe più di 10 brani e più di un quarto della destinazione, le rimozioni vengono trattenute, mentre i brani nuovi si aggiungono lo stesso: il suo stato dice *Rimozioni in attesa*. Tocca lo stato per aprire l'**anteprima**: se l'origine ha perso davvero quei brani, spunta *Rimuovi questi … brani dalla destinazione* e avviala da lì; se no, il servizio ha dato un elenco incompleto e non va tolto niente. Le sync programmate non tolgono mai così tanti brani da sole, a meno che nella sync sia acceso *Questa playlist cambia da sola*. Qui compaiono anche i doppioni nella destinazione (lo stesso brano due volte, in due versioni).
 
-Una sync impostata su **Tieni ogni brano (archivio)** non toglie mai niente, quindi non viene mai trattenuta: la sua destinazione cresce soltanto.
+Una sync impostata su **Tieni ogni brano (archivio)** non toglie mai niente, quindi non ha mai rimozioni in attesa: la sua destinazione cresce soltanto.
 
 ## Un link incollato non viene riconosciuto
 

@@ -13,10 +13,10 @@ Copiar uma playlist uma vez é fácil; manter duas cópias iguais é a parte cha
 
 - **Origem e destino**: Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Qobuz, Navidrome/Subsonic, Jellyfin, Emby, Plex, Lyrion, Mopidy; músicas curtidas e álbuns salvos também.
 - **Quando**: a cada hora, a cada 6 horas, todo dia, toda semana no dia que você escolher, ou em dias específicos. No celular, no [Trackhop Desktop](desktop) (enquanto o computador estiver ligado) ou em um [servidor Docker](docker) sempre ligado. Uma sincronização criada no celular pode ser [entregue ao seu servidor](phone-and-server). (Estas três páginas estão em inglês.)
-- **Cuidadosa por padrão**: há uma prévia antes da primeira vez; remoções grandes esperam a sua confirmação; se não conseguiu ler tudo, ela não remove nada.
+- **Cuidadosa por padrão**: a prévia mostra o que mudaria antes de gravar qualquer coisa; remoções grandes esperam a sua confirmação, a não ser que você tenha dito que a origem *muda sozinha*; se não conseguiu ler tudo, ela não remove nada.
 - **Quando a origem muda**: só adicionar músicas novas (o padrão), **copiar a versão mais recente** (com as remoções) ou **guardar todas as faixas** (um arquivo: nada sai, e o que é novo vai para o fim). O arquivo é para playlists que mudam sozinhas, como Discover Weekly, Release Radar, um daylist ou uma parada: com essas origens, as duas opções aparecem logo abaixo, e as páginas do Desktop e do Docker têm as mesmas três.
 - **Um serviço basta**: origem e destino podem ser duas playlists da mesma conta (Discover Weekly em uma playlist sua, no mesmo Spotify), e quando você tem só um serviço o app sugere ideias prontas.
-- **Ordem**: se quiser, o destino mantém a ordem da origem (não em um arquivo).
+- **Ordem**: se quiser, o destino mantém a ordem da origem, no Spotify, TIDAL, YouTube Music, Deezer, Jellyfin e Navidrome (não em um arquivo).
 - **Bidirecional**: uma chave adiciona a sincronização inversa, então o que você adiciona de um lado chega ao outro; com **Remoções também**, o que você tira de um lado sai do outro. Mais detalhes: [two-way playlist sync](two-way-sync) (em inglês).
 - **Organizada**: marque as favoritas com uma estrela, dê nome às cores, adicione etiquetas e use tudo isso para buscar e filtrar ([como](organise-syncs), em inglês). As [notificações](notification-channels) (em inglês) no Telegram, ntfy, Discord e outros contam o que mudou.
 
