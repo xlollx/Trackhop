@@ -339,7 +339,9 @@ up_funkwhale() {
   lib=$(fw create_library listener --name me --privacy-level me | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}' | head -1)
   fw import_files "$lib" /music --recursive --in-place --noinput 2>&1 | tail -5 >&2
   jar="$DIR/funkwhale/cookies"
-  curl -sf -o /dev/null -c "$jar" -d username=listener -d "password=$PASS" "$u/api/v2/users/login"
+  # Its sign-in form wants a CSRF cookie and the same value in a header; the sign-in answers with new ones.
+  csrf=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
+  curl -sf -o /dev/null -c "$jar" -H "Cookie: csrftoken=$csrf" -H "X-CSRFToken: $csrf" -H "Referer: $u/" -d username=listener -d "password=$PASS" "$u/api/v2/users/login"
   csrf=$(awk '$6 == "csrftoken" { print $7 }' "$jar")
   key=$(curl -sf -b "$jar" -H "X-CSRFToken: $csrf" -H "Referer: $u/" -X POST "$u/api/v2/users/listener/subsonic-token/" | json '["subsonic_api_token"]')
   n=$(WANT=$MORE_SONGS until_12 "sub $u search3 listener $key '&query=&songCount=50' | json '[\"subsonic-response\"][\"searchResult3\"][\"song\"].__len__()'")
