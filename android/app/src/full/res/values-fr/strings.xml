@@ -28,7 +28,7 @@
     <string name="diy_too_many">Tu as déjà %1$d services à toi. Retires-en un d\'abord.</string>
     <string name="diy_step_1">1 · Connecte-toi comme d\'habitude.</string>
     <string name="diy_step_1_note">Pendant que tu te connectes, Trackhop ne regarde pas la page.</string>
-    <string name="diy_signed_in">Je suis connecté(e)</string>
+    <string name="diy_signed_in">Connexion faite</string>
     <string name="diy_step_2">2 · Ouvre la page avec tes playlists.</string>
     <string name="diy_step_3">3 · Ouvre une playlist et fais défiler jusqu\'en bas.</string>
     <string name="diy_looking">Trackhop cherche une liste sur cette page…</string>

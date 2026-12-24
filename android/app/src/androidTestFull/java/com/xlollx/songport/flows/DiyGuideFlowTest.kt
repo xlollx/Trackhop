@@ -1,0 +1,372 @@
+package com.xlollx.songport.flows
+
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.xlollx.songport.MainActivity
+import com.xlollx.songport.R
+import com.xlollx.songport.diy.AppDiy
+import com.xlollx.songport.diy.DiyBrowser
+import com.xlollx.songport.diy.DiyService
+import com.xlollx.songport.diy.DiyServices
+import com.xlollx.songport.diy.DiySwitch
+import com.xlollx.songport.diy.RecipeFormat
+import com.xlollx.songport.diy.SavedDiy
+import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.net.parseJson
+import com.xlollx.songport.platform.env
+import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.ui.DiyGuideActivity
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/**
+ * "Can't find your service? Add it yourself": the whole guide against a made-up site ([MusicaBlu]), and what the user reads when something goes wrong.
+ * The site is answered inside the browser: nothing leaves the phone.
+ */
+@RunWith(AndroidJUnit4::class)
+class DiyGuideFlowTest : FlowTest() {
+    override val drawnAsInTheApp = true
+    private val site = MusicaBlu()
+    private val services get() = Providers.diy()!!
+    private val recipes get() = File(app.env.dataDir, "diy/recipes.json")
+
+    private fun switch(on: Boolean?) = DiySwitch::class.java.getDeclaredField("force").apply { isAccessible = true }.set(null, on)
+
+    @Before fun openSite() {
+        switch(true)
+        services.all().forEach { services.remove(it.number) }
+        services.dropTrial()
+        recipes.delete()
+        app.env.keyValues("diy_state").clear()
+        DiyBrowser.site = site::answer
+    }
+
+    @After fun closeSite() {
+        (resumed() as? DiyGuideActivity)?.let { a -> instr.runOnMainSync { a.finish() } }
+        runCatching { services.all().forEach { services.remove(it.number) }; services.dropTrial() }
+        DiyBrowser.site = null
+        switch(null)
+        assertEquals("nothing goes to another site", emptyList<String>(), site.elsewhere.toList())
+    }
+
+    // ------------------------------------------------------------------ the browser, as the user moves in it
+
+    private fun webView(): WebView {
+        var w: WebView? = null
+        fun look(v: View) { if (v is WebView) w = v else if (v is ViewGroup) for (i in 0 until v.childCount) look(v.getChildAt(i)) }
+        waitFor("the site's page") { instr.runOnMainSync { (resumed() as? DiyGuideActivity)?.let { look(it.window.decorView) } }; w != null }
+        return w!!
+    }
+
+    private fun goTo(path: String) { val w = webView(); instr.runOnMainSync { w.loadUrl(MusicaBlu.URL + path) } }
+
+    private fun inPage(js: String): String {
+        val w = webView(); val l = CountDownLatch(1); var out = ""
+        instr.runOnMainSync { w.evaluateJavascript(js) { out = it; l.countDown() } }
+        assertTrue(l.await(10, TimeUnit.SECONDS))
+        return out
+    }
+
+    private fun waitGuide() = waitFor("the guide") { resumed() is DiyGuideActivity }
+    private fun field(tag: String) = compose.onAllNodes(hasTestTag(tag)).onFirst()
+
+    private fun openGuide() {
+        val before = resumed()
+        app.startActivity(DiyGuideActivity.intent(app).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        waitFor("the guide") { resumed() is DiyGuideActivity && resumed() !== before }
+        waitText(s(R.string.diy_missing_title))
+    }
+
+    private fun toSignIn(address: String = "www.musicablu.example") {
+        field(DiyGuideActivity.ADDRESS_TAG).performTextInput(address)
+        click(s(R.string.diy_open_site))
+        waitText(s(R.string.diy_step_1))
+    }
+
+    private fun toPlaylists() {
+        toSignIn()
+        click(s(R.string.diy_signed_in))
+        waitText(s(R.string.diy_step_2))
+        goTo("/library")
+    }
+
+    private fun toSongs(id: String = "pl-1001") {
+        toPlaylists()
+        waitText(plural(R.plurals.diy_found_playlists, 4, 4))
+        click(s(R.string.diy_next))
+        waitText(s(R.string.diy_step_3))
+        goTo("/playlist/$id")
+    }
+
+    /** A service as the guide leaves it, for what comes after. */
+    private fun made(): Int {
+        AppDiy.transport(app).signed(DiyServices.TRIAL)
+        return services.add(RecipeFormat.read(MusicaBlu.RECIPE)).number
+    }
+
+    private fun read(n: Int) = runCatching { runBlocking { Providers.byId(DiyServices.id(n))!!.playlists(app.env) } }
+
+    private fun openService(name: String = "Musica Blu") {
+        launch(tabIntent(MainActivity.TAB_ACCOUNTS))
+        waitListed(name)
+        click(name)
+    }
+
+    // ------------------------------------------------------------------ the guide
+
+    @Test fun theWholeGuideFromWhichServiceToASource() {
+        launch(tabIntent(MainActivity.TAB_ACCOUNTS))
+        clickDesc(s(R.string.connector_add))
+        waitChooser()
+        waitListed(s(R.string.diy_cant_find))
+        snapshot("diy-0-which-service")
+        click(s(R.string.diy_cant_find))
+        waitGuide()
+        waitText(s(R.string.diy_address_text))
+        snapshot("diy-1-address")
+
+        toSignIn()
+        goTo("/login")
+        waitFor("the password field") { inPage("!!document.querySelector('input[type=password]')") == "true" }
+        assertEquals("nothing of Trackhop's is in the page during the sign-in", "\"undefined undefined\"", inPage("typeof window.__thGuide + ' ' + typeof window.TrackhopGuide"))
+        waitText(MusicaBlu.HOST)
+        snapshot("diy-2-sign-in")
+        click(s(R.string.diy_signed_in))
+
+        waitText(s(R.string.diy_step_2))
+        goTo("/library")
+        waitText(plural(R.plurals.diy_found_playlists, 4, 4))
+        waitText(MusicaBlu.HOST)
+        snapshot("diy-3-playlists")
+        click(s(R.string.diy_next))
+
+        waitText(s(R.string.diy_step_3))
+        goTo("/playlist/pl-1001")
+        waitText(plural(R.plurals.diy_found_songs, 120, 120))
+        snapshot("diy-4-songs")
+        click(s(R.string.diy_next))
+
+        waitText(s(R.string.diy_songs_title), ms = 60_000)
+        waitText(plural(R.plurals.diy_songs_in, 120, 120, "Summer 2026") + " " + s(R.string.diy_site_counts, 120))
+        assertTrue(exists("Harbour 1") && exists("The Tides"))
+        snapshot("diy-5-are-these-yours")
+        // Made anew, it is where it was.
+        val before = resumed()!!
+        instr.runOnMainSync { before.recreate() }
+        waitFor("the guide made anew") { resumed() is DiyGuideActivity && resumed() !== before }
+        waitText(s(R.string.diy_songs_title))
+        // A column with the wrong name, and back.
+        click(s(R.string.diy_col_artist))
+        click(s(R.string.diy_col_album))
+        waitText("The Tides live")
+        click(s(R.string.diy_col_artist))
+        click(s(R.string.diy_col_album))
+        click(s(R.string.diy_songs_yes))
+
+        waitText(s(R.string.diy_name_title))
+        waitText("Musicablu")
+        field(DiyGuideActivity.NAME_TAG).performTextClearance()
+        field(DiyGuideActivity.NAME_TAG).performTextInput("Musica Blu")
+        snapshot("diy-6-name")
+        assertFalse("nothing is kept before the last tap", recipes.exists())
+        click(s(R.string.diy_add))
+
+        waitFor("back in the app") { resumed() is MainActivity }
+        waitListed("Musica Blu")
+        snapshot("diy-7-my-services")
+        val made = services.all().single()
+        assertEquals(DiyService.State.READY, made.state)
+        assertEquals("$.tracks", made.recipe!!.tracks.map.list.toString())
+        assertEquals("artist", made.recipe!!.tracks.map.fields[com.xlollx.songport.diy.RowField.ARTISTS].toString())
+        // Nothing of what the site answered is on the phone.
+        val left = File(app.applicationInfo.dataDir).walkTopDown().filter { it.isFile && "app_webview" !in it.path && "cache" !in it.path && it.length() < 5_000_000 }.filter { "Paper boats 2" in it.readText() }.toList()
+        assertEquals(emptyList<File>(), left)
+        // And it reads.
+        assertEquals(listOf("Summer 2026", "Rainy days", "Running", "Dinner"), read(made.number).getOrThrow().map { it.name })
+        assertEquals(120, runBlocking { Providers.byId(made.id)!!.tracks(app.env, "pl-1001") }.size)
+        // Among the sources of a sync.
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        newSync()
+        waitText(s(R.string.editor_title_new))
+        openSourcePicker()
+        clickTile("Musica Blu")
+        waitText("Rainy days")
+        snapshot("diy-8-source")
+    }
+
+    @Test fun aCountThatIsNotTheSites() {
+        site.playlists[0] = MusicaBlu.Playlist("pl-1001", "Summer 2026", 100, says = 112)
+        openGuide()
+        toSongs()
+        waitText(plural(R.plurals.diy_found_songs, 100, 100))
+        click(s(R.string.diy_next))
+        // The search may ask first: fewer songs than the site counts.
+        waitFor("the question or the songs", 60_000) { exists(s(R.string.diy_confirm_songs)) || exists(s(R.string.diy_songs_title)) }
+        if (exists(s(R.string.diy_confirm_songs))) { snapshot("diy-choose-one"); click(s(R.string.diy_choose_this)) }
+        waitText(s(R.string.diy_count_wrong, 100, 112), ms = 60_000)
+        assertFalse("not as if all were well", exists(s(R.string.diy_songs_yes)))
+        snapshot("diy-wrong-count")
+        // The songs that were missing come: read again, all is well.
+        site.playlists[0] = MusicaBlu.Playlist("pl-1001", "Summer 2026", 112)
+        click(s(R.string.diy_try_again))
+        waitText(s(R.string.diy_songs_yes), ms = 60_000)
+    }
+
+    @Test fun nothingLikeAListAndTheWaysOut() {
+        openGuide()
+        toSignIn()
+        click(s(R.string.diy_signed_in))
+        waitText(s(R.string.diy_step_2))
+        goTo("/about")
+        waitText(s(R.string.diy_no_list), ms = 30_000)
+        snapshot("diy-no-list")
+        click(s(R.string.diy_use_desktop))
+        waitGone(s(R.string.diy_use_desktop))
+        assertFalse("the browser's own name, without the word for phones", "Mobile" in inPage("navigator.userAgent"))
+        goTo("/library")
+        waitText(plural(R.plurals.diy_found_playlists, 4, 4))
+    }
+
+    @Test fun twoListsAndTheUserChooses() {
+        site.twoLists = true
+        openGuide()
+        toPlaylists()
+        waitText(s(R.string.diy_next))
+        click(s(R.string.diy_next))
+        waitText(s(R.string.diy_choose_playlists))
+        assertTrue(exists("Old friends", substring = true) && exists("New voices", substring = true))
+        snapshot("diy-two-lists")
+        click(s(R.string.diy_neither))
+        waitText(s(R.string.diy_step_2))
+    }
+
+    @Test fun aPlaylistOfSomebodyElse() {
+        openGuide()
+        toSongs()
+        waitText(plural(R.plurals.diy_found_songs, 120, 120))
+        // By the time it is read again, the list no longer has it.
+        val gone = site.playlists.removeAt(0)
+        click(s(R.string.diy_next))
+        waitText(s(R.string.diy_err_not_yours), ms = 60_000)
+        snapshot("diy-not-yours")
+        site.playlists.add(0, gone)
+        click(s(R.string.diy_back_to_site))
+        waitText(s(R.string.diy_step_3))
+    }
+
+    @Test fun aServiceTrackhopHasIsConnectedFromThere() {
+        openGuide()
+        field(DiyGuideActivity.ADDRESS_TAG).performTextInput("not an address")
+        click(s(R.string.diy_open_site))
+        waitText(s(R.string.diy_address_wrong))
+        field(DiyGuideActivity.ADDRESS_TAG).performTextClearance()
+        field(DiyGuideActivity.ADDRESS_TAG).performTextInput("https://www.deezer.com/it/")
+        click(s(R.string.diy_open_site))
+        waitText(s(R.string.diy_known, "Deezer"))
+        snapshot("diy-known-service")
+        assertTrue(site.asked.isEmpty())
+    }
+
+    @Test fun leavingKeepsNothing() {
+        openGuide()
+        toPlaylists()
+        waitText(plural(R.plurals.diy_found_playlists, 4, 4))
+        assertTrue(AppDiy.transport(app).signedIn(DiyServices.TRIAL))
+        clickDesc(s(R.string.ai_done_close))
+        waitText(s(R.string.diy_leave_title))
+        snapshot("diy-leave")
+        click(s(R.string.diy_leave))
+        waitFor("the guide closed") { resumed() !is DiyGuideActivity }
+        waitFor("its sign-in gone") { !AppDiy.transport(app).signedIn(DiyServices.TRIAL) }
+        assertFalse(recipes.exists())
+        assertTrue(services.all().isEmpty())
+    }
+
+    // ------------------------------------------------------------------ a service that is there
+
+    @Test fun aSignInThatRanOut() {
+        val n = made()
+        assertEquals(4, read(n).getOrThrow().size)
+        site.takesSignIn = false
+        assertTrue(read(n).exceptionOrNull() is ProviderException)
+        openService()
+        waitText(s(R.string.diy_text_sign_in, "Musica Blu"))
+        snapshot("diy-sign-in-again")
+        click(s(R.string.diy_sign_in_now))
+        waitGuide()
+        waitText(s(R.string.diy_again_step, "Musica Blu"))
+        snapshot("diy-sign-in-again-site")
+        site.takesSignIn = true
+        click(s(R.string.diy_signed_in))
+        waitFor("back in the app") { resumed() is MainActivity }
+        waitFor("signed in") { services.get(n)!!.state == DiyService.State.READY }
+        assertEquals("the recipe is the one it was", 4, read(n).getOrThrow().size)
+    }
+
+    @Test fun aSiteThatChangedIsTaughtAgain() {
+        val n = made()
+        app.env.keyValues("diy_state")[DiyServices.id(n)] = "1|0|CHANGED"
+        openService()
+        waitText(s(R.string.diy_text_changed, "Musica Blu"))
+        snapshot("diy-changed")
+        click(s(R.string.diy_teach))
+        waitGuide()
+        waitText(plural(R.plurals.diy_found_playlists, 4, 4))
+        click(s(R.string.diy_next))
+        goTo("/playlist/pl-1002")
+        waitText(plural(R.plurals.diy_found_songs, 7, 7))
+        click(s(R.string.diy_next))
+        waitFor("the question or the songs", 60_000) { exists(s(R.string.diy_confirm_songs)) || exists(s(R.string.diy_songs_title)) }
+        if (exists(s(R.string.diy_confirm_songs))) click(s(R.string.diy_choose_this))
+        waitText(s(R.string.diy_songs_title), ms = 60_000)
+        click(s(R.string.diy_songs_yes))
+        waitFor("back in the app") { resumed() is MainActivity }
+        assertEquals("the same service, its syncs go on", listOf(n), services.all().map { it.number })
+        waitFor("ready") { services.get(n)!!.state == DiyService.State.READY }
+    }
+
+    @Test fun aReceivedRecipeSendsNothingBeforeItIsAllowed() {
+        services.restore(listOf(SavedDiy(1, parseJson(MusicaBlu.RECIPE)!!)))
+        val n = services.all().single().number
+        // Even with a sign-in there.
+        AppDiy.transport(app).signed(DiyServices.id(n))
+        assertEquals(DiyService.State.RECEIVED, services.get(n)!!.state)
+        assertTrue(read(n).isFailure)
+        openService()
+        waitText(s(R.string.diy_received_text, "Musica Blu"))
+        assertTrue(exists("• " + MusicaBlu.HOST))
+        assertTrue(exists(MusicaBlu.HOST + "/api/me/playlists") && exists(MusicaBlu.HOST + "/api/playlists/…/tracks"))
+        snapshot("diy-received")
+        assertEquals("nothing was sent", emptyList<String>(), site.asked.toList())
+        click(s(R.string.diy_allow))
+        waitFor("allowed") { services.get(n)!!.state == DiyService.State.READY }
+        assertEquals(4, read(n).getOrThrow().size)
+    }
+
+    @Test fun aReceivedRecipeCanBeRemoved() {
+        services.restore(listOf(SavedDiy(1, parseJson(MusicaBlu.RECIPE)!!)))
+        openService()
+        waitText(s(R.string.diy_received_text, "Musica Blu"))
+        click(s(R.string.remove))
+        waitText(s(R.string.diy_remove_title, "Musica Blu"))
+        snapshot("diy-remove")
+        click(s(R.string.remove))
+        waitFor("removed") { services.all().isEmpty() }
+        assertEquals(emptyList<String>(), site.asked.toList())
+    }
+}
