@@ -2,6 +2,7 @@ package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpServer
 import com.xlollx.songport.data.Tokens
+import com.xlollx.songport.providers.Providers
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -103,6 +104,62 @@ class BrowserSignInApiTest {
         BrowserEngine.turn(env, false)
         assertEquals(env.text("browser_is_off"), call("POST", "/services/deezer_bridge/signin", "{}").second.let { it.text("error") ?: it.obj("error")?.text("message") })
         assertNull(EngineSessions.signIn(env, "deezer_bridge"))
+    }
+
+    private val client = java.net.http.HttpClient.newBuilder().followRedirects(java.net.http.HttpClient.Redirect.NEVER).build()
+    private fun page(at: String, method: String, path: String, body: String = "", cookie: String? = null) = client.send(java.net.http.HttpRequest.newBuilder(URI("$at/connectors/$path")).apply {
+        cookie?.let { header("Cookie", it) }
+        if (method == "POST") { header("Origin", at); header("Content-Type", "application/x-www-form-urlencoded") }
+    }.method(method, java.net.http.HttpRequest.BodyPublishers.ofString(body)).build(), java.net.http.HttpResponse.BodyHandlers.ofString())
+
+    @Test fun `a server without a password shows its browser to nobody`() {
+        val b = Pretend(shown = true).also { BrowserEngine.place = it }
+        // An account that is signed in: its profile is, too.
+        env.tokens.set("deezer_bridge", Tokens(accessToken = "arl=made-up", extra = mapOf(EngineSessions.BROWSER to "1")))
+        val open = Web(env, Runner(env), Auth(env), null, "test").start(0)
+        try {
+            val at = "http://127.0.0.1:${open.address.port}"
+            for (id in listOf("deezer_bridge", "apple_bridge")) {
+                page(at, "POST", "$id/browser-signin", "width=500&height=800")
+                Thread.sleep(300)
+                assertEquals("$id: nothing opens", 0, b.opened.size)
+            }
+            assertFalse("browser-signin" in page(at, "GET", "apple_bridge").body())
+            assertTrue("SONGPORT_PASSWORD" in page(at, "GET", "apple_bridge").body())
+            page(at, "POST", "amazon/amazon-accept", "understood=1")
+            assertNull("nor does anybody say yes for its owner", AmazonNotice.accepted(env))
+            // A window that is open all the same is not given away, nor its picture, nor its keys.
+            val s = EngineSessions.start(env, Providers.byId("apple_bridge") as CookieConnector, WindowStart(""))!!
+            until { s.step == EngineSessions.Step.OPEN }
+            val ticket = s.claim()
+            assertFalse("bw-box" in page(at, "GET", "apple_bridge/browser").body())
+            assertTrue("the page that had it still has", s.has(ticket))
+            for ((m, p) in listOf("GET" to "next?v=0", "POST" to "input", "POST" to "take")) assertEquals(p, 403, client.send(java.net.http.HttpRequest.newBuilder(URI("$at/connectors/apple_bridge/browser/$p"))
+                .header("X-Trackhop-Window", ticket).header("Origin", at).method(m, java.net.http.HttpRequest.BodyPublishers.noBody()).build(), java.net.http.HttpResponse.BodyHandlers.discarding()).statusCode())
+            s.finish(false)
+            until { !s.running }
+        } finally { open.stop(0) }
+    }
+
+    @Test fun `on Desktop only the owner's own window says yes to the notice and opens the browser`() {
+        val b = Pretend(shown = false, linux = true).also { BrowserEngine.place = it }
+        val desktop = Web(env, Runner(env), Auth(env), null, "test", Html.Edition.DESKTOP).start(0, loopbackOnly = true)
+        try {
+            val at = "http://127.0.0.1:${desktop.address.port}"
+            // Another user or program of the computer: these pages answer it too.
+            assertTrue(LocalOwner.NEEDED.take(40).replace(" ", "%20").replace("'", "%27") in page(at, "POST", "amazon/amazon-accept", "understood=1").headers().firstValue("Location").get().replace("+", "%20"))
+            assertNull(AmazonNotice.accepted(env))
+            page(at, "POST", "deezer_bridge/browser-signin")
+            Thread.sleep(300)
+            assertEquals(0, b.opened.size)
+            // Trackhop's window, or the browser it opened.
+            val cookie = client.send(java.net.http.HttpRequest.newBuilder(URI(LocalOwner.openUrl(at))).build(), java.net.http.HttpResponse.BodyHandlers.discarding()).headers().firstValue("Set-Cookie").get().substringBefore(';')
+            page(at, "POST", "amazon/amazon-accept", "understood=1", cookie)
+            assertEquals(java.time.LocalDate.now().toString(), AmazonNotice.accepted(env))
+            page(at, "POST", "deezer_bridge/browser-signin", "", cookie)
+            until { b.opened.size == 1 }
+            EngineSessions.signIn(env, "deezer_bridge")!!.let { s -> s.finish(false); until { !s.running } }
+        } finally { desktop.stop(0) }
     }
 
     @Test fun `profiles, the container's key and the answer to the notice stay here`() {

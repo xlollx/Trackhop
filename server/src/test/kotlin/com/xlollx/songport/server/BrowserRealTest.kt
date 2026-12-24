@@ -80,7 +80,12 @@ class BrowserRealTest {
         const gl=(()=>{try{return !!document.createElement('canvas').getContext('webgl')}catch(e){return false}})();
         return fetch('/story',{method:'POST',body:JSON.stringify({ua:navigator.userAgent,os:navigator.platform,webdriver:navigator.webdriver===true,languages:navigator.languages,zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
         brands:d?d.brands.map(b=>b.brand+' '+b.version).sort():[],platform:d?d.platform:'',mobile:d?d.mobile:false,w:innerWidth,h:innerHeight,ow:outerWidth,oh:outerHeight,sw:screen.width,sh:screen.height,dpr:devicePixelRatio,gl:gl,near:near,ours:Object.keys(window).filter(k=>/trackhop|AmzBridge/i.test(k))})})};"""
+    /** The page leaves a mark of who ran it, as a guard against programs does: in a cookie, which goes out with the next visit, and in its storage. */
+    private val mark = """{const m='ran_'+(navigator.webdriver?'driven':'plain')+(/Headless/.test(navigator.userAgent)?'_headless':'');document.cookie=m+'=1; path=/; max-age=86400';localStorage.setItem(m,'1')}
+        if(MARKS&&navigator.serviceWorker)navigator.serviceWorker.register('/sw.js').catch(()=>0);"""
+    private var worker = false
     private val inside = """<!doctype html><title>Player</title><script src="/assets/index-1a2b.js"></script><script>$tell
+        $mark
         (async()=>{const w=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(1);i.onerror=()=>r(0);i.src=n;setTimeout(()=>r(0),4000)});
         const near=[await w('http://127.0.0.1:PORT/near-loopback'),await w('http://localhost:PORT/near-localhost'),await w('http://trackhop.example/near-own')];
         localStorage.setItem('madeUpUser','{"token":"kept-by-the-page"}');
@@ -152,7 +157,9 @@ class BrowserRealTest {
                 }
                 // The player's page is anybody's; what Trackhop looks for in it is the script.
                 h.path == "/" && ours(h) -> body = inside
-                h.path == "/" && signedIn -> { ex.responseHeaders.add("Set-Cookie", "visit=${hits.size}; Path=/; Max-Age=86400"); if (renewals > 0) ex.responseHeaders.add("Set-Cookie", "media-user-token=0.renewed$renewals; Path=/; Max-Age=86400"); if (renewals > 0) ex.responseHeaders.add("Set-Cookie", "oauth_token=2-290000-7-Renewed${renewals++}; Path=/; Max-Age=86400"); body = inside.replace("PORT", "$port").replace("DEV", developerToken) }
+                h.path == "/" && signedIn -> { ex.responseHeaders.add("Set-Cookie", "visit=${hits.size}; Path=/; Max-Age=86400"); if (renewals > 0) ex.responseHeaders.add("Set-Cookie", "media-user-token=0.renewed$renewals; Path=/; Max-Age=86400"); if (renewals > 0) ex.responseHeaders.add("Set-Cookie", "oauth_token=2-290000-7-Renewed${renewals++}; Path=/; Max-Age=86400"); body = inside.replace("PORT", "$port").replace("DEV", developerToken).replace("MARKS", "$worker"); ex.responseHeaders.add("Cache-Control", "no-cache") }
+                // It keeps the page, and gives it back also with no connection.
+                h.path == "/sw.js" -> { type = "text/javascript"; body = "self.addEventListener('install',e=>e.waitUntil(caches.open('c').then(c=>c.add('/')).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(fetch(e.request).catch(()=>caches.match('/')))})" }
                 h.path == "/" -> body = login
                 h.path.startsWith("/assets/") -> { type = "text/javascript"; body = "const t=\"$developerToken\";" }
                 h.path == "/v1/me/storefront" -> {
@@ -418,6 +425,35 @@ class BrowserRealTest {
         p.disconnect(env)
     }
 
+    /** Every mark the page left, as the next visits brought it to the service. */
+    private fun marks(): Set<String> = synchronized(hits) { hits.toList() }.flatMap { Regex("ran_\\w+").findAll(it.headers["cookie"].orEmpty()).map { m -> m.value }.toList() }.toSet()
+
+    @Test fun `no page of the service ever runs in the browser that reads the closed profile`() {
+        worker = true
+        val env = env()
+        BrowserEngine.place = LocalBrowser(BrowserLauncher(chromium!!, tmp.newFolder("profiles"), extra = direct, environment = screen()))
+        val at = "http://127.0.0.1:$port"
+        // Read from the cookies (SoundCloud's way), then from the page's storage.
+        var kept = emptyMap<String, String>()
+        val site = WebSite(AppleWebServerProvider.SERVICE, "Made up", "$at/", "$at/", WebSite.Cookies(listOf("127.0.0.1"), listOf("never-there")), WebSite.Storage(at) { kept = it; it["madeUpUser"] })
+        val p = Taking(AppleWebServerProvider())
+        val s = EngineSessions.start(env, p, WindowStart(""), site)!!
+        until("the window") { hits.any { it.path == "/" } }
+        Rfb0(File(tmp.root, "screen")).use { r -> until("signed in") { r.tapAndType(700, 500, "someone"); Thread.sleep(700); hits.any { it.path == "/login" } } }
+        until("the page's story") { hits.any { it.path == "/story" } && hits.any { it.path == "/sw.js" } }
+        Thread.sleep(1_500)
+        s.finish(true)
+        until("read") { !s.running }
+        assertNull(s.message, s.message)
+        assertEquals("what the page left in its storage", setOf("ran_plain"), kept.keys.filter { it.startsWith("ran_") }.toSet())
+        // A renewal: read, an ordinary window, read again. The service hears of it at the visit.
+        val before = hits.size
+        env.tokens.set(p.id, com.xlollx.songport.data.Tokens(accessToken = "x", extra = mapOf(EngineSessions.BROWSER to "1")))
+        repeat(2) { EngineSessions.reopen(env, p.id, site, null) }
+        assertTrue(hits.drop(before).any { it.path == "/" })
+        assertEquals("the browser the service met", setOf("ran_plain"), marks())
+    }
+
     private class Taking(p: CookieConnector) : CookieConnector by p {
         @Volatile var got: String? = null
         @Volatile var by: BrowserIdentity? = null
@@ -489,7 +525,7 @@ class BrowserRealTest {
         }.method(method, HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofByteArray())
 
         assertEquals(303, send("POST", "/browser-signin", "language=it-IT&timeZone=Asia%2FTokyo&width=500&height=800&scale=2").statusCode())
-        val ticket = Regex("data-ticket=\"([0-9a-z]+)\"").find(String(send("GET", "/browser").body()))!!.groupValues[1]
+        val ticket = String(send("POST", "/browser/take").body())
         until("the service's page") { hits.any { it.path == "/" && it.host == "service.example" } }
         var size = 0
         until("a picture") { val f = send("GET", "/browser/next?v=0", ticket = ticket); if (f.statusCode() == 200) size = f.body().size; size > 5_000 }
@@ -532,6 +568,7 @@ class BrowserRealTest {
         val stories = hits.count { it.path == "/story" }
         EngineSessions.visit(env, p.id, WebSites.of(p.serviceId)!!, null, 20_000) { _, _, _ -> if (hits.count { it.path == "/story" } > stories) true else null }
         theSameUser()
+        assertEquals("nor another screen", listOf(told.s("dpr"), told.s("w"), told.s("sw"), told.s("sh")), story().let { s -> listOf(s.s("dpr"), s.s("w"), s.s("sw"), s.s("sh")) })
         oneStory(driven = true, afterwards = hits.filter { ours(it) && it.host.endsWith("music.apple.com") }, onScreen = true)
         assertNotNull(p.accountName(env))
         // The container's folder holds the profile and nothing that says whose it is.

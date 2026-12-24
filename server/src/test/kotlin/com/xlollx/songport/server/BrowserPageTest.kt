@@ -68,6 +68,7 @@ class BrowserPageTest {
         override val name = "browser container"
         override val shown = true
         override fun version() = "1"
+        override var sandboxed: Boolean? = true
         override fun window(profile: String, start: WindowStart): PlainWindow {
             starts += start
             val d = Display().also { displays += it }
@@ -118,7 +119,11 @@ class BrowserPageTest {
     )
     private fun text(r: HttpResponse<ByteArray>) = String(r.body())
     private val page = "/connectors/deezer_bridge"
-    private fun ticketIn(html: String) = Regex("data-ticket=\"([0-9a-z]{39,})\"").find(html)!!.groupValues[1]
+    /** The page of the window opened, and the window asked for, as its script does. */
+    private fun take(at: String = base): String {
+        assertTrue("the page itself gives nothing away", "bw-box" in text(send("GET", "$page/browser", at = at)))
+        return text(send("POST", "$page/browser/take", "", at = at)).also { assertTrue(it, Regex("[0-9a-z]{39,}").matches(it)) }
+    }
     private fun until(what: String, ok: () -> Boolean) { val end = System.currentTimeMillis() + 10_000; while (!ok()) { assertTrue(what, System.currentTimeMillis() < end); Thread.sleep(20) } }
     private fun input(ticket: String, events: String, at: String = base) = send("POST", "$page/browser/input", "events=" + URLEncoder.encode(events, Charsets.UTF_8), ticket, at).statusCode()
 
@@ -128,7 +133,7 @@ class BrowserPageTest {
         assertEquals(303, go.statusCode())
         assertTrue(go.headers().firstValue("Location").get().endsWith("$page/browser"))
         until("the window opens") { container.displays.isNotEmpty() }
-        return ticketIn(text(send("GET", "$page/browser", at = at)))
+        return take(at)
     }
 
     @Test fun `the connector's page offers the browser first and keeps pasting folded below`() {
@@ -175,7 +180,7 @@ class BrowserPageTest {
         assertEquals(403, input(ticket, """[{"t":"x"}]""", at = theirs))
         assertEquals(403, send("GET", "/connectors/spotify_bridge/browser/next?v=0", ticket = ticket).statusCode())
         // Opened again elsewhere: the first page loses it.
-        val second = ticketIn(text(send("GET", "$page/browser")))
+        val second = take()
         assertNotEquals(ticket, second)
         assertEquals(403, send("GET", "$page/browser/next?v=0", ticket = ticket).statusCode())
         assertEquals(403, input(ticket, """[{"t":"x"}]"""))
@@ -200,7 +205,7 @@ class BrowserPageTest {
         var before = 0
         val waiting = Thread { before = send("GET", "$page/browser/next?v=${v + 1000}", ticket = first).statusCode() }.apply { start() }
         Thread.sleep(500)
-        val second = Regex("data-ticket=\"([0-9a-z]+)\"").find(String(send("GET", "$page/browser").body()))!!.groupValues[1]
+        val second = take()
         val start = System.currentTimeMillis()
         until("the picture") { send("GET", "$page/browser/next?v=0", ticket = second).statusCode() == 200 }
         assertTrue("not after the first one's wait", System.currentTimeMillis() - start < 3_000)
@@ -218,6 +223,23 @@ class BrowserPageTest {
         assertTrue("already closing on the page that follows", state() != "open")
         until("over") { state() == "ended" }
         assertFalse("browser-state" in String(send("GET", page).body()))
+    }
+
+    @Test fun `where Chromium runs without its own protection the page says so before the window opens`() {
+        val line = Html.h(env.text("browser_no_sandbox"))
+        assertFalse(line in text(send("GET", page)))
+        container.sandboxed = false
+        val html = text(send("GET", page))
+        assertTrue(html.indexOf(line) in 1 until html.indexOf(Html.h(env.text("browser_signin_button")) + "</button>"))
+        assertTrue("docker#chromiums-own-sandbox" in html)
+    }
+
+    @Test fun `another site cannot take the window over from its user`() {
+        val ticket = open()
+        assertEquals(403, send("POST", "$page/browser/take", "", origin = "http://evil.example").statusCode())
+        // Only opening the page, which a link of another site can do, changes nothing.
+        send("GET", "$page/browser")
+        assertTrue(EngineSessions.signIn(env, "deezer_bridge")!!.has(ticket))
     }
 
     @Test fun `the browser comes first, and how to copy a session is folded under it, said once`() {

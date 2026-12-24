@@ -5209,4 +5209,17 @@
     <string name="note_removals_wait_custom">Vorerst nicht entfernt: %1$d. Du hast %2$s selbst hinzugefügt, deshalb fragt Trackhop, bevor es dafür etwas entfernt. Um sie zu entfernen, öffne die Vorschau und bestätige.</string>
     <string name="restore_missing_diy">Bei %1$s musst du dich noch einmal anmelden. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten darauf.</string>
     <string name="note_custom_left_out">Ausgelassen: %1$d. %2$s zählt diese Titel mit, hat aber nicht gesagt, welche es sind.</string>
+    <string name="nway_confirm_counts_more">%1$s zählt %2$d Titel und listet %3$d auf. Trackhop kann also nicht sehen, ob diese Playlist eigene Titel hat. Bestätige, wenn sie eine genaue Kopie der anderen werden darf.</string>
+    <string name="whats_new_25_timed_title">Syncs mit fester Uhrzeit starten von selbst</string>
+    <string name="whats_new_25_timed_body">Ein neuer Sync mit fester Uhrzeit wartet nicht mehr, bis du ihn einmal von Hand startest. Syncs, die noch nie liefen, starten nach dem Update zu ihrer nächsten Uhrzeit.</string>
+    <string name="whats_new_25_resume_title">Lange Kopien zu YouTube gehen von selbst weiter</string>
+    <string name="whats_new_25_resume_body">Wenn das Tageslimit von YouTube eine Kopie stoppt, macht Trackhop nach der Erneuerung weiter, jeden Tag, bis sie fertig ist. Die Karte des Syncs sagt, wann, und hat eine Taste, um das auszuschalten.</string>
+    <string name="whats_new_25_faster_title">Multi-Syncs brauchen weniger Zeit</string>
+    <string name="whats_new_25_faster_body">Bis zu drei Dienste werden gleichzeitig aktualisiert, so hält ein langsamer die anderen nicht mehr auf. Abbrechen auf der Karte stoppt jetzt den ganzen Multi-Sync, und Alle stoppen auch die wartenden Syncs.</string>
+    <string name="whats_new_25_shared_title">Neue Titel in geteilten Playlists früher</string>
+    <string name="whats_new_25_shared_body">Nutzt deine Gruppe einen Kanal oder einen Trackhop-Server, wird jede Stunde nach Titeln der anderen gesucht, nicht mehr alle sechs.</string>
+    <string name="whats_new_25_server_title">Mehr für deinen eigenen Server</string>
+    <string name="whats_new_25_server_body">Übersieht die Suche deines Servers einen vorhandenen Titel, sieht Trackhop die Titel dieses Künstlers durch. Die Suche von Hand zeigt sie zuerst und bringt mehr Ergebnisse. Für Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy und andere. Die Adresse des Servers geht auch ohne http://, und wenn https nicht antwortet, sagt Trackhop, was zu schreiben ist.</string>
+    <string name="whats_new_25_backup_title">Eine Wiederherstellung behält deine Listen</string>
+    <string name="whats_new_25_backup_body">Nutzt du Trackhop schon, werden Sperrliste, gefolgte Künstler und Veranstaltungsorte mit denen der Datei vereint. Die verschlüsselte Sicherung bringt auch die Schlüssel der Benachrichtigungskanäle mit, von und zu Desktop und Docker. Danach sagt Trackhop, was nicht von selbst zurückkommt, etwa automatische Backups und ihr Ordner, mit Tasten zum Neuwählen.</string>
 </resources>

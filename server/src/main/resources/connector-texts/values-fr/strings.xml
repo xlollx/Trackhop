@@ -52,4 +52,7 @@
     <string name="browser_needs_package">%1$s a besoin du navigateur de l\'ordinateur, et ce paquet de Trackhop ne peut pas l\'ouvrir. Installez Trackhop depuis trackhop.org.</string>
     <string name="browser_needs_container">%1$s fonctionne uniquement avec le navigateur Trackhop à côté de ce serveur.</string>
     <string name="browser_error_only">%1$s : la connexion n\'est pas terminée. Rouvrez la page et terminez-la là-bas.</string>
+    <string name="browser_needs_password">Définissez d\'abord SONGPORT_PASSWORD : ce serveur n\'a pas de mot de passe, donc toute personne qui y accède pourrait utiliser ce navigateur et les comptes qui y sont connectés.</string>
+    <string name="browser_no_sandbox">La protection propre à Chromium est désactivée ici, car les règles de ce conteneur ne l\'autorisent pas : le conteneur est la seule barrière autour de la page qui s\'ouvre.</string>
+    <string name="browser_no_sandbox_more">Comment l\'activer</string>
 </resources>

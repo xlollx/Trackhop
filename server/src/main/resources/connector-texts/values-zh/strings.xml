@@ -52,4 +52,7 @@
     <string name="browser_needs_package">%1$s 需要使用电脑的浏览器，而此 Trackhop 安装包无法打开它。请从 trackhop.org 安装 Trackhop。</string>
     <string name="browser_needs_container">%1$s 只能配合此服务器旁的 Trackhop 浏览器使用。</string>
     <string name="browser_error_only">%1$s：登录尚未完成。请重新打开页面并在那里完成。</string>
+    <string name="browser_needs_password">请先设置 SONGPORT_PASSWORD：此服务器没有密码，任何能访问它的人都可以使用这个浏览器以及其中已登录的账号。</string>
+    <string name="browser_no_sandbox">由于此容器的规则不允许，Chromium 自身的保护在这里是关闭的：打开的页面只有容器这一道屏障。</string>
+    <string name="browser_no_sandbox_more">如何开启</string>
 </resources>

@@ -39,8 +39,9 @@ LABEL org.opencontainers.image.title="Trackhop server with a browser" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 # Fonts for the twelve languages, Mesa for the pages that draw with WebGL, tini to clear away the
 # processes a closed browser leaves.
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        chromium chromium-sandbox tigervnc-standalone-server xkb-data x11-xkb-utils libgl1-mesa-dri libegl1 \
+# Not chromium-sandbox: a program with root's rights that the containers' rules keep from working anyway.
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+        chromium tigervnc-standalone-server xkb-data x11-xkb-utils libgl1-mesa-dri libegl1 \
         fonts-liberation fonts-dejavu-core fonts-noto-cjk fonts-noto-color-emoji ca-certificates curl tini tzdata \
     && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man
 RUN groupadd --system songport && useradd --system --gid songport --home-dir /data songport \

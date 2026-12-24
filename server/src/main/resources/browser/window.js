@@ -1,5 +1,5 @@
 (function(){
-var box=document.getElementById('bw-box'),c=document.getElementById('bw'),x=c.getContext('2d'),T=box.dataset.ticket,keys=document.getElementById('bw-keys'),
+var box=document.getElementById('bw-box'),c=document.getElementById('bw'),x=c.getContext('2d'),T='',keys=document.getElementById('bw-keys'),
 text=document.getElementById('bw-text'),note=document.getElementById('bw-note'),warn=document.getElementById('bw-warn'),v=0,q=[],busy=false,over=false,typed='';
 function H(){return{'X-Trackhop-Window':T}}
 function end(s){over=true;if(s===403){note.textContent=note.dataset.taken;c.style.opacity=.4}else location.replace('./')}
@@ -50,6 +50,9 @@ document.getElementById('bw-enter').onclick=enter;
 document.getElementById('bw-tab').onclick=function(){add({k:'Tab'});typed='';text.value='';text.focus()};
 document.getElementById('bw-back').onclick=function(){if(text.value){text.value=Array.from(text.value).slice(0,-1).join('');typed=text.value}add({k:'Backspace'})};
 document.getElementById('bw-show').onchange=function(e){text.type=e.target.checked?'text':'password'};
-function go(){warn.hidden=true;box.hidden=false;next()}
+function take(){fetch('browser/take',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},credentials:'same-origin'}).then(function(r){if(r.status===410)return end(410);if(!r.ok)throw 0;return r.text().then(function(t){T=t;next()})}).catch(function(){note.textContent=note.dataset.lost;setTimeout(take,1500)})}
+// Nothing of it is left for this page's own browser to offer to keep.
+window.addEventListener('pagehide',function(){text.value='';keys.value='';typed=''});
+function go(){warn.hidden=true;box.hidden=false;take()}
 if(window.isSecureContext)go();else{box.hidden=true;warn.hidden=false;document.getElementById('bw-go').onclick=go}
 })()

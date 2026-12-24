@@ -1,6 +1,7 @@
 {
   "URLBlocklist": ["file://*", "chrome://*", "chrome-untrusted://*", "chrome-extension://*", "view-source:*", "devtools://*", "ftp://*"],
   "NewTabPageLocation": "about:blank",
+  "FullscreenAllowed": false,
   "DownloadRestrictions": 3,
   "AllowFileSelectionDialogs": false,
   "PrintingEnabled": false,

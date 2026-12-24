@@ -75,7 +75,7 @@ internal object EngineSessions {
         if (made != null) Thread({
             val outcome = runCatching { run(env, p, place, s, start) }
             outcome.exceptionOrNull()?.let { env.log("browser", "${p.id}: sign-in in the browser: ${plain(it)}") } ?: env.log("auth", "${p.id} connected (signed in in the browser)")
-            s.message = outcome.exceptionOrNull()?.let { e -> if (e is BrowserException) env.text(if (!p.pastes && e.text in PASTE_INSTEAD) "browser_error_only" else e.text, site.name) else e.message ?: e.javaClass.simpleName }
+            s.message = outcome.exceptionOrNull()?.let { e -> if (e is BrowserException) env.text(if (!p.pastes && e.text in PASTE_INSTEAD) "browser_error_only" else e.text, site.name) else if (e is ProviderException) e.message.orEmpty() else env.text(if (p.pastes) "browser_error_start" else "browser_error_only", site.name) }
             s.step = if (outcome.isSuccess) Step.DONE else Step.FAILED
         }, "browser-sign-in").apply { isDaemon = true }.start()
         return s
@@ -85,7 +85,7 @@ internal object EngineSessions {
     private val PASTE_INSTEAD = setOf("browser_error_start", "browser_error_not_signed_in")
 
     /** For the log: what happened, never an address or a cookie. */
-    private fun plain(e: Throwable): String = when (e) { is BrowserException, is ProviderException -> e.message.orEmpty(); else -> e.javaClass.simpleName }
+    fun plain(e: Throwable): String = when (e) { is BrowserException, is ProviderException -> e.message.orEmpty(); else -> e.javaClass.simpleName }
 
     private fun run(env: Env, p: CookieConnector, place: BrowserPlace, s: SignIn, start: WindowStart) {
         val profile = BrowserEngine.profile(env.dataDir, p.id)
@@ -99,7 +99,7 @@ internal object EngineSessions {
                 val why = try { wait(w, s, place.shown, opened) } finally { s.step = Step.CHECKING; w.close() }
                 if (why != null) throw BrowserException(why, "the window was closed: $why")
                 // A window that left at once was never one: another copy of the browser on the same profile, or no screen.
-                val identity = first.identity(500)?.copy(zone = start.timeZone) ?: throw BrowserException("browser_error_start", "the window did not open")
+                val identity = first.identity(500)?.copy(zone = start.timeZone, look = start.look()) ?: throw BrowserException("browser_error_start", "the window did not open")
                 val found = read(place, profile, s.site) ?: visitFor(place, profile, s.site, identity) ?: throw BrowserException("browser_error_not_signed_in", "no signed-in session in the window's profile")
                 found to identity
             }
@@ -339,7 +339,7 @@ internal object SpotifyPlayerToken {
         val seen = Seen()
         runCatching {
             EngineSessions.visit(env, id, WebSites.SPOTIFY, cookies) { b, s, e -> watch(b, s, e, seen) }
-        }.onFailure { Log.add("browser", "$id: the player's page did not run (${it.message ?: it.javaClass.simpleName})") }
+        }.onFailure { Log.add("browser", "$id: the player's page did not run (${EngineSessions.plain(it)})") }
         return seen
     }
 }

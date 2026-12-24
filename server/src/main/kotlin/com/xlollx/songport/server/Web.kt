@@ -1136,7 +1136,7 @@ $removals"""
         }
         if (p is CookieConnector) {
             // With a browser to sign in with, how to copy a session is said where one is pasted, further down.
-            body.append(webNote(p, steps = !EngineSessions.offersSignIn(env, p))).append(amazonNotice(p))
+            body.append(webNote(p, steps = !offersBrowser(p))).append(amazonNotice(p))
             if (p is AmazonWebServerProvider && p.isConnected(env)) p.stopped(env)?.let { body.append("""<div class="card err">${h(it)}</div>""") }
         }
         // The app's note for File points to its own screens ("Save as file", Tools): here the list below says it.
@@ -1171,7 +1171,7 @@ $removals"""
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
             }
             AmazonNotice.asks(env, p) -> Unit
-            p is CookieConnector -> body.append(browserCard(p, r.ex.requestHeaders.getFirst("Accept-Language"))).append(if (p.pastes) cookieForm(p, folded = EngineSessions.offersSignIn(env, p)) else "")
+            p is CookieConnector -> body.append(browserCard(p, r.ex.requestHeaders.getFirst("Accept-Language"))).append(if (p.pastes) cookieForm(p, folded = offersBrowser(p)) else "")
             p is CredentialsProvider -> {
                 val f = p.loginForm
                 // A sign-in that failed, or one that ended: the form as it was, without the secrets.

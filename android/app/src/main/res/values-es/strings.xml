@@ -5218,4 +5218,17 @@
     <string name="note_removals_wait_custom">No quitadas por ahora: %1$d. Has añadido %2$s por tu cuenta, así que Trackhop pregunta antes de quitar algo por él. Para quitarlas, abre la vista previa y confirma.</string>
     <string name="restore_missing_diy">%1$s necesita que inicies sesión otra vez. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios lo esperan.</string>
     <string name="note_custom_left_out">Dejadas fuera: %1$d. %2$s cuenta estas canciones, pero no ha dicho cuáles son.</string>
+    <string name="nway_confirm_counts_more">%1$s cuenta %2$d canciones y muestra %3$d, así que Trackhop no puede ver si esta playlist tiene canciones propias. Confirma si puede convertirse en una copia exacta de las demás.</string>
+    <string name="whats_new_25_timed_title">Las sincronizaciones con hora fija empiezan solas</string>
+    <string name="whats_new_25_timed_body">Una sincronización nueva con hora fija ya no espera a que la ejecutes una vez a mano. Las que nunca se ejecutaron empiezan a su próxima hora tras la actualización.</string>
+    <string name="whats_new_25_resume_title">Las copias largas a YouTube continúan solas</string>
+    <string name="whats_new_25_resume_body">Cuando el límite diario de YouTube detiene una copia, Trackhop continúa cuando el límite se renueva, cada día, hasta terminarla. La tarjeta dice cuándo y tiene un botón para desactivarlo.</string>
+    <string name="whats_new_25_faster_title">Sincronizaciones múltiples en menos tiempo</string>
+    <string name="whats_new_25_faster_body">Hasta tres servicios se actualizan a la vez, así que uno lento ya no hace esperar a los demás. Detener en la tarjeta detiene ahora toda la sincronización múltiple, y Detener todas también las que esperan.</string>
+    <string name="whats_new_25_shared_title">Canciones nuevas antes en las playlists compartidas</string>
+    <string name="whats_new_25_shared_body">Si tu grupo usa un canal o un servidor Trackhop, las canciones que envían los demás se buscan cada hora, ya no cada seis.</string>
+    <string name="whats_new_25_server_title">Más para tu propio servidor</string>
+    <string name="whats_new_25_server_body">Cuando la búsqueda de tu servidor se salta una canción que sí tiene, Trackhop mira entre las canciones de ese artista. Una búsqueda a mano las pone primero y muestra más resultados. En Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy y otros. Puedes escribir la dirección del servidor sin http://, y si https no responde, Trackhop te dice qué escribir.</string>
+    <string name="whats_new_25_backup_title">Restaurar una copia conserva tus listas</string>
+    <string name="whats_new_25_backup_body">En un Trackhop ya en uso, la lista de bloqueo y los artistas y salas que sigues se unen a los del archivo, no se sustituyen. La copia cifrada lleva también las claves de los canales de notificación, desde y hacia Desktop y Docker. Al restaurar, Trackhop dice qué no vuelve solo, como las copias automáticas y su carpeta, con botones para elegirlas de nuevo.</string>
 </resources>
