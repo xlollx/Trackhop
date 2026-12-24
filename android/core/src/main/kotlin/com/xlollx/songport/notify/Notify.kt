@@ -310,6 +310,7 @@ object Notify {
     /**
      * The configuration file ([ConfigBackup]'s text) with this person's channels in it, without their
      * secrets, under "notifications": the app, which does not know that key, reads the file as before.
+     * For a short one: [com.xlollx.songport.data.ConfigBackup.write] puts them in as it writes.
      */
     fun intoBackup(env: Env, text: String): String {
         val list = forBackup(env) ?: return text

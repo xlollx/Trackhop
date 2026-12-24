@@ -482,6 +482,5 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: EncryptedBack
 
 /** The set-up as a .trackhop file at [uri] (with the notification channels, never their secrets); false when it could not be written. Off the main thread. */
 internal fun saveConfigBackup(ctx: android.content.Context, uri: android.net.Uri, history: Boolean = false): Boolean = runCatching {
-    val text = com.xlollx.songport.notify.Notify.intoBackup(ctx.env, ConfigBackup.export(ctx.env, "Trackhop ${BuildConfig.VERSION_NAME} (Android)", history, deviceName = android.os.Build.MODEL.orEmpty(), language = AppLocale.current(ctx)))
-    com.xlollx.songport.data.DocumentWrite.text(ctx, uri, text)
+    com.xlollx.songport.data.DocumentWrite.to(ctx, uri) { ConfigBackup.write(ctx.env, it, "Trackhop ${BuildConfig.VERSION_NAME} (Android)", history, deviceName = android.os.Build.MODEL.orEmpty(), language = AppLocale.current(ctx)) }
 }.isSuccess

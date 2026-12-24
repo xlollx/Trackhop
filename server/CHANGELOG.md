@@ -7,7 +7,7 @@ the Docker image carried the app's version.
 
 ## 2.6.0
 
-- **Large set-ups in an encrypted backup** no longer need many times their size in memory: the file is written and read a piece at a time, so File playlists that made the backup or the restore stop now go through. The file is the same as before: 2.4.6 and 2.5.0 open what 2.6.0 writes, and the reverse.
+- **Large set-ups** no longer need many times their size in memory, in an encrypted backup above all: the file is written and read a piece at a time, so File playlists that made the backup or the restore stop now go through. Files up to 64 MB can be brought back on Desktop, and about 128 MB in Docker with 4 GB of memory: twice as much as before. The file is the same as before: 2.4.6 and 2.5.0 open what 2.6.0 writes, and the reverse.
 - **A backup keeps more of what you would have to do again**: the songs ticked *Got it* in Missing on my server, the playlists you removed Trackhop's sentence from the description of, the total of songs added so far, the look of these pages and the country of the concerts.
 - **The webhook is in the encrypted backup**, with its secret and its events, and so is the API token when you tick it (off unless you do; `apiToken` in the API, `--api-token` for the command): scripts that use it go on where you restore the file. The token cannot be read in the file, and what a server already has stays unless you choose to replace it. After a plain file, Trackhop says that a webhook or a token was set there.
 - `trackhop config` takes `--history`, as the page and the API do. In the app, the run history can go in the file too.

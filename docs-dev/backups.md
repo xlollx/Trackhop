@@ -10,8 +10,8 @@
 Before a release, for who goes back a version:
 
 1. Here: `./gradlew :core:test --tests '*KeptDataTest'`. It writes the fullest files there are in
-   `android/core/build/backup-now` (`setup.trackhop`, `setup-encrypted.trackhop`, `setup-encrypted-whole.trackhop`,
-   `store.json`).
+   `android/core/build/backup-now` (`setup.trackhop`, `setup-encrypted.trackhop`, the same two as the app and the
+   server write them, `setup-whole.trackhop` and `setup-encrypted-whole.trackhop`, and `store.json`).
 2. In a worktree at the older tag, a test that reads them with that version's own `ConfigBackup.read`/`import`,
    `EncryptedBackup.unwrap`/`restore` and `FileStore`, and looks at the syncs, matches, lists, File playlists and
    sign-ins that came in.

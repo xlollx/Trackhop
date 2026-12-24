@@ -192,17 +192,23 @@ object ConfigBackup {
     fun export(env: Env, writtenBy: String, history: Boolean = false, now: Long = System.currentTimeMillis(), deviceName: String = "", language: String = ""): String =
         json.encodeToString(Snapshot.serializer(), snapshot(env, writtenBy, history, now, deviceName, language))
 
-    /** The set-up to [out], a piece at a time, with [beside] it what this file does not know of (the channels, the secrets). */
+    /** The set-up as a plain file, with the notification channels (never their secrets), to [out]: as [export], but a piece at a time. */
+    fun write(env: Env, out: OutputStream, writtenBy: String, history: Boolean = false, deviceName: String = "", language: String = "") =
+        write(env, out, writtenBy, history, deviceName, language, listOfNotNull(Notify.forBackup(env)?.let { "notifications" to it }).toMap(), json)
+
+    /** The set-up to [to], with [beside] it what this file does not know of (the channels, the secrets). Each File playlist is read when its turn comes. */
     @OptIn(ExperimentalSerializationApi::class)
-    internal fun write(env: Env, out: OutputStream, writtenBy: String, history: Boolean, now: Long = System.currentTimeMillis(), deviceName: String = "", language: String = "", beside: Map<String, JsonElement> = emptyMap()) {
-        out.write("{".toByteArray())
-        beside.forEach { (k, v) -> out.write("${JsonPrimitive(k)}:$v,".toByteArray()) }
-        // The rest of the same object: its own opening brace is the one above.
-        compact.encodeToStream(Snapshot.serializer(), snapshot(env, writtenBy, history, now, deviceName, language), object : FilterOutputStream(out) {
-            private var first = true
-            override fun write(b: Int) { if (first) first = false else out.write(b) }
-            override fun write(b: ByteArray, off: Int, len: Int) { if (len == 0) return; if (first) { first = false; out.write(b, off + 1, len - 1) } else out.write(b, off, len) }
+    internal fun write(env: Env, to: OutputStream, writtenBy: String, history: Boolean, deviceName: String, language: String, beside: Map<String, JsonElement>, json: Json = compact) {
+        val out = to.buffered(64 * 1024)
+        json.encodeToStream(Snapshot.serializer(), snapshot(env, writtenBy, history, System.currentTimeMillis(), deviceName, language), object : FilterOutputStream(out) {
+            // The last byte is kept back: it closes the object, and what is beside goes before it.
+            private var held = -1
+            override fun write(b: Int) { if (held >= 0) out.write(held); held = b and 0xff }
+            override fun write(b: ByteArray, off: Int, len: Int) { if (len == 0) return; if (held >= 0) out.write(held); out.write(b, off, len - 1); held = b[off + len - 1].toInt() and 0xff }
         })
+        beside.forEach { (k, v) -> out.write(",${JsonPrimitive(k)}:$v".toByteArray()) }
+        out.write('}'.code)
+        out.flush()
     }
 
     private val compact = Json(json) { prettyPrint = false }

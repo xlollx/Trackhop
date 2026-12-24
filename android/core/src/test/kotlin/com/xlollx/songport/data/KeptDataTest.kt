@@ -39,6 +39,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -260,6 +261,8 @@ class KeptDataTest {
         // And as the app and the server write it, a piece at a time.
         val whole = File(dir, "setup-encrypted-whole.trackhop")
         whole.outputStream().use { EncryptedBackup.write(from, it, "Trackhop test", secrets, password.toCharArray(), history = true, deviceName = "Test", language = "it") }
+        val open = File(dir, "setup-whole.trackhop")
+        open.outputStream().use { ConfigBackup.write(from, it, "Trackhop test", history = true, deviceName = "Test", language = "it") }
         File(from.dataDir, "store.json").copyTo(File(dir, "store.json"), overwrite = true)
 
         val opened = EncryptedBackup.unwrap(sealed, password.toCharArray())
@@ -268,6 +271,10 @@ class KeptDataTest {
             assertEquals(written.copy(writtenAt = c.snapshot.writtenAt, plugins = null, pluginsUsed = null, language = "it"), c.snapshot)
             assertEquals(secrets, c.secrets)
             assertEquals(listOf("t1"), c.channels.map { it.id })
+            val p = EncryptedBackup.read(open, dir) as EncryptedBackup.Plain
+            assertEquals(c.snapshot.copy(writtenAt = p.snapshot.writtenAt), p.snapshot)
+            assertEquals(listOf("t1"), p.channels.map { it.id })
+            assertFalse("no secret in it", listOf("OF-THE-TEST", "token-of-the-test").any { it in open.readText() })
         }
         for (text in listOf(plain, opened.plain)) {
             assertEquals(written, ConfigBackup.read(text))

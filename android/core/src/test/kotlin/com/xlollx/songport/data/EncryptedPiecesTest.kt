@@ -159,15 +159,15 @@ class EncryptedPiecesTest {
 
     /** Each File playlist is read when its turn comes: one deleted after the backup began is left out, and the backup goes on. */
     @Test fun aPlaylistDeletedMeanwhileDoesNotStopIt() {
-        val env = phone()
-        val gone = File(com.xlollx.songport.providers.LocalFilesProvider.dir(env), "Big.csv")
+        val env = ContractEnv()
+        val dir = com.xlollx.songport.providers.LocalFilesProvider.dir(env)
+        val text = "Title,Artist\n" + "A song,Somebody\n".repeat(20_000)
+        for (name in listOf("One", "Two", "Three")) File(dir, "$name.csv").writeText(text)
+        // The first piece goes out half way through the first playlist.
         val out = object : ByteArrayOutputStream() {
-            // The first piece is before the list of the files is made.
-            private var pieces = 0
-            override fun write(b: ByteArray, off: Int, len: Int) { super.write(b, off, len); if (++pieces == 2) gone.delete() }
+            override fun write(b: ByteArray, off: Int, len: Int) { super.write(b, off, len); dir.listFiles()!!.forEach { it.delete() } }
         }
-        ConfigBackup.write(env, out, "Trackhop test (Android)", history = false)
-        assertFalse(gone.exists())
-        assertEquals(setOf("Città"), ConfigBackup.read(out.toString("UTF-8")).files.keys)
+        ConfigBackup.write(env, out, "Trackhop test (Android)")
+        assertEquals(listOf(text), ConfigBackup.read(out.toString("UTF-8")).files.values.toList())
     }
 }

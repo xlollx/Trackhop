@@ -607,7 +607,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
         rest == listOf("metrics") && method == "GET" -> send(ex, 200, Api.metrics(env, running.keys), "text/plain; version=0.0.4")
         rest == listOf("config") && method == "GET" -> {
             ex.responseHeaders.add("Content-Disposition", "attachment; filename=\"${com.xlollx.songport.data.ConfigBackup.fileName()}\"")
-            send(ex, 200, Notify.intoBackup(env, com.xlollx.songport.data.ConfigBackup.export(env, "$productName $version (API)", history = query["history"] == "true")), "application/json")
+            sendFile(ex, SetUpFile.plain(env, "$productName $version (API)", history = query["history"] == "true"), "application/json; charset=utf-8")
         }
         rest == listOf("backup") && method == "GET" -> json(200, buildJsonObject {
             put("running", Tasks.running(Backups.TITLE))

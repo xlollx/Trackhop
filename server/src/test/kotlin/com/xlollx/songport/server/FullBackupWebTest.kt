@@ -272,8 +272,8 @@ class FullBackupWebTest {
     }
 
     @Test fun theLargestSetUpFollowsTheMemory() {
-        assertEquals("never less than before", 20_000_000, SetUpFile.limit(64L shl 20))
-        assertEquals(32 shl 20, SetUpFile.limit(512L shl 20))
+        assertEquals("never less than before", 24_000_000, SetUpFile.limit(64L shl 20))
+        assertEquals(64 shl 20, SetUpFile.limit(512L shl 20))
         assertEquals(256_000_000, SetUpFile.limit(64L shl 30))
     }
 

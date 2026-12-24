@@ -250,7 +250,7 @@ object EncryptedBackup {
     fun write(env: Env, out: OutputStream, writtenBy: String, secrets: Secrets, password: CharArray, history: Boolean = false, deviceName: String = "", language: String = "") =
         seal(out, password) { plain ->
             val beside = listOfNotNull(Notify.forBackup(env)?.let { "notifications" to it }, "secrets" to json.encodeToJsonElement(Secrets.serializer(), secrets))
-            ConfigBackup.write(env, plain, writtenBy, history, deviceName = deviceName, language = language, beside = beside.toMap())
+            ConfigBackup.write(env, plain, writtenBy, history, deviceName, language, beside.toMap())
         }
 
     /** [plain] (a plain backup's text, channels and all) with [secrets], sealed with [password]; for a short one. */

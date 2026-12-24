@@ -10,11 +10,12 @@ import java.io.File
 internal object SetUpFile {
     /**
      * The largest one read: it holds every File playlist with its dated copies, so it can pass the 20 MB
-     * of the other forms by far, and what this server wrote it must take back. A sixteenth of the [memory]
-     * Trackhop may use: opening an encrypted one takes some twelve times its size (measured), and in
-     * Docker a server out of memory stops.
+     * of the other forms by far, and what this server wrote it must take back. An eighth of the [memory]
+     * Trackhop may use: bringing one in takes up to twice its size, or four times when it is all one
+     * playlist (measured), and in Docker a server out of memory stops. Never less than the 20 MB read
+     * before 2.5.0 and what the file has gained since.
      */
-    fun limit(memory: Long = Runtime.getRuntime().maxMemory()): Int = (memory / 16).coerceIn(20_000_000L, 256_000_000L).toInt()
+    fun limit(memory: Long = Runtime.getRuntime().maxMemory()): Int = (memory / 8).coerceIn(24_000_000L, 256_000_000L).toInt()
 
     fun tooLarge(limit: Int = limit()) = "This file is too large for the memory Trackhop has here, which reads files up to ${limit / 1_000_000} MB. " +
         "Give Trackhop more memory, or make the file smaller: the File playlists weigh the most, so where it was saved delete the copies you do not need and save it again."
@@ -23,6 +24,13 @@ internal object SetUpFile {
     fun dir(env: ServerEnv): File = LibraryUploads.dir(env).also { LibraryUploads.budget(it) }
 
     fun temporary(env: ServerEnv): File = File.createTempFile("set-up-", ".part", dir(env))
+
+    /** The plain set-up of this server, whole on disk before any of it is sent (the caller deletes it). */
+    fun plain(env: ServerEnv, writtenBy: String, history: Boolean): File {
+        val file = temporary(env)
+        try { file.outputStream().use { ConfigBackup.write(env, it, writtenBy, history) } } catch (e: Throwable) { file.delete(); throw e }
+        return file
+    }
 
     /** The set-up [input] brings, through the disk; null when it is larger than [limit]. Throws as [EncryptedBackup.read] does. */
     fun read(env: ServerEnv, input: java.io.InputStream, limit: Int = limit()): EncryptedBackup.Read? {
@@ -73,8 +81,7 @@ internal fun Web.setUpUpload(ex: com.sun.net.httpserver.HttpExchange, type: Stri
  */
 internal fun Web.configPage(r: Web.Req) {
     if (r.method == "GET" && r.query["download"] != null) {
-        val text = Notify.intoBackup(env, ConfigBackup.export(env, "$productName $version", history = r.query["history"] == "on"))
-        return attachment(r, ConfigBackup.fileName(), text, "application/json")
+        return attachment(r, ConfigBackup.fileName(), SetUpFile.plain(env, "$productName $version", history = r.query["history"] == "on"), "application/json")
     }
     if (r.method == "POST") {
         when (r.form["action"]) {
