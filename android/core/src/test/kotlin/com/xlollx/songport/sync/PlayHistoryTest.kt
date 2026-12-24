@@ -2,6 +2,7 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.contract.ContractEnv
 import com.xlollx.songport.data.ConfigBackup
+import com.xlollx.songport.data.EncryptedBackup
 import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
@@ -406,6 +407,23 @@ class PlayHistoryTest {
         assertEquals(PlayHistory.copies(env, home).first(), PlayHistory.copies(there, home).first())
         // None kept: the file has not even the key.
         assertFalse("playCounts" in ConfigBackup.export(ContractEnv(), "Trackhop test"))
+    }
+
+    /** The two files a person really makes, written and read a piece at a time: the plain one and the encrypted one. */
+    @Test fun theFilesOfASetUpCarryTheCopies() {
+        for (d in listOf("2027-01-01", "2028-01-03", "2028-03-01")) look(d)
+        val dir = File(env.dataDir, "files").apply { mkdirs() }
+        val password = "ten letters or more"
+        val plain = File(dir, "plain").apply { outputStream().use { ConfigBackup.write(env, it, "Trackhop test") } }
+        val sealed = File(dir, "sealed").apply { outputStream().use { EncryptedBackup.write(env, it, "Trackhop test", EncryptedBackup.collect(env), password.toCharArray()) } }
+        val fromPlain = (EncryptedBackup.read(plain, dir) as EncryptedBackup.Plain).snapshot
+        val fromSealed = (EncryptedBackup.read(sealed, dir) as EncryptedBackup.Locked).use { it.contents(password.toCharArray()) }.snapshot
+        for (set in listOf(fromPlain, fromSealed)) {
+            val there = ContractEnv()
+            signIn(home, on = there)
+            ConfigBackup.import(there, set)
+            assertEquals(PlayHistory.copies(env, home), PlayHistory.copies(there, home))
+        }
     }
 
     @Test fun aBackupNeverCarriesMoreThanItsLimit() {

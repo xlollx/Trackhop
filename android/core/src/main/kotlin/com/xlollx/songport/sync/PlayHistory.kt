@@ -43,7 +43,7 @@ object PlayHistory {
     /** The months whose first copy is kept; the first of each year stays for good. */
     const val MONTHS = 26
 
-    /** The copies in a backup, all together, as they are written there (a server reads 20 MB of a file). */
+    /** The copies in a backup, all together, as they are written there (a server takes back a file of 24 MB at least: this is a small part of it). */
     const val MAX_BACKUP = 2_000_000
 
     /** What a copy may weigh once opened: over three times one of [MAX_SONGS] songs. */
