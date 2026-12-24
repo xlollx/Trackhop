@@ -23,6 +23,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class KeptMergeFlowTest : FlowTest() {
+    // The lists are read off the main thread.
+    override val drawnAsInTheApp = true
     override val connectedAtStart = listOf("ytm")
     private val env get() = AndroidEnv.of(app)
 
