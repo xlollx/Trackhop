@@ -318,8 +318,11 @@ open class AppleMusicProvider(override val slot: String = "") : MusicProvider {
         )
     }
 
+    /** The library song an entry is ([libraryTrack]): Apple may give it another song of the catalogue, a person puts in another library song. */
+    override fun entryProof(playlistId: String) = if (MusicProvider.isLibrary(playlistId)) MusicProvider.EntryProof.NONE else MusicProvider.EntryProof.ENTRY_ID
     /** Only the library says what it can play; a catalogue playlist is read as the catalogue lists it. */
     override val detectsUnplayable: Boolean get() = true
+    override fun listsUnplayable(playlistId: String): Boolean = playlistId != MusicProvider.LIKED_ID
 
     private fun catalogAlbum(d: JsonElement?): Track? {
         val id = d["id"].str ?: return null

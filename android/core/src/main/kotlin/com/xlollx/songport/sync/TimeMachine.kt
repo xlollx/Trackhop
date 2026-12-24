@@ -108,7 +108,7 @@ object TimeMachine {
             else -> env.text("time_machine_short", provider.label(env), read.tracks.size, read.shortOf)
         }
         // Known from here on: what goes back can come forward again.
-        if (whole) PlaylistHistory.record(env, provider, playlistId, name, now)
+        if (whole) PlaylistHistory.record(env, provider, playlistId, name, now, own = read.entry?.ownedByMe)
         val d = if (problem == null) SongSet.difference(then, now) else SongSet.Difference(emptyList(), emptyList())
         // One of somebody else's that the user follows is not the user's to change.
         val writable = problem == null && !read.gone && provider.canWrite &&
@@ -179,7 +179,7 @@ object TimeMachine {
         // Newest on top in a library section: added from the last, as a sync adds them.
         val (added, refused) = LibraryTools.addInOrder(env, provider, plan.playlistId, (if (library) songs.asReversed() else songs).map { provider.rehydrate(it) }, onProgress, plan.now)
         val failed = ArrayList(refused + lost)
-        forgetRemovals(env, provider, plan, songs)
+        forgetRemovals(env, provider.id, plan.playlistId, songs.mapTo(HashSet()) { it.id })
         var removed = 0
         // Only once most of what was missing is back: a playlist is never left with less than it had and little of what it was to get.
         val enough = failed.size * 2 <= plan.missing.size
@@ -227,9 +227,8 @@ object TimeMachine {
     }
 
     /** The songs a sync took out and the person put back are not songs "the service would not let go" (see SyncEngine.restoreRemoved). */
-    private fun forgetRemovals(env: Env, provider: MusicProvider, plan: Plan, songs: List<Track>) {
-        val back = songs.mapTo(HashSet()) { it.id }
-        env.store.data.syncs.filter { it.target.provider == provider.id && it.target.playlistId == plan.playlistId }.forEach { j ->
+    internal fun forgetRemovals(env: Env, provider: String, playlistId: String, back: Set<String>) {
+        env.store.data.syncs.filter { it.target.provider == provider && it.target.playlistId == playlistId }.forEach { j ->
             env.store.lastWrites(j.id)?.let { w -> if (w.removed.any { it in back }) env.store.putLastWrites(j.id, w.copy(removed = w.removed - back)) }
         }
     }

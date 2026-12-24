@@ -105,10 +105,13 @@ object PlaylistHistory {
         java.security.MessageDigest.getInstance("SHA-256").digest("$provider|$playlistId".toByteArray()).take(12).joinToString("") { "%02x".format(it) }
     private fun headFile(env: Env, key: String) = File(dir(env), "$key.json")
     private fun bodyFile(env: Env, key: String) = File(dir(env), "$key.json.gz")
+    /** What [SongSwaps] keeps beside them, in a file of its own: a version of Trackhop that does not know it reads the others as they are. */
+    private fun marksFile(env: Env, key: String) = File(dir(env), "$key.marks")
     private fun lock(env: Env): Any = locks.computeIfAbsent(env.dataDir.path) { Any() }
 
     /** The user's own files in a Spotify playlist: no catalogue has them and no service takes them back. */
     fun ownFile(trackId: String): Boolean = trackId.startsWith("spotify:local:")
+    private fun listed(t: Track): Boolean = t.id.isNotBlank() && !ownFile(t.id)
 
     fun days(env: Env): Int = env.store.data.settings.historyDays.coerceAtLeast(0)
 
@@ -134,21 +137,23 @@ object PlaylistHistory {
     /**
      * [tracks] is what [provider] listed for [playlistId] now, whole. Only handed over here, and written
      * down beside the sync, in the order the listings came. Never fails: a history that cannot be
-     * written is a line in the log, and the sync goes on.
+     * written is a line in the log, and the sync goes on. [own]: the playlist is the person's own, null
+     * where who reads it cannot say; what the service changed in it by itself is noted then ([SongSwaps]).
      */
-    fun record(env: Env, provider: MusicProvider, playlistId: String, name: String, tracks: List<Track>, now: Long = System.currentTimeMillis()) {
+    fun record(env: Env, provider: MusicProvider, playlistId: String, name: String, tracks: List<Track>, now: Long = System.currentTimeMillis(), own: Boolean? = null) {
         if (days(env) == 0 || !followed(provider, playlistId)) return
         fun failed(e: Exception) = env.log("history", "$name: not kept: ${e.message?.take(120) ?: e.javaClass.simpleName}")
         try {
             val songs = tracks.toList()
             val service = provider.label(env)
             val account = if (MusicProvider.isLibrary(playlistId)) runCatching { provider.accountName(env) }.getOrNull().orEmpty() else ""
+            val reading = SongSwaps.reading(env, provider, playlistId, name, songs.filter(::listed), own, now)
             if (!places.tryAcquire(5, TimeUnit.SECONDS)) return failed(IllegalStateException("too many to write"))
             waiting.incrementAndGet()
             try {
                 writer.execute {
                     try {
-                        synchronized(lock(env)) { if (days(env) > 0) write(env, provider.id, service, account, playlistId, name, songs, now) }
+                        synchronized(lock(env)) { if (days(env) > 0) write(env, provider.id, service, account, playlistId, name, songs, now, reading) }
                     } catch (e: Exception) {
                         failed(e)
                     } finally {
@@ -170,14 +175,24 @@ object PlaylistHistory {
         runCatching { writer.submit {}.get(30, TimeUnit.SECONDS) }
     }
 
-    private fun write(env: Env, provider: String, service: String, account: String, playlistId: String, name: String, tracks: List<Track>, now: Long) {
+    private fun write(env: Env, provider: String, service: String, account: String, playlistId: String, name: String, tracks: List<Track>, now: Long, reading: SongSwaps.Reading?) {
         val key = key(provider, playlistId)
         val head = readHead(headFile(env, key))
-        val songs = tracks.filter { it.id.isNotBlank() && !ownFile(it.id) }.map(::kept)
+        val songs = tracks.filter(::listed).map(::kept)
         val sum = sum(songs)
+        /** What the service changed by itself since the newest version: looked for while that one is still the newest. A look that fails costs the history nothing. */
+        fun swaps(newest: () -> List<Track>) {
+            if (reading == null) return
+            try {
+                SongSwaps.look(env, reading, marksFile(env, key), head?.sum?.takeIf { head.versions.isNotEmpty() }, head?.newest?.at ?: 0, sum, newest)
+            } catch (e: Exception) {
+                env.log("history", "changes by the service not looked for: ${e.message?.take(120) ?: e.javaClass.simpleName}")
+            }
+        }
         val shown = name.ifBlank { head?.name ?: playlistId }
         if (head != null && head.versions.isNotEmpty()) {
             if (head.sum == sum) {
+                swaps { readBody(bodyFile(env, key))?.let(::decode)?.lastOrNull()?.second.orEmpty() }
                 if (head.name != shown || head.emptySince != 0L) save(env, key, head.copy(name = shown, emptySince = 0))
                 return
             }
@@ -187,13 +202,14 @@ object PlaylistHistory {
             }
         }
         val old = readBody(bodyFile(env, key))?.let(::decode).orEmpty()
+        swaps { old.lastOrNull()?.second.orEmpty() }
         // Two readings in one instant, or a clock set back: the order of the versions is that of the reading.
         val at = maxOf(now, (old.lastOrNull()?.first ?: 0) + 1)
         val all = old + (at to songs)
         val young = thin(all, now, days(env))
         val versions = young.takeLast(MAX_VERSIONS)
         val text = gzip(json.encodeToString(Body.serializer(), encode(versions)))
-        if (old.isEmpty() && !fits(env, text.size.toLong())) return noRoom(env, key, shown)
+        if (old.isEmpty() && !fits(env, text.size.toLong())) { marksFile(env, key).delete(); return noRoom(env, key, shown) }
         AtomicFiles.write(bodyFile(env, key), text)
         val known = head?.versions.orEmpty() + Version(at, songs.size, account = account)
         save(env, key, Head(provider, playlistId, shown, service, describe(versions, known, all.map { it.first }), sum, cut = head?.cut == true || versions.size < young.size))
@@ -272,6 +288,17 @@ object PlaylistHistory {
         if (next.isEmpty()) refusedFile(env).delete() else AtomicFiles.write(refusedFile(env), json.encodeToString(Refused.serializer(), Refused(next)))
         if (name != null && was.names.isEmpty()) env.log("history", "no more room: $name and other playlists are not followed")
     }
+
+    /** Of the songs [ids] of a playlist, what the versions kept say they were, the newest that says it: a deleted video has lost its name on the service. */
+    internal fun songs(env: Env, provider: String, playlistId: String, ids: Set<String>): Map<String, Track> {
+        settle()
+        val out = HashMap<String, Track>()
+        synchronized(lock(env)) { readBody(bodyFile(env, key(provider, playlistId)))?.let(::decode).orEmpty() }.asReversed().forEach { (_, songs) ->
+            songs.forEach { t -> if (t.id in ids && t.artists.isNotEmpty() && t.title !in NAMELESS) out.putIfAbsent(t.id, t) }
+        }
+        return out
+    }
+    private val NAMELESS = setOf("Deleted video", "Private video")
 
     private fun bodies(env: Env): List<File> = dir(env).listFiles { f -> f.name.endsWith(".json.gz") && !f.name.startsWith(".") }.orEmpty().toList()
     private fun keyOf(f: File) = f.name.removeSuffix(".json.gz")
@@ -401,6 +428,7 @@ object PlaylistHistory {
 
     private fun delete(env: Env, key: String): Boolean {
         val had = bodyFile(env, key).delete()
+        marksFile(env, key).delete()
         return headFile(env, key).delete() || had
     }
 

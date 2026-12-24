@@ -282,8 +282,10 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
 
     /** Removal goes by uri: an entry read a while ago names the track, whichever copy. */
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = MusicProvider.EntryProof.ADDED_DATE
 
     override val detectsUnplayable: Boolean get() = true
+    override fun listsUnplayable(playlistId: String): Boolean = false
 
     /**
      * Read with the user's market: Spotify then says of each entry whether it plays (`is_playable`,

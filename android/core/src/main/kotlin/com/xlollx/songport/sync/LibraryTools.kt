@@ -46,7 +46,7 @@ object LibraryTools {
             onProgress(Progress(Progress.Step.BACKUP, done, lists.size))
             try {
                 val items = provider.tracks(ctx, pl.id)
-                if (provider.leftOut(pl.id) == 0 && !answeredShort(pl.trackCount - provider.unlisted(pl.id), items.size)) PlaylistHistory.record(ctx, provider, pl.id, pl.name, items, now)
+                if (provider.leftOut(pl.id) == 0 && !answeredShort(pl.trackCount - provider.unlisted(pl.id), items.size)) PlaylistHistory.record(ctx, provider, pl.id, pl.name, items, now, own = pl.ownedByMe)
                 // One dated version per run; a playlist that has not changed since the last backup
                 // is not written again, so the Files screen holds versions, not copies.
                 if (LocalFilesProvider.writeBackup(ctx, service, pl.name, items, inUse, now) != LocalFilesProvider.BackupOutcome.WRITTEN) unchanged++
@@ -216,11 +216,11 @@ object LibraryTools {
      * Applies the decisions: each replacement is added, each dead entry removed (where the service
      * lets apps remove; otherwise the replacement is only added), and the replacements are moved to
      * the spots the dead entries had where the service can move tracks. What was done is kept, so
-     * [undoUnplayable] can put it back.
+     * [undoUnplayable] can put it back. [remove] false: the old entries stay.
      */
     suspend fun applyUnplayable(
         ctx: Env, provider: MusicProvider, playlist: Playlist,
-        replace: List<Pair<UnplayableEntry, Track>>, removeOnly: List<UnplayableEntry>,
+        replace: List<Pair<UnplayableEntry, Track>>, removeOnly: List<UnplayableEntry>, remove: Boolean = true,
         onProgress: (Progress) -> Unit = {},
     ): UnplayableResult {
         val total = replace.size + removeOnly.size
@@ -232,10 +232,11 @@ object LibraryTools {
             onProgress(Progress(Progress.Step.ADDING, done++, total))
             provider.addTracks(ctx, playlist.id, listOf(replacement))
             swaps += UnplayableSwap(entry.track, replacement, entry.index)
+            SongSwaps.byTrackhop(ctx, provider.id, playlist.id, entry.track, replacement)
         }
         val dead = (replace.map { it.first } + removeOnly).map { it.track }
         var removed = 0
-        if (provider.canRemoveTracks && dead.isNotEmpty()) {
+        if (remove && provider.canRemoveTracks && dead.isNotEmpty()) {
             onProgress(Progress(Progress.Step.REMOVING, done, total))
             provider.removeTracks(ctx, playlist.id, dead)
             removed = removeOnly.size
@@ -319,6 +320,7 @@ object LibraryTools {
             if (back.isNotEmpty()) provider.addTracks(ctx, fix.playlistId, back)
             if (out.isNotEmpty()) provider.removeTracks(ctx, fix.playlistId, out)
         }
+        fix.swaps.forEach { s -> s.added?.let { SongSwaps.byTrackhop(ctx, provider.id, fix.playlistId, it, s.removed) } }
         fixes(ctx)[fixKey(provider.id, fix.playlistId)] = ""
         ctx.log("unplayable", "${provider.displayName} / ${fix.playlistName}: undone, ${back.size} entries back")
         if (!provider.canRemoveTracks || library || back.isEmpty()) return UnplayableUndone(back.size)

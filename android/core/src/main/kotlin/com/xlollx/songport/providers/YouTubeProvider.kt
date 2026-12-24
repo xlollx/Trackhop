@@ -266,8 +266,10 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
     }
 
     override val keepsEntryIds: Boolean get() = true
+    override fun entryProof(playlistId: String) = if (MusicProvider.isLibrary(playlistId)) MusicProvider.EntryProof.NONE else MusicProvider.EntryProof.ENTRY_ID
 
     override val detectsUnplayable: Boolean get() = true
+    override fun listsUnplayable(playlistId: String): Boolean = false
 
     /**
      * Entries YouTube shows as "Private video" or "Deleted video", and videos the API no longer
