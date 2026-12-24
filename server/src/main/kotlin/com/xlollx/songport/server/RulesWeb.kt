@@ -343,7 +343,7 @@ private fun Web.recipePage(r: Web.Req, id: String) {
     if (chosen.isNotEmpty()) body.append("""<div class="card"><b>${h(env.text("recipe_chosen", chosen.size))}</b><ul>""" + chosen.withIndex().joinToString("") { (i, x) ->
         """<li>${h(x.name)} <span class="muted">· ${h(Providers.byId(x.provider)?.label(env) ?: x.provider)}</span>${if (x.provider == service) "" else """ <button class="link" name="do" value="drop:$i" formnovalidate aria-label="${h(env.text("delete") + ": " + x.name)}">✕</button>"""}</li>"""
     } + "</ul></div>")
-    body.append("""<div class="card"><label for="service">${h(env.text("tools_service_title"))}</label><select id="service" name="service">${services.joinToString("") { """<option value="${h(it.id)}"${if (it.id == service) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary" name="do" value="service">Next</button>""")
+    body.append("""<div class="card"><label for="service">${h(env.text("connector_pick_title"))}</label><select id="service" name="service">${services.joinToString("") { """<option value="${h(it.id)}"${if (it.id == service) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary" name="do" value="service">Next</button>""")
     val lists = runCatching { RulesServer.lists(this, service) }.getOrElse { body.append("""<p class="err">${h(it.message)}</p>"""); emptyList() }
     val single = recipe.kind == RuleRecipes.Kind.NOT_ARTISTS || recipe.kind == RuleRecipes.Kind.CLEAN
     lists.filter { !(recipe.leavesOut && ChangingPlaylists.isWeekly(Providers.byId(service)?.serviceId.orEmpty(), it.name)) }.forEach { pl ->

@@ -80,11 +80,11 @@ internal fun Web.watchCard(r: Web.Req): String {
     val p = services.firstOrNull { it.id == r.query["watch"] }
     body.append("""<details class="card"${if (p != null || all.isEmpty()) " open" else ""}><summary><b>${t("watch_add")}</b></summary><p class="muted">${t("watch_add_desc")}</p>""")
     body.append("""<form method="post" action="${PlaylistNews.PATH}"><input type="hidden" name="action" value="watch"><label for="wl">${t("watch_link")}</label><input type="url" id="wl" name="link" placeholder="https://open.spotify.com/playlist/…" required><p><button>${t("watch_title")}</button></p></form>""")
-    if (services.isNotEmpty()) body.append("""<form method="get" action="${PlaylistNews.PATH}#watched"><label for="ws">${t("tools_service_title")}</label><select id="ws" name="watch">${services.joinToString("") { """<option value="${h(it.id)}"${if (it === p) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary">Next</button></form>""")
+    if (services.isNotEmpty()) body.append("""<form method="get" action="${PlaylistNews.PATH}#watched"><label for="ws">${t("connector_pick_title")}</label><select id="ws" name="watch">${services.joinToString("") { """<option value="${h(it.id)}"${if (it === p) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary">Next</button></form>""")
     if (p != null) {
         WatchedPlaylists.limit(env, p.id)?.let { body.append("""<p class="warn">${h(it)}</p>""") }
         val lists = runCatching { runBlocking { p.playlists(env) } }.getOrElse { body.append("""<p class="err">${h(it.message)}</p>"""); emptyList() }
-        lists.sortedBy { it.ownedByMe }.forEach { pl -> body.append("""<div class="row"><span>${h(pl.name)}</span>${watchButton(p, pl, PlaylistNews.PATH)}</div>""") }
+        lists.sortedBy { it.ownedByMe }.forEach { pl -> body.append("""<div class="row" style="margin:12px 0"><span>${h(pl.name)}</span>${watchButton(p, pl, PlaylistNews.PATH)}</div>""") }
     }
     return body.append("</details>").toString()
 }

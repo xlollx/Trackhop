@@ -62,7 +62,7 @@ internal fun Web.songFinderPage(r: Web.Req) {
     val a = SongFinder.search(env, query)
     val body = StringBuilder(notice(r))
     fun t(k: String, vararg x: Any) = h(env.text(k, *x))
-    body.append("""<form method="get" action="${SongFinderServer.PATH}" class="card"><label for="fq">${t("finder_hint")}</label><input type="search" id="fq" name="q" value="${h(query)}" autofocus><p><button>${t("library_search")}</button></p></form>""")
+    body.append("""<form method="get" action="${SongFinderServer.PATH}" class="card"><label for="fq">${t("finder_hint")}</label><input type="text" id="fq" name="q" value="${h(query)}" autofocus><p><button>${t("library_search")}</button></p></form>""")
     when {
         a.lists == 0 -> body.append("""<div class="card">${t("finder_empty")}</div>""")
         query.isEmpty() -> body.append("""<p class="muted">${t("finder_about")}</p>""")
@@ -71,7 +71,7 @@ internal fun Web.songFinderPage(r: Web.Req) {
     a.songs.forEachIndexed { i, s ->
         body.append("""<details class="card"${if (i == 0) " open" else ""}><summary><b>${h(s.track.artistLine)} – ${h(s.track.title)}</b> <span class="muted">· ${t("finder_in", s.lists, a.lists)}</span></summary>""")
         fun row(k: SongFinder.Known, under: String, button: String) =
-            """<div class="row"><div class="who">${logo(k.provider, 32)}<div><a href="/playlists/${q(k.provider)}/${q(k.playlistId)}"><b>${h(k.name)}</b></a><br><span class="muted">${h(under).replace("\n", "<br>")}</span></div></div>$button</div>"""
+            """<div class="row" style="margin:12px 0"><div class="who">${logo(k.provider, 32)}<div><a href="/playlists/${q(k.provider)}/${q(k.playlistId)}"><b>${h(k.name)}</b></a><br><span class="muted">${h(under).replace("\n", "<br>")}</span></div></div>$button</div>"""
         s.places.forEach { p ->
             body.append(row(p.list, FinderWords.place(env, p), Html.postButton(SongFinderServer.PATH, env.text("remove"), "secondary", mapOf("do" to "remove", "q" to query, "service" to p.list.provider, "playlist" to p.list.playlistId, "track" to p.track.id, "position" to p.position.toString()))))
         }
