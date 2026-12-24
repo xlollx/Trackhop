@@ -5253,4 +5253,6 @@
     <string name="diary_file_done">Concerti aggiunti: %1$d. Già nel diario: %2$d. Righe saltate, senza data o artista: %3$d.</string>
     <string name="diary_file_columns">Quel file non ha una colonna per la data, o per l\'artista. La prima riga deve avere i nomi delle colonne, per esempio: data, artista, luogo, città.</string>
     <string name="diary_file_remove">Togli i concerti presi dai file</string>
+    <string name="mb_add">Aggiungilo a MusicBrainz</string>
+    <string name="mb_add_hint">%1$s accetta solo i brani che MusicBrainz conosce. Se questo manca davvero, chiunque abbia un account gratuito può aggiungerlo: la pagina si apre con titolo, artista e durata già scritti.</string>
 </resources>

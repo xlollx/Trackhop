@@ -5259,4 +5259,6 @@
     <string name="diary_file_done">Shows adicionados: %1$d. Já no diário: %2$d. Linhas ignoradas, sem data ou artista: %3$d.</string>
     <string name="diary_file_columns">Esse arquivo não tem uma coluna para a data ou para o artista. A primeira linha deve ter os nomes das colunas, por exemplo: date, artist, venue, city.</string>
     <string name="diary_file_remove">Remover os shows vindos de arquivos</string>
+    <string name="mb_add">Adicionar ao MusicBrainz</string>
+    <string name="mb_add_hint">%1$s só aceita músicas que o MusicBrainz conhece. Se esta realmente faltar lá, qualquer pessoa com uma conta gratuita pode adicioná-la: a página abre com título, artista e duração preenchidos.</string>
 </resources>

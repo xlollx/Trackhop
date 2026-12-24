@@ -5250,4 +5250,6 @@
     <string name="diary_file_done">Konzerte hinzugefügt: %1$d. Schon im Tagebuch: %2$d. Übersprungene Zeilen ohne Datum oder Künstler: %3$d.</string>
     <string name="diary_file_columns">Diese Datei hat keine Spalte für das Datum oder keine für den Künstler. Die erste Zeile muss die Spalten benennen, zum Beispiel: date, artist, venue, city.</string>
     <string name="diary_file_remove">Konzerte aus Dateien entfernen</string>
+    <string name="mb_add">Zu MusicBrainz hinzufügen</string>
+    <string name="mb_add_hint">%1$s nimmt nur Songs, die MusicBrainz kennt. Fehlt dieser dort wirklich, kann ihn jeder mit einem kostenlosen Konto hinzufügen: Die Seite öffnet sich mit Titel, Künstler und Länge.</string>
 </resources>

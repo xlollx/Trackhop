@@ -117,6 +117,7 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
             else "Not found (${report.unmatchedTracks.size - rejected}) · rejected by ${h(label(job.target.provider))} ($rejected)"
         body.append("""<h2>$heading</h2><p class="muted">Pick the right one once: Trackhop remembers it for the next syncs. Or ignore the track.</p>""")
         retryNotFoundButton(job, report, runner.isRunning(job.id)).takeIf { it.isNotEmpty() }?.let { body.append("""<div class="actions">$it<span class="muted">After your server scanned its library: a song not found is otherwise not searched again for a month.</span></div>""") }
+        if (com.xlollx.songport.sync.MusicBrainz.neededBy(job.target.provider)) body.append("""<p class="muted">${h(env.text("mb_add_hint", label(job.target.provider)))}</p>""")
         if (report.unmatchedTracks.size > 1) {
             body.append(bulkBar("bulk-u", "$base/ignore-many", listOf("""<button class="secondary">Ignore the ticked</button>""")))
         }
@@ -131,6 +132,8 @@ private fun Web.reviewPage(r: Web.Req, job: SyncJob, report: SyncReport) {
             body.append("</div><div class=\"actions\">")
             if (canWrite && sug != null) body.append(Html.postButton("$base/resolve", "Use it", fields = mapOf("track" to t.id, "chosen" to encode(sug))))
             if (canWrite) body.append(""" <a class="button secondary" href="$base/search?track=${q(t.id)}&mode=resolve">Search</a> """)
+            if (t.id !in report.rejected && com.xlollx.songport.sync.MusicBrainz.neededBy(job.target.provider))
+                body.append(""" <a class="button secondary" href="${h(com.xlollx.songport.sync.MusicBrainz.addLink(t))}" target="_blank" rel="noopener">${h(env.text("mb_add"))}</a> """)
             body.append(""" <a class="button secondary" href="$base/why?track=${q(t.id)}">${h(env.text("why_not_matched_q"))}</a> """)
             body.append(Html.postButton("$base/ignore", "Ignore", "secondary", fields = mapOf("track" to t.id)))
             body.append("</div></div></div>")

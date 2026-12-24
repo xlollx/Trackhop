@@ -5089,4 +5089,6 @@
     <string name="diary_file_done">追加した公演: %1$d。すでに日記にある公演: %2$d。日付かアーティストがなく飛ばした行: %3$d。</string>
     <string name="diary_file_columns">そのファイルには日付の列かアーティストの列がありません。1行目に列の名前が必要です。例: date, artist, venue, city</string>
     <string name="diary_file_remove">ファイルから追加した公演を外す</string>
+    <string name="mb_add">MusicBrainzに追加</string>
+    <string name="mb_add_hint">%1$sに入れられるのは、MusicBrainzに登録されている曲だけです。この曲が本当にない場合は、無料アカウントがあれば誰でも追加できます。タイトル、アーティスト、長さが入力された状態でページが開きます。</string>
 </resources>

@@ -5262,4 +5262,6 @@
     <string name="diary_file_done">Concerts added: %1$d. Already in the diary: %2$d. Rows left out, without a date or an artist: %3$d.</string>
     <string name="diary_file_columns">That file has no column for the date, or none for the artist. Its first row must name the columns, for example: date, artist, venue, city.</string>
     <string name="diary_file_remove">Remove the concerts from files</string>
+    <string name="mb_add">Add it to MusicBrainz</string>
+    <string name="mb_add_hint">%1$s takes only songs that MusicBrainz knows. If this one is really missing there, anyone with a free account can add it: the page opens with the title, the artist and the length filled in.</string>
 </resources>

@@ -5089,4 +5089,6 @@
     <string name="diary_file_done">已添加演出：%1$d。日记中已有：%2$d。因缺少日期或艺人而跳过的行：%3$d。</string>
     <string name="diary_file_columns">该文件没有日期列或艺人列。第一行必须是列名，例如：date, artist, venue, city。</string>
     <string name="diary_file_remove">移除来自文件的演出</string>
+    <string name="mb_add">添加到 MusicBrainz</string>
+    <string name="mb_add_hint">%1$s 只接受 MusicBrainz 收录的歌曲。如果这首歌确实没有收录，任何拥有免费账号的人都可以添加：打开的页面会预先填好标题、艺人和时长。</string>
 </resources>

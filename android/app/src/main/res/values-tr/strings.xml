@@ -5248,4 +5248,6 @@
     <string name="diary_file_done">Eklenen konser: %1$d. Zaten günlükte: %2$d. Tarihi ya da sanatçısı olmadığı için atlanan satır: %3$d.</string>
     <string name="diary_file_columns">O dosyada tarih ya da sanatçı sütunu yok. İlk satır sütunların adlarını vermeli, örneğin: date, artist, venue, city.</string>
     <string name="diary_file_remove">Dosyalardan gelen konserleri kaldır</string>
+    <string name="mb_add">MusicBrainz\'e ekle</string>
+    <string name="mb_add_hint">%1$s yalnızca MusicBrainz\'in bildiği şarkıları alır. Bu şarkı orada gerçekten yoksa, ücretsiz hesabı olan herkes ekleyebilir: sayfa başlık, sanatçı ve süre yazılmış olarak açılır.</string>
 </resources>

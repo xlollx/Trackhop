@@ -5586,4 +5586,6 @@
     <string name="diary_file_done">Dodane koncerty: %1$d. Już w dzienniku: %2$d. Pominięte wiersze bez daty lub wykonawcy: %3$d.</string>
     <string name="diary_file_columns">Ten plik nie ma kolumny z datą lub z wykonawcą. Pierwszy wiersz musi zawierać nazwy kolumn, na przykład: date, artist, venue, city.</string>
     <string name="diary_file_remove">Usuń koncerty dodane z plików</string>
+    <string name="mb_add">Dodaj do MusicBrainz</string>
+    <string name="mb_add_hint">%1$s przyjmuje tylko utwory znane MusicBrainz. Jeśli tego naprawdę tam nie ma, może go dodać każdy z darmowym kontem: strona otworzy się z wpisanym tytułem, wykonawcą i długością.</string>
 </resources>
