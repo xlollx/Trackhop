@@ -166,7 +166,7 @@
     <string name="settings_notifications">Notify after each sync</string>
     <string name="settings_notifications_desc">Show a notification when a scheduled sync adds or removes tracks, and when any sync fails.</string>
     <string name="settings_isrc">Exact recording via Deezer</string>
-    <string name="settings_isrc_desc">When a track carries no ISRC (web routes, files), Trackhop looks it up once in Deezer\'s public catalogue, so Spotify, Apple Music and TIDAL answer with the exact recording instead of a look-alike. Anonymous request, no account involved. Towards your own server it also brings the album, the length and the MusicBrainz ids, for tagged files, Missing on my server and Lidarr.</string>
+    <string name="settings_isrc_desc">When a track carries no ISRC (web routes, files), Trackhop looks it up once in Deezer\'s public catalogue, so Spotify, Apple Music and TIDAL answer with the exact recording instead of a look-alike. Anonymous request, no account involved. In syncs towards your own server it also brings the album, the length and the MusicBrainz ids, for tagged files, Missing on my server and Lidarr. When this is off, syncs make none of these lookups, on Deezer or on MusicBrainz; what is already known is still used.</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_desc">Trackhop follows the system language: English, Italian, French, German, Spanish, Portuguese, Polish, Russian, Turkish, Chinese, Japanese, Korean.</string>
     <string name="settings_language_open">Change</string>
@@ -1241,7 +1241,7 @@
     <string name="settings_section_privacy">Privacy and security</string>
     <string name="settings_section_backups">Backups</string>
     <string name="settings_section_advanced">Advanced</string>
-    <string name="settings_isrc_summary">Look up missing ISRC codes on Deezer, for exact matches.</string>
+    <string name="settings_isrc_summary">In syncs, look up missing ISRC codes on Deezer and recordings on MusicBrainz, for exact matches.</string>
     <string name="settings_signature">Add \'Synced with Trackhop\' to playlist descriptions</string>
     <string name="settings_signature_summary">A last line on the playlists Trackhop writes to, after your own text, which is never changed.</string>
     <string name="settings_signature_remove">Remove the sentence from my playlists</string>

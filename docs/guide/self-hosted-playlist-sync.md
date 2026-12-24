@@ -127,7 +127,8 @@ If your files carry MusicBrainz tags (written by [MusicBrainz Picard](https://pi
 or beets), Trackhop looks up the MusicBrainz recording of each streaming track by its ISRC and takes
 the file tagged with that recording, whatever its title is written like. The lookup is anonymous
 (the ISRC only, at most one request a second) and remembered; when MusicBrainz does not answer, or a
-file has no tags, the sync matches by title, artists and duration as before. **Tools → MusicBrainz
+file has no tags, the sync matches by title, artists and duration as before. With **Settings › Exact
+recording via Deezer** off, syncs ask MusicBrainz nothing and use only what they already know. **Tools → MusicBrainz
 tags** counts and lists the songs on your server without tags. Trackhop only reads: it never
 rewrites a file's tags.
 
