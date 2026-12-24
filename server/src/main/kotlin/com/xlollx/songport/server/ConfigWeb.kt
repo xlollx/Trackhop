@@ -5,6 +5,40 @@ import com.xlollx.songport.data.ConfigBackup
 import com.xlollx.songport.data.EncryptedBackup
 import com.xlollx.songport.server.Html.h
 
+/** The size of a set-up brought back in. */
+internal object SetUpFile {
+    /**
+     * The largest one read: it holds every File playlist with its dated copies, so it can pass the 20 MB
+     * of the other forms by far, and what this server wrote it must take back. A sixteenth of the [memory]
+     * Trackhop may use: opening an encrypted one takes some twelve times its size (measured), and in
+     * Docker a server out of memory stops.
+     */
+    fun limit(memory: Long = Runtime.getRuntime().maxMemory()): Int = (memory / 16).coerceIn(20_000_000L, 256_000_000L).toInt()
+
+    fun tooLarge(limit: Int = limit()) = "Files up to ${limit / 1_000_000} MB."
+}
+
+/** POST /tools/config with a file, onto disk as it arrives, then as the other forms' parts for [configPage]; null: answered already. */
+internal fun Web.setUpUpload(ex: com.sun.net.httpserver.HttpExchange, type: String): Multipart.Parts? {
+    val limit = SetUpFile.limit()
+    val parts = try {
+        MultipartToDisk.read(type, ex.requestBody, LibraryUploads.dir(env), limit.toLong())
+    } catch (e: MultipartToDisk.TooLarge) {
+        send(ex, 413, page("Too large", "<p>${SetUpFile.tooLarge(limit)}</p>"))
+        return null
+    } catch (e: Exception) {
+        // Cut short (the browser closed, the network dropped): nothing of it is read.
+        runCatching { redirect(ex, "/tools/backup?err=${q("The upload stopped before the end, so nothing was read: try again.")}") }
+        return null
+    }
+    // Off the disk before the answer, whatever is in it: the page keeps what it needs in memory.
+    return try {
+        Multipart.Parts(parts.fields, parts.files.mapValues { (_, f) -> Multipart.File(f.name, f.file.readBytes()) })
+    } finally {
+        parts.files.values.forEach { it.file.delete() }
+    }
+}
+
 /**
  * Tools › Configuration: the whole set-up as a .trackhop file (ConfigBackup, as the app's
  * Settings › Configuration), downloaded, or brought in from another Trackhop (the app, Docker,

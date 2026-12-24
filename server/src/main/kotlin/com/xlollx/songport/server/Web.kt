@@ -256,9 +256,11 @@ class Web(
         if (method == "POST" && path == listOf("files") && type.startsWith("multipart/form-data")) return uploadToDisk(ex, type)
         // A listening history export: big too (Tools › All-time stats).
         if (method == "POST" && path == listOf("tools", "lifetime") && type.startsWith("multipart/form-data")) return lifetimeUpload(ex, type)
-        val bytes = if (method == "POST") ex.requestBody.readNBytes(MAX_BODY + 1) else ByteArray(0)
+        // A set-up holds every File playlist, so it has a limit of its own, and goes through the disk too.
+        val setUp = if (method == "POST" && path == listOf("tools", "config") && type.startsWith("multipart/form-data")) setUpUpload(ex, type) ?: return else null
+        val bytes = if (method == "POST" && setUp == null) ex.requestBody.readNBytes(MAX_BODY + 1) else ByteArray(0)
         if (bytes.size > MAX_BODY) return send(ex, 413, page("Too large", "<p>Files up to ${MAX_BODY / 1_000_000} MB.</p>"))
-        val parts = if (type.startsWith("multipart/form-data")) Multipart.parse(type, bytes) else null
+        val parts = setUp ?: if (type.startsWith("multipart/form-data")) Multipart.parse(type, bytes) else null
         val raw = if (method == "POST" && parts == null) parsePairs(String(bytes, StandardCharsets.UTF_8)) else emptyList()
         val form = parts?.fields ?: raw.toMap()
         val r = Req(ex, method, path, parseForm(ex.requestURI.rawQuery ?: ""), form, parts?.files.orEmpty(), raw)

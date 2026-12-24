@@ -1,0 +1,357 @@
+package com.xlollx.songport.data
+
+import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.data.KeptDataTest.In.AGAIN
+import com.xlollx.songport.data.KeptDataTest.In.DEVICE
+import com.xlollx.songport.data.KeptDataTest.In.ENCRYPTED
+import com.xlollx.songport.data.KeptDataTest.In.FILE
+import com.xlollx.songport.data.KeptDataTest.In.HISTORY
+import com.xlollx.songport.data.KeptDataTest.In.JOINED
+import com.xlollx.songport.data.KeptDataTest.In.MISSED
+import com.xlollx.songport.model.DailyStop
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.notify.Notify
+import com.xlollx.songport.plugins.SavedKey
+import com.xlollx.songport.plugins.SavedPlugin
+import com.xlollx.songport.plugins.UsedPlugin
+import com.xlollx.songport.providers.LocalFilesProvider
+import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.shared.Invite
+import com.xlollx.songport.shared.SharedCollection
+import com.xlollx.songport.shared.SharedGroup
+import com.xlollx.songport.sync.DailyResume
+import com.xlollx.songport.sync.DecisionKind
+import com.xlollx.songport.sync.HandedOver
+import com.xlollx.songport.sync.ReviewDecision
+import com.xlollx.songport.sync.ServerKeys
+import com.xlollx.songport.sync.Wrapped
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.elementNames
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.jsonObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * Everything Trackhop keeps, and what its backups do with it: who changes phone, or moves between the
+ * app and Desktop or Docker, loses nothing that nobody thought about.
+ *
+ * A new field, setting, key-value store or file fails here until it is in the tables below. Decide first:
+ * would a person miss it on a new phone? Then it goes in [ConfigBackup.Snapshot] (a secret in
+ * [EncryptedBackup] only) and in the texts that say what a backup holds. If not, say here why.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+class KeptDataTest {
+    // The sync of the tests is between two File playlists: with those here, it waits for no plugin.
+    init { Providers.install(emptyList(), singletons = listOf(LocalFilesProvider)) }
+    @After fun tearDown() = Providers.install(emptyList())
+
+    enum class In {
+        /** In the `.trackhop` file; it takes the place of what is here. */
+        FILE,
+        /** In the file; what is here and not in the file stays beside it. */
+        JOINED,
+        /** In the file when the run history is asked for. */
+        HISTORY,
+        /** Only in the encrypted backup. */
+        ENCRYPTED,
+        /** In none: it speaks of this device, or has to be chosen again on another one. */
+        DEVICE,
+        /** In none: found or worked out again by itself. */
+        AGAIN,
+        /** In none, though a person may miss it. Known, and still to be decided. */
+        MISSED,
+    }
+
+    // ---------------------------------------------------------------- the state: store.json
+
+    private val state = mapOf(
+        "jobs" to JOINED, "reports" to HISTORY, "matchCache" to JOINED, "autoMatches" to JOINED, "ignoredTracks" to JOINED,
+        "reviewDecisions" to JOINED, "settings" to FILE, "wrapped" to HISTORY, "serverKeys" to FILE,
+        // The user's own multi syncs; a playlist shared with other people stays with this device's key.
+        "groups" to JOINED, "collections" to MISSED,
+        "droppedAdded" to MISSED, // the songs counted by runs no longer in the history
+        "handedOver" to MISSED, // the syncs arrive turned off, without the word that the server runs them
+        "serverPairs" to MISSED,
+        "wanted" to MISSED, "wantedSince" to AGAIN, "wantedImports" to AGAIN, // ticked "got it" comes back unticked
+        "signed" to MISSED, // a sentence taken away by hand is added once more
+        "pluginWaits" to AGAIN, // the restore writes down again which syncs wait for a plugin; the file says which plugins were in use
+        "matchUsed" to AGAIN, "missCache" to AGAIN, "missRevision" to AGAIN, "serverMissRevision" to AGAIN, "presentUnlisted" to AGAIN,
+        "keptOnRemoval" to AGAIN, "lastWrites" to AGAIN, "quota" to AGAIN, "idChecks" to AGAIN,
+        "pairStates" to AGAIN, // the first run of a two-way pair notes the state and removes nothing
+        "removalConfirmations" to DEVICE, "shrinkConfirmations" to DEVICE, // a yes to one run
+        "toFixLater" to DEVICE, "scheduleOffer" to DEVICE, "scheduleOffered" to DEVICE, "dailyResume" to DEVICE,
+    )
+
+    private fun fullState() = StoreData(
+        jobs = listOf(SyncJob("j", "A sync", PlaylistRef("csv", "a", "a"), PlaylistRef("csv", "b", "b"), scheduledOn = "x")),
+        reports = listOf(SyncReport("r", "j", "A sync", 1, 1)), droppedAdded = 3,
+        matchCache = mapOf("a:1>b" to "x"), autoMatches = mapOf("a:1>b" to "1|x"), matchUsed = mapOf("a:1>b" to 1),
+        missCache = mapOf("a:2>b" to 1L), missRevision = 1, serverMissRevision = 1, presentUnlisted = mapOf("p" to 1L), keptOnRemoval = mapOf("k" to 1L),
+        lastWrites = mapOf("j" to LastWrites("b")), ignoredTracks = setOf("a:3>b"), settings = Settings(isrcLookup = false),
+        quota = mapOf("youtube" to QuotaDay("2026-12-23", 1)), removalConfirmations = mapOf("j" to RemovalConfirmation(setOf("x"), 1)), shrinkConfirmations = mapOf("j" to 1L),
+        wrapped = listOf(Wrapped.Saved("w", 1, 2026, 10)), pairStates = mapOf("p" to PairState("a", "b")),
+        wanted = mapOf("w" to WantedMark(1, got = true)), wantedSince = 1, wantedImports = listOf(WantedImport("app", "A song")),
+        reviewDecisions = mapOf("a:3>b" to ReviewDecision(DecisionKind.IGNORE, null, 1)), handedOver = mapOf("j" to HandedOver("s", 1, true)), serverPairs = mapOf("j" to "s"),
+        groups = listOf(SharedGroup("0123456789abcdef", "A multi sync", "c", "c", "", transport = Invite.LOCAL)),
+        collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),
+        signed = mapOf("s" to 1L), toFixLater = mapOf("r" to setOf("x")), idChecks = mapOf("plex" to 1L), scheduleOffer = "r", scheduleOffered = setOf("j"),
+        dailyResume = mapOf("j" to DailyResume.Plan("youtube", 1, 1, "")), serverKeys = ServerKeys.REVISION, pluginWaits = setOf("j"),
+    )
+
+    @Test fun everyFieldOfTheStateIsDecided() = decided("StoreData (FileStore.kt)", state.keys, StoreData.serializer().descriptor.elementNames.toSet())
+
+    @Test fun theFileHoldsOfTheStateWhatTheTableSays() {
+        val full = fields(fullState()); val empty = fields(StoreData())
+        assertEquals("give these a value in fullState()", emptyList<String>(), state.keys.filter { full[it] == empty[it] })
+        for (history in listOf(false, true)) {
+            val from = ContractEnv().apply { store.update { fullState() } }
+            val to = ContractEnv()
+            val before = fields(to.store.data)
+            ConfigBackup.import(to, ConfigBackup.read(ConfigBackup.export(from, "Trackhop test (Android)", history = history)), replacesOther = true)
+            val after = fields(to.store.data); val sent = fields(from.store.data)
+            for ((name, how) in state - "settings") when {
+                // This device takes a key of its own in it.
+                name == "groups" -> assertEquals(listOf("0123456789abcdef"), to.store.data.groups.map { it.id })
+                how == FILE || how == JOINED || (how == HISTORY && history) -> assertEquals("$name does not come with the file", sent[name], after[name])
+                else -> assertEquals("$name is said to stay on the device", before[name], after[name])
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- the settings
+
+    private val settings = mapOf(
+        "isrcLookup" to FILE, "descriptionSignature" to FILE, "destinationCopies" to FILE, "fileNameLayout" to FILE, "unplayableCheck" to FILE,
+        "deezerRedirectUrl" to FILE, "concertCity" to FILE, "wrappedSkipped" to FILE, "wrappedSource" to FILE, "wrappedPeriod" to FILE, "roastLevel" to FILE,
+        "roastAdultConfirmed" to FILE, "artistAlerts" to FILE, "artistAlertsWeekly" to FILE, "artistAlertKinds" to FILE, "skipAiArtists" to FILE,
+        // Seen once, on either: never shown again.
+        "connectorsInit" to FILE, "onboardingDone" to FILE, "tourDone" to FILE, "tipsPillDismissed" to FILE,
+        "connectors" to JOINED, "connectorNames" to JOINED, "connectorColors" to JOINED, "radioStations" to JOINED, "extraAccounts" to JOINED, "clientIds" to JOINED,
+        "labels" to JOINED, "savedSchedules" to JOINED, "blocklist" to JOINED, "followedArtists" to JOINED, "followedVenues" to JOINED, "discogsWantAlerts" to JOINED,
+        "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED,
+        "clientSecrets" to ENCRYPTED,
+        // The folders, and what depends on one: another device has others.
+        "backupFolder" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
+        "gamesFolder" to DEVICE, "cloneHeroFolder" to DEVICE, "kodiFolder" to DEVICE,
+        // Only with this phone linked to the user's server (its address and token are sign-ins).
+        "wantedSendToServer" to DEVICE, "logsToServer" to DEVICE,
+        "appLock" to DEVICE, "deviceId" to DEVICE, "whatsNewSeen" to DEVICE, "preview2" to DEVICE, "supportPromptReport" to DEVICE, "supportPromptDone" to DEVICE,
+        "appOpens" to DEVICE, "supportNudgeSeen" to DEVICE, "aiListAt" to DEVICE,
+        "dynamicColor" to AGAIN, // an old switch, read into wallpaperAccents
+    ) + (ConfigBackup.APP_SETTINGS + ConfigBackup.SERVER_SETTINGS).associateWith { FILE }
+
+    /** A value for the settings a made-up one does not do for: the file's, then what a device in use has of its own. */
+    private val samples = mapOf(
+        "clientIds" to ("""{"youtube":"a"}""" to """{"spotify":"b"}"""), "clientSecrets" to ("""{"youtube":"a"}""" to """{"spotify":"b"}"""),
+        "extraAccounts" to ("""{"spotify":["2"]}""" to """{"tidal":["2"]}"""), "connectors" to ("""["spotify","spotify@2"]""" to """["tidal"]"""),
+        "connectorNames" to ("""{"spotify":"Mine"}""" to """{"tidal":"Ours"}"""), "connectorColors" to ("""{"spotify":"red"}""" to """{"tidal":"blue"}"""),
+        "radioStations" to ("""{"radio":{"station":"A","stream":"https://a.example.org"}}""" to """{"radio@2":{"station":"B","stream":"https://b.example.org"}}"""),
+        "labels" to ("""[{"id":"l1","color":"#112233","name":"A"}]""" to """[{"id":"l2","color":"#445566","name":"B"}]"""),
+        "savedSchedules" to ("""[{"id":"s1","everyMinutes":60}]""" to """[{"id":"s2","everyMinutes":120}]"""),
+        "blocklist" to ("""[{"artist":"A"}]""" to """[{"artist":"B"}]"""), "followedArtists" to ("""[{"name":"A"}]""" to """[{"name":"B"}]"""),
+        "followedVenues" to ("""[{"id":"tm:1","name":"A"}]""" to """[{"id":"tm:2","name":"B"}]"""),
+        "discogsWantAlerts" to ("""{"1":{"newCopy":true}}""" to """{"2":{"newCopy":true}}"""),
+        "vanishedHiddenSyncs" to ("""["a"]""" to """["b"]"""), "aiNotAi" to ("""["a"]""" to """["b"]"""), "fileNamePatterns" to ("""["%a"]""" to """["%t"]"""),
+        "hopbackLibraries" to ("""[{"connector":"spotify"}]""" to """[{"connector":"tidal"}]"""),
+        "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
+        "artistAlertKinds" to ("""{"merch":false}""" to """{"records":false}"""), "concertAlerts" to ("""{"sales":false}""" to """{"changes":false}"""),
+        "backupSchedule" to ("\"DAILY\"" to "\"WEEKLY\""), "supportPromptReport" to ("\"a\"" to "\"b\""), "themeFillCards" to ("true" to "false"),
+        "themeStyle" to ("\"walnut\"" to "\"classic\""), "widgetStyle" to ("\"satin\"" to "\"vinyl\""), "dynamicColor" to ("false" to "false"),
+    )
+
+    /** Every setting away from its default, as [here] (a device in use) or as the one that writes the file. A yes or no has two values: the device in use keeps the default. */
+    private fun fullSettings(here: Boolean): Settings {
+        val d = Settings.serializer().descriptor
+        val defaults = fields(Settings())
+        return json.decodeFromJsonElement(Settings.serializer(), JsonObject((0 until d.elementsCount).associate { i ->
+            val name = d.getElementName(i)
+            val given = samples[name]?.let { json.parseToJsonElement(if (here) it.second else it.first) }
+            // Encoded as the class writes them: with every field of theirs.
+            name to (given ?: when (d.getElementDescriptor(i).kind) {
+                PrimitiveKind.BOOLEAN -> (defaults[name] as JsonPrimitive).booleanOrNull!!.let { JsonPrimitive(if (here) it else !it) }
+                PrimitiveKind.INT, PrimitiveKind.LONG -> JsonPrimitive(if (here) 17 else 18)
+                PrimitiveKind.STRING -> JsonPrimitive(if (here) "here" else "there")
+                else -> error("give $name two values in samples")
+            })
+        }))
+    }
+
+    @Test fun everySettingIsDecided() = decided("Settings (FileStore.kt)", settings.keys, Settings.serializer().descriptor.elementNames.toSet())
+
+    private fun device(s: Settings? = null) = ContractEnv().apply { if (s != null) store.updateSettings { s }; ConfigBackup.deviceId(this) }
+
+    @Test fun theFileHoldsOfTheSettingsWhatTheTableSays() {
+        for (inUse in listOf(false, true)) {
+            val from = device(fullSettings(here = false).copy(deviceId = "the-other"))
+            val to = device(if (inUse) fullSettings(here = true).copy(deviceId = "this-one") else null)
+            val before = fields(to.store.data.settings)
+            ConfigBackup.import(to, ConfigBackup.read(ConfigBackup.export(from, "Trackhop test (Android)")))
+            val sent = fields(from.store.data.settings); val after = fields(to.store.data.settings)
+            for ((name, how) in settings) when (how) {
+                FILE -> assertEquals("$name does not come with the file", sent[name], after[name])
+                JOINED -> {
+                    assertTrue("$name does not come with the file: ${after[name]}", holds(after[name], sent[name]))
+                    assertTrue("$name: what was here is gone: ${after[name]}", holds(after[name], before[name]))
+                }
+                else -> assertEquals("$name is said to stay on the device", before[name], after[name])
+            }
+        }
+    }
+
+    /** A setting whoever wrote the file has no screen for is nobody's choice there: this device keeps its own. */
+    @Test fun whatTheOtherKindNeverSetsStays() {
+        for ((writtenBy, unset) in listOf("Trackhop test (Android)" to ConfigBackup.SERVER_SETTINGS, "Trackhop test" to ConfigBackup.APP_SETTINGS)) {
+            val to = device(fullSettings(here = false).copy(deviceId = "this-one"))
+            val before = fields(to.store.data.settings)
+            ConfigBackup.import(to, ConfigBackup.read(ConfigBackup.export(device(), writtenBy)))
+            val after = fields(to.store.data.settings)
+            assertEquals(unset.associateWith { before[it] }, unset.associateWith { after[it] })
+        }
+    }
+
+    /** The two lists of names above are the code's: the server never writes a setting said to be the app's, nor the app one of the server's. */
+    @Test fun whoSetsWhat() {
+        fun setIn(dir: String, names: Set<String>) = sources(dir).flatMap { (_, text) -> names.filter { Regex("""\bcopy\([^\n]*\b$it = """).containsMatchIn(text) } }.distinct()
+        assertEquals(emptyList<String>(), setIn("server/src/main", ConfigBackup.APP_SETTINGS))
+        assertEquals(emptyList<String>(), setIn("android/app/src/main", ConfigBackup.SERVER_SETTINGS))
+    }
+
+    // ---------------------------------------------------------------- the fullest files
+
+    /**
+     * The fullest set-up there is, plain and encrypted, in build/backup-now: with every setting, the history,
+     * plugins and all, it is read here whole. An older version is fed the same files by hand before a
+     * release: who goes back to it has to be able to read them (how: docs-dev/backups.md).
+     */
+    @Test fun theFullestFilesAreReadWhole() {
+        val from = device(fullSettings(here = false).copy(deviceId = "the-other"))
+        val stopped = SyncReport("r2", "j", "A sync", 2, 1, dailyStop = DailyStop("youtube", 3), stopped = true, roundEnds = 4)
+        from.store.update { d -> fullState().let { it.copy(reports = it.reports + stopped, settings = d.settings) } }
+        from.store.flush()
+        from.tokens.set("lastfm", Tokens(accessToken = "token-of-the-test", userName = "anna"))
+        File(from.dataDir, "csv").apply { mkdirs() }.let { File(it, "Città.csv").writeText("Title,Artist\nSong,Björk 中\n") }
+        Notify.put(from, Notify.Channel("t1", Notify.Kind.TELEGRAM, "Chat", true, setOf(Notify.Event.FAILED), mapOf("token" to "1:OF-THE-TEST", "chat" to "7")))
+        val written = ConfigBackup.read(ConfigBackup.export(from, "Trackhop test", history = true, deviceName = "Test")).copy(
+            plugins = listOf(SavedPlugin("org.example.p", "{}", "https://p.example.org", listed = false, granted = setOf("read"), enabled = true)),
+            pluginsUsed = listOf(UsedPlugin("web", "org.example.p", "P", "1.0", listOf("j"))),
+        )
+        val plain = Notify.intoBackup(from, json.encodeToString(ConfigBackup.Snapshot.serializer(), written))
+        val secrets = EncryptedBackup.collect(from).copy(pluginKeys = mapOf("org.example.p" to SavedKey("https://p.example.org", "key-of-the-test")))
+        val password = "correct horse battery"
+        val sealed = EncryptedBackup.wrap(plain, secrets, password.toCharArray())
+        val dir = File(root, "android/core/build/backup-now").apply { mkdirs() }
+        File(dir, "setup.trackhop").writeText(plain)
+        File(dir, "setup-encrypted.trackhop").writeText(sealed)
+        File(from.dataDir, "store.json").copyTo(File(dir, "store.json"), overwrite = true)
+
+        val opened = EncryptedBackup.unwrap(sealed, password.toCharArray())
+        assertEquals(secrets, opened.secrets)
+        for (text in listOf(plain, opened.plain)) {
+            assertEquals(written, ConfigBackup.read(text))
+            assertEquals(listOf("t1"), Notify.inBackup(text).map { it.id })
+        }
+    }
+
+    // ---------------------------------------------------------------- the small stores: Env.keyValues and the app's preferences
+
+    private val stores = mapOf(
+        // The channels, without their secrets; those only in the encrypted backup.
+        "notify" to JOINED,
+        "tokens" to ENCRYPTED, "tokens_plain" to ENCRYPTED, // every sign-in and key (Env.tokens)
+        // The web connectors' sessions, by the Bridge itself; a server's are in its Env.tokens.
+        "<fileName>" to ENCRYPTED, "amazon_session" to ENCRYPTED, "\${name}_plain" to ENCRYPTED, "<plainName>" to ENCRYPTED,
+
+        "api" to MISSED, // the API's token and what it may do, the webhook's address, secret and events
+        "ui" to MISSED, // the look of the server's pages, the country of its concerts
+        "lyrics_folders" to MISSED, "lyrics_state" to MISSED, "lidarr_send_later" to MISSED, "lidarr_sent_albums" to MISSED, // the server's lyrics and Lidarr
+        "concert_diary" to MISSED, "lifetime" to MISSED, "discogs" to MISSED, // setlist.fm's diary, the listening export, the collection and wantlist read: to read again
+        "concerts_state" to MISSED, "spotify_charts" to MISSED, // the country and the range chosen
+        "unplayable_fixes" to MISSED, // the way back from the last replacement in each playlist
+        "app_locale" to MISSED, "discover_prices" to MISSED, "poster" to MISSED, "records" to MISSED, "ai_draft" to MISSED, // the app's language, what was typed or picked on a page
+
+        "oauth" to DEVICE, // the assistants allowed on this server: they ask again
+        "automation" to DEVICE, "ytm_profiles" to DEVICE, "amazon_region" to DEVICE, "bridge_consent" to DEVICE, "ytm_verification" to DEVICE,
+        "backup_state" to DEVICE, "wanted_folder" to DEVICE, "wanted_folder_state" to DEVICE, "games_\$service" to DEVICE, // what was written in this device's folders
+        "destination_copy_ok" to DEVICE, "subsonic_rewrites" to DEVICE, "running" to DEVICE, "offline_queue" to DEVICE, "auth_pending" to DEVICE, "key_steps" to DEVICE, "plex_signin" to DEVICE, // under way
+        "session_keep_alive" to DEVICE, "keepalive" to DEVICE, "server_alerts" to DEVICE, "unplayable_weekly" to DEVICE, "radio" to DEVICE, // when, and what was told
+        "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,
+        "crash_log" to DEVICE, "host_log" to DEVICE,
+
+        "artist_alerts" to AGAIN, "concert_alerts" to AGAIN, // what was seen: the first look says nothing
+        "apple_favorites" to AGAIN, "plex_loved" to AGAIN, "apple_full_list_write" to AGAIN, "signed_in_users" to AGAIN, "library_scans" to AGAIN, "freshness" to AGAIN,
+        "artist_ids" to AGAIN, "artist_suggest" to AGAIN, "concerts" to AGAIN, "discogs_tracks" to AGAIN, "isrc_oracle" to AGAIN, "itunes_podcasts" to AGAIN, "lastfm-web" to AGAIN,
+        "lidarr_musicbrainz_release_plans" to AGAIN, "musicbrainz_artist_aliases" to AGAIN, "musicbrainz_artist_names" to AGAIN, "musicbrainz_artist_releases" to AGAIN,
+        "musicbrainz_isrc" to AGAIN, "musicbrainz_isrc_artists" to AGAIN, "musicbrainz_isrc_titles" to AGAIN, "musicbrainz_places" to AGAIN, "new_releases" to AGAIN,
+        "setlists" to AGAIN, "setlists_state" to AGAIN, "spotify_concerts" to AGAIN, "venues_top" to AGAIN,
+        "<ServerWebHost.kvName>" to AGAIN, // each web connector's own
+        "<name>" to AGAIN, // the platforms' own way in: any of the above
+    )
+
+    @Test fun everySmallStoreIsDecided() {
+        val calls = Regex("""(?:keyValues\(|getSharedPreferences\(|EncryptedSharedPreferences\.create\(\s*\w+,)\s*([^,()\s]+|"[^"]*")""")
+        decided("Env.keyValues and getSharedPreferences", stores.keys, names(calls))
+    }
+
+    // ---------------------------------------------------------------- the files
+
+    private val files = mapOf(
+        "store.json" to FILE, // the state above
+        "csv" to JOINED, "plugins" to JOINED, // the File playlists; the web plugins, their keys in the encrypted backup
+        "run-history.json" to HISTORY, // the server's longer one: the file has the runs of the state
+        "tokens.json" to ENCRYPTED, "kv" to MISSED, "shared_prefs" to MISSED, // the stores above, one by one
+        "destination-copies" to MISSED, "shared" to MISSED, // the copies from before a big sync; the shared playlists and their history
+        "users.json" to MISSED, "invites.json" to MISSED, "groups" to MISSED, // the people of a shared server, and the shared playlists it keeps for others
+        "several-people" to DEVICE, "sessions.json" to DEVICE, "cli.json" to DEVICE, "\$FILE.tmp" to DEVICE, "updates.properties" to DEVICE, "uploads" to DEVICE, "unfinished" to DEVICE,
+        "diagnostics.log" to DEVICE, "songport.log" to DEVICE, "device-logs" to DEVICE, "databases" to DEVICE,
+        "plugin-registry" to AGAIN, "lyrics-misses.tsv" to AGAIN, "lists" to AGAIN,
+    )
+
+    /** The files each source names right under the data folder. Those deeper down belong to one of these. */
+    @Test fun everyFileIsDecided() {
+        val calls = Regex("""\bFile\((?:File\()*[\w.]*\b(?:dataDir|filesDir|applicationInfo\.dataDir)\)*, ([^,()\s]+|"[^"]*")\)""")
+        decided("files in the data folder", files.keys, names(calls) + "store.json")
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private val json = Json { encodeDefaults = true }
+    private fun fields(d: StoreData) = json.encodeToJsonElement(StoreData.serializer(), d).jsonObject
+    private fun fields(s: Settings) = json.encodeToJsonElement(Settings.serializer(), s).jsonObject
+
+    private fun holds(all: JsonElement?, part: JsonElement?): Boolean = when {
+        all is JsonArray && part is JsonArray -> all.containsAll(part)
+        all is JsonObject && part is JsonObject -> part.all { (k, v) -> all[k] == v }
+        else -> all == part
+    }
+
+    private fun decided(where: String, table: Set<String>, found: Set<String>) {
+        assertTrue("$where: too few found, the search is broken: $found", found.size > 20)
+        assertEquals("$where: new, decide what a backup does with them and add them to the table", emptySet<String>(), found - table)
+        assertEquals("$where: gone, take them out of the table", emptySet<String>(), table - found)
+    }
+
+    private val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "android/core").isDirectory }
+    private fun sources(dir: String) = File(root, dir).walkTopDown().filter { it.extension == "kt" }.map { it.name to it.readText() }.toList()
+
+    /** What [calls] finds in the sources of the app, the engine, the Bridge and the server: the text itself, a constant's value, or `<the code>`. */
+    private fun names(calls: Regex): Set<String> {
+        val constant = Regex("""const val (\w+)\s*=\s*"([^"]*)"""")
+        val dirs = listOf("core", "ytm", "app", "bridge").flatMap { m -> File(root, "android/$m/src").list().orEmpty().filterNot { "test" in it.lowercase() }.map { "android/$m/src/$it" } } + "server/src/main"
+        return dirs.flatMap(::sources).flatMap { (_, text) ->
+            val constants = constant.findAll(text).associate { it.groupValues[1] to it.groupValues[2] }
+            calls.findAll(text).map { it.groupValues[1] }.map { a -> if (a.startsWith("\"")) a.trim('"') else constants[a] ?: "<${a.removeSuffix(":")}>" }
+        }.toSet()
+    }
+}

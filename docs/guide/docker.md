@@ -1052,8 +1052,8 @@ channels*: there their keys are kept encrypted on the phone and never exported e
 −removed` and the error's first line: never your tokens or your server's address. Sending happens
 apart from the sync (10 seconds at most per channel); a channel that fails is noted in the log and
 never fails the sync. Tokens are kept in the data folder like the sign-ins, shown masked
-(`••••abcd`), and left out of the `.trackhop` set-up file: after restoring it on another server,
-enter them again (the channels wait, turned off). On a server for several people each has their own.
+(`••••abcd`), and left out of the plain `.trackhop` set-up file: after restoring it on another server,
+enter them again (the channels wait, turned off). The encrypted full backup carries them. On a server for several people each has their own.
 
 - **Telegram**: make a bot with [@BotFather](https://t.me/BotFather) (`/newbot`) and paste its token;
   send your bot a message, then enter your chat id (@userinfobot tells it; a channel's `@name` works
