@@ -1351,10 +1351,6 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `GET /api/v1/hopback/libraries/{service}` | What a music service's library offers a Hopback: its liked songs (`liked`, or null) and the playlists you made there (`playlists`: `id`, `name`, `tracks`, -1 when not told), and `max`, the lists read at most. |
 | `GET /api/v1/hopback/{hopback}` | One Hopback, by its id or `latest`. |
 | `GET /api/v1/hopback/{hopback}/card` | Its card as a PNG image: a plainer card than the app's, with the same figures. |
-| `GET /api/v1/wrapped` | **Deprecated**: `GET /api/v1/hopback` under its old name (there its list also comes as `wrapped`). Kept for one release: use `/hopback`. |
-| `POST /api/v1/wrapped` | **Deprecated**: `POST /api/v1/hopback` under its old name. Kept for one release. |
-| `GET /api/v1/wrapped/{wrapped}` | **Deprecated**: `GET /api/v1/hopback/{hopback}` under its old name. Kept for one release. |
-| `GET /api/v1/wrapped/{wrapped}/card` | **Deprecated**: `GET /api/v1/hopback/{hopback}/card` under its old name. Kept for one release. |
 | `GET /api/v1/poster` | A playlist poster's contents: `?service=spotify&playlist=<id or name>&layout=classic` (`minimal`, `bold`). The songs it lists, those you play most first (from the playlist's own server, else the first listening service connected; `fromPlays` marks them), the `lineup` of its most present artists, the `palette` from its cover (`ground`, `groundEnd`, `ink`, `accent`), its header, a `note` on where the plays came from and `coverPrompt`, the words for an image AI. The page draws the poster: **Tools › Playlist poster**. |
 | `GET /api/v1/followed` | The artists you follow, what each is checked for (`releases`, `concerts`, `merch`, `records`) and whether `muted`; whether the look runs on a schedule (`enabled`, `every` day or week), the concerts' `country`, how many notification `channels` take the news, and the `latest` news. |
 | `PATCH /api/v1/followed` | Turn the scheduled look on or off, every day or week: `{"enabled": true, "every": "week"}`. |

@@ -25,14 +25,11 @@ internal object McpV2 {
     private val PLAYLIST = Mcp.Param("playlist", "string", "The playlist's name or id, as list_playlists shows them.")
     private val ARTIST = Mcp.Param("artist", "string", "The artist's name, as the user says it or list_followed_artists shows it.")
 
-    /** Old tool names still answered, never listed: Hopback's tools were get_wrapped and make_wrapped (deprecated, kept one release). */
-    val aliases: Map<String, String> get() = if (!Features.v2) emptyMap() else mapOf("get_wrapped" to "get_hopback", "make_wrapped" to "make_hopback")
-
     val tools: List<Mcp.Tool>
         get() = if (!Features.v2) emptyList() else listOf(
             Mcp.Tool("get_hopback", "Read the user's Hopback", "The user's Hopback (their year in review, any time) made from what they really played: the listening services connected (and the periods each can tell) and the Hopback made so far, newest first, each with its top artists and songs (with plays where the service counts them), musical age, decades, period and service. With hopback: only that one (its id, or latest).",
                 listOf(Mcp.Param("hopback", "string", "One Hopback: its id, or latest.", required = false)), readOnly = true) { a ->
-                (a.opt("hopback") ?: a.opt("wrapped"))?.let { Mcp.Call("hopback", listOf("show", it)) } ?: Mcp.Call("hopback")
+                a.opt("hopback")?.let { Mcp.Call("hopback", listOf("show", it)) } ?: Mcp.Call("hopback")
             },
             Mcp.Tool("make_hopback", "Make a Hopback", "Makes a new Hopback (a year in review, for any period) from what the user played on a listening service (Last.fm, ListenBrainz, their own server's play counts, Spotify, Deezer, TIDAL or YouTube Music; or the playlists and liked songs of one or more music services) over a period, and keeps it in their history. Can take a minute. Its card is a PNG at the API's /hopback/{id}/card, or Tools › Hopback on Trackhop's page.",
                 listOf(

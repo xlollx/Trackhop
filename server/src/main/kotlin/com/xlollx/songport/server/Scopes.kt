@@ -80,8 +80,6 @@ internal object Scopes {
         // Settings and the rest.
         "change_setting" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
         "check_followed_artists" to SETTINGS, "send_missing_to_lidarr" to SETTINGS, "prepare_issue" to SETTINGS, "make_hopback" to SETTINGS,
-        // The old names of two tools (McpV2.aliases).
-        "get_wrapped" to READ, "make_wrapped" to SETTINGS,
     )
 
     /** True when [granted] (null: everything) may call [tool]. */
@@ -130,7 +128,7 @@ internal object Scopes {
         "POST /notifications/history/read" to SETTINGS, "DELETE /notifications/history" to SETTINGS, "PUT /webhook" to SETTINGS, "DELETE /webhook" to SETTINGS,
         "POST /followed" to SETTINGS, "PATCH /followed" to SETTINGS, "PATCH /followed/{}" to SETTINGS, "DELETE /followed/{}" to SETTINGS, "POST /followed/check" to SETTINGS,
         "POST /venues" to SETTINGS, "DELETE /venues/{}" to SETTINGS, "POST /wanted/lidarr/send" to SETTINGS, "POST /wanted/lidarr/test" to SETTINGS,
-        "POST /wanted/got" to SETTINGS, "POST /wanted/import" to SETTINGS, "POST /report" to SETTINGS, "POST /hopback" to SETTINGS, "POST /wrapped" to SETTINGS,
+        "POST /wanted/got" to SETTINGS, "POST /wanted/import" to SETTINGS, "POST /report" to SETTINGS, "POST /hopback" to SETTINGS,
         "PUT /tools/lifetime" to SETTINGS, "DELETE /tools/lifetime" to SETTINGS, "POST /lyrics" to SETTINGS, "POST /tools/nolyrics/save" to SETTINGS,
         "PATCH /tools/unplayable/weekly" to SETTINGS, "POST /records/mine" to SETTINGS, "POST /records/mine/bought" to SETTINGS, "POST /records/mine/remove" to SETTINGS,
         "POST /device-logs" to SETTINGS, "DELETE /device-logs/{}" to SETTINGS,

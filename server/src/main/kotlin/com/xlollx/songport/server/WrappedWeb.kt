@@ -43,8 +43,8 @@ import javax.imageio.ImageIO
  * period, and the top artists and songs, the musical age and the decades, made by :core's
  * [Wrapped.fromListening]. Kept in the user's own history (the app's, [Wrapped.remember]).
  *
- * The page (Tools › Wrapped), the API (GET and POST /api/v1/wrapped, the card as a PNG), the
- * command line (`trackhop wrapped`) and MCP (get_wrapped, make_wrapped). The card is drawn here
+ * The page (Tools › Hopback), the API (GET and POST /api/v1/hopback, the card as a PNG), the
+ * command line (`trackhop hopback`) and MCP (get_hopback, make_hopback). The card is drawn here
  * with Java's own 2D drawing (the app's renderer is Android's Canvas): a plainer one, the same
  * figures; the page also shows it as HTML, with the covers.
  */
@@ -764,17 +764,15 @@ internal fun Web.wrappedPage(r: Web.Req, rest: List<String>) {
 
 /**
  * GET /api/v1/hopback, POST /api/v1/hopback, GET and DELETE /api/v1/hopback/{hopback}, GET /api/v1/hopback/{hopback}/card.
- * /api/v1/wrapped (and its "wrapped" list) is the same call under its old name: deprecated, kept one release.
+ * /api/v1/wrapped, their name until 2.4, says where they went.
  */
 internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit, bytes: (ByteArray, String) -> Unit): Boolean {
-    if (rest.firstOrNull() != "hopback" && rest.firstOrNull() != DEPRECATED_API) return false
+    if (rest.firstOrNull() == "wrapped") return true.also { error(410, "This call has a new name: /api/v1/hopback.") }
+    if (rest.firstOrNull() != "hopback") return false
     when {
         rest.size == 1 && method == "GET" -> json(200, buildJsonObject {
-            val made = JsonArray(ServerWrapped.history(env).map { ServerWrapped.json(it) })
             put("sources", ServerWrapped.sourcesJson(ServerWrapped.sources(env), ServerWrapped.libraries(env)))
-            put("hopback", made)
-            // Deprecated: the old call (/api/v1/wrapped) also says the list under its old name, for the clients written then (one release).
-            if (rest.first() == DEPRECATED_API) put(DEPRECATED_API, made)
+            put("hopback", JsonArray(ServerWrapped.history(env).map { ServerWrapped.json(it) }))
         })
         rest.size == 1 && method == "POST" -> {
             val b = body() ?: JsonObject(emptyMap())
@@ -809,6 +807,3 @@ internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> Json
     }
     return true
 }
-
-/** Hopback's old first word in the API (/api/v1/wrapped): an alias of /api/v1/hopback, deprecated, kept one release. */
-internal const val DEPRECATED_API = "wrapped"

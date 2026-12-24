@@ -456,7 +456,7 @@ object Mcp {
             "tools/list" -> reply(id, toolList(scopes))
             "tools/call" -> {
                 val name = (params["name"] as? JsonPrimitive)?.contentOrNull ?: return error(id, -32602, "Missing tool name")
-                val tool = TOOLS.firstOrNull { it.name == (McpV2.aliases[name] ?: name) } ?: return error(id, -32602, "Unknown tool: $name")
+                val tool = TOOLS.firstOrNull { it.name == name } ?: return error(id, -32602, "Unknown tool: $name")
                 if (!Scopes.allowsTool(scopes, tool.name)) return reply(id, result(false, Scopes.toolRefusal(tool.name)))
                 val args = params["arguments"] as? JsonObject ?: JsonObject(emptyMap())
                 // Whatever an argument holds, the answer is a result the assistant can read and correct: never the end of the server.
