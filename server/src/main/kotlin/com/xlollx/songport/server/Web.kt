@@ -1302,6 +1302,7 @@ $removals"""
 $help</div>"""
         }
         val (service, about, cookie) = when (p) {
+            is AppleWebServerProvider -> Triple("Apple", env.text(p.noteName), "<code>media-user-token</code>")
             is SpotifyWebServerProvider -> Triple(
                 "Spotify",
                 "Spotify without a developer key, through the open.spotify.com web player. The official route with your own key stays available as “Spotify”.",

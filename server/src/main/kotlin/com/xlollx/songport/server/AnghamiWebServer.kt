@@ -78,6 +78,7 @@ class AnghamiWebServerProvider(override val slot: String = "") : CookieConnector
     override fun disconnect(ctx: Env) {
         ctx.tokens.clear(id)
         cache(ctx).clear()
+        BrowserEngine.forget(ctx.dataDir, id)
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx) { c -> c.playlists().map { Playlist(it.id, it.name, it.count, imageUrl = it.image) } }.logged(ctx, this, "playlists")

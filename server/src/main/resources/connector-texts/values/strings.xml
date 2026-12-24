@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop's and Docker's own texts (the browser, the web connectors that only they word this way): never in the app. -->
+<resources>
+    <string name="browser_signin_button">Sign in with the browser</string>
+    <string name="browser_signin_desc">A window of the browser on this computer opens on the page of %1$s. Sign in there as you always do, then close the window. Trackhop keeps only the session, never your password.</string>
+    <string name="browser_signin_desc_shown">The page of %1$s opens here, in a browser that runs next to Trackhop. Sign in as you always do, then press \"I have signed in\". Trackhop keeps only the session, never your password.</string>
+    <string name="browser_open_title">Sign in to %1$s in the window that opened.</string>
+    <string name="browser_open_desc">When you are done, close the window or press \"%1$s\".</string>
+    <string name="browser_done_button">I have signed in</string>
+    <string name="browser_cancel_button">Cancel</string>
+    <string name="browser_back_to_window">Back to the window</string>
+    <string name="browser_checking">Checking the session with %1$s…</string>
+    <string name="browser_done_ok">Signed in to %1$s.</string>
+    <string name="browser_is_off">Signing in with the browser is turned off in Settings.</string>
+    <string name="browser_missing_none">To sign in with the browser, install Chrome, Edge, Brave or Chromium on this computer and restart Trackhop. Until then, paste the session as explained below.</string>
+    <string name="browser_missing_package">This package of Trackhop cannot open the browser of the computer. Paste the session as explained below, or install Trackhop from trackhop.org to sign in with the browser.</string>
+    <string name="browser_missing_container">You can also sign in here without copying anything: add the Trackhop browser next to this server.</string>
+    <string name="browser_guide">How to add it</string>
+    <string name="browser_paste_instead">Or paste the session of a browser</string>
+    <string name="browser_same">I copied it from this same browser (Trackhop then uses its user agent and language)</string>
+    <string name="browser_setting">Sign in to the web connectors with the browser (%1$s)</string>
+    <string name="browser_setting_desc">When this is off, sessions can only be pasted, and Trackhop never opens the browser to renew one.</string>
+    <string name="browser_page_title">Sign in to %1$s</string>
+    <string name="browser_page_hint">This is the real page of %1$s: its address is at the top of the window. What you type goes to that page and is not saved.</string>
+    <string name="browser_page_type">Type here</string>
+    <string name="browser_page_show">Show</string>
+    <string name="browser_page_lost">Connection lost. Trying again…</string>
+    <string name="browser_page_taken">This window is now open on another page.</string>
+    <string name="browser_http_warning">This page is not encrypted (http). A password you type here can be read by others on the network between you and the server. Go on only on your home network, or open Trackhop with https.</string>
+    <string name="browser_http_continue">Go on</string>
+    <string name="browser_error_start">%1$s: the browser did not open. Try again; if it happens again, paste the session.</string>
+    <string name="browser_error_closed">%1$s: sign-in cancelled.</string>
+    <string name="browser_error_time">%1$s: the window was closed because nobody was using it.</string>
+    <string name="browser_error_not_signed_in">%1$s: you are not signed in on that page yet. If %1$s refuses the sign-in there, paste the session of a browser where you are signed in.</string>
+    <string name="browser_error_busy">%1$s: the browser is being used for another sign-in. Try again in a few minutes.</string>
+    <string name="browser_error_key">%1$s: the browser container belongs to another Trackhop. Give both the same TRACKHOP_BROWSER_KEY, or delete the browser container\'s data.</string>
+    <string name="browser_error_container">%1$s: the browser container does not answer. Check that it is running.</string>
+    <string name="provider_note_apple_web">Sign in with your Apple Account on music.apple.com: no Apple Developer Program and no phone needed. It needs an Apple Music subscription. It uses the web player\'s session: not an official route, against Apple\'s terms, may stop working.</string>
+    <string name="apple_web_no_session">This holds no Apple Music session: the cookie media-user-token is missing. Copy it from a browser where you are signed in to music.apple.com.</string>
+    <string name="apple_web_signed_out">Apple refused this session: it is signed out or expired. Sign in to music.apple.com again and copy a new one.</string>
+</resources>

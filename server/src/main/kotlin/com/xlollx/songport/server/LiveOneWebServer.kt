@@ -81,6 +81,7 @@ class LiveOneWebServerProvider(override val slot: String = "") : CookieConnector
     override fun disconnect(ctx: Env) {
         ctx.tokens.clear(id)
         cache(ctx).clear()
+        BrowserEngine.forget(ctx.dataDir, id)
     }
 
     /** No playlists of one's own on a free account: the presets are the liked songs. */

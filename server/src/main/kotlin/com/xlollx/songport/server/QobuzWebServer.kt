@@ -82,6 +82,7 @@ class QobuzWebServerProvider(override val slot: String = "") : CookieConnector {
     override fun disconnect(ctx: Env) {
         ctx.tokens.clear(id)
         cache(ctx).clear()
+        BrowserEngine.forget(ctx.dataDir, id)
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> =

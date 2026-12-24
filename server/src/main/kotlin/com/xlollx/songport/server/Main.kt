@@ -41,10 +41,9 @@ import java.io.File
  * The connectors a server can use: the official APIs, the personal servers, YouTube Music, Spotify
  * and Deezer with cookies pasted from a browser (unofficial: [CookieConnector]), and public
  * SoundCloud, NetEase Cloud Music and QQ Music public links as read-only sources (unofficial too:
- * [SoundCloudProvider], [NeteaseProvider], [QqMusicProvider]). The other web
- * connectors (Amazon Music, Apple Music without a key) run the service's own web player in an
- * Android WebView, and Apple Music's official route signs in with MusicKit JS in one too: none of
- * them exists without a phone.
+ * [SoundCloudProvider], [NeteaseProvider], [QqMusicProvider]). Apple Music's official route signs in
+ * with MusicKit JS in an Android WebView and exists only on the phone; here it is its web player's
+ * session ([AppleWebServerProvider]).
  *
  * [officialOnly] (the Microsoft Store's package, like the app's Play build) leaves the unofficial
  * ones out: the official APIs, the personal servers, Last.fm, ListenBrainz and files remain.
@@ -77,6 +76,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
     listOfNotNull(
         Factory(SpotifyProvider.SERVICE) { SpotifyProvider(it) },
         Factory(SpotifyWebServerProvider.SERVICE) { SpotifyWebServerProvider(it) }.takeUnless { officialOnly },
+        Factory(AppleWebServerProvider.SERVICE) { AppleWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(YouTubeProvider.SERVICE) { YouTubeProvider(it) },
         Factory(YtmServerProvider.SERVICE) { YtmServerProvider(it) }.takeUnless { officialOnly },
         Factory(TidalProvider.SERVICE) { TidalProvider(it) },

@@ -64,6 +64,7 @@ class TunefindWebServerProvider(override val slot: String = "") : CookieConnecto
     override fun disconnect(ctx: Env) {
         ctx.tokens.clear(id)
         cache(ctx).clear()
+        BrowserEngine.forget(ctx.dataDir, id)
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> = listOf(

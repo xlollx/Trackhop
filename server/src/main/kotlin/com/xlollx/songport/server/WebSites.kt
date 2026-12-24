@@ -1,6 +1,7 @@
 package com.xlollx.songport.server
 
 import com.xlollx.songport.ytmbridge.AnghamiWebClient
+import com.xlollx.songport.ytmbridge.AppleWebClient
 import com.xlollx.songport.ytmbridge.AudiomackWebClient
 import com.xlollx.songport.ytmbridge.GaanaWebClient
 import com.xlollx.songport.ytmbridge.LiveOneWebClient
@@ -25,17 +26,23 @@ internal class WebSite(
     /** The session as one of the page's own requests carries it (address, headers): read by opening [homeUrl] once more. */
     val request: ((String, Map<String, String>) -> String?)? = null,
 ) {
-    class Cookies(val domains: List<String>, val signedIn: List<String>)
+    /** [keep]: the only ones the connector needs, when the site has others that are better left where they are. */
+    class Cookies(val domains: List<String>, val signedIn: List<String>, val keep: List<String>? = null)
     class Storage(val origin: String, val read: (Map<String, String>) -> String?)
 
     /** The cookies' header when they are a signed-in session's; null otherwise. */
     fun session(all: List<BrowserCookie>): String? = cookies?.let { c ->
-        WebCookieJar.header(all, c.domains)?.takeIf { h -> c.signedIn.all { WebHost.cookieValue(h, it) != null } }
+        WebCookieJar.header(all.filter { c.keep == null || it.name in c.keep }, c.domains)?.takeIf { h -> c.signedIn.all { WebHost.cookieValue(h, it) != null } }
     }
 }
 
 /** Every web connector of Desktop and Docker. */
 internal object WebSites {
+    /** The player's token is all it needs: the Apple Account's own cookies stay in the browser's profile. */
+    val APPLE = WebSite(
+        AppleWebServerProvider.SERVICE, "Apple Music", "https://music.apple.com/", "https://music.apple.com/",
+        WebSite.Cookies(listOf("apple.com"), listOf(AppleWebClient.USER_COOKIE), keep = listOf(AppleWebClient.USER_COOKIE)),
+    )
     val SPOTIFY = WebSite(
         SpotifyWebServerProvider.SERVICE, "Spotify", "https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F", "https://open.spotify.com/",
         WebSite.Cookies(listOf("spotify.com"), listOf("sp_dc")),
@@ -77,7 +84,7 @@ internal object WebSites {
             url.takeIf { (host == "anghami.com" || host.endsWith(".anghami.com")) && "/gateway.php" in url && AnghamiWebClient.sessionIn(url) != null }
         },
     )
-    val all = listOf(SPOTIFY, YTM, DEEZER, AUDIOMACK, TUNEFIND, LIVEONE, GAANA, QOBUZ, ANGHAMI)
+    val all = listOf(APPLE, SPOTIFY, YTM, DEEZER, AUDIOMACK, TUNEFIND, LIVEONE, GAANA, QOBUZ, ANGHAMI)
 
     /** Tests put made-up sites here, served on this computer. */
     internal val forTests = java.util.concurrent.ConcurrentHashMap<String, WebSite>()

@@ -1,140 +1,204 @@
 package com.xlollx.songport.server
 
-import com.sun.net.httpserver.HttpServer
+import com.xlollx.songport.data.Tokens
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.net.InetSocketAddress
 import java.util.concurrent.TimeUnit
 
 /**
- * The hidden browser of Desktop and Docker (BrowserEngine, EngineSessions, SpotifyPlayerToken): where
- * it is found, how its cookies become a connector's session, and what the web player's requests
- * say. Fixtures only; the last test drives a real Chromium on a local page, and runs only when
- * TRACKHOP_BROWSER_TEST names one (never against a real service).
+ * The browser of Desktop and Docker without one: where it is looked for, how it is started, how what it
+ * holds becomes a connector's session, and who may see its window. What a real Chromium does with all
+ * this is in [BrowserRealTest].
  */
 class BrowserEngineTest {
     @get:Rule val tmp = TemporaryFolder()
 
-    @After fun reset() { BrowserEngine.where = null; BrowserEngine.windows = false }
+    @After fun reset() { BrowserEngine.place = null; BrowserEngine.missing = null; WebSites.forTests.clear() }
 
     private fun json(s: String) = Json.parseToJsonElement(s).jsonObject
+    private fun env() = ServerEnv(tmp.newFolder(), Strings.load(null), "http://localhost:8080")
 
-    @Test fun `the browser's port file names its socket`() {
-        assertEquals("ws://127.0.0.1:41234/devtools/browser/ab-12", BrowserEngine.activePort("41234\n/devtools/browser/ab-12\n"))
-        assertNull(BrowserEngine.activePort("41234\n"))
-        assertNull(BrowserEngine.activePort("0\n/devtools/browser/x"))
-        assertNull(BrowserEngine.activePort(""))
+    /** A browser that opens nothing and says what it was asked. */
+    private class Pretend(override val shown: Boolean) : BrowserPlace {
+        val asked = ArrayList<String>()
+        override val name = "Pretend"
+        override fun version() = "1"
+        override fun window(profile: String, start: WindowStart): PlainWindow { asked += "window"; throw BrowserException("browser_error_start", "pretend") }
+        override fun read(profile: String): BrowserSession { asked += "read"; throw BrowserException("browser_error_start", "pretend") }
+        override fun driven(profile: String, start: WindowStart): BrowserSession { asked += "driven"; throw BrowserException("browser_error_start", "pretend") }
+        override fun forget(profile: String) { asked += "forget $profile" }
+        override fun startPage(next: String?) = StartPage(next)
     }
 
-    @Test fun `a window for the sign-in, none to renew`() {
-        val p = File("/data/browser/spotify_bridge")
-        val window = BrowserEngine.launchArgs("chrome", p, headless = false, startUrl = "https://accounts.example/login")
-        assertEquals("chrome", window.first())
-        assertTrue("--user-data-dir=${p.absolutePath}" in window)
-        assertTrue("--remote-debugging-port=0" in window)
-        assertFalse(window.any { it.startsWith("--headless") })
-        assertEquals("https://accounts.example/login", window.last())
-        val hidden = BrowserEngine.launchArgs("chrome", p, headless = true, startUrl = null)
-        assertTrue("--headless=new" in hidden)
-        assertEquals("about:blank", hidden.last())
+    @Test fun `the browser is looked for where each system installs it`() {
+        val win = BrowserFinder.candidates(mapOf("ProgramFiles" to "C:\\Program Files", "LOCALAPPDATA" to "C:\\Users\\me\\AppData\\Local"), "Windows 11")
+        assertEquals("C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", win.first())
+        assertTrue("Edge is on every Windows", win.any { it.endsWith("msedge.exe") })
+        assertTrue(BrowserFinder.candidates(mapOf("HOME" to "/Users/me"), "Mac OS X").contains("/Users/me/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"))
+        val linux = BrowserFinder.candidates(mapOf("PATH" to "/usr/bin"), "Linux")
+        assertEquals("/usr/bin/google-chrome", linux.first())
+        assertTrue("/snap/bin/chromium" in linux)
+        assertEquals(listOf("/opt/mine"), BrowserFinder.candidates(mapOf("TRACKHOP_BROWSER" to " /opt/mine "), "Linux"))
+        assertEquals(File("/usr/bin/chromium"), BrowserFinder.locate(mapOf("PATH" to "/usr/bin"), "Linux") { it.path == "/usr/bin/chromium" })
+        assertNull(BrowserFinder.locate(mapOf("PATH" to "/usr/bin"), "Linux") { false })
+        // A Snap browser may not open Trackhop's hidden folder.
+        val data = File("/home/me/.local/share/trackhop")
+        assertEquals(File("/home/me/snap/chromium/common/trackhop-browser"), BrowserFinder.profilesRoot(File("/snap/bin/chromium"), data, mapOf("HOME" to "/home/me")))
+        assertEquals(File(data, "browser"), BrowserFinder.profilesRoot(File("/usr/bin/google-chrome"), data, mapOf("HOME" to "/home/me")))
     }
 
-    @Test fun `Chrome first, then Edge, where each system installs them`() {
-        val win = BrowserEngine.candidates(mapOf("ProgramFiles" to "C:\\PF", "LOCALAPPDATA" to "C:\\L"), "Windows 11")
-        assertEquals("C:\\PF\\Google\\Chrome\\Application\\chrome.exe", win.first())
-        assertTrue("C:\\PF\\Microsoft\\Edge\\Application\\msedge.exe" in win)
-        val edgeOnly = BrowserEngine.locate(mapOf("ProgramFiles(x86)" to "C:\\X"), "Windows 10") { it.path.endsWith("msedge.exe") }
-        assertEquals("C:\\X\\Microsoft\\Edge\\Application\\msedge.exe", edgeOnly?.path)
-        val mac = BrowserEngine.candidates(mapOf("HOME" to "/Users/u"), "Mac OS X")
-        assertEquals("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", mac.first())
-        val linux = BrowserEngine.locate(mapOf("PATH" to "/usr/bin:/snap/bin"), "Linux") { it.path == "/snap/bin/chromium" }
-        assertEquals("/snap/bin/chromium", linux?.path)
-        assertEquals(listOf("/opt/my/chrome"), BrowserEngine.candidates(mapOf("TRACKHOP_BROWSER" to "/opt/my/chrome"), "Linux"))
-        assertNull(BrowserEngine.locate(emptyMap(), "Linux") { false })
+    @Test fun `there is a browser only where one can be used, and the page can say why not`() {
+        val exe = tmp.newFile("chromium")
+        val with = mapOf("TRACKHOP_BROWSER" to exe.path)
+        fun set(edition: Html.Edition, env: Map<String, String>, officialOnly: Boolean = false, headless: Boolean = false) =
+            BrowserEngine.configure(edition, env, officialOnly, headless, tmp.root, os = "Linux").let { (BrowserEngine.place != null) to BrowserEngine.missing }
+        assertEquals(true to null, set(Html.Edition.DESKTOP, with))
+        assertEquals("the Store's package has the official connectors only", false to null, set(Html.Edition.DESKTOP, with, officialOnly = true))
+        assertEquals(false to null, set(Html.Edition.DESKTOP, mapOf("TRACKHOP_BROWSER" to "off")))
+        assertEquals("no screen, no window", false to null, set(Html.Edition.DESKTOP, with, headless = true))
+        assertEquals(false to "none", set(Html.Edition.DESKTOP, mapOf("TRACKHOP_BROWSER" to "/nowhere/chrome")))
+        assertEquals(false to "package", set(Html.Edition.DESKTOP, with + ("FLATPAK_ID" to "org.trackhop.Trackhop")))
+        assertEquals(false to "package", set(Html.Edition.DESKTOP, with + ("SNAP_NAME" to "trackhop")))
+        assertEquals("a server uses its container, never a program of its own", false to "container", set(Html.Edition.SERVER, with))
+        assertEquals(true to null, set(Html.Edition.SERVER, mapOf("TRACKHOP_BROWSER_HOST" to "trackhop-browser")))
+        assertTrue(BrowserEngine.place!!.shown)
+        // The key it is known by: made once, readable by nobody else.
+        val key = File(tmp.root, "browser.key").readText()
+        assertTrue(key.length >= 50)
+        assertEquals(key, RemoteBrowser.keyIn(tmp.root, null))
+        assertEquals("given", RemoteBrowser.keyIn(tmp.root, " given "))
     }
 
-    @Test fun `Desktop signs in with a window, Docker uses the Chromium next to it, the Store build none`() {
-        val exe = tmp.newFile("chrome")
-        BrowserEngine.configure(Html.Edition.DESKTOP, mapOf("TRACKHOP_BROWSER" to exe.path), officialOnly = false, headless = false)
-        assertTrue(BrowserEngine.available)
-        assertTrue(BrowserEngine.canSignIn)
-        // A desktop without a screen: the browser renews, it does not show windows.
-        BrowserEngine.configure(Html.Edition.DESKTOP, mapOf("TRACKHOP_BROWSER" to exe.path), officialOnly = false, headless = true)
-        assertTrue(BrowserEngine.available)
-        assertFalse(BrowserEngine.canSignIn)
-        BrowserEngine.configure(Html.Edition.DESKTOP, mapOf("TRACKHOP_BROWSER" to exe.path), officialOnly = true, headless = false)
-        assertFalse(BrowserEngine.available)
-        BrowserEngine.configure(Html.Edition.DESKTOP, mapOf("TRACKHOP_BROWSER" to "off"), officialOnly = false, headless = false)
-        assertFalse(BrowserEngine.available)
-        // A server: nothing unless it is told where.
-        BrowserEngine.configure(Html.Edition.SERVER, emptyMap(), officialOnly = false, headless = true)
-        assertFalse(BrowserEngine.available)
-        BrowserEngine.configure(Html.Edition.SERVER, mapOf("TRACKHOP_BROWSER_CDP" to "http://chromium:9222"), officialOnly = false, headless = true)
-        assertEquals(BrowserEngine.Where.Remote("http://chromium:9222"), BrowserEngine.where)
-        assertFalse(BrowserEngine.canSignIn)
-        BrowserEngine.configure(Html.Edition.SERVER, mapOf("TRACKHOP_BROWSER" to exe.path), officialOnly = false, headless = true)
-        assertTrue(BrowserEngine.where is BrowserEngine.Where.Local)
-        assertFalse(BrowserEngine.canSignIn)
+    @Test fun `the setting only turns it off, for that person`() {
+        BrowserEngine.place = Pretend(shown = false)
+        val one = env(); val two = env()
+        assertTrue(BrowserEngine.on(one))
+        BrowserEngine.turn(one, false)
+        assertFalse(BrowserEngine.on(one))
+        assertTrue(BrowserEngine.on(two))
+        assertFalse(EngineSessions.offersSignIn(one, DeezerWebServerProvider()))
+        assertTrue(EngineSessions.offersSignIn(two, DeezerWebServerProvider()))
+        BrowserEngine.turn(one, true)
+        assertTrue(BrowserEngine.on(one))
     }
 
-    @Test fun `each account has its own profile, gone on disconnect`() {
-        val data = tmp.newFolder("data")
-        val p = BrowserEngine.profileDir(data, "spotify_bridge@2")
-        assertEquals(File(data, "browser/spotify_bridge_2"), p)
-        File(p, "Default").mkdirs()
-        BrowserEngine.forget(data, "spotify_bridge@2")
-        assertFalse(p.exists())
+    @Test fun `the window of the sign-in is an ordinary one`() {
+        val l = BrowserLauncher(File("/usr/bin/chromium"), tmp.root, "Linux")
+        val start = WindowStart("https://accounts.example.com/", 1100, 760, 2, "it-IT", "Europe/Rome")
+        val window = l.arguments(BrowserLauncher.Mode.WINDOW, "p1", start)
+        listOf("remote-debugging", "headless", "enable-automation", "user-agent", "disable-blink", "load-extension", "no-sandbox", "disable-web-security").forEach { bad ->
+            assertTrue("$bad in $window", window.none { bad in it })
+        }
+        assertTrue("--lang=it-IT" in window)
+        assertEquals("https://accounts.example.com/", window.last())
+        // The page that is read has no network to say anything on.
+        val read = l.arguments(BrowserLauncher.Mode.READ, "p1", null)
+        assertTrue("--host-resolver-rules=MAP * ~NOTFOUND" in read)
+        assertTrue("no port on this computer", "--remote-debugging-pipe" in read && read.none { "remote-debugging-port" in it })
+        // What Trackhop drives keeps the browser's own name too, and says it is driven.
+        val driven = l.arguments(BrowserLauncher.Mode.DRIVEN, "p1", WindowStart("about:blank", hidden = true))
+        assertTrue(driven.none { "headless" in it || "user-agent" in it || "disable-blink" in it })
+        // The container's: everything through the gate, this machine's own names too, WebRTC included.
+        val gated = l.arguments(BrowserLauncher.Mode.WINDOW, "p1", start, proxy = "http://127.0.0.1:9")
+        assertTrue("--proxy-server=http://127.0.0.1:9" in gated && "--proxy-bypass-list=<-loopback>" in gated && "--force-webrtc-ip-handling-policy=disable_non_proxied_udp" in gated)
+        // Windows has no pipe to give: a port the system chooses, on this computer only.
+        assertTrue("--remote-debugging-port=0" in BrowserLauncher(File("chrome.exe"), tmp.root, "Windows 11").arguments(BrowserLauncher.Mode.READ, "p1", null))
+        assertEquals("ws://127.0.0.1:4711/devtools/browser/ab-c", BrowserLauncher.activePort("4711\n/devtools/browser/ab-c\n"))
+        assertNull(BrowserLauncher.activePort("0\n/devtools/browser/x"))
+        assertNull(BrowserLauncher.activePort("4711\n/elsewhere"))
     }
 
-    /** Storage.getCookies as Chromium answers it (made-up values). */
-    private val cdpCookies = json(
-        """{"cookies":[
-          {"name":"sp_dc","value":"DC1","domain":".spotify.com","path":"/","expires":1830000000.5,"httpOnly":true,"secure":true},
-          {"name":"sp_t","value":"T-outer","domain":".spotify.com","path":"/","expires":-1,"httpOnly":false,"secure":true},
-          {"name":"sp_t","value":"T-inner","domain":"open.spotify.com","path":"/","expires":-1,"httpOnly":false,"secure":true},
-          {"name":"empty","value":"","domain":".spotify.com","path":"/"},
-          {"name":"SAPISID","value":"G1","domain":".google.com","path":"/","secure":true},
-          {"name":"arl","value":"A1","domain":".deezer.com","path":"/","httpOnly":true,"secure":true}
-        ]}""",
-    )
-
-    @Test fun `the browser's cookies become the connector's Cookie header, HttpOnly ones too`() {
-        val cookies = WebCookieJar.fromCdp(cdpCookies)
-        assertEquals(6, cookies.size)
-        assertTrue(cookies.first { it.name == "sp_dc" }.httpOnly)
-        // Only the site's, one value per name (the most specific domain's), no empty ones.
-        assertEquals("sp_dc=DC1; sp_t=T-inner", WebCookieJar.header(cookies, WebSites.SPOTIFY.domains))
-        assertEquals("arl=A1", WebCookieJar.header(cookies, WebSites.DEEZER.domains))
-        assertNull(WebCookieJar.header(cookies, listOf("example.com")))
-        assertTrue(WebSites.SPOTIFY.signedIn(cookies))
-        assertTrue(WebSites.DEEZER.signedIn(cookies))
-        // Google's SAPISID before the redirect to YouTube: not signed in to YouTube Music yet.
-        assertFalse(WebSites.YTM.signedIn(cookies))
-        assertTrue(WebSites.YTM.signedIn(cookies + BrowserCookie("SAPISID", "Y1", ".youtube.com")))
-        // The header is what the paste form takes: the connectors read it back the same.
-        assertEquals("sp_dc=DC1; sp_t=T-inner", pastedCookies(WebCookieJar.header(cookies, WebSites.SPOTIFY.domains)!!, WebSites.SPOTIFY.domains, "sp_dc"))
+    @Test fun `a profile is one account's of one person, and says neither`() {
+        val a = BrowserEngine.profile(File("/data/users/ann"), "spotify_bridge")
+        assertNotEquals(a, BrowserEngine.profile(File("/data/users/bob"), "spotify_bridge"))
+        assertNotEquals(a, BrowserEngine.profile(File("/data/users/ann"), "spotify_bridge@2"))
+        assertTrue(Regex("[0-9a-f]{24}").matches(a))
+        val l = BrowserLauncher(File("x"), tmp.root, "Linux")
+        assertEquals("nothing climbs out of the folder", tmp.root, l.folder("../../etc").parentFile)
+        // Signing out takes the profile too.
+        val place = Pretend(shown = false).also { BrowserEngine.place = it }
+        val env = env()
+        listOf(AppleWebServerProvider(), SpotifyWebServerProvider(), DeezerWebServerProvider(), QobuzWebServerProvider(), AnghamiWebServerProvider(), GaanaWebServerProvider(),
+            AudiomackWebServerProvider(), TunefindWebServerProvider(), LiveOneWebServerProvider(), YtmServerProvider()).forEach { p ->
+            p.disconnect(env)
+            assertEquals(p.id, "forget ${BrowserEngine.profile(env.dataDir, p.id)}", place.asked.last())
+        }
     }
 
-    @Test fun `a stored session is seeded into a browser that has none`() {
-        val seeded = WebCookieJar.seed("sp_dc=DC1; __Host-sp_csrf_sid=C2; bad; =x", WebSites.SPOTIFY)
-        assertEquals(listOf("sp_dc", "__Host-sp_csrf_sid"), seeded.map { it.name })
-        assertEquals(".spotify.com", seeded[0].domain)
-        assertEquals("open.spotify.com", seeded[1].domain)
-        assertTrue(seeded.all { it.secure })
-        assertTrue(WebSites.SPOTIFY.signedIn(seeded))
-        val j = seeded[0].toJson()
-        assertEquals("DC1", j.text("value"))
-        assertNull(j["expires"])
+    @Test fun `each site's session is found in its cookies, and nothing more is kept than needed`() {
+        val cookies = listOf(
+            BrowserCookie("sp_dc", "DC1", ".spotify.com", httpOnly = true), BrowserCookie("sp_t", "T-outer", ".spotify.com"), BrowserCookie("sp_t", "T-inner", "open.spotify.com"),
+            BrowserCookie("empty", "", ".spotify.com"), BrowserCookie("sp_dc", "other", ".notspotify.com"),
+            BrowserCookie("media-user-token", "0.token%3D", ".music.apple.com"), BrowserCookie("myacinfo", "the Apple Account's own", ".apple.com"), BrowserCookie("aidsp", "x", "idmsa.apple.com"),
+        )
+        assertEquals("sp_dc=DC1; sp_t=T-inner", WebSites.SPOTIFY.session(cookies))
+        assertEquals("media-user-token=0.token%3D", WebSites.APPLE.session(cookies))
+        assertNull(WebSites.YTM.session(cookies))
+        assertNull("a visitor's cookies are no session", WebSites.DEEZER.session(listOf(BrowserCookie("sid", "s", ".deezer.com"))))
+        // What is found is what the paste form takes.
+        assertEquals("sp_dc=DC1; sp_t=T-inner", pastedCookies(WebSites.SPOTIFY.session(cookies)!!, listOf("spotify.com"), "sp_dc"))
+        val seeded = WebCookieJar.seed("sp_dc=DC1; __Host-sp_csrf_sid=C2; bad; =x", "open.spotify.com", "spotify.com", now = 0)
+        assertEquals(listOf(".spotify.com", "open.spotify.com"), seeded.map { it.domain })
+        assertTrue(seeded.all { it.secure && it.expires > 0 })
+        assertEquals("sp_dc=DC1; __Host-sp_csrf_sid=C2".split("; ").sorted(), WebSites.SPOTIFY.session(seeded)!!.split("; ").sorted())
+        // Every connector that takes a pasted session can be signed in to in the browser.
+        installServerConnectors()
+        com.xlollx.songport.providers.Providers.services().filterIsInstance<CookieConnector>().forEach { assertTrue(it.serviceId, WebSites.of(it.serviceId) != null) }
+    }
+
+    @Test fun `a window belongs to the page that opened it last`() {
+        val s = EngineSessions.SignIn(WebSites.DEEZER)
+        assertFalse(s.has(null)); assertFalse(s.has(""))
+        val first = s.claim()
+        assertTrue(first.length >= 39)
+        assertTrue(s.has(first))
+        val second = s.claim()
+        assertFalse("the page that had it before no longer sees it", s.has(first))
+        assertTrue(s.has(second))
+        assertFalse(EngineSessions.SignIn(WebSites.DEEZER).has(second))
+    }
+
+    @Test fun `no window opens by itself for a session pasted on Desktop`() {
+        val env = env()
+        env.tokens.set("ytm_bridge", Tokens(accessToken = "SAPISID=x"))
+        val here = Pretend(shown = false).also { BrowserEngine.place = it }
+        assertFalse(EngineSessions.maySeed(env, "ytm_bridge"))
+        assertNull(EngineSessions.renewCookies(env, "ytm_bridge", WebSites.YTM, "SAPISID=x"))
+        assertNull(SpotifyPlayerToken.capture(env, "spotify_bridge", "sp_dc=x"))
+        assertTrue(here.asked.isEmpty())
+        // Signed in there, or with a container somebody added for it: it may.
+        env.tokens.set("ytm_bridge", Tokens(accessToken = "SAPISID=x", extra = mapOf(EngineSessions.BROWSER to "1")))
+        assertTrue(EngineSessions.maySeed(env, "ytm_bridge"))
+        BrowserEngine.turn(env, false)
+        assertFalse(EngineSessions.maySeed(env, "ytm_bridge"))
+        BrowserEngine.turn(env, true)
+        BrowserEngine.place = Pretend(shown = true)
+        assertTrue(EngineSessions.maySeed(env, "spotify_bridge"))
+    }
+
+    @Test fun `a browser that does not open is said in the user's words, once`() {
+        val env = env()
+        BrowserEngine.place = Pretend(shown = false)
+        val p = DeezerWebServerProvider()
+        val s = EngineSessions.start(env, p, WindowStart(""))!!
+        val until = System.currentTimeMillis() + 10_000
+        while (s.running && System.currentTimeMillis() < until) Thread.sleep(20)
+        assertEquals(EngineSessions.Step.FAILED, s.step)
+        assertEquals(env.text("browser_error_start", "Deezer"), s.message)
+        assertTrue("the text is there", s.message!!.contains("Deezer"))
+        assertEquals(s, EngineSessions.takeEnded(env, p.id))
+        assertNull(EngineSessions.takeEnded(env, p.id))
+        assertFalse(p.isConnected(env))
     }
 
     @Test fun `the browser's answers and events are told apart`() {
@@ -179,68 +243,5 @@ class BrowserEngineTest {
         assertNull(visitor.token)
         assertFalse(SpotifyPlayerToken.isTokenRequest("https://open.spotify.com/api/tokens"))
         assertTrue(SpotifyPlayerToken.isTokenRequest("https://open.spotify.com/get_access_token?reason=transport"))
-    }
-
-    @Test fun `without the engine nothing is captured or renewed`() {
-        assertNull(SpotifyPlayerToken.capture(tmp.root, "spotify_bridge", "sp_dc=x", null))
-        assertNull(EngineSessions.renewCookies(tmp.root, "ytm", WebSites.YTM, "SAPISID=x", null))
-    }
-
-    /** A real Chromium on a local page: its cookies (HttpOnly too) and its requests' headers, as the connectors read them. */
-    @Test fun `a real browser hands over its cookies and the page's request headers`() {
-        val exe = System.getenv("TRACKHOP_BROWSER_TEST")?.takeIf { it.isNotBlank() }?.let(::File)
-        assumeTrue("set TRACKHOP_BROWSER_TEST to a Chromium to run", exe?.isFile == true)
-        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/") { ex ->
-            val body = if (ex.requestURI.path == "/") "<html><script>fetch('/api',{headers:{'Authorization':'Bearer page-own'}})</script></html>" else "{}"
-            if (ex.requestURI.path == "/") ex.responseHeaders.add("Set-Cookie", "sid=S1; Path=/; HttpOnly")
-            ex.responseHeaders.add("Content-Type", if (ex.requestURI.path == "/") "text/html" else "application/json")
-            val bytes = body.toByteArray()
-            ex.sendResponseHeaders(200, bytes.size.toLong())
-            ex.responseBody.use { it.write(bytes) }
-        }
-        server.start()
-        try {
-            BrowserEngine.where = BrowserEngine.Where.Local(exe!!, listOf("--no-sandbox"))
-            val base = "http://127.0.0.1:${server.address.port}/"
-            val site = WebSite("test", "Test", base, base, listOf("127.0.0.1"), "sid", "127.0.0.1")
-            val (auth, cookies) = EngineSessions.visit<String>(tmp.root, "test", site, stored = null, userAgent = null) { _, _, e ->
-                if (e.method != "Network.requestWillBeSent") return@visit null
-                val req = e.params.obj("request") ?: return@visit null
-                if (req.text("url")?.endsWith("/api") != true) null else req.obj("headers")?.entries?.firstOrNull { it.key.equals("authorization", true) }?.value?.toString()
-            }
-            assertEquals("\"Bearer page-own\"", auth)
-            assertEquals("sid=S1", cookies)
-            assertTrue(BrowserEngine.profileDir(tmp.root, "test").isDirectory)
-
-            // The same browser reached as Docker reaches its Chromium container: a fresh context, seeded with the stored session.
-            val profile = tmp.newFolder("remote")
-            val chrome = ProcessBuilder(BrowserEngine.launchArgs(exe.path, profile, headless = true, startUrl = null, extra = listOf("--no-sandbox")))
-                .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
-            try {
-                var ws: String? = null
-                repeat(100) { if (ws == null) { ws = runCatching { BrowserEngine.activePort(File(profile, "DevToolsActivePort").readText()) }.getOrNull(); if (ws == null) Thread.sleep(200) } }
-                val port = Regex(":(\\d+)/").find(ws!!)!!.groupValues[1]
-                BrowserEngine.where = BrowserEngine.Where.Remote("http://localhost:$port")
-                val sent = arrayOfNulls<String>(1)
-                server.createContext("/seeded") { ex ->
-                    sent[0] = ex.requestHeaders.getFirst("Cookie")
-                    val bytes = "<html>seeded</html>".toByteArray()
-                    ex.responseHeaders.add("Content-Type", "text/html")
-                    ex.sendResponseHeaders(200, bytes.size.toLong())
-                    ex.responseBody.use { it.write(bytes) }
-                }
-                val (loaded, remoteCookies) = EngineSessions.visit<Boolean>(tmp.root, "remote", site, stored = "__Host-sid=S9", userAgent = null, url = base + "seeded") { _, _, e ->
-                    if (e.method == "Page.loadEventFired") true else null
-                }
-                assertEquals(true, loaded)
-                assertEquals("__Host-sid=S9", sent[0])
-                assertEquals("__Host-sid=S9", remoteCookies)
-            } finally {
-                chrome.destroyForcibly()
-            }
-        } finally {
-            server.stop(0)
-        }
     }
 }

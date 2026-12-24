@@ -86,7 +86,7 @@ internal object EngineSessions {
 
     private fun run(env: Env, p: CookieConnector, place: BrowserPlace, s: SignIn, start: WindowStart) {
         val profile = BrowserEngine.profile(env.dataDir, p.id)
-        locked(profile) {
+        val (found, identity) = locked(profile) {
             place.startPage(s.site.loginUrl).use { first ->
                 val w = place.window(profile, start.copy(url = first.url))
                 s.window = w
@@ -98,10 +98,12 @@ internal object EngineSessions {
                 // A window that left at once was never one: another copy of the browser on the same profile, or no screen.
                 val identity = first.identity(500) ?: throw BrowserException("browser_error_start", "the window did not open")
                 val found = read(place, profile, s.site) ?: visitFor(place, profile, s.site) ?: throw BrowserException("browser_error_not_signed_in", "no signed-in session in the window's profile")
-                runBlocking { p.connect(env, found, identity.copy(version = place.version())) }
-                env.tokens.get(p.id)?.let { t -> env.tokens.set(p.id, t.copy(extra = t.extra + (BROWSER to "1"))) }
+                found to identity
             }
         }
+        // The profile is free again: the connector's own check may need the browser (Spotify's token).
+        runBlocking { p.connect(env, found, identity.copy(version = place.version())) }
+        env.tokens.get(p.id)?.let { t -> env.tokens.set(p.id, t.copy(extra = t.extra + (BROWSER to "1"))) }
     }
 
     /** Until the window is closed by its user, or they say they are done; the sentence that says why it was closed otherwise. */
@@ -166,7 +168,8 @@ internal object EngineSessions {
      * in in the browser, or the browser is a container somebody added for this. Never for a session pasted
      * on Desktop: no window opens by itself there.
      */
-    fun maySeed(env: Env, id: String): Boolean = BrowserEngine.on(env) && (BrowserEngine.place?.shown == true || env.tokens.get(id)?.extra?.get(BROWSER) != null)
+    fun maySeed(env: Env, id: String): Boolean = BrowserEngine.on(env) &&
+        (BrowserEngine.place?.shown == true || env.tokens.get(id)?.extra?.get(BROWSER) != null || signIns[key(env, id)]?.step == Step.CHECKING)
 
     /**
      * Opens [site]'s page for connector [id] in a window of Trackhop's own, on the profile of its sign-in
