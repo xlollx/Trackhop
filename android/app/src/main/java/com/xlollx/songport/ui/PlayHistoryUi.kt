@@ -19,7 +19,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -62,9 +61,10 @@ internal fun playedSince(ctx: Context, w: Wrapped.Saved): String? =
 
 /** What each of the [listening] sources can tell: a server's copies add their periods ([PlayHistory.periods]), read off the main thread. */
 @Composable
-internal fun periodsOffered(listening: List<Pair<Listening.Source, MusicProvider>>, again: Any?): Map<Listening.Source, List<Listening.Period>> {
+internal fun periodsOffered(listening: List<Pair<Listening.Source, MusicProvider>>): Map<Listening.Source, List<Listening.Period>> {
     val ctx = LocalContext.current
-    val offered by produceState(listening.associate { (s, _) -> s to s.periods }, listening.map { it.second.id }, again) {
+    val changes by PlayHistory.changes.collectAsState()
+    val offered by produceState(listening.associate { (s, _) -> s to s.periods }, listening.map { it.second.id }, changes) {
         value = withContext(Dispatchers.IO) { listening.associate { (s, p) -> s to PlayHistory.periods(ctx.env, s, p) } }
     }
     return offered
@@ -74,7 +74,8 @@ internal fun periodsOffered(listening: List<Pair<Listening.Source, MusicProvider
 @Composable
 internal fun PlayHistorySince(p: MusicProvider) {
     val ctx = LocalContext.current
-    val since by produceState<LocalDate?>(null, p.id) { value = withContext(Dispatchers.IO) { PlayHistory.since(ctx.env, p) } }
+    val changes by PlayHistory.changes.collectAsState()
+    val since by produceState<LocalDate?>(null, p.id, changes) { value = withContext(Dispatchers.IO) { PlayHistory.since(ctx.env, p) } }
     since?.let {
         Text(stringResource(R.string.play_history_since, day(ctx, it)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -88,8 +89,8 @@ internal fun PlayHistoryChoice() {
     val store = remember { Store.get(ctx) }
     val data by store.state.collectAsState()
     val on = data.settings.playHistory
-    var version by remember { mutableIntStateOf(0) }
-    val kept by produceState(0, version, on) { value = withContext(Dispatchers.IO) { PlayHistory.count(ctx.env) } }
+    val changes by PlayHistory.changes.collectAsState()
+    val kept by produceState(0, changes) { value = withContext(Dispatchers.IO) { PlayHistory.count(ctx.env) } }
     var asking by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
         Row(
@@ -117,7 +118,6 @@ internal fun PlayHistoryChoice() {
                 asking = false
                 scope.launch {
                     withContext(Dispatchers.IO) { PlayHistory.deleteAll(ctx.env) }
-                    version++
                     // The sheet covers the page's snackbar.
                     Toast.makeText(ctx, R.string.play_history_deleted, Toast.LENGTH_SHORT).show()
                 }

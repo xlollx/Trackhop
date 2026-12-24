@@ -6,6 +6,8 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.PlayCounts
 import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -47,6 +49,9 @@ object PlayHistory {
 
     /** Before there was any copy: a day earlier than this is a clock not set yet (a Raspberry Pi has none of its own). */
     private val FIRST = LocalDate.of(2026, 12, 1)
+
+    /** Goes up when a copy is taken or they are deleted, for a screen that shows what is kept. */
+    val changes = MutableStateFlow(0)
 
     /** By account: the day a copy was last tried in vain. Of this device only. */
     private const val STATE = "play_history"
@@ -133,6 +138,7 @@ object PlayHistory {
         val n = files(env).count { it.file.delete() }
         env.keyValues(STATE).clear()
         env.log("play counts", "$n copies deleted")
+        changes.update { it + 1 }
         return n
     }
 
@@ -179,6 +185,7 @@ object PlayHistory {
                 taken++
                 env.log("play counts", "${p.serviceId}: a copy of the plays of ${kept.size} songs" + if (copy.all) "" else ", not all of them")
                 prune(files(env, p))
+                changes.update { it + 1 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

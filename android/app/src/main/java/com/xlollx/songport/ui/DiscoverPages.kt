@@ -287,8 +287,7 @@ internal fun WrappedPage(
     val labels = remember(libraries) { Wrapped.chipLabels(libraries.map(::connector)) }
     val selection = hopbackSelection(data.settings, listeners.map { it.first }, libraries.map { it.id })
     val source = selection.source
-    // Asked again after each Hopback, and once the copies' switch was used.
-    val periods = periodsOffered(listeners, data.settings.playHistory to history.size)
+    val periods = periodsOffered(listeners)
     fun told(s: Listening.Source, wanted: Listening.Period?) = Listening.period(s, wanted, periods[s] ?: s.periods)
     val period = source?.let { told(it, Listening.Period.of(data.settings.wrappedPeriod)) }
     // A new sign-in (to give Spotify's permission) clears the note that asked for it.
