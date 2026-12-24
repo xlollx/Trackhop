@@ -1,5 +1,5 @@
 """On the signed app after the update: "What's new" opens by itself; walk it with real swipes on a small screen with large text."""
-import re, subprocess, sys, time
+import glob, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 out, src = sys.argv[1], "android/app/src"
@@ -12,7 +12,8 @@ def strings(path):
         t = "".join(e.itertext()).strip()
         d[e.get("name")] = re.sub(r"\\(['\"@?])", r"\1", t.strip('"')).replace("\\n", "\n")
     return d
-S = {**strings(src + "/main/res/values/strings.xml"), **strings(src + "/full/res/values/strings.xml")}
+S = {}
+for f in glob.glob("android/*/src/*/res/values/strings.xml") + glob.glob("android/*/src/texts/values/strings.xml"): S = {**strings(f), **S} if "/app/src/main/" not in f else {**S, **strings(f)}
 code = open(src + "/main/java/com/xlollx/songport/ui/WhatsNew.kt").read()
 block = code[code.index('"2.5",'):code.index('"2.4.1",')]
 own = open(src + "/full/java/com/xlollx/songport/ui/OwnWhatsNew.kt").read()
