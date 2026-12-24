@@ -4827,7 +4827,7 @@
     <string name="plugins24_consent_by">Par %1$s · version %2$s</string>
     <string name="plugins24_consent_from">Répond depuis %1$s</string>
     <string name="plugins24_cap_playlists">Lire ses playlists</string>
-    <string name="plugins24_cap_links">Ouvrir les liens de : %1$s (seuls ceux-là lui sont envoyés)</string>
+    <string name="plugins24_cap_links">Ouvrir les liens de : %1$s (seuls ceux-là lui sont envoyés, chacun en entier, tel que tu le colles)</string>
     <string name="plugins24_cap_search">Chercher des titres (le titre, les artistes, l’album, la durée et le code ISRC d’un morceau lui sont envoyés)</string>
     <string name="plugins24_cap_write">Y créer des playlists, y ajouter ou en retirer des titres</string>
     <string name="plugins24_key_label">%1$s (gardée chiffrée ici, envoyée seulement à ce plugin)</string>
@@ -4867,7 +4867,7 @@
     <string name="plugins24_call_not_allowed">%1$s n’a pas le droit de faire cela : voir Réglages › Plugins web.</string>
     <string name="plugins24_call_key">%1$s a de nouveau besoin de sa clé : voir Réglages › Plugins web.</string>
     <string name="plugins24_unconfirmed">Restauré depuis une sauvegarde : en attente de la liste des plugins</string>
-    <string name="plugins24_restored">Plugins web restaurés : %1$d. Ceux ajoutés par leur adresse, ou sur un serveur à toi, sont désactivés : active-les dans Réglages › Plugins web.</string>
+    <string name="plugins24_restored">Plugins web restaurés : %1$d. Ils sont désactivés jusqu’à ce que tu lises ce que chacun peut faire et que tu l’autorises : Réglages › Plugins web.</string>
     <string name="diag_read_first">Lis-le avant de le publier. Trackhop retire les clés, adresses et noms de comptes qu\'il reconnaît ; les noms de playlists, de titres et d\'artistes restent.</string>
     <string name="error_playlist_cut">%1$s a cessé de répondre pendant que Trackhop réécrivait la playlist : elle contient maintenant %2$d de ses %3$d titres. Les autres reviennent d’eux-mêmes la prochaine fois que Trackhop la lit : relancez la synchro.</string>
     <string name="first_group_key">Avec une clé gratuite à toi</string>
@@ -5183,4 +5183,8 @@
     <string name="web_origin_text">Rien n’a été modifié. La demande vient de %1$s, alors que Trackhop répond à %2$s. Les modifications venant d’une autre adresse sont refusées, pour qu’aucun autre site ne puisse appuyer sur des boutons ici.</string>
     <string name="web_origin_proxy">Si tu ouvres Trackhop à %1$s, le proxy inverse placé devant transmet une autre adresse. Mets l’une de ces lignes, puis redémarre :</string>
     <string name="web_origin_other">Si ce n’est pas l’adresse à laquelle tu ouvres Trackhop, un autre site t’a envoyé ici : ferme cette page et ne change rien.</string>
+    <string name="plugins24_backup_title">De ta sauvegarde</string>
+    <string name="plugins24_backup_desc">Ces plugins étaient utilisés là où la sauvegarde a été faite. Chacun s’active après que tu as lu ce qu’il peut faire et que tu l’as autorisé.</string>
+    <string name="plugins24_from_backup">Restauré depuis une sauvegarde : désactivé jusqu’à ce que tu l’autorises</string>
+    <string name="plugins24_key_kept">La clé de la sauvegarde est conservée. N’en saisis une autre que pour la changer.</string>
 </resources>

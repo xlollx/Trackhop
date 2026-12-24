@@ -158,6 +158,8 @@ private fun Web.found(f: PluginInstaller.Found): JsonObject = buildJsonObject {
             put("needsAddress", f.candidate.needsAddress)
             put("listed", f.candidate.listed)
             put("host", f.candidate.host?.let(::JsonPrimitive) ?: JsonNull)
+            // Of a backup: what was allowed there, and whether its key came too.
+            f.candidate.before?.let { b -> put("before", buildJsonArray { b.forEach { add(JsonPrimitive(it.key)) } }); put("keyKept", f.candidate.keyKept) }
             put("plugin", manifestJson(f.candidate.manifest))
         }
         is PluginInstaller.Found.Refused -> {
@@ -201,6 +203,8 @@ private fun Web.installedJson(p: InstalledPlugin) = buildJsonObject {
     // The id a sync reads it by ("source": {"service": …}), null while it cannot be a source.
     put("source", com.xlollx.songport.providers.Providers.pluginSourcesOffered().firstOrNull { it.id == com.xlollx.songport.plugins.PluginSources.PREFIX + p.id }?.id?.let(::JsonPrimitive) ?: JsonNull)
     put("unconfirmed", p.unconfirmed)
+    put("restored", p.restored)
+    put("wasOn", p.wasOn)
     put("updateWaiting", p.pending != null)
     // What the update changes of what was agreed to, and the id its approval has to name.
     p.pendingParsed?.let { next ->
@@ -243,6 +247,7 @@ private fun changeText(c: PluginChange, notice: String?): String = when (c.what)
 }
 
 private const val STALE_LIST = "This plugin list was written more than 30 days ago: what was taken out of it since is not known here."
+private const val LOOK_FIRST = "Restored from a backup: it comes on after you read what it may do and allow it. Find it by its id (Settings › Web plugins, POST /plugins/find, trackhop plugins add <id>)."
 private const val KEY_AGAIN = "Its key was for the address of before: on another server it is deleted, and you give it again."
 
 private fun refusalText(r: PluginInstaller.Found.Refused): String = when (r.reason) {
@@ -307,7 +312,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
             "server" -> next(serverAddress(r.form["token"].orEmpty(), r.form["address"].orEmpty()))
             "allow" -> runCatching { allow(r.form["token"].orEmpty(), r.rawForm.filter { it.first == "cap" }.map { it.second }, r.form["key"]) }
                 .fold({ done("Added: ${it.parsed?.name ?: it.id}.") }, { fail(it.message ?: "Not added.") })
-            "toggle" -> runCatching { store.setEnabled(id, r.form["on"] == "1") }.fold({ done("Saved.") }, { fail("Not installed.") })
+            "toggle" -> if (r.form["on"] == "1" && store.get(id)?.restored == true) fail(LOOK_FIRST) else runCatching { store.setEnabled(id, r.form["on"] == "1") }.fold({ done("Saved.") }, { fail("Not installed.") })
             "grant" -> runCatching { store.setGranted(id, r.rawForm.filter { it.first == "cap" }.mapNotNull { Capability.of(it.second) }.toSet()) }.fold({ done("Saved.") }, { fail("Not installed.") })
             "approve" -> runCatching { store.approve(id, r.form["update"]) }.fold({ done("Update applied.") }, { fail("Another update waits now: look at it again.") })
             "key" -> runCatching { store.setKey(id, r.form["key"].orEmpty()) }.fold({ done("Saved.") }, { fail("Not a usable key.") })
@@ -332,6 +337,18 @@ internal fun Web.pluginsPage(r: Web.Req) {
 <p><button>Continue</button></p></form></div>""")
         }
     }
+    // What a backup brought: which were in use there, each with the sheet that turns it on.
+    val fromBackup = store.all().filter { it.restored && it.wasOn && ServerPlugins.policy(this).allows(it) }
+    if (fromBackup.isNotEmpty()) {
+        body.append("""<div class="card" id="backup"><h3>From your backup</h3><p class="muted">These plugins were in use where the backup was made. Each one comes on after you read what it may do and allow it.</p><ul>""")
+        fromBackup.forEach { p ->
+            body.append("<li><b>${h(p.parsed?.name ?: p.id)}</b> ")
+            if (p.delisted) body.append("""<span class="muted">· ${if (p.unconfirmed) "waiting for the plugin list" else "taken out of the list"}</span>""")
+            else body.append(Html.postButton(back, "See what it may do", "secondary", mapOf("action" to "find", "address" to p.id)))
+            body.append("</li>")
+        }
+        body.append("</ul></div>")
+    }
     body.append("""<div class="card"><h3>Add a plugin</h3><p class="muted">Web plugins add playlists, links and search from other sources. Trackhop never runs their code: it reads their answers, and asks you what each one may do.</p>
 <form method="post" action="$back"><input type="hidden" name="action" value="find"><label for="addr">Its address or id</label>
 <input id="addr" name="address" placeholder="https://plugin.example.org/v1" required> <button>Find</button></form>${
@@ -352,6 +369,7 @@ internal fun Web.pluginsPage(r: Web.Req) {
                     p.unconfirmed -> "restored from a backup, waiting for the plugin list: off"
                     p.delisted -> "taken out of the list: off"
                     !policy.allows(p) -> "not in the plugin list: off"
+                    p.restored -> "restored from a backup: off until you allow it"
                     !p.enabled -> "off"
                     else -> null
                 },
@@ -362,7 +380,8 @@ internal fun Web.pluginsPage(r: Web.Req) {
             body.append("""<form method="post" action="$back" class="inline"><input type="hidden" name="action" value="grant"><input type="hidden" name="id" value="${h(p.id)}">""")
             m.capabilities.forEach { c -> body.append("""<label class="inline"><input type="checkbox" name="cap" value="${c.key}"${if (c.key in p.granted) " checked" else ""}> ${h(capabilityText(c, m))}</label> """) }
             body.append("""<button class="secondary">Save</button></form> """)
-            body.append(Html.postButton(back, if (p.enabled) "Turn off" else "Turn on", "secondary", mapOf("action" to "toggle", "id" to p.id, "on" to if (p.enabled) "0" else "1")))
+            if (!p.restored) body.append(Html.postButton(back, if (p.enabled) "Turn off" else "Turn on", "secondary", mapOf("action" to "toggle", "id" to p.id, "on" to if (p.enabled) "0" else "1")))
+            else if (!p.delisted && policy.allows(p)) body.append(Html.postButton(back, "Turn on", "secondary", mapOf("action" to "find", "address" to p.id)))
             body.append(Html.postButton(back, env.text("remove"), "secondary", mapOf("action" to "remove", "id" to p.id), confirm = "Remove ${m.name} and everything it kept here?"))
             p.pendingParsed?.let { next ->
                 body.append("""<div class="card"><p>Version ${h(next.version.toString())} changes what you agreed to:</p><ul>${p.changes.joinToString("") { "<li>${h(changeText(it, next.notice))}</li>" }}</ul>""")
@@ -403,16 +422,16 @@ private fun Web.consentCard(back: String, token: String, c: PluginInstaller.Cand
         if (!c.listed) append("""<p class="err">Not in the Trackhop plugin list: what it says about itself is not checked.</p>""")
         if (!m.official) append("""<p class="err">Unofficial: ${h(m.notice.orEmpty())}</p>""")
         append("""<form method="post" action="$back"><input type="hidden" name="action" value="allow"><input type="hidden" name="token" value="${h(token)}"><p>""")
-        m.capabilities.forEach { cap -> append("""<label><input type="checkbox" name="cap" value="${cap.key}"${if (cap != Capability.WRITE) " checked" else ""}> ${h(capabilityText(cap, m))}</label><br>""") }
+        m.capabilities.forEach { cap -> append("""<label><input type="checkbox" name="cap" value="${cap.key}"${if (cap in c.ticked) " checked" else ""}> ${h(capabilityText(cap, m))}</label><br>""") }
         append("</p>")
-        if (auth != null) append("""<label for="key">${h(auth.label)} (kept with your sign-ins, sent only to this plugin)</label><input id="key" name="key" type="password" autocomplete="off" required>""")
+        if (auth != null) append("""<label for="key">${h(auth.label)} (kept with your sign-ins, sent only to this plugin)</label><input id="key" name="key" type="password" autocomplete="off"${if (c.keyKept) """ placeholder="The one of the backup is kept: type one only to change it"""" else " required"}>""")
         append("""<p><button>Allow</button> <a href="$back">Cancel</a></p></form></div>""")
     }
 }
 
 private fun capabilityText(c: Capability, m: com.xlollx.songport.plugins.PluginManifest) = when (c) {
     Capability.PLAYLISTS -> "Read its playlists"
-    Capability.LINKS -> "Open links of: ${m.linkSites.joinToString(", ")} (only those are sent to it)"
+    Capability.LINKS -> "Open links of: ${m.linkSites.joinToString(", ")} (only those are sent to it, each one whole, as you paste it)"
     Capability.SEARCH -> "Search songs (a song's title, artists, album, length and ISRC code are sent to it)"
     Capability.WRITE -> "Create playlists and add or remove songs there"
     Capability.REPORT -> "Receive the problem reports you approve, one at a time, and show you the developer's answer"
@@ -454,6 +473,7 @@ internal fun Web.apiPlugins(method: String, rest: List<String>, query: Map<Strin
             val id = rest[1]
             if (store.get(id) == null) return true.also { error(404, "No plugin installed with this id.") }
             val b = body() ?: return true.also { error(400, "Send JSON: {\"enabled\"?, \"allow\"?: [...], \"approve\"?: \"<update id>\", \"key\"?}.") }
+            if ((b["enabled"] as? JsonPrimitive)?.contentOrNull == "true" && store.get(id)!!.restored) return true.also { error(409, LOOK_FIRST) }
             // First, so that a refused approval changes nothing else either.
             (b["approve"] as? JsonPrimitive)?.contentOrNull?.takeIf { it != "false" }?.let { shown ->
                 runCatching { store.approve(id, shown) }.onFailure { return true.also { _ -> error(409, "\"approve\" is the id of the update that waits now (update.id of GET /plugins), after reading its changes.") } }
@@ -478,8 +498,8 @@ internal fun Web.apiPlugins(method: String, rest: List<String>, query: Map<Strin
 internal val PLUGINS_CALLS: List<ApiDocs.Call> get() = if (PluginsSwitch.shown) ALL_PLUGINS_CALLS else emptyList()
 
 private val ALL_PLUGINS_CALLS = listOf(
-    ApiDocs.Call("GET", "/plugins", "Settings", "The web plugins installed (id, name, address, enabled, allowed capabilities, delisted, unconfirmed: restored from a backup and not yet found in the list, keyMissing, source: the service id a new sync reads it by, updateWaiting, update: its id and changes, old and new) and the Trackhop plugin list (catalog.plugins). Admin only on a shared server."),
-    ApiDocs.Call("POST", "/plugins/find", "Settings", "Find a plugin by its address, its id or its trackhop.org/plugins link: found is web (with a token, valid 15 minutes, and what it asks) or refused (reason, message). needsAddress: a self-hosted plugin, send its server's address to /plugins/address.", body = "{\"address\"}"),
+    ApiDocs.Call("GET", "/plugins", "Settings", "The web plugins installed (id, name, address, enabled, allowed capabilities, delisted, unconfirmed: restored from a backup and not yet found in the list, restored: from a backup and off until it is found by its id and installed, wasOn: in use where the backup was made, keyMissing, source: the service id a new sync reads it by, updateWaiting, update: its id and changes, old and new) and the Trackhop plugin list (catalog.plugins). Admin only on a shared server."),
+    ApiDocs.Call("POST", "/plugins/find", "Settings", "Find a plugin by its address, its id or its trackhop.org/plugins link: found is web (with a token, valid 15 minutes, and what it asks) or refused (reason, message). needsAddress: a self-hosted plugin, send its server's address to /plugins/address. One restored from a backup is found by its id, with before (what was allowed there) and keyKept.", body = "{\"address\"}"),
     ApiDocs.Call("POST", "/plugins/address", "Settings", "A self-hosted plugin's server address: checked to answer as that plugin; answers like /plugins/find.", body = "{\"token\", \"address\"}"),
     ApiDocs.Call("POST", "/plugins/install", "Settings", "Install the plugin found under token, with the capabilities you allow (playlists, links, search, write) and its key when it needs one.", body = "{\"token\", \"allow\": [\"<capability>\"], \"key\"?}"),
     ApiDocs.Call("POST", "/plugins/refresh", "Settings", "Check the Trackhop plugin list now (it is checked once a day by itself); a plugin taken out of it stops, an update that changes its address, its key, its links or that it is official waits for approval."),
@@ -497,7 +517,7 @@ internal class CliPlugins(private val c: CliCommands) {
         private val ALL = listOf(
             Cli.Cmd("plugins", "Settings", listOf("plugins", "plugins add <address | id>", "plugins allow <token> <capability>...", "plugins server <token> <address>", "plugins on|off|rm <id>", "plugins approve <id> [<update id>]", "plugins key <id>", "plugins refresh"),
                 "web plugins: playlists, links and search from other sources",
-                "add finds a plugin and shows what it asks; allow installs it with the capabilities you name\n" +
+                "add finds a plugin (one of a backup by its id) and shows what it asks; allow installs it with the capabilities you name\n" +
                     "(playlists, links, search, write) and asks for its key when it needs one. server gives a\n" +
                     "self-hosted plugin the address of your server. approve shows what a waiting update changes, and\n" +
                     "applies it once you give its id. key asks for a plugin's key.", listOf("add", "allow", "server", "on", "off", "approve", "key", "rm", "refresh")),
@@ -537,7 +557,7 @@ internal class CliPlugins(private val c: CliCommands) {
                 val caps = p.drop(2).flatMap { it.split(',') }.map { it.trim() }.filter { it.isNotEmpty() }
                 if (caps.isEmpty()) throw Cli.Failure(2, "usage: trackhop plugins allow <token> <capability>... (playlists, links, search, write)")
                 // The key, when the plugin needs one: asked on the terminal, never an argument (it would show in the process list).
-                val key = System.console()?.readPassword("Its key (empty if it needs none): ")?.let { String(it) }?.takeIf { it.isNotBlank() }
+                val key = System.console()?.readPassword("Its key (empty if it needs none, or to keep the one of the backup): ")?.let { String(it) }?.takeIf { it.isNotBlank() }
                 c.api.post("plugins/install", buildJsonObject {
                     put("token", token)
                     put("allow", JsonArray(caps.map(::JsonPrimitive)))
@@ -592,7 +612,7 @@ internal class CliPlugins(private val c: CliCommands) {
         val installed = r["installed"]?.jsonArray.orEmpty().map { it.jsonObject }
         if (installed.isEmpty()) out.println("No plugin installed: trackhop plugins add <address | id>")
         installed.forEach { p ->
-            val flags = listOfNotNull("off".takeIf { s(p, "enabled") != "true" }, "waiting for the plugin list".takeIf { s(p, "unconfirmed") == "true" }, "taken out of the list".takeIf { s(p, "delisted") == "true" && s(p, "unconfirmed") != "true" }, "update waiting".takeIf { s(p, "updateWaiting") == "true" }, "needs its key".takeIf { s(p, "keyMissing") == "true" })
+            val flags = listOfNotNull("from a backup${if (s(p, "wasOn") == "true") ", in use there" else ""}: trackhop plugins add ${s(p, "id")}".takeIf { s(p, "restored") == "true" }, "off".takeIf { s(p, "enabled") != "true" }, "waiting for the plugin list".takeIf { s(p, "unconfirmed") == "true" }, "taken out of the list".takeIf { s(p, "delisted") == "true" && s(p, "unconfirmed") != "true" }, "update waiting".takeIf { s(p, "updateWaiting") == "true" }, "needs its key".takeIf { s(p, "keyMissing") == "true" })
             out.println("${s(p, "id")}  ${s(p, "name")} ${s(p, "version")}  allowed: ${p["allowed"]?.jsonArray?.joinToString(",") { (it as JsonPrimitive).content }}${if (flags.isEmpty()) "" else "  (" + flags.joinToString(", ") + ")"}")
         }
         val list = r["catalog"]?.jsonObject?.get("plugins")?.jsonArray.orEmpty().map { it.jsonObject }

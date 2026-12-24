@@ -154,7 +154,7 @@ private fun LogList(data: StoreData, snackbar: SnackbarHostState, onResolve: (St
                         sending = true
                         exportScope.launch {
                             val result = withContext(Dispatchers.IO) {
-                                com.xlollx.songport.sync.LogsToServer.now(ctx.env, Diagnostics.report(ctx, logLines = com.xlollx.songport.sync.LogsToServer.LINES, sinceMs = System.currentTimeMillis() - com.xlollx.songport.sync.LogsToServer.SPAN_MS), android.os.Build.MODEL.orEmpty())
+                                com.xlollx.songport.sync.LogsToServer.now(ctx.env, Diagnostics.report(ctx, logLines = com.xlollx.songport.sync.LogsToServer.LINES, sinceMs = System.currentTimeMillis() - com.xlollx.songport.sync.LogsToServer.SPAN_MS, own = true), android.os.Build.MODEL.orEmpty())
                             }
                             sending = false
                             snackbar.showSnackbar(when (result) {

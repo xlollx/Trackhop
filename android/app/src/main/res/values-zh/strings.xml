@@ -4664,7 +4664,7 @@
     <string name="plugins24_consent_by">作者：%1$s · 版本 %2$s</string>
     <string name="plugins24_consent_from">回应来自 %1$s</string>
     <string name="plugins24_cap_playlists">读取它的播放列表</string>
-    <string name="plugins24_cap_links">打开以下链接：%1$s（只有这些链接会发送给它）</string>
+    <string name="plugins24_cap_links">打开以下链接：%1$s（只有这些链接会发送给它，并且会按你粘贴的内容完整发送）</string>
     <string name="plugins24_cap_search">搜索歌曲（会把歌曲的标题、艺人、专辑、时长和 ISRC 代码发送给它）</string>
     <string name="plugins24_cap_write">在那里创建播放列表，添加或移除歌曲</string>
     <string name="plugins24_key_label">%1$s（加密保存在这里，只发送给此插件）</string>
@@ -4704,7 +4704,7 @@
     <string name="plugins24_call_not_allowed">%1$s 未获准执行此操作：请查看“设置 › 网页插件”。</string>
     <string name="plugins24_call_key">%1$s 需要重新输入密钥：请查看“设置 › 网页插件”。</string>
     <string name="plugins24_unconfirmed">从备份恢复：正在等待插件列表</string>
-    <string name="plugins24_restored">已恢复的网页插件：%1$d 个。按地址添加的，或在你自己服务器上的，处于关闭状态：请在“设置 › 网页插件”中开启。</string>
+    <string name="plugins24_restored">已恢复的网页插件：%1$d 个。在你阅读并允许每个插件可以做的事之前，它们处于关闭状态：设置 › 网页插件。</string>
     <string name="diag_read_first">发布前请先看一遍。Trackhop 会去掉它能识别的密钥、地址和账号名；播放列表、歌曲和艺人的名称会保留。</string>
     <string name="error_playlist_cut">Trackhop 重写歌单时 %1$s 停止了响应：目前歌单中有 %3$d 首歌曲中的 %2$d 首。其余歌曲会在 Trackhop 下次读取歌单时自动补回：请再次运行同步。</string>
     <string name="first_group_key">使用你自己的免费密钥</string>
@@ -5016,4 +5016,8 @@
     <string name="web_origin_text">没有任何更改。请求来自 %1$s，而 Trackhop 的地址是 %2$s。来自其他地址的更改会被拒绝，以免其他网站在这里点击按钮。</string>
     <string name="web_origin_proxy">如果你通过 %1$s 打开 Trackhop，说明前面的反向代理传递了另一个地址。请设置以下任意一行，然后重启：</string>
     <string name="web_origin_other">如果这不是你打开 Trackhop 的地址，说明是其他网站把你带到这里的：请关闭此页面，不要更改任何内容。</string>
+    <string name="plugins24_backup_title">来自你的备份</string>
+    <string name="plugins24_backup_desc">这些插件在创建备份的设备上使用过。阅读每个插件可以做什么并允许后，它才会开启。</string>
+    <string name="plugins24_from_backup">从备份恢复：在你允许之前处于关闭状态</string>
+    <string name="plugins24_key_kept">已保留备份中的密钥。仅在需要更改时输入新的密钥。</string>
 </resources>

@@ -103,6 +103,7 @@ class CommunityWebTest {
 
     @Before fun start() {
         showPlugins(true)
+        noPluginList()
         db = FakeCommunity()
         installServerConnectors()
         Log.reset()
@@ -119,6 +120,7 @@ class CommunityWebTest {
         db.close()
         ServerCommunity.clear()
         ServerPlugins.storeRules = false
+        ServerPlugins.testCatalog = null
         CliCommunity.terminal = { null }
         showPlugins(null)
         com.xlollx.songport.providers.Providers.configure(emptyMap(), emptyMap(), emptyList())

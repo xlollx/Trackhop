@@ -4827,7 +4827,7 @@
     <string name="plugins24_consent_by">Por %1$s · versão %2$s</string>
     <string name="plugins24_consent_from">Responde de %1$s</string>
     <string name="plugins24_cap_playlists">Ler as playlists dele</string>
-    <string name="plugins24_cap_links">Abrir links de: %1$s (só esses são enviados a ele)</string>
+    <string name="plugins24_cap_links">Abrir links de: %1$s (só esses são enviados a ele, cada um inteiro, como você o cola)</string>
     <string name="plugins24_cap_search">Buscar músicas (o título, os artistas, o álbum, a duração e o código ISRC de uma música são enviados a ele)</string>
     <string name="plugins24_cap_write">Criar playlists lá e adicionar ou remover músicas</string>
     <string name="plugins24_key_label">%1$s (guardada aqui criptografada, enviada só a este plugin)</string>
@@ -4867,7 +4867,7 @@
     <string name="plugins24_call_not_allowed">%1$s não tem permissão para fazer isso: veja Configurações › Plugins da web.</string>
     <string name="plugins24_call_key">%1$s precisa da chave de novo: veja Configurações › Plugins da web.</string>
     <string name="plugins24_unconfirmed">Restaurado de um backup: esperando a lista de plugins</string>
-    <string name="plugins24_restored">Plugins da web restaurados: %1$d. Os adicionados pelo endereço, ou em um servidor seu, estão desligados: ligue-os em Configurações › Plugins da web.</string>
+    <string name="plugins24_restored">Plugins da web restaurados: %1$d. Eles ficam desligados até você ler o que cada um pode fazer e permitir: Configurações › Plugins da web.</string>
     <string name="diag_read_first">Leia antes de publicar. O Trackhop tira as chaves, os endereços e os nomes de contas que reconhece; os nomes de playlists, músicas e artistas ficam.</string>
     <string name="error_playlist_cut">%1$s parou de responder enquanto o Trackhop reescrevia a playlist: agora ela tem %2$d das suas %3$d músicas. As outras voltam sozinhas na próxima vez que o Trackhop a ler: execute a sincronização de novo.</string>
     <string name="first_group_key">Com uma chave gratuita sua</string>
@@ -5183,4 +5183,8 @@
     <string name="web_origin_text">Nada foi alterado. O pedido vem de %1$s, mas o Trackhop responde em %2$s. Alterações vindas de outro endereço são recusadas, para que nenhum outro site aperte botões aqui.</string>
     <string name="web_origin_proxy">Se você abre o Trackhop em %1$s, o proxy reverso na frente dele repassa outro endereço. Coloque uma destas linhas e reinicie:</string>
     <string name="web_origin_other">Se esse não é o endereço em que você abre o Trackhop, outro site mandou você para cá: feche esta página e não mude nada.</string>
+    <string name="plugins24_backup_title">Do seu backup</string>
+    <string name="plugins24_backup_desc">Estes plugins estavam em uso onde o backup foi feito. Cada um liga depois que você lê o que ele pode fazer e permite.</string>
+    <string name="plugins24_from_backup">Restaurado de um backup: desligado até você permitir</string>
+    <string name="plugins24_key_kept">A chave do backup foi mantida. Digite outra só para trocá-la.</string>
 </resources>

@@ -22,6 +22,10 @@ There is no other list.
   a number or one or two letters is hidden where the log writes names, and pointed at anywhere else: hidden everywhere,
   "error" would take the report's own words with it. Private data is cleaned between two reads of the names, so that "Rossi"
   does not cut `music.rossi.it` in two before it is known for the user's server.
+- A web plugin added by its address is never named (`AddedPlugins`): its id, its name and its address say who runs it or uses it. That
+  holds for every report, names shown or not: this one, the GitHub issue of the app and of the server, `GET /diagnostics`. One of
+  the list is public and stays. "Export log" and "Send to my server", for the person alone, keep them. A new log line of the
+  plugins' code goes into `AddedPluginsTest`, which fails until it is there.
 - The note leaves as `Note: ` and what was typed (`ReportText.noteSent`), with the label in view: nothing stored starts
   like a formula, and the database refuses what does.
 - A Desktop or Docker page about reports takes no word and no number from its address, and opening one asks the database

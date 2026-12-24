@@ -5140,7 +5140,7 @@
     <string name="plugins24_consent_by">Autor: %1$s · wersja %2$s</string>
     <string name="plugins24_consent_from">Odpowiada z %1$s</string>
     <string name="plugins24_cap_playlists">Czytać jej playlisty</string>
-    <string name="plugins24_cap_links">Otwierać linki z: %1$s (tylko te są do niej wysyłane)</string>
+    <string name="plugins24_cap_links">Otwierać linki z: %1$s (tylko te są do niej wysyłane, każdy w całości, tak jak go wkleisz)</string>
     <string name="plugins24_cap_search">Szukać utworów (wysyłane są do niej tytuł, wykonawcy, album, długość i kod ISRC utworu)</string>
     <string name="plugins24_cap_write">Tworzyć tam playlisty oraz dodawać i usuwać utwory</string>
     <string name="plugins24_key_label">%1$s (przechowywane tu w postaci zaszyfrowanej, wysyłane tylko do tej wtyczki)</string>
@@ -5180,7 +5180,7 @@
     <string name="plugins24_call_not_allowed">%1$s: wtyczka nie ma na to zgody. Zobacz Ustawienia › Wtyczki internetowe.</string>
     <string name="plugins24_call_key">%1$s: wtyczka znów potrzebuje klucza. Zobacz Ustawienia › Wtyczki internetowe.</string>
     <string name="plugins24_unconfirmed">Przywrócona z kopii zapasowej: czeka na listę wtyczek</string>
-    <string name="plugins24_restored">Przywrócone wtyczki internetowe: %1$d. Dodane przez adres lub działające na twoim serwerze są wyłączone: włącz je w Ustawienia › Wtyczki internetowe.</string>
+    <string name="plugins24_restored">Przywrócone wtyczki internetowe: %1$d. Są wyłączone, dopóki nie przeczytasz, co każda może robić, i na to nie zezwolisz: Ustawienia › Wtyczki internetowe.</string>
     <string name="diag_read_first">Przeczytaj, zanim opublikujesz. Trackhop usuwa klucze, adresy i nazwy kont, które rozpozna; nazwy playlist, utworów i wykonawców zostają.</string>
     <string name="error_playlist_cut">%1$s przestał odpowiadać, gdy Trackhop zapisywał playlistę od nowa: jest w niej teraz %2$d z %3$d utworów. Pozostałe wrócą same, gdy Trackhop znów ją odczyta: uruchom synchronizację ponownie.</string>
     <string name="first_group_key">Z twoim własnym, darmowym kluczem</string>
@@ -5504,4 +5504,8 @@
     <string name="web_origin_text">Nic nie zostało zmienione. Żądanie pochodzi z %1$s, a Trackhop odpowiada pod %2$s. Zmiany z innego adresu są odrzucane, żeby żadna inna strona nie mogła naciskać tu przycisków.</string>
     <string name="web_origin_proxy">Jeśli otwierasz Trackhop pod %1$s, odwrotne proxy przed nim przekazuje inny adres. Ustaw jedną z tych linii i uruchom ponownie:</string>
     <string name="web_origin_other">Jeśli to nie jest adres, pod którym otwierasz Trackhop, przysłała cię tu inna strona: zamknij tę stronę i niczego nie zmieniaj.</string>
+    <string name="plugins24_backup_title">Z twojej kopii zapasowej</string>
+    <string name="plugins24_backup_desc">Te wtyczki były używane tam, gdzie powstała kopia. Każda włączy się, gdy przeczytasz, co może robić, i na to zezwolisz.</string>
+    <string name="plugins24_from_backup">Przywrócona z kopii zapasowej: wyłączona, dopóki na nią nie zezwolisz</string>
+    <string name="plugins24_key_kept">Klucz z kopii zapasowej został zachowany. Wpisz inny tylko, aby go zmienić.</string>
 </resources>

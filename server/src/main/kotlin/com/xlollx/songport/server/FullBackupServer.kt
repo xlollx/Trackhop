@@ -106,7 +106,7 @@ internal object FullBackupServer {
 
     /** The web plugins a file brought in: those that wait for the user; then what is missing here. */
     fun pluginsNote(s: ConfigBackup.Summary): String =
-        (if (s.plugins == 0) "" else " Web plugins restored: ${s.plugins}. Those added by their address, or on a server of yours, are off: turn them on in Settings › Web plugins.") + missingLines(s.missing).joinToString("") { " $it" }
+        (if (s.plugins == 0) "" else " Web plugins restored: ${s.plugins}. They are off until you read what each one may do: Settings › Web plugins.") + missingLines(s.missing).joinToString("") { " $it" }
 
     const val NEWER = "This file is an encrypted backup with sign-ins, made by a newer Trackhop feature: this Trackhop cannot read it yet. Update it, or use a backup without sign-ins."
 }

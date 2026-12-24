@@ -125,7 +125,8 @@ class MultiUserTest {
 
     @Test fun oneMorePersonIsNoticedAndRemembered() {
         showPlugins(true)
-        try { oneMorePersonIsNoticed(); assertTrue(File(data, "several-people").exists()) } finally { showPlugins(null) }
+        noPluginList()
+        try { oneMorePersonIsNoticed(); assertTrue(File(data, "several-people").exists()) } finally { showPlugins(null); ServerPlugins.testCatalog = null }
     }
 
     /** As every build is today: the same answers, and nothing of it in the data folder. */

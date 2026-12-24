@@ -4816,7 +4816,7 @@
     <string name="plugins24_consent_by">Hazırlayan: %1$s · sürüm %2$s</string>
     <string name="plugins24_consent_from">Yanıt verdiği yer: %1$s</string>
     <string name="plugins24_cap_playlists">Çalma listelerini okumak</string>
-    <string name="plugins24_cap_links">Şu bağlantıları açmak: %1$s (ona yalnızca bunlar gönderilir)</string>
+    <string name="plugins24_cap_links">Şu bağlantıları açmak: %1$s (ona yalnızca bunlar gönderilir, her biri yapıştırdığınız gibi, eksiksiz)</string>
     <string name="plugins24_cap_search">Şarkı aramak (bir şarkının adı, sanatçıları, albümü, süresi ve ISRC kodu ona gönderilir)</string>
     <string name="plugins24_cap_write">Orada çalma listesi oluşturmak, şarkı eklemek veya kaldırmak</string>
     <string name="plugins24_key_label">%1$s (burada şifreli saklanır, yalnızca bu eklentiye gönderilir)</string>
@@ -4856,7 +4856,7 @@
     <string name="plugins24_call_not_allowed">%1$s için buna izin verilmemiş: Ayarlar › Web eklentileri bölümüne bakın.</string>
     <string name="plugins24_call_key">%1$s için anahtar yeniden gerekiyor: Ayarlar › Web eklentileri bölümüne bakın.</string>
     <string name="plugins24_unconfirmed">Yedekten geri yüklendi: eklenti listesi bekleniyor</string>
-    <string name="plugins24_restored">Geri yüklenen web eklentileri: %1$d. Adresiyle eklenenler veya kendi sunucunuzda çalışanlar kapalı: Ayarlar › Web eklentileri bölümünden açın.</string>
+    <string name="plugins24_restored">Geri yüklenen web eklentileri: %1$d. Her birinin ne yapabileceğini okuyup izin verene kadar kapalıdırlar: Ayarlar › Web eklentileri.</string>
     <string name="diag_read_first">Yayımlamadan önce oku. Trackhop tanıdığı anahtarları, adresleri ve hesap adlarını çıkarır; çalma listesi, şarkı ve sanatçı adları kalır.</string>
     <string name="error_playlist_cut">Trackhop çalma listesini yeniden yazarken %1$s yanıt vermeyi bıraktı: şu anda %3$d şarkısından %2$d tanesi var. Kalanlar, Trackhop listeyi bir daha okuduğunda kendiliğinden geri gelir: senkronizasyonu yeniden çalıştırın.</string>
     <string name="first_group_key">Kendi ücretsiz anahtarınla</string>
@@ -5172,4 +5172,8 @@
     <string name="web_origin_text">Hiçbir şey değişmedi. İstek %1$s adresinden geliyor, Trackhop ise %2$s adresinde yanıt veriyor. Başka bir site buradaki düğmelere basamasın diye başka adresten gelen değişiklikler reddedilir.</string>
     <string name="web_origin_proxy">Trackhop’u %1$s adresinde açıyorsan önündeki ters proxy başka bir adres iletiyor. Şu satırlardan birini ayarla ve yeniden başlat:</string>
     <string name="web_origin_other">Trackhop’u açtığın adres bu değilse seni buraya başka bir site gönderdi: bu sayfayı kapat ve hiçbir şeyi değiştirme.</string>
+    <string name="plugins24_backup_title">Yedeğinizden</string>
+    <string name="plugins24_backup_desc">Bu eklentiler yedeğin alındığı yerde kullanılıyordu. Her biri, ne yapabileceğini okuyup izin vermenizin ardından açılır.</string>
+    <string name="plugins24_from_backup">Yedekten geri yüklendi: izin verene kadar kapalı</string>
+    <string name="plugins24_key_kept">Yedekteki anahtar korunuyor. Yalnızca değiştirmek için yenisini yazın.</string>
 </resources>

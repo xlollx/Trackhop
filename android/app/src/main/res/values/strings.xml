@@ -4829,7 +4829,7 @@
     <string name="plugins24_consent_by">By %1$s · version %2$s</string>
     <string name="plugins24_consent_from">Answers from %1$s</string>
     <string name="plugins24_cap_playlists">Read its playlists</string>
-    <string name="plugins24_cap_links">Open links of: %1$s (only those are sent to it)</string>
+    <string name="plugins24_cap_links">Open links of: %1$s (only those are sent to it, each one whole, as you paste it)</string>
     <string name="plugins24_cap_search">Search songs (a song’s title, artists, album, length and ISRC code are sent to it)</string>
     <string name="plugins24_cap_write">Create playlists and add or remove songs there</string>
     <string name="plugins24_key_label">%1$s (kept encrypted here, sent only to this plugin)</string>
@@ -4869,7 +4869,7 @@
     <string name="plugins24_call_not_allowed">%1$s is not allowed to do this: see Settings › Web plugins.</string>
     <string name="plugins24_call_key">%1$s needs its key again: see Settings › Web plugins.</string>
     <string name="plugins24_unconfirmed">Restored from a backup: waiting for the plugin list</string>
-    <string name="plugins24_restored">Web plugins restored: %1$d. Those added by their address, or on a server of yours, are off: turn them on in Settings › Web plugins.</string>
+    <string name="plugins24_restored">Web plugins restored: %1$d. They are off until you read what each one may do and allow it: Settings › Web plugins.</string>
     <string name="diag_read_first">Read it before you post it. Trackhop takes out the keys, addresses and account names it recognizes; names of playlists, songs and artists stay.</string>
     <string name="error_playlist_cut">%1$s stopped answering while Trackhop was writing the playlist again: %2$d of its %3$d songs are there now. The rest go back by themselves the next time Trackhop reads it: run the sync again.</string>
     <string name="first_group_key">With a free key of yours</string>
@@ -5186,4 +5186,8 @@
     <string name="web_origin_text">Nothing was changed. The request comes from %1$s, while Trackhop answers at %2$s. Changes from another address are refused, so that no other site can press buttons here.</string>
     <string name="web_origin_proxy">If you open Trackhop at %1$s, the reverse proxy in front of it passes on another address. Set one of these, then restart it:</string>
     <string name="web_origin_other">If that is not the address you open Trackhop at, another site sent you here: close this page and change nothing.</string>
+    <string name="plugins24_backup_title">From your backup</string>
+    <string name="plugins24_backup_desc">These plugins were in use where the backup was made. Each one comes on after you read what it may do and allow it.</string>
+    <string name="plugins24_from_backup">Restored from a backup: off until you allow it</string>
+    <string name="plugins24_key_kept">The key from the backup is kept. Type another only to change it.</string>
 </resources>
