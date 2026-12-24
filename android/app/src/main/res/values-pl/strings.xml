@@ -5780,4 +5780,6 @@
         <item quantity="other">Odczytano %1$d playlist.</item>
     </plurals>
     <string name="finder_songs">Inne utwory z tymi słowami</string>
+    <string name="recipe_change_rules">Zmień reguły</string>
+    <string name="watch_one">Miej playlistę na oku</string>
 </resources>

@@ -5,6 +5,7 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.RulesProvider
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.ChangingPlaylists
 import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.RuleInput
 import com.xlollx.songport.sync.RuleList
@@ -231,8 +232,11 @@ internal fun Web.rulesPage(r: Web.Req, rest: List<String>) {
     rulesForm(r, id, saved, l, note, preview, service)
 }
 
-/** The form of one list of rules, as [l] has it now ([saved]: as it is kept, null for a new one), over what it gives ([preview]). */
-private fun Web.rulesForm(r: Web.Req, id: String, saved: RuleList?, l: RuleList, note: String, preview: String, service: String) {
+/**
+ * The form of one list of rules, as [l] has it now ([saved]: as it is kept, null for a new one), over what it gives
+ * ([preview]). [ready]: a recipe has just written them, so what they give and Save come first, and the rules fold away.
+ */
+private fun Web.rulesForm(r: Web.Req, id: String, saved: RuleList?, l: RuleList, note: String, preview: String, service: String, ready: Boolean = false) {
     val home = "/tools/rules"
     val body = StringBuilder(note)
     fun hidden(name: String, value: String) = """<input type="hidden" name="$name" value="${h(value)}">"""
@@ -248,6 +252,7 @@ private fun Web.rulesForm(r: Web.Req, id: String, saved: RuleList?, l: RuleList,
     // Out of sight but not "hidden": Safari passes over a button that is not drawn and presses the next.
     body.append("""<button name="do" value="save" class="sr" aria-hidden="true" tabindex="-1"></button>""")
     body.append("""<div class="card"><label for="name">${h(env.text("editor_name"))}</label><input type="text" id="name" name="name" maxlength="${RuleList.MAX_NAME}" value="${h(l.name)}"></div>""")
+    if (ready) body.append("""$preview<p class="actions"><button name="do" value="save">${h(env.text("save"))}</button></p><details><summary>${h(env.text("recipe_change_rules"))}</summary>""")
     body.append("""<div class="card"><h3>${h(env.text("rules_from"))}</h3>${inputs("from", l.from)}""")
     if (l.from.size > 1) body.append(select("in", env.text("rules_from"), if (l.inAll) "all" else "any", listOf("any" to env.text("rules_in_any"), "all" to env.text("rules_in_all")))) else if (l.inAll) body.append(hidden("in", "all"))
     if (l.minus.isNotEmpty()) body.append("""<h3>${h(env.text("rules_minus"))}</h3>${inputs("minus", l.minus)}""")
@@ -270,8 +275,8 @@ private fun Web.rulesForm(r: Web.Req, id: String, saved: RuleList?, l: RuleList,
     body.append(select("unjudged", env.text("rules_unjudged"), if (l.keepUnjudged) "keep" else "leave", listOf("leave" to env.text("rules_unjudged_leave"), "keep" to env.text("rules_unjudged_keep"))))
     body.append("</div><div class=\"card\">")
     body.append(select("order", env.text("rules_order"), l.order.name, RuleList.Order.entries.map { it.name to env.text("rules_order_" + it.name.lowercase()) }) + number("limit", env.text("rules_limit"), l.limit))
-    body.append("""</div><p class="actions"><button name="do" value="save">${h(env.text("save"))}</button> <button class="secondary" name="do" value="preview">${h(env.text("preview"))}</button></p></form>""")
-    body.append(preview)
+    body.append("""</div><p class="actions"><button name="do" value="save">${h(env.text("save"))}</button> <button class="secondary" name="do" value="preview">${h(env.text("preview"))}</button></p>${if (ready) "</details>" else ""}</form>""")
+    if (!ready) body.append(preview)
     if (saved != null) {
         body.append("""<p class="actions"><a class="button secondary" href="/syncs/new?src=${RulesProvider.SERVICE}&amp;srcPlaylist=${q(saved.id)}">${h(env.text("rules_sync"))}</a> ${Html.postButton("$home/${q(saved.id)}", env.text("delete"), "danger", mapOf("do" to "delete"), confirm = env.text("rules_delete_ask", saved.name))}</p><p class="muted">${h(env.text("rules_send_note"))}</p>""")
     }
@@ -325,7 +330,7 @@ private fun Web.recipePage(r: Web.Req, id: String) {
         if (step.startsWith("drop:")) chosen = chosen.filterIndexed { i, _ -> i != step.removePrefix("drop:").toIntOrNull() }.also { service = shown.ifEmpty { service } }
         if (step == "show" || recipe.ready) {
             val l = runBlocking { RuleRecipes.rules(env, recipe, chosen, UUID.randomUUID().toString()) }
-            return rulesForm(r, "new", null, l, note, rulesPreview(RulesServer.checked(env, l)), "")
+            return rulesForm(r, "new", null, l, note, rulesPreview(RulesServer.checked(env, l)), "", ready = !RuleRecipes.unwritten(l))
         }
     } catch (e: Exception) {
         note = """<div class="card err">${h(e.message ?: "Error")}</div>"""
@@ -341,7 +346,7 @@ private fun Web.recipePage(r: Web.Req, id: String) {
     body.append("""<div class="card"><label for="service">${h(env.text("tools_service_title"))}</label><select id="service" name="service">${services.joinToString("") { """<option value="${h(it.id)}"${if (it.id == service) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary" name="do" value="service">Next</button>""")
     val lists = runCatching { RulesServer.lists(this, service) }.getOrElse { body.append("""<p class="err">${h(it.message)}</p>"""); emptyList() }
     val single = recipe.kind == RuleRecipes.Kind.NOT_ARTISTS || recipe.kind == RuleRecipes.Kind.CLEAN
-    lists.forEach { pl ->
+    lists.filter { !(recipe.leavesOut && ChangingPlaylists.isWeekly(Providers.byId(service)?.serviceId.orEmpty(), it.name)) }.forEach { pl ->
         val on = chosen.any { it.provider == service && it.playlistId == pl.id }
         body.append("""<label class="check"><input type="${if (single) "radio" else "checkbox"}" name="p" value="${h(pl.id)}"${if (on) " checked" else ""}> ${h(pl.name)}${if (pl.trackCount >= 0) """ <span class="muted">· ${h(env.text("tracks_count", pl.trackCount))}</span>""" else ""}</label>""")
     }

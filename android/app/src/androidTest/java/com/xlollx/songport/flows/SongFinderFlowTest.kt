@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.Demo
@@ -55,8 +56,10 @@ class SongFinderFlowTest : FlowTest() {
         waitFor("five playlists read", 60_000) { SongFinder.lists(env).size == 5 }
         waitText(plural(R.plurals.finder_read_done, 5, 5), ms = 30_000, substring = true)
         compose.onNodeWithTag("finder_query").performTextReplacement(song.title)
+        compose.onNodeWithTag("finder_query").performImeAction()
         waitText(s(R.string.finder_missing), ms = 30_000)
         waitText(s(R.string.finder_in, 1, 5), substring = true)
+        waitGone(plural(R.plurals.finder_read_done, 5, 5), substring = true)
         compose.waitForIdle()
         snapshot("finder-2-answer-${theme.lowercase()}")
     }

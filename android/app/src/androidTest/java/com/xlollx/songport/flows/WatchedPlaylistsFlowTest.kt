@@ -39,7 +39,7 @@ class WatchedPlaylistsFlowTest : FlowTest() {
         launch(tabIntent(MainActivity.TAB_TOOLS))
         waitText(s(R.string.notices_title))
         click(s(R.string.notices_title))
-        waitText(s(R.string.watch_add))
+        compose.waitUntil(15_000) { exists(s(R.string.watch_desc)) }
     }
 
     private fun news(theme: String) {

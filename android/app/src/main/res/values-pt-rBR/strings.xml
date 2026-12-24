@@ -5445,4 +5445,6 @@
         <item quantity="other">%1$d playlists lidas.</item>
     </plurals>
     <string name="finder_songs">Outras faixas com essas palavras</string>
+    <string name="recipe_change_rules">Mudar as regras</string>
+    <string name="watch_one">Ficar de olho em uma playlist</string>
 </resources>

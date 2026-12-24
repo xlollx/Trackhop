@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -30,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -114,11 +116,13 @@ internal fun SongFinderPage(snackbar: SnackbarHostState, asked: Track?, onAsked:
     fun ask(a: FinderAsk) { question = Json.encodeToString(FinderAsk.serializer(), a) }
     elsewhere?.let { e -> AddSomewhere(remember(e) { Json.decodeFromString(FinderAsk.serializer(), e) }.let { it.provider to it.track }, onClose = { elsewhere = null; changes++ }) { say(it) } }
 
+    val focus = LocalFocusManager.current
     OutlinedTextField(
         query, { query = it; shared = null; opened = null }, Modifier.fillMaxWidth().testTag("finder_query"), singleLine = true,
         label = { Text(stringResource(R.string.finder_hint)) }, leadingIcon = { Icon(Icons.Filled.Search, null) },
         trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = ""; shared = null; opened = null }) { Icon(Icons.Filled.Close, stringResource(R.string.syncs_find_clear)) } },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        // The answer is there already: the key only makes room for it.
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
     )
     val a = answer ?: return ToolLoading(stringResource(R.string.loading))
     if (changing) ToolLoading(stringResource(R.string.loading))

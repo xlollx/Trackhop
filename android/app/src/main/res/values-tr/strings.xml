@@ -5434,4 +5434,6 @@
         <item quantity="other">%1$d liste okundu.</item>
     </plurals>
     <string name="finder_songs">Bu sözcüklerin geçtiği diğer parçalar</string>
+    <string name="recipe_change_rules">Kuralları değiştir</string>
+    <string name="watch_one">Bir çalma listesine göz kulak ol</string>
 </resources>

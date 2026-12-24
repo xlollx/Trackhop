@@ -113,7 +113,7 @@ internal fun RecipePage(id: String, snackbar: SnackbarHostState, onClose: () -> 
         val p = service?.let { Providers.byId(it) } ?: return@LaunchedEffect
         try {
             lists = withContext(Dispatchers.IO) { p.libraryEntries(ctx.env, asTarget = false) + p.playlists(ctx.env) }
-                .filter { RuleList("x", "x", listOf(RuleInput(p.id, it.id))).problem() == null }
+                .filter { RuleList("x", "x", listOf(RuleInput(p.id, it.id))).problem() == null && !(r.leavesOut && com.xlollx.songport.sync.ChangingPlaylists.isWeekly(p.serviceId, it.name)) }
         } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.userMessage(ctx) }
     }
     val single = r.kind == RuleRecipes.Kind.NOT_ARTISTS || r.kind == RuleRecipes.Kind.CLEAN

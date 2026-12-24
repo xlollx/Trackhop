@@ -35,7 +35,7 @@ object SongFinder {
     /** Past this, the page says the copy is old. */
     const val OLD = 30 * DAY
     /** Songs looked at in one search: "love" in a big library has thousands. */
-    private const val MAX_HITS = 1_500
+    private const val MAX_HITS = 600
     const val MAX_SONGS = 50
     /** Shorter words are looked for as typed only, as in [SongSearch]. */
     private const val NEAR_LENGTH = 5
@@ -107,7 +107,7 @@ object SongFinder {
     /** The song in one playlist. [other]: the title of another version of it (live, a remix), as the playlist has it; empty for the same one. */
     data class Place(val list: Known, val track: Track, val position: Int, val other: String)
 
-    /** One song and where it is; [missing]: the playlists that go with those (a copy on another service, the other side of a sync) and lack it. */
+    /** One song and where it is; [missing]: the playlists that go with those (a copy on another service, where a sync takes them) and lack it. */
     data class Song(val key: String, val track: Track, val places: List<Place>, val missing: List<Known>) {
         val lists: Int get() = places.distinctBy { it.list.ref }.size
     }
@@ -239,14 +239,13 @@ object SongFinder {
         }
     }
 
-    /** The other side of every sync, by playlist. */
+    /** Where every sync takes a playlist's songs: a song that only the target has is not missing from the source. */
     private fun partners(env: Env): Map<Pair<String, String>, Set<Pair<String, String>>> {
         val out = HashMap<Pair<String, String>, MutableSet<Pair<String, String>>>()
         env.store.data.syncs.filter { it.enabled }.forEach { j ->
             val a = j.source.provider to (j.source.playlistId ?: return@forEach)
             val b = j.target.provider to (j.target.playlistId ?: return@forEach)
             out.getOrPut(a) { HashSet() } += b
-            out.getOrPut(b) { HashSet() } += a
         }
         return out
     }

@@ -5278,4 +5278,6 @@
         <item quantity="other">已读取 %1$d 个歌单。</item>
     </plurals>
     <string name="finder_songs">包含这些词的其他歌曲</string>
+    <string name="recipe_change_rules">修改规则</string>
+    <string name="watch_one">关注一个歌单</string>
 </resources>

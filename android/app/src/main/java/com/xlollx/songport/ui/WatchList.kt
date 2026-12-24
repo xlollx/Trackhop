@@ -122,7 +122,7 @@ internal fun WatchList(snackbar: SnackbarHostState) {
     WatchRun.Outcome(snackbar)
     if (adding) WatchDialog { adding = false }
     PrefSection(
-        stringResource(R.string.watch_title), Modifier.testTag("watch_list"), accent = JobColor.TEAL,
+        stringResource(R.string.watch_one), Modifier.testTag("watch_list"), accent = JobColor.TEAL,
         description = if (watched.isEmpty()) stringResource(R.string.watch_desc) else stringResource(R.string.watch_count, watched.size, WatchedPlaylists.MAX),
     ) {
         watched.forEach { w ->
@@ -141,7 +141,7 @@ internal fun WatchList(snackbar: SnackbarHostState) {
             })
         }
         if (busy) PrefBlock(indent = false) { WorkBar(null, Modifier.fillMaxWidth()) }
-        PrefRow(Icons.Filled.Add, stringResource(R.string.watch_add), if (watched.size >= WatchedPlaylists.MAX) stringResource(R.string.watch_full, WatchedPlaylists.MAX) else stringResource(R.string.watch_add_desc), Modifier.testTag("watch_add"), enabled = !busy && watched.size < WatchedPlaylists.MAX, chevron = false) { adding = true }
+        PrefRow(Icons.Filled.Add, stringResource(if (watched.isEmpty()) R.string.watch_one else R.string.watch_add), if (watched.size >= WatchedPlaylists.MAX) stringResource(R.string.watch_full, WatchedPlaylists.MAX) else stringResource(R.string.watch_add_desc), Modifier.testTag("watch_add"), enabled = !busy && watched.size < WatchedPlaylists.MAX, chevron = false) { adding = true }
         if (watched.isNotEmpty()) PrefRow(Icons.Filled.Refresh, stringResource(R.string.watch_look), enabled = !busy, chevron = false) { WatchRun.look(ctx) }
     }
 }
@@ -162,7 +162,7 @@ private fun WatchDialog(onClose: () -> Unit) {
     }
     FitDialog(
         onDismissRequest = onClose, modifier = Modifier.testTag("watch_dialog"),
-        title = { Text(stringResource(R.string.watch_title)) },
+        title = { Text(stringResource(R.string.watch_one)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.watch_desc))

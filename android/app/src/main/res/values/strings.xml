@@ -5448,4 +5448,6 @@
         <item quantity="other">%1$d playlists read.</item>
     </plurals>
     <string name="finder_songs">Other songs with these words</string>
+    <string name="recipe_change_rules">Change the rules</string>
+    <string name="watch_one">Keep an eye on a playlist</string>
 </resources>

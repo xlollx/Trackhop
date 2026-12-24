@@ -84,4 +84,12 @@ class RuleRecipesTest {
         assertEquals(listOf("s2"), songs(Kind.CLEAN, a))
         assertEquals("one is not several", "recipe_ask_many", runCatching { RuleRecipes.rules(env, recipe(Kind.TOGETHER), listOf(a, a), "x") }.exceptionOrNull()?.message)
     }
+
+    @Test fun withNobodyBlockedTheRulesAreStillToBeWritten() = runBlocking {
+        val sp = Service("deezer"); connected(env, sp); sp.lists["p"] = mutableListOf(t(1))
+        val one = listOf(RuleInput(sp.id, "p", "P"))
+        assertTrue(RuleRecipes.unwritten(RuleRecipes.rules(env, recipe(Kind.NOT_ARTISTS), one, "x")))
+        assertFalse(RuleRecipes.unwritten(RuleRecipes.rules(env, recipe(Kind.CLEAN), one, "x")))
+        assertFalse(RuleRecipes.unwritten(RuleRecipes.rules(env, recipe(Kind.TOGETHER), one + RuleInput(sp.id, "q", "Q"), "x")))
+    }
 }

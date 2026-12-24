@@ -5436,4 +5436,6 @@
         <item quantity="other">%1$d Playlists gelesen.</item>
     </plurals>
     <string name="finder_songs">Weitere Titel mit diesen Wörtern</string>
+    <string name="recipe_change_rules">Regeln ändern</string>
+    <string name="watch_one">Eine Playlist im Auge behalten</string>
 </resources>

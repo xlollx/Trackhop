@@ -67,7 +67,7 @@ internal fun Web.watchCard(r: Web.Req): String {
     fun t(k: String, vararg x: Any) = h(env.text(k, *x))
     val all = WatchedPlaylists.list(env)
     val looks = WatchedPlaylists.looks(env).associateBy { it.ref }
-    val body = StringBuilder("""<h2 id="watched">${t("watch_title")}</h2><p class="muted">${if (all.isEmpty()) t("watch_desc") else t("watch_count", all.size, WatchedPlaylists.MAX)}</p>""")
+    val body = StringBuilder("""<h2 id="watched">${t("watch_one")}</h2><p class="muted">${if (all.isEmpty()) t("watch_desc") else t("watch_count", all.size, WatchedPlaylists.MAX)}</p>""")
     for (w in all) {
         val l = looks[w.ref]
         val how = when { l == null -> ""; l.failing > 0 -> " · " + t("watch_failing", Html.date(l.failing), l.why); l.at > 0 -> " · " + t("watch_last", Html.date(l.at)); else -> "" }

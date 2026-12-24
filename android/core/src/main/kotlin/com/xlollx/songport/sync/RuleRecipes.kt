@@ -112,6 +112,9 @@ object RuleRecipes {
         return list.clean()
     }
 
+    /** One list and no rule yet: "without some artists" with nobody blocked. The rules are what the user has to see first, not the songs. */
+    fun unwritten(l: RuleList): Boolean = l.from.size == 1 && l.copy(name = "", from = emptyList()) == RuleList(l.id, "")
+
     /**
      * Whether a sync from [l] should take big changes as they come: a list it is made from renews itself, so most
      * of its songs go every week. By what the service says it is, or its weekly playlist: never by any other name.

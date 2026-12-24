@@ -121,6 +121,9 @@ class SongFinderTest {
         note(two, "copy", t("9", "Heavy"), name = "Best of"); note(one, "theirs", t("9", "Heavy"), name = "Car", own = false)
         env.store.upsertJob(SyncJob(id = "j", name = "J", source = PlaylistRef("one", "car1", "Car"), target = PlaylistRef("two", "copy", "Best of")))
         assertEquals(setOf("car2", "copy"), search("numb").songs.single().missing.mapTo(HashSet()) { it.playlistId })
+        // One added to the copy by hand is not missing from the list it is made from.
+        note(two, "copy", t("9", "Heavy"), t("8", "Only There"), name = "Best of")
+        assertEquals(emptyList<String>(), search("only there").songs.single().missing.map { it.playlistId })
     }
 
     @Test fun somebodyElsesListsAndServicesNoLongerConnectedAreNotLookedIn() {

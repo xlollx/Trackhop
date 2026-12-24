@@ -5778,4 +5778,6 @@
         <item quantity="other">Прочитано %1$d плейлистов.</item>
     </plurals>
     <string name="finder_songs">Другие треки с этими словами</string>
+    <string name="recipe_change_rules">Изменить правила</string>
+    <string name="watch_one">Следить за одним из плейлистов</string>
 </resources>

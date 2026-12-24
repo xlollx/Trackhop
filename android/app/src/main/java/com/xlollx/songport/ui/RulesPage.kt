@@ -136,38 +136,52 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
     }
 
     OutlinedTextField(l.name, { onChange(l.copy(name = it.take(RuleList.MAX_NAME))) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.editor_name)) }, singleLine = true)
-    PrefSection(stringResource(R.string.rules_from), accent = JobColor.BLUE) {
-        l.from.forEach { i -> InputRow(i) { onChange(l.copy(from = l.from - i)) } }
-        PrefRow(Icons.Filled.Add, stringResource(R.string.rules_add_list), chevron = false) { adding = "from" }
-        if (l.from.size > 1) PrefRow(Icons.Filled.FilterList, match.first { it.first == l.inAll }.second) { choosing = "in" }
-    }
-    PrefSection(stringResource(R.string.rules_minus), accent = JobColor.ORANGE) {
-        l.minus.forEach { i -> InputRow(i) { onChange(l.copy(minus = l.minus - i)) } }
-        PrefRow(Icons.Filled.Remove, stringResource(R.string.rules_add_list), chevron = false) { adding = "minus" }
-    }
-    PrefSection(stringResource(R.string.rules_only), accent = JobColor.TEAL) {
-        PrefBlock(indent = false) {
-            Words(R.string.rules_artists, l.artists) { onChange(l.copy(artists = it)) }
-            Words(R.string.rules_not_artists, l.notArtists) { onChange(l.copy(notArtists = it)) }
-            Words(R.string.library_filter_genre, l.genres) { onChange(l.copy(genres = it)) }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val year = stringResource(R.string.library_filter_year)
-                Whole("$year: " + stringResource(R.string.library_filter_from), l.yearFrom, 4, Modifier.weight(1f)) { onChange(l.copy(yearFrom = it)) }
-                Whole("$year: " + stringResource(R.string.library_filter_to), l.yearTo, 4, Modifier.weight(1f)) { onChange(l.copy(yearTo = it)) }
+    // From a recipe the rules are written already: what they give comes first, and they open with a tap.
+    var open by rememberSaveable(l.id) { mutableStateOf(!showAtOnce || RuleRecipes.unwritten(l)) }
+    val next = @Composable {
+        PrefSection(stringResource(R.string.tools_section_move), accent = JobColor.TEAL) {
+            // Saved first: the sync reads what is kept, not what is on the screen.
+            PrefRow(Icons.Filled.Sync, stringResource(R.string.rules_sync), stringResource(R.string.rules_send_note)) {
+                save()?.let { s -> onNewSync { copy(name = s.name, source = PlaylistRef(RulesProvider.SERVICE, s.id, s.name), schedule = Schedule.DAILY, mirrorRemovals = true, followsChanges = RuleRecipes.renews(s)) } }
             }
-            Whole(stringResource(R.string.rules_days), l.addedDays, 4, Modifier.fillMaxWidth()) { onChange(l.copy(addedDays = it)) }
+            if (!open) PrefRow(Icons.Filled.FilterList, stringResource(R.string.recipe_change_rules), l.from.joinToString(", ") { it.name } + if (l.minus.isEmpty()) "" else " − " + l.minus.joinToString(", ") { it.name }) { open = true }
         }
-        PrefRow(null, stringResource(R.string.policy_explicit), explicit.first { it.first == l.explicit }.second) { choosing = "explicit" }
-        PrefRow(null, stringResource(R.string.rules_unjudged), unjudged.first { it.first == l.keepUnjudged }.second) { choosing = "unjudged" }
     }
-    PrefSection(stringResource(R.string.rules_order), accent = JobColor.PURPLE) {
-        PrefRow(null, stringResource(R.string.rules_order), orders.first { it.first == l.order }.second) { choosing = "order" }
-        PrefBlock(indent = false) { Whole(stringResource(R.string.rules_limit), l.limit, 5, Modifier.fillMaxWidth()) { onChange(l.copy(limit = it)) } }
+    if (open) {
+        PrefSection(stringResource(R.string.rules_from), accent = JobColor.BLUE) {
+            l.from.forEach { i -> InputRow(i) { onChange(l.copy(from = l.from - i)) } }
+            PrefRow(Icons.Filled.Add, stringResource(R.string.rules_add_list), chevron = false) { adding = "from" }
+            if (l.from.size > 1) PrefRow(Icons.Filled.FilterList, match.first { it.first == l.inAll }.second) { choosing = "in" }
+        }
+        PrefSection(stringResource(R.string.rules_minus), accent = JobColor.ORANGE) {
+            l.minus.forEach { i -> InputRow(i) { onChange(l.copy(minus = l.minus - i)) } }
+            PrefRow(Icons.Filled.Remove, stringResource(R.string.rules_add_list), chevron = false) { adding = "minus" }
+        }
+        PrefSection(stringResource(R.string.rules_only), accent = JobColor.TEAL) {
+            PrefBlock(indent = false) {
+                Words(R.string.rules_artists, l.artists) { onChange(l.copy(artists = it)) }
+                Words(R.string.rules_not_artists, l.notArtists) { onChange(l.copy(notArtists = it)) }
+                Words(R.string.library_filter_genre, l.genres) { onChange(l.copy(genres = it)) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val year = stringResource(R.string.library_filter_year)
+                    Whole("$year: " + stringResource(R.string.library_filter_from), l.yearFrom, 4, Modifier.weight(1f)) { onChange(l.copy(yearFrom = it)) }
+                    Whole("$year: " + stringResource(R.string.library_filter_to), l.yearTo, 4, Modifier.weight(1f)) { onChange(l.copy(yearTo = it)) }
+                }
+                Whole(stringResource(R.string.rules_days), l.addedDays, 4, Modifier.fillMaxWidth()) { onChange(l.copy(addedDays = it)) }
+            }
+            PrefRow(null, stringResource(R.string.policy_explicit), explicit.first { it.first == l.explicit }.second) { choosing = "explicit" }
+            PrefRow(null, stringResource(R.string.rules_unjudged), unjudged.first { it.first == l.keepUnjudged }.second) { choosing = "unjudged" }
+        }
+        PrefSection(stringResource(R.string.rules_order), accent = JobColor.PURPLE) {
+            PrefRow(null, stringResource(R.string.rules_order), orders.first { it.first == l.order }.second) { choosing = "order" }
+            PrefBlock(indent = false) { Whole(stringResource(R.string.rules_limit), l.limit, 5, Modifier.fillMaxWidth()) { onChange(l.copy(limit = it)) } }
+        }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), onClick = ::preview) { Text(stringResource(R.string.preview)) }
         Button(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), onClick = { if (save() != null) onClose() }) { Text(stringResource(R.string.save)) }
     }
+    if (!open) next()
     if (busy) ToolLoading(stringResource(R.string.loading))
     shown?.takeIf { it.first == l }?.second?.let { o ->
         val r = o.result
@@ -176,12 +190,7 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
         androidx.compose.foundation.layout.Box(Modifier.testTag("rules_songs")) { SongList(stringResource(R.string.time_machine_songs, r.tracks.size), r.tracks, JobColor.BLUE) }
         SongList(stringResource(R.string.rules_open, r.unjudged.size), r.unjudged.map { it.track }, JobColor.ORANGE)
     }
-    PrefSection(stringResource(R.string.tools_section_move), accent = JobColor.TEAL) {
-        // Saved first: the sync reads what is kept, not what is on the screen.
-        PrefRow(Icons.Filled.Sync, stringResource(R.string.rules_sync), stringResource(R.string.rules_send_note)) {
-            save()?.let { s -> onNewSync { copy(name = s.name, source = PlaylistRef(RulesProvider.SERVICE, s.id, s.name), schedule = Schedule.DAILY, mirrorRemovals = true, followsChanges = RuleRecipes.renews(s)) } }
-        }
-    }
+    if (open) next()
     if (saved) TextButton(onClick = { deleting = true }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
 }
 
