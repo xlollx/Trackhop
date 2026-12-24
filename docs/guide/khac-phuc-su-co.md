@@ -53,7 +53,7 @@ Một số điện thoại (Samsung, Xiaomi, Huawei, Oppo) dừng ứng dụng c
 
 ## Đồng bộ muốn xóa nhiều bài hát
 
-Khi bật *Mirror removals*, nếu một lần đồng bộ sắp xóa hơn 10 bài và hơn một phần tư danh sách đích, việc xóa sẽ được giữ lại, còn bài mới vẫn được thêm: trạng thái hiện *Removals on hold*. Với đồng bộ *Two-way*, chỉ cần hai bài nếu đó là một phần tư số bài chung của hai bên. Chạm vào trạng thái để mở **bản xem trước**: nếu nguồn thật sự không còn những bài đó, hãy đánh dấu *Remove these … tracks from the target* và chạy từ đó; nếu không, dịch vụ đã trả về danh sách thiếu và không nên xóa gì cả. Đồng bộ theo lịch không bao giờ tự xóa nhiều như vậy, trừ khi bật *This playlist changes by itself*. Các bài trùng ở đích (cùng một bài hai lần, hai phiên bản) cũng hiện ở đây.
+Khi bật *Mirror removals*, nếu một lần đồng bộ sắp xóa hơn 10 bài và hơn một phần tư danh sách đích, việc xóa sẽ được giữ lại, còn bài mới vẫn được thêm: trạng thái hiện *Removals on hold*. Với đồng bộ *Two-way*, chỉ cần hai bài nếu đó là một phần tư số bài chung của hai bên. Chạm vào trạng thái để mở **bản xem trước**: nếu nguồn thật sự không còn những bài đó, hãy đánh dấu *Remove these … tracks from the target* và chạy từ đó; nếu không, dịch vụ đã trả về danh sách thiếu và không nên xóa gì cả. Đồng bộ theo lịch không bao giờ tự xóa nhiều như vậy, trừ khi bật *The source renews itself*. Các bài trùng ở đích (cùng một bài hai lần, hai phiên bản) cũng hiện ở đây. Nếu chính dịch vụ đếm được nhiều bài hơn số bài đã trả về, lần đồng bộ có thể dừng lại mà không thay đổi gì, và có thông báo.
 
 Đồng bộ đặt là **Keep every track (archive)** không bao giờ xóa gì, nên không có việc xóa nào bị giữ lại: đích chỉ dài thêm.
 

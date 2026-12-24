@@ -18,7 +18,7 @@ schedule: new songs are added, and with **mirror removals** deleted ones go too.
   (while the computer is on) or on a [Docker server](docker) that is always on. A sync made on the
   phone can be [handed over to your server](phone-and-server).
 - **Safe by default**: the preview shows what would change before anything is written; big removals wait for
-  your confirmation, unless you said that the source *changes by itself*; a run that could not read everything
+  your confirmation, unless the sync has *The source renews itself* on; a run that could not read everything
   never removes anything.
 - **When the source changes**: only add new songs (the default), **copy the latest version**
   (mirror removals), or **keep every track** (an archive: nothing is ever removed, new songs are

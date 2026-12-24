@@ -13,7 +13,7 @@ i18n: sync-playlists
 
 - **원본과 대상**: Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Qobuz, Navidrome/Subsonic, Jellyfin, Emby, Plex, Lyrion, Mopidy. 좋아요 표시한 곡과 저장한 앨범도 됩니다.
 - **일정**: 1시간마다, 6시간마다, 매일, 고른 요일에 매주, 또는 지정한 날. 휴대폰, [Trackhop Desktop](desktop)(컴퓨터가 켜져 있는 동안), 항상 켜져 있는 [Docker 서버](docker)에서 실행됩니다. 휴대폰에서 만든 동기화는 [내 서버에 넘길 수 있습니다](phone-and-server). (이 세 페이지는 영어입니다.)
-- **기본이 신중함**: 무언가를 쓰기 전에 미리보기로 바뀔 내용을 볼 수 있고, 많은 삭제는 확인을 기다리며(원본이 *스스로 바뀐다*고 지정한 경우 제외), 전부 읽지 못한 실행은 아무것도 삭제하지 않습니다.
+- **기본이 신중함**: 무언가를 쓰기 전에 미리보기로 바뀔 내용을 볼 수 있고, 많은 삭제는 확인을 기다리며(동기화에 *원본이 스스로 갱신됨*이 켜져 있으면 제외), 전부 읽지 못한 실행은 아무것도 삭제하지 않습니다.
 - **원본이 바뀔 때**: 새 곡만 추가(기본값), **최신 버전 복사**(삭제도 반영), **모든 곡 보관**(아카이브: 아무것도 삭제하지 않고 새 곡은 끝에 추가) 중에서 고릅니다. 아카이브는 Discover Weekly, Release Radar, daylist, 차트처럼 스스로 바뀌는 플레이리스트를 위한 것입니다. 이런 원본을 고르면 두 선택지가 바로 아래에 나오고, Desktop과 Docker 페이지에도 똑같은 세 가지가 있습니다.
 - **서비스 하나로 충분**: 원본과 대상이 같은 계정의 두 플레이리스트여도 됩니다(같은 Spotify에서 Discover Weekly를 내 플레이리스트로). 서비스가 하나뿐이면 앱이 바로 쓸 수 있는 아이디어를 제안합니다. [서비스 하나만 사용할 때](getting-started-ko#서비스-하나만-사용할-때)를 참고하세요.
 - **순서**: 원하면 Spotify, TIDAL, YouTube Music, Deezer, Jellyfin, Navidrome에서 대상이 원본의 순서를 유지합니다(아카이브 제외).

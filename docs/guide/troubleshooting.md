@@ -88,8 +88,9 @@ target, those removals are held back and new songs are still added (the sync's s
 *Two-way* sync, two are enough when they are a quarter of the songs the two sides share. Tap the
 status to open the **preview**: if the source really lost those tracks, tick *Remove these … tracks from the target*
 and run it from there; if not, the service listed the source incompletely and nothing should be
-removed. Scheduled runs never remove that many on their own, unless the sync has *This playlist changes by itself* on. Duplicates in the
-target (the same song twice, in two versions) also show up here.
+removed. Scheduled runs never remove that many on their own, unless the sync has *The source renews itself* on. Duplicates in the
+target (the same song twice, in two versions) also show up here. When the service itself counts more songs than it
+gave, the run may stop without changing anything, and says so.
 
 A sync set to **Keep every track (archive)** never removes anything, so no removal ever waits there: its
 target only grows.
