@@ -69,9 +69,11 @@ object BrowserEngine {
         java.security.MessageDigest.getInstance("SHA-256").digest("${dataDir.absolutePath}\n$id".toByteArray()).take(12).joinToString("") { "%02x".format(it) }
 
     /** Signing out: the profile goes, so the next sign-in does not slip back into the old account. Never fails a sign-out. */
-    fun forget(dataDir: File, id: String) {
+    fun forget(dataDir: File, id: String) = forgetProfile(profile(dataDir, id), id)
+
+    /** [id]: whose it is, for the log. */
+    internal fun forgetProfile(profile: String, id: String) {
         val p = place ?: return
-        val profile = profile(dataDir, id)
         BrowserLocks.giveUp(profile)
         val lock = BrowserLocks.of(profile)
         // A page still open in it is closing: a folder is not taken away under a browser.
@@ -101,6 +103,11 @@ internal interface PlainWindow : AutoCloseable {
     override fun close()
 }
 
+/** A window its user looks at while Trackhop reads it; [display]: its picture and input, where it is on a virtual display. */
+internal class GuidedWindow(val browser: BrowserSession, val display: Rfb?) : AutoCloseable {
+    override fun close() { browser.close(); display?.close() }
+}
+
 /** The browser could not start or is taken; [text] names the sentence for the user. */
 internal class BrowserException(val text: String, detail: String) : Exception(detail)
 
@@ -120,6 +127,8 @@ internal interface BrowserPlace {
     fun read(profile: String): BrowserSession
     /** A window Trackhop drives (a service's own player, the do-it-yourself connector's calls). */
     fun driven(profile: String, start: WindowStart): BrowserSession
+    /** The same, in front of the user: the guide of the do-it-yourself connector. */
+    fun guided(profile: String, start: WindowStart): GuidedWindow = GuidedWindow(driven(profile, start), null)
     fun forget(profile: String)
     /** The address of the page that writes down who the browser says it is ([StartPage]) and goes on to [next]. */
     fun startPage(next: String?): StartPage

@@ -31,7 +31,7 @@ import kotlin.system.exitProcess
  * first, and the first key ever said is the only one taken from then on (kept beside the profiles).
  *
  * A connection is one thing: a line of JSON that says what ("op"), a line of answer, then the bytes of
- * the display ("window"), of the browser's pipe ("read", "driven"), or of one of the browser's own
+ * the display ("window", or "display" beside a "driven" that is shown), of the browser's pipe ("read", "driven"), or of one of the browser's own
  * connections, which leave through Trackhop's gate ("gate": the container itself needs no network).
  */
 internal class BrowserAgent(
@@ -48,6 +48,8 @@ internal class BrowserAgent(
     private val gates = java.util.concurrent.ConcurrentHashMap<String, LinkedBlockingQueue<Socket>>()
     /** The opening whose browser runs now. */
     @Volatile private var opening: String? = null
+    /** The picture of a browser that is driven and looked at ("driven" with "show"), for the connection that asks for it ("display"). */
+    private val displays = java.util.concurrent.ConcurrentHashMap<String, Display>()
     @Volatile private var running: Process? = null
     private lateinit var door: ServerSocket
     private lateinit var way: ServerSocket
@@ -110,6 +112,10 @@ internal class BrowserAgent(
                 gates.getOrPut(of) { LinkedBlockingQueue() }.add(c)
                 return true
             }
+            "display" -> {
+                val d = ask.text("opening")?.let { displays[it] } ?: run { say(output, "error" to "opening"); return false }
+                d.connect().use { s -> say(output, "ok" to true); both(input, output, s.first, s.second) }
+            }
             "window", "read", "driven" -> {
                 val of = ask.text("opening")
                 try {
@@ -137,11 +143,13 @@ internal class BrowserAgent(
             // Closed by its user, or ended by itself: the connection ends too, and Trackhop knows.
             running = process
             process.onExit().thenRun { Thread.sleep(300); runCatching { c.close() } }
+            val shown = ask.text("opening")?.takeIf { op == "driven" && ask.flag("show") == true }
             try {
+                if (shown != null) displays[shown] = display!!
                 say(output, "ok" to true)
                 if (display != null && mode == BrowserLauncher.Mode.WINDOW) display.connect().use { s -> both(input, output, s.first, s.second) }
                 else both(input, output, process.inputStream, process.outputStream)
-            } finally { launcher.close(process, asked = mode != BrowserLauncher.Mode.WINDOW); running = null }
+            } finally { launcher.close(process, asked = mode != BrowserLauncher.Mode.WINDOW); running = null; shown?.let { displays.remove(it) } }
         } catch (e: Exception) {
             log("browser: ${e.javaClass.simpleName}")
             runCatching { say(output, "error" to "start") }
@@ -368,12 +376,20 @@ internal class RemoteBrowser(address: String, private val key: String, private v
         return BrowserSession(Cdp.pipe(l.input, l.output) { runCatching { l.socket.close() } }) {}
     }
 
-    override fun driven(profile: String, start: WindowStart): BrowserSession {
+    override fun driven(profile: String, start: WindowStart): BrowserSession = drive(profile, start, show = false).browser
+    override fun guided(profile: String, start: WindowStart): GuidedWindow = drive(profile, start, show = true)
+
+    private fun drive(profile: String, start: WindowStart, show: Boolean): GuidedWindow {
         BrowserLocks.makeRoom()
         val gates = Gates()
         try {
-            val l = ask("driven", "opening" to gates.opening, *told(profile, start))
-            return BrowserSession(Cdp.pipe(l.input, l.output) { runCatching { l.socket.close() }; gates.close() }) {}
+            val l = ask("driven", "opening" to gates.opening, "show" to show, *told(profile, start))
+            val b = BrowserSession(Cdp.pipe(l.input, l.output) { runCatching { l.socket.close() }; gates.close() }) {}
+            if (!show) return GuidedWindow(b, null)
+            try {
+                val d = ask("display", "opening" to gates.opening)
+                return GuidedWindow(b, Rfb(d.input, d.output) { runCatching { d.socket.close() } }.also { it.open() })
+            } catch (e: Exception) { b.close(); throw e }
         } catch (e: Exception) { gates.close(); throw e }
     }
 
