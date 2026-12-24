@@ -96,7 +96,7 @@ final class Home: NSObject, ObservableObject {
     private func tick() {
         guard let server else { return }
         if !slept {
-            long.tick(server)
+            long.tick(server, shut: lock.closed)
             // A sync goes on only while the app is on the screen, so the screen does not turn off by itself meanwhile.
             UIApplication.shared.isIdleTimerDisabled = server.busy && long.staysOn
             return

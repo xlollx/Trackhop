@@ -81,3 +81,14 @@ internal fun <T> MutableCollection<T>.removeIf(test: (T) -> Boolean): Boolean {
 internal fun <K : Comparable<K>, V> Map<out K, V>.toSortedMap(): java.util.SortedMap<K, V> = java.util.TreeMap<K, V>(naturalOrder<K>()).also { it.putAll(this) }
 internal fun <K, V> Map<out K, V>.toSortedMap(order: Comparator<in K>): java.util.SortedMap<K, V> = java.util.TreeMap<K, V>(order).also { it.putAll(this) }
 internal fun <K : Comparable<K>, V> sortedMapOf(vararg pairs: Pair<K, V>): java.util.SortedMap<K, V> = java.util.TreeMap<K, V>(naturalOrder<K>()).also { it.putAll(pairs) }
+
+/** The phone's own patterns (src/ios/Regex.kt), under Kotlin's name, and what Kotlin gives a text to do with one. */
+internal typealias Regex = com.xlollx.songport.ios.Regex
+internal fun CharSequence.replace(regex: Regex, replacement: String): String = regex.replace(this, replacement)
+internal fun CharSequence.replace(regex: Regex, transform: (MatchResult) -> CharSequence): String = regex.replace(this, transform)
+internal fun CharSequence.replaceFirst(regex: Regex, replacement: String): String = regex.replaceFirst(this, replacement)
+internal infix fun CharSequence.matches(regex: Regex): Boolean = regex.matches(this)
+internal operator fun CharSequence.contains(regex: Regex): Boolean = regex.containsMatchIn(this)
+internal fun CharSequence.split(regex: Regex, limit: Int = 0): List<String> = regex.split(this, limit)
+internal fun String.toRegex(): Regex = Regex(this)
+internal fun String.toRegex(option: RegexOption): Regex = Regex(this, option)

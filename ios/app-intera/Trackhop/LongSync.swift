@@ -40,7 +40,7 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
     var staysOn: Bool { !tired && (count == nil || keeps) }
 
     /// Every two seconds while the app is on the screen.
-    func tick(_ server: PhoneServer) {
+    func tick(_ server: PhoneServer, shut: Bool) {
         let seen = read(server)
         if dark, let end = seen.ended.last { over = end; tell(seen.failed ? "Not finished" : "Done", end) }
         guard let count else {
@@ -48,7 +48,8 @@ final class LongSync: NSObject, ObservableObject, UNUserNotificationCenterDelega
             // Still black after the last song: the words say so, and iOS turns the screen off when it wants.
             return
         }
-        if !asked {
+        // Not over a door that is still closed.
+        if !asked && !shut {
             asked = true
             keeps = server.longSync != "leave"
             if server.longSync == "ask" { asks = true }
