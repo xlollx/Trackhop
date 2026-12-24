@@ -83,7 +83,7 @@ Released with the app's 2.5.0. The multi syncs you have stay as they are.
 - **A song removed from a multi sync stays removed**, also when the multi sync starts anew; before, a service that never removes songs brought it back everywhere. One a service keeps after answering that it removed it no longer comes back on the others either. A multi sync whose list was lost or damaged removes nothing.
 - **Copy from one only reads the playlist it starts from**, so it can be someone else's; in multi syncs made before, this starts when you change which playlist it starts from. `copyOnly` in the API.
 - **Only playlists that can really be kept equal are**; for any other the page and the API (400) say why. A script that asks for `two_way` on such a playlist (Apple Music where it refuses removals, a playlist you follow, Kodi, the favourites of Gaana, Audius, Audiomack and Jamendo) now gets that answer. `exact` and `keep` work as before. Your multi syncs are not changed by the update: the page of one that has such a playlist says so.
-- **An exact copy asked for by a script** on a playlist with songs of its own keeps those songs until you confirm; `"confirm": true` in the API, `--yes` in the command line, or the preview. The source's songs arrive at once, and the run says how many wait. **An older server or app (2.4.6 and before) does not know this and removes them at once**: update the server before you hand it a multi sync, and confirm such a copy, or change it, before you go back to an older version.
+- **An exact copy asked for by a script** on a playlist with songs of its own keeps those songs until you confirm; `"confirm": true` in the API, `--yes` in the command line, or the preview. The source's songs arrive at once, and the run says how many wait. **An older server or app (2.4.6 and before) does not know this and removes them at once**: before you go back to one, or hand it such a multi sync, confirm the copy, or choose *It stays only here* for that playlist, which keeps its songs.
 - **A song just added and shown late by its service is no longer taken as removed**; in two-way and multi syncs that took it off every playlist. After adding, the playlist is read back once, and a song not shown yet waits.
 - **Removals wait when a playlist suddenly counts more songs than it lists**; they may be songs the service did not send. The run says so and the preview can confirm them. If the gap stays, a later run makes them.
 - **Last.fm and Libre.fm loved tracks** can be kept equal in a multi sync, once signed in with the password; a list that arrives short of the service's own count removes nothing.
@@ -164,7 +164,7 @@ To put above the automatic "What's Changed". This is the app's changelog too: th
 - Amazon Music: an answer without the list is an error, no longer an empty playlist.
 - Tab names and choices are readable on narrow screens and with large text.
 
-**If you also use Desktop or Docker**: update them to 2.5.0 before you hand them a multi sync. An exact copy that still waits for your confirmation keeps the playlist's own songs in 2.5.0, but 2.4.6 and earlier do not know that and remove them at once. The same if you go back to an older app: confirm it, or change it, first.
+**If you also use Desktop or Docker**: update them to 2.5.0 before you hand them a multi sync. An exact copy that still waits for your confirmation keeps the playlist's own songs in 2.5.0, but 2.4.6 and earlier do not know that and remove them at once. The same if you go back to an older app. Before either, confirm the copy, or choose *It stays only here* for that playlist, which keeps its songs.
 
 **Experimental: Yandex Music**, in this APK and on F-Droid. Read only, as a source, unofficial, with a token of your own. We have not been able to try it on a real account: if you do, please [tell us how it goes](https://github.com/xlollx/Trackhop/issues).
 
@@ -218,7 +218,7 @@ By hand, one message for all, in place of the two automatic ones or as the capti
 
 > An exact copy of a multi sync that a script asks for on a playlist with songs of its own keeps those songs until it
 > is confirmed: `--yes`, `"confirm": true` in the API, or the preview. A server of 2.4.6 or earlier does not know this
-> and removes them at once.
+> and removes them at once: confirm the copy, or set `way` to `keep`, before you go back to one.
 
 ## 9. README, contributors
 
