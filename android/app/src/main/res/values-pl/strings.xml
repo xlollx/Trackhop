@@ -5522,4 +5522,16 @@
     <string name="note_multi_hidden_gone">Nie usunięto: %1$d. Te utwory były już wcześniej ukryte w %2$s, a teraz nie ma ich na tamtej playliście. Zostają na Twoich pozostałych playlistach. Aby usunąć je także stamtąd, otwórz podgląd i potwierdź.</string>
     <string name="note_multi_uncounted">Na razie nie usunięto: %1$d. %2$s nie podaje teraz, ile utworów ma playlista, więc może ich brakować tylko w odpowiedzi. Jeśli przy późniejszej synchronizacji nadal ich nie będzie, zostaną usunięte; aby usunąć je teraz, otwórz podgląd i potwierdź.</string>
     <string name="nway_confirm_counts_more">%1$s liczy utwory: %2$d, a pokazuje: %3$d, więc Trackhop nie widzi, czy ta playlista ma własne utwory. Potwierdź, jeśli może stać się dokładną kopią pozostałych.</string>
+    <string name="whats_new_25_timed_title">Synchronizacje o ustalonej godzinie ruszają same</string>
+    <string name="whats_new_25_timed_body">Nowa synchronizacja o ustalonej godzinie nie czeka już, aż uruchomisz ją raz ręcznie. Te, które jeszcze nigdy nie ruszyły, zaczną o swojej najbliższej godzinie po aktualizacji.</string>
+    <string name="whats_new_25_resume_title">Długie kopie do YouTube same ruszają dalej</string>
+    <string name="whats_new_25_resume_body">Gdy dzienny limit YouTube zatrzyma kopię, Trackhop kontynuuje po odnowieniu limitu, codziennie, aż będzie gotowa. Karta synchronizacji mówi, kiedy, i ma przycisk, by to wyłączyć.</string>
+    <string name="whats_new_25_faster_title">Synchronizacje wielokrotne trwają krócej</string>
+    <string name="whats_new_25_faster_body">Do trzech serwisów aktualizuje się jednocześnie, więc wolny nie każe już czekać pozostałym. Zatrzymaj na karcie zatrzymuje teraz całą synchronizację wielokrotną, a Zatrzymaj wszystkie także te, które czekają.</string>
+    <string name="whats_new_25_shared_title">Nowe utwory szybciej we wspólnych playlistach</string>
+    <string name="whats_new_25_shared_body">Jeśli twoja grupa korzysta z kanału lub serwera Trackhop, utwory od innych są sprawdzane co godzinę, a nie co sześć.</string>
+    <string name="whats_new_25_server_title">Więcej dla twojego serwera</string>
+    <string name="whats_new_25_server_body">Gdy wyszukiwarka twojego serwera pominie utwór, który ma, Trackhop przegląda utwory tego wykonawcy. Wyszukiwanie ręczne pokazuje je najpierw i daje więcej wyników. Na Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy i innych. Adres serwera możesz wpisać bez http://, a gdy https nie odpowiada, Trackhop mówi, co wpisać.</string>
+    <string name="whats_new_25_backup_title">Przywrócona kopia zachowuje twoje listy</string>
+    <string name="whats_new_25_backup_body">W używanym już Trackhop lista blokad oraz obserwowani wykonawcy i miejsca są łączone z tymi z pliku, a nie zastępowane. Zaszyfrowana kopia przenosi też klucze kanałów powiadomień z Desktop i Docker oraz do nich. Po przywróceniu Trackhop mówi też, co nie wraca samo, jak automatyczne kopie zapasowe i ich folder, z przyciskami, by wybrać je ponownie.</string>
 </resources>

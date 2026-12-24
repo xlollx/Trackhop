@@ -5034,4 +5034,16 @@
     <string name="note_multi_hidden_gone">未移除：%1$d 首。这些歌之前就被 %2$s 隐藏，现在已经不在那个播放列表里了。它们会留在你的其他播放列表里。要在那里也移除，请打开预览并确认。</string>
     <string name="note_multi_uncounted">暂未移除：%1$d 首。%2$s 没有给出播放列表的歌曲总数，所以这些歌可能只是没有出现在这次的结果里。如果之后同步时仍然没有，就会移除；要现在移除，请打开预览并确认。</string>
     <string name="nway_confirm_counts_more">%1$s 统计有 %2$d 首歌曲，但只列出 %3$d 首，因此 Trackhop 无法判断此歌单是否有自己独有的歌曲。如果它可以变得与其他歌单完全一致，请确认。</string>
+    <string name="whats_new_25_timed_title">设定了时间的同步会自动开始</string>
+    <string name="whats_new_25_timed_body">设定了时间的新同步不再需要先手动运行一次。从未运行过的同步会在更新后的下一个设定时间开始。</string>
+    <string name="whats_new_25_resume_title">复制到 YouTube 的长歌单会自动继续</string>
+    <string name="whats_new_25_resume_body">YouTube 每日限额让复制停下时，Trackhop 会在限额刷新后继续，每天如此，直到完成。同步卡片会显示何时继续，也有按钮可以关闭。</string>
+    <string name="whats_new_25_faster_title">多目标同步用时更短</string>
+    <string name="whats_new_25_faster_body">最多同时更新三个服务，慢的服务不再让其他服务等待。卡片上的停止现在会停止整个多目标同步，“全部停止”也会停止等待中的同步。</string>
+    <string name="whats_new_25_shared_title">共享歌单的新歌来得更早</string>
+    <string name="whats_new_25_shared_body">如果你的群组使用频道或 Trackhop 服务器，其他人发来的歌曲现在每小时检查一次，不再是每六小时。</string>
+    <string name="whats_new_25_server_title">为你自己的服务器带来更多</string>
+    <string name="whats_new_25_server_body">服务器的搜索漏掉它已有的歌曲时，Trackhop 会查看该艺人的歌曲。手动搜索会先列出这些歌曲，并显示更多结果。适用于 Plex、Jellyfin、Emby、Navidrome、Kodi、Lyrion、Mopidy 等。服务器地址可以不写 http://；如果 https 没有响应，Trackhop 会告诉你该怎么写。</string>
+    <string name="whats_new_25_backup_title">恢复备份会保留你的列表</string>
+    <string name="whats_new_25_backup_body">在已经使用的 Trackhop 上，屏蔽列表以及你关注的艺人和场地会与文件中的合并，不再被替换。加密备份还会在手机与 Desktop、Docker 之间带上通知渠道的密钥。恢复后，Trackhop 还会说明哪些内容不会自动恢复，例如自动备份及其文件夹，并提供按钮让你重新选择。</string>
 </resources>
