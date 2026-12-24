@@ -29,6 +29,8 @@ class BrowserGateTest {
         "music.example" to listOf("93.184.216.34"), "home.example" to listOf("192.168.1.10"), "both.example" to listOf("93.184.216.34", "10.0.0.5"),
         "meta.example" to listOf("169.254.169.254"), "six.example" to listOf("::1"), "mapped.example" to listOf("::ffff:192.168.1.10"), "cg.example" to listOf("100.64.1.1"),
         "trackhop.example" to listOf("93.184.216.99"), "alias.example" to listOf("93.184.216.99"), "zero.example" to listOf("0.0.0.0"),
+        // A device of the home has an address of the internet's kind with IPv6, and answers whoever is at home.
+        "router.example" to listOf("2a02:db8:1234:5600::1"), "two.example" to listOf("2a02:db8:1234:5600::1", "93.184.216.34"),
     )
     private val went = ArrayList<InetSocketAddress>()
 
@@ -77,6 +79,21 @@ class BrowserGateTest {
         assertTrue(g.refused >= inside.size * 2)
     }
 
+    @Test fun `no IPv6 address is reached, for one may be a device at home`() {
+        val g = gate()
+        for (h in listOf("router.example", "[2a02:db8:1234:5600::1]", "[2606:4700:4700::1111]", "[64:ff9b::808:808]", "[2002:808:808::1]")) {
+            assertTrue(h, ask(g, "CONNECT $h:443 HTTP/1.1\r\n\r\n").startsWith("HTTP/1.1 403"))
+            assertTrue(h, ask(g, "GET http://$h/ HTTP/1.1\r\n\r\n").startsWith("HTTP/1.1 403"))
+        }
+        assertTrue(went.toString(), went.isEmpty())
+        // A name with both goes by the other one, also when that one does not answer.
+        assertTrue(ask(g, "CONNECT two.example:443 HTTP/1.1\r\n\r\nGET / HTTP/1.1\r\n\r\n").startsWith("HTTP/1.1 200"))
+        assertTrue(went.toString(), went.all { it.address is java.net.Inet4Address })
+        went.clear()
+        ask(BrowserGate(emptySet(), { null }, resolve = { names["two.example"]!!.map { InetAddress.getByName(it) } }, connect = { a -> went += a; throw java.net.ConnectException() }), "CONNECT two.example:443 HTTP/1.1\r\n\r\n")
+        assertEquals(listOf("93.184.216.34"), went.map { it.address.hostAddress })
+    }
+
     @Test fun `the start page is answered by the gate, and only while a window is opening`() {
         val page = StartPage("https://music.example/login")
         assertTrue(ask(gate(page), "GET ${page.url} HTTP/1.1\r\nUser-Agent: Mozilla/5.0 One\r\n\r\n").startsWith("HTTP/1.1 302"))
@@ -108,6 +125,12 @@ class BrowserGateTest {
         val a = agent(key = one)
         assertEquals("browser_error_key", refusal { place(a, other).forget("p") })
         assertNull(refusal { place(a, one).forget("p") })
+    }
+
+    @Test fun `it says whether Chromium's own protection is on`() {
+        val a = agent(key = one)
+        val hello = Socket(InetAddress.getLoopbackAddress(), a.port).use { s -> s.soTimeout = 5_000; s.getOutputStream().write("{\"key\":\"$one\",\"op\":\"hello\"}\n".toByteArray()); s.getInputStream().readBytes().decodeToString() }
+        assertTrue(hello, "\"sandbox\":" in hello)
     }
 
     @Test fun `what is not asked properly is not answered`() {
