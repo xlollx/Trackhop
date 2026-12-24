@@ -12,6 +12,7 @@ Plugins and *Report a problem* are off in 2.5.0: no text here names them. Keep i
 | Branch | What to take out |
 |---|---|
 | `equal-sync-ui` | "Multi syncs in plain words" everywhere (the second sentence of the 24 note files too), the What's new item already on that branch, in the server's list from "Multi syncs in plain words" to "Last.fm and Libre.fm" all but "quicker", "goes on by itself" and "Stop"; "Undo of an old run" among the smaller fixes; "counts more songs than it lists", "a song Trackhop has just added" and "If you also use Desktop or Docker" in the GitHub notes; checks 3 and 4; line 2 of the approval text |
+| `order-250` | "Keep the source's order" in the server's list, the GitHub notes and the Microsoft Store, "has been deleted from the service" in the tools' line of the list and of the GitHub notes |
 | `unplayable-250` | "Unplayable tracks, another version is yours to choose" in the server's list, the first line under "Fixed" in the GitHub notes |
 | `queue-250d` | "Stop all" in `whats_new_25_faster_body`, in the server's list, GitHub, the Microsoft Store and Telegram; the second half of check 5; half of line 3 of the approval text |
 | `mbids-setting` | "Exact recording via Deezer turned off" in the server's list, its line in the GitHub notes |
@@ -22,8 +23,9 @@ In `int-250` already, so in the notes for good: `queue-250b`, `queue-250c`, `ple
 `signin-hints` is in too: its four lines are one bullet in section 3 ("A sign-in that fails, or has ended"), because the
 Telegram post makes a line of every bullet, nested ones too.
 
-`unplayable-250` (96b2c6b0d) has its own line in `server/CHANGELOG.md`: section 3 holds the same line, so its script leaves
-it there once. Still to come, one sentence from its owner: `order-250`.
+`unplayable-250` (96b2c6b0d) and `order-250` (1950e6ca4) have lines of their own in `server/CHANGELOG.md`: section 3 holds
+the same, so its script leaves each there once. The 24 notes say nothing of the two, for lack of room; if they ever do, those of
+Play and AppGallery name no service for the order. All owners have sent their sentence.
 
 2.4.7 does not go out: all it had is in 2.5.0 and in these texts. Three of its four fixes are in `int-250` (syncs at a
 time of day, playlists made by a tool, *Leave it* in Unplayable tracks); the fourth, a song shown late, is only on
@@ -85,8 +87,8 @@ PY
 It replaces the whole `## 2.5.0` section of `server/CHANGELOG.md` once the branches are merged: the same facts,
 what people notice first at the top, scripts at the bottom. It is also the text of the GitHub release
 `server-v2.5.0` and of the automatic Telegram post, where each bullet stops at its first "; ". The post takes
-4,096 characters, and a longer one is cut in the middle of a tag and refused: this section makes 3,959 on
-24 December, so 137 are free. Check again
+4,096 characters, and a longer one is cut in the middle of a tag and refused: this section makes 4,013 on
+24 December, so 83 are free. Check again
 if you add bullets.
 
 ````markdown
@@ -109,6 +111,7 @@ Released with the app's 2.5.0. The multi syncs you have stay as they are.
 - **The page on an iPhone**, iOS 15 included; buttons easier to tap, no zoom when you tap a field, cards with their background, the Support menu whole; Split and Hopback's cassette work there too. When the sign-in has ended there is a page with a way on.
 - **Playlists, copied to another service**: Liked songs, saved albums and followed artists go to the same list there, as in the app; before, the liked songs became an ordinary playlist, and albums and artists an empty one. Where the other service has no such list, the page says so before anything is copied.
 - **Long playlists on Navidrome, Gonic and other Subsonic servers** are no longer left at their first 100 songs when the connection drops; the next run finishes them, and the songs that were missing are not taken for removed.
+- **"Keep the source's order" never costs a song**; Deezer, Navidrome and the other Subsonic servers, Synology, SoundCloud (and Jellyfin when a playlist holds copies) take an order as the whole list of songs, and one that the service had not listed at that moment left the playlist. The order is now written only when the service has listed every song it counts, and every song the sync saw there. Otherwise it waits for the next run, and the report says so. The same for *Unplayable tracks*, for songs added or removed on Synology and Mopidy, and for removals on Apple Music.
 - **A lost answer no longer sends a song twice**; a call that never ends is closed after ten minutes, so a sync no longer hangs on it.
 - **Songs your own server has and its search does not give** are now looked for among the artist's songs ([#220](https://github.com/xlollx/Trackhop/issues/220)); on Plex, Jellyfin, Emby, Navidrome and the other Subsonic servers, Kodi, Mopidy, Lyrion and iBroadcast. The server is asked once per artist in a run, only when its search brings nothing close, and nothing is matched more loosely. *Find the right track* shows the wanted artist's songs first, then the others', and more than five. Songs a server missed before are searched once more.
 - **A sign-in that fails, or has ended, says why and what to do**; *your own server* (Navidrome, Jellyfin, Emby, Plex…): an address typed without `http://` works, on the phone too. At home Trackhop finds out by itself whether the server has https; towards a public name it never falls back to http, so a password does not travel in clear unless you write `http://` yourself. When a sign-in fails, the addresses and the user name stay in the form (never the password), and a server that does not answer is named with its address. In Docker the page says that `localhost` is the container itself. *A session that ended* is said on the home page, in Services and on the service's page, with the button to sign in again; before, the service stayed "connected" while its syncs failed. *Spotify*: with Trackhop opened as `localhost`, which Spotify refuses, the sign-in comes back to `127.0.0.1` and the page says to open Trackhop there. Without Premium you are no longer sent to Spotify (web), which does not work on Desktop and Docker right now; its page says so first. *Behind a reverse proxy that changes the address*, every button answered "Cross-site request refused"; the check is the same, but the page now says why and which line puts it right.
@@ -118,7 +121,7 @@ Released with the app's 2.5.0. The multi syncs you have stay as they are.
 - **Unplayable tracks never go by themselves**; on this page a song without a sure replacement is left as it is unless you choose *Remove it*, which used to be chosen beforehand. Before anything changes, the page now asks, and says how many songs are replaced and how many removed, and which. When the service asks for a pause or the connection drops half way, what was replaced can be undone, and the page says what is left and why. Applying again no longer adds a song twice.
 - **Unplayable tracks, another version is yours to choose**; when Spotify plays another version in a song's place (live, a remix), it is still offered but no longer chosen beforehand, and the old song shows its own name. A deleted or private YouTube video, which has no name left, is no longer searched by the words "Deleted video": that cost one of the 100 searches a day.
 - **Unplayable tracks on TIDAL**: the version that plays takes the place of the greyed-out song, and Undo puts the old one back; where the order cannot be kept (YouTube with your own key: every move uses the daily quota), the result says so. Undo on TIDAL and YouTube now takes the replacement out too.
-- **A playlist made by a tool no longer holds a song twice**; it could when a service took only part of a block of songs. When a service asks for a pause, the copy stops there and names what is left.
+- **A playlist made by a tool no longer holds a song twice**; it could when a service took only part of a block of songs. When a service asks for a pause, the copy stops there and names what is left, instead of asking on for every song. The same when a song in the middle has been deleted from the service, or an answer is lost: the playlist is read first, only the songs it lacks are added, and the one refused is named. If it cannot be read, nothing more is added and *Continue* stays on offer.
 - **Shared playlists arrive sooner**: on an ntfy channel or a Trackhop server, songs the others added are looked for once an hour; songs taken out wait for the usual run, and a sync set to run less often or at a time of day is left as it is.
 - **Another version is asked about**: when the target has only another version of a song it held before (the original for a remix), the song stays and the review asks about it.
 - **New sync with playlists from a file** works before any service is connected; the page says when one is needed to receive it.
@@ -133,7 +136,7 @@ Released with the app's 2.5.0. The multi syncs you have stay as they are.
 
 ## 4. Microsoft Store: what's new
 
-Without Yandex Music, which that package does not have. 1325 characters (the limit is 1,500).
+Without Yandex Music, which that package does not have. 1458 characters (the limit is 1,500).
 
 ```text
 • A new sync set for a time of day starts by itself; before, it waited until you ran it once by hand. Syncs that never ran start at their next time after the update.
@@ -145,6 +148,7 @@ Without Yandex Music, which that package does not have. 1325 characters (the lim
 • Songs your own server's search misses are looked for among the artist's songs, and a search by hand shows more results.
 • A restored backup no longer replaces your blocklist and the artists you follow: they are joined.
 • Long playlists on Navidrome and other Subsonic servers are no longer left half written when the connection drops.
+• "Keep the source's order" no longer loses songs: if a service has not listed the whole playlist, the order waits for the next run.
 • Unplayable tracks: on TIDAL the version that plays takes the old song's place.
 • New songs in shared playlists arrive within about an hour.
 • Command line: "trackhop delete" wants the sync's whole name or its id. With a piece of a name it needs --yes.
@@ -179,7 +183,8 @@ To put above the automatic "What's Changed". This is the app's changelog too: th
 
 - Unplayable tracks: when Spotify plays another version in a song's place (live, a remix), Trackhop still offers it but no longer chooses it for you, and a deleted or private YouTube video is no longer searched as "Deleted video".
 - Two-way syncs and multi syncs: a song Trackhop has just added is no longer removed from your other playlists when its service takes a while to show it.
-- A playlist made with a tool no longer gets songs twice when the service refuses some.
+- *Keep the source's order* no longer loses songs: if the service has not listed the whole playlist at that moment, the order waits for the next run and the report says so.
+- A playlist filled by a tool no longer gets songs twice when the service refuses some, or when one song in it has been deleted from the service.
 - Long playlists on Navidrome, Gonic and other Subsonic servers no longer stay at their first 100 songs when the connection drops, and the missing ones are not taken for removed.
 - Two-way syncs and multi syncs: when a playlist suddenly counts more songs than it lists, removals wait, since the service may not have sent them all.
 - With *Exact recording via Deezer* off, a sync no longer asks MusicBrainz either.
