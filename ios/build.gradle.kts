@@ -65,7 +65,7 @@ kotlin {
         // Given to each target and not to commonMain: the layer calls the system, and common code cannot.
         for (set in listOf(iosMain.get(), linuxX64Main.get())) {
             set.kotlin.srcDir("../$main")
-            set.kotlin.exclude { e -> !e.isDirectory && e.file.startsWith(file("../$main")) && e.file.relativeTo(file("../$main")).invariantSeparatorsPath !in listed("percorso") }
+            set.kotlin.exclude { e -> !e.isDirectory && e.file.startsWith(file("../$main")) && e.file.relativeTo(file("../$main")).invariantSeparatorsPath in listed("fuori") }
             set.kotlin.srcDir(prelude)
             set.kotlin.srcDir("src/strato")
         }

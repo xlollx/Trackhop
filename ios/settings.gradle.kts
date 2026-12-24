@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "trackhop-ios"
-include(":facade")
+include(":facade", ":server")

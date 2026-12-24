@@ -26,6 +26,10 @@ on:
         type: choice
         options: ["no", iphone, android, both]
         default: "no"
+      linux_tasks:
+        description: Instead of all that, these Gradle tasks of ios/ on Linux (compiling needs no Mac), their output as an artifact
+        type: string
+        default: ""
       devices:
         description: Real phones other than the usual ones, as in "iPhone 13-15, iPhone 17-26"
         type: string
@@ -35,10 +39,33 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}${{ inputs.real_phones != 'no' && '-phones' || '' }}
+  group: ios-${{ github.ref }}${{ inputs.real_phones != 'no' && '-phones' || inputs.linux_tasks != '' && '-linux' || '' }}
   cancel-in-progress: true
 
 jobs:
+  linux:
+    if: ${{ inputs.linux_tasks != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - working-directory: ios
+        env:
+          TASKS: ${{ inputs.linux_tasks }}
+        run: |
+          set -o pipefail
+          ./gradlew $TASKS --continue --console=plain -Dorg.gradle.jvmargs="-Xmx9g -XX:MaxMetaspaceSize=1g" 2>&1 | tee "$RUNNER_TEMP/gradle.log" | grep -vE '^(e|w): ' | tail -100
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: gradle-log
+          path: ${{ runner.temp }}/gradle.log
+
   # Until browserstack.yml is on main, where it can be started by itself.
   real-phones:
     if: ${{ inputs.real_phones != 'no' }}
@@ -54,7 +81,7 @@ jobs:
       BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
 
   simulator:
-    if: ${{ inputs.real_phones == 'no' }}
+    if: ${{ inputs.real_phones == 'no' && inputs.linux_tasks == '' }}
     # Not macos-latest: the image and its Xcode change under us, and each Kotlin goes with one Xcode.
     runs-on: macos-26
     timeout-minutes: 120

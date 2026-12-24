@@ -26,7 +26,7 @@ internal fun daScrivere(what: String): Nothing = throw NotImplementedError("iPho
  * `synchronized(x)` of the JVM, which has a lock in every object: here one lock for all of them, that the
  * thread holding it can take again. Correct (whoever is inside is alone) and slower where many wait.
  */
-@PublishedApi internal object Monitor {
+object Monitor {
     private val mutex = nativeHeap.alloc<pthread_mutex_t>().also { m ->
         val kind = nativeHeap.alloc<pthread_mutexattr_t>()
         pthread_mutexattr_init(kind.ptr)

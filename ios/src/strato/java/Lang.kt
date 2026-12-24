@@ -9,6 +9,8 @@ object System {
     fun nanoTime(): Long = start.elapsedNow().inWholeNanoseconds
     private val properties = java.util.concurrent.ConcurrentHashMap<String, String>()
     fun getProperty(name: String): String? = properties[name]
+    fun getenv(): Map<String, String> = emptyMap()
+    fun getenv(name: String): String? = null
     fun setProperty(name: String, value: String): String? = properties.put(name, value)
     fun arraycopy(from: Any, at: Int, to: Any, toAt: Int, length: Int): Unit = when (from) {
         is ByteArray -> { from.copyInto(to as ByteArray, toAt, at, at + length); Unit }
@@ -17,12 +19,42 @@ object System {
     }
 }
 
-/** Only what makes the engine's executors: see [java.util.concurrent.Executors]. */
+/** A thread of Kotlin/Native (a Worker). It cannot be interrupted: nothing here waits without a limit. */
+@OptIn(kotlin.native.concurrent.ObsoleteWorkersApi::class)
 class Thread(val body: () -> Unit, val name: String = "") {
     var isDaemon: Boolean = false
+    private var done: kotlin.native.concurrent.Future<Unit>? = null
+    val isAlive: Boolean get() = done?.let { it.state == kotlin.native.concurrent.FutureState.SCHEDULED } ?: false
+    fun run() = body()
+    fun start() {
+        val w = kotlin.native.concurrent.Worker.start(name = name)
+        w.executeAfter(0) { try { body() } catch (e: Throwable) { println("thread $name: $e") } }
+        done = w.requestTermination(processScheduledJobs = true)
+    }
+    fun join() { done?.result }
+    fun join(ms: Long) { val end = System.currentTimeMillis() + ms; while (isAlive && System.currentTimeMillis() < end) sleep(5) }
+    fun interrupt() = Unit
     companion object {
         fun sleep(ms: Long) { platform.posix.usleep((ms * 1000).toUInt()) }
     }
+}
+
+@kotlin.native.concurrent.ThreadLocal private val ofThisThread = HashMap<Any, Any?>()
+class ThreadLocal<T : Any> {
+    @Suppress("UNCHECKED_CAST") fun get(): T? = ofThisThread[this] as T?
+    fun set(v: T?) { if (v == null) ofThisThread.remove(this) else ofThisThread[this] = v }
+    fun remove() { ofThisThread.remove(this) }
+}
+
+/** What runs when the process ends: on a phone the system ends an app without telling it, so the app calls [atRest] when it leaves the screen. */
+class Runtime private constructor() {
+    private val hooks = ArrayList<Thread>()
+    fun addShutdownHook(t: Thread) { hooks += t }
+    fun removeShutdownHook(t: Thread): Boolean = hooks.remove(t)
+    fun atRest() = hooks.toList().forEach { runCatching { it.run() } }
+    fun halt(code: Int): Nothing = kotlin.system.exitProcess(code)
+    fun availableProcessors(): Int = @OptIn(kotlin.experimental.ExperimentalNativeApi::class) Platform.getAvailableProcessors()
+    companion object { private val one = Runtime(); fun getRuntime(): Runtime = one }
 }
 
 class InterruptedException(message: String? = null) : Exception(message)

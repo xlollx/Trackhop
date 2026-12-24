@@ -1,0 +1,1 @@
+# Files of android/core the iPhone does not take, one a line. Everything else is compiled: a new file of the engine is in by itself.

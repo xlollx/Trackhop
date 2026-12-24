@@ -86,10 +86,19 @@ open class InetAddress(val address: ByteArray) {
     val isLinkLocalAddress: Boolean get() = if (v4) at(0) == 169 && at(1) == 254 else at(0) == 0xFE && at(1) and 0xC0 == 0x80
     val isLoopbackAddress: Boolean get() = if (v4) at(0) == 127 else (0..14).all { at(it) == 0 } && at(15) == 1
     val isSiteLocalAddress: Boolean get() = if (v4) at(0) == 10 || at(0) == 172 && at(1) and 0xF0 == 16 || at(0) == 192 && at(1) == 168 else at(0) == 0xFE && at(1) and 0xC0 == 0xC0
-    companion object { fun getAllByName(host: String): Array<InetAddress> = com.xlollx.songport.ios.Sockets.look(host).map { if (it.size == 4) InetAddress(it) else Inet6Address(it) }.toTypedArray() }
+    companion object {
+        fun getLoopbackAddress(): InetAddress = InetAddress(byteArrayOf(127, 0, 0, 1))
+        fun getAllByName(host: String): Array<InetAddress> = com.xlollx.songport.ios.Sockets.look(host).map { if (it.size == 4) InetAddress(it) else Inet6Address(it) }.toTypedArray()
+    }
 }
 class Inet6Address(address: ByteArray) : InetAddress(address)
-class InetSocketAddress(val hostName: String, val port: Int)
+class InetSocketAddress(val address: InetAddress?, val port: Int) {
+    constructor(port: Int) : this(InetAddress(ByteArray(4)), port)
+    constructor(host: String, port: Int) : this(null, port) { name = host }
+    private var name: String? = null
+    val hostName: String get() = name ?: address?.hostAddress.orEmpty()
+}
+class BindException(message: String? = null) : SocketException(message)
 
 /** A host's name in other alphabets, as it travels ("xn--…") and as it is read. A name that cannot be turned stays or throws, as Java's. */
 object IDN {

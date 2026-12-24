@@ -80,19 +80,21 @@ object Executors {
     fun newSingleThreadScheduledExecutor(): ScheduledExecutorService = Threads(1)
 }
 
-/** Threads of Kotlin/Native, given the work in turn. */
+/** Threads of Kotlin/Native, each started when it is first needed; the work goes to the one with the least to do. */
 private class Threads(n: Int) : ScheduledExecutorService {
-    private val all = List(n) { Worker.start() }
-    private val turn = java.util.concurrent.atomic.AtomicInteger()
+    private val all = arrayOfNulls<Worker>(n)
+    private val load = IntArray(n)
     private var closed = false
     override val isShutdown: Boolean get() = alone { closed }
-    override fun shutdown() { if (alone { !closed.also { closed = true } }) all.forEach { it.requestTermination(processScheduledJobs = true) } }
+    override fun shutdown() { if (alone { !closed.also { closed = true } }) all.forEach { it?.requestTermination(processScheduledJobs = true) } }
     override fun execute(work: () -> Unit) { schedule(work, 0, TimeUnit.MILLISECONDS) }
     override fun submit(work: () -> Unit): Future<*> = schedule(work, 0, TimeUnit.MILLISECONDS)
     override fun schedule(work: () -> Unit, n: Long, unit: TimeUnit): ScheduledFuture<*> {
         if (isShutdown) throw RejectedExecutionException("shut down")
         val job = Job(work)
-        all[turn.getAndIncrement().mod(all.size)].executeAfter(unit.toMillis(n) * 1000) { job.run() }
+        val i = alone { val i = load.indices.minBy { load[it] }; load[i]++; i }
+        val w = alone { all[i] ?: Worker.start().also { all[i] = it } }
+        w.executeAfter(unit.toMillis(n) * 1000) { try { job.run() } finally { alone { load[i]-- } } }
         return job
     }
     private class Job(private val work: () -> Unit) : ScheduledFuture<Unit> {
@@ -116,6 +118,7 @@ private class Threads(n: Int) : ScheduledExecutorService {
 class LinkedBlockingQueue
 /** As many threads as [max]; they stay: a few idle ones cost little, and an app has one engine. */
 class ThreadPoolExecutor private constructor(threads: ExecutorService) : ExecutorService by threads {
-    constructor(core: Int, max: Int, keep: Long, unit: TimeUnit, queue: LinkedBlockingQueue, make: ThreadFactory) : this(Executors.newFixedThreadPool(max, make))
+    constructor(core: Int, max: Int, keep: Long, unit: TimeUnit, queue: LinkedBlockingQueue, make: ThreadFactory) : this(Threads(max))
+    constructor(core: Int, max: Int, keep: Long, unit: TimeUnit, queue: LinkedBlockingQueue) : this(Threads(max))
     fun allowCoreThreadTimeOut(on: Boolean) = Unit
 }
