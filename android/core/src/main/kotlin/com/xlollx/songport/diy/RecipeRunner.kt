@@ -272,7 +272,7 @@ class RecipeRunner(
         private val SIGN_IN = Regex("""unauthenticated|unauthori[sz]ed|not (?:logged|signed) ?in|log ?in required|authentication|token (?:has )?expired|expired token|session expired""", RegexOption.IGNORE_CASE)
 
         /** What some sites put before their data, so that no other page can run it as a script. */
-        private val GUARD = Regex("""^(?:\)]}'?,?|for\s*\(;;\);|while\s*\(1\);)\s*""")
+        private val GUARD = Regex("""^(?:\)\]\}'?,?|for\s*\(;;\);|while\s*\(1\);)\s*""")
         /** Data given as a call of one of the page's own functions, sometimes after an empty comment. */
         private val CALLED = Regex("""^(?:/\*\*/)?\s*(?:typeof [\w$.]{1,100} === 'function' && )?[A-Za-z_$][\w$.]{0,99}\(\s*(?=[\[{])""")
 
