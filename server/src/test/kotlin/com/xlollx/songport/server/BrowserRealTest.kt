@@ -84,6 +84,7 @@ class BrowserRealTest {
     private val mark = """{const m='ran_'+(navigator.webdriver?'driven':'plain')+(/Headless/.test(navigator.userAgent)?'_headless':'');document.cookie=m+'=1; path=/; max-age=86400';localStorage.setItem(m,'1')}
         if(MARKS&&navigator.serviceWorker)navigator.serviceWorker.register('/sw.js').catch(()=>0);"""
     private var worker = false
+    @Volatile private var asksAgain = false
     private val inside = """<!doctype html><title>Player</title><script src="/assets/index-1a2b.js"></script><script>$tell
         $mark
         (async()=>{const w=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(1);i.onerror=()=>r(0);i.src=n;setTimeout(()=>r(0),4000)});
@@ -174,8 +175,12 @@ class BrowserRealTest {
                 h.path.startsWith("/v1/") -> { type = "application/json"; body = """{"data":[]}""" }
                 // The site of the do-it-yourself connector: its page asks for a list with a token of its own, page after page.
                 h.path == "/diy" -> body = if (!signedIn) login else """<!doctype html><title>Library</title><body><input type="search"><script>let n=0;
-                    setInterval(()=>fetch('/api/list?offset='+(50*n++),{method:n%2?'GET':'POST',body:n%2?undefined:'{"page":'+n+'}',headers:{'X-Site-Token':'only-the-page-knows'}}).then(r=>r.json()),700);new Image().src='/picture.png'</script>"""
-                h.path == "/api/list" -> { type = "application/json"; if (!signedIn || h.headers["x-site-token"] != "only-the-page-knows") { code = 401; body = "{}" } else body = """{"items":[{"id":"1","name":"Estate ☀"}]}""" }
+                    setInterval(()=>fetch('/api/list?offset='+(50*n++),{method:n%2?'GET':'POST',body:n%2?undefined:'{"page":'+n+'}',headers:{'X-Site-Token':'only-the-page-knows'}}).then(r=>{if(r.status===401&&!document.querySelector('form'))again();return r.json()}),700);
+                    // The site wants its user again, in the middle: in words of its own, and with a field for it.
+                    const again=()=>{document.body.innerHTML='<form><input type="password" name="geheim" style="position:fixed;left:0;top:0;width:100vw;height:85vh"></form>';
+                    document.querySelector('form').onsubmit=e=>{e.preventDefault();fetch('/api/enter',{method:'POST',body:JSON.stringify({geheim:e.target.geheim.value,driven:navigator.webdriver===true})}).then(()=>location.reload())}};new Image().src='/picture.png'</script>"""
+                h.path == "/api/enter" -> { type = "application/json"; body = "{}"; asksAgain = false }
+                h.path == "/api/list" -> { type = "application/json"; if (asksAgain || !signedIn || h.headers["x-site-token"] != "only-the-page-knows") { code = 401; body = "{}" } else body = """{"items":[{"id":"1","name":"Estate ☀"}]}""" }
                 h.path == "/api/big" -> { type = "application/json"; body = "\"" + "x".repeat(300_000) + "\"" }
                 h.path == "/api/away" -> { ex.responseHeaders.add("Location", "http://elsewhere.example/api/list"); code = 302 }
                 h.path == "/api/guard" -> { ex.responseHeaders.add("cf-mitigated", "challenge"); code = 403; body = "<title>Just a moment</title>" }
@@ -610,6 +615,16 @@ class BrowserRealTest {
         assertFalse("no value goes on", calls.any { c -> "only-the-page-knows" in c.headerNames.joinToString() + c.toString() })
         assertFalse("nor pictures", calls.any { "picture" in it.url })
         assertEquals("$at/diy", lists[0].page)
+        // The site asks for the password in the middle of the guide: it is typed in a window with nothing attached, as the first time, and is nobody's.
+        asksAgain = true
+        until("back to a window of its user's own") { g.step == SiteGuide.Step.SIGN_IN }
+        until("entered again") { type(g, "wort-geheim\n"); Thread.sleep(900); hits.any { it.path == "/api/enter" } }
+        val entered = hits.filter { it.path == "/api/enter" }
+        assertTrue(entered.toString(), entered.all { """"driven":false""" in it.body } && entered.any { "wort-geheim" in it.body })
+        g.signedIn()
+        val before = seen.size
+        until("reading again") { g.step == SiteGuide.Step.WATCHING && so().drop(before).any { "/api/list" in it.second.url && it.second.status == 200 } }
+        assertFalse("nothing of it was kept", so().any { (_, c) -> "wort" in c.body.orEmpty() || "geheim" in c.body.orEmpty() || "/api/enter" in c.url })
         g.finish(true)
         until("closed") { !g.running }
         assertNull(g.problem)
@@ -623,13 +638,13 @@ class BrowserRealTest {
 
         suspend fun send(path: String, method: String = "GET", body: String? = null, headers: List<String> = listOf("X-Site-Token"), hosts: Set<String> = setOf(host), max: Long = 200_000, ms: Long = 30_000) =
             t.send(RecipeCall("custom.1", hosts, method, "$at$path", body, "application/json", headers = headers, maxBytes = max, timeoutMs = ms))
-        val before = hits.size
+        val sent = hits.size
         send("/api/list?offset=5000").let { a -> assertEquals(200, a.code); assertEquals("""{"items":[{"id":"1","name":"Estate ☀"}]}""", a.text); assertFalse(a.checks) }
         assertEquals(200, send("/api/list?offset=6000", "POST", """{"q":1}""").code)
         val like = hits.last { it.path == "/diy" }.headers
-        val made = hits.drop(before).filter { it.path == "/api/list" && it.body == """{"q":1}""" }
+        val made = hits.drop(sent).filter { it.path == "/api/list" && it.body == """{"q":1}""" }
         assertTrue(made.size == 1 && made.all { it.headers["user-agent"] == like["user-agent"] && it.headers["accept-language"] == like["accept-language"] && "session=ok" in it.headers["cookie"].orEmpty() })
-        assertEquals("one page for all of them", 1, hits.drop(before).count { it.path == "/diy" })
+        assertEquals("one page for all of them", 1, hits.drop(sent).count { it.path == "/diy" })
         assertEquals(302, send("/api/away").code)
         assertFalse("nobody went there", hits.any { "elsewhere" in it.host })
         assertTrue(send("/api/guard").let { it.code == 403 && it.checks })
