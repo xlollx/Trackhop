@@ -62,8 +62,10 @@ class Locale(val language: String, val country: String = "") {
     companion object {
         val ROOT = Locale("")
         val ENGLISH = Locale("en")
-        val US = Locale("en", "US"); val ITALY = Locale("it", "IT"); val JAPAN = Locale("ja", "JP"); val JAPANESE = Locale("ja")
-        fun getDefault(): Locale = com.xlollx.songport.ios.phoneLocale()
+        val US = Locale("en", "US"); val ITALY = Locale("it", "IT"); val JAPAN = Locale("ja", "JP"); val JAPANESE = Locale("ja"); val KOREA = Locale("ko", "KR")
+        @kotlin.concurrent.Volatile private var set: Locale? = null
+        fun getDefault(): Locale = set ?: com.xlollx.songport.ios.phoneLocale()
+        fun setDefault(to: Locale) { set = to }
         fun forLanguageTag(tag: String): Locale = Locale(tag.substringBefore('-'), tag.substringAfter('-', ""))
         fun getAvailableLocales(): Array<Locale> = com.xlollx.songport.ios.languages().map { forLanguageTag(it) }.toTypedArray()
         fun getISOCountries(): Array<String> = com.xlollx.songport.ios.countries().toTypedArray()
