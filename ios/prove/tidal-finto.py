@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""A made-up TIDAL for the tests of the iPhone app: the sign-in page, the tokens, two playlists, the catalogue, all in memory.
+"""A made-up TIDAL for the tests of the iPhone app: the sign-in page, the tokens, two playlists, the catalogue, all in memory; and
+enough of Deezer's site for a sign-in by cookies.
 tidal-finto.py <port> [log]. The app is told to use it in place of every service (PhoneServer.pretend): the real host's name comes in
 X-Host. Nobody's account, and no music."""
 import base64, hashlib, json, sys, urllib.parse as u
@@ -35,9 +36,9 @@ def plist(i):
     return {"id": i, "type": "playlists", "attributes": {"name": p["name"], "description": "", "numberOfItems": len(p["items"]), "accessType": "UNLISTED", "lastModifiedAt": "2026-12-01T10:00:%02dZ" % (len(p["items"]) % 60)}, "relationships": {}}
 
 
-PAGE = """<!doctype html><meta name="viewport" content="width=device-width"><title>TIDAL (made up)</title><style>body{font:17px -apple-system,sans-serif;background:#111;color:#fff;
+PAGE = """<!doctype html><meta name="viewport" content="width=device-width"><title>Made up</title><style>body{font:17px -apple-system,sans-serif;background:#111;color:#fff;
 text-align:center;padding:15vh 24px}a{display:block;background:#fff;color:#111;border-radius:24px;padding:14px;margin-top:32px;text-decoration:none;font-weight:600}</style>
-<h1>A made-up TIDAL</h1><p>For Trackhop's tests: nobody's account.</p><p>%s</p><a id="allow" href="%s">Allow</a>"""
+<h1>A made-up service</h1><p>For Trackhop's tests: nobody's account.</p><p>%s</p><a id="allow" href="%s">Allow</a>"""
 
 
 class H(BaseHTTPRequestHandler):
@@ -60,6 +61,13 @@ class H(BaseHTTPRequestHandler):
     do_GET = do_POST = do_PATCH = do_DELETE = do_PUT = serve
 
     def answer(self, path, q, raw, host):
+        if path.startswith("/site/"):  # A service's own site, for a sign-in by cookies.
+            if "in" not in q: return self.send(200, PAGE % (path[6:], path + "?in=1"), "text/html; charset=utf-8")
+            return self.send(200, "<!doctype html><meta name=viewport content='width=device-width'><h1>Signed in</h1>", "text/html; charset=utf-8", Set_Cookie="arl=%s; Path=/; HttpOnly" % ("a" * 64))
+        if host == "www.deezer.com" and path == "/ajax/gw-light.php":
+            known = "arl=" + "a" * 64 in self.headers.get("Cookie", "")
+            if q.get("method") == "deezer.getUserData": return self.send(200, {"error": [], "results": {"USER": {"USER_ID": 77 if known else 0, "BLOG_NAME": "web tester"}, "checkForm": "form"}}, "application/json")
+            return self.send(200, {"error": [], "results": {"data": [], "count": 0, "total": 0}}, "application/json")
         no = lambda code, why: self.send(code, {"errors": [{"status": str(code), "detail": why}]})
         if path == "/authorize":
             if q.get("code_challenge_method") != "S256" or not q.get("state"): return self.send(400, "no PKCE", "text/plain")

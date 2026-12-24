@@ -1287,6 +1287,9 @@ $help</div>"""
 
     /** The pasted cookies: a Cookie header, cookies.txt or a JSON export, and optionally the browser's user agent. */
     private fun cookieForm(p: CookieConnector): String =
+        // The iPhone app has a window of its own for the service's site, and fills this form itself (SiteSignIn.swift).
+        (if (Auth.appRedirect == null) "" else """<div class="card"><p><a class="button" href="songport://web-signin?connector=${q(p.id)}&amp;site=${q(p.cookieSite)}">Sign in on ${h(p.cookieSite)}</a></p>
+<p class="muted">Opens the site inside Trackhop. Sign in there as usual, then press Done. The session stays on this iPhone.</p></div>""") +
         """<form method="post" action="/connectors/${q(p.id)}/connect" class="card">
 <label>${h(p.pasteLabel)}</label>
 <textarea name="cookies" rows="6" required autocomplete="off" spellcheck="false" placeholder="${h(p.cookieExample)}  (the Cookie header, cookies.txt or a JSON export)"></textarea>

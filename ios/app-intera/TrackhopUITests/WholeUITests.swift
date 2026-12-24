@@ -78,6 +78,26 @@ final class WholeUITests: XCTestCase {
         shot("13-back")
     }
 
+    /// A service without a sign-in for apps: its own site in a window of the app, whose cookies (HttpOnly too) sign it in.
+    func test6SignInOnTheSite() {
+        link("Services")
+        link("Add connector")
+        // Deezer has two ways in: the page asks which.
+        link("Deezer", part: true)
+        shot("14-deezer")
+        link("web", part: true)
+        shot("15-deezer-web")
+        link("Sign in on", part: true)
+        let site = app.webViews["site"]
+        XCTAssert(site.links["Allow"].waitForExistence(timeout: 20))
+        shot("16-the-site")
+        site.links["Allow"].tap()
+        XCTAssert(site.staticTexts["Signed in"].waitForExistence(timeout: 20))
+        app.navigationBars.buttons["Done"].tap()
+        XCTAssert(text("web tester").waitForExistence(timeout: 30), "the cookies did not sign in")
+        shot("17-signed-in")
+    }
+
     private func open(language: String) {
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "it" ? "it_IT" : "en_US"]
         app.launch()
