@@ -24,7 +24,7 @@ i18n: sync-playlists
 
 - [Spotify から YouTube Music へ](spotify-youtube-music-ja) · [YouTube Music から Spotify へ](youtube-music-spotify-ja)
 - [Spotify から Apple Music へ](spotify-apple-music-ja) · [Apple Music から Spotify へ](apple-music-spotify-ja)
-- [Deezer から Spotify へ](deezer-spotify-ja)
+- [Deezer から Spotify へ](deezer-spotify-ja) · [TIDAL から Spotify へ](tidal-spotify-ja) · [Amazon Music から Spotify へ](amazon-music-spotify-ja)
 - 英語：[Spotify と TIDAL](spotify-to-tidal) · [Spotify と Amazon Music](spotify-to-amazon-music) · [Spotify と Qobuz](spotify-qobuz) · [Apple Music と YouTube Music](apple-music-to-youtube-music) · [Spotify と自分の Navidrome・Jellyfin・Plex](spotify-to-navidrome-jellyfin)
 
 費用（無料です）と必要なもの：[プレイリストを無料で移行](playlist-transfer-ja)。うまくいかないときは[トラブルシューティング](troubleshooting-ja)へ。

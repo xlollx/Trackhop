@@ -25,9 +25,9 @@ Eine Playlist einmal zu kopieren ist leicht; zwei Kopien gleich zu halten ist de
 - [Spotify zu YouTube Music](spotify-zu-youtube-music) · [YouTube Music zu Spotify](youtube-music-zu-spotify)
 - [Spotify zu Apple Music](spotify-zu-apple-music) · [Apple Music zu Spotify](apple-music-zu-spotify)
 - [Spotify zu TIDAL](spotify-zu-tidal) · [Spotify zu Amazon Music](spotify-zu-amazon-music)
-- [Deezer zu Spotify](deezer-zu-spotify)
+- [Deezer zu Spotify](deezer-zu-spotify) · [TIDAL zu Spotify](tidal-zu-spotify) · [Amazon Music zu Spotify](amazon-music-zu-spotify)
 - [Spotify zu deinem Navidrome, Jellyfin oder Plex](spotify-playlists-navidrome-jellyfin-plex)
-- Auf Englisch: [TIDAL und Spotify](tidal-to-spotify) · [Spotify und Qobuz](spotify-qobuz) · [Apple Music und YouTube Music](apple-music-to-youtube-music)
+- Auf Englisch: [Spotify und Qobuz](spotify-qobuz) · [Apple Music und YouTube Music](apple-music-to-youtube-music)
 
 Was es kostet (nichts) und was du brauchst: [Playlists kostenlos übertragen](playlists-uebertragen). Etwas klappt nicht? [Fehlerbehebung](fehlerbehebung).
 

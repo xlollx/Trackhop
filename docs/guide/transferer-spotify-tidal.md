@@ -81,4 +81,4 @@ TIDAL a sa propre page pour ça, `tidal.com/transfer-music`, assurée par TuneMy
 que de créer une clé ; les limites du moment y sont indiquées. Trackhop a du sens pour une bibliothèque plus grande, ou quand les deux services
 doivent rester à jour.
 
-[Transférer des playlists entre tous les services](transferer-playlists) · [Spotify vers YouTube Music](transferer-spotify-youtube-music) · [Spotify vers Apple Music](transferer-spotify-apple-music) · [Spotify vers Amazon Music](transferer-spotify-amazon-music) · [Premiers pas](premiers-pas) · [TIDAL vers Spotify (en anglais)](tidal-to-spotify) · [Toutes les pages du guide](./)
+[Transférer des playlists entre tous les services](transferer-playlists) · [Spotify vers YouTube Music](transferer-spotify-youtube-music) · [Spotify vers Apple Music](transferer-spotify-apple-music) · [Spotify vers Amazon Music](transferer-spotify-amazon-music) · [Premiers pas](premiers-pas) · [TIDAL vers Spotify](transferer-tidal-spotify) · [Toutes les pages du guide](./)

@@ -82,4 +82,4 @@ TIDAL tiene su propia página para esto, `tidal.com/transfer-music`, hecha con T
 menos trabajo que crear una clave; allí verás qué límites tiene en este momento. Trackhop tiene sentido con una biblioteca más
 grande, o cuando los dos servicios tienen que seguir a la par.
 
-[Transferir playlists entre todos los servicios](transferir-playlists) · [De Spotify a YouTube Music](pasar-playlist-spotify-youtube-music) · [De Spotify a Apple Music](pasar-spotify-a-apple-music) · [De Spotify a Amazon Music](pasar-spotify-a-amazon-music) · [Primeros pasos](primeros-pasos) · [De TIDAL a Spotify (en inglés)](tidal-to-spotify) · [Todas las páginas de la guía](./)
+[Transferir playlists entre todos los servicios](transferir-playlists) · [De Spotify a YouTube Music](pasar-playlist-spotify-youtube-music) · [De Spotify a Apple Music](pasar-spotify-a-apple-music) · [De Spotify a Amazon Music](pasar-spotify-a-amazon-music) · [Primeros pasos](primeros-pasos) · [De TIDAL a Spotify](pasar-tidal-a-spotify) · [Todas las páginas de la guía](./)

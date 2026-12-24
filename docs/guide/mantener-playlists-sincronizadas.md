@@ -25,9 +25,9 @@ Copiar una playlist una vez es fácil; mantener iguales dos copias es lo pesado.
 - [De Spotify a YouTube Music](pasar-playlist-spotify-youtube-music) · [De YouTube Music a Spotify](pasar-youtube-music-a-spotify)
 - [De Spotify a Apple Music](pasar-spotify-a-apple-music) · [De Apple Music a Spotify](pasar-apple-music-a-spotify)
 - [De Spotify a TIDAL](pasar-spotify-a-tidal) · [De Spotify a Amazon Music](pasar-spotify-a-amazon-music)
-- [De Deezer a Spotify](pasar-deezer-a-spotify)
+- [De Deezer a Spotify](pasar-deezer-a-spotify) · [De TIDAL a Spotify](pasar-tidal-a-spotify) · [De Amazon Music a Spotify](pasar-amazon-music-a-spotify)
 - [De Spotify a tu Navidrome, Jellyfin o Plex](playlists-de-spotify-en-navidrome-jellyfin-plex)
-- En inglés: [TIDAL y Spotify](tidal-to-spotify) · [Spotify y Qobuz](spotify-qobuz) · [Apple Music y YouTube Music](apple-music-to-youtube-music)
+- En inglés: [Spotify y Qobuz](spotify-qobuz) · [Apple Music y YouTube Music](apple-music-to-youtube-music)
 
 Lo que cuesta (nada) y lo que necesitas: [transferir playlists gratis](transferir-playlists). ¿Algo falla? [Solución de problemas](solucion-de-problemas).
 

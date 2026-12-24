@@ -70,6 +70,6 @@ Spotify llegará solo a Amazon Music.
 ## Al revés: de Amazon Music a Spotify
 
 Todo esto también funciona de Amazon Music a Spotify: mira
-[Amazon Music to Spotify](amazon-music-to-spotify) (en inglés).
+[De Amazon Music a Spotify](pasar-amazon-music-a-spotify).
 
 [Transferir playlists entre todos los servicios](transferir-playlists) · [De Spotify a TIDAL](pasar-spotify-a-tidal) · [De Spotify a YouTube Music](pasar-playlist-spotify-youtube-music) · [Primeros pasos](primeros-pasos) · [Todas las páginas de la guía](./)
