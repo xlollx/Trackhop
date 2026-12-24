@@ -78,22 +78,51 @@ object URLDecoder {
     }
 }
 
+class Proxy private constructor() { companion object { val NO_PROXY = Proxy() } }
+class MalformedURLException(message: String? = null) : IOException(message)
+
+/** A connection of its own, without TLS: the radios that still stream over http, and "does this host answer at all". */
+class Socket : AutoCloseable {
+    private var fd = -1
+    var soTimeout: Int = 0
+    fun connect(to: InetSocketAddress, ms: Int) { fd = com.xlollx.songport.ios.Sockets.connect(to.hostName, to.port, ms.toLong()) }
+    fun getOutputStream(): java.io.OutputStream = object : java.io.OutputStream() {
+        override fun write(b: Int) = write(byteArrayOf(b.toByte()), 0, 1)
+        override fun write(bytes: ByteArray, at: Int, length: Int) = com.xlollx.songport.ios.Sockets.write(fd, bytes.copyOfRange(at, at + length), 15_000)
+    }
+    fun getInputStream(): java.io.InputStream = object : java.io.InputStream() {
+        private var held = ByteArray(0); private var at = 0
+        private fun more(): Boolean { if (at < held.size) return true; val b = ByteArray(8192); val n = com.xlollx.songport.ios.Sockets.read(fd, b, soTimeout.toLong()); if (n < 0) return false; held = b.copyOf(n); at = 0; return true }
+        override fun read(): Int = if (more()) held[at++].toInt() and 0xFF else -1
+        override fun read(into: ByteArray, at: Int, length: Int): Int {
+            if (length == 0) return 0
+            if (!more()) return -1
+            val n = minOf(length, held.size - this.at); held.copyInto(into, at, this.at, this.at + n); this.at += n; return n
+        }
+    }
+    override fun close() { if (fd >= 0) { com.xlollx.songport.ios.Sockets.close(fd); fd = -1 } }
+}
+
 open class InetAddress(val address: ByteArray) {
     private fun at(i: Int) = address[i].toInt() and 0xFF
     private val v4 get() = address.size == 4
     val hostAddress: String? get() = if (v4) address.indices.joinToString(".") { at(it).toString() } else (0 until 16 step 2).joinToString(":") { (at(it) * 256 + at(it + 1)).toString(16) }
     val isAnyLocalAddress: Boolean get() = address.all { it == 0.toByte() }
+    val isMulticastAddress: Boolean get() = if (v4) at(0) and 0xF0 == 0xE0 else at(0) == 0xFF
     val isLinkLocalAddress: Boolean get() = if (v4) at(0) == 169 && at(1) == 254 else at(0) == 0xFE && at(1) and 0xC0 == 0x80
     val isLoopbackAddress: Boolean get() = if (v4) at(0) == 127 else (0..14).all { at(it) == 0 } && at(15) == 1
     val isSiteLocalAddress: Boolean get() = if (v4) at(0) == 10 || at(0) == 172 && at(1) and 0xF0 == 16 || at(0) == 192 && at(1) == 168 else at(0) == 0xFE && at(1) and 0xC0 == 0xC0
     companion object {
-        fun getLoopbackAddress(): InetAddress = InetAddress(byteArrayOf(127, 0, 0, 1))
-        fun getAllByName(host: String): Array<InetAddress> = com.xlollx.songport.ios.Sockets.look(host).map { if (it.size == 4) InetAddress(it) else Inet6Address(it) }.toTypedArray()
+        fun getLoopbackAddress(): InetAddress = Inet4Address(byteArrayOf(127, 0, 0, 1))
+        fun getByAddress(b: ByteArray): InetAddress = if (b.size == 4) Inet4Address(b) else Inet6Address(b)
+        fun getByName(host: String): InetAddress = getAllByName(host).first()
+        fun getAllByName(host: String): Array<InetAddress> = com.xlollx.songport.ios.Sockets.look(host).map { getByAddress(it) }.toTypedArray()
     }
 }
+class Inet4Address(address: ByteArray) : InetAddress(address)
 class Inet6Address(address: ByteArray) : InetAddress(address)
 class InetSocketAddress(val address: InetAddress?, val port: Int) {
-    constructor(port: Int) : this(InetAddress(ByteArray(4)), port)
+    constructor(port: Int) : this(Inet4Address(ByteArray(4)), port)
     constructor(host: String, port: Int) : this(null, port) { name = host }
     private var name: String? = null
     val hostName: String get() = name ?: address?.hostAddress.orEmpty()

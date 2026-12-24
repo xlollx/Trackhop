@@ -15,6 +15,7 @@ internal fun changedAt(path: String): Long = memScoped {
 }
 
 internal fun digest(name: String, b: ByteArray): ByteArray {
+    if (name == "SHA-512") return sha512(b)
     val big = name != "MD5"
     val zeros = (55 - b.size).mod(64)
     val m = b + byteArrayOf(0x80.toByte()) + ByteArray(zeros) + ByteArray(8) { i -> (b.size * 8L ushr (if (big) 56 - 8 * i else 8 * i)).toByte() }

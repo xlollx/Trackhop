@@ -116,6 +116,29 @@ private class Threads(n: Int) : ScheduledExecutorService {
 }
 
 class LinkedBlockingQueue
+class TimeoutException(message: String? = null) : Exception(message)
+class ExecutionException(cause: Throwable) : Exception(cause.message, cause)
+/** A copy at each change: a walk through it never sees one. */
+class CopyOnWriteArrayList<T> : AbstractMutableList<T>() {
+    private var all: List<T> = emptyList()
+    override val size: Int get() = alone { all }.size
+    override fun get(index: Int): T = alone { all }[index]
+    override fun set(index: Int, element: T): T = alone { val old = all[index]; all = all.toMutableList().also { it[index] = element }; old }
+    override fun add(index: Int, element: T) = alone { all = all.toMutableList().also { it.add(index, element) } }
+    override fun removeAt(index: Int): T = alone { val old = all[index]; all = all.toMutableList().also { it.removeAt(index) }; old }
+    override fun iterator(): MutableIterator<T> { val now = alone { all }; var i = 0; return object : MutableIterator<T> { override fun hasNext() = i < now.size; override fun next() = now[i++]; override fun remove() = throw UnsupportedOperationException() } }
+}
+/** A piece of work on a thread of its own, waited for up to a limit. */
+class CompletableFuture<T> private constructor(work: () -> T) {
+    private val done = java.util.concurrent.atomic.AtomicBoolean(); private var result: Result<T>? = null
+    init { java.lang.Thread({ result = runCatching(work); done.set(true) }).start() }
+    fun get(n: Long, unit: TimeUnit): T {
+        val end = java.lang.System.currentTimeMillis() + unit.toMillis(n)
+        while (!done.get()) { if (java.lang.System.currentTimeMillis() > end) throw TimeoutException(); java.lang.Thread.sleep(5) }
+        return result!!.getOrElse { throw ExecutionException(it) }
+    }
+    companion object { fun <T> supplyAsync(work: () -> T) = CompletableFuture(work) }
+}
 /** As many threads as [max]; they stay: a few idle ones cost little, and an app has one engine. */
 class ThreadPoolExecutor private constructor(threads: ExecutorService) : ExecutorService by threads {
     constructor(core: Int, max: Int, keep: Long, unit: TimeUnit, queue: LinkedBlockingQueue, make: ThreadFactory) : this(Threads(max))

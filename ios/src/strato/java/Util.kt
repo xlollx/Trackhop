@@ -60,16 +60,41 @@ class Calendar private constructor() {
 private fun Any.identityHash(): Int = this.identityHashCode()
 
 /** Keys compared by being the same object, not by their content. */
-class IdentityHashMap<K : Any, V>(size: Int = 16) {
+class IdentityHashMap<K : Any, V>(size: Int = 16) : AbstractMutableMap<K, V>() {
     private class Id(val o: Any) {
         override fun hashCode(): Int = o.identityHash()
         override fun equals(other: Any?): Boolean = other is Id && other.o === o
     }
-    private val map = HashMap<Id, V>(size)
-    operator fun get(key: K): V? = map[Id(key)]
-    operator fun set(key: K, value: V) { map[Id(key)] = value }
-    fun getOrPut(key: K, make: () -> V): V = map.getOrPut(Id(key), make)
-    fun containsKey(key: K): Boolean = Id(key) in map
+    private val map = kotlin.collections.LinkedHashMap<Id, V>(size)
+    override val size: Int get() = map.size
+    override fun get(key: K): V? = map[Id(key)]
+    override fun put(key: K, value: V): V? = map.put(Id(key), value)
+    override fun remove(key: K): V? = map.remove(Id(key))
+    override fun containsKey(key: K): Boolean = Id(key) in map
+    override fun clear() = map.clear()
+    override val entries: MutableSet<MutableMap.MutableEntry<K, V>> get() = object : AbstractMutableSet<MutableMap.MutableEntry<K, V>>() {
+        override val size: Int get() = map.size
+        override fun add(element: MutableMap.MutableEntry<K, V>): Boolean = throw UnsupportedOperationException()
+        override fun iterator(): MutableIterator<MutableMap.MutableEntry<K, V>> { val i = map.entries.iterator(); return object : MutableIterator<MutableMap.MutableEntry<K, V>> {
+            override fun hasNext() = i.hasNext()
+            override fun next(): MutableMap.MutableEntry<K, V> { val e = i.next(); return object : MutableMap.MutableEntry<K, V> { @Suppress("UNCHECKED_CAST") override val key: K = e.key.o as K; override val value: V get() = e.value; override fun setValue(newValue: V): V = e.setValue(newValue) } }
+            override fun remove() = i.remove()
+        } }
+    }
+}
+/** Java forgets an entry once nobody holds its key; here the oldest ones go past ten thousand. For caches only. */
+class WeakHashMap<K, V> : LinkedHashMap<K, V>(byUse = true) { override fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>?): Boolean = size > 10_000 }
+open class IllegalFormatException(message: String? = null) : IllegalArgumentException(message)
+
+/** `name=value` lines, as Java's: what the update check keeps. */
+class Properties {
+    private val all = LinkedHashMap<String, String>()
+    fun getProperty(name: String): String? = all[name]
+    fun getProperty(name: String, default: String): String = all[name] ?: default
+    fun setProperty(name: String, value: String): Any? = all.put(name, value)
+    fun load(input: java.io.InputStream) = load(input.reader())
+    fun load(r: java.io.Reader) = r.forEachLine { l -> if (l.isNotBlank() && l.trimStart()[0] !in "#!") { val i = l.indexOfFirst { it == '=' || it == ':' }; if (i > 0) all[l.take(i).trim()] = l.drop(i + 1).trimStart().replace("\\:", ":").replace("\\=", "=").replace("\\\\", "\\") } }
+    fun store(w: java.io.Writer, note: String?) { note?.let { w.write("#$it\n") }; for ((k, v) in all) w.write("$k=${v.replace("\\", "\\\\")}\n") }
 }
 
 /** Kotlin's own, that can also keep the last used at the end ([byUse]) and drop its oldest at each new entry. */
@@ -132,6 +157,13 @@ class TreeMap<K, V>(private val order: Comparator<in K>) : AbstractMutableMap<K,
 fun <K : Comparable<K>, V> TreeMap(): TreeMap<K, V> = TreeMap(naturalOrder<K>())
 
 object Collections {
+    fun <T : Any> newSetFromMap(m: MutableMap<T, Boolean>): MutableSet<T> = object : AbstractMutableSet<T>() {
+        override val size: Int get() = m.size
+        override fun contains(element: T): Boolean = m.containsKey(element)
+        override fun add(element: T): Boolean = m.put(element, true) == null
+        override fun remove(element: T): Boolean = m.remove(element) != null
+        override fun iterator(): MutableIterator<T> = m.keys.iterator()
+    }
     private inline fun <R> alone(block: () -> R): R { Monitor.enter(); try { return block() } finally { Monitor.exit() } }
     fun <T> synchronizedList(l: MutableList<T>): MutableList<T> = object : AbstractMutableList<T>() {
         override val size: Int get() = alone { l.size }

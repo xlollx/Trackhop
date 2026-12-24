@@ -6,6 +6,11 @@ open class Buffer : BufferedSink, BufferedSource {
     val size: Long get() = held.size.toLong()
     override val buffer: Buffer get() = this
     override fun write(b: ByteArray): BufferedSink { held += b; return this }
+    override fun read(into: Buffer, n: Long): Long {
+        if (held.isEmpty()) return -1
+        val k = minOf(n, size).toInt(); into.write(held.copyOf(k)); held = held.copyOfRange(k, held.size); return k.toLong()
+    }
+    override fun inputStream(): java.io.InputStream = java.io.ByteArrayInputStream(readByteArray())
     override fun request(n: Long): Boolean = held.size >= n
     override fun exhausted(): Boolean = held.isEmpty()
     override fun readUtf8(): String = readUtf8(size)
@@ -34,4 +39,6 @@ interface BufferedSource : AutoCloseable {
     fun readUtf8Line(): String?
     fun indexOf(b: Byte, from: Long, to: Long): Long
     fun skip(n: Long)
+    fun read(into: Buffer, n: Long): Long
+    fun inputStream(): java.io.InputStream
 }

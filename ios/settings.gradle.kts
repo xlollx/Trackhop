@@ -10,7 +10,10 @@ dependencyResolutionManagement {
     // No repositoriesMode: the Kotlin/Native toolchain adds its own repository.
     repositories {
         mavenCentral()
+        // Only for the measure of Compose (-Pcompose): the parts of it that Google publishes.
+        if (providers.gradleProperty("compose").isPresent) google()
     }
 }
 rootProject.name = "trackhop-ios"
 include(":facade", ":server")
+if (providers.gradleProperty("compose").isPresent) include(":misura-compose")

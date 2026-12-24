@@ -1,0 +1,50 @@
+// The JDK's own web client, as the server's pages use it for pictures and the webhook: the engine's one underneath.
+package java.net.http
+
+import java.net.URI
+import java.time.Duration
+import okhttp3.RequestBody.Companion.toRequestBody
+
+class HttpRequest private constructor(internal val whole: okhttp3.Request, internal val wait: Duration?) {
+    class Builder internal constructor(uri: URI) {
+        private val r = okhttp3.Request.Builder().url(uri.toString()); private var wait: Duration? = null
+        fun timeout(d: Duration): Builder { wait = d; return this }
+        fun header(name: String, value: String): Builder { r.addHeader(name, value); return this }
+        fun GET(): Builder { r.get(); return this }
+        fun POST(b: Body): Builder { r.post(b.bytes.toRequestBody()); return this }
+        fun build() = HttpRequest(r.build(), wait)
+    }
+    class Body internal constructor(internal val bytes: ByteArray)
+    object BodyPublishers { fun ofString(s: String) = Body(s.encodeToByteArray()); fun ofByteArray(b: ByteArray) = Body(b); fun noBody() = Body(ByteArray(0)) }
+    companion object { fun newBuilder(uri: URI) = Builder(uri) }
+}
+class HttpResponse<T> internal constructor(private val code: Int, private val body: T, private val given: HttpHeaders) {
+    fun statusCode(): Int = code
+    fun body(): T = body
+    fun headers(): HttpHeaders = given
+    fun interface BodyHandler<T> { fun of(b: ByteArray): T }
+    object BodyHandlers {
+        fun ofString() = BodyHandler { it.decodeToString() }
+        fun ofByteArray() = BodyHandler { it }
+        fun ofInputStream() = BodyHandler<java.io.InputStream> { java.io.ByteArrayInputStream(it) }
+        fun discarding() = BodyHandler { }
+    }
+}
+class HttpHeaders internal constructor(private val h: okhttp3.Headers) { fun firstValue(name: String): java.util.Optional<String> = java.util.Optional(h[name]) }
+class HttpClient private constructor(private val b: Builder) {
+    enum class Redirect { NEVER, NORMAL, ALWAYS }
+    class Builder internal constructor() {
+        internal var connect: Duration? = null; internal var redirects = false
+        fun connectTimeout(d: Duration): Builder { connect = d; return this }
+        fun followRedirects(r: Redirect): Builder { redirects = r != Redirect.NEVER; return this }
+        fun build() = HttpClient(this)
+    }
+    fun <T> send(r: HttpRequest, how: HttpResponse.BodyHandler<T>): HttpResponse<T> {
+        val ms = java.util.concurrent.TimeUnit.MILLISECONDS
+        val c = okhttp3.OkHttpClient.Builder().followRedirects(b.redirects).followSslRedirects(b.redirects).connectTimeout(b.connect?.toMillis() ?: 10_000, ms).readTimeout(r.wait?.toMillis() ?: 30_000, ms).callTimeout(r.wait?.toMillis() ?: 0, ms).build()
+        return c.newCall(r.whole).execute().use { a -> HttpResponse(a.code, how.of(a.body?.bytes() ?: ByteArray(0)), HttpHeaders(a.headers)) }
+    }
+    /** On a thread of its own; nobody here waits for the answer. */
+    fun <T> sendAsync(r: HttpRequest, how: HttpResponse.BodyHandler<T>) = java.util.concurrent.CompletableFuture.supplyAsync { send(r, how) }
+    companion object { fun newBuilder() = Builder(); fun newHttpClient() = Builder().build() }
+}
