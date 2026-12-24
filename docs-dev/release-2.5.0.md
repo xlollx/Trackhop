@@ -278,7 +278,7 @@ Prima di iniziare: nella 2.4.6 salva un backup completo e fai una foto alle pagi
 ## 11. Testo per l'approvazione (per il proprietario)
 
 1. Trackhop 2.5.0 è pronta: app 2.5.0 (209), Desktop e Docker 2.5.0, Bridge 1.15.7.
-2. La novità: la sync multipla in parole semplici. Scegli "Copia da una" o "Tieni uguali". Quelle che hai già restano come sono.
+2. La novità: la sync multipla in parole semplici. Scegli "Copia da una" o "Tieni uguali". Quelle che hai già restano come sono; in alcune, una copia esatta può chiederti di nuovo conferma prima di togliere brani.
 3. Le sync multiple aggiornano fino a tre servizi insieme. Interrompi ferma tutta la sync multipla, e "Interrompi tutte" anche quelle in attesa.
 4. Una copia fermata dal limite giornaliero di YouTube continua da sola, ogni giorno, finché è finita. Si può spegnere.
 5. Correzioni: le sync nuove a un orario partono da sole (dalla 1.7.3 aspettavano un primo avvio a mano), brani che la ricerca del server di casa non dava (#220), backup che non sostituiscono più blacklist e artisti seguiti.
