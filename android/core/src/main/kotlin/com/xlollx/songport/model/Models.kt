@@ -645,6 +645,8 @@ data class TwoWayPlan(
     val seenTarget: Set<String> = emptySet(),
     /** How many songs more the source counts than it lists, where all it lists is known; -1 where it is not ([com.xlollx.songport.sync.ListingGap.gave]). */
     val givesBut: Int = -1,
+    /** That is more than a service is usually off by ([com.xlollx.songport.sync.answeredShort]). */
+    val givesShort: Boolean = false,
     /** For the state ([com.xlollx.songport.data.PairState.hidden]). */
     val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
 )

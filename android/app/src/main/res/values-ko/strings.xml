@@ -5030,4 +5030,6 @@
     <string name="restore_missing_unknown">알 수 없는 서비스</string>
     <string name="error_list_not_whole">%1$s에서 플레이리스트 전체 목록을 주지 않았어요. 곡이 사라지지 않도록 그대로 두었어요.</string>
     <string name="note_multi_hidden">삭제하지 않은 곡: %1$d곡. %2$s에서 집계한 %4$d곡 중 %3$d곡만 보내 왔으므로, 직접 삭제한 곡이 아니라 서비스가 숨긴 곡일 수 있어요. 다른 플레이리스트에는 그대로 남아요. 직접 삭제했다면 미리보기를 열고 확인하세요.</string>
+    <string name="note_multi_hidden_gone">삭제하지 않은 곡: %1$d곡. %2$s에서 이미 숨겨져 있던 곡인데, 이제 그 플레이리스트에 없어요. 다른 플레이리스트에는 그대로 남아요. 거기에서도 삭제하려면 미리보기를 열고 확인하세요.</string>
+    <string name="note_multi_uncounted">지금은 삭제하지 않은 곡: %1$d곡. %2$s에서 플레이리스트의 곡 수를 알려 주지 않아 응답에서만 빠졌을 수 있어요. 다음 동기화에서도 없으면 삭제돼요. 지금 삭제하려면 미리보기를 열고 확인하세요.</string>
 </resources>
