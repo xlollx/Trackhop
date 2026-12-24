@@ -8,6 +8,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
+import com.xlollx.songport.model.PlaylistRef
+import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.platform.AndroidEnv
 import com.xlollx.songport.sync.PlaylistNotices
@@ -55,6 +57,7 @@ class GoneSongsFlowTest : FlowTest() {
 
     private fun afterASync() {
         env.keyValues("unplayable_weekly").clear()
+        store.upsertJob(SyncJob("road", "Road Trip", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("ytm", FakeWorld.YT_MIX, "Metal Mix")))
         store.addReport(SyncReport("r1", "road", "Road Trip", System.currentTimeMillis() - 60_000, 8, added = 8))
         launch(tabIntent(MainActivity.TAB_SYNCS))
         waitText(s(R.string.notices_offer_title))
