@@ -11,10 +11,19 @@ import org.junit.Test
  * with the songs in another order, 1 not found and said why, 1 crash. The design asks 8 of 10 first time, 19 of 20 within two: not reached yet.
  */
 class FinderBenchTest {
-    @Test fun theCasesTheRulesWereWrittenOn() = guard(FinderBench.names().filter { it !in FinderBench.held }, first = 23, accepted = emptySet())
+    @Test fun theCasesTheRulesWereWrittenOn() = guard(FinderBench.names().filter { it !in FinderBench.held }, first = 25, accepted = emptySet())
 
-    /** Apple Music: the right songs, read with the library's code where our connector takes the catalogue's. Known, and the only one. */
-    @Test fun theCasesKeptAside() = guard(FinderBench.names().filter { it in FinderBench.held }, first = 8, accepted = setOf("apple-music-api"))
+    /** Kept aside for the first measure, seen since. */
+    @Test fun theCasesKeptAside() = guard(FinderBench.names().filter { it in FinderBench.held }, first = 11, accepted = emptySet())
+
+    /** Apple Music's rows have two codes, the library's copy and the song everybody has: the list accepted without asking carries the second. */
+    @Test fun aLibraryRowIsReadByTheCataloguesCode() {
+        val case = FinderBench.case("apple-music-api")
+        val f = FinderBench(case)
+        val l = (f.tracks as com.xlollx.songport.diy.Finding.Sure).list
+        assertEquals("attributes.playParams.catalogId", l.call!!.map.fields[com.xlollx.songport.diy.RowField.ID].toString())
+        assertEquals(case.tracks.map { it.id }, l.all.map { it.id })
+    }
 
     private fun guard(names: List<String>, first: Int, accepted: Set<String>) {
         val (table, all) = FinderBench.table(names)
