@@ -1337,6 +1337,8 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/venues` | Follow a venue, as the search found it: `{"id", "name", "city"?, "country"?}`. |
 | `DELETE /api/v1/venues/{venue}` | Stop following a venue. |
 | `GET /api/v1/diary` | Your concert diary from setlist.fm (a key needed): `?user=` your setlist.fm user name (kept), `refresh=true` reads it again. `concerts`, `artists`, `venues`, `topArtist` and the `setlists`, the latest first. |
+| `POST /api/v1/diary` | Adds the concerts of a CSV file of yours (`{"csv": "date,artist,venue,city\n…"}`, a column for the date and one for the artist needed): with setlist.fm's or alone, without its key. Answers `added`, `known`, `skipped`. |
+| `DELETE /api/v1/diary` | Takes the concerts that came from files out of the diary; setlist.fm's stay. |
 | `GET /api/v1/tools/nolyrics` | Synced lyrics: the songs on a Navidrome (or other Subsonic), Jellyfin, Emby, Plex or Lyrion server without lyrics, with their file's `path` where the server reports it (`?service=subsonic`; not needed when only one is connected). `support` is `api` (Jellyfin), `files` (`.lrc`/`.txt` next to the music) or `report` (Lyrion); `canAdd` says whether lyrics can be added from here. Read only. |
 | `POST /api/v1/tools/nolyrics/lookup` | Looks the songs without lyrics up on LRCLIB, about one a second: `?limit=25&offset=0` (`next` gives the following batch). Each is `synced`, `plain`, `none` or `error`. Writes nothing. |
 | `POST /api/v1/tools/nolyrics/save` | Adds what the last lookup found: through Jellyfin's API, or as new `.lrc`/`.txt` files in the music folder set on the page. Songs with lyrics by now are kept as they are; nothing is replaced or deleted. |

@@ -5243,4 +5243,9 @@
         <item quantity="one">Klasörden %d eski kopya silindi.</item>
         <item quantity="other">Klasörden %d eski kopya silindi.</item>
     </plurals>
+    <string name="diary_file_button">CSV dosyasından konser ekle</string>
+    <string name="diary_file_hint">setlist.fm hesabı olmadan kendi listen de olur: her satırda bir konser, tarih için bir sütun ve sanatçı için bir sütun; varsa mekân, şehir, ülke ve tur.</string>
+    <string name="diary_file_done">Eklenen konser: %1$d. Zaten günlükte: %2$d. Tarihi ya da sanatçısı olmadığı için atlanan satır: %3$d.</string>
+    <string name="diary_file_columns">O dosyada tarih ya da sanatçı sütunu yok. İlk satır sütunların adlarını vermeli, örneğin: date, artist, venue, city.</string>
+    <string name="diary_file_remove">Dosyalardan gelen konserleri kaldır</string>
 </resources>

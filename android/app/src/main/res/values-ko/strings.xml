@@ -5083,4 +5083,9 @@
     <plurals name="backup_keep_deleted">
         <item quantity="other">폴더에서 오래된 사본 %d개를 삭제했습니다.</item>
     </plurals>
+    <string name="diary_file_button">CSV 파일에서 콘서트 추가</string>
+    <string name="diary_file_hint">setlist.fm 계정 없이 직접 만든 목록도 쓸 수 있습니다. 한 줄에 콘서트 하나씩, 날짜 열과 아티스트 열이 필요하며 공연장, 도시, 국가, 투어 열은 있으면 읽습니다.</string>
+    <string name="diary_file_done">추가한 콘서트: %1$d. 이미 일기에 있던 콘서트: %2$d. 날짜나 아티스트가 없어 건너뛴 줄: %3$d.</string>
+    <string name="diary_file_columns">그 파일에는 날짜 열이나 아티스트 열이 없습니다. 첫 줄에 열 이름이 있어야 합니다. 예: date, artist, venue, city</string>
+    <string name="diary_file_remove">파일에서 추가한 콘서트 제거</string>
 </resources>

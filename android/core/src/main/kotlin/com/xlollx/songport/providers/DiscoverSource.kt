@@ -76,7 +76,7 @@ object DiscoverSource : MusicProvider {
         playlistId.startsWith(SHOW) -> {
             val id = playlistId.removePrefix(SHOW)
             // The diary's own copy first (no call); a concert no longer marked is still its setlist.
-            val s = ConcertDiary.kept(ctx)?.concerts?.firstOrNull { it.id == id } ?: Setlists.byId(ctx, id)
+            val s = ConcertDiary.kept(ctx)?.concerts?.firstOrNull { it.id == id } ?: (if (id.startsWith(com.xlollx.songport.sync.ConcertCsv.ID)) null else Setlists.byId(ctx, id))
                 ?: throw ProviderException(ctx.text("discover_source_unknown"), code = 404)
             Setlists.tracks(s)
         }

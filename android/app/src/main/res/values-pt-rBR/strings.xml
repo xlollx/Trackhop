@@ -5254,4 +5254,9 @@
         <item quantity="one">%d cópia antiga apagada da pasta.</item>
         <item quantity="other">%d cópias antigas apagadas da pasta.</item>
     </plurals>
+    <string name="diary_file_button">Adicionar shows de um arquivo CSV</string>
+    <string name="diary_file_hint">Sua própria lista também serve, sem conta no setlist.fm: um show por linha, com uma coluna para a data e outra para o artista; local, cidade, país e turnê, se tiver.</string>
+    <string name="diary_file_done">Shows adicionados: %1$d. Já no diário: %2$d. Linhas ignoradas, sem data ou artista: %3$d.</string>
+    <string name="diary_file_columns">Esse arquivo não tem uma coluna para a data ou para o artista. A primeira linha deve ter os nomes das colunas, por exemplo: date, artist, venue, city.</string>
+    <string name="diary_file_remove">Remover os shows vindos de arquivos</string>
 </resources>

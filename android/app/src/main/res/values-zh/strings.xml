@@ -5084,4 +5084,9 @@
     <plurals name="backup_keep_deleted">
         <item quantity="other">已从文件夹删除 %d 个旧副本。</item>
     </plurals>
+    <string name="diary_file_button">从 CSV 文件添加演唱会</string>
+    <string name="diary_file_hint">没有 setlist.fm 账号也可以用你自己的列表：每行一场演出，需要日期列和艺人列；如有场地、城市、国家和巡演列也会读取。</string>
+    <string name="diary_file_done">已添加演出：%1$d。日记中已有：%2$d。因缺少日期或艺人而跳过的行：%3$d。</string>
+    <string name="diary_file_columns">该文件没有日期列或艺人列。第一行必须是列名，例如：date, artist, venue, city。</string>
+    <string name="diary_file_remove">移除来自文件的演出</string>
 </resources>

@@ -5254,4 +5254,9 @@
         <item quantity="one">%d ancienne copie supprimée du dossier.</item>
         <item quantity="other">%d anciennes copies supprimées du dossier.</item>
     </plurals>
+    <string name="diary_file_button">Ajouter des concerts depuis un fichier CSV</string>
+    <string name="diary_file_hint">Votre propre liste convient aussi, sans compte setlist.fm : un concert par ligne, avec une colonne pour la date et une pour l\'artiste ; salle, ville, pays et tournée si vous les avez.</string>
+    <string name="diary_file_done">Concerts ajoutés : %1$d. Déjà dans le journal : %2$d. Lignes ignorées, sans date ou sans artiste : %3$d.</string>
+    <string name="diary_file_columns">Ce fichier n\'a pas de colonne pour la date ou pour l\'artiste. La première ligne doit nommer les colonnes, par exemple : date, artist, venue, city.</string>
+    <string name="diary_file_remove">Retirer les concerts des fichiers</string>
 </resources>

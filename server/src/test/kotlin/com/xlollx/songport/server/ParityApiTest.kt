@@ -412,6 +412,13 @@ class ParityApiTest {
         assertEquals(0, env.store.data.settings.followedVenues.size)
         assertEquals(400, call("POST", "venues", "{}").code)
         assertEquals(400, call("GET", "diary").code)
+        // A list of one's own needs neither the user nor a key.
+        assertEquals(400, call("POST", "diary", """{"csv":"title,artist\nA,B"}""").code)
+        val added = call("POST", "diary", """{"csv":"date,artist,venue,city\n2001-05-06,First Band,Old Hall,Turin\nsoon,Later Band,,"}""").obj
+        assertEquals(listOf("1", "0", "1"), listOf("added", "known", "skipped").map { added.s(it) })
+        assertEquals("1", call("GET", "diary").obj.s("concerts"))
+        assertEquals(200, call("DELETE", "diary").code)
+        assertEquals(400, call("GET", "diary").code)
         assertEquals(409, call("GET", "records/mine").code)
     }
 

@@ -5245,4 +5245,9 @@
         <item quantity="one">%d alte Kopie aus dem Ordner gelöscht.</item>
         <item quantity="other">%d alte Kopien aus dem Ordner gelöscht.</item>
     </plurals>
+    <string name="diary_file_button">Konzerte aus einer CSV-Datei hinzufügen</string>
+    <string name="diary_file_hint">Auch deine eigene Liste geht, ohne setlist.fm-Konto: ein Konzert pro Zeile, mit einer Spalte für das Datum und einer für den Künstler; Ort, Stadt, Land und Tour, falls vorhanden.</string>
+    <string name="diary_file_done">Konzerte hinzugefügt: %1$d. Schon im Tagebuch: %2$d. Übersprungene Zeilen ohne Datum oder Künstler: %3$d.</string>
+    <string name="diary_file_columns">Diese Datei hat keine Spalte für das Datum oder keine für den Künstler. Die erste Zeile muss die Spalten benennen, zum Beispiel: date, artist, venue, city.</string>
+    <string name="diary_file_remove">Konzerte aus Dateien entfernen</string>
 </resources>

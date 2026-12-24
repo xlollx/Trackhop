@@ -5579,4 +5579,9 @@
         <item quantity="many">Из папки удалено %d старых копий.</item>
         <item quantity="other">Из папки удалено %d старой копии.</item>
     </plurals>
+    <string name="diary_file_button">Добавить концерты из файла CSV</string>
+    <string name="diary_file_hint">Подойдёт и ваш собственный список, без аккаунта setlist.fm: один концерт в строке, столбец с датой и столбец с исполнителем; площадка, город, страна и тур, если есть.</string>
+    <string name="diary_file_done">Добавлено концертов: %1$d. Уже в дневнике: %2$d. Пропущено строк без даты или исполнителя: %3$d.</string>
+    <string name="diary_file_columns">В этом файле нет столбца с датой или с исполнителем. В первой строке должны быть названия столбцов, например: date, artist, venue, city.</string>
+    <string name="diary_file_remove">Убрать концерты из файлов</string>
 </resources>

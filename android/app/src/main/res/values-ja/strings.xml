@@ -5084,4 +5084,9 @@
     <plurals name="backup_keep_deleted">
         <item quantity="other">フォルダーから古いコピーを%d件削除しました。</item>
     </plurals>
+    <string name="diary_file_button">CSVファイルからコンサートを追加</string>
+    <string name="diary_file_hint">setlist.fmのアカウントがなくても、自分のリストを使えます。1行に1公演、日付の列とアーティストの列が必要です。会場、都市、国、ツアーの列もあれば読み込みます。</string>
+    <string name="diary_file_done">追加した公演: %1$d。すでに日記にある公演: %2$d。日付かアーティストがなく飛ばした行: %3$d。</string>
+    <string name="diary_file_columns">そのファイルには日付の列かアーティストの列がありません。1行目に列の名前が必要です。例: date, artist, venue, city</string>
+    <string name="diary_file_remove">ファイルから追加した公演を外す</string>
 </resources>
