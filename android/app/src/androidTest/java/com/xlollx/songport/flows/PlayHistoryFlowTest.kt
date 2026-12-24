@@ -63,8 +63,9 @@ class PlayHistoryFlowTest : FlowTest() {
         click(s(R.string.hopback_page_change))
         waitText(s(R.string.hopback_new_sheet_title))
         // The segments: "All time" is one of them now.
-        waitNode("the month", isSelectable() and hasText(s(R.string.discover_wrapped_period_month)))
-        tap(compose.onAllNodes(isSelectable() and hasText(s(R.string.discover_wrapped_period_month))).onFirst(), "the month")
+        val month = isSelectable() and hasText(s(R.string.discover_wrapped_period_month))
+        waitFor("the month") { compose.onAllNodes(month).fetchSemanticsNodes().isNotEmpty() }
+        tap(compose.onAllNodes(month).onFirst(), "the month")
         snapshot("play-history-periods")
         click(s(R.string.hopback_src_make))
         waitFor("a Hopback kept", 30_000) { store.data.wrapped.size == 1 }
