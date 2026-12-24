@@ -87,7 +87,7 @@ private fun Web.itemOf(o: JsonObject, asSource: Boolean, confirmed: Boolean = fa
             ?: throw IllegalArgumentException("${p.label(env)} has no playlist${if (asSource) "" else " of yours"} with the id $pid.")
     }
     val way = if (asSource) NwayEdit.Mode.TWO_WAY else o.text("way")?.let { wayOf(it) ?: throw IllegalArgumentException("\"way\" is exact, keep or two_way.") } ?: NwayEdit.Mode.KEEP
-    return NwayEdit.Item(p.id, id, list?.name.orEmpty(), mode = way, owned = list?.ownedByMe, asked = if (way == NwayEdit.Mode.EXACT && id != null) o.flag("confirm") ?: confirmed else null)
+    return NwayEdit.Item(p.id, id, list?.name.orEmpty(), mode = way, owned = list?.ownedByMe, asked = o.flag("confirm") ?: confirmed)
 }
 
 internal fun Web.apiMulti(ex: HttpExchange, method: String, rest: List<String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {

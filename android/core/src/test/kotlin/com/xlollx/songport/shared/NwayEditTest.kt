@@ -62,7 +62,7 @@ class NwayEditTest {
     /** As the screen before 2.1.1 made it: "a" and "c" main, "b" follows keeping its additions, "d" an exact copy. */
     private fun old(): SharedGroup {
         val g = Nway.create(env, "Road trip", listOf(ref(a) to true, ref(b) to false, ref(c) to true, ref(d) to false))
-        Nway.setKeepMine(env, Nway.members(env, g).first { it.playlist.provider == d.id }, false)
+        Nway.setKeepMine(env, Nway.members(env, g).first { it.playlist.provider == d.id }, false, asked = true)
         return g
     }
 

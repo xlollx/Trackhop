@@ -102,7 +102,7 @@ class NotListedYetTest {
             }
             if (multi) {
                 Nway.create(env, "Mix", listOf(ref(a) to true, ref(m) to true, ref(x) to false)).let { g ->
-                    Nway.setKeepMine(env, Nway.members(env, g).single { it.playlist.provider == x.id }, false)
+                    Nway.setKeepMine(env, Nway.members(env, g).single { it.playlist.provider == x.id }, false, asked = true)
                 }
             } else {
                 env.store.upsertJob(SyncJob(id = "there", name = "pair", source = ref(a), target = ref(m), linkedJobId = "back", twoWayRemovals = true))
@@ -202,6 +202,28 @@ class NotListedYetTest {
         remove(m, 9)
         repeat(2) { sync() }
         assertEquals((1..8).toList(), songs(a))
+    }
+
+    /** A state as 2.4.7 wrote it says the same thing in the same words: the song is not removed, and is tried again a month later. */
+    @Test fun aStateOf247() = each { what ->
+        m.late = true
+        add(a, 9)
+        // The second run is the one that notes for how long it is not tried again.
+        repeat(2) { sync() }
+        env.store.update { d ->
+            d.copy(listingGaps = emptyMap(), pairStates = d.pairStates.mapValues { (_, st) ->
+                fun ids(l: Iterable<String>) = l.joinToString(",", "[", "]") { "\"$it\"" }
+                val text = """{"a":"${st.a}","b":"${st.b}","links":{${st.links.entries.joinToString(",") { "\"${it.key}\":\"${it.value}\"" }}},"at":${st.at},"unseen":{${st.unseen.entries.joinToString(",") { "\"${it.key}\":${ids(it.value)}" }}}}"""
+                kotlinx.serialization.json.Json.decodeFromString(com.xlollx.songport.data.PairState.serializer(), text)
+            })
+        }
+        assertTrue(env.store.data.pairStates.values.any { st -> st.unseen.values.any { "m9" in it } })
+        repeat(3) { sync(); assertEquals(what, nine, songs(a)); if (multi) assertEquals(nine, songs(x)) }
+        assertEquals("$what: not on every run", 1, m.addCalls)
+        m.late = false; m.waiting.clear()
+        env.store.update { it.copy(presentUnlisted = emptyMap()) }
+        sync()
+        assertEquals("$what: there now", nine, songs(m)); assertEquals(nine, songs(a))
     }
 
     /** The service lists what it added under an id of its own: that is the song, and removed there it leaves the others. */

@@ -294,6 +294,10 @@ object Nway {
         return listOfNotNull(member.down.id, member.up?.id)
     }
 
+    /** [d] with the exact copy that the sync [downId] makes agreed to: the songs only its playlist has may go. */
+    fun agreed(d: StoreData, downId: String): StoreData =
+        if (d.jobs.none { it.id == downId && it.unconfirmedExact }) d else d.copy(jobs = d.jobs.map { if (it.id == downId) it.copy(unconfirmedExact = false) else it })
+
     /** Makes [member] a main member or a follower ([keepMine] or an exact copy). The sync that brings the hub in stays the same one (its review, its history). */
     fun setMain(env: Env, group: SharedGroup, member: Member, main: Boolean, keepMine: Boolean = true) {
         if (member.main == main) return
@@ -303,12 +307,15 @@ object Nway {
         log(env, group.id, "role changed: ${who(member.playlist)} ${role(member)} -> ${role(main, keepMine)}")
     }
 
-    /** A follower's choice: keep the user's own additions there ([keep]) or an exact copy of the group. */
-    fun setKeepMine(env: Env, member: Member, keep: Boolean) {
+    /**
+     * A follower's choice: keep the user's own additions there ([keep]) or an exact copy of the group.
+     * [asked]: the user was told that the songs only that playlist has go; if not, they wait ([SyncJob.unconfirmedExact]).
+     */
+    fun setKeepMine(env: Env, member: Member, keep: Boolean, asked: Boolean = false) {
         if (member.main || member.keepMine == keep) return
         val down = env.store.job(member.down.id) ?: return
         val gid = SharedGroups.sharedSide(down) ?: return
-        env.store.update { d -> withRole(d, gid, down.id, main = false, keepMine = keep) }
+        env.store.update { d -> withRole(d, gid, down.id, main = false, keepMine = keep).let { if (asked) agreed(it, down.id) else it } }
         log(env, gid, "role changed: ${who(member.playlist)} ${role(member)} -> ${role(false, keep)}")
     }
 
@@ -350,7 +357,8 @@ object Nway {
 
     private val GROUP_ID = Regex("[0-9a-f]{16}")
 
-    private fun follower(down: SyncJob, keepMine: Boolean) = down.copy(linkedJobId = null, twoWayRemovals = keepMine, mirrorRemovals = !keepMine)
+    // An exact copy from now on, and whoever makes it one says so where the user agreed to what that removes ([NwayEdit.Item.asked]).
+    private fun follower(down: SyncJob, keepMine: Boolean) = down.copy(linkedJobId = null, twoWayRemovals = keepMine, mirrorRemovals = !keepMine, unconfirmedExact = !keepMine)
 
     /** Ends the group: its syncs and its list go, every playlist stays as it is. Answers the ids of the syncs removed. */
     fun delete(env: Env, group: SharedGroup): List<String> = SharedGroups.leave(env, group)

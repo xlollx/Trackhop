@@ -170,7 +170,7 @@ class MultiSyncWebTest {
         // The same group the engine's own editor makes from the same draft (NwayEdit.create, as the app saves one).
         val other = ServerEnv(tmp.newFolder("other"), Strings(emptyMap()), "http://127.0.0.1")
         val draft = NwayEdit.Draft("Mix", NwayEdit.Item("fa", "mix", "mix"), listOf(
-            NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY)))
+            NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT, asked = true), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY)))
         val twin = NwayEdit.create(other, draft, { Timing.apply(it, 1440, "09:00", emptyList()) })
         assertEquals(shape(other.store.data.jobs, twin.id), shape(env.store.data.jobs, g.id))
         assertEquals(5, env.store.data.jobs.size)
@@ -193,7 +193,7 @@ class MultiSyncWebTest {
         assertEquals(listOf("exact", "two_way"), o["targets"]!!.jsonArray.map { it.jsonObject["way"]!!.jsonPrimitive.content })
         val other = ServerEnv(tmp.newFolder("other"), Strings(emptyMap()), "http://127.0.0.1")
         val twin = NwayEdit.create(other, NwayEdit.Draft("Mix", NwayEdit.Item("fa", "mix", "mix"), listOf(
-            NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))), { Timing.apply(it, 1440, "09:00", emptyList()) })
+            NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT, asked = true), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))), { Timing.apply(it, 1440, "09:00", emptyList()) })
         assertEquals(shape(other.store.data.jobs, twin.id), shape(env.store.data.jobs, g.id))
         // Not run by the call unless asked.
         assertTrue(env.store.data.reports.isEmpty())
@@ -415,7 +415,7 @@ class MultiSyncWebTest {
         val g = createFromForm()
         fd.lists["dmix"] = ArrayList(); fb.lists["b2"] = ArrayList(); fc.lists["c2"] = ArrayList(); fa.lists["a2"] = mutableListOf(fa.song(12))
         val other = NwayEdit.create(env, NwayEdit.Draft("Other", NwayEdit.Item("fa", "a2", "a2"), listOf(
-            NwayEdit.Item("fb", "b2", "b2", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "c2", "c2", mode = NwayEdit.Mode.TWO_WAY), NwayEdit.Item("fd", "dmix", "dmix", mode = NwayEdit.Mode.KEEP))))
+            NwayEdit.Item("fb", "b2", "b2", mode = NwayEdit.Mode.EXACT, asked = true), NwayEdit.Item("fc", "c2", "c2", mode = NwayEdit.Mode.TWO_WAY), NwayEdit.Item("fd", "dmix", "dmix", mode = NwayEdit.Mode.KEEP))))
         synchronized(fa.lists) { fa.lists["mix"]!! += fa.song(12) }
         assertTrue(runner.startGroup(g))
         assertTrue(runner.startGroup(other))
@@ -468,7 +468,7 @@ class MultiSyncWebTest {
         // The phone's multi sync, made by the engine as the app makes it.
         val phone = ServerEnv(tmp.newFolder("phone"), Strings(emptyMap()), "http://127.0.0.1")
         val pg = NwayEdit.create(phone, NwayEdit.Draft("Mix", NwayEdit.Item("fa", "mix", "mix"), listOf(
-            NwayEdit.Item("fb", "bmix", "bmix", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))),
+            NwayEdit.Item("fb", "bmix", "bmix", mode = NwayEdit.Mode.EXACT, asked = true), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))),
             { Timing.apply(it, 360, "08:00", emptyList()) })
         fb.lists["bmix"] = ArrayList()
         val jobs = phone.store.data.jobs
