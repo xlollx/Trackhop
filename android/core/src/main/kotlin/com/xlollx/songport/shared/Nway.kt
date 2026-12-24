@@ -64,6 +64,18 @@ object Nway {
     }
 
     /**
+     * The songs that left the listing of [m]'s playlist and may have been removed by nobody ([com.xlollx.songport.sync.HiddenSongs.waiting]):
+     * they stay on the others, and the preview of its sync towards the group ([Member.up]) is where the user lets them go.
+     */
+    fun inDoubt(d: StoreData, m: Member, now: Long = System.currentTimeMillis()): Int = m.up?.let { FileStore.pairState(d, it) }?.hidden?.waiting(now) ?: 0
+
+    /** Why songs of [m] wait ([SyncReport.heldWhy]): as its last runs said it, or the last one that read the playlist while songs of it are [inDoubt]. */
+    fun waitsWhy(d: StoreData, m: Member, now: Long = System.currentTimeMillis()): List<String> {
+        val last = listOfNotNull(m.down, m.up).flatMap { j -> d.reports.firstOrNull { it.id == j.lastReportId }?.heldWhy.orEmpty() }.distinct()
+        return if (last.isNotEmpty() || inDoubt(d, m, now) == 0) last else d.reports.firstOrNull { it.jobId == m.up?.id && it.heldWhy.isNotEmpty() }?.heldWhy.orEmpty()
+    }
+
+    /**
      * The member the group's one card stands for, its source: the one of [SharedGroup.jobId] (the
      * sync that brings the group to it) while it is still a main member, else the first main one.
      */

@@ -85,8 +85,10 @@ class MultiSyncWebTest {
         val held: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
             gate[playlistId]?.let { held += playlistId; it.await(20, java.util.concurrent.TimeUnit.SECONDS) }
-            return synchronized(lists) { lists[playlistId]?.toList() } ?: throw IllegalStateException("no playlist $playlistId")
+            return synchronized(lists) { lists[playlistId]?.filter { it.id !in hidden } } ?: throw IllegalStateException("no playlist $playlistId")
         }
+        /** Songs it counts and does not list. */
+        val hidden: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         override suspend fun search(ctx: Env, track: Track): List<Track> = catalogue.filter { Matcher.normalizeTitle(it.title) == Matcher.normalizeTitle(track.title) }
         override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist { synchronized(lists) { lists[name] = ArrayList() }; return Playlist(name, name, 0) }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists.getOrPut(playlistId) { ArrayList() } += tracks }; synchronized(log) { log += "$serviceId+${tracks.size}" } }
@@ -413,6 +415,39 @@ class MultiSyncWebTest {
         assertEquals(303, post("/multi/${g.id}/remove", "member=${enc(members().first { it.playlist.provider == "fd" }.down.id)}").statusCode())
         assertEquals(303, post("/multi/${g.id}/add", "service=fd&playlist=&way=exact").statusCode())
         assertFalse(get("/multi/${g.id}").body().contains("To confirm"))
+    }
+
+    /** Songs that a playlist counts no more in full may be hidden or taken out: the card and the page lead to them until that is settled, not only until the next run. */
+    @Test fun songsInDoubtKeepTheirWayToTheList() {
+        val g = createFromForm()
+        val up = members().single { it.playlist.provider == "fa" }.up!!.id
+        val to = "/syncs/$up/removals"
+        fun pages() = listOf(get("/").body(), get("/multi/${g.id}").body())
+        fun run() { post("/multi/${g.id}/run", ""); waitRun(g.id) }
+        for (page in pages()) assertFalse(page.contains(to))
+        // One video made private, one song taken out: which is which cannot be told.
+        fa.hidden += "a2"; synchronized(fa.lists) { fa.lists["mix"]!!.removeAll { it.id == "a3" } }
+        run()
+        for (page in pages()) assertTrue(page, page.contains(to) && page.contains("so these may be songs that it hides"))
+        repeat(2) {
+            run()
+            assertEquals("nothing is held on its count any more", 0, env.store.report(env.store.job(up)!!.lastReportId!!)!!.heldBack)
+            for (page in pages()) assertTrue("run $it: $page", page.contains("<a href=\"$to\"><b>To confirm</b>") && page.contains("so these may be songs that it hides"))
+        }
+        assertEquals("still everywhere", (1..11).toList(), fc.titles("cmix"))
+        val list = get(to).body()
+        assertTrue(list, list.contains("Song 2<") && list.contains("Song 3<") && list.contains("Remove these 2 tracks"))
+        // Settled: this is how the playlist is, and nobody is asked for ever.
+        val open = env.store.data.pairStates
+        env.store.update { d -> d.copy(pairStates = d.pairStates.mapValues { (_, s) -> s.copy(hidden = s.hidden.copy(songs = s.hidden.songs.mapValues { it.value.copy(why = com.xlollx.songport.sync.HiddenSongs.Why.SETTLED) })) }) }
+        for (page in pages()) assertFalse(page, page.contains(to))
+        env.store.update { it.copy(pairStates = open) }
+        // The yes on the list lets them go, and the way there goes too.
+        post(to, Regex("name=\"id\" value=\"([^\"]+)\"").findAll(list).joinToString("&") { "id=" + enc(it.groupValues[1]) } + "&confirm=on")
+        waitUntil("the songs let go", { env.store.data.pairStates.toString() }) { env.store.data.pairStates.values.all { it.hidden.songs.isEmpty() } && !runner.isRunning(up) }
+        run()
+        assertEquals((1..11).toList() - setOf(2, 3), fc.titles("cmix"))
+        for (page in pages()) assertFalse(page, page.contains(to))
     }
 
     /** A form that comes without the page's question was not asked: the copy is taken, and its own songs wait, seen on the card, until a yes. */

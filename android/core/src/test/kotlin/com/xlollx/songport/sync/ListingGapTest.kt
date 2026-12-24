@@ -758,6 +758,66 @@ class ListingGapTest {
         }
     }
 
+    /** What the multi sync's page and card lead to the preview for: songs in doubt, for as long as they are, whatever the last run said or did not read; none that is settled, or that a yes let go. */
+    @Test fun songsInDoubtAreKeptInSightUntilTheyAreSettled() = runBlocking<Unit> {
+        fun member(s: Counting) = Nway.members(env, group()).first { it.playlist.provider == s.id }
+        fun inDoubt(s: Counting = a) = Nway.inDoubt(env.store.data, member(s), now)
+        fun why() = Nway.waitsWhy(env.store.data, member(a), now)
+        for (before in listOf(0, 3)) for (mixed in listOf(true, false)) {
+            settled(before, b to NwayEdit.Mode.TWO_WAY, x to NwayEdit.Mode.KEEP)
+            assertEquals("settled ones never", 0, inDoubt()); assertEquals(emptyList<String>(), why())
+            a.hidden += "a11"; if (mixed) remove(a, 12)
+            val n = if (mixed) 2 else 1
+            later(); assertEquals(1, said(multi()))
+            assertEquals(n, inDoubt()); assertEquals(0, inDoubt(b)); assertEquals(0, inDoubt(x))
+            val reason = "note_multi_hidden($n,lga,${39 - before - (n - 1)},${41 - n})"
+            assertEquals(listOf(reason), why())
+            // The next runs say nothing new and hold nothing on their count: the way stays, with its reason.
+            repeat(3) {
+                later(minutes = 60); val r = multi()
+                assertEquals(0, said(r)); assertEquals(0, r.sumOf { it.heldBack })
+                assertEquals("run $it", n, inDoubt()); assertEquals(listOf(reason), why())
+            }
+            // Many other syncs ran since, and only the last reports are kept.
+            env.store.update { d -> d.copy(reports = d.reports.filter { r -> d.jobs.any { it.lastReportId == r.id } }) }
+            assertEquals(listOf(reason), why())
+            // A run that read nothing takes nothing back.
+            env.store.addReport(SyncReport("off", upA().id, "up", now, 1, error = "No internet", netError = "OFFLINE"))
+            assertEquals(n, inDoubt()); assertEquals(listOf(reason), why())
+            if (mixed) {
+                // A yes in the preview lets them go, and nothing is left to say.
+                val seen = engine.plan(upA(), createTarget = false, interactive = true)
+                env.store.confirmRemovals(upA().id, seen.toRemove.map { it.id })
+                multi()
+                assertFalse(11 in songs(b)); assertEquals(0, inDoubt()); assertEquals(emptyList<String>(), why())
+            } else {
+                // Lasting: it is how the playlist is from now on.
+                days(2)
+                assertEquals(HiddenSongs.Why.SETTLED, env.store.pairState(upA())!!.hidden.songs.getValue("a11").why)
+                assertEquals(0, inDoubt()); assertEquals(emptyList<String>(), why())
+                // Nor once its entry leaves the playlist.
+                if (before == 0) {
+                    remove(a, 11); days()
+                    assertEquals(HiddenSongs.Why.GONE, env.store.pairState(upA())!!.hidden.songs.getValue("a11").why)
+                    assertEquals(0, inDoubt()); assertEquals(emptyList<String>(), why())
+                }
+            }
+        }
+        // Missing in a run without a count: until the time after which the next run takes them for removed.
+        settled(0, b to NwayEdit.Mode.TWO_WAY)
+        later(); a.countless = true; remove(a, 12); multi()
+        assertEquals(1, inDoubt()); assertEquals(listOf("note_multi_uncounted(1,lga)"), why())
+        now += ListingGap.SETTLES_MS
+        assertEquals(0, inDoubt())
+    }
+
+    /** Only a mark that a run has said: the one the way there made is the next run's to say. */
+    @Test fun aMarkThatNoRunHasSaidIsNotInSight() {
+        fun of(why: HiddenSongs.Why, told: Boolean = true) = HiddenSongs(songs = mapOf("s" to HiddenSongs.Mark(now, why, told))).waiting(now)
+        assertEquals(mapOf("NAMED" to 0, "OPEN" to 1, "SETTLED" to 0, "GONE" to 0, "UNCOUNTED" to 1), HiddenSongs.Why.entries.associate { it.name to of(it) })
+        for (w in HiddenSongs.Why.entries) assertEquals("$w", 0, of(w, told = false))
+    }
+
     /** One hidden song is back while another one is hidden: the count and the gap are as they were, and nobody took the second one out. */
     @Test fun aHiddenSongThatComesBackWhileAnotherOneHides() {
         for (before in listOf(0, 3)) for (settle in listOf(1, 4)) {

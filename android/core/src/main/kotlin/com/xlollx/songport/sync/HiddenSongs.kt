@@ -48,6 +48,9 @@ data class HiddenSongs(
     /** Why the song [id] of the playlist, missing from its listing, is not taken for removed; null when it is. */
     fun why(id: String, now: Long): Why? = songs[id]?.takeIf { it.why != Why.UNCOUNTED || now - it.at < ListingGap.SETTLES_MS }?.why
 
+    /** How many wait for the user, or for time, and a run has said so: the preview is where they can be let go. Never those that are how the playlist is by now. */
+    fun waiting(now: Long): Int = songs.count { (id, m) -> m.told && why(id, now).let { it == Why.OPEN || it == Why.UNCOUNTED } }
+
     fun told() = copy(songs = songs.mapValues { it.value.copy(told = true) })
 
     /**
