@@ -1657,7 +1657,7 @@ class SyncEngine(
                 val open = hidden.songs.values.filter { it.why == HiddenSongs.Why.OPEN }
                 asks = open.any { !it.told } && hidden.mixed(memberGap, nowhere)
                 // A hidden song is back and the gap is as it was: another one may be behind it now, so what is missing waits as with a new gap.
-                if (open.isNotEmpty() || gap > 0 && hiddenBefore.songs.any { (id, m) -> m.why != HiddenSongs.Why.NAMED && id in allSourceIds }) gapTrusted = false
+                if (gap > 0 && (open.isNotEmpty() || hiddenBefore.songs.any { (id, m) -> m.why != HiddenSongs.Why.NAMED && id in allSourceIds })) gapTrusted = false
             }
             if ((!pairOn || linked || bySong) && sourceShortOf == 0 && !gapTrusted && extra.isNotEmpty()) {
                 val seen = gapBefore?.waited(gap, answeredShort(srcCounted, allSource.size), clock()).orEmpty()

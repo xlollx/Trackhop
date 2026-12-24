@@ -538,6 +538,9 @@ class ListingGapTest {
             a.countOff = 0
             later(minutes = 100)
             multi()
+            assertTrue("the count of another song may have come first", 12 in songs(b))
+            later(minutes = 6 * 60)
+            multi()
             assertFalse("$before before", 12 in songs(b)); assertFalse(12 in songs(a))
         }
     }
@@ -702,5 +705,39 @@ class ListingGapTest {
         remove(a, 4)
         days(2)
         assertEquals((1..40).toList() - 4, songs(b))
+    }
+
+    /** Weeks of songs taken out, added, hidden and shown again, and of pages that do not arrive, drawn by lot: a song that is still in the playlist is on the others. Where the service names what it hides, one taken out is gone everywhere by the third run too. */
+    @Test fun weeksOfEverythingAtOnce() {
+        for (named in listOf(true, false)) for (seed in 1..12) {
+            val lot = java.util.Random(seed.toLong())
+            val before = lot.nextInt(3)
+            settled(before, b to (if (seed % 2 == 0) NwayEdit.Mode.EXACT else NwayEdit.Mode.TWO_WAY), x to NwayEdit.Mode.KEEP)
+            a.tellsHidden = named
+            days(2)
+            val out = HashMap<Int, Int>(); val hides = ArrayList<Int>(); val seen = ArrayList<String>()
+            var page = emptySet<String>(); var back = 0; var next = 101
+            for (day in 1..20) {
+                if (day == back) { a.hidden -= page; page = emptySet() }
+                repeat(lot.nextInt(3)) {
+                    val listed = songs(a).filter { "a$it" !in a.hidden }
+                    val n = listed[lot.nextInt(listed.size)]
+                    val what = lot.nextInt(6)
+                    when (what) {
+                        0, 1 -> { remove(a, n); out[n] = day }
+                        2 -> { a.hidden += "a$n"; hides += n }
+                        3 -> hides.removeFirstOrNull()?.let { a.hidden -= "a$it" }
+                        4 -> a.lists["mix"]!! += song(a, next++)
+                        5 -> if (!named && page.isEmpty()) { page = listed.drop(5).take(8).map { "a$it" }.toSet(); a.hidden += page; back = day + 1 + lot.nextInt(3) }
+                    }
+                    seen += "$day:$what:$n"
+                }
+                days()
+                for (s in listOf(b, x)) {
+                    assertEquals("named $named, lot $seed, day $day, ${s.id}: $seen", emptyList<Int>(), songs(a) - songs(s).toSet() - (1..before).toSet())
+                    if (named) assertEquals("lot $seed, day $day, ${s.id}: $seen", emptyList<Int>(), out.filter { day > it.value + 1 }.keys.filter { it in songs(s) })
+                }
+            }
+        }
     }
 }

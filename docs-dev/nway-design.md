@@ -161,7 +161,8 @@ A song not listed is not a song removed. For pairs, multi syncs and mirrors alik
   all the songs missing since are judged again at every run. No larger: they were removed, and go by the rule
   above. Larger: some of them are hidden, or all, and they all stay, a lost page included, however often. Said
   once (`note_multi_hidden`); on hold only where more are missing than the gap grew by, as then some were
-  removed; the preview can let them go. After 36 hours with nothing new the gap is how the playlist is.
+  removed; the preview can let them go. After 18 hours with nothing new the gap is how the playlist is. If it falls
+  back before that, the count only came late: they were removed, and go once it has stayed so for 6 hours.
   A hidden song that is listed again takes its place out of the gap. A smaller gap with nothing more listed may be
   a count that came first: it is believed after 6 hours. No gap at all: every missing song was removed, as before.
   Where the service names what it hides (`MusicProvider.stillCounted`: YouTube's private and deleted videos)

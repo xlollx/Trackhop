@@ -26,7 +26,13 @@ data class HiddenSongs(
     enum class Why { NAMED, OPEN, SETTLED }
 
     @Serializable
-    data class Mark(val at: Long, val why: Why, /** A run has said it. */ val told: Boolean = false)
+    data class Mark(
+        val at: Long, val why: Why,
+        /** A run has said it. */
+        val told: Boolean = false,
+        /** Of an open one: since when the gap no longer leaves room for it. It may have been taken out, or another song may have left the count before the listing. */
+        val left: Long = 0,
+    )
 
     fun told() = copy(songs = songs.mapValues { it.value.copy(told = true) })
 
@@ -48,13 +54,16 @@ data class HiddenSongs(
         val lasts = lessAt > 0 && now - lessAt >= ListingGap.SETTLES_MS
         if (lasts) before = minOf(before, if (more < before) maxOf(more, less) else less)
         val at = if (more < before) lessAt.takeIf { it > 0 } ?: now else 0
-        if (more == 0 && before == 0) return HiddenSongs(0, sure)
-        val held = still.associate { it.key to it.value } + sure
+        val held = if (more == 0 && before == 0) sure else still.associate { it.key to it.value } + sure
         val rest = missing - held.keys
-        if (at > 0) return HiddenSongs(before, held, more, at)
-        if (rest.isEmpty() || more <= before) return HiddenSongs(more, held)
-        val open = rest.associateWith { id -> songs[id]?.takeIf { it.why == Why.OPEN } ?: Mark(now, Why.OPEN) }
-        val quiet = open.values.all { now - it.at >= ListingGap.SETTLES_LARGE_MS }
+        fun open(id: String) = songs[id]?.takeIf { it.why == Why.OPEN }
+        if (rest.isEmpty() || more <= before) {
+            // Taken out, all of them; one that was in doubt until now only once the count has stayed so for a while.
+            val doubted = rest.mapNotNull { id -> open(id)?.let { id to it.copy(left = if (it.left > 0) it.left else now) } }.filter { (_, m) -> now - m.left < ListingGap.SETTLES_MS }
+            return if (at > 0) HiddenSongs(before, held + doubted, more, at) else HiddenSongs(more, held + doubted)
+        }
+        val open = rest.associateWith { id -> open(id)?.copy(left = 0) ?: Mark(now, Why.OPEN) }
+        val quiet = open.values.all { now - it.at >= COUNT_COMES_MS }
         return if (quiet) HiddenSongs(more, held + open.mapValues { it.value.copy(why = Why.SETTLED) }) else HiddenSongs(before, held + open)
     }
 
@@ -62,6 +71,9 @@ data class HiddenSongs(
     fun mixed(counted: Int, named: List<String>): Boolean = songs.values.count { it.why == Why.OPEN }.let { it > 0 && it > unnamed(counted, named) - gap }
 
     companion object {
+        /** By then a service has counted again. */
+        private const val COUNT_COMES_MS = 18 * 3_600_000L
+
         /** Of [counted] songs that a playlist counts and does not list, how many are none of the entries it [named]. A gap smaller than those does not count them. */
         fun unnamed(counted: Int, named: List<String>): Int = if (counted < named.size) counted.coerceAtLeast(0) else counted - named.size
     }
