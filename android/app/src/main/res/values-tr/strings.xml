@@ -5206,4 +5206,5 @@
     <string name="diy_note">Bu hizmeti, sitesinin Trackhop\'a gösterdiklerinden yola çıkarak kendiniz eklediniz. Yalnızca okunur ve site değişince çalışmayabilir.</string>
     <string name="note_removals_wait_custom">Şimdilik kaldırılmadı: %1$d. %2$s hizmetini kendiniz eklediniz, bu yüzden Trackhop onun için bir şey kaldırmadan önce sorar. Kaldırmak için önizlemeyi açıp onaylayın.</string>
     <string name="restore_missing_diy">%1$s için yeniden oturum açmanız gerekiyor. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve zamanlamaları bunu bekler.</string>
+    <string name="note_custom_left_out">Dışarıda bırakılan: %1$d. %2$s bu şarkıları sayıyor ama hangileri olduğunu söylemedi.</string>
 </resources>

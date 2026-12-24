@@ -5538,4 +5538,5 @@
     <string name="diy_note">Ta usługa została dodana przez Ciebie na podstawie tego, co jej strona pokazała Trackhop. Jest tylko odczytywana i może przestać działać, gdy strona się zmieni.</string>
     <string name="note_removals_wait_custom">Na razie nie usunięto: %1$d. %2$s to usługa dodana przez Ciebie, więc Trackhop pyta, zanim coś dla niej usunie. Aby usunąć te utwory, otwórz podgląd i potwierdź.</string>
     <string name="restore_missing_diy">%1$s wymaga ponownego zalogowania. Synchronizacje, które tego potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy na to czekają.</string>
+    <string name="note_custom_left_out">Pominięto: %1$d. %2$s liczy te utwory, ale nie podaje, które to są.</string>
 </resources>

@@ -45,6 +45,60 @@ class RecipeFormatTest {
         assertEquals(RecipeFormat.write(RecipeFormat.read(good)), RecipeFormat.write(RecipeFormat.read(other)))
     }
 
+    // ------------------------------------------------------------------ songs that come as codes
+
+    /** [good] with its songs as codes, and [details] for the rest. */
+    private fun codes(details: String, fields: String = """{"id": "."}""") = good.replace(Regex(""""fields": \{"id": "node.id".*?\},""")) { """"fields": $fields, "details": $details,""" }.also { assertTrue(details in it) }
+    private val more = """{"request": {"method": "GET", "url": "$api/songs?ids={ids}&list={playlist.id}&u={me.1}"}, "batch": 50, "list": "$.songs", "fields": {"id": "id", "title": "t", "artists": "by"}}"""
+    private fun path(p: String) = JsonPath.parse(p)!!
+
+    @Test fun theSongsBehindTheCodesAreReadAndWrittenBack() {
+        val r = RecipeFormat.read(codes(more))
+        assertEquals(Details(path("$.songs"), mapOf(RowField.ID to path("id"), RowField.TITLE to path("t"), RowField.ARTISTS to path("by")),
+            CallTemplate(CallTemplate.Method.GET, "$api/songs?ids={ids}&list={playlist.id}&u={me.1}"), 50), r.tracks.details)
+        assertEquals(JsonPath.ROW, r.tracks.map.fields[RowField.ID])
+        assertEquals("all three are shown before a recipe from a file is allowed", listOf(r.playlists.request, r.tracks.request, r.tracks.details!!.request), r.calls)
+        val beside = """{"list": "$.included", "fields": {"id": "id", "title": "a.t", "durationText": "a.d"}}"""
+        for (t in listOf(
+            codes(more), codes(beside), codes(more, """{"id": "track_id", "title": "t", "entry": "e"}"""),
+            codes(more.replace(""""batch": 50""", """"batch": 1, "join": "repeat"""")), codes(more.replace(""""batch": 50""", """"batch": 200, "join": " """")),
+            codes("""{"request": {"method": "POST", "url": "$api/songs", "json": {"ids": "{ids#}"}}, "batch": 5, "list": "$", "fields": {"id": "id", "title": "t", "durationMs": "d"}}"""),
+        )) {
+            val one = RecipeFormat.read(t)
+            assertEquals(one, RecipeFormat.read(RecipeFormat.write(one)))
+        }
+        assertEquals("what is at its default is not written", RecipeFormat.write(r), RecipeFormat.write(RecipeFormat.read(codes(more.replace(""""batch": 50""", """"batch": 50, "join": ","""")))))
+    }
+
+    @Test fun theCallForTheSongsIsHeldToTheSameRules() {
+        val at = "read.tracks.details"
+        fun no(reason: Reason, from: String, to: String, where: String? = null) { assertTrue(from, from in more); refused(reason, codes(more.replace(from, to)), where) }
+        for (u in listOf("https://evil.example/songs?ids={ids}", "http://api.musicablu.example/songs?ids={ids}", "https://{ids}.musicablu.example/", "https://api.musicablu.example@evil.example/{ids}", "https://192.168.1.1/{ids}"))
+            no(ADDRESS, "$api/songs?ids={ids}&list={playlist.id}&u={me.1}", u, "$at.request.url")
+        no(PLACEHOLDER, "{ids}", "1", "$at.request")
+        for (p in listOf("{me.2}", "{offset}", "{page}", "{cursor}", "{playlist.x1}")) no(PLACEHOLDER, "{me.1}", p, "$at.request")
+        for (b in listOf("0", "201", "\"50\"", "-1", "null")) no(VALUE, """"batch": 50""", """"batch": $b""", "$at.batch")
+        no(MISSING, """"batch": 50, """, "", "$at.batch")
+        no(VALUE, """"batch": 50""", """"batch": 50, "join": "+"""", "$at.join")
+        // Written once for each code, a code has to be a whole parameter.
+        for (u in listOf("/songs/{ids}", "/songs?q=id:{ids}", "/songs?id={ids}&q=x{ids}", "/songs?v=%22{ids}%22"))
+            refused(VALUE, codes(more.replace("/songs?ids={ids}", u + if ('?' in u) "" else "?a=1").replace(""""batch": 50""", """"batch": 50, "join": "repeat"""")), "$at.join")
+        no(UNKNOWN_FIELD, """"batch": 50""", """"batch": 50, "script": "x"""", at)
+        no(UNKNOWN_FIELD, """"title": "t"""", """"title": "t", "entry": "e"""", "$at.fields")
+        no(MISSING, """"id": "id", """, "", "$at.fields.id")
+        no(MISSING, """"title": "t", """, "", "$at.fields.title")
+        no(MISSING, """, "artists": "by"""", "", "$at.fields.artists")
+        no(PATH, """"id": "id"""", """"id": "."""", "$at.fields.id")
+        no(PATH, """"list": "$.songs"""", """"list": "$.songs[*]"""", "$at.list")
+        // Beside the codes there is no batch; and codes alone, without their songs, are nothing to read.
+        refused(UNKNOWN_FIELD, codes("""{"batch": 5, "list": "$.x", "fields": {"id": "id", "title": "t", "artists": "a"}}"""), at)
+        refused(PATH, codes(more).replace(""", "details": $more""", "").replace("""{"id": "."}""", """{"id": ".", "title": "t", "artists": "a"}"""), "read.tracks.fields.id")
+        refused(MISSING, codes(more).replace(""", "details": $more""", "").replace("""{"id": "."}""", """{"id": "x"}"""), "read.tracks.fields.title")
+        refused(PATH, codes(more, """{"id": "x", "title": "."}"""), "read.tracks.fields.title")
+        refused(PLACEHOLDER, good.replace("{playlist.id}", "{ids}"), "read.tracks.request")
+        refused(UNKNOWN_FIELD, with(""""fields": {"id": "id", "name": "title", "count": "trackCount"},""", """"fields": {"id": "id", "name": "title"}, "details": $more,"""), "read.playlists")
+    }
+
     @Test fun aFieldItDoesNotKnowRefusesTheWholeRecipe() {
         refused(UNKNOWN_FIELD, with(""""country": "IT",""", """"country": "IT", "script": "alert(1)","""), "")
         refused(UNKNOWN_FIELD, with(""""desktop": true""", """"desktop": true, "proxy": "x""""), "site")

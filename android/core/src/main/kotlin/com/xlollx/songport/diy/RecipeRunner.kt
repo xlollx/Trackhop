@@ -87,7 +87,8 @@ class RecipePace(private val service: String, private val kv: KeyValues, private
 
 /**
  * Carries out a [Recipe], reading only. Whatever is not as the recipe says is an error, never a shorter list: a page of another shape, a list
- * that is not there, a next page that comes twice, more pages than are read. [log] says what was asked and what came of it, never where or what.
+ * that is not there, a next page that comes twice, more pages than are read. Songs that come as codes keep their list's order, and one whose code
+ * leads to no song is counted among [RecipeListing.unreadable]. [log] says what was asked and what came of it, never where or what.
  */
 class RecipeRunner(
     private val service: String,
@@ -106,7 +107,58 @@ class RecipeRunner(
 
     suspend fun liked(): RecipeListing = read(recipe.liked ?: throw RecipeException(RecipeException.Kind.CHANGED, "no liked songs in this recipe"), "the liked songs", songs = true, emptyMap(), null)
 
+    /** The songs behind the codes, as [d] finds them: by code, null for one that came twice as two different songs. */
+    private inner class Behind(val d: Details) {
+        private val songs = HashMap<String, RecipeRow?>()
+
+        /** A row that is not a whole song by itself. */
+        fun lacks(r: RecipeRow) = r[RowField.TITLE] == null || RowField.ARTISTS in d.fields && r[RowField.ARTISTS] == null
+
+        /** Takes the songs of [answer] in, those that were [asked] for (null: whatever is there); answers how many of the codes it had. */
+        fun take(answer: JsonElement, at: String, asked: Set<String>?): Int {
+            val found = d.list.all(answer)
+            if (found.isEmpty() || found.any { it !is JsonArray }) changed(at, answer, "no songs where they were")
+            val rows = found.flatMap { it as JsonArray }.mapNotNull { row(it, d.fields, RowField.TITLE) }
+            var ours = 0
+            for (r in rows) {
+                val id = r[RowField.ID]!!
+                if (asked != null && id !in asked) continue
+                ours++
+                songs[id] = if (id !in songs) r else songs[id]?.takeIf { it[RowField.TITLE] == r[RowField.TITLE] }
+            }
+            if (asked != null && ours == 0 && rows.isNotEmpty()) failed(RecipeException.Kind.CHANGED, "$at: other songs than those asked for")
+            return ours
+        }
+
+        /** The other calls: the codes of [rows] that are no whole song, in batches; those that did not come are asked for once more. */
+        suspend fun ask(request: CallTemplate, rows: List<RecipeRow>, name: String, playlist: Map<RowField, String>) {
+            val codes = rows.filter(::lacks).mapTo(LinkedHashSet()) { it[RowField.ID]!! }
+            // Known before the first call: a list that all the calls of an hour would not read.
+            if ((codes.size + d.batch - 1) / d.batch > recipe.pace.maxCallsPerRun) failed(RecipeException.Kind.TOO_LONG, "$name: ${codes.size} songs, ${d.batch} at a time, are more calls than an hour has")
+            var page = 0
+            repeat(2) {
+                for (batch in codes.filter { it !in songs }.chunked(d.batch)) {
+                    val at = "$name, songs ${++page}"
+                    val values = Placeholder.Values(playlist = playlist, local = recipe.local, ids = batch, join = d.join)
+                    // None of these codes is a song any more: they are counted below like any that did not come.
+                    val answer = ask(request, values, at, GONE) ?: continue
+                    log("$at: 200, ${take(answer, at, batch.toSet())} of ${batch.size}")
+                }
+            }
+        }
+
+        /** [rows] in their own order, each with what it lacked; without those that are still no song. */
+        fun whole(rows: List<RecipeRow>, name: String): List<RecipeRow> {
+            val out = rows.map { r -> songs[r[RowField.ID]]?.let { RecipeRow(it.values + r.values) } ?: r }.filter { it[RowField.TITLE] != null }
+            if (out.size < rows.size) log("$name: ${rows.size - out.size} songs of ${rows.size} came as a code alone")
+            check(name, rows.size, out, d.fields, songs = true)
+            return out
+        }
+    }
+
     private suspend fun read(what: ReadCall, name: String, songs: Boolean, playlist: Map<RowField, String>, count: Int?): RecipeListing {
+        val behind = what.details?.let(::Behind)
+        val named = if (!songs) RowField.NAME else if (behind == null) RowField.TITLE else null
         val paging = what.map.paging
         val out = ArrayList<RecipeRow>()
         val cursors = HashSet<String>()
@@ -136,8 +188,9 @@ class RecipeRunner(
             if (found.isEmpty() && (total ?: count) != 0 || found.any { it !is JsonArray }) changed(at, answer, "no list where it was")
             val rows = found.flatMap { it as JsonArray }
             if (paging.total != null && total == null && rows.isNotEmpty()) changed(at, answer, "no total where it was")
-            val good = rows.mapNotNull { row(it, what.map.fields, songs) }
-            check(at, rows, good, what.map.fields, songs)
+            val good = rows.mapNotNull { row(it, what.map.fields, named) }
+            check(at, rows.size, good, what.map.fields, songs && behind == null)
+            if (behind != null && behind.d.request == null && good.any(behind::lacks)) behind.take(answer, at, null)
             if (paging !is Paging.Cursor && good.isNotEmpty() && good.map { it.values } == before.map { it.values }) {
                 // A site with no more says its last page once more. After a full one, it is a next page that never comes.
                 if (!probe) failed(RecipeException.Kind.CHANGED, "$at: the same page twice")
@@ -172,10 +225,12 @@ class RecipeRunner(
                 }
             }
         }
+        if (behind?.d?.request != null) behind.ask(behind.d.request, out, name, playlist)
+        val all = behind?.whole(out, name) ?: out
         pace.worked()
         val whole = whole(total, count)
-        if (whole != null && whole > out.size) log("$name: ${out.size} rows read of the $whole the site counts")
-        return RecipeListing(out, whole, unreadable)
+        if (whole != null && whole > all.size) log("$name: ${all.size} rows read of the $whole the site counts")
+        return RecipeListing(all, whole, unreadable + out.size - all.size)
     }
 
     /** How many there are, by the list's own answer and by its row among the playlists: the larger one, so that neither hides a page that did not come. */
@@ -222,7 +277,7 @@ class RecipeRunner(
         // Before the guards: a sign-in page may well have a CAPTCHA of its own.
         if (!a.checks && PASSWORD.containsMatchIn(page)) no(RecipeException.Kind.SIGN_IN, "a page to sign in (HTTP ${a.code})")
         if (a.checks || CHECK.containsMatchIn(page)) no(RecipeException.Kind.CHECK, "the site asks for a person (HTTP ${a.code})")
-        if (a.code in past) { log("$at: ${a.code}, no more pages"); return null }
+        if (a.code in past) { log("$at: ${a.code}, nothing there"); return null }
         when (a.code) {
             in 200..299 -> Unit
             401, 403, in 300..399 -> no(RecipeException.Kind.SIGN_IN, "HTTP ${a.code}")
@@ -245,24 +300,25 @@ class RecipeRunner(
      * Rows that cannot be read are counted, and hold back what would be removed for them; a page where most of them cannot, or where no row has
      * what every row had, is a page that changed.
      */
-    private fun check(at: String, rows: List<JsonElement>, good: List<RecipeRow>, fields: Map<RowField, JsonPath>, songs: Boolean) {
-        val lost = rows.size - good.size
-        if (lost > maxOf(2, rows.size / 2) || rows.size > 2 && good.isEmpty()) failed(RecipeException.Kind.CHANGED, "$at: $lost of ${rows.size} rows are not what they were")
+    private fun check(at: String, rows: Int, good: List<RecipeRow>, fields: Map<RowField, JsonPath>, songs: Boolean) {
+        val lost = rows - good.size
+        if (lost > maxOf(2, rows / 2) || rows > 2 && good.isEmpty()) failed(RecipeException.Kind.CHANGED, "$at: $lost of $rows rows are not what they were")
         if (songs && good.size > 2 && RowField.ARTISTS in fields && good.none { it[RowField.ARTISTS] != null }) failed(RecipeException.Kind.CHANGED, "$at: no row has its artist where it was")
     }
 
-    /** [e] as the recipe says, or null: no id, or nothing to call it by. */
-    private fun row(e: JsonElement, fields: Map<RowField, JsonPath>, songs: Boolean): RecipeRow? {
-        if (e !is JsonObject) return null
+    /** [e] as the recipe says, or null: no id, or nothing at [named] to call it by. */
+    private fun row(e: JsonElement, fields: Map<RowField, JsonPath>, named: RowField?): RecipeRow? {
+        if (e !is JsonObject && fields[RowField.ID] != JsonPath.ROW) return null
         val v = fields.mapValues { (f, p) -> p.all(e).mapNotNull { if (f in CODES) code(it) else text(it) }.take(if (f == RowField.ARTISTS) 20 else 1) }.filterValues { it.isNotEmpty() }
-        val named = v[if (songs) RowField.TITLE else RowField.NAME] != null
-        return RecipeRow(v).takeIf { named && it[RowField.ID]?.let { id -> !MusicProvider.isLibrary(id) } == true }
+        return RecipeRow(v).takeIf { (named == null || it[named] != null) && it[RowField.ID]?.let { id -> !MusicProvider.isLibrary(id) } == true }
     }
 
     internal companion object {
         /** What sites answer for a page after the last: any of these where a short page came before, the plain ones after a full page. */
         private val PAST = setOf(204, 400, 404, 410, 416, 422)
         private val PAST_FULL = setOf(204, 404, 416)
+        /** For songs asked by their codes: there are none of these. */
+        private val GONE = setOf(204, 404, 410)
         /** Sent back as they are: never cleaned, which would make another one of them. */
         private val CODES = setOf(RowField.ID, RowField.ENTRY, RowField.X1, RowField.X2, RowField.X3)
         private val WHOLE = Regex("[0-9]{1,9}")

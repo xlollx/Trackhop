@@ -5208,4 +5208,5 @@
     <string name="diy_note">Du hast diesen Dienst selbst hinzugefügt, aus dem, was seine Website Trackhop gezeigt hat. Er wird nur gelesen und funktioniert vielleicht nicht mehr, wenn sich die Website ändert.</string>
     <string name="note_removals_wait_custom">Vorerst nicht entfernt: %1$d. Du hast %2$s selbst hinzugefügt, deshalb fragt Trackhop, bevor es dafür etwas entfernt. Um sie zu entfernen, öffne die Vorschau und bestätige.</string>
     <string name="restore_missing_diy">Bei %1$s musst du dich noch einmal anmelden. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten darauf.</string>
+    <string name="note_custom_left_out">Ausgelassen: %1$d. %2$s zählt diese Titel mit, hat aber nicht gesagt, welche es sind.</string>
 </resources>

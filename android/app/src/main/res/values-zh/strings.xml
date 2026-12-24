@@ -5050,4 +5050,5 @@
     <string name="diy_note">这是你根据网站向 Trackhop 展示的内容自行添加的服务。它只能读取，网站变化后可能无法使用。</string>
     <string name="note_removals_wait_custom">暂未移除：%1$d 首。%2$s 是你自行添加的服务，所以 Trackhop 在移除之前会先询问。要移除，请打开预览并确认。</string>
     <string name="restore_missing_diy">%1$s 需要你重新登录。需要它的同步：%2$d 个。它们会保留，定时会等到你登录。</string>
+    <string name="note_custom_left_out">未包含：%1$d 首。%2$s 把这些歌曲计入总数，但没有说明是哪些歌曲。</string>
 </resources>

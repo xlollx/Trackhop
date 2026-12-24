@@ -5049,4 +5049,5 @@
     <string name="diy_note">사이트가 Trackhop에 보여 준 내용으로 직접 추가한 서비스예요. 읽기만 하며, 사이트가 바뀌면 작동하지 않을 수 있어요.</string>
     <string name="note_removals_wait_custom">지금은 삭제하지 않은 곡: %1$d곡. %2$s: 직접 추가한 서비스라서 Trackhop이 삭제하기 전에 물어봐요. 삭제하려면 미리보기를 열고 확인하세요.</string>
     <string name="restore_missing_diy">%1$s에 다시 로그인해야 해요. 필요한 동기화: %2$d개. 동기화는 그대로 남고, 로그인할 때까지 예약이 기다려요.</string>
+    <string name="note_custom_left_out">제외된 곡: %1$d곡. %2$s의 곡 수에는 포함되지만 어떤 곡인지 알려 주지 않았어요.</string>
 </resources>
