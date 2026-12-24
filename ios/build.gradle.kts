@@ -111,6 +111,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeHost
 // The two tests that cannot pass here, both outside the alpha (STATO.md, chapter 6): left out, on Linux and on the
 // simulator, so that a red run means something new.
 tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest>().configureEach {
+    testLogging { events("started", "failed") }
     filter.excludeTestsMatching("*.SignInFixesContractTest.aFirstSignInIsKeptWhenOnlyTheNameCouldNotBeRead")
     filter.excludeTestsMatching("*.SchedulesTest.savedSchedulesTravelInTheConfigurationFileAndTheEncryptedBackup")
 }

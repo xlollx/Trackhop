@@ -63,7 +63,8 @@ jobs:
           TASKS: ${{ inputs.linux_tasks }}
         run: |
           set -o pipefail
-          ./gradlew $TASKS --continue --console=plain -Dorg.gradle.jvmargs="-Xmx9g -XX:MaxMetaspaceSize=1g" 2>&1 | tee "$RUNNER_TEMP/gradle.log" | grep -vE '^(e|w): ' | tail -100
+          # A test that never ends must not take the log with it (run 51575412621): its last "STARTED" line names it.
+          timeout 45m ./gradlew $TASKS --continue --console=plain -Dorg.gradle.jvmargs="-Xmx9g -XX:MaxMetaspaceSize=1g" 2>&1 | tee "$RUNNER_TEMP/gradle.log" | grep -vE '^(e|w): ' | tail -100
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
