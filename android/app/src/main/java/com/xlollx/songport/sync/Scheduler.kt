@@ -67,9 +67,10 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     com.xlollx.songport.sync.Timing.isDue(it, now) && (DailyResume.active(store.data, it.id)?.let { p -> now >= p.at } ?: true)
                 }
         }
-        // Several syncs in this one worker (a multi sync's "Sync now", a batch transfer): which, in which
-        // order, and how each ended, for the cards and the log (SyncState.Batch).
-        val batchId = if (batch != null) jobId else null
+        // Several syncs in this one worker (a multi sync's "Sync now", a batch transfer, Sync all): which, in which
+        // order, and how each ended, for the cards and the log (SyncState.Batch). "Stop all" and "Pause all" reach
+        // the ones that wait their turn through it.
+        val batchId = if (batch != null) jobId else if (jobId == ALL && jobs.size > 1) "all-$id" else null
         val batchGroup = if (batch != null) SyncLog.groupOf(jobs) else null
         val batchName = batchGroup?.let { g -> store.data.groups.firstOrNull { it.id == g }?.name }
         if (batchId != null) {
@@ -97,7 +98,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                         // Waiting for the limit to renew, its schedule waits with it: one run then, not two.
                         turn is DailyResume.Turn.Wait -> { Scheduler.applyResume(ctx, job, turn.at); "waits for the day's limit to renew" }
                         resume && turn == DailyResume.Turn.None -> "nothing left to go on with"
-                        // Its multi sync was stopped whole (NwayStop): here, or as another of its syncs ran by the same schedule.
+                        // Stopped before its turn (StopAll), or its multi sync whole (NwayStop): here, or as another of its syncs ran by the same schedule.
                         batchId != null -> if (SyncState.startInBatch(batchId, job.id, scheduled)) null else SyncState.STOPPED
                         scheduled && com.xlollx.songport.shared.NwayStop.holds(store.data, job, System.currentTimeMillis()) -> SyncState.STOPPED
                         else -> { SyncState.start(job.id, scheduled); null }
@@ -589,6 +590,20 @@ object Scheduler {
             // Never the work at it now: it ends by itself, as a stopped sync does.
             if (DailyResume.active(d, job.id) == null) dropResume(ctx, job.id)
         }
+    }
+
+    /**
+     * "Stop all": every sync at work and every one that waits its turn ([StopAll]), the multi syncs whole, and
+     * the ones that would start by themselves once the connection is back.
+     */
+    fun stopAll(ctx: Context) {
+        val before = Store.get(ctx).data.dailyResume.filterValues { !it.off }.keys
+        StopAll.stop(ctx.env)
+        OfflineQueue.init(ctx)
+        OfflineQueue.waiting.value.forEach { OfflineQueue.cancel(ctx, it) }
+        val d = Store.get(ctx).data
+        // Never the work at it now: it ends by itself, as a stopped sync does.
+        for (id in before) if (d.dailyResume[id]?.off == true) dropResume(ctx, id)
     }
 
     fun cancel(ctx: Context, jobId: String) {

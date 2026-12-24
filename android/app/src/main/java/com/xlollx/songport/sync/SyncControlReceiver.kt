@@ -18,7 +18,7 @@ class SyncControlReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_PAUSE -> if (all) SyncState.pauseAll() else each(context, setOf(jobId), SyncState::pauseGroup, SyncState::pause)
             ACTION_RESUME -> if (all) SyncState.resumeAll() else each(context, setOf(jobId), SyncState::resumeGroup, SyncState::resume)
-            ACTION_STOP -> each(context, if (all) SyncState.running.value.keys else setOf(jobId), { group, _ -> Scheduler.stopGroup(context, group) }, SyncState::stop, between = all)
+            ACTION_STOP -> if (all) Scheduler.stopAll(context) else each(context, setOf(jobId), { group, _ -> Scheduler.stopGroup(context, group) }, SyncState::stop)
         }
         SyncNotice.refresh(context)
     }
@@ -26,15 +26,13 @@ class SyncControlReceiver : BroadcastReceiver() {
     /**
      * [jobIds], each multi sync among them as one ([group], with the ids of all its syncs), the others one by one
      * ([single]): a sync of a multi sync is paused, resumed and stopped with the whole of it, as on its card. By the
-     * time the button's tap arrives that sync can be over and the next one at work. [between]: the multi syncs between
-     * two of their syncs too.
+     * time the button's tap arrives that sync can be over and the next one at work.
      */
-    private fun each(context: Context, jobIds: Collection<String>, group: (String, List<String>) -> Unit, single: (String) -> Unit, between: Boolean = false) {
+    private fun each(context: Context, jobIds: Collection<String>, group: (String, List<String>) -> Unit, single: (String) -> Unit) {
         val d = com.xlollx.songport.data.Store.get(context).data
         val multi = d.groups.filter { com.xlollx.songport.shared.Nway.isGroup(it) }.mapTo(HashSet()) { it.id }
         val groupOf = d.jobs.associate { it.id to com.xlollx.songport.shared.SharedGroups.sharedSide(it)?.takeIf { g -> g in multi } }
         val groups = jobIds.mapNotNullTo(LinkedHashSet()) { groupOf[it] }
-        if (between) SyncState.batches.value.values.mapNotNullTo(groups) { b -> b.group?.takeIf { it in multi } }
         groups.forEach { g -> group(g, groupOf.filterValues { it == g }.keys.toList()) }
         jobIds.filter { groupOf[it] == null }.forEach(single)
     }
