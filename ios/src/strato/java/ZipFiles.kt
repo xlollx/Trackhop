@@ -135,7 +135,8 @@ open class ZipInputStream(private val input: InputStream) : InputStream() {
 class ZipOutputStream(private val out: OutputStream) : OutputStream() {
     private class Done(val name: ByteArray, val crc: Long, val packed: Int, val size: Int, val at: Long)
     private val all = ArrayList<Done>(); private var n = 0L
-    private var name: String? = null; private var held = ByteArrayOutputStream()
+    private var name: String? = null; private var held = ByteArrayOutputStream(); private var note = ByteArray(0)
+    fun setComment(c: String?) { note = c.orEmpty().encodeToByteArray() }
     fun putNextEntry(e: ZipEntry) { closeEntry(); name = e.name; held = ByteArrayOutputStream() }
     override fun write(b: Int) = held.write(b)
     override fun write(bytes: ByteArray, at: Int, length: Int) = held.write(bytes, at, length)
@@ -152,7 +153,7 @@ class ZipOutputStream(private val out: OutputStream) : OutputStream() {
     fun finish() {
         closeEntry(); val from = n
         for (d in all) { put(le(0x02014B50L to 4, 20L to 2, 20L to 2, 0x0800L to 2, 8L to 2, 0L to 2, 0x21L to 2, d.crc to 4, d.packed.toLong() to 4, d.size.toLong() to 4, d.name.size.toLong() to 2, 0L to 2, 0L to 2, 0L to 2, 0L to 2, 0L to 4, d.at to 4)); put(d.name) }
-        put(le(0x06054B50L to 4, 0L to 2, 0L to 2, all.size.toLong() to 2, all.size.toLong() to 2, (n - from) to 4, from to 4, 0L to 2))
+        put(le(0x06054B50L to 4, 0L to 2, 0L to 2, all.size.toLong() to 2, all.size.toLong() to 2, (n - from) to 4, from to 4, note.size.toLong() to 2)); put(note)
     }
     private var open = true
     override fun close() { if (open) { open = false; finish(); out.close() } }

@@ -10,7 +10,8 @@ wrong = []
 FAKE = 18080
 fake = subprocess.Popen([sys.executable, HERE + "/tidal-finto.py", str(FAKE), OUT + "/tidal.log"])
 # Services and tools a store does not carry: none of their names may be on a page of that edition.
-NOT_IN_STORE = ["YouTube Music", "Amazon Music", "SoundCloud", "Qobuz", "Anghami", "Gaana", "LiveOne", "Audiomack", "Tunefind", "NetEase", "QQ Music", "JioSaavn",
+# "YouTube Music (Google API)" is the official connector's own name, on Play too.
+NOT_IN_STORE = ["YouTube Music (web)", "Amazon Music", "SoundCloud", "Qobuz", "Anghami", "Gaana", "LiveOne", "Audiomack", "Tunefind", "NetEase", "QQ Music", "JioSaavn",
                 "TikTok", "Vivaticket", "TicketOne", "Yandex", "Bridge", "unofficial", "(web)", "cookies", "plugin", "Ko-fi", "github.com/sponsors"]
 
 

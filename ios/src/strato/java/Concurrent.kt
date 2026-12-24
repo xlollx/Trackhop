@@ -63,11 +63,11 @@ enum class TimeUnit(private val ms: Long) {
 
 fun interface Runnable { fun run() }
 fun interface ThreadFactory { fun newThread(work: () -> Unit): java.lang.Thread }
-interface Future<T> { fun get(n: Long, unit: TimeUnit): T; fun cancel(running: Boolean): Boolean }
+interface Future<T> { fun get(): T = get(1, TimeUnit.DAYS); fun get(n: Long, unit: TimeUnit): T; fun cancel(running: Boolean): Boolean }
 interface ScheduledFuture<T> : Future<T>
 interface ExecutorService {
     fun execute(work: () -> Unit)
-    fun submit(work: () -> Unit): Future<*>
+    fun <T> submit(work: () -> T): Future<T>
     val isShutdown: Boolean
     /** No new work from now on; what was given before is still done. */
     fun shutdown()
@@ -75,6 +75,7 @@ interface ExecutorService {
 class RejectedExecutionException(message: String) : Exception(message)
 interface ScheduledExecutorService : ExecutorService { fun schedule(work: () -> Unit, n: Long, unit: TimeUnit): ScheduledFuture<*> }
 object Executors {
+    fun newFixedThreadPool(n: Int): ExecutorService = Threads(n)
     fun newFixedThreadPool(n: Int, make: ThreadFactory): ExecutorService = Threads(n)
     fun newSingleThreadExecutor(make: ThreadFactory): ExecutorService = Threads(1)
     fun newSingleThreadScheduledExecutor(): ScheduledExecutorService = Threads(1)
@@ -88,8 +89,9 @@ private class Threads(n: Int) : ScheduledExecutorService {
     override val isShutdown: Boolean get() = alone { closed }
     override fun shutdown() { if (alone { !closed.also { closed = true } }) all.forEach { it?.requestTermination(processScheduledJobs = true) } }
     override fun execute(work: () -> Unit) { schedule(work, 0, TimeUnit.MILLISECONDS) }
-    override fun submit(work: () -> Unit): Future<*> = schedule(work, 0, TimeUnit.MILLISECONDS)
-    override fun schedule(work: () -> Unit, n: Long, unit: TimeUnit): ScheduledFuture<*> {
+    override fun <T> submit(work: () -> T): Future<T> = later(work, 0, TimeUnit.MILLISECONDS)
+    override fun schedule(work: () -> Unit, n: Long, unit: TimeUnit): ScheduledFuture<*> = later(work, n, unit)
+    private fun <T> later(work: () -> T, n: Long, unit: TimeUnit): ScheduledFuture<T> {
         if (isShutdown) throw RejectedExecutionException("shut down")
         val job = Job(work)
         val i = alone { val i = load.indices.minBy { load[it] }; load[i]++; i }
@@ -97,20 +99,20 @@ private class Threads(n: Int) : ScheduledExecutorService {
         w.executeAfter(unit.toMillis(n) * 1000) { try { job.run() } finally { alone { load[i]-- } } }
         return job
     }
-    private class Job(private val work: () -> Unit) : ScheduledFuture<Unit> {
+    private class Job<T>(private val work: () -> T) : ScheduledFuture<T> {
         /** 0 waiting, 1 started, 2 done, 3 called off. */
         private val state = java.util.concurrent.atomic.AtomicInteger(0)
-        private var failed: Throwable? = null
+        private var made: Result<T>? = null
         fun run() {
             if (!alone { (state.get() == 0).also { if (it) state.set(1) } }) return
-            try { work() } catch (e: Throwable) { failed = e }
+            made = runCatching(work)
             state.set(2)
         }
         override fun cancel(running: Boolean): Boolean = alone { (state.get() == 0).also { if (it) state.set(3) } }
-        override fun get(n: Long, unit: TimeUnit) {
+        override fun get(n: Long, unit: TimeUnit): T {
             var left = unit.toMillis(n)
             while (state.get() < 2) { if (left <= 0) throw Exception("not done in time"); java.lang.Thread.sleep(5); left -= 5 }
-            failed?.let { throw it }
+            return (made ?: throw CancellationException("called off")).getOrThrow()
         }
     }
 }
@@ -144,4 +146,16 @@ class ThreadPoolExecutor private constructor(threads: ExecutorService) : Executo
     constructor(core: Int, max: Int, keep: Long, unit: TimeUnit, queue: LinkedBlockingQueue, make: ThreadFactory) : this(Threads(max))
     constructor(core: Int, max: Int, keep: Long, unit: TimeUnit, queue: LinkedBlockingQueue) : this(Threads(max))
     fun allowCoreThreadTimeOut(on: Boolean) = Unit
+}
+/** A door that opens once [n] have counted. */
+class CountDownLatch(n: Int) {
+    private val left = java.util.concurrent.atomic.AtomicInteger(n)
+    val count: Long get() = left.get().coerceAtLeast(0).toLong()
+    fun countDown() { left.decrementAndGet() }
+    fun await() { while (left.get() > 0) java.lang.Thread.sleep(2) }
+    fun await(n: Long, unit: TimeUnit): Boolean {
+        val end = java.lang.System.nanoTime() + unit.toMillis(n) * 1_000_000
+        while (left.get() > 0) { if (java.lang.System.nanoTime() > end) return false; java.lang.Thread.sleep(2) }
+        return true
+    }
 }

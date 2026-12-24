@@ -121,6 +121,7 @@ open class InetAddress(val address: ByteArray) {
     companion object {
         fun getLoopbackAddress(): InetAddress = Inet4Address(byteArrayOf(127, 0, 0, 1))
         fun getByAddress(b: ByteArray): InetAddress = if (b.size == 4) Inet4Address(b) else Inet6Address(b)
+        fun getByAddress(name: String?, b: ByteArray): InetAddress = getByAddress(b)
         fun getByName(host: String): InetAddress = getAllByName(host).first()
         fun getAllByName(host: String): Array<InetAddress> = com.xlollx.songport.ios.Sockets.look(host).map { getByAddress(it) }.toTypedArray()
     }

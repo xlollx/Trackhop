@@ -81,6 +81,7 @@ internal object ServerCommunity {
         version = web.version,
         product = "${web.productName} ${web.version}",
         build = when {
+            Auth.appRedirect != null -> "ios"
             ServerPlugins.storeRules -> "msstore"
             web.edition == Html.Edition.DESKTOP -> desktopBuild(System.getenv())
             else -> "docker"

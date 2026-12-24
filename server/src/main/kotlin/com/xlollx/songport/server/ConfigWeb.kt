@@ -162,7 +162,7 @@ private fun Web.sharedStay(): String = ConfigBackup.sharedLeft(env.store.data).t
 private fun encryptedCard(): String =
     """<form method="post" action="/tools/config" class="card"><input type="hidden" name="action" value="encrypted">
 <p><b>Include sign-ins and schedules (encrypted)</b></p>
-<p class="muted">The same file, plus the sign-ins, client secrets and pasted web cookies, locked with a password of yours (at least ${EncryptedBackup.MIN_PASSWORD} characters). Keep the password safe: if you lose it, the file can never be opened, and nobody can recover it, not even Trackhop. Anyone with the file and the password can use your accounts. A service may still ask you to sign in again after a restore.</p>
+<p class="muted">The same file, plus the ${if (ServerPlugins.storeRules) "sign-ins and client secrets" else "sign-ins, client secrets and pasted web cookies"}, locked with a password of yours (at least ${EncryptedBackup.MIN_PASSWORD} characters). Keep the password safe: if you lose it, the file can never be opened, and nobody can recover it, not even Trackhop. Anyone with the file and the password can use your accounts. A service may still ask you to sign in again after a restore.</p>
 <p><input type="password" name="password" minlength="${EncryptedBackup.MIN_PASSWORD}" autocomplete="new-password" placeholder="Password" required> <input type="password" name="password2" minlength="${EncryptedBackup.MIN_PASSWORD}" autocomplete="new-password" placeholder="Password again" required></p>
 <label class="check"><input type="checkbox" name="history"> Also the run history</label><p><button>Save the encrypted set-up to a file</button></p></form>
 """

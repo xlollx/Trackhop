@@ -34,19 +34,21 @@ val locked = tasks.register<SharedFiles>("serrature") { from.from(fileTree("../$
 val testPrelude = preludeFor("preludioProve", provider { file("../$tests").walkTopDown().filter { it.isDirectory && !file("../$main").resolve(it.relativeTo(file("../$tests"))).isDirectory }.map { it.relativeTo(file("../$tests")).invariantSeparatorsPath.replace('/', '.') }.toList() })
 /** Every test of the engine, but the files that say why not in elenchi/prove-fuori.txt. */
 val left = listed("prove-fuori")
+/** A test's name in words may have a comma on the JVM, not here. */
+val commas = Regex("fun `[^`]*,[^`]*`")
 /** Tests with a time limit, which Kotlin/Native's `@Test` does not take: the same files without the limit (and without the tests that must end in an exception). */
-val timed = file("../$tests").walkTopDown().filter { it.extension == "kt" && "@Test(" in it.readText() }.map { it.relativeTo(file("../$tests")).invariantSeparatorsPath }.toList() - left.toSet()
+val timed = file("../$tests").walkTopDown().filter { f -> f.extension == "kt" && f.readText().let { "@Test(" in it || commas.containsMatchIn(it) } }.map { it.relativeTo(file("../$tests")).invariantSeparatorsPath }.toList() - left.toSet()
 val timedTests = tasks.register<Copy>("proveConTempo") {
     from("../$tests") { if (timed.isEmpty()) exclude("**") else include(timed) }
     into(layout.buildDirectory.dir("proveConTempo"))
-    filter { it.replace(Regex("@Test\\(timeout = [0-9_]+\\)"), "@Test").replace(Regex("@Test\\(expected = [^)]*\\)"), "@kotlin.test.Ignore @Test") }
+    filter { it.replace(Regex("@Test\\(timeout = [0-9_]+\\)"), "@Test").replace(Regex("@Test\\(expected = [^)]*\\)"), "@kotlin.test.Ignore @Test").replace(commas) { m -> m.value.replace(",", "") } }
 }
 
 val libraries = listOf("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1", "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
 
 kotlin {
     // `kotlin.concurrent.thread` is the JVM's: the layer has it with its own name (src/strato/java/Threads.kt).
-    compilerOptions { freeCompilerArgs.add("-Xallow-kotlin-package") }
+    compilerOptions { freeCompilerArgs.add("-Xallow-kotlin-package"); optIn.add("kotlin.experimental.ExperimentalNativeApi") }
     iosArm64()
     iosSimulatorArm64 {
         // Only to measure, never part of the app. "tutto": the whole engine as it is, which fails, and its
@@ -65,7 +67,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies { libraries.forEach { implementation(it) } }
-        commonTest.dependencies { implementation(kotlin("test")) }
+        commonTest.dependencies { implementation(kotlin("test")); implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2") }
         // Time zones: the JVM has them, Kotlin/Native does not.
         commonMain.dependencies { implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1") }
         // Given to each target and not to commonMain: the layer calls the system, and common code cannot.

@@ -152,6 +152,7 @@ class LocalDateTime(private val date: LocalDate, private val time: LocalTime) : 
     fun isAfter(o: LocalDateTime) = this > o
     fun isBefore(o: LocalDateTime) = this < o
     fun plusDays(n: Long) = LocalDateTime(date.plusDays(n), time)
+    fun withHour(h: Int) = LocalDateTime(date, LocalTime.of(h, time.minute, time.second))
     fun minusDays(n: Long) = LocalDateTime(date.minusDays(n), time)
     private fun later(seconds: Long): LocalDateTime { val s = time.toSecondOfDay() + seconds; return LocalDateTime(date.plusDays(s.floorDiv(86_400L)), LocalTime.ofSecondOfDay(s.mod(86_400L))) }
     fun plusSeconds(n: Long) = later(n)

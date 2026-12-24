@@ -10,7 +10,9 @@ class UUID private constructor(private val u: kotlin.uuid.Uuid) {
     override fun toString(): String = u.toString()
     override fun equals(other: Any?): Boolean = other is UUID && other.u == u
     override fun hashCode(): Int = u.hashCode()
-    companion object { fun randomUUID(): UUID = UUID(kotlin.uuid.Uuid.random()) }
+    companion object {
+        fun nameUUIDFromBytes(b: ByteArray): UUID = UUID(kotlin.uuid.Uuid.fromByteArray(java.security.MessageDigest.getInstance("MD5").digest(b).also { it[6] = ((it[6].toInt() and 0x0f) or 0x30).toByte(); it[8] = ((it[8].toInt() and 0x3f) or 0x80).toByte() }))
+ fun randomUUID(): UUID = UUID(kotlin.uuid.Uuid.random()) }
 }
 
 object Base64 {
@@ -43,6 +45,7 @@ class Random(seed: Long = java.lang.System.nanoTime()) {
     fun nextLong(): Long = (next(32).toLong() shl 32) + next(32)
     fun nextDouble(): Double = ((next(26).toLong() shl 27) + next(27)) * (1.0 / (1L shl 53))
     fun nextBoolean(): Boolean = next(1) != 0
+    fun nextBytes(b: ByteArray) { var i = 0; while (i < b.size) { var r = nextInt(); repeat(4) { if (i < b.size) { b[i++] = r.toByte(); r = r shr 8 } } } }
 }
 
 class Locale(val language: String, val country: String = "") {
@@ -59,7 +62,7 @@ class Locale(val language: String, val country: String = "") {
     companion object {
         val ROOT = Locale("")
         val ENGLISH = Locale("en")
-        val US = Locale("en", "US")
+        val US = Locale("en", "US"); val ITALY = Locale("it", "IT"); val JAPAN = Locale("ja", "JP"); val JAPANESE = Locale("ja")
         fun getDefault(): Locale = com.xlollx.songport.ios.phoneLocale()
         fun forLanguageTag(tag: String): Locale = Locale(tag.substringBefore('-'), tag.substringAfter('-', ""))
         fun getAvailableLocales(): Array<Locale> = com.xlollx.songport.ios.languages().map { forLanguageTag(it) }.toTypedArray()
@@ -186,6 +189,7 @@ object Collections {
         override fun iterator(): MutableIterator<T> = m.keys.iterator()
     }
     private inline fun <R> alone(block: () -> R): R { Monitor.enter(); try { return block() } finally { Monitor.exit() } }
+    fun <T : Any> synchronizedSet(s: MutableSet<T>): MutableSet<T> = java.util.concurrent.ConcurrentHashMap.newKeySet<T>().also { it.addAll(s) }
     fun <T> synchronizedList(l: MutableList<T>): MutableList<T> = object : AbstractMutableList<T>() {
         override val size: Int get() = alone { l.size }
         override fun get(index: Int): T = alone { l[index] }

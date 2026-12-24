@@ -22,6 +22,7 @@ class AtomicInteger(v: Int = 0) {
     fun decrementAndGet(): Int = a.addAndFetch(-1)
     fun getAndIncrement(): Int = a.fetchAndAdd(1)
     fun getAndSet(v: Int): Int = a.exchange(v)
+    fun accumulateAndGet(v: Int, join: (Int, Int) -> Int): Int { while (true) { val now = a.load(); val next = join(now, v); if (a.compareAndSet(now, next)) return next } }
     fun compareAndSet(from: Int, to: Int): Boolean = a.compareAndSet(from, to)
 }
 class AtomicLong(v: Long = 0) {

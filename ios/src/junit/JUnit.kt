@@ -19,6 +19,10 @@ object Assert {
     fun assertNull(message: String?, actual: Any?) = kotlin.test.assertNull(actual, message)
     fun assertNotNull(actual: Any?) { kotlin.test.assertNotNull(actual) }
     fun assertNotNull(message: String?, actual: Any?) { kotlin.test.assertNotNull(actual, message) }
+    fun assertEquals(expected: Float, actual: Float, delta: Float) = kotlin.test.assertEquals(expected, actual, delta)
+    fun assertEquals(message: String?, expected: Float, actual: Float, delta: Float) = kotlin.test.assertEquals(expected, actual, delta, message)
+    fun assertNotEquals(unexpected: Double, actual: Double, delta: Double) = kotlin.test.assertTrue(kotlin.math.abs(unexpected - actual) > delta, "$actual")
+    fun assertSame(message: String?, expected: Any?, actual: Any?) = kotlin.test.assertSame(expected, actual, message)
     fun assertSame(expected: Any?, actual: Any?) = kotlin.test.assertSame(expected, actual)
     fun assertNotSame(unexpected: Any?, actual: Any?) = kotlin.test.assertNotSame(unexpected, actual)
     fun assertNotEquals(message: String?, unexpected: Any?, actual: Any?) = kotlin.test.assertNotEquals(unexpected, actual, message)

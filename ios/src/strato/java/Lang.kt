@@ -18,6 +18,7 @@ object System {
     fun getenv(): Map<String, String> = emptyMap()
     fun getenv(name: String): String? = null
     fun setProperty(name: String, value: String): String? = properties.put(name, value)
+    fun clearProperty(name: String): String? = properties.remove(name)
     fun arraycopy(from: Any, at: Int, to: Any, toAt: Int, length: Int): Unit = when (from) {
         is ByteArray -> { from.copyInto(to as ByteArray, toAt, at, at + length); Unit }
         is CharArray -> { from.copyInto(to as CharArray, toAt, at, at + length); Unit }
@@ -62,6 +63,8 @@ class Runtime private constructor() {
     fun removeShutdownHook(t: Thread): Boolean = hooks.remove(t)
     fun atRest() = hooks.toList().forEach { runCatching { it.run() } }
     fun halt(code: Int): Nothing = kotlin.system.exitProcess(code)
+    /** What an app may use before iOS ends it is not told; the engine only sizes its uploads by it. */
+    fun maxMemory(): Long = 512L shl 20
     fun availableProcessors(): Int = @OptIn(kotlin.experimental.ExperimentalNativeApi::class) Platform.getAvailableProcessors()
     companion object { private val one = Runtime(); fun getRuntime(): Runtime = one }
 }

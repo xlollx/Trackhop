@@ -175,7 +175,7 @@ ${backTo(path)?.let { """<a class="back" href="${h(it)}">‹ Back</a>""" } ?: ""
 <h1>${heading ?: h(title)}</h1>
 $body
 </main>
-<footer>${supportMenu()}<br>
+<footer>${supportMenu().let { if (it.isEmpty()) "" else "$it<br>" }}
 ${h(if (Auth.appRedirect == null) edition.product else "Trackhop")} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">Guide</a> · <a href="$GUIDES">Search the guides</a> · <a href="https://github.com/xlollx/Trackhop" title="Free software under the AGPL-3.0: this is its source code">Source code</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP && Auth.appRedirect == null) " · " + postButton("/quit", "Quit Trackhop", "link", confirm = "Stop Trackhop? Scheduled syncs run only while it is running.") else ""}</footer>
 ${linkWatch(refreshSeconds)}
 </body></html>"""
@@ -200,9 +200,9 @@ setTimeout(watch,30000)})()</script>"""
 
     /**
      * "Support Trackhop" at the top and in the footer: Ko-fi or GitHub Sponsors in a small menu
-     * (no script). Optional and unlocks nothing.
+     * (no script). Optional and unlocks nothing. Not in an iPhone app of the App Store, which wants gifts paid through Apple.
      */
-    private fun supportMenu() = """<details class="support"><summary>☕ Support</summary><div class="pop">""" +
+    private fun supportMenu() = if (Auth.appRedirect != null && ServerPlugins.storeRules) "" else """<details class="support"><summary>☕ Support</summary><div class="pop">""" +
         """<p>Optional: nothing is unlocked, everything stays free. Thank you!</p>""" +
         """<a href="https://ko-fi.com/xlollx" target="_blank" rel="noopener"><span class="i">☕</span><span><b>Ko-fi</b><small>One-off · card or PayPal · no account needed</small></span></a>""" +
         """<a href="https://github.com/sponsors/xlollx" target="_blank" rel="noopener"><span class="i">♥</span><span><b>GitHub Sponsors</b><small>Monthly or one-off · with a GitHub account</small></span></a>""" +

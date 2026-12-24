@@ -146,6 +146,7 @@ class HttpServer private constructor(private val wanted: Int) {
     }
 
     fun createContext(path: String, h: HttpHandler) { doors += path to h }
+    fun removeContext(path: String) { doors.removeAll { it.first == path } }
 
     @OptIn(kotlin.native.concurrent.ObsoleteWorkersApi::class)
     fun start() {
