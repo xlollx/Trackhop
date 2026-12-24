@@ -16,3 +16,19 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  # What the workflows install from PyPI, by hash.
+  - package-ecosystem: pip
+    directory: /scripts/requirements
+    schedule:
+      interval: weekly
+    groups:
+      python:
+        patterns: ["*"]
+  # The two images the Docker one is made from, by digest.
+  - package-ecosystem: docker
+    directory: /server
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

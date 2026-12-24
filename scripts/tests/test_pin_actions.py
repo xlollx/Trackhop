@@ -15,6 +15,17 @@ class PinActionsTest(unittest.TestCase):
         loose = [f"{f.name}:{n} {action}@{ref}" for f in files for n, action, ref in pin_actions.loose(f.read_text(encoding="utf-8"))]
         self.assertEqual([], loose, "run python3 scripts/pin_actions.py")
 
+    def test_what_is_installed_or_built_upon_is_known_by_its_hash(self):
+        for f in pin_actions.files():
+            for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                if "pip install" in line and not line.strip().startswith("#"):
+                    self.assertIn("--require-hashes", line, f"{f.name}:{n}")
+                self.assertNotRegex(line, r"https://\S*/(LATEST|latest)/", f"{f.name}:{n}: a tool of any version")
+        images = [l for l in (ROOT / "server/Dockerfile").read_text(encoding="utf-8").splitlines() if l.startswith("FROM ")]
+        self.assertEqual(2, len(images))
+        for line in images:
+            self.assertRegex(line, r"@sha256:[0-9a-f]{64}( AS \w+)?$")
+
     def test_tags_and_branches_are_found_ours_and_commits_are_not(self):
         text = "\n".join([
             "      - uses: actions/checkout@v7",

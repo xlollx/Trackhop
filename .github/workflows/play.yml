@@ -67,7 +67,7 @@ jobs:
           KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           CODE: ${{ steps.files.outputs.code }}
         run: |
-          pip install -q google-auth requests || exit 0
+          pip install -q --require-hashes -r scripts/requirements/google-play.txt || exit 0
           python3 - <<'PY' || true
           import json, os
           from google.oauth2 import service_account

@@ -24,10 +24,16 @@ jobs:
       KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
       PACKAGE: com.xlollx.songport
     steps:
+      # Only the list of what to install, beside the work.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: repo
+          sparse-checkout: scripts/requirements
+          persist-credentials: false
       - name: Read the reviews
         run: |
           [ -n "$KEY" ] || { echo "::notice::No service account: skipped."; exit 0; }
-          pip install -q google-auth requests
+          pip install -q --require-hashes -r repo/scripts/requirements/google-play.txt
           mkdir -p out
           python3 - <<'PY'
           import json, os, datetime, requests
