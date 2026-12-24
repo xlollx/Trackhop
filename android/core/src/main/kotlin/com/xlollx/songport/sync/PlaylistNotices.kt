@@ -217,7 +217,7 @@ object PlaylistNotices {
 
     // ------------------------------------------------------------------ joining
 
-    private fun mark(list: Char, id: String) = list + Integer.toHexString(id.hashCode())
+    internal fun mark(list: Char, id: String) = list + Integer.toHexString(id.hashCode())
     private fun key(p: Pair) = p.was.id + "\n" + p.now.id
     /** Never more songs to tell than there are. */
     private fun least(e: Entry): Counts = e.counts.let { n ->

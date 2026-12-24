@@ -8,6 +8,8 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * The weekly look at the person's own playlists, on or off with [on]: which songs the service no longer
@@ -29,7 +31,30 @@ object PlaylistCheck {
     internal var pauseMs = 1_500L
 
     fun on(env: Env): Boolean = env.store.data.settings.unplayableCheck
-    fun set(env: Env, on: Boolean) = env.store.updateSettings { it.copy(unplayableCheck = on) }
+    fun set(env: Env, on: Boolean) {
+        env.store.updateSettings { it.copy(unplayableCheck = on) }
+        // Turned on once, the offer has nothing more to ask, off again too.
+        if (on) state(env)["offer"] = "answered"
+    }
+
+    /** The name is the one of before 2.6, when only the server kept its last look, and only for songs that no longer play. */
+    private fun state(env: Env) = env.keyValues("unplayable_weekly")
+
+    /** Whether to offer it: a sync went well, a service here can tell, and the person has not answered yet. */
+    fun offered(env: Env): Boolean =
+        !on(env) && state(env)["offer"] == null && env.store.data.reports.any { it.ok && !it.partial } && services(env).isNotEmpty()
+
+    /** "No, thanks", for good: the switch is still where it is. */
+    fun decline(env: Env) { state(env)["offer"] = "answered" }
+
+    /** The last look: when, and what it left to say. */
+    data class Last(val at: Long, val gone: Int, val swapped: Int, val playlists: Int, val services: Int, val failed: Int, val later: Int)
+
+    fun last(env: Env): Last? {
+        val kv = state(env)
+        fun n(key: String) = kv[key]?.toIntOrNull() ?: 0
+        return Last(kv["at"]?.toLongOrNull() ?: return null, n("count"), n("swapped"), n("playlists"), n("services"), n("failed"), n("later"))
+    }
 
     /** The services that can tell: connected, and saying which songs they no longer play. */
     fun services(env: Env): List<MusicProvider> = Providers.connectors().filter { it.detectsUnplayable && it.isConnected(env) }
@@ -58,6 +83,13 @@ object PlaylistCheck {
 
     /** [all]: asked for by the person now, so also the playlists read lately. */
     suspend fun run(env: Env, services: List<MusicProvider> = services(env), all: Boolean = false, now: Long = System.currentTimeMillis(), onProgress: (MusicProvider, String) -> Unit = { _, _ -> }): Result {
+        // One look at a time for each person: the second finds everything read just now.
+        return locks.computeIfAbsent(env.dataDir.path) { Mutex() }.withLock { looked(env, services, all, now, onProgress) }
+    }
+
+    private val locks = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
+
+    private suspend fun looked(env: Env, services: List<MusicProvider>, all: Boolean, now: Long, onProgress: (MusicProvider, String) -> Unit): Result {
         val looked = services.map { p -> look(env, p, all, now) { onProgress(p, it) } }
         // What the history found in these readings is on its writer's thread.
         PlaylistHistory.settle()
@@ -68,6 +100,10 @@ object PlaylistCheck {
             val swapped = mine.filter { it.kind == PlaylistNotices.Kind.SWAPPED }
             l.copy(gone = gone.sumOf { it.counts.went }, swapped = swapped.sumOf { e -> e.counts.pairs }, playlists = (gone + swapped).distinctBy { it.playlistId }.size)
         })
+        if (!result.nothingRead) state(env).let { kv ->
+            mapOf("at" to now, "count" to result.gone, "swapped" to result.swapped, "playlists" to result.playlists, "services" to looked.size, "failed" to result.failed.size, "later" to result.later)
+                .forEach { (k, v) -> kv[k] = v.toString() }
+        }
         env.log("unplayable", "weekly check: ${result.gone} unplayable, ${result.swapped} swapped in ${looked.size} services, ${looked.sumOf { it.read }} playlists read, ${result.later} left for the next" +
             if (result.failed.isEmpty()) "" else "; ${result.failed.size} not read")
         return result

@@ -1060,17 +1060,8 @@
     <string name="unplayable_reason_private">Prywatny film</string>
     <string name="unplayable_reason_deleted">Usunięty</string>
     <string name="unplayable_reason_unknown">Nieodtwarzalny</string>
-    <string name="settings_unplayable">Cotygodniowe sprawdzanie nieodtwarzalnych utworów</string>
-    <string name="settings_unplayable_desc">Raz w tygodniu Trackhop przegląda twoje playlisty i daje znać, gdy jakiegoś utworu nie da się już odtworzyć. Sam niczego nie zmienia.</string>
-    <string name="notif_unplayable_title">Nieodtwarzalne utwory</string>
     <string name="notif_signin_again_title">%1$s: zaloguj się ponownie, aby synchronizacje działały dalej</string>
     <string name="notif_signin_again_text">Sesja wygasła. Dotknij, aby otworzyć Konta.</string>
-    <plurals name="notif_unplayable_text">
-        <item quantity="one">%1$d utwór z twoich playlist nie daje się już odtworzyć. Dotknij, aby go zastąpić.</item>
-        <item quantity="few">%1$d utwory z twoich playlist nie dają się już odtworzyć. Dotknij, aby je zastąpić.</item>
-        <item quantity="many">%1$d utworów z twoich playlist nie daje się już odtworzyć. Dotknij, aby je zastąpić.</item>
-        <item quantity="other">%1$d utworów z twoich playlist nie daje się już odtworzyć. Dotknij, aby je zastąpić.</item>
-    </plurals>
     <string name="notif_wanted_title">Nowych utworów brakuje na twoim serwerze</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">Brakuje %1$d nowego utworu na %2$s. Dotknij, aby go zobaczyć.</item>
@@ -1314,7 +1305,6 @@
         <item quantity="other">Nie udało się zmienić %1$d playlisty</item>
     </plurals>
     <string name="settings_music_links_summary">Otwieraj linki muzyczne w Trackhop, by dodać utwór do playlisty.</string>
-    <string name="settings_unplayable_summary">Informuje o utworach, które przestały grać. Niczego nie zmienia.</string>
     <string name="settings_notifications_system">Systemowe ustawienia powiadomień</string>
     <string name="settings_notifications_system_desc">Dźwięk, wibracje i to, które powiadomienia pokazuje Android.</string>
     <string name="settings_security_summary">Szyfrowane, odwoływalne logowania na tym telefonie; brak serwera Trackhop.</string>
@@ -5569,5 +5559,44 @@
         <item quantity="few">Nie ma już %1$d utworów</item>
         <item quantity="many">Nie ma już %1$d utworów</item>
         <item quantity="other">Nie ma już %1$d utworów</item>
+    </plurals>
+    <!-- Songs gone or swapped (sync/SongSwaps, PlaylistCheck) -->
+    <string name="notices_switch">Powiadom mnie, gdy utwór zniknie lub zostanie podmieniony</string>
+    <string name="notices_switch_desc">Raz w tygodniu Trackhop przegląda twoje playlisty. Jedno powiadomienie o wszystkich i nic nie zmienia się samo.</string>
+    <string name="notices_watch_switch">Powiadamiaj mnie o playlistach, które obserwuję</string>
+    <string name="notices_check_now">Sprawdź teraz</string>
+    <string name="notices_checking">Sprawdzanie: %1$s</string>
+    <string name="notices_last">Ostatnie sprawdzenie: %1$s</string>
+    <string name="notices_offer_title">Powiadomić cię, gdy utwór zniknie?</string>
+    <string name="notices_offer_body">Czasem serwis usuwa utwór z twoich playlist albo wstawia w jego miejsce inną wersję i nic nie mówi. Trackhop może sprawdzać to raz w tygodniu i dać ci znać.</string>
+    <string name="notices_offer_yes">Tak, powiadom mnie</string>
+    <string name="notices_offer_no">Nie, dziękuję</string>
+    <string name="notices_offer_on">Gotowe. Pierwsze sprawdzenie zaczyna się teraz. Wyniki znajdziesz tutaj: %1$s.</string>
+    <string name="idea_gone_title">Wiedzieć, kiedy utwór znika</string>
+    <string name="idea_gone_desc">Raz w tygodniu Trackhop przegląda twoje playlisty w %1$s i mówi, które utwory zniknęły lub zostały podmienione.</string>
+    <string name="notices_yours">Twoja</string>
+    <string name="notices_today">Teraz</string>
+    <string name="notices_put_back">Przywróć moją</string>
+    <string name="notices_fine">Tak jest dobrze</string>
+    <string name="notices_unsure">Może to twoja zmiana: %1$s tego nie podaje.</string>
+    <string name="notices_back_done">„%1$s” jest znów na swoim miejscu.</string>
+    <string name="notices_back_end">„%1$s” jest znów na playliście, na końcu.</string>
+    <string name="notices_back_added">„%1$s” jest znów na playliście. Druga wersja zostaje: jest tam więcej niż raz, a usunięcie jednej usunęłoby wszystkie.</string>
+    <string name="notices_back_nothing">Wszystko już było w porządku: nic nie zmieniono.</string>
+    <string name="notices_back_not_there">%1$s nie ma już twojej wersji. Nic nie zmieniono.</string>
+    <string name="notices_replace">Zastąp</string>
+    <string name="notices_explicit">explicit</string>
+    <string name="notices_clean">ocenzurowana</string>
+    <plurals name="notices_later">
+        <item quantity="one">%1$d playlista czeka na następne sprawdzenie: duża biblioteka jest przeglądana po kolei.</item>
+        <item quantity="few">%1$d playlisty czekają na następne sprawdzenie: duża biblioteka jest przeglądana po kolei.</item>
+        <item quantity="many">%1$d playlist czeka na następne sprawdzenie: duża biblioteka jest przeglądana po kolei.</item>
+        <item quantity="other">%1$d playlisty czeka na następne sprawdzenie: duża biblioteka jest przeglądana po kolei.</item>
+    </plurals>
+    <plurals name="notices_not_read">
+        <item quantity="one">Nie udało się odczytać %1$d playlisty.</item>
+        <item quantity="few">Nie udało się odczytać %1$d playlist.</item>
+        <item quantity="many">Nie udało się odczytać %1$d playlist.</item>
+        <item quantity="other">Nie udało się odczytać %1$d playlisty.</item>
     </plurals>
 </resources>

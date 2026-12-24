@@ -1044,15 +1044,8 @@
     <string name="unplayable_reason_private">Private video</string>
     <string name="unplayable_reason_deleted">Deleted</string>
     <string name="unplayable_reason_unknown">Unplayable</string>
-    <string name="settings_unplayable">Weekly check for unplayable tracks</string>
-    <string name="settings_unplayable_desc">Once a week Trackhop looks through your playlists and tells you when a track can no longer be played. Nothing is changed by itself.</string>
-    <string name="notif_unplayable_title">Unplayable tracks</string>
     <string name="notif_signin_again_title">%1$s: sign in again to keep your syncs running</string>
     <string name="notif_signin_again_text">The session has expired. Tap to open Accounts.</string>
-    <plurals name="notif_unplayable_text">
-        <item quantity="one">%1$d track in your playlists can no longer be played. Tap to replace it.</item>
-        <item quantity="other">%1$d tracks in your playlists can no longer be played. Tap to replace them.</item>
-    </plurals>
     <string name="notif_wanted_title">New songs missing on your server</string>
     <plurals name="notif_wanted_text">
         <item quantity="one">%1$d new song missing on %2$s. Tap to see it.</item>
@@ -1258,7 +1251,6 @@
         <item quantity="other">%1$d playlists could not be changed</item>
     </plurals>
     <string name="settings_music_links_summary">Open music links in Trackhop to add the track to a playlist.</string>
-    <string name="settings_unplayable_summary">Tells you about tracks that stop playing. Changes nothing.</string>
     <string name="settings_notifications_system">System notification settings</string>
     <string name="settings_notifications_system_desc">Sound, vibration and which notifications Android shows.</string>
     <string name="settings_security_summary">Encrypted, revocable sign-ins on this phone; no Trackhop server.</string>
@@ -5251,5 +5243,40 @@
     <plurals name="notices_gone">
         <item quantity="one">%1$d song is no longer there</item>
         <item quantity="other">%1$d songs are no longer there</item>
+    </plurals>
+    <!-- Songs gone or swapped (sync/SongSwaps, PlaylistCheck) -->
+    <string name="notices_switch">Tell me when a song disappears or is swapped</string>
+    <string name="notices_switch_desc">Once a week Trackhop looks through your playlists. One notice for all of them, and nothing is changed by itself.</string>
+    <string name="notices_watch_switch">Tell me about the playlists I keep an eye on</string>
+    <string name="notices_check_now">Check now</string>
+    <string name="notices_checking">Looking at %1$s</string>
+    <string name="notices_last">Last check: %1$s</string>
+    <string name="notices_offer_title">Shall I tell you when a song disappears?</string>
+    <string name="notices_offer_body">Now and then a service takes a song out of your playlists, or puts another version in its place, and says nothing. Trackhop can look once a week and tell you.</string>
+    <string name="notices_offer_yes">Yes, tell me</string>
+    <string name="notices_offer_no">No, thanks</string>
+    <string name="notices_offer_on">Done. The first check starts now. What it finds is in %1$s.</string>
+    <string name="idea_gone_title">Know when a song disappears</string>
+    <string name="idea_gone_desc">Once a week Trackhop looks through your playlists on %1$s and tells you which songs are gone or were swapped.</string>
+    <string name="notices_yours">Yours</string>
+    <string name="notices_today">Now</string>
+    <string name="notices_put_back">Put mine back</string>
+    <string name="notices_fine">It\'s fine like this</string>
+    <string name="notices_unsure">Maybe you changed it yourself: %1$s does not say.</string>
+    <string name="notices_back_done">“%1$s” is back in its place.</string>
+    <string name="notices_back_end">“%1$s” is back, at the end of the playlist.</string>
+    <string name="notices_back_added">“%1$s” is back. The other one stays: it is in the playlist more than once, and removing one would remove them all.</string>
+    <string name="notices_back_nothing">It was already in order: nothing was changed.</string>
+    <string name="notices_back_not_there">%1$s no longer has your version. Nothing was changed.</string>
+    <string name="notices_replace">Replace</string>
+    <string name="notices_explicit">explicit</string>
+    <string name="notices_clean">clean</string>
+    <plurals name="notices_later">
+        <item quantity="one">%1$d playlist waits for the next check: a big library is looked at in turns.</item>
+        <item quantity="other">%1$d playlists wait for the next check: a big library is looked at in turns.</item>
+    </plurals>
+    <plurals name="notices_not_read">
+        <item quantity="one">%1$d playlist could not be read.</item>
+        <item quantity="other">%1$d playlists could not be read.</item>
     </plurals>
 </resources>

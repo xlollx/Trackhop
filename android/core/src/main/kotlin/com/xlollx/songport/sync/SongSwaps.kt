@@ -147,9 +147,20 @@ object SongSwaps {
     fun accepted(env: Env, provider: String, playlistId: String, pair: PlaylistNotices.Pair): Boolean = answers(env)[answer(provider, playlistId, pair)] == "1"
 
     /** The same for a song that no longer plays: it stays where it is and is not told again. */
-    fun acceptGone(env: Env, provider: String, playlistId: String, song: Track) {
-        answers(env)[gone(provider, playlistId, song.id)] = "1"
-        PlaylistNotices.drop(env, PlaylistNotices.Kind.GONE, provider, playlistId, song.id)
+    fun acceptGone(env: Env, provider: String, playlistId: String, songId: String) {
+        answers(env)[gone(provider, playlistId, songId)] = "1"
+        PlaylistNotices.drop(env, PlaylistNotices.Kind.GONE, provider, playlistId, songId)
+    }
+
+    /** The whole of [e] taken off the list: fine as it is, each song of it, or the next look would bring it back. */
+    fun acceptAll(env: Env, e: PlaylistNotices.Entry) {
+        val answers = answers(env)
+        e.pairs.forEach { answers[answer(e.provider, e.playlistId, it)] = "1" }
+        if (e.kind == PlaylistNotices.Kind.GONE) {
+            e.went.forEach { answers[gone(e.provider, e.playlistId, it.id)] = "1" }
+            e.rest.forEach { answers["${e.provider}|${e.playlistId}#$it"] = "1" }
+        }
+        PlaylistNotices.remove(env, e.id)
     }
 
     private fun answers(env: Env) = env.keyValues("song_answers")
@@ -242,7 +253,7 @@ object SongSwaps {
         if (whole) known(env, PlaylistNotices.Kind.GONE, provider, playlistId)?.went?.filter { it.id !in ids }
             ?.forEach { PlaylistNotices.drop(env, PlaylistNotices.Kind.GONE, provider, playlistId, it.id) }
         val answers = answers(env)
-        val news = songs.distinctBy { it.id }.filter { answers[gone(provider, playlistId, it.id)] != "1" }
+        val news = songs.distinctBy { it.id }.filter { answers[gone(provider, playlistId, it.id)] != "1" && answers["$provider|$playlistId#${PlaylistNotices.mark('w', it.id)}"] != "1" }
         if (news.isNotEmpty()) PlaylistNotices.put(env, PlaylistNotices.Kind.GONE, provider, playlistId, name, went = news, now = now)
     }
 
