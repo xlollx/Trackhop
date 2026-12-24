@@ -203,6 +203,30 @@ class AmazonSkillContractTest {
         assertEquals(AmazonRoute.GQL, AmazonSession.api(app))
     }
 
+    /** Amazon made the playlist and its answer was lost: the one it made is taken, and neither API is asked for a second one. */
+    @Test fun aPlaylistWhoseAnswerIsLostIsNotMadeTwice() {
+        playerSeenOnSkill()
+        AmazonSession.saveGqlHost(app, "gql.music.amazon.com")
+        playerPage()
+        BridgeMock.lost = { it.url.encodedPath.endsWith("/createPlaylist") }
+        val before = resource("library-playlists.json").replace(test, "00000000-0000-0000-0000-000000000000").replace("Test", "Old")
+        BridgeMock.answer(before)
+        BridgeMock.answer("{}")
+        BridgeMock.answer(resource("library-playlists.json"))
+        val named = Bundle().apply { putString("name", "Test") }
+        val made = BridgeCore.call(app, "amazon.create", null, named)
+        assertNull(made.getString("error"))
+        assertEquals(test, parseJson(made.getString("json")!!)["id"].str)
+        // Not made after all: said, and left to the next run.
+        BridgeMock.answer(before)
+        BridgeMock.answer("{}")
+        BridgeMock.answer(before)
+        val error = BridgeCore.call(app, "amazon.create", null, named).getString("error")
+        assertTrue(error, "unreachable" in error.orEmpty())
+        val once = listOf("/api/showLibraryPlaylists", "/api/createPlaylist", "/api/showLibraryPlaylists")
+        assertEquals(once + once, BridgeMock.calls.map { it.requestUrl!!.encodedPath })
+    }
+
     @Test fun aSkillFailureOfAPlayerNeverSeenOnGraphQlIsSaidAsItIs() {
         playerSeenOnSkill()
         BridgeMock.answer("<html>Internal Server Error</html>", 500)
