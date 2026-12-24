@@ -1440,7 +1440,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | Call | What it does |
 |---|---|
 | `GET /api/v1/updates` | Whether a new version is out and whether [one click](#update-with-one-click) can install it (the admin's): `version`, `docker` (this server runs in Docker), `check` (the twice-a-day check is on), `checkedAt`, `latest` and `url` (null when there is none), `updatedBy`, and `updater`: `url`, `tokenSet` (the token is never given back), `ready` (one click can update) and `askedAt`. |
-| `PUT /api/v1/updates/updater` | Set the updater you run beside Trackhop (Docker only): body `{"url": "http://trackhop-updater:8080", "token": "…"}`; a token left out keeps the one saved. Answers as `GET /api/v1/updates`. |
+| `PUT /api/v1/updates/updater` | Set the updater you run beside Trackhop (Docker only): body `{"url": "http://trackhop-updater:8080", "token": "…"}`; a token left out keeps the one saved, for the same address only: another address wants the token again (400). Answers as `GET /api/v1/updates`. |
 | `DELETE /api/v1/updates/updater` | Forget the updater's address and token. |
 | `POST /api/v1/updates/now` | Ask the updater to update Trackhop now (Docker only): 202 as soon as it has taken the request, and Trackhop restarts in a moment. 409: this is not Docker, no updater is set up, or it is busy; 502: it cannot be reached, refuses the token or has no update call; 504: it did not answer in time. |
 

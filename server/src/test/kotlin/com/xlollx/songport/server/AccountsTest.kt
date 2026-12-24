@@ -347,9 +347,10 @@ class AccountsTest {
         ).take(servers)
     }
 
-    private fun plexServer(): Pair<HttpServer, String> {
+    private fun plexServer(asked: MutableList<com.sun.net.httpserver.Headers>? = null): Pair<HttpServer, String> {
         val http = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
             createContext("/") { ex ->
+                asked?.add(ex.requestHeaders)
                 val bytes = """{"MediaContainer":{"machineIdentifier":"m1"}}""".toByteArray()
                 ex.responseHeaders.add("Content-Type", "application/json")
                 ex.sendResponseHeaders(200, bytes.size.toLong()); ex.responseBody.use { it.write(bytes) }
@@ -405,6 +406,25 @@ class AccountsTest {
             val r = parseJson(post("/connectors/plex/plexsignin/poll", mapOf("t" to t), "Accept", "application/json").body())
             assertEquals("done", r["state"].str)
             assertEquals("srv-token", env.tokens.get("plex")?.accessToken)
+        } finally { com.xlollx.songport.providers.PlexSignIn.api = real; pms.stop(0) }
+    }
+
+    /** A Plex behind an authenticating proxy (#135): the code's sign-in takes the extra headers too, checked before the approval. */
+    @Test fun signInWithPlexSendsTheExtraHeadersOfAServerBehindAProxy() {
+        val asked = java.util.Collections.synchronizedList(ArrayList<com.sun.net.httpserver.Headers>())
+        val (pms, pmsUrl) = plexServer(asked)
+        val real = com.xlollx.songport.providers.PlexSignIn.api
+        com.xlollx.songport.providers.PlexSignIn.api = FakePlexTv(pmsUrl, servers = 1).also { it.approved = true }
+        try {
+            val card = get("/connectors/plex").body().substringAfter("action=\"/connectors/plex/plexsignin\"").substringBefore("</form>")
+            assertTrue(card, "name=\"headers\"" in card)
+            val wrong = post("/connectors/plex/plexsignin", mapOf("headers" to "X-One: 1\nnot a header")).location()
+            assertTrue(wrong, "login_headers_invalid" in wrong)
+            val t = post("/connectors/plex/plexsignin", mapOf("headers" to "CF-Access-Client-Id: me")).location().substringAfter("t=")
+            assertFalse("never on the page", "me" in get("/connectors/plex/plexsignin?t=$t").body().substringAfter("id=\"ps\"").substringBefore("<script>").split(Regex("\\W")))
+            assertEquals("done", parseJson(post("/connectors/plex/plexsignin/poll", mapOf("t" to t), "Accept", "application/json").body())["state"].str)
+            assertTrue(asked.isNotEmpty() && asked.all { it.getFirst("CF-Access-Client-Id") == "me" })
+            assertTrue("CF-Access-Client-Id" in get("/connectors/plex").body())
         } finally { com.xlollx.songport.providers.PlexSignIn.api = real; pms.stop(0) }
     }
 

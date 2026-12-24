@@ -120,6 +120,19 @@ class KeyCheckWebTest {
         assertTrue(said, said.contains("The key saved for ${AiClient.Vendor.GROQ.label} was not kept"))
     }
 
+    /** Nor does it follow a changed address: the key would go to whoever answers there. */
+    @Test fun theAiKeyDoesNotFollowAChangedAddress() {
+        fun save(base: String, key: String = "") = post("/tools/ai", "action" to "settings", "vendor" to "CUSTOM", "base" to base, "key" to key)
+        save("https://ai.example.org/v1", "made-up-key")
+        assertEquals("/tools/ai?ok=Saved.", save("https://ai.example.org/v2"))
+        assertEquals("made-up-key", AiClient.config(env)!!.apiKey)
+        val said = save("https://other.example.org/v1")
+        assertEquals("", AiClient.config(env)!!.apiKey)
+        assertTrue(said, said.contains("The address changed, so the saved key was not kept"))
+        assertEquals("/tools/ai?ok=Saved.", save("https://third.example.org/v1", "another-made-up-key"))
+        assertEquals("another-made-up-key", AiClient.config(env)!!.apiKey)
+    }
+
     /** The same for a notification channel moved to another address. */
     @Test fun aChannelsSecretIsNotDroppedInSilence() {
         fun save(url: String, token: String, id: String = "") = post("/settings/notifications", "action" to "save", "kind" to "ntfy", "id" to id, "name" to "Phone", "enabled" to "on",

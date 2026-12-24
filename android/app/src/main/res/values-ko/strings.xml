@@ -4400,6 +4400,7 @@
     <string name="web_updater_url_bad">Trackhop이 사용할 수 없는 주소입니다. http://trackhop-updater:8080 형식으로 입력하세요.</string>
     <string name="web_updater_url_userinfo">주소에 토큰을 넣지 마세요. 별도 입력란이 있습니다.</string>
     <string name="web_updater_token_missing">업데이터를 시작할 때 사용한 토큰을 입력하세요.</string>
+    <string name="web_updater_token_again">저장된 토큰은 입력할 때의 주소로만 보내요. 새 주소와 함께 다시 입력하세요.</string>
     <string name="web_updater_token_long">토큰이 너무 깁니다.</string>
     <string name="web_updater_token_bad">토큰에는 문자, 숫자, 기호만 사용할 수 있으며 공백은 쓸 수 없습니다.</string>
     <string name="web_updater_saved">업데이터를 저장했습니다.</string>

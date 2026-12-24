@@ -63,22 +63,11 @@ object PlaylistFiles {
     }
 
     /**
-     * A picked file's bytes as text: UTF-8 (a BOM is dropped), UTF-16 with a BOM, and otherwise
-     * Windows-1252, what Windows players write in a plain .m3u (where "Beyoncé" is not valid UTF-8).
+     * A picked file's bytes as text: UTF-8 (a BOM is dropped), UTF-16 with a BOM, and otherwise the
+     * encoding of a Windows of some country ([OldEncodings]), what its players write in a plain .m3u
+     * (where "Beyoncé" is not valid UTF-8).
      */
-    fun decode(bytes: ByteArray): String {
-        fun starts(vararg b: Int) = bytes.size >= b.size && b.indices.all { bytes[it] == b[it].toByte() }
-        return when {
-            starts(0xEF, 0xBB, 0xBF) -> String(bytes, 3, bytes.size - 3, Charsets.UTF_8)
-            starts(0xFF, 0xFE) -> String(bytes, 2, bytes.size - 2, Charsets.UTF_16LE)
-            starts(0xFE, 0xFF) -> String(bytes, 2, bytes.size - 2, Charsets.UTF_16BE)
-            else -> try {
-                Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()
-            } catch (e: java.nio.charset.CharacterCodingException) {
-                String(bytes, charset("windows-1252"))
-            }
-        }
-    }
+    fun decode(bytes: ByteArray): String = reader(bytes.inputStream()).readText()
 
     /**
      * How a name with three parts, "A - B - C", reads in the formats that only carry a name (M3U,

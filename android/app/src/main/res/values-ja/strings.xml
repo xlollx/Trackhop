@@ -4401,6 +4401,7 @@
     <string name="web_updater_url_bad">Trackhop が使えるアドレスではありません。http://trackhop-updater:8080 の形式で入力してください。</string>
     <string name="web_updater_url_userinfo">トークンをアドレスに含めないでください。専用の欄があります。</string>
     <string name="web_updater_token_missing">アップデーターの起動時に指定したトークンを入力してください。</string>
+    <string name="web_updater_token_again">保存したトークンは、入力時のアドレスにだけ送られます。新しいアドレスと一緒にもう一度入力してください。</string>
     <string name="web_updater_token_long">トークンが長すぎます。</string>
     <string name="web_updater_token_bad">トークンには英数字と記号のみ使用でき、空白は使えません。</string>
     <string name="web_updater_saved">アップデーターを保存しました。</string>

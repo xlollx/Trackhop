@@ -4540,6 +4540,7 @@
     <string name="web_updater_url_bad">Das ist keine Adresse, die Trackhop verwenden kann: Schreibe sie wie http://trackhop-updater:8080.</string>
     <string name="web_updater_url_userinfo">Lass das Token aus der Adresse weg: Es hat ein eigenes Feld.</string>
     <string name="web_updater_token_missing">Schreibe das Token, mit dem der Updater gestartet wurde.</string>
+    <string name="web_updater_token_again">Das gespeicherte Token geht nur an die Adresse, für die es angegeben wurde: Gib es mit der neuen noch einmal ein.</string>
     <string name="web_updater_token_long">Dieses Token ist zu lang.</string>
     <string name="web_updater_token_bad">Ein Token besteht nur aus Buchstaben, Ziffern und Symbolen, ohne Leerzeichen.</string>
     <string name="web_updater_saved">Updater gespeichert.</string>

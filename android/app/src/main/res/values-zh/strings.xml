@@ -4401,6 +4401,7 @@
     <string name="web_updater_url_bad">这不是 Trackhop 可以使用的地址：请按 http://trackhop-updater:8080 的格式填写。</string>
     <string name="web_updater_url_userinfo">请不要在地址中包含令牌：它有单独的字段。</string>
     <string name="web_updater_token_missing">请填写启动更新器时使用的令牌。</string>
+    <string name="web_updater_token_again">已保存的令牌只发往当初填写的地址：请连同新地址再填写一次。</string>
     <string name="web_updater_token_long">该令牌太长。</string>
     <string name="web_updater_token_bad">令牌只能包含字母、数字和符号，不能有空格。</string>
     <string name="web_updater_saved">已保存更新器。</string>
