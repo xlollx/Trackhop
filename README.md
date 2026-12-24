@@ -193,7 +193,7 @@ The Desktop version from the Microsoft Store has the official connections only.
 <!-- services:end -->
 
 The same table in every language of the site: [trackhop.org/services](https://trackhop.org/services). Details, keys and limits of each service: [Supported services and their limits](#supported-services-and-their-limits).
-Not connectable: Pandora (no public API, United States only): use files.
+Not connectable: Pandora (its API is only for partner companies it approves; United States only): use files.
 
 **Why not an online transfer service?** Soundiiz, TuneMyMusic and FreeYourMusic are good at a one-off
 move. Trackhop is for keeping playlists in step over time, without handing your accounts to anyone:
@@ -569,7 +569,7 @@ The technical side of each connector (for a quick overview, see [Music services 
 | Gaana | quick sign-in (experimental) and public links, unofficial; GitHub/F-Droid build, Docker and Desktop from the site only | sign in on Gaana's own page (Docker and Desktop: paste the session); or none: paste a public playlist link | your playlists and favourite songs (create, add, remove, rename, delete) | No interface for third-party apps, so Trackhop talks to gaana.com the way its own pages do. Songs carry their ISRC, so matches are exact where the other service has it too. Not an official route, against Gaana's terms, may break without notice. [More](https://trackhop.org/guide/gaana) |
 | JioSaavn | public links, read-only, unofficial; GitHub/F-Droid build, Docker and Desktop from the site only | none: paste a public playlist, album or song link | nothing | No interface for third-party apps, so the link is read the way jiosaavn.com's own pages read it, with no account: title, artists, album and duration, no ISRC. Never a destination, never a sign-in. Not an official route, may break without notice: the app then says it needs an update. |
 | Qobuz (web) | your playlists and favourite tracks: read, create, add, remove; public playlist links read-only; built into the GitHub/F-Droid build, Docker and Desktop (not the Microsoft Store's), or via the Trackhop Bridge | Qobuz's own page in the app (Docker/Desktop: paste the session) | nothing | Qobuz gives its API to partners only: the web player's backend, unofficial. |
-| Pandora | not connectable | | | No public API, United States only. Use files. |
+| Pandora | not connectable | | | Its API is only for partner companies it approves; United States only. Use files. |
 
 Own credentials are entered from *Accounts → service card → Use your own credentials*: numbered
 steps, link to the developer portal, redirect URI to copy, verification with a real login.
