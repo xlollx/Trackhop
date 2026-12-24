@@ -30,8 +30,10 @@ class ListingGapTest {
     private class Counting(id: String) : MemoryService(id) {
         val hidden = HashSet<String>()
         val unlisted = HashSet<String>()
+        /** Playlists of somebody else's among the user's own. */
+        val followed = HashSet<String>()
         override val requiresAuth get() = true
-        override suspend fun playlists(ctx: Env): List<Playlist> = super.playlists(ctx).filter { it.id !in unlisted }
+        override suspend fun playlists(ctx: Env): List<Playlist> = super.playlists(ctx).filter { it.id !in unlisted }.map { it.copy(ownedByMe = it.id !in followed) }
         override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = Playlist(playlistId, playlistId, lists.getValue(playlistId).size, ownedByMe = false)
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = super.tracks(ctx, playlistId).filter { it.id !in hidden }
     }
@@ -450,5 +452,60 @@ class ListingGapTest {
         later(); multi(); later(); multi()
         assertFalse(99 in songs(x))
         assertEquals((1..40).toList() - 10, songs(x))
+    }
+
+    // ------------------------------------------------------------ a main playlist of the user's own, or one they follow
+
+    /** A day goes by and everything is synced, [times] times over. */
+    private fun days(times: Int = 1) = List(times) { later(); multi() }.flatten()
+
+    /** YouTube counts the videos that were deleted, Spotify the files of the computer: what the user takes out must leave the copies all the same. */
+    @Test fun copyFromOneOfTheUsersOwnThatAlwaysCountsAFewMore() {
+        for (followed in listOf(false, true)) for (n in listOf(40, 400)) {
+            env = ContractEnv(); engine = SyncEngine(env, clock = { now })
+            fill(n); a.hidden.clear(); a.followed.clear(); if (followed) a.followed += "mix"
+            a.hidden += listOf("a10", "a20", "a30"); for (s in listOf(b, x)) remove(s, 10, 20, 30)
+            NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), listOf(item(b, NwayEdit.Mode.EXACT), item(x, NwayEdit.Mode.KEEP))))
+            multi(); days(2)
+            remove(a, 5)
+            days(2)
+            for (s in listOf(b, x)) assertEquals("followed $followed, $n songs, ${s.id}", (1..n).toList() - setOf(5, 10, 20, 30), songs(s))
+            assertEquals("nothing comes back", n - 1, a.lists["mix"]!!.size)
+        }
+    }
+
+    /** Two equal playlists, one of which counts more than it lists: removals leave it, and reach it. */
+    @Test fun twoEqualPlaylistsOfWhichOneAlwaysCountsAFewMore() {
+        fill(40)
+        a.hidden += listOf("a10", "a20"); for (s in listOf(b, x)) remove(s, 10, 20)
+        NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), listOf(item(b, NwayEdit.Mode.TWO_WAY), item(x, NwayEdit.Mode.KEEP))))
+        multi(); days(2)
+        remove(a, 5)
+        days(2)
+        for (s in listOf(b, x)) assertEquals("from it to ${s.id}", (1..40).toList() - setOf(5, 10, 20), songs(s))
+        remove(b, 6)
+        days(2)
+        for (s in listOf(a, x)) assertFalse("to it, ${s.id}", 6 in songs(s))
+        assertEquals("what it counts and never lists is left alone", setOf("a10", "a20"), a.lists["mix"]!!.map { it.id }.filter { it in a.hidden }.toSet())
+    }
+
+    /** A video of the playlist is deleted on the service: it still counts it, and nobody took the song out. The other services keep it, for good. */
+    @Test fun aSongTheServiceHidesIsNotTakenOutOfTheOthers() {
+        for (mode in listOf(NwayEdit.Mode.TWO_WAY, NwayEdit.Mode.EXACT, NwayEdit.Mode.KEEP)) for (before in listOf(0, 3)) {
+            env = ContractEnv(); engine = SyncEngine(env, clock = { now })
+            fill(40); a.hidden.clear()
+            for (n in 1..before) { a.hidden += "a$n"; remove(b, n) }
+            NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), listOf(item(b, mode))))
+            multi(); days(2)
+            a.hidden += "a11"
+            days(4)
+            assertTrue("$mode, $before before", 11 in songs(b))
+            assertEquals("not added a second time", 40, a.lists["mix"]!!.size)
+            // What the user takes out after that still goes.
+            remove(a, 12)
+            days(2)
+            assertFalse("$mode, $before before", 12 in songs(b))
+            assertTrue("$mode, $before before", 11 in songs(b))
+        }
     }
 }
