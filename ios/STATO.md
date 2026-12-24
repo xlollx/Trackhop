@@ -1,30 +1,31 @@
-# iPhone: a che punto è l'alpha
+# iPhone: a che punto siamo
 
-*Aggiornato il 23/12/2026, dopo IP4 (la prima app). Le misure di partenza (IP0, 22/12) sono dai capitoli 3 in poi.*
+*Aggiornato il 24/12/2026. Ci sono due app: la **piccola alpha** (`app/`, schermate Swift, solo server Subsonic e liste), che ha aperto la
+strada e si ferma qui, e l'**app intera** (`app-intera/`, le pagine di Docker e Desktop dentro l'app), che è quella da distribuire.
+I capitoli 2–9 parlano della piccola alpha e delle misure di partenza.*
 
 ## 1. In breve
 
-- C'è un'**app per iPhone**, piccola e in inglese: server Navidrome/Subsonic (anche con due indirizzi), liste da un file o incollate,
-  sync lista → server e server → server, avanzamento, stop, risultato, brani non trovati, tutto ancora lì alla riapertura.
-- Il motore è **quello di Android**: 172 file (44 182 righe) letti da `android/core`, dove cambiano 13 righe in 2 file. Attorno ci sono
-  lo strato di compatibilità (2 333 righe), la facciata per l'app (`facade/`, 416 righe di Kotlin) e le schermate (`app/`, 716 di Swift).
-- **Mai provata su un iPhone vero.** @@SIM@@
-- Non è pubblicata da nessuna parte.
+- **La piccola alpha gira su un iPhone vero**: iPhone 18 Pro, iOS 27.2, 4 prove su 4, dal file senza firma (24/12, corsa 51666709006,
+  BrowserStack). Accesso al server, password sbagliata, lista → server, server → server, stop e ripresa, app chiusa e riaperta.
+- **Su iOS 15 non è ancora partita nessuna prova**: su un iPhone SE (15.4) si è fermato il programma delle prove di Apple, non l'app.
+  Manca una sua libreria, che ora `prove/ipa.sh` aggiunge: da riprovare.
+- **L'app intera** su un iPhone vero non è ancora stata provata. Le sue prove (`PhoneUITests`) e il rilascio sono scritti: capitolo 10.
+- Niente è pubblicato.
 
-### Che cosa è girato davvero, e dove
+### Piccola alpha: che cosa è girato davvero, e dove
 
-| Parte | Su Linux | Simulatore iPhone | iPhone vero |
+| Parte | Su Linux | Simulatore (iOS 26.5) | iPhone 18 Pro (iOS 27.2) |
 |---|---|---|---|
-| Test del motore | 750 su 752 | 738 su 740 (prova 51439542795) | No |
-| Facciata dell'app contro due Navidrome veri (0.58.0) | 5 test su 5 | Usata dalle schermate | No |
-| Schermate | – | @@UI@@ | No |
-| Rete con NSURLSession, http | No (socket semplici) | @@NET@@ | No |
-| https | No | **No** | No |
-| Portachiavi | Finto | @@KEY@@ | No |
-| `.ipa` per telefono | – | @@IPA@@ | No |
+| Test del motore | 750 su 752 | 738 su 740 (corsa 51439542795) | No |
+| Facciata contro due Navidrome veri (0.58.0) | 5 su 5 | Usata dalle schermate | Usata dalle schermate |
+| Schermate | – | Tutte le prove (51518213363), anche scuro e testo massimo | 4 prove su 4 |
+| File scelto dall'app File | – | Sì; al primo uso su un simulatore nuovo la finestra di iOS resta aperta, causa non trovata | **No**: il nostro piano BrowserStack non mette file sul telefono |
+| Rete con NSURLSession, http | No (socket semplici) | Sì | Sì, verso lo stesso telefono (127.0.0.1) |
+| https; rete di casa, e la domanda che fa iOS | No | **No** | **No** |
+| Portachiavi | Finto | Sì, anche svuotato: chiede di nuovo la password | Sì: chiusa e riaperta, sincronizza senza chiedere |
+| `.ipa` senza firma | – | Costruito, 3,2 MB | Accettato e firmato da BrowserStack |
 | SideStore: installazione, rinnovo, aggiornamento | – | – | **No** |
-
-Versioni di iOS: @@IOS@@ L'app è compilata per iOS 15 e successivi, ma **sotto iOS 26.5 non è mai stata aperta**.
 
 ## 2. L'app
 
@@ -40,13 +41,7 @@ Versioni di iOS: @@IOS@@ L'app è compilata per iOS 15 e successivi, ma **sotto 
 
 ### Che cosa manca per un'alpha pubblica
 
-1. **Provarla su un iPhone vero**: apertura, rete locale (la domanda di iOS e che cosa succede se si rifiuta), un server in https,
-   passaggio casa/fuori, telefono bloccato durante una sync, memoria e durata con migliaia di brani.
-2. **SideStore**: installazione, rinnovo dopo 7 giorni, aggiornamento con i dati ancora lì (guida e controlli sul ramo `ios-alpha-kit`).
-3. **Un iOS vecchio**: 15–18 non provati. Se non si può, dichiarare come minimo quello provato.
-4. Decidere dove si pubblica e chi risponde alle segnalazioni. Le decisioni di pubblicazione restano dell'utente.
-
-Può aspettare: altri servizi, altre lingue, scegliere un abbinamento a mano, copertine, rimozioni e due versi.
+Vale per l'app intera, che è quella da dare alle persone: capitolo 10.
 
 ## 3. Le prove
 
@@ -188,3 +183,12 @@ Contro, da tenere presente:
 Per questo propongo di **fare prima solo file → Navidrome** e aggiungere Jellyfin dopo il punto 1. È una scelta di ordine, non un
 restringimento: Jellyfin passa dalla stessa rete. Fermarsi non è giustificato da questi numeri.
 
+## 10. Il rilascio dell'app intera, e gli iPhone veri
+
+- **Rilascio**: `.github/workflows/ios-release.yml`. A mano costruisce soltanto; con l'etichetta `ios-v<versione>` pubblica la pre-release e la
+  sorgente che SideStore legge. Tutto il resto è in `packaging/ios/README.md`, con l'elenco dei controlli in `CHECKLIST.md`.
+- **Prove per iPhone veri**: `app-intera/TrackhopUITests/PhoneUITests.swift`, con il suo server musicale finto dentro il programma delle prove
+  (nessun account, nessun servizio vero). Provano: avvio e sync, accesso, Portachiavi, una lista che arriva sul server, il mezzo minuto di
+  iOS, il blocco dell'app. Girano prima sul simulatore (`prove/telefono.sh`), poi su BrowserStack (`browserstack.yml`), che riporta video e
+  registri.
+- **Che cosa BrowserStack non può dire**: la firma di SideStore, il rinnovo dopo 7 giorni, Face ID, la rete di casa.
