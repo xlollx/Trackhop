@@ -19,6 +19,13 @@ class GuideCapture(private val clock: () -> Long = System::currentTimeMillis, pr
     var seen = 0
         private set
 
+    /**
+     * The first step was skipped: the user opens a playlist at once. The list of all of them is looked for in what that page asks too
+     * (many sites have it beside the songs), since no recipe goes without it.
+     */
+    @Synchronized fun skipFirst() { skipped = true }
+    private var skipped = false
+
     /** The page is about to make the call [key]. */
     @Synchronized fun left(key: String, step: GuideStep) {
         // A page that asks without end keeps no more than this waiting.
@@ -43,6 +50,7 @@ class GuideCapture(private val clock: () -> Long = System::currentTimeMillis, pr
                 c.page?.let { keep(pagesNow, it) }
                 if (c.contentType?.startsWith("text/html") != true) keep(askedNow, c.url + "\n" + c.body?.take(20_000).orEmpty())
             }
+            if (skipped && w.step == GuideStep.PLAYLIST) finder.add(GuideStep.PLAYLISTS, c)
             finder.add(w.step, c)
             seen++
         }
@@ -60,7 +68,7 @@ class GuideCapture(private val clock: () -> Long = System::currentTimeMillis, pr
     @Synchronized fun opened(rows: List<RecipeRow>): RecipeRow? = DiyGuide.opened(rows, pagesNow.toList(), askedNow.toList())
 
     /** Everything seen goes. */
-    @Synchronized fun clear() { finder = ListFinder(); waiting.clear(); askedNow.clear(); pagesNow.clear(); seen = 0 }
+    @Synchronized fun clear() { finder = ListFinder(); waiting.clear(); askedNow.clear(); pagesNow.clear(); seen = 0; skipped = false }
 
     private companion object {
         const val MOST = 200

@@ -15,7 +15,6 @@ import com.xlollx.songport.diy.AppDiy
 import com.xlollx.songport.diy.DiyBrowser
 import com.xlollx.songport.diy.DiyService
 import com.xlollx.songport.diy.DiyServices
-import com.xlollx.songport.diy.DiySwitch
 import com.xlollx.songport.diy.RecipeFormat
 import com.xlollx.songport.diy.SavedDiy
 import com.xlollx.songport.model.ProviderException
@@ -48,10 +47,9 @@ class DiyGuideFlowTest : FlowTest() {
     private val services get() = Providers.diy()!!
     private val recipes get() = File(app.env.dataDir, "diy/recipes.json")
 
-    private fun switch(on: Boolean?) = DiySwitch::class.java.getDeclaredField("force").apply { isAccessible = true }.set(null, on)
 
     @Before fun openSite() {
-        switch(true)
+        diyShown(true)
         services.all().forEach { services.remove(it.number) }
         services.dropTrial()
         recipes.delete()
@@ -66,7 +64,7 @@ class DiyGuideFlowTest : FlowTest() {
         runCatching { services.all().forEach { services.remove(it.number) }; services.dropTrial() }
         DiyBrowser.site = null
         WebViewInfo.provider = webView
-        switch(null)
+        diyShown(null)
         assertEquals("nothing goes to another site", emptyList<String>(), site.elsewhere.toList())
     }
 
@@ -256,6 +254,48 @@ class DiyGuideFlowTest : FlowTest() {
         assertFalse("the browser's own name, without the word for phones", "Mobile" in inPage("navigator.userAgent"))
         goTo("/library")
         waitText(plural(R.plurals.diy_found_playlists, 4, 4))
+    }
+
+    /** "Open a playlist directly": the list of all of them is found beside its songs; where it is not, the guide says what is missing and keeps nothing. */
+    @Test fun aPlaylistOpenedDirectly() {
+        needsPageStart()
+        openGuide()
+        toSignIn()
+        click(s(R.string.diy_signed_in))
+        waitText(s(R.string.diy_step_2))
+        goTo("/about")
+        waitText(s(R.string.diy_skip), ms = 30_000)
+        click(s(R.string.diy_skip))
+        waitText(s(R.string.diy_step_3))
+        goTo("/playlist/pl-1003")
+        waitText(plural(R.plurals.diy_found_songs, 34, 34))
+        toShownSongs(s(R.string.diy_err_no_playlists))
+        picture("diy-no-playlists")
+        click(s(R.string.diy_back_to_site))
+        waitText(s(R.string.diy_step_2))
+        site.sideBar = true
+        goTo("/about")
+        waitText(s(R.string.diy_skip), ms = 30_000)
+        click(s(R.string.diy_skip))
+        waitText(s(R.string.diy_step_3))
+        goTo("/playlist/pl-1003")
+        waitText(plural(R.plurals.diy_found_songs, 34, 34))
+        // Beside the songs, the playlists may come a moment after them.
+        Thread.sleep(1_500)
+        toShownSongs(s(R.string.diy_songs_title))
+        waitText(plural(R.plurals.diy_songs_in, 34, 34, "Running") + " " + s(R.string.diy_site_counts, 34))
+        assertFalse("nothing is kept before the user says yes", recipes.exists())
+    }
+
+    /** "Next", and "This one" to whatever the guide is not sure of, until [text]. */
+    private fun toShownSongs(text: String) {
+        click(s(R.string.diy_next))
+        repeat(3) {
+            waitFor("a question or \"$text\"", 60_000) { exists(text) || exists(s(R.string.diy_choose_this)) }
+            if (exists(text)) return
+            click(s(R.string.diy_choose_this))
+        }
+        waitText(text, ms = 60_000)
     }
 
     @Test fun twoListsAndTheUserChooses() {

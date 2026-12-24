@@ -106,6 +106,8 @@
     <string name="diy_ask_songs">歌单中的歌曲</string>
     <string name="diy_ask_liked">你喜欢的歌曲</string>
     <string name="diy_ask_details">这些歌曲的标题和艺人</string>
+    <string name="diy_skip">跳过：直接打开一个歌单</string>
+    <string name="diy_err_no_playlists">找到了歌曲，但没有找到你的歌单列表，而 Trackhop 两者都需要。请打开包含你所有歌单的页面。</string>
     <plurals name="diy_n_playlists">
         <item quantity="other">%d 个歌单</item>
     </plurals>

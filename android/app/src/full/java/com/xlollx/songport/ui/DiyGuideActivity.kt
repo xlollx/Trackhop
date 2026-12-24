@@ -243,6 +243,7 @@ class DiyGuideActivity : ComponentActivity() {
         ))
         lists.forEach { l -> ListCard(l, ofPlaylists) { m.choose(l) } }
         OutlinedButton(onClick = { m.backToSite() }) { Text(stringResource(if (lists.size > 1) R.string.diy_neither else R.string.diy_not_this)) }
+        if (ofPlaylists) Skip()
     }
 
     @Composable
@@ -270,6 +271,7 @@ class DiyGuideActivity : ComponentActivity() {
             Text(stringResource(when (t) {
                 Trouble.UNREADABLE -> R.string.diy_unreadable
                 Trouble.NOT_YOURS -> R.string.diy_err_not_yours
+                Trouble.NO_PLAYLISTS -> R.string.diy_err_no_playlists
                 Trouble.EMPTY -> R.string.diy_err_empty
                 Trouble.SIGN_IN -> R.string.diy_err_sign_in
                 Trouble.CHECK -> R.string.diy_err_check
@@ -281,12 +283,16 @@ class DiyGuideActivity : ComponentActivity() {
         }
         val site: @Composable () -> Unit = { OutlinedButton(onClick = { m.backToSite(GuideStep.PLAYLIST) }) { Text(stringResource(R.string.diy_back_to_site)) } }
         when (t) {
+            Trouble.NO_PLAYLISTS -> Button(onClick = { m.backToSite(GuideStep.PLAYLISTS) }) { Text(stringResource(R.string.diy_back_to_site)) }
             Trouble.SIGN_IN -> Button(onClick = m::signInAgain) { Text(stringResource(R.string.diy_sign_in_now)) }
             Trouble.CONNECTION, Trouble.PAUSED -> { Button(onClick = m::read) { Text(stringResource(R.string.diy_try_again)) }; site() }
             Trouble.UNREADABLE, Trouble.NOT_AGAIN -> { Button(onClick = m::read) { Text(stringResource(R.string.diy_try_again)) }; Desktop(); site() }
             else -> site()
         }
     }
+
+    @Composable
+    private fun Skip() = OutlinedButton(onClick = model::skipPlaylists) { Text(stringResource(R.string.diy_skip)) }
 
     @Composable
     private fun Desktop() { if (!model.desktop) OutlinedButton(onClick = model::useDesktop) { Text(stringResource(R.string.diy_use_desktop)) } }
@@ -426,6 +432,7 @@ class DiyGuideActivity : ComponentActivity() {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { m.backToSite(if (playlists) GuideStep.PLAYLISTS else GuideStep.PLAYLIST) }) { Text(stringResource(R.string.diy_try_scrolling)) }
                     Desktop()
+                    if (playlists) Skip()
                 }
             }
             else -> { Quiet(stringResource(R.string.diy_looking)); LinearProgressIndicator(Modifier.fillMaxWidth()) }
