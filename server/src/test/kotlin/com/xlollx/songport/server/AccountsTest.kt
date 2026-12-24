@@ -168,7 +168,8 @@ class AccountsTest {
 
         // One playlist onto itself: refused, as in the app.
         val same = post("/syncs", mapOf("src" to "jellyfin", "dst" to "jellyfin", "srcPlaylist" to "pl-friend", "dstPlaylist" to "pl-friend"))
-        assertTrue(same.location(), same.location().contains("err=") && same.location().contains("error_same_playlist"))
+        assertEquals(400, same.statusCode())
+        assertTrue(same.body(), same.body().contains("error_same_playlist") && same.body().contains("""value="pl-friend" selected"""))
         // The same account, another playlist (its favourites): fine, as it always was.
         val liked = post("/syncs", mapOf("src" to "jellyfin", "dst" to "jellyfin", "srcPlaylist" to "pl-friend", "dstPlaylist" to "__liked__"))
         assertFalse(liked.location(), liked.location().contains("err="))

@@ -110,8 +110,9 @@ class ParityWebTest {
         assertTrue(form, form.contains("synology_write_warning_title") && form.contains("name=\"synologyAck\" required"))
         assertTrue(get("/syncs/new?src=csv&dst=csv").body().let { !it.contains("synologyAck") })
         val refused = post("/syncs", "src" to "csv", "dst" to "synology", "srcPlaylist" to "In", "dstPlaylist" to "Mine", "every" to "1440")
-        assertEquals(303, refused.statusCode())
-        assertTrue(location(refused), location(refused).contains("err="))
+        // Refused with the form as it was sent, so only the box is left to tick.
+        assertEquals(400, refused.statusCode())
+        assertTrue(refused.body(), refused.body().contains("synology_write_warning_body") && refused.body().contains("""value="In" selected"""))
         assertTrue(env.store.data.jobs.isEmpty())
         // Edit: the same on a sync that writes to Synology; its changes are not saved until it is ticked.
         env.store.upsertJob(SyncJob("syn", "Old", PlaylistRef("csv", "In", "In"), PlaylistRef("synology", "pl1", "Mine")))
