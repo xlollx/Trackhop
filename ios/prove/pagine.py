@@ -44,7 +44,7 @@ def start(edition, language, port, folder=None):
         if line.startswith("ENTRANCE "): break
     else: log.close(); print(open(log.name).read()[-3000:]); sys.exit("the pages did not start")
     print("%s, %s: started in %.1f s" % (edition, language, time.time() - t))
-    p.says = queue.Queue(); threading.Thread(target=lambda: [log.write(l) or log.flush() or p.says.put(l) for l in p.stdout], daemon=True).start()
+    p.says = queue.Queue(); threading.Thread(target=lambda: [(log.write(l), log.flush(), p.says.put(l)) for l in p.stdout], daemon=True).start()
     return p, enter(line)
 
 

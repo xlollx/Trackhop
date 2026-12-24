@@ -63,7 +63,8 @@ kotlin {
     }
     // Not a product: the same compiler and the same standard library as the iPhone's, with a program this
     // machine can run. It says whether the engine works on Kotlin/Native, not only whether it compiles.
-    linuxX64()
+    // The tests optimized as the app is: some go through hundreds of thousands of rounds of a password's key, and minutes without it.
+    linuxX64 { binaries.getTest("DEBUG").optimized = true }
 
     sourceSets {
         commonMain.dependencies { libraries.forEach { implementation(it) } }
