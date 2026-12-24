@@ -129,6 +129,8 @@ fun PlaylistTracksScreen(provider: MusicProvider, playlist: Playlist, onClose: (
         )
     }
 
+    PutBackResults(snackbar) { version++ }
+
     ThemedScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {

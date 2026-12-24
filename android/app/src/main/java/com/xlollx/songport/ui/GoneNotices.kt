@@ -143,7 +143,6 @@ internal fun ColumnScope.PlaylistOwnNotices(provider: MusicProvider, playlist: P
     }
     val all = mine ?: return
     PlaylistCheckSwitch()
-    PutBackResults(snackbar)
     for (e in all) {
         PrefBlock(indent = false) { Text(PlaylistNotices.words(ctx.env, e.kind, e.counts).joinToString(", "), style = MaterialTheme.typography.titleSmall) }
         if (e.kind == PlaylistNotices.Kind.SWAPPED) SwappedRows(e, snackbar) else GoneRows(e, snackbar, onReplace = null)
@@ -155,7 +154,7 @@ internal fun ColumnScope.PlaylistOwnNotices(provider: MusicProvider, playlist: P
  * of it is said on whichever of these pages is open then.
  */
 internal object PutBacks {
-    class Done(val text: String, val fix: UnplayableFix?)
+    class Done(val text: String, val fix: UnplayableFix?) { @Volatile var shown = false }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     /** The songs being put back, as [key]s. */
@@ -188,13 +187,14 @@ internal object PutBacks {
     }
 }
 
-/** What came of the songs put back, one after the other, each with its way back. */
+/** What came of the songs put back, one after the other, each with its way back. [onChanged]: the playlist is no longer as it was read. */
 @Composable
-internal fun PutBackResults(snackbar: SnackbarHostState) {
+internal fun PutBackResults(snackbar: SnackbarHostState, onChanged: () -> Unit = {}) {
     val ctx = LocalContext.current
     val first = PutBacks.done.collectAsState().value.firstOrNull()
     LaunchedEffect(first) {
         if (first == null) return@LaunchedEffect
+        if (!first.shown) { first.shown = true; onChanged() }
         val shown = snackbar.showSnackbar(first.text, actionLabel = first.fix?.let { ctx.getString(R.string.unplayable_undo) }, duration = SnackbarDuration.Long)
         if (shown == SnackbarResult.ActionPerformed) first.fix?.let { PutBacks.undo(ctx.applicationContext, it) }
         PutBacks.done.update { it - first }
