@@ -29,6 +29,8 @@ import java.time.format.FormatStyle
 @RunWith(AndroidJUnit4::class)
 class PlayHistoryFlowTest : FlowTest() {
     override val connectedAtStart = listOf("spotify", "jellyfin")
+    /** What a server can tell is read off the main thread, as in the app. */
+    override val drawnAsInTheApp = true
     override fun baseSettings() = super.baseSettings().copy(wrappedSource = "jellyfin")
 
     private fun play(n: Int, plays: Int) = Listening.Play(FakeWorld.song("jellyfin", n), plays)

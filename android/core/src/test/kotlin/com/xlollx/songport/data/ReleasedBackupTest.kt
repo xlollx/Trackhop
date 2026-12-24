@@ -74,6 +74,9 @@ class ReleasedBackupTest {
      * 2.4.6 cannot read a file that holds it. Add a line here only after thinking of 2.4.6 reading it.
      */
     private val known = setOf(
+        // The copies of a server's play counts (2.6.0): their switch, a few of them in the file, and the day a Hopback made of two counts
+        // from. 2.4.6 takes no copies, leaves those of the file out, and shows such a Hopback with its period and not the day.
+        "data.Settings.playHistory", "data.ConfigBackup.Snapshot.playCounts", "sync.Wrapped.Saved.since",
         // The syncs a day's limit stopped go on by themselves (2.5.0): read by 2.4.6, they wait for the person, as they did there.
         "data.StoreData.dailyResume", "model.SyncReport.dailyStop",
         // A turn the person stopped before it started (2.5.0): 2.4.6 shows a run with nothing to do.
