@@ -19,3 +19,10 @@ fun Request.once(): Request = body?.takeIf { !it.isOneShot() }?.let { b ->
         override fun writeTo(sink: BufferedSink) = b.writeTo(sink)
     }).build()
 } ?: this
+
+/** The request behind [e] never left: no address for the host, no connection to it. After any other failure the service may have taken it. */
+fun neverSent(e: java.io.IOException): Boolean =
+    e is java.net.UnknownHostException || e is java.net.ConnectException || e is java.net.NoRouteToHostException
+
+/** [e], a client's error over a network failure, came after its request went out: the service may have done what it asked. */
+fun lostAnswer(e: Exception): Boolean = (e.cause as? java.io.IOException)?.let { !neverSent(it) } == true

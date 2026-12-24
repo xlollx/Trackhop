@@ -250,11 +250,12 @@ class DeezerWebClientContractTest {
     }
 
     @Test fun likedTracksAreTheFavouriteIdsInOrderWithTheirDetails() {
-        ok("""{"data":[{"SNG_ID":"3135557","DATE_ADD":1710000000},{"SNG_ID":"3135556","DATE_ADD":1700000000}],"total":2,"checksum":"c1"}""")
+        ok("""{"data":[{"SNG_ID":"3135557","DATE_FAVORITE":1710000000,"__TYPE__":"song"},{"SNG_ID":"3135556","DATE_FAVORITE":1690000000,"__TYPE__":"song"}],"total":2,"checksum":"c1"}""")
         ok("""{"data":[${song("3135556", "Harder")},${song("3135557", "One More Time")}],"count":2}""")
         val t = dz.likedTracks()
         assertEquals(listOf("3135557", "3135556"), t.map { it.id })
-        assertEquals(1_710_000_000_000L, t[0].addedAt)
+        // The day it was liked, not the song's own DATE_ADD (1700000000 in both details).
+        assertEquals(listOf(1_710_000_000_000L, 1_690_000_000_000L), t.map { it.addedAt })
         assertGateway(call(0), "song.getFavoriteIds")
         assertGateway(call(1), "song.getListData")
         assertEquals(listOf("3135557", "3135556"), call(1).json()["SNG_IDS"].arr.map { it.str })
@@ -262,12 +263,12 @@ class DeezerWebClientContractTest {
 
     /** Oldest first as the gateway sends them, two liked in the same second (an import): newest first all the same. */
     @Test fun likedTracksWithDatesAreSortedNewestFirst() {
-        ok("""{"data":[{"SNG_ID":"1","DATE_ADD":1700000000},{"SNG_ID":"2","DATE_ADD":1710000000},{"SNG_ID":"3","DATE_ADD":1710000000}],"total":3,"checksum":"c1"}""")
+        ok("""{"data":[{"SNG_ID":"1","DATE_FAVORITE":1700000000},{"SNG_ID":"2","DATE_FAVORITE":1710000000},{"SNG_ID":"3","DATE_FAVORITE":1710000000}],"total":3,"checksum":"c1"}""")
         ok("""{"data":[${song("1", "Oldest")},${song("2", "Middle")},${song("3", "Newest")}],"count":3}""")
         assertEquals(listOf("3", "2", "1"), dz.likedTracks().map { it.id })
     }
 
-    /** As the gateway answers (seen 2026-11): oldest first, no DATE_ADD. */
+    /** A list without the dates: its order is all there is. */
     @Test fun likedTracksWithoutDatesAreTheGatewaysOrderReversed() {
         ok("""{"data":[{"SNG_ID":"1"},{"SNG_ID":"2"},{"SNG_ID":"3"}],"total":3,"checksum":"c1"}""")
         ok("""{"data":[${song("1", "Oldest")},${song("2", "Middle")},${song("3", "Newest")}],"count":3}""")

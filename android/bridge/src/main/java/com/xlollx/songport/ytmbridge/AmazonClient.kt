@@ -171,19 +171,20 @@ class AmazonClient(private val ctx: Context) {
     /**
      * One HTTP exchange, retried on transport errors. A phone switching between Wi-Fi and mobile data
      * fails a lookup or a connection for a moment ("Unable to resolve host"): that is not Amazon
-     * answering, so the call is repeated after a short pause before giving up.
+     * answering, so the call is repeated after a short pause before giving up. One that must not arrive
+     * twice ([once]) is repeated only when it never left.
      */
-    private fun send(req: Request): Pair<Int, String> {
+    private fun send(req: Request, once: Boolean = false): Pair<Int, String> {
         var attempt = 0
         while (true) {
             try {
-                http.newCall(req).execute().use { resp ->
+                http.newCall(if (once) req.once() else req).execute().use { resp ->
                     val text = resp.body?.string() ?: ""
                     if (resp.code == 401 || resp.code == 403) logRefusal(req, resp, text)
                     return resp.code to text
                 }
             } catch (e: java.io.IOException) {
-                if (attempt >= 2) throw BridgeException("Amazon Music unreachable: ${NetWords.of(e)}", e)
+                if (attempt >= 2 || once && !neverSent(e)) throw BridgeException("Amazon Music unreachable: ${NetWords.of(e)}", e)
                 Thread.sleep(if (attempt == 0) 2_000 else 5_000)
                 attempt++
             }
@@ -445,7 +446,7 @@ class AmazonClient(private val ctx: Context) {
             .header("User-Agent", AmazonBridge.storedUserAgent(ctx) ?: BridgeUa.desktop(ctx))
             .header("Accept", "application/graphql-response+json, application/json")
         headers.forEach { (k, v) -> b.header(k, v) }
-        val (code, text) = send(b.build())
+        val (code, text) = send(b.build(), once = operation == CREATE)
         return parse(code, text, operation)
     }
 
@@ -765,7 +766,14 @@ class AmazonClient(private val ctx: Context) {
 
     /** New playlists are private, as on every other service. */
     fun createPlaylist(name: String): PlaylistDto {
-        val d = gql("CreatePlaylist", jsonObj("title" to name, "visibility" to "PRIVATE")).orThrow("create playlist")
+        val d = try {
+            gql(CREATE, jsonObj("title" to name, "visibility" to "PRIVATE")).orThrow("create playlist")
+        } catch (e: BridgeException) {
+            // The answer was lost on the way: the playlist may be there. Looked for (an empty one of that
+            // name), never asked for a second time.
+            if (!lostAnswer(e)) throw e
+            return runCatching { libraryPlaylists() }.getOrNull()?.firstOrNull { it.name == name && it.count == 0 } ?: throw e
+        }
         val p = d["createPlaylist"]
         val id = p["id"].str ?: throw BridgeException("Amazon Music: playlist not created")
         return PlaylistDto(id, p["title"].str ?: name, 0)
@@ -1126,6 +1134,7 @@ class AmazonClient(private val ctx: Context) {
         /** Mirrored headers the request sets itself. */
         private val SKIPPED_HEADERS = setOf("cookie", "content-length", "host", "origin", "referer", "user-agent", "accept", "content-type")
 
+        private const val CREATE = "CreatePlaylist"
         private const val SEARCH = "searchTracksResult"
         private const val SEARCH_ALBUMS = "searchAlbumsResult"
         /** The search page's other route, asked when searchTracksResult is not taken (see [searchTracks]). */
@@ -1180,7 +1189,7 @@ class AmazonClient(private val ctx: Context) {
             PLAYLIST_DETAIL to "c655c8354f1862435df24a91a656d6a61e017b9f553b82b0290abb09027646f5",
             SEARCH to AmazonQueries.SEARCH_TRACKS_RESULT_HASH,
             SEARCH_ALBUMS to AmazonQueries.SEARCH_ALBUMS_RESULT_HASH,
-            "CreatePlaylist" to "5d91097d90465b2ca7b9ba52a96449ff1993750b76373a470663ce210ee1f829",
+            CREATE to "5d91097d90465b2ca7b9ba52a96449ff1993750b76373a470663ce210ee1f829",
             // The player's addTrackToPlaylist of 12/2026; November's is the fallback ([FALLBACK_HASHES]).
             "addTrackToPlaylist" to "1f2b0def904f912511300532b46fca690940b31361144de8e85a2cccbc22c2c6",
             REMOVE to AmazonQueries.REMOVE_TRACKS_HASH,
