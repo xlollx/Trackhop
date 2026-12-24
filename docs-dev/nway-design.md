@@ -125,8 +125,9 @@ never does: it still holds what was removed elsewhere. `shared/NwayRestart.kt`:
   device knows (`removed` in POST /multi, `Nway.leftBehind`).
 - Until every main member has given its songs once, new hub or old, an exact copy keeps what the hub lacks
   (`NwayRestart.unanswered`, `note_multi_list_not_whole`), but for what a tombstone says was removed; the
-  preview can confirm the rest. A main member that counts a few songs more than it ever lists has given
-  them when all it lists is there (`ListingGap.given`). A list file is read twice before it is given up;
+  preview can confirm the rest. A main member that counts more songs than it lists has given them when two
+  runs, 6 hours apart, brought all they listed (`ListingGap.gave`): a page that one of them lost is in the
+  other. A list file is read twice before it is given up;
   one that is missing or damaged drops the pair states: before, an empty hub next to old states read as
   "all removed".
 - Paths that start a member anew: main turned off and on, removed and added again, hand-over and back,
@@ -144,11 +145,16 @@ A song not listed is not a song removed. For pairs, multi syncs and mirrors alik
   The link of a track that was removed goes only when it is no longer listed. A state of before (no key for
   the side) takes `LastWrites.added` instead.
 - **A gap** (`ListingGap`, by job): the service counts more than it lists. Above 2 songs and 2% a run stops
-  or holds, as before. Below, the gap is trusted when it is no larger than one seen to last, that is the
-  same one seen again 30 minutes later or more; until then the removals wait (`note_removals_wait_listing`).
-  What an earlier run already found missing goes even if the gap has grown again, or a playlist that loses
-  a video at every run would never be cleaned. A sync of before with no record is trusted once. A two-way
-  pair still needs every song it counts, so a lasting gap there never passes a removal on.
+  or holds, as before. Below, the songs decide, not their number, because lost pages all have one size: each
+  missing song waits (`note_removals_wait_listing`) until it has been missing for 6 hours, whatever the gap
+  does meanwhile, and one listed again starts from nothing. Only when none waits any more is the gap taken for
+  how the playlist is, and from then on its removals are made at once; a smaller gap takes its place, and so
+  many new songs with the same gap (a page back, another one lost) end that trust. A sync of before with no
+  record is trusted once.
+- **A gap of a playlist opened by its link** (`SyncEngine.byLink`) may be any size, so it never stops a run: the
+  same rule holds for it, in a mirror and in a multi sync that copies from it. Above 2% and larger than at the
+  last run, a missing song waits 36 hours instead of 6: gone by the third daily run. A two-way pair of the
+  user's own playlists still needs every song it counts, so a lasting gap there never passes a removal on.
 - **An exact copy nobody confirmed** (`SyncJob.unconfirmedExact`): made by the API or the command line on a
   playlist that exists. What only it has waits until `confirm`, `--yes`, the preview, or until it has nothing
   of its own. The page and the app ask, so theirs is confirmed (`NwayEdit.Item.asked`).

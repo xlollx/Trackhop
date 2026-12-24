@@ -88,12 +88,16 @@ internal object NwayRestart {
      * The main members of the group [groupId] whose songs its list may lack: none of their runs has read
      * them whole yet. A new group, one just handed over or brought in, a main member just added or that
      * started anew. Until they have, a song missing from the list is no song removed, and an exact copy
-     * keeps it ([knownRemoved] tells the ones the list knows were). One that counts a few songs it never
-     * lists has no state in common with the list, ever: it has answered when all it lists is there.
+     * keeps it ([knownRemoved] tells the ones the list knows were). One that counts more songs than it
+     * lists has answered when what it listed twice, hours apart, is there ([com.xlollx.songport.sync.ListingGap.gave]),
+     * whether it has a state in common with the list by then or never gets one.
      */
     fun unanswered(env: Env, groupId: String): List<Nway.Member> {
         val group = SharedGroups.group(env, groupId)?.takeIf { Nway.isGroup(it) } ?: return emptyList()
-        return Nway.members(env, group).filter { it.main && env.store.pairState(it.down) == null && it.up?.let { up -> env.store.listingGap(up.id) }?.given != true }
+        return Nway.members(env, group).filter { m ->
+            val gap = m.up?.let { env.store.listingGap(it.id) }
+            m.main && gap?.given != true && (env.store.pairState(m.down) == null || (gap?.gaveAt ?: 0) > 0)
+        }
     }
 
     /**
@@ -126,8 +130,8 @@ internal object NwayRestart {
     fun forgetStates(env: Env, groupId: String) {
         val ids = Nway.jobsOf(env.store.data, groupId).mapTo(HashSet()) { it.id }
         fun ofIt(key: String) = key.split('|').any { it in ids }
-        if (env.store.data.let { d -> d.pairStates.keys.any(::ofIt) || d.listingGaps.any { it.key in ids && it.value.given } }) env.store.update { d ->
-            d.copy(pairStates = d.pairStates.filterKeys { !ofIt(it) }, listingGaps = d.listingGaps.mapValues { (id, g) -> if (id in ids) g.copy(given = false) else g })
+        if (env.store.data.let { d -> d.pairStates.keys.any(::ofIt) || d.listingGaps.any { (id, g) -> id in ids && g != g.anew() } }) env.store.update { d ->
+            d.copy(pairStates = d.pairStates.filterKeys { !ofIt(it) }, listingGaps = d.listingGaps.mapValues { (id, g) -> if (id in ids) g.anew() else g })
         }
     }
 
@@ -156,6 +160,6 @@ internal object NwayRestart {
         val keys = kept.mapTo(HashSet()) { FileStore.pairKey(it.down.id, it.down.linkedJobId ?: it.down.id) }
         SharedGroups.lost(env, group.id)
         val ups = kept.mapNotNullTo(HashSet()) { it.up?.id }
-        env.store.update { d -> d.copy(pairStates = d.pairStates - keys, listingGaps = d.listingGaps.mapValues { (id, g) -> if (id in ups) g.copy(given = false) else g }) }
+        env.store.update { d -> d.copy(pairStates = d.pairStates - keys, listingGaps = d.listingGaps.mapValues { (id, g) -> if (id in ups) g.anew() else g }) }
     }
 }
