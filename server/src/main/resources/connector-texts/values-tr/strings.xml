@@ -52,4 +52,7 @@
     <string name="browser_needs_package">%1$s bilgisayarın tarayıcısına ihtiyaç duyar ve bu Trackhop paketi onu açamaz. Trackhop\'u trackhop.org adresinden yükleyin.</string>
     <string name="browser_needs_container">%1$s yalnızca bu sunucunun yanındaki Trackhop tarayıcısıyla çalışır.</string>
     <string name="browser_error_only">%1$s: oturum açma tamamlanmadı. Sayfayı yeniden açıp orada tamamlayın.</string>
+    <string name="browser_needs_password">Önce SONGPORT_PASSWORD ayarlayın: bu sunucunun parolası yok, bu yüzden ona ulaşan herkes bu tarayıcıyı ve orada oturum açılmış hesapları kullanabilir.</string>
+    <string name="browser_no_sandbox">Chromium\'un kendi koruması burada kapalı, çünkü bu kapsayıcının kuralları buna izin vermiyor: açılan sayfanın çevresindeki tek engel kapsayıcıdır.</string>
+    <string name="browser_no_sandbox_more">Nasıl açılır</string>
 </resources>

@@ -54,6 +54,12 @@ internal class BrowserAgent(
     private var number = 90
 
     val port: Int get() = door.localPort
+    /** Chromium does not start without its sandbox unless it is told to: what it was told is how it is. */
+    val sandboxed: Boolean = "--no-sandbox" !in launcher.extra
+    /** The pages of the browser open now are in a process space of their own: its sandbox, seen from outside. */
+    internal fun walled(): Boolean = running?.descendants()?.toList().orEmpty().any { p ->
+        runCatching { File("/proc/${p.pid()}/status").readLines().first { it.startsWith("NSpid:") }.split(Regex("\\s+")).size > 2 }.getOrDefault(false)
+    }
 
     fun start(bind: InetAddress?, port: Int): BrowserAgent {
         home.mkdirs()
@@ -95,13 +101,16 @@ internal class BrowserAgent(
         val ask = runCatching { Json.parseToJsonElement(line(input) ?: return false).jsonObject }.getOrNull() ?: return false
         if (!knows(ask.text("key").orEmpty())) { Thread.sleep(500); say(output, "error" to "key"); return false }
         c.soTimeout = 0
-        when (val op = ask.text("op").orEmpty()) {
-            "hello" -> say(output, "ok" to true, "version" to version())
+        val op = ask.text("op").orEmpty()
+        // A profile without a name would be the folder of them all.
+        if (op in PROFILED && ask.text("profile")?.matches(PROFILE) != true) { say(output, "error" to "profile"); return false }
+        when (op) {
+            "hello" -> say(output, "ok" to true, "version" to version(), "sandbox" to sandboxed)
             "forget" -> {
                 // The browser that was in it may still be writing its last files.
                 if (!turn.tryAcquire(WAIT_S, TimeUnit.SECONDS)) { say(output, "error" to "busy"); return false }
-                val gone = try { ask.text("profile")?.let { launcher.forget(it) } } finally { turn.release() }
-                if (gone == false) say(output, "error" to "forget") else say(output, "ok" to true)
+                val gone = try { launcher.forget(ask.text("profile")!!) } finally { turn.release() }
+                if (!gone) say(output, "error" to "forget") else say(output, "ok" to true)
             }
             "gate" -> {
                 val of = ask.text("opening")?.takeIf { it.length in 16..64 } ?: run { say(output, "error" to "opening"); return false }
@@ -123,7 +132,7 @@ internal class BrowserAgent(
     }
 
     private fun browser(op: String, ask: JsonObject, c: Socket, input: InputStream, output: OutputStream) {
-        val profile = ask.text("profile") ?: return say(output, "error" to "profile")
+        val profile = ask.text("profile")!!
         val start = WindowStart(
             ask.text("url")?.takeIf { it.startsWith("http://") || it.startsWith("https://") } ?: "about:blank",
             ask.int("width").coerceIn(500, 1920), ask.int("height").coerceIn(400, 1600), ask.int("scale").coerceIn(1, 2),
@@ -179,7 +188,7 @@ internal class BrowserAgent(
             do { number = if (number > 190) 90 else number + 1 } while (File("/tmp/.X$number-lock").exists())
             name = ":$number"
             val command = displayServer + listOf(name, "-geometry", "${width}x$height", "-depth", "24", "-rfbunixpath", file.path, "-rfbunixmode", "0600", "-rfbport", "-1", "-SecurityTypes", "None",
-                "-SendCutText=0", "-AcceptCutText=0", "-SendPrimary=0", "-SetPrimary=0", "-AcceptSetDesktopSize=0", "-nolisten", "tcp")
+                "-SendCutText=0", "-AcceptCutText=0", "-SendPrimary=0", "-SetPrimary=0", "-AcceptSetDesktopSize=0", "-nolisten", "tcp", "-nolisten", "local")
             process = ProcessBuilder(command).apply { environment().putAll(displayEnvironment) }.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
             val deadline = System.currentTimeMillis() + 15_000
             while (!file.exists()) {
@@ -242,6 +251,8 @@ internal class BrowserAgent(
         /** How long an opening waits for the one before it to end. */
         private const val WAIT_S = 20L
         const val PORT = 9333
+        private val PROFILED = setOf("window", "read", "driven", "forget")
+        private val PROFILE = Regex("[A-Za-z0-9_-]{1,64}")
 
         fun line(input: InputStream, max: Int = 16 * 1024): String? {
             val b = java.io.ByteArrayOutputStream()
@@ -254,14 +265,18 @@ internal class BrowserAgent(
 
         /**
          * What a container asks of the command line. A container's /dev/shm is 64 MB and Chromium fails on a
-         * big page there: its files go to /tmp. Chromium's own sandbox needs namespaces that Docker's default
-         * rules refuse: used where they are there, and where they are not the container is the box, with
-         * nothing in it but the profiles and no way out but Trackhop's gate.
+         * big page there: its files go to /tmp. Chromium's own sandbox needs namespaces of its own, which
+         * Docker's default rules refuse (seen with Docker 29): used where they are there; where they are not
+         * the container is the only wall, and that is said ([sandboxLine], the connector's page).
          */
-        private fun own(): List<String> = listOf("--disable-dev-shm-usage") + if (namespaces()) emptyList() else listOf("--no-sandbox")
+        private fun own(): List<String> = listOf("--disable-dev-shm-usage", "--disable-breakpad") + if (namespaces()) emptyList() else listOf("--no-sandbox")
         private fun namespaces(): Boolean = runCatching {
             ProcessBuilder("unshare", "--user", "--pid", "--fork", "true").redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().let { it.waitFor(5, TimeUnit.SECONDS) && it.exitValue() == 0 }
         }.getOrDefault(false)
+
+        internal fun sandboxLine(on: Boolean): String =
+            if (on) "Chromium's own sandbox: on."
+            else "Chromium's own sandbox: OFF, because this container's rules refuse it. A page that gets out of the browser is in this container. How to turn it on: https://trackhop.org/guide/docker#chromiums-own-sandbox"
 
         /**
          * `trackhop-entrypoint browser check`: a window opened here on an empty page of ours, its picture, its
@@ -281,6 +296,8 @@ internal class BrowserAgent(
                             if (who == null) return if (w.open) "the browser opened no page" else "the browser left at once"
                             if (w.display?.next(0, 10_000) == null) return "the display showed nothing"
                             say("The browser says it is: ${who.userAgent}")
+                            if (agent.sandboxed && !agent.walled()) return "its sandbox should be on and is not"
+                            say(sandboxLine(agent.sandboxed))
                         }
                     }
                     place.read(profile).use { it.cookies() }
@@ -306,6 +323,7 @@ internal class BrowserAgent(
             val agent = BrowserAgent(launcher, home, listOf(display), env["TRACKHOP_BROWSER_KEY"]?.trim()?.takeIf { it.isNotEmpty() })
                 .start(env["TRACKHOP_BROWSER_BIND"]?.let { InetAddress.getByName(it) }, env["TRACKHOP_BROWSER_PORT"]?.toIntOrNull() ?: PORT)
             println("Trackhop browser: ready on port ${agent.port}, ${agent.version() ?: "version unknown"}. It starts a browser only when Trackhop asks.")
+            println(sandboxLine(agent.sandboxed))
             Runtime.getRuntime().addShutdownHook(Thread { agent.close() })
             Thread.currentThread().join()
         }
@@ -343,7 +361,21 @@ internal class RemoteBrowser(address: String, private val key: String, private v
         } catch (e: Exception) { runCatching { s.close() }; throw BrowserException("browser_error_container", "the browser container does not answer (${e.javaClass.simpleName})") }
     }
 
-    override fun version(): String? = runCatching { ask("hello", timeoutMs = 12_000).let { l -> l.socket.close(); l.answer.text("version") } }.getOrNull()
+    override fun version(): String? = hello()?.text("version")
+    @Volatile override var sandboxed: Boolean? = null
+        private set
+    private fun hello(): JsonObject? = runCatching { ask("hello", timeoutMs = 12_000).let { l -> l.socket.close(); l.answer.also { sandboxed = it.flag("sandbox") } } }.getOrNull()
+
+    /** At Trackhop's start: the container learns whose it is now, not at the first sign-in, and the log says how it is. */
+    fun greet(log: (String) -> Unit) {
+        Thread({
+            repeat(20) {
+                hello()?.let { h -> log("browser container: ${h.text("version") ?: "version unknown"}. ${if (h.flag("sandbox") == false) BrowserAgent.sandboxLine(false) else BrowserAgent.sandboxLine(true)}"); return@Thread }
+                Thread.sleep(3_000)
+            }
+            log("the browser container does not answer: is it running?")
+        }, "browser-greet").apply { isDaemon = true }.start()
+    }
 
     private fun told(profile: String, start: WindowStart) = arrayOf<Pair<String, Any?>>(
         "profile" to profile, "url" to start.url, "width" to start.width.takeIf { it > 0 }.let { it ?: 1280 }, "height" to start.height.takeIf { it > 0 }.let { it ?: 800 },

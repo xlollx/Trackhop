@@ -53,4 +53,7 @@
     <string name="browser_needs_package">%1$s needs the browser of the computer, and this package of Trackhop cannot open it. Install Trackhop from trackhop.org.</string>
     <string name="browser_needs_container">%1$s works only with the Trackhop browser next to this server.</string>
     <string name="browser_error_only">%1$s: the sign-in did not finish. Open the page again and complete it there.</string>
+    <string name="browser_needs_password">Set SONGPORT_PASSWORD first: this server has no password, so anyone who reaches it could use this browser and the accounts signed in there.</string>
+    <string name="browser_no_sandbox">Chromium\'s own protection is off here, because this container\'s rules do not allow it: the container is the only wall around the page that opens.</string>
+    <string name="browser_no_sandbox_more">How to turn it on</string>
 </resources>

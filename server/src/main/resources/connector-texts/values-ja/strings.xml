@@ -52,4 +52,7 @@
     <string name="browser_needs_package">%1$s にはパソコンのブラウザが必要ですが、このパッケージの Trackhop では開けません。trackhop.org から Trackhop をインストールしてください。</string>
     <string name="browser_needs_container">%1$s は、このサーバーの隣に Trackhop ブラウザがないと動作しません。</string>
     <string name="browser_error_only">%1$s：サインインが完了していません。もう一度ページを開いて、そこで完了してください。</string>
+    <string name="browser_needs_password">先に SONGPORT_PASSWORD を設定してください。このサーバーにはパスワードがないため、アクセスできる人なら誰でもこのブラウザーと、そこでログイン済みのアカウントを使えてしまいます。</string>
+    <string name="browser_no_sandbox">このコンテナーのルールで許可されていないため、Chromium 自体の保護はここではオフです。開いたページを隔てているのはコンテナーだけです。</string>
+    <string name="browser_no_sandbox_more">オンにする方法</string>
 </resources>

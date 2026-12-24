@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicLong
  * pages, another container or a cloud's metadata address, by name or by number: the gate resolves the
  * name itself, refuses it when any of its addresses is not a public one, and connects to the very
  * address it checked, so a name that changes its mind in between gains nothing. The web's two ports
- * only. No address is ever written anywhere.
+ * and IPv4 only. No address is ever written anywhere.
  */
 internal class BrowserGate(
     /** Trackhop's own names (SONGPORT_URL's host, SONGPORT_HOSTS): refused also where they are public. */
@@ -70,7 +70,9 @@ internal class BrowserGate(
         if (all.any { !allowed(it, port) }) return null
         // The address of Trackhop's own name, under another one.
         if (own.isNotEmpty() && all.any { it in ownAddresses }) return null
-        return all.sortedBy { it is java.net.Inet6Address }.take(4).firstNotNullOfOrNull { a -> runCatching { connect(InetSocketAddress(a, port)) }.getOrNull() }
+        // By IPv4 only: with IPv6 a printer or a router of the home has an address like any other of the
+        // internet's, closed to the outside by the router and not to who is at home, as this gate is.
+        return all.filterIsInstance<java.net.Inet4Address>().take(4).firstNotNullOfOrNull { a -> runCatching { connect(InetSocketAddress(a, port)) }.getOrNull() }
     }
 
     private val ownAddresses: Set<InetAddress> by lazy { own.flatMap { n -> runCatching { resolve(n) }.getOrDefault(emptyList()) }.toSet() }

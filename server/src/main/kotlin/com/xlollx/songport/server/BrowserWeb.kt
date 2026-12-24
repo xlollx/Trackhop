@@ -24,7 +24,7 @@ import kotlinx.serialization.json.put
  * anything is opened, and once accepted a line that stays, with the way back. "" where it runs as it is.
  */
 internal fun Web.amazonNotice(p: CookieConnector): String {
-    if (p !is AmazonWebServerProvider || !AmazonNotice.needed()) return ""
+    if (p !is AmazonWebServerProvider || !AmazonNotice.needed() || AmazonNotice.accepted(env) == null && unprotected) return ""
     val at = "/connectors/${q(p.id)}"
     val day = AmazonNotice.accepted(env) ?: return """<form method="post" action="$at/amazon-accept" class="card"><h3>${h(env.text("amazon_linux_title"))}</h3>
 <p>${h(env.text("amazon_linux_text"))}</p><label class="check"><input type="checkbox" name="understood" required> ${h(env.text("amazon_linux_accept"))}</label>
@@ -33,9 +33,13 @@ internal fun Web.amazonNotice(p: CookieConnector): String {
         Html.postButton("$at/amazon-off", env.text("amazon_linux_off"), "secondary", confirm = env.text("amazon_linux_off") + "?") + "</div></div>"
 }
 
+/** The browser's sign-in is there for [p] on these pages: never where anybody could open them ([Web.unprotected]). */
+internal fun Web.offersBrowser(p: CookieConnector): Boolean = !unprotected && EngineSessions.offersSignIn(env, p)
+
 /** The way to sign in to [p] with the browser, or how to get one; "" where there is nothing to say. [languages]: the page's own. */
 internal fun Web.browserCard(p: CookieConnector, languages: String? = null): String {
     val site = WebSites.of(p.serviceId) ?: return ""
+    if (BrowserEngine.on(env) && unprotected) return """<div class="card"><p class="muted">${h(env.text("browser_needs_password"))}</p></div>"""
     val s = EngineSessions.signIn(env, p.id)
     val at = "/connectors/${q(p.id)}"
     if (s?.running == true) return watched(at, s) + when (s.step) {
@@ -55,7 +59,9 @@ internal fun Web.browserCard(p: CookieConnector, languages: String? = null): Str
         return """<div class="card"><p class="muted">${h(why)}$guide</p></div>"""
     }
     val shown = BrowserEngine.place?.shown == true
-    return """<form method="post" action="$at/browser-signin" class="card" id="browser-start"><p>${h(env.text(if (shown) "browser_signin_desc_shown" else "browser_signin_desc", site.name))}</p>
+    val open = if (BrowserEngine.place?.sandboxed != false) "" else
+        """<p class="muted">${h(env.text("browser_no_sandbox"))} <a href="https://trackhop.org/guide/docker#chromiums-own-sandbox">${h(env.text("browser_no_sandbox_more"))}</a></p>"""
+    return """<form method="post" action="$at/browser-signin" class="card" id="browser-start"><p>${h(env.text(if (shown) "browser_signin_desc_shown" else "browser_signin_desc", site.name))}</p>$open
 <input type="hidden" name="language"><input type="hidden" name="timeZone"><input type="hidden" name="width"><input type="hidden" name="height"><input type="hidden" name="scale">
 ${if (p is AmazonWebServerProvider) storeChoice(p, languages) else ""}<p><button>${h(env.text("browser_signin_button"))}</button></p></form>
 <script>(function(){var f=document.getElementById('browser-start'),w=Math.max(500,Math.min(1280,innerWidth)),n=innerWidth<700;
@@ -87,6 +93,13 @@ internal fun Web.browserRoutes(r: Web.Req, p: CookieConnector, action: List<Stri
     val back = "/connectors/${q(p.id)}"
     val post = r.method == "POST"
     val s = EngineSessions.signIn(env, p.id)
+    // Without a password anyone who reaches this server would have the window, on accounts that are signed in there.
+    if (unprotected && (action.firstOrNull() == "browser" || action == listOf("browser-signin") || action == listOf("amazon-accept"))) {
+        if (action.size > 1) empty(r.ex, 403) else redirect(r.ex, "$back?err=${q(env.text("browser_needs_password"))}")
+        return true
+    }
+    // Desktop's pages answer every user and program of the computer: a window on its owner's screen, and a yes in their name, are the owner's.
+    if (post && (action == listOf("browser-signin") || action == listOf("amazon-accept")) && !ownerHere(r)) { redirect(r.ex, "$back?err=${q(LocalOwner.NEEDED)}"); return true }
     when {
         action == listOf("browser-signin") && post -> {
             if (!EngineSessions.offersSignIn(env, p)) { redirect(r.ex, back); return true }
@@ -113,6 +126,8 @@ internal fun Web.browserRoutes(r: Web.Req, p: CookieConnector, action: List<Stri
             if (s?.running != true || BrowserEngine.place?.shown != true) { redirect(r.ex, back); return true }
             send(r.ex, 200, page(env.text("browser_page_title", s.site.name), windowPage(back, s), wide = true))
         }
+        // The page asks for the window once it is there, with a request no other site can make for it.
+        action == listOf("browser", "take") && post -> if (s?.running == true && BrowserEngine.place?.shown == true) sendBytes(r.ex, 200, s.claim().toByteArray(), "text/plain; charset=utf-8") else empty(r.ex, 410)
         action.size == 2 && action[0] == "browser" -> {
             // Everything below is for the one page that has this window now.
             if (s == null || !s.has(r.ex.requestHeaders.getFirst(TICKET))) { empty(r.ex, 403); return true }
@@ -141,6 +156,7 @@ internal fun Web.browserSignInApi(id: String, method: String, body: () -> JsonOb
         when {
             b.flag("done") == true -> s?.finish(true)
             b.flag("cancel") == true -> s?.finish(false)
+            unprotected -> return error(403, env.text("browser_needs_password"))
             !BrowserEngine.on(env) -> return error(409, BrowserEngine.needed(env, p.displayName))
             AmazonNotice.asks(env, p) -> return error(409, env.text("amazon_linux_ask", p.displayName) + " $page")
             BrowserEngine.place?.shown == true -> return error(409, "The browser's window is shown in Trackhop's page: open $page and sign in there.")
@@ -154,7 +170,7 @@ internal fun Web.browserSignInApi(id: String, method: String, body: () -> JsonOb
     }
     json(200, buildJsonObject {
         val s = EngineSessions.signIn(env, p.id)
-        put("offered", EngineSessions.offersSignIn(env, p))
+        put("offered", offersBrowser(p))
         // none, opening, open, checking, done, failed; message: why it failed.
         put("state", s?.step?.name?.lowercase() ?: "none"); put("message", s?.message)
         put("connected", p.isConnected(env)); put("account", p.accountName(env)); put("page", page)
@@ -199,9 +215,9 @@ private fun Web.windowPage(back: String, s: EngineSessions.SignIn): String {
 #bw-keys{position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0}#bw-type{display:none;gap:6px;margin:8px 0;align-items:center;flex-wrap:wrap}#bw-type input[type=text],#bw-type input[type=password]{flex:1 1 180px;margin:0;font-size:16px}
 #bw-type button{margin:0}@media(pointer:coarse){#bw-type{display:flex}}</style>
 <div id="bw-warn" class="card err" hidden><p>${t("browser_http_warning")}</p><p><button type="button" id="bw-go">${t("browser_http_continue")}</button></p></div>
-<div id="bw-box" data-ticket="${s.claim()}"><div class="actions">${Html.postButton("$back/browser-done", env.text("browser_done_button"))} ${Html.postButton("$back/browser-close", env.text("browser_cancel_button"), "secondary")}</div>
+<div id="bw-box"><div class="actions">${Html.postButton("$back/browser-done", env.text("browser_done_button"))} ${Html.postButton("$back/browser-close", env.text("browser_cancel_button"), "secondary")}</div>
 <p class="muted">${t("browser_page_hint", s.site.name)}</p>
-<div id="bw-type"><input type="password" id="bw-text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="${t("browser_page_type")}" placeholder="${t("browser_page_type")}">
+<div id="bw-type"><input type="password" id="bw-text" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="${t("browser_page_type")}" placeholder="${t("browser_page_type")}">
 <button type="button" class="secondary" id="bw-back" aria-label="Backspace">⌫</button><button type="button" class="secondary" id="bw-tab" aria-label="Tab">⇥</button><button type="button" class="secondary" id="bw-enter" aria-label="Enter">↵</button>
 <label><input type="checkbox" id="bw-show"> ${t("browser_page_show")}</label></div>
 <canvas id="bw" width="${maxOf(500, s.display?.width ?: 500)}" height="${maxOf(420, s.display?.height ?: 420)}" role="img" aria-label="${t("browser_page_title", s.site.name)}"></canvas>

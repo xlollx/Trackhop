@@ -130,7 +130,12 @@ class BrowserGateTest {
     @Test fun `it says whether Chromium's own protection is on`() {
         val a = agent(key = one)
         val hello = Socket(InetAddress.getLoopbackAddress(), a.port).use { s -> s.soTimeout = 5_000; s.getOutputStream().write("{\"key\":\"$one\",\"op\":\"hello\"}\n".toByteArray()); s.getInputStream().readBytes().decodeToString() }
-        assertTrue(hello, "\"sandbox\":" in hello)
+        assertTrue(hello, "\"sandbox\":true" in hello)
+        // Told to do without it, it says that, to Trackhop too.
+        val b = BrowserAgent(BrowserLauncher(File("/nowhere/chromium"), tmp.newFolder(), "Linux", listOf("--no-sandbox")), tmp.newFolder(), listOf("/nowhere/display"), one, log = {}).start(InetAddress.getLoopbackAddress(), 0).also { open += it }
+        val said = java.util.concurrent.LinkedBlockingQueue<String>()
+        place(b, one).let { p -> assertNull(p.sandboxed); p.greet(said::add); assertTrue(said.poll(10, java.util.concurrent.TimeUnit.SECONDS)!!.contains("sandbox: OFF")); assertEquals(false, p.sandboxed) }
+        place(a, one).let { p -> p.greet(said::add); assertTrue(said.poll(10, java.util.concurrent.TimeUnit.SECONDS)!!.contains("sandbox: on")); assertEquals(true, p.sandboxed) }
     }
 
     @Test fun `what is not asked properly is not answered`() {
@@ -141,6 +146,9 @@ class BrowserGateTest {
         assertTrue("error" in say("""{"key":"$one","op":"shell"}"""))
         // A door for a window that is not this caller's is never handed over.
         assertTrue("error" in say("""{"key":"$one","op":"gate"}"""))
+        // The folder of all the profiles is nobody's profile.
+        for (name in listOf("", "..", "a/b", ".")) assertTrue(name, "error" in say("""{"key":"$one","op":"forget","profile":"$name"}"""))
+        assertTrue("error" in say("""{"key":"$one","op":"forget"}"""))
         // A browser that is not there is said, and nothing hangs.
         assertEquals("browser_error_start", refusal { place(a, one).window("p", WindowStart("https://music.example/")) })
         assertEquals("browser_error_container", refusal { RemoteBrowser("127.0.0.1:1", one) { start -> BrowserGate(emptySet(), start) }.window("p", WindowStart("https://music.example/")) })

@@ -253,6 +253,7 @@ fun launch(
     val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions)
     ServerPlugins.installSources(env, edition)
     env.log("browser", BrowserEngine.place?.let { "sign-in in the browser: ${it.name}" } ?: "no browser for signing in (${BrowserEngine.missing ?: "off"}): the web connectors take pasted sessions")
+    (BrowserEngine.place as? RemoteBrowser)?.greet { env.log("browser", it) }
     // A first start: the services the server offers are not listed until the user adds them, as in the app.
     if (!env.store.data.settings.connectorsInit) env.store.updateSettings { it.copy(connectorsInit = true) }
 

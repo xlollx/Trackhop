@@ -61,7 +61,9 @@ object BrowserEngine {
         if (headless) return
         val exe = BrowserFinder.locate(env, os)
         if (exe == null) { missing = "none"; return }
-        place = LocalBrowser(BrowserLauncher(exe, BrowserFinder.profilesRoot(exe, dataDir, env), os, env["TRACKHOP_BROWSER_ARGS"]?.split(' ')?.filter { it.isNotBlank() }.orEmpty()))
+        // Signing in to Google's site signs in to that site, not the browser itself, and nothing of the profile goes to Google.
+        val extra = listOf("--disable-sync", "--allow-browser-signin=false") + env["TRACKHOP_BROWSER_ARGS"]?.split(' ')?.filter { it.isNotBlank() }.orEmpty()
+        place = LocalBrowser(BrowserLauncher(exe, BrowserFinder.profilesRoot(exe, dataDir, env), os, extra))
     }
 
     /** The profile of connector [id] for the person whose data is in [dataDir]: one per account, a name that says neither. */
@@ -90,7 +92,10 @@ internal data class WindowStart(
     val timeZone: String? = null,
     /** Out of the user's way: a page opened for Trackhop's own work. */
     val hidden: Boolean = false,
-)
+) {
+    /** Its size, for the windows that nobody looks at; null: the computer's own way. */
+    fun look(): String? = if (width > 0 && height > 0) "${width}x${height}x$scale" else null
+}
 
 /** A window with nothing attached to it: open until the user closes it or [close]. */
 internal interface PlainWindow : AutoCloseable {
@@ -114,6 +119,8 @@ internal interface BrowserPlace {
     val linux: Boolean get() = shown
     /** Changes when the browser is updated; null when it cannot be told now. */
     fun version(): String?
+    /** False where Chromium runs without its own sandbox, and the container is the only wall; null when it is not known yet. */
+    val sandboxed: Boolean? get() = true
     /** An ordinary window, nothing attached. */
     fun window(profile: String, start: WindowStart): PlainWindow
     /** A closed profile, read without any connection: no name resolves in that browser. */
@@ -302,6 +309,9 @@ internal class BrowserSession(val cdp: Cdp, private val onClose: () -> Unit) : A
      */
     fun localStorage(origin: String, timeoutMs: Long = 10_000): Map<String, String> {
         val s = newPage()
+        // Nor by the site's own service worker, which would give back the page it kept.
+        cdp.call("Network.enable", session = s)
+        cdp.call("Network.setBypassServiceWorker", jsonOf("bypass" to true), s)
         cdp.call("Fetch.enable", jsonOf("patterns" to JsonArray(listOf(jsonOf("urlPattern" to "*")))), s)
         // The navigation's own answer comes only once the request below is answered: not waited for here.
         val going = Thread({ runCatching { navigate(s, "$origin/") } }, "browser-storage").apply { isDaemon = true; start() }
@@ -341,7 +351,7 @@ internal class BrowserLauncher(
     val exe: File,
     private val root: File,
     private val os: String = System.getProperty("os.name"),
-    private val extra: List<String> = emptyList(),
+    val extra: List<String> = emptyList(),
     /** What every start gets besides: the virtual display's own (DISPLAY, HOME). */
     private val environment: Map<String, String> = emptyMap(),
 ) {
@@ -356,8 +366,9 @@ internal class BrowserLauncher(
         add("--user-data-dir=${folder(profile).absolutePath}")
         add("--no-first-run"); add("--no-default-browser-check")
         if (mode != Mode.WINDOW) add(if (windows) "--remote-debugging-port=0" else "--remote-debugging-pipe")
-        // The last session is taken up again, or the cookies made to last only as long as it are gone.
-        if (mode == Mode.READ) { add("--headless=new"); add("--restore-last-session") }
+        // The last session is taken up again, or the cookies made to last only as long as it are gone; but none
+        // of its pages: one kept by the browser would run here, with no connection, and see who drives it.
+        if (mode == Mode.READ) { add("--headless=new"); add("--restore-last-session"); add("--no-startup-window") }
         if (start != null) {
             if (start.hidden) { add("--window-position=-32000,-32000"); add("--window-size=1280,900"); add("--mute-audio") }
             else if (start.width > 0) { add("--window-position=0,0"); add("--window-size=${start.width},${start.height}") }
@@ -372,13 +383,17 @@ internal class BrowserLauncher(
         addAll(extra)
         // Nobody is asked anything: no name resolves. The last word, whatever [extra] says.
         if (mode == Mode.READ) { add("--host-resolver-rules=MAP * ~NOTFOUND"); add("--no-proxy-server") }
-        add(start?.url ?: "about:blank")
+        if (mode != Mode.READ) add(start?.url ?: "about:blank")
     }
 
     /** A started browser: its process, and its two pipe ends when it is one Trackhop talks to on Unix. */
     fun start(mode: Mode, profile: String, start: WindowStart?, proxy: String? = null, display: String? = null): Process {
         val dir = folder(profile)
-        if (!dir.isDirectory && !dir.mkdirs()) throw BrowserException("browser_error_start", "no folder for the browser's profile")
+        if (!dir.isDirectory) {
+            if (!dir.mkdirs()) throw BrowserException("browser_error_start", "no folder for the browser's profile")
+            // A new profile does not offer to keep the password: Trackhop's folder is no place for it.
+            runCatching { File(dir, "Default").apply { mkdirs() }.let { File(it, "Preferences") }.writeText("""{"credentials_enable_service":false,"profile":{"password_manager_enabled":false}}""") }
+        }
         ownerOnly(dir)
         File(dir, "DevToolsActivePort").delete()
         val args = arguments(mode, profile, start, proxy)

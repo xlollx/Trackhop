@@ -508,7 +508,7 @@ class BrowserRealTest {
         }.method(method, HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofByteArray())
 
         assertEquals(303, send("POST", "/browser-signin", "language=it-IT&timeZone=Asia%2FTokyo&width=500&height=800&scale=2").statusCode())
-        val ticket = Regex("data-ticket=\"([0-9a-z]+)\"").find(String(send("GET", "/browser").body()))!!.groupValues[1]
+        val ticket = String(send("POST", "/browser/take").body())
         until("the service's page") { hits.any { it.path == "/" && it.host == "service.example" } }
         var size = 0
         until("a picture") { val f = send("GET", "/browser/next?v=0", ticket = ticket); if (f.statusCode() == 200) size = f.body().size; size > 5_000 }
@@ -551,6 +551,7 @@ class BrowserRealTest {
         val stories = hits.count { it.path == "/story" }
         EngineSessions.visit(env, p.id, WebSites.of(p.serviceId)!!, null, 20_000) { _, _, _ -> if (hits.count { it.path == "/story" } > stories) true else null }
         theSameUser()
+        assertEquals("nor another screen", listOf(told.s("dpr"), told.s("w"), told.s("sw"), told.s("sh")), story().let { s -> listOf(s.s("dpr"), s.s("w"), s.s("sw"), s.s("sh")) })
         oneStory(driven = true, afterwards = hits.filter { ours(it) && it.host.endsWith("music.apple.com") }, onScreen = true)
         assertNotNull(p.accountName(env))
         // The container's folder holds the profile and nothing that says whose it is.

@@ -24,10 +24,12 @@ data class BrowserIdentity(
     val version: String? = null,
     /** "Europe/Rome": the clock of the user who signed in, where the browser is not on their own computer. In no header. */
     val zone: String? = null,
+    /** "500x800x2": the window of the sign-in and how sharp it was ([WindowStart.look]), where the browser is not on their own computer. In no header. */
+    val look: String? = null,
 ) {
     /** For Tokens.extra; [UA] is the key pasted sessions have always had. */
     fun extra(): Map<String, String> = listOfNotNull(
-        UA to userAgent, brands?.let { BRANDS to it }, mobile?.let { MOBILE to it }, platform?.let { PLATFORM to it }, language?.let { LANGUAGE to it }, version?.let { VERSION to it }, zone?.let { ZONE to it },
+        UA to userAgent, brands?.let { BRANDS to it }, mobile?.let { MOBILE to it }, platform?.let { PLATFORM to it }, language?.let { LANGUAGE to it }, version?.let { VERSION to it }, zone?.let { ZONE to it }, look?.let { LOOK to it },
     ).toMap()
 
     /**
@@ -44,16 +46,19 @@ data class BrowserIdentity(
         private const val LANGUAGE = "browserLanguage"
         const val VERSION = "browserVersion"
         private const val ZONE = "browserZone"
-        private val KEYS = setOf(UA, BRANDS, MOBILE, PLATFORM, LANGUAGE, VERSION, ZONE)
+        private const val LOOK = "browserLook"
+        private val KEYS = setOf(UA, BRANDS, MOBILE, PLATFORM, LANGUAGE, VERSION, ZONE, LOOK)
 
         /**
          * How a window that nobody looks at starts for the session that said [who]: in the container with the
-         * language and the clock of the sign-in, so that the same browser does not come back as somebody from
+         * language, the clock and the size of the sign-in, so that the same browser does not come back as somebody from
          * elsewhere; on the user's own computer both are the computer's.
          */
-        internal fun unseen(place: BrowserPlace, who: BrowserIdentity?, url: String): WindowStart =
-            if (!place.shown) WindowStart(url, hidden = true)
-            else WindowStart(url, hidden = true, language = who?.language?.substringBefore(',')?.substringBefore(';')?.trim()?.takeIf { it.isNotEmpty() }, timeZone = who?.zone)
+        internal fun unseen(place: BrowserPlace, who: BrowserIdentity?, url: String): WindowStart {
+            if (!place.shown) return WindowStart(url, hidden = true)
+            val (w, h, scale) = who?.look?.split('x')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 3 } ?: listOf(0, 0, 1)
+            return WindowStart(url, w, h, scale, hidden = true, language = who?.language?.substringBefore(',')?.substringBefore(';')?.trim()?.takeIf { it.isNotEmpty() }, timeZone = who?.zone)
+        }
 
         /**
          * The headers a session's calls carry besides the ones each client sets. Empty for a session
@@ -71,11 +76,11 @@ data class BrowserIdentity(
 
         /** What [extra] and [into] kept; null when no browser is known. */
         fun from(extra: Map<String, String>?): BrowserIdentity? =
-            extra?.get(UA)?.let { BrowserIdentity(it, extra[BRANDS], extra[MOBILE], extra[PLATFORM], extra[LANGUAGE], extra[VERSION], extra[ZONE]) }
+            extra?.get(UA)?.let { BrowserIdentity(it, extra[BRANDS], extra[MOBILE], extra[PLATFORM], extra[LANGUAGE], extra[VERSION], extra[ZONE], extra[LOOK]) }
 
-        /** [tokens] with this identity in place of the one it had; the clock, which no request says, stays. */
+        /** [tokens] with this identity in place of the one it had; the clock and the window, which no request says, stay. */
         fun into(tokens: Tokens, identity: BrowserIdentity): Tokens =
-            tokens.copy(extra = tokens.extra.filterKeys { it !in KEYS } + identity.copy(zone = identity.zone ?: tokens.extra[ZONE]).extra())
+            tokens.copy(extra = tokens.extra.filterKeys { it !in KEYS } + identity.copy(zone = identity.zone ?: tokens.extra[ZONE], look = identity.look ?: tokens.extra[LOOK]).extra())
 
         /** From the headers of a request the browser made; null when it is not a browser's. */
         fun of(header: (String) -> String?, version: String? = null): BrowserIdentity? {

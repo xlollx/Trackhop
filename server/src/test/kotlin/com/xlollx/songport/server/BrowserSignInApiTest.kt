@@ -132,7 +132,7 @@ class BrowserSignInApiTest {
             val s = EngineSessions.start(env, Providers.byId("apple_bridge") as CookieConnector, WindowStart(""))!!
             until { s.step == EngineSessions.Step.OPEN }
             val ticket = s.claim()
-            assertFalse("data-ticket" in page(at, "GET", "apple_bridge/browser").body())
+            assertFalse("bw-box" in page(at, "GET", "apple_bridge/browser").body())
             assertTrue("the page that had it still has", s.has(ticket))
             for ((m, p) in listOf("GET" to "next?v=0", "POST" to "input", "POST" to "take")) assertEquals(p, 403, client.send(java.net.http.HttpRequest.newBuilder(URI("$at/connectors/apple_bridge/browser/$p"))
                 .header("X-Trackhop-Window", ticket).header("Origin", at).method(m, java.net.http.HttpRequest.BodyPublishers.noBody()).build(), java.net.http.HttpResponse.BodyHandlers.discarding()).statusCode())
