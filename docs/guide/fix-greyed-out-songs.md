@@ -72,9 +72,9 @@ so instead of guessing. The full details are in [Unplayable tracks](unplayable-t
 
 ## Can it check by itself?
 
-Yes. In *Settings*, turn on **Weekly check for unplayable tracks**. Once a week Trackhop looks
-through your playlists and sends a notification when something can no longer be played. It never
-changes anything on its own: the notification opens the tool, and you decide.
+Yes. In *Settings*, turn on **Tell me when a song disappears or is swapped**. Once a week Trackhop
+looks through your playlists and sends one notice when something can no longer be played, or when the
+service put [another version in its place](swapped-songs). It never changes anything on its own.
 
 ## Where did the song go?
 

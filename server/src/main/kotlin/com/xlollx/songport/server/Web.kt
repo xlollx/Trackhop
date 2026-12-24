@@ -450,6 +450,7 @@ class Web(
         if (jobs.isEmpty()) body.append("""<p class="muted">No syncs yet.</p>""")
         // Many syncs reaching one service at once (issue #56): said once, until the group changes.
         body.append(crowdCard())
+        body.append(playlistCheckOffer())
         body.append(interruptedCards("/"))
         // Find and filter as in the app: a search (genre:metal asks for exactly that tag) and chips for
         // the favourites, the labels and the tags. The starred syncs come first.

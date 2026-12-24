@@ -181,6 +181,7 @@ shows); a `<playlist>` its name or id.
 | `trackhop patterns layout <layout>` | `auto`, `artist_title`, `artist_album_title` or `custom`. |
 | `trackhop patterns try <line>` | Reads a line or a path from a file with your patterns (or with `--pattern P`, repeated): what is the artist, the album, the title. Saves nothing. |
 | `trackhop backup` | Backs up every playlist now (`--wait` to wait for the end). |
+| `trackhop news` | What came, went or was swapped in your playlists without you ([more](swapped-songs)). `news mine <notice> <song>` puts your version of a swapped song back, `news fine <notice> [<song>]` leaves it as it is and does not bring it up again. `trackhop unplayable weekly on\|off\|now` is the look that finds them. |
 | `trackhop timemachine` | The playlists whose earlier versions are known, noted as syncs and backups read them. `timemachine keep 0\|30\|90\|365`: for how many days (0: off, and deletes them). |
 | `trackhop timemachine show <service> <playlist> [<version>] [--compare now\|<version>]` | A playlist's versions; one version's songs; with `--compare`, what left and what came since. |
 | `trackhop timemachine restore <service> <playlist> <version> missing\|copy\|exact` | The way back: `missing` adds the songs that left, `copy` makes a new private playlist as it was, `exact` makes the playlist itself what it was (`--wait` to wait for the end). `timemachine forget <service> <playlist>` deletes its versions. |

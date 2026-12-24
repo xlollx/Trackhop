@@ -75,7 +75,7 @@ strumento lo dice invece di tirare a indovinare. Tutti i dettagli in
 
 ## Può controllare da solo?
 
-Sì. In *Opzioni* accendi **Controllo settimanale dei brani non riproducibili**. Una volta a
+Sì. In *Opzioni* accendi **Avvisami quando un brano sparisce o viene cambiato**. Una volta a
 settimana Trackhop guarda le tue playlist e ti manda una notifica quando qualcosa non si può più
 ascoltare. Non cambia mai niente da solo: la notifica apre lo strumento e decidi tu.
 

@@ -45,8 +45,9 @@ included where the service has them) and tap **Check**.
 
 ## The weekly check
 
-Settings → **Weekly check for unplayable tracks**. Once a week Trackhop looks through your
-playlists and sends a notification when something can no longer be played. It never changes
-anything by itself: the notification opens the tool, and you decide.
+Settings → **Tell me when a song disappears or is swapped**. Once a week Trackhop looks through your
+playlists and tells you when a song can no longer be played, or when the service put
+[another version in its place](swapped-songs). It never changes anything by itself: the notice opens
+**Tools › News about your playlists**, and you decide.
 
 [Back to the guide](./)
