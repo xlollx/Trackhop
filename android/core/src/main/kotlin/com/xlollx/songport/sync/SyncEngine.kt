@@ -1652,6 +1652,8 @@ class SyncEngine(
             // Nor was one it lacks while a main playlist has not given its songs: that one waits for them, or for the user ([waitsWhy]).
             var waits = emptySet<String>()
             val waitsWhy = ArrayList<String>()
+            // Said by an earlier run, and still so: for the page that shows what waits, and no news.
+            var stillWhy: String? = null
             // The source counts more than it lists, and not as it always does: what is missing may be the songs it did not send.
             // Song by song, those that earlier runs found missing too are past that ([ListingGap]).
             if (gapTrusted && extra.isNotEmpty() && gapBefore?.swapped(gap, toAdd.size) == true) gapTrusted = false
@@ -1688,7 +1690,9 @@ class SyncEngine(
                 waits = waits + doubt
                 // Said by the run that finds them, and in every preview, as that is where the user can let them go.
                 fun said(why: HiddenSongs.Why) = !interactive && hidden.songs.values.none { it.why == why && !it.told }
-                if (doubt.size > left.size && !said(HiddenSongs.Why.OPEN)) waitsWhy += str("note_multi_hidden", doubt.size - left.size, src.displayName, allSource.size, srcCounted)
+                if (doubt.size > left.size) str("note_multi_hidden", doubt.size - left.size, src.displayName, allSource.size, srcCounted).let {
+                    if (!said(HiddenSongs.Why.OPEN)) waitsWhy += it else if (hidden.songs.values.any { m -> m.why == HiddenSongs.Why.OPEN }) stillWhy = it
+                }
                 if (left.isNotEmpty() && !said(HiddenSongs.Why.GONE)) waitsWhy += str("note_multi_hidden_gone", left.size, src.displayName)
             }
             if (uncounted.isNotEmpty()) {
@@ -1792,7 +1796,7 @@ class SyncEngine(
                             // Songs that a service hides are no removals on hold, unless the user has to say which of them are.
                             heldBack = extra.size - toRemove.size - if (asks) left.size else doubt.size
                             notes += waitsWhy
-                            heldWhy = waitsWhy
+                            heldWhy = waitsWhy + listOfNotNull(stillWhy)
                             env.log("engine", "${job.name}: ${waits.size} ${tracksWord(waits.size)} not removed yet: ${named(extra.filter { it.id in waits })} (${waitsWhy.joinToString("; ")})")
                         }
                     }

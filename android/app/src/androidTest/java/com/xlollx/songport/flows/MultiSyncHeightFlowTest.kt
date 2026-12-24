@@ -36,6 +36,8 @@ import kotlin.math.abs
  */
 @RunWith(AndroidJUnit4::class)
 class MultiSyncHeightFlowTest : FlowTest() {
+    /** Saved on a worker's thread, and changed by the tests with the page open. */
+    override val drawnAsInTheApp = true
 
     private lateinit var group: SharedGroup
     private fun members() = Nway.members(app.env, group)

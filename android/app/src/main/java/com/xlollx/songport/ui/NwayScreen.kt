@@ -511,7 +511,7 @@ fun NwayGroupScreen(
     ScreenBackHandler(onClose)
     if (group == null) return
     val members = remember(data.jobs, group.id) { Nway.members(env, group) }
-    val status = remember(data.jobs, data.reports, members) { statusOf(data, members) }
+    val status = remember(data.jobs, data.reports, data.pairStates, members) { statusOf(data, members) }
     val busy = members.any { it.down.id in running.keys || it.up?.id in running.keys }
     val batches by com.xlollx.songport.sync.SyncState.batches.collectAsState()
     // The source first, then the targets; while it runs, where each service stands.
@@ -591,8 +591,8 @@ fun NwayGroupScreen(
                 val p = Providers.byId(m.playlist.provider)
                 val down = data.reports.firstOrNull { it.id == m.down.lastReportId }
                 val up = m.up?.let { u -> data.reports.firstOrNull { it.id == u.lastReportId } }
-                // The sync whose removals wait for a yes: its preview is where they are confirmed.
-                val held = listOfNotNull(m.down.takeIf { (down?.heldBack ?: 0) > 0 || m.toConfirm }, m.up?.takeIf { (up?.heldBack ?: 0) > 0 }).firstOrNull()
+                // The sync whose removals wait for a yes: its preview is where they are confirmed. Songs in doubt wait there until they are settled, not only until the next run.
+                val held = listOfNotNull(m.down.takeIf { (down?.heldBack ?: 0) > 0 || m.toConfirm }, m.up?.takeIf { (up?.heldBack ?: 0) > 0 || Nway.inDoubt(data, m) > 0 }).firstOrNull()
                 // Songs not found or matches to check: the run that left them is where they are reviewed, as from a card.
                 val review = st.report?.takeIf { st.status == CardStatus.NOT_FOUND || st.status == CardStatus.TO_CHECK }
                     ?: st.notFoundReport
@@ -652,7 +652,7 @@ fun NwayGroupScreen(
                     },
                 )
                 // Why its removals wait and what to do about it, as its last run said it.
-                if (phase == null && held != null) (down?.heldWhy.orEmpty() + up?.heldWhy.orEmpty()).distinct().ifEmpty { if (m.toConfirm) listOf(stringResource(R.string.nway_to_confirm_note)) else emptyList() }.forEach {
+                if (phase == null && held != null) Nway.waitsWhy(data, m).ifEmpty { if (m.toConfirm) listOf(stringResource(R.string.nway_to_confirm_note)) else emptyList() }.forEach {
                     Text(it, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).testTag(GROUP_WAITS_TAG), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
