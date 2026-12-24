@@ -29,4 +29,4 @@ i18n: sync-playlists
 
 費用（無料です）と必要なもの：[プレイリストを無料で移行](playlist-transfer-ja)。うまくいかないときは[トラブルシューティング](troubleshooting-ja)へ。
 
-[はじめかた](getting-started-ja) · [ガイド一覧](./)
+[はじめに](getting-started-ja) · [ガイド一覧](./)

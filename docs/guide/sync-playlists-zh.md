@@ -29,4 +29,4 @@ i18n: sync-playlists
 
 费用（免费）和所需条件：[免费迁移歌单](playlist-transfer-zh)。遇到问题？[故障排除](troubleshooting-zh)。
 
-[入门](getting-started-zh) · [全部指南](./)
+[入门指南](getting-started-zh) · [全部指南](./)

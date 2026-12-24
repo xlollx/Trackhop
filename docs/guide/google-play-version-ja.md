@@ -32,4 +32,4 @@ Google Play 版の Trackhop は、各サービスの公式インターフェー�
 
 [GitHub の Trackhop APK](https://github.com/xlollx/Trackhop/releases/latest)（と [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) 版）には、これらのログインが最初から入っているので Bridge は不要です。GitHub 版は、更新もワンタップでインストールできます。先に Google Play 版をアンインストールしてください。同期はバックアップで引き継げます。手順は [Switching between builds](versions#switching-between-builds)（英語）にあります。
 
-[はじめかた](getting-started-ja) · [トラブルシューティング](troubleshooting-ja) · [ガイド一覧](./)
+[はじめに](getting-started-ja) · [トラブルシューティング](troubleshooting-ja) · [ガイド一覧](./)

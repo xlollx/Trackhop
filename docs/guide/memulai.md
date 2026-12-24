@@ -41,7 +41,7 @@ Server pribadi (Navidrome/Subsonic, Jellyfin, Emby, Plex) hanya memerlukan alama
 Di **Jellyfin**, Anda juga dapat masuk dengan **Quick Connect**: masukkan alamat server, lalu setujui
 kode dari perangkat tempat Anda sudah masuk (tanpa kata sandi, jadi bisa digunakan dengan single sign-on).
 Pada **Ampache**, yang dihubungkan sebagai server Subsonic, kata sandinya bukan kata sandi akun Anda: lihat
-[Pemecahan masalah](troubleshooting#personal-servers).
+[Pemecahan masalah](pemecahan-masalah#personal-servers).
 Untuk file, tidak ada yang perlu disiapkan.
 
 Setelah terhubung, *⋮ → Test the connection* pada akun akan memeriksa login, playlist, dan pencarian sekaligus.
@@ -111,7 +111,7 @@ Sinkronisasi antara dua playlist pada akun yang sama akan menambahkan lagu-lagu 
 
 Spotify tidak mengizinkan koneksi resmi (kunci developer Anda sendiri) membaca playlist yang dibuat Spotify sendiri
 (Discover Weekly, Release Radar, daylist): playlist tersebut tampak kosong atau hilang. Ini aturan Spotify,
-bukan kesalahan; jalur cepat dapat membacanya. Lihat [Pemecahan masalah](troubleshooting#spotify).
+bukan kesalahan; jalur cepat dapat membacanya. Lihat [Pemecahan masalah](pemecahan-masalah#spotify).
 
 [Semua halaman panduan](./)
 

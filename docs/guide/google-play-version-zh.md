@@ -32,4 +32,4 @@ Google Play 版 Trackhop 只使用各服务的官方接口。其中一些要求�
 
 [GitHub 上的 Trackhop APK](https://github.com/xlollx/Trackhop/releases/latest)（以及 [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) 版本）已经包含这些登录方式，因此不需要 Bridge；GitHub 版本还能一键安装自己的更新。请先卸载 Google Play 版：用备份就能带走你的同步，具体步骤见 [Switching between builds](versions#switching-between-builds)（英文）。
 
-[入门](getting-started-zh) · [故障排除](troubleshooting-zh) · [全部指南](./)
+[入门指南](getting-started-zh) · [故障排除](troubleshooting-zh) · [全部指南](./)

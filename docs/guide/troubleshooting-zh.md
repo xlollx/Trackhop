@@ -65,4 +65,4 @@ i18n: troubleshooting
 
 它们在两个步骤之间生效。当一个较长的步骤正在进行时（读取大歌单、启动网页播放器），卡片会提示将在当前步骤完成后执行。
 
-[入门](getting-started-zh) · [让歌单保持同步](sync-playlists-zh) · [全部指南](./)
+[入门指南](getting-started-zh) · [让歌单保持同步](sync-playlists-zh) · [全部指南](./)

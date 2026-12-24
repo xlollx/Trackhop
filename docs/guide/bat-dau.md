@@ -33,7 +33,7 @@ Android 8.0 trở lên.
 Máy chủ cá nhân (Navidrome/Subsonic, Jellyfin, Emby, Plex) chỉ cần địa chỉ máy chủ và thông tin đăng nhập của bạn.
 Với **Jellyfin**, bạn cũng có thể đăng nhập bằng **Quick Connect**: nhập địa chỉ máy chủ, rồi phê duyệt mã từ một thiết bị mà bạn đã đăng nhập (không cần mật khẩu, nên cũng dùng được với đăng nhập một lần).
 Với **Ampache**, khi kết nối như một máy chủ Subsonic, mật khẩu không phải mật khẩu tài khoản của bạn: xem
-[Khắc phục sự cố](troubleshooting#personal-servers).
+[Khắc phục sự cố](khac-phuc-su-co#personal-servers).
 Nguồn tệp không cần thiết lập gì.
 
 Sau khi kết nối, *⋮ → Test the connection* trên tài khoản sẽ kiểm tra đăng nhập, danh sách phát và tìm kiếm trong một lần.
@@ -103,7 +103,7 @@ thông báo sau lần đăng nhập đầu tiên) sẽ đưa ra những ý tư�
 
 Spotify không cho phép kết nối chính thức (khóa nhà phát triển của riêng bạn) đọc các danh sách phát do chính Spotify
 tạo (Discover Weekly, Release Radar, daylist): chúng trông trống hoặc không xuất hiện. Đây là quy định của
-Spotify, không phải lỗi; kết nối nhanh đọc được chúng. Xem [Khắc phục sự cố](troubleshooting#spotify).
+Spotify, không phải lỗi; kết nối nhanh đọc được chúng. Xem [Khắc phục sự cố](khac-phuc-su-co#spotify).
 
 [Tất cả các trang hướng dẫn](./)
 
