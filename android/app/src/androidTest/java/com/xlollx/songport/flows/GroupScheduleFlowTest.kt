@@ -61,6 +61,8 @@ private fun tripMix(env: com.xlollx.songport.platform.Env): SharedGroup = Nway.c
  */
 @RunWith(AndroidJUnit4::class)
 class GroupScheduleFlowTest : FlowTest() {
+    /** Saved on a worker's thread, and changed by the tests with the page open. */
+    override val drawnAsInTheApp = true
 
     private lateinit var group: SharedGroup
     private fun jobs() = Nway.jobsOf(store.data, group.id)
@@ -176,6 +178,8 @@ class GroupScheduleFlowTest : FlowTest() {
  */
 @RunWith(AndroidJUnit4::class)
 class GroupPageFlowTest : FlowTest() {
+    /** Saved on a worker's thread, and changed by the tests with the page open. */
+    override val drawnAsInTheApp = true
 
     private fun deezer() = Providers.byId("deezer")!!.label(app.env)
 
