@@ -37,11 +37,12 @@ class MoreServersE2E(private val case: Case) : LiveServersIT.Harness() {
      * is no sign-in. [plays]: the server counted 2 plays of the first song, 1 of the second.
      * [counts]: the listing says how many songs a playlist has. [shuffles]: a known defect, songs added in one
      * call arrive in another order, and where it is mended: the one test of that is skipped by name, the others
-     * add the songs one by one or do not look at the order.
+     * add the songs one by one or do not look at the order. [firstStays]: the same for the first song of a
+     * playlist, which cannot be removed.
      */
     class Case(
         val server: LiveServer, val copies: Boolean, val refused: String?, val plays: Boolean = false, val counts: Boolean = false,
-        val shuffles: String? = null,
+        val shuffles: String? = null, val firstStays: String? = null,
     ) {
         override fun toString() = server.label
     }
@@ -51,7 +52,8 @@ class MoreServersE2E(private val case: Case) : LiveServersIT.Harness() {
             Case(LiveServer("LYRION", "Lyrion", { LyrionProvider() }), copies = false, refused = "error_lyrion_password", plays = true),
             Case(LiveServer("MOPIDY", "Mopidy", { MopidyProvider() }), copies = true, refused = null),
             Case(LiveServer("KOEL", "Koel", { KoelProvider() }), copies = false, refused = "koel_signin_refused", counts = true,
-                shuffles = "Koel 10.0.0 adds the songs of one call in its database's order: mended in 2.6.0"),
+                shuffles = "Koel 10.0.0 adds the songs of one call in its database's order: mended in 2.6.0",
+                firstStays = "Koel 10.0.0 refuses the position 00, which the connector writes for the first song: mended in 2.6.0"),
             Case(LiveServer("FUNKWHALE", "Funkwhale", { FunkwhaleProvider() }), copies = true, refused = "funkwhale_signin_refused", counts = true),
         )
 
@@ -135,12 +137,20 @@ class MoreServersE2E(private val case: Case) : LiveServersIT.Harness() {
         }
         p.removeTracks(ctx, pl.id, listOf(read[1]))
         assertEquals("$server: one removed, the others where they were", listOf(a.id, c.id, d.id), ids(pl.id))
-        // Two at once, the first and the last.
-        val now = p.tracks(ctx, pl.id)
-        p.removeTracks(ctx, pl.id, listOf(now.first(), now.last()))
-        assertEquals("$server: two removed", listOf(c.id), ids(pl.id))
+        p.removeTracks(ctx, pl.id, p.tracks(ctx, pl.id).drop(1))
+        assertEquals("$server: two removed in one call", listOf(a.id), ids(pl.id))
         p.deletePlaylist(ctx, pl.id); forget(p, pl.id)
         assertTrue("$server: deleted", p.playlists(ctx).none { it.id == pl.id })
+    }
+
+    @Test fun removesTheFirstSong() = runBlocking {
+        p
+        needs(case.firstStays == null, case.firstStays.orEmpty())
+        val pl = newPlaylist(p, "E2E $run first")
+        val (a, b, c) = songs(ELAN to "Doorbell", LANTERN to "Seven Kettles", QUARTET to "Gravel & Honey")
+        p.addTracks(ctx, pl.id, listOf(a, b, c))
+        p.removeTracks(ctx, pl.id, p.tracks(ctx, pl.id).let { listOf(it.first(), it.last()) })
+        assertEquals("$server: the first and the last removed", listOf(b.id), ids(pl.id))
     }
 
     @Test fun songsAddedInOneCallKeepTheirOrder() = runBlocking {
@@ -273,7 +283,10 @@ class MoreServersE2E(private val case: Case) : LiveServersIT.Harness() {
         assertSongs(why, picks.map { (a, t) -> "$a – $t" }, names(p.tracks(ctx, target)))
         val again = engine.run(ctx.store.job(j.id)!!)
         assertEquals("$server: second run: ${again.notes} ${again.error}", 0, again.added + again.removed)
-        LocalFilesProvider.removeTracks(ctx, fileId, LocalFilesProvider.tracks(ctx, fileId).let { listOf(it[0], it[3]) })
+        // The first of the list among them, where the server lets it go.
+        val held = names(p.tracks(ctx, target))
+        val leaving = if (case.firstStays == null) listOf(held[0], held[3]) else listOf(held[1], held[3])
+        LocalFilesProvider.removeTracks(ctx, fileId, LocalFilesProvider.tracks(ctx, fileId).filter { "${it.artists.first()} – ${it.title}" in leaving })
         val third = engine.run(ctx.store.job(j.id)!!)
         assertEquals("$server: mirror: ${third.notes} ${third.error}", 2, third.removed)
         assertSongs("$server: after the mirror", names(LocalFilesProvider.tracks(ctx, fileId)), names(p.tracks(ctx, target)))
