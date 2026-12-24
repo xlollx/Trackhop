@@ -1384,7 +1384,7 @@ private fun statusInfo(
         CardStatus.NEVER -> CardStatusInfo(stringResource(R.string.pill_never), Tone.Neutral, null)
         CardStatus.ERROR -> CardStatusInfo(stringResource(R.string.pill_error), Tone.Error, Icons.Filled.Warning)
         CardStatus.OFFLINE -> CardStatusInfo(stringResource(R.string.pill_stopped_offline), Tone.Neutral, Icons.Filled.CloudOff)
-        CardStatus.HELD_BACK -> CardStatusInfo(stringResource(R.string.pill_held_back), Tone.Warning, Icons.Filled.Warning) { onPreview(job) }
+        CardStatus.HELD_BACK, CardStatus.TO_CONFIRM -> CardStatusInfo(stringResource(R.string.pill_held_back), Tone.Warning, Icons.Filled.Warning) { onPreview(job) }
         CardStatus.INCOMPLETE -> CardStatusInfo(stringResource(R.string.pill_incomplete), Tone.Warning, Icons.Filled.Warning, onClick = onOpenLog)
         CardStatus.NOT_ADDED -> CardStatusInfo(stringResource(R.string.pill_not_added, report!!.notAdded.size), Tone.Warning, Icons.Filled.Warning, onClick = onOpenLog)
         // The songs not found, and apart from them those the target found and refused when added.
