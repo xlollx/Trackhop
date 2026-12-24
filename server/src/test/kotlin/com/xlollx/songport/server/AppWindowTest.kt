@@ -69,6 +69,14 @@ class AppWindowTest {
         assertFalse(get("/settings", cookie).body().contains("This iPhone"))
     }
 
+    /** Desktop's window hands a link to another site to the system's browser by a script of its own; the app sees every link itself. */
+    @Test fun aLinkToAnotherSiteIsLeftToTheApp() {
+        val cookie = window()
+        assertFalse(get("/", cookie).body().contains("trackhop-external:"))
+        Auth.appRedirect = null
+        assertTrue(get("/", cookie).body().contains("trackhop-external:"))
+    }
+
     @Test fun anAnswerInTheSystemsBrowserGoesOnToTheApp() {
         val r = get("/callback?code=a%2Bb&state=s")
         assertEquals(302, r.statusCode())

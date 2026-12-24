@@ -15,6 +15,7 @@ struct WholeApp: App {
             Pages(home: home)
                 .ignoresSafeArea(.container, edges: .bottom)
                 .safeAreaInset(edge: .bottom, spacing: 0) { SyncStrip(long: home.long) }
+                .background(Color(uiColor: home.ground).ignoresSafeArea())
                 .overlay { if home.state != .open { Waiting(home: home) } }
                 .sheet(item: $home.shared) { Share(file: $0.url) }
                 .modifier(LongScreens(home: home, long: home.long))

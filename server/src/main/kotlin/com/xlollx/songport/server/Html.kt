@@ -171,7 +171,7 @@ ${refreshSeconds?.let { """<noscript><meta http-equiv="refresh" content="$it"></
 <title>${h(title)} · Trackhop</title>
 <link rel="stylesheet" href="/style.css">
 $TEXT_SIZE
-${if (edition == Edition.DESKTOP) DESKTOP_LINKS else Pwa.HEAD}
+${if (Auth.appRedirect != null) "" else if (edition == Edition.DESKTOP) DESKTOP_LINKS else Pwa.HEAD}
 </head><body>
 <header class="top"><a class="brand" href="/"><span class="tile">$MARK</span><span class="wmw" role="img" aria-label="Trackhop">$WORDMARK</span>${if (edition.stage.isNotEmpty()) """ <span class="${edition.stage}">${edition.stage}</span>""" else ""}</a>
 ${if (showNav) "<nav>${nav(path, account)}</nav>" else ""}${supportMenu()}</header>

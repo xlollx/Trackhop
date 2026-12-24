@@ -1330,21 +1330,24 @@ $help</div>"""
         }
         return """<div class="card"><p><span class="badge">unofficial</span>$stage</p>
 <p>${h(about)} Signed in with the cookies of a browser where you are signed in. Not an official API: against $service's terms, it can stop working whenever the player changes.</p>
-<p class="muted">In a desktop browser signed in to ${h(p.cookieSite)}, open the developer tools (F12), then <b>Application</b> (<b>Storage</b> in Firefox) › <b>Cookies</b> › <code>https://${h(p.cookieSite)}</code>, and copy $cookie as <code>name=value; name=value</code>. The <code>cookie:</code> header of any request to the site, a cookies.txt or a cookie-editor JSON export work too. They are as good as your password; signing out in that browser ends them: paste fresh ones then. <a href="https://trackhop.org/guide/docker#spotify-and-deezer-without-a-key-unofficial">How to copy them</a></p></div>"""
+${if (Auth.appRedirect != null) "" else cookieSteps(p, cookie)}</div>"""
     }
+
+    /** How a computer's browser gives them; an iPhone has no such tools, and signs in on the site itself ([cookieForm]). */
+    private fun cookieSteps(p: CookieConnector, cookie: String): String = """<p class="muted">In a desktop browser signed in to ${h(p.cookieSite)}, open the developer tools (F12), then <b>Application</b> (<b>Storage</b> in Firefox) › <b>Cookies</b> › <code>https://${h(p.cookieSite)}</code>, and copy $cookie as <code>name=value; name=value</code>. The <code>cookie:</code> header of any request to the site, a cookies.txt or a cookie-editor JSON export work too. They are as good as your password; signing out in that browser ends them: paste fresh ones then. <a href="https://trackhop.org/guide/docker#spotify-and-deezer-without-a-key-unofficial">How to copy them</a></p>"""
 
     /** The pasted cookies: a Cookie header, cookies.txt or a JSON export, and optionally the browser's user agent. */
     private fun cookieForm(p: CookieConnector): String =
         // The iPhone app has a window of its own for the service's site, and fills this form itself (SiteSignIn.swift).
         (if (Auth.appRedirect == null) "" else """<div class="card"><p><a class="button" href="songport://web-signin?connector=${q(p.id)}&amp;site=${q(p.cookieSite)}">Sign in on ${h(p.cookieSite)}</a></p>
-<p class="muted">Opens the site inside Trackhop. Sign in there as usual, then press Done. The session stays on this iPhone.</p></div>""") +
-        """<form method="post" action="/connectors/${q(p.id)}/connect" class="card">
+<p class="muted">Opens the site inside Trackhop. Sign in there as usual, then press Done. The session stays on this iPhone.</p></div><details class="card"><summary>Paste the cookies by hand</summary>""") +
+        """<form method="post" action="/connectors/${q(p.id)}/connect"${if (Auth.appRedirect == null) " class=\"card\"" else ""}>
 <label>${h(p.pasteLabel)}</label>
 <textarea name="cookies" rows="6" required autocomplete="off" spellcheck="false" placeholder="${h(p.cookieExample)}  (the Cookie header, cookies.txt or a JSON export)"></textarea>
 <label>Your browser's user agent (optional)</label>
 <input type="text" name="userAgent" autocomplete="off" placeholder="Mozilla/5.0 … Chrome/… Safari/537.36">
-<p class="muted">Stored only in this server's data folder, readable by its owner only, and never written to the log.</p>
-<p><button>Connect</button></p></form>"""
+<p class="muted">${if (Auth.appRedirect == null) "Stored only in this server's data folder, readable by its owner only, and never written to the log." else "Kept in this iPhone's Keychain, and never written to the log."}</p>
+<p><button>Connect</button></p></form>""" + if (Auth.appRedirect == null) "" else "</details>"
 
     /**
      * Last.fm without an API key (#134): the signed-in last.fm web session, pasted as cookies, lets

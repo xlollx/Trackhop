@@ -12,6 +12,7 @@ final class WholeUITests: XCTestCase {
         app = XCUIApplication()
         app.launchEnvironment["PRETEND"] = environment["PRETEND"] ?? "http://127.0.0.1:18080"
         app.launchEnvironment["DARK_AFTER"] = "15"
+        app.launchEnvironment["GIVEN"] = "30"
         XCUIDevice.shared.orientation = .portrait
         open(language: "en")
     }
@@ -48,6 +49,7 @@ final class WholeUITests: XCTestCase {
 
     func test2Playlists() {
         link("Playlists")
+        link("TIDAL")
         shot("07-playlists")
         link("Road trip", part: true)
         XCTAssert(text("Karma Police").waitForExistence(timeout: 30))
@@ -148,8 +150,8 @@ final class WholeUITests: XCTestCase {
 
     /// A list from the phone's own files (the folder Trackhop has in Files) in, and a file out to iOS's share window.
     func testFilesInAndOut() {
-        link("Services")
-        link("File", part: true)
+        link("Tools")
+        link("File playlists", part: true)
         shot("26-files")
         // The field for a file: iOS asks where it is, then shows its own window of files.
         let field = web.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Choose File' OR label BEGINSWITH 'Add a playlist file'")).allElementsBoundByIndex.last { $0.elementType != .staticText }
@@ -218,6 +220,16 @@ final class WholeUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(number(strip.label), back, "it began again from the start")
         shot("47-goes-on-again")
     }
+    /// A link to somewhere else opens over the app, which stays in front with its engine.
+    func testLinkOutside() {
+        link("Source code")
+        let done = app.buttons.matching(NSPredicate(format: "label IN {'Done', 'Close'}")).firstMatch
+        XCTAssert(done.waitForExistence(timeout: 20), "nothing opened over the app")
+        shot("51-outside")
+        done.tap()
+        XCTAssert(web.links["Settings"].firstMatch.waitForExistence(timeout: 20))
+    }
+
     private func number(_ words: String) -> Int { Int(words.components(separatedBy: " of ")[0].filter(\.isNumber)) ?? -1 }
 
     /// Settings › This iPhone, and what it does at the next start. A simulator has no code: nothing to ask, and the app must open.

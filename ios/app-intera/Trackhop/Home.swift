@@ -10,6 +10,8 @@ final class Home: NSObject, ObservableObject {
     @Published private(set) var state = State.starting
     /// A file the pages gave (a backup, a playlist): iOS asks where it goes.
     @Published var shared: SharedFile?
+    /// The colour under the pages: the strip at the bottom of the screen has it too, whatever style they wear.
+    @Published private(set) var ground = UIColor.systemBackground
     let web: WKWebView
     let long = LongSync()
     let lock = Lock()
@@ -27,6 +29,15 @@ final class Home: NSObject, ObservableObject {
     private var slept = false
     /// The syncs were asked to wait, before iOS stops the app.
     private var waits = false
+    /// When the app left the screen, and the seconds the tests give it there: a simulator stops nobody.
+    private var since = Date()
+    private var given: TimeInterval? {
+        #if targetEnvironment(simulator)
+        return ProcessInfo.processInfo.environment["GIVEN"].flatMap(TimeInterval.init)
+        #else
+        return nil
+        #endif
+    }
     private let kept = URL(fileURLWithPath: NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true)[0]).appendingPathComponent("last-page")
     /// The tests' own services instead of the real ones (never in the app for a phone).
     fileprivate var pretend: String? {
@@ -46,6 +57,8 @@ final class Home: NSObject, ObservableObject {
         web.navigationDelegate = self
         web.uiDelegate = self
         web.allowsBackForwardNavigationGestures = true
+        // A link held down would show the page as somebody else sees it (nothing), and offer to keep an address that means nothing outside.
+        web.allowsLinkPreview = false
         web.accessibilityIdentifier = "pages"
         // Between two pages, and before the first: the phone's own background, not a white flash in the dark theme.
         web.isOpaque = false
@@ -87,7 +100,7 @@ final class Home: NSObject, ObservableObject {
         }
         guard background != .invalid else { return }
         long.tickAway(server)
-        let left = UIApplication.shared.backgroundTimeRemaining
+        let left = min(UIApplication.shared.backgroundTimeRemaining, given.map { $0 - Date().timeIntervalSince(since) } ?? .infinity)
         if !server.busy { return endBackground() }
         // Not at the last instant: the song at hand is answered first, and nothing is cut in the middle of a question to a service.
         if left < 12, !waits { waits = true; long.pause(server) }
@@ -98,7 +111,7 @@ final class Home: NSObject, ObservableObject {
         guard let server else { return }
         switch phase {
         case .background:
-            slept = true; waits = false
+            slept = true; waits = false; since = Date()
             lock.left(on: server.locked)
             long.left()
             server.away()
@@ -217,6 +230,7 @@ extension Home: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     func webView(_ w: WKWebView, navigationResponse: WKNavigationResponse, didBecome d: WKDownload) { d.delegate = self }
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
         retried = false
+        if let c = w.underPageBackgroundColor, c.cgColor.alpha > 0.9 { ground = c; w.backgroundColor = c; w.scrollView.backgroundColor = c }
         // The first page made this window the owner's: from there, back to where the person was.
         if let was = before, let server {
             before = nil
@@ -242,6 +256,7 @@ extension Home: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
         if let url = a.request.url { if ours(url) { w.load(a.request) } else { outside(url) } }
         return nil
     }
+    func webView(_ w: WKWebView, contextMenuConfigurationForElement e: WKContextMenuElementInfo, completionHandler: @escaping (UIContextMenuConfiguration?) -> Void) { completionHandler(nil) }
     func webView(_ w: WKWebView, runJavaScriptAlertPanelWithMessage m: String, initiatedByFrame f: WKFrameInfo, completionHandler: @escaping () -> Void) {
         ask(m, cancel: false) { _ in completionHandler() }
     }
