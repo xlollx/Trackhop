@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Risolvere i problemi
 
-Ogni errore che vedi nell'app è anche in *Opzioni → Avanzate → Log*. Se quello che vedi non è qui, guarda [Segnalare un problema](reporting-a-problem) (in inglese).
+Ogni errore che vedi nell'app è anche in *Opzioni → Avanzate → Log*. Se quello che vedi non è qui, guarda [Segnalare un problema](segnalare-un-problema).
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Ogni errore che vedi nell'app è anche in *Opzioni → Avanzate → Log*. Se que
 
 ## Un accesso web non si collega
 
-Le strade rapide fanno l'accesso sulla pagina del servizio. Se la pagina ricorda un vecchio account (spesso uno collegato con Google) e il connettore resta scollegato, usa *⋮ → Pulisci e ricomincia* sul connettore: esce dall'account e dimentica ciò che Trackhop aveva conservato di quel sito. Poi collega di nuovo. Il tuo account sul servizio non viene toccato. Se ancora non si collega, [segnalalo](reporting-a-problem) (in inglese) da *Opzioni → Avanzate → Log*: il resoconto dice fin dove è arrivato l'accesso.
+Le strade rapide fanno l'accesso sulla pagina del servizio. Se la pagina ricorda un vecchio account (spesso uno collegato con Google) e il connettore resta scollegato, usa *⋮ → Pulisci e ricomincia* sul connettore: esce dall'account e dimentica ciò che Trackhop aveva conservato di quel sito. Poi collega di nuovo. Il tuo account sul servizio non viene toccato. Se ancora non si collega, [segnalalo](segnalare-un-problema) da *Opzioni → Avanzate → Log*: il resoconto dice fin dove è arrivato l'accesso.
 
 ## Le sync programmate non partono
 

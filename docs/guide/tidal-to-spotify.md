@@ -2,6 +2,7 @@
 title: Transfer TIDAL playlists to Spotify
 description: Move TIDAL playlists, liked tracks, saved albums and followed artists to Spotify for free, and keep them in sync. No track limit. Open source, on Android, Windows, macOS, Linux and Docker.
 faq: transfer
+i18n: tidal-to-spotify
 ---
 
 # Transfer TIDAL playlists to Spotify

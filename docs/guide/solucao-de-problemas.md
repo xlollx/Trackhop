@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Solução de problemas
 
-Todo erro que aparece no app também está em *Configurações → Avançado → Registro*. Se o que você vê não está aqui, veja [Relatar um problema](reporting-a-problem) (em inglês).
+Todo erro que aparece no app também está em *Configurações → Avançado → Registro*. Se o que você vê não está aqui, veja [Relatar um problema](relatar-um-problema).
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Todo erro que aparece no app também está em *Configurações → Avançado →
 
 ## Um login web não conecta
 
-As vias rápidas fazem o login na página do próprio serviço. Se a página lembra de uma conta antiga (muitas vezes uma com login do Google) e o conector continua desconectado, use *⋮ → Recomeçar do zero* no conector: ele sai da conta e esquece o que o Trackhop guardava daquele site. Depois conecte de novo. A sua conta no serviço não é alterada. Se mesmo assim não conectar, [relate o problema](reporting-a-problem) (em inglês) em *Configurações → Avançado → Registro*: o relatório diz até onde o login chegou.
+As vias rápidas fazem o login na página do próprio serviço. Se a página lembra de uma conta antiga (muitas vezes uma com login do Google) e o conector continua desconectado, use *⋮ → Recomeçar do zero* no conector: ele sai da conta e esquece o que o Trackhop guardava daquele site. Depois conecte de novo. A sua conta no serviço não é alterada. Se mesmo assim não conectar, [relate o problema](relatar-um-problema) em *Configurações → Avançado → Registro*: o relatório diz até onde o login chegou.
 
 ## As sincronizações agendadas não rodam
 

@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Dépannage
 
-Chaque erreur affichée dans l’app se trouve aussi dans *Réglages → Avancé → Journal*. Si ce que tu vois n’est pas ici, regarde [Signaler un problème](reporting-a-problem) (en anglais).
+Chaque erreur affichée dans l’app se trouve aussi dans *Réglages → Avancé → Journal*. Si ce que tu vois n’est pas ici, regarde [Signaler un problème](signaler-un-probleme).
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Chaque erreur affichée dans l’app se trouve aussi dans *Réglages → Avancé
 
 ## Une connexion web n’aboutit pas
 
-Les voies rapides se connectent sur la page du service. Si la page se souvient d’un ancien compte (souvent un compte connecté avec Google) et que le connecteur reste déconnecté, utilise *⋮ → Repartir de zéro* sur le connecteur : il se déconnecte et oublie ce que Trackhop gardait de ce site. Reconnecte-toi ensuite. Ton compte sur le service n’est pas touché. Si rien n’y fait, [signale-le](reporting-a-problem) (en anglais) depuis *Réglages → Avancé → Journal* : le rapport dit jusqu’où la connexion est allée.
+Les voies rapides se connectent sur la page du service. Si la page se souvient d’un ancien compte (souvent un compte connecté avec Google) et que le connecteur reste déconnecté, utilise *⋮ → Repartir de zéro* sur le connecteur : il se déconnecte et oublie ce que Trackhop gardait de ce site. Reconnecte-toi ensuite. Ton compte sur le service n’est pas touché. Si rien n’y fait, [signale-le](signaler-un-probleme) depuis *Réglages → Avancé → Journal* : le rapport dit jusqu’où la connexion est allée.
 
 ## Les syncs planifiées ne se lancent pas
 

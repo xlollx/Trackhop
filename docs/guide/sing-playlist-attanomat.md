@@ -24,7 +24,7 @@ i18n: sync-playlists
 
 - [จาก Spotify ไป YouTube Music](yai-spotify-pai-youtube-music) · [จาก YouTube Music ไป Spotify](yai-youtube-music-pai-spotify)
 - [จาก Spotify ไป Apple Music](yai-spotify-pai-apple-music) · [จาก Apple Music ไป Spotify](yai-apple-music-pai-spotify)
-- [จาก Deezer ไป Spotify](yai-deezer-pai-spotify)
+- [จาก Deezer ไป Spotify](yai-deezer-pai-spotify) · [จาก TIDAL ไป Spotify](yai-tidal-pai-spotify) · [จาก Amazon Music ไป Spotify](yai-amazon-music-pai-spotify)
 - ภาษาอังกฤษ: [Spotify กับ TIDAL](spotify-to-tidal) · [Spotify กับ Amazon Music](spotify-to-amazon-music) · [Spotify กับ Qobuz](spotify-qobuz) · [Apple Music กับ YouTube Music](apple-music-to-youtube-music) · [Spotify กับ Navidrome, Jellyfin หรือ Plex ของคุณ](spotify-to-navidrome-jellyfin)
 
 ค่าใช้จ่าย (ฟรี) และสิ่งที่ต้องมี: [ซิงก์เพลย์ลิสต์ฟรี](sing-playlist-fri) มีอะไรผิดปกติไหม ดู[การแก้ไขปัญหา](kan-kaekhai-panha)

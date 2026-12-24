@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Fehlerbehebung
 
-Jeder Fehler, den du in der App siehst, steht auch unter *Einstellungen → Erweitert → Protokoll*. Steht deiner nicht hier, sieh unter [Ein Problem melden](reporting-a-problem) (auf Englisch) nach.
+Jeder Fehler, den du in der App siehst, steht auch unter *Einstellungen → Erweitert → Protokoll*. Steht deiner nicht hier, sieh unter [Ein Problem melden](problem-melden) nach.
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Jeder Fehler, den du in der App siehst, steht auch unter *Einstellungen → Erwe
 
 ## Eine Web-Anmeldung verbindet sich nicht
 
-Beim schnellen Weg meldest du dich auf der Seite des Dienstes an. Merkt sich die Seite ein altes Konto (oft eines mit Google-Anmeldung) und der Connector bleibt getrennt, wähle am Connector *⋮ → Neu anfangen*: Trackhop meldet sich ab und vergisst, was es von dieser Seite behalten hat. Verbinde danach neu. Dein Konto beim Dienst bleibt unberührt. Klappt es immer noch nicht, [melde es](reporting-a-problem) (auf Englisch) über *Einstellungen → Erweitert → Protokoll*: Der Bericht zeigt, wie weit die Anmeldung kam.
+Beim schnellen Weg meldest du dich auf der Seite des Dienstes an. Merkt sich die Seite ein altes Konto (oft eines mit Google-Anmeldung) und der Connector bleibt getrennt, wähle am Connector *⋮ → Neu anfangen*: Trackhop meldet sich ab und vergisst, was es von dieser Seite behalten hat. Verbinde danach neu. Dein Konto beim Dienst bleibt unberührt. Klappt es immer noch nicht, [melde es](problem-melden) über *Einstellungen → Erweitert → Protokoll*: Der Bericht zeigt, wie weit die Anmeldung kam.
 
 ## Geplante Syncs laufen nicht
 
