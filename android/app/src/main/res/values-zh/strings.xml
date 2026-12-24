@@ -5079,4 +5079,13 @@
     <string name="likes_remove_confirm">要取消对 %2$s 上所选歌曲（%1$d）的喜欢吗？它们会从“%3$s”中移除。</string>
     <string name="removal_still_listed">%1$s 仍然列出它们</string>
     <string name="time_machine_order_off">原来的顺序：放回的歌曲在末尾</string>
+    <string name="songs_chat_open">打开导出的聊天</string>
+    <string name="songs_chat_how">Telegram Desktop：打开聊天，点击 ⋮，选择“导出聊天记录”，格式选 JSON（机器可读）；不需要照片和文件。会生成 result.json。WhatsApp：在聊天菜单中选择“导出聊天”，不含媒体。</string>
+    <string name="songs_chat_private">文件只读取一次，不会保留。只从中取出指明歌曲的内容：音频文件、歌曲链接、写成“歌手 - 歌名”的行。其他消息和人名不会显示、保留或发送，也不会询问任何 AI。</string>
+    <string name="songs_chat_reading">已读取消息：%1$d</string>
+    <string name="songs_chat_found">已读取消息：%1$d。以音频文件发送的歌曲：%2$d，链接：%3$d，写成“歌手 - 歌名”的：%4$d。按聊天中的顺序排列。</string>
+    <string name="songs_chat_chats">此文件中的聊天数：%1$d。已列出所有聊天中的歌曲；如只需一个聊天，请只导出那一个。</string>
+    <string name="songs_chat_not">Trackhop 无法从此文件中读取聊天。Telegram Desktop 需要 JSON 格式（result.json），而不是 HTML；WhatsApp 需要 .txt 文件或包含它的 .zip。</string>
+    <string name="songs_chat_none">在此聊天中没有找到歌曲：没有带名称的音频文件、歌曲链接，也没有写成“歌手 - 歌名”的行。</string>
+    <string name="songs_chat_cut">此聊天中的歌曲非常多：只列出前 %1$d 首。</string>
 </resources>

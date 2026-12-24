@@ -5231,4 +5231,13 @@
     <string name="likes_remove_confirm">Seçilen şarkıların %2$s üzerindeki beğenisi kaldırılsın mı (%1$d)? “%3$s” listesinden çıkarlar.</string>
     <string name="removal_still_listed">%1$s bunları hâlâ listeliyor</string>
     <string name="time_machine_order_off">eski sıra: geri gelen şarkılar sonda</string>
+    <string name="songs_chat_open">Dışa aktarılmış bir sohbeti aç</string>
+    <string name="songs_chat_how">Telegram Desktop: sohbeti açın, sonra ⋮, Sohbet geçmişini dışa aktar, biçim olarak JSON (makine tarafından okunabilir); fotoğraflar ve dosyalar gerekmez. result.json dosyasını oluşturur. WhatsApp: sohbetin menüsünde Sohbeti dışa aktar, medya olmadan.</string>
+    <string name="songs_chat_private">Dosya bir kez okunur ve saklanmaz. Ondan yalnızca bir şarkıyı belirten şeyler alınır: ses dosyaları, şarkı bağlantıları, Sanatçı - Başlık biçiminde yazılmış adlar. Diğer mesajlar ve kişilerin adları gösterilmez, saklanmaz ve gönderilmez; hiçbir yapay zekâya sorulmaz.</string>
+    <string name="songs_chat_reading">Okunan mesaj: %1$d</string>
+    <string name="songs_chat_found">Okunan mesaj: %1$d. Ses dosyası olarak gönderilen şarkı: %2$d, bağlantı olarak: %3$d, Sanatçı - Başlık olarak yazılan: %4$d. Sohbetteki sırayla.</string>
+    <string name="songs_chat_chats">Bu dosyadaki sohbet sayısı: %1$d. Hepsinin şarkıları listelenir; tek bir sohbet için yalnızca onu dışa aktarın.</string>
+    <string name="songs_chat_not">Trackhop bu dosyada okuyabileceği bir sohbet bulamadı. Telegram Desktop\'tan HTML değil JSON biçimi (result.json) gerekir; WhatsApp\'tan .txt dosyası veya onu içeren .zip.</string>
+    <string name="songs_chat_none">Bu sohbette şarkı bulunamadı: adı olan bir ses dosyası, şarkı bağlantısı veya Sanatçı - Başlık biçiminde yazılmış bir satır yok.</string>
+    <string name="songs_chat_cut">Bu sohbette çok fazla şarkı var: yalnızca ilk %1$d tanesi listelenir.</string>
 </resources>

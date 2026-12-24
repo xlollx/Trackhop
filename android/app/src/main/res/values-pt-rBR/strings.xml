@@ -5242,4 +5242,13 @@
     <string name="likes_remove_confirm">Descurtir as músicas escolhidas no %2$s (%1$d)? Elas saem de “%3$s”.</string>
     <string name="removal_still_listed">o %1$s ainda os mostra</string>
     <string name="time_machine_order_off">a ordem que tinha: as músicas que voltaram estão no fim</string>
+    <string name="songs_chat_open">Abrir uma conversa exportada</string>
+    <string name="songs_chat_how">Telegram Desktop: abra a conversa, depois ⋮, Exportar histórico, com o formato JSON (legível por máquina); fotos e arquivos não são necessários. Ele cria result.json. WhatsApp: no menu da conversa, Exportar conversa, sem mídia.</string>
+    <string name="songs_chat_private">O arquivo é lido uma vez e não é guardado. Só se aproveita o que cita uma música: arquivos de áudio, links para uma música, nomes escritos como Artista - Título. As outras mensagens e os nomes das pessoas não são mostrados, guardados nem enviados, e nenhuma IA é consultada.</string>
+    <string name="songs_chat_reading">Mensagens lidas: %1$d</string>
+    <string name="songs_chat_found">Mensagens lidas: %1$d. Músicas enviadas como arquivo de áudio: %2$d, como link: %3$d, escritas como Artista - Título: %4$d. Na ordem da conversa.</string>
+    <string name="songs_chat_chats">Conversas neste arquivo: %1$d. As músicas de todas estão na lista; para ter só uma, exporte só essa.</string>
+    <string name="songs_chat_not">O Trackhop não consegue ler uma conversa neste arquivo. Do Telegram Desktop ele precisa do formato JSON (result.json), não HTML; do WhatsApp, o arquivo .txt ou o .zip que o contém.</string>
+    <string name="songs_chat_none">Nenhuma música encontrada nesta conversa: nenhum arquivo de áudio com nome, nenhum link para uma música, nenhuma linha escrita como Artista - Título.</string>
+    <string name="songs_chat_cut">Esta conversa cita muitas músicas: só as primeiras %1$d estão na lista.</string>
 </resources>

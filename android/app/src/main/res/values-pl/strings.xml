@@ -5555,4 +5555,13 @@
     <string name="likes_remove_confirm">Cofnąć polubienie wybranych utworów w %2$s (%1$d)? Znikną z „%3$s”.</string>
     <string name="removal_still_listed">%1$s nadal je pokazuje</string>
     <string name="time_machine_order_off">dawna kolejność: przywrócone utwory są na końcu</string>
+    <string name="songs_chat_open">Otwórz wyeksportowany czat</string>
+    <string name="songs_chat_how">Telegram Desktop: otwórz czat, potem ⋮, Eksportuj historię czatu, w formacie JSON (do odczytu maszynowego); zdjęcia i pliki nie są potrzebne. Powstaje plik result.json. WhatsApp: w menu czatu Eksportuj czat, bez multimediów.</string>
+    <string name="songs_chat_private">Plik jest czytany raz i nie jest przechowywany. Bierze się z niego tylko to, co wskazuje utwór: pliki audio, linki do utworu, nazwy zapisane jako Wykonawca - Tytuł. Inne wiadomości i imiona osób nie są pokazywane, przechowywane ani wysyłane, a żadna AI nie jest pytana.</string>
+    <string name="songs_chat_reading">Przeczytane wiadomości: %1$d</string>
+    <string name="songs_chat_found">Przeczytane wiadomości: %1$d. Utwory wysłane jako pliki audio: %2$d, jako linki: %3$d, zapisane jako Wykonawca - Tytuł: %4$d. W kolejności z czatu.</string>
+    <string name="songs_chat_chats">Czaty w tym pliku: %1$d. Na liście są utwory ze wszystkich; aby mieć tylko jeden, wyeksportuj tylko ten czat.</string>
+    <string name="songs_chat_not">Trackhop nie może odczytać czatu z tego pliku. Z Telegram Desktop potrzebny jest format JSON (result.json), nie HTML; z WhatsApp plik .txt albo .zip, który go zawiera.</string>
+    <string name="songs_chat_none">Nie znaleziono utworów w tym czacie: żadnego pliku audio z nazwą, żadnego linku do utworu, żadnej linii zapisanej jako Wykonawca - Tytuł.</string>
+    <string name="songs_chat_cut">Ten czat wymienia bardzo dużo utworów: na liście jest tylko pierwszych %1$d.</string>
 </resources>

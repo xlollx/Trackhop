@@ -5236,4 +5236,13 @@
     <string name="likes_remove_confirm">Togliere il “Mi piace” ai brani scelti su %2$s (%1$d)? Escono da “%3$s”.</string>
     <string name="removal_still_listed">%1$s li elenca ancora</string>
     <string name="time_machine_order_off">l’ordine che aveva: i brani tornati sono in fondo</string>
+    <string name="songs_chat_open">Apri una chat esportata</string>
+    <string name="songs_chat_how">Telegram Desktop: apri la chat, poi ⋮, Esporta cronologia chat, con il formato JSON (leggibile da una macchina); foto e file non servono. Crea result.json. WhatsApp: nel menu della chat, Esporta chat, senza media.</string>
+    <string name="songs_chat_private">Il file viene letto una volta e non conservato. Se ne prende solo ciò che indica un brano: file audio, link a un brano, nomi scritti come Artista - Titolo. Gli altri messaggi e i nomi delle persone non vengono mostrati, conservati né inviati, e non si chiede a nessuna AI.</string>
+    <string name="songs_chat_reading">Messaggi letti: %1$d</string>
+    <string name="songs_chat_found">Messaggi letti: %1$d. Brani inviati come file audio: %2$d, come link: %3$d, scritti come Artista - Titolo: %4$d. Nell\'ordine della chat.</string>
+    <string name="songs_chat_chats">Chat in questo file: %1$d. Sono elencati i brani di tutte; per averne una sola, esporta solo quella.</string>
+    <string name="songs_chat_not">Trackhop non riesce a leggere una chat in questo file. Da Telegram Desktop serve il formato JSON (result.json), non HTML; da WhatsApp, il file .txt o lo .zip che lo contiene.</string>
+    <string name="songs_chat_none">Nessun brano trovato in questa chat: nessun file audio con un nome, nessun link a un brano, nessuna riga scritta come Artista - Titolo.</string>
+    <string name="songs_chat_cut">Questa chat cita moltissimi brani: sono elencati solo i primi %1$d.</string>
 </resources>

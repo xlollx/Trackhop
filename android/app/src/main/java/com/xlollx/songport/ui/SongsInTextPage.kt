@@ -1,6 +1,8 @@
 package com.xlollx.songport.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,6 +42,7 @@ import com.xlollx.songport.ai.NanoAi
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.sync.AppRun
+import com.xlollx.songport.sync.ChatExport
 import com.xlollx.songport.sync.SetlistImport
 import com.xlollx.songport.sync.SongsInText
 import kotlinx.coroutines.Dispatchers
@@ -68,6 +71,10 @@ internal object SongsInTextKept {
     var shortened by mutableStateOf<Int?>(null)
     /** A text shared while the songs of another were gone through: read only when the person says so. */
     var waiting by mutableStateOf<SongsInText.Tidy?>(null)
+    /** What an exported chat ([ChatExport]) ended with, when with no list: no chat in the file, or no song in the chat. */
+    var chatSays by mutableStateOf<Int?>(null)
+    /** Messages of a chat read so far; null when none is being read. */
+    val messages = MutableStateFlow<Int?>(null)
     /** The search, with the text it was for: a share that came meanwhile has another. */
     val run = AppRun<Pair<String, SongsInText.Outcome>>()
 
@@ -97,7 +104,7 @@ internal object SongsInTextKept {
     fun begin(t: SongsInText.Tidy) { clear(); text = t.text; shortened = if (t.whole) null else t.text.length }
 
     /** Nothing of the text before stays, nor its yes to the AI, which was for that text alone. */
-    fun clear() { text = ""; name = ""; found = null; ticked = emptySet(); nothing = false; askAi = false; shortened = null; waiting = null }
+    fun clear() { text = ""; name = ""; found = null; ticked = emptySet(); nothing = false; askAi = false; shortened = null; waiting = null; chatSays = null }
 
     /**
      * Whether a shared [text] may be the link of one playlist with its title, for a web plugin to say
@@ -112,13 +119,15 @@ internal object SongsInTextKept {
     private val REDDIT = Regex("""\b(?:reddit\.com|redd\.it)/""", RegexOption.IGNORE_CASE)
 }
 
-/** How many songs the list shows before "Show all". */
+/** How many songs the list shows before "Show all", and how many more each time when there are thousands (a chat of years). */
 private const val FIRST_ROWS = 200
+private const val MORE_ROWS = 1_000
 
 /**
  * Tools › Songs from a text ([SongsInText]): a discussion, a chat or an article is pasted (or shared
- * to Trackhop), the songs it names are listed to go through, and the ones kept become a File
- * playlist, which goes to any service like any other. No page is opened for its text.
+ * to Trackhop) or an exported chat is opened ([ChatExport]), the songs it names are listed to go
+ * through, and the ones kept become a File playlist, which goes to any service like any other. No
+ * page is opened for its text, and a chat's file never goes to an AI.
  */
 @Composable
 internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String, name: String) -> Unit) {
@@ -128,6 +137,7 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
     val busy by k.run.running.collectAsState()
     val done by k.run.finished.collectAsState()
     val progress by k.progress.collectAsState()
+    val messages by k.messages.collectAsState()
     val ai = remember { AiClient.config(ctx.env)?.takeIf { it.complete } ?: AiClient.onDevice(NanoAi.NAME).takeIf { NanoAi.state == AiClient.LocalState.READY } }
     LaunchedEffect(done) {
         val r = done ?: return@LaunchedEffect
@@ -137,9 +147,20 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
             k.unread = o.unread; k.askAi = false
             o.read?.let { n -> k.shortened = n }
             o.aiError?.let { e -> scope.launch { snackbar.showSnackbar(ctx.getString(R.string.songs_text_ai_failed, e)) } }
-            if (o.songs.isEmpty()) k.nothing = true
+            if (o.songs.isEmpty()) { if (o.chat != null) k.chatSays = R.string.songs_chat_none else k.nothing = true }
             else { k.found = o; k.ticked = o.songs.indices.filter { o.songs[it].sure }.toSet() }
-        }.onFailure { e -> scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
+        }.onFailure { e -> if (e is ChatExport.NotAChat) k.chatSays = R.string.songs_chat_not else scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
+    }
+
+    val openChat = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val app = ctx.applicationContext; val text = k.text
+        k.nothing = false; k.chatSays = null; k.unread = 0; k.progress.value = null; k.messages.value = 0
+        k.run.start {
+            try {
+                text to ChatExport.find(app.env, { app.contentResolver.openInputStream(uri) ?: error(app.getString(R.string.library_cannot_open)) }, { k.messages.value = it }) { n, all -> k.progress.value = n to all }
+            } finally { k.messages.value = null }
+        }
     }
 
     val found = k.found
@@ -148,7 +169,7 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
         OutlinedTextField(
             k.text, { t ->
                 if (t.length <= SongsInText.MAX_CHARS) { k.text = t; k.shortened = null } else SongsInText.tidy(t).let { k.text = it.text; k.shortened = it.text.length.takeIf { _ -> !it.whole } }
-                k.nothing = false
+                k.nothing = false; k.chatSays = null
             }, minLines = 6, maxLines = 14, enabled = !busy,
             label = { Text(stringResource(R.string.songs_text_label)) }, modifier = Modifier.fillMaxWidth(),
         )
@@ -178,13 +199,25 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             if (busy) {
                 CircularProgressIndicator(Modifier.size(18.dp))
-                progress?.let { (n, all) -> Text(stringResource(R.string.songs_text_links, n, all), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)) }
+                val says = progress?.let { (n, all) -> stringResource(R.string.songs_text_links, n, all) } ?: messages?.let { stringResource(R.string.songs_chat_reading, it) }
+                says?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)) }
             }
             Button(enabled = !busy && k.text.isNotBlank() && !onlyPage, onClick = {
                 val env = ctx.applicationContext.env; val text = k.text; val with = ai.takeIf { k.askAi }
-                k.nothing = false; k.progress.value = null
+                k.nothing = false; k.chatSays = null; k.progress.value = null
                 k.run.start { text to SongsInText.find(env, text, with) { n, all -> k.progress.value = n to all } }
             }) { Text(stringResource(R.string.songs_text_find)) }
+        }
+        k.chatSays?.let { id ->
+            Text(stringResource(id), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            if (k.unread > 0) Text(stringResource(R.string.songs_text_unread, k.unread), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
+        PageCard {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(enabled = !busy, onClick = { openChat.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.songs_chat_open)) }
+                Text(stringResource(R.string.songs_chat_how), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.songs_chat_private), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         return
     }
@@ -200,16 +233,21 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
         }
     }
     for ((id, n) in listOf(R.string.songs_text_cut to found.read, R.string.songs_text_ai_part to found.aiRead)) if (n != null) Text(stringResource(id, n), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    found.chat?.let { c ->
+        Text(stringResource(R.string.songs_chat_found, c.messages, c.audio, c.links, c.names), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (c.chats > 1) Text(stringResource(R.string.songs_chat_chats, c.chats), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        if (!c.whole) Text(stringResource(R.string.songs_chat_cut, ChatExport.MAX_SONGS), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
     if (found.unread > 0) Text(stringResource(R.string.songs_text_unread, found.unread), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         TextButton(onClick = { k.ticked = found.songs.indices.toSet() }) { Text(stringResource(R.string.library_select_all)) }
         TextButton(onClick = { k.ticked = emptySet() }) { Text(stringResource(R.string.library_select_none)) }
     }
     // A long text names more songs than the page draws at once: the first ones, and the rest when asked.
-    var all by remember(found) { mutableStateOf(found.songs.size <= FIRST_ROWS) }
+    var rows by remember(found) { mutableStateOf(FIRST_ROWS) }
     PageCard {
         Column(Modifier.padding(vertical = 4.dp)) {
-            (if (all) found.songs else found.songs.take(FIRST_ROWS)).forEachIndexed { i, s ->
+            found.songs.take(rows).forEachIndexed { i, s ->
                 if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 val on = i in k.ticked
                 Row(
@@ -229,7 +267,9 @@ internal fun SongsInTextPage(snackbar: SnackbarHostState, onSendTo: (id: String,
             }
         }
     }
-    if (!all) TextButton(onClick = { all = true }) { Text(stringResource(R.string.tools_make_show_all, found.songs.size)) }
+    if (rows < found.songs.size) TextButton(onClick = { rows += MORE_ROWS }) {
+        Text(if (found.songs.size - rows <= MORE_ROWS) stringResource(R.string.tools_make_show_all, found.songs.size) else stringResource(R.string.saved_matches_more))
+    }
     OutlinedTextField(k.name, { k.name = it }, singleLine = true, label = { Text(stringResource(R.string.paste_list_name)) }, modifier = Modifier.fillMaxWidth())
     Text(stringResource(R.string.songs_text_after), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {

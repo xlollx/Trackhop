@@ -5078,4 +5078,13 @@
     <string name="likes_remove_confirm">%2$s에서 선택한 곡(%1$d)의 좋아요를 취소할까요? “%3$s”에서 빠져요.</string>
     <string name="removal_still_listed">%1$s에 아직 표시돼요</string>
     <string name="time_machine_order_off">예전 순서. 되돌린 곡은 끝에 있어요</string>
+    <string name="songs_chat_open">내보낸 채팅 열기</string>
+    <string name="songs_chat_how">Telegram Desktop: 채팅을 열고 ⋮에서 채팅 기록 내보내기를 선택한 뒤 형식을 JSON(기계 판독용)으로 하세요. 사진과 파일은 필요 없습니다. result.json이 만들어집니다. WhatsApp: 채팅 메뉴에서 채팅 내보내기, 미디어 제외.</string>
+    <string name="songs_chat_private">파일은 한 번만 읽고 보관하지 않습니다. 곡을 가리키는 것만 가져옵니다: 오디오 파일, 곡 링크, \'아티스트 - 제목\'으로 쓴 줄. 다른 메시지와 사람 이름은 표시하거나 보관하거나 보내지 않으며, AI에도 묻지 않습니다.</string>
+    <string name="songs_chat_reading">읽은 메시지: %1$d</string>
+    <string name="songs_chat_found">읽은 메시지: %1$d. 오디오 파일로 보낸 곡: %2$d, 링크: %3$d, \'아티스트 - 제목\'으로 쓴 곡: %4$d. 채팅 순서대로입니다.</string>
+    <string name="songs_chat_chats">이 파일의 채팅 수: %1$d. 모든 채팅의 곡이 표시됩니다. 하나만 원하면 그 채팅만 내보내세요.</string>
+    <string name="songs_chat_not">이 파일에서 읽을 수 있는 채팅을 찾지 못했습니다. Telegram Desktop은 HTML이 아닌 JSON 형식(result.json), WhatsApp은 .txt 파일이나 그 파일이 든 .zip이 필요합니다.</string>
+    <string name="songs_chat_none">이 채팅에서 곡을 찾지 못했습니다: 이름이 있는 오디오 파일, 곡 링크, \'아티스트 - 제목\'으로 쓴 줄이 없습니다.</string>
+    <string name="songs_chat_cut">이 채팅에는 곡이 매우 많아 처음 %1$d곡만 표시합니다.</string>
 </resources>

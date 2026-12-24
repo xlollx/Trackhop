@@ -101,6 +101,58 @@ object MultipartToDisk {
         }
     }
 
+    /**
+     * The first file of the form as a stream, straight from the request: nothing of it is kept here, on disk or in
+     * memory. Null when the form has none. Reading ends where the file does, and fails ([Incomplete]) when the
+     * upload was cut before that.
+     */
+    fun firstFile(contentType: String, input: java.io.InputStream): java.io.InputStream? {
+        val boundary = contentType.substringAfter("boundary=", "").substringBefore(';').trim().trim('"')
+        if (boundary.isEmpty()) return null
+        val inp = java.io.BufferedInputStream(input, 64 * 1024)
+        while (readLine(inp) != "--$boundary") if (ended(inp)) return null
+        val delimiter = "\r\n--$boundary".toByteArray(StandardCharsets.ISO_8859_1)
+        val fail = failure(delimiter)
+        while (true) {
+            var file = false
+            while (true) {
+                val line = readLine(inp) ?: return null
+                if (line.isEmpty()) break
+                if (line.startsWith("Content-Disposition", ignoreCase = true) && attr(line, "filename") != null) file = true
+            }
+            if (file) return UpTo(inp, delimiter, fail)
+            if (!copyUntil(inp, delimiter, fail, Limited(java.io.OutputStream.nullOutputStream(), MAX_FIELD.toLong()))) return null
+            if (readLine(inp)?.startsWith("--") != false) return null
+        }
+    }
+
+    private fun ended(inp: java.io.BufferedInputStream): Boolean { inp.mark(1); return (inp.read() < 0).also { if (!it) inp.reset() } }
+
+    /** [inp] up to [d], which is not given. */
+    private class UpTo(private val inp: java.io.InputStream, private val d: ByteArray, private val fail: IntArray) : java.io.InputStream() {
+        private val out = java.io.ByteArrayOutputStream(80 * 1024); private var ready = ByteArray(0); private var at = 0
+        private var k = 0; private var done = false
+        private fun fill(): Boolean {
+            out.reset()
+            while (!done && out.size() < 64 * 1024) {
+                val c = inp.read()
+                if (c < 0) throw Incomplete()
+                val b = c.toByte()
+                while (k > 0 && b != d[k]) { val nk = fail[k - 1]; out.write(d, 0, k - nk); k = nk }
+                if (b == d[k]) { if (++k == d.size) done = true } else out.write(c)
+            }
+            ready = out.toByteArray(); at = 0
+            return ready.isNotEmpty()
+        }
+        override fun read(): Int = if (at < ready.size || fill()) ready[at++].toInt() and 255 else -1
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            if (len == 0) return 0
+            if (at >= ready.size && !fill()) return -1
+            val n = minOf(len, ready.size - at); System.arraycopy(ready, at, b, off, n); at += n
+            return n
+        }
+    }
+
     private class Limited(val out: java.io.OutputStream, private val max: Long) : java.io.OutputStream() {
         var written = 0L
         override fun write(b: Int) { if (++written > max) throw TooLarge(); out.write(b) }

@@ -5242,4 +5242,13 @@
     <string name="likes_remove_confirm">¿Quitar el «Me gusta» a las canciones elegidas en %2$s (%1$d)? Saldrán de «%3$s».</string>
     <string name="removal_still_listed">%1$s todavía los muestra</string>
     <string name="time_machine_order_off">el orden que tenía: las canciones que volvieron están al final</string>
+    <string name="songs_chat_open">Abrir un chat exportado</string>
+    <string name="songs_chat_how">Telegram Desktop: abre el chat, luego ⋮, Exportar historial del chat, con el formato JSON (legible por máquina); no hacen falta fotos ni archivos. Crea result.json. WhatsApp: en el menú del chat, Exportar chat, sin archivos.</string>
+    <string name="songs_chat_private">El archivo se lee una vez y no se guarda. Solo se toma lo que nombra una canción: archivos de audio, enlaces a una canción, nombres escritos como Artista - Título. Los demás mensajes y los nombres de las personas no se muestran, no se guardan ni se envían, y no se pregunta a ninguna IA.</string>
+    <string name="songs_chat_reading">Mensajes leídos: %1$d</string>
+    <string name="songs_chat_found">Mensajes leídos: %1$d. Canciones enviadas como archivo de audio: %2$d, como enlace: %3$d, escritas como Artista - Título: %4$d. En el orden del chat.</string>
+    <string name="songs_chat_chats">Chats en este archivo: %1$d. Se muestran las canciones de todos; para tener solo uno, exporta solo ese.</string>
+    <string name="songs_chat_not">Trackhop no puede leer un chat en este archivo. De Telegram Desktop necesita el formato JSON (result.json), no HTML; de WhatsApp, el archivo .txt o el .zip que lo contiene.</string>
+    <string name="songs_chat_none">No se ha encontrado ninguna canción en este chat: ningún archivo de audio con nombre, ningún enlace a una canción, ninguna línea escrita como Artista - Título.</string>
+    <string name="songs_chat_cut">Este chat nombra muchísimas canciones: solo se muestran las primeras %1$d.</string>
 </resources>

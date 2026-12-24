@@ -5079,4 +5079,13 @@
     <string name="likes_remove_confirm">%2$s で選んだ曲（%1$d）の「いいね」を外しますか？「%3$s」からも消えます。</string>
     <string name="removal_still_listed">%1$s にはまだ表示されています</string>
     <string name="time_machine_order_off">元の並び順。戻した曲は末尾にあります</string>
+    <string name="songs_chat_open">書き出したチャットを開く</string>
+    <string name="songs_chat_how">Telegram Desktop: チャットを開き、⋮ から「チャット履歴をエクスポート」を選び、形式は JSON（機械可読）にします。写真やファイルは不要です。result.json ができます。WhatsApp: チャットのメニューから「チャットをエクスポート」、メディアなし。</string>
+    <string name="songs_chat_private">ファイルは一度だけ読み込まれ、保存されません。取り出すのは曲を示すものだけです: 音声ファイル、曲へのリンク、「アーティスト - 曲名」と書かれた行。ほかのメッセージや人の名前は表示も保存も送信もされず、AI にも問い合わせません。</string>
+    <string name="songs_chat_reading">読み込んだメッセージ: %1$d</string>
+    <string name="songs_chat_found">読み込んだメッセージ: %1$d。音声ファイルの曲: %2$d、リンクの曲: %3$d、「アーティスト - 曲名」の行: %4$d。チャットの順番どおりです。</string>
+    <string name="songs_chat_chats">このファイルのチャット数: %1$d。すべてのチャットの曲を表示しています。1つだけにするには、そのチャットだけを書き出してください。</string>
+    <string name="songs_chat_not">このファイルから読めるチャットが見つかりません。Telegram Desktop では HTML ではなく JSON 形式（result.json）、WhatsApp では .txt ファイルか、それを含む .zip が必要です。</string>
+    <string name="songs_chat_none">このチャットに曲は見つかりませんでした: 名前のある音声ファイル、曲へのリンク、「アーティスト - 曲名」の行がありません。</string>
+    <string name="songs_chat_cut">このチャットには曲がとても多いため、最初の %1$d 曲だけを表示しています。</string>
 </resources>

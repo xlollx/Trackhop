@@ -5242,4 +5242,13 @@
     <string name="likes_remove_confirm">Retirer ton « J’aime » des titres choisis sur %2$s (%1$d) ? Ils quitteront « %3$s ».</string>
     <string name="removal_still_listed">%1$s les affiche encore</string>
     <string name="time_machine_order_off">l’ordre d’avant : les titres revenus sont à la fin</string>
+    <string name="songs_chat_open">Ouvrir une discussion exportée</string>
+    <string name="songs_chat_how">Telegram Desktop : ouvrez la discussion, puis ⋮, Exporter l\'historique, au format JSON (lisible par une machine) ; les photos et les fichiers ne sont pas nécessaires. Cela crée result.json. WhatsApp : dans le menu de la discussion, Exporter la discussion, sans les médias.</string>
+    <string name="songs_chat_private">Le fichier est lu une fois et n\'est pas conservé. On n\'en prend que ce qui nomme un titre : fichiers audio, liens vers un titre, noms écrits Artiste - Titre. Les autres messages et les noms des personnes ne sont ni affichés, ni conservés, ni envoyés, et aucune IA n\'est interrogée.</string>
+    <string name="songs_chat_reading">Messages lus : %1$d</string>
+    <string name="songs_chat_found">Messages lus : %1$d. Titres envoyés en fichier audio : %2$d, en lien : %3$d, écrits Artiste - Titre : %4$d. Dans l\'ordre de la discussion.</string>
+    <string name="songs_chat_chats">Discussions dans ce fichier : %1$d. Les titres de toutes sont affichés ; pour n\'en avoir qu\'une, exportez seulement celle-là.</string>
+    <string name="songs_chat_not">Trackhop ne peut pas lire de discussion dans ce fichier. De Telegram Desktop, il faut le format JSON (result.json), pas HTML ; de WhatsApp, le fichier .txt ou le .zip qui le contient.</string>
+    <string name="songs_chat_none">Aucun titre trouvé dans cette discussion : aucun fichier audio avec un nom, aucun lien vers un titre, aucune ligne écrite Artiste - Titre.</string>
+    <string name="songs_chat_cut">Cette discussion nomme énormément de titres : seuls les %1$d premiers sont affichés.</string>
 </resources>

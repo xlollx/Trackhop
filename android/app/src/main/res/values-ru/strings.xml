@@ -5553,4 +5553,13 @@
     <string name="likes_remove_confirm">Убрать отметку «Нравится» с выбранных песен в %2$s (%1$d)? Они исчезнут из «%3$s».</string>
     <string name="removal_still_listed">%1$s всё ещё показывает их</string>
     <string name="time_machine_order_off">прежний порядок: вернувшиеся треки стоят в конце</string>
+    <string name="songs_chat_open">Открыть экспортированный чат</string>
+    <string name="songs_chat_how">Telegram Desktop: откройте чат, затем ⋮, «Экспорт истории чата», формат JSON (машиночитаемый); фото и файлы не нужны. Получится result.json. WhatsApp: в меню чата «Экспорт чата», без файлов.</string>
+    <string name="songs_chat_private">Файл читается один раз и не сохраняется. Из него берётся только то, что называет песню: аудиофайлы, ссылки на песню, строки вида «Исполнитель - Название». Остальные сообщения и имена людей не показываются, не сохраняются и не отправляются, и никакой ИИ не спрашивается.</string>
+    <string name="songs_chat_reading">Прочитано сообщений: %1$d</string>
+    <string name="songs_chat_found">Прочитано сообщений: %1$d. Песен в виде аудиофайлов: %2$d, ссылок: %3$d, строк «Исполнитель - Название»: %4$d. В порядке чата.</string>
+    <string name="songs_chat_chats">Чатов в этом файле: %1$d. В списке песни из всех; чтобы получить один чат, экспортируйте только его.</string>
+    <string name="songs_chat_not">Trackhop не может прочитать чат в этом файле. Из Telegram Desktop нужен формат JSON (result.json), а не HTML; из WhatsApp — файл .txt или .zip, в котором он лежит.</string>
+    <string name="songs_chat_none">В этом чате не найдено песен: нет аудиофайлов с названием, ссылок на песню и строк вида «Исполнитель - Название».</string>
+    <string name="songs_chat_cut">В этом чате очень много песен: в списке только первые %1$d.</string>
 </resources>
