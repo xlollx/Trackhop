@@ -98,6 +98,20 @@ class RunMarksTest {
         assertTrue(RunMarks.afterRestart(env()).isEmpty())
     }
 
+    /** The person's engine stops in the instant a sync was asked for, before a thread took it: no mark, and not "running" for ever. */
+    @Test fun aRunStoppedBeforeItBeganLeavesNoMark() {
+        val env = env()
+        val job = job(env)
+        repeat(100) { n ->
+            val runner = Runner(env)
+            runner.start(job)
+            runner.stop()
+            kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeout(10_000) { runner.ended() } }
+            assertFalse("still running, stop $n", runner.isRunning(job.id))
+            assertFalse("still marked, stop $n", File(data, "kv/running.json").readText().contains(job.id))
+        }
+    }
+
     @Test fun startingATaskAgainClearsItsOlderInterruptedMarks() {
         val marks = env().marks
         marks.begin(RunMarks.TASK, "t1", "Full backup", "/tools/backup", now = 1)
