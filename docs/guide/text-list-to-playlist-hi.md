@@ -35,7 +35,7 @@ i18n: text-list
 
 ## ऐप में, किसी सेवा पर
 
-आख़िरी कदम ऐप आपके लिए करता है। टेक्स्ट को Trackhop में शेयर करें या *Accounts › File › Paste a list* खोलें: "कलाकार - शीर्षक" वाली लाइनें एक **File playlist** बन जाती हैं, और *Send to a service* उससे आपकी कनेक्ट की हुई सेवा (Spotify, YouTube Music, Apple Music, TIDAL, Deezer और बाकी) पर प्लेलिस्ट बना देता है, जिसमें हर गाना उसी तरह खोजा जाता है जैसे सिंक गाने खोजता है। फ़ाइलों और सूचियों के बारे में और जानकारी [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (अंग्रेज़ी में) में है।
+आख़िरी कदम ऐप आपके लिए करता है। टेक्स्ट को Trackhop में शेयर करें या *Accounts › File › Paste a list* खोलें: "कलाकार - शीर्षक" वाली लाइनें एक **File playlist** बन जाती हैं, और *Send to a service* उससे आपकी कनेक्ट की हुई सेवा (Spotify, YouTube Music, Apple Music, TIDAL, Deezer और बाकी) पर प्लेलिस्ट बना देता है, जिसमें हर गाना उसी तरह खोजा जाता है जैसे सिंक गाने खोजता है। फ़ाइलों और सूचियों के बारे में और जानकारी [प्लेलिस्ट को CSV या M3U में एक्सपोर्ट करें](playlist-csv-export-hi#and-back-in) में है।
 
 ## क्या आपके पास पहले से फ़ाइल है?
 
