@@ -30,6 +30,8 @@
 	<key>NSAppTransportSecurity</key>
 	<dict><key>NSAllowsArbitraryLoads</key><true/></dict>
 	<!-- iOS itself offers "Take Photo" where a page asks for a picture (a playlist's cover); without these words the app would be closed. -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>To open Trackhop, when you ask for it in its settings.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Only when you choose to take a photo, as the cover of a playlist.</string>
 	<key>NSMicrophoneUsageDescription</key>

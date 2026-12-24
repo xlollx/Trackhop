@@ -3,6 +3,7 @@ package com.xlollx.songport.phone
 import com.xlollx.songport.server.Auth
 import com.xlollx.songport.server.Config
 import com.xlollx.songport.server.Html
+import com.xlollx.songport.server.JsonTokenVault
 import com.xlollx.songport.server.Launched
 import com.xlollx.songport.server.LocalOwner
 import com.xlollx.songport.server.launch
@@ -23,6 +24,7 @@ class PhoneServer(folder: String, language: String, store: Boolean = false, port
 
     init {
         Auth.appRedirect = APP
+        JsonTokenVault.elsewhere = { dir, saved -> phoneVault(dir, secrets(dir), saved) }
         if (!store) java.util.ServiceLoader.add("com.xlollx.songport.providers.ConnectorModule", com.xlollx.songport.yandex.YandexModule())
         app = launch(config, Html.Edition.DESKTOP, officialOnly = store)
         door = app.web.start(config.port, loopbackOnly = true)
@@ -62,6 +64,15 @@ class PhoneServer(folder: String, language: String, store: Boolean = false, port
      */
     fun sleep() { watch.sleep(); away() }
     fun goOn() = watch.goOn()
+    /** Whether every sync has reached the point where it waits (or none runs): iOS may stop the app now, and no answer is lost. */
+    val still: Boolean get() = com.xlollx.songport.sync.SyncState.let { it.parked.value.containsAll(it.running.value.keys) }
+
+    /** What a long sync does with the screen: "ask", "keep" it on, or stop when the person "leave"s. Settings › This iPhone. */
+    var longSync: String
+        get() = PhoneSettings.longSync(app.env)
+        set(value) { PhoneSettings.keepLongSync(app.env, value) }
+    /** "Lock the app", as on Android. */
+    val locked: Boolean get() = app.env.store.data.settings.appLock
 
     companion object {
         /** Desktop's: the address people registered with a service for it stays valid here. */

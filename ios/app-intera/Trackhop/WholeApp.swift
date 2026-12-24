@@ -14,10 +14,25 @@ struct WholeApp: App {
         WindowGroup {
             Pages(home: home)
                 .ignoresSafeArea(.container, edges: .bottom)
+                .safeAreaInset(edge: .bottom, spacing: 0) { SyncStrip(long: home.long) }
                 .overlay { if home.state != .open { Waiting(home: home) } }
                 .sheet(item: $home.shared) { Share(file: $0.url) }
+                .modifier(LongScreens(home: home, long: home.long))
+                .overlay { Locked(lock: home.lock) }
                 .onChange(of: phase) { home.moved(to: $0) }
         }
+    }
+}
+
+/// The question about a long sync, and its black screen.
+struct LongScreens: ViewModifier {
+    let home: Home
+    @ObservedObject var long: LongSync
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $long.asks) { LongQuestion(long: long) { keep, remember in long.choose(keep: keep, remember: remember, home.server) } }
+            .overlay { if long.dark { Dark(long: long) } }
+            .statusBarHidden(long.dark)
     }
 }
 

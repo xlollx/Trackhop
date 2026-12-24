@@ -115,6 +115,25 @@ def ended_by_the_phone(songs=400, times=40):
     p.terminate()
 
 
+def secrets_apart():
+    """The sign-ins are not in the app's folder; those of a build before are moved; what the Keychain has of a deleted app is not used."""
+    folder = tempfile.mkdtemp(); chain = folder + ".keychain"
+    def name(w): return b"tester" in w.ask("GET", "/connectors/tidal")[2]
+    p, w = start("whole", "en", 8647, folder); sign_in(w); p.terminate(); p.wait()
+    held = [os.path.join(d, f) for d, _, fs in os.walk(folder) for f in fs if re.search(rb"token-\d", open(os.path.join(d, f), "rb").read())]
+    if held or not os.path.exists(chain): wrong.append("a sign-in in the app's folder: %s" % held)
+    # As a build before this one left them.
+    old = {k: json.loads(v) for k, v in json.load(open(chain)).items()}; os.remove(chain); json.dump(old, open(folder + "/tokens.json", "w"))
+    p, w = start("whole", "en", 8647, folder); moved = name(w) and not os.path.exists(folder + "/tokens.json") and json.load(open(chain)); p.terminate(); p.wait()
+    if not moved: wrong.append("the sign-ins of a build before were not moved")
+    # Deleted and installed again: an empty folder, and the Keychain as it was.
+    fresh = tempfile.mkdtemp(); os.rename(chain, fresh + ".keychain")
+    p, w = start("whole", "en", 8647, fresh); w.ask("POST", "/connectors/add", {"service": "tidal"})
+    if name(w) or json.load(open(fresh + ".keychain")): wrong.append("installed again, and signed in with what the app deleted before had left")
+    print("sign-ins: %d in the Keychain's place, none in the app's folder; moved from tokens.json: %s; gone for an app installed anew" % (len(old), bool(moved)))
+    p.terminate()
+
+
 def port_taken():
     """The app starts, and comes back from the background, with its port in the hands of another app."""
     first = another_app(8642)
@@ -187,6 +206,7 @@ try:
         where = [k for k, v in t.items() if name.lower() in plain(v).lower()]
         if where: print("STORE still says %r on %d pages: %s" % (name, len(where), " ".join(where[:4])))
     port_taken()
+    secrets_apart()
     ended_by_the_phone()
 finally:
     fake.terminate()

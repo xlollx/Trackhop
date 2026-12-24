@@ -11,7 +11,9 @@ final class Home: NSObject, ObservableObject {
     /// A file the pages gave (a backup, a playlist): iOS asks where it goes.
     @Published var shared: SharedFile?
     let web: WKWebView
-    private var server: PhoneServer?
+    let long = LongSync()
+    let lock = Lock()
+    private(set) var server: PhoneServer?
     private var signIn: ASWebAuthenticationSession?
     private var background = UIBackgroundTaskIdentifier.invalid
     private var watch: Timer?
@@ -23,6 +25,8 @@ final class Home: NSObject, ObservableObject {
     private var retried = false
     /// Off the screen since the last time it was on it: only then can iOS have closed the engine's door.
     private var slept = false
+    /// The syncs were asked to wait, before iOS stops the app.
+    private var waits = false
     private let kept = URL(fileURLWithPath: NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true)[0]).appendingPathComponent("last-page")
     /// The tests' own services instead of the real ones (never in the app for a phone).
     fileprivate var pretend: String? {
@@ -43,6 +47,7 @@ final class Home: NSObject, ObservableObject {
         web.uiDelegate = self
         web.allowsBackForwardNavigationGestures = true
         web.accessibilityIdentifier = "pages"
+        web.addGestureRecognizer(Touches { [weak self] in self?.long.touch() })
         start()
     }
 
@@ -59,24 +64,39 @@ final class Home: NSObject, ObservableObject {
             do {
                 let s = try PhoneServer.companion.start(folder: support + "/Trackhop", language: Locale.preferredLanguages.first ?? "en",
                                                               store: Bundle.main.object(forInfoDictionaryKey: "TrackhopEdition") as? String == "store")
-                DispatchQueue.main.async { self.server = s; self.enter() }
+                DispatchQueue.main.async { self.server = s; self.lock.arrived(on: s.locked, first: true); self.enter() }
             } catch {
                 DispatchQueue.main.async { self.state = .failed(error.localizedDescription) }
             }
         }
         watch?.invalidate()
-        watch = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+        watch = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.tick() }
+    }
+
+    private func tick() {
+        guard let server else { return }
+        if !slept {
+            long.tick(server)
             // A sync goes on only while the app is on the screen, so the screen does not turn off by itself meanwhile.
-            UIApplication.shared.isIdleTimerDisabled = self?.server?.busy == true
-            if self?.server?.busy != true { self?.endBackground() }
+            UIApplication.shared.isIdleTimerDisabled = server.busy && long.staysOn
+            return
         }
+        guard background != .invalid else { return }
+        long.tickAway(server)
+        let left = UIApplication.shared.backgroundTimeRemaining
+        if !server.busy { return endBackground() }
+        // Not at the last instant: the song at hand is answered first, and nothing is cut in the middle of a question to a service.
+        if left < 12, !waits { waits = true; long.pause(server) }
+        if waits, server.still || left < 4 { server.away(); endBackground() }
     }
 
     func moved(to phase: ScenePhase) {
         guard let server else { return }
         switch phase {
         case .background:
-            slept = true
+            slept = true; waits = false
+            lock.left(on: server.locked)
+            long.left()
             server.away()
             if let now = here(), let data = try? PropertyListEncoder().encode(now) { try? data.write(to: kept, options: .atomic) }
             // iOS gives about half a minute more: enough for a short sync to end, not for a long one.
@@ -85,7 +105,7 @@ final class Home: NSObject, ObservableObject {
             }
         case .active:
             endBackground()
-            if slept { slept = false; reach { _ in } }
+            if slept { slept = false; lock.arrived(on: server.locked, first: false); reach { _ in }; long.back(server) }
         default: break
         }
     }

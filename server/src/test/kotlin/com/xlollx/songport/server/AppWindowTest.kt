@@ -54,6 +54,21 @@ class AppWindowTest {
         assertEquals(200, get("/", window()).statusCode())
     }
 
+    @Test fun theIPhonesOwnSettingsAreOnlyInItsApp() {
+        val cookie = window()
+        assertTrue(get("/settings", cookie).body().contains("This iPhone"))
+        assertEquals("ask", PhoneSettings.longSync(env))
+        PhoneSettings.save(env, mapOf("lock" to "on", "long" to "keep"))
+        assertTrue(env.store.data.settings.appLock)
+        assertEquals("keep", PhoneSettings.longSync(env))
+        // Anything else a page may send is not a choice.
+        PhoneSettings.save(env, mapOf("long" to "made up"))
+        assertFalse(env.store.data.settings.appLock)
+        assertEquals("keep", PhoneSettings.longSync(env))
+        Auth.appRedirect = null
+        assertFalse(get("/settings", cookie).body().contains("This iPhone"))
+    }
+
     @Test fun anAnswerInTheSystemsBrowserGoesOnToTheApp() {
         val r = get("/callback?code=a%2Bb&state=s")
         assertEquals(302, r.statusCode())

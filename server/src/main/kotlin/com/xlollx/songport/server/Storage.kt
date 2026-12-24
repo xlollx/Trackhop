@@ -65,6 +65,12 @@ private fun <T> readOrKeep(file: File, empty: T, onDamaged: (File?) -> Unit = {}
  * [saved]: told the id of each account saved, a new sign-in or a renewed one.
  */
 class JsonTokenVault(private val file: File, private val saved: (String) -> Unit = {}) : TokenVault {
+    companion object {
+        /** Another place for the sign-ins than tokens.json, given the data folder: the iPhone app's is the Keychain (ios/pagine). */
+        @Volatile var elsewhere: ((dir: File, saved: (String) -> Unit) -> TokenVault)? = null
+        internal fun of(dir: File, saved: (String) -> Unit): TokenVault = elsewhere?.invoke(dir, saved) ?: JsonTokenVault(File(dir, "tokens.json"), saved)
+    }
+
     private val serializer = MapSerializer(String.serializer(), Tokens.serializer())
     private val lock = Any()
     private var cache: Map<String, Tokens>? = null

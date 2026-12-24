@@ -67,6 +67,10 @@ internal fun Web.settingsPage(r: Web.Req) {
                 Look.set(env, r.form["style"].orEmpty().ifEmpty { Look.style(env) }, r.form["texture"] == "on", r.form["fill"] == "on")
                 return redirect(r.ex, "/settings")
             }
+            "phone" -> {
+                if (Auth.appRedirect != null) PhoneSettings.save(env, r.form)
+                return redirect(r.ex, "/settings?ok=${q("Saved.")}")
+            }
             "home" -> {
                 HomeSide.set(env, r.form["side"].orEmpty(), r.rawForm.filter { it.first == "card" }.map { it.second })
                 return redirect(r.ex, "/settings?ok=${q("Saved.")}")
@@ -120,12 +124,13 @@ internal fun Web.settingsPage(r: Web.Req) {
         return redirect(r.ex, "/settings")
     }
     val body = StringBuilder(notice(r))
+    if (Auth.appRedirect != null) body.append(PhoneSettings.card(env))
     val theme = Theme.of(env)
     body.append("""<form method="post" action="/settings" class="card"><input type="hidden" name="action" value="theme"><h3>Appearance</h3>""")
     Theme.ALL.forEach { (key, label) ->
         body.append("""<label class="check"><input type="radio" name="theme" value="$key"${if (key == theme) " checked" else ""}> ${h(label)}</label>""")
     }
-    body.append("""<p class="muted">Kept for ${if (account != null) "your account" else "this ${if (edition == Html.Edition.DESKTOP) "computer" else "server"}"}, on every browser.</p><p><button>Save</button></p></form>""")
+    body.append("""<p class="muted">Kept for ${if (account != null) "your account, on every browser" else if (Auth.appRedirect != null) "this iPhone" else "this ${if (edition == Html.Edition.DESKTOP) "computer" else "server"}, on every browser"}.</p><p><button>Save</button></p></form>""")
     val style = Look.style(env)
     body.append("""<form method="post" action="/settings" class="card" id="style"><input type="hidden" name="action" value="style"><h3>Style</h3>
 <p class="muted">The look of every page. Each style has a light and a dark version, set by the choice above.</p>""")
