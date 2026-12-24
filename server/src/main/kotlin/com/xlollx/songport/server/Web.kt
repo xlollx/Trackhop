@@ -263,6 +263,11 @@ class Web(
         if (password == null && localHosts == null && account == null && !localName(ex.requestHeaders.getFirst("Host"), extraHosts)) {
             return send(ex, 403, "Unknown host. Without SONGPORT_PASSWORD, Trackhop answers only to an IP address, localhost or a local name: set SONGPORT_PASSWORD, or add this name to SONGPORT_HOSTS.", "text/plain")
         }
+        // After too many wrong passwords not even the right one is looked at for a while: said, and for how long.
+        passwordWaitMs(ex).takeIf { it > 0 }?.let { wait ->
+            ex.responseHeaders.set("Retry-After", ((wait + 999) / 1000).toString())
+            return sendSignInEnded(ex, "Too many wrong passwords: wait ${MultiUser.waitText(wait)}", "Then try again. Until then not even the right password works.", "/", "Try again", 429)
+        }
         if (!authorized(ex)) {
             ex.responseHeaders.add("WWW-Authenticate", "Basic realm=\"Trackhop\", charset=\"UTF-8\"")
             return sendSignInEnded(ex, "Password required", "Trackhop did not get your password. Try again: your browser asks for it. If no password box appears (an app on the home screen may not show one), open Trackhop's address in your browser instead.", "/", "Try again")
@@ -333,6 +338,13 @@ class Web(
 
     /** Wrong passwords, per client and account, with a wait that grows (LoginLimit.kt, #17). */
     private val failures = LoginLimit()
+
+    /** How long the password that came with this request is not looked at, right or wrong; 0 when none came. */
+    private fun passwordWaitMs(ex: HttpExchange): Long {
+        val pw = password ?: return 0
+        if (ex.requestHeaders.getFirst("Authorization")?.startsWith("Basic ") != true) return 0
+        return failures.waitMs(KnownBrowser.client(ex, pw, user.orEmpty()), user.orEmpty())
+    }
 
     private fun authorized(ex: HttpExchange): Boolean {
         val pw = password ?: return true
