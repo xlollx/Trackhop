@@ -2,6 +2,7 @@
 title: Spotify and more on the Google Play version, in three steps
 description: Trackhop from Google Play cannot sign in to Spotify, YouTube Music or Amazon Music? Add the free Trackhop Bridge in three steps, or switch to the GitHub version that has everything inside.
 bridge: false
+i18n: google-play-version
 ---
 
 # Spotify and more on the Google Play version, in three steps

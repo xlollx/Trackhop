@@ -28,6 +28,9 @@ If you use one of these, a capture helps:
 
 Your service is not here? A capture is welcome all the same.
 
+**Pandora**: Trackhop has no Pandora connector. Pandora's [documentation](https://developer.pandora.com/docs/overview/partner-access/)
+is public, but its API is for the partner companies it approves.
+
 ## Before you start
 
 - **Sign in first**, then start the capture. The sign-in itself is the part we do not need, and it

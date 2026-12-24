@@ -1,11 +1,11 @@
 ---
 title: Reporting a problem with Trackhop
-description: "How to report a Trackhop problem with its sync log: what to include, how to export the log without GitHub, and what makes a report useful."
+description: "How to report a Trackhop problem with its log: what to include, how to export the log without GitHub, and what makes a report useful."
 ---
 # Reporting a problem
 
 1. Reproduce it once if you can, so the log is fresh.
-2. *Settings → Advanced → Sync log → Report on GitHub*: it opens a new GitHub issue with the diagnostic report
+2. *Settings → Advanced → Log → Report on GitHub*: it opens a new GitHub issue with the diagnostic report
    already filled in. Issues are public: read it, remove anything you prefer not to share, add one or two sentences on
    what you were doing, and send it.
 3. No GitHub account? *Export log*, on the same page, saves the report and the whole log as a text

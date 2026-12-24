@@ -332,7 +332,7 @@ reports are what make it better: if something does not work as it should, say so
   that were not found (one-tap proposals, the "likeliest" list, pasting a track link), scheduled syncs
   surviving the night, and backups of a whole account.
 - **How to report**: open an [issue](https://github.com/xlollx/Trackhop/issues/new/choose) and attach
-  the **technical details report** (Settings → *Sync log* → *Share technical details*): versions, connectors, the
+  the **technical details report** (Settings → Advanced → *Log* → *Share technical details*): versions, connectors, the
   last sync steps and plugin statistics; read it before you post it (names of playlists and songs stay in it). Italian is welcome.
 - **Questions and ideas**: [Discussions](https://github.com/xlollx/Trackhop/discussions): ask how to
   set something up (Q&A), share an idea and vote on others' (Ideas), or show your setup.

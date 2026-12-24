@@ -1,6 +1,7 @@
 ---
 title: "Keep playlists in sync on a schedule: how it works"
 description: "How a scheduled playlist sync works in Trackhop: source and target, how often it runs, what is added and what is removed, and the most used pairs."
+i18n: sync-playlists
 ---
 
 # Keep playlists in sync, automatically
@@ -11,9 +12,9 @@ schedule: new songs are added, and with **mirror removals** deleted ones go too.
 
 ## What a sync does
 
-- **Source and target**: any of Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer,
+- **Source and target**: any of Spotify, YouTube Music, Apple Music, Amazon Music, TIDAL, Deezer, Qobuz,
   Navidrome/Subsonic, Jellyfin, Emby, Plex, Lyrion, Mopidy; liked songs and saved albums too.
-- **Schedule**: every few hours, daily, weekly on the day you pick, or on chosen days. On the phone, on [Trackhop Desktop](desktop)
+- **Schedule**: every hour, every 6 hours, daily, weekly on the day you pick, or on chosen days. On the phone, on [Trackhop Desktop](desktop)
   (while the computer is on) or on a [Docker server](docker) that is always on. A sync made on the
   phone can be [handed over to your server](phone-and-server).
 - **Safe by default**: a preview before the first run; big removals wait for your confirmation; a
