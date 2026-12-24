@@ -5525,18 +5525,4 @@
     <string name="plugins24_backup_desc">Te wtyczki były używane tam, gdzie powstała kopia. Każda włączy się, gdy przeczytasz, co może robić, i na to zezwolisz.</string>
     <string name="plugins24_from_backup">Przywrócona z kopii zapasowej: wyłączona, dopóki na nią nie zezwolisz</string>
     <string name="plugins24_key_kept">Klucz z kopii zapasowej został zachowany. Wpisz inny tylko, aby go zmienić.</string>
-    <string name="diy_sign_in">Zaloguj się ponownie do %1$s: strona nie przyjęła logowania. Nic nie zostało zmienione.</string>
-    <string name="diy_check">%1$s chce sprawdzić, czy jesteś człowiekiem. Otwórz stronę z Trackhop, odpowiedz tam i zsynchronizuj ponownie.</string>
-    <string name="diy_changed">%1$s nie odpowiada już tak jak wcześniej, więc Trackhop nie może tego odczytać. Nic nie zostało zmienione. Pokaż Trackhop jeszcze raz swoje playlisty na tej stronie.</string>
-    <string name="diy_too_long">%1$s: ta lista jest dłuższa, niż Trackhop odczytuje z usługi dodanej samodzielnie. Nic nie zostało zmienione.</string>
-    <string name="diy_limit">%1$s: na razie wystarczy zapytań. Nic nie zostało zmienione. Spróbuj ponownie za godzinę.</string>
-    <string name="diy_paused">%1$s nie odpowiada teraz prawidłowo. Nic nie zostało zmienione. Spróbuj ponownie za godzinę.</string>
-    <string name="diy_address">%1$s: adres tej usługi nie jest w internecie, więc Trackhop się z nim nie łączy.</string>
-    <string name="diy_gone">%1$s: usługa została usunięta z Trackhop. Edytuj synchronizację i wybierz inne źródło.</string>
-    <string name="diy_playlist_gone">Tej playlisty nie ma już w %1$s. Edytuj synchronizację i wybierz inną.</string>
-    <string name="diy_newer">Zaktualizuj Trackhop, aby używać %1$s: usługę utworzono w nowszej wersji.</string>
-    <string name="diy_note">Ta usługa została dodana przez Ciebie na podstawie tego, co jej strona pokazała Trackhop. Jest tylko odczytywana i może przestać działać, gdy strona się zmieni.</string>
-    <string name="note_removals_wait_custom">Na razie nie usunięto: %1$d. %2$s to usługa dodana przez Ciebie, więc Trackhop pyta, zanim coś dla niej usunie. Aby usunąć te utwory, otwórz podgląd i potwierdź.</string>
-    <string name="restore_missing_diy">%1$s wymaga ponownego zalogowania. Synchronizacje, które tego potrzebują: %2$d. Zostają na miejscu, a ich harmonogramy na to czekają.</string>
-    <string name="note_custom_left_out">Pominięto: %1$d. %2$s liczy te utwory, ale nie podaje, które to są.</string>
 </resources>

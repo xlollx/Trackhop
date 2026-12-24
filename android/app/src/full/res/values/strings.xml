@@ -150,4 +150,19 @@
     <string name="diy_send_long">This text is too long for a link. Save it as a file first, then open the issue and attach the file there.</string>
     <string name="diy_send_issue_long">Open a GitHub issue</string>
     <string name="diy_send_none">Trackhop could not make a text that is surely free of anything of yours, so there is nothing to send.</string>
+    <!-- What the engine itself says of a service like that (android/core names them). -->
+    <string name="diy_sign_in">Sign in to %1$s again: its site did not accept the sign-in. Nothing was changed.</string>
+    <string name="diy_check">%1$s wants to check that you are a person. Open its site from Trackhop, answer there, then sync again.</string>
+    <string name="diy_changed">%1$s no longer answers the way it did, so Trackhop cannot read it. Nothing was changed. Show Trackhop your playlists there once more.</string>
+    <string name="diy_too_long">%1$s: this list is longer than Trackhop reads from a do-it-yourself service. Nothing was changed.</string>
+    <string name="diy_limit">%1$s: enough requests for now. Nothing was changed. Try again in an hour.</string>
+    <string name="diy_paused">%1$s is not answering properly right now. Nothing was changed. Try again in an hour.</string>
+    <string name="diy_address">%1$s: this service\'s address is not on the internet, so Trackhop does not call it.</string>
+    <string name="diy_gone">%1$s was removed from Trackhop. Edit the sync and pick another source.</string>
+    <string name="diy_playlist_gone">This playlist is no longer on %1$s. Edit the sync and pick another.</string>
+    <string name="diy_newer">Update Trackhop to use %1$s: a newer version made it.</string>
+    <string name="diy_note">You added this service yourself, from what its site showed Trackhop. It is only read, and may stop working when the site changes.</string>
+    <string name="diy_note_removals_wait">Not removed for now: %1$d. You added %2$s yourself, so Trackhop asks before it removes anything for it. To remove them, open the preview and confirm.</string>
+    <string name="diy_restore_missing">%1$s needs you to sign in again. Syncs that need it: %2$d. They are kept, and their schedules wait for it.</string>
+    <string name="diy_note_left_out">Left out: %1$d. %2$s counts these songs but did not say which they are.</string>
 </resources>

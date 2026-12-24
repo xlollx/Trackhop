@@ -5037,18 +5037,4 @@
     <string name="plugins24_backup_desc">これらのプラグインは、バックアップを作成した環境で使われていました。何ができるかを確認して許可すると、それぞれオンになります。</string>
     <string name="plugins24_from_backup">バックアップから復元：許可するまでオフ</string>
     <string name="plugins24_key_kept">バックアップのキーが保持されています。変更する場合だけ入力してください。</string>
-    <string name="diy_sign_in">%1$s にもう一度ログインしてください。サイトがログインを受け付けませんでした。何も変更していません。</string>
-    <string name="diy_check">%1$s が、人による操作かどうかの確認を求めています。Trackhop からサイトを開いて回答し、もう一度同期してください。</string>
-    <string name="diy_changed">%1$s の応答が以前と変わったため、Trackhop で読み取れません。何も変更していません。そのサイトのプレイリストをもう一度 Trackhop に見せてください。</string>
-    <string name="diy_too_long">%1$s：このリストは、自分で追加したサービスから Trackhop が読み取れる長さを超えています。何も変更していません。</string>
-    <string name="diy_limit">%1$s：今はこれ以上リクエストできません。何も変更していません。1 時間後にもう一度お試しください。</string>
-    <string name="diy_paused">%1$s が現在正しく応答していません。何も変更していません。1 時間後にもう一度お試しください。</string>
-    <string name="diy_address">%1$s：このサービスのアドレスはインターネット上にないため、Trackhop は接続しません。</string>
-    <string name="diy_gone">%1$s は Trackhop から削除されました。同期を編集して別の同期元を選んでください。</string>
-    <string name="diy_playlist_gone">このプレイリストは %1$s にもうありません。同期を編集して別のものを選んでください。</string>
-    <string name="diy_newer">%1$s を使うには Trackhop を更新してください。新しいバージョンで作成されています。</string>
-    <string name="diy_note">サイトが Trackhop に見せた内容をもとに、あなたが自分で追加したサービスです。読み取り専用で、サイトが変わると使えなくなることがあります。</string>
-    <string name="note_removals_wait_custom">今回は削除しなかった曲：%1$d 曲。%2$s は自分で追加したサービスのため、Trackhop は削除の前に確認します。削除するには、プレビューを開いて確認してください。</string>
-    <string name="restore_missing_diy">%1$s にもう一度ログインする必要があります。必要とする同期：%2$d 件。同期は残り、ログインするまでスケジュールは待ちます。</string>
-    <string name="note_custom_left_out">対象外の曲：%1$d 曲。%2$s の曲数には含まれていますが、どの曲かは示されませんでした。</string>
 </resources>

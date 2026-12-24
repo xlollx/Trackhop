@@ -150,4 +150,19 @@
     <string name="diy_send_long">Este texto es demasiado largo para un enlace. Guárdalo primero como archivo, luego abre la incidencia y adjunta allí el archivo.</string>
     <string name="diy_send_issue_long">Abrir una incidencia en GitHub</string>
     <string name="diy_send_none">Trackhop no ha podido hacer un texto que seguro no tenga nada tuyo, así que no hay nada que enviar.</string>
+    <!-- What the engine itself says of a service like that (android/core names them). -->
+    <string name="diy_sign_in">Inicia sesión otra vez en %1$s: su sitio no ha aceptado el acceso. No se ha cambiado nada.</string>
+    <string name="diy_check">%1$s quiere comprobar que eres una persona. Abre su sitio desde Trackhop, responde allí y vuelve a sincronizar.</string>
+    <string name="diy_changed">%1$s ya no responde como antes, así que Trackhop no puede leerlo. No se ha cambiado nada. Vuelve a mostrarle a Trackhop tus playlists en ese sitio.</string>
+    <string name="diy_too_long">%1$s: esta lista es más larga de lo que Trackhop lee de un servicio añadido por ti. No se ha cambiado nada.</string>
+    <string name="diy_limit">%1$s: suficientes peticiones por ahora. No se ha cambiado nada. Inténtalo de nuevo dentro de una hora.</string>
+    <string name="diy_paused">%1$s no responde bien en este momento. No se ha cambiado nada. Inténtalo de nuevo dentro de una hora.</string>
+    <string name="diy_address">%1$s: la dirección de este servicio no está en internet, así que Trackhop no la llama.</string>
+    <string name="diy_gone">%1$s se ha quitado de Trackhop. Edita la sincronización y elige otro origen.</string>
+    <string name="diy_playlist_gone">Esta playlist ya no está en %1$s. Edita la sincronización y elige otra.</string>
+    <string name="diy_newer">Actualiza Trackhop para usar %1$s: se creó con una versión más nueva.</string>
+    <string name="diy_note">Has añadido este servicio por tu cuenta, a partir de lo que su sitio mostró a Trackhop. Solo se lee y puede dejar de funcionar cuando el sitio cambie.</string>
+    <string name="diy_note_removals_wait">No quitadas por ahora: %1$d. Has añadido %2$s por tu cuenta, así que Trackhop pregunta antes de quitar algo por él. Para quitarlas, abre la vista previa y confirma.</string>
+    <string name="diy_restore_missing">%1$s necesita que inicies sesión otra vez. Sincronizaciones que lo necesitan: %2$d. Se conservan y sus horarios lo esperan.</string>
+    <string name="diy_note_left_out">Dejadas fuera: %1$d. %2$s cuenta estas canciones, pero no ha dicho cuáles son.</string>
 </resources>

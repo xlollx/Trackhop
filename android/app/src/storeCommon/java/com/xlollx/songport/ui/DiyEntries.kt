@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 internal object DiyEntries {
     val shown: Boolean get() = false
     fun any(): Boolean = false
+    val missingText: Int? get() = null
 
     @Suppress("UNUSED_PARAMETER")
     @Composable fun ChooserRow(onAdded: (String) -> Unit, onKnown: (String) -> Unit) = Unit

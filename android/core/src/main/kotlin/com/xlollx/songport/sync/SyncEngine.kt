@@ -921,7 +921,7 @@ class SyncEngine(
             }
         }
         // What such a source lists and could not say (a song that came as a code alone): told in any sync, not only where it holds a removal back.
-        if (src.removalsAsk) src.leftOut(srcPlaylistId).let { if (it > 0) notes += str("note_custom_left_out", it, src.label(env)) }
+        if (src.removalsAsk) src.leftOut(srcPlaylistId).let { if (it > 0) notes += str("diy_note_left_out", it, src.label(env)) }
         var gap = if (srcCounted < 0) -1 else (srcCounted - allSource.size).coerceAtLeast(0)
         // Ignored in this sync, or declared absent from this destination service by any sync.
         val ignoredIds = job.ignoredSourceIds.toHashSet()
@@ -1718,7 +1718,7 @@ class SyncEngine(
             // Whatever such a source lacks, only the user can say it is gone ([MusicProvider.removalsAsk]).
             if (src.removalsAsk && extra.isNotEmpty()) {
                 waits = extra.mapTo(HashSet()) { it.id }
-                waitsWhy += str("note_removals_wait_custom", waits.size, src.label(env))
+                waitsWhy += str("diy_note_removals_wait", waits.size, src.label(env))
             }
             // Two-way from Liked songs: a song gone from the list is an unlike only when the service
             // still offers it (see goneLikes). Only where this run could remove at all.

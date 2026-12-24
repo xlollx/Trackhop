@@ -151,7 +151,7 @@ class RecipeProviderTest {
             assertNull(r.error)
             assertEquals("the additions go on, the removal waits", listOf("da", "db", "dc", "dd", "de"), onTarget())
             assertEquals(1, r.heldBack)
-            assertEquals(listOf("note_removals_wait_custom(1,Musica Blu)"), r.heldWhy)
+            assertEquals(listOf("diy_note_removals_wait(1,Musica Blu)"), r.heldWhy)
         }
         // Seen in the preview and confirmed: that one, once.
         val plan = SyncEngine(env).plan(job, createTarget = false, interactive = true)
@@ -232,7 +232,7 @@ class RecipeProviderTest {
             plays("a", "b", "c", if (mirror) "e" else "f")
             val r = SyncEngine(env).run(job)
             assertNull(r.error)
-            assertTrue("${r.notes}", "note_custom_left_out(1,Musica Blu)" in r.notes)
+            assertTrue("${r.notes}", "diy_note_left_out(1,Musica Blu)" in r.notes)
             assertTrue("the rest goes on, and what it holds is not removed: ${onTarget()}", onTarget().containsAll(listOf("da", "db", "dc", if (mirror) "de" else "df")))
         }
     }
