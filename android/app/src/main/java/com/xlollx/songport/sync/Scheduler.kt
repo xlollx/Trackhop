@@ -97,6 +97,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                         // Waiting for the limit to renew, its schedule waits with it: one run then, not two.
                         turn is DailyResume.Turn.Wait -> { Scheduler.applyResume(ctx, job, turn.at); "waits for the day's limit to renew" }
                         resume && turn == DailyResume.Turn.None -> "nothing left to go on with"
+                        // A restore brought it without its plugin: it waits, and runs by itself once that is here.
+                        scheduled && com.xlollx.songport.plugins.PluginNeeds.waits(ctx.env, job) -> "waits for its plugin"
                         // Its multi sync was stopped whole (NwayStop): here, or as another of its syncs ran by the same schedule.
                         batchId != null -> if (SyncState.startInBatch(batchId, job.id, scheduled)) null else SyncState.STOPPED
                         scheduled && com.xlollx.songport.shared.NwayStop.holds(store.data, job, System.currentTimeMillis()) -> SyncState.STOPPED

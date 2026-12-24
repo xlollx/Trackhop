@@ -1714,6 +1714,7 @@ private fun JobCard(
                 // When it runs, and when it ran: a clock and one gliding line.
                 val scheduleText = (handed?.let { stringResource(R.string.server_runs_there) }
                     ?: job.scheduledOn?.takeIf { !job.enabled }?.let { stringResource(R.string.job_scheduled_on, it) }
+                    ?: stringResource(R.string.job_waits_plugin).takeIf { job.enabled && com.xlollx.songport.plugins.PluginNeeds.held(ctx.env, job) }
                     ?: job.radio?.let { radioWindowLabel(ctx, it) } ?: timingLabel(job)) +
                     (if (job.archive) " · " + stringResource(R.string.job_archive_badge) else if (job.mirrorRemovals && job.linkedJobId == null) " · " + stringResource(R.string.editor_mirror) else "") + " · " + last +
                     (report?.ratingsSet?.takeIf { it > 0 }?.let { " · " + pluralStringResource(R.plurals.ratings_set, it, it) } ?: "")

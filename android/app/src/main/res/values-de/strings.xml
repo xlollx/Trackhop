@@ -5105,6 +5105,16 @@
     <string name="community_never_arrived">Er ist nicht angekommen: In unserer Datenbank ist nichts davon. Du kannst ihn noch einmal senden.</string>
     <string name="community_not_looked">Die Suche ist gerade nicht möglich. Versuche es später noch einmal.</string>
     <string name="community_not_kept">Nichts wurde gesendet: Der Schlüssel, mit dem du den Bericht löschen kannst, ließ sich auf diesem Gerät nicht speichern. Ist der Speicher voll?</string>
+    <string name="community_day_full">Von hier wurden heute schon 5 Berichte gesendet, mehr sind an einem Tag nicht möglich. Der neue Tag beginnt um Mitternacht (UTC). Du kannst wie immer melden:</string>
+    <string name="restore_missing_title">Was hier fehlt</string>
+    <string name="restore_missing_app">Das Connector-Plugin für %1$s ist auf diesem Telefon nicht installiert. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten darauf. Sobald es da ist und du bei diesen Diensten angemeldet bist, laufen sie weiter wie zuvor.</string>
+    <string name="restore_missing_sign_ins">Auch die Web-Anmeldungen in der Datei brauchen dieses Plugin: Stelle dieselbe Datei noch einmal wieder her, sobald es da ist.</string>
+    <string name="restore_missing_web">Das Web-Plugin %1$s ist nicht auf diesem Telefon. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du es unter Einstellungen › Web-Plugins hinzufügst.</string>
+    <string name="restore_missing_off">Das Web-Plugin %1$s ist aus. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du es unter Einstellungen › Web-Plugins einschaltest.</string>
+    <string name="restore_missing_key">Das Web-Plugin %1$s braucht seinen Schlüssel noch einmal. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten, bis du ihn unter Einstellungen › Web-Plugins eingibst.</string>
+    <string name="restore_missing_service">Diese Version hat nicht: %1$s. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, können hier aber nicht laufen.</string>
+    <string name="restore_missing_community">%1$s wurde dort benutzt, wo die Datei gespeichert wurde. Ein Backup fügt es nie hinzu: Wenn du es auch hier willst, füge es unter Einstellungen › Web-Plugins hinzu.</string>
+    <string name="job_waits_plugin">Wartet auf ein Plugin</string>
     <string name="unplayable_at_end">Die neuen Versionen stehen am Ende der Playlist.</string>
     <string name="unplayable_at_end_quota">Die neuen Versionen stehen am Ende der Playlist: Bei %1$s verbraucht jede Verschiebung einen Teil des Tageskontingents.</string>
     <string name="unplayable_undone_at_end">Sie stehen am Ende der Playlist.</string>

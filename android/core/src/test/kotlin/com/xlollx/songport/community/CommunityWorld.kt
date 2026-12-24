@@ -27,6 +27,9 @@ class CommunityWorld(target: CommunityServer.Target, val now: LongArray = longAr
 
     fun openUntil(at: Long, report: Boolean = true) = AtomicFiles.write(File(store.dir, "${Community.ID}/status.json"), """{"v":1,"report":$report,"at":"${Instant.ofEpochMilli(at)}"}""")
 
+    /** As if none had left today. */
+    fun freshDay() { File(store.dir, "${Community.ID}/today").delete() }
+
     fun source(log: List<String> = emptyList(), version: String = "2.4.7", build: String = "play") =
         ReportText.Source(version, "Trackhop $version (247)", build, "Android 15 · samsung SM-S918B", { log })
 

@@ -207,11 +207,14 @@ private fun ReportPage(job: String?, about: String?, onBack: () -> Unit, onWhat:
     LaunchedEffect(choice) {
         if (built != null && ShownText.choice == choice) return@LaunchedEffect
         built = null; whole = false; point = -1; problem = null
+        var full = false
         val b = withContext(Dispatchers.IO) {
-            if (!community.open) community.refreshStatus()
-            if (community.open) ReportText.build(ctx.env, AppPlugins.reportSource(ctx), choice) else null
+            // Said before the person reads and writes, not after.
+            full = community.dayFull
+            if (!full && !community.open) community.refreshStatus()
+            if (!full && community.open) ReportText.build(ctx.env, AppPlugins.reportSource(ctx), choice) else null
         }
-        if (b == null) { closed = if (com.xlollx.songport.net.Connectivity.isOffline) R.string.community_offline else R.string.community_unavailable_desc; return@LaunchedEffect }
+        if (b == null) { closed = if (full) R.string.community_day_full else if (com.xlollx.songport.net.Connectivity.isOffline) R.string.community_offline else R.string.community_unavailable_desc; return@LaunchedEffect }
         closed = null; ShownText.choice = choice; ShownText.built = b; built = b
     }
 
@@ -310,6 +313,7 @@ private fun ReportPage(job: String?, about: String?, onBack: () -> Unit, onWhat:
                                         // Its own page says what is known, and looks for it or withdraws it.
                                         is Community.Sent.Unknown -> { ShownText.clear(); onUnsure(said.report.code) }
                                         Community.Sent.Unavailable -> closed = R.string.community_unavailable_desc
+                                        Community.Sent.DayFull -> closed = R.string.community_day_full
                                         Community.Sent.Refused -> closed = R.string.community_refused
                                     }
                                 }
