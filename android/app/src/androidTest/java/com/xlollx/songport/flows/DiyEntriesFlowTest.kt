@@ -4,7 +4,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
-import com.xlollx.songport.diy.DiySwitch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,8 +15,7 @@ import org.junit.runner.RunWith
 class DiyEntriesFlowTest : FlowTest() {
     override val drawnAsInTheApp = true
 
-    private fun switch(on: Boolean?) = DiySwitch::class.java.getDeclaredField("force").apply { isAccessible = true }.set(null, on)
-    @After fun off() = switch(null)
+    @After fun off() = diyShown(null)
 
     /** The text as the build has it; null where the build does not have it at all. */
     @android.annotation.SuppressLint("DiscouragedApi")
@@ -39,7 +37,7 @@ class DiyEntriesFlowTest : FlowTest() {
 
     @Test fun thereWhereTheBuildHasItAndNowhereElse() {
         assertEquals("a store build's texts do not name it", BuildConfig.STORE_BUILD, own("diy_cant_find") == null)
-        switch(true)
+        diyShown(true)
         assertEquals(!BuildConfig.STORE_BUILD, rowInChooser())
         snapshot("diy-entry-chooser")
         assertEquals(!BuildConfig.STORE_BUILD, rowInSettings())

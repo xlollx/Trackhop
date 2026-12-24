@@ -44,7 +44,7 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
     }
 
     /** What went wrong, with its text and its ways out in [DiyGuideActivity]. */
-    enum class Trouble { UNREADABLE, NOT_YOURS, EMPTY, SIGN_IN, CHECK, CONNECTION, NOT_AGAIN, TOO_LONG, PAUSED }
+    enum class Trouble { UNREADABLE, NOT_YOURS, NO_PLAYLISTS, EMPTY, SIGN_IN, CHECK, CONNECTION, NOT_AGAIN, TOO_LONG, PAUSED }
 
     enum class Mode {
         /** A new service. */
@@ -161,6 +161,7 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
     fun signedIn() {
         transport.signed(profile)
         if (mode == Mode.VISIT) { services.mended(number); finish(DiyServices.id(number)); return }
+        lists = null; songs = null
         phase = Phase.PLAYLISTS
         watch(GuideStep.PLAYLISTS)
         reload++
@@ -224,6 +225,9 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
     /** "None of these", or the way back to the page from any trouble. */
     fun backToSite(s: GuideStep = choosing) {
         trying?.cancel()
+        // Shown again, they are found again.
+        songs = null
+        if (s == GuideStep.PLAYLISTS) lists = null
         phase = if (s == GuideStep.PLAYLISTS) Phase.PLAYLISTS else Phase.SONGS
         watch(s)
         reload++
@@ -233,6 +237,8 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
         if (s == GuideStep.PLAYLISTS) {
             lists = l
             listsPage = address
+            // The songs came first (the step was skipped): both are there now.
+            if (songs != null) { choosing = GuideStep.PLAYLIST; watch(null); read(); return }
             phase = Phase.SONGS
             choosing = GuideStep.PLAYLIST
             watch(GuideStep.PLAYLIST)
@@ -240,7 +246,27 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
             songs = l
             choosing = GuideStep.PLAYLIST
             watch(null)
-            read()
+            if (lists == null) playlistsAfter() else read()
+        }
+    }
+
+    /** "Open a playlist directly": the list of all of them is looked for on that page too. */
+    fun skipPlaylists() {
+        reader.execute { capture.skipFirst() }
+        lists = null; songs = null; choices = emptyList()
+        backToSite(GuideStep.PLAYLIST)
+    }
+
+    /** The songs are found and the step before was skipped: the playlists, now that one of them was opened. */
+    private fun playlistsAfter() {
+        phase = Phase.READING
+        trying?.cancel()
+        trying = viewModelScope.launch {
+            when (val f = withContext(reading) { capture.playlists() }) {
+                is Finding.Sure -> take(f.list, GuideStep.PLAYLISTS)
+                is Finding.Ask -> { choices = f.lists; choosing = GuideStep.PLAYLISTS; phase = Phase.CHOOSE }
+                is Finding.None -> trouble = Trouble.NO_PLAYLISTS
+            }
         }
     }
 
@@ -258,6 +284,7 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
         val l = lists ?: return backToSite(GuideStep.PLAYLISTS)
         val t = songs ?: return backToSite(GuideStep.PLAYLIST)
         trouble = null
+        accepted = false
         phase = Phase.READING
         trying?.cancel()
         trying = viewModelScope.launch {
@@ -303,9 +330,11 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
     }
 
     /** "Yes, these are mine". */
-    fun accept() { if (mode == Mode.TEACH) keep() else phase = Phase.NAME }
+    fun accept() { accepted = true; if (mode == Mode.TEACH) keep() else phase = Phase.NAME }
+    /** Nothing is ever kept without it. */
+    private var accepted = false
 
-    fun backToSongs() { phase = Phase.SONGS_SHOWN }
+    fun backToSongs() { accepted = false; phase = Phase.SONGS_SHOWN }
 
     fun rename(text: String) { name = text.take(RecipeFormat.MAX_NAME); saved[NAME] = name }
     val nameFits: Boolean get() = RecipeFormat.isName(name.trim())
@@ -313,7 +342,7 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
 
     fun keep() {
         val r = (recipe ?: return).copy(name = if (mode == Mode.TEACH) service?.name ?: return else name.trim())
-        if (!room) return
+        if (!room || !accepted) return
         val id = runCatching { if (mode == Mode.TEACH) { services.replace(number, r); DiyServices.id(number) } else services.add(r).id }.getOrNull()
         if (id == null) { trouble = Trouble.NOT_AGAIN; phase = Phase.READING; return }
         finish(id)

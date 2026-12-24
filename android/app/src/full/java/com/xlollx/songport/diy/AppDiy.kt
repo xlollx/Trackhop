@@ -11,6 +11,7 @@ object AppDiy {
 
     fun install(ctx: Context) {
         val app = ctx.applicationContext
+        DiyGuide.added = listOf(DiyGuide.reads("music.yandex", listOf("ru", "com", "by", "kz", "uz"), com.xlollx.songport.yandex.YandexMusicProvider.SERVICE))
         Providers.diyServices = { services(app) }
     }
 

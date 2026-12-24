@@ -97,6 +97,24 @@ class DiyGuideTest {
         } finally { env.dataDir.deleteRecursively() }
     }
 
+    /** The first step skipped: the playlists are found beside the songs of the one opened, or the guide knows they are missing. */
+    @Test fun aPlaylistOpenedDirectly() {
+        site.playlist("pl-1001", "Summer", *many("a", 40)); site.playlist("pl-1002", "Winter", *many("b", 7)); site.playlist("pl-1003", "Rain", *many("c", 9))
+        fun opened(sideBar: Boolean) {
+            capture.clear(); capture.skipFirst()
+            val page = "https://www.musicablu.example/playlist/pl-1001"
+            if (sideBar) asks(GuideStep.PLAYLIST, "https://api.musicablu.example/v2/playlists?user=u-4711&limit=50&offset=0", page)
+            songs("pl-1001", null)
+        }
+        opened(sideBar = false)
+        assertEquals(40, list(capture.tracks()).rowsRead)
+        assertTrue("${capture.playlists()}", capture.playlists() is Finding.None)
+        opened(sideBar = true)
+        assertNotNull(DiyGuide.recipe("X", home, list(capture.playlists()), list(capture.tracks()), false))
+        capture.clear(); playlists(); songs("pl-1001", null)
+        assertEquals("not skipped, each step has its own", 3, list(capture.playlists()).rowsRead)
+    }
+
     /** A site that lists the songs' codes and tells the songs from another of its hosts, some at a time: the whole guide, and the songs read again. */
     @Test fun aSiteThatListsCodesFirst() = runBlocking {
         val songs = (0 until 36).map { "9${10_000 + it * 7}" }

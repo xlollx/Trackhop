@@ -106,6 +106,8 @@
     <string name="diy_ask_songs">песни плейлиста</string>
     <string name="diy_ask_liked">песни, которые вам нравятся</string>
     <string name="diy_ask_details">названия и исполнителей этих песен</string>
+    <string name="diy_skip">Пропустить: сразу открыть плейлист</string>
+    <string name="diy_err_no_playlists">Песни найдены, а список ваших плейлистов нет, а Trackhop нужно и то и другое. Откройте страницу со всеми своими плейлистами.</string>
     <plurals name="diy_n_playlists">
         <item quantity="one">%d плейлист</item>
         <item quantity="few">%d плейлиста</item>

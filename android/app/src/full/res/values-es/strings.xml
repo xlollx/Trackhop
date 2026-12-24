@@ -106,6 +106,8 @@
     <string name="diy_ask_songs">las canciones de una playlist</string>
     <string name="diy_ask_liked">las canciones que te gustan</string>
     <string name="diy_ask_details">los títulos y artistas de esas canciones</string>
+    <string name="diy_skip">Saltar: abrir directamente una playlist</string>
+    <string name="diy_err_no_playlists">He encontrado las canciones, pero no la lista de tus playlists, y Trackhop necesita las dos cosas. Abre la página con todas tus playlists.</string>
     <plurals name="diy_n_playlists">
         <item quantity="one">%d playlist</item>
         <item quantity="other">%d playlists</item>

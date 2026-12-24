@@ -82,7 +82,11 @@ class DiyProfilesTest {
     @Test fun everyServiceNamedForASiteIsOneOfThisBuild() {
         com.xlollx.songport.providers.installConnectors()
         val here = com.xlollx.songport.providers.Providers.services().map { it.id }.toSet()
-        assertEquals(emptySet<String>(), DiyGuide.knownServices - here)
+        AppDiy.install(ctx)
+        try {
+            assertEquals(emptySet<String>(), DiyGuide.knownServices - here)
+            assertEquals(listOf("yandex_music"), (DiyGuide.address("music.yandex.ru") as DiyGuide.Address.Known).services)
+        } finally { com.xlollx.songport.providers.Providers.diyServices = null; DiyGuide.added = emptyList() }
     }
 
     @Test fun theBrowserSaysWhatItIs() {

@@ -8,17 +8,18 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.webkit.WebViewFeature
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
 import com.xlollx.songport.diy.AppDiy
 import com.xlollx.songport.diy.DiyBrowser
 import com.xlollx.songport.diy.DiyService
 import com.xlollx.songport.diy.DiyServices
-import com.xlollx.songport.diy.DiySwitch
 import com.xlollx.songport.diy.RecipeFormat
 import com.xlollx.songport.diy.SavedDiy
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.net.parseJson
+import com.xlollx.songport.platform.WebViewInfo
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.ui.DiyGuideActivity
@@ -42,25 +43,28 @@ import java.util.concurrent.TimeUnit
 class DiyGuideFlowTest : FlowTest() {
     override val drawnAsInTheApp = true
     private val site = MusicaBlu()
+    private val webView = WebViewInfo.provider
     private val services get() = Providers.diy()!!
     private val recipes get() = File(app.env.dataDir, "diy/recipes.json")
 
-    private fun switch(on: Boolean?) = DiySwitch::class.java.getDeclaredField("force").apply { isAccessible = true }.set(null, on)
 
     @Before fun openSite() {
-        switch(true)
+        diyShown(true)
         services.all().forEach { services.remove(it.number) }
         services.dropTrial()
         recipes.delete()
         app.env.keyValues("diy_state").clear()
         DiyBrowser.site = site::answer
+        // The emulators' WebView is old, and what the app says about that is not what these are about.
+        WebViewInfo.provider = { WebViewInfo.Pkg("com.google.android.webview", "999.0.0.0", 1) }
     }
 
     @After fun closeSite() {
         (resumed() as? DiyGuideActivity)?.let { a -> instr.runOnMainSync { a.finish() } }
         runCatching { services.all().forEach { services.remove(it.number) }; services.dropTrial() }
         DiyBrowser.site = null
-        switch(null)
+        WebViewInfo.provider = webView
+        diyShown(null)
         assertEquals("nothing goes to another site", emptyList<String>(), site.elsewhere.toList())
     }
 
@@ -101,6 +105,9 @@ class DiyGuideFlowTest : FlowTest() {
         waitText(s(R.string.diy_step_1))
     }
 
+    /** What a page asks as it opens is seen only by a browser engine that runs a script at a page's start: not the one of API 30's emulator (WebView 83). */
+    private fun needsPageStart() = org.junit.Assume.assumeTrue("an old WebView: the notice says so instead", WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
+
     private fun toPlaylists() {
         toSignIn()
         click(s(R.string.diy_signed_in))
@@ -133,6 +140,7 @@ class DiyGuideFlowTest : FlowTest() {
     // ------------------------------------------------------------------ the guide
 
     @Test fun theWholeGuideFromWhichServiceToASource() {
+        needsPageStart()
         launch(tabIntent(MainActivity.TAB_ACCOUNTS))
         clickDesc(s(R.string.connector_add))
         waitChooser()
@@ -214,6 +222,7 @@ class DiyGuideFlowTest : FlowTest() {
     }
 
     @Test fun aCountThatIsNotTheSites() {
+        needsPageStart()
         site.playlists[0] = MusicaBlu.Playlist("pl-1001", "Summer 2026", 100, says = 112)
         openGuide()
         toSongs()
@@ -232,6 +241,7 @@ class DiyGuideFlowTest : FlowTest() {
     }
 
     @Test fun nothingLikeAListAndTheWaysOut() {
+        needsPageStart()
         openGuide()
         toSignIn()
         click(s(R.string.diy_signed_in))
@@ -246,7 +256,50 @@ class DiyGuideFlowTest : FlowTest() {
         waitText(plural(R.plurals.diy_found_playlists, 4, 4))
     }
 
+    /** "Open a playlist directly": the list of all of them is found beside its songs; where it is not, the guide says what is missing and keeps nothing. */
+    @Test fun aPlaylistOpenedDirectly() {
+        needsPageStart()
+        openGuide()
+        toSignIn()
+        click(s(R.string.diy_signed_in))
+        waitText(s(R.string.diy_step_2))
+        goTo("/about")
+        waitText(s(R.string.diy_skip), ms = 30_000)
+        click(s(R.string.diy_skip))
+        waitText(s(R.string.diy_step_3))
+        goTo("/playlist/pl-1003")
+        waitText(plural(R.plurals.diy_found_songs, 34, 34))
+        toShownSongs(s(R.string.diy_err_no_playlists))
+        picture("diy-no-playlists")
+        click(s(R.string.diy_back_to_site))
+        waitText(s(R.string.diy_step_2))
+        site.sideBar = true
+        goTo("/about")
+        waitText(s(R.string.diy_skip), ms = 30_000)
+        click(s(R.string.diy_skip))
+        waitText(s(R.string.diy_step_3))
+        goTo("/playlist/pl-1003")
+        waitText(plural(R.plurals.diy_found_songs, 34, 34))
+        // Beside the songs, the playlists may come a moment after them.
+        Thread.sleep(1_500)
+        toShownSongs(s(R.string.diy_songs_title))
+        waitText(plural(R.plurals.diy_songs_in, 34, 34, "Running") + " " + s(R.string.diy_site_counts, 34))
+        assertFalse("nothing is kept before the user says yes", recipes.exists())
+    }
+
+    /** "Next", and "This one" to whatever the guide is not sure of, until [text]. */
+    private fun toShownSongs(text: String) {
+        click(s(R.string.diy_next))
+        repeat(3) {
+            waitFor("a question or \"$text\"", 60_000) { exists(text) || exists(s(R.string.diy_choose_this)) }
+            if (exists(text)) return
+            click(s(R.string.diy_choose_this))
+        }
+        waitText(text, ms = 60_000)
+    }
+
     @Test fun twoListsAndTheUserChooses() {
+        needsPageStart()
         site.twoLists = true
         openGuide()
         toPlaylists()
@@ -260,6 +313,7 @@ class DiyGuideFlowTest : FlowTest() {
     }
 
     @Test fun aPlaylistOfSomebodyElse() {
+        needsPageStart()
         openGuide()
         toSongs()
         waitText(plural(R.plurals.diy_found_songs, 120, 120))
@@ -286,10 +340,16 @@ class DiyGuideFlowTest : FlowTest() {
         assertTrue(site.asked.isEmpty())
     }
 
+    @Test fun anOldWebViewIsSaidBeforeTheUserTries() {
+        WebViewInfo.provider = { WebViewInfo.Pkg("com.google.android.webview", "83.0.4103.106", 410410686) }
+        openGuide()
+        waitText(s(R.string.webview_old_notice, "83.0.4103.106"))
+        picture("diy-old-webview")
+    }
+
     @Test fun leavingKeepsNothing() {
         openGuide()
         toPlaylists()
-        waitText(plural(R.plurals.diy_found_playlists, 4, 4))
         assertTrue(AppDiy.transport(app).signedIn(DiyServices.TRIAL))
         clickDesc(s(R.string.ai_done_close))
         waitText(s(R.string.diy_leave_title))
@@ -324,6 +384,7 @@ class DiyGuideFlowTest : FlowTest() {
     }
 
     @Test fun aSiteThatChangedIsTaughtAgain() {
+        needsPageStart()
         val n = made()
         app.env.keyValues("diy_state")[DiyServices.id(n)] = "1|0|CHANGED"
         openService()

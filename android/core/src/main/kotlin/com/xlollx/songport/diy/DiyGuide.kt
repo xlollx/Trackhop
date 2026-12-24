@@ -29,7 +29,7 @@ object DiyGuide {
         if (scheme !in setOf("", "http", "https")) return Address.Wrong
         val u = ("https://" + if (scheme.isEmpty()) t.removePrefix("//") else t.substringAfter("://")).toHttpUrlOrNull() ?: return Address.Wrong
         if (u.port != 443 || u.username.isNotEmpty() || u.password.isNotEmpty() || !RecipeFormat.isHost(u.host)) return Address.Wrong
-        KNOWN.firstOrNull { it.first.matches(u.host) }?.let { return Address.Known(it.second, u.toString(), u.host) }
+        (KNOWN + added).firstOrNull { it.first.matches(u.host) }?.let { return Address.Known(it.second, u.toString(), u.host) }
         return Address.Site(u.toString(), u.host)
     }
 
@@ -173,9 +173,15 @@ object DiyGuide {
         site("music\\.amazon\\.(?:com|[a-z]{2}|co\\.[a-z]{2}|com\\.[a-z]{2})", "amazon"), site("qobuz\\.com", "qobuz_web"), site("soundcloud\\.com", "soundcloud"),
         site("anghami\\.com", "anghami_web"), site("gaana\\.com", "gaana_web"), site("audiomack\\.com", "audiomack_web"), site("tunefind\\.com", "tunefind_web"),
         site("liveone\\.com", "liveone_web"), site("kkbox\\.com", "kkbox"), site("last\\.fm", "lastfm"), site("libre\\.fm", "librefm"), site("listenbrainz\\.org", "listenbrainz"),
-        site("audius\\.co", "audius"), site("jamendo\\.com", "jamendo"), site("ibroadcast\\.com", "ibroadcast"), site("music\\.yandex\\.(?:ru|com|by|kz|uz)", "yandex_music"),
+        site("audius\\.co", "audius"), site("jamendo\\.com", "jamendo"), site("ibroadcast\\.com", "ibroadcast"),
     )
 
+    /** The sites of connectors in modules of their own, which a build without them must not name: each such build adds them at its start ([reads]). */
+    @Volatile var added: List<Pair<Regex, List<String>>> = emptyList()
+
+    /** [host] with each of [endings], and the names under it, are read by [service]. */
+    fun reads(host: String, endings: List<String>, service: String): Pair<Regex, List<String>> = site(Regex.escape(host) + "\\.(?:" + endings.joinToString("|", transform = Regex::escape) + ")", service)
+
     /** Every id [address] can name: a test holds them against the services there are. */
-    val knownServices: Set<String> get() = KNOWN.flatMapTo(LinkedHashSet()) { it.second }
+    val knownServices: Set<String> get() = (KNOWN + added).flatMapTo(LinkedHashSet()) { it.second }
 }
