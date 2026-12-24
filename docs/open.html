@@ -91,6 +91,9 @@ footer a{color:inherit}
 (function () {
   "use strict";
   // The site's 17 languages below; any other browser language reads English.
+  // Qobuz's store has one address per country: the reader's language picks it, as in the app (WantedBuy.kt).
+  // Its web player (play.qobuz.com) turns phones away.
+  var QOBUZ = { fr: "fr-fr", de: "de-de", es: "es-es", it: "it-it", nl: "nl-nl", pt: "br-pt", ja: "jp-ja" }[(navigator.language || "").slice(0, 2).toLowerCase()] || "us-en";
   // The services, in the app's order (ServiceSearch.kt): the same search addresses.
   var SITES = [
     ["spotify", "Spotify", "https://open.spotify.com/search/{q}", "#1a7f45", "S"],
@@ -100,7 +103,7 @@ footer a{color:inherit}
     ["tidal", "TIDAL", "https://listen.tidal.com/search?q={q}", "#1c1c1c", "T"],
     ["amazon", "Amazon Music", "https://music.amazon.com/search/{q}", "#0f6f94", "Az"],
     ["soundcloud", "SoundCloud", "https://soundcloud.com/search?q={q}", "#c9540a", "SC"],
-    ["qobuz", "Qobuz", "https://play.qobuz.com/search?q={q}", "#2a4a8c", "Q"],
+    ["qobuz", "Qobuz", "https://www.qobuz.com/" + QOBUZ + "/search?q={q}", "#2a4a8c", "Q"],
     ["bandcamp", "Bandcamp", "https://bandcamp.com/search?q={q}", "#2b7a8a", "B"],
     ["audiomack", "Audiomack", "https://audiomack.com/search?q={q}", "#b36b00", "Au"],
     ["audius", "Audius", "https://audius.co/search/{q}", "#8a35b5", "Ad"],
