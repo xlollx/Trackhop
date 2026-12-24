@@ -37,7 +37,7 @@ class Api(BaseHTTPRequestHandler):
             out = {"testcases": {"data": [{"class": "x.Flow", "testcases": [{"name": "one", "status": s.result, "video": f"{s.home}/v/session#t=0,5",
                                                                                          "instrumentation_log": s.log}]}]}}
         elif self.path == "/v/log":
-            out = f"the-user the-key {s.home}/x java.lang.AssertionError"
+            out = "the-user the-key https://a.b/c java.lang.AssertionError PHONE: a code is set: false"
         elif self.path == "/v/session":
             out = "a video"
         elif self.command == "GET":
@@ -83,17 +83,17 @@ class BrowserStack(unittest.TestCase):
         self.assertEqual([], self.api.calls)
 
     def test_iphones(self):
-        self.assertEqual(0, self.script("iphone", self.file, self.file, "testOne,testTwo")[0])
+        self.assertEqual(0, self.script("iphone", self.file, self.file, "PhoneUITests/testOne, PhoneUITests/testTwo")[0])
         self.assertEqual(["iPhone SE 2022-15", "iPhone 18 Pro-27"], self.api.build["devices"])
-        self.assertEqual(["TrackhopUITests/testOne", "TrackhopUITests/testTwo"], self.api.build["only-testing"])
+        self.assertEqual(["PhoneUITests/testOne", "PhoneUITests/testTwo"], self.api.build["only-testing"])
         self.script("clean")
         self.assertEqual({"DELETE /xcuitest/v2/apps/a1", "DELETE /xcuitest/v2/test-suites/t1"}, set(self.api.calls[-2:]))
 
     def test_the_log_is_kept_without_the_login(self):
         self.api.result, self.api.log = "failed", self.api.home + "/v/log"
-        self.script("android", self.file, self.file, "ChromeFlowTest")
+        self.assertIn("Google Pixel 11, 17.0: a code is set: false", self.script("android", self.file, self.file, "ChromeFlowTest")[1])
         with open(os.path.join(self.dir.name, "out", "Google-Pixel-11-17-0", "log.txt")) as f:
-            self.assertEqual('"… … … java.lang.AssertionError"', f.read())
+            self.assertEqual('"… … … java.lang.AssertionError PHONE: a code is set: false"', f.read())
 
     def test_android_phones_and_a_failure(self):
         self.api.result = "failed"

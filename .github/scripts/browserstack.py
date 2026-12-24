@@ -2,14 +2,14 @@
 """Runs our UI tests on real phones, on BrowserStack App Automate (.github/workflows/browserstack.yml).
 
   browserstack.py check                                     the two secrets are there and accepted
-  browserstack.py iphone <app.ipa> <runner.zip> <test,test>
+  browserstack.py iphone <app.ipa> <runner.zip> <Class or Class/test,…>
   browserstack.py android <app.apk> <tests.apk> <Class,Class>
   browserstack.py clean                                     stops what still runs, deletes what was uploaded
 
 Only curl and the documented REST API (browserstack.com/docs/app-automate/api-reference). The log of a run is public: only
 phones, test names and results are printed, never an answer of the API as it is, nor an id or a link of a session. The
 username and the access key come from the environment and reach curl through its standard input, not its arguments.
-With OUT, a folder: each phone's video and the tests' log, without links and ids. They show our app on made-up services.
+With OUT, a folder: each phone's video, the tests' log and the phone's own, without links and ids. They show our app on made-up services.
 DEVICES ("iPhone 17-26, iPhone 13-15") replaces the choice of phones.
 """
 import json
@@ -163,7 +163,7 @@ def run(kind, app, tests, extra):
              "customBuildName": f"{kind} {os.environ.get('GITHUB_SHA', 'local')[:9]}", "singleRunnerInvocation": "true", "deviceLogs": "true"}
     if kind == "iphone":
         # Not the file import: this plan puts no file of ours on a phone (HTTP 422, run 51665452593).
-        build["only-testing"] = [f"TrackhopUITests/{n.strip()}" for n in extra.split(",") if n.strip()]
+        build["only-testing"] = [n.strip() for n in extra.split(",") if n.strip()]
     else:
         build["class"] = [FLOWS + c.strip() for c in extra.split(",") if c.strip()]
         build["disableAnimations"] = "true"
@@ -214,24 +214,31 @@ def report(api, build_id, answer, phones):
 
 
 def bring(phone, tests):
-    """The video and the log in the folder OUT. The API gives them for each test; with one run for all they are the same."""
+    """The video and the logs in the folder OUT. The API gives them for each test; with one run for all they are the same."""
     if not os.environ.get("OUT"):
         return
     folder = os.path.join(os.environ["OUT"], re.sub(r"\W+", "-", phone))
     os.makedirs(folder, exist_ok=True)
     first = next((t for t in tests if t.get("status") not in ("passed", "skipped")), tests[0] if tests else {})
-    file = os.path.join(folder, "log.txt")
-    video = fetch(first.get("video"), os.path.join(folder, "video.mp4"))
-    log = fetch(first.get("instrumentation_log"), file)
-    if log:
+    kept = ["the video"] if fetch(first.get("video"), os.path.join(folder, "video.mp4")) else []
+    # The tests' own log, and what the phone wrote of our app meanwhile (its last part).
+    for key, name, most in (("instrumentation_log", "log.txt", 5_000_000), ("device_log", "device.txt", 2_000_000)):
+        file = os.path.join(folder, name)
+        if not fetch(first.get(key), file):
+            continue
         with open(file, errors="replace") as f:
-            text = re.sub(r"https?://\S+|\b[0-9a-f]{32,}\b", "…", f.read())
+            text = re.sub(r"https?://(?!127\.0\.0\.1)\S+|\b[0-9a-f]{32,}\b|\b[0-9A-F]{8}-[0-9A-F]{16}\b", "…", f.read()[-most:])
         # GitHub hides the secrets in the run's log, not in an artifact.
-        for name in ("BROWSERSTACK_USERNAME", "BROWSERSTACK_ACCESS_KEY"):
-            text = text.replace(os.environ[name].strip(), "…")
+        for secret in ("BROWSERSTACK_USERNAME", "BROWSERSTACK_ACCESS_KEY"):
+            text = text.replace(os.environ[secret].strip(), "…")
         with open(file, "w") as f:
             f.write(text)
-    print(f"{phone}: video {'kept' if video else 'missing'}, log {'kept' if log else 'missing'}", flush=True)
+        kept.append(name)
+        # What only a real phone can tell (PhoneUITests).
+        if name == "log.txt":
+            for said in dict.fromkeys(re.findall(r"PHONE: .*", text)):
+                print(f"{phone}: {said[7:300]}")
+    print(f"{phone}: kept {', '.join(kept) or 'nothing'}", flush=True)
 
 
 def clean():

@@ -22,7 +22,7 @@ on:
         type: string
         default: ""
       real_phones:
-        description: Instead of all that, the tests on real phones (BrowserStack; needs a green run with the .ipa first)
+        description: Instead of all that, the tests on real phones (BrowserStack; the iPhone's need a run of "release" first)
         type: choice
         options: ["no", iphone, android, both]
         default: "no"
@@ -38,6 +38,14 @@ on:
         description: Instead of all that, the whole app (app-intera) on the simulator, with pictures and an .ipa for its size
         type: boolean
         default: false
+      release:
+        description: Instead of all that, the whole app as people get it (ios-release.yml) - tried, built, not published
+        type: boolean
+        default: false
+      from_run:
+        description: For the real phones, the run whose .ipa they get (the newest green one when empty)
+        type: string
+        default: ""
       devices:
         description: Real phones other than the usual ones, as in "iPhone 13-15, iPhone 17-26"
         type: string
@@ -47,7 +55,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}${{ inputs.real_phones != 'no' && '-phones' || inputs.linux_tasks != '' && '-linux' || inputs.whole && '-whole' || '' }}
+  group: ios-${{ github.ref }}${{ inputs.real_phones != 'no' && '-phones' || inputs.linux_tasks != '' && '-linux' || inputs.whole && '-whole' || inputs.release && '-release' || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -112,7 +120,7 @@ jobs:
           if-no-files-found: ignore
 
   whole:
-    if: ${{ inputs.whole && inputs.linux_tasks == '' }}
+    if: ${{ inputs.whole && inputs.linux_tasks == '' && !inputs.release }}
     runs-on: macos-26
     timeout-minutes: 90
     steps:
@@ -147,6 +155,15 @@ jobs:
             ${{ runner.temp }}/out
             !${{ runner.temp }}/out/*.xcresult
 
+  # Until ios-release.yml is on main, where it can be started by itself.
+  release:
+    if: ${{ inputs.release && inputs.real_phones == 'no' }}
+    # The job that publishes asks for more, and a caller cannot give less than what is written there; it runs for a tag only.
+    permissions:
+      contents: write
+      pages: write
+    uses: ./.github/workflows/ios-release.yml
+
   # Until browserstack.yml is on main, where it can be started by itself.
   real-phones:
     if: ${{ inputs.real_phones != 'no' }}
@@ -157,12 +174,13 @@ jobs:
     with:
       phones: ${{ inputs.real_phones }}
       devices: ${{ inputs.devices }}
+      from_run: ${{ inputs.from_run }}
     secrets:
       BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
       BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
 
   simulator:
-    if: ${{ inputs.real_phones == 'no' && inputs.linux_tasks == '' && !inputs.whole }}
+    if: ${{ inputs.real_phones == 'no' && inputs.linux_tasks == '' && !inputs.whole && !inputs.release }}
     # Not macos-latest: the image and its Xcode change under us, and each Kotlin goes with one Xcode.
     runs-on: macos-26
     timeout-minutes: 120

@@ -1,0 +1,135 @@
+name: iPhone release
+
+# The iPhone app (ios/app-intera) as people get it through SideStore: tried on a simulator, built for a real iPhone without
+# a signature (SideStore signs it with the user's own Apple Account), and the source SideStore reads (packaging/ios/README.md).
+#
+# By hand: only built, as the artifact "Trackhop-iphone". Nothing is published. Until this file is on main, where GitHub lets
+# it be started by itself, "iPhone (trial)" on the branch does it with its box "release".
+# With a tag ios-v<version> (the version of ios/app-intera/Version.xcconfig): built the same way, then the .ipa goes in a
+# GitHub PRERELEASE of that name, never "latest" (that is the Android app's), and after it the source goes on trackhop.org,
+# where SideStore finds the new version. Pushing the tag is the yes to all of it.
+on:
+  push:
+    tags: ['ios-v*']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # First what costs nothing: a release with a wrong number or without words stops here.
+      - name: The version and its notes
+        run: |
+          V=$(sed -n 's/^MARKETING_VERSION *= *//p' ios/app-intera/Version.xcconfig)
+          echo "Version $V"; echo "VERSION=$V" >> "$GITHUB_ENV"
+          [ -s "packaging/ios/notes/$V.txt" ] || { echo "::error::packaging/ios/notes/$V.txt is missing: what is new, in a few plain lines"; exit 1; }
+          case "$GITHUB_REF" in refs/tags/*) [ "$GITHUB_REF_NAME" = "ios-v$V" ] || { echo "::error::The tag is $GITHUB_REF_NAME, the app is $V"; exit 1; };; esac
+          python3 -m unittest discover packaging/ios
+      - run: sudo xcode-select -s /Applications/Xcode_26.4.1.app
+      # The machine has one of its own: a download that is refused must not stop the run.
+      - uses: actions/setup-java@v6
+        continue-on-error: true
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - name: The app's library for the simulator
+        working-directory: ios
+        run: ./gradlew :pagine:linkReleaseFrameworkIosSimulatorArm64 :pagine:pageFiles
+      - name: The tests of a real iPhone, on a simulator
+        id: tests
+        working-directory: ios
+        run: prove/telefono.sh "$RUNNER_TEMP/out"
+      # Also after failed tests, to look for the reason on a real iPhone; the run stays red and nothing is published.
+      - name: The app for a real iPhone
+        if: ${{ !cancelled() }}
+        working-directory: ios
+        env:
+          # The services' public ids, the same as in the Android app. The secrets stay out: this file is for everybody.
+          SPOTIFY_CLIENT_ID: ${{ vars.SPOTIFY_CLIENT_ID }}
+          TIDAL_CLIENT_ID: ${{ vars.TIDAL_CLIENT_ID }}
+          DEEZER_APP_ID: ${{ vars.DEEZER_APP_ID }}
+          LASTFM_API_KEY: ${{ vars.LASTFM_API_KEY }}
+        run: |
+          ./gradlew :pagine:linkReleaseFrameworkIosArm64 :pagine:pageFiles
+          for k in SPOTIFY_CLIENT_ID TIDAL_CLIENT_ID DEEZER_APP_ID LASTFM_API_KEY; do [ -z "${!k}" ] || echo "$k=${!k}"; done > pagine/build/risorse/keys.properties
+          echo "Services with their own id: $(cut -d= -f1 pagine/build/risorse/keys.properties | paste -sd' ' -)"
+          prove/ipa.sh "$RUNNER_TEMP/ipa" app-intera
+      - name: What SideStore reads
+        if: ${{ !cancelled() }}
+        run: |
+          IPA="$RUNNER_TEMP/ipa/Trackhop-iphone-$VERSION.ipa"; [ -s "$IPA" ]
+          [ ! -s docs/ios/source.json ] || PREVIOUS="--previous docs/ios/source.json"
+          python3 packaging/ios/make_source.py "$IPA" --notes "$(cat "packaging/ios/notes/$VERSION.txt")" ${PREVIOUS:-} --out "$RUNNER_TEMP/ipa/source.json"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: Trackhop-iphone
+          path: ${{ runner.temp }}/ipa
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: Trackhop-iphone-pictures
+          path: ${{ runner.temp }}/out
+          if-no-files-found: warn
+          retention-days: 14
+
+  publish:
+    needs: build
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/ios-v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # main takes pushes only through a pull request or from this key, as for the site's data (site-data.yml).
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          ssh-key: ${{ secrets.BOT_DEPLOY_KEY }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: Trackhop-iphone
+          path: ${{ runner.temp }}/ipa
+      # The .ipa first: SideStore offers what the source says at once, to everybody.
+      - name: The prerelease
+        run: |
+          V=${GITHUB_REF_NAME#ios-v}; cd "$RUNNER_TEMP/ipa"
+          python3 -c "import json; print(json.load(open('source.json'))['apps'][0]['versions'][0]['localizedDescription'])" > notes.md
+          printf '\nFor SideStore: how to install it is in the guide on trackhop.org. Built from %s.\n' "$GITHUB_SHA" >> notes.md
+          gh release create "$GITHUB_REF_NAME" "Trackhop-iphone-$V.ipa" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --latest=false --title "Trackhop for iPhone $V (alpha)" --notes-file notes.md
+      - name: What people will download is what the source says
+        run: |
+          python3 - "$RUNNER_TEMP/ipa/source.json" <<'PY'
+          import hashlib, json, sys, urllib.request
+          v = json.load(open(sys.argv[1]))["apps"][0]["versions"][0]
+          got = urllib.request.urlopen(v["downloadURL"], timeout=300).read()
+          assert len(got) == v["size"] and hashlib.sha256(got).hexdigest() == v["sha256"], "not the same file"
+          print("The same file,", len(got), "bytes")
+          PY
+      - name: The source
+        run: |
+          mkdir -p docs/ios; cp "$RUNNER_TEMP/ipa/source.json" docs/ios/source.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ios/source.json; git commit -m "Site: Trackhop for iPhone ${GITHUB_REF_NAME#ios-v} in SideStore's source [skip ci]"
+          pushed=0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && { pushed=1; break; }; sleep 5; done
+          [ "$pushed" = 1 ] || { echo "::error::The source could not be pushed to main after 3 tries: the prerelease is out, SideStore does not know it yet."; exit 1; }
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" > /dev/null || true

@@ -29,10 +29,10 @@ class Source(unittest.TestCase):
         self.dir = Path(tmp.name)
 
     def ipa(self, extra=(), code=None, mode=0o755, folder="Payload/Trackhop.app/", **info):
-        plist = {"CFBundleIdentifier": "com.xlollx.trackhop.alpha", "CFBundleDisplayName": "Trackhop Alpha", "CFBundleExecutable": "Trackhop",
+        plist = {"CFBundleIdentifier": "com.xlollx.trackhop.whole", "CFBundleDisplayName": "Trackhop", "CFBundleExecutable": "Trackhop",
                  "CFBundleShortVersionString": "0.1.0", "CFBundleVersion": "1", "MinimumOSVersion": "15.0",
                  "CFBundleSupportedPlatforms": ["iPhoneOS"], "NSLocalNetworkUsageDescription": LOCAL, **info}
-        path = self.dir / "Trackhop-alpha-unsigned.ipa"
+        path = self.dir / "Trackhop-iphone-0.1.0.ipa"
         with zipfile.ZipFile(path, "w") as z:
             z.writestr(folder + "Info.plist", plistlib.dumps(plist, fmt=plistlib.FMT_BINARY))
             exe = zipfile.ZipInfo(folder + "Trackhop")
@@ -51,7 +51,7 @@ class Source(unittest.TestCase):
         app = make(ipa, " First. ", date="2026-12-31")["apps"][0]
         self.assertEqual(app["versions"], [{
             "version": "0.1.0", "date": "2026-12-31", "localizedDescription": "First.",
-            "downloadURL": "https://github.com/xlollx/Trackhop/releases/download/ios-v0.1.0/Trackhop-alpha-unsigned.ipa",
+            "downloadURL": "https://github.com/xlollx/Trackhop/releases/download/ios-v0.1.0/Trackhop-iphone-0.1.0.ipa",
             "size": ipa.stat().st_size, "sha256": hashlib.sha256(ipa.read_bytes()).hexdigest(), "minOSVersion": "15.0"}])
         self.assertEqual(app["appPermissions"], {"entitlements": [], "privacy": {"NSLocalNetworkUsageDescription": LOCAL}})
 

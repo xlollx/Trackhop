@@ -1,24 +1,29 @@
 {
   "name": "Trackhop",
   "subtitle": "The iPhone alpha of Trackhop",
-  "description": "Trackhop is free and open source. This is an alpha, for trying out with test playlists: it can stop, get things wrong or lose its data.",
+  "description": "Trackhop is free and open source. This is an alpha, for trying out with playlists you can do without: it can stop, get things wrong or lose its data.",
   "iconURL": "https://trackhop.org/store/icon512.png",
   "website": "https://trackhop.org",
   "tintColor": "#A3263F",
-  "featuredApps": ["com.xlollx.trackhop.alpha"],
+  "featuredApps": [
+    "com.xlollx.trackhop.whole"
+  ],
   "apps": [
     {
-      "name": "Trackhop Alpha",
-      "bundleIdentifier": "com.xlollx.trackhop.alpha",
+      "name": "Trackhop",
+      "bundleIdentifier": "com.xlollx.trackhop.whole",
       "developerName": "xlollx",
-      "subtitle": "Playlists from a file to your Navidrome. Alpha.",
-      "localizedDescription": "An early try of Trackhop for iPhone. Use test playlists only.\n\nWhat it does: makes a playlist on your own Navidrome or Subsonic server from a list of songs (a file, or pasted text) or from a playlist on another such server, and shows the songs it did not find.\n\nWhat it does not do: Spotify, YouTube Music, Apple Music and the other services; syncs that run by themselves or with the app closed; removing songs.\n\nThe app must be renewed every 7 days: that is Apple's limit for apps installed this way.\n\nSource code: https://github.com/xlollx/Trackhop (AGPL-3.0)",
+      "subtitle": "Your playlists across music services. Alpha.",
+      "localizedDescription": "An early try of Trackhop for iPhone. Use playlists you can do without.\n\nWhat it does: copies playlists between music services and your own music servers, keeps them in sync, shows the songs it did not find, and has the tools of Trackhop for Docker and Desktop. Everything runs on the iPhone: there is no server of ours in between.\n\nWhat it does not do: sync by itself with the iPhone locked, or for more than half a minute after you leave the app. In English for now, with parts in other languages.\n\nThe app must be renewed every 7 days, on the iPhone itself: that is Apple's limit for apps installed this way.\n\nSource code: https://github.com/xlollx/Trackhop (AGPL-3.0)",
       "iconURL": "https://trackhop.org/store/icon512.png",
       "tintColor": "#A3263F",
       "category": "utilities",
       "screenshots": [],
       "versions": [],
-      "appPermissions": { "entitlements": [], "privacy": {} }
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
     }
   ],
   "news": []

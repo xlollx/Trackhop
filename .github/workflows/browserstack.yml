@@ -1,7 +1,7 @@
 name: Real phones (BrowserStack)
 
-# Our UI tests on real phones, on BrowserStack App Automate: the iPhone alpha (the .ipa and the test runner a run of
-# "iPhone (trial)" left as an artifact) and the Android app. Fake services only: no music account is ever used there.
+# Our UI tests on real phones, on BrowserStack App Automate: the iPhone app (the .ipa and the test runner a run of
+# "iPhone release" left as an artifact) and the Android app. Fake services only: no music account is ever used there.
 # Started by hand only. GitHub lets a workflow be started by hand once its file is on main; until then "iPhone (trial)",
 # started on the branch ios-alpha, calls this one.
 #
@@ -19,12 +19,19 @@ on:
         description: Other phones than the usual ones, as in "iPhone 13-15, iPhone 17-26" (one kind at a time)
         type: string
         default: ""
+      from_run:
+        description: The run whose .ipa the iPhones get (the newest green one of this branch when empty)
+        type: string
+        default: ""
   workflow_call:
     inputs:
       phones:
         type: string
         default: both
       devices:
+        type: string
+        default: ""
+      from_run:
         type: string
         default: ""
     secrets:
@@ -58,22 +65,24 @@ jobs:
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           DEVICES: ${{ inputs.devices }}
         run: python3 .github/scripts/browserstack.py check
-      # No Mac needed here: the newest green run of "iPhone (trial)" on this branch has built both files.
+      # No Mac needed here: a run of "iPhone release" on this branch has built both files.
       - name: The .ipa and its tests
         env:
           GH_TOKEN: ${{ github.token }}
+          FROM: ${{ inputs.from_run }}
         run: |
-          IDS=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Trackhop-alpha-unsigned-ipa&per_page=50" \
+          IDS=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Trackhop-iphone&per_page=50" \
             --jq "[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == \"$GITHUB_REF_NAME\")] | sort_by(.created_at) | reverse | .[] | \"\(.id) \(.workflow_run.id) \(.workflow_run.head_sha)\"")
           while read -r id run sha; do
             [ -n "$id" ] || continue
-            [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .conclusion)" = success ] || continue
+            if [ -n "$FROM" ]; then [ "$run" = "$FROM" ] || continue
+            else [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .conclusion)" = success ] || continue; fi
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/ipa.zip"
             unzip -q "$RUNNER_TEMP/ipa.zip" -d "$RUNNER_TEMP/ipa"
             echo "From run $run, commit $sha" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           done <<< "$IDS"
-          echo "::error::No green run of \"iPhone (trial)\" on $GITHUB_REF_NAME has an .ipa: start that first, with its app tests."
+          echo "::error::No green run on $GITHUB_REF_NAME has an .ipa (or not the run asked for): start \"release\" first."
           exit 1
       - name: On real iPhones
         env:
@@ -81,7 +90,7 @@ jobs:
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           DEVICES: ${{ inputs.devices }}
           OUT: ${{ runner.temp }}/out
-        run: python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP/ipa/Trackhop-alpha-unsigned.ipa" "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" test1ServerAdded,test3ListToServer,test4StopAndGoOn,test5ServerToServer
+        run: python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP"/ipa/Trackhop-iphone-*.ipa "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" PhoneUITests
       # Our app on made-up services, and nothing else: anyone may see it.
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
