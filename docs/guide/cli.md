@@ -140,6 +140,9 @@ this server or the same sync on both, and the app's reach here: see
 | `trackhop search <service> <words>…` | Looks for a track on a service, with how well each result matches. |
 | `trackhop convert <service> <track>…` | The same tracks on another service: their ids there, and how sure each match is. |
 | `trackhop duplicates <service> <playlist>` | The tracks a playlist has more than once; `--remove` takes the extra copies out (`--wait` to wait for the end). |
+| `trackhop chats` | Your Telegram chats used for music ([how](notification-channels#music-in-your-telegram-chat)): how many songs, which syncs take them, what is wrong with one. `chats show <chat>` lists the songs; `chats rm <chat>` stops using it. |
+| `trackhop chats set <chat> [--listen on\|off] [--commands on\|off] [--diary <service>:<playlist>]…` | Whether the songs written there are taken, whether `/sync` and `/last` answer, and the playlists whose new songs the bot writes there (`--no-diary`: none). |
+| `trackhop chats find --channel <channel>`, `chats add <chat id> --channel <channel>` | A new one, with the bot of a Telegram notification channel you have: the chats that wrote to it, then the one to use. The songs go on with `trackhop new chat <chat> <service>`. |
 | `trackhop rules` | Your playlists by rules; `rules show <name>` says what one gives now and names the songs that could not be judged; `rules rm <name>` deletes it. |
 | `trackhop rules set <name> --from <service>:<playlist>… [--minus <service>:<playlist>]…` | Makes one, or changes it: `--in any\|all`, `--artist`, `--not-artist`, `--genre`, `--year 1980-1989`, `--added-days 30`, `--explicit only\|none\|any`, `--unjudged leave\|keep`, `--order added_new`, `--limit 100`. In a sync its service is `rules`. |
 | `trackhop newfrom <service> <playlist> merge --with <playlist>… --keep now\|all` | Merges playlists into a new one and keeps it up to date, every day unless `--schedule weekly`, `--every`, `--at` or `--days` say otherwise. `now`: only the songs they have at that moment; `all`: every song stays. |
@@ -288,6 +291,7 @@ tools allow:
 | `list_runs`, `get_run`, `get_review` | The runs, one run's tracks and notes, what it left to review |
 | `list_services`, `list_playlists`, `get_playlist_tracks` | Services, playlists, tracks |
 | `search_tracks`, `convert_tracks` | Look for a track on a service; find tracks on another service |
+| `list_music_chats`, `set_music_chat` | Your Telegram chats used for music, and what each does; a new one is set up on the page |
 | `merge_playlists` | Two or more playlists of one service merged into a new one that is made again by itself, every day unless told otherwise |
 | `create_playlist`, `add_tracks` | A new playlist; tracks found and added ("Artist - Title", a link, an id) |
 | `find_duplicates`, `find_untagged_songs`, `export_playlist` | A playlist's duplicates; the songs on your own server without MusicBrainz tags; a playlist as a file's text |

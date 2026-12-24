@@ -147,7 +147,7 @@ internal fun Web.apiChats(method: String, rest: List<String>, body: () -> JsonOb
 
 internal fun Web.chatPage(r: Web.Req, rest: List<String>) {
     if (!env.may(Permissions.API)) return send(r.ex, 403, page(env.text("chat_label"), NOT_ALLOWED))
-    val home = "/tools/chat"
+    val home = "/tools/telegram"
     val id = rest.firstOrNull() ?: return chatHome(r, home)
     val c = ChatServer.find(env, id) ?: return send(r.ex, 404, errorPage(404))
     val here = "$home/${q(c.channel)}"

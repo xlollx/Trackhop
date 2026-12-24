@@ -133,11 +133,11 @@ class MusicChatWebTest {
     /** The two steps of the page: the bot's token, then the chat found; the page never holds the token. */
     private fun setUp(): String {
         says(-100777, "hello")
-        val found = page("/tools/chat", mapOf("token" to bot, "do" to "find")).body()
+        val found = page("/tools/telegram", mapOf("token" to bot, "do" to "find")).body()
         assertTrue(found, found.contains("Songs -100777") && bot !in found)
         val draft = Regex("""name="draft" value="([^"]+)"""").find(found)!!.groupValues[1]
-        val at = to(page("/tools/chat", mapOf("draft" to draft, "chat" to "-100777|", "do" to "use")))
-        assertTrue(at, at.startsWith("/tools/chat/"))
+        val at = to(page("/tools/telegram", mapOf("draft" to draft, "chat" to "-100777|", "do" to "use")))
+        assertTrue(at, at.startsWith("/tools/telegram/"))
         return at.substringAfterLast('/')
     }
 
@@ -145,7 +145,7 @@ class MusicChatWebTest {
         val id = setUp()
         val c = MusicChats.all(env).single()
         assertEquals(id to true, c.channel to c.commands)
-        val here = page("/tools/chat/$id").body()
+        val here = page("/tools/telegram/$id").body()
         assertTrue(here, here.contains("They go nowhere yet") && here.contains("/syncs/new?src=chat&amp;srcPlaylist=$id"))
         val form = page("/syncs/new?src=chat&dst=csv&srcPlaylist=$id").body()
         assertTrue("a chat only adds", form.contains("""name="changes" value="add" checked"""))
@@ -157,10 +157,10 @@ class MusicChatWebTest {
         assertTrue("nothing to a chat that is not the user's", said.none { "-100999" in it.second })
         says(-100777, "/last")
         waitFor("the answer to /last") { said.any { it.first == "sendMessage" && "Chat songs" in it.second } }
-        assertTrue(page("/tools/chat/$id").body().contains("Band 3 – Song Number 3"))
-        assertTrue("used by a sync, it stays", to(page("/tools/chat/$id", mapOf("do" to "stop"))).contains("err="))
+        assertTrue(page("/tools/telegram/$id").body().contains("Band 3 – Song Number 3"))
+        assertTrue("used by a sync, it stays", to(page("/tools/telegram/$id", mapOf("do" to "stop"))).contains("err="))
         env.store.deleteJob("j")
-        assertEquals("/tools/chat", to(page("/tools/chat/$id", mapOf("do" to "stop"))))
+        assertEquals("/tools/telegram", to(page("/tools/telegram/$id", mapOf("do" to "stop"))))
         assertTrue(MusicChats.all(env).isEmpty() && Notify.channels(env).isEmpty())
     }
 
@@ -179,6 +179,10 @@ class MusicChatWebTest {
         assertEquals(false to 0, MusicChats.all(env).single().let { it.listen to it.diary.size })
         assertEquals(2, cli("chats", "set", "Songs -100777", "--listen", "maybe").first)
         assertTrue(cli("chats", "find", "--channel", "Songs -100777").second.contains("-100777  Songs -100777"))
+        val made = cli("new", "chat", "Songs -100777", "csv", "--name", "From Telegram")
+        assertEquals(made.second, 0, made.first)
+        assertEquals(PlaylistRef("chat", id, "Songs -100777"), env.store.data.jobs.single().source)
+        env.store.deleteJob(env.store.data.jobs.single().id)
         assertEquals(0, cli("chats", "rm", "Songs -100777").first)
         api("POST", "chats", """{"token":"$bot"}""", 400)
         assertEquals("Mine", api("POST", "chats", """{"token":"$bot","chat":"-100777","name":"Mine"}""", 201).jsonObject.s("name"))

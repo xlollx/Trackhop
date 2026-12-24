@@ -86,7 +86,7 @@ internal fun Web.toolsIndex(r: Web.Req) {
             "See a service's playlists and their tracks, rename, delete, take tracks out; or copy several to another service at once.", "playlists"))
         add(Tool("/tools/export", "Export a playlist", "CSV, M3U, XSPF, JSPF and more, or into File",
             "Any playlist of a connected service as CSV, M3U, XSPF, JSPF, WPL/ZPL or plain text${if (Features.v2) ", followed podcasts as OPML" else ""}, or saved into File.", "export"))
-        if (env.may(Permissions.API)) add(Tool("/tools/chat", env.text("chat_label"), env.text("chat_line"), env.text("chat_about"), "chat"))
+        if (env.may(Permissions.API)) add(Tool("/tools/telegram", env.text("chat_label"), env.text("chat_line"), env.text("chat_about"), "chat"))
         add(Tool("/tools/rules", env.text("rules_label"), env.text("rules_line"), env.text("rules_about"), "rules"))
         add(Tool("/tools/addlink", "Add a song from a link", "Paste any music link into one of your playlists",
             "A song's link from any music app (a friend's Spotify link, a YouTube video) into one of your playlists on any service.", "link"))
