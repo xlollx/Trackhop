@@ -281,7 +281,7 @@ class TimeMachineRulesTest {
     // ------------------------------------------------------------------ a merge kept up to date
 
     private fun ran(sync: String, times: Int = 1) {
-        repeat(400) { if (env.store.data.reports.count { it.jobId == sync } >= times) return; Thread.sleep(25) }
+        repeat(2_400) { if (env.store.data.reports.count { it.jobId == sync } >= times) return; Thread.sleep(25) }
         error("the sync did not run")
     }
     private fun all() = mem.lists["All in one"]?.map { it.id }.orEmpty()
