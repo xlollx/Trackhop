@@ -66,7 +66,12 @@ abstract class StateKeptFlowTest : FlowTest() {
             remade()
             waitText(s(R.string.ai_vendor))
         } finally {
+            val before = resumed()
+            val was = configOf(before)
             shell("cmd overlay disable $gestural")
+            // Android makes the activity anew for this too. The rule waits, with no limit, for a frame of the window
+            // it found: asked while that window was going, it waited for ever (three times out of some hundreds).
+            if (before is MainActivity) runCatching { waitForConfigChange(before, was, ms = 10_000) }
         }
     }
 
