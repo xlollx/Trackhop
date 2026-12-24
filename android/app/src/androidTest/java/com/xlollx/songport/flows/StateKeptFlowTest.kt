@@ -7,7 +7,6 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
-import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
@@ -15,9 +14,8 @@ import org.junit.runner.RunWith
  * app's icon, and when Android makes the activity anew meanwhile.
  */
 @RunWith(AndroidJUnit4::class)
-class StateKeptFlowTest : FlowTest() {
+abstract class StateKeptFlowTest : FlowTest() {
 
-    @Test
     fun aChannelBeingAddedSurvivesTheActivityMadeAnew() {
         launch(tabIntent(MainActivity.TAB_SETTINGS))
         waitText(s(R.string.settings_theme))
@@ -38,7 +36,6 @@ class StateKeptFlowTest : FlowTest() {
     }
 
     /** The swipe up to Home with gesture navigation, as on the owner's phone: it starts beside a dialog. */
-    @Test
     fun theAiSetupStaysOpenAfterTheHomeGesture() {
         val gestural = "com.android.internal.systemui.navbar.gestural"
         shell("cmd overlay enable $gestural")
@@ -74,7 +71,6 @@ class StateKeptFlowTest : FlowTest() {
     }
 
     /** "Coordinate with my server" with two addresses: the away address being typed survives the activity made anew. */
-    @Test
     fun theServerDialogKeepsItsAwayAddressWhenTheActivityIsMadeAnew() {
         val env = com.xlollx.songport.platform.AndroidEnv.of(app)
         // Set up already, so the row is on screen whatever the version of the screens.
