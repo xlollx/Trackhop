@@ -154,6 +154,7 @@ class DiyServices(
             save(k.copy(services = k.services.map { if (it.number == number) SavedDiy(number, StrictJson.parse(text)) else it }, received = k.received - number))
         }
         if (transport.signedIn(TRIAL)) transport.move(TRIAL, id(number))
+        state[FROM_FILE + number] = ""
         mended(number)
         log("service $number: taught again")
     }
@@ -170,8 +171,11 @@ class DiyServices(
         pace(id(number)).mended()
     }
 
+    /** Whether the guide made [number] here, with this user looking on. What came with a file may be anybody's, allowed or not: how it is made is never offered to be sent. */
+    fun madeHere(number: Int): Boolean = recipe(number) != null && !received(number) && state[FROM_FILE + number].isNullOrEmpty()
+
     /** Whether the user can still be asked about [number], once a sync of it worked: one answer, whatever it is, and never again ([answered]). */
-    fun askable(number: Int, data: StoreData): Boolean = recipe(number) != null && !received(number) && state[ANSWERED + number] == null && data.jobs.filter { it.source.provider == id(number) }.map { it.id }
+    fun askable(number: Int, data: StoreData): Boolean = madeHere(number) && state[ANSWERED + number] == null && data.jobs.filter { it.source.provider == id(number) }.map { it.id }
         .let { jobs -> data.reports.any { it.jobId in jobs && it.error == null && !it.partial } }
 
     fun answered(number: Int) { state[ANSWERED + number] = "1" }
@@ -211,6 +215,7 @@ class DiyServices(
             val n = same?.number ?: if (s.number > k.last) s.number else k.last + 1
             if (same == null) {
                 if (k.services.size >= MAX || n > MAX_NUMBER) continue
+                state[FROM_FILE + n] = "1"
                 k = k.copy(last = maxOf(k.last, n), services = k.services + SavedDiy(n, e.saved.recipe), received = k.received + n)
             }
             if (n != s.number) moved[id(s.number)] = id(n)
@@ -294,6 +299,7 @@ class DiyServices(
         private const val MAX_NUMBER = 9_999
         private const val MAX_GONE = 50
         private const val ANSWERED = "answered "
+        private const val FROM_FILE = "from a file "
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
         private val ID = Regex("custom\\.([1-9][0-9]{0,3})")
 

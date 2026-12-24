@@ -81,7 +81,7 @@ class DiySendActivity : ComponentActivity() {
         enableEdgeToEdge()
         val number = intent.getIntExtra(NUMBER, 0)
         val services = Providers.diy()
-        val recipe = services?.get(number)?.recipe ?: run { finish(); return }
+        val recipe = services?.takeIf { it.madeHere(number) }?.get(number)?.recipe ?: run { finish(); return }
         val report = runCatching { SiteReport.of(recipe, BuildConfig.VERSION_NAME) }.getOrNull()
         diyContent {
             Surface(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize().safeDrawingPadding()) { DiySendPage(report, onClose = ::finish) { services.answered(number); DiyChanges.changed() } } }

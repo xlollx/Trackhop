@@ -500,6 +500,7 @@ class DiyWebTest {
         assertEquals("nothing was sent", 0, site.calls.size)
         assertEquals("/connectors/${s.id}", post("/connectors/${s.id}", "action" to "allow"))
         assertEquals(4, runBlocking { Providers.byId(s.id)!!.playlists(env) }.size)
+        assertEquals("what came with a file is not offered to be sent, allowed or not", "/connectors/${s.id}", send(request("/connectors/${s.id}/send").GET()).to())
     }
 
     // ------------------------------------------------------------------ a long file

@@ -335,10 +335,10 @@ private fun Web.servicePage(r: Web.Req, services: DiyServices, s: DiyService) {
 private fun Web.sendPage(r: Web.Req, services: DiyServices, s: DiyService?) {
     val back = s?.let { "/connectors/${it.id}" } ?: GUIDE
     val draft = if (s == null) ServerDiy.draft(env) else null
-    if (if (s == null) draft?.trouble?.send != true else s.recipe == null || s.state == State.RECEIVED) return redirect(r.ex, back)
+    if (if (s == null) draft?.trouble?.send != true else !services.madeHere(s.number)) return redirect(r.ex, back)
     val report = if (s == null) draft?.report(version) else runCatching { SiteReport.of(s.recipe!!, version) }.getOrNull()
     val title = diyText("diy_send_title")
-    val cancel = """<a class="button link" href="$back">${h(env.text("cancel"))}</a>"""
+    val cancel = """<a href="$back">${h(env.text("cancel"))}</a>"""
     if (report == null) return send(r.ex, 200, page(title, """<div class="card"><p>${h(diyText("diy_send_none"))}</p><p>$cancel</p></div>"""))
     if (r.method == "POST") {
         // Only the text that was shown: another one since (the site taught again, another file) is shown first.

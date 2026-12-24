@@ -68,7 +68,8 @@ class SiteReport private constructor(val text: String, /** `musicablu.example`. 
                 put("result", result)
                 put("site", siteOf(host))
                 if (r != null) {
-                    put("hosts", JsonArray(r.site.hosts.map { JsonPrimitive(c.host(it)) }.distinct()))
+                    // Under the site each belongs to: one that carries what it reads to another site is seen at once.
+                    put("hosts", buildJsonObject { hostsOf(r).groupBy(::siteOf).forEach { (s, l) -> put(s, JsonArray(l.map(c::host).distinct().map(::JsonPrimitive))) } })
                     put("start", c.path(r.site.start))
                     if (r.site.desktop) put("desktop", true)
                     put("signIn", buildJsonObject { put("cookies", r.session.cookies); put("headers", c.headers(r.session.headers)) })
@@ -81,9 +82,12 @@ class SiteReport private constructor(val text: String, /** `musicablu.example`. 
                 })
             }
             val text = PRETTY.encodeToString(JsonElement.serializer(), body)
-            if (unknown(text, (listOf(host) + r?.site?.hosts.orEmpty() + seen.map { it.host }).map(::siteOf).toSet()) != null) throw Unsound()
+            if (unknown(text, (listOf(host) + r?.let(::hostsOf).orEmpty() + seen.map { it.host }).map(::siteOf).toSet()) != null) throw Unsound()
             return SiteReport(text, siteOf(host), c.values + seen.sumOf { it.values }, c.names + seen.sumOf { it.names })
         }
+
+        /** Every host [r] names or calls, its own site's first. */
+        private fun hostsOf(r: Recipe): List<String> = (r.site.hosts + r.calls.map { hostOf(Placeholder.outlined(it.url) ?: throw Unsound()) }).distinct().sorted().let { l -> hostOf(r.site.start).let { own -> l.sortedBy { siteOf(it) != siteOf(own) } } }
 
         @OptIn(ExperimentalSerializationApi::class)
         private val PRETTY = Json { prettyPrint = true; prettyPrintIndent = "  " }

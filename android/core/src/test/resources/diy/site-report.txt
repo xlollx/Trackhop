@@ -4,10 +4,12 @@
   "trackhop": "2.5.0",
   "result": "read",
   "site": "musicablu.example",
-  "hosts": [
-    "api.musicablu.example",
-    "www.musicablu.example"
-  ],
+  "hosts": {
+    "musicablu.example": [
+      "api.musicablu.example",
+      "www.musicablu.example"
+    ]
+  },
   "start": "/library",
   "desktop": true,
   "signIn": {

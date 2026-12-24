@@ -61,6 +61,8 @@ class SiteReportTest {
         fun paging(p: Paging) = map { it.copy(paging = p) }
         val cursor = r.tracks.map.paging as Paging.Cursor
         var tried = 0
+        // The recipe's own text does hold what is the user's: it is not what is sent.
+        assertTrue(holds(RecipeFormat.write(r), "u-4711"))
         for (s in secrets) {
             val q = JsonPrimitive(s).toString()
             val e = Placeholder.encoded(s)
@@ -93,6 +95,42 @@ class SiteReportTest {
             assertFalse("as the version", holds(SiteReport.of(r, s).text, s))
         }
         assertTrue("$tried", tried > 700)
+    }
+
+    /** A site that writes its session in its calls' addresses, seen by the guide: some of it goes to [Recipe.local], the rest stays in the recipe as it was. */
+    @Test fun aTokenInTheAddressesOfTheSitesOwnCalls() {
+        val token = "SECRETTOKEN0123456789abcdef"; val key = "9f8e7d6c5b4a39281706f5e4d3c2b1a0"; val piece = "kQ7zRt2mWx9pLs4v"; val word = "qwertyuiopasdfgh"
+        val site = FakeSite()
+        site.playlist("pl-1001", "Rain", *Array(60) { "a$it" }); site.playlist("pl-1002", "Wind", "b1", "b2"); site.playlist("pl-1003", "Snow", "c1", "c2")
+        val c = GuideCapture()
+        fun asks(step: GuideStep, url: String, asShown: String, body: String? = null, sent: String? = body) {
+            val a = kotlinx.coroutines.runBlocking { site.send(RecipeCall(DiyServices.TRIAL, setOf("api.musicablu.example"), if (body == null) "GET" else "POST", url, body)) }
+            val k = "k${n++}"
+            c.left(k, step); c.came(k, Captured(if (body == null) "GET" else "POST", asShown, setOf("authorization", "x-$word"), sent, a.code, "application/json", a.text, "https://www.musicablu.example/library?sid=$token"))
+        }
+        val tail = "access_token=$token&auth_key=$key&$word=1"
+        asks(GuideStep.PLAYLISTS, "$api/v2/playlists?limit=50&offset=0", "$api/v2/s/$piece/playlists?limit=50&offset=0&$tail")
+        for (after in listOf("null", "\"c50\"")) {
+            fun body(more: String) = """{"operationName":"PlaylistTracks","variables":{"id":"pl-1001","after":$after$more}}"""
+            asks(GuideStep.PLAYLIST, "$api/graphql", "$api/graphql?$tail", body(""), body(""","viewerKey":"$key","$word":"$piece","note":"$token""""))
+        }
+        fun list(f: Finding) = when (f) { is Finding.Sure -> f.list; is Finding.Ask -> f.lists.first(); is Finding.None -> throw AssertionError("nothing found: ${f.why}") }
+        val r = DiyGuide.recipe("Musica Blu", "https://www.musicablu.example/library?sid=$token", list(c.playlists()), list(c.tracks()), desktop = false)!!
+        val recipe = RecipeFormat.write(r)
+        for (s in listOf(token, key, piece, word)) {
+            assertTrue("the recipe itself has \"$s\": it is no text to send", s in recipe)
+            for (text in listOf(SiteReport.of(r, "2.5.0").text, c.report("2.5.0", start, GuideStep.PLAYLIST, r)!!.text, c.text(), c.text(GuideStep.PLAYLIST)))
+                assertFalse("\"$s\" in\n$text", text.contains(s, ignoreCase = true))
+        }
+    }
+
+    /** What reads from one site and asks another says so. */
+    @Test fun everyHostUnderItsOwnSite() {
+        val r = FakeSite.recipe.let { it.copy(site = it.site.copy(hosts = it.site.hosts + "cdn.elsewhere.example"), tracks = it.tracks.copy(request = get("https://api.third.example/c?t={playlist.id}"))) }
+        assertEquals(
+            """{"musicablu.example":["api.musicablu.example","www.musicablu.example"],"third.example":["api.third.example"],"elsewhere.example":["cdn.elsewhere.example"]}""",
+            (parseJson(SiteReport.of(r, "2.5.0").text) as JsonObject)["hosts"].toString(),
+        )
     }
 
     /** The parts of a site's name that are a person's: under a host that many share, and under a site of four letters. */
@@ -212,6 +250,16 @@ class SiteReportTest {
             s.answered(n)
             assertFalse("one answer is enough", s.askable(n, data(run())))
             assertNotNull(s.get(n))
+            // One that came with a file is never offered to be sent, allowed or not; taught again here, it is this user's.
+            val other = FakeSite.recipe.copy(name = "Musica Rossa")
+            val m = n + 1
+            s.restore(listOf(SavedDiy(m, parseJson(RecipeFormat.write(other))!!)))
+            val runs = StoreData(jobs = listOf(job.copy(source = PlaylistRef(DiyServices.id(m), "p", "P"))), reports = listOf(run()))
+            assertFalse(s.madeHere(m))
+            s.allow(m)
+            assertFalse(s.madeHere(m) || s.askable(m, runs))
+            s.replace(m, other)
+            assertTrue(s.madeHere(m) && s.askable(m, runs))
         } finally { env.dataDir.deleteRecursively() }
     }
 }
