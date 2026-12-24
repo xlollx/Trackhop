@@ -142,6 +142,8 @@ class AmazonCapture(private val host: AmazonHost, private val skill: Boolean) {
 
     /** The player's GraphQL credentials were seen. */
     val usable: Boolean get() = headers.get() != null
+    /** Nobody waits for this run any more: its credentials are there, or nothing more would have come. */
+    val done: Boolean get() = latch.count == 0L
     /** The page answered with Amazon's sign-in: the cookies no longer open the player. */
     val signedOut: Boolean get() = !usable && problem.get() == SIGN_IN_AGAIN
     /** The page said the player does not run in this browser. */
@@ -202,8 +204,8 @@ class AmazonCapture(private val host: AmazonHost, private val skill: Boolean) {
     /** Until the credentials are there, nothing more will come, or [seconds] passed. */
     fun await(seconds: Long): Boolean = latch.await(seconds, TimeUnit.SECONDS)
 
-    /** What was seen; an exception that says what happened instead, when it was nothing. */
-    fun player(): AmazonPlayer {
+    /** What was seen; an exception that says what happened instead, when it was nothing; [advice]: what the user can do then. */
+    fun player(advice: String = " Run Capture traffic for Amazon Music once and let the player load, then try again."): AmazonPlayer {
         val h = headers.get()
         val c = config.get()
         val why = problem.get()
@@ -219,8 +221,7 @@ class AmazonCapture(private val host: AmazonHost, private val skill: Boolean) {
             "the Amazon Music player did not hand over its credentials in time" +
                 " [url: ${url.get().take(80).ifBlank { "none" }}" +
                 ", calls seen: ${calls.get()}" +
-                (why?.let { ", $it" } ?: "") + "]." +
-                " Run Capture traffic for Amazon Music once and let the player load, then try again.",
+                (why?.let { ", $it" } ?: "") + "]." + advice,
         )
         val seen = synchronized(others) { others.filterNot { it.startsWith("m.media-amazon") || it.contains("/images") }.take(12) }
         return AmazonPlayer(h ?: emptyMap(), c, userAgent.get(), System.currentTimeMillis(), anonymous.get(), seen)

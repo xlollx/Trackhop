@@ -39,4 +39,18 @@
     <string name="apple_web_no_session">This holds no Apple Music session: the cookie media-user-token is missing. Copy it from a browser where you are signed in to music.apple.com.</string>
     <string name="apple_web_signed_out">Apple refused this session: it is signed out or expired. Sign in to music.apple.com again and copy a new one.</string>
     <string name="soundcloud_web_no_session">This is not a signed-in SoundCloud session: the oauth_token cookie is missing. Copy it from a browser where you are signed in to soundcloud.com.</string>
+    <string name="amazon_linux_title">Amazon Music on Linux: read this first</string>
+    <string name="amazon_linux_text">Amazon Music does not support Linux. To open it, Trackhop presents itself to Amazon as a Windows computer. This is not an official way and Trackhop has no ties to Amazon. Amazon can stop accepting it at any time, ask you to sign in again or limit your account. You use it at your own risk: the developers of Trackhop are not liable for blocks or losses on the account.</string>
+    <string name="amazon_linux_accept">I understand and want to use it anyway</string>
+    <string name="amazon_linux_line">On Linux, Trackhop presents itself to Amazon as a Windows computer. It is not an official way and you use it at your own risk. Accepted on %1$s.</string>
+    <string name="amazon_linux_off">Turn off Amazon Music here</string>
+    <string name="amazon_linux_ask">%1$s is waiting for your answer: open its page in Services.</string>
+    <string name="amazon_other_store">This Amazon account belongs to %1$s. Choose that store and sign in again.</string>
+    <string name="amazon_stopped_signed_out">Amazon asked to sign in again. Sign in to Amazon Music once more.</string>
+    <string name="amazon_stopped_refused">Amazon’s player did not open in this browser. Trackhop has stopped using Amazon Music here: sign in again to try once more.</string>
+    <string name="amazon_stopped_person">Amazon asks you to confirm that you are a person. Sign in again and answer in the page that opens.</string>
+    <string name="browser_needs_none">%1$s works only with a browser on this computer. Install Chrome, Edge, Brave or Chromium, then restart Trackhop.</string>
+    <string name="browser_needs_package">%1$s needs the browser of the computer, and this package of Trackhop cannot open it. Install Trackhop from trackhop.org.</string>
+    <string name="browser_needs_container">%1$s works only with the Trackhop browser next to this server.</string>
+    <string name="browser_error_only">%1$s: the sign-in did not finish. Open the page again and complete it there.</string>
 </resources>

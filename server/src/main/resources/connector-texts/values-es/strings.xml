@@ -38,4 +38,18 @@
     <string name="apple_web_no_session">Aquí no hay ninguna sesión de Apple Music: falta la cookie media-user-token. Cópiala de un navegador donde hayas iniciado sesión en music.apple.com.</string>
     <string name="apple_web_signed_out">Apple ha rechazado esta sesión: está cerrada o ha caducado. Inicia sesión de nuevo en music.apple.com y copia una nueva.</string>
     <string name="soundcloud_web_no_session">Aquí no hay ninguna sesión de SoundCloud: falta la cookie oauth_token. Cópiala de un navegador donde hayas iniciado sesión en soundcloud.com.</string>
+    <string name="amazon_linux_title">Amazon Music en Linux: lee esto primero</string>
+    <string name="amazon_linux_text">Amazon Music no es compatible con Linux. Para abrirlo, Trackhop se presenta ante Amazon como un ordenador con Windows. No es una vía oficial y Trackhop no tiene relación con Amazon. Amazon puede dejar de aceptarlo en cualquier momento, pedirte que inicies sesión otra vez o limitar tu cuenta. Lo usas bajo tu responsabilidad: quienes desarrollan Trackhop no responden de bloqueos ni pérdidas en la cuenta.</string>
+    <string name="amazon_linux_accept">Lo he entendido y quiero usarlo de todos modos</string>
+    <string name="amazon_linux_line">En Linux, Trackhop se presenta ante Amazon como un ordenador con Windows. No es una vía oficial y lo usas bajo tu responsabilidad. Aceptado el %1$s.</string>
+    <string name="amazon_linux_off">Desactivar Amazon Music aquí</string>
+    <string name="amazon_linux_ask">%1$s espera tu respuesta: abre su página en Servicios.</string>
+    <string name="amazon_other_store">Esta cuenta de Amazon pertenece a %1$s. Elige esa tienda e inicia sesión otra vez.</string>
+    <string name="amazon_stopped_signed_out">Amazon ha pedido iniciar sesión otra vez. Vuelve a iniciar sesión en Amazon Music.</string>
+    <string name="amazon_stopped_refused">El reproductor de Amazon no se ha abierto en este navegador. Trackhop ha dejado de usar Amazon Music aquí: inicia sesión otra vez para volver a intentarlo.</string>
+    <string name="amazon_stopped_person">Amazon pide que confirmes que eres una persona. Inicia sesión otra vez y responde en la página que se abre.</string>
+    <string name="browser_needs_none">%1$s solo funciona con un navegador en este ordenador. Instala Chrome, Edge, Brave o Chromium y reinicia Trackhop.</string>
+    <string name="browser_needs_package">%1$s necesita el navegador del ordenador, y este paquete de Trackhop no puede abrirlo. Instala Trackhop desde trackhop.org.</string>
+    <string name="browser_needs_container">%1$s solo funciona con el navegador de Trackhop junto a este servidor.</string>
+    <string name="browser_error_only">%1$s: el inicio de sesión no ha terminado. Vuelve a abrir la página y complétalo allí.</string>
 </resources>

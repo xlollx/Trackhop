@@ -38,4 +38,18 @@
     <string name="apple_web_no_session">Burada Apple Music oturumu yok: media-user-token çerezi eksik. Onu music.apple.com oturumunuzun açık olduğu bir tarayıcıdan kopyalayın.</string>
     <string name="apple_web_signed_out">Apple bu oturumu reddetti: kapatılmış veya süresi dolmuş. music.apple.com\'da yeniden oturum açın ve yenisini kopyalayın.</string>
     <string name="soundcloud_web_no_session">Burada SoundCloud oturumu yok: oauth_token çerezi eksik. Onu soundcloud.com oturumunuzun açık olduğu bir tarayıcıdan kopyalayın.</string>
+    <string name="amazon_linux_title">Linux\'ta Amazon Music: önce okuyun</string>
+    <string name="amazon_linux_text">Amazon Music Linux\'u desteklemez. Trackhop, açabilmek için kendini Amazon\'a Windows bilgisayar olarak tanıtır. Bu resmî bir yol değildir ve Trackhop\'un Amazon ile bağı yoktur. Amazon bunu istediği an kabul etmeyi bırakabilir, yeniden oturum açmanızı isteyebilir veya hesabınızı kısıtlayabilir. Kullanım riski size aittir: Trackhop\'u geliştirenler hesaptaki engellemelerden veya kayıplardan sorumlu değildir.</string>
+    <string name="amazon_linux_accept">Anladım, yine de kullanmak istiyorum</string>
+    <string name="amazon_linux_line">Linux\'ta Trackhop kendini Amazon\'a Windows bilgisayar olarak tanıtır. Resmî bir yol değildir ve riski size aittir. Kabul tarihi: %1$s.</string>
+    <string name="amazon_linux_off">Amazon Music\'i burada kapat</string>
+    <string name="amazon_linux_ask">%1$s yanıtınızı bekliyor: Hizmetler\'de sayfasını açın.</string>
+    <string name="amazon_other_store">Bu Amazon hesabı %1$s mağazasına ait. O mağazayı seçip yeniden oturum açın.</string>
+    <string name="amazon_stopped_signed_out">Amazon yeniden oturum açılmasını istedi. Amazon Music\'te bir kez daha oturum açın.</string>
+    <string name="amazon_stopped_refused">Amazon\'un oynatıcısı bu tarayıcıda açılmadı. Trackhop burada Amazon Music\'i kullanmayı bıraktı: bir kez daha denemek için yeniden oturum açın.</string>
+    <string name="amazon_stopped_person">Amazon insan olduğunuzu doğrulamanızı istiyor. Yeniden oturum açın ve açılan sayfada yanıtlayın.</string>
+    <string name="browser_needs_none">%1$s yalnızca bu bilgisayardaki bir tarayıcıyla çalışır. Chrome, Edge, Brave veya Chromium yükleyip Trackhop\'u yeniden başlatın.</string>
+    <string name="browser_needs_package">%1$s bilgisayarın tarayıcısına ihtiyaç duyar ve bu Trackhop paketi onu açamaz. Trackhop\'u trackhop.org adresinden yükleyin.</string>
+    <string name="browser_needs_container">%1$s yalnızca bu sunucunun yanındaki Trackhop tarayıcısıyla çalışır.</string>
+    <string name="browser_error_only">%1$s: oturum açma tamamlanmadı. Sayfayı yeniden açıp orada tamamlayın.</string>
 </resources>

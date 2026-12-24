@@ -38,4 +38,18 @@
     <string name="apple_web_no_session">Здесь нет сессии Apple Music: не хватает cookie media-user-token. Скопируйте его из браузера, где вы вошли на music.apple.com.</string>
     <string name="apple_web_signed_out">Apple отклонила эту сессию: она закрыта или истекла. Войдите снова на music.apple.com и скопируйте новую.</string>
     <string name="soundcloud_web_no_session">Здесь нет сессии SoundCloud: не хватает cookie oauth_token. Скопируйте его из браузера, где вы вошли на soundcloud.com.</string>
+    <string name="amazon_linux_title">Amazon Music в Linux: сначала прочитайте</string>
+    <string name="amazon_linux_text">Amazon Music не поддерживает Linux. Чтобы открыть его, Trackhop представляется Amazon компьютером с Windows. Это неофициальный способ, и Trackhop никак не связан с Amazon. Amazon может в любой момент перестать его принимать, попросить войти снова или ограничить ваш аккаунт. Вы пользуетесь этим на свой риск: разработчики Trackhop не отвечают за блокировки и потери в аккаунте.</string>
+    <string name="amazon_linux_accept">Мне всё понятно, и я всё равно хочу этим пользоваться</string>
+    <string name="amazon_linux_line">В Linux Trackhop представляется Amazon компьютером с Windows. Это неофициальный способ, и вы пользуетесь им на свой риск. Принято: %1$s.</string>
+    <string name="amazon_linux_off">Отключить Amazon Music здесь</string>
+    <string name="amazon_linux_ask">%1$s ждёт вашего ответа: откройте страницу сервиса в разделе «Сервисы».</string>
+    <string name="amazon_other_store">Этот аккаунт Amazon относится к %1$s. Выберите этот магазин и войдите снова.</string>
+    <string name="amazon_stopped_signed_out">Amazon попросил войти снова. Войдите в Amazon Music ещё раз.</string>
+    <string name="amazon_stopped_refused">Плеер Amazon не открылся в этом браузере. Trackhop больше не использует Amazon Music здесь: войдите снова, чтобы попробовать ещё раз.</string>
+    <string name="amazon_stopped_person">Amazon просит подтвердить, что вы человек. Войдите снова и ответьте на открывшейся странице.</string>
+    <string name="browser_needs_none">%1$s работает только с браузером на этом компьютере. Установите Chrome, Edge, Brave или Chromium и перезапустите Trackhop.</string>
+    <string name="browser_needs_package">Для %1$s нужен браузер компьютера, а этот пакет Trackhop не может его открыть. Установите Trackhop с сайта trackhop.org.</string>
+    <string name="browser_needs_container">%1$s работает только с браузером Trackhop рядом с этим сервером.</string>
+    <string name="browser_error_only">%1$s: вход не завершён. Откройте страницу снова и завершите его там.</string>
 </resources>

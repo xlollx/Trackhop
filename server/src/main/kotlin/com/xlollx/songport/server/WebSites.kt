@@ -28,6 +28,8 @@ internal class WebSite(
     val storage: Storage? = null,
     /** The session as one of the page's own requests carries it (address, headers): read by opening [homeUrl] once more. */
     val request: ((String, Map<String, String>) -> String?)? = null,
+    /** The session in the whole jar, for a site whose signed-in cookies have no one name. */
+    val pick: ((List<BrowserCookie>) -> String?)? = null,
 ) {
     /** [keep]: the only ones the connector needs, when the site has others that are better left where they are. */
     class Cookies(val domains: List<String>, val signedIn: List<String>, val keep: List<String>? = null)
@@ -36,7 +38,7 @@ internal class WebSite(
     /** The cookies' header when they are a signed-in session's; null otherwise. */
     fun session(all: List<BrowserCookie>): String? = cookies?.let { c ->
         WebCookieJar.header(all.filter { c.keep == null || it.name in c.keep }, c.domains)?.takeIf { h -> c.signedIn.all { WebHost.cookieValue(h, it) != null } }
-    }
+    } ?: pick?.invoke(all)
 }
 
 /** Every web connector of Desktop and Docker. */
@@ -52,6 +54,8 @@ internal object WebSites {
         WebSite.Cookies(listOf("soundcloud.com"), listOf("oauth_token"), keep = listOf("oauth_token", "datadome")),
         WebSite.Storage(SoundCloudBridge.SITE) { kept -> SoundCloudBridge.tokenFromStorage(JsonObject(kept.mapValues { JsonPrimitive(it.value) }).toString())?.let { "oauth_token=${it.token}" } },
     )
+    /** Amazon keeps an account on its own country's store: the sign-in its player's own button opens there. */
+    fun amazon(domain: String) = WebSite(AmazonWebServerProvider.SERVICE, "Amazon Music", "https://$domain/forceSignIn?useHorizonte=true", "https://$domain/", pick = { AmazonWebServerProvider.sessionIn(it, domain) })
     val SPOTIFY = WebSite(
         SpotifyWebServerProvider.SERVICE, "Spotify", "https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F", "https://open.spotify.com/",
         WebSite.Cookies(listOf("spotify.com"), listOf("sp_dc")),
@@ -93,7 +97,7 @@ internal object WebSites {
             url.takeIf { (host == "anghami.com" || host.endsWith(".anghami.com")) && "/gateway.php" in url && AnghamiWebClient.sessionIn(url) != null }
         },
     )
-    val all = listOf(APPLE, SOUNDCLOUD, SPOTIFY, YTM, DEEZER, AUDIOMACK, TUNEFIND, LIVEONE, GAANA, QOBUZ, ANGHAMI)
+    val all = listOf(APPLE, SOUNDCLOUD, amazon("music.amazon.com"), SPOTIFY, YTM, DEEZER, AUDIOMACK, TUNEFIND, LIVEONE, GAANA, QOBUZ, ANGHAMI)
 
     /** Tests put made-up sites here, served on this computer. */
     internal val forTests = java.util.concurrent.ConcurrentHashMap<String, WebSite>()

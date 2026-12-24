@@ -38,4 +38,18 @@
     <string name="apple_web_no_session">Hier ist keine Sitzung von Apple Music: Das Cookie media-user-token fehlt. Kopiere es aus einem Browser, in dem du bei music.apple.com angemeldet bist.</string>
     <string name="apple_web_signed_out">Apple hat diese Sitzung abgelehnt: Sie ist abgemeldet oder abgelaufen. Melde dich erneut bei music.apple.com an und kopiere eine neue.</string>
     <string name="soundcloud_web_no_session">Hier ist keine Sitzung von SoundCloud: Das Cookie oauth_token fehlt. Kopiere es aus einem Browser, in dem du bei soundcloud.com angemeldet bist.</string>
+    <string name="amazon_linux_title">Amazon Music unter Linux: zuerst lesen</string>
+    <string name="amazon_linux_text">Amazon Music unterstützt Linux nicht. Um es zu öffnen, gibt sich Trackhop gegenüber Amazon als Windows-Computer aus. Das ist kein offizieller Weg, und Trackhop steht in keiner Verbindung zu Amazon. Amazon kann das jederzeit nicht mehr akzeptieren, dich erneut zur Anmeldung auffordern oder dein Konto einschränken. Die Nutzung erfolgt auf eigenes Risiko: Die Entwickler von Trackhop haften nicht für Sperren oder Verluste am Konto.</string>
+    <string name="amazon_linux_accept">Ich habe verstanden und möchte es trotzdem nutzen</string>
+    <string name="amazon_linux_line">Unter Linux gibt sich Trackhop gegenüber Amazon als Windows-Computer aus. Das ist kein offizieller Weg, die Nutzung erfolgt auf eigenes Risiko. Akzeptiert am %1$s.</string>
+    <string name="amazon_linux_off">Amazon Music hier ausschalten</string>
+    <string name="amazon_linux_ask">%1$s wartet auf deine Antwort: Öffne die Seite des Dienstes unter „Dienste“.</string>
+    <string name="amazon_other_store">Dieses Amazon-Konto gehört zu %1$s. Wähle diesen Shop und melde dich erneut an.</string>
+    <string name="amazon_stopped_signed_out">Amazon verlangt eine neue Anmeldung. Melde dich noch einmal bei Amazon Music an.</string>
+    <string name="amazon_stopped_refused">Der Player von Amazon hat sich in diesem Browser nicht geöffnet. Trackhop verwendet Amazon Music hier nicht mehr: Melde dich erneut an, um es noch einmal zu versuchen.</string>
+    <string name="amazon_stopped_person">Amazon möchte bestätigt haben, dass du ein Mensch bist. Melde dich erneut an und antworte auf der Seite, die sich öffnet.</string>
+    <string name="browser_needs_none">%1$s funktioniert nur mit einem Browser auf diesem Computer. Installiere Chrome, Edge, Brave oder Chromium und starte Trackhop neu.</string>
+    <string name="browser_needs_package">%1$s braucht den Browser des Computers, und dieses Trackhop-Paket kann ihn nicht öffnen. Installiere Trackhop von trackhop.org.</string>
+    <string name="browser_needs_container">%1$s funktioniert nur mit dem Trackhop-Browser neben diesem Server.</string>
+    <string name="browser_error_only">%1$s: Die Anmeldung wurde nicht abgeschlossen. Öffne die Seite erneut und schließe sie dort ab.</string>
 </resources>

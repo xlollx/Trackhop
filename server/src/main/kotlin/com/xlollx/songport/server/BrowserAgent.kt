@@ -99,7 +99,7 @@ internal class BrowserAgent(
             "forget" -> { ask.text("profile")?.let { launcher.forget(it) }; say(output, "ok" to true) }
             "gate" -> {
                 val of = ask.text("opening")?.takeIf { it.length in 16..64 } ?: run { say(output, "error" to "opening"); return false }
-                if (gates.size >= MAX_OPENINGS && of !in gates) { say(output, "error" to "busy"); return false }
+                if (gates.size >= MAX_OPENINGS && !gates.containsKey(of)) { say(output, "error" to "busy"); return false }
                 say(output, "ok" to true)
                 gates.getOrPut(of) { LinkedBlockingQueue() }.add(c)
                 return true
@@ -300,6 +300,7 @@ internal class RemoteBrowser(address: String, private val key: String, private v
     )
 
     override fun window(profile: String, start: WindowStart): PlainWindow {
+        BrowserLocks.makeRoom()
         val gates = Gates()
         try {
             val l = ask("window", "opening" to gates.opening, *told(profile, start))
@@ -313,11 +314,14 @@ internal class RemoteBrowser(address: String, private val key: String, private v
         } catch (e: Exception) { gates.close(); throw e }
     }
 
-    override fun read(profile: String): BrowserSession = ask("read", "profile" to profile).let { l ->
-        BrowserSession(Cdp.pipe(l.input, l.output) { runCatching { l.socket.close() } }) {}
+    override fun read(profile: String): BrowserSession {
+        BrowserLocks.makeRoom()
+        val l = ask("read", "profile" to profile)
+        return BrowserSession(Cdp.pipe(l.input, l.output) { runCatching { l.socket.close() } }) {}
     }
 
     override fun driven(profile: String, start: WindowStart): BrowserSession {
+        BrowserLocks.makeRoom()
         val gates = Gates()
         try {
             val l = ask("driven", "opening" to gates.opening, *told(profile, start))

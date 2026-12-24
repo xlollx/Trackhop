@@ -38,4 +38,18 @@
     <string name="apple_web_no_session">Apple Music のセッションが含まれていません。Cookie の media-user-token がありません。music.apple.com にサインイン済みのブラウザーからコピーしてください。</string>
     <string name="apple_web_signed_out">Apple がこのセッションを拒否しました。サインアウト済みか、有効期限が切れています。music.apple.com にもう一度サインインして、新しいものをコピーしてください。</string>
     <string name="soundcloud_web_no_session">SoundCloud のセッションが含まれていません。Cookie の oauth_token がありません。soundcloud.com にサインイン済みのブラウザーからコピーしてください。</string>
+    <string name="amazon_linux_title">Linux での Amazon Music：はじめにお読みください</string>
+    <string name="amazon_linux_text">Amazon Music は Linux に対応していません。開くために、Trackhop は Amazon に対して Windows パソコンとして振る舞います。これは公式の方法ではなく、Trackhop は Amazon と関係がありません。Amazon はいつでもこの方法を受け付けなくしたり、再度のサインインを求めたり、アカウントを制限したりすることがあります。ご利用は自己責任でお願いします。アカウントの停止や損失について、Trackhop の開発者は責任を負いません。</string>
+    <string name="amazon_linux_accept">理解したうえで使用します</string>
+    <string name="amazon_linux_line">Linux では、Trackhop は Amazon に対して Windows パソコンとして振る舞います。公式の方法ではなく、ご利用は自己責任です。同意日：%1$s</string>
+    <string name="amazon_linux_off">ここで Amazon Music をオフにする</string>
+    <string name="amazon_linux_ask">%1$s は回答を待っています。「サービス」でそのページを開いてください。</string>
+    <string name="amazon_other_store">この Amazon アカウントは %1$s のものです。そのストアを選んで、もう一度サインインしてください。</string>
+    <string name="amazon_stopped_signed_out">Amazon から再度のサインインを求められました。Amazon Music にもう一度サインインしてください。</string>
+    <string name="amazon_stopped_refused">このブラウザでは Amazon のプレーヤーが開きませんでした。Trackhop はここでの Amazon Music の使用を停止しました。もう一度試すには、再度サインインしてください。</string>
+    <string name="amazon_stopped_person">Amazon が、人間であることの確認を求めています。もう一度サインインして、開いたページで回答してください。</string>
+    <string name="browser_needs_none">%1$s は、このパソコンのブラウザがないと動作しません。Chrome、Edge、Brave、Chromium のいずれかをインストールして、Trackhop を再起動してください。</string>
+    <string name="browser_needs_package">%1$s にはパソコンのブラウザが必要ですが、このパッケージの Trackhop では開けません。trackhop.org から Trackhop をインストールしてください。</string>
+    <string name="browser_needs_container">%1$s は、このサーバーの隣に Trackhop ブラウザがないと動作しません。</string>
+    <string name="browser_error_only">%1$s：サインインが完了していません。もう一度ページを開いて、そこで完了してください。</string>
 </resources>

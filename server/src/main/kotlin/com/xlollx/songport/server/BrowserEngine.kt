@@ -36,6 +36,11 @@ object BrowserEngine {
     internal fun turn(env: com.xlollx.songport.platform.Env, on: Boolean) { env.keyValues("ui")[OFF] = if (on) "" else "off" }
     private const val OFF = "browser"
 
+    /** What [service], which works only with a browser, tells who has none here. */
+    internal fun needed(env: com.xlollx.songport.platform.Env, service: String): String = if (place != null) env.text("browser_is_off") else env.text(when (missing) {
+        "none" -> "browser_needs_none"; "package" -> "browser_needs_package"; else -> "browser_needs_container"
+    }, service)
+
     /**
      * Set once at start: on Desktop the browser found on the computer (TRACKHOP_BROWSER names another,
      * "off" none); on a server the browser container (TRACKHOP_BROWSER_HOST). Never where only the
@@ -66,7 +71,12 @@ object BrowserEngine {
     /** Signing out: the profile goes, so the next sign-in does not slip back into the old account. Never fails a sign-out. */
     fun forget(dataDir: File, id: String) {
         val p = place ?: return
-        runCatching { p.forget(profile(dataDir, id)) }.onFailure { Log.add("browser", "$id: the browser's profile could not be removed (${it.javaClass.simpleName})") }
+        val profile = profile(dataDir, id)
+        BrowserLocks.giveUp(profile)
+        val lock = BrowserLocks.of(profile)
+        // A page still open in it is closing: a folder is not taken away under a browser.
+        val free = lock.tryLock(20, TimeUnit.SECONDS)
+        runCatching { try { p.forget(profile) } finally { if (free) lock.unlock() } }.onFailure { Log.add("browser", "$id: the browser's profile could not be removed (${it.javaClass.simpleName})") }
     }
 }
 
@@ -100,6 +110,8 @@ internal interface BrowserPlace {
     val name: String
     /** The user sees the window through Trackhop's page. */
     val shown: Boolean
+    /** The browser runs on Linux: the container's always does. */
+    val linux: Boolean get() = shown
     /** Changes when the browser is updated; null when it cannot be told now. */
     fun version(): String?
     /** An ordinary window, nothing attached. */
@@ -200,6 +212,13 @@ internal object WebCookieJar {
         .sortedByDescending { it.domain.trimStart('.').length }
         .distinctBy { it.name }
         .sortedBy { it.name }
+        .joinToString("; ") { "${it.name}=${it.value}" }
+        .takeIf { it.isNotEmpty() }
+
+    /** The `Cookie` header the browser would send to https://[host]/: every copy of a name, as it does, the most specific domain's first. */
+    fun sentTo(host: String, cookies: List<BrowserCookie>): String? = cookies
+        .filter { c -> c.value.isNotEmpty() && c.path == "/" && (c.domain == host || (c.domain.startsWith(".") && ".$host".endsWith(c.domain))) }
+        .sortedWith(compareBy({ -it.domain.length }, { it.name }))
         .joinToString("; ") { "${it.name}=${it.value}" }
         .takeIf { it.isNotEmpty() }
 
@@ -309,6 +328,7 @@ internal class BrowserLauncher(
     enum class Mode { WINDOW, READ, DRIVEN }
 
     val windows = BrowserFinder.windows(os)
+    val linux = !windows && !os.startsWith("Mac", ignoreCase = true)
     fun folder(profile: String): File = File(root, profile.replace(Regex("[^A-Za-z0-9_-]"), "_"))
 
     /** The command line of [mode]. In a [Mode.WINDOW] nothing listens and nothing drives: a profile, a size, an address. */
@@ -409,6 +429,7 @@ internal class BrowserLauncher(
 internal class LocalBrowser(private val launcher: BrowserLauncher) : BrowserPlace {
     override val name: String get() = BrowserFinder.nameOf(launcher.exe)
     override val shown: Boolean get() = false
+    override val linux: Boolean get() = launcher.linux
     override fun version(): String? = launcher.exe.takeIf { it.isFile }?.let { "${it.length()}-${it.lastModified()}" }
 
     override fun window(profile: String, start: WindowStart): PlainWindow {
@@ -445,4 +466,14 @@ internal class LocalBrowser(private val launcher: BrowserLauncher) : BrowserPlac
 internal object BrowserLocks {
     private val locks = ConcurrentHashMap<String, java.util.concurrent.locks.ReentrantLock>()
     fun of(profile: String): java.util.concurrent.locks.ReentrantLock = locks.getOrPut(profile) { java.util.concurrent.locks.ReentrantLock() }
+
+    /** A page left open for the calls that may follow (Amazon's player): it goes when somebody else needs the browser. */
+    interface Held {
+        /** [now]: whatever it is doing; else only when it is doing nothing. Does not wait. */
+        fun leave(now: Boolean)
+    }
+    val held = ConcurrentHashMap<String, Held>()
+    fun giveUp(profile: String) { held[profile]?.leave(now = true) }
+    /** The container has one browser at a time: the pages open for nothing make room. */
+    fun makeRoom() = held.values.forEach { it.leave(now = false) }
 }

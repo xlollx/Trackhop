@@ -38,4 +38,18 @@
     <string name="apple_web_no_session">这里没有 Apple Music 会话：缺少名为 media-user-token 的 cookie。请从已登录 music.apple.com 的浏览器中复制。</string>
     <string name="apple_web_signed_out">Apple 拒绝了这个会话：它已注销或已过期。请重新登录 music.apple.com 并复制新的会话。</string>
     <string name="soundcloud_web_no_session">这里没有 SoundCloud 会话：缺少名为 oauth_token 的 cookie。请从已登录 soundcloud.com 的浏览器中复制。</string>
+    <string name="amazon_linux_title">在 Linux 上使用 Amazon Music：请先阅读</string>
+    <string name="amazon_linux_text">Amazon Music 不支持 Linux。为了打开它，Trackhop 会以 Windows 电脑的身份访问亚马逊。这不是官方方式，Trackhop 与亚马逊没有任何关系。亚马逊可能随时不再接受这种方式、要求你重新登录或限制你的账号。使用风险由你自行承担：Trackhop 的开发者不对账号被封或损失负责。</string>
+    <string name="amazon_linux_accept">我已了解，仍要使用</string>
+    <string name="amazon_linux_line">在 Linux 上，Trackhop 会以 Windows 电脑的身份访问亚马逊。这不是官方方式，使用风险由你自行承担。同意日期：%1$s。</string>
+    <string name="amazon_linux_off">在此关闭 Amazon Music</string>
+    <string name="amazon_linux_ask">%1$s 正在等待你的答复：请在“服务”中打开它的页面。</string>
+    <string name="amazon_other_store">此亚马逊账号属于 %1$s。请选择该商店并重新登录。</string>
+    <string name="amazon_stopped_signed_out">亚马逊要求重新登录。请再次登录 Amazon Music。</string>
+    <string name="amazon_stopped_refused">亚马逊的播放器未能在此浏览器中打开。Trackhop 已停止在此使用 Amazon Music：如需再试一次，请重新登录。</string>
+    <string name="amazon_stopped_person">亚马逊要求你确认自己是真人。请重新登录，并在打开的页面中回答。</string>
+    <string name="browser_needs_none">%1$s 只能配合这台电脑上的浏览器使用。请安装 Chrome、Edge、Brave 或 Chromium，然后重新启动 Trackhop。</string>
+    <string name="browser_needs_package">%1$s 需要使用电脑的浏览器，而此 Trackhop 安装包无法打开它。请从 trackhop.org 安装 Trackhop。</string>
+    <string name="browser_needs_container">%1$s 只能配合此服务器旁的 Trackhop 浏览器使用。</string>
+    <string name="browser_error_only">%1$s：登录尚未完成。请重新打开页面并在那里完成。</string>
 </resources>

@@ -28,6 +28,12 @@ data class BrowserIdentity(
         UA to userAgent, brands?.let { BRANDS to it }, mobile?.let { MOBILE to it }, platform?.let { PLATFORM to it }, language?.let { LANGUAGE to it }, version?.let { VERSION to it },
     ).toMap()
 
+    /**
+     * The same browser on a Windows computer: for Amazon's player only, which does not start on Linux,
+     * and only after its user said yes ([AmazonNotice]).
+     */
+    fun asWindows(): BrowserIdentity = copy(userAgent = userAgent.replaceFirst(Regex("\\([^)]*\\)"), "(Windows NT 10.0; Win64; x64)"), platform = platform?.let { "\"Windows\"" })
+
     companion object {
         const val UA = "userAgent"
         private const val BRANDS = "browserBrands"
@@ -50,6 +56,10 @@ data class BrowserIdentity(
                 extra[PLATFORM]?.let { "sec-ch-ua-platform" to it }, extra[LANGUAGE]?.let { "Accept-Language" to it },
             ).toMap()
         }
+
+        /** What [extra] and [into] kept; null when no browser is known. */
+        fun from(extra: Map<String, String>?): BrowserIdentity? =
+            extra?.get(UA)?.let { BrowserIdentity(it, extra[BRANDS], extra[MOBILE], extra[PLATFORM], extra[LANGUAGE], extra[VERSION]) }
 
         /** [tokens] with this identity in place of the one it had. */
         fun into(tokens: Tokens, identity: BrowserIdentity): Tokens = tokens.copy(extra = tokens.extra.filterKeys { it !in KEYS } + identity.extra())

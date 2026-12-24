@@ -850,6 +850,7 @@ $removals"""
             }
             "connect" -> {
                 if (provider is CookieConnector) {
+                    if (!provider.pastes) return redirect(r.ex, back)
                     val result = runCatching { runBlocking { provider.connect(env, r.form["cookies"].orEmpty(), pastedFrom(r)) } }
                     result.exceptionOrNull()?.let { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
                     env.log("auth", "${provider.id} connected (pasted session)")
@@ -1119,7 +1120,8 @@ $removals"""
         if (p is CookieConnector) EngineSessions.takeEnded(env, p.id)?.let { s ->
             body.append("""<div class="card ${if (s.step == EngineSessions.Step.DONE) "ok" else "err"}">${h(s.message ?: env.text("browser_done_ok", s.site.name))}</div>""")
         }
-        if (p is CookieConnector) body.append(if (p is YtmServerProvider) ytmNote() else webPlayerNote(p))
+        if (p is CookieConnector) body.append(if (p is YtmServerProvider) ytmNote() else webPlayerNote(p)).append(amazonNotice(p))
+        if (p is AmazonWebServerProvider && p.isConnected(env)) p.stopped(env)?.let { body.append("""<div class="card err">${h(it)}</div>""") }
         // The app's note for File points to its own screens ("Save as file", Tools): here the list below says it.
         else if (p !is LocalFilesProvider) {
             body.append("""<div class="card"><p>${h(env.text(p.noteName))}</p>""")
@@ -1151,7 +1153,8 @@ $removals"""
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
             }
-            p is CookieConnector -> body.append(browserCard(p)).append(cookieForm(p, folded = EngineSessions.offersSignIn(env, p)))
+            AmazonNotice.asks(env, p) -> Unit
+            p is CookieConnector -> body.append(browserCard(p, r.ex.requestHeaders.getFirst("Accept-Language"))).append(if (p.pastes) cookieForm(p, folded = EngineSessions.offersSignIn(env, p)) else "")
             p is CredentialsProvider -> {
                 val f = p.loginForm
                 // A sign-in that failed, or one that ended: the form as it was, without the secrets.
@@ -1301,8 +1304,11 @@ $removals"""
 <p>${h(p.familyName)} through its own web player: no public API, no developer key. A free account syncs its presets, shown as the liked songs (add only); playlists of your own need its paid plan and are not handled yet. Not an official API: against ${h(p.familyName)}'s terms, it can stop working whenever the player changes.</p>
 $help</div>"""
         }
+        // Signed in on the service's own page only: nothing to copy.
+        if (!p.pastes) return """<div class="card"><p><span class="badge">unofficial</span>$stage</p><p>${h(env.text(p.noteName))}</p></div>"""
         val (service, about, cookie) = when (p) {
             is AppleWebServerProvider -> Triple("Apple", env.text(p.noteName), "<code>media-user-token</code>")
+            is SoundCloudWebServerProvider -> Triple("SoundCloud", env.text("provider_note_soundcloud_account"), "<code>oauth_token</code>")
             is SpotifyWebServerProvider -> Triple(
                 "Spotify",
                 "Spotify without a developer key, through the open.spotify.com web player. The official route with your own key stays available as “Spotify”.",

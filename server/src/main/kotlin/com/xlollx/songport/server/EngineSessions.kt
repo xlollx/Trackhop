@@ -59,7 +59,7 @@ internal object EngineSessions {
     fun takeEnded(env: Env, id: String): SignIn? = signIns[key(env, id)]?.takeIf { !it.running }?.also { signIns.remove(key(env, id), it) }
 
     /** [p] can be signed in to in the browser here, by this person. */
-    fun offersSignIn(env: Env, p: CookieConnector): Boolean = BrowserEngine.on(env) && WebSites.of(p.serviceId) != null
+    fun offersSignIn(env: Env, p: CookieConnector): Boolean = BrowserEngine.on(env) && WebSites.of(p.serviceId) != null && !AmazonNotice.asks(env, p)
 
     /** How long a shown window waits for a user who does nothing, or whose page is gone; and the longest a sign-in may take. */
     internal var idleMs = 5 * 60_000L
@@ -67,19 +67,22 @@ internal object EngineSessions {
     internal var longestMs = 30 * 60_000L
 
     /** Opens the window of [p]'s sign-in, in the background; the one already open when there is one. */
-    fun start(env: Env, p: CookieConnector, start: WindowStart): SignIn? {
-        val site = WebSites.of(p.serviceId) ?: return null
+    fun start(env: Env, p: CookieConnector, start: WindowStart, page: WebSite? = null): SignIn? {
+        val site = page ?: WebSites.of(p.serviceId) ?: return null
         val place = BrowserEngine.place ?: return null
         var made: SignIn? = null
         val s = signIns.compute(key(env, p.id)) { _, old -> if (old?.running == true) old else SignIn(site).also { made = it } }!!
         if (made != null) Thread({
             val outcome = runCatching { run(env, p, place, s, start) }
             outcome.exceptionOrNull()?.let { env.log("browser", "${p.id}: sign-in in the browser: ${plain(it)}") } ?: env.log("auth", "${p.id} connected (signed in in the browser)")
-            s.message = outcome.exceptionOrNull()?.let { e -> if (e is BrowserException) env.text(e.text, site.name) else e.message ?: e.javaClass.simpleName }
+            s.message = outcome.exceptionOrNull()?.let { e -> if (e is BrowserException) env.text(if (!p.pastes && e.text in PASTE_INSTEAD) "browser_error_only" else e.text, site.name) else e.message ?: e.javaClass.simpleName }
             s.step = if (outcome.isSuccess) Step.DONE else Step.FAILED
         }, "browser-sign-in").apply { isDaemon = true }.start()
         return s
     }
+
+    /** These say to paste the session, which not every connector takes. */
+    private val PASTE_INSTEAD = setOf("browser_error_start", "browser_error_not_signed_in")
 
     /** For the log: what happened, never an address or a cookie. */
     private fun plain(e: Throwable): String = when (e) { is BrowserException, is ProviderException -> e.message.orEmpty(); else -> e.javaClass.simpleName }
@@ -120,7 +123,7 @@ internal object EngineSessions {
 
     /** The session as the closed profile holds it: cookies, then what the page stored. Nobody is asked anything. */
     private fun read(place: BrowserPlace, profile: String, site: WebSite): String? {
-        if (site.cookies == null && site.storage == null) return null
+        if (site.cookies == null && site.storage == null && site.pick == null) return null
         return place.read(profile).use { b -> site.session(b.cookies()) ?: site.storage?.let { st -> st.read(b.localStorage(st.origin)) } }
     }
 
@@ -252,6 +255,7 @@ internal object EngineSessions {
     }
 
     private fun <T> locked(profile: String, work: () -> T): T {
+        BrowserLocks.giveUp(profile)
         val lock = BrowserLocks.of(profile)
         if (!lock.tryLock(90, TimeUnit.SECONDS)) throw BrowserException("browser_error_busy", "the profile is in use")
         try { return work() } finally { lock.unlock() }

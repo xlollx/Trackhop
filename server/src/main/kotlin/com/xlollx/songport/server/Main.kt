@@ -89,6 +89,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(QobuzWebServerProvider.SERVICE) { QobuzWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(GaanaWebServerProvider.SERVICE) { GaanaWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(AudiomackWebServerProvider.SERVICE) { AudiomackWebServerProvider(it) }.takeUnless { officialOnly },
+        Factory(AmazonWebServerProvider.SERVICE) { AmazonWebServerProvider(it) }.takeUnless { officialOnly },
         // Public links read without a sign-in, as before 2.6, and the account's own sets and likes with one.
         Factory(SoundCloudWebServerProvider.SERVICE) { SoundCloudWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(TunefindWebServerProvider.SERVICE) { TunefindWebServerProvider(it) }.takeUnless { officialOnly },

@@ -1,7 +1,6 @@
 package com.xlollx.songport.server
 
 import com.xlollx.songport.server.Html.h
-import com.xlollx.songport.server.Html.q
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -16,8 +15,22 @@ import kotlinx.serialization.json.intOrNull
  * takes over. What is shown and what is typed goes through memory only: no log, no file, no report.
  */
 
-/** The way to sign in to [p] with the browser, or how to get one; "" where there is nothing to say. */
-internal fun Web.browserCard(p: CookieConnector): String {
+/**
+ * Amazon's player does not run on Linux ([AmazonNotice]): what Trackhop does about it, asked before
+ * anything is opened, and once accepted a line that stays, with the way back. "" where it runs as it is.
+ */
+internal fun Web.amazonNotice(p: CookieConnector): String {
+    if (p !is AmazonWebServerProvider || !AmazonNotice.needed()) return ""
+    val at = "/connectors/${q(p.id)}"
+    val day = AmazonNotice.accepted(env) ?: return """<form method="post" action="$at/amazon-accept" class="card"><h3>${h(env.text("amazon_linux_title"))}</h3>
+<p>${h(env.text("amazon_linux_text"))}</p><label class="check"><input type="checkbox" name="understood" required> ${h(env.text("amazon_linux_accept"))}</label>
+<p><button>${h(env.text("browser_http_continue"))}</button></p></form>"""
+    return """<div class="card row"><p class="muted">${h(env.text("amazon_linux_line", day))}</p><div class="actions">""" +
+        Html.postButton("$at/amazon-off", env.text("amazon_linux_off"), "secondary", confirm = env.text("amazon_linux_off") + "?") + "</div></div>"
+}
+
+/** The way to sign in to [p] with the browser, or how to get one; "" where there is nothing to say. [languages]: the page's own. */
+internal fun Web.browserCard(p: CookieConnector, languages: String? = null): String {
     val site = WebSites.of(p.serviceId) ?: return ""
     val s = EngineSessions.signIn(env, p.id)
     val at = "/connectors/${q(p.id)}"
@@ -29,19 +42,29 @@ internal fun Web.browserCard(p: CookieConnector): String {
         else -> """<div class="card"><p>${h(env.text("browser_checking", site.name))}</p></div>"""
     }
     if (!BrowserEngine.on(env)) {
-        val why = if (BrowserEngine.place != null) "browser_is_off" else when (BrowserEngine.missing) {
-            "none" -> "browser_missing_none"; "package" -> "browser_missing_package"; "container" -> "browser_missing_container"; else -> return ""
+        val why = when {
+            !p.pastes -> BrowserEngine.needed(env, site.name)
+            BrowserEngine.place != null -> env.text("browser_is_off")
+            else -> env.text(when (BrowserEngine.missing) { "none" -> "browser_missing_none"; "package" -> "browser_missing_package"; "container" -> "browser_missing_container"; else -> return "" })
         }
-        val guide = if (why == "browser_missing_container") """ <a href="https://trackhop.org/guide/docker#sign-in-with-the-browser">${h(env.text("browser_guide"))}</a>""" else ""
-        return """<div class="card"><p class="muted">${h(env.text(why))}$guide</p></div>"""
+        val guide = if (BrowserEngine.place == null && BrowserEngine.missing == "container") """ <a href="https://trackhop.org/guide/docker#sign-in-with-the-browser">${h(env.text("browser_guide"))}</a>""" else ""
+        return """<div class="card"><p class="muted">${h(why)}$guide</p></div>"""
     }
     val shown = BrowserEngine.place?.shown == true
     return """<form method="post" action="$at/browser-signin" class="card" id="browser-start"><p>${h(env.text(if (shown) "browser_signin_desc_shown" else "browser_signin_desc", site.name))}</p>
 <input type="hidden" name="language"><input type="hidden" name="timeZone"><input type="hidden" name="width"><input type="hidden" name="height"><input type="hidden" name="scale">
-<p><button>${h(env.text("browser_signin_button"))}</button></p></form>
+${if (p is AmazonWebServerProvider) storeChoice(p, languages) else ""}<p><button>${h(env.text("browser_signin_button"))}</button></p></form>
 <script>(function(){var f=document.getElementById('browser-start'),w=Math.max(500,Math.min(1280,innerWidth)),n=innerWidth<700;
 f.language.value=navigator.language||'';try{f.timeZone.value=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
 f.width.value=w;f.height.value=Math.max(420,Math.min(1200,Math.round(n?w*(innerHeight-210)/innerWidth:innerHeight-230)));f.scale.value=n&&devicePixelRatio>1.4?2:1})()</script>"""
+}
+
+/** Which of Amazon's stores the account belongs to, as the app asks it. */
+private fun Web.storeChoice(p: AmazonWebServerProvider, languages: String?): String {
+    val first = p.firstStore(env, languages)
+    return """<label>${h(env.text("connect_amazon_store"))}</label><select name="store">""" + com.xlollx.songport.ytmbridge.AmazonClient.DOMAINS.keys.joinToString("") { d ->
+        """<option value="$d"${if (d == first) " selected" else ""}>${d.removePrefix("music.")}</option>"""
+    } + """</select><p class="muted">${h(env.text("connect_amazon_store_hint"))}</p>"""
 }
 
 /** The routes under /connectors/<id>/: true when [action] was one of them. */
@@ -58,9 +81,11 @@ internal fun Web.browserRoutes(r: Web.Req, p: CookieConnector, action: List<Stri
                 "", r.form["width"]?.toIntOrNull()?.coerceIn(500, 1280) ?: 1100, r.form["height"]?.toIntOrNull()?.coerceIn(420, 1200) ?: 760, r.form["scale"]?.toIntOrNull()?.coerceIn(1, 2) ?: 1,
                 r.form["language"]?.takeIf { LANGUAGE.matches(it) }, r.form["timeZone"]?.takeIf { it in java.time.ZoneId.getAvailableZoneIds() },
             )
-            EngineSessions.start(env, p, start)
+            EngineSessions.start(env, p, start, (p as? AmazonWebServerProvider)?.site(env, r.form["store"]))
             redirect(r.ex, if (shown) "$back/browser" else back)
         }
+        action == listOf("amazon-accept") && post && p is AmazonWebServerProvider -> { if (r.form["understood"] != null) AmazonNotice.accept(env); redirect(r.ex, back) }
+        action == listOf("amazon-off") && post && p is AmazonWebServerProvider -> { s?.finish(false); p.disconnect(env); AmazonNotice.withdraw(env); redirect(r.ex, back) }
         action == listOf("browser-done") && post -> { s?.finish(true); redirect(r.ex, back) }
         action == listOf("browser-close") && post -> { s?.finish(false); redirect(r.ex, back) }
         action == listOf("browser") && r.method == "GET" -> {
