@@ -5058,4 +5058,8 @@
     <string name="play_history_deleted">コピーを削除しました</string>
     <string name="play_history_played_since">%1$s から</string>
     <string name="backup_play_counts">サーバーの再生回数を保存している場合、ファイルには各年の最初のコピーと最新のコピーも入ります。</string>
+    <string name="backup_history">実行履歴も含める</string>
+    <string name="backup_history_desc">これまでの実行と保存した Wrapped。</string>
+    <string name="again_language">ファイルの保存元では、Trackhop の言語は%1$sでした。</string>
+    <string name="again_language_use">%1$sを使う</string>
 </resources>

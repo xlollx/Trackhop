@@ -80,8 +80,8 @@ internal class CliCommands(
         "config" -> when {
             p.firstOrNull() == "import" -> configImport(p.drop(1).joinToString(" ").ifEmpty { throw Cli.Failure(2, "usage: trackhop config import <file> [--dry-run]") }, o.has("dry-run"), o)
             // 1.18 (Features.v2): the set-up with its sign-ins, encrypted with a password.
-            o.has("encrypted") -> if (Features.v2) configEncrypted(p.firstOrNull()) else throw Cli.Failure(2, "unknown option --encrypted")
-            else -> config(p.firstOrNull())
+            o.has("encrypted") -> if (Features.v2) configEncrypted(p.firstOrNull(), o) else throw Cli.Failure(2, "unknown option --encrypted")
+            else -> config(p.firstOrNull(), o.has("history"))
         }
         "reset" -> reset(o)
         "notify" -> notify(p, o)
@@ -564,8 +564,8 @@ internal class CliCommands(
         return 0
     }
 
-    private fun config(file: String?): Int {
-        val text = api.raw("GET", "config", null)
+    private fun config(file: String?, history: Boolean = false): Int {
+        val text = api.raw("GET", "config" + if (history) "?history=true" else "", null)
         if (file == null) out.println(text) else { CliFiles.save(file, text); out.println("Saved the set-up to $file") }
         return 0
     }
@@ -1220,12 +1220,12 @@ internal class CliCommands(
     }
 
     /** `config --encrypted [<file>]`: the set-up with its sign-ins, sealed by the server with a password asked twice. */
-    private fun configEncrypted(file: String?): Int {
+    private fun configEncrypted(file: String?, o: Cli.Opts): Int {
         val pw = password("Password for the encrypted file (at least ${com.xlollx.songport.data.EncryptedBackup.MIN_PASSWORD} characters)", true)
             ?: throw Cli.Failure(2, "the encrypted file needs a password: set TRACKHOP_BACKUP_PASSWORD, or run this in a terminal")
         val text = try {
             if (pw.size < com.xlollx.songport.data.EncryptedBackup.MIN_PASSWORD) throw Cli.Failure(2, "the password needs at least ${com.xlollx.songport.data.EncryptedBackup.MIN_PASSWORD} characters")
-            api.raw("POST", "config/encrypted", buildJsonObject { put("password", String(pw)) }.toString().toByteArray())
+            api.raw("POST", "config/encrypted", buildJsonObject { put("password", String(pw)); if (o.has("history")) put("history", true); if (o.has("api-token")) put("apiToken", true) }.toString().toByteArray())
         } finally {
             pw.fill('\u0000')
         }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -33,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,6 +45,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +53,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.R
@@ -85,40 +89,35 @@ fun BackupScreen(onClose: () -> Unit) {
     ScreenBackHandler(onClose)
 
     // ---- the set-up as a file
+    var history by rememberSaveable { mutableStateOf(false) }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) scope.launch {
-            val ok = withContext(Dispatchers.IO) { saveConfigBackup(ctx, uri) }
+            val ok = withContext(Dispatchers.IO) { saveConfigBackup(ctx, uri, history) }
             snackbar.showSnackbar(ctx.getString(if (ok) R.string.backup_config_saved else R.string.export_not_saved))
         }
     }
     var pending by remember { mutableStateOf<ConfigBackup.Snapshot?>(null) }
     // The notification channels the file holds (without secrets): brought in with the rest.
     var pendingChannels by remember { mutableStateOf<List<com.xlollx.songport.notify.Notify.Channel>>(emptyList()) }
-    // An encrypted full backup (1.18): its text until the password opens it.
-    var pendingLocked by remember { mutableStateOf<String?>(null) }
+    // An encrypted full backup (1.18): its sealed bytes, in a file of the cache until the password opens it.
+    var pendingLocked by remember { mutableStateOf<EncryptedBackup.Locked?>(null) }
+    DisposableEffect(Unit) { onDispose { pendingLocked?.close() } }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
-            var locked: String? = null
-            val read = withContext(Dispatchers.IO) {
-                runCatching {
-                    val text = ctx.contentResolver.openInputStream(uri)!!.use { String(it.readBytes()) }
-                    if (EncryptedBackup.isEncrypted(text)) { locked = text; null } else {
-                        pendingChannels = com.xlollx.songport.notify.Notify.inBackup(text)
-                        ConfigBackup.read(text)
+            withContext(Dispatchers.IO) { runCatching { FullBackup.read(ctx, uri) } }.onSuccess { read ->
+                when (read) {
+                    is EncryptedBackup.Plain -> { pendingChannels = read.channels; pending = read.snapshot }
+                    // Behind the release switch: off, an encrypted file is said to be a newer feature's, never misread.
+                    is EncryptedBackup.Locked -> if (com.xlollx.songport.Features.v2(store.data.settings)) pendingLocked = read else {
+                        read.close()
+                        snackbar.showSnackbar(ctx.getString(R.string.backup_full_newer), duration = androidx.compose.material3.SnackbarDuration.Long)
                     }
                 }
-            }
-            val sealed = locked
-            when {
-                // Behind the release switch: off, an encrypted file is said to be a newer feature's, never misread.
-                sealed != null -> if (com.xlollx.songport.Features.v2(store.data.settings)) pendingLocked = sealed
-                    else snackbar.showSnackbar(ctx.getString(R.string.backup_full_newer), duration = androidx.compose.material3.SnackbarDuration.Long)
-                else -> read.onSuccess { pending = it }.onFailure { snackbar.showSnackbar(unreadable(ctx, it), duration = androidx.compose.material3.SnackbarDuration.Long) }
-            }
+            }.onFailure { snackbar.showSnackbar(unreadable(ctx, it), duration = androidx.compose.material3.SnackbarDuration.Long) }
         }
     }
     // What a restored set-up needs and this phone does not have, and what is to be chosen again (RestoreMissing.kt).
-    var after by remember { mutableStateOf(AfterRestore()) }
+    var after by afterRestore
     var scheduleOpen by rememberSaveable { mutableStateOf(false) }
     // A restore started here ends whenever this screen is showing: its outcome is said once.
     val restoreDone by AppTasks.restore.finished.collectAsState()
@@ -141,7 +140,7 @@ fun BackupScreen(onClose: () -> Unit) {
     FullBackupDialogs(
         snackbar = snackbar,
         locked = pendingLocked,
-        onLockedDone = { pendingLocked = null },
+        onLockedDone = { pendingLocked?.close(); pendingLocked = null },
         onAfter = { after = it },
     )
     pending?.let { snap ->
@@ -225,6 +224,7 @@ fun BackupScreen(onClose: () -> Unit) {
         ) {
             PrefSection(stringResource(R.string.backup_config_section), accent = JobColor.BLUE, description = stringResource(R.string.backup_config_desc) + " " + stringResource(R.string.backup_play_counts)) {
                 PrefRow(Icons.Filled.Save, stringResource(R.string.backup_config_save), null, chevron = false) { save.launch(ConfigBackup.fileName()) }
+                PrefSwitch(null, stringResource(R.string.backup_history), stringResource(R.string.backup_history_desc), history) { history = it }
                 // 1.18, behind the release switch: the same file with the sign-ins, locked with a password.
                 if (com.xlollx.songport.Features.v2(settings)) FullBackupSaveRow(snackbar)
                 val shared = remember(data.groups, data.collections) { ConfigBackup.sharedLeft(data) }
@@ -273,6 +273,7 @@ private fun FullBackupSaveRow(snackbar: SnackbarHostState) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var first by remember { mutableStateOf("") }
     var again by remember { mutableStateOf("") }
+    var history by rememberSaveable { mutableStateOf(true) }
     // The password between the dialog and the file picker's answer; cleared once used.
     var chosen by remember { mutableStateOf<CharArray?>(null) }
     val saveFull = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
@@ -294,9 +295,9 @@ private fun FullBackupSaveRow(snackbar: SnackbarHostState) {
         scope.launch {
             val done = withContext(Dispatchers.IO) {
                 runCatching {
-                    val out = FullBackup.export(ctx, password)
-                    com.xlollx.songport.data.DocumentWrite.text(ctx, uri, out.text)
-                    out
+                    var written: FullBackup.Exported? = null
+                    com.xlollx.songport.data.DocumentWrite.to(ctx, uri) { written = FullBackup.export(ctx, password, history, it) }
+                    written!!
                 }.also { password.fill('\u0000') }
             }
             done.onSuccess { out ->
@@ -330,6 +331,13 @@ private fun FullBackupSaveRow(snackbar: SnackbarHostState) {
                         else -> null
                     }
                     hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(history, role = Role.Checkbox) { history = it },
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Checkbox(checked = history, onCheckedChange = null)
+                        Text(stringResource(R.string.backup_history))
+                    }
                 }
             },
             confirmButton = {
@@ -356,13 +364,13 @@ private fun PasswordField(value: String, onChange: (String) -> Unit, label: Stri
 }
 
 /**
- * The import of an encrypted full backup ([locked], its text): the password, then what it holds with
+ * The import of an encrypted full backup ([locked]): the password, then what it holds with
  * the two choices (this device replaces the other one; replace the sign-ins already here), both off
  * until ticked, then the import ([ConfigBackup.import], the channels, [EncryptedBackup.restore], the
  * web sessions through the connectors).
  */
 @Composable
-private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLockedDone: () -> Unit, onAfter: (AfterRestore) -> Unit) {
+private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: EncryptedBackup.Locked?, onLockedDone: () -> Unit, onAfter: (AfterRestore) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var password by remember { mutableStateOf("") }
@@ -411,13 +419,12 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLo
                     scope.launch {
                         val r = withContext(Dispatchers.IO) {
                             runCatching {
-                                val opened = EncryptedBackup.unwrap(locked, pw)
-                                val snap = ConfigBackup.read(opened.plain)
+                                val opened = locked.contents(pw)
                                 val web = opened.secrets.web
                                 // Nothing is sent to the connectors before the person confirms: the web services are named as the file has them.
                                 val webHere = if (web?.platform == EncryptedBackup.WEB_BRIDGE) FullBackup.webServices(web) else emptyList()
                                 AppTasks.Encrypted(
-                                    snap, com.xlollx.songport.notify.Notify.inBackup(opened.plain), opened.secrets,
+                                    opened.snapshot, opened.channels, opened.secrets,
                                     EncryptedBackup.conflicts(ctx.env, opened.secrets, EncryptedBackup.WEB_BRIDGE).map { FullBackup.signInName(ctx, it) } + webHere,
                                 )
                             }.also { pw.fill('\u0000') }
@@ -474,7 +481,6 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLo
 }
 
 /** The set-up as a .trackhop file at [uri] (with the notification channels, never their secrets); false when it could not be written. Off the main thread. */
-internal fun saveConfigBackup(ctx: android.content.Context, uri: android.net.Uri): Boolean = runCatching {
-    val text = com.xlollx.songport.notify.Notify.intoBackup(ctx.env, ConfigBackup.export(ctx.env, "Trackhop ${BuildConfig.VERSION_NAME} (Android)", deviceName = android.os.Build.MODEL.orEmpty()))
-    com.xlollx.songport.data.DocumentWrite.text(ctx, uri, text)
+internal fun saveConfigBackup(ctx: android.content.Context, uri: android.net.Uri, history: Boolean = false): Boolean = runCatching {
+    com.xlollx.songport.data.DocumentWrite.to(ctx, uri) { ConfigBackup.write(ctx.env, it, "Trackhop ${BuildConfig.VERSION_NAME} (Android)", history, deviceName = android.os.Build.MODEL.orEmpty(), language = AppLocale.current(ctx)) }
 }.isSuccess

@@ -507,7 +507,7 @@ class UpdaterTest {
         assertFalse(page(base, "/").body().contains(token))
         // The set-up with its sign-ins (the encrypted export) takes the vault, the client secrets and the web sign-ins: not this token.
         val password = "a long enough password"
-        val sealed = FullBackupServer.export(env, "test", history = true, password = password.toCharArray()).first
+        val sealed = FullBackupServer.export(env, "test", history = true, password = password.toCharArray()).first.readText()
         assertFalse(sealed.contains(token))
         val opened = com.xlollx.songport.data.EncryptedBackup.unwrap(sealed, password.toCharArray())
         assertFalse(opened.plain.contains(token))

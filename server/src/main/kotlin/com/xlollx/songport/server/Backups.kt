@@ -63,7 +63,7 @@ object Backups {
         }
         // The set-up of the day: restoring the folder gives the syncs back, not only the playlists.
         val config = File(dir, com.xlollx.songport.data.ConfigBackup.fileName())
-        if (!config.exists()) { com.xlollx.songport.data.AtomicFiles.write(config, Notify.intoBackup(env, com.xlollx.songport.data.ConfigBackup.export(env, "Trackhop (scheduled backup)"))); n++ }
+        if (!config.exists()) { com.xlollx.songport.data.AtomicFiles.write(config) { com.xlollx.songport.data.ConfigBackup.write(env, it, "Trackhop (scheduled backup)") }; n++ }
         return n
     }
 

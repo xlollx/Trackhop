@@ -5546,4 +5546,8 @@
     <string name="play_history_deleted">Kopie usunięte</string>
     <string name="play_history_played_since">od: %1$s</string>
     <string name="backup_play_counts">Jeśli przechowujesz liczby odtworzeń ze swojego serwera, plik zawiera też pierwszą kopię z każdego roku i najnowszą.</string>
+    <string name="backup_history">Także historia</string>
+    <string name="backup_history_desc">Poprzednie uruchomienia i zapisane Wrapped.</string>
+    <string name="again_language">Tam, skąd pochodzi plik, Trackhop miał ustawiony język: %1$s.</string>
+    <string name="again_language_use">Użyj: %1$s</string>
 </resources>

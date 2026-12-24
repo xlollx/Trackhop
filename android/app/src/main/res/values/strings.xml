@@ -5228,4 +5228,8 @@
     <string name="play_history_deleted">Copies deleted</string>
     <string name="play_history_played_since">since %1$s</string>
     <string name="backup_play_counts">If you keep your server\'s play counts, the file also has the first copy of each year and the latest one.</string>
+    <string name="backup_history">Also the run history</string>
+    <string name="backup_history_desc">The past runs and the Wrapped you saved.</string>
+    <string name="again_language">Where the file comes from, Trackhop was in %1$s.</string>
+    <string name="again_language_use">Use %1$s</string>
 </resources>

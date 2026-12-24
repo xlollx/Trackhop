@@ -375,11 +375,15 @@ data class WantedImport(
 
 /**
  * One entry of the "Missing on my server" list as this device remembers it: when it first showed up,
- * and whether the user ticked it (got it: hidden). Like [LastWrites] it stays on the device: a
- * configuration file leaves it out.
+ * and whether the user ticked it (got it: hidden). A backup carries the ticked ones ([ConfigBackup.Snapshot.got]).
  */
 @Serializable
-data class WantedMark(val firstSeen: Long, val got: Boolean = false)
+data class WantedMark(
+    val firstSeen: Long,
+    val got: Boolean = false,
+    /** For one a backup brought: kept until then though no run here has found its song missing yet; 0 for the others. */
+    val until: Long = 0,
+)
 
 /**
  * The common state of a two-way pair: the tracks both playlists held after the last complete run

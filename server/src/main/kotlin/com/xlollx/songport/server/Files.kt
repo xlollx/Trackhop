@@ -158,9 +158,19 @@ internal fun Web.download(r: Web.Req, name: String) {
 }
 
 internal fun Web.attachment(r: Web.Req, fileName: String, text: String, mime: String) {
+    named(r, fileName)
+    send(r.ex, 200, text, mime)
+}
+
+/** The same with a text made on disk ([file], deleted once sent). */
+internal fun Web.attachment(r: Web.Req, fileName: String, file: java.io.File, mime: String) {
+    named(r, fileName)
+    sendFile(r.ex, file, "$mime; charset=utf-8")
+}
+
+private fun Web.named(r: Web.Req, fileName: String) {
     val ascii = fileName.replace(Regex("[^A-Za-z0-9._ ()-]"), "_")
     r.ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"$ascii\"; filename*=UTF-8''${q(fileName).replace("+", "%20")}")
-    send(r.ex, 200, text, mime)
 }
 
 /** The ticked files of the list: deleted, or downloaded together as a .zip in one format. */

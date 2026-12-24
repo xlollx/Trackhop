@@ -5225,4 +5225,8 @@
     <string name="play_history_deleted">Copias eliminadas</string>
     <string name="play_history_played_since">desde el %1$s</string>
     <string name="backup_play_counts">Si guardas las reproducciones de tu servidor, el archivo también lleva la primera copia de cada año y la última.</string>
+    <string name="backup_history">También el historial</string>
+    <string name="backup_history_desc">Las ejecuciones pasadas y los Wrapped que guardaste.</string>
+    <string name="again_language">En el dispositivo del que viene el archivo, Trackhop estaba en %1$s.</string>
+    <string name="again_language_use">Usar %1$s</string>
 </resources>

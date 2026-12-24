@@ -5058,4 +5058,8 @@
     <string name="play_history_deleted">副本已删除</string>
     <string name="play_history_played_since">自 %1$s 起</string>
     <string name="backup_play_counts">如果你保存了服务器的播放次数，文件中还会包含每年的第一份副本和最新的一份。</string>
+    <string name="backup_history">同时包含运行历史</string>
+    <string name="backup_history_desc">过去的运行和你保存的 Wrapped。</string>
+    <string name="again_language">在保存该文件的设备上，Trackhop 的语言是%1$s。</string>
+    <string name="again_language_use">使用%1$s</string>
 </resources>

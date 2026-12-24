@@ -176,7 +176,7 @@ object Cli {
             "A pattern such as {artist}/{album}/{track} {title}, or a regular expression after re: (see the guide: Playlist files).",
             listOf("layout", "set", "clear", "try")),
         Cmd("backup", "Files and backups", listOf("backup [--wait]"), "back up every playlist now"),
-        Cmd("config", "Files and backups", listOf("config [<file>]", "config import <file> [--dry-run]"), "the whole set-up as one file (to stdout without <file>), or brought back in",
+        Cmd("config", "Files and backups", listOf("config [<file>] [--history]", "config import <file> [--dry-run]"), "the whole set-up as one file (to stdout without <file>), or brought back in",
             "import replaces the syncs with the same id and adds the others; --dry-run only says what the file holds. Sign-ins are not in the file.", listOf("import")),
         Cmd("reset", "Files and backups", listOf("reset [--backup <file>] --yes"), "delete everything Trackhop keeps on this computer and start from scratch",
             "Deletes the syncs, their history, the settings, every sign-in, saved matches, files and the log in Trackhop's data folder, then Trackhop stops: start it again for an empty one. Nothing else is touched (the playlists on the services, your backup folder, the program). Without --yes it only says this. --backup <file> saves the set-up first (the sign-ins are not in it). From this computer only, on a Trackhop for one person.", emptyList()),
@@ -264,7 +264,7 @@ object Cli {
             if (c.more.isNotEmpty()) append('\n').append(c.more).append('\n')
             // 1.18 (Features.v2): the encrypted set-up, with the sign-ins.
             if (name == "config" && Features.v2) append(
-                "\ntrackhop config --encrypted [<file>]\ntrackhop config import <file> [--dry-run] [--replaces-device] [--replace-sign-ins]\n" +
+                "\ntrackhop config --encrypted [<file>] [--history] [--api-token]\ntrackhop config import <file> [--dry-run] [--replaces-device] [--replace-sign-ins]\n" +
                     "--encrypted saves the set-up with its sign-ins (tokens, client secrets, pasted web cookies), locked with a password of at least\n" +
                     "10 characters (asked twice, or TRACKHOP_BACKUP_PASSWORD). Lost, nobody can open the file. An encrypted file asks its password on import;\n" +
                     "--replaces-device keeps its scheduled syncs on (then turn the other device off), --replace-sign-ins replaces the sign-ins already here.\n",

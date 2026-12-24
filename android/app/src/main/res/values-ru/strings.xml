@@ -5544,4 +5544,8 @@
     <string name="play_history_deleted">Копии удалены</string>
     <string name="play_history_played_since">с %1$s</string>
     <string name="backup_play_counts">Если ты хранишь счётчики прослушиваний своего сервера, в файле есть и первая копия каждого года, и последняя.</string>
+    <string name="backup_history">И историю запусков</string>
+    <string name="backup_history_desc">Прошлые запуски и сохранённые Wrapped.</string>
+    <string name="again_language">Там, откуда файл, язык Trackhop был: %1$s.</string>
+    <string name="again_language_use">Выбрать: %1$s</string>
 </resources>

@@ -5214,4 +5214,8 @@
     <string name="play_history_deleted">Kopyalar silindi</string>
     <string name="play_history_played_since">başlangıç: %1$s</string>
     <string name="backup_play_counts">Sunucunun çalma sayılarını saklıyorsan, dosyada her yılın ilk kopyası ve en son kopya da bulunur.</string>
+    <string name="backup_history">Çalışma geçmişi de</string>
+    <string name="backup_history_desc">Geçmiş çalıştırmalar ve kaydettiğin Wrapped.</string>
+    <string name="again_language">Dosyanın geldiği cihazda Trackhop dili şuydu: %1$s.</string>
+    <string name="again_language_use">%1$s kullan</string>
 </resources>
