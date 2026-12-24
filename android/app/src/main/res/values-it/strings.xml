@@ -5211,4 +5211,19 @@
     <string name="onboarding_other_phone">Vieni da un altro telefono? Porta la tua configurazione</string>
     <string name="error_list_not_whole">%1$s non ha dato l’elenco completo della playlist. È rimasta com’è, così non si perde nessun brano.</string>
     <string name="note_multi_hidden">Non tolti: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero essere brani che nasconde, non brani che hai tolto tu. Restano nelle altre playlist. Se li hai tolti tu, apri l\'anteprima e conferma.</string>
+    <string name="note_multi_hidden_gone">Non tolti: %1$d. %2$s nascondeva già questi brani, e ora non sono più in quella playlist. Restano nelle altre playlist. Per toglierli anche da lì, apri l\'anteprima e conferma.</string>
+    <string name="note_multi_uncounted">Non tolti per ora: %1$d. %2$s non ha detto quanti brani ha la playlist, quindi questi potrebbero mancare solo dalla sua risposta. Se mancano ancora in una sync successiva, vengono tolti; per toglierli ora, apri l\'anteprima e conferma.</string>
+    <string name="nway_confirm_counts_more">%1$s conta %2$d brani e ne elenca %3$d, quindi Trackhop non può vedere se questa playlist ha brani solo suoi. Conferma se può diventare una copia esatta delle altre.</string>
+    <string name="whats_new_25_timed_title">Le sync a un orario partono da sole</string>
+    <string name="whats_new_25_timed_body">Una nuova sync impostata a un orario non aspetta più che la avvii una volta a mano. Le sync mai partite iniziano al loro prossimo orario dopo l\'aggiornamento.</string>
+    <string name="whats_new_25_resume_title">Le copie lunghe su YouTube continuano da sole</string>
+    <string name="whats_new_25_resume_body">Quando il limite giornaliero di YouTube ferma una copia, Trackhop continua dopo il rinnovo del limite, ogni giorno, finché non è finita. La scheda della sync dice quando, e ha un pulsante per non farlo.</string>
+    <string name="whats_new_25_faster_title">Sync multiple in meno tempo</string>
+    <string name="whats_new_25_faster_body">Fino a tre servizi si aggiornano insieme, così uno lento non fa più aspettare gli altri. Interrompi, sulla scheda, ora ferma tutta la sync multipla, e Interrompi tutte ferma anche le sync in attesa.</string>
+    <string name="whats_new_25_shared_title">Brani nuovi prima nelle playlist condivise</string>
+    <string name="whats_new_25_shared_body">Se il tuo gruppo usa un canale o un server Trackhop, i brani mandati dagli altri si cercano ogni ora, non più ogni sei.</string>
+    <string name="whats_new_25_server_title">Di più per il tuo server</string>
+    <string name="whats_new_25_server_body">Quando la ricerca del tuo server salta un brano che c\'è, Trackhop guarda tra i brani di quell\'artista. Una ricerca a mano li mette per primi e mostra più risultati. Su Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy e altri. Puoi scrivere l\'indirizzo del server senza http://, e se l\'https non risponde Trackhop dice che cosa scrivere.</string>
+    <string name="whats_new_25_backup_title">Un backup ripristinato tiene le tue liste</string>
+    <string name="whats_new_25_backup_body">Su un Trackhop già in uso, la blacklist e gli artisti e i locali che segui si uniscono a quelli del file, non si sostituiscono. Il backup cifrato porta anche le chiavi dei canali di notifica, da e verso Desktop e Docker. Dopo il ripristino, Trackhop dice che cosa non torna da solo, come i backup automatici e la loro cartella, con pulsanti per risceglierli.</string>
 </resources>

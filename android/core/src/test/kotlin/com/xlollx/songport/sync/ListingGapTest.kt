@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -34,11 +35,16 @@ class ListingGapTest {
         val followed = HashSet<String>()
         /** Its count is this many ahead of its playlists. */
         var countOff = 0
+        /** It lists its playlists without saying how many songs they have. */
+        var countless = false
+        /** Rows that it gave and that could not be read. */
+        var unread = 0
+        override fun leftOut(playlistId: String) = unread
         /** It says which entries it hides. */
         var tellsHidden = false
         override fun stillCounted(playlistId: String) = if (tellsHidden) lists.getValue(playlistId).map { it.id }.filter { it in hidden } else emptyList()
         override val requiresAuth get() = true
-        override suspend fun playlists(ctx: Env): List<Playlist> = super.playlists(ctx).filter { it.id !in unlisted }.map { it.copy(ownedByMe = it.id !in followed, trackCount = it.trackCount + countOff) }
+        override suspend fun playlists(ctx: Env): List<Playlist> = super.playlists(ctx).filter { it.id !in unlisted }.map { it.copy(ownedByMe = it.id !in followed, trackCount = if (countless) -1 else it.trackCount + countOff) }
         override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = Playlist(playlistId, playlistId, lists.getValue(playlistId).size, ownedByMe = false)
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = super.tracks(ctx, playlistId).filter { it.id !in hidden }
     }
@@ -515,12 +521,14 @@ class ListingGapTest {
     }
 
     private fun copyFromA(vararg to: Pair<Counting, NwayEdit.Mode>) = NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), to.map { (s, m) -> item(s, m) }))
-    private fun said(r: List<SyncReport>) = r.flatMap { it.notes }.count { it.startsWith("note_multi_hidden") }
+    private fun saidGone(r: List<SyncReport>) = r.flatMap { it.notes }.count { it.startsWith("note_multi_hidden_gone") }
+    private fun upA() = env.store.job(Nway.members(env, group()).first { it.playlist.provider == a.id }.up!!.id)!!
+    private fun said(r: List<SyncReport>) = r.flatMap { it.notes }.count { it.startsWith("note_multi_hidden(") }
 
     /** A fresh start, with [before] songs that A counts and never lists, settled. */
     private fun settled(before: Int, vararg to: Pair<Counting, NwayEdit.Mode>) {
         env = ContractEnv(); engine = SyncEngine(env, clock = { now })
-        fill(40); for (s in listOf(a, b, x)) { s.hidden.clear(); s.countOff = 0; s.tellsHidden = false }
+        fill(40); for (s in listOf(a, b, x)) { s.hidden.clear(); s.countOff = 0; s.countless = false; s.unread = 0; s.tellsHidden = false }
         for (n in 1..before) { a.hidden += "a$n"; for (s in listOf(b, x)) remove(s, n) }
         copyFromA(*to)
         multi(); days(2)
@@ -586,16 +594,134 @@ class ListingGapTest {
             for (s in listOf(b, x)) assertEquals("$before before, ${s.id}", (before + 1..40).toList() - 12, songs(s))
             val up = Nway.members(env, group()).first { it.playlist.provider == a.id }.up!!
             assertEquals("the preview does not offer it", 0, runBlocking { engine.plan(up, createTarget = false, interactive = true) }.toRemove.size)
-            // Its owner makes the video public again, or the user takes the dead entry out of the playlist.
+            // Its owner makes the video public again.
             a.hidden -= "a11"
             days(2)
             assertEquals(39, a.lists["mix"]!!.size); assertTrue(11 in songs(b))
+            // The user takes the dead entry out of the playlist, to tidy it: the song still plays elsewhere, and stays there. Said once, and the preview lets it go.
             a.hidden += "a11"
             days(2)
             remove(a, 11)
-            days(2)
-            for (s in listOf(b, x)) assertFalse(11 in songs(s))
+            val left = days()
+            assertTrue("${left.flatMap { it.notes }}", left.any { "note_multi_hidden_gone(1,lga)" in it.notes })
+            assertEquals(1, saidGone(left)); assertEquals("no removal is on hold", 0, left.sumOf { it.heldBack })
+            assertEquals(0, days(3).let { r -> saidGone(r) + said(r) + r.sumOf { it.heldBack + it.removed } })
+            for (s in listOf(b, x)) assertEquals("$before before, ${s.id}", (before + 1..40).toList() - 12, songs(s))
+            assertFalse("not put back either", 11 in songs(a))
+            val seen = runBlocking { engine.plan(upA(), createTarget = false, interactive = true) }
+            assertEquals(1, seen.toRemove.size); assertTrue(seen.removalsNeedConfirmation); assertTrue("${seen.notes}", "note_multi_hidden_gone(1,lga)" in seen.notes)
+            env.store.confirmRemovals(upA().id, seen.toRemove.map { it.id })
+            multi()
+            for (s in listOf(b, x)) assertEquals((before + 1..40).toList() - setOf(11, 12), songs(s))
         }
+    }
+
+    /** The dead entry leaves the playlist, by the user's hand or the service's, on a day with a new song or without one: the song stays elsewhere for good, until it is back in the playlist and is taken out of there. */
+    @Test fun aDeadEntryTakenOutOfThePlaylist() {
+        for (names in listOf(true, false)) for (before in listOf(0, 3)) for (fresh in listOf(true, false)) for (back in listOf("a11", "a11live")) {
+            val case = "names $names, $before before, new song $fresh, back as $back"
+            settled(before, b to NwayEdit.Mode.EXACT, x to NwayEdit.Mode.TWO_WAY)
+            a.tellsHidden = names
+            days()
+            a.hidden += "a11"
+            days(4)
+            remove(a, 11); if (fresh) a.lists["mix"]!! += song(a, 101)
+            days(4)
+            // Rows that cannot be read, in one run: what is known of the others is not lost with them.
+            a.unread = 1; days(); a.unread = 0
+            days(2)
+            remove(a, 20)
+            days(2)
+            val all = (before + 1..40).toList() - 20 + if (fresh) listOf(101) else emptyList()
+            for (s in listOf(b, x)) assertEquals("$case, ${s.id}", all, songs(s))
+            a.hidden -= "a11"; a.lists["mix"]!! += song(a, 11).copy(id = back)
+            days(2)
+            for (s in listOf(b, x)) assertEquals("$case, ${s.id}", all, songs(s))
+            remove(a, 11)
+            days(2)
+            for (s in listOf(b, x)) assertEquals("$case, ${s.id}", all - 11, songs(s))
+        }
+    }
+
+    /** The count does not come in a run where a page is lost too: nothing says that those songs are gone, so they wait for the count, or for a second run hours later. */
+    @Test fun aRunWithoutACount() {
+        val page = (21..28).map { "a$it" }.toSet()
+        for (before in listOf(0, 3)) {
+            settled(before, b to NwayEdit.Mode.TWO_WAY, x to NwayEdit.Mode.KEEP)
+            val all = (before + 1..40).toList()
+            fun runWithout() { later(); a.countless = true; a.hidden += page; remove(a, 12); multi().let { r -> assertTrue("${r.flatMap { it.notes }}", r.any { "note_multi_uncounted(9,lga)" in it.notes }); assertEquals(9, r.sumOf { it.heldBack }) } }
+            runWithout()
+            for (s in listOf(b, x)) assertEquals("$before before, ${s.id}", all, songs(s))
+            // The count never comes, the page does: what is still missing hours later was taken out.
+            a.hidden -= page
+            later(minutes = 60); multi()
+            assertEquals(all, songs(b))
+            later(minutes = 5 * 60); multi()
+            for (s in listOf(b, x)) assertEquals("$before before, ${s.id}", all - 12, songs(s))
+            // The count comes, the page does not: its songs are counted, and stay.
+            settled(before, b to NwayEdit.Mode.TWO_WAY, x to NwayEdit.Mode.KEEP)
+            runWithout()
+            a.countless = false
+            days(3)
+            assertTrue(songs(b).containsAll((21..28).toList()))
+            // The count and the page come: at once.
+            settled(before, b to NwayEdit.Mode.TWO_WAY, x to NwayEdit.Mode.KEEP)
+            runWithout()
+            a.countless = false; a.hidden -= page
+            days()
+            for (s in listOf(b, x)) assertEquals("$before before, ${s.id}", all - 12, songs(s))
+        }
+        // A service that never says how many, and a state of before: as ever.
+        for (never in listOf(true, false)) {
+            settled(0, b to NwayEdit.Mode.TWO_WAY)
+            if (never) { env = ContractEnv(); engine = SyncEngine(env, clock = { now }); a.countless = true; copyFromA(b to NwayEdit.Mode.TWO_WAY); multi(); days(2) }
+            else env.store.update { d -> d.copy(pairStates = d.pairStates.mapValues { (_, p) -> p.copy(hidden = kotlinx.serialization.json.Json.decodeFromString("""{"gap":0,"songs":{},"less":0,"lessAt":0}""")) }) }
+            a.countless = true
+            remove(a, 12)
+            days()
+            assertEquals("never $never", (1..40).toList() - 12, songs(b))
+        }
+    }
+
+    /** The first run of all loses a page and the next one another: the gap is the same, and each song has been missing once. */
+    @Test fun aFirstRunThatLosesAPageAndTheNextAnother() {
+        env = ContractEnv(); engine = SyncEngine(env, clock = { now })
+        fill(40); a.hidden += (21..28).map { "a$it" }
+        copyFromA(b to NwayEdit.Mode.EXACT, x to NwayEdit.Mode.KEEP)
+        multi()
+        a.hidden.clear(); a.hidden += (1..8).map { "a$it" }
+        days()
+        for (s in listOf(b, x)) assertEquals((1..40).toList(), songs(s))
+        a.hidden.clear()
+        days(2)
+        remove(a, 5)
+        days(2)
+        for (s in listOf(b, x)) assertEquals((1..40).toList() - 5, songs(s))
+    }
+
+    /** It counts 40 songs and lists 30, always: that the other ten go from an exact copy that holds them is for the user to say, once for each copy. */
+    @Test fun anExactCopyOfAPlaylistThatListsFarLessThanItCounts() {
+        env = ContractEnv(); engine = SyncEngine(env, clock = { now })
+        fill(40); a.hidden += (1..10).map { "a$it" }
+        copyFromA(b to NwayEdit.Mode.EXACT, x to NwayEdit.Mode.EXACT)
+        multi()
+        val r = days(3)
+        for (s in listOf(b, x)) assertEquals((1..40).toList(), songs(s))
+        assertTrue("${r.flatMap { it.notes }}", r.last { it.heldBack > 0 }.notes.any { it.startsWith("note_multi_exact_unconfirmed(10,") })
+        // What the user takes out of the main one goes, as ever.
+        remove(a, 12)
+        days()
+        for (s in listOf(b, x)) assertEquals((1..40).toList() - 12, songs(s))
+        val copy = Nway.members(env, group()).first { it.playlist.provider == b.id }.down
+        val seen = runBlocking { engine.plan(copy, createTarget = false, interactive = true) }
+        assertEquals(10, seen.toRemove.size); assertTrue(seen.removalsNeedConfirmation)
+        env.store.confirmRemovals(copy.id, seen.toRemove.map { it.id })
+        multi()
+        assertEquals((11..40).toList() - 12, songs(b)); assertEquals((1..40).toList() - 12, songs(x))
+        // From now on that copy is one like any other.
+        b.lists["mix"]!! += song(b, 500); x.lists["mix"]!! += song(x, 500)
+        days()
+        assertFalse(500 in songs(b)); assertTrue(500 in songs(x))
     }
 
     /** It names them and does not count them: the end of the list that did not arrive is not one of them. */
@@ -633,6 +759,88 @@ class ListingGapTest {
         }
     }
 
+    /** What the multi sync's page and card lead to the preview for: songs in doubt, for as long as they are, whatever the last run said or did not read; none that is settled, or that a yes let go. */
+    @Test fun songsInDoubtAreKeptInSightUntilTheyAreSettled() = runBlocking<Unit> {
+        fun member(s: Counting) = Nway.members(env, group()).first { it.playlist.provider == s.id }
+        fun inDoubt(s: Counting = a) = Nway.inDoubt(env.store.data, member(s), now)
+        fun why() = Nway.waitsWhy(env.store.data, member(a), now)
+        for (before in listOf(0, 3)) for (mixed in listOf(true, false)) {
+            settled(before, b to NwayEdit.Mode.TWO_WAY, x to NwayEdit.Mode.KEEP)
+            assertEquals("settled ones never", 0, inDoubt()); assertEquals(emptyList<String>(), why())
+            a.hidden += "a11"; if (mixed) remove(a, 12)
+            val n = if (mixed) 2 else 1
+            later(); assertEquals(1, said(multi()))
+            assertEquals(n, inDoubt()); assertEquals(0, inDoubt(b)); assertEquals(0, inDoubt(x))
+            val reason = "note_multi_hidden($n,lga,${39 - before - (n - 1)},${41 - n})"
+            assertEquals(listOf(reason), why())
+            // The next runs say nothing new and hold nothing on their count: the way stays, with its reason.
+            repeat(3) {
+                later(minutes = 60); val r = multi()
+                assertEquals(0, said(r)); assertEquals(0, r.sumOf { it.heldBack })
+                assertEquals("run $it", n, inDoubt()); assertEquals(listOf(reason), why())
+            }
+            // Many other syncs ran since, and only the last reports are kept.
+            env.store.update { d -> d.copy(reports = d.reports.filter { r -> d.jobs.any { it.lastReportId == r.id } }) }
+            assertEquals(listOf(reason), why())
+            // A run that read nothing takes nothing back.
+            env.store.addReport(SyncReport("off", upA().id, "up", now, 1, error = "No internet", netError = "OFFLINE"))
+            assertEquals(n, inDoubt()); assertEquals(listOf(reason), why())
+            if (mixed) {
+                // A yes in the preview lets them go, and nothing is left to say.
+                val seen = engine.plan(upA(), createTarget = false, interactive = true)
+                env.store.confirmRemovals(upA().id, seen.toRemove.map { it.id })
+                assertTrue(engine.run(upA()).ok)
+                assertEquals("at once", 0, inDoubt()); assertEquals(emptyList<String>(), why())
+                multi()
+                assertFalse(11 in songs(b)); assertEquals(0, inDoubt()); assertEquals(emptyList<String>(), why())
+            } else {
+                // Lasting: it is how the playlist is from now on.
+                days(2)
+                assertEquals(HiddenSongs.Why.SETTLED, env.store.pairState(upA())!!.hidden.songs.getValue("a11").why)
+                assertEquals(0, inDoubt()); assertEquals(emptyList<String>(), why())
+                // Nor once its entry leaves the playlist.
+                if (before == 0) {
+                    remove(a, 11); days(3)
+                    assertEquals(HiddenSongs.Why.GONE, env.store.pairState(upA())!!.hidden.songs.getValue("a11").why)
+                    assertEquals(0, inDoubt()); assertEquals(emptyList<String>(), why())
+                }
+            }
+        }
+        // Missing in a run without a count: until the time after which the next run takes them for removed.
+        settled(0, b to NwayEdit.Mode.TWO_WAY)
+        later(); a.countless = true; remove(a, 12); multi()
+        assertEquals(1, inDoubt()); assertEquals(listOf("note_multi_uncounted(1,lga)"), why())
+        now += ListingGap.SETTLES_MS
+        assertEquals(0, inDoubt())
+    }
+
+    /** An exact copy nobody has said yes to, on a playlist that counts more than it lists and lists no song of its own: no run confirms it, and the preview has nothing to list. Its count tells why, and the yes ends it. */
+    @Test fun anExactCopyThatCountsMoreThanItListsWaitsForAYes() = runBlocking<Unit> {
+        fun down() = Nway.members(env, group()).first { it.playlist.provider == b.id }.down
+        suspend fun preview() = engine.plan(down(), createTarget = false, interactive = true)
+        fill(20); b.lists["mix"]!! += b.catalogue[30]; b.hidden += "b31"
+        NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), listOf(item(b, NwayEdit.Mode.EXACT).copy(asked = false))))
+        multi(); days(6).let { assertEquals(0, it.sumOf { r -> r.heldBack }) }
+        assertTrue("no run confirms it", down().unconfirmedExact)
+        val seen = preview()
+        assertTrue(seen.toRemove.isEmpty()); assertFalse(seen.removalsNeedConfirmation)
+        assertEquals(21, Nway.countsMore(env, down(), seen.targetCount)); assertEquals(20, seen.targetCount)
+        env.store.update { Nway.agreed(it, down().id) }
+        days(2); assertFalse(down().unconfirmedExact)
+        // Every song listed: the next run does it by itself.
+        b.hidden.clear(); remove(b, 31)
+        env.store.upsertJob(down().copy(unconfirmedExact = true))
+        assertNull(Nway.countsMore(env, down(), preview().targetCount))
+        days(); assertFalse(down().unconfirmedExact)
+    }
+
+    /** Only a mark that a run has said: the one the way there made is the next run's to say. */
+    @Test fun aMarkThatNoRunHasSaidIsNotInSight() {
+        fun of(why: HiddenSongs.Why, told: Boolean = true) = HiddenSongs(songs = mapOf("s" to HiddenSongs.Mark(now, why, told))).waiting(now).size
+        assertEquals(mapOf("NAMED" to 0, "OPEN" to 1, "SETTLED" to 0, "GONE" to 0, "UNCOUNTED" to 1), HiddenSongs.Why.entries.associate { it.name to of(it) })
+        for (w in HiddenSongs.Why.entries) assertEquals("$w", 0, of(w, told = false))
+    }
+
     /** One hidden song is back while another one is hidden: the count and the gap are as they were, and nobody took the second one out. */
     @Test fun aHiddenSongThatComesBackWhileAnotherOneHides() {
         for (before in listOf(0, 3)) for (settle in listOf(1, 4)) {
@@ -651,6 +859,18 @@ class ListingGapTest {
             multi()
             for (s in listOf(b, x)) assertEquals("$before before, after $settle days", (before + 1..40).toList() - 14, songs(s))
         }
+    }
+
+    /** An entry that nobody can see leaves the count, and the day after a hidden song is back while another one is hidden: nobody took that one out. */
+    @Test fun aHiddenSongThatComesBackTheDayAfterAnEntryLeft() {
+        settled(3, b to NwayEdit.Mode.TWO_WAY)
+        a.hidden += "a11"
+        days(4)
+        a.lists["mix"]!!.removeAll { it.id == "a1" }
+        days()
+        a.hidden -= "a11"; a.hidden += "a13"
+        days(4)
+        assertEquals((4..40).toList(), songs(b))
     }
 
     /** A page that does not arrive, today and tomorrow: of the user's own playlist its songs are counted all the same, and stay. Of one opened by its link, whose count is no word to go by, they are taken for removed: a stated limit. */
@@ -707,35 +927,48 @@ class ListingGapTest {
         assertEquals((1..40).toList() - 4, songs(b))
     }
 
-    /** Weeks of songs taken out, added, hidden and shown again, and of pages that do not arrive, drawn by lot: a song that is still in the playlist is on the others. Where the service names what it hides, one taken out is gone everywhere by the third run too. */
+    /** Weeks of songs taken out, added, hidden and shown again, of dead entries tidied away, of pages and counts that do not arrive, drawn by lot: a song that is still in the playlist, or that was known to be hidden when its entry left, is on the others. Where the service names what it hides, one taken out is gone everywhere by the third run too. */
     @Test fun weeksOfEverythingAtOnce() {
-        for (named in listOf(true, false)) for (seed in 1..12) {
+        for (named in listOf(true, false)) for (seed in 1..16) {
             val lot = java.util.Random(seed.toLong())
             val before = lot.nextInt(3)
             settled(before, b to (if (seed % 2 == 0) NwayEdit.Mode.EXACT else NwayEdit.Mode.TWO_WAY), x to NwayEdit.Mode.KEEP)
             a.tellsHidden = named
             days(2)
-            val out = HashMap<Int, Int>(); val hides = ArrayList<Int>(); val seen = ArrayList<String>()
+            val out = HashMap<Int, Int>(); val hides = ArrayList<Int>(); val seen = ArrayList<String>(); val stay = HashSet<Int>()
             var page = emptySet<String>(); var back = 0; var next = 101
+            // Since the last run that got a count. A dead entry tidied away between the same two counts as another song hides looks like a removal of that one: a stated limit.
+            var tidied = false; var hid = false; val uncounted = HashSet<Int>()
+            fun marks() = env.store.data.pairStates.values.map { it.hidden.songs }.firstOrNull { it.isNotEmpty() }.orEmpty()
+            fun out(n: Int, day: Int) {
+                val known = marks()["a$n"]?.why.let { it == HiddenSongs.Why.NAMED || it == HiddenSongs.Why.SETTLED }
+                if (known && !named && (hid || marks().values.any { it.why == HiddenSongs.Why.OPEN })) return
+                if (known) { stay += n; tidied = true; seen += "$day:tidied:$n" } else { out[n] = day; seen += "$day:out:$n" }
+                remove(a, n); a.hidden -= "a$n"; hides -= n
+            }
             for (day in 1..20) {
                 if (day == back) { a.hidden -= page; page = emptySet() }
+                a.countless = !a.countless && lot.nextInt(5) == 0
+                if (a.countless) { uncounted += day; seen += "$day:no count" }
+                val since = next
                 repeat(lot.nextInt(3)) {
                     val listed = songs(a).filter { "a$it" !in a.hidden }
                     val n = listed[lot.nextInt(listed.size)]
-                    val what = lot.nextInt(6)
-                    when (what) {
-                        0, 1 -> { remove(a, n); out[n] = day }
-                        2 -> { a.hidden += "a$n"; hides += n }
-                        3 -> hides.removeFirstOrNull()?.let { a.hidden -= "a$it" }
-                        4 -> a.lists["mix"]!! += song(a, next++)
-                        5 -> if (!named && page.isEmpty()) { page = listed.drop(5).take(8).map { "a$it" }.toSet(); a.hidden += page; back = day + 1 + lot.nextInt(3) }
+                    when (lot.nextInt(7)) {
+                        0, 1 -> out(n, day)
+                        2 -> if (n < since && (named || !tidied)) { a.hidden += "a$n"; hides += n; hid = true; seen += "$day:hidden:$n" }
+                        3 -> hides.removeFirstOrNull()?.let { a.hidden -= "a$it"; seen += "$day:shown:$it" }
+                        4 -> { a.lists["mix"]!! += song(a, next++); seen += "$day:new" }
+                        5 -> if (!named && !tidied && page.isEmpty()) { page = listed.drop(5).take(8).map { "a$it" }.toSet(); a.hidden += page; back = day + 1 + lot.nextInt(3); hid = true; seen += "$day:lost:$page" }
+                        6 -> hides.firstOrNull()?.let { out(it, day) }
                     }
-                    seen += "$day:$what:$n"
                 }
                 days()
+                if (!a.countless) { tidied = false; hid = false }
                 for (s in listOf(b, x)) {
                     assertEquals("named $named, lot $seed, day $day, ${s.id}: $seen", emptyList<Int>(), songs(a) - songs(s).toSet() - (1..before).toSet())
-                    if (named) assertEquals("lot $seed, day $day, ${s.id}: $seen", emptyList<Int>(), out.filter { day > it.value + 1 }.keys.filter { it in songs(s) })
+                    assertEquals("named $named, lot $seed, day $day, ${s.id}, tidied: $seen", emptySet<Int>(), stay - songs(s).toSet())
+                    if (named) assertEquals("lot $seed, day $day, ${s.id}: $seen", emptyList<Int>(), out.filter { (_, on) -> day > on + if (uncounted.any { it >= on }) 3 else 1 }.keys.filter { it in songs(s) })
                 }
             }
         }

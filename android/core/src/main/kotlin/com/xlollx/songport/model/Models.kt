@@ -486,7 +486,7 @@ data class SyncReport(
     val suggestions: Map<String, Track> = emptyMap(),
     /** Removals the safety cap held back: they wait for a confirmation in the preview. */
     val heldBack: Int = 0,
-    /** With [heldBack]: why those of a multi sync wait, and what to do (also among [notes]); empty where only their number held them back. */
+    /** Why songs of a multi sync wait, and what to do: said among [notes] by the run that found it, and here by every run while it is so. Empty where only their number held them back. */
     val heldWhy: List<String> = emptyList(),
     /** The search stopped early (limits of the service): the next run continues it. */
     val searchInterrupted: Boolean = false,
@@ -645,6 +645,8 @@ data class TwoWayPlan(
     val seenTarget: Set<String> = emptySet(),
     /** How many songs more the source counts than it lists, where all it lists is known; -1 where it is not ([com.xlollx.songport.sync.ListingGap.gave]). */
     val givesBut: Int = -1,
+    /** That is more than a service is usually off by ([com.xlollx.songport.sync.answeredShort]). */
+    val givesShort: Boolean = false,
     /** For the state ([com.xlollx.songport.data.PairState.hidden]). */
     val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
 )

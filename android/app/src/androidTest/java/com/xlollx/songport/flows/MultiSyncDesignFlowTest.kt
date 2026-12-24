@@ -17,6 +17,9 @@ import org.junit.runner.RunWith
 /** The multi sync's page keeps the 16dp side margins of the other detail pages. */
 @RunWith(AndroidJUnit4::class)
 class MultiSyncDesignFlowTest : FlowTest() {
+    /** Saved on a worker's thread, and changed by the tests with the page open. */
+    override val drawnAsInTheApp = true
+
     @Test
     fun theGroupPageKeepsItsSideMargins() {
         Nway.create(app.env, "Trip mix", listOf(

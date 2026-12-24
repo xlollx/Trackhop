@@ -24,8 +24,9 @@ run. Turn on **Removals too** and a song you remove on one side is removed on th
 
 - It starts after the next run, which notes the songs both sides have. Only songs that were on
   both sides and then disappeared from one count as removed.
-- A song the service hides or no longer plays is not treated as removed. When a multi sync can't tell such
-  a song from one you removed, both stay: the run says so, and the preview removes them if you confirm.
+- A song the service hides or no longer plays is not treated as removed. In a multi sync it stays on the
+  other playlists even if you then clear it from that one. When a multi sync can't tell such a song from one
+  you removed, both stay. The run says so, and the preview removes them if you confirm.
 - When a run would remove a lot at once, the removals are held back, as with mirror removals: the
   card says so, and you confirm them in the preview with **Remove these tracks**. Scheduled runs keep
   holding them back.

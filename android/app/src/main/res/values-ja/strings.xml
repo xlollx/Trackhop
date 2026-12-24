@@ -5050,4 +5050,19 @@
     <string name="onboarding_other_phone">別のスマートフォンから移行しますか？設定を引き継ぐ</string>
     <string name="error_list_not_whole">%1$sからプレイリスト全体の一覧が届きませんでした。曲が失われないよう、そのままにしてあります。</string>
     <string name="note_multi_hidden">削除しなかった曲：%1$d 曲。%2$s は数えている %4$d 曲のうち %3$d 曲しか返していないため、あなたが削除した曲ではなく、サービスが表示していない曲かもしれません。ほかのプレイリストには残ります。自分で削除した場合は、プレビューを開いて確認してください。</string>
+    <string name="note_multi_hidden_gone">削除しなかった曲：%1$d 曲。%2$s ですでに非表示になっていた曲で、今はそのプレイリストからなくなっています。ほかのプレイリストには残ります。そちらからも削除するには、プレビューを開いて確認してください。</string>
+    <string name="note_multi_uncounted">今回は削除しなかった曲：%1$d 曲。%2$s がプレイリストの曲数を返さなかったため、応答に含まれていないだけかもしれません。次以降の同期でもなければ削除します。今すぐ削除するには、プレビューを開いて確認してください。</string>
+    <string name="nway_confirm_counts_more">%1$s は %2$d 曲と数えていますが、一覧に出るのは %3$d 曲なので、このプレイリストにしかない曲があるかどうかを Trackhop は確認できません。ほかのプレイリストの完全なコピーにしてよければ、確認してください。</string>
+    <string name="whats_new_25_timed_title">時刻を指定した同期が自動で始まります</string>
+    <string name="whats_new_25_timed_body">時刻を指定した新しい同期は、一度手動で実行しなくても始まるようになりました。まだ一度も実行されていない同期は、アップデート後の次の指定時刻に始まります。</string>
+    <string name="whats_new_25_resume_title">YouTube への長いコピーが自動で続きます</string>
+    <string name="whats_new_25_resume_body">YouTube の 1 日の上限でコピーが止まると、Trackhop は上限が更新されたあと、終わるまで毎日続きを行います。いつ再開するかは同期のカードに表示され、オフにするボタンもあります。</string>
+    <string name="whats_new_25_faster_title">マルチ同期の時間を短縮</string>
+    <string name="whats_new_25_faster_body">最大 3 つのサービスを同時に更新するので、遅いサービスがほかを待たせません。カードの停止は、マルチ同期全体を止めるようになりました。「すべて停止」は待機中の同期も止めます。</string>
+    <string name="whats_new_25_shared_title">共有プレイリストの新しい曲がより早く</string>
+    <string name="whats_new_25_shared_body">グループがチャンネルか Trackhop サーバーを使っている場合、ほかの人が送った曲を 6 時間ごとではなく 1 時間ごとに確認します。</string>
+    <string name="whats_new_25_server_title">自分のサーバーをもっと便利に</string>
+    <string name="whats_new_25_server_body">サーバーの検索が、サーバーにある曲を見落としたとき、Trackhop はそのアーティストの曲の中から探します。手動の検索ではそれらを先に表示し、結果も増えました。Plex、Jellyfin、Emby、Navidrome、Kodi、Lyrion、Mopidy などに対応しています。サーバーのアドレスは http:// なしで入力でき、https で応答がないときは、何を入力すればよいかを表示します。</string>
+    <string name="whats_new_25_backup_title">バックアップを復元してもリストはそのまま</string>
+    <string name="whats_new_25_backup_body">すでに使っている Trackhop では、ブロックリストとフォロー中のアーティストや会場は置き換えられず、ファイルの内容と統合されます。暗号化バックアップは、通知チャンネルのキーも Desktop や Docker との間で引き継ぎます。復元後は、自動バックアップとそのフォルダーのように自動では戻らないものも表示され、ボタンから選び直せます。</string>
 </resources>
