@@ -45,8 +45,8 @@ F-Droid's can be several versions behind.
 4. **Give each sync a schedule**: every hour, every 6 hours, daily, weekly or on the days you choose. Android picks
    the exact moment, so a run can start a few minutes late.
 5. **Turn on the news for your iPhone**: *Settings › Notifications › Notification channels › Add a channel*. Choose **Telegram**, or
-   **ntfy** with the ntfy app on the iPhone, tick *A sync failed*, *Tracks to review* and *Removals waiting for your confirmation*, and tap
-   **Send test** ([all the steps](notification-channels)).
+   **ntfy** with the ntfy app on the iPhone, tick *A sync failed*, *Tracks to review* and *Removals waiting for your confirmation*, tap
+   **Send test** and, when the message has arrived, **Save** ([all the steps](notification-channels)).
 6. **Let it update itself** (GitHub build, Android 12 or newer): install the first update by hand, then turn on *Settings ›
    About › Install updates by itself*. It installs a new version three days after it comes out, on Wi-Fi
    while the phone charges, with Trackhop closed and never during a sync.
@@ -84,7 +84,7 @@ If you don't feel easy leaving an old phone plugged in, use a [Raspberry Pi or a
 
 | From the iPhone | |
 |---|---|
-| Change your playlists in Spotify, Apple Music and the others | yes: the next run brings the changes across |
+| Change your playlists in Spotify, Apple Music and the others | yes: the next run copies the songs you added. For the songs you removed, turn on *Mirror removals* in the sync; for changes made on the other service too, *Two-way*, where the services allow it |
 | Know that a sync added songs, or failed | yes, through Telegram, ntfy or [another channel](notification-channels) |
 | Start a sync, change its schedule, make a new one | no: on the Android phone |
 | Choose the right song when one was not found, confirm many removals | no: the message says so, then you do it on the Android phone |

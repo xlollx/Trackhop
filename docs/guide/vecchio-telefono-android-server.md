@@ -45,8 +45,8 @@ aggiornamenti. Quella di F-Droid può restare indietro di più versioni.
 4. **Dai un orario a ogni sync**: ogni ora, ogni 6 ore, ogni giorno, ogni settimana o nei giorni che scegli. Il momento
    esatto lo decide Android, quindi può partire qualche minuto dopo.
 5. **Accendi gli avvisi per l'iPhone**: *Opzioni › Notifiche › Canali di notifica*, e aggiungi un canale. Scegli **Telegram**, oppure **ntfy**
-   con l'app ntfy sull'iPhone, spunta *Una sync non è riuscita*, *Brani da controllare* e *Rimozioni in attesa della tua conferma*, e manda
-   il messaggio di prova ([tutti i passi](notification-channels), in inglese).
+   con l'app ntfy sull'iPhone, spunta *Una sync non è riuscita*, *Brani da controllare* e *Rimozioni in attesa della tua conferma*, manda
+   il messaggio di prova e, quando è arrivato, tocca **Salva** ([tutti i passi](notification-channels), in inglese).
 6. **Lascia che si aggiorni da solo** (versione GitHub, Android 12 o successivo): installa a mano il primo aggiornamento, poi accendi
    *Opzioni › Informazioni › Installa gli aggiornamenti da solo*. Mette una nuova versione tre giorni dopo l'uscita, con il
    Wi-Fi e il telefono in carica, con Trackhop chiuso e mai durante una sync.
@@ -84,7 +84,7 @@ Se non ti senti tranquillo con un vecchio telefono sempre attaccato alla corrent
 
 | Dall'iPhone | |
 |---|---|
-| Cambiare le playlist in Spotify, Apple Music e negli altri | sì: la prossima esecuzione porta le modifiche altrove |
+| Cambiare le playlist in Spotify, Apple Music e negli altri | sì: la prossima esecuzione copia i brani aggiunti. Per quelli tolti accendi *Rispecchia le rimozioni* nella sync; per le modifiche fatte anche sull'altro servizio, *Bidirezionale*, dove i servizi lo permettono |
 | Sapere che una sync ha aggiunto brani, o non è riuscita | sì, con Telegram, ntfy o [un altro canale](notification-channels) |
 | Avviare una sync, cambiarne l'orario, crearne una | no: sul telefono Android |
 | Scegliere il brano giusto quando uno non si trova, confermare molte rimozioni | no: il messaggio te lo dice, poi lo fai sul telefono Android |
