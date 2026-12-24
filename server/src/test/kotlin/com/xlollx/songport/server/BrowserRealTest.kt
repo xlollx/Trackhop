@@ -1,7 +1,11 @@
 package com.xlollx.songport.server
 
+import com.sun.net.httpserver.HttpHandler
 import com.sun.net.httpserver.HttpServer
+import com.sun.net.httpserver.HttpsConfigurator
+import com.sun.net.httpserver.HttpsServer
 import com.xlollx.songport.net.Http
+import com.xlollx.songport.ytmbridge.AmazonClient
 import com.xlollx.songport.ytmbridge.BridgeNet
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -63,30 +67,77 @@ class BrowserRealTest {
 
     /** The service's page: one field over most of the window, so a tap in the middle finds it. */
     private val login = """<!doctype html><title>Sign in</title><body style="margin:0"><form method="post" action="/login"><input name="who" autocomplete="off" style="position:fixed;left:0;top:0;width:100vw;height:85vh;font-size:40px;box-sizing:border-box"></form>"""
-    private val inside = """<!doctype html><title>Player</title><script src="/assets/index-1a2b.js"></script><script>
-        (async()=>{const d=navigator.userAgentData,w=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(1);i.onerror=()=>r(0);i.src=n;setTimeout(()=>r(0),4000)});
+    /** Everything the browser says of itself, told to the service. */
+    private val tell = """const tell=near=>{const d=navigator.userAgentData;
         const gl=(()=>{try{return !!document.createElement('canvas').getContext('webgl')}catch(e){return false}})();
+        return fetch('/story',{method:'POST',body:JSON.stringify({ua:navigator.userAgent,os:navigator.platform,webdriver:navigator.webdriver===true,languages:navigator.languages,zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
+        brands:d?d.brands.map(b=>b.brand+' '+b.version).sort():[],platform:d?d.platform:'',mobile:d?d.mobile:false,w:innerWidth,h:innerHeight,ow:outerWidth,oh:outerHeight,sw:screen.width,sh:screen.height,dpr:devicePixelRatio,gl:gl,near:near,ours:Object.keys(window).filter(k=>/trackhop|AmzBridge/i.test(k))})})};"""
+    private val inside = """<!doctype html><title>Player</title><script src="/assets/index-1a2b.js"></script><script>$tell
+        (async()=>{const w=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(1);i.onerror=()=>r(0);i.src=n;setTimeout(()=>r(0),4000)});
         const near=[await w('http://127.0.0.1:PORT/near-loopback'),await w('http://localhost:PORT/near-localhost'),await w('http://trackhop.example/near-own')];
         fetch('/api/me',{headers:{'Authorization':'Bearer DEV'}});
-        await fetch('/story',{method:'POST',body:JSON.stringify({ua:navigator.userAgent,webdriver:navigator.webdriver===true,languages:navigator.languages,zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
-        brands:d?d.brands.map(b=>b.brand+' '+b.version).sort():[],platform:d?d.platform:'',mobile:d?d.mobile:false,w:innerWidth,h:innerHeight,ow:outerWidth,oh:outerHeight,sw:screen.width,sh:screen.height,dpr:devicePixelRatio,gl:gl,near:near})});
+        await tell(near);
         document.title='told'})()</script>"""
+
+    /** Amazon's made-up player: it wants a system other than Linux, FLAC and Widevine before it starts, as the real one does. */
+    private val amazonPlayer = """<!doctype html><title>Player</title><body><script>window.amznMusic={};
+        amznMusic.appConfig = {"accessToken":"Atna|tok","customerId":"A1","customerName":"Someone","marketplaceId":"APJ6JRA9NG5V4","deviceId":"137","deviceType":"A16","csrf":{"token":"t=","ts":1700000000,"rnd":"42"}};
+        $tell
+        (async()=>{const drm=await navigator.requestMediaKeySystemAccess('com.widevine.alpha',[{initDataTypes:['cenc'],audioCapabilities:[{contentType:'audio/mp4; codecs="flac"'}]}]).then(()=>1,()=>0);
+        const flac=MediaSource.isTypeSupported('audio/mp4; codecs="flac"'),linux=/Linux/.test(navigator.platform+navigator.userAgent+navigator.userAgentData.platform);
+        await tell([drm,flac?1:0]);
+        if(PICKY&&(linux||!drm||!flac)){document.body.innerText='Update Chrome to go on';return}
+        await fetch('https://gql.music.amazon.it/',{method:'POST',credentials:'include',headers:{'content-type':'application/json','csrf-token':'page-csrf','csrf-rnd':'1','csrf-ts':'2','x-api-key':'k'},body:'{"operationName":"PlayerHome"}'}).catch(()=>0);
+        })()</script>"""
+    private var picky = true
+    /** Amazon takes the library's calls from its own page only; or knows nobody any more. */
+    private var onlyFromPage = false
+    private var signedOut = false
+    private lateinit var tls: HttpsServer
+
+    private fun amazon(h: Hit, ex: com.sun.net.httpserver.HttpExchange, signedIn: Boolean): Triple<Int, String, String> = when {
+        h.host.startsWith("gql.") -> {
+            h.headers["origin"]?.let { ex.responseHeaders.add("Access-Control-Allow-Origin", it); ex.responseHeaders.add("Access-Control-Allow-Credentials", "true"); ex.responseHeaders.add("Access-Control-Allow-Headers", h.headers["access-control-request-headers"] ?: "content-type") }
+            when {
+                h.method == "OPTIONS" -> Triple(204, "text/plain", "")
+                signedOut || !signedIn || (onlyFromPage && ours(h)) -> Triple(403, "application/json", """{"message":"made-up refusal"}""")
+                else -> Triple(200, "application/json", """{"data":{"user":{"playlists":{"edges":[{"node":{"id":"pl-1","title":"Mine","trackCount":2}}],"pageInfo":{"hasNextPage":false}}}}}""")
+            }
+        }
+        h.host == "www.amazon.it" || (h.path == "/forceSignIn" && !signedIn) -> Triple(200, "text/html; charset=utf-8", login)
+        h.path == "/forceSignIn" || signedOut || !signedIn -> { ex.responseHeaders.add("Location", if (signedOut || !signedIn) "https://www.amazon.it/ap/signin?openid=1" else "/"); Triple(302, "text/html", "") }
+        else -> Triple(200, "text/html; charset=utf-8", amazonPlayer.replace("PICKY", "$picky"))
+    }
+
+    /** A call of Trackhop's own, not of a page. */
+    private fun ours(h: Hit) = MEANT.lowercase() in h.headers
+
+    /** The made-up Amazon needs https: its player's addresses are written in the app's script. */
+    private fun tls(handler: HttpHandler): HttpsServer {
+        val store = File(tmp.root, "made-up.p12")
+        ProcessBuilder("${System.getProperty("java.home")}/bin/keytool", "-genkeypair", "-alias", "t", "-keyalg", "EC", "-dname", "CN=made-up", "-ext", "san=dns:music.amazon.it", "-storetype", "PKCS12", "-keystore", store.path, "-storepass", "made-up", "-validity", "2")
+            .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()
+        val keys = java.security.KeyStore.getInstance("PKCS12").apply { store.inputStream().use { load(it, "made-up".toCharArray()) } }
+        val context = javax.net.ssl.SSLContext.getInstance("TLS").apply { init(javax.net.ssl.KeyManagerFactory.getInstance("SunX509").apply { init(keys, "made-up".toCharArray()) }.keyManagers, null, null) }
+        return HttpsServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply { httpsConfigurator = HttpsConfigurator(context); executor = site.executor; createContext("/", handler); start() }
+    }
 
     @Before fun start() {
         assumeTrue("set TRACKHOP_BROWSER_TEST and TRACKHOP_BROWSER_TEST_DISPLAY to run", chromium != null && display != null)
         site = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         site.executor = java.util.concurrent.Executors.newCachedThreadPool { Thread(it).apply { isDaemon = true } }
-        site.createContext("/") { ex ->
+        val handler = HttpHandler { ex ->
             val h = Hit(ex.requestHeaders.getFirst(MEANT) ?: ex.requestHeaders.getFirst("Host").orEmpty(), ex.requestMethod, ex.requestURI.path, ex.requestHeaders.entries.associate { it.key.lowercase() to it.value.joinToString(", ") }, String(ex.requestBody.readBytes()))
             hits += h
             val signedIn = "session=ok" in h.headers["cookie"].orEmpty()
             var code = 200; var type = "text/html; charset=utf-8"; var body = ""
             when {
+                h.host.endsWith("amazon.it") && h.path != "/login" && h.path != "/story" -> { val (c, t, b) = amazon(h, ex, signedIn); code = c; type = t; body = b }
                 h.host.endsWith("soundcloud.com") || h.host.endsWith("sndcdn.com") -> { type = "application/json"; val (c, b) = soundCloud(h); code = c; body = b }
                 h.path == "/login" && h.method == "POST" -> {
                     // A session's own cookie, one that lasts only as long as the browser, and the token the player keeps.
-                    listOf("session=ok; Path=/; HttpOnly", "media-user-token=0.first%3D; Path=/; Max-Age=86400", "oauth_token=2-290000-7-FirstOne; Path=/; Max-Age=86400", "apple-account=not-ours; Path=/; HttpOnly").forEach { ex.responseHeaders.add("Set-Cookie", it) }
-                    ex.responseHeaders.add("Location", "/"); code = 303
+                    listOf("session=ok; Path=/; HttpOnly", "media-user-token=0.first%3D; Path=/; Max-Age=86400", "oauth_token=2-290000-7-FirstOne; Path=/; Max-Age=86400", "apple-account=not-ours; Path=/; HttpOnly", "at-acbit=Atza|${"x".repeat(40)}; Path=/; Max-Age=86400", "session-id=262-1; Path=/; Max-Age=86400").map { if (h.host.endsWith("amazon.it")) "$it; Domain=.amazon.it; Secure; SameSite=None" else it }.forEach { ex.responseHeaders.add("Set-Cookie", it) }
+                    ex.responseHeaders.add("Location", if (h.host.endsWith("amazon.it")) "https://music.amazon.it/" else "/"); code = 303
                 }
                 h.path == "/" && signedIn -> { ex.responseHeaders.add("Set-Cookie", "visit=${hits.size}; Path=/; Max-Age=86400"); if (renewals > 0) ex.responseHeaders.add("Set-Cookie", "media-user-token=0.renewed$renewals; Path=/; Max-Age=86400"); if (renewals > 0) ex.responseHeaders.add("Set-Cookie", "oauth_token=2-290000-7-Renewed${renewals++}; Path=/; Max-Age=86400"); body = inside.replace("PORT", "$port").replace("DEV", developerToken) }
                 h.path == "/" -> body = login
@@ -109,7 +160,9 @@ class BrowserRealTest {
             ex.sendResponseHeaders(code, if (bytes.isEmpty()) -1 else bytes.size.toLong())
             ex.responseBody.use { if (bytes.isNotEmpty()) it.write(bytes) }
         }
+        site.createContext("/", handler)
         site.start()
+        tls = tls(handler)
         // Trackhop's own calls to Apple go to the made-up service too.
         fun here(r: Request) = r.newBuilder().url(r.url.newBuilder().scheme("http").host("127.0.0.1").port(port).build()).header(MEANT, r.url.host).build()
         BridgeNet.interceptor = Interceptor { it.proceed(here(it.request())) }
@@ -122,7 +175,7 @@ class BrowserRealTest {
         BridgeNet.interceptor = null; rewrite(null)
         BrowserEngine.place = null; WebSites.forTests.clear(); EngineSessions.RENEW_MS = 12_000
         open.asReversed().forEach { runCatching { it.close() } }
-        site.stop(0)
+        site.stop(0); tls.stop(0)
     }
 
     /** SoundCloud's own API, as far as the connector's sign-in and playlists ask it. */
@@ -158,7 +211,7 @@ class BrowserRealTest {
     /** The page's own words, the headers it came with, and every call Trackhop made with the session afterwards: one browser. */
     private fun oneStory(driven: Boolean, afterwards: List<Hit>) {
         val s = story()
-        val page = hits.last { it.path == "/" && it.method == "GET" }.headers
+        val page = hits.last { it.path == "/" && it.method == "GET" && !ours(it) }.headers
         assertEquals(page["user-agent"], s.s("ua"))
         assertFalse(s.s("ua"), "Headless" in s.s("ua"))
         assertFalse(hits.any { "Headless" in it.headers.values.joinToString() })
@@ -264,6 +317,81 @@ class BrowserRealTest {
         repeat(2) { try { runBlocking { p.playlists(env) }; org.junit.Assert.fail() } catch (e: com.xlollx.songport.model.ProviderException) { assertTrue(e.message, com.xlollx.songport.providers.KeepAlive.sessionGone(e.message)) } }
         assertEquals(visits + 1, hits.count { it.path == "/" && it.host.startsWith("127.") })
         oneStory(driven = false, afterwards = hits.filter { it.host == "api-v2.soundcloud.com" })
+    }
+
+    /** Every name of Amazon's is the made-up service, and no other name is anything. */
+    private fun amazonOnly() = extra + listOf("--ignore-certificate-errors", "--host-resolver-rules=MAP *.amazon.it 127.0.0.1:${tls.address.port} , MAP * ~NOTFOUND , EXCLUDE 127.0.0.1")
+
+    /** The [JsonObject] is the window's own story. */
+    private fun signInToAmazon(env: ServerEnv, p: AmazonWebServerProvider): JsonObject {
+        val s = EngineSessions.start(env, p, WindowStart(""), p.site(env, "music.amazon.it"))!!
+        until("the window") { hits.any { it.path == "/forceSignIn" } }
+        Rfb0(File(tmp.root, "screen")).use { r -> until("signed in") { r.tapAndType(700, 500, "someone"); Thread.sleep(700); hits.any { it.path == "/login" } } }
+        until("the window's story") { hits.any { it.path == "/story" } }
+        val window = story()
+        assertEquals("the window of the sign-in is what it is", "false" to "Linux", window.s("webdriver") to window.s("platform"))
+        assertTrue("X11; Linux" in window.s("ua") && "Linux" in window.s("os"))
+        s.finish(true)
+        until("checked", 90) { !s.running }
+        assertNull(s.message, s.message)
+        return window
+    }
+
+    @Test fun `Amazon's player starts on Linux after the notice, says Windows in that page alone, and its session and calls agree`() {
+        val env = env()
+        AmazonClient.forgetConfig()
+        BrowserEngine.place = LocalBrowser(BrowserLauncher(chromium!!, tmp.newFolder("profiles"), "Linux", amazonOnly(), screen()))
+        val p = AmazonWebServerProvider()
+        assertFalse(EngineSessions.offersSignIn(env, p))
+        AmazonNotice.accept(env)
+        signInToAmazon(env, p)
+        assertEquals("Someone", p.accountName(env))
+        val hidden = story()
+        assertEquals("Windows" to "Win32", hidden.s("platform") to hidden.s("os"))
+        assertTrue(hidden.s("ua"), "Windows NT 10.0; Win64; x64" in hidden.s("ua"))
+        assertEquals("what the player asks for is there", listOf("1", "1"), hidden.list("near"))
+        assertEquals("nothing of Trackhop's is left for the page to see", emptyList<String>(), hidden.list("ours"))
+        val calls = hits.filter { ours(it) && it.host.endsWith("amazon.it") }
+        assertTrue(calls.any { it.host == "gql.music.amazon.it" && it.headers["csrf-token"] == "page-csrf" })
+        oneStory(driven = true, afterwards = calls)
+
+        // Amazon answers its own page only: the page makes the call, with what the player last sent.
+        onlyFromPage = true
+        val before = hits.size
+        assertEquals(listOf("Mine"), runBlocking { p.playlists(env) }.map { it.name }.filter { it == "Mine" })
+        val sent = hits.drop(before).last { it.host == "gql.music.amazon.it" && it.method == "POST" && !ours(it) && "PlayerHome" !in it.body }
+        assertEquals("https://music.amazon.it", sent.headers["origin"])
+        assertEquals("page-csrf", sent.headers["csrf-token"])
+
+        // Nobody is signed in there any more: one look, then nothing until a new sign-in.
+        signedOut = true
+        AmazonPage.close(BrowserEngine.profile(env.dataDir, p.id))
+        val why = env.text("amazon_stopped_signed_out")
+        fun fails() = try { runBlocking { p.playlists(env) }; "" } catch (e: com.xlollx.songport.model.ProviderException) { e.message.orEmpty() }
+        assertEquals("Amazon Music: $why", fails())
+        val quiet = hits.size
+        assertEquals("Amazon Music: $why", fails())
+        assertEquals("and nothing is asked", quiet, hits.size)
+        p.disconnect(env)
+        assertTrue(File(tmp.root, "profiles").listFiles().orEmpty().isEmpty())
+    }
+
+    @Test fun `where Amazon supports the computer its page is left as it is`() {
+        val env = env()
+        AmazonClient.forgetConfig()
+        picky = false // This is a Linux all the same: the made-up player lets it pass, as the real one lets a Mac.
+        BrowserEngine.place = LocalBrowser(BrowserLauncher(chromium!!, tmp.newFolder("profiles"), "Mac OS X", amazonOnly(), screen()))
+        val p = AmazonWebServerProvider()
+        assertNull(AmazonNotice.accepted(env))
+        val window = signInToAmazon(env, p)
+        val hidden = story()
+        assertEquals("Linux", hidden.s("platform"))
+        assertTrue("Linux" in hidden.s("os") && "X11; Linux" in hidden.s("ua"))
+        assertEquals("the browser's own answers", window.list("near"), hidden.list("near"))
+        assertEquals(emptyList<String>(), hidden.list("ours"))
+        oneStory(driven = true, afterwards = hits.filter { ours(it) && it.host.endsWith("amazon.it") })
+        assertEquals(listOf("Mine"), runBlocking { p.playlists(env) }.map { it.name }.filter { it == "Mine" })
+        p.disconnect(env)
     }
 
     /** The test's hands on a display: a tap, then typing. */
