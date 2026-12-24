@@ -25,6 +25,7 @@ i18n: sync-playlists
 - [Spotify से YouTube Music](spotify-se-youtube-music) · [YouTube Music से Spotify](youtube-music-se-spotify)
 - [Spotify से Apple Music](spotify-se-apple-music) · [Apple Music से Spotify](apple-music-se-spotify)
 - [Deezer से Spotify](deezer-se-spotify) · [TIDAL से Spotify](tidal-se-spotify) · [Amazon Music से Spotify](amazon-music-se-spotify)
+- [अपने पसंद किए गए गाने ट्रांसफ़र करें](pasandida-gaane-transfer)
 - अंग्रेज़ी में: [Spotify और TIDAL](spotify-to-tidal) · [Spotify और Amazon Music](spotify-to-amazon-music) · [Spotify और Qobuz](spotify-qobuz) · [Apple Music और YouTube Music](apple-music-to-youtube-music) · [Spotify और आपका Navidrome, Jellyfin या Plex](spotify-to-navidrome-jellyfin)
 
 कितना खर्च है (कुछ नहीं) और क्या चाहिए: [मुफ़्त प्लेलिस्ट सिंक](muft-playlist-sync)। कुछ गड़बड़ है? [समस्या निवारण](samasya-nivaran)।

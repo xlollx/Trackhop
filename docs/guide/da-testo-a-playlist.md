@@ -17,7 +17,7 @@ Condividi il testo con Trackhop, oppure apri *Account › File › Incolla
 un elenco*: le righe "Artista - Titolo" diventano una **playlist da file**, e *Invia a un servizio*
 ne crea una playlist su un servizio che hai collegato (Spotify, YouTube Music, Apple Music, TIDAL,
 Deezer e gli altri), con ogni brano cercato come fa una sync. Altro su file ed elenchi in
-[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (in inglese).
+[Esportare una playlist in CSV o M3U](esportare-playlist-csv#and-back-in).
 
 ## Senza l'app: un file di playlist, nel browser
 
