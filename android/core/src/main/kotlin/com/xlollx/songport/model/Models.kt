@@ -574,6 +574,8 @@ data class SyncPlan(
     val sourceOrder: List<String> = emptyList(),
     /** How many tracks the target listed: the scale a removal count is read against. */
     val targetCount: Int = 0,
+    /** The ids it listed: none of them may be missing when this run writes the target's whole list. */
+    val targetListed: Set<String> = emptySet(),
     /** A preview plan whose removals a normal run would hold back: they need the user's confirmation. */
     val removalsNeedConfirmation: Boolean = false,
     /** Removals held back by the safety cap in this (non-preview) plan. */
@@ -643,6 +645,10 @@ data class TwoWayPlan(
     val seenTarget: Set<String> = emptySet(),
     /** How many songs more the source counts than it lists, where all it lists is known; -1 where it is not ([com.xlollx.songport.sync.ListingGap.gave]). */
     val givesBut: Int = -1,
+    /** That is more than a service is usually off by ([com.xlollx.songport.sync.answeredShort]). */
+    val givesShort: Boolean = false,
+    /** For the state ([com.xlollx.songport.data.PairState.hidden]). */
+    val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */

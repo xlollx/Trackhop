@@ -5196,4 +5196,8 @@
     <string name="backup_file_newer">Este archivo viene de un Trackhop más reciente. Actualiza primero este y luego restáuralo.</string>
     <string name="backup_file_too_large">Este archivo es demasiado grande para la memoria de este teléfono. Lo que más pesa son las listas de Archivo: donde se guardó, borra las copias que no necesites y guárdalo de nuevo.</string>
     <string name="restore_missing_unknown">un servicio desconocido</string>
+    <string name="error_list_not_whole">%1$s no ha dado la lista completa de la playlist. Se ha dejado como está, para no perder ninguna canción.</string>
+    <string name="note_multi_hidden">No quitadas: %1$d. %2$s ha mostrado %3$d de las %4$d canciones que cuenta, así que puede que estas las oculte el servicio y no las hayas quitado tú. Se quedan en tus otras playlists. Si las quitaste tú, abre la vista previa y confirma.</string>
+    <string name="note_multi_hidden_gone">No quitadas: %1$d. %2$s ya ocultaba estas canciones, y ahora ya no están en esa playlist. Se quedan en tus otras playlists. Para quitarlas también de ahí, abre la vista previa y confirma.</string>
+    <string name="note_multi_uncounted">No quitadas por ahora: %1$d. %2$s no ha dicho cuántas canciones tiene la playlist, así que puede que estas solo falten en su respuesta. Si siguen faltando en una sincronización posterior, se quitan; para quitarlas ahora, abre la vista previa y confirma.</string>
 </resources>

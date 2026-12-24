@@ -153,12 +153,43 @@ A song not listed is not a song removed. For pairs, multi syncs and mirrors alik
   record is trusted once.
 - **A gap of a playlist opened by its link** (`SyncEngine.byLink`) may be any size, so it never stops a run: the
   same rule holds for it, in a mirror and in a multi sync that copies from it. Above 2% and larger than at the
-  last run, a missing song waits 36 hours instead of 6: gone by the third daily run. A two-way pair of the
-  user's own playlists still needs every song it counts, so a lasting gap there never passes a removal on.
+  last run, a missing song waits 36 hours instead of 6: gone by the third daily run. The same page lost twice,
+  hours apart, is so taken for removed songs: a stated limit, of these playlists and of mirrors.
+- **A gap of a multi sync's own or followed playlist** (`HiddenSongs`, in `PairState.hidden`) stops no removal by
+  itself: a deleted video is counted for good and never listed. The count tells the two apart: a removed song
+  leaves it, a hidden one does not. The gap is held against the one of the last state with nothing in doubt, and
+  all the songs missing since are judged again at every run. No larger: they were removed, and go by the rule
+  above. Larger: some of them are hidden, or all, and they all stay, a lost page included, however often. Said
+  once (`note_multi_hidden`); on hold only where more are missing than the gap grew by, as then some were
+  removed; the preview can let them go. After 18 hours with nothing new the gap is how the playlist is. If it falls
+  back before that, the count only came late: they were removed, and go once it has stayed so for 6 hours.
+  A hidden song that is listed again takes its place out of the gap. A smaller gap with nothing more listed may be
+  a count that came first: it is believed after 6 hours. No gap at all: every missing song was removed, as before.
+  Where the service names what it hides (`MusicProvider.stillCounted`: YouTube's private and deleted videos)
+  nothing is guessed: those stay, and are left out of the gap.
+  A gap where songs arrive stops nothing. A song removed elsewhere while its page is missing keeps its link.
+- **A hidden song whose entry then leaves the playlist** (`HiddenSongs.Why.GONE`): the user tidied it away, or the
+  service did. It could not be played there any more and still can elsewhere, so it stays on the others for good:
+  until the playlist lists it again, or the user lets it go in the preview, which always offers it. Said once
+  (`note_multi_hidden_gone`). Where nothing is named, a song counts as hidden once its gap is settled, and its
+  entry as gone once the gap has no room for any. Limit: an entry that leaves the count between the same two runs
+  as another song hides looks like a removal of that song. Not on YouTube, where the entries have a name.
+  A yes in the preview lets go of every song it lists, those of a lost page included.
+  Idea for later: add another version of such a song to the playlist that lost it.
+- **A run without a count**, on a playlist whose count was known (`HiddenSongs.counts`): the missing songs wait
+  (`note_multi_uncounted`) for the count, or for a second listing 6 hours later. A service that never gives a
+  count goes on as before, and so does a state of before that field. Not for playlists opened by their link, nor
+  for mirrors.
+- **Still strict**, no removal with any gap: a two-way pair outside a multi sync, Liked songs, rows a connector
+  knows it could not read (`leftOut`), and a member that holds songs back (`PairState.held`).
 - **An exact copy nobody confirmed** (`SyncJob.unconfirmedExact`): whatever makes a playlist that exists an
   exact copy, unless it says that the user agreed (`NwayEdit.Item.asked = true`: `confirm`, `--yes`, a yes on the
   page or in the app). What only it has waits until one of those, the preview, or a run that finds nothing of its
-  own there. An app or a server before 2.5.0 does not read the mark: there it removes at once.
+  own there. The mark comes back when a main playlist (not one opened by its link) has given all it lists and that
+  is over 2 songs and 2% less than it counts: what only the copy has may be the rest, so the user says it once more.
+  In a multi sync of 2.4.6 that is its second run after the update. A copy that itself counts more than it lists
+  never confirms itself, so it stays "to confirm" until the user does.
+  An app or a server before 2.5.0 does not read the mark: there it removes at once.
 
 Way back to 2.4.6: it ignores `copyOnly`, `held` and `rebuilt`. The source is written again (someone
 else's gives an error at each run, nothing else), and held songs are passed on to every member.

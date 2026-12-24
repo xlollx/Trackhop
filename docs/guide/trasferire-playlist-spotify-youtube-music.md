@@ -35,6 +35,8 @@ senza limiti di brani.
 
 - Una sync programmata tiene aggiornata la copia su YouTube Music quando la playlist di Spotify
   cambia; *Rispecchia le rimozioni* segue anche le cancellazioni.
+- Le playlist di YouTube Music **si vedono anche nell'app YouTube**. È normale: è la stessa playlist, quindi se
+  la elimini lì sparisce anche da YouTube Music. Quelle create da Trackhop le vedi solo tu.
 - Al contrario: [da YouTube Music a Spotify](trasferire-playlist-youtube-music-spotify).
 
 [Trasferire playlist tra tutti i servizi](trasferire-playlist) · [Tutte le pagine della guida](./)

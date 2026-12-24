@@ -5517,4 +5517,8 @@
     <string name="backup_file_newer">Ten plik pochodzi z nowszego Trackhop. Najpierw zaktualizuj ten, a potem przywróć plik.</string>
     <string name="backup_file_too_large">Ten plik jest za duży dla pamięci tego telefonu. Najwięcej miejsca zajmują playlisty Plik: tam, gdzie go zapisano, usuń niepotrzebne kopie i zapisz go ponownie.</string>
     <string name="restore_missing_unknown">nieznana usługa</string>
+    <string name="error_list_not_whole">%1$s nie podał całej listy utworów playlisty. Została bez zmian, żeby nie zgubić żadnego utworu.</string>
+    <string name="note_multi_hidden">Nie usunięto: %1$d. %2$s podaje %3$d z %4$d utworów, które liczy, więc mogą to być utwory przez niego ukryte, a nie usunięte przez Ciebie. Zostają na Twoich pozostałych playlistach. Jeśli jednak to Twoja zmiana, otwórz podgląd i potwierdź.</string>
+    <string name="note_multi_hidden_gone">Nie usunięto: %1$d. Te utwory były już wcześniej ukryte w %2$s, a teraz nie ma ich na tamtej playliście. Zostają na Twoich pozostałych playlistach. Aby usunąć je także stamtąd, otwórz podgląd i potwierdź.</string>
+    <string name="note_multi_uncounted">Na razie nie usunięto: %1$d. %2$s nie podaje teraz, ile utworów ma playlista, więc może ich brakować tylko w odpowiedzi. Jeśli przy późniejszej synchronizacji nadal ich nie będzie, zostaną usunięte; aby usunąć je teraz, otwórz podgląd i potwierdź.</string>
 </resources>
