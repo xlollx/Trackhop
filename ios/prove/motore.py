@@ -39,13 +39,14 @@ def main(program, out, front):
             # Only what is not yet known: after a stop the class goes on from there.
             left = "-" + ":".join(skip) if skip else ""
             command = front + [program, "--ktest_logger=GTEST", f"--ktest_filter={cls}.*{left}"]
-            env = dict(os.environ, TMPDIR=tmp, SIMCTL_CHILD_TMPDIR=tmp, TRACKHOP_FILES=os.path.join(out, "files"), SIMCTL_CHILD_TRACKHOP_FILES=os.path.join(out, "files"))
+            env = dict(os.environ, TMPDIR=tmp, SIMCTL_CHILD_TMPDIR=tmp, TRACKHOP_FILES=os.path.join(out, "files"), SIMCTL_CHILD_TRACKHOP_FILES=os.path.join(out, "files"), SIMCTL_CHILD_TRACKHOP_HERE=os.path.realpath(CORE))
             process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, cwd=CORE, start_new_session=True)
             try: said, late = process.communicate(timeout=LIMIT)[0], False
             except subprocess.TimeoutExpired:
                 # With what it started: a child left behind would hold the other end of the pipe for ever.
                 try: os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError: pass
+                if front: subprocess.run(["pkill", "-9", "-f", f"ktest_filter={cls}"])   # in the simulator it is nobody's child
                 said, late = process.communicate()[0], True
             said = said.decode("utf-8", "replace"); text += said
             running = None

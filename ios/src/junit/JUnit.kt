@@ -1,6 +1,8 @@
 // The names of JUnit 4 the engine's tests import, on kotlin.test: the tests stay as they are.
 package org.junit
 
+import kotlinx.cinterop.toKString
+
 typealias Test = kotlin.test.Test
 typealias Before = kotlin.test.BeforeTest
 typealias After = kotlin.test.AfterTest
@@ -37,6 +39,10 @@ object Assert {
     }
     fun fail(message: String? = null): Nothing = kotlin.test.fail(message)
 }
+
+// A program in the simulator starts from nowhere: the tests read files from android/core, where Gradle runs them.
+@Suppress("unused") @OptIn(kotlin.experimental.ExperimentalNativeApi::class, kotlin.ExperimentalStdlibApi::class, kotlinx.cinterop.ExperimentalForeignApi::class) @kotlin.native.EagerInitialization
+private val here = platform.posix.getenv("TRACKHOP_HERE")?.let { platform.posix.chdir(it.toKString()) }
 
 // As android/core/build.gradle does for these tests: no lookups in the public catalogues.
 @Suppress("unused") @OptIn(kotlin.experimental.ExperimentalNativeApi::class, kotlin.ExperimentalStdlibApi::class) @kotlin.native.EagerInitialization

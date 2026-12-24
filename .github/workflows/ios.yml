@@ -209,10 +209,14 @@ jobs:
       - name: The engine's tests on the simulator
         if: ${{ !cancelled() && inputs.engine }}
         working-directory: ios
-        run: ./gradlew iosSimulatorArm64Test --continue
+        run: |
+          ./gradlew linkDebugTestIosSimulatorArm64
+          PHONE=$(xcrun simctl create "Engine tests" "$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; print([d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if d['productFamily'] == 'iPhone'][-1])")")
+          xcrun simctl bootstatus "$PHONE" -b > /dev/null
+          python3 prove/motore.py build/bin/iosSimulatorArm64/debugTest/test.kexe "$RUNNER_TEMP/motore" xcrun simctl spawn "$PHONE"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && inputs.engine }}
         with:
           name: ios-tests
-          path: ios/build/reports/tests/
+          path: ${{ runner.temp }}/motore
           if-no-files-found: warn

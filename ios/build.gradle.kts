@@ -55,6 +55,7 @@ kotlin {
     compilerOptions { freeCompilerArgs.add("-Xallow-kotlin-package"); optIn.add("kotlin.experimental.ExperimentalNativeApi") }
     iosArm64()
     iosSimulatorArm64 {
+        binaries.getTest("DEBUG").optimized = true
         // Only to measure, never part of the app. "tutto": the whole engine as it is, which fails, and its
         // errors are the measure. "soli": the files of the path that need nothing at all.
         for (name in listOf("tutto", "soli")) compilations.create(name) {
