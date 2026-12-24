@@ -5243,4 +5243,15 @@
         <item quantity="one">%1$d synchro lancée.</item>
         <item quantity="other">%1$d synchros lancées.</item>
     </plurals>
+    <string name="backup_keep_title">Combien de temps garder les copies dans ce dossier</string>
+    <string name="backup_keep_ever">Pour toujours</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+    <string name="backup_keep_desc">Les copies plus anciennes sont supprimées de ce dossier après chaque sauvegarde : uniquement les fichiers que Trackhop y a écrits, jamais la copie la plus récente d\'une playlist ou de la configuration, et rien d\'autre dans le dossier.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">%d ancienne copie supprimée du dossier.</item>
+        <item quantity="other">%d anciennes copies supprimées du dossier.</item>
+    </plurals>
 </resources>

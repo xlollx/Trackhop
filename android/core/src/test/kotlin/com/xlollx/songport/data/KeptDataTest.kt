@@ -145,7 +145,7 @@ class KeptDataTest {
         "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED,
         "clientSecrets" to ENCRYPTED,
         // The folders, and what depends on one: another device has others.
-        "backupFolder" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
+        "backupFolder" to DEVICE, "backupKeepDays" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
         "gamesFolder" to DEVICE, "cloneHeroFolder" to DEVICE, "kodiFolder" to DEVICE,
         // Only with this phone linked to the user's server (its address and token are sign-ins).
         "wantedSendToServer" to DEVICE, "logsToServer" to DEVICE,

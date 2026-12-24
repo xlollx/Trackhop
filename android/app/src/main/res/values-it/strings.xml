@@ -5237,4 +5237,15 @@
         <item quantity="one">%1$d sync avviata.</item>
         <item quantity="other">%1$d sync avviate.</item>
     </plurals>
+    <string name="backup_keep_title">Per quanto tenere le copie in quella cartella</string>
+    <string name="backup_keep_ever">Per sempre</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+    <string name="backup_keep_desc">Le copie più vecchie vengono cancellate da quella cartella dopo ogni backup: solo i file scritti lì da Trackhop, mai la copia più recente di una playlist o della configurazione, e nient\'altro nella cartella.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">%d vecchia copia cancellata dalla cartella.</item>
+        <item quantity="other">%d vecchie copie cancellate dalla cartella.</item>
+    </plurals>
 </resources>

@@ -5243,4 +5243,15 @@
         <item quantity="one">%1$d sincronização iniciada.</item>
         <item quantity="other">%1$d sincronizações iniciadas.</item>
     </plurals>
+    <string name="backup_keep_title">Por quanto tempo guardar as cópias nessa pasta</string>
+    <string name="backup_keep_ever">Para sempre</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d dia</item>
+        <item quantity="other">%d dias</item>
+    </plurals>
+    <string name="backup_keep_desc">As cópias mais antigas são apagadas dessa pasta depois de cada backup: só arquivos que o Trackhop gravou ali, nunca a cópia mais recente de uma playlist ou da configuração, e nada mais na pasta.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">%d cópia antiga apagada da pasta.</item>
+        <item quantity="other">%d cópias antigas apagadas da pasta.</item>
+    </plurals>
 </resources>

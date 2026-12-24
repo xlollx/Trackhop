@@ -5243,4 +5243,15 @@
         <item quantity="one">%1$d sincronización iniciada.</item>
         <item quantity="other">%1$d sincronizaciones iniciadas.</item>
     </plurals>
+    <string name="backup_keep_title">Cuánto tiempo guardar las copias en esa carpeta</string>
+    <string name="backup_keep_ever">Para siempre</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+    <string name="backup_keep_desc">Las copias más antiguas se borran de esa carpeta después de cada copia de seguridad: solo archivos que Trackhop escribió allí, nunca la copia más reciente de una playlist o de la configuración, y nada más de la carpeta.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">%d copia antigua borrada de la carpeta.</item>
+        <item quantity="other">%d copias antiguas borradas de la carpeta.</item>
+    </plurals>
 </resources>

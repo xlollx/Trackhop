@@ -8,7 +8,7 @@ import java.security.MessageDigest
  * intestazioni degli export piu' comuni (Exportify, TuneMyMusic, Soundiiz, Apple Music via terze parti).
  */
 object CsvCodec {
-    private val HEADER = listOf("title", "artist", "album", "duration_ms", "isrc")
+    internal val HEADER = listOf("title", "artist", "album", "duration_ms", "isrc")
 
     private val TITLE_KEYS = setOf("title", "trackname", "name", "track", "song", "songname", "tracktitle", "titolo", "brano")
     private val ARTIST_KEYS = setOf("artist", "artists", "artistname", "artistnames", "artista", "artisti", "performer")

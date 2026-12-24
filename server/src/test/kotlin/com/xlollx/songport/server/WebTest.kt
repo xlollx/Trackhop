@@ -814,6 +814,15 @@ class WebTest {
         assertEquals(com.xlollx.songport.model.Schedule.WEEKLY, env.store.data.settings.backupSchedule)
         assertEquals("the file and the set-up", 2, Backups.copyToFolder(env))
         assertTrue(File(folder, "Dup.csv").exists())
+        // The old copies there: kept for ever until asked otherwise, then only Trackhop's own, but for the newest of each playlist.
+        val song = "title,artist,album,duration_ms,isrc\r\nA,B,,,\r\n"
+        for (day in listOf("2020-01-01", "2020-01-02")) File(folder, "Navidrome - Rock ($day 08.00).csv").writeText(song)
+        File(folder, "Mine (2020-01-01 08.00).csv").writeText(song)
+        assertTrue(get("/tools/backup").body().contains("<option value=\"0\" selected>"))
+        assertEquals(0, Backups.deleteOld(env))
+        assertEquals(303, post("/tools/backup", "action=settings&schedule=WEEKLY&keep=90&folder=${java.net.URLEncoder.encode(folder.path, "UTF-8")}", *origin).statusCode())
+        assertEquals(1, Backups.deleteOld(env))
+        assertEquals(listOf("Mine (2020-01-01 08.00).csv", "Navidrome - Rock (2020-01-02 08.00).csv"), folder.list()!!.filter { "2020" in it }.sorted())
         assertEquals(200, get("/tools/unplayable").statusCode())
         // MusicBrainz tags: listed among the tools; without a personal server connected it says so.
         assertTrue(get("/tools").body().contains("/tools/mbtags"))

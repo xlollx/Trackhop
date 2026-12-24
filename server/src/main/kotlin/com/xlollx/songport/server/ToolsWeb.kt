@@ -112,7 +112,7 @@ private fun Web.backupTool(r: Web.Req) {
                 val schedule = Schedule.entries.firstOrNull { it.name == r.form["schedule"] && it in BACKUP_SCHEDULES } ?: Schedule.MANUAL
                 val folder = r.form["folder"].orEmpty().trim()
                 if (folder.isNotEmpty()) backupFolderProblem(folder)?.let { return redirect(r.ex, "/tools/backup?err=${q(it)}") }
-                env.store.updateSettings { it.copy(backupSchedule = schedule, backupFolder = folder) }
+                env.store.updateSettings { it.copy(backupSchedule = schedule, backupFolder = folder, backupKeepDays = r.form["keep"]?.toIntOrNull()?.takeIf { d -> d in 0..BACKUP_KEEP_MOST } ?: it.backupKeepDays) }
                 return redirect(r.ex, "/tools/backup?ok=${q("Saved.")}")
             }
             else -> {
@@ -145,10 +145,15 @@ private fun Web.backupTool(r: Web.Req) {
 <label>Back up every connected service</label><select name="schedule">$schedules</select>
 ${if (env.may(Permissions.FOLDERS)) """<label>Also copy the backups and the set-up to this folder (optional)</label><input type="text" name="folder" value="${h(settings.backupFolder)}" placeholder="/backups">""" else """<input type="hidden" name="folder" value=""><p class="muted">Copies to a folder of the server are not turned on for you: download the backups from File playlists instead.</p>"""}
 ${if (env.may(Permissions.FOLDERS)) """<p class="muted">A folder this ${if (env.dataDir.path.startsWith("/data")) "container" else "computer"} can write to: with Docker, mount one (for example <code>-v /mnt/nas/trackhop:/backups</code>)${account?.takeIf { sharedRoot != null }?.let { ". The server is shared: use a folder of your own, such as <code>/backups/${h(it.name)}</code>" } ?: ""}. Only files the folder does not have yet are copied, so it keeps every version.</p>""" else ""}
+${if (env.may(Permissions.FOLDERS)) """<label for="backup-keep">${h(env.text("backup_keep_title"))}</label><select id="backup-keep" name="keep">${(BACKUP_KEEP + settings.backupKeepDays).distinct().sorted().joinToString("") { d -> """<option value="$d"${if (d == settings.backupKeepDays) " selected" else ""}>${h(if (d == 0) env.text("backup_keep_ever") else env.plural("backup_keep_days", d, d))}</option>""" }}</select><p class="muted">${h(env.text("backup_keep_desc"))}</p>""" else ""}
 <p><button class="secondary">Save</button></p></form>""",
     )
     send(r.ex, 200, page("Backup & restore", body.toString()))
 }
+
+/** The days the page offers for the copies in the folder; 0 keeps them all. The API takes any number up to [BACKUP_KEEP_MOST]. */
+private val BACKUP_KEEP = listOf(0, 30, 90, 180, 365)
+internal const val BACKUP_KEEP_MOST = 3650
 
 private val BACKUP_SCHEDULES = listOf(Schedule.MANUAL, Schedule.DAILY, Schedule.WEEKLY)
 

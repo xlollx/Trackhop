@@ -5564,4 +5564,19 @@
         <item quantity="many">Запущено %1$d синхронизаций.</item>
         <item quantity="other">Запущено %1$d синхронизации.</item>
     </plurals>
+    <string name="backup_keep_title">Сколько хранить копии в этой папке</string>
+    <string name="backup_keep_ever">Всегда</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дня</item>
+    </plurals>
+    <string name="backup_keep_desc">Старые копии удаляются из этой папки после каждого резервного копирования: только файлы, записанные Trackhop, но не самая новая копия плейлиста или настроек и ничего другого в папке.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">Из папки удалена %d старая копия.</item>
+        <item quantity="few">Из папки удалено %d старые копии.</item>
+        <item quantity="many">Из папки удалено %d старых копий.</item>
+        <item quantity="other">Из папки удалено %d старой копии.</item>
+    </plurals>
 </resources>

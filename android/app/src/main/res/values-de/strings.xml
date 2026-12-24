@@ -5234,4 +5234,15 @@
         <item quantity="one">%1$d Sync gestartet.</item>
         <item quantity="other">%1$d Syncs gestartet.</item>
     </plurals>
+    <string name="backup_keep_title">Wie lange die Kopien in diesem Ordner bleiben</string>
+    <string name="backup_keep_ever">Für immer</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
+    <string name="backup_keep_desc">Ältere Kopien werden nach jedem Backup aus diesem Ordner gelöscht: nur Dateien, die Trackhop dort geschrieben hat, nie die neueste Kopie einer Playlist oder der Einrichtung, und sonst nichts im Ordner.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">%d alte Kopie aus dem Ordner gelöscht.</item>
+        <item quantity="other">%d alte Kopien aus dem Ordner gelöscht.</item>
+    </plurals>
 </resources>

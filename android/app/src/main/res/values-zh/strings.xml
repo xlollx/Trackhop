@@ -5075,4 +5075,13 @@
     <plurals name="wanted_rescan_syncs">
         <item quantity="other">已启动 %1$d 个同步。</item>
     </plurals>
+    <string name="backup_keep_title">该文件夹中的副本保留多久</string>
+    <string name="backup_keep_ever">永久</string>
+    <plurals name="backup_keep_days">
+        <item quantity="other">%d 天</item>
+    </plurals>
+    <string name="backup_keep_desc">每次备份后，会从该文件夹删除较旧的副本：只删除 Trackhop 写入的文件，绝不删除每个歌单或配置的最新副本，也不会动文件夹里的其他内容。</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="other">已从文件夹删除 %d 个旧副本。</item>
+    </plurals>
 </resources>

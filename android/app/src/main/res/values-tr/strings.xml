@@ -5232,4 +5232,15 @@
         <item quantity="one">%1$d eşitleme başlatıldı.</item>
         <item quantity="other">%1$d eşitleme başlatıldı.</item>
     </plurals>
+    <string name="backup_keep_title">Bu klasördeki kopyalar ne kadar saklansın</string>
+    <string name="backup_keep_ever">Her zaman</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d gün</item>
+        <item quantity="other">%d gün</item>
+    </plurals>
+    <string name="backup_keep_desc">Eski kopyalar her yedeklemeden sonra o klasörden silinir: yalnızca Trackhop\'un oraya yazdığı dosyalar; bir listenin ya da kurulumun en yeni kopyası ve klasördeki başka hiçbir şey silinmez.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">Klasörden %d eski kopya silindi.</item>
+        <item quantity="other">Klasörden %d eski kopya silindi.</item>
+    </plurals>
 </resources>

@@ -929,10 +929,10 @@ leave the home-screen app and not come back to it.
   and on the Notifications page, with its page to stop it: it is never stopped by itself. Two run
   at a time, so the others would wait behind it.
 - **Backups** (*Tools › Backup & restore*) keep the last 5 versions of each playlist under **File
-  playlists**; older ones go by themselves. The backup folder, if you set one, keeps every version:
-  nothing is ever deleted there, so with daily backups and many playlists it grows over a year.
-  Delete there the old dated copies you no longer want (one that is still in File playlists is copied
-  again).
+  playlists**; older ones go by themselves. The backup folder, if you set one, keeps every version
+  unless you choose for how long (*How long to keep the copies in that folder*: for ever from the start,
+  or 30 days to a year). Then the older copies are deleted after each backup: only files Trackhop wrote,
+  never the newest copy of a playlist or of the set-up, and nothing else in the folder.
 - **After you restore a set-up**, Trackhop says what a file cannot bring and you choose again here:
   when the automatic backups run, the folders, and the playlists shared with other people, which need
   a new invite. The settings become the file's; the lists (blocklist, artists and venues you follow,
@@ -1434,7 +1434,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | Call | What it does |
 |---|---|
 | `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
-| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, backupKeepDays (days the copies there are kept; 0, the default, for ever), wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 
 **Updates**
 

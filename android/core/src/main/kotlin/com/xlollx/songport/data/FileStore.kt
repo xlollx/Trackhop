@@ -66,6 +66,8 @@ data class Settings(
     val onboardingDone: Boolean = false,
     /** Cartella (URI ad albero del selettore di sistema) dove copiare i backup; vuoto = nessuna. */
     val backupFolder: String = "",
+    /** Desktop and Docker: the copies in [backupFolder] older than this many days are deleted ([OldBackups]); 0, the default, keeps them all. */
+    val backupKeepDays: Int = 0,
     /**
      * "Missing on my server" saved to a folder after every sync (sync/WantedFolder): the folder (the
      * system picker's tree URI on the phone, a path on the server); blank = off.

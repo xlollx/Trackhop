@@ -195,6 +195,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             }
             val folder = if (b.containsKey("backupFolder")) b.text("backupFolder").orEmpty() else null
             folder?.takeIf { it.isNotEmpty() }?.let { f -> backupFolderProblem(f)?.let { return true.also { _ -> error(400, it) } } }
+            val keepDays = if (b.containsKey("backupKeepDays")) b.text("backupKeepDays")?.toIntOrNull()?.takeIf { it in 0..BACKUP_KEEP_MOST } ?: return true.also { error(400, "\"backupKeepDays\" is a number of days, up to $BACKUP_KEEP_MOST; 0 keeps every copy.") } else null
             // "Also save to a folder" (Tools › Missing on my server): the folder, its formats, one file per sync.
             val wFolder = if (b.containsKey("wantedFolder")) b.text("wantedFolder").orEmpty().trim() else null
             val touchesWanted = wFolder != null || b.containsKey("wantedFolderFormats") || b.containsKey("wantedFolderPerSync")
@@ -224,7 +225,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val signature = b.flag("descriptionSignature")
             env.store.updateSettings { s ->
                 s.copy(
-                    backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder,
+                    backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder, backupKeepDays = keepDays ?: s.backupKeepDays,
                     wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
                     isrcLookup = isrc ?: s.isrcLookup, descriptionSignature = signature ?: s.descriptionSignature,
                 )
@@ -527,6 +528,7 @@ private fun Web.settingsJson() = buildJsonObject {
     put("backupSchedule", s.backupSchedule.name.lowercase())
     if (env.may(Permissions.FOLDERS)) {
         put("backupFolder", s.backupFolder)
+        put("backupKeepDays", s.backupKeepDays)
         put("wantedFolder", s.wantedFolder)
         put("gamesFolder", s.gamesFolder)
         put("wantedFolderFormats", buildJsonArray { WantedFolder.parseFormats(s.wantedFolderFormats).let { f -> WantedFolder.FORMATS.filter { it in f }.forEach { add(it.name.lowercase()) } } })

@@ -5566,4 +5566,19 @@
         <item quantity="many">Uruchomiono %1$d synchronizacji.</item>
         <item quantity="other">Uruchomiono %1$d synchronizacji.</item>
     </plurals>
+    <string name="backup_keep_title">Jak długo trzymać kopie w tym folderze</string>
+    <string name="backup_keep_ever">Zawsze</string>
+    <plurals name="backup_keep_days">
+        <item quantity="one">%d dzień</item>
+        <item quantity="few">%d dni</item>
+        <item quantity="many">%d dni</item>
+        <item quantity="other">%d dnia</item>
+    </plurals>
+    <string name="backup_keep_desc">Starsze kopie są usuwane z tego folderu po każdej kopii zapasowej: tylko pliki zapisane tam przez Trackhop, nigdy najnowsza kopia playlisty ani konfiguracji i nic innego w folderze.</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="one">Usunięto z folderu %d starą kopię.</item>
+        <item quantity="few">Usunięto z folderu %d stare kopie.</item>
+        <item quantity="many">Usunięto z folderu %d starych kopii.</item>
+        <item quantity="other">Usunięto z folderu %d starej kopii.</item>
+    </plurals>
 </resources>

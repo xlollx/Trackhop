@@ -5075,4 +5075,13 @@
     <plurals name="wanted_rescan_syncs">
         <item quantity="other">%1$d件の同期を開始しました。</item>
     </plurals>
+    <string name="backup_keep_title">そのフォルダーのコピーを残す期間</string>
+    <string name="backup_keep_ever">ずっと</string>
+    <plurals name="backup_keep_days">
+        <item quantity="other">%d日</item>
+    </plurals>
+    <string name="backup_keep_desc">古いコピーはバックアップのたびにそのフォルダーから削除されます。対象はTrackhopが書いたファイルだけで、各プレイリストと設定の最新のコピーや、フォルダー内のほかのファイルは削除しません。</string>
+    <plurals name="backup_keep_deleted">
+        <item quantity="other">フォルダーから古いコピーを%d件削除しました。</item>
+    </plurals>
 </resources>
