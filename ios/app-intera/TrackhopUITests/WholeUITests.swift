@@ -11,6 +11,7 @@ final class WholeUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchEnvironment["PRETEND"] = environment["PRETEND"] ?? "http://127.0.0.1:18080"
+        app.launchEnvironment["DARK_AFTER"] = "15"
         XCUIDevice.shared.orientation = .portrait
         open(language: "en")
     }
@@ -170,6 +171,61 @@ final class WholeUITests: XCTestCase {
         let share = app.otherElements["ActivityListView"]
         XCTAssert(share.waitForExistence(timeout: 20), "iOS did not ask where the file goes")
         shot("31-file-out")
+    }
+
+    /// A sync of minutes, on a phone made ready by prove/intera.sh (a list of 600 songs, and a service that takes its time):
+    /// the question, the strip, the black screen, half a minute off the screen, the notification, an app that iOS ends.
+    func testLongSync() throws {
+        try XCTSkipUnless(environment["LONG"] == "1", "only on the phone made ready for it")
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        press("Run now")
+        let asks = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'This will take about'")).firstMatch
+        XCTAssert(asks.waitForExistence(timeout: 60), "no question about a long sync")
+        shot("40-question")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Keep the screen on'")).firstMatch.tap()
+        let allow = board.alerts.buttons["Allow"]
+        if allow.waitForExistence(timeout: 10) { shot("41-notifications"); allow.tap() }
+        XCTAssert(app.buttons["Screen stays on"].waitForExistence(timeout: 10), "nothing under the pages says how the sync goes")
+        shot("42-strip")
+        let black = app.descendants(matching: .any)["black screen"].firstMatch
+        XCTAssert(black.waitForExistence(timeout: 60), "the screen did not turn black")
+        shot("43-black")
+        let one = number(black.label)
+        sleep(8)
+        XCTAssertGreaterThan(number(black.label), one, "it does not count while black")
+        black.tap()
+        XCTAssert(app.buttons["Screen stays on"].waitForExistence(timeout: 10))
+        // Off the screen: half a minute later it waits, and says so.
+        XCUIDevice.shared.press(.home)
+        let paused = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'iOS stopped Trackhop at'")).firstMatch
+        XCTAssert(paused.waitForExistence(timeout: 60), "no notification of the pause")
+        shot("44-paused")
+        sleep(20)
+        app.activate()
+        let strip = app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9.,]+ of 600'")).firstMatch
+        XCTAssert(strip.waitForExistence(timeout: 30))
+        let back = number(strip.label)
+        sleep(12)
+        XCTAssertGreaterThan(number(strip.label), back, "it does not go on by itself")
+        shot("45-goes-on")
+        // Ended by iOS in the middle, without a word.
+        app.terminate()
+        open(language: "en")
+        XCTAssert(text("Paused since").waitForExistence(timeout: 20), "the first page does not say it")
+        shot("46-paused-since")
+        press("Go on")
+        XCTAssert(strip.waitForExistence(timeout: 60), "it does not go on after the end of the app")
+        XCTAssertGreaterThanOrEqual(number(strip.label), back, "it began again from the start")
+        shot("47-goes-on-again")
+    }
+    private func number(_ words: String) -> Int { Int(words.components(separatedBy: " of ")[0].filter(\.isNumber)) ?? -1 }
+
+    /// Settings › This iPhone, and what it does at the next start. A simulator has no code: nothing to ask, and the app must open.
+    func testThisIPhonesSettings() {
+        link("Settings")
+        shot("50-settings")
+        XCTAssert(text("This iPhone").waitForExistence(timeout: 20))
+        XCTAssert(web.descendants(matching: .any).matching(NSPredicate(format: "label == 'Long syncs' AND elementType != 48")).firstMatch.exists, "the field has not its label's name")
     }
 
     private func open(language: String, more: [String] = []) {

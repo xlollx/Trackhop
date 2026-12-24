@@ -14,7 +14,7 @@ echo "Simulator: $RUNTIME"
 PHONE=$(xcrun simctl create "Trackhop whole" "${RUNTIME#*|}" "${RUNTIME%|*}")
 xcrun simctl bootstatus "$PHONE" -b
 xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --batteryLevel 100 || true
-python3 prove/tidal-finto.py 18080 "$OUT/tidal.log" & FAKE=$!
+SLOW=1.5 python3 prove/tidal-finto.py 18080 "$OUT/tidal.log" & FAKE=$!
 trap 'kill $FAKE 2>/dev/null || true; xcrun simctl delete "$PHONE" || true' EXIT
 XC=(-project app-intera/Trackhop.xcodeproj -scheme Trackhop -configuration Release -destination "id=$PHONE" -derivedDataPath build/xcode-intera CODE_SIGN_IDENTITY=-)
 xcodebuild build-for-testing "${XC[@]}" > "$OUT/build.log" 2>&1 || { grep -E "error:|\*\* " "$OUT/build.log" | sort -u | head -40; exit 1; }
@@ -23,6 +23,25 @@ END=0
 xcrun simctl install "$PHONE" build/xcode-intera/Build/Products/Release-iphonesimulator/Trackhop.app && cp prove/songs.csv "$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data)/Documents/From the phone.csv" || echo "no list in Files"
 TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -resultBundlePath "$OUT/whole.xcresult" > "$OUT/whole.log" 2>&1 || END=1
 grep -E "error:|Test [Cc]ase|\*\* " "$OUT/whole.log" | sort -u | head -40 || true
+# A sync of minutes, on the same phone, signed in by the tests above: 600 songs of a list, on a service that takes its time.
+xcrun simctl terminate "$PHONE" com.xlollx.trackhop.whole 2>/dev/null || true
+DATA="$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data)/Library/Application Support/Trackhop"
+python3 - "$DATA" <<'PY' || END=1
+import json, os, sys
+d = sys.argv[1]; os.makedirs(d + "/csv", exist_ok=True)
+open(d + "/csv/Slow list.csv", "w").write("Title,Artist\n" + "".join("Slow song %d,Slow band\n" % i for i in range(1, 601)))
+s = json.load(open(d + "/store.json")); ref = lambda p, i, n: {"provider": p, "playlistId": i, "playlistName": n}
+s["jobs"] = [{"id": "slow", "name": "Slow list", "source": ref("csv", "Slow list", "Slow list"), "target": ref("tidal", "pl-3", "Slow evening")}]
+json.dump(s, open(d + "/store.json", "w"))
+print("sign-ins in the app's folder:", os.path.exists(d + "/tokens.json"))
+PY
+TEST_RUNNER_LONG=1 TEST_RUNNER_SHOTS="$OUT/shots" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]}" -only-testing:TrackhopUITests/WholeUITests/testLongSync > "$OUT/long.log" 2>&1 || END=1
+grep -E "error:|Test [Cc]ase|\*\* " "$OUT/long.log" | sort -u | head -20 || true
+python3 - "$OUT/tidal.log" <<'PY' | tee "$OUT/searched.txt" || true
+import collections, re, sys
+n = collections.Counter(re.findall(r"slow(?:%20|\+|%2520)song(?:%20|\+|%2520)(\d+)", open(sys.argv[1]).read().lower()))
+print("%d songs searched, %d of them more than once" % (len(n), sum(1 for v in n.values() if v > 1)))
+PY
 # What it weighs in memory, a minute after the start and with nobody touching it.
 SIMCTL_CHILD_PRETEND=http://127.0.0.1:18080 xcrun simctl launch "$PHONE" com.xlollx.trackhop.whole || true
 sleep 20; ps -axo rss,command | grep -E "Trackhop.app/Trackhop|WebKit.WebContent" | grep -v grep | tee "$OUT/memory.txt" || true
