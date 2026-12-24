@@ -171,8 +171,8 @@ A new `schema.sql` or `remove_old_kit.sql` needs a new permalink in the steps, i
   A name of ordinary words only is pointed at, unless the log writes it as a name or with its own capitals ("Summer Hits").
 - A plugin's name like `Track hop` or `Tr4ckhop` passes the name rule.
 - An account's name of one or two letters is pointed at, not hidden, in free text.
-- Pointed at, not hidden: a person's name Trackhop does not know, a phone number without `+`, a known name in lookalike letters. Neither: a phone number,
-  an e-mail or the word "Bearer" in lookalike or full-width letters. No code of ours writes them (the rows `seen` and `stays` of `shapes.tsv`).
+- Pointed at, not hidden: a person's name Trackhop does not know, a phone number without `+`, a known name in lookalike letters. Neither: a phone number
+  or an e-mail in full-width characters, a short key after the word "Bearer" in lookalike letters. No code of ours writes them (the rows `seen` and `stays` of `shapes.tsv`).
 
 - A send whose answer never arrived has a name of its device alone (it starts with U, which is in no code). Until it is found that
   name means nothing to the developer. If the same text is sent again meanwhile, two reports arrive.
