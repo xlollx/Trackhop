@@ -1,10 +1,12 @@
-# The iPhone alpha through SideStore
+# The iPhone app through SideStore
 
-How the unsigned `.ipa` built from `ios/` (branch `ios-alpha`) would reach testers. **Nothing here is published.**
+How the unsigned `.ipa` of the whole app (`ios/app-intera`) reaches people. **Nothing here is published yet.**
 Before anything is, go through [CHECKLIST.md](CHECKLIST.md).
 
 | File | What it is |
 |---|---|
+| `.github/workflows/ios-release.yml` | Builds a version: tests on a simulator, the `.ipa`, the source. With a tag it publishes them |
+| `notes/<version>.txt` | What is new, in a few plain lines. Without it no version is built |
 | `source.template.json` | The app's page in SideStore: texts, icon, colour. No version in it |
 | `make_source.py` | Checks an `.ipa` and writes the finished source: version, date, size, checksum, address, oldest iOS, privacy texts |
 | `test_make_source.py` | `python3 -m unittest discover packaging/ios` |
@@ -12,20 +14,21 @@ Before anything is, go through [CHECKLIST.md](CHECKLIST.md).
 
 ## Making a version
 
-1. Raise `MARKETING_VERSION` in the app's project. **SideStore compares only this number**: the same version with a
-   higher build number is never offered as an update.
-2. Get the `.ipa` from the iOS workflow's run and write the source:
+1. Raise `MARKETING_VERSION` in `ios/app-intera/Version.xcconfig`. **SideStore compares only this number**: the same version
+   with a higher build number is never offered as an update. Write `notes/<version>.txt`.
+2. **Try**: run "iPhone release" by hand (until it is on main: "iPhone (trial)" on the branch `ios-alpha`, box `release`).
+   The artifact `Trackhop-iphone` has the `.ipa`, `source.json` and the tests for a real iPhone. Nothing is published.
+   Then the real iPhones: "Real phones (BrowserStack)" takes that `.ipa` (box `iphone`).
+3. **Publish**: push the tag `ios-v<version>` on that commit. The workflow builds it again, makes the GitHub **prerelease**
+   (never "latest": the Android app's update check reads `releases/latest`), downloads the file back to see that it is what
+   the source says, and then puts `docs/ios/source.json` on the site. In this order, because SideStore offers what the
+   source says at once, to everybody, and refuses a file with another size or checksum.
 
-   ```bash
-   python3 packaging/ios/make_source.py Trackhop-alpha-unsigned.ipa --notes "What is new" \
-     --previous docs/ios/source.json --out docs/ios/source.json
-   ```
+How people hear of it: SideStore reads the source again by itself and shows **Update** next to Trackhop, with the words of
+the notes. The first version in the list is the newest; the older ones stay below it.
 
-   The first time there is no `--previous`. A wrong `.ipa` (signed, for the simulator, with extensions, another id, a
-   name with special letters) is refused and nothing is written.
-3. Put **that same file** on GitHub in a release `ios-v<version>`, marked **prerelease, never latest**: the Android app's
-   update check reads `releases/latest`. SideStore refuses a file whose size or checksum is not the one in the source.
-4. Then publish the source. It is live at once for everybody: the `.ipa` has to be there first.
+A wrong `.ipa` (signed, for the simulator, with extensions, another id, a name with special letters) or a version that is
+not higher stops the run before anything is published.
 
 ## Where it lives
 
@@ -34,6 +37,21 @@ Before anything is, go through [CHECKLIST.md](CHECKLIST.md).
 - **`.ipa`**: GitHub releases. Any https address works.
 - **Link that adds the source**: `sidestore://source?url=https://trackhop.org/ios/source.json`. It works only with
   SideStore already installed.
+- **The app's id**, `com.xlollx.trackhop.whole`: after the first release it can never change either, or everybody starts
+  again from an empty app.
+
+## What SideStore asks, today
+
+From its own pages, read again on 24/12/2026: [make a source](https://docs.sidestore.io/docs/advanced/app-sources),
+[FAQ](https://docs.sidestore.io/docs/faq), [install](https://docs.sidestore.io/docs/installation/install).
+
+- **The `.ipa`**: "Your apps shouldn't need any modification to work with SideStore": it signs them again with the user's own
+  certificate. No signature of ours is needed, not even an ad hoc one.
+- **The source**: AltStore's format, **without `marketplaceID` and the build number**, or SideStore takes it for one of
+  Apple's notarized sources and refuses it.
+- **The user**: iOS 15 or later with a passcode, a free Apple Account, Wi-Fi, SideStore's VPN app on at every install, update and
+  renewal; a computer only for the first install, and to replace a pairing file that has stopped working. At most 3 apps at
+  a time with a free account, SideStore included.
 
 ## What we know, and from where
 
@@ -46,7 +64,7 @@ Read on 23/12/2026. "Code" is SideStore's own at tag `0.7.0-alpha` (commit `6032
 | `sha256` is not in AltStore's guide; SideStore checks it when it is there | Code, `VerifyAppOperation.swift` |
 | Every privacy text and entitlement must be listed, or AltStore refuses the app | [AltStore](https://faq.altstore.io/developers/make-a-source) |
 | The first version in the list that fits the phone's iOS is "the latest"; it is an update only if its `version` is higher | [AltStore](https://faq.altstore.io/developers/updating-apps); code, `InstalledApp.swift` (`hasUpdate`) |
-| An unsigned `.ipa` is right: SideStore signs it with the user's own certificate. It is a zip with `Payload/<name>.app` | [FAQ](https://docs.sidestore.io/docs/faq); code, `ResignAppOperation.swift` |
+| An unsigned `.ipa` is right (BrowserStack too takes it and signs it itself: run 51666709006): SideStore signs it with the user's own certificate. It is a zip with `Payload/<name>.app` | [FAQ](https://docs.sidestore.io/docs/faq); code, `ResignAppOperation.swift` |
 | The app's name is sent to Apple: letters outside plain ASCII can give error 3009 | [Error codes](https://docs.sidestore.io/docs/troubleshooting/error-codes); code, `FetchProvisioningProfilesOperation.swift` |
 | Free account: 3 apps on the phone (SideStore is one), 10 App IDs, all lasting 7 days. Each extension takes an App ID | [Apple](https://developer.apple.com/help/account/basics/about-your-developer-account), [AltStore](https://faq.altstore.io/altstore-classic/app-ids) |
 | Free account, allowed by Apple: app groups, background modes, data protection, Keychain sharing. Not allowed: push, associated domains, iCloud, Sign in with Apple, VPN, Siri, access to Wi-Fi information | [Apple](https://developer.apple.com/help/account/reference/supported-capabilities-ios) |

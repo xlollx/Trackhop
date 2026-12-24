@@ -1,7 +1,7 @@
 ---
 published: false
 title: Prova l'alpha di Trackhop su iPhone
-description: Come installare la prima alpha di Trackhop per iPhone con SideStore, cosa fa e cosa non fa, il rinnovo ogni 7 giorni e cosa mandarci quando qualcosa non va.
+description: Come installare la prima alpha di Trackhop per iPhone con SideStore, cosa funziona e cosa no, il rinnovo ogni 7 giorni senza computer e cosa mandarci quando qualcosa non va.
 lang: it
 i18n: iphone-alpha
 ---
@@ -13,24 +13,28 @@ i18n: iphone-alpha
 Questa è un'**alpha**: un primo tentativo, per chi ama provare le cose. Può bloccarsi, sbagliare o perdere i suoi dati.
 Usa playlist di prova, non quelle a cui tieni.
 
-## Cosa fa e cosa non fa
+## Cosa funziona e cosa no
 
-Fa questo:
+È lo stesso Trackhop di Docker e Desktop, che gira sull'iPhone stesso. Niente di tuo passa da un nostro server.
 
-- crea una playlist sul **tuo Navidrome** (o un altro server Subsonic) da un elenco di brani: un file (CSV, M3U e altri) o
-  un testo incollato;
-- copia una playlist da un server di questo tipo a un altro;
-- mostra i brani che non ha trovato.
+Funziona nelle nostre prove, su un iPhone simulato:
 
-Non fa questo:
+- l'accesso al tuo server musicale (Navidrome e altri che parlano Subsonic) e a TIDAL;
+- le sincronizzazioni da un elenco a un server, con i brani che non ha trovato;
+- playlist, doppioni, un elenco preso da un file o incollato;
+- una sincronizzazione lunga che aspetta quando esci dall'app e riprende quando torni.
 
-- non funziona con Spotify, YouTube Music, Apple Music, Jellyfin o altri servizi;
-- non sincronizza da sola: ogni sincronizzazione la avvii tu, e l'app resta aperta e in primo piano finché non finisce;
-- non toglie brani e non tiene uguali due playlist nei due versi;
-- non parla italiano: questa versione è solo in inglese.
+Non è ancora stato provato con un account vero di nessun servizio musicale. Se uno non accede, è proprio questo che vogliamo
+sapere.
 
-Non hai un server tuo? Allora per ora quest'alpha non ti serve. [Trackhop su iPhone](trackhop-su-iphone) dice cosa funziona
-oggi.
+Non funziona, o non ancora:
+
+- **sincronizzazioni da sole, o con l'iPhone bloccato.** iOS ferma ogni app circa mezzo minuto dopo che ne esci. Avvia una
+  sincronizzazione e lascia Trackhop aperto: può tenere acceso lo schermo per te. Per farle ogni notte usa
+  [Trackhop su Docker](docker) o [Desktop](desktop), e l'iPhone per guardarle;
+- **YouTube Music** per ora chiede una chiave tua, e **Apple Music** non c'è ancora;
+- **lingue**: molte pagine sono solo in inglese;
+- i widget e le scorciatoie dell'app Android.
 
 ## Prima di iniziare
 
@@ -79,14 +83,14 @@ cambiare un po' da una versione di iOS all'altra.
 
 1. Con la VPN accesa, apri questo link sull'iPhone: `sidestore://source?url=https://trackhop.org/ios/source.json`
    *(non ancora online)*. Aggiunge Trackhop a SideStore.
-2. In SideStore apri **Trackhop Alpha** e installala.
+2. In SideStore apri **Trackhop** e installala.
 3. La prima volta che aggiungi un server di casa, l'iPhone chiede se Trackhop può trovare dispositivi sulla **rete locale**:
    consentilo. Puoi cambiarlo in **Impostazioni › Privacy e sicurezza › Rete locale**.
 
 ## Ogni 7 giorni
 
 Apple fa funzionare le app installate così per **7 giorni**. Poi non si aprono più finché non le rinnovi. È la regola di Apple
-per gli account gratuiti e non possiamo cambiarla.
+per gli account gratuiti e non possiamo cambiarla. **Si rinnova sull'iPhone stesso, senza computer**:
 
 - **A mano**: con il Wi-Fi, accendi la VPN, apri SideStore, **My Apps › Refresh All**. Fallo ogni cinque o sei giorni. Se con
   WireGuard non riesce, chiudi del tutto SideStore, riaprila e riprova.
@@ -94,7 +98,7 @@ per gli account gratuiti e non possiamo cambiarla.
   anche **Refresh All Apps**, che puoi far partire a orari fissi; Wi-Fi e VPN devono comunque essere accesi.
 - **I tuoi dati restano** quando rinnovi. Se i 7 giorni sono passati, non cancellare l'app: rinnovala
   *(da confermare su un iPhone vero)*.
-- Dopo un aggiornamento di iOS il file di abbinamento può smettere di funzionare, a volte anche in altri giorni. Collega l'iPhone
+- Il computer torna a servire solo se il file di abbinamento smette di funzionare: dopo un aggiornamento di iOS, a volte anche in altri giorni. Collega l'iPhone
   al computer e [sostituiscilo con iloader](https://docs.sidestore.io/docs/advanced/pairing-file).
 
 ## Aggiornamenti
@@ -110,21 +114,21 @@ Quando c'è un **aggiornamento**, SideStore lo mostra accanto a Trackhop. Non ca
 [issue](https://github.com/xlollx/Trackhop/issues/new/choose), in italiano o in inglese. Scrivi:
 
 - il modello di iPhone e la versione di iOS;
-- la versione di Trackhop, in fondo alla pagina sull'alpha, e quella di SideStore;
-- quale server usi (per esempio Navidrome 0.58), e se l'iPhone era in casa o fuori;
+- la versione di Trackhop, in fondo a ogni pagina, e quella di SideStore;
+- quali servizi musicali o quale server usi (per esempio Navidrome 0.58), e se l'iPhone era in casa o fuori;
 - cosa hai fatto, cosa ti aspettavi e cosa hai visto. Un'immagine aiuta;
-- il registro: nella pagina sull'alpha, **Share the log**.
+- il registro: **Log** nel menu di Trackhop, poi **Report an issue on GitHub**, che lo scrive per te.
 
-**Non mandare mai password, l'indirizzo del tuo server o il tuo account Apple.** L'app toglie dal registro password, indirizzi e
-nomi utente, ma i nomi di brani e playlist restano. Le issue sono pubbliche: leggi il registro e guarda bene l'immagine prima
-di mandarli.
+**Non mandare mai password, l'indirizzo del tuo server o il tuo account Apple.** Nel registro possono esserci l'indirizzo del tuo
+server, il tuo nome utente e i nomi di brani e playlist. Le issue sono pubbliche: leggi il registro, guarda bene l'immagine e
+togli ciò che è tuo prima di mandarli.
 
 Funziona? Diccelo lo stesso, con il modello di iPhone e la versione di iOS. Non abbiamo un iPhone nostro: è così che scopriamo
 dove gira.
 
 ## Smettere di provarla
 
-Cancella Trackhop Alpha come qualsiasi altra app. Le playlist che ha creato restano sul tuo server. Se non hai altre app da
+Cancella Trackhop come qualsiasi altra app. Le playlist che ha creato restano sui tuoi servizi. Se non hai altre app da
 SideStore, cancella anche SideStore e l'app VPN, e disattiva la Modalità sviluppatore.
 
 [English](iphone-alpha)

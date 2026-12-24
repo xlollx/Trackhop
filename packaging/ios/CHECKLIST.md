@@ -1,13 +1,14 @@
 # Before offering the iPhone alpha to anyone
 
 Everything must be ticked. "Phone" means a real iPhone with a free Apple Account: simulators and BrowserStack do not
-show signing, renewal or the Keychain after it.
+show SideStore's signing, the renewal or the Keychain after it.
 
 ## The package
 
-- [ ] The iOS workflow is green on the exact commit of the `.ipa`.
+- [ ] "iPhone release" is green on the exact commit of the tag, and "Real phones (BrowserStack)" on its `.ipa`: somebody watched
+      the videos, not only the green mark.
 - [ ] `make_source.py` accepts that `.ipa` (id, name in plain letters, no extensions, unsigned, iPhone build).
-- [ ] The app id is final. Changing it later means a new, empty app for everybody.
+- [ ] The app id (`com.xlollx.trackhop.whole`) is final. Changing it later means a new, empty app for everybody.
 - [ ] Two signatures on a copy work on a Mac: `codesign -f -s - Payload/Trackhop.app`, then `codesign -v`.
 - [ ] AGPL-3.0: the release names the commit it was built from.
 
@@ -28,14 +29,14 @@ show signing, renewal or the Keychain after it.
 ## The words
 
 - [ ] "Alpha" in the name, on the first screen, in the source and in the guide.
-- [ ] The log shared from the app was read by a person: no password, no address, no user name.
+- [ ] The log was read by a person: no password. It can hold addresses and user names: the guide says to take them out.
 - [ ] The app's texts, the source and the guide say the same things about what it does.
 - [ ] The bug report form has a place for iPhone (today it asks for the Android version).
 - [ ] `guide/iphone`, `guide/trackhop-su-iphone` and the home page no longer say that there is no iPhone app.
 
 ## Publishing (only with the owner's yes, in this order)
 
-- [ ] Release `ios-v<version>` as a **prerelease, never latest**. `releases/latest` is still the Android app.
+- [ ] The tag `ios-v<version>`: the release is a **prerelease, never latest**. `releases/latest` is still the Android app.
 - [ ] The file downloaded from the release has the size and `sha256` written in the source.
 - [ ] `docs/ios/source.json` published; SideStore adds it and shows the app.
 - [ ] Both guides: `published: false` taken out, links from the iPhone pages added.

@@ -1,7 +1,7 @@
 ---
 published: false
 title: Try the Trackhop alpha on iPhone
-description: How to install the first Trackhop alpha for iPhone with SideStore, what it does and does not do, the renewal every 7 days, and what to send when something fails.
+description: How to install the first Trackhop alpha for iPhone with SideStore, what works and what does not, the renewal every 7 days without a computer, and what to send when something fails.
 i18n: iphone-alpha
 ---
 
@@ -12,23 +12,28 @@ i18n: iphone-alpha
 This is an **alpha**: a first try, for people who like trying things. It can stop, get things wrong or lose its data.
 Use test playlists, not the ones you care about.
 
-## What it does, and what it does not
+## What works, and what does not
 
-It does:
+It is the same Trackhop as on Docker and Desktop, running on the iPhone itself. Nothing of yours goes through a server of
+ours.
 
-- make a playlist on **your own Navidrome** (or another Subsonic server) from a list of songs: a file (CSV, M3U and
-  others) or text you paste;
-- copy a playlist from one such server to another;
-- show the songs it did not find.
+Works in our tests, on a simulated iPhone:
 
-It does not:
+- signing in to your own music server (Navidrome and others that speak Subsonic), and to TIDAL;
+- syncs from a list to a server, with the songs it did not find;
+- playlists, duplicates, a list brought in as a file or pasted;
+- a long sync that waits when you leave the app and goes on when you come back.
 
-- work with Spotify, YouTube Music, Apple Music, Jellyfin or any other service;
-- sync by itself: you start each sync, and the app stays open and in front until it ends;
-- remove songs, or keep two playlists the same in both directions;
-- speak Italian: this version is in English only.
+Not tried yet with a real account of any music service. If one does not sign in, that is what we want to hear about.
 
-No server of your own? Then this alpha has nothing for you yet. [Trackhop on iPhone](iphone) says what works today.
+Does not work, or not yet:
+
+- **syncs by themselves, or with the iPhone locked.** iOS stops every app about half a minute after you leave it. Start a sync
+  and leave Trackhop open: it can keep the screen on for you. For syncs every night, use
+  [Trackhop on Docker](docker) or [Desktop](desktop), and the iPhone to look at them;
+- **YouTube Music** needs a key of your own for now, and **Apple Music** is not there yet;
+- **languages**: many pages are in English only;
+- the Android app's widgets and shortcuts.
 
 ## Before you start
 
@@ -75,14 +80,14 @@ follow theirs.
 
 1. With the VPN on, open this link on the iPhone: `sidestore://source?url=https://trackhop.org/ios/source.json`
    *(not online yet)*. It adds Trackhop to SideStore.
-2. Open **Trackhop Alpha** in SideStore and install it.
+2. Open **Trackhop** in SideStore and install it.
 3. The first time you add a server at home, the iPhone asks if Trackhop may find devices on your **local network**: allow it.
    You can change it in **Settings › Privacy & Security › Local Network**.
 
 ## Every 7 days
 
 Apple lets apps installed this way work for **7 days**. Then they no longer open until you renew them. It is Apple's rule for
-free accounts, and we cannot change it.
+free accounts, and we cannot change it. **You renew it on the iPhone itself, without a computer**:
 
 - **By hand**: on Wi-Fi, turn the VPN on, open SideStore, **My Apps › Refresh All**. Do it every five or six days. If it fails
   with WireGuard, close SideStore completely, open it and try again.
@@ -90,7 +95,7 @@ free accounts, and we cannot change it.
   is also **Refresh All Apps**, which you can run on a schedule; Wi-Fi and the VPN still have to be on.
 - **Your data stays** when you renew. If the 7 days have passed, do not delete the app: renew it
   *(to be confirmed on a real iPhone)*.
-- After an iOS update the pairing file may stop working, sometimes on other days too. Connect the iPhone to the computer and
+- The computer comes back only if the pairing file stops working: after an iOS update, sometimes on other days too. Connect the iPhone to the computer and
   [replace it with iloader](https://docs.sidestore.io/docs/advanced/pairing-file).
 
 ## Updates
@@ -106,21 +111,21 @@ SideStore shows an **update** next to Trackhop when there is one. Do not delete 
 [issue](https://github.com/xlollx/Trackhop/issues/new/choose), in English or Italian. Write:
 
 - the iPhone model and the iOS version;
-- Trackhop's version, at the bottom of the page about the alpha, and SideStore's;
-- which server you use (for example Navidrome 0.58), and whether the iPhone was at home or away;
+- Trackhop's version, at the bottom of every page, and SideStore's;
+- which music services or server you use (for example Navidrome 0.58), and whether the iPhone was at home or away;
 - what you did, what you expected and what you saw. A picture helps;
-- the log: on the page about the alpha, **Share the log**.
+- the log: **Log** in Trackhop's menu, then **Report an issue on GitHub**, which fills it in for you.
 
-**Never send passwords, your server's address or your Apple Account.** The app takes passwords, addresses and user names out
-of the log, but names of songs and playlists stay. Issues are public: read the log, and look at the picture, before you send
-them.
+**Never send passwords, your server's address or your Apple Account.** The log can hold the address of your server, your user
+name and the names of songs and playlists. Issues are public: read the log, and look at the picture, and take out what is
+yours before you send them.
 
 It works? Tell us that too, with the iPhone model and the iOS version. We have no iPhone of our own, so it is how we learn
 where it runs.
 
 ## Stop trying it
 
-Delete Trackhop Alpha like any other app. The playlists it made stay on your server. If you have no other app from SideStore,
+Delete Trackhop like any other app. The playlists it made stay on your services. If you have no other app from SideStore,
 delete SideStore and the VPN app too, and turn off Developer Mode.
 
 [Italiano](alpha-su-iphone)
