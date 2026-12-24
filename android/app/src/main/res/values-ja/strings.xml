@@ -149,7 +149,7 @@
     <string name="always_available">常に利用可能</string>
 
     <string name="provider_note_spotify">Spotify アカウントが必要です。プレイリストとお気に入りの曲に対応しています。</string>
-    <string name="provider_note_ytm">YouTube Music のプレイリストと高く評価した曲を、このバージョンに組み込まれたウェブプレーヤー自体のインターフェース経由で扱います。Google アカウントでログインするだけで、Google Cloud プロジェクトも割り当て上限も不要です。Google の公式 API ではありません。ログイン前に表示される注意事項をお読みください。</string>
+    <string name="provider_note_ytm">YouTube Music のプレイリストと高く評価した曲を、このバージョンに組み込まれたウェブプレーヤー自体のインターフェース経由で扱います。Google アカウントでログインするだけで、Google Cloud プロジェクトも割り当て上限も不要です。Google の公式 API ではありません。ログイン前に表示される注意事項をお読みください。 プレイリストは YouTube アプリにも表示されます。同じものです。</string>
     <string name="ytm_not_installed_hint">GitHub からコンパニオンアプリ「Trackhop Bridge」をインストールし、ここに戻って「接続」を押してください。公式の方法を使いたい場合は、下の「YouTube Music (Google API)」カードをご利用ください。</string>
     <string name="ytm_not_installed">Trackhop Bridge がインストールされていません。</string>
     <string name="ytm_install">Bridge を入手</string>
@@ -2696,7 +2696,7 @@
     <string name="shared_link_hint">送られてきたリンクを貼り付けるか、メッセージから開いてください。</string>
     <string name="shared_code_label">グループコード</string>
     <string name="jiosaavn_label">JioSaavn（公開リンク・非公式）</string>
-    <string name="provider_note_jiosaavn">JioSaavn の公開プレイリスト・アルバム・曲を読み取り専用・ログインなしで：リンク（jiosaavn.com/featured/…、/album/…、/song/…）を同期の元として貼り付けます。公式のインターフェースではないため、サイトが変わると動かなくなることがあります。</string>
+    <string name="provider_note_jiosaavn">JioSaavn の公開プレイリスト・アルバム・曲を読み取り専用・ログインなしで：リンク（jiosaavn.com/featured/…、/album/…、/song/…）を同期の元として貼り付けます。公式のインターフェースではなく、JioSaavn の規約に反します。サイトが変わると動かなくなることがあります。</string>
     <string name="jiosaavn_not_public">この JioSaavn のリンクは非公開か存在しません：公開リンクのみ使えます</string>
     <string name="jiosaavn_changed">JioSaavn のサイトが変わりました。Trackhop の更新が必要です</string>
     <string name="gaana_label">Gaana（公開リンク・非公式）</string>
@@ -5046,4 +5046,5 @@
     <string name="whats_new_25_server_body">サーバーの検索が、サーバーにある曲を見落としたとき、Trackhop はそのアーティストの曲の中から探します。手動の検索ではそれらを先に表示し、結果も増えました。Plex、Jellyfin、Emby、Navidrome、Kodi、Lyrion、Mopidy などに対応しています。サーバーのアドレスは http:// なしで入力でき、https で応答がないときは、何を入力すればよいかを表示します。</string>
     <string name="whats_new_25_backup_title">バックアップを復元してもリストはそのまま</string>
     <string name="whats_new_25_backup_body">すでに使っている Trackhop では、ブロックリストとフォロー中のアーティストや会場は置き換えられず、ファイルの内容と統合されます。暗号化バックアップは、通知チャンネルのキーも Desktop や Docker との間で引き継ぎます。復元後は、自動バックアップとそのフォルダーのように自動では戻らないものも表示され、ボタンから選び直せます。</string>
+    <string name="apple_signin_refused">%1$s: Apple がサインインを拒否しました (403: %2$s)。期限切れか、取り消された可能性があります。アカウントからもう一度サインインしてください。それでも拒否される場合は、この Apple ID に有効な Apple Music のサブスクリプションがあるか確認してください。ライブラリの利用に必要です。</string>
 </resources>

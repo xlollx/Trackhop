@@ -149,7 +149,7 @@
     <string name="always_available">Her zaman kullanılabilir</string>
 
     <string name="provider_note_spotify">Spotify hesabı gerektirir. Çalma listeleri ve Beğenilen Şarkılar.</string>
-    <string name="provider_note_ytm">YouTube Music çalma listeleri ve beğeniler, bu sürüme yerleşik web oynatıcının kendi arayüzü üzerinden: Google hesabınızla oturum açın; Google Cloud projesi yok, kota yok. Resmi bir Google API\'si değildir: oturum açmadan önce gösterilen bildirimi okuyun.</string>
+    <string name="provider_note_ytm">YouTube Music çalma listeleri ve beğeniler, bu sürüme yerleşik web oynatıcının kendi arayüzü üzerinden: Google hesabınızla oturum açın; Google Cloud projesi yok, kota yok. Resmi bir Google API\'si değildir: oturum açmadan önce gösterilen bildirimi okuyun. Çalma listeleri YouTube uygulamasında da görünür: aynı listelerdir.</string>
     <string name="ytm_not_installed_hint">GitHub\'dan \"Trackhop Bridge\" yardımcı uygulamasını yükleyin, sonra buraya dönüp Bağlan\'a basın. Resmi yolu mu tercih ediyorsunuz? Aşağıdaki \"YouTube Music (Google API)\" kartını kullanın.</string>
     <string name="ytm_not_installed">Trackhop Bridge yüklü değil.</string>
     <string name="ytm_install">Bridge\'i indir</string>
@@ -2757,7 +2757,7 @@
     <string name="shared_link_hint">Size gönderilen bağlantıyı yapıştırın veya mesajdan açın.</string>
     <string name="shared_code_label">Grup kodu</string>
     <string name="jiosaavn_label">JioSaavn (herkese açık bağlantılar, resmî değil)</string>
-    <string name="provider_note_jiosaavn">Herkese açık JioSaavn listeleri, albümleri ve şarkıları, salt okunur ve giriş yapmadan: bağlantıyı (jiosaavn.com/featured/…, /album/…, /song/…) bir eşitlemenin kaynağı olarak yapıştırın. Resmî bir arayüz değildir: site değişirse çalışmayı bırakabilir.</string>
+    <string name="provider_note_jiosaavn">Herkese açık JioSaavn listeleri, albümleri ve şarkıları, salt okunur ve giriş yapmadan: bağlantıyı (jiosaavn.com/featured/…, /album/…, /song/…) bir eşitlemenin kaynağı olarak yapıştırın. Resmî bir arayüz değildir, JioSaavn\'ın koşullarına aykırıdır: site değişirse çalışmayı bırakabilir.</string>
     <string name="jiosaavn_not_public">Bu JioSaavn bağlantısı gizli ya da yok: yalnızca herkese açık bağlantılar çalışır</string>
     <string name="jiosaavn_changed">JioSaavn sitesini değiştirdi; Trackhop güncellenmeli</string>
     <string name="gaana_label">Gaana (herkese açık bağlantılar, resmî değil)</string>
@@ -5202,4 +5202,5 @@
     <string name="whats_new_25_server_body">Sunucunun araması, sunucuda olan bir şarkıyı kaçırırsa Trackhop o sanatçının şarkılarına bakar. Elle arama önce onları gösterir ve daha çok sonuç verir. Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy ve diğerlerinde. Sunucunun adresini http:// olmadan yazabilirsin; https yanıt vermezse Trackhop ne yazacağını söyler.</string>
     <string name="whats_new_25_backup_title">Geri yüklenen yedek listelerini korur</string>
     <string name="whats_new_25_backup_body">Kullanılan bir Trackhop\'ta engel listesi ile takip ettiğin sanatçılar ve mekânlar dosyadakilerle birleştirilir, değiştirilmez. Şifreli yedek, bildirim kanallarının anahtarlarını da Desktop ve Docker\'a ve oradan taşır. Geri yüklemeden sonra Trackhop, otomatik yedekler ve klasörleri gibi kendiliğinden gelmeyenleri söyler, yeniden seçme düğmeleriyle.</string>
+    <string name="apple_signin_refused">%1$s: Apple oturum açmanı reddetti (403: %2$s). Süresi dolmuş veya iptal edilmiş olabilir: Hesaplar\'dan yeniden oturum aç. Apple yine reddederse bu Apple Kimliği\'nin etkin bir Apple Music aboneliği olup olmadığını kontrol et: kitaplık için gereklidir.</string>
 </resources>

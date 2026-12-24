@@ -38,6 +38,8 @@ class MopidyProvider(override val slot: String = "") : CredentialsProvider() {
     override val noteName = "provider_note_mopidy"
     override val beta = true
     override val loginForm = LoginForm(needsUrl = true, needsUser = false, needsSecret = false, hintName = "login_hint_mopidy")
+    /** Mopidy has no password of its own: one that asks for it sits behind a proxy. */
+    override val offersExtraHeaders: Boolean get() = true
     // Mopidy's models (docs.mopidy.com, api/models: Track) have no lyrics, nor does its core API.
     override val lyricsSupport: LyricsSupport get() = LyricsSupport.UNSUPPORTED
     // Saving a playlist under a new name gives it a new uri (it is a file named after it): the syncs
@@ -47,7 +49,8 @@ class MopidyProvider(override val slot: String = "") : CredentialsProvider() {
 
     override suspend fun login(ctx: Env, url: String, user: String, secret: String) {
         val t = Tokens(accessToken = "", extra = mapOf("url" to normalizeUrl(url).removeSuffix("/mopidy")))
-        val version = runCatching { rpc(ctx, t, "core.get_version", read = true).str }.getOrNull()
+        val version = runCatching { rpc(ctx, t, "core.get_version", read = true).str }
+            .getOrElse { e -> if (e is ProviderException && (e.code == 401 || e.code == 403)) throw e else null }
         if (version.isNullOrBlank()) throw ProviderException(ctx.text("error_mopidy_not_found"))
         save(ctx, t)
     }
@@ -59,6 +62,8 @@ class MopidyProvider(override val slot: String = "") : CredentialsProvider() {
         })
         // Every call is a POST; reads opt in to the one retry on a 502/503/504.
         val resp = Http.send("POST", "${t.extra["url"]}/mopidy/rpc", mapOf("Accept" to "application/json"), Http.jsonBody(body.toString()), retryServerErrors = read)
+        checkProxy(ctx, resp)
+        if (resp.code == 401) throw ProviderException(ctx.text("error_proxy_refused", displayName), code = 401)
         if (!resp.ok) throw ProviderException("$displayName: HTTP ${resp.code}")
         val j = runCatching { parseJson(resp.body) }.getOrNull() ?: throw ProviderException("$displayName: unexpected response")
         j["error"].obj?.let { e ->

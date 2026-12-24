@@ -149,7 +149,7 @@
     <string name="always_available">Siempre disponible</string>
 
     <string name="provider_note_spotify">Requiere una cuenta de Spotify. Playlists y canciones que te gustan.</string>
-    <string name="provider_note_ytm">Playlists y «Me gusta» de YouTube Music a través de la propia interfaz del reproductor web, integrada en esta versión: inicia sesión con tu cuenta de Google, sin proyecto de Google Cloud y sin cuota. No es una API oficial de Google: lee el aviso que aparece antes de iniciar sesión.</string>
+    <string name="provider_note_ytm">Playlists y «Me gusta» de YouTube Music a través de la propia interfaz del reproductor web, integrada en esta versión: inicia sesión con tu cuenta de Google, sin proyecto de Google Cloud y sin cuota. No es una API oficial de Google: lee el aviso que aparece antes de iniciar sesión. Sus playlists también aparecen en la app de YouTube: son las mismas.</string>
     <string name="ytm_not_installed_hint">Instala la app complementaria \"Trackhop Bridge\" desde GitHub, luego vuelve aquí y pulsa Conectar. ¿Prefieres la vía oficial? Usa la tarjeta \"YouTube Music (Google API)\" de abajo.</string>
     <string name="ytm_not_installed">Trackhop Bridge no está instalado.</string>
     <string name="ytm_install">Descargar el Bridge</string>
@@ -2767,7 +2767,7 @@
     <string name="shared_link_hint">Pega el enlace que te enviaron o ábrelo desde el mensaje.</string>
     <string name="shared_code_label">Código del grupo</string>
     <string name="jiosaavn_label">JioSaavn (enlaces públicos, no oficial)</string>
-    <string name="provider_note_jiosaavn">Playlists, álbumes y canciones públicas de JioSaavn, solo lectura y sin iniciar sesión: pega el enlace (jiosaavn.com/featured/…, /album/…, /song/…) como origen de una sync. No es una interfaz oficial: puede dejar de funcionar si la web cambia.</string>
+    <string name="provider_note_jiosaavn">Playlists, álbumes y canciones públicas de JioSaavn, solo lectura y sin iniciar sesión: pega el enlace (jiosaavn.com/featured/…, /album/…, /song/…) como origen de una sync. No es una interfaz oficial y va contra los términos de JioSaavn: puede dejar de funcionar si la web cambia.</string>
     <string name="jiosaavn_not_public">Este enlace de JioSaavn es privado o no existe: solo funcionan los enlaces públicos</string>
     <string name="jiosaavn_changed">JioSaavn ha cambiado su web; Trackhop necesita una actualización</string>
     <string name="gaana_label">Gaana (enlaces públicos, no oficial)</string>
@@ -5213,4 +5213,5 @@
     <string name="whats_new_25_server_body">Cuando la búsqueda de tu servidor se salta una canción que sí tiene, Trackhop mira entre las canciones de ese artista. Una búsqueda a mano las pone primero y muestra más resultados. En Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy y otros. Puedes escribir la dirección del servidor sin http://, y si https no responde, Trackhop te dice qué escribir.</string>
     <string name="whats_new_25_backup_title">Restaurar una copia conserva tus listas</string>
     <string name="whats_new_25_backup_body">En un Trackhop ya en uso, la lista de bloqueo y los artistas y salas que sigues se unen a los del archivo, no se sustituyen. La copia cifrada lleva también las claves de los canales de notificación, desde y hacia Desktop y Docker. Al restaurar, Trackhop dice qué no vuelve solo, como las copias automáticas y su carpeta, con botones para elegirlas de nuevo.</string>
+    <string name="apple_signin_refused">%1$s: Apple rechazó tu inicio de sesión (403: %2$s). Puede que haya caducado o que se haya revocado: vuelve a iniciar sesión desde Cuentas. Si Apple lo rechaza otra vez, comprueba que este Apple ID tenga una suscripción activa a Apple Music: la biblioteca la necesita.</string>
 </resources>
