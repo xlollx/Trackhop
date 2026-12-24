@@ -32,9 +32,12 @@ import com.xlollx.songport.providers.playlists
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.shared.SharedGroup
 import com.xlollx.songport.sync.AppTasks
 import com.xlollx.songport.sync.Scheduler
+import com.xlollx.songport.ui.AfterRestore
+import com.xlollx.songport.ui.afterRestore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -169,6 +172,53 @@ class BackupFlowTest : FlowTest() {
         } finally {
             store.updateSettings { it.copy(backupSchedule = Schedule.MANUAL, backupFolder = "") }
             Scheduler.applyBackup(app)
+        }
+    }
+
+    /** The past runs go in the plain file only when asked for; the encrypted one, the whole set-up, has them unless unticked. */
+    @Test
+    fun theRunHistoryIsSavedWhenTicked() {
+        store.addReport(SyncReport("a-run", "a-sync", "A sync", 1, 1, added = 7))
+        openTool(R.string.backup_title)
+        fun saved(): Int {
+            exported.delete()
+            click(s(R.string.backup_config_save))
+            waitFor("the file") { exported.exists() && runCatching { ConfigBackup.read(exported.readText()) }.isSuccess }
+            return ConfigBackup.read(exported.readText()).reports.count { it.id == "a-run" }
+        }
+        assertEquals(0, saved())
+        click(s(R.string.backup_history))
+        snapshot("backup-5-history")
+        assertEquals(1, saved())
+        click(s(R.string.backup_full_save))
+        waitText(s(R.string.backup_full_password_title))
+        snapshot("backup-6-history-encrypted")
+        password(R.string.backup_full_password, "a password of the test")
+        password(R.string.backup_full_password_again, "a password of the test")
+        clickInDialog(s(R.string.backup_full_continue))
+        waitText(s(R.string.backup_full_saved, 0), ms = 90_000, substring = true)
+        assertEquals(1, ConfigBackup.read(EncryptedBackup.unwrap(exported.readText(), "a password of the test".toCharArray()).plain).reports.count { it.id == "a-run" })
+    }
+
+    /** The language of the app where the file comes from is offered, and the window is still there in it. */
+    @Test
+    fun theLanguageOfTheOtherDeviceIsOffered() {
+        setLocale("en")
+        openTool(R.string.backup_title)
+        val now = ConfigBackup.read(ConfigBackup.export(app.env, "Trackhop 2.6.0 (Android)"))
+        toImport.writeText(Json.encodeToString(ConfigBackup.Snapshot.serializer(), now.copy(device = "another", language = "it")))
+        try {
+            click(s(R.string.backup_config_restore))
+            waitText(s(R.string.backup_config_confirm_title))
+            clickInDialog(s(R.string.backup_config_restore_action))
+            waitText(s(R.string.again_language, "Italiano"))
+            snapshot("backup-7-language")
+            clickInDialog(s(R.string.again_language_use, "Italiano"))
+            waitText("Backup e ripristino")
+            waitGone("Where the file comes from, Trackhop was in Italiano.")
+        } finally {
+            afterRestore.value = AfterRestore()
+            setLocale("en")
         }
     }
 
