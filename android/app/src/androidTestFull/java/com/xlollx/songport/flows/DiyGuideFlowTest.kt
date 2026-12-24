@@ -69,7 +69,7 @@ class DiyGuideFlowTest : FlowTest() {
     private fun webView(): WebView {
         var w: WebView? = null
         fun look(v: View) { if (v is WebView) w = v else if (v is ViewGroup) for (i in 0 until v.childCount) look(v.getChildAt(i)) }
-        waitFor("the site's page") { instr.runOnMainSync { (resumed() as? DiyGuideActivity)?.let { look(it.window.decorView) } }; w != null }
+        waitFor("the site's page") { (resumed() as? DiyGuideActivity)?.let { a -> instr.runOnMainSync { look(a.window.decorView) } }; w != null }
         return w!!
     }
 

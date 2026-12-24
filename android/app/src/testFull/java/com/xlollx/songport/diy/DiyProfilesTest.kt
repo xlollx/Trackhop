@@ -79,6 +79,12 @@ class DiyProfilesTest {
         for (none in listOf("", "x", "{}", """{"url":"http://a.example/"}""")) assertNull(DiyBrowser.captured(none))
     }
 
+    @Test fun everyServiceNamedForASiteIsOneOfThisBuild() {
+        com.xlollx.songport.providers.installConnectors()
+        val here = com.xlollx.songport.providers.Providers.services().map { it.id }.toSet()
+        assertEquals(emptySet<String>(), DiyGuide.knownServices - here)
+    }
+
     @Test fun theBrowserSaysWhatItIs() {
         val own = "Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36"
         assertEquals("the same one, without the word that asks for the phone's pages", own.replace(" Mobile", ""), DiyBrowser.wideAgent(own))
