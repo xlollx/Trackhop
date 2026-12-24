@@ -486,10 +486,10 @@ again.
   needs the second container, which our Umbrel app does not have yet.
 
 **What it takes.** The browser starts only for a sign-in or a renewal, one at a time, and closes by
-itself: give the server 1 GB of free memory for those moments. `ghcr.io/xlollx/trackhop:browser` is much larger than the plain
-image, and is made again every week with Chromium's security updates, also when Trackhop has no new
-version: pull it now and then, as you do for the other one. `:<version>-browser` stays on one version of
-Trackhop.
+itself: give the server 1 GB of free memory for those moments. `ghcr.io/xlollx/trackhop:browser` is about
+480 MB to download (the plain image is 130) and 1.1 GB on disk. It is made again every week with
+Chromium's security updates, also when Trackhop has no new version: pull it now and then, as you do for
+the other one. `:<version>-browser` stays on one version of Trackhop.
 
 **Does it work here?** `docker exec trackhop-browser trackhop-entrypoint browser check` (in one
 container, `docker exec trackhop …`) opens a window on an empty page and says so.

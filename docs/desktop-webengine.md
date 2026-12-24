@@ -121,10 +121,18 @@ The `browser` image has the whole server and, beside it, Debian's Chromium on a 
    `browser` on an internal network. The browser's container then has no way to the internet of its own
    and cannot see Trackhop's data. This is the better one where a compose file is possible.
 
-**Why a second image, not Chromium in everybody's.** Chromium with its libraries and fonts multiplies
-the size of an image that most people run without web connectors, and needs a security update every one
-or two weeks, when the server has none. A tag of its own is chosen by who wants it, and is built again
-every week from the last release with Debian's updates, without a new version of Trackhop.
+**Why a second image, not Chromium in everybody's.** Measured on 24 December 2026 (amd64): about 480 MB to
+download instead of 128, and 1.1 GB on disk. Most people run the server without web connectors, and a
+browser needs a security update every one or two weeks, when the server has none. A tag of its own is
+chosen by who wants it, and is built again every week from the last release with Debian's updates,
+without a new version of Trackhop.
+
+**What it takes in memory**, measured with a window on an empty page (a service's page takes more):
+
+| | Nobody signing in | With a window |
+|---|---|---|
+| One container, server included | 118 MB | 369 MB |
+| The second container alone | 28 MB | 276 MB |
 
 **Why a real window and not the screencast.** The first plan was a browser without a screen, its picture
 taken through the DevTools protocol (`Page.startScreencast`) and taps sent back with `Input.*`. Compared:
