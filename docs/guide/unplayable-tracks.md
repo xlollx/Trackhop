@@ -22,7 +22,9 @@ included where the service has them) and tap **Check**.
    title, artist and duration, with live, karaoke and sped-up versions penalised when the original
    is not one. A proposal the sync would accept on its own is pre-selected; a doubtful one waits
    for you. Where Spotify itself already plays another edition in the entry's place (its
-   "relinking"), that edition is the proposal, and it is a sure thing.
+   "relinking"), that edition is the proposal, pre-selected only when it is the same recording: a
+   live version or a remix waits for you. A deleted or private YouTube video has no name left to
+   search by: open the entry and search the song yourself, or remove it.
 3. **Lets you decide**, entry by entry: accept the proposal, open the entry and search another
    version (or paste its link), remove the entry only, or skip it.
 4. **Applies everything in one go**, after a confirmation: each replacement is added, each dead

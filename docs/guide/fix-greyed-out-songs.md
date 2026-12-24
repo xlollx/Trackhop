@@ -53,8 +53,8 @@ It asks the service which entries it can no longer play: nothing is guessed from
 it looks for a playable copy the same way a Trackhop sync matches songs: by **ISRC** first (the
 code that identifies a recording), then by title, artists and duration, with live, karaoke and
 sped-up versions pushed down when the original was not one. On Spotify, when Spotify itself
-already plays another edition in the dead entry's place, that edition is proposed, and it is a
-sure match.
+already plays another edition in the dead entry's place, that edition is proposed, and chosen
+beforehand only when it is the same recording.
 
 When no convincing version exists, Trackhop says so and leaves the decision to you.
 
