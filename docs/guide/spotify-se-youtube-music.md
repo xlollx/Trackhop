@@ -19,6 +19,9 @@ Trackhop आपकी Spotify प्लेलिस्ट (या आपके �
   F-Droid, Obtainium या GitHub से। फ़ोन नहीं है? [Trackhop Desktop](desktop) से यह काम Windows, macOS
   और Linux पर भी किया जा सकता है।
 - आपके Spotify और YouTube Music अकाउंट।
+  Android ऐप में मुफ़्त Spotify खाता काफ़ी है: GitHub या F-Droid वाला ऐप सीधे, Google Play या AppGallery
+  वाला मुफ़्त [Trackhop Bridge](google-play-version) जोड़ने पर। बाकी मामलों में आपकी अपनी Spotify कुंजी
+  चाहिए, जो Spotify सिर्फ़ Premium खातों को देता है।
 
 ## चरण-दर-चरण
 

@@ -7,7 +7,7 @@ i18n: tunemymusic
 
 # Alternatif TuneMyMusic yang gratis dan open source
 
-[TuneMyMusic](https://www.tunemymusic.com) adalah layanan web populer untuk memindahkan playlist dari satu
+[TuneMyMusic](https://www.tunemymusic.com) adalah layanan web untuk memindahkan playlist dari satu
 layanan musik ke layanan lainnya. Trackhop melakukan transfer yang sama, kemudian terus **menjaga
 playlist tetap sinkron** sesuai jadwal, gratis, tanpa akun, dan tanpa batas jumlah lagu. Trackhop berjalan
 di ponsel atau komputer Anda sendiri, sehingga akses ke akun musik Anda tetap berada di tangan Anda.
@@ -19,13 +19,12 @@ di ponsel atau komputer Anda sendiri, sehingga akses ke akun musik Anda tetap be
 | Harga | Gratis, semua fitur termasuk | Gratis untuk dicoba, dengan batas jumlah lagu gratis; transfer tanpa batas di Premium |
 | Menjaga playlist tetap sinkron | Setiap sinkronisasi berjalan sesuai jadwal (setiap jam hingga setiap minggu), dengan penambahan dan, jika Anda mau, penghapusan lagu | Sinkronisasi otomatis di Premium |
 | Akun | Tidak ada | Layanan musik Anda, melalui situs webnya |
-| Tempat menjalankannya | Di ponsel Android, komputer ([Windows, macOS, Linux](desktop)), atau server Anda sendiri ([Docker](docker)) | Di server TuneMyMusic, melalui browser |
-| Siapa yang menyimpan login akun musik Anda | Hanya perangkat Anda, dengan enkripsi | Layanan tersebut |
+| Tempat menjalankannya | Di ponsel Android, komputer ([Windows, macOS, Linux](desktop)), atau server Anda sendiri ([Docker](docker)) | Di browser |
+| Siapa yang menyimpan login akun musik Anda | Hanya perangkat Anda, dengan enkripsi | Anda memberi layanan akses ke setiap akun musik |
 | Server musik pribadi | Navidrome dan server Subsonic lainnya, Jellyfin, Plex | Tidak tercantum dalam daftar layanannya |
-| Kode sumber | Terbuka (AGPL-3.0) | Tertutup |
+| Kode sumber | Terbuka (AGPL-3.0) | Tidak disebutkan di halamannya |
 
-Informasi pada kolom TuneMyMusic mengacu pada situs webnya per Oktober 2026; kunjungi situs tersebut untuk
-mengetahui detail terbaru.
+{% include rival-facts.html of="tunemymusic" %}
 
 ## Kapan TuneMyMusic menjadi pilihan yang lebih baik
 
@@ -48,8 +47,10 @@ mengetahui detail terbaru.
 2. Hubungkan kedua layanan di **Accounts**.
 3. **Syncs → New sync**: pilih playlist sumber dan tujuannya, lalu tentukan seberapa sering sinkronisasi
    dijalankan. Untuk memindahkan banyak playlist sekaligus: **Tools → Transfer many playlists**.
+   Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di **Playlists**, centang
+   playlist-nya, pilih tujuannya, lalu tekan **Copy**.
 4. Periksa **review** untuk beberapa lagu yang tidak tersedia di layanan tujuan: Trackhop menyarankan
-   pengganti dan tidak pernah menambahkan apa pun secara acak.
+   pengganti. Hasil meragukan yang sudah ditambahkan juga tercantum di sana untuk Anda periksa.
 
 Panduan langkah demi langkah: [Spotify ke YouTube Music](spotify-to-youtube-music) ·
 [Apple Music ke Spotify](apple-music-to-spotify) · [Spotify ke TIDAL](spotify-to-tidal) ·
@@ -64,6 +65,7 @@ dan tanpa batas jumlah lagu. Tidak ada versi Trackhop yang menampilkan iklan.
 [Trackhop Desktop](desktop) melakukan hal yang sama seperti aplikasi ponsel, kecuali untuk Apple Music dan
 Amazon Music; di server rumah, [Docker](docker) menjalankan sinkronisasi Anda sepanjang waktu, dan halamannya
 dapat ditambahkan ke layar utama iPhone.
+Di Desktop dan Docker, Spotify memerlukan kunci Anda sendiri, yang hanya diberikan kepada akun Premium.
 
 **Apakah lagu yang disukai dan album juga ikut dipindahkan?** Selain playlist, lagu yang disukai, album yang
 disimpan, dan artis yang diikuti juga bisa dijadikan sumber sinkronisasi.

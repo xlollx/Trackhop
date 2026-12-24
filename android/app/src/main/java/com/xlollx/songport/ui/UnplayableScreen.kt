@@ -345,7 +345,7 @@ fun UnplayableScreen(provider: MusicProvider, onClose: () -> Unit) {
                             },
                         ) {
                             MatchSearch(
-                                initialQuery = if (e.track.artists.isEmpty()) e.track.title else "${e.track.artistLine} - ${e.track.title}",
+                                initialQuery = if (!e.named) "" else if (e.track.artists.isEmpty()) e.track.title else "${e.track.artistLine} - ${e.track.title}",
                                 targetName = provider.label(ctx),
                                 pickLabel = stringResource(R.string.review_use_this),
                                 search = { q -> engine.searchOn(provider, u.playlist.id, policy, q, e.track) },

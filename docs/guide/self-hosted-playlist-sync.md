@@ -1,7 +1,7 @@
 ---
 bridge: false
 title: Self-hosted playlist sync for Navidrome, Jellyfin and Plex
-description: Keep your Navidrome, Jellyfin or Plex playlists in sync with Spotify, Apple Music, YouTube Music, TIDAL and Deezer, self-hosted with Docker or on your own computer. Free and open source, no account.
+description: "Keep Navidrome, Jellyfin or Plex playlists in step with Spotify, YouTube Music, TIDAL or Deezer, on hardware you own. What it does and how songs match."
 ---
 
 # Self-hosted playlist sync
@@ -147,4 +147,4 @@ you do with the list is up to you.
 
 The list on its own page: [Missing on my server](missing-on-my-server). Step by step: [Spotify to Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin).
 
-[All guide pages](./)
+[Trackhop with Docker](docker) · [On a NAS](playlist-sync-nas) · [All guide pages](./)

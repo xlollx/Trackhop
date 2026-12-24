@@ -1,0 +1,12 @@
+---
+layout: null
+sitemap: false
+permalink: /guide/search.json
+---
+{%- comment -%} The index of the guide's search (_includes/guide-search.html). The redirect pages (old addresses, sitemap: false) are not results. {%- endcomment -%}
+{%- assign guide_pages = site.pages | where_exp: "p", "p.url contains '/guide/'" | where_exp: "p", "p.sitemap != false" | where_exp: "p", "p.url != '/guide/'" -%}
+[
+{%- for p in guide_pages -%}
+{"t":{{ p.title | default: p.name | jsonify }},"d":{{ p.description | default: "" | jsonify }},"u":{{ p.url | relative_url | jsonify }},"c":{{ p.content | strip_html | normalize_whitespace | truncatewords: 120, "" | jsonify }}}{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+]

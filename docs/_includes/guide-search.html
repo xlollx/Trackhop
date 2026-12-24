@@ -1,9 +1,7 @@
-<!-- The guide's search: every guide page's title, description and first words, gathered here by
-     Liquid when the site is built, filtered in the browser as you type (no external script, no
-     request). Without JavaScript the form stays hidden and the full list below is the way in.
-     ?q=… opens the page with a search already typed. -->
-{%- comment -%} The redirect pages (old addresses, sitemap: false) are not results. {%- endcomment -%}
-{%- assign guide_pages = site.pages | where_exp: "p", "p.url contains '/guide/'" | where_exp: "p", "p.sitemap != false" -%}
+<!-- The guide's search: every guide page's title, description and first words, gathered by Liquid in
+     guide/search.json when the site is built, fetched when the search is first used and filtered in the
+     browser as you type (no external script). Without JavaScript the form stays hidden and the full
+     list below is the way in. ?q=… opens the page with a search already typed. -->
 <form class="guide-search" id="guide-search" role="search" hidden>
   <label for="guide-q">Search the guide</label>
   <div class="guide-search-row">
@@ -16,13 +14,7 @@
 </form>
 <script>
   (function () {
-    // The index is written into the script by Liquid when the site is built ("</" escaped so no
-    // text can end the script): never read back from the page.
-    var pages = [
-{%- for p in guide_pages -%}{%- if p.url != page.url -%}
-{"t":{{ p.title | default: p.name | jsonify | replace: "</", "<\/" }},"d":{{ p.description | default: "" | jsonify | replace: "</", "<\/" }},"u":{{ p.url | relative_url | jsonify | replace: "</", "<\/" }},"c":{{ p.content | strip_html | normalize_whitespace | truncatewords: 120, "" | jsonify | replace: "</", "<\/" }}},
-{%- endif -%}{%- endfor -%}
-null].filter(Boolean);
+    var pages = null, loading = null;
     var form = document.getElementById('guide-search');
     if (!form || !''.normalize) return;
     var input = document.getElementById('guide-q'), clear = document.getElementById('guide-clear');
@@ -31,13 +23,22 @@ null].filter(Boolean);
     function fold(s) { return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ı/g, 'i'); }
     // A result only ever links to a path on this site: anything else (another host, javascript:,
     // data:) is left out of the search.
-    pages = pages.filter(function (p) {
-      try { var u = new URL(p.u, location.href); } catch (e) { return false; }
-      if (u.origin !== location.origin || (u.protocol !== 'https:' && u.protocol !== 'http:')) return false;
-      p.path = u.pathname + u.hash;
-      return true;
-    });
-    pages.forEach(function (p) { p.ft = fold(p.t); p.fd = fold(p.d); p.fc = fold(p.c); });
+    function load() {
+      if (!loading) loading = fetch('{{ "/guide/search.json" | relative_url }}?v={{ site.time | date: "%s" }}').then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (all) {
+        pages = all.filter(function (p) {
+          try { var u = new URL(p.u, location.href); } catch (e) { return false; }
+          if (u.origin !== location.origin || (u.protocol !== 'https:' && u.protocol !== 'http:')) return false;
+          p.path = u.pathname + u.hash;
+          return true;
+        });
+        pages.forEach(function (p) { p.ft = fold(p.t); p.fd = fold(p.d); p.fc = fold(p.c); });
+      });
+      // Not there (offline): the next letter asks again.
+      loading.then(function () { show(input.value); }, function () { loading = null; });
+    }
     // What the page shows after the search (read when typing: this script runs before the rest is
     // parsed), hidden while results are on screen.
     function after() {
@@ -46,6 +47,7 @@ null].filter(Boolean);
       return rest;
     }
     function show(q) {
+      if (!pages) { clear.hidden = !q; load(); return; }
       var words = fold(q).split(/\s+/).filter(Boolean), rest = after();
       clear.hidden = !q;
       rest.forEach(function (el) { el.hidden = words.length > 0; });
@@ -71,6 +73,7 @@ null].filter(Boolean);
         li.appendChild(a); li.appendChild(d); list.appendChild(li);
       });
     }
+    input.addEventListener('focus', load, { once: true });
     input.addEventListener('input', function () { show(input.value); });
     form.addEventListener('submit', function (e) { e.preventDefault(); var a = list.querySelector('a'); if (a) a.focus(); });
     input.addEventListener('keydown', function (e) { if (e.key === 'Escape' && input.value) { input.value = ''; show(''); } });

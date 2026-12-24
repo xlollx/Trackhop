@@ -1,11 +1,11 @@
 ---
-title: "Ordenar uma playlist em ordem alfabética, por artista ou por data de adição"
+title: "Ordenar uma playlist do Spotify em ordem alfabética"
 description: "Coloque uma playlist em ordem de A a Z por título ou artista, da mais antiga para a mais recente ou o contrário, ou embaralhe. Com o app no Spotify, YouTube Music, Apple Music e mais, ou a partir de um arquivo de playlist no navegador. Grátis e de código aberto."
 lang: pt-BR
 i18n: sort-alpha
 ---
 
-# Ordenar uma playlist em ordem alfabética
+# Ordenar uma playlist do Spotify em ordem alfabética
 
 Uma playlist mantém a ordem em que as músicas foram adicionadas. Para deixá-la de A a Z por título,
 de A a Z por artista, da mais antiga para a mais recente (ou o contrário) ou em ordem aleatória, o

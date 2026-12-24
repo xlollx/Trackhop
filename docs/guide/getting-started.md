@@ -1,6 +1,6 @@
 ---
-title: "Get started with Trackhop: install and first sync"
-description: "Trackhop syncs playlists between music services. Install the Android APK (GitHub, F-Droid), desktop or Docker, then set up a first sync."
+title: "How to install Trackhop and start your first sync"
+description: "Where to get the free app for Android or computer, how to connect Spotify, YouTube Music or Apple Music, and how to set up your first playlist sync."
 i18n: start
 ---
 
@@ -12,12 +12,13 @@ i18n: start
 
 | Where | Notes |
 |---|---|
-| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Built by F-Droid from source, signed with the same key as the GitHub APK (reproducible build), so the two update each other. New versions arrive a few days after GitHub. |
+| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Built by F-Droid from source, signed with the same key as the GitHub APK (reproducible build), so the two update each other. It can be several versions behind GitHub. |
 | [Obtainium](https://github.com/ImranR98/Obtainium) | Add `https://github.com/xlollx/Trackhop`: every GitHub release reaches the phone by itself. |
 | [GitHub Releases](https://github.com/xlollx/Trackhop/releases/latest) | The signed APK of every version. |
+| [Google Play](https://play.google.com/store/apps/details?id=com.xlollx.songport) | The store version: official APIs only. The free Trackhop Bridge plugin adds the quick routes ([how, in three steps](google-play-version)). |
 | [Huawei AppGallery](https://appgallery.huawei.com/app/C119677919) | The store version: official APIs only. The free [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) plugin adds the quick routes ([Which Trackhop?](versions)). |
 
-Android 8.0 or newer.
+Android 8.0 or newer. On a computer: [Trackhop Desktop](desktop) (Windows, macOS, Linux).
 
 ## Connect a service
 

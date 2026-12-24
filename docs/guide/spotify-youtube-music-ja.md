@@ -19,6 +19,7 @@ Trackhopは、Spotifyのプレイリスト（または「お気に入りの曲�
   F-Droid、Obtainium、GitHubから入手できます。スマートフォンをお持ちでない場合は、[Trackhop Desktop](desktop)を使えば、
   Windows、macOS、Linuxでも同じことができます。
 - SpotifyとYouTube Musicのアカウント。
+  Android アプリなら Spotify は無料アカウントで使えます（GitHub 版と F-Droid 版はそのまま、Google Play 版と AppGallery 版は無料の [Trackhop Bridge](google-play-version) を追加）。それ以外では自分の Spotify キーが必要で、キーは Premium アカウントにのみ発行されます。
 
 ## 手順
 
