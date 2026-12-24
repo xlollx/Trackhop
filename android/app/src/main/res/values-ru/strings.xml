@@ -149,7 +149,7 @@
     <string name="always_available">Всегда доступно</string>
 
     <string name="provider_note_spotify">Требуется аккаунт Spotify. Плейлисты и любимые треки.</string>
-    <string name="provider_note_ytm">Плейлисты и лайки YouTube Music через собственный интерфейс веб-плеера, встроенный в эту версию: войдите с аккаунтом Google, без проекта Google Cloud и без квот. Это не официальный API Google: прочтите уведомление, показанное перед входом.</string>
+    <string name="provider_note_ytm">Плейлисты и лайки YouTube Music через собственный интерфейс веб-плеера, встроенный в эту версию: войдите с аккаунтом Google, без проекта Google Cloud и без квот. Это не официальный API Google: прочтите уведомление, показанное перед входом. Плейлисты видны и в приложении YouTube: это те же самые плейлисты.</string>
     <string name="ytm_not_installed_hint">Установите приложение-компаньон «Trackhop Bridge» с GitHub, затем вернитесь сюда и нажмите «Подключить». Предпочитаете официальный путь? Используйте карточку «YouTube Music (Google API)» ниже.</string>
     <string name="ytm_not_installed">Trackhop Bridge не установлен.</string>
     <string name="ytm_install">Получить Bridge</string>
@@ -2889,7 +2889,7 @@
     <string name="shared_link_hint">Вставьте присланную ссылку или откройте её из сообщения.</string>
     <string name="shared_code_label">Код группы</string>
     <string name="jiosaavn_label">JioSaavn (публичные ссылки, неофициально)</string>
-    <string name="provider_note_jiosaavn">Публичные плейлисты, альбомы и треки JioSaavn, только чтение и без входа: вставьте ссылку (jiosaavn.com/featured/…, /album/…, /song/…) как источник синхронизации. Это не официальный интерфейс: он может перестать работать, если сайт изменится.</string>
+    <string name="provider_note_jiosaavn">Публичные плейлисты, альбомы и треки JioSaavn, только чтение и без входа: вставьте ссылку (jiosaavn.com/featured/…, /album/…, /song/…) как источник синхронизации. Это не официальный интерфейс, он нарушает условия JioSaavn и может перестать работать, если сайт изменится.</string>
     <string name="jiosaavn_not_public">Эта ссылка JioSaavn закрыта или не существует: работают только публичные ссылки</string>
     <string name="jiosaavn_changed">JioSaavn изменил сайт; Trackhop нужно обновить</string>
     <string name="gaana_label">Gaana (публичные ссылки, неофициально)</string>
@@ -5516,4 +5516,5 @@
     <string name="backup_file_too_large">Этот файл слишком велик для памяти этого телефона. Больше всего места занимают плейлисты «Файл»: там, где он был сохранён, удалите ненужные копии и сохраните его снова.</string>
     <string name="restore_missing_unknown">неизвестный сервис</string>
     <string name="error_list_not_whole">%1$s сейчас не выдал плейлист целиком. Он оставлен как есть, чтобы не потерять ни одной песни.</string>
+    <string name="apple_signin_refused">%1$s: Apple отклонил вход (403: %2$s). Возможно, он истёк или был отозван: войдите снова в разделе «Аккаунты». Если Apple откажет ещё раз, проверьте, есть ли у этого Apple ID активная подписка Apple Music: без неё медиатека недоступна.</string>
 </resources>

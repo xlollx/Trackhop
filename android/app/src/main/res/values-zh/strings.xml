@@ -149,7 +149,7 @@
     <string name="always_available">始终可用</string>
 
     <string name="provider_note_spotify">需要 Spotify 账号。支持歌单和“喜欢的歌曲”。</string>
-    <string name="provider_note_ytm">通过网页播放器自身的接口访问 YouTube Music 歌单和点赞，已内置于此版本：使用 Google 账号登录即可，无需 Google Cloud 项目，没有配额限制。这不是 Google 官方 API：登录前请阅读显示的说明。</string>
+    <string name="provider_note_ytm">通过网页播放器自身的接口访问 YouTube Music 歌单和点赞，已内置于此版本：使用 Google 账号登录即可，无需 Google Cloud 项目，没有配额限制。这不是 Google 官方 API：登录前请阅读显示的说明。其歌单也会显示在 YouTube 应用中：它们是同一个歌单。</string>
     <string name="ytm_not_installed_hint">请从 GitHub 安装配套应用“Trackhop Bridge”，然后回到这里点按“连接”。更想用官方途径？请使用下方的“YouTube Music (Google API)”卡片。</string>
     <string name="ytm_not_installed">未安装 Trackhop Bridge。</string>
     <string name="ytm_install">获取 Bridge</string>
@@ -2696,7 +2696,7 @@
     <string name="shared_link_hint">粘贴收到的链接，或从消息中打开它。</string>
     <string name="shared_code_label">群组代码</string>
     <string name="jiosaavn_label">JioSaavn（公开链接，非官方）</string>
-    <string name="provider_note_jiosaavn">JioSaavn 的公开歌单、专辑和歌曲，只读且无需登录：把链接（jiosaavn.com/featured/…、/album/…、/song/…）粘贴为同步的来源。这不是官方接口：网站变化时可能失效。</string>
+    <string name="provider_note_jiosaavn">JioSaavn 的公开歌单、专辑和歌曲，只读且无需登录：把链接（jiosaavn.com/featured/…、/album/…、/song/…）粘贴为同步的来源。这不是官方接口，违反 JioSaavn 的条款：网站变化时可能失效。</string>
     <string name="jiosaavn_not_public">这个 JioSaavn 链接是私密的或不存在：只支持公开链接</string>
     <string name="jiosaavn_changed">JioSaavn 改了网站，Trackhop 需要更新</string>
     <string name="gaana_label">Gaana（公开链接，非官方）</string>
@@ -5030,4 +5030,5 @@
     <string name="backup_file_too_large">此文件对这部手机的内存来说太大。占用最多的是“文件”歌单：请在保存它的设备上删除不需要的副本，然后重新保存。</string>
     <string name="restore_missing_unknown">未知服务</string>
     <string name="error_list_not_whole">%1$s 这次没有列出整个播放列表。播放列表保持原样，以免丢失歌曲。</string>
+    <string name="apple_signin_refused">%1$s：Apple 拒绝了你的登录（403：%2$s）。它可能已过期或被撤销：请在“账户”中重新登录。如果 Apple 仍然拒绝，请检查这个 Apple ID 是否有有效的 Apple Music 订阅：资料库需要订阅。</string>
 </resources>

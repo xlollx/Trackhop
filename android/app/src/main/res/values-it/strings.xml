@@ -149,7 +149,7 @@
     <string name="always_available">Sempre disponibile</string>
 
     <string name="provider_note_spotify">Richiede un account Spotify. Playlist e Brani preferiti.</string>
-    <string name="provider_note_ytm">Playlist e preferiti di YouTube Music tramite l\'interfaccia del player web, integrata in questa versione: accedi con il tuo account Google, senza progetto Google Cloud e senza quota. Non è un\'API ufficiale di Google: leggi l\'avviso mostrato prima dell\'accesso.</string>
+    <string name="provider_note_ytm">Playlist e preferiti di YouTube Music tramite l\'interfaccia del player web, integrata in questa versione: accedi con il tuo account Google, senza progetto Google Cloud e senza quota. Non è un\'API ufficiale di Google: leggi l\'avviso mostrato prima dell\'accesso. Le sue playlist compaiono anche nell\'app YouTube: sono le stesse.</string>
     <string name="ytm_not_installed_hint">Installa l\'app compagna "Trackhop Bridge" da GitHub, poi torna qui e premi Collega. Preferisci la strada ufficiale? Usa la scheda "YouTube Music (Google API)" qui sotto.</string>
     <string name="ytm_not_installed">Trackhop Bridge non è installato.</string>
     <string name="ytm_install">Scarica il Bridge</string>
@@ -2759,7 +2759,7 @@
     <string name="shared_link_hint">Incolla il link che ti hanno mandato, o aprilo dal messaggio.</string>
     <string name="shared_code_label">Codice del gruppo</string>
     <string name="jiosaavn_label">JioSaavn (link pubblici, non ufficiale)</string>
-    <string name="provider_note_jiosaavn">Playlist, album e brani pubblici di JioSaavn, in sola lettura e senza accesso: incolla il link (jiosaavn.com/featured/…, /album/…, /song/…) come sorgente di una sync. Non è un\'interfaccia ufficiale: può smettere di funzionare se il sito cambia.</string>
+    <string name="provider_note_jiosaavn">Playlist, album e brani pubblici di JioSaavn, in sola lettura e senza accesso: incolla il link (jiosaavn.com/featured/…, /album/…, /song/…) come sorgente di una sync. Non è un\'interfaccia ufficiale ed è contro i termini di JioSaavn: può smettere di funzionare se il sito cambia.</string>
     <string name="jiosaavn_not_public">Questo link di JioSaavn è privato o non esiste: funzionano solo i link pubblici</string>
     <string name="jiosaavn_changed">JioSaavn ha cambiato il sito; Trackhop va aggiornato</string>
     <string name="gaana_label">Gaana (link pubblici, non ufficiale)</string>
@@ -5191,4 +5191,5 @@
     <string name="backup_file_too_large">Questo file è troppo grande per la memoria di questo telefono. A pesare di più sono le playlist File: dove è stato salvato, cancella le copie che non ti servono e salvalo di nuovo.</string>
     <string name="restore_missing_unknown">un servizio sconosciuto</string>
     <string name="error_list_not_whole">%1$s in questo momento non ha dato l’elenco completo della playlist. È rimasta com’è, così non si perde nessun brano.</string>
+    <string name="apple_signin_refused">%1$s: Apple ha rifiutato il tuo accesso (403: %2$s). Forse è scaduto o è stato revocato: accedi di nuovo da Account. Se Apple rifiuta ancora, controlla che questo Apple ID abbia un abbonamento Apple Music attivo: la libreria lo richiede.</string>
 </resources>

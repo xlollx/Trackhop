@@ -39,6 +39,8 @@ class MalojaProvider(override val slot: String = "") : CredentialsProvider() {
         needsUrl = true, needsUser = false, needsSecret = true, secretLabelName = "login_apikey_maloja",
         hintName = "login_hint_maloja", secretOptional = true,
     )
+    /** Maloja is read without a password: one that asks for it sits behind a proxy. */
+    override val offersExtraHeaders: Boolean get() = true
     override val lyricsSupport: LyricsSupport get() = LyricsSupport.UNSUPPORTED
 
     /** The server's address as given ("http://host:42010/", or its /apis/... or /api_explorer page): the server's root. */
@@ -47,8 +49,10 @@ class MalojaProvider(override val slot: String = "") : CredentialsProvider() {
     private suspend fun api(ctx: Env, base: String, path: String, params: Map<String, String> = emptyMap()): JsonElement {
         val q = if (params.isEmpty()) "" else "?" + Http.query(params)
         val resp = Http.send("GET", "$base/apis/mlj_1/$path$q", mapOf("Accept" to "application/json"), retryServerErrors = true)
+        checkProxy(ctx, resp)
+        if (resp.code == 401) throw ProviderException(ctx.text("error_proxy_refused", displayName), code = 401)
         val j = runCatching { parseJson(resp.body) }.getOrNull()
-        if (resp.code == 403) throw ProviderException(ctx.text("maloja_bad_key"))
+        if (resp.code == 403) throw ProviderException(ctx.text("maloja_bad_key"), code = 403)
         if (!resp.ok || j == null) throw ProviderException("$displayName: HTTP ${resp.code}")
         (j["error"] as? JsonObject)?.let { e -> throw ProviderException("$displayName: ${e["desc"].str ?: j["desc"].str ?: "error"}") }
         return j
@@ -61,7 +65,7 @@ class MalojaProvider(override val slot: String = "") : CredentialsProvider() {
         val j = try {
             api(ctx, base, "test", if (key.isEmpty()) emptyMap() else mapOf("key" to key))
         } catch (e: ProviderException) {
-            if (e.message == ctx.text("maloja_bad_key")) throw e
+            if (e.code == 401 || e.code == 403) throw e
             throw ProviderException(ctx.text("error_maloja_not_found"), e)
         }
         if (j["status"].str != "ok") throw ProviderException(ctx.text("error_maloja_not_found"))
