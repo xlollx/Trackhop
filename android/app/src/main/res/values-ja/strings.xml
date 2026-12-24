@@ -5029,4 +5029,5 @@
     <string name="backup_file_newer">このファイルは新しい Trackhop のものです。先にこの Trackhop を更新してから復元してください。</string>
     <string name="backup_file_too_large">このファイルはこのスマートフォンのメモリには大きすぎます。最も容量を使うのはファイルのプレイリストです。保存元で不要なコピーを削除してから、もう一度保存してください。</string>
     <string name="restore_missing_unknown">不明なサービス</string>
+    <string name="error_list_not_whole">%1$sから今回はプレイリスト全体の一覧が届きませんでした。曲が失われないよう、そのままにしてあります。</string>
 </resources>

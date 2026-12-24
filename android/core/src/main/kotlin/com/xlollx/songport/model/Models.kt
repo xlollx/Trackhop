@@ -574,6 +574,8 @@ data class SyncPlan(
     val sourceOrder: List<String> = emptyList(),
     /** How many tracks the target listed: the scale a removal count is read against. */
     val targetCount: Int = 0,
+    /** The ids it listed: none of them may be missing when this run writes the target's whole list. */
+    val targetListed: Set<String> = emptySet(),
     /** A preview plan whose removals a normal run would hold back: they need the user's confirmation. */
     val removalsNeedConfirmation: Boolean = false,
     /** Removals held back by the safety cap in this (non-preview) plan. */

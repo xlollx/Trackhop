@@ -356,22 +356,26 @@ object LibraryTools {
     /**
      * Puts the tracks this tool just added ([added], ids) where [order] wants them. Done when they are
      * there; not when they stay at the end: the service cannot move tracks, a move costs its daily
-     * quota, its listing does not show them yet, or it refused. Never a failure of the fix itself.
+     * quota, its listing does not show them yet, or it refused; nor where the order is written as the
+     * whole list and the listing lacks a song: one the service counts, or one of [seen] (ids the tool
+     * read there before). Never a failure of the fix itself.
      */
-    private suspend fun inPlace(ctx: Env, provider: MusicProvider, playlistId: String, name: String, added: List<String>, order: (List<Track>) -> List<Track>): Placed {
+    private suspend fun inPlace(ctx: Env, provider: MusicProvider, playlistId: String, name: String, added: List<String>, seen: Set<String> = emptySet(), order: (List<Track>) -> List<Track>): Placed {
         if (!provider.canReorder) return Placed(false)
         var current = emptyList<Track>()
         return try {
             current = provider.tracks(ctx, playlistId)
-            val there = current.mapTo(HashSet()) { it.id }
-            // Where the whole list is written, one that lacks a track just added would take it out again.
-            if (!there.containsAll(added)) {
+            fun asItIs(ordered: List<Track>) = ordered.indices.all { ordered[it] === current[it] }
+            val lacks = !current.mapTo(HashSet()) { it.id }.containsAll(added)
+            if (provider.reorderWritesWhole && !provider.movesCostQuota && (lacks || !asItIs(order(current)) && provider.orderDropsUnlisted(current))) {
+                current = WholeList.read(ctx, provider, playlistId, seen + added)
+            } else if (lacks) {
                 ctx.log("unplayable", "$name: order left as it is, the listing does not show every track just added yet")
                 return Placed(false, current)
             }
             val ordered = order(current)
             val done = when {
-                ordered.indices.all { ordered[it] === current[it] } -> true
+                asItIs(ordered) -> true
                 provider.movesCostQuota -> false
                 else -> {
                     // Inside OrderedAdds: these few moves are what the person asked for (TIDAL moves only then).
@@ -403,10 +407,13 @@ object LibraryTools {
         val back = swaps.filter { !it.stays }.map { it.removed }
         val added = swaps.mapNotNull { it.added }
         val library = MusicProvider.isLibrary(fix.playlistId)
+        var seen = emptySet<String>()
         if (provider.canRemoveTracks) {
             // Some services remove by the entry's id (TIDAL, YouTube), which a fix may lack: read first, so a
             // playlist that cannot be read is left as it is.
-            val out = if (added.isEmpty() || library) added else entriesOf(provider.tracks(ctx, fix.playlistId), added)
+            val out = if (added.isEmpty() || library) added else provider.tracks(ctx, fix.playlistId).let { listed ->
+                entriesOf(listed, added).also { out -> seen = listed.mapTo(HashSet()) { it.id } - out.mapTo(HashSet()) { it.id } }
+            }
             if (back.isNotEmpty()) try {
                 provider.addTracks(ctx, fix.playlistId, back)
             } catch (e: Exception) {
@@ -431,7 +438,7 @@ object LibraryTools {
         ctx.log("unplayable", "${provider.displayName} / ${fix.playlistName}: undone, ${swaps.size} entries back")
         if (!provider.canRemoveTracks || library || swaps.isEmpty()) return UnplayableUndone(swaps.size)
         // A fix of an older version does not say where the entries were.
-        val placed = swaps.all { it.index >= 0 } && inPlace(ctx, provider, fix.playlistId, fix.playlistName, swaps.map { it.removed.id }) { now -> Unplayable.place(now, swaps.map { it.index to it.removed.id }) }.done
+        val placed = swaps.all { it.index >= 0 } && inPlace(ctx, provider, fix.playlistId, fix.playlistName, swaps.map { it.removed.id }, seen) { now -> Unplayable.place(now, swaps.map { it.index to it.removed.id }) }.done
         return UnplayableUndone(swaps.size, atEnd = !placed)
     }
 
@@ -472,8 +479,8 @@ object LibraryTools {
         // and "Continue" adds what is missing ([continueHalfMade]). Crossed out once it is whole.
         val meant = if (tracks.isEmpty()) null else Unfinished.HalfMade(provider.id, pl.id, pl.name.ifBlank { name }, tracks, System.currentTimeMillis())
         if (meant != null) runCatching { Unfinished.halfMade.change(ctx) { it + meant } }
-        val (added, failed) = addInOrder(ctx, provider, pl.id, tracks, onProgress)
-        if (meant != null) runCatching { Unfinished.halfMade.change(ctx) { it - meant } }
+        val (added, failed, sure) = addInOrder(ctx, provider, pl.id, tracks, onProgress, emptyList())
+        if (meant != null && sure) runCatching { Unfinished.halfMade.change(ctx) { it - meant } }
         return Created(pl, added, failed)
     }
 
@@ -486,35 +493,49 @@ object LibraryTools {
     /**
      * Adds to the playlist of [entry] the tracks it was meant to hold and does not list yet, in their
      * order; one it has is not added again, so continuing twice, or after the first try had in fact
-     * finished, adds nothing. Stopped again, it stays on offer.
+     * finished, adds nothing. Stopped again, or with a listing not known to be whole, it stays on offer.
      */
     suspend fun continueHalfMade(ctx: Env, entry: Unfinished.HalfMade, onProgress: (Progress) -> Unit = {}): Created {
         val provider = Providers.byId(entry.provider) ?: throw ProviderException(ctx.text("error_not_connected", entry.provider))
+        // What a short listing lacks would go in a second time.
+        val listed = WholeList.toAddTo(ctx, provider, entry.playlistId)
         val there = HashMap<String, Int>()
-        for (t in provider.tracks(ctx, entry.playlistId)) there.merge(t.id, 1, Int::plus)
+        for (t in listed) there.merge(t.id, 1, Int::plus)
         // As many copies as were meant: a song meant twice and there once is added once more.
         val missing = entry.tracks.filter { t -> (there[t.id] ?: 0).let { n -> if (n > 0) { there[t.id] = n - 1; false } else true } }
-        val (added, failed) = addInOrder(ctx, provider, entry.playlistId, missing, onProgress)
-        runCatching { forgetHalfMade(ctx, entry) }
+        val (added, failed, sure) = addInOrder(ctx, provider, entry.playlistId, missing, onProgress, listed)
+        if (sure) runCatching { forgetHalfMade(ctx, entry) }
         return Created(Playlist(entry.playlistId, entry.name), added, failed)
     }
 
-    /** [tracks] added to [playlistId] in blocks of 50; a block refused whole is tried track by track. Returns how many went in, and the ones refused. */
-    private suspend fun addInOrder(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, onProgress: (Progress) -> Unit): Pair<Int, List<String>> {
+    /** What [addInOrder] did: how many songs went in, the ones that did not, each with why, and whether that is known ([sure]) of all of them. */
+    internal data class Filled(val added: Int, val failed: List<String>, val sure: Boolean)
+
+    /**
+     * [tracks] added to [playlistId], which held [before], in blocks of 50. A block that fails is tried
+     * track by track, so that a song the service refuses is the only one left out; but part of the block may
+     * be in, whatever the error (YouTube takes one song at a time, TIDAL twenty; an answer may be lost). So
+     * the playlist is read first, and only the songs it lacks are added. Where it cannot be read, or not
+     * whole, nobody knows what is there: nothing more is added.
+     */
+    internal suspend fun addInOrder(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, onProgress: (Progress) -> Unit, before: List<Track>): Filled {
+        /** What the playlist holds, as far as is known. */
+        val held = ArrayList(before)
         var added = 0
         val failed = ArrayList<String>()
         var limited = false
+        fun went(songs: List<Track>) { added += songs.size; held += songs }
         /** One request, and what the service took of it when it says so; any other failure is the caller's. */
         suspend fun add(some: List<Track>, after: () -> List<Track>) {
             try {
-                provider.addTracks(ctx, playlistId, some); added += some.size
+                provider.addTracks(ctx, playlistId, some); went(some)
             } catch (e: com.xlollx.songport.model.TracksRefused) {
                 // The others of the block are in: tried again one by one they would go in twice.
-                added += some.count { it.id !in e.refused && it.id !in e.present }
+                went(some.filter { it.id !in e.refused && it.id !in e.present })
                 some.filter { it.id in e.refused }.mapTo(failed) { "$it (${e.refused[it.id]})" }
             } catch (e: com.xlollx.songport.model.AddsLimited) {
                 // The service wants a pause: asking on for every song left only makes it longer.
-                added += some.count { it.id !in e.notAdded && it.id !in e.present }
+                went(some.filter { it.id !in e.notAdded && it.id !in e.present })
                 (some.filter { it.id in e.notAdded } + after()).mapTo(failed) { "$it (${e.why})" }
                 limited = true
             }
@@ -530,8 +551,19 @@ object LibraryTools {
                 // every track left by itself and listing each as failed.
                 throw e
             } catch (e: Exception) {
-                for ((n, t) in chunk.withIndex()) {
-                    try { add(listOf(t)) { chunk.drop(n + 1) + later() } }
+                // A song liked twice is liked once: only a playlist can hold it two times.
+                val left = if (MusicProvider.isLibrary(playlistId)) chunk else try {
+                    WholeList.pair(WholeList.pair(WholeList.toAddTo(ctx, provider, playlistId, held), held).entries, chunk).songs
+                } catch (e2: kotlinx.coroutines.CancellationException) {
+                    throw e2
+                } catch (e2: Exception) {
+                    ctx.log("tools", "${provider.displayName}: ${chunk.size} songs failed (${e.message?.take(160)}) and what went in is not known (${e2.message?.take(160)}): stopped")
+                    (chunk + later()).mapTo(failed) { "$it (${e.message})" }
+                    return Filled(added, failed, sure = false)
+                }
+                went(chunk.toMutableList().also { all -> left.forEach { all.remove(it) } })
+                for ((n, t) in left.withIndex()) {
+                    try { add(listOf(t)) { left.drop(n + 1) + later() } }
                     catch (e2: kotlinx.coroutines.CancellationException) { throw e2 }
                     catch (e2: Exception) { failed += "$t (${e2.message})" }
                     if (limited) break
@@ -540,7 +572,7 @@ object LibraryTools {
             if (limited) break
         }
         onProgress(Progress(Progress.Step.ADDING, added, tracks.size))
-        return added to failed
+        return Filled(added, failed, sure = true)
     }
 
     /** A personal server's library: how many songs it has, and the ones whose file carries no MusicBrainz tag. */
