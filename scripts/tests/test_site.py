@@ -18,6 +18,12 @@ SITE = os.environ.get("SITE", "")
 HOST = "https://trackhop.org"
 # Reached from the app's licences page, not from the site.
 NOT_LINKED = {"/ai-artists-sources"}
+# Shown in Google's results (Search Console, 10 December 2026): title and description have to fit there. Add a page when it is.
+SEEN = {"/", "/it/", *("/guide/" + x for x in (
+    "getting-started", "iniziare", "desktop", "fix-greyed-out-songs", "brani-non-riproducibili", "youtube-music-to-spotify",
+    "trasferire-playlist-youtube-music-spotify", "spotify-to-youtube-music", "trasferire-playlist-spotify-youtube-music",
+    "apple-music-to-spotify", "trasferire-playlist-apple-music-spotify", "spotify-to-tidal", "trasferire-playlist-spotify-tidal",
+    "soundiiz-alternative", "alternativa-soundiiz", "tunemymusic-alternative", "alternativa-tunemymusic", "freeyourmusic-alternative"))}
 # https://developers.google.com/search/docs/appearance/structured-data/software-app
 APP_CATEGORIES = {"GameApplication", "MultimediaApplication", "UtilitiesApplication", "EntertainmentApplication"}
 
@@ -107,6 +113,10 @@ class Site(unittest.TestCase):
                 same[text(p)].append(u)
             self.none(us for t, us in same.items() if len(us) > 1 or not t)
 
+    def test_what_google_shows_of_the_seen_pages_is_not_cut(self):
+        self.none(f"{u}: title {len(self.indexed[u].titles[0])}" for u in SEEN if len(self.indexed[u].titles[0]) > 66 and u != "/")
+        self.none(f"{u}: description {len(self.indexed[u].meta['description'][0])}" for u in SEEN if len(self.indexed[u].meta["description"][0]) > 160)
+
     def test_the_translations_of_a_page_name_each_other(self):
         bad = []
         for u, p in self.indexed.items():
@@ -142,6 +152,30 @@ class Site(unittest.TestCase):
                     bad.append(f"{u}: {x}, there is {own}")
         self.none(bad)
 
+    def text_of(self, url):
+        name = url.lstrip("/") + ("index.html" if url.endswith("/") else ".html")
+        return (Path(SITE) / name).read_text(encoding="utf-8")
+
+    def test_the_words_around_a_page_are_in_its_language(self):
+        words = json.loads((Path(SITE) / "assets/menu.json").read_text(encoding="utf-8"))
+        flat = {lang: {**w, **{k: " | ".join(v) for k, v in w["items"].items()}} for lang, w in words.items()}
+        self.assertEqual({p.lang[:2] for p in self.indexed.values()}, set(words))
+        for lang, w in flat.items():
+            self.assertEqual(set(flat["en"]), set(w), lang)
+            # A translation left in English: a word that is the same in both (Hopback, Shop) is short.
+            self.none(f"{lang}: {k}" for k, v in w.items() if lang != "en" and k != "items" and (not v or v == flat["en"][k] and len(v) > 9))
+        bad = []
+        for u, p in self.indexed.items():
+            w, text = words[p.lang[:2]], self.text_of(u).replace("&quot;", '"').replace("&#39;", "'")
+            bad += [f"{u}: {v}" for v in (w["guide"], w["support"], w["pages"], w["hb"], w["items"]["merge"][0], w["f_issue"], w["f_legal"]) if v not in text]
+        self.none(bad)
+
+    def test_a_command_to_copy_has_no_hidden_character(self):
+        for u in (u for u, p in self.indexed.items() if u == "/" or re.fullmatch(r"/[a-z]{2}/", u)):
+            text = self.text_of(u)
+            command = re.sub(r"<[^>]*>", "", re.search(r"docker run -d.*?</code>", text, re.S).group())
+            self.assertRegex(command, r"^docker run -d -p 8080:8080 \\\n  -v trackhop-data:/data \\\n  -e SONGPORT_PASSWORD=[a-z-]+ \\\n  ghcr\.io/xlollx/trackhop$", u)
+
     def test_the_structured_data_is_json_and_claims_nothing_we_do_not_have(self):
         for u, p in self.pages.items():
             for text in p.ld:
@@ -171,6 +205,18 @@ class Site(unittest.TestCase):
     def test_no_page_carries_half_a_megabyte_of_text(self):
         # The guide's search index was inside /guide/: now guide/search.json, fetched when it is used.
         self.none(f"{u}: {p.size}" for u, p in self.indexed.items() if p.size > 500_000)
+
+
+    def test_whats_new_is_short_and_no_version_is_lost(self):
+        folder = Path(SITE)
+        every = [r["id"] for r in json.loads((Path(__file__).resolve().parents[2] / "docs/_data/releases.json").read_text(encoding="utf-8"))]
+        for lang in {p.lang[:2] for p in self.indexed.values()}:
+            at = folder if lang == "en" else folder / lang
+            new, older = ((at / f"{x}.html").read_text(encoding="utf-8") for x in ("whats-new", "older-versions"))
+            ids = [re.findall(r'<article class="wn-rel" id="([^"]*)"', x) for x in (new, older)]
+            self.assertEqual(every, ids[0] + ids[1], lang)
+            self.assertEqual(20, len(ids[0]), lang)
+            self.assertIn(f'href="{"" if lang == "en" else "/" + lang}/older-versions"', new)
 
 
 class PageDates(unittest.TestCase):

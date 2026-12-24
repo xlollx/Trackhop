@@ -1,6 +1,7 @@
 ---
 title: Trackhop Desktop for Windows, macOS and Linux
-description: "Sync playlists between Spotify, YouTube Music, TIDAL, Deezer and home servers from your computer. Free, open source, nothing else to install."
+full_title: "Trackhop Desktop: download for Windows, macOS and Linux"
+description: "Free playlist sync on your computer: installer, portable .zip, .dmg, .deb, Flatpak, Homebrew, Scoop and the stores. How to install, update and use it."
 bridge: false
 ---
 # Trackhop Desktop (Windows, macOS, Linux)
