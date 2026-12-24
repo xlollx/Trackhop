@@ -7,6 +7,7 @@ function next(){if(over)return;
 fetch('browser/next?v='+v,{headers:H(),cache:'no-store',credentials:'same-origin'}).then(function(r){
 if(r.status===403||r.status===410)return end(r.status);
 if(r.status===204){note.textContent='';return next()}
+if(r.status===409)return setTimeout(next,250);
 if(!r.ok)throw 0;
 return r.arrayBuffer().then(function(b){var u=new Uint8Array(b),n=u.indexOf(10),h=JSON.parse(new TextDecoder().decode(u.subarray(0,n)));
 return createImageBitmap(new Blob([u.subarray(n+1)],{type:'image/jpeg'})).then(function(i){

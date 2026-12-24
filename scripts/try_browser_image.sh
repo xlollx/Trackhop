@@ -20,7 +20,7 @@ memory() { docker stats --no-stream --format '{{.MemUsage}}' "$1"; }
 # The most it has taken since it started: with the browser's window open, on an empty page.
 peak() { echo "$(($(docker exec "$1" cat /sys/fs/cgroup/memory.peak 2> /dev/null || echo 0) / 1000000)) MB"; }
 
-echo "Size: $(($(docker image inspect -f '{{.Size}}' "$image") / 1000000)) MB unpacked"
+echo "Size: $(docker run --rm --entrypoint du "$image" -smx / 2> /dev/null | cut -f 1) MB unpacked"
 
 # One container, as from an app store of a NAS: root at the start, Docker's own rules.
 docker run -d --name $one --health-interval 2s --health-start-period 0s "$image" > /dev/null
@@ -31,11 +31,12 @@ echo "One container, at most, with a window: $(peak $one)"
 # The browser's user is not the server's, and the other way round.
 readable=$(docker exec $one setpriv --reuid=browser --regid=browser --clear-groups -- find /data -maxdepth 1 -type f -readable -printf '%f ')
 echo "Of the server's files its browser could read: ${readable:-none}"
-case " $readable" in *" tokens.json "*|*" cli.json "*|*" browser.key "*|*" accounts.json "*) fail "the browser's user reads the server's keys" ;; esac
+if [ -n "$readable" ]; then fail "the browser's user reads the server's files"; fi
 docker exec $one setpriv --reuid=songport --regid=songport --clear-groups -- ls /data/browser > /dev/null 2>&1 && fail "the server's user opens the browser's profiles"
 # shellcheck disable=SC2016
 program=$(docker exec $one sh -c 'for p in /proc/[0-9]*; do grep -qa "server.BrowserAgent" "$p/cmdline" 2>/dev/null && echo "${p#/proc/}" && exit; done; exit 1') || fail "the browser's program is not running"
-docker exec $one sh -c "tr '\\0' '\\n' < /proc/$program/environ" > "${TMPDIR:-/tmp}/trackhop-try-env"
+# Its own user reads it: the container's root may not look into another user's program.
+docker exec -u browser $one sh -c "tr '\\0' '\\n' < /proc/$program/environ" > "${TMPDIR:-/tmp}/trackhop-try-env"
 grep -q '^TRACKHOP_BROWSER_KEY=' "${TMPDIR:-/tmp}/trackhop-try-env" || fail "the program's settings could not be read"
 grep -q '^SONGPORT_' "${TMPDIR:-/tmp}/trackhop-try-env" && fail "the browser's program was given the server's settings"
 rm -f "${TMPDIR:-/tmp}/trackhop-try-env"
