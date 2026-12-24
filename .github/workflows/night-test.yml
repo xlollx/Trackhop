@@ -1,15 +1,18 @@
 name: Night test
 
 # Two hours of real life for the Docker image and the Desktop package: scheduled syncs between two
-# made-up music servers (scripts/night/fake_music.py), a clean restart half-way, the network cut for
-# ten minutes, a kill as in a power cut; memory, open files and threads measured every 20 seconds.
-# scripts/night/night.py drives it and says what did not hold. No secrets, no real service, writes
-# nothing. Not a required check: by hand, and at night when main changed in the last day.
+# made-up music servers (scripts/night/fake_music.py), a clean restart, the network cut for ten
+# minutes, a kill while idle, then twelve at random moments of syncs at work and files being saved;
+# memory, open files and threads measured every 20 seconds, and what is still held after a full
+# collection every half hour. By hand it can last up to 330 minutes: the added hours are all
+# undisturbed, for a slow leak. scripts/night/night.py drives it and says what did not hold. No
+# secrets, no real service (musicbrainz.org and Deezer are blocked), writes nothing. Not a required
+# check: by hand, and at night when main changed in the last day.
 on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: 'How long (24 for a quick look: the hourly checks need 110 or more)'
+        description: 'How long: 24 for a quick look, 110 or more for the hourly checks, 330 at most'
         default: '120'
       ref:
         description: 'Branch, tag or commit to try (empty: this branch)'
@@ -51,7 +54,7 @@ jobs:
     needs: changed
     if: needs.changed.outputs.go == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 175
+    timeout-minutes: 360
     steps:
       - name: The code to try
         uses: actions/checkout@v7
@@ -90,6 +93,7 @@ jobs:
           mkdir -p data
           # No restart policy: a server that ends by itself must be seen, not covered up.
           docker create --name trackhop --network front -p 127.0.0.1:8080:8080 --memory 1g -e TZ=UTC \
+            --add-host musicbrainz.org:127.0.0.1 --add-host api.deezer.com:127.0.0.1 \
             -e SONGPORT_PASSWORD="$PASSWORD" -e SONGPORT_UPDATE_CHECK=false -v "$DATA:/data" trackhop:night
           docker network connect music trackhop
           docker start trackhop
@@ -106,6 +110,7 @@ jobs:
           name: night-docker
           path: |
             night-tool/scripts/night/samples.csv
+            night-tool/scripts/night/heap-*.txt
             night-tool/scripts/night/trackhop.out
           retention-days: 14
 
@@ -114,7 +119,7 @@ jobs:
     needs: changed
     if: needs.changed.outputs.go == 'true'
     runs-on: ubuntu-22.04
-    timeout-minutes: 175
+    timeout-minutes: 360
     env:
       XDG_DATA_HOME: ${{ github.workspace }}/night-home
     steps:
@@ -154,6 +159,7 @@ jobs:
           echo "Code: $(git -C "$GITHUB_WORKSPACE" log -1 --format='%h %s')" | tee -a "$GITHUB_STEP_SUMMARY"
           export APP="$GITHUB_WORKSPACE/server/build/desktop/out/Trackhop/bin/Trackhop"
           . ./desktop.env.sh
+          echo "127.0.0.1 musicbrainz.org api.deezer.com" | sudo tee -a /etc/hosts
           python3 fake_music.py a 4701 & python3 fake_music.py b 4702 &
           sleep 2
           sh -c "$CMD_START"
@@ -165,5 +171,6 @@ jobs:
           name: night-desktop
           path: |
             night-tool/scripts/night/samples.csv
+            night-tool/scripts/night/heap-*.txt
             night-tool/scripts/night/trackhop.out
           retention-days: 14

@@ -1,5 +1,5 @@
 """The night test's driver: sets Trackhop up between two made-up servers, disturbs it, and says at the end what did not hold."""
-import base64, http.cookiejar, json, os, re, statistics as st, subprocess, sys, time, urllib.error, urllib.parse as U, urllib.request as R
+import base64, http.cookiejar, json, os, random, re, statistics as st, subprocess, sys, threading, time, urllib.error, urllib.parse as U, urllib.request as R
 from datetime import datetime, timedelta, timezone
 
 E = os.environ
@@ -9,7 +9,10 @@ SEEN = {"a": E["SEEN_A"], "b": E["SEEN_B"]}; CTL = {"a": E["CTL_A"], "b": E["CTL
 N = int(E.get("SYNCS", "10")); LONG = T >= 110 * 60
 bad, notes, samples, runs, beats, quiet = [], [], [], {}, [], []
 T0 = time.time()
-at = lambda f: T0 + f * T
+# The set-up and the troubles keep the times they have in two hours; a longer night is a longer first life, with nothing disturbed.
+SPAN = min(T, 7200)
+at = lambda f: T0 + (f * SPAN if f < 0.5 else T - (1 - f) * SPAN)
+SEED = int(E.get("SEED") or random.randrange(10 ** 6)); RND = random.Random(SEED)
 def say(x): print(f"[{(time.time() - T0) / 60:6.1f} min] {x}", flush=True)
 def fail(x): bad.append(x); say("FAIL " + x)
 def sh(name, check=True):
@@ -75,7 +78,7 @@ def intact(when):
     if out: fail(f"{when}: {out[:400]}")
 
 # ---- set up
-wait_up("start"); api("PATCH", "/settings", {"isrcLookup": False})    # no question to MusicBrainz about made-up songs
+wait_up("start"); api("PATCH", "/settings", {"isrcLookup": False})    # no question about made-up songs: MusicBrainz is blocked too, and what still asks it is counted at the end
 A, B = connect("subsonic", "a"), connect("subsonic", "b")
 nxt = {}
 def make(i):
@@ -108,6 +111,90 @@ beat()
 fake("a", "new", pl="new-src", n=[390, 391, 392]); fake("b", "new", pl="new-dst"); newDue, when = clock(4)
 api("POST", "/syncs", {"id": "night-new", "name": "night new", "source": {"service": A, "playlist": "new-src"}, "target": {"service": B, "playlist": "new-dst"}, "changes": "add", **when})
 
+# Four syncs run by hand at every look of the first, undisturbed life: the work that would show a leak.
+busyOn = False
+def busy_make():
+    global busyOn
+    for k in range(4):
+        fake("a", "new", pl=f"busy-a{k}", n=RND.sample(range(400), 30)); fake("b", "new", pl=f"busy-b{k}")
+        s, t = ({"service": A, "playlist": f"busy-a{k}"}, {"service": B, "playlist": f"busy-b{k}"})
+        api("POST", "/syncs", {"id": f"busy-{k}", "name": f"busy {k}", "source": s, "target": t, "schedule": "manual", **({"twoWay": True, "twoWayRemovals": True} if k == 0 else {"changes": "add" if k == 1 else "mirror"})})
+    busyOn = True
+def busy():
+    for k in range(4):
+        fake("a", "add", pl=f"busy-a{k}", n=RND.randrange(400)); fake("a", "drop", pl=f"busy-a{k}")
+        api("POST", f"/syncs/busy-{k}/run")
+
+# ---- killed again and again
+KILLS = int(E.get("KILLS", "12")); storms = {"in a sync": 0, "in its writes": 0, "in a file": 0}; halves = set()
+def wait_idle(limit=120):
+    t = time.time()
+    while time.time() - t < limit:
+        if not api("GET", "/status").get("running"): return
+        time.sleep(1)
+    fail(f"a sync is still running after {limit} s")
+def ended(): log = sh("CMD_LOG", check=False); return [log.count(f"Interrupted by a restart: storm {k} ") for k in range(3)]
+def storm():
+    """The power cut, KILLS times at random moments: three syncs at work on slow servers, and the data folder written
+    without a pause (a refused review answer saves everything). Every file must open each time, and the server start."""
+    global life
+    # Of 150 songs 20 change each time, out of 35: so never more than 15 are to be removed, however many runs were
+    # cut before. With many more Trackhop holds the removals back, as it should, and the lists would differ.
+    songs = lambda: list(range(130)) + RND.sample(range(130, 165), 20)
+    say(f"{KILLS} kills at random moments (seed {SEED})"); a0 = time.time()
+    for k in range(3):
+        fake("a", "new", pl=f"storm-a{k}", n=songs()); fake("b", "new", pl=f"storm-b{k}")
+        api("POST", "/syncs", {"id": f"storm-{k}", "name": f"storm {k}", "source": {"service": A, "playlist": f"storm-a{k}"}, "target": {"service": B, "playlist": f"storm-b{k}"}, "schedule": "manual", "changes": "mirror"})
+        api("POST", f"/syncs/storm-{k}/run")
+    wait_idle(); collect(); run = next((r["id"] for r in runs.values() if r["syncId"] == "storm-0"), None)
+    if not run: return fail("the storm's first run was not written down")
+    for s in "ab": fake(s, "slow", by="0.1")
+    for n in range(KILLS):
+        for k in range(3): fake("a", "new", pl=f"storm-a{k}", n=songs())
+        was = fake("b", "dump"); before = was["stats"]["writes"]; told = ended()
+        for k in range(3): api("POST", f"/syncs/storm-{k}/run")
+        over = threading.Event()
+        def save():
+            while not over.is_set():
+                try: http("POST", f"/api/v1/runs/{run}/review", body={"action": "ignore", "tracks": ["none"]}, auth="Bearer " + TOKEN, timeout=5)
+                except Exception: pass    # killed under it: that is the point
+        hands = [threading.Thread(target=save, daemon=True) for _ in range(2)]
+        for h in hands: h.start()
+        if n % 2:    # each second time right after the target's first change, else at any moment
+            end = time.time() + 15
+            while fake("b", "dump")["stats"]["writes"] == before and time.time() < end: time.sleep(0.02)
+            time.sleep(RND.uniform(0, 0.3))
+        else: time.sleep(RND.uniform(0.1, 4))
+        sh("CMD_KILL"); over.set(); [h.join(10) for h in hands]
+        now = fake("b", "dump")["playlists"]
+        half = set(sh("CMD_HALF", check=False).splitlines())    # what a write leaves beside the file until it takes its name
+        storms["in a file"] += bool(half - halves); halves.update(half)
+        intact(f"after kill {n + 1}"); sh("CMD_START"); wait_up(f"start after kill {n + 1}"); life += 1
+        cut = [k for k, x in enumerate(ended()) if x > told[k]]    # the runs that Trackhop itself says were cut
+        storms["in a sync"] += bool(cut); storms["in its writes"] += any(now[f"storm-b{k}"] != was["playlists"][f"storm-b{k}"] for k in cut)
+        have = {s["id"] for s in api("GET", "/syncs")}
+        if not {f"night-{i}" for i in range(N)} | {"night-beat", "night-new", "storm-0", "storm-1", "storm-2"} <= have: fail(f"after kill {n + 1}: syncs lost, {len(have)} left")
+    for s in "ab": fake(s, "slow", by="0")
+    for k in range(3): api("POST", f"/syncs/storm-{k}/run")
+    time.sleep(2); wait_idle(); d = {"a": fake("a", "dump")["playlists"], "b": fake("b", "dump")["playlists"]}
+    for k in range(3):
+        x, y = d["a"][f"storm-a{k}"], d["b"][f"storm-b{k}"]
+        if sorted(x) != sorted(y): fail(f"storm {k}: after the kills and one good run the target is not the source ({len(x)} and {len(y)} songs; missing {len(set(x) - set(y))}, too many {len(set(y) - set(x))}, twice {len(y) - len(set(y))})")
+    intact("after the last kill"); quiet.append((a0, time.time(), 100))
+    if time.time() < at(1) - 300: beat()
+    notes.append(f"kills: {KILLS}, of which {storms['in a sync']} during a sync, {storms['in its writes']} of these after it had begun to write, and {storms['in a file']} while a file was being saved (seed {SEED})")
+    if KILLS >= 10 and storms["in its writes"] < 3: fail(f"only {storms['in its writes']} kills fell on a sync that had begun to write: the test proved little")
+    if KILLS >= 10 and storms["in a file"] < 1: fail("no kill fell while a file was being saved: the test proved little")
+
+# ---- memory: what is still held after a full collection
+heaps = []
+def heap():
+    """Live memory after a full collection, with the classes that hold it."""
+    t = sh("CMD_HEAP", check=False); m = re.search(r"^Total\s+(\d+)\s+(\d+)", t, re.M)
+    if not m: return fail("no answer to the question about memory: " + t[:200])
+    rows = {c: int(b) for b, c in re.findall(r"^\s*\d+:\s+\d+\s+(\d+)\s+(\S+)", t, re.M)}
+    heaps.append(((time.time() - T0) / 60, int(m[2]) / 1048576, rows)); open(f"heap-{len(heaps)}.txt", "w").write(t)
+
 # ---- the two hours: (when, what), then every 20 s a look
 def restart():
     a = time.time(); say("clean restart"); stop = time.time(); sh("CMD_STOP"); stop = time.time() - stop
@@ -121,7 +208,9 @@ def cut():
     quiet.append((time.time(), at(9), 0)); cuts.append(time.time())
 def mend(): sh("CMD_MEND"); cuts.append(time.time()); quiet[-1] = (quiet[-1][0], time.time(), 17 * 60); say("network back")
 plan = [(at(0.01 + 0.24 * i / N), lambda i=i: make(i)) for i in range(N)] + [(at(0.27 + 0.18 * i / N), lambda i=i: change(i)) for i in range(N)]
-plan += [(at(0.50), restart), (at(0.58), cut), (at(0.67), mend), (at(0.84), kill)]
+plan += [(at(0.50), restart), (at(0.58), cut), (at(0.67), mend), (at(0.84), kill), (at(0.87), storm), (at(0.005), busy_make)]
+FIRST = at(0.5) - 60    # the end of the first life: from its 25th minute the history is full and the pages all seen, so what is held must stay
+plan += [(T0 + m * 60, heap) for m in (range(25, int((FIRST - T0) / 60) - 5, 30) if LONG else [int(T / 300)])] + [(FIRST, heap)]
 plan.sort(key=lambda p: p[0]); PAGES = ["/", "/connectors", "/syncs/night-beat", "/tools", "/syncs/new", "/connectors/add"]
 turn = life = misses = 0
 while time.time() < at(1):
@@ -140,6 +229,7 @@ while time.time() < at(1):
             c = http("GET", x, auth=("Bearer " + TOKEN) if x.startswith("/api") else None)[0]
             if c != 200: fail(f"{x}: HTTP {c}")
         collect()
+        if life == 0 and turn and time.time() < FIRST - 30 and busyOn: busy()
         # The next beat once the last one ran, or had its three minutes; the last ones leave time for the retry after the cut.
         if time.time() > beats[-1] + 100 and time.time() < at(1) - 300 and not (plan and plan[0][1] in (mend,)): beat()
     except Exception as e: fail(f"look: {type(e).__name__} {e}")
@@ -189,7 +279,17 @@ for l in range(life + 1):
     if m(last, 4) - m(first, 4) > 30: fail("threads grow: " + line)
     if max(q[2] for q in x) > int(E.get("MAX_MB", "700")): fail("memory over the limit: " + line)
 if samples and sorted(q[5] for q in samples)[int(len(samples) * .95)] > 2: fail("/health slower than 2 s in more than 1 look of 20")
+if busyOn:
+    for k in range(4):
+        s, d = a["playlists"][f"busy-a{k}"], b["playlists"][f"busy-b{k}"]
+        if k != 1 and set(s) != set(d): fail(f"busy {k}: the target is not the source ({len(set(s))} and {len(set(d))} songs)")
+if heaps:
+    (m0, x, r0), (m1, y, r1) = heaps[0], heaps[-1]
+    grown = sorted(((r1[c] - r0.get(c, 0)) / 1048576, c) for c in r1)[::-1][:4]
+    line = "held after a full collection: " + ", ".join(f"{h[1]:.1f} MB at {h[0]:.0f} min" for h in heaps) + "; most grown: " + ", ".join(f"{c} {g:+.2f} MB" for g, c in grown); notes.append(line)
+    if LONG and len(heaps) > 1 and y - x > max(3, (m1 - m0) / 60 * 1.5): fail(f"memory grows and is not given back: {line}")
 log = sh("CMD_LOG", check=False)
+asked = len(re.findall(r"\[musicbrainz\]", log)); notes.append(f"MusicBrainz is blocked here and its lookups are off: {asked} lines in the log about it" + (" (0 expected from 2.5.0 on)" if asked else ""))
 for x in re.findall(r"^.*(?:\[scheduler\]|OutOfMemory|StackOverflow|could not be read|\.damaged-).*$", log, re.M)[:5]: fail("log: " + x[:200])
 extra = sh("CMD_EXTRA", check=False)
 if extra: fail(extra)

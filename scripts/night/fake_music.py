@@ -12,6 +12,7 @@ SONGS = [{"id": f"{L}-{i}", "title": f"{ADJ[i % 20]} {NOUN[i // 20]}", "artist":
 BY = {s["id"]: s for s in SONGS}
 PL, LOCK, STATS = {}, threading.RLock(), {"calls": 0, "writes": 0, "refused": 0}
 CUT = [0]    # 1: every connection just ends; 2: taken and never answered, as on a network gone silent
+SLOW = [0.0]    # seconds each answer takes: a sync long enough to be caught half way
 
 def playlist(pid, full=False):
     p = PL[pid]
@@ -67,10 +68,12 @@ class H(BaseHTTPRequestHandler):
                 elif what == "add": PL[pid]["ids"].append(f'{L}-{q["n"][0]}'); touch(pid)
                 elif what == "drop": PL[pid]["ids"].pop(0); touch(pid)
                 elif what == "cut": CUT[0] = int(q["on"][0])
+                elif what == "slow": SLOW[0] = float(q["by"][0])
                 return self.out({"playlists": {k: [int(i.split("-")[1]) for i in v["ids"]] for k, v in PL.items()}, "stats": STATS, "now": time.time()})
             STATS["calls"] += 1; cut = CUT[0]
             if cut: STATS["refused"] += 1
             else: r, e = answer(u.path.rsplit("/", 1)[-1].removesuffix(".view"), q)
+        if not cut and SLOW[0]: time.sleep(SLOW[0])
         if cut:
             if cut == 2: time.sleep(90)
             self.close_connection = True; self.connection.close(); return
@@ -78,5 +81,8 @@ class H(BaseHTTPRequestHandler):
         self.out({"subsonic-response": base | ({"status": "ok"} | r if e is None else {"status": "failed", "error": {"code": e[0], "message": e[1]}})})
     do_GET = do_POST = go
 
-ThreadingHTTPServer.daemon_threads = True
-ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    def handle_error(self, request, address):    # the server under test was killed: its connections end, nothing to say
+        if not isinstance(sys.exc_info()[1], OSError): super().handle_error(request, address)
+Server(("0.0.0.0", PORT), H).serve_forever()

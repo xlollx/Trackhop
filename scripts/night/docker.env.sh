@@ -10,5 +10,8 @@ export CMD_CUT='docker network disconnect music trackhop'
 export CMD_MEND='docker network connect music trackhop'
 export CMD_PROBE='p=$(docker inspect -f "{{.State.Pid}}" trackhop); echo "$(awk "/VmRSS/{print \$2}" /proc/$p/status) $(sudo ls /proc/$p/fd | wc -l) $(awk "/Threads/{print \$2}" /proc/$p/status)"'
 export CMD_FILES='sudo python3 files.py "$DATA"'
+export CMD_HALF='sudo find "$DATA" -name "*.tmp" -printf "%f %T@\n"'
+# The runner's own JDK asks the server in the container (it has none): a full collection, then the classes.
+export CMD_HEAP='sudo "$JAVA_HOME_17_X64/bin/jcmd" "$(docker inspect -f "{{.State.Pid}}" trackhop)" GC.class_histogram'
 export CMD_LOG='sudo cat "$DATA/songport.log.1" "$DATA/songport.log" 2>/dev/null'
 export CMD_EXTRA='h=$(docker inspect -f "{{.State.Health.Status}} {{.State.OOMKilled}}" trackhop); [ "$h" = "healthy false" ] || echo "the container ended as: $h (healthy, out of memory)"'

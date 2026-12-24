@@ -8,5 +8,7 @@ export CMD_CUT='curl -s "$CTL_A/_ctl/cut?on=2" > /dev/null; curl -s "$CTL_B/_ctl
 export CMD_MEND='curl -s "$CTL_A/_ctl/cut?on=0" > /dev/null; curl -s "$CTL_B/_ctl/cut?on=0" > /dev/null'
 export CMD_PROBE='p=$(cat pid); echo "$(awk "/VmRSS/{print \$2}" /proc/$p/status) $(ls /proc/$p/fd | wc -l) $(awk "/Threads/{print \$2}" /proc/$p/status)"'
 export CMD_FILES='python3 files.py "$DATA"'
+export CMD_HALF='find "$DATA" -name "*.tmp" -printf "%f %T@\n"'
+export CMD_HEAP='"$JAVA_HOME/bin/jcmd" "$(cat pid)" GC.class_histogram'
 export CMD_LOG='cat "$DATA/songport.log.1" "$DATA/songport.log" 2>/dev/null'
 export CMD_EXTRA='true'
