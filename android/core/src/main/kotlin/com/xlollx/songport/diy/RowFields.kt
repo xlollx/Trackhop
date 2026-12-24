@@ -157,7 +157,8 @@ internal class RowFields(
     }
 
     private fun artistValue(c: Column): Double =
-        if (c.share { it.length > 300 || isAddress(it) || isDate(it) || looksHex(it) || it.all { x -> x.isDigit() } } > 0.2) 0.0 else minOf(1.0, c.filled * 1.1) * (if (c.share { looksCode(it) } > 0.6) 0.4 else 1.0)
+        // Everybody who worked on it, in one text.
+        (if (c.share { it.length > 60 } > 0.3) 0.6 else 1.0) * if (c.share { it.length > 300 || isAddress(it) || isDate(it) || looksHex(it) || it.all { x -> x.isDigit() } } > 0.2) 0.0 else minOf(1.0, c.filled * 1.1) * (if (c.share { looksCode(it) } > 0.6) 0.4 else 1.0)
 
     private fun lengthOf(c: Column): Pair<RowField, Double>? {
         if (c.many || c.texts.isEmpty() || c.isFlag) return null
@@ -195,10 +196,16 @@ internal class RowFields(
         return different > sample.size * 0.2
     }
 
+    /** After [asSongs] found none: titles and artists are there, and no code tells the songs apart. */
+    var codeless = false
+        private set
+
     /** Read as a list of songs; null when the rows are not songs. */
     fun asSongs(): Picked? {
         if (calledBy != null && calledBy != Thing.SONG) return null
         if (calledBy == null && listOf != null && listOf != Thing.SONG) return null
+        // Rows that hold lists of songs themselves (a chart, an episode, a playlist) are no songs.
+        if (columns.any { c -> c.meaning.attribute.let { it == Attribute.TITLE || it == Attribute.ID } && c.path.steps.zipWithNext().any { (a, b) -> a is JsonPath.Name && b == JsonPath.All && Meaning.things(a.name) == setOf(Thing.SONG) } }) return null
         val doubts = HashSet<RowField>()
         val fields = LinkedHashMap<RowField, Column>()
         val (title, titleScore) = best(columns, { titleValue(it) * (0.25 + 0.75 * titleName(it, Thing.SONG)) * (if (titleName(it, Thing.SONG) == 0.0) 0.0 else 1.0) }) { c, s, o, t -> if (o != null && t > s * CLOSE) doubts += RowField.TITLE; c to s } ?: return null
@@ -207,8 +214,8 @@ internal class RowFields(
         val named = columns.filter { ofSong(it) && idScore(it, Thing.SONG, title) >= 0.5 }
         // `catalogId` beside the row's own: one is the song for everybody, the other its copy in one user's library.
         val catalogue = columns.filter { c -> !c.many && c.filled == 1.0 && c.distinct >= 0.9 && c.meaning.attribute == Attribute.ID && c.meaning.words.any { it == "catalog" || it == "catalogue" } }.minByOrNull { it.names }
-        val (id, idScore) = best(columns, { c -> idScore(c, Thing.SONG, title) * (if (c.meaning.words == listOf("id") && c.names <= 2 && parent(c) != parent(title) && named.any { n -> n.names >= c.names && saysOther(n, c) }) 0.6 else 1.0) }) { c, s, _, _ -> c to s } ?: return null
-        if (idScore < 0.3) return null
+        val (id, idScore) = best(columns, { c -> idScore(c, Thing.SONG, title) * (if (c.meaning.words == listOf("id") && c.names <= 2 && parent(c) != parent(title) && named.any { n -> n.names >= c.names && saysOther(n, c) }) 0.6 else 1.0) }) { c, s, _, _ -> c to s } ?: run { codeless = columns.any { artistScore(it) >= 0.5 }; return null }
+        if (idScore < 0.3) { codeless = true; return null }
         fields[RowField.ID] = catalogue ?: id; fields[RowField.TITLE] = title
         var artist = 0.0
         best(columns.filter { it.path != title.path }, ::artistScore) { c, s, o, t -> if (s >= 0.2) { fields[RowField.ARTISTS] = c; artist = s; if (o != null && t > s * CLOSE) doubts += RowField.ARTISTS } }

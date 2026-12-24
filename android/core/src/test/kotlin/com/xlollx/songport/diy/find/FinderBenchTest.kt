@@ -7,14 +7,28 @@ import org.junit.Test
 /**
  * The bench as a guard: what the search finds today it finds tomorrow, and it accepts nothing wrong. Prints its table.
  *
- * Measured on 24/12/2026, before anything was changed for them: the lists kept aside (12 of JSON) were 8 right first time, 1 accepted and wrong, 1 asked
- * with the songs in another order, 1 not found and said why, 1 crash. The design asks 8 of 10 first time, 19 of 20 within two: not reached yet.
+ * Two measures on cases not seen before, each one run on frozen rules (24/12/2026). The first, mostly shapes of our own connectors: 12 lists of JSON, 8 right first time,
+ * 1 accepted and wrong, 1 asked with neither right, 1 not found and said why, 1 crash. The second, real pages of music services: 9 lists, 4 right first time, 4 asked
+ * with neither right, 1 accepted that should have been asked about. The design asks 8 of 10 first time and 19 of 20 within two: not reached. The floors below are on
+ * cases all seen by now: a guard, never a measure.
  */
 class FinderBenchTest {
-    @Test fun theCasesTheRulesWereWrittenOn() = guard(FinderBench.names().filter { it !in FinderBench.held }, first = 23, accepted = emptySet())
+    @Test fun theCasesTheRulesWereWrittenOn() = guard(FinderBench.names().filter { it !in FinderBench.held && it !in FinderBench.second }, first = 25, accepted = emptySet())
 
-    /** Apple Music: the right songs, read with the library's code where our connector takes the catalogue's. Known, and the only one. */
-    @Test fun theCasesKeptAside() = guard(FinderBench.names().filter { it in FinderBench.held }, first = 8, accepted = setOf("apple-music-api"))
+    /** Kept aside for the first measure, seen since. */
+    @Test fun theCasesKeptAside() = guard(FinderBench.names().filter { it in FinderBench.held }, first = 11, accepted = emptySet())
+
+    /** The second measure's cases, seen since: nothing is accepted without asking but what is right, and nothing at all where there is nothing. */
+    @Test fun theSecondMeasuresCases() = guard(FinderBench.second.keys.toList(), first = 10, accepted = emptySet())
+
+    /** Apple Music's rows have two codes, the library's copy and the song everybody has: the list accepted without asking carries the second. */
+    @Test fun aLibraryRowIsReadByTheCataloguesCode() {
+        val case = FinderBench.case("apple-music-api")
+        val f = FinderBench(case)
+        val l = (f.tracks as com.xlollx.songport.diy.Finding.Sure).list
+        assertEquals("attributes.playParams.catalogId", l.call!!.map.fields[com.xlollx.songport.diy.RowField.ID].toString())
+        assertEquals(case.tracks.map { it.id }, l.all.map { it.id })
+    }
 
     private fun guard(names: List<String>, first: Int, accepted: Set<String>) {
         val (table, all) = FinderBench.table(names)

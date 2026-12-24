@@ -51,7 +51,7 @@ internal object Pages {
         }
         signed(seen)?.let { return Paged(Paging.None, emptyMap(), seen.last().asked, false, it) }
         if (seen.size < 2) return alone(seen[0], wanted)
-        return followed(seen, wanted) ?: Paged(Paging.None, emptyMap(), seen[0].asked, false, NotFound.PAGES)
+        return followed(seen, wanted)?.let { p -> Paged(p.paging, p.put, p.base.with(seen[0].asked, sizeName), p.seen, p.problem, p.varying) } ?: Paged(Paging.None, emptyMap(), seen[0].asked, false, NotFound.PAGES)
     }
 
     /** A request that carries a new signature each time cannot be asked again by a recipe. */
@@ -85,9 +85,11 @@ internal object Pages {
             if (steps.any { it == null }) continue
             val s = steps.filterNotNull()
             val size = s[0].first
-            if (size < 2 || s.any { it.first != size } || s.any { it.second > size } || s[0].third != 0L) continue
+            // The last step may be as long as the last rows that came, to a page with nothing on it.
+            val steady = if (s.size > 1 && s.last().let { it.first == it.second.toLong() && it.first < size } && last.rows == 0) s.dropLast(1) else s
+            if (size < 2 || steady.any { it.first != size } || s.any { it.second > size } || s[0].third != 0L) continue
             // Fewer rows than the step is a page with a hole in it; many fewer is another number altogether.
-            if (s.count { it.second >= size * 0.8 } < s.size) continue
+            if (steady.count { it.second >= size * 0.8 } < steady.size) continue
             if (others(keys - k, pages)) return null
             return Paged(Paging.Offset(size.toInt(), total), mapOf(k to "{offset}"), last.asked, true, varying = keys - k)
         }
