@@ -174,7 +174,7 @@ internal class CliParity(private val c: CliCommands) {
         )
 
         val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "take-from", "add-to")
-        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights")
+        val flags: Set<String> = setOf("read-again", "rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights")
 
         private val pretty = Json { prettyPrint = true }
     }

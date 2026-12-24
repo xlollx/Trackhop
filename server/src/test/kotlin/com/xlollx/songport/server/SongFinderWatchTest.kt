@@ -200,7 +200,7 @@ class SongFinderWatchTest {
         mem.lists.getValue("friend") += t(22)
         val tomorrow = System.currentTimeMillis() + 25 * 60 * 60_000L
         runBlocking { PlaylistNews.run(env, tomorrow) }
-        assertEquals(3, PlaylistNotices.entries(env, tomorrow).single().counts.came)
+        assertEquals("seen on the page meanwhile: only what is new since", 1, PlaylistNotices.entries(env, tomorrow).first().counts.came)
         assertTrue(cli("watch").second.contains("List friend [mem], last look"))
         assertEquals(0, cli("watch", "rm", "List friend").first)
         assertTrue(WatchedPlaylists.list(env).isEmpty() && PlaylistNotices.entries(env).isEmpty())
