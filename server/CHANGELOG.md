@@ -24,6 +24,7 @@ the Docker image carried the app's version.
 - **YouTube Music: liked videos that are not songs are counted and said**, no longer left out in silence. The compatibility page leaves out the other versions of songs both sides have.
 - **Hopback's old name is gone from the API, the command line and MCP**, as announced in 2.4: `GET` and `POST /api/v1/wrapped` answer 410 with the new address, `/api/v1/hopback`; `trackhop wrapped`, `get_wrapped` and `make_wrapped` are no longer there. The page's old address still opens Hopback.
 - **The page of a long playlist opens sooner**: with more than 100 songs, the table that shares the songs out among new playlists (up to 1000 rows of buttons) is drawn only when you ask for it, under *Split by* › *Songs you pick*. It was always there, and slow on a Raspberry Pi or a phone.
+- **Missing on my server: got the songs? Your server reads its library again and the playlists are completed.** Tick what you got, then *Read my library again and complete the playlists*: Navidrome and the other Subsonic servers, Jellyfin, Emby and Plex are asked to read their files, and the syncs that missed those songs run after. Where only an administrator may ask, the page says so. `POST /api/v1/wanted/rescan`, `trackhop wanted rescan`, and `rescan_my_server` for assistants.
 - **Pages: every field's name is tied to its field**, for screen readers.
 - **The Docker image is built on base images fixed by their digest**, and the tools the releases are made with are fixed by their hash.
 

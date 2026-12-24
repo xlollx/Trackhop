@@ -419,6 +419,25 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
         api(ctx, "GET", "/library/sections")["MediaContainer"]["Directory"].arr.filter { it["type"].str == "artist" }
             .mapNotNull { it["scannedAt"].long }.maxOrNull()?.takeIf { it > 0 }?.let { it * 1000 }
 
+    override val canStartScan: Boolean get() = true
+
+    /** `GET /library/sections/{id}/refresh` on each music library: the server's owner only. */
+    override suspend fun startScan(ctx: Env): Boolean {
+        for (section in musicSections(ctx)) {
+            val t = creds(ctx)
+            val resp = Http.send("GET", "${t.extra["url"]}/library/sections/$section/refresh", mapOf("X-Plex-Token" to t.accessToken))
+            checkProxy(ctx, resp)
+            if (resp.code == 401 || resp.code == 403) return false
+            if (!resp.ok) throw ProviderException("$displayName API ${resp.code}")
+        }
+        return true
+    }
+
+    /** A library being read says `refreshing` in the list of the libraries. */
+    override suspend fun scanRunning(ctx: Env): Boolean? =
+        api(ctx, "GET", "/library/sections")["MediaContainer"]["Directory"].arr.filter { it["type"].str == "artist" }
+            .any { it["refreshing"].bool == true || it["refreshing"].str == "1" }
+
     /**
      * The items Plex still has among [ids], asked in one call (404 when it has none of them): the others
      * are gone. A 404 may also be the word of a proxy whose Plex is restarting, and every saved match and

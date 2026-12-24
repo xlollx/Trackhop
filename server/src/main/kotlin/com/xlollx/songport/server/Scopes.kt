@@ -80,7 +80,7 @@ internal object Scopes {
         "backup_playlists" to PLAYLISTS, "add_song_from_link" to PLAYLISTS,
         // Settings and the rest.
         "change_setting" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
-        "check_followed_artists" to SETTINGS, "send_missing_to_lidarr" to SETTINGS, "prepare_issue" to SETTINGS, "make_hopback" to SETTINGS,
+        "check_followed_artists" to SETTINGS, "send_missing_to_lidarr" to SETTINGS, "rescan_my_server" to SYNCS_RUN, "prepare_issue" to SETTINGS, "make_hopback" to SETTINGS,
     )
 
     /** True when [granted] (null: everything) may call [tool]. */
@@ -128,8 +128,8 @@ internal object Scopes {
         "POST /notifications" to SETTINGS, "PATCH /notifications/{}" to SETTINGS, "DELETE /notifications/{}" to SETTINGS, "POST /notifications/{}/test" to SETTINGS,
         "POST /notifications/history/read" to SETTINGS, "DELETE /notifications/history" to SETTINGS, "PUT /webhook" to SETTINGS, "DELETE /webhook" to SETTINGS,
         "POST /followed" to SETTINGS, "PATCH /followed" to SETTINGS, "PATCH /followed/{}" to SETTINGS, "DELETE /followed/{}" to SETTINGS, "POST /followed/check" to SETTINGS,
-        "POST /venues" to SETTINGS, "DELETE /venues/{}" to SETTINGS, "POST /wanted/lidarr/send" to SETTINGS, "POST /wanted/lidarr/test" to SETTINGS,
-        "POST /wanted/got" to SETTINGS, "POST /wanted/import" to SETTINGS, "POST /report" to SETTINGS, "POST /hopback" to SETTINGS,
+        "POST /venues" to SETTINGS, "POST /diary" to SETTINGS, "DELETE /diary" to SETTINGS, "DELETE /venues/{}" to SETTINGS, "POST /wanted/lidarr/send" to SETTINGS, "POST /wanted/lidarr/test" to SETTINGS,
+        "POST /wanted/got" to SETTINGS, "POST /wanted/rescan" to SYNCS_RUN, "POST /wanted/import" to SETTINGS, "POST /report" to SETTINGS, "POST /hopback" to SETTINGS,
         "PUT /tools/lifetime" to SETTINGS, "DELETE /tools/lifetime" to SETTINGS, "POST /lyrics" to SETTINGS, "POST /tools/nolyrics/save" to SETTINGS,
         "PATCH /tools/unplayable/weekly" to SETTINGS, "POST /records/mine" to SETTINGS, "POST /records/mine/bought" to SETTINGS, "POST /records/mine/remove" to SETTINGS,
         "POST /device-logs" to SETTINGS, "DELETE /device-logs/{}" to SETTINGS,

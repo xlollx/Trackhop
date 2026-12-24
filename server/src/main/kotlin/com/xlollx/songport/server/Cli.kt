@@ -146,6 +146,7 @@ object Cli {
             "wanted [--format json|csv|simple|m3u|text|lidarr] [--albums] [--all] [--sync S] [--service S] [--since 7d]",
             "wanted --everywhere [--missing-on SERVICE] [--format F] [--save-as NAME]",
             "wanted lidarr-send [--dry-run] [--research] [--sync S]",
+            "wanted rescan [--wait]",
         ),
             "the tracks of your playlists missing on your own server (Navidrome, Jellyfin, Emby, Plex, Lyrion, Mopidy), each once",
             "What your syncs to your own server could not find, without doubles. --format prints the list as a file (to save with > file);\n" +
@@ -157,8 +158,9 @@ object Cli {
                 "Tools > Missing on my server > Send to Lidarr, or with \"settings set lidarrUrl ...\" and lidarrApiKey) to look for the single or album that\n" +
                 "holds each missing song, and nothing else: --dry-run only lists what would be sent (nothing changes, Lidarr is not called), --research\n" +
                 "searches again the albums already monitored and the songs sent before, --sync narrows it to one sync.\n" +
-                "A run asks MusicBrainz for about 45 seconds at most: what is left says so, and the same command again goes on.",
-            subs = listOf("lidarr-send")),
+                "A run asks MusicBrainz for about 45 seconds at most: what is left says so, and the same command again goes on.\n" +
+                "rescan is for the songs you ticked as got on the page: your server reads its files again, then the syncs that missed them run.",
+            subs = listOf("lidarr-send", "rescan")),
         Cmd("export", "Services and playlists", listOf("export <service> <playlist> [<file>] [--format csv|m3u|xspf|jspf|wpl|zpl|txt|json|opml]"), "a playlist as a file (to stdout without <file>)"),
         Cmd("files", "Files and backups", listOf(
             "files",

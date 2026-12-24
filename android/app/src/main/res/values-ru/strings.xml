@@ -5551,4 +5551,17 @@
     <string name="whats_new_25_server_body">Если поиск вашего сервера пропустил трек, который на нём есть, Trackhop просматривает треки этого исполнителя. Поиск вручную показывает их первыми и даёт больше результатов. Для Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy и других. Адрес сервера можно вводить без http://, а если https не отвечает, Trackhop подскажет, что написать.</string>
     <string name="whats_new_25_backup_title">Восстановление копии сохраняет ваши списки</string>
     <string name="whats_new_25_backup_body">Если Trackhop уже используется, чёрный список, исполнители и площадки, за которыми вы следите, объединяются с теми, что в файле. Зашифрованная копия переносит и ключи каналов уведомлений, в Desktop и Docker и обратно. После восстановления Trackhop говорит, что не возвращается само, например автоматические копии и их папка, с кнопками для нового выбора.</string>
+    <string name="wanted_rescan_button">Перечитать медиатеку и дополнить плейлисты</string>
+    <string name="wanted_rescan_desc">Для отмеченных песен: сервер перечитает свои файлы, затем запустятся синхронизации, которым их не хватает.</string>
+    <string name="wanted_rescan_working">%1$s перечитывает свои файлы. Это может занять несколько минут.</string>
+    <string name="wanted_rescan_done">%1$s: файлы перечитаны.</string>
+    <string name="wanted_rescan_slow">%1$s ещё читает файлы. Песни, до которых очередь не дошла, добавятся при следующей синхронизации.</string>
+    <string name="wanted_rescan_admin">%1$s разрешает это только администратору: запустите сканирование там. Синхронизации пойдут с тем, что есть сейчас.</string>
+    <string name="wanted_rescan_failed">Не удалось попросить %1$s перечитать файлы: %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="one">Запущена %1$d синхронизация.</item>
+        <item quantity="few">Запущено %1$d синхронизации.</item>
+        <item quantity="many">Запущено %1$d синхронизаций.</item>
+        <item quantity="other">Запущено %1$d синхронизации.</item>
+    </plurals>
 </resources>

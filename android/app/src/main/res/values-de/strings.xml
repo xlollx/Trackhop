@@ -5223,4 +5223,15 @@
     <string name="whats_new_25_server_body">Übersieht die Suche deines Servers einen vorhandenen Titel, sieht Trackhop die Titel dieses Künstlers durch. Die Suche von Hand zeigt sie zuerst und bringt mehr Ergebnisse. Für Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy und andere. Die Adresse des Servers geht auch ohne http://, und wenn https nicht antwortet, sagt Trackhop, was zu schreiben ist.</string>
     <string name="whats_new_25_backup_title">Eine Wiederherstellung behält deine Listen</string>
     <string name="whats_new_25_backup_body">Nutzt du Trackhop schon, werden Sperrliste, gefolgte Künstler und Veranstaltungsorte mit denen der Datei vereint. Die verschlüsselte Sicherung bringt auch die Schlüssel der Benachrichtigungskanäle mit, von und zu Desktop und Docker. Danach sagt Trackhop, was nicht von selbst zurückkommt, etwa automatische Backups und ihr Ordner, mit Tasten zum Neuwählen.</string>
+    <string name="wanted_rescan_button">Bibliothek neu einlesen und Playlists ergänzen</string>
+    <string name="wanted_rescan_desc">Für die abgehakten Songs: Dein Server liest seine Dateien neu ein, danach laufen die Syncs, denen sie fehlen.</string>
+    <string name="wanted_rescan_working">%1$s liest seine Dateien neu ein. Das kann ein paar Minuten dauern.</string>
+    <string name="wanted_rescan_done">%1$s hat seine Dateien neu eingelesen.</string>
+    <string name="wanted_rescan_slow">%1$s liest noch. Songs, die noch nicht eingelesen sind, kommen mit dem nächsten Sync.</string>
+    <string name="wanted_rescan_admin">%1$s erlaubt das nur seinem Administrator: Starte den Scan dort. Die Syncs laufen mit dem, was jetzt da ist.</string>
+    <string name="wanted_rescan_failed">%1$s konnte nicht gebeten werden, seine Dateien neu einzulesen: %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="one">%1$d Sync gestartet.</item>
+        <item quantity="other">%1$d Syncs gestartet.</item>
+    </plurals>
 </resources>

@@ -5232,4 +5232,15 @@
     <string name="whats_new_25_server_body">Quando a busca do seu servidor deixa passar uma música que ele tem, o Trackhop olha entre as músicas daquele artista. Uma busca manual mostra essas primeiro e traz mais resultados. No Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy e outros. Você pode escrever o endereço do servidor sem http://, e se o https não responder, o Trackhop diz o que escrever.</string>
     <string name="whats_new_25_backup_title">Restaurar um backup mantém suas listas</string>
     <string name="whats_new_25_backup_body">Em um Trackhop já em uso, a lista de bloqueio e os artistas e locais que você segue são unidos aos do arquivo, não substituídos. O backup criptografado leva também as chaves dos canais de notificação, de e para o Desktop e o Docker. Ao restaurar, o Trackhop diz o que não volta sozinho, como backups automáticos e a pasta deles, com botões para escolher de novo.</string>
+    <string name="wanted_rescan_button">Ler minha biblioteca de novo e completar as playlists</string>
+    <string name="wanted_rescan_desc">Para as músicas que você marcou: seu servidor lê os arquivos de novo e depois rodam as sincronizações em que elas faltam.</string>
+    <string name="wanted_rescan_working">%1$s está lendo os arquivos de novo. Pode levar alguns minutos.</string>
+    <string name="wanted_rescan_done">%1$s leu os arquivos de novo.</string>
+    <string name="wanted_rescan_slow">%1$s ainda está lendo os arquivos. As músicas a que ainda não chegou entram na próxima sincronização.</string>
+    <string name="wanted_rescan_admin">%1$s só permite isso ao administrador: inicie a varredura lá. As sincronizações rodam com o que ele tem agora.</string>
+    <string name="wanted_rescan_failed">Não foi possível pedir a %1$s que lesse os arquivos de novo: %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="one">%1$d sincronização iniciada.</item>
+        <item quantity="other">%1$d sincronizações iniciadas.</item>
+    </plurals>
 </resources>

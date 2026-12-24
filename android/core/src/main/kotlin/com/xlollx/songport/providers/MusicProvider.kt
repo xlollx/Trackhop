@@ -600,6 +600,15 @@ interface MusicProvider {
      */
     suspend fun lastScan(ctx: Env): Long? = null
 
+    /** A personal server that can be asked to read its files again ([startScan]); the songs just put there are listed after it. */
+    val canStartScan: Boolean get() = false
+
+    /** Asks the server to read its files again; false when it takes this from an administrator only. */
+    suspend fun startScan(ctx: Env): Boolean = false
+
+    /** Whether the server is reading its files now; null where it cannot tell. */
+    suspend fun scanRunning(ctx: Env): Boolean? = null
+
     /**
      * Writes [playlistId] anew with [tracks] alone, in their order: entries that lead to no song any
      * more (a [losesIds] server's old ids) go with it. False where the service cannot.

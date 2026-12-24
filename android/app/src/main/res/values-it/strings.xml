@@ -5226,4 +5226,15 @@
     <string name="whats_new_25_server_body">Quando la ricerca del tuo server salta un brano che c\'è, Trackhop guarda tra i brani di quell\'artista. Una ricerca a mano li mette per primi e mostra più risultati. Su Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy e altri. Puoi scrivere l\'indirizzo del server senza http://, e se l\'https non risponde Trackhop dice che cosa scrivere.</string>
     <string name="whats_new_25_backup_title">Un backup ripristinato tiene le tue liste</string>
     <string name="whats_new_25_backup_body">Su un Trackhop già in uso, la blacklist e gli artisti e i locali che segui si uniscono a quelli del file, non si sostituiscono. Il backup cifrato porta anche le chiavi dei canali di notifica, da e verso Desktop e Docker. Dopo il ripristino, Trackhop dice che cosa non torna da solo, come i backup automatici e la loro cartella, con pulsanti per risceglierli.</string>
+    <string name="wanted_rescan_button">Rileggi la mia libreria e completa le playlist</string>
+    <string name="wanted_rescan_desc">Per i brani che hai spuntato: il tuo server rilegge i suoi file, poi partono le sync a cui mancano.</string>
+    <string name="wanted_rescan_working">%1$s sta rileggendo i suoi file. Può richiedere qualche minuto.</string>
+    <string name="wanted_rescan_done">%1$s ha riletto i suoi file.</string>
+    <string name="wanted_rescan_slow">%1$s sta ancora leggendo i suoi file. I brani a cui non è ancora arrivato entrano con la prossima sync.</string>
+    <string name="wanted_rescan_admin">%1$s lo permette solo al suo amministratore: avvia la scansione da lì. Le sync partono con quello che ha adesso.</string>
+    <string name="wanted_rescan_failed">Non è stato possibile chiedere a %1$s di rileggere i suoi file: %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="one">%1$d sync avviata.</item>
+        <item quantity="other">%1$d sync avviate.</item>
+    </plurals>
 </resources>

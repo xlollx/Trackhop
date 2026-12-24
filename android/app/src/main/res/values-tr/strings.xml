@@ -5221,4 +5221,15 @@
     <string name="whats_new_25_server_body">Sunucunun araması, sunucuda olan bir şarkıyı kaçırırsa Trackhop o sanatçının şarkılarına bakar. Elle arama önce onları gösterir ve daha çok sonuç verir. Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy ve diğerlerinde. Sunucunun adresini http:// olmadan yazabilirsin; https yanıt vermezse Trackhop ne yazacağını söyler.</string>
     <string name="whats_new_25_backup_title">Geri yüklenen yedek listelerini korur</string>
     <string name="whats_new_25_backup_body">Kullanılan bir Trackhop\'ta engel listesi ile takip ettiğin sanatçılar ve mekânlar dosyadakilerle birleştirilir, değiştirilmez. Şifreli yedek, bildirim kanallarının anahtarlarını da Desktop ve Docker\'a ve oradan taşır. Geri yüklemeden sonra Trackhop, otomatik yedekler ve klasörleri gibi kendiliğinden gelmeyenleri söyler, yeniden seçme düğmeleriyle.</string>
+    <string name="wanted_rescan_button">Kitaplığımı yeniden oku ve listeleri tamamla</string>
+    <string name="wanted_rescan_desc">İşaretlediğin şarkılar için: sunucun dosyalarını yeniden okur, ardından bu şarkıların eksik olduğu eşitlemeler çalışır.</string>
+    <string name="wanted_rescan_working">%1$s dosyalarını yeniden okuyor. Birkaç dakika sürebilir.</string>
+    <string name="wanted_rescan_done">%1$s dosyalarını yeniden okudu.</string>
+    <string name="wanted_rescan_slow">%1$s hâlâ dosyalarını okuyor. Henüz ulaşmadığı şarkılar bir sonraki eşitlemede gelir.</string>
+    <string name="wanted_rescan_admin">%1$s buna yalnızca yöneticisi için izin veriyor: taramayı oradan başlat. Eşitlemeler şu an olanlarla çalışır.</string>
+    <string name="wanted_rescan_failed">%1$s sunucusundan dosyalarını yeniden okuması istenemedi: %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="one">%1$d eşitleme başlatıldı.</item>
+        <item quantity="other">%1$d eşitleme başlatıldı.</item>
+    </plurals>
 </resources>

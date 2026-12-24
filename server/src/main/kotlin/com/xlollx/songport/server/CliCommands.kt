@@ -68,7 +68,11 @@ internal class CliCommands(
         "duplicates" -> { need(p, 2, "duplicates <service> <playlist> [--remove]"); duplicates(p[0], p[1], o) }
         "mbtags" -> mbTags(p.joinToString(" ").takeIf { it.isNotEmpty() })
         "releases" -> { need(p, 2, "releases <service> <playlist> [--days 7|30|90] [--upcoming]"); releases(p[0], p.drop(1).joinToString(" "), o) }
-        "wanted" -> if (p.firstOrNull() == "lidarr-send") lidarrSend(o) else wanted(o)
+        "wanted" -> when (p.firstOrNull()) {
+            "lidarr-send" -> lidarrSend(o)
+            "rescan" -> followTask(api.post("wanted/rescan").jsonObject.s("task"), o.has("wait"), "Your server reads its files again")
+            else -> wanted(o)
+        }
         "records" -> { need(p, 2, "records <service> <playlist> [--currency EUR] [--kind all|records|merch]"); records(p[0], p.drop(1).joinToString(" "), o) }
         "concerts" -> { need(p, 2, "concerts <service> <playlist> [--country IT]"); concerts(p[0], p.drop(1).joinToString(" "), o) }
         "setlists" -> { need(p, 2, "setlists <service> <playlist>"); setlists(p[0], p.drop(1).joinToString(" "), o.value("artists")) }

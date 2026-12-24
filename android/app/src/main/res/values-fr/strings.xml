@@ -5232,4 +5232,15 @@
     <string name="whats_new_25_server_body">Quand la recherche de ton serveur rate un titre qu\'il a, Trackhop regarde parmi les titres de cet artiste. Une recherche à la main les met en premier et montre plus de résultats. Sur Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy et d\'autres. Tu peux écrire l\'adresse du serveur sans http://, et si le https ne répond pas, Trackhop dit quoi écrire.</string>
     <string name="whats_new_25_backup_title">Une restauration garde tes listes</string>
     <string name="whats_new_25_backup_body">Sur un Trackhop déjà utilisé, la liste de blocage, les artistes et les salles suivis s\'ajoutent à ceux du fichier. La sauvegarde chiffrée emporte aussi les clés des canaux de notification, depuis et vers Desktop et Docker. Ensuite, Trackhop dit ce qui ne revient pas tout seul, comme les sauvegardes automatiques et leur dossier, avec des boutons pour les choisir.</string>
+    <string name="wanted_rescan_button">Relire ma bibliothèque et compléter les playlists</string>
+    <string name="wanted_rescan_desc">Pour les titres que vous avez cochés : votre serveur relit ses fichiers, puis les synchros auxquelles ils manquent démarrent.</string>
+    <string name="wanted_rescan_working">%1$s relit ses fichiers. Cela peut prendre quelques minutes.</string>
+    <string name="wanted_rescan_done">%1$s a relu ses fichiers.</string>
+    <string name="wanted_rescan_slow">%1$s lit encore ses fichiers. Les titres qu\'il n\'a pas encore atteints arriveront à la prochaine synchro.</string>
+    <string name="wanted_rescan_admin">%1$s ne le permet qu\'à son administrateur : lancez l\'analyse là-bas. Les synchros démarrent avec ce qu\'il a maintenant.</string>
+    <string name="wanted_rescan_failed">Impossible de demander à %1$s de relire ses fichiers : %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="one">%1$d synchro lancée.</item>
+        <item quantity="other">%1$d synchros lancées.</item>
+    </plurals>
 </resources>

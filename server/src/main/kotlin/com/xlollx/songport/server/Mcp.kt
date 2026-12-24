@@ -287,6 +287,8 @@ object Mcp {
             ), readOnly = false) { a ->
             Call("wanted", listOf("lidarr-send"), values = a.values("sync"), flags = setOfNotNull("dry-run".takeIf { a.flag("dryRun") || a.flag("dry_run") }, "research".takeIf { a.flag("research") }))
         },
+        Tool("rescan_my_server", "Read my server's library again", "For the songs the user ticked as got in Missing on my server: their own server (Navidrome and the other Subsonic servers, Jellyfin, Emby, Plex) is asked to read its files again, then the syncs that missed those songs run and complete their playlists. Runs in the background; nothing is downloaded.",
+            emptyList(), readOnly = false) { _ -> Call("wanted", listOf("rescan")) },
         Tool("find_concerts", "Concerts of a playlist's artists", "The upcoming concerts of the artists of a playlist in one country: date, city, venue and a link, from Ticketmaster and MusicBrainz, plus search links for the artists with no date found. Looked up only now (cached a day); can take a minute. Show the attribution line with the dates.",
             listOf(SERVICE, PLAYLIST, Param("country", "string", "Two-letter country code, e.g. IT or US (default: the server's).", required = false)), readOnly = true) { a ->
             Call("concerts", listOf(a.text("service"), a.text("playlist")), values = a.values("country"))

@@ -5065,4 +5065,14 @@
     <string name="whats_new_25_server_body">サーバーの検索が、サーバーにある曲を見落としたとき、Trackhop はそのアーティストの曲の中から探します。手動の検索ではそれらを先に表示し、結果も増えました。Plex、Jellyfin、Emby、Navidrome、Kodi、Lyrion、Mopidy などに対応しています。サーバーのアドレスは http:// なしで入力でき、https で応答がないときは、何を入力すればよいかを表示します。</string>
     <string name="whats_new_25_backup_title">バックアップを復元してもリストはそのまま</string>
     <string name="whats_new_25_backup_body">すでに使っている Trackhop では、ブロックリストとフォロー中のアーティストや会場は置き換えられず、ファイルの内容と統合されます。暗号化バックアップは、通知チャンネルのキーも Desktop や Docker との間で引き継ぎます。復元後は、自動バックアップとそのフォルダーのように自動では戻らないものも表示され、ボタンから選び直せます。</string>
+    <string name="wanted_rescan_button">ライブラリを読み直してプレイリストを補う</string>
+    <string name="wanted_rescan_desc">チェックした曲について、サーバーがファイルを読み直し、その曲が足りない同期を実行します。</string>
+    <string name="wanted_rescan_working">%1$sがファイルを読み直しています。数分かかることがあります。</string>
+    <string name="wanted_rescan_done">%1$sがファイルを読み直しました。</string>
+    <string name="wanted_rescan_slow">%1$sはまだ読み込み中です。まだ読まれていない曲は次の同期で入ります。</string>
+    <string name="wanted_rescan_admin">%1$sでは管理者だけが行えます。スキャンはサーバー側で始めてください。同期は今ある曲で実行します。</string>
+    <string name="wanted_rescan_failed">%1$sにファイルの読み直しを頼めませんでした: %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="other">%1$d件の同期を開始しました。</item>
+    </plurals>
 </resources>

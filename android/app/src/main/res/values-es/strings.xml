@@ -5232,4 +5232,15 @@
     <string name="whats_new_25_server_body">Cuando la búsqueda de tu servidor se salta una canción que sí tiene, Trackhop mira entre las canciones de ese artista. Una búsqueda a mano las pone primero y muestra más resultados. En Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy y otros. Puedes escribir la dirección del servidor sin http://, y si https no responde, Trackhop te dice qué escribir.</string>
     <string name="whats_new_25_backup_title">Restaurar una copia conserva tus listas</string>
     <string name="whats_new_25_backup_body">En un Trackhop ya en uso, la lista de bloqueo y los artistas y salas que sigues se unen a los del archivo, no se sustituyen. La copia cifrada lleva también las claves de los canales de notificación, desde y hacia Desktop y Docker. Al restaurar, Trackhop dice qué no vuelve solo, como las copias automáticas y su carpeta, con botones para elegirlas de nuevo.</string>
+    <string name="wanted_rescan_button">Volver a leer mi biblioteca y completar las playlists</string>
+    <string name="wanted_rescan_desc">Para las canciones que has marcado: tu servidor vuelve a leer sus archivos y luego se ejecutan las sincronizaciones a las que les faltan.</string>
+    <string name="wanted_rescan_working">%1$s está volviendo a leer sus archivos. Puede tardar unos minutos.</string>
+    <string name="wanted_rescan_done">%1$s ha vuelto a leer sus archivos.</string>
+    <string name="wanted_rescan_slow">%1$s sigue leyendo sus archivos. Las canciones a las que aún no ha llegado entrarán con la próxima sincronización.</string>
+    <string name="wanted_rescan_admin">%1$s solo se lo permite a su administrador: inicia el escaneo allí. Las sincronizaciones se ejecutan con lo que tiene ahora.</string>
+    <string name="wanted_rescan_failed">No se pudo pedir a %1$s que volviera a leer sus archivos: %2$s</string>
+    <plurals name="wanted_rescan_syncs">
+        <item quantity="one">%1$d sincronización iniciada.</item>
+        <item quantity="other">%1$d sincronizaciones iniciadas.</item>
+    </plurals>
 </resources>
