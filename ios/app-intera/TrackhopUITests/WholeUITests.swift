@@ -83,10 +83,14 @@ final class WholeUITests: XCTestCase {
     func test6SignInOnTheSite() {
         link("Services")
         link("Add connector")
-        // Deezer has two ways in: the page asks which.
+        // The list shows a few of each kind: looked for by name, with the keyboard.
+        let find = web.searchFields.firstMatch
+        XCTAssert(find.waitForExistence(timeout: 20))
+        find.tap(); find.typeText("Deezer\n")
         link("Deezer", part: true)
         shot("14-deezer")
-        link("web", part: true)
+        // Two ways in, the quick one first.
+        press("Add")
         shot("15-deezer-web")
         link("Sign in on", part: true)
         let site = app.webViews["site"]
@@ -139,6 +143,33 @@ final class WholeUITests: XCTestCase {
             for (what, n) in found.sorted(by: { $0.key < $1.key }) { print("AUDIT \(name) \(n) \(what)") }
             print("AUDIT \(name) total \(found.values.reduce(0, +))")
         }
+    }
+
+    /// A list from the phone's own files (the folder Trackhop has in Files) in, and a file out to iOS's share window.
+    func testFilesInAndOut() {
+        link("Services")
+        link("File", part: true)
+        shot("26-files")
+        // The field for a file: iOS asks where it is, then shows its own window of files.
+        let field = web.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Choose File' OR label BEGINSWITH 'Add a playlist file'")).allElementsBoundByIndex.last { $0.elementType != .staticText }
+        tap(field ?? web.buttons["Choose File"].firstMatch, "the field for a file")
+        let choose = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose File'")).allElementsBoundByIndex.last { $0.isHittable }
+        shot("27-where-from"); choose?.tap(); sleep(3)
+        shot("28-ios-files")
+        for step in ["Browse", "On My iPhone", "Trackhop"] { let e = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND elementType != 48", step)).firstMatch; if e.waitForExistence(timeout: 5), e.isHittable { e.tap(); sleep(2) } }
+        shot("29-the-folder")
+        let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'From the phone'")).firstMatch
+        XCTAssert(file.waitForExistence(timeout: 20), "the list is not in Trackhop's folder in Files")
+        file.tap()
+        if app.navigationBars.buttons["Open"].waitForExistence(timeout: 3) { app.navigationBars.buttons["Open"].tap() }
+        sleep(2)
+        press("Upload")
+        XCTAssert(text("From the phone").waitForExistence(timeout: 30), "the list did not come in")
+        shot("30-file-in")
+        link("CSV")
+        let share = app.otherElements["ActivityListView"]
+        XCTAssert(share.waitForExistence(timeout: 20), "iOS did not ask where the file goes")
+        shot("31-file-out")
     }
 
     private func open(language: String, more: [String] = []) {

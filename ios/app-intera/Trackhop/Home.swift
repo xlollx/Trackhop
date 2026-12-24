@@ -16,8 +16,13 @@ final class Home: NSObject, ObservableObject {
     private var background = UIBackgroundTaskIdentifier.invalid
     private var watch: Timer?
     private var downloads: [ObjectIdentifier: URL] = [:]
-    /// The page the person was on, and how far down it, when iOS ended the app: opened again at the next start.
-    private var before: Any?
+    /// The page the person was on when iOS ended the app, or when another app took the pages' port: opened again.
+    private struct Before: Codable { var page: String; var base: String; var state: Data? }
+    private var before: Before?
+    /// A page that could not be reached is asked for once more, after the engine's door was opened again.
+    private var retried = false
+    /// Off the screen since the last time it was on it: only then can iOS have closed the engine's door.
+    private var slept = false
     private let kept = URL(fileURLWithPath: NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true)[0]).appendingPathComponent("last-page")
     /// The tests' own services instead of the real ones (never in the app for a phone).
     fileprivate var pretend: String? {
@@ -43,7 +48,10 @@ final class Home: NSObject, ObservableObject {
 
     func start() {
         state = .starting
-        if server == nil, let was = try? Data(contentsOf: kept) { before = was; try? FileManager.default.removeItem(at: kept) }
+        if server == nil, let was = try? Data(contentsOf: kept) {
+            before = try? PropertyListDecoder().decode(Before.self, from: was)
+            try? FileManager.default.removeItem(at: kept)
+        }
         let pretend = pretend
         DispatchQueue.global(qos: .userInitiated).async {
             let support = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true)[0]
@@ -51,12 +59,12 @@ final class Home: NSObject, ObservableObject {
             do {
                 let s = try PhoneServer.companion.start(folder: support + "/Trackhop", language: Locale.preferredLanguages.first ?? "en",
                                                               store: Bundle.main.object(forInfoDictionaryKey: "TrackhopEdition") as? String == "store")
-                let first = s.entrance()
-                DispatchQueue.main.async { self.server = s; self.web.load(URLRequest(url: URL(string: first)!)) }
+                DispatchQueue.main.async { self.server = s; self.enter() }
             } catch {
                 DispatchQueue.main.async { self.state = .failed(error.localizedDescription) }
             }
         }
+        watch?.invalidate()
         watch = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             // A sync goes on only while the app is on the screen, so the screen does not turn off by itself meanwhile.
             UIApplication.shared.isIdleTimerDisabled = self?.server?.busy == true
@@ -68,23 +76,47 @@ final class Home: NSObject, ObservableObject {
         guard let server else { return }
         switch phase {
         case .background:
+            slept = true
             server.away()
-            if let now = web.interactionState as? Data { try? now.write(to: kept, options: .atomic) }
+            if let now = here(), let data = try? PropertyListEncoder().encode(now) { try? data.write(to: kept, options: .atomic) }
             // iOS gives about half a minute more: enough for a short sync to end, not for a long one.
             if server.busy, background == .invalid {
                 background = UIApplication.shared.beginBackgroundTask { [weak self] in self?.server?.away(); self?.endBackground() }
             }
         case .active:
             endBackground()
-            do { try server.back() } catch { state = .failed(error.localizedDescription) }
+            if slept { slept = false; reach { _ in } }
         default: break
         }
     }
 
     /// "Try again": the engine is there once started, only its door may have to open again.
     func again() {
-        guard let server else { return start() }
-        do { try server.back(); state = .open; web.reload() } catch { state = .failed(error.localizedDescription) }
+        guard server != nil else { return start() }
+        reach { $0.web.reload() }
+    }
+
+    /// The window's first page: it makes this window the owner's, once.
+    private func enter() {
+        guard let server, let first = URL(string: server.entrance()) else { return }
+        state = .starting
+        web.load(URLRequest(url: first))
+    }
+
+    /// Opens the engine's door again, closed by iOS while the app slept. When another app has its port by now the pages are
+    /// somewhere else: the window goes in again from there and finds the page it was on; if not, [then].
+    private func reach(then: (Home) -> Void) {
+        guard let server else { return }
+        let was = server.base, page = here()
+        do { try server.back() } catch { state = .failed(error.localizedDescription); return }
+        if server.base == was { then(self) } else { before = page; enter() }
+    }
+
+    /// Where the person is now; nothing on a page that is asked for only once (the way in, the end of a sign-in).
+    private func here() -> Before? {
+        guard let server, let at = web.url?.absoluteString, at.hasPrefix(server.base + "/") else { return nil }
+        let page = String(at.dropFirst(server.base.count))
+        return page.hasPrefix("/unlock") || page.hasPrefix("/callback") ? nil : Before(page: page, base: server.base, state: web.interactionState as? Data)
     }
 
     private func endBackground() {
@@ -160,13 +192,24 @@ extension Home: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     func webView(_ w: WKWebView, navigationAction: WKNavigationAction, didBecome d: WKDownload) { d.delegate = self }
     func webView(_ w: WKWebView, navigationResponse: WKNavigationResponse, didBecome d: WKDownload) { d.delegate = self }
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+        retried = false
         // The first page made this window the owner's: from there, back to where the person was.
-        if let was = before { before = nil; w.interactionState = was } else { state = .open }
+        if let was = before, let server {
+            before = nil
+            if was.base == server.base, let all = was.state { w.interactionState = all } else { w.load(URLRequest(url: URL(string: server.base + was.page)!)) }
+        } else if state != .open {
+            // Known is not drawn: the cover goes away when the page is there to be seen, not on a white window.
+            w.callAsyncJavaScript("await new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 1000) })", arguments: [:], in: nil, in: .page) { [weak self] _ in self?.state = .open }
+        }
     }
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
         // Not a failure: a page that became a download, or a sign-in opened outside.
         if (e as NSError).code == 102 || (e as NSError).code == NSURLErrorCancelled { return }
-        if state != .open { state = .failed(e.localizedDescription) }
+        guard !retried else { return state = .failed(e.localizedDescription) }
+        retried = true
+        reach { home in
+            if let url = (e as NSError).userInfo[NSURLErrorFailingURLErrorKey] as? URL { home.web.load(URLRequest(url: url)) } else { home.web.reload() }
+        }
     }
     /// The pages' process was ended by iOS while the app slept: the same page again.
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }

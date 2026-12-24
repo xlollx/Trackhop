@@ -29,6 +29,11 @@
 	<!-- The servers are the person's own, at addresses only they know, often plain http on the home network. -->
 	<key>NSAppTransportSecurity</key>
 	<dict><key>NSAllowsArbitraryLoads</key><true/></dict>
+	<!-- iOS itself offers "Take Photo" where a page asks for a picture (a playlist's cover); without these words the app would be closed. -->
+	<key>NSCameraUsageDescription</key>
+	<string>Only when you choose to take a photo, as the cover of a playlist.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>iOS asks for it when you choose to record a video. Trackhop has no use for sound.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Trackhop talks to the music server you add, when it is on your home network.</string>
 </dict>

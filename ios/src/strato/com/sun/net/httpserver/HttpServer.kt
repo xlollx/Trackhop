@@ -167,14 +167,9 @@ class HttpServer private constructor(private val wanted: Int) {
 
     /**
      * iOS takes the listening socket away from an app it suspends, without a word. Called when the app comes back: the
-     * same port, listened on again.
+     * same port, listened on again. A BindException when another program has it by now.
      */
-    @OptIn(kotlin.native.concurrent.ObsoleteWorkersApi::class)
-    fun listenAgain() {
-        val old = door ?: return
-        fd = -1; old.requestTermination().result
-        listen(address.port); start()
-    }
+    fun listenAgain() { stop(0); listen(address.port); start() }
 
     @OptIn(kotlin.native.concurrent.ObsoleteWorkersApi::class)
     fun stop(seconds: Int) { val w = door ?: return; door = null; fd = -1; w.requestTermination().result }
@@ -204,5 +199,8 @@ class HttpServer private constructor(private val wanted: Int) {
     companion object {
         private const val CR: Byte = 13; private const val LF: Byte = 10
         fun create(at: InetSocketAddress, waiting: Int) = HttpServer(at.port)
+        /** [port] when nobody listens on it, else another one that is free now. */
+        fun free(port: Int): Int = try { tried(port) } catch (e: java.net.BindException) { tried(0) }
+        private fun tried(port: Int): Int = HttpServer(port).run { Sockets.close(fd); address.port }
     }
 }

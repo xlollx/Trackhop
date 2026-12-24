@@ -47,6 +47,13 @@ class AppWindowTest {
         assertEquals(403, get("/", "owner=made-up").statusCode())
     }
 
+    @Test fun aCookieAnotherAppMayHaveSeenOpensNothingAnyMore() {
+        val seen = window()
+        LocalOwner.renew()
+        assertEquals(403, get("/", seen).statusCode())
+        assertEquals(200, get("/", window()).statusCode())
+    }
+
     @Test fun anAnswerInTheSystemsBrowserGoesOnToTheApp() {
         val r = get("/callback?code=a%2Bb&state=s")
         assertEquals(302, r.statusCode())

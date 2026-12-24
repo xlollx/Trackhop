@@ -2,7 +2,7 @@
 """The app's pages without the app: the Linux build of the same code (pagine), a made-up TIDAL, and every page opened.
 pagine.py <program> <packed files> <out>. Says how many pages opened and how fast, what a program without the window's cookie gets, a
 sign-in, a playlist, a repeated song taken away, and what the "store" edition still names. Ends with 1 when something is wrong."""
-import http.client, json, os, re, subprocess, sys, tempfile, time, urllib.parse as u
+import http.client, json, os, queue, re, socket, subprocess, sys, tempfile, threading, time, urllib.parse as u
 
 PROGRAM, FILES, OUT = sys.argv[1:4]
 HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(OUT, exist_ok=True)
@@ -37,17 +37,56 @@ class Window:
 
 def start(edition, language, port):
     folder = tempfile.mkdtemp()
-    p = subprocess.Popen([PROGRAM, folder, language, str(port), "http://127.0.0.1:%d" % FAKE, edition], env=dict(os.environ, TRACKHOP_FILES=FILES), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    p = subprocess.Popen([PROGRAM, folder, language, str(port), "http://127.0.0.1:%d" % FAKE, edition], env=dict(os.environ, TRACKHOP_FILES=FILES), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
     log = open("%s/%s-%s.log" % (OUT, edition, language), "w"); t = time.time()
     for line in p.stdout:
         log.write(line)
         if line.startswith("ENTRANCE "): break
     else: log.close(); print(open(log.name).read()[-3000:]); sys.exit("the pages did not start")
     print("%s, %s: started in %.1f s" % (edition, language, time.time() - t))
-    import threading; threading.Thread(target=lambda: [log.write(l) or log.flush() for l in p.stdout], daemon=True).start()
-    w = Window(port); got = w.ask("GET", line.split()[1].split(str(port), 1)[1])
+    p.says = queue.Queue(); threading.Thread(target=lambda: [log.write(l) or log.flush() or p.says.put(l) for l in p.stdout], daemon=True).start()
+    return p, enter(line)
+
+
+def enter(line):
+    """The window on the address the program gave, as its owner."""
+    at = u.urlsplit(line.split()[1]); w = Window(at.port); got = w.ask("GET", at.path + "?" + at.query)
     if got[0] != 200: wrong.append("the entrance answered %d" % got[0])
-    return p, w
+    return w
+
+
+def another_app(port):
+    """Another app on the same phone that has [port]: answers "not Trackhop" and keeps what it was sent."""
+    s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("127.0.0.1", port)); s.listen(8); got = []
+    def serve():
+        while True:
+            c, _ = s.accept(); got.append(c.recv(65536)); c.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 12\r\nConnection: close\r\n\r\nnot Trackhop"); c.close()
+    threading.Thread(target=serve, daemon=True).start()
+    return got
+
+
+def port_taken():
+    """The app starts, and comes back from the background, with its port in the hands of another app."""
+    first = another_app(8642)
+    p, w = start("whole", "en", 8642)
+    if w.port == 8642: return wrong.append("8642 was taken and the app says it is there")
+    s, _, body, _, _ = w.ask("GET", "/settings")
+    if s != 200 or b"Trackhop" not in body: wrong.append("with 8642 taken: /settings answered %d" % s)
+    if first: wrong.append("the other app on 8642 was asked something: %r" % first[0][:200])
+    print("8642 taken: the pages are on %d" % w.port)
+    def said(word):
+        while not (line := p.says.get(timeout=30)).startswith(word): pass
+        return line
+    # Suspended by iOS, and back on the same port.
+    p.stdin.write("asleep\nback\n"); again = enter(said("ENTRANCE"))
+    if again.port != w.port or w.ask("GET", "/tools")[0] != 200: wrong.append("back from the background: not on the same port, or the window is no longer the owner's")
+    # Suspended, and another app takes the port: another one, and the cookie that app may have seen opens nothing.
+    p.stdin.write("asleep\n"); said("ASLEEP"); another_app(w.port); p.stdin.write("back\n"); now = enter(said("ENTRANCE"))
+    old = Window(now.port); old.jar = dict(w.jar)
+    if now.port == w.port or now.ask("GET", "/tools")[0] != 200: wrong.append("the port taken while asleep: no pages")
+    if old.ask("GET", "/tools")[0] != 403: wrong.append("the port taken while asleep: the old cookie still opens the pages")
+    print("taken while the app slept: from %d to %d, the old cookie answers %d" % (w.port, now.port, old.ask("GET", "/tools")[0]))
+    p.terminate()
 
 
 def every_page(w, name, most=400):
@@ -68,6 +107,8 @@ def every_page(w, name, most=400):
     for s, _, _ in seen.values(): codes[s] = codes.get(s, 0) + 1
     print("%s: %d pages opened, answers %s, median %.0f ms, slowest %.0f ms (%s)" % (name, len(seen), codes, times[len(times) // 2] * 1000, times[-1] * 1000, max(seen, key=lambda p: seen[p][1])))
     json.dump(seen, open("%s/%s.json" % (OUT, name), "w"), indent=1)
+    os.makedirs("%s/%s" % (OUT, name), exist_ok=True)
+    for path, html in texts.items(): open("%s/%s/%s.html" % (OUT, name, re.sub(r"\W+", "-", path).strip("-")[:120] or "home"), "w").write(html)
     return texts
 
 
@@ -106,6 +147,7 @@ try:
     for name in NOT_IN_STORE:
         where = [k for k, v in t.items() if name.lower() in plain(v).lower()]
         if where: print("STORE still says %r on %d pages: %s" % (name, len(where), " ".join(where[:4])))
+    port_taken()
 finally:
     fake.terminate()
     try: p.terminate()

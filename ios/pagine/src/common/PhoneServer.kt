@@ -6,6 +6,7 @@ import com.xlollx.songport.server.Html
 import com.xlollx.songport.server.Launched
 import com.xlollx.songport.server.LocalOwner
 import com.xlollx.songport.server.launch
+import com.sun.net.httpserver.HttpServer
 
 /**
  * Trackhop's engine and pages inside the app: Desktop's own start (server/…/Desktop.kt) without a tray and a browser.
@@ -15,29 +16,40 @@ import com.xlollx.songport.server.launch
 class PhoneServer(folder: String, language: String, store: Boolean = false, port: Int = PORT) {
     private val config = Config(
         // Deezer takes only https addresses: the site's page that hands the sign-in to the app, as on Android.
-        keys + mapOf("SONGPORT_LOCALE" to language, "DEEZER_REDIRECT_URL" to "https://trackhop.org/deezer-redirect.html"), folder, port, "127.0.0.1",
+        keys + mapOf("SONGPORT_LOCALE" to language, "DEEZER_REDIRECT_URL" to "https://trackhop.org/deezer-redirect.html"), folder, HttpServer.free(port), "127.0.0.1",
     )
     private val app: Launched
-    private val door: com.sun.net.httpserver.HttpServer
+    private var door: HttpServer
 
     init {
         Auth.appRedirect = APP
         if (!store) java.util.ServiceLoader.add("com.xlollx.songport.providers.ConnectorModule", com.xlollx.songport.yandex.YandexModule())
         app = launch(config, Html.Edition.DESKTOP, officialOnly = store)
-        door = app.web.start(port, loopbackOnly = true)
+        door = app.web.start(config.port, loopbackOnly = true)
         app.started(warnNoPassword = false)
     }
 
-    /** The pages' own address, without a page. */
-    val base: String get() = config.baseUrl
+    /** The pages' own address, without a page: on [PORT], or on any free port when another app has that one. */
+    val base: String get() = "http://127.0.0.1:${door.address.port}"
     /** What the window opens first: it makes this window the owner's, once. */
     fun entrance(): String = LocalOwner.openUrl(base)
     /** The page that ends a sign-in the service sent back as [answer] ("songport://callback?code=…"). */
     fun ended(answer: String): String = "$base/callback" + answer.substring(answer.indexOfFirst { it == '?' || it == '#' }.takeIf { it >= 0 } ?: answer.length)
     /** Whether something is running: the screen stays on, and leaving the app is worth a word. */
     val busy: Boolean get() = com.xlollx.songport.sync.SyncState.running.value.isNotEmpty() || com.xlollx.songport.server.Tasks.all().any { !it.done }
-    /** Back on the screen: iOS may have closed the door while the app slept. Fails when another app took the address meanwhile: then no page may be asked for, or that app would see this window's cookie. */
-    @Throws(Exception::class) fun back() = door.listenAgain()
+    /**
+     * Back on the screen: iOS may have closed the door while the app slept. When another app took the port meanwhile, the
+     * pages open on another one: [base] changes, and the window must come in again through [entrance], because that app may
+     * have seen its cookie, which is worth nothing from here on.
+     */
+    @Throws(Exception::class) fun back() {
+        try { door.listenAgain() } catch (e: java.net.BindException) {
+            LocalOwner.renew()
+            door = app.web.start(HttpServer.free(0), loopbackOnly = true)
+        }
+    }
+    /** What iOS does to an app it suspends; for the tests on a machine that suspends nobody. */
+    internal fun asleep() = door.stop(0)
     /** Off the screen: everything on disk, since iOS may end the app without a word. */
     fun away() = app.env.store.flush()
 
