@@ -266,7 +266,10 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
     val providers = remember(data.settings.connectors, data.settings.extraAccounts, data.settings.connectorNames) {
         data.settings.connectors.mapNotNull { Providers.byId(it) }
     }
-    if (providers.isEmpty()) {
+    val ownVersion by DiyChanges.version.collectAsState()
+    // Services the user made: beside the accounts, never among them.
+    val own = remember(ownVersion, refresh) { DiyEntries.any() }
+    if (providers.isEmpty() && !own) {
         EmptyState(Icons.Filled.AccountCircle, stringResource(R.string.connectors_empty_title), stringResource(R.string.connectors_empty_body))
         return
     }
@@ -306,6 +309,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
         if (shown.none { it.id == id }) { query = ""; chipName = AccountChip.ALL.name }
         val index = providers.indexOfFirst { it.id == id }
         // Before the cards: the intro, the keystore's banner when shown, the search.
+        if (index < 0 && com.xlollx.songport.diy.DiyServices.isDiy(id)) runCatching { listState.animateScrollToItem((listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)) }
         if (index >= 0) runCatching { listState.animateScrollToItem(index + 2 + (if (keystoreTrouble) 1 else 0) + (if (oldWebView) 1 else 0)) }
         ConnectorFocus.request.value = null
     }
@@ -321,7 +325,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
                 chips = AccountsFilter.chips(storeBuild, bridgeInstalled), chip = chip, onChip = { chipName = it.name },
             )
         }
-        if (shown.isEmpty() && !discogs) item(key = "no-match") {
+        if (shown.isEmpty() && !discogs && !own) item(key = "no-match") {
             Text(
                 stringResource(R.string.accounts_no_match), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
@@ -358,6 +362,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
         }
         // 1.18: Discogs is not a place playlists go to, but its token is an account: set here too.
         if (discogs) item(key = "discogs-account") { DiscogsAccountCard() }
+        if (own && (chip == AccountChip.ALL || chip == AccountChip.WEB)) DiyEntries.accounts(this, query)
     }
 }
 

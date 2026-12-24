@@ -361,6 +361,13 @@ internal fun ServiceChooserDialog(
                                 },
                                 onAccountTap = { p -> if (onAccount != null) onAccount(p) else familyOf(p)?.let(::open) },
                                 onCategory = { step = it?.key ?: STEP_ALL; stepQuery = "" },
+                                // The user's own services are only read: never offered where a target is chosen.
+                                missing = if (role == Role.TARGET || !DiyEntries.shown) null else ({
+                                    DiyEntries.ChooserRow(
+                                        onAdded = { id -> Providers.byId(id)?.takeIf { onAccount != null }?.let { onAccount?.invoke(it) } ?: onDismiss() },
+                                        onKnown = { id -> Providers.byId(id)?.let(onPick) },
+                                    )
+                                }),
                             )
                         }
                     }
@@ -419,6 +426,8 @@ private fun KindsStep(
     accountEnabled: (MusicProvider) -> Boolean,
     onAccountTap: (MusicProvider) -> Unit,
     onCategory: (Category?) -> Unit,
+    /** The last row of all, whatever is typed: the way to a service that is not in the list. */
+    missing: (@Composable () -> Unit)? = null,
 ) {
     val counts = remember(families) { ServiceCatalog.counts(families) }
     val large = ServiceCatalog.LARGE.filter { it in counts }
@@ -470,6 +479,7 @@ private fun KindsStep(
                     }
                 }
             }
+            if (missing != null) item(key = "missing") { missing() }
         }
     }
 }

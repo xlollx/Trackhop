@@ -12,7 +12,7 @@ import org.junit.Test
 class OneFileTest {
     private fun both(c: BenchCase) = ListFinder().apply { c.calls.forEach { (_, call) -> GuideStep.entries.forEach { add(it, call) } } }
 
-    private fun titles(l: FoundList) = l.all.map { it.title }.filter { it.isNotEmpty() }
+    private fun titles(l: FoundList) = l.all.map { it.title.trim() }.filter { it.isNotEmpty() }
 
     @Test fun whatIsAcceptedWithoutStepsIsRight() {
         val wrong = ArrayList<String>()
@@ -23,7 +23,7 @@ class OneFileTest {
             val f = both(c)
             for ((what, found, truth) in listOf(Triple("playlists", f.playlists(), c.playlists), Triple("songs", f.tracks(), c.tracks))) {
                 if (truth.isEmpty() && !c.negative) continue
-                val names = truth.map { it.title }
+                val names = truth.map { it.title.trim() }
                 fun ok(l: FoundList) = titles(l).let { t -> if (what == "songs") t == names else t.containsAll(names) && t.size <= names.size + 2 }
                 when (found) {
                     is Finding.Sure -> { sure++; if (ok(found.list)) right++ else wrong += "$n $what: ${titles(found.list).size} for ${names.size}, ${found.list.list}" }

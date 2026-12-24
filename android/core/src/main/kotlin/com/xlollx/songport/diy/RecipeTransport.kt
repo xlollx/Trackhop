@@ -49,6 +49,8 @@ class RecipeCall(
     val desktop: Boolean = false,
     val maxBytes: Long = RecipeLimits.ANSWER_BYTES,
     val timeoutMs: Long = 30_000,
+    /** The site's page the recipe starts from ([Recipe.Site.start]): what a transport that is a browser opens before it calls. */
+    val start: String = "",
 )
 
 /** [url]: where the answer came from. [checks]: the site's guard answered in its place (Cloudflare's `cf-mitigated: challenge`), where the transport can tell. */
