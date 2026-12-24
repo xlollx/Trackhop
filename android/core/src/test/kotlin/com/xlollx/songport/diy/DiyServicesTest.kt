@@ -123,11 +123,47 @@ class DiyServicesTest {
         assertEquals(listOf(PluginNeeds.Missing(PluginNeeds.Kind.SIGN_IN, listOf("Musica Blu"), 1)), dry)
         val s = to.import(text)
         assertEquals(dry, s.missing)
-        assertEquals(DiyService.State.SIGN_IN, to.services.get(1)!!.state)
+        assertEquals(DiyService.State.RECEIVED, to.services.get(1)!!.state)
         val job = to.env.store.job("j")!!
         assertTrue("its schedule waits", to.here { PluginNeeds.waits(env, job) })
+        to.services.allow(1)
+        assertEquals(DiyService.State.SIGN_IN, to.services.get(1)!!.state)
+        assertTrue("still", to.here { PluginNeeds.waits(env, job) })
         to.site.signedIn += "custom.1"
         assertFalse("and goes on by itself once signed in", to.here { PluginNeeds.waits(env, job) })
+    }
+
+    /** Anybody can have written the file: with a sign-in there already, its recipe is still not run. */
+    @Test fun aReceivedRecipeSendsNothingUntilTheUserAllowsIt() = runBlocking {
+        val from = Device()
+        from.here { add() }
+        val text = from.export()
+        assertFalse("the file cannot say it is allowed", "received" in text)
+        val to = Device()
+        to.import(text)
+        to.site.signedIn += "custom.1"
+        to.site.playlist("p1", "Jazz", "a")
+        fun read() = to.here { runBlocking { runCatching { Providers.byId("custom.1")!!.playlists(env) } } }
+        repeat(2) {
+            assertEquals("diy_sign_in(Musica Blu)", read().exceptionOrNull()!!.message)
+            assertNull(to.services.runner(1))
+            assertFalse(to.here { Providers.byId("custom.1")!!.isConnected(env) })
+            // A restart, a sign-in and the same file again change nothing.
+            to.services = to.open(); to.services.mended(1); to.import(text)
+            assertEquals(DiyService.State.RECEIVED, to.services.get(1)!!.state)
+        }
+        assertEquals(0, to.site.calls.size)
+        to.services.allow(1)
+        assertEquals(1, read().getOrThrow().size)
+        // Allowed here once: the same file does not ask again, and one taught here never did.
+        to.import(text); from.import(text)
+        assertEquals(listOf(DiyService.State.READY, DiyService.State.READY), listOf(to, from).map { it.services.get(1)!!.state })
+        // Taught again here, it is the user's own.
+        val other = Device()
+        other.import(text)
+        other.site.signedIn += DiyServices.TRIAL
+        other.services.replace(1, FakeSite.recipe)
+        assertEquals(DiyService.State.READY, other.services.get(1)!!.state)
     }
 
     @Test fun aVaultEntryInAForeignFileIsNotTaken() {

@@ -91,7 +91,7 @@ internal class RecipeProvider(private val number: Int, private val services: Diy
     private suspend fun <T> asked(ctx: Env, call: suspend RecipeRunner.() -> T): T {
         val name = label(ctx)
         val runner = services.runner(number)
-            ?: throw ProviderException(ctx.text(if (services.newer(number)) "diy_newer" else "diy_gone", name))
+            ?: throw ProviderException(ctx.text(if (services.newer(number)) "diy_newer" else if (services.received(number)) "diy_sign_in" else "diy_gone", name))
         return try {
             runner.call()
         } catch (e: CancellationException) {

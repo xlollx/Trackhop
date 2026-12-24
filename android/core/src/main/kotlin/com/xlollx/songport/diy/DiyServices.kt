@@ -24,6 +24,8 @@ class DiyService(val number: Int, val name: String, val recipe: Recipe?, val sta
     enum class State {
         /** Signed in, and its last call worked, or none was made. */
         READY,
+        /** Came in with a file, which anybody can have written: nothing is sent for it until the user saw where it goes and what it asks ([DiyServices.allow]). */
+        RECEIVED,
         /** No sign-in here (a backup never brings one), or the site refused it. */
         SIGN_IN,
         /** The site asks for a person: its page has to be opened. */
@@ -68,6 +70,8 @@ class DiyServices(
         /** The highest number ever given: one is never given twice, or a sync of the one before would read the new one. */
         val last: Int = 0,
         val services: List<SavedDiy> = emptyList(),
+        /** The numbers a file brought, not allowed yet ([DiyService.State.RECEIVED]). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val received: Set<Int> = emptySet(),
         @EncodeDefault(EncodeDefault.Mode.NEVER) val gone: List<Gone> = emptyList(),
     )
 
@@ -97,6 +101,7 @@ class DiyServices(
     private fun stateOf(e: Entry): DiyService.State {
         val service = id(e.saved.number)
         if (e.recipe == null) return if (e.newer) DiyService.State.NEWER else DiyService.State.DAMAGED
+        if (received(e.saved.number)) return DiyService.State.RECEIVED
         if (!transport.signedIn(service)) return DiyService.State.SIGN_IN
         return when (pace(service).lastError()) {
             null -> DiyService.State.READY
@@ -111,7 +116,7 @@ class DiyServices(
 
     /**
      * Tries [recipe] before it is kept, with the sign-in the guide holds under [TRIAL]: a runner like any other, with the same limits.
-     * [RecipeFormat.Refused] when it is no recipe.
+     * Only for one made here, from what the user's own browser showed: never one that somebody sent. [RecipeFormat.Refused] when it is no recipe.
      */
     fun trial(recipe: Recipe): RecipeRunner {
         val r = RecipeFormat.read(RecipeFormat.write(recipe))
@@ -145,11 +150,17 @@ class DiyServices(
         synchronized(lock) {
             val k = load().first
             require(k.services.any { it.number == number }) { "no such service" }
-            save(k.copy(services = k.services.map { if (it.number == number) SavedDiy(number, StrictJson.parse(text)) else it }))
+            save(k.copy(services = k.services.map { if (it.number == number) SavedDiy(number, StrictJson.parse(text)) else it }, received = k.received - number))
         }
         if (transport.signedIn(TRIAL)) transport.move(TRIAL, id(number))
         mended(number)
         log("service $number: taught again")
+    }
+
+    /** The user saw the hosts and the calls of a service that a file brought, and wants it: it can be signed in to and read from now on. */
+    fun allow(number: Int) {
+        synchronized(lock) { load().first.let { k -> if (number in k.received) save(k.copy(received = k.received - number)) else return } }
+        log("service $number: allowed")
     }
 
     /** The user signed in again, or answered the site's check: it is asked again at once. */
@@ -179,7 +190,8 @@ class DiyServices(
 
     /**
      * Brings in the services of a backup: one that is here already ([same]) stays as it is here, any other comes beside those. Answers how the
-     * numbers changed, for the syncs of the file: file's id to the id here, those that stay the same left out. What is no recipe is not brought in.
+     * numbers changed, for the syncs of the file: file's id to the id here, those that stay the same left out. What is no recipe is not brought in,
+     * and what is one waits for the user ([DiyService.State.RECEIVED]).
      */
     fun restore(list: List<SavedDiy>): Map<String, String> = synchronized(lock) {
         var k = load().first
@@ -192,7 +204,7 @@ class DiyServices(
             val n = same?.number ?: if (s.number > k.last) s.number else k.last + 1
             if (same == null) {
                 if (k.services.size >= MAX || n > MAX_NUMBER) continue
-                k = k.copy(last = maxOf(k.last, n), services = k.services + SavedDiy(n, e.saved.recipe))
+                k = k.copy(last = maxOf(k.last, n), services = k.services + SavedDiy(n, e.saved.recipe), received = k.received + n)
             }
             if (n != s.number) moved[id(s.number)] = id(n)
         }
@@ -213,8 +225,10 @@ class DiyServices(
     internal fun recipe(number: Int): Recipe? = entry(number)?.recipe
     internal fun newer(number: Int): Boolean = entry(number)?.newer == true
     internal fun name(number: Int): String = entry(number)?.name ?: load().first.gone.lastOrNull { it.number == number }?.name ?: id(number)
-    internal fun signedIn(number: Int): Boolean = recipe(number) != null && transport.signedIn(id(number))
-    internal fun runner(number: Int): RecipeRunner? = recipe(number)?.let { runner(id(number), it, "service $number") }
+    internal fun received(number: Int): Boolean = number in load().first.received
+    internal fun signedIn(number: Int): Boolean = recipe(number) != null && !received(number) && transport.signedIn(id(number))
+    /** Null for one that is not here, cannot be read, or was not allowed. */
+    internal fun runner(number: Int): RecipeRunner? = recipe(number)?.takeIf { !received(number) }?.let { runner(id(number), it, "service $number") }
     internal fun now(): Long = clock()
 
     /** The names and hosts no report says, those taken away too. */
@@ -258,7 +272,8 @@ class DiyServices(
         if (read() == null) runCatching { file.copyTo(File(file.parentFile, "recipes.json.damaged"), overwrite = true) }
         val before = load().second
         val went = before.filter { e -> next.services.none { it.number == e.saved.number && it.recipe == e.saved.recipe } }.map { Gone(it.saved.number, it.name, it.hosts) }
-        AtomicFiles.write(file, json.encodeToString(Kept.serializer(), next.copy(gone = (next.gone + went).distinct().takeLast(MAX_GONE))))
+        val received = next.received.filter { n -> next.services.any { it.number == n } }.toSet()
+        AtomicFiles.write(file, json.encodeToString(Kept.serializer(), next.copy(received = received, gone = (next.gone + went).distinct().takeLast(MAX_GONE))))
         kept = null
     }
 
