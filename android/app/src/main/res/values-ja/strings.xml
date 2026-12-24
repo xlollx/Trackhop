@@ -5201,7 +5201,7 @@
     <string name="chat_use_bot">「%1$s」のボットを使う</string>
     <string name="chat_from">チャットからプレイリストへ</string>
     <string name="chat_listen">ここに書かれた曲を取り込む</string>
-    <string name="chat_no_sync">まだ行き先がありません。追加先のプレイリストを選んでください。</string>
+    <string name="chat_no_sync">まだ行き先がありません。プレイリストを選ぶと、それ以降の新しい曲が自動で追加されます。</string>
     <string name="chat_add_sync">プレイリストを選ぶ…</string>
     <string name="chat_diary">プレイリストからチャットへ</string>
     <string name="chat_diary_desc">これらのプレイリストに新しく入った曲を、使っているサービスへのリンク付きでボットが書き込みます。同期のたびと、1 時間に 1 回確認します。</string>

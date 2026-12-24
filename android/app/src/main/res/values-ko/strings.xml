@@ -5200,7 +5200,7 @@
     <string name="chat_use_bot">“%1$s”의 봇 사용</string>
     <string name="chat_from">채팅에서 플레이리스트로</string>
     <string name="chat_listen">여기에 적힌 곡 가져오기</string>
-    <string name="chat_no_sync">아직 갈 곳이 없습니다. 곡을 추가할 플레이리스트를 선택하세요.</string>
+    <string name="chat_no_sync">아직 갈 곳이 없습니다. 플레이리스트를 선택하면 그때부터 새 곡이 자동으로 추가됩니다.</string>
     <string name="chat_add_sync">플레이리스트 선택…</string>
     <string name="chat_diary">플레이리스트에서 채팅으로</string>
     <string name="chat_diary_desc">이 플레이리스트에 새로 들어온 곡을 내 서비스 링크와 함께 봇이 적습니다. 동기화할 때마다, 그리고 한 시간에 한 번 확인합니다.</string>

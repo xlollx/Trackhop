@@ -5201,7 +5201,7 @@
     <string name="chat_use_bot">使用“%1$s”的机器人</string>
     <string name="chat_from">从聊天到你的歌单</string>
     <string name="chat_listen">收录写在这里的歌曲</string>
-    <string name="chat_no_sync">目前还没有去处：请选择要把它们加入的歌单。</string>
+    <string name="chat_no_sync">目前还没有去处。选择一个歌单，之后每首新歌都会自动加入。</string>
     <string name="chat_add_sync">选择歌单…</string>
     <string name="chat_diary">从你的歌单到聊天</string>
     <string name="chat_diary_desc">机器人会写下这些歌单里的新歌，并附上你所用服务的链接。每次同步后以及每小时查看一次。</string>

@@ -5689,7 +5689,7 @@
     <string name="chat_use_bot">Użyj bota z „%1$s”</string>
     <string name="chat_from">Z czatu na twoje playlisty</string>
     <string name="chat_listen">Bierz utwory zapisane tutaj</string>
-    <string name="chat_no_sync">Jeszcze nigdzie nie trafiają: wybierz playlistę, na którą mają być dodawane.</string>
+    <string name="chat_no_sync">Jeszcze nigdzie nie trafiają. Wybierz playlistę: od tej pory każdy nowy utwór doda się do niej sam.</string>
     <string name="chat_add_sync">Wybierz playlistę…</string>
     <string name="chat_diary">Z twoich playlist do czatu</string>
     <string name="chat_diary_desc">Bot zapisuje nowe utwory z tych playlist, z linkami do twoich serwisów. Sprawdza po każdej synchronizacji i raz na godzinę.</string>

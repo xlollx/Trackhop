@@ -5357,7 +5357,7 @@
     <string name="chat_use_bot">“%1$s” botunu kullan</string>
     <string name="chat_from">Sohbetten listelerine</string>
     <string name="chat_listen">Buraya yazılan şarkıları al</string>
-    <string name="chat_no_sync">Henüz hiçbir yere gitmiyorlar: ekleneceği listeyi seç.</string>
+    <string name="chat_no_sync">Henüz hiçbir yere gitmiyorlar. Bir liste seç: o andan sonra her yeni şarkı ona kendiliğinden eklenir.</string>
     <string name="chat_add_sync">Listeyi seç…</string>
     <string name="chat_diary">Listelerinden sohbete</string>
     <string name="chat_diary_desc">Bot, bu listelere yeni giren şarkıları servislerinin bağlantılarıyla yazar. Her senkronizasyondan sonra ve saatte bir bakar.</string>

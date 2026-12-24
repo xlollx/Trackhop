@@ -185,7 +185,7 @@ private fun Web.chatBody(r: Web.Req, c: MusicChat, home: String, here: String, s
     if (state.username.isNotEmpty()) body.append("""<p class="muted"><a href="https://t.me/${h(state.username)}" target="_blank" rel="noopener">@${h(state.username)}</a></p>""")
     if (state.problem != null) body.append(Html.postButton(here, env.text("net_try_again"), "secondary", mapOf("do" to "look")))
     body.append("""<form method="post" action="$here"><label class="check"><input type="checkbox" name="listen"${if (c.listen) " checked" else ""}> ${t("chat_listen")}</label>
-<label class="check mk-wrap"><input type="checkbox" name="commands"${if (c.commands) " checked" else ""}> <span>${t("chat_commands")}<br><span class="muted">${t("chat_commands_desc")}</span></span></label>
+<label class="check"><input type="checkbox" name="commands"${if (c.commands) " checked" else ""}> <span>${t("chat_commands")}<br><span class="muted">${t("chat_commands_desc")}</span></span></label>
 <p><button name="do" value="save">${t("save")}</button></p></form></div>""")
 
     // From the chat: where its songs go, and the songs.
@@ -255,7 +255,7 @@ private fun Web.chatHome(r: Web.Req, home: String) {
         bots.forEachIndexed { i, b -> body.append("""<label class="check"><input type="radio" name="bot" value="${h(b.id)}"${if (i == 0) " checked" else ""}> ${t("chat_use_bot", b.name)}</label>""") }
         body.append("""<label for="token">${t("notify_field_telegram_token")}</label><input type="password" id="token" name="token" autocomplete="off" spellcheck="false"${if (bots.isEmpty()) " required" else ""}>""")
     }
-    body.append("""<h3>2. ${t("chat_step_chat")}</h3><p>${t("chat_step_chat_text")}</p>$note""")
+    body.append("""<h3 style="margin-top:22px">2. ${t("chat_step_chat")}</h3><p>${t("chat_step_chat_text")}</p>$note""")
     found?.takeIf { it.isNotEmpty() }?.let { l ->
         l.forEachIndexed { i, f -> body.append("""<label class="check"><input type="radio" name="chat" value="${h(f.id + "|" + f.topic)}"${if (i == 0) " checked" else ""}> ${h(f.name)}</label>""") }
         body.append("""<p><button name="do" value="use">${t("chat_new")}</button> <button class="secondary" name="do" value="find">${t("chat_find")}</button></p>""")

@@ -5368,7 +5368,7 @@
     <string name="chat_use_bot">Usar el bot de «%1$s»</string>
     <string name="chat_from">Del chat a tus playlists</string>
     <string name="chat_listen">Tomar las canciones escritas aquí</string>
-    <string name="chat_no_sync">Aún no van a ninguna parte: elige la playlist a la que se añaden.</string>
+    <string name="chat_no_sync">Aún no van a ninguna parte. Elige una playlist: desde entonces cada canción nueva se añade sola.</string>
     <string name="chat_add_sync">Elegir la playlist…</string>
     <string name="chat_diary">De tus playlists al chat</string>
     <string name="chat_diary_desc">El bot escribe las canciones nuevas de estas playlists, con enlaces a tus servicios. Mira después de cada sincronización y una vez por hora.</string>

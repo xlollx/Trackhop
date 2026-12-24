@@ -655,8 +655,8 @@ class Web(
     }
 
     /** The timing fields of a sync's form: how often, at what time, on which days (sync/Timing). */
-    internal fun timingFields(job: SyncJob?, manual: Boolean = true): String {
-        val current = job?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: 1440
+    internal fun timingFields(job: SyncJob?, manual: Boolean = true, every: Int = 1440): String {
+        val current = job?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: every
         val steps = com.xlollx.songport.sync.Timing.STEPS.filter { manual || it > 0 }.joinToString("") { m ->
             """<option value="$m"${if (m == current) " selected" else ""}>${h(com.xlollx.songport.sync.Timing.stepName(m))}</option>"""
         }
@@ -1693,7 +1693,7 @@ ${if (src.linkOnly) """<label>Public link on ${h(src.label(env))}</label><input 
             else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist"${if (alsoLinks) "" else " required"}>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>${if (alsoLinks) """<label>Or a link that ${h(src.label(env))} opens</label><input type="url" name="srcLink">""" else ""}"""}
 <label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()))}</select>${synologyField(dst)}
 <label>Name of the sync (optional)</label><input type="text" name="name">
-${timingFields(null)}
+${timingFields(null, every = if (src is com.xlollx.songport.providers.ChatProvider) 0 else 1440)}
 ${changesFields(null, if (src is com.xlollx.songport.providers.RulesProvider) "mirror" else "add")}${coverField(null, dst)}${ratingsField(null, src, dst)}${ownFilesField(null, src, dst)}${pairFields(null)}${matchingFields(null)}
 <p><button>Create</button> <a class="button secondary" href="/syncs/new">Back</a></p></form>""",
         )

@@ -5687,7 +5687,7 @@
     <string name="chat_use_bot">Использовать бота «%1$s»</string>
     <string name="chat_from">Из чата в ваши плейлисты</string>
     <string name="chat_listen">Брать песни, написанные здесь</string>
-    <string name="chat_no_sync">Пока они никуда не попадают: выберите плейлист, в который их добавлять.</string>
+    <string name="chat_no_sync">Пока они никуда не попадают. Выберите плейлист: с этого момента каждая новая песня добавится в него сама.</string>
     <string name="chat_add_sync">Выбрать плейлист…</string>
     <string name="chat_diary">Из ваших плейлистов в чат</string>
     <string name="chat_diary_desc">Бот пишет новые песни этих плейлистов со ссылками на ваши сервисы. Он проверяет их после каждой синхронизации и раз в час.</string>

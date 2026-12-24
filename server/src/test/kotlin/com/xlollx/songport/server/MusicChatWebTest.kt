@@ -149,6 +149,7 @@ class MusicChatWebTest {
         assertTrue(here, here.contains("They go nowhere yet") && here.contains("/syncs/new?src=chat&amp;srcPlaylist=$id"))
         val form = page("/syncs/new?src=chat&dst=csv&srcPlaylist=$id").body()
         assertTrue("a chat only adds", form.contains("""name="changes" value="add" checked"""))
+        assertTrue("its songs start it, no clock", form.contains("""<option value="0" selected>manual"""))
         env.store.upsertJob(SyncJob("j", "Chat songs", PlaylistRef("chat", id, "Songs"), PlaylistRef("csv", null, "From the chat")))
         says(-100777, "Band 3 - Song Number 3")
         says(-100999, "Band 9 - Song Number 9")

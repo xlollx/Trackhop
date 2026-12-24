@@ -5359,7 +5359,7 @@
     <string name="chat_use_bot">Den Bot von „%1$s“ verwenden</string>
     <string name="chat_from">Vom Chat in deine Playlists</string>
     <string name="chat_listen">Songs aus diesem Chat übernehmen</string>
-    <string name="chat_no_sync">Noch gehen sie nirgendwohin: Wähle die Playlist, in die sie kommen.</string>
+    <string name="chat_no_sync">Noch gehen sie nirgendwohin. Wähle eine Playlist: Ab dann kommt jeder neue Song von selbst hinein.</string>
     <string name="chat_add_sync">Playlist wählen …</string>
     <string name="chat_diary">Von deinen Playlists in den Chat</string>
     <string name="chat_diary_desc">Der Bot schreibt die neuen Songs dieser Playlists, mit Links zu deinen Diensten. Er sieht nach jedem Sync und einmal pro Stunde nach.</string>
