@@ -348,7 +348,7 @@ class KeptDataTest {
     /** What [calls] finds in the sources of the app, the engine, the Bridge and the server: the text itself, a constant's value, or `<the code>`. */
     private fun names(calls: Regex): Set<String> {
         val constant = Regex("""const val (\w+)\s*=\s*"([^"]*)"""")
-        val dirs = listOf("core", "ytm", "app", "bridge").flatMap { m -> File(root, "android/$m/src").list().orEmpty().filterNot { "test" in it.lowercase() }.map { "android/$m/src/$it" } } + "server/src/main"
+        val dirs = listOf("core", "ytm", "yandex", "app", "bridge").flatMap { m -> File(root, "android/$m/src").list().orEmpty().filterNot { "test" in it.lowercase() }.map { "android/$m/src/$it" } } + "server/src/main"
         return dirs.flatMap(::sources).flatMap { (_, text) ->
             val constants = constant.findAll(text).associate { it.groupValues[1] to it.groupValues[2] }
             calls.findAll(text).map { it.groupValues[1] }.map { a -> if (a.startsWith("\"")) a.trim('"') else constants[a] ?: "<${a.removeSuffix(":")}>" }
