@@ -37,7 +37,7 @@ internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long
         val over = running.filterKeys { it !in at }.mapNotNull { (id, before) ->
             val job = env.store.job(id) ?: return@mapNotNull null
             job.lastReportId?.takeIf { it != before }?.let { r -> env.store.report(r) }
-        }.filter { !it.stopped }
+        }.filter { !it.stopped && it.error != env.text("sync_stopped") } // The person stopped it: no news to them.
         running = at.keys.associateWith { id -> if (id in running) running[id] else env.store.job(id)?.lastReportId }
         return SyncLook(work(), over.map { r ->
             r.jobName + ": " + (r.error ?: ("${songs(r.added)} added" + if (r.unmatched.isEmpty()) "" else ", ${number(r.unmatched.size)} not found"))

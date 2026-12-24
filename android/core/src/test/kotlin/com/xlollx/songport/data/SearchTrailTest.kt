@@ -95,7 +95,7 @@ class SearchTrailTest {
         val shop = shop(60)
         val env = Started(tmp.newFolder())
         val report = runBlocking { SyncEngine(env).run(job) { p -> if (p.done == 45) throw SyncStoppedException("stopped") } }
-        assertTrue(report.stopped)
+        assertEquals("stopped", report.error)
         assertTrue("${env.store.data.matchCache.size}", env.store.data.matchCache.size >= 38)
         assertTrue(trails(env.dataDir).isEmpty())
         val first = shop.asked.toSet(); shop.asked.clear()
