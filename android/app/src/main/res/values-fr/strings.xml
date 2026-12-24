@@ -5380,7 +5380,7 @@
     <string name="chat_history_note">Le bot ne voit pas ce qui a été écrit avant son arrivée. Pour cela, exporte la discussion et ouvre-la dans Outils › %1$s.</string>
     <string name="chat_stop">Ne plus utiliser cette discussion</string>
     <string name="chat_stop_ask">Ne plus utiliser cette discussion ? Sa liste de titres est supprimée ici. Les messages dans Telegram et tes playlists restent.</string>
-    <string name="chat_error_no_channel">Le bot de cette discussion n’est plus dans Réglages › Notifications. Configure-la de nouveau.</string>
+    <string name="chat_error_no_channel">Le bot de cette discussion est désactivé ou absent dans Réglages › Notifications. Active-le là-bas, ou configure la discussion de nouveau.</string>
     <string name="chat_error_diary_many">Au maximum %1$d playlists par discussion.</string>
     <string name="chat_error_diary_chat">Une discussion ne peut pas être écrite dans une discussion.</string>
     <string name="chat_error_gone">Cette discussion ne sert plus à la musique ici.</string>

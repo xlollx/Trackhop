@@ -5213,7 +5213,7 @@
     <string name="chat_history_note">ボットは参加する前に書かれたものを読めません。それには、チャットをエクスポートして「ツール › %1$s」で開いてください。</string>
     <string name="chat_stop">このチャットの使用をやめる</string>
     <string name="chat_stop_ask">このチャットの使用をやめますか？曲のリストはここから削除されます。Telegram のメッセージとプレイリストは残ります。</string>
-    <string name="chat_error_no_channel">このチャットのボットは「設定 › 通知」にありません。もう一度チャットを設定してください。</string>
+    <string name="chat_error_no_channel">このチャットのボットは「設定 › 通知」でオフになっているか、ありません。そこでオンにするか、もう一度チャットを設定してください。</string>
     <string name="chat_error_diary_many">1 つのチャットに設定できるプレイリストは最大 %1$d 個です。</string>
     <string name="chat_error_diary_chat">チャットをチャットに書き込むことはできません。</string>
     <string name="chat_error_gone">このチャットは、ここではもう音楽に使われていません。</string>

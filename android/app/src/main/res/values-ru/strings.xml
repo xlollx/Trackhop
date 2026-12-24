@@ -5699,7 +5699,7 @@
     <string name="chat_history_note">Бот не видит написанного до его появления. Для этого экспортируйте чат и откройте его в разделе Инструменты › %1$s.</string>
     <string name="chat_stop">Больше не использовать этот чат</string>
     <string name="chat_stop_ask">Больше не использовать этот чат? Его список песен будет удалён здесь. Сообщения в Telegram и ваши плейлисты останутся.</string>
-    <string name="chat_error_no_channel">Бота этого чата больше нет в разделе Настройки › Уведомления. Настройте чат заново.</string>
+    <string name="chat_error_no_channel">Бот этого чата выключен или отсутствует в разделе Настройки › Уведомления. Включите его там или настройте чат заново.</string>
     <string name="chat_error_diary_many">Не больше %1$d плейлистов на один чат.</string>
     <string name="chat_error_diary_chat">Чат нельзя записывать в чат.</string>
     <string name="chat_error_gone">Этот чат здесь больше не используется для музыки.</string>

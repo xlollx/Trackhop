@@ -5213,7 +5213,7 @@
     <string name="chat_history_note">机器人看不到它加入之前的内容。如需处理，请导出聊天，然后在“工具 › %1$s”中打开。</string>
     <string name="chat_stop">停止使用此聊天</string>
     <string name="chat_stop_ask">停止使用此聊天？它的歌曲列表会从这里删除。Telegram 中的消息和你的歌单会保留。</string>
-    <string name="chat_error_no_channel">此聊天的机器人已不在“设置 › 通知”中。请重新设置聊天。</string>
+    <string name="chat_error_no_channel">此聊天的机器人在“设置 › 通知”中已关闭或不存在。请在那里打开它，或重新设置聊天。</string>
     <string name="chat_error_diary_many">每个聊天最多 %1$d 个歌单。</string>
     <string name="chat_error_diary_chat">不能把聊天写进聊天。</string>
     <string name="chat_error_gone">此聊天在这里已不再用于音乐。</string>

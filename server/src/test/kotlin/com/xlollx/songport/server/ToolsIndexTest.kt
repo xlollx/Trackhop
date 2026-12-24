@@ -26,7 +26,7 @@ class ToolsIndexTest {
         "/playlists", "/tools/export", "/tools/rules", "/tools/addlink", "/connectors/csv", "/tools/songs", "/tools/newpipe", "/tools/notfound", "/tools/wanted", "/tools/shared",
         "/tools/hopback", "/tools/poster", "/tools/alerts", "/tools/releases", "/tools/roast", "/tools/ai",
         "/tools/records", "/tools/myrecords", "/tools/concerts", "/tools/venues", "/tools/diary", "/tools/setlists",
-        "/tools/lifetime", "/tools/stats", "/tools/statistics", "/tools/compat", "/tools/overlap", "/tools/listened",
+        "/tools/lifetime", "/tools/stats", "/tools/telegram", "/tools/statistics", "/tools/compat", "/tools/overlap", "/tools/listened",
         "/tools/scan", "/tools/twins", "/tools/dedupe", "/tools/unplayable", "/tools/mbtags", "/tools/vanished", "/tools/matches", "/tools/nolyrics", "/tools/lyrics",
         "/tools/backup", "/tools/timemachine", "/tools/api", "/tools/devicelogs",
     )

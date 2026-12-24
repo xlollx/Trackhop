@@ -5701,7 +5701,7 @@
     <string name="chat_history_note">Bot nie widzi tego, co napisano przed jego dołączeniem. W tym celu wyeksportuj czat i otwórz go w Narzędzia › %1$s.</string>
     <string name="chat_stop">Przestań używać tego czatu</string>
     <string name="chat_stop_ask">Przestać używać tego czatu? Jego lista utworów zostanie tu usunięta. Wiadomości w Telegramie i twoje playlisty zostają.</string>
-    <string name="chat_error_no_channel">Bota tego czatu nie ma już w Ustawienia › Powiadomienia. Skonfiguruj czat ponownie.</string>
+    <string name="chat_error_no_channel">Bot tego czatu jest wyłączony lub nie ma go w Ustawienia › Powiadomienia. Włącz go tam albo skonfiguruj czat ponownie.</string>
     <string name="chat_error_diary_many">Najwyżej %1$d playlist na jeden czat.</string>
     <string name="chat_error_diary_chat">Czatu nie można zapisywać w czacie.</string>
     <string name="chat_error_gone">Ten czat nie jest tu już używany do muzyki.</string>

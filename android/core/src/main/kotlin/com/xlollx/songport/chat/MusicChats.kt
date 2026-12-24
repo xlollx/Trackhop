@@ -114,7 +114,7 @@ object MusicChats {
     // ------------------------------------------------------------------ what is known of a bot
 
     /** What keeps a bot from working, to be said with what to do. */
-    enum class Problem { OTHER_READER, WEBHOOK, TOKEN, OFFLINE, PRIVACY, CHAT }
+    enum class Problem { OTHER_READER, WEBHOOK, TOKEN, OFFLINE, PRIVACY, CHAT, CHANNEL }
 
     /**
      * What Trackhop knows of the bot behind a token. [next]: the first message not read yet; [readAt]: when
@@ -144,8 +144,8 @@ object MusicChats {
     data class State(val readAt: Long, val problem: Problem?, val username: String)
 
     fun state(env: Env, chat: MusicChat): State {
-        val c = channel(env, chat) ?: return State(0, Problem.TOKEN, "")
-        if (c.missing().isNotEmpty()) return State(0, Problem.TOKEN, "")
+        // Deleted or turned off in the settings, or come with a set-up file, which carries no token.
+        val c = channel(env, chat)?.takeIf { it.enabled && it.missing().isEmpty() } ?: return State(0, Problem.CHANNEL, "")
         val b = bot(env, c.value("token"))
         return State(b.readAt, (if (chat.listen) b.problem else b.problem?.takeIf { it == Problem.TOKEN || it == Problem.OFFLINE }) ?: own(env, c.id), b.username)
     }
@@ -171,7 +171,7 @@ object MusicChats {
     }
 
     /** The words for [p]: what is wrong and what to do about it. */
-    fun words(env: Env, p: Problem): String = env.text("chat_problem_" + p.name.lowercase())
+    fun words(env: Env, p: Problem): String = env.text(if (p == Problem.CHANNEL) "chat_error_no_channel" else "chat_problem_" + p.name.lowercase())
 
     // ------------------------------------------------------------------ setting it up
 

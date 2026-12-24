@@ -5380,7 +5380,7 @@
     <string name="chat_history_note">El bot no ve lo que se escribió antes de que entrara. Para eso, exporta el chat y ábrelo en Herramientas › %1$s.</string>
     <string name="chat_stop">Dejar de usar este chat</string>
     <string name="chat_stop_ask">¿Dejar de usar este chat? Su lista de canciones se borra aquí. Los mensajes de Telegram y tus playlists se quedan.</string>
-    <string name="chat_error_no_channel">El bot de este chat ya no está en Ajustes › Notificaciones. Configura el chat otra vez.</string>
+    <string name="chat_error_no_channel">El bot de este chat está desactivado o falta en Ajustes › Notificaciones. Actívalo allí o configura el chat otra vez.</string>
     <string name="chat_error_diary_many">Como máximo %1$d playlists por chat.</string>
     <string name="chat_error_diary_chat">Un chat no se puede escribir en un chat.</string>
     <string name="chat_error_gone">Este chat ya no se usa aquí para la música.</string>
