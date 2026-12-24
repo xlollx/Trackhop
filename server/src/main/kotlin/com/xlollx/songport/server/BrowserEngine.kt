@@ -291,10 +291,19 @@ internal class BrowserSession(val cdp: Cdp, private val onClose: () -> Unit) : A
 
     fun newPage(): String = attach(cdp.call("Target.createTarget", jsonOf("url" to "about:blank")).text("targetId") ?: throw IllegalStateException("the browser opened no page"))
 
+    private val attached = HashMap<String, String>()
+    /** Every page the browser shows now and every frame that runs apart from its page, each attached once. */
+    fun pages(): List<String> {
+        val now = (cdp.call("Target.getTargets")["targetInfos"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.filter { it.text("type") == "page" || it.text("type") == "iframe" }.mapNotNull { it.text("targetId") }
+        attached.keys.retainAll(now.toSet())
+        return now.mapNotNull { t -> attached[t] ?: runCatching { attach(t) }.getOrNull() }
+    }
+
     private fun attach(target: String): String {
         val session = cdp.call("Target.attachToTarget", jsonOf("targetId" to target, "flatten" to true)).text("sessionId")
             ?: throw IllegalStateException("the browser's page could not be reached")
         cdp.call("Page.enable", session = session)
+        attached[target] = session
         return session
     }
 

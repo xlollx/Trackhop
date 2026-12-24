@@ -103,6 +103,7 @@ data class BrowserIdentity(
  * ([BrowserGate]). It asks nothing and runs nothing in the page.
  */
 internal class StartPage(private val next: String?) : AutoCloseable {
+    init { require(next == null || next.all { it in '!'..'~' }) { "not an address" } } // It ends in a header's line.
     private val path = "/" + java.math.BigInteger(130, java.security.SecureRandom()).toString(36)
     private val seen = CompletableFuture<BrowserIdentity>()
     private var socket: ServerSocket? = null

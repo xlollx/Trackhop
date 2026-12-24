@@ -205,7 +205,7 @@ class BrowserRealTest {
     @After fun stop() {
         if (chromium == null || display == null) return
         BridgeNet.interceptor = null; rewrite(null)
-        BrowserEngine.place = null; WebSites.forTests.clear(); EngineSessions.RENEW_MS = 12_000
+        BrowserEngine.place = null; WebSites.forTests.clear(); BrowserRecipeTransport.TESTS.clear(); EngineSessions.RENEW_MS = 12_000
         open.asReversed().forEach { runCatching { it.close() } }
         site.stop(0); tls.stop(0)
     }

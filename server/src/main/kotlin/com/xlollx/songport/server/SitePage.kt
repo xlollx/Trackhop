@@ -14,6 +14,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 import java.io.IOException
+import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
@@ -31,9 +32,10 @@ internal class SitePage(place: BrowserPlace, profile: String, signedIn: BrowserI
     /** The hosts of requests whose address came before their headers; the headers of those that came first. */
     private val hosts = object : LinkedHashMap<String, String>() { override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>) = size > 500 }
     private val early = object : LinkedHashMap<String, Map<String, String>>() { override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Map<String, String>>) = size > 100 }
-    /** How the network answered an address, for the call that waits for it. */
+    /** How the network answered the address a call waits for; of the others nothing is kept. */
     private class Heard(val from: String?, val checks: Boolean)
-    private val heard = ConcurrentHashMap<String, Heard>()
+    @Volatile private var awaited: String? = null
+    @Volatile private var heard: Heard? = null
     private val loaded = CountDownLatch(1)
     private val ready = CountDownLatch(1)
     /** The site's own page came from an address of the internet: then so must everything else (a proxy of the computer's hides them all). */
@@ -66,15 +68,16 @@ internal class SitePage(place: BrowserPlace, profile: String, signedIn: BrowserI
                 val r = e.params.obj("response") ?: return
                 val from = r.text("remoteIPAddress")
                 if (e.params.text("type") == "Document" && r.text("url")?.substringBefore('#') == address.substringBefore('#')) public = isPublic(from)
-                heard[r.text("url") ?: return] = Heard(from, EngineSessions.headers(r).any { (n, v) -> n.equals("cf-mitigated", ignoreCase = true) && v.equals("challenge", ignoreCase = true) })
+                if (r.text("url") == awaited) heard = Heard(from, EngineSessions.headers(r).any { (n, v) -> n.equals("cf-mitigated", ignoreCase = true) && v.equals("challenge", ignoreCase = true) })
             }
         }
     }
     private fun isPublic(address: String?): Boolean = address != null && runCatching { PluginNet.isPublicAddress(InetAddress.getByName(address.trim('[', ']'))) }.getOrDefault(false)
 
     private fun note(host: String, headers: Map<String, String>) {
-        val kept = sent.getOrPut(host) { ConcurrentHashMap() }
-        for ((n, v) in headers) if (!n.startsWith(":") && v.length <= 8 * 1024) kept[n.lowercase()] = v
+        // As much as a site needs: its page decides how many it asks, not how much is kept here.
+        val kept = sent[host] ?: if (sent.size < MAX_HOSTS) sent.getOrPut(host) { ConcurrentHashMap() } else return
+        for ((n, v) in headers) if (!n.startsWith(":") && v.length <= 8 * 1024 && (kept.size < MAX_HEADERS || kept.containsKey(n.lowercase()))) kept[n.lowercase()] = v
     }
 
     /** One call, from the page; [RecipeException] or an [IOException] with nothing of the site in its words. */
@@ -92,15 +95,15 @@ internal class SitePage(place: BrowserPlace, profile: String, signedIn: BrowserI
                 if (loaded.count > 0) throw IOException("the site's page did not load")
                 throw RecipeException(RecipeException.Kind.SIGN_IN, "the site's page did not send its sign-in header")
             }
-            heard.remove(call.url)
+            heard = null; awaited = call.url
             val r = ask(call, wanted.associateWith { sent[host]!!.getValue(it) }, left())
-            val how = until(1_000) { heard[call.url] }
-            // After the call, as nothing can be known before it: what it answered is not read.
+            val how = until(1_000) { heard }
+            // The name was looked up before the call ([BrowserRecipeTransport]); if the browser was led elsewhere, what it got is not read.
             if (!place.shown && public && how?.from != null && !isPublic(how.from)) throw RecipeException(RecipeException.Kind.ADDRESS, "an address that is not on the internet")
             if (r.flag("long") == true) throw RecipeException(RecipeException.Kind.TOO_LONG, "an answer of more than ${call.maxBytes / 1024} KB")
             val code = (r["code"] as? JsonPrimitive)?.intOrNull ?: throw IOException("no answer")
             return RecipeAnswer(code, (r["text"] as? JsonPrimitive)?.content.orEmpty(), call.url, checks = how?.checks == true)
-        } finally { calling = false; usedAt = System.currentTimeMillis() }
+        } finally { calling = false; awaited = null; usedAt = System.currentTimeMillis() }
     }
 
     private fun <T> until(ms: Long, look: () -> T?): T? {
@@ -126,6 +129,8 @@ internal class SitePage(place: BrowserPlace, profile: String, signedIn: BrowserI
     }
 
     companion object {
+        private const val MAX_HOSTS = 60
+        private const val MAX_HEADERS = 80
         /** What the browser writes itself, and lets no page write. */
         private val THE_BROWSERS = setOf("cookie", "host", "origin", "referer", "user-agent", "content-length", "connection", "accept-encoding", "content-type")
 
@@ -173,7 +178,9 @@ internal class BrowserRecipeTransport(private val env: Env, private val other: R
         if (host == null || host !in call.hosts) throw RecipeException(RecipeException.Kind.ADDRESS, "a call to a host that is not the recipe's")
         if (!BrowserEngine.on(env)) throw RecipeException(RecipeException.Kind.SIGN_IN, "no browser here")
         val place = BrowserEngine.place!!
-        val profile = t.extra.getValue(PROFILE)
+        // In the container the gate looks at every connection; on the user's own computer the browser goes by itself.
+        if (!place.shown && host !in TESTS && withContext(Dispatchers.IO) { leadsHome(host) }) throw RecipeException(RecipeException.Kind.ADDRESS, "an address that is not on the internet")
+        val profile = profileOf(env, t) ?: throw RecipeException(RecipeException.Kind.SIGN_IN, "no sign-in here")
         return withContext(Dispatchers.IO) {
             // One at a time in a page, and the engine asks them one at a time.
             synchronized(TURNS.getOrPut(profile) { Any() }) {
@@ -187,7 +194,7 @@ internal class BrowserRecipeTransport(private val env: Env, private val other: R
 
     override fun move(from: String, to: String) {
         val t = kept(from) ?: return other.move(from, to)
-        kept(to)?.extra?.get(PROFILE)?.takeIf { it != t.extra[PROFILE] }?.let { drop(it) }
+        kept(to)?.takeIf { it.extra[PROFILE] != t.extra[PROFILE] }?.let { profileOf(env, it) }?.let { drop(it) }
         env.tokens.set(to, t)
         env.tokens.clear(from)
     }
@@ -195,7 +202,7 @@ internal class BrowserRecipeTransport(private val env: Env, private val other: R
     override fun forget(service: String) {
         val t = kept(service) ?: return other.forget(service)
         env.tokens.clear(service)
-        drop(t.extra.getValue(PROFILE))
+        profileOf(env, t)?.let { drop(it) }
     }
 
     private fun drop(profile: String) { SitePage.close(profile); BrowserEngine.forgetProfile(profile, "custom") }
@@ -207,13 +214,29 @@ internal class BrowserRecipeTransport(private val env: Env, private val other: R
         /** Made-up sites without https, served on this computer. */
         internal val TESTS = HashSet<String>()
 
-        /** A profile of its own for each guide: a service taught again keeps the old one until the new one is good. */
+        /** The name of a profile of its own for each guide: a service taught again keeps the old one until the new one is good. */
         fun newProfile(): String = java.math.BigInteger(96, java.security.SecureRandom()).toString(16).padStart(24, '0')
 
-        fun isIn(t: Tokens, profile: String): Boolean = profileOf(t) == profile
-        fun profileOf(t: Tokens): String? = t.extra[PROFILE]
+        fun isIn(t: Tokens, name: String): Boolean = t.extra[PROFILE] == name
+        /**
+         * The browser's profile behind the name in the vault, always one of [env]'s own person: the browser
+         * container is the same for everybody on a server, and a vault can come from a file made by hand.
+         */
+        fun profileOf(env: Env, t: Tokens): String? = t.extra[PROFILE]?.takeIf { NAME.matches(it) }?.let { profile(env, it) }
+        fun profile(env: Env, name: String): String = BrowserEngine.profile(env.dataDir, "custom:$name")
+        private val NAME = Regex("[0-9a-f]{24}")
 
-        /** What the vault holds of a sign-in made in [profile] at [start], by the browser that said [who]. */
-        fun tokens(profile: String, start: String, who: BrowserIdentity): Tokens = Tokens(accessToken = "", extra = who.extra() + mapOf(PROFILE to profile, START to start, EngineSessions.BROWSER to "1"))
+        /** A name or a number of this computer or of the home; false when only the browser can tell (a proxy, a name nobody here knows). */
+        private fun leadsHome(host: String): Boolean {
+            val all = runCatching { InetAddress.getAllByName(host) }.getOrNull() ?: return false
+            return all.any { !PluginNet.isPublicAddress(it) || it is Inet6Address && neighbour(it) }
+        }
+        /** With IPv6 a device of the home has an address like the internet's: one that begins as this computer's own. */
+        private fun neighbour(a: Inet6Address): Boolean = runCatching {
+            java.net.NetworkInterface.networkInterfaces().flatMap { it.inetAddresses() }.anyMatch { it is Inet6Address && !it.isLinkLocalAddress && !it.isLoopbackAddress && it.address.take(8) == a.address.take(8) }
+        }.getOrDefault(false)
+
+        /** What the vault holds of a sign-in made in the profile [name] at [start], by the browser that said [who]. */
+        fun tokens(name: String, start: String, who: BrowserIdentity): Tokens = Tokens(accessToken = "", extra = who.extra() + mapOf(PROFILE to name, START to start, EngineSessions.BROWSER to "1"))
     }
 }
