@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What's new of 2.5: each block goes in android/app/src/main/res/{folder}/strings.xml, at the end. Without whats_new_25_equal_*, which equal-sync-ui has. -->
+<!-- What's new of 2.5: each block is in android/app/src/main/res/{folder}/strings.xml, at the end. Without whats_new_25_equal_*, which was there already. -->
 <whatsnew>
 <resources folder="values">
     <string name="whats_new_25_timed_title">Syncs at a time of day start by themselves</string>
