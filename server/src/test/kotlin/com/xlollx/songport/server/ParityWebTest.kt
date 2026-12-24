@@ -354,17 +354,17 @@ class ParityWebTest {
 
     @Test fun aDiscussionPastedIsGoneThroughThenSaved() {
         assertTrue(get("/tools/songs").body().contains("<textarea"))
-        val task = location(post("/tools/songs", "text" to "Moderat - A New Error\nBonobo - Kerala <b>\nThis one - so good"))
+        val task = location(post("/tools/songs", "text" to "Velmora - A Slow Ferry\nTolvane - Meridda <b>\nThis one - so good"))
         assertTrue(task, task.startsWith("/tools/task/"))
         var page = ""
         repeat(100) { if (!page.contains("name=\"song\"")) { Thread.sleep(50); page = get(task).body() } }
-        assertTrue("escaped", !page.contains("Kerala <b>") && page.contains("Kerala &lt;b&gt;"))
+        assertTrue("escaped", !page.contains("Meridda <b>") && page.contains("Meridda &lt;b&gt;"))
         val rows = Regex("""name="song" value="([^"]*)"( checked)?""").findAll(page).toList()
         assertEquals("a line that may be no song is not ticked", listOf(true, true, false), rows.map { it.groupValues[2].isNotEmpty() })
         val fields = rows.take(2).map { "song" to it.groupValues[1].replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&#39;", "'").replace("&amp;", "&") }
         assertTrue(location(post("/tools/songs", "step" to "save", "name" to "Thread", *fields.toTypedArray())).startsWith("/connectors/csv?ok="))
         val csv = File(data, "csv/Thread.csv").readText()
-        assertTrue(csv, csv.contains("A New Error") && csv.contains("Moderat") && csv.contains("Kerala") && !csv.contains("so good"))
+        assertTrue(csv, csv.contains("A Slow Ferry") && csv.contains("Velmora") && csv.contains("Meridda") && !csv.contains("so good"))
         assertTrue("a page's address alone is not opened", location(post("/tools/songs", "text" to "https://www.reddit.com/r/Music/s/abc")).startsWith("/tools/songs?err="))
         assertTrue(location(post("/tools/songs", "step" to "save", "song" to "not json")).startsWith("/tools/songs?err="))
     }

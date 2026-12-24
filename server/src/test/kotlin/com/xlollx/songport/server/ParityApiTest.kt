@@ -328,9 +328,9 @@ class ParityApiTest {
     }
 
     @Test fun theSongsATextNames() {
-        val text = "What do you play?\\nModerat - A New Error. Always.\\nBonobo - Kerala\\nbonobo - kerala\\nThis one - so good"
+        val text = "What do you play?\\nVelmora - A Slow Ferry. Always.\\nTolvane - Meridda\\ntolvane - meridda\\nThis one - so good"
         val seen = call("POST", "tools/songs", """{"text":"$text"}""").also { assertEquals(it.text, 200, it.code) }.obj
-        assertEquals(listOf("A New Error", "Kerala", "so good"), seen["songs"]!!.jsonArray.map { it.jsonObject.s("title") })
+        assertEquals(listOf("A Slow Ferry", "Meridda", "so good"), seen["songs"]!!.jsonArray.map { it.jsonObject.s("title") })
         assertEquals(listOf("true", "true", "false"), seen["songs"]!!.jsonArray.map { it.jsonObject.s("sure") })
         assertEquals("2", seen["songs"]!!.jsonArray[1].jsonObject.s("times"))
         assertFalse("looking saves nothing", File(data, "csv/Never skipped.csv").exists())

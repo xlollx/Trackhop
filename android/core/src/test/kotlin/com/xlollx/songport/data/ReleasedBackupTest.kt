@@ -97,9 +97,15 @@ class ReleasedBackupTest {
         "data.PairState.hidden",
         // What stayed behind, to be said after a restore (2.5.0): 2.4.6 says nothing of it, as it did. Left out when there is nothing.
         "data.ConfigBackup.Snapshot.sharedLeft", "data.ConfigBackup.Snapshot.folders",
+        // The user's own files in a Spotify playlist (2.6.0): off unless turned on, and in the file only what a sync holds for them.
+        // 2.4.6 leaves the option and its songs out: there such a song is one the source does not list, and an exact copy removes it as any other.
+        "model.SyncJob.ownFiles", "data.StoreData.ownFiles", "data.StoreData.ownFilesTold", "data.ConfigBackup.Snapshot.ownFiles",
+        // The time machine's days and the playlists by rules (2.6.0): 2.4.6 leaves them out, and a sync from such a playlist has a source it does not know, so it does not run there.
+        "data.Settings.historyDays", "data.Settings.ruleLists",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
-    private val knownTypes = setOf("sync.ListingGap", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin")
+    private val knownTypes = setOf("sync.ListingGap", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin",
+        "sync.RuleList", "sync.RuleInput", "sync.RuleList.Order")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =

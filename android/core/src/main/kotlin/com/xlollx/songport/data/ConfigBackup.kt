@@ -73,6 +73,11 @@ object ConfigBackup {
         @EncodeDefault(EncodeDefault.Mode.NEVER) val sharedLeft: Int = 0,
         /** Which folders were chosen there ([Folder.key]), never where they are: they mean nothing on another device. Left out when none. */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val folders: List<String> = emptyList(),
+        /**
+         * As [StoreData.ownFiles]: the target's songs that a sync holds for the user's own files. Without them the next
+         * device could take such a song off, once its file is gone. Left out when there are none (2.5.0 and older read past it).
+         */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val ownFiles: Map<String, Set<String>> = emptyMap(),
     )
 
     /** The folders a device has of its own, by the setting that holds each. */
@@ -178,6 +183,7 @@ object ConfigBackup {
             wrapped = if (history) d.wrapped else emptyList(),
             device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
             pluginsUsed = com.xlollx.songport.plugins.PluginNeeds.used(env, syncs, d.settings.connectors),
+            ownFiles = syncs.mapNotNull { j -> d.ownFiles[j.id]?.let { j.id to it } }.toMap(),
             sharedLeft = sharedLeft(d), folders = Folder.entries.filter { it.of(d.settings).isNotBlank() }.map { it.key },
         )
         return json.encodeToString(Snapshot.serializer(), snapshot)
@@ -262,6 +268,8 @@ object ConfigBackup {
                 autoMatches = d.autoMatches - matches.keys + s.autoMatches.filterKeys { it in matches },
                 ignoredTracks = d.ignoredTracks - matchedThere + s.ignoredTracks.filter { it !in mine },
                 reviewDecisions = com.xlollx.songport.sync.ReviewDecisions.bounded(choices),
+                // Together with those known here: what is held for a file is never removed for it.
+                ownFiles = d.ownFiles + s.ownFiles.filterKeys { it in ids }.mapValues { (id, held) -> held + d.ownFiles[id].orEmpty() },
                 settings = merged(d.settings, chosen(d.settings, Looks.migrated(s.settings), s.writtenBy)),
                 wrapped = s.wrapped.fold(d.wrapped) { h, w -> Wrapped.remember(h, w) },
             )

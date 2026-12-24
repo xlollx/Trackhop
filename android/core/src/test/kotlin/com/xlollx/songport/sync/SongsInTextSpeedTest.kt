@@ -37,7 +37,7 @@ class SongsInTextSpeedTest {
     )
 
     @Test(timeout = 60_000) fun noTextHoldsTheReader() {
-        SongsInText.read("Bonobo - Kerala\n".repeat(200))
+        SongsInText.read("Tolvane - Meridda\n".repeat(200))
         val slow = ArrayList<String>()
         for ((name, text) in texts(20_000)) for ((what, run) in listOf<Pair<String, (String) -> Unit>>(
             "read" to { SongsInText.read(it) }, "onlyPage" to { SongsInText.onlyPage(it) }, "isList" to { SongsInText.isList(it) },
@@ -57,9 +57,9 @@ class SongsInTextSpeedTest {
     @Test fun theSongsOfALongLineAreStillFound() {
         val spaces = " ".repeat(3_000)
         fun names(s: String) = SongsInText.read(s).map { "${it.track.artistLine} | ${it.track.title}" }
-        assertEquals(listOf("Bonobo | Kerala"), names("${spaces}Bonobo$spaces-${spaces}Kerala$spaces"))
-        assertEquals(listOf("Massive Attack | Teardrop", "Queen | Innuendo"), names("some words ".repeat(300) + "\"Teardrop\" by Massive Attack, " + "and more words ".repeat(300) + "\"Innuendo\" by Queen. " + "The end ".repeat(200)))
-        val link = "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC"
+        assertEquals(listOf("Tolvane | Meridda"), names("${spaces}Tolvane$spaces-${spaces}Meridda$spaces"))
+        assertEquals(listOf("Northern Kettle | Raindrift", "Quillon | Inkwell"), names("some words ".repeat(300) + "\"Raindrift\" by Northern Kettle, " + "and more words ".repeat(300) + "\"Inkwell\" by Quillon. " + "The end ".repeat(200)))
+        val link = "https://open.spotify.com/track/InventedSongNumber0001"
         assertEquals(link, SongsInText.read("word ".repeat(1_000) + link + " word".repeat(1_000)).single { it.link != null }.link)
     }
 
@@ -67,7 +67,7 @@ class SongsInTextSpeedTest {
     @Test fun ordinaryChatIsNotTickedAsASong() {
         for (line in listOf("Mamma - compra il pane", "Tel - 333 1234567", "Address - 12 high street", "Total - 45.50"))
             assertEquals(line, emptyList<String>(), SongsInText.read(line).filter { it.sure }.map { it.track.title })
-        for (line in listOf("Bonobo - Kerala", "bonobo - kerala", "Jay-Z - 99 Problems", "宇多田ヒカル - First Love", "Taylor Swift - 22", "deadmau5 - Strobe"))
+        for (line in listOf("Tolvane - Meridda", "tolvane - meridda", "Vay-Q - 88 Lanterns", "架空田ヒカリ - First Lamp", "Tamsin Swale - 22", "deadfer5 - Strand"))
             assertTrue(line, SongsInText.read(line).single().sure)
     }
 }

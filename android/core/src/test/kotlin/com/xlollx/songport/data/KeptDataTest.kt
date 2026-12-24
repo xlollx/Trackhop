@@ -92,6 +92,9 @@ class KeptDataTest {
         "pairStates" to AGAIN, // the first run of a two-way pair notes the state and removes nothing
         "listingGaps" to AGAIN, // each run counts its source again; the restore only marks the syncs that had run, so their first run here removes nothing on a gap it has not seen before
         "removalConfirmations" to DEVICE, "shrinkConfirmations" to DEVICE, // a yes to one run
+        // The songs a sync holds for the user's own files: without them the next device could take one off once its file is gone.
+        "ownFiles" to JOINED,
+        "ownFilesTold" to AGAIN, // that a sync leaves the files out is said once more on the new device
         "toFixLater" to DEVICE, "scheduleOffer" to DEVICE, "scheduleOffered" to DEVICE, "dailyResume" to DEVICE,
     )
 
@@ -110,6 +113,7 @@ class KeptDataTest {
         collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),
         signed = mapOf("s" to 1L), toFixLater = mapOf("r" to setOf("x")), idChecks = mapOf("plex" to 1L), scheduleOffer = "r", scheduleOffered = setOf("j"),
         dailyResume = mapOf("j" to DailyResume.Plan("youtube", 1, 1, "")), serverKeys = ServerKeys.REVISION, pluginWaits = setOf("j"),
+        ownFiles = mapOf("j" to setOf("x")), ownFilesTold = setOf("j"),
     )
 
     @Test fun everyFieldOfTheStateIsDecided() = decided("StoreData (FileStore.kt)", state.keys, StoreData.serializer().descriptor.elementNames.toSet())
@@ -143,6 +147,7 @@ class KeptDataTest {
         "connectors" to JOINED, "connectorNames" to JOINED, "connectorColors" to JOINED, "radioStations" to JOINED, "extraAccounts" to JOINED, "clientIds" to JOINED,
         "labels" to JOINED, "savedSchedules" to JOINED, "blocklist" to JOINED, "followedArtists" to JOINED, "followedVenues" to JOINED, "discogsWantAlerts" to JOINED,
         "vanishedHiddenSyncs" to JOINED, "aiNotAi" to JOINED, "fileNamePatterns" to JOINED, "hopbackLibraries" to JOINED,
+        "historyDays" to FILE, "ruleLists" to JOINED, // the time machine's days; the playlists by rules
         "clientSecrets" to ENCRYPTED,
         // The folders, and what depends on one: another device has others.
         "backupFolder" to DEVICE, "backupSchedule" to DEVICE, "wantedFolder" to DEVICE, "wantedFolderFormats" to DEVICE, "wantedFolderPerSync" to DEVICE,
@@ -167,6 +172,7 @@ class KeptDataTest {
         "discogsWantAlerts" to ("""{"1":{"newCopy":true}}""" to """{"2":{"newCopy":true}}"""),
         "vanishedHiddenSyncs" to ("""["a"]""" to """["b"]"""), "aiNotAi" to ("""["a"]""" to """["b"]"""), "fileNamePatterns" to ("""["%a"]""" to """["%t"]"""),
         "hopbackLibraries" to ("""[{"connector":"spotify"}]""" to """[{"connector":"tidal"}]"""),
+        "ruleLists" to ("""[{"id":"r1","name":"A"}]""" to """[{"id":"r2","name":"B"}]"""),
         "wrappedSkipped" to ("""["a"]""" to """["b"]"""), "discoverOrder" to ("""["concerts"]""" to """["records"]"""),
         "artistAlertKinds" to ("""{"merch":false}""" to """{"records":false}"""), "concertAlerts" to ("""{"sales":false}""" to """{"changes":false}"""),
         "backupSchedule" to ("\"DAILY\"" to "\"WEEKLY\""), "supportPromptReport" to ("\"a\"" to "\"b\""), "themeFillCards" to ("true" to "false"),
@@ -296,6 +302,7 @@ class KeptDataTest {
         "artist_ids" to AGAIN, "artist_suggest" to AGAIN, "concerts" to AGAIN, "discogs_tracks" to AGAIN, "isrc_oracle" to AGAIN, "itunes_podcasts" to AGAIN, "lastfm-web" to AGAIN,
         "lidarr_musicbrainz_release_plans" to AGAIN, "musicbrainz_artist_aliases" to AGAIN, "musicbrainz_artist_names" to AGAIN, "musicbrainz_artist_releases" to AGAIN,
         "musicbrainz_isrc" to AGAIN, "musicbrainz_isrc_artists" to AGAIN, "musicbrainz_isrc_titles" to AGAIN, "musicbrainz_places" to AGAIN, "new_releases" to AGAIN,
+        "rule_list_sizes" to AGAIN, // how many songs each list behind the rules had: counted by the first run here
         "setlists" to AGAIN, "setlists_state" to AGAIN, "spotify_concerts" to AGAIN, "venues_top" to AGAIN,
         "<ServerWebHost.kvName>" to AGAIN, // each web connector's own
         "<name>" to AGAIN, // the platforms' own way in: any of the above
@@ -314,10 +321,12 @@ class KeptDataTest {
         "run-history.json" to HISTORY, // the server's longer one: the file has the runs of the state
         "tokens.json" to ENCRYPTED, "kv" to MISSED, "shared_prefs" to MISSED, // the stores above, one by one
         "destination-copies" to MISSED, "shared" to MISSED, // the copies from before a big sync; the shared playlists and their history
+        "playlist-history" to MISSED, // the time machine's versions
         "users.json" to MISSED, "invites.json" to MISSED, "groups" to MISSED, // the people of a shared server, and the shared playlists it keeps for others
         "several-people" to DEVICE, "sessions.json" to DEVICE, "cli.json" to DEVICE, "\$FILE.tmp" to DEVICE, "updates.properties" to DEVICE, "uploads" to DEVICE, "unfinished" to DEVICE,
         "diagnostics.log" to DEVICE, "songport.log" to DEVICE, "device-logs" to DEVICE, "databases" to DEVICE,
         "plugin-registry" to AGAIN, "lyrics-misses.tsv" to AGAIN, "lists" to AGAIN,
+        "rule-dates" to AGAIN, // when a playlist by rules saw each song first: counted from the restore
     )
 
     /** The files each source names right under the data folder. Those deeper down belong to one of these. */
