@@ -40,6 +40,7 @@ def nodes():
     return []
 def tap(b): adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
 def shot(name): open(f"{out}/{name}.png", "wb").write(adb("exec-out", "screencap", "-p", raw=True))
+def pixels(): return adb("exec-out", "screencap", raw=True)[16 + 720 * 4 * 90:]  # Without the status bar's clock.
 def say(t): print("CHECK whatsnew:", t, flush=True)
 
 title = norm(S["whats_new_title"].replace("%1$s", "2.5")); got = norm(S["whats_new_got_it"]); every = norm(S["whats_new_all_changes"])
@@ -51,8 +52,9 @@ while step < 60:
         tall[t] = max(tall.get(t, 0), b[3] - b[1])
         if t in want and t not in order: order.append(t)
     shot("whatsnew-%02d" % step)
-    if last == r: break
-    last = r; step += 1
+    now = pixels()
+    if last == now: break  # The screen itself no longer moves: a text taller than the screen gives the same dump twice.
+    last = now; step += 1
     adb("shell", "input", "swipe", "360", "980", "360", "560", "900"); time.sleep(1.5); r = nodes()
 say("%d swipes; %d of %d texts of 2.5 seen" % (step, len(order), len(want)))
 missing = [t[:60] for t in want if t not in order]
