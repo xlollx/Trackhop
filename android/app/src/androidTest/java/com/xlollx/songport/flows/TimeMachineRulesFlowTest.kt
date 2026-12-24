@@ -129,6 +129,8 @@ class TimeMachineRulesFlowTest : FlowTest() {
         waitText(s(R.string.editor_source))
         waitText("All the eighties", substring = true)
         waitText(s(R.string.rules_label), substring = true)
+        // The picture is the screen's, not Compose's: the editor is still coming in when its words are there.
+        Thread.sleep(1500)
         snapshot("rules-4-sync-light")
     }
 
