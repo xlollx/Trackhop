@@ -213,6 +213,22 @@ class OwnFilesTest {
         assertTrue(env.store.data.ownFiles.isEmpty() && env.store.data.ownFilesTold.isEmpty())
     }
 
+    /** The next phone, with the set-up's file and the matches since forgotten: the song is still held for the file that is gone. */
+    @Test fun aRestoredSetUpStillKnowsWhatAFileBrought() = runBlocking {
+        filesA += file("demo")
+        oneWay(mirror = true)
+        run("ab")
+        val file = com.xlollx.songport.data.ConfigBackup.export(env, "test")
+        env = ContractEnv(); engine = SyncEngine(env, clock = { now })
+        com.xlollx.songport.data.ConfigBackup.import(env, com.xlollx.songport.data.ConfigBackup.read(file), replacesOther = true)
+        env.store.update { it.copy(matchCache = emptyMap(), autoMatches = emptyMap()) }
+        assertEquals(setOf("b-demo"), OwnFiles.held(env.store, "ab"))
+        filesA.clear()
+        repeat(3) { run("ab"); now += 24 * 3_600_000L }
+        assertTrue(listB.any { it.id == "b-demo" })
+        assertTrue(b.lists["pb"]!!.size == 13)
+    }
+
     @Test fun aPairTurnedOffBringsNothingBackAndRemovesNothing() = runBlocking {
         for (forgotten in listOf(false, true)) {
             setUp()

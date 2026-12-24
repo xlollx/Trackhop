@@ -32,11 +32,11 @@ class SongsInTextFlowTest : FlowTest() {
         What is the one song you never skip?
         first_person
         2h ago
-        Moderat - A New Error. Every single time.
+        Velmora - A Slow Ferry. Every single time.
         other-person
-        Bonobo - Kerala
-        For me it is "Teardrop" by Massive Attack, nothing else comes close.
-        bonobo - kerala
+        Tolvane - Meridda
+        For me it is "Raindrift" by Northern Kettle, nothing else comes close.
+        tolvane - meridda
         This one - so good
         Reply
     """.trimIndent()
@@ -52,7 +52,7 @@ class SongsInTextFlowTest : FlowTest() {
         picture("songs-from-a-text-2-review")
         // The remark that reads like a song is there, unticked; one of the songs is left out.
         waitText("so good")
-        click("Teardrop")
+        click("Raindrift")
         waitText(s(R.string.songs_text_save, 2))
         remade()
         waitText(s(R.string.songs_text_save, 2))
@@ -61,7 +61,7 @@ class SongsInTextFlowTest : FlowTest() {
         waitText(s(R.string.csv_imported, 2))
         waitText(s(R.string.files_send_to))
         val saved = runBlocking { LocalFilesProvider.tracks(app.env, "Never skipped") }
-        assertEquals(listOf("A New Error", "Kerala"), saved.map { it.title })
+        assertEquals(listOf("A Slow Ferry", "Meridda"), saved.map { it.title })
         assertTrue(store.data.jobs.isEmpty())
     }
 

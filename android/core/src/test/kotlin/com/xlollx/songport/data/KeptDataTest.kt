@@ -92,6 +92,9 @@ class KeptDataTest {
         "pairStates" to AGAIN, // the first run of a two-way pair notes the state and removes nothing
         "listingGaps" to AGAIN, // each run counts its source again; the restore only marks the syncs that had run, so their first run here removes nothing on a gap it has not seen before
         "removalConfirmations" to DEVICE, "shrinkConfirmations" to DEVICE, // a yes to one run
+        // The songs a sync holds for the user's own files: without them the next device could take one off once its file is gone.
+        "ownFiles" to JOINED,
+        "ownFilesTold" to AGAIN, // that a sync leaves the files out is said once more on the new device
         "toFixLater" to DEVICE, "scheduleOffer" to DEVICE, "scheduleOffered" to DEVICE, "dailyResume" to DEVICE,
     )
 
@@ -110,6 +113,7 @@ class KeptDataTest {
         collections = listOf(SharedCollection("c", SharedGroup("fedcba9876543210", "Shared", "c", "c", ""))),
         signed = mapOf("s" to 1L), toFixLater = mapOf("r" to setOf("x")), idChecks = mapOf("plex" to 1L), scheduleOffer = "r", scheduleOffered = setOf("j"),
         dailyResume = mapOf("j" to DailyResume.Plan("youtube", 1, 1, "")), serverKeys = ServerKeys.REVISION, pluginWaits = setOf("j"),
+        ownFiles = mapOf("j" to setOf("x")), ownFilesTold = setOf("j"),
     )
 
     @Test fun everyFieldOfTheStateIsDecided() = decided("StoreData (FileStore.kt)", state.keys, StoreData.serializer().descriptor.elementNames.toSet())

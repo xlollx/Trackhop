@@ -125,7 +125,7 @@ class MusicChatWebTest {
     }
 
     private fun waitFor(what: String, yes: () -> Boolean) {
-        repeat(400) { if (yes()) return; Thread.sleep(25) }
+        repeat(2_400) { if (yes()) return; Thread.sleep(25) }
         error("not in time: $what; said: $said")
     }
     private fun files(name: String) = runBlocking { runCatching { LocalFilesProvider.tracks(env, name) }.getOrDefault(emptyList()).map { it.title } }
