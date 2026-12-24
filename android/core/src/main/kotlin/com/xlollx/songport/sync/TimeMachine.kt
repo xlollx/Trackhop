@@ -203,11 +203,13 @@ object TimeMachine {
                 // A listing that lags, or came in part, does not show them all: asked again, and what stays hidden is named.
                 for (n in 1..2) if (there.mapTo(HashSet()) { it.id }.containsAll(extra)) break else { delay(shrinkRereadMs); there = listing() }
                 val out = there.filter { it.id in extra }
+                val gone = HashSet<String>()
                 (extra - out.mapTo(HashSet()) { it.id }).let { hidden -> plan.extra.filter { it.id in hidden } }.mapTo(failed) { it.toString() }
                 if (out.isNotEmpty()) try {
                     onProgress(Progress(Progress.Step.REMOVING, 0, out.size))
                     val kept = provider.removeTracksReportingKept(env, plan.playlistId, out)
                     removed = out.count { it.id !in kept }
+                    out.filter { it.id !in kept }.mapTo(gone) { it.id }
                     out.filter { it.id in kept }.mapTo(failed) { it.toString() }
                     there = listing()
                 } catch (e: CancellationException) {
@@ -217,7 +219,7 @@ object TimeMachine {
                 }
                 // What it held and what went in, less what was taken out: a listing without one of them is late or in part.
                 val inside = plan.now.filter { it.id !in extra } + songs.filter { s -> refused.none { it.startsWith("$s (") } }
-                if (!library) order(env, provider, plan, there, inside.mapTo(HashSet()) { it.id })?.let { failed += it }
+                if (!library) order(env, provider, plan, there, inside.mapTo(HashSet()) { it.id }, gone)?.let { failed += it }
             }
         }
         env.log("history", "${plan.name}: back to ${plan.moment.at} (${how.name.lowercase()}): $added added, $removed removed, ${failed.size} not done")
@@ -229,9 +231,10 @@ object TimeMachine {
     /**
      * The songs in the order they had, those that were not there after them. Null when it is so, else what to
      * say. Where the order is sent as the whole list, it starts from a listing known to be whole, with all of
-     * [inside] ([WholeList]): what a late one lacks would leave the playlist for good.
+     * [inside] and nothing of what is [gone] ([WholeList]): what a late one lacks would leave the playlist
+     * for good, and what it still shows would be back in it.
      */
-    private suspend fun order(env: Env, provider: MusicProvider, plan: Plan, there: List<Track>, inside: Set<String>): String? {
+    private suspend fun order(env: Env, provider: MusicProvider, plan: Plan, there: List<Track>, inside: Set<String>, gone: Set<String>): String? {
         val off = env.text("time_machine_order_off")
         fun ordered(l: List<Track>): List<Track> {
             val left = l.toMutableList()
@@ -242,7 +245,7 @@ object TimeMachine {
         if (right(there)) return null
         if (!reorders(provider) || there.size > MAX_REORDER) return off
         return try {
-            val now = if (provider.reorderWritesWhole && provider.orderDropsUnlisted(there)) WholeList.read(env, provider, plan.playlistId, inside) else there
+            val now = if (provider.reorderWritesWhole && provider.orderDropsUnlisted(there)) WholeList.read(env, provider, plan.playlistId, inside, gone) else there
             if (!right(now)) withContext(MusicProvider.OrderedAdds) { provider.reorderTracks(env, plan.playlistId, now, ordered(now)) }
             off.takeUnless { whole(now) }
         } catch (e: CancellationException) {

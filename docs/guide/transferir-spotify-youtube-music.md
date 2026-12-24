@@ -44,6 +44,8 @@ passar por um site que veja suas playlists.
   grande parte da playlist, ela será interrompida e pedirá sua confirmação primeiro.
 - **Manter a ordem da origem** organiza a playlist do YouTube Music na mesma ordem do Spotify depois de adicionar as
   músicas.
+- As playlists do YouTube Music **também aparecem no app do YouTube**. É normal: é a mesma playlist, então, se você
+  a excluir por lá, ela também some do YouTube Music. As que o Trackhop cria só você vê.
 - As faixas que o Trackhop não conseguir identificar com certeza vão para a **revisão**: escolha uma das sugestões ou
   cole um link, e a escolha fica salva para a próxima vez.
 - Clipes, versões ao vivo e remasterizações: o mecanismo de correspondência compara título, artistas e duração, e dá

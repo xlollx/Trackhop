@@ -1524,7 +1524,9 @@ private fun JobCard(
                 Text(
                     status.text, m.then(if (status.onClick != null) Modifier.clickable(onClick = status.onClick) else Modifier),
                     style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
-                    color = stateInk, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    // What a multi sync asks of the user, with its service, is read whole: on a second line with large text.
+                    // Never at the usual size, nor on a small card: a multi sync's card is as tall as a classic one's.
+                    color = stateInk, maxLines = if (group != null && status.onClick != null && !small && LocalDensity.current.fontScale > 1.3f) 2 else 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -496,10 +496,18 @@ interface MusicProvider {
     fun leftOut(playlistId: String): Int = 0
 
     /**
-     * As the last [tracks] left them: entries of [playlistId] the service counts and that are no songs of
-     * its catalogue (the user's own files on Spotify). They are not missing from a listing without them.
+     * The entries of [playlistId] that the last [tracks] in this process left out because nobody can play
+     * them any more, and that its count still holds: their track ids, one for each entry. Empty where there
+     * are none, or the service does not say which they are. In a multi sync no such song is taken for removed.
      */
-    fun unlisted(playlistId: String): Int = 0
+    fun stillCounted(playlistId: String): List<String> = emptyList()
+
+    /**
+     * As the last [tracks] left them: entries of [playlistId] the service counts and that are no songs of
+     * its catalogue (the user's own files on Spotify), or that nobody can play any more ([stillCounted]).
+     * They are not missing from a listing without them.
+     */
+    fun unlisted(playlistId: String): Int = stillCounted(playlistId).size
 
     /**
      * The list is worked out here, from rules over other lists ([RulesProvider]): a rule changed, or a list

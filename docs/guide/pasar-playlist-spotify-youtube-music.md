@@ -42,6 +42,8 @@ ninguna web que vea tus playlists.
 - **Replicar eliminaciones** también elimina de YouTube Music lo que quites de Spotify. Si una ejecución fuera a eliminar
   gran parte de la playlist, se detiene y te lo pregunta antes.
 - **Mantener el orden del origen** ordena la playlist de YouTube Music como la de Spotify después de añadir las canciones.
+- Las playlists de YouTube Music **también aparecen en la app de YouTube**. Es normal: es la misma playlist, así que
+  si la eliminas allí, desaparece también de YouTube Music. Las que crea Trackhop solo las ves tú.
 - Las canciones que Trackhop no pueda encontrar con certeza van a la **revisión**: elige una de las sugerencias o
   pega un enlace, y la elección se recordará para la próxima vez.
 - Videoclips, versiones en directo y remasterizaciones: el sistema de coincidencia compara el título, los artistas y la

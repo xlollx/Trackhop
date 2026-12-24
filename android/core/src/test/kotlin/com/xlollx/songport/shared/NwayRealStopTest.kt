@@ -38,8 +38,13 @@ class NwayRealStopTest {
     }
 
     @After fun tearDown() {
+        val atWork = SyncState.running.value.keys
+        // A stop can reach a sync that ends at that same moment: its mark stays until its next start, which clears it.
+        // No sync here starts again, and the classes that run after in the same JVM look at the marks.
+        (atWork + SyncState.stopping.value).forEach { SyncState.finish(it) }
         Providers.testDoubles = emptyList()
         Features.build = false
+        assertEquals("still at work after its run was over", emptySet<String>(), atWork)
     }
 
     /** [a] and [b] kept equal, [x] an exact copy. */

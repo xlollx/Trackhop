@@ -16,7 +16,7 @@ internal object NwayStatus {
     /** One service of the group: the state its card would show, the sync and the run it comes from, and the count that goes with it. */
     data class Member(
         val member: Nway.Member, val status: CardStatus, val job: SyncJob, val report: SyncReport?,
-        /** Removals on hold ([CardStatus.HELD_BACK], [CardStatus.TO_CONFIRM]: 0 where no run has counted them yet), songs to add next run ([CardStatus.NOT_ADDED]), not found ([CardStatus.NOT_FOUND]) or matches to check ([CardStatus.TO_CHECK]); else 0. */
+        /** Removals on hold ([CardStatus.HELD_BACK], [CardStatus.TO_CONFIRM]: 0 where no run has counted them yet), songs in doubt ([Nway.inDoubt]), songs to add next run ([CardStatus.NOT_ADDED]), not found ([CardStatus.NOT_FOUND]) or matches to check ([CardStatus.TO_CHECK]); else 0. */
         val count: Int = 0,
         /** Songs its own last runs did not find, whatever its state says first, and the run that left most of them. */
         val notFound: Int = 0, val notFoundReport: SyncReport? = null,
@@ -66,10 +66,16 @@ internal object NwayStatus {
     fun member(d: StoreData, m: Nway.Member): Member {
         val worst = listOfNotNull(one(d, m.down), m.up?.let { one(d, it) }).minByOrNull { rank(it.first) }!!
         // An exact copy nobody has said yes to: its own songs wait, counted by a run or not. Only a failure comes before.
-        val (status, job, r) = if (m.toConfirm && rank(worst.first) > rank(CardStatus.TO_CONFIRM)) Triple(CardStatus.TO_CONFIRM, m.down, report(d, m.down)) else worst
+        // Songs that its service may only hide: they wait as well, for as long as that is not settled, and its own sync's preview lists them.
+        val doubt = Nway.inDoubt(d, m)
+        val (status, job, r) = when {
+            m.toConfirm && rank(worst.first) > rank(CardStatus.TO_CONFIRM) -> Triple(CardStatus.TO_CONFIRM, m.down, report(d, m.down))
+            doubt > 0 && rank(worst.first) > rank(CardStatus.HELD_BACK) -> Triple(CardStatus.TO_CONFIRM, m.up!!, report(d, m.up!!))
+            else -> worst
+        }
         val count = when (status) {
             CardStatus.HELD_BACK -> listOfNotNull(report(d, m.down), m.up?.let { report(d, it) }).maxOf { it.heldBack }
-            CardStatus.TO_CONFIRM -> r?.heldBack ?: 0
+            CardStatus.TO_CONFIRM -> if (job.id == m.down.id) r?.heldBack ?: 0 else doubt
             // Matched songs the service did not take this time: the next run adds them.
             CardStatus.NOT_ADDED -> r?.notAdded?.size ?: 0
             // What the service lacks is in the report of the sync that brings the group to it.
