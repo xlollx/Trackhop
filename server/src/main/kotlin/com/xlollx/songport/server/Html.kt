@@ -372,6 +372,19 @@ table.viz-table thead th{font-size:12px;color:var(--ink-3);font-weight:600}
 @media (max-width:560px){.tools{gap:8px}.card.tool{padding:10px 12px}}
 @media (max-width:389px){.card.tool .td{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
 @media (prefers-reduced-motion:reduce){.card.tool,#tool-list.js .tg-btn::before{transition:none}.card.tool:hover{transform:none}}
+.route{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 8px}.route>span{display:inline-flex;align-items:center;gap:6px}.arrow{color:var(--accent);font-weight:700}
+.nway-choice{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:16px 0 8px}
+.nway-choice>*{flex:1;min-width:0;padding:11px 14px;text-align:center;font-weight:600;font-size:14px;line-height:1.3;color:var(--ink);text-decoration:none;display:flex;gap:6px;align-items:center;justify-content:center}
+.nway-choice>*+*{border-left:1px solid var(--line)}.nway-choice .on{background:var(--sel-tex,var(--accent));color:var(--sel-ink,var(--accent-ink))}.nway-choice a:hover{background:var(--surface-2)}.nway-choice a:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.nway-block.edge{box-shadow:inset 4px 0 0 var(--accent)}.nway-block>h3{margin-bottom:6px}
+.nway-row{padding:10px 0;border-top:1px solid var(--line)}.nway-block>h3+.nway-row{border-top:0}
+.nway-row>.button,.nway-row>form,.nway-row>details{margin:8px 0 0 44px}
+.nway-more>summary{color:var(--link);font-weight:600;font-size:14px;padding:4px 0}
+.nway-down{text-align:center;color:var(--accent);font-size:22px;line-height:1;margin:0 0 12px}
+.nway-pick{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 0;color:var(--ink);text-decoration:none}a.nway-pick:hover b{color:var(--link)}a.nway-pick:focus-visible{outline:3px solid var(--link)}.nway-pick.off{opacity:.65}
+.answers{border:0;margin:8px 0 0;padding:0}.answers legend{font-weight:600;font-size:14px;padding:0 0 4px}.answer{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0;padding:8px 0}.answer input{margin-top:4px}.answer input:disabled+span{opacity:.6}
+.nway-tick>.nway-more{margin:0 0 0 24px}@supports selector(:has(*)){.nway-tick:not(:has(input[name=target]:checked))>.nway-more{display:none}}
+.nway-changes{list-style:none;padding:0}
 @media (max-width:560px){h1{font-size:22px}.top{padding:10px 12px}.top>.support{position:absolute;top:14px;right:12px}}
 @supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)!important}}
 @media (pointer:coarse){.top nav{row-gap:2px}.top nav a{display:inline-flex;align-items:center;min-height:44px}

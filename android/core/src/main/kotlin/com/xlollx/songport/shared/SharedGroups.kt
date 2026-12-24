@@ -48,6 +48,13 @@ data class SharedGroup(
     val movedAt: Long = 0,
     /** The collection this playlist came with (see [Collections]): behind the collection's one card, not a card of its own. */
     val collectionId: String = "",
+    /**
+     * A group of the user's own playlists ([Nway]) whose one main member is only copied from: Trackhop
+     * reads its playlist and never writes to it ([Nway.onlyRead]). Set for the groups made from 2.5.0
+     * on, and where the user changes who gives; a group saved before keeps bringing its list back to its
+     * source, as it did. Says nothing while two or more members are main. 2.4.6 leaves it out: the source is written again there.
+     */
+    val copyOnly: Boolean = false,
 ) {
     val createdHere: Boolean get() = creator == me
     /** The invite without its secret part: [SharedTransports.invite] adds an encrypted channel's key, or a server mailbox's. */
@@ -75,6 +82,13 @@ data class GroupState(
     val hidden: Map<String, Long> = emptyMap(),
     /** The hash of the file last written to the folder: an unchanged file is not written again. */
     val written: Int = 0,
+    /**
+     * When the list of a group of the user's own playlists ([Invite.LOCAL]) started empty although the
+     * group was at work before (brought in from a file, its saved list lost), or came back from being
+     * run elsewhere: what was removed until then is not known here, and until each main member has
+     * given its songs the list is not whole ([NwayRestart.unanswered]). 0 for a list that was always kept here.
+     */
+    val rebuilt: Long = 0,
 )
 
 /**
@@ -228,10 +242,18 @@ object SharedGroups {
     private val toRebuild: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private const val MAX_DAMAGED = 3
 
+    /** How a saved state is read; the tests make one read fail. */
+    @Volatile internal var readState: (File) -> String = { it.readText() }
+    private const val READ_AGAIN_MS = 200L
+
     fun load(env: Env, id: String): GroupState = synchronized(lockOf(id)) {
         val file = stateFile(env, id)
-        if (!file.exists()) return@synchronized GroupState()
-        runCatching { codec.decodeFromString(GroupState.serializer(), file.readText()) }.getOrElse {
+        if (!file.exists()) return@synchronized startedAnew(env, id) ?: GroupState()
+        fun read() = runCatching { codec.decodeFromString(GroupState.serializer(), readState(file)) }
+        // Read twice before it is given up: a passing error (the disk, the memory) must not cost the list.
+        // A run being stopped may interrupt the wait: that is no reason to give the file up either.
+        fun wait() = try { Thread.sleep(READ_AGAIN_MS) } catch (e: InterruptedException) { Thread.currentThread().interrupt() }
+        read().recoverCatching { wait(); read().getOrThrow() }.getOrElse {
             // Not readable: taken aside under another name before a save writes over it, and said. The
             // state starts empty and the next refresh builds it again from the members' files; until
             // then this member signs nothing, since the number of their last action went with the state.
@@ -244,9 +266,26 @@ object SharedGroups {
             toRebuild += id
             val name = group(env, id)?.name ?: id
             env.log("shared", "$name: the saved state of the group could not be read" + (kept?.let { k -> "; kept aside as ${k.name}" } ?: "") + ", read again from the group at the next sync")
-            GroupState()
+            startedAnew(env, id) ?: GroupState()
         }
     }
+
+    /**
+     * The empty list of a group of the user's own playlists ([Invite.LOCAL]) whose saved one is gone: no
+     * other member's file has it, so its main members fill it again. What each of them had in common with
+     * the old list goes with it, or the songs only one of them holds would read as removed from the list.
+     * Null for a group with other people (read again from their files) and for one that is just being made.
+     */
+    private fun startedAnew(env: Env, id: String): GroupState? {
+        val group = group(env, id)?.takeIf { it.transport == Invite.LOCAL } ?: return null
+        NwayRestart.forgetStates(env, id)
+        toRebuild -= id
+        env.log("shared", "${group.name}: its list is not here any more, its playlists fill it again")
+        return GroupState(rebuilt = clock()).also { save(env, id, it) }
+    }
+
+    /** What was removed from the list of [id] up to now is not known here ([GroupState.rebuilt]); the list itself stays. */
+    internal fun lost(env: Env, id: String) = synchronized(lockOf(id)) { save(env, id, load(env, id).copy(rebuilt = clock())) }
 
     private fun save(env: Env, id: String, s: GroupState) {
         // Whole or not at all: a write cut short must not leave a state that reads as "no group yet".
@@ -656,8 +695,9 @@ object SharedGroups {
         val me = Identity.create()
         val group = from.copy(name = plainOf(from.name, Invite.MAX_NAME), creator = me.id, me = me.id, folder = "", folderName = "", joinedAt = clock(), transport = Invite.LOCAL)
         env.tokens.set(tokenKey(group.id), Tokens(accessToken = B64.encode(me.seed), userId = me.id))
-        synchronized(lockOf(group.id)) { save(env, group.id, GroupState(roster = Roster(group.id, 1, clock(), listOf(Grant(me.id))).signed(me))) }
+        synchronized(lockOf(group.id)) { save(env, group.id, GroupState(roster = Roster(group.id, 1, clock(), listOf(Grant(me.id))).signed(me), rebuilt = clock())) }
         env.store.update { d -> d.copy(groups = d.groups.filter { it.id != group.id } + group) }
+        NwayRestart.forgetStates(env, group.id)
         env.log("shared", "${group.name}: brought in with a configuration file")
         return group
     }

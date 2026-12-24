@@ -311,7 +311,7 @@ class Web(
             path == listOf("tofix") -> toFixPage(r)
             path[0] == "playlists" -> playlists(r, path.drop(1))
             path[0] == "syncs" -> syncs(r, path.drop(1))
-            // Multi syncs: one source, several targets (MultiWeb.kt).
+            // Multi syncs: one playlist on several services (MultiWeb.kt).
             path[0] == "multi" -> multiPages(r, path.drop(1))
             else -> send(ex, 404, errorPage(404))
         }
@@ -1642,9 +1642,9 @@ if (location.hash.length > 1) {
 ${if (srcPlaylist.isNotEmpty()) """<input type="hidden" name="srcPlaylist" value="${h(srcPlaylist)}">""" else ""}
 <label>To</label><select name="dst">${options(true)}</select><p><button>Next</button></p></form>""",
             )
-            // The same source on several services at once (MultiWeb.kt), as the app's editor offers.
+            // The same playlist on several services at once (MultiWeb.kt), as the app's editor offers.
             if (srcPlaylist.isEmpty()) body.append(
-                """<p class="actions"><b>One target</b> <a class="button secondary" href="/multi/new">Several targets</a> <span class="muted">One playlist kept on several services, each following its own way.</span></p>""",
+                """<p class="actions"><b>${h(env.text("new_sync_classic"))}</b> <a class="button secondary" href="/multi/new">${h(env.text("new_sync_multi"))}</a> <span class="muted">${h(env.text("new_sync_multi_desc"))}</span></p>""",
             )
             return send(r.ex, 200, page("New sync", body.toString()))
         }

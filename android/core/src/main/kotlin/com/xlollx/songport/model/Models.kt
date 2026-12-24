@@ -257,6 +257,11 @@ data class SyncJob(
      */
     val twin: Boolean = false,
     /**
+     * An exact copy of a multi sync's list, asked for by a script on a playlist that may hold songs of its
+     * own: nobody has said yet that those may go. They wait for a confirmation, as a large removal does.
+     */
+    val unconfirmedExact: Boolean = false,
+    /**
      * A radio sync: Trackhop listens to this station in its time window, notes the songs it plays in
      * the source (a File playlist) and syncs them to the target. Null for every other sync.
      */
@@ -481,6 +486,8 @@ data class SyncReport(
     val suggestions: Map<String, Track> = emptyMap(),
     /** Removals the safety cap held back: they wait for a confirmation in the preview. */
     val heldBack: Int = 0,
+    /** With [heldBack]: why those of a multi sync wait, and what to do (also among [notes]); empty where only their number held them back. */
+    val heldWhy: List<String> = emptyList(),
     /** The search stopped early (limits of the service): the next run continues it. */
     val searchInterrupted: Boolean = false,
     /**
@@ -571,6 +578,8 @@ data class SyncPlan(
     val removalsNeedConfirmation: Boolean = false,
     /** Removals held back by the safety cap in this (non-preview) plan. */
     val heldBackRemovals: Int = 0,
+    /** [SyncReport.heldWhy]. */
+    val heldWhy: List<String> = emptyList(),
     /** The search stopped before the end. */
     val searchInterrupted: Boolean = false,
     /**
@@ -626,6 +635,14 @@ data class TwoWayPlan(
     val complete: Boolean,
     /** No state yet (the first run with the option, or the pair's playlists changed): this run only notes it. */
     val first: Boolean,
+    /** Tracks of a multi sync's member that stay with it, for the state ([com.xlollx.songport.data.PairState.held]). */
+    val held: Map<String, com.xlollx.songport.sync.Named> = emptyMap(),
+    /** The source's tracks Trackhop put there that no listing has shown yet, this run's included ([com.xlollx.songport.data.PairState.unseen]). */
+    val unseenSource: Set<String> = emptySet(),
+    /** The target's tracks a listing has shown, this run's or an earlier one. */
+    val seenTarget: Set<String> = emptySet(),
+    /** How many songs more the source counts than it lists, where all it lists is known; -1 where it is not ([com.xlollx.songport.sync.ListingGap.gave]). */
+    val givesBut: Int = -1,
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */

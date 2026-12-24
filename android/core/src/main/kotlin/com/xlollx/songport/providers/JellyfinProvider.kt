@@ -34,6 +34,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
     override val beta = false
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsAlbums = true
     override val supportsArtists = true
     override val matchesByMbid = true

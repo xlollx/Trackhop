@@ -52,6 +52,7 @@ class PlexProvider(override val slot: String = "") : CredentialsProvider(), Play
      */
     override val supportsLikedSongs: Boolean get() = true
     override val supportsLikedTarget: Boolean get() = true
+    override val likesComeWhole = true
 
     override suspend fun login(ctx: Env, url: String, user: String, secret: String) {
         val base = normalizeUrl(url)

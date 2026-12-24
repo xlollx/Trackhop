@@ -68,6 +68,27 @@ class NwayStatusTest {
         assertEquals(listOf("qobuz"), NwayStatus.failing(g).map { it.provider })
     }
 
+    /** An exact copy nobody has said yes to: said before anything but a failure, run or not, and it is that sync's preview that settles it. */
+    @Test fun anExactCopyToConfirmIsSaidWithItsService() {
+        fun exact(service: String, r: SyncReport?) = down(service, r).copy(mirrorRemovals = true, unconfirmedExact = true) to r
+        val g = group(ok("spotify"), exact("tidal", report("d-tidal", held = 3)), with("qobuz", report("d-qobuz", held = 9)), with("apple", report("d-apple", notFound = 12)))
+        assertEquals(CardStatus.TO_CONFIRM, g.status)
+        assertEquals("tidal", g.provider)
+        assertEquals(3, g.count)
+        assertEquals("d-tidal", g.about.single().job.id)
+        // Never run, or held nothing yet: still said.
+        assertEquals(CardStatus.TO_CONFIRM, group(ok("spotify"), exact("tidal", report("d-tidal"))).status)
+        assertEquals(CardStatus.TO_CONFIRM, group(down("spotify", null) to null, exact("tidal", null)).status)
+        assertEquals(CardStatus.ERROR, group(ok("spotify"), exact("tidal", report("d-tidal")), with("qobuz", report("d-qobuz", error = "Signed out"))).status)
+        // Paused, the card says that; the page's row still says what waits.
+        val paused = group(down("spotify", enabled = false) to report("d-spotify"), exact("tidal", report("d-tidal")).let { it.first.copy(enabled = false) to it.second })
+        assertEquals(CardStatus.DISABLED, paused.status)
+        assertEquals(CardStatus.TO_CONFIRM, paused.members.single { it.provider == "tidal" }.status)
+        // A mark left on one that keeps its songs again says nothing.
+        val keeps = down("tidal").copy(twoWayRemovals = true, unconfirmedExact = true)
+        assertEquals(CardStatus.OK, group(ok("spotify"), keeps to report("d-tidal")).status)
+    }
+
     @Test fun noInternetIsNotAFailure() {
         val offline = report("d-tidal", error = "No internet", net = "OFFLINE")
         val g = group(ok("spotify"), with("tidal", offline))
