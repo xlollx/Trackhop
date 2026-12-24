@@ -37,10 +37,10 @@ Fixes #<!-- issue number, if there is one -->
 
 ## Checklist
 
-- [ ] Tests pass: `./gradlew :core:test :ytm:test testFullDebugUnitTest :bridge:testDebugUnitTest` (from `android/`)
+- [ ] Tests pass: `./gradlew :core:test :ytm:test :yandex:test testFullDebugUnitTest :bridge:testDebugUnitTest` (from `android/`)
 - [ ] New texts shown to users are in all 12 languages (a rough translation is fine: say so)
 - [ ] No keys, tokens, cookies or traffic captures in the commits
 - [ ] Play and AppGallery builds still call official APIs only and link to no payment outside the store
-- [ ] I read [CONTRIBUTING.md](https://github.com/xlollx/Trackhop/blob/main/CONTRIBUTING.md) and agree my change is released under AGPL-3.0-only
+- [ ] I read [CONTRIBUTING.md](https://github.com/xlollx/Trackhop/blob/main/CONTRIBUTING.md) and agree to its License section: AGPL-3.0-only, and other terms where an app store requires them
 
 <!-- Used an AI assistant? That's fine: say so here, and check that you understand and tested what it wrote. -->

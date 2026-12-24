@@ -318,6 +318,9 @@ class PluginStore(
         private const val MAX_GONE = 50
         private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
+        /** Whether [p] is one Trackhop publishes or its signed list has: anybody may know its id. A backup's word is not enough. */
+        fun published(p: InstalledPlugin): Boolean = p.id in BuiltInPlugins.all || p.listed && !p.unconfirmed
+
         /** The token vault entry of a plugin's key. */
         fun vaultId(id: String) = "plugin:$id"
 

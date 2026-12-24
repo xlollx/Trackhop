@@ -193,6 +193,8 @@ object Api {
         put("enabled", j.enabled)
         // Came turned off with a configuration from another device: where its schedule runs (null once turned on here).
         put("scheduledOn", j.scheduledOn?.takeIf { !j.enabled }?.let { JsonPrimitive(it) } ?: JsonNull)
+        // Brought by a restore without the plugin it needs: its schedule waits until that is here.
+        if (com.xlollx.songport.plugins.PluginNeeds.held(env, j)) put("waitsForPlugin", true)
         // Its source is the playlist the Shazam app fills on Spotify or Apple Music.
         put("shazam", j.shazam)
         // The connector its source comes through: a radio station's ("radio@2") or Shazam's; null for any other sync.
@@ -280,6 +282,8 @@ object Api {
         put("toCheck", r.reviewTracks.size)
         put("targetTracks", r.targetCount)
         put("partial", r.partial)
+        // The person stopped it before its turn (its multi sync, or all of them): it never started (ok stays true: nothing failed).
+        put("stopped", r.stopped)
         // Removals the run held back (a quarter or more of the target, or of what a two-way pair shared): they wait for a confirmation.
         put("heldRemovals", r.heldBack)
         // A scheduled run that went ahead without the copy of its destination, which could not be made: the line saying so.
@@ -606,6 +610,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
             runner.startAll(started)
             json(202, buildJsonObject { put("started", started.size) })
         }
+        rest == listOf("syncs", "stop-all") && method == "POST" -> json(200, buildJsonObject { put("stopped", runner.stopAll()) })
         rest.size >= 2 && rest[0] == "syncs" -> {
             val job = env.store.job(rest[1]) ?: return error(404, "No sync with that id.")
             when {
@@ -804,7 +809,7 @@ internal fun Web.apiPage(r: Web.Req) {
                 internalAddressProblem(url)?.let { return redirect(r.ex, "/tools/api?err=${q(it)}") }
                 // The events' boxes are on the form only from this version: an older form leaves them as they were.
                 val events = if (r.form["ev"] == "1") r.rawForm.filter { it.first == "event" }.map { it.second }.toSet() else null
-                Api.setWebhook(env, url, r.form["secret"]?.trim()?.takeIf { it.isNotEmpty() }, events)
+                Api.setWebhook(env, url, r.form["secret"]?.trim().orEmpty().ifEmpty { if (r.form["clearsecret"] != null) "" else null }, events)
                 return redirect(r.ex, "/tools/api?ok=${q("Saved.")}")
             }
         }
@@ -829,7 +834,7 @@ internal fun Web.apiPage(r: Web.Req) {
         """<form method="post" action="/tools/api" class="card"><input type="hidden" name="action" value="webhook"><h3>Webhook</h3>
 <p class="muted">When something below happens, Trackhop POSTs it as JSON (<code>"event":"sync.finished"</code>) to this address. With a secret, the header <code>X-Trackhop-Signature: sha256=…</code> is the HMAC-SHA256 of the body.</p>
 <label>Address</label><input type="text" name="url" value="${h(Api.webhook(env))}" placeholder="https://homeassistant.local:8123/api/webhook/trackhop">
-<label>Secret (optional; leave empty to keep the current one)</label><input type="password" name="secret" autocomplete="off">
+${savedSecretField("Secret", "Secret (optional)", "secret", Api.hasSecret(env), "off")}
 <input type="hidden" name="ev" value="1"><fieldset><legend>Tell it when</legend>${Api.EVENTS.joinToString("") { e -> """<label class="check"><input type="checkbox" name="event" value="$e"${if (e in Api.events(env)) " checked" else ""}> ${WEBHOOK_EVENT_NAMES[e]} <code>$e</code></label>""" }}</fieldset>
 <p><button class="secondary">Save</button></p></form>""",
     )

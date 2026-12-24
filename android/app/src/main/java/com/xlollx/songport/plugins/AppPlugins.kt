@@ -7,6 +7,7 @@ import com.xlollx.songport.community.Community
 import com.xlollx.songport.community.ReportText
 import com.xlollx.songport.data.Diagnostics
 import com.xlollx.songport.platform.AndroidEnv
+import com.xlollx.songport.providers.BridgePlugin
 import java.io.File
 
 /**
@@ -65,18 +66,34 @@ object AppPlugins {
         community ?: Community(AndroidEnv.of(ctx.applicationContext), store(ctx)).also { community = it }
     }
 
-    /** What this phone gives to the text of a report: fixed fields, and its log's lines. The Bridge's own log is not among them. */
+    /** The web plugins and those built in, for a report's head; none while they are switched off. */
+    fun reportLines(ctx: Context): List<String> = PluginLines.installed { community(ctx).open }
+
+    /** What this phone gives to the text of a report: fixed fields, its log's lines, and on the store builds those of the plugin app. */
     fun reportSource(ctx: Context) = ReportText.Source(
         version = BuildConfig.VERSION_NAME,
         product = "Trackhop ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
         build = BuildConfig.FLAVOR,
         system = "Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}",
         log = { Diagnostics.lines(ctx.applicationContext, System.currentTimeMillis() - ReportText.SINCE_MS) },
+        // Without its id: this text is one the store builds show and send.
+        plugins = { listOfNotNull(PluginReports.app(ctx)?.let { PluginLines.app(it) }) + reportLines(ctx) },
+        addOn = { PluginReports.log(ctx) { Diagnostics.since(it, System.currentTimeMillis() - ReportText.SINCE_MS) } },
     )
+
+    /** The plugin apps installed and signed as they must be, the one the connectors use first. */
+    private fun apps(ctx: Context): List<PluginApp> {
+        val used = BridgePlugin.find(ctx)?.packageName ?: return emptyList()
+        val all = BridgePlugin.installedPlugins(ctx).sortedBy { it.packageName != used }
+        // One from before the action that declares a plugin is used and not in that list.
+        return (if (all.firstOrNull()?.packageName == used) emptyList() else listOf(PluginApp(used, used, ""))) + all.map { PluginApp(it.packageName, it.label, it.version.orEmpty()) }
+    }
 
     /** At the app's start: a sync can read from the installed web plugins. Nothing is read or made until one asks, and none asks while they are switched off. */
     fun installSources(ctx: Context) {
         val app = ctx.applicationContext
+        // The builds with the connectors inside have no plugin app to name or to miss.
+        PluginApps.installed = if (BridgePlugin.builtIn) null else { _ -> apps(app) }
         com.xlollx.songport.providers.Providers.pluginSources = {
             sources ?: synchronized(this) { sources ?: PluginSources(store(app), web(app), policy, list = { catalog(app).cached() }, onRestored = { com.xlollx.songport.sync.Scheduler.pluginListNow(app) }).also { sources = it } }
         }

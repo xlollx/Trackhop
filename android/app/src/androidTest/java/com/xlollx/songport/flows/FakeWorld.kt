@@ -30,8 +30,16 @@ object FakeWorld {
     val coversSet: MutableList<Pair<String, String>> = java.util.Collections.synchronizedList(ArrayList())
     /** Titles each service's catalogue does not have (so a sync reports them "not found"). */
     val missing = ConcurrentHashMap<String, Set<String>>()
+    /** Track ids that a playlist counts and does not list: a video made private, a page that did not come. */
+    val hidden: MutableSet<String> = ConcurrentHashMap.newKeySet()
     /** While set, reading a playlist's tracks waits for it (suspended, no thread held): syncs stay running until the test lets them go. */
     @Volatile var hold: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+    /** The reads that wait on [hold] now: a sync shown at work may not have come to its read yet. */
+    val heldReads = java.util.concurrent.atomic.AtomicInteger()
+    /** While set, a run waits for it before its first step: the source's version is asked before anything else. */
+    @Volatile var holdStart: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+    /** Songs a service still takes today; after them it asks for a pause. */
+    @Volatile var addsLeft = Int.MAX_VALUE
     /** Searches YouTube's official API still answers today; after them it refuses until its day renews, as the real one does. */
     @Volatile var youtubeSearches = Int.MAX_VALUE
     /** Spotify's saved albums (a list with id ALBUMS_ID in [playlists]): only the tests that turn it on see them. */
@@ -74,8 +82,8 @@ object FakeWorld {
     val DEEZER_MISSING = setOf(Demo.SONGS[5].title, Demo.SONGS[6].title)
 
     fun reset() {
-        playlists.clear(); public.clear(); connected.clear(); missing.clear(); coversSet.clear()
-        hold?.complete(Unit); hold = null; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
+        playlists.clear(); public.clear(); connected.clear(); missing.clear(); hidden.clear(); coversSet.clear()
+        hold?.complete(Unit); hold = null; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
         playlists["spotify"] = mutableListOf(
             FakePlaylist(SPOTIFY_ROAD, "Road Trip", songs("spotify", 0 until 8)),
             FakePlaylist(SPOTIFY_CHILL, "Chill Evening", songs("spotify", 8 until 13)),
@@ -163,12 +171,15 @@ class FakeProvider(
 ) : MusicProvider, com.xlollx.songport.providers.PlayCounts {
     override val supportsPodcasts: Boolean get() = podcasts
     override val canRemoveTracks: Boolean get() = !(FakeWorld.keepsTracks && serviceId == "deezer")
+    override val likesArePlaylist: Boolean get() = serviceId == "deezer" && FakeWorld.likesList != null
     override fun isLikes(playlistId: String?): Boolean =
         super.isLikes(playlistId) || playlistId != null && serviceId == "deezer" && playlistId == FakeWorld.likesList
     override val supportsAlbums: Boolean get() = FakeWorld.savedAlbums && serviceId == "spotify"
     override val supportsLikedSongs: Boolean get() = FakeWorld.likes && (serviceId == "spotify" || serviceId == "ytm")
     override val supportsLikedTarget: Boolean get() = supportsLikedSongs
     override val listsEveryLike: Boolean get() = serviceId != "ytm"
+    /** As the real ones: Spotify counts its likes. */
+    override val likesComeWhole: Boolean get() = serviceId == "spotify"
     override fun supportsLibrary(playlistId: String?, asTarget: Boolean): Boolean =
         if (playlistId == MusicProvider.PODCASTS_ID && asTarget) false else super.supportsLibrary(playlistId, asTarget)
     override fun libraryIsV2(playlistId: String, asTarget: Boolean): Boolean = playlistId == MusicProvider.PODCASTS_ID
@@ -220,9 +231,14 @@ class FakeProvider(
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = find(playlistId).let { Playlist(it.id, it.name, it.tracks.size, it.owned) }
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
-        FakeWorld.hold?.await()
-        return synchronized(FakeWorld) { find(playlistId).tracks.toList() }
+        FakeWorld.hold?.let { h ->
+            FakeWorld.heldReads.incrementAndGet()
+            try { h.await() } finally { FakeWorld.heldReads.decrementAndGet() }
+        }
+        return synchronized(FakeWorld) { find(playlistId).tracks.filter { it.id !in FakeWorld.hidden } }
     }
+
+    override suspend fun playlistVersion(ctx: Env, playlistId: String): String? { FakeWorld.holdStart?.await(); return null }
 
     private fun catalogue(): List<Track> {
         val gone = FakeWorld.missing[serviceId].orEmpty()
@@ -246,7 +262,13 @@ class FakeProvider(
         return Playlist(p.id, p.name, 0)
     }
 
-    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(FakeWorld) { find(playlistId).tracks += tracks } }
+    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        synchronized(FakeWorld) {
+            if (FakeWorld.addsLeft < tracks.size) throw com.xlollx.songport.model.AddsLimited(tracks.map { it.id }.toSet(), "$displayName: too many requests")
+            FakeWorld.addsLeft -= tracks.size
+            find(playlistId).tracks += tracks
+        }
+    }
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         val ids = tracks.map { it.id }.toSet()

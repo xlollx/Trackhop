@@ -56,7 +56,7 @@ class ExportedLogTest {
         Diagnostics.log(ctx, "engine", "Jazz: Mario's lists gave 3 of the 5 tracks it counts: reading it again")
         Diagnostics.log(ctx, "engine", "Jazz: not on the internet: plugin.mariorossi.it resolves to a private or local address")
         val file = Diagnostics.exportFile(ctx, null).readText()
-        assertTrue(file, "plugin [a web plugin] playlist ok 120 ms" in file && "gave 3 of the 5 tracks" in file && "resolves to a private" in file)
+        assertTrue(file, "plugin [a plugin] playlist ok 120 ms" in file && "gave 3 of the 5 tracks" in file && "resolves to a private" in file)
         assertFalse(file, file.contains("mario", ignoreCase = true))
         assertTrue("their own server is told which", "com.mariorossi.lists" in Diagnostics.report(ctx, own = true))
     }

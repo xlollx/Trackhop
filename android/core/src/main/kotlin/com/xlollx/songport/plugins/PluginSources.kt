@@ -92,6 +92,16 @@ class PluginSources(
 
     internal fun installed(id: String): InstalledPlugin? = store.get(id)
 
+    internal fun all(): List<InstalledPlugin> = store.all()
+
+    /** How its last call since the start ended; null when it was not called. */
+    internal fun answered(id: String): Boolean? = web.answered(id)
+
+    /** The Trackhop [p] needs, when it is a later one than this. */
+    internal fun needsNewer(p: InstalledPlugin): String? = p.parsed?.minAppVersion?.get(policy.platform)?.takeUnless { PluginVersions.satisfies(policy.appVersion, it) }?.toString()
+
+    internal fun keyMissing(p: InstalledPlugin): Boolean = store.keyMissing(p)
+
     /** [call] on the plugin [id], its failure said in the user's words. */
     internal suspend fun <T> asked(env: Env, id: String, call: suspend WebPlugins.WebPlugin.() -> T): T = try {
         web.client(id).call()

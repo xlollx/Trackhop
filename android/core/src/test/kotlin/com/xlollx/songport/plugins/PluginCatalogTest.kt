@@ -385,10 +385,10 @@ class PluginsSwitchTest {
     @After fun tearDown() { PluginsSwitch.force = null }
 
     @Test fun hiddenUntilItIsOnAndTheRegistryHasItsKey() {
-        assertFalse(PluginsSwitch.shown(on = false, keys = 1, community = true))
-        assertFalse("never an empty page", PluginsSwitch.shown(on = true, keys = 0, community = false))
-        assertTrue(PluginsSwitch.shown(on = true, keys = 1, community = false))
-        assertTrue("Trackhop Community needs no list", PluginsSwitch.shown(on = true, keys = 0, community = true))
+        assertFalse(PluginsSwitch.shown(on = false, { error("the list's key looked at while off") }) { error("the database's address looked at while off") })
+        assertFalse("never an empty page", PluginsSwitch.shown(on = true, { 0 }) { false })
+        assertTrue(PluginsSwitch.shown(on = true, { 1 }) { false })
+        assertTrue("Trackhop Community needs no list", PluginsSwitch.shown(on = true, { 0 }) { true })
         // This build has the registry's key, and still nothing of it is to be seen.
         assertEquals(1, PluginRegistry.keys().size)
         assertEquals("a key dropped as malformed would go unnoticed", PluginRegistry.KEYS.size, PluginRegistry.keys().size)
@@ -396,5 +396,16 @@ class PluginsSwitchTest {
         assertFalse(PluginsSwitch.shown)
         assertFalse(com.xlollx.songport.community.Community.offered)
         assertNull(com.xlollx.songport.providers.Providers.plugins())
+    }
+
+    /** 2.5.0 leaves with it off: not for want of a key or of the database's address, so that adding one turns nothing on. */
+    @Test fun thisVersionLeavesWithItOffWhateverElseIsReady() {
+        assertFalse("PluginsSwitch.ON is the release's own decision", PluginsSwitch.ON)
+        assertNull("no test left it forced", PluginsSwitch.force)
+        assertFalse(PluginsSwitch.shown(PluginsSwitch.ON, { 99 }) { true })
+        assertFalse(com.xlollx.songport.community.Community.offered)
+        val before = com.xlollx.songport.providers.Providers.pluginSources
+        com.xlollx.songport.providers.Providers.pluginSources = { error("asked while plugins are off") }
+        try { assertNull(com.xlollx.songport.providers.Providers.plugins()) } finally { com.xlollx.songport.providers.Providers.pluginSources = before }
     }
 }

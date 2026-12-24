@@ -120,7 +120,7 @@ class AddedPluginsTest {
         for (n in 9..40) assertUnnamed(listOf("[engine] " + "Jazz: error: plugin.mariorossi.it Mario's lists".take(n), "[engine] " + "Jazz: error: Mario's lists".take(n), "[engine] " + "Jazz: x $mario".take(n)), "mario")
         // The lines themselves are there: a report without them would prove nothing.
         assertEquals(all.size, reports(all).getValue("community").substringAfter("\nLog:\n").lines().size)
-        assertTrue(reports(all).getValue("community").contains("plugin [a web plugin] playlist ok 120 ms"))
+        assertTrue(reports(all).getValue("community").contains("plugin [a plugin] playlist ok 120 ms"))
         // The person's own server is told which plugin it was.
         val own = PrivateData.of(env, own = true).clean(all.joinToString("\n"))
         assertTrue(own, "plugin $mario playlist ok 120 ms" in own && "Mario's lists gave 3 of the 5 tracks" in own)
@@ -137,7 +137,7 @@ class AddedPluginsTest {
             // LinkResolver's other lines are about links nobody gave to a plugin.
             val part = if (f.name == "LinkResolver.kt") text.substringAfter("fun byPlugin").substringBefore("private suspend fun own") else text
             call.findAll(part).map { it.groupValues[2] }.filter { it != "it" }.toList().also { calls ->
-                assertEquals("a log line of ${f.name} this test cannot read", Regex("""\blog\((?!\))""").findAll(part).count(), calls.size + Regex("""\blog\("Plugins", it\)""").findAll(part).count())
+                assertEquals("a log line of ${f.name} this test cannot read", Regex("""(?<!fun )(?<!PluginReports\.)\blog\((?!\))""").findAll(part).count(), calls.size + Regex("""\blog\("Plugins", it\)""").findAll(part).count())
             }
         }.toSet()
         assertEquals(written.keys, found)
@@ -180,6 +180,9 @@ class AddedPluginsTest {
         reports(listOf("[Plugins] plugin org.example.songs playlist ok 9 ms", "[engine] Songs by year: HTTP 500")).forEach { (which, t) ->
             assertTrue("$which\n$t", "plugin org.example.songs playlist ok" in t && "Songs by year: HTTP 500" in t)
         }
+        // It is in the log of one called by the same word, too.
+        env.store.upsertJob(SyncJob(id = "s", name = "Songs", source = PlaylistRef("plugin.org.example.songs", "2024", "Songs of 2024"), target = PlaylistRef("mdst", "t", "t")))
+        reports(listOf("[Plugins] org.example.songs: changed by the plugin list")).forEach { (which, t) -> assertTrue("$which\n$t", "org.example.songs: changed" in t) }
         // One a backup says is of the list is not, until the list says so.
         store.restore(listOf(SavedPlugin(mario, manifest(mario, "Mario's lists").toJson(), "https://plugin.mariorossi.it/v1", listed = true, setOf("playlists"), enabled = true)), policy)
         assertUnnamed(said().map { "[engine] Jazz: $it" })
@@ -200,7 +203,7 @@ class AddedPluginsTest {
         assertUnnamed(listOf("[engine] Unknown service: plugin.$mario", "[engine] plugins24_call_off($mario)", "[tokens] plugin:$mario"))
         add("it.verdi.radio", "Radio", "https://verdi.example.net/v1")
         val t = reports(listOf("[engine] Radio: HTTP 500", "[radio] radio: 3 songs added")).getValue("diagnostics")
-        assertTrue(t, "[engine] [a web plugin]: HTTP 500" in t && "[radio] radio: 3 songs added" in t)
+        assertTrue(t, "[engine] [a plugin]: HTTP 500" in t && "[radio] radio: 3 songs added" in t)
     }
 
     @Test fun withoutPluginsNothingChanges() {

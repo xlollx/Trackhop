@@ -69,6 +69,9 @@ internal object ServerPlugins {
         appVersion = serverVersion(),
     )
 
+    /** The web plugins and those built in, for a report's head; none while they are switched off. */
+    fun reportLines(env: ServerEnv): List<String> = com.xlollx.songport.plugins.PluginLines.installed { ServerCommunity.of(env).open }
+
     fun store(env: ServerEnv): PluginStore = stores.getOrPut(env.dataDir.absolutePath) { PluginStore(File(env.dataDir, "plugins"), env.tokens) }
 
     fun clients(env: ServerEnv): WebPlugins = clients.getOrPut(env.dataDir.absolutePath) { WebPlugins(store(env), policy(Html.Edition.SERVER), log = { env.log("Plugins", it) }) }

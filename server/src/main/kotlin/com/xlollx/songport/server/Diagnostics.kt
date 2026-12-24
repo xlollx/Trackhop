@@ -65,6 +65,7 @@ object Diagnostics {
         if (connectors.isEmpty()) sb.appendLine("  (none)")
         connectors.forEach { p -> sb.appendLine("  ${p.id}: ${if (runCatching { p.isConnected(env) }.getOrDefault(false)) "connected" else "no"}") }
         sb.appendLine()
+        ServerPlugins.reportLines(env).takeIf { it.isNotEmpty() }?.let { l -> sb.appendLine("Plugins:"); l.forEach { sb.appendLine("  $it") }; sb.appendLine() }
         sb.appendLine("Syncs: ${d.jobs.size}")
         d.jobs.forEach { j ->
             sb.appendLine("  ${j.name}: ${j.source.provider} -> ${j.target.provider}, ${Timing.describe(j)}, mirror=${j.mirrorRemovals}, on=${j.enabled}")

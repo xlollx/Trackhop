@@ -17,7 +17,8 @@ class CommunityDatabaseTest {
     @Before fun setUp() { db = CommunityDatabase(); world = CommunityWorld(db.target) }
     @After fun tearDown() { if (::world.isInitialized) world.close(); if (::db.isInitialized) db.close() }
 
-    private fun send(b: ReportText.Built = world.built(), note: String? = null) = runBlocking { community.send(b, note) }
+    /** The database's own limits are looked at here: the five a day of this device are not in the way. */
+    private fun send(b: ReportText.Built = world.built(), note: String? = null) = world.freshDay().let { runBlocking { community.send(b, note) } }
 
     @Test fun sentReadAnsweredDeleted() = runBlocking<Unit> {
         val b = world.built(listOf("2026-12-22 09:00:00 [engine] Ñandú 日本語 'x' \\ 🎧 \u202E" + "Z" + "\u0351".repeat(9)))

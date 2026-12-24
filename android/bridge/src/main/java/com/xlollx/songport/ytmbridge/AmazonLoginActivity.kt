@@ -213,14 +213,14 @@ class AmazonLoginActivity : ComponentActivity() {
         }
         val host = hit.first
         val cookies = hit.second ?: return
-        AmazonSession.save(app, cookies, host, null)
+        val turn = AmazonSession.turn.next { AmazonSession.save(app, cookies, host, null) }
         AmazonClient.forgetConfig()
         BridgeNet.log("amazon", "connected on $host (${if (ready) "player started" else if (manual) "Done tapped" else "after waiting"}, " +
             "${cookies.split(';').size} cookies)")
         // The display name comes from the player configuration; a failure here is not a failed login.
         thread {
             val name = runCatching { AmazonClient(app).config(host, cookies).customerName }.getOrNull()
-            if (name != null) AmazonSession.save(app, cookies, host, name)
+            if (name != null) AmazonSession.turn.during(turn) { AmazonSession.saveAccount(app, name) }
         }
         leave()
     }

@@ -175,11 +175,13 @@ class IBroadcastContractTest : ContractTest() {
         ib.setPlaylistVisibility(env, "329378", true)
         ib.setPlaylistVisibility(env, "329378", false)
         assertEquals(listOf("makeplaylistpublic", "revokeplaylistpublic"), listOf(next().jsonBody()["mode"].str, next().jsonBody()["mode"].str))
-        json("""{"result":true,"message":"ok"}""")
-        ib.reorderTracks(env, "329378", emptyList(), listOf(Track(id = "2", title = "b"), Track(id = "1", title = "a")))
+        json(library); json("""{"result":true,"message":"ok"}""")
+        ib.reorderTracks(env, "329378", emptyList(), listOf(Track(id = "2", title = "b"), Track(id = "211504300", title = "a")))
+        next()
         val o = next().jsonBody()
         assertEquals("playlistorder", o["mode"].str)
-        assertEquals(listOf("2", "1"), o["tracks"].arr.map { it.toString() })
+        assertEquals("a song of the playlist that was not listed is kept, after the others", listOf("2", "211504300", "211504301"), o["tracks"].arr.map { it.toString() })
+        assertFalse("so no listing can take one off", ib.orderDropsUnlisted(emptyList()))
         assertTrue(ib.canReorder && ib.canSetVisibility)
     }
 

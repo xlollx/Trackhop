@@ -274,6 +274,40 @@ class InvisibleUpdateTest {
         }
     }
 
+    /** All of the above as it will be with plugins on (2.6.0), nothing added yet: whichever the version before, whichever the Bridge. */
+    @Test fun withPluginsOnNothingIsDifferent() = withPluginsOnAfter("2.4.6")
+    @Test fun withPluginsOnNothingIsDifferentFor245() = withPluginsOnAfter("2.4.5")
+
+    private fun withPluginsOnAfter(from: String) {
+        val force = PluginsSwitch::class.java.getDeclaredField("force").apply { isAccessible = true }
+        try {
+            force.set(null, true)
+            assertTrue(PluginsSwitch.shown)
+            for ((age, expected) in listOf(null to everyAccount.mapValues { "-" }, Age.OLD to firstAccountsOnly, Age.CURRENT to everyAccount, Age.NEWER to everyAccount)) {
+                val which = "$from, Bridge $age"
+                forgetProcess()
+                FakeBridge.calls.clear()
+                saved = released(from)
+                File(ctx.filesDir, "store.json").writeText(saved)
+                if (age != null) install(age)
+                val store = start()
+                if (!BridgePlugin.builtIn) assertEquals(which, expected, signIns())
+                assertNothingChanged(store)
+                assertAskedOnlyWhatTodayAsks()
+                assertTrue("$which: no source from a plugin", Providers.pluginSourcesOffered().isEmpty())
+                assertTrue("$which: no sync waits for a plugin", store.data.jobs.none { PluginNeeds.waits(env, it) })
+                assertTrue("$which: nothing installed", AppPlugins.store(ctx).all().isEmpty())
+                if (!BridgePlugin.builtIn && age?.slots == true) runBlocking {
+                    val job = store.data.jobs.first { it.id == "j-apple2" }
+                    assertEquals(which, listOf("Song"), Providers.byId(job.target.provider)!!.tracks(env, job.target.playlistId!!).map { it.title })
+                }
+            }
+        } finally {
+            force.set(null, null)
+            AppPlugins::class.java.declaredFields.filter { it.name in setOf("store", "web", "sources", "community") }.forEach { it.isAccessible = true; it.set(null, null) }
+        }
+    }
+
     @Test fun startingWritesAndAsksNothingForPlugins() {
         assertEquals("the registry's key is in this build, and nothing uses it", 1, PluginRegistry.keys().size)
         assertFalse(PluginsSwitch.shown)
@@ -383,11 +417,12 @@ class InvisibleUpdateTest {
         assertNothingChanged(store)
     }
 
-    /** Every connector 2.4.6 offers, in its order: no build loses one, and none is added by the plugins. */
+    /** Every connector 2.4.6 offers, in its order: no build loses one, and none is added by the plugins. New since: Yandex Music, not in the store builds. */
     @Test fun theBuildOffersTheSameServices() {
         start()
         val tunefind = if (BridgePlugin.builtIn) listOf("tunefind_web") else emptyList()
-        assertEquals(SERVICES.flatMap { if (it == "subsonic") tunefind + it else listOf(it) }, Providers.services().map(MusicProvider::serviceId))
+        val yandex = if (BridgePlugin.builtIn) listOf("yandex_music") else emptyList()
+        assertEquals(SERVICES.flatMap { if (it == "subsonic") tunefind + it else if (it == "radio") listOf(it) + yandex else listOf(it) }, Providers.services().map(MusicProvider::serviceId))
     }
 
     companion object {

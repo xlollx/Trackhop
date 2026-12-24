@@ -7,9 +7,10 @@ description: Keep playlists in sync between Spotify, YouTube, TIDAL, Navidrome, 
 # Playlist sync for Windows
 
 **Trackhop Desktop** keeps your playlists identical across music services from a Windows 10 or 11
-PC: Spotify, YouTube and TIDAL (with your own free developer key), your Navidrome, Jellyfin, Emby or Plex
+PC: Spotify, YouTube and TIDAL (with your own free developer key, which Spotify
+gives only to Premium accounts), your Navidrome, Jellyfin, Emby or Plex
 server, Last.fm and ListenBrainz, playlist files and,
-unofficially, YouTube Music, Spotify and Deezer signed in with your browser's cookies. It sits next to the clock and runs your syncs
+unofficially, YouTube Music and Deezer signed in with your browser's cookies. It sits next to the clock and runs your syncs
 on a schedule while the computer is on. Free and open source, no account, nothing to install besides
 it (no Java, no Docker, no administrator rights).
 
@@ -24,7 +25,7 @@ it (no Java, no Docker, no administrator rights).
 | [Scoop](https://scoop.sh) | `scoop bucket add xlollx https://github.com/xlollx/scoop-bucket` then `scoop install xlollx/trackhop` |
 | [Microsoft Store](https://apps.microsoft.com/detail/9PFX74Q2XN9P) | Install *Trackhop Desktop* from the Store, or `winget install 9PFX74Q2XN9P`. Official connections only; updates come from the Store. |
 | [Chocolatey](https://community.chocolatey.org/packages/trackhop) | `choco install trackhop` |
-| winget (community) | On its way ([status](desktop#install)). |
+| winget | `winget install xlollx.Trackhop` |
 
 Windows may say "Windows protected your PC" the first time: the installer is not signed with a paid
 certificate. Choose *More info*, then *Run anyway*.
@@ -32,7 +33,8 @@ certificate. Choose *More info*, then *Run anyway*.
 ## What you can do
 
 - **Sync playlists on a schedule**, hourly to weekly, additions only or removals mirrored too.
-- **Transfer many playlists at once**, liked songs and saved albums included.
+- **Copy many playlists at once**: open a service in *Playlists*, tick them, choose where to copy them and press *Copy*. Liked songs and
+  saved albums go with a sync of their own.
 - **Review** the tracks the target does not have, with suggested replacements.
 - **Back up** every playlist as dated files, and the whole set-up in one file.
 - **Radio syncs**: the songs an internet radio plays in the hours you choose, saved to a playlist.

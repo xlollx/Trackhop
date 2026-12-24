@@ -11,6 +11,9 @@ import android.os.Bundle
 object BuiltIn {
     const val available = false
 
+    /** Connectors in a Gradle module of their own ([ConnectorModule]): none is in this build. */
+    fun ownConnectors(): List<Providers.Factory> = emptyList()
+
     /** No built-in web connectors here, so no hidden page to close. */
     fun releaseIdle() {}
 

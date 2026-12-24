@@ -1,8 +1,12 @@
 package com.xlollx.songport.community
 
 import com.xlollx.songport.data.Redact
-import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.platform.Env
+import com.xlollx.songport.plugins.BuiltInPlugins
+import com.xlollx.songport.plugins.PluginManifests
+import com.xlollx.songport.plugins.PluginStore
+import com.xlollx.songport.providers.Providers
+import java.io.File
 import java.text.Normalizer
 import java.util.Locale
 
@@ -16,6 +20,7 @@ import java.util.Locale
  * letters is hidden only where the log writes names ([place]); anywhere else it is left, and [left] says where,
  * for the page to show it as a point to look at. A service's own name is not a name. [people]: the accounts' names, of
  * which only those of one or two characters are looked for here, as "[user]" ([com.xlollx.songport.data.Redact] has the rest).
+ * The web plugins no list has go too, id and name, as "[a plugin]": they say who wrote them, or whose server it is.
  *
  * A name can be part of an address or of an account's name ("Rossi" in `music.rossi.it`), and an account's name part of
  * a sync's. So the cleaning of the private data stands between two reads: [hide] with `first` takes the names that stand
@@ -32,11 +37,14 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), s
     private val literal = HashMap<Char, MutableList<Literal>>()
     private class Literal(val text: String, val with: String, val common: Boolean, /** In a longer run of letters it may be another word. */ val alone: Boolean)
 
+    /** The plugins anybody may know of: the head of the report names them too ([com.xlollx.songport.plugins.PluginLines]). */
+    private val published = BuiltInPlugins.all.keys.toMutableSet()
+
     init {
         val d = env.store.data
         val services = Providers.all().flatMap { listOf(it.id, it.displayName, it.label(env)) }.mapTo(HashSet()) { it.lowercase(Locale.ROOT) }
         val seen = HashSet<String>()
-        fun add(raw: String?, with: String) {
+        fun add(raw: String?, with: String, asWritten: Boolean = false) {
             val n = nfc(raw?.trim().orEmpty())
             if (n.isEmpty() || n.lowercase(Locale.ROOT) in services || !seen.add(n.lowercase(Locale.ROOT))) return
             val t = tokens(n)
@@ -51,7 +59,7 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), s
             val phrase = words.joinToString(" ") in PHRASES
             val common = ascii && letters < 3 || phrase || words.all { w -> w in ORDINARY || w.all(Char::isDigit) }
             // "Summer Hits" with its capitals is the name; "Top 50" and "Songs added" may be a sentence's start.
-            val exact = n.substring(t.first().from, t.last().to).takeIf { !phrase && t.count { w -> n[w.from].isUpperCase() } > 1 }
+            val exact = n.substring(t.first().from, t.last().to).takeIf { asWritten || !phrase && t.count { w -> n[w.from].isUpperCase() } > 1 }
             val name = Name(words, n.substring(0, t.first().from), n.substring(t.last().to), with, common, exact)
             byWord.getOrPut(words[0]) { ArrayList() } += name
             // Written in one piece, as a file's name may be.
@@ -63,6 +71,9 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), s
         d.reports.forEach { add(it.jobName, "[sync]") }
         d.groups.forEach { add(it.name, "[a playlist]") }
         d.collections.forEach { c -> add(c.list.name, "[a collection]") }
+        val (listed, own) = runCatching { PluginStore(File(env.dataDir, "plugins"), env.tokens).all() }.getOrDefault(emptyList()).partition(PluginStore::published)
+        published += listed.map { it.id }
+        own.forEach { add(it.id, "[a plugin]", asWritten = true); add(it.parsed?.name, "[a plugin]") }
         people.filter { it.trim().length in 1..2 }.forEach { add(it, "[user]") }
         byWord.values.forEach { l -> l.sortByDescending { it.words.size } }
         literal.values.forEach { l -> l.sortByDescending { it.text.length } }
@@ -70,6 +81,8 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), s
 
     /** [message]: what a line of the log says, after its time and tag; or an error's text. [first]: before the private data is cleaned. */
     fun hide(message: String, first: Boolean = false): String {
+        // The id of one that was removed since is known by its place alone.
+        PLUGIN_ID.find(message)?.groups?.get(1)?.takeIf { PluginManifests.validId(it.value) && it.value !in published }?.let { return hide(message.replaceRange(it.range, "[a plugin]"), first) }
         val out = StringBuilder(message.length)
         var at = 0
         val sure = matches(message).filter { it.sure }
@@ -165,7 +178,7 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), s
     /** Whether the log writes a name from [from] to [to]: "<name>: …" and "<name> (…" at the start or after "; ", "preview of <name>", a whole quoted text, "playlist <name> copied", "<name> -> <name>". */
     private fun place(s: String, from: Int, to: Int): Boolean {
         val before = s.substring(maxOf(0, from - 12), from)
-        val starts = from == 0 || before.endsWith("; ") || s.substring(0, from).let { it == "preview of " }
+        val starts = from == 0 || before.endsWith("; ") || before.endsWith("web plugin: ") || s.substring(0, from).let { it == "preview of " }
         if (starts && (s.startsWith(":", to) || s.startsWith(" (", to) || s.startsWith(" -> ", to))) return true
         if (from > 0 && to < s.length && s[from - 1] in OPEN && s[to] in CLOSE) return true
         if (before.endsWith("playlist ") && s.startsWith(" copied", to)) return true
@@ -193,7 +206,9 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), s
         private val PUT = Regex("""\[[a-z][a-z0-9 ]{0,40}]""")
 
         /** Of those, the ones that are ours: not a word in brackets that somebody wrote. */
-        private val PLACED = Regex("""\[(?:sync(?: \d+)?|a playlist(?: id)?|a collection|a station|track|artist|album|data|disk|email|file|folder|hidden|host|id|name|path|phone|server|user)]""")
+        private val PLACED = Regex("""\[(?:sync(?: \d+)?|a playlist(?: id)?|a plugin|a collection|a station|track|artist|album|data|disk|email|file|folder|hidden|host|id|name|path|phone|server|user)]""")
+        /** Where the log writes a web plugin's id ([com.xlollx.songport.plugins.WebPlugins], and the plugin list's changes). */
+        private val PLUGIN_ID = Regex("""^(?:plugin |(?=\S+: changed by the plugin list))([a-z0-9.-]+)""")
         private val MAIL = Regex("""[\p{L}\p{N}._+'-]{1,64}(?:@|%40)[\p{L}\p{N}.-]+""")
         /** Before the word an account is called by. */
         private val CALLED = Regex("""(?i)\b(?:user|username|account|as|by) ["'“]?$""")

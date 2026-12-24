@@ -20,6 +20,7 @@ import com.xlollx.songport.providers.YouTubeProvider
 import androidx.compose.material3.OutlinedTextField
 import com.xlollx.songport.data.Store
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
@@ -81,6 +82,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -282,7 +284,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
             val connected = p.requiresAuth && runCatching { p.isConnected(ctx) }.getOrDefault(false)
             AccountEntry(
                 p.id, p.displayName, com.xlollx.songport.providers.Providers.customName(p.id),
-                if (connected) runCatching { p.accountName(ctx) }.getOrNull() else null, p.pluginBased, connected,
+                if (connected) runCatching { p.accountName(ctx) }.getOrNull() else null, p.pluginBased || p.unofficial, connected,
             )
         }
     }
@@ -565,6 +567,13 @@ private fun ProviderCard(
     val configured = remember(p.id) { p.isConfigured(ctx) }
     val connected = remember(p.id) { p.isConnected(ctx) }
     val account = remember(p.id) { p.accountName(ctx) }
+    // The phone's secure storage did not open: what was signed in to meanwhile is kept without encryption, and the card says so.
+    // A web service answers from its own app, which may have to start first: asked off the main thread, null meanwhile.
+    val known = remember(p.id) { if (!connected) false else if (p.pluginBased) null else com.xlollx.songport.data.TokenStore.unavailable(ctx) != null }
+    val told by androidx.compose.runtime.produceState<Boolean?>(null, p.id) {
+        if (known == null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.xlollx.songport.providers.BridgePlugin.keptPlain(ctx, p) }
+    }
+    val plain = known ?: told
     // A web session gone for good (SoundCloud): connected on paper, but only a new sign-in brings it back.
     val expired = remember(p.id) { connected && p is SoundCloudBridgeProvider && p.sessionExpired(ctx.env) }
     // A card of the page, as a section of Tools or Settings: the pill says the state, a session gone wears the error's line.
@@ -588,10 +597,11 @@ private fun ProviderCard(
             else if (!configured) StatusPill(stringResource(R.string.not_configured), Tone.Neutral)
         }
         val encrypted: @Composable (Modifier) -> Unit = { m ->
-            Row(m, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+            // Its room is there from the start; the words come with the answer.
+            Row(m.alpha(if (plain == null) 0f else 1f), verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (plain == true) Icons.Filled.LockOpen else Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.account_encrypted), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(if (plain == true) R.string.account_plain else R.string.account_encrypted), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Column(Modifier.padding(16.dp)) {
@@ -694,7 +704,7 @@ private fun ProviderCard(
             // Detto una volta, dove si sceglie di usarlo: meglio qui che come sorpresa a sync finita.
             if (p.experimental || p.alpha || p.beta) {
                 Spacer(Modifier.height(8.dp))
-                PageNote(stringResource(if (p.experimental) R.string.experimental_note else if (p.alpha) R.string.alpha_note else R.string.beta_note))
+                PageNote(stringResource(if (p.experimental) p.experimentalNoteRes else if (p.alpha) R.string.alpha_note else R.string.beta_note))
             }
             if (p is com.xlollx.songport.providers.CloneHeroProvider) CloneHeroFolderSection()
             else if (p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES) GamesFolderSection()
@@ -1154,7 +1164,7 @@ private fun PasteListDialog(onDismiss: () -> Unit, onImport: (String, String) ->
 internal fun lastRunTrouble(data: com.xlollx.songport.data.StoreData, p: MusicProvider): Boolean {
     val jobs = data.syncs.filter { it.source.provider == p.id || it.target.provider == p.id }.map { it.id }.toSet()
     if (jobs.isEmpty()) return false
-    val last = data.reports.filter { it.jobId in jobs }.maxByOrNull { it.startedEpoch } ?: return false
+    val last = data.reports.filter { it.jobId in jobs && !it.stopped }.maxByOrNull { it.startedEpoch } ?: return false
     if (System.currentTimeMillis() - last.startedEpoch > 3 * 24 * 3600_000L) return false
     val err = last.error ?: return false
     return err.contains(p.displayName, ignoreCase = true)

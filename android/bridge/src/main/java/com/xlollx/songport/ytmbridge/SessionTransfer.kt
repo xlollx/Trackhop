@@ -150,7 +150,7 @@ object SessionTransfer {
     }
 
     /** The file a session lives in, without its ".xml" (the encrypted one; "_plain" follows it where the Keystore failed). */
-    private fun fileOf(service: String, slot: String): String = when (service) {
+    internal fun fileOf(service: String, slot: String): String = when (service) {
         "ytm" -> if (slot.isEmpty()) "ytm_session" else "ytm_session_s$slot"
         "amazon" -> "amazon_session"
         else -> if (slot.isEmpty()) "${service}_session" else "${service}_s${slot}_session"

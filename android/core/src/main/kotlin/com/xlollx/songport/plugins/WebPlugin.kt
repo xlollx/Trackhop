@@ -72,9 +72,13 @@ class WebPlugins(
         val gate = Semaphore(MAX_CALLS)
         @Volatile var failures = 0
         @Volatile var pausedUntil = 0L
+        @Volatile var answered: Boolean? = null
     }
 
     private val health = ConcurrentHashMap<String, Health>()
+
+    /** Whether the last call to [id] had an answer, a refusal too; null when none was made since the start. */
+    fun answered(id: String): Boolean? = health[id]?.answered
 
     /** The client of one installed plugin (cheap: make one whenever needed). */
     fun client(id: String): WebPlugin = WebPlugin(id)
@@ -219,6 +223,7 @@ class WebPlugins(
                     }
                     val o = runCatching { StrictJson.parse(answer.text) }.getOrNull() as? JsonObject ?: bad("not a JSON object")
                     h.failures = 0
+                    h.answered = true
                     log("plugin $id $name ok ${clock() - started} ms")
                     o
                 } catch (e: PluginNet.Failure) {
@@ -227,7 +232,7 @@ class WebPlugins(
                 } catch (e: PluginCallException) {
                     // A refusal of the request (4xx: a bad key, an unknown playlist) is the plugin working; the rest counts.
                     if (e.kind != PluginCallException.Kind.REFUSED || e.status >= 500) failed(h, name, e.kind.name, started)
-                    else log("plugin $id $name HTTP ${e.status} ${clock() - started} ms")
+                    else { h.answered = true; log("plugin $id $name HTTP ${e.status} ${clock() - started} ms") }
                     throw e
                 }
             }
@@ -235,6 +240,7 @@ class WebPlugins(
 
         private fun failed(h: Health, name: String, what: String, started: Long) {
             h.failures++
+            h.answered = false
             if (h.failures >= MAX_FAILURES) {
                 h.pausedUntil = clock() + PAUSE_MS
                 h.failures = 0

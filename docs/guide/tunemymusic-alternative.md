@@ -1,12 +1,12 @@
 ---
-title: A free, open-source TuneMyMusic alternative
-description: "Free and open source, with no track limit: Trackhop moves playlists between Spotify, Apple Music and YouTube Music, and keeps them in sync automatically."
+title: "TuneMyMusic alternative: free, with no song limit"
+description: "TuneMyMusic is free up to 500 songs. Trackhop has no song limit and keeps playlists in sync on a schedule, free and open source. Side by side."
 i18n: tunemymusic
 ---
 
 # A free, open-source TuneMyMusic alternative
 
-[TuneMyMusic](https://www.tunemymusic.com) is a popular web service for moving playlists from one
+[TuneMyMusic](https://www.tunemymusic.com) is a web service for moving playlists from one
 music service to another. Trackhop does the same transfer, and goes on afterwards: it **keeps the
 playlists in sync** on a schedule, for free, with no account and no track limit. It runs on your
 own phone or computer, so your music accounts stay with you.
@@ -18,18 +18,17 @@ own phone or computer, so your music accounts stay with you.
 | Price | Free, everything included | Free to try, with a limit on free tracks; unlimited transfers in Premium |
 | Keeping playlists in sync | Every sync, on a schedule (hourly to weekly), additions and, if you want, removals | Auto-sync in Premium |
 | Account | None | Your music services, through its website |
-| Where it runs | On your Android phone, your computer ([Windows, macOS, Linux](desktop)) or your own server ([Docker](docker)) | On TuneMyMusic's servers, in the browser |
-| Who holds your music logins | Only your device, encrypted | The service |
+| Where it runs | On your Android phone, your computer ([Windows, macOS, Linux](desktop)) or your own server ([Docker](docker)) | In the browser |
+| Who holds your music logins | Only your device, encrypted | You give the service access to each music account |
 | Your own music server | Navidrome and other Subsonic servers, Jellyfin, Plex | Not among the services it lists |
-| Source code | Open (AGPL-3.0) | Closed |
+| Source code | Open (AGPL-3.0) | Not mentioned on its pages |
 
-TuneMyMusic's column follows its own website as of October 2026; check it there for the current
-details.
+{% include rival-facts.html of="tunemymusic" %}
 
 ## When TuneMyMusic is the better choice
 
 - A **quick transfer from a browser**, with nothing to install.
-- A service Trackhop does not connect to, such as Yandex Music, KKBOX or Pandora.
+- A service Trackhop does not connect to, such as KKBOX or Pandora.
 
 ## When Trackhop fits better
 
@@ -46,8 +45,10 @@ details.
 2. Connect the two services in **Accounts**.
 3. **Syncs → New sync**: pick the source playlist and the target, then choose how often it
    should run. For many playlists at once: **Tools → Transfer many playlists**.
+   That is in the Android app; on Desktop and Docker, open the service in **Playlists**, tick the
+   playlists, choose where to copy them and press **Copy**.
 4. Check the **review** for the few tracks the target does not have: Trackhop suggests
-   replacements and never adds anything at random.
+   replacements. It also lists the doubtful matches it added, for you to check.
 
 Step-by-step guides: [Spotify to YouTube Music](spotify-to-youtube-music) ·
 [Apple Music to Spotify](apple-music-to-spotify) · [Spotify to TIDAL](spotify-to-tidal) ·
@@ -61,6 +62,7 @@ limit. No build shows ads.
 **Does it work on iPhone?** There is no iPhone app. On a computer, [Trackhop Desktop](desktop) does
 what the phone app does, except Apple Music and Amazon Music; on a home server, [Docker](docker) runs your syncs around the clock
 and its page can sit on an iPhone's home screen.
+On Desktop and Docker, Spotify needs a key of your own, which it gives only to Premium accounts.
 
 **Does it move liked songs and albums too?** Liked songs, saved albums and followed artists can be
 the source of a sync, as well as playlists.

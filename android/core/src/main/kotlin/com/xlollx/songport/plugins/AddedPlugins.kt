@@ -36,10 +36,10 @@ class AddedPlugins(private val listed: List<Named> = emptyList(), added: List<Na
         (ids + addresses.mapNotNull { it.toHttpUrlOrNull()?.host }.filter { !ServiceHosts.known(it) }.flatMap { h -> listOf(h) + h.substringAfter('.').takeIf { '.' in it } }.filterNotNull().distinct())
             .map { it to it.indexOf('.') + 3 }
 
-    /** [text] with "[a web plugin]" where one is named. */
+    /** [text] with "[a plugin]" where one is named. */
     fun hide(text: String): String {
         var t = SOURCE.replace(text) { m -> if (public(m.groupValues[1])) m.value else HIDDEN }
-        t = CALL.replace(t) { m -> if (public(m.groupValues[2])) m.value else m.groupValues[1] + HIDDEN }
+        t = CALL.replace(t) { m -> m.groupValues[2].let { if (public(it) || !PluginManifests.validId(it) || it.startsWith("com.xlollx.")) m.value else m.groupValues[1] + HIDDEN } }
         whole?.let { t = it.replace(t, HIDDEN) }
         exact?.let { t = it.replace(t, HIDDEN) }
         return if (starts.isEmpty()) t else t.split('\n').joinToString("\n", transform = ::uncut)
@@ -56,7 +56,7 @@ class AddedPlugins(private val listed: List<Named> = emptyList(), added: List<Na
     }
 
     companion object {
-        const val HIDDEN = "[a web plugin]"
+        const val HIDDEN = "[a plugin]"
 
         /** The ones of this device or server; none while plugins are switched off. A sync names one that never came here, too. */
         fun of(env: Env): AddedPlugins {
@@ -68,8 +68,8 @@ class AddedPlugins(private val listed: List<Named> = emptyList(), added: List<Na
         private const val ID = """[a-z][a-z0-9]*(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+"""
         /** A source's id and a key's: `plugin.<id>`, `plugin:<id>`. */
         private val SOURCE = Regex("""\bplugin[.:]($ID)""")
-        /** [WebPlugins]' own lines. */
-        private val CALL = Regex("""\b(plugin )($ID)(?= \w+ (?:ok|HTTP|failed)\b)""")
+        /** An id a line calls a plugin's ("plugin org.example.x playlists ok"): one that no list is known to have goes, this version of Trackhop's or an app's stays. */
+        private val CALL = Regex("""\b(plugin )($ID)""")
 
         private fun nfc(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC)
 

@@ -1,6 +1,6 @@
 ---
-title: Primi passi con Trackhop
-description: Installa Trackhop, collega i tuoi servizi musicali e crea la prima sincronizzazione delle playlist, passo per passo.
+title: "Come installare Trackhop e avviare la prima sync"
+description: "Dove scaricare l'app gratuita per Android o computer, come collegare Spotify, YouTube Music o Apple Music e creare la prima sincronizzazione delle playlist."
 lang: it
 i18n: start
 ---
@@ -11,9 +11,10 @@ i18n: start
 
 | Dove | Note |
 |---|---|
-| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Compilata da F-Droid dal codice sorgente, firmata con la stessa chiave dell'APK di GitHub (build riproducibile): le due si aggiornano a vicenda. Le nuove versioni arrivano qualche giorno dopo GitHub. |
+| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Compilata da F-Droid dal codice sorgente, firmata con la stessa chiave dell'APK di GitHub (build riproducibile): le due si aggiornano a vicenda. Può restare indietro di più versioni rispetto a GitHub. |
 | [Obtainium](https://github.com/ImranR98/Obtainium) | Aggiungi `https://github.com/xlollx/Trackhop`: ogni versione arriva sul telefono da sola. |
 | [GitHub](https://github.com/xlollx/Trackhop/releases/latest) | L'APK firmato di ogni versione. |
+| [Google Play](https://play.google.com/store/apps/details?id=com.xlollx.songport) | La versione dello store: solo API ufficiali. Il plugin gratuito Trackhop Bridge aggiunge le vie rapide ([come, in tre passi](google-play-version)). |
 | [Huawei AppGallery](https://appgallery.huawei.com/app/C119677919) | La versione dello store: solo API ufficiali. Il plugin gratuito [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) aggiunge le vie rapide. |
 
 Android 8.0 o successivo. Sul computer: [Trackhop Desktop](desktop) (Windows, macOS, Linux).

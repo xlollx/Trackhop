@@ -23,19 +23,55 @@ How it works, in short:
 - [Services](https://trackhop.org/services): what Trackhop reads and writes on each music service
 - [Comparison](https://trackhop.org/guide/compare): Trackhop, Soundiiz, TuneMyMusic, FreeYourMusic and SongShift side by side
 - [Free playlist sync](https://trackhop.org/guide/free-playlist-sync): what is free and why
+- [iPhone and iPad](https://trackhop.org/guide/iphone): there is no iPhone app; what works there instead
+
+## Compared with one other tool
+
+- [Alternative to Soundiiz](https://trackhop.org/guide/soundiiz-alternative)
+- [Alternative to TuneMyMusic](https://trackhop.org/guide/tunemymusic-alternative)
+- [Alternative to FreeYourMusic](https://trackhop.org/guide/freeyourmusic-alternative)
+- [SongShift, on Android](https://trackhop.org/guide/songshift-android)
+- [Spotify's own import](https://trackhop.org/guide/spotify-import-alternative)
 
 ## Transfer guides
 
 - [Spotify to YouTube Music](https://trackhop.org/guide/spotify-to-youtube-music)
-- [YouTube Music to Spotify](https://trackhop.org/guide/youtube-music-to-spotify)
+- [YouTube Music to Spotify](https://trackhop.org/guide/youtube-music-to-spotify): what each version needs, and what stays behind
 - [Spotify to Apple Music](https://trackhop.org/guide/spotify-to-apple-music)
 - [Apple Music to Spotify](https://trackhop.org/guide/apple-music-to-spotify)
-- [Spotify to TIDAL](https://trackhop.org/guide/spotify-to-tidal)
+- [Spotify to TIDAL](https://trackhop.org/guide/spotify-to-tidal): playlists, liked songs, saved albums and followed artists, in every version
 - [Spotify to Deezer](https://trackhop.org/guide/spotify-to-deezer)
 - [Deezer to Spotify](https://trackhop.org/guide/deezer-to-spotify)
-- [Spotify to Amazon Music](https://trackhop.org/guide/spotify-to-amazon-music)
+- [Spotify to Amazon Music](https://trackhop.org/guide/spotify-to-amazon-music): liked songs, albums and artists too; Android only, built into the GitHub and F-Droid versions
+- [Amazon Music to Spotify](https://trackhop.org/guide/amazon-music-to-spotify)
+- [TIDAL to Spotify](https://trackhop.org/guide/tidal-to-spotify)
+- [Apple Music and YouTube Music](https://trackhop.org/guide/apple-music-to-youtube-music), both ways
 - [Spotify and Qobuz](https://trackhop.org/guide/spotify-qobuz)
-- [Spotify to Navidrome, Jellyfin or Plex](https://trackhop.org/guide/spotify-to-navidrome-jellyfin)
+- [Spotify to Navidrome, Jellyfin or Plex](https://trackhop.org/guide/spotify-to-navidrome-jellyfin): playlists made from the files already on the server; Trackhop downloads no music
+
+## Look after playlists
+
+- [Keep playlists in sync](https://trackhop.org/guide/sync-playlists) and [in both directions](https://trackhop.org/guide/two-way-sync)
+- [Back up all playlists](https://trackhop.org/guide/backup-spotify-playlists) and [export one to CSV or M3U](https://trackhop.org/guide/export-playlist-csv)
+- [Remove duplicate songs](https://trackhop.org/guide/remove-duplicates-spotify)
+- [Greyed-out or missing songs](https://trackhop.org/guide/fix-greyed-out-songs): why they go grey, and how to swap them
+- [Save Discover Weekly and daylist](https://trackhop.org/guide/save-discover-weekly) before they change
+
+## Tools on the site
+
+They work on playlist files, in the browser: nothing is installed and the files are not uploaded.
+
+- [Convert a playlist file](https://trackhop.org/convert): CSV, M3U, PLS, XSPF, JSPF, iTunes library
+- [Compare two playlists](https://trackhop.org/compare), [remove duplicates](https://trackhop.org/duplicates), [merge](https://trackhop.org/merge), [reorder](https://trackhop.org/reorder)
+- [Text to playlist](https://trackhop.org/text-to-playlist): a typed list of songs becomes a playlist file
+
+## Guides in other languages
+
+- German: [Spotify zu TIDAL](https://trackhop.org/guide/spotify-zu-tidal), [Spotify zu Navidrome, Jellyfin, Plex](https://trackhop.org/guide/spotify-playlists-navidrome-jellyfin-plex), [Spotify zu Amazon Music](https://trackhop.org/guide/spotify-zu-amazon-music), [YouTube Music zu Spotify](https://trackhop.org/guide/youtube-music-zu-spotify), [Ausgegraute Songs](https://trackhop.org/guide/spotify-songs-ausgegraut)
+- Spanish: [De Spotify a TIDAL](https://trackhop.org/guide/pasar-spotify-a-tidal), [De Spotify a Navidrome, Jellyfin, Plex](https://trackhop.org/guide/playlists-de-spotify-en-navidrome-jellyfin-plex), [De Spotify a Amazon Music](https://trackhop.org/guide/pasar-spotify-a-amazon-music), [De YouTube Music a Spotify](https://trackhop.org/guide/pasar-youtube-music-a-spotify), [Canciones en gris](https://trackhop.org/guide/canciones-en-gris-spotify)
+- French: [Spotify vers TIDAL](https://trackhop.org/guide/transferer-spotify-tidal), [Spotify vers Navidrome, Jellyfin, Plex](https://trackhop.org/guide/playlists-spotify-sur-navidrome-jellyfin-plex), [Spotify vers Amazon Music](https://trackhop.org/guide/transferer-spotify-amazon-music), [YouTube Music vers Spotify](https://trackhop.org/guide/transferer-youtube-music-spotify), [Titres grisés](https://trackhop.org/guide/titres-grises-spotify)
+- Portuguese: [Do Spotify para o TIDAL](https://trackhop.org/guide/transferir-spotify-tidal), [Do Spotify para Navidrome, Jellyfin, Plex](https://trackhop.org/guide/playlists-do-spotify-no-navidrome-jellyfin-plex), [Do Spotify para o Amazon Music](https://trackhop.org/guide/transferir-spotify-amazon-music), [Do YouTube Music para o Spotify](https://trackhop.org/guide/transferir-youtube-music-spotify), [Músicas indisponíveis](https://trackhop.org/guide/musicas-indisponiveis-spotify)
+- Italian: [Da Spotify a TIDAL](https://trackhop.org/guide/trasferire-playlist-spotify-tidal), [Da Spotify a Navidrome, Jellyfin, Plex](https://trackhop.org/guide/playlist-spotify-navidrome-jellyfin-plex), [Da Spotify ad Amazon Music](https://trackhop.org/guide/trasferire-playlist-spotify-amazon-music), [Da YouTube Music a Spotify](https://trackhop.org/guide/trasferire-playlist-youtube-music-spotify), [Brani in grigio](https://trackhop.org/guide/brani-non-riproducibili)
 
 ## Run it
 

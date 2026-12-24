@@ -75,7 +75,7 @@ class PluginBackupTest {
         val with = Json.parseToJsonElement(d.plain()).jsonObject
         d.store.all().forEach { d.store.remove(it.id) }
         val without = Json.parseToJsonElement(d.plain()).jsonObject
-        assertEquals("only one field more", without - "writtenAt", with - "plugins" - "writtenAt")
+        assertEquals("only two fields more", without - "writtenAt", with - "plugins" - "pluginsUsed" - "writtenAt")
         assertEquals("1", with["version"].toString())
         // Its vault gets no entry it would take for a service's sign-in.
         val opened = EncryptedBackup.unwrap(old().sealed(), password.toCharArray())
