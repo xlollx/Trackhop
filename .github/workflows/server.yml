@@ -57,22 +57,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') }}
 
 jobs:
-  server:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: '8.14.3'
-      - name: What main's cache lacks for this branch
-        run: gradle -p server -I ../.github/gradle/missing.gradle --offline --continue libraries --no-daemon
-
-  test:
+  release-store:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -91,7 +76,8 @@ jobs:
       - name: What main's cache lacks for this branch
         run: gradle -p android -I ../.github/gradle/missing.gradle --offline --continue libraries --no-daemon
 
-  ui:
+
+  release-direct:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

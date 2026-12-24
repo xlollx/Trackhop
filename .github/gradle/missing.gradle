@@ -4,9 +4,9 @@ def why
 why = { Throwable t -> while (t != null) { def m = t.message =~ /No cached version (?:of|listing for) (\S+)/; if (m.find()) { lacks << m.group(1) }; if (t.hasProperty('causes')) t.causes.each { if (it != t) why(it) }; t = t.cause } }
 allprojects { p ->
   p.tasks.register('libraries') { doLast {
-    p.configurations.findAll { it.canBeResolved && (it.name.endsWith('Classpath') || it.name.startsWith('_internal') || it.name.contains('AnnotationProcessor')) }.each { c ->
+    p.configurations.findAll { it.canBeResolved && !it.name.toLowerCase().contains('test') && !it.name.toLowerCase().contains('debug') && (it.name.endsWith('Classpath') || it.name.startsWith('_internal') || it.name.contains('AnnotationProcessor')) }.each { c ->
       try {
-        c.incoming.resolutionResult.allDependencies.each { d -> if (d instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult) why(d.failure) }
+        c.incoming.resolutionResult.allDependencies.each { d -> if (d instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult) { int n = lacks.size(); why(d.failure); if (lacks.size() > n) println "FOR ${p.path}:${c.name}" } }
         c.incoming.artifactView { lenient = true }.artifacts.failures.each { why(it) }
       } catch (Throwable t) { why(t) }
     }
