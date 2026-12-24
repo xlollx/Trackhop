@@ -14,6 +14,7 @@ Trackhop คัดลอกเพลย์ลิสต์ Spotify (หรือ�
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) บนโทรศัพท์ Android (8.0 หรือใหม่กว่า) จาก F-Droid, Obtainium หรือ GitHub ไม่มีโทรศัพท์ใช่ไหม [Trackhop Desktop](desktop) ก็ใช้งานบน Windows, macOS และ Linux ได้เช่นกัน
 - บัญชี Spotify และ YouTube Music ของคุณ
+  ในแอป Android ใช้บัญชี Spotify แบบฟรีได้: เวอร์ชันจาก GitHub หรือ F-Droid ใช้ได้ทันที ส่วนเวอร์ชันจาก Google Play หรือ AppGallery ต้องเพิ่ม [Trackhop Bridge](google-play-version) ซึ่งฟรี กรณีอื่นต้องใช้คีย์ Spotify ของคุณเอง ซึ่ง Spotify ให้เฉพาะบัญชี Premium
 
 ## ทีละขั้นตอน
 

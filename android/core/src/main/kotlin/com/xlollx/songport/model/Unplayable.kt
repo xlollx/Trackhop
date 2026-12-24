@@ -6,10 +6,11 @@ import kotlinx.serialization.Serializable
  * An entry a service lists but can no longer play: the track as listed (with what removing it needs:
  * uri, item id), its position in the playlist, why the service refuses it (see
  * [com.xlollx.songport.sync.Unplayable]; "" when it did not say), and the playable version the
- * service itself puts in its place when it has one (Spotify's relinking).
+ * service itself puts in its place when it has one (Spotify's relinking). [named]: [track] still says
+ * which song it was; false when its words are the service's own ("Deleted video") or its substitute's.
  */
 @Serializable
-data class UnplayableEntry(val track: Track, val index: Int, val reason: String = "", val relinked: Track? = null) {
+data class UnplayableEntry(val track: Track, val index: Int, val reason: String = "", val relinked: Track? = null, val named: Boolean = true) {
     /** Stable within one scan: an entry is its position and its id. */
     val key: String get() = "$index:${track.id}"
 }

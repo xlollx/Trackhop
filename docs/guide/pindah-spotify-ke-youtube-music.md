@@ -19,6 +19,9 @@ situs web yang dapat melihat playlist Anda.
   dari F-Droid, Obtainium, atau GitHub. Tidak punya ponsel? [Trackhop Desktop](desktop) juga bisa digunakan di Windows, macOS,
   dan Linux.
 - Akun Spotify dan YouTube Music Anda.
+  Akun Spotify gratis sudah cukup di aplikasi Android: versi GitHub atau F-Droid langsung bisa, versi
+  Google Play atau AppGallery dengan tambahan [Trackhop Bridge](google-play-version) yang gratis. Selain
+  itu, Anda memerlukan kunci Spotify sendiri, yang hanya diberikan Spotify kepada akun Premium.
 
 ## Langkah demi langkah
 

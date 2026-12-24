@@ -5175,4 +5175,16 @@
     <string name="web_origin_proxy">Wenn du Trackhop unter %1$s öffnest, gibt der Reverse-Proxy davor eine andere Adresse weiter. Setze eine dieser Zeilen und starte neu:</string>
     <string name="web_origin_other">Wenn das nicht die Adresse ist, unter der du Trackhop öffnest, hat dich eine andere Website hierher geschickt: Schließe diese Seite und ändere nichts.</string>
     <string name="nway_confirm_nothing">Hier gibt es gerade nichts zu bestätigen. Hat diese Playlist Titel zum Prüfen, beantworte zuerst diese; danach verschwindet der Hinweis bei der nächsten Synchronisierung von selbst.</string>
+    <string name="again_title">Hier noch zu tun</string>
+    <string name="again_backups">Wo die Datei herkommt, liefen automatische Backups (%1$s). Eine Datei schaltet sie nie ein: Wähle, wann sie hier laufen.</string>
+    <string name="again_backups_choose">Zeitplan wählen</string>
+    <string name="again_backup_folder">Dort wurden die Backups auch in einen Ordner kopiert. Dieser Ordner gilt auf diesem Telefon nicht: Wähle hier einen.</string>
+    <string name="again_folders">Weitere Ordner, die du neu wählen musst, jeden auf seiner Seite: %1$s.</string>
+    <string name="again_shared">Mit anderen geteilte Playlists, die auf dem anderen Gerät geblieben sind: %1$d. Tritt ihnen hier mit einer Einladung wieder bei.</string>
+    <string name="backup_shared_stay">Mit anderen geteilte Playlists, die nicht in der Datei sind: %1$d. Ihre Schlüssel bleiben auf diesem Telefon. Tritt ihnen auf einem anderen Gerät mit einer Einladung wieder bei.</string>
+    <string name="backup_confirm_settings">Die Einstellungen werden die der Datei. Listen werden mit deinen zusammengeführt: Sperrliste, Künstler und Locations, denen du folgst, Dienste, Labels.</string>
+    <string name="backup_file_not_whole">Diese Datei ist nicht vollständig: Sie wurde abgeschnitten oder nach dem Speichern verändert. Hole sie noch einmal von dort, wo sie gespeichert wurde.</string>
+    <string name="backup_file_newer">Diese Datei stammt von einem neueren Trackhop. Aktualisiere zuerst dieses und stelle sie dann wieder her.</string>
+    <string name="backup_file_too_large">Diese Datei ist zu groß für den Speicher dieses Telefons. Am meisten Platz brauchen die Datei-Playlists: Lösche dort, wo sie gespeichert wurde, die Kopien, die du nicht brauchst, und speichere sie neu.</string>
+    <string name="restore_missing_unknown">ein unbekannter Dienst</string>
 </resources>

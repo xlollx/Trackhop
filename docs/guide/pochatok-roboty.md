@@ -13,7 +13,7 @@ i18n: start
 
 | Де | Примітки |
 |---|---|
-| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Зібрано F-Droid із вихідного коду й підписано тим самим ключем, що й APK із GitHub (відтворювана збірка), тож ці дві версії можуть оновлювати одна одну. Нові версії з’являються на кілька днів пізніше, ніж на GitHub. |
+| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Зібрано F-Droid із вихідного коду й підписано тим самим ключем, що й APK із GitHub (відтворювана збірка), тож ці дві версії можуть оновлювати одна одну. Може відставати від GitHub на кілька версій. |
 | [Obtainium](https://github.com/ImranR98/Obtainium) | Додайте `https://github.com/xlollx/Trackhop`: кожен новий реліз на GitHub автоматично потраплятиме на телефон. |
 | [GitHub Releases](https://github.com/xlollx/Trackhop/releases/latest) | Підписаний APK кожної версії. |
 | [Huawei AppGallery](https://appgallery.huawei.com/app/C119677919) | Версія з магазина: лише офіційні API. Безплатний плагін [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) додає швидкі способи підключення ([Який Trackhop?](versions)). |

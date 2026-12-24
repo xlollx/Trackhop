@@ -5184,4 +5184,16 @@
     <string name="web_origin_proxy">Se você abre o Trackhop em %1$s, o proxy reverso na frente dele repassa outro endereço. Coloque uma destas linhas e reinicie:</string>
     <string name="web_origin_other">Se esse não é o endereço em que você abre o Trackhop, outro site mandou você para cá: feche esta página e não mude nada.</string>
     <string name="nway_confirm_nothing">Não há nada para confirmar aqui agora. Se esta playlist tiver faixas para revisar, responda primeiro a essas; depois o aviso some sozinho na próxima sincronização.</string>
+    <string name="again_title">Falta fazer aqui</string>
+    <string name="again_backups">Onde o arquivo foi salvo, os backups automáticos estavam ligados (%1$s). Um arquivo nunca os liga: escolha quando rodam aqui.</string>
+    <string name="again_backups_choose">Escolher quando</string>
+    <string name="again_backup_folder">Lá os backups também eram copiados para uma pasta. Essa pasta não vale neste celular: escolha uma aqui.</string>
+    <string name="again_folders">Outras pastas para escolher de novo, cada uma na sua página: %1$s.</string>
+    <string name="again_shared">Playlists compartilhadas com outras pessoas que ficaram no outro aparelho: %1$d. Entre nelas de novo aqui com um convite.</string>
+    <string name="backup_shared_stay">Playlists compartilhadas com outras pessoas que não estão no arquivo: %1$d. As chaves delas ficam neste celular. Em outro aparelho, entre de novo com um convite.</string>
+    <string name="backup_confirm_settings">As configurações passam a ser as do arquivo. As listas são unidas às suas: lista de bloqueio, artistas e casas de show que você segue, serviços, rótulos.</string>
+    <string name="backup_file_not_whole">Este arquivo não está inteiro: foi cortado ou alterado depois de salvo. Pegue-o de novo de onde foi salvo.</string>
+    <string name="backup_file_newer">Este arquivo vem de um Trackhop mais novo. Atualize este primeiro e depois restaure o arquivo.</string>
+    <string name="backup_file_too_large">Este arquivo é grande demais para a memória deste celular. O que mais pesa são as playlists de Arquivo: onde ele foi salvo, apague as cópias de que não precisa e salve-o de novo.</string>
+    <string name="restore_missing_unknown">um serviço desconhecido</string>
 </resources>

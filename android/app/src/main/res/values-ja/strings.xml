@@ -5017,4 +5017,16 @@
     <string name="web_origin_proxy">%1$s で Trackhop を開いている場合、手前のリバースプロキシが別のアドレスを渡しています。次のいずれかを設定して再起動してください：</string>
     <string name="web_origin_other">それが Trackhop を開いているアドレスでない場合は、別のサイトからここに送られています。何も変更せずにこのページを閉じてください。</string>
     <string name="nway_confirm_nothing">今ここで確認するものはありません。このプレイリストに確認が必要な曲がある場合は、先にそちらに答えてください。そのあと、次の同期でこの表示は自動的に消えます。</string>
+    <string name="again_title">ここで残っていること</string>
+    <string name="again_backups">ファイルの保存元では自動バックアップがオンでした（%1$s）。ファイルから自動でオンになることはありません。ここでいつ実行するか選んでください。</string>
+    <string name="again_backups_choose">時期を選ぶ</string>
+    <string name="again_backup_folder">保存元ではバックアップがフォルダーにもコピーされていました。そのフォルダーはこのスマートフォンでは使えないため、ここで選んでください。</string>
+    <string name="again_folders">ほかに選び直すフォルダー（それぞれのページで）：%1$s</string>
+    <string name="again_shared">ほかの人との共有プレイリストで、別のデバイスに残ったもの：%1$d 件。招待を使ってここでもう一度参加してください。</string>
+    <string name="backup_shared_stay">ほかの人との共有プレイリストで、ファイルに含まれないもの：%1$d 件。鍵はこのスマートフォンに残ります。別のデバイスでは、招待を使ってもう一度参加してください。</string>
+    <string name="backup_confirm_settings">設定はファイルのものになります。リストは今あるものと統合されます：ブロックリスト、フォロー中のアーティストと会場、サービス、ラベル。</string>
+    <string name="backup_file_not_whole">このファイルは完全ではありません。途中で切れているか、保存後に変更されています。保存した場所からもう一度取得してください。</string>
+    <string name="backup_file_newer">このファイルは新しい Trackhop のものです。先にこの Trackhop を更新してから復元してください。</string>
+    <string name="backup_file_too_large">このファイルはこのスマートフォンのメモリには大きすぎます。最も容量を使うのはファイルのプレイリストです。保存元で不要なコピーを削除してから、もう一度保存してください。</string>
+    <string name="restore_missing_unknown">不明なサービス</string>
 </resources>

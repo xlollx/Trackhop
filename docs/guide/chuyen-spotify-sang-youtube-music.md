@@ -20,6 +20,9 @@ thuê bao, không có trang web nào xem được danh sách phát của bạn.
   lên), tải từ F-Droid, Obtainium hoặc GitHub. Không có điện thoại? [Trackhop Desktop](desktop)
   cũng hoạt động trên Windows, macOS và Linux.
 - Tài khoản Spotify và YouTube Music của bạn.
+  Với ứng dụng Android, tài khoản Spotify miễn phí là đủ: bản từ GitHub hoặc F-Droid dùng được ngay, bản
+  từ Google Play hoặc AppGallery cần thêm [Trackhop Bridge](google-play-version) miễn phí. Các trường hợp
+  khác cần khóa Spotify của riêng bạn, và Spotify chỉ cấp khóa cho tài khoản Premium.
 
 ## Các bước thực hiện
 

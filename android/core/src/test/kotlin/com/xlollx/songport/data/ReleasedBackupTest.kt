@@ -93,6 +93,8 @@ class ReleasedBackupTest {
         // What a source counts and does not list, the songs a playlist keeps to itself and those no listing has shown yet (2.5.0):
         // the memory of one device, not in the file. 2.4.6 leaves them out and removes as it always did.
         "data.StoreData.listingGaps", "data.PairState.held", "data.PairState.unseen",
+        // What stayed behind, to be said after a restore (2.5.0): 2.4.6 says nothing of it, as it did. Left out when there is nothing.
+        "data.ConfigBackup.Snapshot.sharedLeft", "data.ConfigBackup.Snapshot.folders",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin")

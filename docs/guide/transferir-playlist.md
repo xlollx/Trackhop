@@ -19,7 +19,8 @@ de músicas: tudo roda no seu celular ou no seu computador.
    [GitHub](https://github.com/xlollx/Trackhop/releases/latest)), ou no computador com o
    [Trackhop Desktop](desktop) (Windows, macOS, Linux).
 2. Em *Contas → Adicionar conector*, conecte os dois serviços. No Spotify, a conexão rápida usa a sua conta
-   normal, sem chave e sem Premium (versão do site e do F-Droid).
+   normal, sem chave e sem Premium (app Android do GitHub ou do F-Droid; no computador é preciso
+   uma chave sua, que o Spotify só dá a contas Premium).
 3. Escolha a playlist de origem e o destino, veja a prévia e confirme. Para mantê-las iguais,
    escolha uma frequência: a cada hora, a cada 6 horas, todo dia ou toda semana.
 
@@ -30,6 +31,15 @@ de músicas: tudo roda no seu celular ou no seu computador.
 - Revisar as músicas que não foram encontradas, com sugestões em um toque.
 - Fazer backup das playlists e exportar para CSV ou M3U.
 - Usar também o seu servidor Navidrome, Jellyfin ou Plex.
+
+## Passo a passo
+
+- [Do YouTube Music para o Spotify](transferir-youtube-music-spotify) e [do Spotify para o YouTube Music](transferir-spotify-youtube-music)
+- [Do Spotify para o TIDAL](transferir-spotify-tidal), com músicas curtidas, álbuns e artistas
+- [Do Spotify para o Amazon Music](transferir-spotify-amazon-music), músicas curtidas incluídas
+- [Do Spotify para o Apple Music](transferir-spotify-apple-music)
+- [Playlists do Spotify no Navidrome, Jellyfin ou Plex](playlists-do-spotify-no-navidrome-jellyfin-plex), com os arquivos que você já tem
+- [Músicas indisponíveis ou que sumiram](musicas-indisponiveis-spotify): o que fazer
 
 ## Grátis de verdade
 

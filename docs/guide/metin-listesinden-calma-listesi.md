@@ -1,11 +1,11 @@
 ---
-title: "Metin listesindeki şarkıları çalma listesine dönüştürme"
+title: "Şarkı listesinden Spotify çalma listesi yapma"
 description: "Bir not, sohbet veya web sayfasındaki Sanatçı - Şarkı gibi satırları yapıştırın; çalma listesi dosyası (CSV, M3U veya XSPF) ya da uygulamayla Spotify, YouTube Music, Apple Music ve daha fazlasında bir çalma listesi elde edin. Ücretsiz ve açık kaynaklı."
 lang: tr
 i18n: text-list
 ---
 
-# Metin listesini çalma listesine dönüştürme
+# Şarkı listesinden Spotify çalma listesi yapma
 
 Bir notta, sohbette, e-postada, forum gönderisinde veya web sayfasında duran şarkı listesi yalnızca
 metindir. Trackhop'un sayfasına yapıştırın; saklayabileceğiniz ya da içe aktarabileceğiniz bir çalma

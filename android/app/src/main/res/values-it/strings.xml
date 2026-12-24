@@ -5178,4 +5178,16 @@
     <string name="web_origin_proxy">Se apri Trackhop da %1$s, il reverse proxy che ha davanti passa un altro indirizzo. Metti una di queste righe, poi riavvia:</string>
     <string name="web_origin_other">Se non è l’indirizzo da cui apri Trackhop, ti ha mandato qui un altro sito: chiudi questa pagina e non cambiare niente.</string>
     <string name="nway_confirm_nothing">Ora qui non c\'è niente da confermare. Se questa playlist ha brani da controllare, rispondi prima a quelli; poi l\'avviso sparisce da solo alla prossima sync.</string>
+    <string name="again_title">Cosa resta da fare qui</string>
+    <string name="again_backups">Dove il file è stato salvato i backup automatici erano accesi (%1$s). Un file non li accende mai: scegli quando farli qui.</string>
+    <string name="again_backups_choose">Scegli quando</string>
+    <string name="again_backup_folder">Lì i backup venivano anche copiati in una cartella. Su questo telefono quella cartella non vale: scegline una qui.</string>
+    <string name="again_folders">Altre cartelle da scegliere di nuovo, ognuna nella sua pagina: %1$s.</string>
+    <string name="again_shared">Playlist condivise con altre persone rimaste sull\'altro dispositivo: %1$d. Per averle anche qui, rientra con un invito.</string>
+    <string name="backup_shared_stay">Playlist condivise con altre persone che non sono nel file: %1$d. Le loro chiavi restano su questo telefono. Su un altro dispositivo, rientra con un invito.</string>
+    <string name="backup_confirm_settings">Le impostazioni diventano quelle del file. Le liste si uniscono alle tue: blacklist, artisti e locali che segui, servizi, etichette.</string>
+    <string name="backup_file_not_whole">Questo file non è intero: è stato tagliato, o modificato dopo il salvataggio. Riprendilo da dove è stato salvato.</string>
+    <string name="backup_file_newer">Questo file viene da un Trackhop più recente. Prima aggiorna questo, poi ripristinalo.</string>
+    <string name="backup_file_too_large">Questo file è troppo grande per la memoria di questo telefono. A pesare di più sono le playlist File: dove è stato salvato, cancella le copie che non ti servono e salvalo di nuovo.</string>
+    <string name="restore_missing_unknown">un servizio sconosciuto</string>
 </resources>

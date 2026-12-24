@@ -9,13 +9,14 @@ tab_phone: Android
 tab_computer: デスクトップ
 tab_server: セルフホスト
 tab_cloud: 'クラウド'
+iphone_note: "<strong>iPhoneやiPadをお使いですか？</strong> アプリはありません。ご自身のサーバーを用意し、SafariからTrackhopを使います。 <a href='/guide/iphone'>使い方</a>"
 play_alt: "Google Play で手に入れよう"
 play_note: '配信中'
 appgallery_alt: "Huawei AppGallery で入手"
 appgallery_note: "Google サービス不要"
 store_bridge: '<b>Google Play 版・AppGallery 版なら</b> Trackhop Bridge で YouTube Music や Amazon Music などを追加'
 fdroid_alt: F-Droid で入手
-fdroid_note: ソースからビルド · 新バージョンは数日遅れで公開
+fdroid_note: "ソースからビルド · GitHubより数バージョン遅れることがあります"
 obtainium_alt: Obtainium で入手
 obtainium_note: すべてのリリースをすぐに、自動でアップデート
 github_alt: GitHub から APK をダウンロード
@@ -56,8 +57,8 @@ card1_title: どのサービスからどのサービスへも
 card1: "プレイリスト、お気に入りの曲、保存したアルバム、フォロー中のアーティスト。公開プレイリストのリンクを貼るだけでも使えます。2.0 からは、別々のサービスを使う友だちとひとつのプレイリストを共有できます。2.1 では、ひとつの招待で複数のプレイリストを共有できます。"
 card2_title: スケジュールで自動同期
 card2: "1 時間ごと、6 時間ごと、毎日、毎週。追加のみ、または削除も反映。同期元の曲順もそのままに。双方向の同期も、削除を含めて。"
-card3_title: 推測はしない
-card3: "同期の前には必ずプレビュー。見つからなかった曲は確認リストへ：一度正しい曲を選べば、Trackhop が覚えておきます。"
+card3_title: 最後に決めるのはあなた
+card3: "同期の前には必ずプレビュー。見つからなかった曲や不確かな一致は確認リストへ：一度正しい曲を選べば、Trackhop が覚えておきます。"
 card4_title: アカウントはあなたのもの
 card4: ログインは各サービスの公式ページで。アクセストークンはスマホ上で暗号化され、外に出ることはありません。
 card5_title: 自分の音楽サーバーにも

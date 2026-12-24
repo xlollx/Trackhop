@@ -15,6 +15,9 @@ più chiusa tra quelle su cui Trackhop potrebbe girare: quello che su Android, W
 Quello che oggi funziona su iPhone è il tuo **server Trackhop**: fa girare le sincronizzazioni giorno
 e notte, e la sua pagina sta nella schermata Home e si apre a schermo intero, come un'app.
 
+Non hai un computer o un NAS sempre acceso, ma un vecchio telefono Android in un cassetto? Lasciato a casa in
+carica può fare lui le sincronizzazioni: [un vecchio telefono Android come server](vecchio-telefono-android-server).
+
 ## Perché non c'è un'app per iPhone
 
 - **Apple fa pagare per pubblicare qualsiasi cosa.** Un'app per iPhone, anche gratuita e open source,

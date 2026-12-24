@@ -200,9 +200,10 @@ object LibraryTools {
     suspend fun unplayableTargets(ctx: Env, provider: MusicProvider): List<Playlist> =
         provider.libraryEntries(ctx, asTarget = true).filter { it.id == MusicProvider.LIKED_ID } + provider.playlists(ctx).filter { it.ownedByMe }
 
-    /** What the service would play in place of [entry]: its own relink, else the best match found by searching it. */
+    /** What the service would play in place of [entry]: its own relink, else the best match found by searching it; nothing is searched for an entry with no name left. */
     suspend fun proposeReplacement(ctx: Env, provider: MusicProvider, entry: UnplayableEntry, policy: MatchPolicy = MatchPolicy()): Matcher.Scored? {
-        entry.relinked?.let { return Matcher.Scored(it, 1.0) }
+        Unplayable.relinked(entry, policy)?.let { return it }
+        if (!entry.named) return null
         val candidates = runCatching { provider.search(ctx, entry.track) }.getOrDefault(emptyList())
         return Unplayable.proposal(entry, candidates, policy)
     }

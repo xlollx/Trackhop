@@ -64,6 +64,10 @@ duplicates:
 greyed-out:
   en: /guide/fix-greyed-out-songs
   it: /guide/brani-non-riproducibili
+  es: /guide/canciones-en-gris-spotify
+  pt-BR: /guide/musicas-indisponiveis-spotify
+  fr: /guide/titres-grises-spotify
+  de: /guide/spotify-songs-ausgegraut
 hopback:
   en: /guide/hopback
   it: /guide/hopback-quando-vuoi
@@ -98,6 +102,9 @@ help-add:
 iphone:
   en: /guide/iphone
   it: /guide/trackhop-su-iphone
+android-server:
+  en: /guide/android-phone-server
+  it: /guide/vecchio-telefono-android-server
 tool-compare:
   en: /compare
   it: /it/compare
@@ -459,3 +466,30 @@ text-list:
   vi: /guide/danh-sach-van-ban-thanh-playlist
   uk: /guide/spysok-tekstom-u-pleilyst
   th: /guide/text-list-to-playlist-th
+spotify-tidal:
+  en: /guide/spotify-to-tidal
+  it: /guide/trasferire-playlist-spotify-tidal
+  es: /guide/pasar-spotify-a-tidal
+  pt-BR: /guide/transferir-spotify-tidal
+  fr: /guide/transferer-spotify-tidal
+  de: /guide/spotify-zu-tidal
+spotify-server:
+  en: /guide/spotify-to-navidrome-jellyfin
+  it: /guide/playlist-spotify-navidrome-jellyfin-plex
+  es: /guide/playlists-de-spotify-en-navidrome-jellyfin-plex
+  pt-BR: /guide/playlists-do-spotify-no-navidrome-jellyfin-plex
+  fr: /guide/playlists-spotify-sur-navidrome-jellyfin-plex
+  de: /guide/spotify-playlists-navidrome-jellyfin-plex
+spotify-amazon:
+  en: /guide/spotify-to-amazon-music
+  it: /guide/trasferire-playlist-spotify-amazon-music
+  es: /guide/pasar-spotify-a-amazon-music
+  pt-BR: /guide/transferir-spotify-amazon-music
+  fr: /guide/transferer-spotify-amazon-music
+  de: /guide/spotify-zu-amazon-music
+netease-qq:
+  en: /guide/netease-qq-music
+  zh: /guide/netease-qq-music-zh
+without-a-paid-service:
+  en: /guide/without-a-paid-service
+  it: /guide/senza-abbonamento
