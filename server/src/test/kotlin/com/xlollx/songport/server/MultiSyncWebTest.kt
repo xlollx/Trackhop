@@ -466,7 +466,10 @@ class MultiSyncWebTest {
         val fb = members().first { it.playlist.provider == "fb" }.down.id
         assertTrue(get("/multi/${g.id}/change?member=${enc(fb)}").body().contains("service=fd"))
         assertTrue(get("/multi/${g.id}/change?member=${enc(fb)}&service=fd").body().contains("<option value=\"dmix\">"))
-        assertTrue(post("/multi/${g.id}/change", "member=${enc(fb)}&service=fd&playlist=dmix").location().contains("?ok="))
+        // It takes the place of an exact copy: what only it has goes, so the page asks first.
+        val ask = post("/multi/${g.id}/change", "member=${enc(fb)}&service=fd&playlist=dmix").body()
+        assertTrue(ask, ask.contains("dmix") && ask.contains("name=\"exactOk\" value=\"yes\"") && "fd" !in ways())
+        assertTrue(post("/multi/${g.id}/change", "member=${enc(fb)}&service=fd&playlist=dmix&exactOk=yes").location().contains("?ok="))
         assertEquals(mapOf("fa" to "gives", "fc" to "gives", "fd" to "exact"), ways())
         assertEquals("dmix", members().first { it.playlist.provider == "fd" }.playlist.playlistId)
     }
@@ -567,7 +570,7 @@ class MultiSyncWebTest {
     @Test fun targetsRunSideBySideAndEverythingSaysSo() {
         val g = createFromForm()
         fd.lists["dmix"] = ArrayList(); fc.lists["alone"] = ArrayList()
-        post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact")
+        post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact&exactOk=yes")
         val down = members().associate { it.playlist.provider to it.down.id }
         val gate = java.util.concurrent.CountDownLatch(1)
         try {
@@ -633,7 +636,7 @@ class MultiSyncWebTest {
     @Test fun theApiStopsTheWholeOrOneSync() {
         val g = createFromForm()
         fd.lists["dmix"] = ArrayList()
-        post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact")
+        post("/multi/${g.id}/add", "service=fd&playlist=dmix&way=exact&exactOk=yes")
         waitRun(g.id)
         val down = members().associate { it.playlist.provider to it.down.id }
         assertEquals("nothing runs", 409, api("POST", "multi/${g.id}/stop").statusCode())
