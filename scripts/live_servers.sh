@@ -339,10 +339,10 @@ up_funkwhale() {
   lib=$(fw create_library listener --name me --privacy-level me | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}' | head -1)
   fw import_files "$lib" /music --recursive --in-place --noinput 2>&1 | tail -5 >&2
   jar="$DIR/funkwhale/cookies"
-  curl -sf -o /dev/null -c "$jar" -d username=listener -d "password=$PASS" "$u/api/v1/users/login"
+  curl -sf -o /dev/null -c "$jar" -d username=listener -d "password=$PASS" "$u/api/v2/users/login"
   csrf=$(awk '$6 == "csrftoken" { print $7 }' "$jar")
-  key=$(curl -sf -b "$jar" -H "X-CSRFToken: $csrf" -H "Referer: $u/" -X POST "$u/api/v1/users/listener/subsonic-token/" | json '["subsonic_api_token"]')
-  n=$(WANT=$MORE_SONGS until_12 "sub $u search3 listener $key '&query=e&songCount=50' | json '[\"subsonic-response\"][\"searchResult3\"][\"song\"].__len__()'")
+  key=$(curl -sf -b "$jar" -H "X-CSRFToken: $csrf" -H "Referer: $u/" -X POST "$u/api/v2/users/listener/subsonic-token/" | json '["subsonic_api_token"]')
+  n=$(WANT=$MORE_SONGS until_12 "sub $u search3 listener $key '&query=&songCount=50' | json '[\"subsonic-response\"][\"searchResult3\"][\"song\"].__len__()'")
   echo "Funkwhale $(sub "$u" ping listener "$key" | json '["subsonic-response"].get("funkwhaleVersion")') ($n songs)" >&2
   echo "export SONGPORT_IT_FUNKWHALE_URL=$u SONGPORT_IT_FUNKWHALE_USER=listener SONGPORT_IT_FUNKWHALE_PASS=$key"
 }
