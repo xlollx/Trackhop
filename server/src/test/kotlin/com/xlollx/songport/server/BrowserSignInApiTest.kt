@@ -174,12 +174,13 @@ class BrowserSignInApiTest {
 
         // Both backups: the plain one has no session either, the one with a password has the session and nothing of the browser.
         val plain = com.xlollx.songport.data.ConfigBackup.export(env, "test", history = true)
-        val (sealed, count) = FullBackupServer.export(env, "test", true, "a long password".toCharArray())
+        val (file, count) = FullBackupServer.export(env, "test", true, "a long password".toCharArray())
+        val sealed = try { file.readText() } finally { file.delete() }
         assertEquals(1, count)
         for (words in listOf(key, "made-up-profile-content", "amazon_notice", profile.name)) for (text in listOf(plain, sealed)) assertFalse(words, words in text)
         assertFalse("Atza" in plain || "Atza" in sealed)
         val other = ServerEnv(tmp.newFolder("other"), Strings.load(null), "http://127.0.0.1")
-        FullBackupServer.import(other, FullBackupServer.open(other, sealed, "a long password".toCharArray()), replacesDevice = false, replaceSignIns = false, channels = true)
+        FullBackupServer.import(other, com.xlollx.songport.data.EncryptedBackup.locked(sealed.byteInputStream(), null)!!.use { FullBackupServer.open(other, it, "a long password".toCharArray()) }, replacesDevice = false, replaceSignIns = false, channels = true)
         assertTrue("the account came", AmazonWebServerProvider().isConnected(other))
         assertTrue("and is asked about again", AmazonNotice.asks(other, AmazonWebServerProvider()))
         assertNotEquals(key, RemoteBrowser.keyIn(other.dataDir, null))
