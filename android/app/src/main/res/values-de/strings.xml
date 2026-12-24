@@ -5134,4 +5134,5 @@
     <string name="web_origin_text">Es wurde nichts geändert. Die Anfrage kommt von %1$s, Trackhop antwortet aber unter %2$s. Änderungen von einer anderen Adresse werden abgelehnt, damit keine andere Website hier Schaltflächen betätigen kann.</string>
     <string name="web_origin_proxy">Wenn du Trackhop unter %1$s öffnest, gibt der Reverse-Proxy davor eine andere Adresse weiter. Setze eine dieser Zeilen und starte neu:</string>
     <string name="web_origin_other">Wenn das nicht die Adresse ist, unter der du Trackhop öffnest, hat dich eine andere Website hierher geschickt: Schließe diese Seite und ändere nichts.</string>
+    <string name="restore_missing_unknown">ein unbekannter Dienst</string>
 </resources>

@@ -81,7 +81,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests
 
       - name: Tests
-        run: gradle -p server test installDist --no-daemon --stacktrace
+        run: gradle -p server -I ../.github/gradle/tests.init.gradle test installDist --no-daemon --stacktrace
 
       - name: Setup QEMU
         uses: docker/setup-qemu-action@v4
@@ -99,7 +99,8 @@ jobs:
           load: true
           tags: trackhop:ci
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Only main stores its layers: a branch's would take room from Gradle's caches (10 GB for the whole repository).
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max' || '' }}
 
       - name: Image starts and answers
         # On a data folder that belongs to root (a fresh bind mount): /health within a minute, the
@@ -136,7 +137,6 @@ jobs:
           file: server/Dockerfile
           platforms: linux/amd64,linux/arm64
           cache-from: type=gha
-          cache-to: type=gha,mode=max
 
   publish:
     # Only on main, and only once the tests passed and the image started: the one job with the registries'
