@@ -41,7 +41,7 @@ internal object WatchedServer {
     }
 
     /** A short link (a share button's): where it lands. */
-    private fun followed(text: String): PlaylistLinks.Ref? {
+    private suspend fun followed(text: String): PlaylistLinks.Ref? {
         val url = Regex("""https?://[^\s<>"']+""").find(text)?.value ?: return null
         val landing = runCatching { com.xlollx.songport.net.Http.follow(url) }.getOrNull() ?: return null
         return PlaylistLinks.parse(landing.url) ?: PlaylistLinks.parseAll(landing.page).firstOrNull()
