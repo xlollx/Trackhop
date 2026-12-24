@@ -89,8 +89,13 @@ class PhoneDoorTest {
     private fun freePort() = ServerSocket(0).use { it.localPort }
     private fun closed(ip: String, port: Int) = runCatching { Socket(ip, port).close() }.isFailure
 
+    private val askBefore = Tailnet.ask
     @Before fun setUp() { installServerConnectors(); Features.v2 = true; Tailnet.ask = { null } }
-    @After fun tearDown() { opened.reversed().forEach { runCatching { it() } }; Features.v2 = Features.START }
+    /** What belongs to the whole program goes back to what it was: the other classes run in the same one. */
+    @After fun tearDown() {
+        opened.reversed().forEach { runCatching { it() } }
+        Features.v2 = Features.START; Tailnet.ask = askBefore; com.xlollx.songport.net.PublicOnly.applies = { false }
+    }
 
     // ------------------------------------------------------------------ off: exactly as today
 
@@ -722,7 +727,7 @@ class PhoneDoorTest {
         val d = Desk(); d.on(); val c = d.pair()
         val asked = java.util.concurrent.atomic.AtomicInteger()
         val local = HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0).apply { createContext("/") { ex -> asked.incrementAndGet(); val b = "Secret - Line\n".toByteArray(); ex.sendResponseHeaders(200, b.size.toLong()); ex.responseBody.use { it.write(b) } }; start() }
-        opened += { local.stop(0); com.xlollx.songport.net.PublicOnly.applies = { false } }
+        opened += { local.stop(0) }
         com.xlollx.songport.net.PublicOnly.applies = d.door.links::held
         val file = "http://127.0.0.1:${local.address.port}/x.m3u"; val name = "http://localhost:${local.address.port}/x.m3u"
         fun e(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
