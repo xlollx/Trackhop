@@ -1,11 +1,11 @@
 ---
-title: "Mengubah daftar teks lagu menjadi playlist"
+title: "Membuat playlist Spotify dari daftar lagu"
 description: "Tempel baris seperti Artis - Judul dari catatan, obrolan, atau halaman web dan dapatkan file playlist (CSV, M3U, atau XSPF), atau playlist di Spotify, YouTube Music, Apple Music, dan lainnya lewat aplikasi. Gratis dan sumber terbuka."
 lang: id
 i18n: text-list
 ---
 
-# Mengubah daftar teks menjadi playlist
+# Membuat playlist Spotify dari daftar lagu
 
 Daftar lagu di catatan, obrolan, email, kiriman forum, atau halaman web hanyalah teks. Tempelkan ke halaman Trackhop dan daftar itu menjadi file playlist yang bisa Anda simpan atau impor; aplikasinya mengubah daftar yang sama menjadi playlist di layanan yang Anda gunakan.
 

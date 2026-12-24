@@ -17,7 +17,10 @@ keinen Zugriff auf Apple Music.)
 ## Das brauchst du
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) auf Android 8.0 oder neuer.
-- Dein Apple-Music-Abo und ein Spotify-Konto (kostenlos oder Premium).
+- Dein Apple-Music-Abo und ein Spotify-Konto.
+  Ein kostenloses Spotify-Konto reicht in der Android-App: von GitHub oder F-Droid ohne Weiteres, von
+  Google Play oder AppGallery zusammen mit der kostenlosen [Trackhop Bridge](google-play-version). Sonst
+  brauchst du einen eigenen Spotify-Schlüssel, den Spotify nur Premium-Konten gibt.
 
 ## Schritt für Schritt
 
@@ -44,6 +47,6 @@ keinen Zugriff auf Apple Music.)
 Von Spotify zu Apple Music funktioniert genauso, ebenso wie mit YouTube Music, TIDAL, Deezer, Amazon Music und
 deinem eigenen Navidrome-, Jellyfin- oder Plex-Server: von jeder Quelle zu jedem Ziel.
 
-[Erste Schritte](getting-started) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
+[Erste Schritte](erste-schritte) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
 
 {% include related-transfers.html %}

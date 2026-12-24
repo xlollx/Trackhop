@@ -1,11 +1,21 @@
-Sinkronisasi dan transfer playlist antar layanan musik. Pindahkan playlist dari Spotify ke YouTube Music, dari Apple Music ke Spotify dan sebaliknya, lalu jaga agar tetap tersinkronisasi, tanpa menyusunnya ulang secara manual.
+Sinkronisasi dan transfer playlist antara layanan musik dan server musik Anda sendiri. Pindahkan playlist dari satu ke yang lain, lalu jaga agar tetap tersinkronisasi, tanpa menyusunnya ulang secara manual.
+
+SEBELUM MENGINSTAL
+Versi ini menggunakan API resmi setiap layanan. Untuk layanan streaming, Anda perlu membuat kunci developer atas nama Anda sendiri terlebih dahulu: aplikasi akan memandu Anda, tetapi prosesnya butuh sedikit kesabaran.
+- Spotify: kunci gratis, tetapi Spotify hanya memberikannya kepada akun Premium
+- YouTube Music: kunci gratis; Google mengizinkan 100 pencarian lagu per hari, jadi playlist besar memerlukan beberapa hari
+- TIDAL: kunci gratis
+- Apple Music: hanya dengan akun developer Apple berbayar
+- Navidrome/Subsonic, Jellyfin, Plex, dan file playlist: tanpa kunci, langsung siap digunakan
+
+YANG BISA DILAKUKAN
 
 - Pilih playlist sumber dan playlist tujuan, atau biarkan aplikasi membuatnya dengan nama yang sama
 - Jalankan sinkronisasi kapan pun Anda mau, atau jadwalkan: setiap jam, setiap 6 jam, setiap hari, atau setiap minggu pada hari yang Anda pilih
 - Hanya penambahan, cerminkan juga penghapusan, atau sinkronisasi dua arah antara dua playlist; pertahankan urutan sumber jika layanan memungkinkan
 - Lagu yang disukai, album yang disimpan, artis yang diikuti, dan podcast sebagai sumber
 - Lebih dari satu akun pada layanan yang sama, masing-masing dengan proses masuk sendiri
-- Tempel tautan playlist publik, atau bagikan dari aplikasi lain, lalu sinkronkan ke koleksi Anda
+- Tempel tautan playlist publik, atau bagikan dari aplikasi lain, lalu sinkronkan ke koleksi Anda (dari layanan yang sudah Anda hubungkan)
 - Pratinjau sebelum setiap sinkronisasi: lihat apa yang akan ditambahkan atau dihapus, lalu konfirmasi
 - Anda dapat memperbaiki lagu yang tidak ditemukan: cari di layanan tujuan, pilih yang tepat, dan aplikasi akan mengingatnya
 - Generator playlist: deskripsikan playlist, lalu AI Anda sendiri (OpenAI, Anthropic, Google Gemini, server kompatibel apa pun, atau AI di perangkat pada ponsel yang didukung) akan mengusulkan lagu dan aplikasi akan memeriksa bahwa lagu tersebut tersedia sebelum membuat apa pun; perluas playlist yang sudah ada dengan cara yang sama
@@ -14,10 +24,10 @@ Sinkronisasi dan transfer playlist antar layanan musik. Pindahkan playlist dari 
 - Kartu sinkronisasi dengan warna dan gaya Anda, widget layar utama, dan pintasan
 - Uji koneksi untuk setiap akun, dan tinjauan untuk setiap sinkronisasi
 
-Berfungsi dengan Spotify, Apple Music, YouTube Music, TIDAL, server pribadi Navidrome/Subsonic, Jellyfin, dan Plex, Last.fm dan ListenBrainz, serta file. Beberapa konektor ditandai sebagai pratinjau di aplikasi: konektor tersebut berfungsi, tetapi penggunaannya belum sebanyak konektor lainnya.
+Juga berfungsi dengan ListenBrainz, dan dengan Last.fm jika Anda memiliki Last.fm Pro. Beberapa konektor ditandai sebagai pratinjau di aplikasi: konektor tersebut berfungsi, tetapi penggunaannya belum sebanyak konektor lainnya.
 
-Gratis, tanpa langganan, tanpa pembelian dalam aplikasi, tanpa iklan.
-Tanpa akun yang perlu dibuat dan tanpa server dari kami: semuanya tetap di ponsel Anda, token akses dienkripsi dengan Android Keystore dan tidak pernah melewati pihak lain. Anda masuk melalui halaman masing-masing layanan; untuk Spotify, YouTube Music, dan TIDAL, Anda membuat kunci gratis atas nama Anda sendiri dalam waktu sekitar dua menit, dan aplikasi akan memandu Anda.
+Aplikasi ini gratis: tanpa langganan dari kami, tanpa pembelian dalam aplikasi, tanpa iklan.
+Tanpa akun yang perlu dibuat dan tanpa server dari kami: semuanya tetap di ponsel Anda, token akses dienkripsi dengan Android Keystore dan tidak pernah melewati pihak lain. Anda masuk melalui halaman masing-masing layanan.
 
 Sinkronisasi terjadwal berjalan di ponsel Anda, tanpa server: jika ponsel mati atau penghemat baterai memblokir aplikasi, sinkronisasi akan dilanjutkan pada kesempatan pertama.
 

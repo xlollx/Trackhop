@@ -7,7 +7,7 @@ i18n: tunemymusic
 
 # Darmowa alternatywa dla TuneMyMusic z otwartym kodem źródłowym
 
-[TuneMyMusic](https://www.tunemymusic.com) to popularna usługa internetowa do przenoszenia playlist
+[TuneMyMusic](https://www.tunemymusic.com) to usługa internetowa do przenoszenia playlist
 między serwisami muzycznymi. Trackhop robi to samo, ale na tym nie poprzestaje: **regularnie
 synchronizuje playlisty** według harmonogramu — za darmo, bez konta i bez limitu utworów. Działa na
 Twoim telefonie lub komputerze, więc Twoje konta muzyczne pozostają pod Twoją kontrolą.
@@ -19,18 +19,17 @@ Twoim telefonie lub komputerze, więc Twoje konta muzyczne pozostają pod Twoją
 | Cena | Bezpłatnie, ze wszystkimi funkcjami | Bezpłatna wersja próbna z limitem utworów; przenoszenie bez limitów w planie Premium |
 | Synchronizowanie playlist | Według harmonogramu (od co godzinę do co tydzień): każda synchronizacja uwzględnia dodane utwory, a jeśli chcesz, także usunięte | Automatyczna synchronizacja w planie Premium |
 | Konto | Brak | Twoje konta w serwisach muzycznych, połączone przez stronę internetową usługi |
-| Gdzie działa | Na telefonie z Androidem, komputerze ([Windows, macOS, Linux](desktop)) lub własnym serwerze ([Docker](docker)) | Na serwerach TuneMyMusic, w przeglądarce |
-| Kto przechowuje Twoje dane logowania do serwisów muzycznych | Tylko Twoje urządzenie, w formie zaszyfrowanej | Usługa |
+| Gdzie działa | Na telefonie z Androidem, komputerze ([Windows, macOS, Linux](desktop)) lub własnym serwerze ([Docker](docker)) | W przeglądarce |
+| Kto przechowuje Twoje dane logowania do serwisów muzycznych | Tylko Twoje urządzenie, w formie zaszyfrowanej | Dajesz usłudze dostęp do każdego konta muzycznego |
 | Własny serwer muzyczny | Navidrome i inne serwery Subsonic, Jellyfin, Plex | Nie ma ich na liście obsługiwanych usług |
-| Kod źródłowy | Otwarty (AGPL-3.0) | Zamknięty |
+| Kod źródłowy | Otwarty (AGPL-3.0) | Brak informacji na stronach usługi |
 
-Kolumna dotycząca TuneMyMusic została przygotowana na podstawie jego strony internetowej, według stanu
-na październik 2026 r.; aktualne informacje sprawdzisz właśnie tam.
+{% include rival-facts.html of="tunemymusic" %}
 
 ## Kiedy TuneMyMusic będzie lepszym wyborem
 
 - **Szybkie przeniesienie w przeglądarce**, bez instalowania czegokolwiek.
-- Gdy korzystasz z serwisu, którego Trackhop nie obsługuje, np. Yandex Music, KKBOX lub Pandora.
+- Gdy korzystasz z serwisu, którego Trackhop nie obsługuje, np. KKBOX lub Pandora.
 
 ## Kiedy Trackhop będzie lepszy
 
@@ -47,8 +46,10 @@ na październik 2026 r.; aktualne informacje sprawdzisz właśnie tam.
 2. Połącz oba serwisy w sekcji **Konta**.
 3. **Synchronizacje → Nowa synchronizacja**: wybierz playlistę źródłową i docelową, a następnie określ,
    jak często ma być uruchamiana. Wiele playlist naraz: **Narzędzia → Przenieś wiele playlist**.
+   Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w **Playlists**, zaznacz
+   playlisty, wybierz serwis docelowy i kliknij **Copy**.
 4. Na ekranie **Weryfikacja** sprawdź kilka utworów, których nie ma w serwisie docelowym: Trackhop
-   proponuje zamienniki i nigdy nie dodaje niczego losowo.
+   proponuje zamienniki. Są tam też niepewne dopasowania, które dodał: sprawdź je.
 
 Przewodniki krok po kroku: [Z Spotify do YouTube Music](spotify-to-youtube-music) ·
 [Z Apple Music do Spotify](apple-music-to-spotify) · [Z Spotify do TIDAL](spotify-to-tidal) ·
@@ -62,6 +63,7 @@ planów i limitu utworów. Żadna wersja aplikacji nie wyświetla reklam.
 **Czy działa na iPhonie?** Nie ma aplikacji na iPhone’a. Na komputerze [Trackhop Desktop](desktop) robi to
 samo co aplikacja na telefon, z wyjątkiem obsługi Apple Music i Amazon Music; na domowym serwerze
 [Docker](docker) wykonuje synchronizacje przez całą dobę, a stronę aplikacji można dodać do ekranu głównego iPhone’a.
+W Desktop i Dockerze Spotify wymaga własnego klucza, który daje tylko kontom Premium.
 
 **Czy przenosi też polubione utwory i albumy?** Polubione utwory, zapisane albumy i obserwowani artyści mogą
 być źródłem synchronizacji, podobnie jak playlisty.

@@ -7,8 +7,10 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.model.TracksRefused
 import com.xlollx.songport.platform.Env
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 /** A playlist made by a tool on a service that takes only part of a block: every song goes in once, and is counted once. */
@@ -21,7 +23,12 @@ class AddInOrderTest {
     private val service = object : MemoryService("mem") {
         override suspend fun createPlaylist(ctx: Env, name: String, description: String) = Playlist("p", name, 0)
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { asked += tracks.size; take(tracks) }
+        /** Read after a block that failed: what went in is not sent again. */
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = inside.map { id -> Track(id, "Song ${id.drop(1)}", listOf("Band")) }
     }
+
+    @Before fun noPause() { shrinkRereadMs = 0 }
+    @After fun pause() { shrinkRereadMs = 3_000 }
 
     private fun songs(n: IntRange) = n.map { Track("s$it", "Song $it", listOf("Band")) }
     private fun make(n: Int) = runBlocking { LibraryTools.createWith(ContractEnv(), service, "New", "", songs(1..n)) }

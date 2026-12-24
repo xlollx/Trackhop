@@ -29,6 +29,19 @@ Copy-Item $image $stage -Recurse
 # The command line's console launcher: AppxManifest.xml's `trackhop` alias points at it.
 if (-not (Test-Path (Join-Path $stage 'trackhop-cli.exe'))) { throw 'No trackhop-cli.exe in the app image (package.sh --add-launcher)' }
 
+# Official connectors only in the Store: the connector modules (ConnectorModule in android/core), which
+# the server finds by their jar, stay out: the jar and its line in each launcher's class path.
+$app = Join-Path $stage 'app'
+$module = 'yandex'
+if (-not (Test-Path (Join-Path $app "$module.jar"))) { throw "No $module.jar in the app image: has the module's name changed?" }
+Remove-Item (Join-Path $app "$module.jar")
+foreach ($file in Get-ChildItem $app -Filter *.cfg) {
+  $kept = Get-Content $file.FullName | Where-Object { $_ -notmatch "^app\.classpath=.*[\\/]$module\.jar\s*$" }
+  Set-Content $file.FullName $kept
+}
+$left = @(Get-ChildItem $stage -Recurse -File | Where-Object { $_.Name -match $module }) + @(Get-ChildItem $app -Filter *.cfg | Select-String $module)
+if ($left) { throw "Still in the Store's package: $left" }
+
 # The start with the computer (AppxManifest.xml's startup task): the same launcher under another
 # name reads app/<name>.cfg, here Trackhop's settings plus the argument that keeps the window closed.
 Copy-Item (Join-Path $stage 'Trackhop.exe') (Join-Path $stage 'TrackhopStartup.exe')

@@ -339,6 +339,9 @@ object ConfigBackup {
             val dropped = d.droppedAdded + merged.drop(FileStore.MAX_REPORTS).filter { !it.partial }.sumOf { it.added }
             d.copy(
                 jobs = d.jobs.filter { it.id !in ids } + incoming,
+                // Not run here yet: what its source counts and does not list is not known on this device.
+                listingGaps = d.listingGaps + incoming.filter { it.id !in here && it.lastRunEpoch > 0 }
+                    .associate { it.id to com.xlollx.songport.sync.ListingGap(FileStore.sideKey(it.source.provider, it.source.playlistId)) },
                 reports = reports,
                 // The larger of the two totals, never their sum: the same file brought in twice counts once.
                 droppedAdded = maxOf(dropped, s.added - com.xlollx.songport.sync.UsageStats.added(reports)),

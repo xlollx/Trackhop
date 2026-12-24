@@ -8,10 +8,12 @@ on:
     # Hourly: GitHub drops some scheduled runs under load (12:17 UTC on 03/11 never ran), and one run costs seconds.
     - cron: "23 * * * *"
   workflow_dispatch:
-  # Also after every release build: GitHub's scheduler skips hourly runs for hours at a time.
+  # Also after every release build: GitHub's scheduler skips hourly runs for hours at a time. Releases are made
+  # on main only: a run on another branch or a pull request has nothing to count.
   workflow_run:
     workflows: [Build, Desktop, Server]
     types: [completed]
+    branches: [main]
 
 permissions:
   contents: write

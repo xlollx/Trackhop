@@ -90,6 +90,7 @@ class KeptDataTest {
         "matchUsed" to AGAIN, "missCache" to AGAIN, "missRevision" to AGAIN, "serverMissRevision" to AGAIN, "presentUnlisted" to AGAIN,
         "keptOnRemoval" to AGAIN, "lastWrites" to AGAIN, "quota" to AGAIN, "idChecks" to AGAIN,
         "pairStates" to AGAIN, // the first run of a two-way pair notes the state and removes nothing
+        "listingGaps" to AGAIN, // each run counts its source again; the restore only marks the syncs that had run, so their first run here removes nothing on a gap it has not seen before
         "removalConfirmations" to DEVICE, "shrinkConfirmations" to DEVICE, // a yes to one run
         "toFixLater" to DEVICE, "scheduleOffer" to DEVICE, "scheduleOffered" to DEVICE, "dailyResume" to DEVICE,
     )
@@ -102,6 +103,7 @@ class KeptDataTest {
         lastWrites = mapOf("j" to LastWrites("b")), ignoredTracks = setOf("a:3>b"), settings = Settings(isrcLookup = false),
         quota = mapOf("youtube" to QuotaDay("2026-12-23", 1)), removalConfirmations = mapOf("j" to RemovalConfirmation(setOf("x"), 1)), shrinkConfirmations = mapOf("j" to 1L),
         wrapped = listOf(Wrapped.Saved("w", 1, 2026, 10)), pairStates = mapOf("p" to PairState("a", "b")),
+        listingGaps = mapOf("j" to com.xlollx.songport.sync.ListingGap("csv|a", gap = 2)),
         wanted = mapOf("w" to WantedMark(1, got = true)), wantedSince = 1, wantedImports = listOf(WantedImport("app", "A song")),
         reviewDecisions = mapOf("a:3>b" to ReviewDecision(DecisionKind.IGNORE, null, 1)), handedOver = mapOf("j" to HandedOver("s", 1, true)), serverPairs = mapOf("j" to "s"),
         groups = listOf(SharedGroup("0123456789abcdef", "A multi sync", "c", "c", "", transport = Invite.LOCAL)),
@@ -358,7 +360,7 @@ class KeptDataTest {
     /** What [calls] finds in the sources of the app, the engine, the Bridge and the server: the text itself, a constant's value, or `<the code>`. */
     private fun names(calls: Regex): Set<String> {
         val constant = Regex("""const val (\w+)\s*=\s*"([^"]*)"""")
-        val dirs = listOf("core", "ytm", "app", "bridge").flatMap { m -> File(root, "android/$m/src").list().orEmpty().filterNot { "test" in it.lowercase() }.map { "android/$m/src/$it" } } + "server/src/main"
+        val dirs = listOf("core", "ytm", "yandex", "app", "bridge").flatMap { m -> File(root, "android/$m/src").list().orEmpty().filterNot { "test" in it.lowercase() }.map { "android/$m/src/$it" } } + "server/src/main"
         return dirs.flatMap(::sources).flatMap { (_, text) ->
             val constants = constant.findAll(text).associate { it.groupValues[1] to it.groupValues[2] }
             calls.findAll(text).map { it.groupValues[1] }.map { a -> if (a.startsWith("\"")) a.trim('"') else constants[a] ?: "<${a.removeSuffix(":")}>" }

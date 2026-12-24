@@ -34,6 +34,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
     override val beta = false
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsAlbums = true
     override val supportsArtists = true
     override val matchesByMbid = true
@@ -111,7 +112,11 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
      * [extraHeaders]: those of the form (#135), sent from the first request and kept with the sign-in; null keeps the account's.
      */
     suspend fun quickConnectStart(ctx: Env, url: String, extraHeaders: String? = null): QuickConnect {
-        val base = normalizeUrl(url)
+        val base = com.xlollx.songport.net.TypedAddress.resolve(url)
+        return try { quickConnectAt(ctx, base, extraHeaders) } catch (e: java.io.IOException) { throw sayNoHttps(ctx, base, e) }
+    }
+
+    private suspend fun quickConnectAt(ctx: Env, base: String, extraHeaders: String?): QuickConnect {
         val root = apiRoot(base)
         val device = newDeviceId(ctx)
         useHeaders(ctx, base, null, extraHeaders)
@@ -576,9 +581,12 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         val gone = tracks.mapNotNull { it.itemId }
         // Jellyfin 10.9+ gives every copy of a song the same entry id, and deleting it drops them all:
         // when a copy has to stay, the list is written back whole.
-        keptAfterRemoving(tracks(ctx, playlistId), gone)?.let { kept ->
-            api(ctx, "POST", "/Playlists/$playlistId", jsonObj("Ids" to kept.map { it.id }))
-            return
+        if (keptAfterRemoving(tracks(ctx, playlistId), gone) != null) {
+            val whole = com.xlollx.songport.sync.WholeList.twice(ctx, this) { tracks(ctx, playlistId) }
+            keptAfterRemoving(whole, gone)?.let { kept ->
+                api(ctx, "POST", "/Playlists/$playlistId", jsonObj("Ids" to kept.map { it.id }))
+                return
+            }
         }
         gone.chunked(50).forEach { chunk ->
             api(ctx, "DELETE", "/Playlists/$playlistId/Items?EntryIds=${chunk.joinToString(",")}")
@@ -594,9 +602,10 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
      */
     override val canReorder: Boolean get() = true
     override val reorderWritesWhole: Boolean get() = true
+    override fun orderDropsUnlisted(current: List<Track>): Boolean = current.mapTo(HashSet()) { it.itemId ?: it.id }.size != current.size
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
         val keys = current.map { it.itemId ?: it.id }
-        if (keys.toSet().size != keys.size) {
+        if (orderDropsUnlisted(current)) {
             api(ctx, "POST", "/Playlists/$playlistId", jsonObj("Ids" to ordered.map { it.id }))
             return
         }

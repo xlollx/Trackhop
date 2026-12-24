@@ -50,10 +50,12 @@ object Cli {
     /**
      * The exit code of `run --wait` from the syncs' last results: 0 when every one ended well with
      * nothing held back, 1 when none did, [PARTIAL] in between (some failed, or a run held back its
-     * removals for a look first). Tracks not found do not count: most playlists have a few.
+     * removals for a look first). Tracks not found do not count: most playlists have a few. One the
+     * person stopped before it started did not end well: it never ran.
      */
     fun runExit(results: List<JsonObject?>): Int {
-        val ok = results.count { it?.get("ok")?.let { v -> (v as? kotlinx.serialization.json.JsonPrimitive)?.content == "true" } == true }
+        fun JsonObject?.yes(key: String) = (this?.get(key) as? kotlinx.serialization.json.JsonPrimitive)?.content == "true"
+        val ok = results.count { it.yes("ok") && !it.yes("stopped") }
         val held = results.any { r -> (r?.get("heldRemovals") as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull()?.let { it > 0 } == true }
         return when {
             results.isEmpty() -> 0
@@ -84,7 +86,8 @@ object Cli {
             "On from the start: a long copy to YouTube goes on every day, a few minutes after the limit renews, until it is done."),
         Cmd("delete", "Syncs", listOf("delete <sync>"), "delete a sync (its playlists stay as they are)", "Give its whole name, or its id: a piece of a name deletes nothing and says what to type (--yes: delete the one it finds)."),
         Cmd("move", "Syncs", listOf("move <sync> <position|up|down|top|bottom>"), "move a sync in the list (the order of Run all and of the widgets)"),
-        Cmd("stop", "Syncs", listOf("stop <sync> | pause <sync> | resume <sync>"), "stop, pause or resume a running sync"),
+        Cmd("stop", "Syncs", listOf("stop <sync> | pause <sync> | resume <sync>", "stop --all"), "stop, pause or resume a running sync",
+            "stop --all stops every sync: the ones at work, and the ones that wait for their place, which do not start."),
         Cmd("pause", "Syncs", listOf("pause <sync>"), "pause a running sync"),
         Cmd("resume", "Syncs", listOf("resume <sync>"), "resume a paused sync"),
         Cmd("preview", "Syncs", listOf("preview <sync>"), "what a run would do now, changing nothing"),

@@ -110,6 +110,71 @@ class LastFmContractTest : ContractTest() {
         assertNull(lf.likedCount(env))
     }
 
+    /** Two-way takes a love gone from this list for one taken back: a page that came short is told by Last.fm's own count. */
+    @Test fun lovedTracksShortOfLastFmsCountSaySo() = runBlocking {
+        signIn()
+        json(page("[${(0 until 200).joinToString(",") { loved(it) }}]", 1, 2, 250))
+        json(page("[${(200 until 210).joinToString(",") { loved(it) }}]", 2, 2, 250))
+        assertEquals(210, lf.tracks(env, MusicProvider.LIKED_ID).size)
+        val count = lf.likedCount(env)!!
+        assertEquals(250, count.total)
+        assertFalse(count.whole(210))
+    }
+
+    /** A page in the middle that comes back empty: the rest is read, and the count says what is missing. */
+    @Test fun anEmptyPageOfLovedTracksInTheMiddleIsShort() = runBlocking {
+        signIn()
+        json(page("[${loved(1)}]", 1, 3, 3)); json(page("[]", 2, 3, 3)); json(page("[${loved(3)}]", 3, 3, 3))
+        assertEquals(listOf("Song 1", "Song 3"), lf.tracks(env, MusicProvider.LIKED_ID).map { it.title })
+        assertFalse(lf.likedCount(env)!!.whole(2))
+        // With no count nothing would tell: an error, not a shorter list.
+        fun uncounted(n: Int, tracks: String) = json("""{"lovedtracks":{"track":$tracks,"@attr":{"user":"rj","totalPages":"3","page":"$n"}}}""")
+        uncounted(1, "[${loved(1)}]"); uncounted(2, "[]")
+        try { lf.tracks(env, MusicProvider.LIKED_ID); fail() } catch (e: ProviderException) { assertTrue(e.message, e.message!!.contains("came back empty")) }
+    }
+
+    /** A loved track with no name is loved all the same: counted, handed over as skipped, never a love taken back. */
+    @Test fun aLovedTrackWithNoNameIsCountedAsSkipped() = runBlocking {
+        signIn()
+        json(page("""[${loved(1)},{"artist":{"name":"Artist 2"},"mbid":"","url":"https://www.last.fm/music/Artist+2/_/x"}]""", 1, 1, 2))
+        assertEquals(listOf("Song 1"), lf.tracks(env, MusicProvider.LIKED_ID).map { it.title })
+        val count = lf.likedCount(env)!!
+        assertEquals(listOf("https://www.last.fm/music/Artist+2/_/x"), count.skipped.map { it.id })
+        assertTrue(count.whole(1))
+    }
+
+    /** An answer that is not the list (a page of the site, a service half up) is an error, never "no loved tracks". */
+    @Test fun anAnswerWithoutTheLovedTracksIsAnError() = runBlocking {
+        signIn()
+        json("{}")
+        try { lf.tracks(env, MusicProvider.LIKED_ID); fail() } catch (e: ProviderException) { assertTrue(e.message, e.message!!.contains("without the loved tracks")) }
+    }
+
+    /** No number of pages in the answer: a full page has another after it, until one that is not full. */
+    @Test fun lovedTracksWithoutTheNumberOfPagesAreReadToTheEnd() = runBlocking {
+        signIn()
+        json("""{"lovedtracks":{"track":[${(0 until 200).joinToString(",") { loved(it) }}]}}""")
+        json("""{"lovedtracks":{"track":[${loved(200)}]}}""")
+        assertEquals(201, lf.tracks(env, MusicProvider.LIKED_ID).size)
+        assertEquals("1", next().query("page")); assertEquals("2", next().query("page"))
+        noMoreRequests()
+    }
+
+    /** Someone loves a track while the pages are read: the last one of a page comes again on the next, and the count tells the new one was not seen. */
+    @Test fun aListThatMovesWhileItIsReadIsShort() = runBlocking {
+        signIn()
+        json(page("[${loved(1)},${loved(2)}]", 1, 2, 3)); json(page("[${loved(2)},${loved(3)}]", 2, 2, 4))
+        assertEquals(listOf("Song 1", "Song 2", "Song 3"), lf.tracks(env, MusicProvider.LIKED_ID).map { it.title })
+        assertEquals(4, lf.likedCount(env)!!.total)
+    }
+
+    /** A private or unknown user is an error of Last.fm's own, passed on. */
+    @Test fun aRefusedProfileIsAnError() = runBlocking {
+        signIn()
+        json("""{"error":17,"message":"Login: User required to be logged in"}""", 403)
+        try { lf.tracks(env, MusicProvider.LIKED_ID); fail() } catch (e: ProviderException) { assertTrue(e.message, e.message!!.isNotBlank()) }
+    }
+
     /**
      * Regression: Last.fm's JSON is converted from its XML, and a list of one comes back as a single
      * object instead of an array (seen in the field and handled by the common client libraries; not

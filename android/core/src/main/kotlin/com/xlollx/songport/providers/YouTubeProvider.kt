@@ -203,8 +203,15 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
         return (p["contentDetails"]["itemCount"].int ?: -1) == 0
     }
 
+    /** By playlist, the videos of its last listing that are private or deleted. */
+    private val gone = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
+
+    override fun stillCounted(playlistId: String): List<String> = gone[playlistId].orEmpty()
+
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
         if (playlistId == MusicProvider.LIKED_ID) return likedTracks(ctx)
+        val unplayable = ArrayList<String>()
+        gone -= playlistId
         data class Raw(val itemId: String, val videoId: String, val title: String, val channel: String?)
         val raws = ArrayList<Raw>()
         var page: String? = null
@@ -213,11 +220,12 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
             for (item in j["items"].arr) {
                 val vid = item["contentDetails"]["videoId"].str ?: continue
                 val title = item["snippet"]["title"].str ?: continue
-                if (title == "Private video" || title == "Deleted video") continue
+                if (title == "Private video" || title == "Deleted video") { unplayable += vid; continue }
                 raws += Raw(item["id"].str ?: continue, vid, title, item["snippet"]["videoOwnerChannelTitle"].str)
             }
             page = j["nextPageToken"].str
         } while (page != null)
+        gone[playlistId] = unplayable
 
         // Durate (1 unita' di quota ogni 50 video): migliorano molto l'abbinamento.
         val durations = HashMap<String, Long>()
@@ -302,7 +310,8 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
                 else -> return@mapNotNull null
             }
             val (title, artists) = TitleParser.parseYouTube(r.title, r.channel)
-            UnplayableEntry(Track(id = r.videoId, title = title, artists = artists, itemId = r.itemId, available = false), r.index, reason)
+            val named = r.title.isNotBlank() && r.title != "Private video" && r.title != "Deleted video"
+            UnplayableEntry(Track(id = r.videoId, title = title, artists = artists, itemId = r.itemId, available = false), r.index, reason, named = named)
         }
     }
 

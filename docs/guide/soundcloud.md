@@ -1,6 +1,6 @@
 ---
-title: SoundCloud playlists and likes as a sync source
-description: "Use a public SoundCloud set, unlisted set or likes page as the source of a playlist sync to Spotify, Apple Music and other services. No account needed."
+title: "SoundCloud links: what Trackhop can read"
+description: "Which SoundCloud links work as the source of a sync (sets, unlisted sets, likes pages), in which version, what to expect, and what to do when one fails."
 ---
 # SoundCloud: public links as a source
 
@@ -54,4 +54,4 @@ and paste the link in the next step.
   soundcloud.com's own player does, not through an official interface, and SoundCloud changed
   something. Update Trackhop when a new version is out, or [report it](reporting-a-problem).
 
-[Back to the guide](./)
+[Move SoundCloud likes and sets to Spotify](soundcloud-to-spotify), step by step · [Back to the guide](./)

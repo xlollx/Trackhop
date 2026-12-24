@@ -44,6 +44,7 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MultiSyncFlowTest : FlowTest() {
+    // The tests that hold a finger down go by the Compose rule's clock; the others are drawn as in the app (FlowTest.drawnAsInTheApp).
 
     private lateinit var group: SharedGroup
     private fun deezer() = Providers.byId("deezer")!!.label(app.env)
@@ -112,7 +113,7 @@ class MultiSyncFlowTest : FlowTest() {
         // A tap: the group's page, with its services.
         click("Trip mix")
         waitText(s(R.string.nway_delete))
-        waitText(s(R.string.nway_targets))
+        waitText(s(R.string.nway_receive))
         back()
 
         // Delete, from the menu: asked first (the question survives the activity made anew), then the whole group goes; the playlists stay.
@@ -193,7 +194,7 @@ class MultiSyncFlowTest : FlowTest() {
     @Test
     fun theLargeCardSaysWhichServiceIsSyncingToo() {
         seed(minimal = false, style = "satin")
-        launch(tabIntent(MainActivity.TAB_SYNCS))
+        launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Trip mix")
         waitFor("two cards") { cards().size == 2 }
         whileDeezerSyncs {
@@ -213,7 +214,7 @@ class MultiSyncFlowTest : FlowTest() {
     @Test
     fun severalServicesAtWorkShowTogetherAndPauseAndStopReachThemAll() {
         seed(minimal = false, style = "satin")
-        launch(tabIntent(MainActivity.TAB_SYNCS))
+        launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Trip mix")
         val downs = members().map { it.down.id }
         try {
@@ -247,7 +248,7 @@ class MultiSyncFlowTest : FlowTest() {
     @Test
     fun stopOnTheCardEndsTheTurnsOfTheOnesThatWait() {
         seed(minimal = false, style = "satin")
-        launch(tabIntent(MainActivity.TAB_SYNCS))
+        launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Trip mix")
         val (first, second) = members().map { it.down.id }
         try {
@@ -308,7 +309,7 @@ class MultiSyncFlowTest : FlowTest() {
             }
         }
         last(SyncReport("r-off", down.id, down.name, now, 1_000, error = "No internet", netError = "OFFLINE"))
-        launch(tabIntent(MainActivity.TAB_SYNCS))
+        launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Trip mix")
         waitText(s(R.string.pill_stopped_offline) + " · " + deezer())
         assertFalse("no internet is not Needs attention", exists(s(R.string.pill_error), substring = true))
