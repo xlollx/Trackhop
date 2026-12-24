@@ -22,7 +22,7 @@ Halaman yang sama juga mencakup [menggabungkan, memisahkan, dan menghapus duplik
 
 [Ubah urutan playlist](/id/reorder) bekerja pada file, tanpa layanan dan tanpa login:
 
-1. **Dapatkan playlist sebagai file.** Trackhop mengekspor playlist mana pun dari layanan ([Export a playlist to CSV or M3U](export-playlist-csv), dalam bahasa Inggris); CSV Exportify, file M3U atau XSPF, pustaka iTunes atau Apple Music, dan ekspor rekordbox juga bisa dibuka.
+1. **Dapatkan playlist sebagai file.** Trackhop mengekspor playlist mana pun dari layanan ([Mengekspor playlist ke CSV atau M3U](ekspor-playlist-csv)); CSV Exportify, file M3U atau XSPF, pustaka iTunes atau Apple Music, dan ekspor rekordbox juga bisa dibuka.
 2. **Letakkan file** di halaman.
 3. **Pilih urutan**: judul atau artis, A ke Z atau Z ke A, terlama atau terbaru lebih dulu, atau acak. Halaman menampilkan daftar lagu dengan urutan baru, jadi Anda melihat hasilnya sebelum menyimpan apa pun.
 4. **Unduh** playlist dalam format yang Anda mau: CSV, M3U, XSPF, JSPF, WPL, ZPL, atau daftar teks biasa.
@@ -47,4 +47,4 @@ Urutan terlama atau terbaru lebih dulu hanya berfungsi jika file mencatat kapan 
 
 ## Mengembalikan file yang sudah diurutkan ke layanan
 
-File playlist bisa menjadi **sumber** sinkronisasi: *Tools → File playlists → Import file*, lalu *Send to a service* menjadikannya playlist di layanan mana pun yang bisa ditulisi Trackhop. Langkah demi langkahnya ada di [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (dalam bahasa Inggris).
+File playlist bisa menjadi **sumber** sinkronisasi: *Tools → File playlists → Import file*, lalu *Send to a service* menjadikannya playlist di layanan mana pun yang bisa ditulisi Trackhop. Langkah demi langkahnya ada di [Mengekspor playlist ke CSV atau M3U](ekspor-playlist-csv#and-back-in).

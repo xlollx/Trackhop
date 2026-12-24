@@ -47,7 +47,7 @@ i18n: text-list
 “아티스트 - 제목” 줄이 **파일 플레이리스트**가 되고, *서비스로 보내기*를 쓰면 연결해 둔 서비스(Spotify,
 YouTube Music, Apple Music, TIDAL, Deezer 등)에 플레이리스트가 만들어지며, 곡은 모두 동기화가 곡을 찾는
 방식 그대로 검색됩니다. 파일과 목록에 대해 더 알아보려면
-[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in)(영어)를 참고하세요.
+[플레이리스트를 CSV나 M3U로 내보내기](export-playlist-csv-ko#and-back-in)를 참고하세요.
 
 ## 이미 파일이 있다면?
 

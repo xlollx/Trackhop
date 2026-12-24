@@ -601,3 +601,39 @@ reporting-a-problem:
   vi: /guide/bao-cao-su-co
   uk: /guide/povidomyty-pro-problemu
   th: /guide/raingan-panha
+transfer-liked-songs:
+  en: /guide/transfer-liked-songs
+  it: /guide/trasferire-brani-preferiti
+  es: /guide/transferir-canciones-favoritas
+  pt-BR: /guide/transferir-musicas-curtidas
+  fr: /guide/transferer-titres-likes
+  de: /guide/lieblingssongs-uebertragen
+  pl: /guide/przenies-polubione-utwory
+  ru: /guide/perenos-lyubimykh-trekov
+  tr: /guide/begenilen-sarkilari-aktarma
+  ja: /guide/transfer-liked-songs-ja
+  ko: /guide/transfer-liked-songs-ko
+  zh: /guide/transfer-liked-songs-zh
+  id: /guide/pindah-lagu-yang-disukai
+  hi: /guide/pasandida-gaane-transfer
+  vi: /guide/chuyen-bai-hat-da-thich
+  uk: /guide/perenesennya-vpodobanykh-pisen
+  th: /guide/yai-phleng-thi-thukchai
+export-playlist-csv:
+  en: /guide/export-playlist-csv
+  it: /guide/esportare-playlist-csv
+  es: /guide/exportar-playlist-csv
+  pt-BR: /guide/exportar-playlist-csv-m3u
+  fr: /guide/exporter-playlist-csv
+  de: /guide/playlist-als-csv-exportieren
+  pl: /guide/eksport-playlisty-csv
+  ru: /guide/eksport-pleylista-csv
+  tr: /guide/calma-listesi-csv-aktarma
+  ja: /guide/export-playlist-csv-ja
+  ko: /guide/export-playlist-csv-ko
+  zh: /guide/export-playlist-csv-zh
+  id: /guide/ekspor-playlist-csv
+  hi: /guide/playlist-csv-export-hi
+  vi: /guide/xuat-danh-sach-phat-csv
+  uk: /guide/eksport-pleylysta-csv
+  th: /guide/song-ok-playlist-csv

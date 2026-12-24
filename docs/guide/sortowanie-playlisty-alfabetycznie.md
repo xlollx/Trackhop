@@ -30,7 +30,7 @@ Ten sam ekran pozwala też
 [Zmiana kolejności playlisty](/pl/reorder) działa na pliku, bez serwisu i bez logowania:
 
 1. **Weź playlistę jako plik.** Trackhop eksportuje każdą playlistę z serwisu
-   ([Export a playlist to CSV or M3U](export-playlist-csv), po angielsku); otworzą się też plik CSV z
+   ([Eksport playlisty do CSV lub M3U](eksport-playlisty-csv)); otworzą się też plik CSV z
    Exportify, plik M3U lub XSPF, biblioteka iTunes albo Apple Music i eksport z rekordbox.
 2. **Upuść plik** na stronie.
 3. **Wybierz kolejność**: według tytułu lub wykonawcy, od A do Z lub od Z do A, od najstarszych lub od
@@ -67,5 +67,4 @@ prawdopodobna, a nowy plik to playlista w tej kolejności, do zachowania.
 
 Plik playlisty może być **źródłem** synchronizacji: *Narzędzia → Playlisty z plików → Importuj plik*,
 a potem *Wyślij do serwisu* robi z niego playlistę w dowolnym serwisie, do którego Trackhop może
-zapisywać. Krok po kroku w [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in)
-(po angielsku).
+zapisywać. Krok po kroku w [Eksport playlisty do CSV lub M3U](eksport-playlisty-csv#and-back-in).

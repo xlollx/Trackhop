@@ -30,7 +30,7 @@ La stessa schermata permette anche di
 [Riordina una playlist](/it/reorder) lavora su un file, senza servizio e senza accedere:
 
 1. **Procurati la playlist come file.** Trackhop esporta qualsiasi playlist dal servizio
-   ([Export a playlist to CSV or M3U](export-playlist-csv), in inglese); si aprono anche un CSV di
+   ([Esportare una playlist in CSV o M3U](esportare-playlist-csv)); si aprono anche un CSV di
    Exportify, un file M3U o XSPF, una libreria di iTunes o di Apple Music e un export di rekordbox.
 2. **Trascina il file** sulla pagina.
 3. **Scegli un ordine**: per titolo o per artista, da A a Z o da Z a A, dal più vecchio al più
@@ -66,5 +66,4 @@ quanto qualsiasi altro, e il nuovo file è la playlist in quell'ordine, da tener
 
 Un file di playlist può essere la **sorgente** di una sync: *Strumenti → Playlist da file → Importa
 file*, poi *Invia a un servizio* ne fa una playlist su qualsiasi servizio su cui Trackhop può
-scrivere. Passo per passo in [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in)
-(in inglese).
+scrivere. Passo per passo in [Esportare una playlist in CSV o M3U](esportare-playlist-csv#and-back-in).

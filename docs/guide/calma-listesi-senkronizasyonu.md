@@ -25,6 +25,7 @@ Bir listeyi bir kez kopyalamak kolaydır; iki kopyayı aynı tutmak işin can s�
 - [Spotify'dan YouTube Music'e](spotify-youtube-music-aktarma) · [YouTube Music'ten Spotify'a](youtube-music-spotify-aktarma)
 - [Spotify'dan Apple Music'e](spotify-apple-music-aktarma) · [Apple Music'ten Spotify'a](apple-music-spotify-aktarma)
 - [Deezer'dan Spotify'a](deezer-spotify-aktarma) · [TIDAL'dan Spotify'a](tidal-spotify-aktarma) · [Amazon Music'ten Spotify'a](amazon-music-spotify-aktarma)
+- [Beğendiğiniz şarkıları aktarma](begenilen-sarkilari-aktarma)
 - İngilizce: [Spotify ve TIDAL](spotify-to-tidal) · [Spotify ve Amazon Music](spotify-to-amazon-music) · [Spotify ve Qobuz](spotify-qobuz) · [Apple Music ve YouTube Music](apple-music-to-youtube-music) · [Spotify ve kendi Navidrome, Jellyfin veya Plex sunucunuz](spotify-to-navidrome-jellyfin)
 
 Ne kadar tutar (hiç) ve ne gerekir: [listeleri ücretsiz aktarma](calma-listesi-aktarma). Bir şey ters mi gitti? [Sorun giderme](sorun-giderme).
