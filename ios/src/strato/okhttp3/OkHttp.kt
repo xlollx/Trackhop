@@ -124,6 +124,7 @@ class Request private constructor(val url: HttpUrl, val method: String, val head
 
 /** An answer's body, already here whole. */
 class ResponseBody(private val b: Buffer) : AutoCloseable {
+    internal fun peek(max: Long): ResponseBody = ResponseBody(Buffer().also { it.write(b.clone().readByteArray().let { all -> if (all.size > max) all.copyOf(max.toInt()) else all }) })
     fun string(): String = b.readUtf8()
     fun bytes(): ByteArray = b.readByteArray()
     fun source(): BufferedSource = b
@@ -139,7 +140,7 @@ class Connection private constructor() { fun protocol(): Protocol = Protocol.HTT
 class ConnectionSpec private constructor() { companion object { val CLEARTEXT = ConnectionSpec(); val MODERN_TLS = ConnectionSpec(); val COMPATIBLE_TLS = ConnectionSpec() } }
 class CookieJar private constructor() { companion object { val NO_COOKIES = CookieJar() } }
 /** Told only of what [Wire] can know: that a body is about to leave. */
-abstract class EventListener { open fun requestBodyStart(call: Call) {}; open fun callStart(call: Call) {}; open fun callEnd(call: Call) {} }
+abstract class EventListener { open fun connectEnd(call: Call, inetSocketAddress: java.net.InetSocketAddress, proxy: java.net.Proxy, protocol: Protocol?) {}; open fun requestBodyStart(call: Call) {}; open fun callStart(call: Call) {}; open fun callEnd(call: Call) {} }
 fun interface Dns {
     fun lookup(hostname: String): List<java.net.InetAddress>
     companion object { val SYSTEM: Dns = Dns { java.net.InetAddress.getAllByName(it).toList() } }
@@ -147,6 +148,8 @@ fun interface Dns {
 class Response(val request: Request, val code: Int, val headers: Headers, val body: ResponseBody?) : AutoCloseable {
     val isSuccessful: Boolean get() = code in 200..299
     fun header(name: String, default: String? = null): String? = headers[name] ?: default
+    fun headers(name: String): List<String> = headers.values(name)
+    fun peekBody(max: Long): ResponseBody = body?.peek(max) ?: ResponseBody(Buffer())
     override fun close() {}
     class Builder {
         private var request: Request? = null; private var code = -1; private var body: ResponseBody? = null
@@ -178,9 +181,12 @@ class Limits(val connect: Long, val read: Long, val write: Long, val call: Long)
  */
 interface Wire { fun send(request: Request, body: ByteArray?, limits: Limits): Response }
 
+object ConnectionPool { fun evictAll() {} }
 class OkHttpClient internal constructor(private val b: Builder) {
     constructor() : this(Builder())
     fun newBuilder(): Builder = b.copy()
+    /** NSURLSession keeps its connections to itself. */
+    val connectionPool: ConnectionPool get() = ConnectionPool
     fun newCall(request: Request): Call = object : Call {
         private val limit = CallTimeout()
         override fun request() = request

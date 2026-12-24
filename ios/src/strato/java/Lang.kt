@@ -6,6 +6,11 @@ import kotlin.time.TimeSource
 
 object System {
     private val start = TimeSource.Monotonic.markNow()
+    /** Nobody types a password on a phone's terminal: there is none, as for a Java started without one. */
+    fun console(): java.io.Console? = null
+    val `in`: java.io.InputStream = java.io.ByteArrayInputStream(ByteArray(0))
+    val out: java.io.PrintStream = java.io.PrintStream(java.io.Printed)
+    val err: java.io.PrintStream = out
     fun currentTimeMillis(): Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
     fun nanoTime(): Long = start.elapsedNow().inWholeNanoseconds
     private val properties = java.util.concurrent.ConcurrentHashMap<String, String>()
@@ -22,7 +27,8 @@ object System {
 
 /** A thread of Kotlin/Native (a Worker). It cannot be interrupted: nothing here waits without a limit. */
 @OptIn(kotlin.native.concurrent.ObsoleteWorkersApi::class)
-class Thread(val body: () -> Unit, val name: String = "") {
+class Thread(val body: () -> Unit, val name: String) {
+    constructor(body: () -> Unit) : this(body, "")
     var isDaemon: Boolean = false
     private var done: kotlin.native.concurrent.Future<Unit>? = null
     val isAlive: Boolean get() = done?.let { it.state == kotlin.native.concurrent.FutureState.SCHEDULED } ?: false
@@ -41,7 +47,7 @@ class Thread(val body: () -> Unit, val name: String = "") {
 }
 
 @kotlin.native.concurrent.ThreadLocal private val ofThisThread = HashMap<Any, Any?>()
-class ThreadLocal<T : Any> {
+class ThreadLocal<T> {
     @Suppress("UNCHECKED_CAST") fun get(): T? = ofThisThread[this] as T?
     fun set(v: T?) { if (v == null) ofThisThread.remove(this) else ofThisThread[this] = v }
     fun remove() { ofThisThread.remove(this) }

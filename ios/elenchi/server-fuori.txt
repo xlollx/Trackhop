@@ -2,3 +2,4 @@
 Desktop.kt        # the tray, the start with the computer
 DesktopWindow.kt  # Desktop's window (SWT)
 ServerAudio.kt    # MP3 read by a Java library
+MultiUser.kt      # several people on one server, each in a class loader of their own: a phone has one owner

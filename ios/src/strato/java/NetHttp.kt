@@ -11,11 +11,12 @@ class HttpRequest private constructor(internal val whole: okhttp3.Request, inter
         fun timeout(d: Duration): Builder { wait = d; return this }
         fun header(name: String, value: String): Builder { r.addHeader(name, value); return this }
         fun GET(): Builder { r.get(); return this }
-        fun POST(b: Body): Builder { r.post(b.bytes.toRequestBody()); return this }
+        fun method(name: String, b: BodyPublisher): Builder { r.method(name, if (name == "GET" || b.bytes.isEmpty() && name != "POST" && name != "PUT") null else b.bytes.toRequestBody()); return this }
+        fun POST(b: BodyPublisher): Builder { r.post(b.bytes.toRequestBody()); return this }
         fun build() = HttpRequest(r.build(), wait)
     }
-    class Body internal constructor(internal val bytes: ByteArray)
-    object BodyPublishers { fun ofString(s: String) = Body(s.encodeToByteArray()); fun ofByteArray(b: ByteArray) = Body(b); fun noBody() = Body(ByteArray(0)) }
+    class BodyPublisher internal constructor(internal val bytes: ByteArray)
+    object BodyPublishers { fun ofString(s: String) = BodyPublisher(s.encodeToByteArray()); fun ofByteArray(b: ByteArray) = BodyPublisher(b); fun ofFile(p: java.nio.file.Path) = BodyPublisher(p.file.readBytes()); fun noBody() = BodyPublisher(ByteArray(0)) }
     companion object { fun newBuilder(uri: URI) = Builder(uri) }
 }
 class HttpResponse<T> internal constructor(private val code: Int, private val body: T, private val given: HttpHeaders) {

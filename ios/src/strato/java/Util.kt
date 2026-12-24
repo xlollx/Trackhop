@@ -23,6 +23,9 @@ object Base64 {
     fun getEncoder() = Encoder(kotlin.io.encoding.Base64.Default)
     fun getUrlEncoder() = Encoder(kotlin.io.encoding.Base64.UrlSafe)
     fun getDecoder() = Decoder(kotlin.io.encoding.Base64.Default.withPadding(opt))
+    /** Passes over what is not of the alphabet: line ends, spaces. */
+    fun getMimeDecoder() = Mime()
+    class Mime { fun decode(text: String): ByteArray = getDecoder().decode(text.filter { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it in "+/=" }) }
     fun getUrlDecoder() = Decoder(kotlin.io.encoding.Base64.UrlSafe.withPadding(opt))
 }
 

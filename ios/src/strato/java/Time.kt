@@ -44,6 +44,8 @@ class Instant private constructor(private val t: kotlin.time.Instant) : Comparab
 /** The zones and their rules are the phone's own (kotlinx-datetime: NSTimeZone on an iPhone). */
 open class ZoneId internal constructor(internal val zone: kotlinx.datetime.TimeZone) {
     val id: String get() = zone.id
+    /** A zone that never changes is its distance from Greenwich. */
+    fun normalized(): ZoneId = (zone as? kotlinx.datetime.FixedOffsetTimeZone)?.let { ZoneOffset.seconds(it.offset.totalSeconds) } ?: this
     val rules: java.time.zone.ZoneRules get() = java.time.zone.ZoneRules(this)
     override fun equals(other: Any?): Boolean = other is ZoneId && other.id == id
     override fun hashCode(): Int = id.hashCode()
@@ -164,6 +166,9 @@ class LocalDateTime(private val date: LocalDate, private val time: LocalTime) : 
     override fun toString(): String = "${date}T$time"
     fun toLocalDate() = date
     fun toLocalTime() = time
+    /** Time is kept to the second here: there is nothing smaller to take away. */
+    fun withNano(n: Int) = this
+    fun withSecond(n: Int) = LocalDateTime(date, LocalTime.ofSecondOfDay((time.toSecondOfDay() - time.second + n).toLong()))
     companion object {
         fun of(d: LocalDate, t: LocalTime) = LocalDateTime(d, t)
         fun of(y: Int, m: Int, d: Int, h: Int, min: Int) = LocalDateTime(LocalDate.of(y, m, d), LocalTime.of(h, min))

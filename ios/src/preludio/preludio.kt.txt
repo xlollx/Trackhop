@@ -9,6 +9,9 @@ import kotlinx.coroutines.IO as NativeIO
 
 internal typealias System = java.lang.System
 internal typealias Thread = java.lang.Thread
+internal typealias ThreadLocal<T> = java.lang.ThreadLocal<T>
+internal typealias Runtime = java.lang.Runtime
+internal typealias VirtualMachineError = kotlin.OutOfMemoryError
 internal typealias Math = java.lang.Math
 internal typealias Character = java.lang.Character
 internal typealias Integer = java.lang.Integer

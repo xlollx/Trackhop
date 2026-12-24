@@ -97,7 +97,7 @@ class ByteArrayInputStream(private val bytes: ByteArray, private var at: Int = 0
 }
 
 /** Reads through [input], and can go back as far as the mark set last. */
-class BufferedInputStream(private val input: InputStream) : InputStream() {
+class BufferedInputStream(private val input: InputStream, size: Int = 8192) : InputStream() {
     private var kept: ByteArrayOutputStream? = null
     private var again: ByteArrayInputStream? = null
     override fun read(): Int {
@@ -122,11 +122,13 @@ abstract class OutputStream : AutoCloseable {
         override fun close() = this@OutputStream.close()
     }
     fun bufferedWriter(charset: Charset = Charsets.UTF_8): Writer = BufferedOutputStream(this).writer(charset)
+    fun buffered(size: Int = 8192): OutputStream = this as? BufferedOutputStream ?: BufferedOutputStream(this, size)
 }
 abstract class Writer : AutoCloseable, Appendable {
     abstract fun write(s: String)
     open fun flush() {}
     override fun close() {}
+    fun buffered(): Writer = this
     override fun append(value: Char): Writer { write(value.toString()); return this }
     override fun append(value: CharSequence?): Writer { write(value.toString()); return this }
     override fun append(value: CharSequence?, startIndex: Int, endIndex: Int): Writer { write(value.toString().substring(startIndex, endIndex)); return this }
@@ -137,7 +139,14 @@ class PrintStream(private val out: OutputStream, private val flushes: Boolean = 
     override fun write(bytes: ByteArray, at: Int, length: Int) = out.write(bytes, at, length)
     fun print(s: Any?) { out.write(s.toString().encodeToByteArray()); if (flushes) out.flush() }
     fun println(s: Any?) = print("$s\n")
+    fun println() = print("\n")
 }
+/** What the app prints: on a Mac it shows in Xcode, on a phone nobody reads it. */
+object Printed : OutputStream() {
+    override fun write(b: Int) = write(byteArrayOf(b.toByte()), 0, 1)
+    override fun write(bytes: ByteArray, at: Int, length: Int) = kotlin.io.print(bytes.decodeToString(at, at + length))
+}
+class Console private constructor() { fun readPassword(vararg ask: Any?): CharArray? = null; fun readLine(vararg ask: Any?): String? = null }
 
 class ByteArrayOutputStream(size: Int = 32) : OutputStream() {
     private var buf = ByteArray(size.coerceAtLeast(16))
@@ -174,6 +183,10 @@ class BufferedReader(private val from: Reader, size: Int = 8192) : Reader() {
     private val held = CharArray(size); private var at = 0; private var end = 0
     private fun more(): Boolean { if (at < end) return true; at = 0; end = from.read(held, 0, held.size).coerceAtLeast(0); return end > 0 }
     override fun read(into: CharArray, at: Int, length: Int): Int { if (!more()) return -1; val n = minOf(length, end - this.at); held.copyInto(into, at, this.at, this.at + n); this.at += n; return n }
+    private var marked = 0
+    /** Within what is held: enough for a look at the first letter, the only use here. */
+    fun mark(limit: Int) { more(); marked = this.at }
+    fun reset() { this.at = marked }
     fun readLine(): String? {
         if (!more()) return null
         return buildString { while (more()) { val c = held[at++]; if (c == '\n') break; if (c == '\r') { if (more() && held[at] == '\n') at++; break }; append(c) } }
@@ -230,6 +243,8 @@ class File(path: String) : Comparable<File> {
     val nameWithoutExtension: String get() = name.substringBeforeLast('.')
     val invariantSeparatorsPath: String get() = path
     val absolutePath: String get() = path
+    val isAbsolute: Boolean get() = path.startsWith("/")
+    val absoluteFile: File get() = if (isAbsolute) this else canonicalFile
     val canonicalFile: File get() = platform.posix.realpath(path, null)?.let { p -> File(p.toKString()).also { platform.posix.free(p) } } ?: if (name.isEmpty() || path == "." || path == "/") throw IOException(path) else File(parentFile.canonicalFile, name) // Not there (yet): the real folder and the name, as on the JVM.
     val canonicalPath: String get() = canonicalFile.path
     val isFile: Boolean get() = exists() && !isDirectory
@@ -279,7 +294,7 @@ class File(path: String) : Comparable<File> {
     fun appendText(text: String, charset: Charset = Charsets.UTF_8) = FileOutputStream(this, true).use { it.write(charset.encode(text)) }
     fun copyTo(to: File, overwrite: Boolean = false): File = to.also { it.writeBytes(readBytes()) }
     fun relativeTo(base: File): File = File(path.removePrefix(base.path).trimStart('/'))
-    fun walkTopDown(): Sequence<File> = sequence { yield(this@File); if (isDirectory) listFiles()?.forEach { yieldAll(it.walkTopDown()) } }
+    fun walkTopDown(): FileTreeWalk = FileTreeWalk(this) { true }
     companion object {
         const val separator = "/"; const val separatorChar = '/'
         fun createTempFile(prefix: String, suffix: String?, dir: File? = null): File =
@@ -289,4 +304,10 @@ class File(path: String) : Comparable<File> {
     override fun equals(other: Any?): Boolean = other is File && other.path == path
     override fun hashCode(): Int = path.hashCode()
     override fun toString(): String = path
+}
+
+class FileTreeWalk internal constructor(private val root: File, private val enters: (File) -> Boolean) : Sequence<File> {
+    fun onEnter(enter: (File) -> Boolean) = FileTreeWalk(root, enter)
+    private fun of(f: File): Sequence<File> = sequence { if (!f.isDirectory) yield(f) else if (enters(f)) { yield(f); f.listFiles()?.forEach { yieldAll(of(it)) } } }
+    override fun iterator(): Iterator<File> = of(root).iterator()
 }

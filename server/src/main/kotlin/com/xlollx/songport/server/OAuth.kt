@@ -545,7 +545,7 @@ internal class OAuth(
 
     private fun normal(u: String): String = runCatching {
         val uri = URI(u.trim())
-        "${uri.scheme.lowercase()}://${uri.rawAuthority.lowercase()}${uri.rawPath.orEmpty().trimEnd('/')}"
+        "${uri.scheme!!.lowercase()}://${uri.rawAuthority.lowercase()}${uri.rawPath.orEmpty().trimEnd('/')}"
     }.getOrDefault(u.trim())
 
     private fun bearer(header: String?): String? = header?.takeIf { it.startsWith("Bearer ") }?.substring(7)?.trim()

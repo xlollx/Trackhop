@@ -19,11 +19,14 @@ class URI(private val text: String) {
         if (BAD_PERCENT.containsMatchIn(text)) throw URISyntaxException(text, "bad percent")
     }
     val scheme: String? = m.groups[1]?.value
-    val rawAuthority: String? = m.groups[2]?.value
+    private val authority: String? = m.groups[2]?.value
+    /** As Java's, that is null for an address without one: who asks for it takes it as there, or looks inside a try. */
+    val rawAuthority: String get() = authority ?: throw NullPointerException("no authority in the address")
+    val rawUserInfo: String? = authority?.takeIf { '@' in it }?.substringBeforeLast('@')
     val rawPath: String? = m.groups[3]?.value
     val rawQuery: String? = m.groups[4]?.value
     val rawFragment: String? = m.groups[5]?.value
-    private val hostPort = rawAuthority?.substringAfterLast('@')
+    private val hostPort = authority?.substringAfterLast('@')
     val port: Int = hostPort?.let { PORT.find(it)?.groupValues?.get(1)?.toIntOrNull() } ?: -1
     val host: String? = hostPort?.replace(PORT, "")?.takeIf { it.isNotEmpty() && '_' !in it }
     val path: String? get() = rawPath?.let { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }
@@ -34,15 +37,16 @@ class URI(private val text: String) {
         if (r.scheme != null) return r
         val head = scheme?.let { "$it:" }.orEmpty()
         val tail = r.rawQuery?.let { "?$it" }.orEmpty() + r.rawFragment?.let { "#$it" }.orEmpty()
-        if (r.rawAuthority != null) return URI(head + to)
+        if (r.authority != null) return URI(head + to)
         val p = r.rawPath.orEmpty()
-        val at = head + rawAuthority?.let { "//$it" }.orEmpty()
+        val at = head + authority?.let { "//$it" }.orEmpty()
         if (p.isEmpty()) return URI(at + rawPath.orEmpty() + (if (r.rawQuery != null) tail else rawQuery?.let { "?$it" }.orEmpty() + tail))
         val whole = if (p.startsWith('/')) p else rawPath.orEmpty().substringBeforeLast('/', "") + "/" + p
         val out = ArrayList<String>(); val steps = whole.split('/')
         steps.forEachIndexed { i, s -> when (s) { "." -> if (i == steps.lastIndex) out += ""; ".." -> { if (out.size > 1) out.removeAt(out.lastIndex); if (i == steps.lastIndex) out += "" }; else -> out += s } }
         return URI(at + out.joinToString("/") + tail)
     }
+    fun toURL(): URL = URL(text)
     override fun toString(): String = text
     override fun equals(other: Any?): Boolean = other is URI && other.text == text
     override fun hashCode(): Int = text.hashCode()
@@ -54,6 +58,7 @@ class URI(private val text: String) {
 }
 
 object URLEncoder {
+    fun encode(s: String, charset: java.nio.charset.Charset): String = encode(s, charset.name)
     fun encode(s: String, charset: String): String = buildString {
         for (b in s.encodeToByteArray()) {
             val c = (b.toInt() and 0xFF).toChar()
@@ -67,6 +72,7 @@ object URLEncoder {
 }
 
 object URLDecoder {
+    fun decode(s: String, charset: java.nio.charset.Charset): String = decode(s, charset.name)
     fun decode(s: String, charset: String): String {
         val out = java.io.ByteArrayOutputStream(s.length); var i = 0
         while (i < s.length) when (val c = s[i]) {
@@ -106,7 +112,7 @@ class Socket : AutoCloseable {
 open class InetAddress(val address: ByteArray) {
     private fun at(i: Int) = address[i].toInt() and 0xFF
     private val v4 get() = address.size == 4
-    val hostAddress: String? get() = if (v4) address.indices.joinToString(".") { at(it).toString() } else (0 until 16 step 2).joinToString(":") { (at(it) * 256 + at(it + 1)).toString(16) }
+    val hostAddress: String get() = if (v4) address.indices.joinToString(".") { at(it).toString() } else (0 until 16 step 2).joinToString(":") { (at(it) * 256 + at(it + 1)).toString(16) }
     val isAnyLocalAddress: Boolean get() = address.all { it == 0.toByte() }
     val isMulticastAddress: Boolean get() = if (v4) at(0) and 0xF0 == 0xE0 else at(0) == 0xFF
     val isLinkLocalAddress: Boolean get() = if (v4) at(0) == 169 && at(1) == 254 else at(0) == 0xFE && at(1) and 0xC0 == 0x80

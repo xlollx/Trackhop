@@ -19,6 +19,7 @@ abstract class DateFormat {
     }
 }
 class SimpleDateFormat(val pattern: String, val locale: Locale) : DateFormat() {
+    constructor(pattern: String) : this(pattern, Locale.getDefault())
     override fun format(d: Date): String = com.xlollx.songport.ios.Dates.run { format(pattern, parts(d.time)) }
     override fun parse(s: String): Date? = com.xlollx.songport.ios.Dates.read(s, pattern).let { p -> Date(java.time.ZonedDateTime.of(p.year, p.month, p.day, p.hour, p.minute, p.second, 0, java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()) }
 }

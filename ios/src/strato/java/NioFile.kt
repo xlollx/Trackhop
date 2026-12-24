@@ -7,7 +7,14 @@ import kotlinx.cinterop.refTo
 import kotlinx.cinterop.toKString
 import platform.posix.getenv
 
-class Path(val file: java.io.File) : Comparable<Path> {
+class Path(val file: java.io.File) : Comparable<Path>, Iterable<Path> {
+    private val steps: List<String> get() = file.path.split('/').filter { it.isNotEmpty() }
+    override fun iterator(): Iterator<Path> = steps.map { Path(java.io.File(it)) }.iterator()
+    fun relativize(to: Path): Path {
+        val a = steps; val b = to.steps; var same = 0
+        while (same < a.size && same < b.size && a[same] == b[same]) same++
+        return Path(java.io.File((List(a.size - same) { ".." } + b.drop(same)).joinToString("/")))
+    }
     fun toFile(): java.io.File = file
     val parent: Path? get() = if (file.path == "/" || '/' !in file.path) null else Path(file.parentFile)
     val fileName: Path get() = Path(java.io.File(file.name))
