@@ -100,6 +100,13 @@ jobs:
           for s, k, n in sorted(rows):
               if s != 'skipped': print(f'- {s}: {k} {n}')
           print(f'\n{sum(r[0]=="passed" for r in rows)} passed, {sum(r[0]=="failed" for r in rows)} failed, {sum(r[0]=="skipped" for r in rows)} skipped (other servers not configured)')
+          # What this server cannot do, by name and with the reason (MoreServersE2E).
+          for f in glob.glob('android/core/build/test-results/test/*MoreServersE2E*.xml'):
+              out = ET.parse(f).getroot().findtext('system-out') or ''
+              for l in out.splitlines():
+                  if l.startswith('E2E skip: '): print('- ' + l)
+          # A server that was not found leaves every test skipped: not a green job.
+          if not any(r[0] == 'passed' for r in rows): raise SystemExit('no test ran')
           PY
           } >> "$GITHUB_STEP_SUMMARY"
 
