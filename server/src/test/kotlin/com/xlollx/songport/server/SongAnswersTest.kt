@@ -62,7 +62,7 @@ class SongAnswersTest {
         override suspend fun createPlaylist(ctx: Env, name: String, description: String) = throw IllegalStateException()
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { songs += tracks }
         override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) { songs.removeAll { s -> tracks.any { it.id == s.id } } }
-        override suspend fun reorderTracks(ctx: Env, playlistId: String, orderedIds: List<String>) { val by = songs.associateBy { it.id }; songs.clear(); songs += orderedIds.mapNotNull { by[it] } }
+        override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) { songs.clear(); songs += ordered }
     }
 
     private val mem = Mem()

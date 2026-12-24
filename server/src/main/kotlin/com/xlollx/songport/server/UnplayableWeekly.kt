@@ -60,7 +60,7 @@ internal fun Web.playlistCheckCard(path: String): String {
     val can = PlaylistCheck.services(env).map { it.label(env) }
     return """<form method="post" action="${h(path)}" class="card"><input type="hidden" name="action" value="weekly"><input type="hidden" name="both" value="1">
 <label class="check"><input type="checkbox" name="weekly"${if (PlaylistCheck.on(env)) " checked" else ""}> ${h(env.text("notices_switch"))}</label>
-<p class="muted">${h(env.text("notices_switch_desc"))}${if (can.isEmpty()) "" else " ${h(can.joinToString(", "))}."}</p>
+<p class="muted">${h(env.text("notices_switch_desc"))}${if (can.isEmpty()) "" else " (${h(can.joinToString(", "))})"}</p>
 <label class="check"><input type="checkbox" name="watch"${if (env.store.data.settings.watchNotices) " checked" else ""}> ${h(env.text("notices_watch_switch"))}</label>
 <p class="muted">$told${last?.let { " ${h(env.text("notices_last", Html.date(it.at)))}: ${h(UnplayableWeekly.summary(it))}" } ?: ""}</p>
 <div class="actions"><button class="secondary">Save</button> <button class="secondary" name="now" value="1">${h(env.text("notices_check_now"))}</button></div></form>"""
