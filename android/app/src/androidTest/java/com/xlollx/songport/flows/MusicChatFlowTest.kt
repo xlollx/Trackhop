@@ -35,6 +35,8 @@ import kotlin.concurrent.thread
  */
 @RunWith(AndroidJUnit4::class)
 class MusicChatFlowTest : FlowTest() {
+    // What the bot brings comes from another thread.
+    override val drawnAsInTheApp = true
     private val env get() = AndroidEnv.of(app)
     private val bot = "1".repeat(9) + ":" + "Fake" + "x".repeat(31)
     private val group = -100777L
