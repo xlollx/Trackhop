@@ -13,7 +13,7 @@ i18n: start
 
 | Nereden | Notlar |
 |---|---|
-| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Kaynak koddan F-Droid tarafından derlenir ve GitHub APK'sıyla aynı anahtarla imzalanır (yeniden üretilebilir derleme); bu nedenle ikisi birbirini güncelleyebilir. Yeni sürümler GitHub'dan birkaç gün sonra gelir. |
+| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Kaynak koddan F-Droid tarafından derlenir ve GitHub APK'sıyla aynı anahtarla imzalanır (yeniden üretilebilir derleme); bu nedenle ikisi birbirini güncelleyebilir. GitHub'ın birkaç sürüm gerisinde kalabilir. |
 | [Obtainium](https://github.com/ImranR98/Obtainium) | `https://github.com/xlollx/Trackhop` adresini ekleyin: her yeni GitHub sürümü telefonunuza kendiliğinden gelir. |
 | [GitHub Releases](https://github.com/xlollx/Trackhop/releases/latest) | Her sürümün imzalı APK'sı. |
 | [Huawei AppGallery](https://appgallery.huawei.com/app/C119677919) | Mağaza sürümü: yalnızca resmi API'ler. Ücretsiz [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) eklentisi hızlı yolları ekler ([Hangi Trackhop?](versions)). |

@@ -1,7 +1,7 @@
 ---
 bridge: false
-title: Playlist sync on a NAS or home server (Synology, UGREEN, Unraid, TrueNAS, Raspberry Pi)
-description: Run Trackhop with Docker on a Synology, UGREEN, Unraid, TrueNAS or Raspberry Pi and keep playlists in sync between Spotify, YouTube Music, TIDAL, Navidrome, Jellyfin and Plex around the clock. Free and open source.
+title: "Trackhop on a NAS: Synology, UGREEN, Unraid, TrueNAS"
+description: "How to set up Trackhop's container on a Synology, UGREEN, Unraid or TrueNAS box, or a Raspberry Pi, to keep playlists in sync around the clock. Free."
 ---
 
 # Playlist sync on a NAS or home server

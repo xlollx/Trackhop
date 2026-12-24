@@ -36,6 +36,7 @@ class LiveOneBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override val noteName = "provider_note_liveone"
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     /** Another account: where the WebView keeps profiles apart and the connectors take a slot (see [WebAccounts]). */
     override val supportsMultipleAccounts: Boolean get() = WebAccounts.allowed(STATUS)
     override val statusMethod: String get() = STATUS

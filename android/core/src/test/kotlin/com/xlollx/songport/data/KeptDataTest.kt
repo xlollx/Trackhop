@@ -90,6 +90,7 @@ class KeptDataTest {
         "matchUsed" to AGAIN, "missCache" to AGAIN, "missRevision" to AGAIN, "serverMissRevision" to AGAIN, "presentUnlisted" to AGAIN,
         "keptOnRemoval" to AGAIN, "lastWrites" to AGAIN, "quota" to AGAIN, "idChecks" to AGAIN,
         "pairStates" to AGAIN, // the first run of a two-way pair notes the state and removes nothing
+        "listingGaps" to AGAIN, // each run counts its source again; the restore only marks the syncs that had run, so their first run here removes nothing on a gap it has not seen before
         "removalConfirmations" to DEVICE, "shrinkConfirmations" to DEVICE, // a yes to one run
         "toFixLater" to DEVICE, "scheduleOffer" to DEVICE, "scheduleOffered" to DEVICE, "dailyResume" to DEVICE,
     )
@@ -102,6 +103,7 @@ class KeptDataTest {
         lastWrites = mapOf("j" to LastWrites("b")), ignoredTracks = setOf("a:3>b"), settings = Settings(isrcLookup = false),
         quota = mapOf("youtube" to QuotaDay("2026-12-23", 1)), removalConfirmations = mapOf("j" to RemovalConfirmation(setOf("x"), 1)), shrinkConfirmations = mapOf("j" to 1L),
         wrapped = listOf(Wrapped.Saved("w", 1, 2026, 10)), pairStates = mapOf("p" to PairState("a", "b")),
+        listingGaps = mapOf("j" to com.xlollx.songport.sync.ListingGap("csv|a", gap = 2)),
         wanted = mapOf("w" to WantedMark(1, got = true)), wantedSince = 1, wantedImports = listOf(WantedImport("app", "A song")),
         reviewDecisions = mapOf("a:3>b" to ReviewDecision(DecisionKind.IGNORE, null, 1)), handedOver = mapOf("j" to HandedOver("s", 1, true)), serverPairs = mapOf("j" to "s"),
         groups = listOf(SharedGroup("0123456789abcdef", "A multi sync", "c", "c", "", transport = Invite.LOCAL)),

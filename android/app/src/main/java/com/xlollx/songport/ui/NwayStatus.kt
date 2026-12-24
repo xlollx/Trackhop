@@ -5,6 +5,7 @@ import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
 import com.xlollx.songport.shared.Nway
+import com.xlollx.songport.shared.toConfirm
 
 /**
  * How a multi sync stands, from its services' last runs, by the rules of every other card
@@ -15,7 +16,7 @@ internal object NwayStatus {
     /** One service of the group: the state its card would show, the sync and the run it comes from, and the count that goes with it. */
     data class Member(
         val member: Nway.Member, val status: CardStatus, val job: SyncJob, val report: SyncReport?,
-        /** Removals on hold ([CardStatus.HELD_BACK]), songs to add next run ([CardStatus.NOT_ADDED]), not found ([CardStatus.NOT_FOUND]) or matches to check ([CardStatus.TO_CHECK]); else 0. */
+        /** Removals on hold ([CardStatus.HELD_BACK], [CardStatus.TO_CONFIRM]: 0 where no run has counted them yet), songs to add next run ([CardStatus.NOT_ADDED]), not found ([CardStatus.NOT_FOUND]) or matches to check ([CardStatus.TO_CHECK]); else 0. */
         val count: Int = 0,
         /** Songs its own last runs did not find, whatever its state says first, and the run that left most of them. */
         val notFound: Int = 0, val notFoundReport: SyncReport? = null,
@@ -49,7 +50,7 @@ internal object NwayStatus {
      * removals on hold, as on a card; no internet is not a failure (the sync runs again by itself),
      * so it only shows when nothing else is waiting.
      */
-    private val SERIOUS = listOf(CardStatus.ERROR, CardStatus.HELD_BACK, CardStatus.INCOMPLETE, CardStatus.NOT_ADDED, CardStatus.NOT_FOUND, CardStatus.TO_CHECK, CardStatus.OFFLINE, CardStatus.GOES_ON)
+    private val SERIOUS = listOf(CardStatus.ERROR, CardStatus.TO_CONFIRM, CardStatus.HELD_BACK, CardStatus.INCOMPLETE, CardStatus.NOT_ADDED, CardStatus.NOT_FOUND, CardStatus.TO_CHECK, CardStatus.OFFLINE, CardStatus.GOES_ON)
 
     private fun rank(s: CardStatus): Int = SERIOUS.indexOf(s).let { if (it < 0) SERIOUS.size else it }
 
@@ -63,9 +64,12 @@ internal object NwayStatus {
 
     /** [m] at rest: the more serious of its two syncs (a target has one). */
     fun member(d: StoreData, m: Nway.Member): Member {
-        val (status, job, r) = listOfNotNull(one(d, m.down), m.up?.let { one(d, it) }).minByOrNull { rank(it.first) }!!
+        val worst = listOfNotNull(one(d, m.down), m.up?.let { one(d, it) }).minByOrNull { rank(it.first) }!!
+        // An exact copy nobody has said yes to: its own songs wait, counted by a run or not. Only a failure comes before.
+        val (status, job, r) = if (m.toConfirm && rank(worst.first) > rank(CardStatus.TO_CONFIRM)) Triple(CardStatus.TO_CONFIRM, m.down, report(d, m.down)) else worst
         val count = when (status) {
             CardStatus.HELD_BACK -> listOfNotNull(report(d, m.down), m.up?.let { report(d, it) }).maxOf { it.heldBack }
+            CardStatus.TO_CONFIRM -> r?.heldBack ?: 0
             // Matched songs the service did not take this time: the next run adds them.
             CardStatus.NOT_ADDED -> r?.notAdded?.size ?: 0
             // What the service lacks is in the report of the sync that brings the group to it.

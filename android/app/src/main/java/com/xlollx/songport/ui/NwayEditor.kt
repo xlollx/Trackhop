@@ -1,7 +1,9 @@
 package com.xlollx.songport.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -18,20 +20,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Speaker
-import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,11 +42,11 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -66,7 +67,9 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.shared.Invite
 import com.xlollx.songport.shared.Nway
+import com.xlollx.songport.shared.NwayChanges
 import com.xlollx.songport.shared.NwayEdit
+import com.xlollx.songport.shared.NwayForm
 import com.xlollx.songport.sync.Scheduler
 import com.xlollx.songport.sync.Schedules
 import com.xlollx.songport.sync.Timing
@@ -78,76 +81,40 @@ import kotlinx.coroutines.withContext
 /** For the UI tests: the multi-sync editor's Wi-Fi only switch. */
 const val NWAY_WIFI_TAG = "nway-wifi"
 
-/** For the UI tests: the multi-sync editor's source row, a target's row by its place, and a target sheet's choice by its way. */
-const val NWAY_SOURCE_ROW_TAG = "nway-source"
-fun nwayTargetTag(index: Int) = "nway-target-$index"
-fun nwayModeTag(mode: NwayEdit.Mode) = "nway-mode-" + mode.name.lowercase()
+/** For the UI tests: a playlist's row in the editor by its place in the list, "Add a playlist", and the row where the sync starts while none is chosen. */
+fun nwayRowTag(index: Int) = "nway-row-$index"
+const val NWAY_ADD_TAG = "nway-add"
+const val NWAY_START_TAG = "nway-start"
 
 private const val FS = "\u001f"
 
-private fun encode(i: NwayEdit.Item) = listOf(i.provider, i.playlistId.orEmpty(), i.name, i.count.toString(), i.mode.name, i.downId.orEmpty()).joinToString(FS)
-private fun decode(s: String): NwayEdit.Item? = s.split(FS).takeIf { it.size == 6 }?.let { f ->
-    NwayEdit.Item(f[0], f[1].ifEmpty { null }, f[2], f[3].toIntOrNull() ?: -1, runCatching { NwayEdit.Mode.valueOf(f[4]) }.getOrDefault(NwayEdit.Mode.KEEP), f[5].ifEmpty { null })
+private fun encode(i: NwayEdit.Item) = listOf(i.provider, i.playlistId.orEmpty(), i.name, i.count.toString(), i.mode.name, i.downId.orEmpty(), i.owned?.toString().orEmpty()).joinToString(FS)
+private fun decode(s: String): NwayEdit.Item? = s.split(FS).takeIf { it.size >= 6 }?.let { f ->
+    NwayEdit.Item(f[0], f[1].ifEmpty { null }, f[2], f[3].toIntOrNull() ?: -1, runCatching { NwayEdit.Mode.valueOf(f[4]) }.getOrDefault(NwayEdit.Mode.KEEP), f[5].ifEmpty { null }, f.getOrNull(6)?.toBooleanStrictOrNull())
 }
 
-/** The editor's source across a rotation ("" for none yet). */
-private val ItemSaver = Saver<NwayEdit.Item?, String>(save = { it?.let(::encode).orEmpty() }, restore = { decode(it) })
+/** This draft without whose its playlists are: a fact found out, not a change of the user's. */
+private fun NwayEdit.Draft.unasked() = copy(source = source?.copy(owned = null), targets = targets.map { it.copy(owned = null) })
+
 private val ItemsSaver = listSaver<List<NwayEdit.Item>, String>(save = { it.map(::encode) }, restore = { it.mapNotNull(::decode) })
 
-@Composable
-internal fun modeLabel(mode: NwayEdit.Mode): String = stringResource(
-    when (mode) { NwayEdit.Mode.EXACT -> R.string.shared_mode_exact; NwayEdit.Mode.KEEP -> R.string.shared_mode_keep; NwayEdit.Mode.TWO_WAY -> R.string.editor_bidirectional },
-)
-
-/** A playlist of the sync by its name, as the sync editor says it: "♥ Liked songs" for that list. */
-@Composable
-private fun itemTitle(i: NwayEdit.Item): String =
-    if (i.playlistId == null) stringResource(R.string.nway_new_playlist) else playlistDisplayName(i.playlistId, i.name, Providers.byId(i.provider)?.serviceId)
-
 /**
- * A target's three ways to follow, as its sheet and "Add a target" offer them ([nwayModeTag]). Liked
- * songs follows only the ways the sync can take it ([NwayEdit.modes]): the others are shown off, with why.
- */
-@Composable
-internal fun NwayModeRows(provider: String, playlistId: String?, selected: NwayEdit.Mode, onPick: (NwayEdit.Mode) -> Unit) {
-    val ok = NwayEdit.modes(provider, playlistId)
-    val liked = NwayEdit.isLiked(playlistId)
-    for ((mode, desc) in listOf(
-        NwayEdit.Mode.EXACT to R.string.nway_mode_exact_desc, NwayEdit.Mode.KEEP to R.string.nway_mode_keep_desc, NwayEdit.Mode.TWO_WAY to R.string.nway_mode_two_way_desc,
-    )) {
-        val can = mode in ok
-        val text = when {
-            !liked -> stringResource(desc)
-            mode == NwayEdit.Mode.EXACT -> stringResource(R.string.nway_liked_no_exact)
-            mode == NwayEdit.Mode.KEEP -> stringResource(R.string.nway_liked_keep_desc)
-            !can -> stringResource(R.string.nway_liked_target_only, nwayService(provider))
-            else -> stringResource(desc)
-        }
-        PrefRow(
-            null, modeLabel(mode), text, Modifier.testTag(nwayModeTag(mode)), enabled = can, chevron = false,
-            trailing = { RadioButton(selected = selected == mode, onClick = { onPick(mode) }, enabled = can) },
-        ) { onPick(mode) }
-    }
-}
-
-/**
- * New sync › Multi sync, and Edit on a multi sync (2.1.1): the classic editor's look and steps for a
- * sync with one source and several targets. 1 Source, 2 Targets (each with one way to follow, in its
- * sheet), 3 Options (name, colour, tags, schedule); Preview at the bottom says what saving does.
- * Nothing is changed until then, and then all of it is, as one change.
+ * New sync › Multi sync, and Edit on a multi sync (2.5.0): at the top "Copy from one" or "Keep them
+ * equal" (NwayForm), then the playlists in groups by what happens to them, each with its one question
+ * in its sheet, then the options (name, colour, tags, schedule). Preview at the bottom says what saving
+ * does. Nothing is changed until then, and then all of it is, as one change.
  *
  * [groupId] null: a new one, optionally from [startSource] (the classic editor's source, kept when
- * the user switches). [onClassic]: "One target", back to the classic editor with the source chosen.
- * [onPrevious]: the screen this one takes the place of, still there with every option it had.
+ * the user switches). [open]: what the group's page asked for, open at once: [NwayOpen.ADD],
+ * [NwayOpen.START] or another playlist for one of its own ([NwayOpen.change]). [onClassic]: a classic
+ * sync instead, with the playlist it starts from.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NwayEditorScreen(
-    groupId: String?, startSource: PlaylistRef? = null,
-    /** Opened by the group page's "Add a target": the playlist picker for one more target, at once. */
-    addTarget: Boolean = false,
+    groupId: String?, startSource: PlaylistRef? = null, open: String? = null,
     onClose: () -> Unit, onDone: () -> Unit,
-    onClassic: ((PlaylistRef?) -> Unit)? = null, onPrevious: () -> Unit = {},
+    onClassic: ((PlaylistRef?) -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     val env = ctx.env
@@ -163,14 +130,26 @@ fun NwayEditorScreen(
     val card = opened?.third
 
     var name by rememberSaveable { mutableStateOf(opened?.second?.name.orEmpty()) }
-    var source by rememberSaveable(stateSaver = ItemSaver) {
-        // The classic editor's source: a playlist, or Liked songs where the multi sync can take it as its source; no other library list.
-        mutableStateOf(opened?.second?.source ?: startSource?.takeIf {
-            !it.playlistId.isNullOrBlank() && writableServices(ctx, false).any { p -> p.id == it.provider } &&
-                (!MusicProvider.isLibrary(it.playlistId) || NwayEdit.canBeSource(it.provider, it.playlistId))
+    val first = remember(groupId) {
+        opened?.second?.let { NwayForm.of(it) } ?: NwayForm.new(startSource?.takeIf {
+            // The classic editor's source: a playlist, or Liked songs where the sync can start from it; no other library list.
+            !it.playlistId.isNullOrBlank() && it.provider != com.xlollx.songport.providers.LocalFilesProvider.serviceId && Connections.connected(env).any { p -> p.id == it.provider } &&
+                NwayEdit.canBeSource(it.provider, it.playlistId, env, equal = false)
         }?.let { NwayEdit.Item(it.provider, it.playlistId, it.playlistName.ifBlank { if (NwayEdit.isLiked(it.playlistId)) ctx.getString(R.string.liked_songs) else "" }) })
     }
-    var targets by rememberSaveable(stateSaver = ItemsSaver) { mutableStateOf(opened?.second?.targets.orEmpty()) }
+    var items by rememberSaveable(stateSaver = ItemsSaver) { mutableStateOf(first.items) }
+    var equal by rememberSaveable { mutableStateOf(first.equal) }
+    // The list as the other choice had it: going there and back changes nothing.
+    var others by rememberSaveable(stateSaver = ItemsSaver) { mutableStateOf(emptyList()) }
+    val form = NwayForm(items, equal)
+    fun set(f: NwayForm) { items = f.items; equal = f.equal; others = emptyList() }
+    fun choose(to: Boolean) {
+        if (to == equal) return
+        val back = others.takeIf { o -> o.size == items.size && o.map { it.provider to it.playlistId }.toSet() == items.map { it.provider to it.playlistId }.toSet() }
+        val next = back?.let { NwayForm(it, to) } ?: NwayForm(items, equal).withEqual(to, env)
+        val left = items
+        set(next); others = left
+    }
     // Options, as the classic editor holds them: the card's colour or label, its tags, and when it runs.
     var color by rememberSaveable { mutableStateOf(card?.label ?: card?.color) }
     var tagDraft by rememberSaveable(stateSaver = TagDraftSaver) { mutableStateOf(TagDraft(card?.tags.orEmpty().toList())) }
@@ -182,12 +161,13 @@ fun NwayEditorScreen(
     // Wi-Fi only, as the classic editor offers it: each sync's own, the same on every sync of the group.
     var wifi by rememberSaveable { mutableStateOf(card?.wifiOnly ?: false) }
 
-    // What is open: the playlist picker ("source", "add" or "change:<target>"), a target's sheet, the preview.
-    var picking by rememberSaveable { mutableStateOf(if (addTarget && groupId != null) "add" else null) }
+    // What is open: the choice of a playlist ("add", "start" or "change:<place>"), a playlist's sheet, the preview.
+    var picking by rememberSaveable { mutableStateOf(open?.let { o -> NwayOpen.changed(o)?.let { id -> items.indexOfFirst { it.downId == id }.takeIf { it >= 0 }?.let { "change:$it" } } ?: o.takeIf { !it.startsWith("change:") } }) }
     var sheetFor by rememberSaveable { mutableIntStateOf(-1) }
     var preview by rememberSaveable { mutableStateOf(false) }
 
-    val draft = NwayEdit.Draft(name.trim().ifEmpty { source?.name.orEmpty() }.take(Invite.MAX_NAME), source, targets)
+    val named = (form.start ?: form.updating.firstOrNull { it.playlistId != null } ?: items.firstOrNull())?.name.orEmpty()
+    val draft = form.draft(name.trim().ifEmpty { named }.take(Invite.MAX_NAME))
     val days = daysCsv.split(",").mapNotNull { it.trim().toIntOrNull() }
     val linkedTo = if (scheduleSaved) Schedules.find(data, scheduleId) else null
     /** The timing chosen, given to a sync of the group, with Wi-Fi only. */
@@ -196,11 +176,18 @@ fun NwayEditorScreen(
     // Only what was touched is written: a group opened and saved as it is stays the very same.
     val timingTouched = card == null || timed(card).let { Schedules.specOf(it) != Schedules.specOf(card) || it.scheduleId != card.scheduleId || it.wifiOnly != card.wifiOnly }
     val lookTouched = card == null || (card.label ?: card.color) != color || card.tags != tagDraft.all
-    val changed = if (opened == null) source != null || targets.isNotEmpty() || name.isNotBlank() else draft != opened.second || timingTouched || lookTouched
+    val changed = if (opened == null) items.isNotEmpty() || name.isNotBlank() else draft.unasked() != opened.second || timingTouched || lookTouched
+
+    // Whose a playlist of a saved sync is, asked as soon as it is given a place that depends on it: said here, not after Save.
+    androidx.compose.runtime.LaunchedEffect(items, equal, picking == NwayOpen.START) {
+        val known = withContext(Dispatchers.IO) {
+            runCatching { NwayEdit.looked(env, draft, opened?.second).items + (if (picking == NwayOpen.START) form.lookedStart(env).items else emptyList()) }.getOrDefault(emptyList())
+        }
+        if (items.any { i -> i.owned == null && known.any { it.owned != null && it.same(i) } })
+            items = items.map { i -> if (i.owned != null) i else known.firstOrNull { it.owned != null && it.same(i) }?.let { i.copy(owned = it.owned) } ?: i }
+    }
 
     val close = rememberDiscardGuard(changed, onClose = onClose)
-    // To the screen this one takes the place of: what was set here is not carried there, so it asks first, as leaving does.
-    val toPrevious = rememberDiscardGuard(changed, onClose = onPrevious)
     ScreenBackHandler { close() }
     // The group deleted meanwhile (a file brought in): nothing to edit.
     if (!isNew && group == null) { androidx.compose.runtime.LaunchedEffect(Unit) { onClose() }; return }
@@ -211,20 +198,27 @@ fun NwayEditorScreen(
     val batchesNow by com.xlollx.songport.sync.SyncState.batches.collectAsState()
     val busy = group != null && (com.xlollx.songport.sync.SyncState.batchOf(group.id, batchesNow) != null ||
         Nway.jobsOf(data, group.id).any { it.id in runningNow })
-    val missing = when (NwayEdit.missing(draft)) {
-        NwayEdit.Missing.SOURCE, NwayEdit.Missing.NEW_SOURCE -> stringResource(R.string.nway_need_source)
-        NwayEdit.Missing.TARGET -> stringResource(R.string.nway_need_target)
-        NwayEdit.Missing.TWICE -> stringResource(R.string.nway_need_distinct)
-        NwayEdit.Missing.LIKED -> stringResource(R.string.nway_need_liked)
-        null -> null
+    val missing = when {
+        form.needsEquals -> stringResource(R.string.nway_need_equals)
+        else -> when (NwayEdit.missing(draft)) {
+            NwayEdit.Missing.SOURCE -> stringResource(R.string.nway_need_start)
+            NwayEdit.Missing.NEW_SOURCE -> stringResource(R.string.nway_need_existing)
+            NwayEdit.Missing.TARGET -> stringResource(R.string.nway_need_receiver)
+            NwayEdit.Missing.TWICE -> stringResource(R.string.nway_need_distinct)
+            // Whole: a playlist that cannot do what is asked of it here, and why.
+            null -> remember(draft, opened) { NwayEdit.problem(env, draft, opened?.second)?.text(env) }
+        }
     }
+    // What saving this changes in a multi sync that exists: said by the preview, and what it brings under the choice already.
+    val changes = if (group == null) emptyList() else form.changes(group, Nway.members(data.jobs, group.id), draft.name)
 
     /**
      * Saving, all of it or nothing. The playlists to make are made first, each kept in the draft as
      * soon as it exists (tried again after a failure, none is made twice); then the group and its
-     * syncs are written as one change. Not cut short by the screen going away.
+     * syncs are written as one change. Not cut short by the screen going away. [yes]: the user was
+     * asked about the songs that only the new exact copies have, and lets them go.
      */
-    suspend fun save() {
+    suspend fun save(yes: Boolean) {
         val description = com.xlollx.songport.sync.Signature.forNew(env)
         val app = ctx.applicationContext
         withContext(NonCancellable + Dispatchers.IO) {
@@ -232,14 +226,17 @@ fun NwayEditorScreen(
             if (group != null && (com.xlollx.songport.sync.SyncState.batchOf(group.id) != null ||
                     Nway.jobsOf(store.data, group.id).any { it.id in com.xlollx.songport.sync.SyncState.running.value }))
                 throw IllegalStateException(app.getString(R.string.nway_edit_busy))
-            var ready = draft
-            for ((i, t) in ready.targets.withIndex()) if (t.playlistId == null) {
+            // Whose the playlists are is asked before anything is made: what cannot be saved makes no playlist.
+            NwayEdit.checked(env, draft, opened?.second)
+            var made = form.answered(yes, changes.takeIf { group != null })
+            for ((i, t) in made.items.withIndex()) if (t.playlistId == null) {
                 val p = Providers.byId(t.provider) ?: throw IllegalStateException(t.provider)
-                val made = p.createPlaylist(env, ready.name, description).also { com.xlollx.songport.sync.Signature.noteCreated(env, p, it.id, description) }
-                val item = t.copy(playlistId = made.id, name = made.name, count = 0)
-                ready = ready.copy(targets = ready.targets.toMutableList().also { it[i] = item })
-                onMain { targets = targets.toMutableList().also { l -> if (l.getOrNull(i) == t) l[i] = item } }
+                val list = p.createPlaylist(env, draft.name, description).also { com.xlollx.songport.sync.Signature.noteCreated(env, p, it.id, description) }
+                val item = t.made(list)
+                made = made.copy(items = made.items.toMutableList().also { it[i] = item })
+                onMain { items = items.toMutableList().also { l -> if (l.getOrNull(i) == t) l[i] = item } }
             }
+            val ready = made.draft(draft.name)
             val time: (SyncJob) -> SyncJob = { j -> if (timingTouched) timed(j) else j }
             val look: (SyncJob) -> SyncJob = { j -> if (lookTouched) styled(j) else j }
             if (group == null) {
@@ -249,11 +246,11 @@ fun NwayEditorScreen(
                 NwayUi.run(app, g)
             } else {
                 val before = store.data
-                val changes = NwayEdit.changes(group, Nway.members(before.jobs, group.id), ready)
+                val done = NwayEdit.changes(group, Nway.members(before.jobs, group.id), ready)
                 if (!store.commit { d -> NwayEdit.applied(d, group.id, ready, time, look) }) throw IllegalStateException(app.getString(R.string.bulk_not_saved))
                 // The store is the truth: what could not be scheduled now is at the next start (Scheduler.applyAll).
                 Scheduler.applyChanges(app, before, store.data)
-                Nway.log(env, group.id, NwayEdit.logLine(changes))
+                Nway.log(env, group.id, NwayEdit.logLine(done))
             }
         }
     }
@@ -270,42 +267,47 @@ fun NwayEditorScreen(
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     (if (busy) stringResource(R.string.nway_edit_busy) else missing)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        OutlinedButton(onClick = close, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.cancel)) }
-                        Button(onClick = { preview = true }, enabled = missing == null && !busy, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.preview)) }
+                        // Less margin than usual: with large text "Предпросмотр" needs it.
+                        OutlinedButton(onClick = close, modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 10.dp)) { WholeWord(stringResource(R.string.cancel)) }
+                        Button(onClick = { preview = true }, enabled = missing == null && !busy, modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 10.dp)) { WholeWord(stringResource(R.string.preview)) }
                     }
                 }
             }
         },
     ) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // A shortcut to the other kind of sync, the source chosen kept: only while it is new.
-            if (isNew && onClassic != null) TwoChoices(
-                stringResource(R.string.nway_one_target), stringResource(R.string.nway_several_targets), secondChosen = true, onChoose = { if (!it) onClassic(source?.ref) },
-            )
-            EditorStep(1, stringResource(R.string.editor_source)) {
-                val s = source
-                if (s == null) PrefRow(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.nway_choose_source), null, Modifier.testTag(NWAY_SOURCE_ROW_TAG)) { picking = "source" }
-                else PlaylistRow(s, summary = listOfNotNull(nwayService(s.provider), s.count.takeIf { it >= 0 }?.let { stringResource(R.string.tracks_count, it) }).joinToString(" · "), Modifier.testTag(NWAY_SOURCE_ROW_TAG)) { picking = "source" }
+            NwayChoice(equal) { choose(it) }
+            // A multi sync that exists: what the change brings, before Preview and not only in it.
+            if (changes.isNotEmpty() && missing == null) nwayWarnings(NwayForm.consequences(changes)).forEach { NwayNote(it, Modifier.testTag(NWAY_WARNING_TAG)) }
+            // A playlist that is in already: its songs after the last run that read it.
+            val songs = remember(data.reports, data.jobs) { data.jobs.associate { j -> j.id to NwayChanges.targetSize(data.reports.firstOrNull { it.id == j.lastReportId }) } }
+            val (up, down) = items.withIndex().partition { it.value.mode == NwayEdit.Mode.TWO_WAY }
+            @Composable fun rows(list: List<IndexedValue<NwayEdit.Item>>) = list.forEach { (i, t) ->
+                // Among those that update each other every one does the same: the row says its songs, else what it does.
+                ItemRow(t, songs[t.downId], if (t.mode == NwayEdit.Mode.TWO_WAY) null else nwayWay(t.mode), Modifier.testTag(nwayRowTag(i)), more = true) { sheetFor = i }
             }
-            EditorStep(2, stringResource(R.string.nway_targets)) {
-                targets.forEachIndexed { i, t ->
-                    PlaylistRow(t, summary = nwayService(t.provider) + " · " + modeLabel(t.mode), Modifier.testTag(nwayTargetTag(i)), more = true) { sheetFor = i }
+            @Composable fun add() = PrefRow(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.nway_add), null, Modifier.testTag(NWAY_ADD_TAG), chevron = false) { picking = NwayOpen.ADD }
+            if (!equal) {
+                NwayBlock(stringResource(R.string.nway_starts_here)) {
+                    val s = up.firstOrNull()
+                    if (s == null) PrefRow(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.nway_choose_start), null, Modifier.testTag(NWAY_START_TAG)) { picking = NwayOpen.START }
+                    else ItemRow(s.value, songs[s.value.downId], null, Modifier.testTag(NWAY_START_TAG)) { picking = NwayOpen.START }
                 }
-                PrefRow(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.nway_add_target), null, chevron = false) { picking = "add" }
-                Text(stringResource(R.string.nway_source_reaches), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                // Full mesh in one tap: every playlist main (two-way with the hub), so a change anywhere reaches all the others.
-                if (targets.isNotEmpty()) {
-                    OutlinedButton(onClick = { targets = draft.withAllMain().targets }, enabled = !draft.allMain, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(NWAY_ALL_MAIN_TAG)) {
-                        Icon(Icons.Filled.Hub, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.nway_all_main))
-                    }
-                    Text(stringResource(R.string.nway_all_main_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DownArrow()
+                NwayBlock(stringResource(R.string.nway_receive)) { rows(down); add() }
+            } else {
+                NwayBlock(stringResource(R.string.nway_update_each_other), count = up.size, edge = true) { rows(up); add() }
+                if (down.isNotEmpty()) {
+                    DownArrow()
+                    NwayBlock(stringResource(R.string.nway_only_receive), count = down.size) { rows(down) }
                 }
+                if (group == null) NwayFirstNote()
             }
-            EditorStep(3, stringResource(R.string.editor_step_options)) {
+            NwayBlock(stringResource(R.string.editor_step_options)) {
+                Column(Modifier.padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = name, onValueChange = { name = it.take(Invite.MAX_NAME) }, label = { Text(stringResource(R.string.editor_name)) },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(), placeholder = { Text(source?.name.orEmpty()) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(), placeholder = { Text(named) },
                 )
                 Text(stringResource(R.string.job_color), style = MaterialTheme.typography.labelLarge)
                 JobColorPicker(color, data.settings.labels) { color = it }
@@ -320,77 +322,80 @@ fun NwayEditorScreen(
                     TimingPicker(everyM, atStr, daysCsv, onEvery = { everyM = it }, onAt = { atStr = it }, onDays = { daysCsv = it })
                 }
                 SwitchRow(stringResource(R.string.editor_wifi_only), stringResource(R.string.editor_wifi_only_desc), wifi, modifier = Modifier.testTag(NWAY_WIFI_TAG)) { wifi = it }
+                }
             }
-            // The screen this one takes the place of: every option it had is still there.
-            TextButton(onClick = toPrevious, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.nway_previous_screen)) }
+            // The other kind of sync, the playlist chosen kept: only while it is new.
+            if (isNew && onClassic != null) TextButton(onClick = { onClassic((form.start ?: items.firstOrNull { it.playlistId != null })?.ref) }, modifier = Modifier.fillMaxWidth().testTag(NWAY_TO_CLASSIC_TAG)) {
+                Text(stringResource(R.string.nway_to_classic), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
         }
     }
 
-    // ---- the playlist picker: the source, one more target, or another playlist for a target
+    // ---- a playlist: one more, where the sync starts, or another in the place of one
     picking?.let { what ->
-        val forSource = what == "source"
-        val changing = what.removePrefix("change:").toIntOrNull()?.takeIf { what.startsWith("change:") }
-        // The playlists already in, but the one being replaced.
-        val taken = draft.items.filter { it !== (if (forSource) source else changing?.let { i -> targets.getOrNull(i) }) }.map { it.provider to it.playlistId }
-        NwayAddDialog(
-            taken, onDismiss = { picking = null },
-            title = stringResource(if (forSource) R.string.nway_choose_source else if (changing != null) R.string.nway_change_playlist else R.string.nway_add_target),
-            roles = false, allowNew = !forSource, pick = if (forSource) NwayPick.SOURCE else NwayPick.TARGET,
-            // A new target: its way to follow is chosen here too (2.1.3), and changed later in its sheet.
-            modes = !forSource && changing == null, newName = draft.name,
-        ) { d ->
-            val item = NwayEdit.Item(d.provider, d.playlistId, d.name, d.count)
-            when {
-                forSource -> source = item
-                // Another playlist for this target: it follows the same way where it can (Liked songs: keeping its additions); the one it replaces leaves the sync.
-                changing != null -> targets = targets.toMutableList().also { l -> if (changing in l.indices) l[changing] = NwayEdit.fitted(item, l[changing].mode) }
-                else -> targets = targets + NwayEdit.fitted(item, if (d.main) NwayEdit.Mode.TWO_WAY else if (d.keepMine) NwayEdit.Mode.KEEP else NwayEdit.Mode.EXACT)
-            }
+        val changing = NwayOpen.changed(what)?.toIntOrNull()?.takeIf { it in items.indices }
+        val starting = what == NwayOpen.START
+        val start = form.start
+        NwayPicker(
+            stringResource(if (starting) R.string.nway_choose_start else if (changing != null) R.string.nway_change_playlist else R.string.nway_add),
+            starting = starting, equal = equal,
+            // The playlists already in, but the one being replaced (where it starts, those come first by themselves).
+            taken = items.filterIndexed { i, it -> if (starting) it.playlistId != null else i != changing }, newName = draft.name,
+            onDismiss = { picking = null },
+            inSync = if (starting) items.withIndex().filter { (_, t) -> t !== start && t.playlistId != null && NwayEdit.canBeSource(t.provider, t.playlistId, env, t.owned, equal = false) } else emptyList(),
+            startNow = start?.takeIf { NwayEdit.Mode.KEEP in NwayEdit.modes(it, env) }, onInSync = { i -> items.getOrNull(i)?.let { set(form.startingFrom(it, env)) }; picking = null },
+        ) { item ->
+            set(if (starting) form.startingFrom(item, env) else if (changing != null) form.replaced(changing, item, env) else form.plus(item, env))
             picking = null
         }
     }
 
-    // ---- a target's sheet: one way to follow, another playlist, the source, out
-    targets.getOrNull(sheetFor)?.let { t ->
+    // ---- a playlist's sheet: the one question, another playlist, out of the sync
+    items.getOrNull(sheetFor)?.let { t ->
         val index = sheetFor
-        fun set(mode: NwayEdit.Mode) { targets = targets.toMutableList().also { it[index] = t.copy(mode = mode) } }
-        ModalBottomSheet(onDismissRequest = { sheetFor = -1 }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-                Text(
-                    nwayService(t.provider) + " · " + itemTitle(t), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
-                )
-                NwayModeRows(t.provider, t.playlistId, t.mode) { set(it) }
-                androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                PrefRow(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.nway_change_playlist), null) { sheetFor = -1; picking = "change:$index" }
-                // A new, empty playlist has nothing to give the others: only one that exists can be the source (Liked songs, where it can send its changes).
-                PrefRow(Icons.Filled.SwapVert, stringResource(R.string.nway_make_source), null, chevron = false, enabled = t.playlistId != null && NwayEdit.canBeSource(t.provider, t.playlistId)) {
-                    val next = draft.withSource(index)
-                    source = next.source; targets = next.targets; sheetFor = -1
-                }
-                PrefRow(Icons.Filled.Delete, stringResource(R.string.nway_remove_target), null, danger = true, chevron = false) {
-                    targets = targets.filterIndexed { i, _ -> i != index }; sheetFor = -1
-                }
-            }
-        }
+        NwayPlaylistSheet(
+            t.provider, t.playlistId, nwayService(t.provider) + " · " + nwayTitle(t), t.mode, t.owned, onDismiss = { sheetFor = -1 },
+            onMode = { set(form.withMode(index, it)) },
+            onChange = { sheetFor = -1; picking = "change:$index" },
+            onRemove = { set(form.without(index)); sheetFor = -1 },
+        )
     }
 
     // ---- Preview: what saving does, then the save itself
     if (preview && missing == null) {
         if (group == null) NwayFirstRunSheet(
             draft.name,
-            draft.items.map { NwayDraft(it.provider, it.playlistId, it.name, it.count, main = it === draft.source || it.mode == NwayEdit.Mode.TWO_WAY, keepMine = it.mode != NwayEdit.Mode.EXACT) },
-            onDismiss = { preview = false }, onDone = { preview = false; onDone() },
-        ) { save() }
+            form.items.map { NwayDraft(it.provider, it.playlistId, it.name, it.count, main = it.mode == NwayEdit.Mode.TWO_WAY, keepMine = it.mode != NwayEdit.Mode.EXACT) },
+            form.losing(), onDismiss = { preview = false }, onDone = { preview = false; onDone() },
+        ) { save(it) }
         else NwayChangesSheet(
-            NwayEdit.changes(group, Nway.members(data.jobs, group.id), draft), group.name.takeIf { it != draft.name }?.let { draft.name },
-            onDismiss = { preview = false }, onDone = { preview = false; onDone() },
-        ) { save() }
+            changes, group.name.takeIf { it != draft.name }?.let { draft.name },
+            form.losing(changes), onDismiss = { preview = false }, onDone = { preview = false; onDone() },
+        ) { save(it) }
     }
 }
 
-/** For the UI tests: the "All main" shortcut of the editor. */
-const val NWAY_ALL_MAIN_TAG = "nway-all-main"
+/** What the group's page opens the editor on. */
+object NwayOpen {
+    const val ADD = "add"
+    const val START = "start"
+    /** Another playlist in the place of the one whose sync is [downId]. */
+    fun change(downId: String) = "change:$downId"
+    fun changed(open: String): String? = open.takeIf { it.startsWith("change:") }?.removePrefix("change:")
+}
+
+/** For the UI tests: "Multi sync" at the top of a new classic sync. */
+const val EDITOR_MULTI_TAG = "editor-multi"
+
+/** For the UI tests: "Make a classic sync instead", and what a change of a saved multi sync brings. */
+const val NWAY_TO_CLASSIC_TAG = "nway-to-classic"
+const val NWAY_WARNING_TAG = "nway-warning"
+
+/** From the playlists that give to those that receive: a picture of what the two titles say. */
+@Composable
+private fun DownArrow() = Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Icon(Icons.Filled.ArrowDownward, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+}
 
 /** For the UI tests: the two rows of "New sync"'s sheet. */
 const val NEW_SYNC_CLASSIC_TAG = "new-sync-classic"
@@ -398,8 +403,8 @@ const val NEW_SYNC_MULTI_TAG = "new-sync-multi"
 
 /**
  * "New sync" (2.1.1): which kind, before its editor. A classic sync, one playlist to another, or a
- * multi sync, one source and several targets. Each row then opens its own editor, where two buttons
- * still lead from one kind to the other.
+ * multi sync, the same playlist on several services. Each row then opens its own editor, from which
+ * the other kind is still one tap away.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -417,11 +422,17 @@ fun NewSyncChooser(onDismiss: () -> Unit, onClassic: () -> Unit, onMulti: (() ->
     }
 }
 
-/** A playlist of the sync in the editor: its service's mark, its name (or "New playlist"), and a line under it. */
+/** A playlist in the editor: its service's mark, its name, and under it the service with its songs or [way], what it does. */
 @Composable
-private fun PlaylistRow(item: NwayEdit.Item, summary: String, modifier: Modifier = Modifier, more: Boolean = false, onClick: () -> Unit) {
+private fun ItemRow(item: NwayEdit.Item, had: Int?, way: String?, modifier: Modifier = Modifier, more: Boolean = false, onClick: () -> Unit) {
+    val ctx = LocalContext.current
+    val p = Providers.byId(item.provider)
+    // Signed out since it was chosen: said here, or its row would look like any other.
+    val out = remember(item.provider) { p == null || (p.requiresAuth && !Connections.isConnected(ctx.env, p)) }
+    val songs = (had ?: item.count.takeIf { it >= 0 && item.playlistId != null })?.let { stringResource(R.string.tracks_count, it) }
     PrefRow(
-        null, itemTitle(item), summary, modifier, chevron = !more, leading = { ServiceLogo(Providers.byId(item.provider), 36.dp, ring = accountRing(item.provider)) },
+        null, nwayTitle(item), listOfNotNull(nwayService(item.provider), if (out) stringResource(R.string.not_connected) else null, way ?: songs).joinToString(" · "),
+        modifier, chevron = !more, leading = { NwayLogo(p) },
         trailing = if (more) ({ Icon(Icons.Filled.MoreVert, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }) else null, onClick = onClick,
     )
 }
@@ -429,18 +440,22 @@ private fun PlaylistRow(item: NwayEdit.Item, summary: String, modifier: Modifier
 /** For the UI tests: the save preview's line about a playlist becoming an exact copy. */
 const val NWAY_EXACT_WARNING_TAG = "nway-exact-warning"
 
-/** A change that makes an existing playlist an exact copy: its own additions go at the next run. */
-internal fun exactWarning(c: NwayEdit.Change): Boolean = c.item.mode == NwayEdit.Mode.EXACT && c.item.playlistId != null &&
-    (c.kind == NwayEdit.Change.Kind.MODE || c.kind == NwayEdit.Change.Kind.ADDED)
-
-/** Preview of an edited multi sync: what saving changes, playlist by playlist, before anything is; Back, or Save. */
+/** Preview of an edited multi sync: what saving changes, playlist by playlist, before anything is; Back, or Save, which asks first about the songs of [losing]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, onDismiss: () -> Unit, onDone: () -> Unit, action: suspend () -> Unit) {
+private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, losing: List<NwayEdit.Item>, onDismiss: () -> Unit, onDone: () -> Unit, action: suspend (Boolean) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val save = askExactFirst(losing) { yes ->
+        busy = true; error = null
+        scope.launch {
+            val r = runCatching { action(yes) }
+            busy = false
+            r.onSuccess { onDone() }.onFailure { error = it.userMessage(ctx) }
+        }
+    }
     ModalBottomSheet(onDismissRequest = { if (!busy) onDismiss() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -449,18 +464,20 @@ private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, o
             )
             newName?.let { PrefRow(null, stringResource(R.string.editor_name), it, chevron = false) }
             for (c in changes) PrefRow(
-                null, nwayService(c.item.provider) + " · " + itemTitle(c.item),
+                null, nwayService(c.item.provider) + " · " + nwayTitle(c.item),
                 when (c.kind) {
-                    NwayEdit.Change.Kind.ADDED -> stringResource(R.string.nway_change_added) + " · " + modeLabel(c.item.mode)
+                    NwayEdit.Change.Kind.ADDED -> stringResource(R.string.nway_change_added) + " · " + nwayWay(c.item.mode)
                     NwayEdit.Change.Kind.REMOVED -> stringResource(R.string.nway_change_removed)
-                    NwayEdit.Change.Kind.SOURCE -> stringResource(R.string.nway_change_source)
-                    NwayEdit.Change.Kind.MODE -> (c.was?.let { modeLabel(it) + "  →  " } ?: "") + modeLabel(c.item.mode)
+                    NwayEdit.Change.Kind.SOURCE -> stringResource(R.string.nway_change_start)
+                    NwayEdit.Change.Kind.MODE -> (c.was?.let { nwayWay(it) + "  →  " } ?: "") + nwayWay(c.item.mode)
                 },
                 chevron = false, leading = { ServiceLogo(Providers.byId(c.item.provider), 36.dp, ring = accountRing(c.item.provider)) },
             )
+            // Playlists that start to update each other, or no longer do: what the next sync does because of it.
+            for (w in nwayWarnings(NwayForm.consequences(changes))) NwayNote(w, Modifier.padding(horizontal = 16.dp))
             // A playlist that becomes an exact copy loses what the user added there at the next run: said before saving.
-            for (c in changes.filter { exactWarning(it) }) Text(
-                nwayService(c.item.provider) + " · " + itemTitle(c.item) + ": " + stringResource(R.string.nway_mode_exact_desc),
+            for (c in changes.filter { NwayForm.takesSongs(it) }) Text(
+                nwayService(c.item.provider) + " · " + nwayTitle(c.item) + ": " + stringResource(R.string.nway_warn_removes),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = 16.dp).testTag(NWAY_EXACT_WARNING_TAG),
             )
@@ -471,14 +488,7 @@ private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, o
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp)) }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.nav_back)) }
-                Button(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp), onClick = {
-                    busy = true; error = null
-                    scope.launch {
-                        val r = runCatching { action() }
-                        busy = false
-                        r.onSuccess { onDone() }.onFailure { error = it.userMessage(ctx) }
-                    }
-                }) { Text(stringResource(R.string.save)) }
+                Button(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp), onClick = save) { Text(stringResource(R.string.save)) }
             }
             Spacer(Modifier.height(1.dp))
         }
@@ -487,4 +497,23 @@ private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, o
 
 /** A multi sync's screen title, on one line however long the name is. */
 @Composable
-internal fun MultiTitle(title: String) = Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+internal fun MultiTitle(title: String) {
+    // Long in some languages: on two smaller lines where one does not hold it, smaller again where the bar is too low for them (large text).
+    var step by remember(title) { mutableIntStateOf(0) }
+    val style = when (step) { 0 -> LocalTextStyle.current; 1 -> MaterialTheme.typography.titleMedium; else -> MaterialTheme.typography.titleSmall }
+    Text(
+        title, style = style, maxLines = if (step == 0) 1 else 2, overflow = TextOverflow.Ellipsis,
+        onTextLayout = { if (step < 2 && it.lineCount > 0 && it.isLineEllipsized(it.lineCount - 1)) step++ },
+    )
+}
+
+/** A button's word on one line, a little smaller where large text would cut it ("Предпросмотр"). */
+@Composable
+private fun WholeWord(text: String) {
+    var scale by remember(text) { mutableFloatStateOf(1f) }
+    val style = LocalTextStyle.current
+    Text(
+        text, style = style.copy(fontSize = style.fontSize * scale), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+        onTextLayout = { if (scale > 0.6f && it.lineCount > 0 && it.isLineEllipsized(0)) scale -= 0.08f },
+    )
+}

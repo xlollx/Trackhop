@@ -51,6 +51,9 @@ class UnplayableWebTest {
         override fun disconnect(ctx: Env) {}
         override suspend fun playlists(ctx: Env) = listOf(Playlist("road", "Road trip", songs.size))
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = songs.toList()
+        /** What the service plays by itself in place of a dead entry, by its id (Spotify's relinking). */
+        val instead = HashMap<String, Track>()
+        override suspend fun unplayable(ctx: Env, playlistId: String) = super.unplayable(ctx, playlistId).map { it.copy(relinked = instead[it.track.id]) }
         override suspend fun search(ctx: Env, track: Track): List<Track> = catalogue.filter { it.title == track.title }
         override suspend fun createPlaylist(ctx: Env, name: String, description: String) = throw IllegalStateException()
         /** How many more it takes before it asks for a pause; whether it lets any go; what an add waits for. */
@@ -113,6 +116,21 @@ class UnplayableWebTest {
         val fields = form(scan())
         assertEquals("replace", fields["e_1:old"])
         assertEquals("keep", fields["e_2:gone"])
+    }
+
+    /** The service's own substitute is chosen beforehand only when it is the same recording; another version waits for the person. */
+    @Test fun anotherVersionTheServicePlaysInsteadIsOfferedNotChosen() {
+        mem.instead["old"] = song("same", "Swapped"); mem.instead["gone"] = song("live", "Vanished (Live)")
+        val page = scan()
+        assertTrue(page, "Vanished (Live)" in page)
+        val fields = form(page)
+        assertEquals("replace", fields["e_1:old"])
+        assertEquals("keep", fields["e_2:gone"])
+        post(form(post(fields).body()))
+        assertEquals(setOf("a", "same", "gone"), ids().toSet())
+        // Chosen by the person, it goes in.
+        post(form(post(form(scan()) + ("e_1:gone" to "replace")).body()))
+        assertEquals(setOf("a", "same", "live"), ids().toSet())
     }
 
     @Test fun oneClickAppliesNothingItSaysHowManyFirst() {

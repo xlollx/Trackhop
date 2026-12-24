@@ -9,13 +9,14 @@ tab_phone: Android
 tab_computer: 桌面版
 tab_server: 自托管
 tab_cloud: '云端'
+iphone_note: "<strong>使用 iPhone 或 iPad？</strong> 没有对应的应用：请自建服务器，在 Safari 中使用 Trackhop。 <a href='/guide/iphone'>了解方法</a>"
 play_alt: "在 Google Play 上获取"
 play_note: '现已上架'
 appgallery_alt: "在华为应用市场探索"
 appgallery_note: "无需 Google 服务"
 store_bridge: '<b>Google Play 或 AppGallery 版？</b>添加 Trackhop Bridge，即可使用 YouTube Music、Amazon Music 等'
 fdroid_alt: 在 F-Droid 上获取
-fdroid_note: 从源码构建 · 新版本会晚几天
+fdroid_note: "从源码构建 · 可能比 GitHub 落后几个版本"
 obtainium_alt: 在 Obtainium 上获取
 obtainium_note: 每个版本第一时间获取，自动更新
 github_alt: 从 GitHub 下载 APK
@@ -56,8 +57,8 @@ card1_title: 任意服务互通
 card1: "歌单、喜欢的歌曲、收藏的专辑和关注的艺人。也可以粘贴任何公开歌单的链接。2.0 新增：和各用各的服务的朋友共享一个歌单。2.1 新增：一个邀请分享多个歌单。"
 card2_title: 定时同步
 card2: "每小时、每 6 小时、每天或每周。可以只添加，也可以同步删除，并保持来源的歌曲顺序。也能双向同步，删除也一并同步。"
-card3_title: 绝不瞎猜
-card3: "每次同步前都有预览。没找到的歌曲会进入待检查列表：选对一次，Trackhop 就会记住。"
+card3_title: 最终由你决定
+card3: "每次同步前都有预览。没找到的歌曲和不确定的匹配会进入待检查列表：选对一次，Trackhop 就会记住。"
 card4_title: 账号始终属于你
 card4: 在各服务自己的页面上登录。访问令牌在手机上加密保存，绝不离开手机。
 card5_title: 你自己的音乐服务器

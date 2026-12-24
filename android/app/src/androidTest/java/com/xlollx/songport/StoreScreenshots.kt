@@ -1228,7 +1228,7 @@ class StoreScreenshots {
                     compose.waitUntil(10_000) { compose.onAllNodes(androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.NEW_SYNC_MULTI_TAG)).fetchSemanticsNodes().isNotEmpty() }
                 }
                 snap("${t}_07_new_sync")
-                // 8 The multi sync's page, 9 its editor (Source, Targets).
+                // 8 The multi sync's page, 9 its editor (the choice at the top, its playlists).
                 open(tab(MainActivity.TAB_SYNCS), "21 multi page") {
                     waitText(firstJob)
                     bringIn(workout.second)

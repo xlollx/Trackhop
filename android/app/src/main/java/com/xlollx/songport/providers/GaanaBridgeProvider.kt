@@ -44,6 +44,7 @@ class GaanaBridgeProvider(override val slot: String = "") : MusicProvider, WebAc
     override val alpha = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    // The favourites come a page at a time with no count, and a page with none is their end: likesComeWhole stays off.
     /** Another account: where the WebView keeps profiles apart and the connectors take a slot (see [WebAccounts]). */
     override val supportsMultipleAccounts: Boolean get() = WebAccounts.allowed(STATUS)
     override val statusMethod: String get() = STATUS

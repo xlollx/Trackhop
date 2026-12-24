@@ -315,6 +315,8 @@ internal fun ColumnScope.PlaylistRows(
     /** [error] is the connection's (no internet, too slow): said calmly, with Try again, and no sign-in offered. */
     networkError: Boolean = false,
     pasted: PastedLink? = null,
+    /** The page's own rows after the whole list (not while searching): the playlists it cannot take, with why. */
+    last: (LazyListScope.() -> Unit)? = null,
 ) {
     val short = LocalWindowLayout.current.short
     val isSection = { p: Playlist -> MusicProvider.isLibrary(p.id) && p.id != MusicProvider.LIKED_ID }
@@ -423,13 +425,14 @@ internal fun ColumnScope.PlaylistRows(
                     )
                 }
                 items(found, key = { it.id }) { p -> PlaylistRow(p, provider, p.id == selectedId, Modifier.animateItem(fadeInSpec = fade, placementSpec = null, fadeOutSpec = null)) { onPick(p) } }
+                if (q.isEmpty()) last?.invoke(this)
             }
         }
     }
 }
 
 @Composable
-private fun PickerSectionTitle(text: String, modifier: Modifier = Modifier) {
+internal fun PickerSectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(start = 8.dp, top = 10.dp, bottom = 4.dp).semantics { heading() },
@@ -438,13 +441,13 @@ private fun PickerSectionTitle(text: String, modifier: Modifier = Modifier) {
 
 /** One row of the sheet: a picture, a name, a line under it, and a check on the one chosen. */
 @Composable
-internal fun PickerRow(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, subtitle: String? = null, selected: Boolean = false, thumb: @Composable () -> Unit) {
+internal fun PickerRow(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, subtitle: String? = null, selected: Boolean = false, enabled: Boolean = true, thumb: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp))
             .background(if (selected) scheme.secondaryContainer else Color.Transparent)
             .semantics { this.selected = selected }
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -452,7 +455,7 @@ internal fun PickerRow(title: String, onClick: () -> Unit, modifier: Modifier = 
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, color = if (selected) scheme.onSecondaryContainer else scheme.onSurface)
-            if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, color = if (selected) scheme.onSecondaryContainer else scheme.onSurfaceVariant)
+            if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, maxLines = if (enabled) 2 else 4, overflow = TextOverflow.Ellipsis, color = if (selected) scheme.onSecondaryContainer else scheme.onSurfaceVariant)
         }
         if (selected) Box(Modifier.size(24.dp).clip(CircleShape).background(scheme.primary), contentAlignment = Alignment.Center) {
             Icon(Icons.Filled.Check, null, tint = scheme.onPrimary, modifier = Modifier.size(16.dp))

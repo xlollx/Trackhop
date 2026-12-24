@@ -68,8 +68,11 @@ button, summary { transition: background-color .15s var(--ease), border-color .1
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 8px max(16px, calc((100% - 1080px) / 2));
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+/* See-through only where the blur works too: iOS 15 to 17 keep a solid bar, or the text shows behind the logo. */
+@supports (background: color-mix(in srgb, red 50%, blue)) and (backdrop-filter: blur(1px)) {
+  .top { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); }
 }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
 .brand img { display: block; width: 32px; height: 32px; border-radius: 8px; }
@@ -87,20 +90,22 @@ button, summary { transition: background-color .15s var(--ease), border-color .1
 .coffee svg, .support-menu .i svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 480px) { .top nav .coffee .long { display: none; } }
 /* The menu button (three bars) and the drawer with every page, from the right. */
-.top .menu { display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; width: 36px; height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.top .menu { display: inline-flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; width: 36px; height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; }
 .top .menu span { display: block; height: 1.5px; border-radius: 2px; background: var(--ink); }
 .top .menu:hover { border-color: var(--ink-3); }
 .drawer { position: fixed; inset: 0; z-index: 20; background: rgba(21, 23, 27, .4); }
 .drawer-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(360px, 90vw); display: flex; flex-direction: column; background: var(--surface); box-shadow: -8px 0 24px rgba(21, 23, 27, .12); }
-.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); color: var(--ink); }
+.drawer-head { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); color: var(--ink); }
+.drawer-head strong { flex: 1 0 auto; max-width: 60%; }
 .drawer-head .close { border: 0; background: none; font-size: 26px; line-height: 1; color: var(--ink-2); cursor: pointer; padding: 0 4px; }
 .drawer-nav { flex: 1; overflow-y: auto; padding: 8px 16px 24px; }
 .drawer-nav h4 { margin: 24px 0 8px; font-size: 13px; font-weight: 500; color: var(--ink-3); }
 .drawer-nav a { display: block; padding: 8px 0; color: var(--ink); text-decoration: none; font-size: 15px; border-bottom: 1px solid var(--surface-2); }
 .drawer-nav a:hover { color: var(--accent); }
 body.drawer-open { overflow: hidden; }
-/* On a phone the bar keeps one row: the text links live in the drawer, the cup and the menu stay. */
-@media (max-width: 560px) { .top nav { flex-wrap: nowrap; } .top nav > a { display: none; } }
+/* Where the longest words (German, Polish) do not fit, the bar keeps one row: the text links live in the drawer, the cup
+   and the menu stay. The support menu hangs from the bar, or its left side is cut on a 320 px phone. */
+@media (max-width: 720px) { .top nav { flex-wrap: nowrap; } .top nav > a { display: none; } .top .support-menu { position: static; } .top .support-menu .pop { right: 16px; } }
 /* The rename notice, once at the top of the hero, now a quiet note at the end of Get started. */
 /* Supporters on the home page: names only, a few at a time rolling upwards (all of them, still,
    with reduced motion). */
@@ -283,9 +288,13 @@ a.card.link .go { margin-top: 12px; color: var(--link); font-weight: 500; font-s
 .panel { margin-top: 14px; }
 .panel .more { margin-top: 12px; font-size: .92rem; color: #b6bac2; }
 .panel .more a { color: inherit; text-decoration: underline; }
+.iphone-note { margin: 12px 0 0; font-size: .92rem; line-height: 1.45; color: #b6bac2; max-width: 52ch; }
+.iphone-note strong { color: #f2f3f5; font-weight: 500; }
+.iphone-note a { color: inherit; text-decoration: underline; }
+.iphone-note.first { margin: 0; padding: 12px 14px; font-size: 1rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: var(--r-ctl); }
 
 /* Menu language: only the pages in the chosen language (English pages one tap away). */
-.drawer-head select.lang { margin-left: auto; margin-right: 10px; font: inherit; font-size: 14px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
+.drawer-head select.lang { margin-left: 12px; margin-right: 10px; flex: 0 1 auto; min-width: 0; font: inherit; font-size: 14px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
 .drawer-nav .more-en { margin-top: 24px; font: inherit; font-size: 14px; color: var(--link); background: none; border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 8px 16px; cursor: pointer; }
 
 /* Computer tab: each badge with its alternatives right below it. */
@@ -306,6 +315,8 @@ a.card.link .go { margin-top: 12px; color: var(--link); font-weight: 500; font-s
 /* "Translate this page" for visitors in another language (Google Translate link, no script). */
 .top nav a.xlate { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-weight: 500; font-size: 13px; }
 .top nav a.xlate[hidden] { display: none; }
+/* "Übersetzen" made a 320 px page scroll sideways: there the globe is enough, its name is in the label. */
+@media (max-width: 420px) { .top nav a.xlate .verb { display: none; } }
 .top nav a.xlate:hover { color: var(--ink); border-color: var(--ink-2); }
 
 /* "They talk about Trackhop": videos and articles. */
@@ -464,6 +475,12 @@ body::before, body::after { position: fixed; z-index: -1; }
 .hero::before, .hero::after { --cx: 92%; --cy: 25%; }
 .hero .wrap { position: relative; z-index: 1; }
 @media (max-width: 860px) { body::before, body::after, .hero::before, .hero::after { --cx: 100%; --cy: 120px; } }
+/* 320 px wide phones: the two columns of badges share the width there is. */
+@media (max-width: 359px) { .panel[data-panel] .get.cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .panel .get.cols img { max-width: 100%; } .platforms { flex-wrap: wrap; } }
+/* Long commands wrap instead of being cut at the edge. */
+@media (max-width: 640px) { .server pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
+/* A word with a hyphen in a command to copy ("choose-one") stays in one piece; no extra character, it would be copied. */
+.server pre .whole { white-space: nowrap; }
 /* The turn follows the scroll with no script where the browser can (scroll-driven animations); a few
    lines in the layout do the same elsewhere. Nothing moves with reduced motion. */
 @keyframes record-turn { to { transform: rotate(540deg); } }
@@ -473,6 +490,20 @@ body::before, body::after { position: fixed; z-index: -1; }
   }
 }
 @media (prefers-reduced-motion: reduce) { body::after, .hero::after { transform: none; will-change: auto; } }
+/* On a narrow screen a fixed record sits behind every title and table: there it stays at the top of the
+   page, fainter, and leaves with the scroll. Only its left half is drawn, so the page gets no wider,
+   and it does not turn. */
+@media (max-width: 860px) {
+  body::before, body::after { position: absolute; opacity: .5; }
+  body::before { bottom: auto; height: 700px; }
+  body::after {
+    left: auto; right: 0; width: 110px; border-radius: 110px 0 0 110px; animation: none; transform: none; will-change: auto;
+    background:
+      var(--label-img) 10px center / 200px 200px no-repeat,
+      radial-gradient(circle at 100% 50%, transparent 0 104px, var(--groove) 104px 105px, transparent 105px),
+      linear-gradient(var(--disc), var(--disc)) var(--hole-bg);
+  }
+}
 
 /* Buttons inside prose keep their own text colour (the prose link colour must not win). */
 .prose a:is(.tool-btn, .press-dl, .button-dl) { color: var(--accent-ink); text-decoration: none; }

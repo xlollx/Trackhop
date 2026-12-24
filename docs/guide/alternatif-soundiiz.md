@@ -7,8 +7,8 @@ i18n: soundiiz
 
 # Alternatif Soundiiz gratis dan sumber terbuka
 
-[Soundiiz](https://soundiiz.com) adalah layanan web terkenal untuk memindahkan playlist antar
-layanan musik, dan menjalankannya dengan baik. Trackhop juga memindahkan playlist, tetapi dibuat
+[Soundiiz](https://soundiiz.com) adalah layanan web untuk memindahkan playlist antar
+layanan musik. Trackhop juga memindahkan playlist, tetapi dibuat
 untuk kebutuhan setelahnya: **menjaga playlist tetap sama dari waktu ke waktu**, sesuai jadwal,
 tanpa akun, tanpa langganan, dan tanpa batas jumlah lagu maupun playlist. Aplikasinya berjalan di
 ponsel atau komputer Anda sendiri, sehingga akun musik Anda tidak pernah diserahkan kepada pihak
@@ -22,13 +22,12 @@ ketiga.
 | Memindahkan playlist | Semua sekaligus atau satu per satu, tanpa batas jumlah lagu | Paket gratis: satu playlist dalam satu waktu, dengan batas jumlah lagu yang dapat dipilih; transfer beberapa playlist sekaligus hanya tersedia di paket berbayar |
 | Menjaga playlist tetap sinkron | Setiap sinkronisasi berjalan sesuai jadwal (per jam hingga mingguan), menangani penambahan dan, jika Anda mau, penghapusan | Satu sinkronisasi di paket gratis; lebih banyak di paket berbayar |
 | Akun | Tidak perlu akun | Akun Soundiiz |
-| Tempat menjalankannya | Di ponsel Android, komputer ([Windows, macOS, Linux](desktop)), atau server Anda sendiri ([Docker](docker)) | Di server Soundiiz, melalui browser |
-| Siapa yang menyimpan login akun musik Anda | Hanya perangkat Anda, dalam keadaan terenkripsi | Layanan tersebut |
-| Server musik Anda sendiri | Navidrome dan server Subsonic lainnya, Jellyfin, Plex | Tidak termasuk dalam daftar layanannya |
-| Kode sumber | Terbuka (AGPL-3.0) | Tertutup |
+| Tempat menjalankannya | Di ponsel Android, komputer ([Windows, macOS, Linux](desktop)), atau server Anda sendiri ([Docker](docker)) | Di browser, atau di aplikasinya untuk iPhone dan Android |
+| Siapa yang menyimpan login akun musik Anda | Hanya perangkat Anda, dalam keadaan terenkripsi | Anda memberi layanan akses ke setiap akun musik |
+| Server musik Anda sendiri | Navidrome dan server Subsonic lainnya, Jellyfin, Plex | Juga ada dalam daftarnya: Navidrome dan server Subsonic lainnya, Jellyfin, Emby, Plex |
+| Kode sumber | Terbuka (AGPL-3.0) | Tidak disebutkan di halamannya |
 
-Kolom Soundiiz mengikuti halaman harga resminya per Oktober 2026; lihat halaman tersebut untuk
-detail terbaru.
+{% include rival-facts.html of="soundiiz" %}
 
 ## Kapan Soundiiz menjadi pilihan yang lebih baik
 
@@ -51,8 +50,11 @@ detail terbaru.
 2. Hubungkan kedua layanan di **Accounts**.
 3. **Syncs → New sync**: pilih playlist sumber dan tujuan, lalu tentukan seberapa sering
    sinkronisasi dijalankan. Untuk seluruh koleksi sekaligus: **Tools → Transfer many playlists**.
+   Fitur ini ada di aplikasi Android; di Desktop dan Docker, buka layanannya di **Playlists**, centang
+   playlist-nya, pilih tujuannya, lalu tekan **Copy**.
+   Lagu yang disukai, album, dan artis masing-masing memerlukan sinkronisasi sendiri, jika kedua layanan mendukungnya (Apple Music tidak menerima artis).
 4. Periksa **review** untuk melihat beberapa lagu yang tidak tersedia di layanan tujuan: Trackhop
-   menyarankan pengganti dan tidak pernah menambahkan lagu secara sembarangan.
+   menyarankan pengganti. Hasil meragukan yang sudah ditambahkan juga tercantum di sana untuk Anda periksa.
 
 Panduan langkah demi langkah: [Spotify ke YouTube Music](spotify-to-youtube-music) ·
 [Apple Music ke Spotify](apple-music-to-spotify) · [Spotify ke TIDAL](spotify-to-tidal) ·
@@ -67,6 +69,7 @@ berbayar dan tanpa fitur yang dikunci di balik pembayaran. Semua versi Trackhop 
 [Trackhop Desktop](desktop) memiliki fungsi yang sama seperti aplikasi ponsel, kecuali untuk Apple
 Music dan Amazon Music; di server rumah, [Docker](docker) menjalankan sinkronisasi Anda sepanjang
 waktu dan halamannya dapat ditambahkan ke layar utama iPhone.
+Di Desktop dan Docker, Spotify memerlukan kunci Anda sendiri, yang hanya diberikan kepada akun Premium.
 
 **Bisakah saya tetap menggunakan Soundiiz juga?** Tentu saja: Trackhop bekerja pada playlist itu
 sendiri, apa pun yang memindahkannya ke sana.

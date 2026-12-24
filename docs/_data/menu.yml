@@ -1,0 +1,598 @@
+# The words around every page (docs/_layouts/default.html), by language: the bar, the support menu, the menu of all
+# pages with the site's tools (name, then what it does) and the foot. Short: the bar has to fit a 320 px phone.
+# [text](kofi) and [text](github) in `f_support` become the links to Ko-fi and GitHub Sponsors.
+en:
+  guide: "Guide"
+  privacy: "Privacy"
+  support: "Support"
+  pop: "Optional: nothing is unlocked, everything stays free. Thank you!"
+  kofi: "One-off · card or PayPal · no account needed"
+  shop: "Shop"
+  shop_s: "Wallpapers, cassette covers to print, a Hopback poster"
+  sponsors: "Monthly or one-off · with a GitHub account"
+  pages: "All pages"
+  lang: "Language of the pages"
+  close: "Close"
+  new: "New"
+  hb: "Hopback: your year in music, any time"
+  hb_s: "Free, in your browser, from your data export"
+  tools: "Tools on this site, nothing to install"
+  items:
+    link: ["A link for every service", "Open a song or album on any service"]
+    convert: ["Convert a playlist file", "CSV, M3U, XSPF, iTunes library and more"]
+    compare: ["Compare two playlists", "What is missing where, from two files"]
+    duplicates: ["Find and remove duplicates", "In a playlist file"]
+    button: ["A \"Listen on any service\" button", "For your blog or site"]
+    reorder: ["Reorder a playlist", "Sort it, or shuffle it, in a file"]
+    text-to-playlist: ["Text to playlist", "Paste a list of songs, get a file"]
+    lidarr-list: ["Lidarr list from a file", "The artists, by MusicBrainz id"]
+    merge: ["Merge playlists", "Several files into one, no duplicates"]
+    stats: ["Playlist stats", "Playing time, top artists, a card"]
+  more: "More pages in English"
+  f_privacy: "Privacy policy"
+  f_source: "Source code"
+  f_issue: "Report a problem"
+  f_security: "Security"
+  f_press: "Press kit"
+  f_support: "Trackhop is free, with nothing locked. If it saves you time, you can [buy me a coffee](kofi) (card or PayPal) or [sponsor it on GitHub](github)."
+  f_legal: "Trackhop is free software under AGPL-3.0-only. It is not affiliated with any music service; their names are used only to indicate compatibility."
+it:
+  guide: "Guida"
+  privacy: "Privacy"
+  support: "Sostieni"
+  pop: "Facoltativo: non sblocca niente, resta tutto gratis. Grazie!"
+  kofi: "Una volta sola · carta o PayPal · senza account"
+  shop: "Negozio"
+  shop_s: "Sfondi, copertine di cassette da stampare, un poster Hopback"
+  sponsors: "Ogni mese o una volta sola · con un account GitHub"
+  pages: "Tutte le pagine"
+  lang: "Lingua delle pagine"
+  close: "Chiudi"
+  new: "Novità"
+  hb: "Hopback: il tuo anno in musica, quando vuoi"
+  hb_s: "Gratis, nel browser, dal tuo export dei dati"
+  tools: "Strumenti sul sito, senza installare"
+  items:
+    link: ["Un link per ogni servizio", "Apri un brano o un album su ogni servizio"]
+    convert: ["Convertire un file di playlist", "CSV, M3U, XSPF, libreria iTunes e altri"]
+    compare: ["Confronta due playlist", "Cosa manca e dove, da due file"]
+    duplicates: ["Trova e togli i doppioni", "In un file di playlist"]
+    button: ["Un pulsante \"Ascolta su qualsiasi servizio\"", "Per il tuo blog o sito"]
+    reorder: ["Riordina una playlist", "Ordinala o mescolala, in un file"]
+    text-to-playlist: ["Da testo a playlist", "Incolla un elenco di brani, ricevi un file"]
+    lidarr-list: ["Elenco per Lidarr da un file", "Gli artisti, con l'id di MusicBrainz"]
+    merge: ["Unisci le playlist", "Più file in uno, senza doppioni"]
+    stats: ["Statistiche della playlist", "Durata, artisti più presenti, una scheda"]
+  more: "Altre pagine in inglese"
+  f_privacy: "Informativa privacy"
+  f_source: "Codice sorgente"
+  f_issue: "Segnala un problema"
+  f_security: "Sicurezza"
+  f_press: "Per la stampa"
+  f_support: "Trackhop è gratis e non ha niente di bloccato. Se ti fa risparmiare tempo, puoi [offrirmi un caffè](kofi) (carta o PayPal) o [sostenerlo su GitHub](github)."
+  f_legal: "Trackhop è software libero con licenza AGPL-3.0-only. Non è affiliato ad alcun servizio musicale: i loro nomi servono solo a indicare la compatibilità."
+es:
+  guide: "Guía"
+  privacy: "Privacidad"
+  support: "Apoyar"
+  pop: "Opcional: no desbloquea nada, todo sigue siendo gratis. ¡Gracias!"
+  kofi: "Una sola vez · tarjeta o PayPal · sin cuenta"
+  shop: "Tienda"
+  shop_s: "Fondos, carátulas de casete para imprimir, un póster de Hopback"
+  sponsors: "Cada mes o una sola vez · con una cuenta de GitHub"
+  pages: "Todas las páginas"
+  lang: "Idioma de las páginas"
+  close: "Cerrar"
+  new: "Nuevo"
+  hb: "Hopback: tu año en música, cuando quieras"
+  hb_s: "Gratis, en tu navegador, con tu exportación de datos"
+  tools: "Herramientas en esta web, sin instalar nada"
+  items:
+    link: ["Un enlace para cada servicio", "Abre una canción o un álbum en cualquier servicio"]
+    convert: ["Convertir un archivo de playlist", "CSV, M3U, XSPF, biblioteca de iTunes y más"]
+    compare: ["Comparar dos playlists", "Qué falta y dónde, con dos archivos"]
+    duplicates: ["Encontrar y quitar repetidas", "En un archivo de playlist"]
+    button: ["Un botón \"Escúchalo en cualquier servicio\"", "Para tu blog o tu web"]
+    reorder: ["Reordenar una playlist", "Ordénala o mézclala, en un archivo"]
+    text-to-playlist: ["Texto a playlist", "Pega una lista de canciones y recibe un archivo"]
+    lidarr-list: ["Lista para Lidarr desde un archivo", "Los artistas, con su id de MusicBrainz"]
+    merge: ["Unir playlists", "Varios archivos en uno, sin repetidas"]
+    stats: ["Estadísticas de una playlist", "Duración, artistas que más salen, una tarjeta"]
+  more: "Más páginas en inglés"
+  f_privacy: "Política de privacidad"
+  f_source: "Código fuente"
+  f_issue: "Informar de un problema"
+  f_security: "Seguridad"
+  f_press: "Kit de prensa"
+  f_support: "Trackhop es gratis y no tiene nada bloqueado. Si te ahorra tiempo, puedes [invitarme a un café](kofi) (tarjeta o PayPal) o [patrocinarlo en GitHub](github)."
+  f_legal: "Trackhop es software libre con licencia AGPL-3.0-only. No está afiliado a ningún servicio de música; sus nombres solo se usan para indicar la compatibilidad."
+pt:
+  guide: "Guia"
+  privacy: "Privacidade"
+  support: "Apoiar"
+  pop: "Opcional: não desbloqueia nada, tudo continua gratuito. Obrigado!"
+  kofi: "Uma única vez · cartão ou PayPal · sem conta"
+  shop: "Loja"
+  shop_s: "Papéis de parede, capas de fita para imprimir, um pôster do Hopback"
+  sponsors: "Todo mês ou uma única vez · com uma conta do GitHub"
+  pages: "Todas as páginas"
+  lang: "Idioma das páginas"
+  close: "Fechar"
+  new: "Novo"
+  hb: "Hopback: seu ano em música, quando quiser"
+  hb_s: "Grátis, no navegador, com a sua exportação de dados"
+  tools: "Ferramentas neste site, sem instalar nada"
+  items:
+    link: ["Um link para cada serviço", "Abra uma música ou um álbum em qualquer serviço"]
+    convert: ["Converter um arquivo de playlist", "CSV, M3U, XSPF, biblioteca do iTunes e mais"]
+    compare: ["Comparar duas playlists", "O que falta e onde, com dois arquivos"]
+    duplicates: ["Encontrar e remover repetidas", "Em um arquivo de playlist"]
+    button: ["Um botão \"Ouça em qualquer serviço\"", "Para o seu blog ou site"]
+    reorder: ["Reordenar uma playlist", "Ordene ou embaralhe, em um arquivo"]
+    text-to-playlist: ["Texto para playlist", "Cole uma lista de músicas e receba um arquivo"]
+    lidarr-list: ["Lista para o Lidarr a partir de um arquivo", "Os artistas, com o id do MusicBrainz"]
+    merge: ["Juntar playlists", "Vários arquivos em um, sem repetidas"]
+    stats: ["Estatísticas da playlist", "Duração, artistas mais presentes, um cartão"]
+  more: "Mais páginas em inglês"
+  f_privacy: "Política de privacidade"
+  f_source: "Código-fonte"
+  f_issue: "Relatar um problema"
+  f_security: "Segurança"
+  f_press: "Para a imprensa"
+  f_support: "O Trackhop é gratuito e não tem nada bloqueado. Se ele poupa o seu tempo, você pode [me pagar um café](kofi) (cartão ou PayPal) ou [patrociná-lo no GitHub](github)."
+  f_legal: "O Trackhop é software livre sob a licença AGPL-3.0-only. Não é afiliado a nenhum serviço de música; os nomes deles são usados só para indicar compatibilidade."
+fr:
+  guide: "Guide"
+  privacy: "Confidentialité"
+  support: "Soutenir"
+  pop: "Facultatif : rien n’est débloqué, tout reste gratuit. Merci !"
+  kofi: "Une seule fois · carte ou PayPal · sans compte"
+  shop: "Boutique"
+  shop_s: "Fonds d’écran, jaquettes de cassette à imprimer, une affiche Hopback"
+  sponsors: "Chaque mois ou une seule fois · avec un compte GitHub"
+  pages: "Toutes les pages"
+  lang: "Langue des pages"
+  close: "Fermer"
+  new: "Nouveau"
+  hb: "Hopback : ton année en musique, quand tu veux"
+  hb_s: "Gratuit, dans ton navigateur, avec ton export de données"
+  tools: "Des outils sur ce site, rien à installer"
+  items:
+    link: ["Un lien pour chaque service", "Ouvre un titre ou un album sur n’importe quel service"]
+    convert: ["Convertir un fichier de playlist", "CSV, M3U, XSPF, bibliothèque iTunes et plus"]
+    compare: ["Comparer deux playlists", "Ce qui manque et où, à partir de deux fichiers"]
+    duplicates: ["Trouver et supprimer les doublons", "Dans un fichier de playlist"]
+    button: ["Un bouton « Écouter sur n’importe quel service »", "Pour ton blog ou ton site"]
+    reorder: ["Réordonner une playlist", "Trie-la ou mélange-la, dans un fichier"]
+    text-to-playlist: ["Texte en playlist", "Colle une liste de titres, récupère un fichier"]
+    lidarr-list: ["Liste pour Lidarr à partir d’un fichier", "Les artistes, avec leur identifiant MusicBrainz"]
+    merge: ["Fusionner des playlists", "Plusieurs fichiers en un, sans doublons"]
+    stats: ["Statistiques de la playlist", "Durée, artistes les plus présents, une carte"]
+  more: "Plus de pages en anglais"
+  f_privacy: "Politique de confidentialité"
+  f_source: "Code source"
+  f_issue: "Signaler un problème"
+  f_security: "Sécurité"
+  f_press: "Kit presse"
+  f_support: "Trackhop est gratuit et rien n’y est bloqué. S’il te fait gagner du temps, tu peux [m’offrir un café](kofi) (carte ou PayPal) ou [le soutenir sur GitHub](github)."
+  f_legal: "Trackhop est un logiciel libre sous licence AGPL-3.0-only. Il n’est affilié à aucun service de musique ; leurs noms ne servent qu’à indiquer la compatibilité."
+de:
+  guide: "Anleitung"
+  privacy: "Datenschutz"
+  support: "Unterstützen"
+  pop: "Freiwillig: Es schaltet nichts frei, alles bleibt kostenlos. Danke!"
+  kofi: "Einmalig · Karte oder PayPal · kein Konto nötig"
+  shop: "Shop"
+  shop_s: "Hintergrundbilder, Kassettenhüllen zum Ausdrucken, ein Hopback-Poster"
+  sponsors: "Monatlich oder einmalig · mit einem GitHub-Konto"
+  pages: "Alle Seiten"
+  lang: "Sprache der Seiten"
+  close: "Schließen"
+  new: "Neu"
+  hb: "Hopback: dein Musikjahr, wann du willst"
+  hb_s: "Kostenlos, im Browser, aus deinem Datenexport"
+  tools: "Werkzeuge auf dieser Website, ohne Installation"
+  items:
+    link: ["Ein Link für jeden Dienst", "Öffne einen Song oder ein Album bei jedem Dienst"]
+    convert: ["Playlist-Datei umwandeln", "CSV, M3U, XSPF, iTunes-Mediathek und mehr"]
+    compare: ["Zwei Playlists vergleichen", "Was wo fehlt, aus zwei Dateien"]
+    duplicates: ["Doppelte finden und entfernen", "In einer Playlist-Datei"]
+    button: ["Ein „Auf jedem Dienst anhören“-Button", "Für deinen Blog oder deine Website"]
+    reorder: ["Playlist neu ordnen", "Sortiert oder gemischt, in einer Datei"]
+    text-to-playlist: ["Text zu Playlist", "Songliste einfügen, Datei erhalten"]
+    lidarr-list: ["Lidarr-Liste aus einer Datei", "Die Interpreten, nach MusicBrainz-ID"]
+    merge: ["Playlists zusammenführen", "Mehrere Dateien in einer, ohne Doppelte"]
+    stats: ["Playlist-Statistik", "Spielzeit, häufigste Interpreten, eine Karte"]
+  more: "Weitere Seiten auf Englisch"
+  f_privacy: "Datenschutzerklärung"
+  f_source: "Quellcode"
+  f_issue: "Problem melden"
+  f_security: "Sicherheit"
+  f_press: "Pressematerial"
+  f_support: "Trackhop ist kostenlos, und nichts ist gesperrt. Wenn es dir Zeit spart, kannst du [mir einen Kaffee ausgeben](kofi) (Karte oder PayPal) oder [es auf GitHub unterstützen](github)."
+  f_legal: "Trackhop ist freie Software unter AGPL-3.0-only. Es ist mit keinem Musikdienst verbunden; deren Namen dienen nur dazu, die Kompatibilität anzugeben."
+pl:
+  guide: "Przewodnik"
+  privacy: "Prywatność"
+  support: "Wesprzyj"
+  pop: "Dobrowolnie: niczego to nie odblokowuje, wszystko pozostaje darmowe. Dziękujemy!"
+  kofi: "Jednorazowo · karta lub PayPal · bez konta"
+  shop: "Sklep"
+  shop_s: "Tapety, okładki kaset do druku, plakat Hopback"
+  sponsors: "Co miesiąc lub jednorazowo · z kontem GitHub"
+  pages: "Wszystkie strony"
+  lang: "Język stron"
+  close: "Zamknij"
+  new: "Nowość"
+  hb: "Hopback: twój rok w muzyce, kiedy chcesz"
+  hb_s: "Za darmo, w przeglądarce, z twojego eksportu danych"
+  tools: "Narzędzia na tej stronie, bez instalacji"
+  items:
+    link: ["Link do każdego serwisu", "Otwórz utwór lub album w dowolnym serwisie"]
+    convert: ["Przekonwertuj plik playlisty", "CSV, M3U, XSPF, biblioteka iTunes i inne"]
+    compare: ["Porównaj dwie playlisty", "Czego brakuje i gdzie, z dwóch plików"]
+    duplicates: ["Znajdź i usuń duplikaty", "W pliku playlisty"]
+    button: ["Przycisk „Posłuchaj w dowolnym serwisie”", "Na twój blog lub stronę"]
+    reorder: ["Zmień kolejność playlisty", "Posortuj ją lub wymieszaj, w pliku"]
+    text-to-playlist: ["Tekst na playlistę", "Wklej listę utworów, odbierz plik"]
+    lidarr-list: ["Lista dla Lidarr z pliku", "Wykonawcy, według identyfikatora MusicBrainz"]
+    merge: ["Połącz playlisty", "Kilka plików w jeden, bez duplikatów"]
+    stats: ["Statystyki playlisty", "Czas trwania, najczęstsi wykonawcy, karta"]
+  more: "Więcej stron po angielsku"
+  f_privacy: "Polityka prywatności"
+  f_source: "Kod źródłowy"
+  f_issue: "Zgłoś problem"
+  f_security: "Bezpieczeństwo"
+  f_press: "Dla prasy"
+  f_support: "Trackhop jest darmowy i nic w nim nie jest zablokowane. Jeśli oszczędza ci czas, możesz [postawić mi kawę](kofi) (karta lub PayPal) albo [wesprzeć go na GitHubie](github)."
+  f_legal: "Trackhop to wolne oprogramowanie na licencji AGPL-3.0-only. Nie jest powiązany z żadnym serwisem muzycznym; ich nazwy służą tylko do wskazania zgodności."
+ru:
+  guide: "Руководство"
+  privacy: "Приватность"
+  support: "Поддержать"
+  pop: "По желанию: ничего не открывается, всё остаётся бесплатным. Спасибо!"
+  kofi: "Разово · карта или PayPal · без аккаунта"
+  shop: "Магазин"
+  shop_s: "Обои, обложки кассет для печати, постер Hopback"
+  sponsors: "Ежемесячно или разово · с аккаунтом GitHub"
+  pages: "Все страницы"
+  lang: "Язык страниц"
+  close: "Закрыть"
+  new: "Новое"
+  hb: "Hopback: ваш год в музыке, когда захотите"
+  hb_s: "Бесплатно, в браузере, из выгрузки ваших данных"
+  tools: "Инструменты на сайте, без установки"
+  items:
+    link: ["Ссылка для любого сервиса", "Откройте песню или альбом в любом сервисе"]
+    convert: ["Преобразовать файл плейлиста", "CSV, M3U, XSPF, медиатека iTunes и другие"]
+    compare: ["Сравнить два плейлиста", "Чего и где не хватает, по двум файлам"]
+    duplicates: ["Найти и удалить дубликаты", "В файле плейлиста"]
+    button: ["Кнопка «Слушать в любом сервисе»", "Для вашего блога или сайта"]
+    reorder: ["Изменить порядок плейлиста", "Отсортировать или перемешать, в файле"]
+    text-to-playlist: ["Текст в плейлист", "Вставьте список песен и получите файл"]
+    lidarr-list: ["Список для Lidarr из файла", "Исполнители с идентификаторами MusicBrainz"]
+    merge: ["Объединить плейлисты", "Несколько файлов в один, без дубликатов"]
+    stats: ["Статистика плейлиста", "Время звучания, частые исполнители, карточка"]
+  more: "Другие страницы на английском"
+  f_privacy: "Политика конфиденциальности"
+  f_source: "Исходный код"
+  f_issue: "Сообщить о проблеме"
+  f_security: "Безопасность"
+  f_press: "Для прессы"
+  f_support: "Trackhop бесплатный, в нём ничего не заблокировано. Если он экономит вам время, вы можете [угостить меня кофе](kofi) (карта или PayPal) или [поддержать его на GitHub](github)."
+  f_legal: "Trackhop — свободная программа под лицензией AGPL-3.0-only. Он не связан ни с одним музыкальным сервисом; их названия используются только для указания совместимости."
+tr:
+  guide: "Rehber"
+  privacy: "Gizlilik"
+  support: "Destek ol"
+  pop: "İsteğe bağlı: hiçbir şeyin kilidini açmaz, her şey ücretsiz kalır. Teşekkürler!"
+  kofi: "Tek seferlik · kart veya PayPal · hesap gerekmez"
+  shop: "Mağaza"
+  shop_s: "Duvar kâğıtları, yazdırılacak kaset kapakları, bir Hopback posteri"
+  sponsors: "Aylık veya tek seferlik · GitHub hesabıyla"
+  pages: "Tüm sayfalar"
+  lang: "Sayfaların dili"
+  close: "Kapat"
+  new: "Yeni"
+  hb: "Hopback: müzik yılının özeti, istediğin zaman"
+  hb_s: "Ücretsiz, tarayıcında, dışa aktardığın verilerden"
+  tools: "Bu sitedeki araçlar, kurulum yok"
+  items:
+    link: ["Her servis için bir bağlantı", "Bir şarkıyı veya albümü istediğin serviste aç"]
+    convert: ["Çalma listesi dosyasını dönüştür", "CSV, M3U, XSPF, iTunes kitaplığı ve daha fazlası"]
+    compare: ["İki çalma listesini karşılaştır", "İki dosyadan: ne nerede eksik"]
+    duplicates: ["Tekrarları bul ve kaldır", "Bir çalma listesi dosyasında"]
+    button: ["\"Her serviste dinle\" düğmesi", "Blogun veya siten için"]
+    reorder: ["Çalma listesini yeniden sırala", "Bir dosyada sırala ya da karıştır"]
+    text-to-playlist: ["Metinden çalma listesine", "Şarkı listesini yapıştır, dosyayı al"]
+    lidarr-list: ["Dosyadan Lidarr listesi", "Sanatçılar, MusicBrainz kimliğiyle"]
+    merge: ["Çalma listelerini birleştir", "Birkaç dosya tek dosyada, tekrar yok"]
+    stats: ["Çalma listesi istatistikleri", "Süre, en çok geçen sanatçılar, bir kart"]
+  more: "İngilizce diğer sayfalar"
+  f_privacy: "Gizlilik politikası"
+  f_source: "Kaynak kodu"
+  f_issue: "Sorun bildir"
+  f_security: "Güvenlik"
+  f_press: "Basın kiti"
+  f_support: "Trackhop ücretsizdir, kilitli hiçbir şeyi yoktur. Sana zaman kazandırıyorsa [bana bir kahve ısmarlayabilir](kofi) (kart veya PayPal) ya da [GitHub'da destekleyebilirsin](github)."
+  f_legal: "Trackhop, AGPL-3.0-only lisanslı özgür bir yazılımdır. Hiçbir müzik servisiyle bağlantısı yoktur; adları yalnızca uyumluluğu belirtmek için kullanılır."
+ja:
+  guide: "ガイド"
+  privacy: "プライバシー"
+  support: "支援する"
+  pop: "任意です。解除される機能はなく、すべて無料のままです。ありがとうございます！"
+  kofi: "一回のみ · カードまたは PayPal · アカウント不要"
+  shop: "ショップ"
+  shop_s: "壁紙、印刷できるカセットのカバー、Hopback のポスター"
+  sponsors: "毎月または一回のみ · GitHub アカウントが必要"
+  pages: "すべてのページ"
+  lang: "ページの言語"
+  close: "閉じる"
+  new: "新着"
+  hb: "Hopback：音楽の1年をいつでも振り返る"
+  hb_s: "無料、ブラウザだけで、書き出したデータから"
+  tools: "このサイトのツール、インストール不要"
+  items:
+    link: ["どのサービスでも開けるリンク", "曲やアルバムを好きなサービスで開く"]
+    convert: ["プレイリストのファイルを変換", "CSV、M3U、XSPF、iTunes ライブラリなど"]
+    compare: ["2 つのプレイリストを比較", "どこに何が足りないか、2 つのファイルから"]
+    duplicates: ["重複を見つけて削除", "プレイリストのファイルで"]
+    button: ["「どのサービスでも聴く」ボタン", "ブログやサイトに"]
+    reorder: ["プレイリストを並べ替え", "ファイルの曲を並べ替え、またはシャッフル"]
+    text-to-playlist: ["テキストからプレイリスト", "曲のリストを貼り付けてファイルに"]
+    lidarr-list: ["ファイルから Lidarr 用リスト", "アーティストを MusicBrainz ID で"]
+    merge: ["プレイリストをまとめる", "複数のファイルを 1 つに、重複なし"]
+    stats: ["プレイリストの統計", "再生時間、多いアーティスト、カード"]
+  more: "英語のほかのページ"
+  f_privacy: "プライバシーポリシー"
+  f_source: "ソースコード"
+  f_issue: "問題を報告"
+  f_security: "セキュリティ"
+  f_press: "プレスキット"
+  f_support: "Trackhop は無料で、制限された機能はありません。時間の節約になったら、[コーヒーをおごる](kofi)（カードまたは PayPal）か、[GitHub で支援](github)していただけます。"
+  f_legal: "Trackhop は AGPL-3.0-only の自由ソフトウェアです。どの音楽サービスとも提携していません。サービス名は対応を示すためだけに使用しています。"
+ko:
+  guide: "가이드"
+  privacy: "개인정보"
+  support: "후원"
+  pop: "선택 사항이에요. 잠금 해제되는 기능은 없고 모두 계속 무료예요. 고맙습니다!"
+  kofi: "한 번만 · 카드 또는 PayPal · 계정 불필요"
+  shop: "상점"
+  shop_s: "배경화면, 인쇄용 카세트 커버, Hopback 포스터"
+  sponsors: "매월 또는 한 번만 · GitHub 계정 필요"
+  pages: "모든 페이지"
+  lang: "페이지 언어"
+  close: "닫기"
+  new: "새 기능"
+  hb: "Hopback: 나의 음악 1년 결산, 언제든지"
+  hb_s: "무료, 브라우저에서, 내보낸 데이터로"
+  tools: "이 사이트의 도구, 설치 불필요"
+  items:
+    link: ["모든 서비스용 링크", "곡이나 앨범을 원하는 서비스에서 열기"]
+    convert: ["플레이리스트 파일 변환", "CSV, M3U, XSPF, iTunes 보관함 등"]
+    compare: ["두 플레이리스트 비교", "두 파일에서 무엇이 어디에 빠졌는지"]
+    duplicates: ["중복 곡 찾아 지우기", "플레이리스트 파일에서"]
+    button: ["\"어떤 서비스에서든 듣기\" 버튼", "블로그나 사이트에"]
+    reorder: ["플레이리스트 순서 바꾸기", "파일의 곡을 정렬하거나 섞기"]
+    text-to-playlist: ["텍스트를 플레이리스트로", "곡 목록을 붙여 넣고 파일로 받기"]
+    lidarr-list: ["파일로 Lidarr 목록 만들기", "아티스트를 MusicBrainz ID로"]
+    merge: ["플레이리스트 합치기", "여러 파일을 하나로, 중복 없이"]
+    stats: ["플레이리스트 통계", "재생 시간, 많이 나온 아티스트, 카드"]
+  more: "영어로 된 다른 페이지"
+  f_privacy: "개인정보 처리방침"
+  f_source: "소스 코드"
+  f_issue: "문제 신고"
+  f_security: "보안"
+  f_press: "언론 자료"
+  f_support: "Trackhop은 무료이고 잠긴 기능이 없어요. 시간을 아껴 드렸다면 [커피 한 잔을 사 주시거나](kofi) (카드 또는 PayPal) [GitHub에서 후원](github)해 주세요."
+  f_legal: "Trackhop은 AGPL-3.0-only 라이선스의 자유 소프트웨어입니다. 어떤 음악 서비스와도 제휴하지 않으며, 서비스 이름은 호환성을 나타내기 위해서만 사용합니다."
+zh:
+  guide: "指南"
+  privacy: "隐私"
+  support: "支持"
+  pop: "自愿支持：不会解锁任何功能，一切保持免费。谢谢！"
+  kofi: "一次性 · 银行卡或 PayPal · 无需账号"
+  shop: "商店"
+  shop_s: "壁纸、可打印的磁带封面、Hopback 海报"
+  sponsors: "每月或一次性 · 需要 GitHub 账号"
+  pages: "所有页面"
+  lang: "页面语言"
+  close: "关闭"
+  new: "新"
+  hb: "Hopback：随时生成你的年度音乐回顾"
+  hb_s: "免费，在浏览器中，用你导出的数据"
+  tools: "本站工具，无需安装"
+  items:
+    link: ["适用于所有服务的链接", "在任何服务上打开歌曲或专辑"]
+    convert: ["转换歌单文件", "CSV、M3U、XSPF、iTunes 资料库等"]
+    compare: ["比较两个歌单", "用两个文件看出哪边缺什么"]
+    duplicates: ["找出并删除重复歌曲", "在歌单文件中"]
+    button: ["“在任何服务上收听”按钮", "用于你的博客或网站"]
+    reorder: ["给歌单重新排序", "在文件中排序或打乱"]
+    text-to-playlist: ["文本转歌单", "粘贴歌曲列表，得到文件"]
+    lidarr-list: ["用文件生成 Lidarr 列表", "歌手及其 MusicBrainz ID"]
+    merge: ["合并歌单", "多个文件合为一个，没有重复"]
+    stats: ["歌单统计", "播放时长、出现最多的歌手、卡片"]
+  more: "更多英文页面"
+  f_privacy: "隐私政策"
+  f_source: "源代码"
+  f_issue: "报告问题"
+  f_security: "安全"
+  f_press: "媒体资料"
+  f_support: "Trackhop 免费，没有任何锁定的功能。如果它帮你节省了时间，可以[请我喝杯咖啡](kofi)（银行卡或 PayPal），或[在 GitHub 上赞助](github)。"
+  f_legal: "Trackhop 是采用 AGPL-3.0-only 许可证的自由软件。它与任何音乐服务均无关联；使用其名称仅为说明兼容性。"
+id:
+  guide: "Panduan"
+  privacy: "Privasi"
+  support: "Dukung"
+  pop: "Opsional: tidak ada yang dibuka kuncinya, semuanya tetap gratis. Terima kasih!"
+  kofi: "Sekali saja · kartu atau PayPal · tanpa akun"
+  shop: "Toko"
+  shop_s: "Wallpaper, sampul kaset untuk dicetak, poster Hopback"
+  sponsors: "Bulanan atau sekali saja · dengan akun GitHub"
+  pages: "Semua halaman"
+  lang: "Bahasa halaman"
+  close: "Tutup"
+  new: "Baru"
+  hb: "Hopback: rekap musik tahunan Anda, kapan saja"
+  hb_s: "Gratis, di browser, dari ekspor data Anda"
+  tools: "Alat di situs ini, tanpa instalasi"
+  items:
+    link: ["Tautan untuk setiap layanan", "Buka lagu atau album di layanan apa pun"]
+    convert: ["Konversi file playlist", "CSV, M3U, XSPF, pustaka iTunes, dan lainnya"]
+    compare: ["Bandingkan dua playlist", "Apa yang kurang dan di mana, dari dua file"]
+    duplicates: ["Temukan dan hapus duplikat", "Dalam file playlist"]
+    button: ["Tombol \"Dengarkan di layanan apa pun\"", "Untuk blog atau situs Anda"]
+    reorder: ["Urutkan ulang playlist", "Urutkan atau acak, dalam file"]
+    text-to-playlist: ["Teks ke playlist", "Tempel daftar lagu, dapatkan file"]
+    lidarr-list: ["Daftar Lidarr dari file", "Artisnya, dengan ID MusicBrainz"]
+    merge: ["Gabungkan playlist", "Beberapa file jadi satu, tanpa duplikat"]
+    stats: ["Statistik playlist", "Durasi, artis terbanyak, sebuah kartu"]
+  more: "Halaman lain dalam bahasa Inggris"
+  f_privacy: "Kebijakan privasi"
+  f_source: "Kode sumber"
+  f_issue: "Laporkan masalah"
+  f_security: "Keamanan"
+  f_press: "Untuk pers"
+  f_support: "Trackhop gratis dan tidak ada fitur yang dikunci. Jika Trackhop menghemat waktu Anda, Anda bisa [mentraktir saya kopi](kofi) (kartu atau PayPal) atau [mendukungnya di GitHub](github)."
+  f_legal: "Trackhop adalah perangkat lunak bebas berlisensi AGPL-3.0-only. Trackhop tidak berafiliasi dengan layanan musik mana pun; nama mereka hanya dipakai untuk menunjukkan kompatibilitas."
+hi:
+  guide: "गाइड"
+  privacy: "प्राइवेसी"
+  support: "सहयोग करें"
+  pop: "वैकल्पिक: इससे कुछ अनलॉक नहीं होता, सब कुछ मुफ़्त रहता है। धन्यवाद!"
+  kofi: "एक बार · कार्ड या PayPal · अकाउंट ज़रूरी नहीं"
+  shop: "दुकान"
+  shop_s: "वॉलपेपर, प्रिंट करने के लिए कैसेट कवर, Hopback पोस्टर"
+  sponsors: "हर महीने या एक बार · GitHub अकाउंट के साथ"
+  pages: "सभी पेज"
+  lang: "पेजों की भाषा"
+  close: "बंद करें"
+  new: "नया"
+  hb: "Hopback: आपके साल का संगीत, कभी भी"
+  hb_s: "मुफ़्त, आपके ब्राउज़र में, आपके डेटा एक्सपोर्ट से"
+  tools: "इस साइट के टूल, कुछ इंस्टॉल नहीं करना"
+  items:
+    link: ["हर सर्विस के लिए एक लिंक", "गाना या एल्बम किसी भी सर्विस पर खोलें"]
+    convert: ["प्लेलिस्ट फ़ाइल बदलें", "CSV, M3U, XSPF, iTunes लाइब्रेरी और अन्य"]
+    compare: ["दो प्लेलिस्ट की तुलना करें", "दो फ़ाइलों से देखें कहाँ क्या नहीं है"]
+    duplicates: ["डुप्लीकेट गाने खोजें और हटाएँ", "प्लेलिस्ट फ़ाइल में"]
+    button: ["\"किसी भी सर्विस पर सुनें\" बटन", "आपके ब्लॉग या साइट के लिए"]
+    reorder: ["प्लेलिस्ट का क्रम बदलें", "फ़ाइल में क्रम से लगाएँ या शफ़ल करें"]
+    text-to-playlist: ["टेक्स्ट से प्लेलिस्ट", "गानों की सूची पेस्ट करें, फ़ाइल पाएँ"]
+    lidarr-list: ["फ़ाइल से Lidarr की सूची", "कलाकार, MusicBrainz आईडी के साथ"]
+    merge: ["प्लेलिस्ट मर्ज करें", "कई फ़ाइलें एक में, बिना डुप्लीकेट"]
+    stats: ["प्लेलिस्ट के आँकड़े", "चलने का समय, सबसे ज़्यादा आने वाले कलाकार, कार्ड"]
+  more: "अंग्रेज़ी में और पेज"
+  f_privacy: "प्राइवेसी नीति"
+  f_source: "सोर्स कोड"
+  f_issue: "समस्या बताएँ"
+  f_security: "सुरक्षा"
+  f_press: "प्रेस किट"
+  f_support: "Trackhop मुफ़्त है और इसमें कुछ भी लॉक नहीं है। अगर इससे आपका समय बचता है, तो आप [मुझे एक कॉफ़ी पिला सकते हैं](kofi) (कार्ड या PayPal) या [GitHub पर इसे स्पॉन्सर कर सकते हैं](github)।"
+  f_legal: "Trackhop, AGPL-3.0-only लाइसेंस वाला मुक्त सॉफ़्टवेयर है। यह किसी म्यूज़िक सर्विस से जुड़ा नहीं है; उनके नाम सिर्फ़ यह बताने के लिए हैं कि यह किनके साथ काम करता है।"
+vi:
+  guide: "Hướng dẫn"
+  privacy: "Riêng tư"
+  support: "Ủng hộ"
+  pop: "Tùy chọn: không mở khóa thêm gì, mọi thứ vẫn miễn phí. Cảm ơn bạn!"
+  kofi: "Một lần · thẻ hoặc PayPal · không cần tài khoản"
+  shop: "Cửa hàng"
+  shop_s: "Hình nền, bìa băng cassette để in, áp phích Hopback"
+  sponsors: "Hằng tháng hoặc một lần · cần tài khoản GitHub"
+  pages: "Tất cả các trang"
+  lang: "Ngôn ngữ của trang"
+  close: "Đóng"
+  new: "Mới"
+  hb: "Hopback: tổng kết năm âm nhạc, bất cứ lúc nào"
+  hb_s: "Miễn phí, ngay trong trình duyệt, từ dữ liệu bạn xuất ra"
+  tools: "Công cụ trên trang này, không cần cài đặt"
+  items:
+    link: ["Một liên kết cho mọi dịch vụ", "Mở bài hát hoặc album trên dịch vụ bất kỳ"]
+    convert: ["Chuyển đổi tệp danh sách phát", "CSV, M3U, XSPF, thư viện iTunes và hơn nữa"]
+    compare: ["So sánh hai danh sách phát", "Thiếu gì, ở đâu, từ hai tệp"]
+    duplicates: ["Tìm và xóa bài hát trùng lặp", "Trong tệp danh sách phát"]
+    button: ["Nút \"Nghe trên bất kỳ dịch vụ nào\"", "Cho blog hoặc trang web của bạn"]
+    reorder: ["Sắp xếp lại danh sách phát", "Sắp xếp hoặc trộn bài, trong một tệp"]
+    text-to-playlist: ["Văn bản thành danh sách phát", "Dán danh sách bài hát, nhận một tệp"]
+    lidarr-list: ["Danh sách Lidarr từ tệp", "Các nghệ sĩ, theo mã MusicBrainz"]
+    merge: ["Gộp danh sách phát", "Nhiều tệp thành một, không trùng lặp"]
+    stats: ["Thống kê danh sách phát", "Thời lượng, nghệ sĩ nhiều nhất, một tấm thẻ"]
+  more: "Thêm trang bằng tiếng Anh"
+  f_privacy: "Chính sách quyền riêng tư"
+  f_source: "Mã nguồn"
+  f_issue: "Báo lỗi"
+  f_security: "Bảo mật"
+  f_press: "Tư liệu báo chí"
+  f_support: "Trackhop miễn phí, không có gì bị khóa. Nếu Trackhop giúp bạn tiết kiệm thời gian, bạn có thể [mời tôi một ly cà phê](kofi) (thẻ hoặc PayPal) hoặc [tài trợ trên GitHub](github)."
+  f_legal: "Trackhop là phần mềm tự do theo giấy phép AGPL-3.0-only. Trackhop không liên kết với dịch vụ nhạc nào; tên của họ chỉ được dùng để cho biết khả năng tương thích."
+uk:
+  guide: "Посібник"
+  privacy: "Приватність"
+  support: "Підтримати"
+  pop: "За бажанням: нічого не розблоковується, усе лишається безкоштовним. Дякуємо!"
+  kofi: "Одноразово · картка або PayPal · без акаунта"
+  shop: "Крамниця"
+  shop_s: "Шпалери, обкладинки касет для друку, постер Hopback"
+  sponsors: "Щомісяця або одноразово · з акаунтом GitHub"
+  pages: "Усі сторінки"
+  lang: "Мова сторінок"
+  close: "Закрити"
+  new: "Нове"
+  hb: "Hopback: музичні підсумки року, коли завгодно"
+  hb_s: "Безкоштовно, у браузері, з експорту ваших даних"
+  tools: "Інструменти на сайті, без встановлення"
+  items:
+    link: ["Посилання для будь-якого сервісу", "Відкрийте пісню чи альбом у будь-якому сервісі"]
+    convert: ["Конвертувати файл плейлиста", "CSV, M3U, XSPF, медіатека iTunes та інші"]
+    compare: ["Порівняти два плейлисти", "Чого і де бракує, за двома файлами"]
+    duplicates: ["Знайти й видалити дублікати", "У файлі плейлиста"]
+    button: ["Кнопка \"Слухати в будь-якому сервісі\"", "Для вашого блогу чи сайту"]
+    reorder: ["Змінити порядок плейлиста", "Упорядкувати або перемішати, у файлі"]
+    text-to-playlist: ["Текст у плейлист", "Вставте список пісень і отримайте файл"]
+    lidarr-list: ["Список для Lidarr із файлу", "Виконавці з ідентифікаторами MusicBrainz"]
+    merge: ["Об’єднати плейлисти", "Кілька файлів в один, без дублікатів"]
+    stats: ["Статистика плейлиста", "Тривалість, найчастіші виконавці, картка"]
+  more: "Інші сторінки англійською"
+  f_privacy: "Політика конфіденційності"
+  f_source: "Вихідний код"
+  f_issue: "Повідомити про проблему"
+  f_security: "Безпека"
+  f_press: "Для преси"
+  f_support: "Trackhop безкоштовний, у ньому нічого не заблоковано. Якщо він заощаджує ваш час, ви можете [пригостити мене кавою](kofi) (картка або PayPal) або [підтримати його на GitHub](github)."
+  f_legal: "Trackhop — вільне програмне забезпечення за ліцензією AGPL-3.0-only. Він не пов’язаний із жодним музичним сервісом; їхні назви вжито лише для позначення сумісності."
+th:
+  guide: "คู่มือ"
+  privacy: "ความเป็นส่วนตัว"
+  support: "สนับสนุน"
+  pop: "ตามสมัครใจ: ไม่มีอะไรถูกปลดล็อกเพิ่ม ทุกอย่างยังใช้ฟรี ขอบคุณ!"
+  kofi: "ครั้งเดียว · บัตรหรือ PayPal · ไม่ต้องมีบัญชี"
+  shop: "ร้านค้า"
+  shop_s: "วอลเปเปอร์ ปกเทปคาสเซ็ตสำหรับพิมพ์ โปสเตอร์ Hopback"
+  sponsors: "รายเดือนหรือครั้งเดียว · ใช้บัญชี GitHub"
+  pages: "ทุกหน้า"
+  lang: "ภาษาของหน้าเว็บ"
+  close: "ปิด"
+  new: "ใหม่"
+  hb: "Hopback: สรุปเพลงประจำปีของคุณ ได้ทุกเมื่อ"
+  hb_s: "ฟรี ในเบราว์เซอร์ จากข้อมูลที่คุณส่งออก"
+  tools: "เครื่องมือบนเว็บนี้ ไม่ต้องติดตั้ง"
+  items:
+    link: ["ลิงก์เดียวสำหรับทุกบริการ", "เปิดเพลงหรืออัลบั้มบนบริการใดก็ได้"]
+    convert: ["แปลงไฟล์เพลย์ลิสต์", "CSV, M3U, XSPF, คลัง iTunes และอื่น ๆ"]
+    compare: ["เปรียบเทียบเพลย์ลิสต์สองรายการ", "ดูว่าอะไรขาดที่ไหน จากสองไฟล์"]
+    duplicates: ["ค้นหาและลบเพลงที่ซ้ำกัน", "ในไฟล์เพลย์ลิสต์"]
+    button: ["ปุ่ม \"ฟังบนบริการใดก็ได้\"", "สำหรับบล็อกหรือเว็บของคุณ"]
+    reorder: ["เรียงลำดับเพลย์ลิสต์ใหม่", "เรียงหรือสุ่มลำดับ ในไฟล์"]
+    text-to-playlist: ["ข้อความเป็นเพลย์ลิสต์", "วางรายชื่อเพลง แล้วรับไฟล์"]
+    lidarr-list: ["รายการ Lidarr จากไฟล์", "ศิลปิน พร้อมรหัส MusicBrainz"]
+    merge: ["รวมเพลย์ลิสต์", "หลายไฟล์เป็นไฟล์เดียว ไม่มีเพลงซ้ำ"]
+    stats: ["สถิติเพลย์ลิสต์", "ความยาวรวม ศิลปินที่มีมากที่สุด การ์ด"]
+  more: "หน้าอื่น ๆ ภาษาอังกฤษ"
+  f_privacy: "นโยบายความเป็นส่วนตัว"
+  f_source: "ซอร์สโค้ด"
+  f_issue: "แจ้งปัญหา"
+  f_security: "ความปลอดภัย"
+  f_press: "ข้อมูลสำหรับสื่อ"
+  f_support: "Trackhop ใช้ฟรีและไม่มีฟีเจอร์ที่ถูกล็อก หากช่วยคุณประหยัดเวลา คุณสามารถ[เลี้ยงกาแฟฉันสักแก้ว](kofi) (บัตรหรือ PayPal) หรือ[สนับสนุนบน GitHub](github) ได้"
+  f_legal: "Trackhop เป็นซอฟต์แวร์เสรีภายใต้ AGPL-3.0-only ไม่มีส่วนเกี่ยวข้องกับบริการเพลงใด ๆ ชื่อของบริการเหล่านั้นใช้เพื่อระบุว่าใช้งานร่วมกันได้เท่านั้น"

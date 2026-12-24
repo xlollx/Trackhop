@@ -20,6 +20,9 @@ Trackhop копирует плейлист Spotify (или понравивши�
   из F-Droid, Obtainium или GitHub. Нет телефона? С [Trackhop Desktop](desktop) то же самое можно
   сделать на Windows, macOS и Linux.
 - Ваши аккаунты Spotify и YouTube Music.
+  Бесплатного аккаунта Spotify достаточно в приложении для Android: из GitHub или F-Droid — сразу, из
+  Google Play или AppGallery — с бесплатным [Trackhop Bridge](google-play-version). Иначе нужен
+  собственный ключ Spotify, который Spotify даёт только аккаунтам Premium.
 
 ## Пошаговая инструкция
 
