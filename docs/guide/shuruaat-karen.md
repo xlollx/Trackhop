@@ -13,7 +13,7 @@ i18n: start
 
 | कहाँ से | नोट्स |
 |---|---|
-| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | सोर्स कोड से F-Droid द्वारा बनाया गया, GitHub APK वाली ही कुंजी से हस्ताक्षरित (reproducible build), इसलिए दोनों एक-दूसरे को अपडेट कर सकते हैं। नए वर्ज़न GitHub के कुछ दिन बाद आते हैं। |
+| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | सोर्स कोड से F-Droid द्वारा बनाया गया, GitHub APK वाली ही कुंजी से हस्ताक्षरित (reproducible build), इसलिए दोनों एक-दूसरे को अपडेट कर सकते हैं। यह GitHub से कई वर्ज़न पीछे हो सकता है। |
 | [Obtainium](https://github.com/ImranR98/Obtainium) | `https://github.com/xlollx/Trackhop` जोड़ें: हर GitHub रिलीज़ अपने आप फ़ोन तक पहुँच जाती है। |
 | [GitHub Releases](https://github.com/xlollx/Trackhop/releases/latest) | हर वर्ज़न का हस्ताक्षरित APK। |
 | [Huawei AppGallery](https://appgallery.huawei.com/app/C119677919) | स्टोर वर्ज़न: केवल आधिकारिक API। मुफ़्त [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) प्लगइन क्विक रूट जोड़ता है ([कौन-सा Trackhop?](versions))। |

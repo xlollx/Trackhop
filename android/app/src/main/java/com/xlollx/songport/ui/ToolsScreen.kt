@@ -265,7 +265,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
                         Tool.FILES -> FilesCard(local, onManage = onManageFiles, onSendTo = onSendTo, start = openFiles, onStarted = onFilesOpened)
                         Tool.AI -> AiPlaylistCard(local, onSyncStarted)
                         Tool.EXPORT -> provider?.let { ExportCard(it, local) }
-                        Tool.MAKE -> provider?.let { MakePlaylistCard(it, local) }
+                        Tool.MAKE -> provider?.let { MakePlaylistCard(it, local, onSyncStarted, onGoToAccounts) }
                         Tool.BACKUP -> Unit
                         Tool.DEDUPE -> provider?.let { DedupeCard(it, local) }
                         Tool.MBTAGS -> provider?.let { MbTagsCard(it, local) }

@@ -98,14 +98,17 @@ internal class CliParity(private val c: CliCommands) {
                 "more songs in a playlist's spirit from your own AI, added at its end (or into a new playlist)",
                 "Your AI is the one set up on the page (Tools, Playlist generator). The names of the songs already there go to it with --describe;\n" +
                     "what it proposes is searched on the service and only the songs found are added. --into-new makes a new playlist instead."),
-            Cli.Cmd("newfrom", "Services and playlists", listOf("newfrom <service> <playlist> copy|merge|split|sort|group|shuffle [--with PLAYLIST] [--size N] [--part \"NAME=artist:A;album:B;song:C\"]... [--rest] [--by KEY] [--then KEY] [--name NAME] [--preview] [--wait]"),
+            Cli.Cmd("newfrom", "Services and playlists", listOf("newfrom <service> <playlist> copy|merge|split|sort|group|shuffle [--with PLAYLIST] [--size N] [--part \"NAME=artist:A;album:B;song:C\"]... [--rest] [--by KEY] [--then KEY] [--name NAME] [--preview] [--wait]",
+                    "newfrom <service> <playlist> merge --with PLAYLIST... --keep now|all [--schedule daily|weekly] [--every MINUTES] [--at HH:MM] [--days mon,fri] [--name NAME]"),
                 "a new playlist on the same service from one: a copy, merged with others, split into parts, sorted, grouped or shuffled",
                 "The original never changes, and nothing is searched: the songs are the service's own. --with (merge) can be given more than once.\n" +
                     "split: --size N (every N songs) or 2 to 5 named parts, one --part each: \"Rock=artist:Queen;album:Jazz;song:Bohemian Rhapsody\" (song: its title or id).\n" +
                     "A song goes in one part only (its song pick first, then its album, then its artist); --rest makes the songs in no part one more part.\n" +
                     "sort: --by artist|title|album|year|added|duration|reverse, --then a second key (songs equal on both keep their order).\n" +
                     "group: --by artist|album brings the songs of one artist or album together where the first one is, in their order.\n" +
-                    "--preview prints the list as it is and the result, and makes nothing."),
+                    "--preview prints the list as it is and the result, and makes nothing.\n" +
+                    "merge --keep: made again by itself, every day unless you say otherwise, for playlists that change (Release Radar, Discover Weekly).\n" +
+                    "now: only the songs they have at that moment; all: every song stays, and the new ones go at the end."),
             Cli.Cmd("scan", "Services and playlists", listOf("scan <service>"), "a service's whole library: songs in several of your playlists, liked songs in none",
                 "Read only. It reads every playlist once (on YouTube, as much quota as a full backup)."),
             Cli.Cmd("twins", "Services and playlists", listOf("twins <service>", "twins <service> keep <group> <copy> [--no-add]"),
@@ -147,7 +150,7 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from")
+        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep")
         val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights")
 
         private val pretty = Json { prettyPrint = true }
@@ -597,6 +600,19 @@ internal class CliParity(private val c: CliCommands) {
             if (parts.isNotEmpty()) put("parts", JsonArray(parts))
             if (o.has("rest")) put("rest", "part")
             if (o.has("preview")) put("preview", true)
+        }
+        o.value("keep")?.let { songs ->
+            if (p.last() != "merge" || o.has("preview")) throw Cli.Failure(2, "--keep goes with merge, without --preview")
+            val r = api.post("rules/merge", buildJsonObject {
+                put("service", s); put("songs", songs)
+                put("playlists", JsonArray((listOf(pl) + o.all("with").map { c.playlist(s, it).s("id") }).map { JsonPrimitive(it) }))
+                with(c) { timingFields(o) }
+                o.value("name")?.let { put("name", it) }
+            }).jsonObject
+            // The first run makes the playlist; a token that may not run syncs leaves it to its time.
+            val started = runCatching { api.post("syncs/${enc((r["sync"] as JsonObject).s("id"))}/run", buildJsonObject { }) }.isSuccess
+            if (c.asJson) print(r) else out.println(r.s("says") + if (started) "" else "\nNot started now: it starts at its time.")
+            return 0
         }
         if (o.has("preview")) {
             val r = api.post("services/${enc(s)}/playlists/${enc(pl)}/new", body).jsonObject

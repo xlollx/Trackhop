@@ -1,9 +1,9 @@
 ---
-title: Merge playlists and remove duplicate songs
-description: Merge several playlists into one, split them by artist or album, sort or shuffle them, and remove duplicate songs, on Spotify, YouTube Music, Apple Music and more. Free and open source.
+title: "Merge, split or shuffle playlists on your service"
+description: "Make one playlist out of several, once or kept up to date by itself, split one by artist or album, sort or shuffle it, on Spotify, YouTube Music, Apple Music and more. Free, open source."
 ---
 
-# Merge playlists and remove duplicates
+# Merge, split and tidy your playlists
 
 Besides syncing, Trackhop's **Tools** tidy the playlists you already have, on the service they
 live on.
@@ -18,11 +18,33 @@ together) or **shuffled**. **Split** asks one thing at a time: by **artist**, by
 parts** of N songs each; a line under it says what it will create. **Preview** shows the playlists
 before and after without making anything. The originals are not touched.
 
+## Merge playlists every week, by itself
+
+Release Radar, Discover Weekly and the daily mixes are new every week or every day. If you put them
+together by hand each time, let Trackhop do it: when you **merge**, tick **Keep it up to date** and
+choose how often. (Since version 2.6.0; on the phone in *Tools → New playlist from…*, on
+[Desktop](desktop) and [Docker](docker) on a playlist's page, *New playlist from this one*.)
+
+- **Only the songs they have now**: the new playlist always holds what those playlists hold at that
+  moment, each song once. Songs that left them leave it too, and so do songs you added to it by hand.
+- **Keep every song**: new songs go at the end and nothing is ever removed.
+
+Every day is a good choice even for weekly lists: on a day when nothing is new, nothing is written.
+When one of the playlists cannot be read, or comes empty all of a sudden, nothing is removed.
+
+What this makes are two ordinary things you can change later: a **sync**, for how often it runs, and a
+**playlist by rules** in *Tools → Playlists by rules*, for which playlists go in. There you can also
+leave out the songs of another playlist, or some artists.
+
+Spotify's official connection cannot read the playlists Spotify makes for you:
+[Save Discover Weekly](save-discover-weekly) says which one can.
+
 ## Remove duplicates
 
 *Tools → Remove duplicates* finds the songs that appear twice in a playlist (the same
 track, the same ISRC, or the same title and artists), while a live or remixed version stays a song of
-its own, and removes the extra copies after you check the list.
+its own, and removes the extra copies after you check the list. Step by step:
+[Remove duplicate songs from a Spotify playlist](remove-duplicates-spotify).
 
 Only have a playlist file? [Find and remove duplicates](/duplicates) does it in your browser, and
 [Compare two playlists](/compare) shows what is missing where between two files.

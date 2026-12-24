@@ -242,6 +242,19 @@ class CommunityFlowTest : FlowTest() {
         assertTrue(db.calls.isEmpty())
     }
 
+    /** As many as a day takes have left: it is said before the text and the note, with the two buttons there always were. */
+    @Test fun afterFiveInADayItSaysSoBeforeAnythingIsWritten() {
+        added()
+        val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+        java.io.File(pluginStore.dir, "${Community.ID}/today").apply { parentFile!!.mkdirs() }.writeText("$today 5")
+        openReportClosed()
+        waitText(s(R.string.community_day_full))
+        assertTrue(exists(s(R.string.report_issue)) && exists(s(R.string.diag_export)))
+        assertFalse(exists(s(R.string.community_send)))
+        snapshot("community-en-10-day-full")
+        assertTrue(db.calls.isEmpty())
+    }
+
     private fun openReportClosed() {
         launch(tabIntent(MainActivity.TAB_SETTINGS))
         waitListed(s(R.string.settings_log))

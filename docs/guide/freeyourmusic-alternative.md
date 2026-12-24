@@ -1,6 +1,6 @@
 ---
-title: A free FreeYourMusic alternative
-description: Trackhop is a free, open-source alternative to FreeYourMusic for moving and syncing playlists between Spotify, YouTube Music, Apple Music and more. No account, no limits.
+title: "A free alternative to FreeYourMusic"
+description: "Trackhop moves playlists between Spotify, YouTube Music, Apple Music and more, and keeps them in sync. Free, open source, no account, no track limit."
 ---
 
 # A free FreeYourMusic alternative

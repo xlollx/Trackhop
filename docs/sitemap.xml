@@ -18,7 +18,7 @@ scripts/site_data.py writes from git (GitHub Pages builds without a plugin that 
 {%- endfor %}
 {%- for f in site.static_files %}
 {%- unless f.extname == ".html" or f.extname == ".pdf" %}{% continue %}{% endunless %}
-{%- if f.sitemap == false or f.name == "404.html" %}{% continue %}{% endif %}
+{%- if f.sitemap == false or f.name == "404.html" or f.path contains "/assets/" %}{% continue %}{% endif %}
 {%- assign key = f.path | remove_first: "/" %}
 {%- assign dates = site.data.lastmod[key] %}
 <url><loc>{{ f.path | replace: "/index.html", "/" | absolute_url | xml_escape }}</loc>{% if dates %}<lastmod>{{ dates[1] }}</lastmod>{% endif %}</url>

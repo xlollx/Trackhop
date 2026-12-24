@@ -326,6 +326,21 @@ class ServerSyncsTest {
         assertEquals(null, HandOver.groupIds(members, other, plan.connectors)["d-ti"])
     }
 
+    /** A playlist that may only be read (someone else's) handed to a server of before 2.5.0, which writes to every source: undone there at once, and said. */
+    @Test fun aServerThatWouldWriteToThePlaylistThatGivesDoesNotKeepTheMultiSync() = runBlocking {
+        val body = parseJson("""{"id":"0123456789abcdef","source":{"service":"spotify","playlist":"p"}}""") as kotlinx.serialization.json.JsonObject
+        fun made(more: String) = """{"id":"0123456789abcdef",$more"source":{"syncId":"s1","twinId":"s2","service":"spotify","playlistId":"p"},"targets":[]}"""
+        answer = { MockResponse().setResponseCode(200).setBody(made("")) }
+        assertEquals("s1", api().createMulti(body).single().down)
+        assertEquals(listOf("POST /api/v1/multi"), calls)
+        try { api().createMulti(body, onlyRead = true); fail() } catch (e: ServerSyncs.Failure) { assertEquals(ServerSyncs.Failure.Kind.OLD, e.kind) }
+        assertEquals("DELETE /api/v1/multi/0123456789abcdef", calls.last())
+        calls.clear()
+        answer = { MockResponse().setResponseCode(200).setBody(made(""""copyOnly":true,""")) }
+        assertEquals("s1", api().createMulti(body, onlyRead = true).single().down)
+        assertEquals(1, calls.size)
+    }
+
     @Test fun aMultiSyncAlreadyRunningCountsAsStarted() = runBlocking {
         answer = { MockResponse().setResponseCode(409).setBody("""{"error":"Gym group is running already."}""") }
         api().runMulti("g1")

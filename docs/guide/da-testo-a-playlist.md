@@ -1,17 +1,25 @@
 ---
-title: "Trasformare un elenco di brani in una playlist"
-description: "Incolla righe come Artista - Titolo da una nota, una chat o una pagina web e ottieni un file di playlist (CSV, M3U o XSPF), o una playlist su Spotify, YouTube Music, Apple Music e altri con l'app. Gratis e open source."
+title: "Creare una playlist Spotify da un elenco di brani"
+description: "Trasforma righe come Artista - Titolo, da una nota, una chat o una pagina web, in una playlist su Spotify, YouTube Music o Apple Music, o in un file."
 lang: it
 i18n: text-list
 ---
 
-# Trasformare un elenco di testo in una playlist
+# Creare una playlist Spotify da un elenco di brani
 
 Un elenco di brani in una nota, in una chat, in un'email, nel post di un forum o in una pagina web è
 solo testo. Incollalo nella pagina di Trackhop e diventa un file di playlist da tenere o da importare;
 l'app trasforma lo stesso elenco in una playlist sul servizio che usi.
 
-## Come faccio una playlist da un elenco di brani?
+## Nell'app, su un servizio
+
+Condividi il testo con Trackhop, oppure apri *Account › File › Incolla
+un elenco*: le righe "Artista - Titolo" diventano una **playlist da file**, e *Invia a un servizio*
+ne crea una playlist su un servizio che hai collegato (Spotify, YouTube Music, Apple Music, TIDAL,
+Deezer e gli altri), con ogni brano cercato come fa una sync. Altro su file ed elenchi in
+[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (in inglese).
+
+## Senza l'app: un file di playlist, nel browser
 
 1. Apri [Da testo a playlist](/it/text-to-playlist) e **incolla il tuo elenco**, un brano per riga.
 2. Guarda **come è stata letta ogni riga**: l'artista e il titolo di ogni riga, pronti da modificare.
@@ -44,14 +52,6 @@ Il testo viene letto nella pagina e non viene caricato.
   oppure togli la riga con la crocetta.
 
 *Mostra solo le righe da controllare* nasconde le altre, così un elenco lungo si scorre in fretta.
-
-## Nell'app, su un servizio
-
-L'app fa l'ultimo passo per te. Condividi il testo con Trackhop, oppure apri *Account › File › Incolla
-un elenco*: le righe "Artista - Titolo" diventano una **playlist da file**, e *Invia a un servizio*
-ne crea una playlist su un servizio che hai collegato (Spotify, YouTube Music, Apple Music, TIDAL,
-Deezer e gli altri), con ogni brano cercato come fa una sync. Altro su file ed elenchi in
-[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (in inglese).
 
 ## Hai già un file?
 

@@ -1,6 +1,7 @@
 package com.xlollx.songport.sync
 
 import com.xlollx.songport.contract.ContractEnv
+import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.SyncJob
@@ -343,6 +344,35 @@ class PlaylistHistoryTest {
         assertEquals(99, svc.lists["p"]!!.size)
     }
 
+    /** Apple Music, Synology, Lyrion and Mopidy do not say how many songs a playlist has: the last size known does. */
+    @Test fun aServiceThatGivesNoCountIsReadAgainWhenItGivesLessThanBefore() = runBlocking {
+        shrinkRereadMs = 0
+        svc = object : MemoryService("svc") {
+            override suspend fun playlists(ctx: Env): List<Playlist> = lists.map { (id, _) -> Playlist(id, id) }
+        }
+        Providers.testDoubles = listOf(svc)
+        filled(100)
+        svc.lists["p"]!!.removeAt(99)
+        val m = moments().last()
+        svc.shortReads += 50
+        assertEquals("half, then the whole two times", listOf("s100"), ids(TimeMachine.plan(env, svc, "p", "Mine", m).missing))
+        svc.shortReads += listOf(50, 70, 60)
+        val p = TimeMachine.plan(env, svc, "p", "Mine", m)
+        assertEquals("no two answers agree: nobody knows what is there", "time_machine_short(svc,60,99)", p.problem)
+        assertEquals(setOf(TimeMachine.How.COPY), p.ways)
+        // Fewer because the user took them off: the same twice, in whichever order.
+        svc.lists["p"] = (1..60).map { t(it) }.toMutableList()
+        assertEquals((61..100).map { "s$it" }, ids(TimeMachine.plan(env, svc, "p", "Mine", m).missing))
+        // The page saw it whole; at the tap the service lists less, or as many as it was known to have and not yet all it has now.
+        val page = TimeMachine.plan(env, svc, "p", "Mine", m)
+        svc.shortReads += listOf(30, 40, 35)
+        assertTrue(runCatching { TimeMachine.restore(env, svc, page, TimeMachine.How.MISSING) }.isFailure)
+        svc.lists["p"]!! += (61..90).map { t(it) }
+        svc.shortReads += 70
+        assertEquals(10, TimeMachine.restore(env, svc, page, TimeMachine.How.MISSING).added)
+        assertEquals((1..100).map { "s$it" }, ids(svc.lists["p"]!!))
+    }
+
     /** The page was opened, then a sync put the songs back, or the service gives half of them: the tap adds none twice. */
     @Test fun whatIsWrittenIsWorkedOutAgainAtTheTap() = runBlocking {
         shrinkRereadMs = 0
@@ -367,6 +397,8 @@ class PlaylistHistoryTest {
         val p = TimeMachine.plan(env, svc, "p", "Mine", moments().last())
         assertEquals(1, p.extra.size)
         svc.lists["p"]!! += t(51)
+        val seen = p.shown
+        assertFalse("a page that sends back what it showed is told apart", seen == TimeMachine.plan(env, svc, "p", "Mine", p.moment).shown)
         assertEquals(1, TimeMachine.restore(env, svc, p, TimeMachine.How.EXACT).removed)
         assertEquals(listOf("s1", "s2", "s3", "s4", "s51"), ids(svc.lists["p"]!!))
     }

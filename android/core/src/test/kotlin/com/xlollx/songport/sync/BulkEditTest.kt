@@ -284,10 +284,12 @@ class BulkEditTest {
         val store = FileStore(dir)
         store.update { d }
         store.flush()
+        // As the store keeps them: a timed sync that never ran says since when its time counts.
+        val before = store.data.jobs
         // The disk fails: nothing is changed, in memory either, and the caller is told.
         store.failWrites = true
         assertFalse(store.commit { BulkEdit.schedule(it, three, BulkEdit.ScheduleChange(scheduleId = "m"), weekday = 3) })
-        assertEquals(d.jobs, store.data.jobs)
+        assertEquals(before, store.data.jobs)
         assertFalse(store.deleteJobs(three))
         assertEquals(4, store.data.jobs.size)
         assertFalse(store.commit { Schedules.save(it, morning.copy(at = "05:00")) })

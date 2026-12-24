@@ -41,6 +41,12 @@ class StoreTextsTest {
         }
     }
 
+    /** The number the text says is the number that holds (community/CommunityDay.kt). */
+    @Test fun theReportsOfADayAreAsManyAsTheTextSays() {
+        val most = Regex("""const val MOST = (\d+)""").find(File("../core/src/main/kotlin/com/xlollx/songport/community/CommunityDay.kt").readText())!!.groupValues[1]
+        for (language in languages) assertEquals(language, most, Regex("""\d+""").find(store(language).getValue("community_day_full"))?.value)
+    }
+
     /**
      * Texts of main that say "unofficial" and that no screen of a store build shows: last.fm's own site
      * ([com.xlollx.songport.providers.BuiltIn.lastFmWebSignIn] is null there, the cookies are the server's), Tunefind

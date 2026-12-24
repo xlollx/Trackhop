@@ -7,8 +7,8 @@ i18n: soundiiz
 
 # Darmowa alternatywa dla Soundiiz z otwartym kodem źródłowym
 
-[Soundiiz](https://soundiiz.com) to popularna usługa internetowa do przenoszenia playlist między
-serwisami muzycznymi, która dobrze spełnia swoje zadanie. Trackhop umożliwia takie samo przenoszenie,
+[Soundiiz](https://soundiiz.com) to usługa internetowa do przenoszenia playlist między
+serwisami muzycznymi. Trackhop umożliwia takie samo przenoszenie,
 ale przede wszystkim zajmuje się tym, co dzieje się później: **dbaniem o to, aby playlisty pozostawały
 identyczne z upływem czasu**, zgodnie z harmonogramem, bez konta, subskrypcji i limitów liczby utworów
 czy playlist. Działa na Twoim telefonie lub komputerze, więc Twoje konta muzyczne nigdy nie są
@@ -22,13 +22,12 @@ udostępniane stronom trzecim.
 | Przenoszenie playlist | Wszystkie naraz lub pojedynczo, bez limitu utworów | Plan darmowy: jedna playlista naraz, z limitem utworów, które można wybrać; przenoszenie zbiorcze jest płatne |
 | Utrzymywanie synchronizacji playlist | Przy każdej synchronizacji, zgodnie z harmonogramem (od co godzinę do co tygodnia): dodawanie utworów i, jeśli chcesz, również ich usuwanie | Jedna synchronizacja w planie darmowym; więcej w planach płatnych |
 | Konto | Brak | Konto Soundiiz |
-| Gdzie działa | Na telefonie z Androidem, komputerze ([Windows, macOS, Linux](desktop)) lub własnym serwerze ([Docker](docker)) | Na serwerach Soundiiz, w przeglądarce |
-| Kto przechowuje dane logowania do serwisów muzycznych | Tylko Twoje urządzenie, w formie zaszyfrowanej | Usługa Soundiiz |
-| Własny serwer muzyczny | Navidrome i inne serwery Subsonic, Jellyfin, Plex | Brak na liście obsługiwanych serwisów |
-| Kod źródłowy | Otwarty (AGPL-3.0) | Zamknięty |
+| Gdzie działa | Na telefonie z Androidem, komputerze ([Windows, macOS, Linux](desktop)) lub własnym serwerze ([Docker](docker)) | W przeglądarce albo w aplikacjach na iPhone’a i Androida |
+| Kto przechowuje dane logowania do serwisów muzycznych | Tylko Twoje urządzenie, w formie zaszyfrowanej | Dajesz usłudze dostęp do każdego konta muzycznego |
+| Własny serwer muzyczny | Navidrome i inne serwery Subsonic, Jellyfin, Plex | Też na liście: Navidrome i inne serwery Subsonic, Jellyfin, Emby, Plex |
+| Kod źródłowy | Otwarty (AGPL-3.0) | Brak informacji na stronach usługi |
 
-Kolumna Soundiiz została przygotowana na podstawie cennika tej usługi z października 2026 r.; aktualne
-informacje znajdziesz na jej stronie.
+{% include rival-facts.html of="soundiiz" %}
 
 ## Kiedy Soundiiz jest lepszym wyborem
 
@@ -49,8 +48,11 @@ informacje znajdziesz na jej stronie.
 2. Połącz oba serwisy w sekcji **Konta**.
 3. **Synchronizacje → Nowa synchronizacja**: wybierz playlistę źródłową i docelową, a następnie określ,
    jak często ma działać synchronizacja. Jeśli chcesz przenieść całą bibliotekę naraz: **Narzędzia → Przenieś wiele playlist**.
+   Ta opcja jest w aplikacji na Androida; w Desktop i Dockerze otwórz serwis w **Playlists**, zaznacz
+   playlisty, wybierz serwis docelowy i kliknij **Copy**.
+   Dla polubionych utworów, albumów i wykonawców utwórz osobne synchronizacje, jeśli oba serwisy na to pozwalają (Apple Music nie przyjmuje wykonawców).
 4. Sprawdź **listę do weryfikacji** z kilkoma utworami, których nie ma w serwisie docelowym: Trackhop
-   zaproponuje zamienniki i nigdy nie doda niczego losowo.
+   zaproponuje zamienniki. Są tam też niepewne dopasowania, które dodał: sprawdź je.
 
 Przewodniki krok po kroku: [Z Spotify do YouTube Music](spotify-to-youtube-music) ·
 [Z Apple Music do Spotify](apple-music-to-spotify) · [Z Spotify do TIDAL](spotify-to-tidal) ·
@@ -64,6 +66,7 @@ planów i funkcji dostępnych dopiero po zapłaceniu. Żadna wersja aplikacji ni
 **Czy działa na iPhonie?** Nie ma aplikacji na iPhone’a. Na komputerze [Trackhop Desktop](desktop) działa
 tak jak aplikacja na telefon, ale bez obsługi Apple Music i Amazon Music; na serwerze domowym [Docker](docker)
 umożliwia synchronizację przez całą dobę, a jego stronę można umieścić na ekranie głównym iPhone’a.
+W Desktop i Dockerze Spotify wymaga własnego klucza, który daje tylko kontom Premium.
 
 **Czy mogę nadal korzystać z Soundiiz?** Oczywiście: Trackhop działa bezpośrednio na playlistach,
 niezależnie od tego, za pomocą czego zostały przeniesione.

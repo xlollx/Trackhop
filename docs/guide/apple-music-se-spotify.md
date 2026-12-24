@@ -16,7 +16,10 @@ Apple Music छोड़ रहे हैं, या दोनों इस्�
 ## आपको क्या चाहिए
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest), Android 8.0 या उससे नए वर्शन पर।
-- आपकी Apple Music सब्सक्रिप्शन और एक Spotify खाता (मुफ़्त या Premium)।
+- आपकी Apple Music सब्सक्रिप्शन और एक Spotify खाता।
+  Android ऐप में मुफ़्त Spotify खाता काफ़ी है: GitHub या F-Droid वाला ऐप सीधे, Google Play या AppGallery
+  वाला मुफ़्त [Trackhop Bridge](google-play-version) जोड़ने पर। बाकी मामलों में आपकी अपनी Spotify कुंजी
+  चाहिए, जो Spotify सिर्फ़ Premium खातों को देता है।
 
 ## चरण-दर-चरण
 
