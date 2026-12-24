@@ -17,7 +17,11 @@ Trackhop và không giới hạn số lượng bài hát.
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) trên Android 8.0 trở lên (cũng có trên
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
-- Một gói đăng ký Apple Music và một tài khoản Spotify (miễn phí hoặc Premium).
+- Một gói đăng ký Apple Music và một tài khoản Spotify.
+  Với ứng dụng Android, tài khoản Spotify miễn phí là đủ: bản từ GitHub hoặc F-Droid dùng được ngay, bản
+  từ Google Play hoặc AppGallery cần thêm [Trackhop Bridge](google-play-version) miễn phí. Các trường hợp
+  khác cần khóa Spotify của riêng bạn, và Spotify chỉ cấp khóa cho tài khoản Premium. Với khóa riêng, ứng dụng
+  chỉ đọc được những danh sách phát do bạn tạo hoặc tham gia cộng tác.
 
 ## Các bước thực hiện
 
@@ -32,8 +36,8 @@ Trackhop và không giới hạn số lượng bài hát.
 ## Những điều cần biết
 
 - Bài hát được ghép theo mã ISRC của bản thu nếu Apple Music có mã này, sau đó theo tên bài hát,
-  nghệ sĩ và thời lượng: không có bài hát nào được thêm vào chỉ bằng phỏng đoán; những bài không
-  tìm thấy sẽ vẫn nằm trong phần review cùng các gợi ý.
+  nghệ sĩ và thời lượng. Kết quả chưa chắc chắn cũng có thể được thêm: sau đó nó nằm trong phần
+  review, cùng với những bài không tìm thấy và các gợi ý.
 - Với phương thức đăng nhập bằng Apple ID, quá trình đồng bộ sang Apple Music cũng xóa những bài
   hát đã bị xóa khỏi danh sách phát Spotify. Với token dành cho nhà phát triển, ứng dụng không thể
   làm vậy: API của Apple cho phép ứng dụng thêm bài hát vào danh sách phát nhưng không cho xóa,

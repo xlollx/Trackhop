@@ -38,6 +38,7 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
     override val removesSingleEntry: Boolean get() = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsRecent = true
     override val loginForm = LoginForm(
         needsUrl = false, needsUser = true, needsSecret = true, secretLabelName = "login_token_optional",
@@ -366,6 +367,10 @@ class ListenBrainzProvider(override val slot: String = "") : CredentialsProvider
         if (MusicProvider.isLibrary(playlistId) || playlistId == MusicProvider.RECENT_ID) unsupported(ctx)
         removeFromPlaylist(ctx, playlistId, tracks)
     }
+
+    /** Without the user token everything is only read. */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits =
+        if (token(ctx) == null) PlaylistLimits(write = Why.NEEDS_SIGN_IN) else PlaylistLimits.NONE
 
     /** Listens can be submitted: the user token was given at sign-in. */
     fun canSubmit(ctx: Env) = token(ctx) != null

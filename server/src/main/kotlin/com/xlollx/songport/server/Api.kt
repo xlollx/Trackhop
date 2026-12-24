@@ -195,6 +195,8 @@ object Api {
         put("enabled", j.enabled)
         // Came turned off with a configuration from another device: where its schedule runs (null once turned on here).
         put("scheduledOn", j.scheduledOn?.takeIf { !j.enabled }?.let { JsonPrimitive(it) } ?: JsonNull)
+        // Brought by a restore without the plugin it needs: its schedule waits until that is here.
+        if (com.xlollx.songport.plugins.PluginNeeds.held(env, j)) put("waitsForPlugin", true)
         // Its source is the playlist the Shazam app fills on Spotify or Apple Music.
         put("shazam", j.shazam)
         // The connector its source comes through: a radio station's ("radio@2") or Shazam's; null for any other sync.
@@ -282,7 +284,7 @@ object Api {
         put("toCheck", r.reviewTracks.size)
         put("targetTracks", r.targetCount)
         put("partial", r.partial)
-        // The person stopped its multi sync before its turn: it never started (ok stays true: nothing failed).
+        // The person stopped it before its turn (its multi sync, or all of them): it never started (ok stays true: nothing failed).
         put("stopped", r.stopped)
         // Removals the run held back (a quarter or more of the target, or of what a two-way pair shared): they wait for a confirmation.
         put("heldRemovals", r.heldBack)
@@ -610,6 +612,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
             runner.startAll(started)
             json(202, buildJsonObject { put("started", started.size) })
         }
+        rest == listOf("syncs", "stop-all") && method == "POST" -> json(200, buildJsonObject { put("stopped", runner.stopAll()) })
         rest.size >= 2 && rest[0] == "syncs" -> {
             val job = env.store.job(rest[1]) ?: return error(404, "No sync with that id.")
             when {

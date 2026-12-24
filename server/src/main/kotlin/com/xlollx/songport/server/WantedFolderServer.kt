@@ -125,7 +125,7 @@ internal object WantedFolderServer {
      * then rewrites the files that changed. Never blocks the caller.
      */
     internal fun startLidarrLookup(env: ServerEnv, passes: Int = 12) {
-        if (!lookupEnabled || !synchronized(lookingUp) { lookingUp.add(env) }) return
+        if (!lookupEnabled || !env.store.data.settings.isrcLookup || !synchronized(lookingUp) { lookingUp.add(env) }) return
         Thread({
             try {
                 var left = lidarrLeft(env)

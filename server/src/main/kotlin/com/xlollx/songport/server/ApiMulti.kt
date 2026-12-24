@@ -35,6 +35,8 @@ internal fun Web.multiJson(group: SharedGroup): JsonObject {
         put("playlistId", m.playlist.playlistId?.let { JsonPrimitive(it) } ?: JsonNull)
         put("playlist", m.playlist.playlistName)
         if (!source) put("way", wayKey(NwayEdit.modeOf(m)))
+        // An exact copy asked for without "confirm": the songs only it has are kept until somebody confirms.
+        if (!source) put("unconfirmed", m.down.unconfirmedExact)
         put("count", NwayChanges.targetSize(m.down.lastReportId?.let { id -> d.reports.firstOrNull { it.id == id } })?.let { JsonPrimitive(it) } ?: JsonNull)
         put("enabled", m.down.enabled)
         run?.services?.firstOrNull { it.member.down.id == m.down.id }?.let { s ->
@@ -50,6 +52,8 @@ internal fun Web.multiJson(group: SharedGroup): JsonObject {
         // No source: its syncs were deleted one by one (multiWithoutSource); what is left are targets.
         val source = members.firstOrNull()?.takeIf { it.main }
         source?.let { put("source", member(it, true)) }
+        // Its source is only read, never written (always so for one made from 2.5.0 on with no two-way target).
+        put("copyOnly", group.copyOnly && members.count { it.main } == 1)
         put("targets", JsonArray(members.filter { it !== source }.map { member(it, false) }))
         put("timing", anchor?.let { com.xlollx.songport.sync.Timing.describe(it) }.orEmpty())
         put("every", anchor?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: 0)
@@ -70,18 +74,21 @@ internal fun Web.multiJson(group: SharedGroup): JsonObject {
     }
 }
 
-/** A side of POST /multi: {"service", "playlist"?, "way"?}, its playlist checked against what the service lists (null: a new one). */
-private fun Web.itemOf(o: JsonObject, asSource: Boolean): NwayEdit.Item {
+/**
+ * A side of POST /multi: {"service", "playlist"?, "way"?, "confirm"?}, its playlist checked against what the
+ * service lists (null: a new one). [confirmed]: the exact copies among them were agreed to already.
+ */
+private fun Web.itemOf(o: JsonObject, asSource: Boolean, confirmed: Boolean = false): NwayEdit.Item {
     val p = o.text("service")?.let { Providers.byId(it) } ?: throw IllegalArgumentException("No service with that id: see GET /api/v1/services.")
     if (!usable(p)) throw IllegalStateException("${p.label(env)} is not connected.")
     val id = o.text("playlist")
     if (asSource && id == null) throw IllegalArgumentException("\"source.playlist\" is needed: an id from GET /api/v1/services/${p.id}/playlists.")
-    val name = id?.let { pid ->
-        runBlocking { (if (asSource) p.libraryEntries(env, false) + p.playlists(env) else targetLists(p)).firstOrNull { it.id == pid }?.name }
+    val list = id?.let { pid ->
+        runBlocking { (if (asSource) p.libraryEntries(env, false) + p.playlists(env) else targetLists(p)).firstOrNull { it.id == pid } }
             ?: throw IllegalArgumentException("${p.label(env)} has no playlist${if (asSource) "" else " of yours"} with the id $pid.")
-    }.orEmpty()
+    }
     val way = if (asSource) NwayEdit.Mode.TWO_WAY else o.text("way")?.let { wayOf(it) ?: throw IllegalArgumentException("\"way\" is exact, keep or two_way.") } ?: NwayEdit.Mode.KEEP
-    return NwayEdit.Item(p.id, id, name, mode = way)
+    return NwayEdit.Item(p.id, id, list?.name.orEmpty(), mode = way, owned = list?.ownedByMe, asked = o.flag("confirm") ?: confirmed)
 }
 
 internal fun Web.apiMulti(ex: HttpExchange, method: String, rest: List<String>, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit): Boolean {
@@ -102,13 +109,15 @@ internal fun Web.apiMulti(ex: HttpExchange, method: String, rest: List<String>, 
                 given?.let { id -> multiGroup(id)?.let { return true.also { _ -> json(200, multiJson(it)) } } }
                 val spec = runCatching {
                     val s = b["source"] as? JsonObject ?: throw IllegalArgumentException("\"source\" is needed: {\"service\": \"spotify\", \"playlist\": \"<id>\"}.")
+                    // What a phone hands over was asked there, when the way was chosen.
+                    val confirmed = b.flag("confirm") == true || given != null
                     val targets = (b["targets"] as? JsonArray ?: throw IllegalArgumentException("\"targets\" is needed: [{\"service\": \"deezer\", \"playlist\"?: \"<id>\", \"way\"?: \"keep\"}].")).map {
-                        itemOf(it as? JsonObject ?: throw IllegalArgumentException("Each target is {\"service\", \"playlist\"?, \"way\"?}."), false)
+                        itemOf(it as? JsonObject ?: throw IllegalArgumentException("Each target is {\"service\", \"playlist\"?, \"way\"?}."), false, confirmed)
                     }
                     val source = itemOf(s, true)
                     MultiSpec(b.text("name") ?: source.name, source, targets, b.number("every") ?: 1440, b.text("at"),
                         (b["days"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content?.toIntOrNull()?.takeIf { d -> d in 1..7 } }.orEmpty(),
-                        b.flag("enabled") ?: true, given)
+                        b.flag("enabled") ?: true, given, com.xlollx.songport.sync.HandOver.removedOf(b))
                 }.getOrElse { return true.also { _ -> failed(it) } }
                 val group = runCatching { createMulti(spec) }.getOrElse { return true.also { _ -> failed(it) } }
                 env.log("api", "created multi sync group=${group.id}")
@@ -140,7 +149,7 @@ internal fun Web.apiMulti(ex: HttpExchange, method: String, rest: List<String>, 
             val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"service\", \"playlist\"?, \"way\"?}.") }
             val way = b.text("way")?.let { wayOf(it) ?: return true.also { _ -> error(400, "\"way\" is exact, keep or two_way.") } } ?: NwayEdit.Mode.KEEP
             val service = b.text("service") ?: return true.also { error(400, "\"service\" is needed: see GET /api/v1/services.") }
-            runCatching { addTarget(group, service, b.text("playlist"), way) }.getOrElse { return true.also { _ -> failed(it) } }
+            runCatching { addTarget(group, service, b.text("playlist"), way, asked = b.flag("confirm") == true) }.getOrElse { return true.also { _ -> failed(it) } }
             json(201, multiJson(multiGroup(group.id) ?: group))
         }
         rest.size == 4 && rest[2] == "targets" && (method == "DELETE" || method == "PATCH") -> {
@@ -149,8 +158,8 @@ internal fun Web.apiMulti(ex: HttpExchange, method: String, rest: List<String>, 
             else {
                 val b = apiJson(ex) ?: return true.also { error(400, "Send JSON: {\"way\": \"exact\" | \"keep\" | \"two_way\"} or {\"source\": true}.") }
                 runCatching {
-                    if (b.flag("source") == true) setSource(group, member)
-                    else setWay(group, member, wayOf(b.text("way")) ?: throw IllegalArgumentException("\"way\" is exact, keep or two_way."))
+                    if (b.flag("source") == true) { if (b.flag("copyOnly") == true) setCopyFrom(group, member) else setSource(group, member) }
+                    else setWay(group, member, wayOf(b.text("way")) ?: throw IllegalArgumentException("\"way\" is exact, keep or two_way."), asked = b.flag("confirm") == true)
                 }.getOrElse { return true.also { _ -> failed(it) } }
             }
             json(200, multiJson(multiGroup(group.id) ?: group))

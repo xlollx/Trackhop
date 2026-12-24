@@ -11,7 +11,7 @@ allprojects {
         // assetlinks.json, the store's texts) passed on the result of an earlier run.
         def repository = rootProject.projectDir.parentFile
         inputs.files(['docs/.well-known', 'docs/_config.yml', 'play', 'community', 'plugins-registry', 'server/src/main',
-                      'android/app/src', 'android/bridge/src/main', 'android/core/src', 'android/ytm/src/main']
+                      'android/app/src', 'android/bridge/src/main', 'android/core/src', 'android/ytm/src/main', 'android/yandex/src']
                 .collect { new File(repository, it) })
                 .withPropertyName('repositoryFiles').withPathSensitivity(PathSensitivity.RELATIVE)
     }

@@ -41,7 +41,10 @@ if (form) {
   async function shelf(connector) {
     if (!shelves.has(connector)) {
       shelves.set(connector, fetch(`${form.getAttribute('action')}/playlists/${encodeURIComponent(connector)}`, { headers: { Accept: 'application/json' } })
-        .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j; }));
+        .then(async (r) => {
+          // The phone slept past the sign-in: the answer is a sign-in page, not the list.
+          if (r.status === 401 || r.redirected) throw new Error('Your sign-in has ended: open this page again to sign in.');
+          const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j; }));
       shelves.get(connector).catch(() => shelves.delete(connector));
     }
     return shelves.get(connector);
@@ -54,7 +57,7 @@ if (form) {
     for (const lib of libs) {
       const on = box(lib).checked;
       const btn = lib.querySelector('.hb-pl');
-      btn.hidden = !on;
+      btn.hidden = !on || !dialog.showModal; // Safari before 15.4 has no dialog: whole libraries there.
       if (on) {
         const p = pick(lib);
         const b = btn.querySelector('b');

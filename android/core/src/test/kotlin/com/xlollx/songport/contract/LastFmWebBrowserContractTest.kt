@@ -157,6 +157,22 @@ class LastFmWebBrowserContractTest : ContractTest() {
         assertTrue(d, d.contains("challenge-platform") && d.contains("cf-browser-verification") && d.contains("Just a moment..."))
     }
 
+    /** More pages of loved tracks than are read: the ones read go on, with word that there are more, so that none past the stop looks like a love taken back. */
+    @Test fun lovedPagesPastTheStopAreTold() = runBlocking {
+        signedIn()
+        LastFmWeb.maxLovedPages = 1
+        try {
+            html("loved-1.html")
+            val read = lf.tracks(env, MusicProvider.LIKED_ID).size
+            assertTrue(read > 0)
+            assertFalse(lf.likedCount(env)!!.whole(read))
+        } finally { LastFmWeb.maxLovedPages = LastFmWeb.MAX_LOVED_PAGES }
+        // Read to the end, it says nothing.
+        html("loved-1.html"); html("loved-2.html")
+        lf.tracks(env, MusicProvider.LIKED_ID)
+        assertNull(lf.likedCount(env))
+    }
+
     /** The signed-in layout reads as the public one; a signed-in page that is not the user's list is never "nothing loved". */
     @Test fun theSignedInLayout() {
         val p = LastFmWeb.parse(page("loved-signed-in.html"), "fixtureuser")

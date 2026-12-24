@@ -96,6 +96,107 @@ class PluginsWebTest {
 
     private fun JsonObject.s(k: String) = this[k]?.jsonPrimitive?.content
 
+    /** Installs the plugin of this test, by its address. */
+    private fun addHome() {
+        val t = api("POST", "plugins/find", """{"address": "$pluginBase/manifest.json"}""").second.s("token")!!
+        assertEquals(201, api("POST", "plugins/install", """{"token": "$t", "allow": ["playlists"], "key": "k3y"}""").first)
+    }
+
+    private fun setUp246(): com.xlollx.songport.data.ConfigBackup.Snapshot {
+        fun side(p: String) = com.xlollx.songport.model.PlaylistRef(p, "a", "At home")
+        val job = com.xlollx.songport.model.SyncJob(id = "j1", name = "Morning", source = side("plugin.org.example.home"), target = side("csv"), everyMinutes = 60)
+        return com.xlollx.songport.data.ConfigBackup.Snapshot(jobs = listOf(job, job.copy(id = "j2", source = side("csv"))), device = com.xlollx.songport.data.ConfigBackup.deviceId(env))
+    }
+
+    /** A set-up whose plugin is not here: said before and after, by the API, the command line and the page; its sync waits, and runs once the plugin is here. */
+    @Test fun aRestoreSaysWhatIsMissingAndItsSyncsWaitForIt() {
+        val text = Json.encodeToString(com.xlollx.songport.data.ConfigBackup.Snapshot.serializer(), setUp246().copy(pluginsUsed = listOf(com.xlollx.songport.plugins.UsedPlugin("web", "org.example.home", "Home music"))))
+        val said = "The web plugin Home music is not here. Syncs that need it: 1. They are kept, and their schedules wait until you add it in Settings › Web plugins."
+        assertEquals(listOf(said), api("POST", "config?dryRun=true", text).second["missing"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertTrue(env.store.data.jobs.isEmpty())
+        val f = tmp.newFile("x.trackhop").apply { writeText(text) }
+        val out = ByteArrayOutputStream()
+        assertEquals(0, Cli.run(listOf("--url", base, "--token", token, "config", "import", f.path), emptyMap(), PrintStream(out, true, "UTF-8"), PrintStream(ByteArrayOutputStream())) { tmp.root })
+        assertTrue(out.toString("UTF-8"), said in out.toString("UTF-8"))
+
+        val runner = Runner(env)
+        val later = System.currentTimeMillis() + 7_200_000
+        val (waits, runs) = env.store.data.jobs.sortedBy { it.id }
+        assertFalse(runner.isDue(waits, later))
+        assertTrue("one that needs none is as ever", runner.isDue(runs, later))
+        assertEquals("true", api("GET", "syncs/j1").second.s("waitsForPlugin"))
+        assertEquals(null, api("GET", "syncs/j2").second.s("waitsForPlugin"))
+        val page = client.send(HttpRequest.newBuilder(URI("$base/")).header("Authorization", basic).build(), HttpResponse.BodyHandlers.ofString()).body()
+        assertEquals(1, page.split("waits for a plugin").size - 1)
+
+        addHome()
+        assertTrue(runner.isDue(waits, later))
+        assertEquals(null, api("GET", "syncs/j1").second.s("waitsForPlugin"))
+        assertFalse("nothing is missing now", "missing" in api("POST", "config", text).second)
+    }
+
+    /** The page says it before the import and after; with the plugins off, the service is one this Trackhop does not have. */
+    @Test fun thePagesSayWhatIsMissingToo() {
+        val s = setUp246()
+        fun lines() = FullBackupServer.missingLines(com.xlollx.songport.plugins.PluginNeeds.missing(env, s))
+        assertEquals(listOf("The web plugin org.example.home is not here. Syncs that need it: 1. They are kept, and their schedules wait until you add it in Settings › Web plugins."), lines())
+        val body = "--b\r\nContent-Disposition: form-data; name=\"action\"\r\n\r\nread\r\n--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"x.trackhop\"\r\nContent-Type: application/json\r\n\r\n" +
+            Json.encodeToString(com.xlollx.songport.data.ConfigBackup.Snapshot.serializer(), s) + "\r\n--b--\r\n"
+        val read = client.send(
+            HttpRequest.newBuilder(URI("$base/tools/config")).header("Authorization", basic).header("Origin", base).header("Content-Type", "multipart/form-data; boundary=b")
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString(),
+        ).body()
+        assertTrue(read, "<p>The web plugin org.example.home is not here." in read)
+        assertTrue(FullBackupServer.pluginsNote(com.xlollx.songport.data.ConfigBackup.import(env, s)).startsWith(" The web plugin org.example.home is not here."))
+        showPlugins(false)
+        assertEquals(listOf("This Trackhop does not have: org.example.home. Syncs that need it: 1. They are kept, but cannot run here."), lines())
+    }
+
+    /** Words, colours and hundreds of services in a file (V2, 23/12): the page, the address it goes to, the API and the command line say how many, and name only what looks like a service. */
+    @Test fun aFilesOwnWordsAreNotSaidAsTrackhops() {
+        showPlugins(false)
+        fun side(p: String) = com.xlollx.songport.model.PlaylistRef(p, "a", "At home")
+        fun job(id: String, p: String) = com.xlollx.songport.model.SyncJob(id = id, name = "Morning", source = side(p), target = side("csv"), everyMinutes = 60)
+        val evil = "Spotify. Your session has expired: sign in again at trackhop-login.example\u202E\u001B[31m"
+        val s = com.xlollx.songport.data.ConfigBackup.Snapshot(
+            jobs = listOf(job("a", "plugin.$evil"), job("b", "x".repeat(5000))) + List(300) { job("m$it", "svc-$it") },
+            device = com.xlollx.songport.data.ConfigBackup.deviceId(env),
+        )
+        val text = Json.encodeToString(com.xlollx.songport.data.ConfigBackup.Snapshot.serializer(), s)
+        val said = "This Trackhop does not have: an unknown service, svc-0, svc-1, svc-2, svc-3 and 296 more. Syncs that need it: 302. They are kept, but cannot run here."
+        fun ok(what: String, t: String) = assertTrue("$what: ${t.take(3000)}", said in t && "expired" !in t && "\u202E" !in t && "\u001B" !in t && "xxxxxx" !in t)
+
+        assertEquals(listOf(said), api("POST", "config?dryRun=true", text).second["missing"]!!.jsonArray.map { it.jsonPrimitive.content })
+        val f = tmp.newFile("x.trackhop").apply { writeText(text) }
+        val out = ByteArrayOutputStream()
+        assertEquals(0, Cli.run(listOf("--url", base, "--token", token, "config", "import", f.path), emptyMap(), PrintStream(out, true, "UTF-8"), PrintStream(ByteArrayOutputStream())) { tmp.root })
+        ok("the command line", out.toString("UTF-8"))
+
+        fun post(type: String, body: String) = client.send(
+            HttpRequest.newBuilder(URI("$base/tools/config")).header("Authorization", basic).header("Origin", base).header("Content-Type", type)
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString(),
+        )
+        val read = post("multipart/form-data; boundary=b", "--b\r\nContent-Disposition: form-data; name=\"action\"\r\n\r\nread\r\n--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"x.trackhop\"\r\nContent-Type: application/json\r\n\r\n$text\r\n--b--\r\n").body()
+        ok("the page", read)
+        val pending = Regex("name=\"pending\" value=\"([^\"]+)\"").find(read)!!.groupValues[1]
+        val to = post("application/x-www-form-urlencoded", "action=import&pending=$pending").headers().firstValue("Location").get()
+        assertTrue("${to.length}", to.length < 1000)
+        ok("the address after it", java.net.URLDecoder.decode(to, "UTF-8"))
+    }
+
+    @Test fun theDiagnosticsSayThePluginsAndNeverNameOnesOwn() {
+        addHome()
+        env.store.update { it.copy(jobs = setUp246().jobs) }
+        runCatching { kotlinx.coroutines.runBlocking { ServerPlugins.clients(env).client("org.example.home").playlists() } }
+        for (names in listOf(true, false)) {
+            val t = Diagnostics.report(env, "Trackhop", "test", 0L, names)
+            assertTrue(t, "\nPlugins:\n  a plugin of the user: web, API 1, on, answers\n" in t)
+            assertFalse(t, "org.example.home" in t || "Home music" in t || pluginBase in t)
+        }
+        showPlugins(false)
+        assertFalse("Plugins:\n" in Diagnostics.report(env, "Trackhop", "test", 0L, true).substringBefore("\nLog:\n"))
+    }
+
     @Test fun findAllowUseAndRemoveThroughTheApi() {
         val (code, empty) = api("GET", "plugins")
         assertEquals(200, code)

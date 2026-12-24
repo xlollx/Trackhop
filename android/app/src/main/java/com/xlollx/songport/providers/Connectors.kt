@@ -55,7 +55,7 @@ fun installConnectors() = Providers.install(
         Factory(KkboxProvider.SERVICE) { KkboxProvider(it) },
         // A radio station, one connector per station (2.2): titles the station sends, so in every build.
         Factory(com.xlollx.songport.sync.RadioConnectors.SERVICE) { RadioProvider(it) },
-    ),
+    ) + BuiltIn.ownConnectors(),
     // The read-only link sources with no official route (NetEase Cloud Music, QQ Music, Anghami, JioSaavn, Gaana): read
     // here by the builds that carry unofficial connectors; on Google Play only through a plugin that
     // relays their requests (PluginRelay), and not offered without one.

@@ -146,7 +146,7 @@ internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tr
     fun sortName(s: String) = s.replaceFirstChar { c -> c.uppercase() }.let { x -> if (x == "Reverse") "Reverse order" else if (x == "Added") "Date added" else x }
     val sorts = PlaylistMake.SORTS.keys.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
     val thens = """<option value="">nothing else</option>""" + PlaylistMake.SORTS.keys.filter { it != "reverse" }.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
-    fun op(v: String, text: String, checked: Boolean = false) = """<label class="check"><input type="radio" name="op" value="$v"${if (checked) " checked" else ""}> $text</label>"""
+    fun op(v: String, text: String, checked: Boolean = false) = """<label class="check${if ("<select" in text) " mk-wrap" else ""}"><input type="radio" name="op" value="$v"${if (checked) " checked" else ""}> $text</label>"""
     return """<details class="card"><summary><b>New playlist from this one</b></summary><form method="post" action="$back" class="mk"><input type="hidden" name="action" value="make">
 <p class="muted">Always a new playlist on ${h(p.label(env))}: this one stays as it is. Preview shows the list as it is next to the result, before anything is made.</p>
 ${op("copy", "Copy", true)}
@@ -170,7 +170,8 @@ private const val N = 987654
  * Split, as the app asks it: "Split by" with four answers, each saying what it makes; then only that
  * answer's part: the artists or albums to tick (the biggest first, the top ones ticked), the songs
  * to share out among parts (a column each), or every N songs; then what becomes of the songs in no
- * part. The parts show and hide with CSS alone; a small script adds the live "This will create…".
+ * part. The parts show and hide with CSS alone (a browser without :has(), Safari before 15.4, gets it from the
+ * script, or every part shown); a small script adds the live "This will create…".
  */
 private fun Web.splitBox(playlist: Playlist, tracks: List<Track>): String {
     fun t(k: String, vararg a: Any) = h(Texts.t(k, *a))
@@ -225,11 +226,13 @@ private const val SPLIT_STYLE = """<style>.mk-split{border:0;padding:0;margin:4p
 .mk-grid-wrap{max-height:28em;overflow:auto;margin-top:8px}.mk-grid{border-collapse:collapse;width:100%}.mk-grid th{position:sticky;top:0;background:var(--surface);text-align:center}
 .mk-grid td{padding:2px 4px;border-top:1px solid var(--line)}.mk-grid td:not(:first-child){text-align:center;width:2.4em}
 .mk-sum{margin-top:12px}.mk-sum:empty{display:none}.mk-sum b{display:block}.mk-sum ul{margin:4px 0 0;padding-left:1.4em}
-.mk-sec{display:none}.mk-split:not(:has(input[name=splitby]:checked)) .mk-rest{display:none}
+@supports selector(:has(a)){.mk-sec{display:none}}.mk-split:not(:has(input[name=splitby]:checked)) .mk-rest{display:none}
 .mk-split:has(input[name=splitby][value=artist]:checked) .mk-artist,.mk-split:has(input[name=splitby][value=album]:checked) .mk-album,
 .mk-split:has(input[name=splitby][value=songs]:checked) .mk-songs,.mk-split:has(input[name=splitby][value=size]:checked) .mk-size{display:block}
 .mk-split:has(input[name=splitby][value=size]:checked) .mk-rest{display:none}.mk:has(input[name=op][value=split]:not(:checked)) .mk-split{display:none}
-@supports not selector(:has(a)){.mk-sec{display:block}}.mk>label.check:has(select){flex-wrap:wrap}</style>"""
+.mk-old[data-op] .mk-sec,.mk-old[data-op=""],.mk-old[data-by=""] .mk-rest,.mk-old[data-by=size] .mk-rest{display:none}
+.mk-old[data-by=artist] .mk-artist,.mk-old[data-by=album] .mk-album,.mk-old[data-by=songs] .mk-songs,.mk-old[data-by=size] .mk-size{display:block}
+.mk-choice.on{border-color:var(--accent);background:var(--accent-2);color:var(--accent-2-ink)}.mk-wrap{flex-wrap:wrap}</style>"""
 
 /** The live summary and the cap: counts from the ticks (an artist's or album's songs are on its box), nothing read again. */
 private const val SPLIT_SCRIPT = """<script>(function(){var S=document.querySelector('.mk-split');if(!S)return;var f=S.closest('form'),d=S.dataset,N='987654',total=+d.total,cap=+d.cap;
@@ -246,7 +249,10 @@ rows.forEach(function(r){used+=r[1]});var rn=document.getElementById('mk-restn')
 if(by&&by!=='size'){if(rn)rn.textContent=total-used;if(keep&&total-used>0)rows.push([d.rest.replace('{b}',base),total-used])}
 var sum=document.getElementById('mk-sum');if(!by||!rows.length){sum.innerHTML='';return}
 sum.innerHTML='<b>'+esc(rows.length==1?d.one:d.many.replace(N,rows.length))+'</b><ul>'+rows.map(function(r){return '<li>'+esc(r[0])+' <span class="muted">· '+esc(songs(r[1]))+'</span></li>'}).join('')+'</ul>'}
-f.addEventListener('input',upd);f.addEventListener('change',upd);upd()})()</script>"""
+f.addEventListener('input',upd);f.addEventListener('change',upd);upd();
+if(!window.CSS||!CSS.supports||!CSS.supports('selector(:has(a))')){S.classList.add('mk-old');
+var show=function(){var o=f.querySelector('input[name=op]:checked');d.op=o&&o.value==='split'?'split':'';d.by=(f.querySelector('input[name=splitby]:checked')||{}).value||'';
+[].forEach.call(S.querySelectorAll('.mk-choice'),function(l){l.classList.toggle('on',l.querySelector('input').checked)})};f.addEventListener('change',show);show()}})()</script>"""
 
 /** The options of the playlist page's form; the op as the API knows it. */
 private fun Web.makeOptions(r: Web.Req, playlist: Playlist): Pair<String, PlaylistMake.Options> {

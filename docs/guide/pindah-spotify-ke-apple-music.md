@@ -17,7 +17,11 @@ batas jumlah lagu.
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) di Android 8.0 atau lebih baru
   (juga tersedia di [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
-- Langganan Apple Music dan akun Spotify (gratis atau Premium).
+- Langganan Apple Music dan akun Spotify.
+  Akun Spotify gratis sudah cukup di aplikasi Android: versi GitHub atau F-Droid langsung bisa, versi
+  Google Play atau AppGallery dengan tambahan [Trackhop Bridge](google-play-version) yang gratis. Selain
+  itu, Anda memerlukan kunci Spotify sendiri, yang hanya diberikan Spotify kepada akun Premium. Dengan kunci
+  sendiri, aplikasi hanya dapat membaca playlist yang Anda buat atau yang Anda kelola bersama orang lain.
 
 ## Langkah demi langkah
 
@@ -31,8 +35,8 @@ batas jumlah lagu.
 ## Perlu diketahui
 
 - Lagu dicocokkan berdasarkan kode ISRC rekaman jika tersedia di Apple Music, lalu berdasarkan judul,
-  artis, dan durasi: tidak ada lagu yang ditambahkan asal tebak, dan lagu yang tidak ditemukan tetap
-  tercantum di review beserta saran kecocokannya.
+  artis, dan durasi. Hasil yang meragukan juga bisa ditambahkan: setelah itu tercantum di review,
+  bersama lagu yang tidak ditemukan dan saran kecocokannya.
 - Dengan login Apple ID, sinkronisasi ke Apple Music juga menghapus lagu yang sudah tidak ada di
   playlist Spotify. Dengan token developer, hal ini tidak dapat dilakukan: API Apple mengizinkan
   aplikasi menambahkan lagu ke playlist, tetapi tidak menghapusnya. Jadi, sinkronisasi hanya menambahkan

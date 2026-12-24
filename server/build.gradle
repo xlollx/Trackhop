@@ -35,6 +35,8 @@ configurations {
 dependencies {
     implementation project(':core')
     implementation project(':ytm')
+    // A connector the server finds on the class path and never names (ConnectorModule).
+    runtimeOnly project(':yandex')
     // Lyrics (Docker): the tags of the library's audio files (LGPL-2.1).
     implementation 'net.jthink:jaudiotagger:3.0.1'
     // TikTok "original sound" recognition: MP3 decoding in plain Java (LGPL-2.1).

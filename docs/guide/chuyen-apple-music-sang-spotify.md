@@ -17,7 +17,10 @@ Desktop và Docker không kết nối được với Apple Music.)
 ## Những gì bạn cần
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) trên Android 8.0 trở lên.
-- Gói đăng ký Apple Music của bạn và một tài khoản Spotify (miễn phí hoặc Premium).
+- Gói đăng ký Apple Music của bạn và một tài khoản Spotify.
+  Với ứng dụng Android, tài khoản Spotify miễn phí là đủ: bản từ GitHub hoặc F-Droid dùng được ngay, bản
+  từ Google Play hoặc AppGallery cần thêm [Trackhop Bridge](google-play-version) miễn phí. Các trường hợp
+  khác cần khóa Spotify của riêng bạn, và Spotify chỉ cấp khóa cho tài khoản Premium.
 
 ## Từng bước thực hiện
 

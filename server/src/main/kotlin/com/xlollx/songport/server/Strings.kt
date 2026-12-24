@@ -46,6 +46,8 @@ class Strings(
 
         /** Where the copied resources are on the classpath. */
         private const val ROOT = "/res"
+        /** Where a connector's own module keeps its texts, the same way ([com.xlollx.songport.providers.ConnectorModule]). */
+        private const val MODULES = "connector-texts"
 
         /**
          * The texts for [tag] ("it", "pt-BR", "zh-CN"...; blank = English), from the classpath. Region
@@ -55,8 +57,9 @@ class Strings(
             val base = folder("values") ?: return Strings(emptyMap())
             val locale = tag?.trim()?.replace('_', '-')?.takeIf { it.isNotEmpty() }?.let { Locale.forLanguageTag(it) } ?: Locale.ENGLISH
             val overlay = folders(locale).firstNotNullOfOrNull { folder(it) }
-            return if (overlay == null) Strings(base.strings, base.arrays, base.plurals, locale)
-            else Strings(base.strings + overlay.strings, base.arrays + overlay.arrays, base.plurals + overlay.plurals, locale)
+            val modules = modules("values") + (folders(locale).firstNotNullOfOrNull { f -> modules(f).takeIf { it.isNotEmpty() } } ?: emptyMap())
+            return if (overlay == null) Strings(modules + base.strings, base.arrays, base.plurals, locale)
+            else Strings(modules + base.strings + overlay.strings, base.arrays + overlay.arrays, base.plurals + overlay.plurals, locale)
         }
 
         /** The texts of one language: the app's, and those of the tools its store builds do not have. */
@@ -65,6 +68,11 @@ class Strings(
             val more = Strings::class.java.getResourceAsStream("$ROOT/$name/newpipe.xml")?.let { parse(it) } ?: return main
             return Strings(main.strings + more.strings, main.arrays, main.plurals)
         }
+
+        /** The texts of every connector module on the class path, from its [folder]. */
+        private fun modules(folder: String): Map<String, String> =
+            Strings::class.java.classLoader.getResources("$MODULES/$folder/strings.xml").toList()
+                .fold(emptyMap()) { all, url -> all + parse(url.openStream()).strings }
 
         /** Android's resource folder names for a locale, most specific first. */
         fun folders(locale: Locale): List<String> {

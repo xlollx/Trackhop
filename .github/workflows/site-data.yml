@@ -11,6 +11,7 @@
 # - page dates: docs/_data/lastmod.json, each page's first and last change in git (its includes'
 #   changes count), for the sitemap's <lastmod> and the guides' structured data. Rewritten after each
 #   push that changes the site, in the same commit as the rest ([skip ci]: it does not start itself).
+#   Then Bing and the other search engines that take IndexNow hear which pages changed (scripts/indexnow.py).
 # - tools: the tests of the site's JavaScript (docs/assets/tools/*.test.mjs), and that the server's copies
 #   of Hopback's files (server/src/main/resources/hopback) are the same bytes as the site's.
 name: Site data
@@ -31,6 +32,7 @@ on:
   workflow_run:
     workflows: [Build, Desktop]
     types: [completed]
+    branches: [main]   # where the releases are made
   workflow_dispatch:
 
 permissions:
@@ -72,7 +74,7 @@ jobs:
   releases:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: write
       pages: write   # asks for the site's build at the end
@@ -86,6 +88,8 @@ jobs:
           # main takes pushes only through a pull request or from the ruleset's bypass list, where the
           # workflow's own token is not: the deploy key BOT_DEPLOY_KEY is (26/11).
           ssh-key: ${{ secrets.BOT_DEPLOY_KEY }}
+      - name: The sitemap before the change
+        run: curl -sf -m 30 "https://trackhop.org/sitemap.xml?$GITHUB_RUN_ID" -o "$RUNNER_TEMP/sitemap.xml" || true
       - name: Release notes
         run: python3 scripts/site_data.py releases
       - name: Page dates
@@ -95,6 +99,7 @@ jobs:
         continue-on-error: true
         run: python3 scripts/download_links.py
       - name: Publish
+        id: publish
         run: |
           links="README.md docs/guide/desktop.md docs/_includes/home.html"
           files="docs/_data/releases.json docs/_data/lastmod.json $links"
@@ -107,8 +112,13 @@ jobs:
           git diff --cached --quiet -- $links || parts="${parts:+$parts and }download links"
           git diff --cached --quiet -- docs/_data/lastmod.json || parts="${parts:+$parts and }page dates"
           git commit -m "Site: $parts [skip ci]"
+          git diff --quiet HEAD~1 -- docs/_data/lastmod.json || echo "dates=1" >> "$GITHUB_OUTPUT"
           pushed=0
           for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && { pushed=1; break; }; sleep 5; done
           [ "$pushed" = 1 ] || { echo "::error::The data could not be pushed to main after 3 tries."; exit 1; }
           # [skip ci] keeps Build and CodeQL from running on a data commit; the site's build is asked for here.
           gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null || true
+      - name: Tell the search engines
+        if: steps.publish.outputs.dates
+        continue-on-error: true   # the site is out already
+        run: python3 scripts/indexnow.py "$RUNNER_TEMP/sitemap.xml"

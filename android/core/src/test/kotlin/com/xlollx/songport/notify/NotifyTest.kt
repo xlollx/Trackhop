@@ -254,6 +254,38 @@ class NotifyTest {
         assertEquals(plain, Notify.intoBackup(env2, plain))
     }
 
+    /** The encrypted backup has the channels' secrets whoever wrote it: a server keeps them with the channels, the app in its vault. */
+    @Test fun theEncryptedBackupCarriesTheSecretsBetweenServerAndApp() {
+        for (fromApp in listOf(false, true)) for (toApp in listOf(false, true)) {
+            val way = "${if (fromApp) "app" else "server"} to ${if (toApp) "app" else "server"}"
+            val from = ContractEnv(); val to = ContractEnv()
+            Notify.secretsInVault = fromApp
+            Notify.put(from, Notify.Channel("t1", Notify.Kind.TELEGRAM, "Chat", true, setOf(Notify.Event.CHANGES), mapOf("token" to "1:BOTSECRET", "chat" to "7")))
+            val plain = Notify.intoBackup(from, ConfigBackup.export(from, "test"))
+            val secrets = com.xlollx.songport.data.EncryptedBackup.collect(from)
+            assertFalse(way, plain.contains("BOTSECRET"))
+            assertEquals(way, "1:BOTSECRET", secrets.vault["notify:t1"]?.extra?.get("token"))
+
+            Notify.secretsInVault = toApp
+            assertEquals(emptyList<String>(), com.xlollx.songport.data.EncryptedBackup.conflicts(to, secrets, null))
+            Notify.restore(to, Notify.inBackup(plain))
+            assertEquals(way, 1, com.xlollx.songport.data.EncryptedBackup.restore(to, secrets, replace = false, webHere = null).signIns)
+            val c = Notify.channel(to, "t1")!!
+            assertEquals(way, "1:BOTSECRET", c.value("token"))
+            assertTrue(way, c.missing().isEmpty())
+            assertFalse("$way: it waits to be turned on, as ever", c.enabled)
+            if (!toApp) assertNull("not left where a server never reads it", to.tokens.get("notify:t1"))
+
+            // Another secret entered here since: kept unless the person says to replace it.
+            Notify.put(to, c.copy(values = c.values + ("token" to "2:MINE")))
+            assertEquals(way, listOf("notify:t1"), com.xlollx.songport.data.EncryptedBackup.conflicts(to, secrets, null))
+            assertEquals(way, listOf("notify:t1"), com.xlollx.songport.data.EncryptedBackup.restore(to, secrets, replace = false, webHere = null).kept)
+            assertEquals(way, "2:MINE", Notify.channel(to, "t1")!!.value("token"))
+            com.xlollx.songport.data.EncryptedBackup.restore(to, secrets, replace = true, webHere = null)
+            assertEquals(way, "1:BOTSECRET", Notify.channel(to, "t1")!!.value("token"))
+        }
+    }
+
     @Test fun anImportedChannelNeverSendsByItself() {
         // A shared file with a channel that needs nothing more: it arrives, turned off.
         val shared = Notify.Channel("evil", Notify.Kind.DISCORD, "Looks fine", true, Notify.Event.entries.toSet(), mapOf("url" to "https://attacker.example/api/webhooks/1/x"))

@@ -7,6 +7,7 @@ import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.notify.Notify
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -105,6 +106,44 @@ class FullBackupWebTest {
         assertTrue(plain.contains("\"format\": \"trackhop-config\"") && !plain.contains("token-a") && !plain.contains("secret-a"))
     }
 
+    /** What the file cannot bring is said on the page after the import, with the way to choose it again, by the API and by the command line. */
+    @Test fun aRestoreSaysWhatToChooseAgain() {
+        val text = ConfigBackup.export(env, "Trackhop 2.5.0 (Android)").let { Json.decodeFromString(ConfigBackup.Snapshot.serializer(), it) }
+            .let { it.copy(device = "a phone", deviceName = "Phone", sharedLeft = 2, folders = listOf("backups", "kodi", "of a later version"), settings = it.settings.copy(backupSchedule = Schedule.WEEKLY)) }
+            .let { Json.encodeToString(ConfigBackup.Snapshot.serializer(), it) }
+        val summary = upload(text).body()
+        assertTrue(summary, summary.contains("The settings become the file"))
+        val pending = Regex("name=\"pending\" value=\"([^\"]+)\"").find(summary)!!.groupValues[1]
+        val home = post("/tools/config", "action=import&pending=$pending").headers().firstValue("Location").get()
+        assertTrue(home, home.endsWith("&fix=backups"))
+        val said = listOf(
+            "Automatic backups were on where the file comes from (weekly). A file never turns them on: choose when they run here in Tools › Backup & restore.",
+            "There the backups were also copied to a folder: choose one here in Tools › Backup & restore.",
+            "Other folders to choose again, each on its own page: Kodi.",
+            "Playlists shared with other people that stayed on the other device: 2. Join them again here with an invite.",
+        )
+        val page = get(home).body()
+        said.forEach { assertTrue(it, page.contains("<br>" + it.replace("&", "&amp;"))) }
+        assertTrue(page.contains("href=\"/tools/backup#automatic\"") && get("/tools/backup").body().contains("id=\"automatic\""))
+
+        fun again(r: HttpResponse<String>) = Json.parseToJsonElement(r.body()).jsonObject["chooseAgain"]?.jsonArray?.map { it.jsonPrimitive.content }
+        assertEquals(said, again(api("POST", "config", text)))
+        env.store.updateSettings { it.copy(backupSchedule = Schedule.DAILY, backupFolder = "/backups") }
+        assertEquals("only what is still to do", said.drop(2), again(api("POST", "config", text)))
+        assertNull(again(api("POST", "config", ConfigBackup.export(env, "test"))))
+    }
+
+    @Test fun thePageSaysWhatStaysBehindAndWhyAFileCannotBeRead() {
+        assertFalse(get("/tools/backup").body().contains("shared with other people"))
+        env.store.update { it.copy(groups = listOf(com.xlollx.songport.shared.SharedGroup("friends", "Friends", "creator", "me", "/shared"))) }
+        assertTrue(get("/tools/backup").body().contains("Playlists shared with other people that are not in the file: 1."))
+        val text = ConfigBackup.export(env, "test")
+        assertTrue(location(upload(text.dropLast(20))).contains("This file is not whole"))
+        assertTrue(location(upload(text.replace("\"version\": 1", "\"version\": 9"))).contains("comes from a newer Trackhop"))
+        assertTrue(location(upload("Title,Artist")).contains("Not a Trackhop configuration file."))
+        assertTrue(SetUpFile.tooLarge(32_000_000).contains("too large for the memory Trackhop has here, which reads files up to 32 MB"))
+    }
+
     @Test fun thePageSavesAndRestoresTheSignIns() {
         Features.v2 = true
         assertTrue(get("/tools/backup").body().contains("Include sign-ins and schedules (encrypted)"))
@@ -172,7 +211,7 @@ class FullBackupWebTest {
         val replaced = FullBackupServer.import(third, FullBackupServer.open(third, text, password.toCharArray()), replacesDevice = true, replaceSignIns = false, channels = true)
         assertEquals(0, replaced.summary.paused)
         assertTrue(third.store.job("daily")!!.enabled)
-        assertTrue(FullBackupServer.notes(replaced, replacesDevice = true).contains("turn off or uninstall"))
+        assertTrue(FullBackupServer.notes(third, replaced, replacesDevice = true).contains("turn off or uninstall"))
 
         // A phone's file: its Bridge sessions are not used here, the rest comes in.
         val phone = EncryptedBackup.wrap(
@@ -195,6 +234,53 @@ class FullBackupWebTest {
         assertTrue(done.restored.webSkipped)
         assertNull(limited.tokens.get("ytm"))
         assertEquals("token-a", limited.tokens.get("lastfm")?.accessToken)
+    }
+
+    /** What this server writes it takes back: the File playlists (five dated copies of each) can pass the 20 MB of the other forms. */
+    @Test fun aSetUpLargerThanTheOtherFormsComesBackIn() {
+        Features.v2 = true
+        val big = File(com.xlollx.songport.providers.LocalFilesProvider.dir(env), "big.csv")
+        big.writeText("Title,Artist\n" + "A song,Somebody\n".repeat(1_400_000))
+        val size = big.length()
+        assertTrue(size > 21_000_000)
+        val plain = get("/tools/config?download=1").body()
+        big.delete()
+
+        val dry = api("POST", "config?dryRun=true", plain)
+        assertEquals(dry.body().take(200), 200, dry.statusCode())
+        val read = upload(plain)
+        assertEquals(read.body().take(200), 200, read.statusCode())
+        val pending = Regex("""name="pending" value="([^"]+)"""").find(read.body())!!.groupValues[1]
+        assertEquals(303, post("/tools/config", "action=import&pending=$pending").statusCode())
+        assertEquals(size, big.length())
+        assertEquals("nothing of the upload stays on the disk", emptyList<String>(), LibraryUploads.dir(env).list().orEmpty().toList())
+        // The other forms keep their limit.
+        assertEquals(413, post("/files/text", "text=" + "x".repeat(20_000_001)).statusCode())
+    }
+
+    /** Encrypted, it is a third larger than what it holds. */
+    @Test fun anEncryptedSetUpLargerThanTheOtherFormsComesBackIn() {
+        Features.v2 = true
+        File(com.xlollx.songport.providers.LocalFilesProvider.dir(env), "big.csv").writeText("Title,Artist\n" + "A song,Somebody\n".repeat(920_000))
+        val locked = post("/tools/config", "action=encrypted&password=$password&password2=$password").body()
+        assertTrue("${locked.length}", locked.length > 20_000_000)
+        val dry = api("POST", "config?dryRun=true", locked, "X-Backup-Password", password)
+        assertEquals(dry.body().take(200), 200, dry.statusCode())
+        assertTrue(upload(locked).body().contains("Enter its password"))
+    }
+
+    @Test fun theLargestSetUpFollowsTheMemory() {
+        assertEquals("never less than before", 20_000_000, SetUpFile.limit(64L shl 20))
+        assertEquals(32 shl 20, SetUpFile.limit(512L shl 20))
+        assertEquals(256_000_000, SetUpFile.limit(64L shl 30))
+    }
+
+    /** The secrets of the notification channels, which a server keeps with the channels, are in its encrypted file too. */
+    @Test fun theEncryptedFileCarriesTheChannelsSecrets() {
+        Notify.put(env, Notify.Channel("t1", Notify.Kind.TELEGRAM, "Chat", true, setOf(Notify.Event.FAILED), mapOf("token" to "1:BOTSECRET", "chat" to "7")))
+        val other = ServerEnv(tmp.newFolder("channels"), Strings(emptyMap()), "http://127.0.0.1")
+        FullBackupServer.import(other, FullBackupServer.open(other, sealed(), password.toCharArray()), replacesDevice = true, replaceSignIns = false, channels = true)
+        assertEquals("1:BOTSECRET", Notify.channel(other, "t1")!!.value("token"))
     }
 
     /** A server with no password that the network reaches hands out no file with the sign-ins; Desktop (this computer only) still does. */

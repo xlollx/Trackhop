@@ -50,6 +50,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     override val alpha: Boolean get() = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsAlbums = true
     override val supportsArtists = true
     /** Another account: its own cookies, kv file and caches (see [ServerWebHost]). */
@@ -311,6 +312,12 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
         private val DOMAINS = listOf("spotify.com")
         private val LIBRARY = setOf(MusicProvider.LIKED_ID, MusicProvider.ALBUMS_ID, MusicProvider.ARTISTS_ID)
         const val EXPIRED = "the cookies have expired (open.spotify.com answers as a signed-out visitor): paste fresh ones in Services, Spotify (web)"
+        /**
+         * Whether Spotify (web) can sign in from Desktop and Docker: not since Spotify's change of 11/2026, its
+         * player page carries no token. The one place that says it: while false nobody is sent there from
+         * Spotify's own page, and its page and its card in the chooser say [UNAVAILABLE] first. Connecting stays possible.
+         */
+        @Volatile var worksHere = false
         /** What Desktop and Docker say while the player page carries no token (strings.xml). */
         const val UNAVAILABLE = "web_spotify_web_unavailable"
         const val NO_TOKEN = "open.spotify.com sent no access token with its page (Spotify may have changed the page; the app's hidden browser has other ways to get one, the server has not)"

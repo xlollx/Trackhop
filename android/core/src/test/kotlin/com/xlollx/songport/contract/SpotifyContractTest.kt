@@ -183,13 +183,34 @@ class SpotifyContractTest : ContractTest() {
             """{"item":{"id":"new","name":"Moved","uri":"spotify:track:new","is_playable":true,"linked_from":{"id":"old","uri":"spotify:track:old"}}}""",
             """{"item":{"id":"c","name":"Fine","uri":"spotify:track:c","is_playable":true}}""",
         ), null, 4))
+        json(page(listOf(
+            """{"item":{"id":"a","name":"Gone","uri":"spotify:track:a"}}""",
+            """{"item":null}""",
+            """{"item":{"id":"old","name":"Moved - Live","uri":"spotify:track:old"}}""",
+            """{"item":{"id":"c","name":"Fine","uri":"spotify:track:c"}}""",
+        ), null, 4))
         val u = sp.unplayable(env, "PL")
         assertEquals(listOf("a" to 0, "old" to 1), u.map { it.track.id to it.index })
         assertEquals("market", u[0].reason)
         assertEquals("new", u[1].relinked!!.id)
+        // linked_from is an id alone: the old entry's own name is the plain listing's, not the substitute's.
+        assertEquals("Moved - Live", u[1].track.title)
+        assertEquals("spotify:track:old", u[1].track.uri)
+        assertEquals(false, u[1].track.available)
+        assertEquals(true, u[1].named)
         assertEquals("from_token", next().query("market"))
-        // linked_from was served (Extended Quota apps): no second read.
+        assertNull(next().query("market"))
         noMoreRequests()
+    }
+
+    /** The plain listing does not hold it (changed meanwhile): still reported, and said to have no name of its own. */
+    @Test fun aRelinkedEntryThePlainListingLacksHasNoNameOfItsOwn() = runBlocking {
+        json(page(listOf("""{"item":{"id":"new","name":"Moved","is_playable":true,"linked_from":{"id":"old","uri":"spotify:track:old"}}}"""), null, 1))
+        json(page(listOf("""{"item":{"id":"c","name":"Fine","uri":"spotify:track:c"}}"""), null, 1))
+        val u = sp.unplayable(env, "PL")
+        assertEquals(listOf("old"), u.map { it.track.id })
+        assertEquals("new", u[0].relinked!!.id)
+        assertEquals(false, u[0].named)
     }
 
     /**
@@ -233,10 +254,11 @@ class SpotifyContractTest : ContractTest() {
     /** An app that is served linked_from: a playlist with no relinked track is read once, not twice. */
     @Test fun noSecondReadOnceLinkedFromWasServed() = runBlocking {
         json(page(listOf("""{"item":{"id":"new","name":"Moved","is_playable":true,"linked_from":{"id":"old","uri":"spotify:track:old"}}}"""), null, 1))
+        json(page(listOf("""{"item":{"id":"old","name":"Moved","uri":"spotify:track:old"}}"""), null, 1))
         json(page(listOf("""{"item":{"id":"c","name":"Fine","uri":"spotify:track:c","is_playable":true}}"""), null, 1))
         assertEquals(1, sp.unplayable(env, "PL").size)
         assertEquals(emptyList<Any>(), sp.unplayable(env, "PL2"))
-        next(); next(); noMoreRequests()
+        next(); next(); next(); noMoreRequests()
     }
 
     @Test fun relinksNotGuessedWhenThePlaylistChangedBetweenTheReads() = runBlocking {
