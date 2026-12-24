@@ -37,6 +37,7 @@ class DeezerProvider(override val slot: String = "") : OAuthProvider() {
     override val beta = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsAlbums = true
     override val supportsArtists = true
     override val supportsPodcasts = true

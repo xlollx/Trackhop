@@ -16,7 +16,11 @@ aberto, não exige uma conta no Trackhop nem impõe limite ao número de faixas.
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) no Android 8.0 ou mais recente (também disponível no
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
-- Uma assinatura do Apple Music e uma conta do Spotify (gratuita ou Premium).
+- Uma assinatura do Apple Music e uma conta do Spotify.
+  Uma conta gratuita do Spotify basta no app Android: o do GitHub ou do F-Droid como está, o do Google
+  Play ou da AppGallery com o [Trackhop Bridge](google-play-version), que é gratuito. Caso contrário, você
+  precisa de uma chave própria do Spotify, que ele só dá a contas Premium. Com uma chave sua, o Spotify
+  só mostra ao Trackhop as playlists que você criou ou em que colabora.
 
 ## Passo a passo
 
@@ -30,8 +34,8 @@ aberto, não exige uma conta no Trackhop nem impõe limite ao número de faixas.
 ## Bom saber
 
 - As faixas são associadas pelo código ISRC da gravação quando ele está disponível no Apple Music e, depois, pelo título,
-  artista e duração: nada é adicionado com base em suposições, e o que não for encontrado permanece na revisão, com
-  sugestões.
+  artista e duração. Uma correspondência incerta também pode ser adicionada: depois ela aparece na revisão, assim
+  como o que não foi encontrado, com sugestões.
 - Com o login pelo ID Apple, uma sincronização para o Apple Music também remove as músicas que saíram da playlist do
   Spotify. Com um token de desenvolvedor, isso não é possível: a API da Apple permite que apps adicionem músicas a uma
   playlist, mas não as removam. Assim, a sincronização adiciona as novas músicas e informa no relatório quando alguma
@@ -39,6 +43,6 @@ aberto, não exige uma conta no Trackhop nem impõe limite ao número de faixas.
 - O acesso ao Apple Music é feito apenas pelo celular: o [Trackhop Desktop](desktop) e o [Docker](docker) não fazem login
   no serviço.
 
-[Primeiros passos](primeiros-passos) · [Do Apple Music para o Spotify](apple-music-to-spotify) · [Todas as páginas do guia](./)
+[Primeiros passos](primeiros-passos) · [Do Apple Music para o Spotify](transferir-apple-music-spotify) · [Todas as páginas do guia](./)
 
 {% include related-transfers.html %}

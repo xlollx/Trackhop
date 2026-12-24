@@ -261,7 +261,7 @@ internal fun Web.apiSyncs(ex: HttpExchange, method: String, rest: List<String>, 
                 else (b["radio"] as? JsonObject)?.let { w -> j = j.copy(radio = radioWindowOf(j.radio!!, w)) }
                 j = grouped(coloured(j, b), b, env.store.data.settings.labels)
                 // Two-way made or unmade, and whether removals travel too (Pairs.kt); the other half follows below.
-                pairing(job, j, b.flag("twoWay"), b.flag("twoWayRemovals"))
+                pairing(job, j, b.flag("twoWay"), b.flag("twoWayRemovals")).let { if (b.flag("confirm") == true) it.copy(unconfirmedExact = false) else it }
             }.getOrElse { e -> return true.also { if (e is MultiSyncPart) error(409, e.message!!) else bad(e) } }
             val goOn = b.flag("continues")
             if (goOn != null && com.xlollx.songport.sync.DailyResume.state(env.store.data, job) == null)
@@ -507,6 +507,7 @@ private fun Web.reviewAction(job: SyncJob, report: SyncReport, b: JsonObject, js
                 }
                 "restore" -> {
                     if (report.removedTracks.isEmpty()) throw IllegalArgumentException("That run removed nothing.")
+                    engine.cannotRestore(job)?.let { throw IllegalArgumentException(it) }
                     engine.restoreRemoved(job, report)
                     "Put back ${report.removedTracks.size}."
                 }

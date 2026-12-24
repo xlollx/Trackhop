@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Who is signed in, read once and shared by the sync editors (the lag when swapping "One target" ↔ "Several targets"). */
+/** Who is signed in, read once and shared by the sync editors (the lag when swapping the classic sync ↔ the multi sync). */
 class ConnectionsTest {
     /** A connector that counts how often it is asked whether it is signed in. */
     private class Counting(private val inner: MusicProvider, var signedIn: Boolean) : MusicProvider by inner {

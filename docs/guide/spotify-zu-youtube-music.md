@@ -20,6 +20,9 @@ kann.
   oder neuer), installiert über F-Droid, Obtainium oder GitHub. Kein Smartphone?
   [Trackhop Desktop](desktop) erledigt das auch unter Windows, macOS und Linux.
 - Deine Konten bei Spotify und YouTube Music.
+  Ein kostenloses Spotify-Konto reicht in der Android-App: von GitHub oder F-Droid ohne Weiteres, von
+  Google Play oder AppGallery zusammen mit der kostenlosen [Trackhop Bridge](google-play-version). Sonst
+  brauchst du einen eigenen Spotify-Schlüssel, den Spotify nur Premium-Konten gibt.
 
 ## Schritt für Schritt
 
@@ -45,6 +48,8 @@ kann.
   stoppt Trackhop und fragt zuerst nach.
 - Mit **Reihenfolge der Quelle beibehalten** erhält die YouTube-Music-Playlist nach dem Hinzufügen
   dieselbe Reihenfolge wie bei Spotify.
+- Playlists aus YouTube Music **erscheinen auch in der YouTube-App**. Das ist normal: Es ist dieselbe Playlist.
+  Wenn du sie dort löschst, verschwindet sie auch aus YouTube Music. Von Trackhop erstellte Playlists siehst nur du.
 - Titel, die Trackhop nicht eindeutig zuordnen kann, landen in der **Überprüfung**: Wähle einen der
   Vorschläge oder füge einen Link ein – Trackhop merkt sich deine Auswahl für das nächste Mal.
 - Bei Musikvideos, Live-Versionen und Remastern vergleicht der Abgleich Songtitel, Künstler und
@@ -55,9 +60,9 @@ kann.
 
 ## Andersherum
 
-Dieselben Schritte funktionieren auch von YouTube Music zu Spotify oder in beide Richtungen
+Dieselben Schritte funktionieren auch [von YouTube Music zu Spotify](youtube-music-zu-spotify) oder in beide Richtungen
 gleichzeitig: Mit **Beidseitig** bleiben beide Playlists synchron, egal welche Seite du bearbeitest.
 
-[Erste Schritte](getting-started) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
+[Erste Schritte](erste-schritte) · [Fehlerbehebung](troubleshooting) · [Alle Anleitungen](./)
 
 {% include related-transfers.html %}

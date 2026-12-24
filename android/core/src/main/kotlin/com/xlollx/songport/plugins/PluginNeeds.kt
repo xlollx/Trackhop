@@ -63,8 +63,13 @@ object PluginNeeds {
         BUILT_IN,
     }
 
-    /** One thing missing here: [names] the plugin's, or the services that need it; [syncs] how many wait for it. */
-    data class Missing(val kind: Kind, val names: List<String>, val syncs: Int)
+    /** One thing missing here: [names] the plugins', or the services that need it, at most [MOST] from a file and [more] beside them; [syncs] how many wait for it. */
+    data class Missing(val kind: Kind, val names: List<String>, val syncs: Int, val more: Int = 0)
+
+    /** Said of an id that does not look like a service's: the app has its own words for it. */
+    const val UNKNOWN = "an unknown service"
+    private const val MOST = 5
+    private val SERVICE_ID = Regex("[a-z0-9_.@-]{1,40}")
 
     private class Need(val kind: Kind, val name: String)
 
@@ -124,18 +129,33 @@ object PluginNeeds {
         // Accounts with no sync yet: only the plugin app has any.
         s.settings.connectors.forEach { id -> need(env, id)?.takeIf { it.kind == Kind.APP }?.let { add(it, null) } }
         val used = s.pluginsUsed.orEmpty()
-        val out = found.map { (key, v) ->
-            // One that never came has its name in the file only.
-            val names = if (key.first == Kind.WEB) v.first.map { id -> used.firstOrNull { it.kind == UsedPlugin.WEB && it.id == id }?.name?.let(::shown)?.ifEmpty { null } ?: id } else v.first.toList()
-            Missing(key.first, names, v.second.size)
+        // Ids come from the file as they are, and its web plugins that never came have their name only there.
+        val called = used.filter { it.kind == UsedPlugin.WEB }.associate { it.id to shown(it.name) }
+        fun said(kind: Kind, name: String): String = when (kind) {
+            Kind.SERVICE -> known(name)
+            Kind.WEB -> called[name]?.ifEmpty { null } ?: known(name)
+            else -> name
         }
+        fun missing(kind: Kind, all: Collection<Pair<LinkedHashSet<String>, HashSet<String>>>): Missing {
+            val names = all.flatMap { it.first }.map { said(kind, it) }.distinct()
+            // The plugin app's are Trackhop's own services: all of them.
+            val most = if (kind == Kind.APP) names.size else MOST
+            return Missing(kind, names.take(most), all.flatMapTo(HashSet()) { it.second }.size, maxOf(0, names.size - most))
+        }
+        // A sentence for each web plugin, but one for all when they are many.
+        val web = found.filterKeys { it.first == Kind.WEB }.values
+        val out = if (web.size <= MOST) found.map { (key, v) -> missing(key.first, listOf(v)) }
+            else found.filterKeys { it.first != Kind.WEB }.map { (key, v) -> missing(key.first, listOf(v)) } + missing(Kind.WEB, web)
         val here = Providers.plugins()
         return out + if (here == null) emptyList() else used.filter { it.kind == UsedPlugin.BUILT_IN }.mapNotNull { BuiltInPlugins.all[it.id] }
             .filter { here.installed(it.id)?.enabled != true }.map { Missing(Kind.BUILT_IN, listOf(it.name), 0) }
     }
 
-    /** A name a file gives, as a page may show it. */
-    private fun shown(name: String): String = name.filter { !it.isISOControl() }.trim().take(60)
+    /** A name a file gives, as a page may show it: without what nobody sees or turns the text around. */
+    private fun shown(name: String): String = buildString { name.codePoints().forEach { if (!PluginManifests.unsafe(it)) appendCodePoint(it) } }.trim().take(60)
+
+    /** A service's id a file gives, or that it is none. */
+    private fun known(id: String): String = if (SERVICE_ID.matches(id)) id else UNKNOWN
 
     /** The syncs of [jobs] whose plugin is not here: a restore writes them down ([StoreData.pluginWaits]). */
     fun waiting(env: Env, jobs: List<SyncJob>): Set<String> = jobs.filter { j -> sides(j).any { need(env, it) != null } }.map { it.id }.toSet()

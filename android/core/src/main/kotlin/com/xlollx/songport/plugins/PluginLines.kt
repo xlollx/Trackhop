@@ -11,9 +11,9 @@ object PluginLines {
     /** A plugin app as the platform found it. [api] is the level it answered with, null when it did not; [expected] the one this Trackhop has methods for. */
     class App(val id: String, val version: String, val code: Long, val api: Int?, val expected: Int)
 
-    /** [named]: by its id. A text the store builds send says "add-on" in its place. */
-    fun app(a: App, named: Boolean = true): String =
-        (if (named) "${a.version} (${a.code}), ${a.id}, " else "add-on ${a.version} (${a.code}), ") + when {
+    /** Never by its name or package: only the store builds have this line, and none of their texts names it. */
+    fun app(a: App): String =
+        "add-on ${a.version} (${a.code}), " + when {
             a.api == null -> "does not answer"
             a.api < a.expected -> "API ${a.api}, OLDER than this Trackhop expects (${a.expected}), answers"
             else -> "API ${a.api}, answers"

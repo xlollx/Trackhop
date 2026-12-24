@@ -7,9 +7,10 @@ description: Keep playlists in sync between Spotify, YouTube, TIDAL, Navidrome, 
 # Playlist sync for Linux
 
 **Trackhop Desktop** keeps your playlists identical across music services on Linux: Spotify,
-YouTube and TIDAL (with your own free developer key), your Navidrome, Jellyfin, Emby or Plex server,
+YouTube and TIDAL (with your own free developer key, which Spotify
+gives only to Premium accounts), your Navidrome, Jellyfin, Emby or Plex server,
 Last.fm and ListenBrainz, playlist files and,
-unofficially, YouTube Music, Spotify and Deezer signed in with your browser's cookies. It runs your syncs on a schedule, with an icon in the
+unofficially, YouTube Music and Deezer signed in with your browser's cookies. It runs your syncs on a schedule, with an icon in the
 tray and its own window. Free and open source (AGPL-3.0), no account, its own Java runtime included.
 
 ![Trackhop Desktop: the syncs, with their last result and the next run](../store/desktop/1-syncs.jpg)
@@ -32,7 +33,8 @@ around the clock ([how](playlist-sync-nas)).
 ## What you can do
 
 - **Sync playlists on a schedule**, hourly to weekly, additions only or removals mirrored too.
-- **Transfer many playlists at once**, liked songs and saved albums included.
+- **Copy many playlists at once**: open a service in *Playlists*, tick them, choose where to copy them and press *Copy*. Liked songs and
+  saved albums go with a sync of their own.
 - **Review** the tracks the target does not have, with suggested replacements.
 - **Back up** every playlist as dated files (CSV, M3U, XSPF, JSPF…), on a schedule.
 - **Radio syncs**: the songs an internet radio plays in the hours you choose, saved to a playlist.

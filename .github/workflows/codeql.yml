@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+# On a pull request a new push cancels the run it makes out of date. Every other run has a group of its own:
+# each push on main is analysed.
+concurrency:
+  group: codeql-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
@@ -41,47 +47,63 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # On a pull request also the base's commit (the merge's first parent), for the next step.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+
+      - name: Is there Java or Kotlin to look at?
+        # Compiling both Gradle projects takes 15 minutes. When every changed file is a page, a text or a picture
+        # the steps below are left out, inside the job: the check that main asks for is always there. In doubt it
+        # says yes. By hand and every week, always yes; the other languages (a minute each), always.
+        id: java
+        if: matrix.build-mode == 'manual'
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: .github/scripts/java-changed.sh >> "$GITHUB_OUTPUT"
 
       - name: Setup JDK 17
-        if: matrix.build-mode == 'manual'
+        if: matrix.build-mode == 'manual' && steps.java.outputs.changed != 'false'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Setup Android SDK
-        if: matrix.build-mode == 'manual'
+        if: matrix.build-mode == 'manual' && steps.java.outputs.changed != 'false'
         uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
 
       - name: Android platform and build-tools
-        if: matrix.build-mode == 'manual'
+        if: matrix.build-mode == 'manual' && steps.java.outputs.changed != 'false'
         run: |
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
 
       - name: Setup Gradle
-        if: matrix.build-mode == 'manual'
+        if: matrix.build-mode == 'manual' && steps.java.outputs.changed != 'false'
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.14.3'
-          cache-disabled: true
 
       - name: Initialize CodeQL
+        if: matrix.build-mode != 'manual' || steps.java.outputs.changed != 'false'
         uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
 
-      # CodeQL sees only what is compiled in this step: no build cache, every task runs.
+      # CodeQL sees only what is compiled in this step: no build cache, every task runs. The libraries do come
+      # from the cache its runs on main write: Maven Central answers 429 to the runners at times.
       - name: Build (Kotlin/Java)
-        if: matrix.build-mode == 'manual'
+        if: matrix.build-mode == 'manual' && steps.java.outputs.changed != 'false'
         run: |
           gradle -p server compileKotlin compileTestKotlin --no-daemon --no-build-cache --rerun-tasks
           gradle -p android :app:compileFullDebugKotlin :bridge:compileDebugKotlin --no-daemon --no-build-cache --rerun-tasks
 
       - name: Analyze
+        if: matrix.build-mode != 'manual' || steps.java.outputs.changed != 'false'
         uses: github/codeql-action/analyze@v4
         with:
           category: "/language:${{ matrix.language }}"

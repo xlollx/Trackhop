@@ -1,9 +1,9 @@
 ---
-title: Merge playlists and remove duplicate songs
-description: Merge several playlists into one, split them by artist or album, sort or shuffle them, and remove duplicate songs, on Spotify, YouTube Music, Apple Music and more. Free and open source.
+title: "Merge, split or shuffle playlists on your service"
+description: "Make one playlist out of several, split one by artist or album, sort or shuffle it, on Spotify, YouTube Music, Apple Music and more. Free, open source."
 ---
 
-# Merge playlists and remove duplicates
+# Merge, split and tidy your playlists
 
 Besides syncing, Trackhop's **Tools** tidy the playlists you already have, on the service they
 live on.
@@ -22,7 +22,8 @@ before and after without making anything. The originals are not touched.
 
 *Tools → Remove duplicates* finds the songs that appear twice in a playlist (the same
 track, the same ISRC, or the same title and artists), while a live or remixed version stays a song of
-its own, and removes the extra copies after you check the list.
+its own, and removes the extra copies after you check the list. Step by step:
+[Remove duplicate songs from a Spotify playlist](remove-duplicates-spotify).
 
 Only have a playlist file? [Find and remove duplicates](/duplicates) does it in your browser, and
 [Compare two playlists](/compare) shows what is missing where between two files.

@@ -3,6 +3,9 @@ package com.xlollx.songport.server
 import com.sun.net.httpserver.HttpServer
 import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Why
+import com.xlollx.songport.providers.roleOf
 import com.xlollx.songport.ytmbridge.BridgeNet
 import com.xlollx.songport.ytmbridge.DeezerWebClient
 import com.xlollx.songport.ytmbridge.SpotifyWebClient
@@ -361,6 +364,27 @@ class WebConnectorsTest {
         assertEquals("11,12", seen.last().query["trackids"])
         assertEquals("5550001", seen.last().query["id"])
         assertEquals(gaanaToken, seen.last().query["token"])
+    }
+
+    /** The favourites come with no count: they give and receive in a multi sync, and are not kept equal; the playlists are. */
+    @Test fun gaanasFavouritesAreNotKeptEqual() {
+        val env = env()
+        val was = com.xlollx.songport.Features.build
+        com.xlollx.songport.Features.build = true
+        try {
+            val r = roleOf(GaanaWebServerProvider(), MusicProvider.LIKED_ID, env)
+            assertTrue(r.gives && r.receives && r.removes)
+            assertEquals(Why.LIKES_NOT_COUNTED, r.noEqual)
+            assertTrue(roleOf(GaanaWebServerProvider(), "5550001", env, owned = true).equal)
+            // The same rule for every other: kept equal where the likes come counted or in one answer.
+            assertEquals(Why.LIKES_NOT_COUNTED, roleOf(AudiomackWebServerProvider(), MusicProvider.LIKED_ID, env).noEqual)
+            for (p in listOf(SpotifyWebServerProvider(), DeezerWebServerProvider(), QobuzWebServerProvider(), AnghamiWebServerProvider())) {
+                assertEquals(p.id, null, roleOf(p, MusicProvider.LIKED_ID, env).noEqual)
+            }
+            // LiveOne's presets come in one answer too, but it never removes one.
+            assertEquals(Why.CANNOT_REMOVE, roleOf(LiveOneWebServerProvider(), MusicProvider.LIKED_ID, env).noEqual)
+        } finally { com.xlollx.songport.Features.build = was }
+        assertTrue(seen.isEmpty())
     }
 
     // ------------------------------------------------------------------ Tunefind

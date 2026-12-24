@@ -1,11 +1,11 @@
 ---
-title: "Zamiana listy tekstowej utworów w playlistę"
+title: "Jak zrobić playlistę na Spotify z listy utworów"
 description: "Wklej wiersze typu Wykonawca - Tytuł z notatki, czatu lub strony internetowej i otrzymaj plik playlisty (CSV, M3U lub XSPF) albo playlistę w Spotify, YouTube Music, Apple Music i innych serwisach dzięki aplikacji. Za darmo, z otwartym kodem źródłowym."
 lang: pl
 i18n: text-list
 ---
 
-# Zamiana listy tekstowej w playlistę
+# Jak zrobić playlistę na Spotify z listy utworów
 
 Lista utworów w notatce, na czacie, w e-mailu, w poście na forum lub na stronie internetowej to tylko
 tekst. Wklej ją na stronie Trackhop, a stanie się plikiem playlisty, który możesz zachować albo

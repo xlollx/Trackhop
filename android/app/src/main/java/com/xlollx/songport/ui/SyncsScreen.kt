@@ -6,6 +6,7 @@ import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
+import com.xlollx.songport.shared.NwayKind
 import com.xlollx.songport.shared.NwayHistory
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.xlollx.songport.platform.env
@@ -127,6 +128,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -933,7 +935,11 @@ fun SyncsScreen(
 }
 
 /** What a sync card's pill says. */
-internal enum class CardStatus { RUNNING, PAUSING, PAUSED, DISABLED, NEVER, ERROR, HELD_BACK, INCOMPLETE, NOT_ADDED, NOT_FOUND, TO_CHECK, EMPTY_SOURCE, OK, OFFLINE, GOES_ON }
+internal enum class CardStatus {
+    RUNNING, PAUSING, PAUSED, DISABLED, NEVER, ERROR, HELD_BACK, INCOMPLETE, NOT_ADDED, NOT_FOUND, TO_CHECK, EMPTY_SOURCE, OK, OFFLINE, GOES_ON,
+    /** Only a multi sync's: one of its exact copies waits for the user's yes before it loses the songs only it has ([NwayStatus]). */
+    TO_CONFIRM,
+}
 
 /**
  * The pill for a card, the most important first. Removals on hold come before "Not found: N": a few
@@ -1288,7 +1294,8 @@ private fun groupStatusInfo(g: GroupCard, run: SyncState.Run?, onPreview: (SyncJ
         CardStatus.ERROR -> CardStatusInfo(text, Tone.Error, Icons.Filled.Warning, onClick = onOpen)
         CardStatus.OFFLINE -> CardStatusInfo(text, Tone.Neutral, Icons.Filled.CloudOff)
         CardStatus.GOES_ON -> CardStatusInfo(text, Tone.Neutral, Icons.Filled.Schedule)
-        CardStatus.HELD_BACK -> CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning) { if (one != null) onPreview(one.job) else onOpen() }
+        // The preview lists the songs that would go and takes the yes. Before the first run there is nothing to list: the page asks.
+        CardStatus.HELD_BACK, CardStatus.TO_CONFIRM -> CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning) { if (one != null && s.last > 0) onPreview(one.job) else onOpen() }
         CardStatus.INCOMPLETE, CardStatus.NOT_ADDED -> CardStatusInfo(text, Tone.Warning, Icons.Filled.Warning, onClick = onOpen)
         CardStatus.NOT_FOUND -> {
             // Which target left them: straight to the only one, else a short list by target.
@@ -1377,7 +1384,7 @@ private fun statusInfo(
         CardStatus.NEVER -> CardStatusInfo(stringResource(R.string.pill_never), Tone.Neutral, null)
         CardStatus.ERROR -> CardStatusInfo(stringResource(R.string.pill_error), Tone.Error, Icons.Filled.Warning)
         CardStatus.OFFLINE -> CardStatusInfo(stringResource(R.string.pill_stopped_offline), Tone.Neutral, Icons.Filled.CloudOff)
-        CardStatus.HELD_BACK -> CardStatusInfo(stringResource(R.string.pill_held_back), Tone.Warning, Icons.Filled.Warning) { onPreview(job) }
+        CardStatus.HELD_BACK, CardStatus.TO_CONFIRM -> CardStatusInfo(stringResource(R.string.pill_held_back), Tone.Warning, Icons.Filled.Warning) { onPreview(job) }
         CardStatus.INCOMPLETE -> CardStatusInfo(stringResource(R.string.pill_incomplete), Tone.Warning, Icons.Filled.Warning, onClick = onOpenLog)
         CardStatus.NOT_ADDED -> CardStatusInfo(stringResource(R.string.pill_not_added, report!!.notAdded.size), Tone.Warning, Icons.Filled.Warning, onClick = onOpenLog)
         // The songs not found, and apart from them those the target found and refused when added.
@@ -1517,7 +1524,9 @@ private fun JobCard(
                 Text(
                     status.text, m.then(if (status.onClick != null) Modifier.clickable(onClick = status.onClick) else Modifier),
                     style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
-                    color = stateInk, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    // What a multi sync asks of the user, with its service, is read whole: on a second line with large text.
+                    // Never at the usual size, nor on a small card: a multi sync's card is as tall as a classic one's.
+                    color = stateInk, maxLines = if (group != null && status.onClick != null && !small && LocalDensity.current.fontScale > 1.3f) 2 else 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1557,10 +1566,13 @@ private fun JobCard(
                         }
                         Text(title, style = nameStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
+                    // A multi sync: what it does in one plain line ("3 playlists always equal"). Its services are in the row
+                    // of logos under it; where that row is not there (a small card, a run), the line has the arrow.
+                    if (group != null) NwayCardLine(group.members, arrow = small || run != null, if (large) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall, 
+                        // With large text its words need a third line.
+                        lines = if (small || run != null) 1 else if (LocalDensity.current.fontScale > 1.3f) 3 else 2)
                     // The route under the name (on a small card too), then on a small card its state, in the sync's colour.
-                    Text(
-                        // A multi sync: its source, then every service it reaches.
-                        if (group != null) (group.members.firstOrNull()?.let { nwayMember(it) } ?: "") + "  →  " + group.members.drop(1).map { nwayMember(it) }.joinToString(", ") else
+                    else Text(
                         // A small card: the services alone, as the previews' compact row ("Spotify → Deezer · Two-way").
                         if (small && job.radio == null) (sharedLabel(job.source.provider) ?: src?.label(ctx) ?: job.source.provider) +
                             " → " + (sharedLabel(job.target.provider) ?: dst?.label(ctx) ?: job.target.provider) +
@@ -1640,9 +1652,9 @@ private fun JobCard(
                 }
             } else if (!small) {
                 if (group != null) {
-                    // A multi sync: each target with its service, and how it stands (a tick, its run, or what it lacks).
+                    // A multi sync: each playlist with its service, how it stands (a tick, its run, or what it lacks) and which way its songs go.
                     Spacer(Modifier.height(12.dp))
-                    GroupTargets(group, ink, onOpenTarget = { if (it.target.playlistId != null) onOpenTarget(it) else onOpenGroup(group.group.id) }, onReview = onReview) { onOpenGroup(group.group.id) }
+                    GroupRoute(group, ink, onOpenTarget = { if (it.target.playlistId != null) onOpenTarget(it) else onOpenGroup(group.group.id) }, onReview = onReview) { onOpenGroup(group.group.id) }
                 } else if (restFraction != null && deco != CardDeco.RECORD) {
                     Spacer(Modifier.height(12.dp))
                     // As tall as a multi sync's target row, so the two cards keep one height.
@@ -1668,7 +1680,7 @@ private fun JobCard(
                 // A large card: the last run's figures, each opening what it counts, then the last runs.
                 if (large && statsShown) {
                     Spacer(Modifier.height(12.dp))
-                    RunFigures(shown!!, ink, onAdded, onRemoved, onNotFound, onTracks, have, ofSource = group != null)
+                    RunFigures(shown!!, ink, onAdded, onRemoved, onNotFound, onTracks, have, ofGroup = group != null)
                     val history = groupRuns ?: data.reports.filter { it.jobId == job.id && !it.partial }.sortedBy { it.startedEpoch }.takeLast(10)
                     if (history.size >= 2) {
                         Spacer(Modifier.height(12.dp))
@@ -1875,7 +1887,7 @@ private fun StatusMark(info: CardStatusInfo, tint: Color, chevron: Boolean) {
 @Composable
 private fun RunFigures(
     r: SyncReport, ink: Color?, onAdded: () -> Unit, onRemoved: () -> Unit, onNotFound: () -> Unit, onTracks: (() -> Unit)?,
-    size: Int?, ofSource: Boolean,
+    size: Int?, ofGroup: Boolean,
 ) {
     @Composable
     fun Figure(value: String, label: String, tint: Color, onClick: (() -> Unit)?) {
@@ -1893,19 +1905,42 @@ private fun RunFigures(
         Figure(if (r.added > 0) "+${r.added}" else "0", stringResource(R.string.stat_added), ink ?: MaterialTheme.colorScheme.primary, onAdded.takeIf { r.added > 0 })
         Figure(if (r.removed > 0) "−${r.removed}" else "0", stringResource(R.string.stat_removed), muted, onRemoved.takeIf { r.removed > 0 })
         Figure("${r.unmatched.size}", stringResource(R.string.stat_not_found), if (r.unmatched.isNotEmpty()) MaterialTheme.colorScheme.error else muted, onNotFound.takeIf { r.unmatched.isNotEmpty() })
-        if (size != null) Figure("$size", stringResource(if (ofSource) R.string.stat_in_source else R.string.stat_in_playlist), muted, onTracks)
+        if (size != null) Figure("$size", stringResource(if (ofGroup) R.string.stat_tracks else R.string.stat_in_playlist), muted, onTracks)
     }
 }
 
 /** A target at rest whose state says nothing of its songs not found: the chip adds them. */
 private val RESTING_OK = setOf(CardStatus.OK, CardStatus.TO_CHECK, CardStatus.EMPTY_SOURCE)
 
-/** A multi sync's targets on its card: chips with the service and a tick, its run's ring or what it lacks. */
+/** A multi sync in one line on its card, with the arrow of its kind; a screen reader hears which playlist does what. */
 @Composable
-private fun GroupTargets(group: GroupCard, ink: Color?, onOpenTarget: (SyncJob) -> Unit, onReview: (String) -> Unit, onOpenGroup: () -> Unit) {
-    // Each target as a small chip (its logo and how it stands), on two lines at most: the rest as "+N", which opens the group.
-    val targets = group.status.members.drop(1)
-    val shown = if (targets.size > 8) targets.take(7) else targets
+private fun NwayCardLine(members: List<com.xlollx.songport.shared.Nway.Member>, arrow: Boolean, style: androidx.compose.ui.text.TextStyle, lines: Int) {
+    val line = nwayLine(members)
+    val said = line + ". " + nwaySaid(members)
+    Row(Modifier.clearAndSetSemantics { contentDescription = said }, verticalAlignment = Alignment.CenterVertically) {
+        if (arrow) {
+            Icon(nwayArrow(NwayKind.of(members)), null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(line, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = lines, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** For the UI tests: the row of a multi sync's playlists on its card. */
+internal const val GROUP_ROUTE_TAG = "group-route"
+
+/** How many of a multi sync's playlists its card shows before "+N": two lines of them on a phone 360 dp wide. */
+private const val GROUP_ROUTE_MAX = 6
+
+/**
+ * A multi sync's playlists on its card, each a chip with its service and a tick, its run's ring or
+ * what it lacks, with → before one that only receives and ⇄ between those that update each other.
+ * On two lines at most, an arrow always on the line of the chip it leads to.
+ */
+@Composable
+private fun GroupRoute(group: GroupCard, ink: Color?, onOpenTarget: (SyncJob) -> Unit, onReview: (String) -> Unit, onOpenGroup: () -> Unit) {
+    val targets = group.status.members.sortedBy { !it.member.main }
+    val shown = if (targets.size > GROUP_ROUTE_MAX) targets.take(GROUP_ROUTE_MAX - 1) else targets
     val ctx = LocalContext.current
     val tone = ink ?: MaterialTheme.colorScheme.onSurface
     val chip: @Composable (String, () -> Unit, @Composable () -> Unit) -> Unit = { cd, onClick, content ->
@@ -1917,8 +1952,10 @@ private fun GroupTargets(group: GroupCard, ink: Color?, onOpenTarget: (SyncJob) 
             Row(Modifier.padding(start = 4.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { content() }
         }
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxLines = 2) {
-        shown.forEach { m ->
+    FlowRow(Modifier.testTag(GROUP_ROUTE_TAG), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxLines = 2) {
+        shown.forEachIndexed { i, m -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            // Said by the line above, not once more by every arrow.
+            if (i > 0 && (m.member.main || shown[i - 1].member.main)) Icon(if (m.member.main) Icons.Filled.SwapHoriz else Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(18.dp), tint = ink ?: MaterialTheme.colorScheme.primary)
             val name = Providers.byId(m.provider)?.label(ctx) ?: m.provider
             val now = group.run?.atWork.orEmpty().any { it.member == m.member }
             val fraction = if (now) group.run?.fraction else null
@@ -1931,7 +1968,7 @@ private fun GroupTargets(group: GroupCard, ink: Color?, onOpenTarget: (SyncJob) 
             }
             // A target with songs to fix: its To fix list, not the playlist.
             val fix = (if (m.status == CardStatus.NOT_FOUND) m.report else m.notFoundReport)?.takeIf { (m.count > 0 || m.notFound > 0) && (it.unmatchedTracks.isNotEmpty() || it.reviewTracks.isNotEmpty()) }
-            chip(words, { if (fix != null && !now) onReview(fix.id) else onOpenTarget(m.job) }) {
+            chip(words, { if (fix != null && !now) onReview(fix.id) else onOpenTarget(m.member.down) }) {
                 ServiceLogo(Providers.byId(m.provider), 24.dp)
                 when {
                     now -> CircularProgressIndicator(progress = { fraction ?: 0f }, modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = ink ?: MaterialTheme.colorScheme.primary)
@@ -1944,7 +1981,7 @@ private fun GroupTargets(group: GroupCard, ink: Color?, onOpenTarget: (SyncJob) 
                     else -> Icon(Icons.Filled.Remove, null, Modifier.size(16.dp))
                 }
             }
-        }
+        } }
         if (shown.size < targets.size) chip(stringResource(R.string.nway_open_group), onOpenGroup) {
             Text("+${targets.size - shown.size}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
         }
@@ -2081,7 +2118,7 @@ private fun JobTile(
                     .padding(start = bandStyle.startPadding(18.dp, band), end = 12.dp, top = 12.dp, bottom = 16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    // A multi sync: its services overlapping, four circles at most (three and "+N"), a little
+                    // A multi sync: its services overlapping, three circles at most (two and "+N"), a little
                     // smaller past two so that they fit beside the button; the one being synced wears a ring.
                     if (deco == CardDeco.RECORD) RecordDisc(
                         if (report != null && !report.ok && report.netError == null) MaterialTheme.colorScheme.error else accent ?: MaterialTheme.colorScheme.primary,
@@ -2090,11 +2127,13 @@ private fun JobTile(
                         size = 34.dp, source = src, target = dst, dim = run == SyncState.Run.PAUSED, running = isRunning, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty(),
                     )
                     else if (deco == CardDeco.TILE) IconTile(job.color, dst, 30.dp, multi = group != null, source = src, targets = group?.members?.drop(1)?.map { Providers.byId(it.playlist.provider) }.orEmpty())
-                    else if (group != null) GroupLogos(group.members, group.run, if (group.members.size > 2) 24.dp else 28.dp, modifier = Modifier.height(30.dp))
+                    else if (group != null) GroupLogos(group.members, group.run, if (group.members.size > 2) 24.dp else 28.dp, max = 2, modifier = Modifier.height(30.dp))
                     else Box(Modifier.width(46.dp).height(30.dp)) {
                         ProviderBadge(src, 28.dp, accountRing(src?.id))
                         Box(Modifier.align(Alignment.CenterEnd)) { ProviderBadge(dst, 28.dp, accountRing(dst?.id)) }
                     }
+                    // A multi sync: one way, or its playlists update each other.
+                    if (group != null) Icon(nwayArrow(NwayKind.of(group.members)), nwayLine(group.members), Modifier.padding(start = 4.dp).size(16.dp), tint = ink ?: MaterialTheme.colorScheme.onSurfaceVariant)
                     // The sync's marks (a shared playlist, a radio…) beside its services, so the name,
                     // the status and the next run all start on the same edge.
                     Spacer(Modifier.width(6.dp))
@@ -3041,8 +3080,8 @@ fun SyncEditorScreen(
             if (isNew && onSeveral != null && loginServices >= 2) {
                 // The source as chosen so far, when it is a playlist of a service (not a link, Shazam or a radio).
                 val chosen = { srcPlaylist?.takeIf { !linkMode && !shazamMode && !radioMode }?.let { PlaylistRef(srcProvider, it.id, it.name) } }
-                // A shortcut to the other kind of sync: the same two buttons head the multi-sync editor.
-                TwoChoices(stringResource(R.string.nway_one_target), stringResource(R.string.nway_several_targets), secondChosen = false, onChoose = { if (it) onSeveral(chosen()) })
+                // A shortcut to the other kind of sync, by its name in "New sync".
+                TwoChoices(stringResource(R.string.new_sync_classic), stringResource(R.string.new_sync_multi), secondChosen = false, onChoose = { if (it) onSeveral(chosen()) }, secondModifier = Modifier.testTag(EDITOR_MULTI_TAG))
                 NwayEntryCard { onSeveral(chosen()) }
             }
             // Nothing to sync from yet, or only one service to sync between: say so, with the way to connect one.
@@ -3665,7 +3704,7 @@ private const val CONNECT_KEY = "connect:"
 
 /** The picture of a playlist that does not exist yet: a "+" on the target's green. */
 @Composable
-private fun NewPlaylistThumb(size: androidx.compose.ui.unit.Dp) {
+internal fun NewPlaylistThumb(size: androidx.compose.ui.unit.Dp) {
     Box(
         Modifier.size(size).clip(RoundedCornerShape(size / 5)).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF2FB67A), Color(0xFF0E7C56)))),
         contentAlignment = Alignment.Center,
@@ -3947,8 +3986,8 @@ private fun RunStats(
     compact: Boolean = false,
     /** The playlist's size when the card knows it otherwise (a multi sync: its source's). */
     inPlaylist: Int? = null,
-    /** A multi sync: the last tile counts its source, and says so in a word as short as "in playlist". */
-    ofSource: Boolean = false,
+    /** A multi sync: the last tile counts the songs all its playlists have. */
+    ofGroup: Boolean = false,
 ) {
     val brush = jobControlBrush(color)
     val ink = jobInk(color)
@@ -3964,7 +4003,7 @@ private fun RunStats(
         val size = inPlaylist ?: if (r.targetCount > 0 || r.added > 0 || r.removed > 0) (r.targetCount + r.added - r.removed).coerceAtLeast(0) else r.sourceCount
         // Apart from this run's figures: a thin rule, then the playlist's size in an outlined tile.
         androidx.compose.material3.VerticalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f))
-        Stat("$size", stringResource(if (ofSource) R.string.stat_in_source else R.string.stat_in_playlist), Modifier.weight(1f), onClick = onTracks, outlined = true, compact = compact)
+        Stat("$size", stringResource(if (ofGroup) R.string.stat_tracks else R.string.stat_in_playlist), Modifier.weight(1f), onClick = onTracks, outlined = true, compact = compact)
     }
     if (history.size >= 2) {
         Spacer(Modifier.height(if (compact) 8.dp else 10.dp))
@@ -4022,7 +4061,7 @@ private fun SmallStats(
     color: String?, r: SyncReport, onAdded: () -> Unit, onRemoved: () -> Unit, onNotFound: () -> Unit, onTracks: (() -> Unit)?,
     modifier: Modifier = Modifier.fillMaxWidth(),
     inPlaylist: Int? = null,
-    ofSource: Boolean = false,
+    ofGroup: Boolean = false,
 ) {
     val brush = jobControlBrush(color)
     val ink = jobInk(color)
@@ -4049,7 +4088,7 @@ private fun SmallStats(
         Mark(Icons.Filled.Add, r.added, stringResource(R.string.stat_added), Modifier.weight(1f), if (r.added > 0) ink ?: MaterialTheme.colorScheme.primary else null, onAdded.takeIf { r.added > 0 })
         Mark(Icons.Filled.Remove, r.removed, stringResource(R.string.stat_removed), Modifier.weight(1f), onClick = onRemoved.takeIf { r.removed > 0 })
         Mark(Icons.Filled.SearchOff, r.unmatched.size, stringResource(R.string.stat_not_found), Modifier.weight(1f), if (r.unmatched.isNotEmpty()) MaterialTheme.colorScheme.tertiary else null, onNotFound.takeIf { r.unmatched.isNotEmpty() })
-        Mark(Icons.AutoMirrored.Filled.QueueMusic, size, stringResource(if (ofSource) R.string.stat_in_source else R.string.stat_in_playlist), Modifier.weight(1.3f), onClick = onTracks, outlined = true)
+        Mark(Icons.AutoMirrored.Filled.QueueMusic, size, stringResource(if (ofGroup) R.string.stat_tracks else R.string.stat_in_playlist), Modifier.weight(1.3f), onClick = onTracks, outlined = true)
     }
 }
 

@@ -11,13 +11,14 @@ tab_phone: Android
 tab_computer: Máy tính
 tab_server: Tự vận hành
 tab_cloud: 'Đám mây'
+iphone_note: "<strong>Bạn dùng iPhone hoặc iPad?</strong> Không có ứng dụng: bạn dùng Trackhop trong Safari, với máy chủ của riêng mình. <a href='/guide/iphone'>Cách hoạt động</a>"
 play_alt: "Tải trên Google Play"
 play_note: 'Hiện đã có'
 appgallery_alt: "Khám phá trên Huawei AppGallery"
 appgallery_note: "Không cần các dịch vụ Google"
 store_bridge: '<b>Google Play hay AppGallery?</b> Hãy thêm Trackhop Bridge để dùng YouTube Music, Amazon Music và nhiều dịch vụ khác'
 fdroid_alt: Tải trên F-Droid
-fdroid_note: Biên dịch từ mã nguồn · phiên bản mới có sau vài ngày
+fdroid_note: "Biên dịch từ mã nguồn · có thể chậm hơn GitHub vài phiên bản"
 obtainium_alt: Tải trên Obtainium
 obtainium_note: Nhận ngay mọi bản phát hành, tự động cập nhật
 github_alt: Tải APK từ GitHub
@@ -58,8 +59,8 @@ card1_title: Từ bất kỳ dịch vụ nào sang bất kỳ dịch vụ nào
 card1: "Danh sách phát, bài hát đã thích, album đã lưu và nghệ sĩ đã theo dõi. Hoặc dán liên kết của bất kỳ danh sách phát công khai nào. Mới trong 2.0: một danh sách phát được chia sẻ với bạn bè, mỗi người dùng dịch vụ của riêng mình. Mới trong 2.1: chia sẻ nhiều danh sách phát chỉ bằng một lời mời."
 card2_title: Theo lịch
 card2: "Hằng giờ, mỗi 6 giờ, hằng ngày hoặc hằng tuần. Chỉ thêm bài hát mới hoặc đồng bộ cả việc xóa, đồng thời giữ nguyên thứ tự của nguồn. Cũng hỗ trợ hai chiều, kể cả việc xóa."
-card3_title: Không tự ý đoán
-card3: "Luôn có bản xem trước trước mỗi lần đồng bộ. Các bài hát không tìm thấy sẽ được đưa vào phần xem lại: chọn đúng bài một lần, Trackhop sẽ ghi nhớ."
+card3_title: Bạn là người quyết định
+card3: "Luôn có bản xem trước trước mỗi lần đồng bộ. Các bài hát không tìm thấy và những kết quả chưa chắc chắn sẽ được đưa vào phần xem lại: chọn đúng bài một lần, Trackhop sẽ ghi nhớ."
 card4_title: Tài khoản của bạn vẫn thuộc về bạn
 card4: Bạn đăng nhập trên trang của chính từng dịch vụ. Mã truy cập được mã hóa trên điện thoại và không bao giờ rời khỏi thiết bị.
 card5_title: Máy chủ nhạc của riêng bạn

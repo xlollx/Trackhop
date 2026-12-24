@@ -45,6 +45,7 @@ class KodiProvider(override val slot: String = "") : CredentialsProvider() {
     override val beta = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val loginForm = LoginForm(
         needsUrl = true, needsUser = true, needsSecret = true, hintName = "login_hint_kodi",
         secretOptional = true, userOptional = true,
@@ -54,6 +55,9 @@ class KodiProvider(override val slot: String = "") : CredentialsProvider() {
     // A playlist is a file Trackhop wrote, named after the playlist.
     override val canRenamePlaylists: Boolean get() = false
     override val canDeletePlaylists: Boolean get() = false
+    /** Its own playlists are only read; those Trackhop makes are files it remembers ([GameOutput]). The ratings (Liked songs) are Kodi's own, both ways. */
+    override fun limits(ctx: Env, playlistId: String?): PlaylistLimits =
+        if (playlistId == MusicProvider.LIKED_ID) PlaylistLimits.NONE else GameOutput.limits(playlistId)
 
     override suspend fun login(ctx: Env, url: String, user: String, secret: String) {
         val t = Tokens(accessToken = secret, userName = user.trim(), extra = mapOf("url" to address(url)))

@@ -38,6 +38,19 @@ defaults:
       path: "oauth-return.html"
     values:
       sitemap: false
+  - scope:
+      path: "audius-redirect.html"
+    values:
+      sitemap: false
+  # For whoever maintains Trackhop, not for a search: online, out of the sitemap, "noindex" (the layout).
+  - scope:
+      path: "other-stores.md"
+    values:
+      sitemap: false
+  - scope:
+      path: "guide/release-process.md"
+    values:
+      sitemap: false
 # Jekyll skips folders that start with a dot: this one is published on purpose. It holds
 # .well-known/assetlinks.json, which Android reads (no redirect, no front matter) to verify that
 # trackhop.org/join opens in the app (the intent filter in android/app/src/main/AndroidManifest.xml).
@@ -52,3 +65,6 @@ exclude:
   # The tools' tests (node --test docs/assets/tools/*.test.mjs) are not part of the site.
   - assets/tools/*.test.mjs
   - assets/tools/package.json
+  # The sources the README's pictures are made from: read from the repository, never from the site.
+  - assets/readme/demo-src
+  - assets/readme/services-src

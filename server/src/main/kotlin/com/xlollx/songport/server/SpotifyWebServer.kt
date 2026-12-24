@@ -48,6 +48,7 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     override val alpha: Boolean get() = true
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsAlbums = true
     override val supportsArtists = true
     /** Another account: its own cookies, kv file and caches (see [ServerWebHost]). */

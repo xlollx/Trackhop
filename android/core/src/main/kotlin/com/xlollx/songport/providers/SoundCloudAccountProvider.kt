@@ -35,6 +35,7 @@ abstract class SoundCloudAccountProvider(override val slot: String = "") : Music
     override val noteName = "provider_note_soundcloud_account"
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsMultipleAccounts = false
     override val authDomain = "soundcloud.com"
     override val searchParallelism = 1

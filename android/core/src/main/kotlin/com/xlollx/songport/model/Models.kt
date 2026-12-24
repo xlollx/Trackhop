@@ -257,6 +257,11 @@ data class SyncJob(
      */
     val twin: Boolean = false,
     /**
+     * An exact copy of a multi sync's list, asked for by a script on a playlist that may hold songs of its
+     * own: nobody has said yet that those may go. They wait for a confirmation, as a large removal does.
+     */
+    val unconfirmedExact: Boolean = false,
+    /**
      * A radio sync: Trackhop listens to this station in its time window, notes the songs it plays in
      * the source (a File playlist) and syncs them to the target. Null for every other sync.
      */
@@ -481,6 +486,8 @@ data class SyncReport(
     val suggestions: Map<String, Track> = emptyMap(),
     /** Removals the safety cap held back: they wait for a confirmation in the preview. */
     val heldBack: Int = 0,
+    /** With [heldBack]: why those of a multi sync wait, and what to do (also among [notes]); empty where only their number held them back. */
+    val heldWhy: List<String> = emptyList(),
     /** The search stopped early (limits of the service): the next run continues it. */
     val searchInterrupted: Boolean = false,
     /**
@@ -511,9 +518,9 @@ data class SyncReport(
     val rejected: Map<String, String> = emptyMap(),
     /** The run stopped on a quota of the day ([DailyLimit]): whose, and when it renews. The sync goes on then (sync/DailyResume). */
     val dailyStop: DailyStop? = null,
-    /** The person stopped the multi sync before this sync's turn came (shared/NwayStop): it never started. Neither done nor failed. */
+    /** The person stopped its multi sync (shared/NwayStop), or all the syncs (sync/StopAll), before its turn came: it never started. Neither done nor failed. */
     val stopped: Boolean = false,
-    /** With [stopped]: until then a start by the schedule still belongs to the run that was stopped. */
+    /** With [stopped], of a multi sync: until then a start by the schedule still belongs to the run that was stopped. */
     val roundEnds: Long = 0,
 ) {
     /** It left songs for the next run (a limit of the service): not the end of the copy. */
@@ -567,10 +574,14 @@ data class SyncPlan(
     val sourceOrder: List<String> = emptyList(),
     /** How many tracks the target listed: the scale a removal count is read against. */
     val targetCount: Int = 0,
+    /** The ids it listed: none of them may be missing when this run writes the target's whole list. */
+    val targetListed: Set<String> = emptySet(),
     /** A preview plan whose removals a normal run would hold back: they need the user's confirmation. */
     val removalsNeedConfirmation: Boolean = false,
     /** Removals held back by the safety cap in this (non-preview) plan. */
     val heldBackRemovals: Int = 0,
+    /** [SyncReport.heldWhy]. */
+    val heldWhy: List<String> = emptyList(),
     /** The search stopped before the end. */
     val searchInterrupted: Boolean = false,
     /**
@@ -626,6 +637,18 @@ data class TwoWayPlan(
     val complete: Boolean,
     /** No state yet (the first run with the option, or the pair's playlists changed): this run only notes it. */
     val first: Boolean,
+    /** Tracks of a multi sync's member that stay with it, for the state ([com.xlollx.songport.data.PairState.held]). */
+    val held: Map<String, com.xlollx.songport.sync.Named> = emptyMap(),
+    /** The source's tracks Trackhop put there that no listing has shown yet, this run's included ([com.xlollx.songport.data.PairState.unseen]). */
+    val unseenSource: Set<String> = emptySet(),
+    /** The target's tracks a listing has shown, this run's or an earlier one. */
+    val seenTarget: Set<String> = emptySet(),
+    /** How many songs more the source counts than it lists, where all it lists is known; -1 where it is not ([com.xlollx.songport.sync.ListingGap.gave]). */
+    val givesBut: Int = -1,
+    /** That is more than a service is usually off by ([com.xlollx.songport.sync.answeredShort]). */
+    val givesShort: Boolean = false,
+    /** For the state ([com.xlollx.songport.data.PairState.hidden]). */
+    val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */

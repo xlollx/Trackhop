@@ -8,8 +8,8 @@ faq: transfer
 
 A YouTube playlist is a list of **videos**, not songs: "Artist - Song (Official Video)", lyric
 videos, live clips, the odd fan upload. Trackhop reads each video title as an artist and a song,
-finds that song on Spotify, and puts the ones it is not sure about in front of you instead of
-guessing. Free and open source, no Trackhop account.
+finds that song on Spotify, and lists the ones it is not sure about for you to
+check. Free and open source, no Trackhop account.
 
 ## What you need
 
@@ -17,7 +17,9 @@ guessing. Free and open source, no Trackhop account.
   [Trackhop Desktop](desktop) / the [Docker server](docker).
 - The YouTube playlist: its **public link** is enough. A private one is read through your Google
   account (connect *YouTube Music*: the playlists you made on YouTube are in its library too).
-- A Spotify account (free or Premium).
+- A Spotify account. A free one is enough in the Android app: from GitHub or
+  F-Droid as it is, from Google Play or AppGallery with the free [Trackhop Bridge](google-play-version) added.
+  Otherwise you need a Spotify key of your own, which Spotify gives only to Premium accounts.
 
 ## Step by step
 
