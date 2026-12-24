@@ -879,10 +879,16 @@ leave the home-screen app and not come back to it.
 - A sync running for more than 6 hours that has not moved for half an hour is reported in the log
   and on the Notifications page, with its page to stop it: it is never stopped by itself. Two run
   at a time, so the others would wait behind it.
-- **Backups** keep every version (Tools › Full backup): with daily backups and many playlists the
-  files add up over a year. Delete the old dated copies you no longer want on the **File playlists**
-  page, and then from the backup folder if you set one (a copy is made again while the file is still
-  in File playlists).
+- **Backups** (*Tools › Backup & restore*) keep the last 5 versions of each playlist under **File
+  playlists**; older ones go by themselves. The backup folder, if you set one, keeps every version:
+  nothing is ever deleted there, so with daily backups and many playlists it grows over a year.
+  Delete there the old dated copies you no longer want (one that is still in File playlists is copied
+  again).
+- **After you restore a set-up**, Trackhop says what a file cannot bring and you choose again here:
+  when the automatic backups run, the folders, and the playlists shared with other people, which need
+  a new invite. The settings become the file's; the lists (blocklist, artists and venues you follow,
+  services, labels) are joined with yours. A set-up file that is too large for the memory Trackhop has
+  is refused: give it more with `-e JAVA_OPTS=-Xmx2g`.
 - **Asking for help**: `GET /api/v1/diagnostics` (or `trackhop diagnostics`) gives the same report
   as the app's Log page: version, system, services, syncs, the last runs and the log since a time
   (`?since=24h`), without tokens, cookies, e-mail addresses, your servers' addresses or your user
@@ -1369,7 +1375,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | `POST /api/v1/backup` | Back up every playlist now (a background task). |
 | `POST /api/v1/reset` | Start from scratch: deletes everything in the data folder and stops Trackhop. Only from the same computer (`127.0.0.1`, not through a proxy; in the container: `docker exec`), on a Trackhop for one person. Body `{"confirm": "RESET"}`. Save `GET /api/v1/config` first. |
 | `GET /api/v1/config` | The whole set-up as a .trackhop file; history=true with the runs. |
-| `POST /api/v1/config` | Bring a .trackhop file back in (the body); dryRun=true only says what it holds. An encrypted file needs its password in the `X-Backup-Password` header (never in the address), or, for a password with characters outside ASCII, the Base64 of its UTF-8 bytes in `X-Backup-Password-Base64`; replacesDevice=true keeps its scheduled syncs on, replaceSignIns=true replaces the sign-ins already here. |
+| `POST /api/v1/config` | Bring a .trackhop file back in (the body); dryRun=true only says what it holds. An encrypted file needs its password in the `X-Backup-Password` header (never in the address), or, for a password with characters outside ASCII, the Base64 of its UTF-8 bytes in `X-Backup-Password-Base64`; replacesDevice=true keeps its scheduled syncs on, replaceSignIns=true replaces the sign-ins already here. After an import, `chooseAgain` says what was on where the file comes from and is to be chosen again here (automatic backups, folders, playlists shared with other people). `matches` counts them all, `chosenMatches` those chosen by hand. |
 | `POST /api/v1/config/encrypted` | The whole set-up with its sign-ins (tokens, client secrets, pasted web cookies) as an encrypted .trackhop file, locked with the `password` of the JSON body (at least 10 characters; lost, nobody can open the file). |
 
 **Settings**

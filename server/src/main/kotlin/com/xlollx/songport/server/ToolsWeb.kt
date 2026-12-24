@@ -140,7 +140,7 @@ private fun Web.backupTool(r: Web.Req) {
     body.append("""<h2>${h(env.text("dest_copies_section"))}</h2><div class="card"><p class="muted">${h(env.text("dest_copies_desc", com.xlollx.songport.sync.DestinationCopies.BIG_CHANGES))}</p><p><a href="/tools/copies">${h(env.text("dest_copies_section"))} (${copies.size})</a></p></div>""")
     val schedules = BACKUP_SCHEDULES.joinToString("") { s -> """<option value="${s.name}"${if (s == settings.backupSchedule) " selected" else ""}>${scheduleLabel(s)}</option>""" }
     body.append(
-        """<h2>Automatically</h2><form method="post" action="/tools/backup" class="card"><input type="hidden" name="action" value="settings">
+        """<h2 id="automatic">Automatically</h2><form method="post" action="/tools/backup" class="card"><input type="hidden" name="action" value="settings">
 <p class="muted">On the schedule, every connected service is backed up. With a folder, the new files and the set-up of the day are copied there too.</p>
 <label>Back up every connected service</label><select name="schedule">$schedules</select>
 ${if (env.may(Permissions.FOLDERS)) """<label>Also copy the backups and the set-up to this folder (optional)</label><input type="text" name="folder" value="${h(settings.backupFolder)}" placeholder="/backups">""" else """<input type="hidden" name="folder" value=""><p class="muted">Copies to a folder of the server are not turned on for you: download the backups from File playlists instead.</p>"""}
