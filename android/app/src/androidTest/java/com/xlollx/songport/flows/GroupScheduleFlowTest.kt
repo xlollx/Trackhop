@@ -209,8 +209,10 @@ class GroupPageFlowTest : FlowTest() {
         // Made exact by a script, its own songs wait for a yes: the page says it, and the same answer asks for it.
         fun waits() = Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.down.unconfirmedExact
         assertFalse("told and agreed here", waits())
-        app.env.store.update { d -> d.copy(jobs = d.jobs.map { j -> if (j.id == Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.down.id) j.copy(unconfirmedExact = true) else j }) }
-        waitText(s(R.string.nway_way_exact) + " · " + s(R.string.nway_to_confirm))
+        // On the main thread: a change made on the test's own is now and then missed by the page under the Compose rule (FlowTest.launchAsInTheApp).
+        instr.runOnMainSync { app.env.store.update { d -> d.copy(jobs = d.jobs.map { j -> if (j.id == Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.down.id) j.copy(unconfirmedExact = true) else j }) } }
+        // Should it not show, said apart: lost by the store, or by the page.
+        runCatching { waitText(s(R.string.nway_way_exact) + " · " + s(R.string.nway_to_confirm)) }.onFailure { assertTrue("the store lost it", waits()); throw it }
         waitText(s(R.string.nway_to_confirm_note))
         ask()
         tap(compose.onNode(hasTestTag(nwayModeTag(NwayEdit.Mode.EXACT))), "It goes back like the others, again")
