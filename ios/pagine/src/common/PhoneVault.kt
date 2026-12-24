@@ -2,6 +2,7 @@ package com.xlollx.songport.phone
 
 import com.xlollx.songport.data.TokenVault
 import com.xlollx.songport.data.Tokens
+import com.xlollx.songport.ios.Monitor
 import com.xlollx.songport.ios.Secrets
 import com.xlollx.songport.net.json
 import com.xlollx.songport.server.JsonTokenVault
@@ -13,18 +14,18 @@ import java.io.File
  * in memory while the app runs: the engine asks for them at every call to a service.
  */
 internal class PhoneVault(private val secrets: Secrets, private val saved: (String) -> Unit) : TokenVault {
-    private val lock = Any()
+    private inline fun <T> alone(block: () -> T): T { Monitor.enter(); try { return block() } finally { Monitor.exit() } }
     private val all = HashMap<String, Tokens>()
     init {
         for (id in secrets.names()) if (!id.startsWith(PROBE)) secrets.read(id)?.let { t -> runCatching { json.decodeFromString(Tokens.serializer(), t) }.getOrNull() }?.let { all[id] = it }
     }
-    override fun get(providerId: String): Tokens? = synchronized(lock) { all[providerId] }
+    override fun get(providerId: String): Tokens? = alone { all[providerId] }
     override fun set(providerId: String, tokens: Tokens) {
-        synchronized(lock) { secrets.write(providerId, json.encodeToString(Tokens.serializer(), tokens)); all[providerId] = tokens }
+        alone { secrets.write(providerId, json.encodeToString(Tokens.serializer(), tokens)); all[providerId] = tokens }
         saved(providerId)
     }
-    override fun clear(providerId: String) = synchronized(lock) { secrets.delete(providerId); all.remove(providerId); Unit }
-    override fun ids(): Set<String> = synchronized(lock) { all.keys.toSet() }
+    override fun clear(providerId: String) = alone { secrets.delete(providerId); all.remove(providerId); Unit }
+    override fun ids(): Set<String> = alone { all.keys.toSet() }
     companion object { const val PROBE = "probe" }
 }
 

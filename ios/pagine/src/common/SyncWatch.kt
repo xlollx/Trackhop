@@ -15,7 +15,7 @@ class SyncLook(val work: SyncWork?, val ended: List<String>, val failed: Boolean
  * on for that long, and what ended while nobody looked. The time is measured, not looked up: the pace of the last minute,
  * whatever the service, the line and the songs already known make of it.
  */
-internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long = System::currentTimeMillis) {
+internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long = java.lang.System::currentTimeMillis) {
     private class Sample(val at: Long, val done: Int)
     private class Counting(val step: Progress.Step, var done: Int, var total: Int) { val samples = ArrayDeque<Sample>() }
     private val counting = HashMap<String, Counting>()
@@ -78,7 +78,7 @@ internal class SyncWatch(private val env: ServerEnv, private val now: () -> Long
         before.forEach { if (it in SyncState.running.value) SyncState.pause(it) }
     }
 
-    private fun number(n: Int) = "%,d".format(java.util.Locale.US, n)
+    private fun number(n: Int) = n.toString().reversed().chunked(3).joinToString(",").reversed()
     private fun songs(n: Int) = if (n == 1) "1 song" else "${number(n)} songs"
     private companion object { const val WINDOW_MS = 60_000L }
 }
