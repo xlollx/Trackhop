@@ -60,7 +60,9 @@ class PhoneDoorTest {
     private inner class Desk(val dir: File = tmp.newFolder(), val look: Look = Look(), limits: PagesLimits = PagesLimits(), neighbour: (HomeNet, InetAddress) -> Boolean = { _, a -> a.isLoopbackAddress }) {
         val env = ServerEnv(dir, Strings(emptyMap()), "http://127.0.0.1:0")
         val logged = mutableListOf<String>()
-        val web = Web(env, Runner(env), Auth(env), null, "9.9.9", Html.Edition.DESKTOP, onQuit = { quits++ })
+        // Nothing it started goes on after its test: the runs under way are one list for the whole program (SyncState).
+        val runner = Runner(env).also { r -> opened += { r.stop(); kotlinx.coroutines.runBlocking { r.ended() } } }
+        val web = Web(env, runner, Auth(env), null, "9.9.9", Html.Edition.DESKTOP, onQuit = { quits++ })
         var quits = 0
         private val server: HttpServer = web.start(0, loopbackOnly = true).also { s -> opened += { s.stop(0) } }
         val ownPort = server.address.port
@@ -743,7 +745,14 @@ class PhoneDoorTest {
         val made = d.own("POST", "/syncs", "src=playlisturl&dst=csv&srcLink=${e(file)}", d.owner())
         assertTrue(made.location, made.location.startsWith("/syncs/") && !made.location.contains("err="))
         assertEquals(1, d.env.store.data.jobs.size)
-        assertEquals("and a phone runs it", 303, d.phone("POST", "/syncs/${d.env.store.data.jobs[0].id}/run", c)!!.status)
+        val id = d.env.store.data.jobs[0].id
+        assertEquals("and a phone runs it", 303, d.phone("POST", "/syncs/$id/run", c)!!.status)
+        // To its end, while the server it reads is still there: cut off, it would go on trying for minutes.
+        val until = System.currentTimeMillis() + 20_000
+        while ((d.runner.isRunning(id) || d.env.store.job(id)!!.lastReportId == null) && System.currentTimeMillis() < until) Thread.sleep(20)
+        assertFalse("it ended", d.runner.isRunning(id))
+        val report = d.env.store.report(d.env.store.job(id)!!.lastReportId!!)!!
+        assertNull(report.error, report.error); assertEquals(1, report.sourceCount); assertTrue(asked.get() > 0)
     }
 
     @Test fun thePagesAPhoneSeesAreMadeForIt() {

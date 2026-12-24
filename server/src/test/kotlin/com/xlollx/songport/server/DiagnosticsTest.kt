@@ -192,13 +192,16 @@ class DiagnosticsTest {
             )
             val admin = form("/login", null, "user" to "lorenzo", "password" to "admin-secret").headers().firstValue("Set-Cookie").get().substringBefore(';')
             assertTrue(form("/users", admin, "action" to "add", "name" to "giulia", "password" to "giulia-password").body().contains("Added giulia"))
+            // Somebody of this server is named, a name typed that nobody here has is not kept at all.
+            form("/login", null, "user" to "giulia", "password" to "not-hers")
             form("/users", admin, "action" to "remove", "name" to "giulia")
             form("/login", null, "user" to "martina", "password" to "not-hers")
 
             val shared = ServerEnv(root, Strings(emptyMap()), "https://songport.example.org")
             val since = System.currentTimeMillis() - 3_600_000
             val named = Diagnostics.report(shared, "Trackhop server", "2.1.0", since, names = true)
-            for (line in listOf("several people on this server: lorenzo and", "lorenzo added giulia", "lorenzo removed giulia", "wrong password for \"martina\"")) assertTrue("$line not in:\n$named", named.contains(line))
+            for (line in listOf("several people on this server: lorenzo and", "lorenzo added giulia", "lorenzo removed giulia", "wrong password for \"giulia\"", "wrong password for a name nobody has here")) assertTrue("$line not in:\n$named", named.contains(line))
+            assertFalse(named, named.contains("martina"))
             val report = Diagnostics.report(shared, "Trackhop server", "2.1.0", since, names = false)
             for (name in listOf("lorenzo", "giulia", "martina")) assertFalse("$name still in:\n$report", report.contains(name))
             assertTrue(report, report.contains("several people on this server: [user] and"))
