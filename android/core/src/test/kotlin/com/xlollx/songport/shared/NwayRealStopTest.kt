@@ -47,7 +47,7 @@ class NwayRealStopTest {
         SigCache.clear()
         env = ContractEnv(); engine = SyncEngine(env)
         put(a, inA); put(b, inB); put(x, inX)
-        fun item(s: MemoryService, mode: NwayEdit.Mode) = NwayEdit.Item(s.id, "mix", "mix", mode = mode)
+        fun item(s: MemoryService, mode: NwayEdit.Mode) = NwayEdit.Item(s.id, "mix", "mix", mode = mode, asked = true)
         NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), listOf(item(b, NwayEdit.Mode.TWO_WAY), item(x, NwayEdit.Mode.EXACT))))
     }
 

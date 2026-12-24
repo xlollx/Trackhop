@@ -641,8 +641,8 @@ data class TwoWayPlan(
     val unseenSource: Set<String> = emptySet(),
     /** The target's tracks a listing has shown, this run's or an earlier one. */
     val seenTarget: Set<String> = emptySet(),
-    /** Not [complete] only for the few songs the source always counts and never lists ([com.xlollx.songport.sync.ListingGap.given]). */
-    val givesAll: Boolean = false,
+    /** How many songs more the source counts than it lists, where all it lists is known; -1 where it is not ([com.xlollx.songport.sync.ListingGap.gave]). */
+    val givesBut: Int = -1,
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */

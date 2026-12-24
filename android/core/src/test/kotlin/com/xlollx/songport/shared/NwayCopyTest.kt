@@ -58,7 +58,7 @@ class NwayCopyTest {
 
     private fun song(s: MemoryService, n: Int) = s.catalogue.first { it.title == "Song $n" }
     private fun songs(s: MemoryService) = s.lists["mix"]!!.map { it.title.removePrefix("Song ").toInt() }.sorted()
-    private fun item(s: MemoryService, mode: NwayEdit.Mode = NwayEdit.Mode.KEEP) = NwayEdit.Item(s.id, "mix", "mix", mode = mode)
+    private fun item(s: MemoryService, mode: NwayEdit.Mode = NwayEdit.Mode.KEEP) = NwayEdit.Item(s.id, "mix", "mix", mode = mode, asked = true)
     private fun group() = env.store.data.groups.single()
     private fun draft() = NwayEdit.draftOf(group(), Nway.members(env, group()))
     private fun member(s: MemoryService) = Nway.members(env, group()).single { it.playlist.provider == s.id }

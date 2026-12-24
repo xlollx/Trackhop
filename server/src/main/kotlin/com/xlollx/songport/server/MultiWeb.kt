@@ -159,7 +159,7 @@ internal fun Web.createMulti(spec: MultiSpec): SharedGroup {
         val p = Providers.byId(t.provider)!!
         val description = Signature.forNew(env)
         val made = runBlocking { p.createPlaylist(env, name, description) }.also { Signature.noteCreated(env, p, it.id, description) }
-        draft = draft.copy(targets = draft.targets.toMutableList().also { it[i] = t.copy(playlistId = made.id, name = made.name, count = 0, owned = true) })
+        draft = draft.copy(targets = draft.targets.toMutableList().also { it[i] = t.made(made) })
     }
     val timed: (SyncJob) -> SyncJob = { j -> Timing.apply(j, spec.every, spec.at, spec.days).copy(enabled = spec.enabled) }
     val group = NwayEdit.create(env, draft, timed, id = spec.id, removed = spec.removed)
@@ -186,7 +186,7 @@ internal fun Web.saveMulti(group: SharedGroup, draft: NwayEdit.Draft) {
 
 /**
  * A target added to [group]: [playlistId] null makes a new playlist named after the multi sync. [asked]
- * false: nobody was told what an exact copy takes away ([NwayEdit.Item.asked]); the page asks by itself.
+ * true: the user was told what an exact copy takes away, and agreed ([NwayEdit.Item.asked]).
  */
 internal fun Web.addTarget(group: SharedGroup, provider: String, playlistId: String?, way: NwayEdit.Mode, asked: Boolean? = null) {
     val p = Providers.byId(provider) ?: throw IllegalArgumentException("No service with the id $provider.")
@@ -195,7 +195,7 @@ internal fun Web.addTarget(group: SharedGroup, provider: String, playlistId: Str
     if (playlistId != null && draft.items.any { it.provider == provider && it.playlistId == playlistId }) throw IllegalArgumentException("This playlist is already in the multi sync.")
     val name = if (playlistId == null) group.name else runBlocking { targetLists(p).firstOrNull { it.id == playlistId }?.name }
         ?: throw IllegalArgumentException("${p.label(env)} has no playlist of yours with the id $playlistId.")
-    val item = NwayEdit.Item(provider, playlistId, name, mode = way, owned = true, asked = asked.takeIf { playlistId != null })
+    val item = NwayEdit.Item(provider, playlistId, name, mode = way, owned = true, asked = asked)
     // Before a new playlist is made for it.
     runBlocking { NwayEdit.checked(env, draft.copy(targets = draft.targets + item), draft) }
     if (runner.isGroupRunning(group.id)) throw IllegalStateException(BUSY)
@@ -203,7 +203,7 @@ internal fun Web.addTarget(group: SharedGroup, provider: String, playlistId: Str
         require(p.canCreatePlaylists) { "${p.label(env)} cannot create playlists: pick one of yours." }
         val description = Signature.forNew(env)
         val pl = runBlocking { p.createPlaylist(env, group.name, description) }.also { Signature.noteCreated(env, p, it.id, description) }
-        item.copy(playlistId = pl.id, name = pl.name, count = 0)
+        item.made(pl)
     }
     saveMulti(group, draft.copy(targets = draft.targets + made))
 }
@@ -535,7 +535,7 @@ private fun Web.newPlaylist(p: MusicProvider, name: String): NwayEdit.Item {
     require(p.canCreatePlaylists) { "${p.label(env)} cannot create playlists: pick one of yours." }
     val description = Signature.forNew(env)
     val made = runBlocking { p.createPlaylist(env, name, description) }.also { Signature.noteCreated(env, p, it.id, description) }
-    return NwayEdit.Item(p.id, made.id, made.name, 0, owned = true, asked = true)
+    return NwayEdit.Item(p.id, null, name).made(made)
 }
 
 /** What saving [form] changes in [group], and what that brings, with "Save" to do it ([action] with [fields]). */

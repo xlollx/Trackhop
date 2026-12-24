@@ -232,7 +232,7 @@ fun NwayEditorScreen(
             for ((i, t) in made.items.withIndex()) if (t.playlistId == null) {
                 val p = Providers.byId(t.provider) ?: throw IllegalStateException(t.provider)
                 val list = p.createPlaylist(env, draft.name, description).also { com.xlollx.songport.sync.Signature.noteCreated(env, p, it.id, description) }
-                val item = t.copy(playlistId = list.id, name = list.name, count = 0, owned = true, asked = true)
+                val item = t.made(list)
                 made = made.copy(items = made.items.toMutableList().also { it[i] = item })
                 onMain { items = items.toMutableList().also { l -> if (l.getOrNull(i) == t) l[i] = item } }
             }

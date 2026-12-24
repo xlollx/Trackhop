@@ -148,7 +148,7 @@ class NwayTest {
         add(c, 12)
         sync()
         val down = Nway.members(env, group)[2].down.id
-        Nway.setKeepMine(env, Nway.members(env, group)[2], false)
+        Nway.setKeepMine(env, Nway.members(env, group)[2], false, asked = true)
         Nway.members(env, group)[2].let { assertTrue(!it.keepMine && it.down.mirrorRemovals && it.down.id == down) }
         sync()
         // An exact copy: its own song goes.
@@ -161,14 +161,14 @@ class NwayTest {
         assertEquals(listOf(1, 2, 3, 4, 13), songs(c))
         assertEquals(listOf(1, 2, 3, 4), songs(a))
         // And back: only then does it go.
-        Nway.setKeepMine(env, Nway.members(env, group)[2], false)
+        Nway.setKeepMine(env, Nway.members(env, group)[2], false, asked = true)
         sync()
         everywhere(1, 2, 3, 4)
     }
 
     @Test fun anExactCopysChangesGoNowhere() {
         create()
-        Nway.setKeepMine(env, Nway.members(env, group)[2], false)
+        Nway.setKeepMine(env, Nway.members(env, group)[2], false, asked = true)
         sync()
         remove(c, 3)
         add(c, 12)
@@ -198,7 +198,7 @@ class NwayTest {
     @Test fun aSongBackUnderAnotherIdOnOneMemberIsNeitherAskedAboutNorRemovedElsewhere() {
         create()
         // c an exact copy: Mirror's removals are on there.
-        Nway.setKeepMine(env, Nway.members(env, group)[2], false)
+        Nway.setKeepMine(env, Nway.members(env, group)[2], false, asked = true)
         sync()
         val bBefore = b.lists["mix"]!!.map { it.id }
         val cBefore = c.lists["mix"]!!.map { it.id }
@@ -216,7 +216,7 @@ class NwayTest {
     /** The same, where an exact copy's service no longer finds the song at all: Mirror keeps the one it holds. */
     @Test fun aSongBackUnderAnotherIdThatAMemberCannotFindStaysThere() {
         create()
-        Nway.setKeepMine(env, Nway.members(env, group)[2], false)
+        Nway.setKeepMine(env, Nway.members(env, group)[2], false, asked = true)
         sync()
         val cBefore = c.lists["mix"]!!.map { it.id }
         // Pulled from c's catalogue: its search finds nothing for the song now.
@@ -487,7 +487,7 @@ class NwayTest {
     @Test fun aTargetTakenOutOrChangedLeavesTheCardWhereItIs() {
         create(bMain = true)
         val card = styled()
-        Nway.setKeepMine(env, member(c), false)
+        Nway.setKeepMine(env, member(c), false, asked = true)
         Nway.setMain(env, group, member(b), main = false)
         Nway.remove(env, group, member(c))
         assertEquals(group.jobId, theGroup().jobId)
