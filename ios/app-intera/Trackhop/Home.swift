@@ -10,8 +10,11 @@ final class Home: NSObject, ObservableObject {
     @Published private(set) var state = State.starting
     /// A file the pages gave (a backup, a playlist): iOS asks where it goes.
     @Published var shared: SharedFile?
-    /// The colour under the pages: the strip at the bottom of the screen has it too, whatever style they wear.
+    /// The colours of the page, at its foot and at its head: the strips of the screen it does not reach wear them too.
     @Published private(set) var ground = UIColor.systemBackground
+    @Published private(set) var sky = UIColor.systemBackground
+    /// The theme chosen in the pages' settings; nil: the phone's own.
+    @Published private(set) var theme: ColorScheme?
     let web: WKWebView
     let long = LongSync()
     let lock = Lock()
@@ -127,6 +130,27 @@ final class Home: NSObject, ObservableObject {
         }
     }
 
+    private func dress() {
+        let chosen = server?.theme
+        let now: ColorScheme? = chosen == "dark" ? .dark : chosen == "light" ? .light : nil
+        if now != theme { theme = now }
+        web.callAsyncJavaScript("""
+            const c = e => { for (; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (b && b !== 'transparent' && !/[,/] *0\\)$/.test(b)) return b } return '' };
+            return [c(document.body), c(document.querySelector('.top') || document.body)]
+            """, arguments: [:], in: nil, in: .page) { [weak self] answer in
+            guard let self, let said = (try? answer.get()) as? [String], said.count == 2 else { return }
+            if let c = Home.colour(said[0]) { self.ground = c; self.web.backgroundColor = c; self.web.scrollView.backgroundColor = c }
+            if let c = Home.colour(said[1]) { self.sky = c }
+        }
+    }
+    /// "rgb(250, 247, 240)", "rgba(…, 0.9)" or "color(srgb 0.98 0.97 0.94)", as WebKit writes a colour.
+    static func colour(_ text: String) -> UIColor? {
+        let n = text.components(separatedBy: CharacterSet(charactersIn: "0123456789.").inverted).compactMap(Double.init)
+        guard n.count >= 3 else { return nil }
+        let most = text.hasPrefix("rgb") ? 255.0 : 1.0
+        return UIColor(red: n[0] / most, green: n[1] / most, blue: n[2] / most, alpha: 1)
+    }
+
     /// "Try again": the engine is there once started, only its door may have to open again.
     func again() {
         guard server != nil else { return start() }
@@ -230,7 +254,7 @@ extension Home: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     func webView(_ w: WKWebView, navigationResponse: WKNavigationResponse, didBecome d: WKDownload) { d.delegate = self }
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
         retried = false
-        if let c = w.underPageBackgroundColor, c.cgColor.alpha > 0.9 { ground = c; w.backgroundColor = c; w.scrollView.backgroundColor = c }
+        dress()
         // The first page made this window the owner's: from there, back to where the person was.
         if let was = before, let server {
             before = nil

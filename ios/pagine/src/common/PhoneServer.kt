@@ -72,6 +72,8 @@ class PhoneServer(folder: String, language: String, store: Boolean = false, port
     var longSync: String
         get() = PhoneSettings.longSync(app.env)
         set(value) { PhoneSettings.keepLongSync(app.env, value) }
+    /** The pages' theme: "light", "dark", or anything else for the phone's own. The status bar and iOS's windows follow it. */
+    val theme: String get() = PhoneSettings.theme(app.env)
     /** "Lock the app", as on Android. */
     val locked: Boolean get() = app.env.store.data.settings.appLock
 

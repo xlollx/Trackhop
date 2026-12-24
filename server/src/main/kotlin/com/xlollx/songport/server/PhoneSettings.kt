@@ -9,6 +9,9 @@ object PhoneSettings {
     /** What Trackhop runs on, in the pages' words. */
     internal fun device(): String = if (Auth.appRedirect != null) "this iPhone" else "this computer"
 
+    /** The theme of the pages, which the app's own windows follow. */
+    fun theme(env: ServerEnv): String = Theme.of(env)
+
     /** While a long sync is at work: "ask", "keep" the screen on, or stop when the person "leave"s the app. */
     fun longSync(env: ServerEnv): String = env.keyValues(FILE)[LONG]?.takeIf { v -> CHOICES.any { it.first == v } } ?: "ask"
     fun keepLongSync(env: ServerEnv, choice: String) { if (CHOICES.any { it.first == choice }) env.keyValues(FILE)[LONG] = choice }
