@@ -23,7 +23,7 @@ import java.io.File
 
 /**
  * A web plugin somebody added by its address says who they are: its id, its name and its address are in no report,
- * whatever line of the log carries them. "Export log", the person's own, keeps them.
+ * whatever line of the log carries them. What goes to the person's own server keeps them.
  */
 class AddedPluginsTest {
     private val env = ContractEnv()
@@ -121,7 +121,7 @@ class AddedPluginsTest {
         // The lines themselves are there: a report without them would prove nothing.
         assertEquals(all.size, reports(all).getValue("community").substringAfter("\nLog:\n").lines().size)
         assertTrue(reports(all).getValue("community").contains("plugin [a plugin] playlist ok 120 ms"))
-        // The person's own log says which plugin it was.
+        // The person's own server is told which plugin it was.
         val own = PrivateData.of(env, own = true).clean(all.joinToString("\n"))
         assertTrue(own, "plugin $mario playlist ok 120 ms" in own && "Mario's lists gave 3 of the 5 tracks" in own)
     }
@@ -185,7 +185,7 @@ class AddedPluginsTest {
         assertUnnamed(said().map { "[engine] Jazz: $it" })
     }
 
-    /** A plugin on the person's own server: its address is one of theirs, in the log they export too. */
+    /** A plugin on the person's own server: its address is one of theirs, in the log it is sent too. */
     @Test fun theirOwnServerIsHiddenEverywhere() {
         add("org.example.shelf", "Shelf", "https://dischi.casa-rossi.net/v1", listed = true, self = true)
         val lines = listOf("[engine] Jazz: Shelf: Failed to connect to dischi.casa-rossi.net/93.41.12.7:443", "[engine] Jazz: Shelf: dischi.casa-rossi.net")

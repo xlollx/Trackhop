@@ -80,7 +80,7 @@ internal object ServerPlugins {
     fun installSources(env: ServerEnv, edition: Html.Edition) {
         val sources by lazy {
             com.xlollx.songport.plugins.PluginSources(
-                store(env), clients(env), policy(edition), mayInstall = { env.may(Permissions.ADMIN) },
+                store(env), clients(env), policy(edition), mayInstall = { env.may(Permissions.ADMIN) }, list = { catalog(env, edition).cached() },
                 onRestored = { kotlin.concurrent.thread(isDaemon = true, name = "plugin-list") { runCatching { refresh(env, edition) }.onFailure { env.log("Plugins", "the plugin list could not be read: ${it.message}") } } },
             )
         }

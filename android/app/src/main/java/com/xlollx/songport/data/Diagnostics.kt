@@ -102,7 +102,7 @@ object Diagnostics {
         val dir = File(ctx.cacheDir, "logs").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
         val name = "trackhop-log-" + SimpleDateFormat("yyyyMMdd-HHmm", Locale.ROOT).format(Date()) + ".txt"
-        return File(dir, name).apply { writeText(report(ctx, logLines = Int.MAX_VALUE, sinceMs = sinceMs ?: 0L, own = true)) }
+        return File(dir, name).apply { writeText(report(ctx, logLines = Int.MAX_VALUE, sinceMs = sinceMs ?: 0L)) }
     }
 
     fun clear(ctx: Context) { runCatching { file(ctx).delete() } }
@@ -118,7 +118,7 @@ object Diagnostics {
 
     /**
      * Rapporto leggibile: versione, dispositivo, servizi collegati, ultime sync, ultime righe di log. [own]: for the person
-     * alone (Export log, their own server), with the names of the web plugins they added by address; any other report hides them.
+     * alone (their own server), with the names of the web plugins they added by address; any other report hides them.
      */
     fun report(ctx: Context, logLines: Int = REPORT_LINES, sinceMs: Long? = null, own: Boolean = false): String {
         val data = Store.get(ctx).data

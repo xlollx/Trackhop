@@ -108,11 +108,20 @@ class PluginInstaller(
         }
     }
 
+    /**
+     * The plugin [id] a backup brought in, which waits for the user to read what it may do; null when none did. An id the list has
+     * is the list's plugin: a copy the file says was added by its address never stands in for it.
+     */
+    fun fromBackup(id: String, snapshot: PluginCatalog.Snapshot, store: PluginStore): Found? {
+        val c = store.restored(id)?.takeIf { policy.allows(store.get(id)!!) } ?: return null
+        val listed = snapshot.byId(id)
+        return if (listed != null && !c.listed) fromCatalog(listed) else Found.Web(c)
+    }
+
     /** What the user pasted: an id, a trackhop.org/plugins link, or a plugin's address; [store]: what is installed already. */
     suspend fun find(input: String, snapshot: PluginCatalog.Snapshot, catalog: PluginCatalog, store: PluginStore? = null): Found {
         if (PluginCatalog.namedBy(input) == Community.ID) return community(snapshot)?.let { Found.Web(it) } ?: Found.Refused(Reason.NOT_LISTED)
-        // One a backup brought in, by its id: it is here, and waits for the user to read what it may do.
-        store?.restored(input.trim())?.takeIf { policy.allows(store.get(it.manifest.id)!!) }?.let { return Found.Web(it) }
+        store?.let { fromBackup(input.trim(), snapshot, it) }?.let { return it }
         catalog.find(snapshot, input)?.let { return fromCatalog(it) }
         val base = PluginCatalog.webBaseOf(input) ?: return Found.Refused(if (PluginManifests.validId(input.trim())) Reason.NOT_LISTED else Reason.NOT_AN_ADDRESS)
         val m = when (val r = fetchManifest(base)) {

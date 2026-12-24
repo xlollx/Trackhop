@@ -19,6 +19,8 @@ class PluginSources(
     private val policy: PluginPolicy,
     /** Whether whoever restores a backup here may add plugins (a shared server's admin only). */
     private val mayInstall: () -> Boolean = { true },
+    /** The signed list as it is here, for a backup's plugins: an id of the list is never another's. Null: not known. */
+    private val list: () -> PluginCatalog.Snapshot? = { null },
     /** After a backup brought plugins in: the list is asked, which confirms those that are its own. */
     private val onRestored: () -> Unit = {},
 ) {
@@ -70,7 +72,7 @@ class PluginSources(
     /** The plugins of a backup brought in ([PluginStore.restore]); how many. */
     fun restore(list: List<SavedPlugin>): Int {
         if (list.isEmpty() || !mayInstall()) return 0
-        return store.restore(list, policy).size.also { if (it > 0) onRestored() }
+        return store.restore(list, policy, runCatching(this.list).getOrNull()).size.also { if (it > 0) onRestored() }
     }
 
     /** The keys of [saved] for plugins that hold another one here, as provider ids. */
