@@ -1,5 +1,6 @@
 package com.xlollx.songport.sync
 
+import com.xlollx.songport.Features
 import com.xlollx.songport.contract.ContractEnv
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.model.Playlist
@@ -10,6 +11,9 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.model.UnplayableEntry
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.shared.Nway
+import com.xlollx.songport.shared.NwayEdit
+import com.xlollx.songport.shared.SigCache
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -62,7 +66,7 @@ class WholeListTest {
         dst.lists["t"] = (100 downTo 1).map { song(it, "d") }.toMutableList()
     }
 
-    @After fun tearDown() { Providers.testDoubles = emptyList(); shrinkRereadMs = reread }
+    @After fun tearDown() { Providers.testDoubles = emptyList(); shrinkRereadMs = reread; Features.build = false }
 
     private fun run(mirror: Boolean = false): SyncReport = runBlocking {
         val job = env.store.job("j") ?: SyncJob(id = "j", name = "j", keepOrder = true, mirrorRemovals = mirror, source = PlaylistRef("wsrc", "p", "p"), target = PlaylistRef("wdst", "t", "t")).also { env.store.upsertJob(it) }
@@ -120,6 +124,51 @@ class WholeListTest {
         assertTrue(target().containsAll(listOf("d200", "d201")))
         assertEquals(107, target().size)
         assertTrue(r.notes.toString(), waits in r.notes)
+    }
+
+    /**
+     * The same in a pair and in a multi sync that keep the order, on playlists whose gap has been there
+     * long enough to be trusted for the removals ([ListingGap]): for the order it never is, on either side.
+     */
+    @Test fun aGapTrustedForTheRemovalsIsNotTrustedForTheOrder() {
+        for (multi in listOf(false, true)) {
+            setUp()
+            Features.build = true
+            SigCache.clear()
+            var now = 1_800_000_000_000L
+            val engine = SyncEngine(env, clock = { now })
+            val a = Shop("pa"); val b = Shop("pb")
+            Providers.testDoubles = listOf(a, b)
+            // Both always count two songs that they never list; both take an order as the whole list.
+            for (s in listOf(a, b)) {
+                s.renumbers = true // signed in, so that its count is asked for
+                s.catalogue += (1..60).map { song(it, s.id) }
+                s.lists["t"] = s.catalogue.take(40).toMutableList()
+                s.shows = { _, all -> all.but(s.id + 7, s.id + 23) }
+            }
+            if (multi) {
+                fun item(s: Shop) = NwayEdit.Item(s.id, "t", "t", mode = NwayEdit.Mode.TWO_WAY, asked = true)
+                NwayEdit.create(env, NwayEdit.Draft("Mix", item(a), listOf(item(b))))
+                env.store.update { d -> d.copy(jobs = d.jobs.map { it.copy(keepOrder = true) }) }
+            } else {
+                env.store.upsertJob(SyncJob("ab", "pair", PlaylistRef("pa", "t", "t"), PlaylistRef("pb", "t", "t"), linkedJobId = "ba", twoWayRemovals = true, keepOrder = true))
+                env.store.upsertJob(SyncJob("ba", "pair back", PlaylistRef("pb", "t", "t"), PlaylistRef("pa", "t", "t"), linkedJobId = "ab", twoWayRemovals = true, keepOrder = true, twin = true))
+            }
+            fun day(): List<SyncReport> = runBlocking {
+                (if (multi) Nway.run(env, engine, env.store.data.groups.single()) else listOf("ab", "ba").map { engine.run(env.store.job(it)!!) })
+                    .onEach { assertEquals(null, it.error) }.also { now += 24 * 3_600_000L }
+            }
+            repeat(3) { day() }
+            // The person sorts the playlist another way.
+            a.lists["t"] = a.lists["t"]!!.reversed().toMutableList()
+            val said = (1..4).flatMap { day() }.flatMap { it.notes }
+            for (s in listOf(a, b)) {
+                val all = (1..40).map { s.id + it }.toSet()
+                assertEquals("$multi ${s.id}", all, s.lists["t"]!!.map { it.id }.toSet())
+                assertEquals("$multi ${s.id}", 0, s.orders)
+            }
+            assertTrue("$multi $said", said.any { it.startsWith("note_order_failed(error_list_not_whole(") })
+        }
     }
 
     /** A count behind its own listing (as it was before this run), and one after removals: two readings alike will do. */

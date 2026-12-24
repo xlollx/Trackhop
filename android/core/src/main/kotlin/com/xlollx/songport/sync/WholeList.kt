@@ -23,16 +23,18 @@ object WholeList {
      * knows to be counted and to lead to no song.
      */
     suspend fun read(env: Env, provider: MusicProvider, playlistId: String, known: Set<String> = emptySet(), lost: Int = 0): List<Track> =
-        sure(env, provider, playlistId, lost, twice = false) { tracks, _ -> known.size - tracks.mapNotNullTo(HashSet()) { t -> t.id.takeIf { it in known } }.size }
+        sure(env, provider, playlistId, lost, adding = false) { tracks, _ -> known.size - tracks.mapNotNullTo(HashSet()) { t -> t.id.takeIf { it in known } }.size }
 
     /**
-     * [playlistId] after an add that failed, to see what went in all the same: always read twice alike, as
-     * a count may come as late as the listing. Without a count, it must show the songs it [held] already.
+     * [playlistId] to add to only what it lacks, after an add that failed or was cut short: always read
+     * twice alike, as a count may come as late as the listing. Without a count, it must show the songs it
+     * [held] already. A few songs short ([answeredShort]) every time, it is taken as it is: a service may
+     * count or take songs that it never lists, and here nothing leaves the playlist.
      */
-    suspend fun settled(env: Env, provider: MusicProvider, playlistId: String, held: List<Track>): List<Track> =
-        sure(env, provider, playlistId, 0, twice = true) { tracks, counted -> if (counted) 0 else pair(tracks, held).songs.size }
+    suspend fun toAddTo(env: Env, provider: MusicProvider, playlistId: String, held: List<Track> = emptyList()): List<Track> =
+        sure(env, provider, playlistId, 0, adding = true) { tracks, counted -> if (counted) 0 else pair(tracks, held).songs.size }
 
-    private suspend fun sure(env: Env, provider: MusicProvider, playlistId: String, lost: Int, twice: Boolean, missing: (List<Track>, Boolean) -> Int): List<Track> = withContext(MusicProvider.FreshRead) {
+    private suspend fun sure(env: Env, provider: MusicProvider, playlistId: String, lost: Int, adding: Boolean, missing: (List<Track>, Boolean) -> Int): List<Track> = withContext(MusicProvider.FreshRead) {
         var before: List<String>? = null
         var why = ""
         repeat(READINGS) { n ->
@@ -44,12 +46,14 @@ object WholeList {
             before = ids
             val counted = declared >= 0 && ids.size in declared - lost..declared
             val lacks = missing(tracks, counted)
+            val short = maxOf(lacks, declared - lost - ids.size)
             why = when {
+                adding && steady && n == READINGS - 1 && short > 0 && !answeredShort(ids.size + short, ids.size) -> return@withContext tracks
                 lacks > 0 -> "$lacks known to be there not among the ${ids.size} listed"
                 ids.size < declared - lost -> "${ids.size} listed of the $declared it counts"
                 // More than it counts and some twice: a page given two times, or a count that lags. Not told apart.
-                !counted && declared >= 0 && ids.toSet().size < ids.size -> "${ids.size} listed, some twice, and $declared counted"
-                steady || counted && !twice -> return@withContext tracks
+                !adding && !counted && declared >= 0 && ids.toSet().size < ids.size -> "${ids.size} listed, some twice, and $declared counted"
+                steady || counted && !adding -> return@withContext tracks
                 else -> "no two listings alike"
             }
         }

@@ -30,6 +30,8 @@ class AddAfterFailureTest {
         /** How many of its next listings are the one before the last write. */
         var late = 0
         var unreadable = false
+        /** Songs it counts and never lists. */
+        var hidden = emptySet<String>()
         private var old = emptyList<Track>()
         override suspend fun playlists(ctx: Env): List<Playlist> = super.playlists(ctx).map { if (counts) it else it.copy(trackCount = -1) }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
@@ -43,7 +45,7 @@ class AddAfterFailureTest {
         }
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
             if (unreadable) throw ProviderException("mem: HTTP 404", code = 404)
-            return if (late > 0) { late--; old } else super.tracks(ctx, playlistId)
+            return (if (late > 0) { late--; old } else super.tracks(ctx, playlistId)).filter { it.id !in hidden }
         }
     }
 
@@ -104,6 +106,20 @@ class AddAfterFailureTest {
         }
         runBlocking { LibraryTools.createWith(env, again, "New", "", songs(1..8)) }
         assertEquals(but(8, 4).map { "x$it" }, again.lists.getValue("New").map { it.id })
+    }
+
+    /** A video no longer public is counted and never listed: the playlist is filled to its end all the same, and "Continue" is never stuck. */
+    @Test fun aSongCountedAndNeverListedStopsNothing() {
+        for (counts in listOf(true, false)) {
+            shop.counts = counts; shop.lists.clear()
+            shop.hidden = setOf("s3"); shop.deleted = setOf("s85")
+            make(120)
+            assertEquals("$counts", but(120, 85), ids().distinct())
+            assertTrue(LibraryTools.halfMade(env).isEmpty())
+            shop.lists["Q"] = songs(1..60).toMutableList()
+            runBlocking { LibraryTools.continueHalfMade(env, Unfinished.HalfMade("mem", "Q", "Q", songs(1..80), 1)) }
+            assertEquals("$counts", but(80), shop.lists.getValue("Q").map { it.id }.distinct())
+        }
     }
 
     /** Nobody knows what went in: nothing more is added, every song left is named, and "Continue" stays. */

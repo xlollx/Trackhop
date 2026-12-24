@@ -498,7 +498,7 @@ object LibraryTools {
     suspend fun continueHalfMade(ctx: Env, entry: Unfinished.HalfMade, onProgress: (Progress) -> Unit = {}): Created {
         val provider = Providers.byId(entry.provider) ?: throw ProviderException(ctx.text("error_not_connected", entry.provider))
         // What a short listing lacks would go in a second time.
-        val listed = WholeList.read(ctx, provider, entry.playlistId)
+        val listed = WholeList.toAddTo(ctx, provider, entry.playlistId)
         val there = HashMap<String, Int>()
         for (t in listed) there.merge(t.id, 1, Int::plus)
         // As many copies as were meant: a song meant twice and there once is added once more.
@@ -553,7 +553,7 @@ object LibraryTools {
             } catch (e: Exception) {
                 // A song liked twice is liked once: only a playlist can hold it two times.
                 val left = if (MusicProvider.isLibrary(playlistId)) chunk else try {
-                    WholeList.pair(WholeList.pair(WholeList.settled(ctx, provider, playlistId, held), held).entries, chunk).songs
+                    WholeList.pair(WholeList.pair(WholeList.toAddTo(ctx, provider, playlistId, held), held).entries, chunk).songs
                 } catch (e2: kotlinx.coroutines.CancellationException) {
                     throw e2
                 } catch (e2: Exception) {
