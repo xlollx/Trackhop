@@ -60,9 +60,10 @@ object SongSwaps {
         val lengths = was.durationMs > 0 && now.durationMs > 0
         val close = !lengths || Matcher.closeLength(was.durationMs, now.durationMs)
         val alike = lengths && abs(was.durationMs - now.durationMs) <= 1_500
-        if (!sameSong(was, now)) return alike && !Matcher.otherArtist(was.artists, now.artists)
         val other = versions(was).let { a -> versions(now).let { b -> (a - b) + (b - a) } }
-        return if (other.isEmpty()) close else alike && LABELS.containsAll(other)
+        if (!LABELS.containsAll(other)) return false
+        if (!sameSong(was, now)) return alike && !Matcher.otherArtist(was.artists, now.artists)
+        return if (other.isEmpty()) close else alike
     }
 
     private fun versions(t: Track) = Matcher.versionMarkers(t.title) - setOf("remaster", "mono", "stereo")
@@ -242,9 +243,13 @@ object SongSwaps {
      * noted, but for those the person said are fine; [still] says of one noted before whether it holds.
      */
     internal fun note(env: Env, provider: String, playlistId: String, name: String, found: List<PlaylistNotices.Pair>, now: Long, still: (PlaylistNotices.Pair) -> Boolean) {
-        known(env, PlaylistNotices.Kind.SWAPPED, provider, playlistId)?.pairs?.filterNot(still)
-            ?.forEach { PlaylistNotices.drop(env, PlaylistNotices.Kind.SWAPPED, provider, playlistId, it.was.id) }
-        val news = found.filterNot { accepted(env, provider, playlistId, it) }
+        val before = known(env, PlaylistNotices.Kind.SWAPPED, provider, playlistId)?.pairs.orEmpty()
+        before.filterNot(still).forEach { PlaylistNotices.drop(env, PlaylistNotices.Kind.SWAPPED, provider, playlistId, it.was.id) }
+        val news = found.mapNotNull { f ->
+            // Swapped once more before an answer: the person's own is still the first one, and nothing is left to say when that is back.
+            val first = before.firstOrNull { it.why != SERVICE && it.now.id == f.was.id }?.takeIf { f.why != SERVICE } ?: return@mapNotNull f
+            if (first.was.id == f.now.id && f.was.id != f.now.id || sameRecording(first.was, f.now)) null else f.copy(was = first.was, why = if (first.why == UNSURE) UNSURE else f.why)
+        }.filterNot { accepted(env, provider, playlistId, it) }
         if (news.isEmpty()) return
         PlaylistNotices.put(env, PlaylistNotices.Kind.SWAPPED, provider, playlistId, name, pairs = news, now = now)
         env.log("history", "songs the service changed: ${news.count { it.why != UNSURE }} found, ${news.count { it.why == UNSURE }} nobody can say who changed (${news.map { it.why }.distinct().joinToString()})")

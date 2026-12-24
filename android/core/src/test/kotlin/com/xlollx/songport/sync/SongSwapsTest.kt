@@ -182,6 +182,12 @@ class SongSwapsTest {
         assertEquals("the person's own is back: nothing to say, of this change either", emptyList<Any>(), swapped())
     }
 
+    @Test fun swappedTwiceBeforeAnAnswerTheFirstOneIsStillMine() {
+        read(base, now); read(with(1, live.copy(itemId = "e2")), now + day)
+        read(with(1, t(2).copy(id = "y2", title = "Song number 2 (Karaoke)", isrc = null, itemId = "e2")), now + 2 * day)
+        assertEquals(listOf("s2" to "y2"), swapped().map { it.was.id to it.now.id })
+    }
+
     @Test fun fineLikeThisIsQuietUnlessItChangesAgain() {
         read(base, now); read(with(1, live.copy(itemId = "e2")), now + day)
         SongSwaps.accept(env, "svc", "p", swapped().single())
