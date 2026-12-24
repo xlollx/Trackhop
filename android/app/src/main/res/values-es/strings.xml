@@ -5143,4 +5143,15 @@
     <string name="web_origin_text">No se cambió nada. La petición viene de %1$s, pero Trackhop responde en %2$s. Los cambios desde otra dirección se rechazan para que ningún otro sitio pueda pulsar botones aquí.</string>
     <string name="web_origin_proxy">Si abres Trackhop en %1$s, el proxy inverso que tiene delante pasa otra dirección. Pon una de estas líneas y reinicia:</string>
     <string name="web_origin_other">Si esa no es la dirección en la que abres Trackhop, otro sitio te envió aquí: cierra esta página y no cambies nada.</string>
+    <string name="again_title">Queda por hacer aquí</string>
+    <string name="again_backups">Donde se guardó el archivo había copias automáticas (%1$s). Un archivo nunca las activa: elige cuándo se hacen aquí.</string>
+    <string name="again_backups_choose">Elegir cuándo</string>
+    <string name="again_backup_folder">Allí las copias también iban a una carpeta. Esa carpeta no sirve en este teléfono: elige una aquí.</string>
+    <string name="again_folders">Otras carpetas que debes elegir de nuevo, cada una en su página: %1$s.</string>
+    <string name="again_shared">Playlists compartidas con otras personas que se quedaron en el otro dispositivo: %1$d. Vuelve a unirte aquí con una invitación.</string>
+    <string name="backup_shared_stay">Playlists compartidas con otras personas que no están en el archivo: %1$d. Sus claves se quedan en este teléfono. En otro dispositivo, vuelve a unirte con una invitación.</string>
+    <string name="backup_confirm_settings">Los ajustes pasan a ser los del archivo. Las listas se unen a las tuyas: lista de bloqueo, artistas y salas que sigues, servicios, colores.</string>
+    <string name="backup_file_not_whole">Este archivo no está completo: se cortó o se modificó después de guardarlo. Cópialo de nuevo desde donde se guardó.</string>
+    <string name="backup_file_newer">Este archivo viene de un Trackhop más reciente. Actualiza primero este y luego restáuralo.</string>
+    <string name="backup_file_too_large">Este archivo es demasiado grande para la memoria de este teléfono. Lo que más pesa son las listas de Archivo: donde se guardó, borra las copias que no necesites y guárdalo de nuevo.</string>
 </resources>

@@ -5146,4 +5146,15 @@
     <string name="web_origin_text">Nothing was changed. The request comes from %1$s, while Trackhop answers at %2$s. Changes from another address are refused, so that no other site can press buttons here.</string>
     <string name="web_origin_proxy">If you open Trackhop at %1$s, the reverse proxy in front of it passes on another address. Set one of these, then restart it:</string>
     <string name="web_origin_other">If that is not the address you open Trackhop at, another site sent you here: close this page and change nothing.</string>
+    <string name="again_title">Still to do here</string>
+    <string name="again_backups">Automatic backups were on where the file comes from (%1$s). A file never turns them on: choose when they run here.</string>
+    <string name="again_backups_choose">Choose when</string>
+    <string name="again_backup_folder">There the backups were also copied to a folder. That folder means nothing on this phone: choose one here.</string>
+    <string name="again_folders">Other folders to choose again, each on its own page: %1$s.</string>
+    <string name="again_shared">Playlists shared with other people that stayed on the other device: %1$d. Join them again here with an invite.</string>
+    <string name="backup_shared_stay">Playlists shared with other people that are not in the file: %1$d. Their keys stay on this phone. On another device, join them again with an invite.</string>
+    <string name="backup_confirm_settings">The settings become the file\'s. Lists are joined with yours: blocklist, artists and venues you follow, services, labels.</string>
+    <string name="backup_file_not_whole">This file is not whole: it was cut short, or changed after it was saved. Take it again from where it was saved.</string>
+    <string name="backup_file_newer">This file comes from a newer Trackhop. Update this one first, then restore it.</string>
+    <string name="backup_file_too_large">This file is too large for the memory of this phone. The File playlists weigh the most: where it was saved, delete the copies you do not need and save it again.</string>
 </resources>

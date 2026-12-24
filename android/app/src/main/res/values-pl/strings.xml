@@ -5456,4 +5456,15 @@
     <string name="web_origin_text">Nic nie zostało zmienione. Żądanie pochodzi z %1$s, a Trackhop odpowiada pod %2$s. Zmiany z innego adresu są odrzucane, żeby żadna inna strona nie mogła naciskać tu przycisków.</string>
     <string name="web_origin_proxy">Jeśli otwierasz Trackhop pod %1$s, odwrotne proxy przed nim przekazuje inny adres. Ustaw jedną z tych linii i uruchom ponownie:</string>
     <string name="web_origin_other">Jeśli to nie jest adres, pod którym otwierasz Trackhop, przysłała cię tu inna strona: zamknij tę stronę i niczego nie zmieniaj.</string>
+    <string name="again_title">Co zostało tu do zrobienia</string>
+    <string name="again_backups">Tam, skąd pochodzi plik, działały automatyczne kopie zapasowe (%1$s). Plik nigdy ich nie włącza: wybierz, kiedy mają się tu wykonywać.</string>
+    <string name="again_backups_choose">Wybierz kiedy</string>
+    <string name="again_backup_folder">Tam kopie trafiały też do folderu. Na tym telefonie ten folder nie działa: wybierz tu inny.</string>
+    <string name="again_folders">Inne foldery do ponownego wybrania, każdy na swojej stronie: %1$s.</string>
+    <string name="again_shared">Playlisty wspólne z innymi osobami, które zostały na drugim urządzeniu: %1$d. Dołącz do nich tutaj ponownie przez zaproszenie.</string>
+    <string name="backup_shared_stay">Playlisty wspólne z innymi osobami, których nie ma w pliku: %1$d. Ich klucze zostają na tym telefonie. Na innym urządzeniu dołącz do nich ponownie przez zaproszenie.</string>
+    <string name="backup_confirm_settings">Ustawienia będą takie jak w pliku. Listy zostaną połączone z twoimi: lista blokad, obserwowani wykonawcy i miejsca, usługi, etykiety.</string>
+    <string name="backup_file_not_whole">Ten plik nie jest cały: został ucięty albo zmieniony po zapisaniu. Pobierz go jeszcze raz stamtąd, gdzie został zapisany.</string>
+    <string name="backup_file_newer">Ten plik pochodzi z nowszego Trackhop. Najpierw zaktualizuj ten, a potem przywróć plik.</string>
+    <string name="backup_file_too_large">Ten plik jest za duży dla pamięci tego telefonu. Najwięcej miejsca zajmują playlisty Plik: tam, gdzie go zapisano, usuń niepotrzebne kopie i zapisz go ponownie.</string>
 </resources>

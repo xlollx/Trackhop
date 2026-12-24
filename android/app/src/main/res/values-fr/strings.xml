@@ -5143,4 +5143,15 @@
     <string name="web_origin_text">Rien n’a été modifié. La demande vient de %1$s, alors que Trackhop répond à %2$s. Les modifications venant d’une autre adresse sont refusées, pour qu’aucun autre site ne puisse appuyer sur des boutons ici.</string>
     <string name="web_origin_proxy">Si tu ouvres Trackhop à %1$s, le proxy inverse placé devant transmet une autre adresse. Mets l’une de ces lignes, puis redémarre :</string>
     <string name="web_origin_other">Si ce n’est pas l’adresse à laquelle tu ouvres Trackhop, un autre site t’a envoyé ici : ferme cette page et ne change rien.</string>
+    <string name="again_title">Il reste à faire ici</string>
+    <string name="again_backups">Là d\'où vient le fichier, des sauvegardes automatiques étaient actives (%1$s). Un fichier ne les active jamais : choisis quand elles ont lieu ici.</string>
+    <string name="again_backups_choose">Choisir quand</string>
+    <string name="again_backup_folder">Là-bas, les sauvegardes étaient aussi copiées dans un dossier. Ce dossier ne vaut pas sur ce téléphone : choisis-en un ici.</string>
+    <string name="again_folders">Autres dossiers à choisir de nouveau, chacun sur sa page : %1$s.</string>
+    <string name="again_shared">Playlists partagées avec d\'autres personnes restées sur l\'autre appareil : %1$d. Rejoins-les ici avec une invitation.</string>
+    <string name="backup_shared_stay">Playlists partagées avec d\'autres personnes qui ne sont pas dans le fichier : %1$d. Leurs clés restent sur ce téléphone. Sur un autre appareil, rejoins-les avec une invitation.</string>
+    <string name="backup_confirm_settings">Les réglages deviennent ceux du fichier. Les listes sont réunies avec les tiennes : liste de blocage, artistes et salles suivis, services, étiquettes.</string>
+    <string name="backup_file_not_whole">Ce fichier n\'est pas entier : il a été coupé, ou modifié après avoir été enregistré. Reprends-le là où il a été enregistré.</string>
+    <string name="backup_file_newer">Ce fichier vient d\'un Trackhop plus récent. Mets d\'abord celui-ci à jour, puis restaure-le.</string>
+    <string name="backup_file_too_large">Ce fichier est trop grand pour la mémoire de ce téléphone. Ce sont les playlists Fichier qui pèsent le plus : là où il a été enregistré, supprime les copies dont tu n\'as pas besoin et enregistre-le de nouveau.</string>
 </resources>
