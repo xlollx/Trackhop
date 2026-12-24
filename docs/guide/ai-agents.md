@@ -87,8 +87,9 @@ window, under **Tools › API**, *An assistant shows you a code?*, then allow th
    `https://your-server/mcp`.
 3. In the agent, add a custom connector with that address. Each agent's page says where.
 4. The agent opens Trackhop's sign-in page. Sign in as usual, then check the page:
-   - the agent's name, and the address you go back to afterwards (for example `claude.ai`). If
-     that is not the agent you were setting up, press *Cancel*;
+   - the agent's name, and the address you go back to afterwards (for example `claude.ai`; for
+     Cursor, `cursor://anysphere…`, which opens the Cursor app on your computer). If that is not
+     the agent you were setting up, press *Cancel*;
    - **What it may do**: *Read only*, *Run syncs* or *Everything*, or *Custom* to tick them one by
      one.
 5. Press *Allow*. You are sent back to the agent, and it can use Trackhop.
