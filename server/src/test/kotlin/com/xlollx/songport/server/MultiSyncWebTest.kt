@@ -811,6 +811,27 @@ class MultiSyncWebTest {
         waitUntil("confirmed", { fc.titles("cmix").toString() }) { fc.titles("cmix") == (1..10).toList() && !unconfirmed() }
     }
 
+    /** The page's own yes ends the wait of the playlist it names, and of no other. */
+    @Test fun thePageConfirmsTheExactCopyAScriptAskedFor() {
+        fd.lists["dmix"]!! += fd.song(12)
+        assertEquals(201, api("POST", "multi", """{"name": "Mix", "source": {"service": "fa", "playlist": "mix"}, "every": 0, "targets": [{"service": "fc", "playlist": "cmix", "way": "exact"}, {"service": "fd", "playlist": "dmix", "way": "exact"}, {"service": "fb"}]}""").statusCode())
+        val g = group()
+        fun job(s: String) = members().single { it.playlist.provider == s }.down
+        assertTrue(job("fc").unconfirmedExact && job("fd").unconfirmedExact)
+        val ask = get("/multi/${g.id}/way?member=${enc(job("fc").id)}&way=exact")
+        assertEquals(200, ask.statusCode())
+        assertTrue(ask.body(), ask.body().contains("the songs that are only in this playlist are removed from it") && ask.body().contains("cmix") && !ask.body().contains("dmix"))
+        assertTrue("only asked so far", job("fc").unconfirmedExact)
+        // Another change of the page says nothing about the two: they go on waiting.
+        post("/multi/${g.id}/way", "member=${enc(job("fb").id)}&way=two_way")
+        assertEquals("gives", ways()["fb"])
+        assertTrue(job("fc").unconfirmedExact && job("fd").unconfirmedExact)
+        assertTrue(post("/multi/${g.id}/way", "member=${enc(job("fc").id)}&way=exact&exactOk=yes").location().contains("ok="))
+        assertFalse(job("fc").unconfirmedExact); assertTrue(job("fd").unconfirmedExact)
+        // Confirmed: the same answer has nothing left to ask.
+        assertEquals(303, get("/multi/${g.id}/way?member=${enc(job("fc").id)}&way=exact").statusCode())
+    }
+
     @Test fun theCommandLineSaysWhatAnExactCopyWaitsFor() {
         assertEquals(201, api("POST", "multi", """{"name": "Mix", "source": {"service": "fa", "playlist": "mix"}, "every": 0, "targets": [{"service": "fc", "playlist": "cmix"}]}""").statusCode())
         val id = members().single { it.playlist.provider == "fc" }.down.id

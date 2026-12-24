@@ -9,6 +9,7 @@ import com.xlollx.songport.shared.NwayEdit.Item
 import com.xlollx.songport.shared.NwayEdit.Mode
 import com.xlollx.songport.sync.MemoryService
 import com.xlollx.songport.providers.Why
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -129,6 +130,19 @@ class NwayFormTest {
         assertEquals(b.id, three.without(0).draft("Mix").source!!.provider)
         assertEquals(b.id, three.withMode(0, Mode.KEEP).draft("Mix").source!!.provider)
         assertNull(NwayEdit.missing(three.withMode(0, Mode.KEEP).draft("Mix")))
+    }
+
+    /** Two exact copies made by a script wait for a yes: the one the user is told about gets it, the other goes on waiting whatever else is saved. */
+    @Test fun aYesIsForThePlaylistItNames() {
+        val g = NwayEdit.create(env, NwayForm(listOf(item(a, Mode.TWO_WAY), item(b, Mode.EXACT).copy(asked = false), item(c, Mode.EXACT).copy(asked = false)), false).draft("Mix"))
+        fun members() = Nway.members(env, g)
+        fun down(s: MemoryService) = members().single { it.playlist.provider == s.id }.down
+        assertTrue(down(b).unconfirmedExact && down(c).unconfirmedExact)
+        fun save(what: (NwayForm) -> NwayForm) = runBlocking { NwayEdit.change(env, g) { d -> what(NwayForm.of(d)).draft(d.name) } }
+        save { it }
+        assertTrue(down(b).unconfirmedExact && down(c).unconfirmedExact)
+        save { f -> f.agreed(down(b).id) }
+        assertFalse(down(b).unconfirmedExact); assertTrue(down(c).unconfirmedExact)
     }
 
     @Test fun aNewPlaylistIsAmongEqualsButNeverWhatTheEngineStartsFrom() {

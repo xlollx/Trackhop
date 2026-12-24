@@ -86,6 +86,9 @@ data class NwayForm(val items: List<Item>, val equal: Boolean) {
     /** This form where one change is saved at once, with no choice at a top: equals left with only one that gives are "Copy from one". */
     fun settled(): NwayForm = if (equal && updating.size == 1) copy(equal = false) else this
 
+    /** The user has just been told what an exact copy takes out of the playlist [downId], and said yes ([Item.asked]). Of the others nothing was said: a mark a script left on them stays. */
+    fun agreed(downId: String?): NwayForm = copy(items = items.map { if (downId != null && it.downId == downId) it.copy(asked = true) else it })
+
     /** One more playlist, as the choice at the top takes it: equal to the others where it can be, else receiving and keeping the user's additions. */
     fun plus(item: Item, env: Env? = null): NwayForm = copy(items = items + item.copy(mode = if (equal && Mode.TWO_WAY in NwayEdit.modes(item, env)) Mode.TWO_WAY else Mode.KEEP))
 

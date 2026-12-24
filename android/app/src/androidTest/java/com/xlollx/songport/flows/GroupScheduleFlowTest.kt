@@ -35,6 +35,7 @@ import com.xlollx.songport.ui.SCHEDULE_TAB_HAND
 import com.xlollx.songport.ui.SCHEDULE_TAB_SAVED
 import org.hamcrest.Matcher
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -201,6 +202,16 @@ class GroupPageFlowTest : FlowTest() {
         tap(compose.onNode(hasTestTag(NWAY_EXACT_OK_TAG)), "Exact copy")
         waitFor("Workout an exact copy") { Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.let { !it.main && !it.keepMine } }
         waitText(s(R.string.nway_way_exact) + " · " + s(R.string.last_run_never))
+
+        // Made exact by a script, its own songs wait for a yes: the same answer asks for it.
+        fun waits() = Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.down.unconfirmedExact
+        assertFalse("told and agreed here", waits())
+        app.env.store.update { d -> d.copy(jobs = d.jobs.map { j -> if (j.id == Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.down.id) j.copy(unconfirmedExact = true) else j }) }
+        ask()
+        tap(compose.onNode(hasTestTag(nwayModeTag(NwayEdit.Mode.EXACT))), "It goes back like the others, again")
+        waitText(s(R.string.nway_exact_desc))
+        tap(compose.onNode(hasTestTag(NWAY_EXACT_OK_TAG)), "Exact copy, agreed")
+        waitFor("nothing waits any more") { !waits() }
 
         // Equal to the other: what that brings is asked too, and the page then has one group.
         ask()

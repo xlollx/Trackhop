@@ -531,7 +531,7 @@ fun NwayGroupScreen(
         }
     }
     fun NwayForm.at(downId: String?) = items.indexOfFirst { it.downId == downId }
-    fun setMode(downId: String?, to: NwayEdit.Mode) = edit { f -> f.at(downId).let { if (it < 0) f else f.withMode(it, to) } }
+    fun setMode(downId: String?, to: NwayEdit.Mode) = edit { f -> f.at(downId).let { if (it < 0) f else f.withMode(it, to).agreed(downId) } }
     ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
@@ -682,7 +682,8 @@ fun NwayGroupScreen(
             // Done at once here, so the two answers that move songs are asked again: an exact copy takes out what is only there, an equal one merges.
             onMode = { to ->
                 asking = null
-                if (to != now) when (to) { NwayEdit.Mode.EXACT -> exactFor = m.down.id; NwayEdit.Mode.TWO_WAY -> equalFor = m.down.id; NwayEdit.Mode.KEEP -> setMode(m.down.id, to) }
+                // Exact already, by a script, with its own songs still waiting: the same answer asks again, and yes lets them go.
+                if (to != now || (to == NwayEdit.Mode.EXACT && m.down.unconfirmedExact)) when (to) { NwayEdit.Mode.EXACT -> exactFor = m.down.id; NwayEdit.Mode.TWO_WAY -> equalFor = m.down.id; NwayEdit.Mode.KEEP -> setMode(m.down.id, to) }
             },
             onChange = if (onEditAt != null && canEdit) ({ asking = null; onEditAt(NwayOpen.change(m.down.id)) }) else null,
             // The only one that gives stays in: a sync with none would never change.

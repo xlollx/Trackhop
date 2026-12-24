@@ -403,12 +403,16 @@ internal fun Web.multiPages(r: Web.Req, rest: List<String>) {
                 val now = formOf(group)
                 val at = now.items.indexOfFirst { it.downId == member }
                 if (at < 0) return redirect(r.ex, "$back?err=${q(NOT_THERE)}")
-                return multiChangesPage(r, group, now.withMode(at, way).settled(), "$back/way", mapOf("member" to member.orEmpty(), "way" to wayKey(way)))
+                val fields = listOf("member" to member.orEmpty(), "way" to wayKey(way))
+                // An exact copy a script asked for: the same answer given here is the yes its songs wait for.
+                if (way == NwayEdit.Mode.EXACT && now.items[at].mode == way && env.store.job(member.orEmpty())?.unconfirmedExact == true)
+                    return exactPage(r, "$back/way", back, group.name, env.text("save"), listOf(now.items[at]), fields)
+                return multiChangesPage(r, group, now.withMode(at, way).settled(), "$back/way", fields.toMap())
             }
             runCatching {
                 // The first of the equals is the engine's source: it changes through the form, which hands its place on.
                 val f = formOf(group)
-                if (f.equal) saveForm(group, f.withMode(f.items.indexOfFirst { it.downId == member }, way).settled()) else setWay(group, member.orEmpty(), way)
+                if (f.equal) saveForm(group, f.withMode(f.items.indexOfFirst { it.downId == member }, way).settled().agreed(member)) else setWay(group, member.orEmpty(), way, asked = true)
             }.fold({ redirect(r.ex, "$back?ok=${q("Saved: ${wayName(way)}.")}") }, { fail(it) })
         }
         "source" -> {
@@ -556,11 +560,16 @@ private fun Web.asksExact(r: Web.Req, action: String, cancel: String, title: Str
         if (p == null || id.isNullOrBlank()) null else runCatching { targetItem(p, id) }.getOrNull()?.takeIf { it.count != 0 }
     }
     if (full.isEmpty()) return false
-    val fields = r.rawForm.filter { it.first != EXACT_OK }.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }
-    send(r.ex, 200, page(title, """<form method="post" action="$action" class="card">$fields<input type="hidden" name="$EXACT_OK" value="yes"><h3>${h(env.text("nway_way_exact").replaceFirstChar { it.titlecase() })}</h3><ul class="nway-changes">""" +
-        full.joinToString("") { i -> """<li><b>${h(memberName(i.provider, i.playlistId))}</b>: ${h(i.name)}${if (i.count > 0) """ <span class="muted">(${i.count})</span>""" else ""}<br><span class="err">${h(env.text("nway_warn_removes"))}</span></li>""" } +
-        """</ul><p><button>${h(button)}</button> <a class="button secondary" href="$cancel">${h(env.text("cancel"))}</a></p></form>"""))
+    exactPage(r, action, cancel, title, button, full, r.rawForm.filter { it.first != EXACT_OK })
     return true
+}
+
+/** What becoming an exact copy takes out of [items], with [button] to do it: [action] with [fields] and [EXACT_OK]. */
+private fun Web.exactPage(r: Web.Req, action: String, cancel: String, title: String, button: String, items: List<NwayEdit.Item>, fields: List<Pair<String, String>>) {
+    val hidden = fields.joinToString("") { (k, v) -> """<input type="hidden" name="${h(k)}" value="${h(v)}">""" }
+    send(r.ex, 200, page(title, """<form method="post" action="$action" class="card">$hidden<input type="hidden" name="$EXACT_OK" value="yes"><h3>${h(env.text("nway_way_exact").replaceFirstChar { it.titlecase() })}</h3><ul class="nway-changes">""" +
+        items.joinToString("") { i -> """<li><b>${h(memberName(i.provider, i.playlistId))}</b>: ${h(i.name)}${if (i.count > 0) """ <span class="muted">(${i.count})</span>""" else ""}<br><span class="err">${h(env.text("nway_warn_removes"))}</span></li>""" } +
+        """</ul><p><button>${h(button)}</button> <a class="button secondary" href="$cancel">${h(env.text("cancel"))}</a></p></form>"""))
 }
 
 /** Where "Copy from one" starts: another of the sync's own playlists takes the place of the one it starts from now. */
