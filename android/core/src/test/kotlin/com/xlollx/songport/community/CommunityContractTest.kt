@@ -146,6 +146,7 @@ class CommunityContractTest {
         assertEquals(0, keys().size)
         var unsure = 0
         fun unknown(why: String) {
+            world.freshDay()
             val r = (send() as? Community.Sent.Unknown)?.report
             assertTrue(why, r != null && r.pending && community.report(r.code) == r)
             unsure++
@@ -156,6 +157,72 @@ class CommunityContractTest {
         }
         assertEquals("every one that may be there can be looked for", unsure, community.sent().size)
         assertEquals(unsure, keys().size)
+    }
+
+    // ------------------------------------------------------------------ five a day
+
+    @Test fun fiveADayFromHere() {
+        fun ok(): Community.Sent { server.enqueue(accepted(world.built())); return send() }
+        // Midnight, UTC: the day of the database.
+        world.now[0] = Instant.parse("2026-12-23T00:00:00Z").toEpochMilli(); world.openUntil(world.now[0])
+        // Those that were refused, or never left, do not count.
+        for (why in listOf("busy", "invalid", "closed", "busy", "busy", "busy")) { server.enqueue(answer("""{"ok":false,"why":"$why"}""")); send() }
+        server.enqueue(answer("{}", 503)); send()
+        assertFalse(community.dayFull)
+        repeat(3) { assertTrue(ok() is Community.Sent.Ok) }
+        // One that may have arrived counts, and one that was deleted too.
+        lost()
+        server.enqueue(answer("""{"deleted":true}""")); assertEquals(Community.Deleted.DONE, runBlocking { community.delete("K7QM2XFD") })
+        assertFalse(community.dayFull)
+        assertTrue(ok() is Community.Sent.Ok)
+        assertTrue(community.dayFull)
+        val asked = server.requestCount
+        val here = community.sent()
+        assertEquals(Community.Sent.DayFull, send())
+        assertEquals("nothing left", asked, server.requestCount)
+        assertEquals(here, community.sent())
+        // Neither another Trackhop started here, nor the plugin off and on, begins again.
+        assertTrue(Community(world.env, world.store) { world.now[0] }.dayFull)
+        world.store.setEnabled(Community.ID, false); world.add()
+        assertEquals(Community.Sent.DayFull, send())
+        world.now[0] += 86_400_000L - 1
+        assertEquals(Community.Sent.DayFull, send())
+        world.now[0] += 1; world.openUntil(world.now[0])
+        assertFalse(community.dayFull)
+        assertTrue(ok() is Community.Sent.Ok)
+    }
+
+    /** What is counted stays here: the body is the same, and the file holds a day and a number. */
+    @Test fun theCountIsNotSent() {
+        sendOne()
+        val file = File(world.store.dir, "${Community.ID}/today")
+        assertTrue(file.readText(), Regex("""\d{4}-\d\d-\d\d 1""").matches(file.readText()))
+        server.enqueue(accepted(world.built())); send()
+        assertEquals(setOf("report", "delete_hash", "app", "build"), body().keys)
+        world.store.remove(Community.ID)
+        assertFalse(file.exists())
+    }
+
+    @Test fun aClockMovedOrADamagedCountBlocksNobody() {
+        val file = File(world.store.dir, "${Community.ID}/today")
+        val now = world.now[0]
+        // Five sent with the clock years ahead, then the clock is put right.
+        world.now[0] = now + 4000 * 86_400_000L; world.openUntil(world.now[0])
+        repeat(5) { server.enqueue(answer("{}", 500)); send() }
+        assertTrue(community.dayFull)
+        world.now[0] = now; world.openUntil(now)
+        assertFalse(community.dayFull)
+        server.enqueue(accepted(world.built())); assertTrue(send() is Community.Sent.Ok)
+        for (odd in listOf("", "x", "5", "\u0000", "${Instant.ofEpochMilli(now).toString().take(10)} -7", "${Instant.ofEpochMilli(now).toString().take(10)} many", "a b c")) {
+            file.writeText(odd)
+            assertFalse(odd, community.dayFull)
+            server.enqueue(accepted(world.built())); assertTrue(odd, send() is Community.Sent.Ok)
+        }
+        // Where it cannot be written, nothing leaves, as with the key.
+        file.delete(); File(file, "in-the-way").mkdirs()
+        val asked = server.requestCount
+        assertEquals(Community.Sent.NotKept, send())
+        assertEquals(asked, server.requestCount)
     }
 
     /** One try: not even OkHttp's own, after a 503 that says "right away". */
@@ -359,6 +426,66 @@ class CommunityContractTest {
         assertEquals(Community.Deleted.GONE, runBlocking { community.delete("K7QM2XFD") })
         assertEquals(emptyList<SentReport>(), community.sent())
     }
+
+    /** A key that cannot be read now (secure storage that does not open, a damaged file of sign-ins) says nothing about the report: it stays in the list, and nobody says it is deleted. */
+    @Test fun withItsKeyUnreadableAReportIsNotSaidToBeGone() {
+        sendOne()
+        val (waiting, _) = lost()
+        val asked = server.requestCount
+        val kept = keys().associateWith { world.env.tokens.get(it)!! }
+        kept.keys.forEach(world.env.tokens::clear)
+        for (code in listOf("K7QM2XFD", waiting.code)) {
+            assertEquals(Community.Deleted.FAILED, runBlocking { community.delete(code) })
+            assertFalse(runBlocking { community.answer(code) }!!.let { it.fresh && it.report.pending || it.report.gone })
+        }
+        assertEquals(2, community.sent().size)
+        assertEquals("before the plugin goes: neither was deleted", 2, runBlocking { community.deleteAll() })
+        assertEquals(2, community.sent().size)
+        assertEquals("nothing can be asked without the key", asked, server.requestCount)
+        // Readable again: deleted as any other.
+        kept.forEach { (id, t) -> world.env.tokens.set(id, t) }
+        repeat(2) { server.enqueue(answer("""{"deleted":true}""")) }
+        assertEquals(0, runBlocking { community.deleteAll() })
+        assertTrue(community.sent().isEmpty() && keys().isEmpty())
+        // One that is not in the list is not there.
+        assertEquals(Community.Deleted.GONE, runBlocking { community.delete("K7QM2XFD") })
+    }
+
+    /** The key goes while the answer to the sending, or to a look, is on its way: what waits still waits. */
+    @Test fun withTheKeyUnreadableWhatWaitsIsNotSaidToBeFound() {
+        server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse {
+                keys().forEach(world.env.tokens::clear)
+                return if (request.path!!.endsWith("submit")) accepted(world.built()) else answer("""{"found":true,"code":"K7QM2XFD","sha256":"$sha","expires":"2099-01-21","state":"received"}""")
+            }
+        }
+        val r = (send() as Community.Sent.Unknown).report
+        assertEquals(listOf(r), community.sent())
+        world.env.tokens.set("plugin:org.trackhop.community:${r.code}", Tokens("0".repeat(32)))
+        assertFalse(runBlocking { community.answer(r.code) }!!.fresh)
+        assertEquals(listOf(r), community.sent())
+    }
+
+    /** A damaged list of reports is set aside, not written over by the next report. */
+    @Test fun aDamagedListIsKeptAside() {
+        sendOne()
+        val file = File(world.store.dir, "${Community.ID}/reports.json")
+        val was = file.readText().dropLast(9)
+        file.writeText(was)
+        fun aside() = file.parentFile.listFiles()!!.filter { it.name.startsWith("reports.json.damaged-") }
+        assertEquals(emptyList<SentReport>(), community.sent())
+        assertEquals("reading it changes nothing", was, file.readText())
+        server.enqueue(accepted(world.built(), "AAAABBBB")); assertTrue(send() is Community.Sent.Ok)
+        assertEquals(listOf("AAAABBBB"), community.sent().map { it.code })
+        assertEquals(listOf(was), aside().map { it.readText() })
+        // A second one never takes the place of the first.
+        file.writeText("[{"); server.enqueue(accepted(world.built(), "CCCCDDDD")); send()
+        assertEquals(setOf(was, "[{"), aside().map { it.readText() }.toSet())
+        assertEquals(1, community.sent().size)
+        world.store.remove(Community.ID)
+        assertTrue("it goes with the plugin", aside0(file).isEmpty())
+    }
+    private fun aside0(file: File) = file.parentFile.listFiles().orEmpty().toList()
 
     @Test fun deletingWorksWhileReportsAreClosedOrThePluginIsOff() {
         sendOne()

@@ -49,8 +49,8 @@ tolta, accesso perso), Trackhop te lo dice e ti chiede di sceglierne di nuovo un
    cartella dei backup (oppure usa la copia già presente in *Playlist da file*).
 2. Crea una **Nuova sync** con quel file come **Origine** e il tuo servizio come **Destinazione**,
    con *Crea una nuova playlist*.
-3. Avviala. Trackhop cerca ogni brano, prima per ISRC, e mette quelli incerti in una revisione da
-   confermare.
+3. Avviala. Trackhop cerca ogni brano, prima per ISRC, ed elenca nella revisione gli
+   abbinamenti incerti, da controllare. Possono essere già nella playlist.
 
 Lo stesso file può andare su **qualsiasi** servizio: il backup delle playlist di Spotify è anche il
 modo per portarle un giorno su YouTube Music, TIDAL o Apple Music, se cambi.

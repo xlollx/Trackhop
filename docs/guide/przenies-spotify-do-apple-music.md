@@ -17,7 +17,11 @@ narzuca limitu liczby utworów.
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) na Androidzie 8.0 lub nowszym
   (także w [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)).
-- Subskrypcję Apple Music i konto Spotify (bezpłatne lub Premium).
+- Subskrypcję Apple Music i konto Spotify.
+  Darmowe konto Spotify wystarczy w aplikacji na Androida: z GitHuba lub F-Droid od razu, z Google Play
+  lub AppGallery po dodaniu darmowej wtyczki [Trackhop Bridge](google-play-version). W innym razie
+  potrzebny jest własny klucz Spotify, który Spotify daje tylko kontom Premium. Z własnym kluczem
+  aplikacja odczytuje tylko playlisty utworzone przez Ciebie lub współtworzone z Twoim udziałem.
 
 ## Krok po kroku
 
@@ -32,8 +36,8 @@ narzuca limitu liczby utworów.
 ## Warto wiedzieć
 
 - Utwory są dopasowywane na podstawie kodu ISRC nagrania, jeśli jest on dostępny w Apple Music,
-  a następnie tytułu, wykonawcy i czasu trwania. Nic nie jest dodawane na zasadzie zgadywania,
-  a utwory, których nie udało się znaleźć, pozostają na ekranie Weryfikacja wraz z sugestiami.
+  a następnie tytułu, wykonawcy i czasu trwania. Niepewne dopasowanie też może zostać dodane:
+  pojawia się potem na ekranie Weryfikacja, tak jak utwory, których nie udało się znaleźć, wraz z sugestiami.
 - Jeśli zalogujesz się przy użyciu Apple ID, synchronizacja do Apple Music usunie też utwory, które
   zniknęły z playlisty Spotify. Nie jest to możliwe przy użyciu tokena deweloperskiego: API Apple
   pozwala aplikacjom dodawać utwory do playlisty, ale nie usuwać ich z niej. Synchronizacja dodaje

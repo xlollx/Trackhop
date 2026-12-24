@@ -217,6 +217,35 @@ class SynologyProviderTest {
         assertEquals(listOf("music_7"), stored)
     }
 
+    /** The whole list is written back with every song added or taken out: half a listing, once, lost the other half. */
+    @Test fun aListingGivenInPartOnceTakesNoSongAway() = runBlocking {
+        val p = connected()
+        val inner = answer
+        var short = 0
+        answer = { r -> if (r.m == "getinfo" && short-- > 0) ok("""{"playlists":[{"id":"$pid","additional":{"songs":[$s1]}}]}""") else inner(r) }
+        short = 1
+        p.addTracks(ctx, pid, listOf(Track(id = "music_9", title = "Karma Police")))
+        assertEquals(listOf("music_2", "music_7", "music_9"), stored)
+        short = 1
+        p.removeTracks(ctx, pid, listOf(Track(id = "music_2", title = "Paranoid Android")))
+        assertEquals(listOf("music_7", "music_9"), stored)
+    }
+
+    /** Never the same twice: nothing is written, and it is said. */
+    @Test fun aListingThatNeverSettlesIsNotWritten() = runBlocking {
+        val p = connected()
+        val inner = answer
+        var n = 0
+        val before = com.xlollx.songport.sync.shrinkRereadMs
+        com.xlollx.songport.sync.shrinkRereadMs = 0
+        try {
+            answer = { r -> if (r.m == "getinfo") ok("""{"playlists":[{"id":"$pid","additional":{"songs":[${if (n++ % 2 == 0) s1 else "$s1,$s2"}]}}]}""") else inner(r) }
+            val e = runCatching { p.addTracks(ctx, pid, listOf(Track(id = "music_9", title = "k"))) }.exceptionOrNull()
+            assertEquals("error_list_not_whole(Synology Audio Station)", e?.message)
+            assertTrue(requests.none { it.m == "updatesongs" })
+        } finally { com.xlollx.songport.sync.shrinkRereadMs = before }
+    }
+
     @Test fun replacingAndReorderingWriteTheGivenOrder() = runBlocking {
         val p = connected()
         val a = Track(id = "music_9", title = "a"); val b = Track(id = "music_2", title = "b")

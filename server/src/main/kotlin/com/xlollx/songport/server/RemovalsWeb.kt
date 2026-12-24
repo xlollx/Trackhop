@@ -37,6 +37,8 @@ internal fun Web.heldRemovals(r: Web.Req, job: SyncJob) {
     if (!plan.removalsNeedConfirmation || plan.toRemove.isEmpty()) {
         body.append("""<div class="card ok">${h(job.name)}: nothing is held back now${if (plan.toRemove.isNotEmpty()) " (a run would remove ${plan.toRemove.size}, without asking)" else ""}.</div>""")
         plan.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
+        // "To confirm" led here, and what is its own is only out of this list for another reason (to review).
+        if (job.unconfirmedExact) body.append("""<p>${h(env.text("nway_confirm_nothing"))}</p>""")
         body.append("""<p><a class="button secondary" href="$back">Back</a></p>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
@@ -47,7 +49,7 @@ internal fun Web.heldRemovals(r: Web.Req, job: SyncJob) {
             Html.postButton("$back/removals", "This playlist changes by itself: turn it on", "secondary", fields = mapOf("follows" to "on")) + "</div>")
     }
     body.append(
-        """<div class="card"><p>A run of <b>${h(job.name)}</b> would ${if (unlikes) "unlike" else "remove"} <b>$n</b> of the ${plan.targetCount} ${if (unlikes) "songs in Liked songs" else "tracks in the destination"}. Check that the source really lists that few (${plan.sourceCount} now): a playlist the service listed only in part looks exactly like this. Until you confirm, runs add tracks and keep these.</p>
+        """<div class="card"><p>A run of <b>${h(job.name)}</b> would ${if (unlikes) "unlike" else "remove"} <b>$n</b> of the ${plan.targetCount} ${if (unlikes) "songs in Liked songs" else "tracks in the destination"}. ${if (job.unconfirmedExact) "This playlist is now an exact copy of its multi sync, and these are the songs that only it has." else "Check that the source really lists that few (${plan.sourceCount} now): a playlist the service listed only in part looks exactly like this."} Until you confirm, runs add tracks and keep these.</p>
 <form method="post" action="$back/removals">""",
     )
     plan.toRemove.forEach { body.append("""<input type="hidden" name="id" value="${h(it.id)}">""") }

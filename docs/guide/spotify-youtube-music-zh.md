@@ -14,6 +14,7 @@ Trackhop 会将 Spotify 歌单（或你喜欢的歌曲）复制到 YouTube Music
 
 - 在 Android 手机（8.0 或更高版本）上安装 [Trackhop](https://github.com/xlollx/Trackhop/releases/latest)，可从 F-Droid、Obtainium 或 GitHub 获取。没有手机？[Trackhop 桌面版](desktop)也支持 Windows、macOS 和 Linux。
 - 你的 Spotify 和 YouTube Music 账号。
+  在 Android 应用中，免费的 Spotify 账号就够用：GitHub 和 F-Droid 版可直接使用，Google Play 和 AppGallery 版需加装免费的 [Trackhop Bridge](google-play-version)。其他情况需要你自己的 Spotify 密钥，而 Spotify 只向 Premium 账号提供密钥。
 
 ## 操作步骤
 

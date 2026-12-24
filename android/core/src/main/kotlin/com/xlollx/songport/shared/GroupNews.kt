@@ -56,7 +56,7 @@ object GroupNews {
         job.lastRunEpoch + (FileStore.listedReport(d, job)?.takeIf { it.startedEpoch == job.lastRunEpoch }?.durationMs ?: 0)
 
     /** Looks at every group of [wanted] and answers the syncs to run now. One out of reach is left for its usual run. */
-    fun due(env: Env, only: (SyncJob) -> Boolean = { true }): List<SyncJob> = wanted(env.store.data).filter { only(it.second) }.mapNotNull { (g, job) ->
+    fun due(env: Env, only: (SyncJob) -> Boolean = { true }): List<SyncJob> = wanted(env.store.data).filter { only(it.second) && !com.xlollx.songport.plugins.PluginNeeds.waits(env, it.second) }.mapNotNull { (g, job) ->
         val news = try { look(env, g, job) } catch (e: Exception) { false }
         if (news) env.log("shared", "${g.name}: new songs in the group, brought in now")
         job.takeIf { news }

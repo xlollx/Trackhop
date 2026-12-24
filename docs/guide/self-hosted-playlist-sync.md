@@ -1,7 +1,7 @@
 ---
 bridge: false
 title: Self-hosted playlist sync for Navidrome, Jellyfin and Plex
-description: Keep your Navidrome, Jellyfin or Plex playlists in sync with Spotify, Apple Music, YouTube Music, TIDAL and Deezer, self-hosted with Docker or on your own computer. Free and open source, no account.
+description: "Keep Navidrome, Jellyfin or Plex playlists in step with Spotify, YouTube Music, TIDAL or Deezer, on hardware you own. What it does and how songs match."
 ---
 
 # Self-hosted playlist sync
@@ -127,7 +127,8 @@ If your files carry MusicBrainz tags (written by [MusicBrainz Picard](https://pi
 or beets), Trackhop looks up the MusicBrainz recording of each streaming track by its ISRC and takes
 the file tagged with that recording, whatever its title is written like. The lookup is anonymous
 (the ISRC only, at most one request a second) and remembered; when MusicBrainz does not answer, or a
-file has no tags, the sync matches by title, artists and duration as before. **Tools → MusicBrainz
+file has no tags, the sync matches by title, artists and duration as before. With **Settings › Exact
+recording via Deezer** off, syncs ask MusicBrainz nothing and use only what they already know. **Tools → MusicBrainz
 tags** counts and lists the songs on your server without tags. Trackhop only reads: it never
 rewrites a file's tags.
 
@@ -147,4 +148,4 @@ you do with the list is up to you.
 
 The list on its own page: [Missing on my server](missing-on-my-server). Step by step: [Spotify to Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin).
 
-[All guide pages](./)
+[Trackhop with Docker](docker) · [On a NAS](playlist-sync-nas) · [All guide pages](./)

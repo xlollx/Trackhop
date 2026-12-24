@@ -34,7 +34,10 @@ class TwoWayRemovalsTest {
         /** Rows its page showed and the connector could not read ([com.xlollx.songport.providers.MusicProvider.leftOut]). */
         var unread = 0
         override fun leftOut(playlistId: String): Int = unread
-        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = super.tracks(ctx, playlistId).filter { it.id !in hidden }
+        /** Taken by the service and not shown yet, neither in the listing nor in its count. */
+        val late = HashSet<String>()
+        override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = super.tracks(ctx, playlistId).filter { it.id !in hidden && it.id !in late }
+        override suspend fun playlists(ctx: Env) = super.playlists(ctx).map { p -> p.copy(trackCount = lists[p.id]!!.count { it.id !in late }) }
     }
 
     private lateinit var env: ContractEnv
@@ -289,6 +292,48 @@ class TwoWayRemovalsTest {
         b.hidden.clear()
         assertEquals(1, both().second.removed)
         assertEquals(listOf("1", "2", "3", "5", "6", "7", "8"), names(listA))
+    }
+
+    /** Song x, new on one side, is added to the other, which shows it late: nobody removed it. */
+    private suspend fun shownLate(other: Side, late: String, own: () -> List<Track>, theirs: () -> MutableList<Track>, removedBy: (Pair<SyncReport, SyncReport>) -> Int) {
+        repeat(3) {
+            val (ab, ba) = both()
+            assertEquals("run ${it + 1}", 0, ab.removed + ba.removed)
+            assertTrue("run ${it + 1}", own().any { t -> t.title == title("x") })
+            assertEquals("added once", 1, theirs().count { t -> t.id == late })
+        }
+        assertEquals(9, state()!!.links.size)
+        // Shown at last, and then removed by the user: that is a removal, as ever.
+        other.late.clear()
+        both().let { (ab, ba) -> assertEquals(0, ab.added + ab.removed + ba.added + ba.removed) }
+        theirs().removeAll { it.id == late }
+        assertEquals(1, removedBy(both()))
+        assertFalse(own().any { t -> t.title == title("x") })
+        assertEquals(8, state()!!.links.size)
+    }
+
+    @Test fun aSongAddedThatTheOtherSideShowsLateIsNotARemoval() = runBlocking {
+        synced()
+        listA += ta("x")
+        b.late += "b-x"
+        shownLate(b, "b-x", { listA }, { listB }) { it.second.removed }
+    }
+
+    @Test fun aSongTheTwinAddedThatThisSideShowsLateIsNotARemoval() = runBlocking {
+        synced()
+        listB += tb("x")
+        a.late += "a-x"
+        shownLate(a, "a-x", { listB }, { listA }) { it.first.removed }
+    }
+
+    /** Shown as soon as it was added: removed by the user before the next run, it leaves the other side too. */
+    @Test fun aSongTheTwinAddedAndTheUserRemovedBeforeTheNextRunIsStillARemoval() = runBlocking {
+        synced()
+        listB += tb("x")
+        both()
+        assertTrue(listA.removeAll { it.id == "a-x" })
+        assertEquals(1, run("ab").removed)
+        assertFalse(listB.any { it.id == "b-x" })
     }
 
     @Test fun removedOnOneSideAndPutBackOnTheOtherDoesNotBounce() = runBlocking {

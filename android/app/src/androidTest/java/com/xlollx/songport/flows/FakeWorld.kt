@@ -32,6 +32,12 @@ object FakeWorld {
     val missing = ConcurrentHashMap<String, Set<String>>()
     /** While set, reading a playlist's tracks waits for it (suspended, no thread held): syncs stay running until the test lets them go. */
     @Volatile var hold: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+    /** The reads that wait on [hold] now: a sync shown at work may not have come to its read yet. */
+    val heldReads = java.util.concurrent.atomic.AtomicInteger()
+    /** While set, a run waits for it before its first step: the source's version is asked before anything else. */
+    @Volatile var holdStart: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+    /** Songs a service still takes today; after them it asks for a pause. */
+    @Volatile var addsLeft = Int.MAX_VALUE
     /** Searches YouTube's official API still answers today; after them it refuses until its day renews, as the real one does. */
     @Volatile var youtubeSearches = Int.MAX_VALUE
     /** Spotify's saved albums (a list with id ALBUMS_ID in [playlists]): only the tests that turn it on see them. */
@@ -75,7 +81,7 @@ object FakeWorld {
 
     fun reset() {
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); coversSet.clear()
-        hold?.complete(Unit); hold = null; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
+        hold?.complete(Unit); hold = null; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
         playlists["spotify"] = mutableListOf(
             FakePlaylist(SPOTIFY_ROAD, "Road Trip", songs("spotify", 0 until 8)),
             FakePlaylist(SPOTIFY_CHILL, "Chill Evening", songs("spotify", 8 until 13)),
@@ -170,6 +176,8 @@ class FakeProvider(
     override val supportsLikedSongs: Boolean get() = FakeWorld.likes && (serviceId == "spotify" || serviceId == "ytm")
     override val supportsLikedTarget: Boolean get() = supportsLikedSongs
     override val listsEveryLike: Boolean get() = serviceId != "ytm"
+    /** As the real ones: Spotify counts its likes. */
+    override val likesComeWhole: Boolean get() = serviceId == "spotify"
     override fun supportsLibrary(playlistId: String?, asTarget: Boolean): Boolean =
         if (playlistId == MusicProvider.PODCASTS_ID && asTarget) false else super.supportsLibrary(playlistId, asTarget)
     override fun libraryIsV2(playlistId: String, asTarget: Boolean): Boolean = playlistId == MusicProvider.PODCASTS_ID
@@ -221,9 +229,14 @@ class FakeProvider(
     override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist = find(playlistId).let { Playlist(it.id, it.name, it.tracks.size, it.owned) }
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
-        FakeWorld.hold?.await()
+        FakeWorld.hold?.let { h ->
+            FakeWorld.heldReads.incrementAndGet()
+            try { h.await() } finally { FakeWorld.heldReads.decrementAndGet() }
+        }
         return synchronized(FakeWorld) { find(playlistId).tracks.toList() }
     }
+
+    override suspend fun playlistVersion(ctx: Env, playlistId: String): String? { FakeWorld.holdStart?.await(); return null }
 
     private fun catalogue(): List<Track> {
         val gone = FakeWorld.missing[serviceId].orEmpty()
@@ -247,7 +260,13 @@ class FakeProvider(
         return Playlist(p.id, p.name, 0)
     }
 
-    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(FakeWorld) { find(playlistId).tracks += tracks } }
+    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        synchronized(FakeWorld) {
+            if (FakeWorld.addsLeft < tracks.size) throw com.xlollx.songport.model.AddsLimited(tracks.map { it.id }.toSet(), "$displayName: too many requests")
+            FakeWorld.addsLeft -= tracks.size
+            find(playlistId).tracks += tracks
+        }
+    }
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         val ids = tracks.map { it.id }.toSet()

@@ -47,7 +47,7 @@ object ServerKeys {
     fun normalized(s: ConfigBackup.Snapshot): ConfigBackup.Snapshot {
         if (s.serverKeys >= REVISION) return s
         val plan = plan(s.settings, s.jobs) ?: return s.copy(serverKeys = REVISION)
-        return s.copy(matchCache = plan.keys(s.matchCache), ignoredTracks = plan.ignored(s.ignoredTracks), reviewDecisions = plan.decisions(s.reviewDecisions), serverKeys = REVISION)
+        return s.copy(matchCache = plan.keys(s.matchCache), autoMatches = plan.keys(s.autoMatches), ignoredTracks = plan.ignored(s.ignoredTracks), reviewDecisions = plan.decisions(s.reviewDecisions), serverKeys = REVISION)
     }
 
     /**

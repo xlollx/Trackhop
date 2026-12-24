@@ -340,6 +340,33 @@ class WebTest {
         assertFalse(env.store.job("two")!!.favorite)
     }
 
+    /** #220: "Find the right track" on a home server whose search gives others' songs: the wanted artist's first, the song itself on top. */
+    @Test fun findTheRightTrackListsTheArtistsOwnSongsFirst() {
+        fun song(id: String, title: String, artist: String, seconds: Int) =
+            com.xlollx.songport.model.Track(id = id, title = title, artists = listOf(artist), album = "Album $id", durationMs = seconds * 1000L)
+        val plex = object : com.xlollx.songport.providers.MusicProvider by com.xlollx.songport.providers.PlexProvider() {
+            override fun isConnected(ctx: com.xlollx.songport.platform.Env) = true
+            override fun label(ctx: com.xlollx.songport.platform.Env) = "Plex"
+            override suspend fun search(ctx: com.xlollx.songport.platform.Env, track: com.xlollx.songport.model.Track) = (1..5).map { song("o$it", "Everybody $it", "Other $it", 200) }
+            override suspend fun searchFor(ctx: com.xlollx.songport.platform.Env, track: com.xlollx.songport.model.Track, playlistId: String?) = search(ctx, track)
+            override suspend fun artistSongs(ctx: com.xlollx.songport.platform.Env, names: List<String>) =
+                (1..10).map { song("b$it", "Tune $it", names.first(), 200) } + song("right", "Everybody (Backstreet’s Back) (extended version)", names.first(), 288)
+        }
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(plex)
+        try {
+            env.store.upsertJob(com.xlollx.songport.model.SyncJob("jp", "Mix", com.xlollx.songport.model.PlaylistRef("csv", "In", "In"), com.xlollx.songport.model.PlaylistRef("plex", "77", "Mix")))
+            val wanted = song("w", "Everybody (Backstreet's Back) - Extended Version", "Backstreet Boys", 288)
+            env.store.addReport(com.xlollx.songport.model.SyncReport(id = "rp", jobId = "jp", jobName = "Mix", startedEpoch = 1, durationMs = 1, unmatched = listOf(wanted.toString()), unmatchedTracks = listOf(wanted)))
+            for (typed in listOf("Everybody (Backstreet's Back)", "Everybody", "Backstreet's", "Everybody (Backstreet’s Back) (extended version)")) {
+                val body = get("/syncs/jp/review/rp/search?track=w&mode=resolve&q=" + java.net.URLEncoder.encode(typed, "UTF-8")).body()
+                val order = Regex("<div class=\"card\"><div class=\"row\"><div><b>([^<]*)</b>").findAll(body).map { it.groupValues[1] }.toList()
+                assertEquals(typed, "Everybody (Backstreet’s Back) (extended version)", order.first())
+                assertEquals(typed, 16, order.size)
+                assertTrue(typed, order.subList(1, 11).all { it.startsWith("Tune") } && order.subList(11, 16).all { it.startsWith("Everybody") })
+            }
+        } finally { com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
+    }
+
     @Test fun reviewPicksIgnoresAndConfirms() {
         File(data, "csv").mkdirs()
         File(data, "csv/Out.csv").writeText("title,artist\n")

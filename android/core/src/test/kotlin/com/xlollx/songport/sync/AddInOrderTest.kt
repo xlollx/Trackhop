@@ -23,7 +23,7 @@ class AddInOrderTest {
     private val service = object : MemoryService("mem") {
         override suspend fun createPlaylist(ctx: Env, name: String, description: String) = Playlist("p", name, 0)
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { asked += tracks.size; take(tracks) }
-        /** Read after an answer that says nothing about the block: what went in is not sent again. */
+        /** Read after a block that failed: what went in is not sent again. */
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = inside.map { id -> Track(id, "Song ${id.drop(1)}", listOf("Band")) }
     }
 

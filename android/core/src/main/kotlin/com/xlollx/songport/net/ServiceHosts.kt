@@ -38,12 +38,15 @@ object ServiceHosts {
             "schema.org claude.ai ghcr.io microsoft.com android.com"
         ).split(' ').toSet()
 
-    /** [host] (any case, with or without its final dot) is one of [DOMAINS] or a name under one. */
+    /** The domains of connectors in modules of their own, which a build without them must not name (ConnectorModule). */
+    @Volatile var added: Set<String> = emptySet()
+
+    /** [host] (any case, with or without its final dot) is one of [DOMAINS] or [added], or a name under one. */
     fun known(host: String): Boolean {
         if (host.length > 253) return false
         var h = host.lowercase().trimEnd('.')
         while (true) {
-            if (h in DOMAINS) return true
+            if (h in DOMAINS || h in added) return true
             val dot = h.indexOf('.')
             if (dot < 0) return false
             h = h.substring(dot + 1)

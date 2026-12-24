@@ -17,7 +17,10 @@ Trackhop переносить ваші плейлисти та вподобан�
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) для Android 8.0 і новіших версій
   (також на [F-Droid](https://f-droid.org/packages/com.xlollx.songport/)), або
   [Trackhop Desktop](desktop) для Windows, macOS і Linux, або [сервер Docker](docker).
-- Ваш обліковий запис Google для YouTube Music і обліковий запис Spotify (безкоштовний або Premium).
+- Ваш обліковий запис Google для YouTube Music і обліковий запис Spotify.
+  Безкоштовного облікового запису Spotify достатньо в застосунку для Android: з GitHub або F-Droid —
+  одразу, з Google Play або AppGallery — з безкоштовним [Trackhop Bridge](google-play-version). Інакше
+  потрібен власний ключ Spotify, який Spotify дає лише обліковим записам Premium.
 
 ## Покрокова інструкція
 
@@ -26,13 +29,19 @@ Trackhop переносить ваші плейлисти та вподобан�
 3. **Один плейлист:** *Syncs → New sync*, джерело — *YouTube Music* і потрібний плейлист (або
    *Liked songs*), призначення — *Spotify* і *create a new playlist*. **Кілька одночасно:**
    *Tools → Transfer many playlists*.
+   Це є в застосунку для Android; у Desktop і Docker відкрийте сервіс у розділі *Playlists*, позначте
+   плейлисти, у полі *Copy the ticked playlists to* виберіть Spotify й натисніть *Copy*.
+   Для вподобаних пісень, альбомів і виконавців створіть окремі синхронізації. З власним ключем Google Trackhop читає лише плейлисти й вподобані пісні.
+   *Transfer many playlists* знову використовує синхронізацію, яку плейлист уже має між цими сервісами; *New sync* створює ще одну.
 4. Натисніть **Preview**, запустіть синхронізацію та перегляньте **review**: там будуть треки,
    яких немає в Spotify.
 
 ## Корисно знати
 
 - YouTube Music поєднує пісні та відео: назва відео розпізнається як «виконавець - назва», щоб
-  знайти пісню в Spotify, а сумнівні збіги не додаються одразу, а потрапляють на перевірку.
+  знайти пісню в Spotify. Якщо в Spotify є лише інша версія пісні, Trackhop може додати її.
+  Сумнівні збіги після синхронізації будуть у **review**. Туди потрапляє не кожна інша версія,
+  наприклад ремастер: якщо версія для вас важлива, перевірте й сам плейлист.
 - Синхронізація за розкладом оновлює Spotify, коли плейлист YouTube Music поповнюється;
   **mirror removals** також видаляє зі Spotify пісні, які зникли з YouTube Music.
 - У зворотному напрямку: [Зі Spotify до YouTube Music](spotify-to-youtube-music).

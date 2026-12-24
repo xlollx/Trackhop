@@ -3,6 +3,9 @@ package com.xlollx.songport.server
 import com.sun.net.httpserver.HttpServer
 import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.Why
+import com.xlollx.songport.providers.roleOf
 import com.xlollx.songport.ytmbridge.BridgeNet
 import com.xlollx.songport.ytmbridge.DeezerWebClient
 import com.xlollx.songport.ytmbridge.SpotifyWebClient
@@ -363,6 +366,27 @@ class WebConnectorsTest {
         assertEquals(gaanaToken, seen.last().query["token"])
     }
 
+    /** The favourites come with no count: they give and receive in a multi sync, and are not kept equal; the playlists are. */
+    @Test fun gaanasFavouritesAreNotKeptEqual() {
+        val env = env()
+        val was = com.xlollx.songport.Features.build
+        com.xlollx.songport.Features.build = true
+        try {
+            val r = roleOf(GaanaWebServerProvider(), MusicProvider.LIKED_ID, env)
+            assertTrue(r.gives && r.receives && r.removes)
+            assertEquals(Why.LIKES_NOT_COUNTED, r.noEqual)
+            assertTrue(roleOf(GaanaWebServerProvider(), "5550001", env, owned = true).equal)
+            // The same rule for every other: kept equal where the likes come counted or in one answer.
+            assertEquals(Why.LIKES_NOT_COUNTED, roleOf(AudiomackWebServerProvider(), MusicProvider.LIKED_ID, env).noEqual)
+            for (p in listOf(SpotifyWebServerProvider(), DeezerWebServerProvider(), QobuzWebServerProvider(), AnghamiWebServerProvider())) {
+                assertEquals(p.id, null, roleOf(p, MusicProvider.LIKED_ID, env).noEqual)
+            }
+            // LiveOne's presets come in one answer too, but it never removes one.
+            assertEquals(Why.CANNOT_REMOVE, roleOf(LiveOneWebServerProvider(), MusicProvider.LIKED_ID, env).noEqual)
+        } finally { com.xlollx.songport.Features.build = was }
+        assertTrue(seen.isEmpty())
+    }
+
     // ------------------------------------------------------------------ Tunefind
 
     private fun tunefind(): (Seen) -> Answer? = { r ->
@@ -567,8 +591,9 @@ class WebConnectorsTest {
 
     /** Spotify's key page: without Premium there is no key, so its first step names Spotify (web) and leads there, where this server has it. */
     @Test fun spotifysKeyPageLeadsToSpotifyOnTheWebOnlyWhereItIsOffered() {
-        for (officialOnly in listOf(false, true)) {
-            val data = tmp.newFolder("keyless$officialOnly")
+        for (works in listOf(false, true)) for (officialOnly in listOf(false, true)) {
+            SpotifyWebServerProvider.worksHere = works
+            val data = tmp.newFolder("keyless$officialOnly$works")
             installServerConnectors(officialOnly)
             val env = ServerEnv(data, Strings.load(null), "https://songport.example.org")
             val server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
@@ -581,10 +606,22 @@ class WebConnectorsTest {
                 assertFalse(page.contains("the other route"))
                 val named = page.contains("Without Premium, sign in with &quot;Spotify (web)&quot; instead: it needs no key.")
                 val button = page.contains("""name="service" value="spotify_bridge"><button class="secondary">Use Spotify (web) instead</button>""")
-                assertEquals("named, officialOnly=$officialOnly", !officialOnly, named)
-                assertEquals("button, officialOnly=$officialOnly", !officialOnly, button)
+                assertEquals("named, officialOnly=$officialOnly works=$works", works && !officialOnly, named)
+                assertEquals("button, officialOnly=$officialOnly works=$works", works && !officialOnly, button)
+                // Where that way does not work nobody is sent there, and the first step says what is left.
+                assertEquals(works, "Without Premium, Spotify can&#39;t be connected" !in page)
+                if (officialOnly) continue
+                fun body(path: String) = client.send(HttpRequest.newBuilder(URI("$base$path")).header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString()).body()
+                env.store.updateSettings { it.copy(connectors = it.connectors + "spotify_bridge") }
+                val web = body("/connectors/spotify_bridge")
+                val said = web.indexOf("work on Desktop and Docker right now")
+                assertEquals("said on its page, works=$works", !works, said >= 0)
+                assertTrue("before the cookies are asked", said < web.indexOf("""name="cookies""""))
+                assertTrue("and connecting stays possible", "/connectors/spotify_bridge/connect" in web)
+                assertEquals("said in the chooser too, works=$works", !works, "work on Desktop and Docker right now" in body("/connectors/add?service=spotify"))
             } finally {
                 server.stop(0)
+                SpotifyWebServerProvider.worksHere = false
             }
         }
         installServerConnectors()
