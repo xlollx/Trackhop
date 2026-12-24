@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.platform.env
+import com.xlollx.songport.sync.SearchText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -172,7 +173,7 @@ fun FilesScreen(onClose: () -> Unit, onSendTo: (id: String, name: String) -> Uni
     }
     val export = rememberPlaylistExporter { uri, format -> writeExport(uri, format) }
 
-    val filtered = lists.filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
+    val filtered = SearchText.filter(lists, query) { it.name }
     // Backups group under their service, then by playlist: the newest version is the row, the
     // older ones fold under it. Imports and other files sit under a plain heading.
     val groups = filtered.groupBy { it.service ?: "" }
