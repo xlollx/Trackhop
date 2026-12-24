@@ -77,7 +77,7 @@ object AppPlugins {
         system = "Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}",
         log = { Diagnostics.lines(ctx.applicationContext, System.currentTimeMillis() - ReportText.SINCE_MS) },
         // Without its id: this text is one the store builds show and send.
-        plugins = { listOfNotNull(PluginReports.app(ctx)?.let { PluginLines.app(it, named = false) }) + reportLines(ctx) },
+        plugins = { listOfNotNull(PluginReports.app(ctx)?.let { PluginLines.app(it) }) + reportLines(ctx) },
         addOn = { PluginReports.log(ctx) { Diagnostics.since(it, System.currentTimeMillis() - ReportText.SINCE_MS) } },
     )
 
