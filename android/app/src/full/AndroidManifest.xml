@@ -19,6 +19,14 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|navigation"
             android:theme="@style/Theme.Songport" />
+        <!-- "A service that's missing": a music site shown to Trackhop by the user, which becomes a source to
+             read from. This build only. Not remade when the screen turns: the site's page stays. -->
+        <activity
+            android:name=".ui.DiyGuideActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|navigation"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Songport" />
         <!-- The :bridge module's setlist.fm screen is for the store builds, through the separate
              plugin app (where it is exported): this build has its own, above, and never exports it. -->
         <activity

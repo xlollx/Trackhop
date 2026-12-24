@@ -1,0 +1,167 @@
+package com.xlollx.songport.diy
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+
+/**
+ * What the guide decides, whatever screen it is on: which address may be opened, the recipe that comes out of the two lists found,
+ * the playlist the user opened, whether the count is right. No screen, no network, nothing kept.
+ */
+object DiyGuide {
+    sealed interface Address {
+        /** [url] may be opened: `https`, a name on the internet, no other port. */
+        data class Site(val url: String, val host: String) : Address
+
+        /** Trackhop reads it already, with the first of [services] this build has (their ids). */
+        data class Known(val services: List<String>, val url: String, val host: String) : Address
+
+        data object Wrong : Address
+    }
+
+    /** What the user typed: "music.example.com", a whole address, one with `http://` (opened with `https` all the same). */
+    fun address(typed: String): Address {
+        val t = typed.trim()
+        if (t.isEmpty() || t.any { it.isWhitespace() }) return Address.Wrong
+        val scheme = t.substringBefore("://", "").lowercase()
+        if (scheme !in setOf("", "http", "https")) return Address.Wrong
+        val u = ("https://" + if (scheme.isEmpty()) t.removePrefix("//") else t.substringAfter("://")).toHttpUrlOrNull() ?: return Address.Wrong
+        if (u.port != 443 || u.username.isNotEmpty() || u.password.isNotEmpty() || !RecipeFormat.isHost(u.host)) return Address.Wrong
+        KNOWN.firstOrNull { it.first.matches(u.host) }?.let { return Address.Known(it.second, u.toString(), u.host) }
+        return Address.Site(u.toString(), u.host)
+    }
+
+    /** The part of [host] that is the site's own: `example.com` of `music.example.com`. */
+    fun siteOf(host: String): String = DiyNames.site(host)
+
+    /** Whether [host] belongs to the site opened at [start], whose pages the guide may look at. */
+    fun ofSite(host: String?, start: String): Boolean = host != null && siteOf(start).let { host == it || host.endsWith(".$it") }
+
+    /** A name to start from: "Musicablu" for `www.musicablu.example`. */
+    fun suggestedName(host: String): String = siteOf(host).substringBefore('.').split('-').filter { it.isNotEmpty() }
+        .joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }.take(RecipeFormat.MAX_NAME).trim().takeIf(RecipeFormat::isName).orEmpty()
+
+    // ------------------------------------------------------------------ the recipe
+
+    /** [page]: the address the playlists were on, which a later reading opens out of sight. */
+    fun recipe(name: String, page: String, playlists: FoundList, tracks: FoundList, desktop: Boolean): Recipe? {
+        val lists = playlists.call ?: return null
+        val songs = tracks.call ?: return null
+        // Both lists number what is the user's alone from me.1 on: the same value keeps one number, another one gets its own.
+        val local = LinkedHashMap(playlists.local)
+        val renamed = HashMap<String, String>()
+        for ((k, v) in tracks.local) renamed[k] = local.entries.firstOrNull { it.value == v }?.key ?: (1..9).map { "me.$it" }.firstOrNull { it !in local }?.also { local[it] = v } ?: return null
+        val first = hostOf(page) ?: playlists.host
+        val hosts = listOf(first, playlists.host, tracks.host).distinct().sorted()
+        val headers = (playlists.headers + tracks.headers).distinct().filter(RecipeFormat::isHeader).sorted().take(RecipeLimits.MAX_HEADERS)
+        fun with(start: String) = Recipe(
+            name, "", Recipe.Site(start, hosts, desktop), Recipe.Session(true, headers), Recipe.Pace(),
+            lists, songs.copy(request = renumbered(songs.request, renamed)), null, local,
+        ).takeIf { RecipeFormat.refusal(it) == null }
+        // The page itself when it can be said in a recipe, else the site's first one.
+        return with(plain(page) ?: "https://$first/") ?: with("https://$first/")
+    }
+
+    private fun hostOf(url: String): String? = url.toHttpUrlOrNull()?.takeIf { it.isHttps && it.port == 443 }?.host
+
+    /** [page] without its query, which may carry a token, nor a fragment that is more than a place on the site. */
+    private fun plain(page: String): String? {
+        val path = page.substringBefore('#').substringBefore('?')
+        val place = page.substringAfter('#', "").takeIf { PLACE.matches(it) }
+        return hostOf(page)?.let { h -> if (path == "https://$h") "$path/" else path }?.let { if (place == null) it else "$it#$place" }
+    }
+
+    private val PLACE = Regex("!?/[A-Za-z0-9/_-]{0,100}")
+
+    private fun renumbered(q: CallTemplate, names: Map<String, String>): CallTemplate {
+        if (names.all { it.key == it.value }) return q
+        fun text(s: String) = ME.replace(s) { m -> names[m.groupValues[1]]?.let { "{$it${m.groupValues[2]}}" } ?: m.value }
+        fun json(e: JsonElement): JsonElement = when (e) {
+            is JsonObject -> JsonObject(e.mapValues { json(it.value) })
+            is JsonArray -> JsonArray(e.map(::json))
+            is JsonPrimitive -> if (e.isString) JsonPrimitive(text(e.content)) else e
+        }
+        return q.copy(url = text(q.url), json = q.json?.let(::json), form = q.form?.mapValues { text(it.value) })
+    }
+
+    private val ME = Regex("\\{(me\\.[1-9])(#?)\\}")
+
+    // ------------------------------------------------------------------ the playlist, and its count
+
+    /**
+     * The playlist the user opened, among [rows] as they were read again: the one whose code is in the newest of [pages] (the
+     * browser's addresses), else in the newest of [requests] (addresses and bodies). Null when it is none of them.
+     */
+    fun opened(rows: List<RecipeRow>, pages: List<String>, requests: List<String>): RecipeRow? {
+        fun of(texts: List<String>, least: Int): RecipeRow? = texts.asReversed().firstNotNullOfOrNull { t ->
+            rows.filter { r -> r[RowField.ID]!!.let { it.length >= least && holds(t, it) } }.maxByOrNull { it[RowField.ID]!!.length }
+        }
+        return of(pages, 2) ?: of(requests, 3)
+    }
+
+    private fun holds(text: String, code: String): Boolean {
+        for (c in setOf(code, Placeholder.encoded(code))) {
+            var i = text.indexOf(c)
+            while (i >= 0) {
+                if (text.getOrNull(i - 1)?.isLetterOrDigit() != true && text.getOrNull(i + c.length)?.isLetterOrDigit() != true) return true
+                i = text.indexOf(c, i + 1)
+            }
+        }
+        return false
+    }
+
+    /** Whether what was read is what the site counts; true where it counts nothing. */
+    fun countIsRight(l: RecipeListing): Boolean = l.unreadable == 0 && (l.total == null || l.total == l.rows.size)
+
+    // ------------------------------------------------------------------ a column with the wrong name
+
+    /** What a column of texts can be: these alone can be mixed up. */
+    val TEXTS = listOf(RowField.TITLE, RowField.ARTISTS, RowField.ALBUM)
+
+    /** [recipe] with the columns [a] and [b] of the songs changed over; null where that makes no recipe. */
+    fun swapped(recipe: Recipe, a: RowField, b: RowField): Recipe? {
+        if (a !in TEXTS || b !in TEXTS) return null
+        val map = recipe.tracks.map
+        val pa = map.fields[a] ?: return null
+        val pb = map.fields[b] ?: return null
+        // Only the artists can be several: any other is the first of them.
+        fun one(p: JsonPath, f: RowField) = if (f == RowField.ARTISTS) p else JsonPath.of(p.steps.map { if (it == JsonPath.All) JsonPath.At(0) else it }, p.fromTop) ?: p
+        return recipe.copy(tracks = recipe.tracks.copy(map = map.copy(fields = map.fields + mapOf(a to one(pb, a), b to one(pa, b))))).takeIf { RecipeFormat.refusal(it) == null }
+    }
+
+    /** The rows already read, as [swapped] would read them. */
+    fun swapped(rows: List<RecipeRow>, a: RowField, b: RowField): List<RecipeRow> = rows.map { r ->
+        fun of(f: RowField, to: RowField) = r.values[f]?.let { if (to == RowField.ARTISTS) it else it.take(1) }
+        RecipeRow(r.values - a - b + listOfNotNull(of(b, a)?.let { a to it }, of(a, b)?.let { b to it }))
+    }
+
+    // ------------------------------------------------------------------ what a received recipe asks
+
+    /** One call of a recipe, for the user to read: what for, where. */
+    class Asks(val what: What, val host: String, val path: String) { enum class What { PLAYLISTS, SONGS, LIKED } }
+
+    /** Every call [r] can make. In a path "…" stands where a code goes. */
+    fun asks(r: Recipe): List<Asks> = listOfNotNull(Asks.What.PLAYLISTS to r.playlists, Asks.What.SONGS to r.tracks, r.liked?.let { Asks.What.LIKED to it }).map { (w, c) ->
+        val rest = c.request.url.substringAfter("https://")
+        Asks(w, rest.substringBefore('/').substringBefore('?'), "/" + rest.substringBefore('?').substringAfter('/', "").replace(Regex("\\{[^}]*\\}"), "…"))
+    }
+
+    // ------------------------------------------------------------------ the sites Trackhop reads already
+
+    private fun site(pattern: String, vararg services: String) = Regex("(?:[a-z0-9-]+\\.)*(?:$pattern)") to services.toList()
+
+    /** A site's name and the services that read it, the official one first. A service this build does not have is none ([Address.Known.services]). */
+    private val KNOWN = listOf(
+        site("spotify\\.com", "spotify", "spotify_bridge"), site("deezer\\.com", "deezer", "deezer_bridge"), site("tidal\\.com", "tidal"),
+        site("music\\.apple\\.com", "apple", "apple_bridge"), site("music\\.youtube\\.com", "ytm", "youtube"), site("youtube\\.com", "youtube", "ytm"),
+        site("music\\.amazon\\.(?:com|[a-z]{2}|co\\.[a-z]{2}|com\\.[a-z]{2})", "amazon"), site("qobuz\\.com", "qobuz_web"), site("soundcloud\\.com", "soundcloud"),
+        site("anghami\\.com", "anghami_web"), site("gaana\\.com", "gaana_web"), site("audiomack\\.com", "audiomack_web"), site("tunefind\\.com", "tunefind_web"),
+        site("liveone\\.com", "liveone_web"), site("kkbox\\.com", "kkbox"), site("last\\.fm", "lastfm"), site("libre\\.fm", "librefm"), site("listenbrainz\\.org", "listenbrainz"),
+        site("audius\\.co", "audius"), site("jamendo\\.com", "jamendo"), site("ibroadcast\\.com", "ibroadcast"), site("music\\.yandex\\.(?:ru|com|by|kz|uz)", "yandex_music"),
+    )
+
+    /** Every id [address] can name: a test holds them against the services there are. */
+    val knownServices: Set<String> get() = KNOWN.flatMapTo(LinkedHashSet()) { it.second }
+}

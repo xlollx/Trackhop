@@ -35,6 +35,10 @@ class WebEngine(val config: Config) {
      * @param fullUrl the player's page, loaded by [warm]
      * @param hosts the hosts (and their subdomains) a call may go to
      * @param desktop the desktop identity and wide page, as the service's sign-in has
+     * @param dress what else the hidden page needs, called before it loads anything (main thread)
+     * @param watch every request the page makes, before it leaves (a thread of the WebView's own); an
+     *   answer given here is the page's in place of the site's (tests)
+     * @param quiet the site is nobody's business: no line of the log names its host
      */
     class Config(
         val service: String,
@@ -44,9 +48,23 @@ class WebEngine(val config: Config) {
         val hosts: List<String>,
         val desktop: Boolean = true,
         val idleMs: Long = 3 * 60_000L,
+        val dress: ((WebView) -> Unit)? = null,
+        val watch: ((android.webkit.WebResourceRequest) -> android.webkit.WebResourceResponse?)? = null,
+        val quiet: Boolean = false,
     )
 
     class Response(val code: Int, val body: String, val url: String)
+
+    /** What came of [fetchOnce]: an answer ([checks]: the site's guard gave it in the site's place), or why there is none. */
+    sealed interface Once {
+        class Answer(val code: Int, val body: String, val url: String, val checks: Boolean) : Once
+        /** The site sent the call to another address, which was not followed. */
+        data object Redirected : Once
+        data object TooLong : Once
+        data object TimedOut : Once
+        /** [started]: the site's page was there, and the call itself failed. */
+        class Failed(val started: Boolean) : Once
+    }
 
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var web: WebView? = null
@@ -54,10 +72,14 @@ class WebEngine(val config: Config) {
     @Volatile private var broken = false
     /** Why the page did not load, in the network's words, when it was the connection ([NetWords.pageLoad]). */
     @Volatile private var loadError: String? = null
+    /** Where the hidden page ended up: a site that wants a new sign-in sends it elsewhere. */
+    @Volatile var landed: String? = null
+        private set
     @Volatile var warmed = false
         private set
     private val ids = AtomicLong(1)
     private val pending = ConcurrentHashMap<String, CompletableFuture<Response>>()
+    private val onceAsked = ConcurrentHashMap<String, CompletableFuture<Once>>()
     private val use = EngineUse()
     private val idle = Runnable { use.ifIdle { teardown("idle") } }
 
@@ -81,6 +103,27 @@ class WebEngine(val config: Config) {
         return using {
             ensureStarted(ctx.applicationContext, config.startUrl)
             call(method, url, headers, body, contentType, credentials, timeoutMs)
+        }
+    }
+
+    /** The hidden page, loaded if it was not: what a caller that waits for something the page itself does begins with. False: it did not load. */
+    fun open(ctx: Context): Boolean = using { runCatching { ensureStarted(ctx.applicationContext, config.startUrl) }.isSuccess }
+
+    /**
+     * One call to a whole host of [hosts], for a site that is not one of Trackhop's connectors: no redirect is followed, no more than
+     * [maxBytes] are read, and whatever fails is said without a word of the site.
+     */
+    fun fetchOnce(ctx: Context, hosts: Set<String>, method: String, url: String, headers: Map<String, String>, body: String?, contentType: String?, credentials: Boolean, maxBytes: Long, timeoutMs: Long): Once {
+        if (!url.startsWith("https://") || Scripts.hostOf(url) !in hosts) return Once.Failed(started = false)
+        return using {
+            try { ensureStarted(ctx.applicationContext, config.startUrl) } catch (_: BridgeException) { return@using Once.Failed(started = false) }
+            val id = ids.getAndIncrement().toString()
+            val future = CompletableFuture<Once>()
+            onceAsked[id] = future
+            val all = if (contentType != null) headers + ("Content-Type" to contentType) else headers
+            val script = Scripts.fetchOnce(IFACE, id, method, url, all, body, credentials, maxBytes)
+            main.post { web?.evaluateJavascript(script, null) ?: future.complete(Once.Failed(started = false)) }
+            try { future.get(timeoutMs, TimeUnit.MILLISECONDS) } catch (_: TimeoutException) { Once.TimedOut } finally { onceAsked.remove(id) }
         }
     }
 
@@ -132,6 +175,10 @@ class WebEngine(val config: Config) {
         fun done(id: String, status: Int, text: String, url: String) { pending[id]?.complete(Response(status, text, url)) }
         @JavascriptInterface
         fun fail(id: String, message: String) { pending[id]?.completeExceptionally(RuntimeException(message)) }
+        @JavascriptInterface
+        fun once(id: String, what: String, status: Int, text: String, url: String, checks: Boolean) {
+            onceAsked[id]?.complete(when (what) { "answer" -> Once.Answer(status, text, url, checks); "redirected" -> Once.Redirected; "long" -> Once.TooLong; else -> Once.Failed(started = true) })
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
@@ -150,9 +197,12 @@ class WebEngine(val config: Config) {
                     Slots.apply(w, config.service, config.slot)
                     w.settings.apply { javaScriptEnabled = true; domStorageEnabled = true }
                     if (config.desktop) { BridgeUa.apply(app, w); DesktopPage.apply(w) }
+                    config.dress?.invoke(w)
                     w.addJavascriptInterface(sink, IFACE)
-                    w.webViewClient = object : SafeWebViewClient() {
-                        override fun onPageFinished(view: WebView, url: String) { latch.countDown() }
+                    w.webViewClient = object : SafeWebViewClient(quiet = config.quiet) {
+                        override fun shouldInterceptRequest(view: WebView, request: android.webkit.WebResourceRequest): android.webkit.WebResourceResponse? =
+                            config.watch?.invoke(request) ?: super.shouldInterceptRequest(view, request)
+                        override fun onPageFinished(view: WebView, url: String) { landed = url; latch.countDown() }
                         override fun onReceivedError(view: WebView, req: android.webkit.WebResourceRequest, err: android.webkit.WebResourceError) {
                             if (req.isForMainFrame) {
                                 val d = err.description?.toString()
@@ -202,6 +252,35 @@ class WebEngine(val config: Config) {
                   fetch(${js(url)}, {method: ${js(method)}, credentials: ${if (credentials) "'include'" else "'omit'"}, headers: $h$b})
                     .then(function(r){ return r.text().then(function(t){ $iface.done(${js(id)}, r.status, t, String(r.url || '')); }); })
                     .catch(function(e){ $iface.fail(${js(id)}, String(e)); });
+                })();
+            """.trimIndent()
+        }
+
+        /** [fetch] for [WebEngine.fetchOnce]: stops at a redirect, and past [maxBytes] of the answer. */
+        fun fetchOnce(iface: String, id: String, method: String, url: String, headers: Map<String, String>, body: String?, credentials: Boolean, maxBytes: Long): String {
+            val h = headers.entries.joinToString(",", "{", "}") { (k, v) -> "${js(k)}: ${js(v)}" }
+            val b = if (body != null && method != "GET" && method != "HEAD") ", body: ${js(body)}" else ""
+            return """
+                (function(){
+                  var end = function(what, status, text, url, checks){ $iface.once(${js(id)}, what, status, text, url, checks); };
+                  fetch(${js(url)}, {method: ${js(method)}, redirect: 'manual', cache: 'no-store', credentials: ${if (credentials) "'include'" else "'omit'"}, headers: $h$b})
+                    .then(function(r){
+                      if (r.type === 'opaqueredirect') { end('redirected', 0, '', '', false); return; }
+                      var checks = r.headers.get('cf-mitigated') === 'challenge', from = String(r.url || '');
+                      if (!r.body) { end('answer', r.status, '', from, checks); return; }
+                      var reader = r.body.getReader(), decoder = new TextDecoder(), parts = [], size = 0;
+                      var next = function(){
+                        return reader.read().then(function(c){
+                          if (c.done) { parts.push(decoder.decode()); end('answer', r.status, parts.join(''), from, checks); return; }
+                          size += c.value.length;
+                          if (size > $maxBytes) { reader.cancel(); end('long', 0, '', '', false); return; }
+                          parts.push(decoder.decode(c.value, {stream: true}));
+                          return next();
+                        });
+                      };
+                      return next();
+                    })
+                    .catch(function(){ end('failed', 0, '', '', false); });
                 })();
             """.trimIndent()
         }

@@ -200,7 +200,7 @@ class RecipeRunner(
             ?: request.form?.let { f -> Placeholder.form(f, values).entries.joinToString("&") { (k, v) -> Placeholder.encoded(k) + "=" + Placeholder.encoded(v) } }
         val call = RecipeCall(
             service, hosts, request.method.name, url, body, if (request.json != null) "application/json" else if (request.form != null) "application/x-www-form-urlencoded" else null,
-            recipe.session.cookies, recipe.session.headers, recipe.site.desktop,
+            recipe.session.cookies, recipe.session.headers, recipe.site.desktop, start = recipe.site.start,
         )
         val a = try {
             pace.call(recipe.pace.everyMs, recipe.pace.maxCallsPerRun) {
