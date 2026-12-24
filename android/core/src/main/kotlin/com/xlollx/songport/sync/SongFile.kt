@@ -65,7 +65,7 @@ internal object SongFile {
 
     private fun plain(s: String): String = if (s.none { it == TAB || it == '\n' || it == '\r' }) s else s.replace(Regex("[\t\r\n]+"), " ")
 
-    fun head(f: File): Head? = runCatching { f.inputStream().use { head(it) } }.getOrNull()
+    fun head(f: File): Head? = runCatching { f.inputStream().buffered(1024).use { head(it) } }.getOrNull()
 
     /** Reads up to the end of the first line, and no further. */
     private fun head(s: InputStream): Head? {

@@ -27,6 +27,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class WatchedPlaylistsFlowTest : FlowTest() {
+    /** Read and changed off the main thread: under the Compose rule's own clock a change can be missed. */
+    override val drawnAsInTheApp = true
     private val env get() = AndroidEnv.of(app)
 
     @Before @After fun nothingWatched() {
