@@ -6,19 +6,21 @@
 # never used. Started with --user (or a platform's own user): runs as it is.
 #
 # The `browser` image (server/Dockerfile) has a Chromium beside the server. With the command `browser` only
-# that runs, for a second container next to the plain image. Without it the server runs and the browser's
+# that runs, for a second container next to the plain image (`browser check`: tries it and says so). Without it the server runs and the browser's
 # own program beside it, as a user of its own that cannot read the server's data.
 set -e
 server=/opt/songport/bin/songport-server
 browser=/opt/songport/bin/trackhop-browser
 if [ "${1:-}" = browser ]; then
+  shift
   home=${TRACKHOP_BROWSER_DATA:-/browser}
   export HOME="$home" TRACKHOP_BROWSER_DATA="$home"
-  : > /tmp/trackhop-only-browser
-  if [ "$(id -u)" != 0 ]; then exec "$browser"; fi
+  # `browser check` only tries the browser and leaves; without a word the container is the browser's (HEALTHCHECK).
+  if [ $# = 0 ]; then : > /tmp/trackhop-only-browser; fi
+  if [ "$(id -u)" != 0 ]; then exec "$browser" "$@"; fi
   mkdir -p "$home"
   chown -R browser:browser "$home" 2>/dev/null || true
-  exec setpriv --reuid=browser --regid=browser --clear-groups -- "$browser"
+  exec setpriv --reuid=browser --regid=browser --clear-groups -- "$browser" "$@"
 fi
 data=${SONGPORT_DATA:-/data}
 # Render gives the service's public address here; SONGPORT_URL, when set, wins.

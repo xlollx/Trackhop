@@ -5,6 +5,13 @@ released together as `server-v<version>`. The app keeps its own (`v1.x`, `v2.x`)
 server version runs is the app's of the same commit, shown in the page footer. Up to the app's 1.3.8
 the Docker image carried the app's version.
 
+## 2.6.0
+
+- **Sign in with the browser** (preview; tried on made-up pages, not yet on real accounts): nothing to copy any more. On Desktop a window of your own Chrome, Edge, Brave or Chromium opens on the service's page, with a profile of its own; on Docker the window of a browser next to Trackhop is shown inside Trackhop's page, from a computer or a phone. For YouTube Music, Spotify (web), Deezer (web), Audiomack, LiveOne, Tunefind, Gaana, Qobuz and Anghami; pasting a session stays. [Desktop](https://trackhop.org/guide/desktop#sign-in-with-the-browser), [Docker](https://trackhop.org/guide/docker#sign-in-with-the-browser)
+- **Apple Music without a key, SoundCloud with your account and Amazon Music** (unofficial, preview) are now on Desktop and Docker too, through that browser. Amazon Music on Linux and Docker asks you to read a notice first.
+- **Docker**: a second image, `ghcr.io/xlollx/trackhop:browser`, with that browser inside, as one container or as a second one next to the plain image, which stays as it is. Made again every week with the browser's security updates.
+- **Sessions keep saying who they are**: the calls made with a session carry the user agent, client hints and language of the browser it was made in, also after that browser is updated. A session you paste can do the same: tick "I copied it from this same browser".
+
 ## 2.5.0
 
 - **A new sync at a time of day starts by itself.** One set for "daily at 07:30" or for chosen days waited for a first run by hand and never started without it, on the phone, on Desktop and in Docker. Syncs that are still waiting begin at their next chosen time after the update, not all at once.
@@ -183,7 +190,6 @@ Released with the app's 2.4.0.
 
 ## 2.3.0 — 2026-12-04
 
-- **Hidden browser** (preview, docs/desktop-webengine.md): on Desktop, *Sign in with the browser* for YouTube Music, Spotify (web) and Deezer (web) opens the service's own sign-in page in a window of the computer's Chrome or Edge (own profile, nothing added to the package); the same browser without a window lets Spotify's web player hand out its token again and renews YouTube Music's session. Docker: the same with a Chromium container (`TRACKHOP_BROWSER_CDP`), signing in by pasting cookies as before.
 - **Tunefind** (unofficial): the songs of a TV episode, season, film or game from its Tunefind link, with Tunefind's store links as exact matches where the destination is Spotify, Apple Music and the like; with your cookies (alpha), the songs you favourited and the new songs of titles you follow, read only.
 
 ## 2.2.6

@@ -243,6 +243,29 @@ internal class BrowserAgent(
             ProcessBuilder("unshare", "--user", "--pid", "--fork", "true").redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().let { it.waitFor(5, TimeUnit.SECONDS) && it.exitValue() == 0 }
         }.getOrDefault(false)
 
+        /**
+         * `trackhop-entrypoint browser check`: a window opened here on an empty page of ours, its picture, its
+         * closed profile read, then all of it gone. Null when it works, else what did not. Asks nothing of the network.
+         */
+        internal fun check(launcher: BrowserLauncher, home: File, displayServer: List<String>, say: (String) -> Unit = ::println): String? {
+            val key = java.math.BigInteger(256, java.security.SecureRandom()).toString(36).padStart(50, '0')
+            return BrowserAgent(launcher, home, displayServer, key, log = say).start(InetAddress.getLoopbackAddress(), 0).use { agent ->
+                val place = RemoteBrowser("127.0.0.1:${agent.port}", key)
+                val profile = "check"
+                try {
+                    place.startPage(null).use { first ->
+                        place.window(profile, WindowStart(first.url, 1000, 700)).use { w ->
+                            val who = first.identity(30_000) ?: return "the browser opened no page"
+                            if (w.display?.next(0, 10_000) == null) return "the display showed nothing"
+                            say("The browser says it is: ${who.userAgent}")
+                        }
+                    }
+                    place.read(profile).use { it.cookies() }
+                    null
+                } catch (e: BrowserException) { e.message } finally { runCatching { place.forget(profile) } }
+            }
+        }
+
         /** The container's start (server/Dockerfile, `trackhop-browser`). */
         @JvmStatic
         fun main(args: Array<String>) {
@@ -252,6 +275,11 @@ internal class BrowserAgent(
             val display = env["TRACKHOP_BROWSER_DISPLAY"] ?: "/usr/bin/Xtigervnc"
             if (!exe.isFile || !File(display).isFile) { println("This image has no browser: use ghcr.io/xlollx/trackhop:browser"); exitProcess(1) }
             val launcher = BrowserLauncher(exe, File(home, "profiles"), extra = own() + env["TRACKHOP_BROWSER_ARGS"]?.split(' ')?.filter { it.isNotBlank() }.orEmpty(), environment = mapOf("HOME" to home.path))
+            if (args.firstOrNull() == "check") {
+                val problem = check(launcher, home, listOf(display))
+                println(if (problem == null) "The browser works here." else "The browser does not work here: $problem")
+                exitProcess(if (problem == null) 0 else 1)
+            }
             val agent = BrowserAgent(launcher, home, listOf(display), env["TRACKHOP_BROWSER_KEY"]?.trim()?.takeIf { it.isNotEmpty() })
                 .start(env["TRACKHOP_BROWSER_BIND"]?.let { InetAddress.getByName(it) }, env["TRACKHOP_BROWSER_PORT"]?.toIntOrNull() ?: PORT)
             println("Trackhop browser: ready on port ${agent.port}, ${agent.version() ?: "version unknown"}. It starts a browser only when Trackhop asks.")

@@ -18,8 +18,9 @@ COPY android/app/src/main/res android/app/src/main/res
 COPY server server
 RUN gradle -p server installDist --no-daemon --quiet
 
-# What both images below take from here, at the paths it has in them: the browser image can so be made
-# again from a published release, unchanged (.github/workflows/browser-image.yml).
+# What both images below take from here, at the paths it has in them: so the browser image can take it from
+# a published release instead (--build-context files=docker-image://…, .github/workflows/browser-image.yml),
+# and be made again every week with the browser's updates and the very same Trackhop.
 FROM scratch AS files
 COPY --from=build /src/server/build/install/songport-server /opt/songport
 COPY --chmod=755 server/docker-entrypoint.sh /usr/local/bin/trackhop-entrypoint
@@ -47,7 +48,8 @@ RUN groupadd --system songport && useradd --system --gid songport --home-dir /da
     && mkdir -p /data /browser && chown songport:songport /data && chown browser:browser /browser && chmod 700 /browser
 COPY --from=java /opt/java/openjdk /opt/java/openjdk
 COPY server/browser-policies.json /etc/chromium/policies/managed/trackhop.json
-COPY --from=files / /
+COPY --from=files /opt/songport /opt/songport
+COPY --from=files /usr/local/bin/trackhop-entrypoint /usr/local/bin/trackhop /usr/local/bin/
 ENV JAVA_HOME=/opt/java/openjdk SONGPORT_DATA=/data SONGPORT_PORT=8080 LANG=C.UTF-8 LC_ALL=C.UTF-8 PATH="/usr/local/bin:/opt/songport/bin:/opt/java/openjdk/bin:${PATH}"
 ENV SONGPORT_SERVER_OPTS="-XX:+ExitOnOutOfMemoryError" TRACKHOP_WITH_BROWSER=1
 VOLUME /data

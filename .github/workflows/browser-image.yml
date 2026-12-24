@@ -1,0 +1,116 @@
+name: Browser image
+
+# ghcr.io/xlollx/trackhop:browser and :<version>-browser: the published server image of the last version,
+# unchanged, beside Debian's Chromium (server/Dockerfile, target `browser`; docs/desktop-webengine.md).
+# Made after every release, and again every week: a browser needs its security updates also in the weeks
+# when Trackhop has none. The plain image is never touched here. server.yml tries it on every branch.
+on:
+  workflow_run:
+    workflows: [ Server ]
+    types: [ completed ]
+    branches: [ main ]
+  schedule:
+    - cron: '23 3 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-image
+  cancel-in-progress: false
+
+jobs:
+  browser:
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write   # the image on ghcr.io
+    env:
+      DOCKERHUB: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+      DOCKERHUB_REPOSITORY: ${{ vars.DOCKERHUB_REPOSITORY || 'xlollx/trackhop' }}
+      IMAGE: ghcr.io/xlollx/trackhop
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Which version
+        # server/VERSION once it is out. Nothing to do for one from before the browser, and after a push
+        # that released nothing (the week's own run takes care of the updates).
+        id: version
+        run: |
+          version=$(tr -d '[:space:]' < server/VERSION)
+          todo=true
+          if ! docker pull -q "$IMAGE:$version"; then echo "::notice::$version is not out yet"; todo=false
+          elif ! docker run --rm --entrypoint test "$IMAGE:$version" -x /opt/songport/bin/trackhop-browser; then echo "::notice::$version has no browser program"; todo=false
+          elif [ "$GITHUB_EVENT_NAME" = workflow_run ] && docker buildx imagetools inspect "$IMAGE:$version-browser" > /dev/null 2>&1; then echo "::notice::$version-browser is out"; todo=false
+          fi
+          { echo "name=$version"; echo "todo=$todo"; } >> "$GITHUB_OUTPUT"
+
+      - name: Image to try
+        if: steps.version.outputs.todo == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: server/Dockerfile
+          target: browser
+          platforms: linux/amd64
+          build-contexts: files=docker-image://${{ env.IMAGE }}:${{ steps.version.outputs.name }}
+          pull: true
+          no-cache: true
+          load: true
+          tags: trackhop:ci-browser
+
+      - name: It works, as one container and as two
+        if: steps.version.outputs.todo == 'true'
+        run: scripts/try_browser_image.sh trackhop:ci-browser
+
+      - name: Login to Docker Hub
+        if: steps.version.outputs.todo == 'true' && env.DOCKERHUB == 'true'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Tags
+        if: steps.version.outputs.todo == 'true'
+        id: tags
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          images="$IMAGE"
+          if [ "$DOCKERHUB" = true ]; then images="$images docker.io/$DOCKERHUB_REPOSITORY"; fi
+          {
+            echo 'list<<EOF'
+            for image in $images; do echo "$image:browser"; echo "$image:$VERSION-browser"; done
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Image
+        # Built again for both platforms, from the packages of a moment ago.
+        if: steps.version.outputs.todo == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: server/Dockerfile
+          target: browser
+          platforms: linux/amd64,linux/arm64
+          build-contexts: files=docker-image://${{ env.IMAGE }}:${{ steps.version.outputs.name }}
+          pull: true
+          push: true
+          tags: ${{ steps.tags.outputs.list }}

@@ -357,6 +357,9 @@ for an empty one.
 | `TZ` | `UTC` | Your time zone, such as `Europe/Rome`: the times of the scheduled syncs and of the log are in it. The schedules page shows the server's time. |
 | `SONGPORT_PORT` | `8080` | Port inside the container. |
 | `SONGPORT_DATA` | `/data` | Where everything is kept (the volume). |
+| `TRACKHOP_BROWSER_HOST` | none | The name of the browser's container, to [sign in with the browser](#sign-in-with-the-browser). The `browser` image has one inside and sets it by itself. |
+| `TRACKHOP_BROWSER_KEY` | made by itself | What the two containers know each other by; the same on both. Needed only when several Trackhops share a Docker network. |
+| `TRACKHOP_BROWSER` | on | `off`: no browser, also in the `browser` image. |
 | `PUID`, `PGID` | the image's own user | The user and group that own the data folder and run Trackhop, for a folder that has to stay yours on a NAS (Unraid: `99` and `100`). Never `0`: Trackhop does not run as root. |
 | `SPOTIFY_CLIENT_ID`, `TIDAL_CLIENT_ID`, `DEEZER_APP_ID`, `GOOGLE_CLIENT_ID`, `LASTFM_API_KEY` | none | Your keys, if you'd rather pass them here than type them in the page. |
 | `TICKETMASTER_API_KEY` | none | A Ticketmaster Consumer Key (never its secret) for Tools › Concerts, for everyone on this server; each person can also save their own in Settings. Without one, MusicBrainz's dates only. |
@@ -401,16 +404,124 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 | Audiomack | yes (unofficial, experimental) | The `otoken` and `osecret` cookies of a browser signed in to audiomack.com, see [below](#audiomack-unofficial) |
 | CSV files | yes | Put them in `csv/` inside the data volume |
 | YouTube Music | yes (unofficial, experimental) | The cookies of a browser where you are signed in: [see below](#youtube-music-unofficial) |
-| Spotify (web) | not right now: Spotify changed its page, use your own key above (unofficial, experimental) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
+| Spotify (web) | only with [Trackhop's browser](#sign-in-with-the-browser): Spotify changed its page; or use your own key above (unofficial, experimental) | The `sp_dc` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
 | Deezer (web) | yes (unofficial) | The `arl` cookie of a browser where you are signed in: [see below](#spotify-and-deezer-without-a-key-unofficial) |
 | LiveOne, Qobuz (web) | yes (unofficial) | A session copied from a browser where you are signed in: [LiveOne](#liveone-unofficial), [Qobuz](#qobuz-unofficial) |
 | Anghami (web) | yes (unofficial, preview) | A session copied from a browser where you are signed in: [Anghami](#anghami-unofficial) |
-| Amazon Music, Apple Music | no | See below |
+| Apple Music, SoundCloud with your account (unofficial, preview) | yes, with [Trackhop's browser](#sign-in-with-the-browser) | Your usual sign-in, in a window inside Trackhop's page |
+| Amazon Music (unofficial, preview) | yes, with [Trackhop's browser](#sign-in-with-the-browser), after a notice | The same. [Read this first](#amazon-music-on-linux) |
 
-**Why not all of them.** The other quick routes (Amazon Music, Apple Music without a key) work by
-running the service's own web player inside the phone's browser engine: there is no such browser
-on a server. Apple Music's official route signs in with Apple's MusicKit JS, which needs one too.
-Keep those syncs in the app.
+The connectors that take a session copied from a browser can use that same window instead: nothing to
+copy.
+
+## Sign in with the browser
+
+*(Preview: tried by us on made-up pages only, not yet on real accounts. Google, Spotify, Apple,
+SoundCloud or Amazon may refuse a sign-in there: then Trackhop says so, and where a session can be
+pasted that way stays.)*
+
+A server has no screen, so Trackhop brings its own browser: an ordinary Chromium that runs next to it
+and whose window you see and use inside Trackhop's page, from a computer or a phone. Open
+**Services**, pick the service, press **Sign in with the browser** and sign in as you always do; then
+press **I have signed in**. The window's own address bar shows where you are. While you sign in nothing
+controls that browser, and Trackhop never sees your password: only once the window is closed it reads
+the session from the browser's profile, and keeps it in the data volume like the pasted ones.
+
+With it these work here: **Apple Music** without a key, **SoundCloud** with your account, **Amazon
+Music**, and without copying cookies **YouTube Music**, **Spotify (web)**, **Deezer (web)**,
+**Audiomack**, **LiveOne**, **Tunefind**, **Gaana**, **Qobuz** and **Anghami**. The browser also opens
+by itself, unseen, when one of them needs its session renewed.
+
+**Two containers** (the better way, wherever you have a compose file). The second one has no way to the
+internet but through Trackhop, and cannot see Trackhop's data:
+
+```yaml
+services:
+  trackhop:
+    image: ghcr.io/xlollx/trackhop:latest
+    container_name: trackhop
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./trackhop-data:/data
+    environment:
+      SONGPORT_URL: http://127.0.0.1:8080
+      SONGPORT_PASSWORD: choose-one
+      TZ: Europe/Rome
+      TRACKHOP_BROWSER_HOST: trackhop-browser
+    networks: [default, browser]
+
+  trackhop-browser:
+    image: ghcr.io/xlollx/trackhop:browser
+    container_name: trackhop-browser
+    command: browser
+    restart: unless-stopped
+    volumes:
+      - trackhop-browser:/browser
+    networks: [browser]
+
+networks:
+  browser:
+    internal: true
+
+volumes:
+  trackhop-browser:
+```
+
+Never publish a port of the second container. Delete its volume and you sign in again, nothing else.
+
+**One container** (CapRover, Dokploy, Unraid, a NAS that runs one container per app): change the image
+from `ghcr.io/xlollx/trackhop:latest` to **`ghcr.io/xlollx/trackhop:browser`** and keep the rest: same
+volume, same settings. It is the same Trackhop with the browser inside; go back by changing the tag
+again.
+
+- **CapRover**: the app's *Deployment* tab, *Deploy via ImageName*.
+- **Dokploy**: the image's line in the service's compose file.
+- **Unraid**: *Docker*, the container, *Edit*, **Repository**.
+- **Umbrel**: its apps run as a fixed user, and the browser must not share that user with your data: it
+  needs the second container, which our Umbrel app does not have yet.
+
+**What it takes.** The browser starts only for a sign-in or a renewal, one at a time, and closes by
+itself: give the server 1 GB of free memory for those moments. `ghcr.io/xlollx/trackhop:browser` is much larger than the plain
+image, and is made again every week with Chromium's security updates, also when Trackhop has no new
+version: pull it now and then, as you do for the other one. `:<version>-browser` stays on one version of
+Trackhop.
+
+**Does it work here?** `docker exec trackhop-browser trackhop-entrypoint browser check` (in one
+container, `docker exec trackhop …`) opens a window on an empty page and says so.
+
+**Good to know**
+
+- **Use https** if you open Trackhop from outside your home: the page shows a warning on plain http,
+  because a password is typed there.
+- The window closes after 5 minutes without a tap, and 30 minutes at most. One person at a time uses the
+  browser: on a server with several people the others are asked to wait.
+- That browser reaches only the internet: not your home network, not this server. It opens no files,
+  downloads nothing and does not see your clipboard (what you paste is typed as text).
+- A CAPTCHA, a code by text message, a confirmation on your phone: answer them in the window as you
+  would anywhere. Trackhop never answers for you.
+- Turn it off in **Settings**, or with `TRACKHOP_BROWSER=off`.
+- `TRACKHOP_BROWSER_KEY`, the same long text on both containers, is needed only if several Trackhops
+  share a Docker network: without it the browser's container keeps to the first Trackhop that called it.
+
+### Amazon Music on Linux
+
+Trackhop shows this before the first sign-in, and does nothing until you accept it:
+
+> **Amazon Music on Linux: read this first**
+>
+> Amazon Music does not support Linux. To open it, Trackhop presents itself to Amazon as a Windows
+> computer. This is not an official way and Trackhop has no ties to Amazon. Amazon can stop accepting it
+> at any time, ask you to sign in again or limit your account. You use it at your own risk: the
+> developers of Trackhop are not liable for blocks or losses on the account.
+
+It applies to Docker and to Trackhop Desktop on Linux; on Windows and macOS nothing is changed. Trackhop
+only opens the player to read and write your playlists, at a gentle pace: it plays and downloads
+nothing. If Amazon says no, Trackhop stops, tells you, and does not try again until you sign in again.
+If Amazon's page says that the browser is not supported *after* you entered your password, press **I
+have signed in** all the same: the sign-in is done. **Turn off Amazon Music here**, on its page, signs
+out and forgets your answer.
 
 ### More than one account or server
 
@@ -492,8 +603,9 @@ browser's.
   to the log. Consider a separate Google account for syncing.
 - **They end.** Signing out of that browser session, changing the password or Google rotating them
   ends the cookies: paste fresh ones. To keep them alive longer, copy them from a browser profile
-  you then leave alone (a private window ends its cookies when it closes).
-- **Google's block.** Without the app's hidden browser every call is plain HTTP, which Google's
+  you then leave alone (a private window ends its cookies when it closes), or sign in with
+  [Trackhop's browser](#sign-in-with-the-browser), which renews them by itself.
+- **Google's block.** Every call is plain HTTP, which Google's
   abuse detection ("Sorry… unusual traffic") stops sooner. When that happens Trackhop pauses
   YouTube Music for a few minutes, longer each time. Open music.youtube.com in a browser **on the same
   network as the server**, pass Google's check, then paste fresh cookies: that also lifts the pause.
@@ -533,8 +645,9 @@ address that computer's browser uses.
 *Spotify (web)* and *Deezer (web)* talk to the web players' own backends, as the app's connectors of
 the same name do, signed in with the cookies of a browser where you are signed in. **Not an
 official API**: against the services' terms, they can stop working when the players change, and
-they are **experimental** on the server. *Spotify (web)* doesn't work on Desktop and Docker right
-now because of a change on Spotify's side: use *Spotify* with your own key meanwhile.
+they are **experimental** on the server. *Spotify (web)* needs
+[Trackhop's browser](#sign-in-with-the-browser) since a change on Spotify's side: without it use
+*Spotify* with your own key.
 
 **Copy the cookie** (a desktop browser): sign in on [open.spotify.com](https://open.spotify.com)
 or [deezer.com](https://www.deezer.com), open the developer tools (<kbd>F12</kbd>), then
@@ -556,22 +669,9 @@ when you sign out in that browser. Spotify's access token is read from the playe
 the cookies: when that page answers as a signed-out visitor, Trackhop says the cookies have expired.
 Paste fresh ones then.
 
-**A hidden browser for Spotify (optional, preview).** open.spotify.com no longer puts the token in
-its page. With a Chromium container next to Trackhop, Spotify's own web player runs there with your
-cookies and hands out the token, as in the phone app; it also renews YouTube Music's session:
-
-```yaml
-services:
-  trackhop:
-    environment:
-      TRACKHOP_BROWSER_CDP: http://chromium:9222
-  chromium:
-    image: chromedp/headless-shell:latest
-    shm_size: 1gb
-```
-
-Keep it on the compose network only (never publish port 9222). Signing in is still pasting the
-cookies: a server has no screen for the sign-in window that Trackhop Desktop opens.
+open.spotify.com no longer puts the token in its page. With [Trackhop's browser](#sign-in-with-the-browser)
+next to the server, Spotify's own web player runs there with your session and hands out the token, as in
+the phone app.
 
 ## LiveOne (unofficial)
 
@@ -1740,12 +1840,10 @@ services or other groups). Each member's Trackhop sends its signed changes and r
 ## Not there yet
 
 - No `arm/v7` image: a 32-bit Raspberry Pi or an older NAS needs a 64-bit system (`arm64`) or `amd64`.
-- Spotify without a key (the web connector) does not work on the server since 11/2026: Spotify
-  refuses it there, and the page says so. It stays experimental.
+- Spotify without a key (the web connector) does not work on the server since 11/2026 without
+  [Trackhop's browser](#sign-in-with-the-browser): Spotify refuses it there, and the page says so. It
+  stays experimental.
 
-The connectors that run a service's own web player (Amazon Music, Apple Music, SoundCloud with an
-account) need a browser inside Trackhop, so they stay in the app. Spotify and Deezer without a key
-work here with [pasted cookies](#spotify-and-deezer-without-a-key-unofficial).
 The playlist poster is on the page (**Tools › Playlist poster**), and the compatibility of two playlists too (**Tools › Compatibility**), without the app's picture card to share.
 
 [Back to the guide](./)

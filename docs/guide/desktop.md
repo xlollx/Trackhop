@@ -107,20 +107,35 @@ As on the [server](docker#services): Spotify, YouTube and TIDAL with your own ke
 id you already have (it wants an `https` redirect); Navidrome and other Subsonic servers, Jellyfin, Emby, Plex;
 Last.fm (a source, and a target for loved tracks) and ListenBrainz (a source, and a target with your
 user token); SoundCloud, NetEase
-Cloud Music, QQ Music and Anghami public links; CSV files; YouTube Music and Deezer with
-pasted cookies (*Spotify (web)* too, but it doesn't work on Desktop and Docker right now because of a change on
-Spotify's side: use your own key), and LiveOne and Qobuz (unofficial), and Anghami (unofficial, preview); [Yandex Music](yandex-music), read only, with a token of your own
-(unofficial, experimental). Amazon Music and Apple Music
-are not there: they need the service's web player running inside the app, which only the phone
-app has.
+Cloud Music, QQ Music and Anghami public links; CSV files; YouTube Music, Deezer (web), Spotify (web),
+Apple Music, Amazon Music, SoundCloud with your account, LiveOne, Audiomack, Tunefind, Gaana, Qobuz and
+Anghami (all unofficial) by signing in with the browser, below; [Yandex Music](yandex-music), read only,
+with a token of your own (unofficial, experimental).
 
-**Sign in with the browser** (preview). With Chrome, Edge, Chromium or Brave on the computer,
-YouTube Music, Spotify (web) and Deezer (web) offer *Sign in with the browser*: a window of that
-browser, with a profile kept for Trackhop, opens on the service's own sign-in page; once you are
-signed in it closes and Trackhop keeps the session (pasting cookies stays available below it). The
-same browser then runs without a window when a session needs renewing, and lets Spotify's web
-player hand out its access token, as the phone app does. `TRACKHOP_BROWSER` names another browser,
-`TRACKHOP_BROWSER=off` turns this off. Not in the Flatpak, Snap or Microsoft Store versions.
+### Sign in with the browser
+
+*(Preview: tried by us on made-up pages only, not yet on real accounts. A service may refuse a sign-in
+there: Trackhop then says so.)*
+
+With Chrome, Edge, Brave or Chromium on the computer, press **Sign in with the browser** on the
+service's page in Trackhop. A window of that browser opens on the service's own sign-in page, with a
+profile of its own: your usual browser, its accounts and its history are not touched. Sign in as you
+always do, then close the window or press **I have signed in**. While it is open nothing controls it,
+and Trackhop never sees your password: only afterwards it reads the session from that profile and keeps
+it on this computer.
+
+- When a session has to be renewed, Trackhop opens the service's page for some seconds in that browser,
+  minimised, only for the accounts you signed in to this way.
+- For most services **pasting a session** is still there, folded below the button. Apple Music and
+  Amazon Music have no session to paste.
+- **Amazon Music on Linux** shows a notice first, and does nothing until you accept it. Its player does
+  not support Linux, and Trackhop presents itself to it as a Windows computer, at your own risk:
+  [the whole text](docker#amazon-music-on-linux). On Windows and macOS there is nothing of the kind.
+- Signing out of the service in Trackhop deletes that profile.
+- Turn it off in **Settings**, or with `TRACKHOP_BROWSER=off`; `TRACKHOP_BROWSER` with the path of a
+  program picks another browser. Firefox and Safari cannot be used for this.
+- **Snap and Flatpak**: a closed package cannot open the computer's browser. Paste the session there, or
+  use another package from this page. The **Microsoft Store** version has no unofficial connector.
 
 A service can be added more than once (two Jellyfin servers, two Spotify accounts), each with its
 own sign-in and name, and synced to each other; Jellyfin also signs in with Quick Connect. See
@@ -129,7 +144,7 @@ own sign-in and name, and synced to each other; Jellyfin also signs in with Quic
 
 The **Microsoft Store** version offers only the official connections, the personal servers,
 Last.fm (only with an API key from a Last.fm Pro account), ListenBrainz and files (store rules, as for the app on Google Play): for the unofficial ones
-(YouTube Music, Spotify, Deezer, LiveOne, Anghami and Qobuz with cookies; SoundCloud, NetEase, QQ
+(everything under *Sign in with the browser*; SoundCloud, NetEase, QQ
 Music and Anghami links; Yandex Music) use the installer or the ZIP.
 
 **Your own key.** Register this redirect with the service: `http://127.0.0.1:8642/callback`
