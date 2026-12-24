@@ -168,7 +168,7 @@ internal fun Web.attachment(r: Web.Req, fileName: String, file: java.io.File, mi
     sendFile(r.ex, file, "$mime; charset=utf-8")
 }
 
-private fun named(r: Web.Req, fileName: String) {
+private fun Web.named(r: Web.Req, fileName: String) {
     val ascii = fileName.replace(Regex("[^A-Za-z0-9._ ()-]"), "_")
     r.ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"$ascii\"; filename*=UTF-8''${q(fileName).replace("+", "%20")}")
 }
