@@ -126,7 +126,7 @@ internal object Scopes {
         "POST /where/remove" to PLAYLISTS, "POST /where/add" to PLAYLISTS, "POST /watched" to PLAYLISTS, "POST /watched/look" to PLAYLISTS, "DELETE /watched/{}/{}" to PLAYLISTS,
         "PATCH /timemachine" to PLAYLISTS, "DELETE /timemachine/{}/{}" to PLAYLISTS, "POST /timemachine/{}/{}/{}/restore" to PLAYLISTS,
         "POST /plex/{}/playlists/{}/copy" to PLAYLISTS, "POST /tools/ai/extend" to PLAYLISTS, "POST /listens" to PLAYLISTS,
-        "POST /tools/unplayable/weekly/run" to PLAYLISTS,
+        "POST /tools/unplayable/weekly/run" to PLAYLISTS, "POST /playlist-notices/seen" to PLAYLISTS, "DELETE /playlist-notices/{}" to PLAYLISTS,
         // settings
         "PATCH /settings" to SETTINGS, "POST /settings/descriptionSignature/remove" to SETTINGS, "POST /blocklist" to SETTINGS, "DELETE /blocklist/{}" to SETTINGS,
         "POST /notifications" to SETTINGS, "PATCH /notifications/{}" to SETTINGS, "DELETE /notifications/{}" to SETTINGS, "POST /notifications/{}/test" to SETTINGS,

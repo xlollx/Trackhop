@@ -106,6 +106,13 @@ class SongFinderTest {
         assertEquals("the same one first", listOf("a", "b"), s.places.take(2).map { it.list.playlistId })
     }
 
+    /** Whatever order the disk gives the copies in, a song has its plain name. */
+    @Test fun aSongIsCalledByItsPlainName() {
+        listOf("e", "f", "g", "h").forEach { note(one, it, t("r$it", "Numb (Remastered 2020)")) }
+        note(two, "z", t("9", "Numb"))
+        assertEquals("9", search("numb").songs.single().track.id)
+    }
+
     /** A song shared from another app: that song first, whatever else has its words. */
     @Test fun aSharedSongIsTheFirstAnswer() {
         note(one, "a", t("1", "Hello", "Adele"), t("2", "Hello Again", "Adele"), t("3", "Hello", "Lionel Richie"))

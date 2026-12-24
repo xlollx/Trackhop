@@ -47,7 +47,7 @@ object SongFinder {
     private fun lock(env: Env): Any = locks.computeIfAbsent(env.dataDir.path) { Any() }
     fun dir(env: Env): File = File(env.dataDir, DIR)
     private fun file(env: Env, provider: String, playlistId: String) = File(dir(env), PlaylistHistory.key(provider, playlistId) + ".txt")
-    private fun files(env: Env): List<File> = dir(env).listFiles { f -> f.name.endsWith(".txt") && !f.name.startsWith(".") }.orEmpty().toList()
+    private fun files(env: Env): List<File> = dir(env).listFiles { f -> f.name.endsWith(".txt") && !f.name.startsWith(".") }.orEmpty().sortedBy { it.name }
 
     // ------------------------------------------------------------------ the copies
 
@@ -216,9 +216,10 @@ object SongFinder {
             // The version most of the playlists have, one without a mark before the others; for a song that was shared, that one.
             val base = wanted?.takeIf { asked == key }?.let(::version)
                 ?: places.groupingBy { names.version(it.track) }.eachCount().entries.minWith(compareBy({ -it.value }, { it.key.size })).key
-            val shown = places.firstOrNull { names.version(it.track) == base }?.track ?: places.first().track
             val marked = places.map { if (names.version(it.track) == base) it else it.copy(other = called(it.track)) }
                 .sortedWith(compareBy({ it.other.isNotEmpty() }, { it.list.provider }, { it.list.name.lowercase() }, { it.position }))
+            // Called by its shortest name: "In the End", not "In the End (Remastered 2020)".
+            val shown = (marked.filter { it.other.isEmpty() }.minByOrNull { it.track.title.length } ?: marked.first()).track
             val has = places.mapTo(LinkedHashSet()) { it.list.ref }
             val missing = has.flatMap { ref -> partners[ref].orEmpty() + byRef[ref]?.let { byName[it.name.trim().lowercase()] }.orEmpty().map { it.ref } }
                 .distinct().filter { it !in has }.mapNotNull { byRef[it] }.filter { writable(it) }
