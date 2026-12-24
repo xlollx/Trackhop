@@ -5218,4 +5218,5 @@
     <string name="likes_remove_confirm">Retirer ton « J’aime » des titres choisis sur %2$s (%1$d) ? Ils quitteront « %3$s ».</string>
     <string name="removal_still_listed">%1$s les affiche encore</string>
     <string name="time_machine_order_off">l’ordre d’avant : les titres revenus sont à la fin</string>
+    <string name="time_machine_changed">D’autres titres sont arrivés ou partis depuis l’ouverture de cette page. Regarde à nouveau, puis choisis.</string>
 </resources>

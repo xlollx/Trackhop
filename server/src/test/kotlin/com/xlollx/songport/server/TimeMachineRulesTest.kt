@@ -168,6 +168,23 @@ class TimeMachineRulesTest {
         assertEquals(404, page("/tools/timemachine?service=mem&playlist=none").statusCode())
     }
 
+    /** The page said one song would go; one more came meanwhile: it is shown before anything is removed. */
+    @Test fun noSongGoesThatThePageDidNotShow() {
+        changed()
+        val id = PlaylistHistory.head(env, "mem", "a/b")!!.versions.first().at.let { "s$it" }
+        val here = "/tools/timemachine?service=mem&playlist=a%2Fb&moment=$id"
+        fun seen() = Regex("""name="seen" value="([0-9a-f]+)"""").findAll(page(here).body()).last().groupValues[1]
+        fun tap(seen: String) = page("/tools/timemachine", mapOf("service" to "mem", "playlist" to "a/b", "moment" to id, "how" to "EXACT", "seen" to seen)).headers().firstValue("Location").get()
+        val before = seen()
+        assertEquals(before, api("GET", "$road/$id?with=now").s("seen"))
+        mem.lists["a/b"]!! += t(10)
+        assertTrue(tap(before).contains("err=Other+songs"))
+        api("POST", "$road/$id/restore", """{"how":"exact","seen":"$before"}""", 409)
+        assertEquals(7, mem.lists["a/b"]!!.size)
+        waitTask(tap(seen()).also { assertTrue(it, it.startsWith("/tools/task/")) }.substringAfterLast('/'))
+        assertEquals((1..7).map { "s$it" }, mem.lists["a/b"]!!.map { it.id })
+    }
+
     /** A list the service does not give whole: nothing is written to it, and every door says why. */
     @Test fun notReadWholeOnlyACopyIsPossibleAndTheRulesSaySo() {
         changed()

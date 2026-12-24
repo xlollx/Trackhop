@@ -89,6 +89,8 @@ internal fun Web.timeMachinePage(r: Web.Req) {
         val how = runCatching { TimeMachine.How.valueOf(r.form["how"].orEmpty()) }.getOrNull() ?: return redirect(r.ex, back)
         val plan = runCatching { TimeMachineServer.plan(env, a, moment) }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
         if (how !in plan.ways) return redirect(r.ex, "$back&err=${q(plan.problem ?: env.text("time_machine_cannot"))}")
+        // The page said how many songs would go: no others go without being shown.
+        if (how == TimeMachine.How.EXACT && r.form["seen"] != plan.shown) return redirect(r.ex, "$back&err=${q(env.text("time_machine_changed"))}")
         val task = TimeMachineServer.start(env, a, plan, how) ?: return redirect(r.ex, "$back&err=${q("A restore is already running.")}")
         return redirect(r.ex, "/tools/task/${q(task.id)}")
     }
@@ -127,7 +129,7 @@ internal fun Web.timeMachinePage(r: Web.Req) {
         for (how in TimeMachine.How.entries.filter { it in plan.ways }) {
             val key = "time_machine_" + how.name.lowercase()
             val note = if (how == TimeMachine.How.EXACT) env.text(if (plan.kept) "time_machine_exact_note" else "time_machine_exact_note_off", plan.extra.size) else env.text(key + "_note")
-            val fields = mapOf("service" to service, "playlist" to a.head.playlistId, "moment" to moment.id, "how" to how.name)
+            val fields = mapOf("service" to service, "playlist" to a.head.playlistId, "moment" to moment.id, "how" to how.name, "seen" to plan.shown)
             body.append("""<div class="card row"><span class="muted">${h(note)}</span>${Html.postButton(home, env.text(key), if (how == TimeMachine.How.EXACT) "secondary" else "", fields, confirm = "${env.text(key)}? $note")}</div>""")
         }
     }
@@ -225,17 +227,19 @@ internal fun Web.apiTimeMachine(method: String, rest: List<String>, query: Map<S
                     put("ways", buildJsonArray { plan.ways.forEach { add(JsonPrimitive(it.name.lowercase())) } })
                     put("undoneBy", buildJsonArray { plan.undoneBy.forEach { add(JsonPrimitive(it)) } })
                     put("alsoUsedBy", buildJsonArray { plan.others.forEach { add(JsonPrimitive(it)) } })
-                    put("gone", plan.gone)
+                    put("gone", plan.gone); put("seen", plan.shown)
                     plan.problem?.let { put("problem", it) }
                 }
             })
         }
         rest.size == 5 && rest[4] == "restore" && method == "POST" -> {
-            val how = runCatching { TimeMachine.How.valueOf(body()?.text("how").orEmpty().uppercase()) }.getOrNull()
+            val b = body()
+            val how = runCatching { TimeMachine.How.valueOf(b?.text("how").orEmpty().uppercase()) }.getOrNull()
                 ?: return true.also { error(400, "Send JSON: {\"how\": \"missing\" | \"copy\" | \"exact\"}.") }
             val plan = runCatching { TimeMachineServer.plan(env, a, m) }.getOrElse { return true.also { _ -> error(502, it.message ?: "Error") } }
             if (how !in plan.ways && plan.problem != null) return true.also { error(409, plan.problem.orEmpty()) }
             if (how !in plan.ways) return true.also { error(409, "Nothing to do that way now. Possible: ${plan.ways.joinToString(", ") { it.name.lowercase() }.ifEmpty { "none" }}.") }
+            if (how == TimeMachine.How.EXACT && b?.text("seen")?.let { it != plan.shown } == true) return true.also { error(409, "The playlist changed since then: read it again with GET ...?with=now.") }
             val task = TimeMachineServer.start(env, a, plan, how) ?: return true.also { error(409, "A restore is already running.") }
             json(202, buildJsonObject { put("task", task.id); put("undoneBy", buildJsonArray { plan.undoneBy.forEach { add(JsonPrimitive(it)) } }) })
         }

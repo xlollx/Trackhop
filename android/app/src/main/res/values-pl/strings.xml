@@ -5531,4 +5531,5 @@
     <string name="likes_remove_confirm">Cofnąć polubienie wybranych utworów w %2$s (%1$d)? Znikną z „%3$s”.</string>
     <string name="removal_still_listed">%1$s nadal je pokazuje</string>
     <string name="time_machine_order_off">dawna kolejność: przywrócone utwory są na końcu</string>
+    <string name="time_machine_changed">Od otwarcia tej strony doszły lub ubyły inne utwory. Sprawdź jeszcze raz, a potem wybierz.</string>
 </resources>

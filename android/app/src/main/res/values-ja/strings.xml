@@ -5055,4 +5055,5 @@
     <string name="likes_remove_confirm">%2$s で選んだ曲（%1$d）の「いいね」を外しますか？「%3$s」からも消えます。</string>
     <string name="removal_still_listed">%1$s にはまだ表示されています</string>
     <string name="time_machine_order_off">元の並び順。戻した曲は末尾にあります</string>
+    <string name="time_machine_changed">このページを開いた後に、ほかの曲が増えたか消えました。もう一度確認してから選んでください。</string>
 </resources>

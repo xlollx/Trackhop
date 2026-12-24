@@ -87,7 +87,13 @@ object TimeMachine {
         val playlistId: String, val name: String, val moment: Moment, val now: List<Track>,
         val missing: List<Track>, val extra: List<Track>, val ways: Set<How>, val undoneBy: List<String>, val others: List<String>,
         val gone: Boolean, val problem: String?, val kept: Boolean,
-    )
+    ) {
+        /**
+         * Says which songs [How.EXACT] would take out, for a page that makes its plan again at the tap: when
+         * it no longer matches what the page showed, the person is asked again.
+         */
+        val shown: String get() = java.security.MessageDigest.getInstance("SHA-256").digest(extra.map { it.id }.sorted().joinToString("\n").toByteArray()).take(8).joinToString("") { "%02x".format(it) }
+    }
 
     /** [failed]: the songs that could not be put back (or taken out), named. */
     data class Result(val playlistId: String, val name: String, val added: Int, val removed: Int, val failed: List<String>)
@@ -96,7 +102,7 @@ object TimeMachine {
         val library = MusicProvider.isLibrary(playlistId)
         val then = moment.tracks.filterNot { PlaylistHistory.ownFile(it.id) }
         val at = if (then.size == moment.tracks.size) moment else Moment(moment.at, moment.from, then, moment.came, moment.went, moment.account)
-        val read = WholeListing.read(env, provider, playlistId)
+        val read = WholeListing.read(env, provider, playlistId, PlaylistHistory.head(env, provider.id, playlistId)?.newest?.count ?: then.size)
         val now = read.tracks.filterNot { PlaylistHistory.ownFile(it.id) }
         val account = if (library) runCatching { provider.accountName(env) }.getOrNull().orEmpty() else ""
         // Empty for a day already as the syncs read it: then it is so.

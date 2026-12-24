@@ -5218,4 +5218,5 @@
     <string name="likes_remove_confirm">¿Quitar el «Me gusta» a las canciones elegidas en %2$s (%1$d)? Saldrán de «%3$s».</string>
     <string name="removal_still_listed">%1$s todavía los muestra</string>
     <string name="time_machine_order_off">el orden que tenía: las canciones que volvieron están al final</string>
+    <string name="time_machine_changed">Han entrado o salido otras canciones desde que abriste esta página. Mírala otra vez y luego elige.</string>
 </resources>

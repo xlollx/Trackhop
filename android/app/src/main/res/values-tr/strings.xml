@@ -5207,4 +5207,5 @@
     <string name="likes_remove_confirm">Seçilen şarkıların %2$s üzerindeki beğenisi kaldırılsın mı (%1$d)? “%3$s” listesinden çıkarlar.</string>
     <string name="removal_still_listed">%1$s bunları hâlâ listeliyor</string>
     <string name="time_machine_order_off">eski sıra: geri gelen şarkılar sonda</string>
+    <string name="time_machine_changed">Bu sayfa açıldıktan sonra başka şarkılar geldi ya da gitti. Yeniden bak, sonra seç.</string>
 </resources>

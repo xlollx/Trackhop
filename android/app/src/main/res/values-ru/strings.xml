@@ -5529,4 +5529,5 @@
     <string name="likes_remove_confirm">Убрать отметку «Нравится» с выбранных песен в %2$s (%1$d)? Они исчезнут из «%3$s».</string>
     <string name="removal_still_listed">%1$s всё ещё показывает их</string>
     <string name="time_machine_order_off">прежний порядок: вернувшиеся треки стоят в конце</string>
+    <string name="time_machine_changed">После открытия этой страницы появились или исчезли другие треки. Посмотрите ещё раз и выберите.</string>
 </resources>

@@ -5054,4 +5054,5 @@
     <string name="likes_remove_confirm">%2$s에서 선택한 곡(%1$d)의 좋아요를 취소할까요? “%3$s”에서 빠져요.</string>
     <string name="removal_still_listed">%1$s에 아직 표시돼요</string>
     <string name="time_machine_order_off">예전 순서. 되돌린 곡은 끝에 있어요</string>
+    <string name="time_machine_changed">이 페이지를 연 뒤에 다른 곡이 들어오거나 빠졌어요. 다시 확인한 다음 선택하세요.</string>
 </resources>
