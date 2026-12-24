@@ -357,8 +357,17 @@ class ListFinder {
 
     private fun merged(g: Group, rows: (Seen) -> List<Row>): List<Row> {
         val out = ArrayList<Row>()
-        val firsts = HashSet<String>()
-        for ((_, s) in g.pages) { val r = rows(s); if (r.isEmpty() || firsts.add(r.first().id + "|" + r.size)) out += r }
+        val firsts = LinkedHashSet<String>()
+        var longest = 0
+        for ((_, s) in g.pages) {
+            val r = rows(s)
+            if (r.isEmpty()) continue
+            val first = r.first().id + "|" + r.first().title
+            // The same list begun again with longer pages: what came before was its beginning.
+            if (firsts.isNotEmpty() && first == firsts.first() && r.size > longest) { firsts.clear(); out.clear() }
+            if (firsts.isEmpty()) longest = r.size
+            if (firsts.add(first)) out += r
+        }
         return out
     }
 
@@ -407,7 +416,11 @@ class ListFinder {
         }
         val ready = lists.filter { it.group.first.where == FoundIn.ANSWER && it.paged.problem == null }
         val best = lists.maxByOrNull { it.score }
-        if (best == null || best.score < LEAST) return Finding.None(nothing(step), null)
+        if (best == null || best.score < LEAST) {
+            // Plainly a list, only nobody's in particular: shown and asked, never called nothing.
+            val shown = best?.takeIf { it.picked.quality >= PLAIN && it in ready } ?: return Finding.None(nothing(step), null)
+            return Finding.Ask(listOf(made(shown, step, shown.doubts + Doubt.NOT_TIED)))
+        }
         // The right list is there and cannot be repeated: said, rather than offering the next best thing.
         if (best !in ready) {
             val made = made(best, step, emptySet())
@@ -473,6 +486,7 @@ class ListFinder {
         const val ARRAYS = 400
         const val ROWS = 1_000
         const val LEAST = 0.3
+        const val PLAIN = 0.7
         const val SURE = 0.6
         const val CLOSE = 0.15
         val wrappers = setOf("data", "items", "edges", "nodes", "results", "result", "collection", "contents", "content", "list", "rows", "entries", "entities", "response", "payload", "body")

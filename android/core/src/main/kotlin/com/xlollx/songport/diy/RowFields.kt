@@ -205,9 +205,11 @@ internal class RowFields(
         if (titleScore < 0.4) return null
         // `videoId` beside `id`: the song's code, and that of its place in the playlist.
         val named = columns.filter { ofSong(it) && idScore(it, Thing.SONG, title) >= 0.5 }
+        // `catalogId` beside the row's own: one is the song for everybody, the other its copy in one user's library.
+        val catalogue = columns.filter { c -> !c.many && c.filled == 1.0 && c.distinct >= 0.9 && c.meaning.attribute == Attribute.ID && c.meaning.words.any { it == "catalog" || it == "catalogue" } }.minByOrNull { it.names }
         val (id, idScore) = best(columns, { c -> idScore(c, Thing.SONG, title) * (if (c.meaning.words == listOf("id") && c.names <= 2 && parent(c) != parent(title) && named.any { n -> n.names >= c.names && saysOther(n, c) }) 0.6 else 1.0) }) { c, s, _, _ -> c to s } ?: return null
         if (idScore < 0.3) return null
-        fields[RowField.ID] = id; fields[RowField.TITLE] = title
+        fields[RowField.ID] = catalogue ?: id; fields[RowField.TITLE] = title
         var artist = 0.0
         best(columns.filter { it.path != title.path }, ::artistScore) { c, s, o, t -> if (s >= 0.2) { fields[RowField.ARTISTS] = c; artist = s; if (o != null && t > s * CLOSE) doubts += RowField.ARTISTS } }
         var length = 0.0

@@ -44,7 +44,11 @@ internal object Pages {
     fun of(pages: List<PageSeen>, wanted: Int?): Paged {
         // The same page asked twice says nothing.
         val seen = ArrayList<PageSeen>()
-        for (p in pages) if (seen.none { it.first != null && it.first == p.first && it.rows == p.rows }) seen += p
+        for (p in pages) {
+            // Begun again, with longer pages: a few rows for a corner of the page, then the list itself.
+            if (seen.isNotEmpty() && p.first != null && p.first == seen[0].first && p.rows > seen[0].rows) seen.clear()
+            if (seen.none { it.first != null && it.first == p.first }) seen += p
+        }
         signed(seen)?.let { return Paged(Paging.None, emptyMap(), seen.last().asked, false, it) }
         if (seen.size < 2) return alone(seen[0], wanted)
         return followed(seen, wanted) ?: Paged(Paging.None, emptyMap(), seen[0].asked, false, NotFound.PAGES)
