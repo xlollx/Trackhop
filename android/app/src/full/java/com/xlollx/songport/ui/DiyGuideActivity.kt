@@ -224,6 +224,8 @@ class DiyGuideActivity : ComponentActivity() {
         }
         if (m.problem !is DiyGuide.Address.Known) Button(onClick = m::open, enabled = m.typed.isNotBlank() && m.room) { Text(stringResource(R.string.diy_open_site)) }
         if (!m.room) Text(stringResource(R.string.diy_too_many, DiyServices.MAX), color = MaterialTheme.colorScheme.error)
+        // An old browser engine does not let the guide see what a page asks as it opens: said before the user tries.
+        WebViewOldNotice()
         Quiet(stringResource(R.string.diy_address_note))
         Quiet(stringResource(R.string.diy_address_terms))
     }
@@ -420,6 +422,7 @@ class DiyGuideActivity : ComponentActivity() {
                 // A list seen and not to be repeated is another thing than no list.
                 val why = (f as? Finding.None)?.why
                 Text(stringResource(if (why == null || why == NotFound.NO_LIST || why == NotFound.NOTHING_SEEN) R.string.diy_no_list else R.string.diy_unreadable), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                WebViewOldNotice()
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { m.backToSite(if (playlists) GuideStep.PLAYLISTS else GuideStep.PLAYLIST) }) { Text(stringResource(R.string.diy_try_scrolling)) }
                     Desktop()
