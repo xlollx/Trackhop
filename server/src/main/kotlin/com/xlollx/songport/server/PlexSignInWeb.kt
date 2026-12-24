@@ -108,21 +108,7 @@ internal fun Web.plexSignInPoll(r: Web.Req, p: MusicProvider) {
     val expired = "$back?err=${q(env.text("plex_signin_expired"))}"
     val pending = plexSignIns.get(t, p.id) ?: return answer("error", expired)
     val here = "$back/plexsignin?t=${q(t)}"
-    val outcome = runCatching {
-        synchronized(pending.lock) {
-            if (pending.servers != null) return@synchronized "pick"
-            when (val s = runBlocking { PlexSignIn.api.pin(pending.pin.id, pending.pin.code, pending.clientId) }) {
-                PlexSignIn.PinState.Waiting -> "waiting"
-                PlexSignIn.PinState.Expired -> "expired"
-                is PlexSignIn.PinState.Approved -> {
-                    val list = runBlocking { PlexSignIn.api.servers(s.token, pending.clientId) }
-                    pending.token = s.token
-                    if (list.isEmpty()) "none" else if (list.size == 1) "one:" + list[0].machineId.also { pending.servers = list } else "pick".also { pending.servers = list }
-                }
-            }
-        }
-    }
-    val state = outcome.getOrElse { return answer("error", "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
+    val state = runCatching { askPlex(pending) }.getOrElse { return answer("error", "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
     when {
         state == "waiting" -> answer("waiting", here)
         state == "pick" -> answer("pick", here)
@@ -133,11 +119,65 @@ internal fun Web.plexSignInPoll(r: Web.Req, p: MusicProvider) {
     }
 }
 
+/** plex.tv asked once: "waiting", "expired", "none" (no server in the account), "one:<machine>" (the only one) or "pick" (they are in [PlexSignIns.Pending.servers]). */
+private fun askPlex(pending: PlexSignIns.Pending): String = synchronized(pending.lock) {
+    if (pending.servers != null) return@synchronized "pick"
+    when (val s = runBlocking { PlexSignIn.api.pin(pending.pin.id, pending.pin.code, pending.clientId) }) {
+        PlexSignIn.PinState.Waiting -> "waiting"
+        PlexSignIn.PinState.Expired -> "expired"
+        is PlexSignIn.PinState.Approved -> {
+            val list = runBlocking { PlexSignIn.api.servers(s.token, pending.clientId) }
+            pending.token = s.token
+            if (list.isEmpty()) "none" else if (list.size == 1) "one:" + list[0].machineId.also { pending.servers = list } else "pick".also { pending.servers = list }
+        }
+    }
+}
+
+/**
+ * The same sign-in from the API and `trackhop plex signin`: POST /plex/{account}/signin makes the code and answers the link
+ * to open; POST …/signin/{signin} asks whether it was approved, and with "machine" signs in to that server. Neither
+ * ever answers a token or a header.
+ */
+internal fun Web.apiPlexSignIn(ex: com.sun.net.httpserver.HttpExchange, plex: PlexProvider, signIn: String?, json: (Int, kotlinx.serialization.json.JsonElement) -> Unit, error: (Int, String) -> Unit) {
+    val b = apiJson(ex) ?: kotlinx.serialization.json.JsonObject(emptyMap())
+    if (signIn == null) {
+        val headers = b.text("headers")
+        val made = runCatching { plex.parseHeaders(env, headers); runBlocking { val id = PlexSignIn.clientId(env); id to PlexSignIn.api.createPin(id) } }
+            .getOrElse { return error(400, it.message ?: it.javaClass.simpleName) }
+        val t = plexSignIns.put(plex.id, made.second, made.first, headers)
+        return json(200, buildJsonObject { put("signin", t); put("url", PlexSignIn.authUrl(made.first, made.second.code)); put("expiresInSeconds", made.second.expiresInMs / 1000) })
+    }
+    val gone = env.text("plex_signin_expired")
+    val pending = plexSignIns.get(signIn, plex.id) ?: return error(410, gone)
+    val machine = b.text("machine")
+    val state = if (machine != null && pending.servers != null) "one:$machine" else runCatching { askPlex(pending) }.getOrElse { return error(502, it.message ?: it.javaClass.simpleName) }
+    when {
+        state == "expired" -> { plexSignIns.remove(signIn); error(410, gone) }
+        state == "none" -> { plexSignIns.remove(signIn); error(404, env.text("plex_pick_none")) }
+        state.startsWith("one:") -> {
+            val picked = state.removePrefix("one:")
+            if (pending.servers.orEmpty().none { it.machineId == picked }) return error(404, "No server with that id: see \"servers\".")
+            pickServer(pending, signIn, plex, picked)?.let { return error(502, it) }
+            // Signed in from here it may not be among the services yet: the page adds it before its sign-in.
+            env.store.updateSettings { if (plex.id in it.connectors) it else it.copy(connectors = it.connectors + plex.id, connectorsInit = true) }
+            json(200, buildJsonObject { put("state", "connected"); put("service", plex.id); put("server", pending.servers.orEmpty().first { it.machineId == picked }.name) })
+        }
+        else -> json(200, buildJsonObject {
+            put("state", state)
+            pending.servers?.let { list -> put("servers", kotlinx.serialization.json.JsonArray(list.map { s -> buildJsonObject { put("machine", s.machineId); put("name", s.name); put("owned", s.owned) } })) }
+        })
+    }
+}
+
 /** The server picked: signed in to, and the PIN forgotten. Null when it went well, else where to go with the error. */
-private fun Web.signInToPicked(pending: PlexSignIns.Pending, t: String, plex: PlexProvider, machine: String, back: String): String? {
-    val server = pending.servers?.firstOrNull { it.machineId == machine } ?: return "$back?err=${q(env.text("plex_signin_expired"))}"
-    val token = pending.token ?: return "$back?err=${q(env.text("plex_signin_expired"))}"
-    runCatching { runBlocking { plex.loginWithServer(env, server, token, pending.headers) } }.exceptionOrNull()?.let { return "$back?err=${q(it.message ?: it.javaClass.simpleName)}" }
+private fun Web.signInToPicked(pending: PlexSignIns.Pending, t: String, plex: PlexProvider, machine: String, back: String): String? =
+    pickServer(pending, t, plex, machine)?.let { "$back?err=${q(it)}" }
+
+/** [signInToPicked] with the error in words alone. */
+private fun Web.pickServer(pending: PlexSignIns.Pending, t: String, plex: PlexProvider, machine: String): String? {
+    val server = pending.servers?.firstOrNull { it.machineId == machine } ?: return env.text("plex_signin_expired")
+    val token = pending.token ?: return env.text("plex_signin_expired")
+    runCatching { runBlocking { plex.loginWithServer(env, server, token, pending.headers) } }.exceptionOrNull()?.let { return it.message ?: it.javaClass.simpleName }
     plexSignIns.remove(t)
     env.log("auth", "${plex.id} connected (Sign in with Plex)")
     return null

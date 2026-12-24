@@ -82,6 +82,8 @@ internal object ApiDocs {
         Call("GET", "/services/{service}/channels", "Services", "YouTube Music (web): the profiles the account can act as (its own channel, brand accounts), with playlists and likedSongs for each (library=false skips those reads), current and suggested (the profile the music seems to be on when the current one is empty).", listOf("library")),
         Call("POST", "/services/{service}/channels", "Services", "YouTube Music (web): read and write as this profile from now on.", body = "{\"id\": \"<profile id>\" | \"\"}"),
         Call("GET", "/syncs/{sync}/why", "Syncs", "Why a track was not matched: the closest candidates on the target with their score, the threshold and the parts of the score.", listOf("track", "q")),
+        Call("POST", "/plex/{account}/signin", "Plex", "Sign in with Plex: answers url, the page of plex.tv where the account's owner approves Trackhop, and signin, the id to ask with (it lasts expiresInSeconds). account is plex, or plex@2 for another one.", body = "{\"headers\"?: \"Name: value\"}"),
+        Call("POST", "/plex/{account}/signin/{signin}", "Plex", "Whether it was approved: state is waiting (ask again in a few seconds), pick (several servers, in servers: send the machine of one) or connected. 410 once it has expired.", body = "{\"machine\"?}"),
         Call("GET", "/plex/{account}/search", "Plex", "Songs of the Plex library by title, to pick one for the calls below.", listOf("q")),
         Call("GET", "/plex/{account}/sounds-like", "Plex", "Songs that sound like one (Plex's sonic analysis, Plex Pass).", listOf("track", "limit")),
         Call("GET", "/plex/{account}/sonic-adventure", "Plex", "A journey from one song to another through songs that sound alike.", listOf("from", "to")),

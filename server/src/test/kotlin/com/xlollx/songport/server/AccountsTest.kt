@@ -410,6 +410,29 @@ class AccountsTest {
         } finally { com.xlollx.songport.providers.PlexSignIn.api = real; pms.stop(0) }
     }
 
+    /** `trackhop plex signin`: the same sign-in through the API, for who has only a terminal. */
+    @Test fun signInWithPlexFromTheCommandLine() {
+        val (pms, pmsUrl) = plexServer()
+        val real = com.xlollx.songport.providers.PlexSignIn.api
+        com.xlollx.songport.providers.PlexSignIn.api = FakePlexTv(pmsUrl).also { it.approved = true }
+        fun cli(vararg args: String): Pair<Int, String> {
+            val out = java.io.ByteArrayOutputStream(); val to = java.io.PrintStream(out, true, "UTF-8")
+            return Cli.run(args.toList(), emptyMap(), to, to) { env.dataDir } to out.toString("UTF-8")
+        }
+        LocalKey.write(env.dataDir, server.address.port)
+        try {
+            val wrong = cli("plex", "signin", "--pick", "Nowhere")
+            assertTrue(wrong.second, wrong.first == 1 && "Home PMS, Other" in wrong.second)
+            assertNull(env.tokens.get("plex"))
+            val done = cli("plex", "signin", "--pick", "home pms")
+            assertEquals(done.second, 0, done.first)
+            assertTrue(done.second, "https://app.plex.tv/auth#?clientID=trackhop-" in done.second && "Connected: Home PMS." in done.second)
+            assertFalse("no token is ever printed", "acct-token" in done.second || "srv-token" in done.second)
+            assertEquals("srv-token", env.tokens.get("plex")?.accessToken)
+            assertTrue("plex" in env.store.data.settings.connectors)
+        } finally { LocalKey.reset(); com.xlollx.songport.providers.PlexSignIn.api = real; pms.stop(0) }
+    }
+
     /** A Plex behind an authenticating proxy (#135): the code's sign-in takes the extra headers too, checked before the approval. */
     @Test fun signInWithPlexSendsTheExtraHeadersOfAServerBehindAProxy() {
         val asked = java.util.Collections.synchronizedList(ArrayList<com.sun.net.httpserver.Headers>())
