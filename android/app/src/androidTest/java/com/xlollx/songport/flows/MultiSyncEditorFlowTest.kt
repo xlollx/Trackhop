@@ -46,6 +46,9 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MultiSyncEditorFlowTest : FlowTest() {
+    /** Saved on a worker's thread, and changed by the tests with the page open. */
+    override val drawnAsInTheApp = true
+
     override val connectedAtStart: List<String> = listOf("spotify", "deezer", "ytm")
 
     private fun label(id: String) = Providers.byId(id)!!.label(app.env)

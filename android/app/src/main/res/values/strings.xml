@@ -5203,6 +5203,7 @@
     <string name="note_multi_hidden">Not removed: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may be songs that it hides, not songs you removed. They stay on your other playlists. If you did remove them, open the preview and confirm.</string>
     <string name="note_multi_hidden_gone">Not removed: %1$d. %2$s had already hidden these songs, and now they are gone from that playlist. They stay on your other playlists. To remove them there too, open the preview and confirm.</string>
     <string name="note_multi_uncounted">Not removed for now: %1$d. %2$s did not say how many songs the playlist has, so these may only be missing from its answer. If they still are in a later sync, they are removed; to remove them now, open the preview and confirm.</string>
+    <string name="nway_confirm_counts_more">%1$s counts %2$d songs and lists %3$d, so Trackhop can\'t see whether this playlist has songs of its own. Confirm if it may become an exact copy of the others.</string>
     <string name="whats_new_25_timed_title">Syncs at a time of day start by themselves</string>
     <string name="whats_new_25_timed_body">A new sync set for a time of day no longer waits until you run it once by hand. Syncs that never ran start at their next set time after the update.</string>
     <string name="whats_new_25_resume_title">Long copies to YouTube go on by themselves</string>

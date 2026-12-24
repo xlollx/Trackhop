@@ -5194,6 +5194,7 @@
     <string name="note_multi_hidden">Non tolti: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero essere brani che nasconde, non brani che hai tolto tu. Restano nelle altre playlist. Se li hai tolti tu, apri l\'anteprima e conferma.</string>
     <string name="note_multi_hidden_gone">Non tolti: %1$d. %2$s nascondeva già questi brani, e ora non sono più in quella playlist. Restano nelle altre playlist. Per toglierli anche da lì, apri l\'anteprima e conferma.</string>
     <string name="note_multi_uncounted">Non tolti per ora: %1$d. %2$s non ha detto quanti brani ha la playlist, quindi questi potrebbero mancare solo dalla sua risposta. Se mancano ancora in una sync successiva, vengono tolti; per toglierli ora, apri l\'anteprima e conferma.</string>
+    <string name="nway_confirm_counts_more">%1$s conta %2$d brani e ne elenca %3$d, quindi Trackhop non può vedere se questa playlist ha brani solo suoi. Conferma se può diventare una copia esatta delle altre.</string>
     <string name="whats_new_25_timed_title">Le sync a un orario partono da sole</string>
     <string name="whats_new_25_timed_body">Una nuova sync impostata a un orario non aspetta più che la avvii una volta a mano. Le sync mai partite iniziano al loro prossimo orario dopo l\'aggiornamento.</string>
     <string name="whats_new_25_resume_title">Le copie lunghe su YouTube continuano da sole</string>

@@ -85,8 +85,10 @@ class MultiSyncWebTest {
         val held: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
             gate[playlistId]?.let { held += playlistId; it.await(20, java.util.concurrent.TimeUnit.SECONDS) }
-            return synchronized(lists) { lists[playlistId]?.toList() } ?: throw IllegalStateException("no playlist $playlistId")
+            return synchronized(lists) { lists[playlistId]?.filter { it.id !in hidden } } ?: throw IllegalStateException("no playlist $playlistId")
         }
+        /** Songs it counts and does not list. */
+        val hidden: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         override suspend fun search(ctx: Env, track: Track): List<Track> = catalogue.filter { Matcher.normalizeTitle(it.title) == Matcher.normalizeTitle(track.title) }
         override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist { synchronized(lists) { lists[name] = ArrayList() }; return Playlist(name, name, 0) }
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) { synchronized(lists) { lists.getOrPut(playlistId) { ArrayList() } += tracks }; synchronized(log) { log += "$serviceId+${tracks.size}" } }
@@ -415,6 +417,40 @@ class MultiSyncWebTest {
         assertFalse(get("/multi/${g.id}").body().contains("To confirm"))
     }
 
+    /** Songs that a playlist counts no more in full may be hidden or taken out: the card and the page lead to them until that is settled, not only until the next run. */
+    @Test fun songsInDoubtKeepTheirWayToTheList() {
+        val g = createFromForm()
+        val up = members().single { it.playlist.provider == "fa" }.up!!.id
+        val to = "/syncs/$up/removals"
+        fun pages() = listOf(get("/").body(), get("/multi/${g.id}").body())
+        fun run() { post("/multi/${g.id}/run", ""); waitRun(g.id) }
+        for (page in pages()) assertFalse(page.contains(to))
+        // One video made private, one song taken out: which is which cannot be told.
+        fa.hidden += "a2"; synchronized(fa.lists) { fa.lists["mix"]!!.removeAll { it.id == "a3" } }
+        run()
+        for (page in pages()) assertTrue(page, page.contains(to) && page.contains("so these may be songs that it hides"))
+        repeat(2) {
+            run()
+            assertEquals("nothing is held on its count any more", 0, env.store.report(env.store.job(up)!!.lastReportId!!)!!.heldBack)
+            for (page in pages()) assertTrue("run $it: $page", page.contains("<a href=\"$to\"><b>To confirm</b>") && page.contains("so these may be songs that it hides"))
+        }
+        assertEquals("still everywhere", (1..11).toList(), fc.titles("cmix"))
+        val list = get(to).body()
+        assertTrue(list, list.contains("Song 2<") && list.contains("Song 3<") && list.contains("Remove these 2 tracks"))
+        // Settled: this is how the playlist is, and nobody is asked for ever.
+        val open = env.store.data.pairStates
+        env.store.update { d -> d.copy(pairStates = d.pairStates.mapValues { (_, s) -> s.copy(hidden = s.hidden.copy(songs = s.hidden.songs.mapValues { it.value.copy(why = com.xlollx.songport.sync.HiddenSongs.Why.SETTLED) })) }) }
+        for (page in pages()) assertFalse(page, page.contains(to))
+        env.store.update { it.copy(pairStates = open) }
+        // The yes on the list lets them go, and the way there goes too.
+        post(to, Regex("name=\"id\" value=\"([^\"]+)\"").findAll(list).joinToString("&") { "id=" + enc(it.groupValues[1]) } + "&confirm=on")
+        waitUntil("the songs let go", { env.store.data.pairStates.toString() }) { env.store.data.pairStates.values.none { "a2" in it.links || "a3" in it.links } && !runner.isRunning(up) }
+        for (page in pages()) assertFalse("at once: $page", page.contains(to))
+        run()
+        assertEquals((1..11).toList() - setOf(2, 3), fc.titles("cmix"))
+        for (page in pages()) assertFalse(page, page.contains(to))
+    }
+
     /** A form that comes without the page's question was not asked: the copy is taken, and its own songs wait, seen on the card, until a yes. */
     @Test fun anExactCopyThePageDidNotAskAboutWaitsAndTheCardSaysIt() {
         assertEquals(303, post("/multi", "src=fa&srcPlaylist=mix&name=Mix&target=fc&pl.fc=cmix&way.fc=keep&target=fd&pl.fd=dmix&way.fd=keep&every=1440&at=09%3A00").statusCode())
@@ -444,7 +480,17 @@ class MultiSyncWebTest {
         assertFalse(get("/").body().contains("To confirm"))
         // Not asked again, but nothing is only there any more: the page that lists the songs says so calmly.
         way("keep"); way("exact"); assertTrue(unconfirmed())
-        assertTrue(get(to).body().contains("Nothing to confirm here now."))
+        get(to).body().let { assertTrue(it, it.contains("Nothing to confirm here now.") && !it.contains("name=\"exactOk\"")) }
+        // A playlist that always counts more than it lists may have songs of its own for ever: no run confirms it, so that page asks too.
+        synchronized(fc.lists) { fc.lists["cmix"]!! += Track("file", "A file of the computer", listOf("Band"), "", 200_000) }; fc.hidden += "file"
+        repeat(2) { post("/multi/${g.id}/run", ""); waitRun(g.id) }
+        assertTrue(unconfirmed())
+        val asks = get(to).body()
+        assertTrue(asks, !asks.contains("Nothing to confirm here now.") && asks.contains("FC counts 11 songs and lists 10, so Trackhop can") && asks.contains("the songs that are only in this playlist are removed from it") && asks.contains("action=\"/multi/${g.id}/way\"") && asks.contains("name=\"exactOk\" value=\"yes\""))
+        assertTrue(post("/multi/${g.id}/way", "member=${enc(down)}&way=exact&exactOk=yes").location().contains("ok="))
+        assertFalse(unconfirmed())
+        for (page in listOf("/", "/multi/${g.id}")) assertFalse(get(page).body().contains("To confirm"))
+        way("keep"); way("exact"); assertTrue(unconfirmed())
         // Asked by the page, with its yes: nothing waits.
         way("keep")
         val ask = get("/multi/${g.id}/way?member=${enc(down)}&way=exact").body()

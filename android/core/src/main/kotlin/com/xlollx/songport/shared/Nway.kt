@@ -64,6 +64,34 @@ object Nway {
     }
 
     /**
+     * The songs that left the listing of [m]'s playlist and may have been removed by nobody ([com.xlollx.songport.sync.HiddenSongs.waiting]):
+     * they stay on the others, and the preview of its sync towards the group ([Member.up]) is where the user lets them go.
+     */
+    fun inDoubt(d: StoreData, m: Member, now: Long = System.currentTimeMillis()): Int {
+        val state = m.up?.let { FileStore.pairState(d, it) } ?: return 0
+        // One let go in the preview has left the common state, and its mark goes with the next run.
+        return state.hidden.waiting(now).takeIf { it.isNotEmpty() }?.let { ids -> state.links.entries.flatMapTo(HashSet()) { listOf(it.key, it.value) }.count { it in ids } } ?: 0
+    }
+
+    /** Why songs of [m] wait ([SyncReport.heldWhy]): as its last runs said it, or the last one that read the playlist while songs of it are [inDoubt]. */
+    fun waitsWhy(d: StoreData, m: Member, now: Long = System.currentTimeMillis()): List<String> {
+        val last = listOfNotNull(m.down, m.up).flatMap { j -> d.reports.firstOrNull { it.id == j.lastReportId }?.heldWhy.orEmpty() }.distinct()
+        return if (last.isNotEmpty() || inDoubt(d, m, now) == 0) last else d.reports.firstOrNull { it.jobId == m.up?.id && it.heldWhy.isNotEmpty() }?.heldWhy.orEmpty()
+    }
+
+    /**
+     * How many songs the playlist of the exact copy [job] counts, where its service [listed] fewer and does not name the others: some may be
+     * its own. No run can take that copy for confirmed ([SyncJob.unconfirmedExact]), so where the preview has no song to list, the user says it there.
+     * Null where every song is listed, or the count is not known.
+     */
+    suspend fun countsMore(env: Env, job: SyncJob, listed: Int): Int? {
+        val p = Providers.byId(job.target.provider) ?: return null
+        val id = job.target.playlistId ?: return null
+        val declared = runCatching { p.playlists(env).firstOrNull { it.id == id }?.trackCount }.getOrNull() ?: -1
+        return maxOf(declared, listed + p.leftOut(id).coerceAtLeast(0)).takeIf { com.xlollx.songport.sync.HiddenSongs.unnamed(it - listed, p.stillCounted(id)) > 0 }
+    }
+
+    /**
      * The member the group's one card stands for, its source: the one of [SharedGroup.jobId] (the
      * sync that brings the group to it) while it is still a main member, else the first main one.
      */
