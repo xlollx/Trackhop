@@ -69,15 +69,21 @@ object SongFinder {
 
     /**
      * The first time: the playlists the time machine already knows, as it saw them last. Those with a copy
-     * are left alone, so it costs nothing afterwards.
+     * are left alone. Once in the life of the app or server, whoever asks: opening every playlist's
+     * versions takes longer than a search, and each new one is written here too ([note]).
      */
-    fun seed(env: Env) {
+    fun seed(env: Env) = synchronized(seeding.computeIfAbsent(env.dataDir.path) { Any() }) {
+        if (env.dataDir.path in seeded) return
+        seeded += env.dataDir.path
         for (h in PlaylistHistory.all(env)) {
             if (SongFile.head(file(env, h.provider, h.playlistId)) != null) continue
             val (at, songs) = PlaylistHistory.versions(env, h.provider, h.playlistId).lastOrNull() ?: continue
             if (songs.isNotEmpty()) note(env, h.provider, h.playlistId, h.name, songs, now = at)
         }
     }
+
+    private val seeding = ConcurrentHashMap<String, Any>()
+    private val seeded = ConcurrentHashMap.newKeySet<String>()
 
     private val NOT_SONGS = setOf(MusicProvider.ALBUMS_ID, MusicProvider.ARTISTS_ID, MusicProvider.PODCASTS_ID, MusicProvider.RECENT_ID)
 
