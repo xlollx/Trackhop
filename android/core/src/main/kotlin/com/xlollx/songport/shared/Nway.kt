@@ -80,6 +80,18 @@ object Nway {
     }
 
     /**
+     * How many songs the playlist of the exact copy [job] counts, where its service [listed] fewer and does not name the others: some may be
+     * its own. No run can take that copy for confirmed ([SyncJob.unconfirmedExact]), so where the preview has no song to list, the user says it there.
+     * Null where every song is listed, or the count is not known.
+     */
+    suspend fun countsMore(env: Env, job: SyncJob, listed: Int): Int? {
+        val p = Providers.byId(job.target.provider) ?: return null
+        val id = job.target.playlistId ?: return null
+        val declared = runCatching { p.playlists(env).firstOrNull { it.id == id }?.trackCount }.getOrNull() ?: -1
+        return maxOf(declared, listed + p.leftOut(id).coerceAtLeast(0)).takeIf { com.xlollx.songport.sync.HiddenSongs.unnamed(it - listed, p.stillCounted(id)) > 0 }
+    }
+
+    /**
      * The member the group's one card stands for, its source: the one of [SharedGroup.jobId] (the
      * sync that brings the group to it) while it is still a main member, else the first main one.
      */

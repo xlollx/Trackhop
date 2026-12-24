@@ -28,6 +28,7 @@ import com.xlollx.songport.ui.GROUP_SCHEDULE_ROW_TAG
 import com.xlollx.songport.ui.GROUP_SCHEDULE_SAVE_TAG
 import com.xlollx.songport.ui.NWAY_EQUAL_OK_TAG
 import com.xlollx.songport.ui.NWAY_EXACT_OK_TAG
+import com.xlollx.songport.ui.PREVIEW_EXACT_TAG
 import com.xlollx.songport.ui.groupMoreTag
 import com.xlollx.songport.ui.groupRowTag
 import com.xlollx.songport.ui.nwayModeTag
@@ -283,6 +284,38 @@ class GroupPageFlowTest : FlowTest() {
         click(pill)
         waitText(s(R.string.nway_confirm_nothing), ms = 30_000)
         snapshot("to-confirm-nothing")
+        assertTrue("the next run does it", compose.onAllNodes(hasTestTag(PREVIEW_EXACT_TAG)).fetchSemanticsNodes().isEmpty())
+    }
+
+    /** An exact copy whose playlist counts more songs than it lists, and lists none of its own: no run can tell, so the preview says so and takes the yes. */
+    @Test
+    fun anExactCopyThatCountsMoreThanItListsIsConfirmedInThePreview() {
+        val group = tripMix(app.env)
+        fun deezerSide() = Nway.members(app.env, group).first { it.playlist.provider == "deezer" }
+        val workout = FakeWorld.playlist("deezer", "Workout")!!.tracks
+        synchronized(FakeWorld) { workout.clear(); workout += FakeWorld.song("deezer", 20); FakeWorld.hidden += workout.single().id }
+        runBlocking { NwayEdit.change(app.env, group) { d -> d.copy(targets = d.targets.map { it.copy(mode = NwayEdit.Mode.EXACT, asked = false) }) } }
+        repeat(3) { runBlocking { Nway.run(app.env, com.xlollx.songport.sync.SyncEngine(app.env), group) }.forEach { assertTrue("${it.error}", it.ok) } }
+        assertTrue("no run confirms it", deezerSide().down.unconfirmedExact)
+        store.flush()
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        click(s(R.string.nway_to_confirm) + " · " + deezer())
+        val n = synchronized(FakeWorld) { workout.size }
+        waitText(s(R.string.nway_confirm_counts_more, Providers.byId("deezer")!!.displayName, n, n - 1), ms = 30_000)
+        assertFalse(exists(s(R.string.nway_confirm_nothing)))
+        snapshot("to-confirm-counts-more")
+        tap(compose.onNode(hasTestTag(PREVIEW_EXACT_TAG)), "Exact copy, in the preview")
+        waitText(s(R.string.nway_warn_removes))
+        remade()
+        waitText(s(R.string.nway_warn_removes), ms = 30_000)
+        snapshot("to-confirm-counts-more-ask")
+        assertTrue(deezerSide().down.unconfirmedExact)
+        tap(compose.onNode(hasTestTag(NWAY_EXACT_OK_TAG)), "Exact copy, agreed in the preview")
+        waitFor("nothing waits any more") { !deezerSide().down.unconfirmedExact }
+        waitGone(s(R.string.nway_confirm_counts_more, Providers.byId("deezer")!!.displayName, n, n - 1))
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Trip mix")
+        assertFalse("no longer to confirm", exists(s(R.string.nway_to_confirm), substring = true))
     }
 
     /** Songs that a playlist stopped listing may be hidden by its service or taken out: the card and the page lead to them until that is settled, not only until the next run. */

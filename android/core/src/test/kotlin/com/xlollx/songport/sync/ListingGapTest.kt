@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -811,6 +812,26 @@ class ListingGapTest {
         assertEquals(1, inDoubt()); assertEquals(listOf("note_multi_uncounted(1,lga)"), why())
         now += ListingGap.SETTLES_MS
         assertEquals(0, inDoubt())
+    }
+
+    /** An exact copy nobody has said yes to, on a playlist that counts more than it lists and lists no song of its own: no run confirms it, and the preview has nothing to list. Its count tells why, and the yes ends it. */
+    @Test fun anExactCopyThatCountsMoreThanItListsWaitsForAYes() = runBlocking<Unit> {
+        fun down() = Nway.members(env, group()).first { it.playlist.provider == b.id }.down
+        suspend fun preview() = engine.plan(down(), createTarget = false, interactive = true)
+        fill(20); b.lists["mix"]!! += b.catalogue[30]; b.hidden += "b31"
+        NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), listOf(item(b, NwayEdit.Mode.EXACT).copy(asked = false))))
+        multi(); days(6).let { assertEquals(0, it.sumOf { r -> r.heldBack }) }
+        assertTrue("no run confirms it", down().unconfirmedExact)
+        val seen = preview()
+        assertTrue(seen.toRemove.isEmpty()); assertFalse(seen.removalsNeedConfirmation)
+        assertEquals(21, Nway.countsMore(env, down(), seen.targetCount)); assertEquals(20, seen.targetCount)
+        env.store.update { Nway.agreed(it, down().id) }
+        days(2); assertFalse(down().unconfirmedExact)
+        // Every song listed: the next run does it by itself.
+        b.hidden.clear(); remove(b, 31)
+        env.store.upsertJob(down().copy(unconfirmedExact = true))
+        assertNull(Nway.countsMore(env, down(), preview().targetCount))
+        days(); assertFalse(down().unconfirmedExact)
     }
 
     /** Only a mark that a run has said: the one the way there made is the next run's to say. */

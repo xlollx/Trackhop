@@ -570,7 +570,7 @@ private fun Web.multiChangesPage(r: Web.Req, group: SharedGroup, form: NwayForm,
 }
 
 /** The field that says the user has seen what an exact copy takes away, and said yes: only the pages that ask put it in their form. */
-private const val EXACT_OK = "exactOk"
+internal const val EXACT_OK = "exactOk"
 
 /** The user said yes to what an exact copy takes away. A form that comes without it was not asked: its new exact copies wait ([NwayEdit.Item.asked]). */
 private fun agreed(r: Web.Req): Boolean = r.form[EXACT_OK] == "yes"

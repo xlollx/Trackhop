@@ -5521,4 +5521,5 @@
     <string name="note_multi_hidden">Nie usunięto: %1$d. %2$s podaje %3$d z %4$d utworów, które liczy, więc mogą to być utwory przez niego ukryte, a nie usunięte przez Ciebie. Zostają na Twoich pozostałych playlistach. Jeśli jednak to Twoja zmiana, otwórz podgląd i potwierdź.</string>
     <string name="note_multi_hidden_gone">Nie usunięto: %1$d. Te utwory były już wcześniej ukryte w %2$s, a teraz nie ma ich na tamtej playliście. Zostają na Twoich pozostałych playlistach. Aby usunąć je także stamtąd, otwórz podgląd i potwierdź.</string>
     <string name="note_multi_uncounted">Na razie nie usunięto: %1$d. %2$s nie podaje teraz, ile utworów ma playlista, więc może ich brakować tylko w odpowiedzi. Jeśli przy późniejszej synchronizacji nadal ich nie będzie, zostaną usunięte; aby usunąć je teraz, otwórz podgląd i potwierdź.</string>
+    <string name="nway_confirm_counts_more">%1$s liczy utwory: %2$d, a pokazuje: %3$d, więc Trackhop nie widzi, czy ta playlista ma własne utwory. Potwierdź, jeśli może stać się dokładną kopią pozostałych.</string>
 </resources>

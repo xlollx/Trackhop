@@ -480,7 +480,17 @@ class MultiSyncWebTest {
         assertFalse(get("/").body().contains("To confirm"))
         // Not asked again, but nothing is only there any more: the page that lists the songs says so calmly.
         way("keep"); way("exact"); assertTrue(unconfirmed())
-        assertTrue(get(to).body().contains("Nothing to confirm here now."))
+        get(to).body().let { assertTrue(it, it.contains("Nothing to confirm here now.") && !it.contains("name=\"exactOk\"")) }
+        // A playlist that always counts more than it lists may have songs of its own for ever: no run confirms it, so that page asks too.
+        synchronized(fc.lists) { fc.lists["cmix"]!! += Track("file", "A file of the computer", listOf("Band"), "", 200_000) }; fc.hidden += "file"
+        repeat(2) { post("/multi/${g.id}/run", ""); waitRun(g.id) }
+        assertTrue(unconfirmed())
+        val asks = get(to).body()
+        assertTrue(asks, !asks.contains("Nothing to confirm here now.") && asks.contains("FC counts 11 songs and lists 10, so Trackhop can") && asks.contains("the songs that are only in this playlist are removed from it") && asks.contains("action=\"/multi/${g.id}/way\"") && asks.contains("name=\"exactOk\" value=\"yes\""))
+        assertTrue(post("/multi/${g.id}/way", "member=${enc(down)}&way=exact&exactOk=yes").location().contains("ok="))
+        assertFalse(unconfirmed())
+        for (page in listOf("/", "/multi/${g.id}")) assertFalse(get(page).body().contains("To confirm"))
+        way("keep"); way("exact"); assertTrue(unconfirmed())
         // Asked by the page, with its yes: nothing waits.
         way("keep")
         val ask = get("/multi/${g.id}/way?member=${enc(down)}&way=exact").body()

@@ -5200,4 +5200,5 @@
     <string name="note_multi_hidden">Non retirés : %1$d. %2$s a listé %3$d des %4$d titres qu\'il compte : ceux-ci sont peut-être des titres qu\'il masque, et non des titres que tu as retirés. Ils restent dans tes autres playlists. Si tu les as bien retirés, ouvre l\'aperçu et confirme.</string>
     <string name="note_multi_hidden_gone">Non retirés : %1$d. %2$s masquait déjà ces titres, et ils ne sont plus dans cette playlist. Ils restent dans tes autres playlists. Pour les retirer là aussi, ouvre l\'aperçu et confirme.</string>
     <string name="note_multi_uncounted">Non retirés pour l\'instant : %1$d. %2$s n\'a pas dit combien de titres compte la playlist : ceux-ci manquent peut-être seulement dans sa réponse. S\'ils manquent encore lors d\'une synchro suivante, ils sont retirés ; pour les retirer maintenant, ouvre l\'aperçu et confirme.</string>
+    <string name="nway_confirm_counts_more">%1$s compte %2$d titres et en affiche %3$d : Trackhop ne peut donc pas voir si cette playlist a des titres à elle. Confirme si elle peut devenir une copie exacte des autres.</string>
 </resources>
