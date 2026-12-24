@@ -79,7 +79,7 @@ class Invent:
         return self.word(t)
 
     def text(self, s):
-        if s in self.force: return self._of("f" + s, lambda: " ".join("".join(self.r.choice(SYL) for _ in range(2)).capitalize() for _ in s.split()))
+        if s.strip() in self.force: return self._of("f" + s, lambda: " ".join("".join(self.r.choice(SYL) for _ in range(2)).capitalize() for _ in s.split()) if s == s.strip() else " " + self.text(s.strip()) + " ")
         marks = []
         def put(v): marks.append(v); return "\0%d\0" % (len(marks) - 1)
         s = URL.sub(lambda m: put(self.url(m.group())), s)
@@ -108,8 +108,8 @@ class Invent:
     def segment(self, p, call=False):
         """A piece of a path. In a [call]'s own address a plain word says what is asked; in a link of the page it may be somebody's title."""
         d = U.unquote(p)
-        if call and re.fullmatch(r"[a-z]+(?:_[a-z0-9]+)*(?:\.[a-z]{2,4})?", d) and len(d) <= 32 and d.lower() not in self.names: return p
-        if re.fullmatch(r"v\d+(\.\d+)?", d): return p
+        if call and re.fullmatch(r"[a-z]+(?:_[a-z0-9]+)*(?:\.[a-z]{2,4})?|[a-z]+(?:[A-Z][a-z]+)+|[a-z]{2,8}\d(?:\.\d)?", d) and len(d) <= 32 and d.lower() not in self.names: return p
+        if re.fullmatch(r"v\d{1,2}(\.\d+)?", d): return p
         return U.quote(self.text(d), safe="{}:,;=@!$&'()*+~.-")
 
     def url(self, u, call=False):
@@ -152,7 +152,10 @@ class Invent:
 
     def json(self, o, key="", most=10 ** 6):
         """[most]: rows of a list that stay, where a page has hundreds."""
-        if isinstance(o, dict): return {(self.text(k) if re.search(r"\d{4}|//|-.*-.*-", k) and not k.startswith("http") else k): self.json(v, k, most) for k, v in o.items()}
+        if isinstance(o, dict):
+            # A dictionary by code or by somebody's name: its keys are values too.
+            by = len(o) >= 8 and all(isinstance(v, dict) for v in o.values()) and len({tuple(sorted(v)) for v in o.values()}) <= max(1, len(o) // 3)
+            return {(self.text(k) if by or re.search(r"\d{4}|//|-.*-.*-|^[a-z]+\d+$", k) and not k.startswith("http") else k): self.json(v, k, most) for k, v in o.items()}
         if isinstance(o, list): return [self.json(v, key, most) for v in o[:most]]
         if isinstance(o, bool) or o is None: return o
         if isinstance(o, (int, float)):
