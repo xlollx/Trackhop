@@ -1,0 +1,266 @@
+import XCTest
+
+/// The whole app used as a person would, with a picture at each step, against the made-up TIDAL of prove/tidal-finto.py
+/// (PRETEND: its address). The tests go in the order of their names and build on each other.
+final class WholeUITests: XCTestCase {
+    private var app: XCUIApplication!
+    private let environment = ProcessInfo.processInfo.environment
+    private var web: XCUIElement { app.webViews.firstMatch }
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchEnvironment["PRETEND"] = environment["PRETEND"] ?? "http://127.0.0.1:18080"
+        app.launchEnvironment["DARK_AFTER"] = "15"
+        app.launchEnvironment["GIVEN"] = "30"
+        XCUIDevice.shared.orientation = .portrait
+        open(language: "en")
+    }
+
+    override func tearDown() {
+        if let run = testRun, run.failureCount > 0 {
+            shot("failed-" + name.filter { $0.isLetter || $0.isNumber })
+            print(app.debugDescription)
+        }
+    }
+
+    /// The service's own page in the system's window, and back in the app with the account's name.
+    func test1SignInToTidal() {
+        shot("01-home")
+        link("Services")
+        link("Add connector")
+        shot("02-services")
+        link("TIDAL", part: true)
+        shot("03-tidal")
+        press("Add")
+        press("Connect")
+        // iOS asks first whether the app may use the service's page to sign in.
+        let asks = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Continue"]
+        // The very first tap on a phone just switched on can get lost.
+        if !asks.waitForExistence(timeout: 20) { shot("04-again"); press("Connect") }
+        XCTAssert(asks.waitForExistence(timeout: 20), "iOS did not ask for the sign-in")
+        shot("04-ios-asks")
+        asks.tap()
+        let allow = app.webViews.links["Allow"].firstMatch
+        XCTAssert(allow.waitForExistence(timeout: 30), "the service's page did not open")
+        shot("05-the-service")
+        allow.tap()
+        XCTAssert(text("tester").waitForExistence(timeout: 30), "not signed in")
+        shot("06-signed-in")
+    }
+
+    func test2Playlists() {
+        link("Playlists")
+        link("TIDAL")
+        shot("07-playlists")
+        link("Road trip", part: true)
+        XCTAssert(text("Karma Police").waitForExistence(timeout: 30))
+        shot("08-a-playlist")
+    }
+
+    /// A tool of Android the small alpha has not: the songs a playlist has twice, found and taken away.
+    func test3Duplicates() {
+        link("Tools")
+        shot("09-tools")
+        link("Duplicates", part: true)
+        shot("10-duplicates")
+        app.swipeUp()
+        shot("11-duplicates")
+    }
+
+    func test4InItalianAndDark() {
+        app.terminate()
+        open(language: "it")
+        shot("12-italian")
+    }
+
+    /// The door closed by iOS while the app sleeps is open again when it comes back.
+    func test5BackFromTheBackground() {
+        XCUIDevice.shared.press(.home)
+        sleep(20)
+        app.activate()
+        link("Tools")
+        XCTAssert(web.links["Settings"].waitForExistence(timeout: 20))
+        shot("13-back")
+    }
+
+    /// A service without a sign-in for apps: its own site in a window of the app, whose cookies (HttpOnly too) sign it in.
+    func test6SignInOnTheSite() {
+        link("Services")
+        link("Add connector")
+        // The list shows a few of each kind: looked for by name, with the keyboard.
+        let find = web.searchFields.firstMatch
+        XCTAssert(find.waitForExistence(timeout: 20))
+        find.tap(); find.typeText("Deezer\n")
+        link("Deezer", part: true)
+        shot("14-deezer")
+        // Two ways in, the quick one first.
+        press("Add")
+        shot("15-deezer-web")
+        link("Sign in on", part: true)
+        let site = app.webViews["site"]
+        XCTAssert(site.links["Allow"].waitForExistence(timeout: 20))
+        shot("16-the-site")
+        site.links["Allow"].tap()
+        XCTAssert(site.staticTexts["Signed in"].waitForExistence(timeout: 20))
+        app.navigationBars.buttons["Done"].tap()
+        XCTAssert(text("web tester").waitForExistence(timeout: 30), "the cookies did not sign in")
+        shot("17-signed-in")
+    }
+
+    /// Ended by iOS while in the background (as it does with any app it needs the memory of): the same page again, not the first one.
+    func test7EndedAndBack() {
+        link("Tools")
+        link("Library scan", part: true)
+        let title = web.staticTexts["Library scan"].firstMatch
+        XCTAssert(title.waitForExistence(timeout: 20))
+        XCUIDevice.shared.press(.home)
+        sleep(3)
+        app.terminate()
+        app.launch()
+        XCTAssert(title.waitForExistence(timeout: 60), "not on the page it was on")
+        XCTAssert(web.links["Settings"].firstMatch.exists)
+        shot("18-ended-and-back")
+    }
+
+    /// The largest ordinary text of Settings > Display > Text size, then one of the accessibility sizes.
+    func test8LargeText() {
+        for (size, name) in [("UICTContentSizeCategoryXXXL", "19-large-text"), ("UICTContentSizeCategoryAccessibilityL", "20-larger-text")] {
+            app.terminate()
+            open(language: "en", more: ["-UIPreferredContentSizeCategoryName", size])
+            shot(name)
+            link("Services")
+            shot(name + "-services")
+        }
+    }
+
+    /// What Apple's own check of accessibility finds on the main pages: written down, not a failure. Then the pages as pictures (this test alone runs on a small phone too).
+    func test9LookAtThePages() throws {
+        for (page, name) in [("Syncs", "21-syncs"), ("Services", "22-services"), ("Playlists", "23-playlists"), ("Tools", "24-tools"), ("Settings", "25-settings")] {
+            if web.links[page].firstMatch.exists { link(page) }
+            shot(name)
+            var found: [String: Int] = [:]
+            guard #available(iOS 17.0, *) else { continue }
+            try app.performAccessibilityAudit { issue in
+                found["\(issue.compactDescription) | \(issue.element?.elementType.rawValue ?? 0) \(issue.element?.label.prefix(60) ?? "")", default: 0] += 1
+                return true
+            }
+            for (what, n) in found.sorted(by: { $0.key < $1.key }) { print("AUDIT \(name) \(n) \(what)") }
+            print("AUDIT \(name) total \(found.values.reduce(0, +))")
+        }
+    }
+
+    /// A list from the phone's own files (the folder Trackhop has in Files) in, and a file out to iOS's share window.
+    func testFilesInAndOut() {
+        link("Tools")
+        link("File playlists", part: true)
+        shot("26-files")
+        // The field for a file: iOS asks where it is, then shows its own window of files.
+        let field = web.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Choose File' OR label BEGINSWITH 'Add a playlist file'")).allElementsBoundByIndex.last { $0.elementType != .staticText }
+        tap(field ?? web.buttons["Choose File"].firstMatch, "the field for a file")
+        let choose = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose File'")).allElementsBoundByIndex.last { $0.isHittable }
+        shot("27-where-from"); choose?.tap(); sleep(3)
+        shot("28-ios-files")
+        for step in ["Browse", "On My iPhone"] { let e = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND elementType != 48", step)).firstMatch; if e.waitForExistence(timeout: 5), e.isHittable { e.tap(); sleep(2) } }
+        let folder = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'Trackhop'")).firstMatch
+        if folder.waitForExistence(timeout: 10) { folder.tap(); sleep(2) }
+        shot("29-the-folder")
+        let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'From the phone'")).firstMatch
+        XCTAssert(file.waitForExistence(timeout: 20), "the list is not in Trackhop's folder in Files")
+        file.tap()
+        if app.navigationBars.buttons["Open"].waitForExistence(timeout: 3) { app.navigationBars.buttons["Open"].tap() }
+        sleep(2)
+        press("Upload")
+        XCTAssert(text("From the phone").waitForExistence(timeout: 30), "the list did not come in")
+        shot("30-file-in")
+        link("CSV")
+        let share = app.otherElements["ActivityListView"]
+        XCTAssert(share.waitForExistence(timeout: 20), "iOS did not ask where the file goes")
+        shot("31-file-out")
+    }
+
+    /// A sync of minutes, on a phone made ready by prove/intera.sh (a list of 600 songs, and a service that takes its time):
+    /// the question, the strip, the black screen, half a minute off the screen, the notification, an app that iOS ends.
+    func testLongSync() throws {
+        try XCTSkipUnless(environment["LONG"] == "1", "only on the phone made ready for it")
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        press("Run now")
+        let asks = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'This will take about'")).firstMatch
+        XCTAssert(asks.waitForExistence(timeout: 60), "no question about a long sync")
+        shot("40-question")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Keep the screen on'")).firstMatch.tap()
+        let allow = board.alerts.buttons["Allow"]
+        if allow.waitForExistence(timeout: 10) { shot("41-notifications"); allow.tap() }
+        XCTAssert(app.buttons["Screen stays on"].waitForExistence(timeout: 10), "nothing under the pages says how the sync goes")
+        shot("42-strip")
+        let black = app.descendants(matching: .any)["black screen"].firstMatch
+        XCTAssert(black.waitForExistence(timeout: 60), "the screen did not turn black")
+        shot("43-black")
+        let one = number(black.label)
+        sleep(8)
+        XCTAssertGreaterThan(number(black.label), one, "it does not count while black")
+        black.tap()
+        XCTAssert(app.buttons["Screen stays on"].waitForExistence(timeout: 10))
+        // Off the screen: half a minute later it waits, and says so.
+        XCUIDevice.shared.press(.home)
+        let paused = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'iOS stopped Trackhop at'")).firstMatch
+        XCTAssert(paused.waitForExistence(timeout: 60), "no notification of the pause")
+        shot("44-paused")
+        sleep(20)
+        app.activate()
+        let strip = app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9.,]+ of 600'")).firstMatch
+        XCTAssert(strip.waitForExistence(timeout: 30))
+        let back = number(strip.label)
+        sleep(12)
+        XCTAssertGreaterThan(number(strip.label), back, "it does not go on by itself")
+        shot("45-goes-on")
+        // Ended by iOS in the middle, without a word.
+        app.terminate()
+        open(language: "en")
+        XCTAssert(text("Paused since").waitForExistence(timeout: 20), "the first page does not say it")
+        shot("46-paused-since")
+        press("Go on")
+        XCTAssert(strip.waitForExistence(timeout: 60), "it does not go on after the end of the app")
+        XCTAssertGreaterThanOrEqual(number(strip.label), back, "it began again from the start")
+        shot("47-goes-on-again")
+    }
+    /// A link to somewhere else opens over the app, which stays in front with its engine.
+    func testLinkOutside() {
+        link("Source code")
+        let done = app.buttons.matching(NSPredicate(format: "label IN {'Done', 'Close'}")).firstMatch
+        XCTAssert(done.waitForExistence(timeout: 20), "nothing opened over the app")
+        shot("51-outside")
+        done.tap()
+        XCTAssert(web.links["Settings"].firstMatch.waitForExistence(timeout: 20))
+    }
+
+    private func number(_ words: String) -> Int { Int(words.components(separatedBy: " of ")[0].filter(\.isNumber)) ?? -1 }
+
+    /// Settings › This iPhone, and what it does at the next start. A simulator has no code: nothing to ask, and the app must open.
+    func testThisIPhonesSettings() {
+        link("Settings")
+        shot("50-settings")
+        XCTAssert(text("This iPhone").waitForExistence(timeout: 20))
+        XCTAssert(web.descendants(matching: .any).matching(NSPredicate(format: "label == 'Long syncs' AND elementType != 48")).firstMatch.exists, "the field has not its label's name")
+    }
+
+    private func open(language: String, more: [String] = []) {
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "it" ? "it_IT" : "en_US"] + more
+        app.launch()
+        XCTAssert(web.links["Settings"].firstMatch.waitForExistence(timeout: 60), "the pages did not open")
+        sleep(2) // Known to iOS before it is drawn: a picture taken at once is white.
+    }
+    private func text(_ part: String) -> XCUIElement { web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch }
+    private func link(_ name: String, part: Bool = false) { tap(web.links.matching(NSPredicate(format: part ? "label CONTAINS %@" : "label == %@", name)).firstMatch, name) }
+    private func press(_ name: String) { tap(web.buttons[name].firstMatch, name) }
+    private func tap(_ e: XCUIElement, _ name: String) {
+        XCTAssert(e.waitForExistence(timeout: 20), "no \(name) on the page")
+        for _ in 0..<8 where !e.isHittable { app.swipeUp() }
+        e.tap()
+        sleep(1)
+    }
+    private func shot(_ name: String) {
+        guard let folder = environment["SHOTS"] else { return }
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name + ".png"))
+    }
+}

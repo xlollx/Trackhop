@@ -138,4 +138,36 @@ class SecurityReviewTest {
         assertEquals("/tools", location(post(base, "/tools/interrupted", "kind=x&id=y&back=%2F%5Cevil.example")))
         assertEquals("/syncs", location(post(base, "/tools/interrupted", "kind=x&id=y&back=%2Fsyncs")))
     }
+
+    /** A change from another address is refused as always; a browser is told why, and which line puts a reverse proxy right. */
+    @Test fun aRefusedChangeSaysWhyToABrowserAndTheSameAsEverToAScript() {
+        val e = ServerEnv(tmp.newFolder(), Strings.load(null), "http://127.0.0.1:8080/trackhop")
+        val web = Web(e, Runner(e), Auth(e), null, "test")
+        val base = start(web)
+        fun add(origin: String, vararg more: String) = client.send(
+            HttpRequest.newBuilder(URI("$base/connectors/add")).header("Origin", origin).header("Content-Type", "application/x-www-form-urlencoded")
+                .apply { if (more.isNotEmpty()) headers(*more) }.POST(HttpRequest.BodyPublishers.ofString("service=csv")).build(), HttpResponse.BodyHandlers.ofString(),
+        ).also { assertEquals(403, it.statusCode()); assertFalse("nothing was done", "csv" in e.store.data.settings.connectors) }
+
+        val html = arrayOf("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
+        for (script in listOf(add("https://music.example.org"), add("https://music.example.org", "Accept", "*/*"), add("https://music.example.org", "Accept", "application/json")))
+            assertEquals("Cross-site request refused", script.body())
+
+        // Behind a proxy that changes Host: over https the browser says same-origin, over http it says nothing.
+        val proxied = add("https://Music.example.org:8443", *html, "Sec-Fetch-Site", "same-origin").body()
+        assertTrue(proxied, "SONGPORT_URL=https://music.example.org:8443/trackhop\n" in proxied && "proxy_set_header Host \$http_host;" in proxied)
+        assertTrue("both addresses", "The request comes from https://Music.example.org:8443, while Trackhop answers at ${URI(base).authority}, 127.0.0.1:8080." in proxied)
+        assertFalse("another site sent you here" in proxied)
+        val plain = add("http://nas:9000", *html).body()
+        assertTrue(plain, "SONGPORT_URL=http://nas:9000/trackhop\n" in plain && "another site sent you here" in plain)
+
+        // Another site: never the line that would let it in.
+        for (site in listOf("cross-site", "same-site")) add("https://evil.example", *html, "Sec-Fetch-Site", site).body().let {
+            assertFalse(it, "SONGPORT_URL" in it)
+            assertTrue("another site sent you here" in it)
+        }
+        for (odd in listOf("null", "https://a\"><script>alert(1)</script>", "https://a\nSONGPORT_PASSWORD=".replace("\n", " "), "file://x")) add(odd, *html).body().let {
+            assertFalse(odd, "SONGPORT_URL" in it || "<script>alert" in it)
+        }
+    }
 }

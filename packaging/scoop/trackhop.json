@@ -1,4 +1,5 @@
 {
+    "##": "A template: the version and the checksum here stay old. The current ones are in https://github.com/xlollx/scoop-bucket (its Excavator updates them).",
     "version": "0.5.1",
     "description": "Keeps playlists in sync between music services (Spotify, YouTube, TIDAL, Navidrome, Jellyfin, Plex...).",
     "homepage": "https://trackhop.org/",

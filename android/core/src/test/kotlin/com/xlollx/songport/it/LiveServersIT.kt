@@ -198,6 +198,21 @@ class LiveServersIT {
             }
         }
 
+        /** More songs than one address holds: written again whole, in one form where the server takes them, else in parts. */
+        @Test fun aLongPlaylistInAnotherOrder() = runBlocking {
+            val sub = p as? SubsonicProvider
+            assumeTrue("$server is no Subsonic server", sub != null)
+            val pl = newPlaylist(p, "IT $run long ${server.key}")
+            val some = listOf("Metallica" to "Battery", "Beyoncé" to "Café Noir", "Måneskin" to "Home", "Beyoncé" to "Home", "Daft Punk" to "Digital Love").map { (a, t) -> song(p, a, t) }
+            p.addTracks(ctx, pl.id, (0 until 230).map { some[it % 5] })
+            val before = p.tracks(ctx, pl.id)
+            assumeTrue("$server keeps ${before.size} of 230 entries: no copies", before.size == 230)
+            val wanted = before.sortedBy { it.id }
+            p.reorderTracks(ctx, pl.id, before, wanted)
+            println("$server: 230 entries reordered, forms: ${SubsonicProvider.FORM_EXTENSION in sub!!.extensions(server.env("URL"))}")
+            assertEntries("$server: order", server, wanted.map { it.id }, p.tracks(ctx, pl.id).map { it.id })
+        }
+
         @Test fun likes() = runBlocking {
             assumeTrue("$server: no favourites in the connector", p.supportsLikedSongs)
             val a = song(p, "Beyoncé", "Home"); val b = song(p, "Daft Punk", "Digital Love")

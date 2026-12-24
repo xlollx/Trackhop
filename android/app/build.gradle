@@ -63,8 +63,8 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         minSdk 26
         targetSdk 36
-        versionCode 208
-        versionName "2.4.6"
+        versionCode 209
+        versionName "2.5.0"
 
         buildConfigField "String", "SPOTIFY_CLIENT_ID", "\"${spotifyClientId}\""
         buildConfigField "String", "TIDAL_CLIENT_ID", "\"${tidalClientId}\""
@@ -96,27 +96,34 @@ android {
     //  appgallery  Huawei AppGallery: as play, without Google Play's update library and without ML Kit
     //              (Huawei phones have no Google services).
     // STORE_BUILD: the store rules (play, appgallery): no web connectors, no external payments.
+    // PLUGINS_ANY_WEB_URL: Settings › Web plugins adds any valid web plugin by its address. Off in the store
+    // builds, which then add by address only the plugins of their own list (official, listed for them); a
+    // build constant, never a user setting (docs-dev/plugins-phase1.md).
     productFlavors {
         play {
             dimension "dist"
             buildConfigField "boolean", "PLUGIN_LINKS", "false"
             buildConfigField "boolean", "STORE_BUILD", "true"
+            buildConfigField "boolean", "PLUGINS_ANY_WEB_URL", "false"
         }
         appgallery {
             dimension "dist"
             buildConfigField "boolean", "PLUGIN_LINKS", "false"
             buildConfigField "boolean", "STORE_BUILD", "true"
+            buildConfigField "boolean", "PLUGINS_ANY_WEB_URL", "false"
         }
         full {
             dimension "dist"
             isDefault = true
             buildConfigField "boolean", "PLUGIN_LINKS", "true"
             buildConfigField "boolean", "STORE_BUILD", "false"
+            buildConfigField "boolean", "PLUGINS_ANY_WEB_URL", "true"
         }
         fdroid {
             dimension "dist"
             buildConfigField "boolean", "PLUGIN_LINKS", "true"
             buildConfigField "boolean", "STORE_BUILD", "false"
+            buildConfigField "boolean", "PLUGINS_ANY_WEB_URL", "true"
         }
     }
 
@@ -129,13 +136,15 @@ android {
     sourceSets {
         fdroid {
             java.srcDirs += ['src/full/java', 'src/nomlkit/java', 'src/noselfupdate/java']
-            res.srcDirs += ['src/full/res']
+            res.srcDirs += ['src/full/res', '../yandex/src/texts']
             manifest.srcFile 'src/full/AndroidManifest.xml'
         }
         full {
             java.srcDirs += ['src/mlkit/java', 'src/selfupdate/java']
-            res.srcDirs += ['src/selfupdate/res']
+            res.srcDirs += ['src/selfupdate/res', '../yandex/src/texts']
         }
+        // The security review's lines (ReportTextTest), cleaned once more with a phone's own regular expressions: CommunityFlowTest.
+        androidTest { assets.srcDirs += ['../core/src/test/resources/community'] }
         // A flavor has one manifest (fdroid shares full's): the permissions come with the full variants'.
         fullDebug { manifest.srcFile 'src/selfupdate/AndroidManifest.xml' }
         fullPreview { manifest.srcFile 'src/selfupdate/AndroidManifest.xml' }
@@ -218,6 +227,9 @@ android {
         unitTests.all { test ->
             // No lookups in Deezer's and MusicBrainz's catalogues from the tests (see IsrcOracle.enabled).
             test.systemProperty 'trackhop.catalogLookups', 'off'
+            // Robolectric's Android jar from Google's mirror of Central, as in :bridge (see its build.gradle).
+            test.systemProperty 'robolectric.dependency.repo.url',
+                System.getProperty('robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2')
             test.testLogging {
                 events "failed"
                 exceptionFormat "full"
@@ -298,8 +310,13 @@ dependencies {
     // the app. The Play build does not include them and uses the separate Bridge app when installed.
     fullImplementation project(':bridge')
     fdroidImplementation project(':bridge')
+    // A read-only connector in a module of its own: like :bridge, never in the store builds.
+    fullImplementation project(':yandex')
+    fdroidImplementation project(':yandex')
 
     testImplementation 'junit:junit:4.13.2'
+    // The start after an update, with a stand-in for the Bridge app next to it (InvisibleUpdateTest).
+    testImplementation 'org.robolectric:robolectric:4.14.1'
 
     // Store screenshots on an emulator (androidTest only; nothing of it reaches the APK).
     androidTestImplementation platform('androidx.compose:compose-bom:2025.06.00')
@@ -309,7 +326,7 @@ dependencies {
     androidTestImplementation 'androidx.test:core:1.6.1'
     // The UI flow tests (androidTest/.../flows, .github/workflows/ui-tests.yml): the system pickers
     // and outgoing links answered in-process, and the poster's QR code read back.
-    androidTestImplementation 'androidx.test.espresso:espresso-intents:3.6.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-intents:3.7.0'
     androidTestImplementation 'com.google.zxing:core:3.5.3'
 }
 

@@ -16,7 +16,7 @@ class UrlTest {
 
     @Test fun addressesAreReadAndWrittenAsOkHttpDoes() {
         val wrong = ArrayList<String>(); var n = 0
-        for (line in java.io.File("src/prova-linux-test/okhttp-4.12-urls.txt").readText().lines().filter { it.isNotEmpty() }) {
+        for (line in java.io.File("../../ios/src/prova-linux-test/okhttp-4.12-urls.txt").readText().lines().filter { it.isNotEmpty() }) {
             val f = line.split('|').map { plain(it) }
             val got = when (f[0]) {
                 "P" -> seen(f[1].toHttpUrlOrNull())

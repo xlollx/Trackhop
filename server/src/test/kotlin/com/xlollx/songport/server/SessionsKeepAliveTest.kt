@@ -125,4 +125,58 @@ class SessionsKeepAliveTest {
         assertFalse(p5.renewed); assertFalse(p5.signedOut)
         assertEquals(0, plex.disconnected)
     }
+
+    // ------------------------------------------------------------ what the pages say
+
+    private fun pages(block: ((String) -> String) -> Unit) {
+        env = ServerEnv(tmp.newFolder("pages"), Strings.load(null), "http://127.0.0.1")
+        env.store.updateSettings { it.copy(connectors = listOf("ka_renewed", "ka_ended", "ka_down")) }
+        val server = Web(env, Runner(env), Auth(env), "sekret", "test").start(0)
+        val client = java.net.http.HttpClient.newHttpClient()
+        try {
+            block { path ->
+                client.send(
+                    java.net.http.HttpRequest.newBuilder(java.net.URI("http://127.0.0.1:${server.address.port}$path"))
+                        .header("Authorization", "Basic " + java.util.Base64.getEncoder().encodeToString("any:sekret".toByteArray())).build(),
+                    java.net.http.HttpResponse.BodyHandlers.ofString(),
+                ).body()
+            }
+        } finally { server.stop(0) }
+    }
+
+    private val sentence = "KA_ENDED: the service ended the session."
+
+    @Test fun aSessionThatEndedIsSaidOnThePagesUntilItWorksAgain() = pages { get ->
+        fun said() = listOf("/", "/connectors/ka_ended").map { sentence in get(it) }
+        assertEquals(listOf(false, false), said())
+        runBlocking { SessionsKeepAlive.run(env, pause = {}, tell = {}) }
+        assertEquals(listOf(true, true), said())
+        // The button is there, and only that account: one renewed and one that could not be reached are as before.
+        assertTrue("""action="/connectors/ka_ended/reconnect" class="inline"><button class="">Sign in again<""" in get("/"))
+        for (other in listOf("ka_renewed", "ka_down")) {
+            assertTrue("""<span class="ok">Connected</span>""" in get("/connectors/$other"))
+            assertFalse("/connectors/$other/reconnect" in get("/"))
+        }
+        assertFalse("""<span class="ok">Connected</span>""" in get("/connectors/ka_ended"))
+        // Said again by every run, told on the channels once.
+        runBlocking { SessionsKeepAlive.run(env, pause = {}, tell = {}) }
+        assertEquals(listOf(true, true), said())
+        ended.outcome = KeepAlive.RENEWED
+        runBlocking { SessionsKeepAlive.run(env, pause = {}, tell = {}) }
+        assertEquals(listOf(false, false), said())
+    }
+
+    @Test fun aNewSignInTakesTheNoticeAway() = pages { get ->
+        runBlocking { SessionsKeepAlive.run(env, pause = {}, tell = {}) }
+        assertTrue(sentence in get("/"))
+        // No connection a while later: what was known stays known.
+        ended.outcome = KeepAlive(KeepAlive.State.FAILED, "timeout")
+        runBlocking { SessionsKeepAlive.run(env, pause = {}, tell = {}) }
+        assertTrue(sentence in get("/"))
+        // Another account's sign-in says nothing of this one; its own does, however it is done (every one saves its session).
+        env.tokens.set("ka_renewed", com.xlollx.songport.data.Tokens(accessToken = "t"))
+        assertTrue(sentence in get("/"))
+        env.tokens.set("ka_ended", com.xlollx.songport.data.Tokens(accessToken = "t"))
+        assertFalse(sentence in get("/"))
+    }
 }

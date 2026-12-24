@@ -7,7 +7,7 @@ i18n: tunemymusic
 
 # Uma alternativa gratuita e de código aberto ao TuneMyMusic
 
-O [TuneMyMusic](https://www.tunemymusic.com) é um serviço on-line popular para transferir playlists
+O [TuneMyMusic](https://www.tunemymusic.com) é um serviço on-line para transferir playlists
 de um serviço de música para outro. O Trackhop faz a mesma transferência e continua trabalhando
 depois: ele **mantém as playlists sincronizadas** de forma programada, gratuitamente, sem precisar
 de conta e sem limite de músicas. Ele funciona no seu próprio celular ou computador, para que suas
@@ -20,18 +20,17 @@ contas de música fiquem só com você.
 | Preço | Gratuito, com tudo incluído | Gratuito para experimentar, com limite de músicas na versão gratuita; transferências ilimitadas no Premium |
 | Sincronização das playlists | Em todas as sincronizações, de forma programada (de hora em hora a semanalmente), incluindo adições e, se você quiser, remoções | Sincronização automática no Premium |
 | Conta | Nenhuma | Seus serviços de música, pelo site dele |
-| Onde funciona | No seu celular Android, no seu computador ([Windows, macOS, Linux](desktop)) ou no seu próprio servidor ([Docker](docker)) | Nos servidores do TuneMyMusic, pelo navegador |
-| Quem armazena seus acessos aos serviços de música | Somente seu dispositivo, com criptografia | O serviço |
+| Onde funciona | No seu celular Android, no seu computador ([Windows, macOS, Linux](desktop)) ou no seu próprio servidor ([Docker](docker)) | No navegador |
+| Quem armazena seus acessos aos serviços de música | Somente seu dispositivo, com criptografia | Você dá ao serviço acesso a cada conta de música |
 | Seu próprio servidor de música | Navidrome e outros servidores Subsonic, Jellyfin, Plex | Não consta entre os serviços disponíveis |
-| Código-fonte | Aberto (AGPL-3.0) | Fechado |
+| Código-fonte | Aberto (AGPL-3.0) | Não é mencionado nas páginas dele |
 
-A coluna do TuneMyMusic segue as informações do próprio site em outubro de 2026; consulte o site
-para conferir os detalhes atuais.
+{% include rival-facts.html of="tunemymusic" %}
 
 ## Quando o TuneMyMusic é a melhor opção
 
 - Uma **transferência rápida pelo navegador**, sem instalar nada.
-- Um serviço ao qual o Trackhop não se conecta, como Yandex Music, KKBOX ou Pandora.
+- Um serviço ao qual o Trackhop não se conecta, como KKBOX ou Pandora.
 
 ## Quando o Trackhop é a melhor opção
 
@@ -48,12 +47,14 @@ para conferir os detalhes atuais.
 2. Conecte os dois serviços em **Contas**.
 3. **Sincronizações → Nova sincronização**: escolha a playlist de origem e a de destino e defina com
    que frequência a sincronização deve ser feita. Para várias playlists de uma vez: **Ferramentas → Transferir várias playlists**.
+   Isso fica no app Android; no Desktop e no Docker, abra o serviço em **Playlists**, marque as playlists, escolha o destino
+   e clique em **Copy**.
 4. Confira a **revisão** das poucas músicas sem correspondência certa no serviço de destino: o
-   Trackhop sugere alternativas e nunca adiciona nada aleatoriamente.
+   Trackhop sugere alternativas. As correspondências incertas que ele adicionou também aparecem ali, para você conferir.
 
-Guias passo a passo: [Do Spotify para o YouTube Music](spotify-to-youtube-music) ·
-[Do Apple Music para o Spotify](apple-music-to-spotify) · [Do Spotify para o TIDAL](spotify-to-tidal) ·
-[Do Spotify para Navidrome, Jellyfin ou Plex](spotify-to-navidrome-jellyfin).
+Guias passo a passo: [Do Spotify para o YouTube Music](transferir-spotify-youtube-music) ·
+[Do Apple Music para o Spotify](transferir-apple-music-spotify) · [Do Spotify para o TIDAL](transferir-spotify-tidal) ·
+[Do Spotify para Navidrome, Jellyfin ou Plex](playlists-do-spotify-no-navidrome-jellyfin-plex).
 
 ## Perguntas frequentes
 
@@ -64,8 +65,9 @@ sem limite de músicas. Nenhuma versão exibe anúncios.
 o mesmo que o app para celular, mas sem suporte ao Apple Music e ao Amazon Music; em um servidor
 doméstico, o [Docker](docker) executa suas sincronizações 24 horas por dia, e a página dele pode ser
 adicionada à tela de início de um iPhone.
+No Desktop e no Docker, o Spotify exige uma chave sua, que ele só dá a contas Premium.
 
 **Ele também transfere músicas curtidas e álbuns?** Músicas curtidas, álbuns salvos e artistas
 seguidos podem ser a origem de uma sincronização, assim como as playlists.
 
-[Todas as páginas do guia](./) · [Uma alternativa ao Soundiiz](soundiiz-alternative)
+[Todas as páginas do guia](./) · [Uma alternativa ao Soundiiz](alternativa-gratuita-soundiiz)

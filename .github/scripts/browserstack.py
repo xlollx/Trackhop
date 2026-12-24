@@ -2,14 +2,15 @@
 """Runs our UI tests on real phones, on BrowserStack App Automate (.github/workflows/browserstack.yml).
 
   browserstack.py check                                     the two secrets are there and accepted
-  browserstack.py iphone <app.ipa> <runner.zip> <songs.csv>
+  browserstack.py iphone <app.ipa> <runner.zip> <test,test>
   browserstack.py android <app.apk> <tests.apk> <Class,Class>
   browserstack.py clean                                     stops what still runs, deletes what was uploaded
 
 Only curl and the documented REST API (browserstack.com/docs/app-automate/api-reference). The log of a run is public: only
 phones, test names and results are printed, never an answer of the API as it is, nor an id or a link of a session. The
 username and the access key come from the environment and reach curl through its standard input, not its arguments.
-Pictures and videos stay on BrowserStack, for who signs in there. DEVICES ("iPhone 17-26, iPhone 13-15") replaces the choice.
+With OUT, a folder: each phone's video and the tests' log, without links and ids. They show our app on made-up services.
+DEVICES ("iPhone 17-26, iPhone 13-15") replaces the choice of phones.
 """
 import json
 import os
@@ -35,13 +36,28 @@ def plain(text):
     return re.sub(r"\w+://\S+|[0-9a-fA-F]{20,}", "…", str(text))[:300]
 
 
-def call(method, path, body=None, form=(), needed=True):
-    """The API's answer, or None when it refuses and the call was not [needed]."""
+def login():
+    """What curl reads from its standard input."""
     user, key = os.environ.get("BROWSERSTACK_USERNAME", "").strip(), os.environ.get("BROWSERSTACK_ACCESS_KEY", "").strip()
     if not user or not key:
         stop("The secrets BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY are not both set in this repository "
              "(Settings, Secrets and variables, Actions). Nothing was sent.")
     quoted = f"{user}:{key}".replace("\\", "\\\\").replace('"', '\\"')
+    return f'user = "{quoted}"\n'
+
+
+def fetch(url, file):
+    """A video or a log of a session, only from BrowserStack's own API: the login goes with the request."""
+    if not url or not url.startswith((API + "/", "https://api.browserstack.com/", "https://api-cloud.browserstack.com/")):
+        return False
+    done = subprocess.run(["curl", "--silent", "--location", "--fail", "--config", "-", "--max-time", "300", "--retry", "3", "--output", file, url.split("#")[0]],
+                          input=login(), capture_output=True, text=True)
+    return done.returncode == 0 and os.path.exists(file) and os.path.getsize(file) > 0
+
+
+def call(method, path, body=None, form=(), needed=True):
+    """The API's answer, or None when it refuses and the call was not [needed]."""
+    config = login()
     command = ["curl", "--silent", "--config", "-", "--request", method, "--max-time", "900", "--write-out", "\n%{http_code}"]
     # Nothing that starts something is sent twice.
     if method != "POST":
@@ -50,7 +66,7 @@ def call(method, path, body=None, form=(), needed=True):
         command += ["--header", "Content-Type: application/json", "--data", json.dumps(body)]
     for field in form:
         command += ["--form", field]
-    done = subprocess.run(command + [f"{API}/{path}"], input=f'user = "{quoted}"\n', capture_output=True, text=True)
+    done = subprocess.run(command + [f"{API}/{path}"], input=config, capture_output=True, text=True)
     text, _, code = done.stdout.rpartition("\n")
     try:
         answer = json.loads(text)
@@ -83,10 +99,8 @@ def note(**more):
         json.dump(now, f)
 
 
-def upload(path, file, answer_key, delete, needed=True):
-    answer = call("POST", path, form=[f"file=@{file}"], needed=needed)
-    if answer is None:
-        return None
+def upload(path, file, answer_key, delete):
+    answer = call("POST", path, form=[f"file=@{file}"])
     url = answer.get(answer_key)
     if not url:
         stop(f"No {answer_key} in the answer to the upload.")
@@ -126,10 +140,13 @@ def choose(kind, phones):
     else:
         tablet = re.compile(r"\bTab\b|\bPad\b|Tablet|Fold|Flip")
         phones = [p for p in phones if p["os"].lower() == "android" and not tablet.search(p["device"]) and version(p)[0] >= 8]
-        add("Android 8 or 9", lambda p: version(p)[0] <= 9, lambda p: [-n for n in version(p)])
+        # The app runs on Android 8 and later; BrowserStack's list begins where it begins (10 on 24/12/2026).
+        add("The oldest Android on offer", lambda p: True, lambda p: ([-n for n in version(p)], model(p)))
         add("The newest Android", lambda p: "Pixel" in p["device"], lambda p: (version(p), model(p), -len(p["device"])))
-        add("Samsung", lambda p: "Samsung" in p["device"], lambda p: (version(p), model(p), -len(p["device"])))
-        add("Xiaomi", lambda p: re.search("Xiaomi|Redmi|POCO", p["device"]), lambda p: (version(p), model(p)))
+        add("Samsung", lambda p: "Samsung" in p["device"], lambda p: (model(p), version(p), -len(p["device"])))
+        add("Another make, Xiaomi if there is one", lambda p: not re.search("Samsung|Pixel", p["device"]),
+            lambda p: (bool(re.search("Xiaomi|Redmi|POCO", p["device"])), version(p), model(p)))
+    print("On offer: " + ", ".join(sorted(f"{p['device']} ({p['os_version']})" for p in phones)))
     if not picked:
         stop("BrowserStack lists no phone that fits.")
     return [f"{p['device']}-{p['os_version']}" for p in picked]
@@ -145,15 +162,10 @@ def run(kind, app, tests, extra):
     build = {"app": app_url, "testSuite": tests_url, "devices": devices, "project": "Trackhop",
              "customBuildName": f"{kind} {os.environ.get('GITHUB_SHA', 'local')[:9]}", "singleRunnerInvocation": "true", "deviceLogs": "true"}
     if kind == "iphone":
-        list_file = upload("upload-media", extra, "media_url", "custom_media/delete", needed=False)
-        if list_file:
-            build["uploadMedia"] = [list_file]
-        else:
-            print("::warning::The list to import could not be uploaded (some plans take only pictures): the file import is not tested.")
-        names = ["test1ServerAdded", "test2FileImported", "test3ListToServer", "test4StopAndGoOn", "test5ServerToServer"]
-        # A trial's own tests instead (TESTS="test8Background").
-        names = [n.strip() for n in os.environ.get("TESTS", "").split(",") if n.strip()] or names
-        build["only-testing"] = [f"TrackhopUITests/{n}" for n in names if list_file or n != "test2FileImported"]
+        # Not the file import: this plan puts no file of ours on a phone (HTTP 422, run 51665452593).
+        # A trial's own tests instead of the usual ones (TESTS="test8Background").
+        names = os.environ.get("TESTS", "").strip() or extra
+        build["only-testing"] = [f"TrackhopUITests/{n.strip()}" for n in names.split(",") if n.strip()]
     else:
         build["class"] = [FLOWS + c.strip() for c in extra.split(",") if c.strip()]
         build["disableAnimations"] = "true"
@@ -187,9 +199,8 @@ def report(api, build_id, answer, phones):
             phone = f"{device['device']}, {device['os_version']}"
             cases = (call("GET", f"{api}/builds/{build_id}/sessions/{session['id']}", needed=False) or {}).get("testcases") or {}
             rows = [(g.get("class", ""), t) for g in cases.get("data") or [] for t in g.get("testcases", [])]
+            bring(phone, [t for _, t in rows])
             lines += [f"| {phone} | {c.split('.')[-1]}.{t.get('name')} | {t.get('status')} | {t.get('duration', '')} |" for c, t in rows]
-            for _, t in rows:
-                marked(phone, t)
             if not rows:
                 lines.append(f"| {phone} | no test ran | {session.get('status')} | |")
             # Tests a phone never came to are "skipped" too: they count only where the phone finished.
@@ -204,20 +215,32 @@ def report(api, build_id, answer, phones):
     return passed
 
 
-def marked(phone, test):
-    """A trial's findings: the lines of a test's own log that carry the mark SHOW ("BG:"), from the mark on, and nothing else of it."""
-    mark, link = os.environ.get("SHOW", "").strip(), str(test.get("instrumentation_log") or "")
-    # The key goes to BrowserStack's own addresses only.
-    if not mark or not re.match(r"https://api(-cloud)?\.browserstack\.com/", link):
+def bring(phone, tests):
+    """The video and the log in the folder OUT. The API gives them for each test; with one run for all they are the same."""
+    if not os.environ.get("OUT"):
         return
-    user, key = os.environ.get("BROWSERSTACK_USERNAME", "").strip(), os.environ.get("BROWSERSTACK_ACCESS_KEY", "").strip()
-    quoted = f"{user}:{key}".replace("\\", "\\\\").replace('"', '\\"')
-    done = subprocess.run(["curl", "--silent", "--location", "--config", "-", "--max-time", "120", "--retry", "3", link],
-                          input=f'user = "{quoted}"\n', capture_output=True, text=True, errors="replace")
-    found = [line[line.index(mark):][:400] for line in done.stdout.splitlines() if mark in line]
-    print(f"--- {phone}, {test.get('name')}: {len(found)} lines marked {mark}")
-    for line in dict.fromkeys(found):
-        print(line)
+    folder = os.path.join(os.environ["OUT"], re.sub(r"\W+", "-", phone))
+    os.makedirs(folder, exist_ok=True)
+    first = next((t for t in tests if t.get("status") not in ("passed", "skipped")), tests[0] if tests else {})
+    file = os.path.join(folder, "log.txt")
+    video = fetch(first.get("video"), os.path.join(folder, "video.mp4"))
+    log = fetch(first.get("instrumentation_log"), file)
+    if log:
+        with open(file, errors="replace") as f:
+            text = re.sub(r"https?://\S+|\b[0-9a-f]{32,}\b", "…", f.read())
+        # GitHub hides the secrets in the run's log, not in an artifact.
+        for name in ("BROWSERSTACK_USERNAME", "BROWSERSTACK_ACCESS_KEY"):
+            text = text.replace(os.environ[name].strip(), "…")
+        with open(file, "w") as f:
+            f.write(text)
+    print(f"{phone}: video {'kept' if video else 'missing'}, log {'kept' if log else 'missing'}", flush=True)
+    # A trial's findings: the lines of the kept log that carry the mark SHOW ("BG:"), from the mark on, and nothing else of it.
+    mark = os.environ.get("SHOW", "").strip()
+    if mark and log:
+        with open(file, errors="replace") as f:
+            found = list(dict.fromkeys(line[line.index(mark):].rstrip()[:400] for line in f if mark in line))
+        print(f"--- {phone}: {len(found)} lines marked {mark}")
+        print("\n".join(found), flush=True)
 
 
 def clean():

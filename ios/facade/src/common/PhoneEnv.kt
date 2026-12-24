@@ -5,7 +5,7 @@ import com.xlollx.songport.ios.FileValues
 import com.xlollx.songport.ios.Formats
 import com.xlollx.songport.ios.Secrets
 import com.xlollx.songport.ios.Vault
-import com.xlollx.songport.ios.alone
+import com.xlollx.songport.ios.Monitor
 import com.xlollx.songport.platform.AuthMode
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.KeyValues
@@ -37,7 +37,7 @@ internal class PhoneEnv(override val dataDir: File, secrets: Secrets, private va
     override fun log(tag: String, message: String) {
         val line = "${java.time.Instant.now()} [$tag] $message\n"
         // A log that cannot be written never stops what it is about.
-        alone { runCatching {
+        Monitor.alone(this) { runCatching {
             if (logFile.length() > MAX_LOG) logFile.renameTo(olderLog)
             logFile.appendText(line)
         } }

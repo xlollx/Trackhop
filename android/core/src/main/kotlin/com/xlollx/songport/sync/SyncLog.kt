@@ -41,7 +41,7 @@ object SyncLog {
             (if (r.rejected.isNotEmpty()) " rejected=${r.rejected.size}" else "") +
             (r.error?.let { " ERR $it" } ?: "")
 
-    fun result(r: SyncReport) = SyncState.JobResult(r.ok, r.offline, r.error, r.added, r.removed, r.unmatched.size, r.heldBack)
+    fun result(r: SyncReport) = if (r.stopped) SyncState.JobResult(skipped = SyncState.STOPPED) else SyncState.JobResult(r.ok, r.offline, r.error, r.added, r.removed, r.unmatched.size, r.heldBack)
 
     /** A batch's totals (a multi sync's run): syncs skipped or never run do not count; no internet counts as a failure to finish. */
     data class Totals(val ran: Int, val failed: Int, val added: Int, val removed: Int, val notFound: Int) {

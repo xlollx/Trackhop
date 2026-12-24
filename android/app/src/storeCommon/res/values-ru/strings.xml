@@ -27,4 +27,24 @@
         <item>Токен истекает не позднее чем через шесть месяцев: когда вход перестанет работать, сгенерируйте новый и вставьте его снова.</item>
     </string-array>
     <string name="provider_note_files">Локальные файлы: импортируйте плейлист, экспортированный из любого сервиса (CSV, M3U, Apple Music/iTunes XML, JSON или простой список), и синхронизируйте его куда угодно.</string>
+    <string name="plugins24_note_badge">Обратите внимание</string>
+    <string name="plugins24_unchecked">Trackhop не проверял то, что он сообщает о себе.</string>
+    <string name="onboarding_plugins_title">Веб-плагины</string>
+    <string name="onboarding_plugins_text">Плейлисты, ссылки и поиск из источников в интернете. Каждый спрашивает, прежде чем что-то сделать.</string>
+    <string name="soundcloud_label">SoundCloud (публичные ссылки)</string>
+    <string name="netease_label">NetEase Cloud Music (публичные ссылки)</string>
+    <string name="qqmusic_label">QQ Music (публичные ссылки)</string>
+    <string name="anghami_label">Anghami (публичные ссылки)</string>
+    <string name="jiosaavn_label">JioSaavn (публичные ссылки)</string>
+    <string name="gaana_label">Gaana (публичные ссылки)</string>
+    <string name="tunefind_label">Tunefind (песни из сериалов, фильмов и игр)</string>
+    <string name="concerts_on_vivaticket">Билеты на Vivaticket</string>
+    <string name="concerts_on_ticketone">Билеты на TicketOne</string>
+    <string name="concerts_on_spotify">Билеты через Spotify</string>
+    <string name="concerts_sources_unofficial">Даты Vivaticket берутся с его сайта: это может перестать работать в любой момент.</string>
+    <string name="concerts_sources_ticketone">Даты TicketOne берутся с его сайта, который открывается в фоне на этом телефоне: это может перестать работать в любой момент.</string>
+    <string name="concerts_sources_spotify">Даты Spotify берутся со страниц исполнителей с помощью вашего входа в Spotify в Trackhop: это может перестать работать в любой момент.</string>
+    <string name="howto_alexa_body">У Alexa нет навыка YouTube Music, а YouTube Music не даёт Alexa доступа: это вопрос между двумя компаниями, Trackhop тут ничего не изменит. Вот что работает.\n# Лучше всего: тот же плейлист в сервисе, который играет Alexa\n• Alexa играет Spotify, Amazon Music, а в некоторых странах Apple Music и Deezer. Решает страна вашей Echo: список в приложении Alexa, Настройки › Музыка и подкасты.\n• В Trackhop: Синхронизации › Новая синхронизация › Слушать на Alexa. Выберите плейлист (или понравившиеся треки), сервис и название, которое легко сказать. Сначала будет предпросмотр.\n• В приложении Alexa один раз привяжите этот сервис и, если хотите, сделайте его музыкальным сервисом по умолчанию.\n• Потом скажите: «Alexa, play the playlist &lt;название&gt; on Spotify.» (по-английски: Alexa не работает на русском).\n# Без другого сервиса: Bluetooth\n• Скажите «Alexa, pair Bluetooth» и выберите Echo в списке Bluetooth телефона. В следующий раз: «Alexa, connect my phone».\n• Включайте музыку в приложении YouTube Music: телефон — плеер, Echo — колонка. Alexa в основном умеет только менять громкость; что играет, решается на телефоне.\n• При желании рутина Alexa может запускать сопряжение или задавать громкость.\n# Лучше избегать\nИнструменты, которые скачивают или извлекают звук с YouTube, и навыки Alexa, которые просят вход в Google, чтобы воспроизводить YouTube, нарушают правила YouTube и могут подвергнуть риску ваш аккаунт. Trackhop их не использует.</string>
+    <string name="route_note_web">Вы входите на собственной странице сервиса, как в браузере: Trackhop никогда не видит ваш пароль, а хранит только сессию, зашифрованную на этом телефоне. Ничего создавать не нужно. Это не официальный интерфейс: он может перестать работать при изменении сайта.</string>
+    <string name="provider_note_liveone">У LiveOne нет публичного API: войдите на странице LiveOne, и Trackhop будет использовать сессию веб-плеера. Это не официальный путь, он нарушает условия LiveOne и может перестать работать. Бесплатный аккаунт синхронизирует свои пресеты как любимые треки (только добавление); собственные плейлисты требуют платного тарифа. Если вход через Google не завершается, скопируйте на компьютере запись slackerUser из локального хранилища www.liveone.com и нажмите «Вставить».</string>
 </resources>

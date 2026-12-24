@@ -38,6 +38,13 @@ object BackupExport {
         val error = it.getString("error", null)?.takeUnless { e -> "left the composition" in e || e.startsWith("Job was cancelled") }
         State(it.getLong("ok", 0), error)
     }
+    /**
+     * [text] with every folder address in it cut to the app that offers the folder: what follows is the
+     * account's name or a path for some of them (Nextcloud, other clouds), and the log is made to be shared.
+     */
+    internal fun withoutPaths(text: String): String = FOLDER_URI.replace(text) { "content://${it.groupValues[1]}/…" }
+    private val FOLDER_URI = Regex("""content://(?:[^/\s@]*@)?([^/\s@]+)[^\s'")\]]*""")
+
     private fun remember(ctx: Context, error: String?) {
         prefs(ctx).edit().apply { if (error == null) putLong("ok", System.currentTimeMillis()).remove("error") else putString("error", error) }.apply()
     }
@@ -60,7 +67,7 @@ object BackupExport {
         val folder = Store.get(ctx).data.settings.backupFolder.takeIf { it.isNotBlank() } ?: return 0
         if (!folderReachable(ctx, Uri.parse(folder))) {
             val msg = ctx.getString(com.xlollx.songport.R.string.backup_folder_missing)
-            Diagnostics.log(ctx, "backup", "folder not reachable: $folder")
+            Diagnostics.log(ctx, "backup", "folder not reachable: ${withoutPaths(folder)}")
             remember(ctx, msg)
             throw com.xlollx.songport.model.ProviderException(msg)
         }
@@ -69,7 +76,7 @@ object BackupExport {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Diagnostics.log(ctx, "backup", "folder copy failed: ${e.message}")
+            Diagnostics.log(ctx, "backup", "folder copy failed: ${withoutPaths(e.message ?: e.javaClass.simpleName)}")
             remember(ctx, e.message ?: e.javaClass.simpleName)
             throw e
         }
@@ -115,7 +122,7 @@ object BackupExport {
         val folder = Store.get(ctx).data.settings.backupFolder.takeIf { it.isNotBlank() }
         if (folder != null && !folderReachable(ctx, Uri.parse(folder))) {
             val msg = ctx.getString(com.xlollx.songport.R.string.backup_folder_missing)
-            Diagnostics.log(ctx, "backup", "folder not reachable: $folder")
+            Diagnostics.log(ctx, "backup", "folder not reachable: ${withoutPaths(folder)}")
             remember(ctx, msg)
             return Result(0, 0, listOf(msg), folderMissing = true)
         }
@@ -137,7 +144,7 @@ object BackupExport {
         }
         var copyError: String? = null
         val copied = if (folder == null) 0 else try { copyNew(ctx, Uri.parse(folder)) } catch (e: CancellationException) { throw e } catch (e: Exception) {
-            Diagnostics.log(ctx, "backup", "folder copy failed: ${e.message}")
+            Diagnostics.log(ctx, "backup", "folder copy failed: ${withoutPaths(e.message ?: e.javaClass.simpleName)}")
             copyError = e.message ?: e.javaClass.simpleName
             failed += copyError
             0

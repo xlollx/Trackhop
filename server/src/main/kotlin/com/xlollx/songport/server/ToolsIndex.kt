@@ -154,9 +154,10 @@ internal fun Web.toolsIndex(r: Web.Req) {
     group("Backup & automation").apply {
         add(Tool("/tools/backup", "Backup & restore", "Set-up and playlists in a file",
             "Your set-up (syncs, settings, chosen matches) in one file to keep or move between the app, Docker and Desktop; your playlists as dated files, now or on a schedule, copied to a folder.", "shield"))
-        add(Tool("/tools/api", "API and webhook", "Start syncs from scripts; hear when runs end",
+        // On an iPhone nobody outside the app can call it, or send it anything.
+        if (Auth.appRedirect == null) add(Tool("/tools/api", "API and webhook", "Start syncs from scripts; hear when runs end",
             "Let Home Assistant, n8n or a script start syncs and read how they went; be told when a run ends.", "code"))
-        add(Tool("/tools/devicelogs", "Device logs", "Logs your Trackhop app sent to this server",
+        if (Auth.appRedirect == null) add(Tool("/tools/devicelogs", "Device logs", "Logs your Trackhop app sent to this server",
             "The logs your Trackhop app sent to this server (Log › Send to my server), per phone, kept for a few days: read, download or delete them.", "phone"))
     }
 

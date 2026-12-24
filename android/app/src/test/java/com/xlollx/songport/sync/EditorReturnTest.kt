@@ -198,4 +198,11 @@ class EditorReturnTest {
         assertNull(EditorReturn.decodeTrip("{not json"))
         assertNull(EditorReturn.decodeArrival("[]"))
     }
+
+    @Test fun aKeyPageLeftGoesBackToTheEditorOnlyWhenTheServiceWasPickedThere() {
+        val job = SyncJob("j", "Road Trip", PlaylistRef("spotify", "a", "A"), PlaylistRef("tidal", "b", "B"))
+        assertTrue(EditorReturn.backFromKey(EditorReturn.Trip(job, tab = 0, side = EditorReturn.Side.TARGET, picked = "tidal")))
+        assertFalse("picked in Accounts' own list", EditorReturn.backFromKey(EditorReturn.Trip(job, tab = 0)))
+        assertFalse("no editor waiting", EditorReturn.backFromKey(null))
+    }
 }

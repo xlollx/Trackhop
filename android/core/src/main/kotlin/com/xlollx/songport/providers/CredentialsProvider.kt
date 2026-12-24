@@ -6,6 +6,7 @@ import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.net.ServerAddresses
 import com.xlollx.songport.net.ServerHeaders
+import com.xlollx.songport.net.TypedAddress
 
 /** Campi richiesti dalla schermata di accesso di un servizio "a credenziali" (server personali, username). */
 data class LoginForm(
@@ -200,29 +201,32 @@ abstract class CredentialsProvider : MusicProvider {
      * from home reaches the server by the away one. Then kept on the account.
      */
     suspend fun loginWithAddresses(ctx: Env, url: String, away: String?, user: String, secret: String, apiKey: String? = null, headers: String? = null) {
-        val a = away?.trim()?.takeIf { it.isNotEmpty() }?.let { normalizeUrl(it) }
-        val h = url.takeIf { it.isNotBlank() }?.let { normalizeUrl(it) }
+        // Typed without http:// or https://: at home the one the server speaks (TypedAddress).
+        val a = away?.trim()?.takeIf { it.isNotEmpty() }?.let { TypedAddress.resolve(it) }
+        val h = url.takeIf { it.isNotBlank() }?.let { TypedAddress.resolve(it) }
         // The extra headers (#135); null: those the account has. Checked before anything is sent.
         val headersBefore = h?.let { useHeaders(ctx, it, a, headers ?: extraHeaders(ctx)) }.orEmpty()
         val before = h?.let { ServerAddresses.awayOf(it) }
         if (a != null && h != null) ServerAddresses.register(h, a, displayName)
         try {
-            if (apiKey != null) loginWithApiKey(ctx, url, apiKey) else login(ctx, url, user, secret)
+            if (apiKey != null) loginWithApiKey(ctx, h ?: url, apiKey) else login(ctx, h ?: url, user, secret)
         } catch (e: Throwable) {
             // A sign-in that failed leaves the addresses as they were: a retry without the away one goes home.
             if (a != null && h != null && a != before) { if (before != null) ServerAddresses.register(h, before) else ServerAddresses.unregister(h) }
             restoreHeaders(headersBefore)
-            throw e
+            throw sayNoHttps(ctx, h, e)
         }
         if (offersSecondAddress) setAwayAddress(ctx, a)
         if (offersExtraHeaders && headers != null) setExtraHeaders(ctx, headers)
     }
 
-    /** "navidrome.casa.lan:4533" -> "https://navidrome.casa.lan:4533", senza barra finale. */
-    protected fun normalizeUrl(url: String): String {
-        val u = url.trim().trimEnd('/')
-        return if (u.startsWith("http://") || u.startsWith("https://")) u else "https://$u"
-    }
+    /** "navidrome.casa.lan:4533" -> "https://navidrome.casa.lan:4533", senza barra finale. A sign-in asks [TypedAddress.resolve] first. */
+    protected fun normalizeUrl(url: String): String = TypedAddress.withHttps(url)
+
+    /** [e] of a sign-in to [base], in words a person can act on when the server there has no https (the platform's say "Unsupported or unrecognized SSL message"). */
+    protected fun sayNoHttps(ctx: Env, base: String?, e: Throwable): Throwable =
+        if (base == null || !TypedAddress.noHttps(e)) e
+        else ProviderException(ctx.text("login_no_https", base.removePrefix("https://").substringBefore('/')), e)
 
     protected fun unsupported(ctx: Env): Nothing =
         throw ProviderException(ctx.text("error_read_only", displayName))

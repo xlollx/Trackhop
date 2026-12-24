@@ -1,0 +1,18 @@
+// How the workflows run the unit tests (gradle -I ../.github/gradle/tests.init.gradle, in build.yml and server.yml).
+// Nothing here reaches an APK, the server's jar or a build on somebody's own machine.
+allprojects {
+    tasks.withType(Test).configureEach {
+        // One JVM per core, each with classes of its own: most of the engine's tests wait (pauses, retries, local
+        // mock servers) and took 7 minutes one after the other. The tests of a class stay in one JVM, in order.
+        maxParallelForks = Runtime.runtime.availableProcessors()
+
+        // What tests read in the repository outside their own module. Gradle takes a result from the build cache
+        // when the inputs it knows are the same: without this, a change of only one of these files (the site's
+        // assetlinks.json, the store's texts) passed on the result of an earlier run.
+        def repository = rootProject.projectDir.parentFile
+        inputs.files(['docs/.well-known', 'docs/_config.yml', 'play', 'community', 'plugins-registry', 'server/src/main',
+                      'android/app/src', 'android/bridge/src/main', 'android/core/src', 'android/ytm/src/main', 'android/yandex/src']
+                .collect { new File(repository, it) })
+                .withPropertyName('repositoryFiles').withPathSensitivity(PathSensitivity.RELATIVE)
+    }
+}

@@ -57,9 +57,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -447,14 +444,10 @@ private fun AlertSettingsSheet(s: com.xlollx.songport.data.Settings, onDismiss: 
             PrefSwitch(Icons.Filled.Notifications, stringResource(R.string.alerts_master), stringResource(R.string.alerts_master_summary), s.artistAlerts) { v ->
                 update { it.copy(artistAlerts = v) }
             }
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp)) {
-                listOf(false to R.string.alerts_daily, true to R.string.alerts_weekly).forEachIndexed { i, (weekly, label) ->
-                    SegmentedButton(
-                        selected = s.artistAlertsWeekly == weekly, enabled = s.artistAlerts, shape = SegmentedButtonDefaults.itemShape(i, 2),
-                        onClick = { update { it.copy(artistAlertsWeekly = weekly) } },
-                    ) { Text(stringResource(label), maxLines = 1) }
-                }
-            }
+            TwoChoices(
+                stringResource(R.string.alerts_daily), stringResource(R.string.alerts_weekly), secondChosen = s.artistAlertsWeekly, enabled = s.artistAlerts,
+                onChoose = { weekly -> update { it.copy(artistAlertsWeekly = weekly) } }, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+            )
             PrefSwitch(Icons.Filled.Wifi, stringResource(R.string.alerts_wifi), null, s.artistAlertsWifiOnly, enabled = s.artistAlerts) { v ->
                 update { it.copy(artistAlertsWifiOnly = v) }
             }

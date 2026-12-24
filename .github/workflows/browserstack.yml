@@ -27,7 +27,7 @@ on:
       devices:
         type: string
         default: ""
-      # iPhone only: these tests instead of the usual ones, and the lines of their log that have this mark, printed.
+      # iPhone only, for a trial: these tests instead of the usual ones, and the lines of their log that have this mark, printed.
       tests:
         type: string
         default: ""
@@ -87,9 +87,18 @@ jobs:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           DEVICES: ${{ inputs.devices }}
+          OUT: ${{ runner.temp }}/out
           TESTS: ${{ inputs.tests }}
           SHOW: ${{ inputs.show }}
-        run: python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP/ipa/Trackhop-alpha-unsigned.ipa" "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" ios/prove/songs.csv
+        run: python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP/ipa/Trackhop-alpha-unsigned.ipa" "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" test1ServerAdded,test3ListToServer,test4StopAndGoOn,test5ServerToServer
+      # Our app on made-up services, and nothing else: anyone may see it.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: real-phones-iphone
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Nothing of ours stays there
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
@@ -132,10 +141,19 @@ jobs:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           DEVICES: ${{ inputs.devices }}
+          OUT: ${{ runner.temp }}/out
         run: |
           python3 .github/scripts/browserstack.py android \
             "$(ls android/app/build/outputs/apk/full/debug/*.apk | head -1)" "$(ls android/app/build/outputs/apk/androidTest/full/debug/*.apk | head -1)" \
             ChromeFlowTest,SettingsFlowTest,SyncNotificationFlowTest,ShareIntentFlowTest,OnboardingFlowTest,SyncJobFlowTest,AccessibilityFlowTest,BackupFlowTest
+      # Our app on made-up services, and nothing else: anyone may see it.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: real-phones-android
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Nothing of ours stays there
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}

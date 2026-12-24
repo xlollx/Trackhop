@@ -19,6 +19,9 @@ passar por um site que veja suas playlists.
   pelo F-Droid, Obtainium ou GitHub. Não tem um celular? O [Trackhop Desktop](desktop) também funciona no Windows,
   macOS e Linux.
 - Suas contas do Spotify e do YouTube Music.
+  Uma conta gratuita do Spotify basta no app Android: o do GitHub ou do F-Droid como está, o do Google
+  Play ou da AppGallery com o [Trackhop Bridge](google-play-version), que é gratuito. Caso contrário, você
+  precisa de uma chave própria do Spotify, que ele só dá a contas Premium.
 
 ## Passo a passo
 
@@ -41,6 +44,8 @@ passar por um site que veja suas playlists.
   grande parte da playlist, ela será interrompida e pedirá sua confirmação primeiro.
 - **Manter a ordem da origem** organiza a playlist do YouTube Music na mesma ordem do Spotify depois de adicionar as
   músicas.
+- As playlists do YouTube Music **também aparecem no app do YouTube**. É normal: é a mesma playlist, então, se você
+  a excluir por lá, ela também some do YouTube Music. As que o Trackhop cria só você vê.
 - As faixas que o Trackhop não conseguir identificar com certeza vão para a **revisão**: escolha uma das sugestões ou
   cole um link, e a escolha fica salva para a próxima vez.
 - Clipes, versões ao vivo e remasterizações: o mecanismo de correspondência compara título, artistas e duração, e dá
@@ -51,7 +56,7 @@ passar por um site que veja suas playlists.
 
 ## No sentido inverso
 
-Os mesmos passos funcionam do YouTube Music para o Spotify, ou nos dois sentidos ao mesmo tempo: uma sincronização
+Os mesmos passos funcionam [do YouTube Music para o Spotify](transferir-youtube-music-spotify), ou nos dois sentidos ao mesmo tempo: uma sincronização
 **Bidirecional** mantém as duas playlists iguais, não importa qual delas você edite.
 
 [Primeiros passos](primeiros-passos) · [Solução de problemas](troubleshooting) · [Todas as páginas do guia](./)

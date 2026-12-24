@@ -30,7 +30,7 @@ object Automation {
     /** With [ACTION_RUN] instead of [EXTRA_SYNC]: a group, the syncs with a tag ("genre=metal", or a key alone) or wearing a label (its name). */
     const val EXTRA_TAG = "tag"
     const val EXTRA_LABEL = "label"
-    /** With [ACTION_RUN] instead of [EXTRA_SYNC]: a multi sync by its name (any case) or its id: its syncs that are on, one after the other, as Sync all runs it. */
+    /** With [ACTION_RUN] instead of [EXTRA_SYNC]: a multi sync by its name (any case) or its id: its syncs that are on, as one run, as Sync all runs it. */
     const val EXTRA_GROUP = "group"
 
     /** Sent when a sync ends, for automation apps listening to it (Tasker's "Intent Received"). */
@@ -152,6 +152,13 @@ object Automation {
         com.xlollx.songport.sync.Labels.select(data.syncs, data.settings.labels, listOfNotNull(tag), label).filter { it.enabled }
     }.getOrDefault(emptyList())
 
+    /**
+     * The error as other apps may read it: any app on the phone can listen to the event, and an error may
+     * carry the address of the user's own server or an account's name. Cleaned as a report is, and before
+     * it is cut, or half an address would no longer be known for one.
+     */
+    internal fun errorText(error: String, known: com.xlollx.songport.data.PrivateData): String = known.clean(error).take(300)
+
     /** The end of a sync, told to automation apps: counts and outcome, never a track or an account. */
     fun announce(ctx: Context, report: SyncReport) {
         if (!enabled(ctx)) return
@@ -163,7 +170,7 @@ object Automation {
             .putExtra(EXTRA_NOT_FOUND, report.unmatched.size)
             .putExtra(EXTRA_TO_REVIEW, report.reviewTracks.size)
             .putExtra(EXTRA_OK, report.error == null)
-        report.error?.let { i.putExtra(EXTRA_ERROR, it.take(300)) }
+        report.error?.let { i.putExtra(EXTRA_ERROR, errorText(it, com.xlollx.songport.data.PrivateData.of(com.xlollx.songport.platform.AndroidEnv.of(ctx)))) }
         runCatching { ctx.sendBroadcast(i) }
     }
 

@@ -9,6 +9,9 @@ import kotlinx.coroutines.IO as NativeIO
 
 internal typealias System = java.lang.System
 internal typealias Thread = java.lang.Thread
+internal typealias ThreadLocal<T> = java.lang.ThreadLocal<T>
+internal typealias Runtime = java.lang.Runtime
+internal typealias VirtualMachineError = kotlin.OutOfMemoryError
 internal typealias Math = java.lang.Math
 internal typealias Character = java.lang.Character
 internal typealias Integer = java.lang.Integer
@@ -23,8 +26,8 @@ internal annotation class JvmStatic
 @OptIn(kotlin.contracts.ExperimentalContracts::class)
 internal inline fun <R> synchronized(lock: Any, block: () -> R): R {
     kotlin.contracts.contract { callsInPlace(block, kotlin.contracts.InvocationKind.EXACTLY_ONCE) }
-    com.xlollx.songport.ios.Monitor.enter()
-    try { return block() } finally { com.xlollx.songport.ios.Monitor.exit() }
+    com.xlollx.songport.ios.Monitor.enter(lock)
+    try { return block() } finally { com.xlollx.songport.ios.Monitor.exit(lock) }
 }
 
 internal val kotlinx.coroutines.Dispatchers.IO: kotlinx.coroutines.CoroutineDispatcher get() = kotlinx.coroutines.Dispatchers.NativeIO
@@ -43,16 +46,23 @@ internal fun String.uppercase(locale: java.util.Locale): String = this.uppercase
 internal fun String.intern(): String = this
 internal fun String.codePoints(): java.util.stream.IntStream = java.util.stream.IntStream(com.xlollx.songport.ios.codePointsOf(this))
 internal fun String.codePointAt(index: Int): Int = com.xlollx.songport.ios.codePointAt(this, index)
+internal fun String.codePointCount(from: Int, to: Int): Int = com.xlollx.songport.ios.codePointsOf(substring(from, to)).size
+internal fun StringBuilder.appendCodePoint(codePoint: Int): StringBuilder = append(java.lang.Character.toChars(codePoint).concatToString())
+internal fun StringBuilder.append(chars: CharArray, start: Int, length: Int): StringBuilder = appendRange(chars, start, start + length)
 internal fun String.reader(): java.io.StringReader = java.io.StringReader(this)
 internal fun String.byteInputStream(charset: java.nio.charset.Charset = Charsets.UTF_8): java.io.ByteArrayInputStream = java.io.ByteArrayInputStream(charset.encode(this))
 internal fun ByteArray.inputStream(): java.io.ByteArrayInputStream = java.io.ByteArrayInputStream(this)
 internal fun ByteArray.toString(charset: java.nio.charset.Charset): String = charset.decode(this)
 internal fun java.io.ByteArrayOutputStream.toString(charset: java.nio.charset.Charset): String = charset.decode(toByteArray())
+internal fun java.io.ByteArrayOutputStream.toString(charset: String): String = java.nio.charset.Charset.forName(charset).decode(toByteArray())
+internal fun IntArray.binarySearch(e: Int): Int { var a = 0; var b = lastIndex; while (a <= b) { val m = (a + b) ushr 1; if (this[m] < e) a = m + 1 else if (this[m] > e) b = m - 1 else return m }; return -(a + 1) }
+internal fun <T> Iterable<T>.shuffled(random: java.util.Random): List<T> = toMutableList().also { java.util.Collections.shuffle(it, random) }
+internal fun <T> MutableList<T>.shuffle(random: java.util.Random) = java.util.Collections.shuffle(this, random)
 internal fun charset(name: String): java.nio.charset.Charset = java.nio.charset.Charset.forName(name)
 internal fun StringBuilder.delete(from: Int, to: Int): StringBuilder = deleteRange(from, to)
 
-internal val <T : Any> T.javaClass: JvmClass get() = JvmClass(this::class)
-internal val <T : Any> kotlin.reflect.KClass<T>.java: JvmClass get() = JvmClass(this)
+internal val <T : Any> T.javaClass: JvmClass<T> get() = JvmClass(this::class)
+internal val <T : Any> kotlin.reflect.KClass<T>.java: JvmClass<T> get() = JvmClass(this)
 
 internal fun <K, V> MutableMap<K, V>.putIfAbsent(key: K, value: V): V? = this[key] ?: run { this[key] = value; null }
 internal fun <K, V> MutableMap<K, V>.computeIfAbsent(key: K, make: (K) -> V): V = getOrPut(key) { make(key) }

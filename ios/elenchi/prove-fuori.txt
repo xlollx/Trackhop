@@ -1,0 +1,16 @@
+# Tests of android/core that do not run on Kotlin/Native, one file a line, each with its reason. Every other one does: a new test is in by itself.
+it/LiveServersIT.kt      # real servers in Docker, asked for by hand
+it/SelfHostedE2E.kt      # real servers in Docker, asked for by hand
+community/CommunityContractTest.kt      # needs a PostgreSQL to talk to
+community/CommunityDatabase.kt      # needs a PostgreSQL to talk to
+community/CommunityDatabaseTest.kt      # needs a PostgreSQL to talk to
+contract/SoundCloudContractTest.kt      # reads a private field through Java's reflection
+data/ClosedStoreTest.kt      # looks at the JVM's own threads
+net/HttpOnceTest.kt      # answers by hand on a socket of its own; what it checks (a request is never sent twice) is in src/prova-linux-test
+net/TypedAddressTest.kt      # answers by hand on a socket of its own
+sync/RadioSamplerTest.kt      # answers by hand on a socket of its own
+shared/GroupLogTest.kt      # counts with Java's BigInteger
+sync/SyncStateTest.kt      # makes an Env through Java's reflection
+sync/MerchTest.kt      # takes the host of an address for certain, as Java's types let it
+sync/matchbench/MatchBench.kt      # a program for the JVM: it writes tables of numbers
+sync/matchbench/MatchBenchGuardTest.kt      # runs that program

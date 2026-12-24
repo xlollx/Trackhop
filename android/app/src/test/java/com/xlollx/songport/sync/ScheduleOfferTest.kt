@@ -2,6 +2,7 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.data.StoreData
+import com.xlollx.songport.model.DailyStop
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.RadioSource
 import com.xlollx.songport.model.Schedule
@@ -78,6 +79,40 @@ class ScheduleOfferTest {
         for ((what, make) in bad) assertFalse(what, armed(start, ran(block = make)))
         // Songs not found are normal, and so are notes and tracks to double-check.
         assertTrue(armed(start, ran { it.copy(unmatched = listOf("X – Y"), reviewTracks = emptyList(), notes = listOf("note")) }))
+    }
+
+    /** As YouTube's limit of the day leaves it: 100 songs copied, the rest goes on by itself (DailyResume). */
+    private val byTheLimit: (SyncReport) -> SyncReport = { it.copy(added = 100, searchInterrupted = true, dailyStop = DailyStop("youtube", 9_000L)) }
+
+    @Test fun aRunStoppedByTheDaysLimitWentWellSoFar() {
+        val first = ran(n = 1, block = byTheLimit)
+        assertTrue(armed(start, first))
+        assertFalse("nothing copied yet", armed(start, ran { byTheLimit(it).copy(added = 0) }))
+        assertFalse("removals held back", armed(start, ran { byTheLimit(it).copy(heldBack = 3) }))
+        // Not answered: the card is there after each day's run, and after the last one.
+        var d = ScheduleOffer.after(ended(start, first), first, byHand = true)
+        for (last in listOf(ran(n = 2, block = byTheLimit), ran(n = 3, block = byTheLimit), ran(n = 4, block = byTheLimit), ran(n = 5))) {
+            d = ScheduleOffer.after(ended(d, last), last, byHand = false)
+            assertEquals(last.id, d.scheduleOffer)
+            assertEquals("j1", ScheduleOffer.open(d)?.id)
+        }
+        // From there on as any other: the next run ends it.
+        d = ScheduleOffer.after(ended(d, ran(n = 6)), ran(n = 6), byHand = false)
+        assertNull(d.scheduleOffer)
+        assertEquals(setOf("j1"), d.scheduleOffered)
+    }
+
+    @Test fun answeredDuringTheCopyItIsNotAskedAgain() {
+        val first = ran(n = 1, block = byTheLimit)
+        var d = ScheduleOffer.after(ended(start, first), first, byHand = true)
+        d = ScheduleOffer.answered(d, "j1")
+        for (last in listOf(ran(n = 2, block = byTheLimit), ran(n = 3))) d = ScheduleOffer.after(ended(d, last), last, byHand = false)
+        assertNull(d.scheduleOffer)
+        // Nor after a day that failed.
+        d = ScheduleOffer.after(ended(start, first), first, byHand = true)
+        val failed = ran(n = 2) { it.copy(error = "boom") }
+        d = ScheduleOffer.after(ended(d, failed), failed, byHand = false)
+        assertNull(d.scheduleOffer)
     }
 
     @Test fun neverForASyncThatHasASchedule() {

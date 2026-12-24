@@ -9,6 +9,8 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.Pacer
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.Providers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -96,6 +98,16 @@ class MetadataEnrichmentTest {
         override val matchesByMbid = true
         override suspend fun search(ctx: Env, track: Track): List<Track> =
             catalogue.filter { c -> c.mbids.any { it in track.mbids } }.ifEmpty { super.search(ctx, track) }
+    }
+
+    /** Two targets of one multi sync at work together have the same songs to look up: each is asked once, and each run's limit counts its own questions. */
+    @Test fun theSameSongAskedByTwoSyncsAtOnceIsOneQuestion() = runBlocking {
+        val songs = (1..20).map { Track(id = "s$it", title = "Midnight City $it", artists = listOf("M83"), durationMs = 244_000) }
+        listOf(1, 2, 3).map { async(kotlinx.coroutines.Dispatchers.IO) { IsrcOracle.enrichAll(env, songs) } }.awaitAll()
+        assertEquals(20, hits.count { it == "/deezer/search" })
+        hits.clear()
+        listOf(1, 2, 3).map { async(kotlinx.coroutines.Dispatchers.IO) { MusicBrainz.recordings(env, "FRZ121100001") } }.awaitAll()
+        assertEquals(1, hits.size)
     }
 
     // ------------------------------------------------------------------ towards a personal server

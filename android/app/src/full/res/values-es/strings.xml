@@ -7,4 +7,8 @@
     <string name="setlists_browse">Explorar setlist.fm</string>
     <string name="setlists_browse_hint">La web de setlist.fm. Abre un concierto y haz una playlist con él.</string>
     <string name="setlists_browse_unread">Aún no hay canciones en esta página. Espera a que cargue o abre un concierto con su setlist.</string>
+    <string name="plugins24_note_badge">No oficial</string>
+    <string name="plugins24_unchecked">No está en la lista de plugins de Trackhop: lo que dice de sí mismo no está comprobado.</string>
+    <string name="onboarding_plugins_title">Plugins</string>
+    <string name="onboarding_plugins_text">Los plugins añaden lo que Trackhop no incluye: listas de radios, listas de la comunidad, tu propio servidor. Cada uno pregunta antes de hacer nada. Añádelos cuando quieras, desde Ajustes › Plugins web.</string>
 </resources>

@@ -6,7 +6,7 @@ import com.xlollx.songport.providers.MusicProvider
 /**
  * The Services page's search and chips, as the app's Accounts screen (AccountsFilter): one chip at a
  * time. Official: the connectors on a service's official API; Web: the unofficial ones (a web
- * player's cookies, a public link); Connected: the signed-in ones. The search looks in the service's
+ * player's cookies, a public link, an interface the service does not document); Connected: the signed-in ones. The search looks in the service's
  * name and the account it is connected as, case ignored.
  */
 internal object ServicesFilter {
@@ -14,8 +14,8 @@ internal object ServicesFilter {
 
     fun chip(key: String?): Chip? = if (key.isNullOrBlank()) Chip.ALL else Chip.entries.firstOrNull { it.key == key.trim().lowercase() }
 
-    /** An unofficial connector: a web player's cookies or a public link. */
-    fun web(p: MusicProvider): Boolean = p is CookieConnector || p.linkOnly
+    /** An unofficial connector: a web player's cookies, a public link, or one that says so ([MusicProvider.unofficial]). */
+    fun web(p: MusicProvider): Boolean = p is CookieConnector || p.linkOnly || p.unofficial
 
     fun connected(env: Env, p: MusicProvider): Boolean = !p.requiresAuth || p.isConnected(env)
 

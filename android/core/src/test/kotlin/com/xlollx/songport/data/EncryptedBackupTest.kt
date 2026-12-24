@@ -30,6 +30,7 @@ class EncryptedBackupTest {
         tokens.set("__ai__", Tokens(accessToken = "key-a"))
         // A shared playlist's own key: this device's, never in a file.
         tokens.set(com.xlollx.songport.shared.SharedGroups.tokenKey("g1"), Tokens(accessToken = "group-key-a"))
+        tokens.set(com.xlollx.songport.plugins.PluginStore.vaultId("org.example.a"), Tokens(accessToken = "plugin-key-a"))
     }
 
     private fun sealed(env: ContractEnv, web: EncryptedBackup.WebSessions? = null): String {
@@ -66,6 +67,7 @@ class EncryptedBackupTest {
         assertEquals("refresh-a", other.tokens.get("spotify")?.refreshToken)
         assertEquals("secret-a", other.store.data.settings.clientSecrets["youtube"])
         assertNull(other.tokens.get(com.xlollx.songport.shared.SharedGroups.tokenKey("g1")))
+        assertNull("a web plugin's key stays with its install", other.tokens.get(com.xlollx.songport.plugins.PluginStore.vaultId("org.example.a")))
     }
 
     @Test fun aWrongPasswordReadsNothing() {

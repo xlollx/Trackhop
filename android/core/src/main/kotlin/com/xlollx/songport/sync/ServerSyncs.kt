@@ -2,6 +2,7 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.data.FileStore
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.model.Track
 import com.xlollx.songport.net.Http
 import com.xlollx.songport.net.NetError
 import com.xlollx.songport.net.ServerAddresses
@@ -107,7 +108,7 @@ class ServerSyncs(address: String, private val token: String) {
 
     /** Starts [id] on the server. */
     suspend fun run(id: String) { call("POST", "syncs/${safeId(id)}/run") }
-    /** Starts the multi sync [id] on the server, whole: its syncs one after the other, as its own run. */
+    /** Starts the multi sync [id] on the server, whole, as its own run. */
     /** Already running there counts as started, as /syncs/{id}/run answers for a sync that is running: several syncs of
      *  the same multi sync started together (an automation by tag) start it once, without an error for the others. */
     suspend fun runMulti(id: String) {
@@ -153,8 +154,17 @@ class ServerSyncs(address: String, private val token: String) {
     /**
      * Makes the multi sync of [body] ([HandOver.groupBody]) on the server; answers its playlists with
      * their syncs there. Sent again with the same id, the server gives back the multi sync it made.
+     * [onlyRead]: nothing may be written to its source ([com.xlollx.songport.shared.NwayEdit.mustOnlyBeRead]).
+     * A server that does not say it only reads it (before 2.5.0) would write: taken off there again, and [Failure.Kind.OLD].
      */
-    suspend fun createMulti(body: JsonObject): List<MadeMember> = parseMulti(call("POST", "multi", body))
+    suspend fun createMulti(body: JsonObject, onlyRead: Boolean = false): List<MadeMember> {
+        val made = call("POST", "multi", body)
+        if (onlyRead && ((made as? JsonObject)?.get("copyOnly") as? JsonPrimitive)?.contentOrNull != "true") {
+            made.idOrNull("id")?.let { deleteMulti(it) }
+            throw Failure(Failure.Kind.OLD, "the server would write to the playlist it copies from")
+        }
+        return parseMulti(made)
+    }
 
     /** Deletes the multi sync [id] on the server (its playlists stay as they are). One gone already is no failure. */
     suspend fun deleteMulti(id: String) {
@@ -366,9 +376,11 @@ object HandOver {
      * the same id (asked again after a lost answer, the server gives back the one it made), the source,
      * each target with its way, and the group's timing. The group's own list does not travel: the
      * server fills its own from the source and the two-way targets at the first run, as after a
-     * configuration file ([Nway.restore]).
+     * configuration file ([Nway.restore]). [removed]: the songs removed here that one of the playlists
+     * still holds ([Nway.leftBehind]), or a service that never removes one would give it back to all; a
+     * server before 2.5.0 does not read them.
      */
-    fun groupBody(group: SharedGroup, members: List<Nway.Member>, plan: Plan.Group): JsonObject {
+    fun groupBody(group: SharedGroup, members: List<Nway.Member>, plan: Plan.Group, removed: List<Track> = emptyList()): JsonObject {
         val source = requireNotNull(Nway.source(group, members)) { "A multi sync needs its source" }
         fun side(m: Nway.Member) = buildJsonObject {
             put("service", plan.connectors.getValue(m.playlist.provider))
@@ -380,13 +392,34 @@ object HandOver {
             put("id", group.id)
             put("name", group.name)
             put("source", side(source))
-            put("targets", buildJsonArray { members.filter { it !== source }.forEach { m -> add(buildJsonObject { side(m).forEach { (k, v) -> put(k, v) }; put("way", wayName(m)) }) } })
+            put("targets", buildJsonArray { members.filter { it !== source }.forEach { m -> add(buildJsonObject { side(m).forEach { (k, v) -> put(k, v) }; put("way", wayName(m)); if (m.down.unconfirmedExact) put("confirm", false) }) } })
             put("every", Timing.interval(timed))
             timed.at?.let { put("at", it) }
             put("days", buildJsonArray { timed.days.forEach { add(JsonPrimitive(it)) } })
             put("enabled", timed.enabled)
+            if (removed.isNotEmpty()) put("removed", buildJsonArray {
+                removed.take(MAX_REMOVED).forEach { t ->
+                    add(buildJsonObject { put("title", t.title); put("artists", buildJsonArray { t.artists.forEach { add(JsonPrimitive(it)) } }); t.isrcNorm?.let { put("isrc", it) } })
+                }
+            })
         }
     }
+
+    /** The songs of "removed" in a body of [groupBody]; what is not one is left out. */
+    fun removedOf(body: JsonObject): List<Track> = (body["removed"] as? JsonArray).orEmpty().take(MAX_REMOVED).mapNotNull { e ->
+        fun said(x: JsonElement?) = (x as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+        val o = e as? JsonObject ?: return@mapNotNull null
+        Track(id = "", title = said(o["title"]) ?: return@mapNotNull null, artists = (o["artists"] as? JsonArray).orEmpty().mapNotNull(::said), isrc = said(o["isrc"]))
+    }
+
+    private const val MAX_REMOVED = 2_000
+
+    /**
+     * Why the multi sync [group] cannot be made on a server: one of its playlists that give and receive
+     * is on a service that never removes a song (a group of before 2.5.0). It stays here, as it is.
+     */
+    fun refused(env: com.xlollx.songport.platform.Env, group: SharedGroup, members: List<Nway.Member>): NwayEdit.Problem? =
+        NwayEdit.misfits(env, NwayEdit.draftOf(group, members)).firstOrNull { it.place == NwayEdit.Place.EQUAL }
 
     /**
      * Which sync there is which sync here: each of [members]' syncs (this device's) by the id of the
@@ -478,6 +511,8 @@ object HandOver {
         val h = d.handedOver[jobId] ?: return d
         return d.copy(
             handedOver = d.handedOver - jobId,
+            // What the server did meanwhile is not known here: nothing of before starts by itself.
+            dailyResume = d.dailyResume - jobId,
             jobs = d.jobs.map { if (it.id == jobId) it.copy(enabled = h.wasEnabled) else it },
         )
     }

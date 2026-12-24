@@ -13,7 +13,10 @@ faq: transfer
 ## Что понадобится
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) для Android 8.0 или новее.
-- Подписка Apple Music и аккаунт Spotify (бесплатный или Premium).
+- Подписка Apple Music и аккаунт Spotify.
+  Бесплатного аккаунта Spotify достаточно в приложении для Android: из GitHub или F-Droid — сразу, из
+  Google Play или AppGallery — с бесплатным [Trackhop Bridge](google-play-version). Иначе нужен
+  собственный ключ Spotify, который Spotify даёт только аккаунтам Premium.
 
 ## Пошаговая инструкция
 

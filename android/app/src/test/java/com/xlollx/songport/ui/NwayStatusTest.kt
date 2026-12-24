@@ -1,5 +1,7 @@
 package com.xlollx.songport.ui
 
+import com.xlollx.songport.data.FileStore
+import com.xlollx.songport.data.PairState
 import com.xlollx.songport.data.StoreData
 import com.xlollx.songport.model.MatchReview
 import com.xlollx.songport.model.PlaylistRef
@@ -10,6 +12,8 @@ import com.xlollx.songport.shared.Invite
 import com.xlollx.songport.shared.Nway
 import com.xlollx.songport.shared.SharedGroup
 import com.xlollx.songport.shared.SharedProvider
+import com.xlollx.songport.sync.HiddenSongs
+import com.xlollx.songport.sync.ListingGap
 import com.xlollx.songport.sync.SyncFilter
 import com.xlollx.songport.sync.SyncState
 import com.xlollx.songport.sync.SyncSummary
@@ -66,6 +70,52 @@ class NwayStatusTest {
         assertEquals(CardStatus.ERROR, g.status)
         assertEquals("qobuz", g.provider)
         assertEquals(listOf("qobuz"), NwayStatus.failing(g).map { it.provider })
+    }
+
+    /** An exact copy nobody has said yes to: said before anything but a failure, run or not, and it is that sync's preview that settles it. */
+    @Test fun anExactCopyToConfirmIsSaidWithItsService() {
+        fun exact(service: String, r: SyncReport?) = down(service, r).copy(mirrorRemovals = true, unconfirmedExact = true) to r
+        val g = group(ok("spotify"), exact("tidal", report("d-tidal", held = 3)), with("qobuz", report("d-qobuz", held = 9)), with("apple", report("d-apple", notFound = 12)))
+        assertEquals(CardStatus.TO_CONFIRM, g.status)
+        assertEquals("tidal", g.provider)
+        assertEquals(3, g.count)
+        assertEquals("d-tidal", g.about.single().job.id)
+        // Never run, or held nothing yet: still said.
+        assertEquals(CardStatus.TO_CONFIRM, group(ok("spotify"), exact("tidal", report("d-tidal"))).status)
+        assertEquals(CardStatus.TO_CONFIRM, group(down("spotify", null) to null, exact("tidal", null)).status)
+        assertEquals(CardStatus.ERROR, group(ok("spotify"), exact("tidal", report("d-tidal")), with("qobuz", report("d-qobuz", error = "Signed out"))).status)
+        // Paused, the card says that; the page's row still says what waits.
+        val paused = group(down("spotify", enabled = false) to report("d-spotify"), exact("tidal", report("d-tidal")).let { it.first.copy(enabled = false) to it.second })
+        assertEquals(CardStatus.DISABLED, paused.status)
+        assertEquals(CardStatus.TO_CONFIRM, paused.members.single { it.provider == "tidal" }.status)
+        // A mark left on one that keeps its songs again says nothing.
+        val keeps = down("tidal").copy(twoWayRemovals = true, unconfirmedExact = true)
+        assertEquals(CardStatus.OK, group(ok("spotify"), keeps to report("d-tidal")).status)
+    }
+
+    /** Songs in doubt at a playlist that gives (its service may only hide them): said until they are settled, and it is its own sync's preview that lets them go. */
+    @Test fun songsInDoubtAreSaidUntilTheyAreSettled() {
+        val now = System.currentTimeMillis()
+        fun group(why: HiddenSongs.Why, told: Boolean = true, at: Long = now, up: SyncReport = report("u-tidal"), down: SyncReport = report("d-tidal"), letGo: Boolean = false): NwayStatus.Group {
+            val state = PairState(FileStore.sideKey(SharedProvider.ID, "g1"), FileStore.sideKey("tidal", "p"), links = mapOf("hub 1" to "s1", "hub 2" to "s2").let { l -> if (letGo) emptyMap() else l }, hidden = HiddenSongs(songs = listOf("s1", "s2").associateWith { HiddenSongs.Mark(at, why, told) }))
+            val d = StoreData(jobs = listOf(ok("spotify").first, down("tidal", down, up = "u-tidal"), up("tidal", up)), reports = listOf(report("d-spotify"), down, up), pairStates = mapOf(FileStore.pairKey("d-tidal", "u-tidal") to state))
+            return NwayStatus.group(d, Nway.members(d.jobs, "g1"))
+        }
+        val offline = report("u-tidal", error = "No internet", net = "OFFLINE")
+        for (why in listOf(HiddenSongs.Why.OPEN, HiddenSongs.Why.UNCOUNTED)) for (g in listOf(group(why), group(why, down = report("d-tidal", notFound = 3)), group(why, up = offline))) {
+            assertEquals("$why", CardStatus.TO_CONFIRM, g.status)
+            assertEquals("tidal", g.provider); assertEquals(2, g.count)
+            assertEquals("u-tidal", g.about.single().job.id)
+        }
+        // The run that held them on its count says so itself; and a failure comes first.
+        group(HiddenSongs.Why.OPEN, up = report("u-tidal", held = 2)).let { assertEquals(CardStatus.HELD_BACK, it.status); assertEquals("u-tidal", it.about.single().job.id) }
+        assertEquals(CardStatus.ERROR, group(HiddenSongs.Why.OPEN, up = report("u-tidal", error = "Signed out")).status)
+        // Settled, gone, or hidden by its service's own word: how the playlist is. And what no run has said, or time has settled.
+        for (why in listOf(HiddenSongs.Why.SETTLED, HiddenSongs.Why.GONE, HiddenSongs.Why.NAMED)) assertEquals("$why", CardStatus.OK, group(why).status)
+        assertEquals(CardStatus.OK, group(HiddenSongs.Why.OPEN, told = false).status)
+        // Let go in the preview: out of the common state, with the mark there until the next run.
+        assertEquals(CardStatus.OK, group(HiddenSongs.Why.OPEN, letGo = true).status)
+        assertEquals(CardStatus.OK, group(HiddenSongs.Why.UNCOUNTED, at = now - ListingGap.SETTLES_MS).status)
     }
 
     @Test fun noInternetIsNotAFailure() {

@@ -73,6 +73,8 @@ internal object DataReset {
     fun reset(env: ServerEnv, runner: Runner): Int {
         runner.stop()
         val n = wipe(env.dataDir)
+        // The iPhone's Keychain is not in the folder: its sign-ins go too.
+        if (JsonTokenVault.elsewhere != null) env.tokens.ids().forEach { env.tokens.clear(it) }
         // After the answer has left. Whatever was still being written in the meantime goes too, then it stops.
         Thread {
             Thread.sleep(1200)
@@ -107,7 +109,7 @@ internal fun Web.apiReset(ex: HttpExchange, method: String, rest: List<String>, 
 
 /** The Settings card that leads to the page. */
 internal fun Web.resetCard(): String =
-    """<div class="card" id="reset"><h3>Start from scratch</h3><p class="muted">Deletes everything Trackhop keeps on this computer, then it starts empty, as on the first day. You are asked first, and offered a backup.</p>
+    """<div class="card" id="reset"><h3>Start from scratch</h3><p class="muted">Deletes everything Trackhop keeps on ${PhoneSettings.device()}, then it starts empty, as on the first day. You are asked first, and offered a backup.</p>
 <p class="actions"><a class="button secondary" href="/settings/reset">Start from scratch…</a></p></div>"""
 
 /** Settings › Start from scratch: what goes, a backup, then the word RESET. */
@@ -125,7 +127,7 @@ internal fun Web.resetPage(r: Web.Req) {
     val problem = DataReset.refusal(env.dataDir)
     val body = StringBuilder(notice(r))
     body.append("""<div class="card"><h3>Start from scratch</h3>
-<p>This deletes <strong>everything Trackhop keeps on this computer</strong>, in its data folder <code>${h(dir)}</code>:</p>
+<p>This deletes <strong>everything Trackhop keeps on ${PhoneSettings.device()}</strong>, in its data folder <code>${h(dir)}</code>:</p>
 <ul><li>your syncs, their history and the settings</li><li>every sign-in and key (the services have to be connected again)</li><li>saved matches, the playlist files you added, the log</li></ul>
 <p>It <strong>cannot be undone</strong>. Not deleted: the playlists on the services themselves, the folder you chose for backups or wanted songs, and the program (to remove it too, see <a href="https://trackhop.org/guide/desktop#remove-it">Remove it</a>).</p></div>""")
     body.append("""<div class="card"><h3>1. A backup first?</h3><p class="muted">The .trackhop file holds your syncs and settings, and can bring them back later (Tools › Backup &amp; restore). Sign-ins are not in it.</p>
@@ -136,7 +138,7 @@ internal fun Web.resetPage(r: Web.Req) {
         body.append("""<form method="post" action="/settings/reset" class="card"><h3>2. Delete it all</h3>
 <label class="check"><input type="checkbox" name="understood"> I understand that everything above is deleted and cannot be brought back</label>
 <label>Type ${DataReset.WORD} to confirm</label><input name="confirm" autocomplete="off" required>
-<p class="actions"><button class="danger" onclick="return confirm('Delete everything Trackhop keeps on this computer?')">Delete everything</button> <a href="/settings">Cancel</a></p></form>""")
+<p class="actions"><button class="danger" onclick="return confirm('Delete everything Trackhop keeps on ${PhoneSettings.device()}?')">Delete everything</button> <a href="/settings">Cancel</a></p></form>""")
     }
     send(r.ex, 200, page("Start from scratch", body.toString()))
 }

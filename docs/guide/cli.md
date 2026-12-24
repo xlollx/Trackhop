@@ -62,16 +62,19 @@ Without it, the admin's.
 | `trackhop new <service> <playlist> <service> [<playlist>]` | Makes a sync from a playlist (or a link to a public one) to a playlist; without the second playlist, a new one is made at the first run. Options below. |
 | `trackhop edit <sync> [options]` | Changes a sync: only what you name. |
 | `trackhop enable <sync>`, `trackhop disable <sync>` | Turns a sync's schedule on or off. |
-| `trackhop delete <sync>` | Deletes a sync; its playlists stay as they are. |
+| `trackhop continue <sync> on` (or `off`) | A sync stopped by a service's daily limit goes on by itself a few minutes after the limit renews, every day until the copy is done. `off` keeps it waiting for you. |
+| `trackhop delete <sync>` | Deletes a sync (its whole name, or its id); its playlists stay as they are. A piece of a name deletes nothing and says what to type (`--yes`: delete the one it finds). |
 | `trackhop move <sync> <position>` | Moves it in the list (the order of *Sync all* and of the widgets): a number from 1, or `up`, `down`, `top`, `bottom`. |
 | `trackhop stop <sync>`, `pause`, `resume` | Stops, pauses or resumes a sync that is running. |
+| `trackhop stop --all` | Stops every sync: the ones at work, and the ones that wait for their place, which do not start. |
 | `trackhop crowded` | Whether many syncs reach one service at about the same time (the service can turn some of them away). |
 | `trackhop spread` | New times for those syncs, each a little after the one before; shown only, saved with `--apply`. |
-| `trackhop multi` | The multi syncs (one source playlist kept on several targets): route, timing, last run. `trackhop multi show <multi>` adds each target's way, songs and id. |
-| `trackhop multi run <multi>` | Runs a multi sync: its syncs one after the other, as one run (`--wait` until it ends). |
-| `trackhop multi add-target <multi> <service> [<playlist>]` | Adds a target: a playlist of yours, or a new one named after the multi sync; `--way exact`, `keep` (the default) or `two_way`. |
-| `trackhop multi remove-target <multi> <target>` | Removes a target (its service, or its id from `show`); its playlist stays as it is. |
-| `trackhop multi way <multi> <target> exact\|keep\|two_way` | Changes how a target follows. |
+| `trackhop multi` | The multi syncs (one playlist on several services, copied from one or all kept equal): route, timing, last run. `trackhop multi show <multi>` adds each playlist's way, songs and id. |
+| `trackhop multi run <multi>` | Runs a multi sync, as one run: the changes of the playlists that update the others first, then every playlist gets them, up to three at once (`--wait` until it ends). |
+| `trackhop multi stop <multi>` | Stops its run whole: the playlists at work stop, the ones that wait do not start. What is written stays, and the next run goes on as usual. |
+| `trackhop multi add-target <multi> <service> [<playlist>]` | Adds a playlist: one of yours, or a new one named after the multi sync. `--way` says what happens when you change something in it: `two_way` (it reaches all the others), `keep` (it stays only there, the default) or `exact` (it goes back like the others). An exact copy of a playlist that exists keeps the songs only it has until you confirm: `--yes` says they may go. |
+| `trackhop multi remove-target <multi> <target>` | Removes a playlist from the multi sync (its service, or its id from `show`); the playlist stays as it is. |
+| `trackhop multi way <multi> <target> exact\|keep\|two_way` | Changes what a playlist does; `--yes` with `exact` as above, also later. |
 | `trackhop multi delete <multi>` | Deletes a multi sync and its syncs (its whole name, or its id); every playlist stays as it is. `trackhop delete` refuses a sync that is part of one. |
 | `trackhop preview <sync>` | What a run would add, remove, not find and want checked now, changing nothing. |
 | `trackhop why <sync> "Artist - Title"` | Why a track was not matched: the closest candidates on the target, each with its score against the sync's threshold and the parts of it (title, artist, length, version, album). |
@@ -79,7 +82,7 @@ Without it, the admin's.
 The options of `new` and `edit`: `--name NAME`; `--schedule manual|hourly|every_6h|daily|weekly` or
 `--every MINUTES`; `--at 07:30`; `--days mon,fri` (or `1,5`); `--changes add|mirror|archive` (only
 add, also remove what leaves the source, or keep every track ever seen); `--follows` (with mirror:
-the source changes by itself, a daylist); `--color teal` or `--color '#12A594'` (`none` takes it off);
+the source changes by itself, a daylist; `--no-follows` turns it off); `--color teal` or `--color '#12A594'` (`none` takes it off);
 `--label Gym` (a label's name or id: the card takes its colour; `none` takes it off); `--tag genre=metal`
 (or `--tag kids`, a key alone; as many as you like; on `edit` it adds or changes that tag, and
 `--untag genre` takes one off); `--favorite` stars the sync (`edit … --unfavorite` takes the star off);
@@ -88,7 +91,9 @@ you add on either side reaches the other, and `--two-way-removals` lets removals
 (`edit … --one-way` deletes the reverse sync, `--no-two-way-removals` keeps the pair adding only);
 `--copy-ratings` copies the stars of an iTunes library's playlist file to a server that takes them
 (`--no-copy-ratings`), and `--copy-computed-ratings` also the stars iTunes derived from the album for
-songs you never rated (shown hollow there; `--no-copy-computed-ratings`).
+songs you never rated (shown hollow there; `--no-copy-computed-ratings`);
+`--blocklist follow|always|never` and `--ai-filter follow|always|never`, this sync's own choice instead of the settings'.
+`trackhop help new` has the matching rules and the rest.
 
 ```
 trackhop new spotify "Discover Weekly" ytm --name "Discover Weekly" --schedule weekly --days mon --at 08:00 --changes archive
@@ -267,8 +272,10 @@ tools allow:
 | `get_sync_statistics` | Your syncs over time: runs that ended well or failed, tracks added and removed, the share not found, the syncs that fail most, the last backup ("which of my syncs failed most this month?") |
 | `list_syncs`, `get_sync` | The syncs, their schedule, labels and tags, and their last results; `list_syncs` can list only those with a tag, a label or a star |
 | `run_sync`, `run_all_syncs`, `run_syncs_by_tag` | Run one, all those turned on, or a group: "sync the playlists tagged gym" (by tag, label or star; optionally waiting for the result). `run_sync` can confirm the removals a run held back (`confirm_removals`) |
-| `create_sync`, `edit_sync`, `move_sync` | Make a sync, change it (name, timing, removals, colour, label, tags, star, two-way), move it in the list |
+| `create_sync`, `edit_sync`, `move_sync` | Make a sync, change it (name, timing, removals, matching rules, order, ratings, colour, label, tags, star, two-way), move it in the list |
+| `set_sync_continues` | Whether a sync stopped by a service's daily limit goes on by itself |
 | `set_sync_enabled`, `stop_sync`, `pause_sync`, `resume_sync` | Turn a sync's schedule on or off; stop, pause or resume a run |
+| `stop_multi_sync`, `stop_all_syncs` | Stop the whole run of a multi sync, or every sync |
 | `preview_sync` | What a run would do now, changing nothing |
 | `list_runs`, `get_run`, `get_review` | The runs, one run's tracks and notes, what it left to review |
 | `list_services`, `list_playlists`, `get_playlist_tracks` | Services, playlists, tracks |

@@ -88,7 +88,7 @@ object LocalOwner {
     const val NEEDED = "For safety this needs Trackhop's own window: other people and programs on this computer reach these pages too. Open Trackhop from its icon (or the tray's Open Trackhop) and try again there."
     private const val CODE_MS = 120_000L
     private fun random() = Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(24).also { SecureRandom().nextBytes(it) })
-    private val secret = random()
+    @Volatile private var secret = random()
     private val codes = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     /** The address that opens [base]'s pages as this computer's owner: for the window and the browser Trackhop opens itself. */
@@ -103,6 +103,9 @@ object LocalOwner {
     /** The Set-Cookie value for a code [openUrl] made and nobody used yet; null otherwise. */
     fun redeem(code: String?): String? =
         code?.let { codes.remove(it) }?.takeIf { it >= System.currentTimeMillis() }?.let { "$COOKIE=$secret; Path=/; HttpOnly; SameSite=Strict" }
+
+    /** No cookie given until now opens anything any more: another program may have seen it (the iPhone app, when its port was taken while it slept). */
+    fun renew() { secret = random() }
 
     /** True when the request carries this run's owner cookie. */
     fun isOwner(cookieHeaders: List<String>?): Boolean = cookieHeaders.orEmpty().flatMap { it.split(';') }.map { it.trim() }

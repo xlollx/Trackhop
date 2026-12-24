@@ -32,7 +32,8 @@ import kotlinx.cinterop.toKString
 
 class CRC32 {
     private var c = -1
-    fun update(bytes: ByteArray) { for (b in bytes) { c = c xor (b.toInt() and 0xFF); repeat(8) { c = if (c and 1 != 0) (c ushr 1) xor 0xEDB88320.toInt() else c ushr 1 } } }
+    fun update(bytes: ByteArray) = update(bytes, 0, bytes.size)
+    fun update(bytes: ByteArray, at: Int, length: Int) { for (i in at until at + length) { c = c xor (bytes[i].toInt() and 0xFF); repeat(8) { c = if (c and 1 != 0) (c ushr 1) xor 0xEDB88320.toInt() else c ushr 1 } } }
     val value: Long get() = c.inv().toLong() and 0xFFFFFFFFL
 }
 

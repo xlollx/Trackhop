@@ -59,8 +59,8 @@ object IsrcOracle {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Found>?) = size > 5_000
     }
     @Volatile private var failures = 0
-    /** Questions sent to Deezer so far (not the answers remembered): what [enrichAll]'s limit counts. */
-    private val sent = java.util.concurrent.atomic.AtomicInteger()
+    /** The same song asked by two syncs at once is one question. */
+    private val turn = com.xlollx.songport.net.OnePerKey()
     @Volatile private var restUntil = 0L
 
     private fun key(t: Track): String = (Matcher.searchArtist(t.artists.firstOrNull() ?: "") + "|" + Matcher.searchTitle(t.title)).lowercase()
@@ -72,9 +72,18 @@ object IsrcOracle {
     val resting: Boolean get() = now() < restUntil
 
     /** The catalogue's ISRC, album and length for [t]; null when nothing fits or it could not be asked. Never throws. */
-    suspend fun details(env: Env, t: Track): Found? {
+    suspend fun details(env: Env, t: Track): Found? = details(env, t) {}
+
+    /** [asked]: told of a question sent to Deezer, not of an answer remembered: what [enrichAll]'s limit counts. */
+    private suspend fun details(env: Env, t: Track, asked: () -> Unit): Found? {
         if (t.title.isBlank() || t.kind.isNotEmpty()) return null
         val k = key(t)
+        synchronized(memory) { memory[k] }?.let { return it.takeIf { it.isrc.isNotEmpty() } }
+        return turn.on(k) { ask(env, t, k, asked) }
+    }
+
+    private suspend fun ask(env: Env, t: Track, k: String, asked: () -> Unit): Found? {
+        // Asked by another sync while this one waited for its turn.
         synchronized(memory) { memory[k] }?.let { return it.takeIf { it.isrc.isNotEmpty() } }
         val prefs = env.keyValues(PREFS)
         prefs[k]?.let { saved ->
@@ -85,7 +94,7 @@ object IsrcOracle {
             if (now() - at < ttl) { synchronized(memory) { memory[k] = found }; return found.takeIf { it.isrc.isNotEmpty() } }
         }
         if (resting) return null
-        sent.incrementAndGet()
+        asked()
         val found = try {
             lookup(t) ?: NONE
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -107,9 +116,11 @@ object IsrcOracle {
      * has none; [t] as it is when it has an ISRC of its own, nothing fits, or the catalogue's length
      * is another one than [t]'s (a remix, a live take, a radio edit: not the same recording).
      */
-    suspend fun enrich(env: Env, t: Track): Track {
+    suspend fun enrich(env: Env, t: Track): Track = enrich(env, t) {}
+
+    private suspend fun enrich(env: Env, t: Track, asked: () -> Unit): Track {
         if (t.isrc != null || t.kind.isNotEmpty()) return t
-        return applied(t, details(env, t))
+        return applied(t, details(env, t, asked))
     }
 
     /**
@@ -150,13 +161,13 @@ object IsrcOracle {
         var gained = 0
         var stopped = false
         var capped = 0
-        val start = sent.get()
+        var sent = 0
         val out = tracks.map { t ->
             if (t.isrc != null || t.kind.isNotEmpty() || t.title.isBlank() || stopped) return@map t
             if (resting) { stopped = true; return@map t }
-            if (sent.get() - start >= limit) { capped++; return@map t }
+            if (sent >= limit) { capped++; return@map t }
             onProgress(done++, asked)
-            val e = try { enrich(env, t) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { t }
+            val e = try { enrich(env, t) { sent++ } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { t }
             if (e.isrcDerived) gained++
             e
         }

@@ -145,6 +145,7 @@ object YtmRenewal {
     /** One hidden page and what it left: the jar kept when the page is still signed in. */
     private fun reload(app: Context, slot: String): Pair<Outcome, String> {
         val s = Session.forSlot(slot)
+        val turn = s.turn.now
         val started = now()
         val page = runCatching { hiddenPage(app, slot) }.getOrElse { Page(null, null, it.message ?: it.javaClass.simpleName) }
         val cookies = page.cookies?.takeIf { it.isNotBlank() }
@@ -155,9 +156,11 @@ object YtmRenewal {
             YtmAuth.sapisid(cookies) == null -> Outcome.SIGNED_OUT to "the session's cookies are gone"
             else -> {
                 // The account's name and chosen channel are kept apart from the cookies: they stay.
-                s.save(app, cookies, s.account(app))
-                lastRenewed[slot] = now()
-                Outcome.RENEWED to "in ${(now() - started) / 1000} s"
+                if (!s.turn.during(turn) { s.save(app, cookies, s.account(app)) }) Outcome.FAILED to "the account was signed out meanwhile"
+                else {
+                    lastRenewed[slot] = now()
+                    Outcome.RENEWED to "in ${(now() - started) / 1000} s"
+                }
             }
         }
     }

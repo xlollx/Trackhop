@@ -33,11 +33,20 @@ interface MusicProvider {
      */
     val listsEveryLike: Boolean get() = true
     /**
+     * A list of the liked songs that the service cut short shows as such: the service counts them
+     * ([likedCount]), the connector itself holds the listing to the server's count, or they all come in
+     * one answer. Where neither is so a page left out looks like a few likes taken back, and those pass the
+     * engine's own bounds: Liked songs there give and receive in a multi sync, and are not kept equal ([roleOf]).
+     */
+    val likesComeWhole: Boolean get() = false
+    /**
      * [playlistId] is where this service keeps the songs its user likes: [LIKED_ID], or a playlist of its
      * own among the others (Amazon Music). The app marks it with a heart and offers no rename, no delete and
      * no change of visibility there, as the service keeps it; everything else treats it as listed.
      */
     fun isLikes(playlistId: String?): Boolean = playlistId == LIKED_ID
+    /** True where the liked songs are one of the service's playlists ([isLikes]), not [LIKED_ID]: another one may bear their name (see [LikesList]). */
+    val likesArePlaylist: Boolean get() = false
     /** Album salvati (id speciale ALBUMS_ID) e artisti seguiti (ARTISTS_ID), in lettura e scrittura. */
     val supportsAlbums: Boolean get() = false
     val supportsArtists: Boolean get() = false
@@ -93,6 +102,10 @@ interface MusicProvider {
      * "Experimental" where it would say "alpha" or "beta", with a note. Takes the place of both.
      */
     val experimental: Boolean get() = false
+    /** Not on a public API of the service, though its sign-in is not a web page's: said, and listed, with the web connectors. */
+    val unofficial: Boolean get() = false
+    /** Name of the string that says what [experimental] means for this service, where it is shown. */
+    val experimentalNoteName: String get() = "experimental_note"
 
     /**
      * Quale strada verso il servizio e' questa, quando ce n'e' piu' d'una: la piu' semplice (accesso
@@ -105,9 +118,11 @@ interface MusicProvider {
     /** Le varianti dello stesso servizio (API e web) si raggruppano sotto questo nome. */
     val familyName: String get() = displayName
     /** Its chip in "Which service?" (see [ServiceCatalog]): override here, or add a line there. */
-    val category: ServiceCatalog.Category get() = ServiceCatalog.info(serviceId).category
+    val category: ServiceCatalog.Category get() = catalogInfo.category
     /** Other names the chooser's search finds it by ("Navidrome" for Subsonic, "Plexamp" for Plex). */
-    val aliases: List<String> get() = ServiceCatalog.info(serviceId).aliases
+    val aliases: List<String> get() = catalogInfo.aliases
+    /** What "Which service?" knows of it: its line in [ServiceCatalog], or its own where a build without the connector must not name it. */
+    val catalogInfo: ServiceCatalog.Info get() = ServiceCatalog.info(serviceId)
 
     enum class Route { EASY, OFFICIAL }
 
@@ -138,6 +153,13 @@ interface MusicProvider {
     val canRemoveTracks: Boolean get() = true
 
     /**
+     * What keeps [playlistId] (null: a playlist still to be made) from being written, emptied of a song
+     * or read back, for this account, beyond the flags above: see [roleOf], the only one to read it.
+     * From what is kept on the device; the service is never asked.
+     */
+    fun limits(ctx: Env, playlistId: String?): PlaylistLimits = PlaylistLimits.NONE
+
+    /**
      * True when the service says which entries of a playlist it can no longer play (Spotify, Deezer,
      * TIDAL, Apple Music library, YouTube, YouTube Music): the "Unplayable tracks" tool works here.
      * Personal servers and Amazon Music do not say, and the tool says so instead of guessing.
@@ -159,10 +181,14 @@ interface MusicProvider {
     val reorderIsV2: Boolean get() = false
     /**
      * True where [reorderTracks] may send the playlist's whole list of songs instead of moving each one:
-     * a song missing from its lists would leave the playlist, so the engine never calls it with a
-     * listing that lacks a song just added.
+     * a song missing from its lists would leave the playlist, so it is only called with a listing known
+     * to be whole ([com.xlollx.songport.sync.WholeList]).
      */
     val reorderWritesWhole: Boolean get() = false
+    /** With [reorderWritesWhole]: whether that holds for a playlist listed as [current] (else each song is moved, or the connector itself keeps what the listing lacks). */
+    fun orderDropsUnlisted(current: List<Track>): Boolean = reorderWritesWhole
+    /** True where every move takes a good part of a daily limit (YouTube, 50 units each): a tool then leaves its tracks at the end, and says so. */
+    val movesCostQuota: Boolean get() = false
     /** [current] as the playlist lists it now, [ordered] the same tracks in the wanted order (ids and item ids as listed). */
     suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {}
 
@@ -244,6 +270,18 @@ interface MusicProvider {
      * (Jellyfin, Emby, Plex): asking again with other artists would only repeat the same requests.
      */
     val searchesTitleOnly: Boolean get() = false
+    /**
+     * Every song the server has by the artist called one of [names] (the likeliest first), whatever its
+     * title, songs on others' albums included where the server tells them: what a sync and the manual
+     * search look through when a search by title brings nothing close (#220). The caller reads an
+     * artist once in a run. Empty where the service has no such list, or no such artist.
+     */
+    suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> = emptyList()
+    /**
+     * True where a sync scores every one of the [artistSongs] (Jellyfin and Emby, whose search has done
+     * so since #57), not only those a search by title would bring ([com.xlollx.songport.sync.Matcher.wouldFind]).
+     */
+    val scoresAllOfArtist: Boolean get() = false
     /**
      * True for a personal server whose search answers carry each song's file path ([Track.path]:
      * Subsonic, Jellyfin, Emby, Plex): a source song with a path of its own (an iTunes library) is
@@ -458,6 +496,20 @@ interface MusicProvider {
     fun leftOut(playlistId: String): Int = 0
 
     /**
+     * The entries of [playlistId] that the last [tracks] in this process left out because nobody can play
+     * them any more, and that its count still holds: their track ids, one for each entry. Empty where there
+     * are none, or the service does not say which they are. In a multi sync no such song is taken for removed.
+     */
+    fun stillCounted(playlistId: String): List<String> = emptyList()
+
+    /**
+     * Songs [playlistId] held and lacks because this app wrote it again and never got to them, as the
+     * last [tracks] left it: nobody took them off. A sync adds them again and removes nothing for them.
+     * Each goes from here once it is listed again or added.
+     */
+    fun neverWritten(ctx: Env, playlistId: String): Set<String> = emptySet()
+
+    /**
      * What the service says now of the song [trackId], asked by its own single-track lookup ([Offer]);
      * null where it has none. Throws when it could not be asked (the network, a limit): nothing follows
      * from that. A song gone from Liked songs is taken for an unlike only when the service still offers
@@ -556,7 +608,8 @@ interface MusicProvider {
      * that lists by the second of saving (Spotify's liked songs) then saves one track a second, in
      * order. Without it, the same tracks go in batches at full speed, in no guaranteed order. The
      * engine also moves a target into the source's order inside it ([reorderTracks]): the services
-     * whose moves cost (TIDAL, YouTube) move only then, never for another tool.
+     * whose moves cost (TIDAL one request each, YouTube quota) move only then. "Unplayable tracks" asks
+     * for its few moves inside it too, but not where they cost quota ([movesCostQuota]).
      */
     object OrderedAdds : kotlin.coroutines.CoroutineContext.Element {
         object Key : kotlin.coroutines.CoroutineContext.Key<OrderedAdds>
@@ -772,7 +825,16 @@ object Providers {
     /** The connector [id] names; also the "New releases" source and the shared playlists, which every build has and no list shows. */
     fun byId(id: String): MusicProvider? = testDoubles.firstOrNull { it.id == id } ?: cached.firstOrNull { it.id == id }
         ?: NewReleasesProvider.takeIf { id == it.id } ?: com.xlollx.songport.shared.SharedProvider.takeIf { id == it.id }
-        ?: DiscoverSource.takeIf { id == it.id }
+        ?: DiscoverSource.takeIf { id == it.id } ?: plugins()?.byId(id)
+
+    /** The installed web plugins, set by the platform at start; asked only while plugins are shown. */
+    @Volatile var pluginSources: (() -> com.xlollx.songport.plugins.PluginSources)? = null
+
+    /** Null while plugins are switched off: then no id is a plugin's and no source comes from one. */
+    fun plugins(): com.xlollx.songport.plugins.PluginSources? = if (com.xlollx.songport.plugins.PluginsSwitch.shown) pluginSources?.invoke() else null
+
+    /** The web plugins a sync can read from, for the lists of sources (never of targets, nor of services). */
+    fun pluginSourcesOffered(): List<MusicProvider> = plugins()?.offered().orEmpty()
     /** Un'istanza per servizio (account principale). */
     fun services(): List<MusicProvider> = cached.filter { it.slot.isEmpty() }
     /** Tutte le istanze (account) di un servizio. */

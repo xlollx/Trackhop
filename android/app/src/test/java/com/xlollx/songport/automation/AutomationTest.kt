@@ -105,4 +105,17 @@ class AutomationTest {
         assertFalse(Automation.Command.exists(data, "group:none"))
         assertFalse(Automation.Command.exists(data, "rm -rf"))
     }
+
+    /** Any app on the phone can read the event: the error says what went wrong, not where the user's server is nor who they are. */
+    @Test fun theErrorOfTheEventNamesNoServerAndNoAccount() {
+        val known = com.xlollx.songport.data.PrivateData(listOf("https://music.example-home.org:4533"), listOf("s3cretToken99"), listOf("marta.rossi"))
+        val sent = Automation.errorText("Navidrome: could not reach https://music.example-home.org:4533/rest/ping as marta.rossi (s3cretToken99): timed out", known)
+        listOf("example-home", "marta.rossi", "s3cretToken99").forEach { assertFalse(it, it in sent) }
+        // Scripts look for words in it: those stay.
+        assertTrue(sent, "Navidrome: could not reach" in sent && "timed out" in sent)
+        // An address across the 300th character does not come out in half.
+        val long = Automation.errorText("x".repeat(280) + " https://music.example-home.org:4533/rest", known)
+        assertFalse(long, "music.ex" in long)
+        assertTrue(long.length <= 300)
+    }
 }

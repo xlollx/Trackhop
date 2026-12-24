@@ -19,6 +19,10 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.testTag
+import com.xlollx.songport.shared.Nway
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
@@ -68,6 +72,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -82,13 +87,19 @@ import com.xlollx.songport.model.Progress
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncPlan
 import com.xlollx.songport.model.Track
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.YouTubeProvider
 import com.xlollx.songport.sync.QuotaMeter
 import com.xlollx.songport.sync.ServiceReads
 import com.xlollx.songport.sync.SyncEngine
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.update
+
+/** The yes for an exact copy with no song to list (for the UI tests). */
+internal const val PREVIEW_EXACT_TAG = "preview-exact"
 
 /**
  * Cosa farebbe la sync, prima di farla: gia' presenti, da aggiungere, da rimuovere, non trovati,
@@ -112,6 +123,7 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var confirmRemovals by remember { mutableStateOf(false) }
     var confirmShrink by remember { mutableStateOf(false) }
+    var askExact by rememberSaveable { mutableStateOf(false) }
     // The last run stopped because the copy of the destination it needed first could not be made (sync/DestinationCopies).
     var confirmNoCopy by remember { mutableStateOf(false) }
     // Another sync reading the same connector, which lists one playlist at a time: said, not a silent spinner.
@@ -228,15 +240,28 @@ fun PreviewScreen(job: SyncJob, onClose: () -> Unit, onRun: (SyncJob) -> Unit) {
                             Text(stringResource(R.string.preview_nothing), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         }
                     }
+                    // An exact copy to confirm with no song to list: the next run does it, unless its playlist counts more than it lists ([Nway.countsMore], 0 when not). Null until known.
+                    val nothingListed = current.unconfirmedExact && !p.removalsNeedConfirmation
+                    val counts by produceState<Int?>(null, p, nothingListed) { value = if (nothingListed) withContext(Dispatchers.IO) { Nway.countsMore(ctx.env, current, p.targetCount) } ?: 0 else null }
                     // What else is worth knowing before running: each on its own line, the warnings first.
                     val infos = buildList {
                         if (p.removalsNeedConfirmation) add(stringResource(if (unlikes) R.string.preview_unlike_warning else R.string.preview_remove_warning, p.toRemove.size, p.targetCount) to true)
                         if (p.uncertain.isNotEmpty()) add(stringResource(R.string.preview_uncertain, p.uncertain.size) to false)
                         if (p.ignored > 0) add(stringResource(R.string.preview_ignored, p.ignored) to false)
                         p.notes.forEach { add(it to false) }
+                        // "To confirm" led here, and what is its own is only out of this list for another reason: to review, or counted and not listed.
+                        if (nothingListed) counts?.let { n -> add((if (n == 0) stringResource(R.string.nway_confirm_nothing) else stringResource(R.string.nway_confirm_counts_more, dst?.displayName ?: current.target.provider, n, p.targetCount)) to false) }
+                        // The day's limit already ran out while looking: the run goes on by itself after it (DailyResume).
+                        if (p.dailyStop != null && job.enabled) add(stringResource(R.string.resume_preview) to false)
                     }
                     if (infos.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         infos.forEach { (text, warn) -> PageNote(text, tone = if (warn) Tone.Error else Tone.Neutral, icon = if (warn) Icons.Filled.Warning else null) }
+                    }
+                    // Such a playlist would wait for ever: the yes is given here, after the question that the multi sync's page asks.
+                    if (nothingListed && (counts ?: 0) > 0) OutlinedButton(onClick = { askExact = true }, modifier = Modifier.testTag(PREVIEW_EXACT_TAG)) { Text(stringResource(R.string.spread_confirm)) }
+                    if (askExact) NwayExactConfirm(listOf(nwayService(current.target.provider) + " · " + playlistDisplayName(current.target.playlistId, current.target.playlistName, dst?.serviceId)), onDismiss = { askExact = false }) {
+                        askExact = false
+                        store.update { Nway.agreed(it, job.id) }
                     }
                     if (dst?.serviceId == YouTubeProvider.SERVICE) {
                         PageCard {
@@ -497,6 +522,9 @@ object Previews {
 
     private const val KEEP_MS = 30 * 60_000L
 
+    /** [runs] without those over for more than [KEEP_MS]: opened again, they would be made anew anyway. */
+    internal fun recent(runs: Map<String, Run>, now: Long): Map<String, Run> = runs.filterValues { it.working || now - it.at < KEEP_MS }
+
     /** [run] previews [job] as it is now: same lists, same matching and removals (a new colour changes nothing). A plan made before the sync last ran is of no use: that run changed the lists. */
     fun of(run: Run?, job: SyncJob): Run? = run?.takeIf {
         val a = it.job
@@ -521,7 +549,8 @@ object Previews {
         val fresh = of(now, job) != null && now != null && (now.working || (now.plan != null && System.currentTimeMillis() - now.at < KEEP_MS))
         if (fresh && !(again && now?.error != null)) return
         clear(job.id)
-        state.update { it + (job.id to Run(job)) }
+        // The other syncs' previews made too long ago to be shown go too: each holds two whole playlists.
+        state.update { recent(it, System.currentTimeMillis()) + (job.id to Run(job)) }
         tasks[job.id] = scope.launch {
             try {
                 val plan = SyncEngine(app).plan(

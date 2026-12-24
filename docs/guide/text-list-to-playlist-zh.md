@@ -1,11 +1,11 @@
 ---
-title: "把歌曲文本列表变成歌单"
+title: "用歌曲列表创建 Spotify 歌单"
 description: "把笔记、聊天记录或网页里“艺人 - 标题”这样的行粘贴进来，就能得到歌单文件（CSV、M3U 或 XSPF）；用应用还能在 Spotify、YouTube Music、Apple Music 等服务上生成歌单。免费开源。"
 lang: zh
 i18n: text-list
 ---
 
-# 把文本列表变成歌单
+# 用歌曲列表创建 Spotify 歌单
 
 笔记、聊天、邮件、论坛帖子或网页里的歌曲列表只是文本。把它粘贴到 Trackhop 的页面中，就会变成可以保存或导入的歌单文件；应用则会把同一个列表变成你所用服务上的歌单。
 

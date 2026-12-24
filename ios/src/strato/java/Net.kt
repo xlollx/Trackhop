@@ -8,7 +8,7 @@ class NoRouteToHostException(message: String? = null) : SocketException(message)
 class PortUnreachableException(message: String? = null) : SocketException(message)
 class SocketTimeoutException(message: String? = null) : java.io.InterruptedIOException(message)
 class UnknownHostException(message: String? = null) : IOException(message)
-class ProtocolException(message: String? = null) : IOException(message)
+open class ProtocolException(message: String? = null) : IOException(message)
 class URISyntaxException(input: String, why: String) : Exception("$why: $input")
 
 /** An address in its parts (RFC 3986, appendix B); throws on what Java refuses for certain: a space, a control character, a bad percent. */
@@ -19,11 +19,14 @@ class URI(private val text: String) {
         if (BAD_PERCENT.containsMatchIn(text)) throw URISyntaxException(text, "bad percent")
     }
     val scheme: String? = m.groups[1]?.value
-    val rawAuthority: String? = m.groups[2]?.value
+    private val authority: String? = m.groups[2]?.value
+    /** As Java's, that is null for an address without one: who asks for it takes it as there, or looks inside a try. */
+    val rawAuthority: String get() = authority ?: throw NullPointerException("no authority in the address")
+    val rawUserInfo: String? = authority?.takeIf { '@' in it }?.substringBeforeLast('@')
     val rawPath: String? = m.groups[3]?.value
     val rawQuery: String? = m.groups[4]?.value
     val rawFragment: String? = m.groups[5]?.value
-    private val hostPort = rawAuthority?.substringAfterLast('@')
+    private val hostPort = authority?.substringAfterLast('@')
     val port: Int = hostPort?.let { PORT.find(it)?.groupValues?.get(1)?.toIntOrNull() } ?: -1
     val host: String? = hostPort?.replace(PORT, "")?.takeIf { it.isNotEmpty() && '_' !in it }
     val path: String? get() = rawPath?.let { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }
@@ -34,15 +37,16 @@ class URI(private val text: String) {
         if (r.scheme != null) return r
         val head = scheme?.let { "$it:" }.orEmpty()
         val tail = r.rawQuery?.let { "?$it" }.orEmpty() + r.rawFragment?.let { "#$it" }.orEmpty()
-        if (r.rawAuthority != null) return URI(head + to)
+        if (r.authority != null) return URI(head + to)
         val p = r.rawPath.orEmpty()
-        val at = head + rawAuthority?.let { "//$it" }.orEmpty()
+        val at = head + authority?.let { "//$it" }.orEmpty()
         if (p.isEmpty()) return URI(at + rawPath.orEmpty() + (if (r.rawQuery != null) tail else rawQuery?.let { "?$it" }.orEmpty() + tail))
         val whole = if (p.startsWith('/')) p else rawPath.orEmpty().substringBeforeLast('/', "") + "/" + p
         val out = ArrayList<String>(); val steps = whole.split('/')
         steps.forEachIndexed { i, s -> when (s) { "." -> if (i == steps.lastIndex) out += ""; ".." -> { if (out.size > 1) out.removeAt(out.lastIndex); if (i == steps.lastIndex) out += "" }; else -> out += s } }
         return URI(at + out.joinToString("/") + tail)
     }
+    fun toURL(): URL = URL(text)
     override fun toString(): String = text
     override fun equals(other: Any?): Boolean = other is URI && other.text == text
     override fun hashCode(): Int = text.hashCode()
@@ -54,6 +58,7 @@ class URI(private val text: String) {
 }
 
 object URLEncoder {
+    fun encode(s: String, charset: java.nio.charset.Charset): String = encode(s, charset.name)
     fun encode(s: String, charset: String): String = buildString {
         for (b in s.encodeToByteArray()) {
             val c = (b.toInt() and 0xFF).toChar()
@@ -67,6 +72,7 @@ object URLEncoder {
 }
 
 object URLDecoder {
+    fun decode(s: String, charset: java.nio.charset.Charset): String = decode(s, charset.name)
     fun decode(s: String, charset: String): String {
         val out = java.io.ByteArrayOutputStream(s.length); var i = 0
         while (i < s.length) when (val c = s[i]) {
@@ -78,18 +84,57 @@ object URLDecoder {
     }
 }
 
+class Proxy private constructor() { companion object { val NO_PROXY = Proxy() } }
+class MalformedURLException(message: String? = null) : IOException(message)
+
+/** A connection of its own, without TLS: the radios that still stream over http, and "does this host answer at all". */
+class Socket : AutoCloseable {
+    private var fd = -1
+    var soTimeout: Int = 0
+    fun connect(to: InetSocketAddress, ms: Int) { fd = com.xlollx.songport.ios.Sockets.connect(to.hostName, to.port, ms.toLong()) }
+    fun getOutputStream(): java.io.OutputStream = object : java.io.OutputStream() {
+        override fun write(b: Int) = write(byteArrayOf(b.toByte()), 0, 1)
+        override fun write(bytes: ByteArray, at: Int, length: Int) = com.xlollx.songport.ios.Sockets.write(fd, bytes.copyOfRange(at, at + length), 15_000)
+    }
+    fun getInputStream(): java.io.InputStream = object : java.io.InputStream() {
+        private var held = ByteArray(0); private var at = 0
+        private fun more(): Boolean { if (at < held.size) return true; val b = ByteArray(8192); val n = com.xlollx.songport.ios.Sockets.read(fd, b, soTimeout.toLong()); if (n < 0) return false; held = b.copyOf(n); at = 0; return true }
+        override fun read(): Int = if (more()) held[at++].toInt() and 0xFF else -1
+        override fun read(into: ByteArray, at: Int, length: Int): Int {
+            if (length == 0) return 0
+            if (!more()) return -1
+            val n = minOf(length, held.size - this.at); held.copyInto(into, at, this.at, this.at + n); this.at += n; return n
+        }
+    }
+    override fun close() { if (fd >= 0) { com.xlollx.songport.ios.Sockets.close(fd); fd = -1 } }
+}
+
 open class InetAddress(val address: ByteArray) {
     private fun at(i: Int) = address[i].toInt() and 0xFF
     private val v4 get() = address.size == 4
-    val hostAddress: String? get() = if (v4) address.indices.joinToString(".") { at(it).toString() } else (0 until 16 step 2).joinToString(":") { (at(it) * 256 + at(it + 1)).toString(16) }
+    val hostAddress: String get() = if (v4) address.indices.joinToString(".") { at(it).toString() } else (0 until 16 step 2).joinToString(":") { (at(it) * 256 + at(it + 1)).toString(16) }
     val isAnyLocalAddress: Boolean get() = address.all { it == 0.toByte() }
+    val isMulticastAddress: Boolean get() = if (v4) at(0) and 0xF0 == 0xE0 else at(0) == 0xFF
     val isLinkLocalAddress: Boolean get() = if (v4) at(0) == 169 && at(1) == 254 else at(0) == 0xFE && at(1) and 0xC0 == 0x80
     val isLoopbackAddress: Boolean get() = if (v4) at(0) == 127 else (0..14).all { at(it) == 0 } && at(15) == 1
     val isSiteLocalAddress: Boolean get() = if (v4) at(0) == 10 || at(0) == 172 && at(1) and 0xF0 == 16 || at(0) == 192 && at(1) == 168 else at(0) == 0xFE && at(1) and 0xC0 == 0xC0
-    companion object { fun getAllByName(host: String): Array<InetAddress> = com.xlollx.songport.ios.Sockets.look(host).map { if (it.size == 4) InetAddress(it) else Inet6Address(it) }.toTypedArray() }
+    companion object {
+        fun getLoopbackAddress(): InetAddress = Inet4Address(byteArrayOf(127, 0, 0, 1))
+        fun getByAddress(b: ByteArray): InetAddress = if (b.size == 4) Inet4Address(b) else Inet6Address(b)
+        fun getByAddress(name: String?, b: ByteArray): InetAddress = getByAddress(b)
+        fun getByName(host: String): InetAddress = getAllByName(host).first()
+        fun getAllByName(host: String): Array<InetAddress> = com.xlollx.songport.ios.Sockets.look(host).map { getByAddress(it) }.toTypedArray()
+    }
 }
+class Inet4Address(address: ByteArray) : InetAddress(address)
 class Inet6Address(address: ByteArray) : InetAddress(address)
-class InetSocketAddress(val hostName: String, val port: Int)
+class InetSocketAddress(val address: InetAddress?, val port: Int) {
+    constructor(port: Int) : this(Inet4Address(ByteArray(4)), port)
+    constructor(host: String, port: Int) : this(null, port) { name = host }
+    private var name: String? = null
+    val hostName: String get() = name ?: address?.hostAddress.orEmpty()
+}
+class BindException(message: String? = null) : SocketException(message)
 
 /** A host's name in other alphabets, as it travels ("xn--…") and as it is read. A name that cannot be turned stays or throws, as Java's. */
 object IDN {
