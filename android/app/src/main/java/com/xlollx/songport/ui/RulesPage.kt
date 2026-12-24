@@ -32,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -172,7 +173,7 @@ private fun RuleForm(l: RuleList, kept: RuleList?, snackbar: SnackbarHostState, 
         val r = o.result
         RulesProvider.notes(ctx.env, o).forEach { ToolNote(it) }
         if (r.tracks.isEmpty()) ToolNote(stringResource(R.string.time_machine_songs, 0))
-        SongList(stringResource(R.string.time_machine_songs, r.tracks.size), r.tracks, JobColor.BLUE)
+        androidx.compose.foundation.layout.Box(Modifier.testTag("rules_songs")) { SongList(stringResource(R.string.time_machine_songs, r.tracks.size), r.tracks, JobColor.BLUE) }
         SongList(stringResource(R.string.rules_open, r.unjudged.size), r.unjudged.map { it.track }, JobColor.ORANGE)
     }
     PrefSection(stringResource(R.string.tools_section_move), accent = JobColor.TEAL) {

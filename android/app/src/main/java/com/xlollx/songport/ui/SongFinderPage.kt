@@ -2,7 +2,6 @@ package com.xlollx.songport.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
@@ -173,7 +172,7 @@ private fun listName(k: SongFinder.Known): String = playlistDisplayName(k.playli
 
 /** The button that reads the playlists, with what it takes of YouTube's day, and how far it is. */
 @Composable
-private fun ColumnScope.ReadAgain(a: SongFinder.Answer, reading: Boolean, onRead: () -> Unit) {
+private fun ReadAgain(a: SongFinder.Answer, reading: Boolean, onRead: () -> Unit) {
     val ctx = LocalContext.current
     val step by FinderRun.step.collectAsState()
     if (reading) return ToolLoading(stringResource(R.string.finder_reading, step.first, step.second), progress = if (step.second > 0) step.first.toFloat() / step.second else null)

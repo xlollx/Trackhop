@@ -33,6 +33,9 @@ description (architecture, matching, services and their limits) stays in the
 - [Reporting a problem](reporting-a-problem): the diagnostic report, and what makes a report useful.
 - [Help add a service from your country](help-add-a-service): VK Music, NetEase, Pandora and other services the developer cannot sign in to; how to record the website safely and what to send ([Русский](help-add-a-service-ru), [中文](help-add-a-service-zh)).
 - [Cards](cards): "how compatible are we?" between two playlists, and the playlist poster with a QR code.
+- [Where is this song?](where-is-this-song): in which of your playlists a song is, on every service, and how to add it or take it out.
+- [Keep an eye on a playlist](watch-a-playlist): what came and what went in a friend's playlist, once a day.
+- [Playlists that make themselves](playlists-that-make-themselves): Discover Weekly without what you already have, several playlists in one, and more.
 - [Unplayable tracks](unplayable-tracks): the greyed-out tracks in your playlists, and how Trackhop replaces them.
 - [Trackhop Desktop (Windows, macOS, Linux)](desktop): the engine as a program on your computer, no Docker needed.
 - [Trackhop on a server (Docker)](docker). Scheduled syncs on a home server or a NAS, with a web page.
