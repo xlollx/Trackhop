@@ -26,6 +26,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Yandex Music](yandex-music): your playlists and liked songs as the source of a sync, read only, with a token of your own (experimental and unofficial, not yet tried by us on a real account).
 - [Favourites, labels and tags](organise-syncs): star, colour, tag and arrange your syncs; card sizes, tiles, tablets.
 - [Notifications on Telegram, ntfy, Discord and more](notification-channels): a message when a sync changes something or fails.
+- [Music in your Telegram chat](notification-channels#music-in-your-telegram-chat): write a song in your own chat and it goes to your playlist; new songs of your playlists are written there.
 - [YouTube Music on Echo devices](youtube-music-on-alexa): why Alexa can't play it, the same playlist on Spotify or Amazon Music with Trackhop, or Bluetooth ([Italiano](youtube-music-su-alexa)).
 - [Troubleshooting](troubleshooting): the errors people actually meet, and what to do about each.
 - [YouTube Music with your own Google key](youtube-google-key): the free key for the official YouTube route, every click, and every Google error fixed.
@@ -87,7 +88,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Two-way playlist sync](two-way-sync): changes on either side reach the other, removals too if you want.
 - [Free playlist sync](free-playlist-sync): no paid plan, no track limit, no account.
 - [Transfer liked songs](transfer-liked-songs), favourites and saved albums.
-- [Merge playlists and remove duplicates](merge-playlists-remove-duplicates).
+- [Merge playlists and remove duplicates](merge-playlists-remove-duplicates): once, or [again every week by itself](merge-playlists-remove-duplicates#merge-playlists-every-week-by-itself).
 - [Spotify playlists on Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin), made from the files you already have.
 - [Export a playlist to CSV or M3U](export-playlist-csv), and back up all of them.
 - [Your Shazams in a playlist](shazam): every song you Shazam, on any service.

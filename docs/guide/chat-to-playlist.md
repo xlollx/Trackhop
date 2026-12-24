@@ -42,6 +42,9 @@ Trackhop lists what it found and saves nothing yet. Untick what you do not want,
 name and save it: it becomes a **File playlist**, and *Send to a service* makes a playlist of it on a
 service you have connected, each song found the way a sync finds songs.
 
+From here on it can go by itself: with a bot of your own in the Telegram chat, each new song written
+there reaches your playlist. See [Music in your Telegram chat](notification-channels#music-in-your-telegram-chat).
+
 ## What counts as a song
 
 - **Audio files** sent as music: artist, title and length, as Telegram saved them. When a file has no
