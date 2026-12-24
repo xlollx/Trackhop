@@ -23,6 +23,9 @@ data class Recipe(
     /** `me.1` to `me.9`: what is this user's alone and a request needs. */
     val local: Map<String, String> = emptyMap(),
 ) {
+    /** Every call it can make, for the page that shows them before a recipe from a file is allowed ([DiyServices.allow]). */
+    val calls: List<CallTemplate> get() = listOfNotNull(playlists, tracks, liked).flatMap { listOfNotNull(it.request, it.details?.request) }
+
     /** [start]: the page the user opened. [hosts]: the only names a call may go to, whole (`api.example.com`, never `*.example.com`). [desktop]: the site as a computer sees it. */
     data class Site(val start: String, val hosts: List<String>, val desktop: Boolean = false)
 
@@ -38,8 +41,22 @@ data class Recipe(
     }
 }
 
-/** One thing a recipe reads: the call, and where the list is in its answer. */
-data class ReadCall(val request: CallTemplate, val map: ListMap)
+/** One thing a recipe reads: the call, and where the list is in its answer. [details]: for a list of songs that is codes only, or some of whose rows are. */
+data class ReadCall(val request: CallTemplate, val map: ListMap, val details: Details? = null)
+
+/**
+ * The songs behind the codes: rows of [map] with no title (or no artist, where [fields] has it) take what they lack from the row of [list] whose
+ * [RowField.ID] is the same as theirs. The order, the [RowField.ENTRY] and the songs listed twice stay those of the first list.
+ *
+ * With a [request] they come from other calls, made once the first list is whole: each for at most [batch] different codes, which go where it says
+ * `{ids}`, put together as [join] says. Without one they stand beside the codes, in the same answer.
+ */
+data class Details(val list: JsonPath, val fields: Map<RowField, JsonPath>, val request: CallTemplate? = null, val batch: Int = MAX_BATCH, val join: Join = Join.COMMA) {
+    /** How several codes are written in one address or one form's value: with this between them, or ([REPEAT], in an address only) the parameter once for each. */
+    enum class Join(val key: String) { COMMA(","), SEMICOLON(";"), PIPE("|"), SPACE(" "), REPEAT("repeat") }
+
+    companion object { const val MAX_BATCH = 200 }
+}
 
 /**
  * A call with [Placeholder]s in it, written `{offset}`: in the path and the query of [url] (never in the host), in the
@@ -48,12 +65,13 @@ data class ReadCall(val request: CallTemplate, val map: ListMap)
  * In [json] a text that is a placeholder and nothing else takes the value's own kind: `"{offset}"` and `"{page}"` become a number,
  * `"{cursor}"` null on the first page, and `"{playlist.id#}"` (with the #) a number where the site wants one.
  * In [url] a parameter that is `{cursor}` and nothing else is left out on the first page.
+ * `{ids}`, in the [Details]' own call only: in [json] a text that is nothing else becomes a list of texts, `"{ids#}"` one of numbers.
  */
 data class CallTemplate(val method: Method, val url: String, val json: JsonElement? = null, val form: Map<String, String>? = null) {
     enum class Method { GET, POST }
 }
 
-/** "This list, these fields, this paging": [list] from the top of the answer, each of [fields] from one of its rows. */
+/** "This list, these fields, this paging": [list] from the top of the answer, each of [fields] from one of its rows. A row that is a code and nothing else has its [RowField.ID] at `.`. */
 data class ListMap(val list: JsonPath, val fields: Map<RowField, JsonPath>, val paging: Paging = Paging.None, val answer: AnswerKind = AnswerKind.JSON)
 
 /** What an answer is. HTML pages, read by selectors, will be another one, with their own paths. */

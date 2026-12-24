@@ -30,4 +30,11 @@ class JsonPathTest {
         assertNull("a name a recipe cannot write", JsonPath.of(listOf(JsonPath.Name("a.b")), fromTop = true))
         assertNull(JsonPath.of(emptyList(), fromTop = false))
     }
+
+    @Test fun theRowItself() {
+        assertEquals(JsonPath.ROW, JsonPath.parse("."))
+        assertEquals(".", JsonPath.ROW.toString())
+        assertEquals(listOf("7"), JsonPath.ROW.all(parseJson("7")).map { it.toString() })
+        for (p in listOf("..", ".a", "$.", ". ")) assertNull(p, JsonPath.parse(p))
+    }
 }

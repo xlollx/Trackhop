@@ -123,37 +123,18 @@ object RecipeFormat {
     /** [playlists]: for the songs of a playlist, where its row is read. */
     private fun call(o: Fields, hosts: List<String>, local: Map<String, String>, playlists: ListMap?, songs: Boolean = playlists != null): ReadCall {
         val at = o.where
-        val q = o.part("request")
-        val method = when (q.text("method", 3..4)) { "GET" -> CallTemplate.Method.GET; "POST" -> CallTemplate.Method.POST; else -> refuse(Reason.VALUE, "$at.request.method") }
-        val url = q.text("url", 1..4_000)
-        val json = q.opt("json")
-        if (json != null && json !is JsonObject && json !is JsonArray) refuse(Reason.VALUE, "$at.request.json")
-        val form = if (q.opt("form") == null) null else q.part("form").let { f ->
-            if (f.keys.size !in 1..40) refuse(Reason.VALUE, "$at.request.form")
-            f.keys.associateWith { k -> if (k.length > 100 || Placeholder.any(k)) refuse(Reason.VALUE, "$at.request.form") else f.text(k, 0..4_000) }.also { f.end() }
-        }
-        if (method == CallTemplate.Method.GET && (json != null || form != null) || json != null && form != null) refuse(Reason.VALUE, "$at.request")
-        q.end()
-        val request = CallTemplate(method, url, json, form)
-        // A placeholder in the name of the site would let an answer choose where the next call goes.
-        checkAddress(Placeholder.outlined(url) ?: refuse(Reason.PLACEHOLDER, "$at.request.url"), hosts, "$at.request.url")
-        if ('#' in url) refuse(Reason.ADDRESS, "$at.request.url")
+        val request = request(o.part("request"), hosts)
 
         if (o.opt("answer") != null && o.text("answer", 1..40) != AnswerKind.JSON.key) refuse(Reason.NEWER, "$at.answer")
-        // The list itself, not its rows.
-        val list = o.path("list", fromTop = true, many = true).also { if (it.steps.lastOrNull() == JsonPath.All) refuse(Reason.PATH, "$at.list") }
-        val f = o.part("fields")
-        val fields = f.keys.associate { k ->
-            val field = RowField.of(k)?.takeIf { if (songs) it.ofTrack else it.ofPlaylist } ?: refuse(Reason.UNKNOWN_FIELD, "$at.fields")
-            field to f.path(k, fromTop = false, many = field == RowField.ARTISTS)
-        }.toSortedMap().toMap()
-        f.end()
+        val list = list(o)
+        val fields = fields(o.part("fields")) { if (songs) it.ofTrack else it.ofPlaylist }
+        val details = if (!songs || o.opt("details") == null) null else details(o.part("details"), hosts, local, playlists)
         fun need(field: RowField) { if (field !in fields) refuse(Reason.MISSING, "$at.fields.${field.key}") }
         need(RowField.ID)
-        need(if (songs) RowField.TITLE else RowField.NAME)
-        val lengths = fields.keys.filter { it in LENGTHS }
-        if (songs && lengths.isEmpty()) need(RowField.ARTISTS)
-        if (lengths.size > 1) refuse(Reason.VALUE, "$at.fields.${lengths[1].key}")
+        if (!songs) need(RowField.NAME) else if (details == null) checkSong(fields, "$at.fields")
+        fields.keys.filter { it in LENGTHS }.let { if (it.size > 1) refuse(Reason.VALUE, "$at.fields.${it[1].key}") }
+        // A list of bare codes says nothing without the songs behind them.
+        if (fields[RowField.ID] == JsonPath.ROW && details == null) refuse(Reason.PATH, "$at.fields.id")
 
         val paging = if (o.opt("paging") == null) Paging.None else o.part("paging").let { p ->
             val total = if (p.opt("total") == null) null else p.path("total", fromTop = true, many = false)
@@ -170,11 +151,66 @@ object RecipeFormat {
         }
         o.end()
         checkPlaceholders(request, paging, local, playlists, "$at.request")
-        return ReadCall(request, ListMap(list, fields, paging))
+        return ReadCall(request, ListMap(list, fields, paging), details)
     }
 
-    /** Every placeholder has something to put there, and what changes from a page or a playlist to the next is in the request. */
-    private fun checkPlaceholders(q: CallTemplate, paging: Paging, local: Map<String, String>, playlists: ListMap?, where: String) {
+    /** A call as it is written, to one of [hosts]. */
+    private fun request(q: Fields, hosts: List<String>): CallTemplate {
+        val at = q.where
+        val method = when (q.text("method", 3..4)) { "GET" -> CallTemplate.Method.GET; "POST" -> CallTemplate.Method.POST; else -> refuse(Reason.VALUE, "$at.method") }
+        val url = q.text("url", 1..4_000)
+        val json = q.opt("json")
+        if (json != null && json !is JsonObject && json !is JsonArray) refuse(Reason.VALUE, "$at.json")
+        val form = if (q.opt("form") == null) null else q.part("form").let { f ->
+            if (f.keys.size !in 1..40) refuse(Reason.VALUE, "$at.form")
+            f.keys.associateWith { k -> if (k.length > 100 || Placeholder.any(k)) refuse(Reason.VALUE, "$at.form") else f.text(k, 0..4_000) }.also { f.end() }
+        }
+        if (method == CallTemplate.Method.GET && (json != null || form != null) || json != null && form != null) refuse(Reason.VALUE, at)
+        q.end()
+        // A placeholder in the name of the site would let an answer choose where the next call goes.
+        checkAddress(Placeholder.outlined(url) ?: refuse(Reason.PLACEHOLDER, "$at.url"), hosts, "$at.url")
+        if ('#' in url) refuse(Reason.ADDRESS, "$at.url")
+        return CallTemplate(method, url, json, form)
+    }
+
+    /** The list itself, not its rows. */
+    private fun list(o: Fields) = o.path("list", fromTop = true, many = true).also { if (it.steps.lastOrNull() == JsonPath.All) refuse(Reason.PATH, "${o.where}.list") }
+
+    private fun fields(f: Fields, allowed: (RowField) -> Boolean): Map<RowField, JsonPath> = f.keys.associate { k ->
+        val field = RowField.of(k)?.takeIf(allowed) ?: refuse(Reason.UNKNOWN_FIELD, f.where)
+        val path = f.path(k, fromTop = false, many = field == RowField.ARTISTS)
+        if (path == JsonPath.ROW && field != RowField.ID) refuse(Reason.PATH, "${f.where}.$k")
+        field to path
+    }.toSortedMap().toMap().also { f.end() }
+
+    /** What a song is told by, wherever its fields come from: an artist or a length besides its title. */
+    private fun checkSong(fields: Map<RowField, JsonPath>, where: String) {
+        fun need(field: RowField) { if (field !in fields) refuse(Reason.MISSING, "$where.${field.key}") }
+        need(RowField.ID)
+        need(RowField.TITLE)
+        val lengths = fields.keys.filter { it in LENGTHS }
+        if (lengths.isEmpty()) need(RowField.ARTISTS)
+        if (lengths.size > 1) refuse(Reason.VALUE, "$where.${lengths[1].key}")
+    }
+
+    private fun details(o: Fields, hosts: List<String>, local: Map<String, String>, playlists: ListMap?): Details {
+        val at = o.where
+        val fields = fields(o.part("fields")) { it in DETAILS }
+        checkSong(fields, "$at.fields")
+        if (fields[RowField.ID] == JsonPath.ROW) refuse(Reason.PATH, "$at.fields.id")
+        val list = list(o)
+        if (o.opt("request") == null) return Details(list, fields).also { o.end() }
+        val request = request(o.part("request"), hosts)
+        val batch = o.int("batch", 1..Details.MAX_BATCH)
+        val join = if (o.opt("join") == null) Details.Join.COMMA else o.text("join", 1..10).let { j -> Details.Join.entries.firstOrNull { it.key == j } ?: refuse(Reason.VALUE, "$at.join") }
+        if (join == Details.Join.REPEAT && !(Placeholder.repeats(request) && Placeholder.used(request.copy(url = ""))?.none { it.placeholder == Placeholder.Ids } == true)) refuse(Reason.VALUE, "$at.join")
+        o.end()
+        checkPlaceholders(request, null, local, playlists, "$at.request")
+        return Details(list, fields, request, batch, join)
+    }
+
+    /** Every placeholder has something to put there, and what changes from a page or a playlist to the next is in the request. [paging]: null for the call of the [Details]. */
+    private fun checkPlaceholders(q: CallTemplate, paging: Paging?, local: Map<String, String>, playlists: ListMap?, where: String) {
         val used = Placeholder.used(q) ?: refuse(Reason.PLACEHOLDER, where)
         for (u in used) {
             val fine = when (val p = u.placeholder) {
@@ -182,18 +218,21 @@ object RecipeFormat {
                 Placeholder.Page -> paging is Paging.Page
                 // In the middle of a text, a first page without one would send half of it.
                 Placeholder.Cursor -> paging is Paging.Cursor && (u.alone || paging.first != null)
+                Placeholder.Ids -> paging == null
                 is Placeholder.OfPlaylist -> playlists != null && p.field in playlists.fields
                 is Placeholder.Me -> "me.${p.number}" in local
             }
             if (!fine) refuse(Reason.PLACEHOLDER, where)
         }
-        val moves = when (paging) { Paging.None -> null; is Paging.Offset -> Placeholder.Offset; is Paging.Page -> Placeholder.Page; is Paging.Cursor -> Placeholder.Cursor }
+        val moves = when (paging) { null -> Placeholder.Ids; Paging.None -> null; is Paging.Offset -> Placeholder.Offset; is Paging.Page -> Placeholder.Page; is Paging.Cursor -> Placeholder.Cursor }
         if (moves != null && used.none { it.placeholder == moves }) refuse(Reason.PLACEHOLDER, where)
-        if (playlists != null && used.none { it.placeholder is Placeholder.OfPlaylist }) refuse(Reason.PLACEHOLDER, where)
+        if (paging != null && playlists != null && used.none { it.placeholder is Placeholder.OfPlaylist }) refuse(Reason.PLACEHOLDER, where)
     }
 
     private val PARAM = Regex("[A-Za-z0-9_.-]{1,64}")
     internal val LENGTHS = setOf(RowField.DURATION_MS, RowField.DURATION_SEC, RowField.DURATION_TEXT)
+    /** What the songs behind the codes can give; the row's own code and what a later request needs are the first list's. */
+    private val DETAILS = LENGTHS + setOf(RowField.ID, RowField.TITLE, RowField.ARTISTS, RowField.ALBUM, RowField.ISRC)
 
     /** The fields of one object, each asked for by name: what is left at the [end] is a field this format does not have. */
     private class Fields(e: JsonElement, val where: String) {
@@ -258,16 +297,20 @@ object RecipeFormat {
 
     private fun texts(l: List<String>) = buildJsonArray { l.forEach { add(JsonPrimitive(it)) } }
 
+    private fun request(q: CallTemplate) = buildJsonObject {
+        put("method", q.method.name)
+        put("url", q.url)
+        q.json?.let { put("json", it) }
+        q.form?.let { f -> put("form", buildJsonObject { f.forEach { (k, v) -> put(k, v) } }) }
+    }
+
+    private fun fields(f: Map<RowField, JsonPath>) = buildJsonObject { f.toSortedMap().forEach { (k, p) -> put(k.key, p.toString()) } }
+
     private fun call(c: ReadCall) = buildJsonObject {
-        put("request", buildJsonObject {
-            put("method", c.request.method.name)
-            put("url", c.request.url)
-            c.request.json?.let { put("json", it) }
-            c.request.form?.let { f -> put("form", buildJsonObject { f.forEach { (k, v) -> put(k, v) } }) }
-        })
+        put("request", request(c.request))
         if (c.map.answer != AnswerKind.JSON) put("answer", c.map.answer.key)
         put("list", c.map.list.toString())
-        put("fields", buildJsonObject { c.map.fields.toSortedMap().forEach { (k, p) -> put(k.key, p.toString()) } })
+        put("fields", fields(c.map.fields))
         val p = c.map.paging
         if (p != Paging.None) put("paging", buildJsonObject {
             fun path(key: String, path: JsonPath?) { if (path != null) put(key, path.toString()) }
@@ -279,5 +322,12 @@ object RecipeFormat {
             }
             path("total", p.total)
         })
+        c.details?.let { d ->
+            put("details", buildJsonObject {
+                d.request?.let { put("request", request(it)); put("batch", d.batch); if (d.join != Details.Join.COMMA) put("join", d.join.key) }
+                put("list", d.list.toString())
+                put("fields", fields(d.fields))
+            })
+        }
     }
 }

@@ -8,7 +8,7 @@ import kotlinx.serialization.json.JsonObject
 /**
  * Where a value is in an answer: `$.data.items`, `node.artists[*].name`, `images[0]`. Names, `[*]` (all of a list) and
  * `[n]` (one of it), nothing else: no search, no condition, no expression. One that starts with `$` goes from the
- * top of the answer, the others from a row.
+ * top of the answer, the others from a row; `.` is the row itself.
  */
 class JsonPath private constructor(val steps: List<Step>, val fromTop: Boolean) {
     sealed interface Step
@@ -33,6 +33,7 @@ class JsonPath private constructor(val steps: List<Step>, val fromTop: Boolean) 
     fun one(from: JsonElement): JsonElement? = all(from).firstOrNull()
 
     override fun toString(): String {
+        if (this == ROW) return "."
         val out = StringBuilder(if (fromTop) "$" else "")
         for (s in steps) when (s) {
             is Name -> { if (out.isNotEmpty()) out.append('.'); out.append(s.name) }
@@ -46,6 +47,8 @@ class JsonPath private constructor(val steps: List<Step>, val fromTop: Boolean) 
     override fun hashCode() = 31 * steps.hashCode() + fromTop.hashCode()
 
     companion object {
+        /** The row itself: a list of codes has nothing else. */
+        val ROW = JsonPath(emptyList(), fromTop = false)
         const val MAX_STEPS = 16
         private const val MAX_INDEX = 99
         private val name = Regex("[A-Za-z0-9_@-]{1,64}")
@@ -64,6 +67,7 @@ class JsonPath private constructor(val steps: List<Step>, val fromTop: Boolean) 
         /** As a recipe writes it; null when it is not one. */
         fun parse(text: String): JsonPath? {
             if (text.length > 400) return null
+            if (text == ".") return ROW
             val fromTop = text.startsWith("$")
             var i = if (fromTop) 1 else 0
             val steps = ArrayList<Step>()

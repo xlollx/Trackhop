@@ -5217,4 +5217,5 @@
     <string name="diy_note">Tu as ajouté ce service toi-même, à partir de ce que son site a montré à Trackhop. Il est seulement lu et peut cesser de fonctionner quand le site change.</string>
     <string name="note_removals_wait_custom">Non retirés pour l\'instant : %1$d. Tu as ajouté %2$s toi-même, Trackhop demande donc avant de retirer quelque chose pour lui. Pour les retirer, ouvre l\'aperçu et confirme.</string>
     <string name="restore_missing_diy">%1$s a besoin que tu te reconnectes. Synchronisations qui en ont besoin : %2$d. Elles sont conservées et leurs horaires l\'attendent.</string>
+    <string name="note_custom_left_out">Laissés de côté : %1$d. %2$s compte ces titres mais n\'a pas dit lesquels.</string>
 </resources>
