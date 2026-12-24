@@ -44,6 +44,10 @@ class RescannedServerTest {
             val known = catalogue.mapTo(HashSet()) { it.id }
             return ids.filterTo(LinkedHashSet()) { it !in known }
         }
+        /** Songs the server has and its search does not give (#220): listed among their artist's only. */
+        val unsearched = HashSet<String>()
+        override suspend fun search(ctx: Env, track: Track): List<Track> = super.search(ctx, track).filter { it.id !in unsearched }
+        override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> = catalogue.filter { Matcher.isBy(names, it) }
         val refusing = HashMap<String, String>()
         override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
             addCalls++
@@ -121,6 +125,15 @@ class RescannedServerTest {
         assertEquals(0, again.added)
         assertEquals(calls, dst.addCalls)
         assertEquals(emptyList<String>(), again.unmatched)
+    }
+
+    /** #220: chosen by hand because the search does not give it. Under its new id too it is found among the artist's songs. */
+    @Test fun aSongChosenByHandThatTheSearchDoesNotGiveIsFoundUnderItsNewId() {
+        sirSetUp(onTarget = false)
+        dst.unsearched += "new"
+        assertEquals(emptyList<String>(), run().unmatched)
+        assertEquals(listOf("d1", "new"), ids())
+        assertEquals("new", env.store.data.reviewDecisions[key("x")]?.track)
     }
 
     @Test fun aSongChosenInTheReviewThatTheTargetListsUnderItsNewIdIsThere() {

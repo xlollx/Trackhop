@@ -1177,7 +1177,9 @@ class FakeServerProvidersTest {
         val byTitle = p.search(ctx, plain)
         assertEquals(setOf("3", "4"), byTitle.map { it.id }.toSet())
         assertEquals(byTitle.sortedByDescending { Matcher.score(plain, it) }, byTitle)
-        assertEquals(listOf("oxygene part 4", "Oxygene, Pt. 4", "oxygene"), requests.map { assertEquals("/hubs/search", it.path); it.query["query"]?.single() })
+        assertEquals(listOf("oxygene part 4", "Oxygene, Pt. 4", "oxygene"), requests.filter { it.path == "/hubs/search" }.map { it.query["query"]?.single() })
+        // Then the libraries' own list, by a word of the title (#220): this server refuses it, and that is no error.
+        assertEquals(listOf("/library/sections"), requests.map { it.path }.filter { it != "/hubs/search" })
     }
 
     @Test fun plexListsTheMusicLibrariesWithTheirTags() = runBlocking {

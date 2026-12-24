@@ -118,6 +118,16 @@ class MopidyProvider(override val slot: String = "") : CredentialsProvider() {
         return Matcher.byArtist(track, found).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(5)
     }
 
+    /** The library's songs by the artist (`core.library.search`, field artist): by the name as written, then by its plainest word. */
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> {
+        for (name in listOfNotNull(names.firstOrNull(), names.firstOrNull()?.let { Matcher.plainWord(it) }).distinct()) {
+            read(ctx, "core.library.search", jsonObj("query" to JsonObject(mapOf("artist" to JsonArray(listOf(JsonPrimitive(name)))))))
+                .arr.flatMap { it["tracks"].arr }.mapNotNull { toTrack(it) }.filter { Matcher.isBy(names, it) }.distinctBy { it.id }
+                .takeIf { it.isNotEmpty() }?.let { return it }
+        }
+        return emptyList()
+    }
+
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
         // Playlists are files named after them, and a new one replaces a file of the same name.
         if (playlists(ctx).any { it.name.trim().equals(name.trim(), ignoreCase = true) }) throw ProviderException(ctx.text("error_server_name_taken", name))

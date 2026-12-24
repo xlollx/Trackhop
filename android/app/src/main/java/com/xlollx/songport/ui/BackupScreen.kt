@@ -116,6 +116,9 @@ fun BackupScreen(onClose: () -> Unit) {
             }
         }
     }
+    // What a restored set-up needs and this phone does not have (RestoreMissing.kt).
+    var missing by remember { mutableStateOf<List<String>>(emptyList()) }
+    RestoreMissingDialog(missing) { missing = emptyList() }
     // A restore started here ends whenever this screen is showing: its outcome is said once.
     val restoreDone by com.xlollx.songport.sync.AppTasks.restore.finished.collectAsState()
     LaunchedEffect(restoreDone) {
@@ -124,6 +127,7 @@ fun BackupScreen(onClose: () -> Unit) {
         // In the screen's scope: clearing [finished] restarts this effect, which would cancel the snackbar.
         scope.launch {
             done.onSuccess { r ->
+                missing = missingLines(ctx, r.missing)
                 // Scheduled syncs from another device arrive turned off: said here, and on their cards.
                 val paused = if (r.paused > 0) "\n" + ctx.getString(R.string.backup_config_paused, r.paused, r.from.ifBlank { ctx.getString(R.string.backup_device_other) }) else ""
                 snackbar.showSnackbar(
@@ -137,6 +141,7 @@ fun BackupScreen(onClose: () -> Unit) {
         snackbar = snackbar,
         locked = pendingLocked,
         onLockedDone = { pendingLocked = null },
+        onMissing = { missing = it },
     )
     pending?.let { snap ->
         val s = ConfigBackup.summary(snap)
@@ -361,7 +366,7 @@ private class FullPending(
  * web sessions through the connectors).
  */
 @Composable
-private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLockedDone: () -> Unit) {
+private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLockedDone: () -> Unit, onMissing: (List<String>) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember { Store.get(ctx) }
@@ -450,12 +455,15 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLo
                                 com.xlollx.songport.notify.Notify.restore(env, f.channels)
                                 val restored = EncryptedBackup.restore(env, f.secrets, replace, EncryptedBackup.WEB_BRIDGE)
                                 val webOk = restored.web?.let { FullBackup.restoreWeb(ctx, it, replace) } ?: true
-                                Triple(summary, restored, webOk)
+                                // Looked at again: the web plugins' keys are back by now.
+                                val left = com.xlollx.songport.plugins.PluginNeeds.missing(env, f.snapshot)
+                                Triple(summary.copy(missing = left), restored, webOk)
                             }
                         }
                         done.onSuccess { (r, restored, webOk) ->
                             store.data.jobs.forEach { Scheduler.apply(ctx, it) }
                             Scheduler.applyKeepAlive(ctx)
+                            onMissing(missingLines(ctx, r.missing, webSignIns = restored.web != null && !webOk))
                             val lines = buildList {
                                 add(ctx.getString(R.string.backup_config_restored, r.syncs))
                                 if (r.plugins > 0) add(ctx.getString(R.string.plugins24_restored, r.plugins))

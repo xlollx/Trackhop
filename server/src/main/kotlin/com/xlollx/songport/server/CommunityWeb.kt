@@ -49,6 +49,9 @@ internal object ServerCommunity {
 
     fun of(env: ServerEnv): Community = all.getOrPut(env.owner) { Community(env, ServerPlugins.store(env), { alone(env) }) }
 
+    /** Has [alone] note now whether there are several people, for a report later on. Nothing is looked at while plugins are switched off. */
+    fun noteWhoIsHere(env: ServerEnv) { if (PluginsSwitch.shown) alone(env) }
+
     /**
      * Whether the log is about one person: nobody but the admin has a Trackhop on this server, nor had one in the
      * hours a report's log covers. When the last of the others went is kept in the data folder; asked when the
@@ -85,6 +88,7 @@ internal object ServerCommunity {
         system = "${System.getProperty("os.name")} ${System.getProperty("os.version")} ${System.getProperty("os.arch")} · Java ${System.getProperty("java.version")}",
         log = { Log.since(System.currentTimeMillis() - ReportText.SINCE_MS) },
         people = { Diagnostics.people(web.env) },
+        plugins = { ServerPlugins.reportLines(web.env) },
     )
 
     /** Which package of Trackhop Desktop this is, as [Updates.desktopUpdater] tells them. */
@@ -140,6 +144,7 @@ private fun outcome(s: Community.Sent) = when (s) {
     Community.Sent.Offline -> "offline"
     Community.Sent.Unavailable -> "unavailable_desc"
     Community.Sent.Busy -> "busy"
+    Community.Sent.DayFull -> "day_full"
     Community.Sent.Refused -> "refused"
     Community.Sent.NotKept -> "not_kept"
     is Community.Sent.Unknown -> "unknown_outcome"
@@ -190,6 +195,8 @@ internal fun Web.communityPages(r: Web.Req, path: List<String>): Boolean {
         path.isNotEmpty() -> return false
         !ServerCommunity.alone(env) -> send(r.ex, 200, page(t("report"), unavailable("shared")))
         !community.active -> redirect(r.ex, "/settings/plugins")
+        // Said before the person reads and writes, not after.
+        community.dayFull -> send(r.ex, 200, page(t("report"), unavailable("day_full")))
         post && r.form["action"] == "send" -> sendPage(r)
         // A link can say which sync or which answer the report is about, never a word of it nor what is shown in it: those are the form's.
         else -> {
@@ -219,7 +226,7 @@ private fun Web.sendPage(r: Web.Req) {
         is Community.Sent.Ok -> redirect(r.ex, "$COMMUNITY/sent?new=1&code=${q(s.report.code)}")
         // Its own page says what is known, and looks for it or withdraws it.
         is Community.Sent.Unknown -> redirect(r.ex, "$COMMUNITY/sent?code=${q(s.report.code)}")
-        Community.Sent.Unavailable, Community.Sent.Refused -> send(r.ex, 200, page(t("report"), unavailable(outcome(s))))
+        Community.Sent.Unavailable, Community.Sent.Refused, Community.Sent.DayFull -> send(r.ex, 200, page(t("report"), unavailable(outcome(s))))
         else -> send(r.ex, 200, page(t("report"), reportPage(ServerCommunity.hold(env, built), built, note, t(outcome(s)))))
     }
 }
@@ -389,6 +396,7 @@ internal fun Web.apiCommunity(method: String, rest: List<String>, body: () -> Js
         })
         rest.size == 2 && method == "POST" && rest[1] in setOf("draft", "send") && !ServerCommunity.alone(env) -> error(403, sharedReason())
         rest.size == 2 && method == "POST" && rest[1] in setOf("draft", "send") && !community.active -> error(409, "Trackhop Community is not added here, or it is off: POST /plugins/find with \"${Community.ID}\".")
+        rest.size == 2 && method == "POST" && rest[1] in setOf("draft", "send") && community.dayFull -> error(429, t("day_full").removeSuffix(":"))
         rest.size == 2 && method == "POST" && rest[1] == "draft" -> {
             if (!community.open) runBlocking { community.refreshStatus() }
             if (!community.open) return true.also { error(503, t("unavailable_desc").removeSuffix(":")) }
@@ -408,7 +416,7 @@ internal fun Web.apiCommunity(method: String, rest: List<String>, body: () -> Js
             if (b?.text("sha256") != built.sha256) return true.also { error(409, "\"sha256\" is the SHA-256 of the text that was shown: ask for the text again.") }
             when (val s = runBlocking { community.send(built, b.text("note")?.let(ReportText::note)) }) {
                 is Community.Sent.Ok -> json(201, sentJson(s.report))
-                Community.Sent.Busy -> error(429, t(outcome(s)))
+                Community.Sent.Busy, Community.Sent.DayFull -> error(429, t(outcome(s)).removeSuffix(":"))
                 Community.Sent.Refused -> error(422, t(outcome(s)).removeSuffix(":"))
                 is Community.Sent.Unknown -> error(502, "${t(outcome(s))} ${s.report.shown}: GET, DELETE /community/${s.report.shown} (trackhop community show, delete)")
                 else -> error(503, t(outcome(s)).removeSuffix(":"))
@@ -445,7 +453,7 @@ internal val COMMUNITY_CALLS: List<ApiDocs.Call> get() = if (Community.offered) 
 
 private val ALL_COMMUNITY_CALLS = listOf(
     ApiDocs.Call("GET", "/community", "Settings", "The plugin Trackhop Community: added, active, open (whether its database takes reports now) and the reports sent from here with the developer's last read answer. Admin only on a shared server."),
-    ApiDocs.Call("POST", "/community/draft", "Settings", "The exact text of a problem report, for you to read: text, its sha256, lookAt (what may be a name or a number) and a token valid 15 minutes. Sends nothing. Refused on a server several people use (403): the log is about all of them. names: true leaves the playlists' names in; log: false leaves the log out.", body = "{\"names\"?, \"log\"?, \"sync\"?: \"<sync id>\", \"about\"?: \"<code>\"}"),
+    ApiDocs.Call("POST", "/community/draft", "Settings", "The exact text of a problem report, for you to read: text, its sha256, lookAt (what may be a name or a number) and a token valid 15 minutes. Sends nothing. Refused on a server several people use (403): the log is about all of them; and once 5 reports left from here in a day (429). names: true leaves the playlists' names in; log: false leaves the log out.", body = "{\"names\"?, \"log\"?, \"sync\"?: \"<sync id>\", \"about\"?: \"<code>\"}"),
     ApiDocs.Call("POST", "/community/send", "Settings", "Send the text of token to Trackhop's developer, once. sha256 is that of the text you read. note goes as \"Note: \" and what you wrote. Answers with the report's code and the day it deletes itself; 502 when no answer came: the message then has the name (U…) to look for it or withdraw it with.", body = "{\"token\", \"sha256\", \"note\"?}"),
     ApiDocs.Call("GET", "/community/{code}", "Settings", "One report sent from here: its text, and the developer's answer, asked of the database at most once every 6 hours (fresh: false when it could not be). One with pending: true is looked for at every call; once found it comes back with its real code. It needs full access, though it is a GET."),
     ApiDocs.Call("DELETE", "/community/{code}", "Settings", "Delete a report from the database, at once. 409: one with pending: true is not there now, but may still arrive in the next minutes."),

@@ -284,7 +284,7 @@ fun AccountsScreen(snackbar: SnackbarHostState, showAdd: Boolean, onShowAdd: (Bo
             val connected = p.requiresAuth && runCatching { p.isConnected(ctx) }.getOrDefault(false)
             AccountEntry(
                 p.id, p.displayName, com.xlollx.songport.providers.Providers.customName(p.id),
-                if (connected) runCatching { p.accountName(ctx) }.getOrNull() else null, p.pluginBased, connected,
+                if (connected) runCatching { p.accountName(ctx) }.getOrNull() else null, p.pluginBased || p.unofficial, connected,
             )
         }
     }
@@ -704,7 +704,7 @@ private fun ProviderCard(
             // Detto una volta, dove si sceglie di usarlo: meglio qui che come sorpresa a sync finita.
             if (p.experimental || p.alpha || p.beta) {
                 Spacer(Modifier.height(8.dp))
-                PageNote(stringResource(if (p.experimental) R.string.experimental_note else if (p.alpha) R.string.alpha_note else R.string.beta_note))
+                PageNote(stringResource(if (p.experimental) p.experimentalNoteRes else if (p.alpha) R.string.alpha_note else R.string.beta_note))
             }
             if (p is com.xlollx.songport.providers.CloneHeroProvider) CloneHeroFolderSection()
             else if (p.category == com.xlollx.songport.providers.ServiceCatalog.Category.GAMES) GamesFolderSection()

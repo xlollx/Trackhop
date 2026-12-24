@@ -329,6 +329,13 @@ data class StoreData(
      */
     val toFixLater: Map<String, Set<String>> = emptyMap(),
     /**
+     * Syncs a restore brought here without the plugin they need: their scheduled runs wait until it is
+     * here ([com.xlollx.songport.plugins.PluginNeeds.waits]). Stays on the device; not written while there is none.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val pluginWaits: Set<String> = emptySet(),
+    /**
      * When the saved matches to each account of a server whose ids can change were last found good
      * (see sync/LostMatches), by connector id: checked again a day later, not on every run.
      */
@@ -545,6 +552,19 @@ open class FileStore(val dir: File) {
         }
     }
 
+    /** The time as [update] notes it; a test sets its own. */
+    var clock: () -> Long = System::currentTimeMillis
+
+    /**
+     * The syncs at a time of day that never ran and do not say since when that time counts (saved by a
+     * version that did not note it, or noted by a clock since set back) count from now. Asked by whoever starts
+     * the scheduled runs, before it looks for the ones due; nothing is written when there is none.
+     */
+    fun armTimed() {
+        val jobs = data.jobs
+        if (com.xlollx.songport.sync.Timing.armed(jobs, jobs, clock()) !== jobs) update { it.copy(jobs = it.jobs.toList()) }
+    }
+
     fun update(fn: (StoreData) -> StoreData) {
         val next: StoreData
         synchronized(lock) {
@@ -558,8 +578,10 @@ open class FileStore(val dir: File) {
             // And a radio or Shazam sync is on its connector, however it was written (a configuration
             // file, a backup, an older form of the API): sync/RadioConnectors.
             val radio = if (scheduled.jobs !== before.jobs || scheduled.settings.radioStations !== before.settings.radioStations) com.xlollx.songport.sync.RadioConnectors.normalized(scheduled) else scheduled
+            // And a sync at a time of day that never ran says since when its time counts (sync/Timing).
+            val armed = if (radio.jobs !== before.jobs) com.xlollx.songport.sync.Timing.armed(before.jobs, radio.jobs, clock()).let { if (it === radio.jobs) radio else radio.copy(jobs = it) } else radio
             // And the style keys are this version's, whatever wrote them (a backup from before Vinyl was the default): Looks.
-            next = if (radio.settings !== before.settings) Looks.normalized(radio) else radio
+            next = if (armed.settings !== before.settings) Looks.normalized(armed) else armed
             _state.value = next
             // Nothing changed (given an equal state, the flow keeps the one it had): nothing to write, as
             // when a run puts again the matches it used the same day. A write that failed is tried again.

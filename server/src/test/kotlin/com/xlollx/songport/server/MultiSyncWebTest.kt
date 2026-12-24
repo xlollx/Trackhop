@@ -77,8 +77,10 @@ class MultiSyncWebTest {
         override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(playlistId, playlistId)
         /** A playlist listed only once its latch is open: a slow service. */
         val gate = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
+        /** The playlists somebody is reading, held by their latch. */
+        val held: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
-            gate[playlistId]?.await(20, java.util.concurrent.TimeUnit.SECONDS)
+            gate[playlistId]?.let { held += playlistId; it.await(20, java.util.concurrent.TimeUnit.SECONDS) }
             return synchronized(lists) { lists[playlistId]?.toList() } ?: throw IllegalStateException("no playlist $playlistId")
         }
         override suspend fun search(ctx: Env, track: Track): List<Track> = catalogue.filter { Matcher.normalizeTitle(it.title) == Matcher.normalizeTitle(track.title) }
@@ -114,6 +116,8 @@ class MultiSyncWebTest {
     @After fun stop() {
         server.stop(0)
         runner.stop()
+        // What it runs is in SyncState, which the next test reads too.
+        kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(10_000) { runner.ended() } }
         Providers.testDoubles = emptyList()
         Features.v2 = Features.START
     }
@@ -362,7 +366,7 @@ class MultiSyncWebTest {
             // The first thing the run does is to read the two-way target's changes: the others wait for it.
             fc.gate["cmix"] = gate
             assertEquals(303, post("/multi/${g.id}/run", "").statusCode())
-            waitUntil("the first at work") { SyncState.running.value.isNotEmpty() }
+            waitUntil("the first at work, held by its service") { "cmix" in fc.held }
             assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
             assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
             // Its schedule fires while the stop is under way.
@@ -378,7 +382,8 @@ class MultiSyncWebTest {
         assertTrue(never.single().stopped && never.single().ok)
         val run = api("GET", "syncs/${down["fb"]}/runs").obj()["runs"]!!.jsonArray.first().jsonObject
         assertEquals("true true", run["stopped"]!!.jsonPrimitive.content + " " + run["ok"]!!.jsonPrimitive.content)
-        assertTrue("its page says the run was stopped", get("/multi/${g.id}").body().substringAfter("Last runs").contains("sync_stopped"))
+        // By the first at work, or by its own words when the stop came between that one's end and the next one's start.
+        assertTrue("its page says the run was stopped", get("/multi/${g.id}").body().substringAfter("Last runs").contains(Regex("sync_stopped|Stopped by you")))
         assertTrue(env.store.data.jobs.all { it.enabled })
         fc.gate.clear()
         // Later, by its schedule: as usual.
@@ -400,7 +405,8 @@ class MultiSyncWebTest {
         try {
             fb.gate["Mix"] = gate; fd.gate["dmix"] = gate
             assertEquals(202, api("POST", "multi/${g.id}/run").statusCode())
-            waitUntil("two at work") { SyncState.running.value.keys.containsAll(listOf(down["fb"]!!, down["fd"]!!)) }
+            // Held by their services, not only started: one stopped before that ends at once, and is no longer "stopping".
+            waitUntil("two at work") { "Mix" in fb.held && "dmix" in fd.held }
             assertEquals(200, api("POST", "syncs/${down["fb"]}/stop").statusCode())
             assertEquals("that one only", setOf(down["fb"]), SyncState.stopping.value)
             assertFalse(runner.groupBatch(g.id)!!.stopped)

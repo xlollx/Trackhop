@@ -34,16 +34,17 @@ object Timing {
 
     /**
      * The next run after the last one ([SyncJob.lastRunEpoch]), or null for a manual sync. A sync that
-     * never ran is due now when it has an interval, and at its first time of day when it is timed.
+     * never ran is due now when it has an interval, and when it is timed at its first time of day
+     * since [SyncJob.timedFrom] (since [now] when that is not noted yet, or ahead of a clock set back).
      */
     fun nextRun(job: SyncJob, now: Long, zone: ZoneId = ZoneId.systemDefault()): Long? {
         if (!scheduled(job)) return null
         val last = job.lastRunEpoch
         if (!timed(job)) return if (last <= 0) now else last + interval(job) * 60_000L
         val time = parseAt(job.at) ?: LocalTime.of(9, 0)
-        // From when the next one may come: right away for a sync that never ran; otherwise the interval
-        // after the last run, less half a day, so a run that came late does not push the next one a day on.
-        val from = if (last <= 0) now else if (job.days.isNotEmpty()) last + 60_000L
+        // From when the next one may come: since its time counts for a sync that never ran; otherwise the
+        // interval after the last run, less half a day, so a run that came late does not push the next one a day on.
+        val from = if (last <= 0) job.timedFrom.takeIf { it in 1..now } ?: now else if (job.days.isNotEmpty()) last + 60_000L
             else last + interval(job) * 60_000L - 12 * 3_600_000L
         var day: LocalDate = Instant.ofEpochMilli(from).atZone(zone).toLocalDate()
         repeat(15) {
@@ -57,6 +58,28 @@ object Timing {
 
     fun isDue(job: SyncJob, now: Long, zone: ZoneId = ZoneId.systemDefault()): Boolean =
         nextRun(job, now, zone)?.let { now >= it } ?: false
+
+    /** Waits for its first time of day: timed, turned on, never run. */
+    private fun waitsForFirst(job: SyncJob): Boolean = job.lastRunEpoch <= 0 && scheduled(job) && timed(job)
+
+    /**
+     * [made] with the moment their time counts from ([SyncJob.timedFrom]) on the syncs that wait for
+     * their first run, and on no other; run by FileStore on every change of the syncs ([before]: as they
+     * were). One that waited already with the same timing keeps its moment. The others count from [now],
+     * whatever they bring: a new sync, one turned on or given another time, one of a file or of a version
+     * that did not note it. So none starts at once for a time that passed before.
+     */
+    fun armed(before: List<SyncJob>, made: List<SyncJob>, now: Long): List<SyncJob> {
+        if (made.none { it.timedFrom != 0L || waitsForFirst(it) }) return made
+        val were = before.associateBy { it.id }
+        var changed = false
+        val out = made.map { j ->
+            val from = if (!waitsForFirst(j)) 0L
+                else were[j.id]?.takeIf { waitsForFirst(it) && it.timedFrom in 1..now && Schedules.specOf(it) == Schedules.specOf(j) }?.timedFrom ?: now
+            if (from == j.timedFrom) j else j.copy(timedFrom = from).also { changed = true }
+        }
+        return if (changed) out else made
+    }
 
     /** The closest of the old choices, for what still reads [SyncJob.schedule] (the app's old widget, exports). */
     fun legacy(minutes: Int): Schedule = when {

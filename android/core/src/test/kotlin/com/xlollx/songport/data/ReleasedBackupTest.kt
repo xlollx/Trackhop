@@ -77,6 +77,8 @@ class ReleasedBackupTest {
         "data.StoreData.dailyResume", "model.SyncReport.dailyStop",
         // A turn the person stopped before it started (2.5.0): 2.4.6 shows a run with nothing to do.
         "model.SyncReport.stopped", "model.SyncReport.roundEnds",
+        // Since when a new sync's time of day counts (2.5.0): 2.4.6 leaves it out, and there that sync waits for a first run by hand, as it always did.
+        "model.SyncJob.timedFrom",
         // Web plugins (off): written only where some are installed.
         "data.ConfigBackup.Snapshot.plugins", "data.EncryptedBackup.Secrets.pluginKeys",
         // The plugins a set-up was using, and the restored syncs that wait for theirs (win/community): left out when there are none.

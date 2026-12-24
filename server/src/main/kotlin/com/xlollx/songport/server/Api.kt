@@ -193,6 +193,8 @@ object Api {
         put("enabled", j.enabled)
         // Came turned off with a configuration from another device: where its schedule runs (null once turned on here).
         put("scheduledOn", j.scheduledOn?.takeIf { !j.enabled }?.let { JsonPrimitive(it) } ?: JsonNull)
+        // Brought by a restore without the plugin it needs: its schedule waits until that is here.
+        if (com.xlollx.songport.plugins.PluginNeeds.held(env, j)) put("waitsForPlugin", true)
         // Its source is the playlist the Shazam app fills on Spotify or Apple Music.
         put("shazam", j.shazam)
         // The connector its source comes through: a radio station's ("radio@2") or Shazam's; null for any other sync.

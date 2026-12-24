@@ -5103,6 +5103,16 @@
     <string name="community_never_arrived">Ulaşmadı: veritabanımızda ondan hiçbir şey yok. Yeniden gönderebilirsin.</string>
     <string name="community_not_looked">Şu anda aranamadı. Daha sonra yeniden dene.</string>
     <string name="community_not_kept">Hiçbir şey gönderilmedi: bildirimi silmeni sağlayan anahtar bu cihaza kaydedilemedi. Depolama alanı dolu mu?</string>
+    <string name="community_day_full">Bugün buradan 5 bildirim gönderildi, bir gün için en fazlası bu. Yeni gün UTC saatiyle gece yarısı başlar. Her zamanki gibi bildirebilirsin:</string>
+    <string name="restore_missing_title">Burada eksik olanlar</string>
+    <string name="restore_missing_app">%1$s için bağlayıcı eklentisi bu telefonda yüklü değil. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve zamanlamaları onu bekler. Eklenti geldiğinde ve bu hizmetlerde oturum açtığınızda eskisi gibi devam ederler.</string>
+    <string name="restore_missing_sign_ins">Dosyadaki web oturumları da bu eklentiye ihtiyaç duyar: eklenti geldiğinde aynı dosyayı yeniden geri yükleyin.</string>
+    <string name="restore_missing_web">%1$s web eklentisi bu telefonda yok. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve siz onu Ayarlar › Web eklentileri bölümünden ekleyene kadar zamanlamaları bekler.</string>
+    <string name="restore_missing_off">%1$s web eklentisi kapalı. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve siz onu Ayarlar › Web eklentileri bölümünden açana kadar zamanlamaları bekler.</string>
+    <string name="restore_missing_key">%1$s web eklentisi için anahtar yeniden gerekiyor. Ona ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ve siz anahtarı Ayarlar › Web eklentileri bölümünde yazana kadar zamanlamaları bekler.</string>
+    <string name="restore_missing_service">Bu sürümde yok: %1$s. Buna ihtiyaç duyan eşitlemeler: %2$d. Yerlerinde kalırlar ama burada çalışamazlar.</string>
+    <string name="restore_missing_community">%1$s, dosyanın kaydedildiği yerde kullanılıyordu. Yedek onu hiçbir zaman eklemez: burada da istiyorsanız Ayarlar › Web eklentileri bölümünden ekleyin.</string>
+    <string name="job_waits_plugin">Bir eklenti bekliyor</string>
     <string name="unplayable_at_end">Yeni sürümler çalma listesinin sonunda.</string>
     <string name="unplayable_at_end_quota">Yeni sürümler çalma listesinin sonunda: %1$s üzerinde her taşıma günlük kotanın bir kısmını kullanır.</string>
     <string name="unplayable_undone_at_end">Çalma listesinin sonundalar.</string>
