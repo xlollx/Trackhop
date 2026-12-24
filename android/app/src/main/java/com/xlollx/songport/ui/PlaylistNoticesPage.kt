@@ -41,7 +41,8 @@ internal fun PlaylistNoticesPage(snackbar: SnackbarHostState) {
     LaunchedEffect(all) { withContext(Dispatchers.IO) { PlaylistNotices.markSeen(ctx.env, all.filter { !it.seen || !it.told }.map { it.id }) } }
     if (all.isEmpty()) return ToolEmpty(stringResource(R.string.notices_title), body = stringResource(R.string.notices_none), icon = Icons.Filled.NotificationsNone)
     for (kind in PlaylistNotices.Kind.entries) {
-        val of = all.filter { it.kind == kind }.ifEmpty { continue }
+        val of = all.filter { it.kind == kind }
+        if (of.isEmpty()) continue
         PrefSection(stringResource(kindTitle(kind)), Modifier.testTag("notices_${kind.key}"), accent = kindColor(kind)) {
             of.forEach { NoticeCard(it, snackbar) }
         }
