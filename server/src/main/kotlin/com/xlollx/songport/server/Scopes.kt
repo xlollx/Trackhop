@@ -135,7 +135,7 @@ internal object Scopes {
         "PATCH /tools/unplayable/weekly" to SETTINGS, "POST /records/mine" to SETTINGS, "POST /records/mine/bought" to SETTINGS, "POST /records/mine/remove" to SETTINGS,
         "POST /device-logs" to SETTINGS, "DELETE /device-logs/{}" to SETTINGS,
         // Only with every scope: sign-ins and services, configuration, reset, updates, shared playlists' mailboxes, locks, the assistants' own access.
-        "DELETE /services/{}" to FULL, "POST /services/{}/reconnect" to FULL, "POST /services/{}/channels" to FULL, "PUT /services/{}/address" to FULL,
+        "DELETE /services/{}" to FULL, "POST /services/{}/reconnect" to FULL, "POST /services/{}/signin" to FULL, "POST /services/{}/channels" to FULL, "PUT /services/{}/address" to FULL,
         "PUT /services/{}/headers" to FULL, "PUT /services/{}/profile" to FULL, "DELETE /matches" to FULL,
         "POST /config" to FULL, "POST /config/encrypted" to FULL, "POST /reset" to FULL,
         "POST /updates/check" to FULL, "POST /updates/now" to FULL, "PUT /updates/updater" to FULL, "DELETE /updates/updater" to FULL,

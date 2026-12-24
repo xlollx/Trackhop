@@ -577,6 +577,7 @@ class AccountsTest {
         // The pasted-cookie connectors too: each account has its own cookies, kv file and caches.
         val cookies = Providers.services().filter { it is CookieConnector }
         assertTrue(cookies.size >= 6)
-        cookies.forEach { assertTrue(it.id, Accounts.allowsAnother(it)) }
+        // Amazon Music and SoundCloud's account are one, as in the app.
+        cookies.forEach { assertEquals(it.id, it.serviceId !in setOf("amazon", "soundcloud"), Accounts.allowsAnother(it)) }
     }
 }

@@ -1681,7 +1681,7 @@ if (location.hash.length > 1) {
         val srcPlaylist = r.query["srcPlaylist"].orEmpty()
         val body = StringBuilder(notice(r))
         // A file sent to a service goes to a service, not back into File (nor to Last.fm's loved tracks).
-        val targets = list.filter { it.canWrite && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists) }
+        val targets = list.filter { it.canWrite && usable(it) && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists) }
         // Playlists that came from a file are a source of their own, with nothing connected too.
         val files = csvFiles().isNotEmpty()
         if (connected.isEmpty() && (!files || dst == null && targets.isEmpty())) {
