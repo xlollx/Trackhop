@@ -5307,7 +5307,7 @@
     <string name="merge_keep_all">Tüm şarkıları tut</string>
     <string name="merge_keep_all_desc">Yeni şarkılar sona eklenir ve hiçbir şey çıkarılmaz; liste büyümeye devam eder.</string>
     <string name="merge_keep_often">Ne sıklıkta</string>
-    <string name="merge_keep_done">Trackhop, %2$d listeden “%1$s” listesini oluşturuyor ve güncel tutacak (%3$s): sıklığını eşitlemesinden, listeleri Araçlar › %4$s bölümünden değiştirebilirsin.</string>
+    <string name="merge_keep_done">Trackhop, %2$d listeden “%1$s” listesini oluşturuyor ve güncel tutacak (%3$s): sıklığını senkronizasyonundan, listeleri Araçlar › %4$s bölümünden değiştirebilirsin.</string>
     <string name="merge_keep_no_removals">%1$s, uygulamaların listeden şarkı çıkarmasına izin vermiyor; yeni liste orada yalnızca tüm şarkıları tutabilir.</string>
     <string name="merge_keep_two">Birleştirmek için en az iki liste seç.</string>
 </resources>
