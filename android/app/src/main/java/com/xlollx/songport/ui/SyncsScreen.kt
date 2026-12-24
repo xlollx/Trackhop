@@ -3537,7 +3537,7 @@ private fun ChangesChoice(replace: Boolean, archive: Boolean, onReplace: () -> U
  * Spotify by the quick route, the way there.
  */
 @Composable
-private fun SpotifyOwnPlaylistNote(quickRoute: Boolean, onConnect: () -> Unit) {
+internal fun SpotifyOwnPlaylistNote(quickRoute: Boolean, onConnect: () -> Unit) {
     Card(Modifier.fillMaxWidth().testTag("spotify_own_note"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.spotify_own_playlists_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)

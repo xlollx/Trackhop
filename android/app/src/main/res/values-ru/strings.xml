@@ -5630,4 +5630,14 @@
     <string name="whats_new_25_server_body">Если поиск вашего сервера пропустил трек, который на нём есть, Trackhop просматривает треки этого исполнителя. Поиск вручную показывает их первыми и даёт больше результатов. Для Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy и других. Адрес сервера можно вводить без http://, а если https не отвечает, Trackhop подскажет, что написать.</string>
     <string name="whats_new_25_backup_title">Восстановление копии сохраняет ваши списки</string>
     <string name="whats_new_25_backup_body">Если Trackhop уже используется, чёрный список, исполнители и площадки, за которыми вы следите, объединяются с теми, что в файле. Зашифрованная копия переносит и ключи каналов уведомлений, в Desktop и Docker и обратно. После восстановления Trackhop говорит, что не возвращается само, например автоматические копии и их папка, с кнопками для нового выбора.</string>
+    <string name="merge_keep">Обновлять автоматически</string>
+    <string name="merge_keep_desc">Для плейлистов, которые меняются сами, например Release Radar, Discover Weekly или Daily Mix: Trackhop снова заполняет новый плейлист из них так часто, как вы выберете.</string>
+    <string name="merge_keep_now">Только песни, которые в них сейчас</string>
+    <string name="merge_keep_now_desc">Песни, которые уходят из этих плейлистов, уходят и из нового. Добавленные вручную тоже.</string>
+    <string name="merge_keep_all">Оставлять все песни</string>
+    <string name="merge_keep_all_desc">Новые песни добавляются в конец, и ничего не удаляется: плейлист всё время растёт.</string>
+    <string name="merge_keep_often">Как часто</string>
+    <string name="merge_keep_done">Trackhop создаёт «%1$s» из %2$d плейлистов и будет его обновлять (%3$s): частоту можно изменить в его синхронизации, а плейлисты — в разделе Инструменты › %4$s.</string>
+    <string name="merge_keep_no_removals">%1$s не позволяет приложениям удалять песни из плейлиста, поэтому новый может только сохранять все песни.</string>
+    <string name="merge_keep_two">Выберите хотя бы два плейлиста для объединения.</string>
 </resources>

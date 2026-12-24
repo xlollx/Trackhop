@@ -5311,4 +5311,14 @@
     <string name="whats_new_25_server_body">Quand la recherche de ton serveur rate un titre qu\'il a, Trackhop regarde parmi les titres de cet artiste. Une recherche à la main les met en premier et montre plus de résultats. Sur Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy et d\'autres. Tu peux écrire l\'adresse du serveur sans http://, et si le https ne répond pas, Trackhop dit quoi écrire.</string>
     <string name="whats_new_25_backup_title">Une restauration garde tes listes</string>
     <string name="whats_new_25_backup_body">Sur un Trackhop déjà utilisé, la liste de blocage, les artistes et les salles suivis s\'ajoutent à ceux du fichier. La sauvegarde chiffrée emporte aussi les clés des canaux de notification, depuis et vers Desktop et Docker. Ensuite, Trackhop dit ce qui ne revient pas tout seul, comme les sauvegardes automatiques et leur dossier, avec des boutons pour les choisir.</string>
+    <string name="merge_keep">La garder à jour</string>
+    <string name="merge_keep_desc">Pour les playlists qui changent toutes seules, comme Release Radar, Discover Weekly ou un Daily Mix : Trackhop remplit de nouveau la nouvelle playlist à partir de celles-ci, aussi souvent que tu le choisis.</string>
+    <string name="merge_keep_now">Seulement les titres qu’elles ont maintenant</string>
+    <string name="merge_keep_now_desc">Les titres qui quittent ces playlists quittent aussi la nouvelle. Ceux que tu y ajoutes à la main aussi.</string>
+    <string name="merge_keep_all">Garder tous les titres</string>
+    <string name="merge_keep_all_desc">Les nouveaux titres vont à la fin et rien n’est jamais retiré : la playlist grandit sans cesse.</string>
+    <string name="merge_keep_often">À quelle fréquence</string>
+    <string name="merge_keep_done">Trackhop crée « %1$s » à partir de %2$d playlists et la gardera à jour (%3$s) : change la fréquence dans sa synchro, et les playlists dans Outils › %4$s.</string>
+    <string name="merge_keep_no_removals">%1$s ne laisse pas les applis retirer des titres d’une playlist : la nouvelle ne peut donc que tous les garder.</string>
+    <string name="merge_keep_two">Choisis au moins deux playlists à fusionner.</string>
 </resources>

@@ -5305,4 +5305,14 @@
     <string name="whats_new_25_server_body">Quando la ricerca del tuo server salta un brano che c\'è, Trackhop guarda tra i brani di quell\'artista. Una ricerca a mano li mette per primi e mostra più risultati. Su Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy e altri. Puoi scrivere l\'indirizzo del server senza http://, e se l\'https non risponde Trackhop dice che cosa scrivere.</string>
     <string name="whats_new_25_backup_title">Un backup ripristinato tiene le tue liste</string>
     <string name="whats_new_25_backup_body">Su un Trackhop già in uso, la blacklist e gli artisti e i locali che segui si uniscono a quelli del file, non si sostituiscono. Il backup cifrato porta anche le chiavi dei canali di notifica, da e verso Desktop e Docker. Dopo il ripristino, Trackhop dice che cosa non torna da solo, come i backup automatici e la loro cartella, con pulsanti per risceglierli.</string>
+    <string name="merge_keep">Tienila aggiornata</string>
+    <string name="merge_keep_desc">Per le playlist che cambiano da sole, come Release Radar, Discover Weekly o un daily mix: Trackhop riempie di nuovo la playlist nuova con queste, ogni quanto scegli tu.</string>
+    <string name="merge_keep_now">Solo i brani che hanno in quel momento</string>
+    <string name="merge_keep_now_desc">I brani che escono da queste playlist escono anche dalla nuova. Se ne vanno anche quelli che aggiungi a mano.</string>
+    <string name="merge_keep_all">Tieni tutti i brani</string>
+    <string name="merge_keep_all_desc">I brani nuovi vanno in fondo e non si toglie mai nulla: la playlist continua a crescere.</string>
+    <string name="merge_keep_often">Ogni quanto</string>
+    <string name="merge_keep_done">Trackhop sta creando “%1$s” da %2$d playlist e la terrà aggiornata (%3$s): ogni quanto lo cambi nella sua sync, quali playlist in Strumenti › %4$s.</string>
+    <string name="merge_keep_no_removals">%1$s non permette alle app di togliere brani da una playlist, quindi lì la nuova può solo tenerli tutti.</string>
+    <string name="merge_keep_two">Scegli almeno due playlist da unire.</string>
 </resources>

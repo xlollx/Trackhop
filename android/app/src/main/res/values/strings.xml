@@ -5314,4 +5314,14 @@
     <string name="whats_new_25_server_body">When your server\'s search misses a song it has, Trackhop looks through that artist\'s songs. A search by hand lists them first, and shows more results. On Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy and others. You can type the server\'s address without http://, and if https does not answer, Trackhop says what to write.</string>
     <string name="whats_new_25_backup_title">A restored backup keeps your lists</string>
     <string name="whats_new_25_backup_body">On a Trackhop already in use, the blocklist and the artists and venues you follow are joined with the file\'s, not replaced. The encrypted backup carries the notification channels\' keys too, to and from Desktop and Docker. After a restore, Trackhop says what does not come back by itself, like automatic backups and their folder, with buttons to choose them again.</string>
+    <string name="merge_keep">Keep it up to date</string>
+    <string name="merge_keep_desc">For playlists that change by themselves, such as Release Radar, Discover Weekly or a daily mix: Trackhop fills the new playlist again from these, as often as you choose.</string>
+    <string name="merge_keep_now">Only the songs they have now</string>
+    <string name="merge_keep_now_desc">Songs that leave these playlists leave the new one too. Songs you add to it by hand go as well.</string>
+    <string name="merge_keep_all">Keep every song</string>
+    <string name="merge_keep_all_desc">New songs go at the end and nothing is ever removed, so it keeps growing.</string>
+    <string name="merge_keep_often">How often</string>
+    <string name="merge_keep_done">Trackhop is making “%1$s” from %2$d playlists and will keep it up to date (%3$s): change how often in its sync, and which playlists in Tools › %4$s.</string>
+    <string name="merge_keep_no_removals">%1$s does not let apps remove songs from a playlist, so there the new playlist can only keep every song.</string>
+    <string name="merge_keep_two">Pick at least two playlists to merge.</string>
 </resources>

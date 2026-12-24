@@ -5302,4 +5302,14 @@
     <string name="whats_new_25_server_body">Übersieht die Suche deines Servers einen vorhandenen Titel, sieht Trackhop die Titel dieses Künstlers durch. Die Suche von Hand zeigt sie zuerst und bringt mehr Ergebnisse. Für Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy und andere. Die Adresse des Servers geht auch ohne http://, und wenn https nicht antwortet, sagt Trackhop, was zu schreiben ist.</string>
     <string name="whats_new_25_backup_title">Eine Wiederherstellung behält deine Listen</string>
     <string name="whats_new_25_backup_body">Nutzt du Trackhop schon, werden Sperrliste, gefolgte Künstler und Veranstaltungsorte mit denen der Datei vereint. Die verschlüsselte Sicherung bringt auch die Schlüssel der Benachrichtigungskanäle mit, von und zu Desktop und Docker. Danach sagt Trackhop, was nicht von selbst zurückkommt, etwa automatische Backups und ihr Ordner, mit Tasten zum Neuwählen.</string>
+    <string name="merge_keep">Aktuell halten</string>
+    <string name="merge_keep_desc">Für Playlists, die sich von selbst ändern, wie Release Radar, Discover Weekly oder ein Daily Mix: Trackhop füllt die neue Playlist immer wieder aus diesen, so oft du willst.</string>
+    <string name="merge_keep_now">Nur die Songs, die sie gerade haben</string>
+    <string name="merge_keep_now_desc">Songs, die aus diesen Playlists verschwinden, verschwinden auch aus der neuen. Von Hand hinzugefügte Songs ebenso.</string>
+    <string name="merge_keep_all">Alle Songs behalten</string>
+    <string name="merge_keep_all_desc">Neue Songs kommen ans Ende, nichts wird entfernt: Die Playlist wächst immer weiter.</string>
+    <string name="merge_keep_often">Wie oft</string>
+    <string name="merge_keep_done">Trackhop erstellt „%1$s“ aus %2$d Playlists und hält sie aktuell (%3$s): Wie oft, änderst du in ihrem Sync, und welche Playlists unter Werkzeuge › %4$s.</string>
+    <string name="merge_keep_no_removals">Bei %1$s können Apps keine Songs aus einer Playlist entfernen, dort kann die neue Playlist nur alle Songs behalten.</string>
+    <string name="merge_keep_two">Wähle mindestens zwei Playlists zum Zusammenführen.</string>
 </resources>

@@ -77,6 +77,21 @@ internal object McpParity {
                 values = listOf("in" to "in", "year" to "year", "added_days" to "added-days", "explicit" to "explicit", "unjudged" to "unjudged", "order" to "order", "limit" to "limit").mapNotNull { (k, v) -> a.opt(k)?.let { v to it } }.toMap(),
                 multi = mapOf("from" to all("from"), "minus" to all("minus"), "artist" to all("artists"), "not-artist" to all("not_artists"), "genre" to all("genres")).filterValues { it.isNotEmpty() })
         },
+        Mcp.Tool("merge_playlists", "Merge playlists and keep the result up to date", "Merges two or more playlists of one service into a new one there, and makes it again by itself, every day unless told otherwise: for lists that change by themselves (Release Radar, Discover Weekly, daily mixes). The playlists merged are not touched. Makes a playlist by rules and a sync, changed later with save_playlist_rules and edit_sync.",
+            listOf(
+                SERVICE, Mcp.Param("playlists", "array", "The playlists to merge, as list_playlists shows them: two or more, in the order their songs go."),
+                Mcp.Param("name", "string", "The new playlist's name.", required = false),
+                Mcp.Param("songs", "string", "now (default): only the songs the playlists have at each run; all: every song stays and the new ones go at the end.", required = false),
+                Mcp.Param("schedule", "string", "hourly, every_6h, daily (default) or weekly.", required = false),
+                Mcp.Param("at", "string", "For daily and weekly: the time, HH:MM.", required = false),
+                Mcp.Param("days", "string", "Days of the week, e.g. \"mon,fri\".", required = false),
+            ), readOnly = false) { a ->
+            val lists = (a["playlists"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+            if (lists.size < 2) throw Cli.Failure(2, "\"playlists\" needs two or more")
+            Mcp.Call("newfrom", listOf(a.need("service"), lists.first(), "merge"),
+                values = mapOf("keep" to (a.opt("songs") ?: "now")) + listOf("name", "schedule", "at", "days").mapNotNull { k -> a.opt(k)?.let { k to it } },
+                multi = mapOf("with" to lists.drop(1)))
+        },
         Mcp.Tool("playlist_link", "A playlist as a universal link", "The playlist as links (trackhop.org/open) that open it on any service; the songs travel in the link itself.",
             listOf(SERVICE, PLAYLIST), readOnly = true) { a -> Mcp.Call("link", listOf(a.need("service"), a.need("playlist"))) },
         Mcp.Tool("add_song_from_link", "Add a song from a link", "A song's link from any music app, found on one of the user's services and added to one of their playlists there (without playlist: only what was found).",
