@@ -65,6 +65,17 @@ jobs:
           set -o pipefail
           # A test that never ends must not take the log with it (run 51575412621): its last "STARTED" line names it.
           timeout 45m ./gradlew $TASKS --continue --console=plain -Dorg.gradle.jvmargs="-Xmx9g -XX:MaxMetaspaceSize=1g" 2>&1 | tee "$RUNNER_TEMP/gradle.log" | grep -vE '^(e|w): ' | tail -100
+      # Asked for with the task "linkDebugTestLinuxX64": the tests one class at a time, so one that never ends has a name.
+      - name: The engine's tests, one class at a time
+        if: ${{ !cancelled() && contains(inputs.linux_tasks, 'linkDebugTestLinuxX64') }}
+        working-directory: ios
+        run: python3 prove/motore.py build/bin/linuxX64/debugTest/test.kexe "$RUNNER_TEMP/motore"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: engine-tests-on-linux
+          path: ${{ runner.temp }}/motore
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
