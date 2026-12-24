@@ -19,7 +19,7 @@ limits of its free plan. What Trackhop does is put the right songs there and kee
   Google route with your own key ([how to make it](youtube-google-key)).
 - **Spotify Free**: playlists and liked songs, with ads. Writing to Spotify through its official
   route needs a developer key, which Spotify gives to Premium accounts only; the quick sign-in of the
-  GitHub/F-Droid build, Desktop and Docker works with a free account.
+  GitHub/F-Droid build works with a free account; Desktop and Docker need a key of your own.
 - **Deezer Free** and **SoundCloud**: playlists and likes, through the quick sign-in.
 - **Your own server** (Navidrome, Jellyfin, Emby, Plex) with music you own: no ads, no account
   anywhere else.

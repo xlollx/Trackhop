@@ -27,8 +27,22 @@ object SwapBack {
         NOT_THERE,
     }
 
-    /** [song]: what went in. [atEnd]: at the end of the playlist, where this service cannot move songs. */
-    data class Result(val outcome: Outcome, val song: Track? = null, val fix: UnplayableFix? = null, val atEnd: Boolean = false)
+    /**
+     * [song]: what went in. [atEnd]: at the end of the playlist, where this service cannot move songs.
+     * [why]: mine is in, and the service failed to take the other one out, with this answer.
+     */
+    data class Result(val outcome: Outcome, val song: Track? = null, val fix: UnplayableFix? = null, val atEnd: Boolean = false, val why: Exception? = null) {
+        /** What came of it, in words; [said]: the app says an answer of the service in its own way. */
+        fun words(env: Env, pair: PlaylistNotices.Pair, service: String, said: (Exception) -> String = { it.message.orEmpty() }): String {
+            val name = (song ?: pair.was).title
+            return when (outcome) {
+                Outcome.DONE -> env.text(if (atEnd) "notices_back_end" else "notices_back_done", name) + why?.let { " " + env.text("unplayable_to_do", 1, said(it)).trim() }.orEmpty()
+                Outcome.ADDED -> env.text("notices_back_added", name)
+                Outcome.NOTHING -> env.text("notices_back_nothing")
+                Outcome.NOT_THERE -> env.text("notices_back_not_there", service)
+            }
+        }
+    }
 
     /**
      * The recording [pair] had, as the service has it now: the very song where it still offers it, else
@@ -70,7 +84,7 @@ object SwapBack {
     }
 
     private suspend fun go(env: Env, provider: MusicProvider, playlistId: String, name: String, pair: PlaylistNotices.Pair): Result {
-        val read = WholeListing.read(env, provider, playlistId)
+        val read = WholeListing.read(env, provider, playlistId, PlaylistHistory.head(env, provider.id, playlistId)?.newest?.count ?: 0, certain = true)
         if (read.gone || !provider.canWrite || (!MusicProvider.isLibrary(playlistId) && read.entry?.ownedByMe != true)) throw ProviderException(env.text("time_machine_cannot"))
         // The entry to take out: with the service's own swap, the person's song is what the playlist lists.
         val outId = if (pair.why == SongSwaps.SERVICE) pair.was.id else pair.now.id
@@ -86,6 +100,6 @@ object SwapBack {
         val playlist = read.entry ?: com.xlollx.songport.model.Playlist(playlistId, name)
         val r = LibraryTools.applyUnplayable(env, provider, playlist, listOf(UnplayableEntry(read.tracks[at], at) to provider.rehydrate(mine)), emptyList(), remove = single)
         TimeMachine.forgetRemovals(env, provider.id, playlistId, setOf(mine.id))
-        return done(Result(if (single) Outcome.DONE else Outcome.ADDED, mine, r.fix, r.atEnd))
+        return done(Result(if (single) Outcome.DONE else Outcome.ADDED, mine, r.fix, r.atEnd, r.why))
     }
 }

@@ -3,6 +3,7 @@ package com.xlollx.songport.sync
 import com.xlollx.songport.model.MatchPolicy
 import com.xlollx.songport.model.Track
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -478,5 +479,30 @@ class Part57BoundsTest {
         assertEquals(emptyList<String>(), Matcher.otherApostrophes("Losing My Religion"))
         // A title without apostrophes is asked as before.
         assertEquals(listOf("oxygene part 4", "Oxygene, Pt. 4", "oxygene", "Oxygene"), Matcher.titleTerms("Oxygene, Pt. 4"))
+    }
+
+    /** #220: what is asked of a server that takes names as written, and which of an artist's songs are looked at. */
+    @Test fun aPlainWordAndTheSongsATitleCouldMean() {
+        assertEquals("Backstreet", Matcher.plainWord("Everybody (Backstreet's Back)"))
+        assertEquals("Destiny", Matcher.plainWord("Destiny’s Child"))
+        assertEquals("Who", Matcher.plainWord("The Who"))
+        assertEquals("Beyonc", Matcher.plainWord("Beyoncé"))
+        assertEquals("周杰倫", Matcher.plainWord("周杰倫"))
+        assertNull(Matcher.plainWord("!!!"))
+        fun t(title: String) = Track(id = title, title = title)
+        val everybody = Matcher.wouldFind("Everybody (Backstreet's Back) - Extended Version")
+        assertTrue(everybody(t("Everybody (Backstreet’s Back) (extended version)")))
+        assertTrue(everybody(t("Everybody")))
+        assertFalse(everybody(t("Larger Than Life")))
+        val crazy = Matcher.wouldFind("Crazy in Love")
+        assertTrue(crazy(t("Crazy In Love (feat. JAY-Z)")))
+        for (other in listOf("Love", "Crazy", "Deeply in Love", "Dangerously in Love")) assertFalse(other, crazy(t(other)))
+        assertTrue(Matcher.wouldFind("The Sound of Silence")(t("Sound of Silence")))
+        assertEquals(emptyList<String>(), Matcher.artistNames("Various Artists"))
+        assertEquals(listOf("Calvin Harris", "Calvin Harris, Dua Lipa"), Matcher.artistNames("Calvin Harris, Dua Lipa"))
+        assertEquals(listOf("Simon & Garfunkel"), Matcher.artistNames("Simon & Garfunkel"))
+        val both = Track(id = "f", title = "One Kiss", artists = listOf("Calvin Harris & Dua Lipa"))
+        assertTrue(Matcher.isBy(listOf("Dua Lipa"), both))
+        assertFalse(Matcher.isBy(listOf("Calvin"), both))
     }
 }

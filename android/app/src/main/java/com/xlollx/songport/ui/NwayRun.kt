@@ -60,7 +60,7 @@ internal class GroupCard(val group: com.xlollx.songport.shared.SharedGroup, val 
 internal fun rememberGroupCard(group: com.xlollx.songport.shared.SharedGroup, d: com.xlollx.songport.data.StoreData, running: Map<String, Progress?>): GroupCard {
     val batches by SyncState.batches.collectAsState()
     val members = remember(d.jobs, group.id, group.jobId) { Nway.members(d.jobs, group.id).let { all -> NwayRun.sourceFirst(all, Nway.source(group, all)?.down?.id) } }
-    val status = remember(d.jobs, d.reports, members) { NwayStatus.group(d, members) }
+    val status = remember(d.jobs, d.reports, d.pairStates, members) { NwayStatus.group(d, members) }
     return GroupCard(group, members, status, NwayRun.of(members, running, SyncState.batchOf(group.id, batches)))
 }
 

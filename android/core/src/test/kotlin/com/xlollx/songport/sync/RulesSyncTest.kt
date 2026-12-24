@@ -2,6 +2,7 @@ package com.xlollx.songport.sync
 
 import com.xlollx.songport.contract.ContractEnv
 import com.xlollx.songport.data.FileStore
+import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.SyncJob
@@ -184,6 +185,37 @@ class RulesSyncTest {
         two.lists["q"] = (1..25).map { t(it, "w") }.toMutableList()
         assertTrue(engine.run(env.store.job("j")!!).error!!.startsWith("rules_error_short(Heard"))
         assertEquals(20, target().size)
+    }
+
+    /** A service that does not say how many songs a list has (Apple Music, Synology), or whose lists cannot be read now: the last size known tells. */
+    @Test fun aListWithNoCountIsNotBelievedShorterAtOnce() = runBlocking {
+        for (answers in listOf(true, false)) for (days in listOf(90, 0)) {
+            setUp()
+            val heard = ArrayDeque<Int>()
+            one = object : Counting("one") {
+                override suspend fun playlists(ctx: Env): List<Playlist> = if (answers) lists.map { (id, _) -> Playlist(id, id) } else throw ProviderException("busy")
+                override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = super.tracks(ctx, playlistId).let { l -> (if (playlistId == "heard") heard.removeFirstOrNull() else null)?.let { l.take(it) } ?: l }
+            }
+            Providers.testDoubles = listOf(one, two, dst)
+            PlaylistHistory.setDays(env, days)
+            one.lists["p"] = (1..40).map { t(it) }.toMutableList()
+            one.lists["heard"] = (1..30).map { t(it) }.toMutableList()
+            save { it.copy(minus = listOf(RuleInput("one", "heard", "Heard"))) }
+            assertNull(engine.run(job()).error)
+            assertEquals(10, target().size)
+            // More than half of it, twice not the same.
+            heard += listOf(16, 20, 18)
+            assertEquals("rules_error_short(Heard,18,30)", engine.run(env.store.job("j")!!).error)
+            assertEquals(10, target().size)
+            // Whole at the second asking.
+            heard += 16
+            assertNull(engine.run(env.store.job("j")!!).error)
+            assertEquals(10, target().size)
+            // Three songs the user took off it: the same twice.
+            one.lists["heard"] = (1..27).map { t(it) }.toMutableList()
+            assertNull(engine.run(env.store.job("j")!!).error)
+            assertEquals(13, target().size)
+        }
     }
 
     /** A list taken away that reads empty from one run to the next would let in all it kept out, whether the versions are kept or not. */

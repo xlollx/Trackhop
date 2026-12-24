@@ -38,8 +38,9 @@ object Matcher {
      * 4 with titles in spaced letters ("p a r a d 0 x 1 c" is "Parad0x1c", [spacedLetters]), searched
      *   and scored as one word: a song a server missed so is searched once more.
      * 5 with the title asked with its apostrophes written the other way ([otherApostrophes], #220).
+     * 6 with the artist's own songs looked through when the title brings nothing close ([wouldFind], #220).
      */
-    const val SERVER_REVISION = 5
+    const val SERVER_REVISION = 6
 
     /**
      * The same file found by its name alone ([byFileName]): sure, though a little under the very path
@@ -275,6 +276,58 @@ object Matcher {
     }
 
     private val ANY_APOSTROPHE = Regex("""[’'`´ʼ]""")
+
+    // ------------------------------------------------------------------ the artist's songs (#220)
+
+    private val LATIN_RUN = Regex("[A-Za-z0-9]+")
+    private val LETTER_RUN = Regex("""[\p{L}\p{N}]+""")
+    private val ARTICLE = Regex("^(the|an?) ")
+
+    /**
+     * The longest piece of [name] that every library writes alike: plain letters and digits, so no
+     * apostrophe, bracket, dash or accent ("Everybody (Backstreet's Back)" → "Backstreet", "Destiny’s
+     * Child" → "Destiny"). For a server that looks for a text inside its names. Null when there is none.
+     */
+    fun plainWord(name: String): String? {
+        val runs = LATIN_RUN.findAll(name).map { it.value }.toList().ifEmpty { LETTER_RUN.findAll(name).map { it.value }.toList() }
+        return (runs.filterNot { it.equals("the", ignoreCase = true) }.ifEmpty { runs }).maxByOrNull { it.length }
+    }
+
+    /**
+     * Whether a song is one that [title]'s own search ([titleTerms]) would bring, on a server that
+     * folds names as the matcher does: every word of one of the terms is in its title, or it is that
+     * title but for a letter or two. Of all an artist's songs only these are scored: with the artist
+     * the same, a title half alike ("Deeply in Love" for "Crazy in Love") or a piece of it ("Love")
+     * would be close enough to be taken, and no search by title ever offered them.
+     */
+    fun wouldFind(title: String): (Track) -> Boolean {
+        fun fold(t: String) = ARTICLE.replace(Hanzi.simplified(normalizeTitle(t)), "")
+        val terms = titleTerms(title).map(::fold).filter { it.isNotEmpty() }.distinct()
+        val words = terms.map { it.split(' ').toSet() }
+        return { song ->
+            val own = fold(song.title)
+            val have = own.split(' ').toSet()
+            words.any { have.containsAll(it) } || terms.any { spacedSame(it, own) || (own.isNotEmpty() && 1.0 - levenshtein(it, own).toDouble() / max(it.length, own.length) >= NEARLY) }
+        }
+    }
+
+    private const val NEARLY = 0.85
+
+    /** Whether [t] is by one of [names]: an artist of its own, or one its fields or title credit ("A feat. B"). */
+    fun isBy(names: List<String>, t: Track): Boolean {
+        val want = names.map { Hanzi.simplified(normalizeArtist(it)) }.filter { it.isNotEmpty() }
+        return norm(t).let { n -> (n.artists + n.people).any { a -> want.any { it == a || sameName(it, a) } } }
+    }
+
+    private val NO_ARTIST = setOf("various artists", "various", "va", "unknown artist", "unknown", "x")
+
+    /**
+     * The names [field] may have in a library, for reading that artist's songs: its first artist, then
+     * the field as it is ("Calvin Harris, Dua Lipa" → "Calvin Harris", and the whole). None for a
+     * collection's "Various Artists" or a field nobody filled in.
+     */
+    fun artistNames(field: String): List<String> =
+        listOfNotNull(primaryArtist(field), field.trim()).filter { it.isNotBlank() && normalizeArtist(it) !in NO_ARTIST }.distinct()
 
     /**
      * A title written in single letters and digits, one by one ("p a r a d 0 x 1 c", "P.A.R.A.D.0.X.1.C",

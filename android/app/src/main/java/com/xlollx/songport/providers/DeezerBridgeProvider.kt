@@ -43,6 +43,7 @@ class DeezerBridgeProvider(override val slot: String = "") : MusicProvider, WebA
     override val noteName = "provider_note_deezer_bridge"
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     /** Another account: where the WebView keeps profiles apart and the connectors take a slot (see [WebAccounts]). */
     override val supportsMultipleAccounts: Boolean get() = WebAccounts.allowed(STATUS)
     override val statusMethod: String get() = STATUS

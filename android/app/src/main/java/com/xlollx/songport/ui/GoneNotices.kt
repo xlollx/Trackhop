@@ -171,16 +171,7 @@ internal object PutBacks {
         scope.launch {
             val said = try {
                 val r = SwapBack.run(app.env, provider, e.playlistId, e.name, pair)
-                val name = (r.song ?: pair.was).title
-                Done(
-                    when (r.outcome) {
-                        SwapBack.Outcome.DONE -> app.getString(if (r.atEnd) R.string.notices_back_end else R.string.notices_back_done, name)
-                        SwapBack.Outcome.ADDED -> app.getString(R.string.notices_back_added, name)
-                        SwapBack.Outcome.NOTHING -> app.getString(R.string.notices_back_nothing)
-                        SwapBack.Outcome.NOT_THERE -> app.getString(R.string.notices_back_not_there, provider.label(app.env))
-                    },
-                    r.fix,
-                )
+                Done(r.words(app.env, pair, provider.label(app.env)) { it.userMessage(app) }, r.fix)
             } catch (x: kotlinx.coroutines.CancellationException) { throw x } catch (x: Exception) { Done(x.userMessage(app), null) } finally { running.update { it - key } }
             done.update { it + said }
         }

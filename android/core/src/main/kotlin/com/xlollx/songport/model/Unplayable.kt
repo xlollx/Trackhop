@@ -17,10 +17,12 @@ data class UnplayableEntry(val track: Track, val index: Int, val reason: String 
 
 /**
  * One replacement made by the tool: what was taken out and what went in (null: only removed), and the
- * place the entry had ([index], -1 in a fix kept by a version before 2.5).
+ * place the entry had ([index], -1 in a fix kept by a version before 2.5). [stays]: the entry is in the
+ * playlist all the same (the service took the new version and did not let this one go): an undo only takes
+ * the new version out.
  */
 @Serializable
-data class UnplayableSwap(val removed: Track, val added: Track? = null, val index: Int = -1)
+data class UnplayableSwap(val removed: Track, val added: Track? = null, val index: Int = -1, val stays: Boolean = false)
 
 /** What the tool changed in one playlist, kept so it can be undone. */
 @Serializable

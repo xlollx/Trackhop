@@ -1,6 +1,7 @@
 package com.xlollx.songport.sync
 
 import java.net.URLEncoder
+import java.util.Locale
 
 /**
  * "Search it on…": the public search page of the big services for a track, by artist and title.
@@ -10,7 +11,8 @@ import java.net.URLEncoder
 object ServiceSearch {
     /** [serviceId] as the logos name it ([com.xlollx.songport.ui.ServiceLogos]). */
     class Site(val serviceId: String, val name: String, private val pattern: String) {
-        fun url(query: String): String = pattern.replace("{q}", encode(query))
+        fun url(query: String): String =
+            pattern.replace("{store}", Locale.getDefault().let { WantedBuy.qobuzLocale(it.language, it.country) }).replace("{q}", encode(query))
     }
 
     private fun encode(q: String) = URLEncoder.encode(q.replace(Regex("""[/\\]+"""), " ").replace(Regex("""\s+"""), " ").trim(), "UTF-8").replace("+", "%20")
@@ -23,7 +25,8 @@ object ServiceSearch {
         Site("tidal", "TIDAL", "https://listen.tidal.com/search?q={q}"),
         Site("amazon", "Amazon Music", "https://music.amazon.com/search/{q}"),
         Site("soundcloud", "SoundCloud", "https://soundcloud.com/search?q={q}"),
-        Site("qobuz", "Qobuz", "https://play.qobuz.com/search?q={q}"),
+        // Its store, in the phone's country: the web player (play.qobuz.com) turns phones away.
+        Site("qobuz", "Qobuz", "https://www.qobuz.com/{store}/search?q={q}"),
         Site("bandcamp", "Bandcamp", "https://bandcamp.com/search?q={q}"),
         Site("audiomack", "Audiomack", "https://audiomack.com/search?q={q}"),
         Site("audius", "Audius", "https://audius.co/search/{q}"),

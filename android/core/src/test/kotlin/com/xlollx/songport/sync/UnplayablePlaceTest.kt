@@ -6,14 +6,19 @@ import com.xlollx.songport.model.Track
 import com.xlollx.songport.model.UnplayableEntry
 import com.xlollx.songport.platform.Env
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 /** Where "Unplayable tracks" leaves the new versions, by what the service lets it do, and what the result says. */
 class UnplayablePlaceTest {
     private val env = ContractEnv()
+
+    @Before fun noPause() { shrinkRereadMs = 0 }
+    @After fun pause() { shrinkRereadMs = 3_000 }
 
     private open inner class Service(val moves: Boolean = true, val quota: Boolean = false, val whole: Boolean = false) : MemoryService("mem") {
         var moved = 0
@@ -63,11 +68,19 @@ class UnplayablePlaceTest {
     /** Deezer writes the whole list: one that does not show the new song yet would take it out again. */
     @Test fun aListingThatLagsIsNeverWrittenBack() {
         val s = Service(whole = true).fill("a", "dead", "b")
-        s.shortReads += 2
+        s.shortReads += listOf(2, 2, 2, 2)
         val r = s.fix()
         assertEquals(0, s.moved)
         assertEquals(listOf("a", "b", "new"), s.ids())
         assertTrue(r.atEnd)
+    }
+
+    /** A moment late only: read again, and the new song goes to its place. */
+    @Test fun aListingThatLagsOnceIsReadAgain() {
+        val s = Service(whole = true).fill("a", "dead", "b")
+        s.shortReads += 2
+        assertFalse(s.fix().atEnd)
+        assertEquals(listOf("a", "new", "b"), s.ids())
     }
 
     @Test fun aFixKeptByAnOlderVersionIsStillUndone() {

@@ -39,6 +39,7 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
     override val noteName = "provider_note_deezer_bridge"
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     /** Another account: its own cookies, kv file and caches (see [ServerWebHost]). */
     override val supportsMultipleAccounts = true
     override val authDomain = "deezer.com"

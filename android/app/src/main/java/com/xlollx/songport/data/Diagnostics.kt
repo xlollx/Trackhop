@@ -78,7 +78,7 @@ object Diagnostics {
     const val REPORT_LINES = 200
 
     /** The lines written at or after [sinceMs] (a line without its own time goes with the one before). */
-    private fun since(lines: List<String>, sinceMs: Long?): List<String> {
+    internal fun since(lines: List<String>, sinceMs: Long?): List<String> {
         if (sinceMs == null) return lines
         var keep = false
         return lines.filter { l ->
@@ -126,8 +126,8 @@ object Diagnostics {
         sb.appendLine(com.xlollx.songport.data.Carrowmore.line())
         sb.appendLine(webViewLines(ctx))
         val plugin = if (BridgePlugin.builtIn) null else BridgePlugin.find(ctx)
-        plugin?.let { p -> runCatching { ctx.packageManager.getPackageInfo(p.packageName, 0) }.getOrNull() }
-            ?.let { sb.appendLine("Plugin: ${it.versionName} (${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it)})") }
+        com.xlollx.songport.plugins.PluginReports.app(ctx)?.let { sb.appendLine("Plugin: " + com.xlollx.songport.plugins.PluginLines.app(it)) }
+        com.xlollx.songport.plugins.AppPlugins.reportLines(ctx).takeIf { it.isNotEmpty() }?.let { l -> sb.appendLine("Plugins:"); l.forEach { sb.appendLine("  $it") } }
         sb.appendLine()
         sb.appendLine("Connectors:")
         val connectors = Providers.connectors()
@@ -143,7 +143,7 @@ object Diagnostics {
         if (leftovers.isNotEmpty()) sb.appendLine("  leftover sessions: ${leftovers.joinToString { it.id }}")
         // Cosa sta facendo il plugin, se c'e': conteggi e ritmi delle sue chiamate, mai contenuti.
         if (com.xlollx.songport.providers.BridgePlugin.installed(ctx)) {
-            val stats = runCatching { com.xlollx.songport.providers.BridgePlugin.call(ctx, "stats", null, null)?.getString("stats") }.getOrNull()
+            val stats = com.xlollx.songport.plugins.PluginReports.soon { com.xlollx.songport.providers.BridgePlugin.call(ctx, "stats", null, null)?.getString("stats") }
             sb.appendLine("  plugin: ${stats ?: "no stats"}")
         }
         sb.appendLine()
@@ -167,7 +167,7 @@ object Diagnostics {
         // first, so the app's newest lines end the report (a pasted or shared text cut short loses
         // its end, the part that matters most).
         if (plugin != null) {
-            val pluginLog = runCatching { com.xlollx.songport.providers.BridgePlugin.call(ctx, "log", null, android.os.Bundle().apply { putInt("lines", if (sinceMs != null) 600 else logLines) })?.getString("log") }.getOrNull()
+            val pluginLog = com.xlollx.songport.plugins.PluginReports.soon { com.xlollx.songport.providers.BridgePlugin.call(ctx, "log", null, android.os.Bundle().apply { putInt("lines", if (sinceMs != null) 600 else logLines) })?.getString("log") }
             val lines = pluginLog?.lines()?.filter { it.isNotBlank() }?.let { since(it, sinceMs) }.orEmpty()
             if (lines.isNotEmpty()) {
                 sb.appendLine("Plugin log:")

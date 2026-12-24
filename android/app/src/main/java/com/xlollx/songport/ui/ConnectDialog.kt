@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.SwitchAccount
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Icon
@@ -33,6 +34,8 @@ import com.xlollx.songport.R
 import com.xlollx.songport.providers.AppleMusicProvider
 import com.xlollx.songport.providers.CredentialsProvider
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.providers.experimentalNoteRes
+import com.xlollx.songport.providers.noteRes
 
 /**
  * Cosa succede quando premi "Collega", detto prima di premerlo. L'utente deve sapere dove sta
@@ -59,7 +62,12 @@ fun ConnectDialog(provider: MusicProvider, onDismiss: () -> Unit, onOwnKey: (() 
         text = {
             Column {
                 if (sharedSpotify) PageNote(stringResource(R.string.connect_spotify_shared_note), tone = Tone.Warning)
-                Fact(
+                // A token of the user's own, on a service that has no public API: no server of theirs, no limited
+                // permission. Its own notes say what it is; the form after this one, where the token stays and goes.
+                if (provider.unofficial) {
+                    Fact(Icons.Filled.Public, stringResource(provider.noteRes))
+                    Fact(Icons.Filled.Science, stringResource(provider.experimentalNoteRes))
+                } else Fact(
                     Icons.Filled.Public,
                     when {
                         isServer -> stringResource(R.string.connect_where_server)
@@ -71,9 +79,9 @@ fun ConnectDialog(provider: MusicProvider, onDismiss: () -> Unit, onOwnKey: (() 
                 )
                 if (provider.slot.isNotEmpty()) Fact(Icons.Filled.SwitchAccount, stringResource(R.string.connect_switch_account, provider.displayName))
                 if (isAmazon) AmazonStorePicker(site) { site = it }
-                Fact(Icons.Filled.Lock, stringResource(R.string.connect_token))
+                if (!provider.unofficial) Fact(Icons.Filled.Lock, stringResource(R.string.connect_token))
                 Fact(Icons.Filled.PhoneAndroid, stringResource(R.string.connect_noserver, provider.displayName))
-                Fact(Icons.Filled.Undo, stringResource(R.string.connect_revoke, provider.displayName))
+                if (!provider.unofficial) Fact(Icons.Filled.Undo, stringResource(R.string.connect_revoke, provider.displayName))
                 // A sign-in refused because of the key comes back here: the way to correct it, as in Accounts' menu.
                 if (onOwnKey != null && provider.setupGuide != null && provider.slot.isEmpty() && provider.usesOwnCredentials(ctx)) TextButton(onClick = onOwnKey) { Text(stringResource(R.string.setup_cta)) }
             }

@@ -211,6 +211,9 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
         return Matcher.byArtist(track, found.values.toList()).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(5)
     }
 
+    /** Of the library already in memory: no request. */
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> = library(ctx).tracks.values.filter { Matcher.isBy(names, it) }
+
     // ---- writing ----
 
     private fun ids(tracks: List<Track>): List<Long> = tracks.mapNotNull { it.id.toLongOrNull() }
@@ -262,9 +265,14 @@ class IBroadcastProvider(override val slot: String = "") : OAuthProvider() {
         forget(ctx)
     }
 
+    /** The songs of a playlist that are not in the library now are not listed; the order is written with them after the others. */
+    override fun orderDropsUnlisted(current: List<Track>): Boolean = false
+
     /** `playlistorder` sets the playlist's track listing to the given order. */
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
-        call(ctx, API, "playlistorder", mapOf("playlist_id" to playlistId.toLongOrNull(), "tracks" to jsonArr(ids(ordered))))
+        val given = ordered.mapTo(HashSet()) { it.id }
+        val unlisted = library(ctx).playlists[playlistId]?.trackIds.orEmpty().filter { it !in given }.mapNotNull { it.toLongOrNull() }
+        call(ctx, API, "playlistorder", mapOf("playlist_id" to playlistId.toLongOrNull(), "tracks" to jsonArr(ids(ordered) + unlisted)))
         forget(ctx)
     }
 

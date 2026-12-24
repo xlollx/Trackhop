@@ -7,8 +7,8 @@ i18n: soundiiz
 
 # Eine kostenlose Open-Source-Alternative zu Soundiiz
 
-[Soundiiz](https://soundiiz.com) ist ein bekannter Webdienst zum Übertragen von Playlists zwischen
-Musikdiensten und macht seine Sache gut. Trackhop übernimmt dieselbe Übertragung und ist für das
+[Soundiiz](https://soundiiz.com) ist ein Webdienst zum Übertragen von Playlists zwischen
+Musikdiensten. Trackhop übernimmt dieselbe Übertragung und ist für das
 gemacht, was danach kommt: **Playlists dauerhaft identisch zu halten**, nach Zeitplan, ohne Konto,
 ohne Abo und ohne Begrenzung der Titel oder Playlists. Die App läuft auf deinem eigenen Handy oder
 Computer, sodass deine Zugänge zu den Musikdiensten niemals an Dritte weitergegeben werden.
@@ -21,13 +21,12 @@ Computer, sodass deine Zugänge zu den Musikdiensten niemals an Dritte weitergeg
 | Playlists übertragen | Alle auf einmal oder einzeln, ohne Titellimit | Kostenloser Tarif: jeweils eine Playlist, mit begrenzter Anzahl auswählbarer Titel; Sammelübertragungen sind kostenpflichtig |
 | Playlists synchron halten | Bei jedem Sync nach Zeitplan (stündlich bis wöchentlich) werden neue Titel und auf Wunsch auch Entfernungen übernommen | Ein Sync im kostenlosen Tarif; mehr in den kostenpflichtigen Tarifen |
 | Konto | Keins | Ein Soundiiz-Konto |
-| Wo es läuft | Auf deinem Android-Handy, deinem Computer ([Windows, macOS, Linux](desktop)) oder deinem eigenen Server ([Docker](docker)) | Auf den Servern von Soundiiz, im Browser |
-| Wer deine Zugangsdaten für die Musikdienste hat | Nur dein Gerät, verschlüsselt | Der Dienst |
-| Dein eigener Musikserver | Navidrome und andere Subsonic-Server, Jellyfin, Plex | Nicht unter den aufgeführten Diensten |
-| Quellcode | Offen (AGPL-3.0) | Geschlossen |
+| Wo es läuft | Auf deinem Android-Handy, deinem Computer ([Windows, macOS, Linux](desktop)) oder deinem eigenen Server ([Docker](docker)) | Im Browser oder in den Apps für iPhone und Android |
+| Wer deine Zugangsdaten für die Musikdienste hat | Nur dein Gerät, verschlüsselt | Du gibst dem Dienst Zugriff auf jedes Musikkonto |
+| Dein eigener Musikserver | Navidrome und andere Subsonic-Server, Jellyfin, Plex | Auch auf der Liste: Navidrome und andere Subsonic-Server, Jellyfin, Emby, Plex |
+| Quellcode | Offen (AGPL-3.0) | Auf den Seiten des Dienstes nicht erwähnt |
 
-Die Spalte zu Soundiiz basiert auf dessen Preisseite, Stand Oktober 2026. Die aktuellen Details
-findest du dort.
+{% include rival-facts.html of="soundiiz" %}
 
 ## Wann Soundiiz die bessere Wahl ist
 
@@ -45,16 +44,18 @@ findest du dort.
 
 ## Zu Trackhop wechseln
 
-1. Installiere [Trackhop](getting-started) auf Android oder [Trackhop Desktop](desktop) auf einem Computer.
+1. Installiere [Trackhop](erste-schritte) auf Android oder [Trackhop Desktop](desktop) auf einem Computer.
 2. Verbinde die beiden Dienste unter **Konten**.
 3. **Syncs → Neuer Sync**: Wähle die Quell-Playlist und das Ziel und lege dann fest, wie oft der
    Sync ausgeführt werden soll. Für eine ganze Bibliothek auf einmal: **Werkzeuge → Viele Playlists übertragen**.
+   Das gibt es in der Android-App; in Desktop und Docker öffnest du den Dienst unter **Playlists**, hakst
+   die Playlists an, wählst das Ziel und klickst auf **Copy**.
 4. Prüfe in der **Trefferprüfung** die wenigen Titel, die der Zieldienst nicht hat: Trackhop
-   schlägt Alternativen vor und fügt niemals etwas wahllos hinzu.
+   schlägt Alternativen vor. Dort stehen auch die unsicheren Treffer, die Trackhop hinzugefügt hat: Sieh sie dir an.
 
-Schritt-für-Schritt-Anleitungen: [Spotify zu YouTube Music](spotify-to-youtube-music) ·
-[Apple Music zu Spotify](apple-music-to-spotify) · [Spotify zu TIDAL](spotify-to-tidal) ·
-[Spotify zu Navidrome, Jellyfin oder Plex](spotify-to-navidrome-jellyfin).
+Schritt-für-Schritt-Anleitungen: [Spotify zu YouTube Music](spotify-zu-youtube-music) ·
+[Apple Music zu Spotify](apple-music-zu-spotify) · [Spotify zu TIDAL](spotify-zu-tidal) ·
+[Spotify zu Navidrome, Jellyfin oder Plex](spotify-playlists-navidrome-jellyfin-plex).
 
 ## Häufige Fragen
 
@@ -65,8 +66,9 @@ kostenpflichtige Tarife und ohne Funktionen hinter einer Bezahlschranke. Keine V
 [Trackhop Desktop](desktop) dasselbe wie die Handy-App, mit Ausnahme von Apple Music und Amazon
 Music. Auf einem Heimserver führt [Docker](docker) deine Syncs rund um die Uhr aus, und du kannst
 die Weboberfläche auf den Home-Bildschirm eines iPhones legen.
+In Desktop und Docker brauchst du für Spotify einen eigenen Schlüssel, den Spotify nur Premium-Konten gibt.
 
 **Kann ich Soundiiz trotzdem weiter nutzen?** Natürlich: Trackhop arbeitet direkt mit den Playlists,
 unabhängig davon, wie sie dorthin gekommen sind.
 
-[Alle Seiten im Guide](./) · [Eine Alternative zu TuneMyMusic](tunemymusic-alternative)
+[Alle Seiten im Guide](./) · [Eine Alternative zu TuneMyMusic](tunemymusic-alternative-kostenlos)

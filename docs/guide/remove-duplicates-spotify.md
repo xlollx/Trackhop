@@ -1,6 +1,6 @@
 ---
-title: Remove duplicate songs from Spotify playlists (and YouTube Music, TIDAL, Deezer)
-description: Find and remove duplicate songs in a Spotify, YouTube Music, TIDAL, Deezer or Amazon Music playlist, even when the copies have different IDs or come from another album. Free and open source.
+title: "Remove duplicate songs from a Spotify playlist"
+description: "Find the same song twice in a playlist, also when it comes from another album, and remove the extra copies. Spotify, YouTube Music, TIDAL, Deezer and more."
 i18n: duplicates
 ---
 

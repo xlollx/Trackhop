@@ -198,14 +198,14 @@ object Notifications {
 
     /**
      * The ongoing notification while syncs run, built from all of them at once. One sync: its name,
-     * its step, its bar, Pause/Resume and Stop. Several: "N syncs running", one line per sync with
-     * its step, the overall bar, and Pause all/Resume all and Stop all.
+     * its step, its bar, Pause/Resume and Stop, and Stop all while [othersWait] their turn. Several:
+     * "N syncs running", one line per sync with its step, the overall bar, and Pause all/Resume all and Stop all.
      *
      * Paused syncs say so: the title becomes "N syncs paused" (all of them) or "N running · M paused",
      * each line "Paused" once its sync really waits ("Pausing…" while its step finishes), and the bar
      * stands still, never indeterminate, when nothing is moving.
      */
-    fun running(context: Context, syncs: List<RunningSync>): android.app.Notification {
+    fun running(context: Context, syncs: List<RunningSync>, othersWait: Boolean = false): android.app.Notification {
         val open = Intent(context, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP }
         val pi = PendingIntent.getActivity(context, PROGRESS_ID, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = NotificationCompat.Builder(context, PROGRESS_CHANNEL_ID)
@@ -234,6 +234,7 @@ object Notifications {
                 if (one.pauseAsked) b.addAction(0, context.getString(R.string.sync_resume), action(one.jobId, com.xlollx.songport.sync.SyncControlReceiver.ACTION_RESUME, 1))
                 else b.addAction(0, context.getString(R.string.sync_pause), action(one.jobId, com.xlollx.songport.sync.SyncControlReceiver.ACTION_PAUSE, 2))
                 b.addAction(0, context.getString(R.string.sync_stop), action(one.jobId, com.xlollx.songport.sync.SyncControlReceiver.ACTION_STOP, 3))
+                if (othersWait) b.addAction(0, context.getString(R.string.sync_stop_all), action(ALL_JOBS, com.xlollx.songport.sync.SyncControlReceiver.ACTION_STOP, 3))
             }
             return b.build()
         }

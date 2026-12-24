@@ -176,6 +176,11 @@ object RulesProvider : MusicProvider {
     /** From this many songs, a list taken away that lost more than half of them at once is held suspect too. */
     private const val SHRINK_MIN = 20
 
+    /** How many songs [input] had at the last run, and since when it reads empty (0: it does not); of rules just made, as the time machine knows it. */
+    private fun lastSize(ctx: Env, input: RuleInput): Pair<Int, Long> =
+        ctx.keyValues(SIZES)[input.provider + SEPARATOR + input.playlistId]?.split('|')?.let { (it[0].toIntOrNull() ?: 0) to (it.getOrNull(1)?.toLongOrNull() ?: 0L) }
+            ?: ((PlaylistHistory.head(ctx, input.provider, input.playlistId)?.newest?.count ?: 0) to 0L)
+
     /**
      * 0 when [size] songs is what [input] has; else how many it had, because it is suddenly empty, or, for
      * a list taken away ([minus]), less than half: every song it held would come in. Believed once it has
@@ -184,9 +189,7 @@ object RulesProvider : MusicProvider {
     private fun believed(ctx: Env, input: RuleInput, size: Int, minus: Boolean, now: Long, keep: Boolean): Int {
         val kv = ctx.keyValues(SIZES)
         val key = input.provider + SEPARATOR + input.playlistId
-        val (had, since) = kv[key]?.split('|')?.let { (it[0].toIntOrNull() ?: 0) to (it.getOrNull(1)?.toLongOrNull() ?: 0L) }
-            // Rules just made over a list the time machine knows.
-            ?: ((PlaylistHistory.head(ctx, input.provider, input.playlistId)?.newest?.count ?: 0) to 0L)
+        val (had, since) = lastSize(ctx, input)
         fun write(n: Int, at: Long) { if (keep) "$n|$at".let { if (kv[key] != it) kv[key] = it } }
         if (had == 0 || (size > 0 && !(minus && had >= SHRINK_MIN && size * 2 < had))) return 0.also { write(size, 0) }
         if (since > 0 && now - since >= PlaylistHistory.EMPTY_BELIEVED_MS) return 0.also { write(size, 0) }
@@ -230,7 +233,7 @@ object RulesProvider : MusicProvider {
             val p = Providers.byId(input.provider) ?: throw ProviderException(ctx.text("rules_error_no_service", name))
             if (!p.canRead(ctx, input.playlistId)) throw ProviderException(ctx.text("error_not_connected", p.label(ctx)))
             val got = try {
-                WholeListing.read(ctx, p, input.playlistId) { playlists.getOrPut(p.id) { runCatching { p.playlists(ctx) }.getOrNull() } }
+                WholeListing.read(ctx, p, input.playlistId, if (p is LocalFilesProvider) 0 else lastSize(ctx, input).first) { playlists.getOrPut(p.id) { runCatching { p.playlists(ctx) }.getOrNull() } }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: ProviderException) {

@@ -1,16 +1,24 @@
 ---
-title: Turn a text list of songs into a playlist
-description: Paste lines such as Artist - Title from a note, a chat or a web page and get a playlist file (CSV, M3U or XSPF), or a playlist on Spotify, YouTube Music, Apple Music and more with the app. Free and open source.
+title: "Make a Spotify playlist from a list of songs"
+description: "Turn lines like Artist - Title from a note, a chat or a web page into a playlist on Spotify, YouTube Music or Apple Music, or into a file. Free."
 i18n: text-list
 ---
 
-# Turn a text list into a playlist
+# Make a Spotify playlist from a list of songs
 
 A list of songs in a note, a chat, an email, a forum post or a web page is only text. Paste it into
 Trackhop's page and it becomes a playlist file you can keep or import; the app turns the same list
 into a playlist on the service you use.
 
-## How do I make a playlist from a list of songs?
+## In the app, on a service
+
+Share the text to Trackhop, or open *Accounts › File › Paste a
+list* (on Desktop and Docker, *Services › File*): the "Artist - Title" lines become a **File playlist**, and *Send to a service* makes a
+playlist of it on a service you have connected (Spotify, YouTube Music, Apple Music, TIDAL, Deezer
+and the others), each song found the way a sync finds songs. More about files and lists in
+[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in).
+
+## Without the app: a playlist file in your browser
 
 1. Open [Text to playlist](/text-to-playlist) and **paste your list**, one song to a line.
 2. Look at **how each line was read**: the artist and the title of every row, ready to edit.
@@ -40,14 +48,6 @@ The text is read on the page and is not uploaded.
   the row with the cross.
 
 *Show only the rows to check* hides the rest, so a long list is quick to go through.
-
-## In the app, on a service
-
-The app does the last step for you. Share the text to Trackhop, or open *Accounts › File › Paste a
-list* (on Desktop and Docker, *Services › File*): the "Artist - Title" lines become a **File playlist**, and *Send to a service* makes a
-playlist of it on a service you have connected (Spotify, YouTube Music, Apple Music, TIDAL, Deezer
-and the others), each song found the way a sync finds songs. More about files and lists in
-[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in).
 
 ## Already have a file?
 

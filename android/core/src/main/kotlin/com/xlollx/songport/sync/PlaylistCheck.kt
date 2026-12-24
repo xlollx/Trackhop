@@ -155,7 +155,7 @@ object PlaylistCheck {
     private suspend fun one(env: Env, p: MusicProvider, pl: Playlist, now: Long, lists: () -> List<Playlist>): Int {
         if (p.listsUnplayable(pl.id)) {
             // The listing says it all: read once, for the history too, which sees what was swapped.
-            val listing = WholeListing.read(env, p, pl.id) { lists() }
+            val listing = WholeListing.read(env, p, pl.id, PlaylistHistory.head(env, p.id, pl.id)?.newest?.count ?: 0) { lists() }
             if (listing.gone) return 0
             if (listing.whole) PlaylistHistory.record(env, p, pl.id, pl.name, listing.tracks, now, own = true)
             SongSwaps.noteGone(env, p.id, pl.id, pl.name, listing.tracks.filter { it.available == false }, now, whole = listing.whole)

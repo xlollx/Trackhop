@@ -141,7 +141,7 @@ class LabelsFitFlowTest : FlowTest() {
             R.string.sched_saved_tab to R.string.sched_by_hand_tab, R.string.alerts_daily to R.string.alerts_weekly,
             R.string.listened_mode_finished to R.string.listened_mode_started, R.string.collection_all to R.string.collection_pick,
             R.string.tools_make_before to R.string.tools_make_after, R.string.artists_mode_top to R.string.artists_choose,
-            R.string.nway_one_target to R.string.nway_several_targets, R.string.to_fix_by_sync to R.string.to_fix_by_service,
+            R.string.new_sync_classic to R.string.new_sync_multi, R.string.to_fix_by_sync to R.string.to_fix_by_service,
         )
         val a = launch(tabIntent(MainActivity.TAB_SYNCS))
         val texts = languages.associateWith { tag ->

@@ -44,6 +44,7 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MultiSyncFlowTest : FlowTest() {
+    // The tests that hold a finger down go by the Compose rule's clock; the others are drawn as in the app (FlowTest.drawnAsInTheApp).
 
     private lateinit var group: SharedGroup
     private fun deezer() = Providers.byId("deezer")!!.label(app.env)
@@ -112,7 +113,7 @@ class MultiSyncFlowTest : FlowTest() {
         // A tap: the group's page, with its services.
         click("Trip mix")
         waitText(s(R.string.nway_delete))
-        waitText(s(R.string.nway_targets))
+        waitText(s(R.string.nway_receive))
         back()
 
         // Delete, from the menu: asked first (the question survives the activity made anew), then the whole group goes; the playlists stay.
@@ -193,7 +194,7 @@ class MultiSyncFlowTest : FlowTest() {
     @Test
     fun theLargeCardSaysWhichServiceIsSyncingToo() {
         seed(minimal = false, style = "satin")
-        launch(tabIntent(MainActivity.TAB_SYNCS))
+        launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Trip mix")
         waitFor("two cards") { cards().size == 2 }
         whileDeezerSyncs {
@@ -213,7 +214,7 @@ class MultiSyncFlowTest : FlowTest() {
     @Test
     fun severalServicesAtWorkShowTogetherAndPauseAndStopReachThemAll() {
         seed(minimal = false, style = "satin")
-        launch(tabIntent(MainActivity.TAB_SYNCS))
+        launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Trip mix")
         val downs = members().map { it.down.id }
         try {
@@ -247,7 +248,7 @@ class MultiSyncFlowTest : FlowTest() {
     @Test
     fun stopOnTheCardEndsTheTurnsOfTheOnesThatWait() {
         seed(minimal = false, style = "satin")
-        launch(tabIntent(MainActivity.TAB_SYNCS))
+        launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Trip mix")
         val (first, second) = members().map { it.down.id }
         try {
@@ -308,7 +309,7 @@ class MultiSyncFlowTest : FlowTest() {
             }
         }
         last(SyncReport("r-off", down.id, down.name, now, 1_000, error = "No internet", netError = "OFFLINE"))
-        launch(tabIntent(MainActivity.TAB_SYNCS))
+        launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
         waitText("Trip mix")
         waitText(s(R.string.pill_stopped_offline) + " · " + deezer())
         assertFalse("no internet is not Needs attention", exists(s(R.string.pill_error), substring = true))
@@ -325,5 +326,36 @@ class MultiSyncFlowTest : FlowTest() {
         // Its row leads to the fix: signed in, so the log, where the run says what went wrong.
         tap(compose.onAllNodes(hasTestTag(groupRowTag(null, "deezer", pinned = true))).onFirst(), "the failed service")
         waitText(s(R.string.settings_log))
+    }
+
+    /** Pause while the one at work is at its last step: it ends, and the next one waits in its place. From the card, and from the notification of a sync that is over by then. */
+    @Test
+    fun aPauseHoldsTheOnesThatComeAfter() {
+        seed(minimal = false, style = "satin")
+        launchAsInTheApp(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Trip mix")
+        val (first, second) = members().map { it.down.id }
+        fun tap(action: String) = app.sendBroadcast(Intent(app, SyncControlReceiver::class.java).setAction(action).putExtra(SyncControlReceiver.EXTRA_JOB, first))
+        try {
+            SyncState.batchStart("batch-test", group.id, Nway.order(app.env, group).map { it.id })
+            SyncState.batchDone("batch-test", members().first().up!!.id, SyncState.JobResult())
+            SyncState.start(first); SyncState.progress(first, Progress(Progress.Step.REMOVING, 8, 8))
+            waitFor("one ringed") { tagged(groupLogoTag(NwayRun.Phase.NOW, "spotify")) }
+            clickDesc(s(R.string.sync_pause))
+            waitFor("asked to pause") { SyncState.isPaused(first) }
+            SyncState.finish(first); SyncState.batchDone("batch-test", first, SyncState.JobResult())
+            assertTrue(SyncState.startInBatch("batch-test", second))
+            SyncState.progress(second, Progress(Progress.Step.MATCHING, 0, 8))
+            assertTrue("the next one starts paused", SyncState.isPaused(second))
+            clickDesc(s(R.string.sync_resume))
+            waitFor("it goes on") { !SyncState.isPaused(second) }
+            tap(SyncControlReceiver.ACTION_PAUSE)
+            waitFor("the one at work by now pauses") { SyncState.isPaused(second) }
+            tap(SyncControlReceiver.ACTION_RESUME)
+            waitFor("and goes on") { !SyncState.isPaused(second) }
+        } finally {
+            SyncState.finish(first); SyncState.finish(second)
+            SyncState.batchEnd("batch-test")
+        }
     }
 }

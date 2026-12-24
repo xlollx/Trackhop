@@ -52,12 +52,5 @@ internal suspend fun Web.putBack(e: PlaylistNotices.Entry, pair: PlaylistNotices
     return SwapBack.run(env, service, e.playlistId, e.name, pair)
 }
 
-internal fun Web.backWords(e: PlaylistNotices.Entry, pair: PlaylistNotices.Pair, r: SwapBack.Result): String {
-    val name = (r.song ?: pair.was).title
-    return when (r.outcome) {
-        SwapBack.Outcome.DONE -> env.text(if (r.atEnd) "notices_back_end" else "notices_back_done", name)
-        SwapBack.Outcome.ADDED -> env.text("notices_back_added", name)
-        SwapBack.Outcome.NOTHING -> env.text("notices_back_nothing")
-        SwapBack.Outcome.NOT_THERE -> env.text("notices_back_not_there", Providers.byId(e.provider)?.label(env) ?: e.provider)
-    }
-}
+internal fun Web.backWords(e: PlaylistNotices.Entry, pair: PlaylistNotices.Pair, r: SwapBack.Result): String =
+    r.words(env, pair, Providers.byId(e.provider)?.label(env) ?: e.provider)

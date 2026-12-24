@@ -1,8 +1,10 @@
 # The questions at the end of every transfer guide (front matter `faq: transfer`), in the page's language:
 # shown by _includes/guide-faq.html and given to search engines as FAQPage by _includes/guide-ld.html, from
-# the same text. Facts only (docs/_data/services.yml: Apple Music and Amazon Music are in the apps only).
+# the same text. `other` is the heading of the other transfers (related-transfers.html).
+# Facts only (docs/_data/services.yml: Apple Music and Amazon Music are in the apps only).
 en:
   h: "Questions"
+  other: "Other transfers"
   faq:
     - q: "Is Trackhop free?"
       a: "Yes. It is free and open source (AGPL-3.0), with no subscription, no paid plan, no track limit and no ads in any build."
@@ -16,6 +18,7 @@ en:
       a: 'Yes, for most services: <a href="/guide/desktop">Trackhop Desktop</a> runs on Windows, macOS and Linux, and <a href="/guide/docker">Docker</a> runs your syncs on a home server, NAS or VPS. Apple Music and Amazon Music need the Android app.'
 it:
   h: "Domande"
+  other: "Altri trasferimenti"
   faq:
     - q: "Trackhop è gratis?"
       a: "Sì. È gratuito e open source (AGPL-3.0), senza abbonamento, senza piani a pagamento, senza limiti di brani e senza pubblicità in nessuna versione."
@@ -29,6 +32,7 @@ it:
       a: 'Sì, per la maggior parte dei servizi: <a href="/guide/desktop">Trackhop Desktop</a> funziona su Windows, macOS e Linux, e <a href="/guide/docker">Docker</a> fa girare le sync su un server di casa, un NAS o un VPS. Apple Music e Amazon Music richiedono l''app Android.'
 es:
   h: "Preguntas"
+  other: "Otras transferencias"
   faq:
     - q: "¿Trackhop es gratis?"
       a: "Sí. Es gratuito y de código abierto (AGPL-3.0), sin suscripción, sin planes de pago, sin límite de canciones y sin anuncios en ninguna versión."
@@ -42,6 +46,7 @@ es:
       a: 'Sí, con la mayoría de los servicios: <a href="/guide/desktop">Trackhop Desktop</a> funciona en Windows, macOS y Linux, y <a href="/guide/docker">Docker</a> ejecuta tus sincronizaciones en un servidor doméstico, un NAS o un VPS. Apple Music y Amazon Music necesitan la app de Android.'
 pt:
   h: "Perguntas"
+  other: "Outras transferências"
   faq:
     - q: "O Trackhop é grátis?"
       a: "Sim. É gratuito e de código aberto (AGPL-3.0), sem assinatura, sem plano pago, sem limite de músicas e sem anúncios em nenhuma versão."
@@ -55,6 +60,7 @@ pt:
       a: 'Sim, na maioria dos serviços: o <a href="/guide/desktop">Trackhop Desktop</a> roda no Windows, macOS e Linux, e o <a href="/guide/docker">Docker</a> roda suas sincronizações num servidor caseiro, NAS ou VPS. Apple Music e Amazon Music precisam do app Android.'
 fr:
   h: "Questions"
+  other: "Autres transferts"
   faq:
     - q: "Trackhop est-il gratuit ?"
       a: "Oui. Il est gratuit et open source (AGPL-3.0), sans abonnement, sans offre payante, sans limite de titres et sans publicité, dans toutes les versions."
@@ -68,6 +74,7 @@ fr:
       a: 'Oui, pour la plupart des services : <a href="/guide/desktop">Trackhop Desktop</a> fonctionne sous Windows, macOS et Linux, et <a href="/guide/docker">Docker</a> fait tourner tes synchronisations sur un serveur maison, un NAS ou un VPS. Apple Music et Amazon Music demandent l''appli Android.'
 de:
   h: "Fragen"
+  other: "Weitere Übertragungen"
   faq:
     - q: "Ist Trackhop kostenlos?"
       a: "Ja. Es ist kostenlos und Open Source (AGPL-3.0), ohne Abo, ohne Bezahlversion, ohne Titelgrenze und ohne Werbung in jeder Version."
@@ -81,6 +88,7 @@ de:
       a: 'Ja, bei den meisten Diensten: <a href="/guide/desktop">Trackhop Desktop</a> läuft unter Windows, macOS und Linux, und <a href="/guide/docker">Docker</a> lässt deine Syncs auf einem Heimserver, NAS oder VPS laufen. Apple Music und Amazon Music brauchen die Android-App.'
 pl:
   h: "Pytania"
+  other: "Inne transfery"
   faq:
     - q: "Czy Trackhop jest darmowy?"
       a: "Tak. Jest darmowy i open source (AGPL-3.0), bez subskrypcji, bez płatnego planu, bez limitu utworów i bez reklam w żadnej wersji."
@@ -94,6 +102,7 @@ pl:
       a: 'Tak, w większości serwisów: <a href="/guide/desktop">Trackhop Desktop</a> działa na Windowsie, macOS i Linuksie, a <a href="/guide/docker">Docker</a> uruchamia synchronizacje na domowym serwerze, NAS-ie lub VPS-ie. Apple Music i Amazon Music wymagają aplikacji na Androida.'
 ru:
   h: "Вопросы"
+  other: "Другие переносы"
   faq:
     - q: "Trackhop бесплатный?"
       a: "Да. Он бесплатный и с открытым кодом (AGPL-3.0): без подписки, без платных тарифов, без ограничения на число треков и без рекламы в любой версии."
@@ -107,6 +116,7 @@ ru:
       a: 'Да, для большинства сервисов: <a href="/guide/desktop">Trackhop Desktop</a> работает в Windows, macOS и Linux, а <a href="/guide/docker">Docker</a> запускает синхронизации на домашнем сервере, NAS или VPS. Для Apple Music и Amazon Music нужно Android-приложение.'
 tr:
   h: "Sorular"
+  other: "Diğer aktarımlar"
   faq:
     - q: "Trackhop ücretsiz mi?"
       a: "Evet. Ücretsiz ve açık kaynaklıdır (AGPL-3.0); abonelik, ücretli plan, şarkı sınırı yoktur ve hiçbir sürümde reklam bulunmaz."
@@ -120,6 +130,7 @@ tr:
       a: 'Evet, çoğu serviste: <a href="/guide/desktop">Trackhop Desktop</a> Windows, macOS ve Linux''ta çalışır, <a href="/guide/docker">Docker</a> ise senkronizasyonlarını bir ev sunucusunda, NAS''ta veya VPS''te çalıştırır. Apple Music ve Amazon Music için Android uygulaması gerekir.'
 ja:
   h: "よくある質問"
+  other: "ほかの移行ガイド"
   faq:
     - q: "Trackhop は無料ですか？"
       a: "はい。無料のオープンソース（AGPL-3.0）で、サブスクリプションも有料プランも曲数の上限もなく、どの版にも広告はありません。"
@@ -133,6 +144,7 @@ ja:
       a: 'はい、ほとんどのサービスで使えます。<a href="/guide/desktop">Trackhop Desktop</a> は Windows・macOS・Linux で動き、<a href="/guide/docker">Docker</a> なら自宅サーバー・NAS・VPS で同期を実行できます。Apple Music と Amazon Music には Android アプリが必要です。'
 ko:
   h: "자주 묻는 질문"
+  other: "다른 옮기기 가이드"
   faq:
     - q: "Trackhop은 무료인가요?"
       a: "네. 무료 오픈 소스(AGPL-3.0)이고 구독, 유료 요금제, 곡 수 제한이 없으며 어떤 버전에도 광고가 없어요."
@@ -146,6 +158,7 @@ ko:
       a: '네, 대부분의 서비스에서 가능해요. <a href="/guide/desktop">Trackhop Desktop</a>은 Windows, macOS, Linux에서 돌아가고, <a href="/guide/docker">Docker</a>로는 홈 서버, NAS, VPS에서 동기화를 실행할 수 있어요. Apple Music과 Amazon Music은 Android 앱이 필요해요.'
 zh:
   h: "常见问题"
+  other: "其他迁移指南"
   faq:
     - q: "Trackhop 免费吗？"
       a: "免费。它是免费开源软件（AGPL-3.0），没有订阅、没有付费版、没有歌曲数量限制，任何版本都没有广告。"
@@ -159,6 +172,7 @@ zh:
       a: '大多数服务都可以：<a href="/guide/desktop">Trackhop Desktop</a> 支持 Windows、macOS 和 Linux，<a href="/guide/docker">Docker</a> 可以在家用服务器、NAS 或 VPS 上运行同步。Apple Music 和 Amazon Music 需要 Android 应用。'
 id:
   h: "Pertanyaan"
+  other: "Transfer lainnya"
   faq:
     - q: "Apakah Trackhop gratis?"
       a: "Ya. Trackhop gratis dan open source (AGPL-3.0), tanpa langganan, tanpa paket berbayar, tanpa batas jumlah lagu, dan tanpa iklan di versi mana pun."
@@ -172,6 +186,7 @@ id:
       a: 'Bisa, untuk sebagian besar layanan: <a href="/guide/desktop">Trackhop Desktop</a> berjalan di Windows, macOS, dan Linux, dan <a href="/guide/docker">Docker</a> menjalankan sinkronisasi di server rumah, NAS, atau VPS. Apple Music dan Amazon Music memerlukan aplikasi Android.'
 hi:
   h: "सवाल-जवाब"
+  other: "दूसरे ट्रांसफ़र"
   faq:
     - q: "क्या Trackhop मुफ़्त है?"
       a: "हाँ। यह मुफ़्त और ओपन सोर्स (AGPL-3.0) है: कोई सब्सक्रिप्शन नहीं, कोई पेड प्लान नहीं, गानों की कोई सीमा नहीं और किसी भी वर्ज़न में विज्ञापन नहीं।"
@@ -185,6 +200,7 @@ hi:
       a: 'हाँ, ज़्यादातर सेवाओं के लिए: <a href="/guide/desktop">Trackhop Desktop</a> Windows, macOS और Linux पर चलता है, और <a href="/guide/docker">Docker</a> आपके सिंक घरेलू सर्वर, NAS या VPS पर चलाता है। Apple Music और Amazon Music के लिए Android ऐप चाहिए।'
 vi:
   h: "Câu hỏi thường gặp"
+  other: "Các hướng dẫn chuyển khác"
   faq:
     - q: "Trackhop có miễn phí không?"
       a: "Có. Trackhop miễn phí và mã nguồn mở (AGPL-3.0), không thuê bao, không gói trả phí, không giới hạn số bài và không có quảng cáo ở bất kỳ phiên bản nào."
@@ -198,6 +214,7 @@ vi:
       a: 'Được, với hầu hết các dịch vụ: <a href="/guide/desktop">Trackhop Desktop</a> chạy trên Windows, macOS và Linux, còn <a href="/guide/docker">Docker</a> chạy đồng bộ trên máy chủ tại nhà, NAS hoặc VPS. Apple Music và Amazon Music cần ứng dụng Android.'
 uk:
   h: "Запитання"
+  other: "Інші перенесення"
   faq:
     - q: "Trackhop безкоштовний?"
       a: "Так. Він безкоштовний і з відкритим кодом (AGPL-3.0): без підписки, без платних тарифів, без обмеження кількості треків і без реклами в будь-якій версії."
@@ -211,6 +228,7 @@ uk:
       a: 'Так, для більшості сервісів: <a href="/guide/desktop">Trackhop Desktop</a> працює у Windows, macOS і Linux, а <a href="/guide/docker">Docker</a> запускає синхронізації на домашньому сервері, NAS або VPS. Для Apple Music і Amazon Music потрібен Android-застосунок.'
 th:
   h: "คำถามที่พบบ่อย"
+  other: "การย้ายแบบอื่น ๆ"
   faq:
     - q: "Trackhop ใช้ฟรีไหม"
       a: "ฟรี Trackhop เป็นซอฟต์แวร์ฟรีและโอเพนซอร์ส (AGPL-3.0) ไม่มีค่าสมาชิก ไม่มีแพ็กเกจเสียเงิน ไม่จำกัดจำนวนเพลง และไม่มีโฆษณาในทุกเวอร์ชัน"
