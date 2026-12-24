@@ -44,11 +44,18 @@ object Unplayable {
             .toList()
 
     /**
-     * What to propose for [entry]: the service's own playable version when it offers one (a sure
-     * thing), else the best ranked candidate, or null when nothing convincing came back.
+     * What to propose for [entry]: the service's own playable version when it offers one, else the best
+     * ranked candidate, or null when nothing convincing came back.
      */
     fun proposal(entry: UnplayableEntry, candidates: List<Track>, policy: MatchPolicy = MatchPolicy()): Matcher.Scored? =
-        entry.relinked?.let { Matcher.Scored(it, 1.0) } ?: ranked(entry.track, candidates, policy).firstOrNull()
+        relinked(entry, policy) ?: ranked(entry.track, candidates, policy).firstOrNull()
+
+    /**
+     * The service's own version of [entry], as sure as it matches the old entry: it can be a live version
+     * or a remix. With no name left to compare it with, not sure at all.
+     */
+    fun relinked(entry: UnplayableEntry, policy: MatchPolicy = MatchPolicy()): Matcher.Scored? =
+        entry.relinked?.let { Matcher.Scored(it, if (entry.named) Matcher.score(entry.track, it, policy) else 0.0) }
 
     /** A proposal good enough to apply without a look: at or above the sync's review threshold. */
     fun confident(scored: Matcher.Scored?, policy: MatchPolicy = MatchPolicy()): Boolean =

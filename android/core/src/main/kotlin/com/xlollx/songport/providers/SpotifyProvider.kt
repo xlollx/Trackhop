@@ -296,7 +296,8 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
      * the market read carries it, the read is compared with the plain one, position by position: an
      * entry whose id changed once the market applied is a relinked one. That costs one more read of
      * the playlist, and only then: once this app's sign-in has served `linked_from`, a playlist
-     * without it simply has no relinked track, and is not read twice.
+     * without it simply has no relinked track, and is not read twice. One with it is, for the name of
+     * the listed track: `linked_from` gives its id alone.
      */
     @Volatile private var linkedFromServedTo: String? = null
 
@@ -335,8 +336,16 @@ open class SpotifyProvider(override val slot: String = "") : OAuthProvider() {
             url = j["next"].str
         }
         val app = clientId(ctx)
-        if (sawLinkedFrom) linkedFromServedTo = app
-        if (sawLinkedFrom || playable.isEmpty() || linkedFromServedTo == app) return out
+        if (sawLinkedFrom) {
+            linkedFromServedTo = app
+            if (out.none { it.relinked != null }) return out
+            // linked_from is an id alone, and the name beside it the substitute's: the old entry's own is in the plain listing.
+            val own = tracks(ctx, playlistId).associateBy { it.id }
+            return out.map { e ->
+                if (e.relinked == null) e else own[e.track.id]?.let { e.copy(track = it.copy(available = false)) } ?: e.copy(named = false)
+            }
+        }
+        if (playable.isEmpty() || linkedFromServedTo == app) return out
         val listed = tracks(ctx, playlistId)
         if (listed.size != marketIds.size) {
             // The playlist changed between the two reads: positions no longer line up.
