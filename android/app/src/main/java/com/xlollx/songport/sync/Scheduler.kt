@@ -35,6 +35,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             Diagnostics.log(applicationContext, "sync", "waiting: Trackhop's update is being installed")
             return Result.retry()
         }
+        // This very work, started again by Android: what is still at work under it is its own earlier start, paused ([atWork]).
+        SyncState.turn { atWork.forEach { (job, work) -> if (work == id) owed += job } }
         val scheduled = inputData.getBoolean(KEY_SCHEDULED, false)
         // The continuation of a sync the day's limit stopped (DailyResume): only that, never a run besides it.
         val resume = inputData.getBoolean(KEY_RESUME, false)
@@ -61,19 +63,16 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             (it.id !in store.data.handedOver).also { here -> if (!here) skip(it.name, "handed over to the server") }
         }.filter {
             // A scheduled wake of a sync at a time of day: nothing to do until its time (every 15 minutes: not worth a line each).
-            !scheduled || resume || batch != null || jobId == ALL || !com.xlollx.songport.sync.Timing.timed(it) ||
-                System.currentTimeMillis().let { now ->
-                    // One that waits for the day's limit goes on at the renewal: its own time waits too (DailyResume).
-                    com.xlollx.songport.sync.Timing.isDue(it, now) && (DailyResume.active(store.data, it.id)?.let { p -> now >= p.at } ?: true)
-                }
+            !scheduled || resume || batch != null || jobId == ALL || hasWork(store, it.id, System.currentTimeMillis())
         }
-        // Several syncs in this one worker (a multi sync's "Sync now", a batch transfer): which, in which
-        // order, and how each ended, for the cards and the log (SyncState.Batch).
-        val batchId = if (batch != null) jobId else null
+        // Several syncs in this one worker (a multi sync's "Sync now", a batch transfer, Sync all): which, in which
+        // order, and how each ended, for the cards and the log (SyncState.Batch). "Stop all" and "Pause all" reach
+        // the ones that wait their turn through it.
+        val batchId = if (batch != null) jobId else if (jobId == ALL && jobs.size > 1) "all-$id" else null
         val batchGroup = if (batch != null) SyncLog.groupOf(jobs) else null
         val batchName = batchGroup?.let { g -> store.data.groups.firstOrNull { it.id == g }?.name }
         if (batchId != null) {
-            SyncState.batchStart(batchId, batchGroup, jobs.map { it.id })
+            SyncState.turn { records[batchId] = this; SyncState.batchStart(batchId, batchGroup, jobs.map { it.id }) }
             Diagnostics.log(ctx, "sync", SyncLog.batchStart(batchGroup, batchName, jobs, scheduled))
         }
         var batchStopped = true
@@ -97,7 +96,9 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                         // Waiting for the limit to renew, its schedule waits with it: one run then, not two.
                         turn is DailyResume.Turn.Wait -> { Scheduler.applyResume(ctx, job, turn.at); "waits for the day's limit to renew" }
                         resume && turn == DailyResume.Turn.None -> "nothing left to go on with"
-                        // Its multi sync was stopped whole (NwayStop): here, or as another of its syncs ran by the same schedule.
+                        // A restore brought it without its plugin: it waits, and runs by itself once that is here.
+                        scheduled && com.xlollx.songport.plugins.PluginNeeds.waits(ctx.env, job) -> "waits for its plugin"
+                        // Stopped before its turn (StopAll), or its multi sync whole (NwayStop): here, or as another of its syncs ran by the same schedule.
                         batchId != null -> if (SyncState.startInBatch(batchId, job.id, scheduled)) null else SyncState.STOPPED
                         scheduled && com.xlollx.songport.shared.NwayStop.holds(store.data, job, System.currentTimeMillis()) -> SyncState.STOPPED
                         else -> { SyncState.start(job.id, scheduled); null }
@@ -108,6 +109,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     batchId?.let { SyncState.batchDone(it, job.id, SyncState.JobResult(skipped = held)) }
                     return@run
                 }
+                atWork[job.id] = id
+                var cut = false
                 com.xlollx.songport.widget.Widgets.refresh(ctx)
                 val engine = SyncEngine(ctx)
                 Diagnostics.log(ctx, "sync", "start ${job.name} (${if (scheduled) "scheduled" else "manual"})")
@@ -132,6 +135,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                         // In a batch: how many of its syncs had not finished (this one among them).
                         val left = batchId?.let { id -> SyncState.batches.value[id]?.let { " (${it.left.size} of ${it.order.size} members left)" } }.orEmpty()
                         Diagnostics.log(ctx, "sync", "paused by the system$reason ${job.name}$left: will resume")
+                        cut = true
                         throw e
                     }
                     Diagnostics.log(ctx, "sync", "end ${job.name}: ${SyncLog.end(report)}")
@@ -181,13 +185,22 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                             ?.let { Diagnostics.log(ctx, "notify", "${c.name} (${c.kind.label}): $it") }
                     }
                 } finally {
-                    SyncState.finish(job.id)
+                    val again = SyncState.turn {
+                        val stopped = job.id in SyncState.stopping.value
+                        atWork.remove(job.id)
+                        SyncState.finish(job.id)
+                        owed.remove(job.id) && cut && !stopped
+                    }
+                    if (again) {
+                        Diagnostics.log(ctx, "sync", "${job.name}: resumed after its work was stopped, starting again")
+                        Scheduler.runInSequence(ctx, listOf(job.id), key = "again-${job.id}", scheduled = scheduled)
+                    }
                 }
             }
             batchStopped = false
         } finally {
-            // Also when the worker is stopped: the record ends with it (its next start makes a new one).
-            batchId?.let { id -> SyncState.batchEnd(id)?.let {
+            // Also when the worker is stopped: the record ends with it (its next start makes a new one), unless that start came first ([atWork]).
+            batchId?.let { id -> SyncState.turn { if (records.remove(id, this)) SyncState.batchEnd(id) else null }?.let {
                 Diagnostics.log(ctx, "sync", SyncLog.batchEnd(it, batchName, batchStopped))
                 // A multi sync's run that went to its end: the totals to automation apps (never when the worker was stopped).
                 if (!batchStopped && batchGroup != null && batchName != null && !(it.stopped && SyncLog.totals(it).ran == 0))
@@ -212,8 +225,32 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         const val ALL = "*"
         /** Several syncs in a single worker (a batch transfer): together where they use different accounts (ParallelRuns). */
         const val KEY_JOBS = "jobs"
+        /**
+         * The work each sync at work belongs to. A paused sync holds its thread, which nothing but Resume or Stop lets go:
+         * when Android stops the work (ten minutes for a scheduled one), the sync still waits there, and WorkManager's next
+         * start of the same work finds it "already running" and passes on. That run is [owed]: resumed, the old one can only
+         * end with its work, and the sync is asked for again. In memory, as the pause: a process that ends takes both away,
+         * and WorkManager starts the work as usual.
+         */
+        private val atWork = java.util.concurrent.ConcurrentHashMap<String, java.util.UUID>()
+        private val owed: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+        /** The start of the work each batch's record belongs to, by the batch's id: the last one. */
+        private val records = java.util.concurrent.ConcurrentHashMap<String, SyncWorker>()
+
         /** No notice of the result: a radio sync's runs while it listens (one every 10 minutes), not the one when its window closes. */
         const val KEY_QUIET = "quiet"
+
+        /**
+         * A scheduled wake of the sync [id] at [now] has something to do: always by interval; at a time
+         * of day only once that time has come, the first one too ([com.xlollx.songport.data.FileStore.armTimed]).
+         */
+        internal fun hasWork(store: com.xlollx.songport.data.FileStore, id: String, now: Long): Boolean {
+            store.armTimed()
+            val job = store.job(id) ?: return false
+            return !com.xlollx.songport.sync.Timing.timed(job) ||
+                // One that waits for the day's limit goes on at the renewal: its own time waits too (DailyResume).
+                com.xlollx.songport.sync.Timing.isDue(job, now) && (DailyResume.active(store.data, id)?.let { now >= it.at } ?: true)
+        }
     }
 }
 
@@ -510,13 +547,23 @@ object Scheduler {
     /** The person's choice for a sync the day's limit stopped: to go on by itself or not. */
     fun setResume(ctx: Context, jobIds: List<String>, on: Boolean) {
         Store.get(ctx).update { d -> jobIds.fold(d) { acc, id -> DailyResume.set(acc, id, on) } }
-        if (on) applyResumes(ctx) else jobIds.forEach { WorkManager.getInstance(ctx).cancelAllWorkByTag(resumeTag(it)) }
+        if (on) applyResumes(ctx) else jobIds.forEach { dropResume(ctx, it) }
+    }
+
+    /**
+     * Takes away the run that waits to go on with [jobId] after the day's limit. Never one at work: cancelled, it would end
+     * half done and without a word, and it sets what comes after it by itself ([applyResumes]). Answers false for that one.
+     * Asked under the worker's own lock, so that one taking its turn now is seen at work.
+     */
+    private fun dropResume(ctx: Context, jobId: String): Boolean = synchronized(this) {
+        if (jobId in SyncState.running.value) return@synchronized false
+        WorkManager.getInstance(ctx).cancelAllWorkByTag(resumeTag(jobId))
+        true
     }
 
     /** After an edit of [job]: its continuation, if it has one, under the conditions it has now. */
     private fun renewResume(ctx: Context, job: SyncJob) {
-        WorkManager.getInstance(ctx).cancelAllWorkByTag(resumeTag(job.id))
-        DailyResume.active(Store.get(ctx).data, job.id)?.let { applyResume(ctx, job, it.at) }
+        if (dropResume(ctx, job.id)) DailyResume.active(Store.get(ctx).data, job.id)?.let { applyResume(ctx, job, it.at) }
     }
 
     private fun applyWork(ctx: Context, job: SyncJob, ask: Boolean = true): Unit = synchronized(lock) {
@@ -577,8 +624,22 @@ object Scheduler {
         for (job in com.xlollx.songport.shared.Nway.jobsOf(d, groupId)) {
             if (job.id in OfflineQueue.waiting.value) OfflineQueue.cancel(ctx, job.id)
             // Never the work at it now: it ends by itself, as a stopped sync does.
-            if (job.id !in SyncState.running.value && DailyResume.active(d, job.id) == null) WorkManager.getInstance(ctx).cancelAllWorkByTag(resumeTag(job.id))
+            if (DailyResume.active(d, job.id) == null) dropResume(ctx, job.id)
         }
+    }
+
+    /**
+     * "Stop all": every sync at work and every one that waits its turn ([StopAll]), the multi syncs whole, and
+     * the ones that would start by themselves once the connection is back.
+     */
+    fun stopAll(ctx: Context) {
+        val before = Store.get(ctx).data.dailyResume.filterValues { !it.off }.keys
+        StopAll.stop(ctx.env)
+        OfflineQueue.init(ctx)
+        OfflineQueue.waiting.value.forEach { OfflineQueue.cancel(ctx, it) }
+        val d = Store.get(ctx).data
+        // Never the work at it now: it ends by itself, as a stopped sync does.
+        for (id in before) if (d.dailyResume[id]?.off == true) dropResume(ctx, id)
     }
 
     fun cancel(ctx: Context, jobId: String) {
@@ -590,6 +651,7 @@ object Scheduler {
     /** [atStart]: at the start of the process, where nobody used anything yet, so the notification permission is not asked for. */
     fun applyAll(ctx: Context, atStart: Boolean = false) {
         val store = Store.get(ctx)
+        store.armTimed()
         // Work of syncs deleted meanwhile (an old install, a crash between the save and the cancel): it would only log "no longer in the list".
         runCatching {
             OfflineQueue.init(ctx)
@@ -679,12 +741,12 @@ object Scheduler {
      * Several syncs in one worker: a batch transfer of many playlists would otherwise start them all
      * at once and hit the services' rate limits together. Those on the same account run in turn.
      */
-    /** [key]: the batch's own name, so that asking again while it waits or runs starts no second one. */
-    fun runInSequence(ctx: Context, jobIds: List<String>, key: String? = null) {
+    /** [key]: the batch's own name, so that asking again while it waits or runs starts no second one. [scheduled]: with a scheduled run's care, as nobody looks at it. */
+    fun runInSequence(ctx: Context, jobIds: List<String>, key: String? = null, scheduled: Boolean = false) {
         if (jobIds.isEmpty()) return
         val batchId = "batch-" + java.util.UUID.randomUUID()
         val req = OneTimeWorkRequestBuilder<SyncWorker>()
-            .setInputData(workDataOf(SyncWorker.KEY_JOB to batchId, SyncWorker.KEY_JOBS to jobIds.toTypedArray(), SyncWorker.KEY_SCHEDULED to false))
+            .setInputData(workDataOf(SyncWorker.KEY_JOB to batchId, SyncWorker.KEY_JOBS to jobIds.toTypedArray(), SyncWorker.KEY_SCHEDULED to scheduled))
             .addTag("sync")
             .build()
         WorkManager.getInstance(ctx).enqueueUniqueWork("run-${key ?: batchId}", ExistingWorkPolicy.KEEP, req)

@@ -17,9 +17,14 @@ import com.xlollx.songport.sync.ServerLocks
  * place for the app's report and the server's, for [Redact.text]; never shown, never logged. A part
  * that cannot be read is left out: the report still goes, with [Redact]'s own rules.
  */
-class PrivateData(val servers: List<String>, val secrets: List<String>, val people: List<String>) {
+class PrivateData internal constructor(val servers: List<String>, val secrets: List<String>, val people: List<String>, private val plugins: PluginNames?) {
+    constructor(servers: List<String>, secrets: List<String>, people: List<String>) : this(servers, secrets, people, null)
+
     /** [text] as a report may say it. */
-    fun clean(text: String): String = Redact.text(text, servers, secrets, people)
+    fun clean(text: String): String {
+        val t = Redact.text(plugins?.ids(text) ?: text, servers, secrets, people)
+        return plugins?.names(t) ?: t
+    }
 
     companion object {
         fun of(env: Env): PrivateData {
@@ -69,8 +74,11 @@ class PrivateData(val servers: List<String>, val secrets: List<String>, val peop
                 // A connector the user gave a name of their own ("Spotify Anna"): the words that are not a service's.
                 d.settings.connectorNames.values.forEach { n -> people += n.split(' ').filter { it.length >= 3 } }
             }
+            // The web plugins of the person's own making: their names, and where they answer.
+            val (plugins, homes) = PluginNames.of(env)
+            servers += homes
             val services = Providers.all().flatMap { it.displayName.split(' ', '(', ')') + it.displayName + it.id }.map { it.lowercase() }.toSet()
-            return PrivateData(servers.filter { it.isNotBlank() }, secrets.toList(), people.filter { it.trim().lowercase() !in services })
+            return PrivateData(servers.filter { it.isNotBlank() }, secrets.toList(), people.filter { it.trim().lowercase() !in services }, plugins)
         }
 
         private val ADDRESSES = listOf("url", CredentialsProvider.AWAY_URL, "baseUrl", "address", "away")

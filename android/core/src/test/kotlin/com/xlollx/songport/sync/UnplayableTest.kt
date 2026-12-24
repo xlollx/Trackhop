@@ -47,6 +47,23 @@ class UnplayableTest {
         assertTrue(Unplayable.confident(p))
     }
 
+    /** What Spotify plays instead is as sure as its match with the old entry, never sure by itself. */
+    @Test fun theServicesOwnVersionIsComparedWithTheOldEntry() {
+        fun sure(dead: Track, instead: Track) = Unplayable.proposal(UnplayableEntry(dead, 0, Unplayable.REASON_MARKET, instead), emptyList())!!
+            .also { assertEquals("still offered", instead.id, it.track.id) }.let { Unplayable.confident(it) }
+        val studio = t("dead", "Throne", "Bring Me The Horizon", "That's the Spirit", 191_000)
+        assertTrue("the same song on another album", sure(studio, t("re", "Throne", "Bring Me The Horizon", "Best of", 191_400)))
+        assertFalse("a live version", sure(studio, t("re", "Throne - Live at Wembley", "Bring Me The Horizon", "Live at Wembley", 240_000)))
+        assertFalse("a remix", sure(studio, t("re", "Throne (Party Remix)", "Bring Me The Horizon", "Remixes", 215_000)))
+    }
+
+    @Test fun aVersionWithNoNameToCompareItWithIsNotSure() {
+        val same = t("re", "Get Lucky", "Daft Punk")
+        val p = Unplayable.proposal(UnplayableEntry(t("dead", "Get Lucky", "Daft Punk"), 0, Unplayable.REASON_MARKET, same, named = false), emptyList())
+        assertEquals("re", p!!.track.id)
+        assertFalse(Unplayable.confident(p))
+    }
+
     @Test fun proposalNullWhenNothingConvincing() {
         val entry = UnplayableEntry(t("dead", "Get Lucky", "Daft Punk"), 0)
         assertNull(Unplayable.proposal(entry, listOf(t("c", "Imagine", "John Lennon"))))

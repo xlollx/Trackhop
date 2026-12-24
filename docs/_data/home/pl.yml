@@ -9,13 +9,14 @@ tab_phone: Android
 tab_computer: Komputer
 tab_server: Własny serwer
 tab_cloud: 'Chmura'
+iphone_note: "<strong>Masz iPhone'a lub iPada?</strong> Nie ma aplikacji: z Trackhop korzystasz w Safari, na własnym serwerze. <a href='/guide/iphone'>Jak to działa</a>"
 play_alt: "Pobierz z Google Play"
 play_note: 'Już dostępna'
 appgallery_alt: "Odkryj w Huawei AppGallery"
 appgallery_note: "Bez usług Google"
 store_bridge: '<b>Google Play lub AppGallery?</b> Dodaj Trackhop Bridge, by mieć YouTube Music, Amazon Music i więcej'
 fdroid_alt: Pobierz z F-Droid
-fdroid_note: Budowany z kodu źródłowego · nowe wersje kilka dni później
+fdroid_note: "Budowany z kodu źródłowego · może być kilka wersji za GitHubem"
 obtainium_alt: Pobierz przez Obtainium
 obtainium_note: Każde wydanie od razu, aktualizuje się samo
 github_alt: Pobierz APK z GitHub
@@ -56,8 +57,8 @@ card1_title: Z dowolnego serwisu do dowolnego
 card1: "Playlisty, polubione utwory, zapisane albumy i obserwowani wykonawcy. Albo wklej link do dowolnej publicznej playlisty. Nowe w 2.0: jedna playlista dzielona ze znajomymi, z których każdy ma swój serwis. Nowe w 2.1: kilka playlist udostępnionych jednym zaproszeniem."
 card2_title: Według harmonogramu
 card2: "Co godzinę, co 6 godzin, codziennie lub co tydzień. Tylko dodawanie albo także odzwierciedlanie usunięć, z zachowaniem kolejności ze źródła. Także dwukierunkowo, razem z usunięciami."
-card3_title: Nic na ślepo
-card3: "Podgląd przed każdą synchronizacją. Nieznalezione utwory trafiają do sprawdzenia: wybierz właściwy raz, a Trackhop to zapamięta."
+card3_title: Ostatnie słowo należy do Ciebie
+card3: "Podgląd przed każdą synchronizacją. Nieznalezione utwory i niepewne dopasowania trafiają do sprawdzenia: wybierz właściwy raz, a Trackhop to zapamięta."
 card4_title: Twoje konta pozostają Twoje
 card4: Logujesz się na stronie każdego serwisu. Tokeny dostępu są szyfrowane na telefonie i nigdy go nie opuszczają.
 card5_title: Twój własny serwer muzyczny

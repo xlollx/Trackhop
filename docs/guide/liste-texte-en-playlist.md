@@ -1,11 +1,11 @@
 ---
-title: "Transformer une liste de titres en playlist"
+title: "Créer une playlist Spotify à partir d’une liste de titres"
 description: "Collez des lignes du type Artiste - Titre depuis une note, un chat ou une page web et obtenez un fichier de playlist (CSV, M3U ou XSPF), ou une playlist sur Spotify, YouTube Music, Apple Music et d’autres avec l’application. Gratuit et open source."
 lang: fr
 i18n: text-list
 ---
 
-# Transformer une liste de texte en playlist
+# Créer une playlist Spotify à partir d’une liste de titres
 
 Une liste de titres dans une note, un chat, un e-mail, un message de forum ou une page web n’est que
 du texte. Collez-la dans la page de Trackhop et elle devient un fichier de playlist à garder ou à

@@ -96,6 +96,17 @@ class GroupNewsTest {
         assertTrue("a shared folder is read by its usual runs only", GroupNews.wanted(ben.store.data).isEmpty())
     }
 
+    /** Its scheduled runs wait (PluginNeeds): new songs do not make it fail once an hour, and the channel is not asked. */
+    @Test fun aRestoredSyncWithoutItsPluginWaitsForThatNotForNews() {
+        SharedGroups.add(ana, a, listOf(song(4)))
+        ben.store.update { it.copy(pluginWaits = setOf(b.jobId)) }
+        val asked = server.requestCount
+        assertEquals(emptyList<String>(), due())
+        assertEquals(asked, server.requestCount)
+        ben.store.update { it.copy(pluginWaits = emptySet()) }
+        assertEquals(listOf(b.jobId), due())
+    }
+
     @Test fun aChannelOutOfReachIsLeftForTheUsualRun() {
         SharedGroups.add(ana, a, listOf(song(4)))
         ntfy.signIns = setOf("Bearer tk_other")

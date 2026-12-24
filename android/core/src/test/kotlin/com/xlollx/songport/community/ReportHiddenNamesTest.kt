@@ -5,6 +5,10 @@ import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.model.SyncReport
+import com.xlollx.songport.plugins.Capability
+import com.xlollx.songport.plugins.PluginInstaller
+import com.xlollx.songport.plugins.PluginManifests
+import com.xlollx.songport.plugins.PluginStore
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
 import org.junit.After
@@ -12,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** With "Hide playlist names" on: no name leaves, however short or written, and a name that is an ordinary word takes no word of the report with it (review of 23/12/2026, F-6 and F-7). */
 class ReportHiddenNamesTest {
@@ -129,6 +134,36 @@ class ReportHiddenNamesTest {
             "Işık" to "IŞIK", "Işık" to "ISIK", "Straße 7b" to "STRASSE 7B", "ABC mix" to "ＡＢＣ mix", "ＡＢＣ mix" to "ABC mix", "Łódź nocą" to "Lodz noca"))
             assertEquals("$name as $said", "copying [sync 1] now", line(name, "copying $said now"))
         assertEquals("Compleanni di Mar… left", line("Compleanno di Marta", "Compleanni di Mar… left"))
+    }
+
+    /** A web plugin says who wrote it and whose server it is: `Services:` calls it "web plugin", and no line of the log says more. */
+    @Test fun thePluginsNamesAreHidden() {
+        fun manifest(id: String, name: String) = """{"manifest":1,"id":"$id","kind":"web","name":"$name","version":"1.0.0","description":"d","author":"a","license":"MIT","source":"https://example.org/x","official":false,"play":false,"notice":"n","minAppVersion":{"android":"1.0.0","desktop":"1.0.0","docker":"1.0.0"},"capabilities":{"playlists":true},"auth":{"type":"none"},"web":{"base":"https://plugin.example.org/v1"}}"""
+        fun installed(vararg p: Pair<String, String>): ContractEnv.() -> Unit = {
+            val store = PluginStore(File(dataDir, "plugins"), tokens)
+            for ((id, name) in p) {
+                val m = (PluginManifests.parse(manifest(id, name)) as PluginManifests.Parsed.Ok).manifest
+                store.install(PluginInstaller.Candidate(m, m.web.base, false), setOf(Capability.PLAYLISTS))
+            }
+        }
+        val b = build(listOf("Yo"), listOf(
+            "2026-12-22 09:00:00 [Plugins] plugin it.mariorossi.tunes playlists ok 12 ms",
+            "2026-12-22 09:00:00 [Plugins] plugin music.playlist search failed (NETWORK) 12 ms",
+            "2026-12-22 09:00:00 [Plugins] it.mariorossi.tunes: changed by the plugin list",
+            "2026-12-22 09:00:00 [Plugins] plugin org.removed.since tracks HTTP 404 3 ms",
+            "2026-12-22 09:00:00 [Plugins] org.removed.since: changed by the plugin list",
+            "2026-12-22 09:00:00 [Plugins] org.trackhop.community: changed by the plugin list",
+            "2026-12-22 09:00:00 [link] web plugin: Tunes by Mario: HTTP 500",
+            "2026-12-22 09:00:00 [link] web plugin: Mixes: HTTP 500",
+            "2026-12-22 09:00:00 [engine] Yo: Tunes by Mario is turned off or was removed",
+            "2026-12-22 09:00:00 [engine] no mixes, no music playlist",
+        ), errors = mapOf("Yo" to "Mixes: HTTP 500"), vault = installed("it.mariorossi.tunes" to "Tunes by Mario", "music.playlist" to "Mixes"))
+        assertEquals(listOf("plugin [a plugin] playlists ok 12 ms", "plugin [a plugin] search failed (NETWORK) 12 ms", "[a plugin]: changed by the plugin list",
+            "plugin [a plugin] tracks HTTP 404 3 ms", "[a plugin]: changed by the plugin list", "org.trackhop.community: changed by the plugin list",
+            "web plugin: [a plugin]: HTTP 500", "web plugin: [a plugin]: HTTP 500", "[sync 1]: [a plugin] is turned off or was removed", "no mixes, no music playlist"),
+            b.text.substringAfter("\nLog:\n").lines().map { it.substringAfter("] ") })
+        assertTrue(b.text, "ERROR: [a plugin]: HTTP 500" in b.text)
+        assertTrue("what was put in place of a name is not a place to look at", b.points.none { "a plugin" in b.text.substring(it) })
     }
 
     @Test fun aServicesNameIsNotAName() {

@@ -58,6 +58,7 @@ modules:
           - android/bridge/build
           - android/core/build
           - android/ytm/build
+          - android/yandex/build
           - server/build
           - server/.gradle
           - server/.kotlin

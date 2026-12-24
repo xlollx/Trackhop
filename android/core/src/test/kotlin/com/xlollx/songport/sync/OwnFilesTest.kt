@@ -40,6 +40,7 @@ class OwnFilesTest {
     private lateinit var a: WithFiles
     private lateinit var b: MemoryService
     private lateinit var engine: SyncEngine
+    private var now = System.currentTimeMillis()
 
     private fun title(n: String) = mapOf("demo" to "Kitchen demo", "loop" to "Basement loop", "new" to "Yesterday's rain")[n] ?: "Song $n"
     private fun ta(n: String) = Track(id = "a-$n", title = title(n), artists = listOf("Band"), album = "Album", durationMs = 200_000)
@@ -54,7 +55,7 @@ class OwnFilesTest {
         a = WithFiles("spotify")
         b = MemoryService("mb")
         Providers.testDoubles = listOf(a, b)
-        engine = SyncEngine(env)
+        engine = SyncEngine(env, clock = { now })
         val all = (1..60).map { "$it" } + listOf("demo", "loop", "new")
         a.catalogue += all.map { ta(it) }
         b.catalogue += all.map { tb(it) }
@@ -200,7 +201,10 @@ class OwnFilesTest {
         oneWay(mirror = true, files = false)
         filesA += file("loop")
         listA.removeAll { it.id == "a-5" }
-        repeat(2) { run("ab") }
+        // Two files more that the playlist counts and this sync no longer lists: what is missing waits a while (ListingGap), and then goes.
+        run("ab")
+        assertTrue(listB.any { it.id == "b-5" })
+        repeat(2) { now += 24 * 3_600_000L; run("ab") }
         assertTrue(listB.any { it.id == "b-demo" })
         assertFalse(listB.any { it.id == "b-loop" || it.id == "b-5" })
         // And with the sync goes what was kept about it.

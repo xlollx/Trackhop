@@ -1,1 +1,1 @@
-플레이리스트 동기화·옮기기: Spotify, Apple Music, YouTube Music, TIDAL
+플레이리스트 동기화: Spotify, YouTube Music, TIDAL, 내 서버를 내 키로 연결

@@ -1,1 +1,1 @@
-Playlist sync and transfer: Spotify, Apple Music, YouTube Music, TIDAL
+Playlist sync for Spotify, YouTube Music, TIDAL and your server, with your keys

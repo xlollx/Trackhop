@@ -34,6 +34,7 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
     override val beta = false
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsAlbums = true
     override val supportsArtists = true
     override val matchesByMbid = true
@@ -111,7 +112,11 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
      * [extraHeaders]: those of the form (#135), sent from the first request and kept with the sign-in; null keeps the account's.
      */
     suspend fun quickConnectStart(ctx: Env, url: String, extraHeaders: String? = null): QuickConnect {
-        val base = normalizeUrl(url)
+        val base = com.xlollx.songport.net.TypedAddress.resolve(url)
+        return try { quickConnectAt(ctx, base, extraHeaders) } catch (e: java.io.IOException) { throw sayNoHttps(ctx, base, e) }
+    }
+
+    private suspend fun quickConnectAt(ctx: Env, base: String, extraHeaders: String?): QuickConnect {
         val root = apiRoot(base)
         val device = newDeviceId(ctx)
         useHeaders(ctx, base, null, extraHeaders)
@@ -416,7 +421,13 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
 
     override val searchesTitleOnly: Boolean get() = true
 
-    override suspend fun search(ctx: Env, track: Track): List<Track> {
+    override val scoresAllOfArtist: Boolean get() = true
+
+    /** For a sync, which adds the artist's songs itself, read once in a run ([artistSongs]). */
+    override suspend fun searchFor(ctx: Env, track: Track, playlistId: String?): List<Track> = search(ctx, track, withArtist = false)
+    override suspend fun search(ctx: Env, track: Track): List<Track> = search(ctx, track, withArtist = true)
+
+    private suspend fun search(ctx: Env, track: Track, withArtist: Boolean): List<Track> {
         when (track.kind) {
             // Jellyfin's search term matches names: the album title alone finds the album, the artist filters after.
             Track.KIND_ALBUM -> return api(ctx, "GET", "/Items?UserId=${uid(ctx)}&searchTerm=${Http.enc(Matcher.searchTitle(track.title))}&IncludeItemTypes=MusicAlbum&Recursive=true&Limit=8")["Items"].arr
@@ -440,19 +451,18 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         var found = Matcher.searchByTitles(track) { find(it) }
         // Nothing close by name: the library may name the piece another way than the source does (a
         // title in another language, other punctuation), so the artist's own songs are scored too (#57).
-        if (track.artists.isNotEmpty() && found.none { Matcher.score(track, it, Matcher.SERVER_POLICY) >= Matcher.DEFAULT_THRESHOLD }) {
+        if (withArtist && track.artists.isNotEmpty() && found.none { Matcher.score(track, it, Matcher.SERVER_POLICY) >= Matcher.DEFAULT_THRESHOLD }) {
             val ids = found.mapTo(HashSet()) { it.id }
-            found = found + artistSongs(ctx, track.artists).filter { ids.add(it.id) }
+            found = found + artistSongs(ctx, Matcher.artistNames(track.artists.first())).filter { ids.add(it.id) }
         }
         // The closest first: a search by the bare title brings every part of the piece, the right one may be the sixth.
         return Matcher.byArtist(track, found).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(5)
     }
 
-    /** The songs of the library's artist named like the first of [artists]; none when there is no such artist or the server refuses. */
-    private suspend fun artistSongs(ctx: Env, artists: List<String>): List<Track> = try {
-        val name = artists.first().let { Matcher.primaryArtist(it) ?: it }.trim()
-        val want = Matcher.normalizeArtist(name)
-        val ids = artistIds(ctx, name, want)
+    /** The songs of the library's artist named like one of [names]; none when there is no such artist or the server refuses. */
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> = try {
+        var ids = emptyList<String>()
+        for (name in names.flatMap { listOf(it) + Matcher.otherApostrophes(it) }) if (ids.isEmpty()) ids = artistIds(ctx, name, Matcher.normalizeArtist(name))
         if (ids.isEmpty()) emptyList()
         else api(ctx, "GET", "/Items?UserId=${uid(ctx)}&ArtistIds=${ids.joinToString(",")}&IncludeItemTypes=Audio&Recursive=true&Limit=$ARTIST_SONGS&Fields=$SONG_FIELDS")["Items"].arr
             .mapNotNull { toTrack(it) }
@@ -572,9 +582,12 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
         val gone = tracks.mapNotNull { it.itemId }
         // Jellyfin 10.9+ gives every copy of a song the same entry id, and deleting it drops them all:
         // when a copy has to stay, the list is written back whole.
-        keptAfterRemoving(tracks(ctx, playlistId), gone)?.let { kept ->
-            api(ctx, "POST", "/Playlists/$playlistId", jsonObj("Ids" to kept.map { it.id }))
-            return
+        if (keptAfterRemoving(tracks(ctx, playlistId), gone) != null) {
+            val whole = com.xlollx.songport.sync.WholeList.twice(ctx, this) { tracks(ctx, playlistId) }
+            keptAfterRemoving(whole, gone)?.let { kept ->
+                api(ctx, "POST", "/Playlists/$playlistId", jsonObj("Ids" to kept.map { it.id }))
+                return
+            }
         }
         gone.chunked(50).forEach { chunk ->
             api(ctx, "DELETE", "/Playlists/$playlistId/Items?EntryIds=${chunk.joinToString(",")}")
@@ -590,9 +603,10 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
      */
     override val canReorder: Boolean get() = true
     override val reorderWritesWhole: Boolean get() = true
+    override fun orderDropsUnlisted(current: List<Track>): Boolean = current.mapTo(HashSet()) { it.itemId ?: it.id }.size != current.size
     override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
         val keys = current.map { it.itemId ?: it.id }
-        if (keys.toSet().size != keys.size) {
+        if (orderDropsUnlisted(current)) {
             api(ctx, "POST", "/Playlists/$playlistId", jsonObj("Ids" to ordered.map { it.id }))
             return
         }

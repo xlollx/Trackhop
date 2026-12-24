@@ -21,3 +21,5 @@ include ':core'
 include ':bridge'
 // The YouTube Music web client without Android: shared by :bridge and the server build.
 include ':ytm'
+// A read-only connector of its own module, in the GitHub/F-Droid build and the server only.
+include ':yandex'

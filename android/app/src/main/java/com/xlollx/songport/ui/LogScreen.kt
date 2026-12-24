@@ -248,7 +248,7 @@ private fun ReportRow(r: SyncReport, job: SyncJob?, snackbar: SnackbarHostState,
                         }
                     }
                 }
-                val canRestore = job != null && r.removedTracks.isNotEmpty()
+                val canRestore = remember(job, r.removedTracks) { job != null && r.removedTracks.isNotEmpty() && SyncEngine(ctx).cannotRestore(job) == null }
                 val canReview = job != null && (r.unmatchedTracks.isNotEmpty() || r.reviewTracks.isNotEmpty())
                 if (hasDetails || canRestore || canReview || canSave) {
                     // Wraps where the buttons do not fit on one line (a narrow phone, a large font, long words).

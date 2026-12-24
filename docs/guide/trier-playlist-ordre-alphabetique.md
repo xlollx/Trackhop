@@ -1,11 +1,11 @@
 ---
-title: "Trier une playlist par ordre alphabétique, par artiste ou par date d’ajout"
+title: "Trier une playlist Spotify par ordre alphabétique"
 description: "Classez une playlist de A à Z par titre ou par artiste, du plus ancien au plus récent ou l’inverse, ou mélangez-la. Avec l’application sur Spotify, YouTube Music, Apple Music et d’autres, ou depuis un fichier de playlist dans votre navigateur. Gratuit et open source."
 lang: fr
 i18n: sort-alpha
 ---
 
-# Trier une playlist par ordre alphabétique
+# Trier une playlist Spotify par ordre alphabétique
 
 Une playlist garde l’ordre dans lequel ses titres ont été ajoutés. Pour l’avoir de A à Z par titre,
 de A à Z par artiste, du plus ancien au plus récent ou l’inverse, ou dans un ordre aléatoire,

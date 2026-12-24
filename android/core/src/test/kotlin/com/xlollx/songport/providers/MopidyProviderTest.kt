@@ -65,8 +65,11 @@ class MopidyProviderTest {
 
     @After fun stop() = server.stop(0)
 
+    /** The next listing lacks its last track. */
+    private var shortOnce = false
     private fun playlistJson(uri: String): String {
-        val (name, uris) = playlists[uri] ?: return "null"
+        val (name, all) = playlists[uri] ?: return "null"
+        val uris = if (shortOnce) all.dropLast(1).also { shortOnce = false } else all
         // As the m3u backend reads its file: uri and name, no artist, no length.
         val tracks = uris.joinToString(",") { u -> """{"__model__":"Track","uri":"$u","name":"${library.firstOrNull { it.uri == u }?.name ?: "Radio"}"}""" }
         return """{"__model__":"Playlist","uri":"$uri","name":"$name","tracks":[$tracks],"last_modified":1700000000000}"""
@@ -178,6 +181,16 @@ class MopidyProviderTest {
         p.removeTracks(ctx, id, listOf(tracks[1].copy(itemId = "1"), tracks[3]))
         assertEquals(listOf(library[1].uri, "http://radio.example/stream"), playlists.getValue(id).second)
         assertEquals(0, calls.count { it.method == "core.playlists.save" })
+    }
+
+    /** The playlist is saved again whole: from a listing with a song less, that song went too. */
+    @Test fun aListingGivenInPartOnceTakesNoTrackAway() = runBlocking {
+        p.login(ctx, url, "", "")
+        val id = "m3u:Funky%20Beats.m3u8"
+        val before = playlists.getValue(id).second.toList()
+        shortOnce = true
+        p.addTracks(ctx, id, listOf(p.search(ctx, com.xlollx.songport.model.Track("x", library[0].name, listOf(library[0].artist))).first()))
+        assertEquals(before + library[0].uri, playlists.getValue(id).second)
     }
 
     @Test fun deletesAndDoesNotOfferARename() = runBlocking {

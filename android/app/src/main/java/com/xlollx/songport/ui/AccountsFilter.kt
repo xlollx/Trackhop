@@ -17,7 +17,7 @@ data class AccountEntry(
     val customName: String?,
     /** The account it is signed in as ("Connected as …"), if known. */
     val connectedAs: String?,
-    /** A web sign-in connector ([com.xlollx.songport.providers.MusicProvider.pluginBased]). */
+    /** A web sign-in connector ([com.xlollx.songport.providers.MusicProvider.pluginBased]), or another that is not on an official API. */
     val web: Boolean,
     val connected: Boolean,
 )

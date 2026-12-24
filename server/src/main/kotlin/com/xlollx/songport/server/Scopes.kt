@@ -69,7 +69,7 @@ internal object Scopes {
         "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "test_service" to READ, "scan_library" to READ,
         "vanished_songs" to READ, "list_playlist_versions" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "preview_playlist_rules" to READ, "playlist_link" to READ,
         // Running syncs and what their runs leave to decide.
-        "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
+        "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "stop_all_syncs" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
         "resume_sync" to SYNCS_RUN, "review_tracks" to SYNCS_RUN, "fix_songs" to SYNCS_RUN,
         // The syncs themselves, and the File playlists they read.
         "save_playlist_rules" to SYNCS_MANAGE, "create_sync" to SYNCS_MANAGE, "edit_sync" to SYNCS_MANAGE, "delete_sync" to SYNCS_MANAGE, "delete_multi_sync" to SYNCS_MANAGE, "move_sync" to SYNCS_MANAGE,
@@ -100,9 +100,9 @@ internal object Scopes {
     val ROUTES: Map<String, String> = mapOf(
         // Look-ups sent as POST: they change nothing.
         "POST /convert" to READ, "POST /files/try" to READ, "POST /services/{}/test" to READ, "POST /tools/compatibility" to READ,
-        "POST /rules/preview" to READ, "POST /tools/overlap" to READ, "POST /tools/roast" to READ, "POST /tools/songs" to READ, "POST /tools/nolyrics/lookup" to READ, "POST /syncs/spread" to READ,
+        "POST /rules/preview" to READ, "POST /tools/overlap" to READ, "POST /tools/roast" to READ, "POST /tools/songs" to READ, "POST /tools/chat" to READ, "POST /tools/nolyrics/lookup" to READ, "POST /syncs/spread" to READ,
         // syncs.run
-        "POST /syncs/run" to SYNCS_RUN, "POST /syncs/run-all" to SYNCS_RUN, "POST /syncs/{}/run" to SYNCS_RUN, "POST /syncs/{}/stop" to SYNCS_RUN,
+        "POST /syncs/run" to SYNCS_RUN, "POST /syncs/run-all" to SYNCS_RUN, "POST /syncs/stop-all" to SYNCS_RUN, "POST /syncs/{}/run" to SYNCS_RUN, "POST /syncs/{}/stop" to SYNCS_RUN,
         "POST /syncs/{}/pause" to SYNCS_RUN, "POST /syncs/{}/resume" to SYNCS_RUN, "POST /syncs/{}/decisions" to SYNCS_RUN, "POST /runs/{}/review" to SYNCS_RUN,
         "POST /multi/{}/run" to SYNCS_RUN, "POST /multi/{}/stop" to SYNCS_RUN, "POST /tofix" to SYNCS_RUN,
         // syncs.manage
@@ -115,7 +115,7 @@ internal object Scopes {
         "PATCH /multi/{}/targets/{}" to SYNCS_MANAGE, "DELETE /multi/{}/targets/{}" to SYNCS_MANAGE,
         "POST /services/radio" to SYNCS_MANAGE, "POST /services/shazam" to SYNCS_MANAGE,
         "POST /files/{}" to SYNCS_MANAGE, "PUT /files/{}" to SYNCS_MANAGE, "DELETE /files/{}" to SYNCS_MANAGE, "PUT /files/settings" to SYNCS_MANAGE,
-        "POST /files/text" to SYNCS_MANAGE, "POST /files/songs" to SYNCS_MANAGE, "POST /tools/newpipe" to SYNCS_MANAGE, "POST /files/zip" to SYNCS_MANAGE, "POST /wanted/file-playlist" to SYNCS_MANAGE,
+        "POST /files/text" to SYNCS_MANAGE, "POST /files/songs" to SYNCS_MANAGE, "POST /files/chat" to SYNCS_MANAGE, "POST /tools/newpipe" to SYNCS_MANAGE, "POST /files/zip" to SYNCS_MANAGE, "POST /wanted/file-playlist" to SYNCS_MANAGE,
         // playlists.write
         "POST /services/{}/playlists" to PLAYLISTS, "PATCH /services/{}/playlists/{}" to PLAYLISTS, "DELETE /services/{}/playlists/{}" to PLAYLISTS,
         "POST /services/{}/playlists/{}/tracks" to PLAYLISTS, "DELETE /services/{}/playlists/{}/tracks" to PLAYLISTS,
@@ -153,8 +153,8 @@ internal object Scopes {
     /** The scope the API call [method] [rest] (the path after /api/v1) needs: [READ] for a GET (but one), [FULL] for one not in [ROUTES]. */
     fun forRoute(method: String, rest: List<String>, query: Map<String, String> = emptyMap()): String {
         val m = method.uppercase()
-        // A report's answer is asked of the database, with the report's key.
-        if ((m == "GET" || m == "HEAD") && rest.size == 2 && rest[0] == "community") return FULL
+        // A report's answer is asked of the database, with the report's key. Where there are no reports it is an address like any other.
+        if ((m == "GET" || m == "HEAD") && rest.size == 2 && rest[0] == "community" && com.xlollx.songport.community.Community.offered) return FULL
         if (m == "GET" || m == "HEAD") return READ
         // Crowded syncs: looked at freely, new times saved only with syncs.manage.
         if (m == "POST" && rest == listOf("syncs", "spread") && query["apply"] == "true") return SYNCS_MANAGE

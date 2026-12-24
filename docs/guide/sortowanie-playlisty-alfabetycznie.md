@@ -1,11 +1,11 @@
 ---
-title: "Sortowanie playlisty alfabetycznie, według wykonawcy lub daty dodania"
+title: "Jak posortować playlistę na Spotify alfabetycznie"
 description: "Ułóż playlistę od A do Z według tytułu lub wykonawcy, od najstarszych lub od najnowszych utworów, albo ją wymieszaj. W aplikacji na Spotify, YouTube Music, Apple Music i innych albo z pliku playlisty w przeglądarce. Za darmo, z otwartym kodem źródłowym."
 lang: pl
 i18n: sort-alpha
 ---
 
-# Sortowanie playlisty alfabetycznie
+# Jak posortować playlistę na Spotify alfabetycznie
 
 Playlista zachowuje kolejność, w jakiej dodawano do niej utwory. Żeby ułożyć ją od A do Z według
 tytułu, od A do Z według wykonawcy, od najstarszych lub od najnowszych utworów albo w kolejności

@@ -11,7 +11,7 @@ i18n: start
 
 | Dónde | Notas |
 |---|---|
-| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Compilada por F-Droid desde el código fuente y firmada con la misma clave que el APK de GitHub (build reproducible): se actualizan entre sí. Las versiones nuevas llegan unos días después que a GitHub. |
+| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Compilada por F-Droid desde el código fuente y firmada con la misma clave que el APK de GitHub (build reproducible): se actualizan entre sí. Puede ir varias versiones por detrás de GitHub. |
 | [Obtainium](https://github.com/ImranR98/Obtainium) | Añade `https://github.com/xlollx/Trackhop`: cada versión llega sola al móvil. |
 | [GitHub](https://github.com/xlollx/Trackhop/releases/latest) | El APK firmado de cada versión. |
 | [Huawei AppGallery](https://appgallery.huawei.com/app/C119677919) | La versión de la tienda: solo API oficiales. El plugin gratuito [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) añade las vías rápidas. |

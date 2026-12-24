@@ -118,10 +118,11 @@ internal class CliParity(private val c: CliCommands) {
                 "Three calls, one after the other, each with what the service answered: the first thing to look at when a sync stops.\nExit code 1 when one failed."),
             Cli.Cmd("roast", "Tools", listOf("roast <service> <playlist> [--level gentle|spicy|savage] [--explicit-words]"), "your own AI teases a playlist",
                 "Your AI is the one set up on the page (Tools, Playlist generator). Only the playlist's name and a summary of its songs go to it."),
-            Cli.Cmd("songs", "Tools", listOf("songs <file>|- [--ask-ai] [--save-as NAME [--all]] [--json]"), "the songs named in a text: a discussion, a chat or an article you copied",
+            Cli.Cmd("songs", "Tools", listOf("songs <file>|- [--ask-ai] [--save-as NAME [--all]] [--json]"), "the songs named in a text, or in a chat you exported",
                 "Reads links to a song, \"Artist - Title\" and \"Title\" by Artist, each once; - reads the text from standard input. A line that may be no song\n" +
                     "is marked with ?. --save-as keeps the others as a File playlist (--all: every one). --ask-ai: your own AI looks too: the text goes to its provider, other people's words included, up to 96,000 characters.\n" +
-                    "No page is opened for its text: copy the words yourself."),
+                    "No page is opened for its text: copy the words yourself. <file> can also be a chat's export: Telegram Desktop's result.json (format JSON) or WhatsApp's .txt or .zip.\n" +
+                    "Then its audio files, links and names are listed in the order of the chat; people's names and other messages are neither kept nor shown, and no AI is asked."),
             Cli.Cmd("newpipe", "Tools", listOf("newpipe <backup.zip> <service> <playlist>... [--save-as FILE]"), "playlists added to a copy of your NewPipe backup",
                 "The backup is the .zip of NewPipe's Export database: it is only read. The copy (<backup>-Trackhop.zip, or --save-as) goes back with Import database;\n" +
                     "what you do in NewPipe between the two is lost. Songs are looked for on YouTube (a connected account); the ones not found are listed."),
@@ -713,24 +714,49 @@ internal class CliParity(private val c: CliCommands) {
 
     private fun songsInText(p: List<String>, o: Cli.Opts): Int {
         val path = p.singleOrNull() ?: throw Cli.Failure(2, "usage: trackhop songs <file>|- [--ask-ai] [--save-as NAME [--all]]")
-        val text = if (path == "-") System.`in`.readBytes().toString(Charsets.UTF_8)
-            else java.io.File(path).takeIf { it.isFile }?.let { com.xlollx.songport.sync.PlaylistFiles.decode(it.readBytes()) } ?: throw Cli.Failure(2, "no file at $path")
         val name = o.value("save-as"); val all = o.has("all")
+        val file = if (path == "-") null else java.io.File(path).takeIf { it.isFile } ?: throw Cli.Failure(2, "no file at $path")
+        if (file != null && exportedChat(file)) {
+            if (o.has("ask-ai")) throw Cli.Failure(2, "${file.name} is an exported chat: Trackhop reads it itself, it is never sent to an AI. Leave --ask-ai out.")
+            return chat(file, name, all)
+        }
+        val text = file?.let { com.xlollx.songport.sync.PlaylistFiles.decode(it.readBytes()) } ?: System.`in`.readBytes().toString(Charsets.UTF_8)
         val r = api.post(if (name != null) "files/songs" else "tools/songs", buildJsonObject {
             put("text", text)
             if (o.has("ask-ai")) put("ai", true)
             if (name != null) { put("name", name); if (all) put("all", true) }
         }).jsonObject
         if (c.asJson) return print(r).let { 0 }
-        r.list("songs").forEach { t ->
-            val who = t.s("artist").let { if (it.isEmpty()) "" else "$it - " }
-            out.println("${if (t.b("sure")) " " else "?"} $who${t.s("title")}${if (t.n("times") > 1) "  x${t.n("times")}" else ""}")
-        }
+        printSongs(r)
         if (r.list("songs").isEmpty()) out.println("No songs found: names are read as Artist - Title, one or more on a line.")
         if (r.n("unreadLinks") > 0) out.println("Links that could not be read: ${r.n("unreadLinks")}")
         if (r.n("readChars") > 0) out.println("The text is very long: only its first ${r.n("readChars")} characters were read.")
         if (r.n("aiReadChars") > 0) out.println("Your AI read only the first ${r.n("aiReadChars")} characters.")
         r["aiError"].str()?.let { out.println("Your AI did not answer: $it") }
+        if (name != null) out.println("Saved ${r.s("name")}: ${r.n("tracks")} songs")
+        return 0
+    }
+
+    private fun printSongs(r: JsonObject) = r.list("songs").forEach { t ->
+        val who = t.s("artist").let { if (it.isEmpty()) "" else "$it - " }
+        out.println("${if (t.b("sure")) " " else "?"} $who${t.s("title")}${if (t.n("times") > 1) "  x${t.n("times")}" else ""}")
+    }
+
+    /** A chat's export by how it begins, or the .zip one comes in (no text to look for songs in is a .zip). */
+    private fun exportedChat(f: java.io.File): Boolean = f.inputStream().use { it.readNBytes(16 * 1024) }
+        .let { b -> String(b, Charsets.UTF_8).let { it.startsWith("PK\u0003\u0004") || com.xlollx.songport.sync.ChatExport.looksLike(it) } }
+
+    private fun chat(file: java.io.File, name: String?, all: Boolean): Int {
+        val r = Json.parseToJsonElement(api.rawFile("POST", if (name != null) "files/chat?name=${enc(name)}${if (all) "&all=true" else ""}" else "tools/chat", file)).jsonObject
+        if (c.asJson) return print(r).let { 0 }
+        printSongs(r)
+        r["read"]?.jsonObject?.let { n ->
+            out.println("Messages read: ${n.n("messages")}. Audio files: ${n.n("audio")}, links to a song: ${n.n("links")}, names: ${n.n("names")}.")
+            if (n.n("chats") > 1) out.println("Songs of all the ${n.n("chats")} chats in the file: for one alone, export only that chat.")
+        }
+        if (r.list("songs").isEmpty()) out.println("No songs found in this chat.")
+        if (r.n("unreadLinks") > 0) out.println("Links that could not be read: ${r.n("unreadLinks")}")
+        if (r.b("more")) out.println("The chat names more songs than these: only the first ${com.xlollx.songport.sync.ChatExport.MAX_SONGS} are taken.")
         if (name != null) out.println("Saved ${r.s("name")}: ${r.n("tracks")} songs")
         return 0
     }

@@ -49,7 +49,8 @@ internal class CliCommands(
         "edit" -> editSync(p, o).also { unused(o) }
         "delete", "rm" -> deleteSync(one(p, "delete <sync>"), o.has("yes"))
         "move" -> { need(p, 2, "move <sync> <position|up|down|top|bottom>"); move(p.dropLast(1).joinToString(" "), p.last()) }
-        "stop", "pause", "resume" -> runState(one(p, "$command <sync>"), command)
+        "stop" -> if (o.has("all")) stopAll(p) else runState(p.joinToString(" ").ifBlank { throw Cli.Failure(2, "usage: trackhop stop <sync> | --all") }, command)
+        "pause", "resume" -> runState(one(p, "$command <sync>"), command)
         "preview" -> preview(one(p, "preview <sync>"))
         "runs" -> runs(p.takeIf { it.isNotEmpty() }?.joinToString(" "), o)
         "report" -> if (p.isEmpty()) issue(o) else report(p.joinToString(" "))
@@ -150,6 +151,7 @@ internal class CliCommands(
     private fun result(r: JsonObject?): String {
         if (r == null) return "no runs yet"
         if (!r.b("ok")) return "failed: ${r.s("error")}"
+        if (r.b("stopped")) return "stopped before it started"
         val extra = listOfNotNull(
             r.n("notFound").takeIf { it > 0 }?.let { "$it not found" },
             r.n("toCheck").takeIf { it > 0 }?.let { "$it to check" },
@@ -221,6 +223,9 @@ internal class CliCommands(
             all -> allSyncs().filter { it.b("enabled") }
             else -> p.map { sync(it) }
         }
+        // Stopped before its turn, a sync has no new last result: the newest run in its history says so.
+        fun neverStarted(o: JsonObject) = (o["runs"] as? JsonArray)?.firstOrNull()?.jsonObject?.takeIf { it.b("stopped") }
+        val stoppedBefore = if (wait) targets.associate { it.s("id") to neverStarted(api.get("syncs/${enc(it.s("id"))}").jsonObject)?.s("id") } else emptyMap()
         if (group.isNotEmpty()) { if (targets.isNotEmpty()) api.post("syncs/run?$group") }
         else if (all) api.post("syncs/run-all") else targets.forEach {
             val body = if (confirmRemovals || retryNotFound) buildJsonObject { if (confirmRemovals) put("confirmRemovals", true); if (retryNotFound) put("retryNotFound", true) } else null
@@ -241,9 +246,10 @@ internal class CliCommands(
                 val id = t.s("id")
                 if (id in done) continue
                 val o = api.get("syncs/${enc(id)}").jsonObject
-                val last = o["lastResult"] as? JsonObject
-                if (!o.b("running") && last != null && last.s("id") != before[id]) {
-                    done[id] = o
+                val stopped = neverStarted(o)?.takeIf { it.s("id") != stoppedBefore[id] }
+                val last = stopped ?: o["lastResult"] as? JsonObject
+                if (!o.b("running") && last != null && (stopped != null || last.s("id") != before[id])) {
+                    done[id] = JsonObject(o + ("lastResult" to last))
                     if (!asJson) out.println("${o.s("name")}: ${result(last)}")
                 }
             }
@@ -720,6 +726,14 @@ internal class CliCommands(
         val target = sync(ask)
         val r = api.post("syncs/${enc(target.s("id"))}/$what").jsonObject
         if (asJson) print(r) else out.println("${target.s("name")}: ${when (what) { "stop" -> "stopping"; "pause" -> "paused"; else -> "running again" }}")
+        return 0
+    }
+
+    private fun stopAll(p: List<String>): Int {
+        if (p.isNotEmpty()) throw Cli.Failure(2, "name the sync, or say --all: one of the two")
+        val r = api.post("syncs/stop-all").jsonObject
+        val n = r.n("stopped")
+        if (asJson) print(r) else out.println(if (n == 0) "Nothing is running." else "Stopping ${if (n == 1) "1 sync" else "$n syncs"}. What is written stays, and the next run goes on as usual.")
         return 0
     }
 
@@ -1221,10 +1235,17 @@ internal class CliCommands(
         if (com.xlollx.songport.data.EncryptedBackup.isEncrypted(String(bytes, Charsets.UTF_8))) return configImportEncrypted(f, bytes, dryRun, o)
         val r = Json.parseToJsonElement(api.raw("POST", "config" + if (dryRun) "?dryRun=true" else "", bytes)).jsonObject
         if (asJson) return print(r).let { 0 }
-        val what = "${r.n("syncs")} syncs, ${r.n("matches")} matches chosen by hand, ${r.n("files")} File playlists, ${r.n("channels")} notification channels"
+        val what = "${r.n("syncs")} syncs, ${chosen(r)} matches chosen by hand, ${r.n("files")} File playlists, ${r.n("channels")} notification channels"
         out.println(if (r.b("imported")) "Imported $what. Connect the services again: the syncs carry on from there." else "${f.name} holds $what${r.s("writtenBy").takeIf { it.isNotEmpty() }?.let { ", from $it" } ?: ""}. Nothing changed (--dry-run).")
+        missing(r)
         return 0
     }
+
+    /** What the file's syncs need and is not here, then what is to be chosen again, as the server says it. */
+    private fun missing(r: JsonObject) = listOf("missing", "chooseAgain").flatMap { k -> r[k]?.jsonArray?.mapNotNull { it.str() }.orEmpty() }.forEach { out.println(it) }
+
+    /** A server older than 2.5.0 only says how many matches there are. */
+    private fun chosen(r: JsonObject) = if (r["chosenMatches"] != null) r.n("chosenMatches") else r.n("matches")
 
     /**
      * An encrypted file: its password (asked, or TRACKHOP_BACKUP_PASSWORD) goes in a header;
@@ -1244,16 +1265,18 @@ internal class CliCommands(
         }
         val r = Json.parseToJsonElement(answer).jsonObject
         if (asJson) return print(r).let { 0 }
-        val what = "${r.n("syncs")} syncs, ${r.n("matches")} matches chosen by hand, ${r.n("files")} File playlists, ${r.n("channels")} notification channels, ${r.n("signIns")} sign-ins, ${r.n("webSignIns")} web sign-ins"
+        val what = "${r.n("syncs")} syncs, ${chosen(r)} matches chosen by hand, ${r.n("files")} File playlists, ${r.n("channels")} notification channels, ${r.n("signIns")} sign-ins, ${r.n("webSignIns")} web sign-ins"
         val conflicts = r["conflicts"]?.jsonArray?.mapNotNull { it.str() }.orEmpty()
         if (!r.b("imported")) {
             out.println("${f.name} holds $what${r.s("writtenBy").takeIf { it.isNotEmpty() }?.let { ", from $it" } ?: ""}. Nothing changed (--dry-run).")
             if (conflicts.isNotEmpty()) out.println("Sign-ins already here, kept unless --replace-sign-ins: ${conflicts.joinToString(", ")}")
+            missing(r)
             return 0
         }
         out.println("Imported $what. Sign-ins restored: ${r.n("restored")}${if (r.n("kept") > 0) ", ${r.n("kept")} of this Trackhop's own kept (--replace-sign-ins replaces them)" else ""}.")
         if (r.b("webSkipped")) out.println("The web sign-ins come from a phone's Trackhop Bridge (or are not allowed here) and were not used: paste those services' cookies again.")
         if (r.n("paused") > 0) out.println("${r.n("paused")} scheduled syncs from the other device were turned off here (--replaces-device keeps them on).")
+        missing(r)
         if (o.has("replaces-device")) out.println("Now turn off or uninstall Trackhop on the other device, or both will run the same syncs.")
         return 0
     }

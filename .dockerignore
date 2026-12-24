@@ -2,6 +2,7 @@
 *
 !android/core
 !android/ytm
+!android/yandex
 !android/bridge/src/main/java
 !android/app/build.gradle
 !android/app/src/main/res
@@ -9,6 +10,7 @@
 !server
 android/core/build
 android/ytm/build
+android/yandex/build
 server/build
 server/.gradle
 server/.kotlin
