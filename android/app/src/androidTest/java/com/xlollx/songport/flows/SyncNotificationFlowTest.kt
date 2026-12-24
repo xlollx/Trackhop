@@ -327,8 +327,9 @@ class SyncNotificationFlowTest : FlowTest() {
     /**
      * A sync paused for longer than Android lets its work last (ten minutes for a scheduled one): the work is stopped,
      * and started again while the sync still waits for Resume, with nothing to do. Resumed, the sync goes on to its end;
-     * it stopped there without a word, until its next schedule, if it had one. Here the work asks for a battery that is
-     * not low: that is how the test has Android stop it and start it again.
+     * it stopped there without a word, until its next schedule, if it had one. Here the work asks for a phone that charges:
+     * that is how the test has Android stop it and start it again (never a low battery: the system's own dialog about it
+     * stays over the tests that follow).
      */
     @Test
     fun aPausedRunThatAndroidStoppedGoesOnWhenResumed() {
@@ -337,7 +338,7 @@ class SyncNotificationFlowTest : FlowTest() {
         instr.runOnMainSync { store.update { it.copy(jobs = listOf(job)) }; store.flush() }
         val wm = WorkManager.getInstance(app)
         val work = OneTimeWorkRequestBuilder<SyncWorker>()
-            .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
+            .setConstraints(Constraints.Builder().setRequiresCharging(true).build())
             .setInputData(workDataOf(SyncWorker.KEY_JOB to job.id, SyncWorker.KEY_SCHEDULED to true))
             .build()
         fun state() = wm.getWorkInfoById(work.id).get()?.state
@@ -350,7 +351,7 @@ class SyncNotificationFlowTest : FlowTest() {
             FakeWorld.hold = null
             hold.complete(Unit)
             waitFor("paused for real", 20_000) { SyncState.run(job.id) == SyncState.Run.PAUSED }
-            shell("dumpsys battery unplug"); shell("dumpsys battery set level 5")
+            shell("dumpsys battery unplug"); shell("dumpsys battery set status 3")
             waitFor("its work stopped by Android", 60_000) { state() == WorkInfo.State.ENQUEUED }
             assertEquals("still paused", SyncState.Run.PAUSED, SyncState.run(job.id))
             shell("dumpsys battery reset")
@@ -380,7 +381,7 @@ class SyncNotificationFlowTest : FlowTest() {
         instr.runOnMainSync { store.update { it.copy(jobs = jobs) }; store.flush() }
         val wm = WorkManager.getInstance(app)
         val work = OneTimeWorkRequestBuilder<SyncWorker>()
-            .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
+            .setConstraints(Constraints.Builder().setRequiresCharging(true).build())
             .setInputData(workDataOf(SyncWorker.KEY_JOB to "batch-long-pause", SyncWorker.KEY_JOBS to jobs.map { it.id }.toTypedArray(), SyncWorker.KEY_SCHEDULED to true))
             .build()
         fun state() = wm.getWorkInfoById(work.id).get()?.state
@@ -394,7 +395,7 @@ class SyncNotificationFlowTest : FlowTest() {
             FakeWorld.hold = null
             hold.complete(Unit)
             waitFor("paused for real", 20_000) { SyncState.run(first) == SyncState.Run.PAUSED }
-            shell("dumpsys battery unplug"); shell("dumpsys battery set level 5")
+            shell("dumpsys battery unplug"); shell("dumpsys battery set status 3")
             waitFor("its work stopped by Android", 60_000) { state() == WorkInfo.State.ENQUEUED }
             shell("dumpsys battery reset")
             waitFor("started again, the next one waits under the pause too", 180_000) {
