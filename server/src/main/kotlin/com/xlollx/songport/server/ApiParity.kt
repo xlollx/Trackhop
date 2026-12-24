@@ -22,6 +22,7 @@ internal fun Web.apiParity(ex: HttpExchange, method: String, rest: List<String>,
     if (apiSchedules(method, rest, ::body, json, error)) return true
     if (apiBlocklist(method, rest, ::body, json, error)) return true
     if (apiPlugins(method, rest, query, ::body, json, error)) return true
+    if (apiDiy(ex, method, rest, query, ::body, json, error)) return true
     if (apiCommunity(method, rest, ::body, json, error)) return true
     if (apiTransfers(method, rest, ::body, json, error)) return true
     if (apiCopies(method, rest, ::body, json, error)) return true
