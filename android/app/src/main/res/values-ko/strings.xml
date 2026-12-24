@@ -4968,4 +4968,15 @@
     <string name="likes_remove_confirm">%2$s에서 선택한 곡(%1$d)의 좋아요를 취소할까요? “%3$s”에서 빠져요.</string>
     <string name="removal_still_listed">%1$s에 아직 표시돼요</string>
     <string name="unplayable_to_do">남은 항목: %1$d개. %2$s</string>
+    <string name="again_title">여기에서 남은 일</string>
+    <string name="again_backups">파일을 저장한 곳에서는 자동 백업이 켜져 있었어요(%1$s). 파일이 자동으로 켜지는 않으니, 여기서 언제 실행할지 선택하세요.</string>
+    <string name="again_backups_choose">시기 선택</string>
+    <string name="again_backup_folder">그곳에서는 백업을 폴더에도 복사했어요. 그 폴더는 이 휴대폰에서 쓸 수 없으니 여기서 하나를 선택하세요.</string>
+    <string name="again_folders">각 페이지에서 다시 선택할 다른 폴더: %1$s</string>
+    <string name="again_shared">다른 사람과 공유하는 플레이리스트 중 다른 기기에 남은 것: %1$d개. 초대를 받아 여기서 다시 참여하세요.</string>
+    <string name="backup_shared_stay">다른 사람과 공유하는 플레이리스트 중 파일에 없는 것: %1$d개. 키는 이 휴대폰에 남아요. 다른 기기에서는 초대를 받아 다시 참여하세요.</string>
+    <string name="backup_confirm_settings">설정은 파일의 것으로 바뀌어요. 목록은 지금 있는 것과 합쳐져요: 차단 목록, 팔로우한 아티스트와 공연장, 서비스, 라벨.</string>
+    <string name="backup_file_not_whole">이 파일은 온전하지 않아요. 중간에 잘렸거나 저장한 뒤에 변경되었어요. 저장한 곳에서 다시 가져오세요.</string>
+    <string name="backup_file_newer">이 파일은 더 새로운 Trackhop에서 만든 것입니다. 먼저 이 Trackhop을 업데이트한 다음 복원하세요.</string>
+    <string name="backup_file_too_large">이 파일은 이 휴대폰의 메모리에 비해 너무 커요. 파일 플레이리스트가 가장 큰 용량을 차지해요. 저장한 곳에서 필요 없는 사본을 삭제하고 다시 저장하세요.</string>
 </resources>

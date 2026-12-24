@@ -4969,4 +4969,15 @@
     <string name="likes_remove_confirm">要取消对 %2$s 上所选歌曲（%1$d）的喜欢吗？它们会从“%3$s”中移除。</string>
     <string name="removal_still_listed">%1$s 仍然列出它们</string>
     <string name="unplayable_to_do">还剩 %1$d 项。%2$s</string>
+    <string name="again_title">这里还要做的事</string>
+    <string name="again_backups">保存该文件的设备开启了自动备份（%1$s）。文件不会自动开启它：请选择在这里何时运行。</string>
+    <string name="again_backups_choose">选择时间</string>
+    <string name="again_backup_folder">那里的备份还会复制到一个文件夹。该文件夹在这部手机上无效：请在这里选择一个。</string>
+    <string name="again_folders">还需在各自页面重新选择的文件夹：%1$s。</string>
+    <string name="again_shared">留在另一台设备上的与他人共享的歌单：%1$d 个。请通过邀请在这里重新加入。</string>
+    <string name="backup_shared_stay">不在文件中的与他人共享的歌单：%1$d 个。它们的密钥留在这部手机上。在另一台设备上，请通过邀请重新加入。</string>
+    <string name="backup_confirm_settings">设置将变为文件中的设置。列表会与你现有的合并：屏蔽列表、关注的艺人和场馆、服务、色标。</string>
+    <string name="backup_file_not_whole">此文件不完整：它被截断，或在保存后被修改。请从保存位置重新获取。</string>
+    <string name="backup_file_newer">此文件来自更新的 Trackhop。请先更新此 Trackhop，再恢复。</string>
+    <string name="backup_file_too_large">此文件对这部手机的内存来说太大。占用最多的是“文件”歌单：请在保存它的设备上删除不需要的副本，然后重新保存。</string>
 </resources>

@@ -5132,4 +5132,15 @@
     <string name="likes_remove_confirm">Retirer ton « J’aime » des titres choisis sur %2$s (%1$d) ? Ils quitteront « %3$s ».</string>
     <string name="removal_still_listed">%1$s les affiche encore</string>
     <string name="unplayable_to_do">Reste à faire : %1$d. %2$s</string>
+    <string name="again_title">Il reste à faire ici</string>
+    <string name="again_backups">Là d\'où vient le fichier, des sauvegardes automatiques étaient actives (%1$s). Un fichier ne les active jamais : choisis quand elles ont lieu ici.</string>
+    <string name="again_backups_choose">Choisir quand</string>
+    <string name="again_backup_folder">Là-bas, les sauvegardes étaient aussi copiées dans un dossier. Ce dossier ne vaut pas sur ce téléphone : choisis-en un ici.</string>
+    <string name="again_folders">Autres dossiers à choisir de nouveau, chacun sur sa page : %1$s.</string>
+    <string name="again_shared">Playlists partagées avec d\'autres personnes restées sur l\'autre appareil : %1$d. Rejoins-les ici avec une invitation.</string>
+    <string name="backup_shared_stay">Playlists partagées avec d\'autres personnes qui ne sont pas dans le fichier : %1$d. Leurs clés restent sur ce téléphone. Sur un autre appareil, rejoins-les avec une invitation.</string>
+    <string name="backup_confirm_settings">Les réglages deviennent ceux du fichier. Les listes sont réunies avec les tiennes : liste de blocage, artistes et salles suivis, services, étiquettes.</string>
+    <string name="backup_file_not_whole">Ce fichier n\'est pas entier : il a été coupé, ou modifié après avoir été enregistré. Reprends-le là où il a été enregistré.</string>
+    <string name="backup_file_newer">Ce fichier vient d\'un Trackhop plus récent. Mets d\'abord celui-ci à jour, puis restaure-le.</string>
+    <string name="backup_file_too_large">Ce fichier est trop grand pour la mémoire de ce téléphone. Ce sont les playlists Fichier qui pèsent le plus : là où il a été enregistré, supprime les copies dont tu n\'as pas besoin et enregistre-le de nouveau.</string>
 </resources>
