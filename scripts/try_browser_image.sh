@@ -44,11 +44,17 @@ grep -q '^TRACKHOP_BROWSER_KEY=' "${TMPDIR:-/tmp}/trackhop-try-env" || fail "the
 grep -q '^SONGPORT_' "${TMPDIR:-/tmp}/trackhop-try-env" && fail "the browser's program was given the server's settings"
 rm -f "${TMPDIR:-/tmp}/trackhop-try-env"
 # The rules of browser-policies.json hold in this Chromium: no file of the container is shown.
-docker exec -u browser -e HOME=/tmp $one chromium --headless=new --no-sandbox --user-data-dir=/tmp/policies --dump-dom file:///etc/debian_version 2> /dev/null | grep -q "$(docker exec $one cat /etc/debian_version)" && fail "the browser shows the container's files"
-docker logs $one 2>&1 | grep "Chromium's own sandbox" | sort -u || fail "the state of Chromium's sandbox is not said"
-docker logs $one 2>&1 | grep -q 'browser container: Chromium' || fail "the server did not say how its browser is"
-docker logs $one 2>&1 | grep -q 'Trackhop browser: ready' || fail "the browser's program did not start"
-docker logs $one 2>&1 | grep -q 'sign-in in the browser' || fail "the server did not see the browser"
+shown=$(docker exec -u browser -e HOME=/tmp $one chromium --headless=new --no-sandbox --user-data-dir=/tmp/policies --dump-dom file:///etc/debian_version 2> /dev/null || true)
+[ -n "$shown" ] || fail "the browser answered nothing about a file"
+if grep -q "$(docker exec $one cat /etc/debian_version)" <<<"$shown"; then fail "the browser shows the container's files"; fi
+# Whole, then searched: a search that leaves early would break the pipe it reads from.
+logs=$(docker logs $one 2>&1)
+grep "Chromium's own sandbox" <<<"$logs" | sort -u
+said() { grep -q "$1" <<<"$logs" || fail "$2"; }
+said "Chromium's own sandbox" "the state of Chromium's sandbox is not said"
+said 'browser container: Chromium' "the server did not say how its browser is"
+said 'Trackhop browser: ready' "the browser's program did not start"
+said 'sign-in in the browser' "the server did not see the browser"
 
 # The second container: a network with no way out, no privileges to gain, only its own command.
 docker network create --internal $net > /dev/null
