@@ -98,8 +98,50 @@ final class WholeUITests: XCTestCase {
         shot("17-signed-in")
     }
 
-    private func open(language: String) {
-        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "it" ? "it_IT" : "en_US"]
+    /// Ended by iOS while in the background (as it does with any app it needs the memory of): the same page again, not the first one.
+    func test7EndedAndBack() {
+        link("Tools")
+        link("Library scan", part: true)
+        let title = web.staticTexts["Library scan"].firstMatch
+        XCTAssert(title.waitForExistence(timeout: 20))
+        XCUIDevice.shared.press(.home)
+        sleep(3)
+        app.terminate()
+        app.launch()
+        XCTAssert(title.waitForExistence(timeout: 60), "not on the page it was on")
+        XCTAssert(web.links["Settings"].firstMatch.exists)
+        shot("18-ended-and-back")
+    }
+
+    /// The largest ordinary text of Settings > Display > Text size, then one of the accessibility sizes.
+    func test8LargeText() {
+        for (size, name) in [("UICTContentSizeCategoryXXXL", "19-large-text"), ("UICTContentSizeCategoryAccessibilityL", "20-larger-text")] {
+            app.terminate()
+            open(language: "en", more: ["-UIPreferredContentSizeCategoryName", size])
+            shot(name)
+            link("Services")
+            shot(name + "-services")
+        }
+    }
+
+    /// What Apple's own check of accessibility finds on the main pages: written down, not a failure. Then the pages as pictures (this test alone runs on a small phone too).
+    func test9LookAtThePages() throws {
+        for (page, name) in [("Syncs", "21-syncs"), ("Services", "22-services"), ("Playlists", "23-playlists"), ("Tools", "24-tools"), ("Settings", "25-settings")] {
+            if web.links[page].firstMatch.exists { link(page) }
+            shot(name)
+            var found: [String: Int] = [:]
+            guard #available(iOS 17.0, *) else { continue }
+            try app.performAccessibilityAudit { issue in
+                found["\(issue.compactDescription) | \(issue.element?.elementType.rawValue ?? 0) \(issue.element?.label.prefix(60) ?? "")", default: 0] += 1
+                return true
+            }
+            for (what, n) in found.sorted(by: { $0.key < $1.key }) { print("AUDIT \(name) \(n) \(what)") }
+            print("AUDIT \(name) total \(found.values.reduce(0, +))")
+        }
+    }
+
+    private func open(language: String, more: [String] = []) {
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "it" ? "it_IT" : "en_US"] + more
         app.launch()
         XCTAssert(web.links["Settings"].firstMatch.waitForExistence(timeout: 60), "the pages did not open")
     }

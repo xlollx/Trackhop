@@ -38,3 +38,10 @@ kotlin {
         linuxX64Main { kotlin.srcDir("src/linux") }
     }
 }
+
+/** Every page opened, on Linux, by the same code the phone runs (prove/pagine.py). */
+tasks.register<Exec>("provaPagine") {
+    dependsOn(pageFiles, "linkDebugExecutableLinuxX64")
+    val built = layout.buildDirectory
+    commandLine("python3", file("../prove/pagine.py").path, built.file("bin/linuxX64/debugExecutable/pagine.kexe").get().asFile.path, built.dir("risorse").get().asFile.path, built.dir("prova").get().asFile.path)
+}

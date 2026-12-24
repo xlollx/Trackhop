@@ -2,3 +2,5 @@
 // SideStore looks at this number alone and does not offer the same one twice, whatever the build number is.
 MARKETING_VERSION = 0.1.0
 CURRENT_PROJECT_VERSION = 1
+// xcodebuild … TRACKHOP_EDITION=store makes the one for Apple's shop.
+TRACKHOP_EDITION = whole

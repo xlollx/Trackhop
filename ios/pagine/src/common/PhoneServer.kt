@@ -9,9 +9,10 @@ import com.xlollx.songport.server.launch
 
 /**
  * Trackhop's engine and pages inside the app: Desktop's own start (server/…/Desktop.kt) without a tray and a browser.
- * [folder]: where everything is kept; [language]: the phone's, as "it-IT".
+ * [folder]: where everything is kept; [language]: the phone's, as "it-IT"; [store]: the edition for Apple's shop, with the same
+ * line the server already draws for the Microsoft Store and Android for Google Play (installServerConnectors(officialOnly)).
  */
-class PhoneServer(folder: String, language: String, port: Int = PORT) {
+class PhoneServer(folder: String, language: String, store: Boolean = false, port: Int = PORT) {
     private val config = Config(
         // Deezer takes only https addresses: the site's page that hands the sign-in to the app, as on Android.
         keys + mapOf("SONGPORT_LOCALE" to language, "DEEZER_REDIRECT_URL" to "https://trackhop.org/deezer-redirect.html"), folder, port, "127.0.0.1",
@@ -21,7 +22,7 @@ class PhoneServer(folder: String, language: String, port: Int = PORT) {
 
     init {
         Auth.appRedirect = APP
-        app = launch(config, Html.Edition.DESKTOP)
+        app = launch(config, Html.Edition.DESKTOP, officialOnly = store)
         door = app.web.start(port, loopbackOnly = true)
         app.started(warnNoPassword = false)
     }
@@ -43,18 +44,15 @@ class PhoneServer(folder: String, language: String, port: Int = PORT) {
         /** Desktop's: the address people registered with a service for it stays valid here. */
         const val PORT = 8642
         const val APP = "songport://callback"
-        @Throws(Exception::class) fun start(folder: String, language: String): PhoneServer =
-            try { PhoneServer(folder, language) } catch (e: Exception) { throw e } catch (e: Throwable) { throw Exception("${e::class.simpleName}: ${e.message}") }
+        @Throws(Exception::class) fun start(folder: String, language: String, store: Boolean): PhoneServer =
+            try { PhoneServer(folder, language, store) } catch (e: Exception) { throw e } catch (e: Throwable) { throw Exception("${e::class.simpleName}: ${e.message}") }
         /** The services' keys this build has (TIDAL_CLIENT_ID=…), as Android's has them: none in a build of anybody else, who types their own. */
         private var keys: Map<String, String> = com.xlollx.songport.ios.resource("keys.properties")?.takeIf { it.isFile }?.readLines().orEmpty()
             .filter { '=' in it }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
         /** Only for the tests: every service is this address instead of its own; the path stays, the host goes in a header. */
         fun pretend(at: String) {
             keys = mapOf("TIDAL_CLIENT_ID" to "made-up")
-            com.xlollx.songport.net.Http.rewrite = { r ->
-                val u = r.url; val (host, port) = at.substringAfter("://").split(':')
-                r.newBuilder().url(u.newBuilder().scheme("http").host(host).port(port.toInt()).build()).header("X-Host", u.host).build()
-            }
+            com.xlollx.songport.ios.pretendServices(at)
         }
     }
 }

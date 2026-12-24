@@ -69,6 +69,12 @@ jobs:
         with:
           name: gradle-log
           path: ${{ runner.temp }}/gradle.log
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: pages-on-linux
+          path: ios/pagine/build/prova
+          if-no-files-found: ignore
 
   whole:
     if: ${{ inputs.whole && inputs.linux_tasks == '' }}

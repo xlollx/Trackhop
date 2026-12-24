@@ -4,11 +4,12 @@
 set -euo pipefail
 OUT=${1:?folder}; mkdir -p "$OUT/shots"; OUT=$(cd "$OUT" && pwd)
 cd "$(dirname "$0")/.."
+# The "e" models are 390 points wide, the most common width.
 RUNTIME=$(xcrun simctl list runtimes available -j | python3 -c "
 import json, sys
 r = [x for x in json.load(sys.stdin)['runtimes'] if x['platform'] == 'iOS']
 r.sort(key=lambda x: [int(n) for n in x['version'].split('.')])
-print(r[-1]['identifier'] + '|' + next(d['identifier'] for d in r[-1]['supportedDeviceTypes'] if d['productFamily'] == 'iPhone' and 'Pro' not in d['name'] and 'Plus' not in d['name'] and 'Max' not in d['name']))")
+print(r[-1]['identifier'] + '|' + next(d['identifier'] for d in sorted(r[-1]['supportedDeviceTypes'], key=lambda d: d['name'][-2:] not in ('6e', '7e')) if d['productFamily'] == 'iPhone' and 'Pro' not in d['name'] and 'Plus' not in d['name'] and 'Max' not in d['name']))")
 echo "Simulator: $RUNTIME"
 PHONE=$(xcrun simctl create "Trackhop whole" "${RUNTIME#*|}" "${RUNTIME%|*}")
 xcrun simctl bootstatus "$PHONE" -b
@@ -23,7 +24,23 @@ grep -E "error:|Test [Cc]ase|\*\* " "$OUT/whole.log" | sort -u | head -40 || tru
 # What it weighs in memory, a minute after the start and with nobody touching it.
 SIMCTL_CHILD_PRETEND=http://127.0.0.1:18080 xcrun simctl launch "$PHONE" com.xlollx.trackhop.whole || true
 sleep 20; ps -axo rss,command | grep -E "Trackhop.app/Trackhop|WebKit.WebContent" | grep -v grep | tee "$OUT/memory.txt" || true
+# Another program on the same phone (a simulator shares the Mac's own network, so this shell is one): every page must be refused
+# without the window's cookie, and nothing may answer on the address other machines reach.
+{
+  for p in / /connectors /tools /settings /api/v1/status /syncs /log '/unlock?c=guess' '/callback?code=x&state=y'; do
+    printf '%s -> ' "$p"; curl -s -o "$OUT/other.txt" -w '%{http_code} %{redirect_url}' --max-time 10 "http://127.0.0.1:8642$p"; printf ' %s bytes, mentions the account: %s\n' "$(wc -c < "$OUT/other.txt" | tr -d ' ')" "$(grep -c tester "$OUT/other.txt" || true)"
+  done
+  LAN=$(ipconfig getifaddr en0 || true); echo "from the network ($LAN):"; curl -s -o /dev/null -w '%{http_code}\n' --max-time 5 "http://$LAN:8642/" || echo "no answer (curl $?)"
+} | tee "$OUT/other-app.txt" || true
 APP=$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data 2>/dev/null || true)
 [ -n "$APP" ] && cp -R "$APP/Library/Application Support/Trackhop" "$OUT/app-folder" 2>/dev/null || true
+# The smallest screen iOS 15 and later still has (375 points): the same pages, as pictures.
+SMALL=$(xcrun simctl create "Trackhop small" "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation" "${RUNTIME%|*}") && {
+  xcrun simctl bootstatus "$SMALL" -b > /dev/null; mkdir -p "$OUT/shots-375"
+  TEST_RUNNER_SHOTS="$OUT/shots-375" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]/id=$PHONE/id=$SMALL}" -only-testing:TrackhopUITests/WholeUITests/test1SignInToTidal -only-testing:TrackhopUITests/WholeUITests/test9LookAtThePages > "$OUT/small.log" 2>&1 || END=1
+  grep -E "error:|Test [Cc]ase" "$OUT/small.log" | sort -u | head -20 || true
+  xcrun simctl delete "$SMALL" || true
+} || true
+grep -h "^AUDIT" "$OUT/whole.log" "$OUT/small.log" > "$OUT/audit.txt" 2>/dev/null || true
 cp "$HOME"/Library/Logs/DiagnosticReports/Trackhop*.ips "$OUT/" 2>/dev/null || true
 exit $END

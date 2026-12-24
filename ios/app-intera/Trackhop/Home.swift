@@ -49,7 +49,8 @@ final class Home: NSObject, ObservableObject {
             let support = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true)[0]
             if let pretend { PhoneServer.companion.pretend(at: pretend) }
             do {
-                let s = try PhoneServer.companion.start(folder: support + "/Trackhop", language: Locale.preferredLanguages.first ?? "en")
+                let s = try PhoneServer.companion.start(folder: support + "/Trackhop", language: Locale.preferredLanguages.first ?? "en",
+                                                              store: Bundle.main.object(forInfoDictionaryKey: "TrackhopEdition") as? String == "store")
                 let first = s.entrance()
                 DispatchQueue.main.async { self.server = s; self.web.load(URLRequest(url: URL(string: first)!)) }
             } catch {
