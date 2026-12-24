@@ -23,4 +23,5 @@
     <string name="newpipe_error_large">このバックアップはこのデバイスには大きすぎます。</string>
     <string name="newpipe_error_version">Trackhopはこのバージョンのバックアップにまだ対応していないため、ファイルを作成しませんでした。</string>
     <string name="newpipe_keep">元のバックアップは残しておいてください。何か思ったとおりでなければ、それをもう一度インポートすればNewPipeは元に戻ります。</string>
+    <string name="newpipe_backups">ほかのアプリからの乗り換えですか？そのバックアップもここで使えます: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic、NewPipe。プレイリストは自分で選べ、ファイルは読み取るだけです。</string>
 </resources>

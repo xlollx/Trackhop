@@ -5414,4 +5414,8 @@
     <string name="chat_help_help">this message</string>
     <string name="chat_diary_no_service">“%1$s” is on a service that is no longer here.</string>
     <string name="chat_diary_title">New in “%1$s”: %2$d</string>
+    <!-- The backup of another music app opened as a playlist file. -->
+    <string name="library_backup_unknown">This file is a database or a zip, but Trackhop finds no playlists in it. Nothing was added.</string>
+    <string name="library_backup_damaged">This backup is damaged or cut short, so nothing was added. Export it again.</string>
+    <string name="library_backup_large">This backup is too large for this device. Nothing was added.</string>
 </resources>

@@ -5404,4 +5404,7 @@
     <string name="chat_help_help">questo messaggio</string>
     <string name="chat_diary_no_service">“%1$s” è su un servizio che qui non c’è più.</string>
     <string name="chat_diary_title">Nuovi in “%1$s”: %2$d</string>
+    <string name="library_backup_unknown">Questo file è un database o uno zip, ma Trackhop non ci trova playlist. Non è stato aggiunto nulla.</string>
+    <string name="library_backup_damaged">Questo backup è danneggiato o incompleto, quindi non è stato aggiunto nulla. Esportalo di nuovo.</string>
+    <string name="library_backup_large">Questo backup è troppo grande per questo dispositivo. Non è stato aggiunto nulla.</string>
 </resources>

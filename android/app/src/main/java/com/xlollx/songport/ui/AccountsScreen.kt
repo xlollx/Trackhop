@@ -1005,6 +1005,7 @@ internal fun FilesCard(
             }
             Spacer(Modifier.height(6.dp))
             Text(stringResource(LocalFilesProvider.noteRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (NewPipeTool.here) Text(stringResource(NewPipeTool.backups), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // The how-to only while there is nothing yet: once files exist, the list speaks for itself.
             if (lists.isEmpty()) {
                 Spacer(Modifier.height(6.dp))

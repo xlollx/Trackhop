@@ -5399,4 +5399,7 @@
     <string name="chat_help_help">bu mesaj</string>
     <string name="chat_diary_no_service">“%1$s” artık burada olmayan bir serviste.</string>
     <string name="chat_diary_title">“%1$s” listesinde yeni: %2$d</string>
+    <string name="library_backup_unknown">Bu dosya bir veritabanı veya zip, ancak Trackhop içinde çalma listesi bulamadı. Hiçbir şey eklenmedi.</string>
+    <string name="library_backup_damaged">Bu yedek bozuk veya eksik, bu yüzden hiçbir şey eklenmedi. Yeniden dışa aktarın.</string>
+    <string name="library_backup_large">Bu yedek bu cihaz için çok büyük. Hiçbir şey eklenmedi.</string>
 </resources>

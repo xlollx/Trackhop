@@ -5243,4 +5243,7 @@
     <string name="chat_help_help">本消息</string>
     <string name="chat_diary_no_service">“%1$s”所在的服务已不在这里。</string>
     <string name="chat_diary_title">“%1$s”新增：%2$d</string>
+    <string name="library_backup_unknown">此文件是数据库或 zip，但 Trackhop 在其中找不到播放列表。未添加任何内容。</string>
+    <string name="library_backup_damaged">此备份已损坏或不完整，因此未添加任何内容。请重新导出。</string>
+    <string name="library_backup_large">此备份对这台设备来说太大。未添加任何内容。</string>
 </resources>

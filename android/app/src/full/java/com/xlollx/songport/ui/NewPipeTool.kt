@@ -75,6 +75,8 @@ internal object NewPipeTool {
     const val here = true
     val title: Int get() = R.string.newpipe_title
     val row: Int get() = R.string.newpipe_row
+    /** In File: the apps whose backup its import takes ([com.xlollx.songport.sync.AppBackup]). */
+    val backups: Int get() = R.string.newpipe_backups
 
     private fun reason(ctx: Context, e: Throwable): String = when ((e as? NewPipeBackup.Refused)?.reason) {
         "newpipe_error_not_backup" -> ctx.getString(R.string.newpipe_error_not_backup)

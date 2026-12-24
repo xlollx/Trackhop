@@ -5243,4 +5243,7 @@
     <string name="chat_help_help">このメッセージ</string>
     <string name="chat_diary_no_service">「%1$s」は、ここにはもうないサービスのものです。</string>
     <string name="chat_diary_title">「%1$s」の新しい曲: %2$d</string>
+    <string name="library_backup_unknown">このファイルはデータベースまたは zip ですが、プレイリストが見つかりません。何も追加されていません。</string>
+    <string name="library_backup_damaged">このバックアップは壊れているか途中で切れているため、何も追加されていません。もう一度書き出してください。</string>
+    <string name="library_backup_large">このバックアップはこの端末には大きすぎます。何も追加されていません。</string>
 </resources>

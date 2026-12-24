@@ -5731,4 +5731,7 @@
     <string name="chat_help_help">ta wiadomość</string>
     <string name="chat_diary_no_service">„%1$s” jest w serwisie, którego już tu nie ma.</string>
     <string name="chat_diary_title">Nowe na „%1$s”: %2$d</string>
+    <string name="library_backup_unknown">Ten plik to baza danych albo zip, ale Trackhop nie znajduje w nim playlist. Nic nie dodano.</string>
+    <string name="library_backup_damaged">Ta kopia zapasowa jest uszkodzona lub niepełna, więc nic nie dodano. Wyeksportuj ją ponownie.</string>
+    <string name="library_backup_large">Ta kopia zapasowa jest za duża dla tego urządzenia. Nic nie dodano.</string>
 </resources>

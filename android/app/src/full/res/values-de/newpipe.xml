@@ -23,4 +23,5 @@
     <string name="newpipe_error_large">Dieses Backup ist zu groß für dieses Gerät.</string>
     <string name="newpipe_error_version">Trackhop kennt diese Version des NewPipe-Backups noch nicht und hat keine Datei erstellt.</string>
     <string name="newpipe_keep">Behalte dein eigenes Backup. Wenn etwas nicht so ist wie erwartet, importiere es noch einmal, und NewPipe ist wieder wie vorher.</string>
+    <string name="newpipe_backups">Du kommst von einer anderen App? Auch deren Sicherung geht hier: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic und NewPipe. Du wählst die Playlists aus; die Datei wird nur gelesen.</string>
 </resources>

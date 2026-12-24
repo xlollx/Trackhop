@@ -23,4 +23,5 @@
     <string name="newpipe_error_large">Este backup é grande demais para este dispositivo.</string>
     <string name="newpipe_error_version">O Trackhop ainda não conhece esta versão do backup do NewPipe e não criou nenhum arquivo.</string>
     <string name="newpipe_keep">Guarde o seu próprio backup. Se algo não ficar como esperado, importe-o de novo e o NewPipe volta a ser como era.</string>
+    <string name="newpipe_backups">Vindo de outro app? O backup dele também funciona aqui: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic e NewPipe. Você escolhe as playlists; o arquivo só é lido.</string>
 </resources>
