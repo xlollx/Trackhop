@@ -58,6 +58,9 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     /** Radio syncs listen to their station while their window is open (see RadioListener). */
     val radio by lazy { RadioListener(env, this) }
 
+    /** The user's own Telegram chats used for music, read while the server runs (see ChatListener). */
+    internal val chats by lazy { ChatListener(env, this) }
+
     fun isRunning(jobId: String) = jobId in SyncState.running.value
 
     /** Starts [job] now unless it is already running (checked and marked at once: posts come in parallel). */
@@ -135,6 +138,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             LidarrAuto.afterSync(env, engine.wantedAdded)
             // The channels the person set up (core's Notify): in the background, never failing the run.
             val told = env.may(Permissions.API) && Notify.afterRun(env, job, report)
+            chats.afterRun(job, report)
             // A scheduled run that went ahead without the copy of its destination (it could not be made):
             // on the Notifications page even when no channel was told.
             report.copyWarning?.takeIf { !told }?.let { line ->
@@ -302,6 +306,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     /** Stops the scheduler, the radio listeners and the runs under way (a user removed from a shared server); [ended] waits for them. */
     fun stop() {
         radio.stop()
+        chats.stop()
         scope.cancel()
     }
 
@@ -407,6 +412,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
                 groupNews = scope.launch { guarded("shared playlists") { com.xlollx.songport.shared.GroupNews.due(env).forEach { job -> if (!isRunning(job.id)) begin(job) } } }
             }
         }
+        // The music chats: each bot's reader kept going, and the song diary looked at (Tools › Telegram chat).
+        guarded("telegram chat") { chats.tick() }
         // "Also save to a folder": once at startup (the folder may have been changed or emptied while stopped).
         if (wantedFolderAtStart.compareAndSet(false, true)) guarded("wanted folder") { WantedFolderServer.run(env) }
         // The backup schedule (Tools › Full backup), as the app's BackupWorker.

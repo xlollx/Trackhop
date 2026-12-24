@@ -98,6 +98,19 @@ internal class CliParity(private val c: CliCommands) {
                 "more songs in a playlist's spirit from your own AI, added at its end (or into a new playlist)",
                 "Your AI is the one set up on the page (Tools, Playlist generator). The names of the songs already there go to it with --describe;\n" +
                     "what it proposes is searched on the service and only the songs found are added. --into-new makes a new playlist instead."),
+            Cli.Cmd("chats", "Services and playlists", listOf(
+                "chats",
+                "chats show <chat>",
+                "chats find --channel <notification channel>",
+                "chats add <chat id> --channel <notification channel> [--topic ID] [--name NAME]",
+                "chats set <chat> [--listen on|off] [--commands on|off] [--diary SERVICE:PLAYLIST]... [--no-diary]",
+                "chats rm <chat>",
+            ), "your own Telegram chat used for music: songs written there go to your playlists, new songs are written there",
+                "The bot is yours: add it first as a Telegram notification channel (trackhop notify), or set the chat up on the page, Tools, Telegram chat.\n" +
+                    "find lists the chats that wrote to it lately, with their ids. A sync from service \"chat\" takes the songs: trackhop new chat <chat> <service>.\n" +
+                    "--diary: the playlists whose new songs the bot writes in the chat (all of them: the ones left out go); --no-diary: none.\n" +
+                    "rm forgets the chat's list of songs; the messages in Telegram and your playlists stay.",
+                listOf("show", "find", "add", "set", "rm")),
             Cli.Cmd("newfrom", "Services and playlists", listOf("newfrom <service> <playlist> copy|merge|split|sort|group|shuffle [--with PLAYLIST] [--size N] [--part \"NAME=artist:A;album:B;song:C\"]... [--rest] [--by KEY] [--then KEY] [--name NAME] [--preview] [--wait]",
                     "newfrom <service> <playlist> merge --with PLAYLIST... --keep now|all [--schedule daily|weekly] [--every MINUTES] [--at HH:MM] [--days mon,fri] [--name NAME]"),
                 "a new playlist on the same service from one: a copy, merged with others, split into parts, sorted, grouped or shuffled",
@@ -158,8 +171,8 @@ internal class CliParity(private val c: CliCommands) {
                     "does not offer an option is left as it is."),
         )
 
-        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep")
-        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai")
+        val valued: Set<String> = setOf("by", "use-schedule", "count", "describe", "into-new", "with", "size", "by", "level", "artists", "setlistfm-user", "ratings", "to", "search", "strictness", "explicit", "then", "part", "list", "compare", "minus", "in", "not-artist", "added-days", "unjudged", "order", "from", "keep", "channel", "topic", "listen", "commands", "diary")
+        val flags: Set<String> = setOf("rest", "on", "off", "no-add", "explicit-words", "started", "refresh", "nights", "ask-ai", "no-diary")
 
         private val pretty = Json { prettyPrint = true }
     }
@@ -198,6 +211,7 @@ internal class CliParity(private val c: CliCommands) {
         "rules" -> rules(p, o)
         "extend" -> extend(p, o)
         "newfrom" -> newFrom(p, o)
+        "chats" -> chats(p, o)
         "scan" -> scan(p)
         "twins" -> twins(p, o)
         "add-link" -> addLink(p)
@@ -578,6 +592,65 @@ internal class CliParity(private val c: CliCommands) {
         }).jsonObject.s("task")
         if (o.has("wait")) return waitTask(task, "Asking your AI and searching the songs")
         if (c.asJson) print(buildJsonObject { put("task", task) }) else out.println("Extending: trackhop task $task")
+        return 0
+    }
+
+    // ------------------------------------------------------------------ the music chats
+
+    private fun chats(p: List<String>, o: Cli.Opts): Int {
+        fun one(ask: String?): JsonObject = api.get("chats").jsonArray.map { it.jsonObject }.let { all ->
+            val a = ask ?: throw Cli.Failure(2, "say which chat: trackhop chats")
+            all.firstOrNull { it.s("id") == a } ?: all.firstOrNull { it.s("name").equals(a, ignoreCase = true) } ?: throw Cli.Failure(1, "no chat \"$a\". See: trackhop chats")
+        }
+        fun kotlinx.serialization.json.JsonObjectBuilder.channel() = put("channel", o.value("channel") ?: throw Cli.Failure(2, "--channel names the Telegram notification channel that has your bot (trackhop notify)"))
+        fun switch(key: String) = o.value(key)?.let { v -> when (v.lowercase()) { "on" -> true; "off" -> false; else -> throw Cli.Failure(2, "--$key is on or off") } }
+        fun say(x: JsonObject) {
+            out.println("${x.s("name")}  [${x.s("id")}]  ${x.n("songs")} songs${if (x.b("listen")) "" else ", not read"}")
+            (x["problem"] as? JsonObject)?.let { out.println("  ${it.s("says")}") }
+            x.list("syncs").forEach { out.println("  to ${it.s("name")}") }
+            x.list("diary").forEach { d -> out.println("  from ${d.s("service")}:${d.s("name")}${d.s("error").let { e -> if (e.isEmpty()) "" else " ($e)" }}") }
+        }
+        when (p.firstOrNull()) {
+            null, "list", "ls" -> {
+                val all = api.get("chats").jsonArray
+                if (c.asJson) print(all) else if (all.isEmpty()) out.println("No chat is used for music: trackhop help chats") else all.forEach { say(it.jsonObject) }
+            }
+            "show" -> {
+                val x = one(p.drop(1).joinToString(" ").ifBlank { null })
+                val songs = api.get("chats/${enc(x.s("id"))}/songs").jsonArray
+                if (c.asJson) print(buildJsonObject { x.forEach { (k, v) -> put(k, if (k == "songs") songs else v) } })
+                else { say(x); songs.forEachIndexed { i, s -> val t = s.jsonObject; out.println("${i + 1}. ${t.s("artist")} - ${t.s("title")}") } }
+            }
+            "find" -> {
+                val all = api.post("chats/find", buildJsonObject { channel() }).jsonArray
+                if (c.asJson) print(all) else if (all.isEmpty()) out.println("Nobody wrote to the bot lately: write something in the chat, then ask again.")
+                else all.forEach { e -> val x = e.jsonObject; out.println("${x.s("id")}  ${x.s("name")}  (${x.s("type")}${if (x.s("topic").isEmpty()) "" else ", topic ${x.s("topic")}"})") }
+            }
+            "add" -> {
+                val id = p.getOrNull(1) ?: throw Cli.Failure(2, "usage: trackhop chats add <chat id> --channel <notification channel>")
+                val x = api.post("chats", buildJsonObject { channel(); put("chat", id); o.value("topic")?.let { put("topic", it) }; o.value("name")?.let { put("name", it) } }).jsonObject
+                if (c.asJson) print(x) else say(x)
+            }
+            "set" -> {
+                val x = one(p.drop(1).joinToString(" ").ifBlank { null })
+                if (o.has("no-diary") && o.all("diary").isNotEmpty()) throw Cli.Failure(2, "--diary or --no-diary, not both")
+                val r = api.send("PATCH", "chats/${enc(x.s("id"))}", buildJsonObject {
+                    switch("listen")?.let { put("listen", it) }
+                    switch("commands")?.let { put("commands", it) }
+                    if (o.has("no-diary")) put("diary", JsonArray(emptyList()))
+                    o.all("diary").takeIf { it.isNotEmpty() }?.let { l ->
+                        put("diary", JsonArray(l.map { spec ->
+                            if (':' !in spec) throw Cli.Failure(2, "--diary takes SERVICE:PLAYLIST")
+                            val s = c.service(spec.substringBefore(':')).s("id")
+                            buildJsonObject { put("service", s); put("playlist", c.playlist(s, spec.substringAfter(':')).s("id")) }
+                        }))
+                    }
+                }).jsonObject
+                if (c.asJson) print(r) else say(r)
+            }
+            "rm", "delete" -> { val r = api.send("DELETE", "chats/${enc(one(p.drop(1).joinToString(" ").ifBlank { null }).s("id"))}"); if (c.asJson) print(r) else out.println("Stopped using it.") }
+            else -> throw Cli.Failure(2, "usage: trackhop chats [show|find|add|set|rm] (trackhop help chats)")
+        }
         return 0
     }
 

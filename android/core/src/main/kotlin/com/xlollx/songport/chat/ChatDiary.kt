@@ -45,7 +45,7 @@ object ChatDiary {
     @Volatile internal var paceMs = 1_100L
 
     @Serializable
-    private data class Known(val looked: Long = 0, val version: String? = null, val soon: Boolean = false, val songs: Set<String> = emptySet(), val error: String? = null)
+    private data class Known(val looked: Long = 0, val version: String? = null, val soon: Boolean = false, val songs: Set<String> = emptySet(), val error: String? = null, val count: Int = 0)
 
     private val json = Json { ignoreUnknownKeys = true }
     private val writing = Any()
@@ -111,13 +111,15 @@ object ChatDiary {
         if (!p.canRead(env, id)) throw IllegalStateException(env.text("error_not_connected", p.label(env)))
         val version = p.playlistVersion(env, id)
         if (k != null && version != null && version == k.version) { change(f) { it.copy(looked = now, soon = false) }; return 0 }
-        val got = WholeListing.read(env, p, id)
+        // The first look decides what is no news: with no count from the service, two answers have to agree on it.
+        val first = k == null || k.looked == 0L
+        val got = WholeListing.read(env, p, id, k?.count ?: 0, certain = first)
         if (got.gone) throw IllegalStateException(env.text("error_source_gone", ref.playlistName, p.label(env)))
         // Not given whole: what is missing now would be news the next time it comes.
         if (!got.whole && !(got.unsure && k != null)) { change(f) { it.copy(looked = now, soon = false) }; return 0 }
         val songs = got.tracks.filter { it.kind.isEmpty() && it.title.isNotBlank() }
-        if (k == null || k.looked == 0L) {
-            change(f) { it.copy(looked = now, version = version, soon = false, songs = songs.flatMapTo(HashSet(), ::marks)) }
+        if (k == null || first) {
+            change(f) { it.copy(looked = now, version = version, soon = false, songs = songs.flatMapTo(HashSet(), ::marks), count = got.tracks.size) }
             return 0
         }
         val here = fromThisChat(env, chat, p, id)
@@ -136,7 +138,7 @@ object ChatDiary {
         }
         // Not all of them went: the version is not the one written down, so the next look reads it again.
         val all = written == new.size
-        change(f) { it.copy(looked = now, soon = !all, version = version.takeIf { _ -> all }, songs = it.songs + own.flatMap(::marks) + if (all) songs.flatMap(::marks) else emptyList()) }
+        change(f) { it.copy(looked = now, soon = !all, version = version.takeIf { _ -> all }, songs = it.songs + own.flatMap(::marks) + if (all) songs.flatMap(::marks) else emptyList(), count = got.tracks.size) }
         if (written > 0) env.log("chat", "diary: $written songs written")
         return written
     }

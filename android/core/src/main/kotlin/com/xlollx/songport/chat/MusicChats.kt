@@ -214,6 +214,22 @@ object MusicChats {
         }
     }
 
+    /**
+     * Uses [chat] of the bot of [token] for music from now on: its notification channel, the one there is
+     * or one made for this alone (no event), and its [MusicChat]. The commands start on only where the user
+     * is alone with the bot. With what [look] found, which is to be said.
+     */
+    suspend fun use(env: Env, token: String, chat: Notify.TelegramChat): Pair<MusicChat, Look> {
+        val there = Notify.channels(env).firstOrNull {
+            it.kind == Notify.Kind.TELEGRAM && it.value("token").trim() == token.trim() && it.value("chat").trim() == chat.id && it.value("topic").trim() == chat.topic
+        }
+        val c = there?.copy(enabled = true)
+            ?: Notify.build(Notify.newId(), Notify.Kind.TELEGRAM, chat.name, true, emptySet(), mapOf("token" to token, "chat" to chat.id, "topic" to chat.topic), null).getOrThrow()
+        if (c != there) Notify.put(env, c)
+        val look = look(env, c)
+        return (get(env, c.id) ?: save(env, MusicChat(c.id, commands = look.members == 2))) to look
+    }
+
     /** A chat that wrote to the bot of [bot] (a hash) at [at]. */
     @Serializable
     private data class Seen(val bot: String, val id: String, val name: String, val type: String, val topic: String = "", val at: Long = 0)

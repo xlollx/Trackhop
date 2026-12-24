@@ -30,6 +30,7 @@ internal object ToolIcons {
         "transfer" to """<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>""",
         "vanished" to """<path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 5 9 7a9.6 9.6 0 0 1-2.2 3.1M6.6 6.6C4.3 8 3 10.5 3 12c0 2 4 7 9 7a9.3 9.3 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>""",
         "timemachine" to """<path d="M4 5v4h4"/><path d="M4.6 9a8 8 0 1 1-.4 5"/><path d="M12 8v4.5l3 2"/>""",
+        "chat" to """<path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M12 13V8l3 1"/><circle cx="10.7" cy="13" r="1.3"/>""",
         "rules" to """<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>""",
         "overlap" to """<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>""",
         "heart" to """<path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10z"/>""",
@@ -85,6 +86,7 @@ internal fun Web.toolsIndex(r: Web.Req) {
             "See a service's playlists and their tracks, rename, delete, take tracks out; or copy several to another service at once.", "playlists"))
         add(Tool("/tools/export", "Export a playlist", "CSV, M3U, XSPF, JSPF and more, or into File",
             "Any playlist of a connected service as CSV, M3U, XSPF, JSPF, WPL/ZPL or plain text${if (Features.v2) ", followed podcasts as OPML" else ""}, or saved into File.", "export"))
+        if (env.may(Permissions.API)) add(Tool("/tools/chat", env.text("chat_label"), env.text("chat_line"), env.text("chat_about"), "chat"))
         add(Tool("/tools/rules", env.text("rules_label"), env.text("rules_line"), env.text("rules_about"), "rules"))
         add(Tool("/tools/addlink", "Add a song from a link", "Paste any music link into one of your playlists",
             "A song's link from any music app (a friend's Spotify link, a YouTube video) into one of your playlists on any service.", "link"))

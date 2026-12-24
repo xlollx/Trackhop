@@ -67,7 +67,7 @@ internal object Scopes {
         "list_notification_channels" to READ, "get_crowded_syncs" to READ, "get_diagnostics" to READ, "list_tasks" to READ, "get_task" to READ,
         "get_hopback" to READ, "get_playlist_poster" to READ, "list_followed_artists" to READ, "find_songs_without_lyrics" to READ,
         "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "test_service" to READ, "scan_library" to READ,
-        "vanished_songs" to READ, "list_playlist_versions" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "preview_playlist_rules" to READ, "playlist_link" to READ,
+        "vanished_songs" to READ, "list_playlist_versions" to READ, "compare_playlist_version" to READ, "list_playlist_rules" to READ, "list_music_chats" to READ, "preview_playlist_rules" to READ, "playlist_link" to READ,
         // Running syncs and what their runs leave to decide.
         "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "stop_all_syncs" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
         "resume_sync" to SYNCS_RUN, "review_tracks" to SYNCS_RUN, "fix_songs" to SYNCS_RUN,
@@ -78,7 +78,7 @@ internal object Scopes {
         "restore_playlist_version" to PLAYLISTS, "create_playlist" to PLAYLISTS, "add_tracks" to PLAYLISTS, "remove_tracks" to PLAYLISTS, "remove_duplicates" to PLAYLISTS,
         "backup_playlists" to PLAYLISTS, "add_song_from_link" to PLAYLISTS,
         // Settings and the rest.
-        "change_setting" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
+        "change_setting" to SETTINGS, "set_music_chat" to SETTINGS, "test_notification" to SETTINGS, "follow_artist" to SETTINGS, "unfollow_artist" to SETTINGS,
         "check_followed_artists" to SETTINGS, "send_missing_to_lidarr" to SETTINGS, "prepare_issue" to SETTINGS, "make_hopback" to SETTINGS,
         // The old names of two tools (McpV2.aliases).
         "get_wrapped" to READ, "make_wrapped" to SETTINGS,
@@ -127,6 +127,7 @@ internal object Scopes {
         "POST /plex/{}/playlists/{}/copy" to PLAYLISTS, "POST /tools/ai/extend" to PLAYLISTS, "POST /listens" to PLAYLISTS,
         "POST /tools/unplayable/weekly/run" to PLAYLISTS,
         // settings
+        "POST /chats" to SETTINGS, "POST /chats/find" to SETTINGS, "PATCH /chats/{}" to SETTINGS, "DELETE /chats/{}" to SETTINGS, "DELETE /chats/{}/songs/{}" to SETTINGS,
         "PATCH /settings" to SETTINGS, "POST /settings/descriptionSignature/remove" to SETTINGS, "POST /blocklist" to SETTINGS, "DELETE /blocklist/{}" to SETTINGS,
         "POST /notifications" to SETTINGS, "PATCH /notifications/{}" to SETTINGS, "DELETE /notifications/{}" to SETTINGS, "POST /notifications/{}/test" to SETTINGS,
         "POST /notifications/history/read" to SETTINGS, "DELETE /notifications/history" to SETTINGS, "PUT /webhook" to SETTINGS, "DELETE /webhook" to SETTINGS,
