@@ -45,6 +45,9 @@ internal object DiyEntries {
 
     fun any(): Boolean = Providers.diy()?.all().orEmpty().isNotEmpty()
 
+    /** What a restore says of a service that has to be signed in to again ([missingLines]). */
+    val missingText: Int? get() = R.string.diy_restore_missing
+
     /** The guide, then what came of it: the id of the service made, or of the one Trackhop has for that site. */
     @Composable
     private fun guide(onAdded: (String) -> Unit, onKnown: (String) -> Unit): () -> Unit {

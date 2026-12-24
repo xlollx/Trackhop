@@ -132,4 +132,19 @@
         <item quantity="one">%d brano è arrivato senza titolo o senza codice ed è rimasto fuori. Nessun brano viene tolto altrove senza chiedertelo.</item>
         <item quantity="other">%d brani sono arrivati senza titolo o senza codice e sono rimasti fuori. Nessun brano viene tolto altrove senza chiedertelo.</item>
     </plurals>
+    <!-- What the engine itself says of a service like that (android/core names them). -->
+    <string name="diy_sign_in">Accedi di nuovo a %1$s: il suo sito non ha accettato l\'accesso. Non è cambiato niente.</string>
+    <string name="diy_check">%1$s vuole verificare che tu sia una persona. Apri il suo sito da Trackhop, rispondi lì, poi sincronizza di nuovo.</string>
+    <string name="diy_changed">%1$s non risponde più come prima, quindi Trackhop non riesce a leggerlo. Non è cambiato niente. Mostra di nuovo a Trackhop le tue playlist su quel sito.</string>
+    <string name="diy_too_long">%1$s: questa lista è più lunga di quanto Trackhop legge da un servizio fai-da-te. Non è cambiato niente.</string>
+    <string name="diy_limit">%1$s: abbastanza richieste per ora. Non è cambiato niente. Riprova tra un\'ora.</string>
+    <string name="diy_paused">%1$s in questo momento non risponde bene. Non è cambiato niente. Riprova tra un\'ora.</string>
+    <string name="diy_address">%1$s: l\'indirizzo di questo servizio non è su internet, quindi Trackhop non lo chiama.</string>
+    <string name="diy_gone">%1$s è stato tolto da Trackhop. Modifica la sync e scegli un\'altra origine.</string>
+    <string name="diy_playlist_gone">Questa playlist non è più su %1$s. Modifica la sync e scegline un\'altra.</string>
+    <string name="diy_newer">Aggiorna Trackhop per usare %1$s: è stato creato con una versione più nuova.</string>
+    <string name="diy_note">Hai aggiunto tu questo servizio, da quello che il suo sito ha mostrato a Trackhop. Viene solo letto e può smettere di funzionare quando il sito cambia.</string>
+    <string name="diy_note_removals_wait">Non tolti per ora: %1$d. Hai aggiunto tu %2$s, quindi Trackhop chiede prima di togliere qualcosa per lui. Per toglierli, apri l\'anteprima e conferma.</string>
+    <string name="diy_restore_missing">%1$s ha bisogno di un nuovo accesso. Sincronizzazioni che ne hanno bisogno: %2$d. Restano al loro posto e i loro orari lo aspettano.</string>
+    <string name="diy_note_left_out">Lasciati fuori: %1$d. %2$s conta questi brani, ma non ha detto quali sono.</string>
 </resources>
