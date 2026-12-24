@@ -9,6 +9,7 @@ internal object NewPipeTool {
     const val here = false
     val title: Int get() = 0
     val row: Int get() = 0
+    val backups: Int get() = 0
 
     @Suppress("UNUSED_PARAMETER")
     @Composable fun Page(connected: List<MusicProvider>, snackbar: SnackbarHostState) = Unit

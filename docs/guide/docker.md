@@ -1442,7 +1442,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | `POST /api/v1/files/text` | A playlist pasted as text saved as a File playlist: `{"name"?, "text": "Artist - Title\nArtist - Title"}` (numbers in front and your own name patterns are understood). Answers the file's `name` and its `tracks`. |
 | `POST /api/v1/files/songs` | The songs a text names, saved as a File playlist: `{"text", "name"?, "ai"?, "all"?}` (the sure ones; `all`: every one). |
 | `GET /api/v1/files/{file}` | A File playlist, in a format: csv, m3u, xspf, jspf, wpl, zpl, txt or json (Soundiiz). |
-| `PUT /api/v1/files/{file}` | Bring in a playlist file (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON, text) as the body, of any size: it is read a piece at a time. From an Apple Music/iTunes library or a rekordbox collection each of your playlists becomes a file; `?playlists=A,B` picks them by name, `?whole=true` adds the library as one file. |
+| `PUT /api/v1/files/{file}` | Bring in a playlist file (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, iTunes XML, rekordbox XML, JSON, text) as the body, of any size: it is read a piece at a time. From an Apple Music/iTunes library or a rekordbox collection each of your playlists becomes a file; `?playlists=A,B` picks them by name, `?whole=true` adds the library as one file. The backup of InnerTune, OuterTune, Metrolist, ViMusic, RiMusic or NewPipe (`.zip`, `.backup` or `.db`) works the same way. |
 | `POST /api/v1/files/{file}` | The same as PUT, for tools that only POST. |
 | `DELETE /api/v1/files/{file}` | Delete a File playlist. |
 | `POST /api/v1/files/zip` | Several File playlists in one .zip, in a format. |

@@ -5337,4 +5337,7 @@
     <string name="whats_new_25_server_body">Quando la ricerca del tuo server salta un brano che c\'è, Trackhop guarda tra i brani di quell\'artista. Una ricerca a mano li mette per primi e mostra più risultati. Su Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy e altri. Puoi scrivere l\'indirizzo del server senza http://, e se l\'https non risponde Trackhop dice che cosa scrivere.</string>
     <string name="whats_new_25_backup_title">Un backup ripristinato tiene le tue liste</string>
     <string name="whats_new_25_backup_body">Su un Trackhop già in uso, la blacklist e gli artisti e i locali che segui si uniscono a quelli del file, non si sostituiscono. Il backup cifrato porta anche le chiavi dei canali di notifica, da e verso Desktop e Docker. Dopo il ripristino, Trackhop dice che cosa non torna da solo, come i backup automatici e la loro cartella, con pulsanti per risceglierli.</string>
+    <string name="library_backup_unknown">Questo file è un database o uno zip, ma Trackhop non ci trova playlist. Non è stato aggiunto nulla.</string>
+    <string name="library_backup_damaged">Questo backup è danneggiato o incompleto, quindi non è stato aggiunto nulla. Esportalo di nuovo.</string>
+    <string name="library_backup_large">Questo backup è troppo grande per questo dispositivo. Non è stato aggiunto nulla.</string>
 </resources>

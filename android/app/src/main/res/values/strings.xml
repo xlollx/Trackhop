@@ -5347,4 +5347,8 @@
     <string name="whats_new_25_server_body">When your server\'s search misses a song it has, Trackhop looks through that artist\'s songs. A search by hand lists them first, and shows more results. On Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy and others. You can type the server\'s address without http://, and if https does not answer, Trackhop says what to write.</string>
     <string name="whats_new_25_backup_title">A restored backup keeps your lists</string>
     <string name="whats_new_25_backup_body">On a Trackhop already in use, the blocklist and the artists and venues you follow are joined with the file\'s, not replaced. The encrypted backup carries the notification channels\' keys too, to and from Desktop and Docker. After a restore, Trackhop says what does not come back by itself, like automatic backups and their folder, with buttons to choose them again.</string>
+    <!-- The backup of another music app opened as a playlist file. -->
+    <string name="library_backup_unknown">This file is a database or a zip, but Trackhop finds no playlists in it. Nothing was added.</string>
+    <string name="library_backup_damaged">This backup is damaged or cut short, so nothing was added. Export it again.</string>
+    <string name="library_backup_large">This backup is too large for this device. Nothing was added.</string>
 </resources>

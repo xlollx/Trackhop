@@ -51,9 +51,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.xlollx.songport.R
 import com.xlollx.songport.model.Playlist
+import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.importStream
-import com.xlollx.songport.providers.importTracks
+import com.xlollx.songport.sync.AppBackup
 import com.xlollx.songport.sync.ItunesLibrary
 import com.xlollx.songport.sync.PlaylistFiles
 import kotlinx.coroutines.CoroutineScope
@@ -93,10 +94,12 @@ object LibraryImport {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
 
-    /** True when [uri] starts like an Apple plist (only its first 4 KB are read). */
+    /** True when [uri] has playlists to pick from: it starts like an Apple plist, or is the backup of a music app for Android. */
     fun isLibrary(ctx: Context, uri: Uri): Boolean = runCatching {
-        ctx.contentResolver.openInputStream(uri)?.use { ItunesLibrary.looksLike(String(head(it, 4096), Charsets.UTF_8)) }
-    }.getOrNull() == true
+        ctx.contentResolver.openInputStream(uri)?.use { ItunesLibrary.looksLike(String(head(it, 4096), Charsets.UTF_8)) } == true || AppBackup.isOne { open(ctx, uri) }
+    }.getOrDefault(false)
+
+    private fun open(ctx: Context, uri: Uri) = ctx.contentResolver.openInputStream(uri) ?: error(ctx.getString(R.string.library_cannot_open))
 
     /** The first [n] bytes of [from], fewer when it ends before: InputStream.readNBytes is there only from Android 13. */
     internal fun head(from: java.io.InputStream, n: Int): ByteArray {
@@ -159,16 +162,23 @@ object LibraryImport {
         state.value = State.Reading(name, 0, total)
         job = scope.launch {
             val lib = try {
-                val input = app.contentResolver.openInputStream(uri) ?: error(app.getString(R.string.library_cannot_open))
-                input.use { s ->
+                val told = { n: Long -> state.value = State.Reading(name, n, total) }
+                if (AppBackup.isOne { open(app, uri) }) AppBackup.read({ open(app, uri) }, app.getString(R.string.liked_songs), told) { !isActive }
+                else open(app, uri).use { s ->
                     val reader = s.reader(Charsets.UTF_8).buffered(64 * 1024)
                     reader.mark(1); if (reader.read() != '﻿'.code) reader.reset()
-                    ItunesLibrary.read(reader, progress = { state.value = State.Reading(name, it, total) }, cancelled = { !isActive })
+                    ItunesLibrary.read(reader, progress = told, cancelled = { !isActive })
                 }
             } catch (e: java.util.concurrent.CancellationException) {
                 return@launch
             } catch (e: ItunesLibrary.Incomplete) {
                 state.value = State.Done(emptyList(), null, app.getString(if (e.apple) R.string.library_incomplete else R.string.file_incomplete)); return@launch
+            } catch (e: AppBackup.Unreadable) {
+                state.value = State.Done(emptyList(), null, app.getString(when (e.reason) {
+                    AppBackup.Reason.UNKNOWN -> R.string.library_backup_unknown
+                    AppBackup.Reason.DAMAGED -> R.string.library_backup_damaged
+                    AppBackup.Reason.LARGE -> R.string.library_backup_large
+                })); return@launch
             } catch (e: Throwable) {
                 state.value = State.Done(emptyList(), null, app.getString(R.string.library_failed, e.message ?: e.javaClass.simpleName)); return@launch
             }
@@ -194,15 +204,15 @@ object LibraryImport {
         val error = runCatching {
             for (p in picked) {
                 val tracks = lib.tracksOf(p).takeIf { it.isNotEmpty() } ?: continue
-                added += LocalFilesProvider.importTracks(ctx, p.name, tracks) to tracks.size
+                added += LocalFilesProvider.importTracks(ctx.env, p.name, lib, tracks) to tracks.size
             }
             for (q in filters) {
                 val tracks = lib.filter(q.filter).takeIf { it.isNotEmpty() } ?: continue
-                added += LocalFilesProvider.importTracks(ctx, q.name, tracks) to tracks.size
+                added += LocalFilesProvider.importTracks(ctx.env, q.name, lib, tracks) to tracks.size
             }
             if (whole) lib.asOneList().takeIf { it.isNotEmpty() }?.let {
                 val base = fileName.substringBeforeLast('.').ifBlank { "Library" }
-                added += LocalFilesProvider.importTracks(ctx, base, it) to it.size
+                added += LocalFilesProvider.importTracks(ctx.env, base, lib, it) to it.size
             }
         }.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
         imported.value++

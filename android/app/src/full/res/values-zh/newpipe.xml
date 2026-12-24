@@ -23,4 +23,5 @@
     <string name="newpipe_error_large">此备份对这台设备来说太大。</string>
     <string name="newpipe_error_version">Trackhop 尚不支持此版本的 NewPipe 备份，因此没有生成文件。</string>
     <string name="newpipe_keep">请保留你自己的备份。如果有任何地方不符合预期，重新导入它，NewPipe 就会恢复原样。</string>
+    <string name="newpipe_backups">从其他应用转来？它的备份在这里也能用：InnerTune, OuterTune, Metrolist, ViMusic, RiMusic 和 NewPipe。播放列表由你选择；文件只会被读取。</string>
 </resources>

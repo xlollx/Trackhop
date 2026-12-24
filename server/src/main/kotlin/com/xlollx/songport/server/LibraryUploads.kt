@@ -3,6 +3,7 @@ package com.xlollx.songport.server
 import com.sun.net.httpserver.HttpExchange
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.AppBackup
 import com.xlollx.songport.sync.ItunesLibrary
 import com.xlollx.songport.sync.LibraryFilter
 import kotlinx.serialization.json.put
@@ -41,8 +42,9 @@ object LibraryUploads {
     }
 
     /** A library read from [file]: the file is deleted either way. */
-    fun readLibrary(file: File): ItunesLibrary = try {
-        file.inputStream().buffered().use { read(it) }
+    fun readLibrary(file: File, liked: String = "Liked songs"): ItunesLibrary = try {
+        if (AppBackup.isOne { file.inputStream() }) AppBackup.read({ file.inputStream() }, liked)
+        else file.inputStream().buffered().use { read(it) }
     } finally { file.delete() }
 
     fun read(input: InputStream): ItunesLibrary =
@@ -51,10 +53,10 @@ object LibraryUploads {
             r.mark(1); if (r.read() != '﻿'.code) r.reset()
         })
 
-    /** True when [file] starts like an Apple plist. */
+    /** True when [file] has playlists to pick from: it starts like an Apple plist, or is the backup of a music app for Android. */
     fun isLibrary(file: File): Boolean = file.inputStream().use { s ->
         ItunesLibrary.looksLike(String(s.readNBytes(4096), Charsets.UTF_8))
-    }
+    } || AppBackup.isOne { file.inputStream() }
 
     fun keep(p: Pending): String {
         val now = System.currentTimeMillis()
@@ -80,14 +82,14 @@ object LibraryUploads {
         for (p in picked) {
             val tracks = lib.tracksOf(p)
             if (tracks.isEmpty()) continue
-            out += LocalFilesProvider.importTracks(env, p.name, tracks) to tracks.size
+            out += LocalFilesProvider.importTracks(env, p.name, lib, tracks) to tracks.size
         }
         for ((name, f) in filters) {
             val tracks = lib.filter(f)
             if (tracks.isEmpty()) continue
-            out += LocalFilesProvider.importTracks(env, name, tracks) to tracks.size
+            out += LocalFilesProvider.importTracks(env, name, lib, tracks) to tracks.size
         }
-        if (whole) lib.asOneList().takeIf { it.isNotEmpty() }?.let { out += LocalFilesProvider.importTracks(env, baseName(fileName), it) to it.size }
+        if (whole) lib.asOneList().takeIf { it.isNotEmpty() }?.let { out += LocalFilesProvider.importTracks(env, baseName(fileName), lib, it) to it.size }
         return out
     }
 
@@ -126,8 +128,8 @@ internal fun Web.uploadToDisk(ex: HttpExchange, type: String) {
 
 /** An uploaded Apple Music/iTunes library: added whole when small, else kept to pick from. @return the page to go to. */
 private fun Web.addLibrary(file: MultipartToDisk.DiskFile): String {
-    val lib = runCatching { LibraryUploads.readLibrary(file.file) }
-        .getOrElse { return "/connectors/csv?err=${q("Nothing was added from ${file.name}: ${it.message ?: "it is not an Apple Music/iTunes file"}")}" }
+    val lib = runCatching { LibraryUploads.readLibrary(file.file, env.text("liked_songs")) }
+        .getOrElse { return "/connectors/csv?err=${q("Nothing was added from ${file.name}: ${it.message ?: "it could not be read"}")}" }
     if (!lib.worthPicking) {
         val added = LibraryUploads.add(env, lib, file.name, emptyList(), whole = true)
         val n = added.sumOf { it.second }

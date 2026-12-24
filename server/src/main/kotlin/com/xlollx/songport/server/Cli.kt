@@ -165,7 +165,7 @@ object Cli {
             "files rm <name>...",
             "files zip <file.zip> [<name>...] [--format F]",
         ), "the playlist files (File service): list, download, delete, several in a .zip", subs = listOf("get", "rm", "zip")),
-        Cmd("import", "Files and backups", listOf("import <file> [--playlists \"A,B\"] [--whole]", "import <library> --genre G --year 1990-1999 --rating 4 [--name N] [--preview]"), "a playlist file into the File service (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, text); an Apple Music/iTunes library or a rekordbox collection (XML): each of your playlists, or the ones named, or --whole; or one playlist made of the songs that pass filters: --genre A,B --year 1990-1999 --rating 4 (stars at least) --most-played 100 --played-at-least 10 --added-months 12 --artist TEXT (artist or composer) --bpm 120-130, named with --name, counted only with --preview"),
+        Cmd("import", "Files and backups", listOf("import <file> [--playlists \"A,B\"] [--whole]", "import <library> --genre G --year 1990-1999 --rating 4 [--name N] [--preview]"), "a playlist file into the File service (CSV, M3U, PLS, XSPF, JSPF, WPL/ZPL, JSON, text); an Apple Music/iTunes library or a rekordbox collection (XML), or the backup another music app for Android made of itself: each of your playlists, or the ones named, or --whole; or one playlist made of the songs that pass filters: --genre A,B --year 1990-1999 --rating 4 (stars at least) --most-played 100 --played-at-least 10 --added-months 12 --artist TEXT (artist or composer) --bpm 120-130, named with --name, counted only with --preview"),
         Cmd("patterns", "Files and backups", listOf(
             "patterns",
             "patterns layout auto|artist_title|artist_album_title|custom",

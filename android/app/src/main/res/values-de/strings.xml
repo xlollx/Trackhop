@@ -5334,4 +5334,7 @@
     <string name="whats_new_25_server_body">Übersieht die Suche deines Servers einen vorhandenen Titel, sieht Trackhop die Titel dieses Künstlers durch. Die Suche von Hand zeigt sie zuerst und bringt mehr Ergebnisse. Für Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy und andere. Die Adresse des Servers geht auch ohne http://, und wenn https nicht antwortet, sagt Trackhop, was zu schreiben ist.</string>
     <string name="whats_new_25_backup_title">Eine Wiederherstellung behält deine Listen</string>
     <string name="whats_new_25_backup_body">Nutzt du Trackhop schon, werden Sperrliste, gefolgte Künstler und Veranstaltungsorte mit denen der Datei vereint. Die verschlüsselte Sicherung bringt auch die Schlüssel der Benachrichtigungskanäle mit, von und zu Desktop und Docker. Danach sagt Trackhop, was nicht von selbst zurückkommt, etwa automatische Backups und ihr Ordner, mit Tasten zum Neuwählen.</string>
+    <string name="library_backup_unknown">Diese Datei ist eine Datenbank oder ein Zip, aber Trackhop findet darin keine Playlists. Es wurde nichts hinzugefügt.</string>
+    <string name="library_backup_damaged">Diese Sicherung ist beschädigt oder unvollständig, daher wurde nichts hinzugefügt. Exportiere sie erneut.</string>
+    <string name="library_backup_large">Diese Sicherung ist zu groß für dieses Gerät. Es wurde nichts hinzugefügt.</string>
 </resources>

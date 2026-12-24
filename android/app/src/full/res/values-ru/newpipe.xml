@@ -23,4 +23,5 @@
     <string name="newpipe_error_large">Этот бэкап слишком велик для этого устройства.</string>
     <string name="newpipe_error_version">Trackhop пока не знает эту версию бэкапа NewPipe, поэтому файл не создан.</string>
     <string name="newpipe_keep">Сохраните свой собственный бэкап. Если что-то окажется не так, импортируйте его снова, и NewPipe станет таким, как был.</string>
+    <string name="newpipe_backups">Переходите с другого приложения? Здесь подойдёт и его резервная копия: InnerTune, OuterTune, Metrolist, ViMusic, RiMusic и NewPipe. Плейлисты выбираете вы; файл только читается.</string>
 </resources>
