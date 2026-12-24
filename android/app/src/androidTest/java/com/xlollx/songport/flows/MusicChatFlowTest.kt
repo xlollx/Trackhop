@@ -10,6 +10,7 @@ import com.xlollx.songport.R
 import com.xlollx.songport.chat.MusicChats
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.net.Http
 import com.xlollx.songport.notify.Notify
 import com.xlollx.songport.platform.AndroidEnv
 import com.xlollx.songport.providers.ChatProvider
@@ -20,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -44,6 +46,8 @@ class MusicChatFlowTest : FlowTest() {
     @Before fun standIn() {
         thread(isDaemon = true, name = "fake-telegram") { while (!socket.isClosed) runCatching { socket.accept() }.getOrNull()?.let { s -> thread(isDaemon = true) { runCatching { s.use(::serve) } } } }
         Notify.telegramApi = "http://127.0.0.1:${socket.localPort}"
+        // The network is closed in these tests, but for the stand-in on this phone.
+        Http.onRequest = { host -> if (host != "127.0.0.1") { attemptedHosts += host; throw IOException("UI test: network is closed ($host)") } }
         clear()
     }
 
