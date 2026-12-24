@@ -64,6 +64,10 @@ private const val MAX_BODY = 20_000_000
 /** Headers a reverse proxy or a tunnel adds: Desktop's own window and browser never send them. */
 private val PROXY_HEADERS = listOf("X-Forwarded-For", "X-Forwarded-Host", "X-Real-IP", "Forwarded", "CF-Connecting-IP", "Tailscale-User-Login")
 
+/** Desktop's addresses that carry their own proof (a code, a token, a secret address), only bring its window up, or say nothing private: never asked for the browser Trackhop opened ([LocalOwner]). */
+private fun ownProof(path: List<String>): Boolean = path.size == 1 && (path[0] in setOf("unlock", "show", "callback") || path[0] in Pwa.files) ||
+    path.size >= 2 && path[0] == "api" && path[1] == "v1" || path.size == 2 && path[0] == "cal"
+
 /**
  * True when a POST comes from this server's own pages: its Origin is the address the browser used
  * (Host) or [baseUrl] (SONGPORT_URL, for a reverse proxy that rewrites Host). "Origin: null" is
@@ -218,6 +222,16 @@ class Web(
             if (host !in hosts && !publicOk) return send(ex, 403, "Unknown host", "text/plain")
             // A tunnel or proxy that names this computer's own address still says it forwarded the request: the same paths only.
             if (!oauthPublicPath(path) && PROXY_HEADERS.any { ex.requestHeaders.getFirst(it) != null }) return send(ex, 403, "Trackhop Desktop's pages answer this computer only.", "text/plain")
+            // One that adds nothing (nginx with proxy_pass alone) looks like a browser of this computer. With a public address
+            // something does lead here from outside: the other pages open only where Trackhop itself opened them.
+            if (oauth.publicUrl() != null && !oauthPublicPath(path) && !ownProof(path) && !LocalOwner.isOwner(ex.requestHeaders["Cookie"])) {
+                val here = if (ex.requestMethod.uppercase() == "GET") "/" + ex.requestURI.rawPath.trimStart('/') + (ex.requestURI.rawQuery?.let { "?$it" } ?: "") else "/"
+                // Back from a service's sign-in, or from a link on another site, the browser leaves the cookie out (SameSite=Strict):
+                // the page leads on to the same address by itself, once, and with the cookie it opens.
+                if (ex.requestHeaders.getFirst("Sec-Fetch-Site") == "cross-site") ex.responseHeaders.add("Refresh", "0; url=$here")
+                return sendSignInEnded(ex, "Open Trackhop from its icon", "This Trackhop has a public address for AI assistants, so its pages open only in its own window, or in the browser that it opens: " +
+                    "use its icon, or Open Trackhop in the tray. If a link on another site brought you here, go on.", here, "Go on", 403)
+            }
         }
         // "ok" as always; 503 only when the minute loop has stopped turning (Runner.lastTick): the
         // pages still answer, but nothing scheduled would run until a restart.

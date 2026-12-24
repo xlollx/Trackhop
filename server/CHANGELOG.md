@@ -74,6 +74,7 @@ the Docker image carried the app's version.
 - **Smaller fixes**: a page that fails because the memory is finished says so and writes it in the log; the Docker image's labels no longer say beta; the Flatpak shows the version installed; a target of a multi sync that runs on its own waits while the multi sync's list is being written, and copies it whole.
 - **An iTunes library picked on a phone with Android 12 or older** was not recognized as one. It is read there too now (phones only: Desktop and Docker always did).
 - **The API recipe that copies star ratings names Navidrome and the other Subsonic servers**, which take them. It named Plex, which Trackhop does not write ratings to.
+- **Desktop with a public address for AI assistants**: its pages open only in Trackhop's own window, or in the browser that Trackhop opens. With a proxy on the same computer that does not say that it passes requests on (a bare nginx), whoever reached the proxy could open them.
 
 ## 2.4.6
 

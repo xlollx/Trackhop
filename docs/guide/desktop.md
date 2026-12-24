@@ -98,7 +98,9 @@ extension) have no icons there: use **Quit Trackhop** at the bottom of the page 
 in Wayland sessions, closing the window minimises it to the dock rather than hiding it, so it can
 always be brought back.
 
-Only this computer can reach the page: it listens on `127.0.0.1` and asks for no password.
+Only this computer can reach the page: it listens on `127.0.0.1` and asks for no password. So never
+put it behind a reverse proxy: whoever reached the proxy would reach every page. To use Trackhop from
+other devices, run the [Docker version](docker), which has a password.
 
 ## Services
 
