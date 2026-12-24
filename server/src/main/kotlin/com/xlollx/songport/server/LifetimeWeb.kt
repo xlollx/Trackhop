@@ -76,7 +76,7 @@ internal fun Web.lifetimePage(r: Web.Req) {
     }
     val body = StringBuilder(notice(r))
     body.append("""<p class="muted">Ask your service for your data (Spotify: Privacy › Extended streaming history; YouTube: Google Takeout, YouTube and YouTube Music history; Deezer: My personal data; Apple Music: privacy.apple.com, Apple Media Services information), then upload what it sends: the .zip, or the .json or .csv files. Only the sums are kept here; the listens are not written anywhere.</p>""")
-    body.append("""<form method="post" action="$back" enctype="multipart/form-data" class="card"><label>Your export (.zip, .json or .xlsx)</label><input type="file" name="file" required><p><button>Read it</button></p></form>""")
+    body.append("""<form method="post" action="$back" enctype="multipart/form-data" class="card"><label>Your export (.zip, .json, .xlsx or .csv)</label><input type="file" name="file" required><p><button>Read it</button></p></form>""")
     val s = ListeningExport.kept(env)
     if (s != null) {
         val from = if (s.from > 0) java.time.Instant.ofEpochMilli(s.from).atZone(java.time.ZoneId.systemDefault()).year.toString() else "?"
