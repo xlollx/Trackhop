@@ -246,6 +246,19 @@ class ParityWebTest {
         assertTrue(File(data, "csv/Mixed.csv").isFile)
     }
 
+    @Test fun aLongPlaylistDrawsTheSplitBySongsOnlyWhenAskedFor() {
+        env.store.updateSettings { it.copy(connectors = listOf("csv")) }
+        File(data, "csv/Long.csv").writeText("title,artist\n" + (1..500).joinToString("") { "Song $it,Band ${it % 7}\n" })
+        val plain = get("/playlists/csv/Long").body()
+        assertFalse(plain.contains("<table class=\"mk-grid\"") || plain.contains("name=\"song0\""))
+        assertTrue(plain.contains("/playlists/csv/Long?split=songs#make") && plain.contains("Show all 500"))
+        // Asked for: all of them, the card open and "Split" by "songs" already chosen.
+        val asked = get("/playlists/csv/Long?split=songs").body()
+        assertTrue(asked.contains("name=\"song499\" value=\"5\"") && asked.contains("id=\"make\" open"))
+        assertTrue(asked.contains("name=\"op\" value=\"split\" checked") && asked.contains("name=\"splitby\" value=\"songs\" checked"))
+        assertFalse(asked.contains("name=\"op\" value=\"copy\" checked"))
+    }
+
     @Test fun splitByPartsWithAPreviewOnThePlaylistPage() {
         env.store.updateSettings { it.copy(connectors = listOf("csv")) }
         val page = get("/playlists/csv/In").body()
