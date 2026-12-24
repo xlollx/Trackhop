@@ -4980,4 +4980,5 @@
     <string name="web_origin_text">何も変更されていません。リクエストの送信元は %1$s ですが、Trackhop のアドレスは %2$s です。ほかのサイトがここのボタンを押せないように、別のアドレスからの変更は拒否されます。</string>
     <string name="web_origin_proxy">%1$s で Trackhop を開いている場合、手前のリバースプロキシが別のアドレスを渡しています。次のいずれかを設定して再起動してください：</string>
     <string name="web_origin_other">それが Trackhop を開いているアドレスでない場合は、別のサイトからここに送られています。何も変更せずにこのページを閉じてください。</string>
+    <string name="restore_missing_unknown">不明なサービス</string>
 </resources>
