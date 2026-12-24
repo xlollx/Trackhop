@@ -209,7 +209,8 @@ class AmazonClient(private val host: AmazonHost) {
     /**
      * What Amazon said when it refused a request, for the diagnostics log: its error type and
      * message, and the names (never the values) of the headers that went with the request, so a
-     * missing or extra one shows. Anything that looks like a token is cut out of the body.
+     * missing or extra one shows. Anything that looks like a token is cut out of the body; a page or a text,
+     * where the person's name and town can be, is only its kind and its length.
      */
     private fun logRefusal(req: Request, resp: okhttp3.Response, body: String) {
         val type = listOf("x-amzn-errortype", "x-amzn-error-type", "www-authenticate", "x-amzn-requestid")
@@ -218,7 +219,7 @@ class AmazonClient(private val host: AmazonHost) {
         noteInvalidCustomer(body + " " + type.joinToString())
         BridgeNet.log("amazon", "${resp.code} from ${req.url.host}${req.url.encodedPath}: ${type.joinToString().ifBlank { "no error header" }}; " +
             "territory sent ${req.header("music-territory") ?: "none"}, player's ${playerHeader("music-territory").ifBlank { "unseen" }}; " +
-            "body: ${redact(body).take(500).ifBlank { "empty" }}; sent: ${sent.joinToString(",")}")
+            "body: ${refusalBody(body, resp.header("content-type"))}; sent: ${sent.joinToString(",")}")
     }
 
     /** One answer: its data, and the error codes GraphQL returned next to it (DUPLICATE_TRACK...). */
@@ -1374,6 +1375,13 @@ private fun JsonElement?.asText(): String = when (this) {
     is JsonPrimitive -> content
     null -> ""
     else -> toString()
+}
+
+/** What a refusal's line says of the answer: some JSON as it is without its tokens; a page or a text, its length and kind. */
+internal fun refusalBody(body: String, type: String?): String = when {
+    body.isBlank() -> "empty"
+    body.trimStart().let { it.startsWith("{") || it.startsWith("[") } -> redact(body).take(500)
+    else -> "[${body.length} characters, ${type?.substringBefore(';')?.trim()?.take(40)?.ifEmpty { null } ?: "no type"}]"
 }
 
 /** Tokens, JWTs and long opaque values cut out of a text that goes to the diagnostics log. */

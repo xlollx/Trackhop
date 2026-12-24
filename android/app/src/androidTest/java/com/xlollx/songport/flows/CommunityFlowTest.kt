@@ -413,4 +413,51 @@ class CommunityFlowTest : FlowTest() {
             assertEquals("", leaks.joinToString("\n"))
         } finally { ids.forEach { env.tokens.clear(it) }; com.xlollx.songport.notify.Notify.channels(env).forEach { com.xlollx.songport.notify.Notify.remove(env, it.id) } }
     }
+
+    /** The lines of the review of 23/12/2026 and the very long ones, with ICU too: ReportShapesTest runs them on the JVM. */
+    @Test fun theShapesOfTheSecondReviewLeaveNothingOnAPhone() {
+        val env = AndroidEnv.of(app)
+        val mixes = "net.rossimarta.mixes"
+        try {
+            env.tokens.set("jellyfin", Tokens("0123456789abcdef0123456789abcdef", userName = "Giulia Bianchi", extra = mapOf("url" to "https://jf.rossi-casa.example.org/jellyfin")))
+            env.tokens.set("subsonic", Tokens("pw-Navidrome-1", userName = "mario", extra = mapOf("url" to "http://music.rossi-casa.example.org:4533")))
+            com.xlollx.songport.notify.Notify.put(env, com.xlollx.songport.notify.Notify.Channel("n1", com.xlollx.songport.notify.Notify.Kind.NTFY, "Telefono di Paolo", true, setOf(com.xlollx.songport.notify.Notify.Event.FAILED), mapOf("server" to "https://ntfy.sh", "topic" to "famiglia-rossi-musica-9x7q")))
+            fun job(id: String, name: String, from: String, to: String) = SyncJob(id, name, PlaylistRef(from, "5AbCdEfGhIjKlMnOp$id", name), PlaylistRef(to, "tgt$id-987654", name))
+            store.update { d ->
+                d.copy(
+                    settings = d.settings.copy(connectors = listOf("jellyfin", "subsonic", "spotify", "deezer")),
+                    jobs = listOf(job("j1", "Compleanno di Marta", "spotify", "youtube"), job("j2", "Per Giulia ❤", "deezer", "koel"), job("j3", "Yo", "tidal", "deezer")),
+                    groups = listOf(com.xlollx.songport.shared.SharedGroup("grp-7f3a", "Estate", "c", "m", "")),
+                )
+            }
+            val own = com.xlollx.songport.plugins.PluginManifests.parse(
+                """{"manifest": 1, "id": "$mixes", "kind": "web", "name": "Marta Mixes", "version": "1.0.0", "description": "A test.", "author": "Tests", "license": "MIT",
+                    "source": "https://github.com/example/x", "official": false, "notice": "Unofficial.", "minAppVersion": {"android": "2.4.0", "desktop": "2.4.0", "docker": "2.4.0"}, "capabilities": {"playlists": true},
+                    "auth": {"type": "none"}, "web": {"base": "https://mixes.rossimarta.net/v1"}}""",
+            ) as com.xlollx.songport.plugins.PluginManifests.Parsed.Ok
+            pluginStore.install(com.xlollx.songport.plugins.PluginInstaller.Candidate(own.manifest, own.manifest.web.base, false), setOf(com.xlollx.songport.plugins.Capability.PLAYLISTS))
+            fun text(log: List<String>) = com.xlollx.songport.community.ReportText.build(env, com.xlollx.songport.community.ReportText.Source("2.6.0", "Trackhop 2.6.0 (260)", "play", "Android", { log })).text
+            val time = "2026-12-22 09:00:00"
+            val rows = instr.context.assets.open("shapes.tsv").bufferedReader().readText().replace("{+}", "").replace("<ZW>", "\u200B").replace("<LRM>", "\u200E").replace("<SHY>", "\u00AD").lines()
+                .filter { it.startsWith("gone\t") }.map { it.split('\t') }
+            assertTrue("${rows.size}", rows.size > 130)
+            val leaks = rows.flatMap { (_, what, pieces, area, line) ->
+                val out = text(listOf("$time [$area] $line")).substringAfter("\nLog:\n")
+                pieces.split("||").filter { out.contains(it, ignoreCase = true) }.map { "$what: $it in\n   $out" }
+            }
+            assertEquals("", leaks.joinToString("\n"))
+
+            val units = listOf("a.", "я.", "a.b", "1-", "a?", "\\", "\\n", "{}", "{\"message\":\"a\\n", "playlist a", "certificate for a.a", "Aa1Aa1Aa+", " < a.b:1", "555 ")
+            val starts = listOf("", "peer ", "{\"message\":\"", "HTTP 500: ", "plugin ")
+            val from = System.nanoTime()
+            text(List(300) { i -> "$time [navidrome] ${starts[i % starts.size]}${units[i % units.size].let { it.repeat(8_000 / it.length) }}" })
+            val ms = (System.nanoTime() - from) / 1_000_000
+            android.util.Log.i("UiFlow", "A report of 300 very long lines: $ms ms")
+            assertTrue("$ms ms", ms < 60_000)
+        } finally {
+            pluginStore.remove(mixes)
+            listOf("jellyfin", "subsonic").forEach { env.tokens.clear(it) }
+            com.xlollx.songport.notify.Notify.channels(env).forEach { com.xlollx.songport.notify.Notify.remove(env, it.id) }
+        }
+    }
 }
