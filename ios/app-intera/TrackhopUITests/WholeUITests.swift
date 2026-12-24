@@ -30,6 +30,7 @@ final class WholeUITests: XCTestCase {
         shot("02-services")
         link("TIDAL", part: true)
         shot("03-tidal")
+        press("Add")
         press("Connect")
         // iOS asks first whether the app may use the service's page to sign in.
         let asks = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Continue"]
@@ -144,6 +145,7 @@ final class WholeUITests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "it" ? "it_IT" : "en_US"] + more
         app.launch()
         XCTAssert(web.links["Settings"].firstMatch.waitForExistence(timeout: 60), "the pages did not open")
+        sleep(2) // Known to iOS before it is drawn: a picture taken at once is white.
     }
     private func text(_ part: String) -> XCUIElement { web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch }
     private func link(_ name: String, part: Bool = false) { tap(web.links.matching(NSPredicate(format: part ? "label CONTAINS %@" : "label == %@", name)).firstMatch, name) }

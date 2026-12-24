@@ -36,7 +36,9 @@ APP=$(xcrun simctl get_app_container "$PHONE" com.xlollx.trackhop.whole data 2>/
 [ -n "$APP" ] && cp -R "$APP/Library/Application Support/Trackhop" "$OUT/app-folder" 2>/dev/null || true
 # The smallest screen iOS 15 and later still has (375 points): the same pages, as pictures.
 SMALL=$(xcrun simctl create "Trackhop small" "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation" "${RUNTIME%|*}") && {
-  xcrun simctl bootstatus "$SMALL" -b > /dev/null; mkdir -p "$OUT/shots-375"
+  # The simulators share the Mac's network: the first phone's app would keep the port. And here the dark theme.
+  xcrun simctl terminate "$PHONE" com.xlollx.trackhop.whole || true
+  xcrun simctl bootstatus "$SMALL" -b > /dev/null; xcrun simctl ui "$SMALL" appearance dark || true; mkdir -p "$OUT/shots-375"
   TEST_RUNNER_SHOTS="$OUT/shots-375" TEST_RUNNER_PRETEND=http://127.0.0.1:18080 xcodebuild test-without-building "${XC[@]/id=$PHONE/id=$SMALL}" -only-testing:TrackhopUITests/WholeUITests/test1SignInToTidal -only-testing:TrackhopUITests/WholeUITests/test9LookAtThePages > "$OUT/small.log" 2>&1 || END=1
   grep -E "error:|Test [Cc]ase" "$OUT/small.log" | sort -u | head -20 || true
   xcrun simctl delete "$SMALL" || true
