@@ -28,6 +28,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class TimeMachineRulesFlowTest : FlowTest() {
+    // The lists are read off the main thread.
+    override val drawnAsInTheApp = true
     private val env get() = AndroidEnv.of(app)
     private val day = 86_400_000L
 
