@@ -151,6 +151,8 @@ def run(kind, app, tests, extra):
         else:
             print("::warning::The list to import could not be uploaded (some plans take only pictures): the file import is not tested.")
         names = ["test1ServerAdded", "test2FileImported", "test3ListToServer", "test4StopAndGoOn", "test5ServerToServer"]
+        # A trial's own tests instead (TESTS="test8Background").
+        names = [n.strip() for n in os.environ.get("TESTS", "").split(",") if n.strip()] or names
         build["only-testing"] = [f"TrackhopUITests/{n}" for n in names if list_file or n != "test2FileImported"]
     else:
         build["class"] = [FLOWS + c.strip() for c in extra.split(",") if c.strip()]
@@ -186,6 +188,8 @@ def report(api, build_id, answer, phones):
             cases = (call("GET", f"{api}/builds/{build_id}/sessions/{session['id']}", needed=False) or {}).get("testcases") or {}
             rows = [(g.get("class", ""), t) for g in cases.get("data") or [] for t in g.get("testcases", [])]
             lines += [f"| {phone} | {c.split('.')[-1]}.{t.get('name')} | {t.get('status')} | {t.get('duration', '')} |" for c, t in rows]
+            for _, t in rows:
+                marked(phone, t)
             if not rows:
                 lines.append(f"| {phone} | no test ran | {session.get('status')} | |")
             # Tests a phone never came to are "skipped" too: they count only where the phone finished.
@@ -198,6 +202,22 @@ def report(api, build_id, answer, phones):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write("\n".join(lines) + "\n")
     return passed
+
+
+def marked(phone, test):
+    """A trial's findings: the lines of a test's own log that carry the mark SHOW ("BG:"), from the mark on, and nothing else of it."""
+    mark, link = os.environ.get("SHOW", "").strip(), str(test.get("instrumentation_log") or "")
+    # The key goes to BrowserStack's own addresses only.
+    if not mark or not re.match(r"https://api(-cloud)?\.browserstack\.com/", link):
+        return
+    user, key = os.environ.get("BROWSERSTACK_USERNAME", "").strip(), os.environ.get("BROWSERSTACK_ACCESS_KEY", "").strip()
+    quoted = f"{user}:{key}".replace("\\", "\\\\").replace('"', '\\"')
+    done = subprocess.run(["curl", "--silent", "--location", "--config", "-", "--max-time", "120", "--retry", "3", link],
+                          input=f'user = "{quoted}"\n', capture_output=True, text=True, errors="replace")
+    found = [line[line.index(mark):][:400] for line in done.stdout.splitlines() if mark in line]
+    print(f"--- {phone}, {test.get('name')}: {len(found)} lines marked {mark}")
+    for line in dict.fromkeys(found):
+        print(line)
 
 
 def clean():

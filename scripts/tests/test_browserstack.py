@@ -35,7 +35,8 @@ class Api(BaseHTTPRequestHandler):
         elif self.path.endswith("/build"):
             s.build, out = json.loads(body), {"build_id": "b1"}
         elif "/sessions/" in self.path:
-            out = {"testcases": {"data": [{"class": "x.Flow", "testcases": [{"name": "one", "status": s.result, "video": "https://secret/link"}]}]}}
+            out = {"testcases": {"data": [{"class": "x.Flow", "testcases": [{"name": "one", "status": s.result, "video": "https://secret/link",
+                                                                             "instrumentation_log": f"http://127.0.0.1:{s.server_port}/log"}]}]}}
         elif self.command == "GET":
             phones = [d.rsplit("-", 1) for d in s.build["devices"]]
             out = {"status": s.result, "devices": [{"device": d, "os_version": v, "sessions": [{"id": "s1", "status": s.result}]} for d, v in phones]}
@@ -62,9 +63,9 @@ class BrowserStack(unittest.TestCase):
         self.api.server_close()
         self.dir.cleanup()
 
-    def script(self, *args, key="the-key"):
+    def script(self, *args, key="the-key", **more):
         env = {"PATH": os.environ["PATH"], "RUNNER_TEMP": self.dir.name, "BROWSERSTACK_API": f"http://127.0.0.1:{self.api.server_port}",
-               "BROWSERSTACK_EVERY": "0", "BROWSERSTACK_USERNAME": "the-user", "BROWSERSTACK_ACCESS_KEY": key, "no_proxy": "127.0.0.1"}
+               "BROWSERSTACK_EVERY": "0", "BROWSERSTACK_USERNAME": "the-user", "BROWSERSTACK_ACCESS_KEY": key, "no_proxy": "127.0.0.1", **more}
         done = subprocess.run([sys.executable, SCRIPT, *args], env=env, capture_output=True, text=True)
         said = done.stdout + done.stderr
         self.assertIsNone(re.search(r"the-user|the-key|\w+://", said), said)
@@ -87,6 +88,14 @@ class BrowserStack(unittest.TestCase):
         self.api.media = False
         self.assertEqual(0, self.script("iphone", self.file, self.file, self.file)[0])
         self.assertNotIn("TrackhopUITests/test2FileImported", self.api.build["only-testing"])
+
+    def test_a_trial_runs_its_own_tests_and_reads_no_log_from_elsewhere(self):
+        code, said = self.script("iphone", self.file, self.file, self.file, TESTS="test8Background", SHOW="BG:")
+        self.assertEqual(0, code)
+        self.assertEqual(["TrackhopUITests/test8Background"], self.api.build["only-testing"])
+        # The log's address is not one of BrowserStack's: the key is not sent there, and nothing of it is printed.
+        self.assertNotIn("GET /log", self.api.calls)
+        self.assertNotIn("lines marked", said)
 
     def test_android_phones_and_a_failure(self):
         self.api.result = "failed"

@@ -27,6 +27,13 @@ on:
       devices:
         type: string
         default: ""
+      # iPhone only: these tests instead of the usual ones, and the lines of their log that have this mark, printed.
+      tests:
+        type: string
+        default: ""
+      show:
+        type: string
+        default: ""
     secrets:
       BROWSERSTACK_USERNAME:
         required: false
@@ -80,6 +87,8 @@ jobs:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           DEVICES: ${{ inputs.devices }}
+          TESTS: ${{ inputs.tests }}
+          SHOW: ${{ inputs.show }}
         run: python3 .github/scripts/browserstack.py iphone "$RUNNER_TEMP/ipa/Trackhop-alpha-unsigned.ipa" "$RUNNER_TEMP/ipa/TrackhopUITests-Runner.zip" ios/prove/songs.csv
       - name: Nothing of ours stays there
         env:

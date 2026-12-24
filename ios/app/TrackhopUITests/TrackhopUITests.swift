@@ -247,6 +247,107 @@ final class TrackhopUITests: XCTestCase {
         shot("42-signed-in-again")
     }
 
+    /// A trial, not a check: what iOS lets a sync do once the app has left the screen. Its findings are the lines that
+    /// start with "BG:", in the test's log. With its own server, list and sync, so that it can run alone on a phone that has
+    /// nothing yet. It fails only when it could not be set up.
+    func test8Background() {
+        guard let server = Self.fakes.last else { return }
+        app.launch()
+        XCTAssert(element("alpha").waitForExistence(timeout: 30))
+        tap("addServer")
+        type(Self.b, in: "url", scheme: "http://")
+        type("tester", in: "user")
+        type("tester", in: "password")
+        tap("saveServer")
+        serverIsThere("", listed: false)
+
+        // Slow on purpose: about a search a second and a half reaches the server, as with a service that sets a pace,
+        // for several minutes. None of these songs is there.
+        server.wait = 6
+        let list = (1...200).map { "Zq\($0) - Xv\($0)" }.joined(separator: "\n")
+        tap("paste")
+        type("Trial", in: "pasteName")
+        type(list, in: "pasteText")
+        tap("savePaste")
+        XCTAssert(element("list.Trial").waitForExistence(timeout: 30))
+        tap("newSync")
+        choose("from", "Trial")
+        choose("target", Self.b)
+        type("Background trial", in: "newName")
+        tap("create")
+        tap("sync.Background trial")
+        XCTAssert(app.staticTexts["count"].waitForExistence(timeout: 120), "the trial's sync did not start")
+        sleep(10)
+        let start = Date()
+        say("in front for 10 s: \(server.searches.count) searches so far; \(UIDevice.current.model), iOS \(UIDevice.current.systemVersion)")
+
+        // 1. The Home button, for three minutes.
+        XCUIDevice.shared.press(.home)
+        timeline(server, "home", from: Date(), seconds: 180)
+        app.activate()
+        _ = app.staticTexts["count"].waitForExistence(timeout: 20)
+        say("back in front: " + onScreen())
+        shot("50-after-home")
+
+        // 2. The lock button, for two minutes: only where the tests can press it, and never a reason to fail.
+        let lock = NSSelectorFromString("pressLockButton")
+        if app.staticTexts["count"].exists, XCUIDevice.shared.responds(to: lock) {
+            _ = XCUIDevice.shared.perform(lock)
+            timeline(server, "locked", from: Date(), seconds: 120)
+            XCUIDevice.shared.press(.home)
+            sleep(2)
+            XCUIDevice.shared.press(.home)
+            sleep(2)
+            app.activate()
+            _ = app.staticTexts["count"].waitForExistence(timeout: 20)
+            say("after the lock: " + onScreen())
+            shot("51-after-lock")
+        } else {
+            say(app.staticTexts["count"].exists ? "lock: not tried, the tests cannot press the button here" : "lock: not tried, the sync was not running any more")
+        }
+        say("searches in all: \(server.searches.count), \(Int(Date().timeIntervalSince(start))) s after the first look")
+
+        // What the app itself wrote down, read from its own screen.
+        server.wait = 0
+        if element("stop").exists, element("stop").isHittable { element("stop").tap() }
+        back()
+        tap("alpha")
+        let lines = element("background.lines")
+        for _ in 0..<12 where !lines.exists { up() }
+        if lines.exists {
+            for line in lines.label.split(separator: "\n") { say("app: " + String(line)) }
+        } else {
+            say("app: its lines are not on the screen")
+        }
+        shot("52-lines")
+    }
+
+    private func say(_ text: String) { print("BG: " + text) }
+
+    /// The sync's screen in words: running with its count, or how it ended.
+    private func onScreen() -> String {
+        let count = app.staticTexts["count"], result = app.staticTexts["result"]
+        if count.exists { return "still running, " + count.label }
+        return result.exists ? "not running, result: " + result.label : "not running, no result on the screen"
+    }
+
+    /// How many searches reached the server in each ten seconds since the app left the screen.
+    private func timeline(_ server: FakeSubsonic, _ name: String, from: Date, seconds: Int) {
+        var line = [String]()
+        for step in stride(from: 10, through: seconds, by: 10) {
+            let wait = from.addingTimeInterval(Double(step)).timeIntervalSinceNow
+            if wait > 0 { Thread.sleep(forTimeInterval: wait) }
+            let all = server.searches
+            let low = from.addingTimeInterval(Double(step - 10)), high = from.addingTimeInterval(Double(step))
+            line.append(String(all.filter { $0 > low && $0 <= high }.count))
+            // Something asked of the phone now and then, so that nobody takes the wait for a test that hangs.
+            if step % 60 == 0 { _ = XCUIScreen.main.screenshot() }
+        }
+        let last = server.searches.last.map { Int($0.timeIntervalSince(from)) }
+        let end = last.map { String($0) + " s" } ?? "never"
+        say(name + ": searches each 10 s: " + line.joined(separator: " ") + "; the last one " + end + " after leaving")
+    }
+
     // ------------------------------------------------------------------
 
     /// Scrolls, from a point no keyboard covers.

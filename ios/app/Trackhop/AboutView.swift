@@ -23,6 +23,7 @@ struct AboutView: View {
                 }
                 .accessibilityIdentifier("log")
             } header: { Text(L("about.log.title")) } footer: { Text(L("about.log.note")) }
+            KeeperLines()
             Section {
                 Text(L("about.version", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?", Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"))
                     .foregroundColor(.secondary)

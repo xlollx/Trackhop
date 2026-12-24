@@ -24,6 +24,15 @@
 	<!-- The servers are the person's own, at addresses only they know, often plain http on the home network. -->
 	<key>NSAppTransportSecurity</key>
 	<dict><key>NSAllowsArbitraryLoads</key><true/></dict>
+	<!-- A sync started by hand may go on after the app has left the screen (iOS 26 and later). Each run takes a name of
+	     its own under ".sync."; the second line is for an app signed again under a longer id, where it is the one that fits. -->
+	<key>UIBackgroundModes</key>
+	<array><string>processing</string></array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).sync.*</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).*</string>
+	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Trackhop talks to the music server you add, when it is on your home network.</string>
 </dict>

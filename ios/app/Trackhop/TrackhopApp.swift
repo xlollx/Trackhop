@@ -4,7 +4,8 @@ import UIKit
 
 @main
 struct TrackhopApp: App {
-    @StateObject private var model = Model()
+    // The one model: an action of Shortcuts reaches it too, when iOS starts the app without a screen.
+    @StateObject private var model = Model.shared
     @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
@@ -19,18 +20,25 @@ struct TrackhopApp: App {
 
 /// The engine and the last state it gave. The screens draw `state` and call `engine`: every decision is the engine's.
 final class Model: ObservableObject {
+    static let shared = Model()
     let engine: Engine
     @Published private(set) var state: AppState
-    private var background = UIBackgroundTaskIdentifier.invalid
 
-    init() {
+    private init() {
         engine = EngineStart.shared.open()
         state = engine.state()
+        Keeper.shared.flush = { [weak self] in self?.engine.flush() }
         engine.observe { [weak self] in
-            self?.state = $0
-            // A sync goes on only while the app is open: the screen does not turn off by itself meanwhile.
-            UIApplication.shared.isIdleTimerDisabled = self?.running == true
-            if self?.running == false { self?.endBackground() }
+            guard let self else { return }
+            let was = self.running
+            self.state = $0
+            // The screen does not turn off by itself during a sync: with the app in front it goes on without a limit.
+            UIApplication.shared.isIdleTimerDisabled = self.running
+            let run = self.state.syncs.first { $0.run != nil }
+            // Asked of iOS as the sync starts, not as the app leaves the screen: then it can be too late.
+            if let run, !was { Keeper.shared.begin(run.name) }
+            if let now = run?.run { Keeper.shared.show(step: now.step, done: Int(now.done), total: Int(now.total)) }
+            if run == nil, was { Keeper.shared.end() }
         }
     }
 
@@ -40,22 +48,10 @@ final class Model: ObservableObject {
         switch phase {
         case .background:
             engine.flush()
-            // iOS gives about half a minute more: enough for a short sync to end, not for a long one.
-            if running, background == .invalid {
-                background = UIApplication.shared.beginBackgroundTask { [weak self] in
-                    self?.engine.flush()
-                    self?.endBackground()
-                }
-            }
-        case .active: endBackground()
+            Keeper.shared.left()
+        case .active: Keeper.shared.back()
         default: break
         }
-    }
-
-    private func endBackground() {
-        guard background != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(background)
-        background = .invalid
     }
 }
 

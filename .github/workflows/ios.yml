@@ -30,6 +30,10 @@ on:
         description: Real phones other than the usual ones, as in "iPhone 13-15, iPhone 17-26"
         type: string
         default: ""
+      trial:
+        description: Only the trial of the app in the background (branch ios-background) - on the simulator and for the .ipa, or on the real phones
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,6 +53,8 @@ jobs:
     with:
       phones: ${{ inputs.real_phones }}
       devices: ${{ inputs.devices }}
+      tests: ${{ inputs.trial && 'test8Background' || '' }}
+      show: ${{ inputs.trial && 'BG:' || '' }}
     secrets:
       BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
       BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
@@ -81,8 +87,9 @@ jobs:
         working-directory: ios
         env:
           RUNTIME: ${{ inputs.runtime }}
+          TRIAL: ${{ inputs.trial && '1' || '' }}
         run: |
-          prove/navidrome.sh up "$RUNNER_TEMP/servers"
+          [ -n "$TRIAL" ] || prove/navidrome.sh up "$RUNNER_TEMP/servers"
           prove/ui.sh "$RUNNER_TEMP/out" "${RUNTIME:-iOS}"
       # Only for an app that passed.
       - name: The .ipa, unsigned

@@ -31,6 +31,15 @@ tests() { # <name> <what xcodebuild does> <more of its options…>
 }
 END=0
 T=TrackhopUITests/TrackhopUITests
+# The trial of the app in the background alone (ios/app/Trackhop/Background.swift): its findings are the "BG:" lines. Never red:
+# on a simulator iOS runs no background task at all, so this only shows that the app builds and falls back in good order.
+if [ -n "${TRIAL:-}" ]; then
+  file_there
+  tests trial test-without-building -only-testing:$T/test8Background
+  grep -h "BG: " "$OUT/trial.log" | sed 's/^.*BG: /BG: /' || echo "(no BG: lines: see trial.log in the artifact)"
+  xcrun simctl delete "$PHONE" || true
+  exit 0
+fi
 # First with the tests' own servers, as on a real iPhone; then, from nothing, with two real Navidrome.
 file_there
 SINCE=$(date "+%Y-%m-%d %H:%M:%S")

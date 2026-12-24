@@ -32,6 +32,9 @@ final class FakeSubsonic: @unchecked Sendable {
     }
     private var lists: [List] = []
     private var made = 0
+    private var asked: [Date] = []
+    /// When each search arrived, the oldest first: the trial of the app in the background reads how long they went on.
+    var searches: [Date] { lock.lock(); defer { lock.unlock() }; return asked }
 
     init(port: UInt16, songs: [(String, String, String, Int)]) {
         self.port = port
@@ -105,7 +108,10 @@ final class FakeSubsonic: @unchecked Sendable {
 
         if call == "getOpenSubsonicExtensions" { return ok(["openSubsonicExtensions": [Any]()]) }
         guard one("u") == "tester", Self.right(one("t"), one("s")) else { return no(40, "Wrong username or password") }
-        if call == "search3" { Thread.sleep(forTimeInterval: wait) }
+        if call == "search3" {
+            lock.lock(); asked.append(Date()); lock.unlock()
+            Thread.sleep(forTimeInterval: wait)
+        }
         lock.lock(); defer { lock.unlock() }
         switch call {
         case "ping": return ok()
