@@ -531,7 +531,7 @@ container, `docker exec trackhop …`) opens a window on an empty page and says 
 ### Chromium's own sandbox
 
 Chromium shuts each page in a box of its own, made with the system's *namespaces*. Docker's default
-filter of system calls (*seccomp*) refuses them to a container's programs: seen with Docker 29. Then
+filter of system calls (*seccomp*) refuses them to a container's programs: seen with Docker 28 and 29. Then
 Trackhop starts Chromium without its sandbox, and only the container is left around the page. In that
 container there are the profiles of everybody who signed in there.
 
