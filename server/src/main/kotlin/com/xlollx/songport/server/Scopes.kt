@@ -69,7 +69,7 @@ internal object Scopes {
         "list_to_fix" to READ, "export_saved_matches" to READ, "list_schedules" to READ, "test_service" to READ, "scan_library" to READ,
         "vanished_songs" to READ, "playlist_link" to READ,
         // Running syncs and what their runs leave to decide.
-        "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
+        "run_sync" to SYNCS_RUN, "stop_multi_sync" to SYNCS_RUN, "run_syncs_by_tag" to SYNCS_RUN, "run_all_syncs" to SYNCS_RUN, "stop_sync" to SYNCS_RUN, "stop_all_syncs" to SYNCS_RUN, "pause_sync" to SYNCS_RUN,
         "resume_sync" to SYNCS_RUN, "review_tracks" to SYNCS_RUN, "fix_songs" to SYNCS_RUN,
         // The syncs themselves, and the File playlists they read.
         "create_sync" to SYNCS_MANAGE, "edit_sync" to SYNCS_MANAGE, "delete_sync" to SYNCS_MANAGE, "delete_multi_sync" to SYNCS_MANAGE, "move_sync" to SYNCS_MANAGE,
@@ -102,7 +102,7 @@ internal object Scopes {
         "POST /convert" to READ, "POST /files/try" to READ, "POST /services/{}/test" to READ, "POST /tools/compatibility" to READ,
         "POST /tools/overlap" to READ, "POST /tools/roast" to READ, "POST /tools/nolyrics/lookup" to READ, "POST /syncs/spread" to READ,
         // syncs.run
-        "POST /syncs/run" to SYNCS_RUN, "POST /syncs/run-all" to SYNCS_RUN, "POST /syncs/{}/run" to SYNCS_RUN, "POST /syncs/{}/stop" to SYNCS_RUN,
+        "POST /syncs/run" to SYNCS_RUN, "POST /syncs/run-all" to SYNCS_RUN, "POST /syncs/stop-all" to SYNCS_RUN, "POST /syncs/{}/run" to SYNCS_RUN, "POST /syncs/{}/stop" to SYNCS_RUN,
         "POST /syncs/{}/pause" to SYNCS_RUN, "POST /syncs/{}/resume" to SYNCS_RUN, "POST /syncs/{}/decisions" to SYNCS_RUN, "POST /runs/{}/review" to SYNCS_RUN,
         "POST /multi/{}/run" to SYNCS_RUN, "POST /multi/{}/stop" to SYNCS_RUN, "POST /tofix" to SYNCS_RUN,
         // syncs.manage

@@ -10,6 +10,7 @@ import com.xlollx.songport.shared.NwayStop
 import com.xlollx.songport.shared.SharedGroup
 import com.xlollx.songport.sync.DailyResume
 import com.xlollx.songport.sync.ParallelRuns
+import com.xlollx.songport.sync.StopAll
 import com.xlollx.songport.sync.SyncEngine
 import com.xlollx.songport.sync.SyncLog
 import com.xlollx.songport.sync.SyncState
@@ -85,6 +86,13 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     private suspend fun run(job: SyncJob, scheduled: Boolean, confirmRemovals: Boolean = false): com.xlollx.songport.model.SyncReport? {
         var ended: com.xlollx.songport.model.SyncReport? = null
         try {
+            // Stopped while it waited for its place: it never starts. In the history as stopped, and nobody is told of a failure.
+            if (job.id in SyncState.stopping.value) {
+                StopAll.neverStarted(env, listOf(job.id))
+                retryAt.remove(job.id)
+                env.log("sync", "${job.name}: stopped before it started")
+                return env.store.data.reports.firstOrNull { it.jobId == job.id }?.takeIf { it.stopped }
+            }
             System.currentTimeMillis().let { runBegan[job.id] = it; runMoved[job.id] = it }
             env.log("sync", "start ${job.name} (${if (scheduled) "scheduled" else "manual"})")
             Api.notifyStarted(env, job, scheduled)
@@ -225,6 +233,22 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         if (jobs.none { isRunning(it.id) }) groupBatch(group.id)?.takeIf { b -> b.outcomes.values.all { it.skipped != null } }?.let { SyncState.batchEnd(it.id) }
         env.store.flush()
         return true
+    }
+
+    /** The syncs at work, and those that wait for their place or for their turn in a multi sync. Of [env] alone: [SyncState] is of every person on a shared server. */
+    fun underWay(): List<String> {
+        val waiting = Nway.groups(env).mapNotNull { groupBatch(it.id) }.flatMap { it.left }
+        return env.store.data.jobs.map { it.id }.filter { isRunning(it) || it in waiting }
+    }
+
+    /** "Stop all": each multi sync's run whole ([stopGroup]), and every other sync at work or waiting for its place ([run]). Answers how many syncs. */
+    @Synchronized
+    fun stopAll(): Int {
+        val all = underWay()
+        Nway.groups(env).forEach { stopGroup(it) }
+        for (id in all) if (isRunning(id)) { SyncState.stop(id); retryAt.remove(id) }
+        if (all.isNotEmpty()) env.log("sync", "stopped by the person: all, ${all.size}")
+        return all.size
     }
 
     /**

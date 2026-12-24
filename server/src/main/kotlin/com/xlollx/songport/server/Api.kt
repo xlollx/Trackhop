@@ -280,7 +280,7 @@ object Api {
         put("toCheck", r.reviewTracks.size)
         put("targetTracks", r.targetCount)
         put("partial", r.partial)
-        // The person stopped its multi sync before its turn: it never started (ok stays true: nothing failed).
+        // The person stopped it before its turn (its multi sync, or all of them): it never started (ok stays true: nothing failed).
         put("stopped", r.stopped)
         // Removals the run held back (a quarter or more of the target, or of what a two-way pair shared): they wait for a confirmation.
         put("heldRemovals", r.heldBack)
@@ -608,6 +608,7 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
             runner.startAll(started)
             json(202, buildJsonObject { put("started", started.size) })
         }
+        rest == listOf("syncs", "stop-all") && method == "POST" -> json(200, buildJsonObject { put("stopped", runner.stopAll()) })
         rest.size >= 2 && rest[0] == "syncs" -> {
             val job = env.store.job(rest[1]) ?: return error(404, "No sync with that id.")
             when {
