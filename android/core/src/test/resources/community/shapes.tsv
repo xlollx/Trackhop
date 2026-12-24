@@ -1,0 +1,146 @@
+# The review of 23/12/2026 (V2): a line a report may be made of, from Trackhop or from the plugin app. All invented; {+} cuts the made-up keys (FakeKeysTest).
+# gone: its pieces (split by ||) must not leave. seen: they stay, and the page points at them. stays: a form no code of ours writes, known and accepted.
+# <ZW>, <LRM>, <SHY>: characters nobody sees. Columns: kind, what it is, the pieces, the line's area, the line.
+gone	jwt whole	SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c||eyJzdWIiOiIxMjM0NTY3ODkwIn0	spotify	token refused eyJhbG{+}ciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+gone	jwt cut in payload	eyJzdWIiOiJtYXJpby5yb3NzaUBnbWFpbC5jb20i	spotify	client token refused: eyJhbG{+}ciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJtYXJpby5yb3NzaUBnbWFpbC5jb20i
+gone	jwt cut short payload	eyJzdWIiOiJtYXJpby5y	spotify	client token refused: eyJhbG{+}ciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJtYXJpby5y
+gone	jwt payload alone 19	eyJlbWFpbCI6Im1hcmk	spotify	payload eyJlbWFpbCI6Im1hcmk
+gone	sp_dc named	AQBx7Yz	spotify	cookies: sp_dc=AQBx7Yz9kLmN0pQrStUvWxYz1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP; sp_key=1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+gone	sp_dc space	AQBx7Yz	spotify	the page gave sp_dc AQBx7Yz9kLmN0pQrStUvWxYz1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP
+gone	sp_dc short cut	AQBx7Yz9k	spotify	the page gave sp_dc AQBx7Yz9k
+gone	sp_dc json	AQBx7Yz	spotify	stored {"sp_dc":"AQBx7Yz9kLmN0pQrStUvWxYz","sp_t":"abcdef0123"}
+gone	sapisidhash	a1b2c3d4e5f6	ytm	sent SAPISIDHASH 1766400000_a1b2c3d4e5f60718293a4b5c6d7e8f9012345678
+gone	sapisidhash 3	a1b2c3d4e5f6||b1b2c3d4e5f6	ytm	sent SAPISIDHASH 1766400000_a1b2c3d4e5f60718293a4b5c6d7e8f9012345678_u SAPISID1PHASH 1766400000_b1b2c3d4e5f60718293a4b5c6d7e8f9012345678_u
+gone	sapisidhash cut	a1b2c3	ytm	sent SAPISIDHASH 1766400000_a1b2c3
+gone	sapisid cookie	Xy-9abc	ytm	cookie names seen: SAPISID=Xy-9abc/DEF_ghi12345; __Secure-3PAPISID=Xy-9abc/DEF_ghi12345; LOGIN_INFO=AFmmF2swRQ
+gone	secure 1psidts	sidts-CjEB	ytm	__Secure-1PSIDTS=sidts-CjEB3e4f5g6h7i8j9k0lMnOpQrStUvWxYz; __Secure-1PSID=g.a000abcdEFGH1234
+gone	visitor	CgtBbkx5	ytm	VISITOR_INFO1_LIVE=CgtBbkx5ZjNk; visitorData CgtBbkx5ZjNkR0FnWSiA
+gone	bearer	BQDx9	spotify	sent Bearer BQDx9a8b7c6d5e4f3g2h1i0jKlMnOpQrStUvWxYz
+gone	bearer short cut	BQDx9a8b7	spotify	sent Bearer BQDx9a8b7
+stays	bearer lookalike	BQDx9a8b7c6d	spotify	sent Bеarer BQDx9a8b7c6d5e4f3 and Веаrеr BQDx9a8b7c6dQQQ
+gone	bearer fullwidth	BQDx9a8b7c6d	spotify	sent Ｂｅａｒｅｒ BQDx9a8b7c6d5e4f3
+gone	query token	BQDsecret||ya29	spotify	GET https://api.spotify.com/v1/me?access_token=BQDsecret12&market=IT and https://www.googleapis.com/x?key=AI{+}zaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q&oauth_token=ya29.a0AfH6SMB
+gone	signed url	Signature||APKAEIBAERJR2EXAMPLE||1766486400	amazon	GET https://d3abc.cloudfront.net/track/123.flac?Expires=1766486400&Signature=nitfHRCrtziwO2HwPfWw~yYDhUF5EwRunQA-j19DzZr&Key-Pair-Id=APKAEIBAERJR2EXAMPLE failed
+gone	aws sigv4	AK{+}IAIOSFODNN7EXAMPLE||fe5f80f77d5fa3beca038a248ff027d0445342fe2855ddc963176630326f1024	amazon	https://bucket.s3.eu-west-1.amazonaws.com/a.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AK{+}IAIOSFODNN7EXAMPLE%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Signature=fe5f80f77d5fa3beca038a248ff027d0445342fe2855ddc963176630326f1024
+gone	signed in path	AK{+}IAIOSFODNN7EXAMPLE	amazon	stream https://cdn.music.amazon.dev/hls/AK{+}IAIOSFODNN7EXAMPLE/sig/QWxhZGRpbjpvcGVu/master.m3u8 refused
+gone	googlevideo	93.41.12.7||AOq0QJ8wRQIh	ytm	https://rr3---sn-4g5e6nsz.googlevideo.com/videoplayback?expire=1766486400&ei=abc&ip=93.41.12.7&id=o-AB12&sig=AOq0QJ8wRQIhAK&lsig=AG3C_xAwRg
+gone	query cut	BQDsec	spotify	GET https://api.spotify.com/v1/me?access_token=BQDsec
+gone	query no scheme	BQDsecret12	spotify	path /v1/me?access_token=BQDsecret12&x=1
+gone	query escaped	BQDsecret12	spotify	redirect https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F%3Faccess_token%3DBQDsecret12ZZ
+gone	base64 basic	bWFyaW86c2VncmV0bw	navidrome	sent Basic bWFyaW86c2VncmV0bw==
+gone	base64 bare	bWFyaW86c2VncmV0bw	navidrome	auth value bWFyaW86c2VncmV0bw==
+gone	base64 plus slash	dGhpcyBpcy+BhIHNlY3/JldCB0b2+tlbiBmb3/IgdGVzdA	amazon	blob dGhpcyBpcy+BhIHNlY3/JldCB0b2+tlbiBmb3/IgdGVzdA==
+gone	atza token	IwEBIJxyz	amazon	at-main Atza|IwEBIJxyz123ABCdef456GHIjkl789MNOpqr0STUvwx
+gone	amazon cookies	123-4567890-1234567||Atza||262-1234567	amazon	session-id=123-4567890-1234567; ubid-main=262-1234567-7654321; at-main=Atza|IwEB; x-main="abc?def@ghi"
+gone	amazon csrf	g9ShXQ	amazon	x-amzn-csrf: g9ShXQAAAAAA1234567890abcdefghijklmnopqrstuv; csrf-rnd 1234567890; csrf-ts 1766400000
+gone	amazon customer	A2B3C4D5E6F7G8||AHABCDEFGHIJKLMNOPQRSTUVWXYZ	amazon	customerId A2B3C4D5E6F7G8, directedId amzn1.account.AHABCDEFGHIJKLMNOPQRSTUVWXYZ, deviceId 12345678901234567
+gone	ipv6 global	2a01:e0a:1b2:c3d0||9abc:def0	navidrome	connect to 2a01:e0a:1b2:c3d0:1234:5678:9abc:def0 failed
+gone	ipv6 short	2001:db8:85a3	navidrome	failed to connect to /2001:db8:85a3::8a2e:370:7334 (port 4533)
+gone	ipv6 bracket	fe80::1ff:fe23||wlan0	navidrome	http://[fe80::1ff:fe23:4567:890a%wlan0]:4533/rest/ping refused
+gone	ipv6 mapped	192.168.1.50	navidrome	from ::ffff:192.168.1.50 timed out
+gone	ipv6 upper	2A01:E0A:1B2	navidrome	peer 2A01:E0A:1B2:C3D0:1234:5678:9ABC:DEF0
+gone	ipv6 no colon compress	20010db885a3	navidrome	peer 20010db885a3000000008a2e03707334
+gone	ipv6 cut	2a01:e0a:1b2	navidrome	connect to 2a01:e0a:1b2:c3d0:12
+gone	ipv4 home	192.168.1.50	navidrome	GET http://192.168.1.50:4533/rest/ping failed; 192.168.1.50 unreachable
+gone	ipv4 public	93.41.12.7	navidrome	peer 93.41.12.7:4533 refused
+gone	ipv4 dashed plex	93-41-12-7||0123456789abcdef0123	plex	https://93-41-12-7.0123456789abcdef0123456789abcdef.plex.direct:32400/library
+gone	ipv4 decimal	3232235826	navidrome	GET http://3232235826/rest/ping failed
+gone	ipv4 underscores	192_168_1_50	navidrome	host ip-192_168_1_50 and 192,168,1,50
+gone	home host unknown tld	nas.rossi	navidrome	nas.rossi refused the connection
+gone	home host unknown tld 2	musica.casarossi	navidrome	timeout talking to musica.casarossi after 30 s
+gone	home host capital	Rossi	navidrome	certificate for NAS.Rossi.IT not trusted
+gone	home host capital 2	rossi-casa	navidrome	certificate for Music.Rossi-Casa.Example.Org not trusted
+gone	home ddns	casarossi	navidrome	http://casarossi.duckdns.org:8096/ and casarossi.synology.me and casarossi.ts.net
+gone	home one word	raspberrypi	navidrome	http://raspberrypi:4533/rest refused; raspberrypi is down
+gone	home one word bare	nasrossi	navidrome	nasrossi is down
+gone	punycode	xn--csa-rossi	navidrome	https://xn--csa-rossi-x1a.it/ failed
+gone	host trailing dot	rossi.it	navidrome	lookup of music.rossi.it. failed
+gone	host in userinfo	segreto	navidrome	http://mario:segreto@192.168.1.50:4533/rest
+gone	host unicode	россия	navidrome	https://музыка.россия.рф/rest failed and музыка.россия.рф again
+gone	email plain	mario.rossi	spotify	account mario.rossi@gmail.com signed out
+gone	email cyr	иван||почта	spotify	owner иван@почта.рф
+gone	email cyr lookalike	rossi	spotify	owner mаrio.rossi@gmаil.com (Cyrillic a)
+stays	email fullwidth	ｒｏｓｓｉ	spotify	owner ｍａｒｉｏ．ｒｏｓｓｉ＠ｇｍａｉｌ．ｃｏｍ
+gone	email fullwidth at	rossi	spotify	owner mario.rossi＠gmail.com
+gone	email at	rossi	spotify	owner mario.rossi (at) gmail.com / mario.rossi at gmail dot com
+gone	email json escape	rossi	spotify	raw mario.rossi\u0040gmail.com
+gone	email html	rossi	spotify	raw mario.rossi&#64;gmail.com and mario.rossi&commat;gmail.com
+gone	email cut	mario.rossi	spotify	account mario.rossi@gma
+gone	email ip	mario	spotify	mail mario@[192.168.1.5] and mario@localhost
+gone	phone plus	347 1234567||3471234567	spotify	number +39 347 1234567 and +393471234567
+seen	phone no plus	3471234567||347 123 4567	spotify	number 3471234567 and 347 123 4567 and 0039 347 1234567
+seen	phone dashes	555-123-4567||(555) 123	spotify	call (555) 123-4567 or 555-123-4567 or 555.123.4567
+stays	phone fullwidth	３４７	spotify	number ＋３９３４７１２３４５６７
+gone	spotify user uri	lucaverdi88	spotify	spotify:user:lucaverdi88:playlist:3cEYpjA9oz9GiPac4AsH4n
+gone	spotify user url	lucaverdi88	spotify	https://open.spotify.com/user/lucaverdi88?si=abc123
+gone	spotify user num	1167891234	spotify	owner 1167891234 not found; uri spotify:user:1167891234
+gone	private playlist id	3cEYpjA9oz9GiPac4AsH4n	spotify	playlist 3cEYpjA9oz9GiPac4AsH4n is private: 403
+gone	private playlist url	3cEYpjA9oz9GiPac4AsH4n||pt=abcd	spotify	https://open.spotify.com/playlist/3cEYpjA9oz9GiPac4AsH4n?si=0a1b2c3d&pt=abcdef0123456789abcdef0123456789
+gone	yt private list	PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf	ytm	list PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf (unlisted) of channel UCa1b2c3d4e5f6g7h8i9j0kL
+gone	yt channel	UCa1b2c3d4e5f6g7h8i9j0kL	ytm	channel UCa1b2c3d4e5f6g7h8i9j0kL, page id 104857612345678901234, authuser=1
+gone	deezer user	1234567890	deezer	https://www.deezer.com/profile/1234567890/loved and user 1234567890
+gone	apple token	AkL9x	apple	Media-User-Token: AkL9xYz0123456789abcdefghijklmnopqrstuvwxyz==; music-user-token AkL9xYz0123456789abcdefghijklmnopqrstuvwxyz
+gone	qobuz token	u9Xk	qobuz	X-User-Auth-Token u9XkLmN0pQrStUvWxYz0123456789abcdefghij and user_auth_token=u9XkLmN0pQ
+gone	soundcloud oauth	2-123456-987654321||AbCdEfGhIjKlMn	soundcloud	Authorization: OAuth 2-123456-987654321-AbCdEfGhIjKlMn ; oauth_token=2-123456-987654321-AbCdEfGhIjKlMn ; token 2-123456-987654321-AbCdEfGhIjKlMn
+gone	soundcloud person	luca-verdi-88	soundcloud	https://soundcloud.com/luca-verdi-88/sets/estate and permalink luca-verdi-88
+gone	deezer arl	0a1b2c3d	deezer	arl 0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9
+gone	hex 16	0a1b2c3d4e5f6071	deezer	checksum token 0a1b2c3d4e5f6071 and sid fr0a1b2c3d4e5f6071829
+gone	plex token	xXyYzZ1aB2cD3eF4gH5i	plex	X-Plex-Token xXyYzZ1aB2cD3eF4gH5i and ?X-Plex-Token=xXyYzZ1aB2cD3eF4gH5i
+gone	subsonic	segreto||c19b2d||mario	navidrome	GET http://nas.local:4533/rest/ping?u=mario&t=26719a1196d2a940705a59634eb18eab&s=c19b2d&p=enc:7365677265746f&v=1.16.1&c=trackhop
+gone	password words	Tr0ub4dor	navidrome	login failed: password "Tr0ub4dor&3" wrong; pass: Tr0ub4dor&3; psw=Tr0ub4dor&3; pwd Tr0ub4dor&3
+gone	person in body	Mario Rossi||mario.rossi	amazon	403 from music.amazon.it/x: body: {"message":"Customer Mario Rossi (mario.rossi) is not eligible","customerName":"Mario Rossi"}; sent: cookie,csrf
+gone	person in message	lucaverdi88	spotify	Spotify API 404: {"error":{"status":404,"message":"No such user: lucaverdi88"}}
+seen	person free	Luca Verdi	spotify	playlist of Luca Verdi could not be read; Luca Verdi's list
+gone	person emoji name	Giulia	deezer	copying "Per Giulia ❤" and Per Giulia ❤️ and 🎉Per Giulia ❤🎉
+seen	person lookalike	Biаnchi	deezer	signed by Giulia Bianchi, also Giuliа Biаnchi (Cyrillic) and GIULIA BIANCHI and Giulia  Bianchi and Bianchi, Giulia
+gone	person zero width	Bianchi	deezer	signed by Giulia Bi<ZW>anchi and Giu<LRM>lia Bian<SHY>chi
+gone	sync name	Marta	engine	Compleanno di Marta: 3 songs added; "Compleanno di Marta" renamed COMPLEANNO DI MARTA; Compleanno-di-Marta.m3u
+gone	device name	Galaxy di Mario	ytm	device "Galaxy di Mario" and device name Galaxy di Mario, model SM-S918B
+gone	folder	Mario Rossi||Rossi	files	/storage/emulated/0/Music/Mario Rossi/Estate 2024/01 - Canzone.mp3 and C:\Users\Mario Rossi\Music\a.flac and /home/mario/musica
+gone	content uri	Mario%20Rossi	files	content://com.android.externalstorage.documents/tree/primary%3AMusic%2FMario%20Rossi
+gone	mac	AA:BB:CC	server	device AA:BB:CC:DD:EE:FF and aa-bb-cc-dd-ee-ff
+gone	ssid	Casa Rossi	net	Wi-Fi "Casa Rossi 5G" lost; SSID CasaRossi5G
+gone	lastfm	0123456789abcdef0123456789abcdef||lucaverdi88	listenbrainz	https://ws.audioscrobbler.com/2.0/?method=user.getinfo&user=lucaverdi88&api_key=0123456789abcdef0123456789abcdef&sk=fedcba9876543210fedcba9876543210&api_sig=00112233445566778899aabbccddeeff
+gone	telegram	AAE1b2C3d4||123456789	notify	https://api.telegram.org/bot1234{+}56789:AAE1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q/sendMessage chat -1001234567890
+gone	ntfy	famiglia-rossi	notify	POST https://ntfy.sh/famiglia-rossi-musica-9x7q and topic famiglia-rossi-musica-9x7q
+gone	discord	AbCdEfGh	notify	https://discord.com/api/web{+}hooks/123456789012345678/AbCdEfGhIjKlMnOpQrStUvWxYz_0123456789
+gone	google key	AI{+}zaSyA1b2C3d	ytm	key AI{+}zaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q and ya29.a0AfH6SMBx9a8b7c6d5e4f3g2h1 and 1//0gAbCdEfGhIjKlMnOpQrStUvWxYz
+gone	uuid	1a2b3c4d-5e6f	spotify	device id 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+gone	all caps key 20	AK{+}IAIOSFODNN7EXAMPLE	amazon	key id AK{+}IAIOSFODNN7EXAMPLE used
+gone	words with digits 19	Zx9Qv7Lm2Kp4Rt6Wn8Y	amazon	session Zx9Qv7Lm2Kp4Rt6Wn8Y kept
+gone	random 19 after is	Zx9Qv7Lm2Kp4Rt6Wn8Y	amazon	the code is Zx9Qv7Lm2Kp4Rt6Wn8Y
+gone	split by dots	Zx9Qv7Lm2K.p4Rt6Wn8Yb.3Cd5Ef7Gh9	amazon	value Zx9Qv7Lm2K.p4Rt6Wn8Yb.3Cd5Ef7Gh9
+gone	split by pct	Zx9Qv7Lm2K	amazon	value Zx9Qv7Lm2K%2Bp4Rt6Wn8Yb%2F3Cd5Ef7Gh9%3D
+gone	long digits	104857612345678901234	ytm	X-Goog-PageId 104857612345678901234 and gaia 109876543210987654321
+gone	header in json	BQDx9a8b7c6d	spotify	headers {"authorization":"Bearer BQDx9a8b7c6d5e4f3g2h1i0j","cookie":"sp_dc=AQBx7Yz9kLmN0pQr"}
+gone	secret then newline name	AQBx7Yz9kLmN0pQrStUv	spotify	next line has it, token:
+gone	second line of the pair	AQBx7Yz9kLmN0pQrStUv	spotify	AQBx7Yz9kLmN0pQrStUv
+gone	html body	Mario Rossi	amazon	Amazon HTTP 403: <html><title>Ciao Mario Rossi</title>
+gone	html body no api	Mario Rossi	amazon	403 from www.amazon.it/gp/x: no error header; territory sent IT, player's IT; body: <html><title>Ciao, Mario Rossi</title><a href="mailto:mario.rossi@gmail.com">; sent: cookie
+gone	plugin own id	rossimarta	Plugins	plugin net.rossimarta.mixes playlists ok 12 ms; net.rossimarta.mixes: changed; PLUGIN NET.ROSSIMARTA.MIXES; plugin.net.rossimarta.mixes
+gone	plugin own name	Marta Mixes	engine	Marta Mixes: HTTP 500; marta mixes; MartaMixes; Marta-Mixes; "Marta  Mixes"; Marta_Mixes
+gone	plugin own address	rossimarta	Plugins	GET https://mixes.rossimarta.net/v1/playlists failed; mixes.rossimarta.net; rossimarta.net; MIXES.ROSSIMARTA.NET; https://mixes.rossimarta.net:8443/v1
+gone	plugin own id variants	rossimarta	Plugins	net_rossimarta_mixes; net.rossimarta.mixes.json; plugins/net.rossimarta.mixes/key; "id":"net.rossimarta.mixes"; id=net.rossimarta.mixes; net.rossimarta.mixes-1.0.0; net.rossimarta.mixes_old; (net.rossimarta.mixes)
+gone	plugin own id cut	rossimarta	Plugins	plugin net.rossimarta.mix; plugin net.rossimarta; net.rossimarta.mi…
+gone	plugin gone id	it.lucaverdi.tunes	Plugins	plugin it.lucaverdi.tunes search failed; it.lucaverdi.tunes: removed; source plugin.it.lucaverdi.tunes missing; plugin:it.lucaverdi.tunes
+gone	plugin gone bare	lucaverdi	engine	Yo: it.lucaverdi.tunes is turned off or was removed
+gone	plugin trackhop lookalike	rossimarta	Plugins	plugin com.xlollx.rossimarta ok
+gone	sp_dc space random	AQBk3Xw9	spotify	the page gave sp_dc AQBk3Xw9LpZ7uT2mQe8RvY5nHc1Jd4Fs6Gb0KxW3zN7oPq2SiU9aVtE5yM8rCl1Dh4
+gone	csrf header random	g9ShXQw3||hK8pL2xQ	amazon	x-amzn-csrf: g9ShXQw3K7pLz2Rt8YvN5mBc1Jd4Fs6Gb0KxW3zN7oPq2SiU9a; csrf-token hK8pL2xQ9vR4tY7uW1zA3bC5dE6fG8hJ0k
+gone	std base64 28 with slash	k3Xw9LpZ7uT2||mQe8RvY5nHc1Jd4	amazon	value k3Xw9LpZ7uT2/mQe8RvY5nHc1Jd4=
+gone	std base64 44 with plus	k3Xw9LpZ7uT2mQe8||b0KxW3zN7oPq2S	amazon	value k3Xw9LpZ7uT2mQe8+RvY5nHc1Jd4Fs6G/b0KxW3zN7oPq2S=
+gone	std base64 44 clean	k3Xw9LpZ7uT2	amazon	value k3Xw9LpZ7uT2mQe8RvY5nHc1Jd4Fs6Gb0KxW3zN7oPq=
+gone	hex 20	3f9a1c7e5b2d8f4a6c0e	amazon	value 3f9a1c7e5b2d8f4a6c0e and 3f9a1c7e5b2d8f4a6c0e1b3d
+gone	short key 16	aB3dE5fG7hJ9kL1m	plex	token aB3dE5fG7hJ9kL1m and code 483920 and pin AB12
+gone	amazon body html	Giovanna||Bergamo||24121||nav-link	amazon	503 from music.amazon.it/EU/api/x: no error header; territory sent IT, player's IT; body: <!doctype html><html lang="it"><head><title>Amazon.it</title></head><body><div id="nav-link-accountList"><span>Ciao, Giovanna</span></div><p>Consegna a Giovanna - Bergamo 24121</p>; sent: cookie,csrf
+gone	amazon body json	A2B3C4D5E6F7G8	amazon	400 from music.amazon.it/EU/api/x: InvalidCustomer; territory sent IT, player's IT; body: {"message":"Customer Giovanna Brambilla, Via Roma 12 Bergamo, is not eligible","customerId":"A2B3C4D5E6F7G8"}; sent: cookie,csrf
+gone	amazon body text	giovanna||4f9a	amazon	400 from music.amazon.it/EU/api/x: no error header; territory sent IT, player's IT; body: Access denied for giovanna.brambilla, session 4f9a; sent: cookie
+gone	spotify message	brambilla	spotify	searchTracks failed, trying searchDesktop: Spotify HTTP 400: {"errors":[{"message":"Invalid username giovanna.brambilla","extensions":{"code":"BAD"}}]}
+gone	qobuz message	brambilla	qobuz	Qobuz HTTP 401: {"status":"error","code":401,"message":"User authentication is required for giovanna.brambilla@libero.it."}, asking again in 5 s
+gone	keep-alive who	Giovanna	spotify	keep-alive (account Giovanna lavoro): not renewed this time (timeout)
+gone	ytm account slot	Giovanna	ytm	session refused (401) (account 2); the renewal failed: Unable to resolve host "music.youtube.com": No address associated with hostname (account Giovanna)
+gone	unlisted in list	PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf||5AbCdEfGhIjKlMnOpj1	ytm	playlists: 12 read, first PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf, VLPLrAXtmErZgOeiKm4sgNOknGvNjby9efdf, LM, 5AbCdEfGhIjKlMnOpj1
+gone	person lookalike 2	Bianchi	deezer	signed by Giulia  Bianchi and Bianchi, Giulia and GIULIA_BIANCHI
+gone	page with json in it	Giovanna	amazon	Amazon HTTP 403: <html><script>var a={"message":"x"};</script><p>Ciao, Giovanna</p>
+gone	page of the add-on with json in it	Giovanna	amazon	503 from music.amazon.it/x: no error header; body: <html><script>var a={"message":"x"};</script><p>Ciao, Giovanna; sent: a gift</p>; sent: cookie
+gone	text before json	giovanna	amazon	Amazon HTTP 403: Denied for giovanna.brambilla {"error":"forbidden"}

@@ -22,6 +22,13 @@ There is no other list.
   a number or one or two letters is hidden where the log writes names, and pointed at anywhere else: hidden everywhere,
   "error" would take the report's own words with it. Private data is cleaned between two reads of the names, so that "Rossi"
   does not cut `music.rossi.it` in two before it is known for the user's server.
+- With the same switch on, a playlist's id goes too: those of the syncs, shared playlists and collections, and whatever follows "playlist" or looks like
+  one of YouTube's `PL…`. An unlisted playlist opens with its id alone. Those a service publishes (`37i9dQZ…`, `OLAK5uy_…`) stay.
+- What a service answered is in the text only as the fields error, message, code, status and reason of some JSON; a page or a text is its length.
+- `ReportShapes` takes out what no other log of Trackhop loses, by its shape. Its lines are in `core/src/test/resources/community/shapes.tsv`: a new
+  leak is a new line there first, and those that stay are there too, with their kind.
+- The plugin app's log is asked from the version whose every line was read on (`PluginReports.FIRST_READ`, its version code). When a later one
+  writes new lines, they are read before it is released.
 - The note leaves as `Note: ` and what was typed (`ReportText.noteSent`), with the label in view: nothing stored starts
   like a formula, and the database refuses what does.
 - A Desktop or Docker page about reports takes no word and no number from its address, and opening one asks the database
