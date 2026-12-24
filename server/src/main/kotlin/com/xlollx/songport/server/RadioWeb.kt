@@ -92,7 +92,7 @@ internal fun Web.radioNew(r: Web.Req) {
     fun opts(ps: List<Playlist>) = ps.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }
     body.append(
         """<form method="post" action="/syncs/radio" class="card">$keep<input type="hidden" name="dst" value="${h(dst.id)}">
-<label>Playlist on ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) """<option value="">A new playlist: "$station radio"</option>""" else ""}${opts(lists.getOrDefault(emptyList()))}</select>
+<label>Playlist on ${h(dst.label(env))}</label><select name="dstPlaylist" data-find>${if (dst.canCreatePlaylists) """<option value="">A new playlist: "$station radio"</option>""" else ""}${opts(lists.getOrDefault(emptyList()))}</select>
 ${synologyField(dst)}
 ${radioWindowFields(null)}
 <p><button>Start listening</button> <a class="button secondary" href="/syncs/radio">Back</a></p></form>""",

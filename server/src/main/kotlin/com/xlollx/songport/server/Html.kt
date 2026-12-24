@@ -170,7 +170,7 @@ $body
 </main>
 <footer>${supportMenu()}<br>
 ${h(edition.product)} ${h(version)}${if (edition.stage.isNotEmpty()) " · ${edition.stage}" else ""} · <a href="${edition.guide}">Guide</a> · <a href="$GUIDES">Search the guides</a> · <a href="https://github.com/xlollx/Trackhop" title="Free software under the AGPL-3.0: this is its source code">Source code</a> · Trackhop by xlollx${if (edition == Edition.DESKTOP) " · " + postButton("/quit", "Quit Trackhop", "link", confirm = "Stop Trackhop? Scheduled syncs run only while it is running.") else ""}</footer>
-${linkWatch(refreshSeconds)}
+${linkWatch(refreshSeconds)}${MenuFind.of(body)}
 </body></html>"""
 
     /**
@@ -278,7 +278,8 @@ button.danger{background:transparent;color:var(--err);box-shadow:inset 0 0 0 1px
 form.inline{display:inline}
 button.link{background:none;padding:0;border-radius:0;color:var(--link);text-decoration:underline;font-weight:400;font-size:inherit}
 label{display:block;margin:12px 0 6px;font-weight:600;font-size:14px}
-input[type=text],input[type=password],input[type=url],input[type=file],select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text],input[type=password],input[type=url],input[type=file],input.find-in,select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.find-in{margin-bottom:8px}.find-n{margin:0 0 8px;flex-basis:100%}
 .check{display:flex;gap:8px;align-items:center;font-weight:400}
 .check.inline{display:inline-flex;margin-right:10px}
 svg.kind{vertical-align:-3px;color:var(--accent)}

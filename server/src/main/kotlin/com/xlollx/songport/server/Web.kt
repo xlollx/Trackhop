@@ -1677,8 +1677,8 @@ ${if (srcPlaylist.isNotEmpty()) """<input type="hidden" name="srcPlaylist" value
             """<form method="post" action="/syncs" class="card">
 <input type="hidden" name="src" value="${h(src.id)}"><input type="hidden" name="dst" value="${h(dst.id)}">
 ${if (src.linkOnly) """<label>Public link on ${h(src.label(env))}</label><input type="url" name="srcLink" required placeholder="${linkHint(src)}">"""
-            else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist"${if (alsoLinks) "" else " required"}>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>${if (alsoLinks) """<label>Or a link that ${h(src.label(env))} opens</label><input type="url" name="srcLink">""" else ""}"""}
-<label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()))}</select>${synologyField(dst)}
+            else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist" data-find${if (alsoLinks) "" else " required"}>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>${if (alsoLinks) """<label>Or a link that ${h(src.label(env))} opens</label><input type="url" name="srcLink">""" else ""}"""}
+<label>To ${h(dst.label(env))}</label><select name="dstPlaylist" data-find>${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()))}</select>${synologyField(dst)}
 <label>Name of the sync (optional)</label><input type="text" name="name">
 ${timingFields(null)}
 ${changesFields(null)}${coverField(null, dst)}${ratingsField(null, src, dst)}${pairFields(null)}${matchingFields(null)}

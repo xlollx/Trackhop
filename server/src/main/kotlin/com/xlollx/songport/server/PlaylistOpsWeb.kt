@@ -150,7 +150,7 @@ internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tr
     return """<details class="card"><summary><b>New playlist from this one</b></summary><form method="post" action="$back" class="mk"><input type="hidden" name="action" value="make">
 <p class="muted">Always a new playlist on ${h(p.label(env))}: this one stays as it is. Preview shows the list as it is next to the result, before anything is made.</p>
 ${op("copy", "Copy", true)}
-${if (others.isNotEmpty()) op("merge", """Merge with <select name="with" multiple size="3" style="width:auto;vertical-align:top" aria-label="The playlists to merge with">$otherOpts</select> <label class="check inline"><input type="checkbox" name="dedupe" checked> without doubles</label>""") else ""}
+${if (others.isNotEmpty()) op("merge", """Merge with <select name="with" data-find multiple size="3" style="width:auto;vertical-align:top" aria-label="The playlists to merge with">$otherOpts</select> <label class="check inline"><input type="checkbox" name="dedupe" checked> without doubles</label>""") else ""}
 ${op("split", h(Texts.t("tools_make_split")))}
 ${splitBox(playlist, tracks)}
 ${op("sort", """Sort by <select name="by" style="width:auto" aria-label="Sort by">$sorts</select>, then by <select name="then" style="width:auto" aria-label="Then by">$thens</select>""")}

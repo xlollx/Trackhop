@@ -106,7 +106,7 @@ internal fun Web.plexPage(r: Web.Req, rest: List<String>) {
         if (list.isEmpty()) body.append("""<div class="card muted">This server is not shared with anyone yet.</div>""")
         else body.append(
             """<form method="post" action="/tools/plex/copy" class="card"><input type="hidden" name="account" value="${h(plex.id)}">
-<label>Playlist</label><select name="playlist">${playlists.joinToString("") { """<option value="${h(it.id)}"${if (it.id == r.query["copy"]) " selected" else ""}>${h(it.name)}</option>""" }}</select>
+<label>Playlist</label><select name="playlist" data-find>${playlists.joinToString("") { """<option value="${h(it.id)}"${if (it.id == r.query["copy"]) " selected" else ""}>${h(it.name)}</option>""" }}</select>
 <label>To</label><select name="user">${list.joinToString("") { """<option value="${h(it.id)}">${h(it.name)}</option>""" }}</select>
 <p><button>Copy</button></p><p class="muted">The copy goes in their library on this server, with the same songs.</p></form>""",
         )

@@ -37,13 +37,14 @@ internal fun Web.playlists(r: Web.Req, rest: List<String>) {
         // Select all / None: plain links (the page works without JavaScript), the list drawn again ticked or not.
         val all = r.query["all"] == "1"
         if (lists.size > 1) body.append("""<p class="muted"><a href="$base?all=1">Select all</a> · <a href="$base">None</a></p>""")
-        body.append("</div>")
+        body.append("</div><div data-find-rows>")
         for (p in lists) {
             body.append(
                 """<div class="card row"><label class="check" style="margin:0"><input type="checkbox" name="p" value="${h(p.id)}"${if (all) " checked" else ""}> <a href="$base/${q(p.id)}"><b>${h(p.name)}</b></a></label>""" +
                     """<span class="muted">${if (p.trackCount >= 0) "${p.trackCount} tracks" else ""}${if (!p.ownedByMe) " · followed" else ""}</span></div>""",
             )
         }
+        body.append("</div>")
         if (targets.isNotEmpty()) {
             val opts = targets.joinToString("") { """<option value="${h(it.id)}">${h(it.label(env))}</option>""" }
             body.append("""<div class="card"><label>Copy the ticked playlists to</label><select name="to">$opts</select>

@@ -72,7 +72,7 @@ internal fun Web.aiExtendCard(r: Web.Req, config: AiClient.Config?): String {
     }
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     return """<h2 id="extend">Extend a playlist</h2><form method="post" action="/tools/ai" class="card"><input type="hidden" name="action" value="extend"><input type="hidden" name="service" value="${h(chosen.id)}">
-<label>Playlist on ${h(chosen.label(env))}</label><select name="playlist" required>$opts</select>
+<label>Playlist on ${h(chosen.label(env))}</label><select name="playlist" data-find required>$opts</select>
 <label>What to add (optional)</label><textarea name="description" rows="2" placeholder="Leave empty for more of the same"></textarea>
 <label>How many songs</label><input type="text" name="count" value="10" inputmode="numeric">
 <label class="check"><input type="radio" name="into" value="end" checked> Add them at the end of this playlist</label>

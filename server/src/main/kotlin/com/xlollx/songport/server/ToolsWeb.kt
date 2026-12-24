@@ -171,7 +171,7 @@ private fun Web.dedupeTool(r: Web.Req) {
     if (playlist == null) {
         val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}">${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
         return send(r.ex, 200, page("Duplicates", notice(r) + """<form method="get" action="/tools/dedupe" class="card"><input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist">$opts</select><p><button>Look for duplicates</button> <a class="button secondary" href="/tools/dedupe">Back</a></p></form>"""))
+<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select><p><button>Look for duplicates</button> <a class="button secondary" href="/tools/dedupe">Back</a></p></form>"""))
     }
     val back = "/tools/dedupe?service=${q(service.id)}&playlist=${q(playlist.id)}"
     if (r.method == "POST") {

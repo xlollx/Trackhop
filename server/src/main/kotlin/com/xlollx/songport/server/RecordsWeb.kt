@@ -186,7 +186,7 @@ internal fun Web.recordsPage(r: Web.Req) {
     }
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     body.append("""<form method="post" action="/tools/records" class="card">$intro<input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist">$opts</select>
+<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select>
 ${artistPickFields(r, service, playlist?.id)}
 <label>Show</label><select name="kind">${Records.Look.entries.joinToString("") { l -> """<option value="${RecordTexts.lookName(l)}"${if (l == look) " selected" else ""}>${when (l) { Records.Look.ALL -> "All"; Records.Look.RECORDS -> "CD & vinyl"; Records.Look.MERCH -> "Merch" }}</option>""" }}</select>
 <p><button>Find records</button> <a class="button secondary" href="/tools/records">Another service</a></p></form>""")

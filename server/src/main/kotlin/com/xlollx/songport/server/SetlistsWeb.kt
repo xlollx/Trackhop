@@ -174,7 +174,7 @@ ${transferForm(file, Setlists.playlistName(s))}
     }
     val opts = lists.joinToString("") { p -> """<option value="${h(p.id)}"${if (p.id == playlist?.id) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>""" }
     body.append("""<form method="post" action="/tools/setlists" class="card">$intro<input type="hidden" name="service" value="${h(service.id)}">
-<label>Playlist on ${h(service.label(env))}</label><select name="playlist">$opts</select>
+<label>Playlist on ${h(service.label(env))}</label><select name="playlist" data-find>$opts</select>
 ${artistPickFields(r, service, playlist?.id)}
 <p><button>Find setlists</button> <a class="button secondary" href="/tools/setlists">Another service</a></p></form>""")
     send(r.ex, 200, page(title, body.toString()))
