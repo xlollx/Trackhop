@@ -102,8 +102,11 @@ class PlaylistCheckTest {
         val r = run(s)
         assertEquals(listOf("b"), s.reads)
         assertEquals("and it counts", 1, r.gone)
-        run(s, all = true)
+        run(s, now + 1, all = true)
         assertEquals("unless the person asks", setOf("a", "b"), s.reads.drop(1).toSet())
+        s.reads.clear()
+        run(s, now + 1, all = true)
+        assertEquals("gone on with after a stop, not from the start", emptyList<String>(), s.reads)
     }
 
     @Test fun offNothingOfItIsNotedByASync() {

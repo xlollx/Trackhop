@@ -20,6 +20,7 @@ import com.xlollx.songport.R
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.sync.PlaylistNotices
+import com.xlollx.songport.sync.SongSwaps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,7 +31,7 @@ import kotlinx.coroutines.withContext
  * kind's own: [WatchedRows], [SwappedRows], [GoneRows].
  */
 @Composable
-internal fun PlaylistNoticesPage(snackbar: SnackbarHostState) {
+internal fun PlaylistNoticesPage(snackbar: SnackbarHostState, onReplace: (PlaylistNotices.Entry) -> Unit) {
     val ctx = LocalContext.current
     val changes by PlaylistNotices.changes.collectAsState()
     val entries by produceState<List<PlaylistNotices.Entry>?>(null, changes) {
@@ -39,11 +40,13 @@ internal fun PlaylistNoticesPage(snackbar: SnackbarHostState) {
     val all = entries ?: return ToolLoading(stringResource(R.string.loading))
     // On screen, they need no notice any more.
     LaunchedEffect(all) { withContext(Dispatchers.IO) { PlaylistNotices.markSeen(ctx.env, all.filter { !it.seen || !it.told }.map { it.id }) } }
+    PutBackResults(snackbar)
+    PrefSection(stringResource(R.string.settings_section_notifications), Modifier.testTag("notices_settings")) { PlaylistNoticeSettings() }
     if (all.isEmpty()) return ToolEmpty(stringResource(R.string.notices_title), body = stringResource(R.string.notices_none), icon = Icons.Filled.NotificationsNone)
     for (kind in PlaylistNotices.Kind.entries) {
         val of = all.filter { it.kind == kind }.ifEmpty { continue }
         PrefSection(stringResource(kindTitle(kind)), Modifier.testTag("notices_${kind.key}"), accent = kindColor(kind)) {
-            of.forEach { NoticeCard(it, snackbar) }
+            of.forEach { NoticeCard(it, snackbar, onReplace) }
         }
     }
     ToolNote(stringResource(R.string.notices_about, PlaylistNotices.KEEP_DAYS))
@@ -63,7 +66,7 @@ private fun kindColor(kind: PlaylistNotices.Kind): JobColor = when (kind) {
 
 /** One playlist: its name, its service and when; what its kind has to show; and the way out of the list. */
 @Composable
-private fun ColumnScope.NoticeCard(e: PlaylistNotices.Entry, snackbar: SnackbarHostState) {
+private fun ColumnScope.NoticeCard(e: PlaylistNotices.Entry, snackbar: SnackbarHostState, onReplace: (PlaylistNotices.Entry) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val provider = Providers.byId(e.provider)
@@ -73,10 +76,10 @@ private fun ColumnScope.NoticeCard(e: PlaylistNotices.Entry, snackbar: SnackbarH
     when (e.kind) {
         PlaylistNotices.Kind.WATCHED -> WatchedRows(e, snackbar)
         PlaylistNotices.Kind.SWAPPED -> SwappedRows(e, snackbar)
-        PlaylistNotices.Kind.GONE -> GoneRows(e, snackbar)
+        PlaylistNotices.Kind.GONE -> GoneRows(e, snackbar, onReplace)
     }
     PrefBlock(indent = false) {
-        TextButton(onClick = { scope.launch { withContext(Dispatchers.IO) { PlaylistNotices.remove(ctx.env, e.id) } } }, Modifier.testTag("notice_remove_${e.id}")) {
+        TextButton(onClick = { scope.launch { withContext(Dispatchers.IO) { if (e.kind.state) SongSwaps.acceptAll(ctx.env, e) else PlaylistNotices.remove(ctx.env, e.id) } } }, Modifier.testTag("notice_remove_${e.id}")) {
             Text(stringResource(R.string.notices_remove))
         }
     }

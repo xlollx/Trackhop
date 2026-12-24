@@ -498,28 +498,6 @@ object Notifications {
         ContextCompat.getSystemService(context, NotificationManager::class.java)?.notify(id, b)
     }
 
-    /**
-     * "N tracks can no longer be played": opens the Unplayable tracks tool, on [providerId] (the
-     * service with the most of them) when known.
-     */
-    fun unplayable(context: Context, id: Int, count: Int, providerId: String? = null) {
-        val target = NotifTarget.Unplayable(providerId)
-        val text = context.resources.getQuantityString(R.plurals.notif_unplayable_text, count, count)
-        val title = context.getString(R.string.notif_unplayable_title)
-        val entry = remember(context, "unplayable", title, text, target)
-        if (!canPost(context)) return
-        val pi = open(context, id, target, entry)
-        val n = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(pi)
-            .setAutoCancel(true)
-            .build()
-        ContextCompat.getSystemService(context, NotificationManager::class.java)?.notify(id, n)
-    }
-
     private const val NEWS_CHANNEL_ID = "playlist_news"
     private const val NEWS_ID = 4248
 

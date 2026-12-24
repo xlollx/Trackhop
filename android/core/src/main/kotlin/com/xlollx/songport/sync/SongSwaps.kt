@@ -131,6 +131,9 @@ object SongSwaps {
     fun watches(p: MusicProvider, playlistId: String): Boolean =
         p.category != ServiceCatalog.Category.SERVER && !p.losesIds && !p.worksOutItsList && MusicProvider.libraryKind(playlistId) == null
 
+    /** "3:42", for showing two versions side by side. */
+    fun length(t: Track): String = (t.durationMs + 500).div(1000).let { s -> if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60) }
+
     // ------------------------------------------------------------------ the answers
 
     /** "It's fine like this": this version of today is not brought up again. Another one, later, is. */

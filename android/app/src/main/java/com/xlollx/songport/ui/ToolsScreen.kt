@@ -158,7 +158,7 @@ private enum class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVecto
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onTransfer: () -> Unit = {}, onSyncStarted: () -> Unit = {}, onManage: (MusicProvider) -> Unit = {}, onScan: (MusicProvider) -> Unit = {}, onUnplayable: (MusicProvider) -> Unit = {}, onSubpage: (Boolean) -> Unit = {}, onGoToAccounts: () -> Unit = {}, onStats: () -> Unit = {}, onBackup: () -> Unit = {}, openDedupe: String? = null, onDedupeOpened: () -> Unit = {}, openAiSetup: Boolean = false, onAiSetupOpened: () -> Unit = {}, onReview: (reportId: String) -> Unit = {}, openMatches: Boolean = false, onMatchesOpened: () -> Unit = {}, openFiles: FilesStart? = null, onFilesOpened: () -> Unit = {}, openWanted: String? = null, onWantedOpened: () -> Unit = {}, openNews: Boolean = false, onNewsOpened: () -> Unit = {}, onNewSync: (com.xlollx.songport.model.SyncJob.() -> com.xlollx.songport.model.SyncJob) -> Unit = {}) {
+fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onSendTo: (id: String, name: String) -> Unit = { _, _ -> }, onTransfer: () -> Unit = {}, onSyncStarted: () -> Unit = {}, onManage: (MusicProvider) -> Unit = {}, onScan: (MusicProvider) -> Unit = {}, onUnplayable: (MusicProvider) -> Unit = {}, onReplaceGone: (MusicProvider, playlistId: String) -> Unit = { _, _ -> }, onSubpage: (Boolean) -> Unit = {}, onGoToAccounts: () -> Unit = {}, onStats: () -> Unit = {}, onBackup: () -> Unit = {}, openDedupe: String? = null, onDedupeOpened: () -> Unit = {}, openAiSetup: Boolean = false, onAiSetupOpened: () -> Unit = {}, onReview: (reportId: String) -> Unit = {}, openMatches: Boolean = false, onMatchesOpened: () -> Unit = {}, openFiles: FilesStart? = null, onFilesOpened: () -> Unit = {}, openWanted: String? = null, onWantedOpened: () -> Unit = {}, openNews: Boolean = false, onNewsOpened: () -> Unit = {}, onNewSync: (com.xlollx.songport.model.SyncJob.() -> com.xlollx.songport.model.SyncJob) -> Unit = {}) {
     val ctx = LocalContext.current
     val storeData = remember { com.xlollx.songport.data.Store.get(ctx) }.state.collectAsState().value
     // Not at every recomposition: asking each connector reads the Keystore (or calls the plugin, on the stores' builds).
@@ -275,7 +275,7 @@ fun ToolsScreen(snackbar: SnackbarHostState, onManageFiles: () -> Unit = {}, onS
                         Tool.RECENT -> RecentTransfersPage(onReview)
                         Tool.MATCHES -> SavedMatchesPage(local) { open = Tool.FILES }
                         Tool.TIMEMACHINE -> TimeMachinePage(local)
-                        Tool.NEWS -> PlaylistNoticesPage(local)
+                        Tool.NEWS -> PlaylistNoticesPage(local) { e -> Providers.byId(e.provider)?.let { onReplaceGone(it, e.playlistId) } }
                         Tool.RULES -> RulesPage(local, onNewSync)
                         Tool.TWINS -> provider?.let { PlaylistTwinsPage(it, local) }
                         Tool.LISTENED -> MarkListenedPage(connected, local, onGoToAccounts)

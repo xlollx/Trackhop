@@ -441,6 +441,9 @@ fun SyncsScreen(
     // After a sync's first good run by hand: "Keep it up to date on its own?" (ScheduleOffer). One card of this kind at a
     // time, so the contribution cards wait until it is answered: the first of them is armed in the store and comes right after.
     val offer = ScheduleOffer.open(data)
+    // Songs that disappear: offered once a sync went well, until answered.
+    var checkAnswered by remember { mutableStateOf(false) }
+    val checkOffer = remember(data.settings.unplayableCheck, data.reports.size, checkAnswered) { !checkAnswered && com.xlollx.songport.sync.PlaylistCheck.offered(ctx.env) }
     val support = if (offer != null) null else SupportPrompt.pending(Store.get(ctx))
     // One open in ten: a small card that goes away by itself at the next open.
     val nudge = offer == null && support == null && data.settings.appOpens > 0 && SupportPrompt.nudge(Store.get(ctx))
@@ -662,6 +665,7 @@ fun SyncsScreen(
             if (filterLine) item(key = "filterline", span = wholeRow) { SyncFinderSummary(listedCount, shown.size) { filter = SyncFilter() } }
             // Una volta sola, dopo la prima sync grande: il momento in cui si vede quanto tempo ha fatto risparmiare.
             if (offer != null) item(key = "schedule-offer", span = wholeRow) { ScheduleOfferCard(offer, onMessage) }
+            else if (checkOffer) item(key = "gone-offer", span = wholeRow) { PlaylistCheckOffer(onAnswered = { checkAnswered = true }, onMessage) }
             else if (support != null) item(key = "support", span = wholeRow) { SupportCard(support) }
             else if (nudge) item(key = "nudge", span = wholeRow) { CoffeeCard() }
             // Many syncs reaching one service at once (issue #56): said once, until the group changes.

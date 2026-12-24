@@ -81,7 +81,7 @@ object PlaylistCheck {
         val nothingRead: Boolean get() = services.isNotEmpty() && services.all { it.read == 0 && it.failed.isNotEmpty() }
     }
 
-    /** [all]: asked for by the person now, so also the playlists read lately. */
+    /** [all]: asked for by the person at [now], so also the playlists read lately; those read since then are not read again when a look cut short goes on. */
     suspend fun run(env: Env, services: List<MusicProvider> = services(env), all: Boolean = false, now: Long = System.currentTimeMillis(), onProgress: (MusicProvider, String) -> Unit = { _, _ -> }): Result {
         // One look at a time for each person: the second finds everything read just now.
         return locks.computeIfAbsent(env.dataDir.path) { Mutex() }.withLock { looked(env, services, all, now, onProgress) }
@@ -122,7 +122,7 @@ object PlaylistCheck {
         val there = targets.mapTo(HashSet()) { it.id }
         PlaylistNotices.entries(env).filter { it.provider == p.id && it.kind != PlaylistNotices.Kind.WATCHED && it.playlistId !in there }.forEach { PlaylistNotices.remove(env, it.id) }
 
-        val due = targets.filter { it.trackCount != 0 && (all || now - lookedAt(env, p.id, it.id) >= RECENT_MS) }.sortedBy { lookedAt(env, p.id, it.id) }
+        val due = targets.filter { it.trackCount != 0 && (if (all) lookedAt(env, p.id, it.id) < now else now - lookedAt(env, p.id, it.id) >= RECENT_MS) }.sortedBy { lookedAt(env, p.id, it.id) }
         var songs = 0
         val unitsBefore = QuotaMeter.used(env.store.data, p.id)
         for ((i, pl) in due.withIndex()) {
