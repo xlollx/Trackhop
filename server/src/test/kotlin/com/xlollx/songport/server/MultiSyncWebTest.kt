@@ -81,8 +81,10 @@ class MultiSyncWebTest {
         override suspend fun playlistInfo(ctx: Env, playlistId: String) = Playlist(playlistId, playlistId)
         /** A playlist listed only once its latch is open: a slow service. */
         val gate = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
+        /** The playlists somebody is reading, held by their latch. */
+        val held: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
-            gate[playlistId]?.await(20, java.util.concurrent.TimeUnit.SECONDS)
+            gate[playlistId]?.let { held += playlistId; it.await(20, java.util.concurrent.TimeUnit.SECONDS) }
             return synchronized(lists) { lists[playlistId]?.toList() } ?: throw IllegalStateException("no playlist $playlistId")
         }
         override suspend fun search(ctx: Env, track: Track): List<Track> = catalogue.filter { Matcher.normalizeTitle(it.title) == Matcher.normalizeTitle(track.title) }
@@ -121,6 +123,8 @@ class MultiSyncWebTest {
     @After fun stop() {
         server.stop(0)
         runner.stop()
+        // What it runs is in SyncState, which the next test reads too.
+        kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(10_000) { runner.ended() } }
         Providers.testDoubles = emptyList()
         Features.v2 = Features.START
     }
@@ -175,7 +179,7 @@ class MultiSyncWebTest {
         // The same group the engine's own editor makes from the same draft (NwayEdit.create, as the app saves one).
         val other = ServerEnv(tmp.newFolder("other"), Strings.english, "http://127.0.0.1")
         val draft = NwayEdit.Draft("Mix", NwayEdit.Item("fa", "mix", "mix"), listOf(
-            NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY)))
+            NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT, asked = true), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY)))
         val twin = NwayEdit.create(other, draft, { Timing.apply(it, 1440, "09:00", emptyList()) })
         assertEquals(shape(other.store.data.jobs, twin.id), shape(env.store.data.jobs, g.id))
         assertEquals(5, env.store.data.jobs.size)
@@ -198,7 +202,7 @@ class MultiSyncWebTest {
         assertEquals(listOf("exact", "two_way"), o["targets"]!!.jsonArray.map { it.jsonObject["way"]!!.jsonPrimitive.content })
         val other = ServerEnv(tmp.newFolder("other"), Strings.english, "http://127.0.0.1")
         val twin = NwayEdit.create(other, NwayEdit.Draft("Mix", NwayEdit.Item("fa", "mix", "mix"), listOf(
-            NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))), { Timing.apply(it, 1440, "09:00", emptyList()) })
+            NwayEdit.Item("fb", "Mix", "Mix", mode = NwayEdit.Mode.EXACT, asked = true), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))), { Timing.apply(it, 1440, "09:00", emptyList()) })
         assertEquals(shape(other.store.data.jobs, twin.id), shape(env.store.data.jobs, g.id))
         // Not run by the call unless asked.
         assertTrue(env.store.data.reports.isEmpty())
@@ -438,6 +442,9 @@ class MultiSyncWebTest {
         post(to, "$ids&confirm=on")
         waitUntil("confirmed", { fc.titles("cmix").toString() }) { fc.titles("cmix") == (1..10).toList() && !unconfirmed() }
         assertFalse(get("/").body().contains("To confirm"))
+        // Not asked again, but nothing is only there any more: the page that lists the songs says so calmly.
+        way("keep"); way("exact"); assertTrue(unconfirmed())
+        assertTrue(get(to).body().contains("Nothing to confirm here now."))
         // Asked by the page, with its yes: nothing waits.
         way("keep")
         val ask = get("/multi/${g.id}/way?member=${enc(down)}&way=exact").body()
@@ -606,7 +613,7 @@ class MultiSyncWebTest {
             // The first thing the run does is to read the two-way target's changes: the others wait for it.
             fc.gate["cmix"] = gate
             assertEquals(303, post("/multi/${g.id}/run", "").statusCode())
-            waitUntil("the first at work") { SyncState.running.value.isNotEmpty() }
+            waitUntil("the first at work, held by its service") { "cmix" in fc.held }
             assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
             assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
             // Its schedule fires while the stop is under way.
@@ -645,7 +652,8 @@ class MultiSyncWebTest {
         try {
             fb.gate["Mix"] = gate; fd.gate["dmix"] = gate
             assertEquals(202, api("POST", "multi/${g.id}/run").statusCode())
-            waitUntil("two at work") { SyncState.running.value.keys.containsAll(listOf(down["fb"]!!, down["fd"]!!)) }
+            // Held by their services, not only started: one stopped before that ends at once, and is no longer "stopping".
+            waitUntil("two at work") { "Mix" in fb.held && "dmix" in fd.held }
             assertEquals(200, api("POST", "syncs/${down["fb"]}/stop").statusCode())
             assertEquals("that one only", setOf(down["fb"]), SyncState.stopping.value)
             assertFalse(runner.groupBatch(g.id)!!.stopped)
@@ -666,7 +674,7 @@ class MultiSyncWebTest {
         val g = createFromForm()
         fd.lists["dmix"] = ArrayList(); fb.lists["b2"] = ArrayList(); fc.lists["c2"] = ArrayList(); fa.lists["a2"] = mutableListOf(fa.song(12))
         val other = NwayEdit.create(env, NwayEdit.Draft("Other", NwayEdit.Item("fa", "a2", "a2"), listOf(
-            NwayEdit.Item("fb", "b2", "b2", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "c2", "c2", mode = NwayEdit.Mode.TWO_WAY), NwayEdit.Item("fd", "dmix", "dmix", mode = NwayEdit.Mode.KEEP))))
+            NwayEdit.Item("fb", "b2", "b2", mode = NwayEdit.Mode.EXACT, asked = true), NwayEdit.Item("fc", "c2", "c2", mode = NwayEdit.Mode.TWO_WAY), NwayEdit.Item("fd", "dmix", "dmix", mode = NwayEdit.Mode.KEEP))))
         synchronized(fa.lists) { fa.lists["mix"]!! += fa.song(12) }
         assertTrue(runner.startGroup(g))
         assertTrue(runner.startGroup(other))
@@ -719,7 +727,7 @@ class MultiSyncWebTest {
         // The phone's multi sync, made by the engine as the app makes it.
         val phone = ServerEnv(tmp.newFolder("phone"), Strings.english, "http://127.0.0.1")
         val pg = NwayEdit.create(phone, NwayEdit.Draft("Mix", NwayEdit.Item("fa", "mix", "mix"), listOf(
-            NwayEdit.Item("fb", "bmix", "bmix", mode = NwayEdit.Mode.EXACT), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))),
+            NwayEdit.Item("fb", "bmix", "bmix", mode = NwayEdit.Mode.EXACT, asked = true), NwayEdit.Item("fc", "cmix", "cmix", mode = NwayEdit.Mode.TWO_WAY))),
             { Timing.apply(it, 360, "08:00", emptyList()) })
         fb.lists["bmix"] = ArrayList()
         val jobs = phone.store.data.jobs

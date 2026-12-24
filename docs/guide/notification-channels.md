@@ -26,7 +26,8 @@ In the app: **Settings › Notifications › Notification channels › Add a cha
    - new releases of your artists (a weekly [New releases](new-releases) sync found new music).
    - a scheduled sync went ahead without a copy of its destination (the copy taken before a big
      sync could not be made).
-4. Tap **Send test**: a test message arrives, or the channel's line says why it didn't.
+4. Tap **Send test**: a test message arrives, or the channel's line says why it didn't. In the app, tap
+   **Save** afterwards: the test alone doesn't keep the channel. On Desktop and Docker you save first, then send the test.
 
 Add as many channels as you like, each with its own events: failures to your phone through ntfy,
 everything else to a family Discord channel, for example.

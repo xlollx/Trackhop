@@ -209,8 +209,10 @@ class GroupPageFlowTest : FlowTest() {
         // Made exact by a script, its own songs wait for a yes: the page says it, and the same answer asks for it.
         fun waits() = Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.down.unconfirmedExact
         assertFalse("told and agreed here", waits())
-        app.env.store.update { d -> d.copy(jobs = d.jobs.map { j -> if (j.id == Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.down.id) j.copy(unconfirmedExact = true) else j }) }
-        waitText(s(R.string.nway_way_exact) + " · " + s(R.string.nway_to_confirm))
+        // On the main thread: a change made on the test's own is now and then missed by the page under the Compose rule (FlowTest.launchAsInTheApp).
+        instr.runOnMainSync { app.env.store.update { d -> d.copy(jobs = d.jobs.map { j -> if (j.id == Nway.members(app.env, group).first { it.playlist.provider == "deezer" }.down.id) j.copy(unconfirmedExact = true) else j }) } }
+        // Should it not show, said apart: lost by the store, or by the page.
+        runCatching { waitText(s(R.string.nway_way_exact) + " · " + s(R.string.nway_to_confirm)) }.onFailure { assertTrue("the store lost it", waits()); throw it }
         waitText(s(R.string.nway_to_confirm_note))
         ask()
         tap(compose.onNode(hasTestTag(nwayModeTag(NwayEdit.Mode.EXACT))), "It goes back like the others, again")
@@ -273,6 +275,14 @@ class GroupPageFlowTest : FlowTest() {
         waitFor("the songs let go", 60_000) { !deezerSide().down.unconfirmedExact }
         atRest()
         assertTrue(FakeWorld.playlist("deezer", "Workout")!!.tracks.none { t -> FakeWorld.songs("deezer", 15 until 18).any { it.id == t.id } })
+
+        // Not asked again, but nothing is only there any more: the preview says there is nothing to confirm.
+        for (to in listOf(NwayEdit.Mode.KEEP, NwayEdit.Mode.EXACT)) runBlocking { NwayEdit.change(app.env, group) { d -> d.copy(targets = d.targets.map { it.copy(mode = to, asked = null) }) } }
+        assertTrue(deezerSide().down.unconfirmedExact)
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        click(pill)
+        waitText(s(R.string.nway_confirm_nothing), ms = 30_000)
+        snapshot("to-confirm-nothing")
     }
 
     @Test

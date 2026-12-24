@@ -15,7 +15,8 @@ faq: transfer
 ## 你需要准备
 
 - 在 Android 8.0 或更高版本上安装 [Trackhop](https://github.com/xlollx/Trackhop/releases/latest)。
-- 有效的 Apple Music 订阅，以及一个 Spotify 账号（免费或 Premium 均可）。
+- 有效的 Apple Music 订阅，以及一个 Spotify 账号。
+  在 Android 应用中，免费的 Spotify 账号就够用：GitHub 和 F-Droid 版可直接使用，Google Play 和 AppGallery 版需加装免费的 [Trackhop Bridge](google-play-version)。其他情况需要你自己的 Spotify 密钥，而 Spotify 只向 Premium 账号提供密钥。
 
 ## 操作步骤
 

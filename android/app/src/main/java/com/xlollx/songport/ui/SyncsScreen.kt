@@ -1384,7 +1384,7 @@ private fun statusInfo(
         CardStatus.NEVER -> CardStatusInfo(stringResource(R.string.pill_never), Tone.Neutral, null)
         CardStatus.ERROR -> CardStatusInfo(stringResource(R.string.pill_error), Tone.Error, Icons.Filled.Warning)
         CardStatus.OFFLINE -> CardStatusInfo(stringResource(R.string.pill_stopped_offline), Tone.Neutral, Icons.Filled.CloudOff)
-        CardStatus.HELD_BACK -> CardStatusInfo(stringResource(R.string.pill_held_back), Tone.Warning, Icons.Filled.Warning) { onPreview(job) }
+        CardStatus.HELD_BACK, CardStatus.TO_CONFIRM -> CardStatusInfo(stringResource(R.string.pill_held_back), Tone.Warning, Icons.Filled.Warning) { onPreview(job) }
         CardStatus.INCOMPLETE -> CardStatusInfo(stringResource(R.string.pill_incomplete), Tone.Warning, Icons.Filled.Warning, onClick = onOpenLog)
         CardStatus.NOT_ADDED -> CardStatusInfo(stringResource(R.string.pill_not_added, report!!.notAdded.size), Tone.Warning, Icons.Filled.Warning, onClick = onOpenLog)
         // The songs not found, and apart from them those the target found and refused when added.
@@ -1524,7 +1524,9 @@ private fun JobCard(
                 Text(
                     status.text, m.then(if (status.onClick != null) Modifier.clickable(onClick = status.onClick) else Modifier),
                     style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
-                    color = stateInk, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    // What a multi sync asks of the user, with its service, is read whole: on a second line with large text.
+                    // Never at the usual size, nor on a small card: a multi sync's card is as tall as a classic one's.
+                    color = stateInk, maxLines = if (group != null && status.onClick != null && !small && LocalDensity.current.fontScale > 1.3f) 2 else 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -106,6 +106,44 @@ class FullBackupWebTest {
         assertTrue(plain.contains("\"format\": \"trackhop-config\"") && !plain.contains("token-a") && !plain.contains("secret-a"))
     }
 
+    /** What the file cannot bring is said on the page after the import, with the way to choose it again, by the API and by the command line. */
+    @Test fun aRestoreSaysWhatToChooseAgain() {
+        val text = ConfigBackup.export(env, "Trackhop 2.5.0 (Android)").let { Json.decodeFromString(ConfigBackup.Snapshot.serializer(), it) }
+            .let { it.copy(device = "a phone", deviceName = "Phone", sharedLeft = 2, folders = listOf("backups", "kodi", "of a later version"), settings = it.settings.copy(backupSchedule = Schedule.WEEKLY)) }
+            .let { Json.encodeToString(ConfigBackup.Snapshot.serializer(), it) }
+        val summary = upload(text).body()
+        assertTrue(summary, summary.contains("The settings become the file"))
+        val pending = Regex("name=\"pending\" value=\"([^\"]+)\"").find(summary)!!.groupValues[1]
+        val home = post("/tools/config", "action=import&pending=$pending").headers().firstValue("Location").get()
+        assertTrue(home, home.endsWith("&fix=backups"))
+        val said = listOf(
+            "Automatic backups were on where the file comes from (weekly). A file never turns them on: choose when they run here in Tools › Backup & restore.",
+            "There the backups were also copied to a folder: choose one here in Tools › Backup & restore.",
+            "Other folders to choose again, each on its own page: Kodi.",
+            "Playlists shared with other people that stayed on the other device: 2. Join them again here with an invite.",
+        )
+        val page = get(home).body()
+        said.forEach { assertTrue(it, page.contains("<br>" + it.replace("&", "&amp;"))) }
+        assertTrue(page.contains("href=\"/tools/backup#automatic\"") && get("/tools/backup").body().contains("id=\"automatic\""))
+
+        fun again(r: HttpResponse<String>) = Json.parseToJsonElement(r.body()).jsonObject["chooseAgain"]?.jsonArray?.map { it.jsonPrimitive.content }
+        assertEquals(said, again(api("POST", "config", text)))
+        env.store.updateSettings { it.copy(backupSchedule = Schedule.DAILY, backupFolder = "/backups") }
+        assertEquals("only what is still to do", said.drop(2), again(api("POST", "config", text)))
+        assertNull(again(api("POST", "config", ConfigBackup.export(env, "test"))))
+    }
+
+    @Test fun thePageSaysWhatStaysBehindAndWhyAFileCannotBeRead() {
+        assertFalse(get("/tools/backup").body().contains("shared with other people"))
+        env.store.update { it.copy(groups = listOf(com.xlollx.songport.shared.SharedGroup("friends", "Friends", "creator", "me", "/shared"))) }
+        assertTrue(get("/tools/backup").body().contains("Playlists shared with other people that are not in the file: 1."))
+        val text = ConfigBackup.export(env, "test")
+        assertTrue(location(upload(text.dropLast(20))).contains("This file is not whole"))
+        assertTrue(location(upload(text.replace("\"version\": 1", "\"version\": 9"))).contains("comes from a newer Trackhop"))
+        assertTrue(location(upload("Title,Artist")).contains("Not a Trackhop configuration file."))
+        assertTrue(SetUpFile.tooLarge(32_000_000).contains("too large for the memory Trackhop has here, which reads files up to 32 MB"))
+    }
+
     @Test fun thePageSavesAndRestoresTheSignIns() {
         Features.v2 = true
         assertTrue(get("/tools/backup").body().contains("Include sign-ins and schedules (encrypted)"))
@@ -173,7 +211,7 @@ class FullBackupWebTest {
         val replaced = FullBackupServer.import(third, FullBackupServer.open(third, text, password.toCharArray()), replacesDevice = true, replaceSignIns = false, channels = true)
         assertEquals(0, replaced.summary.paused)
         assertTrue(third.store.job("daily")!!.enabled)
-        assertTrue(FullBackupServer.notes(replaced, replacesDevice = true).contains("turn off or uninstall"))
+        assertTrue(FullBackupServer.notes(third, replaced, replacesDevice = true).contains("turn off or uninstall"))
 
         // A phone's file: its Bridge sessions are not used here, the rest comes in.
         val phone = EncryptedBackup.wrap(

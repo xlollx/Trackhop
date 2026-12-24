@@ -57,9 +57,9 @@ class PluginLinesTest {
 
     @Test fun aPluginAppsVersionIsSaidAndAnOldOneIsPointedOut() {
         val id = "com.xlollx.songport.ytmbridge"
-        assertEquals("1.15.6 (11506), $id, API 71, answers", PluginLines.app(PluginLines.App(id, "1.15.6", 11506, 71, 58)))
-        assertEquals("add-on 1.4.0 (34), API 34, OLDER than this Trackhop expects (58), answers", PluginLines.app(PluginLines.App(id, "1.4.0", 34, 34, 58), named = false))
-        assertEquals("1.15.6 (11506), $id, does not answer", PluginLines.app(PluginLines.App(id, "1.15.6", 11506, null, 58)))
+        assertEquals("add-on 1.15.6 (11506), API 71, answers", PluginLines.app(PluginLines.App(id, "1.15.6", 11506, 71, 58)))
+        assertEquals("add-on 1.4.0 (34), API 34, OLDER than this Trackhop expects (58), answers", PluginLines.app(PluginLines.App(id, "1.4.0", 34, 34, 58)))
+        assertEquals("add-on 1.15.6 (11506), does not answer", PluginLines.app(PluginLines.App(id, "1.15.6", 11506, null, 58)))
     }
 
     /** The logs that leave by the older ways: Export the log, Report on GitHub, the server's diagnostics. */
@@ -72,11 +72,11 @@ class PluginLinesTest {
               Friday: plugin.net.rossimarta.mixes -> spotify, key plugin:net.rossimarta.mixes
             2026-12-22 09:00:02 [Plugins] plugin org.example.listed tracks failed (TIMEOUT) 30000 ms
             2026-12-22 09:00:03 [Plugins] plugin it.bianchi.gone tracks ok 80 ms; source plugin.it.bianchi.gone
-            Plugin: 1.15.6 (11506), com.xlollx.songport.ytmbridge, API 71
+            Plugin: add-on 1.15.6 (11506), API 71
             """.trimIndent(),
         )
         for (p in listOf("marta", "mixes", "bianchi")) assertFalse("$p in:\n$said", said.contains(p, ignoreCase = true))
-        for (p in listOf("plugin [a plugin] tracks ok 120 ms", "HTTP 500", "plugin org.example.listed tracks failed (TIMEOUT) 30000 ms", "Plugin: 1.15.6 (11506), com.xlollx.songport.ytmbridge, API 71")) assertTrue("$p not in:\n$said", p in said)
+        for (p in listOf("plugin [a plugin] tracks ok 120 ms", "HTTP 500", "plugin org.example.listed tracks failed (TIMEOUT) 30000 ms", "Plugin: add-on 1.15.6 (11506), API 71")) assertTrue("$p not in:\n$said", p in said)
     }
 
     private fun report(addOn: ReportText.AddOnLog?, choice: ReportText.Choice = ReportText.Choice(), log: List<String> = listOf("2025-12-22 09:00:00 [engine] ready")) = ReportText.build(

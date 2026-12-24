@@ -197,13 +197,16 @@ class SynologyProvider(override val slot: String = "") : CredentialsProvider() {
     private fun writeFailed(ctx: Env, e: ProviderException): ProviderException =
         if (e.code in 100..104 || e.code == 0) ProviderException(ctx.text("synology_write_failed"), e, e.code) else e
 
+    /** The songs to write back: Audio Station gives no count to hold the listing against. */
+    private suspend fun whole(ctx: Env, playlistId: String): List<Track> = com.xlollx.songport.sync.WholeList.twice(ctx, this) { entries(ctx, playlistId) }
+
     override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
         if (tracks.isEmpty()) return
-        writeSongs(ctx, playlistId, entries(ctx, playlistId).map { it.id } + tracks.map { it.id })
+        writeSongs(ctx, playlistId, whole(ctx, playlistId).map { it.id } + tracks.map { it.id })
     }
 
     override suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
-        val current = entries(ctx, playlistId)
+        val current = whole(ctx, playlistId)
         // By position where it is known, where that song is now (EntryPositions), else every entry of that song.
         val positions = EntryPositions.now(EntryPositions.ids(current), tracks).toSet()
         val byId = tracks.filter { it.itemId == null }.mapTo(HashSet()) { it.id }

@@ -1,5 +1,6 @@
 # The site before it is published, on a pull request that changes it: it builds, its own links and
-# anchors lead somewhere (scripts/site_links.py), and the web tools' tests pass. Reads only.
+# anchors lead somewhere (scripts/site_links.py), search engines read what is meant for them
+# (scripts/tests/test_site.py), and the web tools' tests pass. Reads only.
 name: Site check
 
 on:
@@ -7,6 +8,7 @@ on:
     paths:
       - docs/**
       - scripts/site_links.py
+      - scripts/tests/test_site.py
       - .github/workflows/site-check.yml
   workflow_dispatch:
 
@@ -31,3 +33,5 @@ jobs:
           "$(ruby -e 'print Gem.user_dir')/bin/jekyll" build -s docs -d "$RUNNER_TEMP/site" --disable-disk-cache
       - name: Links
         run: python3 scripts/site_links.py "$RUNNER_TEMP/site"
+      - name: What search engines read
+        run: SITE="$RUNNER_TEMP/site" python3 -m unittest scripts/tests/test_site.py

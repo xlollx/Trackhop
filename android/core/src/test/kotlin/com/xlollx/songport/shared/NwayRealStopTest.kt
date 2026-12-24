@@ -38,8 +38,13 @@ class NwayRealStopTest {
     }
 
     @After fun tearDown() {
+        val atWork = SyncState.running.value.keys
+        // A stop can reach a sync that ends at that same moment: its mark stays until its next start, which clears it.
+        // No sync here starts again, and the classes that run after in the same JVM look at the marks.
+        (atWork + SyncState.stopping.value).forEach { SyncState.finish(it) }
         Providers.testDoubles = emptyList()
         Features.build = false
+        assertEquals("still at work after its run was over", emptySet<String>(), atWork)
     }
 
     /** [a] and [b] kept equal, [x] an exact copy. */
@@ -47,7 +52,7 @@ class NwayRealStopTest {
         SigCache.clear()
         env = ContractEnv(); engine = SyncEngine(env)
         put(a, inA); put(b, inB); put(x, inX)
-        fun item(s: MemoryService, mode: NwayEdit.Mode) = NwayEdit.Item(s.id, "mix", "mix", mode = mode)
+        fun item(s: MemoryService, mode: NwayEdit.Mode) = NwayEdit.Item(s.id, "mix", "mix", mode = mode, asked = true)
         NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), listOf(item(b, NwayEdit.Mode.TWO_WAY), item(x, NwayEdit.Mode.EXACT))))
     }
 

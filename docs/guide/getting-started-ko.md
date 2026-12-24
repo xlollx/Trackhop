@@ -13,7 +13,7 @@ i18n: start
 
 | 설치 방법 | 참고 |
 |---|---|
-| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | F-Droid가 소스에서 직접 빌드하고 GitHub APK와 같은 키로 서명하므로(재현 가능한 빌드), 두 버전을 서로 덮어쓰며 업데이트할 수 있습니다. 새 버전은 GitHub보다 며칠 늦게 나옵니다. |
+| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | F-Droid가 소스에서 직접 빌드하고 GitHub APK와 같은 키로 서명하므로(재현 가능한 빌드), 두 버전을 서로 덮어쓰며 업데이트할 수 있습니다. GitHub보다 여러 버전 늦을 수 있습니다. |
 | [Obtainium](https://github.com/ImranR98/Obtainium) | `https://github.com/xlollx/Trackhop`를 추가하면 GitHub에 새 릴리스가 나올 때마다 스마트폰이 알아서 받아옵니다. |
 | [GitHub Releases](https://github.com/xlollx/Trackhop/releases/latest) | 모든 버전의 서명된 APK를 받을 수 있습니다. |
 | [Huawei AppGallery](https://appgallery.huawei.com/app/C119677919) | 공식 API만 사용하는 스토어 버전입니다. 물론 [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) 플러그인을 설치하면 간편 경로도 사용할 수 있습니다([어떤 Trackhop을 선택해야 할까요?](versions)). |

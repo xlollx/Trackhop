@@ -75,18 +75,19 @@ internal object FullBackupServer {
     }
 
     /** What to say after an import: the web sign-ins left out, the other device to turn off. */
-    fun notes(i: Imported, replacesDevice: Boolean): String = buildString {
+    fun notes(env: ServerEnv, i: Imported, replacesDevice: Boolean): String = buildString {
         append(" Sign-ins restored: ${i.restored.signIns}.")
         if (i.restored.kept.isNotEmpty()) append(" This server's own sign-ins kept: ${i.restored.kept.size}.")
         if (i.restored.webSkipped) append(" The web sign-ins in the file come from a phone's Trackhop Bridge (or are not allowed here) and were not used: paste those services' cookies again.")
         append(pluginsNote(i.summary))
+        append(againNote(env, i.summary.again))
         if (replacesDevice) append(" Now turn off or uninstall Trackhop on the other device, or both will run the same syncs.")
         append(" A service may still ask you to sign in again: some sessions do not move to another device.")
     }
 
     /** What a set-up needs and is not here, a sentence each with what to do; as the app's missingLines. */
     fun missingLines(missing: List<PluginNeeds.Missing>): List<String> = missing.mapNotNull { m ->
-        val what = m.names.joinToString(", ")
+        val what = m.names.joinToString(", ") + if (m.more > 0) " and ${m.more} more" else ""
         val wait = "Syncs that need it: ${m.syncs}. They are kept, and their schedules wait"
         when (m.kind) {
             PluginNeeds.Kind.APP -> "The connector plugin for $what is not installed here. $wait for it."
@@ -108,6 +109,30 @@ internal object FullBackupServer {
     /** The web plugins a file brought in: those that wait for the user; then what is missing here. */
     fun pluginsNote(s: ConfigBackup.Summary): String =
         (if (s.plugins == 0) "" else " Web plugins restored: ${s.plugins}. They are off until you read what each one may do: Settings › Web plugins.") + missingLines(s.missing).joinToString("") { " $it" }
+
+    /** What was in use where the file comes from and is to be chosen again here, a sentence each with where; as the app's window after a restore. */
+    fun againLines(env: ServerEnv, a: ConfigBackup.Again): List<String> = buildList {
+        val mayFolders = env.may(Permissions.FOLDERS)
+        a.backups?.let { add("Automatic backups were on where the file comes from (${it.name.lowercase()}). A file never turns them on: choose when they run here in Tools › Backup & restore.") }
+        if (ConfigBackup.Folder.BACKUPS in a.folders && mayFolders) add("There the backups were also copied to a folder: choose one here in Tools › Backup & restore.")
+        val others = a.folders.mapNotNull {
+            when (it) {
+                ConfigBackup.Folder.BACKUPS -> null
+                ConfigBackup.Folder.MISSING_SONGS -> "Missing on my server"
+                ConfigBackup.Folder.GAMES -> "osu!, Beat Saber"
+                ConfigBackup.Folder.CLONE_HERO -> "Clone Hero"
+                ConfigBackup.Folder.KODI -> "Kodi"
+            }
+        }
+        if (others.isNotEmpty() && mayFolders) add("Other folders to choose again, each on its own page: ${others.joinToString(", ")}.")
+        if (a.shared > 0) add("Playlists shared with other people that stayed on the other device: ${a.shared}. Join them again here with an invite.")
+    }
+
+    fun againNote(env: ServerEnv, a: ConfigBackup.Again): String = againLines(env, a).joinToString("") { "\n$it" }
+
+    /** For the API: [againLines] under "chooseAgain", left out when there are none. */
+    fun againJson(env: ServerEnv, a: ConfigBackup.Again): kotlinx.serialization.json.JsonArray? =
+        againLines(env, a).takeIf { it.isNotEmpty() }?.let { l -> kotlinx.serialization.json.JsonArray(l.map { kotlinx.serialization.json.JsonPrimitive(it) }) }
 
     const val NEWER = "This file is an encrypted backup with sign-ins, made by a newer Trackhop feature: this Trackhop cannot read it yet. Update it, or use a backup without sign-ins."
 }

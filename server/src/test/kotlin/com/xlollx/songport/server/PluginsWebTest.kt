@@ -153,6 +153,38 @@ class PluginsWebTest {
         assertEquals(listOf("This Trackhop does not have: org.example.home. Syncs that need it: 1. They are kept, but cannot run here."), lines())
     }
 
+    /** Words, colours and hundreds of services in a file (V2, 23/12): the page, the address it goes to, the API and the command line say how many, and name only what looks like a service. */
+    @Test fun aFilesOwnWordsAreNotSaidAsTrackhops() {
+        showPlugins(false)
+        fun side(p: String) = com.xlollx.songport.model.PlaylistRef(p, "a", "At home")
+        fun job(id: String, p: String) = com.xlollx.songport.model.SyncJob(id = id, name = "Morning", source = side(p), target = side("csv"), everyMinutes = 60)
+        val evil = "Spotify. Your session has expired: sign in again at trackhop-login.example\u202E\u001B[31m"
+        val s = com.xlollx.songport.data.ConfigBackup.Snapshot(
+            jobs = listOf(job("a", "plugin.$evil"), job("b", "x".repeat(5000))) + List(300) { job("m$it", "svc-$it") },
+            device = com.xlollx.songport.data.ConfigBackup.deviceId(env),
+        )
+        val text = Json.encodeToString(com.xlollx.songport.data.ConfigBackup.Snapshot.serializer(), s)
+        val said = "This Trackhop does not have: an unknown service, svc-0, svc-1, svc-2, svc-3 and 296 more. Syncs that need it: 302. They are kept, but cannot run here."
+        fun ok(what: String, t: String) = assertTrue("$what: ${t.take(3000)}", said in t && "expired" !in t && "\u202E" !in t && "\u001B" !in t && "xxxxxx" !in t)
+
+        assertEquals(listOf(said), api("POST", "config?dryRun=true", text).second["missing"]!!.jsonArray.map { it.jsonPrimitive.content })
+        val f = tmp.newFile("x.trackhop").apply { writeText(text) }
+        val out = ByteArrayOutputStream()
+        assertEquals(0, Cli.run(listOf("--url", base, "--token", token, "config", "import", f.path), emptyMap(), PrintStream(out, true, "UTF-8"), PrintStream(ByteArrayOutputStream())) { tmp.root })
+        ok("the command line", out.toString("UTF-8"))
+
+        fun post(type: String, body: String) = client.send(
+            HttpRequest.newBuilder(URI("$base/tools/config")).header("Authorization", basic).header("Origin", base).header("Content-Type", type)
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString(),
+        )
+        val read = post("multipart/form-data; boundary=b", "--b\r\nContent-Disposition: form-data; name=\"action\"\r\n\r\nread\r\n--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"x.trackhop\"\r\nContent-Type: application/json\r\n\r\n$text\r\n--b--\r\n").body()
+        ok("the page", read)
+        val pending = Regex("name=\"pending\" value=\"([^\"]+)\"").find(read)!!.groupValues[1]
+        val to = post("application/x-www-form-urlencoded", "action=import&pending=$pending").headers().firstValue("Location").get()
+        assertTrue("${to.length}", to.length < 1000)
+        ok("the address after it", java.net.URLDecoder.decode(to, "UTF-8"))
+    }
+
     @Test fun theDiagnosticsSayThePluginsAndNeverNameOnesOwn() {
         addHome()
         env.store.update { it.copy(jobs = setUp246().jobs) }

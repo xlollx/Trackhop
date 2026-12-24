@@ -9,13 +9,14 @@ tab_phone: Android
 tab_computer: Bilgisayar
 tab_server: Kendi sunucun
 tab_cloud: 'Bulut'
+iphone_note: "<strong>iPhone veya iPad mi kullanıyorsunuz?</strong> Uygulaması yok: Trackhop'u kendi sunucunuzla Safari'den kullanırsınız. <a href='/guide/iphone'>Nasıl çalışır</a>"
 play_alt: "Google Play'den edinin"
 play_note: 'Şimdi yayında'
 appgallery_alt: "Huawei AppGallery’de keşfet"
 appgallery_note: "Google hizmetleri gerekmez"
 store_bridge: '<b>Google Play veya AppGallery mi?</b> YouTube Music, Amazon Music ve fazlası için Trackhop Bridge''i ekle'
 fdroid_alt: F-Droid'den edin
-fdroid_note: Kaynak koddan derlenir · yeni sürümler birkaç gün sonra
+fdroid_note: "Kaynak koddan derlenir · GitHub'ın birkaç sürüm gerisinde kalabilir"
 obtainium_alt: Obtainium ile edin
 obtainium_note: Her sürüm anında, kendi kendine güncellenir
 github_alt: APK'yı GitHub'dan indir
@@ -56,8 +57,8 @@ card1_title: Her servisten her servise
 card1: "Çalma listeleri, beğenilen şarkılar, kaydedilen albümler ve takip edilen sanatçılar. Ya da herhangi bir herkese açık çalma listesinin bağlantısı. 2.0 ile yeni: her biri kendi servisini kullanan arkadaşlarla ortak bir çalma listesi. 2.1 ile yeni: tek davetle paylaşılan birden çok çalma listesi."
 card2_title: Programa göre
 card2: "Saatte bir, 6 saatte bir, günlük veya haftalık. Yalnızca eklemeler ya da silmeler de yansıtılsın, kaynağın sırası korunarak. Çift yönlü de, kaldırmalar dahil."
-card3_title: Tahmin yok
-card3: "Her senkronizasyondan önce bir önizleme. Bulunamayan parçalar incelemeye gider: doğrusunu bir kez seç, Trackhop hatırlar."
+card3_title: Son söz senin
+card3: "Her senkronizasyondan önce bir önizleme. Bulunamayan parçalar ve belirsiz eşleşmeler incelemeye gider: doğrusunu bir kez seç, Trackhop hatırlar."
 card4_title: Hesapların sende kalır
 card4: Her servise kendi sayfasında giriş yaparsın. Erişim jetonları telefonda şifrelenir ve telefondan asla çıkmaz.
 card5_title: Kendi müzik sunucun

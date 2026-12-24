@@ -139,7 +139,9 @@ class PluginReportsTest {
         assumeFalse(BridgePlugin.builtIn)
         install(); start()
         val t = exported()
-        assertTrue(t, "\nPlugin: 1.15.6 (11506), $BRIDGE, API 71, answers\n" in t)
+        // A store build's text: the app is an "add-on", never by its name or package (as in "Report a problem").
+        assertTrue(t, "\nPlugin: add-on 1.15.6 (11506), API 71, answers\n" in t)
+        assertFalse(t, t.contains("ytmbridge") || t.contains("Bridge"))
         assertTrue(t, "\nPlugin log:\n  $at [ytm] addTracks 200 in 812 ms for " in t)
         assertFalse(t, "bianchi" in t)
         assertFalse("nothing of the web plugins while they are off", "\nPlugins:\n" in t)
@@ -151,7 +153,7 @@ class PluginReportsTest {
         Bridge.api = 34
         assertTrue(exported(), "API 34, OLDER than this Trackhop expects (${BridgePlugin.SITES_VERSION}), answers\n" in exported())
         Bridge.api = 0
-        assertTrue(exported(), "$BRIDGE, does not answer\n" in exported())
+        assertTrue(exported(), "\nPlugin: add-on 1.15.6 (11506), does not answer\n" in exported())
     }
 
     @Test fun aPluginThatHangsHoldsNoReport() {

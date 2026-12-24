@@ -32,10 +32,15 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
 - **Exact recording lookups (optional, on by default)**: for a track without an ISRC, the app asks Deezer's
   public catalogue (api.deezer.com) for the recording's ISRC: an anonymous search by title and artist, no
   account or token. Off in Settings › General.
-- **MusicBrainz lookups (only with a personal server as target)**: when a sync writes to Navidrome/Subsonic,
+- **MusicBrainz lookups in syncs (optional, on by default)**: when a sync writes to Navidrome/Subsonic,
   Jellyfin, Emby or Plex, the app asks the public music database MusicBrainz (musicbrainz.org) which
-  recordings a track's ISRC stands for, to find the file tagged with that recording. An anonymous request
-  carrying the ISRC only: no account, token or playlist. Answers are kept on the device.
+  recordings a track's ISRC stands for, to find the file tagged with that recording, and, for songs not
+  found, the piece's other titles and, for Lidarr's list, the artist's id by name. When an artist's name
+  is written in another script than Latin, a sync to any service asks for the artist's other names.
+  Anonymous requests carrying the ISRC, an id MusicBrainz gave, or the artist's name (with an album's title
+  when several artists share it): no account, token or playlist. Answers are kept on the device. Off with the
+  same switch, Exact recording via Deezer in Settings › General: syncs then ask MusicBrainz nothing. The
+  features below that name MusicBrainz (Concerts, Setlists, Records, Artist alerts…) still ask it, when each says.
 - **Podcast directory lookups (only for followed podcasts)**: to match a show across services and to write
   an OPML file, the app asks Apple's public podcast directory (itunes.apple.com) for a show by its name or
   its Apple id. An anonymous request with the show's name or id only: no account, token or other data.

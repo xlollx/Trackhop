@@ -1,1 +1,1 @@
-歌单同步与迁移：Spotify、Apple Music、YouTube Music、TIDAL
+歌单同步：Spotify、YouTube Music、TIDAL 和你自己的服务器，使用你自己的密钥

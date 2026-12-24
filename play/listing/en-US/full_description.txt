@@ -1,11 +1,21 @@
-Playlist sync and transfer between music services. Move playlists from Spotify to YouTube Music, from Apple Music to Spotify and back, and keep them in sync afterwards, without rebuilding them by hand.
+Playlist sync and transfer between music services and your own music server. Move playlists from one to the other and keep them in sync afterwards, without rebuilding them by hand.
+
+BEFORE YOU INSTALL
+This version uses each service's official API. For the streaming services you first create a developer key in your own name: the app walks you through it, but it takes some patience.
+- Spotify: free key, but Spotify gives it only to Premium accounts
+- YouTube Music: free key; Google allows 100 song searches a day, so a large playlist takes several days
+- TIDAL: free key
+- Apple Music: only with a paid Apple developer account
+- Navidrome/Subsonic, Jellyfin, Plex and playlist files: no key, ready at once
+
+WHAT IT DOES
 
 - Pick a source playlist and a target one, or let the app create it with the same name
 - Run the sync whenever you want, or schedule it: hourly, every 6 hours, daily, or weekly on the day you choose
 - Additions only, mirror removals too, or two-way between two playlists; keep the source order where the service allows it
 - Liked songs, saved albums, followed artists and podcasts as sources
 - More than one account on the same service, each with its own sign-in
-- Paste the link of a public playlist, or share it from another app, and sync it into your library
+- Paste the link of a public playlist, or share it from another app, and sync it into your library (from a service you have connected)
 - Preview before every sync: see what will be added or removed, then confirm
 - Tracks that were not found are yours to fix: search the target service, pick the right one, the app remembers it
 - Playlist generator: describe a playlist, your own AI (OpenAI, Anthropic, Google Gemini, any compatible server, or on-device AI on supported phones) proposes the tracks and the app checks they exist before anything is created; extend an existing playlist the same way
@@ -14,10 +24,10 @@ Playlist sync and transfer between music services. Move playlists from Spotify t
 - Sync cards in your colours and style, home-screen widgets and shortcuts
 - Connection test for every account, and a review of every sync
 
-Works with Spotify, Apple Music, YouTube Music, TIDAL, personal Navidrome/Subsonic, Jellyfin and Plex servers, Last.fm and ListenBrainz, and files. Some connectors are marked preview in the app: they work, but they have had less use than the others.
+Also works with ListenBrainz, and with Last.fm if you have Last.fm Pro. Some connectors are marked preview in the app: they work, but they have had less use than the others.
 
-Free, no subscriptions, no in-app purchases, no ads.
-No account to create and no server of ours: everything stays on your phone, access tokens are encrypted with the Android Keystore and never pass through anyone else. You sign in on each service's own page; for Spotify, YouTube Music and TIDAL you create a free key in your own name in about two minutes, and the app walks you through it.
+The app is free: no subscription of ours, no in-app purchases, no ads.
+No account to create and no server of ours: everything stays on your phone, access tokens are encrypted with the Android Keystore and never pass through anyone else. You sign in on each service's own page.
 
 Scheduled syncs run on your phone, without servers: if the phone is off or battery saving blocks the app, they resume at the first opportunity.
 

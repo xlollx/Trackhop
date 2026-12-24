@@ -27,7 +27,12 @@ class NwayTest {
     private lateinit var env: ContractEnv
     private lateinit var engine: SyncEngine
     private val a = MemoryService("nwa")
-    private val b = MemoryService("nwb")
+    /** What "b" took and does not show yet, neither in its listing nor in its count. */
+    private val late = HashSet<String>()
+    private val b = object : MemoryService("nwb") {
+        override suspend fun tracks(ctx: Env, playlistId: String) = super.tracks(ctx, playlistId).filter { it.id !in late }
+        override suspend fun playlists(ctx: Env) = super.playlists(ctx).map { p -> p.copy(trackCount = lists[p.id]!!.count { it.id !in late }) }
+    }
     private val c = MemoryService("nwc")
     private lateinit var group: SharedGroup
 
@@ -121,6 +126,24 @@ class NwayTest {
         everywhere(1, 3, 4, 5)
     }
 
+    /** Two playlists kept equal: a song new on one reaches the other, which shows it only some runs later. It was never removed. */
+    @Test fun aSongAMainMemberShowsLateLeavesNoPlaylist() {
+        create()
+        add(a, 6)
+        late += "b6"
+        repeat(3) { n ->
+            assertEquals("run ${n + 1}", 0, sync().sumOf { it.removed })
+            everywhere(1, 2, 3, 4, 5, 6)
+            assertEquals("in the list", 6, GroupLog(group.id, group.creator).live(SharedGroups.load(env, group.id).events).size)
+        }
+        late.clear()
+        assertEquals(0, sync().sumOf { it.added + it.removed })
+        // Shown by now: taken off there, it goes everywhere.
+        remove(b, 6)
+        sync()
+        everywhere(1, 2, 3, 4, 5)
+    }
+
     @Test fun aFollowerKeepsItsAdditionsToItself() {
         create()
         add(c, 12)
@@ -148,7 +171,7 @@ class NwayTest {
         add(c, 12)
         sync()
         val down = Nway.members(env, group)[2].down.id
-        Nway.setKeepMine(env, Nway.members(env, group)[2], false)
+        Nway.setKeepMine(env, Nway.members(env, group)[2], false, asked = true)
         Nway.members(env, group)[2].let { assertTrue(!it.keepMine && it.down.mirrorRemovals && it.down.id == down) }
         sync()
         // An exact copy: its own song goes.
@@ -161,14 +184,14 @@ class NwayTest {
         assertEquals(listOf(1, 2, 3, 4, 13), songs(c))
         assertEquals(listOf(1, 2, 3, 4), songs(a))
         // And back: only then does it go.
-        Nway.setKeepMine(env, Nway.members(env, group)[2], false)
+        Nway.setKeepMine(env, Nway.members(env, group)[2], false, asked = true)
         sync()
         everywhere(1, 2, 3, 4)
     }
 
     @Test fun anExactCopysChangesGoNowhere() {
         create()
-        Nway.setKeepMine(env, Nway.members(env, group)[2], false)
+        Nway.setKeepMine(env, Nway.members(env, group)[2], false, asked = true)
         sync()
         remove(c, 3)
         add(c, 12)
@@ -198,7 +221,7 @@ class NwayTest {
     @Test fun aSongBackUnderAnotherIdOnOneMemberIsNeitherAskedAboutNorRemovedElsewhere() {
         create()
         // c an exact copy: Mirror's removals are on there.
-        Nway.setKeepMine(env, Nway.members(env, group)[2], false)
+        Nway.setKeepMine(env, Nway.members(env, group)[2], false, asked = true)
         sync()
         val bBefore = b.lists["mix"]!!.map { it.id }
         val cBefore = c.lists["mix"]!!.map { it.id }
@@ -216,7 +239,7 @@ class NwayTest {
     /** The same, where an exact copy's service no longer finds the song at all: Mirror keeps the one it holds. */
     @Test fun aSongBackUnderAnotherIdThatAMemberCannotFindStaysThere() {
         create()
-        Nway.setKeepMine(env, Nway.members(env, group)[2], false)
+        Nway.setKeepMine(env, Nway.members(env, group)[2], false, asked = true)
         sync()
         val cBefore = c.lists["mix"]!!.map { it.id }
         // Pulled from c's catalogue: its search finds nothing for the song now.
@@ -487,7 +510,7 @@ class NwayTest {
     @Test fun aTargetTakenOutOrChangedLeavesTheCardWhereItIs() {
         create(bMain = true)
         val card = styled()
-        Nway.setKeepMine(env, member(c), false)
+        Nway.setKeepMine(env, member(c), false, asked = true)
         Nway.setMain(env, group, member(b), main = false)
         Nway.remove(env, group, member(c))
         assertEquals(group.jobId, theGroup().jobId)

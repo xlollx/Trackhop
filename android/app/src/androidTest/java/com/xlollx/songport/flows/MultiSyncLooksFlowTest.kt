@@ -20,7 +20,9 @@ import com.xlollx.songport.shared.NwayEdit
 import com.xlollx.songport.ui.GROUP_ROUTE_TAG
 import com.xlollx.songport.ui.NWAY_ADD_TAG
 import com.xlollx.songport.ui.NWAY_KEEP_EQUAL_TAG
+import com.xlollx.songport.ui.groupRowTag
 import com.xlollx.songport.ui.nwayRowTag
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,6 +60,14 @@ class MultiSyncLooksFlowTest : FlowTest() {
         Nway.create(app.env, "Everywhere", more.mapIndexed { i, r -> r to (i < 6) })
         store.flush()
     }
+
+    /** "Road Trip" with its Deezer playlist an exact copy nobody has agreed to yet. */
+    private fun toConfirm() {
+        val g = Nway.groups(app.env).first { it.name == "Road Trip" }
+        runBlocking { NwayEdit.change(app.env, g) { d -> d.copy(targets = d.targets.map { if (it.provider == "deezer") it.copy(mode = NwayEdit.Mode.EXACT, asked = false) else it }) } }
+        store.flush()
+    }
+    private fun toConfirmLine() = s(R.string.nway_to_confirm) + " · " + Providers.byId("deezer")!!.displayName
 
     private fun mode(mode: String) = instr.runOnMainSync { store.updateSettings { it.copy(themeMode = mode, cardSize = "medium") } }
 
@@ -112,6 +122,17 @@ class MultiSyncLooksFlowTest : FlowTest() {
         clickInDialog(s(R.string.cancel))
         editor("Metal Mix")
         shot("3-mixed")
+        toConfirm()
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitListed("Road Trip")
+        waitText(toConfirmLine())
+        shot("9-to-confirm-list")
+        clickListed("Road Trip")
+        waitText(s(R.string.nway_to_confirm_note))
+        shot("9-to-confirm-page")
+        tapTag(groupRowTag(null, "deezer", false))
+        waitText(s(R.string.nway_warn_removes))
+        shot("9-to-confirm-question")
     }
 
     @Test fun inEnglishLight() { seed(); mode("LIGHT"); setLocale("en"); screens("en-light") }
@@ -157,6 +178,9 @@ class MultiSyncLooksFlowTest : FlowTest() {
     private fun fits(look: String): List<String> {
         val problems = ArrayList<String>()
         launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitListed("Road Trip")
+        problems += cut("$look, the card to confirm", listOf(toConfirmLine()))
+        snapshot("equal-360-$look-to-confirm")
         waitListed("Metal Mix")
         problems += cut("$look, the card", listOf(plural(R.plurals.nway_line_some_equal, 2, 2) + ", " + plural(R.plurals.nway_line_some_receive, 1, 1)))
         snapshot("equal-360-$look-card")
@@ -173,6 +197,7 @@ class MultiSyncLooksFlowTest : FlowTest() {
     @Test
     fun onANarrowPhoneTheWordsReadWholeInEveryLanguage() {
         seed()
+        toConfirm()
         mode("LIGHT")
         narrow()
         val problems = ArrayList<String>()
@@ -183,6 +208,7 @@ class MultiSyncLooksFlowTest : FlowTest() {
     @Test
     fun withLargeTextTheWordsReadWhole() {
         seed()
+        toConfirm()
         narrow()
         shell("settings put system font_scale 1.5")
         Thread.sleep(1500)

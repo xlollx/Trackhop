@@ -53,7 +53,7 @@ class NwayRestartTest {
 
     private fun isrc(n: Int) = "QZABC27" + n.toString().padStart(5, '0')
     private fun ref(s: MemoryService) = PlaylistRef(s.id, "mix", "mix")
-    private fun item(s: MemoryService, mode: NwayEdit.Mode) = NwayEdit.Item(s.id, "mix", "mix", mode = mode)
+    private fun item(s: MemoryService, mode: NwayEdit.Mode) = NwayEdit.Item(s.id, "mix", "mix", mode = mode, asked = true)
     private fun songs(s: MemoryService) = s.lists["mix"]!!.map { it.title.removePrefix("Song ").toInt() }.sorted()
     private fun add(s: MemoryService, n: Int, at: Long = 0) { s.lists["mix"]!! += s.catalogue.first { it.title == "Song $n" }.copy(addedAt = at) }
     private fun remove(s: MemoryService, n: Int) { s.lists["mix"]!!.removeAll { it.title == "Song $n" } }
@@ -358,7 +358,7 @@ class NwayRestartTest {
     @Test fun anExactCopyLosesNothingForASongThatIsHeld() {
         keeps.lists["mix"] = mutableListOf(keeps.catalogue.first { it.title == "Song 20" })
         group = Nway.create(env, "Mix", listOf(ref(a) to true, ref(keeps) to true, ref(x) to false))
-        Nway.setKeepMine(env, member(x), false)
+        Nway.setKeepMine(env, member(x), false, asked = true)
         sync()
         assertTrue("a does not have song 20", 20 !in songs(a) && 20 in songs(x))
         keeps.removes = false
@@ -390,7 +390,7 @@ class NwayRestartTest {
     @Test fun anExactCopyLosesNothingWhileAMainMemberHasNotAnswered() {
         b.lists["mix"] = mutableListOf(b.catalogue.first { it.title == "Song 20" })
         group = Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false))
-        Nway.setKeepMine(env, member(x), false)
+        Nway.setKeepMine(env, member(x), false, asked = true)
         sync()
         val whole = listOf(1, 2, 3, 4, 5, 6, 7, 8, 20)
         assertEquals(whole, songs(x))
@@ -418,7 +418,7 @@ class NwayRestartTest {
             env = ContractEnv(); engine = SyncEngine(env)
             b.lists["mix"] = mutableListOf(b.catalogue.first { it.title == "Song 20" })
             x.lists["mix"] = (listOf(1, 2, 3, 4, 5, 6, 7, 8, 20)).map { n -> x.catalogue.first { it.title == "Song $n" } }.toMutableList()
-            group = if (!handedOver) Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false)).also { Nway.setKeepMine(env, member(x), false) }
+            group = if (!handedOver) Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false)).also { Nway.setKeepMine(env, member(x), false, asked = true) }
                 else NwayEdit.create(env, NwayEdit.Draft("Mix", item(a, NwayEdit.Mode.TWO_WAY), listOf(item(b, NwayEdit.Mode.TWO_WAY), item(x, NwayEdit.Mode.EXACT))), id = "0123456789abcdef")
             b.failure = ProviderException("nrb: not now")
             repeat(2) {
@@ -441,7 +441,7 @@ class NwayRestartTest {
         x.lists["mix"] = (1..8).map { n -> x.catalogue.first { it.title == "Song $n" } }.toMutableList()
         add(x, 21)
         group = Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false))
-        Nway.setKeepMine(env, member(x), false)
+        Nway.setKeepMine(env, member(x), false, asked = true)
         b.failure = ProviderException("nrb: signed out")
         run()
         val down = member(x).down
@@ -459,7 +459,7 @@ class NwayRestartTest {
     /** A song the list knows was removed leaves the exact copy whoever has not answered: that is no song missing because somebody is silent. */
     @Test fun whatWasRemovedFromTheListLeavesTheExactCopyAllTheSame() {
         group = Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false))
-        Nway.setKeepMine(env, member(x), false)
+        Nway.setKeepMine(env, member(x), false, asked = true)
         sync()
         Nway.add(env, group, ref(keeps), main = true)
         keeps.failure = ProviderException("nrk: not now")
@@ -478,7 +478,7 @@ class NwayRestartTest {
             add(b, 20)
             env = ContractEnv(); engine = SyncEngine(env)
             group = Nway.create(env, "Mix", listOf(ref(a) to true, ref(b) to true, ref(x) to false, ref(keeps) to false))
-            Nway.setKeepMine(env, member(x), false)
+            Nway.setKeepMine(env, member(x), false, asked = true)
             repeat(2) { sync() }
             assertEquals(whole, songs(x))
             val list = java.io.File(env.dataDir, "shared/${group.id}.json")

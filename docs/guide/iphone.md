@@ -14,6 +14,9 @@ and Linux, Apple either charges for or does not allow.
 What works on an iPhone today is your own **Trackhop server**: it runs your syncs day and night, and
 its page sits on the home screen and opens full screen, like an app.
 
+No computer or NAS that stays on, but an old Android phone in a drawer? Left at home on a charger, it can
+do the syncs for you: [an old Android phone as your music sync server](android-phone-server).
+
 ## Why there is no iPhone app
 
 - **Apple charges to publish anything.** An iPhone app, even a free and open-source one, reaches

@@ -95,14 +95,79 @@ class NwayUnconfirmedExactTest {
         assertEquals((1..8).toList(), songs(b))
     }
 
+    /** The service sent a part of it: nothing of its own was listed, and yet it counts two songs more. That confirms nothing. */
+    @Test fun aPlaylistThatCountsMoreThanItListsConfirmsNothing() {
+        multi(asked = false)
+        b.shortReads += 3
+        run()
+        assertTrue(copy().unconfirmedExact)
+        assertEquals(2, run().heldBack)
+        assertEquals((1..8).toList() + listOf(11, 12), songs(b))
+    }
+
     /** Asked and answered on a page or in the app: as before. */
     @Test fun whoWasAskedGetsAnExactCopyAtOnce() {
-        for (asked in listOf(null, true)) {
-            setUp()
-            multi(asked)
-            run()
-            assertEquals((1..8).toList(), songs(b))
+        multi(asked = true)
+        run()
+        assertEquals((1..8).toList(), songs(b))
+    }
+
+    /** Whoever forgets to say whether the user was asked has not asked, however the playlist becomes an exact copy. */
+    @Test fun whoSaysNothingHasNotAsked() {
+        multi(asked = null)
+        assertTrue(copy().unconfirmedExact)
+        run()
+        assertTrue(11 in songs(b))
+        val member = { Nway.members(env, group()).single { it.playlist.provider == b.id } }
+        // Its additions kept for a while, then an exact copy again: nobody confirmed anything meanwhile.
+        way(NwayEdit.Mode.KEEP); assertFalse(copy().unconfirmedExact)
+        way(NwayEdit.Mode.EXACT); assertTrue(copy().unconfirmedExact)
+        Nway.setKeepMine(env, member(), true); Nway.setKeepMine(env, member(), false)
+        assertTrue(copy().unconfirmedExact)
+        run()
+        assertTrue(11 in songs(b))
+        // Two-way for a while: the same.
+        way(NwayEdit.Mode.TWO_WAY); way(NwayEdit.Mode.EXACT)
+        assertTrue(copy().unconfirmedExact)
+        // Saved again as it is, one that was agreed to stays agreed to.
+        way(NwayEdit.Mode.EXACT, asked = true); way(NwayEdit.Mode.EXACT)
+        assertFalse(copy().unconfirmedExact)
+        // A target that takes the place of another one.
+        assertTrue(env.store.commit { NwayEdit.applied(it, group().id, draft().let { d -> d.copy(targets = d.targets.map { t -> t.copy(downId = null, playlistId = "other") }) }) })
+        assertTrue(copy().unconfirmedExact)
+    }
+
+    /**
+     * Nothing waits in a run where another rule keeps the playlist's own songs, and that is no answer
+     * from the user: they are like songs of the source that were not found, or the playlist came back empty.
+     */
+    @Test fun aRunThatKeepsThemForAnotherReasonConfirmsNothing() {
+        // Songs of the source not on the service, and two of the playlist's own that are like them.
+        for (n in listOf(21, 22)) {
+            a.catalogue += Track("a$n", "Night Train Home $n", listOf("The Travellers"), "Album", 200_000)
+            a.lists["mix"]!! += a.catalogue.last()
+            b.lists["mix"]!! += Track("own$n", "Night Train Home $n", listOf("The Travellers"), "Other Album", 230_000)
         }
+        b.lists["mix"]!!.removeAll { it.id == "b11" || it.id == "b12" }
+        multi(asked = false)
+        val r = run()
+        assertTrue(r.notes.toString(), r.notes.any { it.startsWith("note_removals_kept_lookalike(2") })
+        assertTrue("still to confirm", copy().unconfirmedExact)
+        // The source loses them: they are only the playlist's own, and wait.
+        a.lists["mix"]!!.removeAll { it.id == "a21" || it.id == "a22" }
+        val next = run()
+        assertEquals(2, next.heldBack); assertEquals(2, b.lists["mix"]!!.count { it.id.startsWith("own") })
+    }
+
+    @Test fun aPlaylistThatCameBackEmptyConfirmsNothing() {
+        multi(asked = false)
+        val own = ArrayList(b.lists["mix"]!!)
+        b.lists["mix"]!!.clear()
+        run()
+        assertTrue(copy().unconfirmedExact)
+        b.lists["mix"]!! += own.filter { t -> b.lists["mix"]!!.none { it.id == t.id } }
+        assertEquals(2, run().heldBack)
+        assertTrue(11 in songs(b) && 12 in songs(b))
     }
 
     /** The way changed later: the same; confirmed afterwards, or no longer an exact copy, the mark goes. */

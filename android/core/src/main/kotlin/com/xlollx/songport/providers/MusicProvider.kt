@@ -181,10 +181,12 @@ interface MusicProvider {
     val reorderIsV2: Boolean get() = false
     /**
      * True where [reorderTracks] may send the playlist's whole list of songs instead of moving each one:
-     * a song missing from its lists would leave the playlist, so the engine never calls it with a
-     * listing that lacks a song just added.
+     * a song missing from its lists would leave the playlist, so it is only called with a listing known
+     * to be whole ([com.xlollx.songport.sync.WholeList]).
      */
     val reorderWritesWhole: Boolean get() = false
+    /** With [reorderWritesWhole]: whether that holds for a playlist listed as [current] (else each song is moved, or the connector itself keeps what the listing lacks). */
+    fun orderDropsUnlisted(current: List<Track>): Boolean = reorderWritesWhole
     /** True where every move takes a good part of a daily limit (YouTube, 50 units each): a tool then leaves its tracks at the end, and says so. */
     val movesCostQuota: Boolean get() = false
     /** [current] as the playlist lists it now, [ordered] the same tracks in the wanted order (ids and item ids as listed). */
@@ -498,6 +500,13 @@ interface MusicProvider {
      * user saw it in a preview and said so, in a Mirror too. The engine holds such removals like the others it cannot confirm.
      */
     val removalsAsk: Boolean get() = false
+
+    /**
+     * The entries of [playlistId] that the last [tracks] in this process left out because nobody can play
+     * them any more, and that its count still holds: their track ids, one for each entry. Empty where there
+     * are none, or the service does not say which they are. In a multi sync no such song is taken for removed.
+     */
+    fun stillCounted(playlistId: String): List<String> = emptyList()
 
     /**
      * Songs [playlistId] held and lacks because this app wrote it again and never got to them, as the

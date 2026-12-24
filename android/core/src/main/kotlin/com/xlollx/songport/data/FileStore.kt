@@ -408,6 +408,8 @@ data class PairState(
      * the state is of a version before 2.5.0.
      */
     val unseen: Map<String, Set<String>> = emptyMap(),
+    /** Of a multi sync: the songs of [links] that the member's playlist counts and no longer lists. No state was written with any before 2.5.0. */
+    val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
 )
 
 /**

@@ -518,9 +518,9 @@ data class SyncReport(
     val rejected: Map<String, String> = emptyMap(),
     /** The run stopped on a quota of the day ([DailyLimit]): whose, and when it renews. The sync goes on then (sync/DailyResume). */
     val dailyStop: DailyStop? = null,
-    /** The person stopped the multi sync before this sync's turn came (shared/NwayStop): it never started. Neither done nor failed. */
+    /** The person stopped its multi sync (shared/NwayStop), or all the syncs (sync/StopAll), before its turn came: it never started. Neither done nor failed. */
     val stopped: Boolean = false,
-    /** With [stopped]: until then a start by the schedule still belongs to the run that was stopped. */
+    /** With [stopped], of a multi sync: until then a start by the schedule still belongs to the run that was stopped. */
     val roundEnds: Long = 0,
 ) {
     /** It left songs for the next run (a limit of the service): not the end of the copy. */
@@ -574,6 +574,8 @@ data class SyncPlan(
     val sourceOrder: List<String> = emptyList(),
     /** How many tracks the target listed: the scale a removal count is read against. */
     val targetCount: Int = 0,
+    /** The ids it listed: none of them may be missing when this run writes the target's whole list. */
+    val targetListed: Set<String> = emptySet(),
     /** A preview plan whose removals a normal run would hold back: they need the user's confirmation. */
     val removalsNeedConfirmation: Boolean = false,
     /** Removals held back by the safety cap in this (non-preview) plan. */
@@ -641,8 +643,12 @@ data class TwoWayPlan(
     val unseenSource: Set<String> = emptySet(),
     /** The target's tracks a listing has shown, this run's or an earlier one. */
     val seenTarget: Set<String> = emptySet(),
-    /** Not [complete] only for the few songs the source always counts and never lists ([com.xlollx.songport.sync.ListingGap.given]). */
-    val givesAll: Boolean = false,
+    /** How many songs more the source counts than it lists, where all it lists is known; -1 where it is not ([com.xlollx.songport.sync.ListingGap.gave]). */
+    val givesBut: Int = -1,
+    /** That is more than a service is usually off by ([com.xlollx.songport.sync.answeredShort]). */
+    val givesShort: Boolean = false,
+    /** For the state ([com.xlollx.songport.data.PairState.hidden]). */
+    val hidden: com.xlollx.songport.sync.HiddenSongs = com.xlollx.songport.sync.HiddenSongs(),
 )
 
 /** Progresso di una sync in corso, mostrato nella UI. */

@@ -180,4 +180,33 @@ class PluginNeedsTest {
         val s = Device().run { here { ConfigBackup.import(env, file) } }
         assertEquals("Own" + "x".repeat(57), s.missing.single { it.kind == Kind.WEB }.names.single())
     }
+
+    /** The words a file could put in a sentence of Trackhop's: V2's file (23/12), 303 syncs of services that are none. */
+    private val evil = "Spotify. Your session has expired: sign in again at trackhop-login.example\u202E\u001B[31m"
+    private fun hostile() = ConfigBackup.Snapshot(jobs = listOf(sync("1", "plugin.$evil", "spotify"), sync("2", "x".repeat(5000), "csv"), sync("3", "spotify", "nothere_bridge")) +
+        List(300) { sync("m$it", "svc-$it-" + "y".repeat(100), "spotify") } + List(9) { sync("n$it", "svc-$it", "spotify") })
+
+    @Test fun aServicesIdFromAFileIsShownOnlyWhenItLooksLikeOne() {
+        PluginsSwitch.force = false
+        val m = Device().here { PluginNeeds.missing(env, hostile(), before = true) }.single()
+        assertEquals(Kind.SERVICE to 312, m.kind to m.syncs)
+        assertEquals(listOf("an unknown service", "nothere_web", "svc-0", "svc-1", "svc-2"), m.names)
+        // The same with the plugins on: there a "plugin." is a web plugin that never came.
+        PluginsSwitch.force = true
+        val on = Device().here { PluginNeeds.missing(env, hostile(), before = true) }
+        assertEquals(listOf(Kind.WEB to listOf("an unknown service"), Kind.SERVICE to listOf("an unknown service", "nothere_web", "svc-0", "svc-1", "svc-2")), on.map { it.kind to it.names })
+    }
+
+    @Test fun manyWebPluginsAreOneEntry() {
+        val s = ConfigBackup.Snapshot(jobs = List(40) { sync("w$it", "plugin.org.example.p$it", "spotify") })
+        val m = Device().here { PluginNeeds.missing(env, s) }.single()
+        assertEquals(listOf(Kind.WEB, List(5) { "org.example.p$it" }, 40), listOf(m.kind, m.names, m.syncs))
+    }
+
+    /** What turns a name around or hides a part of it is not only the control characters. */
+    @Test fun aNameThatReadsAsAnotherIsShownWithoutWhatTurnsIt() {
+        val s = ConfigBackup.Snapshot(jobs = listOf(sync("1", "plugin.it.lucaverdi.tunes", "spotify")), pluginsUsed = listOf(UsedPlugin("web", "it.lucaverdi.tunes", "Trackhop Official \u202E(verified)\u2028\u200B\n second " + "N".repeat(500))))
+        val name = Device().here { PluginNeeds.missing(env, s, before = true) }.single().names.single()
+        assertEquals("Trackhop Official (verified) second " + "N".repeat(24), name)
+    }
 }

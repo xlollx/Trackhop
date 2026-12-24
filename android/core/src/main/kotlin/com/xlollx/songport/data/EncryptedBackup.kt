@@ -119,7 +119,9 @@ object EncryptedBackup {
     /** [text] is an encrypted backup (whatever its version). Never throws. */
     fun isEncrypted(text: String): Boolean {
         if (!text.contains(FORMAT)) return false
-        return runCatching { Json.parseToJsonElement(text.removePrefix("﻿")).jsonObject["format"]?.jsonPrimitive?.contentOrNull == FORMAT }.getOrDefault(false)
+        return runCatching { Json.parseToJsonElement(text.removePrefix("﻿")).jsonObject["format"]?.jsonPrimitive?.contentOrNull == FORMAT }
+            // Too large to look into: its first lines tell, as this and every version so far wrote them.
+            .getOrElse { it is OutOfMemoryError && text.take(200).contains(FORMAT) }
     }
 
     // ------------------------------------------------------------------ the envelope
@@ -149,9 +151,8 @@ object EncryptedBackup {
      * was changed), and an [IllegalArgumentException] with a readable message when it is not one.
      */
     fun open(text: String, password: CharArray): String {
-        val e = runCatching { json.decodeFromString(Envelope.serializer(), text.removePrefix("﻿")) }
-            .getOrElse { throw IllegalArgumentException("Not a Trackhop configuration file.") }
-        require(e.format == FORMAT) { "Not a Trackhop configuration file." }
+        val e = runCatching { json.decodeFromString(Envelope.serializer(), text.removePrefix("﻿")) }.getOrElse { throw ConfigBackup.unreadable(text, it) }
+        if (e.format != FORMAT) throw ConfigBackup.Unreadable(ConfigBackup.Unread.NOT_OURS)
         if (e.version > VERSION) throw Newer("This file comes from a newer Trackhop: update this one first.")
         if (!(e.cipher == CIPHER && e.kdf.name == KDF && e.kdf.keyBits == KEY_BITS && e.kdf.iterations in MIN_ITERATIONS..MAX_ITERATIONS)) throw Newer("This encrypted file uses settings this Trackhop does not know.")
         val b64 = Base64.getDecoder()
@@ -161,9 +162,9 @@ object EncryptedBackup {
         try {
             salt = b64.decode(e.salt); nonce = b64.decode(e.nonce); sealed = b64.decode(e.ciphertext)
         } catch (x: IllegalArgumentException) {
-            throw IllegalArgumentException("Not a Trackhop configuration file.")
+            throw ConfigBackup.Unreadable(ConfigBackup.Unread.NOT_WHOLE)
         }
-        require(salt.size >= SALT_BYTES && nonce.size == NONCE_BYTES && sealed.size > TAG_BITS / 8) { "Not a Trackhop configuration file." }
+        if (!(salt.size >= SALT_BYTES && nonce.size == NONCE_BYTES && sealed.size > TAG_BITS / 8)) throw ConfigBackup.Unreadable(ConfigBackup.Unread.NOT_WHOLE)
         val key = derive(password, salt, e.kdf.iterations)
         val plain = try {
             Cipher.getInstance("AES/GCM/NoPadding").run {
@@ -204,9 +205,10 @@ object EncryptedBackup {
     }
 
     /** [text] opened with [password]: the plain backup and its secrets. Throws as [open] does. */
-    fun unwrap(text: String, password: CharArray): Opened {
-        val inner = open(text, password)
-        val o = runCatching { Json.parseToJsonElement(inner).jsonObject }.getOrElse { throw IllegalArgumentException("Not a Trackhop configuration file.") }
+    fun unwrap(text: String, password: CharArray): Opened = try { opened(open(text, password)) } catch (e: OutOfMemoryError) { throw ConfigBackup.unreadable("", e) }
+
+    private fun opened(inner: String): Opened {
+        val o = runCatching { Json.parseToJsonElement(inner).jsonObject }.getOrElse { throw ConfigBackup.unreadable(inner, it) }
         val secrets = o["secrets"]?.let { runCatching { json.decodeFromJsonElement(Secrets.serializer(), it) }.getOrNull() } ?: Secrets()
         return Opened(JsonObject(o - "secrets").toString(), secrets)
     }

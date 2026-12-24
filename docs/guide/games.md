@@ -105,7 +105,6 @@ never overwritten: the new one is `live_streams (2).sii`. The games play **http*
 - **Clone Hero and YARG setlist files** (`.setlist`, a binary file of chart hashes): not written.
 - A link to the map on **BeatSaver** for a song read from ScoreSaber: it only gives the map's hash.
 - osu!'s own `.osdb` (Collection Manager's format) and writing straight into your `collection.db`.
-- Fortnite Festival, game radios and soundtracks: planned separately.
 
 See also: [Sync playlists](sync-playlists).
 

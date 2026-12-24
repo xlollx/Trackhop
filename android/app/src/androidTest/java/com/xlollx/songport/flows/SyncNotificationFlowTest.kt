@@ -10,13 +10,20 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.Constraints
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.Notifications
 import com.xlollx.songport.R
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
+import com.xlollx.songport.sync.OfflineQueue
 import com.xlollx.songport.sync.Scheduler
 import com.xlollx.songport.sync.SyncState
+import com.xlollx.songport.sync.SyncWorker
 import com.xlollx.songport.ui.PAUSED_BAR_TAG
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -262,6 +269,154 @@ class SyncNotificationFlowTest : FlowTest() {
             FakeWorld.holdStart = null; FakeWorld.hold = null
             if (job.id in SyncState.running.value) SyncState.stop(job.id)
             runCatching { waitFor("sync finished", 60_000) { SyncState.running.value.isEmpty() } }
+        }
+    }
+
+    /**
+     * Sync all with three syncs between the same two accounts: one at work, two that wait their turn, and one that
+     * waits for the connection. The notification of the one at work offers Stop all as well; pressed, none of the
+     * others starts, their history says stopped, and nothing is said to have failed.
+     */
+    @Test
+    fun stopAllReachesTheSyncsThatWaitTheirTurn() {
+        synchronized(FakeWorld) {
+            (1..3).forEach { i -> FakeWorld.playlists.getValue("deezer").add(FakeWorld.FakePlaylist("turn-$i", "In turn $i", mutableListOf())) }
+        }
+        val jobs = (1..3).map { i ->
+            SyncJob("turn-$i", "In turn $i", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "turn-$i", "In turn $i"))
+        }
+        // Turned off, so not of Sync all: asked for by itself without a connection.
+        val offline = SyncJob("turn-net", "Without internet", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "turn-net", "Net"), enabled = false)
+        instr.runOnMainSync { store.update { it.copy(jobs = jobs + offline) }; store.flush() }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("In turn 1")
+        val hold = CompletableDeferred<Unit>()
+        FakeWorld.hold = hold
+        try {
+            OfflineQueue.add(app, offline.id)
+            Scheduler.runNow(app, SyncWorker.ALL)
+            waitFor("the first reading its source", 30_000) { FakeWorld.heldReads.get() >= 1 }
+            val first = SyncState.running.value.keys.single()
+            val others = jobs.map { it.id } - first
+            waitFor("Stop all offered beside its own Stop", 20_000) {
+                ongoing().singleOrNull()?.actionTitles() == listOf(s(R.string.sync_pause), s(R.string.sync_stop), s(R.string.sync_stop_all))
+            }
+            ongoing().single().action(s(R.string.sync_stop_all)).actionIntent.send()
+            waitFor("the one at work asked to stop") { first in SyncState.stopping.value }
+            waitFor("the others in the history as stopped") { others.all { id -> store.data.reports.any { it.jobId == id && it.stopped && it.ok } } }
+            hold.complete(Unit)
+            waitFor("the first ended", 30_000) { SyncState.running.value.isEmpty() && store.data.reports.any { it.jobId == first && !it.ok } }
+            val end = System.currentTimeMillis() + 3_000
+            while (System.currentTimeMillis() < end) { assertTrue("none starts after it", SyncState.running.value.isEmpty()); Thread.sleep(100) }
+            assertTrue("nothing written", jobs.all { FakeWorld.playlist("deezer", it.name)!!.tracks.isEmpty() })
+            assertFalse("nor does it start once the connection is back", offline.id in OfflineQueue.waiting.value)
+            assertTrue(store.data.jobs.filter { it.id != offline.id }.all { it.enabled })
+            waitFor("no ongoing notification left", 20_000) { ongoing().isEmpty() }
+        } finally {
+            hold.complete(Unit)
+            FakeWorld.hold = null
+            OfflineQueue.cancel(app, offline.id)
+            SyncState.running.value.keys.forEach { SyncState.stop(it) }
+            runCatching { waitFor("syncs finished", 60_000) { SyncState.running.value.isEmpty() } }
+        }
+        // The next Sync all is whole.
+        Scheduler.runNow(app, SyncWorker.ALL)
+        waitFor("all three copied", 90_000) { jobs.all { FakeWorld.playlist("deezer", it.name)!!.tracks.isNotEmpty() } && SyncState.running.value.isEmpty() }
+    }
+
+    /** Android takes some seconds to say that a phone plugged in again charges: unplugged before that, nothing changes for it, and it stops no work. */
+    private fun waitForCharging() = waitFor("a phone that charges", 60_000) { app.getSystemService(android.os.BatteryManager::class.java).isCharging }
+
+    /**
+     * A sync paused for longer than Android lets its work last (ten minutes for a scheduled one): the work is stopped,
+     * and started again while the sync still waits for Resume, with nothing to do. Resumed, the sync goes on to its end;
+     * it stopped there without a word, until its next schedule, if it had one. Here the work asks for a phone that charges:
+     * that is how the test has Android stop it and start it again (never a low battery: the system's own dialog about it
+     * stays over the tests that follow).
+     */
+    @Test
+    fun aPausedRunThatAndroidStoppedGoesOnWhenResumed() {
+        val job = SyncJob("job-long-pause", "Paused for long", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "long-pause", "Paused for long"))
+        synchronized(FakeWorld) { FakeWorld.playlists.getValue("deezer").add(FakeWorld.FakePlaylist("long-pause", job.name, mutableListOf())) }
+        instr.runOnMainSync { store.update { it.copy(jobs = listOf(job)) }; store.flush() }
+        val wm = WorkManager.getInstance(app)
+        val work = OneTimeWorkRequestBuilder<SyncWorker>()
+            .setConstraints(Constraints.Builder().setRequiresCharging(true).build())
+            .setInputData(workDataOf(SyncWorker.KEY_JOB to job.id, SyncWorker.KEY_SCHEDULED to true))
+            .build()
+        fun state() = wm.getWorkInfoById(work.id).get()?.state
+        val hold = CompletableDeferred<Unit>()
+        FakeWorld.hold = hold
+        try {
+            wm.enqueue(work)
+            waitFor("reading its source", 60_000) { FakeWorld.heldReads.get() >= 1 }
+            SyncState.pause(job.id)
+            FakeWorld.hold = null
+            hold.complete(Unit)
+            waitFor("paused for real", 20_000) { SyncState.run(job.id) == SyncState.Run.PAUSED }
+            waitForCharging()
+            shell("dumpsys battery unplug"); shell("dumpsys battery set status 3")
+            waitFor("its work stopped by Android", 60_000) { state() == WorkInfo.State.ENQUEUED }
+            assertEquals("still paused", SyncState.Run.PAUSED, SyncState.run(job.id))
+            shell("dumpsys battery reset")
+            waitFor("its work started again, and over", 180_000) { state() == WorkInfo.State.SUCCEEDED }
+            assertEquals("still paused", SyncState.Run.PAUSED, SyncState.run(job.id))
+            SyncState.resume(job.id)
+            waitFor("it goes on to its end", 60_000) { SyncState.running.value.isEmpty() && store.data.reports.any { it.jobId == job.id && it.ok && !it.partial } }
+            assertEquals(6, FakeWorld.playlist("deezer", job.name)!!.tracks.size)
+            assertEquals("once", 1, store.data.reports.count { it.jobId == job.id })
+        } finally {
+            shell("dumpsys battery reset")
+            hold.complete(Unit)
+            FakeWorld.hold = null
+            wm.cancelWorkById(work.id)
+            SyncState.running.value.keys.forEach { SyncState.stop(it) }
+            runCatching { waitFor("syncs finished", 60_000) { SyncState.running.value.isEmpty() } }
+        }
+    }
+
+    /** The same of three syncs in one work ("Pause all" on a batch between the same two accounts): the two that wait do not start under the pause, and all three get there on Resume. */
+    @Test
+    fun aPausedBatchThatAndroidStoppedGoesOnWhenResumed() {
+        val jobs = (1..3).map { i ->
+            SyncJob("batch-pause-$i", "Batch paused $i", PlaylistRef("spotify", FakeWorld.SPOTIFY_ROAD, "Road Trip"), PlaylistRef("deezer", "batch-pause-$i", "Batch paused $i"))
+        }
+        synchronized(FakeWorld) { jobs.forEach { FakeWorld.playlists.getValue("deezer").add(FakeWorld.FakePlaylist(it.id, it.name, mutableListOf())) } }
+        instr.runOnMainSync { store.update { it.copy(jobs = jobs) }; store.flush() }
+        val wm = WorkManager.getInstance(app)
+        val work = OneTimeWorkRequestBuilder<SyncWorker>()
+            .setConstraints(Constraints.Builder().setRequiresCharging(true).build())
+            .setInputData(workDataOf(SyncWorker.KEY_JOB to "batch-long-pause", SyncWorker.KEY_JOBS to jobs.map { it.id }.toTypedArray(), SyncWorker.KEY_SCHEDULED to true))
+            .build()
+        fun state() = wm.getWorkInfoById(work.id).get()?.state
+        val hold = CompletableDeferred<Unit>()
+        FakeWorld.hold = hold
+        try {
+            wm.enqueue(work)
+            waitFor("the first reading its source", 60_000) { FakeWorld.heldReads.get() >= 1 }
+            val first = SyncState.running.value.keys.single()
+            SyncState.pauseAll()
+            FakeWorld.hold = null
+            hold.complete(Unit)
+            waitFor("paused for real", 20_000) { SyncState.run(first) == SyncState.Run.PAUSED }
+            waitForCharging()
+            shell("dumpsys battery unplug"); shell("dumpsys battery set status 3")
+            waitFor("its work stopped by Android", 60_000) { state() == WorkInfo.State.ENQUEUED }
+            shell("dumpsys battery reset")
+            waitFor("started again, the next one waits under the pause too", 180_000) {
+                SyncState.running.value.size == 2 && SyncState.running.value.keys.all { SyncState.run(it) == SyncState.Run.PAUSED }
+            }
+            assertTrue("nothing written under the pause", jobs.all { FakeWorld.playlist("deezer", it.name)!!.tracks.isEmpty() })
+            SyncState.resumeAll()
+            waitFor("all three at their end", 90_000) { SyncState.running.value.isEmpty() && jobs.all { j -> store.data.reports.any { it.jobId == j.id && it.ok && !it.partial } } }
+            jobs.forEach { assertEquals(it.name, 6, FakeWorld.playlist("deezer", it.name)!!.tracks.size) }
+        } finally {
+            shell("dumpsys battery reset")
+            hold.complete(Unit)
+            FakeWorld.hold = null
+            wm.cancelWorkById(work.id)
+            SyncState.stopAll()
+            runCatching { waitFor("syncs finished", 60_000) { SyncState.running.value.isEmpty() } }
         }
     }
 }

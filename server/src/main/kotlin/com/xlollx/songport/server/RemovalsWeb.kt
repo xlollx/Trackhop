@@ -37,6 +37,8 @@ internal fun Web.heldRemovals(r: Web.Req, job: SyncJob) {
     if (!plan.removalsNeedConfirmation || plan.toRemove.isEmpty()) {
         body.append("""<div class="card ok">${h(job.name)}: nothing is held back now${if (plan.toRemove.isNotEmpty()) " (a run would remove ${plan.toRemove.size}, without asking)" else ""}.</div>""")
         plan.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
+        // "To confirm" led here, and what is its own is only out of this list for another reason (to review).
+        if (job.unconfirmedExact) body.append("""<p>${h(env.text("nway_confirm_nothing"))}</p>""")
         body.append("""<p><a class="button secondary" href="$back">Back</a></p>""")
         return send(r.ex, 200, page(title, body.toString()))
     }
