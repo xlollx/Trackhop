@@ -368,7 +368,7 @@ class PlaylistHistoryTest {
         svc.shortReads += listOf(30, 40, 35)
         assertTrue(runCatching { TimeMachine.restore(env, svc, page, TimeMachine.How.MISSING) }.isFailure)
         svc.lists["p"]!! += (61..90).map { t(it) }
-        svc.shortReads += listOf(70, 80)
+        svc.shortReads += 70
         assertEquals(10, TimeMachine.restore(env, svc, page, TimeMachine.How.MISSING).added)
         assertEquals((1..100).map { "s$it" }, ids(svc.lists["p"]!!))
     }

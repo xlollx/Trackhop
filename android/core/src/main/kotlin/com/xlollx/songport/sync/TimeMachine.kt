@@ -1,5 +1,6 @@
 package com.xlollx.songport.sync
 
+import com.xlollx.songport.model.PlaylistCut
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.Progress
 import com.xlollx.songport.model.ProviderException
@@ -9,6 +10,7 @@ import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.shared.SharedProvider
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
@@ -98,11 +100,14 @@ object TimeMachine {
     /** [failed]: the songs that could not be put back (or taken out), named. */
     data class Result(val playlistId: String, val name: String, val added: Int, val removed: Int, val failed: List<String>)
 
-    suspend fun plan(env: Env, provider: MusicProvider, playlistId: String, name: String, moment: Moment): Plan {
+    suspend fun plan(env: Env, provider: MusicProvider, playlistId: String, name: String, moment: Moment): Plan = plan(env, provider, playlistId, name, moment, writing = false)
+
+    /** [writing]: the playlist is written next, so a service that gives no count is asked until two answers agree. */
+    private suspend fun plan(env: Env, provider: MusicProvider, playlistId: String, name: String, moment: Moment, writing: Boolean): Plan {
         val library = MusicProvider.isLibrary(playlistId)
         val then = moment.tracks.filterNot { PlaylistHistory.ownFile(it.id) }
         val at = if (then.size == moment.tracks.size) moment else Moment(moment.at, moment.from, then, moment.came, moment.went, moment.account)
-        val read = WholeListing.read(env, provider, playlistId, PlaylistHistory.head(env, provider.id, playlistId)?.newest?.count ?: then.size)
+        val read = WholeListing.read(env, provider, playlistId, PlaylistHistory.head(env, provider.id, playlistId)?.newest?.count ?: then.size, certain = writing)
         val now = read.tracks.filterNot { PlaylistHistory.ownFile(it.id) }
         val account = if (library) runCatching { provider.accountName(env) }.getOrNull().orEmpty() else ""
         // Empty for a day already as the syncs read it: then it is so.
@@ -162,7 +167,7 @@ object TimeMachine {
         val keys = listOfNotNull(TargetLocks.key(PlaylistRef(provider.id, plan.playlistId)))
         TargetLocks.lockRun(keys)?.let { throw ProviderException(env.text("note_running_elsewhere", it.holder)) }
         suspend fun go(): Result {
-            val fresh = plan(env, provider, plan.playlistId, plan.name, plan.moment)
+            val fresh = plan(env, provider, plan.playlistId, plan.name, plan.moment, writing = true)
             fresh.problem?.let { throw ProviderException(it) }
             if (fresh.gone) throw ProviderException(env.text("time_machine_cannot"))
             // It is back already.
@@ -183,30 +188,36 @@ object TimeMachine {
         val library = MusicProvider.isLibrary(plan.playlistId)
         val (songs, lost) = named(env, provider, plan, plan.missing)
         // Newest on top in a library section: added from the last, as a sync adds them.
-        val (added, refused) = LibraryTools.addInOrder(env, provider, plan.playlistId, (if (library) songs.asReversed() else songs).map { provider.rehydrate(it) }, onProgress, plan.now)
+        val (added, refused, sure) = LibraryTools.addInOrder(env, provider, plan.playlistId, (if (library) songs.asReversed() else songs).map { provider.rehydrate(it) }, onProgress, plan.now)
         val failed = ArrayList(refused + lost)
         forgetRemovals(env, provider, plan, songs)
         var removed = 0
         // Only once most of what was missing is back: a playlist is never left with less than it had and little of what it was to get.
-        val enough = failed.size * 2 <= plan.missing.size
+        val enough = sure && failed.size * 2 <= plan.missing.size
         val extra = plan.extra.mapNotNullTo(HashSet()) { t -> t.id.takeIf { it in shown } }
         if (how == How.EXACT) {
             if (!enough) failed += env.text("time_machine_not_removed", extra.size)
             else {
-                var there = withContext(MusicProvider.FreshRead) { provider.tracks(env, plan.playlistId) }
+                suspend fun listing() = withContext(MusicProvider.FreshRead) { provider.tracks(env, plan.playlistId) }
+                var there = listing()
+                // A listing that lags, or came in part, does not show them all: asked again, and what stays hidden is named.
+                for (n in 1..2) if (there.mapTo(HashSet()) { it.id }.containsAll(extra)) break else { delay(shrinkRereadMs); there = listing() }
                 val out = there.filter { it.id in extra }
+                (extra - out.mapTo(HashSet()) { it.id }).let { hidden -> plan.extra.filter { it.id in hidden } }.mapTo(failed) { it.toString() }
                 if (out.isNotEmpty()) try {
                     onProgress(Progress(Progress.Step.REMOVING, 0, out.size))
                     val kept = provider.removeTracksReportingKept(env, plan.playlistId, out)
                     removed = out.count { it.id !in kept }
                     out.filter { it.id in kept }.mapTo(failed) { it.toString() }
-                    there = withContext(MusicProvider.FreshRead) { provider.tracks(env, plan.playlistId) }
+                    there = listing()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     failed += e.message ?: e.javaClass.simpleName
                 }
-                if (!library && !order(env, provider, plan, there)) failed += env.text("time_machine_order_off")
+                // What it held and what went in, less what was taken out: a listing without one of them is late or in part.
+                val inside = plan.now.filter { it.id !in extra } + songs.filter { s -> refused.none { it.startsWith("$s (") } }
+                if (!library) order(env, provider, plan, there, inside.mapTo(HashSet()) { it.id })?.let { failed += it }
             }
         }
         env.log("history", "${plan.name}: back to ${plan.moment.at} (${how.name.lowercase()}): $added added, $removed removed, ${failed.size} not done")
@@ -215,20 +226,33 @@ object TimeMachine {
 
     private const val MAX_REORDER = 1500
 
-    /** The songs in the order they had, those that were not there after them. False when they stay as they were added. */
-    private suspend fun order(env: Env, provider: MusicProvider, plan: Plan, there: List<Track>): Boolean {
-        val left = there.toMutableList()
-        val ordered = plan.moment.tracks.mapNotNull { t -> left.firstOrNull { it.id == t.id }?.also { left.remove(it) } } + left
-        if (ordered.map { it.id } == there.map { it.id }) return true
-        if (!reorders(provider) || there.size > MAX_REORDER) return false
+    /**
+     * The songs in the order they had, those that were not there after them. Null when it is so, else what to
+     * say. Where the order is sent as the whole list, it starts from a listing known to be whole, with all of
+     * [inside] ([WholeList]): what a late one lacks would leave the playlist for good.
+     */
+    private suspend fun order(env: Env, provider: MusicProvider, plan: Plan, there: List<Track>, inside: Set<String>): String? {
+        val off = env.text("time_machine_order_off")
+        fun ordered(l: List<Track>): List<Track> {
+            val left = l.toMutableList()
+            return plan.moment.tracks.mapNotNull { t -> left.firstOrNull { it.id == t.id }?.also { left.remove(it) } } + left
+        }
+        fun whole(l: List<Track>) = l.mapTo(HashSet()) { it.id }.containsAll(inside)
+        fun right(l: List<Track>) = whole(l) && ordered(l).map { it.id } == l.map { it.id }
+        if (right(there)) return null
+        if (!reorders(provider) || there.size > MAX_REORDER) return off
         return try {
-            withContext(MusicProvider.OrderedAdds) { provider.reorderTracks(env, plan.playlistId, there, ordered) }
-            true
+            val now = if (provider.reorderWritesWhole && provider.orderDropsUnlisted(there)) WholeList.read(env, provider, plan.playlistId, inside) else there
+            if (!right(now)) withContext(MusicProvider.OrderedAdds) { provider.reorderTracks(env, plan.playlistId, now, ordered(now)) }
+            off.takeUnless { whole(now) }
         } catch (e: CancellationException) {
             throw e
+        } catch (e: PlaylistCut) {
+            // Written in part: how many songs are there is in its words.
+            e.message
         } catch (e: Exception) {
             env.log("history", "${plan.name}: order not restored: ${e.message?.take(120)}")
-            false
+            off
         }
     }
 
