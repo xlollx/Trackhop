@@ -206,6 +206,13 @@ class AddedPluginsTest {
         assertTrue(t, "[engine] [a plugin]: HTTP 500" in t && "[radio] radio: 3 songs added" in t)
     }
 
+    /** A word of very many pieces, as a broken answer may have: it neither ends the stack nor keeps the report waiting. */
+    @Test(timeout = 60_000) fun aVeryLongIdIsGoneThroughToo() {
+        val long = "a" + ".b".repeat(200_000)
+        for (of in listOf(AddedPlugins(), AddedPlugins(added = listOf(AddedPlugins.Named(mario, "Mario's lists", "https://plugin.mariorossi.it/v1")))))
+            for (lead in listOf("plugin.", "plugin:", "plugin ")) assertTrue(lead, of.hide("$lead$long: HTTP 500").endsWith(": HTTP 500"))
+    }
+
     @Test fun withoutPluginsNothingChanges() {
         val lines = listOf("[engine] Jazz: 3 songs added", "[sync] plugin 2.4.0 (240)", "[engine] web plugin", "[engine] plugin.yml", "[engine] Apple Music: HTTP 500")
         assertEquals(lines.map { "2026-12-22 09:00:00 $it" }, reports(lines).getValue("diagnostics").lines())
