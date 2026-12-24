@@ -5203,4 +5203,14 @@
     <string name="whats_new_25_backup_title">Geri yüklenen yedek listelerini korur</string>
     <string name="whats_new_25_backup_body">Kullanılan bir Trackhop\'ta engel listesi ile takip ettiğin sanatçılar ve mekânlar dosyadakilerle birleştirilir, değiştirilmez. Şifreli yedek, bildirim kanallarının anahtarlarını da Desktop ve Docker\'a ve oradan taşır. Geri yüklemeden sonra Trackhop, otomatik yedekler ve klasörleri gibi kendiliğinden gelmeyenleri söyler, yeniden seçme düğmeleriyle.</string>
     <string name="apple_signin_refused">%1$s: Apple oturum açmanı reddetti (403: %2$s). Süresi dolmuş veya iptal edilmiş olabilir: Hesaplar\'dan yeniden oturum aç. Apple yine reddederse bu Apple Kimliği\'nin etkin bir Apple Music aboneliği olup olmadığını kontrol et: kitaplık için gereklidir.</string>
+    <string name="store_unsaved_title">Değişikliklerin kaydedilmiyor</string>
+    <string name="store_unsaved_text">Trackhop bu telefona kaydedemedi: depolama alanı büyük olasılıkla dolu. Şimdi değiştirdiklerin ve eşitlemelerin az önce yaptıkları, uygulama kapanınca unutulur. Biraz yer aç, Trackhop kendiliğinden kaydeder.</string>
+    <string name="store_unsaved_free">Yer aç</string>
+    <string name="card_compat_from">İki listede de olan sanatçılardan, “%1$s” listesinden.</string>
+    <string name="note_likes_not_songs">Şarkı olmadığı için dışarıda bırakılan beğenilmiş videolar: %1$d.</string>
+    <string name="settings_unopened">Trackhop\'u aylardır açmıyor musun?</string>
+    <string name="settings_unopened_summary">O zaman Android uygulamayı duraklatır ve zamanlanmış eşitlemeler durur. Açılan sayfada kullanılmayan uygulamaların duraklatılmasını kapat.</string>
+    <string name="settings_unopened_desc">Android, birkaç ay açılmayan bir uygulamayı duraklatır ve zamanlanmış eşitlemeler de onunla birlikte durur. Trackhop\'u ara sıra aç ya da Ayarlar › Trackhop\'u aylardır açmıyor musun? bölümünden duraklatmayı kapat.</string>
+    <string name="unopened_title">Eşitlemelerin sürsün diye Trackhop\'u aç</string>
+    <string name="unopened_text">İki aydır açmadın. Android kimsenin açmadığı uygulamaları duraklatır ve zamanlanmış eşitlemelerin durur. Buraya bir kez dokunman yeterli.</string>
 </resources>

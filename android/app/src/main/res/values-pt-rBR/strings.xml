@@ -5214,4 +5214,14 @@
     <string name="whats_new_25_backup_title">Restaurar um backup mantém suas listas</string>
     <string name="whats_new_25_backup_body">Em um Trackhop já em uso, a lista de bloqueio e os artistas e locais que você segue são unidos aos do arquivo, não substituídos. O backup criptografado leva também as chaves dos canais de notificação, de e para o Desktop e o Docker. Ao restaurar, o Trackhop diz o que não volta sozinho, como backups automáticos e a pasta deles, com botões para escolher de novo.</string>
     <string name="apple_signin_refused">%1$s: a Apple recusou seu login (403: %2$s). Ele pode ter expirado ou sido revogado: entre de novo em Contas. Se a Apple recusar outra vez, verifique se este ID Apple tem uma assinatura ativa do Apple Music: a biblioteca precisa de uma.</string>
+    <string name="store_unsaved_title">Suas alterações não estão sendo salvas</string>
+    <string name="store_unsaved_text">O Trackhop não conseguiu salvar neste telefone: o armazenamento deve estar cheio. O que você mudar agora, e o que as sincronizações acabaram de fazer, se perde quando o app fecha. Libere um pouco de espaço e o Trackhop salva sozinho.</string>
+    <string name="store_unsaved_free">Liberar espaço</string>
+    <string name="card_compat_from">De artistas presentes nas duas, tiradas de “%1$s”.</string>
+    <string name="note_likes_not_songs">Vídeos curtidos deixados de fora porque não são músicas: %1$d.</string>
+    <string name="settings_unopened">Há meses sem abrir o Trackhop?</string>
+    <string name="settings_unopened_summary">O Android pausa o app e as sincronizações agendadas param. Na página que se abre, desative a pausa de apps não usados.</string>
+    <string name="settings_unopened_desc">O Android pausa um app que passa alguns meses sem ser aberto, e as sincronizações agendadas param junto. Abra o Trackhop de vez em quando ou desative a pausa em Configurações › Há meses sem abrir o Trackhop?</string>
+    <string name="unopened_title">Abra o Trackhop para manter suas sincronizações</string>
+    <string name="unopened_text">Você não o abre há dois meses. O Android pausa apps que ninguém abre, e suas sincronizações agendadas parariam. Um toque aqui basta.</string>
 </resources>

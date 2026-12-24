@@ -5214,4 +5214,14 @@
     <string name="whats_new_25_backup_title">Restaurar una copia conserva tus listas</string>
     <string name="whats_new_25_backup_body">En un Trackhop ya en uso, la lista de bloqueo y los artistas y salas que sigues se unen a los del archivo, no se sustituyen. La copia cifrada lleva también las claves de los canales de notificación, desde y hacia Desktop y Docker. Al restaurar, Trackhop dice qué no vuelve solo, como las copias automáticas y su carpeta, con botones para elegirlas de nuevo.</string>
     <string name="apple_signin_refused">%1$s: Apple rechazó tu inicio de sesión (403: %2$s). Puede que haya caducado o que se haya revocado: vuelve a iniciar sesión desde Cuentas. Si Apple lo rechaza otra vez, comprueba que este Apple ID tenga una suscripción activa a Apple Music: la biblioteca la necesita.</string>
+    <string name="store_unsaved_title">Tus cambios no se están guardando</string>
+    <string name="store_unsaved_text">Trackhop no ha podido guardar en este teléfono: seguramente no queda espacio. Lo que cambies ahora, y lo que acaban de hacer tus sincronizaciones, se olvida al cerrarse la app. Libera algo de espacio y Trackhop guarda solo.</string>
+    <string name="store_unsaved_free">Liberar espacio</string>
+    <string name="card_compat_from">De artistas que están en las dos, sacadas de “%1$s”.</string>
+    <string name="note_likes_not_songs">Vídeos con «Me gusta» que se han dejado fuera porque no son canciones: %1$d.</string>
+    <string name="settings_unopened">¿Meses sin abrir Trackhop?</string>
+    <string name="settings_unopened_summary">Android la pausa y las sincronizaciones programadas se detienen. En la página que se abre, desactiva la pausa de las aplicaciones sin usar.</string>
+    <string name="settings_unopened_desc">Android pausa una aplicación que no se abre en unos meses, y con ella se detienen las sincronizaciones programadas. Abre Trackhop de vez en cuando o desactiva la pausa en Ajustes › ¿Meses sin abrir Trackhop?</string>
+    <string name="unopened_title">Abre Trackhop para que tus sincronizaciones sigan</string>
+    <string name="unopened_text">Llevas dos meses sin abrirla. Android pausa las aplicaciones que nadie abre y tus sincronizaciones programadas se detendrían. Basta con tocar aquí.</string>
 </resources>

@@ -209,10 +209,15 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             if (foreground) SyncNotice.leave(ctx)
             // Also when the system stops the worker: the matches found so far are on the disk before the process can go.
             store.flush()
-            store.writeError?.let { Diagnostics.log(ctx, "store", "the state could not be saved: $it") }
+            val unsaved = store.writeError
+            if (unsaved == null) Notifications.cancelUnsaved(ctx) else {
+                Diagnostics.log(ctx, "store", "the state could not be saved: $unsaved")
+                Notifications.unsaved(ctx)
+            }
             com.xlollx.songport.AppMemory.releaseSoon()
         }
         com.xlollx.songport.widget.Widgets.refresh(ctx)
+        runCatching { Unopened.check(ctx) }
         return Result.success()
     }
 

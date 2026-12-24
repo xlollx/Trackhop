@@ -5047,4 +5047,14 @@
     <string name="whats_new_25_backup_title">恢复备份会保留你的列表</string>
     <string name="whats_new_25_backup_body">在已经使用的 Trackhop 上，屏蔽列表以及你关注的艺人和场地会与文件中的合并，不再被替换。加密备份还会在手机与 Desktop、Docker 之间带上通知渠道的密钥。恢复后，Trackhop 还会说明哪些内容不会自动恢复，例如自动备份及其文件夹，并提供按钮让你重新选择。</string>
     <string name="apple_signin_refused">%1$s：Apple 拒绝了你的登录（403：%2$s）。它可能已过期或被撤销：请在“账户”中重新登录。如果 Apple 仍然拒绝，请检查这个 Apple ID 是否有有效的 Apple Music 订阅：资料库需要订阅。</string>
+    <string name="store_unsaved_title">你的更改没有保存</string>
+    <string name="store_unsaved_text">Trackhop 无法在这部手机上保存：存储空间可能已满。你现在的更改，以及刚才同步的结果，关闭应用后就会丢失。腾出一些空间，Trackhop 会自动保存。</string>
+    <string name="store_unsaved_free">释放空间</string>
+    <string name="card_compat_from">两个播放列表都有的艺人，来自“%1$s”。</string>
+    <string name="note_likes_not_songs">因不是歌曲而略过的点赞视频：%1$d。</string>
+    <string name="settings_unopened">好几个月没打开 Trackhop？</string>
+    <string name="settings_unopened_summary">Android 会暂停它，定时同步也会停止。请在打开的页面中关闭对未使用应用的暂停。</string>
+    <string name="settings_unopened_desc">几个月没有打开的应用会被 Android 暂停，定时同步也会随之停止。请偶尔打开一下 Trackhop，或在“设置 › 好几个月没打开 Trackhop？”中关闭暂停。</string>
+    <string name="unopened_title">打开 Trackhop，让同步继续</string>
+    <string name="unopened_text">你已经两个月没有打开它了。Android 会暂停没人打开的应用，你的定时同步就会停止。在这里点一下就行。</string>
 </resources>

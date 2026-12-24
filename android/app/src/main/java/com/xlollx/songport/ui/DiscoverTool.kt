@@ -465,6 +465,19 @@ internal fun TrackCover(t: com.xlollx.songport.model.Track, serviceId: String?, 
     }
 }
 
+/** A playlist as its service shows it: its own picture, or [CoverMosaic] when it has none or it does not load. */
+@Composable
+internal fun PlaylistPicture(playlist: com.xlollx.songport.model.Playlist?, tracks: List<com.xlollx.songport.model.Track>, serviceId: String?, size: Dp, modifier: Modifier = Modifier, corner: Dp = 16.dp) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val url = playlist?.imageUrl?.takeIf { it.isNotBlank() && !com.xlollx.songport.providers.MusicProvider.isLibrary(playlist.id) }
+    var bmp by androidx.compose.runtime.remember(url) { androidx.compose.runtime.mutableStateOf<android.graphics.Bitmap?>(null) }
+    androidx.compose.runtime.LaunchedEffect(url) { if (url != null && discoverImagesOn(ctx)) bmp = Cards.bitmap(url, 400) }
+    val own = bmp ?: return CoverMosaic(tracks, serviceId, size, modifier, corner)
+    androidx.compose.foundation.Image(
+        own.asImageBitmap(), null, modifier.size(size).clip(RoundedCornerShape(corner)).clearAndSetSemantics {}, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+    )
+}
+
 /** A playlist as a picture: four covers of different albums in a square, or one when it has fewer. */
 @Composable
 internal fun CoverMosaic(tracks: List<com.xlollx.songport.model.Track>, serviceId: String?, size: Dp, modifier: Modifier = Modifier, corner: Dp = 16.dp) {

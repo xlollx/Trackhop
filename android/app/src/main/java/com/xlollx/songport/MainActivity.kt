@@ -313,6 +313,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.xlollx.songport.auth.AuthFlow.onAppResumed(this)
+        com.xlollx.songport.sync.Unopened.opened(this)
         if (begun.value) listenToRadios()
         // Which services are signed in, read once in the background for the editors (a sign-in may have just happened elsewhere).
         com.xlollx.songport.ui.Connections.refreshAsync(com.xlollx.songport.platform.AndroidEnv.of(this)) { slow ->

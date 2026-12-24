@@ -5535,4 +5535,14 @@
     <string name="whats_new_25_backup_title">Przywrócona kopia zachowuje twoje listy</string>
     <string name="whats_new_25_backup_body">W używanym już Trackhop lista blokad oraz obserwowani wykonawcy i miejsca są łączone z tymi z pliku, a nie zastępowane. Zaszyfrowana kopia przenosi też klucze kanałów powiadomień z Desktop i Docker oraz do nich. Po przywróceniu Trackhop mówi też, co nie wraca samo, jak automatyczne kopie zapasowe i ich folder, z przyciskami, by wybrać je ponownie.</string>
     <string name="apple_signin_refused">%1$s: Apple odrzucił logowanie (403: %2$s). Mogło wygasnąć albo zostać cofnięte: zaloguj się ponownie w Kontach. Jeśli Apple znów odmówi, sprawdź, czy to konto Apple ma aktywną subskrypcję Apple Music: biblioteka jej wymaga.</string>
+    <string name="store_unsaved_title">Twoje zmiany nie są zapisywane</string>
+    <string name="store_unsaved_text">Trackhop nie mógł zapisać danych na tym telefonie: prawdopodobnie brakuje miejsca. To, co teraz zmienisz, i to, co właśnie zrobiły synchronizacje, przepadnie po zamknięciu aplikacji. Zwolnij trochę miejsca, a Trackhop zapisze wszystko sam.</string>
+    <string name="store_unsaved_free">Zwolnij miejsce</string>
+    <string name="card_compat_from">Artyści obecni na obu playlistach, z „%1$s”.</string>
+    <string name="note_likes_not_songs">Polubione filmy pominięte, bo nie są piosenkami: %1$d.</string>
+    <string name="settings_unopened">Nie otwierasz Trackhopa od miesięcy?</string>
+    <string name="settings_unopened_summary">Android wstrzymuje wtedy aplikację, a zaplanowane synchronizacje się zatrzymują. Na stronie, która się otworzy, wyłącz wstrzymywanie nieużywanych aplikacji.</string>
+    <string name="settings_unopened_desc">Android wstrzymuje aplikację, której nikt nie otwiera przez kilka miesięcy, a razem z nią zatrzymują się zaplanowane synchronizacje. Otwieraj Trackhopa od czasu do czasu albo wyłącz wstrzymywanie w Ustawienia › Nie otwierasz Trackhopa od miesięcy?</string>
+    <string name="unopened_title">Otwórz Trackhopa, aby synchronizacje działały dalej</string>
+    <string name="unopened_text">Nie otwierasz go od dwóch miesięcy. Android wstrzymuje aplikacje, których nikt nie otwiera, więc zaplanowane synchronizacje by się zatrzymały. Wystarczy jedno dotknięcie tutaj.</string>
 </resources>

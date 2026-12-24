@@ -5217,4 +5217,14 @@
     <string name="whats_new_25_backup_title">A restored backup keeps your lists</string>
     <string name="whats_new_25_backup_body">On a Trackhop already in use, the blocklist and the artists and venues you follow are joined with the file\'s, not replaced. The encrypted backup carries the notification channels\' keys too, to and from Desktop and Docker. After a restore, Trackhop says what does not come back by itself, like automatic backups and their folder, with buttons to choose them again.</string>
     <string name="apple_signin_refused">%1$s: Apple refused your sign-in (403: %2$s). It may have expired or been revoked: sign in again from Accounts. If Apple refuses again, check that this Apple ID has an active Apple Music subscription: the library needs one.</string>
+    <string name="store_unsaved_title">Your changes are not being saved</string>
+    <string name="store_unsaved_text">This phone did not let Trackhop save: its storage is probably full. What you change now, and what your syncs have just done, is forgotten when the app closes. Free some space and Trackhop saves by itself.</string>
+    <string name="store_unsaved_free">Free up space</string>
+    <string name="card_compat_from">By artists both have, from “%1$s”.</string>
+    <string name="note_likes_not_songs">Liked videos left out because they are not songs: %1$d.</string>
+    <string name="settings_unopened">Not opening Trackhop for months?</string>
+    <string name="settings_unopened_summary">Android then pauses it and the scheduled syncs stop. On the page that opens, turn off what it does to unused apps.</string>
+    <string name="settings_unopened_desc">Android pauses an app that is not opened for a few months, and the scheduled syncs stop with it. Open Trackhop now and then, or turn the pause off from Settings › Not opening Trackhop for months?</string>
+    <string name="unopened_title">Open Trackhop to keep your syncs going</string>
+    <string name="unopened_text">You have not opened it for two months. Android pauses apps nobody opens, and your scheduled syncs would stop. One tap here is enough.</string>
 </resources>

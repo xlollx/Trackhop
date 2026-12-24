@@ -5046,4 +5046,14 @@
     <string name="whats_new_25_backup_title">백업을 복원해도 목록은 그대로</string>
     <string name="whats_new_25_backup_body">이미 쓰고 있는 Trackhop에서는 차단 목록과 팔로우한 아티스트, 공연장이 바뀌지 않고 파일의 목록과 합쳐져요. 암호화된 백업은 알림 채널의 키도 Desktop, Docker와 주고받아요. 복원한 뒤에는 자동 백업과 그 폴더처럼 저절로 돌아오지 않는 것도 알려 주고, 버튼으로 다시 선택할 수 있어요.</string>
     <string name="apple_signin_refused">%1$s: Apple이 로그인을 거부했어요(403: %2$s). 만료되었거나 취소되었을 수 있어요. 계정에서 다시 로그인하세요. 그래도 거부되면 이 Apple ID에 활성 Apple Music 구독이 있는지 확인하세요. 라이브러리를 쓰려면 구독이 필요해요.</string>
+    <string name="store_unsaved_title">변경 사항이 저장되지 않고 있습니다</string>
+    <string name="store_unsaved_text">Trackhop이 이 휴대전화에 저장하지 못했습니다. 저장 공간이 가득 찼을 수 있습니다. 지금 바꾸는 내용과 방금 동기화가 한 일은 앱을 닫으면 사라집니다. 공간을 확보하면 Trackhop이 알아서 저장합니다.</string>
+    <string name="store_unsaved_free">저장 공간 확보</string>
+    <string name="card_compat_from">두 플레이리스트에 모두 있는 아티스트의 곡 (“%1$s”에서)</string>
+    <string name="note_likes_not_songs">노래가 아니어서 제외한 좋아요 표시 동영상: %1$d개</string>
+    <string name="settings_unopened">몇 달 동안 Trackhop을 열지 않았나요?</string>
+    <string name="settings_unopened_summary">그러면 Android가 앱을 일시중지하고 예약된 동기화도 멈춥니다. 열리는 페이지에서 사용하지 않는 앱의 일시중지를 끄세요.</string>
+    <string name="settings_unopened_desc">몇 달 동안 열지 않은 앱은 Android가 일시중지하고, 예약된 동기화도 함께 멈춥니다. 가끔 Trackhop을 열거나 설정 › 몇 달 동안 Trackhop을 열지 않았나요?에서 일시중지를 끄세요.</string>
+    <string name="unopened_title">동기화가 계속되도록 Trackhop을 열어 주세요</string>
+    <string name="unopened_text">두 달 동안 열지 않았습니다. Android는 아무도 열지 않는 앱을 일시중지하므로 예약된 동기화가 멈추게 됩니다. 여기를 한 번 누르면 됩니다.</string>
 </resources>

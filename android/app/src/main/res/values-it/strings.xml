@@ -5208,4 +5208,14 @@
     <string name="whats_new_25_backup_title">Un backup ripristinato tiene le tue liste</string>
     <string name="whats_new_25_backup_body">Su un Trackhop già in uso, la blacklist e gli artisti e i locali che segui si uniscono a quelli del file, non si sostituiscono. Il backup cifrato porta anche le chiavi dei canali di notifica, da e verso Desktop e Docker. Dopo il ripristino, Trackhop dice che cosa non torna da solo, come i backup automatici e la loro cartella, con pulsanti per risceglierli.</string>
     <string name="apple_signin_refused">%1$s: Apple ha rifiutato il tuo accesso (403: %2$s). Forse è scaduto o è stato revocato: accedi di nuovo da Account. Se Apple rifiuta ancora, controlla che questo Apple ID abbia un abbonamento Apple Music attivo: la libreria lo richiede.</string>
+    <string name="store_unsaved_title">Le modifiche non vengono salvate</string>
+    <string name="store_unsaved_text">Trackhop non è riuscito a salvare su questo telefono: probabilmente la memoria è piena. Quello che cambi adesso, e quello che le sync hanno appena fatto, si perde quando l\'app si chiude. Libera un po\' di spazio e Trackhop salva da solo.</string>
+    <string name="store_unsaved_free">Libera spazio</string>
+    <string name="card_compat_from">Di artisti presenti in entrambe, da “%1$s”.</string>
+    <string name="note_likes_not_songs">Video con «Mi piace» lasciati fuori perché non sono canzoni: %1$d.</string>
+    <string name="settings_unopened">Non apri Trackhop da mesi?</string>
+    <string name="settings_unopened_summary">Android la mette in pausa e le sync programmate si fermano. Nella pagina che si apre, disattiva la pausa per le app non usate.</string>
+    <string name="settings_unopened_desc">Android mette in pausa un\'app che non viene aperta per qualche mese, e con lei si fermano le sync programmate. Apri Trackhop ogni tanto, oppure disattiva la pausa da Impostazioni › Non apri Trackhop da mesi?</string>
+    <string name="unopened_title">Apri Trackhop per non fermare le tue sync</string>
+    <string name="unopened_text">Non la apri da due mesi. Android mette in pausa le app che nessuno apre, e le tue sync programmate si fermerebbero. Basta un tocco qui.</string>
 </resources>
