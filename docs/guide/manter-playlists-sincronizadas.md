@@ -1,5 +1,5 @@
 ---
-title: "Manter as playlists sincronizadas sozinhas: como funciona"
+title: "Manter playlists sincronizadas: como funciona"
 description: "Como funciona uma sincronização agendada no Trackhop: origem e destino, de quanto em quanto tempo roda, o que adiciona e remove, e os pares mais usados."
 lang: pt-BR
 i18n: sync-playlists

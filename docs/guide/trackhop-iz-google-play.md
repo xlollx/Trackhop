@@ -1,7 +1,7 @@
 ---
 bridge: false
-title: "Spotify и другие сервисы в версии из Google Play за три шага"
-description: "Trackhop из Google Play не входит в Spotify, YouTube Music или Amazon Music? Добавьте бесплатное приложение Trackhop Bridge за три шага или возьмите версию с GitHub."
+title: "Spotify и другие в версии из Google Play за 3 шага"
+description: "Trackhop из Google Play не входит в Spotify, YouTube Music или Amazon Music? Добавьте бесплатный Trackhop Bridge или возьмите версию с GitHub."
 lang: ru
 i18n: google-play-version
 ---

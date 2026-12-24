@@ -1,6 +1,6 @@
 ---
-title: "Menjaga playlist tetap tersinkronisasi otomatis: cara kerjanya"
-description: "Cara kerja sinkronisasi terjadwal di Trackhop: sumber dan tujuan, seberapa sering berjalan, apa yang ditambahkan dan dihapus, serta pasangan yang paling sering dipakai."
+title: "Menjaga playlist tetap sinkron otomatis: cara kerjanya"
+description: "Cara kerja sinkronisasi terjadwal di Trackhop: sumber dan tujuan, seberapa sering berjalan, apa yang ditambahkan dan dihapus, dan pasangan terpopuler."
 lang: id
 i18n: sync-playlists
 ---

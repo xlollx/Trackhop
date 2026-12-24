@@ -1,6 +1,6 @@
 ---
 bridge: false
-title: "Spotify và các dịch vụ khác trên bản Google Play, trong ba bước"
+title: "Spotify và hơn nữa trên bản Google Play, trong 3 bước"
 description: "Trackhop từ Google Play không đăng nhập được Spotify, YouTube Music hay Amazon Music? Thêm Trackhop Bridge miễn phí trong ba bước, hoặc chuyển sang bản GitHub."
 lang: vi
 i18n: google-play-version

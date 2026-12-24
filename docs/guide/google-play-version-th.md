@@ -1,7 +1,7 @@
 ---
 bridge: false
-title: "ใช้ Spotify และบริการอื่นในเวอร์ชัน Google Play ใน 3 ขั้นตอน"
-description: "Trackhop จาก Google Play ลงชื่อเข้าใช้ Spotify, YouTube Music หรือ Amazon Music ไม่ได้ใช่ไหม เพิ่ม Trackhop Bridge ฟรีใน 3 ขั้นตอน หรือเปลี่ยนไปใช้เวอร์ชัน GitHub"
+title: "ใช้ Spotify ในเวอร์ชัน Google Play ใน 3 ขั้นตอน"
+description: "Trackhop จาก Google Play ลงชื่อเข้าใช้ Spotify, YouTube Music หรือ Amazon Music ไม่ได้ใช่ไหม เพิ่ม Trackhop Bridge ฟรี หรือใช้เวอร์ชัน GitHub"
 lang: th
 i18n: google-play-version
 ---

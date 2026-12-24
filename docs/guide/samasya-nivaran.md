@@ -1,5 +1,5 @@
 ---
-title: "समस्या निवारण: Spotify, Apple Music और सिंक की गड़बड़ियाँ"
+title: "समस्या निवारण: Spotify, Apple Music और सिंक"
 description: "Trackhop के लॉग में दिखने वाली गड़बड़ियाँ कैसे ठीक करें, हर सेवा के हिसाब से: Spotify, Apple Music, Amazon Music, YouTube Music और आपके अपने सर्वर।"
 lang: hi
 i18n: troubleshooting

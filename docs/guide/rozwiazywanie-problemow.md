@@ -1,5 +1,5 @@
 ---
-title: "Rozwiązywanie problemów: błędy Spotify, Apple Music i synchronizacji"
+title: "Rozwiązywanie problemów: Spotify, Apple Music i inne"
 description: "Jak naprawić błędy, które Trackhop pokazuje w dzienniku, serwis po serwisie: Spotify, Apple Music, Amazon Music, YouTube Music i własne serwery."
 lang: pl
 i18n: troubleshooting

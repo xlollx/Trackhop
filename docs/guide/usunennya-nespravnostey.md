@@ -1,5 +1,5 @@
 ---
-title: "Усунення несправностей: помилки Spotify, Apple Music і синхронізації"
+title: "Усунення несправностей: Spotify, Apple Music та інші"
 description: "Як виправити помилки, які Trackhop показує в журналі, за сервісами: Spotify, Apple Music, Amazon Music, YouTube Music і власні сервери."
 lang: uk
 i18n: troubleshooting

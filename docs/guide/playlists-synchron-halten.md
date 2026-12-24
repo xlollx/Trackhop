@@ -1,5 +1,5 @@
 ---
-title: "Playlists automatisch synchron halten: So funktioniert es"
+title: "Playlists automatisch synchron halten: So geht es"
 description: "So arbeitet ein geplanter Sync in Trackhop: Quelle und Ziel, wie oft er läuft, was er hinzufügt und entfernt, und die beliebtesten Verbindungen."
 lang: de
 i18n: sync-playlists

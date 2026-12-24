@@ -1,5 +1,5 @@
 ---
-title: "Çalma listelerini otomatik senkronize tutma: nasıl çalışır"
+title: "Listeleri otomatik senkronize tutma: nasıl çalışır"
 description: "Trackhop'ta zamanlanmış senkronizasyon nasıl çalışır: kaynak ve hedef, ne sıklıkla çalıştığı, neyi ekleyip neyi kaldırdığı ve en çok kullanılan çiftler."
 lang: tr
 i18n: sync-playlists

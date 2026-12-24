@@ -1,7 +1,7 @@
 ---
 bridge: false
 title: "Spotify e mais na versão do Google Play, em três passos"
-description: "O Trackhop do Google Play não entra no Spotify, YouTube Music ou Amazon Music? Adicione o app gratuito Trackhop Bridge em três passos, ou use a versão do GitHub."
+description: "O Trackhop do Google Play não entra no Spotify, YouTube Music ou Amazon Music? Adicione o app gratuito Trackhop Bridge, ou use a versão do GitHub."
 lang: pt-BR
 i18n: google-play-version
 ---

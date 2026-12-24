@@ -1,5 +1,5 @@
 ---
-title: "Dépannage : erreurs de Spotify, d’Apple Music et de synchronisation"
+title: "Dépannage : erreurs de Spotify, d’Apple Music et de sync"
 description: "Comment régler les erreurs que Trackhop affiche dans son journal, service par service : Spotify, Apple Music, Amazon Music, YouTube Music et tes serveurs."
 lang: fr
 i18n: troubleshooting

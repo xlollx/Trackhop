@@ -1,5 +1,5 @@
 ---
-title: "Solución de problemas: errores de Spotify, Apple Music y sincronización"
+title: "Solución de problemas: Spotify, Apple Music y más"
 description: "Cómo resolver los errores que Trackhop muestra en su registro, servicio por servicio: Spotify, Apple Music, Amazon Music, YouTube Music y servidores propios."
 lang: es
 i18n: troubleshooting

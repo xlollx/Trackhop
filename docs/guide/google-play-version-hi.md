@@ -1,7 +1,7 @@
 ---
 bridge: false
-title: "Google Play वाले वर्शन में Spotify और बाकी सेवाएँ, तीन चरणों में"
-description: "Google Play वाला Trackhop Spotify, YouTube Music या Amazon Music में साइन इन नहीं कर पाता? तीन चरणों में मुफ़्त Trackhop Bridge जोड़ें, या GitHub वाला वर्शन लें।"
+title: "Google Play वाले Trackhop में Spotify, 3 चरणों में"
+description: "Google Play वाला Trackhop Spotify, YouTube Music या Amazon Music में साइन इन नहीं कर पाता? मुफ़्त Trackhop Bridge जोड़ें, या GitHub वाला वर्शन लें।"
 lang: hi
 i18n: google-play-version
 ---

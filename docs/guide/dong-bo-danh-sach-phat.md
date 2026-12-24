@@ -1,5 +1,5 @@
 ---
-title: "Tự động giữ các danh sách phát luôn đồng bộ: cách hoạt động"
+title: "Giữ danh sách phát luôn đồng bộ: cách hoạt động"
 description: "Đồng bộ theo lịch trong Trackhop hoạt động thế nào: nguồn và đích, tần suất chạy, thêm gì, xóa gì, và những cặp dịch vụ được dùng nhiều nhất."
 lang: vi
 i18n: sync-playlists

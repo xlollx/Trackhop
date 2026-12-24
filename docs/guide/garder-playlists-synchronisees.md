@@ -1,5 +1,5 @@
 ---
-title: "Garder ses playlists synchronisées automatiquement : comment ça marche"
+title: "Garder ses playlists synchronisées : comment ça marche"
 description: "Comment fonctionne une sync planifiée dans Trackhop : source et cible, fréquence, ce qui est ajouté et ce qui est retiré, et les paires les plus utilisées."
 lang: fr
 i18n: sync-playlists

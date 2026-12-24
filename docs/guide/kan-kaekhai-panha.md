@@ -1,5 +1,5 @@
 ---
-title: "การแก้ไขปัญหา: ข้อผิดพลาดของ Spotify, Apple Music และการซิงก์"
+title: "การแก้ไขปัญหา: Spotify, Apple Music และการซิงก์"
 description: "วิธีแก้ข้อผิดพลาดที่ Trackhop แสดงในบันทึก แยกตามบริการ: Spotify, Apple Music, Amazon Music, YouTube Music และเซิร์ฟเวอร์ส่วนตัว"
 lang: th
 i18n: troubleshooting

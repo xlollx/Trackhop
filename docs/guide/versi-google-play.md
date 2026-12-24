@@ -1,7 +1,7 @@
 ---
 bridge: false
-title: "Spotify dan lainnya di versi Google Play, dalam tiga langkah"
-description: "Trackhop dari Google Play tidak bisa login ke Spotify, YouTube Music, atau Amazon Music? Tambahkan Trackhop Bridge gratis dalam tiga langkah, atau pakai versi GitHub."
+title: "Spotify dan lainnya di versi Google Play, 3 langkah"
+description: "Trackhop dari Google Play tidak bisa login ke Spotify, YouTube Music, atau Amazon Music? Tambahkan Trackhop Bridge gratis, atau pakai versi GitHub."
 lang: id
 i18n: google-play-version
 ---

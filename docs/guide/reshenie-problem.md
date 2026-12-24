@@ -1,5 +1,5 @@
 ---
-title: "Решение проблем: ошибки Spotify, Apple Music и синхронизации"
+title: "Решение проблем: Spotify, Apple Music и другие"
 description: "Как исправить ошибки, которые Trackhop показывает в журнале, по сервисам: Spotify, Apple Music, Amazon Music, YouTube Music и личные серверы."
 lang: ru
 i18n: troubleshooting

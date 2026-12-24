@@ -1,5 +1,5 @@
 ---
-title: "Sorun giderme: Spotify, Apple Music ve senkronizasyon hataları"
+title: "Sorun giderme: Spotify, Apple Music ve senkronizasyon"
 description: "Trackhop'un günlüğünde gösterdiği hataların çözümü, servis servis: Spotify, Apple Music, Amazon Music, YouTube Music ve kişisel sunucular."
 lang: tr
 i18n: troubleshooting

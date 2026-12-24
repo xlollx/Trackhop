@@ -1,5 +1,5 @@
 ---
-title: "Fehlerbehebung: Fehler bei Spotify, Apple Music und beim Sync"
+title: "Fehlerbehebung: Spotify, Apple Music und Sync-Fehler"
 description: "So behebst du die Fehler, die Trackhop im Protokoll zeigt, nach Dienst sortiert: Spotify, Apple Music, Amazon Music, YouTube Music und eigene Server."
 lang: de
 i18n: troubleshooting

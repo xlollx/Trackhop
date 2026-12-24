@@ -1,5 +1,5 @@
 ---
-title: "Pemecahan masalah: error Spotify, Apple Music, dan sinkronisasi"
+title: "Pemecahan masalah: Spotify, Apple Music, dan lainnya"
 description: "Cara mengatasi error yang ditampilkan Trackhop di log, layanan demi layanan: Spotify, Apple Music, Amazon Music, YouTube Music, dan server pribadi."
 lang: id
 i18n: troubleshooting

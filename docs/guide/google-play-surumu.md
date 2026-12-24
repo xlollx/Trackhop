@@ -1,7 +1,7 @@
 ---
 bridge: false
 title: "Google Play sürümünde Spotify ve diğerleri, üç adımda"
-description: "Google Play'deki Trackhop Spotify, YouTube Music veya Amazon Music'e giriş yapamıyor mu? Ücretsiz Trackhop Bridge'i üç adımda ekleyin ya da GitHub sürümüne geçin."
+description: "Google Play'deki Trackhop Spotify, YouTube Music veya Amazon Music'e giriş yapamıyor mu? Ücretsiz Trackhop Bridge'i ekleyin ya da GitHub sürümüne geçin."
 lang: tr
 i18n: google-play-version
 ---
