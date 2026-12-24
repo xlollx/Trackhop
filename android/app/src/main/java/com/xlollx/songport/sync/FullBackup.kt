@@ -9,6 +9,7 @@ import com.xlollx.songport.data.EncryptedBackup
 import com.xlollx.songport.platform.AndroidEnv
 import com.xlollx.songport.providers.BridgePlugin
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.ui.AppLocale
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -141,12 +142,12 @@ object FullBackup {
     class Exported(val signIns: Int, val web: Int, val webGap: WebGap)
 
     /** The set-up with its secrets, sealed with [password] (cleared here once used), to [out] a piece at a time. Blocks: never on the main thread. */
-    fun export(ctx: Context, password: CharArray, out: OutputStream): Exported {
+    fun export(ctx: Context, password: CharArray, history: Boolean, out: OutputStream): Exported {
         try {
             val env = AndroidEnv.of(ctx)
             val web = webSessions(ctx)
             val secrets = EncryptedBackup.collect(env, web.sessions)
-            EncryptedBackup.write(env, out, "Trackhop ${BuildConfig.VERSION_NAME} (Android)", secrets, password, deviceName = android.os.Build.MODEL.orEmpty())
+            EncryptedBackup.write(env, out, "Trackhop ${BuildConfig.VERSION_NAME} (Android)", secrets, password, history, deviceName = android.os.Build.MODEL.orEmpty(), language = AppLocale.current(ctx))
             Diagnostics.log(ctx, "backup", "encrypted set-up written: ${secrets.count} sign-ins, ${web.sessions?.accounts?.size ?: 0} web sessions${if (web.gap != WebGap.NONE) ", web sessions not handed over" else ""}")
             return Exported(secrets.count, web.sessions?.accounts?.size ?: 0, web.gap)
         } finally {

@@ -5454,4 +5454,8 @@
     <string name="backup_file_not_whole">Этот файл неполный: он обрезан или изменён после сохранения. Возьмите его ещё раз оттуда, где он был сохранён.</string>
     <string name="backup_file_newer">Этот файл создан более новым Trackhop. Сначала обновите этот, затем восстановите файл.</string>
     <string name="backup_file_too_large">Этот файл слишком велик для памяти этого телефона. Больше всего места занимают плейлисты «Файл»: там, где он был сохранён, удалите ненужные копии и сохраните его снова.</string>
+    <string name="backup_history">И историю запусков</string>
+    <string name="backup_history_desc">Прошлые запуски и сохранённые Wrapped.</string>
+    <string name="again_language">Там, откуда файл, язык Trackhop был: %1$s.</string>
+    <string name="again_language_use">Выбрать: %1$s</string>
 </resources>

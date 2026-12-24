@@ -4980,4 +4980,8 @@
     <string name="backup_file_not_whole">このファイルは完全ではありません。途中で切れているか、保存後に変更されています。保存した場所からもう一度取得してください。</string>
     <string name="backup_file_newer">このファイルは新しい Trackhop のものです。先にこの Trackhop を更新してから復元してください。</string>
     <string name="backup_file_too_large">このファイルはこのスマートフォンのメモリには大きすぎます。最も容量を使うのはファイルのプレイリストです。保存元で不要なコピーを削除してから、もう一度保存してください。</string>
+    <string name="backup_history">実行履歴も含める</string>
+    <string name="backup_history_desc">これまでの実行と保存した Wrapped。</string>
+    <string name="again_language">ファイルの保存元では、Trackhop の言語は%1$sでした。</string>
+    <string name="again_language_use">%1$sを使う</string>
 </resources>

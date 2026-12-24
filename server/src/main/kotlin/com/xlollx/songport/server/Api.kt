@@ -118,6 +118,32 @@ object Api {
         if (events != null) env.keyValues(KV)["events"] = EVENTS.filter { it in events }.joinToString(",")
     }
 
+    // ------------------------------------------------------------------ in the encrypted backup
+
+    /** The webhook and, with [token], the token: hashed as it is kept, so nobody reads it in the file, and whoever has it goes on using it. */
+    fun forBackup(env: ServerEnv, token: Boolean): Map<String, String>? {
+        val kv = env.keyValues(KV)
+        val names = (if (webhook(env).isEmpty()) emptyList() else WEBHOOK) + (if (token && enabled(env)) TOKEN else emptyList())
+        return names.mapNotNull { k -> kv[k]?.let { k to it } }.toMap().ifEmpty { null }
+    }
+
+    private val WEBHOOK = listOf("webhook", "secret", "events")
+    private val TOKEN = listOf("token", "scopes")
+
+    /** What of [s] is here with another value, as people read it. */
+    fun conflicts(env: ServerEnv, s: Map<String, String>?): List<String> = parts(s).filter { (keys, _) -> held(env, keys) && env.keyValues(KV)[keys[0]] != s!![keys[0]] }.map { it.second }
+
+    /** Puts [s] in, what is here already only when [replace]; [refused] says no to a webhook. How many came in, and the names of those kept. */
+    fun restore(env: ServerEnv, s: Map<String, String>?, replace: Boolean, refused: (String) -> Boolean): Pair<Int, List<String>> {
+        val kept = conflicts(env, s).filter { !replace }
+        val taken = parts(s).filter { (keys, name) -> name !in kept && !(keys === WEBHOOK && refused(s!!.getValue("webhook"))) }
+        taken.forEach { (keys, _) -> keys.forEach { k -> env.keyValues(KV)[k] = s!![k] ?: if (k == "events") DEFAULT_EVENTS.joinToString(",") else "" } }
+        return taken.size to kept
+    }
+
+    private fun held(env: ServerEnv, keys: List<String>) = !env.keyValues(KV)[keys[0]].isNullOrEmpty()
+    private fun parts(s: Map<String, String>?) = listOf(WEBHOOK to "Webhook", TOKEN to "API token").filter { (keys, _) -> !s?.get(keys[0]).isNullOrEmpty() }
+
     fun hasSecret(env: ServerEnv) = !env.keyValues(KV)["secret"].isNullOrEmpty()
 
     /** What the webhook is told about: every event a receiver can ask for, and the two it gets unless it asks otherwise. */

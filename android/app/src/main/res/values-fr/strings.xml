@@ -5143,4 +5143,8 @@
     <string name="backup_file_not_whole">Ce fichier n\'est pas entier : il a été coupé, ou modifié après avoir été enregistré. Reprends-le là où il a été enregistré.</string>
     <string name="backup_file_newer">Ce fichier vient d\'un Trackhop plus récent. Mets d\'abord celui-ci à jour, puis restaure-le.</string>
     <string name="backup_file_too_large">Ce fichier est trop grand pour la mémoire de ce téléphone. Ce sont les playlists Fichier qui pèsent le plus : là où il a été enregistré, supprime les copies dont tu n\'as pas besoin et enregistre-le de nouveau.</string>
+    <string name="backup_history">Aussi l\'historique</string>
+    <string name="backup_history_desc">Les exécutions passées et les Wrapped enregistrés.</string>
+    <string name="again_language">Là d\'où vient le fichier, Trackhop était en %1$s.</string>
+    <string name="again_language_use">Utiliser %1$s</string>
 </resources>

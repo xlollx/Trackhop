@@ -5456,4 +5456,8 @@
     <string name="backup_file_not_whole">Ten plik nie jest cały: został ucięty albo zmieniony po zapisaniu. Pobierz go jeszcze raz stamtąd, gdzie został zapisany.</string>
     <string name="backup_file_newer">Ten plik pochodzi z nowszego Trackhop. Najpierw zaktualizuj ten, a potem przywróć plik.</string>
     <string name="backup_file_too_large">Ten plik jest za duży dla pamięci tego telefonu. Najwięcej miejsca zajmują playlisty Plik: tam, gdzie go zapisano, usuń niepotrzebne kopie i zapisz go ponownie.</string>
+    <string name="backup_history">Także historia</string>
+    <string name="backup_history_desc">Poprzednie uruchomienia i zapisane Wrapped.</string>
+    <string name="again_language">Tam, skąd pochodzi plik, Trackhop miał ustawiony język: %1$s.</string>
+    <string name="again_language_use">Użyj: %1$s</string>
 </resources>

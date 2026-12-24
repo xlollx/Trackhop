@@ -85,6 +85,8 @@ object EncryptedBackup {
         val web: WebSessions? = null,
         /** The web plugins' keys, beside the vault: an older version would take an entry of the vault for a sign-in. */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val pluginKeys: Map<String, com.xlollx.songport.plugins.SavedKey>? = null,
+        /** A server's webhook (its address is a secret too) and, when asked for, its API token, hashed as it is kept: a phone has neither. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val server: Map<String, String>? = null,
     ) {
         /** How many sign-ins it holds, the web ones apart. */
         val count: Int get() = vault.size + clientSecrets.size + pluginKeys.orEmpty().size
@@ -93,10 +95,10 @@ object EncryptedBackup {
     /** The file opened: [plain] reads as a plain `.trackhop` file ([ConfigBackup.read], the channels...). */
     class Opened(val plain: String, val secrets: Secrets)
 
-    /** The password is not the file's, or the file was changed: nothing was read. */
     /** A file this Trackhop is too old to open: the app says so in the person's language. */
     class Newer(message: String) : IllegalArgumentException(message)
 
+    /** The password is not the file's, or the file was changed: nothing was read. */
     class WrongPassword : IllegalArgumentException("Wrong password, or the file was changed: nothing was imported.")
 
     /** An encrypted file where only a plain one is read (the release switch off, an older path). */
@@ -246,10 +248,10 @@ object EncryptedBackup {
     // ------------------------------------------------------------------ the file
 
     /** This Trackhop's set-up with its channels and [secrets], sealed with [password], to [out]: each File playlist is read when its turn comes. */
-    fun write(env: Env, out: OutputStream, writtenBy: String, secrets: Secrets, password: CharArray, history: Boolean = false, deviceName: String = "") =
+    fun write(env: Env, out: OutputStream, writtenBy: String, secrets: Secrets, password: CharArray, history: Boolean = false, deviceName: String = "", language: String = "") =
         seal(out, password) { plain ->
             val beside = listOfNotNull(Notify.forBackup(env)?.let { "notifications" to it }, "secrets" to json.encodeToJsonElement(Secrets.serializer(), secrets))
-            ConfigBackup.write(env, plain, writtenBy, history, deviceName = deviceName, beside = beside.toMap())
+            ConfigBackup.write(env, plain, writtenBy, history, deviceName = deviceName, language = language, beside = beside.toMap())
         }
 
     /** [plain] (a plain backup's text, channels and all) with [secrets], sealed with [password]; for a short one. */

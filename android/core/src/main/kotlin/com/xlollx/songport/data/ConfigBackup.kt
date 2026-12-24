@@ -41,6 +41,9 @@ object ConfigBackup {
     const val VERSION = 1
     const val EXTENSION = "trackhop"
 
+    /** How long a "got it" from a file waits for a run here to find its song missing again. */
+    private const val GOT_MS = 90 * 86_400_000L
+
     @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     data class Snapshot(
@@ -81,7 +84,23 @@ object ConfigBackup {
         @EncodeDefault(EncodeDefault.Mode.NEVER) val sharedLeft: Int = 0,
         /** Which folders were chosen there ([Folder.key]), never where they are: they mean nothing on another device. Left out when none. */
         @EncodeDefault(EncodeDefault.Mode.NEVER) val folders: List<String> = emptyList(),
+        // Of 2.6.0, each left out when there is nothing to say (and unknown to 2.5.0 and older).
+        /** The missing songs ticked "got it" ([StoreData.wanted]), with when each was first seen. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val got: Map<String, Long> = emptyMap(),
+        /** The playlists that have had the sentence in their description, as [StoreData.signed]: one taken away by hand is not put back. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val signed: Map<String, Long> = emptyMap(),
+        /** The songs added by every run there has been, those no longer in the history too (Your numbers' total). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val added: Int = 0,
+        /** The app's language, when one was chosen in it ("it", "pt-BR"). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val language: String = "",
+        /** The look of a server's pages and the country of its concerts ([PAGES]). A phone does not use it, and hands it on. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val pages: Map<String, String> = emptyMap(),
+        /** What a server's API had that this file does not carry: "webhook", "token". The encrypted one may ([EncryptedBackup.Secrets.server]). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val serverLeft: List<String> = emptyList(),
     )
+
+    /** The entries of a server's key-value store "ui" that travel. */
+    private val PAGES = setOf("theme", "side", "sideCards", "style", "texture", "fill", "concertsCountry")
 
     /** The folders a device has of its own, by the setting that holds each. */
     enum class Folder(val key: String, val of: (Settings) -> String) {
@@ -95,9 +114,10 @@ object ConfigBackup {
     /**
      * What was in use where a file comes from and does not come with it, so it is to be chosen again here:
      * when the automatic backups run ([backups]; an older file says it too), which [folders] (an older file
-     * does not say), and the playlists shared with other people, to join again ([shared]).
+     * does not say), and the playlists shared with other people, to join again ([shared]). [language]: the app's
+     * there, for a phone that speaks another one. [server]: as [Snapshot.serverLeft], for a server.
      */
-    data class Again(val backups: com.xlollx.songport.model.Schedule? = null, val folders: Set<Folder> = emptySet(), val shared: Int = 0) {
+    data class Again(val backups: com.xlollx.songport.model.Schedule? = null, val folders: Set<Folder> = emptySet(), val shared: Int = 0, val language: String = "", val server: List<String> = emptyList()) {
         val any: Boolean get() = backups != null || folders.isNotEmpty() || shared > 0
 
         /** Without what has been chosen here by now. */
@@ -112,6 +132,7 @@ object ConfigBackup {
         Folder.entries.filterTo(LinkedHashSet()) { it.key in s.folders },
         // On the device that wrote it they are still there.
         if (s.device == deviceId(env)) 0 else s.sharedLeft,
+        s.language, s.serverLeft,
     ).left(env.store.data.settings)
 
     /** The playlists shared with other people, that a backup leaves here ([Snapshot.sharedLeft]); a collection not taken up yet counts too. */
@@ -168,16 +189,16 @@ object ConfigBackup {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
 
     /** The set-up as the file's text. */
-    fun export(env: Env, writtenBy: String, history: Boolean = false, now: Long = System.currentTimeMillis(), deviceName: String = ""): String =
-        json.encodeToString(Snapshot.serializer(), snapshot(env, writtenBy, history, now, deviceName))
+    fun export(env: Env, writtenBy: String, history: Boolean = false, now: Long = System.currentTimeMillis(), deviceName: String = "", language: String = ""): String =
+        json.encodeToString(Snapshot.serializer(), snapshot(env, writtenBy, history, now, deviceName, language))
 
     /** The set-up to [out], a piece at a time, with [beside] it what this file does not know of (the channels, the secrets). */
     @OptIn(ExperimentalSerializationApi::class)
-    internal fun write(env: Env, out: OutputStream, writtenBy: String, history: Boolean, now: Long = System.currentTimeMillis(), deviceName: String = "", beside: Map<String, JsonElement> = emptyMap()) {
+    internal fun write(env: Env, out: OutputStream, writtenBy: String, history: Boolean, now: Long = System.currentTimeMillis(), deviceName: String = "", language: String = "", beside: Map<String, JsonElement> = emptyMap()) {
         out.write("{".toByteArray())
         beside.forEach { (k, v) -> out.write("${JsonPrimitive(k)}:$v,".toByteArray()) }
         // The rest of the same object: its own opening brace is the one above.
-        compact.encodeToStream(Snapshot.serializer(), snapshot(env, writtenBy, history, now, deviceName), object : FilterOutputStream(out) {
+        compact.encodeToStream(Snapshot.serializer(), snapshot(env, writtenBy, history, now, deviceName, language), object : FilterOutputStream(out) {
             private var first = true
             override fun write(b: Int) { if (first) first = false else out.write(b) }
             override fun write(b: ByteArray, off: Int, len: Int) { if (len == 0) return; if (first) { first = false; out.write(b, off + 1, len - 1) } else out.write(b, off, len) }
@@ -194,7 +215,7 @@ object ConfigBackup {
         }
     }
 
-    private fun snapshot(env: Env, writtenBy: String, history: Boolean, now: Long, deviceName: String): Snapshot {
+    private fun snapshot(env: Env, writtenBy: String, history: Boolean, now: Long, deviceName: String, language: String): Snapshot {
         val device = deviceId(env)
         val d = env.store.data
         val files = OnDisk(LocalFilesProvider.dir(env).listFiles { f -> f.isFile && f.extension == "csv" }.orEmpty().toList())
@@ -212,6 +233,10 @@ object ConfigBackup {
             device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
             pluginsUsed = com.xlollx.songport.plugins.PluginNeeds.used(env, syncs, d.settings.connectors),
             sharedLeft = sharedLeft(d), folders = Folder.entries.filter { it.of(d.settings).isNotBlank() }.map { it.key },
+            got = d.wanted.filterValues { it.got }.mapValues { it.value.firstSeen }, signed = d.signed.filterValues { it > 0 },
+            added = com.xlollx.songport.sync.UsageStats.added(d), language = language,
+            pages = env.keyValues("ui").let { ui -> PAGES.mapNotNull { k -> ui[k]?.takeIf { it.isNotEmpty() }?.let { k to it } }.toMap() },
+            serverLeft = env.keyValues("api").let { api -> listOf("webhook", "token").filter { !api[it].isNullOrEmpty() } },
         )
     }
 
@@ -310,10 +335,16 @@ object ConfigBackup {
             // The file's newer choice of a song for a track ignored here takes it out of the ignored ones.
             val matches = s.matchCache.filterKeys { k -> k !in mine && (k !in s.autoMatches || k !in d.matchCache || k in d.autoMatches) }
             val matchedThere = s.reviewDecisions.filter { (k, v) -> k !in mine && v.kind != com.xlollx.songport.sync.DecisionKind.IGNORE }.keys
+            val reports = merged.take(FileStore.MAX_REPORTS)
+            val dropped = d.droppedAdded + merged.drop(FileStore.MAX_REPORTS).filter { !it.partial }.sumOf { it.added }
             d.copy(
                 jobs = d.jobs.filter { it.id !in ids } + incoming,
-                reports = merged.take(FileStore.MAX_REPORTS),
-                droppedAdded = d.droppedAdded + merged.drop(FileStore.MAX_REPORTS).filter { !it.partial }.sumOf { it.added },
+                reports = reports,
+                // The larger of the two totals, never their sum: the same file brought in twice counts once.
+                droppedAdded = maxOf(dropped, s.added - com.xlollx.songport.sync.UsageStats.added(reports)),
+                // What was marked here stays as it is; what comes stays until its sync has run here (Wanted.refresh).
+                wanted = s.got.mapValues { (_, seen) -> WantedMark(seen, got = true, until = System.currentTimeMillis() + GOT_MS) } + d.wanted,
+                signed = s.signed + d.signed,
                 matchCache = d.matchCache + matches,
                 autoMatches = d.autoMatches - matches.keys + s.autoMatches.filterKeys { it in matches },
                 ignoredTracks = d.ignoredTracks - matchedThere + s.ignoredTracks.filter { it !in mine },
@@ -322,6 +353,7 @@ object ConfigBackup {
                 wrapped = s.wrapped.fold(d.wrapped) { h, w -> Wrapped.remember(h, w) },
             )
         }
+        if (s.pages.isNotEmpty()) env.keyValues("ui").let { ui -> s.pages.forEach { (k, v) -> if (k in PAGES) ui[k] = v } }
         com.xlollx.songport.shared.Nway.restore(env, s.groups)
         val plugins = Providers.plugins()?.restore(s.plugins.orEmpty()) ?: 0
         // The services added come with it: the connector list follows the new settings at once.

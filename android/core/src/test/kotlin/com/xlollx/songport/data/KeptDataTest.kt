@@ -81,11 +81,11 @@ class KeptDataTest {
         "reviewDecisions" to JOINED, "settings" to FILE, "wrapped" to HISTORY, "serverKeys" to FILE,
         // The user's own multi syncs; a playlist shared with other people stays with this device's key.
         "groups" to JOINED, "collections" to MISSED,
-        "droppedAdded" to MISSED, // the songs counted by runs no longer in the history
+        "droppedAdded" to JOINED, // the songs counted by runs no longer in the history: the larger of the two totals
         "handedOver" to MISSED, // the syncs arrive turned off, without the word that the server runs them
         "serverPairs" to MISSED,
-        "wanted" to MISSED, "wantedSince" to AGAIN, "wantedImports" to AGAIN, // ticked "got it" comes back unticked
-        "signed" to MISSED, // a sentence taken away by hand is added once more
+        "wanted" to JOINED, "wantedSince" to AGAIN, "wantedImports" to AGAIN, // only those ticked "got it"
+        "signed" to JOINED, // a sentence taken away by hand is not added once more
         "pluginWaits" to AGAIN, // the restore writes down again which syncs wait for a plugin; the file says which plugins were in use
         "matchUsed" to AGAIN, "missCache" to AGAIN, "missRevision" to AGAIN, "serverMissRevision" to AGAIN, "presentUnlisted" to AGAIN,
         "keptOnRemoval" to AGAIN, "lastWrites" to AGAIN, "quota" to AGAIN, "idChecks" to AGAIN,
@@ -123,6 +123,7 @@ class KeptDataTest {
             val after = fields(to.store.data); val sent = fields(from.store.data)
             for ((name, how) in state - "settings") when {
                 // This device takes a key of its own in it.
+                name == "wanted" -> assertEquals(listOf("w"), to.store.data.wanted.filterValues { it.got && it.firstSeen == 1L }.keys.toList())
                 name == "groups" -> assertEquals(listOf("0123456789abcdef"), to.store.data.groups.map { it.id })
                 how == FILE || how == JOINED || (how == HISTORY && history) -> assertEquals("$name does not come with the file", sent[name], after[name])
                 else -> assertEquals("$name is said to stay on the device", before[name], after[name])
@@ -254,10 +255,18 @@ class KeptDataTest {
         val dir = File(root, "android/core/build/backup-now").apply { mkdirs() }
         File(dir, "setup.trackhop").writeText(plain)
         File(dir, "setup-encrypted.trackhop").writeText(sealed)
+        // And as the app and the server write it, a piece at a time.
+        val whole = File(dir, "setup-encrypted-whole.trackhop")
+        whole.outputStream().use { EncryptedBackup.write(from, it, "Trackhop test", secrets, password.toCharArray(), history = true, deviceName = "Test", language = "it") }
         File(from.dataDir, "store.json").copyTo(File(dir, "store.json"), overwrite = true)
 
         val opened = EncryptedBackup.unwrap(sealed, password.toCharArray())
         assertEquals(secrets, opened.secrets)
+        (EncryptedBackup.read(whole, dir) as EncryptedBackup.Locked).use { it.contents(password.toCharArray()) }.let { c ->
+            assertEquals(written.copy(writtenAt = c.snapshot.writtenAt, plugins = emptyList(), pluginsUsed = emptyList(), language = "it"), c.snapshot)
+            assertEquals(secrets, c.secrets)
+            assertEquals(listOf("t1"), c.channels.map { it.id })
+        }
         for (text in listOf(plain, opened.plain)) {
             assertEquals(written, ConfigBackup.read(text))
             assertEquals(listOf("t1"), Notify.inBackup(text).map { it.id })
@@ -273,13 +282,14 @@ class KeptDataTest {
         // The web connectors' sessions, by the Bridge itself; a server's are in its Env.tokens.
         "<fileName>" to ENCRYPTED, "amazon_session" to ENCRYPTED, "\${name}_plain" to ENCRYPTED, "<plainName>" to ENCRYPTED,
 
-        "api" to MISSED, // the API's token and what it may do, the webhook's address, secret and events
-        "ui" to MISSED, // the look of the server's pages, the country of its concerts
+        "api" to ENCRYPTED, // the webhook's address, secret and events; the token's hash and what it may do only when asked for
+        "ui" to FILE, // the look of the server's pages, the country of its concerts
+        "app_locale" to FILE, // the app's language: offered after a restore, not taken by itself
         "lyrics_folders" to MISSED, "lyrics_state" to MISSED, "lidarr_send_later" to MISSED, "lidarr_sent_albums" to MISSED, // the server's lyrics and Lidarr
         "concert_diary" to MISSED, "lifetime" to MISSED, "discogs" to MISSED, // setlist.fm's diary, the listening export, the collection and wantlist read: to read again
         "concerts_state" to MISSED, "spotify_charts" to MISSED, // the country and the range chosen
         "unplayable_fixes" to MISSED, // the way back from the last replacement in each playlist
-        "app_locale" to MISSED, "discover_prices" to MISSED, "poster" to MISSED, "records" to MISSED, "ai_draft" to MISSED, // the app's language, what was typed or picked on a page
+        "discover_prices" to MISSED, "poster" to MISSED, "records" to MISSED, "ai_draft" to MISSED, // what was typed or picked on a page
 
         "oauth" to DEVICE, // the assistants allowed on this server: they ask again
         "automation" to DEVICE, "ytm_profiles" to DEVICE, "amazon_region" to DEVICE, "bridge_consent" to DEVICE, "ytm_verification" to DEVICE,

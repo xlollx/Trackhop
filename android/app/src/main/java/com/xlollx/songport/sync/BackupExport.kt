@@ -202,7 +202,7 @@ object BackupExport {
         val config = com.xlollx.songport.data.ConfigBackup.fileName()
         if (needsCopy(config, existing.keys, cutShort)) {
             val env = com.xlollx.songport.platform.AndroidEnv.of(ctx)
-            val text = com.xlollx.songport.notify.Notify.intoBackup(env, com.xlollx.songport.data.ConfigBackup.export(env, "Trackhop ${com.xlollx.songport.BuildConfig.VERSION_NAME} (Android)", deviceName = android.os.Build.MODEL.orEmpty()))
+            val text = com.xlollx.songport.notify.Notify.intoBackup(env, com.xlollx.songport.data.ConfigBackup.export(env, "Trackhop ${com.xlollx.songport.BuildConfig.VERSION_NAME} (Android)", deviceName = android.os.Build.MODEL.orEmpty(), language = com.xlollx.songport.ui.AppLocale.current(ctx)))
             if (put(config, "application/octet-stream") { it.write(text.toByteArray()) }) copied++
         }
         copied

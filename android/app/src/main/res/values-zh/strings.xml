@@ -4980,4 +4980,8 @@
     <string name="backup_file_not_whole">此文件不完整：它被截断，或在保存后被修改。请从保存位置重新获取。</string>
     <string name="backup_file_newer">此文件来自更新的 Trackhop。请先更新此 Trackhop，再恢复。</string>
     <string name="backup_file_too_large">此文件对这部手机的内存来说太大。占用最多的是“文件”歌单：请在保存它的设备上删除不需要的副本，然后重新保存。</string>
+    <string name="backup_history">同时包含运行历史</string>
+    <string name="backup_history_desc">过去的运行和你保存的 Wrapped。</string>
+    <string name="again_language">在保存该文件的设备上，Trackhop 的语言是%1$s。</string>
+    <string name="again_language_use">使用%1$s</string>
 </resources>

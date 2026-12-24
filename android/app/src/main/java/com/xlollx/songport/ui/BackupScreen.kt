@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -44,6 +45,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +53,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.BuildConfig
 import com.xlollx.songport.R
@@ -86,9 +89,10 @@ fun BackupScreen(onClose: () -> Unit) {
     ScreenBackHandler(onClose)
 
     // ---- the set-up as a file
+    var history by rememberSaveable { mutableStateOf(false) }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) scope.launch {
-            val ok = withContext(Dispatchers.IO) { saveConfigBackup(ctx, uri) }
+            val ok = withContext(Dispatchers.IO) { saveConfigBackup(ctx, uri, history) }
             snackbar.showSnackbar(ctx.getString(if (ok) R.string.backup_config_saved else R.string.export_not_saved))
         }
     }
@@ -113,7 +117,7 @@ fun BackupScreen(onClose: () -> Unit) {
         }
     }
     // What a restored set-up needs and this phone does not have, and what is to be chosen again (RestoreMissing.kt).
-    var after by remember { mutableStateOf(AfterRestore()) }
+    var after by afterRestore
     var scheduleOpen by rememberSaveable { mutableStateOf(false) }
     // A restore started here ends whenever this screen is showing: its outcome is said once.
     val restoreDone by AppTasks.restore.finished.collectAsState()
@@ -220,6 +224,7 @@ fun BackupScreen(onClose: () -> Unit) {
         ) {
             PrefSection(stringResource(R.string.backup_config_section), accent = JobColor.BLUE, description = stringResource(R.string.backup_config_desc)) {
                 PrefRow(Icons.Filled.Save, stringResource(R.string.backup_config_save), null, chevron = false) { save.launch(ConfigBackup.fileName()) }
+                PrefSwitch(null, stringResource(R.string.backup_history), stringResource(R.string.backup_history_desc), history) { history = it }
                 // 1.18, behind the release switch: the same file with the sign-ins, locked with a password.
                 if (com.xlollx.songport.Features.v2(settings)) FullBackupSaveRow(snackbar)
                 val shared = remember(data.groups, data.collections) { ConfigBackup.sharedLeft(data) }
@@ -268,6 +273,7 @@ private fun FullBackupSaveRow(snackbar: SnackbarHostState) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var first by remember { mutableStateOf("") }
     var again by remember { mutableStateOf("") }
+    var history by rememberSaveable { mutableStateOf(true) }
     // The password between the dialog and the file picker's answer; cleared once used.
     var chosen by remember { mutableStateOf<CharArray?>(null) }
     val saveFull = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
@@ -290,7 +296,7 @@ private fun FullBackupSaveRow(snackbar: SnackbarHostState) {
             val done = withContext(Dispatchers.IO) {
                 runCatching {
                     var written: FullBackup.Exported? = null
-                    com.xlollx.songport.data.DocumentWrite.to(ctx, uri) { written = FullBackup.export(ctx, password, it) }
+                    com.xlollx.songport.data.DocumentWrite.to(ctx, uri) { written = FullBackup.export(ctx, password, history, it) }
                     written!!
                 }.also { password.fill('\u0000') }
             }
@@ -325,6 +331,13 @@ private fun FullBackupSaveRow(snackbar: SnackbarHostState) {
                         else -> null
                     }
                     hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(history, role = Role.Checkbox) { history = it },
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Checkbox(checked = history, onCheckedChange = null)
+                        Text(stringResource(R.string.backup_history))
+                    }
                 }
             },
             confirmButton = {
@@ -468,7 +481,7 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: EncryptedBack
 }
 
 /** The set-up as a .trackhop file at [uri] (with the notification channels, never their secrets); false when it could not be written. Off the main thread. */
-internal fun saveConfigBackup(ctx: android.content.Context, uri: android.net.Uri): Boolean = runCatching {
-    val text = com.xlollx.songport.notify.Notify.intoBackup(ctx.env, ConfigBackup.export(ctx.env, "Trackhop ${BuildConfig.VERSION_NAME} (Android)", deviceName = android.os.Build.MODEL.orEmpty()))
+internal fun saveConfigBackup(ctx: android.content.Context, uri: android.net.Uri, history: Boolean = false): Boolean = runCatching {
+    val text = com.xlollx.songport.notify.Notify.intoBackup(ctx.env, ConfigBackup.export(ctx.env, "Trackhop ${BuildConfig.VERSION_NAME} (Android)", history, deviceName = android.os.Build.MODEL.orEmpty(), language = AppLocale.current(ctx)))
     com.xlollx.songport.data.DocumentWrite.text(ctx, uri, text)
 }.isSuccess

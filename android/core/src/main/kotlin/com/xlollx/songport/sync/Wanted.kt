@@ -299,11 +299,15 @@ object Wanted {
             val first = d.wantedSince == 0L
             val news = ArrayList<Want>()
             val marks = HashMap<String, WantedMark>()
+            val used = HashSet<String>()
             for (w in collect(d, known)) {
-                val old = d.wanted[w.id] ?: w.keys.firstNotNullOfOrNull { d.wanted[it] }
-                marks[w.id] = old ?: WantedMark(if (first) w.firstSeen else now).also { if (!first && w.syncs.any { !it.syncId.startsWith(ORIGIN_PREFIX) }) news += w.copy(firstSeen = now) }
+                val from = (listOf(w.id) + w.keys).firstOrNull { it in d.wanted }
+                if (from != null) used += from
+                marks[w.id] = from?.let { d.wanted.getValue(it).copy(until = 0) } ?: WantedMark(if (first) w.firstSeen else now).also { if (!first && w.syncs.any { !it.syncId.startsWith(ORIGIN_PREFIX) }) news += w.copy(firstSeen = now) }
             }
             added = news
+            // A backup's "got it", until its sync has run here.
+            d.wanted.forEach { (id, m) -> if (m.until > now && id !in used && id !in marks) marks[id] = m }
             if (!first && marks == d.wanted) d else d.copy(wanted = marks, wantedSince = if (first) now else d.wantedSince)
         }
         return added

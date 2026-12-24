@@ -5146,4 +5146,8 @@
     <string name="backup_file_not_whole">This file is not whole: it was cut short, or changed after it was saved. Take it again from where it was saved.</string>
     <string name="backup_file_newer">This file comes from a newer Trackhop. Update this one first, then restore it.</string>
     <string name="backup_file_too_large">This file is too large for the memory of this phone. The File playlists weigh the most: where it was saved, delete the copies you do not need and save it again.</string>
+    <string name="backup_history">Also the run history</string>
+    <string name="backup_history_desc">The past runs and the Wrapped you saved.</string>
+    <string name="again_language">Where the file comes from, Trackhop was in %1$s.</string>
+    <string name="again_language_use">Use %1$s</string>
 </resources>

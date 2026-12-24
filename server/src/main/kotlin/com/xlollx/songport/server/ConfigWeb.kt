@@ -86,7 +86,7 @@ internal fun Web.configPage(r: Web.Req) {
                 val password = r.form["password"].orEmpty()
                 val problem = EncryptedBackup.passwordProblem(password.toCharArray(), r.form["password2"].orEmpty().toCharArray())
                 if (problem != null) return redirect(r.ex, "/tools/backup?err=${q(if (problem == EncryptedBackup.PasswordProblem.SHORT) "The password needs at least ${EncryptedBackup.MIN_PASSWORD} characters." else "The two passwords are not the same.")}")
-                val (file, _) = FullBackupServer.export(env, "$productName $version", history = r.form["history"] == "on", password = password.toCharArray())
+                val (file, _) = FullBackupServer.export(env, "$productName $version", history = r.form["history"] == "on", password = password.toCharArray(), apiToken = r.form["apiToken"] == "on")
                 return attachment(r, ConfigBackup.fileName(), file, "application/json")
             }
             "unlock" -> {
@@ -112,7 +112,7 @@ internal fun Web.configPage(r: Web.Req) {
                     else -> "<li>${web.accounts.size} web sign-ins (${h(web.accounts.joinToString(", "))})</li>"
                 }
                 val body = """<div class="card"><p><b>${h(name)}</b>${if (s.writtenBy.isNotBlank()) ", from ${h(s.writtenBy)}" else ""}${if (s.writtenAt > 0) " on ${Html.date(s.writtenAt)}" else ""}:</p>
-<ul><li>${s.syncs} syncs</li><li>${s.chosen} matches chosen by hand</li><li>${s.files} File playlists</li>${if (s.runs > 0) "<li>${s.runs} past runs</li>" else ""}${if (opened.channels.isNotEmpty()) "<li>${opened.channels.size} notification channels</li>" else ""}<li>${opened.secrets.vault.size + opened.secrets.clientSecrets.size} sign-ins and client secrets</li>$webNote</ul>${missingCard(opened.snapshot)}
+<ul><li>${s.syncs} syncs</li><li>${s.chosen} matches chosen by hand</li><li>${s.files} File playlists</li>${if (s.runs > 0) "<li>${s.runs} past runs</li>" else ""}${if (opened.channels.isNotEmpty()) "<li>${opened.channels.size} notification channels</li>" else ""}<li>${opened.secrets.vault.size + opened.secrets.clientSecrets.size} sign-ins and client secrets</li>${if (env.may(Permissions.API)) apiNote(opened.secrets.server) else ""}$webNote</ul>${missingCard(opened.snapshot)}
 <p class="muted">$HOW_IT_JOINS Sign-ins for services not connected here yet are added. A service may still ask you to sign in again: some sessions do not move to another device.</p>
 <form method="post" action="/tools/config"><input type="hidden" name="action" value="import"><input type="hidden" name="pending" value="${h(token)}">
 <label class="check"><input type="checkbox" name="replacesDevice"> This server replaces the other device</label>
@@ -145,7 +145,7 @@ ${Html.postButton("/tools/config", "Import", fields = mapOf("action" to "import"
                 val token = r.form["pending"].orEmpty()
                 Pending.takeOpened(token)?.let { opened ->
                     val replacesDevice = r.form["replacesDevice"] == "on"
-                    val done = FullBackupServer.import(env, opened, replacesDevice, replaceSignIns = r.form["replaceSignIns"] == "on", channels = env.may(Permissions.API))
+                    val done = FullBackupServer.import(env, opened, replacesDevice, replaceSignIns = r.form["replaceSignIns"] == "on", channels = env.may(Permissions.API)) { internalAddressProblem(it) != null }
                     val s = done.summary
                     val paused = if (s.paused > 0) " ${s.paused} scheduled ${if (s.paused == 1) "sync was" else "syncs were"} turned off here: if ${if (s.paused == 1) "it still runs" else "they still run"} on ${s.from.ifBlank { "the other device" }}, leave ${if (s.paused == 1) "it" else "them"} off here, otherwise turn ${if (s.paused == 1) "it" else "them"} on." else ""
                     return redirect(r.ex, "/?ok=${q("Imported ${s.syncs} syncs." + FullBackupServer.notes(env, done, replacesDevice) + paused)}${toChoose(s.again)}")
@@ -188,13 +188,18 @@ ${if (!Features.v2) "" else if (unprotected) """<div class="card"><p><b>Include 
 private fun Web.sharedStay(): String = ConfigBackup.sharedLeft(env.store.data).takeIf { it > 0 }
     ?.let { """<p class="muted">Playlists shared with other people that are not in the file: $it. Their keys stay here. On another device, join them again with an invite.</p>""" }.orEmpty()
 
+/** What an encrypted file has of a server's API. */
+private fun apiNote(s: Map<String, String>?): String =
+    (if (s?.get("webhook").isNullOrEmpty()) "" else "<li>the webhook, with its secret</li>") + (if (s?.get("token").isNullOrEmpty()) "" else "<li>the API token: scripts that use it go on here</li>")
+
 /** "Include sign-ins and schedules (encrypted)": the password twice, and what losing it means. */
-private fun encryptedCard(): String =
+private fun Web.encryptedCard(): String =
     """<form method="post" action="/tools/config" class="card"><input type="hidden" name="action" value="encrypted">
 <p><b>Include sign-ins and schedules (encrypted)</b></p>
-<p class="muted">The same file, plus the sign-ins, client secrets and pasted web cookies, locked with a password of yours (at least ${EncryptedBackup.MIN_PASSWORD} characters). Keep the password safe: if you lose it, the file can never be opened, and nobody can recover it, not even Trackhop. Anyone with the file and the password can use your accounts. A service may still ask you to sign in again after a restore.</p>
+<p class="muted">The same file, plus the sign-ins, client secrets, pasted web cookies and the webhook, locked with a password of yours (at least ${EncryptedBackup.MIN_PASSWORD} characters). Keep the password safe: if you lose it, the file can never be opened, and nobody can recover it, not even Trackhop. Anyone with the file and the password can use your accounts. A service may still ask you to sign in again after a restore.</p>
 <p><input type="password" name="password" minlength="${EncryptedBackup.MIN_PASSWORD}" autocomplete="new-password" placeholder="Password" required> <input type="password" name="password2" minlength="${EncryptedBackup.MIN_PASSWORD}" autocomplete="new-password" placeholder="Password again" required></p>
-<label class="check"><input type="checkbox" name="history"> Also the run history</label><p><button>Save the encrypted set-up to a file</button></p></form>
+<label class="check"><input type="checkbox" name="history" checked> Also the run history</label>${if (!Api.enabled(env) || !env.may(Permissions.API)) "" else """<label class="check"><input type="checkbox" name="apiToken"> Also the API token</label>
+<p class="muted">Ticked: scripts and apps that use this server's token go on working where you restore the file. The token itself cannot be read in it.</p>"""}<p><button>Save the encrypted set-up to a file</button></p></form>
 """
 
 /** The password of an encrypted file being restored. */

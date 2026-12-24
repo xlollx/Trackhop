@@ -126,7 +126,7 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val b = body() ?: return true.also { badJson() }
             val password = (b["password"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull.orEmpty()
             if (password.length < com.xlollx.songport.data.EncryptedBackup.MIN_PASSWORD) return true.also { error(400, "\"password\" needs at least ${com.xlollx.songport.data.EncryptedBackup.MIN_PASSWORD} characters.") }
-            val (file, _) = FullBackupServer.export(env, "$productName $version (API)", history = b.flag("history") == true, password = password.toCharArray())
+            val (file, _) = FullBackupServer.export(env, "$productName $version (API)", history = b.flag("history") == true, password = password.toCharArray(), apiToken = b.flag("apiToken") == true)
             ex.responseHeaders.add("Content-Disposition", "attachment; filename=\"${ConfigBackup.fileName()}\"")
             sendFile(ex, file, "application/json; charset=utf-8")
         }
@@ -668,6 +668,7 @@ private fun Web.configEncrypted(ex: HttpExchange, file: com.xlollx.songport.data
         FullBackupServer.missingJson(done?.summary?.missing ?: com.xlollx.songport.plugins.PluginNeeds.missing(env, opened.snapshot, before = true))?.let { put("missing", it) }
         done?.let { FullBackupServer.againJson(env, it.summary.again) }?.let { put("chooseAgain", it) }
         put("signIns", opened.secrets.count)
+        opened.secrets.server?.let { put("webhook", !it["webhook"].isNullOrEmpty()); put("apiToken", !it["token"].isNullOrEmpty()) }
         put("webSignIns", web?.accounts?.size ?: 0)
         // A phone's Bridge sessions (or cookies this person may not use) are left out here.
         put("webUsable", web == null || web.platform == FullBackupServer.webHere(env))
@@ -675,7 +676,7 @@ private fun Web.configEncrypted(ex: HttpExchange, file: com.xlollx.songport.data
         if (done != null) { put("restored", done.restored.signIns); put("kept", done.restored.kept.size); put("webSkipped", done.restored.webSkipped) }
     }
     if (query["dryRun"] == "true") return json(200, summary(false))
-    val done = FullBackupServer.import(env, opened, replacesDevice = query["replacesDevice"] == "true", replaceSignIns = query["replaceSignIns"] == "true", channels = true)
+    val done = FullBackupServer.import(env, opened, replacesDevice = query["replacesDevice"] == "true", replaceSignIns = query["replaceSignIns"] == "true", channels = true) { internalAddressProblem(it) != null }
     json(200, summary(true, done))
 }
 
