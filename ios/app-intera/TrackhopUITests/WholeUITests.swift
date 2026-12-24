@@ -36,6 +36,8 @@ final class WholeUITests: XCTestCase {
         press("Connect")
         // iOS asks first whether the app may use the service's page to sign in.
         let asks = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Continue"]
+        // The very first tap on a phone just switched on can get lost.
+        if !asks.waitForExistence(timeout: 20) { shot("04-again"); press("Connect") }
         XCTAssert(asks.waitForExistence(timeout: 20), "iOS did not ask for the sign-in")
         shot("04-ios-asks")
         asks.tap()
@@ -159,7 +161,9 @@ final class WholeUITests: XCTestCase {
         let choose = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose File'")).allElementsBoundByIndex.last { $0.isHittable }
         shot("27-where-from"); choose?.tap(); sleep(3)
         shot("28-ios-files")
-        for step in ["Browse", "On My iPhone", "Trackhop"] { let e = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND elementType != 48", step)).firstMatch; if e.waitForExistence(timeout: 5), e.isHittable { e.tap(); sleep(2) } }
+        for step in ["Browse", "On My iPhone"] { let e = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND elementType != 48", step)).firstMatch; if e.waitForExistence(timeout: 5), e.isHittable { e.tap(); sleep(2) } }
+        let folder = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'Trackhop'")).firstMatch
+        if folder.waitForExistence(timeout: 10) { folder.tap(); sleep(2) }
         shot("29-the-folder")
         let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'From the phone'")).firstMatch
         XCTAssert(file.waitForExistence(timeout: 20), "the list is not in Trackhop's folder in Files")

@@ -109,6 +109,9 @@ def ended_by_the_phone(songs=600, times=40):
     tell(p, "goon", "GOON"); t = time.time(); looks = [one]
     while time.time() - t < 400 and " ENDED Slow" not in looks[-1]: time.sleep(2); looks.append(tell(p, "look", "LOOK"))
     print("asleep at:", one, "- then, every ten seconds:", *looks[1::5], "- at the end:", looks[-1], sep="\n  ")
+    t = time.time(); w.ask("POST", run, {}, follow=False); time.sleep(0.3)
+    while " ENDED Slow" not in tell(p, "look", "LOOK") and time.time() - t < 200: time.sleep(0.3)
+    print("the same sync again, with nothing left to do: %.1f s for %d songs" % (time.time() - t, songs))
     s, _, body, _, _ = w.ask("GET", "/connectors/tidal"); c = http.client.HTTPConnection("127.0.0.1", FAKE); c.request("GET", "/made/pl-3"); there = json.loads(c.getresponse().read())
     print("on the service at the end: %d songs, %d different" % (len(there), len(set(there))))
     if len(there) != songs or len(set(there)) != songs: wrong.append("the playlist has %d songs, %d different, not %d" % (len(there), len(set(there)), songs))

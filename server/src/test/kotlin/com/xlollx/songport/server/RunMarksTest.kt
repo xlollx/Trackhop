@@ -132,6 +132,9 @@ class RunMarksTest {
         try {
             val phone = get("/").body()
             assertTrue(phone, phone.contains("iOS stopped Trackhop while it was off the screen. 1,240 of 5,000 done: nothing was lost.") && phone.contains(">Go on</button>") && phone.contains("Paused since "))
+            // On the sync's own page too, where the app opens again if it was there.
+            val own = get("/syncs/j1").body()
+            assertTrue(own, own.contains("Paused since ") && own.contains("1,240 of 5,000 done: nothing was lost.") && own.contains(">Go on</button>"))
             assertEquals("Paused: iOS stopped Trackhop while it was off the screen at 1,240 of 5,000 songs. Nothing was lost: run it again to go on from there.", RunMarks.said(env.marks.interrupted().single()))
         } finally { Auth.appRedirect = null }
     }

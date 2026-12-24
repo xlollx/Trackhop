@@ -9,7 +9,7 @@ import kotlin.time.measureTime
 
 /** How long the engine's own work takes here, printed (lines "SPEED"): Kotlin/Native reads patterns and makes objects slower than the JVM. */
 class SpeedTest {
-    private fun songs(n: Int) = (1..n).map { Track("t$it", "Song number $it (feat. Somebody Else) - Remastered 2011", listOf("The Band ${it % 300}", "Somebody Else"), "Album ${it % 500} (Deluxe Edition)", 200_000) }
+    private fun songs(n: Int) = (1..n).map { Track("t$it", "Song number $it (feat. Guest ${it % 700}) - Remastered 2011", listOf("The Band ${it % 300}", "Guest ${it % 700}"), "Album ${it % 500} (Deluxe Edition)", 200_000) }
     private fun said(what: String, n: Int, block: () -> Unit) {
         val took = measureTime(block)
         println("SPEED $what: $n in ${took.inWholeMilliseconds} ms, ${took.inWholeMicroseconds / n} us each")
@@ -19,7 +19,14 @@ class SpeedTest {
     @Test fun theEnginesOwnWork() {
         val all = songs(5_000); val other = songs(5_000).map { it.copy(id = "x" + it.id) }
         said("titles put in order", all.size) { all.forEach { Matcher.normalizeTitle(it.title) } }
-        said("songs compared", all.size) { all.forEachIndexed { i, t -> Matcher.score(t, other[i]) } }
+        said("songs made ready to compare", all.size) { all.forEach { Matcher.norm(it) } }
+        val a = all.map { Matcher.norm(it) }; val b = other.map { Matcher.norm(it) }
+        said("their versions", all.size) { a.forEach { it.versions } }
+        said("their remixers", all.size) { a.forEach { it.remixers } }
+        said("their people", all.size) { a.forEach { it.people } }
+        said("their imitators", all.size) { a.forEach { it.imitator } }
+        said("songs compared the first time", all.size) { a.forEachIndexed { i, n -> Matcher.scoreN(n, b[i]) } }
+        said("songs compared again", all.size) { a.forEachIndexed { i, n -> Matcher.scoreN(n, b[i]) } }
         var index: Matcher.TrackIndex? = null
         said("a playlist made ready to look in", other.size) { index = Matcher.TrackIndex(other) }
         said("songs looked for in it", all.size) { all.forEach { assertTrue(index!!.best(it) != null) } }
