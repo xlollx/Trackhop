@@ -13,7 +13,7 @@
     <string name="whats_new_25_server_title">Songs your own server does not find</string>
     <string name="whats_new_25_server_body">When your server\'s search misses a song it has, Trackhop looks through that artist\'s songs. A search by hand lists them first, and shows more results. On Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy and others.</string>
     <string name="whats_new_25_backup_title">A restored backup keeps your lists</string>
-    <string name="whats_new_25_backup_body">On a Trackhop already in use, the blocklist and the artists and venues you follow are joined with the file\'s, no longer replaced. The encrypted backup also carries the notification channels\' keys to and from Desktop and Docker.</string>
+    <string name="whats_new_25_backup_body">On a Trackhop already in use, the blocklist and the artists and venues you follow are joined with the file\'s, no longer replaced. The encrypted backup also carries the notification channels\' keys to and from Desktop and Docker. After a restore, Trackhop also says what does not come back by itself, like automatic backups and their folder, with buttons to choose them again.</string>
 </resources>
 <resources folder="values-it">
     <string name="whats_new_25_timed_title">Le sync a un orario partono da sole</string>
@@ -27,7 +27,7 @@
     <string name="whats_new_25_server_title">Brani che il tuo server non trova</string>
     <string name="whats_new_25_server_body">Quando la ricerca del tuo server salta un brano che c\'è, Trackhop guarda tra i brani di quell\'artista. Una ricerca a mano li mette per primi e mostra più risultati. Su Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy e altri.</string>
     <string name="whats_new_25_backup_title">Un backup ripristinato tiene le tue liste</string>
-    <string name="whats_new_25_backup_body">Su un Trackhop già in uso, la blacklist e gli artisti e i locali che segui si uniscono a quelli del file, non vengono più sostituiti. Il backup cifrato porta anche le chiavi dei canali di notifica da e verso Desktop e Docker.</string>
+    <string name="whats_new_25_backup_body">Su un Trackhop già in uso, la blacklist e gli artisti e i locali che segui si uniscono a quelli del file, non vengono più sostituiti. Il backup cifrato porta anche le chiavi dei canali di notifica da e verso Desktop e Docker. Dopo un ripristino, Trackhop dice anche che cosa non torna da solo, come i backup automatici e la loro cartella, con i pulsanti per sceglierli di nuovo.</string>
 </resources>
 <resources folder="values-de">
     <string name="whats_new_25_timed_title">Syncs mit fester Uhrzeit starten von selbst</string>
@@ -41,7 +41,7 @@
     <string name="whats_new_25_server_title">Titel, die dein eigener Server nicht findet</string>
     <string name="whats_new_25_server_body">Übersieht die Suche deines Servers einen vorhandenen Titel, sieht Trackhop die Titel dieses Künstlers durch. Die Suche von Hand zeigt sie zuerst und bringt mehr Ergebnisse. Für Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy und andere.</string>
     <string name="whats_new_25_backup_title">Eine Wiederherstellung behält deine Listen</string>
-    <string name="whats_new_25_backup_body">In einem schon genutzten Trackhop werden die Sperrliste und die Künstler und Veranstaltungsorte, denen du folgst, mit denen der Datei vereint statt ersetzt. Die verschlüsselte Sicherung bringt auch die Schlüssel der Benachrichtigungskanäle von und zu Desktop und Docker mit.</string>
+    <string name="whats_new_25_backup_body">In einem schon genutzten Trackhop werden die Sperrliste und die Künstler und Veranstaltungsorte, denen du folgst, mit denen der Datei vereint statt ersetzt. Die verschlüsselte Sicherung bringt auch die Schlüssel der Benachrichtigungskanäle von und zu Desktop und Docker mit. Nach einer Wiederherstellung sagt Trackhop auch, was nicht von selbst zurückkommt, etwa automatische Backups und ihr Ordner, mit Tasten, um sie neu zu wählen.</string>
 </resources>
 <resources folder="values-es">
     <string name="whats_new_25_timed_title">Las sincronizaciones con hora fija empiezan solas</string>
@@ -55,7 +55,7 @@
     <string name="whats_new_25_server_title">Canciones que tu servidor no encuentra</string>
     <string name="whats_new_25_server_body">Cuando la búsqueda de tu servidor se salta una canción que sí tiene, Trackhop mira entre las canciones de ese artista. Una búsqueda a mano las pone primero y muestra más resultados. En Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy y otros.</string>
     <string name="whats_new_25_backup_title">Restaurar una copia conserva tus listas</string>
-    <string name="whats_new_25_backup_body">En un Trackhop ya en uso, la lista de bloqueo y los artistas y salas que sigues se unen a los del archivo, ya no se sustituyen. La copia cifrada lleva también las claves de los canales de notificación desde y hacia Desktop y Docker.</string>
+    <string name="whats_new_25_backup_body">En un Trackhop ya en uso, la lista de bloqueo y los artistas y salas que sigues se unen a los del archivo, ya no se sustituyen. La copia cifrada lleva también las claves de los canales de notificación desde y hacia Desktop y Docker. Después de restaurar, Trackhop dice también qué no vuelve solo, como las copias automáticas y su carpeta, con botones para elegirlas de nuevo.</string>
 </resources>
 <resources folder="values-fr">
     <string name="whats_new_25_timed_title">Les syncs à heure fixe démarrent toutes seules</string>
@@ -69,7 +69,7 @@
     <string name="whats_new_25_server_title">Les titres que ton serveur ne trouve pas</string>
     <string name="whats_new_25_server_body">Quand la recherche de ton serveur rate un titre qu\'il a, Trackhop regarde parmi les titres de cet artiste. Une recherche à la main les met en premier et montre plus de résultats. Sur Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy et d\'autres.</string>
     <string name="whats_new_25_backup_title">Une restauration garde tes listes</string>
-    <string name="whats_new_25_backup_body">Sur un Trackhop déjà utilisé, la liste de blocage et les artistes et salles que tu suis sont réunis à ceux du fichier, et non plus remplacés. La sauvegarde chiffrée emporte aussi les clés des canaux de notification, depuis et vers Desktop et Docker.</string>
+    <string name="whats_new_25_backup_body">Sur un Trackhop déjà utilisé, la liste de blocage et les artistes et salles que tu suis sont réunis à ceux du fichier, et non plus remplacés. La sauvegarde chiffrée emporte aussi les clés des canaux de notification, depuis et vers Desktop et Docker. Après une restauration, Trackhop dit aussi ce qui ne revient pas tout seul, comme les sauvegardes automatiques et leur dossier, avec des boutons pour les choisir de nouveau.</string>
 </resources>
 <resources folder="values-pt-rBR">
     <string name="whats_new_25_timed_title">Sincronizações com horário marcado começam sozinhas</string>
@@ -83,7 +83,7 @@
     <string name="whats_new_25_server_title">Músicas que o seu servidor não encontra</string>
     <string name="whats_new_25_server_body">Quando a busca do seu servidor deixa passar uma música que ele tem, o Trackhop olha entre as músicas daquele artista. Uma busca manual mostra essas primeiro e traz mais resultados. No Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy e outros.</string>
     <string name="whats_new_25_backup_title">Restaurar um backup mantém suas listas</string>
-    <string name="whats_new_25_backup_body">Em um Trackhop já em uso, a lista de bloqueio e os artistas e locais que você segue são unidos aos do arquivo, não mais substituídos. O backup criptografado também leva as chaves dos canais de notificação de e para o Desktop e o Docker.</string>
+    <string name="whats_new_25_backup_body">Em um Trackhop já em uso, a lista de bloqueio e os artistas e locais que você segue são unidos aos do arquivo, não mais substituídos. O backup criptografado também leva as chaves dos canais de notificação de e para o Desktop e o Docker. Depois de restaurar, o Trackhop também diz o que não volta sozinho, como os backups automáticos e a pasta deles, com botões para escolher de novo.</string>
 </resources>
 <resources folder="values-pl">
     <string name="whats_new_25_timed_title">Synchronizacje o ustalonej godzinie ruszają same</string>
@@ -97,7 +97,7 @@
     <string name="whats_new_25_server_title">Utwory, których twój serwer nie znajduje</string>
     <string name="whats_new_25_server_body">Gdy wyszukiwarka twojego serwera pominie utwór, który ma, Trackhop przegląda utwory tego wykonawcy. Wyszukiwanie ręczne pokazuje je najpierw i daje więcej wyników. Na Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy i innych.</string>
     <string name="whats_new_25_backup_title">Przywrócona kopia zachowuje twoje listy</string>
-    <string name="whats_new_25_backup_body">W używanym już Trackhop lista blokad oraz obserwowani wykonawcy i miejsca są łączone z tymi z pliku, a nie zastępowane. Zaszyfrowana kopia przenosi też klucze kanałów powiadomień z Desktop i Docker oraz do nich.</string>
+    <string name="whats_new_25_backup_body">W używanym już Trackhop lista blokad oraz obserwowani wykonawcy i miejsca są łączone z tymi z pliku, a nie zastępowane. Zaszyfrowana kopia przenosi też klucze kanałów powiadomień z Desktop i Docker oraz do nich. Po przywróceniu Trackhop mówi też, co nie wraca samo, jak automatyczne kopie zapasowe i ich folder, z przyciskami, by wybrać je ponownie.</string>
 </resources>
 <resources folder="values-ru">
     <string name="whats_new_25_timed_title">Синхронизации по времени запускаются сами</string>
@@ -111,7 +111,7 @@
     <string name="whats_new_25_server_title">Треки, которые ваш сервер не находит</string>
     <string name="whats_new_25_server_body">Если поиск вашего сервера пропустил трек, который на нём есть, Trackhop просматривает треки этого исполнителя. Поиск вручную показывает их первыми и даёт больше результатов. Для Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy и других.</string>
     <string name="whats_new_25_backup_title">Восстановление копии сохраняет ваши списки</string>
-    <string name="whats_new_25_backup_body">Если Trackhop уже используется, чёрный список и исполнители и площадки, за которыми вы следите, объединяются с теми, что в файле, а не заменяются. Зашифрованная копия переносит и ключи каналов уведомлений в Desktop и Docker и обратно.</string>
+    <string name="whats_new_25_backup_body">Если Trackhop уже используется, чёрный список и исполнители и площадки, за которыми вы следите, объединяются с теми, что в файле, а не заменяются. Зашифрованная копия переносит и ключи каналов уведомлений в Desktop и Docker и обратно. После восстановления Trackhop также говорит, что не возвращается само, например автоматические резервные копии и их папка, и даёт кнопки, чтобы выбрать их заново.</string>
 </resources>
 <resources folder="values-tr">
     <string name="whats_new_25_timed_title">Saati ayarlanmış senkronizasyonlar kendiliğinden başlar</string>
@@ -125,7 +125,7 @@
     <string name="whats_new_25_server_title">Kendi sunucunun bulamadığı şarkılar</string>
     <string name="whats_new_25_server_body">Sunucunun araması, sunucuda olan bir şarkıyı kaçırırsa Trackhop o sanatçının şarkılarına bakar. Elle arama önce onları gösterir ve daha çok sonuç verir. Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy ve diğerlerinde.</string>
     <string name="whats_new_25_backup_title">Geri yüklenen yedek listelerini korur</string>
-    <string name="whats_new_25_backup_body">Zaten kullanılan bir Trackhop\'ta engel listesi ile takip ettiğin sanatçılar ve mekânlar artık değiştirilmez, dosyadakilerle birleştirilir. Şifreli yedek, bildirim kanallarının anahtarlarını da Desktop ve Docker\'a ve oradan geri taşır.</string>
+    <string name="whats_new_25_backup_body">Zaten kullanılan bir Trackhop\'ta engel listesi ile takip ettiğin sanatçılar ve mekânlar artık değiştirilmez, dosyadakilerle birleştirilir. Şifreli yedek, bildirim kanallarının anahtarlarını da Desktop ve Docker\'a ve oradan geri taşır. Geri yüklemeden sonra Trackhop, otomatik yedeklemeler ve klasörleri gibi kendiliğinden geri gelmeyenleri de söyler ve yeniden seçmek için düğmeler gösterir.</string>
 </resources>
 <resources folder="values-ja">
     <string name="whats_new_25_timed_title">時刻を指定した同期が自動で始まります</string>
@@ -139,7 +139,7 @@
     <string name="whats_new_25_server_title">自分のサーバーで見つからない曲</string>
     <string name="whats_new_25_server_body">サーバーの検索が、サーバーにある曲を見落としたとき、Trackhop はそのアーティストの曲の中から探します。手動の検索ではそれらを先に表示し、結果も増えました。Plex、Jellyfin、Emby、Navidrome、Kodi、Lyrion、Mopidy などに対応しています。</string>
     <string name="whats_new_25_backup_title">バックアップを復元してもリストはそのまま</string>
-    <string name="whats_new_25_backup_body">すでに使っている Trackhop では、ブロックリストとフォロー中のアーティストや会場は置き換えられず、ファイルの内容と統合されます。暗号化バックアップは、通知チャンネルのキーも Desktop や Docker との間で引き継ぎます。</string>
+    <string name="whats_new_25_backup_body">すでに使っている Trackhop では、ブロックリストとフォロー中のアーティストや会場は置き換えられず、ファイルの内容と統合されます。暗号化バックアップは、通知チャンネルのキーも Desktop や Docker との間で引き継ぎます。復元後は、自動バックアップとそのフォルダーのように自動では戻らないものも表示され、ボタンから選び直せます。</string>
 </resources>
 <resources folder="values-ko">
     <string name="whats_new_25_timed_title">시간을 정해 둔 동기화가 저절로 시작돼요</string>
@@ -153,7 +153,7 @@
     <string name="whats_new_25_server_title">내 서버가 찾지 못하는 곡</string>
     <string name="whats_new_25_server_body">서버에 있는 곡을 서버의 검색이 놓치면 Trackhop이 그 아티스트의 곡을 살펴봐요. 직접 검색하면 그 곡들이 먼저 나오고 결과도 더 많아요. Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy 등에서 돼요.</string>
     <string name="whats_new_25_backup_title">백업을 복원해도 목록은 그대로</string>
-    <string name="whats_new_25_backup_body">이미 쓰고 있는 Trackhop에서는 차단 목록과 팔로우한 아티스트, 공연장이 바뀌지 않고 파일의 목록과 합쳐져요. 암호화된 백업은 알림 채널의 키도 Desktop, Docker와 주고받아요.</string>
+    <string name="whats_new_25_backup_body">이미 쓰고 있는 Trackhop에서는 차단 목록과 팔로우한 아티스트, 공연장이 바뀌지 않고 파일의 목록과 합쳐져요. 암호화된 백업은 알림 채널의 키도 Desktop, Docker와 주고받아요. 복원한 뒤에는 자동 백업과 그 폴더처럼 저절로 돌아오지 않는 것도 알려 주고, 버튼으로 다시 선택할 수 있어요.</string>
 </resources>
 <resources folder="values-zh">
     <string name="whats_new_25_timed_title">设定了时间的同步会自动开始</string>
@@ -167,6 +167,6 @@
     <string name="whats_new_25_server_title">你自己的服务器搜不到的歌曲</string>
     <string name="whats_new_25_server_body">服务器的搜索漏掉它已有的歌曲时，Trackhop 会查看该艺人的歌曲。手动搜索会先列出这些歌曲，并显示更多结果。适用于 Plex、Jellyfin、Emby、Navidrome、Kodi、Lyrion、Mopidy 等。</string>
     <string name="whats_new_25_backup_title">恢复备份会保留你的列表</string>
-    <string name="whats_new_25_backup_body">在已经使用的 Trackhop 上，屏蔽列表以及你关注的艺人和场地会与文件中的合并，不再被替换。加密备份还会在手机与 Desktop、Docker 之间带上通知渠道的密钥。</string>
+    <string name="whats_new_25_backup_body">在已经使用的 Trackhop 上，屏蔽列表以及你关注的艺人和场地会与文件中的合并，不再被替换。加密备份还会在手机与 Desktop、Docker 之间带上通知渠道的密钥。恢复后，Trackhop 还会说明哪些内容不会自动恢复，例如自动备份及其文件夹，并提供按钮让你重新选择。</string>
 </resources>
 </whatsnew>

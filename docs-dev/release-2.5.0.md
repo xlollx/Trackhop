@@ -12,6 +12,7 @@ Plugins and *Report a problem* are off in 2.5.0: no text here names them. Keep i
 | Branch | What to take out |
 |---|---|
 | `equal-sync-ui` | "Multi syncs in plain words" everywhere (the second sentence of the 24 note files too), the What's new item already on that branch, in the server's list from "Multi syncs in plain words" to "Last.fm and Libre.fm" all but "quicker", "goes on by itself" and "Stop"; "Undo of an old run" among the smaller fixes; "counts more songs than it lists", "a song Trackhop has just added" and "If you also use Desktop or Docker" in the GitHub notes; checks 3 and 4; line 2 of the approval text |
+| `backup-told` | the last sentence of `whats_new_25_backup_body` in the 12 blocks, "what does not come back by itself" in the server's list and in the GitHub notes, "A file that cannot be read" in the server's list |
 | `queue-250d` | "Stop all" in `whats_new_25_faster_body`, in the server's list, GitHub, the Microsoft Store and Telegram; the second half of check 5; half of line 3 of the approval text |
 | `mbids-setting` | "Exact recording via Deezer turned off" in the server's list, its line in the GitHub notes |
 
@@ -19,7 +20,9 @@ In `int-250` already, so in the notes for good: `queue-250b`, `queue-250c`, `ple
 `yandex-music`, `backup-complete`. On 24 December `mbids-setting` had its settings text and guides, not yet committed, and no change in
 the engine: read its line again when it is in.
 
-Not in these texts, because they wait for a yes: `signin-hints` and `backup-told` (what a restore cannot bring back).
+Not in these texts yet: `signin-hints`. It is in `int-250` now (377d3c486), with four lines of its own in the 2.5.0 list of
+`server/CHANGELOG.md` (your own server, a session that ended, Spotify, the reverse proxy). Section 3 replaces that whole
+list, so keep those four until they are written here. Then the Telegram post must lose something: it has no room for four more.
 
 2.4.7 does not go out: all it had is in 2.5.0 and in these texts. Three of its four fixes are in `int-250` (syncs at a
 time of day, playlists made by a tool, *Leave it* in Unplayable tracks); the fourth, a song shown late, is only on
@@ -92,9 +95,9 @@ Released with the app's 2.5.0. The multi syncs you have stay as they are.
 - **Long playlists on Navidrome, Gonic and other Subsonic servers** are no longer left at their first 100 songs when the connection drops; the next run finishes them, and the songs that were missing are not taken for removed.
 - **A lost answer no longer sends a song twice**; a call that never ends is closed after ten minutes, so a sync no longer hangs on it.
 - **Songs your own server has and its search does not give** are now looked for among the artist's songs ([#220](https://github.com/xlollx/Trackhop/issues/220)); on Plex, Jellyfin, Emby, Navidrome and the other Subsonic servers, Kodi, Mopidy, Lyrion and iBroadcast. The server is asked once per artist in a run, only when its search brings nothing close, and nothing is matched more loosely. *Find the right track* shows the wanted artist's songs first, then the others', and more than five. Songs a server missed before are searched once more.
-- **Restoring a set-up no longer empties your lists**; the blocklist, the artists and venues you follow, the wantlist alerts and the file name patterns are joined with the file's. Before, the file's took their place without a word, and a blocked song could be added again. Matches Trackhop found by itself stay marked as such, so it can correct them later, and never replace one you chose. A file saved on a server no longer resets the look of the app.
+- **Restoring a set-up no longer empties your lists**; the blocklist, the artists and venues you follow, the wantlist alerts and the file name patterns are joined with the file's. Before, the file's took their place without a word, and a blocked song could be added again. Matches Trackhop found by itself stay marked as such, so it can correct them later, and never replace one you chose. A file saved on a server no longer resets the look of the app. After a restore the page says what does not come back by itself (automatic backups, the folders you chose, playlists shared with other people), with a button to choose again when the backups run and where they are copied; `chooseAgain` in the API.
 - **The encrypted backup carries the notification channels' keys**; so they travel between Desktop, Docker and the app, and the channels still wait, turned off, until you turn them on.
-- **A large set-up can be brought back**; a server refused files over 20 MB, also its own. Now up to 32 MB on Desktop, and about 64 MB in Docker with 4 GB of memory.
+- **A large set-up can be brought back**; a server refused files over 20 MB, also its own. Now up to 32 MB on Desktop, and about 64 MB in Docker with 4 GB of memory. A file that cannot be read now says why: cut short, from a newer Trackhop, too large, or another program's.
 - **Unplayable tracks never go by themselves**; on this page a song without a sure replacement is left as it is unless you choose *Remove it*, which used to be chosen beforehand. Before anything changes, the page says how many songs are replaced and how many removed, and which. When the service asks for a pause or the connection drops half way, what was replaced can be undone, and the page says what is left and why. Applying again no longer adds a song twice.
 - **Unplayable tracks on TIDAL**: the version that plays takes the place of the greyed-out song, and Undo puts the old one back; where the order cannot be kept (YouTube with your own key: every move uses the daily quota), the result says so. Undo on TIDAL and YouTube now takes the replacement out too.
 - **A playlist made by a tool no longer holds a song twice**; it could when a service took only part of a block of songs. When a service asks for a pause, the copy stops there and names what is left.
@@ -142,7 +145,7 @@ To put above the automatic "What's Changed". This is the app's changelog too: th
 - **Multi syncs take less time**: up to three services at once, never two on one service. On phones with little memory they still go one at a time.
 - **Stop on a multi sync stops the whole of it**, and *Stop all* in the notification also stops the syncs that wait.
 - **Songs your own server has and its search does not give** are looked for among the artist's songs, on Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy and others. A search by hand shows that artist's songs first, and more results ([#220](https://github.com/xlollx/Trackhop/issues/220)).
-- **A restored backup no longer empties your lists**: on a Trackhop already in use, the blocklist and the artists and venues you follow are joined with the file's.
+- **A restored backup no longer empties your lists**: on a Trackhop already in use, the blocklist and the artists and venues you follow are joined with the file's. After a restore the app also says what does not come back by itself, like automatic backups and their folder, with buttons to choose them again.
 - **The app opens without a blank screen** when there are many syncs.
 - **New sync**: choosing a service that is not connected goes straight to its sign-in or key, then back to the sync. The question about notifications comes after the first sync that went well.
 
