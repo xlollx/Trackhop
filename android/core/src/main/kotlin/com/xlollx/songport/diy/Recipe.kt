@@ -134,7 +134,8 @@ object RecipeLimits {
     const val MAX_HEADERS = 12
     const val EVERY_MS = 1_200L
     const val CALLS_PER_RUN = 400
-    const val PAGES = 50
+    /** Of one list: with 50 rows a page, 10,000 songs. */
+    const val PAGES = 200
     const val ANSWER_BYTES = 5L * 1024 * 1024
     const val ERRORS_IN_A_ROW = 3
     const val PAUSE_MS = 60L * 60 * 1000

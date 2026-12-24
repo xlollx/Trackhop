@@ -193,6 +193,14 @@ class RecipeRunnerTest {
         fails(Kind.CHANGED, byCursor)
     }
 
+    /** 200 pages of a list, not one more: decided on 24/12 for playlists of thousands of songs on sites with small pages. */
+    @Test fun aListOfTwoHundredPagesIsReadWhole() = runBlocking {
+        site.answers = { u, c -> val p = u.queryParameter("p")!!.toInt(); json(c, if (p < 200) """{"l": ${rows(p * 2..p * 2 + 1)}, "t": 400}""" else """{"l": []}""") }
+        val r = paged("p={page}", """{"kind": "page", "first": 0, "size": 2, "total": "$.t"}""")
+        assertEquals(400, runner(r).playlists().rows.size)
+        assertEquals(200, site.calls.size)
+    }
+
     @Test fun aTotalThatGrowsAtEveryPageStopsToo() {
         site.answers = { u, c -> val o = u.queryParameter("o")!!.toInt(); json(c, """{"l": ${rows(o + 1..o + 2)}, "t": ${o + 100}}""") }
         fails(Kind.TOO_LONG, paged("o={offset}", """{"kind": "offset", "size": 2, "total": "$.t"}"""))
