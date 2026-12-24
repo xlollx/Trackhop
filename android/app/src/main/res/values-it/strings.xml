@@ -5192,4 +5192,14 @@
     <string name="restore_missing_unknown">un servizio sconosciuto</string>
     <string name="error_list_not_whole">%1$s in questo momento non ha dato l’elenco completo della playlist. È rimasta com’è, così non si perde nessun brano.</string>
     <string name="apple_signin_refused">%1$s: Apple ha rifiutato il tuo accesso (403: %2$s). Forse è scaduto o è stato revocato: accedi di nuovo da Account. Se Apple rifiuta ancora, controlla che questo Apple ID abbia un abbonamento Apple Music attivo: la libreria lo richiede.</string>
+    <string name="store_unsaved_title">Le modifiche non vengono salvate</string>
+    <string name="store_unsaved_text">Trackhop non è riuscito a salvare su questo telefono: probabilmente la memoria è piena. Quello che cambi adesso, e quello che le sync hanno appena fatto, si perde quando l\'app si chiude. Libera un po\' di spazio e Trackhop salva da solo.</string>
+    <string name="store_unsaved_free">Libera spazio</string>
+    <string name="card_compat_from">Di artisti presenti in entrambe, da “%1$s”.</string>
+    <string name="note_likes_not_songs">Video con «Mi piace» lasciati fuori perché non sono canzoni: %1$d.</string>
+    <string name="settings_unopened">Non apri Trackhop da mesi?</string>
+    <string name="settings_unopened_summary">Android la mette in pausa e le sync programmate si fermano. Nella pagina che si apre, disattiva la pausa per le app non usate.</string>
+    <string name="settings_unopened_desc">Android mette in pausa un\'app che non viene aperta per qualche mese, e con lei si fermano le sync programmate. Apri Trackhop ogni tanto, oppure disattiva la pausa da Impostazioni › Non apri Trackhop da mesi?</string>
+    <string name="unopened_title">Apri Trackhop per non fermare le tue sync</string>
+    <string name="unopened_text">Non la apri da due mesi. Android mette in pausa le app che nessuno apre, e le tue sync programmate si fermerebbero. Basta un tocco qui.</string>
 </resources>

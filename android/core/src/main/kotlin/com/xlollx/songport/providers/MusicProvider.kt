@@ -396,6 +396,9 @@ interface MusicProvider {
      */
     val listsUntitledEntries: Boolean get() = false
     suspend fun removeTracks(ctx: Env, playlistId: String, tracks: List<Track>)
+    /** How many entries of [playlistId], as last read by [tracks], are not songs and were left out; 0 where the service keeps no such things among them. */
+    fun notSongs(ctx: Env, playlistId: String): Int = 0
+
     /**
      * True where [removeTracks] takes out the one entry a track names by its [Track.itemId] and
      * leaves the other copies of the same track in place (YouTube, TIDAL, Plex, Subsonic). Where a

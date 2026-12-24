@@ -5198,4 +5198,14 @@
     <string name="restore_missing_unknown">un service inconnu</string>
     <string name="error_list_not_whole">%1$s n’a pas donné la liste complète de la playlist cette fois. Elle reste telle quelle, pour ne perdre aucun titre.</string>
     <string name="apple_signin_refused">%1$s : Apple a refusé ta connexion (403 : %2$s). Elle a peut-être expiré ou été révoquée : reconnecte-toi depuis Comptes. Si Apple refuse encore, vérifie que cet identifiant Apple a un abonnement Apple Music actif : la bibliothèque en a besoin.</string>
+    <string name="store_unsaved_title">Tes modifications ne sont pas enregistrées</string>
+    <string name="store_unsaved_text">Trackhop n\'a pas pu enregistrer sur ce téléphone : son stockage est sans doute plein. Ce que tu changes maintenant, et ce que tes synchronisations viennent de faire, est oublié quand l\'application se ferme. Libère un peu d\'espace et Trackhop enregistre tout seul.</string>
+    <string name="store_unsaved_free">Libérer de l\'espace</string>
+    <string name="card_compat_from">D\'artistes présents dans les deux, tirés de « %1$s ».</string>
+    <string name="note_likes_not_songs">Vidéos aimées laissées de côté, car ce ne sont pas des chansons : %1$d.</string>
+    <string name="settings_unopened">Trackhop pas ouvert depuis des mois ?</string>
+    <string name="settings_unopened_summary">Android met alors l\'application en pause et les synchronisations programmées s\'arrêtent. Sur la page qui s\'ouvre, désactive la mise en pause des applis inutilisées.</string>
+    <string name="settings_unopened_desc">Android met en pause une application qui n\'est pas ouverte pendant quelques mois, et les synchronisations programmées s\'arrêtent avec elle. Ouvre Trackhop de temps en temps, ou désactive cette pause dans Réglages › Trackhop pas ouvert depuis des mois ?</string>
+    <string name="unopened_title">Ouvre Trackhop pour que tes synchronisations continuent</string>
+    <string name="unopened_text">Tu ne l\'as pas ouvert depuis deux mois. Android met en pause les applications que personne n\'ouvre, et tes synchronisations programmées s\'arrêteraient. Il suffit de toucher ici.</string>
 </resources>

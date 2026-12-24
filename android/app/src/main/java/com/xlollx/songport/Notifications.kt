@@ -325,6 +325,20 @@ object Notifications {
         ContextCompat.getSystemService(context, NotificationManager::class.java)?.notify(id, n)
     }
 
+    private const val UNSAVED_ID = 4293
+
+    /** The state could not be saved after a run (a full phone): said once, not again by the next runs while it is still there. */
+    fun unsaved(context: Context) {
+        val mgr = ContextCompat.getSystemService(context, NotificationManager::class.java) ?: return
+        if (runCatching { mgr.activeNotifications.any { it.id == UNSAVED_ID } }.getOrDefault(false)) return
+        notice(context, UNSAVED_ID, context.getString(R.string.store_unsaved_title), context.getString(R.string.store_unsaved_text))
+    }
+
+    /** The state is saved again. */
+    fun cancelUnsaved(context: Context) {
+        runCatching { ContextCompat.getSystemService(context, NotificationManager::class.java)?.cancel(UNSAVED_ID) }
+    }
+
     private const val UPDATE_CHANNEL_ID = "app_updates"
     private const val UPDATE_ID = 4244
 

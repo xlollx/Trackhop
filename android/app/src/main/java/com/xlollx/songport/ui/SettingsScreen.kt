@@ -46,6 +46,7 @@ import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.BatteryAlert
+import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Code
@@ -356,6 +357,19 @@ fun SettingsScreen(
             ) {
                 // Apre l'elenco di sistema (nessun permesso speciale): l'utente sceglie Trackhop e lo esclude.
                 runCatching { ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+            }
+            // An app nobody opens for months is paused, its syncs with it (sync/Unopened): the phone's page that turns that off, while it is on.
+            var pausable by remember { mutableStateOf(false) }
+            androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+                pausable = false
+                com.xlollx.songport.sync.Unopened.whenPausable(ctx) { pausable = true }
+                onPauseOrDispose { }
+            }
+            if (pausable) PrefRow(
+                Icons.Filled.Bedtime, stringResource(R.string.settings_unopened), stringResource(R.string.settings_unopened_summary),
+                trailing = { ExternalMark() },
+            ) {
+                runCatching { ctx.startActivity(androidx.core.content.IntentCompat.createManageUnusedAppRestrictionsIntent(ctx, ctx.packageName)) }
             }
         }
 

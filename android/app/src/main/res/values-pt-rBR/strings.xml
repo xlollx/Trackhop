@@ -5198,4 +5198,14 @@
     <string name="restore_missing_unknown">um serviço desconhecido</string>
     <string name="error_list_not_whole">%1$s não listou a playlist inteira agora. Ela ficou como está, para não perder nenhuma música.</string>
     <string name="apple_signin_refused">%1$s: a Apple recusou seu login (403: %2$s). Ele pode ter expirado ou sido revogado: entre de novo em Contas. Se a Apple recusar outra vez, verifique se este ID Apple tem uma assinatura ativa do Apple Music: a biblioteca precisa de uma.</string>
+    <string name="store_unsaved_title">Suas alterações não estão sendo salvas</string>
+    <string name="store_unsaved_text">O Trackhop não conseguiu salvar neste telefone: o armazenamento deve estar cheio. O que você mudar agora, e o que as sincronizações acabaram de fazer, se perde quando o app fecha. Libere um pouco de espaço e o Trackhop salva sozinho.</string>
+    <string name="store_unsaved_free">Liberar espaço</string>
+    <string name="card_compat_from">De artistas presentes nas duas, tiradas de “%1$s”.</string>
+    <string name="note_likes_not_songs">Vídeos curtidos deixados de fora porque não são músicas: %1$d.</string>
+    <string name="settings_unopened">Há meses sem abrir o Trackhop?</string>
+    <string name="settings_unopened_summary">O Android pausa o app e as sincronizações agendadas param. Na página que se abre, desative a pausa de apps não usados.</string>
+    <string name="settings_unopened_desc">O Android pausa um app que passa alguns meses sem ser aberto, e as sincronizações agendadas param junto. Abra o Trackhop de vez em quando ou desative a pausa em Configurações › Há meses sem abrir o Trackhop?</string>
+    <string name="unopened_title">Abra o Trackhop para manter suas sincronizações</string>
+    <string name="unopened_text">Você não o abre há dois meses. O Android pausa apps que ninguém abre, e suas sincronizações agendadas parariam. Um toque aqui basta.</string>
 </resources>

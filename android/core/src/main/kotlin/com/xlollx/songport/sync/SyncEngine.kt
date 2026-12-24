@@ -976,6 +976,8 @@ class SyncEngine(
         if (!targetCreated && createTarget && !interactive) followSource(job, src, srcPlaylistId, dst, targetId)
 
         if (dst.serviceId == LocalFilesProvider.serviceId) notes += str("note_file_target")
+        // Fewer songs than the person sees liked there: said, or it looks like a fault.
+        src.notSongs(env, srcPlaylistId).let { if (it > 0) notes += str("note_likes_not_songs", it) }
 
         onProgress(Progress(Progress.Step.FETCH_TARGET))
         // A playlist created a moment ago is empty: skip the fetch (saves quota, and YouTube's Data API

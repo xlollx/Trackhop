@@ -50,6 +50,21 @@ class CompatibilityTest {
         assertEquals(33, r.commonPercent)
     }
 
+    /** A song both have in different editions was suggested to each as something new. */
+    @Test fun aSongHeldInAnotherVersionIsNotSuggested() {
+        val a = listOf(
+            t("1", "Hail to the King", "Band"), t("2", "Not Everyone", "Band", ms = 180_000), t("3", "Bury a Lie", "Band"),
+            t("4", "Suite (Part 1)", "Band"), t("5", "(I Can't) Wait Forever", "Band"), t("6", "Mine Alone", "Band"),
+        )
+        val b = listOf(
+            t("x", "Hail to the King", "Band"), t("y", "Not Everyone", "Band", ms = 420_000), t("z", "Bury a Lie (Reimagined)", "Band", ms = 260_000),
+            t("w", "Suite (Part 2)", "Band"), t("v", "(Gravity) Falls Down", "Band"), t("u", "Theirs [Live]", "Band"), t("s", "Theirs (Acoustic)", "Band", ms = 90_000),
+        )
+        val r = Compatibility.compare(a, b)
+        assertEquals("another part and another title are other songs; two versions of one are suggested once", listOf("w", "v", "u"), r.forA.map { it.id })
+        assertEquals(listOf("4", "5", "6"), r.forB.map { it.id })
+    }
+
     @Test fun smallerPlaylistIsTheBase() {
         val a = listOf(t("1", "Alpha", "X"), t("2", "Beta", "Y"))
         val b = (1..50).map { t("b$it", "Other $it", "Z$it") } + a.map { it.copy(id = "copy" + it.id) }

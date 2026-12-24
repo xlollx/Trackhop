@@ -5189,4 +5189,14 @@
     <string name="restore_missing_unknown">ein unbekannter Dienst</string>
     <string name="error_list_not_whole">%1$s hat gerade nicht die ganze Playlist aufgelistet. Sie bleibt, wie sie ist, damit kein Titel verloren geht.</string>
     <string name="apple_signin_refused">%1$s: Apple hat deine Anmeldung abgelehnt (403: %2$s). Vielleicht ist sie abgelaufen oder wurde widerrufen: Melde dich unter Konten erneut an. Lehnt Apple wieder ab, prüfe, ob diese Apple-ID ein aktives Apple-Music-Abo hat: Die Mediathek braucht eines.</string>
+    <string name="store_unsaved_title">Deine Änderungen werden nicht gespeichert</string>
+    <string name="store_unsaved_text">Trackhop konnte auf diesem Telefon nicht speichern: Der Speicher ist wahrscheinlich voll. Was du jetzt änderst und was deine Syncs gerade getan haben, ist vergessen, sobald die App geschlossen wird. Gib etwas Speicher frei, dann speichert Trackhop von selbst.</string>
+    <string name="store_unsaved_free">Speicher freigeben</string>
+    <string name="card_compat_from">Von Künstlern, die beide haben, aus „%1$s“.</string>
+    <string name="note_likes_not_songs">Videos mit „Mag ich“, die ausgelassen wurden, weil sie keine Songs sind: %1$d.</string>
+    <string name="settings_unopened">Trackhop monatelang nicht geöffnet?</string>
+    <string name="settings_unopened_summary">Dann pausiert Android die App, und die geplanten Syncs hören auf. Schalte auf der Seite, die sich öffnet, die Pause für nicht verwendete Apps aus.</string>
+    <string name="settings_unopened_desc">Android pausiert eine App, die einige Monate nicht geöffnet wird, und damit hören auch die geplanten Syncs auf. Öffne Trackhop ab und zu oder schalte die Pause aus: Einstellungen › Trackhop monatelang nicht geöffnet?</string>
+    <string name="unopened_title">Öffne Trackhop, damit deine Syncs weiterlaufen</string>
+    <string name="unopened_text">Du hast die App seit zwei Monaten nicht geöffnet. Android pausiert Apps, die niemand öffnet, und deine geplanten Syncs würden aufhören. Einmal hier tippen genügt.</string>
 </resources>
