@@ -3,6 +3,9 @@ package com.xlollx.songport.server
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.shared.Nway
+import com.xlollx.songport.shared.SharedGroups
 import com.xlollx.songport.sync.SyncEngine
 import kotlinx.coroutines.runBlocking
 
@@ -37,8 +40,18 @@ internal fun Web.heldRemovals(r: Web.Req, job: SyncJob) {
     if (!plan.removalsNeedConfirmation || plan.toRemove.isEmpty()) {
         body.append("""<div class="card ok">${h(job.name)}: nothing is held back now${if (plan.toRemove.isNotEmpty()) " (a run would remove ${plan.toRemove.size}, without asking)" else ""}.</div>""")
         plan.notes.forEach { body.append("""<p class="muted">${h(it)}</p>""") }
-        // "To confirm" led here, and what is its own is only out of this list for another reason (to review).
-        if (job.unconfirmedExact) body.append("""<p>${h(env.text("nway_confirm_nothing"))}</p>""")
+        // "To confirm" led here, and what is its own is only out of this list for another reason: to review, or counted and not listed.
+        // No run can confirm the second ([Nway.countsMore]), so the yes is given here, after what the multi sync's page says.
+        if (job.unconfirmedExact) {
+            val counts = runBlocking { Nway.countsMore(env, job, plan.targetCount) }
+            val gid = SharedGroups.sharedSide(job)
+            if (counts == null || gid == null) body.append("""<p>${h(env.text("nway_confirm_nothing"))}</p>""")
+            else {
+                val service = Providers.byId(job.target.provider)?.displayName ?: job.target.provider
+                body.append("""<div class="card"><p>${h(env.text("nway_confirm_counts_more", service, counts, plan.targetCount))}</p><p>${h(env.text("nway_warn_removes"))}</p>""" +
+                    Html.postButton("/multi/${q(gid)}/way", env.text("spread_confirm"), "danger", mapOf("member" to job.id, "way" to "exact", EXACT_OK to "yes")) + "</div>")
+            }
+        }
         body.append("""<p><a class="button secondary" href="$back">Back</a></p>""")
         return send(r.ex, 200, page(title, body.toString()))
     }

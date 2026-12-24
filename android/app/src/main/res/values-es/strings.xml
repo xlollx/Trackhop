@@ -5200,4 +5200,5 @@
     <string name="note_multi_hidden">No quitadas: %1$d. %2$s ha mostrado %3$d de las %4$d canciones que cuenta, así que puede que estas las oculte el servicio y no las hayas quitado tú. Se quedan en tus otras playlists. Si las quitaste tú, abre la vista previa y confirma.</string>
     <string name="note_multi_hidden_gone">No quitadas: %1$d. %2$s ya ocultaba estas canciones, y ahora ya no están en esa playlist. Se quedan en tus otras playlists. Para quitarlas también de ahí, abre la vista previa y confirma.</string>
     <string name="note_multi_uncounted">No quitadas por ahora: %1$d. %2$s no ha dicho cuántas canciones tiene la playlist, así que puede que estas solo falten en su respuesta. Si siguen faltando en una sincronización posterior, se quitan; para quitarlas ahora, abre la vista previa y confirma.</string>
+    <string name="nway_confirm_counts_more">%1$s cuenta %2$d canciones y muestra %3$d, así que Trackhop no puede ver si esta playlist tiene canciones propias. Confirma si puede convertirse en una copia exacta de las demás.</string>
 </resources>

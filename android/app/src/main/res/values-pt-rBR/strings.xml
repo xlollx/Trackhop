@@ -5200,4 +5200,5 @@
     <string name="note_multi_hidden">Não removidas: %1$d. %2$s listou %3$d das %4$d músicas que conta, então estas podem ser músicas que ele oculta, e não que você removeu. Elas ficam nas suas outras playlists. Se foi você que as removeu, abra a prévia e confirme.</string>
     <string name="note_multi_hidden_gone">Não removidas: %1$d. %2$s já ocultava estas músicas, e agora elas não estão mais naquela playlist. Elas ficam nas suas outras playlists. Para removê-las de lá também, abra a prévia e confirme.</string>
     <string name="note_multi_uncounted">Não removidas por enquanto: %1$d. %2$s não disse quantas músicas a playlist tem, então estas podem estar faltando só na resposta. Se ainda faltarem em uma sincronização seguinte, serão removidas; para removê-las agora, abra a prévia e confirme.</string>
+    <string name="nway_confirm_counts_more">%1$s conta %2$d músicas e lista %3$d, então o Trackhop não consegue ver se esta playlist tem músicas só dela. Confirme se ela pode virar uma cópia exata das outras.</string>
 </resources>

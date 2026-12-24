@@ -28,6 +28,7 @@ import com.xlollx.songport.ui.GROUP_SCHEDULE_ROW_TAG
 import com.xlollx.songport.ui.GROUP_SCHEDULE_SAVE_TAG
 import com.xlollx.songport.ui.NWAY_EQUAL_OK_TAG
 import com.xlollx.songport.ui.NWAY_EXACT_OK_TAG
+import com.xlollx.songport.ui.PREVIEW_EXACT_TAG
 import com.xlollx.songport.ui.groupMoreTag
 import com.xlollx.songport.ui.groupRowTag
 import com.xlollx.songport.ui.nwayModeTag
@@ -60,6 +61,8 @@ private fun tripMix(env: com.xlollx.songport.platform.Env): SharedGroup = Nway.c
  */
 @RunWith(AndroidJUnit4::class)
 class GroupScheduleFlowTest : FlowTest() {
+    /** Saved on a worker's thread, and changed by the tests with the page open. */
+    override val drawnAsInTheApp = true
 
     private lateinit var group: SharedGroup
     private fun jobs() = Nway.jobsOf(store.data, group.id)
@@ -175,6 +178,8 @@ class GroupScheduleFlowTest : FlowTest() {
  */
 @RunWith(AndroidJUnit4::class)
 class GroupPageFlowTest : FlowTest() {
+    /** Saved on a worker's thread, and changed by the tests with the page open. */
+    override val drawnAsInTheApp = true
 
     private fun deezer() = Providers.byId("deezer")!!.label(app.env)
 
@@ -283,6 +288,81 @@ class GroupPageFlowTest : FlowTest() {
         click(pill)
         waitText(s(R.string.nway_confirm_nothing), ms = 30_000)
         snapshot("to-confirm-nothing")
+        assertTrue("the next run does it", compose.onAllNodes(hasTestTag(PREVIEW_EXACT_TAG)).fetchSemanticsNodes().isEmpty())
+    }
+
+    /** An exact copy whose playlist counts more songs than it lists, and lists none of its own: no run can tell, so the preview says so and takes the yes. */
+    @Test
+    fun anExactCopyThatCountsMoreThanItListsIsConfirmedInThePreview() {
+        val group = tripMix(app.env)
+        fun deezerSide() = Nway.members(app.env, group).first { it.playlist.provider == "deezer" }
+        val workout = FakeWorld.playlist("deezer", "Workout")!!.tracks
+        synchronized(FakeWorld) { workout.clear(); workout += FakeWorld.song("deezer", 20); FakeWorld.hidden += workout.single().id }
+        runBlocking { NwayEdit.change(app.env, group) { d -> d.copy(targets = d.targets.map { it.copy(mode = NwayEdit.Mode.EXACT, asked = false) }) } }
+        repeat(3) { runBlocking { Nway.run(app.env, com.xlollx.songport.sync.SyncEngine(app.env), group) }.forEach { assertTrue("${it.error}", it.ok) } }
+        assertTrue("no run confirms it", deezerSide().down.unconfirmedExact)
+        store.flush()
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        click(s(R.string.nway_to_confirm) + " · " + deezer())
+        val n = synchronized(FakeWorld) { workout.size }
+        waitText(s(R.string.nway_confirm_counts_more, Providers.byId("deezer")!!.displayName, n, n - 1), ms = 30_000)
+        assertFalse(exists(s(R.string.nway_confirm_nothing)))
+        snapshot("to-confirm-counts-more")
+        tap(compose.onNode(hasTestTag(PREVIEW_EXACT_TAG)), "Exact copy, in the preview")
+        waitText(s(R.string.nway_warn_removes))
+        remade()
+        waitText(s(R.string.nway_warn_removes), ms = 30_000)
+        snapshot("to-confirm-counts-more-ask")
+        assertTrue(deezerSide().down.unconfirmedExact)
+        tap(compose.onNode(hasTestTag(NWAY_EXACT_OK_TAG)), "Exact copy, agreed in the preview")
+        waitFor("nothing waits any more") { !deezerSide().down.unconfirmedExact }
+        waitGone(s(R.string.nway_confirm_counts_more, Providers.byId("deezer")!!.displayName, n, n - 1))
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Trip mix")
+        assertFalse("no longer to confirm", exists(s(R.string.nway_to_confirm), substring = true))
+    }
+
+    /** Songs that a playlist stopped listing may be hidden by its service or taken out: the card and the page lead to them until that is settled, not only until the next run. */
+    @Test
+    fun songsInDoubtKeepTheirWayToThePreview() {
+        val group = tripMix(app.env)
+        fun up() = Nway.members(app.env, group).first { it.playlist.provider == "spotify" }.up!!
+        fun run() { runBlocking { Nway.run(app.env, com.xlollx.songport.sync.SyncEngine(app.env), group) }.forEach { assertTrue("${it.error}", it.ok) } }
+        run()
+        // One made private, one taken out: which is which cannot be told.
+        val road = FakeWorld.playlist("spotify", "Road Trip")!!.tracks
+        val (private, out) = road[1].id to road[2].id
+        synchronized(FakeWorld) { FakeWorld.hidden += private; road.removeAll { it.id == out } }
+        repeat(2) { run() }
+        assertEquals("nothing is held on its count any more", 0, store.report(up().lastReportId!!)!!.heldBack)
+        store.flush()
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        val pill = s(R.string.nway_to_confirm) + " · " + Providers.byId("spotify")!!.label(app.env)
+        waitText(pill)
+        snapshot("in-doubt-card")
+        click(pill)
+        waitText(s(R.string.preview_remove_confirm, 2), ms = 30_000)
+        snapshot("in-doubt-preview")
+        clickDesc(s(R.string.nav_back))
+        click("Trip mix")
+        val why = s(R.string.note_multi_hidden, 2, Providers.byId("spotify")!!.displayName, 6, 7)
+        waitText(why)
+        waitText(s(R.string.nway_to_confirm))
+        snapshot("in-doubt-page")
+        // Settled: how the playlist is, and nobody is asked for ever.
+        val open = store.data.pairStates
+        store.update { d -> d.copy(pairStates = d.pairStates.mapValues { (_, p) -> p.copy(hidden = p.hidden.copy(songs = p.hidden.songs.mapValues { it.value.copy(why = com.xlollx.songport.sync.HiddenSongs.Why.SETTLED) })) }) }
+        waitGone(why)
+        assertFalse(exists(s(R.string.nway_to_confirm)))
+        store.update { it.copy(pairStates = open) }
+        waitText(why)
+        tap(compose.onNode(hasTestTag(groupRowTag(null, "spotify", false))), "Spotify's row")
+        click(s(R.string.preview_remove_confirm, 2))
+        click(s(R.string.run_now))
+        waitFor("the songs let go", 60_000) { store.pairState(up())!!.links.let { l -> l.none { (x, y) -> x == private || y == private || x == out || y == out } } && com.xlollx.songport.sync.SyncState.running.value.isEmpty() }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText("Trip mix")
+        assertFalse("nothing waits any more", exists(s(R.string.nway_to_confirm), substring = true))
     }
 
     @Test

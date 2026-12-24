@@ -5033,4 +5033,5 @@
     <string name="note_multi_hidden">未移除：%1$d 首。%2$s 统计有 %4$d 首歌，但只列出了 %3$d 首，所以这些可能是它隐藏的歌，而不是你移除的。它们会留在你的其他播放列表里。如果确实是你移除的，请打开预览并确认。</string>
     <string name="note_multi_hidden_gone">未移除：%1$d 首。这些歌之前就被 %2$s 隐藏，现在已经不在那个播放列表里了。它们会留在你的其他播放列表里。要在那里也移除，请打开预览并确认。</string>
     <string name="note_multi_uncounted">暂未移除：%1$d 首。%2$s 没有给出播放列表的歌曲总数，所以这些歌可能只是没有出现在这次的结果里。如果之后同步时仍然没有，就会移除；要现在移除，请打开预览并确认。</string>
+    <string name="nway_confirm_counts_more">%1$s 统计有 %2$d 首歌曲，但只列出 %3$d 首，因此 Trackhop 无法判断此歌单是否有自己独有的歌曲。如果它可以变得与其他歌单完全一致，请确认。</string>
 </resources>
