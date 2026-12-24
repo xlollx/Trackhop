@@ -101,7 +101,7 @@ class RecipeRunnerTest {
     @Test fun aTotalThatIsOnlyThePagesOwnIsSeenByThePlaylistsCount() = runBlocking {
         site.playlist("p1", "Jazz").songs += (1..130).map { FakeSite.Song("s$it") }
         val r = RecipeFormat.read(FakeSite.RECIPE.replace(""""json": {"operationName": "PlaylistTracks", "variables": {"id": "{playlist.id}", "after": "{cursor}"}, "extensions": {"persistedQuery": {"sha256Hash": "9f2c"}}}""", """"json": {"id": "{playlist.id}", "o": "{offset}"}""")
-            .replace(Regex(""""paging": \{"kind": "cursor".*?\}"""), """"paging": {"kind": "offset", "size": 50, "total": "$.n"}""").replace("$.data.playlist.tracks.edges", "$.l"))
+            .replace(Regex(""""paging": \{"kind": "cursor".*?\}""")) { """"paging": {"kind": "offset", "size": 50, "total": "$.n"}""" }.replace("$.data.playlist.tracks.edges", "$.l"))
         site.answers = { _, c ->
             val page = site.playlists[0].songs.drop(Regex(""""o":(\d+)""").find(c.body!!)!!.groupValues[1].toInt()).take(50)
             json(c, """{"n": ${page.size}, "l": [${page.joinToString(",") { """{"cursor": "c", "node": ${site.node(it)}}""" }}]}""")

@@ -59,9 +59,9 @@ internal class RecipeProvider(private val number: Int, private val services: Diy
     private fun gone(ctx: Env) = ProviderException(ctx.text("diy_playlist_gone", label(ctx)), code = 404)
 
     override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
-        val liked = playlistId == MusicProvider.LIKED_ID
-        val row = if (liked) null else rowOf(ctx, playlistId) ?: throw gone(ctx)
-        val l = asked(ctx) { if (liked) liked() else tracks(row!!.values.mapValues { it.value.first() }, RecipeRunner.count(row[RowField.COUNT])) }
+        val likes = playlistId == MusicProvider.LIKED_ID
+        val row = if (likes) null else rowOf(ctx, playlistId) ?: throw gone(ctx)
+        val l = asked(ctx) { if (likes) liked() else tracks(row!!.values.mapValues { it.value.first() }, RecipeRunner.count(row[RowField.COUNT])) }
         // A couple of songs fewer than the site counts is any playlist; more is a page that did not come.
         missing[playlistId] = if (l.total != null && answeredShort(l.total, l.rows.size)) l.missing else l.unreadable
         return l.rows.map(::track)

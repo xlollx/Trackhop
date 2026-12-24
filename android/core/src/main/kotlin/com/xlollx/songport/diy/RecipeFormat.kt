@@ -87,7 +87,8 @@ object RecipeFormat {
 
     /** Whether [name] can be a service's: letters, digits and single spaces, of any alphabet. */
     fun isName(name: String): Boolean = name.length in 1..MAX_NAME && name.any { it.isLetterOrDigit() } && !PluginManifests.hasUnsafe(name) && "  " !in name && name == name.trim() &&
-        name.all { it == ' ' || it.isLetterOrDigit() || it.isSurrogate() || Character.getType(it).toByte().let { t -> t == Character.NON_SPACING_MARK || t == Character.COMBINING_SPACING_MARK } }
+        generateSequence(0) { i -> i + Character.charCount(name.codePointAt(i)) }.takeWhile { it < name.length }.map(name::codePointAt)
+            .all { it == ' '.code || Character.isLetterOrDigit(it) || Character.getType(it).toByte().let { t -> t == Character.NON_SPACING_MARK || t == Character.COMBINING_SPACING_MARK } }
 
     /** A whole name on the internet, as it is written in an address: small letters, an international one in its `xn--` form, no dot at the end. */
     fun isHost(host: String): Boolean = host.length <= 253 && PluginManifests.isPublicName(host) &&

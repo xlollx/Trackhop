@@ -86,7 +86,7 @@ class RecipeFormatTest {
 
     @Test fun namesAreLettersDigitsAndSpaces() {
         for (n in listOf("Musica Blu", "Музыка", "音楽の森", "Radio 24", "نغم")) assertTrue(n, RecipeFormat.isName(n))
-        for (n in listOf("", " ", " a", "a ", "a  b", "a\nb", "a\u202Eb", "a\u200Bb", "<b>a</b>", "a/b", "a.b", "a%1\$s", "a{b}", "x".repeat(41))) assertFalse(n, RecipeFormat.isName(n))
+        for (n in listOf("", " ", " a", "a ", "a  b", "a\nb", "a\u202Eb", "a\u200Bb", "<b>a</b>", "a/b", "a.b", "a%1\$s", "a{b}", "\uD83C\uDFB7", "a\uD800", "x".repeat(41))) assertFalse(n, RecipeFormat.isName(n))
         refused(VALUE, with("Musica Blu", "Musica\\u202EBlu"), "name")
     }
 
