@@ -235,11 +235,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         return true
     }
 
-    /** The syncs at work, and those that wait for their place or for their turn in a multi sync. Of [env] alone: [SyncState] is of every person on a shared server. */
-    fun underWay(): List<String> {
-        val waiting = Nway.groups(env).mapNotNull { groupBatch(it.id) }.flatMap { it.left }
-        return env.store.data.jobs.map { it.id }.filter { isRunning(it) || it in waiting }
-    }
+    /** The syncs at work, and those that wait for their place or for their turn in a multi sync. */
+    fun underWay(): Set<String> = SyncState.running.value.keys + Nway.groups(env).mapNotNull { groupBatch(it.id) }.flatMap { it.left }
 
     /** "Stop all": each multi sync's run whole ([stopGroup]), and every other sync at work or waiting for its place ([run]). Answers how many syncs. */
     @Synchronized
