@@ -30,6 +30,8 @@ dependencies {
 sourceSets.test.kotlin.srcDir '../core/src/test/diyfind/shared'
 
 test {
+    // The cases it plays are read from :core's folder: a changed one runs these tests again.
+    inputs.dir('../core/src/test/resources/diyfind/cases')
     testLogging {
         events "failed"
         exceptionFormat "full"
