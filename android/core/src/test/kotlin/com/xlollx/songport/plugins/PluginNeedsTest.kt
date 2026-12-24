@@ -115,7 +115,7 @@ class PluginNeedsTest {
         apps = listOf(PluginApp("org.example.bridge", "Bridge", "1.15.6"))
         d.here { assertEquals(listOf(false, false, true, false), jobs.map { PluginNeeds.waits(env, it) }) }
         assertEquals(setOf("c"), d.env.store.data.pluginWaits)
-        d.store.setEnabled(own.id, true)
+        d.add()
         d.here { assertFalse(PluginNeeds.waits(env, jobs[2])) }
         assertEquals(emptySet<String>(), d.env.store.data.pluginWaits)
         assertEquals(jobs, d.env.store.data.jobs)

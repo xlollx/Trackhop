@@ -22,7 +22,7 @@ class JsonPathTest {
 
     @Test fun oneTextForOnePath() {
         for (p in listOf("$", "$.a", "$[*].b", "$.a[0][*].b", "a", "a.b[1]", "@type", "a-b_c")) assertEquals(p, JsonPath.parse(p).toString())
-        for (p in listOf("", "a.[0]", "$a", "a[*", "a]", "[0]", "$[*][*][*]", "a[100]", "a[ 0]", "a.$", "a\nb", "ä")) assertNull(p, JsonPath.parse(p))
+        for (p in listOf("", "a.[0]", "\$a", "a[*", "a]", "[0]", "$[*][*][*]", "a[100]", "a[ 0]", "a.$", "a\nb", "ä")) assertNull(p, JsonPath.parse(p))
     }
 
     @Test fun builtFromItsSteps() {

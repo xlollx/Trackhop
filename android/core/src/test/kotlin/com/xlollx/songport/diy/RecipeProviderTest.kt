@@ -11,7 +11,9 @@ import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.roleOf
 import com.xlollx.songport.sync.MemoryService
+import com.xlollx.songport.sync.RETRY_TICK_MS
 import com.xlollx.songport.sync.SyncEngine
+import com.xlollx.songport.sync.shrinkRereadMs
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -31,7 +33,12 @@ class RecipeProviderTest {
     private val dst = MemoryService("mdst")
     private val p: MusicProvider
 
+    private val reread = shrinkRereadMs
+    private val tick = RETRY_TICK_MS
+
     init {
+        shrinkRereadMs = 0
+        RETRY_TICK_MS = 0
         FileStore.install(env.store)
         DiySwitch.force = true
         Providers.diyServices = { services }
@@ -41,6 +48,8 @@ class RecipeProviderTest {
     }
 
     @After fun tearDown() {
+        shrinkRereadMs = reread
+        RETRY_TICK_MS = tick
         DiySwitch.force = null
         Providers.diyServices = null
         Providers.testDoubles = emptyList()
@@ -184,7 +193,7 @@ class RecipeProviderTest {
             { site.answers = { u, c -> if (u.encodedPath == "/graphql") json(c, """{"data": {"playlist": {"tracks": {"totalCount": 0, "pageInfo": {"hasNextPage": false}, "edges": []}}}}""") else null } },
             { site.answers = { u, c -> if (u.encodedPath == "/v2/playlists") json(c, """{"items": [], "total": 0}""") else null } },
             { site.answers = { _, _ -> throw java.net.ConnectException("Failed to connect") } },
-            { services.signOut(1) },
+            { site.answers = { _, _ -> null }; services.signOut(1) },
         )
         for ((i, breakIt) in breaks.withIndex()) {
             services.mended(1); site.signedIn += "custom.1"; time.now += 60 * 60_000

@@ -8,7 +8,9 @@ import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
 import com.xlollx.songport.plugins.PluginNeeds
+import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.SpotifyProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -35,11 +37,11 @@ class DiyServicesTest {
         fun add(r: Recipe = FakeSite.recipe): DiyService { site.signedIn += DiyServices.TRIAL; return services.add(r) }
         fun export() = here { ConfigBackup.export(env, "test") }
         fun import(text: String) = here { ConfigBackup.import(env, ConfigBackup.read(text)) }
-        fun sync(id: String, provider: String) = env.store.upsertJob(SyncJob(id = id, name = "S", source = PlaylistRef(provider, "p1", "Jazz"), target = PlaylistRef("files", "f", "f")))
+        fun sync(id: String, provider: String) = env.store.upsertJob(SyncJob(id = id, name = "S", source = PlaylistRef(provider, "p1", "Jazz"), target = PlaylistRef("csv", "f", "f")))
     }
 
-    init { DiySwitch.force = true }
-    @After fun tearDown() { DiySwitch.force = null; Providers.diyServices = null; devices.forEach { it.env.dataDir.deleteRecursively() } }
+    init { DiySwitch.force = true; Providers.testDoubles = listOf(LocalFilesProvider, SpotifyProvider()) }
+    @After fun tearDown() { DiySwitch.force = null; Providers.diyServices = null; Providers.testDoubles = emptyList(); devices.forEach { it.env.dataDir.deleteRecursively() } }
 
     private fun named(name: String) = FakeSite.recipe.copy(name = name)
 

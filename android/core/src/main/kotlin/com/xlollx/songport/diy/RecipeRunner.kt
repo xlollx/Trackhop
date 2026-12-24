@@ -273,7 +273,7 @@ class RecipeRunner(
 
         /** What some sites put before their data, so that no other page can run it as a script. */
         private val GUARD = Regex("""^(?:\)]}'?,?|for\s*\(;;\);|while\s*\(1\);)\s*""")
-        /** Data given as a call of the page's own function: `/**/name({…});`. */
+        /** Data given as a call of one of the page's own functions, sometimes after an empty comment. */
         private val CALLED = Regex("""^(?:/\*\*/)?\s*(?:typeof [\w$.]{1,100} === 'function' && )?[A-Za-z_$][\w$.]{0,99}\(\s*(?=[\[{])""")
 
         /** [answer] without what stands around its data. Nothing of it is ever run. */
