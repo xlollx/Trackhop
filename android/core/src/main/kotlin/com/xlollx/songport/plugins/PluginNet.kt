@@ -27,7 +27,8 @@ import java.util.concurrent.TimeUnit
  *
  * - [Reach.PUBLIC] (the registry, a plugin at a fixed address): https only, a domain name, and a name
  *   that resolves to a private, loopback or link-local address is refused at connect time, so a
- *   manifest cannot point Trackhop (Docker especially) at the user's home network.
+ *   manifest cannot point Trackhop (Docker especially) at the user's home network. Over IPv4 only: with
+ *   IPv6 a device of the home has an address like any other of the internet's ([outsideHome]).
  * - [Reach.HOME] (a self-hosted plugin at the address the user typed): https, or plain http when the
  *   host is a home-network or VPN address ([ServerAddresses.isLocal]).
  * - No redirects (a 3xx is a failure), answers read up to a limit and no further, one timeout for
@@ -58,7 +59,7 @@ class PluginNet internal constructor(private val testing: Boolean) {
 
     // Fixed addresses: every address the name resolves to must be on the internet. Never through the system's
     // proxy: the name checked would be the proxy's, and the plugin's own would not be checked at all.
-    private val publicClient: OkHttpClient = client.newBuilder().proxy(Proxy.NO_PROXY).dns(if (testing) Dns.SYSTEM else PublicDns).build()
+    private val publicClient: OkHttpClient = client.newBuilder().proxy(Proxy.NO_PROXY).dns(if (testing) Dns.SYSTEM else PublicDns()).build()
 
     /** Why [url] may not be asked with [reach], or null. */
     fun refusal(url: String, reach: Reach): String? {
@@ -142,7 +143,10 @@ class PluginNet internal constructor(private val testing: Boolean) {
         /** Tests only: also reaches the local mock server at http://localhost. */
         internal fun forTests(): PluginNet = PluginNet(testing = true)
 
-        /** Whether [a] is an address on the internet: not loopback, private, link-local, CGNAT, unique-local, multicast or unspecified. */
+        /**
+         * Whether [a] can be an address on the internet: not loopback, private, link-local, CGNAT, unique-local, multicast or unspecified.
+         * An IPv6 one that can be may still be a device of this home: where Trackhop must not go there, [outsideHome].
+         */
         fun isPublicAddress(a: InetAddress): Boolean {
             if (a.isAnyLocalAddress || a.isLoopbackAddress || a.isLinkLocalAddress || a.isSiteLocalAddress || a.isMulticastAddress) return false
             val b = a.address
@@ -173,12 +177,28 @@ class PluginNet internal constructor(private val testing: Boolean) {
             }
         }
 
-        /** Resolves as the system does, then refuses the name when any of its addresses is not on the internet. */
-        private object PublicDns : Dns {
+        /**
+         * Whether [a] is outside the home for sure. An IPv4 address that is public is. An IPv6 one is not: a printer has its own in
+         * the part the provider gave the house, which nothing in it tells from anybody else's; the router closes it to the outside, not to who is at
+         * home, as Trackhop is. A tunnel's (6to4, Teredo) leads into a house too. The two forms that only carry a public IPv4 address
+         * are as good as that: IPv4-mapped, and 64:ff9b::/96, by which a network with IPv6 alone reaches every IPv4 server (NAT64).
+         */
+        internal fun outsideHome(a: InetAddress): Boolean {
+            if (!isPublicAddress(a)) return false
+            if (a is Inet4Address) return true
+            val start = a.address.take(12).map { it.toInt() and 0xff }
+            return start == NAT64 + List(8) { 0 } || start == List(10) { 0 } + listOf(0xff, 0xff)
+        }
+
+        /**
+         * Resolves as the system does. A name with any address that is surely of a home network is refused; of the others, only those
+         * [outsideHome] are given, and those are the ones called: a name that changes its mind after gains nothing.
+         */
+        internal class PublicDns(private val system: Dns = Dns.SYSTEM) : Dns {
             override fun lookup(hostname: String): List<InetAddress> {
-                val all = Dns.SYSTEM.lookup(hostname)
+                val all = system.lookup(hostname)
                 if (all.any { !isPublicAddress(it) }) throw UnknownHostException("$PRIVATE $hostname resolves to a private or local address")
-                return all
+                return all.filter(::outsideHome).ifEmpty { throw UnknownHostException("$PRIVATE $hostname has IPv6 addresses only, and nothing tells one of those from a device of this home: plugins are called over IPv4") }
             }
         }
     }

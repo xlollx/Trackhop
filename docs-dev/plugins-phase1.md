@@ -115,7 +115,10 @@ the GET part (a plugin can be a folder of JSON files on GitHub Pages).
 
 What the runtime enforces: https only (a self-hosted address on the home network may use http); for a
 fixed address, names that resolve to private, loopback or link-local addresses are refused (IPv4 ones
-carried inside NAT64, 6to4 and mapped IPv6 addresses too); no
+carried inside NAT64, 6to4 and mapped IPv6 addresses too), and it is called over IPv4 only: a device of the
+home has a global IPv6 address like any other server's (`PluginNet.outsideHome`), so a plugin whose host has
+IPv6 alone is refused with those words. Two IPv6 forms are kept, which only carry a public IPv4 address:
+mapped, and NAT64's `64:ff9b::/96`; no
 redirects, no cookies, no extra headers; 10 s to connect, 30 s per call; answers capped while reading;
 at most 4 calls at once per plugin; 5 failures in a row pause it for 5 minutes; nothing is asked for a
 capability the user did not allow; the link sent for `links` must match `urlPatterns`; addresses in
