@@ -294,7 +294,8 @@ object MusicChats {
      */
     suspend fun pollBot(env: Env, token: String, waitS: Int = 0, force: Boolean = false): Boolean {
         val lock = locks.computeIfAbsent(hash(token)) { Mutex() }
-        if (!lock.tryLock()) return false
+        // The one that waits for messages takes its turn after a run that asks; any other leaves the bot to whoever has it.
+        if (waitS > 0) lock.lock() else if (!lock.tryLock()) return false
         try {
             val b = bot(env, token)
             if (!force && b.problem == Problem.OTHER_READER && System.currentTimeMillis() - b.problemAt in 0 until OTHER_READER_MS) return false
