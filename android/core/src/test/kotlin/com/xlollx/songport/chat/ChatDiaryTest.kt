@@ -108,7 +108,7 @@ class ChatDiaryTest {
         repeat(12) { n += look() }
         assertEquals(801, n)
         val texts = telegram.texts()
-        assertTrue(texts.all { it.replace(Regex("<[^>]*>"), "").length <= 4096 && Regex("<a ").findAll(it).count() <= 100 })
+        assertTrue(texts.all { it.replace(Regex("<[^>]*>"), "").replace("&lt;", "<").replace("&gt;", ">").length <= 4096 && Regex("<a ").findAll(it).count() <= 100 })
         assertEquals("each once", (100..900).toList(), texts.flatMap { t -> Regex("""track/s(\d+)""").findAll(t).map { it.groupValues[1].toInt() }.toList() }.sorted())
         assertTrue("a few messages a look", texts.size > 4)
     }

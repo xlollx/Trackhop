@@ -142,6 +142,22 @@ class MusicChatsTest {
         assertTrue(telegram.sent.isEmpty() && telegram.reactions.isEmpty())
     }
 
+    /** Alone there with the bot, a line in small letters is for it: taken when the catalogue knows the song, else the bot says so. */
+    @Test fun aloneWithTheBotSmallLettersAreASongToo() {
+        val c = chat()
+        job(c)
+        runBlocking { MusicChats.look(env, MusicChats.channel(env, c)!!) }
+        web["api.deezer.com"] = """{"data":[{"id":4,"title":"Song Number 4","duration":220,"artist":{"id":1,"name":"Band 4"},"album":{"id":1,"title":"Album"}}],"release_date":"1990-01-01"}"""
+        telegram.says(group, "band 4 - song number 4")
+        assertEquals(1, round().single().added)
+        assertEquals(listOf("d4"), target())
+        assertTrue(telegram.sent.isEmpty())
+        web.clear()
+        telegram.says(group, "band 5 - song number 5")
+        assertTrue(round().isEmpty())
+        assertTrue(telegram.texts().single(), telegram.texts().single().startsWith("chat_say_unsure("))
+    }
+
     /** The tags of the file, never the file. A forwarded message is a message like the others. */
     @Test fun anAudioFileIsTakenByItsTagsAndNeverDownloaded() {
         val c = chat()
@@ -420,7 +436,7 @@ class MusicChatsTest {
     @Test fun aChatASyncReadsIsNotRemovedAndTheFileCarriesNoToken() {
         val c = chat()
         job(c)
-        assertTrue(runCatching { MusicChats.remove(env, c.channel) }.exceptionOrNull()?.message.orEmpty().startsWith("chat_error_used(Sync j"))
+        assertTrue(runCatching { MusicChats.remove(env, c.channel) }.exceptionOrNull()?.message.orEmpty().startsWith("rules_error_used(Sync j"))
         val file = ConfigBackup.export(env, "1")
         assertFalse(file.contains(token))
         val other = ContractEnv()

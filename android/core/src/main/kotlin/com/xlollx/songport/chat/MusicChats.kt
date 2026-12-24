@@ -89,7 +89,7 @@ object MusicChats {
      */
     fun remove(env: Env, channel: String): Boolean {
         if (get(env, channel) == null) return false
-        syncs(env, channel).takeIf { it.isNotEmpty() }?.let { l -> throw ProviderException(env.text("chat_error_used", l.joinToString(", ") { it.name })) }
+        syncs(env, channel).takeIf { it.isNotEmpty() }?.let { l -> throw ProviderException(env.text("rules_error_used", l.joinToString(", ") { it.name })) }
         env.store.updateSettings { s -> s.copy(musicChats = s.musicChats.filter { it.channel != channel }) }
         ChatBooks.delete(env, channel)
         ChatDiary.forget(env, channel)
@@ -158,6 +158,11 @@ object MusicChats {
         if (kv[channel].orEmpty() != p?.name.orEmpty()) kv[channel] = p?.name.orEmpty()
     }
 
+    private const val ALONE = "chat_alone"
+    /** Nobody else is in the chat, as the last [look] found it. */
+    private fun alone(env: Env, channel: String): Boolean = env.keyValues(ALONE)[channel] == "1"
+    private fun alone(env: Env, channel: String, yes: Boolean) { val kv = env.keyValues(ALONE); (if (yes) "1" else "").let { if (kv[channel].orEmpty() != it) kv[channel] = it } }
+
     private fun problem(e: TelegramBot.Refused): Problem? = when {
         e.code == 0 || e.code >= 500 -> Problem.OFFLINE
         e.code == 401 || e.code == 404 -> Problem.TOKEN
@@ -198,6 +203,7 @@ object MusicChats {
             if (type == "private") return Look(username, null, 2).also { chatProblem(env, c.id, null) }
             val members = runCatching { (bot.call("getChatMemberCount", of(id)) as? JsonPrimitive)?.contentOrNull?.toInt() }.getOrNull() ?: 0
             val admin = runCatching { bot.call("getChatMember", of(id) { it.put("user_id", now.id) }).str("status") }.getOrNull().let { it == "administrator" || it == "creator" }
+            alone(env, c.id, members == 2)
             val p = if (type != "channel" && !now.readsAll && !admin) Problem.PRIVACY else null
             chatProblem(env, c.id, p)
             Look(username, p, members, type != "channel")
@@ -370,7 +376,7 @@ object MusicChats {
         if (text.startsWith("/")) return
         val file = m.o.obj("audio") ?: m.o.obj("document")?.takeIf { it.str("mime_type").orEmpty().startsWith("audio/") }
         val found = if (file != null) listOfNotNull(ChatSongs.audio(file.str("performer"), file.str("title"), file.num("duration") ?: 0, file.str("file_name"), m.at))
-            else linked(text, (m.o["entities"] ?: m.o["caption_entities"]) as? JsonArray).let { t -> ChatSongs.text(t, m.at).ifEmpty { maybe(t, m.at) } }
+            else linked(text, (m.o["entities"] ?: m.o["caption_entities"]) as? JsonArray).let { t -> ChatSongs.text(t, m.at).ifEmpty { maybe(t, m.at, m.private || alone(env, m.channel.id)) } }
         if (found.isEmpty()) {
             m.line = when {
                 file != null -> env.text("chat_say_no_name")
@@ -392,10 +398,17 @@ object MusicChats {
         }
     }
 
-    /** The one line that may be a song, where nothing in the message surely is. A longer text is somebody talking. */
-    private fun maybe(text: String, at: Long): List<SongsInText.Found> =
-        if (text.length > 200 || '\n' in text.trim()) emptyList()
-        else SongsInText.read(text).filter { it.named && !it.sure }.takeIf { it.size == 1 }?.map { it.copy(track = it.track.copy(addedAt = at)) }.orEmpty()
+    /**
+     * The one line that may be a song, where nothing in the message surely is. A longer text is somebody
+     * talking, and so is one in small letters ("see you at 8 - maybe later") unless the user is [alone]
+     * there with the bot: other people's words are looked up nowhere and get no answer.
+     */
+    private fun maybe(text: String, at: Long, alone: Boolean): List<SongsInText.Found> {
+        if (text.length > 200 || '\n' in text.trim()) return emptyList()
+        val one = SongsInText.read(text).singleOrNull { it.named } ?: return emptyList()
+        if (!alone && (listOf(one.track.title) + one.track.artists).any { s -> s.firstOrNull { it.isLetter() }?.isLowerCase() == true }) return emptyList()
+        return listOf(one.copy(sure = false, track = one.track.copy(addedAt = at)))
+    }
 
     /** A link to something of a music service that is not one song: an album, a playlist, an artist, a page not read here. */
     private val MUSIC_LINK = Regex("""https?://(?:[a-z0-9-]+\.)*(?:spotify\.com|deezer\.com|tidal\.com|music\.apple\.com|youtube\.com|youtu\.be|music\.amazon\.[a-z.]{2,6}|qobuz\.com|soundcloud\.com|bandcamp\.com)/\S+""", RegexOption.IGNORE_CASE)
