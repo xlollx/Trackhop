@@ -55,7 +55,7 @@ yapıştır* öğesini açın: "Sanatçı - Şarkı adı" satırları bir **dosy
 hizmete gönder* onu bağladığınız bir serviste (Spotify, YouTube Music, Apple Music, TIDAL, Deezer ve
 diğerleri) çalma listesine çevirir; her şarkı, bir senkronizasyonun şarkıları bulduğu şekilde aranır.
 Dosyalar ve listeler hakkında daha fazlası için
-[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (İngilizce).
+[Bir çalma listesini CSV veya M3U olarak dışa aktarma](calma-listesi-csv-aktarma#and-back-in).
 
 ## Zaten bir dosyanız mı var?
 

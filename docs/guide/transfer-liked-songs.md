@@ -1,6 +1,7 @@
 ---
 title: Transfer liked songs between Spotify, YouTube Music, Apple Music and more
 description: Copy liked songs, favourites, saved albums and followed artists between Spotify, YouTube Music, Apple Music, TIDAL, Amazon Music and more, for free, and keep them in sync. No account, no track limit.
+i18n: transfer-liked-songs
 ---
 
 # Transfer your liked songs

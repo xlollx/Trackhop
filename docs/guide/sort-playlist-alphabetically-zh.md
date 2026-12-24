@@ -22,7 +22,7 @@ i18n: sort-alpha
 
 [调整歌单顺序](/zh/reorder)处理的是文件，不需要服务，也不需要登录：
 
-1. **把歌单导出为文件。** Trackhop 可以导出服务上的任何歌单（[Export a playlist to CSV or M3U](export-playlist-csv)，英文）；Exportify 生成的 CSV、M3U 或 XSPF 文件、iTunes 或 Apple Music 媒体库，以及 rekordbox 导出文件也都能打开。
+1. **把歌单导出为文件。** Trackhop 可以导出服务上的任何歌单（[把歌单导出为 CSV 或 M3U](export-playlist-csv-zh)）；Exportify 生成的 CSV、M3U 或 XSPF 文件、iTunes 或 Apple Music 媒体库，以及 rekordbox 导出文件也都能打开。
 2. 把文件**拖到页面上**。
 3. **选择顺序**：按标题或艺人，从 A 到 Z 或从 Z 到 A，从旧到新或从新到旧，或者打乱。页面会按新顺序列出歌曲，所以在保存之前你就能看到结果。
 4. 以你想要的格式**下载**歌单：CSV、M3U、XSPF、JSPF、WPL、ZPL 或纯文本列表。
@@ -47,4 +47,4 @@ i18n: sort-alpha
 
 ## 把排好序的文件放回服务
 
-歌单文件可以作为同步的**来源**：先选 *工具 → 文件歌单 → 导入文件*，再用 *发送到服务*，就能在 Trackhop 能写入的任何服务上生成歌单。详细步骤见 [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in)（英文）。
+歌单文件可以作为同步的**来源**：先选 *工具 → 文件歌单 → 导入文件*，再用 *发送到服务*，就能在 Trackhop 能写入的任何服务上生成歌单。详细步骤见 [把歌单导出为 CSV 或 M3U](export-playlist-csv-zh#and-back-in)。

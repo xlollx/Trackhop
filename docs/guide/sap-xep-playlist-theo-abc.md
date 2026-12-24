@@ -22,7 +22,7 @@ Cũng trên màn hình này, bạn có thể [gộp, tách và xóa bài hát tr
 
 [Sắp xếp lại danh sách phát](/vi/reorder) làm việc trên một tệp, không cần dịch vụ và không cần đăng nhập:
 
-1. **Lấy danh sách phát dưới dạng tệp.** Trackhop xuất được bất kỳ danh sách phát nào từ dịch vụ ([Export a playlist to CSV or M3U](export-playlist-csv), bằng tiếng Anh); tệp CSV của Exportify, tệp M3U hoặc XSPF, thư viện iTunes hoặc Apple Music và bản xuất của rekordbox cũng mở được.
+1. **Lấy danh sách phát dưới dạng tệp.** Trackhop xuất được bất kỳ danh sách phát nào từ dịch vụ ([Xuất danh sách phát ra CSV hoặc M3U](xuat-danh-sach-phat-csv)); tệp CSV của Exportify, tệp M3U hoặc XSPF, thư viện iTunes hoặc Apple Music và bản xuất của rekordbox cũng mở được.
 2. **Thả tệp** vào trang.
 3. **Chọn thứ tự**: theo tên bài hát hoặc nghệ sĩ, A đến Z hoặc Z đến A, cũ nhất hoặc mới nhất trước, hay xáo trộn. Trang liệt kê các bài hát theo thứ tự mới, nên bạn thấy kết quả trước khi lưu bất cứ thứ gì.
 4. **Tải xuống** danh sách phát ở định dạng bạn muốn: CSV, M3U, XSPF, JSPF, WPL, ZPL hoặc một danh sách thuần văn bản.
@@ -47,4 +47,4 @@ Cũ nhất hoặc mới nhất trước chỉ dùng được khi tệp ghi lại
 
 ## Đưa tệp đã sắp xếp trở lại một dịch vụ
 
-Tệp danh sách phát có thể là **nguồn** của một lần đồng bộ: *Tools → File playlists → Import file*, rồi *Send to a service* biến nó thành danh sách phát trên bất kỳ dịch vụ nào Trackhop có thể ghi vào. Hướng dẫn từng bước nằm trong [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (bằng tiếng Anh).
+Tệp danh sách phát có thể là **nguồn** của một lần đồng bộ: *Tools → File playlists → Import file*, rồi *Send to a service* biến nó thành danh sách phát trên bất kỳ dịch vụ nào Trackhop có thể ghi vào. Hướng dẫn từng bước nằm trong [Xuất danh sách phát ra CSV hoặc M3U](xuat-danh-sach-phat-csv#and-back-in).
