@@ -7,6 +7,7 @@ def seed(folder, out):
         if k == "settings": continue
         if isinstance(v, list): a[k] = (a.get(k) or []) + [x for x in v if x not in (a.get(k) or [])]
         elif isinstance(v, dict): a[k] = {**v, **(a.get(k) or {})}
+    a["settings"]["appLock"] = False  # The lock page hid the lists in the first check.
     json.dump(a, open(out, "w"))
     print("CHECK seed: %d syncs, %d multi syncs, %d runs in the history" % (len(a["jobs"]), len(a.get("groups") or []), len(a["reports"])))
 
@@ -32,6 +33,10 @@ def compare(p, q):
         x, y = a.get(k) or {}, b.get(k) or {}
         same = sum(1 for i in x if i in y and y[i] == x[i]) if isinstance(x, dict) else sum(1 for i in x if i in y)
         print("CHECK %s: %d before, %d after, %d the same" % (k, len(x), len(y), same)); bad |= len(y) < len(x)
+        if isinstance(x, dict) and same < len(x):
+            old = sum(1 for i in x if i in y and isinstance(x[i], dict) and all(y[i].get(f) == v for f, v in x[i].items()))
+            new = sorted({f + ("" if not y[i][f] else " (not empty)") for i in x if i in y and isinstance(y[i], dict) for f in y[i] if f not in x[i]})
+            print("CHECK %s: every old field the same in %d of %d; new fields: %s" % (k, old, len(x), new)); bad |= old < len(x)
     s, t = a["settings"], b["settings"]
     print("CHECK settings changed: %s" % ({f: (str(s[f])[:80], str(t.get(f, "(gone)"))[:80]) for f in s if s[f] != t.get(f, "(gone)")} or "none"))
     return bad
