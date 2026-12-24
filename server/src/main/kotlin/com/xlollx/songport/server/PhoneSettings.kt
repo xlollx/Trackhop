@@ -6,6 +6,9 @@ object PhoneSettings {
     private const val LONG = "long-sync"
     private val CHOICES = listOf("ask" to "Ask me each time", "keep" to "Keep the screen on", "leave" to "Stop when I leave Trackhop")
 
+    /** What Trackhop runs on, in the pages' words. */
+    internal fun device(): String = if (Auth.appRedirect != null) "this iPhone" else "this computer"
+
     /** While a long sync is at work: "ask", "keep" the screen on, or stop when the person "leave"s the app. */
     fun longSync(env: ServerEnv): String = env.keyValues(FILE)[LONG]?.takeIf { v -> CHOICES.any { it.first == v } } ?: "ask"
     fun keepLongSync(env: ServerEnv, choice: String) { if (CHOICES.any { it.first == choice }) env.keyValues(FILE)[LONG] = choice }
