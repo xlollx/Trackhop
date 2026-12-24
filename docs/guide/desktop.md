@@ -33,17 +33,15 @@ The current version is **2.4.6** ([what's in it](https://github.com/xlollx/Track
 
 ### Package managers and stores
 
-Scoop, Chocolatey, Homebrew, the Microsoft Store, the Snap Store, itch.io and SourceForge have Trackhop Desktop already; the others are on their way,
-and their commands do not work until the *(soon)* goes away here:
+Trackhop Desktop is also in these:
 
 | Where | Command |
 |---|---|
-| winget (Windows) | `winget install xlollx.Trackhop` *(soon, in review)* |
+| winget (Windows) | `winget install xlollx.Trackhop` |
 | Chocolatey (Windows) | `choco install trackhop` |
 | Scoop (Windows) | `scoop bucket add xlollx https://github.com/xlollx/scoop-bucket`, then `scoop install xlollx/trackhop` |
 | Homebrew (macOS) | `brew install --cask xlollx/tap/trackhop` |
 | Microsoft Store (Windows) | [Trackhop Desktop on the Store](https://apps.microsoft.com/detail/9PFX74Q2XN9P), or `winget install 9PFX74Q2XN9P` (official connections only, see [Services](#services)) |
-| Flathub (Linux) | `flatpak install flathub io.github.xlollx.Trackhop` *(soon)* |
 | Snap Store (Ubuntu and others) | `sudo snap install trackhop`, or *Trackhop* in Ubuntu's App Center |
 | itch.io | [xlollx.itch.io/trackhop](https://xlollx.itch.io/trackhop): the Windows .zip, the macOS .dmg and the Linux .tar.gz of each release, also through the itch app |
 | SourceForge | [sourceforge.net/projects/trackhop](https://sourceforge.net/projects/trackhop/): a mirror of every release's files |

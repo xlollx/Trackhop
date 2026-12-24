@@ -56,6 +56,7 @@ On your phone, on a schedule. No account, no server, no subscription.</p>
   <b>Self-hosted</b> <sub>on your server, NAS or Raspberry Pi</sub><br>
   <a href="https://trackhop.org/guide/docker"><img src="docs/assets/badges/docker.svg" height="56" alt="Run it on Docker"></a>
   <a href="https://github.com/xlollx/umbrel-apps"><img src="docs/assets/badges/umbrel.svg" height="56" alt="Get it on Umbrel (community app store)"></a>
+  <a href="https://trackhop.org/guide/docker#one-click-installs"><img src="docs/assets/badges/unraid.svg" height="56" alt="Get it on Unraid (Community Applications)"></a>
   <a href="https://trackhop.org/guide/docker#one-click-installs"><img src="docs/assets/badges/caprover.svg" height="56" alt="Get it on CapRover (One-Click Apps)"></a>
   <a href="https://trackhop.org/guide/docker#one-click-installs"><img src="docs/assets/badges/dokploy.svg" height="56" alt="Get it on Dokploy (templates)"></a>
 </p>
@@ -236,8 +237,8 @@ move. Trackhop is for keeping playlists in step over time, without handing your 
   then `scoop install xlollx/trackhop`; with [Homebrew](https://github.com/xlollx/homebrew-tap) on a Mac:
   `brew install --cask xlollx/tap/trackhop`. The Mac app is not signed by Apple: the first time,
   *System Settings › Privacy & Security › Open Anyway* ([how](https://trackhop.org/guide/desktop#macos)). On the [Microsoft Store](https://apps.microsoft.com/detail/9PFX74Q2XN9P) (official connections only), also with
-  `winget install 9PFX74Q2XN9P`. With [Chocolatey](https://community.chocolatey.org/packages/trackhop): `choco install trackhop`. *Coming soon, not live yet:* `winget install xlollx.Trackhop` (in review), and
-  `flatpak install flathub io.github.xlollx.Trackhop` ([packaging/](packaging/README.md)).
+  `winget install 9PFX74Q2XN9P`. With winget: `winget install xlollx.Trackhop`; with
+  [Chocolatey](https://community.chocolatey.org/packages/trackhop): `choco install trackhop`. How each one is made: [packaging/](packaging/README.md).
 - **Server (Docker)**: the same engine on a home server or a NAS, with a web page and
   scheduled syncs: `docker run -p 8080:8080 -v trackhop-data:/data ghcr.io/xlollx/trackhop`. Official
   APIs, personal servers and, with a session pasted from your browser (unofficial), YouTube Music, Spotify,
@@ -289,6 +290,7 @@ common errors.
 
 Videos and articles that mention Trackhop (made one? open an issue and tell me):
 
+- ▶ [The best new free apps of 2026 to try](https://www.youtube.com/watch?v=OOUwhhSCNew): بوبوس بالعربي, YouTube (Arabic; title translated)
 - ▶ [17 secret repositories that replace paid software, Vol. 23](https://www.youtube.com/watch?v=iupv33P8Nug&t=170s): Geek nos negócios, YouTube (Portuguese; title translated)
 - ▶ [Trackhop: sync your playlists across all your music services](https://www.youtube.com/shorts/ZMNyeOdYqno): Daniel Bueno, YouTube (Spanish; title translated)
 - ✎ [Trackhop: sync your playlists across all your music services](https://danielbuenotecnologia.wordpress.com/2026/11/25/trackhop-sincroniza-tus-playlists-entre-todos-tus-servicios-de-musica/): Daniel Bueno, tecnología para todos, blog (Spanish; title translated)
@@ -944,7 +946,8 @@ public issue.
   [ivan-s-2001](https://github.com/ivan-s-2001) (from their fork: the idea of reading Yandex Music playlists
   and likes, and the order of the likes).
 - Reports and ideas: [raykai](https://github.com/raykai) (#67, #95, #96, #102, #103), [ingoau](https://github.com/ingoau) (#68, #69),
-  [Echo-Phyber](https://github.com/Echo-Phyber) (#94), [5BosGaming](https://github.com/5BosGaming) (#120),
+  [Echo-Phyber](https://github.com/Echo-Phyber) (#32, titles and covers that follow the source; #94),
+  [BjoernHa](https://github.com/BjoernHa) (#42, a failed add is never sent twice), [5BosGaming](https://github.com/5BosGaming) (#120),
   [carvalho-jefferson](https://github.com/carvalho-jefferson) (#138).
 
 **Testing on real devices.** This project is tested with BrowserStack.
