@@ -43,7 +43,7 @@ class Backup260Test {
         val listed = ContractEnv().apply { store.update { it.copy(jobs = listOf(job), reports = listOf(run("r", 5, 0, song, other))) } }
         Wanted.refresh(listed.store, now)
         ConfigBackup.import(listed, s)
-        assertEquals(listOf(song.title), Wanted.list(listed.store.data).filter { it.got }.map { it.title })
+        assertEquals(listOf(song.title), Wanted.list(listed.store.data, filter = Wanted.Filter(withGot = true)).filter { it.got }.map { it.title })
         // One whose sync never runs here does not wait for ever.
         val idle = ContractEnv().also { ConfigBackup.import(it, s) }
         Wanted.refresh(idle.store, now); assertEquals(1, idle.store.data.wanted.size)

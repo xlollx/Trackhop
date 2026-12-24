@@ -190,9 +190,10 @@ object EncryptedBackup {
         var kept = false
         try {
             var head: String? = null
-            sealed.write { out -> head = EncryptedPieces.split(input, "ciphertext", out) { start -> FORMAT_FIELD.find(start)?.let { it.groupValues[1] != FORMAT } == true } }
-            val e = head?.removePrefix("\uFEFF")?.takeIf { FORMAT in it }?.let { runCatching { json.decodeFromString(Envelope.serializer(), it) }.getOrNull() }
-            if (e?.format != FORMAT) return null
+            sealed.write { out -> head = EncryptedPieces.split(input, "ciphertext", out) { name, text -> name == "format" && text != FORMAT } }
+            val text = head?.takeIf { isEncrypted(it) } ?: return null
+            // Whole, and ours: what is missing or odd in it is of a later version.
+            val e = runCatching { json.decodeFromString(Envelope.serializer(), text.removePrefix("\uFEFF")) }.getOrElse { throw ConfigBackup.Unreadable(ConfigBackup.Unread.NEWER) }
             return Locked(e, sealed).also { kept = true }
         } catch (e: EncryptedPieces.NotWhole) {
             throw ConfigBackup.Unreadable(if (FORMAT in e.head) ConfigBackup.Unread.NOT_WHOLE else ConfigBackup.Unread.NOT_OURS)
@@ -200,8 +201,6 @@ object EncryptedBackup {
             if (!kept) sealed.close()
         }
     }
-
-    private val FORMAT_FIELD = Regex("\"format\"\\s*:\\s*\"([^\"]*)\"")
 
     /**
      * The text sealed in [text]. Throws [WrongPassword] when the password is not its own (or the file

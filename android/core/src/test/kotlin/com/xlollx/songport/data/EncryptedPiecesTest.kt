@@ -143,4 +143,31 @@ class EncryptedPiecesTest {
         locked(changed)!!.use { l -> assertTrue(runCatching { l.contents(password.toCharArray()) }.exceptionOrNull() is EncryptedBackup.WrongPassword) }
         assertTrue(runCatching { platform(Cipher.DECRYPT_MODE, bytes(32), bytes(12), bytes(3), bytes(40)) }.exceptionOrNull() is AEADBadTagException)
     }
+
+    /** A file made to keep who reads it busy (a server takes them from its page): each is gone through once, and nothing piles up. */
+    @Test(timeout = 20_000) fun aFileMadeToBeSlowIsNot() {
+        fun why(text: String) = (runCatching { File(tmp.root, "chosen").let { f -> f.writeText(text); EncryptedBackup.read(f, tmp.root) } }.exceptionOrNull() as ConfigBackup.Unreadable).why
+        val many = "\"a\":\"\",".repeat(120_000)
+        assertEquals(ConfigBackup.Unread.NOT_OURS, why("{$many\"b\":1}"))
+        assertEquals(ConfigBackup.Unread.NOT_WHOLE, why("{\"format\":\"${EncryptedBackup.FORMAT}\",$many"))
+        assertEquals(ConfigBackup.Unread.NOT_OURS, why("[".repeat(900_000)))
+        val slashes = "{\"format\":\"${EncryptedBackup.FORMAT}\",\"ciphertext\":\"" + "\\".repeat(900_000)
+        assertEquals(ConfigBackup.Unread.NOT_WHOLE, why(slashes))
+        // Whole and ours, but not as this version knows it.
+        assertEquals(ConfigBackup.Unread.NEWER, why("$slashes\"}"))
+    }
+
+    /** Each File playlist is read when its turn comes: one deleted after the backup began is left out, and the backup goes on. */
+    @Test fun aPlaylistDeletedMeanwhileDoesNotStopIt() {
+        val env = phone()
+        val gone = File(com.xlollx.songport.providers.LocalFilesProvider.dir(env), "Big.csv")
+        val out = object : ByteArrayOutputStream() {
+            // The first piece is before the list of the files is made.
+            private var pieces = 0
+            override fun write(b: ByteArray, off: Int, len: Int) { super.write(b, off, len); if (++pieces == 2) gone.delete() }
+        }
+        ConfigBackup.write(env, out, "Trackhop test (Android)", history = false)
+        assertFalse(gone.exists())
+        assertEquals(setOf("Città"), ConfigBackup.read(out.toString("UTF-8")).files.keys)
+    }
 }

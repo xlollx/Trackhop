@@ -34,14 +34,16 @@ internal object EncryptedPieces {
     /** An envelope is a few lines beside its ciphertext: more than this before it, and the file is something else. */
     private const val MAX_HEAD = 1_000_000
 
-    /** GCM's text is counted from 2 (its nonce, then the count): the first number seals the tag. */
-    private fun counter(key: ByteArray, nonce: ByteArray): Cipher = Cipher.getInstance("AES/CTR/NoPadding").apply {
-        init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), IvParameterSpec(nonce + byteArrayOf(0, 0, 0, 2)))
-    }
+    /** AES in counter mode from the block [at]: the same sum seals and opens, and of zeros it makes AES of [at] itself. */
+    private fun counter(key: ByteArray, at: ByteArray): Cipher =
+        Cipher.getInstance("AES/CTR/NoPadding").apply { init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), IvParameterSpec(at)) }
+
+    /** The blocks GCM counts: the nonce, then [n]. The first seals the tag, the text starts at the second. */
+    private fun block(nonce: ByteArray, n: Int): ByteArray = nonce.copyOf(16).also { it[15] = n.toByte() }
 
     /** What [write] gives, sealed, in base64 to [out] (left open). */
     fun seal(out: OutputStream, key: ByteArray, nonce: ByteArray, aad: ByteArray, write: (OutputStream) -> Unit) {
-        val cipher = counter(key, nonce)
+        val cipher = counter(key, block(nonce, 2))
         val tag = Tag(key, nonce, aad)
         // Its end is not that of [out].
         val base64 = Base64.getEncoder().wrap(object : BufferedOutputStream(out, PIECE) { override fun close() = flush() })
@@ -71,26 +73,25 @@ internal object EncryptedPieces {
 
     /** The text of [sealed]. Only after [matches]: nothing here says whether the key was the right one. */
     fun text(sealed: () -> InputStream, size: Long, key: ByteArray, nonce: ByteArray): InputStream =
-        BufferedInputStream(CipherInputStream(First(sealed(), size - TAG_BYTES), counter(key, nonce)), PIECE)
+        BufferedInputStream(CipherInputStream(First(sealed(), size - TAG_BYTES), counter(key, block(nonce, 2))), PIECE)
 
     /**
      * GCM's tag (NIST SP 800-38D): a sum over [aad], the sealed bytes and their lengths, each block multiplied by
      * AES(0) in GF(2^128), four bits at a time from a table (Shoup's), then sealed with the count of 1.
      */
     internal class Tag(key: ByteArray, nonce: ByteArray, aad: ByteArray) {
-        private val aes = Cipher.getInstance("AES/ECB/NoPadding").apply { init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES")) }
-        private val mask = aes.doFinal(nonce + byteArrayOf(0, 0, 0, 1))
+        private val mask = counter(key, block(nonce, 1)).doFinal(ByteArray(16))
         private val high = LongArray(16)
         private val low = LongArray(16)
         private var yh = 0L
         private var yl = 0L
-        private val block = ByteArray(16)
+        private val part = ByteArray(16)
         private var held = 0
         private var bytes = 0L
         private val aadBits = aad.size * 8L
 
         init {
-            val h = aes.doFinal(ByteArray(16))
+            val h = counter(key, ByteArray(16)).doFinal(ByteArray(16))
             var vh = long(h, 0)
             var vl = long(h, 8)
             high[8] = vh; low[8] = vl
@@ -117,13 +118,13 @@ internal object EncryptedPieces {
             val end = off + len
             while (at < end) {
                 if (held == 0 && end - at >= 16) { multiply(long(b, at), long(b, at + 8)); at += 16; continue }
-                block[held++] = b[at++]
-                if (held == 16) { held = 0; multiply(long(block, 0), long(block, 8)) }
+                part[held++] = b[at++]
+                if (held == 16) { held = 0; multiply(long(part, 0), long(part, 8)) }
             }
         }
 
         /** A last block that is not whole goes with zeros. */
-        private fun fill() { if (held > 0) { block.fill(0, held); held = 0; multiply(long(block, 0), long(block, 8)) } }
+        private fun fill() { if (held > 0) { part.fill(0, held); held = 0; multiply(long(part, 0), long(part, 8)) } }
 
         private fun multiply(xh: Long, xl: Long) {
             val h = yh xor xh
@@ -166,10 +167,10 @@ internal object EncryptedPieces {
 
     /**
      * Goes through a JSON object, [input] from its start: the text of its [field] goes to [out], out of base64;
-     * the rest is given back as it is, with [field] empty. Null when [other] says the start is not of such a
-     * file (asked with what was read so far each time a value ends), or when there is far too much of it.
+     * the rest is given back as it is, with [field] empty. Null when a text of the object says that it is not
+     * such a file ([other], of its name and the text), or when there is far too much of the rest.
      */
-    fun split(input: InputStream, field: String, out: OutputStream, other: (String) -> Boolean): String? {
+    fun split(input: InputStream, field: String, out: OutputStream, other: (String, String) -> Boolean): String? {
         val inp = BufferedInputStream(input, PIECE)
         val head = ByteArrayOutputStream()
         fun cut() = NotWhole(head.toString("UTF-8"))
@@ -186,7 +187,7 @@ internal object EncryptedPieces {
                 '{', '[' -> { depth++; value = false }
                 '}', ']' -> depth--
                 ':' -> if (depth == 1) { key = last.toString("UTF-8"); value = true }
-                ',' -> if (depth == 1) { value = false; if (other(head.toString("UTF-8"))) return null }
+                ',' -> if (depth == 1) value = false
                 '"' -> if (depth == 1 && value && key == field) {
                     val letters = Letters(inp)
                     try { Base64.getDecoder().wrap(letters).copyTo(out, PIECE) } catch (e: IOException) { throw cut() } catch (e: IllegalArgumentException) { throw cut() }
@@ -204,6 +205,7 @@ internal object EncryptedPieces {
                         last.write(s)
                         if (s == '\\'.code) { val e = inp.read(); if (e < 0) throw cut(); head.write(e); last.write(e) }
                     }
+                    if (depth == 1 && value && other(key, last.toString("UTF-8"))) return null
                 }
             }
         }
@@ -214,9 +216,8 @@ internal object EncryptedPieces {
     private class Letters(private val s: InputStream) : InputStream() {
         var ended = false
         override fun read(): Int {
-            if (ended) return -1
-            val c = s.read()
-            return when (c) { -1 -> -1; '"'.code -> { ended = true; -1 }; '\\'.code -> read(); else -> c }
+            while (!ended) when (val c = s.read()) { '\\'.code -> Unit; '"'.code -> ended = true; else -> return c }
+            return -1
         }
         override fun read(b: ByteArray, off: Int, len: Int): Int {
             var n = 0

@@ -207,11 +207,13 @@ object ConfigBackup {
 
     private val compact = Json(json) { prettyPrint = false }
 
-    /** The File playlists: each one's text is read when its turn comes, not all before the first is written. */
+    /** The File playlists: each one's text is read when its turn comes, not all before the first is written. One deleted meanwhile is left out. */
     private class OnDisk(private val list: List<File>) : AbstractMap<String, String>() {
         override val entries: Set<Map.Entry<String, String>> = object : AbstractSet<Map.Entry<String, String>>() {
             override val size get() = list.size
-            override fun iterator() = list.asSequence().map { java.util.AbstractMap.SimpleImmutableEntry(it.nameWithoutExtension, it.readText()) }.iterator()
+            override fun iterator() = list.asSequence().mapNotNull { f ->
+                try { java.util.AbstractMap.SimpleImmutableEntry(f.nameWithoutExtension, f.readText()) } catch (e: java.io.IOException) { if (f.exists()) throw e else null }
+            }.iterator()
         }
     }
 
