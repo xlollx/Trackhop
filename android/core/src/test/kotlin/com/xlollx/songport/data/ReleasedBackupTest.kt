@@ -54,16 +54,72 @@ class ReleasedBackupTest {
         assertEquals("anna", env.tokens.get("subsonic")!!.extra["user"])
     }
 
-    @Test fun aSetUpWrittenNowHasTheFieldsOf246AndNoOthers() {
+    /** Of the file itself, its first level; what is inside, type by type: [everyKeyOf246IsWhatItWasAndNewOnesAreKnown]. */
+    @Test fun aSetUpWrittenNowHasTheTopFieldsOf246AndOneMore() {
         assertFalse(PluginsSwitch.shown)
         val env = ContractEnv().apply { store.update { state } }
         // Even where a plugin was once installed, by a version that had them on.
         Providers.pluginSources = { error("asked for the plugins while they are off") }
         val now = ConfigBackup.export(env, "test", history = true)
-        assertEquals(json.parseToJsonElement(file("setup-2.4.6.trackhop")).jsonObject.keys, json.parseToJsonElement(now).jsonObject.keys)
+        // One more since 2.5.0: which matches the engine found by itself. 2.4.6 reads past a field it does not know.
+        assertEquals(json.parseToJsonElement(file("setup-2.4.6.trackhop")).jsonObject.keys + "autoMatches", json.parseToJsonElement(now).jsonObject.keys)
         val opened = EncryptedBackup.unwrap(EncryptedBackup.wrap(now, EncryptedBackup.collect(env), password.toCharArray()), password.toCharArray())
         assertNull(opened.secrets.pluginKeys)
         assertFalse(json.encodeToString(EncryptedBackup.Secrets.serializer(), opened.secrets).contains("plugin", ignoreCase = true))
+    }
+
+    /**
+     * Keys and values 2.4.6 does not know, each looked at once: 2.4.6 leaves out a key it does not know
+     * (`ignoreUnknownKeys`), so a new one is harmless where its absence is. A new value of an enum is not:
+     * 2.4.6 cannot read a file that holds it. Add a line here only after thinking of 2.4.6 reading it.
+     */
+    private val known = setOf(
+        // The syncs a day's limit stopped go on by themselves (2.5.0): read by 2.4.6, they wait for the person, as they did there.
+        "data.StoreData.dailyResume", "model.SyncReport.dailyStop",
+        // A turn the person stopped before it started (2.5.0): 2.4.6 shows a run with nothing to do.
+        "model.SyncReport.stopped", "model.SyncReport.roundEnds",
+        // Since when a new sync's time of day counts (2.5.0): 2.4.6 leaves it out, and there that sync waits for a first run by hand, as it always did.
+        "model.SyncJob.timedFrom",
+        // Web plugins (off): written only where some are installed.
+        "data.ConfigBackup.Snapshot.plugins", "data.EncryptedBackup.Secrets.pluginKeys",
+        // The plugins a set-up was using, and the restored syncs that wait for theirs (win/community): left out when there are none.
+        "data.ConfigBackup.Snapshot.pluginsUsed", "data.StoreData.pluginWaits",
+        // Which of a set-up's matches the engine found by itself (2.5.0): 2.4.6 takes them all as chosen, as it did.
+        "data.ConfigBackup.Snapshot.autoMatches",
+        // An exact copy whose own songs wait for a yes (2.5.0), and why a run left them there: 2.4.6 has no such wait and removes them at its next run, as it does for every exact copy.
+        "model.SyncJob.unconfirmedExact", "model.SyncReport.heldWhy",
+        // A multi sync that only reads the playlist it starts from (2.5.0): 2.4.6 brings the list back to it too, as it did.
+        "shared.SharedGroup.copyOnly",
+        // What a source counts and does not list, the songs a playlist keeps to itself and those no listing has shown yet (2.5.0):
+        // the memory of one device, not in the file. 2.4.6 leaves them out and removes as it always did.
+        "data.StoreData.listingGaps", "data.PairState.held", "data.PairState.unseen",
+        // The songs a multi sync's playlist counts and hides (2.5.0), in the same memory: 2.4.6 removes nothing while there are any.
+        "data.PairState.hidden",
+        // What stayed behind, to be said after a restore (2.5.0): 2.4.6 says nothing of it, as it did. Left out when there is nothing.
+        "data.ConfigBackup.Snapshot.sharedLeft", "data.ConfigBackup.Snapshot.folders",
+    )
+    /** Types new since 2.4.6, all of them inside a key above. */
+    private val knownTypes = setOf("sync.ListingGap", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin")
+
+    /** One line per difference between [then] and [now] that nobody has looked at. */
+    private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =
+        then.flatMap { (type, keys) ->
+            val here = now[type] ?: return@flatMap listOf("$type is gone")
+            keys.mapNotNull { (k, v) -> if (here[k] == v) null else "$type.$k was \"$v\", is ${here[k]?.let { "\"$it\"" } ?: "gone"}" } +
+                (here.keys - keys.keys).filter { "$type.$it" !in known }.map { "$type.$it is new" }
+        } + (now.keys - then.keys - knownTypes).map { "$it is new" }
+
+    @Test fun everyKeyOf246IsWhatItWasAndNewOnesAreKnown() {
+        val then = json.decodeFromString<Map<String, Map<String, String>>>(file("shape-2.4.6.json"))
+        val now = SavedShape.now()
+        assertEquals("what is saved changed: see [known]", "", differences(then, now).joinToString("\n"))
+        // And the check sees what it is for.
+        val job = "model.SyncJob"
+        fun with(type: String, k: String, v: String?) = then + (type to (then.getValue(type).let { if (v == null) it - k else it + (k to v) }))
+        assertEquals(1, differences(then, with(job, "enabled", "= Int") + (now - then.keys)).size)
+        assertEquals(1, differences(then, with(job, "enabled", null)).size)
+        assertEquals(1, differences(then, with(job, "somethingNew", "= Boolean")).size)
+        assertEquals(1, differences(then, with("model.Schedule", "EVERY_MINUTE", "value")).size)
     }
 
     /** The state of 2.4.5 as 2.4.6 left it: nothing to move a second time. */

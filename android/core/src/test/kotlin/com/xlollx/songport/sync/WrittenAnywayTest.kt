@@ -63,12 +63,13 @@ class WrittenAnywayTest {
     private fun song(n: Int, id: String) = Track(id = "$id$n", title = "Song number $n", artists = listOf("Band $n"), durationMs = 200_000)
 
     @Before fun setUp() {
+        shrinkRereadMs = 0
         env = ContractEnv()
         src = MemoryService("wsrc"); dst = Server("wdst")
         Providers.testDoubles = listOf(src, dst)
     }
 
-    @After fun tearDown() { Providers.testDoubles = emptyList() }
+    @After fun tearDown() { Providers.testDoubles = emptyList(); shrinkRereadMs = 3_000 }
 
     private fun job(mirror: Boolean, order: Boolean = false) = SyncJob(keepOrder = order, id = "j", name = "j", source = PlaylistRef("wsrc", "p", "p"), target = PlaylistRef("wdst", "t", "t"), mirrorRemovals = mirror)
         .also { env.store.upsertJob(it) }

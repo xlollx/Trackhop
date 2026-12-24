@@ -87,19 +87,19 @@ trackhop run --label Gym --wait
 
 ## Copy the star ratings on many syncs
 
-Turns "Copy star ratings" on for every sync that goes to one service (here Plex: its id is in GET /services). ratings is off, own (the ratings set by hand) or all (those and the ones iTunes derived from the album). The command takes the syncs by name.
+Turns "Copy star ratings" on for every sync that goes to one service (here Navidrome and the other Subsonic servers: the ids are in GET /services). ratings is off, own (the ratings set by hand) or all (those and the ones iTunes derived from the album). The command takes the syncs by name.
 
 **Bash**
 
 ```bash
-ids=$(curl -s -H "$H" "$TH/syncs" | jq -c '[.[] | select(.target.service == "plex") | .id]')
+ids=$(curl -s -H "$H" "$TH/syncs" | jq -c '[.[] | select(.target.service | startswith("subsonic")) | .id]')
 curl -s -X POST -H "$H" -H "Content-Type: application/json" -d '{"syncs": '"$ids"', "ratings": "own"}' "$TH/syncs/bulk"
 ```
 
 **PowerShell**
 
 ```powershell
-$ids = (Invoke-RestMethod -Headers $H "$TH/syncs" | Where-Object { $_.target.service -eq "plex" }).id
+$ids = (Invoke-RestMethod -Headers $H "$TH/syncs" | Where-Object { $_.target.service -like "subsonic*" }).id
 $body = @{ syncs = @($ids); ratings = "own" } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Headers $H -ContentType "application/json" -Body $body "$TH/syncs/bulk"
 ```

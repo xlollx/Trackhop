@@ -13,7 +13,8 @@ faq: transfer
 ## สิ่งที่คุณต้องมี
 
 - [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) บน Android 8.0 หรือใหม่กว่า
-- การสมัครใช้งาน Apple Music และบัญชี Spotify (แบบฟรีหรือ Premium)
+- การสมัครใช้งาน Apple Music และบัญชี Spotify
+  ในแอป Android ใช้บัญชี Spotify แบบฟรีได้: เวอร์ชันจาก GitHub หรือ F-Droid ใช้ได้ทันที ส่วนเวอร์ชันจาก Google Play หรือ AppGallery ต้องเพิ่ม [Trackhop Bridge](google-play-version) ซึ่งฟรี กรณีอื่นต้องใช้คีย์ Spotify ของคุณเอง ซึ่ง Spotify ให้เฉพาะบัญชี Premium
 
 ## ขั้นตอนการใช้งาน
 

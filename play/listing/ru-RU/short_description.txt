@@ -1,1 +1,1 @@
-Перенос и синхронизация плейлистов: Spotify, Apple Music, YouTube Music, TIDAL
+Синхронизация плейлистов: Spotify, YouTube Music, TIDAL, ваш сервер, ваши ключи

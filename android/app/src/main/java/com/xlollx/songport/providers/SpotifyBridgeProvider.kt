@@ -48,6 +48,7 @@ class SpotifyBridgeProvider(override val slot: String = "") : MusicProvider, Web
     override val noteName = "provider_note_spotify_bridge"
     override val supportsLikedSongs = true
     override val supportsLikedTarget = true
+    override val likesComeWhole = true
     override val supportsAlbums = true
     override val supportsArtists = true
     /** Another account: where the WebView keeps profiles apart and the connectors take a slot (see [WebAccounts]). */

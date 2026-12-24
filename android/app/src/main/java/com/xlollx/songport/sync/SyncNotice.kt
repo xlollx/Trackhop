@@ -46,7 +46,7 @@ object SyncNotice {
 
     /** What a worker hands WorkManager: the shared id, the shared content, the dataSync type. */
     fun foregroundInfo(ctx: Context): ForegroundInfo {
-        val n = Notifications.running(ctx, syncs(ctx))
+        val n = Notifications.running(ctx, syncs(ctx), othersWait())
         return if (Build.VERSION.SDK_INT >= 29) ForegroundInfo(Notifications.PROGRESS_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         else ForegroundInfo(Notifications.PROGRESS_ID, n)
     }
@@ -57,7 +57,7 @@ object SyncNotice {
         synchronized(lock) {
             holders++
             if (watcher == null) watcher = scope.launch {
-                combine(SyncState.running, SyncState.paused, SyncState.parked, SyncState.stopping) { _, _, _, _ -> }.collect { refresh(app) }
+                combine(SyncState.running, SyncState.paused, SyncState.parked, SyncState.stopping, SyncState.batches) { _, _, _, _, _ -> }.collect { refresh(app) }
             }
         }
         settle(app)
@@ -97,7 +97,16 @@ object SyncNotice {
         if (synchronized(lock) { holders } == 0 || !Notifications.canPost(ctx)) return
         val syncs = syncs(ctx)
         if (syncs.isEmpty()) return
-        runCatching { ctx.getSystemService(NotificationManager::class.java)?.notify(Notifications.PROGRESS_ID, Notifications.running(ctx, syncs)) }
+        runCatching { ctx.getSystemService(NotificationManager::class.java)?.notify(Notifications.PROGRESS_ID, Notifications.running(ctx, syncs, othersWait())) }
+    }
+
+    /**
+     * True while other syncs than the ones at work wait their turn, and the Stop of the ones at work would not
+     * reach them (that of a multi sync's does: it stops the whole of it).
+     */
+    internal fun othersWait(): Boolean {
+        val running = SyncState.running.value.keys
+        return SyncState.batches.value.values.any { b -> !b.stopped && b.left.any { it !in running } && (b.group == null || b.order.none { it in running }) }
     }
 
     /** Every running sync, by name, with its step: the content of the notification. */

@@ -11,13 +11,14 @@ tab_phone: Android
 tab_computer: Desktop
 tab_server: Auto-hospedado
 tab_cloud: 'Nuvem'
+iphone_note: "<strong>Tem um iPhone ou iPad?</strong> Não há app: o Trackhop é usado pelo Safari, com um servidor seu. <a href='/guide/iphone'>Como funciona</a>"
 play_alt: "Disponível no Google Play"
 play_note: 'Já disponível'
 appgallery_alt: "Explore na Huawei AppGallery"
 appgallery_note: "Sem serviços do Google"
 store_bridge: '<b>Google Play ou AppGallery?</b> Adicione o Trackhop Bridge para YouTube Music, Amazon Music e mais'
 fdroid_alt: Disponível no F-Droid
-fdroid_note: Compilado a partir do código-fonte · novas versões chegam alguns dias depois
+fdroid_note: "Compilado a partir do código-fonte · pode estar várias versões atrás do GitHub"
 obtainium_alt: Disponível no Obtainium
 obtainium_note: Cada versão na hora, atualiza sozinho
 github_alt: Baixe o APK no GitHub
@@ -58,8 +59,8 @@ card1_title: De qualquer serviço para qualquer serviço
 card1: "Playlists, músicas curtidas, álbuns salvos e artistas seguidos. Ou cole o link de qualquer playlist pública. Novo na 2.0: uma playlist compartilhada com amigos que usam cada um o seu serviço. Novo na 2.1: várias playlists compartilhadas com um só convite."
 card2_title: De forma agendada
 card2: "A cada hora, a cada 6 horas, diariamente ou semanalmente. Só adições, ou também as remoções, mantendo a ordem da origem. Bidirecional também, remoções incluídas."
-card3_title: Nada no chute
-card3: "Uma prévia antes de cada sincronização. As faixas não encontradas vão para revisão: escolha a certa uma vez e o Trackhop lembra."
+card3_title: A última palavra é sua
+card3: "Uma prévia antes de cada sincronização. As faixas não encontradas e as correspondências incertas vão para revisão: escolha a certa uma vez e o Trackhop lembra."
 card4_title: Suas contas continuam suas
 card4: Você entra pela página de cada serviço. Os tokens de acesso são criptografados no celular e nunca saem dele.
 card5_title: Seu próprio servidor de música
@@ -79,7 +80,7 @@ one3: "Músicas que aparecem duas vezes, mesmo de outro álbum, encontradas e re
 one3_href: "/guide/remove-duplicates-spotify"
 one4_title: "Conserte as músicas em cinza"
 one4: "Faixas que não tocam mais trocadas por uma versão que toca, no mesmo lugar. Com Desfazer."
-one4_href: "/guide/fix-greyed-out-songs"
+one4_href: "/guide/musicas-indisponiveis-spotify"
 one5_title: "Seu Hopback, quando quiser"
 one5: "Artistas principais, décadas e sua idade musical num card para os stories, quando quiser, com histórico."
 one5_href: "/guide/hopback-retrospectiva-musical"
@@ -97,7 +98,7 @@ group_sources: Fontes e arquivos
 read_only: somente leitura
 pasted_text: Texto colado
 why_title: Por que não um serviço de transferência online?
-why_intro: 'Soundiiz, TuneMyMusic e FreeYourMusic são bons para uma mudança única. O Trackhop serve para manter as playlists em dia ao longo do tempo, sem entregar suas contas a ninguém. Lado a lado: <a href="/guide/soundiiz-alternative">Trackhop e Soundiiz</a>, <a href="/guide/tunemymusic-alternative">Trackhop e TuneMyMusic</a>.'
+why_intro: 'Soundiiz, TuneMyMusic e FreeYourMusic são bons para uma mudança única. O Trackhop serve para manter as playlists em dia ao longo do tempo, sem entregar suas contas a ninguém. Lado a lado: <a href="/guide/alternativa-gratuita-soundiiz">Trackhop e Soundiiz</a>, <a href="/guide/alternativa-gratuita-tunemymusic">Trackhop e TuneMyMusic</a>.'
 why_them: Serviços de transferência online
 why_rows:
   - [Onde roda, No seu celular, Nos servidores deles]
@@ -133,7 +134,7 @@ data2: 'Os tokens de acesso ficam criptografados no celular e nunca são enviado
 start_title: Comece
 start_intro: 'Android 8.0 ou superior, em inglês, italiano, francês, alemão, espanhol, português, polonês, russo, turco, chinês, japonês e coreano. Não sabe qual versão pegar? <a href="/guide/versions">Qual Trackhop?</a> compara as opções. O <a href="/guide/">guia</a> acompanha a primeira sincronização e os erros mais comuns; se algo não funcionar como descrito, <em>Registro → Reportar no GitHub</em> abre um relato com os detalhes já preenchidos.'
 start_apk: ou o APK do GitHub
-step_by_step: 'Passo a passo: <a href="/guide/spotify-to-youtube-music">do Spotify para o YouTube Music</a> · <a href="/guide/apple-music-to-spotify">do Apple Music para o Spotify</a> · <a href="/guide/spotify-to-tidal">do Spotify para o TIDAL</a> · <a href="/guide/spotify-to-apple-music">do Spotify para o Apple Music</a> · <a href="/guide/youtube-music-to-spotify">do YouTube Music para o Spotify</a> · <a href="/guide/deezer-to-spotify">do Deezer para o Spotify</a> · <a href="/guide/amazon-music-to-spotify">do Amazon Music para o Spotify</a> · <a href="/guide/spotify-to-navidrome-jellyfin">do Spotify para Navidrome, Jellyfin ou Plex</a> · <a href="/guide/export-playlist-csv">uma playlist em CSV ou M3U</a> · <a href="/guide/shazam">seus Shazams em uma playlist</a>. Guias em português: <a href="/guide/primeiros-passos">Primeiros passos com o Trackhop</a> · <a href="/guide/transferir-playlist">Transferir playlists entre Spotify, YouTube Music, Apple Music e Deezer</a>.'
+step_by_step: 'Passo a passo: <a href="/guide/transferir-spotify-youtube-music">do Spotify para o YouTube Music</a> · <a href="/guide/transferir-apple-music-spotify">do Apple Music para o Spotify</a> · <a href="/guide/transferir-spotify-tidal">do Spotify para o TIDAL</a> · <a href="/guide/transferir-spotify-apple-music">do Spotify para o Apple Music</a> · <a href="/guide/transferir-youtube-music-spotify">do YouTube Music para o Spotify</a> · <a href="/guide/transferir-deezer-spotify">do Deezer para o Spotify</a> · <a href="/guide/amazon-music-to-spotify">do Amazon Music para o Spotify</a> · <a href="/guide/transferir-spotify-amazon-music">do Spotify para o Amazon Music</a> · <a href="/guide/playlists-do-spotify-no-navidrome-jellyfin-plex">do Spotify para Navidrome, Jellyfin ou Plex</a> · <a href="/guide/export-playlist-csv">uma playlist em CSV ou M3U</a> · <a href="/guide/shazam">seus Shazams em uma playlist</a>. Guias em português: <a href="/guide/primeiros-passos">Primeiros passos com o Trackhop</a> · <a href="/guide/transferir-playlist">Transferir playlists entre Spotify, YouTube Music, Apple Music e Deezer</a>.'
 no_phone: 'Sem um celular Android à mão? <a href="#docker">Experimente o Trackhop Desktop</a> no Windows ou Linux, ou a versão Docker.'
 play_bridge: 'Usa a versão do Google Play ou AppGallery? <a href="https://github.com/xlollx/Trackhop-Bridge/releases/latest"><strong>Baixe o Trackhop Bridge</strong></a>, o plugin que adiciona YouTube Music, Amazon Music, e Spotify e Apple Music sem chaves de desenvolvedor (interfaces web não oficiais: leia as notas dele antes).'
 thanks_title: Obrigado

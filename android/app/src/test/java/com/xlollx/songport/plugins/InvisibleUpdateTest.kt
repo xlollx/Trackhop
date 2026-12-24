@@ -332,11 +332,12 @@ class InvisibleUpdateTest {
         assertNothingChanged(store)
     }
 
-    /** Every connector 2.4.6 offers, in its order: no build loses one, and none is added by the plugins. */
+    /** Every connector 2.4.6 offers, in its order: no build loses one, and none is added by the plugins. New since: Yandex Music, not in the store builds. */
     @Test fun theBuildOffersTheSameServices() {
         start()
         val tunefind = if (BridgePlugin.builtIn) listOf("tunefind_web") else emptyList()
-        assertEquals(SERVICES.flatMap { if (it == "subsonic") tunefind + it else listOf(it) }, Providers.services().map(MusicProvider::serviceId))
+        val yandex = if (BridgePlugin.builtIn) listOf("yandex_music") else emptyList()
+        assertEquals(SERVICES.flatMap { if (it == "subsonic") tunefind + it else if (it == "radio") listOf(it) + yandex else listOf(it) }, Providers.services().map(MusicProvider::serviceId))
     }
 
     companion object {

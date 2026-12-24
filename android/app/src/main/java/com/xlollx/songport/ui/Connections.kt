@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicLong
  * Which connectors are signed in, read once off the main thread and shared by the screens that only
  * need to know it (the sync editors above all). Asking a web connector costs a call to the connectors
  * (another app on the Play build) and an OAuth one a read of the encrypted store: done for every
- * service each time "One target" ↔ "Several targets" swapped the editors, it froze the screen.
+ * service each time the classic sync ↔ the multi sync swapped the editors, it froze the screen.
  *
  * Kept up to date: read again when the app comes back to the front, dropped when it leaves (a sign-in
  * happens in another screen or app), one service dropped whenever its sign-in is written or taken

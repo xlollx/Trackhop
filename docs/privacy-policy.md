@@ -4,7 +4,7 @@ description: "How Trackhop handles your data: service tokens and server password
 ---
 # Trackhop – Privacy Policy / Informativa sulla privacy
 
-_Last updated / Ultimo aggiornamento: 2026-12-22_
+_Last updated / Ultimo aggiornamento: 2026-12-23_
 
 ## English
 
@@ -24,15 +24,23 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   with the Android Keystore, and used solely to read and modify your playlists at your request. They
   are never sent to the developer or third parties. Remove them with "Disconnect" or by uninstalling.
 - **Personal server credentials** (Subsonic/Navidrome, Jellyfin, Plex and the others) and Last.fm/ListenBrainz **usernames** entered by the user: stored encrypted on the device only, used only towards the server you specify.
+- **Yandex Music token (experimental; GitHub and F-Droid version, Docker and Desktop, not the store versions)**: the
+  token you paste is kept on your device or server and sent only to Yandex Music (api.music.yandex.net), to
+  read your account's number and name, your playlists and your liked songs. Nothing is written there. "Disconnect" deletes it.
 - **Playlist content** (titles, artists, ISRC) read from the connected services to run syncs, plus a
   local match cache. Stays on the device.
 - **Exact recording lookups (optional, on by default)**: for a track without an ISRC, the app asks Deezer's
   public catalogue (api.deezer.com) for the recording's ISRC: an anonymous search by title and artist, no
   account or token. Off in Settings › General.
-- **MusicBrainz lookups (only with a personal server as target)**: when a sync writes to Navidrome/Subsonic,
+- **MusicBrainz lookups in syncs (optional, on by default)**: when a sync writes to Navidrome/Subsonic,
   Jellyfin, Emby or Plex, the app asks the public music database MusicBrainz (musicbrainz.org) which
-  recordings a track's ISRC stands for, to find the file tagged with that recording. An anonymous request
-  carrying the ISRC only: no account, token or playlist. Answers are kept on the device.
+  recordings a track's ISRC stands for, to find the file tagged with that recording, and, for songs not
+  found, the piece's other titles and, for Lidarr's list, the artist's id by name. When an artist's name
+  is written in another script than Latin, a sync to any service asks for the artist's other names.
+  Anonymous requests carrying the ISRC, an id MusicBrainz gave, or the artist's name (with an album's title
+  when several artists share it): no account, token or playlist. Answers are kept on the device. Off with the
+  same switch, Exact recording via Deezer in Settings › General: syncs then ask MusicBrainz nothing. The
+  features below that name MusicBrainz (Concerts, Setlists, Records, Artist alerts…) still ask it, when each says.
 - **Podcast directory lookups (only for followed podcasts)**: to match a show across services and to write
   an OPML file, the app asks Apple's public podcast directory (itunes.apple.com) for a show by its name or
   its Apple id. An anonymous request with the show's name or id only: no account, token or other data.
@@ -191,6 +199,10 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   richiesta. Non vengono mai inviati allo sviluppatore né a terzi. Si eliminano con "Scollega" o
   disinstallando l'app.
 - **Credenziali dei server personali** (Subsonic/Navidrome, Jellyfin, Plex e gli altri) e **nomi utente** Last.fm/ListenBrainz inseriti dall'utente: salvati cifrati solo sul dispositivo, usati solo verso il server indicato.
+- **Token di Yandex Music (sperimentale; versione GitHub e F-Droid, Docker e Desktop, non le versioni degli
+  store)**: il token che incolli resta sul tuo dispositivo o server e viene inviato solo a Yandex Music
+  (api.music.yandex.net), per leggere numero e nome dell'account, le tue playlist e i brani che ti piacciono.
+  Lì non viene scritto nulla. "Scollega" lo cancella.
 - **Contenuto delle playlist** (titoli, artisti, ISRC) letto dai servizi collegati per eseguire le sync e
   una cache locale degli abbinamenti. Restano sul dispositivo.
 - **Ricerca della registrazione esatta (facoltativa, accesa all'inizio)**: per un brano senza ISRC, l'app

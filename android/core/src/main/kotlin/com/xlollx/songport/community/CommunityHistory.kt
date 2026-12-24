@@ -84,9 +84,9 @@ internal class CommunityHistory(private val dir: File, private val vault: TokenV
         try { write(listOf(r) + read().filter { it.code != r.code }) } catch (e: Exception) { vault.clear(keyId(r.code)); throw e }
     }
 
-    /** [code] is [r] from now on, with the same key: what was [SentReport.pending] is found. */
+    /** [code] is [r] from now on, with the same key: what was [SentReport.pending] is found. Fails, changing nothing, when that key cannot be read. */
     fun replace(code: String, r: SentReport) = synchronized(lock) {
-        val key = key(code) ?: return@synchronized
+        val key = checkNotNull(key(code)) { "the report's key cannot be read" }
         vault.set(keyId(r.code), Tokens(accessToken = key))
         write(read().filter { it.code != r.code }.map { if (it.code == code) r else it })
         if (r.code != code) runCatching { vault.clear(keyId(code)) }
@@ -105,9 +105,17 @@ internal class CommunityHistory(private val dir: File, private val vault: TokenV
 
     fun key(code: String): String? = vault.get(keyId(code))?.accessToken
 
-    private fun read(): List<SentReport> = runCatching { json.decodeFromString<List<SentReport>>(file.readText()) }.getOrDefault(emptyList())
+    private fun read(): List<SentReport> = stored().getOrDefault(emptyList())
+    private fun stored() = runCatching { json.decodeFromString<List<SentReport>>(file.readText()) }
 
-    private fun write(list: List<SentReport>) = AtomicFiles.write(file, json.encodeToString(list))
+    private fun write(list: List<SentReport>) {
+        // One that cannot be read (cut short, a newer version's) is set aside before it is written over, under a name of its own.
+        if (file.isFile && stored().isFailure) {
+            val stamp = "${file.name}.damaged-${System.currentTimeMillis()}"
+            file.renameTo(generateSequence(1) { it + 1 }.map { File(dir, if (it == 1) stamp else "$stamp-$it") }.first { !it.exists() })
+        }
+        AtomicFiles.write(file, json.encodeToString(list))
+    }
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }

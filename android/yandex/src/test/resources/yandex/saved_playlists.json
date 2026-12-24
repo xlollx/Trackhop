@@ -1,0 +1,4 @@
+{"result": [
+  {"timestamp": "2026-05-02T10:00:00+03:00", "playlist": {"kind": 3, "title": "Чужая подборка", "trackCount": 9, "owner": {"uid": 8002}, "visibility": "public", "cover": {"uri": "http://covers.example/b/%%"}}},
+  {"timestamp": "2026-05-01T10:00:00+03:00", "playlist": {"kind": 11, "title": "Осенняя дорога", "trackCount": 4, "owner": {"uid": 7001}, "visibility": "private"}}
+]}

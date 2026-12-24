@@ -23,6 +23,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Tunefind](tunefind): the songs of a TV episode, season, film or game from its Tunefind link, plus your favourites and new songs of titles you follow.
 - [Gaana](gaana): your Gaana playlists and favourite songs with a quick sign-in (experimental), or a public Gaana playlist as the source of a sync, from its link.
 - [KKBOX](kkbox): a public KKBOX playlist or chart as the source of a sync, from its link, with your own free Open API key (catalogue only).
+- [Yandex Music](yandex-music): your playlists and liked songs as the source of a sync, read only, with a token of your own (experimental and unofficial, not yet tried by us on a real account).
 - [Favourites, labels and tags](organise-syncs): star, colour, tag and arrange your syncs; card sizes, tiles, tablets.
 - [Notifications on Telegram, ntfy, Discord and more](notification-channels): a message when a sync changes something or fails.
 - [YouTube Music on Echo devices](youtube-music-on-alexa): why Alexa can't play it, the same playlist on Spotify or Amazon Music with Trackhop, or Bluetooth ([Italiano](youtube-music-su-alexa)).
@@ -30,12 +31,13 @@ description (architecture, matching, services and their limits) stays in the
 - [YouTube Music with your own Google key](youtube-google-key): the free key for the official YouTube route, every click, and every Google error fixed.
 - [Is it safe?](security): every download checked on VirusTotal, the files' SHA-256 and how Trackhop is built.
 - [Reporting a problem](reporting-a-problem): the diagnostic report, and what makes a report useful.
-- [Help add a service from your country](help-add-a-service): Yandex Music, NetEase, Pandora and other services the developer cannot sign in to; how to record the website safely and what to send ([Русский](help-add-a-service-ru), [中文](help-add-a-service-zh)).
+- [Help add a service from your country](help-add-a-service): VK Music, NetEase, Pandora and other services the developer cannot sign in to; how to record the website safely and what to send ([Русский](help-add-a-service-ru), [中文](help-add-a-service-zh)).
 - [Cards](cards): "how compatible are we?" between two playlists, and the playlist poster with a QR code.
 - [Unplayable tracks](unplayable-tracks): the greyed-out tracks in your playlists, and how Trackhop replaces them.
 - [Trackhop Desktop (Windows, macOS, Linux)](desktop): the engine as a program on your computer, no Docker needed.
 - [Trackhop on a server (Docker)](docker). Scheduled syncs on a home server or a NAS, with a web page.
 - [Trackhop on iPhone and iPad](iphone): no App Store app; your own Trackhop server on the home screen, like an app ([Italiano](trackhop-su-iphone)).
+- [An old Android phone as your music sync server](android-phone-server): left at home on a charger, it syncs for your iPhone, with no computer or NAS ([Italiano](vecchio-telefono-android-server)).
 - [The trackhop command](cli): run syncs, read their results, add and remove tracks from a terminal or a script, with Desktop or Docker.
 - [Recipes: scripts for common jobs](api-recipes): ready-to-copy bash and PowerShell for the API and the command (run every sync, star ratings on many syncs, saved matches, the Wanted list for Lidarr, backups).
 
@@ -66,13 +68,14 @@ description (architecture, matching, services and their limits) stays in the
 **Step by step**
 - [Sync Spotify playlists to YouTube Music](spotify-to-youtube-music), and keep them in sync.
 - [Transfer Apple Music playlists to Spotify](apple-music-to-spotify), no Mac or iPhone needed.
-- [Move Spotify playlists to TIDAL](spotify-to-tidal), with exact ISRC matching.
+- [Transfer Spotify playlists and liked songs to TIDAL](spotify-to-tidal), saved albums and followed artists too.
 - [Transfer Spotify playlists to Apple Music](spotify-to-apple-music), and keep adding new songs.
 - [Transfer YouTube Music playlists to Spotify](youtube-music-to-spotify), on the phone or a computer.
 - [Transfer Deezer playlists to Spotify](deezer-to-spotify), favourites included.
 - [Transfer Amazon Music playlists to Spotify](amazon-music-to-spotify), or the other way round.
-- [Transfer TIDAL playlists to Spotify](tidal-to-spotify), with exact ISRC matching.
-- [Transfer Spotify playlists to Deezer](spotify-to-deezer) and [to Amazon Music](spotify-to-amazon-music).
+- [Transfer TIDAL playlists to Spotify](tidal-to-spotify), liked tracks, albums and artists too.
+- [Transfer Spotify playlists to Deezer](spotify-to-deezer).
+- [Spotify to Amazon Music](spotify-to-amazon-music): playlists, and liked songs, albums and artists into their own places.
 - [Apple Music to YouTube Music, and back](apple-music-to-youtube-music).
 - [A YouTube playlist to Spotify](youtube-to-spotify): music videos read as songs.
 - [Spotify and Qobuz, both ways](spotify-qobuz).
@@ -85,7 +88,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Free playlist sync](free-playlist-sync): no paid plan, no track limit, no account.
 - [Transfer liked songs](transfer-liked-songs), favourites and saved albums.
 - [Merge playlists and remove duplicates](merge-playlists-remove-duplicates).
-- [Sync Spotify playlists to Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin), from your own library.
+- [Spotify playlists on Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin), made from the files you already have.
 - [Export a playlist to CSV or M3U](export-playlist-csv), and back up all of them.
 - [Your Shazams in a playlist](shazam): every song you Shazam, on any service.
 - [Songs from a radio, in a playlist](radio): what a station plays in the hours you choose, on any service.
@@ -98,7 +101,7 @@ description (architecture, matching, services and their limits) stays in the
 - [Turn a text list into a playlist](text-list-to-playlist): "Artist - Title" lines to a playlist file, or to a playlist on any service.
 - In your browser, from files: [compare two playlists](/compare), [find and remove duplicates](/duplicates), [merge playlists](/merge), [reorder a playlist](/reorder), [turn a text list into a playlist](/text-to-playlist), [playlist stats](/stats), a [list for Lidarr](/lidarr-list), a ["Listen on any service" button](/button) for your site.
 - [Every music service Trackhop works with](/services) · [What's new](/whats-new).
-- [Fix greyed-out songs](fix-greyed-out-songs): unplayable tracks swapped for versions that play.
+- [Greyed-out or missing songs](fix-greyed-out-songs): why it happens, what to do by hand, and how to swap in versions that play.
 - [Hopback, whenever you want](hopback), from any service, with history.
 - Hopback in other languages: [Deutsch](hopback-jahresrueckblick) · [Español](hopback-resumen-musical) · [Français](hopback-bilan-musical) · [Italiano](hopback-quando-vuoi) · [Polski](hopback-podsumowanie-roku) · [Português](hopback-retrospectiva-musical) · [Русский](hopback-itogi-goda) · [Türkçe](hopback-yil-ozeti) · [Українська](hopback-pidsumky-roku) · [Bahasa Indonesia](hopback-rekap-musik) · [Tiếng Việt](hopback-tong-ket-nam) · [हिन्दी](hopback-saal-ka-sangeet) · [ไทย](hopback-sarup-pi) · [日本語](hopback-ja) · [한국어](hopback-ko) · [中文](hopback-zh).
 - [Without a paid service](without-a-paid-service): new music every week on free YouTube Music, Spotify, Deezer or SoundCloud accounts.
@@ -128,18 +131,38 @@ description (architecture, matching, services and their limits) stays in the
 - [Spotify's "Import your music" vs Trackhop](spotify-import-alternative): what the built-in tools do not do.
 
 **In other languages**
-- [Français](transferer-playlists) · [Deutsch](playlists-uebertragen) · [Polski](przenoszenie-playlist) · [Русский](perenos-pleylistov) · [Türkçe](calma-listesi-aktarma) · [日本語](playlist-transfer-ja) · [한국어](playlist-transfer-ko) · [中文](playlist-transfer-zh)
+- [Polski](przenoszenie-playlist) · [Русский](perenos-pleylistov) · [Türkçe](calma-listesi-aktarma) · [日本語](playlist-transfer-ja) · [한국어](playlist-transfer-ko) · [中文](playlist-transfer-zh)
+
+**Auf Deutsch**
+- [Playlists zwischen Spotify, YouTube Music, Apple Music und Deezer übertragen](playlists-uebertragen), kostenlos und synchron.
+- [Spotify zu TIDAL](spotify-zu-tidal), [Spotify zu Amazon Music](spotify-zu-amazon-music) und [YouTube Music zu Spotify](youtube-music-zu-spotify), auch Lieblingssongs, Alben und Künstler.
+- [Spotify-Playlists in Navidrome, Jellyfin oder Plex](spotify-playlists-navidrome-jellyfin-plex), aus deinen eigenen Dateien.
+- [Spotify-Songs ausgegraut oder verschwunden](spotify-songs-ausgegraut): was hilft.
+
+**En français**
+- [Transférer des playlists entre Spotify, YouTube Music, Apple Music et Deezer](transferer-playlists), gratuitement et synchronisées.
+- [Spotify vers TIDAL](transferer-spotify-tidal), [Spotify vers Amazon Music](transferer-spotify-amazon-music) et [YouTube Music vers Spotify](transferer-youtube-music-spotify), titres likés, albums et artistes compris.
+- [Playlists Spotify sur Navidrome, Jellyfin ou Plex](playlists-spotify-sur-navidrome-jellyfin-plex), avec les fichiers que tu as déjà.
+- [Titres grisés ou disparus sur Spotify](titres-grises-spotify) : que faire.
 
 **En español**
 - [Transferir playlists entre Spotify, YouTube Music, Apple Music y Deezer](transferir-playlists), gratis y sincronizadas.
+- [De Spotify a TIDAL](pasar-spotify-a-tidal), [de Spotify a Amazon Music](pasar-spotify-a-amazon-music) y [de YouTube Music a Spotify](pasar-youtube-music-a-spotify), también las canciones que te gustan, los álbumes y los artistas.
+- [Playlists de Spotify en Navidrome, Jellyfin o Plex](playlists-de-spotify-en-navidrome-jellyfin-plex), con los archivos que ya tienes.
+- [Canciones en gris o desaparecidas en Spotify](canciones-en-gris-spotify): qué hacer.
 
 **Em português**
 - [Transferir playlists entre Spotify, YouTube Music, Apple Music e Deezer](transferir-playlist), grátis e sincronizadas.
+- [Do Spotify para o TIDAL](transferir-spotify-tidal), [do Spotify para o Amazon Music](transferir-spotify-amazon-music) e [do YouTube Music para o Spotify](transferir-youtube-music-spotify), com músicas curtidas, álbuns e artistas.
+- [Playlists do Spotify no Navidrome, Jellyfin ou Plex](playlists-do-spotify-no-navidrome-jellyfin-plex), com os arquivos que você já tem.
+- [Músicas indisponíveis ou que sumiram do Spotify](musicas-indisponiveis-spotify): o que fazer.
 
 **In italiano**
 - [Trasferire playlist tra Spotify, YouTube Music, Apple Music e Amazon Music](trasferire-playlist), gratis e sincronizzate.
-- [Alternativa gratuita a Soundiiz e TuneMyMusic](alternativa-soundiiz): niente account, niente limiti.
+- Alternativa gratuita a [Soundiiz](alternativa-soundiiz) e a [TuneMyMusic](alternativa-tunemymusic): niente account, niente limiti.
 - [Da Spotify ad Apple Music](trasferire-playlist-spotify-apple-music) e [da Spotify a YouTube Music](trasferire-playlist-spotify-youtube-music), gratis.
+- [Da Spotify a TIDAL](trasferire-playlist-spotify-tidal) e [da Spotify ad Amazon Music](trasferire-playlist-spotify-amazon-music), anche brani preferiti, album e artisti.
+- [Le playlist di Spotify su Navidrome, Jellyfin o Plex](playlist-spotify-navidrome-jellyfin-plex), con i file che hai già.
 - [Salvare Discover Weekly prima che cambi](salvare-discover-weekly) · [Backup automatico delle playlist](backup-playlist-spotify) · [Rimuovere i brani doppi](rimuovere-duplicati-playlist) · [Sistemare i brani in grigio](brani-non-riproducibili) · [Hopback, quando vuoi](hopback-quando-vuoi) · [Senza abbonamento](senza-abbonamento).
 - Sul sito, senza installare niente: [Hopback dai dati che il servizio ti dà](../it/hopback), [convertire un file di playlist](../it/convert) e [un link per ogni servizio](../it/link), per aprire un brano sul servizio che usi tu.
 

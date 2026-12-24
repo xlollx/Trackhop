@@ -137,7 +137,8 @@ abstract class FlowTest {
 
     /**
      * [launch] draws the screen as in the app ([launchAsInTheApp]): on in the flows that open "Which service?",
-     * whose services are read off the main thread ("Search 0 services" stayed on screen once). Not for a flow
+     * whose services are read off the main thread ("Search 0 services" stayed on screen once), and in those of
+     * the multi syncs, saved on a worker's thread and changed by the tests with their pages open. Not for a flow
      * that drags or holds a finger down: those gestures count on the Compose rule's own clock.
      */
     protected open val drawnAsInTheApp: Boolean = false
@@ -163,9 +164,12 @@ abstract class FlowTest {
      * test), and now and then the screen missed one until the next (4 of 432 made off the main thread, none of
      * 216 on it; drawn as in the app, none of 648): for the tests of what appears while a screen is open.
      */
+    protected fun launchAsInTheApp(intent: Intent): MainActivity = asInTheApp { launchNow(intent) }
+
+    /** The activities that come up in [block] are drawn as in the app ([launchAsInTheApp]). */
     @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
-    protected fun launchAsInTheApp(intent: Intent): MainActivity =
-        androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { launchNow(intent) }
+    private fun <T> asInTheApp(block: () -> T): T =
+        androidx.compose.ui.platform.WindowRecomposerPolicy.withFactory(androidx.compose.ui.platform.WindowRecomposerFactory.LifecycleAware) { block() }
 
     protected fun waitForNewMain(before: Activity?, ms: Long = 30_000): MainActivity {
         val end = System.currentTimeMillis() + ms
@@ -185,8 +189,10 @@ abstract class FlowTest {
 
     protected fun main(): MainActivity = resumed() as? MainActivity ?: throw AssertionError("MainActivity is not on screen")
 
-    /** What Android does to an app left in the background: the activity made anew from its saved state. */
-    protected fun remade() {
+    /** What Android does to an app left in the background: the activity made anew from its saved state, and drawn as [launch] drew it. */
+    protected fun remade() = if (drawnAsInTheApp) asInTheApp { remadeNow() } else remadeNow()
+
+    private fun remadeNow() {
         val before = main()
         instr.runOnMainSync { before.recreate() }
         val end = System.currentTimeMillis() + 15_000
@@ -240,8 +246,15 @@ abstract class FlowTest {
         if (lm.applicationLocales != want) lm.applicationLocales = want
     }
 
-    protected fun shell(cmd: String): String =
-        instr.uiAutomation.executeShellCommand(cmd).let { pfd -> android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).use { it.readBytes().decodeToString() } }
+    /** What [cmd] prints. Bounded: nothing can interrupt the read of a command that never ends, and the test would wait for ever. */
+    protected fun shell(cmd: String): String {
+        val read = java.util.concurrent.FutureTask {
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(instr.uiAutomation.executeShellCommand(cmd)).use { it.readBytes().decodeToString() }
+        }
+        kotlin.concurrent.thread(isDaemon = true, name = "shell $cmd") { read.run() }
+        try { return read.get(60, java.util.concurrent.TimeUnit.SECONDS) }
+        catch (e: java.util.concurrent.TimeoutException) { throw AssertionError("\"$cmd\" did not end in 60 s", e) }
+    }
 
     // ------------------------------------------------------------------ leaving and coming back (StateKeptFlowTest)
 
@@ -347,13 +360,25 @@ abstract class FlowTest {
 
     /**
      * A new multi sync where there is no sync yet: "New sync" opens the classic editor at once (which
-     * kind is asked from the second sync on), and "Several targets" there leads to the other editor.
+     * kind is asked from the second sync on), and "Multi sync" there leads to the other editor.
      */
     protected fun newMultiSync() {
         click(s(com.xlollx.songport.R.string.new_sync))
         waitText(s(com.xlollx.songport.R.string.editor_title_new))
-        click(s(com.xlollx.songport.R.string.nway_several_targets))
+        click(s(com.xlollx.songport.R.string.new_sync_multi))
         waitText(s(com.xlollx.songport.R.string.nway_editor_new))
+    }
+
+    /** "Add a playlist" of a multi sync, and its other choices of one: [service] (its id) by its row, then [playlist] by name; null: the first one. */
+    protected fun nwayPick(service: String, playlist: String?) {
+        val row = androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.nwayServiceTag(service))
+        waitNode("$service among the services", row)
+        tap(compose.onAllNodes(row).onFirst(), service)
+        val list = if (playlist == null) androidx.compose.ui.test.hasTestTag(com.xlollx.songport.ui.NWAY_NEW_PLAYLIST_TAG) else androidx.compose.ui.test.hasText(playlist) and androidx.compose.ui.test.hasClickAction()
+        waitFor("${playlist ?: "a new playlist"} on $service") { compose.onAllNodes(list).fetchSemanticsNodes().isNotEmpty() }
+        tap(compose.onAllNodes(list).onFirst(), playlist ?: "a new playlist")
+        // Chosen, the page is gone.
+        waitFor("back in the editor") { compose.onAllNodes(list).fetchSemanticsNodes().isEmpty() || exists(s(com.xlollx.songport.R.string.nway_copy_one)) }
     }
 
     protected fun clickTile(label: String) {
@@ -657,38 +682,55 @@ abstract class FlowTest {
         }
     }
 
-    /** On failure: the screen to a PNG and the semantics tree to the log. Always: rotation and locale put back. */
     /**
      * A test that never ends (a screen that never comes to rest keeps every wait waiting) would take the whole
-     * job's time and say nothing: after [HANG_MS] where the test and the app's main thread are is logged, a few
-     * times, with a picture of the screen, and the test is interrupted, so that it fails.
+     * job's time and say nothing: after [HANG_MS] the place of every thread of the app is logged, the test's and the
+     * main one's a few times, with a picture of the screen, and the test is interrupted, so that it fails. Where an
+     * interrupt changes nothing (the main thread itself is stuck), the app is ended [STUCK_MS] later: the run
+     * stops there, red, and the log has the reason. On until the screen is put back: a hang was there once.
      */
-    private fun watchForAHang(name: String): Thread {
-        val test = Thread.currentThread()
-        return kotlin.concurrent.thread(isDaemon = true, name = "hang-watch") {
+    private inner class HangWatch(private val name: String) {
+        private val test = Thread.currentThread()
+        /** Off while a failed test says why: that is not to be interrupted. */
+        @Volatile var interrupts = true
+        @Volatile var hung = false
+            private set
+        private val thread = kotlin.concurrent.thread(isDaemon = true, name = "hang-watch") {
             try {
                 Thread.sleep(HANG_MS)
+                hung = true
+                val main = android.os.Looper.getMainLooper().thread
+                Thread.getAllStackTraces().filterKeys { it !== test && it !== main }.forEach { (t, st) -> trace(t, st) }
+                repeat(12) { for (t in listOf(test, main)) trace(t, t.stackTrace); Thread.sleep(700) }
+                val end = System.currentTimeMillis() + STUCK_MS
                 runCatching { shell("mkdir -p /sdcard/ui-test-failures"); shell("screencap -p /sdcard/ui-test-failures/$name-hung.png") }
-                repeat(12) {
-                    for (t in listOf(test, android.os.Looper.getMainLooper().thread))
-                        t.stackTrace.toList().chunked(35).forEach { part -> Log.e("UiFlowHang", "$name ${t.name} (${t.state})\n" + part.joinToString("\n") { f -> "  at $f" }) }
-                    Thread.sleep(700)
-                }
-                while (true) { test.interrupt(); Thread.sleep(5_000) }
+                while (System.currentTimeMillis() < end) { if (interrupts) test.interrupt(); Thread.sleep(5_000) }
+                for (t in listOf(test, main)) trace(t, t.stackTrace)
+                Log.e("UiFlowHang", "$name: an interrupt changed nothing, the app is ended")
+                android.os.Process.killProcess(android.os.Process.myPid())
             } catch (_: InterruptedException) { }
         }
+
+        private fun trace(t: Thread, st: Array<StackTraceElement>) =
+            st.toList().chunked(35).forEach { part -> Log.e("UiFlowHang", "$name ${t.name} (${t.state})\n" + part.joinToString("\n") { f -> "  at $f" }) }
+
+        fun over() = thread.interrupt()
     }
 
+    /** On failure: the screen to a PNG and the semantics tree to the log. Always: rotation and locale put back. */
     private inner class FailureAndCleanup : TestRule {
         override fun apply(base: Statement, description: Description): Statement = object : Statement() {
             override fun evaluate() {
-                val watch = watchForAHang("${description.testClass.simpleName}.${description.methodName}")
+                val watch = HangWatch("${description.testClass.simpleName}.${description.methodName}")
+                var passed = false
                 try {
-                    try { base.evaluate() } finally { watch.interrupt() }
+                    base.evaluate()
+                    passed = true
                 } catch (skipped: AssumptionViolatedException) {
                     // A skipped test is not a failure: no screenshot, no dump of the screen.
                     throw skipped
                 } catch (t: Throwable) {
+                    watch.interrupts = false
                     val name = "${description.testClass.simpleName}.${description.methodName}"
                     runCatching {
                         shell("mkdir -p /sdcard/ui-test-failures")
@@ -729,7 +771,10 @@ abstract class FlowTest {
                 } finally {
                     if (semanticClicks.isNotEmpty()) log("${description.methodName}: touch not injectable on $semanticClicks")
                     if (attemptedHosts.isNotEmpty()) log("${description.methodName}: refused network requests to $attemptedHosts")
+                    watch.interrupts = true
                     restoreAndSettle()
+                    watch.over()
+                    if (passed && watch.hung) throw AssertionError("The test passed, but putting the screen back took more than ${HANG_MS / 1000} s: see UiFlowHang in the log")
                 }
             }
         }
@@ -738,3 +783,6 @@ abstract class FlowTest {
 
 /** Longer than any flow test takes on the slowest emulator. */
 private const val HANG_MS = 240_000L
+
+/** What a test has, once interrupted, to end and say why. */
+private const val STUCK_MS = 120_000L

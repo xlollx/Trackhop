@@ -1,0 +1,4 @@
+{"result": [
+  {"id": "0a1b2c3d-1111-2222-3333-444455556666", "title": "My own recording", "artists": [], "albums": [], "durationMs": 60000, "available": true},
+  {"id": 502, "title": "Northern Light (Remix)", "version": "Remix", "artists": [{"name": "Invented Band"}], "albums": [{"title": "Lamps", "year": 2021}], "durationMs": 180500, "available": false, "explicit": false}
+]}

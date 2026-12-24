@@ -13,7 +13,7 @@ i18n: start
 
 | Sumber | Keterangan |
 |---|---|
-| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Dibangun oleh F-Droid dari kode sumber, ditandatangani dengan kunci yang sama seperti APK GitHub (reproducible build), sehingga keduanya dapat saling memperbarui. Versi baru tersedia beberapa hari setelah GitHub. |
+| [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) | Dibangun oleh F-Droid dari kode sumber, ditandatangani dengan kunci yang sama seperti APK GitHub (reproducible build), sehingga keduanya dapat saling memperbarui. Versinya bisa tertinggal beberapa versi dari GitHub. |
 | [Obtainium](https://github.com/ImranR98/Obtainium) | Tambahkan `https://github.com/xlollx/Trackhop`: setiap rilis GitHub akan otomatis tersedia di ponsel. |
 | [GitHub Releases](https://github.com/xlollx/Trackhop/releases/latest) | APK bertanda tangan untuk setiap versi. |
 | [Huawei AppGallery](https://appgallery.huawei.com/app/C119677919) | Versi toko aplikasi: hanya memakai API resmi. Plugin [Trackhop Bridge](https://github.com/xlollx/Trackhop-Bridge/releases/latest) gratis menambahkan jalur cepat ([Trackhop yang mana?](versions)). |

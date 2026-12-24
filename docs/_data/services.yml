@@ -665,6 +665,49 @@ rows:
     uk: "Вставте посилання на публічний плейліст або чарт; ваш власний безкоштовний ключ Open API (ID клієнта та секрет)"
     th: "วางลิงก์เพลย์ลิสต์หรือชาร์ตสาธารณะ และใช้คีย์ Open API ฟรีของคุณเอง (Client ID และ secret)"
   where: all
+- name: Yandex Music
+  group: streaming
+  guide: yandex-music
+  extra:
+    en: 'experimental, read only'
+    it: 'sperimentale, solo lettura'
+    es: 'experimental, solo lectura'
+    pt: 'experimental, só leitura'
+    fr: 'expérimental, lecture seule'
+    de: 'experimentell, nur lesen'
+    pl: 'eksperymentalne, tylko odczyt'
+    ru: 'экспериментально, только чтение'
+    tr: 'deneysel, salt okunur'
+    ja: '試験的、読み取り専用'
+    ko: '실험적, 읽기 전용'
+    zh: '实验性，只读'
+    id: 'eksperimental, hanya baca'
+    hi: 'प्रायोगिक, केवल पढ़ने के लिए'
+    vi: 'thử nghiệm, chỉ đọc'
+    uk: 'експериментальна версія, лише читання'
+    th: 'ทดลอง อ่านอย่างเดียว'
+  read: 'yes'
+  write: 'no'
+  remove: 'no'
+  how:
+    en: 'With a token of your own: your playlists and liked songs. Unofficial, not yet tried by us on a real account; works only where Yandex Music does'
+    it: 'Con un tuo token: le tue playlist e i brani che ti piacciono. Non ufficiale, non ancora provato da noi con un account vero; funziona solo dove funziona Yandex Music'
+    es: 'Con un token tuyo: tus playlists y las canciones que te gustan. No oficial, aún no lo hemos probado con una cuenta real; funciona solo donde funciona Yandex Music'
+    pt: 'Com um token seu: suas playlists e músicas curtidas. Não oficial, ainda não testado por nós com uma conta real; funciona só onde o Yandex Music funciona'
+    fr: 'Avec votre propre jeton : vos playlists et titres aimés. Non officiel, pas encore essayé par nous avec un vrai compte ; ne marche que là où Yandex Music marche'
+    de: 'Mit einem eigenen Token: deine Playlists und Lieblingstitel. Inoffiziell, von uns noch nicht mit einem echten Konto getestet; geht nur dort, wo Yandex Music geht'
+    pl: 'Z własnym tokenem: twoje playlisty i polubione utwory. Nieoficjalnie, jeszcze nie sprawdzone przez nas na prawdziwym koncie; działa tylko tam, gdzie działa Yandex Music'
+    ru: 'С вашим собственным токеном: ваши плейлисты и любимые треки. Неофициально, на настоящем аккаунте мы это ещё не проверяли; работает только там, где работает Яндекс Музыка'
+    tr: 'Kendi jetonunuzla: çalma listeleriniz ve beğendiğiniz şarkılar. Resmî değil, henüz gerçek bir hesapla denemedik; yalnızca Yandex Music''in çalıştığı yerlerde çalışır'
+    ja: '自分のトークンで、自分のプレイリストとお気に入りの曲を読み取り。非公式で、実際のアカウントではまだ試せていません。Yandex Music が使える地域でのみ動作'
+    ko: '본인의 토큰으로 내 플레이리스트와 좋아하는 곡 읽기. 비공식이며 실제 계정으로는 아직 시험하지 못함. Yandex Music이 되는 지역에서만 작동'
+    zh: '用你自己的令牌：读取你的歌单和喜欢的歌曲。非官方，我们尚未用真实账号测试；仅在 Yandex Music 可用的地区有效'
+    id: 'Dengan token Anda sendiri: playlist dan lagu yang Anda sukai. Tidak resmi, belum kami coba dengan akun sungguhan; hanya berfungsi di tempat Yandex Music berfungsi'
+    hi: 'आपके अपने टोकन से: आपकी प्लेलिस्ट और पसंद किए गए गाने। अनौपचारिक, हमने इसे अभी असली खाते पर नहीं आज़माया है; केवल वहीं काम करता है जहाँ Yandex Music काम करता है'
+    vi: 'Bằng token của riêng bạn: danh sách phát và bài hát bạn thích. Không chính thức, chúng tôi chưa thử với tài khoản thật; chỉ hoạt động ở nơi có Yandex Music'
+    uk: 'З вашим власним токеном: ваші плейлісти та вподобані пісні. Неофіційно, на справжньому акаунті ми ще не перевіряли; працює лише там, де працює Yandex Music'
+    th: 'ใช้โทเค็นของคุณเอง: เพลย์ลิสต์และเพลงที่คุณถูกใจ ไม่เป็นทางการ เรายังไม่ได้ลองกับบัญชีจริง ใช้ได้เฉพาะที่ที่ Yandex Music ใช้ได้'
+  where: links
 - name: Navidrome / Subsonic
   group: servers
   read: 'yes'

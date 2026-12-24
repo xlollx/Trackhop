@@ -85,7 +85,7 @@ Please keep the icon as it is: no recolouring, stretching or added effects.
 
 ## Banner
 
-<a href="/store/feature_en.png" download><img src="/store/feature_en.png" alt="Trackhop banner: Your playlists, everywhere" class="press-wide"></a>
+<a href="/store/feature_en.png" download><img src="/store/feature_en.png" width="1024" height="500" alt="Trackhop banner: Your playlists, everywhere" class="press-wide"></a>
 
 Square, for Instagram and other social feeds (1080 × 1080):
 
@@ -99,18 +99,18 @@ Square, for Instagram and other social feeds (1080 × 1080):
 Android (click for full size, 1080 × 2400):
 
 <div class="press-row phones">
-  <a href="/store/shots/en-US/1.jpg"><img src="/store/shots/en-US/1.jpg" alt="Syncs with their numbers and the notification bell" loading="lazy"></a>
-  <a href="/store/shots/en-US/2.jpg"><img src="/store/shots/en-US/2.jpg" alt="Which service? The chooser: first the kind of service, then the service" loading="lazy"></a>
-  <a href="/store/shots/en-US/5.jpg"><img src="/store/shots/en-US/5.jpg" alt="Why wasn't it matched? The candidates Trackhop looked at" loading="lazy"></a>
-  <a href="/store/shots/en-US/8.jpg"><img src="/store/shots/en-US/8.jpg" alt="Hopback: the record label to share, at the end of the story" loading="lazy"></a>
+  <a href="/store/shots/en-US/1.jpg"><img src="/store/shots/en-US/1.jpg" width="1080" height="2400" alt="Syncs with their numbers and the notification bell" loading="lazy"></a>
+  <a href="/store/shots/en-US/2.jpg"><img src="/store/shots/en-US/2.jpg" width="1080" height="2400" alt="Which service? The chooser: first the kind of service, then the service" loading="lazy"></a>
+  <a href="/store/shots/en-US/5.jpg"><img src="/store/shots/en-US/5.jpg" width="1080" height="2400" alt="Why wasn't it matched? The candidates Trackhop looked at" loading="lazy"></a>
+  <a href="/store/shots/en-US/8.jpg"><img src="/store/shots/en-US/8.jpg" width="1080" height="2400" alt="Hopback: the record label to share, at the end of the story" loading="lazy"></a>
 </div>
 
 Trackhop Desktop (1440 × 810):
 
 <div class="press-row desk">
-  <a href="/store/desktop/1-syncs.jpg"><img src="/store/desktop/1-syncs.jpg" alt="Trackhop Desktop: syncs" loading="lazy"></a>
-  <a href="/store/desktop/2-sync-detail.jpg"><img src="/store/desktop/2-sync-detail.jpg" alt="Trackhop Desktop: a sync in detail" loading="lazy"></a>
-  <a href="/store/desktop/3-wrapped.jpg"><img src="/store/desktop/3-wrapped.jpg" alt="Trackhop Desktop: Hopback from what you really play" loading="lazy"></a>
+  <a href="/store/desktop/1-syncs.jpg"><img src="/store/desktop/1-syncs.jpg" width="1440" height="810" alt="Trackhop Desktop: syncs" loading="lazy"></a>
+  <a href="/store/desktop/2-sync-detail.jpg"><img src="/store/desktop/2-sync-detail.jpg" width="1440" height="810" alt="Trackhop Desktop: a sync in detail" loading="lazy"></a>
+  <a href="/store/desktop/3-wrapped.jpg"><img src="/store/desktop/3-wrapped.jpg" width="1440" height="810" alt="Trackhop Desktop: Hopback from what you really play" loading="lazy"></a>
 </div>
 
 Hopback, the label to share (the press kit also has the story-size label and a short clip):

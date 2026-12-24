@@ -4,6 +4,7 @@ import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.server.Html.h
+import com.xlollx.songport.sync.KeptMerge
 import com.xlollx.songport.sync.LibraryTools
 import com.xlollx.songport.sync.PlaylistOps
 import com.xlollx.songport.sync.Signature
@@ -45,6 +46,8 @@ internal object PlaylistMake {
         val restName: String? = null,
         /** The name of the Nth part (from 1) of a split every [size] songs; null: "<name> (part N)". */
         val sizePartName: ((Int) -> String)? = null,
+        /** A merge kept up to date ([KeptMerge]): as its rules make it, each song once. */
+        val keep: Boolean = false,
     )
 
     /** Checks the options of [op] before anything is read: the error in words. */
@@ -63,7 +66,7 @@ internal object PlaylistMake {
         val first = sources.first()
         return when (op) {
             "copy" -> listOf(name to first)
-            "merge" -> { require(sources.size >= 2) { "Pick at least one more playlist to merge with." }; listOf(name to PlaylistOps.merge(sources, o.dropDuplicates)) }
+            "merge" -> { require(sources.size >= 2) { "Pick at least one more playlist to merge with." }; listOf(name to if (o.keep) KeptMerge.songs(sources) else PlaylistOps.merge(sources, o.dropDuplicates)) }
             "split" -> if (o.parts.isEmpty()) PlaylistOps.split(first, o.size!!).mapIndexed { i, part -> (o.sizePartName?.invoke(i + 1) ?: "$name (part ${i + 1})") to part }
             else {
                 val picks = o.parts.mapIndexed { i, sp ->
@@ -99,7 +102,7 @@ private suspend fun Web.compute(p: MusicProvider, first: Playlist, op: String, o
     return sources to PlaylistMake.parts(op, name, sources, o)
 }
 
-private fun Web.resolveOthers(p: MusicProvider, first: Playlist, with: List<String>): List<Playlist> {
+internal fun Web.resolveOthers(p: MusicProvider, first: Playlist, with: List<String>): List<Playlist> {
     if (with.isEmpty()) return emptyList()
     val all = runBlocking { p.libraryEntries(env, false) + p.playlists(env) }
     return with.filter { it != first.id }.map { w -> all.firstOrNull { it.id == w } ?: all.filter { it.name.equals(w, ignoreCase = true) }.singleOrNull() ?: throw IllegalArgumentException("${p.label(env)} has no playlist \"$w\".") }
@@ -146,11 +149,11 @@ internal fun Web.makeCard(p: MusicProvider, playlist: Playlist, back: String, tr
     fun sortName(s: String) = s.replaceFirstChar { c -> c.uppercase() }.let { x -> if (x == "Reverse") "Reverse order" else if (x == "Added") "Date added" else x }
     val sorts = PlaylistMake.SORTS.keys.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
     val thens = """<option value="">nothing else</option>""" + PlaylistMake.SORTS.keys.filter { it != "reverse" }.joinToString("") { """<option value="$it">${sortName(it)}</option>""" }
-    fun op(v: String, text: String, checked: Boolean = false) = """<label class="check"><input type="radio" name="op" value="$v"${if (checked) " checked" else ""}> $text</label>"""
+    fun op(v: String, text: String, checked: Boolean = false) = """<label class="check${if ("<select" in text) " mk-wrap" else ""}"><input type="radio" name="op" value="$v"${if (checked) " checked" else ""}> $text</label>"""
     return """<details class="card"><summary><b>New playlist from this one</b></summary><form method="post" action="$back" class="mk"><input type="hidden" name="action" value="make">
 <p class="muted">Always a new playlist on ${h(p.label(env))}: this one stays as it is. Preview shows the list as it is next to the result, before anything is made.</p>
 ${op("copy", "Copy", true)}
-${if (others.isNotEmpty()) op("merge", """Merge with <select name="with" multiple size="3" style="width:auto;vertical-align:top" aria-label="The playlists to merge with">$otherOpts</select> <label class="check inline"><input type="checkbox" name="dedupe" checked> without doubles</label>""") else ""}
+${if (others.isNotEmpty()) op("merge", """Merge with <select name="with" multiple size="3" style="width:auto;vertical-align:top" aria-label="The playlists to merge with">$otherOpts</select> <label class="check inline"><input type="checkbox" name="dedupe" checked> without doubles</label>""") + keepFields(p, listOf(playlist) + others) else ""}
 ${op("split", h(Texts.t("tools_make_split")))}
 ${splitBox(playlist, tracks)}
 ${op("sort", """Sort by <select name="by" style="width:auto" aria-label="Sort by">$sorts</select>, then by <select name="then" style="width:auto" aria-label="Then by">$thens</select>""")}
@@ -170,7 +173,8 @@ private const val N = 987654
  * Split, as the app asks it: "Split by" with four answers, each saying what it makes; then only that
  * answer's part: the artists or albums to tick (the biggest first, the top ones ticked), the songs
  * to share out among parts (a column each), or every N songs; then what becomes of the songs in no
- * part. The parts show and hide with CSS alone; a small script adds the live "This will create…".
+ * part. The parts show and hide with CSS alone (a browser without :has(), Safari before 15.4, gets it from the
+ * script, or every part shown); a small script adds the live "This will create…".
  */
 private fun Web.splitBox(playlist: Playlist, tracks: List<Track>): String {
     fun t(k: String, vararg a: Any) = h(Texts.t(k, *a))
@@ -225,11 +229,13 @@ private const val SPLIT_STYLE = """<style>.mk-split{border:0;padding:0;margin:4p
 .mk-grid-wrap{max-height:28em;overflow:auto;margin-top:8px}.mk-grid{border-collapse:collapse;width:100%}.mk-grid th{position:sticky;top:0;background:var(--surface);text-align:center}
 .mk-grid td{padding:2px 4px;border-top:1px solid var(--line)}.mk-grid td:not(:first-child){text-align:center;width:2.4em}
 .mk-sum{margin-top:12px}.mk-sum:empty{display:none}.mk-sum b{display:block}.mk-sum ul{margin:4px 0 0;padding-left:1.4em}
-.mk-sec{display:none}.mk-split:not(:has(input[name=splitby]:checked)) .mk-rest{display:none}
+@supports selector(:has(a)){.mk-sec{display:none}}.mk-split:not(:has(input[name=splitby]:checked)) .mk-rest{display:none}
 .mk-split:has(input[name=splitby][value=artist]:checked) .mk-artist,.mk-split:has(input[name=splitby][value=album]:checked) .mk-album,
 .mk-split:has(input[name=splitby][value=songs]:checked) .mk-songs,.mk-split:has(input[name=splitby][value=size]:checked) .mk-size{display:block}
 .mk-split:has(input[name=splitby][value=size]:checked) .mk-rest{display:none}.mk:has(input[name=op][value=split]:not(:checked)) .mk-split{display:none}
-@supports not selector(:has(a)){.mk-sec{display:block}}.mk>label.check:has(select){flex-wrap:wrap}</style>"""
+.mk-old[data-op] .mk-sec,.mk-old[data-op=""],.mk-old[data-by=""] .mk-rest,.mk-old[data-by=size] .mk-rest{display:none}
+.mk-old[data-by=artist] .mk-artist,.mk-old[data-by=album] .mk-album,.mk-old[data-by=songs] .mk-songs,.mk-old[data-by=size] .mk-size{display:block}
+.mk-choice.on{border-color:var(--accent);background:var(--accent-2);color:var(--accent-2-ink)}.mk-wrap{flex-wrap:wrap}</style>"""
 
 /** The live summary and the cap: counts from the ticks (an artist's or album's songs are on its box), nothing read again. */
 private const val SPLIT_SCRIPT = """<script>(function(){var S=document.querySelector('.mk-split');if(!S)return;var f=S.closest('form'),d=S.dataset,N='987654',total=+d.total,cap=+d.cap;
@@ -246,7 +252,10 @@ rows.forEach(function(r){used+=r[1]});var rn=document.getElementById('mk-restn')
 if(by&&by!=='size'){if(rn)rn.textContent=total-used;if(keep&&total-used>0)rows.push([d.rest.replace('{b}',base),total-used])}
 var sum=document.getElementById('mk-sum');if(!by||!rows.length){sum.innerHTML='';return}
 sum.innerHTML='<b>'+esc(rows.length==1?d.one:d.many.replace(N,rows.length))+'</b><ul>'+rows.map(function(r){return '<li>'+esc(r[0])+' <span class="muted">· '+esc(songs(r[1]))+'</span></li>'}).join('')+'</ul>'}
-f.addEventListener('input',upd);f.addEventListener('change',upd);upd()})()</script>"""
+f.addEventListener('input',upd);f.addEventListener('change',upd);upd();
+if(!window.CSS||!CSS.supports||!CSS.supports('selector(:has(a))')){S.classList.add('mk-old');
+var show=function(){var o=f.querySelector('input[name=op]:checked');d.op=o&&o.value==='split'?'split':'';d.by=(f.querySelector('input[name=splitby]:checked')||{}).value||'';
+[].forEach.call(S.querySelectorAll('.mk-choice'),function(l){l.classList.toggle('on',l.querySelector('input').checked)})};f.addEventListener('change',show);show()}})()</script>"""
 
 /** The options of the playlist page's form; the op as the API knows it. */
 private fun Web.makeOptions(r: Web.Req, playlist: Playlist): Pair<String, PlaylistMake.Options> {
@@ -296,6 +305,7 @@ private fun Web.makeOptions(r: Web.Req, playlist: Playlist): Pair<String, Playli
         dropDuplicates = r.form["dedupe"] == "on", parts = parts, restAsPart = restAsPart,
         restName = if (formOp == "split") Texts.t("tools_make_rest_name", base) else null,
         sizePartName = if (formOp == "split") { n -> Texts.t("tools_make_part_name", base, n) } else null,
+        keep = op == "merge" && r.form["keep"] == "on",
     )
 }
 
@@ -314,6 +324,7 @@ internal fun Web.makePost(r: Web.Req, p: MusicProvider, playlist: Playlist, back
                 """<form method="post" action="$back" class="card">$again<p><button>${h(make)}</button> <a class="button secondary" href="$back">Back</a></p></form>""", wide = true))
         }, { redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") })
     }
+    if (opts.second.keep) return keepPost(r, p, playlist, back)
     startMake(p, playlist, opts.first, with, opts.second, r.form["name"])
         .fold({ redirect(r.ex, "/tools/task/${q(it.id)}") }, { redirect(r.ex, "$back?err=${q(it.message ?: "Error")}") })
 }
