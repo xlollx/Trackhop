@@ -119,9 +119,8 @@ class MusicChatFlowTest : FlowTest() {
         waitText(s(R.string.chat_no_sync))
         store.upsertJob(SyncJob(id = "chat-job", name = "Chat songs", source = PlaylistRef(ChatProvider.SERVICE, c.channel, "My songs"), target = PlaylistRef("spotify", FakeWorld.SPOTIFY_CHILL, "Chill Evening")))
         waitText("Chill Evening")
-        val song = FakeWorld.song("spotify", 1)
-        says("${song.artists.first()} - ${song.title}")
-        says("https://open.spotify.com/track/${FakeWorld.trackId("spotify", 2)}")
+        // By name only: a link would be read on its service's own page, which a test never opens.
+        for (n in 1..2) FakeWorld.song("spotify", n).let { says("${it.artists.first()} - ${it.title}") }
         waitFor("both songs in the playlist", 60_000) { FakeWorld.playlist("spotify", "Chill Evening")!!.tracks.map { it.id }.let { l -> FakeWorld.trackId("spotify", 1) in l && FakeWorld.trackId("spotify", 2) in l } }
         waitFor("the bot's reactions", 60_000) { said.count { it.first == "setMessageReaction" } >= 2 }
         waitText(s(R.string.time_machine_songs, 2), ms = 30_000)
