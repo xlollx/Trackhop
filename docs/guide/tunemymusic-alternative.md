@@ -29,7 +29,7 @@ details.
 ## When TuneMyMusic is the better choice
 
 - A **quick transfer from a browser**, with nothing to install.
-- A service Trackhop does not connect to, such as Yandex Music, KKBOX or Pandora.
+- A service Trackhop does not connect to, such as KKBOX or Pandora.
 
 ## When Trackhop fits better
 

@@ -30,7 +30,7 @@ findest du dort.
 ## Wann TuneMyMusic die bessere Wahl ist
 
 - Eine **schnelle Übertragung direkt im Browser**, ganz ohne Installation.
-- Ein Dienst, mit dem sich Trackhop nicht verbinden kann, etwa Yandex Music, KKBOX oder Pandora.
+- Ein Dienst, mit dem sich Trackhop nicht verbinden kann, etwa KKBOX oder Pandora.
 
 ## Wann Trackhop besser passt
 

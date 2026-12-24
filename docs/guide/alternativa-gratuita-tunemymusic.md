@@ -31,7 +31,7 @@ para conferir os detalhes atuais.
 ## Quando o TuneMyMusic é a melhor opção
 
 - Uma **transferência rápida pelo navegador**, sem instalar nada.
-- Um serviço ao qual o Trackhop não se conecta, como Yandex Music, KKBOX ou Pandora.
+- Um serviço ao qual o Trackhop não se conecta, como KKBOX ou Pandora.
 
 ## Quando o Trackhop é a melhor opção
 

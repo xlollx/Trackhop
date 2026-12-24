@@ -8,7 +8,7 @@ i18n: help-add
 # Help add a music service from your country
 
 Some services only open in one country, or only take a local phone number or payment card:
-Yandex Music, NetEase Cloud Music, Pandora and many others. Trackhop's developer cannot
+VK Music, NetEase Cloud Music, Pandora and many others. Trackhop's developer cannot
 sign in to them, so cannot see how their website talks to its servers, and without that a
 connector cannot be written.
 
@@ -19,7 +19,8 @@ file. That is usually enough to start a connector.
 
 If you use one of these, a capture helps:
 
-- **Russia and nearby**: Yandex Music, VK Music, Zvuk.
+- **Russia and nearby**: VK Music, Zvuk. [Yandex Music](yandex-music) can be read since 2.5.0, and nobody has
+  told us yet how it goes: a report helps more than a capture there.
 - **China**: NetEase Cloud Music (with an account: playlists you made, adding tracks), QQ Music,
   Kugou, Kuwo.
 - **Rest of Asia**: KKBOX, JOOX, LINE Music, AWA, Melon, Genie, Bugs, FLO, VIBE, Wynk, Hungama, Gaana.
@@ -43,7 +44,7 @@ The Play Store and AppGallery builds do not have it.
 
 1. *Settings › About*: tap the version number seven times. The capture tools appear.
 2. *Settings › Advanced › Capture a website*: type the service's web address (for example
-   `https://music.yandex.ru`) and tap **Open**. The real website opens inside the app.
+   `https://zvuk.com`) and tap **Open**. The real website opens inside the app.
 3. Sign in, then tap **Clear**.
 4. Do the steps below, in order.
 5. Tap **Share** and send the file as explained in [How to send it](#how-to-send-it). When you leave
