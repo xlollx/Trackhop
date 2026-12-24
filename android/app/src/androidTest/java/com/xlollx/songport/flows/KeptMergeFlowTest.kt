@@ -49,7 +49,7 @@ class KeptMergeFlowTest : FlowTest() {
         snapshot("kept-merge-1-tick-${theme.lowercase()}")
         click(s(R.string.merge_keep))
         waitText(s(R.string.merge_keep_now))
-        scrollTo(compose.onNodeWithText(s(R.string.merge_keep_often)))
+        scrollTo(compose.onNodeWithText(s(R.string.merge_keep_all_desc)))
         compose.waitForIdle()
         snapshot("kept-merge-2-choices-${theme.lowercase()}")
     }
@@ -68,6 +68,7 @@ class KeptMergeFlowTest : FlowTest() {
         // Said on the page, with where it is changed; the form is empty again.
         waitText("My week")
         waitText(s(R.string.rules_label), substring = true)
+        waitGone(s(R.string.merge_keep_often))
         scrollTo(compose.onNodeWithText("My week"))
         compose.waitForIdle()
         snapshot("kept-merge-3-made-light")

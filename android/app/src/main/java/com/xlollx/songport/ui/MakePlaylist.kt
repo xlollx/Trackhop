@@ -137,6 +137,7 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState, onSyn
     // For what goes on after the page: the app's own context, in the app's language.
     val app = remember(ctx) { AppLocale.wrap(ctx.applicationContext) }
     val scope = rememberCoroutineScope()
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var lists by remember(provider.id) { mutableStateOf<List<Playlist>?>(null) }
     var op by rememberSaveable(provider.id) { mutableStateOf(Op.COPY) }
     // Per unire ne servono piu' di una; per il resto la prima e' quella che conta.
@@ -550,7 +551,8 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState, onSyn
                             Scheduler.apply(app, job)
                             Scheduler.runNow(app, job.id)
                             // Done: the form is ready for another, and nothing is made twice by a second tap.
-                            kept = job.id; picked = emptyList(); nameEdited = false; name = ""; preview = null
+                            kept = job.id; picked = emptyList(); keep = false; nameEdited = false; name = ""; preview = null
+                            focus.clearFocus()
                         } catch (e: Exception) { scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
                         return@Button
                     }
