@@ -67,6 +67,20 @@ Desktop and Docker have no What's new page: *What's new* there opens the release
 
 ## 3. Changelog of Desktop and Docker
 
+**Merging this branch does not paste it**: `server/CHANGELOG.md`, `strings.xml` and `WhatsNew.kt` change only when someone
+runs the two scripts of this document and adds the Kotlin lines of section 2. Do it after the last branch is in, and
+look first for lines that are in the old list and not here. To paste, from the top of the repository:
+
+```bash
+python3 - <<'PY'
+import re
+new = re.search(r"````markdown\n(## 2\.5\.0\n.*?)````", open("docs-dev/release-2.5.0.md", encoding="utf-8").read(), re.S)[1]
+p = "server/CHANGELOG.md"; t = open(p, encoding="utf-8").read()
+t, n = re.subn(r"## 2\.5\.0\n.*?(?=## 2\.4\.6\n)", lambda _: new + "\n", t, flags=re.S); assert n == 1
+open(p, "w", encoding="utf-8").write(t)
+PY
+```
+
 It replaces the whole `## 2.5.0` section of `server/CHANGELOG.md` once the branches are merged: the same facts,
 what people notice first at the top, scripts at the bottom. It is also the text of the GitHub release
 `server-v2.5.0` and of the automatic Telegram post, where each bullet stops at its first "; ". The post takes
@@ -91,7 +105,7 @@ Released with the app's 2.5.0. The multi syncs you have stay as they are.
 - **A song just added and shown late by its service is no longer taken as removed**; in two-way and multi syncs that took it off every playlist. After adding, the playlist is read back once, and a song not shown yet waits.
 - **Removals wait when a playlist suddenly counts more songs than it lists**; they may be songs the service did not send. The run says so and the preview can confirm them. If the gap stays, a later run makes them.
 - **Last.fm and Libre.fm loved tracks** can be kept equal in a multi sync, once signed in with the password; a list that arrives short of the service's own count removes nothing.
-- **The page on an iPhone**, iOS 15 included; buttons easier to tap, no zoom when you tap a field, cards with their background; Split and Hopback's cassette work there too. When the sign-in has ended there is a page with a way on.
+- **The page on an iPhone**, iOS 15 included; buttons easier to tap, no zoom when you tap a field, cards with their background, the Support menu whole; Split and Hopback's cassette work there too. When the sign-in has ended there is a page with a way on.
 - **Playlists, copied to another service**: Liked songs, saved albums and followed artists go to the same list there, as in the app; before, the liked songs became an ordinary playlist, and albums and artists an empty one. Where the other service has no such list, the page says so before anything is copied.
 - **Long playlists on Navidrome, Gonic and other Subsonic servers** are no longer left at their first 100 songs when the connection drops; the next run finishes them, and the songs that were missing are not taken for removed.
 - **A lost answer no longer sends a song twice**; a call that never ends is closed after ten minutes, so a sync no longer hangs on it.
