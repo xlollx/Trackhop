@@ -243,9 +243,10 @@ class Phone:
             now = {n[0].lower() for n in self.nodes()}
             if "do you want to also import settings?" in now:
                 self.picture(name + "-asks-settings"); self.tap("ok" if settings_too else "cancel"); time.sleep(3); break
-            if any("could not import" in t or "no valid zip" in t or "error" in t for t in now):
-                self.picture(name + "-refused"); raise RuntimeError("NewPipe refuses it: %s" % sorted(now))
+            # Started again: imported. Its first page then says "Network error", which is no refusal.
             if self.sh("pidof " + APP, check=False).strip() not in ("", pid): break
+            if any("could not import" in t or "no valid zip" in t or "went wrong" in t for t in now):
+                self.picture(name + "-refused"); raise RuntimeError("NewPipe refuses it: %s" % sorted(now))
             time.sleep(1)
         time.sleep(4); self.calm(); self.picture(name + "-imported")
         if "MainActivity" not in self.sh("dumpsys activity activities | grep -m1 -i ResumedActivity", check=False): raise RuntimeError("NewPipe did not start again")
