@@ -17,7 +17,7 @@ Plugins and *Report a problem* are off in 2.5.0: no text here names them. Keep i
 | `mbids-setting` | "Exact recording via Deezer turned off" in the server's list, its line in the GitHub notes |
 
 In `int-250` already, so in the notes for good: `queue-250b`, `queue-250c`, `plex-220` (#220), `server-iphone`,
-`yandex-music`. The newest `equal-sync-ui` is on GitHub as `equal-ui-engine` (486ba591e).
+`yandex-music`.
 On 24 December `mbids-setting` had its settings text and guides, not yet committed, and no change in the engine: read its line again when it is in.
 
 Not in these texts, because they wait for a yes: `signin-hints` and `backup-told` (what a restore cannot bring back).
