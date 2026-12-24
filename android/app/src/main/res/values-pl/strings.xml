@@ -5518,4 +5518,5 @@
     <string name="backup_file_too_large">Ten plik jest za duży dla pamięci tego telefonu. Najwięcej miejsca zajmują playlisty Plik: tam, gdzie go zapisano, usuń niepotrzebne kopie i zapisz go ponownie.</string>
     <string name="restore_missing_unknown">nieznana usługa</string>
     <string name="error_list_not_whole">%1$s nie podał teraz całej listy utworów playlisty. Została bez zmian, żeby nie zgubić żadnego utworu.</string>
+    <string name="note_multi_hidden">Nie usunięto: %1$d. %2$s podaje %3$d z %4$d utworów, które liczy, więc mogą to być utwory przez niego ukryte, a nie usunięte przez Ciebie. Zostają na Twoich pozostałych playlistach. Jeśli jednak to Twoja zmiana, otwórz podgląd i potwierdź.</string>
 </resources>

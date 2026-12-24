@@ -5191,4 +5191,5 @@
     <string name="backup_file_too_large">Questo file è troppo grande per la memoria di questo telefono. A pesare di più sono le playlist File: dove è stato salvato, cancella le copie che non ti servono e salvalo di nuovo.</string>
     <string name="restore_missing_unknown">un servizio sconosciuto</string>
     <string name="error_list_not_whole">%1$s in questo momento non ha dato l’elenco completo della playlist. È rimasta com’è, così non si perde nessun brano.</string>
+    <string name="note_multi_hidden">Non tolti: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero essere brani che nasconde, non brani che hai tolto tu. Restano nelle altre playlist. Se li hai tolti tu, apri l\'anteprima e conferma.</string>
 </resources>
