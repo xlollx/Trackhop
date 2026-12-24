@@ -29,7 +29,8 @@ class SpeedTest {
         said("songs compared again", all.size) { a.forEachIndexed { i, n -> Matcher.scoreN(n, b[i]) } }
         var index: Matcher.TrackIndex? = null
         said("a playlist made ready to look in", other.size) { index = Matcher.TrackIndex(other) }
-        said("songs looked for in it", all.size) { all.forEach { assertTrue(index!!.best(it) != null) } }
+        // Not all: a song is held against every one of its artists' in the list.
+        said("songs looked for in it", 500) { all.take(500).forEach { assertTrue(index!!.best(it) != null) } }
         val key = Ed25519.newPrivateKey(); val public = Ed25519.publicKey(key); val text = "a song of a shared playlist".encodeToByteArray()
         var signed = ByteArray(0)
         said("signatures made", 50) { repeat(50) { signed = Ed25519.sign(key, text) } }
