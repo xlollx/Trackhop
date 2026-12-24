@@ -46,6 +46,7 @@ jobs:
           # No image of the project's own: built from its packages, pinned in scripts/live_servers.d.
           - { server: mopidy, tag: '4.0.5', image_var: MOPIDY, image: 'trackhop-e2e-mopidy:4.0.5' }
           - { server: koel, tag: '10.0.0', image_var: KOEL, image: 'phanan/koel:10.0.0@sha256:2d65b7fabe6181aac8a5352c83a981e3183a219c25eb3e8f8ef1973e7c067901' }
+          - { server: funkwhale, tag: '2.0.18', image_var: FUNKWHALE, image: 'funkwhale/api:2.0.18@sha256:b319c9090e39bb07a57439652a66de5dce3a1bfaf201ea4c3baee4999030368a' }
     env:
       SONGPORT_IT_EXTRA: '1'
       SONGPORT_IT_DIR: ${{ github.workspace }}/../songport-it
