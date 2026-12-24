@@ -127,6 +127,8 @@ class ResponseBody(private val b: Buffer) : AutoCloseable {
     fun string(): String = b.readUtf8()
     fun bytes(): ByteArray = b.readByteArray()
     fun source(): BufferedSource = b
+    fun byteStream(): java.io.InputStream = b.inputStream()
+    fun charStream(): java.io.Reader = b.readUtf8().let { java.io.StringReader(it) }
     fun contentLength(): Long = b.size
     override fun close() {}
     companion object { fun create(type: MediaType?, text: String) = ResponseBody(Buffer().also { it.write(text.encodeToByteArray()) }) }

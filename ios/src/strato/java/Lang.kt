@@ -1,6 +1,7 @@
 package java.lang
 
 import com.xlollx.songport.ios.daScrivere
+import kotlin.math.pow
 import kotlin.time.TimeSource
 
 object System {
@@ -65,6 +66,27 @@ object Math {
     fun floorDiv(a: Int, b: Int): Int = a.floorDiv(b)
     fun floorDiv(a: Long, b: Long): Long = a.floorDiv(b)
     fun round(v: Double): Long = kotlin.math.floor(v + 0.5).toLong()
+    fun round(v: Float): Int = kotlin.math.floor(v + 0.5f).toInt()
+    const val PI = kotlin.math.PI
+    fun sqrt(v: Double): Double = kotlin.math.sqrt(v)
+    fun acos(v: Double): Double = kotlin.math.acos(v)
+    fun sin(v: Double): Double = kotlin.math.sin(v)
+    fun cos(v: Double): Double = kotlin.math.cos(v)
+    fun log(v: Double): Double = kotlin.math.ln(v)
+    fun log10(v: Double): Double = kotlin.math.log10(v)
+    fun pow(v: Double, n: Double): Double = v.pow(n)
+    fun ceil(v: Double): Double = kotlin.math.ceil(v)
+    fun floor(v: Double): Double = kotlin.math.floor(v)
+    fun abs(v: Double): Double = kotlin.math.abs(v)
+    fun abs(v: Float): Float = kotlin.math.abs(v)
+    fun abs(v: Int): Int = kotlin.math.abs(v)
+    fun abs(v: Long): Long = kotlin.math.abs(v)
+    fun max(a: Int, b: Int): Int = maxOf(a, b)
+    fun max(a: Long, b: Long): Long = maxOf(a, b)
+    fun max(a: Double, b: Double): Double = maxOf(a, b)
+    fun min(a: Int, b: Int): Int = minOf(a, b)
+    fun min(a: Long, b: Long): Long = minOf(a, b)
+    fun min(a: Double, b: Double): Double = minOf(a, b)
 }
 
 object Integer {
@@ -78,17 +100,36 @@ object Character {
     fun isLowSurrogate(c: Char): Boolean = c.isLowSurrogate()
     fun isSurrogate(c: Char): Boolean = c.isSurrogate()
     fun isLetterOrDigit(c: Char): Boolean = c.isLetterOrDigit()
+    /** The kind of a character, with Java's own numbers. Past the first plane only what the engine tells apart: "format" (tags, music signs). */
+    fun getType(cp: Int): Int = when {
+        cp <= 0xFFFF -> getType(cp.toChar())
+        cp == 0x110BD || cp == 0x110CD || cp in 0x13430..0x1343F || cp in 0x1BCA0..0x1BCA3 || cp in 0x1D173..0x1D17A || cp == 0xE0001 || cp in 0xE0020..0xE007F -> FORMAT.toInt()
+        cp in 0xE0100..0xE01EF || cp in 0x1D167..0x1D169 || cp in 0x1D17B..0x1D182 -> NON_SPACING_MARK.toInt()
+        cp in 0x20000..0x3FFFF -> OTHER_LETTER.toInt()
+        else -> OTHER_SYMBOL.toInt()
+    }
+    fun getType(c: Char): Int = JAVA.getValue(c.category).toInt()
+    private val JAVA = CharCategory.entries.zip(listOf<Byte>(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)).toMap()
+    const val NON_SPACING_MARK: Byte = 6; const val ENCLOSING_MARK: Byte = 7; const val COMBINING_SPACING_MARK: Byte = 8; const val OTHER_LETTER: Byte = 5
+    const val LINE_SEPARATOR: Byte = 13; const val PARAGRAPH_SEPARATOR: Byte = 14; const val CONTROL: Byte = 15; const val FORMAT: Byte = 16; const val PRIVATE_USE: Byte = 18
+    const val SURROGATE: Byte = 19; const val OTHER_SYMBOL: Byte = 28; const val UNASSIGNED: Byte = 0
+    fun isLetter(c: Char): Boolean = c.isLetter()
+    fun isLetter(cp: Int): Boolean = getType(cp) in 1..5
+    fun isDigit(c: Char): Boolean = c.isDigit()
+    fun isWhitespace(c: Char): Boolean = c.isWhitespace()
+    fun isISOControl(c: Char): Boolean = c.isISOControl()
     fun isValidCodePoint(cp: Int): Boolean = cp in 0..0x10FFFF
     fun charCount(cp: Int): Int = if (cp > 0xFFFF) 2 else 1
     fun toChars(cp: Int): CharArray = if (cp <= 0xFFFF) charArrayOf(cp.toChar())
         else charArrayOf(((cp - 0x10000) shr 10).plus(0xD800).toChar(), ((cp - 0x10000) and 0x3FF).plus(0xDC00).toChar())
 }
 
-enum class Script { LATIN, GREEK, CYRILLIC, ARABIC, HEBREW, THAI, DEVANAGARI, HAN, HIRAGANA, KATAKANA, HANGUL, COMMON }
+enum class Script { LATIN, GREEK, CYRILLIC, ARABIC, HEBREW, THAI, LAO, KHMER, MYANMAR, DEVANAGARI, HAN, HIRAGANA, KATAKANA, HANGUL, COMMON }
 
 /** The writing system of a character, by its Unicode block (the ones the engine asks for). */
 object Scripts {
     val LATIN = Script.LATIN; val GREEK = Script.GREEK; val CYRILLIC = Script.CYRILLIC; val ARABIC = Script.ARABIC
+    val LAO = Script.LAO; val KHMER = Script.KHMER; val MYANMAR = Script.MYANMAR; val COMMON = Script.COMMON
     val HEBREW = Script.HEBREW; val THAI = Script.THAI; val DEVANAGARI = Script.DEVANAGARI; val HAN = Script.HAN
     val HIRAGANA = Script.HIRAGANA; val KATAKANA = Script.KATAKANA; val HANGUL = Script.HANGUL
     fun of(cp: Int): Script = when (cp) {
@@ -98,6 +139,9 @@ object Scripts {
         in 0x600..0x6FF, in 0x750..0x77F, in 0x8A0..0x8FF, in 0xFB50..0xFDFF, in 0xFE70..0xFEFC -> Script.ARABIC
         in 0x900..0x97F -> Script.DEVANAGARI
         in 0xE01..0xE5B -> Script.THAI
+        in 0xE81..0xEDF -> Script.LAO
+        in 0x1000..0x109F, in 0xA9E0..0xA9FE, in 0xAA60..0xAA7F -> Script.MYANMAR
+        in 0x1780..0x17F9, in 0x19E0..0x19FF -> Script.KHMER
         in 0x3041..0x309F -> Script.HIRAGANA
         in 0x30A1..0x30FF, in 0x31F0..0x31FF, in 0xFF66..0xFF9D -> Script.KATAKANA
         in 0x1100..0x11FF, in 0x3131..0x318E, in 0xAC00..0xD7A3 -> Script.HANGUL

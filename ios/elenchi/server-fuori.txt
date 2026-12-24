@@ -1,1 +1,4 @@
-# Files of server/ the iPhone does not take, one a line, and why.
+# Files of server/ the iPhone does not take, one a line, and why. What the others ask of them is in ios/server/src/common/Phone.kt.
+Desktop.kt        # the tray, the start with the computer
+DesktopWindow.kt  # Desktop's window (SWT)
+ServerAudio.kt    # MP3 read by a Java library

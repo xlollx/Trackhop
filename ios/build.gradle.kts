@@ -29,6 +29,7 @@ fun preludeFor(task: String, packages: Provider<List<String>>) = tasks.register(
     }
 }
 val prelude = preludeFor("preludio", provider { file("../$main").walkTopDown().filter { it.isDirectory }.map { it.name }.toList() })
+val locked = tasks.register<SharedFiles>("serrature") { from.from(fileTree("../$main") { include("**/*.kt") }); into = layout.buildDirectory.dir("serrature") }
 /** The packages only the tests have. */
 val testPrelude = preludeFor("preludioProve", provider { listOf("contract", "it") })
 /** Tests with a time limit, which Kotlin/Native's `@Test` does not take: the same files without the limit. */
@@ -41,6 +42,8 @@ val timedTests = tasks.register<Copy>("proveConTempo") {
 val libraries = listOf("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1", "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
 
 kotlin {
+    // `kotlin.concurrent.thread` is the JVM's: the layer has it with its own name (src/strato/java/Threads.kt).
+    compilerOptions { freeCompilerArgs.add("-Xallow-kotlin-package") }
     iosArm64()
     iosSimulatorArm64 {
         // Only to measure, never part of the app. "tutto": the whole engine as it is, which fails, and its
@@ -66,6 +69,8 @@ kotlin {
         for (set in listOf(iosMain.get(), linuxX64Main.get())) {
             set.kotlin.srcDir("../$main")
             set.kotlin.exclude { e -> !e.isDirectory && e.file.startsWith(file("../$main")) && e.file.relativeTo(file("../$main")).invariantSeparatorsPath in listed("fuori") }
+            set.kotlin.exclude { e -> e.file.startsWith(file("../$main")) && SharedFiles.locked(e.file) }
+            set.kotlin.srcDir(locked)
             set.kotlin.srcDir(prelude)
             set.kotlin.srcDir("src/strato")
         }

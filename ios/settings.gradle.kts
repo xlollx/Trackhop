@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "trackhop-ios"
-include(":facade", ":server")
+include(":facade", ":server", ":pagine")
 if (providers.gradleProperty("compose").isPresent) include(":misura-compose")

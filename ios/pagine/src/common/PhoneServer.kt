@@ -1,0 +1,56 @@
+package com.xlollx.songport.phone
+
+import com.xlollx.songport.server.Auth
+import com.xlollx.songport.server.Config
+import com.xlollx.songport.server.Html
+import com.xlollx.songport.server.Launched
+import com.xlollx.songport.server.LocalOwner
+import com.xlollx.songport.server.launch
+
+/**
+ * Trackhop's engine and pages inside the app: Desktop's own start (server/…/Desktop.kt) without a tray and a browser.
+ * [folder]: where everything is kept; [language]: the phone's, as "it-IT".
+ */
+class PhoneServer(folder: String, language: String, port: Int = PORT) {
+    private val config = Config(
+        // Deezer takes only https addresses: the site's page that hands the sign-in to the app, as on Android.
+        mapOf("SONGPORT_LOCALE" to language, "DEEZER_REDIRECT_URL" to "https://trackhop.org/deezer-redirect.html"), folder, port, "127.0.0.1",
+    )
+    private val app: Launched
+    private val door: com.sun.net.httpserver.HttpServer
+
+    init {
+        Auth.appRedirect = APP
+        app = launch(config, Html.Edition.DESKTOP)
+        door = app.web.start(port, loopbackOnly = true)
+        app.started(warnNoPassword = false)
+    }
+
+    /** The pages' own address, without a page. */
+    val base: String get() = config.baseUrl
+    /** What the window opens first: it makes this window the owner's, once. */
+    fun entrance(): String = LocalOwner.openUrl(base)
+    /** The page that ends a sign-in the service sent back as [answer] ("songport://callback?code=…"). */
+    fun ended(answer: String): String = "$base/callback" + answer.substring(answer.indexOfFirst { it == '?' || it == '#' }.takeIf { it >= 0 } ?: answer.length)
+    /** Whether something is running: the screen stays on, and leaving the app is worth a word. */
+    val busy: Boolean get() = com.xlollx.songport.sync.SyncState.running.value.isNotEmpty() || com.xlollx.songport.server.Tasks.all().any { !it.done }
+    /** Back on the screen: iOS may have closed the door while the app slept. */
+    fun back() = door.listenAgain()
+    /** Off the screen: everything on disk, since iOS may end the app without a word. */
+    fun away() = app.env.store.flush()
+
+    companion object {
+        /** Desktop's: the address people registered with a service for it stays valid here. */
+        const val PORT = 8642
+        const val APP = "songport://callback"
+        @Throws(Exception::class) fun start(folder: String, language: String): PhoneServer =
+            try { PhoneServer(folder, language) } catch (e: Exception) { throw e } catch (e: Throwable) { throw Exception("${e::class.simpleName}: ${e.message}") }
+        /** Only for the tests: every service is this address instead of its own; the path stays, the host goes in a header. */
+        fun pretend(at: String) {
+            com.xlollx.songport.net.Http.rewrite = { r ->
+                val u = r.url; val (host, port) = at.substringAfter("://").split(':')
+                r.newBuilder().url(u.newBuilder().scheme("http").host(host).port(port.toInt()).build()).header("X-Host", u.host).build()
+            }
+        }
+    }
+}

@@ -28,15 +28,30 @@ object Base64 {
 
 class Date(val time: Long = java.lang.System.currentTimeMillis())
 class Random(seed: Long = java.lang.System.nanoTime()) {
-    private val r = kotlin.random.Random(seed)
-    fun nextInt(until: Int): Int = r.nextInt(until)
+    // Java's own numbers for the same seed: what is drawn from one (Hopback's cards) is the same on every device.
+    private var s = (seed xor 0x5DEECE66DL) and ((1L shl 48) - 1)
+    private fun next(bits: Int): Int { s = (s * 0x5DEECE66DL + 0xBL) and ((1L shl 48) - 1); return (s ushr (48 - bits)).toInt() }
+    fun nextInt(): Int = next(32)
+    fun nextInt(until: Int): Int {
+        require(until > 0) { "bound must be positive" }
+        if (until and -until == until) return ((until * next(31).toLong()) shr 31).toInt()
+        while (true) { val b = next(31); val v = b % until; if (b - v + (until - 1) >= 0) return v }
+    }
+    fun nextLong(): Long = (next(32).toLong() shl 32) + next(32)
+    fun nextDouble(): Double = ((next(26).toLong() shl 27) + next(27)) * (1.0 / (1L shl 53))
+    fun nextBoolean(): Boolean = next(1) != 0
 }
 
 class Locale(val language: String, val country: String = "") {
     val displayCountry: String get() = getDisplayCountry(getDefault())
-    val isO3Country: String get() = daScrivere("a country's three letters")
-    fun getDisplayCountry(inLanguage: Locale): String = daScrivere("a country's name (NSLocale)")
-    fun toLanguageTag(): String = if (country.isEmpty()) language else "$language-$country"
+    val isO3Country: String get() = com.xlollx.songport.ios.threeLetters(country)
+    fun getDisplayCountry(inLanguage: Locale): String = com.xlollx.songport.ios.countryName(country, inLanguage.toLanguageTag())
+    fun getDisplayLanguage(inLanguage: Locale): String = com.xlollx.songport.ios.languageName(language, inLanguage.toLanguageTag())
+    val displayLanguage: String get() = getDisplayLanguage(getDefault())
+    fun getDisplayName(inLanguage: Locale): String = getDisplayLanguage(inLanguage) + if (country.isEmpty()) "" else " (${getDisplayCountry(inLanguage)})"
+    override fun equals(other: Any?): Boolean = other is Locale && other.language == language && other.country == country
+    override fun hashCode(): Int = language.hashCode() * 31 + country.hashCode()
+    fun toLanguageTag(): String = if (language.isEmpty()) "und" else if (country.isEmpty()) language else "$language-$country"
     override fun toString(): String = if (country.isEmpty()) language else "${language}_$country"
     companion object {
         val ROOT = Locale("")
@@ -44,12 +59,12 @@ class Locale(val language: String, val country: String = "") {
         val US = Locale("en", "US")
         fun getDefault(): Locale = com.xlollx.songport.ios.phoneLocale()
         fun forLanguageTag(tag: String): Locale = Locale(tag.substringBefore('-'), tag.substringAfter('-', ""))
-        fun getAvailableLocales(): Array<Locale> = daScrivere("the languages (NSLocale)")
-        fun getISOCountries(): Array<String> = daScrivere("the countries (NSLocale)")
+        fun getAvailableLocales(): Array<Locale> = com.xlollx.songport.ios.languages().map { forLanguageTag(it) }.toTypedArray()
+        fun getISOCountries(): Array<String> = com.xlollx.songport.ios.countries().toTypedArray()
     }
 }
 
-class Currency private constructor(val currencyCode: String) { companion object { fun getInstance(of: Locale): Currency = daScrivere("a country's currency (NSLocale)") } }
+class Currency private constructor(val currencyCode: String) { companion object { fun getInstance(of: Locale): Currency = Currency(com.xlollx.songport.ios.currencyOf(of.country) ?: throw IllegalArgumentException()) } }
 
 class Calendar private constructor() {
     private val today = java.time.LocalDate.now()
@@ -157,6 +172,7 @@ class TreeMap<K, V>(private val order: Comparator<in K>) : AbstractMutableMap<K,
 fun <K : Comparable<K>, V> TreeMap(): TreeMap<K, V> = TreeMap(naturalOrder<K>())
 
 object Collections {
+    fun <T> shuffle(l: MutableList<T>, r: Random) { for (i in l.size downTo 2) { val j = r.nextInt(i); val t = l[i - 1]; l[i - 1] = l[j]; l[j] = t } }
     fun <T : Any> newSetFromMap(m: MutableMap<T, Boolean>): MutableSet<T> = object : AbstractMutableSet<T>() {
         override val size: Int get() = m.size
         override fun contains(element: T): Boolean = m.containsKey(element)
@@ -183,3 +199,5 @@ object Collections {
         override val entries: MutableSet<MutableMap.MutableEntry<K, V>> get() = m.entries
     }
 }
+
+class MissingResourceException(what: String) : RuntimeException("Couldn't find $what")

@@ -8,7 +8,7 @@ class NoRouteToHostException(message: String? = null) : SocketException(message)
 class PortUnreachableException(message: String? = null) : SocketException(message)
 class SocketTimeoutException(message: String? = null) : java.io.InterruptedIOException(message)
 class UnknownHostException(message: String? = null) : IOException(message)
-class ProtocolException(message: String? = null) : IOException(message)
+open class ProtocolException(message: String? = null) : IOException(message)
 class URISyntaxException(input: String, why: String) : Exception("$why: $input")
 
 /** An address in its parts (RFC 3986, appendix B); throws on what Java refuses for certain: a space, a control character, a bad percent. */

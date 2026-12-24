@@ -95,7 +95,7 @@ fun codePointsOf(s: String): IntArray {
     return out.toIntArray()
 }
 
-/** A date by a pattern (yyyy MM MMM MMMM dd EEE HH mm ss 'text'), written and read; the names are English for now. */
+/** A date by a pattern (yyyy MM MMM MMMM dd EEE HH mm ss 'text'), written with the names of [language] and read with the English ones. */
 internal object Dates {
     class Parts(val year: Int, val month: Int, val day: Int, val hour: Int, val minute: Int, val second: Int)
     fun parts(ms: Long): Parts = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault()).let { z ->
@@ -106,16 +106,19 @@ internal object Dates {
     private val MONTHS = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
     private val DAYS = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
-    fun format(pattern: String, p: Parts): String = PIECE.replace(pattern) { m ->
+    private fun names(days: Boolean, short: Boolean, language: String): List<String> =
+        if (language.isEmpty() || language.startsWith("en")) (if (days) DAYS else MONTHS).map { if (short) it.take(3) else it } else calendarNames(days, short, language)
+    fun dayName(d: Int, short: Boolean, language: String): String = names(true, short, language)[d]
+
+    fun format(pattern: String, p: Parts, language: String = "en"): String = PIECE.replace(pattern) { m ->
         val letters = m.value
-        fun name(all: List<String>, i: Int) = if (letters.length > 3) all[i] else all[i].take(3)
         fun number(n: Int) = n.toString().padStart(letters.length, '0')
         when (letters[0]) {
             '\'' -> m.groupValues[1]
             'y' -> number(p.year).let { if (letters.length == 2) it.takeLast(2) else it }
-            'M' -> if (letters.length > 2) name(MONTHS, p.month - 1) else number(p.month)
+            'M' -> if (letters.length > 2) names(false, letters.length == 3, language)[p.month - 1] else number(p.month)
             'd' -> number(p.day)
-            'E' -> name(DAYS, java.time.LocalDate.of(p.year, p.month, p.day).dayOfWeek.ordinal)
+            'E' -> names(true, letters.length < 4, language)[java.time.LocalDate.of(p.year, p.month, p.day).dayOfWeek.ordinal]
             'H' -> number(p.hour)
             'm' -> number(p.minute)
             's' -> number(p.second)

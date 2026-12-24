@@ -11,7 +11,7 @@ class HttpUrl internal constructor(
     /** Encoded; never empty: "/" is one empty segment. */
     val encodedPathSegments: List<String>,
     /** Names and values in turn, encoded; null: no question mark. */
-    private val query: List<String?>?,
+    private val asked: List<String?>?,
     val encodedFragment: String?,
 ) {
     val isHttps: Boolean get() = scheme == "https"
@@ -20,8 +20,9 @@ class HttpUrl internal constructor(
     val encodedPath: String get() = encodedPathSegments.joinToString("") { "/$it" }
     val pathSegments: List<String> get() = encodedPathSegments.map { decoded(it) }
     val fragment: String? get() = encodedFragment?.let { decoded(it) }
-    val encodedQuery: String? get() = query?.chunked(2)?.joinToString("&") { (n, v) -> if (v == null) n!! else "$n=$v" }
-    private val pairs: List<Pair<String, String?>> get() = query.orEmpty().chunked(2).map { (n, v) -> decoded(n!!, true) to v?.let { decoded(it, true) } }
+    val encodedQuery: String? get() = asked?.chunked(2)?.joinToString("&") { (n, v) -> if (v == null) n!! else "$n=$v" }
+    private val pairs: List<Pair<String, String?>> get() = asked.orEmpty().chunked(2).map { (n, v) -> decoded(n!!, true) to v?.let { decoded(it, true) } }
+    val query: String? get() = asked?.let { pairs.joinToString("&") { (n, v) -> if (v == null) n else "$n=$v" } }
     val queryParameterNames: Set<String> get() = pairs.mapTo(LinkedHashSet()) { it.first }
     fun queryParameterValues(name: String): List<String?> = pairs.filter { it.first == name }.map { it.second }
     fun queryParameter(name: String): String? = pairs.firstOrNull { it.first == name }?.second
@@ -29,7 +30,7 @@ class HttpUrl internal constructor(
     fun newBuilder(): Builder = Builder().also { b ->
         b.scheme = scheme; b.user = encodedUsername; b.pass = encodedPassword; b.host = host
         b.port = port.takeIf { it != usualPort(scheme) }
-        b.path.clear(); b.path += encodedPathSegments; b.query = query?.toMutableList(); b.fragment = encodedFragment
+        b.path.clear(); b.path += encodedPathSegments; b.query = asked?.toMutableList(); b.fragment = encodedFragment
     }
     override fun toString(): String = buildString {
         append(scheme).append("://")
@@ -58,6 +59,7 @@ class HttpUrl internal constructor(
         fun scheme(s: String): Builder { scheme = s.lowercase().also { require(it == "http" || it == "https") { "unexpected scheme: $s" } }; return this }
         fun host(h: String): Builder { host = requireNotNull(canonicalHost(decoded(h))) { "unexpected host: $h" }; return this }
         fun port(p: Int): Builder { require(p in 1..65535) { "unexpected port: $p" }; port = p; return this }
+        fun encodedPath(p: String): Builder { require(p.startsWith("/")) { "unexpected encodedPath: $p" }; path.clear(); path += ""; p.drop(1).split('/', '\\').let { all -> all.forEachIndexed { i, s -> push(s, i < all.lastIndex, true) } }; return this }
         fun addPathSegment(s: String): Builder { push(s, false, false); return this }
         fun addPathSegments(s: String): Builder { s.split('/', '\\').let { all -> all.forEachIndexed { i, p -> push(p, i < all.lastIndex, false) } }; return this }
         fun addQueryParameter(name: String, value: String?): Builder {

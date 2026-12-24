@@ -110,7 +110,11 @@ internal class PhoneCanvas(private val w: Int, private val h: Int, opaque: Boole
         CGContextRestoreGState(c); CGImageRelease(part); CGImageRelease(whole)
     }
     fun draw(i: UIImage) { UIGraphicsPushContext(c); i.drawInRect(box(0f, 0f, w.toFloat(), h.toFloat())); UIGraphicsPopContext() }
-    override fun pixels(x: Int, y: Int, w: Int, h: Int) = IntArray(w * h) { i -> val at = ((y + i / w) * this.w + x + i % w) * 4; fun b(n: Int) = bytes[at + n].toInt() and 0xFF; (b(3) shl 24) or (b(0) shl 16) or (b(1) shl 8) or b(2) }
+    override fun pixels(x: Int, y: Int, w: Int, h: Int) = IntArray(w * h) { i -> 
+        val at = ((y + i / w) * this.w + x + i % w) * 4
+        fun b(n: Int): Int = bytes[at + n].toInt() and 0xFF
+        (b(3) shl 24) or (b(0) shl 16) or (b(1) shl 8) or b(2)
+    }
     override fun written(format: String, quality: Float): ByteArray? {
         val whole = CGBitmapContextCreateImage(c) ?: return null; val i = UIImage.imageWithCGImage(whole)
         return (if (format == "png") UIImagePNGRepresentation(i) else UIImageJPEGRepresentation(i, quality.toDouble()))?.toBytes().also { CGImageRelease(whole) }

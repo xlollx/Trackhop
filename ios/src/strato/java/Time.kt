@@ -12,13 +12,21 @@ class DateTimeException(message: String? = null) : RuntimeException(message)
 
 interface TemporalAccessor
 
-enum class DayOfWeek { MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY; val value: Int get() = ordinal + 1 }
+enum class DayOfWeek { MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY;
+    val value: Int get() = ordinal + 1
+    fun getDisplayName(s: java.time.format.TextStyle, l: java.util.Locale): String = com.xlollx.songport.ios.Dates.dayName(ordinal, s == java.time.format.TextStyle.SHORT, l.toLanguageTag())
+}
 
 class Instant private constructor(private val t: kotlin.time.Instant) : Comparable<Instant>, TemporalAccessor {
     fun toEpochMilli(): Long = t.toEpochMilliseconds()
     val epochSecond: Long get() = t.epochSeconds
     fun atZone(z: ZoneId): ZonedDateTime = ZonedDateTime(t, z)
     fun atOffset(o: ZoneOffset): OffsetDateTime = OffsetDateTime.parse(t.toString()) // UTC is the only offset there is here.
+    fun isAfter(o: Instant) = t > o.t
+    fun isBefore(o: Instant) = t < o.t
+    fun plusMillis(n: Long): Instant = ofEpochMilli(toEpochMilli() + n)
+    fun plusSeconds(n: Long): Instant = plusMillis(n * 1000)
+    fun minus(n: Long, unit: ChronoUnit): Instant = plus(-n, unit)
     fun plus(n: Long, unit: ChronoUnit): Instant = ofEpochMilli(toEpochMilli() + n * unit.ms)
     fun truncatedTo(unit: ChronoUnit): Instant = ofEpochMilli(toEpochMilli().floorDiv(unit.ms) * unit.ms)
     override fun compareTo(other: Instant): Int = t.compareTo(other.t)
@@ -71,6 +79,16 @@ class LocalDate private constructor(private val day: Long) : Comparable<LocalDat
     fun isBefore(o: LocalDate) = day < o.day
     fun atStartOfDay(z: ZoneId): ZonedDateTime = ZonedDateTime(kotlinx.datetime.LocalDate(year, monthValue, dayOfMonth).atStartOfDayIn(z.zone), z)
     fun atTime(t: LocalTime): LocalDateTime = LocalDateTime(this, t)
+    fun atTime(h: Int, m: Int): LocalDateTime = atTime(LocalTime.of(h, m))
+    fun atStartOfDay(): LocalDateTime = atTime(0, 0)
+    fun withDayOfMonth(d: Int): LocalDate = of(year, monthValue, d)
+    fun withDayOfYear(d: Int): LocalDate = of(year, 1, 1).plusDays(d - 1L)
+    val dayOfYear: Int get() = (day - of(year, 1, 1).day + 1).toInt()
+    fun plusYears(n: Long): LocalDate = plusMonths(12 * n)
+    fun minusYears(n: Long): LocalDate = plusMonths(-12 * n)
+    fun minusWeeks(n: Long) = LocalDate(day - 7 * n)
+    fun isEqual(o: LocalDate) = day == o.day
+    fun lengthOfMonth(): Int = days(year, monthValue)
     fun format(f: DateTimeFormatter): String = f.format(this)
     override fun compareTo(other: LocalDate): Int = day.compareTo(other.day)
     override fun equals(other: Any?): Boolean = other is LocalDate && other.day == day
@@ -99,6 +117,10 @@ class LocalTime private constructor(private val s: Int) : Comparable<LocalTime>,
     val minute: Int get() = s / 60 % 60
     val second: Int get() = s % 60
     fun plusSeconds(n: Long) = LocalTime((s + n).mod(86400L).toInt())
+    fun plusMinutes(n: Long) = plusSeconds(60 * n)
+    fun toSecondOfDay(): Int = s
+    fun isBefore(o: LocalTime) = s < o.s
+    fun isAfter(o: LocalTime) = s > o.s
     fun format(f: DateTimeFormatter): String = com.xlollx.songport.ios.Dates.format(f.pattern, com.xlollx.songport.ios.Dates.Parts(0, 0, 0, hour, minute, s % 60))
     override fun compareTo(other: LocalTime): Int = s.compareTo(other.s)
     override fun equals(other: Any?): Boolean = other is LocalTime && other.s == s
@@ -106,6 +128,9 @@ class LocalTime private constructor(private val s: Int) : Comparable<LocalTime>,
     override fun toString(): String = listOfNotNull(hour, minute, (s % 60).takeIf { it > 0 }).joinToString(":") { it.toString().padStart(2, '0') }
     companion object {
         internal fun ofSecond(n: Int) = LocalTime(n)
+        fun ofSecondOfDay(n: Long) = LocalTime(n.toInt())
+        fun of(h: Int, m: Int, s: Int): LocalTime = of(h, m).plusSeconds(s.toLong())
+        val MIDNIGHT = LocalTime(0)
         fun of(h: Int, m: Int): LocalTime { if (h !in 0..23 || m !in 0..59) throw DateTimeException("not a time: $h:$m"); return LocalTime(h * 3600 + m * 60) }
         fun now(): LocalTime = com.xlollx.songport.ios.Dates.parts(java.lang.System.currentTimeMillis()).let { LocalTime(it.hour * 3600 + it.minute * 60 + it.second) }
         private val ISO = Regex("(\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?")
@@ -113,10 +138,41 @@ class LocalTime private constructor(private val s: Int) : Comparable<LocalTime>,
     }
 }
 
-class LocalDateTime(private val date: LocalDate, private val time: LocalTime) : TemporalAccessor {
+class LocalDateTime(private val date: LocalDate, private val time: LocalTime) : TemporalAccessor, Comparable<LocalDateTime> {
+    val year: Int get() = date.year
+    val monthValue: Int get() = date.monthValue
+    val dayOfMonth: Int get() = date.dayOfMonth
+    val dayOfWeek: DayOfWeek get() = date.dayOfWeek
+    val hour: Int get() = time.hour
+    val minute: Int get() = time.minute
+    val second: Int get() = time.second
+    override fun compareTo(other: LocalDateTime): Int = date.compareTo(other.date).let { if (it != 0) it else time.compareTo(other.time) }
+    fun isAfter(o: LocalDateTime) = this > o
+    fun isBefore(o: LocalDateTime) = this < o
+    fun plusDays(n: Long) = LocalDateTime(date.plusDays(n), time)
+    fun minusDays(n: Long) = LocalDateTime(date.minusDays(n), time)
+    private fun later(seconds: Long): LocalDateTime { val s = time.toSecondOfDay() + seconds; return LocalDateTime(date.plusDays(s.floorDiv(86_400L)), LocalTime.ofSecondOfDay(s.mod(86_400L))) }
+    fun plusSeconds(n: Long) = later(n)
+    fun plusMinutes(n: Long) = later(n * 60)
+    fun plusHours(n: Long) = later(n * 3600)
+    fun minusMinutes(n: Long) = later(-n * 60)
+    fun minusHours(n: Long) = later(-n * 3600)
+    fun toInstant(o: ZoneOffset): Instant = atZone(o).toInstant()
+    fun format(f: DateTimeFormatter): String = f.format(this)
+    override fun equals(other: Any?): Boolean = other is LocalDateTime && other.date == date && other.time == time
+    override fun hashCode(): Int = date.hashCode() * 31 + time.hashCode()
+    override fun toString(): String = "${date}T$time"
     fun toLocalDate() = date
     fun toLocalTime() = time
-    companion object { fun parse(s: CharSequence) = LocalDateTime(LocalDate.parse(s.toString().substringBefore('T')), LocalTime.parse(s.toString().substringAfter('T'))) }
+    companion object {
+        fun of(d: LocalDate, t: LocalTime) = LocalDateTime(d, t)
+        fun of(y: Int, m: Int, d: Int, h: Int, min: Int) = LocalDateTime(LocalDate.of(y, m, d), LocalTime.of(h, min))
+        fun now(): LocalDateTime = LocalDateTime(LocalDate.now(), LocalTime.now())
+        fun now(z: ZoneId): LocalDateTime = Instant.now().atZone(z).toLocalDateTime()
+        fun ofInstant(i: Instant, z: ZoneId): LocalDateTime = i.atZone(z).toLocalDateTime()
+        fun parse(s: CharSequence) = LocalDateTime(LocalDate.parse(s.toString().substringBefore('T')), LocalTime.parse(s.toString().substringAfter('T')))
+        fun parse(s: CharSequence, f: DateTimeFormatter): LocalDateTime = com.xlollx.songport.ios.Dates.read(s.toString(), f.pattern).let { LocalDateTime(LocalDate.of(it.year, it.month, it.day), LocalTime.of(it.hour, it.minute).plusSeconds(it.second.toLong())) }
+    }
     /** An hour the clocks skip becomes the one after, an hour they repeat is the first, as in Java. */
     fun atZone(z: ZoneId): ZonedDateTime = ZonedDateTime(kx(date, time).toInstant(z.zone), z)
 }
@@ -125,9 +181,31 @@ class ZonedDateTime internal constructor(private val at: kotlin.time.Instant, va
     fun toInstant(): Instant = Instant.ofEpochMilli(at.toEpochMilliseconds())
     fun toLocalDate(): LocalDate = LocalDate.of(local.year, local.month.ordinal + 1, local.day)
     fun toLocalTime(): LocalTime = LocalTime.ofSecond(local.hour * 3600 + local.minute * 60 + local.second)
+    fun toLocalDateTime(): LocalDateTime = LocalDateTime(toLocalDate(), toLocalTime())
+    val year: Int get() = local.year
+    val monthValue: Int get() = local.month.ordinal + 1
+    val dayOfMonth: Int get() = local.day
+    val dayOfWeek: DayOfWeek get() = toLocalDate().dayOfWeek
+    val hour: Int get() = local.hour
+    val minute: Int get() = local.minute
+    val second: Int get() = local.second
+    val offset: ZoneOffset get() = zone.rules.getOffset(toInstant())
+    private fun same(d: LocalDate) = LocalDateTime(d, toLocalTime()).atZone(zone)
+    fun withDayOfMonth(d: Int) = same(toLocalDate().withDayOfMonth(d))
+    fun plusDays(n: Long) = same(toLocalDate().plusDays(n))
+    fun minusDays(n: Long) = same(toLocalDate().minusDays(n))
+    fun plusWeeks(n: Long) = same(toLocalDate().plusWeeks(n))
+    fun plusMonths(n: Long) = same(toLocalDate().plusMonths(n))
+    fun minusMonths(n: Long) = same(toLocalDate().plusMonths(-n))
+    fun truncatedTo(u: ChronoUnit): ZonedDateTime = if (u == ChronoUnit.DAYS) toLocalDate().atStartOfDay(zone) else ZonedDateTime(kotlin.time.Instant.fromEpochMilliseconds(at.toEpochMilliseconds().floorDiv(u.ms) * u.ms), zone)
+    fun isAfter(o: ZonedDateTime) = at > o.at
+    fun isBefore(o: ZonedDateTime) = at < o.at
+    fun toEpochSecond(): Long = at.epochSeconds
     fun format(f: DateTimeFormatter): String = f.format(this)
     fun withZoneSameInstant(z: ZoneId): ZonedDateTime = ZonedDateTime(at, z)
     companion object {
+        fun now(): ZonedDateTime = now(ZoneId.systemDefault())
+        fun now(z: ZoneId): ZonedDateTime = Instant.now().atZone(z)
         fun of(d: LocalDate, t: LocalTime, z: ZoneId): ZonedDateTime = LocalDateTime(d, t).atZone(z)
         fun of(d: LocalDateTime, z: ZoneId): ZonedDateTime = d.atZone(z)
         fun of(y: Int, m: Int, d: Int, h: Int, min: Int, s: Int, nano: Int, z: ZoneId): ZonedDateTime = of(LocalDate.of(y, m, d), LocalTime.of(h, min).plusSeconds(s.toLong()), z)

@@ -32,6 +32,7 @@ class AtomicLong(v: Long = 0) {
     fun incrementAndGet(): Long = a.addAndFetch(1)
 }
 class LongAdder { private val a = AtomicLong(); fun add(n: Long) { a.addAndGet(n) }; fun increment() = add(1); fun sum(): Long = a.get(); fun reset() = a.set(0); override fun toString() = sum().toString() }
+fun <T> AtomicReference(): AtomicReference<T?> = AtomicReference(null)
 class AtomicReference<T>(v: T) {
     private val a = KReference(v)
     fun get(): T = a.load()

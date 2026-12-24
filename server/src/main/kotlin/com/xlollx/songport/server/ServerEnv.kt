@@ -73,7 +73,7 @@ class ServerEnv(
             if (uid != null) " In Docker, set PUID and PGID to the folder's owner, or give the folder to that user." else " Give that user the right to write there."
     }
 
-    override val redirectUri: String get() = "$baseUrl/callback"
+    override val redirectUri: String get() = Auth.appRedirect ?: "$baseUrl/callback"
 
     override fun text(name: String, vararg args: Any): String = SERVER_TEXTS[name]?.let { if (args.isEmpty()) it else String.format(it, *args) } ?: strings.text(name, *args)
     fun textArray(name: String): List<String> = strings.array(name)

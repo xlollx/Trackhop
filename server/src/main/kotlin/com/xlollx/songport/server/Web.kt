@@ -214,6 +214,15 @@ class Web(
             // A tunnel or proxy that names this computer's own address still says it forwarded the request: the same paths only.
             if (!oauthPublicPath(path) && PROXY_HEADERS.any { ex.requestHeaders.getFirst(it) != null }) return send(ex, 403, "Trackhop Desktop's pages answer this computer only.", "text/plain")
         }
+        // Inside the iPhone app the pages are for its own window only: any other app of the phone could ask for them. A
+        // sign-in that came back in the system's browser goes on to the app, which opens /callback itself.
+        Auth.appRedirect?.let { app ->
+            if (path != listOf("unlock") && !LocalOwner.isOwner(ex.requestHeaders["Cookie"])) {
+                if (path != listOf("callback")) return send(ex, 403, "Trackhop's own window only", "text/plain")
+                ex.responseHeaders.set("Location", app + (ex.requestURI.rawQuery?.let { "?$it" } ?: ""))
+                return ex.sendResponseHeaders(302, -1)
+            }
+        }
         // "ok" as always; 503 only when the minute loop has stopped turning (Runner.lastTick): the
         // pages still answer, but nothing scheduled would run until a restart.
         if (path == listOf("health")) return if (runner.schedulerHealthy()) send(ex, 200, "ok", "text/plain")
