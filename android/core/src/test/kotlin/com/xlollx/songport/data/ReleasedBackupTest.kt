@@ -97,6 +97,8 @@ class ReleasedBackupTest {
         "data.PairState.hidden",
         // What stayed behind, to be said after a restore (2.5.0): 2.4.6 says nothing of it, as it did. Left out when there is nothing.
         "data.ConfigBackup.Snapshot.sharedLeft", "data.ConfigBackup.Snapshot.folders",
+        // How many days the copies in the backup folder are kept (2.6.0): 2.4.6 deletes none there, whatever it says, as it did.
+        "data.Settings.backupKeepDays",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.ListingGap", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin")
