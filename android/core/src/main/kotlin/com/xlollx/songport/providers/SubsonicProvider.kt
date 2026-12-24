@@ -780,8 +780,11 @@ open class SubsonicProvider(override val slot: String = "") : CredentialsProvide
         if (tracks.none { it.itemId != null }) return
         val indexes = EntryPositions.now(EntryPositions.ids(tracks(ctx, playlistId)), tracks)
         if (indexes.isEmpty()) return
-        call(ctx, "updatePlaylist", listOf("playlistId" to playlistId) + indexes.map { "songIndexToRemove" to removalIndex(it.toString()) })
+        call(ctx, "updatePlaylist", listOf("playlistId" to playlistId) + indexes.map { "songIndexToRemove" to indexToRemove(it) })
     }
+
+    /** How a position to remove is written: [removalIndex], for Ampache; Koel takes only the plain number. */
+    protected open fun indexToRemove(index: Int): String = removalIndex(index.toString())
 
     /** A POST the server, or a proxy before it, does not take: nothing was read of it. */
     private class FormRefused(message: String) : Exception(message)

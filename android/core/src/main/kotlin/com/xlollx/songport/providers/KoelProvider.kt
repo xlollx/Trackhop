@@ -44,6 +44,9 @@ class KoelProvider(slot: String = "") : SubsonicProvider(slot) {
         tracks.forEach { super.addTracks(ctx, playlistId, listOf(it)) }
     }
 
+    /** Koel (10.0.0) checks each position as a whole number: "00" is refused, with every other removal of the call. */
+    override fun indexToRemove(index: Int): String = index.toString()
+
     override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) {
         throw ProviderException(ctx.text("error_manage_unsupported", displayName))
     }
