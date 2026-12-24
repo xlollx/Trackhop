@@ -42,18 +42,10 @@ class AddedPlugins(private val listed: List<Named> = emptyList(), added: List<Na
         t = CALL.replace(t) { m -> if (public(m.groupValues[2])) m.value else m.groupValues[1] + HIDDEN }
         whole?.let { t = it.replace(t, HIDDEN) }
         exact?.let { t = it.replace(t, HIDDEN) }
-        return if (starts.isEmpty()) t else t.split('\n').joinToString("\n", transform = ::uncut)
+        return if (starts.isEmpty()) t else t.split('\n').joinToString("\n") { uncut(it, starts, HIDDEN) }
     }
 
     private fun public(id: String) = id in public || id.startsWith(PluginInstaller.OWN)
-
-    private fun uncut(line: String): String {
-        for ((said, least) in starts) for (n in minOf(said.length - 1, line.length) downTo least) {
-            val at = line.length - n
-            if (line.regionMatches(at, said, 0, n, ignoreCase = true) && (at == 0 || !line[at - 1].isLetterOrDigit()) && !Redact.common(line.substring(at).trim())) return line.substring(0, at) + HIDDEN
-        }
-        return line
-    }
 
     companion object {
         const val HIDDEN = "[a plugin]"
@@ -71,13 +63,22 @@ class AddedPlugins(private val listed: List<Named> = emptyList(), added: List<Na
         /** [WebPlugins]' own lines. */
         private val CALL = Regex("""\b(plugin )($ID)(?= \w+ (?:ok|HTTP|failed)\b)""")
 
+        /** [line] without the start of a name it was cut short in, [starts] with how much of each is enough to tell. */
+        internal fun uncut(line: String, starts: List<Pair<String, Int>>, hidden: String): String {
+            for ((said, least) in starts) for (n in minOf(said.length - 1, line.length) downTo least) {
+                val at = line.length - n
+                if (line.regionMatches(at, said, 0, n, ignoreCase = true) && (at == 0 || !line[at - 1].isLetterOrDigit()) && !Redact.common(line.substring(at).trim())) return line.substring(0, at) + hidden
+            }
+            return line
+        }
+
         private fun nfc(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC)
 
         /** A name's words with whatever stands between them: one apostrophe for another, an underscore for a space. */
-        private fun loose(name: String): String = name.split(Regex("""[^\p{L}\p{N}]+""")).filter { it.isNotEmpty() }
+        internal fun loose(name: String): String = name.split(Regex("""[^\p{L}\p{N}]+""")).filter { it.isNotEmpty() }
             .let { w -> if (w.sumOf { it.length } < 2) Regex.escape(name) else w.joinToString("""[^\p{L}\p{N}\n]{1,4}""", transform = Regex::escape) }
 
-        private fun words(all: List<String>, ignoreCase: Boolean): Regex? {
+        internal fun words(all: List<String>, ignoreCase: Boolean): Regex? {
             if (all.isEmpty()) return null
             val any = all.sortedByDescending { it.length }.joinToString("|")
             return Regex("""(?<![\p{L}\p{N}])(?:$any)(?![\p{L}\p{N}])""", if (ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet())

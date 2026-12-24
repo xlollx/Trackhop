@@ -1,0 +1,282 @@
+package com.xlollx.songport.diy
+
+import com.xlollx.songport.plugins.PluginManifests
+import com.xlollx.songport.plugins.StrictJson
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+
+/**
+ * Format 1 of a recipe, read and written. The grammar is closed: a field it does not know, a value of another kind, a
+ * host or a header that is not allowed refuses the whole recipe, with the reason and the place. [write] gives the one canonical
+ * text: the same fields always in the same order, the lists of names sorted, what is at its default left out.
+ */
+object RecipeFormat {
+    /** [where]: the field, as `read.tracks.paging.size`. [message]: for the log and the tests, without anything the recipe says. */
+    class Refused(val reason: Reason, val where: String) : IllegalArgumentException("recipe refused: ${reason.said}" + if (where.isEmpty()) "" else " ($where)")
+
+    enum class Reason(internal val said: String) {
+        TOO_LONG("too long"),
+        NOT_JSON("not valid JSON, or too deep"),
+        /** Made by a later Trackhop: that one runs it. */
+        NEWER("made by a newer Trackhop"),
+        UNKNOWN_FIELD("a field this format does not have"),
+        MISSING("a field is missing"),
+        /** Another kind (a number written as a text), or out of its bounds. */
+        VALUE("not a value allowed here"),
+        ADDRESS("not an address of this site"),
+        HOST("not the name of a site on the internet"),
+        HEADER("a header no recipe may name"),
+        PLACEHOLDER("a placeholder that does not exist or has nothing to put there"),
+        PATH("not a path in an answer"),
+    }
+
+    fun read(text: String): Recipe {
+        if (text.length > RecipeLimits.MAX_CHARS) refuse(Reason.TOO_LONG, "")
+        val root = try { StrictJson.parse(text) } catch (_: StrictJson.Invalid) { refuse(Reason.NOT_JSON, "") }
+        val o = Fields(root, "")
+        // First of all: a later format's fields are unknown here, and that is not what is wrong with it.
+        val format = o.int("format", 1..Int.MAX_VALUE)
+        if (format > Recipe.FORMAT) refuse(Reason.NEWER, "format")
+        val name = o.text("name", 1..MAX_NAME)
+        if (!isName(name)) refuse(Reason.VALUE, "name")
+        val country = if (o.opt("country") == null) "" else o.text("country", 2..2)
+        if (!country.all { it in 'A'..'Z' }) refuse(Reason.VALUE, "country")
+        val site = o.part("site").let { s ->
+            val hosts = s.texts("hosts", 1..RecipeLimits.MAX_HOSTS)
+            hosts.forEachIndexed { i, h -> if (!isHost(h)) refuse(Reason.HOST, "site.hosts[$i]") }
+            Recipe.Site(s.text("start", 1..500), hosts.sorted(), s.flag("desktop", false)).also { s.end() }
+        }
+        checkAddress(site.start, site.hosts, "site.start")
+        val session = if (o.opt("session") == null) Recipe.Session() else o.part("session").let { s ->
+            val headers = if (s.opt("headers") == null) emptyList() else s.texts("headers", 0..RecipeLimits.MAX_HEADERS)
+            headers.forEachIndexed { i, h -> if (!isHeader(h)) refuse(Reason.HEADER, "session.headers[$i]") }
+            Recipe.Session(s.flag("cookies", true), headers.sorted()).also { s.end() }
+        }
+        val pace = if (o.opt("pace") == null) Recipe.Pace() else o.part("pace").let { p ->
+            Recipe.Pace(
+                if (p.opt("everyMs") == null) RecipeLimits.EVERY_MS else p.int("everyMs", RecipeLimits.EVERY_MS.toInt()..60_000).toLong(),
+                if (p.opt("maxCallsPerRun") == null) RecipeLimits.CALLS_PER_RUN else p.int("maxCallsPerRun", 1..RecipeLimits.CALLS_PER_RUN),
+            ).also { p.end() }
+        }
+        val local = if (o.opt("local") == null) emptyMap() else o.part("local").let { l ->
+            l.keys.sorted().associateWith { k -> if (Placeholder.ME.matches(k)) l.text(k, 1..200) else refuse(Reason.UNKNOWN_FIELD, "local") }
+        }
+        // Writing comes with a later format: an empty place for it, nothing in it.
+        o.opt("write")?.let { if (it !is JsonObject) refuse(Reason.VALUE, "write") else if (it.isNotEmpty()) refuse(Reason.NEWER, "write") }
+        val read = o.part("read")
+        val playlists = call(read.part("playlists"), site.hosts, local, null)
+        val tracks = call(read.part("tracks"), site.hosts, local, playlists.map)
+        val liked = if (read.opt("liked") == null) null else call(read.part("liked"), site.hosts, local, null, songs = true)
+        read.end()
+        o.end()
+        return Recipe(name, country, site, session, pace, playlists, tracks, liked, local)
+    }
+
+    /** [r] as its canonical text; [Refused] when [read] would not take it. */
+    fun write(r: Recipe): String = text(r).also { read(it) }
+
+    /** Why [r] cannot be a recipe, or null. */
+    fun refusal(r: Recipe): Refused? = try { write(r); null } catch (e: Refused) { e }
+
+    /** Whether [name] can be a service's: letters, digits and single spaces, of any alphabet. */
+    fun isName(name: String): Boolean = name.length in 1..MAX_NAME && name.any { it.isLetterOrDigit() } && !PluginManifests.hasUnsafe(name) && "  " !in name && name == name.trim() &&
+        name.all { it == ' ' || it.isLetterOrDigit() || it.isSurrogate() || Character.getType(it).toByte().let { t -> t == Character.NON_SPACING_MARK || t == Character.COMBINING_SPACING_MARK } }
+
+    /** A whole name on the internet, as it is written in an address: small letters, an international one in its `xn--` form, no dot at the end. */
+    fun isHost(host: String): Boolean = host.length <= 253 && PluginManifests.isPublicName(host) &&
+        host.split('.').all { l -> l.length in 1..63 && l.all { it in 'a'..'z' || it in '0'..'9' || it == '-' } && !l.startsWith('-') && !l.endsWith('-') } &&
+        HOME_ENDS.none { host == it || host.endsWith(".$it") }
+
+    /** Whether a recipe may ask for the value of the header [name]: never one that is the connection's own, or the cookies' (they have their own place). */
+    fun isHeader(name: String): Boolean = HEADER.matches(name) && name !in OWN_HEADERS && OWN_STARTS.none { name.startsWith(it) }
+
+    const val MAX_NAME = 40
+    private val HEADER = Regex("[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?")
+    private val OWN_STARTS = listOf("sec-", "proxy-", "x-forwarded-", "access-control-", "cf-", "if-")
+    private val OWN_HEADERS = ("cookie cookie2 set-cookie host connection content-length content-type content-encoding transfer-encoding accept-encoding te trailer upgrade expect via forwarded " +
+        "origin referer user-agent date dnt keep-alive range x-real-ip x-http-method x-http-method-override x-method-override").split(' ').toSet()
+    /** Names kept for networks at home or at work, besides [com.xlollx.songport.net.ServerAddresses.isLocal]'s. */
+    private val HOME_ENDS = listOf("internal", "intranet", "corp", "home", "private", "arpa", "localdomain", "onion", "fritz.box")
+
+    private fun refuse(reason: Reason, where: String): Nothing = throw Refused(reason, where)
+
+    /**
+     * [url] goes to one of [hosts] and nowhere else, whoever reads it: `https://`, then the name exactly as in [hosts], then its path. No user,
+     * no port, no other spelling of a name.
+     */
+    private fun checkAddress(url: String, hosts: List<String>, where: String) {
+        if (!url.startsWith("https://") || url.any { it.code <= 0x20 || it.code >= 0x7F || it == '\\' || it == '"' || it == '<' || it == '>' }) refuse(Reason.ADDRESS, where)
+        val name = url.substring(8).let { rest -> rest.substring(0, rest.indexOfFirst { it == '/' || it == '?' || it == '#' }.let { if (it < 0) rest.length else it }) }
+        if (name !in hosts) refuse(Reason.ADDRESS, where)
+        val u = url.toHttpUrlOrNull()
+        if (u == null || u.host != name || !Placeholder.plainPath(url)) refuse(Reason.ADDRESS, where)
+    }
+
+    /** [playlists]: for the songs of a playlist, where its row is read. */
+    private fun call(o: Fields, hosts: List<String>, local: Map<String, String>, playlists: ListMap?, songs: Boolean = playlists != null): ReadCall {
+        val at = o.where
+        val q = o.part("request")
+        val method = when (q.text("method", 3..4)) { "GET" -> CallTemplate.Method.GET; "POST" -> CallTemplate.Method.POST; else -> refuse(Reason.VALUE, "$at.request.method") }
+        val url = q.text("url", 1..4_000)
+        val json = q.opt("json")
+        if (json != null && json !is JsonObject && json !is JsonArray) refuse(Reason.VALUE, "$at.request.json")
+        val form = if (q.opt("form") == null) null else q.part("form").let { f ->
+            if (f.keys.size !in 1..40) refuse(Reason.VALUE, "$at.request.form")
+            f.keys.associateWith { k -> if (k.length > 100 || Placeholder.any(k)) refuse(Reason.VALUE, "$at.request.form") else f.text(k, 0..4_000) }.also { f.end() }
+        }
+        if (method == CallTemplate.Method.GET && (json != null || form != null) || json != null && form != null) refuse(Reason.VALUE, "$at.request")
+        q.end()
+        val request = CallTemplate(method, url, json, form)
+        // A placeholder in the name of the site would let an answer choose where the next call goes.
+        checkAddress(Placeholder.outlined(url) ?: refuse(Reason.PLACEHOLDER, "$at.request.url"), hosts, "$at.request.url")
+        if ('#' in url) refuse(Reason.ADDRESS, "$at.request.url")
+
+        if (o.opt("answer") != null && o.text("answer", 1..40) != AnswerKind.JSON.key) refuse(Reason.NEWER, "$at.answer")
+        // The list itself, not its rows.
+        val list = o.path("list", fromTop = true, many = true).also { if (it.steps.lastOrNull() == JsonPath.All) refuse(Reason.PATH, "$at.list") }
+        val f = o.part("fields")
+        val fields = f.keys.associate { k ->
+            val field = RowField.of(k)?.takeIf { if (songs) it.ofTrack else it.ofPlaylist } ?: refuse(Reason.UNKNOWN_FIELD, "$at.fields")
+            field to f.path(k, fromTop = false, many = field == RowField.ARTISTS)
+        }.toSortedMap().toMap()
+        f.end()
+        fun need(field: RowField) { if (field !in fields) refuse(Reason.MISSING, "$at.fields.${field.key}") }
+        need(RowField.ID)
+        need(if (songs) RowField.TITLE else RowField.NAME)
+        val lengths = fields.keys.filter { it in LENGTHS }
+        if (songs && lengths.isEmpty()) need(RowField.ARTISTS)
+        if (lengths.size > 1) refuse(Reason.VALUE, "$at.fields.${lengths[1].key}")
+
+        val paging = if (o.opt("paging") == null) Paging.None else o.part("paging").let { p ->
+            val total = if (p.opt("total") == null) null else p.path("total", fromTop = true, many = false)
+            when (p.text("kind", 1..20)) {
+                "offset" -> Paging.Offset(p.int("size", 1..1_000), total)
+                "page" -> Paging.Page(if (p.opt("first") == null) 1 else p.int("first", 0..1), if (p.opt("size") == null) null else p.int("size", 1..1_000), total)
+                "cursor" -> Paging.Cursor(
+                    p.path("next", fromTop = true, many = false), if (p.opt("more") == null) null else p.path("more", fromTop = true, many = false), total,
+                    param = if (p.opt("param") == null) null else p.text("param", 1..64).also { if (!PARAM.matches(it)) refuse(Reason.VALUE, "$at.paging.param") },
+                    first = if (p.opt("first") == null) null else p.text("first", 1..64).also { if (!PARAM.matches(it) && it != "*") refuse(Reason.VALUE, "$at.paging.first") },
+                )
+                else -> refuse(Reason.NEWER, "$at.paging.kind")
+            }.also { p.end() }
+        }
+        o.end()
+        checkPlaceholders(request, paging, local, playlists, "$at.request")
+        return ReadCall(request, ListMap(list, fields, paging))
+    }
+
+    /** Every placeholder has something to put there, and what changes from a page or a playlist to the next is in the request. */
+    private fun checkPlaceholders(q: CallTemplate, paging: Paging, local: Map<String, String>, playlists: ListMap?, where: String) {
+        val used = Placeholder.used(q) ?: refuse(Reason.PLACEHOLDER, where)
+        for (u in used) {
+            val fine = when (val p = u.placeholder) {
+                Placeholder.Offset -> paging is Paging.Offset
+                Placeholder.Page -> paging is Paging.Page
+                // In the middle of a text, a first page without one would send half of it.
+                Placeholder.Cursor -> paging is Paging.Cursor && (u.alone || paging.first != null)
+                is Placeholder.OfPlaylist -> playlists != null && p.field in playlists.fields
+                is Placeholder.Me -> "me.${p.number}" in local
+            }
+            if (!fine) refuse(Reason.PLACEHOLDER, where)
+        }
+        val moves = when (paging) { Paging.None -> null; is Paging.Offset -> Placeholder.Offset; is Paging.Page -> Placeholder.Page; is Paging.Cursor -> Placeholder.Cursor }
+        if (moves != null && used.none { it.placeholder == moves }) refuse(Reason.PLACEHOLDER, where)
+        if (playlists != null && used.none { it.placeholder is Placeholder.OfPlaylist }) refuse(Reason.PLACEHOLDER, where)
+    }
+
+    private val PARAM = Regex("[A-Za-z0-9_.-]{1,64}")
+    internal val LENGTHS = setOf(RowField.DURATION_MS, RowField.DURATION_SEC, RowField.DURATION_TEXT)
+
+    /** The fields of one object, each asked for by name: what is left at the [end] is a field this format does not have. */
+    private class Fields(e: JsonElement, val where: String) {
+        private val o = e as? JsonObject ?: refuse(Reason.VALUE, where)
+        private val asked = HashSet<String>()
+        val keys: Set<String> get() = o.keys
+
+        private fun at(key: String) = if (where.isEmpty()) key else "$where.$key"
+        fun opt(key: String): JsonElement? { asked += key; return o[key] }
+        private fun need(key: String): JsonElement = opt(key) ?: refuse(Reason.MISSING, at(key))
+        fun part(key: String) = Fields(need(key), at(key))
+
+        fun text(key: String, length: IntRange): String = text(need(key), at(key), length)
+        private fun text(e: JsonElement, at: String, length: IntRange): String =
+            (e as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.length in length && !PluginManifests.hasUnsafe(it) } ?: refuse(Reason.VALUE, at)
+
+        fun texts(key: String, count: IntRange): List<String> {
+            val l = need(key) as? JsonArray ?: refuse(Reason.VALUE, at(key))
+            if (l.size !in count) refuse(Reason.VALUE, at(key))
+            return l.mapIndexed { i, e -> text(e, "${at(key)}[$i]", 1..300) }.also { if (it.distinct().size != it.size) refuse(Reason.VALUE, at(key)) }
+        }
+
+        /** A whole number written as one: neither "50" nor 5e1 nor 50.0. */
+        fun int(key: String, within: IntRange): Int =
+            (need(key) as? JsonPrimitive)?.takeIf { !it.isString && INT.matches(it.content) }?.content?.toIntOrNull()?.takeIf { it in within } ?: refuse(Reason.VALUE, at(key))
+
+        fun flag(key: String, default: Boolean): Boolean =
+            opt(key)?.let { e -> (e as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: refuse(Reason.VALUE, at(key)) } ?: default
+
+        /** [many]: `[*]` has a meaning there. */
+        fun path(key: String, fromTop: Boolean, many: Boolean): JsonPath =
+            JsonPath.parse(text(key, 1..400))?.takeIf { it.fromTop == fromTop && (many || JsonPath.All !in it.steps) } ?: refuse(Reason.PATH, at(key))
+
+        /** The place alone: a field's name could say anything. */
+        fun end() { if (o.keys.any { it !in asked }) refuse(Reason.UNKNOWN_FIELD, where) }
+
+        private companion object { val INT = Regex("0|[1-9][0-9]{0,8}") }
+    }
+
+    private fun text(r: Recipe): String = buildJsonObject {
+        put("format", Recipe.FORMAT)
+        put("name", r.name)
+        if (r.country.isNotEmpty()) put("country", r.country)
+        put("site", buildJsonObject {
+            put("start", r.site.start)
+            put("hosts", texts(r.site.hosts.sorted()))
+            if (r.site.desktop) put("desktop", true)
+        })
+        put("session", buildJsonObject {
+            put("cookies", r.session.cookies)
+            if (r.session.headers.isNotEmpty()) put("headers", texts(r.session.headers.sorted()))
+        })
+        put("pace", buildJsonObject { put("everyMs", r.pace.everyMs); put("maxCallsPerRun", r.pace.maxCallsPerRun) })
+        put("read", buildJsonObject {
+            put("playlists", call(r.playlists))
+            put("tracks", call(r.tracks))
+            r.liked?.let { put("liked", call(it)) }
+        })
+        put("write", JsonObject(emptyMap()))
+        if (r.local.isNotEmpty()) put("local", buildJsonObject { r.local.toSortedMap().forEach { (k, v) -> put(k, v) } })
+    }.toString()
+
+    private fun texts(l: List<String>) = buildJsonArray { l.forEach { add(JsonPrimitive(it)) } }
+
+    private fun call(c: ReadCall) = buildJsonObject {
+        put("request", buildJsonObject {
+            put("method", c.request.method.name)
+            put("url", c.request.url)
+            c.request.json?.let { put("json", it) }
+            c.request.form?.let { f -> put("form", buildJsonObject { f.forEach { (k, v) -> put(k, v) } }) }
+        })
+        if (c.map.answer != AnswerKind.JSON) put("answer", c.map.answer.key)
+        put("list", c.map.list.toString())
+        put("fields", buildJsonObject { c.map.fields.toSortedMap().forEach { (k, p) -> put(k.key, p.toString()) } })
+        val p = c.map.paging
+        if (p != Paging.None) put("paging", buildJsonObject {
+            fun path(key: String, path: JsonPath?) { if (path != null) put(key, path.toString()) }
+            when (p) {
+                Paging.None -> Unit
+                is Paging.Offset -> { put("kind", "offset"); put("size", p.size) }
+                is Paging.Page -> { put("kind", "page"); if (p.first != 1) put("first", p.first); p.size?.let { put("size", it) } }
+                is Paging.Cursor -> { put("kind", "cursor"); path("next", p.next); path("more", p.more); p.param?.let { put("param", it) }; p.first?.let { put("first", it) } }
+            }
+            path("total", p.total)
+        })
+    }
+}

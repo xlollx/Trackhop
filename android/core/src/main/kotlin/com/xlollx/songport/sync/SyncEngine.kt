@@ -1646,6 +1646,11 @@ class SyncEngine(
                 // Nothing of its own left there, with the whole list known: from now on it is an exact copy like any other.
                 if (!interactive && job.unconfirmedExact && silent.isEmpty() && waits.isEmpty() && interrupted == null) confirmedExact(job)
             }
+            // Whatever such a source lacks, only the user can say it is gone ([MusicProvider.removalsAsk]).
+            if (src.removalsAsk && extra.isNotEmpty()) {
+                waits = extra.mapTo(HashSet()) { it.id }
+                waitsWhy += str("note_removals_wait_custom", waits.size, src.label(env))
+            }
             // Two-way from Liked songs: a song gone from the list is an unlike only when the service
             // still offers it (see goneLikes). Only where this run could remove at all.
             var unconfirmed = extra.size
@@ -1753,7 +1758,7 @@ class SyncEngine(
         // Only for a sync that may remove (mirror, or a two-way pair): an add-only one never deletes
         // anything, a second copy kept on purpose included.
         val duplicates = ArrayList<Track>()
-        if ((job.mirrorRemovals || pairOn) && !interactive && !targetCreated && !job.archive && toRemove.isEmpty() && dst.canRemoveTracks && dst.removesSingleEntry && sharing.isEmpty() && interrupted == null && !MusicProvider.isLibrary(targetId)) {
+        if ((job.mirrorRemovals || pairOn) && !src.removalsAsk && !interactive && !targetCreated && !job.archive && toRemove.isEmpty() && dst.canRemoveTracks && dst.removesSingleEntry && sharing.isEmpty() && interrupted == null && !MusicProvider.isLibrary(targetId)) {
             val sourceCopies = HashMap<String, Int>()
             for (s in srcTracks) presentLinks[s.id]?.let { sourceCopies.merge(it, 1, Int::plus) }
             for ((id, copies) in dstTracks.groupBy { it.id }) {

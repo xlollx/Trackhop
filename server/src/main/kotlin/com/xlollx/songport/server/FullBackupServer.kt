@@ -95,6 +95,7 @@ internal object FullBackupServer {
             PluginNeeds.Kind.KEY -> "The web plugin $what needs its key again. $wait until you type it in Settings › Web plugins."
             PluginNeeds.Kind.SERVICE -> "This Trackhop does not have: $what. Syncs that need it: ${m.syncs}. They are kept, but cannot run here."
             PluginNeeds.Kind.BUILT_IN -> "$what was in use where the file was saved. A backup never adds it: if you want it here too, add it in Settings › Web plugins."
+            PluginNeeds.Kind.SIGN_IN -> "$what needs you to sign in again. $wait for it."
             // The plugin list confirms it by itself.
             PluginNeeds.Kind.LIST -> null
         }

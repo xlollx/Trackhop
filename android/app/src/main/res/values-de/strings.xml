@@ -5178,4 +5178,17 @@
     <string name="plugins24_backup_desc">Diese Plugins waren dort in Gebrauch, wo die Sicherung erstellt wurde. Jedes geht erst an, wenn du gelesen hast, was es darf, und es erlaubst.</string>
     <string name="plugins24_from_backup">Aus einer Sicherung wiederhergestellt: aus, bis du es erlaubst</string>
     <string name="plugins24_key_kept">Der Schlüssel aus der Sicherung bleibt erhalten. Gib nur dann einen neuen ein, wenn du ihn ändern willst.</string>
+    <string name="diy_sign_in">Melde dich noch einmal bei %1$s an: Die Website hat die Anmeldung nicht angenommen. Es wurde nichts geändert.</string>
+    <string name="diy_check">%1$s möchte prüfen, ob du ein Mensch bist. Öffne die Website in Trackhop, antworte dort und synchronisiere dann erneut.</string>
+    <string name="diy_changed">%1$s antwortet nicht mehr wie bisher, deshalb kann Trackhop es nicht lesen. Es wurde nichts geändert. Zeige Trackhop deine Playlists dort noch einmal.</string>
+    <string name="diy_too_long">%1$s: Diese Liste ist länger, als Trackhop bei einem selbst eingerichteten Dienst liest. Es wurde nichts geändert.</string>
+    <string name="diy_limit">%1$s: genug Anfragen für jetzt. Es wurde nichts geändert. Versuche es in einer Stunde noch einmal.</string>
+    <string name="diy_paused">%1$s antwortet gerade nicht richtig. Es wurde nichts geändert. Versuche es in einer Stunde noch einmal.</string>
+    <string name="diy_address">%1$s: Die Adresse dieses Dienstes liegt nicht im Internet, deshalb ruft Trackhop sie nicht auf.</string>
+    <string name="diy_gone">%1$s wurde aus Trackhop entfernt. Bearbeite die Synchronisierung und wähle eine andere Quelle.</string>
+    <string name="diy_playlist_gone">Diese Playlist gibt es auf %1$s nicht mehr. Bearbeite die Synchronisierung und wähle eine andere.</string>
+    <string name="diy_newer">Aktualisiere Trackhop, um %1$s zu nutzen: Es wurde mit einer neueren Version erstellt.</string>
+    <string name="diy_note">Du hast diesen Dienst selbst hinzugefügt, aus dem, was seine Website Trackhop gezeigt hat. Er wird nur gelesen und funktioniert vielleicht nicht mehr, wenn sich die Website ändert.</string>
+    <string name="note_removals_wait_custom">Vorerst nicht entfernt: %1$d. Du hast %2$s selbst hinzugefügt, deshalb fragt Trackhop, bevor es dafür etwas entfernt. Um sie zu entfernen, öffne die Vorschau und bestätige.</string>
+    <string name="restore_missing_diy">Bei %1$s musst du dich noch einmal anmelden. Syncs, die es brauchen: %2$d. Sie bleiben erhalten, und ihre Zeitpläne warten darauf.</string>
 </resources>

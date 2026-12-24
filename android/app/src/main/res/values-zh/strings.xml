@@ -5020,4 +5020,17 @@
     <string name="plugins24_backup_desc">这些插件在创建备份的设备上使用过。阅读每个插件可以做什么并允许后，它才会开启。</string>
     <string name="plugins24_from_backup">从备份恢复：在你允许之前处于关闭状态</string>
     <string name="plugins24_key_kept">已保留备份中的密钥。仅在需要更改时输入新的密钥。</string>
+    <string name="diy_sign_in">请重新登录 %1$s：网站没有接受登录。没有做任何更改。</string>
+    <string name="diy_check">%1$s 想确认你是真人。请从 Trackhop 打开它的网站，在那里完成验证，然后重新同步。</string>
+    <string name="diy_changed">%1$s 的响应与以前不同，Trackhop 无法读取。没有做任何更改。请再次向 Trackhop 展示你在该网站上的播放列表。</string>
+    <string name="diy_too_long">%1$s：这个列表超出了 Trackhop 从自行添加的服务中读取的长度。没有做任何更改。</string>
+    <string name="diy_limit">%1$s：目前的请求已经够多了。没有做任何更改。请一小时后再试。</string>
+    <string name="diy_paused">%1$s 目前无法正常响应。没有做任何更改。请一小时后再试。</string>
+    <string name="diy_address">%1$s：这个服务的地址不在互联网上，Trackhop 不会访问它。</string>
+    <string name="diy_gone">%1$s 已从 Trackhop 中移除。请编辑同步并选择其他来源。</string>
+    <string name="diy_playlist_gone">这个播放列表已不在 %1$s 上。请编辑同步并选择其他播放列表。</string>
+    <string name="diy_newer">要使用 %1$s，请更新 Trackhop：它是用更新的版本创建的。</string>
+    <string name="diy_note">这是你根据网站向 Trackhop 展示的内容自行添加的服务。它只能读取，网站变化后可能无法使用。</string>
+    <string name="note_removals_wait_custom">暂未移除：%1$d 首。%2$s 是你自行添加的服务，所以 Trackhop 在移除之前会先询问。要移除，请打开预览并确认。</string>
+    <string name="restore_missing_diy">%1$s 需要你重新登录。需要它的同步：%2$d 个。它们会保留，定时会等到你登录。</string>
 </resources>
