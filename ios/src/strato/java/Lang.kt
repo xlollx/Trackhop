@@ -22,6 +22,11 @@ object System {
     fun arraycopy(from: Any, at: Int, to: Any, toAt: Int, length: Int): Unit = when (from) {
         is ByteArray -> { from.copyInto(to as ByteArray, toAt, at, at + length); Unit }
         is CharArray -> { from.copyInto(to as CharArray, toAt, at, at + length); Unit }
+        is IntArray -> { from.copyInto(to as IntArray, toAt, at, at + length); Unit }
+        is LongArray -> { from.copyInto(to as LongArray, toAt, at, at + length); Unit }
+        is DoubleArray -> { from.copyInto(to as DoubleArray, toAt, at, at + length); Unit }
+        is BooleanArray -> { from.copyInto(to as BooleanArray, toAt, at, at + length); Unit }
+        is Array<*> -> { @Suppress("UNCHECKED_CAST") (from as Array<Any?>).copyInto(to as Array<Any?>, toAt, at, at + length); Unit }
         else -> daScrivere("arraycopy of this array")
     }
 }

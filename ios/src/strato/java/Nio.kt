@@ -41,7 +41,8 @@ class CharBuffer private constructor(private val chars: CharArray, private var p
     fun position(at: Int): CharBuffer { pos = at; return this }
     fun remaining(): Int = lim - pos
     fun flip(): CharBuffer { lim = pos; pos = 0; return this }
-    fun get(at: Int): Char = chars[pos + at]
+    /** From the start of the array, wherever the position is, as Java's. */
+    fun get(at: Int): Char = chars[at]
     fun put(c: Char): CharBuffer { chars[pos++] = c; return this }
     override fun toString(): String = chars.concatToString(pos, lim)
     companion object {

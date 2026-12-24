@@ -26,8 +26,8 @@ internal annotation class JvmStatic
 @OptIn(kotlin.contracts.ExperimentalContracts::class)
 internal inline fun <R> synchronized(lock: Any, block: () -> R): R {
     kotlin.contracts.contract { callsInPlace(block, kotlin.contracts.InvocationKind.EXACTLY_ONCE) }
-    com.xlollx.songport.ios.Monitor.enter()
-    try { return block() } finally { com.xlollx.songport.ios.Monitor.exit() }
+    com.xlollx.songport.ios.Monitor.enter(lock)
+    try { return block() } finally { com.xlollx.songport.ios.Monitor.exit(lock) }
 }
 
 internal val kotlinx.coroutines.Dispatchers.IO: kotlinx.coroutines.CoroutineDispatcher get() = kotlinx.coroutines.Dispatchers.NativeIO

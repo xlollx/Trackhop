@@ -177,7 +177,7 @@ fun failure(code: Long, host: String): IOException = when (code) {
     -1004L -> java.net.ConnectException("Failed to connect to $host")
     -1005L -> IOException("unexpected end of stream on $host")
     -1007L, -1010L -> java.net.ProtocolException("Too many redirects")
-    -1201L, -1202L, -1203L, -1204L -> javax.net.ssl.SSLPeerUnverifiedException("the certificate of $host is refused ($code)")
+    -1201L, -1202L, -1203L, -1204L -> "the certificate of $host is refused ($code)".let { javax.net.ssl.SSLHandshakeException(it, java.security.cert.CertificateException(it)) } // As Java: nothing was sent, and why is in the cause.
     -1200L, -1205L, -1206L -> javax.net.ssl.SSLHandshakeException("the secure connection to $host failed ($code)")
     -1022L -> java.net.ProtocolException("the app may not use http here (App Transport Security)")
     else -> IOException("the request to $host failed ($code)")

@@ -56,8 +56,15 @@ class CharsetDecoder(private val set: Charset) {
     }
     /** One character after another until the bytes or the room end; a character cut at the end stays for the next call. */
     fun decode(bytes: ByteBuffer, into: CharBuffer, last: Boolean): CoderResult {
-        val b = bytes.array()
+        val b = bytes.array(); val plain = !set.name.startsWith("UTF-16")
         while (bytes.hasRemaining()) {
+            // Plain letters, nearly all of nearly every file, are themselves.
+            if (plain) {
+                var at = bytes.position(); val end = at + minOf(bytes.remaining(), into.remaining())
+                while (at < end && b[at] >= 0) into.put(b[at++].toInt().toChar())
+                bytes.position(at)
+                if (!bytes.hasRemaining()) break
+            }
             val i = bytes.position(); val left = bytes.remaining(); val first = b[i].toInt() and 0xFF
             val n = when (set.name) {
                 "UTF-8" -> if (first < 0x80) 1 else if (first in 0xC2..0xDF) 2 else if (first in 0xE0..0xEF) 3 else if (first in 0xF0..0xF4) 4 else 1

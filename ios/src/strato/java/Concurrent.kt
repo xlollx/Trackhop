@@ -2,33 +2,33 @@
 
 package java.util.concurrent
 
-import com.xlollx.songport.ios.Monitor
+import com.xlollx.songport.ios.alone
+import com.xlollx.songport.ios.newLock
 import kotlin.native.concurrent.Worker
 
 typealias CancellationException = kotlin.coroutines.cancellation.CancellationException
 
-private inline fun <R> alone(block: () -> R): R { Monitor.enter(); try { return block() } finally { Monitor.exit() } }
-
-/** One lock for every access; the views (keys, values, entries) are copies for reading, as a walk through them must not see a change. */
+/** A lock for every access; the views (keys, values, entries) are copies for reading, as a walk through them must not see a change. */
 class ConcurrentHashMap<K : Any, V : Any> : AbstractMutableMap<K, V>() {
     private val map = LinkedHashMap<K, V>()
-    override val size: Int get() = alone { map.size }
+    private val lock = newLock()
+    override val size: Int get() = lock.alone { map.size }
     override fun isEmpty(): Boolean = size == 0
-    override fun get(key: K): V? = alone { map[key] }
-    override fun containsKey(key: K): Boolean = alone { map.containsKey(key) }
-    override fun put(key: K, value: V): V? = alone { map.put(key, value) }
-    override fun remove(key: K): V? = alone { map.remove(key) }
-    override fun clear() = alone { map.clear() }
-    fun putIfAbsent(key: K, value: V): V? = alone { map[key] ?: run { map[key] = value; null } }
+    override fun get(key: K): V? = lock.alone { map[key] }
+    override fun containsKey(key: K): Boolean = lock.alone { map.containsKey(key) }
+    override fun put(key: K, value: V): V? = lock.alone { map.put(key, value) }
+    override fun remove(key: K): V? = lock.alone { map.remove(key) }
+    override fun clear() = lock.alone { map.clear() }
+    fun putIfAbsent(key: K, value: V): V? = lock.alone { map[key] ?: run { map[key] = value; null } }
     fun getOrPut(key: K, make: () -> V): V = get(key) ?: make().let { putIfAbsent(key, it) ?: it }
-    fun computeIfAbsent(key: K, make: (K) -> V): V = alone { map.getOrPut(key) { make(key) } }
-    fun merge(key: K, value: V, join: (V, V) -> V?): V? = alone {
+    fun computeIfAbsent(key: K, make: (K) -> V): V = lock.alone { map.getOrPut(key) { make(key) } }
+    fun merge(key: K, value: V, join: (V, V) -> V?): V? = lock.alone {
         val now = map[key]?.let { join(it, value) } ?: if (map[key] == null) value else null
         if (now == null) map.remove(key) else map[key] = now
         now
     }
     override val entries: MutableSet<MutableMap.MutableEntry<K, V>> get() = object : AbstractMutableSet<MutableMap.MutableEntry<K, V>>() {
-        private val copy = alone { map.entries.map { Entry(it.key, it.value) } }
+        private val copy = lock.alone { map.entries.map { Entry(it.key, it.value) } }
         override val size: Int get() = copy.size
         override fun add(element: MutableMap.MutableEntry<K, V>): Boolean = throw UnsupportedOperationException()
         override fun iterator() = object : MutableIterator<MutableMap.MutableEntry<K, V>> {
@@ -85,30 +85,32 @@ object Executors {
 private class Threads(n: Int) : ScheduledExecutorService {
     private val all = arrayOfNulls<Worker>(n)
     private val load = IntArray(n)
+    private val lock = newLock()
     private var closed = false
-    override val isShutdown: Boolean get() = alone { closed }
-    override fun shutdown() { if (alone { !closed.also { closed = true } }) all.forEach { it?.requestTermination(processScheduledJobs = true) } }
+    override val isShutdown: Boolean get() = lock.alone { closed }
+    override fun shutdown() { if (lock.alone { !closed.also { closed = true } }) all.forEach { it?.requestTermination(processScheduledJobs = true) } }
     override fun execute(work: () -> Unit) { schedule(work, 0, TimeUnit.MILLISECONDS) }
     override fun <T> submit(work: () -> T): Future<T> = later(work, 0, TimeUnit.MILLISECONDS)
     override fun schedule(work: () -> Unit, n: Long, unit: TimeUnit): ScheduledFuture<*> = later(work, n, unit)
     private fun <T> later(work: () -> T, n: Long, unit: TimeUnit): ScheduledFuture<T> {
         if (isShutdown) throw RejectedExecutionException("shut down")
         val job = Job(work)
-        val i = alone { val i = load.indices.minBy { load[it] }; load[i]++; i }
-        val w = alone { all[i] ?: Worker.start().also { all[i] = it } }
-        w.executeAfter(unit.toMillis(n) * 1000) { try { job.run() } finally { alone { load[i]-- } } }
+        val i = lock.alone { val i = load.indices.minBy { load[it] }; load[i]++; i }
+        val w = lock.alone { all[i] ?: Worker.start().also { all[i] = it } }
+        w.executeAfter(unit.toMillis(n) * 1000) { try { job.run() } finally { lock.alone { load[i]-- } } }
         return job
     }
     private class Job<T>(private val work: () -> T) : ScheduledFuture<T> {
         /** 0 waiting, 1 started, 2 done, 3 called off. */
         private val state = java.util.concurrent.atomic.AtomicInteger(0)
         private var made: Result<T>? = null
+        private val lock = newLock()
         fun run() {
-            if (!alone { (state.get() == 0).also { if (it) state.set(1) } }) return
+            if (!lock.alone { (state.get() == 0).also { if (it) state.set(1) } }) return
             made = runCatching(work)
             state.set(2)
         }
-        override fun cancel(running: Boolean): Boolean = alone { (state.get() == 0).also { if (it) state.set(3) } }
+        override fun cancel(running: Boolean): Boolean = lock.alone { (state.get() == 0).also { if (it) state.set(3) } }
         override fun get(n: Long, unit: TimeUnit): T {
             var left = unit.toMillis(n)
             while (state.get() < 2) { if (left <= 0) throw Exception("not done in time"); java.lang.Thread.sleep(5); left -= 5 }
@@ -123,12 +125,13 @@ class ExecutionException(cause: Throwable) : Exception(cause.message, cause)
 /** A copy at each change: a walk through it never sees one. */
 class CopyOnWriteArrayList<T> : AbstractMutableList<T>() {
     private var all: List<T> = emptyList()
-    override val size: Int get() = alone { all }.size
-    override fun get(index: Int): T = alone { all }[index]
-    override fun set(index: Int, element: T): T = alone { val old = all[index]; all = all.toMutableList().also { it[index] = element }; old }
-    override fun add(index: Int, element: T) = alone { all = all.toMutableList().also { it.add(index, element) } }
-    override fun removeAt(index: Int): T = alone { val old = all[index]; all = all.toMutableList().also { it.removeAt(index) }; old }
-    override fun iterator(): MutableIterator<T> { val now = alone { all }; var i = 0; return object : MutableIterator<T> { override fun hasNext() = i < now.size; override fun next() = now[i++]; override fun remove() = throw UnsupportedOperationException() } }
+    private val lock = newLock()
+    override val size: Int get() = lock.alone { all }.size
+    override fun get(index: Int): T = lock.alone { all }[index]
+    override fun set(index: Int, element: T): T = lock.alone { val old = all[index]; all = all.toMutableList().also { it[index] = element }; old }
+    override fun add(index: Int, element: T) = lock.alone { all = all.toMutableList().also { it.add(index, element) } }
+    override fun removeAt(index: Int): T = lock.alone { val old = all[index]; all = all.toMutableList().also { it.removeAt(index) }; old }
+    override fun iterator(): MutableIterator<T> { val now = lock.alone { all }; var i = 0; return object : MutableIterator<T> { override fun hasNext() = i < now.size; override fun next() = now[i++]; override fun remove() = throw UnsupportedOperationException() } }
 }
 /** A piece of work on a thread of its own, waited for up to a limit. */
 class CompletableFuture<T> private constructor(work: () -> T) {

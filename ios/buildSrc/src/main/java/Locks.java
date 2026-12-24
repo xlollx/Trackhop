@@ -24,11 +24,11 @@ public final class Locks {
             out.append(s, m.end(), body);
             if (s.charAt(body) == '{') {
                 int end = open(s, body);
-                out.append("{ ").append(LOCK).append(".enter(); try {").append(s, body + 1, end - 1).append("} finally { ").append(LOCK).append(".exit() } }");
+                out.append("{ ").append(LOCK).append(".enter(this); try {").append(s, body + 1, end - 1).append("} finally { ").append(LOCK).append(".exit(this) } }");
                 at = end;
             } else {
                 int end = expression(s, body + 1);
-                out.append("= run { ").append(LOCK).append(".enter(); try {").append(s, body + 1, end).append(" } finally { ").append(LOCK).append(".exit() } }");
+                out.append("= run { ").append(LOCK).append(".enter(this); try {").append(s, body + 1, end).append(" } finally { ").append(LOCK).append(".exit(this) } }");
                 at = end;
             }
         }

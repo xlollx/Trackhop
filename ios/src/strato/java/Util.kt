@@ -190,23 +190,23 @@ object Collections {
         override fun remove(element: T): Boolean = m.remove(element) != null
         override fun iterator(): MutableIterator<T> = m.keys.iterator()
     }
-    private inline fun <R> alone(block: () -> R): R { Monitor.enter(); try { return block() } finally { Monitor.exit() } }
+    // On the list itself, as Java's: who walks through it holds `synchronized(list)`.
     fun <T : Any> synchronizedSet(s: MutableSet<T>): MutableSet<T> = java.util.concurrent.ConcurrentHashMap.newKeySet<T>().also { it.addAll(s) }
     fun <T> synchronizedList(l: MutableList<T>): MutableList<T> = object : AbstractMutableList<T>() {
-        override val size: Int get() = alone { l.size }
-        override fun get(index: Int): T = alone { l[index] }
-        override fun set(index: Int, element: T): T = alone { l.set(index, element) }
-        override fun add(index: Int, element: T) = alone { l.add(index, element) }
-        override fun add(element: T): Boolean = alone { l.add(element) }
-        override fun removeAt(index: Int): T = alone { l.removeAt(index) }
+        override val size: Int get() = Monitor.alone(this) { l.size }
+        override fun get(index: Int): T = Monitor.alone(this) { l[index] }
+        override fun set(index: Int, element: T): T = Monitor.alone(this) { l.set(index, element) }
+        override fun add(index: Int, element: T) = Monitor.alone(this) { l.add(index, element) }
+        override fun add(element: T): Boolean = Monitor.alone(this) { l.add(element) }
+        override fun removeAt(index: Int): T = Monitor.alone(this) { l.removeAt(index) }
     }
     fun <K, V> synchronizedMap(m: MutableMap<K, V>): MutableMap<K, V> = object : AbstractMutableMap<K, V>() {
-        override val size: Int get() = alone { m.size }
-        override fun get(key: K): V? = alone { m[key] }
-        override fun containsKey(key: K): Boolean = alone { m.containsKey(key) }
-        override fun put(key: K, value: V): V? = alone { m.put(key, value) }
-        override fun remove(key: K): V? = alone { m.remove(key) }
-        override fun clear() = alone { m.clear() }
+        override val size: Int get() = Monitor.alone(this) { m.size }
+        override fun get(key: K): V? = Monitor.alone(this) { m[key] }
+        override fun containsKey(key: K): Boolean = Monitor.alone(this) { m.containsKey(key) }
+        override fun put(key: K, value: V): V? = Monitor.alone(this) { m.put(key, value) }
+        override fun remove(key: K): V? = Monitor.alone(this) { m.remove(key) }
+        override fun clear() = Monitor.alone(this) { m.clear() }
         override val entries: MutableSet<MutableMap.MutableEntry<K, V>> get() = m.entries
     }
 }
@@ -216,7 +216,7 @@ class MissingResourceException(what: String) : RuntimeException("Couldn't find $
 /** Java finds the parts of a program added by others by itself; here who starts the app names them ([add]). */
 object ServiceLoader {
     private val known = ArrayList<Pair<String, Any>>()
-    fun add(kind: String, one: Any) = Monitor.run { enter(); try { if (known.none { it.first == kind && it.second::class == one::class }) known += kind to one } finally { exit() } }
+    fun add(kind: String, one: Any) = Monitor.alone(this) { if (known.none { it.first == kind && it.second::class == one::class }) known += kind to one }
     fun <T> load(kind: com.xlollx.songport.ios.JvmClass<T>, from: java.lang.ClassLoader): List<T> {
         @Suppress("UNCHECKED_CAST") return known.filter { it.first == kind.name }.map { it.second as T }
     }

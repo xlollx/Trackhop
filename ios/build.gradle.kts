@@ -37,14 +37,18 @@ val left = listed("prove-fuori")
 /** A test's name in words may have a comma on the JVM, not here. */
 val commas = Regex("fun `[^`]*,[^`]*`")
 /** Tests with a time limit, which Kotlin/Native's `@Test` does not take: the same files without the limit (and without the tests that must end in an exception). */
-val timed = file("../$tests").walkTopDown().filter { f -> f.extension == "kt" && f.readText().let { "@Test(" in it || commas.containsMatchIn(it) } }.map { it.relativeTo(file("../$tests")).invariantSeparatorsPath }.toList() - left.toSet()
+val timed = file("../$tests").walkTopDown().filter { f -> f.extension == "kt" && f.readText().let { "@Test(" in it || commas.containsMatchIn(it) || "ContractTest()" in it && "@Before" in it || "fun startMock()" in it } }.map { it.relativeTo(file("../$tests")).invariantSeparatorsPath }.toList() - left.toSet()
 val timedTests = tasks.register<Copy>("proveConTempo") {
     from("../$tests") { if (timed.isEmpty()) exclude("**") else include(timed) }
     into(layout.buildDirectory.dir("proveConTempo"))
     filter { it.replace(Regex("@Test\\(timeout = [0-9_]+\\)"), "@Test").replace(Regex("@Test\\(expected = [^)]*\\)"), "@kotlin.test.Ignore @Test").replace(commas) { m -> m.value.replace(",", "") } }
+    // JUnit runs the @Before of the class above first, Kotlin/Native the class's own: called from there, and once.
+    filter { it.replace("@Before fun startMock() {", "@Before fun startMock() { if (::server.isInitialized) return;") }
+    filesMatching(timed.filter { "ContractTest()" in file("../$tests/$it").readText() }) { filter { it.replace(Regex("@Before fun (\\w+)\\(\\) \\{")) { m -> m.value + " startMock();" } } }
 }
 
-val libraries = listOf("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1", "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+// atomicfu: only its lock; the version coroutines brings.
+val libraries = listOf("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1", "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2", "org.jetbrains.kotlinx:atomicfu:0.26.1")
 
 kotlin {
     // `kotlin.concurrent.thread` is the JVM's: the layer has it with its own name (src/strato/java/Threads.kt).

@@ -39,7 +39,8 @@ class SearchTrailTest {
         val asked: MutableSet<String> = Collections.synchronizedSet(LinkedHashSet())
         var at: (Int) -> Unit = {}
         override suspend fun search(ctx: Env, track: Track): List<Track> {
-            asked += track.title
+            // The engine asks for a song in more than one way when it does not find it.
+            asked += track.title.filter { it.isDigit() }
             at(asked.size)
             return super.search(ctx, track)
         }

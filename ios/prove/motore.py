@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The engine's tests on Kotlin/Native, one class at a time, each in a program of its own.
 
-    motore.py <test.kexe> <folder for the logs> [command in front, as: xcrun simctl spawn --standalone "iPhone 17e"]
+    motore.py <test.kexe> <folder for the logs> [command in front, as: xcrun simctl spawn booted]
+It runs where the engine's tests expect to be, in android/core, with the packed files of the engine and of its tests in one folder.
 
 Run all together by Gradle, one test that never ends takes the whole result with it (run 51575412621: 60 minutes and no
 number). Here it costs its own time limit: it is named, left out, and the rest of its class goes on.
@@ -12,11 +13,15 @@ LIMIT = int(os.environ.get("LIMIT", "60"))
 # Whatever happens there is a number: past these minutes no class is begun, and those left are named.
 UNTIL = time.time() + 60 * float(os.environ.get("MINUTES", "30"))
 # They cannot pass here, and why: ios/STATO.md, chapter 6.
-KNOWN = ("SignInFixesContractTest.aFirstSignInIsKeptWhenOnlyTheNameCouldNotBeRead", "SchedulesTest.savedSchedulesTravelInTheConfigurationFileAndTheEncryptedBackup")
+KNOWN = ("SignInFixesContractTest.aFirstSignInIsKeptWhenOnlyTheNameCouldNotBeRead", "SchedulesTest.savedSchedulesTravelInTheConfigurationFileAndTheEncryptedBackup",
+         # The JDK's own Ed25519 against ours: there is no JDK here.
+         "Ed25519Test.agreesWithTheJdk", "Ed25519Test.platformAndKotlinSignTheSame", "Ed25519Test.agreesWithTheJdkOnGarbage")
+CORE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../android/core")
 
 
 def main(program, out, front):
     program = os.path.abspath(program); out = os.path.abspath(out); os.makedirs(out, exist_ok=True)
+    for part in ("main", "test"): shutil.copytree(f"{CORE}/src/{part}/resources", os.path.join(out, "files"), dirs_exist_ok=True)
     listed = subprocess.run(front + [program, "--ktest_list_tests"], capture_output=True, text=True, timeout=300).stdout
     classes, name = {}, None
     for line in listed.splitlines():
@@ -34,8 +39,8 @@ def main(program, out, front):
             # Only what is not yet known: after a stop the class goes on from there.
             left = "-" + ":".join(skip) if skip else ""
             command = front + [program, "--ktest_logger=GTEST", f"--ktest_filter={cls}.*{left}"]
-            env = dict(os.environ, TMPDIR=tmp, SIMCTL_CHILD_TMPDIR=tmp)
-            process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, cwd=os.getcwd(), start_new_session=True)
+            env = dict(os.environ, TMPDIR=tmp, SIMCTL_CHILD_TMPDIR=tmp, TRACKHOP_FILES=os.path.join(out, "files"), SIMCTL_CHILD_TRACKHOP_FILES=os.path.join(out, "files"))
+            process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, cwd=CORE, start_new_session=True)
             try: said, late = process.communicate(timeout=LIMIT)[0], False
             except subprocess.TimeoutExpired:
                 # With what it started: a child left behind would hold the other end of the pipe for ever.
@@ -67,7 +72,7 @@ def main(program, out, front):
     seen = sum(len(result[k]) for k in ("passed", "failed", "never ended", "crashed", "left out"))
     result["not run"] = sum(map(len, classes.values())) - seen   # @Ignore
     json.dump(result, open(os.path.join(out, "result.json"), "w"), indent=1)
-    shutil.rmtree(os.path.join(out, "tmp"), ignore_errors=True)
+    for part in ("tmp", "files"): shutil.rmtree(os.path.join(out, part), ignore_errors=True)
     print({k: v if isinstance(v, (int, dict)) else len(v) for k, v in result.items()})
     for test in result["failed"] + result["crashed"]:
         cls = next(c for c in classes if test.startswith(c + ".")); lines = open(os.path.join(out, f"{cls}.log")).read().splitlines()

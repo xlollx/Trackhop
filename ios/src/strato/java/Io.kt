@@ -235,7 +235,8 @@ class FileOutputStream(file: File, append: Boolean = false) : OutputStream() {
 class File(path: String) : Comparable<File> {
     constructor(parent: String, child: String) : this(File(parent), child)
     constructor(parent: File?, child: String) : this(if (parent == null) child else parent.path.trimEnd('/') + "/" + child)
-    val path: String = path.trimEnd('/').ifEmpty { "/" }
+    /** "" is where the program is, as on the JVM: not the root of the disk. */
+    val path: String = if (path.isEmpty()) "" else path.trimEnd('/').ifEmpty { "/" }
     val name: String get() = path.substringAfterLast('/')
     /** Never null (Java says null of a name without folders): the engine uses it both ways. */
     val parentFile: File get() = File(if ('/' in path) path.substringBeforeLast('/').ifEmpty { "/" } else ".")
@@ -246,7 +247,7 @@ class File(path: String) : Comparable<File> {
     fun normalize(): File = toPath().normalize().file
     val isAbsolute: Boolean get() = path.startsWith("/")
     val absoluteFile: File get() = if (isAbsolute) this else canonicalFile
-    val canonicalFile: File get() = platform.posix.realpath(path, null)?.let { p -> File(p.toKString()).also { platform.posix.free(p) } } ?: if (name.isEmpty() || path == "." || path == "/") throw IOException(path) else File(parentFile.canonicalFile, name) // Not there (yet): the real folder and the name, as on the JVM.
+    val canonicalFile: File get() = platform.posix.realpath(path.ifEmpty { "." }, null)?.let { p -> File(p.toKString()).also { platform.posix.free(p) } } ?: if (name.isEmpty() || path == "." || path == "/") throw IOException(path) else File(parentFile.canonicalFile, name) // Not there (yet): the real folder and the name, as on the JVM.
     val canonicalPath: String get() = canonicalFile.path
     val isFile: Boolean get() = exists() && !isDirectory
     val isDirectory: Boolean get() = opendir(path)?.let { closedir(it); true } ?: false

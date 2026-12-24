@@ -14,7 +14,7 @@ import java.io.File
  * in memory while the app runs: the engine asks for them at every call to a service.
  */
 internal class PhoneVault(private val secrets: Secrets, private val saved: (String) -> Unit) : TokenVault {
-    private inline fun <T> alone(block: () -> T): T { Monitor.enter(); try { return block() } finally { Monitor.exit() } }
+    private inline fun <T> alone(block: () -> T): T { Monitor.enter(this); try { return block() } finally { Monitor.exit(this) } }
     private val all = HashMap<String, Tokens>()
     init {
         for (id in secrets.names()) if (!id.startsWith(PROBE)) secrets.read(id)?.let { t -> runCatching { json.decodeFromString(Tokens.serializer(), t) }.getOrNull() }?.let { all[id] = it }
