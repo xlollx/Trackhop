@@ -79,7 +79,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests
 
       - name: Tests
-        run: gradle -p server test installDist --no-daemon --stacktrace
+        run: gradle -p server -I ../.github/gradle/tests.init.gradle test installDist --no-daemon --stacktrace
 
       - name: Setup QEMU
         uses: docker/setup-qemu-action@v4
