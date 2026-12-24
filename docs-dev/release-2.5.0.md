@@ -1,7 +1,7 @@
 # Trackhop 2.5.0: the texts, ready to paste
 
 App 2.5.0 (versionCode 209), server 2.5.0, Bridge 1.15.7 (73). Checked again on 24 December, after the decision to
-release everything with 2.5.0, against the code of `int-250` (24f573f52) and of the branches still to be merged.
+release everything with 2.5.0, against the code of `int-250` (317bf7e79) and of `order-250`.
 Already files on this branch: `play/whatsnew/209/` (Google Play and AppGallery) and `fastlane/metadata/android/*/changelogs/209.txt`
 (F-Droid, the site and the automatic Telegram post for the app). The rest is here, because other branches edit those files.
 
@@ -11,14 +11,11 @@ Plugins and *Report a problem* are off in 2.5.0: no text here names them. Keep i
 
 | Branch | What to take out |
 |---|---|
-| `equal-sync-ui` | "Multi syncs in plain words" everywhere (the second sentence of the 24 note files too), the What's new item already on that branch, in the server's list from "Multi syncs in plain words" to "Last.fm and Libre.fm" all but "quicker", "goes on by itself" and "Stop"; "Undo of an old run" among the smaller fixes; "counts more songs than it lists", "a song Trackhop has just added" and "If you also use Desktop or Docker" in the GitHub notes; checks 3 and 4; line 2 of the approval text |
 | `order-250` | "Keep the source's order" in the server's list, the GitHub notes and the Microsoft Store, "has been deleted from the service" in the tools' line of the list and of the GitHub notes |
-| `unplayable-250` | "Unplayable tracks, another version is yours to choose" in the server's list, the first line under "Fixed" in the GitHub notes |
-| `queue-250d` | "Stop all" in `whats_new_25_faster_body`, in the server's list, GitHub, the Microsoft Store and Telegram; the second half of check 5; half of line 3 of the approval text |
-| `mbids-setting` | "Exact recording via Deezer turned off" in the server's list, its line in the GitHub notes |
 
 In `int-250` already, so in the notes for good: `queue-250b`, `queue-250c`, `plex-220` (#220), `server-iphone`,
-`yandex-music`, `backup-complete`, `signin-hints`, `backup-told`. `mbids-setting` has its code since 4f6be36f6, and its line says what it does.
+`yandex-music`, `backup-complete`, `signin-hints`, `backup-told`,
+`equal-sync-ui`, `queue-250d`, `mbids-setting`, `unplayable-250`. Only `order-250` is still out.
 
 `signin-hints` is in too: its four lines are one bullet in section 3 ("A sign-in that fails, or has ended"), because the
 Telegram post makes a line of every bullet, nested ones too.
@@ -27,9 +24,7 @@ Telegram post makes a line of every bullet, nested ones too.
 the same, so its script leaves each there once. The 24 notes say nothing of the two, for lack of room; if they ever do, those of
 Play and AppGallery name no service for the order. All owners have sent their sentence.
 
-2.4.7 does not go out: all it had is in 2.5.0 and in these texts. Three of its four fixes are in `int-250` (syncs at a
-time of day, playlists made by a tool, *Leave it* in Unplayable tracks); the fourth, a song shown late, is only on
-`equal-sync-ui`. `release-247` must not be merged: its 24 notes have the same names and numbers as ours.
+2.4.7 does not go out: all it had is in 2.5.0 and in these texts. Its four fixes are in `int-250`. `release-247` must not be merged: its 24 notes have the same names and numbers as ours.
 
 `fdroid-repro` changes nothing people see: no text.
 
@@ -54,7 +49,7 @@ for l, b in re.findall(r'<resources folder="(.+?)">\n(.*?)\n</resources>', open(
 PY
 ```
 
-The item about multi syncs is already on `equal-sync-ui`. These go after it, in `Release("2.5", …)` of `WhatsNew.kt`
+The item about multi syncs is already in `int-250`. These go after it, in `Release("2.5", …)` of `WhatsNew.kt`
 (the icons and colours are all imported there already):
 
 ```kotlin
@@ -183,7 +178,7 @@ To put above the automatic "What's Changed". This is the app's changelog too: th
 
 - Unplayable tracks: when Spotify plays another version in a song's place (live, a remix), Trackhop still offers it but no longer chooses it for you, and a deleted or private YouTube video is no longer searched as "Deleted video".
 - Two-way syncs and multi syncs: a song Trackhop has just added is no longer removed from your other playlists when its service takes a while to show it.
-- *Keep the source's order* no longer loses songs: if the service has not listed the whole playlist at that moment, the order waits for the next run and the report says so.
+- *Keep the source order* no longer loses songs: if the service has not listed the whole playlist at that moment, the order waits for the next run and the report says so.
 - A playlist filled by a tool no longer gets songs twice when the service refuses some, or when one song in it has been deleted from the service.
 - Long playlists on Navidrome, Gonic and other Subsonic servers no longer stay at their first 100 songs when the connection drops, and the missing ones are not taken for removed.
 - Two-way syncs and multi syncs: when a playlist suddenly counts more songs than it lists, removals wait, since the service may not have sent them all.
