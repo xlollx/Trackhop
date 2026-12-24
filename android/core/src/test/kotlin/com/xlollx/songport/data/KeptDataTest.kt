@@ -263,7 +263,7 @@ class KeptDataTest {
         val opened = EncryptedBackup.unwrap(sealed, password.toCharArray())
         assertEquals(secrets, opened.secrets)
         (EncryptedBackup.read(whole, dir) as EncryptedBackup.Locked).use { it.contents(password.toCharArray()) }.let { c ->
-            assertEquals(written.copy(writtenAt = c.snapshot.writtenAt, plugins = emptyList(), pluginsUsed = emptyList(), language = "it"), c.snapshot)
+            assertEquals(written.copy(writtenAt = c.snapshot.writtenAt, plugins = null, pluginsUsed = null, language = "it"), c.snapshot)
             assertEquals(secrets, c.secrets)
             assertEquals(listOf("t1"), c.channels.map { it.id })
         }
