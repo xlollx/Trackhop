@@ -2127,6 +2127,18 @@ class SyncEngine(
         val prefetching: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     }
 
+    /**
+     * [s]'s id on [dst] when the file it comes from was exported from that service ([Track.idOn]). Never for a
+     * server of one's own: the same number is another song on another server, or on this one after its library was
+     * made anew. Nor where the version matters ("Only clean"): the id says nothing of it.
+     */
+    private fun exactId(s: Track, dst: MusicProvider, targetId: String?, policy: MatchPolicy): String? {
+        val on = s.idOn ?: return null
+        val service = FileStore.family(dst.id)
+        if (Wanted.isServer(dst.id) || s.kind.isNotEmpty() || MusicProvider.libraryKind(targetId) != null || policy.versionOnly) return null
+        return on.substringAfter(':').takeIf { it.isNotBlank() && on.substringBefore(':') == service }
+    }
+
     private suspend fun searchMissing(
         src: MusicProvider, dst: MusicProvider,
         /** Where the tracks go ([MusicProvider.searchFor]); null for a playlist still to be made. */
@@ -2198,6 +2210,9 @@ class SyncEngine(
                         } else if (cached != null) {
                             // Abbinato in passato (o confermato a mano): lo aggiungiamo senza ripetere la ricerca.
                             Result.success<Pair<Track?, Double?>>(dst.rehydrate(s.copy(id = cached, uri = null, itemId = null)) to null)
+                        } else if (exactId(s, dst, targetId, policy) != null) {
+                            // A playlist file exported from this very service: it says which song it is, nothing to search.
+                            Result.success<Pair<Track?, Double?>>(dst.rehydrate(s.copy(id = exactId(s, dst, targetId, policy)!!, uri = null, itemId = null)) to null)
                         } else if (store.cachedMiss(src.id, s.id, dstKey, scannedAt)) {
                             // Cercato da poco senza esito: resta "non trovato" senza interrogare il servizio.
                             Result.success<Pair<Track?, Double?>>(null to MISS_SCORE)
