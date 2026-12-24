@@ -37,7 +37,7 @@ object DiyGuide {
     fun siteOf(host: String): String = DiyNames.site(host)
 
     /** Whether [host] belongs to the site opened at [start], whose pages the guide may look at. */
-    fun ofSite(host: String?, start: String): Boolean = host != null && siteOf(start).let { host == it || host.endsWith(".$it") }
+    fun ofSite(host: String?, start: String): Boolean = host != null && start.toHttpUrlOrNull()?.host?.let(::siteOf)?.let { host == it || host.endsWith(".$it") } == true
 
     /** A name to start from: "Musicablu" for `www.musicablu.example`. */
     fun suggestedName(host: String): String = siteOf(host).substringBefore('.').split('-').filter { it.isNotEmpty() }
@@ -54,15 +54,19 @@ object DiyGuide {
         val renamed = HashMap<String, String>()
         for ((k, v) in tracks.local) renamed[k] = local.entries.firstOrNull { it.value == v }?.key ?: (1..9).map { "me.$it" }.firstOrNull { it !in local }?.also { local[it] = v } ?: return null
         val first = hostOf(page) ?: playlists.host
-        val hosts = listOf(first, playlists.host, tracks.host).distinct().sorted()
+        val renumberedSongs = songs.copy(request = renumbered(songs.request, renamed), details = songs.details?.let { d -> d.copy(request = d.request?.let { renumbered(it, renamed) }) })
+        // Every host a call goes to, the one with the songs' details too.
+        val hosts = (listOf(first) + listOf(lists, renumberedSongs).flatMap { listOfNotNull(it.request, it.details?.request) }.map { hostIn(it) }).distinct().sorted()
         val headers = (playlists.headers + tracks.headers).distinct().filter(RecipeFormat::isHeader).sorted().take(RecipeLimits.MAX_HEADERS)
         fun with(start: String) = Recipe(
             name, "", Recipe.Site(start, hosts, desktop), Recipe.Session(true, headers), Recipe.Pace(),
-            lists, songs.copy(request = renumbered(songs.request, renamed)), null, local,
+            lists, renumberedSongs, null, local,
         ).takeIf { RecipeFormat.refusal(it) == null }
         // The page itself when it can be said in a recipe, else the site's first one.
         return with(plain(page) ?: "https://$first/") ?: with("https://$first/")
     }
+
+    private fun hostIn(q: CallTemplate): String = q.url.substringAfter("https://").substringBefore('/').substringBefore('?')
 
     private fun hostOf(url: String): String? = url.toHttpUrlOrNull()?.takeIf { it.isHttps && it.port == 443 }?.host
 
@@ -120,9 +124,12 @@ object DiyGuide {
     /** What a column of texts can be: these alone can be mixed up. */
     val TEXTS = listOf(RowField.TITLE, RowField.ARTISTS, RowField.ALBUM)
 
-    /** [recipe] with the columns [a] and [b] of the songs changed over; null where that makes no recipe. */
+    /** The columns of texts [recipe]'s songs have, wherever they come from. */
+    fun columns(recipe: Recipe): List<RowField> = TEXTS.filter { it in recipe.tracks.map.fields || recipe.tracks.details?.fields?.containsKey(it) == true }
+
+    /** [recipe] with the columns [a] and [b] of the songs changed over; null where that makes no recipe, or the songs' details come apart from their list. */
     fun swapped(recipe: Recipe, a: RowField, b: RowField): Recipe? {
-        if (a !in TEXTS || b !in TEXTS) return null
+        if (a !in TEXTS || b !in TEXTS || recipe.tracks.details != null) return null
         val map = recipe.tracks.map
         val pa = map.fields[a] ?: return null
         val pb = map.fields[b] ?: return null
@@ -140,12 +147,13 @@ object DiyGuide {
     // ------------------------------------------------------------------ what a received recipe asks
 
     /** One call of a recipe, for the user to read: what for, where. */
-    class Asks(val what: What, val host: String, val path: String) { enum class What { PLAYLISTS, SONGS, LIKED } }
+    class Asks(val what: What, val host: String, val path: String) { enum class What { PLAYLISTS, SONGS, LIKED, DETAILS } }
 
-    /** Every call [r] can make. In a path "…" stands where a code goes. */
-    fun asks(r: Recipe): List<Asks> = listOfNotNull(Asks.What.PLAYLISTS to r.playlists, Asks.What.SONGS to r.tracks, r.liked?.let { Asks.What.LIKED to it }).map { (w, c) ->
-        val rest = c.request.url.substringAfter("https://")
-        Asks(w, rest.substringBefore('/').substringBefore('?'), "/" + rest.substringBefore('?').substringAfter('/', "").replace(Regex("\\{[^}]*\\}"), "…"))
+    /** Every call [r] can make ([Recipe.calls]), in the same order. In a path "…" stands where a code goes. */
+    fun asks(r: Recipe): List<Asks> = r.calls.map { q ->
+        val w = when { q === r.playlists.request -> Asks.What.PLAYLISTS; q === r.tracks.request -> Asks.What.SONGS; q === r.liked?.request -> Asks.What.LIKED; else -> Asks.What.DETAILS }
+        val rest = q.url.substringAfter("https://")
+        Asks(w, hostIn(q), "/" + rest.substringBefore('?').substringAfter('/', "").replace(Regex("\\{[^}]*\\}"), "…"))
     }
 
     // ------------------------------------------------------------------ the sites Trackhop reads already

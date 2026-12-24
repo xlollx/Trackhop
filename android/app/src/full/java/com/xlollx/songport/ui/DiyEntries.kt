@@ -162,7 +162,7 @@ internal object DiyEntries {
         Text(stringResource(R.string.diy_received_calls), style = MaterialTheme.typography.titleSmall)
         DiyGuide.asks(r).forEach { a ->
             Column {
-                Text("• " + stringResource(when (a.what) { DiyGuide.Asks.What.PLAYLISTS -> R.string.diy_ask_playlists; DiyGuide.Asks.What.SONGS -> R.string.diy_ask_songs; DiyGuide.Asks.What.LIKED -> R.string.diy_ask_liked }))
+                Text("• " + stringResource(when (a.what) { DiyGuide.Asks.What.PLAYLISTS -> R.string.diy_ask_playlists; DiyGuide.Asks.What.SONGS -> R.string.diy_ask_songs; DiyGuide.Asks.What.LIKED -> R.string.diy_ask_liked; DiyGuide.Asks.What.DETAILS -> R.string.diy_ask_details }))
                 Text(a.host + a.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

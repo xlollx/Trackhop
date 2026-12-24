@@ -105,6 +105,7 @@
     <string name="diy_ask_playlists">プレイリストの一覧</string>
     <string name="diy_ask_songs">プレイリストの曲</string>
     <string name="diy_ask_liked">お気に入りの曲</string>
+    <string name="diy_ask_details">それらの曲のタイトルとアーティスト</string>
     <plurals name="diy_n_playlists">
         <item quantity="other">%d 件のプレイリスト</item>
     </plurals>

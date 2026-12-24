@@ -105,6 +105,7 @@
     <string name="diy_ask_playlists">çalma listelerinizin listesi</string>
     <string name="diy_ask_songs">bir çalma listesinin şarkıları</string>
     <string name="diy_ask_liked">beğendiğiniz şarkılar</string>
+    <string name="diy_ask_details">o şarkıların adları ve sanatçıları</string>
     <plurals name="diy_n_playlists">
         <item quantity="one">%d çalma listesi</item>
         <item quantity="other">%d çalma listesi</item>

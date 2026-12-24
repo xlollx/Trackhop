@@ -300,15 +300,16 @@ class DiyGuideActivity : ComponentActivity() {
             pluralStringResource(R.plurals.diy_songs_in, l.rows.size, l.rows.size, m.playlistName),
             if (total == null) stringResource(R.string.diy_site_counts_nothing) else if (right) stringResource(R.string.diy_site_counts, total) else null,
         ).joinToString(" "))
-        val fields = DiyGuide.TEXTS.filter { f -> m.recipe?.tracks?.map?.fields?.containsKey(f) == true }
+        val fields = m.recipe?.let(DiyGuide::columns).orEmpty()
+        val swaps = fields.size > 1 && m.recipe?.tracks?.details == null
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            fields.forEach { f -> SongColumn(f, fields, m.rows.take(SHOWN)) { m.swap(f, it) } }
+            fields.forEach { f -> SongColumn(f, fields, swaps, m.rows.take(SHOWN)) { m.swap(f, it) } }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.diy_col_length), Modifier.heightIn(min = 48.dp).padding(vertical = 12.dp), style = MaterialTheme.typography.labelLarge)
                 m.rows.take(SHOWN).forEach { Text(length(it), maxLines = 1) }
             }
         }
-        if (fields.size > 1) Quiet(stringResource(R.string.diy_columns_hint))
+        if (swaps) Quiet(stringResource(R.string.diy_columns_hint))
         if (right) Button(onClick = m::accept) { Text(stringResource(R.string.diy_songs_yes)) }
         else {
             Text(
@@ -323,13 +324,13 @@ class DiyGuideActivity : ComponentActivity() {
 
     /** One column of the songs: a tap on its name says what it is instead. */
     @Composable
-    private fun SongColumn(f: RowField, fields: List<RowField>, rows: List<RecipeRow>, onSwap: (RowField) -> Unit) {
+    private fun SongColumn(f: RowField, fields: List<RowField>, swaps: Boolean, rows: List<RecipeRow>, onSwap: (RowField) -> Unit) {
         var open by remember { mutableStateOf(false) }
         Column(Modifier.widthIn(max = 180.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box {
                 Text(
                     stringResource(columnName(f)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable(enabled = fields.size > 1, onClickLabel = stringResource(R.string.diy_column_is)) { open = true }.heightIn(min = 48.dp).padding(vertical = 12.dp),
+                    modifier = Modifier.clickable(enabled = swaps, onClickLabel = stringResource(R.string.diy_column_is)) { open = true }.heightIn(min = 48.dp).padding(vertical = 12.dp),
                 )
                 DropdownMenu(open, { open = false }) {
                     Text(stringResource(R.string.diy_column_is), Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium)

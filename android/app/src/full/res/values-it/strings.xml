@@ -105,6 +105,7 @@
     <string name="diy_ask_playlists">l\'elenco delle tue playlist</string>
     <string name="diy_ask_songs">i brani di una playlist</string>
     <string name="diy_ask_liked">i brani che ti piacciono</string>
+    <string name="diy_ask_details">titoli e artisti di quei brani</string>
     <plurals name="diy_n_playlists">
         <item quantity="one">%d playlist</item>
         <item quantity="other">%d playlist</item>

@@ -105,6 +105,7 @@
     <string name="diy_ask_playlists">список ваших плейлистов</string>
     <string name="diy_ask_songs">песни плейлиста</string>
     <string name="diy_ask_liked">песни, которые вам нравятся</string>
+    <string name="diy_ask_details">названия и исполнителей этих песен</string>
     <plurals name="diy_n_playlists">
         <item quantity="one">%d плейлист</item>
         <item quantity="few">%d плейлиста</item>

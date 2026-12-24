@@ -172,6 +172,10 @@ class DiyGuideTest {
     @Test fun whatARecipeAsks() {
         val a = DiyGuide.asks(FakeSite.recipe.let { it.copy(tracks = it.tracks.copy(request = CallTemplate(CallTemplate.Method.GET, "https://api.musicablu.example/p/{playlist.id}/songs?after={cursor}"))) })
         assertEquals(listOf("PLAYLISTS api.musicablu.example/v2/playlists", "SONGS api.musicablu.example/p/…/songs"), a.map { "${it.what} ${it.host}${it.path}" })
+        val apart = FakeSite.recipe.let { r -> r.copy(tracks = r.tracks.copy(details = Details(JsonPath.parse("$.songs")!!, mapOf(RowField.ID to JsonPath.parse("id")!!, RowField.TITLE to JsonPath.parse("title")!!), CallTemplate(CallTemplate.Method.GET, "https://more.musicablu.example/songs?ids={ids}")))) }
+        assertEquals("every call it can make is shown", apart.calls.size, DiyGuide.asks(apart).size)
+        assertEquals("DETAILS more.musicablu.example/songs", DiyGuide.asks(apart).last().let { "${it.what} ${it.host}${it.path}" })
+        assertNull("the columns of details that come apart are not changed over", DiyGuide.swapped(apart, RowField.TITLE, RowField.ARTISTS))
     }
 
     // ------------------------------------------------------------------ the calls in their order

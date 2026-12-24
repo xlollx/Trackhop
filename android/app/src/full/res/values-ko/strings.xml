@@ -105,6 +105,7 @@
     <string name="diy_ask_playlists">재생목록 목록</string>
     <string name="diy_ask_songs">재생목록의 노래</string>
     <string name="diy_ask_liked">좋아하는 노래</string>
+    <string name="diy_ask_details">그 노래들의 제목과 아티스트</string>
     <plurals name="diy_n_playlists">
         <item quantity="other">재생목록 %d개</item>
     </plurals>
