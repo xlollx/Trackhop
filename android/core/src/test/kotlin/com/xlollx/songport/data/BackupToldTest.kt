@@ -15,7 +15,7 @@ import org.junit.Test
 /** What a set-up file cannot bring is said, and so is why a file cannot be read. */
 class BackupToldTest {
     private fun env(state: (StoreData) -> StoreData = { it }) = ContractEnv().apply { store.update(state) }
-    private fun group(id: String, transport: String = Invite.FOLDER, collection: String = "") = SharedGroup(id, id, "creator", "me", "/secret/place", transport = transport, collectionId = collection)
+    private fun group(id: String, transport: String = Invite.FOLDER, collection: String = "") = SharedGroup(id, id, "creator", "me", "/its/own/place", transport = transport, collectionId = collection)
     private fun file(from: ContractEnv) = ConfigBackup.export(from, "Trackhop 2.5.0 (Android)")
 
     private val phone = env {

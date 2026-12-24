@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -78,7 +78,7 @@ internal fun RestoreMissingDialog(after: AfterRestore, settings: Settings, onSch
 @Composable
 private fun AgainRow(text: String, action: String, onClick: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
     Text(text)
-    FilledTonalButton(onClick = onClick) { Text(action) }
+    OutlinedButton(onClick = onClick) { Text(action) }
 }
 
 /** The page a folder is chosen on, as it is titled; null for the backups' own, on this screen. */
