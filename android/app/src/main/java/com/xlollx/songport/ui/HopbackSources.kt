@@ -320,6 +320,8 @@ internal fun HopbackSourceSheet(
                             }
                         }
                     }
+                    // A personal server keeps a total only: its monthly copies are switched on and off here.
+                    if (listening.any { it.first.server }) PlayHistoryChoice()
                     if (libraries.isNotEmpty()) {
                         ToolNote(stringResource(R.string.hopback_src_no_mix), Modifier.padding(top = 4.dp, bottom = 12.dp))
                         HorizontalDivider()

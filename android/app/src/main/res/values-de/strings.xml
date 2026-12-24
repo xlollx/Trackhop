@@ -5191,4 +5191,10 @@
     <string name="note_multi_hidden">Nicht entfernt: %1$d. %2$s hat %3$d der %4$d Songs aufgelistet, die es zählt; diese blendet es also vielleicht nur aus, und du hast sie gar nicht entfernt. Sie bleiben in deinen anderen Playlists. Hast du sie doch entfernt, öffne die Vorschau und bestätige.</string>
     <string name="note_multi_hidden_gone">Nicht entfernt: %1$d. %2$s hatte diese Songs schon ausgeblendet, und jetzt sind sie nicht mehr in dieser Playlist. Sie bleiben in deinen anderen Playlists. Um sie auch dort zu entfernen, öffne die Vorschau und bestätige.</string>
     <string name="note_multi_uncounted">Vorerst nicht entfernt: %1$d. %2$s hat nicht gesagt, wie viele Songs die Playlist hat; diese fehlen also vielleicht nur in der Antwort. Fehlen sie bei einer späteren Synchronisierung immer noch, werden sie entfernt; um sie jetzt zu entfernen, öffne die Vorschau und bestätige.</string>
+    <string name="play_history_title">Wiedergabezahlen meines Servers Monat für Monat aufbewahren</string>
+    <string name="play_history_note">Navidrome, Jellyfin, Emby, Plex und Lyrion führen nur eine Gesamtzahl. Mit einer Kopie pro Monat, die auf diesem Gerät bleibt, kann Hopback von deinem Monat und deinem Jahr erzählen.</string>
+    <string name="play_history_since">Zahlen aufbewahrt seit %1$s</string>
+    <string name="play_history_delete">Aufbewahrte Kopien löschen</string>
+    <string name="play_history_delete_confirm">Aufbewahrte Kopien löschen? Sie lassen sich nicht noch einmal erstellen: Dein Server kennt nur die Gesamtzahl von heute.</string>
+    <string name="play_history_deleted">Kopien gelöscht</string>
 </resources>

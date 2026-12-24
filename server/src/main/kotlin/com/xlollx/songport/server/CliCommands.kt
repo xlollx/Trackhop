@@ -94,6 +94,7 @@ internal class CliCommands(
         "log" -> log(o)
         "diagnostics" -> diagnostics(o)
         "signature" -> signature(p, o)
+        "play-counts" -> playCounts(p, o)
         "crowded" -> crowded()
         "spread" -> spread(o.has("apply"))
         "multi" -> CliMulti(this).run(p, o)
@@ -1323,6 +1324,25 @@ internal class CliCommands(
         val on = api.get("settings").jsonObject.b("descriptionSignature")
         if (asJson) return print(buildJsonObject { put("descriptionSignature", on) }).let { 0 }
         out.println("\"Synced with Trackhop\" on the playlists Trackhop writes to: ${if (on) "on" else "off"}.")
+        return 0
+    }
+
+    /** `trackhop play-counts [on | off | delete --yes]`: the monthly copies of the personal servers' play counts. */
+    private fun playCounts(p: List<String>, o: Cli.Opts): Int {
+        when (p.firstOrNull()) {
+            null, "show" -> {}
+            "on", "off" -> api.send("PATCH", "settings", buildJsonObject { put("playHistory", p[0] == "on") })
+            "delete" -> {
+                if (!o.has("yes")) throw Cli.Failure(2, "the copies cannot be made again: a server only knows today's total. To delete them: trackhop play-counts delete --yes")
+                val r = api.send("DELETE", "settings/playHistory/copies").jsonObject
+                if (asJson) print(r) else out.println("Copies deleted: ${r.n("deleted")}")
+                return 0
+            }
+            else -> throw Cli.Failure(2, "usage: trackhop play-counts [on | off | delete --yes]")
+        }
+        val s = api.get("settings").jsonObject
+        if (asJson) return print(buildJsonObject { put("playHistory", s.b("playHistory")); put("copies", s.n("playHistoryCopies")) }).let { 0 }
+        out.println("A copy a month of your servers' play counts: ${if (s.b("playHistory")) "on" else "off"}. Copies kept: ${s.n("playHistoryCopies")}.")
         return 0
     }
 

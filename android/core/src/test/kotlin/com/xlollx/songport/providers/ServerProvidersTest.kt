@@ -1455,6 +1455,8 @@ class FakeServerProvidersTest {
         assertEquals(SubsonicProvider.TOP_ALBUMS * 2, cut.tracks.size)
         assertFalse(cut.countsExact)
         assertEquals(0, cut.totalPlays)
+        // A dated copy (PlayHistory.MAX_SONGS) goes further: every album of these.
+        assertTrue(p.topPlays(ctx, 20_000).let { it.all && it.plays.size == 1800 })
         // A server that takes no offset: nothing says that the first page was all.
         albums = 300; offsets = false
         assertFalse(p.topPlays(ctx).all)

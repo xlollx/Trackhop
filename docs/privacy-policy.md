@@ -24,6 +24,12 @@ TIDAL, Deezer) and local files. All processing happens **on your device**.
   with the Android Keystore, and used solely to read and modify your playlists at your request. They
   are never sent to the developer or third parties. Remove them with "Disconnect" or by uninstalling.
 - **Personal server credentials** (Subsonic/Navidrome, Jellyfin, Plex and the others) and Last.fm/ListenBrainz **usernames** entered by the user: stored encrypted on the device only, used only towards the server you specify.
+- **Play counts of your personal server (optional, on by default)**: once a month the app reads how many times
+  you played each song from your own Navidrome/Subsonic, Jellyfin, Emby, Plex or Lyrion server and keeps a copy
+  (title, artist, number of plays), so that Hopback can tell your month and your year. The copies stay on the
+  device (on your server or computer with Docker and Desktop): they are never sent anywhere and are not in logs
+  or problem reports; a backup file you make carries a few of them. Turn it off, or delete them, where you
+  choose what a Hopback is made from.
 - **Yandex Music token (experimental; GitHub and F-Droid version, Docker and Desktop, not the store versions)**: the
   token you paste is kept on your device or server and sent only to Yandex Music (api.music.yandex.net), to
   read your account's number and name, your playlists and your liked songs. Nothing is written there. "Disconnect" deletes it.
@@ -199,6 +205,12 @@ YouTube Music, TIDAL, Deezer) e file locali. Tutta l'elaborazione avviene **sul 
   richiesta. Non vengono mai inviati allo sviluppatore né a terzi. Si eliminano con "Scollega" o
   disinstallando l'app.
 - **Credenziali dei server personali** (Subsonic/Navidrome, Jellyfin, Plex e gli altri) e **nomi utente** Last.fm/ListenBrainz inseriti dall'utente: salvati cifrati solo sul dispositivo, usati solo verso il server indicato.
+- **Ascolti del tuo server personale (facoltativo, acceso all'inizio)**: una volta al mese l'app legge dal tuo
+  server Navidrome/Subsonic, Jellyfin, Emby, Plex o Lyrion quante volte hai ascoltato ogni brano e ne conserva
+  una copia (titolo, artista, numero di ascolti), così Hopback può raccontare il tuo mese e il tuo anno. Le copie
+  restano sul dispositivo (sul tuo server o computer con Docker e Desktop): non vengono mai inviate e non sono
+  nei log né nelle segnalazioni; un file di backup fatto da te ne contiene alcune. Si spegne, e si eliminano,
+  dove scegli da cosa nasce un Hopback.
 - **Token di Yandex Music (sperimentale; versione GitHub e F-Droid, Docker e Desktop, non le versioni degli
   store)**: il token che incolli resta sul tuo dispositivo o server e viene inviato solo a Yandex Music
   (api.music.yandex.net), per leggere numero e nome dell'account, le tue playlist e i brani che ti piacciono.

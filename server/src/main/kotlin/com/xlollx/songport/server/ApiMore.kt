@@ -222,11 +222,13 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                 Look.set(env, b.text("style") ?: Look.style(env), b.flag("texture") ?: Look.texture(env), b.flag("fillCards") ?: Look.fill(env))
             val isrc = b.flag("isrcLookup")
             val signature = b.flag("descriptionSignature")
+            val counts = b.flag("playHistory")
             env.store.updateSettings { s ->
                 s.copy(
                     backupSchedule = schedule ?: s.backupSchedule, backupFolder = folder ?: s.backupFolder,
                     wantedFolder = wFolder ?: s.wantedFolder, gamesFolder = gFolder ?: s.gamesFolder, wantedFolderFormats = wFormats ?: s.wantedFolderFormats, wantedFolderPerSync = wPerSync ?: s.wantedFolderPerSync,
                     isrcLookup = isrc ?: s.isrcLookup, descriptionSignature = signature ?: s.descriptionSignature,
+                    playHistory = counts ?: s.playHistory,
                 )
             }
             if (touchesWanted) WantedFolderServer.run(env)
@@ -239,6 +241,9 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
             val task = SignatureServer.startRemoval(env) ?: return true.also { error(409, "The line is already being taken off: see GET /api/v1/tasks.") }
             json(202, buildJsonObject { put("task", task.id) })
         }
+        // "Delete the copies kept" (Settings): the monthly copies of the servers' play counts.
+        rest == listOf("settings", "playHistory", "copies") && method == "DELETE" ->
+            json(200, buildJsonObject { put("deleted", com.xlollx.songport.sync.PlayHistory.deleteAll(env)) })
         // "Check now" (Settings › Updates): asks GitHub at once, as the page's button does; the admin's, and only while the check is on.
         rest == listOf("updates", "check") && method == "POST" -> {
             if (!seesUpdates()) return true.also { error(403, "The update check is the admin's.") }
@@ -538,6 +543,8 @@ private fun Web.settingsJson() = buildJsonObject {
     if (seesUpdates()) put("updatesCheck", Updates.enabled)
     put("descriptionSignature", s.descriptionSignature)
     put("isrcLookup", s.isrcLookup)
+    put("playHistory", s.playHistory)
+    put("playHistoryCopies", com.xlollx.songport.sync.PlayHistory.count(env))
     // Send to Lidarr: the address and the choices, and only whether the API key is set (never the key).
     LidarrSettings.putInto(env, this)
 }

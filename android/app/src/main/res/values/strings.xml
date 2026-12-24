@@ -5203,4 +5203,10 @@
     <string name="note_multi_hidden">Not removed: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may be songs that it hides, not songs you removed. They stay on your other playlists. If you did remove them, open the preview and confirm.</string>
     <string name="note_multi_hidden_gone">Not removed: %1$d. %2$s had already hidden these songs, and now they are gone from that playlist. They stay on your other playlists. To remove them there too, open the preview and confirm.</string>
     <string name="note_multi_uncounted">Not removed for now: %1$d. %2$s did not say how many songs the playlist has, so these may only be missing from its answer. If they still are in a later sync, they are removed; to remove them now, open the preview and confirm.</string>
+    <string name="play_history_title">Keep my server\'s play counts month by month</string>
+    <string name="play_history_note">Navidrome, Jellyfin, Emby, Plex and Lyrion only keep a total. With a copy a month, kept on this device, Hopback can tell your month and your year.</string>
+    <string name="play_history_since">Counts kept since %1$s</string>
+    <string name="play_history_delete">Delete the copies kept</string>
+    <string name="play_history_delete_confirm">Delete the copies kept? They can\'t be made again: your server only knows today\'s total.</string>
+    <string name="play_history_deleted">Copies deleted</string>
 </resources>

@@ -5189,4 +5189,10 @@
     <string name="note_multi_hidden">Kaldırılmadı: %1$d. %2$s, saydığı %4$d şarkının %3$d tanesini listeledi; bunlar sizin kaldırdığınız değil, hizmetin gizlediği şarkılar olabilir. Diğer çalma listelerinizde kalırlar. Onları siz kaldırdıysanız önizlemeyi açıp onaylayın.</string>
     <string name="note_multi_hidden_gone">Kaldırılmadı: %1$d. %2$s bu şarkıları zaten gizlemişti, şimdi de o çalma listesinde yoklar. Diğer çalma listelerinizde kalırlar. Onları oradan da kaldırmak için önizlemeyi açıp onaylayın.</string>
     <string name="note_multi_uncounted">Şimdilik kaldırılmadı: %1$d. %2$s, çalma listesinde kaç şarkı olduğunu söylemedi; bunlar yalnızca yanıtında eksik olabilir. Sonraki bir senkronizasyonda da eksiklerse kaldırılırlar; şimdi kaldırmak için önizlemeyi açıp onaylayın.</string>
+    <string name="play_history_title">Sunucumun çalma sayılarını ay ay sakla</string>
+    <string name="play_history_note">Navidrome, Jellyfin, Emby, Plex ve Lyrion yalnızca bir toplam tutar. Ayda bir alınan ve bu cihazda saklanan bir kopyayla Hopback ayını ve yılını anlatabilir.</string>
+    <string name="play_history_since">Sayıların saklandığı ilk gün: %1$s</string>
+    <string name="play_history_delete">Saklanan kopyaları sil</string>
+    <string name="play_history_delete_confirm">Saklanan kopyalar silinsin mi? Yeniden oluşturulamazlar: sunucun yalnızca bugünkü toplamı bilir.</string>
+    <string name="play_history_deleted">Kopyalar silindi</string>
 </resources>

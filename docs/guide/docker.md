@@ -1411,6 +1411,12 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 |---|---|
 | `POST /api/v1/settings/descriptionSignature/remove` | Take "Synced with Trackhop" off the end of the descriptions of the playlists Trackhop wrote to (a background task, 202; the rest of each description stays) and turn the switch off. The switch itself is `descriptionSignature` in `PATCH /api/v1/settings` (`true` or `false`, shown by `GET /api/v1/settings`): on by default, the line goes after the text a description already has, once, and never where it would not fit. 409 while one still runs. |
 
+**Your servers' play counts, month by month**
+
+| Call | What it does |
+|---|---|
+| `DELETE /api/v1/settings/playHistory/copies` | Delete the monthly copies of your personal servers' play counts kept here: `deleted`, how many. They cannot be made again: a server only knows today's total. The switch is `playHistory` in `PATCH /api/v1/settings` (on by default); `GET /api/v1/settings` tells how many copies are kept (`playHistoryCopies`). With the switch on, a new copy is taken within a day. |
+
 **Check for updates now**
 
 | Call | What it does |
@@ -1433,7 +1439,7 @@ also reads the tour dates on Spotify's artist pages when you have **Spotify (web
 | Call | What it does |
 |---|---|
 | `GET /api/v1/settings` | The settings the page offers. Send to Lidarr's address and choices are there too, and `lidarrApiKeySet` (whether its API key is saved: the key itself is never shown). |
-| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
+| `PATCH /api/v1/settings` | Change settings: theme, backupSchedule, backupFolder, wantedFolder, wantedFolderFormats, wantedFolderPerSync, updatesCheck, playHistory, and Send to Lidarr's `lidarrUrl`, `lidarrApiKey` (write only), `lidarrQualityProfile`, `lidarrMetadataProfile`, `lidarrRootFolder` and `lidarrAutoSend`. |
 
 **Updates**
 

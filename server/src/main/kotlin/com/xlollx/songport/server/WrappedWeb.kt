@@ -442,7 +442,7 @@ internal object ServerWrapped {
                 append("</div>")
                 sources.forEach { (s, p) ->
                     val sub = when {
-                        s.server -> "Play counts, all time"
+                        s.server -> "Play counts, all time" + playHistorySince(env, p)?.let { ". $it" }.orEmpty()
                         Listening.Period.RECENT in s.periods -> "Your latest plays"
                         s.periods.size == 1 -> "Your top songs"
                         s.counts -> "Plays counted, over the period chosen"

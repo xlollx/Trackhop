@@ -52,6 +52,8 @@ object ConfigBackup {
         val files: Map<String, String> = emptyMap(),
         /** The Wrapped history, with the run history only (it is the user's own past, like the runs). */
         val wrapped: List<Wrapped.Saved> = emptyList(),
+        /** A few dated copies of the servers' play counts, by file name ([com.xlollx.songport.sync.PlayHistory.forBackup]); left out when none (and unknown to 2.5.0 and older). */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val playCounts: Map<String, String> = emptyMap(),
         /** The installation that wrote it ([Settings.deviceId]) and how it calls itself ("Pixel 8"); "" in older files. */
         val device: String = "",
         val deviceName: String = "",
@@ -175,7 +177,7 @@ object ConfigBackup {
             reports = if (history) d.reports else emptyList(),
             matchCache = d.matchCache, autoMatches = d.autoMatches.filterKeys { env.store.autoRevision(it) != null }, ignoredTracks = d.ignoredTracks, reviewDecisions = d.reviewDecisions,
             settings = portable(d.settings), files = files,
-            wrapped = if (history) d.wrapped else emptyList(),
+            wrapped = if (history) d.wrapped else emptyList(), playCounts = com.xlollx.songport.sync.PlayHistory.forBackup(env),
             device = device, deviceName = deviceName, serverKeys = d.serverKeys, plugins = Providers.plugins()?.saved(),
             pluginsUsed = com.xlollx.songport.plugins.PluginNeeds.used(env, syncs, d.settings.connectors),
             sharedLeft = sharedLeft(d), folders = Folder.entries.filter { it.of(d.settings).isNotBlank() }.map { it.key },
@@ -274,6 +276,7 @@ object ConfigBackup {
         val waiting = com.xlollx.songport.plugins.PluginNeeds.waiting(env, s.jobs)
         env.store.update { d -> d.copy(pluginWaits = d.jobs.mapTo(HashSet()) { it.id }.let { ids -> (d.pluginWaits - s.jobs.map { it.id }.toSet() + waiting).filterTo(LinkedHashSet()) { it in ids } }) }
         if (waiting.isNotEmpty()) env.log("config", "${waiting.size} of the syncs brought in wait for a plugin that is not here")
+        com.xlollx.songport.sync.PlayHistory.restore(env, s.playCounts)
         env.store.flush()
         return Summary(s.jobs.size, s.matchCache.size, files, s.reports.size, s.writtenBy, s.writtenAt, paused, from, plugins, com.xlollx.songport.plugins.PluginNeeds.missing(env, s), chosen(s), again(env, s))
     }

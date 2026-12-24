@@ -79,7 +79,11 @@ object FakeWorld {
     /** Songs 5 and 6 of the road trip are not on Deezer: a sync to Deezer finds 6 of 8. */
     val DEEZER_MISSING = setOf(Demo.SONGS[5].title, Demo.SONGS[6].title)
 
+    /** What a personal server counted ([FakeProvider.topPlays]). */
+    @Volatile var plays: List<com.xlollx.songport.sync.Listening.Play> = emptyList()
+
     fun reset() {
+        plays = emptyList()
         playlists.clear(); public.clear(); connected.clear(); missing.clear(); coversSet.clear()
         hold?.complete(Unit); hold = null; holdStart?.complete(Unit); holdStart = null; addsLeft = Int.MAX_VALUE; youtubeSearches = Int.MAX_VALUE; savedAlbums = false; likes = false; likesList = null; keepsTracks = false
         playlists["spotify"] = mutableListOf(
@@ -187,9 +191,9 @@ class FakeProvider(
     override val lyricsSupport: com.xlollx.songport.providers.LyricsSupport
         get() = if (serviceId == "jellyfin") com.xlollx.songport.providers.LyricsSupport.SERVER_API else com.xlollx.songport.providers.LyricsSupport.NONE
 
-    /** A personal server's play counts (Jellyfin's, for the Wrapped and the poster from 1.18): none counted yet. */
+    /** A personal server's play counts (Jellyfin's, for the Wrapped and the poster from 1.18): those a test sets, none at first. */
     override suspend fun playlistPlays(ctx: Env, playlistId: String): List<com.xlollx.songport.sync.Listening.Play> = emptyList()
-    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit) = com.xlollx.songport.sync.Listening.Counted(emptyList(), all = true)
+    override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit) = com.xlollx.songport.sync.Listening.Counted(FakeWorld.plays, all = true)
 
     override val familyName: String get() = displayName
     override val requiresAuth: Boolean get() = !linkOnly

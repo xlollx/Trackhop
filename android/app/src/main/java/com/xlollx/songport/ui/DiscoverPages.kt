@@ -426,6 +426,7 @@ internal fun WrappedPage(
                     if (marks.isNotEmpty()) Spacer(Modifier.width(10.dp))
                     Text(line, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                 }
+                if (source?.server == true) listeners.firstOrNull { it.first == source }?.let { PlayHistorySince(it.second) }
             }
             ToolPrimaryButton(
                 stringResource(if (history.isEmpty()) R.string.discover_wrapped_button else R.string.discover_wrapped_new),

@@ -73,6 +73,10 @@ class ServerLoginActivity : ComponentActivity() {
     }
 
     private fun finishWith(message: String) {
+        // Signed in to a server that counts plays: its first copy is taken now, not at the next start of the app.
+        if (message.isNotBlank()) applicationContext.let { app ->
+            AuthScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.xlollx.songport.sync.Scheduler.applyPlayHistory(app) } }
+        }
         startActivity(
             Intent(this, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -70,6 +70,7 @@ object AppTasks {
         Scheduler.applyArtistAlerts(app)
         Scheduler.applyUnplayable(app)
         Scheduler.applyKeepAlive(app)
+        Scheduler.applyPlayHistory(app)
     }
 
     /** What [resumePutBacks] put back at this start, for the card in Settings; null once read. */

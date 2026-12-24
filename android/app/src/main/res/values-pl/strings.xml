@@ -5521,4 +5521,10 @@
     <string name="note_multi_hidden">Nie usunięto: %1$d. %2$s podaje %3$d z %4$d utworów, które liczy, więc mogą to być utwory przez niego ukryte, a nie usunięte przez Ciebie. Zostają na Twoich pozostałych playlistach. Jeśli jednak to Twoja zmiana, otwórz podgląd i potwierdź.</string>
     <string name="note_multi_hidden_gone">Nie usunięto: %1$d. Te utwory były już wcześniej ukryte w %2$s, a teraz nie ma ich na tamtej playliście. Zostają na Twoich pozostałych playlistach. Aby usunąć je także stamtąd, otwórz podgląd i potwierdź.</string>
     <string name="note_multi_uncounted">Na razie nie usunięto: %1$d. %2$s nie podaje teraz, ile utworów ma playlista, więc może ich brakować tylko w odpowiedzi. Jeśli przy późniejszej synchronizacji nadal ich nie będzie, zostaną usunięte; aby usunąć je teraz, otwórz podgląd i potwierdź.</string>
+    <string name="play_history_title">Przechowuj liczby odtworzeń z mojego serwera miesiąc po miesiącu</string>
+    <string name="play_history_note">Navidrome, Jellyfin, Emby, Plex i Lyrion przechowują tylko sumę. Dzięki jednej kopii na miesiąc, przechowywanej na tym urządzeniu, Hopback może opowiedzieć o twoim miesiącu i roku.</string>
+    <string name="play_history_since">Liczby przechowywane od: %1$s</string>
+    <string name="play_history_delete">Usuń przechowywane kopie</string>
+    <string name="play_history_delete_confirm">Usunąć przechowywane kopie? Nie da się ich zrobić ponownie: twój serwer zna tylko dzisiejszą sumę.</string>
+    <string name="play_history_deleted">Kopie usunięte</string>
 </resources>

@@ -5032,4 +5032,10 @@
     <string name="note_multi_hidden">삭제하지 않은 곡: %1$d곡. %2$s에서 집계한 %4$d곡 중 %3$d곡만 보내 왔으므로, 직접 삭제한 곡이 아니라 서비스가 숨긴 곡일 수 있어요. 다른 플레이리스트에는 그대로 남아요. 직접 삭제했다면 미리보기를 열고 확인하세요.</string>
     <string name="note_multi_hidden_gone">삭제하지 않은 곡: %1$d곡. %2$s에서 이미 숨겨져 있던 곡인데, 이제 그 플레이리스트에 없어요. 다른 플레이리스트에는 그대로 남아요. 거기에서도 삭제하려면 미리보기를 열고 확인하세요.</string>
     <string name="note_multi_uncounted">지금은 삭제하지 않은 곡: %1$d곡. %2$s에서 플레이리스트의 곡 수를 알려 주지 않아 응답에서만 빠졌을 수 있어요. 다음 동기화에서도 없으면 삭제돼요. 지금 삭제하려면 미리보기를 열고 확인하세요.</string>
+    <string name="play_history_title">내 서버의 재생 횟수를 매달 보관</string>
+    <string name="play_history_note">Navidrome, Jellyfin, Emby, Plex, Lyrion은 합계만 보관합니다. 한 달에 한 번 사본을 이 기기에 보관하면 Hopback이 한 달과 한 해를 보여 줄 수 있습니다.</string>
+    <string name="play_history_since">%1$s부터 재생 횟수 보관 중</string>
+    <string name="play_history_delete">보관된 사본 삭제</string>
+    <string name="play_history_delete_confirm">보관된 사본을 삭제할까요? 서버는 오늘의 합계만 알고 있어 다시 만들 수 없습니다.</string>
+    <string name="play_history_deleted">사본을 삭제했습니다</string>
 </resources>

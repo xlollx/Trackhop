@@ -360,6 +360,14 @@ class PluginListWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
     }
 }
 
+/** The daily look for a dated copy of the personal servers' play counts ([PlayHistory]): nothing to do on most days. A server out of reach is asked again the next day. */
+class PlayHistoryWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        PlayHistory.look(applicationContext.env)
+        return Result.success()
+    }
+}
+
 object Scheduler {
     /**
      * Reading the store and setting the work it asks for are one step under this lock: [applyAll] runs
@@ -374,6 +382,7 @@ object Scheduler {
     private const val UNPLAYABLE_WORK = "unplayable-check"
     private const val UPDATE_WORK = "app-update-check"
     private const val PLUGIN_LIST_WORK = "plugin-list"
+    private const val PLAY_HISTORY_WORK = "play-history"
     private const val ALERTS_WORK = "artist-alerts"
     private const val ALERTS_MORE_WORK = "artist-alerts-more"
     private const val KEEP_ALIVE_WORK = "session-keep-alive"
@@ -473,6 +482,18 @@ object Scheduler {
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
             .build()
         wm.enqueueUniquePeriodicWork(PLUGIN_LIST_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    /** The daily look for a copy of the servers' play counts ([PlayHistoryWorker]) while its switch is on and such a server is connected. */
+    fun applyPlayHistory(ctx: Context): Unit = synchronized(lock) {
+        val wm = WorkManager.getInstance(ctx)
+        if (!PlayHistory.wanted(ctx.env)) {
+            wm.cancelUniqueWork(PLAY_HISTORY_WORK)
+            return@synchronized
+        }
+        // The network and a battery not low, as the keep-alive.
+        val req = PeriodicWorkRequestBuilder<PlayHistoryWorker>(1, TimeUnit.DAYS).setConstraints(keepAliveConstraints()).build()
+        wm.enqueueUniquePeriodicWork(PLAY_HISTORY_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
     /** Allinea il controllo settimanale dei brani non riproducibili alle impostazioni. */
@@ -668,6 +689,7 @@ object Scheduler {
         applyUnplayable(ctx, ask = !atStart)
         applyUpdateCheck(ctx)
         applyPluginList(ctx)
+        applyPlayHistory(ctx)
         applyArtistAlerts(ctx, ask = !atStart)
         applyKeepAlive(ctx)
         GroupNewsWorker.apply(ctx)

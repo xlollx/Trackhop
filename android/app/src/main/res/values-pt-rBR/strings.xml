@@ -5200,4 +5200,10 @@
     <string name="note_multi_hidden">Não removidas: %1$d. %2$s listou %3$d das %4$d músicas que conta, então estas podem ser músicas que ele oculta, e não que você removeu. Elas ficam nas suas outras playlists. Se foi você que as removeu, abra a prévia e confirme.</string>
     <string name="note_multi_hidden_gone">Não removidas: %1$d. %2$s já ocultava estas músicas, e agora elas não estão mais naquela playlist. Elas ficam nas suas outras playlists. Para removê-las de lá também, abra a prévia e confirme.</string>
     <string name="note_multi_uncounted">Não removidas por enquanto: %1$d. %2$s não disse quantas músicas a playlist tem, então estas podem estar faltando só na resposta. Se ainda faltarem em uma sincronização seguinte, serão removidas; para removê-las agora, abra a prévia e confirme.</string>
+    <string name="play_history_title">Guardar as reproduções do meu servidor mês a mês</string>
+    <string name="play_history_note">Navidrome, Jellyfin, Emby, Plex e Lyrion guardam só um total. Com uma cópia por mês, guardada neste dispositivo, o Hopback pode contar o seu mês e o seu ano.</string>
+    <string name="play_history_since">Reproduções guardadas desde %1$s</string>
+    <string name="play_history_delete">Excluir as cópias guardadas</string>
+    <string name="play_history_delete_confirm">Excluir as cópias guardadas? Elas não podem ser feitas de novo: seu servidor só conhece o total de hoje.</string>
+    <string name="play_history_deleted">Cópias excluídas</string>
 </resources>
