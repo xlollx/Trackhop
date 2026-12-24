@@ -23,6 +23,7 @@ the Docker image carried the app's version.
 - **Deezer: the day of each like is read**; every like came without it.
 - **YouTube Music: liked videos that are not songs are counted and said**, no longer left out in silence. The compatibility page leaves out the other versions of songs both sides have.
 - **Hopback's old name is gone from the API, the command line and MCP**, as announced in 2.4: `GET` and `POST /api/v1/wrapped` answer 410 with the new address, `/api/v1/hopback`; `trackhop wrapped`, `get_wrapped` and `make_wrapped` are no longer there. The page's old address still opens Hopback.
+- **The page of a long playlist opens sooner**: with more than 100 songs, the table that shares the songs out among new playlists (up to 1000 rows of buttons) is drawn only when you ask for it, under *Split by* › *Songs you pick*. It was always there, and slow on a Raspberry Pi or a phone.
 - **Pages: every field's name is tied to its field**, for screen readers.
 - **The Docker image is built on base images fixed by their digest**, and the tools the releases are made with are fixed by their hash.
 
