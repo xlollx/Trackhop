@@ -43,6 +43,8 @@ sonraki çalıştırmada YouTube Music'te de görünür. Ücretsizdir, açık ka
 - **Kaldırmaları yansıt**, Spotify'dan kaldırdığınız parçaları YouTube Music'ten de kaldırır. Bir çalıştırma çalma
   listesinin büyük bir bölümünü kaldıracaksa işlem durdurulur ve önce onayınız istenir.
 - **Kaynak sırasını koru**, eklemelerden sonra YouTube Music çalma listesini Spotify'daki sıraya göre düzenler.
+- YouTube Music çalma listeleri **YouTube uygulamasında da görünür**. Bu normaldir: İkisi aynı çalma listesidir, orada
+  silerseniz YouTube Music'ten de silinir. Trackhop'un oluşturduğu listeleri yalnızca siz görürsünüz.
 - Trackhop'un kesin olarak eşleştiremediği parçalar **inceleme** ekranına gönderilir: Önerilerden birini seçin veya
   bir bağlantı yapıştırın; seçiminiz sonraki sefer için hatırlanır.
 - Müzik videoları, canlı kayıtlar ve remastered sürümler: Eşleştirici başlığı, sanatçıları ve süreyi karşılaştırır

@@ -41,6 +41,8 @@ website that sees your playlists.
 - **Mirror removals** also removes on YouTube Music what you remove on Spotify. A run that would
   remove a large part of the playlist stops and asks first.
 - **Keep the source order** puts the YouTube Music playlist in Spotify's order after adding.
+- YouTube Music playlists **also show up in the YouTube app**. That is normal: it is the same playlist, so
+  deleting it there deletes it on YouTube Music too. Only you can see the ones Trackhop creates.
 - Tracks Trackhop could not find with certainty go to the **review**: pick one of the suggestions or
   paste a link, and the choice is remembered for next time.
 - Music videos, live versions and remasters: the matcher compares title, artists and duration, and
