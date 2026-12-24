@@ -518,9 +518,9 @@ data class SyncReport(
     val rejected: Map<String, String> = emptyMap(),
     /** The run stopped on a quota of the day ([DailyLimit]): whose, and when it renews. The sync goes on then (sync/DailyResume). */
     val dailyStop: DailyStop? = null,
-    /** The person stopped the multi sync before this sync's turn came (shared/NwayStop): it never started. Neither done nor failed. */
+    /** The person stopped its multi sync (shared/NwayStop), or all the syncs (sync/StopAll), before its turn came: it never started. Neither done nor failed. */
     val stopped: Boolean = false,
-    /** With [stopped]: until then a start by the schedule still belongs to the run that was stopped. */
+    /** With [stopped], of a multi sync: until then a start by the schedule still belongs to the run that was stopped. */
     val roundEnds: Long = 0,
 ) {
     /** It left songs for the next run (a limit of the service): not the end of the copy. */

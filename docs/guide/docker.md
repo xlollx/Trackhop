@@ -900,7 +900,8 @@ leave the home-screen app and not come back to it.
 ## How it runs
 
 - Scheduled syncs (hourly, every 6 hours, daily, weekly) start on their own; the page also has
-  *Run now*, *Pause* and *Stop*.
+  *Run now*, *Pause* and *Stop*. *Stop all*, on the home page while syncs run, also reaches the ones
+  that wait for their place: they do not start.
 - A scheduled run whose two sides are unchanged since last time is skipped, as in the app.
 - A scheduled run that finds no network is retried after 15 minutes.
 - **Two-way**: tick it in a new sync's form or on a sync's page, between two existing playlists of
@@ -1195,6 +1196,7 @@ are the ones the lists give: a sync's `id`, a run's `id`, a service's `id` (`spo
 | `GET /api/v1/syncs` | Every sync with its source, target, timing, label, tags and last result; `?tag=genre:metal`, `?label=` and `?favorite=true` narrow the list. |
 | `POST /api/v1/syncs` | Make a sync; `"twoWay": true` also makes the reverse sync (marked ↔). An `"id"` of your own makes it safe to repeat: a sync with that id already there is answered as it is. |
 | `POST /api/v1/syncs/run-all` | Start every sync that is turned on. |
+| `POST /api/v1/syncs/stop-all` | Stop every sync: the ones at work (what is written stays) and the ones that wait for their place, which do not start and are "stopped" in the history, not failed. Answers how many, `{"stopped": 3}` (0 when nothing runs). The next run goes on as usual. |
 | `POST /api/v1/syncs/run` | Start a group of syncs: those with a tag (`?tag=genre:metal`), wearing a label (`?label=`) or starred (`?favorite=true`), turned on. |
 | `GET /api/v1/tags` | The tag keys the syncs use, each with its values. |
 | `GET /api/v1/labels` | The labels: the ready colours and your own, each with its name and how many syncs wear it. |

@@ -133,7 +133,7 @@ object SyncState {
     data class Batch(
         val id: String, val group: String?, val order: List<String>,
         val finished: List<String> = emptyList(), val outcomes: Map<String, JobResult> = emptyMap(),
-        /** The person stopped it whole ([stopGroup]): none of its syncs starts any more. */
+        /** The person stopped it whole ([stopGroup], [stopAll]): none of its syncs starts any more. */
         val stopped: Boolean = false,
         /** The person paused it whole ([pauseGroup], [pauseAll]): the next of its syncs starts paused. */
         val paused: Boolean = false,
@@ -148,7 +148,8 @@ object SyncState {
     /** The batches under way, by id. */
     val batches: StateFlow<Map<String, Batch>> get() = _batches
 
-    fun batchStart(id: String, group: String?, order: List<String>) { _batches.update { it + (id to Batch(id, group, order)) } }
+    /** Started again by the system while its paused sync still waits ([checkpoint]), a batch is still paused: the others wait with it. */
+    fun batchStart(id: String, group: String?, order: List<String>) { _batches.update { it + (id to Batch(id, group, order, paused = it[id]?.paused == true)) } }
     /** [jobId] of batch [id] is over (or was skipped). A sync that is not of the batch, or a batch that is over, changes nothing. */
     fun batchDone(id: String, jobId: String, result: JobResult) {
         _batches.update { all ->
@@ -170,26 +171,34 @@ object SyncState {
         true
     }
 
-    /** What [stopGroup] found: the syncs that were running, and those of the batch that will now never start. */
+    /** What [stopGroup] and [stopAll] found: the syncs that were running, and those of the batches that will now never start. */
     data class GroupStop(val running: List<String>, val neverStarted: List<String>, val order: List<String>)
 
     /** Stops a multi sync's run whole: those of its syncs ([jobIds]) that run, and the turns of the ones that wait. Asked again it finds nothing more. */
     fun stopGroup(group: String, jobIds: Collection<String>): GroupStop = turn {
-        val running = jobIds.filter { it in _running.value }
-        val mine = _batches.value.values.filter { it.group == group }
-        val never = mine.filter { !it.stopped }.flatMap { b -> b.left.filter { it !in running } }
+        stopWhole(jobIds.filter { it in _running.value }) { it.group == group }
+    }
+
+    /** "Stop all": every sync at work, and the turns that come after in what one worker runs, plain syncs as well. Asked again it finds nothing more. */
+    fun stopAll(): GroupStop = turn { stopWhole(_running.value.keys.toList()) { true } }
+
+    /** Under [turn]: stops [running], and the batches that are [mine], whose syncs that wait are over as skipped. */
+    private fun stopWhole(running: List<String>, mine: (Batch) -> Boolean): GroupStop {
+        fun waiting(b: Batch) = if (b.stopped) emptyList() else b.left.filter { it !in running }
+        val before = _batches.value.values.filter(mine)
         _batches.update { all ->
             all.mapValues { (_, b) ->
-                if (b.group != group || b.stopped) b else b.left.filter { it !in running }.let { left ->
+                if (b.stopped || !mine(b)) b else waiting(b).let { left ->
                     b.copy(stopped = true, finished = b.finished + left, outcomes = b.outcomes + left.associateWith { JobResult(skipped = STOPPED) })
                 }
             }
         }
         running.forEach { stop(it) }
-        GroupStop(running, never, mine.flatMap { it.order })
+        // One sync can wait in two batches (Sync all while a transfer runs): it is one.
+        return GroupStop(running, before.flatMap(::waiting).distinct(), before.flatMap { it.order })
     }
 
-    /** [JobResult.skipped] of a sync whose multi sync was stopped before its turn. */
+    /** [JobResult.skipped] of a sync stopped before its turn: with its multi sync, with all of them, or while it waited for its place. */
     const val STOPPED = "stopped before its turn"
 
     /** The batch under way that runs [group]'s syncs. */
