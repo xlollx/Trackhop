@@ -65,7 +65,8 @@ class AddedPlugins(private val listed: List<Named> = emptyList(), added: List<Na
             return AddedPlugins(here.listed, here.added + synced.filter { id -> PluginManifests.validId(id) && here.added.none { it.id == id } }.map { Named(it, "", "") })
         }
 
-        private const val ID = """[a-z][a-z0-9]*(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+"""
+        /** "++": without it an id of thousands of pieces ends the stack. Nothing stands after it in the two patterns below, so it finds the same. */
+        private const val ID = """[a-z][a-z0-9]*(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)++"""
         /** A source's id and a key's: `plugin.<id>`, `plugin:<id>`. */
         private val SOURCE = Regex("""\bplugin[.:]($ID)""")
         /** An id a line calls a plugin's ("plugin org.example.x playlists ok"): one that no list is known to have goes, this version of Trackhop's or an app's stays. */
