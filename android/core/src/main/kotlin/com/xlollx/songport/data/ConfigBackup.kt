@@ -226,6 +226,8 @@ object ConfigBackup {
         savedSchedules = incoming.savedSchedules + current.savedSchedules.filter { c -> incoming.savedSchedules.none { it.id == c.id } },
         // The playlists by rules of both, as the schedules: this device's others are still read by its syncs.
         ruleLists = incoming.ruleLists + current.ruleLists.filter { c -> incoming.ruleLists.none { it.id == c.id } },
+        // The watched playlists of both; past the most there can be, this device's are the ones left out.
+        watched = (incoming.watched + current.watched).distinctBy { it.ref }.take(com.xlollx.songport.sync.WatchedPlaylists.MAX),
         deviceId = current.deviceId,
     )
 

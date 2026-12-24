@@ -64,6 +64,7 @@ internal class HiddenNames(env: Env, people: Collection<String> = emptyList(), s
         d.groups.forEach { add(it.name, "[a playlist]") }
         d.collections.forEach { c -> add(c.list.name, "[a collection]") }
         runCatching { com.xlollx.songport.sync.PlaylistNotices.entries(env) }.getOrDefault(emptyList()).forEach { add(it.name, "[a playlist]") }
+        d.settings.watched.forEach { add(it.name, "[a playlist]") }
         people.filter { it.trim().length in 1..2 }.forEach { add(it, "[user]") }
         byWord.values.forEach { l -> l.sortByDescending { it.words.size } }
         literal.values.forEach { l -> l.sortByDescending { it.text.length } }

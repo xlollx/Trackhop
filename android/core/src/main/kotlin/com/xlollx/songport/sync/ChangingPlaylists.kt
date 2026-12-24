@@ -89,4 +89,15 @@ object ChangingPlaylists {
         "apple", "apple_bridge" -> "New Music Mix"
         else -> null
     }
+
+    private val DISCOVER_WEEKLY = setOf(
+        "discover weekly", "descubrimiento semanal", "découvertes de la semaine", "dein mix der woche", "descobertas da semana",
+        "odkryj w tym tygodniu", "haftalık keşif",
+    )
+
+    /** [name] is the playlist [weekly] names, in whichever language the service writes it. */
+    fun isWeekly(serviceId: String, name: String?): Boolean {
+        val n = name?.trim()?.lowercase() ?: return false
+        return if (serviceId.startsWith("spotify")) n in DISCOVER_WEEKLY else weekly(serviceId)?.lowercase() == n
+    }
 }

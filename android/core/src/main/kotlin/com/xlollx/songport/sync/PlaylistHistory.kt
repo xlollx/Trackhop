@@ -171,6 +171,8 @@ object PlaylistHistory {
     }
 
     private fun write(env: Env, provider: String, service: String, account: String, playlistId: String, name: String, tracks: List<Track>, now: Long) {
+        // The copy "Where is this song?" looks in, with the day it was read.
+        if (tracks.isNotEmpty()) SongFinder.note(env, provider, playlistId, name, tracks, now = now)
         val key = key(provider, playlistId)
         val head = readHead(headFile(env, key))
         val songs = tracks.filter { it.id.isNotBlank() && !ownFile(it.id) }.map(::kept)
@@ -408,6 +410,7 @@ object PlaylistHistory {
     fun clear(env: Env) {
         settle()
         synchronized(lock(env)) { dir(env).deleteRecursively() }
+        SongFinder.clear(env)
     }
 
     fun bytes(env: Env): Long { settle(); return dir(env).listFiles().orEmpty().sumOf { it.length() } }
