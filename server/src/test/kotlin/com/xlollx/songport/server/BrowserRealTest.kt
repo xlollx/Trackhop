@@ -77,7 +77,8 @@ class BrowserRealTest {
     private val inside = """<!doctype html><title>Player</title><script src="/assets/index-1a2b.js"></script><script>$tell
         (async()=>{const w=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(1);i.onerror=()=>r(0);i.src=n;setTimeout(()=>r(0),4000)});
         const near=[await w('http://127.0.0.1:PORT/near-loopback'),await w('http://localhost:PORT/near-localhost'),await w('http://trackhop.example/near-own')];
-        fetch('/api/me',{headers:{'Authorization':'Bearer DEV'}});
+        localStorage.setItem('madeUpUser','{"token":"kept-by-the-page"}');
+        fetch('/api/me?who=1',{headers:{'Authorization':'Bearer DEV','X-Made-Up':'only-in-a-request'}});
         await tell(near);
         document.title='told'})()</script>"""
 
@@ -402,6 +403,34 @@ class BrowserRealTest {
         oneStory(driven = true, afterwards = hits.filter { ours(it) && it.host.endsWith("amazon.it") })
         assertEquals(listOf("Mine"), runBlocking { p.playlists(env) }.map { it.name }.filter { it == "Mine" })
         p.disconnect(env)
+    }
+
+    private class Taking(p: CookieConnector) : CookieConnector by p {
+        @Volatile var got: String? = null
+        @Volatile var by: BrowserIdentity? = null
+        override suspend fun connect(ctx: com.xlollx.songport.platform.Env, pasted: String, browser: BrowserIdentity?) { got = pasted; by = browser }
+    }
+
+    @Test fun `a session kept by the page, or only in what its page asks, is found too`() {
+        BrowserEngine.place = LocalBrowser(BrowserLauncher(chromium!!, tmp.newFolder("profiles"), extra = direct, environment = screen()))
+        val at = "http://127.0.0.1:$port"
+        // As LiveOne and Gaana: in the site's local storage. As Qobuz and Anghami: in a header or the address of a call of the player's.
+        val storage = WebSite(AppleWebServerProvider.SERVICE, "Made up", "$at/", "$at/", storage = WebSite.Storage(at) { it["madeUpUser"] })
+        val request = WebSite(AppleWebServerProvider.SERVICE, "Made up", "$at/", "$at/", request = { url, headers -> headers.entries.firstOrNull { it.key.equals("X-Made-Up", ignoreCase = true) }?.let { "$url ${it.value}" } })
+        for ((site, session) in listOf(storage to "{\"token\":\"kept-by-the-page\"}", request to "$at/api/me?who=1 only-in-a-request")) {
+            val env = env()
+            hits.clear()
+            val p = Taking(AppleWebServerProvider())
+            val s = EngineSessions.start(env, p, WindowStart(""), site)!!
+            until("the window") { hits.any { it.path == "/" } }
+            Rfb0(File(tmp.root, "screen")).use { r -> until("signed in") { r.tapAndType(700, 500, "someone"); Thread.sleep(700); hits.any { it.path == "/login" } } }
+            until("the page's story") { hits.any { it.path == "/story" } }
+            s.finish(true)
+            until("read") { !s.running }
+            assertNull(s.message, s.message)
+            assertEquals(session, p.got)
+            assertEquals(hits.first { it.path == "/" }.headers["user-agent"], p.by!!.userAgent)
+        }
     }
 
     /** The test's hands on a display: a tap, then typing. */
