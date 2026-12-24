@@ -1,7 +1,5 @@
 package com.xlollx.songport.ytmbridge
 
-import android.content.Context
-import android.webkit.CookieManager
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -23,9 +21,11 @@ import java.util.concurrent.TimeUnit
  * Authentication is the session's cookies plus the CSRF triple, device and session ids the player
  * sends as HTTP headers. Those values are in the configuration the signed-in page inlines
  * (`amznMusic.appConfig`), so they are read with a plain request; when Amazon refuses them, the
- * headers the real player sent (mirrored by [AmazonBridge] from a WebView) are used instead.
+ * headers the real player sent (mirrored by [AmazonCapture] from its page) are used instead.
+ *
+ * Shared with Desktop and Docker: where it runs, and the player's page, are its [host].
  */
-class AmazonClient(private val ctx: Context) {
+class AmazonClient(private val host: AmazonHost) {
 
     /**
      * The player's configuration, from the signed-in page (`amznMusic.appConfig = {...}`) or from
@@ -63,34 +63,34 @@ class AmazonClient(private val ctx: Context) {
         .withHook().build()
 
     /**
-     * Each hop is sent with the WebView's cookie jar as it is at that moment. The jar is only read
+     * Each hop is sent with the browser's cookie jar as it is at that moment. The jar is only read
      * here, never written: what Amazon set in answers to this client (a 401 among them) went into it
      * in 1.0.51-1.0.54 and left stale copies that even a new sign-in did not remove. Only the
-     * WebView, the real browser, keeps the jar.
+     * browser (in the app its WebView) keeps the jar.
      */
     private fun browserCookies(chain: Interceptor.Chain): okhttp3.Response {
         val req = chain.request()
         val live = if (req.url.host.contains("amazon.")) {
-            runCatching { CookieManager.getInstance().getCookie(req.url.toString()) }.getOrNull()
+            host.liveCookies(req.url.toString())
         } else null
-        val sent = if (AmazonSession.looksSignedIn(live)) req.newBuilder().header("Cookie", live!!).build() else req
+        val sent = if (AmazonCapture.looksSignedIn(live)) req.newBuilder().header("Cookie", live!!).build() else req
         return chain.proceed(sent)
     }
 
-    private fun domain(): String = AmazonSession.domain(ctx) ?: throw BridgeException("not connected")
+    private fun domain(): String = host.domain() ?: throw BridgeException("not connected")
     /**
      * The session's cookies as they are now. Amazon rotates its session cookies as the player is
-     * used, so the copy saved at sign-in goes stale within hours (401 on every call): the WebView's
+     * used, so the copy saved at sign-in goes stale within hours (401 on every call): the browser's
      * cookie jar, which [send] also keeps updated with what Amazon answers, is read first, and the
      * saved copy follows it.
      */
     private fun cookies(): String {
-        val turn = AmazonSession.turn.now
-        val stored = AmazonSession.cookies(ctx) ?: throw BridgeException("not connected")
+        val turn = host.turn.now
+        val stored = host.cookies() ?: throw BridgeException("not connected")
         val domain = domain()
-        val live = runCatching { CookieManager.getInstance().getCookie("https://$domain") }.getOrNull()
-        if (live.isNullOrBlank() || !AmazonSession.looksSignedIn(live)) return stored
-        if (live != stored) AmazonSession.turn.during(turn) { AmazonSession.save(ctx, live, domain, null) }
+        val live = host.liveCookies("https://$domain")
+        if (live.isNullOrBlank() || !AmazonCapture.looksSignedIn(live)) return stored
+        if (live != stored) host.turn.during(turn) { host.save(live, domain) }
         return live
     }
 
@@ -131,10 +131,11 @@ class AmazonClient(private val ctx: Context) {
         val req = Request.Builder()
             .url(url)
             .header("Cookie", cookies)
-            .header("User-Agent", AmazonBridge.storedUserAgent(ctx) ?: BridgeUa.desktop(ctx))
+            .header("User-Agent", host.headersUserAgent() ?: host.userAgent)
             .header("Accept", accept)
             .header("Accept-Language", "en-US,en;q=0.9")
             .header("Referer", "https://${url.substringAfter("https://").substringBefore('/')}/")
+            .saying(host.identity)
             .build()
         val (code, text) = send(req)
         val what = url.substringAfterLast('/').ifBlank { "player page" }
@@ -202,7 +203,7 @@ class AmazonClient(private val ctx: Context) {
 
     /** One header of the player's last mirrored call, or "" when none was seen. */
     private fun playerHeader(name: String): String = runCatching {
-        (parseJson(AmazonSession.headers(ctx) ?: return "") as? JsonObject)?.get(name).str.orEmpty()
+        (parseJson(host.headers() ?: return "") as? JsonObject)?.get(name).str.orEmpty()
     }.getOrDefault("")
 
     /**
@@ -285,7 +286,7 @@ class AmazonClient(private val ctx: Context) {
      * Runs a persisted query. Headers come from the page configuration. When Amazon refuses the
      * session (401/403, or an authentication error) it is renewed the way a browser renews it, one
      * step further each time: the player page is fetched again (new CSRF values, renewed cookies),
-     * then the real player is run in a WebView and the call is made with its headers. If Amazon
+     * then the real player is run in its hidden page and the call is made with its headers. If Amazon
      * still refuses our HTTP client, the call is sent by the player page itself, and so are the
      * following ones for a while: only when the player is refused too is the session really over.
      *
@@ -319,7 +320,7 @@ class AmazonClient(private val ctx: Context) {
 
     private fun gqlOnce(operation: String, variables: JsonObject): Answer {
         val domain = domain()
-        if (System.currentTimeMillis() < pageModeUntil && AmazonBridge.pageOpen) {
+        if (System.currentTimeMillis() < pageModeUntil && host.pageOpen) {
             inPage(domain, operation, variables)?.let { return it }
         }
         val first = runCatching { gqlWith(domain, operation, variables, headersFromConfig(domain)) }
@@ -337,8 +338,8 @@ class AmazonClient(private val ctx: Context) {
         BridgeNet.log("amazon", "$operation refused ($reason) after reloading the page: running the player")
 
         // Cached or stored player headers carry the same stale session: the player runs again.
-        AmazonBridge.forget()
-        val run = runCatching { AmazonBridge.player(ctx, domain, refresh = true) }
+        host.forgetPlayer()
+        val run = runCatching { host.player(domain) }
         val player = run.getOrNull()
         cachedConfig = null
         // The player's own headers, over the configuration's for whatever it did not send (a mirrored
@@ -361,7 +362,7 @@ class AmazonClient(private val ctx: Context) {
         // Accepted from the browser only? The player page sends the call.
         var pageSaid = run.exceptionOrNull()?.message?.let { "player: ${it.take(120)}" } ?: if (player?.signedIn == true) "player ran" else "the player sent no headers"
         if (player?.signedIn == true) {
-            val (code, text) = AmazonBridge.gqlInPage(ctx, domain, body(operation, variables))
+            val (code, text) = host.gqlInPage(domain, body(operation, variables))
             val viaPage = runCatching { parse(code, text, operation) }
             viaPage.getOrNull()?.takeIf { a -> !a.codes.any { it in AUTH_CODES } }?.let {
                 BridgeNet.log("amazon", "$operation accepted from the page")
@@ -384,9 +385,11 @@ class AmazonClient(private val ctx: Context) {
                     "Open it once in the Amazon Music app; if it still fails, send a diagnostics report.",
             )
         }
-        val dup = AmazonSession.duplicateCookies("https://${gqlHost(domain)}/")
+        // Cookie names the jar sends twice (stale copies next to fresh ones).
+        val dup = host.liveCookies("https://${gqlHost(domain)}/").orEmpty().split(';').map { it.substringBefore('=').trim() }
+            .filter { it.isNotEmpty() }.groupingBy { it }.eachCount().filterValues { it > 1 }.keys.sorted()
         BridgeNet.log("amazon", "$pageSaid; library refused too; cookies sent twice: ${dup.joinToString().ifBlank { "none" }}")
-        AmazonBridge.forget()
+        host.forgetPlayer()
         throw BridgeException(
             "Amazon Music no longer accepts the session ($reason; again after renewing it; $pageSaid" +
                 (if (player?.signedIn == true && playlistId != null) "; library refused too" else "") + "). " +
@@ -396,7 +399,7 @@ class AmazonClient(private val ctx: Context) {
 
     /** Playlist count and ids of the library, asked through the player page; null when refused. */
     private fun libraryInPage(domain: String): Pair<Int, Set<String>>? = runCatching {
-        val (code, text) = AmazonBridge.gqlInPage(ctx, domain, body("AddToPlaylistModalUserPlaylists", jsonObj("firstLimit" to PLAYLISTS_LIMIT)))
+        val (code, text) = host.gqlInPage(domain, body("AddToPlaylistModalUserPlaylists", jsonObj("firstLimit" to PLAYLISTS_LIMIT)))
         val a = parse(code, text, "playlists")
         if (a.codes.any { it in AUTH_CODES }) return@runCatching null
         val ids = a.data["user"]["playlists"]["edges"].arr.mapNotNull { it["node"]["id"].str }.toSet()
@@ -405,7 +408,7 @@ class AmazonClient(private val ctx: Context) {
 
     /** One call through the open player page; null when the page refused it (the caller starts over). */
     private fun inPage(domain: String, operation: String, variables: JsonObject): Answer? {
-        val (code, text) = AmazonBridge.gqlInPage(ctx, domain, body(operation, variables))
+        val (code, text) = host.gqlInPage(domain, body(operation, variables))
         val a = runCatching { parse(code, text, operation) }
         a.exceptionOrNull()?.let { if (!refused(it) && code != -1) throw it }
         val answer = a.getOrNull()
@@ -432,7 +435,7 @@ class AmazonClient(private val ctx: Context) {
     }
 
     /** The API host for [domain]: the one the player was seen using, else `gql.<domain>`. */
-    private fun gqlHost(domain: String): String = AmazonSession.gqlHost(ctx)?.takeIf { it.endsWith(domain.removePrefix("music.")) } ?: "gql.$domain"
+    private fun gqlHost(domain: String): String = host.gqlHost()?.takeIf { it.endsWith(domain.removePrefix("music.")) } ?: "gql.$domain"
 
     private fun gqlWith(domain: String, operation: String, variables: JsonObject, headers: Map<String, String>): Answer {
         val b = Request.Builder()
@@ -442,8 +445,9 @@ class AmazonClient(private val ctx: Context) {
         b
             .header("Origin", "https://$domain")
             .header("Referer", "https://$domain/")
-            .header("User-Agent", AmazonBridge.storedUserAgent(ctx) ?: BridgeUa.desktop(ctx))
+            .header("User-Agent", host.headersUserAgent() ?: host.userAgent)
             .header("Accept", "application/graphql-response+json, application/json")
+            .saying(host.identity)
         headers.forEach { (k, v) -> b.header(k, v) }
         val (code, text) = send(b.build())
         return parse(code, text, operation)
@@ -1346,6 +1350,9 @@ class AmazonClient(private val ctx: Context) {
         }
     }
 }
+
+/** The headers that say which browser is calling, where they are known; a header the player names itself is set after them. */
+internal fun Request.Builder.saying(identity: Map<String, String>): Request.Builder = apply { identity.forEach { (name, value) -> header(name, value) } }
 
 private val JsonElement?.bool: Boolean? get() = (this as? JsonPrimitive)?.content?.toBooleanStrictOrNull()
 
