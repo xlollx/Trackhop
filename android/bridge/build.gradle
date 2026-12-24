@@ -21,6 +21,9 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    // The player of the do-it-yourself connector's cases, one for the tests of the three modules with connectors.
+    sourceSets.test.java.srcDir '../core/src/test/diyfind/shared'
+
     testOptions {
         // The screens' own texts, for the tests that open one (AmazonSignInAgainTest).
         unitTests.includeAndroidResources = true
