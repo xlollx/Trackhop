@@ -5586,4 +5586,5 @@
     <string name="diary_file_remove">Убрать концерты из файлов</string>
     <string name="mb_add">Добавить в MusicBrainz</string>
     <string name="mb_add_hint">%1$s принимает только песни, которые есть в MusicBrainz. Если этой там действительно нет, её может добавить любой, у кого есть бесплатный аккаунт: страница откроется с уже заполненными названием, исполнителем и длительностью.</string>
+    <string name="lifetime_how_apple">Apple Music · Сведения о медиасервисах Apple</string>
 </resources>

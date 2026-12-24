@@ -5091,4 +5091,5 @@
     <string name="diary_file_remove">ファイルから追加した公演を外す</string>
     <string name="mb_add">MusicBrainzに追加</string>
     <string name="mb_add_hint">%1$sに入れられるのは、MusicBrainzに登録されている曲だけです。この曲が本当にない場合は、無料アカウントがあれば誰でも追加できます。タイトル、アーティスト、長さが入力された状態でページが開きます。</string>
+    <string name="lifetime_how_apple">Apple Music · Appleメディアサービスの情報</string>
 </resources>

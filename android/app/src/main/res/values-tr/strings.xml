@@ -5250,4 +5250,5 @@
     <string name="diary_file_remove">Dosyalardan gelen konserleri kaldır</string>
     <string name="mb_add">MusicBrainz\'e ekle</string>
     <string name="mb_add_hint">%1$s yalnızca MusicBrainz\'in bildiği şarkıları alır. Bu şarkı orada gerçekten yoksa, ücretsiz hesabı olan herkes ekleyebilir: sayfa başlık, sanatçı ve süre yazılmış olarak açılır.</string>
+    <string name="lifetime_how_apple">Apple Music · Apple Medya Hizmetleri bilgileri</string>
 </resources>

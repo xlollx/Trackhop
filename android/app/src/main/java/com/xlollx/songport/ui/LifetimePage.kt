@@ -77,6 +77,7 @@ internal object LifetimeKept {
 private const val HOW_SPOTIFY = "https://www.spotify.com/account/privacy/"
 private const val HOW_YOUTUBE = "https://takeout.google.com/"
 private const val HOW_DEEZER = "https://www.deezer.com/account/"
+private const val HOW_APPLE = "https://privacy.apple.com/"
 
 /**
  * Discover › Lifetime stats: the export file a service sends on request, opened with the system's
@@ -101,6 +102,7 @@ internal fun LifetimePage(snackbar: SnackbarHostState, onNewSync: (SyncJob.() ->
         HowRow(stringResource(R.string.lifetime_how_spotify), HOW_SPOTIFY)
         HowRow(stringResource(R.string.lifetime_how_youtube), HOW_YOUTUBE)
         HowRow(stringResource(R.string.lifetime_how_deezer), HOW_DEEZER)
+        HowRow(stringResource(R.string.lifetime_how_apple), HOW_APPLE)
         ToolPrimaryButton(stringResource(R.string.lifetime_open), onClick = { open.launch(arrayOf("*/*")) })
         Text(stringResource(R.string.lifetime_private), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return

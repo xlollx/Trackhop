@@ -5261,4 +5261,5 @@
     <string name="diary_file_remove">Remover os shows vindos de arquivos</string>
     <string name="mb_add">Adicionar ao MusicBrainz</string>
     <string name="mb_add_hint">%1$s só aceita músicas que o MusicBrainz conhece. Se esta realmente faltar lá, qualquer pessoa com uma conta gratuita pode adicioná-la: a página abre com título, artista e duração preenchidos.</string>
+    <string name="lifetime_how_apple">Apple Music · Informações dos Serviços de Mídia da Apple</string>
 </resources>

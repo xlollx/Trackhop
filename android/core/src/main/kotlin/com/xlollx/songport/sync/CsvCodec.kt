@@ -232,6 +232,9 @@ object CsvCodec {
      */
     fun parseRows(text: String): List<List<String>> = ArrayList<List<String>>().also { rows -> eachRow(CharSource(text.reader())) { rows.add(it) } }
 
+    /** The rows of a CSV of any size, one at a time. */
+    internal fun rows(reader: java.io.Reader, each: (List<String>) -> Unit) = eachRow(CharSource(reader), each)
+
     /** No row keeps more cells than this: a file that is not a table cannot fill the memory. */
     private const val MAX_CELLS = 4096
 

@@ -5090,4 +5090,5 @@
     <string name="diary_file_remove">파일에서 추가한 콘서트 제거</string>
     <string name="mb_add">MusicBrainz에 추가</string>
     <string name="mb_add_hint">%1$s에는 MusicBrainz에 등록된 곡만 넣을 수 있습니다. 이 곡이 정말 없다면 무료 계정만 있으면 누구나 추가할 수 있습니다. 제목, 아티스트, 길이가 채워진 페이지가 열립니다.</string>
+    <string name="lifetime_how_apple">Apple Music · Apple 미디어 서비스 정보</string>
 </resources>

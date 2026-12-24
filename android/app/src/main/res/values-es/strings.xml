@@ -5261,4 +5261,5 @@
     <string name="diary_file_remove">Quitar los conciertos de archivos</string>
     <string name="mb_add">Añadirla a MusicBrainz</string>
     <string name="mb_add_hint">%1$s solo acepta canciones que MusicBrainz conoce. Si esta falta de verdad, cualquiera con una cuenta gratuita puede añadirla: la página se abre con el título, el artista y la duración ya escritos.</string>
+    <string name="lifetime_how_apple">Apple Music · Información de los servicios multimedia de Apple</string>
 </resources>

@@ -30,6 +30,7 @@ the Docker image carried the app's version.
 - **Concert diary: from your own list too.** *Add concerts from a CSV file* takes a spreadsheet of the concerts you went to (a column for the date, one for the artist; venue, city, country and tour if there), beside setlist.fm's or without a setlist.fm account at all; a concert in both is counted once. `POST /api/v1/diary`, `trackhop diary import`.
 - **A song ListenBrainz does not find because MusicBrainz lacks it**: the review offers *Add it to MusicBrainz*, which opens its page with the title, the artist and the length filled in; you check it and send it yourself.
 - **An exported CSV can bring the very same songs back**: it now has the service, each song's exact id there, the day it was added and, on Spotify, who added it. Upload it and sync it to the same service and those songs are taken as they are, without a search. Files exported before work as they did. Playlists read through Spotify's official access now have the day each song was added.
+- **All-time stats read Apple Music's file too**: *Play Activity*, in what Apple sends when you ask for your data at privacy.apple.com (Apple Media Services information).
 - **Pages: every field's name is tied to its field**, for screen readers.
 - **The Docker image is built on base images fixed by their digest**, and the tools the releases are made with are fixed by their hash.
 
