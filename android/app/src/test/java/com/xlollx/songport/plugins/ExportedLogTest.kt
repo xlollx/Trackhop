@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 
 /**
  * "Export log" makes a file for the share sheet, and people attach it to public questions: like any other
- * report, it does not say which web plugin the user added by its address. What goes to the user's own server does.
+ * report, it does not say which web plugin the user added by its address. Nor does the log sent to the user's own server, which gives it as a file.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], manifest = Config.NONE, application = Application::class)
@@ -58,6 +58,7 @@ class ExportedLogTest {
         val file = Diagnostics.exportFile(ctx, null).readText()
         assertTrue(file, "plugin [a plugin] playlist ok 120 ms" in file && "gave 3 of the 5 tracks" in file && "resolves to a private" in file)
         assertFalse(file, file.contains("mario", ignoreCase = true))
-        assertTrue("their own server is told which", "com.mariorossi.lists" in Diagnostics.report(ctx, own = true))
+        val sent = Diagnostics.report(ctx, logLines = com.xlollx.songport.sync.LogsToServer.LINES, sinceMs = 0)
+        assertTrue(sent, "plugin [a plugin] playlist ok 120 ms" in sent && !sent.contains("mario", ignoreCase = true))
     }
 }
