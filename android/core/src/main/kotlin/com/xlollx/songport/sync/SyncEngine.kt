@@ -1628,13 +1628,15 @@ class SyncEngine(
                 }
                 val silent = com.xlollx.songport.shared.NwayRestart.unanswered(env, gid)
                 if ((silent.isNotEmpty() || job.unconfirmedExact) && extra.isNotEmpty()) {
-                    val known = com.xlollx.songport.shared.NwayRestart.knownRemoved(env, gid, job.target, extra).mapTo(HashSet()) { it.id }
+                    val known = com.xlollx.songport.shared.NwayRestart.knownRemoved(env, gid, job.target, extra, matchPolicy).mapTo(HashSet()) { it.id }
                     waits = extra.mapNotNullTo(HashSet()) { t -> t.id.takeIf { it !in known } }
                     if (silent.isNotEmpty()) waitsWhy += str("note_multi_list_not_whole", waits.size, silent.joinToString(", ") { Providers.byId(it.playlist.provider)?.displayName ?: it.playlist.provider })
                     if (job.unconfirmedExact) waitsWhy += str("note_multi_exact_unconfirmed", waits.size, dst.displayName)
                 }
-                // Nothing of its own left there, with the whole list known: from now on it is an exact copy like any other.
-                if (!interactive && job.unconfirmedExact && silent.isEmpty() && waits.isEmpty() && interrupted == null) confirmedExact(job)
+                // Nothing of its own there, with the whole list known: from now on it is an exact copy like any other. Not when its own
+                // songs are only out of [extra] by another rule of this run (to review, kept by the service), or when it came back empty.
+                if (!interactive && job.unconfirmedExact && silent.isEmpty() && interrupted == null &&
+                    dstTracks.isNotEmpty() && unmatchedOnTarget.isEmpty() && untitled == 0 && uncertain.none { it.chosen.id in dstById }) confirmedExact(job)
             }
             // Two-way from Liked songs: a song gone from the list is an unlike only when the service
             // still offers it (see goneLikes). Only where this run could remove at all.

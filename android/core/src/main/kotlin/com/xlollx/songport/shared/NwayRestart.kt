@@ -102,14 +102,18 @@ internal object NwayRestart {
 
     /**
      * Those of [tracks], on the playlist [on] of a member of [groupId], that the list knows were removed
-     * from it: by the song's own key, or by the match that put it there. Never by a likeness.
+     * from it: by the song's own key, or by the match that put it there. Never by a likeness: a longer version
+     * under the same name, or a match that Trackhop was not sure of, may be one of the playlist's own songs,
+     * and the review asks about it.
      */
-    fun knownRemoved(env: Env, groupId: String, on: PlaylistRef, tracks: List<Track>): List<Track> {
+    fun knownRemoved(env: Env, groupId: String, on: PlaylistRef, tracks: List<Track>, policy: MatchPolicy): List<Track> {
         val group = SharedGroups.group(env, groupId) ?: return emptyList()
-        val gone = GroupLog(group.id, group.creator).tombstones(SharedGroups.load(env, groupId).events).mapTo(HashSet()) { it.key }
+        val gone = removed(group, SharedGroups.load(env, groupId)).associateBy { it.id }
         val kind = FileStore.matchTarget(on.provider, on.playlistId)
-        val put = gone.mapNotNullTo(HashSet()) { env.store.cachedMatch(SharedProvider.ID, it, kind) }
-        return tracks.filter { it.id in put || SharedEvent.keyOf(it) in gone }
+        val put = gone.values.groupBy { env.store.cachedMatch(SharedProvider.ID, it.id, kind) }
+        fun same(g: Track, t: Track) = Matcher.score(g, t, policy) >= policy.reviewThreshold
+        fun byHand(g: Track) = env.store.autoRevision(FileStore.cacheKey(SharedProvider.ID, g.id, kind)) == null
+        return tracks.filter { t -> gone[SharedEvent.keyOf(t)]?.let { same(it, t) } == true || put[t.id].orEmpty().any { byHand(it) || same(it, t) } }
     }
 
     /**
