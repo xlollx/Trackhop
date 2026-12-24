@@ -5200,4 +5200,5 @@
     <string name="play_history_delete">Elimina le copie conservate</string>
     <string name="play_history_delete_confirm">Eliminare le copie conservate? Non si possono rifare: il tuo server conosce solo il totale di oggi.</string>
     <string name="play_history_deleted">Copie eliminate</string>
+    <string name="play_history_played_since">dal %1$s</string>
 </resources>

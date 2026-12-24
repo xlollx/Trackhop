@@ -1,5 +1,6 @@
 package com.xlollx.songport.ui
 
+import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,8 +38,10 @@ import com.xlollx.songport.R
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.PlayHistory
 import com.xlollx.songport.sync.Scheduler
+import com.xlollx.songport.sync.Wrapped
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,14 +54,29 @@ import java.time.format.FormatStyle
  * deletes them, where the listening source is chosen, and since when they are kept, under a server chosen.
  */
 
+private fun day(ctx: Context, d: LocalDate): String = d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(discoverLocale(ctx)))
+
+/** "since 1 Jan 2027", for a Hopback made from two copies of a server's counts; null for any other. */
+internal fun playedSince(ctx: Context, w: Wrapped.Saved): String? =
+    w.since.ifEmpty { null }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }?.let { ctx.getString(R.string.play_history_played_since, day(ctx, it)) }
+
+/** What each of the [listening] sources can tell: a server's copies add their periods ([PlayHistory.periods]), read off the main thread. */
+@Composable
+internal fun periodsOffered(listening: List<Pair<Listening.Source, MusicProvider>>, again: Any?): Map<Listening.Source, List<Listening.Period>> {
+    val ctx = LocalContext.current
+    val offered by produceState(listening.associate { (s, _) -> s to s.periods }, listening.map { it.second.id }, again) {
+        value = withContext(Dispatchers.IO) { listening.associate { (s, p) -> s to PlayHistory.periods(ctx.env, s, p) } }
+    }
+    return offered
+}
+
 /** "Counts kept since 1 Jan 2027", under [p] chosen as the source; nothing while it has no copy. */
 @Composable
 internal fun PlayHistorySince(p: MusicProvider) {
     val ctx = LocalContext.current
     val since by produceState<LocalDate?>(null, p.id) { value = withContext(Dispatchers.IO) { PlayHistory.since(ctx.env, p) } }
     since?.let {
-        val day = it.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(discoverLocale(ctx)))
-        Text(stringResource(R.string.play_history_since, day), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.play_history_since, day(ctx, it)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -19,6 +19,10 @@ internal fun Web.playHistoryCard(): String =
         if (PlayHistory.count(env) == 0) "" else "\n" + Html.postButton("/settings", env.text("play_history_delete"), "secondary", mapOf("action" to "play-history-delete"), confirm = env.text("play_history_delete_confirm"))
     }</div>"""
 
+/** "since 1 January 2027", for a Hopback made from two copies of a server's counts (these pages are in English); null for any other. */
+internal fun playedSince(w: com.xlollx.songport.sync.Wrapped.Saved): String? = w.since.ifEmpty { null }
+    ?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }?.let { "since " + it.format(DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.ENGLISH)) }
+
 /** "Counts kept since 1 Jan 2027", for [p]; null while it has no copy. */
 internal fun playHistorySince(env: ServerEnv, p: MusicProvider): String? =
     PlayHistory.since(env, p)?.let { env.text("play_history_since", it.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(env.locale))) }

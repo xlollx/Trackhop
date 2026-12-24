@@ -10,6 +10,7 @@ import com.xlollx.songport.sync.Listening
 import com.xlollx.songport.sync.PlayHistory
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
@@ -45,9 +46,10 @@ class PlayHistoryServerTest {
 
     private val home = object : SubsonicProvider() {
         var asked = 0
+        var plays = 5
         override suspend fun topPlays(ctx: Env, n: Int, onProgress: (Int) -> Unit): Listening.Counted {
             asked++
-            return Listening.Counted(listOf(Listening.Play(Track("a", "Very private song", listOf("Band")), 5)), all = true)
+            return Listening.Counted(listOf(Listening.Play(Track("a", "Very private song", listOf("Band")), plays)), all = true)
         }
     }
 
@@ -141,6 +143,27 @@ class PlayHistoryServerTest {
         assertEquals(1, PlayHistory.count(env))
         cli("play-counts", "delete", "--yes").let { (code, text) -> assertEquals(text, 0, code) }
         assertEquals("0", api("DELETE", "settings/playHistory/copies")["deleted"]!!.jsonPrimitive.content)
+    }
+
+    /** A copy of six weeks ago: the last month and the longer periods are offered, and count what was played since it. */
+    @Test fun hopbackTellsThePeriodOnceACopyIsOldEnough() {
+        ServerWrapped.details = { null }
+        fun periods() = api("GET", "hopback")["sources"]!!.jsonArray.map { it.jsonObject }.single { it["source"]!!.jsonPrimitive.content == "subsonic" }["periods"]!!.jsonArray.map { it.jsonPrimitive.content }
+        assertEquals(listOf("all"), periods())
+        assertFalse(page("/tools/hopback").contains("""name="period" value="all""""))
+        val then = LocalDate.now().minusDays(42)
+        assertEquals("before there were copies nothing is taken", 0, runBlocking { PlayHistory.look(env, LocalDate.of(2026, 11, 30)) })
+        val stored = PlayHistory.Copy(then.toString(), "subsonic", PlayHistory.account(env, home)!!, true, listOf(PlayHistory.Song("a", 3, listOf("Band"), "Very private song")))
+        val file = File(File(data, PlayHistory.DIR), "${then}_subsonic_${stored.account}.json.gz").apply { parentFile.mkdirs() }
+        java.util.zip.GZIPOutputStream(file.outputStream()).use { it.write(Json.encodeToString(PlayHistory.Copy.serializer(), stored).toByteArray()) }
+        assertEquals(listOf("all", "month", "half_year", "year"), periods())
+        assertTrue(page("/tools/hopback").contains("""name="period" value="all""""))
+        val month = api("POST", "hopback", """{"source":"subsonic","period":"month"}""")
+        assertEquals(month.toString(), then.toString(), month["since"]!!.jsonPrimitive.content)
+        assertEquals("2", month["plays"]!!.jsonPrimitive.content)
+        assertTrue(month["from"]!!.jsonPrimitive.content, " · since " in month["from"]!!.jsonPrimitive.content)
+        val all = api("POST", "hopback", """{"source":"subsonic"}""")
+        assertEquals(listOf("5", "all", ""), listOf("plays", "period", "since").map { all[it]!!.jsonPrimitive.content })
     }
 
     @Test fun theSongsAreInNoLogAndNoReport() {

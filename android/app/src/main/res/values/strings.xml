@@ -5209,4 +5209,5 @@
     <string name="play_history_delete">Delete the copies kept</string>
     <string name="play_history_delete_confirm">Delete the copies kept? They can\'t be made again: your server only knows today\'s total.</string>
     <string name="play_history_deleted">Copies deleted</string>
+    <string name="play_history_played_since">since %1$s</string>
 </resources>

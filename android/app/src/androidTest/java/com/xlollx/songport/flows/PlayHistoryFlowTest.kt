@@ -4,7 +4,9 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onFirst
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -43,6 +45,32 @@ class PlayHistoryFlowTest : FlowTest() {
     }
 
     private fun day(d: LocalDate) = d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(app.resources.configuration.locales[0]))
+
+    /** A copy six weeks old: the server tells a month too, counted from that copy, and the page says since when. */
+    @Test fun aMonthOfAHomeServer() {
+        val then = LocalDate.now().minusDays(42)
+        val account = PlayHistory.account(app.env, com.xlollx.songport.providers.Providers.byId("jellyfin")!!)!!
+        val songs = listOf(play(0, 30), play(1, 10), play(2, 1)).map { PlayHistory.Song(it.track.id, it.plays, it.track.artists, it.track.title) }
+        val file = java.io.File(java.io.File(app.filesDir, PlayHistory.DIR), "${then}_jellyfin_$account.json.gz").apply { parentFile!!.mkdirs() }
+        val text = kotlinx.serialization.json.Json.encodeToString(PlayHistory.Copy.serializer(), PlayHistory.Copy(then.toString(), "jellyfin", account, true, songs))
+        java.util.zip.GZIPOutputStream(file.outputStream()).use { it.write(text.toByteArray()) }
+        launch(tabIntent(MainActivity.TAB_DISCOVER))
+        waitDiscover()
+        click(s(R.string.discover_wrapped_title))
+        waitText(s(R.string.play_history_since, day(then)))
+        click(s(R.string.hopback_page_change))
+        waitText(s(R.string.hopback_new_sheet_title))
+        // The segments: "All time" is one of them now.
+        waitNode("the month", isSelectable() and hasText(s(R.string.discover_wrapped_period_month)))
+        tap(compose.onAllNodes(isSelectable() and hasText(s(R.string.discover_wrapped_period_month))).onFirst(), "the month")
+        snapshot("play-history-periods")
+        click(s(R.string.hopback_src_make))
+        waitFor("a Hopback kept", 30_000) { store.data.wrapped.size == 1 }
+        val w = store.data.wrapped.single()
+        assertEquals(listOf("month", then.toString()), listOf(w.period, w.since))
+        assertEquals("two and four since the copy", listOf(4, 2), w.topTracks.map { it.plays })
+        assertEquals("month", store.data.settings.wrappedPeriod)
+    }
 
     @Test fun theSwitchTheDayAndTheCopiesDeleted() {
         val today = LocalDate.now()

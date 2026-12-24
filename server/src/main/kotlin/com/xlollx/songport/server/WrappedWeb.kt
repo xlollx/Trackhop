@@ -10,6 +10,7 @@ import com.xlollx.songport.sync.DeezerCatalog
 import com.xlollx.songport.sync.HopbackDeck
 import com.xlollx.songport.sync.HopbackLibrary
 import com.xlollx.songport.sync.Listening
+import com.xlollx.songport.sync.PlayHistory
 import com.xlollx.songport.sync.PosterPalette
 import com.xlollx.songport.sync.Wrapped
 import kotlinx.coroutines.CancellationException
@@ -211,7 +212,7 @@ internal object ServerWrapped {
             return keep(env, saved)
         }
         val (s, p) = listening!!
-        val per = Listening.period(s, period)
+        val per = Listening.period(s, period, PlayHistory.periods(env, s, p))
         progress("Reading ${ServerListening.brand(p)}")
         val saved = try {
             if (s.artistsOnly) fromArtists(env, s, p, per, progress) else listened(env, s, p, per, read(env, s, p, per) { n -> progress("Reading ${ServerListening.brand(p)}: $n songs played") }, progress)
@@ -281,7 +282,7 @@ internal object ServerWrapped {
      * ("Spotify · 4 playlists + YouTube Music", "Spotify + 2 other services").
      */
     fun sourceLine(w: Wrapped.Saved): String {
-        w.services.firstOrNull()?.takeIf { w.listening }?.let { return "From your listening on ${it.name}" }
+        w.services.firstOrNull()?.takeIf { w.listening }?.let { return "From your listening on ${it.name}" + playedSince(w)?.let { d -> " · $d" }.orEmpty() }
         val parts = Wrapped.parts(w)
         if (parts.isEmpty()) return "From your playlists"
         if (parts.size == 1 && parts[0].whole) return "From your playlists and liked songs on ${parts[0].name}"
@@ -377,10 +378,10 @@ internal object ServerWrapped {
         }
     }
 
-    fun sourcesJson(list: List<Pair<Listening.Source, MusicProvider>>, libraries: List<MusicProvider> = emptyList()): JsonArray = JsonArray(list.map { (s, p) ->
+    fun sourcesJson(env: Env, list: List<Pair<Listening.Source, MusicProvider>>, libraries: List<MusicProvider> = emptyList()): JsonArray = JsonArray(list.map { (s, p) ->
         buildJsonObject {
             put("source", ServerListening.key(s)); put("service", ServerListening.brand(p)); put("connector", p.id)
-            put("periods", JsonArray(s.periods.map { JsonPrimitive(it.key) })); put("countsPlays", s.counts)
+            put("periods", JsonArray(PlayHistory.periods(env, s, p).map { JsonPrimitive(it.key) })); put("countsPlays", s.counts)
         }
     } + libraries.map { p ->
         // A music service's library (playlists and liked songs): several can make one Hopback together.
@@ -425,7 +426,9 @@ internal object ServerWrapped {
         val picks = kept.ifEmpty { listOfNotNull(oldLibrary?.let { Wrapped.LibraryPick(it.id) }) }
         val chosen = if (picks.isNotEmpty()) null
             else sources.firstOrNull { (s, _) -> ServerListening.key(s) == st.wrappedSource || s.serviceId == st.wrappedSource } ?: sources.firstOrNull()
-        val period = Listening.Period.of(st.wrappedPeriod)?.takeIf { it.days > 0 } ?: Listening.Period.HALF_YEAR
+        // The personal servers whose copies tell a period.
+        val servers = sources.filter { (s, p) -> s.server && PlayHistory.periods(env, s, p).size > 1 }.map { it.first }
+        val period = Listening.Period.of(st.wrappedPeriod)?.takeIf { it.days > 0 || (it == Listening.Period.ALL && servers.isNotEmpty()) } ?: Listening.Period.HALF_YEAR
         fun row(mark: String, name: String, sub: String, input: String) =
             """<label class="hb-row">$mark<span class="hb-txt"><b>${h(name)}</b><small>${h(sub)}</small></span>$input</label>"""
         return buildString {
@@ -434,7 +437,8 @@ internal object ServerWrapped {
             append("""<h2 class="hb-title">Make a new Hopback from</h2><p class="muted hb-lead">The plays of one service, or the library of several.</p>""")
             if (sources.isNotEmpty()) {
                 append("""<div class="hb-sec"><h3>From your listening</h3><span>one at a time</span></div>""")
-                val periods = listOf(Listening.Period.MONTH, Listening.Period.HALF_YEAR, Listening.Period.YEAR)
+                // All time is a choice too, once a server can tell more than that.
+                val periods = listOf(Listening.Period.MONTH, Listening.Period.HALF_YEAR, Listening.Period.YEAR) + listOfNotNull(Listening.Period.ALL.takeIf { servers.isNotEmpty() })
                 append("""<div class="hb-periods" role="radiogroup" aria-label="Period">""")
                 periods.forEach { p ->
                     append("""<label><input type="radio" name="period" value="${p.key}"${if (p == period) " checked" else ""}><span>${h(periodLabel(p))}</span></label>""")
@@ -442,7 +446,7 @@ internal object ServerWrapped {
                 append("</div>")
                 sources.forEach { (s, p) ->
                     val sub = when {
-                        s.server -> "Play counts, all time" + playHistorySince(env, p)?.let { ". $it" }.orEmpty()
+                        s.server -> (if (s in servers) "Plays counted, over the period chosen" else "Play counts, all time") + playHistorySince(env, p)?.let { ". $it" }.orEmpty()
                         Listening.Period.RECENT in s.periods -> "Your latest plays"
                         s.periods.size == 1 -> "Your top songs"
                         s.counts -> "Plays counted, over the period chosen"
@@ -771,7 +775,7 @@ internal fun Web.apiWrapped(method: String, rest: List<String>, body: () -> Json
     when {
         rest.size == 1 && method == "GET" -> json(200, buildJsonObject {
             val made = JsonArray(ServerWrapped.history(env).map { ServerWrapped.json(it) })
-            put("sources", ServerWrapped.sourcesJson(ServerWrapped.sources(env), ServerWrapped.libraries(env)))
+            put("sources", ServerWrapped.sourcesJson(env, ServerWrapped.sources(env), ServerWrapped.libraries(env)))
             put("hopback", made)
             // Deprecated: the old call (/api/v1/wrapped) also says the list under its old name, for the clients written then (one release).
             if (rest.first() == DEPRECATED_API) put(DEPRECATED_API, made)

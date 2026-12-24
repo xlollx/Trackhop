@@ -110,7 +110,9 @@ its first card and on the label ("From Spotify (4 playlists) and YouTube Music")
 Navidrome, Jellyfin, Emby, Plex and Lyrion know how often you played a song, not when. With **Keep my
 server's play counts month by month** (on by default, where you choose what a Hopback is made from; in
 *Settings* on Desktop and Docker) Trackhop takes a copy of the counts on the first day it can of each
-month: what you played in between is the difference. Start before the new year and your whole year is there
+month: what you played in between is the difference. Once a copy is a month old you can pick **Last
+month**, **6 months** and **12 months** for your server too, beside **All time**; while the copies do not go back
+that far, your Hopback counts from the first one and says since when. Start before the new year and your whole year is there
 at its end; a copy that was not taken can't be made later.
 
 The copies stay on your device or server. Only a backup file you make yourself carries some of them (the

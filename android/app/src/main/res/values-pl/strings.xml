@@ -5527,4 +5527,5 @@
     <string name="play_history_delete">Usuń przechowywane kopie</string>
     <string name="play_history_delete_confirm">Usunąć przechowywane kopie? Nie da się ich zrobić ponownie: twój serwer zna tylko dzisiejszą sumę.</string>
     <string name="play_history_deleted">Kopie usunięte</string>
+    <string name="play_history_played_since">od: %1$s</string>
 </resources>

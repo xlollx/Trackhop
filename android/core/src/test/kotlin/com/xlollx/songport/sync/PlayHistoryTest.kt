@@ -243,6 +243,52 @@ class PlayHistoryTest {
     @Test fun aSongMissingFromACopyThatWasNotWholeIsLeftOut() =
         assertEquals(listOf("a" to 1), played(listOf(play("a", 6), play("new", 50)), copy(song("a", 5), all = false)).pairs())
 
+    // ------------------------------------------------------------------ a month, half a year, a year
+
+    private val source = Listening.Source.SUBSONIC
+    private fun periods(d: String) = PlayHistory.periods(env, source, home, day(d))
+    private fun report(p: Listening.Period, d: String) = runBlocking { PlayHistory.report(env, home, p, 50, today = day(d)) }
+
+    @Test fun theMonthAndTheYearAreOfferedOnceACopyIsAMonthOld() {
+        val all = listOf(Listening.Period.ALL)
+        assertEquals(all, periods("2027-01-01"))
+        look("2027-01-01")
+        assertEquals(all, periods("2027-01-28"))
+        assertEquals(all + listOf(Listening.Period.MONTH, Listening.Period.HALF_YEAR, Listening.Period.YEAR), periods("2027-01-29"))
+        // What any other service tells does not change, nor what a server is.
+        assertEquals(Listening.Source.LASTFM.periods, PlayHistory.periods(env, Listening.Source.LASTFM, home, day("2027-03-01")))
+        assertTrue(source.server)
+        // Without a choice it is still all time, as before.
+        assertEquals(Listening.Period.ALL, Listening.period(source, null, periods("2027-03-01")))
+        assertEquals(Listening.Period.YEAR, Listening.period(source, Listening.Period.YEAR, periods("2027-03-01")))
+    }
+
+    @Test fun theCopyNearestToTheStartOfThePeriod() {
+        val copies = listOf("2026-12-24", "2027-01-01", "2027-02-01", "2027-06-01", "2027-07-01", "2027-12-01").map { copy().copy(day = it) }
+        fun from(p: Listening.Period, d: String) = PlayHistory.baseline(copies, p, day(d))?.day
+        assertEquals("2027-12-01", from(Listening.Period.MONTH, "2027-12-31"))
+        assertEquals("2027-07-01", from(Listening.Period.HALF_YEAR, "2027-12-31"))
+        assertEquals("2027-01-01", from(Listening.Period.YEAR, "2027-12-31"))
+        assertEquals("this month's copy tells no month", "2027-07-01", from(Listening.Period.MONTH, "2027-12-05"))
+        assertEquals("the oldest there is", "2026-12-24", from(Listening.Period.YEAR, "2027-02-01"))
+        assertNull(from(Listening.Period.ALL, "2027-12-31"))
+        assertNull(from(Listening.Period.YEAR, "2027-01-02"))
+    }
+
+    @Test fun aYearIsWhatWasPlayedBetweenTwoCopies() {
+        look("2027-01-01")
+        home.plays = listOf(play("a", 6), play("b", 12), play("c", 4))
+        val year = report(Listening.Period.YEAR, "2027-12-31")
+        assertEquals(listOf("b" to 10, "c" to 4, "a" to 1), year.tracks.map { it.track.id to it.plays })
+        assertEquals(listOf(15, 3), listOf(year.totalPlays, year.totalTracks))
+        assertEquals("2027-01-01", year.since)
+        val w = Wrapped.fromListening(year, Wrapped.Service("subsonic", "Navidrome"), Listening.Period.YEAR, 2027, 1)
+        assertEquals(listOf("year", "2027-01-01"), listOf(w.period, w.since))
+        val all = report(Listening.Period.ALL, "2027-12-31")
+        assertEquals(listOf("b" to 12, "a" to 6, "c" to 4), all.tracks.map { it.track.id to it.plays })
+        assertEquals("", all.since)
+    }
+
     // ------------------------------------------------------------------ in a backup
 
     @Test fun aBackupCarriesTheFirstOfEachYearAndTheLatest() {

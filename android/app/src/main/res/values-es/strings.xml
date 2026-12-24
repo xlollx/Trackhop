@@ -5206,4 +5206,5 @@
     <string name="play_history_delete">Eliminar las copias guardadas</string>
     <string name="play_history_delete_confirm">¿Eliminar las copias guardadas? No se pueden volver a hacer: tu servidor solo conoce el total de hoy.</string>
     <string name="play_history_deleted">Copias eliminadas</string>
+    <string name="play_history_played_since">desde el %1$s</string>
 </resources>

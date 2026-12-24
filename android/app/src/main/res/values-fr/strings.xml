@@ -5206,4 +5206,5 @@
     <string name="play_history_delete">Supprimer les copies gardées</string>
     <string name="play_history_delete_confirm">Supprimer les copies gardées ? Elles ne peuvent pas être refaites : ton serveur ne connaît que le total d\'aujourd\'hui.</string>
     <string name="play_history_deleted">Copies supprimées</string>
+    <string name="play_history_played_since">depuis le %1$s</string>
 </resources>

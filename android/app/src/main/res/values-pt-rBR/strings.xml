@@ -5206,4 +5206,5 @@
     <string name="play_history_delete">Excluir as cópias guardadas</string>
     <string name="play_history_delete_confirm">Excluir as cópias guardadas? Elas não podem ser feitas de novo: seu servidor só conhece o total de hoje.</string>
     <string name="play_history_deleted">Cópias excluídas</string>
+    <string name="play_history_played_since">desde %1$s</string>
 </resources>

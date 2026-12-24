@@ -5038,4 +5038,5 @@
     <string name="play_history_delete">보관된 사본 삭제</string>
     <string name="play_history_delete_confirm">보관된 사본을 삭제할까요? 서버는 오늘의 합계만 알고 있어 다시 만들 수 없습니다.</string>
     <string name="play_history_deleted">사본을 삭제했습니다</string>
+    <string name="play_history_played_since">%1$s부터</string>
 </resources>

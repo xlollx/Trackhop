@@ -5525,4 +5525,5 @@
     <string name="play_history_delete">Удалить сохранённые копии</string>
     <string name="play_history_delete_confirm">Удалить сохранённые копии? Сделать их заново нельзя: сервер знает только сегодняшнее общее число.</string>
     <string name="play_history_deleted">Копии удалены</string>
+    <string name="play_history_played_since">с %1$s</string>
 </resources>

@@ -111,6 +111,8 @@ object Listening {
         val before: Set<String>? = null,
         val playsExact: Boolean = false,
         val countsExact: Boolean = false,
+        /** The day the plays are counted from ("2027-01-01"), in a report made of two copies of a server's counts ([PlayHistory.report]); "" in the others. */
+        val since: String = "",
     )
 
     /** Spotify refused the top items: the sign-in predates the permission (user-top-read). Only a new sign-in grants it. */
@@ -138,8 +140,8 @@ object Listening {
         .filter { it.category != com.xlollx.songport.providers.ServiceCatalog.Category.GAMES }
         .distinctBy { Wrapped.brandName(it.familyName).lowercase() + "@" + it.id.substringAfter('@', "") }
 
-    /** The period to read from [source]: [wanted] when the source can tell it, else its first. */
-    fun period(source: Source, wanted: Period?): Period = wanted?.takeIf { it in source.periods } ?: source.periods.first()
+    /** The period to read from [source]: [wanted] when the source can tell it, else its first. [offered]: with the periods the kept copies of a server's counts add ([PlayHistory.periods]). */
+    fun period(source: Source, wanted: Period?, offered: List<Period> = source.periods): Period = wanted?.takeIf { it in offered } ?: offered.first()
 
     /** Last.fm's period names (user.gettoptracks, user.gettopartists). */
     fun lastFmPeriod(p: Period): String? = when (p) {

@@ -5039,4 +5039,5 @@
     <string name="play_history_delete">删除已保存的副本</string>
     <string name="play_history_delete_confirm">要删除已保存的副本吗？无法重新生成：你的服务器只知道今天的总数。</string>
     <string name="play_history_deleted">副本已删除</string>
+    <string name="play_history_played_since">自 %1$s 起</string>
 </resources>

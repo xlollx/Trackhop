@@ -237,6 +237,34 @@ object PlayHistory {
         return n
     }
 
+    // ------------------------------------------------------------------ a month, half a year, a year
+
+    /** A copy younger than this tells no month yet (February's 28 days). */
+    private const val MONTH_DAYS = 28L
+
+    /**
+     * What [s] can tell, read from [p]: a server's own "all time", and once a copy is a month old the last month, the 6
+     * months and the year too. Where no copy goes back that far, the plays since the oldest one, and the page says since when.
+     */
+    fun periods(env: Env, s: Listening.Source, p: MusicProvider, today: LocalDate = LocalDate.now()): List<Listening.Period> =
+        if (!s.server || since(env, p)?.let { it <= today.minusDays(MONTH_DAYS) } != true) s.periods
+        else s.periods + listOf(Listening.Period.MONTH, Listening.Period.HALF_YEAR, Listening.Period.YEAR)
+
+    /** The copy, at least a month old, taken nearest to the start of [period]; null for all time, or without one. */
+    fun baseline(copies: List<Copy>, period: Listening.Period, today: LocalDate): Copy? =
+        if (period.days <= 0) null
+        else copies.filter { it.date <= today.minusDays(MONTH_DAYS) }.minByOrNull { kotlin.math.abs(java.time.temporal.ChronoUnit.DAYS.between(it.date, today.minusDays(period.days.toLong()))) }
+
+    /**
+     * What [p]'s server counted in [period]: its counts of now less those of [baseline]'s copy, or all of them, as it
+     * keeps them, without one. [songs]: how many to read for all time; a difference reads as many as a copy holds.
+     */
+    suspend fun report(env: Env, p: MusicProvider, period: Listening.Period, songs: Int, onSongs: (Int) -> Unit = {}, today: LocalDate = LocalDate.now()): Listening.Report {
+        val from = if (period.days > 0) baseline(copies(env, p), period, today) else null
+        if (from == null) return Listening.fromCounts((p as PlayCounts).topPlays(env, songs, onSongs))
+        return Listening.fromCounts(played((p as PlayCounts).topPlays(env, MAX_SONGS, onSongs), from)).copy(since = from.day)
+    }
+
     // ------------------------------------------------------------------ the difference
 
     private fun name(title: String, artists: List<String>) = title.trim().lowercase() + "|" + artists.firstOrNull().orEmpty().trim().lowercase()

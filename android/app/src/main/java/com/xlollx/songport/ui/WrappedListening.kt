@@ -163,7 +163,7 @@ internal suspend fun readListening(ctx: Context, s: Listening.Source, p: MusicPr
         Listening.Source.DEEZER -> (p as DeezerProvider).listening(env)
         Listening.Source.TIDAL -> (p as TidalProvider).listening(env, period)
         Listening.Source.SUBSONIC, Listening.Source.JELLYFIN, Listening.Source.EMBY,
-        Listening.Source.PLEX, Listening.Source.LYRION -> Listening.fromCounts((p as PlayCounts).topPlays(env, songs, onSongs))
+        Listening.Source.PLEX, Listening.Source.LYRION -> com.xlollx.songport.sync.PlayHistory.report(env, p, period, songs, onSongs)
         Listening.Source.YTM -> Listening.fromHistory(p.tracks(ctx, MusicProvider.RECENT_ID))
         Listening.Source.APPLE -> (p as AppleMusicProvider).listening(env, period)
     } }
@@ -201,7 +201,7 @@ internal fun wrappedEyebrow(ctx: Context, w: Wrapped.Saved): String = when (List
  * read where not all were ("Spotify · 4 playlists + YouTube Music", [HopbackWords.fromLine]).
  */
 internal fun wrappedSourceLine(ctx: Context, w: Wrapped.Saved): String =
-    w.services.firstOrNull()?.takeIf { w.listening }?.let { ctx.getString(R.string.discover_wrapped_from_listening, it.name) }
+    w.services.firstOrNull()?.takeIf { w.listening }?.let { ctx.getString(R.string.discover_wrapped_from_listening, it.name) + (playedSince(ctx, w)?.let { d -> " · $d" } ?: "") }
         ?: hopbackFromLine(ctx, w)
         ?: ctx.getString(R.string.discover_wrapped_from_playlists)
 
