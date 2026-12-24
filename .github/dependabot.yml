@@ -8,7 +8,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 0
+  # Each action is named by its commit (scripts/pin_actions.py): the new ones of a week in one PR.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

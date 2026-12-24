@@ -79,7 +79,7 @@ jobs:
 
       - name: Checkout
         if: env.CHOCOLATEY_API_KEY != ''
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: The release's MSI
         if: env.CHOCOLATEY_API_KEY != ''
@@ -122,7 +122,7 @@ jobs:
 
       - name: Keep the package
         if: env.CHOCOLATEY_API_KEY != ''
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: chocolatey-trackhop-${{ inputs.version }}
           path: choco-out/*.nupkg
@@ -152,7 +152,7 @@ jobs:
 
       - name: Checkout
         if: env.AUR_SSH_KEY != ''
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: SSH
         # In /root/.ssh, not ~ ($HOME is /github/home in a container job, and ssh ignores $HOME).
