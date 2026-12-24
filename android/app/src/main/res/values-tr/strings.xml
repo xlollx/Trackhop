@@ -5209,4 +5209,5 @@
     <string name="play_history_delete_confirm">Saklanan kopyalar silinsin mi? Yeniden oluşturulamazlar: sunucun yalnızca bugünkü toplamı bilir.</string>
     <string name="play_history_deleted">Kopyalar silindi</string>
     <string name="play_history_played_since">başlangıç: %1$s</string>
+    <string name="backup_play_counts">Sunucunun çalma sayılarını saklıyorsan, dosyada her yılın ilk kopyası ve en son kopya da bulunur.</string>
 </resources>

@@ -85,14 +85,36 @@ class PlayHistoryTest {
         assertEquals(emptyList<String>(), names())
     }
 
-    @Test fun aServerOutOfReachIsAskedAgainTheNextDayAndSaidOnce() {
+    @Test fun aServerOutOfReachIsAskedThreeTimesADayAndSaidOnce() {
         home.down = true
-        for (d in listOf("2027-01-01", "2027-01-01", "2027-01-02", "2027-01-03")) assertEquals(0, look(d))
-        assertEquals("once a day", 3, home.asked)
+        repeat(5) { assertEquals(0, look("2027-01-01")) }
+        assertEquals("three times a day", 3, home.asked)
+        assertEquals(emptyList<MusicProvider>(), PlayHistory.toTry(env, day("2027-01-01")))
+        for (d in listOf("2027-01-02", "2027-01-03")) assertEquals(0, look(d))
+        assertEquals("and the next days", 5, home.asked)
         assertEquals(1, env.logs.count { "no copy" in it })
         home.down = false
         assertEquals(1, look("2027-01-04"))
         assertEquals(listOf("2027-01-04"), days())
+    }
+
+    /** Away all day, then home: a sync with the server, or Hopback opened, takes the copy whatever was tried before. */
+    @Test fun aServerThatEvidentlyAnswersIsAskedAtOnce() {
+        signIn(second, url = "https://other.example.org")
+        home.down = true
+        repeat(3) { look("2027-01-01") }
+        fun seen(d: String, vararg only: String) = runBlocking { PlayHistory.look(env, day(d), seen = true, only = only.toList().ifEmpty { null }) }
+        val before = second.asked
+        assertEquals("a sync with another service", 0, seen("2027-01-01", "spotify"))
+        home.down = false
+        assertEquals(1, seen("2027-01-01", "spotify", home.id))
+        assertEquals("only the servers of that sync", before, second.asked)
+        assertEquals("once a month all the same", 0, seen("2027-01-02", home.id))
+        // It too gives up for the day, should it fail.
+        home.down = true
+        val asked = home.asked
+        repeat(5) { seen("2027-02-01", home.id) }
+        assertEquals(asked + 3, home.asked)
     }
 
     @Test fun anEmptyAnswerIsNoCopy() {
@@ -146,6 +168,89 @@ class PlayHistoryTest {
         signIn(home, user = "bruno")
         assertEquals(1, look("2027-01-20"))
         assertEquals(listOf("2027-01-20"), days())
+    }
+
+    // ------------------------------------------------------------------ the library at another address
+
+    /** A library of [n] songs, each played ([more] times since) as its number says; [first]: its first id's number. */
+    private fun library(name: String, n: Int = 300, more: Int = 0, first: Int = 0) = (0 until n).map { play("${first + it}", n - it + more, "$name $it", "Band ${it % 9}") }
+
+    @Test fun theSameLibraryAtANewAddressGoesOn() {
+        home.plays = library("Song")
+        look("2027-01-01")
+        // A domain and https in place of the address at home, and some songs gone; within the month no second copy is taken.
+        signIn(home, url = "https://home.example.net")
+        assertNull("not known before it is asked", PlayHistory.since(env, home))
+        home.plays = library("Song", more = 2).drop(60)
+        assertEquals(0, look("2027-01-20"))
+        assertEquals(day("2027-01-01"), PlayHistory.since(env, home))
+        assertEquals(1, look("2027-02-01"))
+        assertEquals(listOf("2027-01-01", "2027-02-01"), days())
+        val asked = home.asked
+        assertEquals("found once, not asked again", 0, look("2027-02-02"))
+        assertEquals(asked, home.asked)
+        assertEquals("2027-01-01", report(Listening.Period.MONTH, "2027-02-10").since)
+        // Moved, and its songs numbered anew.
+        signIn(home, url = "http://10.0.0.7:4533")
+        home.plays = library("Song", more = 3, first = 1000)
+        assertEquals(1, look("2027-03-01"))
+        assertEquals(3, days().size)
+        // Back at the first address: the same copies.
+        signIn(home)
+        assertEquals(3, days().size)
+    }
+
+    @Test fun anotherLibraryIsNeverTakenForIt() {
+        home.plays = library("Song")
+        look("2027-01-01")
+        val kept = names()
+        signIn(home, url = "https://other.example.org")
+        for ((what, plays) in listOf(
+            "the same numbers, other songs" to library("Tune", more = 500),
+            "the same songs, played less" to library("Song").map { it.copy(plays = 1) },
+            "one song in two" to library("Song", more = 9).filterIndexed { i, _ -> i % 2 == 0 },
+        )) {
+            home.plays = plays
+            assertEquals(what, 1, look("2027-01-20"))
+            assertEquals(what, listOf("2027-01-20"), days())
+            assertTrue("$what: the old copies stay", names().containsAll(kept))
+            (names() - kept.toSet()).forEach { File(dir, it).delete() }
+        }
+        // The same library through another person's account: another history.
+        home.plays = library("Song", more = 9)
+        signIn(home, url = "https://other.example.org", user = "bruno")
+        assertEquals(1, look("2027-01-20"))
+        assertEquals(listOf("2027-01-20"), days())
+    }
+
+    @Test fun aHandfulOfSongsSaysNothing() {
+        look("2027-01-01")
+        signIn(home, url = "https://home.example.net")
+        assertEquals(1, look("2027-01-20"))
+        assertEquals(listOf("2027-01-20"), days())
+    }
+
+    /** Two servers with the same music, both connected: neither takes the other's copies. */
+    @Test fun aServerInUseKeepsItsCopies() {
+        home.plays = library("Song")
+        look("2027-01-01")
+        second.plays = library("Song", more = 5)
+        signIn(second, url = "https://copy.example.org")
+        assertEquals(1, look("2027-01-02"))
+        assertEquals(listOf(listOf("2027-01-01"), listOf("2027-01-02")), listOf(days(home), days(second)))
+    }
+
+    @Test fun aBackupRestoredWhereTheServerHasAnotherAddress() {
+        home.plays = library("Song")
+        for (d in listOf("2027-01-01", "2027-02-01", "2027-03-01")) look(d)
+        val there = ContractEnv()
+        ConfigBackup.import(there, ConfigBackup.read(ConfigBackup.export(env, "Trackhop test")))
+        Providers.configure(emptyMap(), emptyMap(), listOf(home.id))
+        signIn(home, url = "http://navidrome:4533", on = there)
+        home.plays = library("Song", more = 1)
+        assertEquals(1, runBlocking { PlayHistory.look(there, day("2027-04-01")) })
+        assertEquals(listOf("2027-01-01", "2027-03-01", "2027-04-01"), PlayHistory.copies(there, home).map { it.day })
+        assertEquals("a backup of this one has them all as one", 2, PlayHistory.forBackup(there).size)
     }
 
     // ------------------------------------------------------------------ what is kept

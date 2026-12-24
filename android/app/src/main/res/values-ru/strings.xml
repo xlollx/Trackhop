@@ -5539,4 +5539,5 @@
     <string name="play_history_delete_confirm">Удалить сохранённые копии? Сделать их заново нельзя: сервер знает только сегодняшнее общее число.</string>
     <string name="play_history_deleted">Копии удалены</string>
     <string name="play_history_played_since">с %1$s</string>
+    <string name="backup_play_counts">Если ты хранишь счётчики прослушиваний своего сервера, в файле есть и первая копия каждого года, и последняя.</string>
 </resources>

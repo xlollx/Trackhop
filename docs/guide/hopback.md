@@ -115,6 +115,10 @@ month**, **6 months** and **12 months** for your server too, beside **All time**
 that far, your Hopback counts from the first one and says since when. Start before the new year and your whole year is there
 at its end; a copy that was not taken can't be made later.
 
+Your phone asks the server once a day until it has the month's copy, again some hours later when it does not
+answer, and also after a sync with it or when you open Hopback. When your server moves to another address
+the copies go on, as long as it is clearly the same library and the same user.
+
 The copies stay on your device or server. Only a backup file you make yourself carries some of them (the
 first of each year and the latest). Switched off, nothing more is read and the copies stay until you
 press **Delete the copies kept**.

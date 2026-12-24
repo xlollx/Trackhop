@@ -148,7 +148,7 @@ private fun Web.missingCard(s: ConfigBackup.Snapshot): String =
 internal const val NEEDS_PASSWORD = "Set SONGPORT_PASSWORD first: this server has no password, so anyone who reaches it could take a file with every sign-in."
 
 internal fun Web.configCards(): String =
-    """<h2>Your set-up</h2><div class="card"><p class="muted">Everything Trackhop knows, in one .trackhop file: the syncs, the services added, the matches you chose, the tracks you ignored, the settings, the notification channels and the File playlists. Not your sign-ins, passwords or tokens. The app, Docker and Trackhop Desktop all read it.</p>${sharedStay()}
+    """<h2>Your set-up</h2><div class="card"><p class="muted">Everything Trackhop knows, in one .trackhop file: the syncs, the services added, the matches you chose, the tracks you ignored, the settings, the notification channels and the File playlists. Not your sign-ins, passwords or tokens. The app, Docker and Trackhop Desktop all read it. ${h(env.text("backup_play_counts"))}</p>${sharedStay()}
 <form method="get" action="/tools/config"><input type="hidden" name="download" value="1"><label class="check"><input type="checkbox" name="history"> Also the run history</label><p><button>Save the set-up to a file</button></p></form></div>
 ${if (!Features.v2) "" else if (unprotected) """<div class="card"><p><b>Include sign-ins and schedules (encrypted)</b></p><p class="muted">$NEEDS_PASSWORD</p></div>""" else encryptedCard()}<form method="post" action="/tools/config" enctype="multipart/form-data" class="card"><input type="hidden" name="action" value="read">
 <p class="muted">Restore one, from this or another Trackhop, phone or computer: you see what is in it before anything changes.</p>

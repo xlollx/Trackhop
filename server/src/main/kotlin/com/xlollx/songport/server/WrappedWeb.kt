@@ -426,24 +426,27 @@ internal object ServerWrapped {
         val picks = kept.ifEmpty { listOfNotNull(oldLibrary?.let { Wrapped.LibraryPick(it.id) }) }
         val chosen = if (picks.isNotEmpty()) null
             else sources.firstOrNull { (s, _) -> ServerListening.key(s) == st.wrappedSource || s.serviceId == st.wrappedSource } ?: sources.firstOrNull()
-        // The personal servers whose copies tell a period.
-        val servers = sources.filter { (s, p) -> s.server && PlayHistory.periods(env, s, p).size > 1 }.map { it.first }
+        // What each source can tell; the periods offered are those one of them has, as in the app's sheet.
+        val told = sources.associate { (s, p) -> s to PlayHistory.periods(env, s, p) }
+        val servers = told.filter { (s, l) -> s.server && l.size > 1 }.keys
+        // All time is a choice too, once a server can tell more than that.
+        val periods = told.values.flatten().filter { it.days > 0 }.distinct().sortedBy { it.days } + listOfNotNull(Listening.Period.ALL.takeIf { servers.isNotEmpty() })
         val period = Listening.Period.of(st.wrappedPeriod)?.takeIf { it.days > 0 || (it == Listening.Period.ALL && servers.isNotEmpty()) } ?: Listening.Period.HALF_YEAR
-        fun row(mark: String, name: String, sub: String, input: String) =
-            """<label class="hb-row">$mark<span class="hb-txt"><b>${h(name)}</b><small>${h(sub)}</small></span>$input</label>"""
+        fun row(mark: String, name: String, sub: String, input: String, data: String = "") =
+            """<label class="hb-row"$data>$mark<span class="hb-txt"><b>${h(name)}</b><small>${h(sub)}</small></span>$input</label>"""
         return buildString {
             append(STYLE)
             append("""<form method="post" action="/tools/hopback" class="card hb-make" id="make">""")
             append("""<h2 class="hb-title">Make a new Hopback from</h2><p class="muted hb-lead">The plays of one service, or the library of several.</p>""")
             if (sources.isNotEmpty()) {
                 append("""<div class="hb-sec"><h3>From your listening</h3><span>one at a time</span></div>""")
-                // All time is a choice too, once a server can tell more than that.
-                val periods = listOf(Listening.Period.MONTH, Listening.Period.HALF_YEAR, Listening.Period.YEAR) + listOfNotNull(Listening.Period.ALL.takeIf { servers.isNotEmpty() })
-                append("""<div class="hb-periods" role="radiogroup" aria-label="Period">""")
-                periods.forEach { p ->
-                    append("""<label><input type="radio" name="period" value="${p.key}"${if (p == period) " checked" else ""}><span>${h(periodLabel(p))}</span></label>""")
+                if (periods.size > 1) append("""<div class="hb-periods" role="radiogroup" aria-label="Period">""")
+                // The one ticked is always one of them: Spotify's or Last.fm's, or what a server tells first.
+                val ticked = period.takeIf { it in periods } ?: periods.firstOrNull()
+                if (periods.size > 1) periods.forEach { p ->
+                    append("""<label><input type="radio" name="period" value="${p.key}"${if (p == ticked) " checked" else ""}><span>${h(periodLabel(p))}</span></label>""")
                 }
-                append("</div>")
+                if (periods.size > 1) append("</div>")
                 sources.forEach { (s, p) ->
                     val sub = when {
                         s.server -> (if (s in servers) "Plays counted, over the period chosen" else "Play counts, all time") + playHistorySince(env, p)?.let { ". $it" }.orEmpty()
@@ -453,7 +456,9 @@ internal object ServerWrapped {
                         else -> "Its chart of your most played"
                     }
                     append(row(Html.logo(p.serviceId, p.brandColor, ServerListening.brand(p), 36), ServerListening.brand(p), sub,
-                        """<input type="radio" name="source" value="${ServerListening.key(s)}"${if (chosen?.first == s) " checked" else ""}>"""))
+                        """<input type="radio" name="source" value="${ServerListening.key(s)}"${if (chosen?.first == s) " checked" else ""}>""",
+                        // Its periods, for the summary under the form: the one chosen, or the first it can tell.
+                        """ data-periods="${told.getValue(s).joinToString(" ") { it.key }}" data-first="${h(periodLabel(told.getValue(s).first()))}""""))
                 }
                 if (libraries.isNotEmpty()) append("""<p class="hb-note">They don't add up with a library: plays and saved songs are counted differently.</p><hr class="hb-hr">""")
             }

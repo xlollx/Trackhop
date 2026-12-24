@@ -5053,4 +5053,5 @@
     <string name="play_history_delete_confirm">要删除已保存的副本吗？无法重新生成：你的服务器只知道今天的总数。</string>
     <string name="play_history_deleted">副本已删除</string>
     <string name="play_history_played_since">自 %1$s 起</string>
+    <string name="backup_play_counts">如果你保存了服务器的播放次数，文件中还会包含每年的第一份副本和最新的一份。</string>
 </resources>

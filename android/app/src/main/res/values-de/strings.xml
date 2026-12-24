@@ -5211,4 +5211,5 @@
     <string name="play_history_delete_confirm">Aufbewahrte Kopien löschen? Sie lassen sich nicht noch einmal erstellen: Dein Server kennt nur die Gesamtzahl von heute.</string>
     <string name="play_history_deleted">Kopien gelöscht</string>
     <string name="play_history_played_since">seit %1$s</string>
+    <string name="backup_play_counts">Wenn du die Wiedergabezahlen deines Servers aufbewahrst, enthält die Datei auch die erste Kopie jedes Jahres und die neueste.</string>
 </resources>

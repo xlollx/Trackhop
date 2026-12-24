@@ -5223,4 +5223,5 @@
     <string name="play_history_delete_confirm">Delete the copies kept? They can\'t be made again: your server only knows today\'s total.</string>
     <string name="play_history_deleted">Copies deleted</string>
     <string name="play_history_played_since">since %1$s</string>
+    <string name="backup_play_counts">If you keep your server\'s play counts, the file also has the first copy of each year and the latest one.</string>
 </resources>

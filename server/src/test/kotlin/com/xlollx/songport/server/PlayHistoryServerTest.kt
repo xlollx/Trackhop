@@ -150,14 +150,20 @@ class PlayHistoryServerTest {
         ServerWrapped.details = { null }
         fun periods() = api("GET", "hopback")["sources"]!!.jsonArray.map { it.jsonObject }.single { it["source"]!!.jsonPrimitive.content == "subsonic" }["periods"]!!.jsonArray.map { it.jsonPrimitive.content }
         assertEquals(listOf("all"), periods())
-        assertFalse(page("/tools/hopback").contains("""name="period" value="all""""))
+        page("/tools/hopback").let {
+            assertFalse("no period to choose where all time is all there is", it.contains("""name="period""""))
+            assertTrue(it, it.contains("""data-periods="all" data-first="All time""""))
+        }
         val then = LocalDate.now().minusDays(42)
         assertEquals("before there were copies nothing is taken", 0, runBlocking { PlayHistory.look(env, LocalDate.of(2026, 11, 30)) })
         val stored = PlayHistory.Copy(then.toString(), "subsonic", PlayHistory.account(env, home)!!, true, listOf(PlayHistory.Song("a", 3, listOf("Band"), "Very private song")))
         val file = File(File(data, PlayHistory.DIR), "${then}_subsonic_${stored.account}.json.gz").apply { parentFile.mkdirs() }
         java.util.zip.GZIPOutputStream(file.outputStream()).use { it.write(Json.encodeToString(PlayHistory.Copy.serializer(), stored).toByteArray()) }
         assertEquals(listOf("all", "month", "half_year", "year"), periods())
-        assertTrue(page("/tools/hopback").contains("""name="period" value="all""""))
+        page("/tools/hopback").let {
+            for (k in listOf("month", "half_year", "year", "all")) assertTrue(k, it.contains("""name="period" value="$k""""))
+            assertTrue(it.contains("""data-periods="all month half_year year""""))
+        }
         val month = api("POST", "hopback", """{"source":"subsonic","period":"month"}""")
         assertEquals(month.toString(), then.toString(), month["since"]!!.jsonPrimitive.content)
         assertEquals("2", month["plays"]!!.jsonPrimitive.content)

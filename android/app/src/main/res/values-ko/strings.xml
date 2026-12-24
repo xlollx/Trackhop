@@ -5052,4 +5052,5 @@
     <string name="play_history_delete_confirm">보관된 사본을 삭제할까요? 서버는 오늘의 합계만 알고 있어 다시 만들 수 없습니다.</string>
     <string name="play_history_deleted">사본을 삭제했습니다</string>
     <string name="play_history_played_since">%1$s부터</string>
+    <string name="backup_play_counts">서버의 재생 횟수를 보관 중이면 파일에 매년 첫 사본과 가장 최근 사본도 들어갑니다.</string>
 </resources>

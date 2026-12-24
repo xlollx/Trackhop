@@ -5053,4 +5053,5 @@
     <string name="play_history_delete_confirm">保存したコピーを削除しますか？サーバーにあるのは今日の合計だけなので、作り直すことはできません。</string>
     <string name="play_history_deleted">コピーを削除しました</string>
     <string name="play_history_played_since">%1$s から</string>
+    <string name="backup_play_counts">サーバーの再生回数を保存している場合、ファイルには各年の最初のコピーと最新のコピーも入ります。</string>
 </resources>

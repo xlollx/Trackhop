@@ -157,6 +157,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     // connection and starts again by itself, rather than ending as a failure to retry.
                     val requeued = !scheduled && !stopAsked && report.offline && OfflineQueue.requeueAfterLoss(ctx, job.id)
                     if (!report.offline && report.netError == null) OfflineQueue.settled(ctx, job.id)
+                    // The server of this sync has just answered: its copy of the play counts, when due, in a work of its own.
+                    if (report.ok) runCatching { Scheduler.playHistoryNow(ctx, listOfNotNull(job.source.provider, job.target.provider, job.via)) }
                     SupportPrompt.offer(store, report)
                     // "Keep it up to date on its own?" on the Syncs list: after the first run that went well, of one sync started by the user.
                     ScheduleOffer.offer(store, report, byHand = !scheduled && batch == null && jobId != ALL)
@@ -360,11 +362,22 @@ class PluginListWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
     }
 }
 
-/** The daily look for a dated copy of the personal servers' play counts ([PlayHistory]): nothing to do on most days. A server out of reach is asked again the next day. */
+/** The daily look for a dated copy of the personal servers' play counts ([PlayHistory]): nothing to do on most days. A server out of reach is asked again some hours later, three times a day at most: the phone may be away from home at the hour of the look. */
 class PlayHistoryWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
-        PlayHistory.look(applicationContext.env)
-        return Result.success()
+        val env = applicationContext.env
+        // Asked for by a sync that has just talked to these servers, or by Hopback (all of them): once, now.
+        inputData.getStringArray(KEY_SERVERS)?.let { ids ->
+            PlayHistory.look(env, seen = true, only = ids.toList().ifEmpty { null })
+            return Result.success()
+        }
+        PlayHistory.look(env)
+        return if (runAttemptCount < PlayHistory.TRIES - 1 && PlayHistory.toTry(env).isNotEmpty()) Result.retry() else Result.success()
+    }
+
+    companion object {
+        /** The connectors to look at, in a look asked for; none in the array: all. */
+        const val KEY_SERVERS = "servers"
     }
 }
 
@@ -492,8 +505,20 @@ object Scheduler {
             return@synchronized
         }
         // The network and a battery not low, as the keep-alive.
-        val req = PeriodicWorkRequestBuilder<PlayHistoryWorker>(1, TimeUnit.DAYS).setConstraints(keepAliveConstraints()).build()
+        val req = PeriodicWorkRequestBuilder<PlayHistoryWorker>(1, TimeUnit.DAYS).setConstraints(keepAliveConstraints())
+            .setBackoffCriteria(BackoffPolicy.LINEAR, 3, TimeUnit.HOURS).build()
         wm.enqueueUniquePeriodicWork(PLAY_HISTORY_WORK, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    /**
+     * A copy taken now, where one is due, while the phone can evidently reach the server: a sync has just read or written
+     * [servers] (connector ids), or Hopback was opened (null: every server). Nothing is started when none is due.
+     */
+    fun playHistoryNow(ctx: Context, servers: Collection<String>? = null) {
+        if (PlayHistory.toTry(ctx.env, seen = true, only = servers).isEmpty()) return
+        val req = OneTimeWorkRequestBuilder<PlayHistoryWorker>().setConstraints(keepAliveConstraints())
+            .setInputData(workDataOf(PlayHistoryWorker.KEY_SERVERS to servers.orEmpty().toTypedArray())).build()
+        WorkManager.getInstance(ctx).enqueueUniqueWork("$PLAY_HISTORY_WORK-now", ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 
     /** Allinea il controllo settimanale dei brani non riproducibili alle impostazioni. */

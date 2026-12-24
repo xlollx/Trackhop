@@ -5220,4 +5220,5 @@
     <string name="play_history_delete_confirm">¿Eliminar las copias guardadas? No se pueden volver a hacer: tu servidor solo conoce el total de hoy.</string>
     <string name="play_history_deleted">Copias eliminadas</string>
     <string name="play_history_played_since">desde el %1$s</string>
+    <string name="backup_play_counts">Si guardas las reproducciones de tu servidor, el archivo también lleva la primera copia de cada año y la última.</string>
 </resources>

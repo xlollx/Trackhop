@@ -5220,4 +5220,5 @@
     <string name="play_history_delete_confirm">Supprimer les copies gardées ? Elles ne peuvent pas être refaites : ton serveur ne connaît que le total d\'aujourd\'hui.</string>
     <string name="play_history_deleted">Copies supprimées</string>
     <string name="play_history_played_since">depuis le %1$s</string>
+    <string name="backup_play_counts">Si tu gardes les écoutes de ton serveur, le fichier contient aussi la première copie de chaque année et la dernière.</string>
 </resources>

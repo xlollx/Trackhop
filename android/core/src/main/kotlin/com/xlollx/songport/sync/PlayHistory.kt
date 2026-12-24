@@ -8,6 +8,8 @@ import com.xlollx.songport.providers.Providers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -53,7 +55,10 @@ object PlayHistory {
     /** Goes up when a copy is taken or they are deleted, for a screen that shows what is kept. */
     val changes = MutableStateFlow(0)
 
-    /** By account: the day a copy was last tried in vain. Of this device only. */
+    /** The tries a day at a server that does not answer; and as many, apart, when it evidently does ([look]). */
+    const val TRIES = 3
+
+    /** By account: the day a copy was last tried in vain and how many times, and the series it goes on with ([series]). Of this device only. */
     private const val STATE = "play_history"
 
     @Serializable
@@ -74,12 +79,22 @@ object PlayHistory {
 
     /**
      * The account [p] is signed in to, the same after signing out and in again: a hash of its user and one of its
-     * server's address, so that a file's name tells neither. Null when it is signed out.
+     * server's address, so that a file's name tells neither. The address may change: see [series]. Null when it is signed out.
      */
     fun account(env: Env, p: MusicProvider): String? = env.tokens.get(p.id)?.let { t ->
-        val user = t.userName.ifBlank { t.userId }.trim().lowercase()
-        hash("${p.serviceId}|$user") + "-" + hash(t.extra["url"].orEmpty().trim().trimEnd('/').lowercase())
+        val url = t.extra["url"].orEmpty().trim().trimEnd('/').lowercase()
+        // Plex tells no user: what is kept for one there is the address.
+        val user = t.userName.trim().lowercase().takeIf { it != url.substringAfter("://") }.orEmpty().ifEmpty { t.userId }
+        (if (user.isEmpty()) NO_USER else hash("${p.serviceId}|$user")) + "-" + hash(url)
     }
+
+    private const val NO_USER = "00000000"
+
+    /**
+     * The series of copies [p]'s account goes on with: its own, or the one of the same library at another address
+     * ([sameLibrary]), found when its first copy was due.
+     */
+    private fun series(env: Env, p: MusicProvider): String? = account(env, p)?.let { a -> env.keyValues(STATE)["series|${p.serviceId}|$a"]?.ifEmpty { null } ?: a }
 
     /** The connected servers that count the plays of their songs (Funkwhale answers none: it is no [Listening.Source]). */
     fun servers(env: Env): List<MusicProvider> =
@@ -99,7 +114,7 @@ object PlayHistory {
     private fun files(env: Env): List<Named> =
         File(env.dataDir, DIR).listFiles { f -> f.isFile }.orEmpty().mapNotNull(::named).sortedWith(compareBy({ it.day }, { it.file.name }))
 
-    private fun files(env: Env, p: MusicProvider): List<Named> = account(env, p)?.let { a -> files(env).filter { it.service == p.serviceId && it.account == a } }.orEmpty()
+    private fun files(env: Env, p: MusicProvider): List<Named> = series(env, p)?.let { a -> files(env).filter { it.service == p.serviceId && it.account == a } }.orEmpty()
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -152,47 +167,102 @@ object PlayHistory {
     /** The servers without a copy of [today]'s month, each account once. Reads this device's files only. */
     fun due(env: Env, today: LocalDate): List<MusicProvider> {
         if (!on(env) || today < FIRST) return emptyList()
-        return servers(env).distinctBy { it.serviceId to account(env, it) }
+        return servers(env).filter { account(env, it) != null }.distinctBy { it.serviceId to series(env, it) }
             .filter { p -> files(env, p).none { YearMonth.from(it.day) == YearMonth.from(today) && read(it) != null } }
     }
 
+    private fun day(tried: String?): LocalDate? = tried?.substringBefore('|')?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+    /** How many times [p] was tried in vain on [today]; [seen]: counted apart, the tries made while it evidently answers. */
+    private fun tries(env: Env, p: MusicProvider, today: LocalDate, seen: Boolean): Int =
+        env.keyValues(STATE)[key(env, p, seen)]?.takeIf { day(it) == today }?.substringAfter('|')?.toIntOrNull() ?: 0
+
+    private fun key(env: Env, p: MusicProvider, seen: Boolean) = (if (seen) "seen|" else "tried|") + p.serviceId + "|" + account(env, p)
+
     /**
-     * The daily look: a copy of every server that is due one, tried once a day; a server that does not answer is asked
-     * again the next day, and said in the log once a month. Costs nothing when none is due. Answers how many were taken.
+     * The servers that are due a copy [today] and may still be tried today ([TRIES]). [seen]: a sync has just read or
+     * written them, or Hopback was opened: then those among [only] (connector ids; null: any), whatever the daily
+     * look tried in vain while they were out of reach.
      */
-    suspend fun look(env: Env, today: LocalDate = LocalDate.now()): Int {
-        var taken = 0
-        for (p in due(env, today)) {
-            val account = account(env, p) ?: continue
-            val state = env.keyValues(STATE)
-            val tried = state["${p.serviceId}|$account"]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-            if (tried == today) continue
-            fun inVain(why: String) {
-                state["${p.serviceId}|$account"] = today.toString()
-                if (tried == null || YearMonth.from(tried) != YearMonth.from(today)) env.log("play counts", "${p.serviceId}: no copy this time ($why); asked again every day")
-            }
-            try {
-                val read = (p as PlayCounts).topPlays(env, MAX_SONGS)
-                val songs = read.plays.filter { it.plays > 0 && it.track.kind.isEmpty() }.distinctBy { it.track.id }.sortedByDescending { it.plays }
-                // Nothing played yet, or a server that is not itself today: an empty copy would make every play ever one of this year's.
-                if (songs.isEmpty()) { inVain("it counts no plays"); continue }
-                // Turned off, or signed in to another account, while the songs were read.
-                if (!on(env) || account(env, p) != account) continue
-                val kept = songs.take(MAX_SONGS)
-                val copy = Copy(today.toString(), p.serviceId, account, read.all && kept.size == songs.size, kept.map { Song(it.track.id, it.plays, it.track.artists, it.track.title) })
-                AtomicFiles.write(File(File(env.dataDir, DIR), "${copy.day}_${copy.service}_$account.json.gz"), write(copy))
-                state["${p.serviceId}|$account"] = ""
-                taken++
-                env.log("play counts", "${p.serviceId}: a copy of the plays of ${kept.size} songs" + if (copy.all) "" else ", not all of them")
-                prune(files(env, p))
-                changes.update { it + 1 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                inVain(e.message?.take(160) ?: e.javaClass.simpleName)
-            }
+    fun toTry(env: Env, today: LocalDate = LocalDate.now(), seen: Boolean = false, only: Collection<String>? = null): List<MusicProvider> =
+        due(env, today).filter { (only == null || it.id in only) && tries(env, it, today, seen) < TRIES }
+
+    /** One look at a time: the daily one, a sync's end and Hopback may ask together. */
+    private val looking = Mutex()
+
+    /**
+     * A copy of every server that is due one and may be tried ([toTry]). One that does not answer is said in the log once
+     * a month. Costs nothing when none is due. Answers how many were taken.
+     */
+    suspend fun look(env: Env, today: LocalDate = LocalDate.now(), seen: Boolean = false, only: Collection<String>? = null): Int = looking.withLock {
+        toTry(env, today, seen, only).count { take(env, it, today, seen) }
+    }
+
+    private suspend fun take(env: Env, p: MusicProvider, today: LocalDate, seen: Boolean): Boolean {
+        val account = account(env, p) ?: return false
+        val state = env.keyValues(STATE)
+        fun inVain(why: String): Boolean {
+            val before = listOf(true, false).mapNotNull { day(state[key(env, p, it)]) }
+            state[key(env, p, seen)] = "$today|${tries(env, p, today, seen) + 1}"
+            if (before.none { YearMonth.from(it) == YearMonth.from(today) }) env.log("play counts", "${p.serviceId}: no copy this time ($why); asked again every day")
+            return false
         }
-        return taken
+        try {
+            val read = (p as PlayCounts).topPlays(env, MAX_SONGS)
+            val songs = read.plays.filter { it.plays > 0 && it.track.kind.isEmpty() }.distinctBy { it.track.id }.sortedByDescending { it.plays }
+            // Nothing played yet, or a server that is not itself today: an empty copy would make every play ever one of this year's.
+            if (songs.isEmpty()) return inVain("it counts no plays")
+            // Turned off, or signed in to another account, while the songs were read.
+            if (!on(env) || account(env, p) != account) return false
+            for (seenToo in listOf(true, false)) state[key(env, p, seenToo)] = ""
+            if (files(env, p).isEmpty()) sameLibrary(env, p, account, songs)?.let {
+                state["series|${p.serviceId}|$account"] = it
+                env.log("play counts", "${p.serviceId}: the same library at another address, the copies kept go on")
+                changes.update { n -> n + 1 }
+                // This month's was taken at the address before.
+                if (p !in due(env, today)) return false
+            }
+            val kept = songs.take(MAX_SONGS)
+            val copy = Copy(today.toString(), p.serviceId, series(env, p)!!, read.all && kept.size == songs.size, kept.map { Song(it.track.id, it.plays, it.track.artists, it.track.title) })
+            AtomicFiles.write(File(File(env.dataDir, DIR), "${copy.day}_${copy.service}_${copy.account}.json.gz"), write(copy))
+            env.log("play counts", "${p.serviceId}: a copy of the plays of ${kept.size} songs" + if (copy.all) "" else ", not all of them")
+            prune(files(env, p))
+            changes.update { it + 1 }
+            return true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return inVain(e.message?.take(160) ?: e.javaClass.simpleName)
+        }
+    }
+
+    /** The most played songs of a copy that say which library it is of, and the fewest that can. */
+    private const val KNOWN_BY = 200
+    private const val KNOWN_BY_AT_LEAST = 10
+
+    /**
+     * The series of [p]'s kind that the account [account], which has none, goes on with: the library moved to another
+     * address, or a backup came from a device that reaches it by another one. Clearly the same: of the [KNOWN_BY] most
+     * played songs of its newest copy at least 6 in 10 are among [now], with no fewer plays than then. Never the
+     * series of another user, nor one a connected account has as its own; none of these: a new series starts.
+     */
+    private fun sameLibrary(env: Env, p: MusicProvider, account: String, now: List<Listening.Play>): String? {
+        val user = account.substringBefore('-')
+        val taken = servers(env).filter { it.id != p.id && it.serviceId == p.serviceId }.mapNotNull { series(env, it) }.toSet()
+        // The plays of each song found again: by its name, or by its id under the same title: two libraries that count from 1 give the same ids to other songs.
+        val byId = now.associateBy { it.track.id }
+        val byName = now.groupBy { name(it.track.title, it.track.artists) }.mapValues { (_, l) -> l.maxOf { it.plays } }
+        fun plays(s: Song): Int = maxOf(
+            byName[name(s.title, s.artists)] ?: 0,
+            byId[s.id]?.takeIf { it.track.title.trim().equals(s.title.trim(), true) }?.plays ?: 0,
+        )
+        return files(env).filter { it.service == p.serviceId && it.account != account && it.account !in taken }
+            .filter { it.account.substringBefore('-').let { u -> u == user || u == NO_USER || user == NO_USER } }
+            .groupBy { it.account }.values.mapNotNull { l -> l.asReversed().firstNotNullOfOrNull(::read) }.sortedByDescending { it.day }
+            .firstOrNull { c ->
+                val known = c.songs.sortedByDescending { it.plays }.take(KNOWN_BY)
+                known.size >= KNOWN_BY_AT_LEAST && known.count { plays(it) >= it.plays } * 10 >= known.size * 6
+            }?.account
     }
 
     /**

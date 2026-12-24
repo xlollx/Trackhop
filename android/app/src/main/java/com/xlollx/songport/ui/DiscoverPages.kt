@@ -287,6 +287,8 @@ internal fun WrappedPage(
     val labels = remember(libraries) { Wrapped.chipLabels(libraries.map(::connector)) }
     val selection = hopbackSelection(data.settings, listeners.map { it.first }, libraries.map { it.id })
     val source = selection.source
+    // Opened, perhaps at home where the server answers: a copy of its counts, when one is due.
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { runCatching { com.xlollx.songport.sync.Scheduler.playHistoryNow(ctx.applicationContext) } } }
     val periods = periodsOffered(listeners)
     fun told(s: Listening.Source, wanted: Listening.Period?) = Listening.period(s, wanted, periods[s] ?: s.periods)
     val period = source?.let { told(it, Listening.Period.of(data.settings.wrappedPeriod)) }
