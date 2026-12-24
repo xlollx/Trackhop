@@ -86,7 +86,7 @@ class PlaylistNewsTest {
         assertTrue(page(PlaylistNews.PATH).body().contains("Nothing to tell"))
         some()
         val html = page(PlaylistNews.PATH).also { assertEquals(200, it.statusCode()) }.body()
-        for (s in listOf("Playlists you keep an eye on", "Songs your service swapped", "Songs no longer there", "3 new, 1 gone", "Band 5 – Song 5 → Band 6 – Song 6", "Road &lt;trip&gt;", "and 21 more", "71 songs are no longer there")) assertTrue(s, s in html)
+        for (s in listOf("Playlists you keep an eye on", "Songs your service swapped", "Songs no longer there", "3 new, 1 gone", "<b>Song 5</b><br><b>Band 5</b>", "<b>Song 6</b><br><b>Band 6</b>", "Road &lt;trip&gt;", "and 21 more", "71 songs are no longer there")) assertTrue(s, s in html)
         assertTrue("seen on the page", PlaylistNotices.entries(env).all { it.seen && it.told })
         val gym = PlaylistNotices.entries(env).first { it.name == "Gym" }
         page(PlaylistNews.PATH, mapOf("action" to "remove", "id" to gym.id))
