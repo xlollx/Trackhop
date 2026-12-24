@@ -542,7 +542,9 @@ container there are the profiles of everybody who signed in there.
 
 To turn it on, take away Docker's filter **from the second container only**: in the compose file above,
 the line `- seccomp=unconfined` under `security_opt`; with `docker run`,
-`--security-opt seccomp=unconfined`. Start it again and it says *on*.
+`--security-opt seccomp=unconfined`. Start it again: it says *on* where the computer's own system allows
+it. If it still says *OFF*, the refusal is that system's and not Docker's: take the line out again, because
+then it costs what follows and gives nothing.
 
 What it costs: the programs in that container may then ask the system's kernel for things Docker normally
 refuses. With two containers it is a good exchange: that container has no way to the internet of its own,

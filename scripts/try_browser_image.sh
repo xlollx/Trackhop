@@ -17,6 +17,14 @@ healthy() {
   fail "$1 is not healthy"
 }
 memory() { docker stats --no-stream --format '{{.MemUsage}}' "$1"; }
+# <container> <the state of Chromium's own sandbox, a pattern> <where>: a window opens and is read, and the check says
+# how Chromium's own sandbox is. What it says is always printed, also when it fails.
+check() {
+  local out
+  out=$(docker exec "$1" trackhop-entrypoint browser check 2>&1) || { echo "$out"; fail "the browser does not work $3"; }
+  echo "$out"
+  grep -qE "Chromium's own sandbox: ($2)" <<<"$out" || fail "$3 Chromium's own sandbox is not said, or not as it should be ($2)"
+}
 # The most it has taken since it started: with the browser's window open, on an empty page.
 peak() { echo "$(($(docker exec "$1" cat /sys/fs/cgroup/memory.peak 2> /dev/null || echo 0) / 1000000)) MB"; }
 
@@ -26,7 +34,8 @@ echo "Size: $(docker run --rm --entrypoint du "$image" -smx / 2> /dev/null | cut
 docker run -d --name $one --health-interval 2s --health-start-period 0s "$image" > /dev/null
 healthy $one
 echo "One container, nobody signing in: $(memory $one)"
-docker exec $one trackhop-entrypoint browser check || fail "the browser does not work in one container"
+# On or OFF is up to Docker's own rules; that the check says which is up to us.
+check $one 'on\.|OFF, ' "in one container"
 echo "One container, at most, with a window: $(peak $one)"
 # The browser's user is not the server's, and the other way round.
 # Also what an earlier version left readable, and below the first folder: made up here, then a new start.
@@ -64,7 +73,7 @@ docker network create --internal $net > /dev/null
 docker run -d --name $two --network $net --security-opt no-new-privileges --health-interval 2s --health-start-period 0s "$image" browser > /dev/null
 healthy $two
 echo "Second container, nobody signing in: $(memory $two)"
-docker exec $two trackhop-entrypoint browser check || fail "the browser does not work as a second container"
+check $two 'on\.|OFF, ' "as a second container"
 echo "Second container, at most, with a window: $(peak $two)"
 docker exec $two curl -fsS -m 5 https://example.com > /dev/null 2>&1 && fail "the second container has a way out of its own"
 # The same without Docker's filter of system calls: is Chromium's own sandbox on then?
@@ -72,5 +81,6 @@ docker rm -f $two > /dev/null
 docker run -d --name $two --network $net --security-opt no-new-privileges --security-opt seccomp=unconfined --health-interval 2s --health-start-period 0s "$image" browser > /dev/null
 healthy $two
 echo "The second container without Docker's seccomp filter:"
-docker exec $two trackhop-entrypoint browser check || fail "the browser does not work without Docker's seccomp filter"
+# On: the guide (docs/guide/docker.md) sends people here to turn it on. A kernel that lets no ordinary user make namespaces refuses it all the same; GitHub's machines allow it.
+check $two 'on\.' "without Docker's seccomp filter"
 echo "The browser image works on $(uname -m), $(docker version -f '{{.Server.Version}}'), $(docker info -f '{{.SecurityOptions}}')."
