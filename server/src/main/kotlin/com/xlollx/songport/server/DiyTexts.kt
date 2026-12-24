@@ -25,7 +25,6 @@ private val DIY_TEXTS = mapOf(
     "diy_neither" to "Neither of them",
     "diy_reading" to "Reading the playlist again from the start…",
     "diy_err_empty" to "This playlist has no songs. Open one that has some.",
-    "diy_err_sign_in" to "The site did not accept the sign-in. Sign in again, then go on.",
     "diy_err_connection" to "The site did not answer. Check the connection, then try again.",
     "diy_err_not_again" to "I found your songs, but the site did not give them to me a second time. A later sync could not read them either.",
     "diy_err_too_long" to "This playlist is longer than Trackhop reads from such a service. Open a shorter one.",
@@ -101,6 +100,7 @@ private val DIY_TEXTS = mapOf(
     "diy_server_no_songs" to "I did not recognise the songs of a playlist in this file. While the browser records, open one of your playlists and scroll to its end.",
     "diy_server_no_other" to "There is no other list in this file. Open one of your playlists, scroll to its end, and save the file again.",
     "diy_server_not_yours" to "The playlist in this file is not among your playlists on this site. Open one of yours, and save the file again.",
+    "diy_server_err_sign_in" to "The site did not accept this sign-in. Sign in again in your browser, then save a new file or paste the site's cookies.",
     "diy_server_err_check" to "The site wants to check that you are a person. Answer on its page in your browser, then save the file again.",
     "diy_server_check" to "%1\$s wants to check that you are a person. Open its site in your browser and answer there. Then try again here, or give Trackhop a new file.",
     "diy_server_new_file" to "Upload a new file",
@@ -112,6 +112,7 @@ private val DIY_TEXTS = mapOf(
     "diy_server_sign_out" to "Sign out",
     "diy_server_sync" to "New sync from it",
     "diy_server_start_over" to "Start over",
+    "diy_server_asks" to "Where it goes and what it asks",
     "diy_server_sent" to "Exactly what is sent",
 )
 

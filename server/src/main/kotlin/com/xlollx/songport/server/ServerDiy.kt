@@ -73,7 +73,7 @@ internal object ServerDiy {
     enum class Refused(val code: String, val text: String) {
         NOT_HAR("not-har", "diy_server_not_har"), TOO_LARGE("too-large", "diy_server_too_large"), CUT("cut", "diy_server_cut"),
         FULL("full", "diy_too_many"), GONE("gone", "diy_server_no_service"), NO_SIGN_IN("no-sign-in", "diy_server_no_sign_in"),
-        SIGN_IN("sign-in", "diy_err_sign_in"), NO_FILE("no-file", "diy_server_no_file"), NO_COOKIES("no-cookies", "diy_server_no_cookies"),
+        SIGN_IN("sign-in", "diy_server_err_sign_in"), NO_FILE("no-file", "diy_server_no_file"), NO_COOKIES("no-cookies", "diy_server_no_cookies"),
         RECEIVED("received", "diy_server_allow_first"),
     }
 
@@ -162,7 +162,7 @@ internal class DiyDraft(
     /** What went wrong; [text]: its words. */
     enum class Trouble(val text: String) {
         NO_PLAYLISTS("diy_server_no_playlists"), NO_SONGS("diy_server_no_songs"), UNREADABLE("diy_unreadable"), KNOWN("diy_known"), NO_OTHER("diy_server_no_other"),
-        NO_SIGN_IN("diy_server_no_sign_in"), SIGN_IN("diy_err_sign_in"), CHECK("diy_server_err_check"), CONNECTION("diy_err_connection"), NOT_AGAIN("diy_err_not_again"),
+        NO_SIGN_IN("diy_server_no_sign_in"), SIGN_IN("diy_server_err_sign_in"), CHECK("diy_server_err_check"), CONNECTION("diy_err_connection"), NOT_AGAIN("diy_err_not_again"),
         TOO_LONG("diy_err_too_long"), PAUSED("diy_err_paused"), NOT_YOURS("diy_server_not_yours"), EMPTY("diy_err_empty"),
         ;
 

@@ -318,7 +318,7 @@ class DiyWebTest {
         assertTrue("nothing was asked without it", site.calls.isEmpty())
         assertEquals("$guide?why=no-cookies", post(guide, "action" to "cookies", "cookies" to "hello"))
         post(guide, "action" to "cookies", "cookies" to "Cookie: sid=wrong")
-        has(read(), "The site did not accept the sign-in")
+        has(read(), "The site did not accept this sign-in")
     }
 
     @Test fun aSiteTrackhopHasAlready() {

@@ -240,14 +240,15 @@ private fun Web.songsPage(d: DiyDraft, wrongName: Boolean): String {
         "<tr>" + columns.joinToString("") { "<td>${h(diyCell(r, it).ifEmpty { "–" })}</td>" } + "<td>${h(diyLength(r).ifEmpty { "–" })}</td></tr>"
     }
     val yes = diyText(if (trouble == null) "diy_songs_yes" else "diy_count_fine")
-    val sb = StringBuilder("""<div class="card"><h2>${h(diyText("diy_songs_title"))}</h2><p>${h(countText(d))}</p><div class="diy-scroll"><table class="diy-songs"><thead><tr>$head</tr></thead><tbody>$rows</tbody></table></div>""")
+    val sb = StringBuilder("""<div class="card"><h3>${h(diyText("diy_songs_title"))}</h3><p>${h(countText(d))}</p><div class="diy-scroll"><table class="diy-songs"><thead><tr>$head</tr></thead><tbody>$rows</tbody></table></div>""")
     if (columns.size > 1) sb.append("""<p class="muted">${h(diyText("diy_columns_hint"))}</p>""")
-    trouble?.let { sb.append("""<p class="err">${h(it)}</p><p>${Html.postButton(GUIDE, diyText("diy_try_again"), "", mapOf("action" to "again"))}</p>""") }
-    sb.append("<p>${Html.postButton(GUIDE, diyText("diy_songs_no"), "secondary", mapOf("action" to "another"))}</p></div>")
+    trouble?.let { sb.append("""<p class="err">${h(it)}</p>""") }
+    val again = if (trouble == null) "" else Html.postButton(GUIDE, diyText("diy_try_again"), "", mapOf("action" to "again"))
+    sb.append("""<div class="actions">$again${Html.postButton(GUIDE, diyText("diy_songs_no"), "secondary", mapOf("action" to "another"))}</div></div>""")
     if (d.teach > 0) return sb.append("<p>${Html.postButton(GUIDE, yes, "", mapOf("action" to "keep"))}</p>").toString()
     val wrong = if (wrongName) """<p class="err">${h(diyText("diy_name_wrong"))}</p>""" else ""
     return sb.append(
-        """<form method="post" action="$GUIDE" class="card"><input type="hidden" name="action" value="keep"><h2>${h(diyText("diy_name_title"))}</h2>$wrong
+        """<form method="post" action="$GUIDE" class="card"><input type="hidden" name="action" value="keep"><h3>${h(diyText("diy_name_title"))}</h3>$wrong
 <label for="name">${h(diyText("diy_name_field"))}</label><input id="name" type="text" name="name" maxlength="40" value="${h(d.suggested)}" autocomplete="off" required>
 <p class="muted">${h(diyText("diy_name_note", d.suggested.ifEmpty { diyText("diy_name_field") }))}</p><p><button>${h(yes)} · ${h(diyText("diy_add"))}</button></p></form>""",
     ).toString()
@@ -284,7 +285,7 @@ private fun Web.servicePage(r: Web.Req, services: DiyServices, s: DiyService) {
         State.DAMAGED -> diyText("diy_text_damaged", s.name)
     }
     val ways = when (s.state) {
-        State.READY -> """<p><a class="button" href="/syncs/new?src=${s.id}">${h(diyText("diy_server_sync"))}</a> ${button("diy_server_sign_out", "signout", "secondary")}</p>"""
+        State.READY -> """<div class="actions"><a class="button" href="/syncs/new?src=${s.id}">${h(diyText("diy_server_sync"))}</a> ${button("diy_server_sign_out", "signout", "secondary")}</div>"""
         State.CHECK, State.FAILING -> "<p>${button("diy_try_again", "again")}</p>"
         else -> ""
     }
@@ -297,7 +298,7 @@ private fun Web.servicePage(r: Web.Req, services: DiyServices, s: DiyService) {
         if (s.state == State.SIGN_IN || s.state == State.CHECK) body.append("""<div class="card"><h3>${h(diyText("diy_server_new_file"))}</h3>$chrome${fileForm("$back/file")}</div>""").append(cookiesForm(back, recipe))
         val steps = (1..4).joinToString("") { "<li>${h(diyText("diy_server_step_$it"))}</li>" }
         body.append("""<details class="card"${if (s.state == State.CHANGED) " open" else ""}><summary>${h(diyText("diy_teach"))}</summary><ol>$steps</ol><p class="muted">${h(diyText("diy_server_firefox"))}</p>$chrome${fileForm("$back/teach")}</details>""")
-        body.append("""<details class="card"><summary>${h(diyText("diy_received_calls"))}</summary>${asksHtml(recipe)}</details>""")
+        body.append("""<details class="card"><summary>${h(diyText("diy_server_asks"))}</summary>${asksHtml(recipe)}</details>""")
     }
     val sure = diyText("diy_remove_title", s.name) + " " + diyText("diy_server_remove_text")
     body.append("<p>${Html.postButton(back, env.text("remove"), "danger", mapOf("action" to "remove"), confirm = sure)}</p>")
