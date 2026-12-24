@@ -287,6 +287,7 @@ class FullBackupWebTest {
 
     /** The webhook, whose address is a secret, travels in the encrypted file only; the API token only with its own tick, and never as it is typed. */
     @Test fun theWebhookAndTheApiTokenOnlyInTheEncryptedFile() {
+        Features.v2 = true
         val hook = "https://hooks.example.org/a-secret-path"
         Api.setWebhook(env, hook, "signing-of-the-test", Api.EVENTS.toSet())
         val signing = env.keyValues("api")["secret"].orEmpty()

@@ -14,7 +14,7 @@ import org.junit.Test
 /** The small things a new phone or server had to be told again by hand until 2.6.0. */
 class Backup260Test {
     private fun export(e: ContractEnv, history: Boolean = false) = ConfigBackup.read(ConfigBackup.export(e, "Trackhop 2.6.0 (Android)", history = history, language = "it"))
-    private val job = SyncJob("j", "A sync", PlaylistRef("youtube", "a", "a"), PlaylistRef("navidrome", "b", "b"))
+    private val job = SyncJob("j", "A sync", PlaylistRef("youtube", "a", "a"), PlaylistRef("subsonic", "b", "b"))
     private fun run(id: String, at: Long, added: Int = 0, vararg missing: Track) = SyncReport(id, "j", "A sync", at, 1, sourceCount = 9, added = added, unmatched = missing.map { it.toString() }, unmatchedTracks = missing.toList())
     private val song = Track(id = "1", title = "Midnight City", artists = listOf("M83"))
     private val other = Track(id = "2", title = "Teardrop", artists = listOf("Massive Attack"))
