@@ -165,7 +165,7 @@
     <string name="settings_notifications">Her senkronizasyondan sonra bildir</string>
     <string name="settings_notifications_desc">Zamanlanmış bir senkronizasyon parça eklediğinde veya kaldırdığında ve herhangi bir senkronizasyon başarısız olduğunda bildirim göster.</string>
     <string name="settings_isrc">Deezer ile tam kayıt</string>
-    <string name="settings_isrc_desc">Bir parçanın ISRC\'si yoksa (web yolları, dosyalar) Trackhop bunu Deezer\'ın herkese açık kataloğunda bir kez arar; böylece Spotify, Apple Music ve TIDAL benzer bir parça yerine tam kaydı döndürür. Anonim istek, hesap gerekmez. Kendi sunucun için albümü, süreyi ve MusicBrainz kimliklerini de getirir: etiketli dosyalar, “Sunucumda eksik” listesi ve Lidarr için.</string>
+    <string name="settings_isrc_desc">Bir parçanın ISRC\'si yoksa (web yolları, dosyalar) Trackhop bunu Deezer\'ın herkese açık kataloğunda bir kez arar; böylece Spotify, Apple Music ve TIDAL benzer bir parça yerine tam kaydı döndürür. Anonim istek, hesap gerekmez. Kendi sunucuna yapılan senkronizasyonlarda albümü, süreyi ve MusicBrainz kimliklerini de getirir: etiketli dosyalar, “Sunucumda eksik” listesi ve Lidarr için. Kapalıyken senkronizasyonlar bu aramaların hiçbirini yapmaz, ne Deezer\'da ne MusicBrainz\'de; zaten bilinenler kullanılmaya devam eder.</string>
     <string name="settings_language">Dil</string>
     <string name="settings_language_desc">Trackhop sistem dilini izler: İngilizce, İtalyanca, Fransızca, Almanca, İspanyolca, Portekizce, Lehçe, Rusça, Türkçe, Çince, Japonca, Korece.</string>
     <string name="settings_language_open">Değiştir</string>
@@ -1223,7 +1223,7 @@
     <string name="settings_section_privacy">Gizlilik ve güvenlik</string>
     <string name="settings_section_backups">Yedekler</string>
     <string name="settings_section_advanced">Gelişmiş</string>
-    <string name="settings_isrc_summary">Eksik ISRC kodlarını Deezer\'da arar, tam eşleşmeler için.</string>
+    <string name="settings_isrc_summary">Senkronizasyonlarda eksik ISRC kodlarını Deezer\'da, kayıtları MusicBrainz\'de arar, tam eşleşmeler için.</string>
     <string name="settings_signature">Çalma listesi açıklamalarına “Synced with Trackhop” ekle</string>
     <string name="settings_signature_summary">Trackhop\'un yazdığı çalma listelerinde, senin metninden sonra son bir satır; metnine asla dokunulmaz.</string>
     <string name="settings_signature_remove">Cümleyi çalma listelerimden kaldır</string>

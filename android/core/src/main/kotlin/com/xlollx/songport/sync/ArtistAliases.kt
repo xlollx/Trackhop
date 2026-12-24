@@ -68,7 +68,10 @@ object ArtistAliases {
         if (needed) learn(env, artist)
     }
 
-    /** Asks MusicBrainz (or the memory of an earlier answer) for [artist]'s other names. Never throws. */
+    /**
+     * Asks MusicBrainz (or the memory of an earlier answer) for [artist]'s other names; the memory alone,
+     * however old, when the user turned the lookups off ([MusicBrainz.mayLookUp]). Never throws.
+     */
     suspend fun learn(env: Env, artist: String) {
         val k = key(artist)
         if (k.isEmpty() || !asked.add(k)) return
@@ -77,7 +80,9 @@ object ArtistAliases {
             val found = saved.substringBeforeLast('|').split(SEP).filter { it.isNotEmpty() }
             val at = saved.substringAfterLast('|', "0").toLongOrNull() ?: 0
             if (MusicBrainz.now() - at < (if (found.isEmpty()) NEGATIVE_TTL_MS else TTL_MS)) { teach(found); return }
+            if (!MusicBrainz.mayLookUp(env)) teach(found)
         }
+        if (!MusicBrainz.mayLookUp(env)) { asked.remove(k); return } // Turned on later, it is asked then.
         val query = URLEncoder.encode("artist:\"$artist\" OR alias:\"$artist\"", "UTF-8")
         val body = MusicBrainz.get("artist/?query=$query&fmt=json&limit=5")
         if (body == null) { asked.remove(k); return } // Not answering: asked again later, nothing remembered.

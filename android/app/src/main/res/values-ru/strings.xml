@@ -165,7 +165,7 @@
     <string name="settings_notifications">Уведомлять после каждой синхронизации</string>
     <string name="settings_notifications_desc">Показывать уведомление, когда синхронизация по расписанию добавляет или удаляет треки, а также когда любая синхронизация завершается ошибкой.</string>
     <string name="settings_isrc">Точная запись через Deezer</string>
-    <string name="settings_isrc_desc">Если у трека нет ISRC (веб-пути, файлы), Trackhop один раз ищет его в открытом каталоге Deezer, чтобы Spotify, Apple Music и TIDAL вернули именно ту запись, а не похожую. Анонимный запрос, без аккаунта. Для вашего сервера также добавляются альбом, длительность и ID MusicBrainz — для файлов с тегами, списка «Нет на моём сервере» и Lidarr.</string>
+    <string name="settings_isrc_desc">Если у трека нет ISRC (веб-пути, файлы), Trackhop один раз ищет его в открытом каталоге Deezer, чтобы Spotify, Apple Music и TIDAL вернули именно ту запись, а не похожую. Анонимный запрос, без аккаунта. При синхронизации на ваш сервер также добавляются альбом, длительность и ID MusicBrainz — для файлов с тегами, списка «Нет на моём сервере» и Lidarr. Если выключено, синхронизации не делают таких запросов ни в Deezer, ни в MusicBrainz; уже известное по-прежнему используется.</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_desc">Trackhop использует язык системы: английский, итальянский, французский, немецкий, испанский, португальский, польский, русский, турецкий, китайский, японский, корейский.</string>
     <string name="settings_language_open">Изменить</string>
@@ -1291,7 +1291,7 @@
     <string name="settings_section_privacy">Конфиденциальность и безопасность</string>
     <string name="settings_section_backups">Резервные копии</string>
     <string name="settings_section_advanced">Дополнительно</string>
-    <string name="settings_isrc_summary">Ищет недостающие коды ISRC в Deezer для точных совпадений.</string>
+    <string name="settings_isrc_summary">При синхронизации ищет недостающие коды ISRC в Deezer и записи в MusicBrainz для точных совпадений.</string>
     <string name="settings_signature">Добавлять «Synced with Trackhop» в описания плейлистов</string>
     <string name="settings_signature_summary">Последняя строка в плейлистах, в которые пишет Trackhop, после вашего текста, который никогда не меняется.</string>
     <string name="settings_signature_remove">Удалить фразу из моих плейлистов</string>

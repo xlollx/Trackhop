@@ -30,6 +30,18 @@ class WantedFolderServerTest {
         WantedFolderServer.run(e); assertNull(WantedFolderServer.problem(e))
     }
 
+    /** Settings, "Exact recording via Deezer" off: the list is served with what is known, and no pass to MusicBrainz starts. */
+    @Test fun withTheLookupsOffNoPassStarts() {
+        val e = env(); fill(e, tmp.newFolder("off"))
+        e.store.updateSettings { it.copy(isrcLookup = false) }
+        WantedFolderServer.lookupEnabled = true
+        assertTrue(WantedFolderServer.lidarrIncomplete(e))
+        WantedFolderServer.startLidarrLookup(e)
+        assertFalse(WantedFolderServer.lookingUp(e))
+        assertTrue(WantedFolderServer.lidarrNow(e, com.xlollx.songport.sync.Wanted.list(e)).leftOut > 0)
+        assertFalse(WantedFolderServer.lookingUp(e))
+    }
+
     @Test fun dockerFolderOutsideTheDataFolderMustBeMounted() {
         val data = tmp.newFolder("data"); val ext = tmp.newFolder("ext")
         val missing = File(tmp.root, "nope").path

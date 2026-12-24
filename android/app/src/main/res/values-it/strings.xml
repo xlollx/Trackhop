@@ -165,7 +165,7 @@
     <string name="settings_notifications">Notifica dopo ogni sync</string>
     <string name="settings_notifications_desc">Mostra una notifica quando una sync programmata aggiunge o rimuove brani, e quando una sync qualsiasi non riesce.</string>
     <string name="settings_isrc">Registrazione esatta via Deezer</string>
-    <string name="settings_isrc_desc">Quando un brano non ha l\'ISRC (strade web, file), Trackhop lo cerca una volta nel catalogo pubblico di Deezer, così Spotify, Apple Music e TIDAL rispondono con la registrazione esatta invece di una simile. Richiesta anonima, nessun account coinvolto. Verso il tuo server porta anche album, durata e id MusicBrainz, per i file taggati, Mancano sul mio server e Lidarr.</string>
+    <string name="settings_isrc_desc">Quando un brano non ha l\'ISRC (strade web, file), Trackhop lo cerca una volta nel catalogo pubblico di Deezer, così Spotify, Apple Music e TIDAL rispondono con la registrazione esatta invece di una simile. Richiesta anonima, nessun account coinvolto. Nelle sync verso il tuo server porta anche album, durata e id MusicBrainz, per i file taggati, Mancano sul mio server e Lidarr. Se è spento, le sync non fanno nessuna di queste ricerche, né su Deezer né su MusicBrainz; quello che è già noto si usa ancora.</string>
     <string name="settings_language">Lingua</string>
     <string name="settings_language_desc">Trackhop segue la lingua di sistema: inglese, italiano, francese, tedesco, spagnolo, portoghese, polacco, russo, turco, cinese, giapponese, coreano.</string>
     <string name="settings_language_open">Cambia</string>
@@ -1225,7 +1225,7 @@
     <string name="settings_section_privacy">Privacy e sicurezza</string>
     <string name="settings_section_backups">Backup</string>
     <string name="settings_section_advanced">Avanzate</string>
-    <string name="settings_isrc_summary">Cerca su Deezer i codici ISRC mancanti, per abbinamenti esatti.</string>
+    <string name="settings_isrc_summary">Nelle sync, cerca su Deezer i codici ISRC mancanti e su MusicBrainz le registrazioni, per abbinamenti esatti.</string>
     <string name="settings_signature">Aggiungi «Synced with Trackhop» alle descrizioni delle playlist</string>
     <string name="settings_signature_summary">Una riga finale sulle playlist in cui Trackhop scrive, dopo il tuo testo, che non viene mai modificato.</string>
     <string name="settings_signature_remove">Rimuovi la frase dalle mie playlist</string>

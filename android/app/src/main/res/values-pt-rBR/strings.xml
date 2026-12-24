@@ -165,7 +165,7 @@
     <string name="settings_notifications">Notificar após cada sincronização</string>
     <string name="settings_notifications_desc">Mostra uma notificação quando uma sincronização agendada adiciona ou remove faixas, e quando qualquer sincronização falha.</string>
     <string name="settings_isrc">Gravação exata via Deezer</string>
-    <string name="settings_isrc_desc">Quando uma faixa não tem ISRC (vias web, arquivos), o Trackhop o consulta uma vez no catálogo público do Deezer, para que Spotify, Apple Music e TIDAL respondam com a gravação exata em vez de uma parecida. Requisição anônima, sem conta envolvida. Para o seu próprio servidor traz também álbum, duração e ids do MusicBrainz, para arquivos com tags, Faltando no meu servidor e Lidarr.</string>
+    <string name="settings_isrc_desc">Quando uma faixa não tem ISRC (vias web, arquivos), o Trackhop o consulta uma vez no catálogo público do Deezer, para que Spotify, Apple Music e TIDAL respondam com a gravação exata em vez de uma parecida. Requisição anônima, sem conta envolvida. Nas sincronizações para o seu próprio servidor traz também álbum, duração e ids do MusicBrainz, para arquivos com tags, Faltando no meu servidor e Lidarr. Desativado, as sincronizações não fazem nenhuma dessas buscas, nem no Deezer nem no MusicBrainz; o que já se sabe continua sendo usado.</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_desc">O Trackhop segue o idioma do sistema: inglês, italiano, francês, alemão, espanhol, português, polonês, russo, turco, chinês, japonês, coreano.</string>
     <string name="settings_language_open">Alterar</string>
@@ -1232,7 +1232,7 @@
     <string name="settings_section_privacy">Privacidade e segurança</string>
     <string name="settings_section_backups">Backups</string>
     <string name="settings_section_advanced">Avançado</string>
-    <string name="settings_isrc_summary">Procura no Deezer códigos ISRC ausentes, para correspondências exatas.</string>
+    <string name="settings_isrc_summary">Nas sincronizações, procura no Deezer os códigos ISRC ausentes e no MusicBrainz as gravações, para correspondências exatas.</string>
     <string name="settings_signature">Adicionar “Synced with Trackhop” às descrições das playlists</string>
     <string name="settings_signature_summary">Uma última linha nas playlists em que o Trackhop escreve, depois do seu texto, que nunca é alterado.</string>
     <string name="settings_signature_remove">Remover a frase das minhas playlists</string>
