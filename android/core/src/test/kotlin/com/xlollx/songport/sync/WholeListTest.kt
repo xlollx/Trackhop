@@ -39,11 +39,18 @@ class WholeListTest {
         /** It can say which ids it no longer has. */
         var saysLost = false
         override suspend fun lostIds(ctx: Env, ids: Collection<String>): Set<String>? = if (saysLost) ids.toSet() - catalogue.mapTo(HashSet()) { it.id } else null
+        /** It writes the songs it did not list after the others, as iBroadcast's connector does. */
+        var keepsUnlisted = false
+        override fun orderDropsUnlisted(current: List<Track>): Boolean = !keepsUnlisted
         override val canReorder: Boolean get() = true
         override val reorderWritesWhole: Boolean get() = true
         override suspend fun playlists(ctx: Env): List<Playlist> = super.playlists(ctx).map { it.copy(trackCount = says(it.trackCount) ?: -1) }
         override suspend fun tracks(ctx: Env, playlistId: String): List<Track> = super.tracks(ctx, playlistId).let { if (playlistId == "t") shows(++reads, it) else it }
-        override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) { orders++; lists[playlistId] = ordered.toMutableList() }
+        override suspend fun reorderTracks(ctx: Env, playlistId: String, current: List<Track>, ordered: List<Track>) {
+            orders++
+            val given = ordered.map { it.id }.toSet()
+            lists[playlistId] = (ordered + if (keepsUnlisted) lists.getValue(playlistId).filter { it.id !in given } else emptyList()).toMutableList()
+        }
         override suspend fun replaceTracks(ctx: Env, playlistId: String, tracks: List<Track>): Boolean { lists[playlistId] = tracks.toMutableList(); return true }
     }
 
@@ -197,8 +204,9 @@ class WholeListTest {
     /** The listing (and, one time, the count) is behind: it still shows the song this run took out, and an order written from it would put the song back. */
     @Test fun aSongJustTakenOutIsNotWrittenBack() {
         // Its count: right at once, as late as the listing, none.
-        for (late in listOf(1, 99)) for (says in listOf<(Int) -> Int?>({ it }, { if (dst.reads in 1..late) it + 1 else it }, { null })) {
+        for (keeps in listOf(false, true)) for (late in listOf(1, 99)) for (says in listOf<(Int) -> Int?>({ it }, { if (dst.reads in 1..late) it + 1 else it }, { null })) {
             setUp()
+            dst.keepsUnlisted = keeps
             dst.catalogue += song(300, "d")
             dst.lists["t"]!! += song(300, "d")
             // The first reading is the plan's.
@@ -206,7 +214,7 @@ class WholeListTest {
             dst.says = says
             val r = run(mirror = true)
             assertEquals("late $late", 1, r.removed)
-            assertNoneLost("late $late")
+            assertNoneLost("late $late, keeps the unlisted: $keeps")
             if (late == 1) assertEquals(inOrder, target())
             else { assertEquals(0, dst.orders); assertTrue(r.notes.toString(), waits in r.notes) }
             // The next run finds it whole.
@@ -255,20 +263,21 @@ class WholeListTest {
 
     /** The same for the version taken out, by the tool and by its undo. */
     @Test fun theUnplayableToolWritesBackNothingItTookOut() {
-        for (late in listOf(1, 99)) for (says in listOf<(Int) -> Int?>({ if (dst.reads in 1..late) it + 1 else it }, { null })) {
+        for (keeps in listOf(false, true)) for (late in listOf(1, 99)) for (says in listOf<(Int) -> Int?>({ if (dst.reads in 1..late) it + 1 else it }, { null })) {
             setUp()
+            dst.keepsUnlisted = keeps
             dst.catalogue += song(1050, "d")
             dst.says = says
             dst.shows = { n, all -> if (n <= late && all.none { it.id == "d50" }) all + song(50, "d") else all }
             val r = fix(50)
             val fixed = (1..100).map { "d$it" }.toSet() - "d50" + "d1050"
-            assertEquals("late $late", fixed, target().toSet())
+            assertEquals("late $late, keeps the unlisted: $keeps", fixed, target().toSet())
             assertEquals("late $late", late == 99, r.atEnd)
             dst.reads = 0
             // The first reading is the one before the undo writes.
             dst.shows = { n, all -> if (n in 2..1 + late && all.none { it.id == "d1050" }) all + song(1050, "d") else all }
             runBlocking { LibraryTools.undoUnplayable(env, dst, LibraryTools.lastUnplayableFix(env, dst, "t")!!) }
-            assertEquals("late $late", (1..100).map { "d$it" }.toSet(), target().toSet())
+            assertEquals("undone, late $late, keeps the unlisted: $keeps", (1..100).map { "d$it" }.toSet(), target().toSet())
         }
     }
 

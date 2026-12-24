@@ -16,6 +16,9 @@ import kotlinx.coroutines.withContext
 object WholeList {
     private const val READINGS = 3
 
+    /** Songs in a playlist that a listing to add from may leave out and nobody knew of ([toAddTo]). */
+    private const val UNSEEN = 2
+
     /**
      * [playlistId] as it is now, to be written back. Whole is a listing with as many songs as the service
      * counts or, where it gives no count (or one behind the listing), one read twice alike; and never one
@@ -23,41 +26,68 @@ object WholeList {
      * song of [gone] (ids the caller took out: written back, they would be in the playlist again). [lost]:
      * entries the caller knows to be counted and to lead to no song.
      */
-    suspend fun read(env: Env, provider: MusicProvider, playlistId: String, known: Set<String> = emptySet(), gone: Set<String> = emptySet(), lost: Int = 0): List<Track> =
-        sure(env, provider, playlistId, lost, adding = false, gone) { tracks, _ -> known.size - tracks.mapNotNullTo(HashSet()) { t -> t.id.takeIf { it in known } }.size }
+    suspend fun read(env: Env, provider: MusicProvider, playlistId: String, known: Set<String> = emptySet(), gone: Set<String> = emptySet(), lost: Int = 0): List<Track> = sure(env, provider, playlistId) { r ->
+        val size = r.tracks.size
+        val listed = r.tracks.mapTo(HashSet()) { it.id }
+        val counted = r.count >= 0 && size in r.count - lost..r.count
+        val lacks = known.count { it !in listed }
+        val shown = gone.count { it in listed }
+        when {
+            lacks > 0 -> "$lacks known to be there not among the $size listed"
+            shown > 0 -> "$shown just taken out still among the $size listed"
+            size < r.count - lost -> "$size listed of the ${r.count} it counts"
+            // More than it counts and some twice: a page given two times, or a count that lags. Not told apart.
+            !counted && r.count >= 0 && listed.size < size -> "$size listed, some twice, and ${r.count} counted"
+            counted || r.alike > 1 -> null
+            else -> "no two listings alike"
+        }
+    }
+
+    /** A [listing] to add from, and how many songs that are in the playlist it does not show ([hidden]). */
+    class ToAdd(val listing: List<Track>, val hidden: Int)
 
     /**
      * [playlistId] to add to only what it lacks, after an add that failed or was cut short: always read
-     * twice alike, as a count may come as late as the listing. Without a count, it must show the songs it
-     * [held] already. A few songs short ([answeredShort]) every time, it is taken as it is: a service may
-     * count or take songs that it never lists, and here nothing leaves the playlist.
+     * twice alike, as a count may come as late as the listing. It must show the songs it [held] already and
+     * as many as the service counts, but for those [hidden] when it was last read: a service may count or
+     * take songs that it never lists. [UNSEEN] more pass when every reading is alike, as nothing leaves the
+     * playlist here; not a share of it, which on a long one is a whole block that would go in again.
      */
-    suspend fun toAddTo(env: Env, provider: MusicProvider, playlistId: String, held: List<Track> = emptyList()): List<Track> =
-        sure(env, provider, playlistId, 0, adding = true) { tracks, counted -> if (counted) 0 else pair(tracks, held).songs.size }
+    suspend fun toAddTo(env: Env, provider: MusicProvider, playlistId: String, held: List<Track> = emptyList(), hidden: Int = 0): ToAdd {
+        // Once each: a service may keep one copy of a song and say nothing (iBroadcast).
+        val once = held.distinctBy { it.id }
+        var unseen = 0
+        val listing = sure(env, provider, playlistId) { r ->
+            val gap = maxOf(0, r.count - r.tracks.size)
+            val lacks = pair(r.tracks, once).songs.size
+            unseen = maxOf(gap, lacks)
+            // What says that the listing is behind, and what is in and neither shown nor held: added again.
+            val unknown = maxOf(lacks - hidden, gap - maxOf(hidden, lacks))
+            when {
+                unknown <= 0 && r.alike > 1 || unknown <= UNSEEN && r.alike == READINGS -> null
+                unknown > 0 -> "$unknown more than the $hidden hidden before not among the ${r.tracks.size} listed"
+                else -> "no two listings alike"
+            }
+        }
+        return ToAdd(listing, unseen)
+    }
 
-    private suspend fun sure(env: Env, provider: MusicProvider, playlistId: String, lost: Int, adding: Boolean, gone: Set<String> = emptySet(), missing: (List<Track>, Boolean) -> Int): List<Track> = withContext(MusicProvider.FreshRead) {
+    /** One reading of a playlist: its [tracks], the [count] its service gives (-1: none), and how many readings running were [alike], this one included. */
+    private class Reading(val tracks: List<Track>, val count: Int, val alike: Int)
+
+    /** The first of a few fresh readings that [wrong] has nothing to say of. */
+    private suspend fun sure(env: Env, provider: MusicProvider, playlistId: String, wrong: (Reading) -> String?): List<Track> = withContext(MusicProvider.FreshRead) {
         var before: List<String>? = null
+        var alike = 0
         var why = ""
         repeat(READINGS) { n ->
             if (n > 0) delay(shrinkRereadMs)
-            val declared = provider.playlists(env).firstOrNull { it.id == playlistId }?.trackCount ?: -1
+            val count = provider.playlists(env).firstOrNull { it.id == playlistId }?.trackCount ?: -1
             val tracks = provider.tracks(env, playlistId)
             val ids = tracks.map { it.id }
-            val steady = ids == before
+            alike = if (ids == before) alike + 1 else 1
             before = ids
-            val counted = declared >= 0 && ids.size in declared - lost..declared
-            val lacks = missing(tracks, counted)
-            val short = maxOf(lacks, declared - lost - ids.size)
-            why = when {
-                adding && steady && n == READINGS - 1 && short > 0 && !answeredShort(ids.size + short, ids.size) -> return@withContext tracks
-                lacks > 0 -> "$lacks known to be there not among the ${ids.size} listed"
-                ids.any { it in gone } -> "${gone.intersect(ids.toSet()).size} just taken out still among the ${ids.size} listed"
-                ids.size < declared - lost -> "${ids.size} listed of the $declared it counts"
-                // More than it counts and some twice: a page given two times, or a count that lags. Not told apart.
-                !adding && !counted && declared >= 0 && ids.toSet().size < ids.size -> "${ids.size} listed, some twice, and $declared counted"
-                steady || counted && !adding -> return@withContext tracks
-                else -> "no two listings alike"
-            }
+            why = wrong(Reading(tracks, count, alike)) ?: return@withContext tracks
         }
         env.log("engine", "${provider.displayName}: the playlist is not written, its listing is not whole ($why)")
         throw notWhole(env, provider)

@@ -501,18 +501,17 @@ object LibraryTools {
 
     /**
      * Adds to the playlist of [entry] the tracks it was meant to hold and does not list yet, in their
-     * order; one it has is not added again, so continuing twice, or after the first try had in fact
-     * finished, adds nothing. Stopped again, or with a listing not known to be whole, it stays on offer.
+     * order; one it has, under whatever id the service lists it, is not added again, so continuing twice, or
+     * after the first try had in fact finished, adds nothing. Stopped again, or with a listing not known to
+     * be whole, it stays on offer: an error then names the service (error_list_not_whole).
      */
     suspend fun continueHalfMade(ctx: Env, entry: Unfinished.HalfMade, onProgress: (Progress) -> Unit = {}): Created {
         val provider = Providers.byId(entry.provider) ?: throw ProviderException(ctx.text("error_not_connected", entry.provider))
         // What a short listing lacks would go in a second time.
-        val listed = WholeList.toAddTo(ctx, provider, entry.playlistId)
-        val there = HashMap<String, Int>()
-        for (t in listed) there.merge(t.id, 1, Int::plus)
+        val there = WholeList.toAddTo(ctx, provider, entry.playlistId)
         // As many copies as were meant: a song meant twice and there once is added once more.
-        val missing = entry.tracks.filter { t -> (there[t.id] ?: 0).let { n -> if (n > 0) { there[t.id] = n - 1; false } else true } }
-        val (added, failed, sure) = addInOrder(ctx, provider, entry.playlistId, missing, onProgress, listed)
+        val missing = WholeList.pair(there.listing, entry.tracks).songs
+        val (added, failed, sure) = addInOrder(ctx, provider, entry.playlistId, missing, onProgress, there.listing, there.hidden)
         if (sure) runCatching { forgetHalfMade(ctx, entry) }
         return Created(Playlist(entry.playlistId, entry.name), added, failed)
     }
@@ -521,15 +520,17 @@ object LibraryTools {
     internal data class Filled(val added: Int, val failed: List<String>, val sure: Boolean)
 
     /**
-     * [tracks] added to [playlistId], which held [before], in blocks of 50. A block that fails is tried
+     * [tracks] added to [playlistId], which held [before] and [hidden] more, in blocks of 50. A block that fails is tried
      * track by track, so that a song the service refuses is the only one left out; but part of the block may
      * be in, whatever the error (YouTube takes one song at a time, TIDAL twenty; an answer may be lost). So
      * the playlist is read first, and only the songs it lacks are added. Where it cannot be read, or not
      * whole, nobody knows what is there: nothing more is added.
      */
-    internal suspend fun addInOrder(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, onProgress: (Progress) -> Unit, before: List<Track>): Filled {
+    internal suspend fun addInOrder(ctx: Env, provider: MusicProvider, playlistId: String, tracks: List<Track>, onProgress: (Progress) -> Unit, before: List<Track>, hidden: Int = 0): Filled {
         /** What the playlist holds, as far as is known. */
         val held = ArrayList(before)
+        /** How many songs in it the service did not show when it was last read. */
+        var unseen = hidden
         var added = 0
         val failed = ArrayList<String>()
         var limited = false
@@ -562,7 +563,9 @@ object LibraryTools {
             } catch (e: Exception) {
                 // A song liked twice is liked once: only a playlist can hold it two times.
                 val left = if (MusicProvider.isLibrary(playlistId)) chunk else try {
-                    WholeList.pair(WholeList.pair(WholeList.toAddTo(ctx, provider, playlistId, held), held).entries, chunk).songs
+                    val now = WholeList.toAddTo(ctx, provider, playlistId, held, unseen)
+                    unseen = now.hidden
+                    WholeList.pair(WholeList.pair(now.listing, held).entries, chunk).songs
                 } catch (e2: kotlinx.coroutines.CancellationException) {
                     throw e2
                 } catch (e2: Exception) {
