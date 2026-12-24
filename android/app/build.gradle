@@ -309,7 +309,7 @@ dependencies {
     androidTestImplementation 'androidx.test:core:1.6.1'
     // The UI flow tests (androidTest/.../flows, .github/workflows/ui-tests.yml): the system pickers
     // and outgoing links answered in-process, and the poster's QR code read back.
-    androidTestImplementation 'androidx.test.espresso:espresso-intents:3.6.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-intents:3.7.0'
     androidTestImplementation 'com.google.zxing:core:3.5.3'
 }
 
