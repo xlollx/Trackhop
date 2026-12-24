@@ -69,6 +69,15 @@ class AppWindowTest {
         assertFalse(get("/settings", cookie).body().contains("This iPhone"))
     }
 
+    @Test fun whatOnlyAnotherDeviceCouldUseIsNotOffered() {
+        val cookie = window()
+        val tools = get("/tools", cookie).body()
+        assertFalse(tools.contains("/tools/api\"") || tools.contains("/tools/devicelogs\""))
+        assertTrue(tools.contains("/tools/backup\""))
+        Auth.appRedirect = null
+        assertTrue(get("/tools", cookie).body().contains("/tools/api\""))
+    }
+
     /** Desktop's window hands a link to another site to the system's browser by a script of its own; the app sees every link itself. */
     @Test fun aLinkToAnotherSiteIsLeftToTheApp() {
         val cookie = window()

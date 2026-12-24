@@ -24,9 +24,12 @@ object Html {
 
     /** Where the engine runs: in a container ([SERVER]) or as an app on the user's computer ([DESKTOP]). */
     /** [stage]: Docker server was a beta from 0.4.0 and Trackhop Desktop from 0.4.1; both are out of it ("") since 0.8.1/2.3, keep the paths for a future "alpha"/"beta". */
-    enum class Edition(val product: String, val guide: String, val stage: String) {
+    enum class Edition(private val own: String, val guide: String, val stage: String) {
         SERVER("Trackhop server", "https://trackhop.org/guide/docker", ""),
         DESKTOP("Trackhop Desktop", "https://trackhop.org/guide/desktop", ""),
+        ;
+        /** The iPhone app is Desktop's own edition, in a window of its own. */
+        val product: String get() = if (Auth.appRedirect != null) "Trackhop for iPhone" else own
     }
 
     /** The index of every guide page, with a search box at its top: the footer's way to the help. */

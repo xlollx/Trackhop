@@ -179,7 +179,7 @@ internal fun Web.settingsPage(r: Web.Req) {
     if (seesUpdates()) body.append(updatesCard())
     body.append(
         """<div class="card"><h3>Language</h3><p class="muted">These pages are in English for now. The texts that come from the app (services, notes) follow ${
-            if (edition == Html.Edition.DESKTOP) "the computer's language" else "<code>SONGPORT_LOCALE</code>"
+            if (Auth.appRedirect != null) "the iPhone's language" else if (edition == Html.Edition.DESKTOP) "the computer's language" else "<code>SONGPORT_LOCALE</code>"
         }.</p></div>""",
     )
     if (edition == Html.Edition.DESKTOP && mayReset()) body.append(resetCard())
