@@ -51,7 +51,17 @@ class PhoneServer(folder: String, language: String, store: Boolean = false, port
     /** What iOS does to an app it suspends; for the tests on a machine that suspends nobody. */
     internal fun asleep() = door.stop(0)
     /** Off the screen: everything on disk, since iOS may end the app without a word. */
-    fun away() = app.env.store.flush()
+    fun away() { app.runner.noteProgress(); app.env.store.flush() }
+
+    private val watch = SyncWatch(app.env)
+    /** The syncs as the app shows them over the pages; asked every couple of seconds while it is open. */
+    fun look(): SyncLook = watch.look()
+    /**
+     * iOS is about to stop the app: each sync ends the song it is at and waits, with nothing half asked of a service.
+     * If iOS leaves the app in memory [goOn] takes them from there; if not, the next start says how far they were.
+     */
+    fun sleep() { watch.sleep(); away() }
+    fun goOn() = watch.goOn()
 
     companion object {
         /** Desktop's: the address people registered with a service for it stays valid here. */

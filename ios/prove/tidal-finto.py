@@ -13,6 +13,9 @@ SONGS = [("Karma Police", "Radiohead", 261), ("No Surprises", "Radiohead", 229),
 ARTISTS = {str(900 + i): n for i, n in enumerate(dict.fromkeys(a for _, a, _ in SONGS))}
 BY_NAME = {n: i for i, n in ARTISTS.items()}
 TRACKS = {str(100 + i): s for i, s in enumerate(SONGS)}
+# A long list, and a catalogue that takes its time to answer about it: what a sync of thousands of songs is like, in small.
+SLOW = float(__import__("os").environ.get("SLOW", "0.4")); ARTISTS["990"] = "Slow band"; BY_NAME["Slow band"] = "990"
+TRACKS.update((str(1000 + i), ("Slow song %d" % i, "Slow band", 200)) for i in range(1, 601))
 LOCK = RLock(); CODES = {}; TOKENS = set(); LOG = open(sys.argv[2], "a") if len(sys.argv) > 2 else sys.stderr
 made = [0]
 
@@ -22,7 +25,8 @@ def item(t): made[0] += 1; return (t, "item-%d" % made[0])
 
 # "Road trip" has one song twice, and two that are in "Quiet evening" too.
 LISTS = {"pl-1": {"name": "Road trip", "items": [item(t) for t in ("100", "103", "104", "102", "103", "105")]},
-         "pl-2": {"name": "Quiet evening", "items": [item(t) for t in ("106", "101", "102", "104")]}}
+         "pl-2": {"name": "Quiet evening", "items": [item(t) for t in ("106", "101", "102", "104")]},
+         "pl-3": {"name": "Slow evening", "items": []}}
 
 
 def track(i):
@@ -56,11 +60,13 @@ class H(BaseHTTPRequestHandler):
     def serve(self):
         at = u.urlsplit(self.path); q = dict(u.parse_qsl(at.query)); host = self.headers.get("X-Host", "")
         raw = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()
+        if "searchResults" in at.path and "slow" in u.unquote(self.path).lower(): __import__("time").sleep(SLOW)
         with LOCK: self.answer(at.path, q, raw, host)
 
     do_GET = do_POST = do_PATCH = do_DELETE = do_PUT = serve
 
     def answer(self, path, q, raw, host):
+        if path.startswith("/made/"): return self.send(200, [t for t, _ in LISTS[path[6:]]["items"]], "application/json")
         if path.startswith("/site/"):  # A service's own site, for a sign-in by cookies.
             if "in" not in q: return self.send(200, PAGE % (path[6:], path + "?in=1"), "text/html; charset=utf-8")
             return self.send(200, "<!doctype html><meta name=viewport content='width=device-width'><h1>Signed in</h1>", "text/html; charset=utf-8", Set_Cookie="arl=%s; Path=/; HttpOnly" % ("a" * 64))

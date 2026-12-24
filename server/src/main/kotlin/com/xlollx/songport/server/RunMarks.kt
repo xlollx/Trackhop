@@ -25,8 +25,17 @@ import java.util.UUID
  * Scheduled runs are not marked: their schedule starts them again.
  */
 class RunMarks(private val kv: KeyValues) {
-    /** [kind]: [SYNC] ([id] is the sync's) or [TASK] ([id] is the task's, [back] the tool's page, where it is started again). */
-    data class Mark(val kind: String, val id: String, val title: String, val back: String = "", val at: Long = 0, val interrupted: Boolean = false)
+    /**
+     * [kind]: [SYNC] ([id] is the sync's) or [TASK] ([id] is the task's, [back] the tool's page, where it is started again).
+     * [done] of [total]: how far a sync had got when it was last seen at work, [seen].
+     */
+    data class Mark(
+        val kind: String, val id: String, val title: String, val back: String = "", val at: Long = 0, val interrupted: Boolean = false,
+        val done: Int = 0, val total: Int = 0, val seen: Long = 0,
+    ) {
+        /** "1,240 of 5,000", or "" when it had not begun to count. */
+        val reached: String get() = if (total > 0) "%,d of %,d".format(java.util.Locale.US, done, total) else ""
+    }
 
     private val lock = Any()
 
@@ -35,7 +44,8 @@ class RunMarks(private val kv: KeyValues) {
             (json.parseToJsonElement(text) as JsonArray).mapNotNull { e ->
                 val o = e as? JsonObject ?: return@mapNotNull null
                 fun s(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull.orEmpty()
-                Mark(s("kind"), s("id"), s("title"), s("back"), (o["at"] as? JsonPrimitive)?.longOrNull ?: 0, (o["interrupted"] as? JsonPrimitive)?.booleanOrNull == true)
+                fun n(k: String) = (o[k] as? JsonPrimitive)?.longOrNull ?: 0
+                Mark(s("kind"), s("id"), s("title"), s("back"), n("at"), (o["interrupted"] as? JsonPrimitive)?.booleanOrNull == true, n("done").toInt(), n("total").toInt(), n("seen"))
                     .takeIf { it.kind.isNotEmpty() && it.id.isNotEmpty() }
             }
         }.getOrNull()
@@ -43,7 +53,7 @@ class RunMarks(private val kv: KeyValues) {
 
     private fun write(marks: List<Mark>) {
         kv[KEY] = buildJsonArray {
-            marks.forEach { m -> add(buildJsonObject { put("kind", m.kind); put("id", m.id); put("title", m.title); put("back", m.back); put("at", m.at); put("interrupted", m.interrupted) }) }
+            marks.forEach { m -> add(buildJsonObject { put("kind", m.kind); put("id", m.id); put("title", m.title); put("back", m.back); put("at", m.at); put("interrupted", m.interrupted); put("done", m.done); put("total", m.total); put("seen", m.seen) }) }
         }.toString()
     }
 
@@ -56,6 +66,15 @@ class RunMarks(private val kv: KeyValues) {
         runCatching {
             val kept = read().filterNot { it.kind == kind && (it.id == id || (it.interrupted && it.title == title)) }
             write((kept + Mark(kind, id, title, back, now)).takeLast(MAX))
+        }
+        Unit
+    }
+
+    /** How far the marked run is; every now and then, not at every song. A run without a mark (by its schedule) has nowhere to say it. */
+    fun progress(kind: String, id: String, done: Int, total: Int, now: Long = System.currentTimeMillis()) = synchronized(lock) {
+        val all = read()
+        if (all.any { it.kind == kind && it.id == id && !it.interrupted }) {
+            runCatching { write(all.map { if (it.kind == kind && it.id == id) it.copy(done = done, total = total, seen = now) else it }) }
         }
         Unit
     }
@@ -95,6 +114,15 @@ class RunMarks(private val kv: KeyValues) {
         const val SYNC = "sync"
         const val TASK = "task"
         const val TEXT = "Interrupted by a restart"
+        /** On an iPhone ([Auth.appRedirect]) nobody restarts anything: iOS ends an app that is off the screen when it wants its memory. */
+        const val PHONE = "iOS stopped Trackhop while it was off the screen"
+
+        /** What an interrupted sync says in its history. */
+        internal fun said(m: Mark): String {
+            val at = if (m.reached.isEmpty()) "" else " at ${m.reached} songs"
+            return if (Auth.appRedirect != null) "Paused: $PHONE$at. Nothing was lost: run it again to go on from there."
+            else "$TEXT of Trackhop$at: this run did not finish. What it had already added stays; nothing was removed by the stop. Run it again when you want."
+        }
         private const val KEY = "marks"
         private const val MAX = 50
 
@@ -116,7 +144,7 @@ class RunMarks(private val kv: KeyValues) {
                 val report = SyncReport(
                     id = UUID.randomUUID().toString(), jobId = job.id, jobName = job.name,
                     startedEpoch = m.at.takeIf { it > 0 } ?: now, durationMs = (now - m.at).coerceAtLeast(0).takeIf { m.at > 0 } ?: 0,
-                    error = "$TEXT of Trackhop: this run did not finish. What it had already added stays; nothing was removed by the stop. Run it again when you want.",
+                    error = said(m),
                 )
                 env.store.addReport(report)
                 // A failed run in the statistics too (RunHistory), as on its card.

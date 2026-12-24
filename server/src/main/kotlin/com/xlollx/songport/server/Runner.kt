@@ -53,6 +53,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     /** When each sync running now began, and when its progress last moved: for [warnLongRuns]. */
     internal val runBegan = ConcurrentHashMap<String, Long>()
     internal val runMoved = ConcurrentHashMap<String, Long>()
+    /** When each run's progress was last written beside its mark ([RunMarks.progress]). */
+    private val runNoted = ConcurrentHashMap<String, Long>()
     private val warnedRuns = ConcurrentHashMap.newKeySet<String>()
 
     /** Radio syncs listen to their station while their window is open (see RadioListener). */
@@ -113,8 +115,10 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             }
             val engine = SyncEngine(env)
             val report = engine.run(job, unattended = scheduled) { p ->
-                runMoved[job.id] = System.currentTimeMillis()
+                val now = System.currentTimeMillis()
+                runMoved[job.id] = now
                 SyncState.progress(job.id, p)
+                if (now - (runNoted[job.id] ?: 0) >= NOTED_MS) { runNoted[job.id] = now; noteProgress(job.id, p) }
                 if (p.isWait) SyncState.stopCheck(env, job.id) else SyncState.checkpoint(env, job.id)
             }
             ended = report
@@ -154,7 +158,7 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
             // No report, so the plan to go on after the day's limit has not moved: not again at the next minute.
             runCatching { env.store.update { DailyResume.postponed(it, job.id, System.currentTimeMillis() + RETRY_MS) } }
         } finally {
-            runBegan.remove(job.id); runMoved.remove(job.id); warnedRuns.remove(job.id)
+            runBegan.remove(job.id); runMoved.remove(job.id); runNoted.remove(job.id); warnedRuns.remove(job.id)
             // Ended, failed or stopped by the person: no longer something a restart could cut short.
             // Before the sync is free to start again, so the mark of a next run is never the one taken away.
             env.marks.end(RunMarks.SYNC, job.id)
@@ -243,6 +247,13 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         env.store.flush()
         return true
     }
+
+    private fun noteProgress(jobId: String, p: com.xlollx.songport.model.Progress) {
+        if (p.total > 0 && !p.isWait) env.marks.progress(RunMarks.SYNC, jobId, p.done, p.total)
+    }
+
+    /** How far every sync at work is, written now: the app goes off the screen, and may never be asked again. */
+    fun noteProgress() = SyncState.running.value.forEach { (id, p) -> p?.let { noteProgress(id, it) } }
 
     /** The syncs at work, and those that wait for their place or for their turn in a multi sync. */
     fun underWay(): Set<String> = SyncState.running.value.keys + Nway.groups(env).mapNotNull { groupBatch(it.id) }.flatMap { it.left }
@@ -478,6 +489,8 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
         internal const val LONG_RUN_MS = 6 * 3_600_000L
         internal const val STILL_MS = 30 * 60_000L
         private const val TICK_MS = 60_000L
+        /** How often at most a run writes how far it is: what a stop of the process can make it say wrong. */
+        private const val NOTED_MS = 10_000L
         private const val STARTUP_DELAY_MS = 15_000L
         /** A turn this late (the computer slept) first waits for the network. */
         private const val LATE_MS = 3 * 60_000L

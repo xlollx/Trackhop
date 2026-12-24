@@ -55,8 +55,11 @@ internal fun Web.interruptedCard(m: RunMarks.Mark, back: String = "/tools"): Str
     val sync = m.kind == RunMarks.SYNC
     val retry = if (sync) Html.postButton("/syncs/${q(m.id)}/run", "Retry")
         else """<a class="button" href="${h(m.back.ifEmpty { "/tools" })}">Retry</a>"""
+    if (sync && Auth.appRedirect != null) return """<div class="card" role="status"><p><b>Paused since ${h(Html.date(maxOf(m.seen, m.at)))}</b> · ${h(m.title)}</p>
+<p class="muted">${RunMarks.PHONE}. ${if (m.reached.isEmpty()) "Nothing was lost." else "${m.reached} done: nothing was lost."}</p>
+<div class="actions">${Html.postButton("/syncs/${q(m.id)}/run", "Go on")} ${Html.postButton("/tools/interrupted", "Dismiss", "secondary", mapOf("kind" to m.kind, "id" to m.id, "back" to back))}</div></div>"""
     return """<div class="card err" role="alert"><p><b>${h(RunMarks.TEXT)}</b>: ${h(m.title)}${if (m.at > 0) """ <span class="muted">(started ${Html.date(m.at)})</span>""" else ""}</p>
-<p class="muted">Trackhop was stopped or restarted while ${if (sync) "this sync" else "this tool"} was running, so it did not finish. ${if (sync) "What it had already added stays." else "What it had already done stays."} It does not start again by itself.</p>
+<p class="muted">Trackhop was stopped or restarted while ${if (sync) "this sync" else "this tool"} was running, so it did not finish. ${if (sync && m.reached.isNotEmpty()) "It had got to song ${m.reached}: what it found until then is kept, not searched again. " else ""}${if (sync) "What it had already added stays." else "What it had already done stays."} It does not start again by itself.</p>
 <div class="actions">$retry ${Html.postButton("/tools/interrupted", "Dismiss", "secondary", mapOf("kind" to m.kind, "id" to m.id, "back" to back))}</div></div>"""
 }
 

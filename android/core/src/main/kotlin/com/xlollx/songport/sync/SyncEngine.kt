@@ -1107,6 +1107,8 @@ class SyncEngine(
 
         val matchedDstIds = HashSet<String>()
         val newCache = HashMap<String, String>()
+        // The same, on the disk song by song, for a process that is ended half way.
+        val trail = com.xlollx.songport.data.SearchTrail(store)
         val toSearch = ArrayList<Track>()
         // The same song twice in the source (common in long playlists) is searched once, and is one
         // entry of what was not found: the review lists each song once (issue #24).
@@ -1150,7 +1152,7 @@ class SyncEngine(
         /** What [t] was given so far, taken back: another source track holds its song now. */
         fun release(t: Track) {
             val key = FileStore.cacheKey(src.id, t.id, dstKey)
-            newCache.remove(key); unsure.remove(key); checked.remove(key)
+            newCache.remove(key); unsure.remove(key); checked.remove(key); trail.dropped(key)
             presentLinks.remove(t.id); addingLinks.remove(t.id)
             liveSuspects.removeAll { it.source.id == t.id }; uncertain.removeAll { it.source.id == t.id }
             relinked.removeAll { it.first.id == t.id }
@@ -1438,6 +1440,7 @@ class SyncEngine(
                     if (interactive) unsure += FileStore.cacheKey(src.id, s.id, dstKey)
                 }
                 // Salvataggio progressivo: un errore a meta' strada non butta via le ricerche fatte.
+                FileStore.cacheKey(src.id, s.id, dstKey).let { if (it !in unsure) trail.found(it, target.id) }
                 if (newCache.size % 100 == 0) store.putMatches(newCache - unsure, auto = true)
             } else if (onlyOtherVersion(dst, s, job.policy)) noVersion[s.id] = s else unmatched += s
         }
@@ -1463,7 +1466,7 @@ class SyncEngine(
         toSearch.forEach { otherVersionOnly.remove(versionKey(dst, it)) }
         var daily: DailyStop? = null
         var limitTime = ""
-        val interrupted = searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct, scanned, { limit, next -> daily = dailyStop(job, limit, next); limitTime = limit.renewsAt }) { s, found, score ->
+        val interrupted = try { searchMissing(src, dst, targetId, toSearch, job.policy, onProgress, direct, scanned, { limit, next -> daily = dailyStop(job, limit, next); limitTime = limit.renewsAt }, trail) { s, found, score ->
             searched++
             val before = relinked.size
             take(s, found, score)
@@ -1484,7 +1487,7 @@ class SyncEngine(
                     uncertain = if (held != null) uncertain.lastOrNull()?.source?.id == s.id else found != null && score != null && score < job.policy.reviewThreshold,
                 ),
             )
-        }
+        } } catch (e: Throwable) { trail.settle(); throw e }
         // #94: a song of the source whose match another one holds: the next best song nobody holds,
         // searched once; none (or a search that stopped), it keeps that match as before and is asked
         // about in the review, so it is never left out without a word.
@@ -1840,6 +1843,7 @@ class SyncEngine(
         // Gli abbinamenti sono fatti, non intenzioni: salvarli ora evita di ripetere le ricerche
         // (e la quota YouTube) se l'utente esegue dopo l'anteprima.
         store.putMatches(newCache - unsure, auto = true)
+        trail.done()
         // The review's choices that followed a song to its new id: kept as the user's, as the review keeps them.
         store.recordDecisions(carried.filterKeys { it !in unsure && newCache[it] == carried.getValue(it).track })
         // A service that saves one track at a time to keep the order (Spotify's liked songs): a big
@@ -2069,11 +2073,12 @@ class SyncEngine(
         wanted.forEach { otherVersionOnly.remove(versionKey(dst, it)) }
         val uncertain = ArrayList<MatchReview>()
         val newCache = HashMap<String, String>()
+        val trail = com.xlollx.songport.data.SearchTrail(store)
         val quota = ArrayList<String>()
         var daily: DailyStop? = null
         // Kept as it goes and when the preview is left half way: the sync then starts from what was found.
         try {
-            val stopped = searchMissing(src, dst, null, wanted, job.policy, onProgress, sameAccount(job, src, dst), onDailyLimit = { limit, next -> daily = dailyStop(job, limit, next) }) { s, found, score ->
+            val stopped = searchMissing(src, dst, null, wanted, job.policy, onProgress, sameAccount(job, src, dst), onDailyLimit = { limit, next -> daily = dailyStop(job, limit, next) }, trail = trail) { s, found, score ->
                 if (found != null && block.blocks(found)) blocked += s.id
                 else if (found != null && Matcher.otherVersion(found, job.policy) && !store.hasDecision(src.id, s.id, dst.id)) noVersion[s.id] = s
                 else if (found != null) {
@@ -2082,6 +2087,7 @@ class SyncEngine(
                     if (score != null && score < job.policy.reviewThreshold) uncertain += MatchReview(s, found, score)
                     else {
                         newCache[FileStore.cacheKey(src.id, s.id, dst.id)] = found.id
+                        trail.found(FileStore.cacheKey(src.id, s.id, dst.id), found.id)
                         if (newCache.size % 25 == 0) store.putMatches(HashMap(newCache), auto = true)
                     }
                 } else if (onlyOtherVersion(dst, s, job.policy)) noVersion[s.id] = s else unmatched += s
@@ -2093,6 +2099,7 @@ class SyncEngine(
             }
         } finally {
             store.putMatches(newCache, auto = true)
+            trail.settle()
         }
         return SyncPlan(
             targetPlaylistId = "", sourceCount = looked.size, alreadyPresent = 0, rated = rated,
@@ -2133,6 +2140,8 @@ class SyncEngine(
         scanned: Long? = null,
         /** Told when it stopped on a quota of the day, with the first song left. */
         onDailyLimit: (DailyLimit, Track) -> Unit = { _, _ -> },
+        /** Told of each song missed, as it is missed. */
+        trail: com.xlollx.songport.data.SearchTrail? = null,
         onResult: (Track, Track?, Double?) -> Unit,
     ): String? {
         val parallel = dst.searchParallelism.coerceIn(1, 8)
@@ -2328,7 +2337,7 @@ class SyncEngine(
                         else -> tally.searched(s, found)
                     }
                     // Only the other version found is not a miss: the song is there, another sync may want it.
-                    if (found == null && score != MISS_SCORE && !onlyOtherVersion(dst, s, policy)) misses += FileStore.cacheKey(src.id, s.id, dstKey)
+                    if (found == null && score != MISS_SCORE && !onlyOtherVersion(dst, s, policy)) FileStore.cacheKey(src.id, s.id, dstKey).let { misses += it; trail?.missed(it) }
                     if (misses.size >= 50) saveMisses()
                     onResult(s, found, if (score == MISS_SCORE) null else score)
                 }

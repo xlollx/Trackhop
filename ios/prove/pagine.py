@@ -2,7 +2,7 @@
 """The app's pages without the app: the Linux build of the same code (pagine), a made-up TIDAL, and every page opened.
 pagine.py <program> <packed files> <out>. Says how many pages opened and how fast, what a program without the window's cookie gets, a
 sign-in, a playlist, a repeated song taken away, and what the "store" edition still names. Ends with 1 when something is wrong."""
-import http.client, json, os, queue, re, socket, subprocess, sys, tempfile, threading, time, urllib.parse as u
+import http.client, json, os, queue, random, re, socket, subprocess, sys, tempfile, threading, time, urllib.parse as u
 
 PROGRAM, FILES, OUT = sys.argv[1:4]
 HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(OUT, exist_ok=True)
@@ -35,8 +35,8 @@ class Window:
         return 599, "", b"", None, 0
 
 
-def start(edition, language, port):
-    folder = tempfile.mkdtemp()
+def start(edition, language, port, folder=None):
+    folder = folder or tempfile.mkdtemp()
     p = subprocess.Popen([PROGRAM, folder, language, str(port), "http://127.0.0.1:%d" % FAKE, edition], env=dict(os.environ, TRACKHOP_FILES=FILES), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
     log = open("%s/%s-%s.log" % (OUT, edition, language), "w"); t = time.time()
     for line in p.stdout:
@@ -63,6 +63,56 @@ def another_app(port):
             c, _ = s.accept(); got.append(c.recv(65536)); c.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 12\r\nConnection: close\r\n\r\nnot Trackhop"); c.close()
     threading.Thread(target=serve, daemon=True).start()
     return got
+
+
+def sign_in(w):
+    """The sign-in, as the window and the system's own sheet do it."""
+    w.ask("POST", "/connectors/add", {"service": "tidal"})
+    s, _, body, to, _ = w.ask("POST", "/connectors/tidal/connect", {})
+    print("sign-in: %d, to %s" % (s, re.sub(r"(challenge|state)=[^&]+", r"\1=…", to or "") or plain(body.decode())[:300]))
+    if not to: return wrong.append("no sign-in address")
+    c = http.client.HTTPConnection("127.0.0.1", FAKE); at = u.urlsplit(to); c.request("GET", at.path + "?" + at.query); page = c.getresponse().read().decode()
+    back = re.search(r'id="allow" href="([^"]+)"', page).group(1).replace("&amp;", "&")
+    print("the service sends back to", back.split("?")[0])
+    s, _, body, _, _ = w.ask("GET", "/callback?" + back.split("?", 1)[1])
+    if b"tester" not in body: wrong.append("not signed in: %d %s" % (s, plain(body.decode())[:400]))
+    else: print("signed in as tester")
+
+
+def ended_by_the_phone(songs=400, times=40):
+    """A long sync in an app that is ended at any moment, without a word (kill -9), again and again: what it had found is not searched again, and nothing is added twice."""
+    rnd = random.Random(2512); folder = tempfile.mkdtemp(); log = open(OUT + "/tidal.log")
+    def searched(): return {int(n) for n in re.findall(r"slow(?:%20|\+|%2520)song(?:%20|\+|%2520)(\d+)", log.read().lower())}
+    def tell(p, word, answer):
+        p.stdin.write(word + "\n")
+        while not (line := p.says.get(timeout=60)).startswith(answer): pass
+        return line.strip()
+    p, w = start("whole", "en", 8646, folder); sign_in(w)
+    w.ask("POST", "/files/text", {"name": "Slow list", "text": "\n".join("Slow band - Slow song %d" % i for i in range(1, songs + 1))})
+    made = w.ask("POST", "/syncs", {"src": "csv", "dst": "tidal", "srcPlaylist": "Slow list", "dstPlaylist": "pl-3", "name": "Slow list"}, follow=False)
+    at = re.search(r"/syncs/([\w-]+)", made[3] or "")
+    if not at: return wrong.append("no sync made: %s %s" % (made[0], made[3]))
+    run = "/syncs/%s/run" % at.group(1); before = set(); again = []; said = set(); searched()
+    for n in range(times):
+        w.ask("POST", run, {}, follow=False); time.sleep(rnd.uniform(0.2, 2.0)); p.kill(); p.wait()
+        now = searched(); again.append(len(now & before)); before |= now
+        p, w = start("whole", "en", 8646, folder)
+        said |= set(re.findall(r"Paused since .{0,200}?lost\.", plain(w.ask("GET", "/")[2].decode())))
+    print("ended %d times: %d of %d songs searched by then, searched again %d in all, at most %d at a time" % (times, len(before), songs, sum(again), max(again)))
+    print("the first page then says:", sorted(said)[-1:] or "nothing")
+    if max(again) > 10: wrong.append("searched again: %s" % again)
+    if not any(" of %d done" % songs in x for x in said): wrong.append("the first page does not say how far the sync was: %s" % sorted(said)[:3])
+    # Asleep and awake again with the app still in memory: it waits, and goes on by itself. Then to the end.
+    w.ask("POST", run, {}, follow=False); time.sleep(3); tell(p, "look", "LOOK"); tell(p, "sleep", "SLEEP"); time.sleep(3); searched(); one = tell(p, "look", "LOOK"); time.sleep(4)
+    if (quiet := searched()): wrong.append("asleep, and still searching: %s" % sorted(quiet))
+    if one != (two := tell(p, "look", "LOOK")): wrong.append("asleep, and still counting: %s, %s" % (one, two))
+    tell(p, "goon", "GOON"); t = time.time(); looks = [one]
+    while time.time() - t < 400 and " ENDED Slow" not in looks[-1]: time.sleep(2); looks.append(tell(p, "look", "LOOK"))
+    print("asleep at:", one, "- then, every ten seconds:", *looks[1::5], "- at the end:", looks[-1], sep="\n  ")
+    s, _, body, _, _ = w.ask("GET", "/connectors/tidal"); c = http.client.HTTPConnection("127.0.0.1", FAKE); c.request("GET", "/made/pl-3"); there = json.loads(c.getresponse().read())
+    print("on the service at the end: %d songs, %d different" % (len(there), len(set(there))))
+    if len(there) != songs or len(set(there)) != songs: wrong.append("the playlist has %d songs, %d different, not %d" % (len(there), len(set(there)), songs))
+    p.terminate()
 
 
 def port_taken():
@@ -124,18 +174,7 @@ try:
             s, _, body, to, _ = other.ask("GET", path, follow=False)
             print("without the window, %s, %s -> %d%s, %d bytes" % ("no cookie" if not jar else "a guessed cookie", path, s, " to " + to if to else "", len(body)))
             if s == 200 and path in ("/", "/connectors", "/tools", "/settings", "/log", "/api/v1/status"): wrong.append("a page without the cookie: " + path)
-    # The sign-in, as the window and the system's own sheet do it.
-    w.ask("POST", "/connectors/add", {"service": "tidal"})
-    s, _, body, to, _ = w.ask("POST", "/connectors/tidal/connect", {})
-    print("sign-in: %d, to %s" % (s, re.sub(r"(challenge|state)=[^&]+", r"\1=…", to or "") or plain(body.decode())[:300]))
-    if to:
-        c = http.client.HTTPConnection("127.0.0.1", FAKE); at = u.urlsplit(to); c.request("GET", at.path + "?" + at.query); page = c.getresponse().read().decode()
-        back = re.search(r'id="allow" href="([^"]+)"', page).group(1).replace("&amp;", "&")
-        print("the service sends back to", back.split("?")[0])
-        s, _, body, _, _ = w.ask("GET", "/callback?" + back.split("?", 1)[1])
-        if b"tester" not in body: wrong.append("not signed in: %d %s" % (s, plain(body.decode())[:400]))
-        else: print("signed in as tester")
-    else: wrong.append("no sign-in address")
+    sign_in(w)
     texts = every_page(w, "whole-en")
     said = plain(" ".join(texts.values()))
     for asked in ("Road trip", "Karma Police"):
@@ -148,6 +187,7 @@ try:
         where = [k for k, v in t.items() if name.lower() in plain(v).lower()]
         if where: print("STORE still says %r on %d pages: %s" % (name, len(where), " ".join(where[:4])))
     port_taken()
+    ended_by_the_phone()
 finally:
     fake.terminate()
     try: p.terminate()
