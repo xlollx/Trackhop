@@ -111,7 +111,11 @@ open class JellyfinProvider(override val slot: String = "") : CredentialsProvide
      * [extraHeaders]: those of the form (#135), sent from the first request and kept with the sign-in; null keeps the account's.
      */
     suspend fun quickConnectStart(ctx: Env, url: String, extraHeaders: String? = null): QuickConnect {
-        val base = normalizeUrl(url)
+        val base = com.xlollx.songport.net.TypedAddress.resolve(url)
+        return try { quickConnectAt(ctx, base, extraHeaders) } catch (e: java.io.IOException) { throw sayNoHttps(ctx, base, e) }
+    }
+
+    private suspend fun quickConnectAt(ctx: Env, base: String, extraHeaders: String?): QuickConnect {
         val root = apiRoot(base)
         val device = newDeviceId(ctx)
         useHeaders(ctx, base, null, extraHeaders)

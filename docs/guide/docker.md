@@ -437,6 +437,17 @@ The extra accounts and their names are part of the set-up: *Tools › Backup & r
 is the one to use in the other calls. A data folder from an older version reads as it did.
 With [several people](#several-people-on-one-server), each person's accounts are their own.
 
+### A music server on the same computer
+
+Inside the container `localhost` is the container itself, not your computer. For a Navidrome, Jellyfin, Emby or Plex
+that runs beside Trackhop write:
+
+- the address your computer has on the network, such as `http://192.168.1.10:4533`; or
+- the name of its container, such as `http://navidrome:4533`, when the two are in the same compose file or on the same
+  Docker network.
+
+Trackhop Desktop is not in a container: there `http://localhost:4533` works.
+
 ### Jellyfin Quick Connect
 
 Jellyfin behind single sign-on, or a user without a Jellyfin password: on the Jellyfin service's
@@ -804,6 +815,10 @@ As on Azure, the official connectors work best from a datacenter.
 Point the proxy at port 8080 and set `SONGPORT_URL` to the public `https://` address. Trackhop
 needs nothing else: no websockets. `/health` answers `ok` without a password, for health checks.
 
+If the pages open but every button answers that Trackhop did not take the change, the proxy passes on a `Host` that is
+not the address in your browser and `SONGPORT_URL` does not say it either. Set `SONGPORT_URL`, or make the proxy keep the
+address: `proxy_set_header Host $http_host;` with nginx, `ProxyPreserveHost On` with Apache.
+
 Wrong passwords make the client that sent them wait, longer each time (a few seconds, up to 15
 minutes). Many of them for one account, from anywhere, make new clients wait up to a minute too;
 where you signed in before is never kept waiting. Behind a proxy that client is the one the proxy names in
@@ -1053,8 +1068,8 @@ channels*: there their keys are kept encrypted on the phone and never exported e
 −removed` and the error's first line: never your tokens or your server's address. Sending happens
 apart from the sync (10 seconds at most per channel); a channel that fails is noted in the log and
 never fails the sync. Tokens are kept in the data folder like the sign-ins, shown masked
-(`••••abcd`), and left out of the `.trackhop` set-up file: after restoring it on another server,
-enter them again (the channels wait, turned off). On a server for several people each has their own.
+(`••••abcd`), and left out of the plain `.trackhop` set-up file: after restoring it on another server,
+enter them again (the channels wait, turned off). The encrypted full backup carries them. On a server for several people each has their own.
 
 - **Telegram**: make a bot with [@BotFather](https://t.me/BotFather) (`/newbot`) and paste its token;
   send your bot a message, then enter your chat id (@userinfobot tells it; a channel's `@name` works

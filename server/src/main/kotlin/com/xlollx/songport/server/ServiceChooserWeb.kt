@@ -159,7 +159,8 @@ private fun Web.row(f: ServiceCatalog.Family, searching: Boolean): String {
 private fun Web.routesPage(f: ServiceCatalog.Family): String {
     val sb = StringBuilder("""<p><a href="/connectors/add">‹ ${h(env.text("connector_pick_title"))}</a></p>""")
     if (f.members.size > 1) sb.append("""<p class="muted">${h(env.text("connector_pick_hint"))}</p>""")
-    f.members.sortedBy { if (it.route == MusicProvider.Route.EASY) 0 else 1 }.forEach { m ->
+    val notHere = { m: MusicProvider -> m.serviceId == SpotifyWebServerProvider.SERVICE && !SpotifyWebServerProvider.worksHere }
+    f.members.sortedBy { if (it.route == MusicProvider.Route.EASY && !notHere(it)) 0 else 1 }.forEach { m ->
         val title = m.route?.let { env.text(if (it == MusicProvider.Route.EASY) "route_easy" else "route_official") } ?: m.displayName
         val badges = (if (m is CookieConnector || m.unofficial) """ <span class="badge">unofficial</span>""" else "") +
             (if (m.experimental) """ <span class="badge">experimental</span>""" else if (m.alpha) """ <span class="alpha">experimental</span>""" else if (m.beta) """ <span class="badge">preview</span>""" else "") +
@@ -168,7 +169,7 @@ private fun Web.routesPage(f: ServiceCatalog.Family): String {
         m.routeNoteName?.let { sb.append("""<br><span class="muted">${h(env.text(it))}</span>""") }
         sb.append("</div></div>")
         // Spotify (web) cannot get its token here for now: said before it is added.
-        if (m.serviceId == SpotifyWebServerProvider.SERVICE) sb.append("""<p class="err">${h(env.text(SpotifyWebServerProvider.UNAVAILABLE))}</p>""")
+        if (notHere(m)) sb.append("""<p class="err">${h(env.text(SpotifyWebServerProvider.UNAVAILABLE))}</p>""")
         val value = ServiceChooser.addValue(m)
         if (value == null) {
             val added = Providers.connectors().first { it.serviceId == m.serviceId }

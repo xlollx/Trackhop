@@ -5132,4 +5132,15 @@
     <string name="likes_remove_confirm">Retirer ton « J’aime » des titres choisis sur %2$s (%1$d) ? Ils quitteront « %3$s ».</string>
     <string name="removal_still_listed">%1$s les affiche encore</string>
     <string name="unplayable_to_do">Reste à faire : %1$d. %2$s</string>
+    <string name="login_no_https">%1$s ne répond pas en https. Si ton serveur n’a que http, écris http:// devant l’adresse : tes identifiants circulent alors sans chiffrement.</string>
+    <string name="web_spotify_needs_premium_here">Sans Premium, Spotify ne peut pas être connecté sur Desktop et Docker pour le moment.</string>
+    <string name="web_headers_again">En-têtes supplémentaires que tu avais : %1$s. Leurs valeurs ne sont pas gardées ici : saisis-les à nouveau.</string>
+    <string name="web_spotify_localhost">Spotify refuse l’adresse localhost, la connexion revient donc à %1$s : ouvre Trackhop à cette adresse, puis connecte-toi.</string>
+    <string name="web_session_ended">%1$s : le service a mis fin à la session. Ses synchros échouent tant que tu ne te reconnectes pas.</string>
+    <string name="web_server_no_answer">Aucun serveur ne répond à %1$s. Vérifie l’adresse et le port, et que le serveur est allumé.</string>
+    <string name="web_server_localhost_docker">Aucun serveur ne répond à %1$s. Dans Docker, localhost est le conteneur de Trackhop lui-même : écris l’adresse de ton ordinateur sur le réseau, par exemple http://192.168.1.10:4533, ou le nom du conteneur du serveur.</string>
+    <string name="web_origin_title">Trackhop n’a pas accepté cette modification</string>
+    <string name="web_origin_text">Rien n’a été modifié. La demande vient de %1$s, alors que Trackhop répond à %2$s. Les modifications venant d’une autre adresse sont refusées, pour qu’aucun autre site ne puisse appuyer sur des boutons ici.</string>
+    <string name="web_origin_proxy">Si tu ouvres Trackhop à %1$s, le proxy inverse placé devant transmet une autre adresse. Mets l’une de ces lignes, puis redémarre :</string>
+    <string name="web_origin_other">Si ce n’est pas l’adresse à laquelle tu ouvres Trackhop, un autre site t’a envoyé ici : ferme cette page et ne change rien.</string>
 </resources>

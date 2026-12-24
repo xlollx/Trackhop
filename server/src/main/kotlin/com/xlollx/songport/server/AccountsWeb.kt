@@ -48,23 +48,27 @@ internal fun Web.colorForm(p: MusicProvider): String {
 // ------------------------------------------------------------------ OpenSubsonic API key
 
 /** The second sign-in under the password form: the server's address and an API key, no user or password. */
-internal fun Web.apiKeyForm(p: CredentialsProvider): String =
+internal fun Web.apiKeyForm(p: CredentialsProvider, again: SignInDraft = SignInDraft.NONE): String =
     """<form method="post" action="/connectors/${q(p.id)}/connect" class="card"><h3>${h(env.text("login_apikey"))}</h3>
 <p class="muted">${h(env.text("login_apikey_hint"))}</p>
 <input type="hidden" name="mode" value="apikey">
-<label>${h(env.text("login_url"))}</label><input type="url" name="url" required>
-${if (p.offersSecondAddress) awayField() else ""}
+<label>${h(env.text("login_url"))}</label><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="${h(again.url)}" name="url" required>
+${if (p.offersSecondAddress) awayField(again.away) else ""}
 <label>${h(env.text("login_apikey"))}</label><input type="password" name="apiKey" autocomplete="off" required>
-${headersField(p)}
+${headersField(p, again = again)}
 <p><button class="secondary">${h(env.text("login_submit"))}</button></p></form>"""
 
 // ------------------------------------------------------------------ Extra headers (#135)
 
-/** The extra headers of a sign-in form, for a server behind an authenticating proxy: optional, one per line. Empty for a connector without them. */
-internal fun Web.headersField(p: CredentialsProvider, required: Boolean = false): String =
+/**
+ * The extra headers of a sign-in form, for a server behind an authenticating proxy: optional, one per line.
+ * Empty for a connector without them. [again]: the names of those there were, to be typed again.
+ */
+internal fun Web.headersField(p: CredentialsProvider, required: Boolean = false, again: SignInDraft = SignInDraft.NONE): String =
     if (!p.offersExtraHeaders) "" else
         """<label>${h(env.text("login_headers"))}</label><textarea name="headers" rows="3" autocomplete="off" spellcheck="false" placeholder="CF-Access-Client-Id: …"${if (required) " required" else ""}></textarea>
-<p class="muted">${h(env.text("login_headers_hint"))}</p>"""
+<p class="muted">${h(env.text("login_headers_hint"))}</p>""" +
+            if (again.headerNames.isEmpty()) "" else """<p class="warn">${h(env.text("web_headers_again", again.headerNames.joinToString(", ")))}</p>"""
 
 /**
  * On a connected server: the names of its extra headers (never their values, which stay with its
@@ -81,7 +85,7 @@ internal fun Web.headersCard(p: CredentialsProvider): String {
 
 /** The second address of a sign-in form: optional, tried when the first does not answer. */
 internal fun Web.awayField(value: String = ""): String =
-    """<label>${h(env.text("login_url_away"))}</label><input type="url" name="url2" value="${h(value)}" placeholder="https://…">
+    """<label>${h(env.text("login_url_away"))}</label><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" name="url2" value="${h(value)}" placeholder="https://…">
 <p class="muted">${h(env.text("login_url_away_hint"))}</p>"""
 
 /** On a connected server: which address the requests go to now, and its second address to set or take away. */
@@ -94,14 +98,39 @@ internal fun Web.addressCard(p: CredentialsProvider): String {
         if (away != null) """<form method="post" action="/connectors/${q(p.id)}/tryaddresses"><button class="secondary">${h(env.text("account_try_both"))}</button></form>""" else ""
 }
 
+/**
+ * Why the sign-in to a personal server failed, for the page. A server that never answered: which address,
+ * and in a container that localhost is not the computer. All the rest in the words it came with.
+ */
+internal fun Web.signInError(form: Map<String, String>, e: Throwable): String {
+    val said = e.message ?: e.javaClass.simpleName
+    if (e is com.xlollx.songport.model.ProviderException || !com.xlollx.songport.net.NetError.isNetwork(e)) return said
+    val hosts = listOf(form["url"], form["url2"]).map { SignInDraft.address(it).substringAfter("://").substringBefore('/') }.filter { it.isNotEmpty() }
+    if (hosts.isEmpty()) return said
+    val own = edition == Html.Edition.SERVER && hosts.all { OWN_ADDRESS.matches(it) }
+    return env.text(if (own) "web_server_localhost_docker" else "web_server_no_answer", hosts.distinct().joinToString(", "))
+}
+
+/** localhost by any of its names, with or without a port. */
+private val OWN_ADDRESS = Regex("""(?:localhost|127(?:\.\d{1,3}){3}|\[::1])\.?(?::\d+)?""", RegexOption.IGNORE_CASE)
+
+/** "Sign in again" for [p], whose session the service ended: renewed if it still can be, else on to its sign-in. */
+internal fun Web.sessionEndedCard(p: MusicProvider): String =
+    """<div class="card err"><p>${h(env.text("web_session_ended", p.label(env)))}</p><div class="actions">""" +
+        Html.postButton("/connectors/${q(p.id)}/reconnect", env.text("sign_in_again")) + "</div></div>"
+
+/** The home page's: one card for each session that is over; empty when none is. */
+internal fun Web.sessionEndedCards(): String =
+    SessionsKeepAlive.accounts(env).filter { SessionsKeepAlive.ended(env, it) }.joinToString("") { sessionEndedCard(it) }
+
 // ------------------------------------------------------------------ Jellyfin Quick Connect
 
 /** The button under Jellyfin's sign-in form: the server's address, then a code to approve. */
-internal fun Web.quickConnectForm(p: JellyfinProvider): String =
+internal fun Web.quickConnectForm(p: JellyfinProvider, again: SignInDraft = SignInDraft.NONE): String =
     """<form method="post" action="/connectors/${q(p.id)}/quickconnect" class="card"><h3>${h(env.text("login_qc_title"))}</h3>
 <p class="muted">${h(env.text("login_qc_hint"))}</p>
-<label>${h(env.text("login_url"))}</label><input type="url" name="url" required>
-${headersField(p)}
+<label>${h(env.text("login_url"))}</label><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="${h(again.url)}" name="url" required>
+${headersField(p, again = again)}
 <p><button class="secondary">${h(env.text("login_qc_button"))}</button></p></form>"""
 
 private fun quickConnectOf(p: MusicProvider): JellyfinProvider? = (p as? JellyfinProvider)?.takeIf { it.supportsQuickConnect }
@@ -110,9 +139,9 @@ private fun quickConnectOf(p: MusicProvider): JellyfinProvider? = (p as? Jellyfi
 internal fun Web.quickConnectStart(r: Web.Req, p: MusicProvider) {
     val back = "/connectors/${q(p.id)}"
     val jf = quickConnectOf(p) ?: return send(r.ex, 404, errorPage(404))
-    internalAddressProblem(r.form["url"])?.let { return redirect(r.ex, "$back?err=${q(it)}") }
+    internalAddressProblem(r.form["url"])?.let { return signInAgain(r.ex, p, it, SignInDraft.of(r.form)) }
     val qc = runCatching { runBlocking { jf.quickConnectStart(env, r.form["url"].orEmpty(), r.form["headers"]) } }
-        .getOrElse { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
+        .getOrElse { return signInAgain(r.ex, p, signInError(r.form, it), SignInDraft.of(r.form)) }
     val token = quickConnects.put(p.id, qc)
     redirect(r.ex, "$back/quickconnect?t=${q(token)}")
 }

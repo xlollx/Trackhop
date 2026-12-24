@@ -5126,4 +5126,15 @@
     <string name="likes_remove_confirm">Togliere il “Mi piace” ai brani scelti su %2$s (%1$d)? Escono da “%3$s”.</string>
     <string name="removal_still_listed">%1$s li elenca ancora</string>
     <string name="unplayable_to_do">Ancora da fare: %1$d. %2$s</string>
+    <string name="login_no_https">%1$s non risponde in https. Se il tuo server ha solo http, scrivi http:// davanti all’indirizzo: i dati di accesso viaggiano allora senza cifratura.</string>
+    <string name="web_spotify_needs_premium_here">Senza Premium, per ora Spotify non si può collegare su Desktop e Docker.</string>
+    <string name="web_headers_again">Header aggiuntivi che avevi: %1$s. I loro valori non restano qui: scrivili di nuovo.</string>
+    <string name="web_spotify_localhost">Spotify rifiuta l’indirizzo localhost, quindi l’accesso torna a %1$s: apri Trackhop da lì, poi collega.</string>
+    <string name="web_session_ended">%1$s: il servizio ha chiuso la sessione. Le sue sincronizzazioni falliscono finché non accedi di nuovo.</string>
+    <string name="web_server_no_answer">Nessun server risponde a %1$s. Controlla l’indirizzo e la porta, e che il server sia acceso.</string>
+    <string name="web_server_localhost_docker">Nessun server risponde a %1$s. In Docker localhost è il container di Trackhop stesso: scrivi l’indirizzo del computer nella rete, per esempio http://192.168.1.10:4533, o il nome del container del server.</string>
+    <string name="web_origin_title">Trackhop non ha accettato questa modifica</string>
+    <string name="web_origin_text">Non è cambiato niente. La richiesta arriva da %1$s, mentre Trackhop risponde a %2$s. Le modifiche da un altro indirizzo vengono rifiutate, così nessun altro sito può premere pulsanti qui.</string>
+    <string name="web_origin_proxy">Se apri Trackhop da %1$s, il reverse proxy che ha davanti passa un altro indirizzo. Metti una di queste righe, poi riavvia:</string>
+    <string name="web_origin_other">Se non è l’indirizzo da cui apri Trackhop, ti ha mandato qui un altro sito: chiudi questa pagina e non cambiare niente.</string>
 </resources>

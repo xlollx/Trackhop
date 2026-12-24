@@ -5121,4 +5121,15 @@
     <string name="likes_remove_confirm">Seçilen şarkıların %2$s üzerindeki beğenisi kaldırılsın mı (%1$d)? “%3$s” listesinden çıkarlar.</string>
     <string name="removal_still_listed">%1$s bunları hâlâ listeliyor</string>
     <string name="unplayable_to_do">Yapılacak kalan: %1$d. %2$s</string>
+    <string name="login_no_https">%1$s https üzerinden yanıt vermiyor. Sunucunda yalnızca http varsa adresin başına http:// yaz: giriş bilgilerin o zaman şifrelenmeden gider.</string>
+    <string name="web_spotify_needs_premium_here">Premium olmadan Spotify şu anda Desktop ve Docker’da bağlanamıyor.</string>
+    <string name="web_headers_again">Ayarlı olan ek başlıklar: %1$s. Değerleri burada saklanmaz: yeniden gir.</string>
+    <string name="web_spotify_localhost">Spotify localhost adresini reddediyor, bu yüzden giriş %1$s adresine döner: Trackhop’u orada aç, sonra bağlan.</string>
+    <string name="web_session_ended">%1$s: hizmet oturumu sonlandırdı. Yeniden giriş yapana kadar senkronizasyonları başarısız olur.</string>
+    <string name="web_server_no_answer">%1$s adresinde yanıt veren sunucu yok. Adresi, portu ve sunucunun açık olduğunu kontrol et.</string>
+    <string name="web_server_localhost_docker">%1$s adresinde yanıt veren sunucu yok. Docker’da localhost, Trackhop’un kendi konteyneridir: bilgisayarın ağdaki adresini, örneğin http://192.168.1.10:4533, ya da sunucunun konteyner adını yaz.</string>
+    <string name="web_origin_title">Trackhop bu değişikliği kabul etmedi</string>
+    <string name="web_origin_text">Hiçbir şey değişmedi. İstek %1$s adresinden geliyor, Trackhop ise %2$s adresinde yanıt veriyor. Başka bir site buradaki düğmelere basamasın diye başka adresten gelen değişiklikler reddedilir.</string>
+    <string name="web_origin_proxy">Trackhop’u %1$s adresinde açıyorsan önündeki ters proxy başka bir adres iletiyor. Şu satırlardan birini ayarla ve yeniden başlat:</string>
+    <string name="web_origin_other">Trackhop’u açtığın adres bu değilse seni buraya başka bir site gönderdi: bu sayfayı kapat ve hiçbir şeyi değiştirme.</string>
 </resources>
