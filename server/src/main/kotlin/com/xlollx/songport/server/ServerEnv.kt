@@ -79,7 +79,7 @@ class ServerEnv(
     fun textArray(name: String): List<String> = strings.array(name)
     fun hasText(name: String) = strings.has(name)
     /** The plural form of [name] for [count] ([Strings.plural]). */
-    fun plural(name: String, count: Int, vararg args: Any): String = strings.plural(name, count, *args)
+    override fun plural(name: String, count: Int, vararg args: Any): String = strings.plural(name, count, *args)
     /** The language the pages speak. */
     val locale: java.util.Locale get() = strings.locale
 

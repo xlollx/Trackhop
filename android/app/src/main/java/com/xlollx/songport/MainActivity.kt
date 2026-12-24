@@ -798,6 +798,7 @@ private fun MainScreen(
     var matchesAsked by rememberSaveable { mutableStateOf(false) }
     // Tools › Missing on my server asked for: "" = the whole list, else one sync's id.
     var wantedAsked by rememberSaveable { mutableStateOf<String?>(null) }
+    var newsAsked by rememberSaveable { mutableStateOf(false) }
     var aiSetupAsked by rememberSaveable { mutableStateOf(false) }
     // Import file / Paste a list asked from the Accounts File card: done in Tools › File playlists (#85).
     var filesAsked by rememberSaveable { mutableStateOf<com.xlollx.songport.ui.FilesStart?>(null) }
@@ -975,6 +976,7 @@ private fun MainScreen(
         if (r.unplayable) unplayableProvider = r.unplayableProvider?.let { Providers.byId(it) }?.takeIf { it.detectsUnplayable && com.xlollx.songport.ui.Connections.isConnected(com.xlollx.songport.platform.AndroidEnv.of(ctx), it) }
             ?: Providers.connectors().firstOrNull { it.detectsUnplayable && com.xlollx.songport.ui.Connections.isConnected(com.xlollx.songport.platform.AndroidEnv.of(ctx), it) }
         r.wanted?.let { wantedAsked = it }
+        if (r.playlistNews) newsAsked = true
         if (r.followed) followedAsked = true
         r.connector?.let { com.xlollx.songport.ui.ConnectorFocus.request.value = it }
         if (r.log) logOpen = true
@@ -1522,7 +1524,7 @@ private fun MainScreen(
                     },
                     onReview = { unmatchedReport = it },
                 )
-                MainActivity.TAB_TOOLS -> ToolsScreen(snackbar, onManageFiles = { filesOpen = true }, onSendTo = sendToService, onTransfer = { transferOpen = true }, onSyncStarted = { tab = MainActivity.TAB_SYNCS }, onManage = { manageProvider = it }, onScan = { scanProvider = it }, onUnplayable = { unplayableProvider = it }, onSubpage = { toolSubpage = it }, onGoToAccounts = { tab = MainActivity.TAB_ACCOUNTS }, onStats = { statsOpen = true }, onBackup = { backupOpen = true }, openDedupe = dedupeFor, onDedupeOpened = { dedupeFor = null }, openAiSetup = aiSetupAsked, onAiSetupOpened = { aiSetupAsked = false }, onReview = { unmatchedReport = it }, openMatches = matchesAsked, onMatchesOpened = { matchesAsked = false }, openFiles = filesAsked, onFilesOpened = { filesAsked = null }, openWanted = wantedAsked, onWantedOpened = { wantedAsked = null },
+                MainActivity.TAB_TOOLS -> ToolsScreen(snackbar, onManageFiles = { filesOpen = true }, onSendTo = sendToService, onTransfer = { transferOpen = true }, onSyncStarted = { tab = MainActivity.TAB_SYNCS }, onManage = { manageProvider = it }, onScan = { scanProvider = it }, onUnplayable = { unplayableProvider = it }, onSubpage = { toolSubpage = it }, onGoToAccounts = { tab = MainActivity.TAB_ACCOUNTS }, onStats = { statsOpen = true }, onBackup = { backupOpen = true }, openDedupe = dedupeFor, onDedupeOpened = { dedupeFor = null }, openAiSetup = aiSetupAsked, onAiSetupOpened = { aiSetupAsked = false }, onReview = { unmatchedReport = it }, openMatches = matchesAsked, onMatchesOpened = { matchesAsked = false }, openFiles = filesAsked, onFilesOpened = { filesAsked = null }, openWanted = wantedAsked, onWantedOpened = { wantedAsked = null }, openNews = newsAsked, onNewsOpened = { newsAsked = false },
                     onNewSync = { setUp -> tab = MainActivity.TAB_SYNCS; editing = newJob().setUp() })
                 else -> SettingsScreen(data, store, snackbar, onSetup = { openKeyPage(it) }, onOpenLog = { logOpen = true }, onHowTo = { howToOpen = true }, onBackup = { backupOpen = true }, onConnections = { connectionsOpen = true }, onWhatsNew = { whatsNewAsked = true },
                     onTips = { tipsOpen = true }, focusAutomation = focusAutomation, onAutomationFocused = { focusAutomation = false })

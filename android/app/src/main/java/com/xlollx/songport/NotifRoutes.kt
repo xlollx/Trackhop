@@ -31,6 +31,8 @@ data class NotifRoute(
     val log: Boolean = false,
     /** A web page, opened in the browser. */
     val link: String? = null,
+    /** Tools › News about your playlists. */
+    val playlistNews: Boolean = false,
     /** The new version's flow (its download on GitHub, Google Play's own flow). */
     val update: Boolean = false,
 )
@@ -48,6 +50,7 @@ object NotifRoutes {
         NotifTarget.Followed -> NotifRoute(MainActivity.TAB_DISCOVER, followed = true)
         is NotifTarget.Link -> NotifRoute(-1, link = t.url)
         is NotifTarget.Account -> NotifRoute(MainActivity.TAB_ACCOUNTS, connector = t.connectorId)
+        NotifTarget.PlaylistNews -> NotifRoute(MainActivity.TAB_TOOLS, playlistNews = true)
         NotifTarget.Settings -> NotifRoute(MainActivity.TAB_SETTINGS)
         NotifTarget.Log -> NotifRoute(MainActivity.TAB_SETTINGS, log = true)
         NotifTarget.Tools -> NotifRoute(MainActivity.TAB_TOOLS)

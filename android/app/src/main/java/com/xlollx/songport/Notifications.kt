@@ -520,6 +520,31 @@ object Notifications {
         ContextCompat.getSystemService(context, NotificationManager::class.java)?.notify(id, n)
     }
 
+    private const val NEWS_CHANNEL_ID = "playlist_news"
+    private const val NEWS_ID = 4248
+
+    /**
+     * The day's one notice about the user's playlists ([com.xlollx.songport.sync.PlaylistNotices]), on a
+     * channel of its own: always the same notification, so a day not looked at yet is replaced, never doubled.
+     */
+    fun playlistNews(context: Context, news: com.xlollx.songport.sync.PlaylistNotices.Notice) {
+        val target = NotifTarget.PlaylistNews
+        val entry = remember(context, "playlists", news.title, news.text, target)
+        if (!canPost(context)) return
+        val mgr = context.getSystemService(NotificationManager::class.java)
+        mgr.createNotificationChannel(
+            NotificationChannel(NEWS_CHANNEL_ID, context.getString(R.string.notices_title), NotificationManager.IMPORTANCE_DEFAULT)
+                .apply { description = context.getString(R.string.notices_channel_desc) }
+        )
+        val n = NotificationCompat.Builder(context, NEWS_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(news.title).setContentText(news.lines.first())
+            .setStyle(NotificationCompat.BigTextStyle().bigText(news.text))
+            .setContentIntent(open(context, NEWS_ID, target, entry)).setAutoCancel(true)
+            .build()
+        mgr.notify(NEWS_ID, n)
+    }
+
     /**
      * "Removals waiting" on a source that renews itself (a daylist, a Blend, Discover Weekly): the run's
      * notification offers "The source renews itself" with one tap (#94), as the preview does.

@@ -158,6 +158,7 @@ internal fun Web.toolsIndex(r: Web.Req) {
         add(Tool("/tools/backup", "Backup & restore", "Set-up and playlists in a file",
             "Your set-up (syncs, settings, chosen matches) in one file to keep or move between the app, Docker and Desktop; your playlists as dated files, now or on a schedule, copied to a folder.", "shield"))
         add(Tool("/tools/timemachine", env.text("time_machine_title"), env.text("time_machine_line"), env.text("time_machine_about"), "timemachine"))
+        add(Tool(PlaylistNews.PATH, env.text("notices_title"), env.text("notices_row"), env.text("notices_none"), "bell"))
         add(Tool("/tools/api", "API and webhook", "Start syncs from scripts; hear when runs end",
             "Let Home Assistant, n8n or a script start syncs and read how they went; be told when a run ends.", "code"))
         add(Tool("/tools/devicelogs", "Device logs", "Logs your Trackhop app sent to this server",

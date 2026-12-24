@@ -5207,4 +5207,35 @@
     <string name="likes_remove_confirm">Seçilen şarkıların %2$s üzerindeki beğenisi kaldırılsın mı (%1$d)? “%3$s” listesinden çıkarlar.</string>
     <string name="removal_still_listed">%1$s bunları hâlâ listeliyor</string>
     <string name="time_machine_order_off">eski sıra: geri gelen şarkılar sonda</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">Çalma listelerinden haberler</string>
+    <string name="notices_row">Sensiz eklenen, giden veya değiştirilen şarkılar</string>
+    <string name="notices_about">Buradaki her şey için günde en fazla bir bildirim. Bir kayıt %1$d gün kalır.</string>
+    <string name="notices_none">Haber yok. Bir çalma listesinde sensiz bir şey değişince burada görürsün.</string>
+    <string name="notices_kind_watched">Göz kulak olduğun çalma listeleri</string>
+    <string name="notices_kind_swapped">Servisin değiştirdiği parçalar</string>
+    <string name="notices_kind_gone">Artık olmayan parçalar</string>
+    <string name="notices_came_list">Yeni</string>
+    <string name="notices_went_list">Çıkarılan</string>
+    <string name="notices_line">%1$s: %2$s</string>
+    <string name="notices_more">ve %1$d tane daha</string>
+    <string name="notices_remove">Bu listeden kaldır</string>
+    <string name="notices_channel_desc">Tüm çalma listelerin için günde en fazla bir bildirim.</string>
+    <string name="notify_event_playlists">Çalma listelerinden haberler (giden, değişen, yeni parçalar)</string>
+    <plurals name="notices_new">
+        <item quantity="one">%1$d yeni</item>
+        <item quantity="other">%1$d yeni</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">%1$d çıkarıldı</item>
+        <item quantity="other">%1$d çıkarıldı</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d parça senin seçtiğin değil</item>
+        <item quantity="other">%1$d parça senin seçtiğin değil</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">%1$d parça artık yok</item>
+        <item quantity="other">%1$d parça artık yok</item>
+    </plurals>
 </resources>

@@ -5221,4 +5221,35 @@
     <string name="likes_remove_confirm">Take your like off the chosen songs on %2$s (%1$d)? They leave “%3$s”.</string>
     <string name="removal_still_listed">%1$s still lists them</string>
     <string name="time_machine_order_off">the order it had: the songs that came back are at the end</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">News about your playlists</string>
+    <string name="notices_row">What came, went or was swapped, without you</string>
+    <string name="notices_about">One notice a day at most, for everything that is here. An entry stays for %1$d days.</string>
+    <string name="notices_none">Nothing to tell. When something changes in a playlist without you, you find it here.</string>
+    <string name="notices_kind_watched">Playlists you keep an eye on</string>
+    <string name="notices_kind_swapped">Songs your service swapped</string>
+    <string name="notices_kind_gone">Songs no longer there</string>
+    <string name="notices_came_list">New</string>
+    <string name="notices_went_list">Gone</string>
+    <string name="notices_line">%1$s: %2$s</string>
+    <string name="notices_more">and %1$d more</string>
+    <string name="notices_remove">Remove from this list</string>
+    <string name="notices_channel_desc">One notice a day at most, for all your playlists.</string>
+    <string name="notify_event_playlists">News about your playlists (songs gone, swapped, new)</string>
+    <plurals name="notices_new">
+        <item quantity="one">%1$d new</item>
+        <item quantity="other">%1$d new</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">%1$d gone</item>
+        <item quantity="other">%1$d gone</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d song is not the one you chose</item>
+        <item quantity="other">%1$d songs are not the ones you chose</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">%1$d song is no longer there</item>
+        <item quantity="other">%1$d songs are no longer there</item>
+    </plurals>
 </resources>

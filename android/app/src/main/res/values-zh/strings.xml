@@ -5055,4 +5055,35 @@
     <string name="likes_remove_confirm">要取消对 %2$s 上所选歌曲（%1$d）的喜欢吗？它们会从“%3$s”中移除。</string>
     <string name="removal_still_listed">%1$s 仍然列出它们</string>
     <string name="time_machine_order_off">原来的顺序：放回的歌曲在末尾</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">歌单动态</string>
+    <string name="notices_row">在你不知情时新增、消失或被替换的歌曲</string>
+    <string name="notices_about">这里的所有内容每天最多通知一次。每条记录保留 %1$d 天。</string>
+    <string name="notices_none">暂无动态。歌单在你不知情时有变化，会显示在这里。</string>
+    <string name="notices_kind_watched">你关注的歌单</string>
+    <string name="notices_kind_swapped">被服务替换的歌曲</string>
+    <string name="notices_kind_gone">已消失的歌曲</string>
+    <string name="notices_came_list">新增</string>
+    <string name="notices_went_list">移除</string>
+    <string name="notices_line">%1$s：%2$s</string>
+    <string name="notices_more">还有 %1$d 个</string>
+    <string name="notices_remove">从此列表移除</string>
+    <string name="notices_channel_desc">所有歌单每天最多通知一次。</string>
+    <string name="notify_event_playlists">歌单动态（消失、被替换、新增的歌曲）</string>
+    <plurals name="notices_new">
+        <item quantity="one">新增 %1$d 首</item>
+        <item quantity="other">新增 %1$d 首</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">移除 %1$d 首</item>
+        <item quantity="other">移除 %1$d 首</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d 首不是你选的</item>
+        <item quantity="other">%1$d 首不是你选的</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">%1$d 首已不在</item>
+        <item quantity="other">%1$d 首已不在</item>
+    </plurals>
 </resources>

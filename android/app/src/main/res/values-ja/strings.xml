@@ -5055,4 +5055,35 @@
     <string name="likes_remove_confirm">%2$s で選んだ曲（%1$d）の「いいね」を外しますか？「%3$s」からも消えます。</string>
     <string name="removal_still_listed">%1$s にはまだ表示されています</string>
     <string name="time_machine_order_off">元の並び順。戻した曲は末尾にあります</string>
+    <!-- News about the playlists (sync/PlaylistNotices) -->
+    <string name="notices_title">プレイリストのお知らせ</string>
+    <string name="notices_row">知らないうちに増えた曲、消えた曲、入れ替わった曲</string>
+    <string name="notices_about">ここにある内容すべてで、通知は1日1回までです。項目は%1$d日間残ります。</string>
+    <string name="notices_none">お知らせはありません。プレイリストが知らないうちに変わると、ここに表示されます。</string>
+    <string name="notices_kind_watched">見守っているプレイリスト</string>
+    <string name="notices_kind_swapped">サービスが入れ替えた曲</string>
+    <string name="notices_kind_gone">なくなった曲</string>
+    <string name="notices_came_list">新しい曲</string>
+    <string name="notices_went_list">削除された曲</string>
+    <string name="notices_line">%1$s：%2$s</string>
+    <string name="notices_more">ほか %1$d 件</string>
+    <string name="notices_remove">この一覧から削除</string>
+    <string name="notices_channel_desc">すべてのプレイリストについて、通知は1日1回までです。</string>
+    <string name="notify_event_playlists">プレイリストのお知らせ（消えた曲、入れ替わった曲、新しい曲）</string>
+    <plurals name="notices_new">
+        <item quantity="one">新規 %1$d 曲</item>
+        <item quantity="other">新規 %1$d 曲</item>
+    </plurals>
+    <plurals name="notices_went">
+        <item quantity="one">削除 %1$d 曲</item>
+        <item quantity="other">削除 %1$d 曲</item>
+    </plurals>
+    <plurals name="notices_swapped">
+        <item quantity="one">%1$d 曲が選んだものと違います</item>
+        <item quantity="other">%1$d 曲が選んだものと違います</item>
+    </plurals>
+    <plurals name="notices_gone">
+        <item quantity="one">%1$d 曲がなくなりました</item>
+        <item quantity="other">%1$d 曲がなくなりました</item>
+    </plurals>
 </resources>
