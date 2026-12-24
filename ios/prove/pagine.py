@@ -52,7 +52,7 @@ def start(edition, language, port):
 
 def every_page(w, name, most=400):
     """Every address a page links to, once (one of each kind for the long lists), GET only."""
-    todo = ["/", "/connectors", "/connectors/add", "/playlists", "/tools", "/settings", "/log", "/syncs/new", "/schedules", "/notifications", "/tofix"]; seen = {}; texts = {}
+    todo = ["/", "/connectors", "/connectors/add", "/playlists", "/tools", "/settings", "/log", "/syncs/new", "/settings/schedules", "/notifications", "/tofix"]; seen = {}; texts = {}
     while todo and len(seen) < most:
         path = todo.pop(0)
         if path in seen or re.search(r"quit|logout|/export|\.(csv|zip|ics|png|jpg|js|css|webmanifest)\b", path): continue
