@@ -71,7 +71,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           IPA="$RUNNER_TEMP/ipa/Trackhop-iphone-$VERSION.ipa"; [ -s "$IPA" ]
-          [ ! -s docs/ios/source.json ] || PREVIOUS="--previous docs/ios/source.json"
+          # The one people have now, for the versions before this one. Not there yet is fine, not reachable is not.
+          CODE=$(curl -sL -m 60 --retry 3 -o "$RUNNER_TEMP/now.json" -w '%{http_code}' https://trackhop.org/ios/source.json)
+          case "$CODE" in 200) PREVIOUS="--previous $RUNNER_TEMP/now.json";; 404) echo "The first version: no source is out yet";; *) echo "::error::trackhop.org answered $CODE"; exit 1;; esac
           python3 packaging/ios/make_source.py "$IPA" --notes "$(cat "packaging/ios/notes/$VERSION.txt")" ${PREVIOUS:-} --out "$RUNNER_TEMP/ipa/source.json"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
