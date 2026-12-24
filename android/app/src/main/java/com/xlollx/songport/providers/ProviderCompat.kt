@@ -66,6 +66,7 @@ fun LocalFilesProvider.protectedIds(ctx: Context): Set<String> = protectedIds(ct
 
 // Resource ids for the names the engine gives (connector notes, setup guides, login forms).
 val MusicProvider.noteRes: Int get() = Res.id(noteName)
+val MusicProvider.experimentalNoteRes: Int get() = Res.id(experimentalNoteName)
 val MusicProvider.routeNoteRes: Int? get() = routeNoteName?.let { Res.id(it) }
 val MusicProvider.notConfiguredRes: Int? get() = notConfiguredName?.let { Res.id(it) }
 val SetupGuide.whyRes: Int get() = Res.id(whyName)

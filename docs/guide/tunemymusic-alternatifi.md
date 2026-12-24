@@ -8,7 +8,7 @@ i18n: tunemymusic
 # Ücretsiz ve açık kaynaklı bir TuneMyMusic alternatifi
 
 [TuneMyMusic](https://www.tunemymusic.com), çalma listelerini bir müzik servisinden diğerine taşımak için
-kullanılan popüler bir web servisidir. Trackhop da aynı aktarımı yapar, ancak bununla kalmaz:
+kullanılan bir web servisidir. Trackhop da aynı aktarımı yapar, ancak bununla kalmaz:
 **çalma listelerini belirlediğiniz zamanlamayla senkronize tutar**; üstelik ücretsizdir, hesap gerektirmez ve
 parça sınırı yoktur. Kendi telefonunuzda veya bilgisayarınızda çalıştığı için müzik hesaplarınız sizin
 kontrolünüzde kalır.
@@ -20,18 +20,17 @@ kontrolünüzde kalır.
 | Fiyat | Tamamen ücretsiz, tüm özellikler dahil | Denemesi ücretsiz; ücretsiz aktarımda parça sınırı var, Premium'da sınırsız aktarım |
 | Çalma listelerini senkronize tutma | Zamanlanmış her senkronizasyonda (saatlikten haftalığa kadar), eklemeler ve dilerseniz kaldırmalar | Premium'da otomatik senkronizasyon |
 | Hesap | Gerekmez | Müzik servislerinizin hesapları, kendi sitesi üzerinden |
-| Nerede çalışır | Android telefonunuzda, bilgisayarınızda ([Windows, macOS, Linux](desktop)) veya kendi sunucunuzda ([Docker](docker)) | TuneMyMusic'in sunucularında, tarayıcı üzerinden |
-| Müzik hesaplarınızın giriş bilgilerini kim saklar | Yalnızca cihazınız, şifreli olarak | Servisin kendisi |
+| Nerede çalışır | Android telefonunuzda, bilgisayarınızda ([Windows, macOS, Linux](desktop)) veya kendi sunucunuzda ([Docker](docker)) | Tarayıcıda |
+| Müzik hesaplarınızın giriş bilgilerini kim saklar | Yalnızca cihazınız, şifreli olarak | Servise her müzik hesabınıza erişim izni verirsiniz |
 | Kendi müzik sunucunuz | Navidrome ve diğer Subsonic sunucuları, Jellyfin, Plex | Listelediği servisler arasında yok |
-| Kaynak kodu | Açık (AGPL-3.0) | Kapalı |
+| Kaynak kodu | Açık (AGPL-3.0) | Sayfalarında belirtilmiyor |
 
-TuneMyMusic sütunundaki bilgiler, Ekim 2026 itibarıyla kendi web sitesindeki bilgilere dayanır; güncel
-ayrıntılar için sitesini kontrol edin.
+{% include rival-facts.html of="tunemymusic" %}
 
 ## TuneMyMusic'in daha iyi bir seçim olduğu durumlar
 
 - Hiçbir şey yüklemeden **tarayıcıdan hızlı bir aktarım** yapmak istediğinizde.
-- Yandex Music, KKBOX veya Pandora gibi, Trackhop'un bağlanamadığı bir servis kullandığınızda.
+- KKBOX veya Pandora gibi, Trackhop'un bağlanamadığı bir servis kullandığınızda.
 
 ## Trackhop'un daha uygun olduğu durumlar
 
@@ -49,8 +48,9 @@ ayrıntılar için sitesini kontrol edin.
 3. **Senkronizasyonlar → Yeni senkronizasyon**: kaynak çalma listesini ve hedefi seçin, ardından
    senkronizasyonun ne sıklıkta çalışacağını belirleyin. Aynı anda birden çok çalma listesi için:
    **Araçlar → Birden çok çalma listesi aktar**.
-4. Hedefde bulunamayan birkaç parça için **İncele** ekranını kontrol edin: Trackhop alternatifler önerir ve
-   asla rastgele bir parça eklemez.
+   Bu seçenek Android uygulamasındadır; Desktop ve Docker'da servisi **Playlists** bölümünde açın,
+   listeleri işaretleyin, hedefi seçin ve **Copy** düğmesine basın.
+4. Hedefde bulunamayan birkaç parça için **İncele** ekranını kontrol edin: Trackhop alternatifler önerir. Eklediği belirsiz eşleşmeler de orada görünür: onlara da göz atın.
 
 Adım adım rehberler: [Spotify'dan YouTube Music'e](spotify-to-youtube-music) ·
 [Apple Music'ten Spotify'a](apple-music-to-spotify) · [Spotify'dan TIDAL'e](spotify-to-tidal) ·
@@ -64,6 +64,7 @@ parça sınırı yoktur. Hiçbir sürümünde reklam gösterilmez.
 **iPhone'da çalışıyor mu?** iPhone uygulaması yok. Bilgisayarda [Trackhop Desktop](desktop), Apple Music ve
 Amazon Music dışında telefon uygulamasının yaptığı her şeyi yapar. Evdeki bir sunucuda [Docker](docker),
 senkronizasyonlarınızı günün her saati çalıştırır; sayfasını iPhone'unuzun ana ekranına da ekleyebilirsiniz.
+Desktop ve Docker'da Spotify için kendi anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir.
 
 **Beğenilen şarkıları ve albümleri de taşır mı?** Beğenilen şarkılar, kaydedilen albümler ve takip edilen
 sanatçılar da çalma listeleri gibi bir senkronizasyonun kaynağı olabilir.

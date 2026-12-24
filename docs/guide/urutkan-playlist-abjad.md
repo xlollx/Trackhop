@@ -1,11 +1,11 @@
 ---
-title: "Mengurutkan playlist secara alfabetis, menurut artis, atau tanggal ditambahkan"
+title: "Mengurutkan playlist Spotify secara alfabetis"
 description: "Urutkan playlist dari A ke Z menurut judul lagu atau artis, dari yang terlama atau terbaru, atau acak. Dengan aplikasi di Spotify, YouTube Music, Apple Music, dan lainnya, atau dari file playlist di browser. Gratis dan sumber terbuka."
 lang: id
 i18n: sort-alpha
 ---
 
-# Mengurutkan playlist secara alfabetis
+# Mengurutkan playlist Spotify secara alfabetis
 
 Playlist menyimpan urutan lagu saat ditambahkan. Untuk mengurutkannya dari A ke Z menurut judul, dari A ke Z menurut artis, dari yang terlama atau terbaru, atau secara acak, Trackhop menyediakan dua cara: di aplikasi, pada layanan tempat playlist berada, atau dari file playlist di browser Anda. Dengan cara mana pun, playlist aslinya tetap seperti semula.
 

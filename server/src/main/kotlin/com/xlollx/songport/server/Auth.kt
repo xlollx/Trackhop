@@ -28,7 +28,7 @@ class Auth(private val env: ServerEnv) {
         if (mode != AuthMode.BROWSER && mode != AuthMode.LOOPBACK) return null
         val p = provider as? OAuthProvider ?: return null
         val verifier = random(64)
-        val base = callbackBase(host, env.baseUrl)
+        val base = callbackBase(p, host, env.baseUrl)
         // Inside the iPhone app each service comes back as on Android, on the address it has there.
         val inApp = appRedirect != null && mode == AuthMode.BROWSER
         val redirect = if (inApp) "" else redirectFor(base)
@@ -113,6 +113,17 @@ class Auth(private val env: ServerEnv) {
             val path = runCatching { java.net.URI(base).rawPath.orEmpty().trimEnd('/') }.getOrDefault("")
             return "http://${host.trim()}$path"
         }
+
+        /**
+         * [callbackBase] as [provider] takes it: Spotify refuses the name "localhost" and accepts 127.0.0.1, the
+         * same place. The page that shows the address and the sign-in itself both ask here, so they never differ.
+         */
+        fun callbackBase(provider: MusicProvider, host: String?, baseUrl: String): String {
+            val base = callbackBase(host, baseUrl)
+            return if (provider.serviceId == com.xlollx.songport.providers.SpotifyProvider.SERVICE) base.replace(LOCALHOST, "http://127.0.0.1") else base
+        }
+
+        private val LOCALHOST = Regex("""^http://localhost(?=[:/]|$)""", RegexOption.IGNORE_CASE)
 
         /** Whether a service that wants https or 127.0.0.1 refuses this address (a plain-http LAN or hostname address). */
         fun needsRelay(base: String): Boolean {

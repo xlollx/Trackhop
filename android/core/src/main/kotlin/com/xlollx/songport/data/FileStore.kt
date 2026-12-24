@@ -293,6 +293,8 @@ data class StoreData(
     val wrapped: List<Wrapped.Saved> = emptyList(),
     /** What the two sides of a two-way pair with removals both held after its last complete run, by [FileStore.pairKey]. */
     val pairStates: Map<String, PairState> = emptyMap(),
+    /** What each sync's source counted and did not list, by job id: a removal is made only on a gap that lasts. */
+    val listingGaps: Map<String, com.xlollx.songport.sync.ListingGap> = emptyMap(),
     /** The "Missing on my server" list's memory, by entry id (see sync/Wanted): when each was first seen, and the ones ticked. */
     val wanted: Map<String, WantedMark> = emptyMap(),
     /** When that list was first worked out (0 = never yet): what it held then is not news for the webhook. */
@@ -393,6 +395,19 @@ data class PairState(
     val links: Map<String, String> = emptyMap(),
     /** When it was written: a track a service says was added after it is new, whatever the links say. */
     val at: Long = 0,
+    /**
+     * Tracks that only the playlist of a multi sync's member holds and that it does not pass on to the
+     * others, by their id there ([com.xlollx.songport.shared.NwayRestart]): its service never removes a
+     * song, so they may well be ones removed elsewhere. Read by 2.5.0 and up; 2.4.6 leaves it out.
+     */
+    val held: Map<String, com.xlollx.songport.sync.Named> = emptyMap(),
+    /**
+     * By side (as [a] and [b]), the tracks of [links] that Trackhop put there and no listing has shown
+     * yet: a service that answers "added" and lists the song hours later, or never. Not listed is not
+     * removed for these, until they have been listed once. A side that is not in the map is not known:
+     * the state is of a version before 2.5.0.
+     */
+    val unseen: Map<String, Set<String>> = emptyMap(),
 )
 
 /**
@@ -552,6 +567,19 @@ open class FileStore(val dir: File) {
         }
     }
 
+    /** The time as [update] notes it; a test sets its own. */
+    var clock: () -> Long = System::currentTimeMillis
+
+    /**
+     * The syncs at a time of day that never ran and do not say since when that time counts (saved by a
+     * version that did not note it, or noted by a clock since set back) count from now. Asked by whoever starts
+     * the scheduled runs, before it looks for the ones due; nothing is written when there is none.
+     */
+    fun armTimed() {
+        val jobs = data.jobs
+        if (com.xlollx.songport.sync.Timing.armed(jobs, jobs, clock()) !== jobs) update { it.copy(jobs = it.jobs.toList()) }
+    }
+
     fun update(fn: (StoreData) -> StoreData) {
         val next: StoreData
         synchronized(lock) {
@@ -565,8 +593,10 @@ open class FileStore(val dir: File) {
             // And a radio or Shazam sync is on its connector, however it was written (a configuration
             // file, a backup, an older form of the API): sync/RadioConnectors.
             val radio = if (scheduled.jobs !== before.jobs || scheduled.settings.radioStations !== before.settings.radioStations) com.xlollx.songport.sync.RadioConnectors.normalized(scheduled) else scheduled
+            // And a sync at a time of day that never ran says since when its time counts (sync/Timing).
+            val armed = if (radio.jobs !== before.jobs) com.xlollx.songport.sync.Timing.armed(before.jobs, radio.jobs, clock()).let { if (it === radio.jobs) radio else radio.copy(jobs = it) } else radio
             // And the style keys are this version's, whatever wrote them (a backup from before Vinyl was the default): Looks.
-            next = if (radio.settings !== before.settings) Looks.normalized(radio) else radio
+            next = if (armed.settings !== before.settings) Looks.normalized(armed) else armed
             _state.value = next
             // Nothing changed (given an equal state, the flow keeps the one it had): nothing to write, as
             // when a run puts again the matches it used the same day. A write that failed is tried again.
@@ -677,9 +707,16 @@ open class FileStore(val dir: File) {
     fun upsertJob(job: SyncJob) = update { d ->
         // Turned on here: from now on this is the device that schedules it.
         val saved = if (job.enabled && job.scheduledOn != null) job.copy(scheduledOn = null) else job
-        if (d.jobs.any { it.id == saved.id }) d.copy(jobs = d.jobs.map { if (it.id == saved.id) saved else it })
+        val old = d.jobs.firstOrNull { it.id == saved.id }
+        if (old != null) d.copy(jobs = d.jobs.map { if (it.id == saved.id) saved else it }, listingGaps = gapsAfter(d, old, saved))
         else d.copy(jobs = d.jobs + saved)
     }
+
+    /** The gaps of [d] with [old] changed to [now]: of another source nothing is known yet, although the sync has already run. */
+    private fun gapsAfter(d: StoreData, old: SyncJob, now: SyncJob) =
+        if (sideOf(old) == sideOf(now) || (now.id !in d.listingGaps && old.lastRunEpoch == 0L)) d.listingGaps
+        else d.listingGaps + (now.id to com.xlollx.songport.sync.ListingGap(sideOf(now)))
+    private fun sideOf(job: SyncJob) = sideKey(job.source.provider, job.source.playlistId)
 
     /**
      * [change] made to the sync [id] as it is stored at this very moment, in one step: what a copy
@@ -692,7 +729,7 @@ open class FileStore(val dir: File) {
             val old = d.jobs.firstOrNull { it.id == id } ?: return@update d
             found = true
             val now = change(old).let { if (it.enabled && it.scheduledOn != null) it.copy(scheduledOn = null) else it }
-            if (now == old) d else d.copy(jobs = d.jobs.map { if (it.id == id) now else it })
+            if (now == old) d else d.copy(jobs = d.jobs.map { if (it.id == id) now else it }, listingGaps = gapsAfter(d, old, now))
         }
         return found
     }
@@ -743,6 +780,14 @@ open class FileStore(val dir: File) {
         }
     }
 
+    fun listingGap(jobId: String): com.xlollx.songport.sync.ListingGap? = data.listingGaps[jobId]
+
+    /** Writes what [jobId]'s source counted and did not list; those of syncs that no longer exist go. */
+    fun putListingGap(jobId: String, gap: com.xlollx.songport.sync.ListingGap) = update { d ->
+        val jobs = d.jobs.map { it.id }.toHashSet()
+        d.copy(listingGaps = (d.listingGaps + (jobId to gap)).filterKeys { it in jobs })
+    }
+
     /** Forgets the pair's state (the option was turned off): turned on again, it starts from a new one. */
     fun dropPairState(job: SyncJob) {
         val key = pairKey(job.id, job.linkedJobId ?: job.id)
@@ -789,6 +834,9 @@ open class FileStore(val dir: File) {
                 // Stopped before its turn: that turn has passed, and what its last real run left still stands.
                 lastReportId = if (report.stopped) it.lastReportId else report.id,
             ) else it },
+            // Its first run, also one that failed: from here on it is no sync of before 2.5.0, which has no such line ([com.xlollx.songport.sync.ListingGap]).
+            listingGaps = d.jobs.firstOrNull { it.id == report.jobId && it.lastRunEpoch == 0L && it.id !in d.listingGaps }
+                ?.let { d.listingGaps + (it.id to com.xlollx.songport.sync.ListingGap(sideOf(it))) } ?: d.listingGaps,
         ).let { n -> n.copy(dailyResume = com.xlollx.songport.sync.DailyResume.after(n, report)) }
     }
 
@@ -951,6 +999,13 @@ open class FileStore(val dir: File) {
             if (m.size > MAX_CACHE) m = m.entries.drop(m.size - MAX_CACHE).associate { it.key to it.value }
             d.copy(presentUnlisted = m)
         }
+    }
+
+    /** [playlistId] lists [trackIds] now: gone from there later, they were removed, and may be added again. */
+    fun shownListed(dstProvider: String, playlistId: String, trackIds: Collection<String>) {
+        if (data.presentUnlisted.isEmpty()) return
+        val shown = trackIds.mapNotNullTo(HashSet()) { id -> presentKey(dstProvider, playlistId, id).takeIf { it in data.presentUnlisted } }
+        if (shown.isNotEmpty()) update { d -> d.copy(presentUnlisted = d.presentUnlisted - shown) }
     }
 
     /**
@@ -1138,6 +1193,7 @@ open class FileStore(val dir: File) {
             d.copy(
                 jobs = d.jobs.filter { it.id != id }, removalConfirmations = d.removalConfirmations - id, shrinkConfirmations = d.shrinkConfirmations - id,
                 pairStates = d.pairStates.filterKeys { id !in it.split('|') },
+                listingGaps = d.listingGaps - id,
                 // Handed over: the card goes, the sync stays on the server (deleted there on its page).
                 handedOver = d.handedOver - id,
                 serverPairs = d.serverPairs - id,

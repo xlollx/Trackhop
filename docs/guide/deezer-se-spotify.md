@@ -16,7 +16,10 @@ Trackhop आपकी Deezer प्लेलिस्ट और पसंदी�
 - Android 8.0 या नए वर्शन पर [Trackhop](https://github.com/xlollx/Trackhop/releases/latest) (यह
   [F-Droid](https://f-droid.org/packages/com.xlollx.songport/) पर भी उपलब्ध है), या [Trackhop Desktop](desktop) /
   [Docker सर्वर](docker)।
-- आपका Deezer अकाउंट और Spotify अकाउंट (मुफ़्त या Premium)।
+- आपका Deezer अकाउंट और Spotify अकाउंट।
+  Android ऐप में मुफ़्त Spotify खाता काफ़ी है: GitHub या F-Droid वाला ऐप सीधे, Google Play या AppGallery
+  वाला मुफ़्त [Trackhop Bridge](google-play-version) जोड़ने पर। बाकी मामलों में आपकी अपनी Spotify कुंजी
+  चाहिए, जो Spotify सिर्फ़ Premium खातों को देता है।
 
 ## चरण-दर-चरण
 
@@ -24,6 +27,8 @@ Trackhop आपकी Deezer प्लेलिस्ट और पसंदी�
 2. **Spotify कनेक्ट करें**।
 3. *Syncs → New sync*: स्रोत में *Deezer* और कोई प्लेलिस्ट चुनें (या अपने पसंदीदा गानों के लिए *Liked songs*), लक्ष्य में *Spotify* और
    *create a new playlist* चुनें। एक साथ कई प्लेलिस्ट के लिए: *Tools → Transfer many playlists*।
+   यह विकल्प Android ऐप में है; Desktop और Docker पर *Playlists* में सेवा खोलें, प्लेलिस्ट पर टिक करें, चुनें कि उन्हें कहाँ कॉपी करना है और
+   *Copy* दबाएँ।
 4. **Preview** खोलें, सिंक चलाएँ और जिन गानों के लिए कोई विकल्प चुनना ज़रूरी है उन्हें **review** में जाँचें।
 
 ## ध्यान देने योग्य बातें
@@ -32,8 +37,8 @@ Trackhop आपकी Deezer प्लेलिस्ट और पसंदी�
   यह पूछता है; बाद में *Accounts → ⋮ → Deezer profile* से भी चुन सकते हैं)।
 - Deezer के आधिकारिक API से (यह सिर्फ़ उनके लिए है जिनके पास पहले से ऐप ID है: Trackhop का अपना कोई ऐप ID नहीं है और Deezer अब नए ID नहीं
   बनाता), प्लेलिस्ट में ISRC कोड नहीं आता, इसलिए गानों का मिलान शीर्षक,
-  कलाकार, एल्बम और अवधि से किया जाता है; क्विक साइन-इन ISRC को भी पढ़ता है। जिन मिलानों पर संदेह हो वे
-  review में जाते हैं, उन्हें अंदाज़े से कभी नहीं जोड़ा जाता।
+  कलाकार, एल्बम और अवधि से किया जाता है; क्विक साइन-इन ISRC को भी पढ़ता है। संदिग्ध मिलान भी जोड़ा जा
+  सकता है: बाद में वह **review** में दिखता है, वहाँ उसे जाँच लें।
 - किसी सार्वजनिक Deezer प्लेलिस्ट को सिर्फ़ उसके लिंक से, Deezer में साइन इन किए बिना भी सिंक किया जा सकता है।
 - इसी तरह YouTube Music, Apple Music, TIDAL, Amazon Music, Navidrome, Jellyfin और
   Plex पर भी ट्रांसफ़र किया जा सकता है।

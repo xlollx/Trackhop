@@ -22,6 +22,10 @@ on:
         description: With "only" - just the full build on API 34 (a check in between; the last one without this)
         type: boolean
         default: false
+      times:
+        description: With "only" - run them this many times, one after the other (for a test that fails now and then)
+        type: string
+        default: "1"
 
 permissions:
   contents: read
@@ -98,6 +102,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           API: 34
+          TIMES: ${{ inputs.only && inputs.times || 1 }}
           FLAVORS: ${{ matrix.on34 }}
           CLASSES: ${{ inputs.only || matrix.classes34 }}
           NUM_SHARDS: ${{ matrix.shards }}
@@ -118,6 +123,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           API: 30
+          TIMES: ${{ inputs.only && inputs.times || 1 }}
           FLAVORS: ${{ matrix.on30 }}
           CLASSES: ${{ inputs.only || matrix.classes30 }}
         with:
@@ -173,10 +179,14 @@ jobs:
 
       - name: Result
         working-directory: android
+        env:
+          TIMES: ${{ inputs.only && inputs.times || 1 }}
         run: |
           bad=0
           for run in ${{ matrix.on34 && format('$(printf "%s-api34 " {0})', matrix.on34) || '' }} ${{ matrix.on30 && format('{0}-api30', matrix.on30) || '' }}; do
-            s=$(cat "ui-out/$run/status" 2>/dev/null || echo "none: it did not run")
-            [ "$s" = "0" ] || { echo "::error::UI tests failed on $run (gradle exit $s)"; bad=1; }
+            for n in "" $(seq -f '-%g' 2 "$TIMES"); do
+              s=$(cat "ui-out/$run$n/status" 2>/dev/null || echo "none: it did not run")
+              [ "$s" = "0" ] || { echo "::error::UI tests failed on $run$n (gradle exit $s)"; bad=1; }
+            done
           done
           exit $bad

@@ -19,6 +19,9 @@ sonraki çalıştırmada YouTube Music'te de görünür. Ücretsizdir, açık ka
   F-Droid, Obtainium veya GitHub'dan edinebilirsiniz. Telefonunuz yok mu? [Trackhop Desktop](desktop) ile aynı işlemi
   Windows, macOS ve Linux'ta da yapabilirsiniz.
 - Spotify ve YouTube Music hesaplarınız.
+  Android uygulamasında ücretsiz Spotify hesabı yeterlidir: GitHub veya F-Droid sürümünde doğrudan, Google
+  Play veya AppGallery sürümünde ücretsiz [Trackhop Bridge](google-play-version) eklenince. Aksi hâlde
+  kendi Spotify anahtarınız gerekir; Spotify bunu yalnızca Premium hesaplara verir.
 
 ## Adım adım
 

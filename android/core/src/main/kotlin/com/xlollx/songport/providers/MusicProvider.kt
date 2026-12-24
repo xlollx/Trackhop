@@ -33,6 +33,13 @@ interface MusicProvider {
      */
     val listsEveryLike: Boolean get() = true
     /**
+     * A list of the liked songs that the service cut short shows as such: the service counts them
+     * ([likedCount]), the connector itself holds the listing to the server's count, or they all come in
+     * one answer. Where neither is so a page left out looks like a few likes taken back, and those pass the
+     * engine's own bounds: Liked songs there give and receive in a multi sync, and are not kept equal ([roleOf]).
+     */
+    val likesComeWhole: Boolean get() = false
+    /**
      * [playlistId] is where this service keeps the songs its user likes: [LIKED_ID], or a playlist of its
      * own among the others (Amazon Music). The app marks it with a heart and offers no rename, no delete and
      * no change of visibility there, as the service keeps it; everything else treats it as listed.
@@ -95,6 +102,10 @@ interface MusicProvider {
      * "Experimental" where it would say "alpha" or "beta", with a note. Takes the place of both.
      */
     val experimental: Boolean get() = false
+    /** Not on a public API of the service, though its sign-in is not a web page's: said, and listed, with the web connectors. */
+    val unofficial: Boolean get() = false
+    /** Name of the string that says what [experimental] means for this service, where it is shown. */
+    val experimentalNoteName: String get() = "experimental_note"
 
     /**
      * Quale strada verso il servizio e' questa, quando ce n'e' piu' d'una: la piu' semplice (accesso
@@ -107,9 +118,11 @@ interface MusicProvider {
     /** Le varianti dello stesso servizio (API e web) si raggruppano sotto questo nome. */
     val familyName: String get() = displayName
     /** Its chip in "Which service?" (see [ServiceCatalog]): override here, or add a line there. */
-    val category: ServiceCatalog.Category get() = ServiceCatalog.info(serviceId).category
+    val category: ServiceCatalog.Category get() = catalogInfo.category
     /** Other names the chooser's search finds it by ("Navidrome" for Subsonic, "Plexamp" for Plex). */
-    val aliases: List<String> get() = ServiceCatalog.info(serviceId).aliases
+    val aliases: List<String> get() = catalogInfo.aliases
+    /** What "Which service?" knows of it: its line in [ServiceCatalog], or its own where a build without the connector must not name it. */
+    val catalogInfo: ServiceCatalog.Info get() = ServiceCatalog.info(serviceId)
 
     enum class Route { EASY, OFFICIAL }
 
@@ -138,6 +151,13 @@ interface MusicProvider {
      * verso questi servizi aggiungono soltanto, e lo segnalano nel report.
      */
     val canRemoveTracks: Boolean get() = true
+
+    /**
+     * What keeps [playlistId] (null: a playlist still to be made) from being written, emptied of a song
+     * or read back, for this account, beyond the flags above: see [roleOf], the only one to read it.
+     * From what is kept on the device; the service is never asked.
+     */
+    fun limits(ctx: Env, playlistId: String?): PlaylistLimits = PlaylistLimits.NONE
 
     /**
      * True when the service says which entries of a playlist it can no longer play (Spotify, Deezer,
@@ -248,6 +268,18 @@ interface MusicProvider {
      * (Jellyfin, Emby, Plex): asking again with other artists would only repeat the same requests.
      */
     val searchesTitleOnly: Boolean get() = false
+    /**
+     * Every song the server has by the artist called one of [names] (the likeliest first), whatever its
+     * title, songs on others' albums included where the server tells them: what a sync and the manual
+     * search look through when a search by title brings nothing close (#220). The caller reads an
+     * artist once in a run. Empty where the service has no such list, or no such artist.
+     */
+    suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> = emptyList()
+    /**
+     * True where a sync scores every one of the [artistSongs] (Jellyfin and Emby, whose search has done
+     * so since #57), not only those a search by title would bring ([com.xlollx.songport.sync.Matcher.wouldFind]).
+     */
+    val scoresAllOfArtist: Boolean get() = false
     /**
      * True for a personal server whose search answers carry each song's file path ([Track.path]:
      * Subsonic, Jellyfin, Emby, Plex): a source song with a path of its own (an iTunes library) is

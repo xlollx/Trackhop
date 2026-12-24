@@ -154,6 +154,7 @@ The Desktop version from the Microsoft Store has the official connections only.
 | | ✓ | ✓ | ✓ | Official (preview): only with an app id you already have; Trackhop has no Deezer app of its own and Deezer no longer creates new ones | All builds |
 | **LiveOne** | ✓ | ✓ | — | Quick sign-in (liked songs only) | GitHub, F-Droid, Desktop, Docker · plugin |
 | [**KKBOX**](https://trackhop.org/guide/kkbox) (preview, catalogue only) | ✓ | — | — | Paste a public playlist or chart link; your own free Open API key (Client ID and secret) | All builds |
+| [**Yandex Music**](https://trackhop.org/guide/yandex-music) (experimental, read only) | ✓ | — | — | With a token of your own: your playlists and liked songs. Unofficial, not yet tried by us on a real account; works only where Yandex Music does | GitHub, F-Droid, Desktop, Docker |
 | **Navidrome / Subsonic** (Airsonic, Gonic, Ampache, LMS) | ✓ | ✓ | ✓ | Your server's address and login | All builds |
 | **Funkwhale** (preview) | ✓ | ✓ | ✓ | Your pod's address, your username and the Subsonic password from your Funkwhale settings | All builds |
 | **Jellyfin** | ✓ | ✓ | ✓ | Your server's address and login | All builds |
@@ -332,12 +333,13 @@ reports are what make it better: if something does not work as it should, say so
 - **How to report**: open an [issue](https://github.com/xlollx/Trackhop/issues/new/choose) and attach
   the **technical details report** (Settings → *Sync log* → *Share technical details*): versions, connectors, the
   last sync steps and plugin statistics; read it before you post it (names of playlists and songs stay in it). Italian is welcome.
+- **Yandex Music**: we have not been able to try it on a real account. If you use it, [tell us how it goes](https://trackhop.org/guide/yandex-music#report-how-it-went).
 - **Questions and ideas**: [Discussions](https://github.com/xlollx/Trackhop/discussions): ask how to
   set something up (Q&A), share an idea and vote on others' (Ideas), or show your setup.
 - **Known rough edges**: see [Known limits](#known-limits). Matching depends on each catalogue's search:
   a track "not found" is usually missing or titled differently on the destination, and the review
   screen exists for those.
-- **A service from your country**: Yandex Music, VK Music, NetEase Cloud Music with an account, QQ Music,
+- **A service from your country**: VK Music, NetEase Cloud Music with an account, QQ Music,
   Melon, KKBOX, Pandora and other services that only work in some countries cannot be reached from here.
   If you use one, a capture of its website (the app records it for you) is what makes a connector
   possible: [how to capture it and what to send](https://trackhop.org/guide/help-add-a-service).
@@ -560,6 +562,7 @@ The technical side of each connector (for a quick overview, see [Music services 
 | Libre.fm | read; loves with a session, preview | username (+ password once, for a session) | nothing: GNU FM takes any 32 character API key, a placeholder is sent | The Audioscrobbler 2.0 API of GNU FM at `libre.fm/2.0/`, through the Last.fm code (`AudioscrobblerProvider`): `user.getlovedtracks`, `user.getrecenttracks`, `track.love/unlove`; the session by `auth.getMobileSession` with the `authToken` (md5 of the user and the md5 of the password), never the password. |
 | Maloja | read-only, preview | server URL (and an away URL), API key optional | nothing | The native API at `/apis/mlj_1`: `test` (checks the key), `scrobbles` (latest 200), `charts/tracks` (all time, `in=thismonth`). Source only. |
 | KKBOX | catalogue only, preview | none: the user's own Open API Client ID and secret | **never shipped**: the user's own | The Open API v1.1 with the client credentials flow (`account.kkbox.com/oauth2/token`): `shared-playlists`, `charts`, `featured-playlists`, `new-hits-playlists` and their `/tracks`, territory TW. Public pages are behind a bot check, so they are not read. |
+| Yandex Music | experimental, read-only, not yet tried by us on a real account; GitHub/F-Droid builds, Docker and Desktop (not the Microsoft Store's) | a token the user pastes; Trackhop has no way to get one, no client ID and none of the official apps' headers | nothing | Unofficial, `api.music.yandex.net`, in a module of its own (`android/yandex`) the store builds do not depend on. Six requests, all reads (`YandexMusicProvider.Call`): account status, own and saved playlists, one playlist, liked songs, songs by id (100 at a time). Playlists keep their order and repeats, likes are newest first. A list cut short is an error, and one a song or two short removes nothing from a target. No ISRC. Answers only in Russia, Belarus and Kazakhstan |
 | Files | complete | | | Import/export through the system file picker, or "Paste a list". |
 | SoundCloud | your account (sets, likes: read, create, add, remove; preview) built into the GitHub/F-Droid build and in the Trackhop Bridge; public links read-only on every non-Play build and the server; unofficial | none: paste a public set or likes link | nothing | No public API for new apps, so the link is read the way soundcloud.com's web player reads it, with the client id the site ships in its scripts. Sets (playlists, albums, EPs, unlisted ones with their secret link) and a user's public likes page; nothing to sign in to, never a destination. ISRC and album only where the uploader filled in the label metadata; otherwise "Artist - Title" is split from the title. Not an official route, may break without notice: the app then says it needs an update. |
 | NetEase Cloud Music, QQ Music | public links, read-only, unofficial; GitHub/F-Droid build, Docker and Desktop from the site only | none: paste a public playlist link | nothing | No interface for third-party apps, so a public playlist is read the way the sites' own pages read it, with no account: title, artists, album and duration, no ISRC. Never a destination, never a sign-in. Not an official route, may break without notice: the app then says it needs an update. [More](https://trackhop.org/guide/netease-qq-music). |
@@ -754,6 +757,7 @@ Trackhop/
     ├── build.gradle, settings.gradle, gradle.properties
     ├── core/                      # the engine without Android (model, matching, connectors, sync), shared with server/
     ├── ytm/                       # the YouTube Music web client without Android, shared by bridge/ and server/
+    ├── yandex/                    # the Yandex Music connector, read only: GitHub/F-Droid build and server/, never the store builds
     ├── bridge/                    # the built-in web connectors (GitHub/F-Droid build): WebView sign-ins and players
     └── app/
         ├── build.gradle           # build parameters: client IDs, release signing from env/secrets
@@ -936,10 +940,14 @@ public issue.
   [Doggo785](https://github.com/Doggo785) (#87, Deezer liked songs in the right order; #137, Telegram notifications in a group topic),
   [dazzlejacket](https://github.com/dazzlejacket) (#46 and four fixes from their fork: Apple Music playlists
   that are filled right after being created, slower searches when a service refuses a burst, ISRC lookups,
-  imported files as the source of a sync).
+  imported files as the source of a sync),
+  [ivan-s-2001](https://github.com/ivan-s-2001) (from their fork: the idea of reading Yandex Music playlists
+  and likes, and the order of the likes).
 - Reports and ideas: [raykai](https://github.com/raykai) (#67, #95, #96, #102, #103), [ingoau](https://github.com/ingoau) (#68, #69),
   [Echo-Phyber](https://github.com/Echo-Phyber) (#94), [5BosGaming](https://github.com/5BosGaming) (#120),
   [carvalho-jefferson](https://github.com/carvalho-jefferson) (#138).
+
+**Testing on real devices.** This project is tested with BrowserStack.
 
 ## Formerly Songport
 
@@ -999,8 +1007,8 @@ How Deezer (web) moves to a Family plan's profile (#82) follows the idea of
 - The connectors marked *preview* or *experimental* in the app have had limited real-world use: the
   app says so and asks for reports.
 - YouTube (official API): the daily quota is 100 searches per key (their own bucket since June 2026), plus 10,000 units for the rest; long syncs
-  need the Bridge or several days. Video title parsing is not perfect (doubtful tracks end up in
-  "not found", never added by guesswork).
+  need the Bridge or several days. Video title parsing is not perfect: a doubtful match
+  may be added, and is then listed in the review.
 - YouTube Music through the Bridge: Google's abuse detection can block the address for a few minutes
   after many searches; the app waits the declared time and resumes, so a first sync of a thousand
   tracks can take an hour or two.
@@ -1016,8 +1024,8 @@ How Deezer (web) moves to a Family plan's profile (#82) follows the idea of
 - SoundCloud: no public API for new apps. Signing in with your account (GitHub, F-Droid, or the Bridge)
   is preview; pasted public links are read only. Store builds without the Bridge use files.
 - Matching is by title, artists and duration (and ISRC when both sides expose it): remixes, live
-  versions and covers are kept apart on purpose, and a track with a different title on the
-  destination ends up in the review screen rather than being guessed.
+  versions and covers are kept apart on purpose, a track with a different title on the
+  destination ends up in the review screen, and a doubtful match may be added and is then listed there too.
 - Minimum schedule offered: 1 hour (WorkManager would allow 15 minutes, API quotas would not).
 - Scheduled syncs run on the phone: some manufacturers kill background apps. *Settings* has a button
   to exclude the app from battery optimisation.

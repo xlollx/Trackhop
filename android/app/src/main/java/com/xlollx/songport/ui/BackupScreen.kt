@@ -60,6 +60,7 @@ import com.xlollx.songport.model.Schedule
 import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.sync.BackupExport
+import com.xlollx.songport.sync.AppTasks
 import com.xlollx.songport.sync.FullBackup
 import com.xlollx.songport.sync.Scheduler
 import kotlinx.coroutines.Dispatchers
@@ -112,22 +113,22 @@ fun BackupScreen(onClose: () -> Unit) {
                 // Behind the release switch: off, an encrypted file is said to be a newer feature's, never misread.
                 sealed != null -> if (com.xlollx.songport.Features.v2(store.data.settings)) pendingLocked = sealed
                     else snackbar.showSnackbar(ctx.getString(R.string.backup_full_newer), duration = androidx.compose.material3.SnackbarDuration.Long)
-                else -> read.onSuccess { pending = it }.onFailure { snackbar.showSnackbar(ctx.getString(R.string.backup_config_invalid)) }
+                else -> read.onSuccess { pending = it }.onFailure { snackbar.showSnackbar(unreadable(ctx, it), duration = androidx.compose.material3.SnackbarDuration.Long) }
             }
         }
     }
-    // What a restored set-up needs and this phone does not have (RestoreMissing.kt).
-    var missing by remember { mutableStateOf<List<String>>(emptyList()) }
-    RestoreMissingDialog(missing) { missing = emptyList() }
+    // What a restored set-up needs and this phone does not have, and what is to be chosen again (RestoreMissing.kt).
+    var after by remember { mutableStateOf(AfterRestore()) }
+    var scheduleOpen by rememberSaveable { mutableStateOf(false) }
     // A restore started here ends whenever this screen is showing: its outcome is said once.
-    val restoreDone by com.xlollx.songport.sync.AppTasks.restore.finished.collectAsState()
+    val restoreDone by AppTasks.restore.finished.collectAsState()
     LaunchedEffect(restoreDone) {
         val done = restoreDone ?: return@LaunchedEffect
-        com.xlollx.songport.sync.AppTasks.restore.finished.value = null
+        AppTasks.restore.finished.value = null
         // In the screen's scope: clearing [finished] restarts this effect, which would cancel the snackbar.
         scope.launch {
             done.onSuccess { r ->
-                missing = missingLines(ctx, r.missing)
+                after = AfterRestore(missingLines(ctx, r.missing), r.again)
                 // Scheduled syncs from another device arrive turned off: said here, and on their cards.
                 val paused = if (r.paused > 0) "\n" + ctx.getString(R.string.backup_config_paused, r.paused, r.from.ifBlank { ctx.getString(R.string.backup_device_other) }) else ""
                 snackbar.showSnackbar(
@@ -141,7 +142,7 @@ fun BackupScreen(onClose: () -> Unit) {
         snackbar = snackbar,
         locked = pendingLocked,
         onLockedDone = { pendingLocked = null },
-        onMissing = { missing = it },
+        onAfter = { after = it },
     )
     pending?.let { snap ->
         val s = ConfigBackup.summary(snap)
@@ -151,7 +152,8 @@ fun BackupScreen(onClose: () -> Unit) {
             text = {
                 val channels = pendingChannels.size
                 Text(
-                    stringResource(R.string.backup_config_confirm_body, s.syncs, s.matches, s.files, s.writtenBy.ifBlank { "Trackhop" }) +
+                    stringResource(R.string.backup_config_confirm_body, s.syncs, s.chosen, s.files, s.writtenBy.ifBlank { "Trackhop" }) +
+                        "\n\n" + stringResource(R.string.backup_confirm_settings) +
                         // Channels that came with the file stay off until turned on here: a shared file must not send anywhere by itself.
                         if (channels > 0) "\n\n" + androidx.compose.ui.res.pluralStringResource(R.plurals.backup_config_channels, channels, channels) else "",
                 )
@@ -161,7 +163,7 @@ fun BackupScreen(onClose: () -> Unit) {
                     pending = null
                     // In the app's own scope (AppTasks): leaving this screen right away neither loses the
                     // outcome nor leaves the imported syncs without their schedules until the next start.
-                    com.xlollx.songport.sync.AppTasks.restore(ctx, snap, pendingChannels)
+                    AppTasks.restore(ctx, snap, pendingChannels)
                 }) { Text(stringResource(R.string.backup_config_restore_action)) }
             },
             dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.cancel)) } },
@@ -195,7 +197,8 @@ fun BackupScreen(onClose: () -> Unit) {
                 (if (r.failed.isNotEmpty()) " · " + r.failed.first() else ""),
         ) }
     }
-    var scheduleOpen by rememberSaveable { mutableStateOf(false) }
+    RestoreMissingDialog(after, settings, onSchedule = { scheduleOpen = true }, onFolder = { pickFolder.launch(null) }) { after = AfterRestore() }
+    // After the window above, to open over it.
     if (scheduleOpen) ChoiceDialog(
         stringResource(R.string.editor_schedule),
         listOf(Schedule.MANUAL, Schedule.DAILY, Schedule.WEEKLY).map { it to scheduleLabel(it) },
@@ -224,6 +227,8 @@ fun BackupScreen(onClose: () -> Unit) {
                 PrefRow(Icons.Filled.Save, stringResource(R.string.backup_config_save), null, chevron = false) { save.launch(ConfigBackup.fileName()) }
                 // 1.18, behind the release switch: the same file with the sign-ins, locked with a password.
                 if (com.xlollx.songport.Features.v2(settings)) FullBackupSaveRow(snackbar)
+                val shared = remember(data.groups, data.collections) { ConfigBackup.sharedLeft(data) }
+                if (shared > 0) PrefBlock { Text(stringResource(R.string.backup_shared_stay, shared), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 PrefRow(Icons.Filled.Restore, stringResource(R.string.backup_config_restore), null, chevron = false) { open.launch(arrayOf("*/*")) }
             }
             PrefSection(stringResource(R.string.backup_playlists_section), accent = JobColor.GREEN, description = stringResource(R.string.tools_backup_desc, LocalFilesProvider.KEEP_VERSIONS)) {
@@ -350,15 +355,6 @@ private fun PasswordField(value: String, onChange: (String) -> Unit, label: Stri
     )
 }
 
-/** An encrypted file opened: what it holds, and the two questions asked before it comes in. */
-private class FullPending(
-    val snapshot: ConfigBackup.Snapshot,
-    val channels: List<com.xlollx.songport.notify.Notify.Channel>,
-    val secrets: EncryptedBackup.Secrets,
-    /** This device's own sign-ins the file would replace, and its web services (replaced only where this device has them), as people read them. */
-    val conflicts: List<String>,
-)
-
 /**
  * The import of an encrypted full backup ([locked], its text): the password, then what it holds with
  * the two choices (this device replaces the other one; replace the sign-ins already here), both off
@@ -366,14 +362,36 @@ private class FullPending(
  * web sessions through the connectors).
  */
 @Composable
-private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLockedDone: () -> Unit, onMissing: (List<String>) -> Unit) {
+private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLockedDone: () -> Unit, onAfter: (AfterRestore) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val store = remember { Store.get(ctx) }
     var password by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
     var opening by remember { mutableStateOf(false) }
-    var full by remember { mutableStateOf<FullPending?>(null) }
+    var full by remember { mutableStateOf<AppTasks.Encrypted?>(null) }
+    val restoreDone by AppTasks.restoreEncrypted.finished.collectAsState()
+    LaunchedEffect(restoreDone) {
+        val done = restoreDone ?: return@LaunchedEffect
+        AppTasks.restoreEncrypted.finished.value = null
+        // In the screen's scope, as the plain file's outcome above.
+        scope.launch {
+            done.onSuccess { d ->
+                val r = d.summary
+                onAfter(AfterRestore(missingLines(ctx, r.missing, webSignIns = d.restored.web != null && !d.webOk), r.again))
+                val lines = buildList {
+                    add(ctx.getString(R.string.backup_config_restored, r.syncs))
+                    if (r.plugins > 0) add(ctx.getString(R.string.plugins24_restored, r.plugins))
+                    add(ctx.getString(R.string.backup_full_restored, d.restored.signIns))
+                    if (d.restored.kept.isNotEmpty()) add(ctx.getString(R.string.backup_full_kept, d.restored.kept.size))
+                    if (d.restored.webSkipped) add(ctx.getString(R.string.backup_full_web_skipped))
+                    if (!d.webOk) add(ctx.getString(R.string.backup_full_web_failed))
+                    if (r.paused > 0) add(ctx.getString(R.string.backup_config_paused, r.paused, r.from.ifBlank { ctx.getString(R.string.backup_device_other) }))
+                    if (d.replacedDevice) add(ctx.getString(R.string.backup_full_reminder))
+                }
+                snackbar.showSnackbar(lines.joinToString("\n"), duration = androidx.compose.material3.SnackbarDuration.Long, withDismissAction = true)
+            }.onFailure { snackbar.showSnackbar(it.userMessage(ctx)) }
+        }
+    }
     if (locked != null) {
         FitDialog(
             onDismissRequest = { password = ""; wrong = false; onLockedDone() },
@@ -398,7 +416,7 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLo
                                 val web = opened.secrets.web
                                 // Nothing is sent to the connectors before the person confirms: the web services are named as the file has them.
                                 val webHere = if (web?.platform == EncryptedBackup.WEB_BRIDGE) FullBackup.webServices(web) else emptyList()
-                                FullPending(
+                                AppTasks.Encrypted(
                                     snap, com.xlollx.songport.notify.Notify.inBackup(opened.plain), opened.secrets,
                                     EncryptedBackup.conflicts(ctx.env, opened.secrets, EncryptedBackup.WEB_BRIDGE).map { FullBackup.signInName(ctx, it) } + webHere,
                                 )
@@ -408,7 +426,7 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLo
                         r.onSuccess { full = it; wrong = false; onLockedDone() }
                             .onFailure { e ->
                                 if (e is EncryptedBackup.WrongPassword) wrong = true
-                                else { onLockedDone(); snackbar.showSnackbar(ctx.getString(if (e is EncryptedBackup.Newer) R.string.backup_full_newer else R.string.backup_config_invalid)) }
+                                else { onLockedDone(); snackbar.showSnackbar(unreadable(ctx, e), duration = androidx.compose.material3.SnackbarDuration.Long) }
                             }
                     }
                 }) { Text(stringResource(R.string.backup_full_unlock)) }
@@ -426,7 +444,8 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLo
             title = { Text(stringResource(R.string.backup_config_confirm_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.backup_full_confirm_body, s.syncs, s.matches, s.files, s.writtenBy.ifBlank { "Trackhop" }))
+                    Text(stringResource(R.string.backup_full_confirm_body, s.syncs, s.chosen, s.files, s.writtenBy.ifBlank { "Trackhop" }))
+                    Text(stringResource(R.string.backup_confirm_settings))
                     Text(stringResource(R.string.backup_full_contents, f.secrets.count, webCount))
                     Text(stringResource(R.string.backup_full_adds))
                     if (f.channels.isNotEmpty()) Text(androidx.compose.ui.res.pluralStringResource(R.plurals.backup_config_channels, f.channels.size, f.channels.size))
@@ -445,38 +464,8 @@ private fun FullBackupDialogs(snackbar: SnackbarHostState, locked: String?, onLo
             confirmButton = {
                 TextButton(onClick = {
                     full = null
-                    val replaceDevice = replacesDevice
-                    val replace = replaceSignIns
-                    scope.launch {
-                        val done = withContext(Dispatchers.IO) {
-                            runCatching {
-                                val env = ctx.env
-                                val summary = ConfigBackup.import(env, f.snapshot, replacesOther = replaceDevice)
-                                com.xlollx.songport.notify.Notify.restore(env, f.channels)
-                                val restored = EncryptedBackup.restore(env, f.secrets, replace, EncryptedBackup.WEB_BRIDGE)
-                                val webOk = restored.web?.let { FullBackup.restoreWeb(ctx, it, replace) } ?: true
-                                // Looked at again: the web plugins' keys are back by now.
-                                val left = com.xlollx.songport.plugins.PluginNeeds.missing(env, f.snapshot)
-                                Triple(summary.copy(missing = left), restored, webOk)
-                            }
-                        }
-                        done.onSuccess { (r, restored, webOk) ->
-                            store.data.jobs.forEach { Scheduler.apply(ctx, it) }
-                            Scheduler.applyKeepAlive(ctx)
-                            onMissing(missingLines(ctx, r.missing, webSignIns = restored.web != null && !webOk))
-                            val lines = buildList {
-                                add(ctx.getString(R.string.backup_config_restored, r.syncs))
-                                if (r.plugins > 0) add(ctx.getString(R.string.plugins24_restored, r.plugins))
-                                add(ctx.getString(R.string.backup_full_restored, restored.signIns))
-                                if (restored.kept.isNotEmpty()) add(ctx.getString(R.string.backup_full_kept, restored.kept.size))
-                                if (restored.webSkipped) add(ctx.getString(R.string.backup_full_web_skipped))
-                                if (!webOk) add(ctx.getString(R.string.backup_full_web_failed))
-                                if (r.paused > 0) add(ctx.getString(R.string.backup_config_paused, r.paused, r.from.ifBlank { ctx.getString(R.string.backup_device_other) }))
-                                if (replaceDevice) add(ctx.getString(R.string.backup_full_reminder))
-                            }
-                            snackbar.showSnackbar(lines.joinToString("\n"), duration = androidx.compose.material3.SnackbarDuration.Long, withDismissAction = true)
-                        }.onFailure { snackbar.showSnackbar(it.userMessage(ctx)) }
-                    }
+                    // As the plain file's: in the app's own scope, whatever becomes of this screen.
+                    AppTasks.restoreEncrypted(ctx, f, replacesDevice, replaceSignIns)
                 }) { Text(stringResource(R.string.backup_config_restore_action)) }
             },
             dismissButton = { TextButton(onClick = { full = null }) { Text(stringResource(R.string.cancel)) } },

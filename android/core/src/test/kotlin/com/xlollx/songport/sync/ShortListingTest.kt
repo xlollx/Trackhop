@@ -42,8 +42,9 @@ class ShortListingTest {
 
     @After fun tearDown() { Providers.testDoubles = emptyList(); shrinkRereadMs = reread }
 
-    private fun job(mirror: Boolean = true) = SyncJob(
-        id = "j", name = "mirror", source = PlaylistRef("ssrc", "p", "p"), target = PlaylistRef("sdst", "t", "t"), mirrorRemovals = mirror,
+    /** [ran]: one that has run before. The gap of a source read for the first time is not known to last ([ListingGapTest]). */
+    private fun job(mirror: Boolean = true, ran: Boolean = false) = SyncJob(
+        id = "j", name = "mirror", source = PlaylistRef("ssrc", "p", "p"), target = PlaylistRef("sdst", "t", "t"), mirrorRemovals = mirror, lastRunEpoch = if (ran) 1 else 0,
     ).also { env.store.upsertJob(it) }
 
     @Test fun aSourceShortOfItsOwnCountStopsTheRunBeforeAnyRemoval() = runBlocking {
@@ -128,7 +129,7 @@ class ShortListingTest {
 
     /** A count a song or two above the liked songs that come (one the service counts and never sends) holds nothing: the mirror removes as it did. */
     @Test fun likedSongsASongUnderTheServicesCountMirrorAsBefore() = runBlocking {
-        val r = SyncEngine(env).run(likesCutAt(listed = 90, counted = 91, mirror = true))
+        val r = SyncEngine(env).run(likesCutAt(listed = 90, counted = 91, mirror = true).copy(lastRunEpoch = 1))
         assertTrue(r.error, r.ok)
         assertEquals(10, r.removed)
         assertEquals(10, r.added)
@@ -157,7 +158,7 @@ class ShortListingTest {
     @Test fun aGapOfOneInAHundredIsANormalPlaylistReadOnce() = runBlocking {
         // A hidden or local track the service counts and never lists: 99 of 100 is not short.
         src.shortReads += listOf(99, 99)
-        val r = SyncEngine(env).run(job())
+        val r = SyncEngine(env).run(job(ran = true))
         assertTrue(r.error, r.ok)
         assertEquals("read once", 1, src.shortReads.size)
         assertFalse(env.logs.toString(), env.logs.any { "reading it again" in it })
@@ -169,7 +170,7 @@ class ShortListingTest {
         src.lists["p"]!!.removeAt(49)
         src.lists["p"]!!.add(t("gone", 1).copy(title = "Deleted video"))
         src.shortReads += 99
-        val r = SyncEngine(env).run(job())
+        val r = SyncEngine(env).run(job(ran = true))
         assertTrue(r.error, r.ok)
         assertEquals(1, r.removed)
         assertFalse(dst.lists["t"]!!.any { it.id == "d50" })

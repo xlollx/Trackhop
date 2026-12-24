@@ -182,6 +182,15 @@ class LyrionProvider(override val slot: String = "") : CredentialsProvider(), Pl
         return Matcher.byArtist(track, found).sortedByDescending { Matcher.score(track, it, Matcher.SERVER_POLICY) }.take(5)
     }
 
+    /** The artist by the plainest word of the name (`artists search:`), then the songs they are on (`titles artist_id:`). */
+    override suspend fun artistSongs(ctx: Env, names: List<String>): List<Track> {
+        val word = Matcher.plainWord(names.firstOrNull() ?: return emptyList()) ?: return emptyList()
+        return rpc(ctx, "artists", 0, PAGE, "search:$word")["artists_loop"].arr
+            .filter { Matcher.isBy(names, Track(id = "", title = "", artists = listOfNotNull(it["artist"].str))) }.mapNotNull { it["id"].str }
+            .flatMap { a -> rpc(ctx, "titles", 0, ARTIST_SONGS, "artist_id:$a", "tags:$TAGS")["titles_loop"].arr.mapNotNull { toTrack(it) } }
+            .distinctBy { it.id }
+    }
+
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist {
         val r = rpc(ctx, "playlists", "new", "name:$name")
         // Playlists are files named after them: the server makes none when the name is taken.
@@ -235,6 +244,8 @@ class LyrionProvider(override val slot: String = "") : CredentialsProvider(), Pl
     companion object {
         const val SERVICE = "lyrion"
         private const val PAGE = 500
+        /** An artist's songs looked through at most. */
+        private const val ARTIST_SONGS = 2000
         /** The largest library read whole for its plays: 50 calls. */
         internal const val MAX_LIBRARY = 25_000
         /** The albums played most whose songs are read in a larger one: each one is one call. */

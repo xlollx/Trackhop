@@ -84,11 +84,14 @@ object DailyResume {
     }
 
     /**
-     * The service whose quota of the day stopped [r], or null. A report from before 2.5 only says that the
-     * search stopped early: towards YouTube, that is its quota.
+     * The service whose quota of the day stopped [r], or null. A report from before 2.5 says it in its note
+     * alone, in the language of then: the search can have stopped early for anything else.
      */
     private fun stoppedBy(r: SyncReport, job: SyncJob): String? =
-        r.dailyStop?.service ?: YOUTUBE.takeIf { r.searchInterrupted && connector(job.target.provider) == YOUTUBE }
+        r.dailyStop?.service ?: YOUTUBE.takeIf { r.searchInterrupted && connector(job.target.provider) == YOUTUBE && r.notes.any(::saysDailyLimit) }
+
+    /** The note of 2.4.x about YouTube's daily limit says who sets it, Google, in every language; the one of a search cut short does not. */
+    internal fun saysDailyLimit(note: String): Boolean = "YouTube" in note && "Google" in note
 
     /** The plans once [report] is in [d]: made, moved to the next day, or gone with the copy done. */
     fun after(d: StoreData, report: SyncReport): Map<String, Plan> {

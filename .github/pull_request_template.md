@@ -37,7 +37,7 @@ Fixes #<!-- issue number, if there is one -->
 
 ## Checklist
 
-- [ ] Tests pass: `./gradlew :core:test :ytm:test testFullDebugUnitTest :bridge:testDebugUnitTest` (from `android/`)
+- [ ] Tests pass: `./gradlew :core:test :ytm:test :yandex:test testFullDebugUnitTest :bridge:testDebugUnitTest` (from `android/`)
 - [ ] New texts shown to users are in all 12 languages (a rough translation is fine: say so)
 - [ ] No keys, tokens, cookies or traffic captures in the commits
 - [ ] Play and AppGallery builds still call official APIs only and link to no payment outside the store

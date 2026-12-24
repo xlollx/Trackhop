@@ -201,7 +201,7 @@ class MultiUser private constructor(
         if (path == "/login") return login(ex, method)
         if (parts.size == 2 && parts[0] == "invite") return acceptInvite(ex, method, parts[1])
         val name = signedIn(ex) ?: return askToSignIn(ex, method)
-        if (method == "POST" && !sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return send(ex, 403, "Cross-site request refused", "text/plain")
+        if (method == "POST" && !sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return otherOrigin(ex)
         when {
             path == "/logout" && method == "POST" -> logout(ex)
             path == "/account" -> account(ex, method, name)
@@ -275,7 +275,7 @@ class MultiUser private constructor(
         if (name == adminName) MessageDigest.isEqual(password.toByteArray(), config.password!!.toByteArray()) else users.check(name, password)
 
     private fun askToSignIn(ex: HttpExchange, method: String) {
-        if (method != "GET") return send(ex, 401, "Sign in first", "text/plain")
+        if (method != "GET") return admin.web.sendSignInEnded(ex, "Sign in first", "Your sign-in had ended, so this was not saved. Sign in, then do it again.", "/login", "Sign in")
         val wanted = subPath.strip(ex.requestURI.rawPath) + (ex.requestURI.rawQuery?.let { "?$it" } ?: "")
         redirect(ex, if (wanted == "/") "/login" else "/login?next=${enc(wanted)}")
     }
@@ -287,7 +287,7 @@ class MultiUser private constructor(
         val query = form(ex.requestURI.rawQuery.orEmpty())
         val next = safeNext(query["next"])
         if (method != "POST") return send(ex, 200, loginPage(next, null))
-        if (!sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return send(ex, 403, "Cross-site request refused", "text/plain")
+        if (!sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return otherOrigin(ex)
         val f = form(String(ex.requestBody.readNBytes(MAX_FORM), StandardCharsets.UTF_8))
         val name = normalize(f["user"].orEmpty())
         // A browser that signed in to this name before has its own count (LoginLimit.kt, KnownBrowser).
@@ -328,7 +328,7 @@ class MultiUser private constructor(
         ))
         var error: String? = null
         if (method == "POST") {
-            if (!sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return send(ex, 403, "Cross-site request refused", "text/plain")
+            if (!sameOrigin({ ex.requestHeaders.getFirst(it) }, config.baseUrl)) return otherOrigin(ex)
             val f = form(String(ex.requestBody.readNBytes(MAX_FORM), StandardCharsets.UTF_8))
             val password = f["password"].orEmpty()
             when {
@@ -540,6 +540,14 @@ $pending$rows
         val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
         val target = File(File(root, REMOVED_DIR), "$name-$stamp").apply { parentFile.mkdirs() }
         return if (dir.renameTo(target)) target else dir
+    }
+
+    /** As an engine's: a change that did not come from these pages is refused, and a browser is told why. */
+    private fun otherOrigin(ex: HttpExchange) {
+        val header = { name: String -> ex.requestHeaders.getFirst(name) }
+        if (!OriginRefused.isPage(header)) return send(ex, 403, OriginRefused.PLAIN, "text/plain")
+        val (title, body) = OriginRefused.page(header, config.baseUrl, admin.env)
+        send(ex, 403, page(title, body))
     }
 
     private fun page(title: String, body: String, account: Html.Account? = null, path: String = "") =

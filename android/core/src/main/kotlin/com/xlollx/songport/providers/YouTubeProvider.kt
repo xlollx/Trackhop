@@ -302,7 +302,8 @@ class YouTubeProvider(override val slot: String = "") : OAuthProvider() {
                 else -> return@mapNotNull null
             }
             val (title, artists) = TitleParser.parseYouTube(r.title, r.channel)
-            UnplayableEntry(Track(id = r.videoId, title = title, artists = artists, itemId = r.itemId, available = false), r.index, reason)
+            val named = r.title.isNotBlank() && r.title != "Private video" && r.title != "Deleted video"
+            UnplayableEntry(Track(id = r.videoId, title = title, artists = artists, itemId = r.itemId, available = false), r.index, reason, named = named)
         }
     }
 

@@ -1,5 +1,6 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.providers.Why
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,6 +59,17 @@ class StringsTest {
         // A text the translation lacks falls back to English, never to its name.
         val zh = Strings.load("zh-CN")
         assertTrue(zh.has("auth_state_mismatch"))
+    }
+
+    /** Why a playlist cannot do something in a multi sync ([Why]): a text of its own for each reason, in all 12 languages, with the service's name where English has it. */
+    @Test fun everyReasonHasItsTextInEveryLanguage() {
+        val en = Strings.load(null)
+        fun text(s: Strings, w: Why) = s.text("role_why_" + w.name.lowercase(), "Deezer")
+        for (tag in listOf("it", "de", "es", "fr", "pt-BR", "pl", "ru", "tr", "ja", "ko", "zh")) for (w in Why.entries) {
+            assertTrue("$w", en.has("role_why_" + w.name.lowercase()))
+            val own = text(Strings.load(tag), w)
+            assertTrue("$tag $w: $own", own != text(en, w) && own.contains("Deezer") == text(en, w).contains("Deezer") && !own.contains("%"))
+        }
     }
 
     private fun name(s: String) = s
