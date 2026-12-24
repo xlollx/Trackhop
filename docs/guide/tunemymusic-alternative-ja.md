@@ -30,7 +30,7 @@ TuneMyMusic 欄の内容は、2026年10月時点の公式サイトの情報に�
 ## TuneMyMusic が向いている場合
 
 - **ブラウザーですぐに移行**したい場合。インストールは不要です。
-- Yandex Music、KKBOX、Pandora など、Trackhop が対応していないサービスを使いたい場合。
+- KKBOX、Pandora など、Trackhop が対応していないサービスを使いたい場合。
 
 ## Trackhop が向いている場合
 

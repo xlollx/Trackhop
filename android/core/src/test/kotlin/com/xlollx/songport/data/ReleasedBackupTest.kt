@@ -55,13 +55,14 @@ class ReleasedBackupTest {
     }
 
     /** Of the file itself, its first level; what is inside, type by type: [everyKeyOf246IsWhatItWasAndNewOnesAreKnown]. */
-    @Test fun aSetUpWrittenNowHasTheTopFieldsOf246AndNoOthers() {
+    @Test fun aSetUpWrittenNowHasTheTopFieldsOf246AndOneMore() {
         assertFalse(PluginsSwitch.shown)
         val env = ContractEnv().apply { store.update { state } }
         // Even where a plugin was once installed, by a version that had them on.
         Providers.pluginSources = { error("asked for the plugins while they are off") }
         val now = ConfigBackup.export(env, "test", history = true)
-        assertEquals(json.parseToJsonElement(file("setup-2.4.6.trackhop")).jsonObject.keys, json.parseToJsonElement(now).jsonObject.keys)
+        // One more since 2.5.0: which matches the engine found by itself. 2.4.6 reads past a field it does not know.
+        assertEquals(json.parseToJsonElement(file("setup-2.4.6.trackhop")).jsonObject.keys + "autoMatches", json.parseToJsonElement(now).jsonObject.keys)
         val opened = EncryptedBackup.unwrap(EncryptedBackup.wrap(now, EncryptedBackup.collect(env), password.toCharArray()), password.toCharArray())
         assertNull(opened.secrets.pluginKeys)
         assertFalse(json.encodeToString(EncryptedBackup.Secrets.serializer(), opened.secrets).contains("plugin", ignoreCase = true))
@@ -83,6 +84,8 @@ class ReleasedBackupTest {
         "data.ConfigBackup.Snapshot.plugins", "data.EncryptedBackup.Secrets.pluginKeys",
         // The plugins a set-up was using, and the restored syncs that wait for theirs (win/community): left out when there are none.
         "data.ConfigBackup.Snapshot.pluginsUsed", "data.StoreData.pluginWaits",
+        // Which of a set-up's matches the engine found by itself (2.5.0): 2.4.6 takes them all as chosen, as it did.
+        "data.ConfigBackup.Snapshot.autoMatches",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin")

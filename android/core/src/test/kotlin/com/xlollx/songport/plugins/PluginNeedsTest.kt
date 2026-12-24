@@ -163,6 +163,18 @@ class PluginNeedsTest {
         assertFalse(json.encodeToString(StoreData.serializer(), StoreData()).contains("pluginWaits"))
     }
 
+    /** A second file says nothing of a sync it does not hold: that one goes on waiting, a sync deleted since does not. */
+    @Test fun aSyncThatIsNotInTheFileGoesOnWaiting() {
+        val file = saved()
+        apps = emptyList()
+        val d = Device()
+        restored(file, d)
+        d.env.store.update { data -> data.copy(jobs = data.jobs.filter { it.id != "b" }, pluginWaits = setOf("a", "b", "c")) }
+        val other = ConfigBackup.read(file).copy(jobs = listOf(jobs[3]), pluginsUsed = null, plugins = null)
+        d.here { ConfigBackup.import(env, other) }
+        assertEquals(setOf("a", "c"), d.env.store.data.pluginWaits)
+    }
+
     @Test fun aHiddenCharacterInAFilesNameIsNotShown() {
         val file = ConfigBackup.read(saved()).copy(plugins = null, pluginsUsed = listOf(UsedPlugin("web", own.id, "Own\u0007\n" + "x".repeat(200)), UsedPlugin("later-kind", "z")))
         val s = Device().run { here { ConfigBackup.import(env, file) } }

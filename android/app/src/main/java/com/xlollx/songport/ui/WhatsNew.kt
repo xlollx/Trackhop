@@ -139,7 +139,7 @@ object WhatsNew {
 
     /**
      * Newest first. Shown to the Google Play build too: nothing here about plugins, payments or a
-     * service that build does not have.
+     * service that build does not have. What only the GitHub and F-Droid builds have is in [ownWhatsNew].
      */
     val releases: List<Release> by lazy {
         listOf(
@@ -402,7 +402,7 @@ object WhatsNew {
                     Item(Icons.AutoMirrored.Filled.Chat, JobColor.ORANGE, R.string.whats_new_14_messages_title, R.string.whats_new_14_messages_body),
                 ),
             ),
-        )
+        ).map { it.copy(items = it.items + ownWhatsNew(it.version)) }
     }
 
     /** The release switch's features are offered on this phone (com.xlollx.songport.Features). */

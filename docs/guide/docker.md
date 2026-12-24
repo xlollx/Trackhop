@@ -397,6 +397,7 @@ beside the data as `store.json.newer-…`; going forward again later reads it as
 | NetEase Cloud Music, QQ Music, Anghami | yes, as sources (unofficial) | Nothing: pick one as the source of a new sync and paste a public playlist link. [More](netease-qq-music) |
 | JioSaavn | yes, as a source (unofficial) | Nothing: pick it as the source of a new sync and paste a public playlist, album or song link |
 | Gaana | yes (unofficial, experimental) | Paste the session of a browser signed in to gaana.com, see [below](#gaana-unofficial); or nothing: pick **Gaana (public links, unofficial)** as the source and paste a public playlist link. [More](gaana) |
+| Yandex Music | yes, as a source (unofficial, experimental, not yet tried by us on a real account) | A token of your own; it works only where Yandex Music does, the server's country included. [More](yandex-music) |
 | Audiomack | yes (unofficial, experimental) | The `otoken` and `osecret` cookies of a browser signed in to audiomack.com, see [below](#audiomack-unofficial) |
 | CSV files | yes | Put them in `csv/` inside the data volume |
 | YouTube Music | yes (unofficial, experimental) | The cookies of a browser where you are signed in: [see below](#youtube-music-unofficial) |
@@ -749,7 +750,7 @@ Nobody sees the others'. Add `SONGPORT_MULTIUSER`:
 - **What each person may use**, ticked by the admin in **Users** and changed there at any time:
   - *Co-admin*: manages the others as the admin does (not themselves: another admin does that).
   - *Unofficial connectors*: YouTube Music, Spotify and Deezer with browser cookies; NetEase, QQ
-    Music, JioSaavn, Gaana and SoundCloud links. Off, they are not even offered. A service may limit an account that
+    Music, JioSaavn, Gaana and SoundCloud links; Yandex Music. Off, they are not even offered. A service may limit an account that
     uses them, so it is the admin's call.
   - *Radio syncs*: the server listens to a station for hours, with its bandwidth.
   - *Folders on the server*: backups copied to a folder of the server.
@@ -1080,8 +1081,8 @@ channels*: there their keys are kept encrypted on the phone and never exported e
 −removed` and the error's first line: never your tokens or your server's address. Sending happens
 apart from the sync (10 seconds at most per channel); a channel that fails is noted in the log and
 never fails the sync. Tokens are kept in the data folder like the sign-ins, shown masked
-(`••••abcd`), and left out of the `.trackhop` set-up file: after restoring it on another server,
-enter them again (the channels wait, turned off). On a server for several people each has their own.
+(`••••abcd`), and left out of the plain `.trackhop` set-up file: after restoring it on another server,
+enter them again (the channels wait, turned off). The encrypted full backup carries them. On a server for several people each has their own.
 
 - **Telegram**: make a bot with [@BotFather](https://t.me/BotFather) (`/newbot`) and paste its token;
   send your bot a message, then enter your chat id (@userinfobot tells it; a channel's `@name` works
