@@ -12,6 +12,7 @@ open(){ adb logcat -c; adb shell am start -W -n $P/.MainActivity --ei tab 0 >/de
 shut(){ adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell am force-stop $P; sleep 1; adb exec-out cat $F/store.json > "$O/$1.json"; }
 adb root; sleep 4; adb wait-for-device; adb shell cmd connectivity airplane-mode enable; sleep 2
 adb install up/pub.apk | tail -1; say "installed: $(pkg)"
+adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 open 1-first-246 12; shut 1-first-246
 uid=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
 adb push up/seed.json /data/local/tmp/seed.json >/dev/null
@@ -20,7 +21,13 @@ open 2-data-in-246 20; shut 2-data-in-246
 r=$(adb install -r up/new.apk 2>&1 | tail -1); say "update over it: $r"; [ "$r" = Success ] || fail "the update was refused"
 say "installed: $(pkg)"
 adb exec-out cat $F/store.json | cmp - "$O/2-data-in-246.json" && say "the data file is untouched by the install" || fail "the install changed the data file"
-open 3-after-update 25; shut 3-after-update
+[[ "$(pkg)" == *"versionCode=209"*"versionName=2.5.0"* ]] && say "it says 209 / 2.5.0" || fail "not 209 / 2.5.0"
+# A small phone (360 x 640 dp) with the largest text: "What's new" comes by itself.
+adb shell wm size 720x1280; adb shell wm density 320; adb shell settings put system font_scale 2.0; sleep 6
+open 3-after-update 25
+python3 -I .github/scripts/whatsnew_walk.py "$O" || bad=1
+shut 3-after-update
+adb shell wm size reset; adb shell wm density reset; adb shell settings put system font_scale 1.0; sleep 6
 open 4-second-start 12; shut 4-second-start
 python3 -I .github/scripts/update_check.py compare "$O/2-data-in-246.json" "$O/3-after-update.json" || bad=1
 python3 -I .github/scripts/update_check.py compare "$O/3-after-update.json" "$O/4-second-start.json" || bad=1
