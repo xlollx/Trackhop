@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "xlollx/Trackhop"
-FILES = ["README.md", "docs/guide/desktop.md", "docs/_includes/home.html", "docs/press.md"]
+FILES = ["README.md", "docs/guide/desktop.md", "docs/_includes/home.html"]
 V = r"\d+\.\d+\.\d+"
 # Only link-shaped and "current version" text: the version history (CHANGELOG, releases.json) and
 # examples such as the file name in security.md stay as they are.
@@ -33,7 +33,6 @@ RULES = [
     (re.compile(rf"(Version ){V}( \(\[what's in it\])"), r"\g<1>{v}\g<2>"),
     (re.compile(rf"(The current version is \*\*){V}(\*\*)"), r"\g<1>{v}\g<2>"),
     (re.compile(rf'(assign dv = "){V}(")'), r"\g<1>{v}\g<2>"),
-    (re.compile(rf"(\| Latest version \| ){V}( )"), r"\g<1>{v}\g<2>"),
 ]
 LINK = re.compile(rf"https://github\.com/{REPO}/releases/(?:download/server-v{V}/[^\s\"')`]+|tag/server-v{V})")
 DOWNLOAD = f"https://github.com/{REPO}/releases/download/server-v{{v}}/Trackhop-Desktop-v{{v}}-"

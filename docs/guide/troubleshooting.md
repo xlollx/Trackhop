@@ -84,7 +84,8 @@ interrupts resumes by itself ("paused by the system … will resume" in the log 
 ## A sync wants to remove many tracks
 
 With *mirror removals* on, when a run would remove more than 10 tracks, and more than a quarter of the
-target, those removals are held back and new songs are still added (the sync's status reads "Removals on hold"). Tap the
+target, those removals are held back and new songs are still added (the sync's status reads "Removals on hold"). In a
+*Two-way* sync, two are enough when they are a quarter of the songs the two sides share. Tap the
 status to open the **preview**: if the source really lost those tracks, tick *Remove these … tracks from the target*
 and run it from there; if not, the service listed the source incompletely and nothing should be
 removed. Scheduled runs never remove that many on their own, unless the sync has *This playlist changes by itself* on. Duplicates in the

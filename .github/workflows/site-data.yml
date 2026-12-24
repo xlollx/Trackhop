@@ -101,7 +101,7 @@ jobs:
       - name: Publish
         id: publish
         run: |
-          links="README.md docs/guide/desktop.md docs/_includes/home.html docs/press.md"
+          links="README.md docs/guide/desktop.md docs/_includes/home.html"
           files="docs/_data/releases.json docs/_data/lastmod.json $links"
           if git diff --quiet -- $files; then echo "Nothing new."; exit 0; fi
           git config user.name "github-actions[bot]"
