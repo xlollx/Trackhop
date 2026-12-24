@@ -130,6 +130,48 @@ class BackupFlowTest : FlowTest() {
         assertEquals("gone_service", Store.get(app).job("gone")!!.source.provider)
     }
 
+    /** The automatic backups and the folders do not come with a file: said after the restore, each with its button, until chosen here. */
+    @Test
+    fun aRestoreSaysWhatToChooseAgainAndLetsYouChooseIt() {
+        val folder = Uri.fromFile(File(app.cacheDir, "ui-test-folder"))
+        intending(hasAction(Intent.ACTION_OPEN_DOCUMENT_TREE)).respondWith(Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(folder)))
+        openTool(R.string.backup_title)
+        val now = ConfigBackup.read(ConfigBackup.export(app.env, "Trackhop 2.5.0 (Android)"))
+        val file = now.copy(device = "another", sharedLeft = 2, folders = listOf("backups"), settings = now.settings.copy(backupSchedule = Schedule.WEEKLY))
+        toImport.writeText(Json.encodeToString(ConfigBackup.Snapshot.serializer(), file))
+        try {
+            click(s(R.string.backup_config_restore))
+            waitText(s(R.string.backup_confirm_settings), substring = true)
+            clickInDialog(s(R.string.backup_config_restore_action))
+            val schedule = s(R.string.again_backups, s(R.string.schedule_weekly))
+            waitText(schedule)
+            waitText(s(R.string.again_shared, 2))
+            assertEquals(Schedule.MANUAL, store.data.settings.backupSchedule)
+            clickInDialog(s(R.string.again_backups_choose))
+            waitText(s(R.string.schedule_daily))
+            clickInDialog(s(R.string.schedule_daily))
+            waitGone(schedule)
+            assertEquals(Schedule.DAILY, store.data.settings.backupSchedule)
+            clickInDialog(s(R.string.backup_folder_pick))
+            waitGone(s(R.string.again_backup_folder))
+            assertEquals(folder.toString(), store.data.settings.backupFolder)
+            clickInDialog(s(R.string.ok))
+            waitGone(s(R.string.again_title))
+        } finally {
+            store.updateSettings { it.copy(backupSchedule = Schedule.MANUAL, backupFolder = "") }
+            Scheduler.applyBackup(app)
+        }
+    }
+
+    /** A file cut short is not "another program's": what to do is not the same. */
+    @Test
+    fun aFileCutShortIsSaidSo() {
+        openTool(R.string.backup_title)
+        toImport.writeText(ConfigBackup.export(app.env, "test").dropLast(100))
+        click(s(R.string.backup_config_restore))
+        waitText(s(R.string.backup_file_not_whole))
+    }
+
     private fun password(field: Int, text: String) = compose.onNode(hasSetTextAction() and hasText(s(field))).performTextReplacement(text)
 
     /** The encrypted file: a wrong password opens nothing; with its own it all comes in, although the screen is left at once. */
