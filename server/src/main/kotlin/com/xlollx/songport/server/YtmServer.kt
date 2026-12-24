@@ -102,7 +102,10 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
     override suspend fun keepAlive(ctx: Env): com.xlollx.songport.providers.KeepAlive =
         com.xlollx.songport.providers.KeepAlive.probe(ctx, this) { io(ctx) { it.playlists() } }
 
-    override fun disconnect(ctx: Env) { ctx.tokens.clear(id) }
+    override fun disconnect(ctx: Env) {
+        ctx.tokens.clear(id)
+        BrowserEngine.forget(ctx.dataDir, id)
+    }
 
     /** The brand account's page id this account's calls are made as; null (the default) is its own channel. */
     fun channel(ctx: Env): String? = ctx.tokens.get(id)?.extra?.get(CHANNEL)?.takeIf { it.isNotBlank() }
@@ -276,7 +279,7 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
         fun verification(ctx: Env): YtmVerificationStore = KeyValuesVerification(ctx.keyValues("ytm_verification"))
     }
 
-    /** The server's side of the client: the pasted cookies, no browser engine, plain HTTP. */
+    /** The server's side of the client: the pasted (or browser-captured) cookies, plain HTTP; renewed in the hidden browser where there is one. */
     private inner class ServerYtmHost(private val ctx: Env, private val fixed: Tokens? = null) : YtmHost {
         private val tokens get() = fixed ?: session(ctx)
         override fun cookies(): String? = tokens?.accessToken
@@ -291,6 +294,16 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
         override val signInAgain = "paste fresh cookies in Services, YouTube Music"
         override val blockedHint =
             "Open music.youtube.com in a browser on the same network as this server, pass Google's check, then paste fresh cookies in Services, YouTube Music"
+        /** The hidden browser (BrowserEngine) renews the session by opening music.youtube.com, as the app's does. */
+        override val canRenew: Boolean get() = fixed == null && BrowserEngine.available
+        override fun renewSession(refused: String): String? {
+            val t = session(ctx) ?: return null
+            val fresh = EngineSessions.renewCookies(ctx.dataDir, id, WebSites.YTM, t.accessToken, t.extra[UA]) ?: return null
+            if (fresh == t.accessToken || com.xlollx.songport.ytmbridge.YtmAuth.sapisid(fresh) == null) return null
+            ctx.tokens.set(id, t.copy(accessToken = fresh))
+            Log.add("browser", "$id: session renewed in the hidden browser")
+            return fresh
+        }
     }
 }
 
