@@ -25,6 +25,7 @@ i18n: sync-playlists
 - [Spotify에서 YouTube Music으로](spotify-youtube-music-ko) · [YouTube Music에서 Spotify로](youtube-music-spotify-ko)
 - [Spotify에서 Apple Music으로](spotify-apple-music-ko) · [Apple Music에서 Spotify로](apple-music-spotify-ko)
 - [Deezer에서 Spotify로](deezer-spotify-ko) · [TIDAL에서 Spotify로](tidal-spotify-ko) · [Amazon Music에서 Spotify로](amazon-music-spotify-ko)
+- [좋아요 표시한 곡 옮기기](transfer-liked-songs-ko)
 - 영어: [Spotify와 TIDAL](spotify-to-tidal) · [Spotify와 Amazon Music](spotify-to-amazon-music) · [Spotify와 Qobuz](spotify-qobuz) · [Apple Music과 YouTube Music](apple-music-to-youtube-music) · [Spotify와 내 Navidrome, Jellyfin, Plex](spotify-to-navidrome-jellyfin)
 
 비용(무료)과 필요한 것: [플레이리스트 무료로 옮기기](playlist-transfer-ko). 문제가 있나요? [문제 해결](troubleshooting-ko).

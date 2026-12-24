@@ -35,7 +35,7 @@ i18n: text-list
 
 ## У застосунку, на сервісі
 
-Останній крок застосунок робить за вас. Поділіться текстом із Trackhop або відкрийте *Accounts › File › Paste a list*: рядки «Виконавець - Назва» стають **File playlist**, а *Send to a service* створює з нього плейлист на підключеному вами сервісі (Spotify, YouTube Music, Apple Music, TIDAL, Deezer та інших), і кожну пісню шукають так, як її шукає синхронізація. Докладніше про файли й списки — у [Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (англійською).
+Останній крок застосунок робить за вас. Поділіться текстом із Trackhop або відкрийте *Accounts › File › Paste a list*: рядки «Виконавець - Назва» стають **File playlist**, а *Send to a service* створює з нього плейлист на підключеному вами сервісі (Spotify, YouTube Music, Apple Music, TIDAL, Deezer та інших), і кожну пісню шукають так, як її шукає синхронізація. Докладніше про файли й списки — у [Експорт плейлиста в CSV або M3U](eksport-pleylysta-csv#and-back-in).
 
 ## Уже є файл?
 

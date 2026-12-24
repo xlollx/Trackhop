@@ -25,6 +25,7 @@ Skopiować playlistę raz jest łatwo; utrzymać dwie takie same kopie to ta żm
 - [Ze Spotify do YouTube Music](przenies-spotify-do-youtube-music) · [Z YouTube Music do Spotify](przenies-youtube-music-do-spotify)
 - [Ze Spotify do Apple Music](przenies-spotify-do-apple-music) · [Z Apple Music do Spotify](przenies-apple-music-do-spotify)
 - [Z Deezera do Spotify](przenies-deezer-do-spotify) · [Z TIDAL do Spotify](przenies-tidal-do-spotify) · [Z Amazon Music do Spotify](przenies-amazon-music-do-spotify)
+- [Przenoszenie polubionych utworów](przenies-polubione-utwory)
 - Po angielsku: [Spotify i TIDAL](spotify-to-tidal) · [Spotify i Amazon Music](spotify-to-amazon-music) · [Spotify i Qobuz](spotify-qobuz) · [Apple Music i YouTube Music](apple-music-to-youtube-music) · [Spotify i Twój Navidrome, Jellyfin lub Plex](spotify-to-navidrome-jellyfin)
 
 Ile to kosztuje (nic) i czego potrzebujesz: [przenoszenie playlist za darmo](przenoszenie-playlist). Coś nie działa? [Rozwiązywanie problemów](rozwiazywanie-problemow).

@@ -45,6 +45,7 @@ schedule: new songs are added, and with **mirror removals** deleted ones go too.
 - [Spotify and Amazon Music](spotify-to-amazon-music) · [Spotify and Qobuz](spotify-qobuz)
 - [Apple Music and YouTube Music](apple-music-to-youtube-music)
 - [Spotify and your Navidrome, Jellyfin or Plex](spotify-to-navidrome-jellyfin)
+- [Transfer your liked songs](transfer-liked-songs)
 
 Changes on both sides, not only on one: [two-way sync](two-way-sync). What it costs (nothing) and what it needs:
 [free playlist sync](free-playlist-sync).

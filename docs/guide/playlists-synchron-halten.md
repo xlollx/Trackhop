@@ -26,6 +26,7 @@ Eine Playlist einmal zu kopieren ist leicht; zwei Kopien gleich zu halten ist de
 - [Spotify zu Apple Music](spotify-zu-apple-music) · [Apple Music zu Spotify](apple-music-zu-spotify)
 - [Spotify zu TIDAL](spotify-zu-tidal) · [Spotify zu Amazon Music](spotify-zu-amazon-music)
 - [Deezer zu Spotify](deezer-zu-spotify) · [TIDAL zu Spotify](tidal-zu-spotify) · [Amazon Music zu Spotify](amazon-music-zu-spotify)
+- [Deine Lieblingssongs übertragen](lieblingssongs-uebertragen)
 - [Spotify zu deinem Navidrome, Jellyfin oder Plex](spotify-playlists-navidrome-jellyfin-plex)
 - Auf Englisch: [Spotify und Qobuz](spotify-qobuz) · [Apple Music und YouTube Music](apple-music-to-youtube-music)
 

@@ -35,7 +35,7 @@ i18n: text-list
 
 ## アプリでサービスに送る
 
-最後の手順はアプリが代わりに行います。テキストを Trackhop に共有するか、*アカウント › File › リストを貼り付け* を開くと、「アーティスト - タイトル」の行が**ファイルのプレイリスト**になります。*サービスに送る* を使えば、接続済みのサービス（Spotify、YouTube Music、Apple Music、TIDAL、Deezer など）のプレイリストになり、各曲は同期が曲を探すのと同じ方法で見つけられます。ファイルやリストについて詳しくは、[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in)（英語）をご覧ください。
+最後の手順はアプリが代わりに行います。テキストを Trackhop に共有するか、*アカウント › File › リストを貼り付け* を開くと、「アーティスト - タイトル」の行が**ファイルのプレイリスト**になります。*サービスに送る* を使えば、接続済みのサービス（Spotify、YouTube Music、Apple Music、TIDAL、Deezer など）のプレイリストになり、各曲は同期が曲を探すのと同じ方法で見つけられます。ファイルやリストについて詳しくは、[プレイリストを CSV や M3U に書き出す](export-playlist-csv-ja#and-back-in)をご覧ください。
 
 ## すでにファイルがある場合
 

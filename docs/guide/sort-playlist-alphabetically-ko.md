@@ -29,7 +29,7 @@ i18n: sort-alpha
 [플레이리스트 순서 바꾸기](/ko/reorder)는 서비스나 로그인 없이 파일을 대상으로 작동합니다.
 
 1. **플레이리스트를 파일로 준비하세요.** Trackhop은 서비스에 있는 어떤 플레이리스트든 내보낼 수 있습니다
-   ([Export a playlist to CSV or M3U](export-playlist-csv), 영어). Exportify CSV, M3U나 XSPF 파일,
+   ([플레이리스트를 CSV나 M3U로 내보내기](export-playlist-csv-ko)). Exportify CSV, M3U나 XSPF 파일,
    iTunes나 Apple Music 라이브러리, rekordbox 내보내기 파일도 열 수 있습니다.
 2. 페이지에 **파일을 끌어다 놓으세요.**
 3. **순서를 고르세요.** 제목 또는 아티스트 기준, A부터 Z까지 또는 Z부터 A까지, 오래된 순 또는 최신 순,
@@ -63,4 +63,4 @@ i18n: sort-alpha
 
 플레이리스트 파일은 동기화의 **원본**이 될 수 있습니다. *도구 → 파일 플레이리스트 → 파일 가져오기*를 선택한 뒤
 *서비스로 보내기*를 쓰면 Trackhop이 쓸 수 있는 모든 서비스에 플레이리스트가 만들어집니다. 단계별 안내는
-[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in)(영어)에 있습니다.
+[플레이리스트를 CSV나 M3U로 내보내기](export-playlist-csv-ko#and-back-in)에 있습니다.

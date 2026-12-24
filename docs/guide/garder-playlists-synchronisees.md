@@ -26,6 +26,7 @@ Copier une playlist une fois, c’est facile ; garder deux copies identiques, c�
 - [Spotify vers Apple Music](transferer-spotify-apple-music) · [Apple Music vers Spotify](transferer-apple-music-spotify)
 - [Spotify vers TIDAL](transferer-spotify-tidal) · [Spotify vers Amazon Music](transferer-spotify-amazon-music)
 - [Deezer vers Spotify](transferer-deezer-spotify) · [TIDAL vers Spotify](transferer-tidal-spotify) · [Amazon Music vers Spotify](transferer-amazon-music-spotify)
+- [Transférer tes titres likés](transferer-titres-likes)
 - [Spotify vers ton Navidrome, Jellyfin ou Plex](playlists-spotify-sur-navidrome-jellyfin-plex)
 - En anglais : [Spotify et Qobuz](spotify-qobuz) · [Apple Music et YouTube Music](apple-music-to-youtube-music)
 

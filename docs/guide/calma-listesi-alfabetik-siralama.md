@@ -32,7 +32,7 @@ da sağlar (İngilizce).
 gerekmez:
 
 1. **Çalma listesini dosya olarak edinin.** Trackhop, servisteki herhangi bir çalma listesini dışa
-   aktarır ([Export a playlist to CSV or M3U](export-playlist-csv), İngilizce); Exportify CSV'si, M3U
+   aktarır ([Bir çalma listesini CSV veya M3U olarak dışa aktarma](calma-listesi-csv-aktarma)); Exportify CSV'si, M3U
    veya XSPF dosyası, iTunes ya da Apple Music kitaplığı ve rekordbox dışa aktarımı da açılır.
 2. **Dosyayı sayfaya bırakın.**
 3. **Bir sıra seçin**: ada veya sanatçıya göre, A'dan Z'ye veya Z'den A'ya, en eskiden ya da en
@@ -69,4 +69,4 @@ kadar olasıdır ve yeni dosya, çalma listesinin bu sırayla saklanacak hâlidi
 Bir çalma listesi dosyası bir senkronizasyonun **kaynağı** olabilir: *Araçlar → Dosya çalma
 listeleri → Dosya içe aktar*, ardından *Bir hizmete gönder*, onu Trackhop'un yazabildiği herhangi bir
 serviste çalma listesine dönüştürür. Adım adım anlatım için
-[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (İngilizce).
+[Bir çalma listesini CSV veya M3U olarak dışa aktarma](calma-listesi-csv-aktarma#and-back-in).

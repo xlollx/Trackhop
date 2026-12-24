@@ -49,7 +49,7 @@ Ostatni krok zrobi za Ciebie aplikacja. Udostępnij tekst Trackhop albo otwórz 
 listę*: wiersze „Wykonawca - Tytuł” stają się **playlistą z pliku**, a *Wyślij do serwisu* robi z niej
 playlistę w podłączonym serwisie (Spotify, YouTube Music, Apple Music, TIDAL, Deezer i pozostałych),
 przy czym każdy utwór jest wyszukiwany tak, jak robi to synchronizacja. Więcej o plikach i listach w
-[Export a playlist to CSV or M3U](export-playlist-csv#and-back-in) (po angielsku).
+[Eksport playlisty do CSV lub M3U](eksport-playlisty-csv#and-back-in).
 
 ## Masz już plik?
 
