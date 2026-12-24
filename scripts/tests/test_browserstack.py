@@ -13,7 +13,8 @@ SCRIPT = os.path.join(os.path.dirname(__file__), "../../.github/scripts/browsers
 PHONES = [("ios", "iPhone 12", "14"), ("ios", "iPhone 13", "15"), ("ios", "iPhone SE 2022", "15"), ("ios", "iPhone 18 Pro Max", "27"),
           ("ios", "iPhone 18 Pro", "27"), ("ios", "iPhone 16", "27"), ("ios", "iPad 9th", "15"), ("android", "Samsung Galaxy S26", "16.0"),
           ("android", "Samsung Galaxy S25", "17.0"), ("android", "Samsung Galaxy Tab S12", "17.0"), ("android", "Google Pixel 11", "17.0"),
-          ("android", "Google Pixel 3", "9.0"), ("android", "Xiaomi Redmi Note 11", "11.0")]
+          ("android", "Google Pixel 3", "9.0"), ("android", "Xiaomi Redmi Note 11", "11.0"),
+          ("android", "OnePlus 13R", "15.0")]
 
 
 class Api(BaseHTTPRequestHandler):
@@ -95,19 +96,19 @@ class BrowserStack(unittest.TestCase):
         self.assertEqual(0, self.script("iphone", self.file, self.file, self.file)[0])
         self.assertNotIn("TrackhopUITests/test2FileImported", self.api.build["only-testing"])
 
-    def test_the_log_of_a_failed_test_is_kept_without_the_login(self):
+    def test_the_log_is_kept_without_the_login(self):
         self.api.result, self.api.log = "failed", self.api.home + "/v/log"
         self.script("android", self.file, self.file, "ChromeFlowTest")
-        with open(os.path.join(self.dir.name, "out", "Google-Pixel-11-17-0", "one.txt")) as f:
+        with open(os.path.join(self.dir.name, "out", "Google-Pixel-11-17-0", "log.txt")) as f:
             self.assertEqual('"… … … java.lang.AssertionError"', f.read())
 
     def test_android_phones_and_a_failure(self):
         self.api.result = "failed"
         self.assertEqual(1, self.script("android", self.file, self.file, "ChromeFlowTest")[0])
-        self.assertEqual(["Google Pixel 3-9.0", "Google Pixel 11-17.0", "Samsung Galaxy S25-17.0", "Xiaomi Redmi Note 11-11.0"], self.api.build["devices"])
+        self.assertEqual(["Google Pixel 3-9.0", "Google Pixel 11-17.0", "Samsung Galaxy S26-16.0", "Xiaomi Redmi Note 11-11.0"], self.api.build["devices"])
         self.assertEqual(["com.xlollx.songport.flows.ChromeFlowTest"], self.api.build["class"])
         # The video is kept; the log was not on BrowserStack's own address, and nobody else gets the login.
-        self.assertEqual(["video-1.mp4"], os.listdir(os.path.join(self.dir.name, "out", "Google-Pixel-3-9-0")))
+        self.assertEqual(["video.mp4"], os.listdir(os.path.join(self.dir.name, "out", "Google-Pixel-3-9-0")))
 
 
 if __name__ == "__main__":

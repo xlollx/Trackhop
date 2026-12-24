@@ -9,7 +9,7 @@
 Only curl and the documented REST API (browserstack.com/docs/app-automate/api-reference). The log of a run is public: only
 phones, test names and results are printed, never an answer of the API as it is, nor an id or a link of a session. The
 username and the access key come from the environment and reach curl through its standard input, not its arguments.
-With OUT, a folder: the videos, and what the failed tests wrote, without links and ids. They show our app on made-up services.
+With OUT, a folder: each phone's video and the tests' log, without links and ids. They show our app on made-up services.
 DEVICES ("iPhone 17-26, iPhone 13-15") replaces the choice of phones.
 """
 import json
@@ -142,10 +142,12 @@ def choose(kind, phones):
     else:
         tablet = re.compile(r"\bTab\b|\bPad\b|Tablet|Fold|Flip")
         phones = [p for p in phones if p["os"].lower() == "android" and not tablet.search(p["device"]) and version(p)[0] >= 8]
-        add("Android 8 or 9", lambda p: version(p)[0] <= 9, lambda p: [-n for n in version(p)])
+        # The app runs on Android 8 and later; BrowserStack's list begins where it begins (10 on 24/12/2026).
+        add("The oldest Android on offer", lambda p: True, lambda p: ([-n for n in version(p)], model(p)))
         add("The newest Android", lambda p: "Pixel" in p["device"], lambda p: (version(p), model(p), -len(p["device"])))
-        add("Samsung", lambda p: "Samsung" in p["device"], lambda p: (version(p), model(p), -len(p["device"])))
-        add("Xiaomi", lambda p: re.search("Xiaomi|Redmi|POCO", p["device"]), lambda p: (version(p), model(p)))
+        add("Samsung", lambda p: "Samsung" in p["device"], lambda p: (model(p), version(p), -len(p["device"])))
+        add("Another make, Xiaomi if there is one", lambda p: not re.search("Samsung|Pixel", p["device"]),
+            lambda p: (bool(re.search("Xiaomi|Redmi|POCO", p["device"])), version(p), model(p)))
     print("On offer: " + ", ".join(sorted(f"{p['device']} ({p['os_version']})" for p in phones)))
     if not picked:
         stop("BrowserStack lists no phone that fits.")
@@ -219,25 +221,24 @@ def report(api, build_id, answer, phones):
 
 
 def bring(phone, tests):
-    """The videos (one for each session, or for each test) and the logs of the first failed tests, in the folder OUT."""
+    """The video and the log in the folder OUT. The API gives them for each test; with one run for all they are the same."""
     if not os.environ.get("OUT"):
         return
     folder = os.path.join(os.environ["OUT"], re.sub(r"\W+", "-", phone))
     os.makedirs(folder, exist_ok=True)
-    videos = dict.fromkeys((t.get("video") or "").split("#")[0] for t in tests)
-    got = sum(fetch(url, os.path.join(folder, f"video-{n}.mp4")) for n, url in enumerate(videos, 1))
-    failed = [t for t in tests if t.get("status") not in ("passed", "skipped")][:6]
-    for t in failed:
-        file = os.path.join(folder, re.sub(r"\W+", "-", str(t.get("name"))) + ".txt")
-        if fetch(t.get("instrumentation_log"), file):
-            with open(file, errors="replace") as f:
-                text = re.sub(r"https?://\S+|\b[0-9a-f]{32,}\b", "…", f.read())
-            # GitHub hides the secrets in the run's log, not in an artifact.
-            for name in ("BROWSERSTACK_USERNAME", "BROWSERSTACK_ACCESS_KEY"):
-                text = text.replace(os.environ[name].strip(), "…")
-            with open(file, "w") as f:
-                f.write(text)
-    print(f"{phone}: {got} of {len(videos)} videos kept, logs of {len(failed)} failed tests asked for", flush=True)
+    first = next((t for t in tests if t.get("status") not in ("passed", "skipped")), tests[0] if tests else {})
+    file = os.path.join(folder, "log.txt")
+    video = fetch(first.get("video"), os.path.join(folder, "video.mp4"))
+    log = fetch(first.get("instrumentation_log"), file)
+    if log:
+        with open(file, errors="replace") as f:
+            text = re.sub(r"https?://\S+|\b[0-9a-f]{32,}\b", "…", f.read())
+        # GitHub hides the secrets in the run's log, not in an artifact.
+        for name in ("BROWSERSTACK_USERNAME", "BROWSERSTACK_ACCESS_KEY"):
+            text = text.replace(os.environ[name].strip(), "…")
+        with open(file, "w") as f:
+            f.write(text)
+    print(f"{phone}: video {'kept' if video else 'missing'}, log {'kept' if log else 'missing'}", flush=True)
 
 
 def clean():
