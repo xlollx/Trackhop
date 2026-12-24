@@ -2795,7 +2795,7 @@ fun SyncEditorScreen(
     // Liked songs to a service that can like: propose "liked songs" as the target instead of a new playlist.
     // Not on the same account: liked songs into the same liked songs would be one list synced onto itself.
     // A Spotify-made source (daylist, Blend, Discover Weekly…) or a chart: a new sync that mirrors it starts with "The source renews itself" on.
-    val srcRenews = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.autoFollows(Providers.byId(srcProvider)?.serviceId, it.id) } == true
+    val srcRenews = srcPlaylist?.let { com.xlollx.songport.sync.ChangingPlaylists.autoFollows(Providers.byId(srcProvider)?.serviceId, it.id) || com.xlollx.songport.sync.RuleRecipes.renews(ctx.env, PlaylistRef(srcProvider, it.id)) } == true
     LaunchedEffect(srcPlaylist?.id) { if (isNew && mirror && !archive && !bidirectional && srcRenews) follows = true }
     LaunchedEffect(srcPlaylist?.id, dstProvider) {
         val dstObj = Providers.byId(dstProvider)

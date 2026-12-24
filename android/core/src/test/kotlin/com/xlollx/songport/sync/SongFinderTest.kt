@@ -54,12 +54,12 @@ class SongFinderTest {
     @Before fun setUp() {
         env = ContractEnv()
         one = Service("one"); two = Service("two", single = true)
-        Providers.testDoubles = listOf(one, two)
+        connected(env, one, two)
         shrinkRereadMs = 0
         FileStore.install(env.store)
     }
 
-    @After fun tearDown() { Providers.testDoubles = emptyList() }
+    @After fun tearDown() { Providers.testDoubles = emptyList(); Providers.install(emptyList()) }
 
     private fun note(p: MusicProvider, id: String, vararg tracks: Track, name: String = id, own: Boolean? = true, at: Long = now) = SongFinder.note(env, p.id, id, name, tracks.toList(), own, at)
     private fun search(q: String) = SongFinder.search(env, q, now)
@@ -189,7 +189,7 @@ class SongFinderTest {
     /** YouTube's day is for the syncs: a reading takes a fifth of it at most, and nothing once half is gone. */
     @Test fun youtubesQuotaIsSpared() = runBlocking {
         val yt = Service("youtube")
-        Providers.testDoubles = listOf(yt)
+        connected(env, yt)
         (1..30).forEach { n -> yt.lists["p$n"] = (1..5_000).map { t("$n-$it", "Song $it") }.toMutableList() }
         assertEquals("100 units each, 2,000 in all: the service of the test counts none", 0, SongFinder.refresh(env, now = now).later)
         SongFinder.clear(env)
@@ -299,4 +299,12 @@ class SongFinderTest {
     }
 
     private companion object { val WORDS = listOf("river", "night", "summer", "heart", "city", "rain", "fire", "ocean", "train", "winter", "light", "dream") }
+}
+
+/** The connected services of a test, the only ones there are: known by id, and listed among the connectors as the user's are. */
+internal fun connected(env: com.xlollx.songport.contract.ContractEnv, vararg services: MusicProvider) {
+    Providers.testDoubles = services.toList()
+    Providers.install(emptyList(), singletons = services.toList())
+    env.store.updateSettings { it.copy(connectors = services.map { p -> p.id }) }
+    Providers.configure(emptyMap(), emptyMap(), services.map { it.id })
 }

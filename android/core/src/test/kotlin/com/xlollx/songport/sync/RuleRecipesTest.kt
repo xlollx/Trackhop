@@ -25,41 +25,41 @@ class RuleRecipesTest {
     }
 
     @Before fun setUp() { env = ContractEnv(); FileStore.install(env.store); shrinkRereadMs = 0 }
-    @After fun tearDown() { Providers.testDoubles = emptyList() }
+    @After fun tearDown() { Providers.testDoubles = emptyList(); Providers.install(emptyList()) }
 
     private fun t(n: Int, artist: String = "Band $n", explicit: Boolean? = null, addedAt: Long = 0) = Track(id = "s$n", title = "Song $n", artists = listOf(artist), explicit = explicit, addedAt = addedAt)
     private fun kinds(only: String? = null) = RuleRecipes.offered(env, only).map { it.kind }
     private fun recipe(k: Kind) = RuleRecipes.offered(env).first { it.kind == k }
 
     @Test fun whereDiscoverWeeklyCanBeReadItComesFirst() {
-        Providers.testDoubles = listOf(Service("spotify_bridge"))
+        connected(env, Service("spotify_bridge"))
         assertEquals(listOf(Kind.WEEKLY_NEW, Kind.TOGETHER, Kind.LAST_DAYS, Kind.NOT_ARTISTS, Kind.CLEAN), kinds())
         assertNull(RuleRecipes.offered(env).first().problem)
     }
 
     /** Spotify's own rule for its official connection: said on the card, last, before anything is chosen. */
     @Test fun whereItCannotItIsLastAndSaysWhy() = runBlocking {
-        val sp = Service("spotify"); Providers.testDoubles = listOf(sp)
+        val sp = Service("spotify"); connected(env, sp)
         assertEquals(listOf(Kind.TOGETHER, Kind.LAST_DAYS, Kind.NOT_ARTISTS, Kind.CLEAN, Kind.WEEKLY_NEW), kinds())
         val r = RuleRecipes.offered(env).last()
         assertEquals("spotify_own_playlists_note", r.problem)
         assertEquals("the line of the card is the reason", r.problem, RuleRecipes.line(env, r))
         assertTrue(runCatching { RuleRecipes.rules(env, r, emptyList(), "x") }.isFailure)
         // The route that can read it is connected too: that one is offered, and no word of the other.
-        Providers.testDoubles = listOf(sp, Service("spotify_bridge"))
+        connected(env, sp, Service("spotify_bridge"))
         assertEquals(listOf<String?>("spotify_bridge"), RuleRecipes.offered(env).filter { it.kind == Kind.WEEKLY_NEW }.map { it.provider })
     }
 
     @Test fun aServiceWithoutOneOrWithoutLikedSongsHasNoCardForIt() {
-        Providers.testDoubles = listOf(Service("deezer", supportsLikedSongs = false))
+        connected(env, Service("deezer", supportsLikedSongs = false))
         assertEquals(listOf(Kind.TOGETHER, Kind.NOT_ARTISTS, Kind.CLEAN), kinds())
         assertEquals(emptyList<Kind>(), kinds("tidal"))
-        Providers.testDoubles = emptyList()
+        connected(env)
         assertEquals(emptyList<Kind>(), kinds())
     }
 
     @Test fun discoverWeeklyLessWhatTheUserHas() = runBlocking {
-        val sp = Service("spotify_bridge"); Providers.testDoubles = listOf(sp)
+        val sp = Service("spotify_bridge"); connected(env, sp)
         sp.lists[MusicProvider.LIKED_ID] = mutableListOf(t(1)); sp.lists["mine"] = mutableListOf(t(2))
         val r = recipe(Kind.WEEKLY_NEW)
         assertEquals("recipe_weekly_missing(Discover Weekly,${sp.label(env)})", runCatching { RuleRecipes.rules(env, r, emptyList(), "x") }.exceptionOrNull()?.message)
@@ -71,7 +71,7 @@ class RuleRecipesTest {
     }
 
     @Test fun theOthersFillInWhatTheySay() = runBlocking {
-        val sp = Service("deezer"); Providers.testDoubles = listOf(sp)
+        val sp = Service("deezer"); connected(env, sp)
         val now = System.currentTimeMillis(); val day = 24 * 60 * 60_000L
         sp.lists["a"] = mutableListOf(t(1, explicit = true), t(2, explicit = false)); sp.lists["b"] = mutableListOf(t(2, explicit = false), t(3, "Nope", explicit = false))
         sp.lists[MusicProvider.LIKED_ID] = mutableListOf(t(7, addedAt = now - 100 * day), t(8, addedAt = now - 50 * day), t(9, addedAt = now - 2 * day))

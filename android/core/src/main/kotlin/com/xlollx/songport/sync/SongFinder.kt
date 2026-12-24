@@ -355,14 +355,16 @@ object SongFinder {
     /** [removal], and the playlist's songs as they were read for it. */
     private suspend fun lookAgain(env: Env, provider: String, playlistId: String, track: Track, position: Int): Pair<Removal, List<Track>> {
         val p = provider(env, provider)
-        val name = copyOf(env, provider, playlistId)?.name ?: playlistId
-        val read = WholeListing.read(env, p, playlistId)
+        val had = copyOf(env, provider, playlistId)
+        val name = had?.name ?: playlistId
+        val known = had?.count ?: 0
+        val read = WholeListing.read(env, p, playlistId, known)
         val shown = Known(provider, playlistId, read.entry?.name ?: name, read.tracks.size, if (MusicProvider.isLibrary(playlistId)) true else read.entry?.ownedByMe, System.currentTimeMillis())
         fun no(why: String?) = Removal(shown, null, 0, 0, false, emptyList(), emptyList(), why) to read.tracks
         if (read.gone) return no(env.text("finder_list_gone", name, p.label(env)))
         if (read.whole) note(env, provider, playlistId, shown.name, read.tracks, shown.own)
         val at = positions(read.tracks, track)
-        if (at.isEmpty()) return no(if (read.whole) null else env.text("finder_short", p.label(env), read.tracks.size, maxOf(read.shortOf, read.tracks.size)))
+        if (at.isEmpty()) return no(if (read.whole) null else env.text("finder_short", p.label(env), read.tracks.size, maxOf(read.shortOf, known, read.tracks.size)))
         val library = MusicProvider.isLibrary(playlistId)
         val can = p.canWrite && p.canRemoveTracks && (if (library) p.supportsLibrary(playlistId, asTarget = true) else read.entry?.ownedByMe == true)
         // The copy the user pointed at: the nearest to where it stood.
@@ -424,7 +426,7 @@ object SongFinder {
      */
     suspend fun adding(env: Env, provider: String, playlistId: String, song: Track, from: String): Adding {
         val p = provider(env, provider)
-        val read = WholeListing.read(env, p, playlistId)
+        val read = WholeListing.read(env, p, playlistId, copyOf(env, provider, playlistId)?.count ?: 0, certain = true)
         val library = MusicProvider.isLibrary(playlistId)
         val name = read.entry?.name ?: copyOf(env, provider, playlistId)?.name ?: playlistId
         val list = Known(provider, playlistId, name, read.tracks.size, if (library) true else read.entry?.ownedByMe, System.currentTimeMillis())
@@ -437,7 +439,9 @@ object SongFinder {
             else where(env, song).songs.firstOrNull { it.key == songKey(song) }?.places?.firstOrNull { FileStore.family(it.list.provider) == here && version(it.track) == same }?.track
                 ?: Matcher.bestScored(song, p.searchFor(env, song, playlistId), com.xlollx.songport.model.MatchPolicy().reviewThreshold)?.track
         val already = (t != null && read.tracks.any { it.id == t.id }) || song in SongSet(read.tracks, ids = FileStore.family(from) == here)
-        return Adding(list, t, already)
+        // It may be among the songs the service did not list: added now, it could be there twice.
+        val short = if (already || read.shortOf == 0) null else env.text("finder_short", p.label(env), read.tracks.size, read.shortOf)
+        return Adding(list, t, already, short)
     }
 
     /** Adds [track], as [adding] found it, unless it is there by now; false then. */
@@ -450,6 +454,10 @@ object SongFinder {
         copyOf(env, provider, playlistId)?.let { note(env, provider, playlistId, it.name, if (MusicProvider.isLibrary(playlistId)) listOf(track) + before else before + track, it.own) }
         true
     }
+
+    /** The song [id] of the copy there is of a playlist, the one nearest to [position]: what a page or a script names by its id. Null when the copy has none. Reads a file. */
+    fun entry(env: Env, provider: String, playlistId: String, id: String, position: Int = 0): Track? =
+        SongFile.read(file(env, provider, playlistId))?.second?.withIndex()?.filter { it.value.id == id }?.minByOrNull { kotlin.math.abs(it.index + 1 - position) }?.value
 
     /** [track] was added to a playlist from another page: the copy there is of it has it too. Reads and writes a file. */
     fun added(env: Env, provider: String, playlistId: String, track: Track) {

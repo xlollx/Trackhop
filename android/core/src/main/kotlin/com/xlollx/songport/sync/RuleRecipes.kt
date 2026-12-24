@@ -4,6 +4,7 @@ import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.providers.Providers
+import com.xlollx.songport.providers.RulesProvider
 
 /**
  * Ready-made playlists by rules ([RuleList]): one tap fills the rules in, the user chooses the lists,
@@ -115,6 +116,9 @@ object RuleRecipes {
      * Whether a sync from [l] should take big changes as they come: a list it is made from renews itself, so most
      * of its songs go every week. By what the service says it is, or its weekly playlist: never by any other name.
      */
+    fun renews(env: Env, source: com.xlollx.songport.model.PlaylistRef): Boolean =
+        source.provider == RulesProvider.SERVICE && RulesProvider.list(env, source.playlistId.orEmpty())?.let(::renews) == true
+
     fun renews(l: RuleList): Boolean = l.from.any { i ->
         val service = Providers.byId(i.provider)?.serviceId ?: i.provider
         ChangingPlaylists.autoFollows(service, i.playlistId) || ChangingPlaylists.isWeekly(service, i.name)

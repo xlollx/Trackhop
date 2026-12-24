@@ -8,6 +8,7 @@ import com.xlollx.songport.server.Html.h
 import com.xlollx.songport.sync.PlaylistNotices
 import com.xlollx.songport.sync.PlaylistNotices.Entry
 import com.xlollx.songport.sync.PlaylistNotices.Kind
+import com.xlollx.songport.sync.WatchedPlaylists
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -34,6 +35,8 @@ internal object PlaylistNews {
     /** The day's look: what is not told yet, told. */
     suspend fun run(env: ServerEnv, now: Long) {
         env.keyValues(KV)["day"] = day(now)
+        // The playlists kept an eye on first: what they have new is in the same message.
+        WatchedPlaylists.look(env, now)
         tell(env, now)
     }
 
@@ -77,6 +80,7 @@ internal object PlaylistNews {
 internal fun Web.playlistNewsPage(r: Web.Req) {
     val all = PlaylistNotices.entries(env)
     if (r.method == "POST") {
+        if (watchPost(r)) return
         val e = r.form["id"]?.let { id -> all.firstOrNull { it.id == id } } ?: return redirect(r.ex, PlaylistNews.PATH)
         if (r.form["action"] == "remove") { PlaylistNotices.remove(env, e.id); return redirect(r.ex, PlaylistNews.PATH) }
         return when (e.kind) {
@@ -102,6 +106,7 @@ internal fun Web.playlistNewsPage(r: Web.Req) {
         }
     }
     body.append("""<p class="muted">${h(if (all.isEmpty()) env.text("notices_none") else env.text("notices_about", PlaylistNotices.KEEP_DAYS))}</p>""")
+    body.append(watchCard(r))
     // On the page, they need no message any more.
     PlaylistNotices.markSeen(env, all.map { it.id })
     send(r.ex, 200, page(env.text("notices_title"), body.toString()))

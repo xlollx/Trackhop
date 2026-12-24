@@ -177,7 +177,9 @@ object WatchedPlaylists {
 
     /** A service that lists nothing of its own (links only) is asked for the songs alone. */
     private suspend fun read(env: Env, p: MusicProvider, playlistId: String): WholeListing =
-        if (p.requiresAuth && !p.linkOnly) WholeListing.read(env, p, playlistId) else withContext(MusicProvider.FreshRead) { WholeListing.read(env, p, playlistId) { null } }
+        (synchronized(lock(env)) { SongFile.head(file(env, p.id, playlistId)) }?.count ?: 0).let { known ->
+            if (p.requiresAuth && !p.linkOnly) WholeListing.read(env, p, playlistId, known) else withContext(MusicProvider.FreshRead) { WholeListing.read(env, p, playlistId, known) { null } }
+        }
 
     private fun failed(env: Env, w: WatchedPlaylist, why: String, now: Long) {
         val was = look(env, w)

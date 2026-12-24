@@ -290,6 +290,7 @@ internal fun Web.tools(r: Web.Req, rest: List<String>) {
         "copies" -> destinationCopiesPage(r, rest.drop(1))
         "timemachine" -> timeMachinePage(r)
         "rules" -> rulesPage(r, rest.drop(1))
+        "where" -> songFinderPage(r)
         "scan" -> scanPage(r)
         "twins" -> twinsPage(r)
         "addlink" -> addLinkPage(r)

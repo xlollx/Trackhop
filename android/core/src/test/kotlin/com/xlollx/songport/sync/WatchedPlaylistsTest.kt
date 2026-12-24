@@ -42,10 +42,10 @@ class WatchedPlaylistsTest {
 
     @Before fun setUp() {
         env = ContractEnv(); FileStore.install(env.store); shrinkRereadMs = 0
-        one = Service("one"); Providers.testDoubles = listOf(one)
+        one = Service("one"); connected(env, one)
         one.lists["indie"] = (1..10).map(::t).toMutableList(); one.names["indie"] = "Marta's Indie"; one.others += "indie"
     }
-    @After fun tearDown() { Providers.testDoubles = emptyList() }
+    @After fun tearDown() { Providers.testDoubles = emptyList(); Providers.install(emptyList()) }
 
     private fun why(provider: String, id: String, name: String = "X", own: Boolean? = false) = WatchedPlaylists.problem(env, provider, id, name, own)
     private fun add(id: String = "indie", at: Long = now) = runBlocking { WatchedPlaylists.add(env, "one", id, now = at) }
@@ -67,7 +67,7 @@ class WatchedPlaylistsTest {
     }
 
     @Test fun listsThatRenewThemselvesAreRefusedWithTheReason() {
-        val sp = Service("spotify_bridge"); Providers.testDoubles = listOf(sp, Service("ytm"))
+        val sp = Service("spotify_bridge"); connected(env, sp, Service("ytm"))
         assertEquals("watch_renews(daylist • chill)", why("spotify_bridge", "p", "daylist • chill"))
         assertEquals("watch_renews(X)", why("spotify_bridge", "37i9dQZF1DX"))
         assertEquals("watch_renews(Discover Mix)", why("ytm", "p", "Discover Mix", own = true))
@@ -80,7 +80,7 @@ class WatchedPlaylistsTest {
 
     /** Spotify's rule for a personal key: said before the playlist is chosen, not when it fails. */
     @Test fun aSpotifyKeyThatReadsOnlyOnesOwnSaysSoFirst() = runBlocking {
-        val sp = Service("spotify"); Providers.testDoubles = listOf(sp)
+        val sp = Service("spotify"); connected(env, sp)
         assertEquals("watch_spotify_key", WatchedPlaylists.limit(env, "spotify"))
         assertEquals("watch_spotify_key", why("spotify", "theirs"))
         assertNull(why("spotify", "mine", own = true))
@@ -88,7 +88,7 @@ class WatchedPlaylistsTest {
         sp.lists["mine"] = mutableListOf(t(1))
         assertEquals("mine", WatchedPlaylists.add(env, "spotify", "mine", now = now).playlistId)
         // With another route that reads them there is nothing to say.
-        val web = Service("spotify_bridge"); Providers.testDoubles = listOf(sp, web)
+        val web = Service("spotify_bridge"); connected(env, sp, web)
         assertEquals("spotify_bridge", WatchedPlaylists.reader(env, "spotify", "theirs")?.id)
         web.connected = false
         assertEquals("spotify", WatchedPlaylists.reader(env, "spotify", "theirs")?.id)
@@ -138,7 +138,7 @@ class WatchedPlaylistsTest {
     }
 
     @Test fun aSourceReadByLinksOnlyCanBeWatched() = runBlocking {
-        val sc = Service("soundcloud", link = true); Providers.testDoubles = listOf(sc)
+        val sc = Service("soundcloud", link = true); connected(env, sc)
         sc.lists["dj/sets/x"] = mutableListOf(t(1)); sc.names["dj/sets/x"] = "Set"
         assertEquals("Set", WatchedPlaylists.add(env, "soundcloud", "dj/sets/x", now = now).name)
         sc.lists["dj/sets/x"]!! += t(2)
@@ -147,8 +147,9 @@ class WatchedPlaylistsTest {
 
     @Test fun nothingIsKeptOfOneThatCannotBeRead() {
         assertTrue(runCatching { add("nowhere") }.exceptionOrNull() is ProviderException)
-        one.lost = 2
-        assertEquals("watch_short(one,10,12)", runCatching { add() }.exceptionOrNull()?.message)
+        // Two apart is how some services count; four are missing.
+        one.lost = 4
+        assertEquals("watch_short(one,10,14)", runCatching { add() }.exceptionOrNull()?.message)
         assertTrue(WatchedPlaylists.list(env).isEmpty())
     }
 
