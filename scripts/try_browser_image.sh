@@ -43,10 +43,13 @@ docker exec -u browser $one sh -c "tr '\\0' '\\n' < /proc/$program/environ" > "$
 grep -q '^TRACKHOP_BROWSER_KEY=' "${TMPDIR:-/tmp}/trackhop-try-env" || fail "the program's settings could not be read"
 grep -q '^SONGPORT_' "${TMPDIR:-/tmp}/trackhop-try-env" && fail "the browser's program was given the server's settings"
 rm -f "${TMPDIR:-/tmp}/trackhop-try-env"
-# The rules of browser-policies.json hold in this Chromium: no file of the container is shown.
-shown=$(docker exec -u browser -e HOME=/tmp $one chromium --headless=new --no-sandbox --user-data-dir=/tmp/policies --dump-dom file:///etc/debian_version 2> /dev/null || true)
-[ -n "$shown" ] || fail "the browser answered nothing about a file"
-if grep -q "$(docker exec $one cat /etc/debian_version)" <<<"$shown"; then fail "the browser shows the container's files"; fi
+# The rules of browser-policies.json hold in this Chromium: it shows no file of the container, and without them it does.
+file_shown() {
+  docker run --rm -u browser -e HOME=/tmp --network none --entrypoint chromium "$@" "$image" --headless=new --no-sandbox --user-data-dir=/tmp/rules --dump-dom file:///etc/debian_version 2> /dev/null || true
+}
+version=$(docker exec $one cat /etc/debian_version)
+shown=$(file_shown); if grep -qF "$version" <<<"$shown"; then fail "the browser shows the container's files"; fi
+shown=$(file_shown -v /dev/null:/etc/chromium/policies/managed/trackhop.json); grep -qF "$version" <<<"$shown" || fail "the look at the browser's rules proves nothing: without them no file is shown either"
 # Whole, then searched: a search that leaves early would break the pipe it reads from.
 logs=$(docker logs $one 2>&1)
 grep "Chromium's own sandbox" <<<"$logs" | sort -u
