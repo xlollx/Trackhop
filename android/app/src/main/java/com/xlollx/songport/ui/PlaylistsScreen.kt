@@ -1,8 +1,9 @@
 package com.xlollx.songport.ui
 
-import com.xlollx.songport.ai.config
-import com.xlollx.songport.providers.*
 import android.net.Uri
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,19 +12,26 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.material.icons.filled.Podcasts
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Podcasts
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.SyncAlt
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -43,25 +51,29 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
+import com.xlollx.songport.ai.config
 import com.xlollx.songport.data.Store
 import com.xlollx.songport.model.Playlist
-import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.platform.env
+import com.xlollx.songport.providers.*
+import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.MusicProvider
 import com.xlollx.songport.sync.BulkEdit
 import kotlinx.coroutines.Dispatchers
@@ -107,6 +119,10 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var viewing by rememberSaveable(stateSaver = PlaylistSaver) { mutableStateOf<Playlist?>(null) }
     var choosingFormat by remember { mutableStateOf<Playlist?>(null) }
+    // The playlist whose syncs are shown ("used by 2 syncs", tapped).
+    var usedOpen by rememberSaveable(stateSaver = PlaylistSaver) { mutableStateOf<Playlist?>(null) }
+    val data by store.state.collectAsState()
+    usedOpen?.let { pl -> UsesDialog(pl.name, com.xlollx.songport.sync.PlaylistTwins.usesOf(data, provider.id, pl.id)) { usedOpen = null } }
     viewing?.let { pl ->
         PlaylistTracksScreen(provider, pl, onClose = { viewing = null }, onChanged = { version++ })
         return
@@ -365,6 +381,8 @@ fun PlaylistsScreen(provider: MusicProvider, onClose: () -> Unit) {
                                 )
                                 likesNote(provider, pl.id, pl.name)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                                 if (sub.isNotEmpty()) Text(sub.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                val uses = remember(data.jobs, data.groups, pl.id) { com.xlollx.songport.sync.PlaylistTwins.usesOf(data, provider.id, pl.id) }
+                                if (uses.isNotEmpty()) UsedBy(uses.size, enabled = !selecting && !busy) { usedOpen = pl }
                             }
                             var menu by remember { mutableStateOf(false) }
                             if (!selecting) Box {
@@ -405,4 +423,55 @@ private fun libraryIcon(id: String) = when (id) {
     MusicProvider.ALBUMS_ID -> Icons.Filled.Album
     MusicProvider.ARTISTS_ID -> Icons.Filled.Person
     else -> Icons.Filled.Podcasts
+}
+
+/** "used by 2 syncs" under a playlist: a tap says which. */
+@Composable
+private fun UsedBy(n: Int, enabled: Boolean, onClick: () -> Unit) = Row(
+    Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(vertical = 4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Icon(Icons.Filled.Sync, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+    Spacer(Modifier.width(6.dp))
+    Text(pluralStringResource(R.plurals.twins_used_by, n, n), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+}
+
+/** The syncs that use the playlist called [name]; one opens on its card, in Syncs. */
+@Composable
+private fun UsesDialog(name: String, uses: List<com.xlollx.songport.sync.PlaylistTwins.Use>, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(name) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                uses.forEach { u ->
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                            onClose()
+                            runCatching {
+                                ctx.startActivity(
+                                    android.content.Intent(ctx, com.xlollx.songport.MainActivity::class.java).putExtra(com.xlollx.songport.MainActivity.EXTRA_FOCUS_JOB, u.jobId)
+                                        .addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                                )
+                            }
+                        }.padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        // The way the songs go: out of the playlist, into it, or both.
+                        Icon(if (u.reads && u.writes) Icons.Filled.SyncAlt else if (u.writes) Icons.AutoMirrored.Filled.ArrowBack else Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(u.name, style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                stringResource(if (u.reads && u.writes) R.string.used_both else if (u.writes) R.string.used_into else R.string.used_from),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.ai_done_close)) } },
+    )
 }

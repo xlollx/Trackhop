@@ -477,7 +477,7 @@ class Web(
         val listedCount = com.xlollx.songport.shared.Nway.listedSyncs(env.store.data).size
         body.append(
             """<div class="hero"><h2>Your playlists, everywhere</h2><p class="muted">${listedCount} ${if (listedCount == 1) "sync" else "syncs"} · ${connected.size} ${if (connected.size == 1) "service" else "services"}${if (lastRun > 0) " · last sync ${Html.date(lastRun)}" else ""}</p>
-<div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) "Syncing…" else "Sync all now") else ""}${if (runner.underWay().isNotEmpty()) " " + Html.postButton("/syncs/stop-all", "Stop all", "secondary") else ""} <a class="hero-link" href="/tools/stats">Your numbers ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">To fix ($it) ›</a>""" } ?: ""}</div></div>""",
+<div class="actions">${if (jobs.any { it.enabled }) Html.postButton("/syncs/all", if (running.isNotEmpty()) "Syncing…" else "Sync all now") else ""}${allButtons()} <a class="hero-link" href="/tools/stats">Your numbers ›</a>${com.xlollx.songport.sync.ToFix.count(env.store.data).takeIf { it > 0 }?.let { """ <a class="hero-link" href="/tofix">To fix ($it) ›</a>""" } ?: ""}</div></div>""",
         )
         if (connected.size < 1) {
             body.append("""<div class="card">Connect a service first: <a href="/connectors">Services</a>.</div>""")
@@ -716,10 +716,30 @@ $removals"""
 <input type="hidden" name="ratings" value="1"><label class="check"><input type="checkbox" name="copyRatings"${if (job?.copyRatings == true) " checked" else ""}> Copy star ratings <span class="muted">(songs and albums rated in iTunes)</span></label>
 <label class="check"><input type="checkbox" name="copyComputedRatings"${if (job?.copyComputedRatings == true) " checked" else ""}> Copy album-derived stars too <span class="muted">(with the one above: a song you never rated takes the stars iTunes shows hollow, from its album)</span></label>"""
 
-    /** "Copy the cover" on a sync's form, where the target takes a cover ([com.xlollx.songport.Features.coversOn]); nothing otherwise. */
+    /** On the home page while syncs run: Pause all (or Resume all, or both when only some wait) and Stop all. */
+    private fun allButtons(): String {
+        val all = runner.underWay().size
+        if (all == 0) return ""
+        val paused = runner.pausedNow()
+        return (if (paused < all) " " + Html.postButton("/syncs/pause-all", "Pause all", "secondary") else "") +
+            (if (paused > 0) " " + Html.postButton("/syncs/resume-all", "Resume all", "secondary") else "") +
+            " " + Html.postButton("/syncs/stop-all", "Stop all", "secondary")
+    }
+
+    /**
+     * "Copy the cover" on a sync's form, where the target takes a cover ([com.xlollx.songport.Features.coversOn]); elsewhere, for a sync that
+     * is there already, a line that says so, with the source's picture to save (#32).
+     */
     internal fun coverField(job: SyncJob?, dst: MusicProvider?): String =
-        if (dst == null || !com.xlollx.songport.Features.coversOn(dst)) "" else
+        if (dst == null) "" else if (!com.xlollx.songport.Features.coversOn(dst)) pictureToSave(job, dst) else
             """<input type="hidden" name="cover" value="1"><label class="check"><input type="checkbox" name="copyCover"${if (job?.copyCover != false) " checked" else ""}> Copy the cover <span class="muted">(the source's picture goes to the target)</span></label>"""
+
+    private fun pictureToSave(job: SyncJob?, dst: MusicProvider): String {
+        val list = job?.source?.playlistId?.takeIf { it.isNotEmpty() && !MusicProvider.isLibrary(it) } ?: return ""
+        val src = Providers.byId(job.source.provider)?.takeIf { !it.linkOnly && (!it.requiresAuth || it.isConnected(env)) } ?: return ""
+        if (dst.canSetCover || dst.serviceId == com.xlollx.songport.providers.LocalFilesProvider.serviceId || job.target.playlistId?.let(MusicProvider::isLibrary) == true) return ""
+        return """<p class="muted">Trackhop cannot put the playlist's picture on ${h(dst.label(env))}. <a href="/playlists/${q(src.id)}/${q(list)}/picture.jpg">Save the picture</a> and add it there yourself, if ${h(dst.label(env))} lets you.</p>"""
+    }
 
     internal fun withCover(job: SyncJob, r: Req): SyncJob =
         if (r.form["cover"] == "1") job.copy(copyCover = r.form["copyCover"] == "on") else job
@@ -1471,6 +1491,8 @@ if (location.hash.length > 1) {
                 redirect(r.ex, "/")
             }
             rest == listOf("stop-all") -> { if (r.method == "POST") runner.stopAll(); redirect(r.ex, "/") }
+            rest == listOf("pause-all") -> { if (r.method == "POST") runner.pauseAll(); redirect(r.ex, "/") }
+            rest == listOf("resume-all") -> { if (r.method == "POST") runner.resumeAll(); redirect(r.ex, "/") }
             // The home page's Select: several syncs run, turned on or off, or deleted at once (BulkSyncs.kt).
             rest == listOf("bulk") -> if (r.method == "POST") bulkSyncs(r) else redirect(r.ex, "/?select=1")
             rest.isEmpty() && r.method == "POST" -> createSync(r)

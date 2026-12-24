@@ -611,6 +611,8 @@ internal fun Web.api(ex: HttpExchange, method: String, path: List<String>, query
             json(202, buildJsonObject { put("started", started.size) })
         }
         rest == listOf("syncs", "stop-all") && method == "POST" -> json(200, buildJsonObject { put("stopped", runner.stopAll()) })
+        rest == listOf("syncs", "pause-all") && method == "POST" -> json(200, buildJsonObject { put("paused", runner.pauseAll()) })
+        rest == listOf("syncs", "resume-all") && method == "POST" -> json(200, buildJsonObject { put("resumed", runner.resumeAll()) })
         rest.size >= 2 && rest[0] == "syncs" -> {
             val job = env.store.job(rest[1]) ?: return error(404, "No sync with that id.")
             when {

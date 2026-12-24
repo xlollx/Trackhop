@@ -5040,4 +5040,11 @@
     <string name="settings_unopened_desc">몇 달 동안 열지 않은 앱은 Android가 일시중지하고, 예약된 동기화도 함께 멈춥니다. 가끔 Trackhop을 열거나 설정 › 몇 달 동안 Trackhop을 열지 않았나요?에서 일시중지를 끄세요.</string>
     <string name="unopened_title">동기화가 계속되도록 Trackhop을 열어 주세요</string>
     <string name="unopened_text">두 달 동안 열지 않았습니다. Android는 아무도 열지 않는 앱을 일시중지하므로 예약된 동기화가 멈추게 됩니다. 여기를 한 번 누르면 됩니다.</string>
+    <string name="editor_cover_by_hand">Trackhop은 %1$s의 플레이리스트에 이미지를 넣을 수 없습니다. 여기에서 저장한 뒤 %1$s에서 허용하면 직접 추가하세요.</string>
+    <string name="editor_cover_save">이미지 저장</string>
+    <string name="editor_cover_none">이 플레이리스트에는 저장할 수 있는 이미지가 없습니다.</string>
+    <string name="used_from">이 플레이리스트에서 복사</string>
+    <string name="used_into">이 플레이리스트에 쓰기</string>
+    <string name="used_both">여기서 복사하고 여기에 쓰기</string>
+    <string name="onboarding_other_phone">다른 휴대전화를 쓰다 오셨나요? 설정 가져오기</string>
 </resources>

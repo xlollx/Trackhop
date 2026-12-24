@@ -5529,4 +5529,11 @@
     <string name="settings_unopened_desc">Android wstrzymuje aplikację, której nikt nie otwiera przez kilka miesięcy, a razem z nią zatrzymują się zaplanowane synchronizacje. Otwieraj Trackhopa od czasu do czasu albo wyłącz wstrzymywanie w Ustawienia › Nie otwierasz Trackhopa od miesięcy?</string>
     <string name="unopened_title">Otwórz Trackhopa, aby synchronizacje działały dalej</string>
     <string name="unopened_text">Nie otwierasz go od dwóch miesięcy. Android wstrzymuje aplikacje, których nikt nie otwiera, więc zaplanowane synchronizacje by się zatrzymały. Wystarczy jedno dotknięcie tutaj.</string>
+    <string name="editor_cover_by_hand">Trackhop nie może ustawić obrazu playlisty na %1$s. Zapisz go tutaj i dodaj tam samodzielnie, jeśli %1$s na to pozwala.</string>
+    <string name="editor_cover_save">Zapisz obraz</string>
+    <string name="editor_cover_none">Ta playlista nie ma obrazu, który można zapisać.</string>
+    <string name="used_from">Kopiuje z tej playlisty</string>
+    <string name="used_into">Zapisuje do tej playlisty</string>
+    <string name="used_both">Kopiuje z niej i do niej zapisuje</string>
+    <string name="onboarding_other_phone">Przechodzisz z innego telefonu? Przenieś swoją konfigurację</string>
 </resources>

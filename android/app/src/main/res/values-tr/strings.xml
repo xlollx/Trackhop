@@ -5197,4 +5197,11 @@
     <string name="settings_unopened_desc">Android, birkaç ay açılmayan bir uygulamayı duraklatır ve zamanlanmış eşitlemeler de onunla birlikte durur. Trackhop\'u ara sıra aç ya da Ayarlar › Trackhop\'u aylardır açmıyor musun? bölümünden duraklatmayı kapat.</string>
     <string name="unopened_title">Eşitlemelerin sürsün diye Trackhop\'u aç</string>
     <string name="unopened_text">İki aydır açmadın. Android kimsenin açmadığı uygulamaları duraklatır ve zamanlanmış eşitlemelerin durur. Buraya bir kez dokunman yeterli.</string>
+    <string name="editor_cover_by_hand">Trackhop, çalma listesinin resmini %1$s üzerine koyamıyor. Buradan kaydet ve %1$s izin veriyorsa oraya kendin ekle.</string>
+    <string name="editor_cover_save">Resmi kaydet</string>
+    <string name="editor_cover_none">Bu çalma listesinin kaydedilebilecek bir resmi yok.</string>
+    <string name="used_from">Bu çalma listesinden kopyalar</string>
+    <string name="used_into">Bu çalma listesine yazar</string>
+    <string name="used_both">Buradan kopyalar ve buraya yazar</string>
+    <string name="onboarding_other_phone">Başka bir telefondan mı geliyorsun? Kurulumunu getir</string>
 </resources>

@@ -30,6 +30,7 @@ object NwayStop {
         val byItself = jobs.any { SyncState.startedBySchedule(it.id) }
         val s = SyncState.stopGroup(groupId, jobs.map { it.id })
         val batch = s.order.isNotEmpty()
+        NwayPause.over(groupId)
         if (s.running.isEmpty() && !batch) return@turn emptyList()
         val round = now + if (byItself) roundMs else minOf(roundMs, MOMENT_MS)
         // Due now by the schedule and not started yet: the same run, whoever would start them.

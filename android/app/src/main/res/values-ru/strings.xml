@@ -5527,4 +5527,11 @@
     <string name="settings_unopened_desc">Android приостанавливает приложение, которое не открывают несколько месяцев, и синхронизации по расписанию прекращаются вместе с ним. Открывайте Trackhop время от времени или отключите приостановку в разделе Настройки › Не открываете Trackhop месяцами?</string>
     <string name="unopened_title">Откройте Trackhop, чтобы синхронизации продолжались</string>
     <string name="unopened_text">Вы не открывали его два месяца. Android приостанавливает приложения, которые никто не открывает, и синхронизации по расписанию прекратились бы. Достаточно одного нажатия здесь.</string>
+    <string name="editor_cover_by_hand">Trackhop не может поставить картинку плейлиста в %1$s. Сохраните её здесь и добавьте там сами, если %1$s это позволяет.</string>
+    <string name="editor_cover_save">Сохранить картинку</string>
+    <string name="editor_cover_none">У этого плейлиста нет картинки, которую можно сохранить.</string>
+    <string name="used_from">Копирует из этого плейлиста</string>
+    <string name="used_into">Записывает в этот плейлист</string>
+    <string name="used_both">Копирует из него и записывает в него</string>
+    <string name="onboarding_other_phone">Переходите с другого телефона? Перенесите свои настройки</string>
 </resources>

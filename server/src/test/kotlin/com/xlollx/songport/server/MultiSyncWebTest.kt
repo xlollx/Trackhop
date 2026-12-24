@@ -639,6 +639,36 @@ class MultiSyncWebTest {
         assertEquals((1..12).toList(), fb.titles("Mix"))
     }
 
+    /** Pause on a multi sync: the playlist at work waits, the next ones start paused, and Resume lets the whole go on. */
+    @Test fun pauseHoldsTheWholeRunUntilItIsResumed() {
+        val g = createFromForm()
+        synchronized(fa.lists) { fa.lists["mix"]!! += fa.song(12) }
+        assertEquals("nothing runs", 409, api("POST", "multi/${g.id}/pause").statusCode())
+        assertEquals(404, api("POST", "multi/nope/pause").statusCode())
+        val gate = java.util.concurrent.CountDownLatch(1)
+        try {
+            fc.gate["cmix"] = gate
+            assertEquals(303, post("/multi/${g.id}/run", "").statusCode())
+            waitUntil("the first at work, held by its service") { "cmix" in fc.held }
+            assertEquals(false, api("GET", "multi/${g.id}").obj()["paused"]!!.jsonPrimitive.content.toBoolean())
+            get("/multi/${g.id}").body().let { assertTrue(it, "/multi/${g.id}/pause\"" in it && "/multi/${g.id}/resume\"" !in it) }
+            assertEquals("a link pauses nothing", 303, get("/multi/${g.id}/pause").statusCode())
+            assertFalse(runner.isGroupPaused(g.id))
+            assertEquals(303, post("/multi/${g.id}/pause", "").statusCode())
+            get("/multi/${g.id}").body().let { assertTrue(it, "/multi/${g.id}/resume\"" in it && "/multi/${g.id}/pause\"" !in it && "Resume goes on from here" in it) }
+            get("/").body().let { assertTrue(it, "Paused · " in it && "Syncing FC" !in it) }
+        } finally { gate.countDown() }
+        waitUntil("held by the pause") { SyncState.parked.value.isNotEmpty() }
+        Thread.sleep(300)
+        assertTrue(runner.isGroupRunning(g.id))
+        assertEquals("nothing is written meanwhile", (1..11).toList(), fb.titles("Mix"))
+        assertEquals("true", api("GET", "multi/${g.id}").obj()["paused"]!!.jsonPrimitive.content)
+        cli("multi", "resume", "Mix").let { (code, out, err) -> assertTrue(out + err, code == 0 && "Running again" in out) }
+        waitRun(g.id)
+        assertEquals((1..12).toList(), fb.titles("Mix"))
+        cli("multi", "pause", "Mix").let { (code, out, err) -> assertTrue(out + err, code != 0 && "Mix is not running." in err) }
+    }
+
     /** The API and the command line: the whole multi sync, or, asked for one sync by its id, that one only. */
     @Test fun theApiStopsTheWholeOrOneSync() {
         val g = createFromForm()

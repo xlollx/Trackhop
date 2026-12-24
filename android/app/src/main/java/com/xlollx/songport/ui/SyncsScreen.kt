@@ -542,7 +542,7 @@ fun SyncsScreen(
             val firstShown = shown.indexOfFirst { running.containsKey(it.id) }
             val firstAll = data.syncs.indexOfFirst { running.containsKey(it.id) }
             when {
-                headerTally.allPaused -> SyncState.resumeAll()
+                headerTally.allPaused -> com.xlollx.songport.shared.NwayPause.resumeAll()
                 firstShown >= 0 -> scope.launch { listState.animateScrollToItem(firstCard + firstShown) }
                 // Running, but hidden by the filter: show every card again, then go to it.
                 firstAll >= 0 -> {
@@ -1644,9 +1644,8 @@ private fun JobCard(
                     )
                     IconButton(enabled = !stopping, modifier = Modifier.size(48.dp), onClick = {
                         // A multi sync: the whole of its run, whichever of its syncs is at work by now.
-                        if (group != null) com.xlollx.songport.shared.Nway.jobsOf(Store.get(ctx).data, group.group.id).map { it.id }.let { ids ->
-                            if (paused) SyncState.resumeGroup(group.group.id, ids) else SyncState.pauseGroup(group.group.id, ids)
-                        } else runIds.forEach { if (paused) SyncState.resume(it) else SyncState.pause(it) }
+                        if (group != null) com.xlollx.songport.shared.NwayPause.run { if (paused) resume(ctx.env, group.group.id) else pause(ctx.env, group.group.id) }
+                        else runIds.forEach { if (paused) SyncState.resume(it) else SyncState.pause(it) }
                     }) {
                         Icon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, stringResource(if (paused) R.string.sync_resume else R.string.sync_pause))
                     }
@@ -3381,6 +3380,7 @@ fun SyncEditorScreen(
                     if (dstProviderObj != null && com.xlollx.songport.Features.coversOn(dstProviderObj)) SwitchRow(
                         stringResource(R.string.editor_copy_cover), stringResource(R.string.editor_copy_cover_desc, dstProviderObj.label(ctx)), copyCover,
                     ) { copyCover = it }
+                    else if (dstProviderObj != null) PictureToSave(Providers.byId(srcProvider), srcPlaylist, dstProviderObj, if (createNew) null else dstPlaylist?.id)
                     // Stars set in iTunes, kept in the playlist file: copied to a server that takes ratings.
                     if (!linkMode && RatingWriter.offered(Providers.byId(srcProvider), dstProviderObj)) SwitchRow(
                         stringResource(R.string.editor_copy_ratings), stringResource(R.string.editor_copy_ratings_desc, dstProviderObj!!.label(ctx)), copyRatings,

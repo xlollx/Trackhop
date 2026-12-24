@@ -5208,4 +5208,11 @@
     <string name="settings_unopened_desc">Android met en pause une application qui n\'est pas ouverte pendant quelques mois, et les synchronisations programmées s\'arrêtent avec elle. Ouvre Trackhop de temps en temps, ou désactive cette pause dans Réglages › Trackhop pas ouvert depuis des mois ?</string>
     <string name="unopened_title">Ouvre Trackhop pour que tes synchronisations continuent</string>
     <string name="unopened_text">Tu ne l\'as pas ouvert depuis deux mois. Android met en pause les applications que personne n\'ouvre, et tes synchronisations programmées s\'arrêteraient. Il suffit de toucher ici.</string>
+    <string name="editor_cover_by_hand">Trackhop ne peut pas mettre l\'image de la playlist sur %1$s. Enregistre-la ici et ajoute-la là-bas toi-même, si %1$s le permet.</string>
+    <string name="editor_cover_save">Enregistrer l\'image</string>
+    <string name="editor_cover_none">Cette playlist n\'a pas d\'image qui puisse être enregistrée.</string>
+    <string name="used_from">Copie depuis cette playlist</string>
+    <string name="used_into">Écrit dans cette playlist</string>
+    <string name="used_both">Copie depuis elle et y écrit</string>
+    <string name="onboarding_other_phone">Tu viens d\'un autre téléphone ? Récupère ta configuration</string>
 </resources>

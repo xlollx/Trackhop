@@ -999,6 +999,7 @@ private fun MainScreen(
             onTour = { store.updateSettings { it.copy(onboardingDone = true, whatsNewSeen = newest) }; com.xlollx.songport.ui.Tour.start() },
             // The welcome ends on the choice of the first service, the sheet "New sync" opens with nothing connected.
             onConnect = { store.updateSettings { it.copy(onboardingDone = true, whatsNewSeen = newest) }; tab = MainActivity.TAB_SYNCS; firstSheet = true },
+            onRestore = { store.updateSettings { it.copy(onboardingDone = true, whatsNewSeen = newest) }; tab = MainActivity.TAB_SETTINGS; backupOpen = true },
         )
         return
     }

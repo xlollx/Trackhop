@@ -5041,4 +5041,11 @@
     <string name="settings_unopened_desc">几个月没有打开的应用会被 Android 暂停，定时同步也会随之停止。请偶尔打开一下 Trackhop，或在“设置 › 好几个月没打开 Trackhop？”中关闭暂停。</string>
     <string name="unopened_title">打开 Trackhop，让同步继续</string>
     <string name="unopened_text">你已经两个月没有打开它了。Android 会暂停没人打开的应用，你的定时同步就会停止。在这里点一下就行。</string>
+    <string name="editor_cover_by_hand">Trackhop 无法在 %1$s 上设置播放列表的图片。请在这里保存，如果 %1$s 允许，再自行添加。</string>
+    <string name="editor_cover_save">保存图片</string>
+    <string name="editor_cover_none">这个播放列表没有可以保存的图片。</string>
+    <string name="used_from">从这个播放列表复制</string>
+    <string name="used_into">写入这个播放列表</string>
+    <string name="used_both">从这里复制并写入这里</string>
+    <string name="onboarding_other_phone">从另一部手机过来？带上你的设置</string>
 </resources>

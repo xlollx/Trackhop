@@ -5199,4 +5199,11 @@
     <string name="settings_unopened_desc">Android pausiert eine App, die einige Monate nicht geöffnet wird, und damit hören auch die geplanten Syncs auf. Öffne Trackhop ab und zu oder schalte die Pause aus: Einstellungen › Trackhop monatelang nicht geöffnet?</string>
     <string name="unopened_title">Öffne Trackhop, damit deine Syncs weiterlaufen</string>
     <string name="unopened_text">Du hast die App seit zwei Monaten nicht geöffnet. Android pausiert Apps, die niemand öffnet, und deine geplanten Syncs würden aufhören. Einmal hier tippen genügt.</string>
+    <string name="editor_cover_by_hand">Trackhop kann das Bild der Playlist nicht auf %1$s setzen. Speichere es hier und füge es dort selbst hinzu, wenn %1$s das erlaubt.</string>
+    <string name="editor_cover_save">Bild speichern</string>
+    <string name="editor_cover_none">Diese Playlist hat kein Bild, das sich speichern lässt.</string>
+    <string name="used_from">Kopiert aus dieser Playlist</string>
+    <string name="used_into">Schreibt in diese Playlist</string>
+    <string name="used_both">Kopiert daraus und schreibt hinein</string>
+    <string name="onboarding_other_phone">Kommst du von einem anderen Handy? Übernimm deine Einrichtung</string>
 </resources>

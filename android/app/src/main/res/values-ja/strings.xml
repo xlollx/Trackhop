@@ -5041,4 +5041,11 @@
     <string name="settings_unopened_desc">数か月開いていないアプリは Android に一時停止され、予約した同期も止まります。ときどき Trackhop を開くか、設定 › 「Trackhop を何か月も開いていませんか？」から一時停止をオフにしてください。</string>
     <string name="unopened_title">同期を続けるには Trackhop を開いてください</string>
     <string name="unopened_text">2 か月間開かれていません。Android は開かれないアプリを一時停止するため、予約した同期が止まってしまいます。ここを一度タップするだけで大丈夫です。</string>
+    <string name="editor_cover_by_hand">Trackhop では %1$s のプレイリストに画像を設定できません。ここで保存し、%1$s で設定できる場合はご自身で追加してください。</string>
+    <string name="editor_cover_save">画像を保存</string>
+    <string name="editor_cover_none">このプレイリストには保存できる画像がありません。</string>
+    <string name="used_from">このプレイリストからコピー</string>
+    <string name="used_into">このプレイリストに書き込み</string>
+    <string name="used_both">ここからコピーし、ここに書き込み</string>
+    <string name="onboarding_other_phone">別のスマートフォンから移行しますか？設定を引き継ぐ</string>
 </resources>

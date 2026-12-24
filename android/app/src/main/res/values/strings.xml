@@ -5211,4 +5211,11 @@
     <string name="settings_unopened_desc">Android pauses an app that is not opened for a few months, and the scheduled syncs stop with it. Open Trackhop now and then, or turn the pause off from Settings › Not opening Trackhop for months?</string>
     <string name="unopened_title">Open Trackhop to keep your syncs going</string>
     <string name="unopened_text">You have not opened it for two months. Android pauses apps nobody opens, and your scheduled syncs would stop. One tap here is enough.</string>
+    <string name="editor_cover_by_hand">Trackhop cannot put the playlist\'s picture on %1$s. Save it here and add it there yourself, if %1$s lets you.</string>
+    <string name="editor_cover_save">Save the picture</string>
+    <string name="editor_cover_none">This playlist has no picture that can be saved.</string>
+    <string name="used_from">Copies from this playlist</string>
+    <string name="used_into">Writes to this playlist</string>
+    <string name="used_both">Copies from it and writes to it</string>
+    <string name="onboarding_other_phone">Coming from another phone? Bring your set-up</string>
 </resources>

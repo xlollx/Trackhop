@@ -258,6 +258,58 @@ class Runner(private val env: ServerEnv, private val edition: Html.Edition = Htm
     }
 
     /**
+     * Pauses the run of the multi sync [group] whole, as the app does: its syncs at work wait at their next step, and
+     * the ones that come after start paused. Answers false when it does not run.
+     */
+    @Synchronized
+    fun pauseGroup(group: SharedGroup): Boolean {
+        if (!isGroupRunning(group.id)) return false
+        SyncState.pauseGroup(group.id, Nway.jobsOf(env.store.data, group.id).map { it.id })
+        env.log("sync", "paused by the person: ${group.name}, all its playlists")
+        return true
+    }
+
+    /** Lets a run paused whole ([pauseGroup]), or playlist by playlist, go on. Answers false when it does not run. */
+    @Synchronized
+    fun resumeGroup(group: SharedGroup): Boolean {
+        if (!isGroupRunning(group.id)) return false
+        SyncState.resumeGroup(group.id, Nway.jobsOf(env.store.data, group.id).map { it.id })
+        env.log("sync", "resumed by the person: ${group.name}, all its playlists")
+        return true
+    }
+
+    /** True while the run of the multi sync [groupId] waits: paused whole, or each of its syncs at work paused by itself. */
+    fun isGroupPaused(groupId: String): Boolean {
+        if (groupBatch(groupId)?.paused == true) return true
+        val atWork = Nway.jobsOf(env.store.data, groupId).filter { isRunning(it.id) }
+        return atWork.isNotEmpty() && atWork.all { SyncState.isPaused(it.id) }
+    }
+
+    /** "Pause all": every sync at work or waiting for its place, and the turns of the multi syncs that run. Answers how many syncs. */
+    @Synchronized
+    fun pauseAll(): Int {
+        val all = underWay()
+        SyncState.pauseAll()
+        if (all.isNotEmpty()) env.log("sync", "paused by the person: all, ${all.size}")
+        return all.size
+    }
+
+    /** "Resume all": every sync paused, however it was. Answers how many go on. */
+    @Synchronized
+    fun resumeAll(): Int {
+        val n = pausedNow()
+        SyncState.resumeAll()
+        if (n > 0) env.log("sync", "resumed by the person: all, $n")
+        return n
+    }
+
+    /** How many of the syncs under way are paused, the ones that will start paused with their multi sync counted too. */
+    fun pausedNow(): Int {
+        val waiting = Nway.groups(env).mapNotNull { groupBatch(it.id) }.filter { it.paused }.flatMap { it.left }
+        return (SyncState.running.value.keys.filter { SyncState.isPaused(it) } + waiting).toSet().size
+    }
+
+    /**
      * Starts [jobs] by hand ("Sync all", a tag): the classic syncs each on its own, and each multi sync
      * one of them belongs to as one batch of its own ([startGroup]), as the app's Sync all does.
      * Answers how many syncs and multi syncs were started.
