@@ -299,7 +299,8 @@ class KeptDataTest {
         "artist_ids" to AGAIN, "artist_suggest" to AGAIN, "concerts" to AGAIN, "discogs_tracks" to AGAIN, "isrc_oracle" to AGAIN, "itunes_podcasts" to AGAIN, "lastfm-web" to AGAIN,
         "lidarr_musicbrainz_release_plans" to AGAIN, "musicbrainz_artist_aliases" to AGAIN, "musicbrainz_artist_names" to AGAIN, "musicbrainz_artist_releases" to AGAIN,
         "musicbrainz_isrc" to AGAIN, "musicbrainz_isrc_artists" to AGAIN, "musicbrainz_isrc_titles" to AGAIN, "musicbrainz_places" to AGAIN, "new_releases" to AGAIN,
-        "rule_list_sizes" to AGAIN, "setlists" to AGAIN, "setlists_state" to AGAIN, "spotify_concerts" to AGAIN, "venues_top" to AGAIN,
+        "rule_list_sizes" to AGAIN, // how many songs each list behind the rules had: counted by the first run here
+        "setlists" to AGAIN, "setlists_state" to AGAIN, "spotify_concerts" to AGAIN, "venues_top" to AGAIN,
         "<ServerWebHost.kvName>" to AGAIN, // each web connector's own
         "<name>" to AGAIN, // the platforms' own way in: any of the above
     )
