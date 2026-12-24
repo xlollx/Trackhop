@@ -99,13 +99,13 @@ class MultipartBody private constructor(private val type: String, private val ma
 }
 
 class Request private constructor(val url: HttpUrl, val method: String, val headers: Headers, val body: RequestBody?, private val tags: Map<String, Any>) {
-    fun <T : Any> tag(kind: com.xlollx.songport.ios.JvmClass): T? { @Suppress("UNCHECKED_CAST") return tags[kind.name] as T? }
+    fun <T : Any> tag(kind: com.xlollx.songport.ios.JvmClass<T>): T? { @Suppress("UNCHECKED_CAST") return tags[kind.name] as T? }
     fun tag(): Any? = tags[""]
     fun header(name: String): String? = headers[name]
     fun newBuilder() = Builder(url, method, headers.newBuilder(), body, HashMap(tags))
     class Builder internal constructor(private var url: HttpUrl?, private var method: String, private val h: Headers.Builder, private var body: RequestBody?, private val tags: HashMap<String, Any>) {
         constructor() : this(null, "GET", Headers.Builder(), null, HashMap())
-        fun tag(kind: com.xlollx.songport.ios.JvmClass, t: Any?): Builder { if (t == null) tags.remove(kind.name) else tags[kind.name] = t; return this }
+        fun tag(kind: com.xlollx.songport.ios.JvmClass<*>, t: Any?): Builder { if (t == null) tags.remove(kind.name) else tags[kind.name] = t; return this }
         fun tag(t: Any?): Builder { if (t == null) tags.remove("") else tags[""] = t; return this }
         fun headers(all: Headers): Builder { h.clear(); for ((k, v) in all) h.add(k, v); return this }
         fun url(u: String): Builder = url(with(HttpUrl) { u.toHttpUrl() })

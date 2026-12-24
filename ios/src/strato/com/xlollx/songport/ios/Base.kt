@@ -41,7 +41,7 @@ object Monitor {
 fun alone(block: () -> Unit) { Monitor.enter(); try { block() } finally { Monitor.exit() } }
 
 /** What the engine asks of a Java class: its name, and a file packed next to it. */
-class JvmClass(private val k: KClass<*>) {
+class JvmClass<out T>(private val k: KClass<*>) {
     val simpleName: String get() = k.simpleName.orEmpty()
     val name: String get() = k.qualifiedName.orEmpty()
     fun getResource(path: String): java.io.File? = resource(path.trimStart('/'))?.takeIf { it.isFile }

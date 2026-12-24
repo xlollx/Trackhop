@@ -40,7 +40,7 @@ kotlin {
             if (providers.gradleProperty("strato").isPresent) { kotlin.srcDir(r); kotlin.srcDir("src") }
             kotlin.srcDir(prelude)
             dependencies {
-                implementation(project(":")); implementation(project(":server"))
+                implementation(project(":"))
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
                 implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
                 implementation("org.jetbrains.compose.ui:ui:1.13.0")

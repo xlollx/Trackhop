@@ -73,6 +73,8 @@ class HttpUrl internal constructor(
             query = query?.chunked(2)?.filter { it[0] != n }?.flatten()?.toMutableList()?.takeIf { it.isNotEmpty() }
             return this
         }
+        fun query(q: String?): Builder { query = null; q?.split('&')?.forEach { addQueryParameter(it.substringBefore('='), if ('=' in it) it.substringAfter('=') else null) }; return this }
+        fun fragment(f: String?): Builder { fragment = f?.let { component(it) }; return this }
         fun build(): HttpUrl {
             val s = checkNotNull(scheme) { "scheme == null" }
             return HttpUrl(s, user, pass, checkNotNull(host) { "host == null" }, port ?: usualPort(s), path.toList(), query?.toList(), fragment)
@@ -132,7 +134,7 @@ class HttpUrl internal constructor(
                 b.user = base.encodedUsername; b.pass = base.encodedPassword; b.host = base.host
                 b.port = base.port.takeIf { it != usualPort(base.scheme) }
                 b.path.clear(); b.path += base.encodedPathSegments
-                if (rest.isEmpty() || rest[0] == '#') b.query = base.query?.toMutableList()
+                if (rest.isEmpty() || rest[0] == '#') b.query = base.asked?.toMutableList()
             }
             val pathEnd = rest.indexOfAny(charArrayOf('?', '#')).let { if (it < 0) rest.length else it }
             var path = rest.substring(0, pathEnd); rest = rest.substring(pathEnd)

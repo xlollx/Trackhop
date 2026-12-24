@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package com.xlollx.songport.ios
 
 import platform.Foundation.NSCalendar
@@ -11,6 +13,7 @@ import platform.Foundation.NSDiacriticInsensitiveSearch
 import platform.Foundation.NSCaseInsensitiveSearch
 import platform.Foundation.NSLocale
 import platform.Foundation.availableLocaleIdentifiers
+import platform.Foundation.compare
 import platform.Foundation.currencyCode
 import platform.Foundation.localizedStringForCountryCode
 import platform.Foundation.localizedStringForLanguageCode
