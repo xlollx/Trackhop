@@ -9,7 +9,8 @@
 Only curl and the documented REST API (browserstack.com/docs/app-automate/api-reference). The log of a run is public: only
 phones, test names and results are printed, never an answer of the API as it is, nor an id or a link of a session. The
 username and the access key come from the environment and reach curl through its standard input, not its arguments.
-Pictures and videos stay on BrowserStack, for who signs in there. DEVICES ("iPhone 17-26, iPhone 13-15") replaces the choice.
+With OUT, a folder: the videos, and what the failed tests wrote, without links and ids. They show our app on made-up services.
+DEVICES ("iPhone 17-26, iPhone 13-15") replaces the choice of phones.
 """
 import json
 import os
@@ -35,13 +36,28 @@ def plain(text):
     return re.sub(r"\w+://\S+|[0-9a-fA-F]{20,}", "…", str(text))[:300]
 
 
-def call(method, path, body=None, form=(), needed=True):
-    """The API's answer, or None when it refuses and the call was not [needed]."""
+def login():
+    """What curl reads from its standard input."""
     user, key = os.environ.get("BROWSERSTACK_USERNAME", "").strip(), os.environ.get("BROWSERSTACK_ACCESS_KEY", "").strip()
     if not user or not key:
         stop("The secrets BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY are not both set in this repository "
              "(Settings, Secrets and variables, Actions). Nothing was sent.")
     quoted = f"{user}:{key}".replace("\\", "\\\\").replace('"', '\\"')
+    return f'user = "{quoted}"\n'
+
+
+def fetch(url, file):
+    """A video or a log of a session, only from BrowserStack's own API: the login goes with the request."""
+    if not url or not url.startswith((API + "/", "https://api.browserstack.com/", "https://api-cloud.browserstack.com/")):
+        return False
+    done = subprocess.run(["curl", "--silent", "--location", "--fail", "--config", "-", "--max-time", "300", "--retry", "3", "--output", file, url.split("#")[0]],
+                          input=login(), capture_output=True, text=True)
+    return done.returncode == 0 and os.path.exists(file) and os.path.getsize(file) > 0
+
+
+def call(method, path, body=None, form=(), needed=True):
+    """The API's answer, or None when it refuses and the call was not [needed]."""
+    config = login()
     command = ["curl", "--silent", "--config", "-", "--request", method, "--max-time", "900", "--write-out", "\n%{http_code}"]
     # Nothing that starts something is sent twice.
     if method != "POST":
@@ -50,7 +66,7 @@ def call(method, path, body=None, form=(), needed=True):
         command += ["--header", "Content-Type: application/json", "--data", json.dumps(body)]
     for field in form:
         command += ["--form", field]
-    done = subprocess.run(command + [f"{API}/{path}"], input=f'user = "{quoted}"\n', capture_output=True, text=True)
+    done = subprocess.run(command + [f"{API}/{path}"], input=config, capture_output=True, text=True)
     text, _, code = done.stdout.rpartition("\n")
     try:
         answer = json.loads(text)
@@ -130,6 +146,7 @@ def choose(kind, phones):
         add("The newest Android", lambda p: "Pixel" in p["device"], lambda p: (version(p), model(p), -len(p["device"])))
         add("Samsung", lambda p: "Samsung" in p["device"], lambda p: (version(p), model(p), -len(p["device"])))
         add("Xiaomi", lambda p: re.search("Xiaomi|Redmi|POCO", p["device"]), lambda p: (version(p), model(p)))
+    print("On offer: " + ", ".join(sorted(f"{p['device']} ({p['os_version']})" for p in phones)))
     if not picked:
         stop("BrowserStack lists no phone that fits.")
     return [f"{p['device']}-{p['os_version']}" for p in picked]
@@ -185,6 +202,7 @@ def report(api, build_id, answer, phones):
             phone = f"{device['device']}, {device['os_version']}"
             cases = (call("GET", f"{api}/builds/{build_id}/sessions/{session['id']}", needed=False) or {}).get("testcases") or {}
             rows = [(g.get("class", ""), t) for g in cases.get("data") or [] for t in g.get("testcases", [])]
+            bring(phone, [t for _, t in rows])
             lines += [f"| {phone} | {c.split('.')[-1]}.{t.get('name')} | {t.get('status')} | {t.get('duration', '')} |" for c, t in rows]
             if not rows:
                 lines.append(f"| {phone} | no test ran | {session.get('status')} | |")
@@ -198,6 +216,28 @@ def report(api, build_id, answer, phones):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write("\n".join(lines) + "\n")
     return passed
+
+
+def bring(phone, tests):
+    """The videos (one for each session, or for each test) and the logs of the first failed tests, in the folder OUT."""
+    if not os.environ.get("OUT"):
+        return
+    folder = os.path.join(os.environ["OUT"], re.sub(r"\W+", "-", phone))
+    os.makedirs(folder, exist_ok=True)
+    videos = dict.fromkeys((t.get("video") or "").split("#")[0] for t in tests)
+    got = sum(fetch(url, os.path.join(folder, f"video-{n}.mp4")) for n, url in enumerate(videos, 1))
+    failed = [t for t in tests if t.get("status") not in ("passed", "skipped")][:6]
+    for t in failed:
+        file = os.path.join(folder, re.sub(r"\W+", "-", str(t.get("name"))) + ".txt")
+        if fetch(t.get("instrumentation_log"), file):
+            with open(file, errors="replace") as f:
+                text = re.sub(r"https?://\S+|\b[0-9a-f]{32,}\b", "…", f.read())
+            # GitHub hides the secrets in the run's log, not in an artifact.
+            for name in ("BROWSERSTACK_USERNAME", "BROWSERSTACK_ACCESS_KEY"):
+                text = text.replace(os.environ[name].strip(), "…")
+            with open(file, "w") as f:
+                f.write(text)
+    print(f"{phone}: {got} of {len(videos)} videos kept, logs of {len(failed)} failed tests asked for", flush=True)
 
 
 def clean():
