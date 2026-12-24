@@ -20,9 +20,29 @@ object Assert {
     fun assertNotNull(actual: Any?) { kotlin.test.assertNotNull(actual) }
     fun assertNotNull(message: String?, actual: Any?) { kotlin.test.assertNotNull(actual, message) }
     fun assertSame(expected: Any?, actual: Any?) = kotlin.test.assertSame(expected, actual)
+    fun assertNotSame(unexpected: Any?, actual: Any?) = kotlin.test.assertNotSame(unexpected, actual)
+    fun assertNotEquals(message: String?, unexpected: Any?, actual: Any?) = kotlin.test.assertNotEquals(unexpected, actual, message)
+    fun assertArrayEquals(expected: ByteArray?, actual: ByteArray?) = kotlin.test.assertContentEquals(expected, actual)
+    fun assertArrayEquals(message: String?, expected: ByteArray?, actual: ByteArray?) = kotlin.test.assertContentEquals(expected, actual, message)
+    fun assertArrayEquals(expected: IntArray?, actual: IntArray?) = kotlin.test.assertContentEquals(expected, actual)
+    fun <T> assertArrayEquals(expected: Array<T>?, actual: Array<T>?) = kotlin.test.assertContentEquals(expected, actual)
+    @Suppress("UNCHECKED_CAST") fun <T : Throwable> assertThrows(kind: com.xlollx.songport.ios.JvmClass<T>, body: () -> Unit): T {
+        val e = runCatching(body).exceptionOrNull() ?: kotlin.test.fail("nothing was thrown, not a ${kind.name}")
+        if (!kind.isInstance(e)) kotlin.test.fail("not a ${kind.name}: $e")
+        return e as T
+    }
     fun fail(message: String? = null): Nothing = kotlin.test.fail(message)
 }
 
 // As android/core/build.gradle does for these tests: no lookups in the public catalogues.
 @Suppress("unused") @OptIn(kotlin.experimental.ExperimentalNativeApi::class, kotlin.ExperimentalStdlibApi::class) @kotlin.native.EagerInitialization
 private val catalogueLookupsOff = java.lang.System.setProperty("trackhop.catalogLookups", "off")
+
+/** Android's way to say "not here": there is none in kotlin.test, so such a test says it and ends in a failure that can be told from the others. */
+class NotHere(message: String?) : RuntimeException(message)
+object Assume {
+    fun assumeTrue(yes: Boolean) { if (!yes) throw NotHere("assumption") }
+    fun assumeTrue(message: String?, yes: Boolean) { if (!yes) throw NotHere(message) }
+    fun assumeFalse(yes: Boolean) = assumeTrue(!yes)
+}
+@Target(AnnotationTarget.PROPERTY_GETTER, AnnotationTarget.FIELD, AnnotationTarget.PROPERTY, AnnotationTarget.FUNCTION) annotation class Rule

@@ -1,4 +1,0 @@
-# Engine files outside the path that some of the tests in test.txt use: compiled with the tests only.
-sync/Duplicates.kt
-sync/LibraryTools.kt
-sync/Unfinished.kt

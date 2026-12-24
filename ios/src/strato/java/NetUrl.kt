@@ -3,6 +3,9 @@ package java.net
 import java.io.IOException
 
 class URL internal constructor(private val text: String) {
+    private var file: java.io.File? = null
+    internal constructor(packed: java.io.File) : this("file:" + packed.path) { file = packed }
+    fun openStream(): java.io.InputStream = file?.inputStream() ?: HttpURLConnection(text).inputStream
     fun openConnection(): URLConnection = HttpURLConnection(text)
     override fun toString(): String = text
 }

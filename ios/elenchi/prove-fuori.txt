@@ -1,0 +1,6 @@
+# Tests of android/core that do not run on Kotlin/Native, one file a line, each with its reason. Every other one does: a new test is in by itself.
+it/LiveServersIT.kt      # real servers in Docker, asked for by hand
+it/SelfHostedE2E.kt      # real servers in Docker, asked for by hand
+community/CommunityContractTest.kt      # needs a PostgreSQL to talk to
+community/CommunityDatabase.kt      # needs a PostgreSQL to talk to
+community/CommunityDatabaseTest.kt      # needs a PostgreSQL to talk to

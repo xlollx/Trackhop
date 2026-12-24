@@ -43,6 +43,8 @@ class Thread(val body: () -> Unit, val name: String) {
     fun interrupt() = Unit
     companion object {
         fun sleep(ms: Long) { platform.posix.usleep((ms * 1000).toUInt()) }
+        /** Only to say again that it was interrupted, which nobody does here. */
+        fun currentThread(): Thread = Thread {}
     }
 }
 
@@ -155,4 +157,9 @@ object Scripts {
         in 0x41..0x5A, in 0x61..0x7A, 0xAA, 0xBA, in 0xC0..0xD6, in 0xD8..0xF6, in 0xF8..0x2B8, in 0x1E00..0x1EFF -> Script.LATIN
         else -> Script.COMMON
     }
+}
+
+/** All that is asked of it here: a file packed with the app, by its name. */
+object ClassLoader {
+    fun getResources(path: String): List<java.net.URL> = listOfNotNull(com.xlollx.songport.ios.resource(path)?.takeIf { it.isFile }?.let { java.net.URL(it) })
 }

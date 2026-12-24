@@ -81,6 +81,7 @@ object Files {
     /** A new folder among the temporary ones of the app (TMPDIR). */
     fun createTempDirectory(prefix: String): Path =
         Path(java.io.File((getenv("TMPDIR")?.toKString() ?: "/tmp").trimEnd('/') + "/$prefix" + java.util.UUID.randomUUID()).apply { mkdirs() })
+    fun createTempDirectory(inside: Path, prefix: String): Path = Path(java.io.File(inside.file, prefix + java.util.UUID.randomUUID()).apply { mkdirs() })
     /** `rename` of the system: in one step, and over the file that was there. */
     fun move(from: Path, to: Path, vararg how: CopyOption): Path {
         if (!from.file.exists()) throw NoSuchFileException(from.file.path)

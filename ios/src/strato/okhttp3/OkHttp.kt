@@ -249,6 +249,8 @@ class OkHttpClient internal constructor(private val b: Builder) {
         fun connectionSpecs(l: List<ConnectionSpec>): Builder = this
         internal fun limits() = Limits(ms["connect"] ?: 10_000, ms["read"] ?: 10_000, ms["write"] ?: 10_000, ms["call"] ?: 0)
         fun addInterceptor(i: Interceptor): Builder { first += i; return this }
+        fun interceptors(): MutableList<Interceptor> = first
+        fun networkInterceptors(): MutableList<Interceptor> = network
         fun addNetworkInterceptor(i: Interceptor): Builder { network += i; return this }
         fun connectTimeout(n: Long, u: TimeUnit): Builder { ms["connect"] = u.toMillis(n); return this }
         fun readTimeout(n: Long, u: TimeUnit): Builder { ms["read"] = u.toMillis(n); return this }

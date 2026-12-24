@@ -22,6 +22,7 @@ class PhoneServer(folder: String, language: String, store: Boolean = false, port
 
     init {
         Auth.appRedirect = APP
+        if (!store) java.util.ServiceLoader.add("com.xlollx.songport.providers.ConnectorModule", com.xlollx.songport.yandex.YandexModule())
         app = launch(config, Html.Edition.DESKTOP, officialOnly = store)
         door = app.web.start(port, loopbackOnly = true)
         app.started(warnNoPassword = false)

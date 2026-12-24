@@ -13,7 +13,7 @@ val prelude = tasks.register("preludio") {
     val out = layout.buildDirectory.dir("preludio")
     inputs.file(template); outputs.dir(out)
     doLast {
-        for (name in listOf("com.xlollx.songport.server", "com.xlollx.songport.ytmbridge"))
+        for (name in listOf("com.xlollx.songport.server", "com.xlollx.songport.ytmbridge", "com.xlollx.songport.yandex"))
             out.get().file("$name.kt").asFile.writeText(template.readText().replace("@PACCHETTO@", name))
     }
 }
@@ -21,7 +21,7 @@ val prelude = tasks.register("preludio") {
 val pages = file("../../server/src/main/kotlin/com/xlollx/songport/server")
 val bridge = file("../../android/bridge/src/main/java")
 
-val shared = listOf(pages, file("../../android/ytm/src/main/kotlin"), bridge)
+val shared = listOf(pages, file("../../android/ytm/src/main/kotlin"), file("../../android/yandex/src/main/kotlin"), bridge)
 fun taken(f: File): Boolean = when { f.startsWith(pages) -> f.name !in listed("server-fuori"); f.startsWith(bridge) -> f.name in listed("client-web"); else -> true }
 val locked = tasks.register<SharedFiles>("serrature") { for (d in shared) from.from(fileTree(d) { include("**/*.kt") }.filter { taken(it) }); into = layout.buildDirectory.dir("serrature") }
 

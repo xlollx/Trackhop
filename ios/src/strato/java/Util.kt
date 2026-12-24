@@ -120,6 +120,8 @@ open class LinkedHashMap<K, V>(size: Int = 16, load: Float = 0.75f, private val 
     constructor(from: Map<out K, V>) : this(from.size) { for ((k, v) in from) map[k] = v }
     private val map = kotlin.collections.LinkedHashMap<K, V>(size)
     protected open fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>?): Boolean = false
+    /** Java has one of these two; Kotlin lets who writes it for Java say either. */
+    protected open fun removeEldestEntry(eldest: Map.Entry<K, V>?): Boolean = false
     override val size: Int get() = map.size
     override fun containsKey(key: K): Boolean = map.containsKey(key)
     override fun get(key: K): V? {
@@ -131,7 +133,7 @@ open class LinkedHashMap<K, V>(size: Int = 16, load: Float = 0.75f, private val 
         val new = !map.containsKey(key)
         val old = if (byUse) map.remove(key) else null
         val was = map.put(key, value) ?: old
-        if (new) { val eldest = map.entries.first(); if (removeEldestEntry(eldest)) map.remove(eldest.key) }
+        if (new) { val eldest = map.entries.first(); if (removeEldestEntry(eldest) || removeEldestEntry(eldest as Map.Entry<K, V>)) map.remove(eldest.key) }
         return was
     }
     override fun remove(key: K): V? = map.remove(key)
@@ -204,3 +206,12 @@ object Collections {
 }
 
 class MissingResourceException(what: String) : RuntimeException("Couldn't find $what")
+
+/** Java finds the parts of a program added by others by itself; here who starts the app names them ([add]). */
+object ServiceLoader {
+    private val known = ArrayList<Pair<String, Any>>()
+    fun add(kind: String, one: Any) = Monitor.run { enter(); try { if (known.none { it.first == kind && it.second::class == one::class }) known += kind to one } finally { exit() } }
+    fun <T> load(kind: com.xlollx.songport.ios.JvmClass<T>, from: java.lang.ClassLoader): List<T> {
+        @Suppress("UNCHECKED_CAST") return known.filter { it.first == kind.name }.map { it.second as T }
+    }
+}
