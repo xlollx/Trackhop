@@ -28,6 +28,9 @@ dependencies {
     testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2'
 }
 
+// The player of the do-it-yourself connector's cases, one for the tests of the three modules with connectors.
+sourceSets.test.kotlin.srcDir 'src/test/diyfind/shared'
+
 test {
     // No lookups in Deezer's and MusicBrainz's catalogues from the tests (see IsrcOracle.enabled).
     systemProperty 'trackhop.catalogLookups', 'off'
