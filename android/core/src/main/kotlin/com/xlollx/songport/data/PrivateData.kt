@@ -26,7 +26,7 @@ class PrivateData(val servers: List<String>, val secrets: List<String>, val peop
     fun unplugged(text: String): String = plugins?.hide(text) ?: text
 
     companion object {
-        /** [own]: for the person alone ("Export log", their own server, their own automations), who wants to know which plugin failed. */
+        /** [own]: for the person alone (their own server, their own automations), who wants to know which plugin failed. */
         fun of(env: Env, own: Boolean = false): PrivateData {
             val servers = LinkedHashSet<String>()
             val secrets = LinkedHashSet<String>()
