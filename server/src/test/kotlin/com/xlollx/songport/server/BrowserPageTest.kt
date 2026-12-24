@@ -193,6 +193,52 @@ class BrowserPageTest {
         assertEquals("a link cannot either", 405, send("GET", "$page/browser-signin").statusCode())
     }
 
+    @Test fun `a page that takes the window over sees it at once, and the page before is told`() {
+        val first = open()
+        var v = 0L
+        until("a picture") { send("GET", "$page/browser/next?v=0", ticket = first).let { if (it.statusCode() == 200) v = Regex("\"v\":(\\d+)").find(String(it.body(), Charsets.ISO_8859_1))!!.groupValues[1].toLong(); it.statusCode() == 200 } }
+        var before = 0
+        val waiting = Thread { before = send("GET", "$page/browser/next?v=${v + 1000}", ticket = first).statusCode() }.apply { start() }
+        Thread.sleep(500)
+        val second = Regex("data-ticket=\"([0-9a-z]+)\"").find(String(send("GET", "$page/browser").body()))!!.groupValues[1]
+        val start = System.currentTimeMillis()
+        until("the picture") { send("GET", "$page/browser/next?v=0", ticket = second).statusCode() == 200 }
+        assertTrue("not after the first one's wait", System.currentTimeMillis() - start < 3_000)
+        waiting.join(3_000)
+        assertEquals(403, before)
+    }
+
+    @Test fun `the page follows the sign-in by itself`() {
+        fun state() = String(send("GET", "$page/browser-state").body())
+        assertEquals("ended", state())
+        open()
+        assertEquals("open", state())
+        assertTrue("browser-state" in String(send("GET", page).body()))
+        send("POST", "$page/browser-close", "")
+        assertTrue("already closing on the page that follows", state() != "open")
+        until("over") { state() == "ended" }
+        assertFalse("browser-state" in String(send("GET", page).body()))
+    }
+
+    @Test fun `the browser comes first, and how to copy a session is folded under it, said once`() {
+        val esc = Html::h
+        for (id in listOf("apple_bridge", "soundcloud", "deezer_bridge", "ytm", "qobuz_web")) {
+            val p = com.xlollx.songport.providers.Providers.byId(id) as CookieConnector
+            val body = String(send("GET", "/connectors/$id").body())
+            val button = body.indexOf("browser-signin")
+            val fold = body.indexOf("<details class=\"card\"><summary>${esc(env.text("browser_paste_instead"))}")
+            assertTrue(id, button in 1 until fold)
+            assertTrue("$id: the steps are in the fold", body.indexOf("developer tools").let { it == -1 || it > fold } && body.indexOf("How to copy").let { it == -1 || it > fold })
+            if (p is AppleWebServerProvider || p is SoundCloudWebServerProvider) assertEquals("$id: one note", 1, body.split(esc(env.text(p.noteName))).size - 1)
+        }
+        // Without one, the page is what it was: the steps, then the form.
+        BrowserEngine.turn(env, false)
+        val body = String(send("GET", "/connectors/deezer_bridge").body())
+        assertTrue(body.indexOf("developer tools") in 1 until body.indexOf("name=\"cookies\""))
+        assertFalse("<details class=\"card\"><summary>${esc(env.text("browser_paste_instead"))}" in body)
+        BrowserEngine.turn(env, true)
+    }
+
     @Test fun `taps, typing and the keys of a form go through, the browser's own shortcuts do not`() {
         val ticket = open()
         val d = container.displays.single()

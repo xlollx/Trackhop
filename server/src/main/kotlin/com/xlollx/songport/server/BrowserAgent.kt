@@ -275,7 +275,10 @@ internal class BrowserAgent(
                 try {
                     place.startPage(null).use { first ->
                         place.window(profile, WindowStart(first.url, 1000, 700)).use { w ->
-                            val who = first.identity(30_000) ?: return "the browser opened no page"
+                            val end = System.currentTimeMillis() + 30_000
+                            var who: BrowserIdentity? = null
+                            while (who == null && w.open && System.currentTimeMillis() < end) who = first.identity(300)
+                            if (who == null) return if (w.open) "the browser opened no page" else "the browser left at once"
                             if (w.display?.next(0, 10_000) == null) return "the display showed nothing"
                             say("The browser says it is: ${who.userAgent}")
                         }

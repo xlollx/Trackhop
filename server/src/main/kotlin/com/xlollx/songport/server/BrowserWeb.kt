@@ -38,10 +38,10 @@ internal fun Web.browserCard(p: CookieConnector, languages: String? = null): Str
     val site = WebSites.of(p.serviceId) ?: return ""
     val s = EngineSessions.signIn(env, p.id)
     val at = "/connectors/${q(p.id)}"
-    if (s?.running == true) return when (s.step) {
+    if (s?.running == true) return watched(at, s) + when (s.step) {
         EngineSessions.Step.OPENING, EngineSessions.Step.OPEN -> """<div class="card"><p><b>${h(env.text("browser_open_title", site.name))}</b> ${h(env.text("browser_open_desc", env.text("browser_done_button")))}</p><div class="actions">""" +
             Html.postButton("$at/browser-done", env.text("browser_done_button")) + " " +
-            (if (BrowserEngine.place?.shown == true) """<a class="btn secondary" href="$at/browser">${h(env.text("browser_back_to_window"))}</a> """ else "") +
+            (if (BrowserEngine.place?.shown == true) """<a class="button secondary" href="$at/browser">${h(env.text("browser_back_to_window"))}</a> """ else "") +
             Html.postButton("$at/browser-close", env.text("browser_cancel_button"), "secondary") + "</div></div>"
         else -> """<div class="card"><p>${h(env.text("browser_checking", site.name))}</p></div>"""
     }
@@ -61,6 +61,17 @@ ${if (p is AmazonWebServerProvider) storeChoice(p, languages) else ""}<p><button
 <script>(function(){var f=document.getElementById('browser-start'),w=Math.max(500,Math.min(1280,innerWidth)),n=innerWidth<700;
 f.language.value=navigator.language||'';try{f.timeZone.value=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
 f.width.value=w;f.height.value=Math.max(420,Math.min(1200,Math.round(n?w*(innerHeight-210)/innerWidth:innerHeight-230)));f.scale.value=n&&devicePixelRatio>1.4?2:1})()</script>"""
+}
+
+/** The page follows a sign-in under way: loaded again when its step changes (the window was closed, the session checked). */
+private fun watched(at: String, s: EngineSessions.SignIn): String = """<script>(function f(){setTimeout(function(){fetch('$at/browser-state',{credentials:'same-origin',cache:'no-store'})
+.then(function(r){return r.text()}).then(function(t){if(t==='${stateOf(s)}')f();else location.replace('$at')},f)},1200)})()</script>"""
+
+/** What the user sees of it: "open", "checking" or "ended". */
+private fun stateOf(s: EngineSessions.SignIn?): String = when (s?.step) {
+    null, EngineSessions.Step.DONE, EngineSessions.Step.FAILED -> "ended"
+    EngineSessions.Step.CHECKING -> "checking"
+    else -> "open"
 }
 
 /** Which of Amazon's stores the account belongs to, as the app asks it. */
@@ -90,8 +101,14 @@ internal fun Web.browserRoutes(r: Web.Req, p: CookieConnector, action: List<Stri
         }
         action == listOf("amazon-accept") && post && p is AmazonWebServerProvider -> { if (r.form["understood"] != null) AmazonNotice.accept(env); redirect(r.ex, back) }
         action == listOf("amazon-off") && post && p is AmazonWebServerProvider -> { s?.finish(false); p.disconnect(env); AmazonNotice.withdraw(env); redirect(r.ex, back) }
-        action == listOf("browser-done") && post -> { s?.finish(true); redirect(r.ex, back) }
-        action == listOf("browser-close") && post -> { s?.finish(false); redirect(r.ex, back) }
+        (action == listOf("browser-done") || action == listOf("browser-close")) && post -> {
+            s?.finish(action[0] == "browser-done")
+            // The window closes in a moment: the page that follows already says so.
+            val until = System.currentTimeMillis() + 2_000
+            while (stateOf(s) == "open" && System.currentTimeMillis() < until) Thread.sleep(50)
+            redirect(r.ex, back)
+        }
+        action == listOf("browser-state") && r.method == "GET" -> send(r.ex, 200, stateOf(s), "text/plain; charset=utf-8")
         action == listOf("browser") && r.method == "GET" -> {
             if (s?.running != true || BrowserEngine.place?.shown != true) { redirect(r.ex, back); return true }
             send(r.ex, 200, page(env.text("browser_page_title", s.site.name), windowPage(back, s), wide = true))
@@ -153,8 +170,14 @@ private fun Web.frame(r: Web.Req, s: EngineSessions.SignIn) {
     // One waiting request per window: more would only take the server's threads.
     if (!s.watching.tryAcquire()) return empty(r.ex, 409)
     try {
-        val d = s.display ?: run { Thread.sleep(300); return empty(r.ex, if (s.step == EngineSessions.Step.OPENING) 204 else 410) }
-        val f = d.next(r.query["v"]?.toLongOrNull() ?: 0, FRAME_WAIT_MS) ?: return empty(r.ex, if (d.closed) 410 else 204)
+        val d = s.display ?: run { Thread.sleep(300); return empty(r.ex, if (s.running) 204 else 410) }
+        // A little at a time: another page may take the window over, and is not kept waiting for this one.
+        val ticket = r.ex.requestHeaders.getFirst(TICKET)
+        val seen = r.query["v"]?.toLongOrNull() ?: 0
+        val until = System.currentTimeMillis() + FRAME_WAIT_MS
+        var f: Rfb.Frame? = null
+        while (f == null && !d.closed && s.has(ticket) && System.currentTimeMillis() < until) f = d.next(seen, 400)
+        if (f == null) return empty(r.ex, if (d.closed) 410 else if (!s.has(ticket)) 403 else 204)
         val head = jsonOf("v" to f.version, "x" to f.x, "y" to f.y, "W" to d.width, "H" to d.height).toString() + "\n"
         sendBytes(r.ex, 200, head.toByteArray() + f.jpeg, "application/octet-stream")
     } finally { s.watching.release() }

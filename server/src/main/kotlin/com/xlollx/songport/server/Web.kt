@@ -1134,8 +1134,11 @@ $removals"""
         if (p is CookieConnector) EngineSessions.takeEnded(env, p.id)?.let { s ->
             body.append("""<div class="card ${if (s.step == EngineSessions.Step.DONE) "ok" else "err"}">${h(s.message ?: env.text("browser_done_ok", s.site.name))}</div>""")
         }
-        if (p is CookieConnector) body.append(if (p is YtmServerProvider) ytmNote() else webPlayerNote(p)).append(amazonNotice(p))
-        if (p is AmazonWebServerProvider && p.isConnected(env)) p.stopped(env)?.let { body.append("""<div class="card err">${h(it)}</div>""") }
+        if (p is CookieConnector) {
+            // With a browser to sign in with, how to copy a session is said where one is pasted, further down.
+            body.append(webNote(p, steps = !EngineSessions.offersSignIn(env, p))).append(amazonNotice(p))
+            if (p is AmazonWebServerProvider && p.isConnected(env)) p.stopped(env)?.let { body.append("""<div class="card err">${h(it)}</div>""") }
+        }
         // The app's note for File points to its own screens ("Save as file", Tools): here the list below says it.
         else if (p !is LocalFilesProvider) {
             body.append("""<div class="card"><p>${h(env.text(p.noteName))}</p>""")
@@ -1302,41 +1305,52 @@ $removals"""
 <div class="row">${Html.postButton("/connectors/${q(p.id)}/youtube-empty-keep", "Keep it", "secondary")} ${Html.postButton("/connectors/${q(p.id)}/connect", "Sign in again")}</div></div>"""
     }
 
-    private fun ytmNote(): String = """<div class="card"><p><span class="badge">unofficial</span> <span class="alpha">experimental</span></p>
-<p>YouTube Music through the music.youtube.com web player, signed in with the cookies of a browser where you are signed in. Not an official API: Google can change it, or block it, at any time.</p>
-<p class="muted">Without the app's hidden browser every call is plain HTTP, which Google's abuse detection stops sooner, above all from a datacenter address: a server at home works best. When Google blocks this network, open music.youtube.com in a browser on the same network as this server, pass Google's check, then paste fresh cookies here. Signing out in that browser ends these cookies too. <a href="https://trackhop.org/guide/docker#youtube-music-unofficial">How to copy them</a></p></div>"""
+    /** What a web connector is; [steps]: and how to copy its session. */
+    private fun webNote(p: CookieConnector, steps: Boolean): String = (if (p is YtmServerProvider) ytmNote(steps) else webPlayerNote(p, steps)) + (if (steps) pasteSteps(p) else "") + "</div>"
+
+    private fun ytmNote(steps: Boolean): String = """<div class="card"><p><span class="badge">unofficial</span> <span class="alpha">experimental</span></p>
+<p>YouTube Music through the music.youtube.com web player${if (steps) ", signed in with the cookies of a browser where you are signed in" else ""}. Not an official API: Google can change it, or block it, at any time.</p>
+"""
+
+    /** How to copy the session of a browser for [p], as its form takes it. */
+    private fun pasteSteps(p: CookieConnector): String = when {
+        p is YtmServerProvider -> """<p class="muted">Without the app's hidden browser every call is plain HTTP, which Google's abuse detection stops sooner, above all from a datacenter address: a server at home works best. When Google blocks this network, open music.youtube.com in a browser on the same network as this server, pass Google's check, then paste fresh cookies here. Signing out in that browser ends these cookies too. <a href="https://trackhop.org/guide/docker#youtube-music-unofficial">How to copy them</a></p>"""
+        p.pasteHelp != null -> p.pasteHelp!!
+        !p.pastes -> ""
+        else -> {
+            val cookie = when (p) {
+                is AppleWebServerProvider -> "<code>media-user-token</code>"
+                is SoundCloudWebServerProvider -> "<code>oauth_token</code>"
+                is SpotifyWebServerProvider -> "<code>sp_dc</code> (and <code>sp_key</code>, <code>sp_t</code> when listed)"
+                else -> "<code>arl</code>"
+            }
+            """<p class="muted">In a desktop browser signed in to ${h(p.cookieSite)}, open the developer tools (F12), then <b>Application</b> (<b>Storage</b> in Firefox) › <b>Cookies</b> › <code>https://${h(p.cookieSite)}</code>, and copy $cookie as <code>name=value; name=value</code>. The <code>cookie:</code> header of any request to the site, a cookies.txt or a cookie-editor JSON export work too. They are as good as your password; signing out in that browser ends them: paste fresh ones then. <a href="https://trackhop.org/guide/docker#spotify-and-deezer-without-a-key-unofficial">How to copy them</a></p>"""
+        }
+    }
 
     /**
      * Spotify and Deezer without a key: the cookie that names the account is HttpOnly, so it is copied
      * from the developer tools' cookie list (or the Cookie header of a request) rather than from a script.
      */
-    private fun webPlayerNote(p: CookieConnector): String {
+    private fun webPlayerNote(p: CookieConnector, steps: Boolean): String {
         // Only the connectors still in alpha or beta say so; the stable ones are just "unofficial".
         val stage = if (p.alpha || p.beta) """ <span class="alpha">experimental</span>""" else ""
-        p.pasteHelp?.let { help ->
+        if (p.pasteHelp != null) {
             return """<div class="card"><p><span class="badge">unofficial</span>$stage</p>
 <p>${h(p.familyName)} through its own web player: no public API, no developer key. A free account syncs its presets, shown as the liked songs (add only); playlists of your own need its paid plan and are not handled yet. Not an official API: against ${h(p.familyName)}'s terms, it can stop working whenever the player changes.</p>
-$help</div>"""
+"""
         }
         // Signed in on the service's own page only: nothing to copy.
-        if (!p.pastes) return """<div class="card"><p><span class="badge">unofficial</span>$stage</p><p>${h(env.text(p.noteName))}</p></div>"""
-        val (service, about, cookie) = when (p) {
-            is AppleWebServerProvider -> Triple("Apple", env.text(p.noteName), "<code>media-user-token</code>")
-            is SoundCloudWebServerProvider -> Triple("SoundCloud", env.text("provider_note_soundcloud_account"), "<code>oauth_token</code>")
-            is SpotifyWebServerProvider -> Triple(
-                "Spotify",
-                "Spotify without a developer key, through the open.spotify.com web player. The official route with your own key stays available as “Spotify”.",
-                "<code>sp_dc</code> (and <code>sp_key</code>, <code>sp_t</code> when listed)",
-            )
-            else -> Triple(
-                "Deezer",
-                "Deezer without an app id (Deezer no longer registers new ones), through the deezer.com web player.",
-                "<code>arl</code>",
-            )
+        if (!p.pastes) return """<div class="card"><p><span class="badge">unofficial</span>$stage</p><p>${h(env.text(p.noteName))}</p>"""
+        val (service, about) = when (p) {
+            // The app's own notes, which say all of it.
+            is AppleWebServerProvider, is SoundCloudWebServerProvider -> null to env.text(p.noteName)
+            is SpotifyWebServerProvider -> "Spotify" to "Spotify without a developer key, through the open.spotify.com web player. The official route with your own key stays available as “Spotify”."
+            else -> "Deezer" to "Deezer without an app id (Deezer no longer registers new ones), through the deezer.com web player."
         }
         return """<div class="card"><p><span class="badge">unofficial</span>$stage</p>
-<p>${h(about)} Signed in with the cookies of a browser where you are signed in. Not an official API: against $service's terms, it can stop working whenever the player changes.</p>
-<p class="muted">In a desktop browser signed in to ${h(p.cookieSite)}, open the developer tools (F12), then <b>Application</b> (<b>Storage</b> in Firefox) › <b>Cookies</b> › <code>https://${h(p.cookieSite)}</code>, and copy $cookie as <code>name=value; name=value</code>. The <code>cookie:</code> header of any request to the site, a cookies.txt or a cookie-editor JSON export work too. They are as good as your password; signing out in that browser ends them: paste fresh ones then. <a href="https://trackhop.org/guide/docker#spotify-and-deezer-without-a-key-unofficial">How to copy them</a></p></div>"""
+<p>${h(about)}${if (steps) " Signed in with the cookies of a browser where you are signed in." else ""}${if (service != null) " Not an official API: against $service's terms, it can stop working whenever the player changes." else ""}</p>
+"""
     }
 
     /**
@@ -1350,7 +1364,7 @@ $help</div>"""
 
     /** The pasted cookies: a Cookie header, cookies.txt or a JSON export, and optionally the browser's user agent; [folded] under the browser's sign-in. */
     private fun cookieForm(p: CookieConnector, folded: Boolean = false): String =
-        (if (folded) """<details class="card"><summary>${h(env.text("browser_paste_instead"))}</summary>""" else "") +
+        (if (folded) """<details class="card"><summary>${h(env.text("browser_paste_instead"))}</summary>""" + pasteSteps(p) else "") +
         """<form method="post" action="/connectors/${q(p.id)}/connect" class="card">
 <label>${h(p.pasteLabel)}</label>
 <textarea name="cookies" rows="6" required autocomplete="off" spellcheck="false" placeholder="${h(p.cookieExample)}  (the Cookie header, cookies.txt or a JSON export)"></textarea>

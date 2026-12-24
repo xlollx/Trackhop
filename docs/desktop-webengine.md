@@ -6,9 +6,11 @@ hand, and the services that need a page (Amazon Music, Apple Music, the SoundClo
 there at all. This page is the design of their browser, what it can do service by service, and what
 is not known yet.
 
-**State (24 December 2026).** Being written on branch `desktop-browser`, for 2.6.0. The ways of
-starting and reading the browser below were tried as prototypes, on made-up sites only. Nothing here
-was tried with a real account: where a line depends on how a service answers, it says so.
+**State (24 December 2026).** Written for 2.6.0. The whole way, from the button to a call with the
+session, runs in `BrowserRealTest` with a real Chromium (and Google Chrome on GitHub) on made-up sites:
+Apple Music and SoundCloud on Desktop, Amazon Music on Linux and as it is elsewhere, sessions kept in a
+page's storage or shown only in its requests, and Apple Music on Docker through Trackhop's page. Nothing
+here was tried with a real account: where a line depends on how a service answers, it says so.
 
 ## What it is
 
@@ -76,6 +78,11 @@ Three ways, never two at once on one profile:
 | **Read** | Taking the session out of the closed profile | Without a window, over a pipe, with every name made unresolvable: cookies and local storage, in about 0.6 s. The site is not contacted (tested: it sees no request) |
 | **Driven** | What needs the page's own requests: Spotify's token, Qobuz's and Anghami's session, Amazon's player, the do-it-yourself connector | A window out of sight, over a pipe. `navigator.webdriver` is **true** there, and is left true |
 
+- Many sites sign in with cookies that end when the browser is closed, and here it is closed after every
+  use. Before it closes, Trackhop gives those cookies an end of their own (30 days), as a phone app's
+  WebView and Chrome's "Continue where you left off" keep them. Without this the renewals found nobody
+  signed in (found with the made-up site). So every sign-in is followed by a *read*, also for a service
+  whose session is not in the cookies.
 - On Windows a program cannot be given a pipe on two extra file descriptors from Java, so *read* and
   *driven* use a port on 127.0.0.1 that the browser chooses. For those seconds another program of the
   same computer could connect to it (it could read the profile's files as well). *Window* has none.
@@ -86,6 +93,9 @@ Three ways, never two at once on one profile:
   its profiles are in `~/snap/<name>/common/trackhop-browser`.
 - The first page of every window is Trackhop's own, on 127.0.0.1 with a random path: it is there that
   the browser says who it is, in the headers of an ordinary request, and is sent on to the service.
+- A window kept out of the user's sight on Desktop is a hidden page for its site (`visibilityState`, no
+  outer size): the players tried so far do not mind. In the container nobody looks at the display, so
+  the window is there like any other.
 - On Desktop a window opens by itself only for an account that was signed in with the browser, never
   for a pasted session. On Docker also for a pasted one: somebody added that browser for this.
 
@@ -132,7 +142,11 @@ The page shows the picture on a canvas and asks for the next change with a reque
 (the server's HTTP has no WebSocket, and a waiting request goes through every reverse proxy). Input goes
 the other way in small batches. The window is as wide as the page of the person who opened it, never
 under 500 pixels, and twice as sharp on a phone's screen. Text from a phone's keyboard goes in a field of
-the page and is typed on the display, accents and other alphabets included.
+the page and is typed on the display, accents and other alphabets included: a letter the display's
+keyboard has not is given a key first, by pressing it once with Control. Without that
+11 test texts of 12 lost a letter, because the browser reads a changed keyboard a moment late; with it
+none of 36 did.
+The display starts with a small American keyboard, which leaves room for some 130 such letters.
 
 **The address.** The browser's own address bar is in the picture, above the service's page: it is the
 real one, drawn by the browser and not by Trackhop, with its padlock, back and reload.
@@ -166,8 +180,8 @@ the test requires:
 | `User-Agent`, `navigator.userAgent` | same, no "Headless" | same | same, no "Headless" |
 | `Sec-CH-UA*`, `navigator.userAgentData` | same brands, version, system | same | same |
 | `Accept-Language`, `navigator.languages` | same, the user's | same | same |
-| Time zone | the user's (on Docker: of the page they opened) | not sent | the computer's or container's |
-| Window and screen | the window fits the screen | not sent | same |
+| Time zone | the user's (on Docker: of the page they opened) | not sent | same, kept with the session |
+| Window and screen | the window fits the screen | not sent | same on Docker; hidden on Desktop |
 | `navigator.webdriver` | false | not sent | true |
 
 What differs and is left as it is: the TLS handshake of Trackhop's own calls is Java's, not Chrome's, as
@@ -249,7 +263,10 @@ For the security review, the least sure first:
 4. The first key said is the one kept: another container on the same internal network that speaks first
    would own the browser. It would get an empty browser, and Trackhop would say the key is wrong.
 5. Amazon on Linux, all of it: a decision of the owner, with its inconsistencies above.
-6. Minimised windows on Desktop: some systems may show them for a moment. Not tried on Windows or macOS.
+6. Minimised windows on Desktop: some systems may show them for a moment. Not tried on Windows or macOS,
+   and neither is closing the browser there (`taskkill`, SIGINT).
 7. Java's TLS handshake beside a session born in Chrome. The phone app has the same.
+8. In Amazon's hidden page the protocol's `Runtime` is on, the only way the page's script can call back.
+   A site can notice it, as it can `navigator.webdriver`. The other driven pages do not use it.
 
 Never tried: real accounts, all of them.
