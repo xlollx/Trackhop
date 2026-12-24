@@ -1,11 +1,11 @@
 ---
-title: "Biến danh sách bài hát dạng văn bản thành danh sách phát"
+title: "Tạo danh sách phát Spotify từ danh sách bài hát"
 description: "Dán các dòng như Nghệ sĩ - Tên bài hát từ ghi chú, cuộc trò chuyện hoặc trang web để có tệp danh sách phát (CSV, M3U hoặc XSPF), hoặc danh sách phát trên Spotify, YouTube Music, Apple Music và nhiều dịch vụ khác bằng ứng dụng. Miễn phí và mã nguồn mở."
 lang: vi
 i18n: text-list
 ---
 
-# Biến danh sách văn bản thành danh sách phát
+# Tạo danh sách phát Spotify từ danh sách bài hát
 
 Danh sách bài hát trong một ghi chú, cuộc trò chuyện, email, bài đăng diễn đàn hay trang web chỉ là văn bản. Dán nó vào trang của Trackhop và nó trở thành một tệp danh sách phát để bạn giữ lại hoặc nhập vào; ứng dụng biến cùng danh sách đó thành danh sách phát trên dịch vụ bạn đang dùng.
 

@@ -157,7 +157,7 @@ description (architecture, matching, services and their limits) stays in the
 
 **In italiano**
 - [Trasferire playlist tra Spotify, YouTube Music, Apple Music e Amazon Music](trasferire-playlist), gratis e sincronizzate.
-- [Alternativa gratuita a Soundiiz e TuneMyMusic](alternativa-soundiiz): niente account, niente limiti.
+- Alternativa gratuita a [Soundiiz](alternativa-soundiiz) e a [TuneMyMusic](alternativa-tunemymusic): niente account, niente limiti.
 - [Da Spotify ad Apple Music](trasferire-playlist-spotify-apple-music) e [da Spotify a YouTube Music](trasferire-playlist-spotify-youtube-music), gratis.
 - [Da Spotify a TIDAL](trasferire-playlist-spotify-tidal) e [da Spotify ad Amazon Music](trasferire-playlist-spotify-amazon-music), anche brani preferiti, album e artisti.
 - [Le playlist di Spotify su Navidrome, Jellyfin o Plex](playlist-spotify-navidrome-jellyfin-plex), con i file che hai già.

@@ -46,4 +46,4 @@ gira sul tuo telefono o sul tuo computer.
   [da Spotify ad Apple Music](trasferire-playlist-spotify-apple-music).
 - L'app è in inglese e in italiano (e in altre dieci lingue).
 
-[Alternativa gratuita a Soundiiz e TuneMyMusic](alternativa-soundiiz) · [Tutte le pagine della guida](./)
+Alternativa gratuita a [Soundiiz](alternativa-soundiiz) e a [TuneMyMusic](alternativa-tunemymusic) · [Tutte le pagine della guida](./)

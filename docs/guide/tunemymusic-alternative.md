@@ -1,12 +1,12 @@
 ---
-title: A free, open-source TuneMyMusic alternative
-description: "Free and open source, with no track limit: Trackhop moves playlists between Spotify, Apple Music and YouTube Music, and keeps them in sync automatically."
+title: "TuneMyMusic alternative: free, with no song limit"
+description: "TuneMyMusic is free up to 500 songs. Trackhop has no song limit and keeps playlists in sync on a schedule, free and open source. Side by side."
 i18n: tunemymusic
 ---
 
 # A free, open-source TuneMyMusic alternative
 
-[TuneMyMusic](https://www.tunemymusic.com) is a popular web service for moving playlists from one
+[TuneMyMusic](https://www.tunemymusic.com) is a web service for moving playlists from one
 music service to another. Trackhop does the same transfer, and goes on afterwards: it **keeps the
 playlists in sync** on a schedule, for free, with no account and no track limit. It runs on your
 own phone or computer, so your music accounts stay with you.
@@ -18,13 +18,12 @@ own phone or computer, so your music accounts stay with you.
 | Price | Free, everything included | Free to try, with a limit on free tracks; unlimited transfers in Premium |
 | Keeping playlists in sync | Every sync, on a schedule (hourly to weekly), additions and, if you want, removals | Auto-sync in Premium |
 | Account | None | Your music services, through its website |
-| Where it runs | On your Android phone, your computer ([Windows, macOS, Linux](desktop)) or your own server ([Docker](docker)) | On TuneMyMusic's servers, in the browser |
-| Who holds your music logins | Only your device, encrypted | The service |
+| Where it runs | On your Android phone, your computer ([Windows, macOS, Linux](desktop)) or your own server ([Docker](docker)) | In the browser |
+| Who holds your music logins | Only your device, encrypted | You give the service access to each music account |
 | Your own music server | Navidrome and other Subsonic servers, Jellyfin, Plex | Not among the services it lists |
-| Source code | Open (AGPL-3.0) | Closed |
+| Source code | Open (AGPL-3.0) | Not mentioned on its pages |
 
-TuneMyMusic's column follows its own website as of October 2026; check it there for the current
-details.
+{% include rival-facts.html of="tunemymusic" %}
 
 ## When TuneMyMusic is the better choice
 

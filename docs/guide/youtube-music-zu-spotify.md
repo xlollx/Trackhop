@@ -12,7 +12,7 @@ questions:
   - q: "Werden meine „Mag ich“-Songs von YouTube Music zu Lieblingssongs bei Spotify?"
     a: "Ja, die Songs, die du bei YouTube Music mit „Mag ich“ markiert hast, kommen zu deinen Lieblingssongs bei Spotify. Videos, die du auf YouTube mit „Mag ich“ markiert hast und die nicht in dieser Liste stehen, werden nicht kopiert."
   - q: "Warum sind manche Songs nicht bei Spotify angekommen?"
-    a: "Meist, weil Spotify sie nicht hat: Ein Konzertmitschnitt, ein Cover, ein Remix oder ein Fan-Upload existiert oft nur auf YouTube. Trackhop listet sie nach dem Lauf auf, mit Vorschlägen, wenn es welche hat. Hat Spotify nur eine andere Version eines Songs, kann Trackhop diese hinzufügen und führt sie dann unter „Prüfen“ auf."
+    a: "Meist, weil Spotify sie nicht hat: Ein Konzertmitschnitt, ein Cover, ein Remix oder ein Fan-Upload existiert oft nur auf YouTube. Trackhop listet sie nach dem Lauf auf, mit Vorschlägen, wenn es welche hat. Hat Spotify nur eine andere Version eines Songs, kann Trackhop diese hinzufügen. Treffer, bei denen Trackhop nicht sicher ist, stehen unter „Prüfen“."
 ---
 
 # YouTube-Music-Playlists zu Spotify übertragen
@@ -85,7 +85,8 @@ Katalog von Deezer und findet den Song damit bei Spotify: ohne Konto, und in den
 
 Hat Spotify nur eine andere Version eines Songs, etwa die Studioaufnahme statt der Live-Version, kann Trackhop sie
 hinzufügen. Sie steht dann unter *Prüfen*, wie jeder Treffer, bei dem Trackhop nicht sicher war: Sieh nach dem Lauf dort
-nach und ändere, was nicht passt.
+nach und ändere, was nicht passt. Nicht jede andere Version steht dort, ein Remaster zum Beispiel nicht immer: Wenn dir
+die Version wichtig ist, sieh auch in der Playlist nach.
 
 ## YouTube Music und Spotify synchron halten
 

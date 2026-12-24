@@ -11,7 +11,7 @@ questions:
   - q: "Do my YouTube Music likes become Spotify liked songs?"
     a: "Yes, the songs in your Liked music go to Liked Songs on Spotify. Videos you liked on YouTube that are not in that list are not copied."
   - q: "Why did some songs not arrive on Spotify?"
-    a: "Usually because Spotify doesn't have them: a live clip, a cover, a remix or a fan upload often exists only on YouTube. Trackhop lists them after the run, with suggestions where it has any. When Spotify has only another version of a song, Trackhop may add that one, and lists it in the review for you to check."
+    a: "Usually because Spotify doesn't have them: a live clip, a cover, a remix or a fan upload often exists only on YouTube. Trackhop lists them after the run, with suggestions where it has any. When Spotify has only another version of a song, Trackhop may add that one. The matches it isn't sure of are listed in the review for you to check."
 ---
 
 # Transfer YouTube Music playlists to Spotify
@@ -80,8 +80,9 @@ is a video, its title is read the way people write it: `Daft Punk - Get Lucky (O
 Lucky* by *Daft Punk*. With a Spotify key of your own, Trackhop also looks for the code in Deezer's public
 catalogue and searches Spotify by it: no account, and you can turn it off in Settings.
 
-When Spotify has only another version of a song, such as the studio one in place of a live, Trackhop may add it. It
-is then listed in the review, like every match it wasn't sure about: look there after the run, and change what is wrong.
+When Spotify has only another version of a song, such as the studio one in place of a live, Trackhop may add it. The
+matches it wasn't sure of are listed in the review: look there after the run, and change what is wrong. Not every other
+version is listed there, a remaster for example: if the version matters to you, look at the playlist too.
 
 ## Keep YouTube Music and Spotify in step
 

@@ -7,7 +7,7 @@ i18n: tunemymusic
 
 # Darmowa alternatywa dla TuneMyMusic z otwartym kodem źródłowym
 
-[TuneMyMusic](https://www.tunemymusic.com) to popularna usługa internetowa do przenoszenia playlist
+[TuneMyMusic](https://www.tunemymusic.com) to usługa internetowa do przenoszenia playlist
 między serwisami muzycznymi. Trackhop robi to samo, ale na tym nie poprzestaje: **regularnie
 synchronizuje playlisty** według harmonogramu — za darmo, bez konta i bez limitu utworów. Działa na
 Twoim telefonie lub komputerze, więc Twoje konta muzyczne pozostają pod Twoją kontrolą.
@@ -19,13 +19,12 @@ Twoim telefonie lub komputerze, więc Twoje konta muzyczne pozostają pod Twoją
 | Cena | Bezpłatnie, ze wszystkimi funkcjami | Bezpłatna wersja próbna z limitem utworów; przenoszenie bez limitów w planie Premium |
 | Synchronizowanie playlist | Według harmonogramu (od co godzinę do co tydzień): każda synchronizacja uwzględnia dodane utwory, a jeśli chcesz, także usunięte | Automatyczna synchronizacja w planie Premium |
 | Konto | Brak | Twoje konta w serwisach muzycznych, połączone przez stronę internetową usługi |
-| Gdzie działa | Na telefonie z Androidem, komputerze ([Windows, macOS, Linux](desktop)) lub własnym serwerze ([Docker](docker)) | Na serwerach TuneMyMusic, w przeglądarce |
-| Kto przechowuje Twoje dane logowania do serwisów muzycznych | Tylko Twoje urządzenie, w formie zaszyfrowanej | Usługa |
+| Gdzie działa | Na telefonie z Androidem, komputerze ([Windows, macOS, Linux](desktop)) lub własnym serwerze ([Docker](docker)) | W przeglądarce |
+| Kto przechowuje Twoje dane logowania do serwisów muzycznych | Tylko Twoje urządzenie, w formie zaszyfrowanej | Dajesz usłudze dostęp do każdego konta muzycznego |
 | Własny serwer muzyczny | Navidrome i inne serwery Subsonic, Jellyfin, Plex | Nie ma ich na liście obsługiwanych usług |
-| Kod źródłowy | Otwarty (AGPL-3.0) | Zamknięty |
+| Kod źródłowy | Otwarty (AGPL-3.0) | Brak informacji na stronach usługi |
 
-Kolumna dotycząca TuneMyMusic została przygotowana na podstawie jego strony internetowej, według stanu
-na październik 2026 r.; aktualne informacje sprawdzisz właśnie tam.
+{% include rival-facts.html of="tunemymusic" %}
 
 ## Kiedy TuneMyMusic będzie lepszym wyborem
 

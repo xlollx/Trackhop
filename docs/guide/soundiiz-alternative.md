@@ -1,13 +1,13 @@
 ---
-title: A free, open-source Soundiiz alternative
-description: "Free, open-source Soundiiz alternative with no track limit. Trackhop moves playlists between Spotify, Apple Music and YouTube Music and keeps them in sync."
+title: "Soundiiz alternative: free, with no track limit"
+description: "Soundiiz's free plan moves one playlist at a time, up to 200 tracks. Trackhop has no limit and keeps playlists in sync, free and open source. Compared."
 i18n: soundiiz
 ---
 
 # A free, open-source Soundiiz alternative
 
-[Soundiiz](https://soundiiz.com) is a well-known web service for moving playlists between music
-services, and it does that job well. Trackhop does the same move, and is built for what comes
+[Soundiiz](https://soundiiz.com) is a web service for moving playlists between music
+services. Trackhop does the same move, and is built for what comes
 after it: **keeping the playlists identical over time**, on a schedule, with no account, no
 subscription and no limit on tracks or playlists. It runs on your own phone or computer, so your
 music accounts are never handed to a third party.
@@ -20,13 +20,12 @@ music accounts are never handed to a third party.
 | Moving playlists | All at once or one by one, no track limit | Free plan: one playlist at a time, with a cap on the tracks you can select; batch transfers are paid |
 | Keeping playlists in sync | Every sync, on a schedule (hourly to weekly), additions and, if you want, removals | One sync on the free plan; more in paid plans |
 | Account | None | A Soundiiz account |
-| Where it runs | On your Android phone, your computer ([Windows, macOS, Linux](desktop)) or your own server ([Docker](docker)) | On Soundiiz's servers, in the browser |
-| Who holds your music logins | Only your device, encrypted | The service |
-| Your own music server | Navidrome and other Subsonic servers, Jellyfin, Plex | Not among the services it lists |
-| Source code | Open (AGPL-3.0) | Closed |
+| Where it runs | On your Android phone, your computer ([Windows, macOS, Linux](desktop)) or your own server ([Docker](docker)) | In the browser, or its iPhone and Android apps |
+| Who holds your music logins | Only your device, encrypted | You give the service access to each music account |
+| Your own music server | Navidrome and other Subsonic servers, Jellyfin, Plex | On its list too: Navidrome and other Subsonic servers, Jellyfin, Emby, Plex |
+| Source code | Open (AGPL-3.0) | Not mentioned on its pages |
 
-Soundiiz's column follows its own pricing page as of October 2026; check it there for the current
-details.
+{% include rival-facts.html of="soundiiz" %}
 
 ## When Soundiiz is the better choice
 

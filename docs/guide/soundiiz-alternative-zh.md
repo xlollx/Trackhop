@@ -7,7 +7,7 @@ i18n: soundiiz
 
 # 免费开源的 Soundiiz 替代方案
 
-[Soundiiz](https://soundiiz.com) 是一项知名的在线服务，可在不同音乐服务之间转移歌单，而且做得很好。Trackhop 同样能完成转移，还专注于转移之后的需求：**让歌单长期保持一致**，按计划自动执行，无需账号、无需订阅，歌曲和歌单数量均不受限制。它运行在你自己的手机或电脑上，因此你的音乐账号绝不会交给第三方。
+[Soundiiz](https://soundiiz.com) 是一项在线服务，可在不同音乐服务之间转移歌单。Trackhop 同样能完成转移，还专注于转移之后的需求：**让歌单长期保持一致**，按计划自动执行，无需账号、无需订阅，歌曲和歌单数量均不受限制。它运行在你自己的手机或电脑上，因此你的音乐账号绝不会交给第三方。
 
 ## 对比一览
 
@@ -17,12 +17,12 @@ i18n: soundiiz
 | 转移歌单 | 可一次全部转移，也可逐个转移，不限歌曲数量 | 免费版：每次只能转移一个歌单，可选择的歌曲数量有上限；批量转移需付费 |
 | 保持歌单同步 | 每次按计划同步（每小时至每周）时，都会添加新歌曲，也可按需移除歌曲 | 免费版支持 1 个同步任务；付费版支持更多 |
 | 账号 | 无需账号 | 需要 Soundiiz 账号 |
-| 运行位置 | 在你的 Android 手机、电脑（[Windows、macOS、Linux](desktop)）或自己的服务器（[Docker](docker)）上 | 在 Soundiiz 的服务器上，通过浏览器运行 |
-| 谁保存你的音乐登录信息 | 仅你的设备，加密保存 | 该服务 |
-| 你自己的音乐服务器 | Navidrome 和其他 Subsonic 服务器、Jellyfin、Plex | 未列在其支持的服务中 |
-| 源代码 | 开源（AGPL-3.0） | 闭源 |
+| 运行位置 | 在你的 Android 手机、电脑（[Windows、macOS、Linux](desktop)）或自己的服务器（[Docker](docker)）上 | 浏览器，或其 iPhone 和 Android 应用 |
+| 谁保存你的音乐登录信息 | 仅你的设备，加密保存 | 你授权该服务访问每个音乐账号 |
+| 你自己的音乐服务器 | Navidrome 和其他 Subsonic 服务器、Jellyfin、Plex | 同样在列表中：Navidrome 和其他 Subsonic 服务器、Jellyfin、Emby、Plex |
+| 源代码 | 开源（AGPL-3.0） | 其页面未提及 |
 
-Soundiiz 一栏依据其官网价格页面截至 2026 年 10 月的信息整理；最新详情请查看该页面。
+{% include rival-facts.html of="soundiiz" %}
 
 ## 什么时候 Soundiiz 更适合
 

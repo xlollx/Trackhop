@@ -7,8 +7,8 @@ i18n: soundiiz
 
 # Giải pháp thay thế Soundiiz miễn phí, mã nguồn mở
 
-[Soundiiz](https://soundiiz.com) là một dịch vụ web nổi tiếng giúp chuyển danh sách phát giữa các
-dịch vụ nhạc và thực hiện việc này rất tốt. Trackhop cũng chuyển danh sách phát tương tự, nhưng
+[Soundiiz](https://soundiiz.com) là một dịch vụ web giúp chuyển danh sách phát giữa các
+dịch vụ nhạc. Trackhop cũng chuyển danh sách phát tương tự, nhưng
 được xây dựng cho những gì diễn ra sau đó: **giữ các danh sách phát luôn giống nhau theo thời
 gian**, theo lịch, không cần tài khoản, không cần thuê bao và không giới hạn số bài hát hay danh
 sách phát. Trackhop chạy trên chính điện thoại hoặc máy tính của bạn, nên bạn không bao giờ phải
@@ -22,13 +22,12 @@ giao tài khoản nhạc của mình cho bên thứ ba.
 | Chuyển danh sách phát | Toàn bộ cùng lúc hoặc từng danh sách, không giới hạn số bài hát | Gói miễn phí: mỗi lần một danh sách phát, có giới hạn số bài hát bạn có thể chọn; chuyển hàng loạt phải trả phí |
 | Giữ danh sách phát đồng bộ | Tự động đồng bộ theo lịch (từ hàng giờ đến hàng tuần), gồm cả bài được thêm và, nếu bạn muốn, bài đã xóa | Gói miễn phí: một lần đồng bộ; các gói trả phí: nhiều hơn |
 | Tài khoản | Không cần | Tài khoản Soundiiz |
-| Nơi chạy | Trên điện thoại Android, máy tính ([Windows, macOS, Linux](desktop)) hoặc máy chủ của riêng bạn ([Docker](docker)) | Trên máy chủ của Soundiiz, trong trình duyệt |
-| Ai giữ thông tin đăng nhập dịch vụ nhạc của bạn | Chỉ trên thiết bị của bạn, được mã hóa | Dịch vụ đó |
-| Máy chủ nhạc cá nhân | Navidrome và các máy chủ Subsonic khác, Jellyfin, Plex | Không có trong danh sách dịch vụ được hỗ trợ |
-| Mã nguồn | Mở (AGPL-3.0) | Đóng |
+| Nơi chạy | Trên điện thoại Android, máy tính ([Windows, macOS, Linux](desktop)) hoặc máy chủ của riêng bạn ([Docker](docker)) | Trong trình duyệt, hoặc ứng dụng cho iPhone và Android |
+| Ai giữ thông tin đăng nhập dịch vụ nhạc của bạn | Chỉ trên thiết bị của bạn, được mã hóa | Bạn cấp cho dịch vụ quyền truy cập từng tài khoản nhạc |
+| Máy chủ nhạc cá nhân | Navidrome và các máy chủ Subsonic khác, Jellyfin, Plex | Cũng có trong danh sách: Navidrome và các máy chủ Subsonic khác, Jellyfin, Emby, Plex |
+| Mã nguồn | Mở (AGPL-3.0) | Không được nhắc đến trên các trang của dịch vụ |
 
-Thông tin trong cột Soundiiz dựa trên trang giá của Soundiiz tính đến tháng 10 năm 2026; hãy xem
-trang đó để biết thông tin mới nhất.
+{% include rival-facts.html of="soundiiz" %}
 
 ## Khi nào Soundiiz là lựa chọn tốt hơn
 

@@ -1,6 +1,6 @@
 ---
-title: Two-way playlist sync between Spotify, YouTube Music, Apple Music and more
-description: Keep one playlist the same on two services in both directions with Trackhop, additions and, if you want, removals too. Spotify, YouTube Music, Apple Music, TIDAL, Deezer, Navidrome, Jellyfin and more. Free and open source, no account.
+title: "Two-way playlist sync: change either side"
+description: "Keep one playlist the same on two services in both directions: how to set it up, when removals are copied too, and where it works. Free, open source."
 ---
 
 # Two-way playlist sync

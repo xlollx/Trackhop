@@ -1,6 +1,6 @@
 ---
-title: Trackhop on a server with Docker
-description: "Run Trackhop on a home server, NAS or VPS with Docker. Scheduled playlist syncs run there whether or not your phone is on. Free and open source."
+title: "Trackhop with Docker: install, settings and API"
+description: "Run Trackhop on a home server or VPS: the docker command, settings, services, updates, notifications and the API. Syncs run with your phone off."
 bridge: false
 ---
 # Trackhop on a server (Docker)
@@ -11,6 +11,9 @@ bridge: false
 The same sync engine as the Android app, running on a home server, a NAS or a small VPS, with a
 web page to connect services, create syncs and see how they went. Scheduled syncs run there,
 whether or not your phone is on.
+
+On a Synology, Unraid, TrueNAS or UGREEN box, the steps are in [Trackhop on a NAS](playlist-sync-nas). For a Navidrome,
+Jellyfin or Plex library, see [self-hosted playlist sync](self-hosted-playlist-sync).
 
 ## Start it
 

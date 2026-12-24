@@ -7,7 +7,7 @@ i18n: tunemymusic
 
 # Uma alternativa gratuita e de código aberto ao TuneMyMusic
 
-O [TuneMyMusic](https://www.tunemymusic.com) é um serviço on-line popular para transferir playlists
+O [TuneMyMusic](https://www.tunemymusic.com) é um serviço on-line para transferir playlists
 de um serviço de música para outro. O Trackhop faz a mesma transferência e continua trabalhando
 depois: ele **mantém as playlists sincronizadas** de forma programada, gratuitamente, sem precisar
 de conta e sem limite de músicas. Ele funciona no seu próprio celular ou computador, para que suas
@@ -20,13 +20,12 @@ contas de música fiquem só com você.
 | Preço | Gratuito, com tudo incluído | Gratuito para experimentar, com limite de músicas na versão gratuita; transferências ilimitadas no Premium |
 | Sincronização das playlists | Em todas as sincronizações, de forma programada (de hora em hora a semanalmente), incluindo adições e, se você quiser, remoções | Sincronização automática no Premium |
 | Conta | Nenhuma | Seus serviços de música, pelo site dele |
-| Onde funciona | No seu celular Android, no seu computador ([Windows, macOS, Linux](desktop)) ou no seu próprio servidor ([Docker](docker)) | Nos servidores do TuneMyMusic, pelo navegador |
-| Quem armazena seus acessos aos serviços de música | Somente seu dispositivo, com criptografia | O serviço |
+| Onde funciona | No seu celular Android, no seu computador ([Windows, macOS, Linux](desktop)) ou no seu próprio servidor ([Docker](docker)) | No navegador |
+| Quem armazena seus acessos aos serviços de música | Somente seu dispositivo, com criptografia | Você dá ao serviço acesso a cada conta de música |
 | Seu próprio servidor de música | Navidrome e outros servidores Subsonic, Jellyfin, Plex | Não consta entre os serviços disponíveis |
-| Código-fonte | Aberto (AGPL-3.0) | Fechado |
+| Código-fonte | Aberto (AGPL-3.0) | Não é mencionado nas páginas dele |
 
-A coluna do TuneMyMusic segue as informações do próprio site em outubro de 2026; consulte o site
-para conferir os detalhes atuais.
+{% include rival-facts.html of="tunemymusic" %}
 
 ## Quando o TuneMyMusic é a melhor opção
 

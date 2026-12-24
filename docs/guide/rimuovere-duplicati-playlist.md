@@ -1,6 +1,6 @@
 ---
-title: Rimuovere i brani doppi dalle playlist di Spotify (e YouTube Music, TIDAL, Deezer)
-description: Trova e rimuovi i brani duplicati in una playlist di Spotify, YouTube Music, TIDAL, Deezer o Amazon Music, anche quando le copie hanno ID diversi o vengono da un altro album. Gratis e open source.
+title: "Rimuovere i brani doppi da una playlist Spotify"
+description: "Trova lo stesso brano due volte in una playlist, anche se viene da un altro album, e togli le copie in più. Spotify, YouTube Music, TIDAL, Deezer e altri."
 lang: it
 i18n: duplicates
 ---

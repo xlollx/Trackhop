@@ -7,8 +7,8 @@ i18n: soundiiz
 
 # Una alternativa gratuita y de código abierto a Soundiiz
 
-[Soundiiz](https://soundiiz.com) es un conocido servicio web para transferir listas de reproducción
-entre servicios de música, y cumple bien esa función. Trackhop hace esa misma transferencia y está
+[Soundiiz](https://soundiiz.com) es un servicio web para transferir listas de reproducción
+entre servicios de música. Trackhop hace esa misma transferencia y está
 pensado para lo que viene después: **mantener las listas idénticas con el paso del tiempo**, de forma
 programada, sin cuenta, sin suscripción y sin límites de canciones ni de listas de reproducción. Se
 ejecuta en tu propio teléfono u ordenador, por lo que tus cuentas de música nunca se comparten con terceros.
@@ -21,13 +21,12 @@ ejecuta en tu propio teléfono u ordenador, por lo que tus cuentas de música nu
 | Transferencia de listas de reproducción | Todas a la vez o una por una, sin límite de canciones | Plan gratuito: una lista cada vez, con un límite en las canciones que puedes seleccionar; las transferencias por lotes son de pago |
 | Sincronización de listas de reproducción | En cada sincronización programada (de cada hora a cada semana), se añaden canciones y, si quieres, también se eliminan | Una sincronización en el plan gratuito; más en los planes de pago |
 | Cuenta | Ninguna | Una cuenta de Soundiiz |
-| Dónde se ejecuta | En tu teléfono Android, tu ordenador ([Windows, macOS, Linux](desktop)) o tu propio servidor ([Docker](docker)) | En los servidores de Soundiiz, desde el navegador |
-| Quién guarda tus datos de acceso a las cuentas de música | Solo tu dispositivo, cifrados | El servicio |
-| Tu propio servidor de música | Navidrome y otros servidores Subsonic, Jellyfin, Plex | No aparece entre los servicios compatibles |
-| Código fuente | Abierto (AGPL-3.0) | Cerrado |
+| Dónde se ejecuta | En tu teléfono Android, tu ordenador ([Windows, macOS, Linux](desktop)) o tu propio servidor ([Docker](docker)) | En el navegador o en sus apps para iPhone y Android |
+| Quién guarda tus datos de acceso a las cuentas de música | Solo tu dispositivo, cifrados | Das al servicio acceso a cada cuenta de música |
+| Tu propio servidor de música | Navidrome y otros servidores Subsonic, Jellyfin, Plex | También en su lista: Navidrome y otros servidores Subsonic, Jellyfin, Emby, Plex |
+| Código fuente | Abierto (AGPL-3.0) | No se menciona en sus páginas |
 
-La columna de Soundiiz recoge la información de su propia página de precios en octubre de 2026;
-consúltala para conocer los detalles actuales.
+{% include rival-facts.html of="soundiiz" %}
 
 ## Cuándo Soundiiz es la mejor opción
 

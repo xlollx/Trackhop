@@ -1,11 +1,11 @@
 ---
-title: "Eine Textliste von Songs in eine Playlist verwandeln"
+title: "Aus einer Songliste eine Spotify-Playlist machen"
 description: "Füge Zeilen wie Künstler - Titel aus einer Notiz, einem Chat oder einer Webseite ein und erhalte eine Playlist-Datei (CSV, M3U oder XSPF) oder mit der App eine Playlist bei Spotify, YouTube Music, Apple Music und mehr. Kostenlos und Open Source."
 lang: de
 i18n: text-list
 ---
 
-# Eine Textliste in eine Playlist verwandeln
+# Aus einer Songliste eine Spotify-Playlist machen
 
 Eine Liste von Songs in einer Notiz, einem Chat, einer E-Mail, einem Forenbeitrag oder auf einer
 Webseite ist nur Text. Füge sie auf der Seite von Trackhop ein, und daraus wird eine Playlist-Datei,
