@@ -1687,9 +1687,11 @@ class SyncEngine(
                     if (job.unconfirmedExact) waitsWhy += str("note_multi_exact_unconfirmed", waits.size, dst.displayName)
                 }
                 // Nothing of its own there, with the whole list known: from now on it is an exact copy like any other. Not when its own
-                // songs are only out of [extra] by another rule of this run (to review, kept by the service), or when it came back empty.
+                // songs are only out of [extra] by another rule of this run (to review, kept by the service), or when it came back empty, or
+                // when it counts more than it listed: the rest may be its own songs.
                 if (!interactive && job.unconfirmedExact && silent.isEmpty() && interrupted == null &&
-                    dstTracks.isNotEmpty() && unmatchedOnTarget.isEmpty() && untitled == 0 && uncertain.none { it.chosen.id in dstById }) confirmedExact(job)
+                    dstTracks.isNotEmpty() && unmatchedOnTarget.isEmpty() && untitled == 0 && uncertain.none { it.chosen.id in dstById } &&
+                    HiddenSongs.unnamed(counted(dst, targetId, dstDeclared, dstTracks.size) - dstTracks.size, dst.stillCounted(targetId)) == 0) confirmedExact(job)
             }
             // Two-way from Liked songs: a song gone from the list is an unlike only when the service
             // still offers it (see goneLikes). Only where this run could remove at all.
