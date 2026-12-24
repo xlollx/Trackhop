@@ -116,6 +116,8 @@ class MultiSyncWebTest {
     @After fun stop() {
         server.stop(0)
         runner.stop()
+        // What it runs is in SyncState, which the next test reads too.
+        kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(10_000) { runner.ended() } }
         Providers.testDoubles = emptyList()
         Features.v2 = Features.START
     }
@@ -364,7 +366,7 @@ class MultiSyncWebTest {
             // The first thing the run does is to read the two-way target's changes: the others wait for it.
             fc.gate["cmix"] = gate
             assertEquals(303, post("/multi/${g.id}/run", "").statusCode())
-            waitUntil("the first at work") { SyncState.running.value.isNotEmpty() }
+            waitUntil("the first at work, held by its service") { "cmix" in fc.held }
             assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
             assertEquals(303, post("/multi/${g.id}/stop", "").statusCode())
             // Its schedule fires while the stop is under way.
