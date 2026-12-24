@@ -55,7 +55,7 @@ class QobuzWebServerProvider(override val slot: String = "") : CookieConnector {
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
 
     /** Checked before saving: the session must read the account's playlists, which also name it. */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val (token, appId) = QobuzWebClient.sessionIn(pasted) ?: throw ProviderException(
             "This holds no Qobuz session: copy a request to www.qobuz.com/api.json of play.qobuz.com as cURL (it has X-User-Auth-Token).",
         )
@@ -63,7 +63,7 @@ class QobuzWebServerProvider(override val slot: String = "") : CookieConnector {
         kv.clear()
         kv[QobuzWebClient.TOKEN] = token
         appId?.let { kv[QobuzWebClient.APP_ID] = it }
-        val extra = pastedUserAgent(userAgent)?.let { mapOf(ServerWebHost.UA to it) } ?: emptyMap()
+        val extra = browser?.extra().orEmpty()
         val account = withContext(Dispatchers.IO) {
             try {
                 QobuzWebClient(ServerWebHost(ctx, id, kv, Tokens(accessToken = "token", userName = "Qobuz", extra = extra))).probe()

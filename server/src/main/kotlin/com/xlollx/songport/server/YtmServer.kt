@@ -82,7 +82,7 @@ class YtmServerProvider(override val slot: String = "") : CookieConnector {
      * Stores the pasted cookies (a `Cookie` header, cookies.txt or a JSON export) and checks them with
      * one call. Fresh cookies also end a Google block: the user was told to pass Google's check first.
      */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = YtmCookies.parse(pasted) ?: throw ProviderException(
             "These cookies hold no signed-in YouTube session (no SAPISID cookie). Copy them from a browser where you are signed in to music.youtube.com.",
         )

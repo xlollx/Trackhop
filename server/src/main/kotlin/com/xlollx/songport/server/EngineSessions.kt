@@ -1,29 +1,49 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.data.Tokens
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.platform.Env
-import com.xlollx.songport.ytmbridge.WebHost
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
-import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /**
- * What the web connectors do with the hidden browser ([BrowserEngine]), as the app does with its
- * WebView: the sign-in on the service's page (Desktop: a window), the session renewed by opening the
- * site without a window, and Spotify's token handed out by its own web player. Cookies end up where
- * the pasted ones always have (tokens.json, readable by its owner only), through the connector's
- * own [CookieConnector.connect], which checks them first.
+ * What the web connectors do with the browser ([BrowserEngine]), as the app does with its WebView.
+ *
+ * The sign-in: an ordinary window on the service's own page, with nothing attached to it; when the user
+ * says so, or closes it, the window is closed and only then its profile is read, without a connection.
+ * What is found goes through the connector's own [CookieConnector.connect], which checks it first, and
+ * is kept where pasted sessions always were (tokens.json, readable by its owner only), beside who that
+ * browser said it is ([BrowserIdentity]).
  */
 internal object EngineSessions {
-    /** A sign-in in progress or just ended, for the connector's page. */
-    class SignIn(val running: Boolean, val ok: Boolean = false, val message: String? = null)
+    enum class Step { OPENING, OPEN, CHECKING, DONE, FAILED }
+
+    /** One sign-in, from the button to its outcome. Its [ticket] is known only to the page that started it. */
+    class SignIn(val site: WebSite) {
+        val ticket: String = java.math.BigInteger(160, java.security.SecureRandom()).toString(36).padStart(31, '0')
+        @Volatile var step = Step.OPENING
+        @Volatile var message: String? = null
+        @Volatile internal var window: PlainWindow? = null
+        /** The user said "I have signed in" (true) or "Close" (false). */
+        @Volatile internal var said: Boolean? = null
+        /** The last time the page showing the window was there, and the last time the user did something. */
+        @Volatile var seenAt = System.currentTimeMillis()
+        @Volatile var usedAt = System.currentTimeMillis()
+        val running: Boolean get() = step != Step.DONE && step != Step.FAILED
+        val display: Rfb? get() = window?.display
+
+        fun has(given: String?): Boolean = given != null && MessageDigest.isEqual(ticket.toByteArray(), given.toByteArray())
+        fun finish(signedIn: Boolean) { said = signedIn }
+    }
 
     private val signIns = ConcurrentHashMap<String, SignIn>()
     private fun key(env: Env, id: String) = "${env.dataDir.absolutePath}:$id"
@@ -31,99 +51,198 @@ internal object EngineSessions {
     fun signIn(env: Env, id: String): SignIn? = signIns[key(env, id)]
 
     /** The ended sign-in's outcome, said once. */
-    fun takeEnded(env: Env, id: String): SignIn? = signIns[key(env, id)]?.takeIf { !it.running }?.also { signIns.remove(key(env, id)) }
+    fun takeEnded(env: Env, id: String): SignIn? = signIns[key(env, id)]?.takeIf { !it.running }?.also { signIns.remove(key(env, id), it) }
 
-    /** [p]'s site has a sign-in in the browser here. */
-    fun offersSignIn(p: CookieConnector): Boolean = BrowserEngine.canSignIn && WebSites.of(p.serviceId) != null
+    /** [p] can be signed in to in the browser here, by this person. */
+    fun offersSignIn(env: Env, p: CookieConnector): Boolean = BrowserEngine.on(env) && WebSites.of(p.serviceId) != null
 
-    /**
-     * Opens the browser's window on [p]'s sign-in page and, once signed in, connects [p] with the
-     * browser's cookies and user agent. In the background: false when one is already running.
-     */
-    fun startSignIn(env: Env, p: CookieConnector): Boolean {
-        val site = WebSites.of(p.serviceId) ?: return false
-        val k = key(env, p.id)
-        var started = false
-        signIns.compute(k) { _, old -> if (old?.running == true) old else SignIn(true).also { started = true } }
-        if (!started) return false
-        Thread({
-            val outcome = runCatching {
-                val (cookies, ua) = signInWindow(BrowserEngine.profileDir(env.dataDir, p.id), site)
-                runBlocking { p.connect(env, cookies, ua) }
-            }
-            outcome.exceptionOrNull()?.let { env.log("browser", "${p.id}: sign-in in the browser: ${it.message}") }
-                ?: env.log("auth", "${p.id} connected (browser sign-in)")
-            signIns[k] = SignIn(false, outcome.isSuccess, outcome.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName } ?: "Connected.")
+    /** How long a shown window waits for a user who does nothing, or whose page is gone; and the longest a sign-in may take. */
+    internal var idleMs = 5 * 60_000L
+    internal var goneMs = 60_000L
+    internal var longestMs = 30 * 60_000L
+
+    /** Opens the window of [p]'s sign-in, in the background; the one already open when there is one. */
+    fun start(env: Env, p: CookieConnector, start: WindowStart): SignIn? {
+        val site = WebSites.of(p.serviceId) ?: return null
+        val place = BrowserEngine.place ?: return null
+        var made: SignIn? = null
+        val s = signIns.compute(key(env, p.id)) { _, old -> if (old?.running == true) old else SignIn(site).also { made = it } }!!
+        if (made != null) Thread({
+            val outcome = runCatching { run(env, p, place, s, start) }
+            outcome.exceptionOrNull()?.let { env.log("browser", "${p.id}: sign-in in the browser: ${plain(it)}") } ?: env.log("auth", "${p.id} connected (signed in in the browser)")
+            s.message = outcome.exceptionOrNull()?.let { e -> if (e is BrowserException) env.text(e.text, site.name) else e.message ?: e.javaClass.simpleName }
+            s.step = if (outcome.isSuccess) Step.DONE else Step.FAILED
         }, "browser-sign-in").apply { isDaemon = true }.start()
-        return true
+        return s
     }
 
-    /**
-     * The window on [site]'s sign-in page until the session cookie is there and the site's own page
-     * is reached (or a few seconds pass); the cookies as a header, and the browser's user agent.
-     * Only the browser is asked (its cookie store and its tabs): the page itself is never touched.
-     */
-    fun signInWindow(profile: File, site: WebSite, timeoutMs: Long = 10 * 60_000): Pair<String, String> = synchronized(BrowserEngine.lockFor(profile)) {
-        BrowserEngine.open(profile, headless = false, startUrl = site.loginUrl).use { b ->
-            val ua = b.userAgent()
+    /** For the log: what happened, never an address or a cookie. */
+    private fun plain(e: Throwable): String = when (e) { is BrowserException, is ProviderException -> e.message.orEmpty(); else -> e.javaClass.simpleName }
+
+    private fun run(env: Env, p: CookieConnector, place: BrowserPlace, s: SignIn, start: WindowStart) {
+        val profile = BrowserEngine.profile(env.dataDir, p.id)
+        locked(profile) {
+            place.startPage(s.site.loginUrl).use { first ->
+                val w = place.window(profile, start.copy(url = first.url))
+                s.window = w
+                s.step = Step.OPEN
+                s.seenAt = System.currentTimeMillis(); s.usedAt = s.seenAt
+                val opened = s.usedAt
+                val why = try { wait(w, s, place.shown, opened) } finally { s.step = Step.CHECKING; w.close() }
+                if (why != null) throw BrowserException(why, "the window was closed: $why")
+                // A window that left at once was never one: another copy of the browser on the same profile, or no screen.
+                val identity = first.identity(500) ?: throw BrowserException("browser_error_start", "the window did not open")
+                val found = read(place, profile, s.site) ?: visitFor(place, profile, s.site) ?: throw BrowserException("browser_error_not_signed_in", "no signed-in session in the window's profile")
+                runBlocking { p.connect(env, found, identity.copy(version = place.version())) }
+                env.tokens.get(p.id)?.let { t -> env.tokens.set(p.id, t.copy(extra = t.extra + (BROWSER to "1"))) }
+            }
+        }
+    }
+
+    /** Until the window is closed by its user, or they say they are done; the sentence that says why it was closed otherwise. */
+    private fun wait(w: PlainWindow, s: SignIn, shown: Boolean, opened: Long): String? {
+        while (true) {
+            when (s.said) { true -> return null; false -> return "browser_error_closed"; null -> Unit }
+            if (!w.open) return null
+            val now = System.currentTimeMillis()
+            if (now - opened > longestMs) return "browser_error_time"
+            if (shown && (now - s.usedAt > idleMs || now - s.seenAt > goneMs)) return "browser_error_time"
+            Thread.sleep(200)
+        }
+    }
+
+    /** The session as the closed profile holds it: cookies, then what the page stored. Nobody is asked anything. */
+    private fun read(place: BrowserPlace, profile: String, site: WebSite): String? {
+        if (site.cookies == null && site.storage == null) return null
+        return place.read(profile).use { b -> site.session(b.cookies()) ?: site.storage?.let { st -> st.read(b.localStorage(st.origin)) } }
+    }
+
+    /** The session as the site's own page sends it: its home opened once in that profile, its requests watched. */
+    private fun visitFor(place: BrowserPlace, profile: String, site: WebSite): String? {
+        val wanted = site.request ?: return null
+        val requests = HashMap<String, String>()
+        return watch(place, profile, site.homeUrl, null, 40_000) { _, e -> requestSession(e, requests, wanted) }.first
+    }
+
+    /** The address of a request comes in one event and all of its headers in another; either may be first. */
+    private fun requestSession(e: Cdp.Event, urls: HashMap<String, String>, wanted: (String, Map<String, String>) -> String?): String? {
+        val id = e.params.text("requestId") ?: return null
+        return when (e.method) {
+            "Network.requestWillBeSent" -> e.params.obj("request")?.let { r -> r.text("url")?.let { u -> urls[id] = u; wanted(u, headers(r)) } }
+            "Network.requestWillBeSentExtraInfo" -> urls[id]?.let { u -> wanted(u, headers(e.params)) }
+            else -> null
+        }
+    }
+
+    internal fun headers(o: JsonObject): Map<String, String> = o.obj("headers").orEmpty().mapValues { (_, v) -> (v as? JsonPrimitive)?.contentOrNull.orEmpty() }
+
+    /** Trackhop's own window on [url]: [on] reads its network until it has what it wants; who the browser says it is comes with it. */
+    private fun <T> watch(
+        place: BrowserPlace, profile: String, url: String, prepare: ((BrowserSession) -> Unit)?, timeoutMs: Long, on: (BrowserSession, Cdp.Event) -> T?,
+    ): Triple<T?, BrowserIdentity?, List<BrowserCookie>> = place.startPage(url).use { first ->
+        place.driven(profile, WindowStart("about:blank", hidden = true)).use { b ->
+            prepare?.invoke(b)
+            val page = b.page()
+            b.watchNetwork(page)
+            b.navigate(page, first.url)
             val deadline = System.currentTimeMillis() + timeoutMs
-            var seenAt = 0L
-            while (System.currentTimeMillis() < deadline) {
-                if (!b.alive) throw ProviderException("The browser window was closed before the sign-in to ${site.name} ended.")
-                val cookies = runCatching { b.cookies() }.getOrNull()
-                if (cookies != null && site.signedIn(cookies)) {
-                    if (seenAt == 0L) seenAt = System.currentTimeMillis()
-                    val home = runCatching { b.pageUrls() }.getOrDefault(emptyList()).any { it.startsWith(site.homeUrl) }
-                    if (home || System.currentTimeMillis() - seenAt > 8_000) {
-                        val header = WebCookieJar.header(b.cookies(), site.domains) ?: throw ProviderException("${site.name}: the browser holds no cookies of the site.")
-                        return header to ua
+            var got: T? = null
+            while (got == null && System.currentTimeMillis() < deadline) {
+                val e = b.cdp.events.poll(500, TimeUnit.MILLISECONDS) ?: continue
+                if (e.method == Cdp.GONE) break
+                if (e.session == page) got = on(b, e)
+            }
+            Triple(got, first.identity(1), runCatching { b.cookies() }.getOrDefault(emptyList()))
+        }
+    }
+
+    /**
+     * Whether a window may be opened for [id] without its user having asked for one: the account was signed
+     * in in the browser, or the browser is a container somebody added for this. Never for a session pasted
+     * on Desktop: no window opens by itself there.
+     */
+    fun maySeed(env: Env, id: String): Boolean = BrowserEngine.on(env) && (BrowserEngine.place?.shown == true || env.tokens.get(id)?.extra?.get(BROWSER) != null)
+
+    /**
+     * Opens [site]'s page for connector [id] in a window of Trackhop's own, on the profile of its sign-in
+     * (given the [stored] cookies when it has no session: a pasted one, a new container). [on] reads the
+     * network until it is satisfied or [timeoutMs] passes. The browser's identity is brought up to date.
+     */
+    fun <T> visit(env: Env, id: String, site: WebSite, stored: String?, timeoutMs: Long = 40_000, on: (BrowserSession, String, Cdp.Event) -> T?): T? {
+        val place = BrowserEngine.place ?: return null
+        val profile = BrowserEngine.profile(env.dataDir, id)
+        return locked(profile) {
+            val (got, identity, _) = watch(place, profile, site.homeUrl, { seed(it, site, stored) }, timeoutMs) { b, e -> on(b, e.session!!, e) }
+            remember(env, id, identity?.copy(version = place.version()))
+            got
+        }
+    }
+
+    private fun seed(b: BrowserSession, site: WebSite, stored: String?) {
+        val c = site.cookies ?: return
+        if (stored != null && site.session(b.cookies()) == null) b.setCookies(WebCookieJar.seed(stored, java.net.URI(site.homeUrl).host, c.domains.first()))
+    }
+
+    /**
+     * The session renewed as a browser left open would: the site's page opened for a while in an ordinary
+     * window with nothing attached, closed, its cookies read. Null when there is no browser for it, or the
+     * site no longer knows the session.
+     */
+    fun renewCookies(env: Env, id: String, site: WebSite, stored: String?): String? {
+        if (!maySeed(env, id)) return null
+        val place = BrowserEngine.place ?: return null
+        val profile = BrowserEngine.profile(env.dataDir, id)
+        return runCatching {
+            locked(profile) {
+                if (stored != null) place.read(profile).use { seed(it, site, stored) }
+                place.startPage(site.homeUrl).use { first ->
+                    place.window(profile, WindowStart(first.url, hidden = true)).use { w ->
+                        if (first.identity(20_000) != null) { val until = System.currentTimeMillis() + RENEW_MS; while (w.open && System.currentTimeMillis() < until) Thread.sleep(200) }
                     }
+                    first.identity(1)?.let { remember(env, id, it.copy(version = place.version())) }
                 }
-                Thread.sleep(1_000)
+                place.read(profile).use { site.session(it.cookies()) }
             }
-            throw ProviderException("The sign-in to ${site.name} was not finished within ${timeoutMs / 60_000} minutes.")
-        }
+        }.getOrElse { Log.add("browser", "$id: no renewal (${plain(it)})"); null }
     }
 
-    /**
-     * Opens [site]'s page without a window on connector [id]'s profile (seeded with [stored] when the
-     * profile has no session: a browser next to Docker), lets [watch] read the network until it says
-     * done or [timeoutMs] passes, and gives back the browser's cookies of the site afterwards.
-     */
-    fun <T> visit(
-        dataDir: File, id: String, site: WebSite, stored: String?, userAgent: String?, url: String = site.homeUrl, timeoutMs: Long = 40_000,
-        watch: (BrowserSession, String, Cdp.Event) -> T?,
-    ): Pair<T?, String?> {
-        val profile = BrowserEngine.profileDir(dataDir, id)
-        return synchronized(BrowserEngine.lockFor(profile)) {
-            BrowserEngine.open(profile, headless = true).use { b ->
-                if (stored != null && !site.signedIn(b.cookies())) b.setCookies(WebCookieJar.seed(stored, site))
-                // The user agent the session was made with, when it is Chromium's; else the browser's own.
-                val session = b.newPage(userAgent?.takeIf { "Chrome/" in it }?.replace("HeadlessChrome", "Chrome") ?: b.userAgent())
-                b.navigate(session, url)
-                val deadline = System.currentTimeMillis() + timeoutMs
-                var result: T? = null
-                while (result == null && System.currentTimeMillis() < deadline) {
-                    val e = b.cdp.events.poll(500, TimeUnit.MILLISECONDS) ?: continue
-                    if (e.method == Cdp.GONE) break
-                    if (e.session == session) result = watch(b, session, e)
-                }
-                result to runCatching { WebCookieJar.header(b.cookies(), site.domains) }.getOrNull()
-            }
-        }
-    }
+    /** How long the page stays open to renew its session. */
+    internal var RENEW_MS = 12_000L
 
     /**
-     * The session renewed by opening the site without a window, as a browser left open would: the
-     * fresh cookies, or null when there is no browser, or the site no longer knows the session.
+     * The browser was updated since [id]'s session wrote down who it is: asked again, with a window on an
+     * empty page of ours. The service is not visited. At most once per version.
      */
-    fun renewCookies(dataDir: File, id: String, site: WebSite, stored: String?, userAgent: String?): String? {
-        if (!BrowserEngine.available) return null
-        val (_, cookies) = runCatching {
-            visit<Boolean>(dataDir, id, site, stored, userAgent, timeoutMs = 20_000) { _, _, e -> if (e.method == "Page.loadEventFired") true else null }
-        }.getOrElse { Log.add("browser", "$id: no renewal (${it.message})"); return null }
-        return cookies?.takeIf { WebHost.cookieValue(it, site.signedInCookie) != null }
+    fun refreshIdentity(env: Env, id: String) {
+        val t = env.tokens.get(id) ?: return
+        if (t.extra[BROWSER] == null || !BrowserEngine.on(env)) return
+        val place = BrowserEngine.place ?: return
+        val version = place.version() ?: return
+        if (t.extra[BrowserIdentity.VERSION] == version) return
+        val profile = BrowserEngine.profile(env.dataDir, id)
+        runCatching {
+            locked(profile) {
+                place.startPage(null).use { first ->
+                    place.window(profile, WindowStart(first.url, hidden = true)).use { first.identity(20_000) }?.let { remember(env, id, it.copy(version = version)); env.log("browser", "$id: the browser was updated, its session's calls say so too") }
+                }
+            }
+        }.onFailure { env.log("browser", "$id: the updated browser could not be asked who it is (${plain(it)})") }
     }
+
+    private fun remember(env: Env, id: String, identity: BrowserIdentity?) {
+        val t: Tokens = env.tokens.get(id) ?: return
+        val now = BrowserIdentity.into(t, identity ?: return)
+        if (now != t) env.tokens.set(id, now)
+    }
+
+    private fun <T> locked(profile: String, work: () -> T): T {
+        val lock = BrowserLocks.of(profile)
+        if (!lock.tryLock(90, TimeUnit.SECONDS)) throw BrowserException("browser_error_busy", "the profile is in use")
+        try { return work() } finally { lock.unlock() }
+    }
+
+    /** In Tokens.extra: this session was born in the browser here, so the browser may renew it. */
+    const val BROWSER = "browserSignIn"
 }
 
 /**
@@ -190,13 +309,13 @@ internal object SpotifyPlayerToken {
         return seen.takeIf { it.token != null || it.anonymous }
     }
 
-    /** The token from the player run on connector [id]'s profile with [cookies]; null when the engine is not there. */
-    fun capture(dataDir: File, id: String, cookies: String, userAgent: String?): Seen? {
-        if (!BrowserEngine.available) return null
+    /** The token from the player run on connector [id]'s profile with [cookies]; null when there is no browser for it. */
+    fun capture(env: Env, id: String, cookies: String): Seen? {
+        if (!EngineSessions.maySeed(env, id)) return null
         val seen = Seen()
         runCatching {
-            EngineSessions.visit(dataDir, id, WebSites.SPOTIFY, cookies, userAgent) { b, s, e -> watch(b, s, e, seen) }
-        }.onFailure { Log.add("browser", "spotify: the hidden player did not run (${it.message})") }
+            EngineSessions.visit(env, id, WebSites.SPOTIFY, cookies) { b, s, e -> watch(b, s, e, seen) }
+        }.onFailure { Log.add("browser", "$id: the player's page did not run (${it.message ?: it.javaClass.simpleName})") }
         return seen
     }
 }

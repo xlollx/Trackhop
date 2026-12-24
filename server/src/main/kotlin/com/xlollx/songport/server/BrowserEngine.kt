@@ -5,152 +5,159 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.jsonObject
 import java.io.File
-import java.net.InetAddress
 import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
-import java.time.Duration
+import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /**
- * Desktop's and Docker's hidden browser (docs/desktop-webengine.md): the app's WebView for the web
- * connectors, made of a Chromium browser driven over the DevTools Protocol ([Cdp]). On Desktop it is
- * the browser already on the computer (Chrome, Edge, Chromium, Brave): a window of it, with its own
- * profile in Trackhop's data folder, for the sign-in on the service's real page, then the same
- * profile without a window to renew the session and to let the web player hand out its token. On
- * Docker it is a Chromium in a container next to Trackhop (TRACKHOP_BROWSER_CDP), without a window:
- * the session there is still the pasted cookies, which the hidden browser carries.
+ * Desktop's and Docker's browser (docs/desktop-webengine.md), the app's WebView there: an ordinary
+ * Chromium browser with a window and a profile of its own per account. The user signs in on the
+ * service's real page with nothing attached to the browser; once its window is closed the session is
+ * read from that profile, without a connection. On Desktop it is the browser already on the computer
+ * (Chrome, Edge, Chromium, Brave); on Docker a Chromium on a virtual display, in the `browser` image,
+ * shown inside Trackhop's page ([BrowserAgent], [ShownBrowser]).
+ *
+ * The browser is never disguised: its name, version, language and size are its own. What Trackhop's
+ * calls say afterwards is what that browser said ([BrowserIdentity]).
  */
 object BrowserEngine {
-    /** Where the browser is: one started here from [exe], or one already running at [url]. */
-    sealed interface Where {
-        data class Local(val exe: File, val extraArgs: List<String> = emptyList()) : Where
-        data class Remote(val url: String) : Where
-    }
+    /** Where the browser is: none, on this computer, or in the browser container. */
+    @Volatile internal var place: BrowserPlace? = null
+    /** Why there is none, when that can be helped, for the connector's page: "none" found, "package" (Snap, Flatpak), or null. */
+    @Volatile internal var missing: String? = null
 
-    @Volatile internal var where: Where? = null
-    /** Sign-in windows: Desktop on a screen, with a browser of its own. */
-    @Volatile internal var windows: Boolean = false
-
-    val available: Boolean get() = where != null
-    val canSignIn: Boolean get() = windows && where is Where.Local
+    /** There is a browser and this person has not turned it off (Settings). */
+    internal fun on(env: com.xlollx.songport.platform.Env): Boolean = place != null && !offFor(env)
+    internal fun offFor(env: com.xlollx.songport.platform.Env): Boolean = env.keyValues("ui")[OFF] == "off"
+    internal fun turn(env: com.xlollx.songport.platform.Env, on: Boolean) { env.keyValues("ui")[OFF] = if (on) "" else "off" }
+    private const val OFF = "browser"
 
     /**
      * Set once at start: on Desktop the browser found on the computer (TRACKHOP_BROWSER names another,
-     * "off" none); on a server TRACKHOP_BROWSER_CDP (a Chromium next to it) or TRACKHOP_BROWSER (one
-     * installed in the image), without windows. Never in the Microsoft Store's package ([officialOnly]).
+     * "off" none); on a server the browser container (TRACKHOP_BROWSER_HOST). Never where only the
+     * official connectors are ([officialOnly]: the Microsoft Store's package, a person without the others).
      */
-    fun configure(edition: Html.Edition, env: Map<String, String>, officialOnly: Boolean, headless: Boolean, os: String = System.getProperty("os.name")) {
-        where = null
-        windows = false
+    fun configure(edition: Html.Edition, env: Map<String, String>, officialOnly: Boolean, headless: Boolean, dataDir: File, os: String = System.getProperty("os.name")) {
+        place = null
+        missing = null
         if (officialOnly || env["TRACKHOP_BROWSER"].equals("off", ignoreCase = true)) return
-        val extra = env["TRACKHOP_BROWSER_ARGS"]?.split(' ')?.filter { it.isNotBlank() }.orEmpty()
-        env["TRACKHOP_BROWSER_CDP"]?.trim()?.takeIf { it.isNotEmpty() }?.let { where = Where.Remote(it); return }
-        val exe = if (edition == Html.Edition.DESKTOP) locate(env, os) else env["TRACKHOP_BROWSER"]?.let(::File)?.takeIf { it.isFile }
-        if (exe != null) where = Where.Local(exe, extra)
-        windows = edition == Html.Edition.DESKTOP && exe != null && !headless
+        if (edition != Html.Edition.DESKTOP) {
+            env["TRACKHOP_BROWSER_HOST"]?.trim()?.takeIf { it.isNotEmpty() }?.let { place = RemoteBrowser(it, RemoteBrowser.keyIn(dataDir, env["TRACKHOP_BROWSER_KEY"])) }
+            if (place == null) missing = "container"
+            return
+        }
+        // Snap and Flatpak: closed in their own box, they cannot start the computer's programs.
+        if (env["FLATPAK_ID"] != null || env["SNAP_NAME"] != null) { missing = "package"; return }
+        if (headless) return
+        val exe = BrowserFinder.locate(env, os)
+        if (exe == null) { missing = "none"; return }
+        place = LocalBrowser(BrowserLauncher(exe, BrowserFinder.profilesRoot(exe, dataDir, env), os, env["TRACKHOP_BROWSER_ARGS"]?.split(' ')?.filter { it.isNotBlank() }.orEmpty()))
     }
 
-    /** The first browser of [candidates] that is there. */
+    /** The profile of connector [id] for the person whose data is in [dataDir]: one per account, a name that says neither. */
+    internal fun profile(dataDir: File, id: String): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest("${dataDir.absolutePath}\n$id".toByteArray()).take(12).joinToString("") { "%02x".format(it) }
+
+    /** Signing out: the profile goes, so the next sign-in does not slip back into the old account. Never fails a sign-out. */
+    fun forget(dataDir: File, id: String) {
+        val p = place ?: return
+        runCatching { p.forget(profile(dataDir, id)) }.onFailure { Log.add("browser", "$id: the browser's profile could not be removed (${it.javaClass.simpleName})") }
+    }
+}
+
+/** How a window starts: its first address, its size in the page's own pixels, the user's language and time zone. */
+internal data class WindowStart(
+    val url: String,
+    val width: Int = 0, val height: Int = 0, val scale: Int = 1,
+    /** "it-IT"; null: the computer's own. */
+    val language: String? = null,
+    /** "Europe/Rome"; null: the computer's own. */
+    val timeZone: String? = null,
+    /** Out of the user's way: a page opened for Trackhop's own work. */
+    val hidden: Boolean = false,
+)
+
+/** A window with nothing attached to it: open until the user closes it or [close]. */
+internal interface PlainWindow : AutoCloseable {
+    val open: Boolean
+    /** Its picture and input, where the window is on a virtual display; null on the user's own screen. */
+    val display: Rfb? get() = null
+    /** Closed as a person closes it, and gone when this returns: a browser writes its last cookies then. */
+    override fun close()
+}
+
+/** The browser could not start or is taken; [text] names the sentence for the user. */
+internal class BrowserException(val text: String, detail: String) : Exception(detail)
+
+/** Where browsers run. One browser per profile at a time; the caller takes care of that. */
+internal interface BrowserPlace {
+    /** For the log and Settings: "Google Chrome", "browser container". */
+    val name: String
+    /** The user sees the window through Trackhop's page. */
+    val shown: Boolean
+    /** Changes when the browser is updated; null when it cannot be told now. */
+    fun version(): String?
+    /** An ordinary window, nothing attached. */
+    fun window(profile: String, start: WindowStart): PlainWindow
+    /** A closed profile, read without any connection: no name resolves in that browser. */
+    fun read(profile: String): BrowserSession
+    /** A window Trackhop drives (a service's own player, the do-it-yourself connector's calls). */
+    fun driven(profile: String, start: WindowStart): BrowserSession
+    fun forget(profile: String)
+    /** The address of the page that writes down who the browser says it is ([StartPage]) and goes on to [next]. */
+    fun startPage(next: String?): StartPage
+}
+
+/** Which browsers of a computer can be used, and where their profiles may be. */
+internal object BrowserFinder {
     fun locate(env: Map<String, String>, os: String, exists: (File) -> Boolean = { it.isFile }): File? =
         candidates(env, os).map(::File).firstOrNull(exists)
 
-    /** Where the Chromium browsers install themselves, Chrome first (the identity the services know best), then Edge. */
+    /** Where the Chromium browsers install themselves: Chrome first, then Edge. */
     fun candidates(env: Map<String, String>, os: String): List<String> {
         env["TRACKHOP_BROWSER"]?.trim()?.takeIf { it.isNotEmpty() }?.let { return listOf(it) }
         return when {
-            os.startsWith("Windows", ignoreCase = true) -> {
+            windows(os) -> {
                 val roots = listOfNotNull(env["ProgramFiles"], env["ProgramFiles(x86)"], env["LOCALAPPDATA"]).ifEmpty { listOf("C:\\Program Files", "C:\\Program Files (x86)") }
                 listOf("Google\\Chrome\\Application\\chrome.exe", "Microsoft\\Edge\\Application\\msedge.exe", "BraveSoftware\\Brave-Browser\\Application\\brave.exe", "Chromium\\Application\\chrome.exe")
                     .flatMap { rel -> roots.map { "$it\\$rel" } }
             }
-            os.startsWith("Mac", ignoreCase = true) -> listOf("Google Chrome", "Microsoft Edge", "Chromium", "Brave Browser").flatMap { app ->
+            os.startsWith("Mac", ignoreCase = true) -> listOf("Google Chrome", "Microsoft Edge", "Brave Browser", "Chromium").flatMap { app ->
                 listOf("/Applications/$app.app/Contents/MacOS/$app", "${env["HOME"] ?: System.getProperty("user.home")}/Applications/$app.app/Contents/MacOS/$app")
             }
             else -> {
                 val path = (env["PATH"] ?: "/usr/local/bin:/usr/bin:/bin").split(':').filter { it.isNotBlank() }
                 listOf("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "microsoft-edge-stable", "brave-browser")
-                    .flatMap { name -> path.map { "$it/$name" } } + listOf("/opt/google/chrome/chrome", "/opt/microsoft/msedge/msedge")
+                    .flatMap { name -> path.map { "$it/$name" } } + listOf("/opt/google/chrome/chrome", "/opt/microsoft/msedge/msedge", "/snap/bin/chromium")
             }
         }
     }
 
-    /** The browser profile of connector [id] in [dataDir] (one per account, as the app's WebView profiles). */
-    fun profileDir(dataDir: File, id: String): File = File(dataDir, "browser/" + id.replace(Regex("[^A-Za-z0-9_.-]"), "_"))
-
-    /** Signing out: the profile goes, so the next sign-in does not slip back into the old account. */
-    fun forget(dataDir: File, id: String) {
-        val dir = profileDir(dataDir, id)
-        synchronized(lockFor(dir)) { dir.deleteRecursively() }
-    }
-
-    private val locks = ConcurrentHashMap<String, Any>()
-    /** One browser per profile at a time: Chromium refuses a second one on the same profile. */
-    internal fun lockFor(profile: File): Any = locks.getOrPut(profile.absolutePath) { Any() }
+    fun windows(os: String) = os.startsWith("Windows", ignoreCase = true)
 
     /**
-     * A browser on [profile]: a window showing [startUrl], or none ([headless]). A browser running
-     * elsewhere ([Where.Remote]) gets a fresh context instead, forgotten when closed.
+     * The profiles' folder: in Trackhop's data; a browser that is itself a Snap may not open hidden
+     * folders of the home, so its profiles go where it may write.
      */
-    internal fun open(profile: File, headless: Boolean, startUrl: String? = null): BrowserSession = when (val w = where ?: throw IllegalStateException("no browser engine")) {
-        is Where.Remote -> {
-            val cdp = Cdp.connect(remoteSocket(w.url))
-            val ctx = runCatching { cdp.call("Target.createBrowserContext", jsonOf("disposeOnDetach" to true)).text("browserContextId") }
-                .getOrElse { cdp.close(); throw it }
-            BrowserSession(cdp, null, ctx)
-        }
-        is Where.Local -> {
-            profile.mkdirs()
-            val port = File(profile, "DevToolsActivePort").apply { delete() }
-            val args = launchArgs(w.exe.path, profile, headless, startUrl, w.extraArgs)
-            val process = ProcessBuilder(args).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
-            val deadline = System.currentTimeMillis() + 30_000
-            var ws: String? = null
-            while (ws == null && System.currentTimeMillis() < deadline && process.isAlive) {
-                ws = runCatching { activePort(port.readText()) }.getOrNull()
-                if (ws == null) Thread.sleep(200)
-            }
-            if (ws == null) {
-                process.destroy()
-                throw IllegalStateException("the browser (${w.exe.name}) did not start" + if (!process.isAlive) " (it closed at once: is it already open on this profile?)" else "")
-            }
-            val cdp = runCatching { Cdp.connect(ws) }.getOrElse { process.destroy(); throw it }
-            BrowserSession(cdp, process, null)
-        }
+    fun profilesRoot(exe: File, dataDir: File, env: Map<String, String>): File {
+        val real = runCatching { exe.toPath().toRealPath().toString() }.getOrDefault(exe.path)
+        val snap = Regex("^/snap/(?:bin/)?([a-z0-9-]+)").find(exe.path)?.groupValues?.get(1) ?: exe.name.removeSuffix("-browser").takeIf { real.endsWith("/usr/bin/snap") }
+        return if (snap != null) File(env["HOME"] ?: System.getProperty("user.home"), "snap/$snap/common/trackhop-browser") else File(dataDir, "browser")
     }
 
-    /** Chromium's command line: its own profile, a debugging port it picks, no first-run pages. */
-    internal fun launchArgs(exe: String, profile: File, headless: Boolean, startUrl: String?, extra: List<String> = emptyList()): List<String> =
-        listOf(exe, "--user-data-dir=${profile.absolutePath}", "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check", "--disable-default-apps") +
-            (if (headless) listOf("--headless=new", "--mute-audio", "--window-size=1280,900") else emptyList()) + extra + listOf(startUrl ?: "about:blank")
-
-    /** The browser's socket, from the DevToolsActivePort file it writes in its profile (port, then path). */
-    internal fun activePort(text: String): String? {
-        val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
-        val port = lines.getOrNull(0)?.toIntOrNull()?.takeIf { it > 0 } ?: return null
-        val path = lines.getOrNull(1)?.takeIf { it.startsWith("/devtools/browser/") } ?: return null
-        return "ws://127.0.0.1:$port$path"
-    }
-
-    /**
-     * The socket of the browser at [url] (http://chromium:9222). Chromium answers /json/version only
-     * when the Host header is an address, so the name is resolved first; the socket it names is
-     * rewritten to the address and port reached.
-     */
-    internal fun remoteSocket(url: String): String {
-        if (url.startsWith("ws://") || url.startsWith("wss://")) return url
-        val u = URI(url)
-        val ip = InetAddress.getByName(u.host).hostAddress.let { if (it.contains(':')) "[$it]" else it }
-        val authority = "$ip:${if (u.port > 0) u.port else 9222}"
-        val res = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
-            .send(HttpRequest.newBuilder(URI("http://$authority/json/version")).timeout(Duration.ofSeconds(5)).GET().build(), HttpResponse.BodyHandlers.ofString())
-        val ws = Json.parseToJsonElement(res.body()).jsonObject.text("webSocketDebuggerUrl") ?: throw IllegalStateException("$url: no DevTools socket")
-        return "ws://$authority" + URI(ws).rawPath
+    /** "Google Chrome", for the pages. */
+    fun nameOf(exe: File): String = exe.name.lowercase().let {
+        when {
+            "edge" in it -> "Microsoft Edge"
+            "brave" in it -> "Brave"
+            "chromium" in it || "Chromium" in exe.path -> "Chromium"
+            "chrome" in it -> "Google Chrome"
+            else -> exe.name
+        }
     }
 }
 
@@ -162,41 +169,6 @@ internal data class BrowserCookie(
     /** For Storage.setCookies. */
     fun toJson(): JsonObject = jsonOf("name" to name, "value" to value, "domain" to domain, "path" to path, "secure" to secure, "httpOnly" to httpOnly,
         "expires" to expires.takeIf { it > 0 })
-}
-
-/** A site a web connector signs in to in the browser: its pages, its cookies, the one that says "signed in". */
-internal class WebSite(
-    val serviceId: String,
-    val name: String,
-    val loginUrl: String,
-    val homeUrl: String,
-    /** The cookies the connector's client sends (as the paste form keeps them). */
-    val domains: List<String>,
-    /** The cookie a signed-in session has, on [signedInDomain]. */
-    val signedInCookie: String,
-    val signedInDomain: String,
-) {
-    fun signedIn(cookies: List<BrowserCookie>): Boolean =
-        cookies.any { it.name == signedInCookie && it.value.isNotEmpty() && WebCookieJar.under(it.domain, signedInDomain) }
-}
-
-/** The web connectors the hidden browser signs in to (phase 1); the others keep the pasted cookies. */
-internal object WebSites {
-    val SPOTIFY = WebSite(
-        SpotifyWebServerProvider.SERVICE, "Spotify", "https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F", "https://open.spotify.com/",
-        listOf("spotify.com"), "sp_dc", "spotify.com",
-    )
-    val YTM = WebSite(
-        YtmServerProvider.SERVICE, "YouTube Music", "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fmusic.youtube.com%2F", "https://music.youtube.com/",
-        listOf("youtube.com", "google.com"), "SAPISID", "youtube.com",
-    )
-    val DEEZER = WebSite(
-        DeezerWebServerProvider.SERVICE, "Deezer", "https://www.deezer.com/login", "https://www.deezer.com/",
-        listOf("deezer.com"), "arl", "deezer.com",
-    )
-    val all = listOf(SPOTIFY, YTM, DEEZER)
-
-    fun of(serviceId: String): WebSite? = all.firstOrNull { it.serviceId == serviceId }
 }
 
 /** The browser's cookies, read and written as the connectors keep them (a `Cookie` header). */
@@ -230,55 +202,50 @@ internal object WebCookieJar {
         .joinToString("; ") { "${it.name}=${it.value}" }
         .takeIf { it.isNotEmpty() }
 
-    /**
-     * The cookies of a stored `Cookie` header, for a browser that does not have them (a fresh context
-     * of a browser next to Docker): on the site's [WebSite.signedInDomain] and all its hosts.
-     */
-    fun seed(header: String, site: WebSite): List<BrowserCookie> = header.split(';').mapNotNull { part ->
+    /** The cookies of a stored `Cookie` header, for a profile that does not have them: on [domain] and all its hosts. */
+    fun seed(header: String, host: String, domain: String, now: Long = System.currentTimeMillis()): List<BrowserCookie> = header.split(';').mapNotNull { part ->
         val p = part.trim()
         val eq = p.indexOf('=')
         if (eq <= 0) return@mapNotNull null
         val name = p.substring(0, eq).trim()
-        // __Host- cookies may not name a domain: the site's main host keeps them.
-        val host = URI(site.homeUrl).host
-        if (name.startsWith("__Host-")) BrowserCookie(name, p.substring(eq + 1), host, secure = true)
-        else BrowserCookie(name, p.substring(eq + 1), "." + site.signedInDomain, secure = true)
+        // Given an end, so they are still there when the browser opens again; the site sets its own at its first answer.
+        val until = now / 1000.0 + 30 * 86_400
+        // A __Host- cookie may not name a domain: the site's main host keeps it.
+        if (name.startsWith("__Host-")) BrowserCookie(name, p.substring(eq + 1), host, secure = true, expires = until)
+        else BrowserCookie(name, p.substring(eq + 1), ".$domain", secure = true, expires = until)
     }
 }
 
-/**
- * One browser: its cookies (all of them, HttpOnly too, which a page's script cannot read), its tabs,
- * and pages opened on it whose network the caller reads from [Cdp.events].
- */
-internal class BrowserSession(val cdp: Cdp, private val process: Process?, private val context: String?) : AutoCloseable {
-    val alive: Boolean get() = !cdp.closed && (process?.isAlive ?: true)
+/** A browser Trackhop talks to: its cookies (HttpOnly too), what a site stored, its pages and their network. */
+internal class BrowserSession(val cdp: Cdp, private val onClose: () -> Unit) : AutoCloseable {
+    val alive: Boolean get() = !cdp.closed
 
-    private fun ctx(): JsonObject = if (context != null) jsonOf("browserContextId" to context) else Cdp.EMPTY
-
-    fun cookies(): List<BrowserCookie> = WebCookieJar.fromCdp(cdp.call("Storage.getCookies", ctx()))
+    fun cookies(): List<BrowserCookie> = WebCookieJar.fromCdp(cdp.call("Storage.getCookies"))
 
     fun setCookies(cookies: List<BrowserCookie>) {
-        if (cookies.isEmpty()) return
-        cdp.call("Storage.setCookies", JsonObject(ctx() + ("cookies" to JsonArray(cookies.map { it.toJson() }))))
+        if (cookies.isNotEmpty()) cdp.call("Storage.setCookies", jsonOf("cookies" to JsonArray(cookies.map { it.toJson() })))
     }
 
-    /** The browser's own user agent; without a window Chromium calls itself HeadlessChrome, which the sites turn away. */
-    fun userAgent(): String = (cdp.call("Browser.getVersion").text("userAgent") ?: ServerWebHost.USER_AGENT).replace("HeadlessChrome", "Chrome")
+    /** The first page there is (a window opens with one), attached; the session id its commands and events go with. */
+    fun page(): String {
+        val pages = (cdp.call("Target.getTargets")["targetInfos"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.filter { it.text("type") == "page" }
+        val target = pages.firstOrNull()?.text("targetId") ?: cdp.call("Target.createTarget", jsonOf("url" to "about:blank")).text("targetId")
+            ?: throw IllegalStateException("the browser opened no page")
+        return attach(target)
+    }
 
-    /** The addresses of the open tabs. */
-    fun pageUrls(): List<String> = (cdp.call("Target.getTargets")["targetInfos"] as? JsonArray).orEmpty()
-        .mapNotNull { it as? JsonObject }.filter { it.text("type") == "page" }.mapNotNull { it.text("url") }
+    fun newPage(): String = attach(cdp.call("Target.createTarget", jsonOf("url" to "about:blank")).text("targetId") ?: throw IllegalStateException("the browser opened no page"))
 
-    /** A new tab with its network reported; the session id its commands and events go with. */
-    fun newPage(userAgent: String?): String {
-        val target = cdp.call("Target.createTarget", JsonObject(ctx() + ("url" to JsonPrimitive("about:blank")))).text("targetId")
-            ?: throw IllegalStateException("the browser opened no tab")
+    private fun attach(target: String): String {
         val session = cdp.call("Target.attachToTarget", jsonOf("targetId" to target, "flatten" to true)).text("sessionId")
-            ?: throw IllegalStateException("the browser's tab could not be reached")
-        cdp.call("Network.enable", session = session)
+            ?: throw IllegalStateException("the browser's page could not be reached")
         cdp.call("Page.enable", session = session)
-        if (userAgent != null) cdp.call("Network.setUserAgentOverride", jsonOf("userAgent" to userAgent), session)
         return session
+    }
+
+    /** The page's requests and answers as events. */
+    fun watchNetwork(session: String) {
+        cdp.call("Network.enable", jsonOf("maxTotalBufferSize" to 50_000_000, "maxResourceBufferSize" to 10_000_000, "maxPostDataSize" to 1_000_000), session)
     }
 
     fun navigate(session: String, url: String) { cdp.call("Page.navigate", jsonOf("url" to url), session) }
@@ -287,15 +254,194 @@ internal class BrowserSession(val cdp: Cdp, private val process: Process?, priva
     fun responseBody(session: String, requestId: String): String? = runCatching {
         val r = cdp.call("Network.getResponseBody", jsonOf("requestId" to requestId), session)
         val body = r.text("body") ?: return null
-        if ((r["base64Encoded"] as? JsonPrimitive)?.booleanOrNull == true) String(java.util.Base64.getDecoder().decode(body)) else body
+        if ((r["base64Encoded"] as? JsonPrimitive)?.booleanOrNull == true) String(Base64.getDecoder().decode(body)) else body
     }.getOrNull()
 
-    override fun close() {
-        if (context != null) runCatching { cdp.call("Target.disposeBrowserContext", jsonOf("browserContextId" to context), timeoutMs = 5_000) }
-        if (process != null) {
-            runCatching { cdp.call("Browser.close", timeoutMs = 5_000) }
-            if (!process.waitFor(10, TimeUnit.SECONDS)) process.destroyForcibly()
+    /**
+     * What [origin] (https://www.example.com) keeps in this profile's local storage. The site is not
+     * visited: its address is answered here, with an empty page.
+     */
+    fun localStorage(origin: String, timeoutMs: Long = 10_000): Map<String, String> {
+        val s = newPage()
+        cdp.call("Fetch.enable", jsonOf("patterns" to JsonArray(listOf(jsonOf("urlPattern" to "*")))), s)
+        // The navigation's own answer comes only once the request below is answered: not waited for here.
+        val going = Thread({ runCatching { navigate(s, "$origin/") } }, "browser-storage").apply { isDaemon = true; start() }
+        val deadline = System.currentTimeMillis() + timeoutMs
+        var loaded = false
+        while (!loaded && System.currentTimeMillis() < deadline) {
+            val e = cdp.events.poll(200, TimeUnit.MILLISECONDS) ?: continue
+            if (e.method == Cdp.GONE) return emptyMap()
+            if (e.session != s) continue
+            when (e.method) {
+                "Fetch.requestPaused" -> cdp.call("Fetch.fulfillRequest", jsonOf(
+                    "requestId" to e.params.text("requestId"), "responseCode" to 200,
+                    "responseHeaders" to JsonArray(listOf(jsonOf("name" to "Content-Type", "value" to "text/html"))),
+                    "body" to Base64.getEncoder().encodeToString("<!doctype html>".toByteArray()),
+                ), s)
+                "Page.loadEventFired" -> loaded = true
+            }
         }
+        going.join(1_000)
+        if (!loaded) return emptyMap()
+        val frame = cdp.call("Page.getFrameTree", session = s).obj("frameTree")?.obj("frame")?.text("id") ?: return emptyMap()
+        val key = cdp.call("Storage.getStorageKeyForFrame", jsonOf("frameId" to frame), s).text("storageKey") ?: return emptyMap()
+        val items = cdp.call("DOMStorage.getDOMStorageItems", jsonOf("storageId" to jsonOf("storageKey" to key, "isLocalStorage" to true)), s)["entries"] as? JsonArray
+        return items.orEmpty().mapNotNull { e -> (e as? JsonArray)?.takeIf { it.size == 2 }?.map { (it as? JsonPrimitive)?.contentOrNull.orEmpty() }?.let { it[0] to it[1] } }.toMap()
+    }
+
+    override fun close() {
+        runCatching { cdp.call("Browser.close", timeoutMs = 5_000) }
+        onClose()
         cdp.close()
     }
+}
+
+/** Starts a browser on this machine: the user's own on Desktop, the container's on its virtual display ([BrowserAgent]). */
+internal class BrowserLauncher(
+    val exe: File,
+    private val root: File,
+    private val os: String = System.getProperty("os.name"),
+    private val extra: List<String> = emptyList(),
+    /** What every start gets besides: the virtual display's own (DISPLAY, HOME). */
+    private val environment: Map<String, String> = emptyMap(),
+) {
+    enum class Mode { WINDOW, READ, DRIVEN }
+
+    val windows = BrowserFinder.windows(os)
+    fun folder(profile: String): File = File(root, profile.replace(Regex("[^A-Za-z0-9_-]"), "_"))
+
+    /** The command line of [mode]. In a [Mode.WINDOW] nothing listens and nothing drives: a profile, a size, an address. */
+    fun arguments(mode: Mode, profile: String, start: WindowStart?, proxy: String? = null): List<String> = buildList {
+        add("--user-data-dir=${folder(profile).absolutePath}")
+        add("--no-first-run"); add("--no-default-browser-check")
+        if (mode != Mode.WINDOW) add(if (windows) "--remote-debugging-port=0" else "--remote-debugging-pipe")
+        if (mode == Mode.READ) {
+            // Nobody is asked anything: no name resolves. The last session is taken up again, or the cookies made to last only as long as it are gone.
+            add("--headless=new"); add("--restore-last-session"); add("--host-resolver-rules=MAP * ~NOTFOUND")
+        }
+        if (start != null) {
+            if (start.hidden) { add("--window-position=-32000,-32000"); add("--window-size=1280,900"); add("--mute-audio") }
+            else if (start.width > 0) { add("--window-position=0,0"); add("--window-size=${start.width},${start.height}") }
+            if (start.scale > 1) add("--force-device-scale-factor=${start.scale}")
+            start.language?.let { add("--lang=$it") }
+        }
+        // The container's browser: every connection through the gate, the machine's own names too.
+        if (proxy != null) {
+            add("--proxy-server=$proxy"); add("--proxy-bypass-list=<-loopback>")
+            add("--webrtc-ip-handling-policy=disable_non_proxied_udp"); add("--force-webrtc-ip-handling-policy=disable_non_proxied_udp")
+        }
+        addAll(extra)
+        add(start?.url ?: "about:blank")
+    }
+
+    /** A started browser: its process, and its two pipe ends when it is one Trackhop talks to on Unix. */
+    fun start(mode: Mode, profile: String, start: WindowStart?, proxy: String? = null, display: String? = null): Process {
+        val dir = folder(profile)
+        if (!dir.isDirectory && !dir.mkdirs()) throw BrowserException("browser_error_start", "no folder for the browser's profile")
+        ownerOnly(dir)
+        File(dir, "DevToolsActivePort").delete()
+        val args = arguments(mode, profile, start, proxy)
+        // The pipe is the browser's file descriptors 3 and 4: a shell moves them there and becomes the browser.
+        val command = if (mode != Mode.WINDOW && !windows) listOf("/bin/sh", "-c", "exec \"$0\" \"$@\" 3<&0 4>&1 </dev/null >/dev/null 2>/dev/null", exe.path) + args else listOf(exe.path) + args
+        val b = ProcessBuilder(command)
+        b.environment().keys.removeAll { it.startsWith("SONGPORT_") || it.startsWith("TRACKHOP_") }
+        b.environment().putAll(environment)
+        display?.let { b.environment()["DISPLAY"] = it }
+        start?.timeZone?.let { b.environment()["TZ"] = it }
+        start?.language?.let { l -> b.environment()["LANGUAGE"] = l.replace('-', '_') }
+        if (mode == Mode.WINDOW || windows) {
+            b.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectInput(ProcessBuilder.Redirect.PIPE)
+        } else b.redirectError(ProcessBuilder.Redirect.DISCARD)
+        return try { b.start() } catch (e: java.io.IOException) { throw BrowserException("browser_error_start", "the browser did not start") }
+    }
+
+    /** The DevTools of a browser started by [start]: its pipe, or on Windows the port it chose, on this computer only. */
+    fun connect(process: Process, profile: String): Cdp {
+        if (!windows) return Cdp.pipe(process.inputStream, process.outputStream)
+        val port = File(folder(profile), "DevToolsActivePort")
+        val deadline = System.currentTimeMillis() + 30_000
+        while (System.currentTimeMillis() < deadline && process.isAlive) {
+            runCatching { activePort(port.readText()) }.getOrNull()?.let { return Cdp.connect(it) }
+            Thread.sleep(150)
+        }
+        throw BrowserException("browser_error_start", "the browser did not answer")
+    }
+
+    /**
+     * Closes [process] the way its own menu does, and waits. Not Process.destroy(): on Unix that is the
+     * signal at which Chromium leaves at once and forgets the cookies of the last half minute.
+     */
+    fun close(process: Process, waitSeconds: Long = 12, asked: Boolean = false) {
+        // [asked]: it was told to close already (Browser.close): it is left the time to.
+        if (process.isAlive && !(asked && process.waitFor(8, TimeUnit.SECONDS))) {
+            val pid = process.pid().toString()
+            runCatching {
+                ProcessBuilder(if (windows) listOf("taskkill", "/PID", pid) else listOf("/bin/sh", "-c", "kill -INT $pid"))
+                    .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor(5, TimeUnit.SECONDS)
+            }
+            if (!process.waitFor(waitSeconds, TimeUnit.SECONDS)) {
+                process.descendants().forEach { it.destroyForcibly() }
+                process.destroyForcibly().waitFor(5, TimeUnit.SECONDS)
+            }
+        }
+        runCatching { process.outputStream.close() }
+    }
+
+    fun forget(profile: String) { folder(profile).deleteRecursively() }
+
+    private fun ownerOnly(dir: File) {
+        runCatching { java.nio.file.Files.setPosixFilePermissions(dir.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("rwx------")) }
+    }
+
+    companion object {
+        /** The browser's socket, from the DevToolsActivePort file it writes in its profile (port, then path). */
+        fun activePort(text: String): String? {
+            val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+            val port = lines.getOrNull(0)?.toIntOrNull()?.takeIf { it > 0 } ?: return null
+            val path = lines.getOrNull(1)?.takeIf { it.startsWith("/devtools/browser/") } ?: return null
+            return "ws://127.0.0.1:$port$path"
+        }
+    }
+}
+
+/** Desktop: the computer's own browser, its window on the user's own screen. */
+internal class LocalBrowser(private val launcher: BrowserLauncher) : BrowserPlace {
+    override val name: String get() = BrowserFinder.nameOf(launcher.exe)
+    override val shown: Boolean get() = false
+    override fun version(): String? = launcher.exe.takeIf { it.isFile }?.let { "${it.length()}-${it.lastModified()}" }
+
+    override fun window(profile: String, start: WindowStart): PlainWindow {
+        val process = launcher.start(BrowserLauncher.Mode.WINDOW, profile, start)
+        return object : PlainWindow {
+            override val open: Boolean get() = process.isAlive
+            override fun close() = launcher.close(process)
+        }
+    }
+
+    override fun read(profile: String): BrowserSession = talk(BrowserLauncher.Mode.READ, profile, null)
+
+    override fun driven(profile: String, start: WindowStart): BrowserSession = talk(BrowserLauncher.Mode.DRIVEN, profile, start).also { b ->
+        // Out of the way for good, where the system shows windows even off the screen.
+        if (start.hidden) runCatching {
+            val target = (b.cdp.call("Target.getTargets")["targetInfos"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.first { it.text("type") == "page" }.text("targetId")
+            val id = b.cdp.call("Browser.getWindowForTarget", jsonOf("targetId" to target))["windowId"]
+            b.cdp.call("Browser.setWindowBounds", jsonOf("windowId" to id, "bounds" to jsonOf("windowState" to "minimized")))
+        }
+    }
+
+    private fun talk(mode: BrowserLauncher.Mode, profile: String, start: WindowStart?): BrowserSession {
+        val process = launcher.start(mode, profile, start)
+        return try {
+            BrowserSession(launcher.connect(process, profile)) { launcher.close(process, asked = true) }
+        } catch (e: Exception) { launcher.close(process, 2); throw e }
+    }
+
+    override fun forget(profile: String) = launcher.forget(profile)
+    override fun startPage(next: String?): StartPage = StartPage(next).also { it.listenHere() }
+}
+
+/** One browser per profile at a time: Chromium hands a second start over to the first one, or refuses it. */
+internal object BrowserLocks {
+    private val locks = ConcurrentHashMap<String, java.util.concurrent.locks.ReentrantLock>()
+    fun of(profile: String): java.util.concurrent.locks.ReentrantLock = locks.getOrPut(profile) { java.util.concurrent.locks.ReentrantLock() }
 }

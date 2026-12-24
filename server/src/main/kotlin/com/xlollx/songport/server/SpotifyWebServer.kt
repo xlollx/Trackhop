@@ -70,11 +70,11 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
 
     /** Checked before saving: the page must hand out a signed-in bearer, and the account page names who it is. */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = pastedCookies(pasted, DOMAINS, "sp_dc") ?: throw ProviderException(
             "These cookies hold no signed-in Spotify session (no sp_dc cookie). Copy them from a browser where you are signed in to open.spotify.com.",
         )
-        val probe = Tokens(accessToken = cookies, extra = pastedUserAgent(userAgent)?.let { mapOf(ServerWebHost.UA to it) } ?: emptyMap())
+        val probe = Tokens(accessToken = cookies, extra = browser?.extra().orEmpty())
         val kv = cache(ctx)
         val (userId, name) = withContext(Dispatchers.IO) {
             // A new session: what the last one left (the page, the account id, the client token) goes.

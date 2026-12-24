@@ -50,7 +50,7 @@ class AnghamiWebServerProvider(override val slot: String = "") : CookieConnector
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
 
     /** Checked before saving: the session must read the account's playlists. */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val (sid, fingerprint) = AnghamiWebClient.sessionIn(pasted) ?: throw ProviderException(
             "This holds no Anghami session: copy the address of a gateway.php request of play.anghami.com (it has sid=…).",
         )
@@ -59,7 +59,7 @@ class AnghamiWebServerProvider(override val slot: String = "") : CookieConnector
         kv[AnghamiWebClient.SID] = sid
         fingerprint?.let { kv[AnghamiWebClient.FP] = it }
         val probe = Tokens(accessToken = "sid", userName = "Anghami",
-            extra = pastedUserAgent(userAgent)?.let { mapOf(ServerWebHost.UA to it) } ?: emptyMap())
+            extra = browser?.extra().orEmpty())
         withContext(Dispatchers.IO) {
             try {
                 AnghamiWebClient(ServerWebHost(ctx, id, kv, probe)).playlists()

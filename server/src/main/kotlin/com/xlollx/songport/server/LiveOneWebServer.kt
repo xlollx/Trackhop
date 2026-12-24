@@ -52,7 +52,7 @@ class LiveOneWebServerProvider(override val slot: String = "") : CookieConnector
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
 
     /** Checked before saving: the token must renew into a session that reads the presets. */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val token = LiveOneWebClient.tokenIn(pasted) ?: throw ProviderException(
             "This holds no LiveOne token: copy the whole value of slackerUser from www.liveone.com's local storage.",
         )
@@ -62,7 +62,7 @@ class LiveOneWebServerProvider(override val slot: String = "") : CookieConnector
         kv.clear()
         kv[LiveOneWebClient.REFRESH] = token
         val probe = Tokens(accessToken = "refresh", userId = account, userName = "LiveOne $account",
-            extra = pastedUserAgent(userAgent)?.let { mapOf(ServerWebHost.UA to it) } ?: emptyMap())
+            extra = browser?.extra().orEmpty())
         withContext(Dispatchers.IO) {
             try {
                 LiveOneWebClient(ServerWebHost(ctx, id, kv, probe)).apply { wsToken(renew = true); presets() }

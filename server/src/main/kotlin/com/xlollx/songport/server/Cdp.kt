@@ -9,6 +9,9 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.io.OutputStream
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.WebSocket
@@ -20,21 +23,28 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
+/** How the messages travel: a pipe (no port at all), or a WebSocket on this computer (Windows). */
+internal interface CdpLink {
+    fun send(text: String)
+    fun close()
+}
+
 /**
- * The Chrome DevTools Protocol over one WebSocket (java.net.http, nothing added): commands with an id
- * and their answers, and the browser's events queued in [events] for the caller's thread. Answers are
- * never awaited on the socket's own thread, so a caller reading [events] can send commands freely.
+ * The Chrome DevTools Protocol, with nothing added to the JDK: commands with an id and their answers,
+ * and the browser's events queued in [events] for the caller's thread. Answers are never awaited on
+ * the link's own thread, so a caller reading [events] can send commands freely. Nothing of what goes
+ * through here is ever logged: cookies and pages do.
  */
 internal class Cdp internal constructor() : AutoCloseable {
     class Event(val method: String, val params: JsonObject, val session: String?)
     class CdpException(message: String) : Exception(message)
 
-    private lateinit var socket: WebSocket
+    private lateinit var link: CdpLink
     private val nextId = AtomicInteger(1)
     private val pending = ConcurrentHashMap<Int, CompletableFuture<JsonObject>>()
     private val sendLock = Any()
-    /** The events, in the order the browser sent them. */
-    val events = LinkedBlockingQueue<Event>()
+    /** The events, in the order the browser sent them; a page that makes more than a reader takes loses the newest. */
+    val events = LinkedBlockingQueue<Event>(MAX_EVENTS)
     @Volatile var closed = false
         private set
 
@@ -50,10 +60,10 @@ internal class Cdp internal constructor() : AutoCloseable {
         }
         // One send at a time: the socket refuses a send while the previous one is still going out.
         try {
-            synchronized(sendLock) { socket.sendText(msg.toString(), true).get(10, TimeUnit.SECONDS) }
+            synchronized(sendLock) { link.send(msg.toString()) }
         } catch (e: Exception) {
             pending.remove(id)
-            throw CdpException("$method: could not reach the browser (${e.message})")
+            throw CdpException("$method: could not reach the browser (${e.javaClass.simpleName})")
         }
         return try {
             f.get(timeoutMs, TimeUnit.MILLISECONDS)
@@ -78,26 +88,52 @@ internal class Cdp internal constructor() : AutoCloseable {
             return
         }
         val method = (o["method"] as? JsonPrimitive)?.contentOrNull ?: return
-        events.add(Event(method, o["params"] as? JsonObject ?: EMPTY, (o["sessionId"] as? JsonPrimitive)?.contentOrNull))
+        events.offer(Event(method, o["params"] as? JsonObject ?: EMPTY, (o["sessionId"] as? JsonPrimitive)?.contentOrNull))
     }
 
     private fun gone() {
         closed = true
         pending.values.forEach { it.completeExceptionally(CdpException("the browser is gone")) }
-        events.add(Event(GONE, EMPTY, null))
+        while (!events.offer(Event(GONE, EMPTY, null))) events.poll()
     }
 
     override fun close() {
         if (closed) return
         closed = true
-        runCatching { socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(2, TimeUnit.SECONDS) }
-        runCatching { socket.abort() }
+        runCatching { link.close() }
     }
 
     companion object {
         val EMPTY = JsonObject(emptyMap())
         /** The event queued when the connection ends. */
         const val GONE = "Trackhop.gone"
+        private const val MAX_EVENTS = 20_000
+        /** One message: a page's answer of a few MB in base64 fits, a flood does not. */
+        private const val MAX_MESSAGE = 32 * 1024 * 1024
+
+        /** Over a pipe (`--remote-debugging-pipe`): messages that end with a zero byte. */
+        fun pipe(input: InputStream, output: OutputStream, onClose: () -> Unit = {}): Cdp {
+            val c = Cdp()
+            c.link = object : CdpLink {
+                override fun send(text: String) { output.write(text.toByteArray()); output.write(0); output.flush() }
+                override fun close() { runCatching { output.close() }; runCatching { input.close() }; onClose() }
+            }
+            Thread({
+                try {
+                    val from = input.buffered(1 shl 16)
+                    val message = ByteArrayOutputStream()
+                    while (true) {
+                        val b = from.read()
+                        if (b < 0) break
+                        if (b == 0) { c.received(message.toString(Charsets.UTF_8)); message.reset() }
+                        else if (message.size() < MAX_MESSAGE) message.write(b)
+                        else break
+                    }
+                } catch (_: Exception) {
+                } finally { c.gone() }
+            }, "browser-pipe").apply { isDaemon = true }.start()
+            return c
+        }
 
         fun connect(wsUrl: String): Cdp {
             val c = Cdp()
@@ -112,9 +148,16 @@ internal class Cdp internal constructor() : AutoCloseable {
                 override fun onClose(ws: WebSocket, statusCode: Int, reason: String): CompletionStage<*>? { c.gone(); return null }
                 override fun onError(ws: WebSocket, error: Throwable) = c.gone()
             }
-            c.socket = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()
+            val socket = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).proxy(HttpClient.Builder.NO_PROXY).build()
                 .newWebSocketBuilder().connectTimeout(Duration.ofSeconds(10))
                 .buildAsync(URI(wsUrl), listener).get(15, TimeUnit.SECONDS)
+            c.link = object : CdpLink {
+                override fun send(text: String) { socket.sendText(text, true).get(10, TimeUnit.SECONDS) }
+                override fun close() {
+                    runCatching { socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(2, TimeUnit.SECONDS) }
+                    runCatching { socket.abort() }
+                }
+            }
             return c
         }
     }

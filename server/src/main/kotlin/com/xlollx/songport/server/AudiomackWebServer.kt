@@ -53,11 +53,11 @@ class AudiomackWebServerProvider(override val slot: String = "") : CookieConnect
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
 
     /** Checked before saving: the session must read the account's own page. */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = pastedCookies(pasted, DOMAINS, AudiomackWebClient.TOKEN_COOKIE)?.takeIf { AudiomackWebClient.sessionIn(it) != null } ?: throw ProviderException(
             "These cookies hold no signed-in Audiomack session (the otoken and osecret cookies are both needed). Copy them from a browser where you are signed in to audiomack.com.",
         )
-        val extra = pastedUserAgent(userAgent)?.let { mapOf(ServerWebHost.UA to it) } ?: emptyMap()
+        val extra = browser?.extra().orEmpty()
         val probe = Tokens(accessToken = cookies, userName = "Audiomack", extra = extra)
         val kv = cache(ctx)
         // The values kept for the last session (the account's slug) go; the site's own may stay, they are not the account's.
