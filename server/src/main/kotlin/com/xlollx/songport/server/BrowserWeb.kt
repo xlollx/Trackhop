@@ -1,11 +1,15 @@
 package com.xlollx.songport.server
 
+import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.server.Html.h
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.put
 
 /*
  * Signing in with the browser, in the pages: the first choice on a connector's page wherever there is
@@ -105,6 +109,39 @@ internal fun Web.browserRoutes(r: Web.Req, p: CookieConnector, action: List<Stri
         else -> return false
     }
     return true
+}
+
+/**
+ * /services/{service}/signin on the API: the same sign-in for scripts and the command line, where the window
+ * is on the user's own screen. Shown in Trackhop's page (Docker), it is opened from there: here is the address.
+ */
+internal fun Web.browserSignInApi(id: String, method: String, body: () -> JsonObject?, json: (Int, JsonElement) -> Unit, error: (Int, String) -> Unit) {
+    val p = Providers.byId(id) as? CookieConnector ?: return error(404, "No service with that id signs in with the browser: see GET /api/v1/services.")
+    val page = "${env.baseUrl}/connectors/${q(p.id)}"
+    if (method == "POST") {
+        val b = body() ?: JsonObject(emptyMap())
+        val s = EngineSessions.signIn(env, p.id)
+        when {
+            b.flag("done") == true -> s?.finish(true)
+            b.flag("cancel") == true -> s?.finish(false)
+            !BrowserEngine.on(env) -> return error(409, BrowserEngine.needed(env, p.displayName))
+            AmazonNotice.asks(env, p) -> return error(409, env.text("amazon_linux_ask", p.displayName) + " $page")
+            BrowserEngine.place?.shown == true -> return error(409, "The browser's window is shown in Trackhop's page: open $page and sign in there.")
+            else -> {
+                val store = b.text("store")
+                if (store != null && (p !is AmazonWebServerProvider || store !in com.xlollx.songport.ytmbridge.AmazonClient.DOMAINS))
+                    return error(400, "\"store\" is one of Amazon Music's: ${com.xlollx.songport.ytmbridge.AmazonClient.DOMAINS.keys.joinToString(", ")}.")
+                EngineSessions.start(env, p, WindowStart(""), (p as? AmazonWebServerProvider)?.site(env, store))
+            }
+        }
+    }
+    json(200, buildJsonObject {
+        val s = EngineSessions.signIn(env, p.id)
+        put("offered", EngineSessions.offersSignIn(env, p))
+        // none, opening, open, checking, done, failed; message: why it failed.
+        put("state", s?.step?.name?.lowercase() ?: "none"); put("message", s?.message)
+        put("connected", p.isConnected(env)); put("account", p.accountName(env)); put("page", page)
+    })
 }
 
 private const val TICKET = "X-Trackhop-Window"

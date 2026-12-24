@@ -264,6 +264,8 @@ internal fun Web.apiMore(ex: HttpExchange, method: String, rest: List<String>, q
                 if (done.signedOut) put("signIn", "${env.baseUrl}/connectors/${java.net.URLEncoder.encode(p.id, "UTF-8")}")
             })
         }
+        // Signing in with the browser: how it stands; POST opens the window, or ends it ({"done": true}, {"cancel": true}).
+        rest.size == 3 && rest[0] == "services" && rest[2] == "signin" && (method == "GET" || method == "POST") -> browserSignInApi(rest[1], method, ::body, json, error)
         // YouTube Music (web): the profiles (own channel, brand accounts) the account can act as, with how
         // much music each holds and which one the music seems to be on; POST picks one.
         rest.size == 3 && rest[0] == "services" && rest[2] == "channels" && method == "GET" -> {

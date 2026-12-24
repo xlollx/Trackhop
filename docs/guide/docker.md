@@ -1390,6 +1390,8 @@ whose source was deleted by itself in an earlier version: delete it, or make one
 | `POST /api/v1/services/shazam` | Shazam as a service (one): a sync from it (`"source": {"service": "shazam"}`) brings every song you Shazam, from My Shazam Tracks on Spotify, every hour. |
 | `DELETE /api/v1/services/{service}` | Takes a radio station or Shazam away; refused (409) while a sync comes through it. |
 | `GET /api/v1/services/{service}/search` | Look for a track: q is "Artist - Title" or a link. |
+| `GET /api/v1/services/{service}/signin` | [Signing in with the browser](#sign-in-with-the-browser): `offered`, `state` (`none`, `opening`, `open`, `checking`, `done`, `failed`), `message` when it failed, and `page`, the service's page in Trackhop. |
+| `POST /api/v1/services/{service}/signin` | Trackhop Desktop: opens the sign-in window of this computer's browser; `{"done": true}` or `{"cancel": true}` ends it, `{"store": "music.amazon.de"}` picks Amazon Music's store. On Docker a 409 gives the page to open. Also `trackhop services signin <service>`. |
 | `GET /api/v1/services/{service}/profile` | Deezer (web) on a Family plan: its profiles, the one the account acts as marked (`selected`), the holder's (`holder`). |
 | `PUT /api/v1/services/{service}/profile` | Deezer (web) on a Family plan: act as another profile, `{"profile": "id or name"}`; Deezer refusing the switch is a 409 and the profile before stays. |
 | `POST /api/v1/services/{service}/reconnect` | Reconnect: the account's session renewed now (`renewed`); when it cannot be, the account is signed out (`signedOut`) and `signIn` is the page to sign in again; neither means the service could not be reached and nothing changed. Also `trackhop reconnect <service>`. |

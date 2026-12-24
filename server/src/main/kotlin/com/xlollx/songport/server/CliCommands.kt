@@ -55,7 +55,7 @@ internal class CliCommands(
         "runs" -> runs(p.takeIf { it.isNotEmpty() }?.joinToString(" "), o)
         "report" -> if (p.isEmpty()) issue(o) else report(p.joinToString(" "))
         "review" -> review(p, o)
-        "services" -> if (p.firstOrNull() == "add" || p.firstOrNull() == "remove") CliRadio(this).services(p, o) else if (p.firstOrNull() == "profile") { need(p, 2, "services profile <service> [<profile>]"); profile(p[1], p.drop(2).joinToString(" ").takeIf { it.isNotEmpty() }) } else services(p.joinToString(" "), o.value("kind"))
+        "services" -> if (p.firstOrNull() == "signin") { need(p, 2, "services signin <service> [--store music.amazon.com]"); signIn(p.drop(1).joinToString(" "), o.value("store")) } else if (p.firstOrNull() == "add" || p.firstOrNull() == "remove") CliRadio(this).services(p, o) else if (p.firstOrNull() == "profile") { need(p, 2, "services profile <service> [<profile>]"); profile(p[1], p.drop(2).joinToString(" ").takeIf { it.isNotEmpty() }) } else services(p.joinToString(" "), o.value("kind"))
         "catalog" -> catalog(p.joinToString(" "), o)
         "playlists" -> playlists(one(p, "playlists <service>"))
         "reconnect" -> reconnect(one(p, "reconnect <service>"))
@@ -343,6 +343,17 @@ internal class CliCommands(
         out.println(r.s("message"))
         if (r.b("signedOut")) out.println("Sign in again: ${r.s("signIn")}")
         return if (r.b("renewed")) 0 else 1
+    }
+
+    /** The window of this computer's browser, waited for until its user is done with it. */
+    private fun signIn(serviceAsk: String, store: String?): Int {
+        val path = "services/${enc(service(serviceAsk).s("id"))}/signin"
+        var r = api.send("POST", path, buildJsonObject { if (store != null) put("store", store) }).jsonObject
+        if (!asJson) out.println("A window of your browser opens on the service's page. Sign in there as you always do, then close it.")
+        while (r.s("state") in setOf("opening", "open", "checking")) { Thread.sleep(1_000); r = api.get(path).jsonObject }
+        if (asJson) return print(r).let { if (r.s("state") == "done") 0 else 1 }
+        out.println(if (r.s("state") == "done") "Signed in${r.s("account").takeIf { it.isNotEmpty() }?.let { " as $it" } ?: ""}." else r.s("message").ifEmpty { "The sign-in did not finish." })
+        return if (r.s("state") == "done") 0 else 1
     }
 
     private fun profile(serviceAsk: String, ask: String?): Int {
