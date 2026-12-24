@@ -18,7 +18,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,6 +65,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -302,8 +302,8 @@ class DiyGuideActivity : ComponentActivity() {
         ).joinToString(" "))
         val fields = m.recipe?.let(DiyGuide::columns).orEmpty()
         val swaps = fields.size > 1 && m.recipe?.tracks?.details == null
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            fields.forEach { f -> SongColumn(f, fields, swaps, m.rows.take(SHOWN)) { m.swap(f, it) } }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            fields.forEach { f -> SongColumn(Modifier.weight(1f), f, fields, swaps, m.rows.take(SHOWN)) { m.swap(f, it) } }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.diy_col_length), Modifier.heightIn(min = 48.dp).padding(vertical = 12.dp), style = MaterialTheme.typography.labelLarge)
                 m.rows.take(SHOWN).forEach { Text(length(it), maxLines = 1) }
@@ -324,9 +324,9 @@ class DiyGuideActivity : ComponentActivity() {
 
     /** One column of the songs: a tap on its name says what it is instead. */
     @Composable
-    private fun SongColumn(f: RowField, fields: List<RowField>, swaps: Boolean, rows: List<RecipeRow>, onSwap: (RowField) -> Unit) {
+    private fun SongColumn(modifier: Modifier, f: RowField, fields: List<RowField>, swaps: Boolean, rows: List<RecipeRow>, onSwap: (RowField) -> Unit) {
         var open by remember { mutableStateOf(false) }
-        Column(Modifier.widthIn(max = 180.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box {
                 Text(
                     stringResource(columnName(f)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
@@ -358,8 +358,7 @@ class DiyGuideActivity : ComponentActivity() {
             label = { Text(stringResource(R.string.diy_name_field)) }, isError = m.name.isNotEmpty() && !m.nameFits,
             supportingText = if (m.name.isNotEmpty() && !m.nameFits) ({ Text(stringResource(R.string.diy_name_wrong)) }) else null,
         )
-        val called = m.name.trim().ifEmpty { stringResource(R.string.diy_name_field) }
-        Text(stringResource(R.string.diy_name_note, called))
+        if (m.name.isNotBlank()) Text(stringResource(R.string.diy_name_note, m.name.trim()))
         Button(onClick = m::keep, enabled = m.nameFits) { Text(stringResource(R.string.diy_add)) }
     }
 
@@ -406,11 +405,12 @@ class DiyGuideActivity : ComponentActivity() {
         val list = (f as? Finding.Sure)?.list ?: (f as? Finding.Ask)?.lists?.firstOrNull()
         when {
             list != null -> {
+                val green = Color(if (LocalAppDark.current) 0xFF81C784 else 0xFF2E7D32)
                 Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.CheckCircle, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Filled.CheckCircle, null, Modifier.size(20.dp), tint = green)
                     Text(
                         pluralStringResource(if (playlists) R.plurals.diy_found_playlists else R.plurals.diy_found_songs, list.rowsRead, list.rowsRead),
-                        Modifier.padding(start = 8.dp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold,
+                        Modifier.padding(start = 8.dp), color = green, fontWeight = FontWeight.SemiBold,
                     )
                 }
                 Button(onClick = m::next) { Text(stringResource(R.string.diy_next)) }

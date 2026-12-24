@@ -117,6 +117,8 @@ class DiyGuideModel(app: Application, private val saved: SavedStateHandle) : And
             if (mode != Mode.VISIT) services.startTrial()
         }
         if (mode != Mode.NEW) service?.recipe?.site?.let { s -> if (start.isEmpty()) { start = s.start; saved[START] = start; desktop = s.desktop; saved[DESKTOP] = desktop }; name = service.name }
+        // In view from the first moment, before the page has said anything.
+        if (address.isEmpty()) address = start
         // Android closed the app meanwhile: what was seen of the site is gone, the sign-in is there.
         phase = when {
             start.isEmpty() -> Phase.ADDRESS

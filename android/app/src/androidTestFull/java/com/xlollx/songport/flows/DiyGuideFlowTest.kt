@@ -82,6 +82,9 @@ class DiyGuideFlowTest : FlowTest() {
         return out
     }
 
+    /** A picture for the preview, once the site's page is drawn too: Compose does not wait for that. */
+    private fun picture(name: String) { compose.waitForIdle(); Thread.sleep(900); snapshot(name) }
+
     private fun waitGuide() = waitFor("the guide") { resumed() is DiyGuideActivity }
     private fun field(tag: String) = compose.onAllNodes(hasTestTag(tag)).onFirst()
 
@@ -134,37 +137,37 @@ class DiyGuideFlowTest : FlowTest() {
         clickDesc(s(R.string.connector_add))
         waitChooser()
         waitListed(s(R.string.diy_cant_find))
-        snapshot("diy-0-which-service")
+        picture("diy-0-which-service")
         click(s(R.string.diy_cant_find))
         waitGuide()
         waitText(s(R.string.diy_address_text))
-        snapshot("diy-1-address")
+        picture("diy-1-address")
 
         toSignIn()
         goTo("/login")
         waitFor("the password field") { inPage("!!document.querySelector('input[type=password]')") == "true" }
         assertEquals("nothing of Trackhop's is in the page during the sign-in", "\"undefined undefined\"", inPage("typeof window.__thGuide + ' ' + typeof window.TrackhopGuide"))
         waitText(MusicaBlu.HOST)
-        snapshot("diy-2-sign-in")
+        picture("diy-2-sign-in")
         click(s(R.string.diy_signed_in))
 
         waitText(s(R.string.diy_step_2))
         goTo("/library")
         waitText(plural(R.plurals.diy_found_playlists, 4, 4))
         waitText(MusicaBlu.HOST)
-        snapshot("diy-3-playlists")
+        picture("diy-3-playlists")
         click(s(R.string.diy_next))
 
         waitText(s(R.string.diy_step_3))
         goTo("/playlist/pl-1001")
         waitText(plural(R.plurals.diy_found_songs, 120, 120))
-        snapshot("diy-4-songs")
+        picture("diy-4-songs")
         click(s(R.string.diy_next))
 
         waitText(s(R.string.diy_songs_title), ms = 60_000)
         waitText(plural(R.plurals.diy_songs_in, 120, 120, "Summer 2026") + " " + s(R.string.diy_site_counts, 120))
         assertTrue(exists("Harbour 1") && exists("The Tides"))
-        snapshot("diy-5-are-these-yours")
+        picture("diy-5-are-these-yours")
         // Made anew, it is where it was.
         val before = resumed()!!
         instr.runOnMainSync { before.recreate() }
@@ -182,13 +185,14 @@ class DiyGuideFlowTest : FlowTest() {
         waitText("Musicablu")
         field(DiyGuideActivity.NAME_TAG).performTextClearance()
         field(DiyGuideActivity.NAME_TAG).performTextInput("Musica Blu")
-        snapshot("diy-6-name")
+        waitText(s(R.string.diy_name_note, "Musica Blu"))
+        picture("diy-6-name")
         assertFalse("nothing is kept before the last tap", recipes.exists())
         click(s(R.string.diy_add))
 
         waitFor("back in the app") { resumed() is MainActivity }
         waitListed("Musica Blu")
-        snapshot("diy-7-my-services")
+        picture("diy-7-my-services")
         val made = services.all().single()
         assertEquals(DiyService.State.READY, made.state)
         assertEquals("$.tracks", made.recipe!!.tracks.map.list.toString())
@@ -206,7 +210,7 @@ class DiyGuideFlowTest : FlowTest() {
         openSourcePicker()
         clickTile("Musica Blu")
         waitText("Rainy days")
-        snapshot("diy-8-source")
+        picture("diy-8-source")
     }
 
     @Test fun aCountThatIsNotTheSites() {
@@ -217,10 +221,10 @@ class DiyGuideFlowTest : FlowTest() {
         click(s(R.string.diy_next))
         // The search may ask first: fewer songs than the site counts.
         waitFor("the question or the songs", 60_000) { exists(s(R.string.diy_confirm_songs)) || exists(s(R.string.diy_songs_title)) }
-        if (exists(s(R.string.diy_confirm_songs))) { snapshot("diy-choose-one"); click(s(R.string.diy_choose_this)) }
+        if (exists(s(R.string.diy_confirm_songs))) { picture("diy-choose-one"); click(s(R.string.diy_choose_this)) }
         waitText(s(R.string.diy_count_wrong, 100, 112), ms = 60_000)
         assertFalse("not as if all were well", exists(s(R.string.diy_songs_yes)))
-        snapshot("diy-wrong-count")
+        picture("diy-wrong-count")
         // The songs that were missing come: read again, all is well.
         site.playlists[0] = MusicaBlu.Playlist("pl-1001", "Summer 2026", 112)
         click(s(R.string.diy_try_again))
@@ -234,7 +238,7 @@ class DiyGuideFlowTest : FlowTest() {
         waitText(s(R.string.diy_step_2))
         goTo("/about")
         waitText(s(R.string.diy_no_list), ms = 30_000)
-        snapshot("diy-no-list")
+        picture("diy-no-list")
         click(s(R.string.diy_use_desktop))
         waitGone(s(R.string.diy_use_desktop))
         assertFalse("the browser's own name, without the word for phones", "Mobile" in inPage("navigator.userAgent"))
@@ -250,7 +254,7 @@ class DiyGuideFlowTest : FlowTest() {
         click(s(R.string.diy_next))
         waitText(s(R.string.diy_choose_playlists))
         assertTrue(exists("Old friends", substring = true) && exists("New voices", substring = true))
-        snapshot("diy-two-lists")
+        picture("diy-two-lists")
         click(s(R.string.diy_neither))
         waitText(s(R.string.diy_step_2))
     }
@@ -263,7 +267,7 @@ class DiyGuideFlowTest : FlowTest() {
         val gone = site.playlists.removeAt(0)
         click(s(R.string.diy_next))
         waitText(s(R.string.diy_err_not_yours), ms = 60_000)
-        snapshot("diy-not-yours")
+        picture("diy-not-yours")
         site.playlists.add(0, gone)
         click(s(R.string.diy_back_to_site))
         waitText(s(R.string.diy_step_3))
@@ -278,7 +282,7 @@ class DiyGuideFlowTest : FlowTest() {
         field(DiyGuideActivity.ADDRESS_TAG).performTextInput("https://www.deezer.com/it/")
         click(s(R.string.diy_open_site))
         waitText(s(R.string.diy_known, "Deezer"))
-        snapshot("diy-known-service")
+        picture("diy-known-service")
         assertTrue(site.asked.isEmpty())
     }
 
@@ -289,7 +293,7 @@ class DiyGuideFlowTest : FlowTest() {
         assertTrue(AppDiy.transport(app).signedIn(DiyServices.TRIAL))
         clickDesc(s(R.string.ai_done_close))
         waitText(s(R.string.diy_leave_title))
-        snapshot("diy-leave")
+        picture("diy-leave")
         click(s(R.string.diy_leave))
         waitFor("the guide closed") { resumed() !is DiyGuideActivity }
         waitFor("its sign-in gone") { !AppDiy.transport(app).signedIn(DiyServices.TRIAL) }
@@ -306,11 +310,12 @@ class DiyGuideFlowTest : FlowTest() {
         assertTrue(read(n).exceptionOrNull() is ProviderException)
         openService()
         waitText(s(R.string.diy_text_sign_in, "Musica Blu"))
-        snapshot("diy-sign-in-again")
+        picture("diy-sign-in-again")
         click(s(R.string.diy_sign_in_now))
         waitGuide()
         waitText(s(R.string.diy_again_step, "Musica Blu"))
-        snapshot("diy-sign-in-again-site")
+        assertTrue("the address is in view at once", exists(MusicaBlu.HOST))
+        picture("diy-sign-in-again-site")
         site.takesSignIn = true
         click(s(R.string.diy_signed_in))
         waitFor("back in the app") { resumed() is MainActivity }
@@ -323,7 +328,7 @@ class DiyGuideFlowTest : FlowTest() {
         app.env.keyValues("diy_state")[DiyServices.id(n)] = "1|0|CHANGED"
         openService()
         waitText(s(R.string.diy_text_changed, "Musica Blu"))
-        snapshot("diy-changed")
+        picture("diy-changed")
         click(s(R.string.diy_teach))
         waitGuide()
         waitText(plural(R.plurals.diy_found_playlists, 4, 4))
@@ -351,7 +356,7 @@ class DiyGuideFlowTest : FlowTest() {
         waitText(s(R.string.diy_received_text, "Musica Blu"))
         assertTrue(exists("• " + MusicaBlu.HOST))
         assertTrue(exists(MusicaBlu.HOST + "/api/me/playlists") && exists(MusicaBlu.HOST + "/api/playlists/…/tracks"))
-        snapshot("diy-received")
+        picture("diy-received")
         assertEquals("nothing was sent", emptyList<String>(), site.asked.toList())
         click(s(R.string.diy_allow))
         waitFor("allowed") { services.get(n)!!.state == DiyService.State.READY }
@@ -364,7 +369,7 @@ class DiyGuideFlowTest : FlowTest() {
         waitText(s(R.string.diy_received_text, "Musica Blu"))
         click(s(R.string.remove))
         waitText(s(R.string.diy_remove_title, "Musica Blu"))
-        snapshot("diy-remove")
+        picture("diy-remove")
         click(s(R.string.remove))
         waitFor("removed") { services.all().isEmpty() }
         assertEquals(emptyList<String>(), site.asked.toList())
