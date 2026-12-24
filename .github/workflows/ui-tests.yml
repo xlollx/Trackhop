@@ -22,6 +22,10 @@ on:
         description: With "only" - just the full build on API 34 (a check in between; the last one without this)
         type: boolean
         default: false
+      times:
+        description: With "only" - run them this many times, one after the other (for a test that fails now and then)
+        type: string
+        default: "1"
 
 permissions:
   contents: read
@@ -43,18 +47,11 @@ jobs:
       # on34, on30: the build flavors that run on that emulator (none: no such emulator in the job).
       matrix:
         include: >-
-          ${{ fromJSON(inputs.only == '' && '[
-            {"label": "full · API 34 · 1/3", "name": "full-api34-shard0of3", "on34": "full", "on30": "", "shards": 3, "shard": 0},
-            {"label": "full · API 34 · 2/3", "name": "full-api34-shard1of3", "on34": "full", "on30": "", "shards": 3, "shard": 1},
-            {"label": "full · API 34 · 3/3", "name": "full-api34-shard2of3", "on34": "full", "on30": "", "shards": 3, "shard": 2},
-            {"label": "play · API 34", "name": "play-api34-shard0of1", "on34": "play", "on30": "", "shards": 1, "shard": 0,
-             "classes34": "FlavorFlowTest,ShareIntentFlowTest,SyncsBarFlowTest,FirstSheetFlowTest,KeyStepsFlowTest,EditorKeyFlowTest,PlayOfficialNoticeFlowTest,FirstRunPlayFlowTest"},
-            {"label": "full · API 30", "name": "full-api30-shard0of1", "on34": "", "on30": "full", "shards": 1, "shard": 0,
-             "classes30": "ChromeFlowTest,SettingsFlowTest,SyncNotificationFlowTest,ShareIntentFlowTest,OnboardingFlowTest,SyncJobFlowTest,AccessibilityFlowTest,BackupFlowTest,DialogsAtRestFlowTest,DialogsAtRestOnTheRulesClockFlowTest"}
-          ]' || inputs.quick && '[
-            {"label": "some classes · full · API 34", "name": "only", "on34": "full", "on30": "", "shards": 1, "shard": 0}
-          ]' || '[
-            {"label": "some classes · full and play · API 34, full · API 30", "name": "only", "on34": "full play", "on30": "full", "shards": 1, "shard": 0}
+          ${{ fromJSON('[
+            {"label": "outer watch, main thread stuck", "name": "outer", "on34": "full", "on30": "", "shards": 1, "shard": 0, "how": "main", "quiet": "3"},
+            {"label": "inner watch, main thread stuck", "name": "inner", "on34": "full", "on30": "", "shards": 1, "shard": 0, "how": "main", "quiet": "10"},
+            {"label": "shell stuck", "name": "shell", "on34": "full", "on30": "", "shards": 1, "shard": 0, "how": "shell", "quiet": "10"},
+            {"label": "emulator frozen", "name": "frozen", "on34": "full", "on30": "", "shards": 1, "shard": 0, "how": "freeze", "quiet": "3"}
           ]') }}
     steps:
       - name: Checkout
@@ -98,6 +95,9 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           API: 34
+          QUIET_MINUTES: ${{ matrix.quiet }}
+          HOW: ${{ matrix.how }}
+          TIMES: ${{ inputs.only && inputs.times || 1 }}
           FLAVORS: ${{ matrix.on34 }}
           CLASSES: ${{ inputs.only || matrix.classes34 }}
           NUM_SHARDS: ${{ matrix.shards }}
@@ -118,6 +118,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           API: 30
+          TIMES: ${{ inputs.only && inputs.times || 1 }}
           FLAVORS: ${{ matrix.on30 }}
           CLASSES: ${{ inputs.only || matrix.classes30 }}
         with:
@@ -173,10 +174,14 @@ jobs:
 
       - name: Result
         working-directory: android
+        env:
+          TIMES: ${{ inputs.only && inputs.times || 1 }}
         run: |
           bad=0
           for run in ${{ matrix.on34 && format('$(printf "%s-api34 " {0})', matrix.on34) || '' }} ${{ matrix.on30 && format('{0}-api30', matrix.on30) || '' }}; do
-            s=$(cat "ui-out/$run/status" 2>/dev/null || echo "none: it did not run")
-            [ "$s" = "0" ] || { echo "::error::UI tests failed on $run (gradle exit $s)"; bad=1; }
+            for n in "" $(seq -f '-%g' 2 "$TIMES"); do
+              s=$(cat "ui-out/$run$n/status" 2>/dev/null || echo "none: it did not run")
+              [ "$s" = "0" ] || { echo "::error::UI tests failed on $run$n (gradle exit $s)"; bad=1; }
+            done
           done
           exit $bad

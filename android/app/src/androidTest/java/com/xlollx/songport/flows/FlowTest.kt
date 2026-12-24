@@ -240,8 +240,15 @@ abstract class FlowTest {
         if (lm.applicationLocales != want) lm.applicationLocales = want
     }
 
-    protected fun shell(cmd: String): String =
-        instr.uiAutomation.executeShellCommand(cmd).let { pfd -> android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).use { it.readBytes().decodeToString() } }
+    /** What [cmd] prints. Bounded: nothing can interrupt the read of a command that never ends, and the test would wait for ever. */
+    protected fun shell(cmd: String): String {
+        val read = java.util.concurrent.FutureTask {
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(instr.uiAutomation.executeShellCommand(cmd)).use { it.readBytes().decodeToString() }
+        }
+        kotlin.concurrent.thread(isDaemon = true, name = "shell $cmd") { read.run() }
+        try { return read.get(60, java.util.concurrent.TimeUnit.SECONDS) }
+        catch (e: java.util.concurrent.TimeoutException) { throw AssertionError("\"$cmd\" did not end in 60 s", e) }
+    }
 
     // ------------------------------------------------------------------ leaving and coming back (StateKeptFlowTest)
 
@@ -657,34 +664,48 @@ abstract class FlowTest {
         }
     }
 
-    /** On failure: the screen to a PNG and the semantics tree to the log. Always: rotation and locale put back. */
     /**
      * A test that never ends (a screen that never comes to rest keeps every wait waiting) would take the whole
-     * job's time and say nothing: after [HANG_MS] where the test and the app's main thread are is logged, a few
-     * times, with a picture of the screen, and the test is interrupted, so that it fails.
+     * job's time and say nothing: after [HANG_MS] the place of every thread of the app is logged, the test's and the
+     * main one's a few times, with a picture of the screen, and the test is interrupted, so that it fails. Where an
+     * interrupt changes nothing (the main thread itself is stuck), the app is ended [STUCK_MS] later: the run
+     * stops there, red, and the log has the reason.
      */
-    private fun watchForAHang(name: String): Thread {
-        val test = Thread.currentThread()
-        return kotlin.concurrent.thread(isDaemon = true, name = "hang-watch") {
+    private inner class HangWatch(private val name: String) {
+        private val test = Thread.currentThread()
+        @Volatile private var bodyEnded = false
+        private val thread = kotlin.concurrent.thread(isDaemon = true, name = "hang-watch") {
             try {
                 Thread.sleep(HANG_MS)
+                val main = android.os.Looper.getMainLooper().thread
+                Thread.getAllStackTraces().filterKeys { it !== test && it !== main }.forEach { (t, st) -> trace(t, st) }
+                repeat(12) { for (t in listOf(test, main)) trace(t, t.stackTrace); Thread.sleep(700) }
+                val end = System.currentTimeMillis() + STUCK_MS
+                if (!bodyEnded) test.interrupt()
                 runCatching { shell("mkdir -p /sdcard/ui-test-failures"); shell("screencap -p /sdcard/ui-test-failures/$name-hung.png") }
-                repeat(12) {
-                    for (t in listOf(test, android.os.Looper.getMainLooper().thread))
-                        t.stackTrace.toList().chunked(35).forEach { part -> Log.e("UiFlowHang", "$name ${t.name} (${t.state})\n" + part.joinToString("\n") { f -> "  at $f" }) }
-                    Thread.sleep(700)
-                }
-                while (true) { test.interrupt(); Thread.sleep(5_000) }
+                while (System.currentTimeMillis() < end) { if (!bodyEnded) test.interrupt(); Thread.sleep(5_000) }
+                for (t in listOf(test, main)) trace(t, t.stackTrace)
+                Log.e("UiFlowHang", "$name: an interrupt changed nothing, the app is ended")
+                android.os.Process.killProcess(android.os.Process.myPid())
             } catch (_: InterruptedException) { }
         }
+
+        private fun trace(t: Thread, st: Array<StackTraceElement>) =
+            st.toList().chunked(35).forEach { part -> Log.e("UiFlowHang", "$name ${t.name} (${t.state})\n" + part.joinToString("\n") { f -> "  at $f" }) }
+
+        /** The test's own body is over: what follows (why it failed, the screen put back) is not interrupted. */
+        fun bodyEnded() { bodyEnded = true }
+
+        fun over() = thread.interrupt()
     }
 
+    /** On failure: the screen to a PNG and the semantics tree to the log. Always: rotation and locale put back. */
     private inner class FailureAndCleanup : TestRule {
         override fun apply(base: Statement, description: Description): Statement = object : Statement() {
             override fun evaluate() {
-                val watch = watchForAHang("${description.testClass.simpleName}.${description.methodName}")
+                val watch = HangWatch("${description.testClass.simpleName}.${description.methodName}")
                 try {
-                    try { base.evaluate() } finally { watch.interrupt() }
+                    try { base.evaluate() } finally { watch.bodyEnded() }
                 } catch (skipped: AssumptionViolatedException) {
                     // A skipped test is not a failure: no screenshot, no dump of the screen.
                     throw skipped
@@ -730,6 +751,7 @@ abstract class FlowTest {
                     if (semanticClicks.isNotEmpty()) log("${description.methodName}: touch not injectable on $semanticClicks")
                     if (attemptedHosts.isNotEmpty()) log("${description.methodName}: refused network requests to $attemptedHosts")
                     restoreAndSettle()
+                    watch.over()
                 }
             }
         }
@@ -738,3 +760,6 @@ abstract class FlowTest {
 
 /** Longer than any flow test takes on the slowest emulator. */
 private const val HANG_MS = 240_000L
+
+/** What a test has, once interrupted, to end and say why. */
+private const val STUCK_MS = 120_000L
