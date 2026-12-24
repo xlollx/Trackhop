@@ -58,7 +58,7 @@ object SongsInText {
 
     private val URL = Regex("""https?://[^\s<>"'\\\])]+|spotify:track:[A-Za-z0-9]+""")
     private val ANY_LINK = Regex("""(?:https?://|www\.)\S+|\b(?:[a-z0-9-]{1,30}\.){0,3}(?:reddit\.com|redd\.it)/\S+""", RegexOption.IGNORE_CASE)
-    private val MD_LINK = Regex("""\[([^\]\[]{1,200})]\((https?://[^)\s]+)(?:\s+"[^"]*")?\)""")
+    private val MD_LINK = Regex("""\[([^\]\[]{1,200})]\((https?://[^)\s]+)(?:\s+"[^"]*")?\)|""" + URL.pattern)
     private val DASH = Regex("""\s+[-–—―]\s+""")
 
     /** Bullets, quote marks and heading signs in front of a line; a number of a list; a time in a mix. */
@@ -171,7 +171,7 @@ object SongsInText {
         for (raw in tidy.text.lineSequence().flatMap { pieces(it).asSequence() }) {
             if (out.size >= MAX_SONGS || System.nanoTime() - until > 0) { stopped = true; break }
             read += raw.length + 1
-            var line = entities(raw).replace("\\-", "-").trim()
+            var line = entities(said(raw)).replace("\\-", "-").trim()
             if (line.isEmpty()) continue
             val linked = ArrayList<Found>()
             fun link(address: String, label: String?) {
@@ -181,10 +181,13 @@ object SongsInText {
                 val name = label?.let { songsOf(it).singleOrNull()?.takeIf { s -> s.sure } }
                 linked += Found(name?.track ?: Track(id = ref.trackId, title = ""), link = url)
             }
+            // Both kinds in one pass: in the order the line has them.
             line = MD_LINK.replace(line) { m ->
-                if (TrackLinks.parse(m.groupValues[2]) != null) { link(m.groupValues[2], m.groupValues[1]); " " } else m.groupValues[1]
+                val (words, address) = m.destructured
+                if (address.isEmpty()) { link(m.value, null); " " }
+                else if (TrackLinks.parse(address) != null) { link(address, words); " " }
+                else URL.replace(words) { u -> link(u.value, null); " " }
             }
-            line = URL.replace(line) { m -> link(m.value, null); " " }
             val names = songsOf(ANY_LINK.replace(line, " "))
             // "Artist - Title https://…": one song, said twice.
             if (linked.size == 1 && names.size == 1 && !linked[0].named) out += linked[0].copy(track = names[0].track)
@@ -192,6 +195,9 @@ object SongsInText {
         }
         return Reading(merge(out), if (stopped) read else if (tidy.whole) null else tidy.text.length)
     }
+
+    /** Messages copied from a chat app: without the date and the name in front ([ChatExport.body]). A log of songs with their times ("24/12/2023 10:15 - Artist - Title: Live") keeps them. */
+    private fun said(line: String): String = ChatExport.body(line)?.takeIf { it.isNotEmpty() && DASH.findAll(line.dropLast(it.length)).count() < 2 } ?: line
 
     /** The songs one line names, links already taken out. */
     private fun songsOf(raw: String): List<Found> {
@@ -271,7 +277,7 @@ object SongsInText {
         return groups.values.map { g ->
             // Two may write the same song the two ways round: the way most of them (the first, if as many) wins.
             val best = g.all.groupBy { AiMatch.key(it.track) }.values.maxByOrNull { same -> same.sumOf { it.times } * 2 + (if (same[0] === g.all[0]) 1 else 0) }!!
-            val shown = best.firstOrNull { it.track.isrc != null } ?: best.firstOrNull { it.track.album.isNotBlank() } ?: best[0]
+            val shown = best.firstOrNull { it.track.isrc != null } ?: best.firstOrNull { it.track.album.isNotBlank() } ?: best.firstOrNull { it.track.durationMs > 0 } ?: best[0]
             shown.copy(sure = g.all.any { it.sure }, times = g.all.sumOf { it.times }, link = g.all.firstNotNullOfOrNull { it.link })
         }
     }
@@ -288,11 +294,11 @@ object SongsInText {
 
     /**
      * [found] with the songs known by a link alone read from it ([describe]: title, artist), then each
-     * song once. Those whose link did not answer are left out and counted. [progress]: links read, of
-     * how many.
+     * song once. Those whose link did not answer, or past the first [most], are left out and counted.
+     * [progress]: links read, of how many. [sure]: false for a link that turned out to be something else than a song.
      */
-    suspend fun fill(found: List<Found>, progress: (Int, Int) -> Unit = { _, _ -> }, describe: suspend (TrackLinks.Ref, String) -> Track?): Result {
-        val ask = found.filter { !it.named && it.link != null }.take(MAX_LINKS)
+    suspend fun fill(found: List<Found>, progress: (Int, Int) -> Unit = { _, _ -> }, most: Int = MAX_LINKS, sure: (String) -> Boolean = { true }, describe: suspend (TrackLinks.Ref, String) -> Track?): Result {
+        val ask = found.filter { !it.named && it.link != null }.take(most)
         if (ask.isEmpty()) return Result(merge(found.filter { it.named }), found.count { !it.named })
         val gate = Semaphore(4)
         val done = java.util.concurrent.atomic.AtomicInteger()
@@ -308,7 +314,7 @@ object SongsInText {
             }.awaitAll()
         }.toMap()
         val songs = found.mapNotNull { f ->
-            if (f.named) f else read[f.link]?.let { t -> f.copy(track = CsvCodec.withStableId(t)) }
+            if (f.named) f else read[f.link]?.let { t -> f.copy(track = CsvCodec.withStableId(t), sure = f.sure && sure(f.link!!)) }
         }
         return Result(merge(songs), found.count { !it.named && read[it.link] == null })
     }
@@ -342,9 +348,9 @@ object SongsInText {
     /**
      * What a search of a text came to: [aiError] is why the user's AI added nothing (the rest is there
      * all the same). [read] and [aiRead]: how many characters were read, by Trackhop and by the AI,
-     * where the text was longer; null when it was read whole.
+     * where the text was longer; null when it was read whole. [chat]: what was read, when it was an exported chat.
      */
-    data class Outcome(val songs: List<Found>, val unread: Int, val aiError: String? = null, val read: Int? = null, val aiRead: Int? = null)
+    data class Outcome(val songs: List<Found>, val unread: Int, val aiError: String? = null, val read: Int? = null, val aiRead: Int? = null, val chat: ChatExport.Read? = null)
 
     /** Everything at once, for the app, the web page, the API and the command line: [read], the links ([fill]), and [ai] when the user asked for theirs. */
     suspend fun find(env: Env, text: String, ai: AiClient.Config? = null, progress: (Int, Int) -> Unit = { _, _ -> }): Outcome {

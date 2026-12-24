@@ -49,6 +49,25 @@ object TrackLinks {
         return null
     }
 
+    /** Hosts of the short links music apps put in their share text. */
+    private val SHORT_LINK_HOSTS = setOf("amzn.to", "amzn.eu", "a.co", "spotify.link", "spoti.fi", "apple.co", "deezer.page.link", "link.deezer.com", "tidal.link")
+
+    /** The first address in [text] when it is a short link of a music app: it names nothing until it is followed ([followShort]). */
+    fun short(text: String): String? = Regex("""https?://\S+""").find(text)?.value
+        ?.takeIf { url -> runCatching { java.net.URI(url).host?.lowercase() }.getOrNull() in SHORT_LINK_HOSTS }
+
+    /** Where the short link in [text] ([short]) leads; null when there is none, or it does not answer. */
+    suspend fun followShort(text: String): String? {
+        val url = short(text) ?: return null
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                // The app says what it is ("Trackhop/<version>"), never a browser.
+                val req = okhttp3.Request.Builder().url(url).header("User-Agent", com.xlollx.songport.ai.ArtistMixSource.userAgent).build()
+                com.xlollx.songport.net.Http.client.newCall(req).execute().use { it.request.url.toString() }
+            }.getOrNull()
+        }
+    }
+
     /**
      * A track's id in a link only [serviceId]'s own connector reads, pasted when matching by hand:
      * Qobuz's, as its app shares it (open.qobuz.com/track/<id>) or its web player shows it. Not a

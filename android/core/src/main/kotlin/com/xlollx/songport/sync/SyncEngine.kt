@@ -142,8 +142,6 @@ internal var goneLookupsPerRun = 30
 internal fun answeredShort(declared: Int, listed: Int): Boolean = declared - listed > maxOf(2, declared / 50)
 /** Above this many tracks the order step is skipped: too many single moves for one run. */
 private const val MAX_REORDER = 1500
-/** Hosts of the short links music apps put in their share text. */
-private val SHORT_LINK_HOSTS = setOf("amzn.to", "amzn.eu", "a.co", "spotify.link", "spoti.fi", "apple.co", "deezer.page.link", "link.deezer.com", "tidal.link")
 
 class SyncEngine(
     private val env: Env,
@@ -3761,7 +3759,7 @@ class SyncEngine(
             val t = runCatching { dst.track(env, id) }.getOrNull()
             return TargetSearch(listOf(hit(t ?: dst.rehydrate(Track(id = id, title = str("link_track_unknown"), album = id)), TargetSearch.Kind.SONG)))
         }
-        (TrackLinks.parse(query) ?: resolveShortLink(query)?.let { TrackLinks.parse(it) })?.let { ref0 ->
+        (TrackLinks.parse(query) ?: TrackLinks.followShort(query)?.let { TrackLinks.parse(it) })?.let { ref0 ->
             // A song's link on an album or artist row (saved albums, followed artists): the song is
             // not what goes there, its album or its artist is. They are looked up by name on the
             // target; adding the song's own id as an album failed on the service (YouTube Music: 400).
@@ -3818,20 +3816,6 @@ class SyncEngine(
             add(wide, TargetSearch.Kind.VIDEO)
         }
         return TargetSearch(if (source != null) hits.sortedByDescending { it.score } else hits, album, albumFound)
-    }
-
-    /** Segue i redirect di un link breve condiviso da un'app musicale; null se non e' uno di quelli. */
-    private suspend fun resolveShortLink(text: String): String? {
-        val url = Regex("""https?://\S+""").find(text)?.value ?: return null
-        val host = runCatching { java.net.URI(url).host?.lowercase() }.getOrNull() ?: return null
-        if (host !in SHORT_LINK_HOSTS) return null
-        return withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching {
-                // The app says what it is ("Trackhop/<version>"), never a browser.
-                val req = okhttp3.Request.Builder().url(url).header("User-Agent", com.xlollx.songport.ai.ArtistMixSource.userAgent).build()
-                com.xlollx.songport.net.Http.client.newCall(req).execute().use { it.request.url.toString() }
-            }.getOrNull()
-        }
     }
 
     /** Una riga per titolo e artisti: le edizioni ripetute di uno stesso brano non aiutano a scegliere. */
