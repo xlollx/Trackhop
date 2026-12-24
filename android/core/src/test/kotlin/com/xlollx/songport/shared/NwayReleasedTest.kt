@@ -171,8 +171,10 @@ class NwayReleasedTest {
         val then = saved.getValue("store").jsonObject
         assertEquals(setOf("copyOnly"), keys(now.getValue("groups")) - keys(then.getValue("groups")))
         assertEquals(setOf("held", "unseen"), now.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet() - then.getValue("pairStates").jsonObject.values.flatMap { it.jsonObject.keys }.toSet())
-        assertEquals(setOf("unconfirmedExact"), keys(now.getValue("jobs")) - keys(then.getValue("jobs")))
+        // "timedFrom": since when a new sync's time of day counts; these have all run.
+        assertEquals(setOf("unconfirmedExact", "timedFrom"), keys(now.getValue("jobs")) - keys(then.getValue("jobs")))
         assertTrue("asked long ago", env.store.data.jobs.none { it.unconfirmedExact })
+        assertTrue("run before", env.store.data.jobs.none { it.timedFrom != 0L && it.lastRunEpoch > 0 })
         assertEquals(setOf("listingGaps", "dailyResume"), now.keys - then.keys)
     }
 }
