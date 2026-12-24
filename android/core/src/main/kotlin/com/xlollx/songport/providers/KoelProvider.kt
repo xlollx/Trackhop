@@ -1,6 +1,7 @@
 package com.xlollx.songport.providers
 
 import com.xlollx.songport.model.ProviderException
+import com.xlollx.songport.model.Track
 import com.xlollx.songport.platform.Env
 
 /**
@@ -32,6 +33,15 @@ class KoelProvider(slot: String = "") : SubsonicProvider(slot) {
             if (e.code == ERROR_WRONG_CREDENTIALS) throw ProviderException(ctx.text("koel_signin_refused"), code = e.code)
             throw e
         }
+    }
+
+    /**
+     * One song a call: Koel (10.0.0, tried on a real server) reads the songs of one `updatePlaylist`
+     * from its database in the database's order, so several sent together arrive shuffled.
+     */
+    override suspend fun addTracks(ctx: Env, playlistId: String, tracks: List<Track>) {
+        if (MusicProvider.isLibrary(playlistId)) return super.addTracks(ctx, playlistId, tracks)
+        tracks.forEach { super.addTracks(ctx, playlistId, listOf(it)) }
     }
 
     override suspend fun setPlaylistVisibility(ctx: Env, playlistId: String, public: Boolean) {
