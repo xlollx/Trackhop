@@ -153,8 +153,23 @@ A song not listed is not a song removed. For pairs, multi syncs and mirrors alik
   record is trusted once.
 - **A gap of a playlist opened by its link** (`SyncEngine.byLink`) may be any size, so it never stops a run: the
   same rule holds for it, in a mirror and in a multi sync that copies from it. Above 2% and larger than at the
-  last run, a missing song waits 36 hours instead of 6: gone by the third daily run. A two-way pair of the
-  user's own playlists still needs every song it counts, so a lasting gap there never passes a removal on.
+  last run, a missing song waits 36 hours instead of 6: gone by the third daily run. The same page lost twice,
+  hours apart, is so taken for removed songs: a stated limit, of these playlists and of mirrors.
+- **A gap of a multi sync's own or followed playlist** (`HiddenSongs`, in `PairState.hidden`) stops no removal by
+  itself: a deleted video is counted for good and never listed. The count tells the two apart: a removed song
+  leaves it, a hidden one does not. The gap is held against the one of the last state with nothing in doubt, and
+  all the songs missing since are judged again at every run. No larger: they were removed, and go by the rule
+  above. Larger: some of them are hidden, or all, and they all stay, a lost page included, however often. Said
+  once (`note_multi_hidden`); on hold only where more are missing than the gap grew by, as then some were
+  removed; the preview can let them go. After 18 hours with nothing new the gap is how the playlist is. If it falls
+  back before that, the count only came late: they were removed, and go once it has stayed so for 6 hours.
+  A hidden song that is listed again takes its place out of the gap. A smaller gap with nothing more listed may be
+  a count that came first: it is believed after 6 hours. No gap at all: every missing song was removed, as before.
+  Where the service names what it hides (`MusicProvider.stillCounted`: YouTube's private and deleted videos)
+  nothing is guessed: those stay, and are left out of the gap.
+  A gap where songs arrive stops nothing. A song removed elsewhere while its page is missing keeps its link.
+- **Still strict**, no removal with any gap: a two-way pair outside a multi sync, Liked songs, rows a connector
+  knows it could not read (`leftOut`), and a member that holds songs back (`PairState.held`).
 - **An exact copy nobody confirmed** (`SyncJob.unconfirmedExact`): whatever makes a playlist that exists an
   exact copy, unless it says that the user agreed (`NwayEdit.Item.asked = true`: `confirm`, `--yes`, a yes on the
   page or in the app). What only it has waits until one of those, the preview, or a run that finds nothing of its

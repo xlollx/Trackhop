@@ -5185,7 +5185,6 @@
     <string name="backup_file_newer">Bu dosya daha yeni bir Trackhop sürümünden geliyor. Önce bunu güncelleyin, sonra geri yükleyin.</string>
     <string name="backup_file_too_large">Bu dosya bu telefonun belleği için çok büyük. En çok yeri Dosya çalma listeleri kaplar: kaydedildiği yerde gerekmeyen kopyaları silip yeniden kaydedin.</string>
     <string name="restore_missing_unknown">bilinmeyen bir hizmet</string>
-    <string name="error_list_not_whole">%1$s şu anda çalma listesinin tamamını vermedi. Hiçbir şarkı kaybolmasın diye liste olduğu gibi bırakıldı.</string>
     <string name="apple_signin_refused">%1$s: Apple oturum açmanı reddetti (403: %2$s). Süresi dolmuş veya iptal edilmiş olabilir: Hesaplar\'dan yeniden oturum aç. Apple yine reddederse bu Apple Kimliği\'nin etkin bir Apple Music aboneliği olup olmadığını kontrol et: kitaplık için gereklidir.</string>
     <string name="store_unsaved_title">Değişikliklerin kaydedilmiyor</string>
     <string name="store_unsaved_text">Trackhop bu telefona kaydedemedi: depolama alanı büyük olasılıkla dolu. Şimdi değiştirdiklerin ve eşitlemelerin az önce yaptıkları, uygulama kapanınca unutulur. Biraz yer aç, Trackhop kendiliğinden kaydeder.</string>
@@ -5204,4 +5203,6 @@
     <string name="used_into">Bu çalma listesine yazar</string>
     <string name="used_both">Buradan kopyalar ve buraya yazar</string>
     <string name="onboarding_other_phone">Başka bir telefondan mı geliyorsun? Kurulumunu getir</string>
+    <string name="error_list_not_whole">%1$s çalma listesinin tamamını vermedi. Hiçbir şarkı kaybolmasın diye liste olduğu gibi bırakıldı.</string>
+    <string name="note_multi_hidden">Kaldırılmadı: %1$d. %2$s, saydığı %4$d şarkının %3$d tanesini listeledi; bunlar sizin kaldırdığınız değil, hizmetin gizlediği şarkılar olabilir. Diğer çalma listelerinizde kalırlar. Onları siz kaldırdıysanız önizlemeyi açıp onaylayın.</string>
 </resources>

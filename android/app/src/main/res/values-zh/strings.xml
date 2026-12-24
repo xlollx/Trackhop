@@ -5029,7 +5029,6 @@
     <string name="backup_file_newer">此文件来自更新的 Trackhop。请先更新此 Trackhop，再恢复。</string>
     <string name="backup_file_too_large">此文件对这部手机的内存来说太大。占用最多的是“文件”歌单：请在保存它的设备上删除不需要的副本，然后重新保存。</string>
     <string name="restore_missing_unknown">未知服务</string>
-    <string name="error_list_not_whole">%1$s 这次没有列出整个播放列表。播放列表保持原样，以免丢失歌曲。</string>
     <string name="apple_signin_refused">%1$s：Apple 拒绝了你的登录（403：%2$s）。它可能已过期或被撤销：请在“账户”中重新登录。如果 Apple 仍然拒绝，请检查这个 Apple ID 是否有有效的 Apple Music 订阅：资料库需要订阅。</string>
     <string name="store_unsaved_title">你的更改没有保存</string>
     <string name="store_unsaved_text">Trackhop 无法在这部手机上保存：存储空间可能已满。你现在的更改，以及刚才同步的结果，关闭应用后就会丢失。腾出一些空间，Trackhop 会自动保存。</string>
@@ -5048,4 +5047,6 @@
     <string name="used_into">写入这个播放列表</string>
     <string name="used_both">从这里复制并写入这里</string>
     <string name="onboarding_other_phone">从另一部手机过来？带上你的设置</string>
+    <string name="error_list_not_whole">%1$s 没有列出整个播放列表。播放列表保持原样，以免丢失歌曲。</string>
+    <string name="note_multi_hidden">未移除：%1$d 首。%2$s 统计有 %4$d 首歌，但只列出了 %3$d 首，所以这些可能是它隐藏的歌，而不是你移除的。它们会留在你的其他播放列表里。如果确实是你移除的，请打开预览并确认。</string>
 </resources>

@@ -5196,7 +5196,6 @@
     <string name="backup_file_newer">Ce fichier vient d\'un Trackhop plus récent. Mets d\'abord celui-ci à jour, puis restaure-le.</string>
     <string name="backup_file_too_large">Ce fichier est trop grand pour la mémoire de ce téléphone. Ce sont les playlists Fichier qui pèsent le plus : là où il a été enregistré, supprime les copies dont tu n\'as pas besoin et enregistre-le de nouveau.</string>
     <string name="restore_missing_unknown">un service inconnu</string>
-    <string name="error_list_not_whole">%1$s n’a pas donné la liste complète de la playlist cette fois. Elle reste telle quelle, pour ne perdre aucun titre.</string>
     <string name="apple_signin_refused">%1$s : Apple a refusé ta connexion (403 : %2$s). Elle a peut-être expiré ou été révoquée : reconnecte-toi depuis Comptes. Si Apple refuse encore, vérifie que cet identifiant Apple a un abonnement Apple Music actif : la bibliothèque en a besoin.</string>
     <string name="store_unsaved_title">Tes modifications ne sont pas enregistrées</string>
     <string name="store_unsaved_text">Trackhop n\'a pas pu enregistrer sur ce téléphone : son stockage est sans doute plein. Ce que tu changes maintenant, et ce que tes synchronisations viennent de faire, est oublié quand l\'application se ferme. Libère un peu d\'espace et Trackhop enregistre tout seul.</string>
@@ -5215,4 +5214,6 @@
     <string name="used_into">Écrit dans cette playlist</string>
     <string name="used_both">Copie depuis elle et y écrit</string>
     <string name="onboarding_other_phone">Tu viens d\'un autre téléphone ? Récupère ta configuration</string>
+    <string name="error_list_not_whole">%1$s n’a pas donné la liste complète de la playlist. Elle reste telle quelle, pour ne perdre aucun titre.</string>
+    <string name="note_multi_hidden">Non retirés : %1$d. %2$s a listé %3$d des %4$d titres qu\'il compte : ceux-ci sont peut-être des titres qu\'il masque, et non des titres que tu as retirés. Ils restent dans tes autres playlists. Si tu les as bien retirés, ouvre l\'aperçu et confirme.</string>
 </resources>

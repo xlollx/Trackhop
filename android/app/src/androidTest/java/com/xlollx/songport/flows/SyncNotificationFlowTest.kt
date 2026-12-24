@@ -324,6 +324,9 @@ class SyncNotificationFlowTest : FlowTest() {
         waitFor("all three copied", 90_000) { jobs.all { FakeWorld.playlist("deezer", it.name)!!.tracks.isNotEmpty() } && SyncState.running.value.isEmpty() }
     }
 
+    /** Android takes some seconds to say that a phone plugged in again charges: unplugged before that, nothing changes for it, and it stops no work. */
+    private fun waitForCharging() = waitFor("a phone that charges", 60_000) { app.getSystemService(android.os.BatteryManager::class.java).isCharging }
+
     /**
      * A sync paused for longer than Android lets its work last (ten minutes for a scheduled one): the work is stopped,
      * and started again while the sync still waits for Resume, with nothing to do. Resumed, the sync goes on to its end;
@@ -351,6 +354,7 @@ class SyncNotificationFlowTest : FlowTest() {
             FakeWorld.hold = null
             hold.complete(Unit)
             waitFor("paused for real", 20_000) { SyncState.run(job.id) == SyncState.Run.PAUSED }
+            waitForCharging()
             shell("dumpsys battery unplug"); shell("dumpsys battery set status 3")
             waitFor("its work stopped by Android", 60_000) { state() == WorkInfo.State.ENQUEUED }
             assertEquals("still paused", SyncState.Run.PAUSED, SyncState.run(job.id))
@@ -392,6 +396,7 @@ class SyncNotificationFlowTest : FlowTest() {
             FakeWorld.hold = null
             hold.complete(Unit)
             waitFor("paused for real", 20_000) { SyncState.run(job.id) == SyncState.Run.PAUSED }
+            waitForCharging()
             shell("dumpsys battery unplug"); shell("dumpsys battery set status 3")
             waitFor("its work stopped by Android", 60_000) { state() == WorkInfo.State.ENQUEUED }
             SyncState.stop(job.id)
@@ -435,6 +440,7 @@ class SyncNotificationFlowTest : FlowTest() {
             FakeWorld.hold = null
             hold.complete(Unit)
             waitFor("paused for real", 20_000) { SyncState.run(first) == SyncState.Run.PAUSED }
+            waitForCharging()
             shell("dumpsys battery unplug"); shell("dumpsys battery set status 3")
             waitFor("its work stopped by Android", 60_000) { state() == WorkInfo.State.ENQUEUED }
             shell("dumpsys battery reset")

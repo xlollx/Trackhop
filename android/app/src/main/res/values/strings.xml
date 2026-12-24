@@ -5199,7 +5199,6 @@
     <string name="backup_file_newer">This file comes from a newer Trackhop. Update this one first, then restore it.</string>
     <string name="backup_file_too_large">This file is too large for the memory of this phone. The File playlists weigh the most: where it was saved, delete the copies you do not need and save it again.</string>
     <string name="restore_missing_unknown">an unknown service</string>
-    <string name="error_list_not_whole">%1$s did not list the whole playlist just now. It was left as it is, so that no song is lost.</string>
     <string name="apple_signin_refused">%1$s: Apple refused your sign-in (403: %2$s). It may have expired or been revoked: sign in again from Accounts. If Apple refuses again, check that this Apple ID has an active Apple Music subscription: the library needs one.</string>
     <string name="store_unsaved_title">Your changes are not being saved</string>
     <string name="store_unsaved_text">This phone did not let Trackhop save: its storage is probably full. What you change now, and what your syncs have just done, is forgotten when the app closes. Free some space and Trackhop saves by itself.</string>
@@ -5218,4 +5217,6 @@
     <string name="used_into">Writes to this playlist</string>
     <string name="used_both">Copies from it and writes to it</string>
     <string name="onboarding_other_phone">Coming from another phone? Bring your set-up</string>
+    <string name="error_list_not_whole">%1$s did not list the whole playlist. It was left as it is, so that no song is lost.</string>
+    <string name="note_multi_hidden">Not removed: %1$d. %2$s listed %3$d of the %4$d songs it counts, so these may be songs that it hides, not songs you removed. They stay on your other playlists. If you did remove them, open the preview and confirm.</string>
 </resources>

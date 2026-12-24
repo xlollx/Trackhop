@@ -738,7 +738,8 @@ class WebTest {
         val form = get("/syncs/new?src=csv&srcPlaylist=Road+trip").body()
         assertTrue(form, form.contains("""<option value="csv" selected>"""))
         assertTrue(form, form.contains("""name="srcPlaylist" value="Road trip""""))
-        assertTrue(form, !Regex("""<select name="dst">.*?value="csv"""", RegexOption.DOT_MATCHES_ALL).containsMatchIn(form.substringAfter("""<select name="dst">""").substringBefore("</select>").let { """<select name="dst">$it""" }))
+        val into = Regex("""<select [^>]*name="dst"[^>]*>(.*?)</select>""", RegexOption.DOT_MATCHES_ALL).find(form)!!.groupValues[1]
+        assertFalse(into, "value=\"csv\"" in into)
     }
 
     // #138: File playlists imported from Tools work without File added to the services, so the new-sync

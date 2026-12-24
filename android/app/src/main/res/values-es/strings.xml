@@ -5196,7 +5196,6 @@
     <string name="backup_file_newer">Este archivo viene de un Trackhop más reciente. Actualiza primero este y luego restáuralo.</string>
     <string name="backup_file_too_large">Este archivo es demasiado grande para la memoria de este teléfono. Lo que más pesa son las listas de Archivo: donde se guardó, borra las copias que no necesites y guárdalo de nuevo.</string>
     <string name="restore_missing_unknown">un servicio desconocido</string>
-    <string name="error_list_not_whole">%1$s no ha dado ahora la lista completa de la playlist. Se ha dejado como está, para no perder ninguna canción.</string>
     <string name="apple_signin_refused">%1$s: Apple rechazó tu inicio de sesión (403: %2$s). Puede que haya caducado o que se haya revocado: vuelve a iniciar sesión desde Cuentas. Si Apple lo rechaza otra vez, comprueba que este Apple ID tenga una suscripción activa a Apple Music: la biblioteca la necesita.</string>
     <string name="store_unsaved_title">Tus cambios no se están guardando</string>
     <string name="store_unsaved_text">Trackhop no ha podido guardar en este teléfono: seguramente no queda espacio. Lo que cambies ahora, y lo que acaban de hacer tus sincronizaciones, se olvida al cerrarse la app. Libera algo de espacio y Trackhop guarda solo.</string>
@@ -5215,4 +5214,6 @@
     <string name="used_into">Escribe en esta playlist</string>
     <string name="used_both">Copia de ella y escribe en ella</string>
     <string name="onboarding_other_phone">¿Vienes de otro teléfono? Trae tu configuración</string>
+    <string name="error_list_not_whole">%1$s no ha dado la lista completa de la playlist. Se ha dejado como está, para no perder ninguna canción.</string>
+    <string name="note_multi_hidden">No quitadas: %1$d. %2$s ha mostrado %3$d de las %4$d canciones que cuenta, así que puede que estas las oculte el servicio y no las hayas quitado tú. Se quedan en tus otras playlists. Si las quitaste tú, abre la vista previa y confirma.</string>
 </resources>

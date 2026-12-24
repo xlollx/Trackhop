@@ -499,6 +499,13 @@ interface MusicProvider {
     fun leftOut(playlistId: String): Int = 0
 
     /**
+     * The entries of [playlistId] that the last [tracks] in this process left out because nobody can play
+     * them any more, and that its count still holds: their track ids, one for each entry. Empty where there
+     * are none, or the service does not say which they are. In a multi sync no such song is taken for removed.
+     */
+    fun stillCounted(playlistId: String): List<String> = emptyList()
+
+    /**
      * Songs [playlistId] held and lacks because this app wrote it again and never got to them, as the
      * last [tracks] left it: nobody took them off. A sync adds them again and removes nothing for them.
      * Each goes from here once it is listed again or added.

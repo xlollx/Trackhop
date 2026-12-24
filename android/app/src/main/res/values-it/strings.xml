@@ -5190,7 +5190,6 @@
     <string name="backup_file_newer">Questo file viene da un Trackhop più recente. Prima aggiorna questo, poi ripristinalo.</string>
     <string name="backup_file_too_large">Questo file è troppo grande per la memoria di questo telefono. A pesare di più sono le playlist File: dove è stato salvato, cancella le copie che non ti servono e salvalo di nuovo.</string>
     <string name="restore_missing_unknown">un servizio sconosciuto</string>
-    <string name="error_list_not_whole">%1$s in questo momento non ha dato l’elenco completo della playlist. È rimasta com’è, così non si perde nessun brano.</string>
     <string name="apple_signin_refused">%1$s: Apple ha rifiutato il tuo accesso (403: %2$s). Forse è scaduto o è stato revocato: accedi di nuovo da Account. Se Apple rifiuta ancora, controlla che questo Apple ID abbia un abbonamento Apple Music attivo: la libreria lo richiede.</string>
     <string name="store_unsaved_title">Le modifiche non vengono salvate</string>
     <string name="store_unsaved_text">Trackhop non è riuscito a salvare su questo telefono: probabilmente la memoria è piena. Quello che cambi adesso, e quello che le sync hanno appena fatto, si perde quando l\'app si chiude. Libera un po\' di spazio e Trackhop salva da solo.</string>
@@ -5209,4 +5208,6 @@
     <string name="used_into">Scrive in questa playlist</string>
     <string name="used_both">Copia da qui e scrive qui</string>
     <string name="onboarding_other_phone">Vieni da un altro telefono? Porta la tua configurazione</string>
+    <string name="error_list_not_whole">%1$s non ha dato l’elenco completo della playlist. È rimasta com’è, così non si perde nessun brano.</string>
+    <string name="note_multi_hidden">Non tolti: %1$d. %2$s ha elencato %3$d dei %4$d brani che conta, quindi questi potrebbero essere brani che nasconde, non brani che hai tolto tu. Restano nelle altre playlist. Se li hai tolti tu, apri l\'anteprima e conferma.</string>
 </resources>

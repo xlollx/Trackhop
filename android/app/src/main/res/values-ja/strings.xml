@@ -5029,7 +5029,6 @@
     <string name="backup_file_newer">このファイルは新しい Trackhop のものです。先にこの Trackhop を更新してから復元してください。</string>
     <string name="backup_file_too_large">このファイルはこのスマートフォンのメモリには大きすぎます。最も容量を使うのはファイルのプレイリストです。保存元で不要なコピーを削除してから、もう一度保存してください。</string>
     <string name="restore_missing_unknown">不明なサービス</string>
-    <string name="error_list_not_whole">%1$sから今回はプレイリスト全体の一覧が届きませんでした。曲が失われないよう、そのままにしてあります。</string>
     <string name="apple_signin_refused">%1$s: Apple がサインインを拒否しました (403: %2$s)。期限切れか、取り消された可能性があります。アカウントからもう一度サインインしてください。それでも拒否される場合は、この Apple ID に有効な Apple Music のサブスクリプションがあるか確認してください。ライブラリの利用に必要です。</string>
     <string name="store_unsaved_title">変更が保存されていません</string>
     <string name="store_unsaved_text">この端末に保存できませんでした。ストレージの空き容量がない可能性があります。今の変更と、直前の同期の結果は、アプリを閉じると失われます。空き容量を増やすと、Trackhop が自動で保存します。</string>
@@ -5048,4 +5047,6 @@
     <string name="used_into">このプレイリストに書き込み</string>
     <string name="used_both">ここからコピーし、ここに書き込み</string>
     <string name="onboarding_other_phone">別のスマートフォンから移行しますか？設定を引き継ぐ</string>
+    <string name="error_list_not_whole">%1$sからプレイリスト全体の一覧が届きませんでした。曲が失われないよう、そのままにしてあります。</string>
+    <string name="note_multi_hidden">削除しなかった曲：%1$d 曲。%2$s は数えている %4$d 曲のうち %3$d 曲しか返していないため、あなたが削除した曲ではなく、サービスが表示していない曲かもしれません。ほかのプレイリストには残ります。自分で削除した場合は、プレビューを開いて確認してください。</string>
 </resources>

@@ -95,6 +95,16 @@ class NwayUnconfirmedExactTest {
         assertEquals((1..8).toList(), songs(b))
     }
 
+    /** The service sent a part of it: nothing of its own was listed, and yet it counts two songs more. That confirms nothing. */
+    @Test fun aPlaylistThatCountsMoreThanItListsConfirmsNothing() {
+        multi(asked = false)
+        b.shortReads += 3
+        run()
+        assertTrue(copy().unconfirmedExact)
+        assertEquals(2, run().heldBack)
+        assertEquals((1..8).toList() + listOf(11, 12), songs(b))
+    }
+
     /** Asked and answered on a page or in the app: as before. */
     @Test fun whoWasAskedGetsAnExactCopyAtOnce() {
         multi(asked = true)

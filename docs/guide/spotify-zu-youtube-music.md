@@ -48,6 +48,8 @@ kann.
   stoppt Trackhop und fragt zuerst nach.
 - Mit **Reihenfolge der Quelle beibehalten** erhält die YouTube-Music-Playlist nach dem Hinzufügen
   dieselbe Reihenfolge wie bei Spotify.
+- Playlists aus YouTube Music **erscheinen auch in der YouTube-App**. Das ist normal: Es ist dieselbe Playlist.
+  Wenn du sie dort löschst, verschwindet sie auch aus YouTube Music. Von Trackhop erstellte Playlists siehst nur du.
 - Titel, die Trackhop nicht eindeutig zuordnen kann, landen in der **Überprüfung**: Wähle einen der
   Vorschläge oder füge einen Link ein – Trackhop merkt sich deine Auswahl für das nächste Mal.
 - Bei Musikvideos, Live-Versionen und Remastern vergleicht der Abgleich Songtitel, Künstler und

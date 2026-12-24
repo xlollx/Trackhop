@@ -264,5 +264,24 @@ class PageDates(unittest.TestCase):
         self.assertNotIn("_data/home/fr.yml", shown)
 
 
+class IndexNow(unittest.TestCase):
+    """What the search engines are told after a change (scripts/indexnow.py)."""
+
+    def setUp(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        self.addCleanup(sys.path.pop, 0)
+
+    def test_only_new_and_changed_pages_are_sent(self):
+        import indexnow
+        page = "<url><loc>https://trackhop.org/{}</loc><lastmod>{}</lastmod></url>".format
+        before = page("same", "2026-12-01") + page("changed", "2026-12-01") + page("gone", "2026-12-01")
+        after = page("same", "2026-12-01") + page("changed", "2026-12-24") + page("a&amp;b", "2026-12-24") + "<url><loc>https://other.org/</loc></url>"
+        self.assertEqual(["https://trackhop.org/a&b", "https://trackhop.org/changed"], indexnow.changed(before, after))
+
+    def test_the_key_is_on_the_site(self):
+        import indexnow
+        self.assertEqual(indexnow.KEY, (Path(indexnow.__file__).parent.parent / f"docs/{indexnow.KEY}.txt").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()
