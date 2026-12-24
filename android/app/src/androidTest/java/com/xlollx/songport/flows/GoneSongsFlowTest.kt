@@ -28,6 +28,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class GoneSongsFlowTest : FlowTest() {
     override val connectedAtStart = listOf("spotify", "ytm")
+    /** The news comes from another thread. */
+    override val drawnAsInTheApp = true
 
     private val env get() = AndroidEnv.of(app)
     private val road get() = FakeWorld.playlist("spotify", "Road Trip")!!.tracks
