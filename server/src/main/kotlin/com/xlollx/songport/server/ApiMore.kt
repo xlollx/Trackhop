@@ -486,11 +486,13 @@ internal fun releaseJson(r: NewReleases.Release) = buildJsonObject {
 internal fun Web.serviceJson(p: MusicProvider) = buildJsonObject {
     put("id", p.id); put("name", p.label(env))
     put("serviceId", p.serviceId); put("slot", p.slot)
-    put("connected", !p.requiresAuth || p.isConnected(env))
+    // SoundCloud without an account: public links only, said as it always was.
+    val links = p.linkOnly || p.opensPublicLinks && !usable(p)
+    put("connected", links || usable(p))
     put("account", p.accountName(env)?.let { JsonPrimitive(it) } ?: JsonNull)
     // What it can do: a script asks before it tries.
-    put("canWrite", p.canWrite); put("canCreatePlaylists", p.canCreatePlaylists); put("canRenamePlaylists", p.canRenamePlaylists)
-    put("canDeletePlaylists", p.canDeletePlaylists); put("canRemoveTracks", p.canRemoveTracks); put("linkOnly", p.linkOnly); put("canSetCover", p.canSetCover)
+    put("canWrite", p.canWrite && !links); put("canCreatePlaylists", p.canCreatePlaylists && !links); put("canRenamePlaylists", p.canRenamePlaylists && !links)
+    put("canDeletePlaylists", p.canDeletePlaylists && !links); put("canRemoveTracks", p.canRemoveTracks && !links); put("linkOnly", links); put("canSetCover", p.canSetCover && !links)
     // YouTube (official API): the day's quota this Trackhop used.
     quotaJson(p)?.let { put("quota", it) }
     // A personal server's addresses (2.2): the second one, away from home, and the one requests go to now.

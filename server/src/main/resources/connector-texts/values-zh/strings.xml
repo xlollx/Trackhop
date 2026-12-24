@@ -37,4 +37,5 @@
     <string name="provider_note_apple_web">在 music.apple.com 上用你的 Apple 账户登录：无需加入 Apple Developer Program，也无需手机。需要订阅 Apple Music。使用网页播放器的会话：并非官方途径，违反 Apple 的条款，可能随时失效。</string>
     <string name="apple_web_no_session">这里没有 Apple Music 会话：缺少名为 media-user-token 的 cookie。请从已登录 music.apple.com 的浏览器中复制。</string>
     <string name="apple_web_signed_out">Apple 拒绝了这个会话：它已注销或已过期。请重新登录 music.apple.com 并复制新的会话。</string>
+    <string name="soundcloud_web_no_session">这里没有 SoundCloud 会话：缺少名为 oauth_token 的 cookie。请从已登录 soundcloud.com 的浏览器中复制。</string>
 </resources>

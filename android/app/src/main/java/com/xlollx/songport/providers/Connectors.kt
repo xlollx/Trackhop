@@ -73,4 +73,4 @@ fun linkProvider(ctx: Context, providerId: String): MusicProvider? =
 
 /** A source whose own error (a private set) is all there is to say about a pasted link: shown at once. */
 fun MusicProvider.reportsLinkErrors(playlistId: String): Boolean =
-    linkOnly || com.xlollx.songport.plugins.PluginSources.isPlugin(serviceId) || (serviceId == com.xlollx.songport.sync.SoundCloudPublic.SERVICE && SoundCloudBridgeProvider.isPage(playlistId))
+    linkOnly || com.xlollx.songport.plugins.PluginSources.isPlugin(serviceId) || (serviceId == com.xlollx.songport.sync.SoundCloudPublic.SERVICE && SoundCloudAccountProvider.isPage(playlistId))

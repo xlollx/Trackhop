@@ -1636,7 +1636,7 @@ if (location.hash.length > 1) {
         // Link-only sources need nothing added or connected: they are always offered as a source, and so
         // are the File playlists (Tools › File playlists works without adding File to the services: #138)
         // and the source a page sent here with ("Send to a service").
-        val list = (connected + Providers.services().filter { it.linkOnly || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)) + Providers.pluginSourcesOffered())
+        val list = (connected + Providers.services().filter { it.opensPublicLinks || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)) + Providers.pluginSourcesOffered())
             .distinctBy { it.id }
         val dst = r.query["dst"]?.let { Providers.byId(it) }
         // A radio station or Shazam as the source: their own page, with the station or Shazam's playlist chosen.
@@ -1668,7 +1668,9 @@ ${if (srcPlaylist.isNotEmpty()) """<input type="hidden" name="srcPlaylist" value
             )
             return send(r.ex, 200, page("New sync", body.toString()))
         }
-        val srcLists = runCatching { if (src.linkOnly) emptyList() else runBlocking { src.libraryEntries(env, false) + src.playlists(env) } }
+        // Nothing to list where only a pasted link can be the source (SoundCloud without an account too).
+        val onlyLinks = src.linkOnly || src.opensPublicLinks && !usable(src)
+        val srcLists = runCatching { if (onlyLinks) emptyList() else runBlocking { src.libraryEntries(env, false) + src.playlists(env) } }
         val dstLists = runCatching { runBlocking { dst.libraryEntries(env, true) + dst.playlists(env).filter { it.ownedByMe } } }
         srcLists.exceptionOrNull()?.let { body.append("""<div class="card err">${h(src.label(env))}: ${h(it.message)}</div>""") }
         dstLists.exceptionOrNull()?.let { body.append("""<div class="card err">${h(dst.label(env))}: ${h(it.message)}</div>""") }
@@ -1676,12 +1678,12 @@ ${if (srcPlaylist.isNotEmpty()) """<input type="hidden" name="srcPlaylist" value
             """<option value="${h(p.id)}"${if (chosen.isNotEmpty() && p.id == chosen) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>"""
         }
         val schedules = Schedule.values().joinToString("") { """<option value="${it.name}"${if (it == Schedule.DAILY) " selected" else ""}>${h(scheduleName(it))}</option>""" }
-        // A web plugin that opens links takes one pasted here too.
-        val alsoLinks = Providers.plugins()?.readsLinks(src.id) == true
+        // A web plugin that opens links takes one pasted here too, and so does SoundCloud beside the account's own.
+        val alsoLinks = src.opensPublicLinks || Providers.plugins()?.readsLinks(src.id) == true
         body.append(
             """<form method="post" action="/syncs" class="card">
 <input type="hidden" name="src" value="${h(src.id)}"><input type="hidden" name="dst" value="${h(dst.id)}">
-${if (src.linkOnly) """<label>Public link on ${h(src.label(env))}</label><input type="url" name="srcLink" required placeholder="${linkHint(src)}">"""
+${if (onlyLinks) """<label>Public link on ${h(src.label(env))}</label><input type="url" name="srcLink" required placeholder="${linkHint(src)}">"""
             else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist"${if (alsoLinks) "" else " required"}>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>${if (alsoLinks) """<label>Or a link that ${h(src.label(env))} opens</label><input type="url" name="srcLink">""" else ""}"""}
 <label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()))}</select>${synologyField(dst)}
 <label>Name of the sync (optional)</label><input type="text" name="name">
@@ -1699,7 +1701,7 @@ ${changesFields(null)}${coverField(null, dst)}${ratingsField(null, src, dst)}${p
         if (writesToSynology(dst) && r.form["synologyAck"] != "on") return redirect(r.ex, "$back&err=${q(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")}")
         // A link-only source (SoundCloud, NetEase, QQ Music): the pasted link, short links followed,
         // is the playlist, and reading its name now says at once whether it is public.
-        val linked = if (src.linkOnly || PluginSources.isPlugin(src.id) && !r.form["srcLink"].isNullOrBlank()) {
+        val linked = if (src.linkOnly || src.opensPublicLinks && !usable(src) || (src.opensPublicLinks || PluginSources.isPlugin(src.id)) && !r.form["srcLink"].isNullOrBlank()) {
             val path = runCatching { runBlocking { linkedPlaylist(src, r.form["srcLink"].orEmpty()) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
                 ?: return redirect(r.ex, "$back&err=${q(wrongSourceHint(src, r.form["srcLink"].orEmpty()) ?: "Not a link to a public playlist on ${src.label(env)}.")}")
             runCatching { runBlocking { src.playlistInfo(env, path) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }

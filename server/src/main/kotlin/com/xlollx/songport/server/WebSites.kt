@@ -6,7 +6,10 @@ import com.xlollx.songport.ytmbridge.AudiomackWebClient
 import com.xlollx.songport.ytmbridge.GaanaWebClient
 import com.xlollx.songport.ytmbridge.LiveOneWebClient
 import com.xlollx.songport.ytmbridge.QobuzWebClient
+import com.xlollx.songport.ytmbridge.SoundCloudBridge
 import com.xlollx.songport.ytmbridge.WebHost
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * A site a web connector signs in to in the browser, and where its session is afterwards: in cookies,
@@ -42,6 +45,12 @@ internal object WebSites {
     val APPLE = WebSite(
         AppleWebServerProvider.SERVICE, "Apple Music", "https://music.apple.com/", "https://music.apple.com/",
         WebSite.Cookies(listOf("apple.com"), listOf(AppleWebClient.USER_COOKIE), keep = listOf(AppleWebClient.USER_COOKIE)),
+    )
+    /** The account's token and DataDome's mark of the browser that passed its checks; the page may keep the token in its storage instead. */
+    val SOUNDCLOUD = WebSite(
+        SoundCloudWebServerProvider.SERVICE, "SoundCloud", SoundCloudBridge.LOGIN_URL, "${SoundCloudBridge.SITE}/",
+        WebSite.Cookies(listOf("soundcloud.com"), listOf("oauth_token"), keep = listOf("oauth_token", "datadome")),
+        WebSite.Storage(SoundCloudBridge.SITE) { kept -> SoundCloudBridge.tokenFromStorage(JsonObject(kept.mapValues { JsonPrimitive(it.value) }).toString())?.let { "oauth_token=${it.token}" } },
     )
     val SPOTIFY = WebSite(
         SpotifyWebServerProvider.SERVICE, "Spotify", "https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F", "https://open.spotify.com/",
@@ -84,7 +93,7 @@ internal object WebSites {
             url.takeIf { (host == "anghami.com" || host.endsWith(".anghami.com")) && "/gateway.php" in url && AnghamiWebClient.sessionIn(url) != null }
         },
     )
-    val all = listOf(APPLE, SPOTIFY, YTM, DEEZER, AUDIOMACK, TUNEFIND, LIVEONE, GAANA, QOBUZ, ANGHAMI)
+    val all = listOf(APPLE, SOUNDCLOUD, SPOTIFY, YTM, DEEZER, AUDIOMACK, TUNEFIND, LIVEONE, GAANA, QOBUZ, ANGHAMI)
 
     /** Tests put made-up sites here, served on this computer. */
     internal val forTests = java.util.concurrent.ConcurrentHashMap<String, WebSite>()

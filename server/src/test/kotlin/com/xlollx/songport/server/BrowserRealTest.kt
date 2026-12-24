@@ -82,12 +82,13 @@ class BrowserRealTest {
             val signedIn = "session=ok" in h.headers["cookie"].orEmpty()
             var code = 200; var type = "text/html; charset=utf-8"; var body = ""
             when {
+                h.host.endsWith("soundcloud.com") || h.host.endsWith("sndcdn.com") -> { type = "application/json"; val (c, b) = soundCloud(h); code = c; body = b }
                 h.path == "/login" && h.method == "POST" -> {
                     // A session's own cookie, one that lasts only as long as the browser, and the token the player keeps.
-                    listOf("session=ok; Path=/; HttpOnly", "media-user-token=0.first%3D; Path=/; Max-Age=86400", "apple-account=not-ours; Path=/; HttpOnly").forEach { ex.responseHeaders.add("Set-Cookie", it) }
+                    listOf("session=ok; Path=/; HttpOnly", "media-user-token=0.first%3D; Path=/; Max-Age=86400", "oauth_token=2-290000-7-FirstOne; Path=/; Max-Age=86400", "apple-account=not-ours; Path=/; HttpOnly").forEach { ex.responseHeaders.add("Set-Cookie", it) }
                     ex.responseHeaders.add("Location", "/"); code = 303
                 }
-                h.path == "/" && signedIn -> { if (renewals > 0) ex.responseHeaders.add("Set-Cookie", "media-user-token=0.renewed${renewals++}; Path=/; Max-Age=86400"); body = inside.replace("PORT", "$port").replace("DEV", developerToken) }
+                h.path == "/" && signedIn -> { ex.responseHeaders.add("Set-Cookie", "visit=${hits.size}; Path=/; Max-Age=86400"); if (renewals > 0) ex.responseHeaders.add("Set-Cookie", "media-user-token=0.renewed$renewals; Path=/; Max-Age=86400"); if (renewals > 0) ex.responseHeaders.add("Set-Cookie", "oauth_token=2-290000-7-Renewed${renewals++}; Path=/; Max-Age=86400"); body = inside.replace("PORT", "$port").replace("DEV", developerToken) }
                 h.path == "/" -> body = login
                 h.path.startsWith("/assets/") -> { type = "text/javascript"; body = "const t=\"$developerToken\";" }
                 h.path == "/v1/me/storefront" -> {
@@ -122,6 +123,16 @@ class BrowserRealTest {
         BrowserEngine.place = null; WebSites.forTests.clear(); EngineSessions.RENEW_MS = 12_000
         open.asReversed().forEach { runCatching { it.close() } }
         site.stop(0)
+    }
+
+    /** SoundCloud's own API, as far as the connector's sign-in and playlists ask it. */
+    private fun soundCloud(h: Hit): Pair<Int, String> = when {
+        h.path == "/" -> 200 to """<script src="https://a-v2.sndcdn.com/assets/0-made-up.js"></script>"""
+        h.path.startsWith("/assets/") -> 200 to """x={client_id:"abcdefghijklmnopqrstuvwxyz012345"}"""
+        h.headers["authorization"].orEmpty() in refused -> 401 to "{}"
+        h.path == "/me" -> 200 to """{"id":7,"username":"Someone"}"""
+        h.path.endsWith("/playlists_without_albums") -> 200 to """{"collection":[{"id":11,"title":"Mine","user_id":7,"track_count":2}]}"""
+        else -> 200 to """{"collection":[]}"""
     }
 
     /** Core's own hook for its tests. */
@@ -227,6 +238,32 @@ class BrowserRealTest {
         // Signing out takes the profile with it.
         p.disconnect(env)
         assertTrue(File(tmp.root, "profiles").listFiles().orEmpty().isEmpty())
+    }
+
+    @Test fun `SoundCloud's token is over after an hour, and its own page gives the next one`() {
+        val env = env()
+        BrowserEngine.place = LocalBrowser(BrowserLauncher(chromium!!, tmp.newFolder("profiles"), extra = extra, environment = screen()))
+        val at = "http://127.0.0.1:$port"
+        val p = SoundCloudWebServerProvider()
+        WebSites.forTests[p.serviceId] = WebSite(p.serviceId, "SoundCloud", "$at/", "$at/", WebSite.Cookies(listOf("127.0.0.1", "soundcloud.com"), listOf("oauth_token"), keep = listOf("oauth_token", "datadome")))
+        val s = EngineSessions.start(env, p, WindowStart(""))!!
+        until("the window") { hits.any { it.path == "/" } }
+        Rfb0(File(tmp.root, "screen")).use { r -> until("signed in") { r.tapAndType(700, 500, "someone"); Thread.sleep(700); hits.any { it.path == "/login" } } }
+        until("the page's story") { hits.any { it.path == "/story" } }
+        s.finish(true)
+        until("checked") { !s.running }
+        assertNull(s.message, s.message)
+        assertEquals("Someone", p.accountName(env))
+        assertEquals("oauth_token=2-290000-7-FirstOne", env.tokens.get(p.id)!!.accessToken)
+        renewals = 1; refused += "OAuth 2-290000-7-FirstOne"
+        assertEquals(listOf("Mine"), runBlocking { p.playlists(env) }.map { it.name })
+        assertTrue(env.tokens.get(p.id)!!.accessToken.startsWith("oauth_token=2-290000-7-Renewed"))
+        // The site no longer knows the session: its page is not opened again at every call, and the user is told to sign in.
+        renewals = 0; refused += "OAuth " + env.tokens.get(p.id)!!.accessToken.substringAfter('=')
+        val visits = hits.count { it.path == "/" && it.host.startsWith("127.") }
+        repeat(2) { try { runBlocking { p.playlists(env) }; org.junit.Assert.fail() } catch (e: com.xlollx.songport.model.ProviderException) { assertTrue(e.message, com.xlollx.songport.providers.KeepAlive.sessionGone(e.message)) } }
+        assertEquals(visits + 1, hits.count { it.path == "/" && it.host.startsWith("127.") })
+        oneStory(driven = false, afterwards = hits.filter { it.host == "api-v2.soundcloud.com" })
     }
 
     /** The test's hands on a display: a tap, then typing. */

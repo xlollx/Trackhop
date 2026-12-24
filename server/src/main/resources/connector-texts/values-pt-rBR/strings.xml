@@ -37,4 +37,5 @@
     <string name="provider_note_apple_web">Entre com sua conta Apple em music.apple.com: não precisa do Apple Developer Program nem do celular. É preciso ter uma assinatura do Apple Music. Usa a sessão do player web: não é uma via oficial, vai contra os termos da Apple, pode parar de funcionar.</string>
     <string name="apple_web_no_session">Aqui não há uma sessão do Apple Music: falta o cookie media-user-token. Copie-o de um navegador em que você entrou em music.apple.com.</string>
     <string name="apple_web_signed_out">A Apple recusou esta sessão: ela foi encerrada ou expirou. Entre de novo em music.apple.com e copie uma nova.</string>
+    <string name="soundcloud_web_no_session">Aqui não há uma sessão do SoundCloud: falta o cookie oauth_token. Copie-o de um navegador em que você entrou em soundcloud.com.</string>
 </resources>

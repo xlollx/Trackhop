@@ -67,7 +67,7 @@ class AppleWebServerProvider(slot: String = "") : AppleWebPlayerProvider(slot), 
     override fun renewUserToken(ctx: Env, refused: String): Boolean = synchronized(RENEWALS.getOrPut(ServerWebHost.scope(ctx, id)) { Any() }) {
         val now = userToken(ctx) ?: return false
         if (now != refused) return true
-        val fresh = EngineSessions.renewCookies(ctx, id, WebSites.APPLE, null) ?: return false
+        val fresh = EngineSessions.renewCookies(ctx, id, WebSites.of(SERVICE)!!, null) ?: return false
         if (AppleWebClient.userToken(fresh) == refused) return false
         val t = ctx.tokens.get(id) ?: return false
         ctx.tokens.set(id, t.copy(accessToken = fresh))
@@ -76,7 +76,7 @@ class AppleWebServerProvider(slot: String = "") : AppleWebPlayerProvider(slot), 
 
     /** The player's own calls carry the developer token: its page opened in the browser, where there is one. */
     private fun fromPlayer(ctx: Env): String? = if (!EngineSessions.maySeed(ctx, id)) null else runCatching {
-        EngineSessions.visit(ctx, id, WebSites.APPLE, null, 25_000) { _, _, e ->
+        EngineSessions.visit(ctx, id, WebSites.of(SERVICE)!!, null, 25_000) { _, _, e ->
             if (e.method != "Network.requestWillBeSent") return@visit null
             val r = e.params.obj("request") ?: return@visit null
             val host = runCatching { java.net.URI(r.text("url").orEmpty()).host }.getOrNull() ?: return@visit null

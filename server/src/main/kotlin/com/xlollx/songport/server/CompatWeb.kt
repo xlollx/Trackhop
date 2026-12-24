@@ -36,7 +36,7 @@ internal object Compat {
     suspend fun side(env: ServerEnv, service: String?, playlist: String?, link: String?): Side {
         if (!link.isNullOrBlank()) {
             val ref = PlaylistLinks.parse(link) ?: throw IllegalArgumentException("Not a link to a playlist.")
-            val p = Providers.byId(ref.providerId)?.takeIf { it.linkOnly || !it.requiresAuth || it.isConnected(env) }
+            val p = Providers.byId(ref.providerId)?.takeIf { it.opensPublicLinks || !it.requiresAuth || it.isConnected(env) }
                 ?: throw IllegalArgumentException("${Providers.byId(ref.providerId)?.label(env) ?: ref.providerId} is not connected here: connect it to read that link.")
             val info = runCatching { p.playlistInfo(env, ref.playlistId) }.getOrNull()
             return Side(p, info?.id ?: ref.playlistId, info?.name ?: "Their playlist")

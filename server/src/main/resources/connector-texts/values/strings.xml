@@ -38,4 +38,5 @@
     <string name="provider_note_apple_web">Sign in with your Apple Account on music.apple.com: no Apple Developer Program and no phone needed. It needs an Apple Music subscription. It uses the web player\'s session: not an official route, against Apple\'s terms, may stop working.</string>
     <string name="apple_web_no_session">This holds no Apple Music session: the cookie media-user-token is missing. Copy it from a browser where you are signed in to music.apple.com.</string>
     <string name="apple_web_signed_out">Apple refused this session: it is signed out or expired. Sign in to music.apple.com again and copy a new one.</string>
+    <string name="soundcloud_web_no_session">This is not a signed-in SoundCloud session: the oauth_token cookie is missing. Copy it from a browser where you are signed in to soundcloud.com.</string>
 </resources>

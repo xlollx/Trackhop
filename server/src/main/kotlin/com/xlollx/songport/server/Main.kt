@@ -23,7 +23,6 @@ import com.xlollx.songport.providers.GaanaProvider
 import com.xlollx.songport.providers.JioSaavnProvider
 import com.xlollx.songport.providers.NeteaseProvider
 import com.xlollx.songport.providers.QqMusicProvider
-import com.xlollx.songport.providers.SoundCloudProvider
 import com.xlollx.songport.providers.PlexProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.Providers.Factory
@@ -41,7 +40,7 @@ import java.io.File
  * The connectors a server can use: the official APIs, the personal servers, YouTube Music, Spotify
  * and Deezer with cookies pasted from a browser (unofficial: [CookieConnector]), and public
  * SoundCloud, NetEase Cloud Music and QQ Music public links as read-only sources (unofficial too:
- * [SoundCloudProvider], [NeteaseProvider], [QqMusicProvider]). Apple Music's official route signs in
+ * [SoundCloudWebServerProvider], [NeteaseProvider], [QqMusicProvider]). Apple Music's official route signs in
  * with MusicKit JS in an Android WebView and exists only on the phone; here it is its web player's
  * session ([AppleWebServerProvider]).
  *
@@ -90,6 +89,8 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(QobuzWebServerProvider.SERVICE) { QobuzWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(GaanaWebServerProvider.SERVICE) { GaanaWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(AudiomackWebServerProvider.SERVICE) { AudiomackWebServerProvider(it) }.takeUnless { officialOnly },
+        // Public links read without a sign-in, as before 2.6, and the account's own sets and likes with one.
+        Factory(SoundCloudWebServerProvider.SERVICE) { SoundCloudWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(TunefindWebServerProvider.SERVICE) { TunefindWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(SubsonicProvider.SERVICE) { SubsonicProvider(it) },
         Factory(KoelProvider.SERVICE) { KoelProvider(it) },
@@ -121,7 +122,6 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         com.xlollx.songport.providers.ShazamProvider,
         // A playlist file kept online, from its link (2.2): no service involved, so on every build.
         com.xlollx.songport.providers.PlaylistUrlProvider,
-        SoundCloudProvider.takeUnless { officialOnly },
         NeteaseProvider.takeUnless { officialOnly },
         AnghamiProvider.takeUnless { officialOnly },
         QqMusicProvider.takeUnless { officialOnly },

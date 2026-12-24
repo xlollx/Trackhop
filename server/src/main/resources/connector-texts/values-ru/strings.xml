@@ -37,4 +37,5 @@
     <string name="provider_note_apple_web">Вход с учётной записью Apple на music.apple.com: без Apple Developer Program и без телефона. Нужна подписка Apple Music. Использует сессию веб-плеера: неофициальный путь, противоречит условиям Apple, может перестать работать.</string>
     <string name="apple_web_no_session">Здесь нет сессии Apple Music: не хватает cookie media-user-token. Скопируйте его из браузера, где вы вошли на music.apple.com.</string>
     <string name="apple_web_signed_out">Apple отклонила эту сессию: она закрыта или истекла. Войдите снова на music.apple.com и скопируйте новую.</string>
+    <string name="soundcloud_web_no_session">Здесь нет сессии SoundCloud: не хватает cookie oauth_token. Скопируйте его из браузера, где вы вошли на soundcloud.com.</string>
 </resources>

@@ -37,4 +37,5 @@
     <string name="provider_note_apple_web">music.apple.com で Apple アカウントにサインインします。Apple Developer Program もスマートフォンも不要です。Apple Music の登録が必要です。ウェブプレーヤーのセッションを使用します。公式の方法ではなく、Apple の利用規約に反しており、動作しなくなる可能性があります。</string>
     <string name="apple_web_no_session">Apple Music のセッションが含まれていません。Cookie の media-user-token がありません。music.apple.com にサインイン済みのブラウザーからコピーしてください。</string>
     <string name="apple_web_signed_out">Apple がこのセッションを拒否しました。サインアウト済みか、有効期限が切れています。music.apple.com にもう一度サインインして、新しいものをコピーしてください。</string>
+    <string name="soundcloud_web_no_session">SoundCloud のセッションが含まれていません。Cookie の oauth_token がありません。soundcloud.com にサインイン済みのブラウザーからコピーしてください。</string>
 </resources>

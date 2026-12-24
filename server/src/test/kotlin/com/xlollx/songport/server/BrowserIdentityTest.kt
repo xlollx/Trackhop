@@ -45,6 +45,7 @@ class BrowserIdentityTest {
 
     private val sessions: List<Pair<CookieConnector, String>> = listOf(
         AppleWebServerProvider() to "media-user-token=0.made-up",
+        SoundCloudWebServerProvider() to "oauth_token=2-290000-7-AbCdEfGh",
         SpotifyWebServerProvider() to "sp_dc=dc; sp_t=t",
         DeezerWebServerProvider() to "arl=a",
         YtmServerProvider() to "SAPISID=a; __Secure-3PAPISID=a; SID=s",

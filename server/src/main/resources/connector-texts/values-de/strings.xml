@@ -37,4 +37,5 @@
     <string name="provider_note_apple_web">Melde dich mit deinem Apple Account auf music.apple.com an: ohne Apple Developer Program und ohne Telefon. Du brauchst ein Apple-Music-Abo. Nutzt die Sitzung des Web-Players: kein offizieller Weg, verstößt gegen die Bedingungen von Apple und kann aufhören zu funktionieren.</string>
     <string name="apple_web_no_session">Hier ist keine Sitzung von Apple Music: Das Cookie media-user-token fehlt. Kopiere es aus einem Browser, in dem du bei music.apple.com angemeldet bist.</string>
     <string name="apple_web_signed_out">Apple hat diese Sitzung abgelehnt: Sie ist abgemeldet oder abgelaufen. Melde dich erneut bei music.apple.com an und kopiere eine neue.</string>
+    <string name="soundcloud_web_no_session">Hier ist keine Sitzung von SoundCloud: Das Cookie oauth_token fehlt. Kopiere es aus einem Browser, in dem du bei soundcloud.com angemeldet bist.</string>
 </resources>

@@ -37,4 +37,5 @@
     <string name="provider_note_apple_web">Zaloguj się swoim kontem Apple na music.apple.com: bez Apple Developer Program i bez telefonu. Potrzebna jest subskrypcja Apple Music. Używa sesji odtwarzacza internetowego: nieoficjalna ścieżka, niezgodna z regulaminem Apple, może przestać działać.</string>
     <string name="apple_web_no_session">Nie ma tu sesji Apple Music: brakuje pliku cookie media-user-token. Skopiuj go z przeglądarki, w której masz zalogowane music.apple.com.</string>
     <string name="apple_web_signed_out">Apple odrzucił tę sesję: została zamknięta lub wygasła. Zaloguj się ponownie na music.apple.com i skopiuj nową.</string>
+    <string name="soundcloud_web_no_session">Nie ma tu sesji SoundCloud: brakuje pliku cookie oauth_token. Skopiuj go z przeglądarki, w której masz zalogowane soundcloud.com.</string>
 </resources>

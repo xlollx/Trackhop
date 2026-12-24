@@ -191,28 +191,36 @@ internal object EngineSessions {
         if (stored != null && site.session(b.cookies()) == null) b.setCookies(WebCookieJar.seed(stored, java.net.URI(site.homeUrl).host, c.domains.first()))
     }
 
+    /** The site's cookies as the profile had them before its page was opened, and after. */
+    class Reopened(val before: List<BrowserCookie>, val after: List<BrowserCookie>)
+
     /**
-     * The session renewed as a browser left open would: the site's page opened for a while in an ordinary
-     * window with nothing attached, closed, its cookies read. Null when there is no browser for it, or the
-     * site no longer knows the session.
+     * What a browser left open does by itself: the site's page opened for a while in an ordinary window
+     * with nothing attached, on the profile of [id]'s sign-in, then closed; its cookies are read before and
+     * after, with the profile closed and without a connection. Null when there is no browser for it.
      */
-    fun renewCookies(env: Env, id: String, site: WebSite, stored: String?): String? {
+    fun reopen(env: Env, id: String, site: WebSite, stored: String?): Reopened? {
         if (!maySeed(env, id)) return null
         val place = BrowserEngine.place ?: return null
         val profile = BrowserEngine.profile(env.dataDir, id)
+        val domains = site.cookies?.domains ?: return null
+        fun of(all: List<BrowserCookie>) = all.filter { c -> domains.any { WebCookieJar.under(c.domain, it) } }.sortedWith(compareBy({ it.domain }, { it.path }, { it.name }))
         return runCatching {
             locked(profile) {
-                if (stored != null) place.read(profile).use { seed(it, site, stored) }
+                val before = place.read(profile).use { seed(it, site, stored); of(it.cookies()) }
                 place.startPage(site.homeUrl).use { first ->
                     place.window(profile, WindowStart(first.url, hidden = true)).use { w ->
                         if (first.identity(20_000) != null) { val until = System.currentTimeMillis() + RENEW_MS; while (w.open && System.currentTimeMillis() < until) Thread.sleep(200) }
                     }
                     first.identity(1)?.let { remember(env, id, it.copy(version = place.version())) }
                 }
-                place.read(profile).use { site.session(it.cookies()) }
+                Reopened(before, place.read(profile).use { of(it.cookies()) })
             }
         }.getOrElse { Log.add("browser", "$id: no renewal (${plain(it)})"); null }
     }
+
+    /** The session as the site's own page renewed it; null when there is no browser for it, or the site no longer knows it. */
+    fun renewCookies(env: Env, id: String, site: WebSite, stored: String?): String? = reopen(env, id, site, stored)?.let { site.session(it.after) }
 
     /** How long the page stays open to renew its session. */
     internal var RENEW_MS = 12_000L

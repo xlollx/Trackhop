@@ -37,4 +37,5 @@
     <string name="provider_note_apple_web">music.apple.com\'da Apple hesabınızla oturum açın: Apple Developer Program da telefon da gerekmez. Apple Music aboneliği gerekir. Web oynatıcının oturumunu kullanır: resmi bir yol değildir, Apple\'ın koşullarına aykırıdır, çalışmayı bırakabilir.</string>
     <string name="apple_web_no_session">Burada Apple Music oturumu yok: media-user-token çerezi eksik. Onu music.apple.com oturumunuzun açık olduğu bir tarayıcıdan kopyalayın.</string>
     <string name="apple_web_signed_out">Apple bu oturumu reddetti: kapatılmış veya süresi dolmuş. music.apple.com\'da yeniden oturum açın ve yenisini kopyalayın.</string>
+    <string name="soundcloud_web_no_session">Burada SoundCloud oturumu yok: oauth_token çerezi eksik. Onu soundcloud.com oturumunuzun açık olduğu bir tarayıcıdan kopyalayın.</string>
 </resources>
