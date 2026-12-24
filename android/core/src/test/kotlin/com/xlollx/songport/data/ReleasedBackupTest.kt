@@ -80,6 +80,8 @@ class ReleasedBackupTest {
         "model.SyncReport.stopped", "model.SyncReport.roundEnds",
         // Since when a new sync's time of day counts (2.5.0): 2.4.6 leaves it out, and there that sync waits for a first run by hand, as it always did.
         "model.SyncJob.timedFrom",
+        // Whether the news of the playlists kept an eye on is told (2.6.0): 2.4.6 has no such news and leaves it out.
+        "data.Settings.watchNotices",
         // Web plugins (off): written only where some are installed.
         "data.ConfigBackup.Snapshot.plugins", "data.EncryptedBackup.Secrets.pluginKeys",
         // The plugins a set-up was using, and the restored syncs that wait for theirs (win/community): left out when there are none.
@@ -97,9 +99,12 @@ class ReleasedBackupTest {
         "data.PairState.hidden",
         // What stayed behind, to be said after a restore (2.5.0): 2.4.6 says nothing of it, as it did. Left out when there is nothing.
         "data.ConfigBackup.Snapshot.sharedLeft", "data.ConfigBackup.Snapshot.folders",
+        // For how long the time machine keeps a playlist's versions, and the playlists by rules (2.6.0): 2.4.6 has neither. A sync from
+        // a playlist by rules has a source it does not know: its runs end with an error before anything is written, and remove nothing.
+        "data.Settings.historyDays", "data.Settings.ruleLists",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
-    private val knownTypes = setOf("sync.ListingGap", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin")
+    private val knownTypes = setOf("sync.ListingGap", "sync.HiddenSongs", "sync.HiddenSongs.Mark", "sync.HiddenSongs.Why", "sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin", "sync.RuleList", "sync.RuleList.Order", "sync.RuleInput")
 
     /** One line per difference between [then] and [now] that nobody has looked at. */
     private fun differences(then: Map<String, Map<String, String>>, now: Map<String, Map<String, String>>): List<String> =

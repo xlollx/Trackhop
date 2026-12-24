@@ -1789,7 +1789,7 @@ class SyncEngine(
             // behind it emptied. Asked about whatever the size, and by "the source renews itself" too, which
             // is for songs that change places with others, not for a list that shrinks.
             fun collapsed(extra: List<Track>) = src.worksOutItsList && extra.size > 1 && srcTracks.size * 2 < dstTracks.size
-            val suspect = collapsed(extra) || (large(extra) && (pairOn || !job.followsChanges))
+            fun mustAsk(extra: List<Track>) = collapsed(extra) || large(extra) && (pairOn || !job.followsChanges)
             when {
                 pairOn && extra.isEmpty() -> {}
                 // A half of a pair that reads Liked songs where the service leaves some likes out (YouTube
@@ -1852,8 +1852,8 @@ class SyncEngine(
                         }
                     }
                 }
-                interactive -> { toRemove = extra; needsConfirmation = suspect }
-                !suspect -> toRemove = extra
+                interactive -> { toRemove = extra; needsConfirmation = mustAsk(extra) }
+                !mustAsk(extra) -> toRemove = extra
                 else -> {
                     // A confirmation serves one run started by hand, used or not; a scheduled run leaves it.
                     val confirmed = if (unattended) null else store.takeRemovalConfirmation(job.id)
