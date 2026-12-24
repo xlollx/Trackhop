@@ -19,11 +19,12 @@ object WholeList {
     /**
      * [playlistId] as it is now, to be written back. Whole is a listing with as many songs as the service
      * counts or, where it gives no count (or one behind the listing), one read twice alike; and never one
-     * that lacks a song of [known] (ids the caller saw there, or put there). [lost]: entries the caller
-     * knows to be counted and to lead to no song.
+     * that lacks a song of [known] (ids the caller saw there, or put there), nor one that still shows a
+     * song of [gone] (ids the caller took out: written back, they would be in the playlist again). [lost]:
+     * entries the caller knows to be counted and to lead to no song.
      */
-    suspend fun read(env: Env, provider: MusicProvider, playlistId: String, known: Set<String> = emptySet(), lost: Int = 0): List<Track> =
-        sure(env, provider, playlistId, lost, adding = false) { tracks, _ -> known.size - tracks.mapNotNullTo(HashSet()) { t -> t.id.takeIf { it in known } }.size }
+    suspend fun read(env: Env, provider: MusicProvider, playlistId: String, known: Set<String> = emptySet(), gone: Set<String> = emptySet(), lost: Int = 0): List<Track> =
+        sure(env, provider, playlistId, lost, adding = false, gone) { tracks, _ -> known.size - tracks.mapNotNullTo(HashSet()) { t -> t.id.takeIf { it in known } }.size }
 
     /**
      * [playlistId] to add to only what it lacks, after an add that failed or was cut short: always read
@@ -34,7 +35,7 @@ object WholeList {
     suspend fun toAddTo(env: Env, provider: MusicProvider, playlistId: String, held: List<Track> = emptyList()): List<Track> =
         sure(env, provider, playlistId, 0, adding = true) { tracks, counted -> if (counted) 0 else pair(tracks, held).songs.size }
 
-    private suspend fun sure(env: Env, provider: MusicProvider, playlistId: String, lost: Int, adding: Boolean, missing: (List<Track>, Boolean) -> Int): List<Track> = withContext(MusicProvider.FreshRead) {
+    private suspend fun sure(env: Env, provider: MusicProvider, playlistId: String, lost: Int, adding: Boolean, gone: Set<String> = emptySet(), missing: (List<Track>, Boolean) -> Int): List<Track> = withContext(MusicProvider.FreshRead) {
         var before: List<String>? = null
         var why = ""
         repeat(READINGS) { n ->
@@ -50,6 +51,7 @@ object WholeList {
             why = when {
                 adding && steady && n == READINGS - 1 && short > 0 && !answeredShort(ids.size + short, ids.size) -> return@withContext tracks
                 lacks > 0 -> "$lacks known to be there not among the ${ids.size} listed"
+                ids.any { it in gone } -> "${gone.intersect(ids.toSet()).size} just taken out still among the ${ids.size} listed"
                 ids.size < declared - lost -> "${ids.size} listed of the $declared it counts"
                 // More than it counts and some twice: a page given two times, or a count that lags. Not told apart.
                 !adding && !counted && declared >= 0 && ids.toSet().size < ids.size -> "${ids.size} listed, some twice, and $declared counted"

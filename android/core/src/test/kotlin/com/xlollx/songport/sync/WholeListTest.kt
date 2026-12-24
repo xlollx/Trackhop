@@ -194,6 +194,28 @@ class WholeListTest {
         assertEquals(inOrder, target())
     }
 
+    /** The listing (and, one time, the count) is behind: it still shows the song this run took out, and an order written from it would put the song back. */
+    @Test fun aSongJustTakenOutIsNotWrittenBack() {
+        // Its count: right at once, as late as the listing, none.
+        for (late in listOf(1, 99)) for (says in listOf<(Int) -> Int?>({ it }, { if (dst.reads in 1..late) it + 1 else it }, { null })) {
+            setUp()
+            dst.catalogue += song(300, "d")
+            dst.lists["t"]!! += song(300, "d")
+            // The first reading is the plan's.
+            dst.shows = { n, all -> if (n in 2..1 + late && all.none { it.id == "d300" }) all + song(300, "d") else all }
+            dst.says = says
+            val r = run(mirror = true)
+            assertEquals("late $late", 1, r.removed)
+            assertNoneLost("late $late")
+            if (late == 1) assertEquals(inOrder, target())
+            else { assertEquals(0, dst.orders); assertTrue(r.notes.toString(), waits in r.notes) }
+            // The next run finds it whole.
+            dst.shows = { _, all -> all }; dst.says = { it }
+            run(mirror = true)
+            assertEquals("late $late", inOrder, target())
+        }
+    }
+
     /** A playlist already in order asks for no second look. */
     @Test fun inOrderAlreadyNothingMoreIsRead() {
         run()
@@ -229,6 +251,25 @@ class WholeListTest {
         val u = runBlocking { LibraryTools.undoUnplayable(env, dst, LibraryTools.lastUnplayableFix(env, dst, "t")!!) }
         assertEquals((1..100).map { "d$it" }.toSet(), target().toSet())
         assertTrue(u.atEnd)
+    }
+
+    /** The same for the version taken out, by the tool and by its undo. */
+    @Test fun theUnplayableToolWritesBackNothingItTookOut() {
+        for (late in listOf(1, 99)) for (says in listOf<(Int) -> Int?>({ if (dst.reads in 1..late) it + 1 else it }, { null })) {
+            setUp()
+            dst.catalogue += song(1050, "d")
+            dst.says = says
+            dst.shows = { n, all -> if (n <= late && all.none { it.id == "d50" }) all + song(50, "d") else all }
+            val r = fix(50)
+            val fixed = (1..100).map { "d$it" }.toSet() - "d50" + "d1050"
+            assertEquals("late $late", fixed, target().toSet())
+            assertEquals("late $late", late == 99, r.atEnd)
+            dst.reads = 0
+            // The first reading is the one before the undo writes.
+            dst.shows = { n, all -> if (n in 2..1 + late && all.none { it.id == "d1050" }) all + song(1050, "d") else all }
+            runBlocking { LibraryTools.undoUnplayable(env, dst, LibraryTools.lastUnplayableFix(env, dst, "t")!!) }
+            assertEquals("late $late", (1..100).map { "d$it" }.toSet(), target().toSet())
+        }
     }
 
     /** It gives no count, and lists less after the undo wrote than it did just before. */

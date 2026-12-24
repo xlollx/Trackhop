@@ -310,7 +310,9 @@ object LibraryTools {
         var atEnd = false
         var entries = emptyList<Track>()
         if (applied.isNotEmpty() && playlist.id != MusicProvider.LIKED_ID) {
-            val placed = inPlace(ctx, provider, playlist.id, playlist.name, applied.map { it.second.id }) { now ->
+            // Where one entry is taken out at a time, another copy of the song may rightly still be there.
+            val out = if (provider.canRemoveTracks && !provider.removesSingleEntry) dead.map { it.track.id } - stay else emptyList()
+            val placed = inPlace(ctx, provider, playlist.id, playlist.name, applied.map { it.second.id }, out) { now ->
                 Unplayable.orderAfter(now, applied, gone, applied.map { it.first }.filter { it.track.id in stay })
             }
             atEnd = !placed.done
@@ -358,17 +360,19 @@ object LibraryTools {
      * there; not when they stay at the end: the service cannot move tracks, a move costs its daily
      * quota, its listing does not show them yet, or it refused; nor where the order is written as the
      * whole list and the listing lacks a song: one the service counts, or one of [seen] (ids the tool
-     * read there before). Never a failure of the fix itself.
+     * read there before); or still shows one the tool took [out]. Never a failure of the fix itself.
      */
-    private suspend fun inPlace(ctx: Env, provider: MusicProvider, playlistId: String, name: String, added: List<String>, seen: Set<String> = emptySet(), order: (List<Track>) -> List<Track>): Placed {
+    private suspend fun inPlace(ctx: Env, provider: MusicProvider, playlistId: String, name: String, added: List<String>, out: Collection<String>, seen: Set<String> = emptySet(), order: (List<Track>) -> List<Track>): Placed {
         if (!provider.canReorder) return Placed(false)
         var current = emptyList<Track>()
         return try {
             current = provider.tracks(ctx, playlistId)
             fun asItIs(ordered: List<Track>) = ordered.indices.all { ordered[it] === current[it] }
-            val lacks = !current.mapTo(HashSet()) { it.id }.containsAll(added)
-            if (provider.reorderWritesWhole && !provider.movesCostQuota && (lacks || !asItIs(order(current)) && provider.orderDropsUnlisted(current))) {
-                current = WholeList.read(ctx, provider, playlistId, seen + added)
+            val ids = current.mapTo(HashSet()) { it.id }
+            val lacks = !ids.containsAll(added)
+            val gone = out.toSet() - added.toSet()
+            if (provider.reorderWritesWhole && !provider.movesCostQuota && (lacks || !asItIs(order(current)) && (provider.orderDropsUnlisted(current) || ids.any { it in gone }))) {
+                current = WholeList.read(ctx, provider, playlistId, seen - gone + added, gone)
             } else if (lacks) {
                 ctx.log("unplayable", "$name: order left as it is, the listing does not show every track just added yet")
                 return Placed(false, current)
@@ -408,11 +412,16 @@ object LibraryTools {
         val added = swaps.mapNotNull { it.added }
         val library = MusicProvider.isLibrary(fix.playlistId)
         var seen = emptySet<String>()
+        // The new versions that no longer have an entry in the playlist once these are out.
+        var gone = emptyList<String>()
         if (provider.canRemoveTracks) {
             // Some services remove by the entry's id (TIDAL, YouTube), which a fix may lack: read first, so a
             // playlist that cannot be read is left as it is.
             val out = if (added.isEmpty() || library) added else provider.tracks(ctx, fix.playlistId).let { listed ->
-                entriesOf(listed, added).also { out -> seen = listed.mapTo(HashSet()) { it.id } - out.mapTo(HashSet()) { it.id } }
+                entriesOf(listed, added).also { out ->
+                    seen = listed.mapTo(HashSet()) { it.id } - out.mapTo(HashSet()) { it.id }
+                    gone = out.map { it.id } - WholeList.pair(listed, out).entries.mapTo(HashSet()) { it.id }
+                }
             }
             if (back.isNotEmpty()) try {
                 provider.addTracks(ctx, fix.playlistId, back)
@@ -438,7 +447,7 @@ object LibraryTools {
         ctx.log("unplayable", "${provider.displayName} / ${fix.playlistName}: undone, ${swaps.size} entries back")
         if (!provider.canRemoveTracks || library || swaps.isEmpty()) return UnplayableUndone(swaps.size)
         // A fix of an older version does not say where the entries were.
-        val placed = swaps.all { it.index >= 0 } && inPlace(ctx, provider, fix.playlistId, fix.playlistName, swaps.map { it.removed.id }, seen) { now -> Unplayable.place(now, swaps.map { it.index to it.removed.id }) }.done
+        val placed = swaps.all { it.index >= 0 } && inPlace(ctx, provider, fix.playlistId, fix.playlistName, swaps.map { it.removed.id }, gone, seen) { now -> Unplayable.place(now, swaps.map { it.index to it.removed.id }) }.done
         return UnplayableUndone(swaps.size, atEnd = !placed)
     }
 

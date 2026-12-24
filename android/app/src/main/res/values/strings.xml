@@ -5199,5 +5199,5 @@
     <string name="backup_file_newer">This file comes from a newer Trackhop. Update this one first, then restore it.</string>
     <string name="backup_file_too_large">This file is too large for the memory of this phone. The File playlists weigh the most: where it was saved, delete the copies you do not need and save it again.</string>
     <string name="restore_missing_unknown">an unknown service</string>
-    <string name="error_list_not_whole">%1$s did not list the whole playlist just now. It was left as it is, so that no song is lost.</string>
+    <string name="error_list_not_whole">%1$s did not list the whole playlist. It was left as it is, so that no song is lost.</string>
 </resources>
