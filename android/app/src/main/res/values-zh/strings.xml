@@ -5136,6 +5136,16 @@
     <string name="whats_new_25_server_body">服务器的搜索漏掉它已有的歌曲时，Trackhop 会查看该艺人的歌曲。手动搜索会先列出这些歌曲，并显示更多结果。适用于 Plex、Jellyfin、Emby、Navidrome、Kodi、Lyrion、Mopidy 等。服务器地址可以不写 http://；如果 https 没有响应，Trackhop 会告诉你该怎么写。</string>
     <string name="whats_new_25_backup_title">恢复备份会保留你的列表</string>
     <string name="whats_new_25_backup_body">在已经使用的 Trackhop 上，屏蔽列表以及你关注的艺人和场地会与文件中的合并，不再被替换。加密备份还会在手机与 Desktop、Docker 之间带上通知渠道的密钥。恢复后，Trackhop 还会说明哪些内容不会自动恢复，例如自动备份及其文件夹，并提供按钮让你重新选择。</string>
+    <string name="merge_keep">保持更新</string>
+    <string name="merge_keep_desc">适用于会自行变化的歌单，例如 Release Radar、Discover Weekly 或每日合辑：Trackhop 会按你选择的频率，用这些歌单重新填充新歌单。</string>
+    <string name="merge_keep_now">只保留它们当前的歌曲</string>
+    <string name="merge_keep_now_desc">从这些歌单中消失的歌曲，也会从新歌单中移除。你手动添加的歌曲也会被移除。</string>
+    <string name="merge_keep_all">保留所有歌曲</string>
+    <string name="merge_keep_all_desc">新歌曲添加到末尾，任何歌曲都不会移除，因此歌单会不断变长。</string>
+    <string name="merge_keep_often">更新频率</string>
+    <string name="merge_keep_done">Trackhop 正在用 %2$d 个歌单创建“%1$s”，并会保持更新（%3$s）：频率可在它的同步中更改，歌单可在“工具 › %4$s”中更改。</string>
+    <string name="merge_keep_no_removals">%1$s 不允许应用从歌单中移除歌曲，因此新歌单在那里只能保留所有歌曲。</string>
+    <string name="merge_keep_two">请至少选择两个要合并的歌单。</string>
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">歌单动态</string>
     <string name="notices_row">在你不知情时新增、消失或被替换的歌曲</string>

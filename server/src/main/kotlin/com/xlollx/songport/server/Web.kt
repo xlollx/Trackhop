@@ -655,9 +655,9 @@ class Web(
     }
 
     /** The timing fields of a sync's form: how often, at what time, on which days (sync/Timing). */
-    internal fun timingFields(job: SyncJob?): String {
+    internal fun timingFields(job: SyncJob?, manual: Boolean = true): String {
         val current = job?.let { com.xlollx.songport.sync.Timing.interval(it) } ?: 1440
-        val steps = com.xlollx.songport.sync.Timing.STEPS.joinToString("") { m ->
+        val steps = com.xlollx.songport.sync.Timing.STEPS.filter { manual || it > 0 }.joinToString("") { m ->
             """<option value="$m"${if (m == current) " selected" else ""}>${h(com.xlollx.songport.sync.Timing.stepName(m))}</option>"""
         }
         // A weekly sync from before days could be chosen shows the day it last ran on.

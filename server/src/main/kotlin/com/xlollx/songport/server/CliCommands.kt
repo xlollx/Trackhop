@@ -565,13 +565,18 @@ internal class CliCommands(
     internal fun day(d: String): Int = d.trim().lowercase().let { w -> w.toIntOrNull()?.takeIf { it in 1..7 } ?: (dayNames.indexOfFirst { w.startsWith(it) } + 1).takeIf { it > 0 } }
         ?: throw Cli.Failure(2, "--days takes days as mon,tue… or 1 (Monday) to 7")
 
-    /** The sync options (--name, --schedule, --every, --at, --days, --changes, --follows, --color) as the API's body fields. */
-    private fun JsonObjectBuilder.syncFields(o: Cli.Opts) {
-        o.value("name")?.let { put("name", it) }
+    /** When it runs (--schedule, --every, --at, --days) as the API's body fields. */
+    internal fun JsonObjectBuilder.timingFields(o: Cli.Opts) {
         o.value("schedule")?.let { put("schedule", it) }
         o.value("every")?.let { put("every", it.toIntOrNull() ?: throw Cli.Failure(2, "--every takes minutes, e.g. 180")) }
         o.value("at")?.let { put("at", it) }
         o.value("days")?.let { d -> put("days", buildJsonArray { d.split(',').filter { it.isNotBlank() }.forEach { add(day(it)) } }) }
+    }
+
+    /** The sync options (--name, --schedule, --every, --at, --days, --changes, --follows, --color) as the API's body fields. */
+    private fun JsonObjectBuilder.syncFields(o: Cli.Opts) {
+        o.value("name")?.let { put("name", it) }
+        timingFields(o)
         o.value("changes")?.let { put("changes", it) }
         // Both given were always taken as --follows.
         if (o.has("no-follows")) put("follows", false)

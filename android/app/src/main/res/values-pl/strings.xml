@@ -5622,6 +5622,16 @@
     <string name="whats_new_25_server_body">Gdy wyszukiwarka twojego serwera pominie utwór, który ma, Trackhop przegląda utwory tego wykonawcy. Wyszukiwanie ręczne pokazuje je najpierw i daje więcej wyników. Na Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy i innych. Adres serwera możesz wpisać bez http://, a gdy https nie odpowiada, Trackhop mówi, co wpisać.</string>
     <string name="whats_new_25_backup_title">Przywrócona kopia zachowuje twoje listy</string>
     <string name="whats_new_25_backup_body">W używanym już Trackhop lista blokad oraz obserwowani wykonawcy i miejsca są łączone z tymi z pliku, a nie zastępowane. Zaszyfrowana kopia przenosi też klucze kanałów powiadomień z Desktop i Docker oraz do nich. Po przywróceniu Trackhop mówi też, co nie wraca samo, jak automatyczne kopie zapasowe i ich folder, z przyciskami, by wybrać je ponownie.</string>
+    <string name="merge_keep">Utrzymuj aktualną</string>
+    <string name="merge_keep_desc">Dla playlist, które same się zmieniają, jak Release Radar, Discover Weekly czy Daily Mix: Trackhop wypełnia nową playlistę na nowo z tych, tak często, jak wybierzesz.</string>
+    <string name="merge_keep_now">Tylko utwory, które są w nich teraz</string>
+    <string name="merge_keep_now_desc">Utwory, które znikają z tych playlist, znikają też z nowej. Te dodane do niej ręcznie również.</string>
+    <string name="merge_keep_all">Zachowaj wszystkie utwory</string>
+    <string name="merge_keep_all_desc">Nowe utwory trafiają na koniec i nic nie jest usuwane, więc playlista stale rośnie.</string>
+    <string name="merge_keep_often">Jak często</string>
+    <string name="merge_keep_done">Trackhop tworzy „%1$s” z %2$d playlist i będzie ją aktualizować (%3$s): częstotliwość zmienisz w jej synchronizacji, a playlisty w Narzędzia › %4$s.</string>
+    <string name="merge_keep_no_removals">%1$s nie pozwala aplikacjom usuwać utworów z playlisty, więc nowa może tam tylko zachowywać wszystkie.</string>
+    <string name="merge_keep_two">Wybierz co najmniej dwie playlisty do połączenia.</string>
     <!-- News about the playlists (sync/PlaylistNotices) -->
     <string name="notices_title">Nowości o twoich playlistach</string>
     <string name="notices_row">Co doszło, zniknęło lub zostało podmienione bez ciebie</string>

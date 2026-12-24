@@ -277,4 +277,60 @@ class TimeMachineRulesTest {
         assertEquals(0, cli("rules", "rm", "Mix").first)
         assertFalse(cli("rules").second.contains("Mix"))
     }
+
+    // ------------------------------------------------------------------ a merge kept up to date
+
+    private fun ran(sync: String, times: Int = 1) {
+        repeat(400) { if (env.store.data.reports.count { it.jobId == sync } >= times) return; Thread.sleep(25) }
+        error("the sync did not run")
+    }
+    private fun all() = mem.lists["All in one"]?.map { it.id }.orEmpty()
+
+    /** Two lists that are new every week: one form makes the merge that follows them, and says what it made. */
+    @Test fun aMergeIsKeptUpToDateFromThePlaylistsPage() {
+        val card = page("/playlists/mem/q").body()
+        assertTrue(card, listOf("Keep it up to date", "Only the songs they have now", "Keep every song", "How often").all { it in card })
+        assertFalse("kept up to date, it is never by hand", card.contains("""<option value="0">manual"""))
+        val form = mapOf("action" to "make", "op" to "merge", "with" to "a/b", "dedupe" to "on", "keep" to "on", "songs" to "now", "every" to "1440", "at" to "07:30", "name" to "All in one")
+        val seen = page("/playlists/mem/q", form + ("preview" to "1")).body()
+        assertTrue(seen, seen.contains("""name="keep" value="on"""") && env.store.data.jobs.isEmpty() && RulesProvider.lists(env).isEmpty())
+        val to = page("/playlists/mem/q", form).headers().firstValue("Location").get()
+        val job = env.store.data.jobs.single()
+        assertTrue(to, to.startsWith("/syncs/${job.id}?ok="))
+        assertTrue(page(to).body().contains("Trackhop is making “All in one” from 2 playlists and will keep it up to date (daily at 07:30): change how often in its sync, and which playlists in Tools › Playlists by rules."))
+        ran(job.id)
+        assertEquals(listOf(2, 20, 21, 1, 3, 4, 5).map { "s$it" }, all())
+        mem.lists["q"] = mutableListOf(t(30), t(31))
+        api("POST", "syncs/${job.id}/run", code = 202)
+        ran(job.id, 2)
+        assertEquals("the songs of this week", listOf(1, 2, 3, 4, 5, 30, 31).map { "s$it" }.toSet(), all().toSet())
+        val wrong = page("/playlists/mem/q", form - "with").headers().firstValue("Location").get()
+        assertTrue(wrong, wrong.contains("err=Pick+at+least+two"))
+        assertEquals(1 to 1, env.store.data.jobs.size to RulesProvider.lists(env).size)
+    }
+
+    @Test fun aMergeIsKeptUpToDateThroughTheApi() {
+        fun ask(body: String, code: Int) = api("POST", "rules/merge", """{"service":"mem",$body}""", code)
+        ask(""""playlists":["q"]""", 400); ask(""""playlists":["q","nope"]""", 400); ask(""""playlists":["q","a/b"],"songs":"some"""", 400)
+        ask(""""playlists":["q","a/b"],"schedule":"manual"""", 400); ask(""""playlists":["q","a/b"],"at":"soon"""", 400)
+        assertTrue("nothing left behind", env.store.data.jobs.isEmpty() && RulesProvider.lists(env).isEmpty())
+        val made = ask(""""playlists":["q","List a/b"],"name":"All in one","songs":"all","days":[1,5],"at":"8:00"""", 201)
+        val sync = made["sync"]!!.jsonObject
+        assertEquals("Mon, Fri at 08:00", sync.s("timing"))
+        assertEquals(listOf("q", "a/b"), made["rules"]!!.jsonObject["from"]!!.jsonArray.map { it.jsonObject.s("playlist") })
+        assertTrue(env.store.data.jobs.single().archive)
+        assertTrue("its first run is asked for as any other", env.store.data.reports.isEmpty() && "All in one" !in mem.lists)
+        assertEquals(Scopes.SYNCS_MANAGE, Scopes.forRoute("POST", listOf("rules", "merge")))
+        api("GET", "rules/merge", code = 405)
+    }
+
+    @Test fun aMergeIsKeptUpToDateFromTheCommandLine() {
+        val r = cli("newfrom", "mem", "List q", "merge", "--with", "a/b", "--keep", "now", "--schedule", "weekly", "--days", "mon", "--name", "All in one")
+        assertEquals(r.second, 0, r.first)
+        assertTrue(r.second, r.second.startsWith("Trackhop is making “All in one” from 2 playlists and will keep it up to date (every Mon at 09:00)"))
+        ran(env.store.data.jobs.single().id)
+        assertEquals(7, all().size)
+        assertEquals(2, cli("newfrom", "mem", "List q", "copy", "--keep", "now").first)
+        assertEquals(1, cli("newfrom", "mem", "List q", "merge", "--keep", "now").first)
+    }
 }
