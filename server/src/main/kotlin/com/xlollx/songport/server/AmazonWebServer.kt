@@ -208,7 +208,7 @@ class AmazonWebServerProvider(slot: String = "") : AmazonAccountProvider(slot), 
             val seen = AmazonCapture(this, skill)
             val t = turn.now
             val page = AmazonPage(place, profile, address(headersHost() ?: domain), AmazonPage.Start(
-                asWindows = AmazonNotice.needed(), stored = cookies(),
+                asWindows = AmazonNotice.needed(), stored = cookies(), signedIn = browser ?: BrowserIdentity.from(tokens?.extra),
                 who = { b -> if (trial == null) turn.during(t) { tokens?.let { ctx.tokens.set(this@AmazonWebServerProvider.id, BrowserIdentity.into(it, b)) } } },
                 left = { c -> turn.during(t) { keep("cookies" to c) } },
             ), seen).start()

@@ -287,7 +287,7 @@ class AmazonWebServerTest {
         val again = env()
         accepts = true; b.page = Pretend(linux = false).page; AmazonWebServerProvider.CAPTURE_S = 75
         signedIn(again)
-        accepts = false; b.answer = """{"errors":[{"message":"made-up","extensions":{"code":"AUTH_INVALID_CUSTOMER_ID"}}]}"""
+        accepts = false; b.answer = """{"errors":[{"message":"made-up","extensions":{"code":"UNAUTHENTICATED"}}]}"""
         assertEquals("Amazon Music: " + again.text("amazon_stopped_signed_out"), fails { p.playlists(again) })
         assertEquals(again.text("amazon_stopped_signed_out"), p.stopped(again))
     }

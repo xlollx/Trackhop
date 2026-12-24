@@ -36,6 +36,8 @@ internal class AmazonPage(
         val asWindows: Boolean,
         /** The session kept, for a profile that has none (a new container). */
         val stored: String?,
+        /** Who signed in: the language and the clock the page opens with ([BrowserIdentity.unseen]). */
+        val signedIn: BrowserIdentity?,
         /** Who the browser says it is, before anything in this page changes. */
         val who: (BrowserIdentity) -> Unit = {},
         /** The session as the page leaves it. */
@@ -69,7 +71,7 @@ internal class AmazonPage(
         if (!lock.tryLock(60, TimeUnit.SECONDS)) { problem = BrowserException("browser_error_busy", "the profile is in use"); seen.failed("busy", over = true); over.countDown(); return }
         try {
             place.startPage(null).use { first ->
-                place.driven(profile, WindowStart("about:blank", hidden = true)).use { b ->
+                place.driven(profile, BrowserIdentity.unseen(place, start.signedIn, "about:blank")).use { b ->
                     BrowserLocks.held[profile] = this
                     browser = b
                     val page = b.page()
@@ -99,6 +101,8 @@ internal class AmazonPage(
     }
 
     private fun prepare(b: BrowserSession, page: String, identity: BrowserIdentity?) {
+        // Without it the binding is accepted and never there (tried with Chromium 158).
+        b.cdp.call("Runtime.enable", session = page)
         b.cdp.call("Runtime.addBinding", jsonOf("name" to BINDING), page)
         b.cdp.call("Page.addScriptToEvaluateOnNewDocument", jsonOf("source" to script(start.asWindows, java.net.URI(address).authority)), page)
         if (start.asWindows) windows(b, identity)?.let { b.cdp.call("Emulation.setUserAgentOverride", it, page) }

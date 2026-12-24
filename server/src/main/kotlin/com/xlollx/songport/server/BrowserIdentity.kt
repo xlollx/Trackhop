@@ -22,10 +22,12 @@ data class BrowserIdentity(
     val language: String? = null,
     /** The browser's version mark ([BrowserPlace.version]) when it was written down; null for a pasted session. */
     val version: String? = null,
+    /** "Europe/Rome": the clock of the user who signed in, where the browser is not on their own computer. In no header. */
+    val zone: String? = null,
 ) {
     /** For Tokens.extra; [UA] is the key pasted sessions have always had. */
     fun extra(): Map<String, String> = listOfNotNull(
-        UA to userAgent, brands?.let { BRANDS to it }, mobile?.let { MOBILE to it }, platform?.let { PLATFORM to it }, language?.let { LANGUAGE to it }, version?.let { VERSION to it },
+        UA to userAgent, brands?.let { BRANDS to it }, mobile?.let { MOBILE to it }, platform?.let { PLATFORM to it }, language?.let { LANGUAGE to it }, version?.let { VERSION to it }, zone?.let { ZONE to it },
     ).toMap()
 
     /**
@@ -41,7 +43,17 @@ data class BrowserIdentity(
         private const val PLATFORM = "browserPlatform"
         private const val LANGUAGE = "browserLanguage"
         const val VERSION = "browserVersion"
-        private val KEYS = setOf(UA, BRANDS, MOBILE, PLATFORM, LANGUAGE, VERSION)
+        private const val ZONE = "browserZone"
+        private val KEYS = setOf(UA, BRANDS, MOBILE, PLATFORM, LANGUAGE, VERSION, ZONE)
+
+        /**
+         * How a window that nobody looks at starts for the session that said [who]: in the container with the
+         * language and the clock of the sign-in, so that the same browser does not come back as somebody from
+         * elsewhere; on the user's own computer both are the computer's.
+         */
+        internal fun unseen(place: BrowserPlace, who: BrowserIdentity?, url: String): WindowStart =
+            if (!place.shown) WindowStart(url, hidden = true)
+            else WindowStart(url, hidden = true, language = who?.language?.substringBefore(',')?.substringBefore(';')?.trim()?.takeIf { it.isNotEmpty() }, timeZone = who?.zone)
 
         /**
          * The headers a session's calls carry besides the ones each client sets. Empty for a session
@@ -59,10 +71,11 @@ data class BrowserIdentity(
 
         /** What [extra] and [into] kept; null when no browser is known. */
         fun from(extra: Map<String, String>?): BrowserIdentity? =
-            extra?.get(UA)?.let { BrowserIdentity(it, extra[BRANDS], extra[MOBILE], extra[PLATFORM], extra[LANGUAGE], extra[VERSION]) }
+            extra?.get(UA)?.let { BrowserIdentity(it, extra[BRANDS], extra[MOBILE], extra[PLATFORM], extra[LANGUAGE], extra[VERSION], extra[ZONE]) }
 
-        /** [tokens] with this identity in place of the one it had. */
-        fun into(tokens: Tokens, identity: BrowserIdentity): Tokens = tokens.copy(extra = tokens.extra.filterKeys { it !in KEYS } + identity.extra())
+        /** [tokens] with this identity in place of the one it had; the clock, which no request says, stays. */
+        fun into(tokens: Tokens, identity: BrowserIdentity): Tokens =
+            tokens.copy(extra = tokens.extra.filterKeys { it !in KEYS } + identity.copy(zone = identity.zone ?: tokens.extra[ZONE]).extra())
 
         /** From the headers of a request the browser made; null when it is not a browser's. */
         fun of(header: (String) -> String?, version: String? = null): BrowserIdentity? {

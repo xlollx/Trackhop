@@ -164,19 +164,23 @@ internal class Rfb(input: InputStream, private val output: OutputStream, private
 
     fun tap(symbol: Int) { key(symbol, true); key(symbol, false) }
 
-    /** [text] as typed, in any alphabet; a line's end is Enter, other control characters are left out. */
+    /**
+     * [text] as typed, in any alphabet; a line's end is Enter, other control characters are left out. A
+     * letter the display's keyboard has not gets a key at its first press, and the browser looks at the keys
+     * anew only a moment later: that press would be lost. So the new letters are first pressed with Control,
+     * which writes nothing, and then the text is typed.
+     */
     fun type(text: String) {
-        text.replace("\r\n", "\n").codePoints().forEach { c ->
-            when {
-                c == '\n'.code -> tap(ENTER)
-                c == '\t'.code -> tap(TAB)
-                c < 0x20 || c in 0x7f..0x9f -> Unit
-                c < 0x100 -> tap(c)
-                // A letter the display's keyboard has not: it needs a moment to learn each.
-                else -> { tap(0x01000000 + c); Thread.sleep(6) }
-            }
+        val letters = text.replace("\r\n", "\n").codePoints().toArray().filter { it >= 0x20 && it !in 0x7f..0x9f || it == '\n'.code || it == '\t'.code }
+        val new = synchronized(taught) { letters.filter { it >= 0x7f && taught.add(it) } }
+        if (new.isNotEmpty()) {
+            key(CONTROL, true); new.forEach { tap(symbol(it)) }; key(CONTROL, false)
+            Thread.sleep(60)
         }
+        letters.forEach { tap(symbol(it)) }
     }
+    private val taught = HashSet<Int>()
+    private fun symbol(c: Int): Int = when { c == '\n'.code -> ENTER; c == '\t'.code -> TAB; c < 0x100 -> c; else -> 0x01000000 + c }
 
     private fun send(bytes: ByteArray) {
         try { synchronized(sending) { output.write(bytes); output.flush() } } catch (e: IOException) { close(); throw e }
@@ -196,6 +200,7 @@ internal class Rfb(input: InputStream, private val output: OutputStream, private
         private const val KEPT = 64
         private const val GATHER_MS = 40L
         const val ENTER = 0xff0d
+        private const val CONTROL = 0xffe3
         const val TAB = 0xff09
     }
 }

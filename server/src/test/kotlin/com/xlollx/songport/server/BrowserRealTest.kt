@@ -54,6 +54,8 @@ class BrowserRealTest {
     private val display = System.getenv("TRACKHOP_BROWSER_TEST_DISPLAY")?.takeIf { File(it).isFile }
     /** "--no-sandbox" where the tests run as root: never part of the product's own command line. */
     private val extra = System.getenv("TRACKHOP_BROWSER_TEST_ARGS")?.split(' ')?.filter { it.isNotBlank() }.orEmpty()
+    /** On Desktop's: the machine's own proxy (HTTPS_PROXY) would answer for the made-up names, from the internet. */
+    private val direct = extra + "--no-proxy-server"
 
     private class Hit(val host: String, val method: String, val path: String, val headers: Map<String, String>, val body: String)
     private val hits: MutableList<Hit> = Collections.synchronizedList(ArrayList())
@@ -81,13 +83,13 @@ class BrowserRealTest {
 
     /** Amazon's made-up player: it wants a system other than Linux, FLAC and Widevine before it starts, as the real one does. */
     private val amazonPlayer = """<!doctype html><title>Player</title><body><script>window.amznMusic={};
-        amznMusic.appConfig = {"accessToken":"Atna|tok","customerId":"A1","customerName":"Someone","marketplaceId":"APJ6JRA9NG5V4","deviceId":"137","deviceType":"A16","csrf":{"token":"t=","ts":1700000000,"rnd":"42"}};
+        amznMusic.appConfig = {"accessToken":"Atna|tok","customerId":"A1","customerName":"Someone","marketplaceId":"APJ6JRA9NG5V4","deviceId":"137","deviceType":"A16"};
         $tell
         (async()=>{const drm=await navigator.requestMediaKeySystemAccess('com.widevine.alpha',[{initDataTypes:['cenc'],audioCapabilities:[{contentType:'audio/mp4; codecs="flac"'}]}]).then(()=>1,()=>0);
         const flac=MediaSource.isTypeSupported('audio/mp4; codecs="flac"'),linux=/Linux/.test(navigator.platform+navigator.userAgent+navigator.userAgentData.platform);
         await tell([drm,flac?1:0]);
         if(PICKY&&(linux||!drm||!flac)){document.body.innerText='Update Chrome to go on';return}
-        await fetch('https://gql.music.amazon.it/',{method:'POST',credentials:'include',headers:{'content-type':'application/json','csrf-token':'page-csrf','csrf-rnd':'1','csrf-ts':'2','x-api-key':'k'},body:'{"operationName":"PlayerHome"}'}).catch(()=>0);
+        await fetch('https://gql.music.amazon.it/',{method:'POST',credentials:'include',headers:{'content-type':'application/json','accept-language':'it-IT','content-language':'it-IT','csrf-token':'page-csrf','csrf-rnd':'1','csrf-ts':'2','x-api-key':'k'},body:'{"operationName":"PlayerHome"}'}).catch(()=>0);
         })()</script>"""
     private var picky = true
     /** Amazon takes the library's calls from its own page only; or knows nobody any more. */
@@ -105,6 +107,8 @@ class BrowserRealTest {
             }
         }
         h.host == "www.amazon.it" || (h.path == "/forceSignIn" && !signedIn) -> Triple(200, "text/html; charset=utf-8", login)
+        // Trackhop's own calls would follow the way to the sign-in page out of this test: they get what is at its end, a visitor's player.
+        ours(h) && (signedOut || !signedIn) -> Triple(200, "text/html; charset=utf-8", "<script>amznMusic.appConfig = {\"accessToken\":\"\",\"customerId\":\"\",\"deviceId\":\"137\",\"deviceType\":\"A16\"};</script>")
         h.path == "/forceSignIn" || signedOut || !signedIn -> { ex.responseHeaders.add("Location", if (signedOut || !signedIn) "https://www.amazon.it/ap/signin?openid=1" else "/"); Triple(302, "text/html", "") }
         else -> Triple(200, "text/html; charset=utf-8", amazonPlayer.replace("PICKY", "$picky"))
     }
@@ -139,6 +143,8 @@ class BrowserRealTest {
                     listOf("session=ok; Path=/; HttpOnly", "media-user-token=0.first%3D; Path=/; Max-Age=86400", "oauth_token=2-290000-7-FirstOne; Path=/; Max-Age=86400", "apple-account=not-ours; Path=/; HttpOnly", "at-acbit=Atza|${"x".repeat(40)}; Path=/; Max-Age=86400", "session-id=262-1; Path=/; Max-Age=86400").map { if (h.host.endsWith("amazon.it")) "$it; Domain=.amazon.it; Secure; SameSite=None" else it }.forEach { ex.responseHeaders.add("Set-Cookie", it) }
                     ex.responseHeaders.add("Location", if (h.host.endsWith("amazon.it")) "https://music.amazon.it/" else "/"); code = 303
                 }
+                // The player's page is anybody's; what Trackhop looks for in it is the script.
+                h.path == "/" && ours(h) -> body = inside
                 h.path == "/" && signedIn -> { ex.responseHeaders.add("Set-Cookie", "visit=${hits.size}; Path=/; Max-Age=86400"); if (renewals > 0) ex.responseHeaders.add("Set-Cookie", "media-user-token=0.renewed$renewals; Path=/; Max-Age=86400"); if (renewals > 0) ex.responseHeaders.add("Set-Cookie", "oauth_token=2-290000-7-Renewed${renewals++}; Path=/; Max-Age=86400"); body = inside.replace("PORT", "$port").replace("DEV", developerToken) }
                 h.path == "/" -> body = login
                 h.path.startsWith("/assets/") -> { type = "text/javascript"; body = "const t=\"$developerToken\";" }
@@ -209,7 +215,7 @@ class BrowserRealTest {
     private fun brands(header: String) = Regex("\"([^\"]*)\";v=\"([^\"]*)\"").findAll(header).map { it.groupValues[1] + " " + it.groupValues[2] }.toList().sorted()
 
     /** The page's own words, the headers it came with, and every call Trackhop made with the session afterwards: one browser. */
-    private fun oneStory(driven: Boolean, afterwards: List<Hit>) {
+    private fun oneStory(driven: Boolean, afterwards: List<Hit>, onScreen: Boolean = !driven) {
         val s = story()
         val page = hits.last { it.path == "/" && it.method == "GET" && !ours(it) }.headers
         assertEquals(page["user-agent"], s.s("ua"))
@@ -222,8 +228,12 @@ class BrowserRealTest {
         val major = Regex("Chrome/(\\d+)").find(s.s("ua"))!!.groupValues[1]
         assertTrue("the name and the number agree", s.list("brands").any { it == "Chromium $major" })
         assertEquals("nothing drives the window of a sign-in, and what is driven says so", driven.toString(), s.s("webdriver"))
-        assertTrue("the window fits its screen", s.s("ow").toInt() <= s.s("sw").toInt() && s.s("w").toInt() <= s.s("ow").toInt() && s.s("h").toInt() < s.s("oh").toInt())
-        for (h in afterwards) for (n in listOf("user-agent", "sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform", "accept-language")) assertEquals("$n of ${h.host}${h.path}", page[n], h.headers[n])
+        // One kept out of the user's sight has no size of its own here, where no window manager places it.
+        if (onScreen) assertTrue("the window fits its screen", s.s("ow").toInt() <= s.s("sw").toInt() && s.s("w").toInt() <= s.s("ow").toInt() && s.s("h").toInt() < s.s("oh").toInt())
+        // As the page's own call to the same place, where it made one: Amazon's player names its store's language there.
+        for (h in afterwards) (hits.lastOrNull { it.host == h.host && it.method == h.method && !ours(it) }?.headers ?: page).let { like ->
+            for (n in listOf("user-agent", "sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform", "accept-language")) assertEquals("$n of ${h.host}${h.path}", like[n], h.headers[n])
+        }
         assertTrue(afterwards.isNotEmpty())
     }
 
@@ -241,7 +251,7 @@ class BrowserRealTest {
 
     @Test fun `on Desktop a sign-in in the browser's own window becomes a session that works and renews itself`() {
         val env = env()
-        BrowserEngine.place = LocalBrowser(BrowserLauncher(chromium!!, tmp.newFolder("profiles"), extra = extra, environment = screen()))
+        BrowserEngine.place = LocalBrowser(BrowserLauncher(chromium!!, tmp.newFolder("profiles"), extra = direct, environment = screen()))
         val at = "http://127.0.0.1:$port"
         WebSites.forTests[AppleWebServerProvider.SERVICE] = service(at)
         val p = AppleWebServerProvider()
@@ -295,7 +305,7 @@ class BrowserRealTest {
 
     @Test fun `SoundCloud's token is over after an hour, and its own page gives the next one`() {
         val env = env()
-        BrowserEngine.place = LocalBrowser(BrowserLauncher(chromium!!, tmp.newFolder("profiles"), extra = extra, environment = screen()))
+        BrowserEngine.place = LocalBrowser(BrowserLauncher(chromium!!, tmp.newFolder("profiles"), extra = direct, environment = screen()))
         val at = "http://127.0.0.1:$port"
         val p = SoundCloudWebServerProvider()
         WebSites.forTests[p.serviceId] = WebSite(p.serviceId, "SoundCloud", "$at/", "$at/", WebSite.Cookies(listOf("127.0.0.1", "soundcloud.com"), listOf("oauth_token"), keep = listOf("oauth_token", "datadome")))
@@ -320,7 +330,7 @@ class BrowserRealTest {
     }
 
     /** Every name of Amazon's is the made-up service, and no other name is anything. */
-    private fun amazonOnly() = extra + listOf("--ignore-certificate-errors", "--host-resolver-rules=MAP *.amazon.it 127.0.0.1:${tls.address.port} , MAP * ~NOTFOUND , EXCLUDE 127.0.0.1")
+    private fun amazonOnly() = direct + listOf("--ignore-certificate-errors", "--host-resolver-rules=MAP *.amazon.it 127.0.0.1:${tls.address.port} , MAP * ~NOTFOUND , EXCLUDE 127.0.0.1")
 
     /** The [JsonObject] is the window's own story. */
     private fun signInToAmazon(env: ServerEnv, p: AmazonWebServerProvider): JsonObject {
@@ -413,15 +423,15 @@ class BrowserRealTest {
     @Test fun `on Docker the window is shown in Trackhop's page, used from it, and nothing of the network around is reached`() {
         val env = env()
         val home = tmp.newFolder("container")
-        val agent = BrowserAgent(BrowserLauncher(chromium!!, File(home, "profiles"), extra = extra, environment = mapOf("HOME" to home.path)), home, listOf(display!!), log = {}).start(InetAddress.getLoopbackAddress(), 0)
+        val agent = BrowserAgent(BrowserLauncher(chromium!!, File(home, "profiles"), extra = extra + "--ignore-certificate-errors", environment = mapOf("HOME" to home.path)), home, listOf(display!!), log = {}).start(InetAddress.getLoopbackAddress(), 0)
         open += agent
-        // The internet of this test: service.example is outside and is the made-up service; every other name and number is as it is.
-        val outside = InetAddress.getByAddress(byteArrayOf(93, -72, -40, 34))
+        // The internet of this test: service.example is outside and is the made-up service, Trackhop's own name is outside too, and there is nothing else.
+        fun outside(n: Int) = listOf(InetAddress.getByAddress(byteArrayOf(93, -72, -40, n.toByte())))
         val gates = Collections.synchronizedList(ArrayList<BrowserGate>())
         BrowserEngine.place = RemoteBrowser("127.0.0.1:${agent.port}", RemoteBrowser.keyIn(tmp.root, null)) { first ->
-            BrowserGate(setOf("trackhop.example"), first, resolve = { n -> if (n == "service.example" || n == "trackhop.example") listOf(outside) else InetAddress.getAllByName(n).toList() }, connect = { Socket(InetAddress.getLoopbackAddress(), port) }).also { gates += it }
+            BrowserGate(setOf("trackhop.example"), first, resolve = { n -> when { n == "service.example" -> outside(34); n == "trackhop.example" -> outside(35); n.all { it.isDigit() || it == '.' } -> InetAddress.getAllByName(n).toList(); else -> emptyList() } }, connect = { a -> Socket(InetAddress.getLoopbackAddress(), if (a.port == 443) tls.address.port else port) }).also { gates += it }
         }
-        WebSites.forTests[AppleWebServerProvider.SERVICE] = service("http://service.example")
+        WebSites.forTests[AppleWebServerProvider.SERVICE] = service("https://service.example")
         installServerConnectors()
         val web = Web(env, Runner(env), Auth(env), "sekret", "test").start(0).also { s -> open += AutoCloseable { s.stop(0) } }
         val base = "http://127.0.0.1:${web.address.port}"
@@ -470,6 +480,13 @@ class BrowserRealTest {
         renewals = 1; refused += "0.first="
         assertEquals(listOf("Mine"), runBlocking { p.playlists(env) }.map { it.name })
         assertNotEquals("media-user-token=0.first%3D", env.tokens.get(p.id)!!.accessToken)
+        fun theSameUser() = story().let { assertEquals("the user of the sign-in, not a server somewhere", "Asia/Tokyo" to "it-IT", it.s("zone") to it.list("languages").first()) }
+        theSameUser()
+        // A page Trackhop runs there by itself: the same browser, in a window that is really there.
+        val stories = hits.count { it.path == "/story" }
+        EngineSessions.visit(env, p.id, WebSites.of(p.serviceId)!!, null, 20_000) { _, _, _ -> if (hits.count { it.path == "/story" } > stories) true else null }
+        theSameUser()
+        oneStory(driven = true, afterwards = hits.filter { ours(it) && it.host.endsWith("music.apple.com") }, onScreen = true)
         assertNotNull(p.accountName(env))
         // The container's folder holds the profile and nothing that says whose it is.
         assertTrue(File(home, "profiles").listFiles().orEmpty().single().name == BrowserEngine.profile(env.dataDir, p.id))

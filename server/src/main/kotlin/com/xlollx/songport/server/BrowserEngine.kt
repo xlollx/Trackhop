@@ -222,6 +222,14 @@ internal object WebCookieJar {
         .joinToString("; ") { "${it.name}=${it.value}" }
         .takeIf { it.isNotEmpty() }
 
+    /** [cookie] of Storage.getCookies, for Storage.setCookies, with an end; one of a single host stays that host's. */
+    fun lasting(cookie: JsonObject, now: Long): JsonObject {
+        val domain = cookie.text("domain").orEmpty()
+        val host = if (domain.startsWith(".")) emptyMap() else mapOf("url" to JsonPrimitive((if ((cookie["secure"] as? JsonPrimitive)?.booleanOrNull == true) "https" else "http") + "://$domain" + (cookie.text("path") ?: "/")))
+        return JsonObject(cookie.filterKeys { it in KEPT && !(it == "domain" && host.isNotEmpty()) } + host + ("expires" to JsonPrimitive(now / 1000 + 30 * 86_400)))
+    }
+    private val KEPT = setOf("name", "value", "domain", "path", "secure", "httpOnly", "sameSite", "priority", "sourceScheme", "sourcePort", "partitionKey")
+
     /** The cookies of a stored `Cookie` header, for a profile that does not have them: on [domain] and all its hosts. */
     fun seed(header: String, host: String, domain: String, now: Long = System.currentTimeMillis()): List<BrowserCookie> = header.split(';').mapNotNull { part ->
         val p = part.trim()
@@ -241,6 +249,17 @@ internal class BrowserSession(val cdp: Cdp, private val onClose: () -> Unit) : A
     val alive: Boolean get() = !cdp.closed
 
     fun cookies(): List<BrowserCookie> = WebCookieJar.fromCdp(cdp.call("Storage.getCookies"))
+
+    /**
+     * A site's cookies that last "until the browser is closed" are given an end, as a phone app's WebView
+     * and "Continue where you left off" keep them: this browser is closed after every use, and would forget
+     * a sign-in made of them. The rest of each cookie stays as the site wrote it.
+     */
+    private fun keepSessionCookies(now: Long = System.currentTimeMillis()) {
+        val passing = (cdp.call("Storage.getCookies")["cookies"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.filter { (it["session"] as? JsonPrimitive)?.booleanOrNull == true }
+        if (passing.isEmpty()) return
+        cdp.call("Storage.setCookies", jsonOf("cookies" to JsonArray(passing.map { WebCookieJar.lasting(it, now) })))
+    }
 
     fun setCookies(cookies: List<BrowserCookie>) {
         if (cookies.isNotEmpty()) cdp.call("Storage.setCookies", jsonOf("cookies" to JsonArray(cookies.map { it.toJson() })))
@@ -310,6 +329,7 @@ internal class BrowserSession(val cdp: Cdp, private val onClose: () -> Unit) : A
     }
 
     override fun close() {
+        if (alive) runCatching { keepSessionCookies() }
         runCatching { cdp.call("Browser.close", timeoutMs = 5_000) }
         onClose()
         cdp.close()
@@ -336,10 +356,8 @@ internal class BrowserLauncher(
         add("--user-data-dir=${folder(profile).absolutePath}")
         add("--no-first-run"); add("--no-default-browser-check")
         if (mode != Mode.WINDOW) add(if (windows) "--remote-debugging-port=0" else "--remote-debugging-pipe")
-        if (mode == Mode.READ) {
-            // Nobody is asked anything: no name resolves. The last session is taken up again, or the cookies made to last only as long as it are gone.
-            add("--headless=new"); add("--restore-last-session"); add("--host-resolver-rules=MAP * ~NOTFOUND")
-        }
+        // The last session is taken up again, or the cookies made to last only as long as it are gone.
+        if (mode == Mode.READ) { add("--headless=new"); add("--restore-last-session") }
         if (start != null) {
             if (start.hidden) { add("--window-position=-32000,-32000"); add("--window-size=1280,900"); add("--mute-audio") }
             else if (start.width > 0) { add("--window-position=0,0"); add("--window-size=${start.width},${start.height}") }
@@ -352,6 +370,8 @@ internal class BrowserLauncher(
             add("--webrtc-ip-handling-policy=disable_non_proxied_udp"); add("--force-webrtc-ip-handling-policy=disable_non_proxied_udp")
         }
         addAll(extra)
+        // Nobody is asked anything: no name resolves. The last word, whatever [extra] says.
+        if (mode == Mode.READ) { add("--host-resolver-rules=MAP * ~NOTFOUND"); add("--no-proxy-server") }
         add(start?.url ?: "about:blank")
     }
 

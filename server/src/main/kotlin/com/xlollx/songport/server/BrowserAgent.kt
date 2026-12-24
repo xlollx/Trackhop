@@ -48,6 +48,7 @@ internal class BrowserAgent(
     private val gates = java.util.concurrent.ConcurrentHashMap<String, LinkedBlockingQueue<Socket>>()
     /** The opening whose browser runs now. */
     @Volatile private var opening: String? = null
+    @Volatile private var running: Process? = null
     private lateinit var door: ServerSocket
     private lateinit var way: ServerSocket
     private var number = 90
@@ -123,17 +124,19 @@ internal class BrowserAgent(
             ask.int("width").coerceIn(500, 1920), ask.int("height").coerceIn(400, 1600), ask.int("scale").coerceIn(1, 2),
             ask.text("language")?.takeIf { Regex("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*").matches(it) }, ask.text("timeZone")?.takeIf { it in java.time.ZoneId.getAvailableZoneIds() },
         )
-        val display = if (op == "read") null else Display(start.width * start.scale, start.height * start.scale)
+        var display: Display? = null
         try {
+            if (op != "read") display = Display(start.width * start.scale, start.height * start.scale)
             val mode = when (op) { "window" -> BrowserLauncher.Mode.WINDOW; "read" -> BrowserLauncher.Mode.READ; else -> BrowserLauncher.Mode.DRIVEN }
             val process = launcher.start(mode, profile, start.takeIf { op != "read" }, "http://127.0.0.1:${way.localPort}".takeIf { op != "read" }, display?.name)
             // Closed by its user, or ended by itself: the connection ends too, and Trackhop knows.
+            running = process
             process.onExit().thenRun { Thread.sleep(300); runCatching { c.close() } }
             try {
                 say(output, "ok" to true)
                 if (display != null && mode == BrowserLauncher.Mode.WINDOW) display.connect().use { s -> both(input, output, s.first, s.second) }
                 else both(input, output, process.inputStream, process.outputStream)
-            } finally { launcher.close(process, asked = mode != BrowserLauncher.Mode.WINDOW) }
+            } finally { launcher.close(process, asked = mode != BrowserLauncher.Mode.WINDOW); running = null }
         } catch (e: Exception) {
             log("browser: ${e.javaClass.simpleName}")
             runCatching { say(output, "error" to "start") }
@@ -155,7 +158,7 @@ internal class BrowserAgent(
             // Asked and answered: one left behind by an opening that is over does not answer.
             val there = runCatching { g.soTimeout = 3_000; g.getOutputStream().write(1); g.getOutputStream().flush(); (g.getInputStream().read() == 1).also { g.soTimeout = 0 } }.getOrDefault(false)
             if (!there) { runCatching { g.close() }; continue }
-            try { both(c.getInputStream(), g.getOutputStream(), g.getInputStream(), c.getOutputStream()) } finally { runCatching { g.close() } }
+            try { both(c.getInputStream(), c.getOutputStream(), g.getInputStream(), g.getOutputStream()) } finally { runCatching { g.close() } }
             return
         }
     }
@@ -178,6 +181,14 @@ internal class BrowserAgent(
                 if (!process.isAlive || System.currentTimeMillis() > deadline) { close(); throw IllegalStateException("no display") }
                 Thread.sleep(50)
             }
+            keyboard()
+        }
+
+        /** Room for the letters of other alphabets; a display that keeps its own keyboard still has the American one's. */
+        private fun keyboard() = runCatching {
+            val map = File(home, "display/keys.xkb")
+            map.writeBytes(BrowserAgent::class.java.getResourceAsStream("/browser/keys.xkb")!!.use { it.readBytes() })
+            ProcessBuilder("xkbcomp", "-w", "0", map.path, name).apply { environment().putAll(displayEnvironment) }.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor(5, TimeUnit.SECONDS)
         }
 
         fun connect(): Pipes {
@@ -214,7 +225,11 @@ internal class BrowserAgent(
     }
     private fun version(): String? = versionText
 
-    override fun close() { runCatching { door.close() }; runCatching { way.close() } }
+    /** The container stops: a browser still open is closed as its user would, so its profile is whole. */
+    override fun close() {
+        runCatching { door.close() }; runCatching { way.close() }
+        running?.let { launcher.close(it, waitSeconds = 5) }
+    }
 
     companion object {
         private const val MAX_CONNECTIONS = 200

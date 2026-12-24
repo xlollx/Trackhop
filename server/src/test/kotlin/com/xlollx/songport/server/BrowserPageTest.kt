@@ -197,8 +197,9 @@ class BrowserPageTest {
         val ticket = open()
         val d = container.displays.single()
         assertEquals(204, input(ticket, """[{"m":[10,20,1]},{"m":[10,20,0]},{"t":"a é"},{"k":"Enter"},{"k":"Shift+Tab"},{"k":"SelectAll"},{"w":[5,6,2]},{"w":[5,6,-1]}]"""))
-        until("played") { d.done.size >= 16 }
-        assertEquals(listOf("pointer 1 10 20", "pointer 0 10 20", "key 61", "key 20", "key e9", "key ff0d", "key ffe1", "key ff09", "key ffe3", "key 61",
+        until("played") { d.done.size >= 18 }
+        // The accented letter is pressed once with Control before the text: the display's keyboard learns it, and nothing is written.
+        assertEquals(listOf("pointer 1 10 20", "pointer 0 10 20", "key ffe3", "key e9", "key 61", "key 20", "key e9", "key ff0d", "key ffe1", "key ff09", "key ffe3", "key 61",
             "pointer 16 5 6", "pointer 0 5 6", "pointer 16 5 6", "pointer 0 5 6", "pointer 8 5 6", "pointer 0 5 6"), d.done.toList())
         d.done.clear()
         // Not a language of its own: the unknown is left out, whatever it is.
