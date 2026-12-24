@@ -7,6 +7,10 @@ the Docker image carried the app's version.
 
 ## 2.6.0
 
+- **Sign in with the browser** (preview; tried on made-up pages, not yet on real accounts): nothing to copy any more. On Desktop a window of your own Chrome, Edge, Brave or Chromium opens on the service's page, with a profile of its own; on Docker the window of a browser next to Trackhop is shown inside Trackhop's page, from a computer or a phone. For YouTube Music, Spotify (web), Deezer (web), Audiomack, LiveOne, Tunefind, Gaana, Qobuz and Anghami; pasting a session stays. [Desktop](https://trackhop.org/guide/desktop#sign-in-with-the-browser), [Docker](https://trackhop.org/guide/docker#sign-in-with-the-browser)
+- **Apple Music without a key, SoundCloud with your account and Amazon Music** (unofficial, preview) are now on Desktop and Docker too, through that browser. Amazon Music on Linux and Docker asks you to read a notice first.
+- **Docker**: a second image, `ghcr.io/xlollx/trackhop:browser`, with that browser inside, as one container or as a second one next to the plain image, which stays as it is. Made again every week with the browser's security updates. It asks for a password on Trackhop (`SONGPORT_PASSWORD`), and says when Chromium runs without its own sandbox, as Docker's default rules have it.
+- **Sessions keep saying who they are**: the calls made with a session carry the user agent, client hints and language of the browser it was made in, also after that browser is updated. A session you paste can do the same: tick "I copied it from this same browser".
 - **Your month and your year from your own server**: Navidrome, Jellyfin, Emby, Plex and Lyrion only keep a total, so Trackhop keeps a copy of the play counts once a month (on unless you turn it off, in Settings), and Hopback counts from it: last month, six months, twelve months. The copies stay here, also when the server's address changes; a backup carries the first of each year and the latest. `playHistory` in the API, `trackhop play-counts`.
 
 ## 2.5.0

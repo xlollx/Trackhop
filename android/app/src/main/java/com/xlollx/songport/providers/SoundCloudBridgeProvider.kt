@@ -7,7 +7,6 @@ import android.os.Bundle
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.ProviderException
 import com.xlollx.songport.model.Track
-import com.xlollx.songport.net.Http
 import com.xlollx.songport.net.arr
 import com.xlollx.songport.net.bool
 import com.xlollx.songport.net.get
@@ -16,62 +15,24 @@ import com.xlollx.songport.net.parseJson
 import com.xlollx.songport.net.str
 import com.xlollx.songport.platform.Env
 import com.xlollx.songport.platform.android
-import com.xlollx.songport.sync.Durations
-import com.xlollx.songport.sync.Matcher
-import com.xlollx.songport.sync.SoundCloudPublic
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
 
 /**
- * SoundCloud with the user's account, through the web app's session kept by the companion
- * connectors ("Trackhop Bridge", built into this app on GitHub and F-Droid): the user signs in on
- * soundcloud.com, and their sets and liked tracks become sources and destinations.
- *
- * It is also the "soundcloud" service public links have always used: one service id, so a sync made
- * from a pasted set keeps working and the picker shows one SoundCloud. A playlist id with a slash is
- * the path of a public page ("user/sets/slug", "user/likes"): in the builds that read SoundCloud
- * themselves it goes to [SoundCloudProvider], with no sign-in, exactly as before; in the Google Play
- * build it goes through the plugin, when one serves SoundCloud. Any other id is a set of the account.
- *
- * Tracks arrive as SoundCloud's own track objects and are read by [SoundCloudPublic.parseTrack],
- * the public-link reader's parser: few ISRCs, so the matching uses title, artist and duration.
- * Not an official interface: it can stop working when SoundCloud changes its web app.
+ * [SoundCloudAccountProvider] in the app: the session is kept by the companion connectors ("Trackhop
+ * Bridge", built into this app on GitHub and F-Droid), where the user signs in on soundcloud.com, and
+ * every call goes through them. In the Google Play build public pages go through the plugin too, when
+ * one serves SoundCloud.
  */
-class SoundCloudBridgeProvider(override val slot: String = "") : MusicProvider, StartsOver {
-    override val serviceId = SoundCloudPublic.SERVICE
+class SoundCloudBridgeProvider(slot: String = "") : SoundCloudAccountProvider(slot), StartsOver {
     override val displayName = if (BridgePlugin.builtIn) "SoundCloud (web)" else "SoundCloud (plugin)"
-    override val route: MusicProvider.Route? get() = MusicProvider.Route.EASY
-    override val routeNoteName: String? get() = "route_note_web_only"
-    override val familyName: String get() = "SoundCloud"
-    override val brandColor = 0xFFFF5500
-    override val noteName = "provider_note_soundcloud_account"
     // Tried on a real account (sign-in, renewal, liked songs to a playlist): out of alpha.
     override val beta = true
-    override val supportsLikedSongs = true
-    override val supportsLikedTarget = true
-    override val likesComeWhole = true
-    override val supportsMultipleAccounts = false
-    override val authDomain = "soundcloud.com"
     override val pluginBased = true
     override val installUrl = BridgePlugin.installUrl
     override val notConfiguredName: String? = "bridge_needed_hint"
-    override val searchParallelism = 1
-    /** The connectors list one SoundCloud playlist at a time. */
-    override val readGate: String get() = serviceId
-    override val canReorder: Boolean get() = true
-    override val reorderWritesWhole: Boolean get() = true
-    override val canSetVisibility: Boolean get() = true
-
-    /** Reads SoundCloud's public pages itself: the builds that carry the web connectors. */
-    private val readsLinksItself: Boolean get() = BridgePlugin.builtIn
-
-    /**
-     * Where the service is named: the connector's name once the user added it, otherwise (a sync
-     * from a pasted link) what kind of access that is, and that it is unofficial, as before.
-     */
-    override fun label(ctx: Env): String =
-        if (Providers.connectors().any { it.id == id }) super.label(ctx) else ctx.text("soundcloud_label")
+    override val readsLinksItself: Boolean get() = BridgePlugin.builtIn
 
     override fun isConfigured(ctx: Env): Boolean =
         BridgePlugin.installed(ctx) && runCatching { call(ctx, "soundcloud.status").containsKey("connected") }.getOrDefault(false)
@@ -81,12 +42,6 @@ class SoundCloudBridgeProvider(override val slot: String = "") : MusicProvider, 
 
     /** Signed in, but the session has expired for good: Accounts says to sign in again. */
     fun sessionExpired(ctx: Env): Boolean = runCatching { call(ctx, "soundcloud.status").getString("expiredAt") != null }.getOrDefault(false)
-
-    /** A public page needs no sign-in; the account's sets and likes do. */
-    override fun canRead(ctx: Env, playlistId: String): Boolean = when {
-        isPage(playlistId) -> readsLinksItself || isConfigured(ctx)
-        else -> isConnected(ctx)
-    }
 
     override fun startAuth(ctx: Env) {
         if (BridgePlugin.packageName(ctx) == null) {
@@ -103,16 +58,13 @@ class SoundCloudBridgeProvider(override val slot: String = "") : MusicProvider, 
     override fun startOver(ctx: Env) { runCatching { call(ctx, "soundcloud.reset") }.onFailure { disconnect(ctx) } }
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx, "soundcloud.playlists") { j -> j.arr.mapNotNull { toPlaylist(it) }.logged(ctx, this, "playlists", j.arr.size) }
 
-    override suspend fun playlistInfo(ctx: Env, playlistId: String): Playlist =
-        if (isPage(playlistId) && readsLinksItself) SoundCloudProvider.playlistInfo(ctx, playlistId)
-        else io(ctx, "soundcloud.playlistInfo", playlistId) { j -> toPlaylist(j) ?: Playlist(playlistId, playlistId) }
+    override suspend fun accountInfo(ctx: Env, playlistId: String): Playlist =
+        io(ctx, "soundcloud.playlistInfo", playlistId) { j -> toPlaylist(j) ?: Playlist(playlistId, playlistId) }
 
-    override suspend fun playlistVersion(ctx: Env, playlistId: String): String? =
-        if (isPage(playlistId) && readsLinksItself) SoundCloudProvider.playlistVersion(ctx, playlistId)
-        else withContext(Dispatchers.IO) { call(ctx, "soundcloud.version", playlistId).getString("version") }
+    override suspend fun accountVersion(ctx: Env, playlistId: String): String? =
+        withContext(Dispatchers.IO) { call(ctx, "soundcloud.version", playlistId).getString("version") }
 
-    override suspend fun tracks(ctx: Env, playlistId: String): List<Track> {
-        if (isPage(playlistId) && readsLinksItself) return SoundCloudProvider.tracks(ctx, playlistId)
+    override suspend fun accountTracks(ctx: Env, playlistId: String): List<Track> {
         return withContext(Dispatchers.IO) {
             val out = ArrayList<Track>()
             var offset: Int? = 0
@@ -131,15 +83,7 @@ class SoundCloudBridgeProvider(override val slot: String = "") : MusicProvider, 
 
     override suspend fun likedCount(ctx: Env): LikedCount? = likedRead
 
-    override fun webSearchUrl(ctx: Env, query: String): String = "${SoundCloudPublic.SITE}/search/sounds?q=${Http.enc(query)}"
-
-    override suspend fun search(ctx: Env, track: Track): List<Track> {
-        if (track.kind.isNotEmpty()) return emptyList()
-        val q = listOfNotNull(track.artists.firstOrNull()?.let { Matcher.searchArtist(it) }, Matcher.searchTitle(track.title)).joinToString(" ")
-        val r = io(ctx, "soundcloud.search", q) { j -> j.arr.mapNotNull { toTrack(it) } }
-        if (r.isNotEmpty()) return r
-        return io(ctx, "soundcloud.search", Matcher.searchTitle(track.title)) { j -> j.arr.mapNotNull { toTrack(it) } }
-    }
+    override suspend fun find(ctx: Env, query: String): List<Track> = io(ctx, "soundcloud.search", query) { j -> j.arr.mapNotNull { toTrack(it) } }
 
     override suspend fun createPlaylist(ctx: Env, name: String, description: String): Playlist =
         io(ctx, "soundcloud.create", null, Bundle().apply { putString("name", name); putString("description", description) }) { j ->
@@ -156,7 +100,6 @@ class SoundCloudBridgeProvider(override val slot: String = "") : MusicProvider, 
 
     /** A set's artwork, as the web app's "Edit" sends it. An older plugin does not know the method: no cover ([BridgePlugin.setCover]). */
     override val canSetCover: Boolean get() = BridgePlugin.knows("soundcloud.setCover")
-    override val coverIsV2: Boolean get() = true
     override suspend fun setPlaylistCover(ctx: Env, playlistId: String, jpeg: ByteArray) =
         BridgePlugin.setCover("soundcloud.setCover", playlistId, jpeg) { m, id, extras -> call(ctx, m, id, extras) }
 
@@ -193,9 +136,6 @@ class SoundCloudBridgeProvider(override val slot: String = "") : MusicProvider, 
         return Playlist(id, j["name"].str ?: "", j["count"]?.long?.toInt() ?: -1, ownedByMe = j["owned"].bool != false, description = j["description"].str.orEmpty(), imageUrl = BridgeImages.of(j))
     }
 
-    /** SoundCloud's track object, read exactly as the public-link reader reads it; a like's date when there is one. */
-    private fun toTrack(j: JsonElement?): Track? = SoundCloudPublic.parseTrack(j, Durations.parseInstant(j["liked_at"].str))
-
     private suspend fun <T> io(ctx: Env, method: String, arg: String? = null, extras: Bundle? = null, map: (JsonElement?) -> T): T =
         withContext(Dispatchers.IO) { map(parseJson(call(ctx, method, arg, extras).getString("json") ?: "")) }
 
@@ -214,8 +154,5 @@ class SoundCloudBridgeProvider(override val slot: String = "") : MusicProvider, 
 
     companion object {
         const val LOGIN_ACTION = "com.xlollx.songport.ytmbridge.SOUNDCLOUD_LOGIN"
-
-        /** The path of a public page, as a pasted link gives it, rather than a set of the account. */
-        fun isPage(playlistId: String): Boolean = '/' in playlistId
     }
 }

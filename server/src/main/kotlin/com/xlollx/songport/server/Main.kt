@@ -23,7 +23,6 @@ import com.xlollx.songport.providers.GaanaProvider
 import com.xlollx.songport.providers.JioSaavnProvider
 import com.xlollx.songport.providers.NeteaseProvider
 import com.xlollx.songport.providers.QqMusicProvider
-import com.xlollx.songport.providers.SoundCloudProvider
 import com.xlollx.songport.providers.PlexProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.Providers.Factory
@@ -41,10 +40,9 @@ import java.io.File
  * The connectors a server can use: the official APIs, the personal servers, YouTube Music, Spotify
  * and Deezer with cookies pasted from a browser (unofficial: [CookieConnector]), and public
  * SoundCloud, NetEase Cloud Music and QQ Music public links as read-only sources (unofficial too:
- * [SoundCloudProvider], [NeteaseProvider], [QqMusicProvider]). The other web
- * connectors (Amazon Music, Apple Music without a key) run the service's own web player in an
- * Android WebView, and Apple Music's official route signs in with MusicKit JS in one too: none of
- * them exists without a phone.
+ * [SoundCloudWebServerProvider], [NeteaseProvider], [QqMusicProvider]). Apple Music's official route signs in
+ * with MusicKit JS in an Android WebView and exists only on the phone; here it is its web player's
+ * session ([AppleWebServerProvider]).
  *
  * [officialOnly] (the Microsoft Store's package, like the app's Play build) leaves the unofficial
  * ones out: the official APIs, the personal servers, Last.fm, ListenBrainz and files remain.
@@ -77,6 +75,7 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
     listOfNotNull(
         Factory(SpotifyProvider.SERVICE) { SpotifyProvider(it) },
         Factory(SpotifyWebServerProvider.SERVICE) { SpotifyWebServerProvider(it) }.takeUnless { officialOnly },
+        Factory(AppleWebServerProvider.SERVICE) { AppleWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(YouTubeProvider.SERVICE) { YouTubeProvider(it) },
         Factory(YtmServerProvider.SERVICE) { YtmServerProvider(it) }.takeUnless { officialOnly },
         Factory(TidalProvider.SERVICE) { TidalProvider(it) },
@@ -90,6 +89,9 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         Factory(QobuzWebServerProvider.SERVICE) { QobuzWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(GaanaWebServerProvider.SERVICE) { GaanaWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(AudiomackWebServerProvider.SERVICE) { AudiomackWebServerProvider(it) }.takeUnless { officialOnly },
+        Factory(AmazonWebServerProvider.SERVICE) { AmazonWebServerProvider(it) }.takeUnless { officialOnly },
+        // Public links read without a sign-in, as before 2.6, and the account's own sets and likes with one.
+        Factory(SoundCloudWebServerProvider.SERVICE) { SoundCloudWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(TunefindWebServerProvider.SERVICE) { TunefindWebServerProvider(it) }.takeUnless { officialOnly },
         Factory(SubsonicProvider.SERVICE) { SubsonicProvider(it) },
         Factory(KoelProvider.SERVICE) { KoelProvider(it) },
@@ -121,7 +123,6 @@ private fun installServerConnectorsOnly(officialOnly: Boolean) = Providers.insta
         com.xlollx.songport.providers.ShazamProvider,
         // A playlist file kept online, from its link (2.2): no service involved, so on every build.
         com.xlollx.songport.providers.PlaylistUrlProvider,
-        SoundCloudProvider.takeUnless { officialOnly },
         NeteaseProvider.takeUnless { officialOnly },
         AnghamiProvider.takeUnless { officialOnly },
         QqMusicProvider.takeUnless { officialOnly },
@@ -244,10 +245,15 @@ fun launch(
     // Merch and Concerts: the artists' own sites, found beyond MusicBrainz (Wikidata) and read for their shop and dates.
     com.xlollx.songport.sync.ArtistSites.enabled = true
     installServerConnectors(officialOnly)
+    // The web connectors' browser (docs/desktop-webengine.md): Desktop's own Chrome or Edge, the browser container of Docker.
+    RemoteBrowser.ownNames = (config.extraHosts + runCatching { java.net.URI(config.baseUrl).host }.getOrNull()).filterNotNull().map { it.lowercase() }.toSet()
+    BrowserEngine.configure(edition, System.getenv(), officialOnly, java.awt.GraphicsEnvironment.isHeadless(), config.dataDir, sharedRoot ?: config.dataDir)
     // A personal server's two addresses that both failed: each try, in the log.
     com.xlollx.songport.net.ServerAddresses.log = { Log.add("server", it) }
     val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions)
     ServerPlugins.installSources(env, edition)
+    env.log("browser", BrowserEngine.place?.let { "sign-in in the browser: ${it.name}" } ?: "no browser for signing in (${BrowserEngine.missing ?: "off"}): the web connectors take pasted sessions")
+    (BrowserEngine.place as? RemoteBrowser)?.greet { env.log("browser", it) }
     // A first start: the services the server offers are not listed until the user adds them, as in the app.
     if (!env.store.data.settings.connectorsInit) env.store.updateSettings { it.copy(connectorsInit = true) }
 

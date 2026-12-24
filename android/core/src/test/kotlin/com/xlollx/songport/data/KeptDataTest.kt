@@ -277,6 +277,7 @@ class KeptDataTest {
         "<fileName>" to ENCRYPTED, "amazon_session" to ENCRYPTED, "\${name}_plain" to ENCRYPTED, "<plainName>" to ENCRYPTED,
 
         "api" to MISSED, // the API's token and what it may do, the webhook's address, secret and events
+        "amazon_notice" to DEVICE, // the user's yes to Amazon Music on Linux: another computer asks again
         "ui" to MISSED, // the look of the server's pages, the country of its concerts
         "lyrics_folders" to MISSED, "lyrics_state" to MISSED, "lidarr_send_later" to MISSED, "lidarr_sent_albums" to MISSED, // the server's lyrics and Lidarr
         "concert_diary" to MISSED, "lifetime" to MISSED, "discogs" to MISSED, // setlist.fm's diary, the listening export, the collection and wantlist read: to read again
@@ -320,6 +321,7 @@ class KeptDataTest {
         "users.json" to MISSED, "invites.json" to MISSED, "groups" to MISSED, // the people of a shared server, and the shared playlists it keeps for others
         "several-people" to DEVICE, "sessions.json" to DEVICE, "cli.json" to DEVICE, "\$FILE.tmp" to DEVICE, "updates.properties" to DEVICE, "uploads" to DEVICE, "unfinished" to DEVICE,
         "diagnostics.log" to DEVICE, "songport.log" to DEVICE, "device-logs" to DEVICE, "databases" to DEVICE,
+        "browser" to DEVICE, "browser.key" to DEVICE, // the profiles the web connectors sign in with; what the browser container knows this server by
         "plugin-registry" to AGAIN, "lyrics-misses.tsv" to AGAIN, "lists" to AGAIN,
     )
 

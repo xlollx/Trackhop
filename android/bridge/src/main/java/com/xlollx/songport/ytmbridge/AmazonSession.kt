@@ -9,7 +9,8 @@ import androidx.security.crypto.MasterKey
 /**
  * The Amazon Music session: cookies of the login completed in the WebView plus the regional domain
  * the account lives on (music.amazon.it, music.amazon.de, ...). Encrypted with the Android Keystore,
- * never handed to Trackhop.
+ * never handed to Trackhop. What each value means is [AmazonHost]'s, shared with Desktop and Docker;
+ * [AppAmazon] keeps them here.
  */
 object AmazonSession {
     @Volatile private var cached: SharedPreferences? = null
@@ -28,7 +29,7 @@ object AmazonSession {
     }
 
     fun cookies(ctx: Context): String? = prefs(ctx).getString("cookies", null)
-    fun domain(ctx: Context): String? = prefs(ctx).getString("domain", null)?.takeIf { AmazonClient.isMusicDomain(it) }
+    fun domain(ctx: Context): String? = AppAmazon(ctx).domain()
     fun account(ctx: Context): String? = prefs(ctx).getString("account", null)
     fun isConnected(ctx: Context): Boolean = cookies(ctx) != null && domain(ctx) != null
 
@@ -63,80 +64,35 @@ object AmazonSession {
         prefs(ctx).edit().putString("account", account).apply()
     }
 
-    /**
-     * The API headers of the player, captured while it was running, kept encrypted next to the
-     * session. They carry an access token, so they live here and are never handed to Trackhop.
-     */
-    fun saveHeaders(ctx: Context, headers: String, userAgent: String?, host: String?) {
-        prefs(ctx).edit()
-            .putString("headers", headers)
-            .putString("headers_ua", userAgent)
-            .putString("headers_host", host?.takeIf { AmazonClient.isMusicDomain(it) })
-            .putLong("headers_at", System.currentTimeMillis())
-            .apply()
-    }
+    /** One value of the session; the times are kept as numbers, as they always were. */
+    internal fun value(ctx: Context, key: String): String? =
+        if (key.endsWith("_at")) prefs(ctx).getLong(key, 0).takeIf { it != 0L }?.toString() else prefs(ctx).getString(key, null)
 
-    /**
-     * The host the player sends its API calls to, when it is not `gql.<player domain>`: the "Rest of
-     * Europe" accounts (Netherlands, Belgium…) use music.amazon.com with an EU-side API host.
-     */
-    fun saveGqlHost(ctx: Context, host: String) {
-        if (!AmazonClient.isGqlHost(host)) return
-        if (prefs(ctx).getString("gql_host", null) != host) BridgeNet.log("amazon", "the player's API host is $host")
-        prefs(ctx).edit().putString("gql_host", host).apply()
-    }
-    fun gqlHost(ctx: Context): String? = prefs(ctx).getString("gql_host", null)?.takeIf { AmazonClient.isGqlHost(it) }
-
-    /**
-     * What one of the player's skill API calls showed (issue #35): the host its library calls go to,
-     * its `x-amzn-*` headers (they carry the access token: kept here, encrypted, never logged) and its
-     * userHash. A null leaves the stored value as it is.
-     */
-    fun saveSkill(ctx: Context, host: String?, headers: String?, userHash: String?, userAgent: String?) {
+    /** Keeps [values] in one go; a null forgets its key. */
+    internal fun keep(ctx: Context, values: Array<out Pair<String, String?>>) {
         val e = prefs(ctx).edit()
-        if (host != null && AmazonSkillClient.isSkillHost(host)) e.putString("skill_host", host.lowercase())
-        if (headers != null) e.putString("skill_headers", headers).putLong("skill_headers_at", System.currentTimeMillis()).putString("skill_ua", userAgent)
-        if (userHash != null) e.putString("skill_user_hash", userHash)
-        e.apply()
-    }
-    fun skillHost(ctx: Context): String? = prefs(ctx).getString("skill_host", null)?.takeIf { AmazonSkillClient.isSkillHost(it) }
-    fun skillHeaders(ctx: Context): String? = prefs(ctx).getString("skill_headers", null)
-    fun skillHeadersAt(ctx: Context): Long = prefs(ctx).getLong("skill_headers_at", 0)
-    fun skillUserHash(ctx: Context): String? = prefs(ctx).getString("skill_user_hash", null)
-    fun skillUserAgent(ctx: Context): String? = prefs(ctx).getString("skill_ua", null)
-    /** The player was seen calling GraphQL on this install (its host or its headers were kept). */
-    fun gqlSeen(ctx: Context): Boolean = prefs(ctx).getString("gql_host", null) != null || headers(ctx) != null
-    /** The player's skill host and credentials were seen: the skill API can be tried. */
-    fun skillKnown(ctx: Context): Boolean = skillHost(ctx) != null && skillHeaders(ctx) != null
-
-    /** The API this account's player uses ([AmazonRoute.SKILL] or [AmazonRoute.GQL]); null until it was seen. */
-    fun api(ctx: Context): String? = prefs(ctx).getString("api", null)
-
-    /** Keeps the account's API; a change is logged once, when it happens. */
-    @Synchronized
-    fun setApi(ctx: Context, api: String) {
-        val was = api(ctx)
-        if (api == was) return
-        prefs(ctx).edit().putString("api", api).commit()
-        if (api == AmazonRoute.SKILL) {
-            val host = skillHost(ctx) ?: "its skill host"
-            BridgeNet.log("amazon", "Amazon Music: this account uses the ${if (host.startsWith("eu.")) "European " else ""}skill API ($host)")
-        } else if (was == AmazonRoute.SKILL) {
-            BridgeNet.log("amazon", "Amazon Music: this account's player uses GraphQL again")
+        for ((key, value) in values) when {
+            value == null -> e.remove(key)
+            key.endsWith("_at") -> e.putLong(key, value.toLongOrNull() ?: 0)
+            else -> e.putString(key, value)
         }
+        if (values.any { it.first == "api" }) e.commit() else e.apply()
     }
 
-    /** Forgets the player's mirrored headers (and where they were seen), keeping the session itself. */
-    fun forgetHeaders(ctx: Context) {
-        prefs(ctx).edit().remove("headers").remove("headers_ua").remove("headers_host").remove("headers_at").apply()
-        AmazonBridge.forget()
-    }
-
-    fun headers(ctx: Context): String? = prefs(ctx).getString("headers", null)
-    fun headersUserAgent(ctx: Context): String? = prefs(ctx).getString("headers_ua", null)
+    fun saveHeaders(ctx: Context, headers: String, userAgent: String?, host: String?) = AppAmazon(ctx).saveHeaders(headers, userAgent, host)
+    fun saveGqlHost(ctx: Context, host: String) = AppAmazon(ctx).saveGqlHost(host)
+    fun gqlHost(ctx: Context): String? = AppAmazon(ctx).gqlHost()
+    fun saveSkill(ctx: Context, host: String?, headers: String?, userHash: String?, userAgent: String?) = AppAmazon(ctx).saveSkill(host, headers, userHash, userAgent)
+    fun skillHost(ctx: Context): String? = AppAmazon(ctx).skillHost()
+    fun skillHeaders(ctx: Context): String? = AppAmazon(ctx).skillHeaders()
+    fun skillUserHash(ctx: Context): String? = AppAmazon(ctx).skillUserHash()
+    fun api(ctx: Context): String? = AppAmazon(ctx).api()
+    fun setApi(ctx: Context, api: String) = AppAmazon(ctx).setApi(api)
+    fun forgetHeaders(ctx: Context) = AppAmazon(ctx).forgetHeaders()
+    fun headers(ctx: Context): String? = AppAmazon(ctx).headers()
     /** The player page the headers were seen on: the account's real regional site. */
-    fun headersHost(ctx: Context): String? = prefs(ctx).getString("headers_host", null)
-    fun headersAt(ctx: Context): Long = prefs(ctx).getLong("headers_at", 0)
+    fun headersHost(ctx: Context): String? = AppAmazon(ctx).headersHost()
+    fun headersAt(ctx: Context): Long = AppAmazon(ctx).headersAt()
 
     /** Its storage was opened in this process already (a file written a moment ago may not be on disk yet). */
     internal val opened: Boolean get() = cached != null
@@ -192,15 +148,5 @@ object AmazonSession {
         seen
     }.getOrDefault(0)
 
-    /** Cookie names the jar would send twice to [url] (stale copies next to fresh ones), for diagnostics. */
-    fun duplicateCookies(url: String): List<String> = runCatching {
-        CookieManager.getInstance().getCookie(url).orEmpty().split(';').map { it.substringBefore('=').trim() }
-            .filter { it.isNotEmpty() }.groupingBy { it }.eachCount().filterValues { it > 1 }.keys.sorted()
-    }.getOrDefault(emptyList())
-
-    /** True when the cookie jar holds an Amazon authentication token (at-main, at-acbit, sess-at-*, ...). */
-    fun looksSignedIn(cookies: String?): Boolean = cookies != null && cookies.split(';').any {
-        val c = it.trim()
-        (c.startsWith("at-") || c.startsWith("sess-at-")) && c.substringAfter('=', "").trim().length > 20
-    }
+    fun looksSignedIn(cookies: String?): Boolean = AmazonCapture.looksSignedIn(cookies)
 }

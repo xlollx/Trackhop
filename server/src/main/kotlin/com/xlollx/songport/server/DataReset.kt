@@ -72,6 +72,8 @@ internal object DataReset {
     /** The data folder is emptied and the process stops: the next start is a first start. */
     fun reset(env: ServerEnv, runner: Runner): Int {
         runner.stop()
+        // The browser's profiles, which may be elsewhere (the browser container, a browser that is a Snap): each is a session too.
+        env.tokens.ids().forEach { BrowserEngine.forget(env.dataDir, it) }
         val n = wipe(env.dataDir)
         // After the answer has left. Whatever was still being written in the meantime goes too, then it stops.
         Thread {

@@ -824,6 +824,8 @@ $removals"""
         // The Quick Connect code's page only shows what was asked for: the POST that asked changed things.
         if (rest.drop(1) == listOf("quickconnect") && r.method == "GET") return quickConnectPage(r, provider)
         if (rest.drop(1) == listOf("plexsignin") && r.method == "GET") return plexSignInPage(r, provider)
+        // Signing in with the browser (BrowserWeb.kt): its page and its pictures are read with GET.
+        if (provider is CookieConnector && browserRoutes(r, provider, rest.drop(1))) return
         // Every action changes something: POST only, so a link or an image on another site can't.
         if (rest.size > 1 && r.method != "POST") return send(r.ex, 405, page("Not allowed", "<p><a href=\"$back\">Back</a></p>"))
         if (rest.size == 3 && rest[1] == "quickconnect" && rest[2] == "poll") return quickConnectPoll(r, provider)
@@ -862,7 +864,8 @@ $removals"""
             }
             "connect" -> {
                 if (provider is CookieConnector) {
-                    val result = runCatching { runBlocking { provider.connect(env, r.form["cookies"].orEmpty(), r.form["userAgent"]) } }
+                    if (!provider.pastes) return redirect(r.ex, back)
+                    val result = runCatching { runBlocking { provider.connect(env, r.form["cookies"].orEmpty(), pastedFrom(r)) } }
                     result.exceptionOrNull()?.let { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
                     env.log("auth", "${provider.id} connected (pasted session)")
                     // A Deezer Family account: the profile is chosen on the page it lands on (#82).
@@ -1127,7 +1130,15 @@ $removals"""
     private fun connectorPage(r: Req, p: MusicProvider) {
         val body = StringBuilder(notice(r))
         body.append(notWorkingHere(p))
-        if (p is CookieConnector) body.append(if (p is YtmServerProvider) ytmNote() else webPlayerNote(p))
+        // How the last browser sign-in ended, said once.
+        if (p is CookieConnector) EngineSessions.takeEnded(env, p.id)?.let { s ->
+            body.append("""<div class="card ${if (s.step == EngineSessions.Step.DONE) "ok" else "err"}">${h(s.message ?: env.text("browser_done_ok", s.site.name))}</div>""")
+        }
+        if (p is CookieConnector) {
+            // With a browser to sign in with, how to copy a session is said where one is pasted, further down.
+            body.append(webNote(p, steps = !offersBrowser(p))).append(amazonNotice(p))
+            if (p is AmazonWebServerProvider && p.isConnected(env)) p.stopped(env)?.let { body.append("""<div class="card err">${h(it)}</div>""") }
+        }
         // The app's note for File points to its own screens ("Save as file", Tools): here the list below says it.
         else if (p !is LocalFilesProvider) {
             body.append("""<div class="card"><p>${h(env.text(p.noteName))}</p>""")
@@ -1159,7 +1170,8 @@ $removals"""
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
             }
-            p is CookieConnector -> body.append(cookieForm(p))
+            AmazonNotice.asks(env, p) -> Unit
+            p is CookieConnector -> body.append(browserCard(p, r.ex.requestHeaders.getFirst("Accept-Language"))).append(if (p.pastes) cookieForm(p, folded = offersBrowser(p)) else "")
             p is CredentialsProvider -> {
                 val f = p.loginForm
                 // A sign-in that failed, or one that ended: the form as it was, without the secrets.
@@ -1201,7 +1213,9 @@ $removals"""
         body.append(accountCard(p))
         body.append("""<p>${Html.postButton("/connectors/${q(p.id)}/remove", if (p.slot.isEmpty()) "Remove from the list" else env.text("account_remove"), "danger",
             confirm = if (p.slot.isEmpty()) "Remove this service from the list?" else "${env.text("account_remove")}?")}</p>""")
-        send(r.ex, 200, page(p.label(env), body.toString()))
+        // A sign-in in the browser's window: the page looks again every few seconds until it ends.
+        val signingIn = p is CookieConnector && EngineSessions.signIn(env, p.id)?.running == true
+        send(r.ex, 200, page(p.label(env), body.toString(), refresh = if (signingIn) 3 else null))
     }
 
     /** Each YouTube Music account's profiles with their counts, read at most every ten minutes (two reads per profile). */
@@ -1291,48 +1305,74 @@ $removals"""
 <div class="row">${Html.postButton("/connectors/${q(p.id)}/youtube-empty-keep", "Keep it", "secondary")} ${Html.postButton("/connectors/${q(p.id)}/connect", "Sign in again")}</div></div>"""
     }
 
-    private fun ytmNote(): String = """<div class="card"><p><span class="badge">unofficial</span> <span class="alpha">experimental</span></p>
-<p>YouTube Music through the music.youtube.com web player, signed in with the cookies of a browser where you are signed in. Not an official API: Google can change it, or block it, at any time.</p>
-<p class="muted">Without the app's hidden browser every call is plain HTTP, which Google's abuse detection stops sooner, above all from a datacenter address: a server at home works best. When Google blocks this network, open music.youtube.com in a browser on the same network as this server, pass Google's check, then paste fresh cookies here. Signing out in that browser ends these cookies too. <a href="https://trackhop.org/guide/docker#youtube-music-unofficial">How to copy them</a></p></div>"""
+    /** What a web connector is; [steps]: and how to copy its session. */
+    private fun webNote(p: CookieConnector, steps: Boolean): String = (if (p is YtmServerProvider) ytmNote(steps) else webPlayerNote(p, steps)) + (if (steps) pasteSteps(p) else "") + "</div>"
+
+    private fun ytmNote(steps: Boolean): String = """<div class="card"><p><span class="badge">unofficial</span> <span class="alpha">experimental</span></p>
+<p>YouTube Music through the music.youtube.com web player${if (steps) ", signed in with the cookies of a browser where you are signed in" else ""}. Not an official API: Google can change it, or block it, at any time.</p>
+"""
+
+    /** How to copy the session of a browser for [p], as its form takes it. */
+    private fun pasteSteps(p: CookieConnector): String = when {
+        p is YtmServerProvider -> """<p class="muted">Without the app's hidden browser every call is plain HTTP, which Google's abuse detection stops sooner, above all from a datacenter address: a server at home works best. When Google blocks this network, open music.youtube.com in a browser on the same network as this server, pass Google's check, then paste fresh cookies here. Signing out in that browser ends these cookies too. <a href="https://trackhop.org/guide/docker#youtube-music-unofficial">How to copy them</a></p>"""
+        p.pasteHelp != null -> p.pasteHelp!!
+        !p.pastes -> ""
+        else -> {
+            val cookie = when (p) {
+                is AppleWebServerProvider -> "<code>media-user-token</code>"
+                is SoundCloudWebServerProvider -> "<code>oauth_token</code>"
+                is SpotifyWebServerProvider -> "<code>sp_dc</code> (and <code>sp_key</code>, <code>sp_t</code> when listed)"
+                else -> "<code>arl</code>"
+            }
+            """<p class="muted">In a desktop browser signed in to ${h(p.cookieSite)}, open the developer tools (F12), then <b>Application</b> (<b>Storage</b> in Firefox) › <b>Cookies</b> › <code>https://${h(p.cookieSite)}</code>, and copy $cookie as <code>name=value; name=value</code>. The <code>cookie:</code> header of any request to the site, a cookies.txt or a cookie-editor JSON export work too. They are as good as your password; signing out in that browser ends them: paste fresh ones then. <a href="https://trackhop.org/guide/docker#spotify-and-deezer-without-a-key-unofficial">How to copy them</a></p>"""
+        }
+    }
 
     /**
      * Spotify and Deezer without a key: the cookie that names the account is HttpOnly, so it is copied
      * from the developer tools' cookie list (or the Cookie header of a request) rather than from a script.
      */
-    private fun webPlayerNote(p: CookieConnector): String {
+    private fun webPlayerNote(p: CookieConnector, steps: Boolean): String {
         // Only the connectors still in alpha or beta say so; the stable ones are just "unofficial".
         val stage = if (p.alpha || p.beta) """ <span class="alpha">experimental</span>""" else ""
-        p.pasteHelp?.let { help ->
+        if (p.pasteHelp != null) {
             return """<div class="card"><p><span class="badge">unofficial</span>$stage</p>
 <p>${h(p.familyName)} through its own web player: no public API, no developer key. A free account syncs its presets, shown as the liked songs (add only); playlists of your own need its paid plan and are not handled yet. Not an official API: against ${h(p.familyName)}'s terms, it can stop working whenever the player changes.</p>
-$help</div>"""
+"""
         }
-        val (service, about, cookie) = when (p) {
-            is SpotifyWebServerProvider -> Triple(
-                "Spotify",
-                "Spotify without a developer key, through the open.spotify.com web player. The official route with your own key stays available as “Spotify”.",
-                "<code>sp_dc</code> (and <code>sp_key</code>, <code>sp_t</code> when listed)",
-            )
-            else -> Triple(
-                "Deezer",
-                "Deezer without an app id (Deezer no longer registers new ones), through the deezer.com web player.",
-                "<code>arl</code>",
-            )
+        // Signed in on the service's own page only: nothing to copy.
+        if (!p.pastes) return """<div class="card"><p><span class="badge">unofficial</span>$stage</p><p>${h(env.text(p.noteName))}</p>"""
+        val (service, about) = when (p) {
+            // The app's own notes, which say all of it.
+            is AppleWebServerProvider, is SoundCloudWebServerProvider -> null to env.text(p.noteName)
+            is SpotifyWebServerProvider -> "Spotify" to "Spotify without a developer key, through the open.spotify.com web player. The official route with your own key stays available as “Spotify”."
+            else -> "Deezer" to "Deezer without an app id (Deezer no longer registers new ones), through the deezer.com web player."
         }
         return """<div class="card"><p><span class="badge">unofficial</span>$stage</p>
-<p>${h(about)} Signed in with the cookies of a browser where you are signed in. Not an official API: against $service's terms, it can stop working whenever the player changes.</p>
-<p class="muted">In a desktop browser signed in to ${h(p.cookieSite)}, open the developer tools (F12), then <b>Application</b> (<b>Storage</b> in Firefox) › <b>Cookies</b> › <code>https://${h(p.cookieSite)}</code>, and copy $cookie as <code>name=value; name=value</code>. The <code>cookie:</code> header of any request to the site, a cookies.txt or a cookie-editor JSON export work too. They are as good as your password; signing out in that browser ends them: paste fresh ones then. <a href="https://trackhop.org/guide/docker#spotify-and-deezer-without-a-key-unofficial">How to copy them</a></p></div>"""
+<p>${h(about)}${if (steps) " Signed in with the cookies of a browser where you are signed in." else ""}${if (service != null) " Not an official API: against $service's terms, it can stop working whenever the player changes." else ""}</p>
+"""
     }
 
-    /** The pasted cookies: a Cookie header, cookies.txt or a JSON export, and optionally the browser's user agent. */
-    private fun cookieForm(p: CookieConnector): String =
+    /**
+     * The browser a pasted session comes from: the user agent typed beside it, else the browser that
+     * sent the form when its user said it is the same one (what it sends with every request).
+     */
+    private fun pastedFrom(r: Req): BrowserIdentity? = BrowserIdentity.pasted(r.form["userAgent"])
+        ?: r.form["samebrowser"]?.let { BrowserIdentity.of({ n -> r.ex.requestHeaders.getFirst(n) }) }?.takeUnless { phone(r) }
+    /** A phone's browser: the web players' desktop pages are not for it, and nobody copies cookies from one. */
+    private fun phone(r: Req): Boolean = r.ex.requestHeaders.getFirst("User-Agent").orEmpty().contains("Mobi") || r.ex.requestHeaders.getFirst("sec-ch-ua-mobile") == "?1"
+
+    /** The pasted cookies: a Cookie header, cookies.txt or a JSON export, and optionally the browser's user agent; [folded] under the browser's sign-in. */
+    private fun cookieForm(p: CookieConnector, folded: Boolean = false): String =
+        (if (folded) """<details class="card"><summary>${h(env.text("browser_paste_instead"))}</summary>""" + pasteSteps(p) else "") +
         """<form method="post" action="/connectors/${q(p.id)}/connect" class="card">
 <label>${h(p.pasteLabel)}</label>
 <textarea name="cookies" rows="6" required autocomplete="off" spellcheck="false" placeholder="${h(p.cookieExample)}  (the Cookie header, cookies.txt or a JSON export)"></textarea>
 <label>Your browser's user agent (optional)</label>
 <input type="text" name="userAgent" autocomplete="off" placeholder="Mozilla/5.0 … Chrome/… Safari/537.36">
+<label class="check"><input type="checkbox" name="samebrowser" checked> ${h(env.text("browser_same"))}</label>
 <p class="muted">Stored only in this server's data folder, readable by its owner only, and never written to the log.</p>
-<p><button>Connect</button></p></form>"""
+<p><button>Connect</button></p></form>""" + (if (folded) "</details>" else "")
 
     /**
      * Last.fm without an API key (#134): the signed-in last.fm web session, pasted as cookies, lets
@@ -1631,7 +1671,7 @@ if (location.hash.length > 1) {
         // Link-only sources need nothing added or connected: they are always offered as a source, and so
         // are the File playlists (Tools › File playlists works without adding File to the services: #138)
         // and the source a page sent here with ("Send to a service").
-        val list = (connected + Providers.services().filter { it.linkOnly || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)) + Providers.pluginSourcesOffered())
+        val list = (connected + Providers.services().filter { it.opensPublicLinks || it is LocalFilesProvider } + listOfNotNull(src?.takeIf(::usable)) + Providers.pluginSourcesOffered())
             .distinctBy { it.id }
         val dst = r.query["dst"]?.let { Providers.byId(it) }
         // A radio station or Shazam as the source: their own page, with the station or Shazam's playlist chosen.
@@ -1641,7 +1681,7 @@ if (location.hash.length > 1) {
         val srcPlaylist = r.query["srcPlaylist"].orEmpty()
         val body = StringBuilder(notice(r))
         // A file sent to a service goes to a service, not back into File (nor to Last.fm's loved tracks).
-        val targets = list.filter { it.canWrite && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists) }
+        val targets = list.filter { it.canWrite && usable(it) && (src == null || it.id != src.id) && (srcPlaylist.isEmpty() || it.canCreatePlaylists) }
         // Playlists that came from a file are a source of their own, with nothing connected too.
         val files = csvFiles().isNotEmpty()
         if (connected.isEmpty() && (!files || dst == null && targets.isEmpty())) {
@@ -1663,7 +1703,9 @@ ${if (srcPlaylist.isNotEmpty()) """<input type="hidden" name="srcPlaylist" value
             )
             return send(r.ex, 200, page("New sync", body.toString()))
         }
-        val srcLists = runCatching { if (src.linkOnly) emptyList() else runBlocking { src.libraryEntries(env, false) + src.playlists(env) } }
+        // Nothing to list where only a pasted link can be the source (SoundCloud without an account too).
+        val onlyLinks = src.linkOnly || src.opensPublicLinks && !usable(src)
+        val srcLists = runCatching { if (onlyLinks) emptyList() else runBlocking { src.libraryEntries(env, false) + src.playlists(env) } }
         val dstLists = runCatching { runBlocking { dst.libraryEntries(env, true) + dst.playlists(env).filter { it.ownedByMe } } }
         srcLists.exceptionOrNull()?.let { body.append("""<div class="card err">${h(src.label(env))}: ${h(it.message)}</div>""") }
         dstLists.exceptionOrNull()?.let { body.append("""<div class="card err">${h(dst.label(env))}: ${h(it.message)}</div>""") }
@@ -1671,12 +1713,12 @@ ${if (srcPlaylist.isNotEmpty()) """<input type="hidden" name="srcPlaylist" value
             """<option value="${h(p.id)}"${if (chosen.isNotEmpty() && p.id == chosen) " selected" else ""}>${h(p.name)}${if (p.trackCount >= 0) " (${p.trackCount})" else ""}</option>"""
         }
         val schedules = Schedule.values().joinToString("") { """<option value="${it.name}"${if (it == Schedule.DAILY) " selected" else ""}>${h(scheduleName(it))}</option>""" }
-        // A web plugin that opens links takes one pasted here too.
-        val alsoLinks = Providers.plugins()?.readsLinks(src.id) == true
+        // A web plugin that opens links takes one pasted here too, and so does SoundCloud beside the account's own.
+        val alsoLinks = src.opensPublicLinks || Providers.plugins()?.readsLinks(src.id) == true
         body.append(
             """<form method="post" action="/syncs" class="card">
 <input type="hidden" name="src" value="${h(src.id)}"><input type="hidden" name="dst" value="${h(dst.id)}">
-${if (src.linkOnly) """<label>Public link on ${h(src.label(env))}</label><input type="url" name="srcLink" required placeholder="${linkHint(src)}">"""
+${if (onlyLinks) """<label>Public link on ${h(src.label(env))}</label><input type="url" name="srcLink" required placeholder="${linkHint(src)}">"""
             else """<label>From ${h(src.label(env))}</label><select name="srcPlaylist"${if (alsoLinks) "" else " required"}>${opts(srcLists.getOrDefault(emptyList()), srcPlaylist)}</select>${if (alsoLinks) """<label>Or a link that ${h(src.label(env))} opens</label><input type="url" name="srcLink">""" else ""}"""}
 <label>To ${h(dst.label(env))}</label><select name="dstPlaylist">${if (dst.canCreatePlaylists) "<option value=\"\">A new playlist with the same name</option>" else ""}${opts(dstLists.getOrDefault(emptyList()))}</select>${synologyField(dst)}
 <label>Name of the sync (optional)</label><input type="text" name="name">
@@ -1694,7 +1736,7 @@ ${changesFields(null)}${coverField(null, dst)}${ratingsField(null, src, dst)}${p
         if (writesToSynology(dst) && r.form["synologyAck"] != "on") return redirect(r.ex, "$back&err=${q(env.text("synology_write_warning_body") + " " + env.text("synology_write_understand") + "?")}")
         // A link-only source (SoundCloud, NetEase, QQ Music): the pasted link, short links followed,
         // is the playlist, and reading its name now says at once whether it is public.
-        val linked = if (src.linkOnly || PluginSources.isPlugin(src.id) && !r.form["srcLink"].isNullOrBlank()) {
+        val linked = if (src.linkOnly || src.opensPublicLinks && !usable(src) || (src.opensPublicLinks || PluginSources.isPlugin(src.id)) && !r.form["srcLink"].isNullOrBlank()) {
             val path = runCatching { runBlocking { linkedPlaylist(src, r.form["srcLink"].orEmpty()) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }
                 ?: return redirect(r.ex, "$back&err=${q(wrongSourceHint(src, r.form["srcLink"].orEmpty()) ?: "Not a link to a public playlist on ${src.label(env)}.")}")
             runCatching { runBlocking { src.playlistInfo(env, path) } }.getOrElse { return redirect(r.ex, "$back&err=${q(it.message ?: "Error")}") }

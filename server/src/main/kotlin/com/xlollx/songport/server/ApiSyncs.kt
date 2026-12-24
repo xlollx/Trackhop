@@ -372,14 +372,14 @@ private fun Web.createSyncFromApi(b: JsonObject, json: (Int, JsonElement) -> Uni
     if (RadioConnectors.isRadio(src.id)) return createRadioSyncFromApi(b, src, t, givenId, json, error)
     if (src.id == RadioConnectors.SHAZAM) return createShazamSyncFromApi(b, t, givenId, json, error)
     val dst = t.text("service")?.let { Providers.byId(it) } ?: return error(404, "No target service with that id: see GET /api/v1/services.")
-    if (!src.linkOnly && !usable(src)) return error(409, "${src.label(env)} is not connected.")
+    if (!src.opensPublicLinks && !usable(src)) return error(409, "${src.label(env)} is not connected.")
     if (!usable(dst)) return error(409, "${dst.label(env)} is not connected.")
     if (dst.linkOnly || !dst.canWrite) return error(400, "${dst.label(env)} cannot be a destination.")
     // As the page: only playlists the services list (an id is a path or a URL part for some), and a
     // link-only source (SoundCloud, NetEase, QQ Music) from a link, read now to say whether it is public.
     val chosen = runCatching {
         runBlocking {
-            val linked = if (src.linkOnly || s.text("link") != null) {
+            val linked = if (src.linkOnly || src.opensPublicLinks && !usable(src) || s.text("link") != null) {
                 val text = s.text("link") ?: s.text("playlist").orEmpty()
                 val path = linkedPlaylist(src, text) ?: throw IllegalArgumentException(wrongSourceHint(src, text) ?: "Not a link to a public playlist on ${src.label(env)}.")
                 src.playlistInfo(env, path)

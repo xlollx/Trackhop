@@ -103,6 +103,10 @@ internal fun Web.settingsPage(r: Web.Req) {
                 val task = SignatureServer.startRemoval(env) ?: return redirect(r.ex, "/settings?err=${q("The line is already being taken off.")}#signature")
                 return redirect(r.ex, "/tools/task/${q(task.id)}")
             }
+            "browser" -> {
+                BrowserEngine.turn(env, r.form["browser"] == "on")
+                return redirect(r.ex, "/settings?ok=${q("Saved.")}#browser")
+            }
             "ticketmaster" -> {
                 saveTicketmasterKey(r.form)
                 return redirect(r.ex, "/settings?ok=${q("Saved.")}#ticketmaster")
@@ -160,6 +164,12 @@ internal fun Web.settingsPage(r: Web.Req) {
     body.append("""<form method="post" action="/settings" class="card" id="isrc"><input type="hidden" name="action" value="isrc"><h3>${h(env.text("settings_isrc"))}</h3>
 <label class="check"><input type="checkbox" name="isrc"${if (env.store.data.settings.isrcLookup) " checked" else ""}> ${h(env.text("settings_isrc_summary"))}</label>
 <p class="muted">${h(env.text("settings_isrc_desc"))}</p><p><button>Save</button></p></form>""")
+    // Signing in to the web connectors with the browser (BrowserWeb.kt): there where there is one, turned off here.
+    BrowserEngine.place?.let { place ->
+        body.append("""<form method="post" action="/settings" class="card" id="browser"><input type="hidden" name="action" value="browser"><h3>${h(env.text("browser_signin_button"))}</h3>
+<label class="check"><input type="checkbox" name="browser"${if (BrowserEngine.offFor(env)) "" else " checked"}> ${h(env.text("browser_setting", place.name))}</label>
+<p class="muted">${h(env.text("browser_setting_desc"))}</p><p><button>Save</button></p></form>""")
+    }
     // "Synced with Trackhop" at the end of the descriptions Trackhop writes (SignatureWeb.kt).
     body.append(signatureCard())
     body.append(playHistoryCard())

@@ -56,7 +56,7 @@ dependencies {
 // Trackhop Bridge repository copies it whole, so the files stay there. Only the files listed, which
 // import nothing from Android (the module's other files are left out); the rest comes from :ytm.
 def bridgeDir = file('../android/bridge/src/main/java')
-def bridgeClients = ['BridgeNet.kt', 'WebHost.kt', 'SpotifyWebClient.kt', 'DeezerWebClient.kt', 'LiveOneWebClient.kt', 'AnghamiWebClient.kt', 'QobuzWebClient.kt', 'GaanaWebClient.kt', 'AudiomackWebClient.kt', 'TunefindWebClient.kt']
+def bridgeClients = ['BridgeNet.kt', 'WebHost.kt', 'SpotifyWebClient.kt', 'DeezerWebClient.kt', 'LiveOneWebClient.kt', 'AnghamiWebClient.kt', 'QobuzWebClient.kt', 'GaanaWebClient.kt', 'AudiomackWebClient.kt', 'TunefindWebClient.kt', 'AppleWebClient.kt', 'DataDome.kt', 'SessionTurn.kt', 'SoundCloudBridge.kt', 'SoundCloudRenewal.kt', 'SoundCloudWebClient.kt', 'AmazonHost.kt', 'AmazonScripts.kt', 'AmazonQueries.kt', 'AmazonClient.kt', 'AmazonSkillClient.kt', 'AmazonCalls.kt']
 sourceSets.main.kotlin {
     srcDir(bridgeDir)
     exclude { e -> !e.directory && e.file.toPath().startsWith(bridgeDir.toPath()) && !(e.name in bridgeClients) }
@@ -71,8 +71,17 @@ def cliScripts = tasks.register('cliStartScripts', CreateStartScripts) {
     classpath = tasks.named('startScripts').get().classpath
     defaultJvmOpts = ['-XX:TieredStopAtLevel=1', '-XX:+UseSerialGC', '-Xmx128m']
 }
+// `trackhop-browser`, the browser container's own program (BrowserAgent.kt, the `browser` image).
+def browserScripts = tasks.register('browserStartScripts', CreateStartScripts) {
+    mainClass = 'com.xlollx.songport.server.BrowserAgent'
+    applicationName = 'trackhop-browser'
+    outputDir = layout.buildDirectory.dir('browser-scripts').get().asFile
+    classpath = tasks.named('startScripts').get().classpath
+    defaultJvmOpts = ['-XX:TieredStopAtLevel=1', '-XX:+UseSerialGC', '-Xmx96m']
+}
 distributions.main.contents {
     into('bin') { from(cliScripts) }
+    into('bin') { from(browserScripts) }
 }
 
 tasks.register('desktopLibs', Copy) {

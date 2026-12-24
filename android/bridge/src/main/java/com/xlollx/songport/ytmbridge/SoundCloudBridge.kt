@@ -1,6 +1,5 @@
 package com.xlollx.songport.ytmbridge
 
-import android.content.Context
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -8,9 +7,26 @@ import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
+ * What the SoundCloud client and its renewal need from where they run, besides [WebHost]: the app keeps
+ * the session with its Keystore and opens the site in a hidden WebView (SoundCloudApp.kt); on Desktop
+ * and Docker it is the computer's browser and the server's files. No Android here: the server compiles
+ * this file, [SoundCloudRenewal] and [SoundCloudWebClient] too.
+ */
+interface SoundCloudHost : WebHost {
+    /** Which sign-in the session is: what comes late from an earlier one is not kept. */
+    val turn: SessionTurn
+    /** The user agent the site's own page and scripts are read with, without the account. */
+    val pageUserAgent: String get() = userAgent
+    /** Keeps the cookies as the site's page left them. */
+    fun saveCookies(cookies: String)
+    /** The site opened where nobody looks at it, until it renews its own session: a token other than [old], or why not. */
+    fun openSite(old: String?): SoundCloudRenewal.Page
+}
+
+/**
  * SoundCloud through the web app's session. The user signs in on SoundCloud's site inside a WebView
  * (on a phone, the WebView's own mobile identity gets the mobile site, m.soundcloud.com). What is
- * kept (encrypted in [session], never handed to Trackhop) is the account's OAuth token, the web
+ * kept (encrypted, never handed to Trackhop) is the account's OAuth token, the web
  * app's `client_id` and the cookie jar (for DataDome's cookie).
  *
  * The token is the bearer the web app itself sends as `Authorization: OAuth <token>` to SoundCloud's
@@ -22,7 +38,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * mobile site's API calls go to api-mobi.soundcloud.com rather than api-v2.
  */
 object SoundCloudBridge {
-    val session = WebSession("soundcloud", listOf("soundcloud.com", "secure.soundcloud.com", "api-auth.soundcloud.com", "m.soundcloud.com"))
     const val SITE = "https://soundcloud.com"
     const val MOBILE_SITE = "https://m.soundcloud.com"
     const val LOGIN_URL = "https://soundcloud.com/signin"
@@ -35,7 +50,7 @@ object SoundCloudBridge {
     /** Every site whose cookie jar may hold `oauth_token`, the desktop one first. */
     val COOKIE_SITES = listOf(SITE, MOBILE_SITE, "https://secure.soundcloud.com")
 
-    fun oauthToken(cookies: String?): String? = WebSession.cookieValue(cookies, "oauth_token")
+    fun oauthToken(cookies: String?): String? = WebHost.cookieValue(cookies, "oauth_token")
     fun signedIn(cookies: String?): Boolean = oauthToken(cookies) != null
 
     // ---- where the session came from
@@ -105,14 +120,14 @@ object SoundCloudBridge {
      * id (api-mobi) is also kept apart, for the calls that go there, and stands in for the other
      * until one is seen.
      */
-    fun rememberClientId(ctx: Context, url: String) {
+    fun rememberClientId(host: SoundCloudHost, url: String) {
         val id = apiClientId(url) ?: return
         val mobi = url.toHttpUrlOrNull()?.host == API_MOBI
         if (mobi) {
-            if (session.get(ctx, "clientIdMobi") != id) session.put(ctx, "clientIdMobi", id)
-            if (session.get(ctx, "clientId") != null) return
+            if (host.get("clientIdMobi") != id) host.put("clientIdMobi", id)
+            if (host.get("clientId") != null) return
         }
-        if (session.get(ctx, "clientId") != id) session.put(ctx, "clientId", id)
+        if (host.get("clientId") != id) host.put("clientId", id)
     }
 
     // ---- localStorage, the last resort
@@ -209,62 +224,36 @@ object SoundCloudBridge {
     // ---- the session kept
 
     /** Keeps the token the sign-in found and where; the API host is found again for a new token. */
-    fun rememberToken(ctx: Context, found: Found) {
-        rememberRenewedToken(ctx, found)
-        session.put(ctx, "apiHost", null)
+    fun rememberToken(host: SoundCloudHost, found: Found) {
+        rememberRenewedToken(host, found)
+        host.put("apiHost", null)
         // A new sign-in: renewals may run again.
-        SoundCloudRenewal.clearStrikes(ctx)
-        session.put(ctx, "expiredAt", null)
+        SoundCloudRenewal.clearStrikes(host)
+        host.put("expiredAt", null)
     }
 
     /**
      * Keeps a token a renewal found ([SoundCloudRenewal]), and when: the same account's token, so the
      * API host that took the old one stays.
      */
-    fun rememberRenewedToken(ctx: Context, found: Found) {
-        session.put(ctx, "oauthToken", found.token)
-        session.put(ctx, "tokenSource", found.source)
-        session.put(ctx, "tokenAt", System.currentTimeMillis().toString())
+    fun rememberRenewedToken(host: SoundCloudHost, found: Found) {
+        host.put("oauthToken", found.token)
+        host.put("tokenSource", found.source)
+        host.put("tokenAt", System.currentTimeMillis().toString())
     }
 
     /** When the kept token was obtained (epoch ms); null for a session from before this was kept. */
-    fun tokenAt(ctx: Context): Long? = session.get(ctx, "tokenAt")?.toLongOrNull()
+    fun tokenAt(host: SoundCloudHost): Long? = host.get("tokenAt")?.toLongOrNull()
 
     /** The account's token: the one the sign-in kept, else (a session from 1.3.1 or before) the cookie. */
-    fun token(ctx: Context): String? = session.get(ctx, "oauthToken") ?: oauthToken(session.cookies(ctx))
-
-    /**
-     * Sign-out: the sites' web storage goes with their cookies ([WebSession.clear]), so a mobile site
-     * that kept its session in localStorage does not sign the next sign-in straight back in.
-     */
-    fun forgetWebStorage() {
-        runCatching {
-            android.os.Handler(android.os.Looper.getMainLooper()).post {
-                runCatching { android.webkit.WebStorage.getInstance().let { ws -> COOKIE_SITES.forEach(ws::deleteOrigin) } }
-            }
-        }
-    }
+    fun token(host: SoundCloudHost): String? = host.get("oauthToken") ?: oauthToken(host.cookies())
 
     /** Where the token was found (see [Found.source]); null for a session from before this was kept. */
-    fun tokenSource(ctx: Context): String? = session.get(ctx, "tokenSource")
-
-    /**
-     * The sign-in runs as the WebView itself (its own user agent, no desktop disguise, no scripts):
-     * soundcloud.com sits behind DataDome, which blocked the disguised WebView, whose user agent and
-     * client hints said desktop Chrome while everything else about it said Android. The API calls
-     * afterwards carry the user agent the sign-in ran with, so the two never disagree.
-     */
-    fun rememberUserAgent(ctx: Context, ua: String?) { session.put(ctx, "userAgent", ua?.takeIf { it.isNotBlank() }) }
-
-    /** The user agent of the sign-in; a session from before it was kept ran as desktop Chrome. */
-    fun userAgent(ctx: Context): String = session.get(ctx, "userAgent") ?: BridgeUa.desktop(ctx)
+    fun tokenSource(host: SoundCloudHost): String? = host.get("tokenSource")
 
     /** DataDome's cookie from the sign-in, which says this browser passed its checks. */
-    fun dataDomeCookie(cookies: String?): String? = WebSession.cookieValue(cookies, "datadome")
+    fun dataDomeCookie(cookies: String?): String? = WebHost.cookieValue(cookies, "datadome")
 
     /** What the person reads when DataDome refuses: no app named, the same text in every build. */
     const val BLOCKED = "SoundCloud blocked these requests as unusual activity: wait a while (an hour or more), then sign out of SoundCloud and sign in again, preferably on Wi-Fi"
-
-    /** The account's name, read once after sign-in. Blocking; never on the main thread. */
-    fun accountName(ctx: Context): String? = SoundCloudWebClient(ctx.applicationContext).me(refresh = true).second
 }

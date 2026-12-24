@@ -57,11 +57,11 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
 
     /** Checked before saving: the gateway must name a signed-in user. */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val cookies = pastedCookies(pasted, DOMAINS, "arl") ?: throw ProviderException(
             "These cookies hold no signed-in Deezer session (no arl cookie). Copy them from a browser where you are signed in to deezer.com.",
         )
-        val probe = Tokens(accessToken = cookies, extra = pastedUserAgent(userAgent)?.let { mapOf(ServerWebHost.UA to it) } ?: emptyMap())
+        val probe = Tokens(accessToken = cookies, extra = browser?.extra().orEmpty())
         val kv = cache(ctx)
         // Fresh cookies of the same Family account keep the profile chosen before (#82).
         val holderBefore = kv[DeezerWebClient.HOLDER]?.takeIf { it.isNotEmpty() }
@@ -124,6 +124,7 @@ class DeezerWebServerProvider(override val slot: String = "") : CookieConnector 
     override fun disconnect(ctx: Env) {
         ctx.tokens.clear(id)
         forget(ctx, cache(ctx))
+        BrowserEngine.forget(ctx.dataDir, id)
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> = io(ctx) { c -> c.libraryPlaylists().map { toPlaylist(it) } }.logged(ctx, this, "playlists")

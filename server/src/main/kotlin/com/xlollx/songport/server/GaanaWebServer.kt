@@ -52,7 +52,7 @@ class GaanaWebServerProvider(override val slot: String = "") : CookieConnector {
     override suspend fun completeAuth(ctx: Env, params: Map<String, String>, verifier: String) {}
 
     /** Checked before saving: the session must read the account's playlists. */
-    override suspend fun connect(ctx: Env, pasted: String, userAgent: String?) {
+    override suspend fun connect(ctx: Env, pasted: String, browser: BrowserIdentity?) {
         val seen = GaanaWebClient.sessionIn(pasted) ?: throw ProviderException(
             "This holds no Gaana session: copy a request to api.gaana.com of gaana.com as cURL (its address has token=).",
         )
@@ -61,7 +61,7 @@ class GaanaWebServerProvider(override val slot: String = "") : CookieConnector {
         kv[GaanaWebClient.TOKEN] = seen.token
         seen.deviceId?.let { kv[GaanaWebClient.DEVICE_ID] = it }
         seen.country?.let { kv[GaanaWebClient.COUNTRY] = it }
-        val extra = pastedUserAgent(userAgent)?.let { mapOf(ServerWebHost.UA to it) } ?: emptyMap()
+        val extra = browser?.extra().orEmpty()
         val account = withContext(Dispatchers.IO) {
             try {
                 GaanaWebClient(ServerWebHost(ctx, id, kv, Tokens(accessToken = "token", userName = "Gaana", extra = extra))).probe()
@@ -80,6 +80,7 @@ class GaanaWebServerProvider(override val slot: String = "") : CookieConnector {
     override fun disconnect(ctx: Env) {
         ctx.tokens.clear(id)
         cache(ctx).clear()
+        BrowserEngine.forget(ctx.dataDir, id)
     }
 
     override suspend fun playlists(ctx: Env): List<Playlist> =
