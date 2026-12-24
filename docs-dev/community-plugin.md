@@ -132,6 +132,19 @@ After the third review (23/12/2026):
 | A damaged list of reports was written over | `CommunityHistory.write` | C `aDamagedListIsKeptAside` |
 | Five a day from one installation | `CommunityDay` | C `fiveADayFromHere`, `theCountIsNotSent`, `aClockMovedOrADamagedCountBlocksNobody`; W `fiveADayWhicheverWayTheyAreSent`; U `afterFiveInADay…` |
 
+After the fourth review (V2, 23/12/2026; S `ReportShapesTest`, a line each in `shapes.tsv`):
+
+| Finding | Enforced in | Tested by |
+|---|---|---|
+| C-1 a page or a text after "body:" | `ReportText.texts`; the plugin app writes only its kind and length (`refusalBody`) | S `aPageOrATextIsItsLength`; `AmazonRefusalBodyTest` |
+| C-2 the log of plugin apps nobody read | `PluginReports.FIRST_READ` (1.15.6) | `PluginReportsTest` `theLogOfAnOldPluginAppStaysOut` |
+| C-3 ids of playlists that are in no sync | `ReportShapes.playlists`, `ReportText.build` (shared playlists, collections) | S `aPlaylistsIdIsThePersons` |
+| C-4 to C-6 secrets in pieces, servers at home, people | `ReportShapes` | S `nothingOfTheReviewsLinesLeaves`, `aServerAtHomeWithoutAnAddress` |
+| C-7 the plugin app's name | `ReportShapes.noBridge` | S `thePluginAppIsNotNamedInAnyForm` |
+| A very long line ended the report with an error (found while closing these) | `ReportText.MAX_READ`; no group repeats without a bound | S `aVeryLongLineNeitherFailsNorHangs`, `aLongLineIsCutBetweenTwoWords` |
+
+A phone's regular expressions are not the JVM's: `CommunityFlowTest` runs the same lines, and very long ones, on an emulator.
+
 ## To test on the real project, after the owner's steps
 
 1. `select community._acl_ok();` gives true; the answer of step 16; `show log_statement; show log_min_duration_statement; show pgaudit.log;`:
@@ -158,6 +171,8 @@ A new `schema.sql` or `remove_old_kit.sql` needs a new permalink in the steps, i
   A name of ordinary words only is pointed at, unless the log writes it as a name or with its own capitals ("Summer Hits").
 - A plugin's name like `Track hop` or `Tr4ckhop` passes the name rule.
 - An account's name of one or two letters is pointed at, not hidden, in free text.
+- Pointed at, not hidden: a person's name Trackhop does not know, a phone number without `+`, a known name in lookalike letters. Neither: a phone number,
+  an e-mail or the word "Bearer" in lookalike or full-width letters. No code of ours writes them (the rows `seen` and `stays` of `shapes.tsv`).
 
 - A send whose answer never arrived has a name of its device alone (it starts with U, which is in no code). Until it is found that
   name means nothing to the developer. If the same text is sent again meanwhile, two reports arrive.
