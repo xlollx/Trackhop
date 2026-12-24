@@ -87,7 +87,7 @@ internal object FullBackupServer {
 
     /** What a set-up needs and is not here, a sentence each with what to do; as the app's missingLines. */
     fun missingLines(missing: List<PluginNeeds.Missing>): List<String> = missing.mapNotNull { m ->
-        val what = m.names.joinToString(", ")
+        val what = m.names.joinToString(", ") + if (m.more > 0) " and ${m.more} more" else ""
         val wait = "Syncs that need it: ${m.syncs}. They are kept, and their schedules wait"
         when (m.kind) {
             PluginNeeds.Kind.APP -> "The connector plugin for $what is not installed here. $wait for it."

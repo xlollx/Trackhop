@@ -5148,4 +5148,5 @@
     <string name="backup_file_not_whole">Questo file non è intero: è stato tagliato, o modificato dopo il salvataggio. Riprendilo da dove è stato salvato.</string>
     <string name="backup_file_newer">Questo file viene da un Trackhop più recente. Prima aggiorna questo, poi ripristinalo.</string>
     <string name="backup_file_too_large">Questo file è troppo grande per la memoria di questo telefono. A pesare di più sono le playlist File: dove è stato salvato, cancella le copie che non ti servono e salvalo di nuovo.</string>
+    <string name="restore_missing_unknown">un servizio sconosciuto</string>
 </resources>

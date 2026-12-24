@@ -31,7 +31,8 @@ internal fun missingLines(ctx: Context, missing: List<PluginNeeds.Missing>, webS
         // The plugin list confirms it by itself, in a moment or at the next connection.
         PluginNeeds.Kind.LIST -> return@flatMap emptyList()
     }
-    listOfNotNull(ctx.getString(text, m.names.joinToString(", "), m.syncs), ctx.getString(R.string.restore_missing_sign_ins).takeIf { webSignIns && m.kind == PluginNeeds.Kind.APP })
+    val names = m.names.map { if (it == PluginNeeds.UNKNOWN) ctx.getString(R.string.restore_missing_unknown) else it } + listOfNotNull("+${m.more}".takeIf { m.more > 0 })
+    listOfNotNull(ctx.getString(text, names.joinToString(", "), m.syncs), ctx.getString(R.string.restore_missing_sign_ins).takeIf { webSignIns && m.kind == PluginNeeds.Kind.APP })
 }
 
 /** What is left to do after a restore: what is [missing] here ([missingLines]) and what is to be chosen [again]. */

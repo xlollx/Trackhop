@@ -5145,4 +5145,5 @@
     <string name="backup_file_not_whole">Diese Datei ist nicht vollständig: Sie wurde abgeschnitten oder nach dem Speichern verändert. Hole sie noch einmal von dort, wo sie gespeichert wurde.</string>
     <string name="backup_file_newer">Diese Datei stammt von einem neueren Trackhop. Aktualisiere zuerst dieses und stelle sie dann wieder her.</string>
     <string name="backup_file_too_large">Diese Datei ist zu groß für den Speicher dieses Telefons. Am meisten Platz brauchen die Datei-Playlists: Lösche dort, wo sie gespeichert wurde, die Kopien, die du nicht brauchst, und speichere sie neu.</string>
+    <string name="restore_missing_unknown">ein unbekannter Dienst</string>
 </resources>
