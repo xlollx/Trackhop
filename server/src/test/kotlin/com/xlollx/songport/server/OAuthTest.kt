@@ -269,6 +269,29 @@ class OAuthTest {
         assertEquals(201, http("POST", "/oauth/register", """{"redirect_uris":["http://127.0.0.1:33418/callback"]}""", "Content-Type", "application/json").statusCode())
     }
 
+    /** Cursor registers three addresses to go back to, one a link of its own that opens the app: refusing that one refused Cursor whole. */
+    @Test fun cursorRegistersWithItsOwnLink() {
+        Api.newToken(env)
+        val own = "cursor://anysphere.cursor-mcp/oauth/callback"
+        val clientId = register("Cursor", listOf(own, "https://www.cursor.com/agents/mcp/oauth/callback", "http://localhost:8787/callback"))
+        val (verifier, challenge) = pkce()
+        val page = http("GET", authorizePath(clientId, challenge, mapOf("redirect_uri" to own)), null, "Authorization", basic)
+        assertEquals(page.body(), 200, page.statusCode())
+        assertTrue(page.body(), page.body().contains("cursor://anysphere.cursor-mcp") && page.body().contains("opens the Cursor app"))
+        val to = consent(clientId, challenge, extra = mapOf("redirect_uri" to own))
+        assertTrue(to, to.startsWith("$own?code="))
+        assertEquals("st4te", param(to, "state"))
+        val got = token(mapOf("grant_type" to "authorization_code", "code" to param(to, "code")!!, "code_verifier" to verifier, "client_id" to clientId, "redirect_uri" to own, "resource" to "$PUBLIC/mcp"))
+        assertEquals(got.body(), 200, got.statusCode())
+        assertTrue(toolNames(json(got.body()).s("access_token")!!).isNotEmpty())
+        // A web address says nothing of an app.
+        assertFalse(http("GET", authorizePath(register(), challenge), null, "Authorization", basic).body().contains("opens the Cursor app"))
+        // Only Cursor's own part of those links, and no other app's.
+        for (bad in listOf("cursor://evil.example/cb", "cursor://someone.extension/oauth", "cursor:anysphere.cursor-mcp", "cursor://anysphere.cursor-mcp:80/cb", "cursor://anysphere.cursor-mcp/cb#x",
+            "cursor://user@anysphere.cursor-mcp/cb", "vscode://anysphere.cursor-mcp/cb", "ms-msdt://anysphere.x/cb", "file://anysphere.x/etc/passwd", "intent://anysphere.x/#Intent;end"))
+            assertEquals(bad, 400, http("POST", "/oauth/register", """{"redirect_uris":["$bad"]}""", "Content-Type", "application/json").statusCode())
+    }
+
     @Test fun aRefreshTokenSentAgainRenewsForAMinuteAndThenEndsTheGrant() {
         Api.newToken(env)
         var now = 1_000_000_000L

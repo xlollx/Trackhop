@@ -594,7 +594,14 @@ internal class OAuth(
 
         fun loopback(host: String?): Boolean = host?.lowercase()?.removePrefix("[")?.removeSuffix("]") in setOf("127.0.0.1", "localhost", "::1")
 
-        /** Why [uri] cannot be an assistant's redirect: https anywhere, plain http only to this computer; null when fine. */
+        /**
+         * Cursor's own link: Cursor registers three addresses to go back to, and one is not a web address but a link
+         * the computer opens in the app (cursor://anysphere.cursor-mcp/oauth/callback). Refusing it refuses Cursor
+         * whole. Only its own part of those links ("anysphere" is Cursor's maker): any other is an extension's.
+         */
+        fun cursorLink(u: URI): Boolean = u.scheme?.lowercase() == "cursor" && u.host?.lowercase()?.startsWith("anysphere.") == true && u.port == -1
+
+        /** Why [uri] cannot be an assistant's redirect: https anywhere, plain http only to this computer, and Cursor's own link; null when fine. */
         fun redirectProblem(uri: String): String? {
             if (uri.length > 500) return "A redirect address is at most 500 characters."
             val u = runCatching { URI(uri) }.getOrNull() ?: return "Not an address: $uri"
@@ -604,6 +611,7 @@ internal class OAuth(
             return when (u.scheme?.lowercase()) {
                 "https" -> null
                 "http" -> if (loopback(u.host)) null else "Plain http only for 127.0.0.1 or localhost: use https."
+                "cursor" -> if (cursorLink(u)) null else "Of the cursor:// links, only Cursor's own (cursor://anysphere…)."
                 else -> "Only https addresses (or http to 127.0.0.1)."
             }
         }
@@ -614,7 +622,11 @@ internal class OAuth(
             return (if (n.length > MAX_NAME) n.take(MAX_NAME - 1) + "…" else n).ifEmpty { "An unnamed assistant" }
         }
 
-        fun hostOf(uri: String): String = runCatching { URI(uri).host?.lowercase() }.getOrNull().orEmpty()
+        /** Where [uri] leads, for the person: its host, or "cursor://…" for [cursorLink], which is no website. */
+        fun hostOf(uri: String): String = runCatching { URI(uri).let { u -> if (cursorLink(u)) "cursor://" + u.host.lowercase() else u.host?.lowercase() } }.getOrNull().orEmpty()
+
+        /** A link that opens an app on the computer where the browser is, not a page. */
+        fun opensAnApp(uri: String): Boolean = runCatching { cursorLink(URI(uri)) }.getOrDefault(false)
 
         fun withQuery(base: String, params: List<Pair<String, String>>): String {
             val q = params.joinToString("&") { (k, v) -> "${enc(k)}=${enc(v)}" }
