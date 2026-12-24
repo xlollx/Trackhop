@@ -293,7 +293,7 @@ class SyncNotificationFlowTest : FlowTest() {
             waitFor("the first reading its source", 30_000) { FakeWorld.heldReads.get() >= 1 }
             val first = SyncState.running.value.keys.single()
             val others = jobs.map { it.id } - first
-            waitFor("Stop all offered beside its own Stop: ${ongoing().map { it.actionTitles() }}", 20_000) {
+            waitFor("Stop all offered beside its own Stop", 20_000) {
                 ongoing().singleOrNull()?.actionTitles() == listOf(s(R.string.sync_pause), s(R.string.sync_stop), s(R.string.sync_stop_all))
             }
             ongoing().single().action(s(R.string.sync_stop_all)).actionIntent.send()

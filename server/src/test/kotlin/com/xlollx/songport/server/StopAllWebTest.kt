@@ -1,7 +1,6 @@
 package com.xlollx.songport.server
 
 import com.sun.net.httpserver.HttpServer
-import com.xlollx.songport.Features
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.PlaylistRef
 import com.xlollx.songport.model.SyncJob
@@ -224,6 +223,27 @@ class StopAllWebTest {
         neverStarted(all - running.toSet())
         for (id in members) assertTrue("${last(id)}", last(id)!!.stopped)
         assertTrue(fb.lists["m"]!!.isEmpty() && fc.lists["m"]!!.isEmpty())
+    }
+
+    /** A server shared by several people keeps one record of what runs: Stop all is of one's own syncs. */
+    @Test fun anotherPersonsSyncsGoOn() {
+        val other = ServerEnv(tmp.newFolder("other"), Strings(emptyMap()), "http://127.0.0.1")
+        val theirs = Runner(other)
+        try {
+            other.store.upsertJob(SyncJob("q1", "Theirs", PlaylistRef("fa", "mix", "mix"), PlaylistRef("fc", null, "Theirs")))
+            val gate = CountDownLatch(1)
+            fa.gate = gate
+            theirs.start(other.store.job("q1")!!)
+            waitUntil("theirs at work") { fa.reading.get() == 1 }
+            assertFalse("nothing of one's own to stop", get("/").body().contains("/syncs/stop-all"))
+            runner.start(env.store.job("p1")!!)
+            waitUntil("both at work") { fa.reading.get() == 2 }
+            assertEquals("1", Json.parseToJsonElement(api("POST", "syncs/stop-all").body()).jsonObject["stopped"]!!.jsonPrimitive.content)
+            assertEquals(setOf("p1"), SyncState.stopping.value)
+            gate.countDown()
+            idle()
+            assertTrue(other.store.data.reports.single().ok)
+        } finally { theirs.stop() }
     }
 
     @Test fun theApiAndTheCommandLine() {
