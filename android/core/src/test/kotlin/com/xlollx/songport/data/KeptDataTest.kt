@@ -290,6 +290,7 @@ class KeptDataTest {
         "session_keep_alive" to DEVICE, "keepalive" to DEVICE, "server_alerts" to DEVICE, "unplayable_weekly" to DEVICE, "radio" to DEVICE, // when, and what was told
         "app_updates" to DEVICE, "self_update" to DEVICE, "app_update_notice" to DEVICE, "store_review" to DEVICE, "notification_ask" to DEVICE, "ideas" to DEVICE, "hints" to DEVICE, "oli" to DEVICE,
         "crash_log" to DEVICE, "host_log" to DEVICE,
+        "phone" to DEVICE, // the iPhone app's own: what a long sync does with the screen
 
         "artist_alerts" to AGAIN, "concert_alerts" to AGAIN, // what was seen: the first look says nothing
         "apple_favorites" to AGAIN, "plex_loved" to AGAIN, "apple_full_list_write" to AGAIN, "signed_in_users" to AGAIN, "library_scans" to AGAIN, "freshness" to AGAIN,

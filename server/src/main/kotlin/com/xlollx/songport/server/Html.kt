@@ -54,7 +54,7 @@ object Html {
      * A field takes the name of the label written just before it: a screen reader (VoiceOver, TalkBack, NVDA) says it, and a
      * tap on the words lands in the field. Forms are written all over the server: said once here, so none can forget it.
      */
-    internal const val FIELD_NAMES = """<script>(function(){var n=0;document.querySelectorAll('label:not([for])').forEach(function(l){if(l.control)return;var f=l.nextElementSibling;if(f&&!f.matches('input,select,textarea'))f=f.matches('label,form')?null:f.querySelector('input,select,textarea');if(!f||/^(hidden|radio|checkbox)$/.test(f.type)||f.labels&&f.labels.length)return;if(!f.id)f.id='field-'+(++n);l.htmlFor=f.id})})()</script>"""
+    internal const val FIELD_NAMES = """<script>(function(){var n=0;document.querySelectorAll('label:not([for])').forEach(function(l){if(l.control)return;var F='input,select,textarea',f=l.nextElementSibling,i=0;while(f&&i++<3&&f.matches('p,small,span')&&!f.querySelector(F))f=f.nextElementSibling;if(f&&!f.matches(F))f=f.matches('label,form')?null:f.querySelector(F);if(!f||/^(hidden|radio|checkbox)$/.test(f.type)||f.labels&&f.labels.length)return;if(!f.id)f.id='field-'+(++n);l.htmlFor=f.id})})()</script>"""
 
     private val NAV = listOf("/" to "Syncs", "/playlists" to "Playlists", "/connectors" to "Services", "/tools" to "Tools", "/log" to "Log", "/notifications" to "Notifications", "/settings" to "Settings")
 

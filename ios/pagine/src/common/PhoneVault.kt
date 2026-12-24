@@ -42,14 +42,15 @@ internal fun phoneVault(dir: File, secrets: Secrets, saved: (String) -> Unit): T
     }.onFailure { Log.add("storage", "the iPhone's Keychain cannot be used (${it.message}): the sign-ins are kept in the app's own folder") }.isSuccess
     if (!works) return JsonTokenVault(file, saved)
     if (!File(dir, "store.json").exists() && !file.exists()) secrets.names().forEach { secrets.delete(it) }
-    val vault = PhoneVault(secrets, saved)
     if (file.exists()) {
         val old = JsonTokenVault(file)
         val ids = old.ids()
-        // Newer than what the Keychain may have: a build that could not use it wrote here last.
-        ids.forEach { id -> old.get(id)?.let { vault.set(id, it) } }
+        // Newer than what the Keychain may have: a build that could not use it wrote here last. Nobody is told yet of what
+        // is saved: who listens is still being made.
+        val quiet = PhoneVault(secrets) {}
+        ids.forEach { id -> old.get(id)?.let { quiet.set(id, it) } }
         val again = PhoneVault(secrets) {}
         if (!old.damaged && ids.all { again.get(it) == old.get(it) }) { file.delete(); if (ids.isNotEmpty()) Log.add("storage", "${ids.size} sign-ins moved from tokens.json to the iPhone's Keychain") }
     }
-    return vault
+    return PhoneVault(secrets, saved)
 }

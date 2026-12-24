@@ -19,6 +19,16 @@ KNOWN = ("SignInFixesContractTest.aFirstSignInIsKeptWhenOnlyTheNameCouldNotBeRea
 CORE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../android/core")
 
 
+def why(program, out, test):
+    """What a test that does not end in its time is doing: where the processor is, for ten seconds (perf, on Linux only)."""
+    p = subprocess.Popen([program, f"--ktest_filter={test}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=CORE, env=dict(os.environ, TRACKHOP_FILES=os.path.join(out, "files")))
+    time.sleep(5); data = os.path.join(out, "perf.data")
+    subprocess.run(["perf", "record", "-q", "-F", "199", "-p", str(p.pid), "-o", data, "--", "sleep", "10"], capture_output=True); p.kill(); p.wait()
+    said = subprocess.run(["perf", "report", "-i", data, "--stdio", "--no-children", "-g", "none", "--percent-limit", "1.5"], capture_output=True, text=True).stdout
+    print(f"--- {test}: where the processor is"); print("\n".join(l[:220] for l in said.splitlines() if l.strip() and not l.startswith("#"))[:4000], flush=True)
+    if os.path.exists(data): os.remove(data)
+
+
 def main(program, out, front):
     program = os.path.abspath(program); out = os.path.abspath(out); os.makedirs(out, exist_ok=True)
     for part in ("main", "test"): shutil.copytree(f"{CORE}/src/{part}/resources", os.path.join(out, "files"), dirs_exist_ok=True)
@@ -73,6 +83,8 @@ def main(program, out, front):
     seen = sum(len(result[k]) for k in ("passed", "failed", "never ended", "crashed", "left out"))
     result["not run"] = sum(map(len, classes.values())) - seen   # @Ignore
     json.dump(result, open(os.path.join(out, "result.json"), "w"), indent=1)
+    if not front and shutil.which("perf"):
+        for test in {t.rpartition(".")[0]: t for t in result["never ended"]}.values(): why(program, out, test)
     for part in ("tmp", "files"): shutil.rmtree(os.path.join(out, part), ignore_errors=True)
     print({k: v if isinstance(v, (int, dict)) else len(v) for k, v in result.items()})
     for test in result["failed"] + result["crashed"]:

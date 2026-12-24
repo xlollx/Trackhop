@@ -8,8 +8,10 @@ typealias Before = kotlin.test.BeforeTest
 typealias After = kotlin.test.AfterTest
 
 object Assert {
-    fun assertEquals(expected: Any?, actual: Any?) = kotlin.test.assertEquals(expected, actual)
-    fun assertEquals(message: String?, expected: Any?, actual: Any?) = kotlin.test.assertEquals(expected, actual, message)
+    /** An Int and a Long that say the same number are the same for Java's assertEquals(long, long). */
+    private fun wide(x: Any?, other: Any?): Any? = if (x is Int && other is Long) x.toLong() else x
+    fun assertEquals(expected: Any?, actual: Any?) = kotlin.test.assertEquals(wide(expected, actual), wide(actual, expected))
+    fun assertEquals(message: String?, expected: Any?, actual: Any?) = kotlin.test.assertEquals(wide(expected, actual), wide(actual, expected), message)
     fun assertEquals(expected: Double, actual: Double, delta: Double) = kotlin.test.assertEquals(expected, actual, delta)
     fun assertEquals(message: String?, expected: Double, actual: Double, delta: Double) = kotlin.test.assertEquals(expected, actual, delta, message)
     fun assertNotEquals(unexpected: Any?, actual: Any?) = kotlin.test.assertNotEquals(unexpected, actual)

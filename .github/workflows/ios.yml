@@ -85,7 +85,10 @@ jobs:
       - name: The engine's tests, one class at a time
         if: ${{ !cancelled() && contains(inputs.linux_tasks, 'linkDebugTestLinuxX64') }}
         working-directory: ios
-        run: python3 prove/motore.py build/bin/linuxX64/debugTest/test.kexe "$RUNNER_TEMP/motore"
+        run: |
+          sudo apt-get install -y -q "linux-tools-$(uname -r)" > /dev/null 2>&1 || echo "no perf: the slow tests are only named"
+          sudo sysctl -q kernel.perf_event_paranoid=-1 kernel.kptr_restrict=0 || true
+          python3 prove/motore.py build/bin/linuxX64/debugTest/test.kexe "$RUNNER_TEMP/motore"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

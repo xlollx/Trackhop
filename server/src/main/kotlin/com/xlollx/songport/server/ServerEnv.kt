@@ -38,7 +38,7 @@ class ServerEnv(
     val sees: String? get() = if (may(Permissions.ADMIN)) null else owner
 
     override val store: FileStore = FileStore(dataDir).also { FileStore.install(it) }
-    override val tokens: TokenVault = JsonTokenVault.of(dataDir) { SessionsKeepAlive.works(this, it) }
+    override val tokens: TokenVault = JsonTokenVault.of(File(dataDir, "tokens.json")) { SessionsKeepAlive.works(this, it) }
 
     init {
         Texts.source = strings
