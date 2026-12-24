@@ -5129,6 +5129,7 @@
     <string name="songs_chat_not">このファイルから読めるチャットが見つかりません。Telegram Desktop では HTML ではなく JSON 形式（result.json）、WhatsApp では .txt ファイルか、それを含む .zip が必要です。</string>
     <string name="songs_chat_none">このチャットに曲は見つかりませんでした: 名前のある音声ファイル、曲へのリンク、「アーティスト - 曲名」の行がありません。</string>
     <string name="songs_chat_cut">このチャットには曲がとても多いため、最初の %1$d 曲だけを表示しています。</string>
+    <string name="time_machine_changed">このページを開いた後に、ほかの曲が増えたか消えました。もう一度確認してから選んでください。</string>
     <string name="error_undo_only_copied_from">これらの曲は元に戻せません。このマルチ同期は %1$s からコピーするだけで、そこには何も書き込みません。自分で追加してください。</string>
     <string name="note_removals_wait_listing">今回は削除しなかった曲：%1$d 曲。%2$s は数えている %4$d 曲のうち %3$d 曲しか返していないため、応答に含まれていないだけかもしれません。次以降の同期でもなければ削除します。今すぐ削除するには、プレビューを開いて確認してください。</string>
     <string name="note_multi_exact_unconfirmed">%2$s にあってマルチ同期にない曲（まだ削除していません）：%1$d 曲。このプレイリストは完全なコピーになったため、これらの曲は削除されます。プレビューを開いて確認してください。</string>
@@ -5176,4 +5177,14 @@
     <string name="whats_new_25_server_body">サーバーの検索が、サーバーにある曲を見落としたとき、Trackhop はそのアーティストの曲の中から探します。手動の検索ではそれらを先に表示し、結果も増えました。Plex、Jellyfin、Emby、Navidrome、Kodi、Lyrion、Mopidy などに対応しています。サーバーのアドレスは http:// なしで入力でき、https で応答がないときは、何を入力すればよいかを表示します。</string>
     <string name="whats_new_25_backup_title">バックアップを復元してもリストはそのまま</string>
     <string name="whats_new_25_backup_body">すでに使っている Trackhop では、ブロックリストとフォロー中のアーティストや会場は置き換えられず、ファイルの内容と統合されます。暗号化バックアップは、通知チャンネルのキーも Desktop や Docker との間で引き継ぎます。復元後は、自動バックアップとそのフォルダーのように自動では戻らないものも表示され、ボタンから選び直せます。</string>
+    <string name="merge_keep">最新の状態に保つ</string>
+    <string name="merge_keep_desc">Release Radar、Discover Weekly、Daily Mix のように自動で変わるプレイリスト向けです。選んだ間隔で、Trackhop がこれらから新しいプレイリストを作り直します。</string>
+    <string name="merge_keep_now">今入っている曲だけ</string>
+    <string name="merge_keep_now_desc">元のプレイリストから消えた曲は、新しいプレイリストからも消えます。手動で追加した曲も消えます。</string>
+    <string name="merge_keep_all">すべての曲を残す</string>
+    <string name="merge_keep_all_desc">新しい曲は最後に追加され、何も削除されないため、増え続けます。</string>
+    <string name="merge_keep_often">更新の間隔</string>
+    <string name="merge_keep_done">Trackhop が %2$d 個のプレイリストから「%1$s」を作成中で、今後も最新に保ちます（%3$s）。間隔はその同期で、元のプレイリストは「ツール › %4$s」で変更できます。</string>
+    <string name="merge_keep_no_removals">%1$s ではアプリがプレイリストから曲を削除できないため、新しいプレイリストはすべての曲を残すことしかできません。</string>
+    <string name="merge_keep_two">統合するプレイリストを 2 つ以上選んでください。</string>
 </resources>

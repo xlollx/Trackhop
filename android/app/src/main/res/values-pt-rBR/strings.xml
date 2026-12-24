@@ -5296,6 +5296,7 @@
     <string name="songs_chat_not">O Trackhop não consegue ler uma conversa neste arquivo. Do Telegram Desktop ele precisa do formato JSON (result.json), não HTML; do WhatsApp, o arquivo .txt ou o .zip que o contém.</string>
     <string name="songs_chat_none">Nenhuma música encontrada nesta conversa: nenhum arquivo de áudio com nome, nenhum link para uma música, nenhuma linha escrita como Artista - Título.</string>
     <string name="songs_chat_cut">Esta conversa cita muitas músicas: só as primeiras %1$d estão na lista.</string>
+    <string name="time_machine_changed">Outras músicas entraram ou saíram depois que esta página foi aberta. Olhe de novo e então escolha.</string>
     <string name="error_undo_only_copied_from">Não dá para colocar estas músicas de volta: esta sincronização múltipla só copia de %1$s e não grava nada lá. Adicione-as lá você mesmo.</string>
     <string name="note_removals_wait_listing">Não removidas por enquanto: %1$d. %2$s listou %3$d das %4$d músicas que conta, então estas podem estar faltando só na resposta. Se ainda faltarem em uma sincronização seguinte, serão removidas; para removê-las agora, abra a prévia e confirme.</string>
     <string name="note_multi_exact_unconfirmed">Ainda não removidas, músicas no %2$s que a sincronização múltipla não tem: %1$d. Esta playlist agora é uma cópia exata, então elas sairiam: abra a prévia para vê-las e confirme.</string>
@@ -5343,4 +5344,14 @@
     <string name="whats_new_25_server_body">Quando a busca do seu servidor deixa passar uma música que ele tem, o Trackhop olha entre as músicas daquele artista. Uma busca manual mostra essas primeiro e traz mais resultados. No Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy e outros. Você pode escrever o endereço do servidor sem http://, e se o https não responder, o Trackhop diz o que escrever.</string>
     <string name="whats_new_25_backup_title">Restaurar um backup mantém suas listas</string>
     <string name="whats_new_25_backup_body">Em um Trackhop já em uso, a lista de bloqueio e os artistas e locais que você segue são unidos aos do arquivo, não substituídos. O backup criptografado leva também as chaves dos canais de notificação, de e para o Desktop e o Docker. Ao restaurar, o Trackhop diz o que não volta sozinho, como backups automáticos e a pasta deles, com botões para escolher de novo.</string>
+    <string name="merge_keep">Manter atualizada</string>
+    <string name="merge_keep_desc">Para playlists que mudam sozinhas, como Release Radar, Discover Weekly ou um daily mix: o Trackhop preenche a nova playlist de novo a partir destas, com a frequência que você escolher.</string>
+    <string name="merge_keep_now">Só as músicas que elas têm agora</string>
+    <string name="merge_keep_now_desc">As músicas que saem destas playlists saem também da nova. As que você adicionar à mão também.</string>
+    <string name="merge_keep_all">Manter todas as músicas</string>
+    <string name="merge_keep_all_desc">As músicas novas vão para o fim e nada é removido: a playlist só cresce.</string>
+    <string name="merge_keep_often">Com que frequência</string>
+    <string name="merge_keep_done">O Trackhop está criando “%1$s” a partir de %2$d playlists e vai mantê-la atualizada (%3$s): mude a frequência na sincronização dela, e as playlists em Ferramentas › %4$s.</string>
+    <string name="merge_keep_no_removals">O %1$s não deixa os apps removerem músicas de uma playlist, então lá a nova só pode manter todas.</string>
+    <string name="merge_keep_two">Escolha pelo menos duas playlists para unir.</string>
 </resources>

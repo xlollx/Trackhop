@@ -76,6 +76,12 @@ Without that switch, Trackhop treats a playlist that loses most of its songs as 
 and holds the removals back for you to confirm: the right thing for your own playlists, not for
 Discover Weekly.
 
+## Several of them in one playlist
+
+To have Discover Weekly, Release Radar and your mixes in a single playlist, *Tools → New playlist
+from… → Merge*, pick them and tick **Keep it up to date**: Trackhop makes it again as often as you
+choose. [How it works](merge-playlists-remove-duplicates#merge-playlists-every-week-by-itself).
+
 ## Can I keep one playlist per week?
 
 Yes, by hand: *Tools → New playlist from… → Copy* makes a one-off copy of this week's Discover

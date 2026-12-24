@@ -504,11 +504,19 @@ interface MusicProvider {
     fun ownFiles(playlistId: String): List<com.xlollx.songport.sync.OwnFile> = emptyList()
 
     /**
-     * As the last [tracks] left them: entries of [playlistId] the service counts and that are no songs of
-     * its catalogue (the user's own files on Spotify). They are not missing from a listing without them.
-     * None for the liked songs, whose count ([likedCount]) is taken without the entries skipped.
+     * The entries of [playlistId] that the last [tracks] in this process left out because nobody can play
+     * them any more, and that its count still holds: their track ids, one for each entry. Empty where there
+     * are none, or the service does not say which they are. In a multi sync no such song is taken for removed.
      */
-    fun unlisted(playlistId: String): Int = if (playlistId == LIKED_ID) 0 else ownFiles(playlistId).size
+    fun stillCounted(playlistId: String): List<String> = emptyList()
+
+    /**
+     * As the last [tracks] left them: entries of [playlistId] the service counts and that are no songs of
+     * its catalogue (the user's own files on Spotify), or that nobody can play any more ([stillCounted]).
+     * They are not missing from a listing without them. None for the liked songs, whose count
+     * ([likedCount]) is taken without the entries skipped.
+     */
+    fun unlisted(playlistId: String): Int = if (playlistId == LIKED_ID) 0 else ownFiles(playlistId).size + stillCounted(playlistId).size
 
     /**
      * The list is worked out here, from rules over other lists ([RulesProvider]): a rule changed, or a list
@@ -524,13 +532,6 @@ interface MusicProvider {
 
     /** What the person should know of [listed], as [tracks] gave it: lines for the run's report. */
     fun readNotes(ctx: Env, listed: List<Track>): List<String> = emptyList()
-
-    /**
-     * The entries of [playlistId] that the last [tracks] in this process left out because nobody can play
-     * them any more, and that its count still holds: their track ids, one for each entry. Empty where there
-     * are none, or the service does not say which they are. In a multi sync no such song is taken for removed.
-     */
-    fun stillCounted(playlistId: String): List<String> = emptyList()
 
     /**
      * Songs [playlistId] held and lacks because this app wrote it again and never got to them, as the

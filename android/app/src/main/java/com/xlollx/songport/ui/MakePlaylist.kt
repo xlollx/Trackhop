@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -63,6 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
@@ -71,7 +74,12 @@ import com.xlollx.songport.R
 import com.xlollx.songport.model.Playlist
 import com.xlollx.songport.model.Track
 import com.xlollx.songport.providers.MusicProvider
+import com.xlollx.songport.data.Store
+import com.xlollx.songport.sync.ChangingPlaylists
+import com.xlollx.songport.sync.KeptMerge
 import com.xlollx.songport.sync.PlaylistOps
+import com.xlollx.songport.sync.Scheduler
+import com.xlollx.songport.sync.Timing
 import com.xlollx.songport.sync.Tools
 import kotlinx.coroutines.launch
 
@@ -98,6 +106,8 @@ private data class MakeInputs(
     /** A split by artist, album or songs: the parts with their final names, and the rest's name when it is one more playlist. */
     val splitParts: List<PlaylistOps.Part>, val restName: String?,
     val sortKey: PlaylistOps.SortKey, val thenKey: PlaylistOps.SortKey?, val groupKey: PlaylistOps.GroupKey, val name: String,
+    /** A merge kept up to date (sync/KeptMerge): each song once. */
+    val keep: Boolean = false,
 )
 
 /** One playlist of a split being chosen: [key] keeps its typed name while the picks change around it. */
@@ -122,7 +132,7 @@ private class MakePreview(val inputs: MakeInputs, val before: List<Pair<String, 
  */
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
+fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState, onSyncStarted: () -> Unit = {}, onGoToAccounts: () -> Unit = {}) {
     val ctx = LocalContext.current
     // For what goes on after the page: the app's own context, in the app's language.
     val app = remember(ctx) { AppLocale.wrap(ctx.applicationContext) }
@@ -135,6 +145,14 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
     var name by rememberSaveable(provider.id) { mutableStateOf("") }
     var nameEdited by rememberSaveable(provider.id) { mutableStateOf(false) }
     var dropDuplicates by rememberSaveable { mutableStateOf(true) }
+    // Merge › Keep it up to date: how often, and what becomes of the songs that leave the playlists merged.
+    var keep by rememberSaveable { mutableStateOf(false) }
+    var keepAll by rememberSaveable { mutableStateOf(false) }
+    var every by rememberSaveable { mutableStateOf(KeptMerge.EVERY) }
+    var at by rememberSaveable { mutableStateOf("09:00") }
+    var days by rememberSaveable { mutableStateOf("") }
+    // The sync just made this way, said until it is dismissed.
+    var kept by rememberSaveable(provider.id) { mutableStateOf<String?>(null) }
     var splitSize by rememberSaveable { mutableStateOf("50") }
     var sortKey by rememberSaveable { mutableStateOf(PlaylistOps.SortKey.ARTIST) }
     var thenKey by rememberSaveable { mutableStateOf<PlaylistOps.SortKey?>(null) }
@@ -189,6 +207,7 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
         else -> stringResource(R.string.tools_make_shuffled_suffix, first.name)
     }
     val shownName = if (nameEdited) name else suggested
+    val keeps = op == Op.MERGE && keep
     val byPicks = op == Op.SPLIT && splitMode != null && splitMode != SplitMode.SIZE
     val base = shownName.trim()
     val firstTracks = first?.let { loaded[it.id] }
@@ -241,7 +260,7 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
 
     val inputs = MakeInputs(
         op, picked.map { it.id }, dropDuplicates, splitMode, splitSize, if (byPicks) planned.map { it.part } else emptyList(), restName,
-        sortKey, thenKey, groupKey, base,
+        sortKey, thenKey, groupKey, base, keeps,
     )
 
     suspend fun tracksOf(pl: Playlist): List<Track> = loaded[pl.id] ?: provider.tracks(app, pl.id).also { loaded = loaded + (pl.id to it) }
@@ -249,7 +268,7 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
     /** What [i] makes from [sources]: pure functions of PlaylistOps, so the preview is exactly what Create makes. */
     fun plan(i: MakeInputs, sources: List<List<Track>>): List<Pair<String, List<Track>>> = when (i.op) {
         Op.COPY -> listOf(i.name to sources.first())
-        Op.MERGE -> listOf(i.name to PlaylistOps.merge(sources, i.dropDuplicates))
+        Op.MERGE -> listOf(i.name to if (i.keep) KeptMerge.songs(sources) else PlaylistOps.merge(sources, i.dropDuplicates))
         Op.SPLIT -> when (i.splitMode) {
             null -> emptyList()
             SplitMode.SIZE -> PlaylistOps.split(sources.first(), i.splitSize.toInt()).mapIndexed { n, part ->
@@ -305,9 +324,22 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
             }
             Spacer(Modifier.height(8.dp))
             when (op) {
-                Op.MERGE -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = dropDuplicates, onCheckedChange = { dropDuplicates = it })
-                    Text(stringResource(R.string.tools_make_drop_duplicates))
+                Op.MERGE -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Kept up to date it holds each song once: the tick is on, and not a choice.
+                    TickRow(stringResource(R.string.tools_make_drop_duplicates), null, dropDuplicates || keep, enabled = !keep) { dropDuplicates = it }
+                    TickRow(stringResource(R.string.merge_keep), stringResource(R.string.merge_keep_desc), keep, Modifier.testTag("merge_keep")) { keep = it }
+                    if (keep) {
+                        if (provider.serviceId == "spotify" && picked.any { ChangingPlaylists.madeBySpotify(it.name) }) {
+                            SpotifyOwnPlaylistNote(quickRoute = com.xlollx.songport.providers.BridgePlugin.installed(ctx), onConnect = onGoToAccounts)
+                        }
+                        if (provider.canRemoveTracks) TwoAnswers(
+                            stringResource(R.string.merge_keep_now) to stringResource(R.string.merge_keep_now_desc),
+                            stringResource(R.string.merge_keep_all) to stringResource(R.string.merge_keep_all_desc), second = keepAll,
+                        ) { keepAll = it }
+                        else Text(stringResource(R.string.merge_keep_no_removals, provider.displayName), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.merge_keep_often), style = MaterialTheme.typography.titleSmall)
+                        TimingPicker(every, at, days, onEvery = { every = it }, onAt = { at = it }, onDays = { days = it }, manual = false)
+                    }
                 }
                 Op.SPLIT -> if (first != null) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // The one question first: how to split, each answer with what it makes.
@@ -468,6 +500,14 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
                 partly = { p -> app.getString(R.string.tools_make_partly, p.made, p.parts.size) },
                 away = { android.widget.Toast.makeText(app, it, android.widget.Toast.LENGTH_LONG).show() },
             )
+            // Made and kept up to date: what was done, and where it is changed.
+            kept?.let { id -> remember(id) { Store.get(ctx).job(id) } }?.let { job ->
+                NoticeBox(title = job.name, text = KeptMerge.said(ctx.env, job, timingLabel(job)), error = false) {
+                    Button(onClick = onSyncStarted) { Text(stringResource(R.string.tab_syncs)) }
+                    TextButton(onClick = { kept = null }) { Text(stringResource(R.string.notice_dismiss)) }
+                }
+                Spacer(Modifier.height(10.dp))
+            }
             // Stopped after some of its playlists: how many are there, why, and the others on a tap.
             val left = making.left?.takeIf { it.provider == provider.id }
             if (left != null) {
@@ -502,6 +542,18 @@ fun MakePlaylistCard(provider: MusicProvider, snackbar: SnackbarHostState) {
                     Text(stringResource(R.string.tools_make_preview))
                 }
                 Button(enabled = !busy && !previewing && ready, onClick = {
+                    if (keeps) {
+                        try {
+                            val job = KeptMerge.make(app.env, provider, base, picked, keepAll || !provider.canRemoveTracks) {
+                                Timing.apply(it, every, at, days.split(",").mapNotNull { d -> d.trim().toIntOrNull() })
+                            }
+                            Scheduler.apply(app, job)
+                            Scheduler.runNow(app, job.id)
+                            // Done: the form is ready for another, and nothing is made twice by a second tap.
+                            kept = job.id; picked = emptyList(); nameEdited = false; name = ""; preview = null
+                        } catch (e: Exception) { scope.launch { snackbar.showSnackbar(e.userMessage(ctx)) } }
+                        return@Button
+                    }
                     val i = inputs
                     val chosen = picked
                     // What the preview showed, when nothing changed since: exactly that is made.
@@ -543,6 +595,36 @@ private fun SplitChoice(icon: androidx.compose.ui.graphics.vector.ImageVector, t
                 if (example != null) Text(example, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             RadioButton(selected = selected, onClick = null)
+        }
+    }
+}
+
+/** A tick with its name and, under it, what it does. */
+@Composable
+private fun TickRow(title: String, desc: String?, checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    Row(modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange), verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (desc != null) Text(desc, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** One of two answers, each with its name and what it does. */
+@Composable
+private fun TwoAnswers(first: Pair<String, String>, other: Pair<String, String>, second: Boolean, onSecond: (Boolean) -> Unit) {
+    Column(Modifier.selectableGroup()) {
+        listOf(first to false, other to true).forEach { (texts, value) ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = second == value, role = Role.RadioButton) { onSecond(value) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = second == value, onClick = null)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(texts.first, style = MaterialTheme.typography.bodyLarge)
+                    Text(texts.second, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
     }
 }

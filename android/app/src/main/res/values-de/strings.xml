@@ -5287,6 +5287,7 @@
     <string name="songs_chat_not">Trackhop kann in dieser Datei keinen Chat lesen. Von Telegram Desktop braucht es das Format JSON (result.json), nicht HTML; von WhatsApp die .txt-Datei oder das .zip, das sie enthält.</string>
     <string name="songs_chat_none">Kein Song in diesem Chat gefunden: keine Audiodatei mit Namen, kein Link zu einem Song, keine Zeile in der Form Künstler - Titel.</string>
     <string name="songs_chat_cut">Dieser Chat nennt sehr viele Songs: Nur die ersten %1$d sind aufgelistet.</string>
+    <string name="time_machine_changed">Seit dem Öffnen dieser Seite sind andere Songs dazugekommen oder gegangen. Sieh noch einmal nach und wähle dann.</string>
     <string name="error_undo_only_copied_from">Diese Songs lassen sich nicht zurücklegen: Diese Multi-Sync kopiert nur aus %1$s und schreibt dort nichts. Füge sie dort selbst hinzu.</string>
     <string name="note_removals_wait_listing">Vorerst nicht entfernt: %1$d. %2$s hat %3$d der %4$d Songs aufgelistet, die es zählt; diese fehlen also vielleicht nur in der Antwort. Fehlen sie bei einer späteren Synchronisierung immer noch, werden sie entfernt; um sie jetzt zu entfernen, öffne die Vorschau und bestätige.</string>
     <string name="note_multi_exact_unconfirmed">Noch nicht entfernt, Songs auf %2$s, die die Multi-Sync nicht hat: %1$d. Diese Playlist ist jetzt eine genaue Kopie, sie würden also entfernt: Öffne die Vorschau, um sie zu sehen, und bestätige.</string>
@@ -5334,4 +5335,14 @@
     <string name="whats_new_25_server_body">Übersieht die Suche deines Servers einen vorhandenen Titel, sieht Trackhop die Titel dieses Künstlers durch. Die Suche von Hand zeigt sie zuerst und bringt mehr Ergebnisse. Für Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy und andere. Die Adresse des Servers geht auch ohne http://, und wenn https nicht antwortet, sagt Trackhop, was zu schreiben ist.</string>
     <string name="whats_new_25_backup_title">Eine Wiederherstellung behält deine Listen</string>
     <string name="whats_new_25_backup_body">Nutzt du Trackhop schon, werden Sperrliste, gefolgte Künstler und Veranstaltungsorte mit denen der Datei vereint. Die verschlüsselte Sicherung bringt auch die Schlüssel der Benachrichtigungskanäle mit, von und zu Desktop und Docker. Danach sagt Trackhop, was nicht von selbst zurückkommt, etwa automatische Backups und ihr Ordner, mit Tasten zum Neuwählen.</string>
+    <string name="merge_keep">Aktuell halten</string>
+    <string name="merge_keep_desc">Für Playlists, die sich von selbst ändern, wie Release Radar, Discover Weekly oder ein Daily Mix: Trackhop füllt die neue Playlist immer wieder aus diesen, so oft du willst.</string>
+    <string name="merge_keep_now">Nur die Songs, die sie gerade haben</string>
+    <string name="merge_keep_now_desc">Songs, die aus diesen Playlists verschwinden, verschwinden auch aus der neuen. Von Hand hinzugefügte Songs ebenso.</string>
+    <string name="merge_keep_all">Alle Songs behalten</string>
+    <string name="merge_keep_all_desc">Neue Songs kommen ans Ende, nichts wird entfernt: Die Playlist wächst immer weiter.</string>
+    <string name="merge_keep_often">Wie oft</string>
+    <string name="merge_keep_done">Trackhop erstellt „%1$s“ aus %2$d Playlists und hält sie aktuell (%3$s): Wie oft, änderst du in ihrem Sync, und welche Playlists unter Werkzeuge › %4$s.</string>
+    <string name="merge_keep_no_removals">Bei %1$s können Apps keine Songs aus einer Playlist entfernen, dort kann die neue Playlist nur alle Songs behalten.</string>
+    <string name="merge_keep_two">Wähle mindestens zwei Playlists zum Zusammenführen.</string>
 </resources>

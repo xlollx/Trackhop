@@ -5285,6 +5285,7 @@
     <string name="songs_chat_not">Trackhop bu dosyada okuyabileceği bir sohbet bulamadı. Telegram Desktop\'tan HTML değil JSON biçimi (result.json) gerekir; WhatsApp\'tan .txt dosyası veya onu içeren .zip.</string>
     <string name="songs_chat_none">Bu sohbette şarkı bulunamadı: adı olan bir ses dosyası, şarkı bağlantısı veya Sanatçı - Başlık biçiminde yazılmış bir satır yok.</string>
     <string name="songs_chat_cut">Bu sohbette çok fazla şarkı var: yalnızca ilk %1$d tanesi listelenir.</string>
+    <string name="time_machine_changed">Bu sayfa açıldıktan sonra başka şarkılar geldi ya da gitti. Yeniden bak, sonra seç.</string>
     <string name="error_undo_only_copied_from">Bu şarkılar geri konulamıyor: bu çoklu senkronizasyon yalnızca %1$s listesinden kopyalar ve oraya hiçbir şey yazmaz. Onları orada kendin ekle.</string>
     <string name="note_removals_wait_listing">Şimdilik kaldırılmadı: %1$d. %2$s, saydığı %4$d şarkının %3$d tanesini listeledi; bunlar yalnızca yanıtında eksik olabilir. Sonraki bir senkronizasyonda da eksiklerse kaldırılırlar; şimdi kaldırmak için önizlemeyi açıp onaylayın.</string>
     <string name="note_multi_exact_unconfirmed">Henüz kaldırılmadı, %2$s üzerinde olup çoklu senkronizasyonda olmayan şarkılar: %1$d. Bu çalma listesi artık birebir kopya, yani kaldırılacaklar: görmek için önizlemeyi açın ve onaylayın.</string>
@@ -5332,4 +5333,14 @@
     <string name="whats_new_25_server_body">Sunucunun araması, sunucuda olan bir şarkıyı kaçırırsa Trackhop o sanatçının şarkılarına bakar. Elle arama önce onları gösterir ve daha çok sonuç verir. Plex, Jellyfin, Emby, Navidrome, Kodi, Lyrion, Mopidy ve diğerlerinde. Sunucunun adresini http:// olmadan yazabilirsin; https yanıt vermezse Trackhop ne yazacağını söyler.</string>
     <string name="whats_new_25_backup_title">Geri yüklenen yedek listelerini korur</string>
     <string name="whats_new_25_backup_body">Kullanılan bir Trackhop\'ta engel listesi ile takip ettiğin sanatçılar ve mekânlar dosyadakilerle birleştirilir, değiştirilmez. Şifreli yedek, bildirim kanallarının anahtarlarını da Desktop ve Docker\'a ve oradan taşır. Geri yüklemeden sonra Trackhop, otomatik yedekler ve klasörleri gibi kendiliğinden gelmeyenleri söyler, yeniden seçme düğmeleriyle.</string>
+    <string name="merge_keep">Güncel tut</string>
+    <string name="merge_keep_desc">Release Radar, Discover Weekly veya daily mix gibi kendiliğinden değişen listeler için: Trackhop yeni listeyi bunlardan, seçtiğin sıklıkta yeniden doldurur.</string>
+    <string name="merge_keep_now">Yalnızca şu an içlerindeki şarkılar</string>
+    <string name="merge_keep_now_desc">Bu listelerden çıkan şarkılar yeni listeden de çıkar. Elle eklediklerin de çıkar.</string>
+    <string name="merge_keep_all">Tüm şarkıları tut</string>
+    <string name="merge_keep_all_desc">Yeni şarkılar sona eklenir ve hiçbir şey çıkarılmaz; liste büyümeye devam eder.</string>
+    <string name="merge_keep_often">Ne sıklıkta</string>
+    <string name="merge_keep_done">Trackhop, %2$d listeden “%1$s” listesini oluşturuyor ve güncel tutacak (%3$s): sıklığını eşitlemesinden, listeleri Araçlar › %4$s bölümünden değiştirebilirsin.</string>
+    <string name="merge_keep_no_removals">%1$s, uygulamaların listeden şarkı çıkarmasına izin vermiyor; yeni liste orada yalnızca tüm şarkıları tutabilir.</string>
+    <string name="merge_keep_two">Birleştirmek için en az iki liste seç.</string>
 </resources>
