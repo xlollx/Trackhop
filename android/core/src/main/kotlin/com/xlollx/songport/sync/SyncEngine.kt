@@ -723,14 +723,16 @@ class SyncEngine(
             dst.serviceId in setOf("spotify", "spotify_bridge")
 
     /**
-     * What a song of a playlist by rules is on [dst], known without a search: itself, when it comes from
-     * the same catalogue, or what another sync from its own service matched it to. Null: to be searched.
+     * What a song of a playlist by rules, or of a chat, is on [dst], known without a search: itself, when
+     * it comes from the same catalogue (or its link was written in the chat), or what another sync from its
+     * own service matched it to. Null: to be searched.
      */
     private fun knownMatch(src: MusicProvider, s: Track, dst: MusicProvider, dstKey: String, kind: String?): String? {
         if (!src.worksOutItsList) return null
         val (service, id) = com.xlollx.songport.providers.RulesProvider.origin(s.id) ?: return null
         val own = Providers.byId(service)
-        val same = kind == null && dst.serviceId != LocalFilesProvider.serviceId && (service == dst.id || (own != null && sameCatalogue(own, dst)))
+        val same = kind == null && dst.serviceId != LocalFilesProvider.serviceId && (service == dst.id || (own != null && sameCatalogue(own, dst)) ||
+            (src === com.xlollx.songport.providers.ChatProvider && TrackLinks.matches(service, dst.serviceId)))
         return if (same) id else store.cachedMatch(service, id, dstKey)
     }
 

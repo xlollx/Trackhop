@@ -717,19 +717,21 @@ object Notify {
             val body = res.body?.string().orEmpty()
             if (!res.isSuccessful) throw IllegalStateException("HTTP ${res.code}" + (reason(body)?.let { ": $it" } ?: ""))
             val updates = (Json.parseToJsonElement(body).jsonObject["result"] as? JsonArray).orEmpty()
-            updates.reversed().mapNotNull { u ->
-                val o = u.jsonObject
-                val msg = listOf("message", "channel_post", "my_chat_member", "edited_message").firstNotNullOfOrNull { o[it] as? JsonObject }
-                val chat = msg?.get("chat") as? JsonObject ?: return@mapNotNull null
-                fun str(k: String) = (chat[k] as? JsonPrimitive)?.contentOrNull
-                val id = str("id") ?: return@mapNotNull null
-                val name = str("title") ?: listOfNotNull(str("first_name"), str("last_name")).joinToString(" ").ifEmpty { str("username")?.let { "@$it" } ?: id }
-                // In a topic: its id, and its name from the topic's first message (which the others answer).
-                val topic = if ((msg["is_topic_message"] as? JsonPrimitive)?.booleanOrNull == true) (msg["message_thread_id"] as? JsonPrimitive)?.contentOrNull.orEmpty() else ""
-                val created = (msg["forum_topic_created"] ?: (msg["reply_to_message"] as? JsonObject)?.get("forum_topic_created")) as? JsonObject
-                val topicName = (created?.get("name") as? JsonPrimitive)?.contentOrNull ?: "#$topic"
-                TelegramChat(id, if (topic.isEmpty()) name else "$name › $topicName", str("type").orEmpty(), topic)
-            }.distinctBy { it.id to it.topic }
+            chatsOf(updates.map { it.jsonObject })
         }
     }.recoverCatching { throw IllegalStateException((it.message ?: it.javaClass.simpleName).replace(token.trim(), "…")) }
+
+    /** The chats [updates] (getUpdates's) came from, the newest first, each once. */
+    internal fun chatsOf(updates: List<JsonObject>): List<TelegramChat> = updates.reversed().mapNotNull { o ->
+        val msg = listOf("message", "channel_post", "my_chat_member", "edited_message").firstNotNullOfOrNull { o[it] as? JsonObject }
+        val chat = msg?.get("chat") as? JsonObject ?: return@mapNotNull null
+        fun str(k: String) = (chat[k] as? JsonPrimitive)?.contentOrNull
+        val id = str("id") ?: return@mapNotNull null
+        val name = str("title") ?: listOfNotNull(str("first_name"), str("last_name")).joinToString(" ").ifEmpty { str("username")?.let { "@$it" } ?: id }
+        // In a topic: its id, and its name from the topic's first message (which the others answer).
+        val topic = if ((msg["is_topic_message"] as? JsonPrimitive)?.booleanOrNull == true) (msg["message_thread_id"] as? JsonPrimitive)?.contentOrNull.orEmpty() else ""
+        val created = (msg["forum_topic_created"] ?: (msg["reply_to_message"] as? JsonObject)?.get("forum_topic_created")) as? JsonObject
+        val topicName = (created?.get("name") as? JsonPrimitive)?.contentOrNull ?: "#$topic"
+        TelegramChat(id, if (topic.isEmpty()) name else "$name › $topicName", str("type").orEmpty(), topic)
+    }.distinctBy { it.id to it.topic }
 }

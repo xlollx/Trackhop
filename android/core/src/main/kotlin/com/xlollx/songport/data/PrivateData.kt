@@ -54,6 +54,8 @@ class PrivateData(val servers: List<String>, val secrets: List<String>, val peop
                     if (c.name != c.kind.label) people += c.name
                 }
             }
+            // The user's own Telegram bot and the chats that wrote to it.
+            part { com.xlollx.songport.chat.MusicChats.secrets(env).let { (ids, names) -> secrets += ids; people += names } }
             // Coordinate with my server: its addresses, and its API token should an answer ever echo it.
             part { ServerLocks.config(env)?.let { c -> servers += listOfNotNull(c.address, c.away); secrets += c.token } }
             // Shared playlists: the server a group meets on, its key and channel, the folder's name and the member's own.

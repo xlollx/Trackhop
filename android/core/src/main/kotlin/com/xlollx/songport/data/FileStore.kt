@@ -96,6 +96,8 @@ data class Settings(
     val historyDays: Int = com.xlollx.songport.sync.PlaylistHistory.DEFAULT_DAYS,
     /** The playlists by rules (sync/RuleList), the sources of syncs that keep themselves up to date. */
     val ruleLists: List<com.xlollx.songport.sync.RuleList> = emptyList(),
+    /** The Telegram chats used for music (chat/MusicChats), each by its notification channel: no token, chat id or name. */
+    val musicChats: List<com.xlollx.songport.chat.MusicChat> = emptyList(),
     /** Ogni quanto copiare i backup nella cartella; MANUAL = solo a richiesta. */
     val backupSchedule: com.xlollx.songport.model.Schedule = com.xlollx.songport.model.Schedule.MANUAL,
     /** How imported M3U, PLS and text files read "A - B - C" names: a PlaylistFiles.NameLayout name (#49). */
