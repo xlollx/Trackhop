@@ -276,6 +276,10 @@ class DiyWebTest {
     @Test fun aCountThatDoesNotMatchIsSaidAndHeld() {
         site.says = 30
         upload(har())
+        // Fewer rows than the site counts: asked before anything is read again.
+        has(read(), "Is this the playlist you opened?", "<h3>72 songs</h3>")
+        assertTrue(site.calls.isEmpty())
+        post(guide, "action" to "choose", "list" to "0")
         has(read(), "I read 72 songs, the site says there are 102.", "It&#39;s fine like this", "Try again")
         post(guide, "action" to "keep", "name" to "Musica Blu")
         val p = Providers.byId("custom.1")!!
@@ -505,9 +509,11 @@ class DiyWebTest {
         has(cli("diy", "teach", "1", file, "--yes").second, "taught again (ready)")
         // --yes is no yes to a count that does not match.
         site.says = 30
+        CliCommunity.terminal = { { "1" } }
         val wrong = cli("diy", "add", tmp.newFile("b.har").apply { writeText(har()) }.path, "--yes")
         assertEquals(1, wrong.first); has(wrong.third, "the site says there are 102")
         site.says = 0
+        CliCommunity.terminal = { null }
         // One that came with a backup.
         val saved = ServerDiy.services!!.saved()!!
         assertEquals(0, cli("diy", "rm", "custom.1").first)

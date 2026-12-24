@@ -139,9 +139,8 @@ internal object ServerDiy {
 
     /** [had] with the cookies of [pasted] for [r]'s hosts: a bare `Cookie` line names no site, so it goes to the service's own alone. */
     fun withCookies(r: Recipe, had: RecipeSession, pasted: String): RecipeSession? {
-        val own = r.site.start.toHttpUrlOrNull()?.host ?: return null
         val bare = YtmCookies.header(pasted, listOf("nowhere.invalid")) != null
-        val cookies = r.site.hosts.filter { !bare || DiyGuide.ofSite(it, own) }
+        val cookies = r.site.hosts.filter { !bare || DiyGuide.ofSite(it, r.site.start) }
             .mapNotNull { h -> YtmCookies.header(pasted, listOf(DiyGuide.siteOf(h)))?.takeIf { v -> v.length <= 16_000 && v.all { it.code in 0x20..0x7E } }?.let { h to it } }.toMap()
         return if (cookies.isEmpty()) null else had.copy(cookies = had.cookies + cookies)
     }
