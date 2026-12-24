@@ -213,6 +213,30 @@ class RecipeProviderTest {
         assertTrue(Providers.byId("custom.1")!!.leftOut("p1") >= 0)
     }
 
+    /** A song that came as a code alone is told in every sync; the count and the removals wait for it as they do for any the site did not give. */
+    @Test fun aSongThatIsOnlyACodeIsTold() = runBlocking {
+        plays("a", "b", "c"); target()
+        val bare = mutableSetOf<String>()
+        services.replace(1, FakeSite.recipe.let { r -> r.copy(tracks = r.tracks.copy(
+            map = r.tracks.map.copy(fields = mapOf(RowField.ID to JsonPath.parse("node.id")!!)),
+            details = Details(JsonPath.parse("$.songs")!!, listOf(RowField.ID to "id", RowField.TITLE to "title", RowField.ARTISTS to "artists[*].name", RowField.DURATION_MS to "duration").associate { it.first to JsonPath.parse(it.second)!! },
+                CallTemplate(CallTemplate.Method.GET, "https://api.musicablu.example/songs?ids={ids}"), batch = 2))) })
+        site.answers = { u, c -> if (u.encodedPath != "/songs") null else json(c, """{"songs": [${u.queryParameter("ids")!!.split(',').filter { it !in bare }.reversed().joinToString(",") { site.node(FakeSite.Song(it)) }}]}""") }
+        for (mirror in listOf(true, false)) {
+            bare.clear()
+            plays("a", "b", "c")
+            val job = job(mirror = mirror)
+            SyncEngine(env).run(job).let { assertNull(it.error); assertTrue("${it.notes}", it.notes.none { n -> "left_out" in n }) }
+            assertEquals(listOf("da", "db", "dc"), onTarget().take(3))
+            bare += "b"
+            plays("a", "b", "c", if (mirror) "e" else "f")
+            val r = SyncEngine(env).run(job)
+            assertNull(r.error)
+            assertTrue("${r.notes}", "note_custom_left_out(1,Musica Blu)" in r.notes)
+            assertTrue("the rest goes on, and what it holds is not removed: ${onTarget()}", onTarget().containsAll(listOf("da", "db", "dc", if (mirror) "de" else "df")))
+        }
+    }
+
     /** In a multi sync the playlist the others copy from: its removals wait before the shared list, so they reach no other. */
     @Test fun inAMultiSyncItsRemovalsReachNobodyWithoutTheUser() = runBlocking {
         Features.build = true

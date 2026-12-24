@@ -5220,4 +5220,5 @@
     <string name="diy_note">You added this service yourself, from what its site showed Trackhop. It is only read, and may stop working when the site changes.</string>
     <string name="note_removals_wait_custom">Not removed for now: %1$d. You added %2$s yourself, so Trackhop asks before it removes anything for it. To remove them, open the preview and confirm.</string>
     <string name="restore_missing_diy">%1$s needs you to sign in again. Syncs that need it: %2$d. They are kept, and their schedules wait for it.</string>
+    <string name="note_custom_left_out">Left out: %1$d. %2$s counts these songs but did not say which they are.</string>
 </resources>

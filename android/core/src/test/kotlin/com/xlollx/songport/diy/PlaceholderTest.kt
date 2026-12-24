@@ -41,6 +41,24 @@ class PlaceholderTest {
         try { Placeholder.json(parseJson("""{"n": "{playlist.id#}"}"""), values(id = "1e9")); fail() } catch (e: RecipeException) { assertEquals(RecipeException.Kind.CHANGED, e.kind) }
     }
 
+    private fun ids(vararg codes: String, join: Details.Join = Details.Join.COMMA) = Placeholder.Values(playlist = mapOf(RowField.ID to "p1"), ids = codes.toList(), join = join)
+
+    @Test fun severalCodesInAnAddress() {
+        assertEquals("$base/t?ids=1%2Ca%2Fb&x=1", url("/t?ids={ids}&x=1", ids("1", "a/b")))
+        assertEquals("$base/t/1%7C2?q=id%3A1%7C2".replace("%3A", ":"), url("/t/{ids}?q=id:{ids}", ids("1", "2", join = Details.Join.PIPE)))
+        assertEquals("$base/t?id=1&id=a%26b&x=1", url("/t?id={ids}&x=1", ids("1", "a&b", join = Details.Join.REPEAT)))
+        assertEquals("$base/t?v=%7B%22ids%22:%5B%22a%5C%22%2C%5C%22b%22%2C%222%22%5D%7D", url("/t?v=%7B%22ids%22:%22{ids}%22%7D", ids("a\",\"b", "2")))
+        for (hostile in listOf("1,2", ",")) try { url("/t?ids={ids}", ids("0", hostile)); fail(hostile) } catch (e: RecipeException) { assertEquals(RecipeException.Kind.CHANGED, e.kind) }
+        assertEquals("beside nothing else it may hold a comma", "$base/t?id=1%2C2", url("/t?id={ids}", ids("1,2", join = Details.Join.REPEAT)))
+    }
+
+    @Test fun severalCodesInABody() {
+        val body = parseJson("""{"ids": "{ids}", "n": "{ids#}", "v": "{\"ids\":\"{ids}\",\"n\":\"{ids#}\"}", "list": "{playlist.id}"}""")
+        assertEquals("""{"ids":["1","22"],"n":[1,22],"v":"{\"ids\":[\"1\",\"22\"],\"n\":[1,22]}","list":"p1"}""", Placeholder.json(body, ids("1", "22")).toString())
+        try { Placeholder.json(body, ids("x")); fail() } catch (e: RecipeException) { assertEquals(RecipeException.Kind.CHANGED, e.kind) }
+        assertEquals(mapOf("ids" to "1;22"), Placeholder.form(mapOf("ids" to "{ids}"), ids("1", "22", join = Details.Join.SEMICOLON)))
+    }
+
     @Test fun aFormLeavesOutAnEmptyCursor() {
         assertEquals(mapOf("a" to "1"), Placeholder.form(mapOf("a" to "1", "c" to "{cursor}"), values()))
         assertEquals(mapOf("a" to "p1", "c" to "x"), Placeholder.form(mapOf("a" to "{playlist.id}", "c" to "{cursor}"), values("x")))

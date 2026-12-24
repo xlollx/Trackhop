@@ -9,18 +9,19 @@ import java.net.URLDecoder
 
 /**
  * What a call has instead of a value that changes. The list is closed, and nothing is worked out from one: `{offset}`,
- * `{page}`, `{cursor}`, `{playlist.<field>}` (a field its row gives) and `{me.1}` to `{me.9}`. `{query}`, `{name}` and `{track.<field>}` are kept
+ * `{page}`, `{cursor}`, `{ids}` (the codes a [Details] call asks for), `{playlist.<field>}` (a field its row gives) and `{me.1}` to `{me.9}`. `{query}`, `{name}` and `{track.<field>}` are kept
  * for searching and writing: reading has nothing to put there, and a recipe with one is refused.
  *
  * In an address every brace is a placeholder's. In the text of a body a text that is one and nothing else, and the ones with a dot
  * anywhere: a GraphQL query is full of braces, and says `pageInfo{cursor}` for its own ends. Where such a text holds JSON,
  * `:{offset}` and `:{page}` after their colon too, and `"{cursor}"` with its quotes, which on the first page becomes null
- * (in an address `%22{cursor}%22`).
+ * (in an address `%22{cursor}%22`); `"{ids}"` and `%22{ids}%22` become a list of texts, `"{ids#}"` one of numbers.
  */
 internal sealed interface Placeholder {
     data object Offset : Placeholder
     data object Page : Placeholder
     data object Cursor : Placeholder
+    data object Ids : Placeholder
     data class OfPlaylist(val field: RowField) : Placeholder
     data class Me(val number: Int) : Placeholder
 
@@ -28,11 +29,16 @@ internal sealed interface Placeholder {
     class Use(val placeholder: Placeholder, val alone: Boolean, val number: Boolean)
 
     /** What goes in the placeholders of one call. [cursor]: null on the first page. */
-    class Values(val offset: Int = 0, val page: Int = 0, val cursor: String? = null, val playlist: Map<RowField, String> = emptyMap(), val local: Map<String, String> = emptyMap()) {
+    class Values(
+        val offset: Int = 0, val page: Int = 0, val cursor: String? = null, val playlist: Map<RowField, String> = emptyMap(), val local: Map<String, String> = emptyMap(),
+        val ids: List<String> = emptyList(), val join: Details.Join = Details.Join.COMMA,
+    ) {
         fun of(p: Placeholder): String? = when (p) {
             Offset -> offset.toString()
             Page -> page.toString()
             Cursor -> cursor
+            // One code with the separator in it would be read as two.
+            Ids -> ids.also { l -> if (l.any { join.key in it }) throw RecipeException(RecipeException.Kind.CHANGED, "a code that cannot be put beside others") }.joinToString(join.key)
             is OfPlaylist -> playlist[p.field] ?: throw RecipeException(RecipeException.Kind.CHANGED, "the playlist's ${p.field.key} is not known")
             is Me -> local["me.${p.number}"]
         }
@@ -42,7 +48,7 @@ internal sealed interface Placeholder {
         val ME = Regex("me\\.[1-9]")
         private val ANY = Regex("""\{([^{}]*)\}""")
         /** In a body's text: with a dot, a name of ours; without, only where JSON has a value. */
-        private val INSIDE = Regex("""\{((?:playlist|track|me)\.[^{}]*)\}|(?<=:)\{(offset|page)\}|"\{(cursor)\}"""")
+        private val INSIDE = Regex("""\{((?:playlist|track|me)\.[^{}]*)\}|(?<=:)\{(offset|page)\}|"\{(cursor|ids#?)\}"""")
         /** In an address, with the quotes around it where it is a text of JSON. */
         private val IN_ADDRESS = Regex("""(%22)?\{([^{}]*)\}(%22)?""")
         private val WHOLE = Regex("""\{([A-Za-z0-9_.#]+)\}""")
@@ -52,6 +58,7 @@ internal sealed interface Placeholder {
             name == "offset" -> Offset
             name == "page" -> Page
             name == "cursor" -> Cursor
+            name == "ids" -> Ids
             ME.matches(name) -> Me(name.last() - '0')
             name.startsWith("playlist.") -> RowField.of(name.removePrefix("playlist."))?.takeIf { it.ofPlaylist }?.let(::OfPlaylist)
             else -> null
@@ -78,9 +85,9 @@ internal sealed interface Placeholder {
                 if (whole != null) {
                     val number = json && whole.endsWith("#")
                     val p = of(if (number) whole.dropLast(1) else whole) ?: return false
-                    if (number && p !is OfPlaylist && p !is Me) return false
+                    if (number && p !is OfPlaylist && p !is Me && p != Ids) return false
                     out += Use(p, alone = true, number)
-                } else for (m in INSIDE.findAll(t)) out += Use(of(m.name) ?: return false, alone = m.groups[3] != null, number = false)
+                } else for (m in INSIDE.findAll(t)) out += Use(of(if (m.groups[3] != null) m.name.removeSuffix("#") else m.name) ?: return false, alone = m.groups[3] != null, number = m.name.endsWith("#"))
                 return true
             }
             fun inside(e: JsonElement): Boolean = when (e) {
@@ -92,15 +99,22 @@ internal sealed interface Placeholder {
             return out
         }
 
+        /** Whether every `{ids}` of [q] is a whole parameter of its address: the only place where it can be written once for each code. */
+        fun repeats(q: CallTemplate): Boolean = "{ids}" !in q.url.substringBefore('?') &&
+            q.url.substringAfter('?', "").split('&').filter { "{ids}" in it }.let { l -> l.isNotEmpty() && l.all { it.substringAfter('=', "") == "{ids}" } }
+
         fun url(template: String, v: Values): String {
             fun filled(t: String) = IN_ADDRESS.replace(t) { m ->
                 val quoted = m.groups[1] != null && m.groups[3] != null
-                val said = v.of(of(m.groupValues[2])!!)
+                val p = of(m.groupValues[2])!!
+                if (quoted && p == Ids) return@replace encoded(texts(v.ids).toString())
+                val said = v.of(p)
                 if (quoted) said?.let { "%22" + encoded(inJson(it)) + "%22" } ?: "null" else m.groupValues[1] + encoded(said.orEmpty()) + m.groupValues[3]
             }
             val path = filled(template.substringBefore('?'))
             val url = if ('?' !in template) path else path + template.substringAfter('?').split('&')
-                .filter { v.cursor != null || it.substringAfter('=', "") != "{cursor}" }.joinToString("&", "?", transform = ::filled)
+                .flatMap { t -> if (v.join == Details.Join.REPEAT && t.substringAfter('=', "") == "{ids}") v.ids.map { t.substringBefore('=') + "=" + encoded(it) } else listOf(filled(t)).filter { v.cursor != null || t.substringAfter('=', "") != "{cursor}" } }
+                .joinToString("&", "?")
             // An id of dots would go up to another part of the site.
             if (!plainPath(url)) throw RecipeException(RecipeException.Kind.CHANGED, "an id that is no part of an address")
             return url
@@ -114,12 +128,16 @@ internal sealed interface Placeholder {
                 val p = whole?.let { of(it.removeSuffix("#")) }
                 when {
                     p == null -> JsonPrimitive(text(e.content, v))
-                    p == Offset || p == Page || whole.endsWith("#") -> v.of(p)?.takeIf { NUMBER.matches(it) }?.let { JsonPrimitive(it.toLong()) }
-                        ?: throw RecipeException(RecipeException.Kind.CHANGED, "an id that is no longer a number")
+                    p == Ids -> if (whole.endsWith("#")) numbers(v.ids) else texts(v.ids)
+                    p == Offset || p == Page || whole.endsWith("#") -> number(v.of(p))
                     else -> v.of(p)?.let(::JsonPrimitive) ?: JsonNull
                 }
             }
         }
+
+        private fun number(s: String?) = s?.takeIf { NUMBER.matches(it) }?.let { JsonPrimitive(it.toLong()) } ?: throw RecipeException(RecipeException.Kind.CHANGED, "an id that is no longer a number")
+        private fun texts(ids: List<String>) = JsonArray(ids.map(::JsonPrimitive))
+        private fun numbers(ids: List<String>) = JsonArray(ids.map(::number))
 
         fun form(f: Map<String, String>, v: Values): Map<String, String> =
             f.filterValues { v.cursor != null || it != "{cursor}" }.mapValues { (_, t) -> WHOLE.matchEntire(t)?.let { of(it.groupValues[1]) }?.let { v.of(it).orEmpty() } ?: text(t, v) }
@@ -128,6 +146,7 @@ internal sealed interface Placeholder {
         private val MatchResult.name: String get() = groupValues.drop(1).first { it.isNotEmpty() }
 
         private fun text(t: String, v: Values): String = INSIDE.replace(t) { m ->
+            if (m.name.startsWith("ids")) return@replace (if (m.name.endsWith("#")) numbers(v.ids) else texts(v.ids)).toString()
             val said = v.of(of(m.name)!!)
             when {
                 m.groups[3] != null -> said?.let { "\"" + inJson(it) + "\"" } ?: "null"

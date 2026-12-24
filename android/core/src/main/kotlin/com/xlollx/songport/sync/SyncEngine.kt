@@ -920,6 +920,8 @@ class SyncEngine(
                 env.log("engine", "${job.name}: ${src.displayName} listed ${allSource.size} tracks and left $leftOut out that it could not read: nothing they would remove is removed")
             }
         }
+        // What such a source lists and could not say (a song that came as a code alone): told in any sync, not only where it holds a removal back.
+        if (src.removalsAsk) src.leftOut(srcPlaylistId).let { if (it > 0) notes += str("note_custom_left_out", it, src.label(env)) }
         var gap = if (srcCounted < 0) -1 else (srcCounted - allSource.size).coerceAtLeast(0)
         // Ignored in this sync, or declared absent from this destination service by any sync.
         val ignoredIds = job.ignoredSourceIds.toHashSet()
