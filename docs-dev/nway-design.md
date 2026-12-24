@@ -168,12 +168,25 @@ A song not listed is not a song removed. For pairs, multi syncs and mirrors alik
   Where the service names what it hides (`MusicProvider.stillCounted`: YouTube's private and deleted videos)
   nothing is guessed: those stay, and are left out of the gap.
   A gap where songs arrive stops nothing. A song removed elsewhere while its page is missing keeps its link.
+- **A hidden song whose entry then leaves the playlist** (`HiddenSongs.Why.GONE`): the user tidied it away, or the
+  service did. It could not be played there any more and still can elsewhere, so it stays on the others for good:
+  until the playlist lists it again, or the user lets it go in the preview, which always offers it. Said once
+  (`note_multi_hidden_gone`). Where nothing is named, a song counts as hidden once its gap is settled, and its
+  entry as gone once the gap has no room for any. Limit: an entry that leaves the count between the same two runs
+  as another song hides looks like a removal of that song. Not on YouTube, where the entries have a name.
+  Idea for later: add another version of such a song to the playlist that lost it.
+- **A run without a count**, on a playlist whose count was known (`HiddenSongs.counts`): the missing songs wait
+  (`note_multi_uncounted`) for the count, or for a second listing 6 hours later. A service that never gives a
+  count goes on as before, and so does a state of before that field. Not for playlists opened by their link, nor
+  for mirrors.
 - **Still strict**, no removal with any gap: a two-way pair outside a multi sync, Liked songs, rows a connector
   knows it could not read (`leftOut`), and a member that holds songs back (`PairState.held`).
 - **An exact copy nobody confirmed** (`SyncJob.unconfirmedExact`): whatever makes a playlist that exists an
   exact copy, unless it says that the user agreed (`NwayEdit.Item.asked = true`: `confirm`, `--yes`, a yes on the
   page or in the app). What only it has waits until one of those, the preview, or a run that finds nothing of its
-  own there. An app or a server before 2.5.0 does not read the mark: there it removes at once.
+  own there. The mark comes back when a main playlist (not one opened by its link) has given all it lists and that
+  is over 2 songs and 2% less than it counts: what only the copy has may be the rest, so the user says it once more.
+  An app or a server before 2.5.0 does not read the mark: there it removes at once.
 
 Way back to 2.4.6: it ignores `copyOnly`, `held` and `rebuilt`. The source is written again (someone
 else's gives an error at each run, nothing else), and held songs are passed on to every member.

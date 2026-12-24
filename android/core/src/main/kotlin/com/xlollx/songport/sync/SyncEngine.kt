@@ -1663,9 +1663,11 @@ class SyncEngine(
                 val (counted, gone) = extra.partition { HiddenSongs.Why.NAMED in why(it) }
                 if (counted.isNotEmpty()) env.log("engine", "${job.name}: ${counted.size} ${tracksWord(counted.size)} that ${src.displayName} counts and nobody can play there any more, not taken for removed: ${named(counted)}")
                 extra = gone
-                uncounted = extra.filter { HiddenSongs.Why.UNCOUNTED in why(it) }.mapTo(HashSet()) { it.id }
+                // Not those that runs with a count have been missing for hours.
+                val longGone = gapBefore?.waited(gap, false, clock()).orEmpty()
+                uncounted = extra.filter { HiddenSongs.Why.UNCOUNTED in why(it) && it.id !in longGone }.mapTo(HashSet()) { it.id }
                 left = extra.filter { HiddenSongs.Why.GONE in why(it) }.mapTo(HashSet()) { it.id }
-                doubt = extra.filter { why(it).isNotEmpty() && it.id !in uncounted }.mapTo(HashSet()) { it.id }
+                doubt = extra.filter { d -> why(d).any { it != HiddenSongs.Why.UNCOUNTED } }.mapTo(HashSet()) { it.id }
                 val open = hidden.songs.values.filter { it.why == HiddenSongs.Why.OPEN }
                 asks = open.any { !it.told } && hidden.mixed(memberGap, nowhere)
                 // A hidden song is back and the gap is as it was: another one may be behind it now, so what is missing waits as with a new gap.

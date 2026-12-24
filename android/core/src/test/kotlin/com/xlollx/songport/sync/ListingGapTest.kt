@@ -778,6 +778,18 @@ class ListingGapTest {
         }
     }
 
+    /** An entry that nobody can see leaves the count, and the day after a hidden song is back while another one is hidden: nobody took that one out. */
+    @Test fun aHiddenSongThatComesBackTheDayAfterAnEntryLeft() {
+        settled(3, b to NwayEdit.Mode.TWO_WAY)
+        a.hidden += "a11"
+        days(4)
+        a.lists["mix"]!!.removeAll { it.id == "a1" }
+        days()
+        a.hidden -= "a11"; a.hidden += "a13"
+        days(4)
+        assertEquals((4..40).toList(), songs(b))
+    }
+
     /** A page that does not arrive, today and tomorrow: of the user's own playlist its songs are counted all the same, and stay. Of one opened by its link, whose count is no word to go by, they are taken for removed: a stated limit. */
     @Test fun theSamePageLostInRunsADayApart() {
         for (before in listOf(0, 3)) {
@@ -834,7 +846,7 @@ class ListingGapTest {
 
     /** Weeks of songs taken out, added, hidden and shown again, of dead entries tidied away, of pages and counts that do not arrive, drawn by lot: a song that is still in the playlist, or that was known to be hidden when its entry left, is on the others. Where the service names what it hides, one taken out is gone everywhere by the third run too. */
     @Test fun weeksOfEverythingAtOnce() {
-        for (named in listOf(true, false)) for (seed in 1..12) {
+        for (named in listOf(true, false)) for (seed in 1..16) {
             val lot = java.util.Random(seed.toLong())
             val before = lot.nextInt(3)
             settled(before, b to (if (seed % 2 == 0) NwayEdit.Mode.EXACT else NwayEdit.Mode.TWO_WAY), x to NwayEdit.Mode.KEEP)
@@ -842,33 +854,38 @@ class ListingGapTest {
             days(2)
             val out = HashMap<Int, Int>(); val hides = ArrayList<Int>(); val seen = ArrayList<String>(); val stay = HashSet<Int>()
             var page = emptySet<String>(); var back = 0; var next = 101
+            // Since the last run that got a count. A dead entry tidied away between the same two counts as another song hides looks like a removal of that one: a stated limit.
+            var tidied = false; var hid = false; val uncounted = HashSet<Int>()
+            fun marks() = env.store.data.pairStates.values.map { it.hidden.songs }.firstOrNull { it.isNotEmpty() }.orEmpty()
+            fun out(n: Int, day: Int) {
+                val known = marks()["a$n"]?.why.let { it == HiddenSongs.Why.NAMED || it == HiddenSongs.Why.SETTLED }
+                if (known && !named && (hid || marks().values.any { it.why == HiddenSongs.Why.OPEN })) return
+                if (known) { stay += n; tidied = true; seen += "$day:tidied:$n" } else { out[n] = day; seen += "$day:out:$n" }
+                remove(a, n); a.hidden -= "a$n"; hides -= n
+            }
             for (day in 1..20) {
                 if (day == back) { a.hidden -= page; page = emptySet() }
                 a.countless = !a.countless && lot.nextInt(5) == 0
-                if (a.countless) seen += "$day:no count"
+                if (a.countless) { uncounted += day; seen += "$day:no count" }
+                val since = next
                 repeat(lot.nextInt(3)) {
                     val listed = songs(a).filter { "a$it" !in a.hidden }
                     val n = listed[lot.nextInt(listed.size)]
-                    val what = lot.nextInt(7)
-                    when (what) {
-                        0, 1 -> { remove(a, n); out[n] = day }
-                        2 -> { a.hidden += "a$n"; hides += n }
-                        3 -> hides.removeFirstOrNull()?.let { a.hidden -= "a$it" }
-                        6 -> hides.removeFirstOrNull()?.let { h ->
-                            val why = env.store.data.pairStates.values.firstNotNullOfOrNull { it.hidden.songs["a$h"]?.why }
-                            if (why == HiddenSongs.Why.NAMED || why == HiddenSongs.Why.SETTLED) { stay += h; seen += "$day:tidied:$h" }
-                            remove(a, h); a.hidden -= "a$h"
-                        }
-                        4 -> a.lists["mix"]!! += song(a, next++)
-                        5 -> if (!named && page.isEmpty()) { page = listed.drop(5).take(8).map { "a$it" }.toSet(); a.hidden += page; back = day + 1 + lot.nextInt(3) }
+                    when (lot.nextInt(7)) {
+                        0, 1 -> out(n, day)
+                        2 -> if (n < since && (named || !tidied)) { a.hidden += "a$n"; hides += n; hid = true; seen += "$day:hidden:$n" }
+                        3 -> hides.removeFirstOrNull()?.let { a.hidden -= "a$it"; seen += "$day:shown:$it" }
+                        4 -> { a.lists["mix"]!! += song(a, next++); seen += "$day:new" }
+                        5 -> if (!named && !tidied && page.isEmpty()) { page = listed.drop(5).take(8).map { "a$it" }.toSet(); a.hidden += page; back = day + 1 + lot.nextInt(3); hid = true; seen += "$day:lost:$page" }
+                        6 -> hides.firstOrNull()?.let { out(it, day) }
                     }
-                    seen += "$day:$what:$n"
                 }
                 days()
+                if (!a.countless) { tidied = false; hid = false }
                 for (s in listOf(b, x)) {
                     assertEquals("named $named, lot $seed, day $day, ${s.id}: $seen", emptyList<Int>(), songs(a) - songs(s).toSet() - (1..before).toSet())
                     assertEquals("named $named, lot $seed, day $day, ${s.id}, tidied: $seen", emptySet<Int>(), stay - songs(s).toSet())
-                    if (named) assertEquals("lot $seed, day $day, ${s.id}: $seen", emptyList<Int>(), out.filter { day > it.value + 1 }.keys.filter { it in songs(s) })
+                    if (named) assertEquals("lot $seed, day $day, ${s.id}: $seen", emptyList<Int>(), out.filter { (_, on) -> day > on + if (uncounted.any { it >= on }) 3 else 1 }.keys.filter { it in songs(s) })
                 }
             }
         }

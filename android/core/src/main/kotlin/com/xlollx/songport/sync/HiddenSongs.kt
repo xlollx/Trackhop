@@ -60,16 +60,18 @@ data class HiddenSongs(
         val sure = missing.filter { it in names }.associateWith { (songs[it] ?: Mark(now, Why.NAMED)).copy(why = Why.NAMED) }
         val (still, over) = songs.entries.filter { it.value.why == Why.SETTLED }.partition { it.key in missing && it.key !in names }
         // One of them that is listed again, or named now, is no longer behind the gap: the same gap hides another song. So does a song listed for the first time.
-        var before = (gap - over.count { it.key in listed || it.key in names }).coerceAtLeast(0)
+        val back = over.count { it.key in listed || it.key in names }
+        var before = (gap - back).coerceAtLeast(0)
+        val smaller = (less - back).coerceAtLeast(0)
         if (counted < 0) {
             val waiting = if (counts) missing.filter { it !in songs }.associateWith { Mark(now, Why.UNCOUNTED) } else emptyMap()
-            return copy(gap = before, songs = songs.filterKeys { it in missing } + waiting + sure)
+            return copy(gap = before, less = smaller, songs = songs.filterKeys { it in missing } + waiting + sure)
         }
         val more = unnamed(counted, named)
         before -= minOf(before - more, fresh).coerceAtLeast(0)
         // Smaller with nothing more listed: a count that came before its listing, or an entry less. Taken for the second once it lasts.
         val lasts = lessAt > 0 && now - lessAt >= ListingGap.SETTLES_MS
-        if (lasts) before = minOf(before, if (more < before) maxOf(more, less) else less)
+        if (lasts) before = minOf(before, if (more < before) maxOf(more, smaller) else smaller)
         val at = if (more < before) lessAt.takeIf { it > 0 } ?: now else 0
         // No room left in the gap for those that were behind it, or no longer named with nothing more counted: their entries have left the playlist.
         val left = songs.filter { (id, m) -> id in missing && id !in names && (m.why == Why.SETTLED && before == 0 || m.why == Why.NAMED && more <= before) }
