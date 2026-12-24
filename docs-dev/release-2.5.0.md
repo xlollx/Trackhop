@@ -1,9 +1,8 @@
 # Trackhop 2.5.0: the texts, ready to paste
 
 App 2.5.0 (versionCode 209), server 2.5.0, Bridge 1.15.7 (73). Checked again on 24 December, after the decision to
-release everything with 2.5.0, against the code of `int-250` (1f8dd5c25) and of the branches still to be merged.
-Already files on this branch: `play/whatsnew/209/`
-(Google Play and AppGallery) and `fastlane/metadata/android/*/changelogs/209.txt` (F-Droid, the site and the
+release everything with 2.5.0, against the code of `int-250` (d85772580) and of the branches still to be merged.
+Already files on this branch: `play/whatsnew/209/` (Google Play and AppGallery) and `fastlane/metadata/android/*/changelogs/209.txt` (F-Droid, the site and the
 automatic Telegram post for the app). The rest is here, because other branches edit those files.
 
 Plugins and *Report a problem* are off in 2.5.0: no text here names them. Keep it so.
@@ -13,12 +12,11 @@ Plugins and *Report a problem* are off in 2.5.0: no text here names them. Keep i
 | Branch | What to take out |
 |---|---|
 | `equal-sync-ui` | "Multi syncs in plain words" everywhere (the second sentence of the 24 note files too), the What's new item already on that branch, in the server's list from "Multi syncs in plain words" to "Last.fm and Libre.fm" all but "quicker", "goes on by itself" and "Stop"; "Undo of an old run" among the smaller fixes; "counts more songs than it lists", "a song Trackhop has just added" and "If you also use Desktop or Docker" in the GitHub notes; checks 3 and 4; line 2 of the approval text |
-| `backup-complete` | the last sentence of the 12 Play files (the restored backup), the item `whats_new_25_backup`, three bullets of the server's list (from "Restoring a set-up" to "A large set-up"), its lines for GitHub, the Microsoft Store and Telegram, half of line 5 of the approval text |
 | `queue-250d` | "Stop all" in `whats_new_25_faster_body`, in the server's list, GitHub, the Microsoft Store and Telegram; the second half of check 5; half of line 3 of the approval text |
 | `mbids-setting` | "Exact recording via Deezer turned off" in the server's list, its line in the GitHub notes |
 
 In `int-250` already, so in the notes for good: `queue-250b`, `queue-250c`, `plex-220` (#220), `server-iphone`,
-`yandex-music`. On 24 December `mbids-setting` had its settings text and guides, not yet committed, and no change in
+`yandex-music`, `backup-complete`. On 24 December `mbids-setting` had its settings text and guides, not yet committed, and no change in
 the engine: read its line again when it is in.
 
 Not in these texts, because they wait for a yes: `signin-hints` and `backup-told` (what a restore cannot bring back).
