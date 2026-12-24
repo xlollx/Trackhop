@@ -5161,4 +5161,6 @@
     <string name="note_removals_wait_listing">Vorerst nicht entfernt: %1$d. %2$s hat %3$d der %4$d Songs aufgelistet, die es zählt; diese fehlen also vielleicht nur in der Antwort. Fehlen sie bei einer späteren Synchronisierung immer noch, werden sie entfernt; um sie jetzt zu entfernen, öffne die Vorschau und bestätige.</string>
     <string name="note_multi_exact_unconfirmed">Noch nicht entfernt, Songs auf %2$s, die die Multi-Sync nicht hat: %1$d. Diese Playlist ist jetzt eine genaue Kopie, sie würden also entfernt: Öffne die Vorschau, um sie zu sehen, und bestätige.</string>
     <string name="unplayable_to_do">Noch offen: %1$d. %2$s</string>
+    <string name="nway_to_confirm">Zu bestätigen</string>
+    <string name="nway_to_confirm_note">Die Titel, die nur in dieser Playlist sind, bleiben hier, bis du zustimmst. Tippe auf die Playlist, um es zu sehen und zu bestätigen.</string>
 </resources>

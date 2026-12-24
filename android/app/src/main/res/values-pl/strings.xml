@@ -5491,4 +5491,6 @@
     <string name="note_removals_wait_listing">Na razie nie usunięto: %1$d. %2$s podaje %3$d z %4$d utworów, które liczy, więc może ich brakować tylko w odpowiedzi. Jeśli przy późniejszej synchronizacji nadal ich nie będzie, zostaną usunięte; aby usunąć je teraz, otwórz podgląd i potwierdź.</string>
     <string name="note_multi_exact_unconfirmed">Jeszcze nie usunięto, utwory w %2$s, których nie ma w synchronizacji wielokrotnej: %1$d. Ta playlista jest teraz dokładną kopią, więc zostałyby usunięte: otwórz podgląd, aby je zobaczyć, i potwierdź.</string>
     <string name="unplayable_to_do">Pozostało do zrobienia: %1$d. %2$s</string>
+    <string name="nway_to_confirm">Do potwierdzenia</string>
+    <string name="nway_to_confirm_note">Utwory, które są tylko w tej playliście, zostają tu, dopóki się nie zgodzisz. Dotknij playlisty, aby zobaczyć i potwierdzić.</string>
 </resources>

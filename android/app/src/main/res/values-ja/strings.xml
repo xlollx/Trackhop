@@ -5003,4 +5003,6 @@
     <string name="note_removals_wait_listing">今回は削除しなかった曲：%1$d 曲。%2$s は数えている %4$d 曲のうち %3$d 曲しか返していないため、応答に含まれていないだけかもしれません。次以降の同期でもなければ削除します。今すぐ削除するには、プレビューを開いて確認してください。</string>
     <string name="note_multi_exact_unconfirmed">%2$s にあってマルチ同期にない曲（まだ削除していません）：%1$d 曲。このプレイリストは完全なコピーになったため、これらの曲は削除されます。プレビューを開いて確認してください。</string>
     <string name="unplayable_to_do">残り: %1$d件。%2$s</string>
+    <string name="nway_to_confirm">要確認</string>
+    <string name="nway_to_confirm_note">このプレイリストにしかない曲は、あなたが承認するまで残ります。プレイリストをタップして確認してください。</string>
 </resources>

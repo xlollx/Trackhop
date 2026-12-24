@@ -215,9 +215,10 @@ fun NwayEditorScreen(
     /**
      * Saving, all of it or nothing. The playlists to make are made first, each kept in the draft as
      * soon as it exists (tried again after a failure, none is made twice); then the group and its
-     * syncs are written as one change. Not cut short by the screen going away.
+     * syncs are written as one change. Not cut short by the screen going away. [yes]: the user was
+     * asked about the songs that only the new exact copies have, and lets them go.
      */
-    suspend fun save() {
+    suspend fun save(yes: Boolean) {
         val description = com.xlollx.songport.sync.Signature.forNew(env)
         val app = ctx.applicationContext
         withContext(NonCancellable + Dispatchers.IO) {
@@ -227,11 +228,11 @@ fun NwayEditorScreen(
                 throw IllegalStateException(app.getString(R.string.nway_edit_busy))
             // Whose the playlists are is asked before anything is made: what cannot be saved makes no playlist.
             NwayEdit.checked(env, draft, opened?.second)
-            var made = form
+            var made = form.answered(yes, changes.takeIf { group != null })
             for ((i, t) in made.items.withIndex()) if (t.playlistId == null) {
                 val p = Providers.byId(t.provider) ?: throw IllegalStateException(t.provider)
                 val list = p.createPlaylist(env, draft.name, description).also { com.xlollx.songport.sync.Signature.noteCreated(env, p, it.id, description) }
-                val item = t.copy(playlistId = list.id, name = list.name, count = 0, owned = true)
+                val item = t.copy(playlistId = list.id, name = list.name, count = 0, owned = true, asked = true)
                 made = made.copy(items = made.items.toMutableList().also { it[i] = item })
                 onMain { items = items.toMutableList().also { l -> if (l.getOrNull(i) == t) l[i] = item } }
             }
@@ -365,12 +366,12 @@ fun NwayEditorScreen(
         if (group == null) NwayFirstRunSheet(
             draft.name,
             form.items.map { NwayDraft(it.provider, it.playlistId, it.name, it.count, main = it.mode == NwayEdit.Mode.TWO_WAY, keepMine = it.mode != NwayEdit.Mode.EXACT) },
-            onDismiss = { preview = false }, onDone = { preview = false; onDone() },
-        ) { save() }
+            form.losing(), onDismiss = { preview = false }, onDone = { preview = false; onDone() },
+        ) { save(it) }
         else NwayChangesSheet(
             changes, group.name.takeIf { it != draft.name }?.let { draft.name },
-            onDismiss = { preview = false }, onDone = { preview = false; onDone() },
-        ) { save() }
+            form.losing(changes), onDismiss = { preview = false }, onDone = { preview = false; onDone() },
+        ) { save(it) }
     }
 }
 
@@ -439,18 +440,22 @@ private fun ItemRow(item: NwayEdit.Item, had: Int?, way: String?, modifier: Modi
 /** For the UI tests: the save preview's line about a playlist becoming an exact copy. */
 const val NWAY_EXACT_WARNING_TAG = "nway-exact-warning"
 
-/** A change that makes an existing playlist an exact copy: its own additions go at the next run. */
-internal fun exactWarning(c: NwayEdit.Change): Boolean = c.item.mode == NwayEdit.Mode.EXACT && c.item.playlistId != null &&
-    (c.kind == NwayEdit.Change.Kind.MODE || c.kind == NwayEdit.Change.Kind.ADDED)
-
-/** Preview of an edited multi sync: what saving changes, playlist by playlist, before anything is; Back, or Save. */
+/** Preview of an edited multi sync: what saving changes, playlist by playlist, before anything is; Back, or Save, which asks first about the songs of [losing]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, onDismiss: () -> Unit, onDone: () -> Unit, action: suspend () -> Unit) {
+private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, losing: List<NwayEdit.Item>, onDismiss: () -> Unit, onDone: () -> Unit, action: suspend (Boolean) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val save = askExactFirst(losing) { yes ->
+        busy = true; error = null
+        scope.launch {
+            val r = runCatching { action(yes) }
+            busy = false
+            r.onSuccess { onDone() }.onFailure { error = it.userMessage(ctx) }
+        }
+    }
     ModalBottomSheet(onDismissRequest = { if (!busy) onDismiss() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -471,7 +476,7 @@ private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, o
             // Playlists that start to update each other, or no longer do: what the next sync does because of it.
             for (w in nwayWarnings(NwayForm.consequences(changes))) NwayNote(w, Modifier.padding(horizontal = 16.dp))
             // A playlist that becomes an exact copy loses what the user added there at the next run: said before saving.
-            for (c in changes.filter { exactWarning(it) }) Text(
+            for (c in changes.filter { NwayForm.takesSongs(it) }) Text(
                 nwayService(c.item.provider) + " · " + nwayTitle(c.item) + ": " + stringResource(R.string.nway_warn_removes),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = 16.dp).testTag(NWAY_EXACT_WARNING_TAG),
@@ -483,14 +488,7 @@ private fun NwayChangesSheet(changes: List<NwayEdit.Change>, newName: String?, o
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp)) }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.nav_back)) }
-                Button(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp), onClick = {
-                    busy = true; error = null
-                    scope.launch {
-                        val r = runCatching { action() }
-                        busy = false
-                        r.onSuccess { onDone() }.onFailure { error = it.userMessage(ctx) }
-                    }
-                }) { Text(stringResource(R.string.save)) }
+                Button(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp), onClick = save) { Text(stringResource(R.string.save)) }
             }
             Spacer(Modifier.height(1.dp))
         }

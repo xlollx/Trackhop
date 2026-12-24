@@ -99,6 +99,7 @@ import com.xlollx.songport.shared.NwayForm
 import com.xlollx.songport.shared.NwayKind
 import com.xlollx.songport.shared.SharedGroup
 import com.xlollx.songport.shared.SharedGroups
+import com.xlollx.songport.shared.toConfirm
 import com.xlollx.songport.sync.Labels
 import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.Scheduler
@@ -183,15 +184,23 @@ internal data class NwayDraft(
 )
 
 /**
- * "Exact copy?" of a playlist that exists, as the group's page asks it since 2.1.2: what the user
- * added only there is removed at its next run. Yes ([NWAY_EXACT_OK_TAG]) or Cancel.
+ * "Exact copy?" of [playlists] that exist, each named: the songs that only it has are removed at its
+ * next run. Yes ([NWAY_EXACT_OK_TAG]) or Cancel. The one place the user says those songs may go
+ * before a run has counted them ([NwayEdit.Item.asked]).
  */
 @Composable
-internal fun NwayExactConfirm(service: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+internal fun NwayExactConfirm(playlists: List<String>, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     FitDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.shared_mode_exact) + " · " + service) },
-        text = { Text(stringResource(R.string.nway_exact_desc)) },
+        title = { Text(stringResource(R.string.shared_mode_exact)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                for (p in playlists) Column {
+                    Text(p, style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.nway_warn_removes))
+                }
+            }
+        },
         confirmButton = {
             TextButton(onClick = onConfirm, modifier = Modifier.testTag(NWAY_EXACT_OK_TAG)) {
                 Text(stringResource(R.string.shared_mode_exact), color = MaterialTheme.colorScheme.error)
@@ -201,9 +210,20 @@ internal fun NwayExactConfirm(service: String, onDismiss: () -> Unit, onConfirm:
     )
 }
 
+/** What a save's button does: with playlists that become exact copies ([losing]) it asks about their own songs first, and [go] gets true only after a yes; with none it goes on at once, with no yes. */
+@Composable
+internal fun askExactFirst(losing: List<NwayEdit.Item>, go: (Boolean) -> Unit): () -> Unit {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    if (asking && losing.isNotEmpty()) NwayExactConfirm(losing.map { nwayService(it.provider) + " · " + nwayTitle(it) }, onDismiss = { asking = false }) { asking = false; go(true) }
+    return { if (losing.isEmpty()) go(false) else asking = true }
+}
+
 /** For the UI tests: the group page's schedule row, and its chooser's Save. */
 internal const val GROUP_SCHEDULE_ROW_TAG = "group-schedule-row"
 internal const val GROUP_SCHEDULE_SAVE_TAG = "group-schedule-save"
+
+/** For the UI tests: why a playlist's removals wait, under its row on the group's page. */
+internal const val GROUP_WAITS_TAG = "group-waits"
 
 /** For the UI tests: the yes of "Exact copy?" on the group's page. */
 internal const val NWAY_EXACT_OK_TAG = "nway-exact-ok"
@@ -323,7 +343,7 @@ private suspend fun firstRunOf(env: Env, members: List<NwayDraft>): FirstRun? = 
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun NwayFirstRunSheet(name: String, members: List<NwayDraft>, onDismiss: () -> Unit, onDone: () -> Unit, action: suspend () -> Unit) {
+internal fun NwayFirstRunSheet(name: String, members: List<NwayDraft>, losing: List<NwayEdit.Item>, onDismiss: () -> Unit, onDone: () -> Unit, action: suspend (Boolean) -> Unit) {
     val ctx = LocalContext.current
     val env = ctx.env
     val scope = rememberCoroutineScope()
@@ -332,6 +352,14 @@ internal fun NwayFirstRunSheet(name: String, members: List<NwayDraft>, onDismiss
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(members) { figures = firstRunOf(env, members); loaded = true }
+    val create = askExactFirst(losing) { yes ->
+        busy = true; error = null
+        scope.launch {
+            val made = runCatching { action(yes) }
+            busy = false
+            made.onSuccess { onDone() }.onFailure { error = it.userMessage(ctx) }
+        }
+    }
     fun label(m: NwayDraft) = nwayMemberLabel(ctx, m.provider, m.playlistId)
     ModalBottomSheet(onDismissRequest = { if (!busy) onDismiss() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -379,14 +407,7 @@ internal fun NwayFirstRunSheet(name: String, members: List<NwayDraft>, onDismiss
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp)) }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.nav_back)) }
-                Button(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp), onClick = {
-                    busy = true; error = null
-                    scope.launch {
-                        val made = runCatching { action() }
-                        busy = false
-                        made.onSuccess { onDone() }.onFailure { error = it.userMessage(ctx) }
-                    }
-                }) { Text(stringResource(R.string.nway_create_sync), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                Button(enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp), onClick = create) { Text(stringResource(R.string.nway_create_sync), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
     }
@@ -425,6 +446,7 @@ internal fun groupStatusText(g: NwayStatus.Group): String {
         CardStatus.ERROR -> stringResource(R.string.pill_error)
         CardStatus.OFFLINE -> stringResource(R.string.pill_stopped_offline)
         CardStatus.HELD_BACK -> stringResource(R.string.pill_held_back)
+        CardStatus.TO_CONFIRM -> stringResource(R.string.nway_to_confirm)
         CardStatus.INCOMPLETE -> stringResource(R.string.pill_incomplete)
         CardStatus.GOES_ON -> stringResource(R.string.resume_pill)
         CardStatus.NOT_ADDED -> stringResource(R.string.pill_not_added, g.count)
@@ -451,7 +473,7 @@ internal fun groupStatusText(g: NwayStatus.Group): String {
 
 internal fun groupStatusTone(s: CardStatus): Tone = when (s) {
     CardStatus.ERROR -> Tone.Error
-    CardStatus.HELD_BACK, CardStatus.INCOMPLETE, CardStatus.NOT_ADDED, CardStatus.NOT_FOUND, CardStatus.TO_CHECK -> Tone.Warning
+    CardStatus.HELD_BACK, CardStatus.TO_CONFIRM, CardStatus.INCOMPLETE, CardStatus.NOT_ADDED, CardStatus.NOT_FOUND, CardStatus.TO_CHECK -> Tone.Warning
     CardStatus.OK -> Tone.Ok
     else -> Tone.Neutral
 }
@@ -531,7 +553,8 @@ fun NwayGroupScreen(
         }
     }
     fun NwayForm.at(downId: String?) = items.indexOfFirst { it.downId == downId }
-    fun setMode(downId: String?, to: NwayEdit.Mode) = edit { f -> f.at(downId).let { if (it < 0) f else f.withMode(it, to) } }
+    /** Another way for a playlist of the page; an exact copy only after its question ([NwayExactConfirm]) got a yes. */
+    fun setMode(downId: String?, to: NwayEdit.Mode) = edit { f -> f.at(downId).let { if (it < 0) f else f.withMode(it, to).let { n -> if (to == NwayEdit.Mode.EXACT) n.agreed(downId) else n } } }
     ThemedScaffold(
         topBar = {
             ThemedTopAppBar(
@@ -569,7 +592,7 @@ fun NwayGroupScreen(
                 val down = data.reports.firstOrNull { it.id == m.down.lastReportId }
                 val up = m.up?.let { u -> data.reports.firstOrNull { it.id == u.lastReportId } }
                 // The sync whose removals wait for a yes: its preview is where they are confirmed.
-                val held = listOfNotNull(m.down.takeIf { (down?.heldBack ?: 0) > 0 }, m.up?.takeIf { (up?.heldBack ?: 0) > 0 }).firstOrNull()
+                val held = listOfNotNull(m.down.takeIf { (down?.heldBack ?: 0) > 0 || m.toConfirm }, m.up?.takeIf { (up?.heldBack ?: 0) > 0 }).firstOrNull()
                 // Songs not found or matches to check: the run that left them is where they are reviewed, as from a card.
                 val review = st.report?.takeIf { st.status == CardStatus.NOT_FOUND || st.status == CardStatus.TO_CHECK }
                     ?: st.notFoundReport
@@ -579,6 +602,7 @@ fun NwayGroupScreen(
                     CardStatus.ERROR -> stringResource(R.string.pill_error) + " · " + fixText(m.playlist.provider, userText(ctx, st.report?.error))
                     CardStatus.OFFLINE -> stringResource(R.string.pill_stopped_offline)
                     CardStatus.HELD_BACK -> stringResource(R.string.nway_held, st.count)
+                    CardStatus.TO_CONFIRM -> stringResource(R.string.nway_to_confirm)
                     CardStatus.INCOMPLETE -> stringResource(R.string.pill_incomplete)
                     CardStatus.GOES_ON -> stringResource(R.string.resume_pill)
                     CardStatus.NOT_ADDED -> stringResource(R.string.pill_not_added, st.count)
@@ -608,7 +632,8 @@ fun NwayGroupScreen(
                         phase?.phase == NwayRun.Phase.NOW -> ({ live = phase.job?.id })
                         phase?.phase == NwayRun.Phase.FAILED || (phase == null && st.status == CardStatus.ERROR) -> ({ fix(m.playlist.provider) })
                         phase != null && phase.phase != NwayRun.Phase.IDLE -> null
-                        held != null -> ({ onPreview(held) })
+                        // Before the first run the preview has nothing to compare: the question says what would go.
+                        held != null -> if (status.last > 0) ({ onPreview(held) }) else ({ exactFor = m.down.id })
                         review != null -> ({ onReview(review.id) })
                         else -> null
                     },
@@ -626,6 +651,10 @@ fun NwayGroupScreen(
                         })
                     },
                 )
+                // Why its removals wait and what to do about it, as its last run said it.
+                if (phase == null && held != null) (down?.heldWhy.orEmpty() + up?.heldWhy.orEmpty()).distinct().ifEmpty { if (m.toConfirm) listOf(stringResource(R.string.nway_to_confirm_note)) else emptyList() }.forEach {
+                    Text(it, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).testTag(GROUP_WAITS_TAG), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             // A group saved before the rule keeps what it is; what a playlist of it cannot do is said, with the reason.
             remember(members) { NwayEdit.misfits(env, NwayEdit.draftOf(group, members)).map { it.text(env) } }.forEach { NwayNote(it) }
@@ -682,7 +711,9 @@ fun NwayGroupScreen(
             // Done at once here, so the two answers that move songs are asked again: an exact copy takes out what is only there, an equal one merges.
             onMode = { to ->
                 asking = null
-                if (to != now) when (to) { NwayEdit.Mode.EXACT -> exactFor = m.down.id; NwayEdit.Mode.TWO_WAY -> equalFor = m.down.id; NwayEdit.Mode.KEEP -> setMode(m.down.id, to) }
+                // Exact already, by a script, with its own songs still waiting: the same answer leads to them, or asks where no run has read them.
+                if (to == now && m.toConfirm && status.last > 0) onPreview(m.down)
+                else if (to != now || m.toConfirm) when (to) { NwayEdit.Mode.EXACT -> exactFor = m.down.id; NwayEdit.Mode.TWO_WAY -> equalFor = m.down.id; NwayEdit.Mode.KEEP -> setMode(m.down.id, to) }
             },
             onChange = if (onEditAt != null && canEdit) ({ asking = null; onEditAt(NwayOpen.change(m.down.id)) }) else null,
             // The only one that gives stays in: a sync with none would never change.
@@ -690,7 +721,7 @@ fun NwayGroupScreen(
         )
     }
     member(exactFor)?.let { m ->
-        NwayExactConfirm(nwayService(m.playlist.provider), onDismiss = { exactFor = null }) { exactFor = null; setMode(m.down.id, NwayEdit.Mode.EXACT) }
+        NwayExactConfirm(listOf(nwayService(m.playlist.provider) + " · " + playlistDisplayName(m.playlist.playlistId, m.playlist.playlistName, Providers.byId(m.playlist.provider)?.serviceId)), onDismiss = { exactFor = null }) { exactFor = null; setMode(m.down.id, NwayEdit.Mode.EXACT) }
     }
     member(equalFor)?.let { m ->
         FitDialog(

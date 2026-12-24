@@ -5170,4 +5170,6 @@
     <string name="note_removals_wait_listing">Non retirés pour l\'instant : %1$d. %2$s a listé %3$d des %4$d titres qu\'il compte : ceux-ci manquent peut-être seulement dans sa réponse. S\'ils manquent encore lors d\'une synchro suivante, ils sont retirés ; pour les retirer maintenant, ouvre l\'aperçu et confirme.</string>
     <string name="note_multi_exact_unconfirmed">Pas encore retirés, titres sur %2$s que la synchro multiple n\'a pas : %1$d. Cette playlist est maintenant une copie exacte, ils seraient donc retirés : ouvre l\'aperçu pour les voir et confirme.</string>
     <string name="unplayable_to_do">Reste à faire : %1$d. %2$s</string>
+    <string name="nway_to_confirm">À confirmer</string>
+    <string name="nway_to_confirm_note">Les titres présents seulement dans cette playlist y restent tant que tu n\'as pas dit oui. Touche la playlist pour voir et confirmer.</string>
 </resources>

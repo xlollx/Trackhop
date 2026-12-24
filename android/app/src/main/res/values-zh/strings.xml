@@ -5003,4 +5003,6 @@
     <string name="note_removals_wait_listing">暂未移除：%1$d 首。%2$s 统计有 %4$d 首歌，但只列出了 %3$d 首，所以这些歌可能只是没有出现在这次的结果里。如果之后同步时仍然没有，就会移除；要现在移除，请打开预览并确认。</string>
     <string name="note_multi_exact_unconfirmed">%2$s 上有而多目标同步中没有的歌曲（尚未移除）：%1$d 首。这个播放列表现在设为“完全一致”，这些歌会被移除：请打开预览查看并确认。</string>
     <string name="unplayable_to_do">还剩 %1$d 项。%2$s</string>
+    <string name="nway_to_confirm">待确认</string>
+    <string name="nway_to_confirm_note">只存在于此歌单中的歌曲会保留，直到你同意移除。点按该歌单即可查看并确认。</string>
 </resources>

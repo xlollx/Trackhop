@@ -5170,4 +5170,6 @@
     <string name="note_removals_wait_listing">No quitadas por ahora: %1$d. %2$s ha mostrado %3$d de las %4$d canciones que cuenta, así que puede que estas solo falten en su respuesta. Si siguen faltando en una sincronización posterior, se quitan; para quitarlas ahora, abre la vista previa y confirma.</string>
     <string name="note_multi_exact_unconfirmed">Aún no quitadas, canciones de %2$s que la sincronización múltiple no tiene: %1$d. Esta playlist es ahora una copia exacta, así que se quitarían: abre la vista previa para verlas y confirma.</string>
     <string name="unplayable_to_do">Quedan por hacer: %1$d. %2$s</string>
+    <string name="nway_to_confirm">Por confirmar</string>
+    <string name="nway_to_confirm_note">Las canciones que solo están en esta playlist se quedan aquí hasta que digas que sí. Toca la playlist para verlo y confirmar.</string>
 </resources>

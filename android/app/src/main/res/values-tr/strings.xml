@@ -5159,4 +5159,6 @@
     <string name="note_removals_wait_listing">Şimdilik kaldırılmadı: %1$d. %2$s, saydığı %4$d şarkının %3$d tanesini listeledi; bunlar yalnızca yanıtında eksik olabilir. Sonraki bir senkronizasyonda da eksiklerse kaldırılırlar; şimdi kaldırmak için önizlemeyi açıp onaylayın.</string>
     <string name="note_multi_exact_unconfirmed">Henüz kaldırılmadı, %2$s üzerinde olup çoklu senkronizasyonda olmayan şarkılar: %1$d. Bu çalma listesi artık birebir kopya, yani kaldırılacaklar: görmek için önizlemeyi açın ve onaylayın.</string>
     <string name="unplayable_to_do">Yapılacak kalan: %1$d. %2$s</string>
+    <string name="nway_to_confirm">Onay bekliyor</string>
+    <string name="nway_to_confirm_note">Yalnızca bu çalma listesinde olan şarkılar siz onaylayana kadar burada kalır. Görmek ve onaylamak için çalma listesine dokunun.</string>
 </resources>
