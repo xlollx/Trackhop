@@ -243,6 +243,7 @@ class File(path: String) : Comparable<File> {
     val nameWithoutExtension: String get() = name.substringBeforeLast('.')
     val invariantSeparatorsPath: String get() = path
     val absolutePath: String get() = path
+    fun normalize(): File = toPath().normalize().file
     val isAbsolute: Boolean get() = path.startsWith("/")
     val absoluteFile: File get() = if (isAbsolute) this else canonicalFile
     val canonicalFile: File get() = platform.posix.realpath(path, null)?.let { p -> File(p.toKString()).also { platform.posix.free(p) } } ?: if (name.isEmpty() || path == "." || path == "/") throw IOException(path) else File(parentFile.canonicalFile, name) // Not there (yet): the real folder and the name, as on the JVM.

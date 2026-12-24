@@ -34,8 +34,8 @@ class PhoneServer(folder: String, language: String, port: Int = PORT) {
     fun ended(answer: String): String = "$base/callback" + answer.substring(answer.indexOfFirst { it == '?' || it == '#' }.takeIf { it >= 0 } ?: answer.length)
     /** Whether something is running: the screen stays on, and leaving the app is worth a word. */
     val busy: Boolean get() = com.xlollx.songport.sync.SyncState.running.value.isNotEmpty() || com.xlollx.songport.server.Tasks.all().any { !it.done }
-    /** Back on the screen: iOS may have closed the door while the app slept. */
-    fun back() = door.listenAgain()
+    /** Back on the screen: iOS may have closed the door while the app slept. Fails when another app took the address meanwhile: then no page may be asked for, or that app would see this window's cookie. */
+    @Throws(Exception::class) fun back() = door.listenAgain()
     /** Off the screen: everything on disk, since iOS may end the app without a word. */
     fun away() = app.env.store.flush()
 

@@ -16,6 +16,9 @@ final class Home: NSObject, ObservableObject {
     private var background = UIBackgroundTaskIdentifier.invalid
     private var watch: Timer?
     private var downloads: [ObjectIdentifier: URL] = [:]
+    /// The page the person was on, and how far down it, when iOS ended the app: opened again at the next start.
+    private var before: Any?
+    private let kept = URL(fileURLWithPath: NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true)[0]).appendingPathComponent("last-page")
     /// The tests' own services instead of the real ones (never in the app for a phone).
     fileprivate var pretend: String? {
         #if targetEnvironment(simulator)
@@ -40,6 +43,7 @@ final class Home: NSObject, ObservableObject {
 
     func start() {
         state = .starting
+        if server == nil, let was = try? Data(contentsOf: kept) { before = was; try? FileManager.default.removeItem(at: kept) }
         let pretend = pretend
         DispatchQueue.global(qos: .userInitiated).async {
             let support = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true)[0]
@@ -64,13 +68,22 @@ final class Home: NSObject, ObservableObject {
         switch phase {
         case .background:
             server.away()
+            if let now = web.interactionState as? Data { try? now.write(to: kept, options: .atomic) }
             // iOS gives about half a minute more: enough for a short sync to end, not for a long one.
             if server.busy, background == .invalid {
                 background = UIApplication.shared.beginBackgroundTask { [weak self] in self?.server?.away(); self?.endBackground() }
             }
-        case .active: server.back(); endBackground()
+        case .active:
+            endBackground()
+            do { try server.back() } catch { state = .failed(error.localizedDescription) }
         default: break
         }
+    }
+
+    /// "Try again": the engine is there once started, only its door may have to open again.
+    func again() {
+        guard let server else { return start() }
+        do { try server.back(); state = .open; web.reload() } catch { state = .failed(error.localizedDescription) }
     }
 
     private func endBackground() {
@@ -145,7 +158,10 @@ extension Home: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     }
     func webView(_ w: WKWebView, navigationAction: WKNavigationAction, didBecome d: WKDownload) { d.delegate = self }
     func webView(_ w: WKWebView, navigationResponse: WKNavigationResponse, didBecome d: WKDownload) { d.delegate = self }
-    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { state = .open }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+        // The first page made this window the owner's: from there, back to where the person was.
+        if let was = before { before = nil; w.interactionState = was } else { state = .open }
+    }
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
         // Not a failure: a page that became a download, or a sign-in opened outside.
         if (e as NSError).code == 102 || (e as NSError).code == NSURLErrorCancelled { return }

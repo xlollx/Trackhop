@@ -37,7 +37,7 @@ struct Waiting: View {
                 VStack(spacing: 12) {
                     Text("Trackhop could not start").font(.headline)
                     Text(why).font(.footnote).foregroundColor(.secondary).multilineTextAlignment(.center)
-                    Button("Try again") { home.start() }.buttonStyle(.borderedProminent)
+                    Button("Try again") { home.again() }.buttonStyle(.borderedProminent)
                 }.padding(32)
             } else { ProgressView() }
         }
