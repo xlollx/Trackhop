@@ -3,12 +3,16 @@ package com.xlollx.songport.ui
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.xlollx.songport.R
+import com.xlollx.songport.data.ConfigBackup
+import com.xlollx.songport.data.EncryptedBackup
+import com.xlollx.songport.data.Settings
 import com.xlollx.songport.plugins.PluginNeeds
 
 /**
@@ -30,14 +34,59 @@ internal fun missingLines(ctx: Context, missing: List<PluginNeeds.Missing>, webS
     listOfNotNull(ctx.getString(text, m.names.joinToString(", "), m.syncs), ctx.getString(R.string.restore_missing_sign_ins).takeIf { webSignIns && m.kind == PluginNeeds.Kind.APP })
 }
 
-/** [lines] ([missingLines]) after a restore, until they are read; nothing when there are none. */
+/** What is left to do after a restore: what is [missing] here ([missingLines]) and what is to be chosen [again]. */
+internal class AfterRestore(val missing: List<String> = emptyList(), val again: ConfigBackup.Again = ConfigBackup.Again())
+
+/**
+ * [after] a restore, until it is read; nothing when there is nothing to do. What gets chosen from its
+ * buttons ([onSchedule], [onFolder]) leaves the list, and with the last one the window closes.
+ */
 @Composable
-internal fun RestoreMissingDialog(lines: List<String>, onClose: () -> Unit) {
-    if (lines.isEmpty()) return
+internal fun RestoreMissingDialog(after: AfterRestore, settings: Settings, onSchedule: () -> Unit, onFolder: () -> Unit, onClose: () -> Unit) {
+    val again = after.again.left(settings)
+    if (after.missing.isEmpty() && !again.any) return
     FitDialog(
         onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.restore_missing_title)) },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { lines.forEach { Text(it) } } },
+        title = { Text(stringResource(if (again.any) R.string.again_title else R.string.restore_missing_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                after.missing.forEach { Text(it) }
+                again.backups?.let { AgainRow(stringResource(R.string.again_backups, scheduleLabel(it)), stringResource(R.string.again_backups_choose), onSchedule) }
+                if (ConfigBackup.Folder.BACKUPS in again.folders) AgainRow(stringResource(R.string.again_backup_folder), stringResource(R.string.backup_folder_pick), onFolder)
+                val others = again.folders.mapNotNull { folderPage(it) }
+                if (others.isNotEmpty()) Text(stringResource(R.string.again_folders, others.joinToString(", ")))
+                if (again.shared > 0) Text(stringResource(R.string.again_shared, again.shared))
+            }
+        },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.ok)) } },
     )
 }
+
+@Composable
+private fun AgainRow(text: String, action: String, onClick: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Text(text)
+    OutlinedButton(onClick = onClick) { Text(action) }
+}
+
+/** The page a folder is chosen on, as it is titled; null for the backups' own, on this screen. */
+@Composable
+private fun folderPage(f: ConfigBackup.Folder): String? = when (f) {
+    ConfigBackup.Folder.BACKUPS -> null
+    ConfigBackup.Folder.MISSING_SONGS -> stringResource(R.string.tools_wanted_title)
+    ConfigBackup.Folder.GAMES -> "osu!, Beat Saber"
+    ConfigBackup.Folder.CLONE_HERO -> "Clone Hero"
+    ConfigBackup.Folder.KODI -> "Kodi"
+}
+
+/** Why a set-up file cannot be read, in the person's language. */
+internal fun unreadable(ctx: Context, e: Throwable): String = ctx.getString(when {
+    e is EncryptedBackup.Newer -> R.string.backup_full_newer
+    // The file itself did not fit, before anything looked into it.
+    e is OutOfMemoryError -> R.string.backup_file_too_large
+    else -> when ((e as? ConfigBackup.Unreadable)?.why) {
+        ConfigBackup.Unread.NOT_WHOLE -> R.string.backup_file_not_whole
+        ConfigBackup.Unread.NEWER -> R.string.backup_file_newer
+        ConfigBackup.Unread.TOO_LARGE -> R.string.backup_file_too_large
+        else -> R.string.backup_config_invalid
+    }
+})

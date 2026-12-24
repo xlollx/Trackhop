@@ -1217,14 +1217,17 @@ internal class CliCommands(
         if (com.xlollx.songport.data.EncryptedBackup.isEncrypted(String(bytes, Charsets.UTF_8))) return configImportEncrypted(f, bytes, dryRun, o)
         val r = Json.parseToJsonElement(api.raw("POST", "config" + if (dryRun) "?dryRun=true" else "", bytes)).jsonObject
         if (asJson) return print(r).let { 0 }
-        val what = "${r.n("syncs")} syncs, ${r.n("matches")} matches chosen by hand, ${r.n("files")} File playlists, ${r.n("channels")} notification channels"
+        val what = "${r.n("syncs")} syncs, ${chosen(r)} matches chosen by hand, ${r.n("files")} File playlists, ${r.n("channels")} notification channels"
         out.println(if (r.b("imported")) "Imported $what. Connect the services again: the syncs carry on from there." else "${f.name} holds $what${r.s("writtenBy").takeIf { it.isNotEmpty() }?.let { ", from $it" } ?: ""}. Nothing changed (--dry-run).")
         missing(r)
         return 0
     }
 
-    /** What the file's syncs need and is not here, as the server says it. */
-    private fun missing(r: JsonObject) = r["missing"]?.jsonArray?.mapNotNull { it.str() }.orEmpty().forEach { out.println(it) }
+    /** What the file's syncs need and is not here, then what is to be chosen again, as the server says it. */
+    private fun missing(r: JsonObject) = listOf("missing", "chooseAgain").flatMap { k -> r[k]?.jsonArray?.mapNotNull { it.str() }.orEmpty() }.forEach { out.println(it) }
+
+    /** A server older than 2.5.0 only says how many matches there are. */
+    private fun chosen(r: JsonObject) = if (r["chosenMatches"] != null) r.n("chosenMatches") else r.n("matches")
 
     /**
      * An encrypted file: its password (asked, or TRACKHOP_BACKUP_PASSWORD) goes in a header;
@@ -1244,7 +1247,7 @@ internal class CliCommands(
         }
         val r = Json.parseToJsonElement(answer).jsonObject
         if (asJson) return print(r).let { 0 }
-        val what = "${r.n("syncs")} syncs, ${r.n("matches")} matches chosen by hand, ${r.n("files")} File playlists, ${r.n("channels")} notification channels, ${r.n("signIns")} sign-ins, ${r.n("webSignIns")} web sign-ins"
+        val what = "${r.n("syncs")} syncs, ${chosen(r)} matches chosen by hand, ${r.n("files")} File playlists, ${r.n("channels")} notification channels, ${r.n("signIns")} sign-ins, ${r.n("webSignIns")} web sign-ins"
         val conflicts = r["conflicts"]?.jsonArray?.mapNotNull { it.str() }.orEmpty()
         if (!r.b("imported")) {
             out.println("${f.name} holds $what${r.s("writtenBy").takeIf { it.isNotEmpty() }?.let { ", from $it" } ?: ""}. Nothing changed (--dry-run).")

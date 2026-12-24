@@ -86,6 +86,8 @@ class ReleasedBackupTest {
         "data.ConfigBackup.Snapshot.pluginsUsed", "data.StoreData.pluginWaits",
         // Which of a set-up's matches the engine found by itself (2.5.0): 2.4.6 takes them all as chosen, as it did.
         "data.ConfigBackup.Snapshot.autoMatches",
+        // What stayed behind, to be said after a restore (2.5.0): 2.4.6 says nothing of it, as it did. Left out when there is nothing.
+        "data.ConfigBackup.Snapshot.sharedLeft", "data.ConfigBackup.Snapshot.folders",
     )
     /** Types new since 2.4.6, all of them inside a key above. */
     private val knownTypes = setOf("sync.DailyResume.Plan", "model.DailyStop", "plugins.SavedPlugin", "plugins.SavedKey", "plugins.UsedPlugin")
