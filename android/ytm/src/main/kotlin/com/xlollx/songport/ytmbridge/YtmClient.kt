@@ -24,6 +24,7 @@ class YtmClient(private val host: YtmHost) {
     private val http = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(40, TimeUnit.SECONDS)
+        .addInterceptor(BrowserHeaders { host.identity })
         .apply { host.interceptor?.let { addInterceptor(it) } }.build()
 
     // ------------------------------------------------------------------ transport

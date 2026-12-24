@@ -244,17 +244,14 @@ fun launch(
     // Merch and Concerts: the artists' own sites, found beyond MusicBrainz (Wikidata) and read for their shop and dates.
     com.xlollx.songport.sync.ArtistSites.enabled = true
     installServerConnectors(officialOnly)
-    // The web connectors' hidden browser (docs/desktop-webengine.md): Desktop's own Chrome or Edge, a Chromium next to Docker.
-    BrowserEngine.configure(edition, System.getenv(), officialOnly, java.awt.GraphicsEnvironment.isHeadless())
+    // The web connectors' browser (docs/desktop-webengine.md): Desktop's own Chrome or Edge, the browser container of Docker.
+    RemoteBrowser.ownNames = (config.extraHosts + runCatching { java.net.URI(config.baseUrl).host }.getOrNull()).filterNotNull().map { it.lowercase() }.toSet()
+    BrowserEngine.configure(edition, System.getenv(), officialOnly, java.awt.GraphicsEnvironment.isHeadless(), config.dataDir, sharedRoot ?: config.dataDir)
     // A personal server's two addresses that both failed: each try, in the log.
     com.xlollx.songport.net.ServerAddresses.log = { Log.add("server", it) }
     val env = ServerEnv(config.dataDir, Strings.load(config.locale), config.baseUrl, permissions)
     ServerPlugins.installSources(env, edition)
-    env.log("browser", when (val w = BrowserEngine.where) {
-        null -> "no hidden browser: the web connectors use pasted cookies"
-        is BrowserEngine.Where.Local -> "hidden browser: ${w.exe.name}" + if (BrowserEngine.canSignIn) ", sign-in windows" else ", no windows"
-        is BrowserEngine.Where.Remote -> "hidden browser: DevTools at ${w.url}"
-    })
+    env.log("browser", BrowserEngine.place?.let { "sign-in in the browser: ${it.name}" } ?: "no browser for signing in (${BrowserEngine.missing ?: "off"}): the web connectors take pasted sessions")
     // A first start: the services the server offers are not listed until the user adds them, as in the app.
     if (!env.store.data.settings.connectorsInit) env.store.updateSettings { it.copy(connectorsInit = true) }
 

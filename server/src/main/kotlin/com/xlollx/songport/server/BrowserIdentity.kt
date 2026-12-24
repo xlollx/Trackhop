@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
  * in one browser and used by a client that names another is what services refuse most. Always what the
  * browser itself sent, never made up; a browser that sends no client hints (Firefox, Safari) leaves none.
  */
-internal data class BrowserIdentity(
+data class BrowserIdentity(
     val userAgent: String,
     /** sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, as sent. */
     val brands: String? = null, val mobile: String? = null, val platform: String? = null,

@@ -42,7 +42,7 @@ class AnghamiWebClient(private val host: WebHost, private val transport: Transpo
         fun send(method: String, url: String, form: String?): Pair<Int, String>
     }
 
-    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).withHook().build()
+    private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).addInterceptor(BrowserHeaders { host.identity }).withHook().build()
 
     private fun sid(): String = host.get(SID) ?: throw BridgeException("not connected")
 

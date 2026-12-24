@@ -40,13 +40,14 @@ object BrowserEngine {
      * Set once at start: on Desktop the browser found on the computer (TRACKHOP_BROWSER names another,
      * "off" none); on a server the browser container (TRACKHOP_BROWSER_HOST). Never where only the
      * official connectors are ([officialOnly]: the Microsoft Store's package, a person without the others).
+     * [sharedDir]: the server's own data folder, where the one key of its browser container is, whoever asks.
      */
-    fun configure(edition: Html.Edition, env: Map<String, String>, officialOnly: Boolean, headless: Boolean, dataDir: File, os: String = System.getProperty("os.name")) {
+    fun configure(edition: Html.Edition, env: Map<String, String>, officialOnly: Boolean, headless: Boolean, dataDir: File, sharedDir: File = dataDir, os: String = System.getProperty("os.name")) {
         place = null
         missing = null
         if (officialOnly || env["TRACKHOP_BROWSER"].equals("off", ignoreCase = true)) return
         if (edition != Html.Edition.DESKTOP) {
-            env["TRACKHOP_BROWSER_HOST"]?.trim()?.takeIf { it.isNotEmpty() }?.let { place = RemoteBrowser(it, RemoteBrowser.keyIn(dataDir, env["TRACKHOP_BROWSER_KEY"])) }
+            env["TRACKHOP_BROWSER_HOST"]?.trim()?.takeIf { it.isNotEmpty() }?.let { place = RemoteBrowser(it, RemoteBrowser.keyIn(sharedDir, env["TRACKHOP_BROWSER_KEY"])) }
             if (place == null) missing = "container"
             return
         }

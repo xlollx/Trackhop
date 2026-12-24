@@ -30,7 +30,7 @@ import java.net.URLEncoder
  *
  * The bearer is read from the player page fetched with the cookies (its `session` block), the
  * first of the app's ways to get it; since the page stopped carrying it, from the web player itself
- * run in the hidden browser (BrowserEngine: Desktop's own browser, or a Chromium next to Docker),
+ * run in the browser (BrowserEngine: Desktop's own browser, or a Chromium next to Docker),
  * where there is one. A page that answers as a visitor means the cookies have ended. Unofficial, like the
  * app's connector: Spotify's terms do not allow it and it can stop working when the player changes.
  *
@@ -292,22 +292,22 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
             throw ProviderException(env.text(UNAVAILABLE), BridgeException(NO_TOKEN))
         }
 
-        /** The player's token from the hidden browser, kept until a minute and a half before its end; null without the engine. */
+        /** The player's token from the browser, kept until a minute and a half before its end; null without the engine. */
         private fun engineBearer(): String? {
-            if (!BrowserEngine.available) return null
+            if (!EngineSessions.maySeed(env, id)) return null
             // One player at a time per account: parallel searches wait for the first one's token.
-            synchronized(BrowserEngine.lockFor(BrowserEngine.profileDir(env.dataDir, id))) {
+            synchronized(engineTurn.computeIfAbsent(cacheScope) { Any() }) {
                 val now = System.currentTimeMillis()
                 get(ENGINE_TOKEN)?.let { t -> if ((get(ENGINE_TOKEN_END)?.toLongOrNull() ?: 0) - 90_000 > now) return t }
-                // A player that gave nothing a moment ago is not run again at once for every call.
-                if (now - (engineFailedAt[cacheScope] ?: 0L) < 60_000) return null
+                // A player that gave nothing is left alone for a while, longer each time: 1, 5, then 30 minutes.
+                engineFailed[cacheScope]?.let { (at, times) -> if (now - at < PAUSES[minOf(times, PAUSES.size) - 1]) return null }
                 val cookies = cookies() ?: return null
-                val seen = SpotifyPlayerToken.capture(env.dataDir, id, cookies, userAgent) ?: return null
+                val seen = SpotifyPlayerToken.capture(env, id, cookies) ?: return null
                 if (seen.anonymous) throw BridgeException(EXPIRED)
                 seen.clientToken?.let { SpotifyWebClient(this).rememberClientToken(it, now + 13L * 24 * 3600_000) }
                 seen.appVersion?.let { put("appVersion", it) }
-                val t = seen.token ?: run { engineFailedAt[cacheScope] = now; return null }
-                engineFailedAt.remove(cacheScope)
+                val t = seen.token ?: run { engineFailed.compute(cacheScope) { _, was -> now to (was?.second ?: 0) + 1 }; return null }
+                engineFailed.remove(cacheScope)
                 put(ENGINE_TOKEN, t.value)
                 put(ENGINE_TOKEN_END, t.expiresAt.toString())
                 return t.value
@@ -325,7 +325,10 @@ class SpotifyWebServerProvider(override val slot: String = "") : CookieConnector
         /** The hidden player's token and its end, in the account's kv. */
         private const val ENGINE_TOKEN = "engineBearer"
         private const val ENGINE_TOKEN_END = "engineBearerEnd"
-        private val engineFailedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+        /** When the player last gave nothing, and how many times in a row. */
+        private val engineFailed = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Int>>()
+        private val PAUSES = longArrayOf(60_000, 5 * 60_000, 30 * 60_000)
+        private val engineTurn = java.util.concurrent.ConcurrentHashMap<String, Any>()
         private val DOMAINS = listOf("spotify.com")
         private val LIBRARY = setOf(MusicProvider.LIKED_ID, MusicProvider.ALBUMS_ID, MusicProvider.ARTISTS_ID)
         const val EXPIRED = "the cookies have expired (open.spotify.com answers as a signed-out visitor): paste fresh ones in Services, Spotify (web)"

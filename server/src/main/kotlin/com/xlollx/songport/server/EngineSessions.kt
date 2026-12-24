@@ -27,9 +27,12 @@ import java.util.concurrent.TimeUnit
 internal object EngineSessions {
     enum class Step { OPENING, OPEN, CHECKING, DONE, FAILED }
 
-    /** One sign-in, from the button to its outcome. Its [ticket] is known only to the page that started it. */
+    /** One sign-in, from the button to its outcome. */
     class SignIn(val site: WebSite) {
-        val ticket: String = java.math.BigInteger(160, java.security.SecureRandom()).toString(36).padStart(31, '0')
+        /** Known only to the page that shows the window now. */
+        @Volatile private var ticket: String? = null
+        /** One page waits for the next picture at a time. */
+        val watching = java.util.concurrent.Semaphore(1)
         @Volatile var step = Step.OPENING
         @Volatile var message: String? = null
         @Volatile internal var window: PlainWindow? = null
@@ -41,7 +44,9 @@ internal object EngineSessions {
         val running: Boolean get() = step != Step.DONE && step != Step.FAILED
         val display: Rfb? get() = window?.display
 
-        fun has(given: String?): Boolean = given != null && MessageDigest.isEqual(ticket.toByteArray(), given.toByteArray())
+        /** The window is the caller's page's from now on: a new ticket, and the page that had it before is told so. */
+        fun claim(): String = java.math.BigInteger(200, java.security.SecureRandom()).toString(36).padStart(39, '0').also { ticket = it }
+        fun has(given: String?): Boolean { val t = ticket; return t != null && given != null && MessageDigest.isEqual(t.toByteArray(), given.toByteArray()) }
         fun finish(signedIn: Boolean) { said = signedIn }
     }
 

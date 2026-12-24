@@ -44,8 +44,10 @@ internal class BrowserAgent(
     private val log: (String) -> Unit = ::println,
 ) : AutoCloseable {
     private val turn = Semaphore(1, true)
-    /** Trackhop's connections waiting to carry one of the browser's. */
-    private val gates = LinkedBlockingQueue<Socket>()
+    /** Trackhop's connections waiting to carry one of the browser's, by the opening they were made for: never another person's. */
+    private val gates = java.util.concurrent.ConcurrentHashMap<String, LinkedBlockingQueue<Socket>>()
+    /** The opening whose browser runs now. */
+    @Volatile private var opening: String? = null
     private lateinit var door: ServerSocket
     private lateinit var way: ServerSocket
     private var number = 90
@@ -96,13 +98,18 @@ internal class BrowserAgent(
             "hello" -> say(output, "ok" to true, "version" to version())
             "forget" -> { ask.text("profile")?.let { launcher.forget(it) }; say(output, "ok" to true) }
             "gate" -> {
+                val of = ask.text("opening")?.takeIf { it.length in 16..64 } ?: run { say(output, "error" to "opening"); return false }
+                if (gates.size >= MAX_OPENINGS && of !in gates) { say(output, "error" to "busy"); return false }
                 say(output, "ok" to true)
-                gates.add(c)
+                gates.getOrPut(of) { LinkedBlockingQueue() }.add(c)
                 return true
             }
             "window", "read", "driven" -> {
-                if (!turn.tryAcquire(WAIT_S, TimeUnit.SECONDS)) { say(output, "error" to "busy"); return false }
-                try { browser(op, ask, c, input, output) } finally { turn.release() }
+                val of = ask.text("opening")
+                try {
+                    if (!turn.tryAcquire(WAIT_S, TimeUnit.SECONDS)) { say(output, "error" to "busy"); return false }
+                    try { opening = of; browser(op, ask, c, input, output) } finally { opening = null; turn.release() }
+                } finally { of?.let { gates.remove(it)?.forEach { g -> runCatching { g.close() } } } }
             }
             else -> say(output, "error" to "op")
         }
@@ -143,7 +150,8 @@ internal class BrowserAgent(
     private fun leave(c: Socket) {
         val deadline = System.currentTimeMillis() + 10_000
         while (System.currentTimeMillis() < deadline) {
-            val g = gates.poll(2, TimeUnit.SECONDS) ?: continue
+            val waiting = gates[opening ?: return]
+            val g = waiting?.poll(2, TimeUnit.SECONDS) ?: run { if (waiting == null) Thread.sleep(100); null } ?: continue
             // Asked and answered: one left behind by an opening that is over does not answer.
             val there = runCatching { g.soTimeout = 3_000; g.getOutputStream().write(1); g.getOutputStream().flush(); (g.getInputStream().read() == 1).also { g.soTimeout = 0 } }.getOrDefault(false)
             if (!there) { runCatching { g.close() }; continue }
@@ -210,6 +218,7 @@ internal class BrowserAgent(
 
     companion object {
         private const val MAX_CONNECTIONS = 200
+        private const val MAX_OPENINGS = 16
         /** How long an opening waits for the one before it to end. */
         private const val WAIT_S = 20L
         const val PORT = 9333
@@ -282,7 +291,7 @@ internal class RemoteBrowser(address: String, private val key: String, private v
     override fun window(profile: String, start: WindowStart): PlainWindow {
         val gates = Gates()
         try {
-            val l = ask("window", *told(profile, start))
+            val l = ask("window", "opening" to gates.opening, *told(profile, start))
             val rfb = Rfb(l.input, l.output) { runCatching { l.socket.close() }; gates.close() }
             try { rfb.open() } catch (e: Exception) { rfb.close(); throw BrowserException("browser_error_start", "the display did not answer") }
             return object : PlainWindow {
@@ -300,7 +309,7 @@ internal class RemoteBrowser(address: String, private val key: String, private v
     override fun driven(profile: String, start: WindowStart): BrowserSession {
         val gates = Gates()
         try {
-            val l = ask("driven", *told(profile, start))
+            val l = ask("driven", "opening" to gates.opening, *told(profile, start))
             return BrowserSession(Cdp.pipe(l.input, l.output) { runCatching { l.socket.close() }; gates.close() }) {}
         } catch (e: Exception) { gates.close(); throw e }
     }
@@ -311,6 +320,7 @@ internal class RemoteBrowser(address: String, private val key: String, private v
 
     /** The browser's connections, carried to the gate here for as long as one window is open: a few always wait. */
     private inner class Gates : AutoCloseable {
+        val opening: String = java.math.BigInteger(160, java.security.SecureRandom()).toString(36).padStart(31, '0')
         private val rule = (gate ?: ::defaultGate).invoke { starting }
         private val open = java.util.concurrent.ConcurrentHashMap.newKeySet<Socket>()
         @Volatile private var over = false
@@ -320,7 +330,7 @@ internal class RemoteBrowser(address: String, private val key: String, private v
         private fun more() {
             if (over) return
             Thread({
-                val l = runCatching { ask("gate") }.getOrNull() ?: return@Thread
+                val l = runCatching { ask("gate", "opening" to opening) }.getOrNull() ?: return@Thread
                 open += l.socket
                 if (over) { runCatching { l.socket.close() }; return@Thread }
                 try {

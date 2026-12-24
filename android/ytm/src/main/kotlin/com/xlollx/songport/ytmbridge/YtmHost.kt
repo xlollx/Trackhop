@@ -12,6 +12,8 @@ interface YtmHost {
     fun cookies(): String?
     /** The desktop Chrome user agent the requests carry. */
     val userAgent: String
+    /** Every header that says which browser is calling, as the browser that signed in sends them ([BrowserHeaders]); empty where only the user agent is known. */
+    val identity: Map<String, String> get() = emptyMap()
     /** Added to the HTTP client (the app's connections log); null for none. */
     val interceptor: Interceptor?
     /** A real browser engine to send the calls through; null where there is none. */

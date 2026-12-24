@@ -810,6 +810,8 @@ $removals"""
         // The Quick Connect code's page only shows what was asked for: the POST that asked changed things.
         if (rest.drop(1) == listOf("quickconnect") && r.method == "GET") return quickConnectPage(r, provider)
         if (rest.drop(1) == listOf("plexsignin") && r.method == "GET") return plexSignInPage(r, provider)
+        // Signing in with the browser (BrowserWeb.kt): its page and its pictures are read with GET.
+        if (provider is CookieConnector && browserRoutes(r, provider, rest.drop(1))) return
         // Every action changes something: POST only, so a link or an image on another site can't.
         if (rest.size > 1 && r.method != "POST") return send(r.ex, 405, page("Not allowed", "<p><a href=\"$back\">Back</a></p>"))
         if (rest.size == 3 && rest[1] == "quickconnect" && rest[2] == "poll") return quickConnectPoll(r, provider)
@@ -848,7 +850,7 @@ $removals"""
             }
             "connect" -> {
                 if (provider is CookieConnector) {
-                    val result = runCatching { runBlocking { provider.connect(env, r.form["cookies"].orEmpty(), r.form["userAgent"]) } }
+                    val result = runCatching { runBlocking { provider.connect(env, r.form["cookies"].orEmpty(), pastedFrom(r)) } }
                     result.exceptionOrNull()?.let { return redirect(r.ex, "$back?err=${q(it.message ?: it.javaClass.simpleName)}") }
                     env.log("auth", "${provider.id} connected (pasted session)")
                     // A Deezer Family account: the profile is chosen on the page it lands on (#82).
@@ -923,12 +925,6 @@ $removals"""
                 redirect(r.ex, "$back?${if (name == null) "err=${q(env.text("truck_radio_none"))}" else "ok=${q(env.text("truck_radio_done", name))}"}")
             }
             "disconnect" -> { provider.disconnect(env); redirect(r.ex, "$back?ok=${q("Disconnected.")}") }
-            // Desktop: the sign-in on the service's own page, in a window of the computer's browser (BrowserEngine).
-            "browser-signin" -> {
-                if (provider !is CookieConnector || !EngineSessions.offersSignIn(provider)) return redirect(r.ex, back)
-                EngineSessions.startSignIn(env, provider)
-                redirect(r.ex, back)
-            }
             // Every saved match to this service (#95: its library imported anew, the ids changed).
             // Spotify's own charts in the Charts source: turned on after the site's terms are shown, off, and the country.
             "spotify-charts" -> {
@@ -1120,7 +1116,9 @@ $removals"""
         val body = StringBuilder(notice(r))
         body.append(notWorkingHere(p))
         // How the last browser sign-in ended, said once.
-        if (p is CookieConnector) EngineSessions.takeEnded(env, p.id)?.let { body.append("""<div class="card ${if (it.ok) "ok" else "err"}">${h(it.message)}</div>""") }
+        if (p is CookieConnector) EngineSessions.takeEnded(env, p.id)?.let { s ->
+            body.append("""<div class="card ${if (s.step == EngineSessions.Step.DONE) "ok" else "err"}">${h(s.message ?: env.text("browser_done_ok", s.site.name))}</div>""")
+        }
         if (p is CookieConnector) body.append(if (p is YtmServerProvider) ytmNote() else webPlayerNote(p))
         // The app's note for File points to its own screens ("Save as file", Tools): here the list below says it.
         else if (p !is LocalFilesProvider) {
@@ -1153,7 +1151,7 @@ $removals"""
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersSecondAddress) body.append(addressCard(p))
                 if (p is CredentialsProvider && p.loginForm.needsUrl && p.offersExtraHeaders) body.append(headersCard(p))
             }
-            p is CookieConnector -> body.append(browserSignInCard(p)).append(cookieForm(p, folded = EngineSessions.offersSignIn(p)))
+            p is CookieConnector -> body.append(browserCard(p)).append(cookieForm(p, folded = EngineSessions.offersSignIn(env, p)))
             p is CredentialsProvider -> {
                 val f = p.loginForm
                 // A sign-in that failed, or one that ended: the form as it was, without the secrets.
@@ -1321,25 +1319,23 @@ $help</div>"""
     }
 
     /**
-     * Desktop with a browser: signing in on the service's own page, in a window of that browser, whose
-     * cookies Trackhop keeps (docs/desktop-webengine.md); while it runs, what to do in the window.
+     * The browser a pasted session comes from: the user agent typed beside it, else the browser that
+     * sent the form when its user said it is the same one (what it sends with every request).
      */
-    private fun browserSignInCard(p: CookieConnector): String {
-        if (!EngineSessions.offersSignIn(p)) return ""
-        val site = WebSites.of(p.serviceId) ?: return ""
-        if (EngineSessions.signIn(env, p.id)?.running == true) return """<div class="card"><p><b>A browser window is open on ${h(site.name)}'s sign-in page.</b> Sign in there; Trackhop keeps the session when you reach ${h(site.name)}'s own page, and the window closes. This page updates by itself.</p></div>"""
-        return """<div class="card"><p>Sign in on ${h(site.name)}'s own page, in a window of your browser with a profile kept for Trackhop. Its session stays in Trackhop's data folder, as pasted cookies do; Disconnect removes it.</p>
-<p>${Html.postButton("/connectors/${q(p.id)}/browser-signin", "Sign in with the browser")}</p></div>"""
-    }
+    private fun pastedFrom(r: Req): BrowserIdentity? = BrowserIdentity.pasted(r.form["userAgent"])
+        ?: r.form["samebrowser"]?.let { BrowserIdentity.of({ n -> r.ex.requestHeaders.getFirst(n) }) }?.takeUnless { phone(r) }
+    /** A phone's browser: the web players' desktop pages are not for it, and nobody copies cookies from one. */
+    private fun phone(r: Req): Boolean = r.ex.requestHeaders.getFirst("User-Agent").orEmpty().contains("Mobi") || r.ex.requestHeaders.getFirst("sec-ch-ua-mobile") == "?1"
 
     /** The pasted cookies: a Cookie header, cookies.txt or a JSON export, and optionally the browser's user agent; [folded] under the browser's sign-in. */
     private fun cookieForm(p: CookieConnector, folded: Boolean = false): String =
-        (if (folded) """<details class="card"><summary>Or paste the cookies of a browser</summary>""" else "") +
+        (if (folded) """<details class="card"><summary>${h(env.text("browser_paste_instead"))}</summary>""" else "") +
         """<form method="post" action="/connectors/${q(p.id)}/connect" class="card">
 <label>${h(p.pasteLabel)}</label>
 <textarea name="cookies" rows="6" required autocomplete="off" spellcheck="false" placeholder="${h(p.cookieExample)}  (the Cookie header, cookies.txt or a JSON export)"></textarea>
 <label>Your browser's user agent (optional)</label>
 <input type="text" name="userAgent" autocomplete="off" placeholder="Mozilla/5.0 … Chrome/… Safari/537.36">
+<label class="check"><input type="checkbox" name="samebrowser" checked> ${h(env.text("browser_same"))}</label>
 <p class="muted">Stored only in this server's data folder, readable by its owner only, and never written to the log.</p>
 <p><button>Connect</button></p></form>""" + (if (folded) "</details>" else "")
 
