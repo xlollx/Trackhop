@@ -65,6 +65,6 @@ arrive tout seul sur Amazon Music.
 
 ## Dans l’autre sens : d’Amazon Music vers Spotify
 
-Tout cela marche aussi d’Amazon Music vers Spotify : voir [Amazon Music to Spotify](amazon-music-to-spotify) (en anglais).
+Tout cela marche aussi d’Amazon Music vers Spotify : voir [Amazon Music vers Spotify](transferer-amazon-music-spotify).
 
 [Transférer des playlists entre tous les services](transferer-playlists) · [Spotify vers TIDAL](transferer-spotify-tidal) · [Spotify vers YouTube Music](transferer-spotify-youtube-music) · [Premiers pas](premiers-pas) · [Toutes les pages du guide](./)

@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Sorun giderme
 
-Uygulamada gördüğünüz her hata *Ayarlar → Gelişmiş → Günlük* içinde de yer alır. Gördüğünüz hata burada yoksa [Sorun bildirme](reporting-a-problem) (İngilizce) sayfasına bakın.
+Uygulamada gördüğünüz her hata *Ayarlar → Gelişmiş → Günlük* içinde de yer alır. Gördüğünüz hata burada yoksa [Sorun bildirme](sorun-bildirme) sayfasına bakın.
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Uygulamada gördüğünüz her hata *Ayarlar → Gelişmiş → Günlük* içind
 
 ## Web girişi bağlanmıyor
 
-Hızlı yollar girişi servisin kendi sayfasında yapar. Sayfa eski bir hesabı hatırlıyorsa (çoğu zaman Google ile girilmiş bir hesap) ve bağlayıcı bağlanmadan kalıyorsa, bağlayıcıda *⋮ → Baştan başla*'yı kullanın: oturumu kapatır ve Trackhop'un o siteden sakladıklarını unutur. Sonra yeniden bağlayın. Servisteki hesabınıza dokunulmaz. Yine de bağlanmıyorsa *Ayarlar → Gelişmiş → Günlük* üzerinden [bildirin](reporting-a-problem) (İngilizce): rapor, girişin nereye kadar ilerlediğini söyler.
+Hızlı yollar girişi servisin kendi sayfasında yapar. Sayfa eski bir hesabı hatırlıyorsa (çoğu zaman Google ile girilmiş bir hesap) ve bağlayıcı bağlanmadan kalıyorsa, bağlayıcıda *⋮ → Baştan başla*'yı kullanın: oturumu kapatır ve Trackhop'un o siteden sakladıklarını unutur. Sonra yeniden bağlayın. Servisteki hesabınıza dokunulmaz. Yine de bağlanmıyorsa *Ayarlar → Gelişmiş → Günlük* üzerinden [bildirin](sorun-bildirme): rapor, girişin nereye kadar ilerlediğini söyler.
 
 ## Zamanlanmış senkronizasyonlar çalışmıyor
 

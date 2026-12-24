@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Khắc phục sự cố
 
-Mọi lỗi hiện trong ứng dụng cũng có trong *Settings → Advanced → Log*. Nếu lỗi của bạn không có ở đây, hãy xem [Báo cáo sự cố](reporting-a-problem) (bằng tiếng Anh).
+Mọi lỗi hiện trong ứng dụng cũng có trong *Settings → Advanced → Log*. Nếu lỗi của bạn không có ở đây, hãy xem [Báo cáo sự cố](bao-cao-su-co).
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Mọi lỗi hiện trong ứng dụng cũng có trong *Settings → Advanced →
 
 ## Đăng nhập web không kết nối được
 
-Cách kết nối nhanh đăng nhập ngay trên trang của dịch vụ. Nếu trang nhớ một tài khoản cũ (thường là tài khoản đăng nhập bằng Google) và trình kết nối vẫn chưa kết nối, hãy dùng *⋮ → Start over* ở trình kết nối: Trackhop đăng xuất và quên những gì đã lưu của trang đó. Sau đó kết nối lại. Tài khoản của bạn trên dịch vụ không bị thay đổi. Nếu vẫn không được, hãy [báo cáo](reporting-a-problem) (bằng tiếng Anh) từ *Settings → Advanced → Log*: báo cáo cho biết việc đăng nhập đã đi đến đâu.
+Cách kết nối nhanh đăng nhập ngay trên trang của dịch vụ. Nếu trang nhớ một tài khoản cũ (thường là tài khoản đăng nhập bằng Google) và trình kết nối vẫn chưa kết nối, hãy dùng *⋮ → Start over* ở trình kết nối: Trackhop đăng xuất và quên những gì đã lưu của trang đó. Sau đó kết nối lại. Tài khoản của bạn trên dịch vụ không bị thay đổi. Nếu vẫn không được, hãy [báo cáo](bao-cao-su-co) từ *Settings → Advanced → Log*: báo cáo cho biết việc đăng nhập đã đi đến đâu.
 
 ## Đồng bộ theo lịch không chạy
 

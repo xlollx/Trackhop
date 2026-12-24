@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Rozwiązywanie problemów
 
-Każdy błąd widoczny w aplikacji jest też w *Ustawienia → Zaawansowane → Dziennik*. Jeśli nie ma tu Twojego, zobacz [Zgłaszanie problemu](reporting-a-problem) (po angielsku).
+Każdy błąd widoczny w aplikacji jest też w *Ustawienia → Zaawansowane → Dziennik*. Jeśli nie ma tu Twojego, zobacz [Zgłaszanie problemu](zglaszanie-problemu).
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Każdy błąd widoczny w aplikacji jest też w *Ustawienia → Zaawansowane → 
 
 ## Logowanie przez stronę się nie łączy
 
-Szybkie ścieżki logują się na stronie samego serwisu. Jeśli strona pamięta stare konto (często z logowaniem Google), a konektor pozostaje niepołączony, wybierz przy konektorze *⋮ → Zacznij od nowa*: wyloguje się i zapomni to, co Trackhop trzymał z tej strony. Potem połącz ponownie. Twoje konto w serwisie pozostaje nietknięte. Jeśli nadal się nie łączy, [zgłoś to](reporting-a-problem) (po angielsku) z *Ustawienia → Zaawansowane → Dziennik*: raport mówi, jak daleko doszło logowanie.
+Szybkie ścieżki logują się na stronie samego serwisu. Jeśli strona pamięta stare konto (często z logowaniem Google), a konektor pozostaje niepołączony, wybierz przy konektorze *⋮ → Zacznij od nowa*: wyloguje się i zapomni to, co Trackhop trzymał z tej strony. Potem połącz ponownie. Twoje konto w serwisie pozostaje nietknięte. Jeśli nadal się nie łączy, [zgłoś to](zglaszanie-problemu) z *Ustawienia → Zaawansowane → Dziennik*: raport mówi, jak daleko doszło logowanie.
 
 ## Zaplanowane synchronizacje się nie uruchamiają
 

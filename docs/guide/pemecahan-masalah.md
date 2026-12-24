@@ -7,7 +7,7 @@ i18n: troubleshooting
 
 # Pemecahan masalah
 
-Setiap error yang muncul di aplikasi juga tercatat di *Settings → Advanced → Log*. Jika masalah Anda tidak ada di sini, lihat [Melaporkan masalah](reporting-a-problem) (dalam bahasa Inggris).
+Setiap error yang muncul di aplikasi juga tercatat di *Settings → Advanced → Log*. Jika masalah Anda tidak ada di sini, lihat [Melaporkan masalah](melaporkan-masalah).
 
 ## Spotify
 
@@ -45,7 +45,7 @@ Setiap error yang muncul di aplikasi juga tercatat di *Settings → Advanced →
 
 ## Login web tidak terhubung
 
-Jalur cepat login di halaman layanan itu sendiri. Jika halaman mengingat akun lama (sering kali akun yang login dengan Google) dan konektor tetap tidak terhubung, gunakan *⋮ → Start over* pada konektor: Trackhop akan keluar dan melupakan apa yang disimpannya dari situs itu. Setelah itu hubungkan lagi. Akun Anda di layanan tersebut tidak diubah. Jika tetap tidak terhubung, [laporkan](reporting-a-problem) (dalam bahasa Inggris) dari *Settings → Advanced → Log*: laporannya menunjukkan sampai di mana proses login berjalan.
+Jalur cepat login di halaman layanan itu sendiri. Jika halaman mengingat akun lama (sering kali akun yang login dengan Google) dan konektor tetap tidak terhubung, gunakan *⋮ → Start over* pada konektor: Trackhop akan keluar dan melupakan apa yang disimpannya dari situs itu. Setelah itu hubungkan lagi. Akun Anda di layanan tersebut tidak diubah. Jika tetap tidak terhubung, [laporkan](melaporkan-masalah) dari *Settings → Advanced → Log*: laporannya menunjukkan sampai di mana proses login berjalan.
 
 ## Sinkronisasi terjadwal tidak berjalan
 
