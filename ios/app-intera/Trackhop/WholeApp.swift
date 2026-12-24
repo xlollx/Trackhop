@@ -21,7 +21,7 @@ struct WholeApp: App {
                 .overlay { if home.state != .open { Waiting(home: home) } }
                 .sheet(item: $home.shared) { Share(file: $0.url) }
                 .modifier(LongScreens(home: home, long: home.long))
-                .overlay { Locked(lock: home.lock) }
+                .modifier(Locked(lock: home.lock))
                 .onChange(of: phase) { home.moved(to: $0) }
         }
     }

@@ -1,5 +1,10 @@
 import XCTest
 
+// The system's own notifications, by which the simulator is told that a face is known and has been seen.
+@_silgen_name("notify_register_check") private func notifyCheck(_ name: UnsafePointer<CChar>, _ token: UnsafeMutablePointer<Int32>) -> UInt32
+@_silgen_name("notify_set_state") private func notifyState(_ token: Int32, _ state: UInt64) -> UInt32
+@_silgen_name("notify_post") private func notifyPost(_ name: UnsafePointer<CChar>) -> UInt32
+
 /// The whole app used as a person would, with a picture at each step, against the made-up TIDAL of prove/tidal-finto.py
 /// (PRETEND: its address). The tests go in the order of their names and build on each other.
 final class WholeUITests: XCTestCase {
@@ -224,6 +229,33 @@ final class WholeUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(number(strip.label), back, "it began again from the start")
         shot("47-goes-on-again")
     }
+    /// Settings › This iPhone › "Require unlock to open": closed at the next start, open again with the face the simulator pretends to see.
+    func testZLock() {
+        var token: Int32 = 0
+        _ = notifyCheck("com.apple.BiometricKit.enrollmentChanged", &token)
+        _ = notifyState(token, 1); _ = notifyPost("com.apple.BiometricKit.enrollmentChanged")
+        lock()
+        app.terminate(); app.launch()
+        let unlock = app.buttons["Unlock Trackhop"]
+        XCTAssert(unlock.waitForExistence(timeout: 30), "it opened without asking")
+        XCTAssertFalse(web.links["Settings"].firstMatch.exists, "the pages can be read behind the door")
+        sleep(2)
+        // The first time iOS asks whether the app may use the face at all.
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for name in ["Allow", "OK", "Continue"] { let b = board.alerts.buttons[name]; if b.exists { b.tap(); sleep(2) } }
+        shot("52-locked")
+        for _ in 0..<5 where unlock.exists { _ = notifyPost("com.apple.BiometricKit_Sim.pearl.match"); sleep(3) }
+        XCTAssert(web.links["Settings"].firstMatch.waitForExistence(timeout: 20), "the face did not open it")
+        shot("53-unlocked")
+        lock() // As it was, for the tests that follow.
+    }
+    private func lock() {
+        link("Settings")
+        tap(text("Require unlock to open"), "the lock's box")
+        press("Save")
+        XCTAssert(text("Saved.").waitForExistence(timeout: 20))
+    }
+
     /// A link to somewhere else opens over the app, which stays in front with its engine.
     func testLinkOutside() {
         link("Source code")
