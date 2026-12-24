@@ -91,9 +91,13 @@ footer a{color:inherit}
 (function () {
   "use strict";
   // The site's 17 languages below; any other browser language reads English.
-  // Qobuz's store has one address per country: the reader's language picks it, as in the app (WantedBuy.kt).
-  // Its web player (play.qobuz.com) turns phones away.
-  var QOBUZ = { fr: "fr-fr", de: "de-de", es: "es-es", it: "it-it", nl: "nl-nl", pt: "br-pt", ja: "jp-ja" }[(navigator.language || "").slice(0, 2).toLowerCase()] || "us-en";
+  // Qobuz's store has one address per country: the reader's country and language pick it, as in the app
+  // (WantedBuy.kt). Its web player (play.qobuz.com) turns phones away.
+  var QOBUZ = (function () {
+    var l = (navigator.language || "").toLowerCase().split("-"), own = l[l.length - 1] + "-" + l[0];
+    if ("us-en gb-en fr-fr de-de es-es it-it nl-nl be-fr be-nl ie-en at-de ch-de ch-fr lu-fr au-en ca-en ca-fr br-pt pt-pt jp-ja mx-es se-en dk-en fi-en no-en".split(" ").indexOf(own) >= 0) return own;
+    return { fr: "fr-fr", de: "de-de", es: "es-es", it: "it-it", nl: "nl-nl", pt: "br-pt", ja: "jp-ja" }[l[0]] || "us-en";
+  })();
   // The services, in the app's order (ServiceSearch.kt): the same search addresses.
   var SITES = [
     ["spotify", "Spotify", "https://open.spotify.com/search/{q}", "#1a7f45", "S"],
