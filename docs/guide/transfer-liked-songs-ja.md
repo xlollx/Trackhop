@@ -19,8 +19,8 @@ i18n: transfer-liked-songs
 
 - 数千曲でも問題ありません。検索はバックグラウンドで進み、アプリが進み具合を表示します。見つからなかった曲は確認画面に並びます。
 - YouTube Music の高く評価した曲には動画が含まれることがあります。「アーティスト - 曲名」として読み取ります。
-- Amazon Music（2.4.6 以降）では、ハートの付いたプレイリストを同期先に選びます。そこがお気に入りの曲の場所です（[Spotify から Amazon Music へ、手順つき](spotify-to-amazon-music)、英語）。
-- TIDAL ではコレクションに入ります。アルバムとアーティストも同じです（[Spotify から TIDAL へ](spotify-to-tidal)、英語）。
+- Amazon Music（2.4.6 以降）では、ハートの付いたプレイリストを同期先に選びます。そこがお気に入りの曲の場所です（[Spotify から Amazon Music へ、手順つき](spotify-amazon-music-ja)）。
+- TIDAL ではコレクションに入ります。アルバムとアーティストも同じです（[Spotify から TIDAL へ](spotify-tidal-ja)）。
 - 自分のサーバーでは、Navidrome のスター、Jellyfin のお気に入り、Plex の星 5 つになります（[Spotify を自分のサーバーへ](spotify-to-navidrome-jellyfin)、英語）。
 - 保存したアルバムとフォロー中のアーティストは、対応するサービスで別々の同期になります（古いプレーヤーのままの一部の Amazon Music アカウントを除く）。
 

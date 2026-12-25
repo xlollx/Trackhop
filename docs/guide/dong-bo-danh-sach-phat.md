@@ -24,9 +24,10 @@ Sao chép một danh sách phát một lần thì dễ; giữ hai bản luôn gi
 
 - [Từ Spotify sang YouTube Music](chuyen-spotify-sang-youtube-music) · [Từ YouTube Music sang Spotify](chuyen-youtube-music-sang-spotify)
 - [Từ Spotify sang Apple Music](chuyen-spotify-sang-apple-music) · [Từ Apple Music sang Spotify](chuyen-apple-music-sang-spotify)
+- [Spotify và TIDAL](chuyen-spotify-sang-tidal) · [Spotify và Amazon Music](chuyen-spotify-sang-amazon-music)
 - [Từ Deezer sang Spotify](chuyen-deezer-sang-spotify) · [Từ TIDAL sang Spotify](chuyen-tidal-sang-spotify) · [Từ Amazon Music sang Spotify](chuyen-amazon-music-sang-spotify)
 - [Chuyển những bài hát bạn đã thích](chuyen-bai-hat-da-thich)
-- Bằng tiếng Anh: [Spotify và TIDAL](spotify-to-tidal) · [Spotify và Amazon Music](spotify-to-amazon-music) · [Spotify và Qobuz](spotify-qobuz) · [Apple Music và YouTube Music](apple-music-to-youtube-music) · [Spotify và Navidrome, Jellyfin hoặc Plex của bạn](spotify-to-navidrome-jellyfin)
+- Bằng tiếng Anh: [Spotify và Qobuz](spotify-qobuz) · [Apple Music và YouTube Music](apple-music-to-youtube-music) · [Spotify và Navidrome, Jellyfin hoặc Plex của bạn](spotify-to-navidrome-jellyfin)
 
 Chi phí (miễn phí) và những gì cần có: [đồng bộ playlist miễn phí](dong-bo-playlist-mien-phi). Có gì không ổn? [Khắc phục sự cố](khac-phuc-su-co).
 

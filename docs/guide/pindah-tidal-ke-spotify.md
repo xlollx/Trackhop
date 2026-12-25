@@ -33,7 +33,7 @@ Trackhop membawa playlist TIDAL, lagu favorit, album tersimpan, dan artis yang A
 ## Perlu diketahui
 
 - Dengan kunci Spotify Anda sendiri, lagu dicari dengan ISRC, kode rekaman yang diberikan TIDAL: jika Spotify punya rekaman itu, rekaman itulah yang ditemukan. Login tanpa kunci tidak bisa mencari dengan kode ini, jadi judul, artis, dan durasi yang menentukan.
-- Arah sebaliknya: [Spotify ke TIDAL](spotify-to-tidal) (dalam bahasa Inggris).
+- Arah sebaliknya: [Spotify ke TIDAL](pindah-spotify-ke-tidal).
 
 [Memulai](memulai) · [Pemecahan masalah](pemecahan-masalah) · [Semua halaman panduan](./)
 

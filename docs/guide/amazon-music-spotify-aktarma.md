@@ -27,7 +27,7 @@ Amazon Music, başka uygulamalara çalma listelerinizi okumanın açık bir yolu
 - Trackhop, Amazon Music'e web oynatıcısının arayüzüyle ulaşır; bu resmi bir arayüz değildir: bugün çalışıyor, Amazon oynatıcıyı değiştirdiğinde güncelleme gerekebilir.
 - Yalnızca telefonda çalışır: [Trackhop Desktop](desktop) ve [Docker](docker), Amazon Music'e giriş yapmaz.
 - Amazon Music ISRC (kayıt kodu) vermez, bu yüzden en çok ad, sanatçı ve süre belirleyicidir. Şüpheli bir eşleşme eklenebilir ve sonra gözden geçirme ekranında görünür.
-- Amazon Music'e beğenilen şarkılar, kayıtlı albümler ve takip edilen sanatçılar da gider: [Spotify'dan Amazon Music'e](spotify-to-amazon-music) (İngilizce).
+- Amazon Music'e beğenilen şarkılar, kayıtlı albümler ve takip edilen sanatçılar da gider: [Spotify'dan Amazon Music'e](spotify-amazon-music-aktarma).
 
 [Başlarken](baslarken) · [Sorun giderme](sorun-giderme) · [Tüm rehber sayfaları](./)
 

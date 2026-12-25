@@ -27,7 +27,7 @@ Amazon Music には、ほかのアプリがプレイリストを読むための�
 - Trackhop は Amazon Music にウェブプレーヤーの仕組みで接続します。公式のものではありません。今は動作しますが、Amazon がプレーヤーを変更すると更新が必要になることがあります。
 - スマートフォンでのみ使えます。[Trackhop Desktop](desktop) と [Docker](docker) は Amazon Music にログインしません。
 - Amazon Music は ISRC（録音のコード）を提供しないため、主に曲名、アーティスト、長さで照合します。不確かな一致が追加されることもあり、その曲はあとで確認画面に表示されます。
-- Amazon Music へは、お気に入りの曲、保存したアルバム、フォロー中のアーティストも移せます：[Spotify から Amazon Music へ](spotify-to-amazon-music)（英語）。
+- Amazon Music へは、お気に入りの曲、保存したアルバム、フォロー中のアーティストも移せます：[Spotify から Amazon Music へ](spotify-amazon-music-ja)。
 
 [はじめに](getting-started-ja) · [トラブルシューティング](troubleshooting-ja) · [ガイド一覧](./)
 

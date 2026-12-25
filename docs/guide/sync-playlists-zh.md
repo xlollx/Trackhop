@@ -24,9 +24,10 @@ i18n: sync-playlists
 
 - [从 Spotify 到 YouTube Music](spotify-youtube-music-zh) · [从 YouTube Music 到 Spotify](youtube-music-spotify-zh)
 - [从 Spotify 到 Apple Music](spotify-apple-music-zh) · [从 Apple Music 到 Spotify](apple-music-spotify-zh)
+- [Spotify 和 TIDAL](spotify-tidal-zh) · [Spotify 和 Amazon Music](spotify-amazon-music-zh)
 - [从 Deezer 到 Spotify](deezer-spotify-zh) · [从 TIDAL 到 Spotify](tidal-spotify-zh) · [从 Amazon Music 到 Spotify](amazon-music-spotify-zh)
 - [迁移你喜欢的歌曲](transfer-liked-songs-zh)
-- 英文：[Spotify 和 TIDAL](spotify-to-tidal) · [Spotify 和 Amazon Music](spotify-to-amazon-music) · [Spotify 和 Qobuz](spotify-qobuz) · [Apple Music 和 YouTube Music](apple-music-to-youtube-music) · [Spotify 和你的 Navidrome、Jellyfin 或 Plex](spotify-to-navidrome-jellyfin)
+- 英文：[Spotify 和 Qobuz](spotify-qobuz) · [Apple Music 和 YouTube Music](apple-music-to-youtube-music) · [Spotify 和你的 Navidrome、Jellyfin 或 Plex](spotify-to-navidrome-jellyfin)
 
 费用（免费）和所需条件：[免费迁移歌单](playlist-transfer-zh)。遇到问题？[故障排除](troubleshooting-zh)。
 

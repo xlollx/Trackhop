@@ -27,7 +27,7 @@ Trackhop は、TIDAL のプレイリスト、お気に入りの曲、保存し�
 ## 知っておくと便利なこと
 
 - 自分の Spotify キーを使うと、TIDAL が提供する録音のコード（ISRC）で曲を検索します。同じ録音が Spotify にあれば、それが見つかります。キーなしのログインではこのコードで検索できないため、曲名、アーティスト、長さで判断します。
-- 逆方向：[Spotify から TIDAL へ](spotify-to-tidal)（英語）。
+- 逆方向：[Spotify から TIDAL へ](spotify-tidal-ja)。
 
 [はじめに](getting-started-ja) · [トラブルシューティング](troubleshooting-ja) · [ガイド一覧](./)
 

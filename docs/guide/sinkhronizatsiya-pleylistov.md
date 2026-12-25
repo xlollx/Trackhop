@@ -24,9 +24,10 @@ i18n: sync-playlists
 
 - [Из Spotify в YouTube Music](perenos-spotify-v-youtube-music) · [Из YouTube Music в Spotify](perenos-youtube-music-v-spotify)
 - [Из Spotify в Apple Music](perenos-spotify-v-apple-music) · [Из Apple Music в Spotify](perenos-apple-music-v-spotify)
+- [Spotify и TIDAL](perenos-spotify-v-tidal) · [Spotify и Amazon Music](perenos-spotify-v-amazon-music)
 - [Из Deezer в Spotify](perenos-deezer-v-spotify) · [Из TIDAL в Spotify](perenos-tidal-v-spotify) · [Из Amazon Music в Spotify](perenos-amazon-music-v-spotify)
 - [Перенос любимых треков](perenos-lyubimykh-trekov)
-- На английском: [Spotify и TIDAL](spotify-to-tidal) · [Spotify и Amazon Music](spotify-to-amazon-music) · [Spotify и Qobuz](spotify-qobuz) · [Apple Music и YouTube Music](apple-music-to-youtube-music) · [Spotify и ваш Navidrome, Jellyfin или Plex](spotify-to-navidrome-jellyfin)
+- На английском: [Spotify и Qobuz](spotify-qobuz) · [Apple Music и YouTube Music](apple-music-to-youtube-music) · [Spotify и ваш Navidrome, Jellyfin или Plex](spotify-to-navidrome-jellyfin)
 
 Сколько это стоит (нисколько) и что нужно: [бесплатный перенос плейлистов](perenos-pleylistov). Что-то не получается? [Решение проблем](reshenie-problem).
 

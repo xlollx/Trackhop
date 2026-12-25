@@ -30,7 +30,7 @@ Trackhop 可以把你在 TIDAL 的歌单、喜欢的歌曲、收藏的专辑和�
 ## 需要了解的事项
 
 - 使用自己的 Spotify 密钥时，会按 TIDAL 提供的 ISRC（录音编码）搜索：只要 Spotify 有同一录音，就能准确找到。无密钥登录无法按这个编码搜索，因此以歌名、艺人和时长为准。
-- 反方向：[从 Spotify 到 TIDAL](spotify-to-tidal)（英文）。
+- 反方向：[从 Spotify 到 TIDAL](spotify-tidal-zh)。
 
 [入门指南](getting-started-zh) · [故障排除](troubleshooting-zh) · [全部指南](./)
 
