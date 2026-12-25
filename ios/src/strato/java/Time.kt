@@ -221,10 +221,17 @@ class ZonedDateTime internal constructor(private val at: kotlin.time.Instant, va
     }
 }
 private fun kx(d: LocalDate, t: LocalTime) = kotlinx.datetime.LocalDateTime(d.year, d.monthValue, d.dayOfMonth, t.hour, t.minute, t.second)
-class OffsetDateTime private constructor(private val text: String) : TemporalAccessor {
-    val offset: ZoneOffset get() = ZoneOffset.seconds(kotlinx.datetime.UtcOffset.parse(text.takeLastWhile { it != '+' && it != '-' && it != 'Z' }.let { if (it.isEmpty()) "Z" else text[text.length - it.length - 1] + it }).totalSeconds)
-    fun toInstant(): Instant = Instant.parse(text)
-    fun toLocalDate(): LocalDate = LocalDate.parse(text.substringBefore('T'))
-    fun toLocalTime(): LocalTime = LocalTime.parse(text.substringAfter('T').substringBefore('Z').substringBefore('+').substringBefore('-'))
-    companion object { fun parse(s: CharSequence): OffsetDateTime { Instant.parse(s); return OffsetDateTime(s.toString()) } }
+class OffsetDateTime private constructor(private val local: LocalDateTime, val offset: ZoneOffset, private val millis: Long) : TemporalAccessor {
+    fun toInstant(): Instant = Instant.ofEpochMilli(local.toInstant(offset).toEpochMilli() + millis)
+    fun toLocalDate(): LocalDate = local.toLocalDate()
+    fun toLocalTime(): LocalTime = local.toLocalTime()
+    companion object {
+        /** The seconds may be missing, as in "2030-04-02T19:30-05:00". */
+        private val ISO = Regex("([^T]+T[0-9:]+)(?:\\.([0-9]+))?(?:Z|([+-])([0-9]{2})(?::([0-9]{2}))?(?::([0-9]{2}))?)")
+        fun parse(s: CharSequence): OffsetDateTime {
+            val (at, part, sign, h, m, sec) = ISO.matchEntire(s.toString().uppercase())?.destructured ?: throw DateTimeException("not a date with its offset: $s")
+            val away = (h.toIntOrNull() ?: 0) * 3600 + (m.toIntOrNull() ?: 0) * 60 + (sec.toIntOrNull() ?: 0)
+            return OffsetDateTime(LocalDateTime.parse(at), ZoneOffset.seconds(if (sign == "-") -away else away), part.padEnd(3, '0').take(3).toLongOrNull() ?: 0)
+        }
+    }
 }

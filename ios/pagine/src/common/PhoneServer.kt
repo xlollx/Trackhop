@@ -30,6 +30,7 @@ class PhoneServer(folder: String, language: String, store: Boolean = false, port
         app = launch(config, Html.Edition.DESKTOP, officialOnly = store)
         door = app.web.start(config.port, loopbackOnly = true)
         app.started(warnNoPassword = false)
+        com.xlollx.songport.ios.Naps.watch()
     }
 
     /** The pages' own address, without a page: on [PORT], or on any free port when another app has that one. */
@@ -56,7 +57,7 @@ class PhoneServer(folder: String, language: String, store: Boolean = false, port
     /** Off the screen: everything on disk, since iOS may end the app without a word. */
     fun away() { app.runner.noteProgress(); app.env.store.flush() }
 
-    private val watch = SyncWatch(app.env)
+    private val watch = SyncWatch(app.env) { app.runner.startAll(listOf(it)) }
     /** The syncs as the app shows them over the pages; asked every couple of seconds while it is open. */
     fun look(): SyncLook = watch.look()
     /**

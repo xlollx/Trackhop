@@ -210,7 +210,7 @@ class OkHttpClient internal constructor(private val b: Builder) {
             val r = through(b.network, dressed(req)) { r ->
                 val body = bytes(r)
                 if (body != null) b.listener?.requestBodyStart(call)
-                wire.send(com.xlollx.songport.ios.instead(r), body, b.limits().let { l -> if (call.timeout().ms > 0) Limits(l.connect, l.read, l.write, call.timeout().ms) else l })
+                sent(com.xlollx.songport.ios.instead(r), body, b.limits().let { l -> if (call.timeout().ms > 0) Limits(l.connect, l.read, l.write, call.timeout().ms) else l })
             }
             val answer = Response(req, r.code, r.headers, r.body)
             val to = if (b.redirects && r.code in REDIRECTS) r.header("Location")?.let { req.url.resolve(it) } else null
@@ -224,6 +224,17 @@ class OkHttpClient internal constructor(private val b: Builder) {
             }
             if (to.scheme != req.url.scheme || to.host != req.url.host || to.port != req.url.port) next.removeHeader("Authorization")
             req = next.build()
+        }
+    }
+
+    /** A question that was open while the phone kept the app asleep is asked again: only one that changes nothing, whatever was heard of it. */
+    private fun sent(r: Request, body: ByteArray?, limits: Limits): Response {
+        while (true) {
+            val from = java.lang.System.currentTimeMillis()
+            try { return wire.send(r, body, limits) } catch (e: java.io.IOException) {
+                if (r.method != "GET" && r.method != "HEAD" || !com.xlollx.songport.ios.Naps.since(from)) throw e
+                java.lang.Thread.sleep(500) // The network wakes up too.
+            }
         }
     }
 

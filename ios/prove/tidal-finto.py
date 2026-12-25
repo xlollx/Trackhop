@@ -14,8 +14,8 @@ ARTISTS = {str(900 + i): n for i, n in enumerate(dict.fromkeys(a for _, a, _ in 
 BY_NAME = {n: i for i, n in ARTISTS.items()}
 TRACKS = {str(100 + i): s for i, s in enumerate(SONGS)}
 # A long list, and a catalogue that takes its time to answer about it: what a sync of thousands of songs is like, in small.
-SLOW = float(__import__("os").environ.get("SLOW", "0.4")); ARTISTS["990"] = "Slow band"; BY_NAME["Slow band"] = "990"
-TRACKS.update((str(1000 + i), ("Slow song %d" % i, "Slow band", 200)) for i in range(1, 601))
+SLOW = float(__import__("os").environ.get("SLOW", "0.4")); PACE = [SLOW]; HUNG = [0]; ARTISTS["990"] = "Slow band"; BY_NAME["Slow band"] = "990"
+TRACKS.update((str(1000 + i), ("Slow song %d" % i, "Slow band", 200)) for i in range(1, 701))
 LOCK = RLock(); CODES = {}; TOKENS = set(); LOG = open(sys.argv[2], "a") if len(sys.argv) > 2 else sys.stderr
 made = [0]
 
@@ -60,12 +60,18 @@ class H(BaseHTTPRequestHandler):
     def serve(self):
         at = u.urlsplit(self.path); q = dict(u.parse_qsl(at.query)); host = self.headers.get("X-Host", "")
         raw = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()
-        if "searchResults" in at.path and "slow" in u.unquote(self.path).lower(): __import__("time").sleep(SLOW)
+        if "searchResults" in at.path and "slow" in u.unquote(self.path).lower():
+            mark = HUNG[0]
+            for _ in range(int(PACE[0] * 20)):
+                __import__("time").sleep(0.05)
+                if HUNG[0] != mark: self.close_connection = True; return   # hung up with the question open
         with LOCK: self.answer(at.path, q, raw, host)
 
     do_GET = do_POST = do_PATCH = do_DELETE = do_PUT = serve
 
     def answer(self, path, q, raw, host):
+        if path == "/hang-up": HUNG[0] += 1; return self.send(200, {}, "application/json")
+        if path == "/pace": PACE[0] = float(q["s"]); return self.send(200, {}, "application/json")
         if path.startswith("/made/"): return self.send(200, [t for t, _ in LISTS[path[6:]]["items"]], "application/json")
         if path.startswith("/site/"):  # A service's own site, for a sign-in by cookies.
             if "in" not in q: return self.send(200, PAGE % (path[6:], path + "?in=1"), "text/html; charset=utf-8")
