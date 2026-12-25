@@ -1,6 +1,7 @@
 package com.xlollx.songport.flows
 
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.xlollx.songport.MainActivity
 import com.xlollx.songport.R
@@ -60,4 +61,24 @@ class RecipesFlowTest : FlowTest() {
     }
 
     @Test fun theWeeklyPlaylistInTheDark() = weekly("DARK")
+
+    /** A long list of playlists has its search, accents aside; what is ticked stays ticked while others are looked for. */
+    @Test
+    fun aPlaylistIsFoundAmongMany() {
+        FakeWorld.playlists["ytm"] = (1..30).map { FakeWorld.FakePlaylist("PLfakeMany$it", "Mix $it", FakeWorld.songs("ytm", 0 until 2)) }.toMutableList()
+            .apply { add(FakeWorld.FakePlaylist("PLfakeCafe", "Caf\u00e9 del sole", FakeWorld.songs("ytm", 2 until 5))) }
+        launch(tabIntent(MainActivity.TAB_SYNCS))
+        waitText(s(R.string.ideas_title, "YouTube Music"))
+        tap(compose.onNodeWithTag("idea_recipe_together"), "several in one")
+        waitText("Mix 1", ms = 30_000)
+        click("Mix 1")
+        compose.onNodeWithTag("lists_find").performTextReplacement("cafe")
+        waitGone("Mix 2")
+        click("Caf\u00e9 del sole")
+        waitText(s(R.string.recipe_chosen, 2), substring = true)
+        remade()
+        waitText(s(R.string.recipe_chosen, 2), ms = 30_000, substring = true)
+        tap(compose.onNodeWithTag("recipe_show"), "see what comes out")
+        waitText(s(R.string.time_machine_songs, 5), ms = 30_000)
+    }
 }

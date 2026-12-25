@@ -84,7 +84,9 @@ internal fun Web.watchCard(r: Web.Req): String {
     if (p != null) {
         WatchedPlaylists.limit(env, p.id)?.let { body.append("""<p class="warn">${h(it)}</p>""") }
         val lists = runCatching { runBlocking { p.playlists(env) } }.getOrElse { body.append("""<p class="err">${h(it.message)}</p>"""); emptyList() }
-        lists.sortedBy { it.ownedByMe }.forEach { pl -> body.append("""<div class="row" style="margin:12px 0"><span>${h(pl.name)}</span>${watchButton(p, pl, PlaylistNews.PATH)}</div>""") }
+        body.append("""<div data-find-rows>""")
+        lists.sortedBy { it.ownedByMe }.forEach { pl -> body.append("""<div class="row" style="margin:12px 0"><b>${h(pl.name)}</b>${watchButton(p, pl, PlaylistNews.PATH)}</div>""") }
+        body.append("</div>")
     }
     return body.append("</details>").toString()
 }

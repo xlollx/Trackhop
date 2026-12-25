@@ -263,7 +263,7 @@ private fun Web.rulesForm(r: Web.Req, id: String, saved: RuleList?, l: RuleList,
     body.append(select("service", env.text("rules_add_list"), service, services.map { it.id to it.label(env) }))
     body.append(""" <button class="secondary" name="do" value="service">Next</button>""")
     if (listed.isNotEmpty()) {
-        body.append(select("playlist", env.text("rules_add_list"), "", listed.filter { service != RulesProvider.SERVICE || it.id != l.id }.map { it.id to it.name }))
+        body.append(select("playlist", env.text("rules_add_list"), "", listed.filter { service != RulesProvider.SERVICE || it.id != l.id }.map { it.id to it.name }).replaceFirst("<select ", "<select data-find "))
         body.append("""<p class="actions"><button class="secondary" name="do" value="from">+ ${h(env.text("rules_from"))}</button> <button class="secondary" name="do" value="minus">− ${h(env.text("rules_minus"))}</button></p>""")
     }
     body.append("</div>")
@@ -346,10 +346,12 @@ private fun Web.recipePage(r: Web.Req, id: String) {
     body.append("""<div class="card"><label for="service">${h(env.text("connector_pick_title"))}</label><select id="service" name="service">${services.joinToString("") { """<option value="${h(it.id)}"${if (it.id == service) " selected" else ""}>${h(it.label(env))}</option>""" }}</select> <button class="secondary" name="do" value="service">Next</button>""")
     val lists = runCatching { RulesServer.lists(this, service) }.getOrElse { body.append("""<p class="err">${h(it.message)}</p>"""); emptyList() }
     val single = recipe.kind == RuleRecipes.Kind.NOT_ARTISTS || recipe.kind == RuleRecipes.Kind.CLEAN
+    // A long list gets its search field from the page's own script (data-find-rows): a row's name is what stands in bold.
+    body.append("""<div data-find-rows>""")
     lists.filter { !(recipe.leavesOut && ChangingPlaylists.isWeekly(Providers.byId(service)?.serviceId.orEmpty(), it.name)) }.forEach { pl ->
         val on = chosen.any { it.provider == service && it.playlistId == pl.id }
-        body.append("""<label class="check"><input type="${if (single) "radio" else "checkbox"}" name="p" value="${h(pl.id)}"${if (on) " checked" else ""}> ${h(pl.name)}${if (pl.trackCount >= 0) """ <span class="muted">· ${h(env.text("tracks_count", pl.trackCount))}</span>""" else ""}</label>""")
+        body.append("""<div class="row"><label class="check"><input type="${if (single) "radio" else "checkbox"}" name="p" value="${h(pl.id)}"${if (on) " checked" else ""}> <b>${h(pl.name)}</b>${if (pl.trackCount >= 0) """ <span class="muted">· ${h(env.text("tracks_count", pl.trackCount))}</span>""" else ""}</label></div>""")
     }
-    body.append("""</div><p class="actions"><button name="do" value="show">${h(env.text("recipe_show"))}</button> <a class="button secondary" href="$home">${h(env.text("cancel"))}</a></p></form>""")
+    body.append("""</div></div><p class="actions"><button name="do" value="show">${h(env.text("recipe_show"))}</button> <a class="button secondary" href="$home">${h(env.text("cancel"))}</a></p></form>""")
     send(r.ex, 200, page(title, body.toString()))
 }

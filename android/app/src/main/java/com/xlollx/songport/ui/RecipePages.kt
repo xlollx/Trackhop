@@ -8,9 +8,12 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +37,7 @@ import com.xlollx.songport.platform.env
 import com.xlollx.songport.providers.LocalFilesProvider
 import com.xlollx.songport.providers.Providers
 import com.xlollx.songport.providers.RulesProvider
+import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.RadioConnectors
 import com.xlollx.songport.sync.RuleInput
 import com.xlollx.songport.sync.RuleList
@@ -56,6 +60,19 @@ internal fun recipeIcon(kind: RuleRecipes.Kind): ImageVector = when (kind) {
     RuleRecipes.Kind.LAST_DAYS -> Icons.Filled.Favorite
     RuleRecipes.Kind.NOT_ARTISTS -> Icons.Filled.Block
     RuleRecipes.Kind.CLEAN -> Icons.Filled.ChildCare
+}
+
+/** From this many on, a list of playlists to choose from has a search field over it. */
+private const val FIND_FROM = 20
+
+/** Of the playlists of [service], those with what is typed in the field over them, capitals and accents aside; all of them, and no field, while they are few. */
+@Composable
+internal fun foundAmong(all: List<Playlist>, service: String?): List<Playlist> {
+    var typed by rememberSaveable(service) { mutableStateOf("") }
+    if (all.size < FIND_FROM) return all
+    OutlinedTextField(typed, { typed = it }, Modifier.fillMaxWidth().testTag("lists_find"), singleLine = true, label = { Text(stringResource(R.string.library_search)) }, leadingIcon = { Icon(Icons.Filled.Search, null) })
+    fun plain(s: String) = Matcher.stripDiacritics(s).lowercase().trim()
+    return remember(all, typed) { plain(typed).let { q -> if (q.isEmpty()) all else all.filter { q in plain(it.name) } } }
 }
 
 /** What a recipe does, or why it cannot be used here and, where this phone has one, the way that can. */
@@ -118,7 +135,7 @@ internal fun RecipePage(id: String, snackbar: SnackbarHostState, onClose: () -> 
     }
     val single = r.kind == RuleRecipes.Kind.NOT_ARTISTS || r.kind == RuleRecipes.Kind.CLEAN
     ServicePicker(services, service, { service = it })
-    val l = lists
+    val l = lists?.let { foundAmong(it, service) }
     when {
         error != null -> ToolError(error.orEmpty())
         l == null -> ToolLoading(stringResource(R.string.loading))

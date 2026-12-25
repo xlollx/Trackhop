@@ -171,7 +171,7 @@ private fun WatchDialog(onClose: () -> Unit) {
                     ServicePicker(services, service, { service = it })
                     // Said before one is chosen, not after.
                     service?.let { WatchedPlaylists.limit(ctx.env, it) }?.let { ToolNote(it) }
-                    val l = lists
+                    val l = lists?.let { foundAmong(it, service) }
                     when {
                         error != null -> Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
                         l == null -> ToolLoading(stringResource(R.string.loading))
