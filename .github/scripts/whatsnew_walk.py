@@ -46,6 +46,7 @@ def say(t): print("CHECK whatsnew:", t, flush=True)
 title = norm(S["whats_new_title"].replace("%1$s", "2.5")); got = norm(S["whats_new_got_it"]); every = norm(S["whats_new_all_changes"])
 r = nodes(); say("opens by itself: %s" % any(t == title for t, _ in r))
 bad = not any(t == title for t, _ in r)
+wish = any(t == norm(S["whats_new_holidays"]) for t, _ in r); bad |= not wish; say("the wish for the holidays on top: %s" % wish)
 tall, order, last, step = {}, [], None, 0
 while step < 60:
     for t, b in r:
