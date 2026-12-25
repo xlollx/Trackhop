@@ -343,7 +343,7 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
     val choiceStyle = MaterialTheme.typography.labelLarge
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val words: @Composable () -> Unit = { Text(group, style = groupStyle, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    val groupedBy: @Composable () -> Unit = { Text(group, style = groupStyle, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     val choices: @Composable (Modifier) -> Unit = { m -> TwoChoices(bySync, byServiceName, secondChosen = byService, onChoose = { byService = it; only = null; shown = TO_FIX_PAGE }, modifier = m) }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Beside its words only where both choices then read whole on one line; else under them, on the whole width.
@@ -351,8 +351,8 @@ internal fun ToFixTab(all: List<ToFix.Item>, snackbar: SnackbarHostState, onOpen
             val left = maxWidth - with(density) { measurer.measure(group, groupStyle).size.width.toDp() } - 10.dp
             left > 0.dp && measurer.fitChoices(listOf(bySync, byServiceName), left, choiceStyle, density).whole
         }
-        if (beside) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { words(); choices(Modifier.weight(1f)) }
-        else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) { words(); choices(Modifier) }
+        if (beside) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { groupedBy(); choices(Modifier.weight(1f)) }
+        else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) { groupedBy(); choices(Modifier) }
     }
 
     if (all.size >= ToFix.SEARCH_FROM || asked) ToFixFilters(

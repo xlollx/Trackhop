@@ -28,7 +28,7 @@ class AddInOrderTest {
     }
 
     @Before fun noPause() { shrinkRereadMs = 0 }
-    @After fun pause() { shrinkRereadMs = 3_000 }
+    @After fun pause() { shrinkRereadMs = 3_000; com.xlollx.songport.providers.Providers.testDoubles = emptyList() }
 
     private fun songs(n: IntRange) = n.map { Track("s$it", "Song $it", listOf("Band")) }
     private fun make(n: Int) = runBlocking { LibraryTools.createWith(ContractEnv(), service, "New", "", songs(1..n)) }
@@ -37,6 +37,7 @@ class AddInOrderTest {
     @Test fun aSongTakenAndNotListedIsNamed() {
         take = { l -> inside += l.map { it.id }.filter { it != "s4" } }
         val env = ContractEnv()
+        com.xlollx.songport.providers.Providers.testDoubles = listOf(service)
         val made = runBlocking { LibraryTools.createWith(env, service, "New", "", songs(1..5)) }
         assertEquals(4, made.added)
         assertEquals(1, made.failed.size)
