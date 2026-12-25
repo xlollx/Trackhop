@@ -58,7 +58,8 @@ class BrowserRealTest {
     private val direct = extra + "--no-proxy-server"
 
     private class Hit(val host: String, val method: String, val path: String, val headers: Map<String, String>, val body: String)
-    private val hits: MutableList<Hit> = Collections.synchronizedList(ArrayList())
+    /** Written by the web server's threads while the tests go through it: each look has its own picture of the list. */
+    private val hits: MutableList<Hit> = java.util.concurrent.CopyOnWriteArrayList()
     private val open = ArrayList<AutoCloseable>()
     private lateinit var site: HttpServer
     private var renewals = 0
