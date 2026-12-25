@@ -90,7 +90,7 @@ internal fun GroupStatListSheet(title: String, r: SyncReport, lists: GroupRunLis
 
 /** One song: its name, then its playlists' logos and names; a tap shows what each service calls it. */
 @Composable
-private fun GroupChangeRow(song: NwayChanges.Song, added: Boolean, byId: Map<String, Nway.Member>, targets: List<String>) {
+internal fun GroupChangeRow(song: NwayChanges.Song, added: Boolean, byId: Map<String, Nway.Member>, targets: List<String>) {
     var open by remember(song) { mutableStateOf(false) }
     val n = song.members.size
     val summary = if (NwayChanges.everyTarget(song, targets))

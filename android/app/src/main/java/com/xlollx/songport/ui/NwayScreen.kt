@@ -75,6 +75,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -100,6 +101,7 @@ import com.xlollx.songport.shared.NwayKind
 import com.xlollx.songport.shared.SharedGroup
 import com.xlollx.songport.shared.SharedGroups
 import com.xlollx.songport.shared.toConfirm
+import com.xlollx.songport.sync.DailyResume
 import com.xlollx.songport.sync.Labels
 import com.xlollx.songport.sync.Matcher
 import com.xlollx.songport.sync.Scheduler
@@ -527,6 +529,10 @@ fun NwayGroupScreen(
     var exactFor by rememberSaveable { mutableStateOf<String?>(null) }
     var equalFor by rememberSaveable { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    // The runs as the history keeps them, and the sheets that open them: a service's (by its sync), a whole run's (by its first report).
+    val history = remember(data.reports, members) { NwayHistory.batches(data.reports, members) }
+    var lastOf by rememberSaveable { mutableStateOf<String?>(null) }
+    var runOpen by rememberSaveable { mutableStateOf<String?>(null) }
     /** A change to the group's syncs, then their schedules brought in line (those gone are cancelled). */
     fun change(block: suspend () -> List<String>) {
         scope.launch {
@@ -564,105 +570,145 @@ fun NwayGroupScreen(
     ) { padding ->
         // The same margins and gaps as Settings, Tools and Backup: 16dp at the sides, the sections 24dp apart.
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-            // The style's main action (Satin's label, Vinyl's black and gold) while it can be pressed.
-            Button(
-                onClick = { NwayUi.run(ctx, group) }, enabled = !busy,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).then(if (!busy) Modifier.themeAction(ButtonDefaults.shape) else Modifier),
-                colors = if (!busy) themedButtonColors() else ButtonDefaults.buttonColors(),
-            ) {
-                Icon(Icons.Filled.Sync, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                Text(stringResource(if (busy) R.string.running else R.string.shared_sync_now))
+            // What the group is, how its last run went and when the next one is, then the page's main action.
+            PrefSection(nwayLine(ordered), accent = JobColor.BLUE) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (run != null && run.place > 0) Text(stringResource(R.string.nway_run_services, run.place, run.total), style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag(GROUP_RUN_HEAD_TAG))
+                    else history.lastOrNull()?.let { b -> GroupLastRun(b, ordered) { runOpen = b.first().id } }
+                        ?: Text(stringResource(R.string.last_run_never), style = MaterialTheme.typography.bodyMedium)
+                    val anchor = Nway.anchor(data, group) ?: members.firstOrNull()?.down
+                    val next = remember(anchor, data.dailyResume, busy) { anchor?.let { j -> System.currentTimeMillis().let { now -> DailyResume.nextRun(data, j, now)?.takeIf { it > now } } } }
+                    if (!busy) (if (status.paused) stringResource(R.string.sync_paused) else next?.let { stringResource(R.string.tile_next_run, nextRunShort(ctx, it)) })?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    // The style's main action (Satin's label, Vinyl's black and gold) while it can be pressed.
+                    Button(
+                        onClick = { NwayUi.run(ctx, group) }, enabled = !busy,
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 48.dp).then(if (!busy) Modifier.themeAction(ButtonDefaults.shape) else Modifier),
+                        colors = if (!busy) themedButtonColors() else ButtonDefaults.buttonColors(),
+                    ) {
+                        Icon(Icons.Filled.Sync, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                        Text(stringResource(if (busy) R.string.running else R.string.shared_sync_now))
+                    }
+                }
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
-            if (run != null && run.place > 0) Text(
-                stringResource(R.string.nway_run_services, run.place, run.total), style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(horizontal = 16.dp).testTag(GROUP_RUN_HEAD_TAG),
-            )
             /** A service signed out is fixed in Accounts; anything else says what went wrong in the log. */
             fun signedOut(provider: String) = Providers.byId(provider)?.let { it.requiresAuth && !it.isConnected(env) } == true
             fun fix(provider: String) = if (signedOut(provider)) onAccounts() else onOpenLog()
             @Composable fun fixText(provider: String, reason: String?) =
                 listOfNotNull(reason?.takeIf { it.isNotBlank() }, stringResource(if (signedOut(provider)) R.string.sign_in_again else R.string.settings_log)).joinToString(" › ")
-            @Composable fun row(st: NwayStatus.Member, pinned: Boolean = false) {
+            /** Where [m] stands in the run going on; null at rest. */
+            fun phaseOf(m: Nway.Member) = run?.services?.firstOrNull { it.member.down.id == m.down.id }
+            fun reportOf(j: SyncJob?) = j?.let { data.reports.firstOrNull { r -> r.id == it.lastReportId } }
+            // The sync whose removals wait for a yes: its preview is where they are confirmed. Songs in doubt wait there until they are settled, not only until the next run.
+            fun heldOf(m: Nway.Member) = Nway.waitsAt(data, m)
+            // Before the first run the preview has nothing to compare: the question says what would go.
+            fun settle(m: Nway.Member, held: SyncJob) = if (status.last > 0) onPreview(held) else exactFor = m.down.id
+            // Songs not found or matches to check: the run that left them is where they are reviewed, as from a card.
+            fun reviewOf(st: NwayStatus.Member) = st.report?.takeIf { st.status == CardStatus.NOT_FOUND || st.status == CardStatus.TO_CHECK }
+                ?: st.notFoundReport
+                ?: reportOf(st.member.down)?.takeIf { it.unmatchedTracks.isNotEmpty() || it.reviewTracks.isNotEmpty() }
+            @Composable fun row(st: NwayStatus.Member) {
                 val m = st.member
                 val p = Providers.byId(m.playlist.provider)
-                val down = data.reports.firstOrNull { it.id == m.down.lastReportId }
-                val up = m.up?.let { u -> data.reports.firstOrNull { it.id == u.lastReportId } }
-                // The sync whose removals wait for a yes: its preview is where they are confirmed. Songs in doubt wait there until they are settled, not only until the next run.
-                val held = listOfNotNull(m.down.takeIf { (down?.heldBack ?: 0) > 0 || m.toConfirm }, m.up?.takeIf { (up?.heldBack ?: 0) > 0 || Nway.inDoubt(data, m) > 0 }).firstOrNull()
-                // Songs not found or matches to check: the run that left them is where they are reviewed, as from a card.
-                val review = st.report?.takeIf { st.status == CardStatus.NOT_FOUND || st.status == CardStatus.TO_CHECK }
-                    ?: st.notFoundReport
-                    ?: down?.takeIf { it.unmatchedTracks.isNotEmpty() || it.reviewTracks.isNotEmpty() }
+                val held = heldOf(m)
                 val state = when (st.status) {
+                    CardStatus.ERROR -> stringResource(R.string.pill_error)
                     // No internet is not a failure of the service: said as on a card.
-                    CardStatus.ERROR -> stringResource(R.string.pill_error) + " · " + fixText(m.playlist.provider, userText(ctx, st.report?.error))
                     CardStatus.OFFLINE -> stringResource(R.string.pill_stopped_offline)
-                    CardStatus.HELD_BACK -> stringResource(R.string.nway_held, st.count)
+                    CardStatus.HELD_BACK -> stringResource(R.string.pill_held_back)
                     CardStatus.TO_CONFIRM -> stringResource(R.string.nway_to_confirm)
                     CardStatus.INCOMPLETE -> stringResource(R.string.pill_incomplete)
                     CardStatus.GOES_ON -> stringResource(R.string.resume_pill)
                     CardStatus.NOT_ADDED -> stringResource(R.string.pill_not_added, st.count)
-                    CardStatus.NOT_FOUND -> if (st.refusedCount > 0) toFixText(st.count, st.refusedCount, nwayService(m.playlist.provider))
-                        else stringResource(R.string.nway_not_found_review, st.count)
+                    CardStatus.NOT_FOUND -> toFixText(st.count, st.refusedCount, nwayService(m.playlist.provider))
                     CardStatus.TO_CHECK -> toCheckText(st.count)
                     CardStatus.NEVER -> stringResource(R.string.last_run_never)
-                    else -> stringResource(R.string.pill_ok)
+                    else -> stringResource(if (held != null) R.string.pill_held_back else R.string.pill_ok)
                 } + (if (st.notFound > 0 && st.status in setOf(CardStatus.OK, CardStatus.TO_CHECK, CardStatus.EMPTY_SOURCE)) " · " + toFixText(st.notFound, st.refused, nwayService(m.playlist.provider)) else "")
                 // As the editor says it: one that receives keeps your additions or is an exact copy; the others' heading says it all.
                 val role = if (m.main) null else nwayWay(NwayEdit.modeOf(m))
                 val start = kind == NwayKind.FROM_ONE && m.main
-                val phase = run?.services?.firstOrNull { it.member.down.id == m.down.id }
-                // While it runs each service says where it stands; at rest, its role and how its last run went.
+                val phase = phaseOf(m)
+                val atRest = phase == null || phase.phase == NwayRun.Phase.IDLE
+                val part = remember(history, m) { NwayHistory.parts(history, m, 1).firstOrNull() }
+                val changes = partWords(part)
+                // While it runs each service says where it stands; at rest, its role, how its last run went and what it changed, until the next one.
                 val summary = when (phase?.phase) {
-                    NwayRun.Phase.NOW -> stringResource(R.string.nway_row_now, progressText(running[phase.job?.id]))
-                    NwayRun.Phase.DONE -> phase.result?.takeIf { it.added > 0 || it.removed > 0 }?.let { stringResource(R.string.nway_row_done_changes, it.added, it.removed) } ?: stringResource(R.string.nway_row_done)
-                    NwayRun.Phase.WAITING -> stringResource(R.string.nway_row_waiting)
-                    NwayRun.Phase.FAILED -> stringResource(R.string.nway_row_failed, fixText(m.playlist.provider, userText(ctx, phase.result?.error)))
+                    NwayRun.Phase.NOW -> AnnotatedString(stringResource(R.string.nway_row_now, progressText(running[phase.job?.id])))
+                    NwayRun.Phase.DONE -> AnnotatedString(phase.result?.takeIf { it.added > 0 || it.removed > 0 }?.let { stringResource(R.string.nway_row_done_changes, it.added, it.removed) } ?: stringResource(R.string.nway_row_done))
+                    NwayRun.Phase.WAITING -> AnnotatedString(stringResource(R.string.nway_row_waiting))
+                    NwayRun.Phase.FAILED -> AnnotatedString(stringResource(R.string.nway_row_failed, fixText(m.playlist.provider, userText(ctx, phase.result?.error))))
                     // Its songs after its last run, when that run read it (where the sync starts, they are in its heading).
-                    else -> listOfNotNull(role, state, NwayChanges.targetSize(down)?.takeIf { !start }?.let { pluralStringResource(R.plurals.setlists_songs, it, it) }).joinToString(" · ")
+                    else -> listOfNotNull(
+                        role?.let(::AnnotatedString),
+                        // "Up to date" is what its mark says already, where there are changes to say.
+                        AnnotatedString(state).takeIf { changes == null || held != null || st.status != CardStatus.OK || st.notFound > 0 }, changes,
+                        NwayChanges.targetSize(reportOf(m.down))?.takeIf { !start }?.let { AnnotatedString(pluralStringResource(R.plurals.setlists_songs, it, it)) },
+                    ).reduce { a, b -> a + AnnotatedString(" · ") + b }
                 }
-                NwayRow(
-                    p, listOf(p?.label(env) ?: m.playlist.provider, playlistDisplayName(m.playlist.playlistId, m.playlist.playlistName, p?.serviceId)).filter { it.isNotBlank() }.joinToString(" · "), summary,
-                    modifier = Modifier.testTag(groupRowTag(phase?.phase, m.playlist.provider, pinned)),
+                GroupServiceRow(
+                    m, group.name, if (atRest) groupMark(if (st.status != CardStatus.OK) st.status else if (held != null) CardStatus.HELD_BACK else if (st.notFound > 0) CardStatus.NOT_FOUND else CardStatus.OK, part) else null, summary,
+                    modifier = Modifier.testTag(groupRowTag(phase?.phase, m.playlist.provider)),
                     onClick = when {
                         phase?.phase == NwayRun.Phase.NOW -> ({ live = phase.job?.id })
-                        phase?.phase == NwayRun.Phase.FAILED || (phase == null && st.status == CardStatus.ERROR) -> ({ fix(m.playlist.provider) })
-                        phase != null && phase.phase != NwayRun.Phase.IDLE -> null
-                        // Before the first run the preview has nothing to compare: the question says what would go.
-                        held != null -> if (status.last > 0) ({ onPreview(held) }) else ({ exactFor = m.down.id })
-                        review != null -> ({ onReview(review.id) })
+                        phase?.phase == NwayRun.Phase.FAILED -> ({ fix(m.playlist.provider) })
+                        !atRest -> null
+                        part != null -> ({ lastOf = m.down.id })
+                        held != null -> ({ settle(m, held) })
                         else -> null
                     },
-                    trailing = when (phase?.phase) {
-                        NwayRun.Phase.NOW -> ({ CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) })
-                        NwayRun.Phase.DONE -> ({ Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = Tones.onSuccessContainer()) })
-                        NwayRun.Phase.FAILED -> ({ Icon(Icons.Filled.Warning, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.error) })
-                        NwayRun.Phase.WAITING -> ({ Spacer(Modifier.width(20.dp)) })
-                        else -> ({
-                            // Where the sync starts is changed in the editor; any other playlist has its one question, here too.
-                            val more = stringResource(R.string.more_actions) + " · " + (p?.label(env) ?: m.playlist.provider)
-                            if (!start || (onEditAt != null && canEdit)) IconButton(onClick = { if (start) onEditAt?.invoke(NwayOpen.START) else asking = m.down.id }, enabled = !busy, modifier = Modifier.testTag(groupMoreTag(m.playlist.provider))) {
-                                Icon(if (start) Icons.Filled.ChevronRight else Icons.Filled.MoreVert, if (start) stringResource(R.string.nway_choose_start) else more)
+                    trailing = {
+                        when (phase?.phase) {
+                            NwayRun.Phase.NOW -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                            NwayRun.Phase.DONE -> Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = Tones.onSuccessContainer())
+                            NwayRun.Phase.FAILED -> Icon(Icons.Filled.Warning, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.error)
+                            NwayRun.Phase.WAITING -> Spacer(Modifier.width(20.dp))
+                            else -> {
+                                // Where the sync starts is changed in the editor; any other playlist has its one question, here too.
+                                val more = stringResource(R.string.more_actions) + " · " + (p?.label(env) ?: m.playlist.provider)
+                                if (!start || (onEditAt != null && canEdit)) IconButton(onClick = { if (start) onEditAt?.invoke(NwayOpen.START) else asking = m.down.id }, enabled = !busy, modifier = Modifier.testTag(groupMoreTag(m.playlist.provider))) {
+                                    Icon(if (start) Icons.Filled.ChevronRight else Icons.Filled.MoreVert, if (start) stringResource(R.string.nway_choose_start) else more)
+                                }
                             }
-                        })
+                        }
                     },
                 )
-                // Why its removals wait and what to do about it, as its last run said it.
-                if (phase == null && held != null) Nway.waitsWhy(data, m).ifEmpty { if (m.toConfirm) listOf(stringResource(R.string.nway_to_confirm_note)) else emptyList() }.forEach {
-                    Text(it, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).testTag(GROUP_WAITS_TAG), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
             }
             // A group saved before the rule keeps what it is; what a playlist of it cannot do is said, with the reason.
             remember(members) { NwayEdit.misfits(env, NwayEdit.draftOf(group, members)).map { it.text(env) } }.forEach { NwayNote(it) }
             val states = status.members.sortedBy { st -> ordered.indexOfFirst { it.down.id == st.member.down.id } }
-            // What failed is on top, at rest and while it runs: it is the row that leads to the fix.
-            val failing = states.filter { st ->
-                val phase = run?.services?.firstOrNull { it.member.down.id == st.member.down.id }?.phase
-                phase == NwayRun.Phase.FAILED || (run == null && st.status == CardStatus.ERROR)
+            // What needs the person is above the services, at rest and while it runs: a line each, with the button that settles it.
+            val needs = ArrayList<@Composable () -> Unit>()
+            for (st in states) {
+                val m = st.member
+                val provider = m.playlist.provider
+                val phase = phaseOf(m)
+                if (phase?.phase == NwayRun.Phase.FAILED || (run == null && st.status == CardStatus.ERROR)) needs += {
+                    val reason = userText(ctx, if (phase != null) phase.result?.error else st.report?.error)?.takeIf { it.isNotBlank() } ?: stringResource(R.string.pill_error)
+                    GroupNeed(m, reason, true, emptyList(), stringResource(if (signedOut(provider)) R.string.sign_in_again else R.string.settings_log), Modifier.testTag(groupRowTag(phase?.phase, provider, pinned = true))) { fix(provider) }
+                }
+                if (phase != null) continue
+                heldOf(m)?.let { held -> needs += {
+                    // Why its removals wait and what to do about it, as its last run said it.
+                    val why = Nway.waitsWhy(data, m).ifEmpty { if (m.toConfirm) listOf(stringResource(R.string.nway_to_confirm_note)) else emptyList() }
+                    val asked = m.toConfirm || Nway.inDoubt(data, m) > 0
+                    GroupNeed(m, stringResource(if (asked) R.string.nway_to_confirm else R.string.pill_held_back), false, why, stringResource(if (status.last > 0) R.string.preview else R.string.review_open), Modifier.testTag(groupNeedTag("held", provider))) { settle(m, held) }
+                } }
+                reviewOf(st)?.let { rep -> needs += {
+                    val what = listOfNotNull(
+                        rep.unmatchedTracks.takeIf { it.isNotEmpty() }?.let { toFixText(it.size, rep.refusedTracks.size, nwayService(provider)) },
+                        rep.reviewTracks.takeIf { it.isNotEmpty() }?.let { toCheckText(it.size) },
+                    ).joinToString(" · ").ifEmpty { toFixText(st.notFound, st.refused, nwayService(provider)) }
+                    GroupNeed(m, what, false, emptyList(), stringResource(R.string.review_open), Modifier.testTag(groupNeedTag("review", provider))) { onReview(rep.id) }
+                } }
+                NwayHistory.keptOutNow(NwayHistory.parts(history, m, 2)).takeIf { it > 0 }?.let { n -> needs += {
+                    GroupNeed(m, keptOutWords(n), false, emptyList(), stringResource(R.string.show_details), Modifier.testTag(groupNeedTag("kept-out", provider))) { lastOf = m.down.id }
+                } }
             }
-            if (failing.isNotEmpty()) PrefSection(stringResource(R.string.pill_error), accent = JobColor.RED) { failing.forEach { row(it, pinned = true) } }
-            val (up, down) = states.filter { it !in failing }.partition { it.member.main }
+            if (needs.isNotEmpty()) PrefSection(stringResource(R.string.nway_needs_you), accent = JobColor.ORANGE) { needs.forEach { it() } }
+            val (up, down) = states.partition { it.member.main }
             // The songs of the sync, as the card's figure: beside where it starts, or in the heading of those that are equal.
             val hubSongs = groupTracks(group, status.last)
             val lastRead = remember(data.reports, members) { NwayHistory.runs(data.reports, members, 1).lastOrNull()?.sourceCount?.takeIf { it > 0 } }
@@ -677,6 +723,11 @@ fun NwayGroupScreen(
                 PrefSection(stringResource(R.string.nway_update_each_other) + songs, accent = JobColor.BLUE) { up.forEach { row(it) }; add() }
                 if (down.isNotEmpty()) PrefSection(stringResource(R.string.nway_only_receive), accent = JobColor.BLUE) { down.forEach { row(it) } }
             }
+            val shown = remember(history) { history.takeLast(NwayHistory.PARTS).reversed() }
+            if (shown.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.nway_last_runs), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() })
+                GroupRunChips(shown, ordered) { b -> runOpen = b.first().id }
+            }
             PrefSection(stringResource(R.string.editor_schedule), accent = JobColor.TEAL) {
                 // The whole timing, as a card says it, after the saved schedule's name when it follows one.
                 PrefRow(Icons.Filled.Schedule, groupScheduleLabel(data, Nway.anchor(data, group) ?: members.firstOrNull()?.down), null, Modifier.testTag(GROUP_SCHEDULE_ROW_TAG)) { pickSchedule = true }
@@ -687,6 +738,8 @@ fun NwayGroupScreen(
             }
         }
     }
+    members.firstOrNull { it.down.id == lastOf }?.let { m -> remember(history, m) { NwayHistory.parts(history, m) }.takeIf { it.isNotEmpty() }?.let { NwayLastSheet(m, it) { lastOf = null } } }
+    history.firstOrNull { b -> b.any { it.id == runOpen } }?.let { b -> GroupRunSheet(b, ordered) { runOpen = null } }
     // One service's run, live, as a sync's card shows its own.
     members.flatMap { listOfNotNull(it.up, it.down) }.firstOrNull { it.id == live }?.let { j -> LiveSheet(j, onReview) { live = null } }
     // The schedule chooser of the sync editors: a saved schedule (linked) or a timing by hand, with its days and time.
@@ -715,6 +768,7 @@ fun NwayGroupScreen(
             onChange = if (onEditAt != null && canEdit) ({ asking = null; onEditAt(NwayOpen.change(m.down.id)) }) else null,
             // The only one that gives stays in: a sync with none would never change.
             onRemove = if (m.main && members.count { it.main } == 1) null else ({ asking = null; removing = m.down.id }),
+            onLast = if (NwayHistory.parts(history, m, 1).isEmpty()) null else ({ asking = null; lastOf = m.down.id }),
         )
     }
     member(exactFor)?.let { m ->

@@ -3054,8 +3054,6 @@
     <string name="nway_first_unknown">not read now: you will see it after the first sync</string>
     <string name="nway_first_tip">An exact copy loses its extra tracks. Songs a service does not have stay on the others, and you find them in its review.</string>
     <string name="nway_create_sync">Create and sync</string>
-    <string name="nway_held">%1$d removals wait for you › Preview</string>
-    <string name="nway_not_found_review">%1$d not found › Review</string>
     <string name="nway_remove_member_note">The playlist stays as it is; it just stops being synced with the group.</string>
     <string name="nway_pause">Pause</string>
     <string name="nway_pause_desc">The group does not sync until you turn this off.</string>
@@ -5296,7 +5294,7 @@
     <string name="note_multi_exact_unconfirmed">Not removed yet, songs on %2$s that the multi sync doesn\'t have: %1$d. This playlist is now an exact copy, so they would go: open the preview to see them and confirm.</string>
     <string name="unplayable_to_do">Still to do: %1$d. %2$s</string>
     <string name="nway_to_confirm">To confirm</string>
-    <string name="nway_to_confirm_note">The songs that only this playlist has stay here until you say they may go. Tap the playlist to see and confirm.</string>
+    <string name="nway_to_confirm_note">The songs that only this playlist has stay here until you say they may go.</string>
     <string name="login_no_https">%1$s does not answer over https. If your server only has http, write http:// in front of the address: your sign-in then travels without encryption.</string>
     <string name="web_spotify_needs_premium_here">Without Premium, Spotify can\'t be connected on Desktop and Docker right now.</string>
     <string name="web_headers_again">Extra headers you had: %1$s. Their values are not kept here: enter them again.</string>
@@ -5643,10 +5641,40 @@
     <string name="to_fix_clear">Clear search and filters</string>
     <string name="security_lock_no_screenshots">With this on, screenshots of Trackhop are off too: this Android version hides pages only that way.</string>
     <string name="tools_make_not_listed">%1$s said yes, but does not list it</string>
+    <string name="nway_last_title">What the last sync did here</string>
+    <string name="nway_last_nothing">Nothing changed here: it was up to date.</string>
+    <string name="nway_last_before">The runs before it</string>
+    <string name="nway_last_no_changes">No changes</string>
+    <string name="nway_needs_you">Needs you</string>
+    <string name="nway_last_runs">Last runs</string>
+    <plurals name="songs_added_n">
+        <item quantity="one">%1$s song added</item>
+        <item quantity="other">%1$s songs added</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="one">%1$s song removed</item>
+        <item quantity="other">%1$s songs removed</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="one">%1$s song not found</item>
+        <item quantity="other">%1$s songs not found</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="one">on %1$d service</item>
+        <item quantity="other">on %1$d services</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="one">from %1$d service</item>
+        <item quantity="other">from %1$d services</item>
+    </plurals>
     <!-- A sync with "Your own files too" and a server before 2.6.0. %1$s: the service the sync fills. -->
     <string name="server_handover_own_files">This sync also takes your own files, and your Trackhop server is older than 2.6.0: it would take off %1$s the songs they brought. So the sync stays on this phone. Update the server, then hand it over again.</string>
     <string name="whats_new_holidays">Happy holidays from Trackhop</string>
     <string name="whats_new_25_kept_title">Safer when playlists are kept equal</string>
     <string name="whats_new_25_kept_body">When your own server, or a service that can tell, no longer has a song, Trackhop no longer takes it off your other playlists: the sync says so, and you decide in its preview. A change you make right after a sync is seen by the next one. And many fixes: the app lock asks again after five minutes away, and a sign-in that fails says what to do.</string>
     <string name="note_gone_from_service">Not removed: %1$d. %2$s no longer has these songs, or can\'t say whether it does, so you may not have taken them out. They stay on your other playlists. To remove them there too, open the preview and confirm.</string>
+    <plurals name="songs_kept_out_n">
+        <item quantity="one">%1$s song kept out by an earlier choice</item>
+        <item quantity="other">%1$s songs kept out by an earlier choice</item>
+    </plurals>
 </resources>

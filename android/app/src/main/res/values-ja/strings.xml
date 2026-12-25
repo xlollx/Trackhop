@@ -2965,8 +2965,6 @@
     <string name="nway_first_unknown">今は読み込めませんでした：最初の同期のあとに表示されます</string>
     <string name="nway_first_tip">完全なコピーでは余分な曲がなくなります。あるサービスにない曲はほかのサービスに残り、そのサービスのレビューで確認できます。</string>
     <string name="nway_create_sync">作成して同期</string>
-    <string name="nway_held">%1$d 件の削除が確認待ち › プレビュー</string>
-    <string name="nway_not_found_review">%1$d 件が見つかりません › レビュー</string>
     <string name="nway_remove_member_note">プレイリストはそのまま残り、グループとの同期だけが止まります。</string>
     <string name="nway_pause">一時停止</string>
     <string name="nway_pause_desc">オフにするまでグループは同期されません。</string>
@@ -5125,7 +5123,7 @@
     <string name="note_multi_exact_unconfirmed">%2$s にあってマルチ同期にない曲（まだ削除していません）：%1$d 曲。このプレイリストは完全なコピーになったため、これらの曲は削除されます。プレビューを開いて確認してください。</string>
     <string name="unplayable_to_do">残り: %1$d件。%2$s</string>
     <string name="nway_to_confirm">要確認</string>
-    <string name="nway_to_confirm_note">このプレイリストにしかない曲は、あなたが承認するまで残ります。プレイリストをタップして確認してください。</string>
+    <string name="nway_to_confirm_note">このプレイリストにしかない曲は、あなたが承認するまで残ります。</string>
     <string name="login_no_https">%1$s は https で応答しません。サーバーが http だけの場合は、アドレスの前に http:// を付けてください。その場合、サインイン情報は暗号化されずに送られます。</string>
     <string name="web_spotify_needs_premium_here">Premium がない場合、現在 Desktop と Docker では Spotify に接続できません。</string>
     <string name="web_headers_again">設定されていた追加ヘッダー：%1$s。値はここに保存されません。もう一度入力してください。</string>
@@ -5468,9 +5466,33 @@
     <string name="to_fix_clear">検索とフィルターを解除</string>
     <string name="security_lock_no_screenshots">オンにすると、Trackhopのスクリーンショットも撮れなくなります。このAndroidバージョンではこの方法でしか画面を隠せません。</string>
     <string name="tools_make_not_listed">%1$sは受け付けましたが、一覧にありません</string>
+    <string name="nway_last_title">前回の同期でここに行ったこと</string>
+    <string name="nway_last_nothing">変更はありません。すでに最新の状態でした。</string>
+    <string name="nway_last_before">それより前の実行</string>
+    <string name="nway_last_no_changes">変更なし</string>
+    <string name="nway_needs_you">確認が必要です</string>
+    <string name="nway_last_runs">最近の実行</string>
+    <plurals name="songs_added_n">
+        <item quantity="other">%1$s 曲を追加</item>
+    </plurals>
+    <plurals name="songs_removed_n">
+        <item quantity="other">%1$s 曲を削除</item>
+    </plurals>
+    <plurals name="songs_not_found_n">
+        <item quantity="other">%1$s 曲が見つからず</item>
+    </plurals>
+    <plurals name="on_services_n">
+        <item quantity="other">（%1$d 個のサービス）</item>
+    </plurals>
+    <plurals name="from_services_n">
+        <item quantity="other">（%1$d 個のサービス）</item>
+    </plurals>
     <string name="server_handover_own_files">この同期は自分のファイルも対象にしていますが、Trackhop サーバーが 2.6.0 より古いため、そのファイルから追加された曲を %1$s から外してしまいます。そのため、この同期はこのスマートフォンに残ります。サーバーを更新してから、もう一度引き継いでください。</string>
     <string name="whats_new_holidays">楽しい年末年始をお過ごしください。Trackhop より</string>
     <string name="whats_new_25_kept_title">プレイリストを同じに保つときも、より安全に</string>
     <string name="whats_new_25_kept_body">自分のサーバーや、確認に対応しているサービスから曲がなくなっても、Trackhop はほかのプレイリストからその曲を削除しなくなりました。同期の結果でお知らせし、削除するかどうかはプレビューで選べます。同期の直後に行った変更は、次の同期で反映されます。ほかにも多くの修正があります。アプリのロックは 5 分離れると再び確認を求め、ログインに失敗したときは何をすればよいかを表示します。</string>
     <string name="note_gone_from_service">削除しなかった曲：%1$d 曲。%2$s にはもうこれらの曲がないか、あるかどうかを確認できないため、あなたが削除したのではない可能性があります。ほかのプレイリストには残ります。そちらからも削除するには、プレビューを開いて確認してください。</string>
+    <plurals name="songs_kept_out_n">
+        <item quantity="other">以前の選択により %1$s 曲を除外</item>
+    </plurals>
 </resources>
